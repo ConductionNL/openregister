@@ -118,7 +118,7 @@ final class RegisterSerializer implements RegisterSerializerInterface {
 
 		$out = [];
 		foreach ($registers as $register) {
-			$stats     = ($extension->schemaStatsByRegisterId[(int)$register->getId()] ?? null);
+			$stats     = ($extension->statsByRegister[(int)$register->getId()] ?? null);
 			$expansion = RegisterExpansion::fromExtend(extend: $extension->extend, schemaStats: $stats);
 			$out[]     = $this->serializeExpanded(register: $register, expansion: $expansion);
 		}

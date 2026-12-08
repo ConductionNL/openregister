@@ -19,6 +19,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Service\Audit\TokenIdentity
+ * @uses \OCA\OpenRegister\Service\Audit\NamedIdentifier
  */
 final class TokenIdentityWithConsumerTest extends TestCase {
 

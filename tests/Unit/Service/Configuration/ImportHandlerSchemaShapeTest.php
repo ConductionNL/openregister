@@ -58,6 +58,9 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Configuration\SchemaImportOptions
  * @uses \OCA\OpenRegister\Service\Configuration\SchemaImportSteps
  * @uses \OCA\OpenRegister\Service\Oas\DynamicAnchorScan
+ * @uses \OCA\OpenRegister\Service\Configuration\ShippedRegisterBaseline
+ * @uses \OCA\OpenRegister\Service\Object\ExactDecimalSchemaParser
+ * @uses \OCA\OpenRegister\Service\Object\ExactMultipleOfKeywordParser
  */
 class ImportHandlerSchemaShapeTest extends TestCase {
 

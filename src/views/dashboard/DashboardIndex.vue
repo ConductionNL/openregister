@@ -138,7 +138,7 @@ import {
 				<CnDataTable
 					v-else
 					:columns="objectsByColumns(t('openregister', 'Schema'))"
-					:rows="schemaData"
+					:rows="shownSchemaRows"
 					borderless
 					@rowClick="onSchemaRowClick" />
 			</template>
@@ -177,6 +177,7 @@ import {
 	liveCollectionLifecycle,
 	liveCollectionMethods,
 } from '../../composables/liveCollectionSubscription.js'
+import { FIRST_BATCH, renderInBatches } from '../../services/renderInBatches.js'
 import {
 	chartRows,
 	dashboardWidgets,
@@ -223,6 +224,9 @@ export default {
 	data() {
 		return {
 			refreshing: false,
+			// How many Objects by Schema rows the table shows so far: a fleet
+			// install has hundreds, handed to the table in batches.
+			schemaRowCount: 0,
 			dashboardLayout: [...DEFAULT_LAYOUT],
 			kpiRange: { from: null, till: null, preset: 'all' },
 			// Live-updates handle for the or-collection-{register}-{schema}
@@ -383,6 +387,16 @@ export default {
 		},
 
 		/**
+		 * The Objects by Schema rows the table has so far (handed over in batches).
+		 *
+		 * @spec openspec/specs/built-in-dashboards/spec.md#requirement-the-dashboards-objects-by-schema-table-gets-its-rows-in-batches
+		 * @return {Array<object>}
+		 */
+		shownSchemaRows() {
+			return this.schemaData.slice(0, this.schemaRowCount)
+		},
+
+		/**
 		 * ApexCharts options for the objects-by-register distribution pie.
 		 *
 		 * @spec exclude UI plumbing — chart config derived from register chart data
@@ -400,7 +414,7 @@ export default {
 		 */
 		objectsSub() {
 			if (this.totalRegisters <= 0) return ''
-			return t('openregister', 'across {count} registers', {
+			return n('openregister', 'across {count} register', 'across {count} registers', this.totalRegisters, {
 				count: this.totalRegisters.toLocaleString(),
 			})
 		},
@@ -440,6 +454,28 @@ export default {
 	},
 
 	watch: {
+		/**
+		 * Hand the Objects by Schema rows to the table in batches whenever they
+		 * change: the first batch at once, the rest when the browser is idle.
+		 * New rows keep at least the count already shown.
+		 *
+		 * @spec openspec/specs/built-in-dashboards/spec.md#requirement-the-dashboards-objects-by-schema-table-gets-its-rows-in-batches
+		 */
+		schemaData: {
+			handler() {
+				this.stopSchemaRowBatches?.()
+				this.stopSchemaRowBatches = renderInBatches({
+					total: this.schemaData.length,
+					first: Math.max(this.schemaRowCount, FIRST_BATCH),
+					onCount: (count) => {
+						this.schemaRowCount = count
+					},
+				})
+			},
+
+			immediate: true,
+		},
+
 		/**
 		 * A live event arrived on the object store (the plugin stamps
 		 * liveLastEventAt on every event). While the dashboard holds a
@@ -481,6 +517,16 @@ export default {
 			console.warn('Search trail data not available:', error)
 			this.setEmptySearchTrailData()
 		}
+	},
+
+	/**
+	 * Stop handing rows to the table when the page goes away.
+	 *
+	 * @spec openspec/specs/built-in-dashboards/spec.md#requirement-the-dashboards-objects-by-schema-table-gets-its-rows-in-batches
+	 * @return {void}
+	 */
+	beforeUnmount() {
+		this.stopSchemaRowBatches?.()
 	},
 
 	methods: {
@@ -689,7 +735,7 @@ export default {
 		},
 
 		/**
-		 * Navigate to the register behind a clicked "Objects by Register" row.
+		 * Navigate to the register behind a clicked "Objects by register" row.
 		 *
 		 * @param {object} row The clicked row ({ label, count }).
 		 * @spec exclude UI plumbing — row-click navigation
@@ -705,7 +751,7 @@ export default {
 		},
 
 		/**
-		 * Navigate to the schema behind a clicked "Objects by Schema" row.
+		 * Navigate to the schema behind a clicked "Objects by schema" row.
 		 *
 		 * @param {object} row The clicked row ({ label, count }).
 		 * @spec exclude UI plumbing — row-click navigation

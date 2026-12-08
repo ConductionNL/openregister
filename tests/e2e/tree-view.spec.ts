@@ -46,7 +46,7 @@ const VIEW_NAME = `${RUN_ID}-tree-view`
 async function openView(page: Page, viewName: string): Promise<void> {
 	await page.goto('/index.php/apps/openregister/tables', { waitUntil: 'domcontentloaded' })
 	await page.getByRole('tab', { name: 'Views' }).click({ timeout: 25_000 })
-	await page.getByPlaceholder('Search Views').fill(viewName)
+	await page.getByPlaceholder('Search views').fill(viewName)
 	await page.getByRole('button', { name: 'Load view' }).first().click({ timeout: 15_000 })
 	await expect(page.locator('[data-testid="records-tree"]')).toBeVisible({ timeout: 20_000 })
 }

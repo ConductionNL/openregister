@@ -22,7 +22,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
@@ -36,6 +36,7 @@ use OCA\OpenRegister\Exception\BulkJobRefusedException;
 use OCA\OpenRegister\Service\BulkActionRegistry;
 use OCA\OpenRegister\Service\BulkJob\BulkJobReversal;
 use OCA\OpenRegister\Service\BulkJob\BulkJobActionCall;
+use OCA\OpenRegister\Service\BulkJob\BulkJobRequest;
 use OCA\OpenRegister\Service\BulkJob\BulkJobSelection;
 use OCA\OpenRegister\Service\BulkJob\BulkJobService;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -381,6 +382,54 @@ final class BulkJobsControllerTest extends TestCase {
 	}
 
 	/**
+	 * Another user's job reads as missing on every route that acts on it, and the service is never asked.
+	 *
+	 * @return void
+	 */
+	public function testAnotherUsersJobIsNotFoundOnEveryRoute(): void {
+		$this->signIn('handler', false);
+		$this->jobMapper->method('find')->willReturn($this->job('coordinator'));
+		foreach (['commit', 'cancel', 'retry', 'members'] as $verb) {
+			$this->service->expects($this->never())->method($verb);
+		}
+
+		$controller = $this->controller();
+		foreach (['commit', 'cancel', 'retry', 'members', 'download'] as $route) {
+			$response = $controller->$route(5);
+			$this->assertSame(404, $response->getStatus(), $route);
+			$this->assertSame('No such bulk job', $response->getData()['error'], $route);
+		}
+	}//end testAnotherUsersJobIsNotFoundOnEveryRoute()
+
+	/**
+	 * The members page is between one and five hundred rows, a hundred by default; the offset is never capped.
+	 *
+	 * @return void
+	 */
+	public function testTheMembersPageIsBoundedAndTheOffsetIsNot(): void {
+		$this->signIn('coordinator');
+		$this->jobMapper->method('find')->willReturn($this->job());
+		$asked = [];
+		$this->service->method('members')->willReturnCallback(
+			static function (BulkJob $job, \OCA\OpenRegister\Db\OutcomeFilter $filter) use (&$asked): array {
+				$asked[] = $filter;
+				return [];
+			}
+		);
+
+		foreach ([['limit' => '100000', 'offset' => '2000'], ['limit' => '0', 'offset' => '-5'], ['limit' => 'many', 'offset' => 'far']] as $params) {
+			$this->params = $params;
+			$this->controller()->members(5);
+		}
+
+		$page = static fn (int $limit, int $offset): \OCA\OpenRegister\Db\OutcomeFilter => new \OCA\OpenRegister\Db\OutcomeFilter(
+			outcome: null,
+			page: new \OCA\OpenRegister\Db\QueryPage(limit: $limit, offset: $offset)
+		);
+		$this->assertEquals([$page(500, 2000), $page(1, 0), $page(100, 0)], $asked);
+	}//end testTheMembersPageIsBoundedAndTheOffsetIsNot()
+
+	/**
 	 * An administrator drives the console over anybody's job.
 	 *
 	 * @spec openspec/specs/operations-console/spec.md#requirement-a-run-is-started-again-from-the-console-once-req-aoc-002
@@ -481,5 +530,84 @@ final class BulkJobsControllerTest extends TestCase {
 		$this->jobMapper->method('find')->willThrowException(new DoesNotExistException('gone'));
 
 		$this->assertSame(404, $this->controller()->reverse(5)->getStatus());
+	}
+
+	public function testTheOwnerReadsTheirJob(): void {
+		$this->signIn('coordinator');
+		$this->jobMapper->method('find')->willReturn($this->job());
+
+		$response = $this->controller()->show(5);
+
+		$this->assertSame(200, $response->getStatus());
+		$this->assertSame('job-uuid', $response->getData()['uuid']);
+	}
+
+	public function testAnAnonymousCallerCannotListOrCreate(): void {
+		$this->signIn(null);
+		$this->jobMapper->expects($this->never())->method('findByActor');
+		$this->service->expects($this->never())->method('createFromRequest');
+
+		$this->assertSame(401, $this->controller()->index()->getStatus());
+		$this->assertSame(401, $this->controller()->create()->getStatus());
+	}
+
+	public function testACreatedJobAnswers201WithTheJobAndARefusedOneItsReason(): void {
+		$this->signIn('coordinator');
+		$this->params = ['action' => 'openregister:assign', 'register' => '3', 'schema' => '4', 'justification' => '  ', 'parameters' => ['to' => 'bram']];
+		$seen = null;
+		$this->service->method('createFromRequest')->willReturnCallback(
+			function (BulkJobRequest $request) use (&$seen): BulkJob {
+				$seen = $request;
+				if ($seen->call->parameters === []) {
+					throw new BulkJobRefusedException('Too many objects for one job.', 'over-ceiling', ['ceiling' => 500]);
+				}
+
+				return $this->job();
+			}
+		);
+
+		$created = $this->controller()->create();
+		$this->assertSame(201, $created->getStatus());
+		$this->assertSame('coordinator', $seen->actorUid);
+		$this->assertSame('  ', $seen->justification, 'passed as sent; BulkJobGuards trims before judging it');
+		$this->assertSame([3, 4], [$seen->selection->registerId, $seen->selection->schemaId]);
+
+		$this->params['parameters'] = 'not a map';
+		$refused = $this->controller()->create();
+		$this->assertSame(422, $refused->getStatus());
+		$this->assertSame('over-ceiling', $refused->getData()['reason']);
+	}
+
+	public function testACommittedJobAnswers202(): void {
+		$this->signIn('coordinator');
+		$job = $this->job();
+		$this->jobMapper->method('find')->willReturn($job);
+		$this->service->expects($this->once())->method('commit')->with($job, null)->willReturn($job);
+
+		$this->assertSame(202, $this->controller()->commit(5)->getStatus());
+	}
+
+	public function testARefusedRetryOrResumeCarriesItsReason(): void {
+		$this->signIn('coordinator');
+		$this->jobMapper->method('find')->willReturn($this->job());
+		$refusal = new BulkJobRefusedException('Nothing failed, nothing to retry.', 'nothing-to-retry', []);
+		$this->service->method('retry')->willThrowException($refusal);
+		$this->service->method('resume')->willThrowException($refusal);
+
+		$retry  = $this->controller()->retry(5);
+		$resume = $this->controller()->resume(5);
+
+		$this->assertSame([422, 'nothing-to-retry'], [$retry->getStatus(), $retry->getData()['reason']]);
+		$this->assertSame([422, 'nothing-to-retry'], [$resume->getStatus(), $resume->getData()['reason']]);
+	}
+
+	public function testAMalformedReversalAnswers400(): void {
+		$this->signIn('coordinator');
+		$this->jobMapper->method('find')->willReturn($this->job());
+		$this->reversal->method('reverse')->willThrowException(new \InvalidArgumentException('A reversal needs a finished job.'));
+
+		$response = $this->controller()->reverse(5);
+
+		$this->assertSame([400, ['error' => 'A reversal needs a finished job.']], [$response->getStatus(), $response->getData()]);
 	}
 }

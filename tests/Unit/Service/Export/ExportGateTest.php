@@ -21,11 +21,12 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Export;
+namespace OCA\OpenRegister\Tests\Unit\Service\Export;
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
+use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Export\ExportAuditRecorder;
 use OCA\OpenRegister\Service\Export\ExportGate;
@@ -216,5 +217,60 @@ final class ExportGateTest extends TestCase {
 		$this->assertTrue($seen, 'the gate decided without asking the right service');
 		$this->assertNotNull($response);
 		$this->assertSame(403, $response->getStatus());
+	}
+
+	/**
+	 * The object an export names reaches the right service, so a row grant is
+	 * evaluated against it; an export that names none passes null.
+	 *
+	 * @spec openspec/changes/archive/2026-12-07-export-row-grants-for-a-named-object/specs/authorization-rbac/spec.md
+	 *
+	 * @return void
+	 */
+	public function testTheNamedObjectReachesTheRightService(): void {
+		$passed = [];
+		$rights = $this->createMock(ExportRightService::class);
+		$rights->method('refusalFor')->willReturnCallback(
+			static function (?Schema $schema, ?ObjectEntity $object = null) use (&$passed): ?ExportRefusedException {
+				$passed[] = $object;
+
+				return null;
+			}
+		);
+		$gate = new ExportGate($rights, $this->createMock(ExportAuditRecorder::class));
+
+		$project = new ObjectEntity();
+		$project->setUuid('22222222-2222-4222-8222-222222222222');
+
+		$this->assertNull($gate->refusalFor($this->schema(7), 'planninq-project-export', 3, $project));
+		$this->assertNull($gate->refusalFor($this->schema(7), 'tmlo-single', 3));
+		$this->assertSame([$project, null], $passed);
+	}
+
+	/**
+	 * A refusal for a named object records that object, so the trail says what was refused.
+	 *
+	 * @spec openspec/changes/archive/2026-12-07-export-row-grants-for-a-named-object/specs/authorization-rbac/spec.md
+	 *
+	 * @return void
+	 */
+	public function testARefusalForANamedObjectRecordsTheObject(): void {
+		$rights = $this->createMock(ExportRightService::class);
+		$rights->method('refusalFor')->willReturn(new ExportRefusedException(rule: 'export-right-missing', reason: 'Read but not export.', statusCode: 403));
+		$scopes   = [];
+		$recorder = $this->createMock(ExportAuditRecorder::class);
+		$recorder->method('recordRefusal')->willReturnCallback(
+			static function (ExportRefusal $refusal, ExportScope $scope) use (&$scopes): void {
+				$scopes[] = $scope->object;
+			}
+		);
+		$gate = new ExportGate($rights, $recorder);
+
+		$project = new ObjectEntity();
+		$project->setUuid('33333333-3333-4333-8333-333333333333');
+
+		$this->assertNotNull($gate->refusalFor($this->schema(7), 'planninq-project-export', 3, $project));
+		$this->assertNotNull($gate->refusalFor($this->schema(7), 'tmlo-single', 3));
+		$this->assertSame(['33333333-3333-4333-8333-333333333333', null], $scopes);
 	}
 }

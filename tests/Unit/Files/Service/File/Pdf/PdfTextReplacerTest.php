@@ -24,7 +24,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Files\Service\File\Pdf;
+namespace OCA\OpenRegister\Tests\Unit\Files\Service\File\Pdf;
 
 use OCA\OpenRegister\Exception\PdfAnonymisationException;
 use OCA\OpenRegister\Files\Service\File\Pdf\PdfStructureInspector;
@@ -141,7 +141,7 @@ class PdfTextReplacerTest extends TestCase {
 	 * Build a minimal one-page PDF carrying a `/StructTreeRoot`,
 	 * `/MarkInfo << /Marked true >>` and `$structElemCount` `/StructElem`
 	 * objects (tag-preserving-redaction fixture shape — mirrors
-	 * {@see \Unit\Service\File\Pdf\PdfStructureInspectorTest::buildTaggedFixture()}).
+	 * {@see \OCA\OpenRegister\Tests\Unit\Service\File\Pdf\PdfStructureInspectorTest::buildTaggedFixture()}).
 	 *
 	 * @param string $bodyText The body text to embed in the Tj operand.
 	 * @param int $structElemCount Number of `/StructElem` objects to emit.

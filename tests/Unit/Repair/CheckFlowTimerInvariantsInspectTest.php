@@ -38,6 +38,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Db\FlowTimer
  * @uses \OCA\OpenRegister\Db\IdCursor
  * @uses \OCA\OpenRegister\Db\Task
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
 class CheckFlowTimerInvariantsInspectTest extends TestCase {
 

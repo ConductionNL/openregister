@@ -99,7 +99,7 @@ async function backends(): Promise<Record<string, Backend>> {
  */
 async function openEntityRecognition(page: Page): Promise<void> {
 	await page.goto(PAGE, { waitUntil: 'domcontentloaded' })
-	const header = page.locator('h4.collapsible-header').filter({ hasText: 'Entity Recognition' })
+	const header = page.locator('h4.collapsible-header').filter({ hasText: 'Entity recognition' })
 	await expect(header, 'the file configuration page has no Entity Recognition card').toBeVisible({ timeout: 30_000 })
 	await header.click()
 }
@@ -135,7 +135,7 @@ test.describe.serial('the anonymisation pipeline names each step and its state',
 		expect(off.ok()).toBeTruthy()
 
 		const state = await anonymiserState(page)
-		await expect(state).toHaveText('Off (setting: Entity Recognition)', { timeout: 30_000 })
+		await expect(state).toHaveText('Off (setting: Entity recognition)', { timeout: 30_000 })
 		await expect(page.locator('.pipeline-step[data-step="pdf-metadata-sanitiser"] .pipeline-step-state')).toHaveText('Always on')
 	})
 

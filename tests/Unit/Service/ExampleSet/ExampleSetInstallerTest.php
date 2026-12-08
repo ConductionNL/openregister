@@ -127,6 +127,12 @@ use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
  * @uses \OCA\OpenRegister\Service\ExampleSet\RewriteTally
  * @uses \OCA\OpenRegister\Service\ExampleSet\RewrittenObject
  * @uses \OCA\OpenRegister\Service\ExampleSet\RowInstallRun
+ * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetMadeEntry
+ * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetPathValue
+ * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetPlannedTargets
+ * @uses \OCA\OpenRegister\Service\OrganisationContext
+ * @uses   \OCA\OpenRegister\Event\ExampleSetInstalledEvent
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallInput
  */
 class ExampleSetInstallerTest extends ExampleSetTestCase {
 	protected function setUp(): void {

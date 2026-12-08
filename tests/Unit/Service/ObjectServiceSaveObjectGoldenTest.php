@@ -5,7 +5,7 @@ declare(strict_types=1);
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
 
-namespace Unit\Service;
+namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use DateTime;
 use DateTimeImmutable;
@@ -160,6 +160,7 @@ class ObjectServiceSaveObjectGoldenTest extends TestCase {
 			'preset scope restored' => [['object' => ['title' => 'x'], 'preset' => true]],
 			'preset scope restored on failure' => [['object' => ['title' => 'x'], 'preset' => true, 'invalid' => true]],
 			'invalid on update' => [['object' => ['title' => 'x'], 'uuid' => 'u-1', 'existing' => ['title' => 'Old'], 'invalid' => true]],
+			'trusted organisation' => [['object' => ['title' => 'x', '@self' => ['organisation' => 'org-payload']], 'rbac' => false, 'multi' => false, 'organisation' => 'org-share']],
 			'generated uuid with failIfExists and every flag off' => [['object' => ['title' => 'x'], 'generateUuid' => 'gen-3', 'failIfExists' => true, 'rbac' => false, 'multi' => false, 'validation' => false, 'silent' => true]],
 		];
 	}//end cases()
@@ -197,7 +198,7 @@ class ObjectServiceSaveObjectGoldenTest extends TestCase {
 					extend: array_key_exists('extend', $case) === true ? $case['extend'] : [],
 					uploadedFiles: ($case['files'] ?? null),
 					policy: new SavePolicy(silent: ($case['silent'] ?? false), validation: ($case['validation'] ?? true), failIfExists: ($case['failIfExists'] ?? false), dedupOverride: ($case['dedup'] ?? false)),
-					actor: new SaveActor(currentUser: $user, owner: ($case['owner'] ?? null), unowned: ($case['unowned'] ?? false))
+					actor: new SaveActor(currentUser: $user, owner: ($case['owner'] ?? null), unowned: ($case['unowned'] ?? false), organisation: ($case['organisation'] ?? null))
 				),
 				_rbac: ($case['rbac'] ?? true),
 				_multitenancy: ($case['multi'] ?? true)

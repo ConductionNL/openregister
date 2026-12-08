@@ -40,6 +40,8 @@ use OCA\OpenRegister\Db\Tenancy\TenancyServices;
  * @uses   \OCA\OpenRegister\Db\ColumnFiltersTrait
  * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaMapperServices
  * @uses \OCA\OpenRegister\Db\Tenancy\TenancyServices
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaListAnswerCache
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaRowCache
  */
 class SchemaReferenceSearchBoundaryTest extends TestCase {
 	/**

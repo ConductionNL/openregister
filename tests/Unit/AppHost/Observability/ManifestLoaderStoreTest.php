@@ -43,6 +43,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\AppHost\Store\StoreManifestDiscovery
  * @uses \OCA\OpenRegister\AppHost\Store\StoreManifestPermissions
  * @uses \OCA\OpenRegister\AppHost\Store\StoreManifestTarget
+ * @uses \OCA\OpenRegister\AppHost\Store\StoreInstallTarget
  */
 class ManifestLoaderStoreTest extends TestCase {
 

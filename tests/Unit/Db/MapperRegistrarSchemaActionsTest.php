@@ -73,6 +73,22 @@ use ReflectionMethod;
  * @uses \OCA\OpenRegister\Service\ObjectAction\ObjectActionPresentation
  * @uses \OCA\OpenRegister\Service\ObjectAction\ObjectActionRunPolicy
  * @uses \OCA\OpenRegister\Service\ObjectAction\SchemaRules
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\ArchivalDeclarationRefusals
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\PositionedDeclarationCheck
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationChecksEvent
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationOrder
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaListAnswerCache
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaRowCache
+ * @uses \OCA\OpenRegister\Listener\ArchivalDeclarationChecksListener
+ * @uses \OCA\OpenRegister\Listener\HandoffDeclarationChecksListener
+ * @uses \OCA\OpenRegister\Listener\ReferenceCardDeclarationCheckListener
+ * @uses \OCA\OpenRegister\Listener\SchemaDeclarationChecksListener
+ * @uses \OCA\OpenRegister\Listener\TeamResourcesDeclarationCheckListener
+ * @uses \OCA\OpenRegister\Listener\UniqueHintDeclarationCheckListener
+ * @uses \OCA\OpenRegister\Mcp\Listener\McpDeclarationChecksListener
+ * @uses \OCA\OpenRegister\Notifications\Listener\NotificationDeclarationCheckListener
+ * @uses \OCA\OpenRegister\Search\Listener\AggregationDeclarationCheckListener
+ * @uses \OCA\OpenRegister\Search\Listener\SearchDeclarationChecksListener
  */
 class MapperRegistrarSchemaActionsTest extends TestCase {
 

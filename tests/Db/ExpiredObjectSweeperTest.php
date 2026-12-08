@@ -355,7 +355,7 @@ class ExpiredObjectSweeperTest extends TestCase {
 			$entity->setRetention($retention);
 		}
 
-		$this->magic->insertObjectEntity($entity, $this->register, $schema, false);
+		$this->magic->insertObjectEntity($entity, $this->register, $schema, false, false);
 		$this->uuids[] = $uuid;
 
 		return $uuid;

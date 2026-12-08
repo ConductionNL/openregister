@@ -24,7 +24,9 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Exception\EncryptedFieldFilterException;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
+use OCA\OpenRegister\Service\Audit\PurposeRefusedException;
 use OCA\OpenRegister\Kernel\Contracts\Core\ReadPurposeGuardInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Search\Service\OData\ODataRefusal;
@@ -118,9 +120,10 @@ final class ODataServiceTest extends TestCase {
 			registers: $this->registers,
 			schemas: $this->schemas,
 			objects: $this->objects,
-			permissions: $this->permissions,
-			propertyRbac: $this->propertyRbac,
-			purposeGuard: $guard
+			permissions: new \OCA\OpenRegister\Service\Rbac\SchemaPermissionCheck($this->permissions),
+			propertyRbac: new \OCA\OpenRegister\Service\Rbac\PropertyReadRules($this->propertyRbac),
+			masks: new \OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks(),
+			purposeGuard: $guard === null ? null : new \OCA\OpenRegister\Service\Rbac\ReadPurposeCheck($guard)
 		);
 	}
 
@@ -212,6 +215,23 @@ final class ODataServiceTest extends TestCase {
 		$this->assertArrayNotHasKey('@odata.nextLink', $page);
 	}
 
+	/**
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-odata-service-and-metadata-documents-read-the-schemas-in-one-query
+	 */
+	public function testTheServiceAndMetadataDocumentsPreloadEveryRegisterSchemaOnce(): void {
+		$other = new Register();
+		$other->setId(5);
+		$other->setSlug('meldingen-register');
+		$other->setSchemas([12, '13', 'a-slug', null]);
+		$registers = $this->createMock(RegisterMapperInterface::class);
+		$registers->method('findAll')->willReturn([$this->register, $other]);
+		$this->registers = $registers;
+		$this->schemas->expects($this->exactly(2))->method('preloadFiltered')->with([12, 13]);
+
+		$this->service()->serviceDocument(serviceRoot: self::ROOT);
+		$this->service()->metadata();
+	}
+
 	public function testSelectingANameTheSchemaDoesNotHaveIsABadRequest(): void {
 		$this->objects->expects($this->never())->method('searchObjectsPaginated');
 
@@ -258,4 +278,67 @@ final class ODataServiceTest extends TestCase {
 			ODataService::nextLink(options: ['top' => 2500, 'skip' => 0, 'limit' => 1000], total: 50000, params: ['$orderby' => 'naam', '$top' => '2500'])
 		);
 	}
-}//end class
+
+	public function testARowArrayAnswersFromItsSelfBlockAndFallsBackToItsUuidThenItsId(): void {
+		$this->objects->method('searchObjectsPaginated')->willReturn([
+			'results' => [
+				[
+					'status' => 'nieuw',
+					'bsn' => '123456782',
+					'@self' => ['id' => 'self-id', 'uuid' => 'self-uuid', 'created' => '2026-01-05T10:00:00+00:00', 'owner' => 'medewerker-2', 'organisation' => 'org-1'],
+				],
+				['status' => 'open', '@self' => ['uuid' => 'self-uuid-2']],
+				['id' => 'row-id', 'status' => 'gesloten', '@self' => 'not-a-block'],
+				'not-a-row',
+			],
+			'total' => 4,
+		]);
+
+		$page = $this->service()->entitySet(registerRef: 'zaken', schemaRef: 'meldingen', params: [], serviceRoot: self::ROOT);
+
+		$this->assertSame(
+			[
+				[
+					'id' => 'self-id',
+					'status' => 'nieuw',
+					'created' => '2026-01-05T10:00:00+00:00',
+					'updated' => null,
+					'owner' => 'medewerker-2',
+					'organisation' => 'org-1',
+				],
+				['id' => 'self-uuid-2', 'status' => 'open', 'created' => null, 'updated' => null, 'owner' => null, 'organisation' => null],
+				['id' => 'row-id', 'status' => 'gesloten', 'created' => null, 'updated' => null, 'owner' => null, 'organisation' => null],
+				['id' => '', 'created' => null, 'updated' => null, 'owner' => null, 'organisation' => null],
+			],
+			$page['value']
+		);
+	}
+
+	public function testAFilterOnAnEncryptedPropertyIsABadRequest(): void {
+		$this->objects->method('searchObjectsPaginated')->willThrowException(new EncryptedFieldFilterException(property: 'bsn'));
+
+		try {
+			$this->service()->entitySet(registerRef: 'zaken', schemaRef: 'meldingen', params: ['$filter' => "bsn eq '1'"], serviceRoot: self::ROOT);
+			$this->fail('expected a refusal');
+		} catch (ODataRefusal $refusal) {
+			$this->assertSame(400, $refusal->status);
+			$this->assertSame('BadRequest', $refusal->body['error']['code']);
+			$this->assertSame((new EncryptedFieldFilterException(property: 'bsn'))->getMessage(), $refusal->body['error']['message']);
+		}
+	}
+
+	public function testAnEntitySetWhosePurposeIsRefusedAnswersThePurposeRefusalBeforeAnythingIsRead(): void {
+		$this->objects->expects($this->never())->method('searchObjectsPaginated');
+		$refused = new PurposeRefusedException(rule: PurposeRefusedException::RULE_MISSING, reason: 'Geef een doel op.');
+		$guard = $this->createMock(ReadPurposeGuardInterface::class);
+		$guard->method('enforce')->willThrowException($refused);
+
+		try {
+			$this->service(guard: $guard)->entitySet(registerRef: 'zaken', schemaRef: 'meldingen', params: [], serviceRoot: self::ROOT);
+			$this->fail('expected a refusal');
+		} catch (ODataRefusal $refusal) {
+			$this->assertSame(403, $refusal->status);
+			$this->assertSame($refused->toResponseBody(), $refusal->body);
+		}
+	}
+}

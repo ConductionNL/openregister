@@ -14,7 +14,7 @@ exports[`FlowTaskDetail.dueLabel labels no task 1`] = `"date:undefined"`;
 
 exports[`FlowTaskDetail.dueLabel labels not overdue but flagged so loosely 1`] = `"Due in {days} days {"days":3}"`;
 
-exports[`FlowTaskDetail.dueLabel labels overdue by a day 1`] = `"Overdue by 1 day"`;
+exports[`FlowTaskDetail.dueLabel labels overdue by a day 1`] = `"Overdue by {days} day {"days":1}"`;
 
 exports[`FlowTaskDetail.dueLabel labels overdue by days 1`] = `"Overdue by {days} days {"days":4}"`;
 

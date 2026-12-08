@@ -21,7 +21,7 @@ declare(strict_types=1);
  * @spec openspec/specs/retention-management/spec.md
  */
 
-namespace Unit\Service\Edepot;
+namespace OCA\OpenRegister\Tests\Unit\Service\Edepot;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\ObjectEntity;

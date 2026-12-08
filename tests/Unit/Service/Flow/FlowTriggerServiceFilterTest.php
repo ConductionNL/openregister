@@ -39,6 +39,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Service\Flow\FlowRunQueueOptions
  * @uses \OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef
  * @uses \OCA\OpenRegister\Db\FlowRun
+ * @uses   \OCA\OpenRegister\Db\AfterCommitQueue
  */
 final class FlowTriggerServiceFilterTest extends TestCase {
 

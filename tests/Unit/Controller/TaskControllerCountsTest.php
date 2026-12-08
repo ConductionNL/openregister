@@ -42,6 +42,21 @@ use Psr\Log\LoggerInterface;
  * Each count is the inbox total of its query, for the session's identity only, without reading rows.
  *
  * @covers \OCA\OpenRegister\Controller\TaskController
+ * @uses \OCA\OpenRegister\Controller\Support\ActionParameters
+ * @uses \OCA\OpenRegister\Controller\Support\TaskCompletion
+ * @uses \OCA\OpenRegister\Controller\Support\TaskControllerServices
+ * @uses \OCA\OpenRegister\Controller\Support\TaskInboxRequest
+ * @uses \OCA\OpenRegister\Controller\Support\TaskPlatform
+ * @uses \OCA\OpenRegister\Controller\Support\TaskWork
+ * @uses \OCA\OpenRegister\Db\TaskInboxAnchor
+ * @uses \OCA\OpenRegister\Db\TaskInboxAudience
+ * @uses \OCA\OpenRegister\Db\TaskInboxCriteria
+ * @uses \OCA\OpenRegister\Db\TaskInboxDueWindow
+ * @uses \OCA\OpenRegister\Db\TaskInboxFilter
+ * @uses \OCA\OpenRegister\Db\TaskInboxOrder
+ * @uses \OCA\OpenRegister\Db\TaskInboxSelection
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses \OCA\OpenRegister\Service\Task\TaskTemporalProjection
  *
  * @spec openspec/specs/flow-tasks/spec.md#requirement-the-inbox-answers-what-is-waiting-for-me-in-one-query
  */
@@ -189,6 +204,19 @@ class TaskControllerCountsTest extends TestCase {
 		$this->assertNull($results[1]['count']);
 		$this->assertSame(['count' => 10], $results[2]);
 	}//end testAnEntryThatDoesNotParseAnswersNullWithItsReason()
+
+	/**
+	 * A text parameter sent as a list answers null with the type error, and the other entries still count.
+	 *
+	 * @return void
+	 */
+	public function testAParameterOfTheWrongTypeAnswersNullWithItsReason(): void {
+		$results = $this->controller(counts: [['scope' => ['pooled']], ['scope' => 'pooled']])->counts()->getData()['results'];
+
+		$this->assertNull($results[0]['count']);
+		$this->assertStringContainsString('scope', $results[0]['error']);
+		$this->assertSame(['count' => 10], $results[1]);
+	}//end testAParameterOfTheWrongTypeAnswersNullWithItsReason()
 
 	/**
 	 * No entries answer no results; a body that is not a short list is 400; no session is 401.

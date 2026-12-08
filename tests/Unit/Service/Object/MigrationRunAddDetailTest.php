@@ -19,6 +19,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Service\Object\MigrationRun
+ * @uses \OCA\OpenRegister\Service\Object\MigrationSide
  */
 final class MigrationRunAddDetailTest extends TestCase {
 

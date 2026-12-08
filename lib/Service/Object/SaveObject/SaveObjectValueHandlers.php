@@ -37,17 +37,17 @@ final class SaveObjectValueHandlers {
 	 * Bundle the collaborators.
 	 *
 	 * @param TranslationHandler           $translationHandler           Handler for translation operations.
-	 * @param SourceLanguagesInterface     $translationProjectionService Resolves a translatable property's source language.
-	 * @param DerivedTranslationsInterface $translationStatusService     Marks the translations derived from a changed source value.
-	 * @param ?FieldEncryptionHandler      $fieldEncryptionHandler       Field-level encryption handler.
+	 * @param SourceLanguagesInterface     $sourceLanguages              Resolves a translatable property's source language.
+	 * @param DerivedTranslationsInterface $translationStatus            Marks the translations derived from a changed source value.
+	 * @param ?FieldEncryptionHandler      $fieldEncryption              Field-level encryption handler.
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
 	public function __construct(
 		public readonly TranslationHandler $translationHandler,
-		public readonly SourceLanguagesInterface $translationProjectionService,
-		public readonly DerivedTranslationsInterface $translationStatusService,
-		public readonly ?FieldEncryptionHandler $fieldEncryptionHandler = null,
+		public readonly SourceLanguagesInterface $sourceLanguages,
+		public readonly DerivedTranslationsInterface $translationStatus,
+		public readonly ?FieldEncryptionHandler $fieldEncryption = null,
 	) {
 	}//end __construct()
 }//end class

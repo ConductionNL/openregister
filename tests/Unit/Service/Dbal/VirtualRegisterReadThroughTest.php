@@ -56,6 +56,25 @@ use ReflectionClass;
  *
  * @covers \OCA\OpenRegister\Service\Dbal\DatabaseIntrospectionService
  * @covers \OCA\OpenRegister\Service\ObjectSource\DbalObjectSourceProvider
+ * @uses   \OCA\OpenRegister\Db\ObjectEntity
+ * @uses   \OCA\OpenRegister\Db\Register
+ * @uses   \OCA\OpenRegister\Db\RegisterSchema
+ * @uses   \OCA\OpenRegister\Db\Schema
+ * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
+ * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationValidator
+ * @uses   \OCA\OpenRegister\Db\Source
+ * @uses   \OCA\OpenRegister\Service\Dbal\DbalConnectionFactory
+ * @uses   \OCA\OpenRegister\Service\Dbal\IntrospectionTools
+ * @uses   \OCA\OpenRegister\Service\Dbal\SourceIntrospection
+ * @uses   \OCA\OpenRegister\Service\Dbal\SqlTypeMapper
+ * @uses   \OCA\OpenRegister\Service\Dbal\TableForeignKey
+ * @uses   \OCA\OpenRegister\Service\Dbal\TableRef
+ * @uses   \OCA\OpenRegister\Service\ObjectSource\DbalAggregator
+ * @uses   \OCA\OpenRegister\Service\ObjectSource\DbalListClauses
+ * @uses   \OCA\OpenRegister\Service\ObjectSource\DbalObjectRef
+ * @uses   \OCA\OpenRegister\Service\ObjectSource\DbalStatement
+ * @uses   \OCA\OpenRegister\Service\ObjectSource\DbalTarget
+ * @uses   \OCA\OpenRegister\Service\ObjectSource\SourcedTable
  */
 class VirtualRegisterReadThroughTest extends TestCase {
 

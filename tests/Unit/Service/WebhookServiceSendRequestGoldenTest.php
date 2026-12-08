@@ -47,6 +47,8 @@ use Throwable;
  * @uses \OCA\OpenRegister\Service\WebhookDispatchServices
  * @uses \OCA\OpenRegister\Service\WebhookEvent
  * @uses \OCA\OpenRegister\Service\WebhookStores
+ * @uses \OCA\OpenRegister\Service\Http\OutboundUrlGuard
+ * @uses   \OCA\OpenRegister\Db\Support\SecretAtRest
  */
 class WebhookServiceSendRequestGoldenTest extends TestCase {
 

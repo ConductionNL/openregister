@@ -64,6 +64,9 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(TasksPlatform::class)]
 #[UsesClass(RequestListPage::class)]
 #[UsesClass(WebhookLogQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WebhookDelivery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WebhookEvent::class)]
 class WebhooksControllerOwnedTest extends TestCase {
 
 	private IRequest&MockObject $request;
@@ -442,6 +445,46 @@ class WebhooksControllerOwnedTest extends TestCase {
 
 		$this->assertSame(404, $this->controllerAs('bob')->allLogs()->getStatus());
 	}//end testAnOwnerAskingForSomeoneElsesLogsGetsNotFound()
+
+	public function testAnOwnersWebhookThatCannotBeReadIsAServerErrorWithoutItsCause(): void {
+		$this->holdsRight(true);
+		$this->webhookMapper->method('find')->willThrowException(new \RuntimeException('SQLSTATE oc_secret'));
+
+		$response = $this->controllerAs('bob')->show(3);
+
+		$this->assertSame(500, $response->getStatus());
+		$this->assertSame(['error' => 'Failed to retrieve webhook'], $response->getData());
+	}//end testAnOwnersWebhookThatCannotBeReadIsAServerErrorWithoutItsCause()
+
+	public function testAnOwnedListThatCannotBeReadIsAServerError(): void {
+		$this->holdsRight(true);
+		$this->webhookMapper->method('findOwnedBy')->willThrowException(new \RuntimeException('SQLSTATE oc_secret'));
+
+		$response = $this->controllerAs('bob')->index();
+
+		$this->assertSame([500, ['error' => 'Failed to list webhooks']], [$response->getStatus(), $response->getData()]);
+	}//end testAnOwnedListThatCannotBeReadIsAServerError()
+
+	public function testAnAdministratorEditingAnUnownedWebhookIsNotChecked(): void {
+		$this->stored($this->hook(5, null));
+		$this->params = ['name' => 'Renamed'];
+		$this->validator->expects($this->never())->method('check');
+		$this->webhookMapper->expects($this->once())->method('updateFromArray')->willReturn($this->hook(5, null));
+
+		$this->assertSame(200, $this->controllerAs('admin', admin: true)->update(5)->getStatus());
+	}//end testAnAdministratorEditingAnUnownedWebhookIsNotChecked()
+
+	public function testAnOwnerReadsTheLogsOfOneOfTheirWebhooks(): void {
+		$this->holdsRight(true);
+		$this->webhookMapper->method('findOwnedBy')->willReturn([$this->hook(3, 'bob')]);
+		$this->webhookLogMapper->method('findByWebhook')->with(3)->willReturn([$this->log(10, 3, true)]);
+		$this->params = ['webhook_id' => '3'];
+
+		$response = $this->controllerAs('bob')->allLogs();
+
+		$this->assertSame(200, $response->getStatus());
+		$this->assertSame([10], array_map(fn (WebhookLog $log) => $log->getId(), $response->getData()['results']));
+	}//end testAnOwnerReadsTheLogsOfOneOfTheirWebhooks()
 
 	public function testAnOwnerCannotRetryOrProbeSomeoneElsesLog(): void {
 		$this->holdsRight(true);

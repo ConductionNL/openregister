@@ -45,6 +45,8 @@ final class PermissionMatrixRequest {
 	 *                                                              action, rule), or null when the caller does not list them.
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-an-administrator-exports-the-full-authorisation-matrix-with-provenance-req-rah-001
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Parameter object: each flag is a named readonly field, the remedy this rule asks for.
 	 */
 	public function __construct(
 		public readonly array $registers,

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Exception;
+namespace OCA\OpenRegister\Tests\Unit\Exception;
 
 use Exception;
 use OCA\OpenRegister\Exception\AuthenticationException;

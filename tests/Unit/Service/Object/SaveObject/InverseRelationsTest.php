@@ -35,6 +35,12 @@ use Psr\Log\NullLogger;
 
 /**
  * @covers \OCA\OpenRegister\Service\Object\SaveObject\InverseRelations
+ * @uses \OCA\OpenRegister\Service\Object\SaveObject\InverseRelationWrite
+ * @uses   \OCA\OpenRegister\Db\ObjectEntity
+ * @uses   \OCA\OpenRegister\Db\Register
+ * @uses   \OCA\OpenRegister\Db\RegisterSchema
+ * @uses   \OCA\OpenRegister\Db\Schema
+ * @uses   \OCA\OpenRegister\Formats\UuidFormat
  */
 class InverseRelationsTest extends TestCase {
 

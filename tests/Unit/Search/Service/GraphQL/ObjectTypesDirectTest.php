@@ -87,4 +87,14 @@ final class ObjectTypesDirectTest extends TestCase {
 		$this->assertSame($types->jsonScalar(), $types->jsonScalar());
 		$this->assertSame($types->jsonScalar(), $types->typeMapper()->getAuditTrailType()->getField('changed')->getType());
 	}//end testTheTypeMapperAndJsonScalarAreShared()
+
+	public function testAReferenceResolvesBySlugOrIdAndAnUnknownOneIsJson(): void {
+		$types = $this->types([self::schema(7, 'zaak'), self::schema(8, 'besluit')]);
+		$mapper = $types->typeMapper();
+
+		$this->assertSame('Zaak', $mapper->mapPropertyToGraphQLType(['type' => 'object', '$ref' => 'zaak'])->name);
+		$this->assertSame('Besluit', $mapper->mapPropertyToGraphQLType(['type' => 'object', '$ref' => '8'])->name);
+		$this->assertSame('JSON', $mapper->mapPropertyToGraphQLType(['type' => 'object', '$ref' => 'onbekend'])->name);
+		$this->assertSame('JSON', $mapper->mapPropertyToGraphQLType(['type' => 'object', '$ref' => '99'])->name);
+	}//end testAReferenceResolvesBySlugOrIdAndAnUnknownOneIsJson()
 }//end class

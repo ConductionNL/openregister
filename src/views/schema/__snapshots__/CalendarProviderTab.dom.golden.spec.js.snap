@@ -2,14 +2,14 @@
 
 exports[`CalendarProviderTab renders saving 1`] = `
 "<div class="calendarProviderTab">
-  <h3>Calendar Provider Configuration</h3>
+  <h3>Calendar provider configuration</h3>
   <p class="description">Configure this schema to surface objects as events in the Nextcloud Calendar app.</p><!-- Enable toggle -->
   <div class="fieldRow">
     <x-nccheckboxradioswitch modelvalue="true" type="switch" data-on="onUpdate:modelValue">
       <slot-default>Enable calendar provider</slot-default>
     </x-nccheckboxradioswitch>
   </div><!-- Display name -->
-  <div class="fieldRow"><label for="cal-displayName">Display Name</label>
+  <div class="fieldRow"><label for="cal-displayName">Display name</label>
     <x-nctextfield id="cal-displayName" modelvalue="Meetings" placeholder="Meetings" labeloutside="true" data-on="onUpdate:modelValue"></x-nctextfield>
   </div><!-- Color picker -->
   <div class="fieldRow"><label for="cal-color">Color</label>
@@ -24,18 +24,18 @@ exports[`CalendarProviderTab renders saving 1`] = `
       </slot-default>
     </x-nccolorpicker>
   </div><!-- DTSTART field -->
-  <div class="fieldRow"><label for="cal-dtstart">Start Date Field *</label>
-    <x-ncselect id="cal-dtstart" modelvalue="start" inputlabel="Start Date Field" options="start" placeholder="Select a date property" data-on="onUpdate:modelValue"></x-ncselect>
+  <div class="fieldRow"><label for="cal-dtstart">Start date field *</label>
+    <x-ncselect id="cal-dtstart" modelvalue="start" inputlabel="Start date field" options="start" placeholder="Select a date property" data-on="onUpdate:modelValue"></x-ncselect>
   </div><!-- DTEND field -->
-  <div class="fieldRow"><label for="cal-dtend">End Date Field</label>
-    <x-ncselect id="cal-dtend" inputlabel="End Date Field" options="start" placeholder="Optional end date property" data-on="onUpdate:modelValue"></x-ncselect>
+  <div class="fieldRow"><label for="cal-dtend">End date field</label>
+    <x-ncselect id="cal-dtend" inputlabel="End date field" options="start" placeholder="Optional end date property" data-on="onUpdate:modelValue"></x-ncselect>
   </div><!-- Title template -->
-  <div class="fieldRow"><label for="cal-title">Title Template *</label>
+  <div class="fieldRow"><label for="cal-title">Title template *</label>
     <x-nctextfield id="cal-title" modelvalue="{title}" placeholder="{property} - {other}" data-on="onUpdate:modelValue"></x-nctextfield><small class="hint">Available placeholders: <span class="placeholder">{start}</span><span class="placeholder">{place}</span></small>
   </div><!-- Description template -->
-  <div class="fieldRow"><label for="cal-desc">Description Template</label><textarea id="cal-desc" class="ncTextarea" rows="3" placeholder="Optional event description template"></textarea></div><!-- Location field -->
-  <div class="fieldRow"><label for="cal-location">Location Field</label>
-    <x-ncselect id="cal-location" inputlabel="Location Field" options="start,place" placeholder="Optional location property" data-on="onUpdate:modelValue"></x-ncselect>
+  <div class="fieldRow"><label for="cal-desc">Description template</label><textarea id="cal-desc" class="ncTextarea" rows="3" placeholder="Optional event description template"></textarea></div><!-- Location field -->
+  <div class="fieldRow"><label for="cal-location">Location field</label>
+    <x-ncselect id="cal-location" inputlabel="Location field" options="start,place" placeholder="Optional location property" data-on="onUpdate:modelValue"></x-ncselect>
   </div><!-- All day toggle -->
   <div class="fieldRow">
     <x-nccheckboxradioswitch indeterminate="true" type="switch" data-on="onUpdate:modelValue">
@@ -55,7 +55,7 @@ exports[`CalendarProviderTab renders saving 1`] = `
 
 exports[`CalendarProviderTab renders switched off 1`] = `
 "<div class="calendarProviderTab">
-  <h3>Calendar Provider Configuration</h3>
+  <h3>Calendar provider configuration</h3>
   <p class="description">Configure this schema to surface objects as events in the Nextcloud Calendar app.</p><!-- Enable toggle -->
   <div class="fieldRow">
     <x-nccheckboxradioswitch modelvalue="false" type="switch" data-on="onUpdate:modelValue">
@@ -68,14 +68,14 @@ exports[`CalendarProviderTab renders switched off 1`] = `
 
 exports[`CalendarProviderTab renders switched on 1`] = `
 "<div class="calendarProviderTab">
-  <h3>Calendar Provider Configuration</h3>
+  <h3>Calendar provider configuration</h3>
   <p class="description">Configure this schema to surface objects as events in the Nextcloud Calendar app.</p><!-- Enable toggle -->
   <div class="fieldRow">
     <x-nccheckboxradioswitch modelvalue="true" type="switch" data-on="onUpdate:modelValue">
       <slot-default>Enable calendar provider</slot-default>
     </x-nccheckboxradioswitch>
   </div><!-- Display name -->
-  <div class="fieldRow"><label for="cal-displayName">Display Name</label>
+  <div class="fieldRow"><label for="cal-displayName">Display name</label>
     <x-nctextfield id="cal-displayName" modelvalue="Meetings" placeholder="Meetings" labeloutside="true" data-on="onUpdate:modelValue"></x-nctextfield>
   </div><!-- Color picker -->
   <div class="fieldRow"><label for="cal-color">Color</label>
@@ -90,18 +90,18 @@ exports[`CalendarProviderTab renders switched on 1`] = `
       </slot-default>
     </x-nccolorpicker>
   </div><!-- DTSTART field -->
-  <div class="fieldRow"><label for="cal-dtstart">Start Date Field *</label>
-    <x-ncselect id="cal-dtstart" modelvalue="start" inputlabel="Start Date Field" options="start" placeholder="Select a date property" data-on="onUpdate:modelValue"></x-ncselect>
+  <div class="fieldRow"><label for="cal-dtstart">Start date field *</label>
+    <x-ncselect id="cal-dtstart" modelvalue="start" inputlabel="Start date field" options="start" placeholder="Select a date property" data-on="onUpdate:modelValue"></x-ncselect>
   </div><!-- DTEND field -->
-  <div class="fieldRow"><label for="cal-dtend">End Date Field</label>
-    <x-ncselect id="cal-dtend" inputlabel="End Date Field" options="start" placeholder="Optional end date property" data-on="onUpdate:modelValue"></x-ncselect>
+  <div class="fieldRow"><label for="cal-dtend">End date field</label>
+    <x-ncselect id="cal-dtend" inputlabel="End date field" options="start" placeholder="Optional end date property" data-on="onUpdate:modelValue"></x-ncselect>
   </div><!-- Title template -->
-  <div class="fieldRow"><label for="cal-title">Title Template *</label>
+  <div class="fieldRow"><label for="cal-title">Title template *</label>
     <x-nctextfield id="cal-title" modelvalue="{title}" placeholder="{property} - {other}" data-on="onUpdate:modelValue"></x-nctextfield><small class="hint">Available placeholders: <span class="placeholder">{start}</span><span class="placeholder">{place}</span></small>
   </div><!-- Description template -->
-  <div class="fieldRow"><label for="cal-desc">Description Template</label><textarea id="cal-desc" class="ncTextarea" rows="3" placeholder="Optional event description template"></textarea></div><!-- Location field -->
-  <div class="fieldRow"><label for="cal-location">Location Field</label>
-    <x-ncselect id="cal-location" inputlabel="Location Field" options="start,place" placeholder="Optional location property" data-on="onUpdate:modelValue"></x-ncselect>
+  <div class="fieldRow"><label for="cal-desc">Description template</label><textarea id="cal-desc" class="ncTextarea" rows="3" placeholder="Optional event description template"></textarea></div><!-- Location field -->
+  <div class="fieldRow"><label for="cal-location">Location field</label>
+    <x-ncselect id="cal-location" inputlabel="Location field" options="start,place" placeholder="Optional location property" data-on="onUpdate:modelValue"></x-ncselect>
   </div><!-- All day toggle -->
   <div class="fieldRow">
     <x-nccheckboxradioswitch indeterminate="true" type="switch" data-on="onUpdate:modelValue">

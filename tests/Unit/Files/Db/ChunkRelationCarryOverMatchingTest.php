@@ -34,6 +34,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Files\Db\ChunkRelationCarryOver
+ * @uses \OCA\OpenRegister\Files\Db\Chunk
  */
 final class ChunkRelationCarryOverMatchingTest extends TestCase {
 

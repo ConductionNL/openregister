@@ -2,7 +2,8 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The mail sidebar entry: mount once, onto the body, only on a Mail page.
+ * The mail sidebar entry: mount once, onto the body, only on a Mail page, and
+ * load nothing of the app before a message is open.
  *
  * @spec exclude Unit test of the client-side mail sidebar entry point.
  */
@@ -45,6 +46,16 @@ function mailPage() {
 }
 
 /**
+ * Point the page at a Mail URL.
+ *
+ * @param {string} path The path
+ * @return {void}
+ */
+function goTo(path) {
+	window.history.pushState({}, '', path)
+}
+
+/**
  * Let the lazily loaded sidebar chunk resolve.
  *
  * @return {Promise<void>}
@@ -59,6 +70,7 @@ beforeEach(() => {
 	jest.clearAllMocks()
 	jest.useFakeTimers()
 	document.body.innerHTML = ''
+	goTo('/index.php/apps/mail/box/2/thread/42')
 })
 afterEach(() => {
 	jest.useRealTimers()
@@ -123,6 +135,44 @@ describe('mail-sidebar entry', () => {
 			expect.any(Error),
 		)
 		expect(document.getElementById('openregister-mail-sidebar')).toBeNull()
+	})
+
+	it('loads nothing of the app on a mailbox list until a message opens', async () => {
+		goTo('/index.php/apps/mail/box/2')
+		mailPage()
+		load()
+		jest.advanceTimersByTime(2000)
+		await settle()
+		expect(mockCreateApp).not.toHaveBeenCalled()
+		expect(mockRegister).not.toHaveBeenCalled()
+		expect(mockEnsure).not.toHaveBeenCalled()
+		expect(document.getElementById('openregister-mail-sidebar')).toBeNull()
+
+		// Mail navigates with pushState, which fires no event: the poll sees it.
+		goTo('/index.php/apps/mail/box/2/thread/7')
+		jest.advanceTimersByTime(500)
+		await settle()
+		expect(mockCreateApp).toHaveBeenCalledTimes(1)
+		expect(mockMount).toHaveBeenCalledWith(document.getElementById('openregister-mail-sidebar'))
+
+		// Mounted once: later navigation does not mount again, and the poll stopped.
+		goTo('/index.php/apps/mail/box/2/thread/8')
+		jest.advanceTimersByTime(5000)
+		await settle()
+		expect(mockCreateApp).toHaveBeenCalledTimes(1)
+		expect(jest.getTimerCount()).toBe(0)
+	})
+
+	it('mounts on a hashchange to a legacy message URL', async () => {
+		goTo('/index.php/apps/mail/#/accounts/1/folders/INBOX')
+		mailPage()
+		load()
+		await settle()
+		expect(mockCreateApp).not.toHaveBeenCalled()
+		goTo('/index.php/apps/mail/#/accounts/1/folders/INBOX/messages/5')
+		window.dispatchEvent(new HashChangeEvent('hashchange'))
+		await settle()
+		expect(mockCreateApp).toHaveBeenCalledTimes(1)
 	})
 
 	it('waits for DOMContentLoaded while the document is loading', async () => {

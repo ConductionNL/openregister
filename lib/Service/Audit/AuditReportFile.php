@@ -63,13 +63,24 @@ final class AuditReportFile {
 			);
 		}
 
-		$bytes = $this->csv(entries: $report['entries']);
-		if ($format !== 'csv') {
-			$bytes = $this->spreadsheet(report: $report, format: $format);
+		return ['mime' => self::FORMATS[$format], 'filename' => 'audit-report.'.$format, 'bytes' => $this->bytes(report: $report, format: $format)];
+	}//end write()
+
+	/**
+	 * The report in the one format asked for.
+	 *
+	 * @param array<string, mixed> $report The report.
+	 * @param string               $format A key of FORMATS.
+	 *
+	 * @return string The file contents.
+	 */
+	private function bytes(array $report, string $format): string {
+		if ($format === 'csv') {
+			return $this->csv(entries: $report['entries']);
 		}
 
-		return ['mime' => self::FORMATS[$format], 'filename' => 'audit-report.'.$format, 'bytes' => $bytes];
-	}//end write()
+		return $this->spreadsheet(report: $report, format: $format);
+	}//end bytes()
 
 	/**
 	 * The entries as CSV with a heading row.

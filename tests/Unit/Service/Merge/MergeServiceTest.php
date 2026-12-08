@@ -25,7 +25,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Merge;
+namespace OCA\OpenRegister\Tests\Unit\Service\Merge;
 
 use DateTimeImmutable;
 use OCA\OpenRegister\Db\AuditTrailMapper;

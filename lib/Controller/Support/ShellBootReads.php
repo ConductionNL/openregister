@@ -36,7 +36,7 @@ use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
- * Puts the answers of four reads every OpenRegister page made at boot into
+ * Puts the answers of the reads every OpenRegister page made at boot into
  * the page itself, so nextcloud-vue's app shell starts with them instead of
  * asking: `walkthrough_preferences` (the two walkthrough preferences) and
  * `organisations` (what GET /api/organisations answers: the user's own
@@ -45,6 +45,11 @@ use Throwable;
  * The setup endpoint is admin-only; it is read here in-process, past its
  * middleware, so for anyone else the key is left out and the shell asks the
  * endpoint as before. A read that fails here is left out the same way.
+ * `user_preferences` carries every preference the reader keeps in the app
+ * (a list's column layout among them). `features_roadmap_disabled` carries
+ * the admin opt-out `openregister::features_roadmap_enabled` (default on), so
+ * the navigation hides the Features & roadmap entry and the route shows the
+ * disabled notice; the same key GitHubGuards refuses the proxy on.
  *
  * @spec openspec/specs/apphost-boilerplate/spec.md
  */
@@ -53,6 +58,12 @@ final class ShellBootReads implements ShellBootReadsInterface {
 	 * The manifest's `walkthrough.completionConfigKey`.
 	 */
 	public const WALKTHROUGH_KEY = 'walkthrough_seen_version';
+
+	/**
+	 * The most the carried preferences may weigh (stored values, in bytes).
+	 * Past it the page carries none, and the app asks for each as before.
+	 */
+	public const PREFERENCES_MAX_BYTES = 32768;
 
 	/**
 	 * Constructor.
@@ -90,12 +101,39 @@ final class ShellBootReads implements ShellBootReadsInterface {
 		}
 
 		$this->initialState->provideInitialState('walkthrough_preferences', $this->walkthroughPreferences(user: $user));
+		$this->provideUserPreferences(user: $user);
 		$this->provideOrganisations();
+		$this->provideFeaturesRoadmapOptOut();
 
 		if ($this->groupManager->isAdmin($user->getUID()) === true) {
 			$this->initialState->provideInitialState('setup_status', $this->setupStatus->read());
 		}
 	}//end provide()
+
+	/**
+	 * Carry the admin opt-out for Features & roadmap as
+	 * `features_roadmap_disabled`: true when an administrator set
+	 * `openregister::features_roadmap_enabled` to false. A stored value counts
+	 * as on exactly when IAppConfig::getValueBool() (what
+	 * GitHubGuards::enforceFeatureFlag() reads) would say true, so the page
+	 * and the proxy never disagree; absent means on. A failed read is left
+	 * out; the page then shows the entry, and the proxy still refuses.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/features-roadmap-menu/spec.md#requirement-admin-opt-out-for-the-navigation-entry
+	 */
+	private function provideFeaturesRoadmapOptOut(): void {
+		try {
+			$stored = $this->config->getAppValue('openregister', 'features_roadmap_enabled', '1');
+		} catch (Throwable $e) {
+			$this->logger?->warning('Shell boot read features_roadmap_enabled failed: '.$e->getMessage());
+			return;
+		}
+
+		$enabled = in_array(strtolower(trim((string) $stored)), ['1', 'true', 'yes', 'on'], true);
+		$this->initialState->provideInitialState('features_roadmap_disabled', $enabled === false);
+	}//end provideFeaturesRoadmapOptOut()
 
 	/**
 	 * Carry what `GET /api/organisations` answers the signed-in user: the
@@ -123,6 +161,47 @@ final class ShellBootReads implements ShellBootReadsInterface {
 			);
 		}
 	}//end provideOrganisations()
+
+	/**
+	 * Carry every preference the reader keeps in this app, as
+	 * `user_preferences` `{ values: { <stored key>: <stored value> } }`
+	 * (the stored key without its `pref_` prefix, as PreferencesUserValues
+	 * stores it). nextcloud-vue's useUserPreferences answers
+	 * `GET /api/preferences/{key}` from it, a key absent meaning never set,
+	 * so a list page no longer asks for its column layout on every load.
+	 * Values past PREFERENCES_MAX_BYTES leave the key out: the app then asks
+	 * for each preference as before.
+	 *
+	 * @param IUser $user The signed-in user.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/user-preferences-in-the-page/specs/apphost-boilerplate/spec.md#requirement-an-app-page-carries-the-readers-preferences
+	 */
+	private function provideUserPreferences(IUser $user): void {
+		$uid    = $user->getUID();
+		$values = [];
+		$bytes  = 0;
+		foreach ($this->config->getUserKeys(userId: $uid, appName: AppIdentity::APP_ID) as $key) {
+			if (str_starts_with($key, 'pref_') === false || $key === 'pref_') {
+				continue;
+			}
+
+			$value = $this->config->getUserValue(userId: $uid, appName: AppIdentity::APP_ID, key: $key, default: '');
+			if ($value === '') {
+				continue;
+			}
+
+			$bytes += strlen($value);
+			if ($bytes > self::PREFERENCES_MAX_BYTES) {
+				return;
+			}
+
+			$values[substr($key, offset: 5)] = $value;
+		}
+
+		$this->initialState->provideInitialState('user_preferences', ['values' => (object) $values]);
+	}//end provideUserPreferences()
 
 	/**
 	 * The two values `GET /api/preferences/{key}` answers for the walkthrough:

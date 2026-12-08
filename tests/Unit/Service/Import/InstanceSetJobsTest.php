@@ -103,6 +103,30 @@ final class InstanceSetJobsTest extends TestCase {
 		$this->assertSame($set, json_decode((string)file_get_contents($path), true));
 	}
 
+	public function testAPlainSerialisationBuildsThePlainSetOnce(): void {
+		$this->serialiser->expects($this->once())->method('serialise')
+			->willReturn(['outcome' => [], 'fileOutcome' => [], 'secrets' => []]);
+		$this->serialiser->expects($this->never())->method('serialiseEncrypted');
+		$service = $this->service();
+
+		$done = $service->run($service->queueSerialise('admin'));
+		$this->cleanup[] = $service->setFileOf($done['id']);
+
+		$this->assertSame(RunRecordsInterface::STATE_COMPLETED, $done['state']);
+	}
+
+	public function testAnEncryptedSerialisationBuildsOnlyTheOpenedSet(): void {
+		// Building the instance set exports every register with its objects and files; the plain set is never needed here.
+		$this->serialiser->expects($this->never())->method('serialise');
+		$this->serialiser->expects($this->once())->method('serialiseEncrypted')
+			->willReturn(['outcome' => [], 'fileOutcome' => [], 'secrets' => []]);
+		$service = $this->service();
+		$job = $service->queueSerialise('admin');
+		$job['selection']['encryption'] = ['mode' => 'key', 'keyId' => 'cred-1'];
+
+		$service->run($job);
+	}
+
 	public function testALoadReadsTheStagedSetReportsItsRowsAndRemovesTheFile(): void {
 		$upload = tempnam(sys_get_temp_dir(), 'upload');
 		file_put_contents($upload, json_encode(['format' => InstanceSetSerialiser::FORMAT, 'version' => 1]));

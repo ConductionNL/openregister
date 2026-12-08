@@ -45,6 +45,15 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation
  * @uses   \OCA\OpenRegister\Db\SchemaMapper\AnnotationFaults
  * @uses   \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
+ * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
+ * @uses \OCA\OpenRegister\Service\Consent\ConsentAnnotationValidator
+ * @uses \OCA\OpenRegister\Service\Consent\ConsentDeclarationException
+ * @uses \OCA\OpenRegister\Service\ExternalLink\ExternalLinkAnnotationValidator
+ * @uses \OCA\OpenRegister\Service\Registry\RegistryAnnotationValidator
+ * @uses \OCA\OpenRegister\Service\Schemas\ExtendingFormDeclaration
+ * @uses \OCA\OpenRegister\Service\Schemas\PropertyVocabularyException
+ * @uses \OCA\OpenRegister\Service\Schemas\SchemaDeclarationValidators
  */
 class SubjectAndLinkRefusalsDirectTest extends TestCase {
 

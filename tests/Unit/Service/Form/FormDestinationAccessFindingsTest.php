@@ -21,6 +21,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Service\Form\FormDestinationAccessFindings
+ * @uses \OCA\OpenRegister\Service\Form\FormFinding
  */
 class FormDestinationAccessFindingsTest extends TestCase {
 

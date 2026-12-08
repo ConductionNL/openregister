@@ -43,6 +43,7 @@ use ReflectionClass;
  * @covers \OCA\OpenRegister\Middleware\AnonymousEnvelopeMiddleware
  * @covers \OCA\OpenRegister\Middleware\SchemaChangeHeaderMiddleware
  * @uses   \OCA\OpenRegister\Db\SchemaChangelog
+ * @uses \OCA\OpenRegister\Db\Schema
  */
 final class ControllerMarkersTest extends TestCase {
 

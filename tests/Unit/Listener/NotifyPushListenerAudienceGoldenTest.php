@@ -31,6 +31,7 @@ use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Listener\NotifyPushListener;
 use OCA\OpenRegister\Listener\Support\PushSlugResolver;
 use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
+use OCP\EventDispatcher\Event;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -424,6 +425,21 @@ class NotifyPushListenerAudienceGoldenTest extends TestCase {
 		);
 		$this->assertFalse(NotifyPushListener::hasBatchedCollections());
 	}//end testBatchModeAccumulatesAndFlushBroadcasts()
+
+	/**
+	 * An event that is none of the three object writes pushes nothing and asks
+	 * the container for no queue: the listener is bound to a shared dispatcher,
+	 * so every other app's events pass through it.
+	 *
+	 * @return void
+	 */
+	public function testAnEventThatIsNotAnObjectWriteIsIgnored(): void {
+		$this->listener(readers: ['alice'])->handle(new Event());
+
+		$this->assertSame([], $this->pushes);
+		$this->assertSame([], $this->lookups);
+		$this->assertSame([], $this->configWrites);
+	}//end testAnEventThatIsNotAnObjectWriteIsIgnored()
 
 	/**
 	 * Presence reaches exactly the object's readers.

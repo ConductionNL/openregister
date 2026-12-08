@@ -62,6 +62,7 @@ use Psr\Container\ContainerInterface;
  * @uses \OCA\OpenRegister\Service\Object\RevertStores
  * @uses \OCA\OpenRegister\Service\Object\ObjectUpdateOptions
  * @uses \OCA\OpenRegister\Service\Object\StoredObjectUpdate
+ * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
  */
 final class RevertHandlerWriteGuardsTest extends TestCase {
 	/**

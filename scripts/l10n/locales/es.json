@@ -40,7 +40,6 @@
 		"Webhook": "Established loan; the standard term in Spanish technical UI language.",
 		"Webhooks": "Established loan; the Spanish plural is also 'Webhooks'.",
 		"X-Custom-Header: value\nAuthorization: Bearer token": "Literal example of raw HTTP headers; header names are protocol tokens.",
-		"X-Custom-Header: value\\nAuthorization: Bearer token": "Literal example of raw HTTP headers, with the newline written out; protocol tokens.",
 		"fw_...": "Literal example of an API-key prefix; not prose.",
 		"http://localhost:11434": "Literal example URL; not prose.",
 		"https://api.fireworks.ai/inference/v1": "Literal example URL; not prose.",
@@ -48,7 +47,6 @@
 		"https://example.com/webhook": "Literal example URL; not prose.",
 		"myapp": "Literal example value for an app identifier; not prose.",
 		"objectType: object\naction: created": "Literal example of a YAML/header payload; the keys are protocol tokens.",
-		"objectType: object\\naction: created": "Literal example of a YAML/header payload, with the newline written out; protocol tokens.",
 		"org-...": "Literal example of an API-key prefix; not prose.",
 		"sk-...": "Literal example of an API-key prefix; not prose.",
 		"{count} widget(s)": "'widget' is the Spanish term too; the count and the optional-plural parenthesis are unchanged.",
@@ -59,6 +57,17 @@
 	},
 	"corrections": {
 		"Welcome": "REGISTER: added in #12605 with the informal tú ('Te damos'), but this bundle addresses the reader as usted (about 199 usted/su values against 4 tú). Rewritten to 'Le damos la bienvenida'; decidiq lane, 6 Dec 2026.",
-		"Welcome to OpenRegister": "REGISTER: added in #12605 with the informal tú ('Te damos'), but this bundle addresses the reader as usted (about 199 usted/su values against 4 tú). Rewritten to 'Le damos la bienvenida'; decidiq lane, 6 Dec 2026."
+		"Welcome to OpenRegister": "REGISTER: added in #12605 with the informal tú ('Te damos'), but this bundle addresses the reader as usted (about 199 usted/su values against 4 tú). Rewritten to 'Le damos la bienvenida'; decidiq lane, 6 Dec 2026.",
+		"A flow runs a series of steps when something happens: an object changes, a schedule fires, or you run it yourself. This list shows every app's flows.": "EM-DASH: the English source lost its em-dash in #13389 (Ruben: no em-dashes in UI text); this value still mirrored it. Replaced with the colon, comma or full stop the English now uses; wording unchanged. or-x12 6 Dec 2026.",
+		"Apps ship their registers as descriptors that are imported when the app is installed or upgraded. Once an app's version stops changing that import never runs again, and a failed one is only written to the log. So a register can be missing on an instance that otherwise looks healthy. This is where you can see which ones landed.": "EM-DASH: the English source lost its em-dash in #13389 (Ruben: no em-dashes in UI text); this value still mirrored it. Replaced with the colon, comma or full stop the English now uses; wording unchanged. or-x12 6 Dec 2026.",
+		"Enabled, but has no owner: it will not start": "EM-DASH: the English source lost its em-dash in #13389 (Ruben: no em-dashes in UI text); this value still mirrored it. Replaced with the colon, comma or full stop the English now uses; wording unchanged. or-x12 6 Dec 2026.",
+		"Browser web push is configured": "TITLE-CASE: the English key went to sentence case in #13530 (fleet rule: no Title Case in user-facing text); this value still mirrored the old Title Case. Words after the first lowercased, proper nouns, acronyms and terms capitalised in the key kept. Wording unchanged. or-x12 7 Dec 2026.",
+		"Browser web push is not configured": "TITLE-CASE: the English key went to sentence case in #13530 (fleet rule: no Title Case in user-facing text); this value still mirrored the old Title Case. Words after the first lowercased, proper nouns, acronyms and terms capitalised in the key kept. Wording unchanged. or-x12 7 Dec 2026.",
+		"Checking browser web push configuration …": "TITLE-CASE: the English key went to sentence case in #13530 (fleet rule: no Title Case in user-facing text); this value still mirrored the old Title Case. Words after the first lowercased, proper nouns, acronyms and terms capitalised in the key kept. Wording unchanged. or-x12 7 Dec 2026.",
+		"This browser does not support web push notifications.": "TITLE-CASE: the English key went to sentence case in #13530 (fleet rule: no Title Case in user-facing text); this value still mirrored the old Title Case. Words after the first lowercased, proper nouns, acronyms and terms capitalised in the key kept. Wording unchanged. or-x12 7 Dec 2026.",
+		"Browser web push (VAPID)": "TITLE-CASE: the English key went to sentence case in #13530 (fleet rule: no Title Case in user-facing text); this value still mirrored the old Title Case. Words after the first lowercased, proper nouns, acronyms and terms capitalised in the key kept. Wording unchanged. or-x12 7 Dec 2026.",
+		"Netherlands: licence plates and BSN": "TITLE-CASE: the English key went to sentence case in #13530 (fleet rule: no Title Case in user-facing text); this value still mirrored the old Title Case. Words after the first lowercased, proper nouns, acronyms and terms capitalised in the key kept. Wording unchanged. or-x12 7 Dec 2026.",
+		"Press enter to send, shift+enter for new line": "TITLE-CASE: the English key went to sentence case in #13530 (fleet rule: no Title Case in user-facing text); this value still mirrored the old Title Case. Words after the first lowercased, proper nouns, acronyms and terms capitalised in the key kept. Wording unchanged. or-x12 7 Dec 2026.",
+		"Logs": "COLLISION-LOG: Logs and Registers both rendered Registros, and ViewSource.vue shows them as two tabs of one tab bar (SchemaDetails.vue as two adjacent rows). Registers is the app's primary entity, so Logs took a qualifier, as ca did (Registres d'activitat). or-x12 7 Dec 2026."
 	}
 }

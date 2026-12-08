@@ -36,6 +36,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(SurveyAnswerController::class)]
 #[UsesClass(SurveyAnswerVisit::class)]
 #[UsesClass(SurveyAnswerRefusedException::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 class SurveyAnswerControllerTest extends TestCase {
 
 	/**

@@ -153,16 +153,7 @@ class Application extends App implements IBootstrap {
 
 		FeatureToggleRegistrar::register(context: $context);
 		AppHostRegistrar::register(context: $context);
-		// OpenRegister's own Marketplace page (manifest page `Store`) reads the
-		// engine store plane like any leaf app does, so it needs the same one
-		// binding: its `Controller\StoreController` aliased at the engine's
-		// GenericStoreController. Without it `/api/store/items` answered 404
-		// and the page said the store gave no answer.
-		\OCA\OpenRegister\AppHost\Bootstrap::aliasStoreController(
-			context: $context,
-			appId: 'openregister',
-			controllerNs: 'OCA\OpenRegister\Controller'
-		);
+		AppHostRegistrar::aliasOwnStoreController(context: $context);
 		ServiceBootstrap::register(context: $context);
 		SearchRegistrar::register(context: $context);
 		FilesRegistrar::register(context: $context);
@@ -281,13 +272,7 @@ class Application extends App implements IBootstrap {
 		$server->get(\OCP\Collaboration\Resources\IProviderManager::class)
 			->registerResourceProvider(\OCA\OpenRegister\Collaboration\ObjectResourceProvider::class);
 		$this->bootFederation(server: $server);
-		// The schema entity checks its authorization verbs without a container;
-		// give it the app-declared ones, read only when it meets an unknown name.
-		\OCA\OpenRegister\Service\Rbac\AppDeclaredVerbs::useSource(
-			static fn (): array => \OCA\OpenRegister\Service\Rbac\AccessDeclarationValidators::permissionCatalogue(
-				eventDispatcher: $server->get(\OCP\EventDispatcher\IEventDispatcher::class)
-			)->verbs()
-		);
+		RbacRegistrar::bootDeclaredVerbs(server: $server);
 
 		// Allow GitHub-hosted avatars in img-src so the CnRoadmapItem
 		// component can render submitter faces alongside the issues

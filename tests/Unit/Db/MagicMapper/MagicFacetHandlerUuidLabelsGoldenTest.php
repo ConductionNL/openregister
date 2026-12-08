@@ -175,7 +175,6 @@ class MagicFacetHandlerUuidLabelsGoldenTest extends TestCase {
 			'logger' => $logger,
 			'distLabelCache' => $cache,
 			'cacheHandler' => $objectNames,
-			'cacheFactory' => null,
 			'container' => null,
 			'lazyResolved' => true,
 		];

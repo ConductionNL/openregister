@@ -20,7 +20,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Schemas;
+namespace OCA\OpenRegister\Tests\Unit\Service\Schemas;
 
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- the annotation fixtures read as plain arrays.
 
@@ -38,6 +38,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Service\Schemas\GeneratedIdentifierDeclaration
  * @uses   \OCA\OpenRegister\Service\Schemas\RandomSequenceCode
  * @uses   \OCA\OpenRegister\Service\Schemas\GeneratedIdentifierException
+ * @uses \OCA\OpenRegister\Service\Schemas\PropertyVocabularyException
  */
 final class GeneratedIdentifierRandomDeclarationTest extends TestCase {
 

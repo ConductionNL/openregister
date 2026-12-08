@@ -65,6 +65,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Service\WebhookStores
  * @uses \OCA\OpenRegister\Twig\MappingTwigInstaller
  * @uses   \OCA\OpenRegister\Db\HydrationKey
+ * @uses \OCA\OpenRegister\Service\MappingRun
  */
 class WebhookMappingPreviewTest extends TestCase {
 

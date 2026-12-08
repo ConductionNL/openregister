@@ -78,7 +78,7 @@ describe('AnonymisationPipelineList', () => {
 		const vm = list()
 
 		expect(vm.stateLabel({ step: 'anonymiser', state: 'off', setting: 'entityRecognitionEnabled' }))
-			.toBe('Off (setting: Entity Recognition)')
+			.toBe('Off (setting: Entity recognition)')
 		expect(vm.stateLabel({ step: 'new-step', state: 'off', setting: 'someSetting' }))
 			.toBe('Off (setting: someSetting)')
 		expect(vm.stateLabel({ step: 'new-step', state: 'off', setting: null })).toBe('Off')

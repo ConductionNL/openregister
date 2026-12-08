@@ -31,6 +31,8 @@ use OCA\OpenRegister\Db\Verwerkingsactiviteit;
 use OCA\OpenRegister\Db\VerwerkingsactiviteitMapper;
 use OCA\OpenRegister\Kernel\Contracts\Core\ProcessingReadsInterface;
 use OCA\OpenRegister\Service\Interaction\ReadHistoryService;
+use OCA\OpenRegister\Service\Object\Collaborators\ObjectSearchServices;
+use OCA\OpenRegister\Service\Object\FacetHandler;
 use OCA\OpenRegister\Service\Object\QueryHandler;
 use OCA\OpenRegister\Service\Object\SearchQueryHandler;
 use OCA\OpenRegister\Service\ObjectService;
@@ -151,10 +153,10 @@ class ProcessingLogListReadTest extends TestCase {
 		$logger = $this->createMock(LoggerInterface::class);
 
 		$service = (new ReflectionClass(ObjectService::class))->newInstanceWithoutConstructor();
-		(function () use ($container, $queryHandler, $searchQueryHandler, $logger): void {
+		$facets = $this->createMock(originalClassName: FacetHandler::class);
+		(function () use ($container, $queryHandler, $searchQueryHandler, $facets, $logger): void {
 			$this->container = $container;
-			$this->queryHandler = $queryHandler;
-			$this->searchQueryHandler = $searchQueryHandler;
+			$this->search = new ObjectSearchServices(searchQueryHandler: $searchQueryHandler, queryHandler: $queryHandler, facetHandler: $facets);
 			$this->logger = $logger;
 		})->call($service);
 

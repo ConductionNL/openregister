@@ -38,6 +38,7 @@ interface ObjectMergerInterface {
 	 *
 	 * @throws \RuntimeException When the uuids are equal or either object is unreadable.
 	 * @throws \OCA\OpenRegister\Exception\MergeNotFullyReadableException When either object carries a property the caller may not read.
+	 * @throws \OCA\OpenRegister\Exception\NotAuthorizedException When an implementation refuses the caller outright; callers answer it as a refusal.
 	 */
 	public function previewMerge(string $from, string $into): array;
 
@@ -74,6 +75,7 @@ interface ObjectMergerInterface {
 	 *
 	 * @throws \RuntimeException When the operation is missing or no longer reversible.
 	 * @throws \OCP\AppFramework\Db\DoesNotExistException When the object store has no operation with this id.
+	 * @throws \OCA\OpenRegister\Exception\NotAuthorizedException When the caller may not read or write an object the reversal restores.
 	 */
 	public function reverseMerge(string $mergeOperationId, string $reversedBy): array;
 }//end interface

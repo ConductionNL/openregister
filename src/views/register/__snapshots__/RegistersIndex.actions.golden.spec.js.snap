@@ -19,12 +19,12 @@ exports[`RegistersIndex.registerActions leaves edit and delete open for a free, 
   },
   {
     "disabled": undefined,
-    "label": "View API Documentation",
+    "label": "View API documentation",
     "title": undefined,
   },
   {
     "disabled": undefined,
-    "label": "Download API Specification",
+    "label": "Download API specification",
     "title": undefined,
   },
   {
@@ -39,7 +39,7 @@ exports[`RegistersIndex.registerActions leaves edit and delete open for a free, 
   },
   {
     "disabled": undefined,
-    "label": "View Details",
+    "label": "View details",
     "title": undefined,
   },
 ]
@@ -64,12 +64,12 @@ exports[`RegistersIndex.registerActions leaves edit open for a locally managed r
   },
   {
     "disabled": undefined,
-    "label": "View API Documentation",
+    "label": "View API documentation",
     "title": undefined,
   },
   {
     "disabled": undefined,
-    "label": "Download API Specification",
+    "label": "Download API specification",
     "title": undefined,
   },
   {
@@ -84,7 +84,7 @@ exports[`RegistersIndex.registerActions leaves edit open for a locally managed r
   },
   {
     "disabled": undefined,
-    "label": "View Details",
+    "label": "View details",
     "title": undefined,
   },
 ]
@@ -109,12 +109,12 @@ exports[`RegistersIndex.registerActions locks delete while objects are attached 
   },
   {
     "disabled": undefined,
-    "label": "View API Documentation",
+    "label": "View API documentation",
     "title": undefined,
   },
   {
     "disabled": undefined,
-    "label": "Download API Specification",
+    "label": "Download API specification",
     "title": undefined,
   },
   {
@@ -129,7 +129,7 @@ exports[`RegistersIndex.registerActions locks delete while objects are attached 
   },
   {
     "disabled": undefined,
-    "label": "View Details",
+    "label": "View details",
     "title": undefined,
   },
 ]
@@ -154,12 +154,12 @@ exports[`RegistersIndex.registerActions locks edit for an externally managed reg
   },
   {
     "disabled": undefined,
-    "label": "View API Documentation",
+    "label": "View API documentation",
     "title": undefined,
   },
   {
     "disabled": undefined,
-    "label": "Download API Specification",
+    "label": "Download API specification",
     "title": undefined,
   },
   {
@@ -174,7 +174,7 @@ exports[`RegistersIndex.registerActions locks edit for an externally managed reg
   },
   {
     "disabled": undefined,
-    "label": "View Details",
+    "label": "View details",
     "title": undefined,
   },
 ]

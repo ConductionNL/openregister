@@ -46,6 +46,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Search\Service\Aggregation\AggregationLayout
  * @uses   \OCA\OpenRegister\Search\Service\Aggregation\AggregationQueryRules
  * @uses   \OCA\OpenRegister\Search\Service\Aggregation\AggregationQueryShape
+ * @uses \OCA\OpenRegister\Db\Schema
  */
 class CrossRegisterReportControllerTest extends TestCase {
 
@@ -112,6 +113,13 @@ class CrossRegisterReportControllerTest extends TestCase {
 		$this->assertSame('bedrag', $response->getData()['field']);
 		$this->assertSame('sum', $response->getData()['metric']);
 	}//end testRegistersAndFieldArePassedOn()
+
+	public function testABlankMetricCounts(): void {
+		$this->stubParams(['metric' => '  ']);
+		$this->report->expects($this->once())->method('totals')->with('count', null, [])->willReturn(['total' => 2, 'byRegister' => []]);
+
+		$this->assertSame('count', $this->controller()->aggregate()->getData()['metric']);
+	}//end testABlankMetricCounts()
 
 	public function testAnInvalidMetricIsABadRequest(): void {
 		$this->stubParams(['metric' => 'avg', 'field' => 'bedrag']);

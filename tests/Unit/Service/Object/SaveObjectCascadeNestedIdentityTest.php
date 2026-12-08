@@ -62,6 +62,7 @@ use OCA\OpenRegister\Tests\Unit\Service\Object\Support\SaveObjectArgs;
  * @uses \OCA\OpenRegister\Service\Object\PermissionCheckOptions
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\CascadeItem
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\NestedObjectTarget
+ * @uses   \OCA\OpenRegister\Formats\UuidFormat
  */
 class SaveObjectCascadeNestedIdentityTest extends TestCase {
 

@@ -1,7 +1,7 @@
 <template>
 	<CnDialog
 		v-if="show"
-		:name="t('openregister', 'Vectorize All Files')"
+		:name="t('openregister', 'Vectorize all files')"
 		size="large"
 		@closing="$emit('closing')">
 		<div class="vectorization-config-content">
@@ -27,13 +27,13 @@
 				" />
 
 			<VectorizationPrediction
-				:title="t('openregister', 'File Chunk Prediction')"
+				:title="t('openregister', 'File chunk prediction')"
 				:batches="estimatedBatches"
 				:duration="estimatedDuration"
 				:cost="estimatedCost">
 				<div class="stat">
 					<span class="label">{{
-						t('openregister', 'Files with Completed Extraction:')
+						t('openregister', 'Files with completed extraction:')
 					}}</span>
 					<span class="value">{{
 						stats.extractedFiles.toLocaleString()
@@ -41,7 +41,7 @@
 				</div>
 				<div class="stat highlight">
 					<span class="label">{{
-						t('openregister', 'Total Chunks Available:')
+						t('openregister', 'Total chunks available:')
 					}}</span>
 					<span class="value">{{
 						stats.totalChunks.toLocaleString()
@@ -49,7 +49,7 @@
 				</div>
 				<div class="stat highlight primary">
 					<span class="label">{{
-						t('openregister', 'Chunks to Vectorize:')
+						t('openregister', 'Chunks to vectorize:')
 					}}</span>
 					<span class="value">{{
 						stats.chunksToProcess.toLocaleString()
@@ -57,7 +57,7 @@
 				</div>
 			</VectorizationPrediction>
 
-			<h3>{{ t('openregister', 'Processing Limits') }}</h3>
+			<h3>{{ t('openregister', 'Processing limits') }}</h3>
 			<VectorizationNumberField
 				id="max-files"
 				v-model="maxFiles"
@@ -74,7 +74,7 @@
 				v-model="batchSize"
 				max="100"
 				min="1"
-				:label="t('openregister', 'Batch Size')"
+				:label="t('openregister', 'Batch size')"
 				:placeholder="
 					t(
 						'openregister',
@@ -85,7 +85,7 @@
 
 			<VectorizationScope
 				v-model="vectorizeAllTypes"
-				:title="t('openregister', 'File Type Selection')"
+				:title="t('openregister', 'File type selection')"
 				:info="
 					t(
 						'openregister',
@@ -97,7 +97,7 @@
 					v-if="!vectorizeAllTypes && fileTypes.length > 0"
 					class="file-type-selection">
 					<label>{{
-						t('openregister', 'Select File Types to Vectorize:')
+						t('openregister', 'Select file types to vectorize:')
 					}}</label>
 					<div class="type-list">
 						<NcCheckboxRadioSwitch
@@ -141,6 +141,7 @@
 <script>
 import axios from '@nextcloud/axios'
 import { showError, showSuccess } from '@nextcloud/dialogs'
+import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import { vectorizationModalComponents } from './vectorization/vectorizationModalComponents.js'
 import { beginRun, idleRun } from './vectorization/vectorizationRun.js'
@@ -334,7 +335,7 @@ export default {
 				this.vectorizeParams(),
 			)
 			if (!response.data.success) {
-				throw new Error(response.data.error || 'Unknown error')
+				throw new Error(response.data.error || t('openregister', 'Unknown error'))
 			}
 			return response.data.data
 		},

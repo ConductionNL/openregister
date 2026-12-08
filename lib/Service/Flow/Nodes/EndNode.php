@@ -142,6 +142,9 @@ class EndNode extends LogicNodeBase implements IFlowNode, EndNodeInterface,
 	 * @param array $config The step configuration.
 	 *
 	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) IFlowNode::validateConfig() declares the config;
+	 *     this node takes no configuration to check.
 	 */
 	public function validateConfig(array $config): void {
 

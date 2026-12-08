@@ -25,6 +25,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Service\Calendar\CalendarFeedTokenService
+ * @uses \OCA\OpenRegister\Service\Calendar\FeedTokenMint
  */
 final class CalendarFeedTokenMintDirectTest extends TestCase {
 

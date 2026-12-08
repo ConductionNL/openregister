@@ -24,6 +24,8 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Service\MigrationPack\MigrationPackRequestReader
+ * @uses \OCA\OpenRegister\Service\MigrationPack\PackDefinitionValidator
+ * @uses \OCA\OpenRegister\Service\MigrationPack\PackTransformValidator
  */
 final class MigrationPackRequestReaderDirectTest extends TestCase {
 

@@ -58,6 +58,13 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Mcp\Listener\Registrar\McpListenerRegistrar
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetPeopleRun
  * @covers \OCA\OpenRegister\Service\ObjectSource\VtodoSelection
+ * @uses \OCA\OpenRegister\Service\ConfigurationDeployment\SeedActionProviderRegistry
+ * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetAccountTerms
+ * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetAccountsInstall
+ * @uses \OCA\OpenRegister\Service\ObjectSource\SourcedObjectBinding
+ * @uses \OCA\OpenRegister\Service\ObjectSource\VtodoScope
+ * @uses \OCA\OpenRegister\Db\Register
+ * @uses \OCA\OpenRegister\Db\Schema
  */
 class SeedProvidersConversionAndRegistrarDirectTest extends TestCase {
 

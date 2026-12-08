@@ -1,7 +1,7 @@
 <template>
 	<RadioFilterSidebar
 		rootClass="files-sidebar"
-		:title="t('openregister', 'Search Files')"
+		:title="t('openregister', 'Search files')"
 		:searchLabel="t('openregister', 'Search by file name or path')"
 		:search="search"
 		:groups="groups"
@@ -75,9 +75,9 @@ function radioOption(value, label) {
 function statusGroup() {
 	return {
 		key: 'status',
-		heading: t('openregister', 'Extraction Status'),
+		heading: t('openregister', 'Extraction status'),
 		options: [
-			radioOption(null, t('openregister', 'All Files')),
+			radioOption(null, t('openregister', 'All files')),
 			radioOption('pending', t('openregister', 'Pending')),
 			radioOption('processing', t('openregister', 'Processing')),
 			radioOption('completed', t('openregister', 'Completed')),
@@ -94,14 +94,14 @@ function statusGroup() {
 function riskLevelGroup() {
 	return {
 		key: 'riskLevel',
-		heading: t('openregister', 'Risk Level'),
+		heading: t('openregister', 'Risk level'),
 		options: [
-			radioOption(null, t('openregister', 'All Levels')),
+			radioOption(null, t('openregister', 'All levels')),
 			radioOption('none', t('openregister', 'None')),
 			radioOption('low', t('openregister', 'Low')),
 			radioOption('medium', t('openregister', 'Medium')),
 			radioOption('high', t('openregister', 'High')),
-			radioOption('very_high', t('openregister', 'Very High')),
+			radioOption('very_high', t('openregister', 'Very high')),
 		],
 	}
 }

@@ -41,7 +41,7 @@ final class SaveObjectArgs {
 		$options = $args[1] ?? new ObjectSaveOptions();
 		\assert($options instanceof ObjectSaveOptions);
 
-		return [
+		$flat = [
 			$options->target->register,
 			$options->target->schema,
 			$args[0],
@@ -58,6 +58,13 @@ final class SaveObjectArgs {
 			$options->policy->dedupOverride,
 			$options->actor->owner,
 		];
+
+		// Appended only when set, so the recordings made before it existed stay valid.
+		if ($options->actor->organisation !== null) {
+			$flat[] = $options->actor->organisation;
+		}
+
+		return $flat;
 	}//end flat()
 
 	/**

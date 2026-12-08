@@ -36,6 +36,8 @@ use PHPUnit\Framework\TestCase;
  * Making and lifting a bar needs an elevated session, an existing account and a reason.
  *
  * @covers \OCA\OpenRegister\Controller\HardeningBarController
+ * @uses \OCA\OpenRegister\Service\Hardening\ElevationRequiredException
+ * @uses \OCA\OpenRegister\Service\Hardening\PrincipalBars
  */
 class HardeningBarControllerTest extends TestCase {
 

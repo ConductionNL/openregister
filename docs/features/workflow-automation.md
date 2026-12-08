@@ -293,6 +293,25 @@ everything a static transition does, an edge does too, on both routes: the
 `authorization` gate, the `requires` guard and the `actions[]` on a named move
 through `POST /api/objects/{id}/transition` and on a plain save of the field.
 
+In the available actions (`GET /api/objects/{id}/available-actions`) each edge
+with a `requires` guard is asked for the reader, as the move would be. An edge
+the guard refuses is listed with `blocked: true` and the guard's message as its
+`description`, so a list shows the move disabled with its reason before the
+click. A guard that cannot be resolved or throws leaves the edge as listed; the
+move itself is still checked when it is taken.
+
+An `inputs` entry (on a transition, an edge or `edges.defaults`) may say
+`"offer": false`: the move accepts the field, but the available actions do not
+list it, so a generic move list does not ask for it. Use it for a field an app
+fills from its own screen, such as a comment its own dialog collects.
+
+An edge's `requires` guard may also implement
+`OCA\OpenRegister\Lifecycle\LifecycleInputsInterface`. When the available
+actions are listed it is asked `inputsFor(object, action, userId)`, and its
+answer replaces the inputs that edge publishes for that object, for example a
+closing move that asks for a result out of the object's own list. `null` keeps
+the declared inputs; a field the edge does not declare is not offered.
+
 It fails closed. With no matching definition, every move is refused with
 `lifecycle-edges-no-definition`; with two, with
 `lifecycle-edges-ambiguous-definition` (OpenRegister never picks one). An edge

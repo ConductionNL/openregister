@@ -35,6 +35,8 @@ final class MagicObjectDelete {
 	 * @param bool         $dispatchEvents Whether to run the deleting hooks and events.
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Parameter object: each flag is a named readonly field, the remedy this rule asks for.
 	 */
 	public function __construct(
 		public readonly ObjectEntity $entity,

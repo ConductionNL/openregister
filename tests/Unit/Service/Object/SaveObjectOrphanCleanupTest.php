@@ -211,6 +211,12 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\ClassificationFloorGuard
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\ImageObjectForm
  * @uses \OCA\OpenRegister\Service\Rbac\ExplicitReveal
+ * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
+ * @uses \OCA\OpenRegister\Service\Organisation\OrganisationAnnotation
+ * @uses \OCA\OpenRegister\Service\Organisation\OrganisationFromProperty
+ * @uses \OCA\OpenRegister\Service\Retention\ExpiryDeclaration
+ * @uses \OCA\OpenRegister\Service\Schemas\SchemaRefInRegister
+ * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditedChange
  */
 class SaveObjectOrphanCleanupTest extends TestCase {
 
@@ -442,9 +448,9 @@ class SaveObjectOrphanCleanupTest extends TestCase {
 					),
 					values: new \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectValueHandlers(
 						translationHandler: $translations,
-						translationProjectionService: $this->createMock(TranslationProjectionService::class),
-						translationStatusService: $this->createMock(TranslationStatusService::class),
-						fieldEncryptionHandler: null
+						sourceLanguages: $this->createMock(TranslationProjectionService::class),
+						translationStatus: $this->createMock(TranslationStatusService::class),
+						fieldEncryption: null
 					)
 				),
 				platform: new \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectPlatform(
@@ -815,8 +821,7 @@ class SaveObjectOrphanCleanupTest extends TestCase {
 	public function testAStaleOrphanOfARefusedSaveIsNotDeletedByTheNextSave(): void {
 		$handler = $this->handler();
 		$this->stored = ['notes' => [self::ROW]];
-		(new ReflectionClass(SaveObject::class))->getProperty('pendingOrphans')->setValue(
-			$handler,
+		(new ReflectionClass(SaveObject::class))->getMethod('cascade')->invoke($handler)->pendingOrphans = (
 			[self::PARENT => [[[self::ROW], ['register' => new Register(), 'schema' => new Schema(), 'inverse' => 'incident', 'parent' => self::PARENT]]]]
 		);
 
@@ -826,15 +831,14 @@ class SaveObjectOrphanCleanupTest extends TestCase {
 	public function testASettledOrphanIsNotDeletedAgain(): void {
 		$handler = $this->handler();
 		$settle = (new ReflectionClass(SaveObject::class))->getMethod('settleOrphans');
-		$pending = (new ReflectionClass(SaveObject::class))->getProperty('pendingOrphans');
-		$pending->setValue(
-			$handler,
+		$cascade = (new ReflectionClass(SaveObject::class))->getMethod('cascade')->invoke($handler);
+		$cascade->pendingOrphans = (
 			[self::PARENT => [[[self::ROW], ['register' => new Register(), 'schema' => new Schema(), 'inverse' => 'incident', 'parent' => self::PARENT]]]]
 		);
 
 		$settle->invoke($handler, self::PARENT);
 
-		$this->assertSame([], $pending->getValue($handler));
+		$this->assertSame([], $cascade->pendingOrphans);
 	}
 
 	public function testAConsumerOfASharedRegisterDeletesNothing(): void {

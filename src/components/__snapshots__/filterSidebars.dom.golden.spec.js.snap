@@ -146,7 +146,7 @@ exports[`filter sidebars golden files: follows changed props 1`] = `
   "all=false pending=false processing=false completed=false failed=true all=false none=false low=false medium=false high=true very_high=false",
   "<div class="files-sidebar">
   <div class="sidebar-header">
-    <h3>t:Search Files</h3>
+    <h3>t:Search files</h3>
   </div>
   <div class="search-section">
     <x-nctextfield modelvalue="typed" aria-label="t:Search by file name or path" placeholder="t:Search by file name or path">
@@ -156,10 +156,10 @@ exports[`filter sidebars golden files: follows changed props 1`] = `
     </x-nctextfield>
   </div>
   <div class="filter-section">
-    <h4>t:Extraction Status</h4>
+    <h4>t:Extraction status</h4>
     <div class="filter-options">
       <x-nccheckboxradioswitch modelvalue="false" type="radio" value="all">
-        <slot-default>t:All Files</slot-default>
+        <slot-default>t:All files</slot-default>
       </x-nccheckboxradioswitch>
       <x-nccheckboxradioswitch modelvalue="false" type="radio" value="pending">
         <slot-default>t:Pending</slot-default>
@@ -176,10 +176,10 @@ exports[`filter sidebars golden files: follows changed props 1`] = `
     </div>
   </div>
   <div class="filter-section">
-    <h4>t:Risk Level</h4>
+    <h4>t:Risk level</h4>
     <div class="filter-options">
       <x-nccheckboxradioswitch modelvalue="false" type="radio" value="all">
-        <slot-default>t:All Levels</slot-default>
+        <slot-default>t:All levels</slot-default>
       </x-nccheckboxradioswitch>
       <x-nccheckboxradioswitch modelvalue="false" type="radio" value="none">
         <slot-default>t:None</slot-default>
@@ -194,7 +194,7 @@ exports[`filter sidebars golden files: follows changed props 1`] = `
         <slot-default>t:High</slot-default>
       </x-nccheckboxradioswitch>
       <x-nccheckboxradioswitch modelvalue="false" type="radio" value="very_high">
-        <slot-default>t:Very High</slot-default>
+        <slot-default>t:Very high</slot-default>
       </x-nccheckboxradioswitch>
     </div>
   </div>
@@ -213,7 +213,7 @@ exports[`filter sidebars golden files: follows changed props 2`] = `{}`;
 exports[`filter sidebars golden files: renders with filters from the props 1`] = `
 "<div class="files-sidebar">
   <div class="sidebar-header">
-    <h3>t:Search Files</h3>
+    <h3>t:Search files</h3>
   </div>
   <div class="search-section">
     <x-nctextfield modelvalue="abc" aria-label="t:Search by file name or path" placeholder="t:Search by file name or path">
@@ -223,10 +223,10 @@ exports[`filter sidebars golden files: renders with filters from the props 1`] =
     </x-nctextfield>
   </div>
   <div class="filter-section">
-    <h4>t:Extraction Status</h4>
+    <h4>t:Extraction status</h4>
     <div class="filter-options">
       <x-nccheckboxradioswitch modelvalue="false" type="radio" value="all">
-        <slot-default>t:All Files</slot-default>
+        <slot-default>t:All files</slot-default>
       </x-nccheckboxradioswitch>
       <x-nccheckboxradioswitch modelvalue="false" type="radio" value="pending">
         <slot-default>t:Pending</slot-default>
@@ -243,10 +243,10 @@ exports[`filter sidebars golden files: renders with filters from the props 1`] =
     </div>
   </div>
   <div class="filter-section">
-    <h4>t:Risk Level</h4>
+    <h4>t:Risk level</h4>
     <div class="filter-options">
       <x-nccheckboxradioswitch modelvalue="false" type="radio" value="all">
-        <slot-default>t:All Levels</slot-default>
+        <slot-default>t:All levels</slot-default>
       </x-nccheckboxradioswitch>
       <x-nccheckboxradioswitch modelvalue="false" type="radio" value="none">
         <slot-default>t:None</slot-default>
@@ -261,7 +261,7 @@ exports[`filter sidebars golden files: renders with filters from the props 1`] =
         <slot-default>t:High</slot-default>
       </x-nccheckboxradioswitch>
       <x-nccheckboxradioswitch modelvalue="false" type="radio" value="very_high">
-        <slot-default>t:Very High</slot-default>
+        <slot-default>t:Very high</slot-default>
       </x-nccheckboxradioswitch>
     </div>
   </div>
@@ -276,7 +276,7 @@ exports[`filter sidebars golden files: renders with filters from the props 1`] =
 exports[`filter sidebars golden files: renders without filters 1`] = `
 "<div class="files-sidebar">
   <div class="sidebar-header">
-    <h3>t:Search Files</h3>
+    <h3>t:Search files</h3>
   </div>
   <div class="search-section">
     <x-nctextfield modelvalue="" aria-label="t:Search by file name or path" placeholder="t:Search by file name or path">
@@ -286,10 +286,10 @@ exports[`filter sidebars golden files: renders without filters 1`] = `
     </x-nctextfield>
   </div>
   <div class="filter-section">
-    <h4>t:Extraction Status</h4>
+    <h4>t:Extraction status</h4>
     <div class="filter-options">
       <x-nccheckboxradioswitch modelvalue="true" type="radio" value="all">
-        <slot-default>t:All Files</slot-default>
+        <slot-default>t:All files</slot-default>
       </x-nccheckboxradioswitch>
       <x-nccheckboxradioswitch modelvalue="false" type="radio" value="pending">
         <slot-default>t:Pending</slot-default>
@@ -306,10 +306,10 @@ exports[`filter sidebars golden files: renders without filters 1`] = `
     </div>
   </div>
   <div class="filter-section">
-    <h4>t:Risk Level</h4>
+    <h4>t:Risk level</h4>
     <div class="filter-options">
       <x-nccheckboxradioswitch modelvalue="true" type="radio" value="all">
-        <slot-default>t:All Levels</slot-default>
+        <slot-default>t:All levels</slot-default>
       </x-nccheckboxradioswitch>
       <x-nccheckboxradioswitch modelvalue="false" type="radio" value="none">
         <slot-default>t:None</slot-default>
@@ -324,7 +324,7 @@ exports[`filter sidebars golden files: renders without filters 1`] = `
         <slot-default>t:High</slot-default>
       </x-nccheckboxradioswitch>
       <x-nccheckboxradioswitch modelvalue="false" type="radio" value="very_high">
-        <slot-default>t:Very High</slot-default>
+        <slot-default>t:Very high</slot-default>
       </x-nccheckboxradioswitch>
     </div>
   </div>
@@ -405,7 +405,7 @@ exports[`filter sidebars golden webhooks: follows changed props 1`] = `
   "all=false enabled=false disabled=true",
   "<div class="webhooks-sidebar">
   <div class="sidebar-header">
-    <h3>t:Search Webhooks</h3>
+    <h3>t:Search webhooks</h3>
   </div>
   <div class="search-section">
     <x-nctextfield modelvalue="typed" aria-label="t:Search by name or URL" placeholder="t:Search by name or URL">
@@ -418,7 +418,7 @@ exports[`filter sidebars golden webhooks: follows changed props 1`] = `
     <h4>t:Status</h4>
     <div class="filter-options">
       <x-nccheckboxradioswitch modelvalue="false" type="radio" value="all">
-        <slot-default>t:All Webhooks</slot-default>
+        <slot-default>t:All webhooks</slot-default>
       </x-nccheckboxradioswitch>
       <x-nccheckboxradioswitch modelvalue="false" type="radio" value="enabled">
         <slot-default>t:Enabled</slot-default>
@@ -443,7 +443,7 @@ exports[`filter sidebars golden webhooks: follows changed props 2`] = `{}`;
 exports[`filter sidebars golden webhooks: renders with filters from the props 1`] = `
 "<div class="webhooks-sidebar">
   <div class="sidebar-header">
-    <h3>t:Search Webhooks</h3>
+    <h3>t:Search webhooks</h3>
   </div>
   <div class="search-section">
     <x-nctextfield modelvalue="abc" aria-label="t:Search by name or URL" placeholder="t:Search by name or URL">
@@ -456,7 +456,7 @@ exports[`filter sidebars golden webhooks: renders with filters from the props 1`
     <h4>t:Status</h4>
     <div class="filter-options">
       <x-nccheckboxradioswitch modelvalue="false" type="radio" value="all">
-        <slot-default>t:All Webhooks</slot-default>
+        <slot-default>t:All webhooks</slot-default>
       </x-nccheckboxradioswitch>
       <x-nccheckboxradioswitch modelvalue="false" type="radio" value="enabled">
         <slot-default>t:Enabled</slot-default>
@@ -477,7 +477,7 @@ exports[`filter sidebars golden webhooks: renders with filters from the props 1`
 exports[`filter sidebars golden webhooks: renders without filters 1`] = `
 "<div class="webhooks-sidebar">
   <div class="sidebar-header">
-    <h3>t:Search Webhooks</h3>
+    <h3>t:Search webhooks</h3>
   </div>
   <div class="search-section">
     <x-nctextfield modelvalue="" aria-label="t:Search by name or URL" placeholder="t:Search by name or URL">
@@ -490,7 +490,7 @@ exports[`filter sidebars golden webhooks: renders without filters 1`] = `
     <h4>t:Status</h4>
     <div class="filter-options">
       <x-nccheckboxradioswitch modelvalue="true" type="radio" value="all">
-        <slot-default>t:All Webhooks</slot-default>
+        <slot-default>t:All webhooks</slot-default>
       </x-nccheckboxradioswitch>
       <x-nccheckboxradioswitch modelvalue="false" type="radio" value="enabled">
         <slot-default>t:Enabled</slot-default>

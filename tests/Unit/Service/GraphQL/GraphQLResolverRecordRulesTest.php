@@ -18,7 +18,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\GraphQL;
+namespace OCA\OpenRegister\Tests\Unit\Service\GraphQL;
 
 use GraphQL\Error\Error;
 use OCA\OpenRegister\Service\PropertyWriteCheck;

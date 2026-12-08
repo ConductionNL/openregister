@@ -60,6 +60,18 @@ use OCA\OpenRegister\Service\Object\PermissionAsk;
  * that message proves the check let the caller through.
  *
  * @coversDefaultClass \OCA\OpenRegister\Service\Lifecycle\TransitionEngine
+ * @uses \OCA\OpenRegister\Service\CauseFrame
+ * @uses \OCA\OpenRegister\Service\Lifecycle\LifecycleWriteBoundary
+ * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionAnnouncer
+ * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionCommand
+ * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionDispatch
+ * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionEngine
+ * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionEventScope
+ * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionPlatform
+ * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionSubjects
+ * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionSubmission
+ * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
+ * @uses \OCA\OpenRegister\Service\WriteCause
  */
 class TransitionEngineActorTest extends TestCase {
 

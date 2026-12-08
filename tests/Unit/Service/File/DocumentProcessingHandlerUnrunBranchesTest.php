@@ -1,0 +1,263 @@
+<?php
+
+/**
+ * DocumentProcessingHandler branches no other unit test executes: unreadable
+ * copies and sources, the dossier folder fallbacks and nested walk, the
+ * presentation sanitiser step, an encrypted PDF, metadata sanitiser failures
+ * and the unmaskable-field report.
+ *
+ * @category Test
+ * @package  OCA\OpenRegister\Tests\Unit\Service\File
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * @link https://conduction.nl
+ *
+ * @spec openspec/changes/unit-test-coverage/tasks.md
+ */
+
+declare(strict_types=1);
+
+namespace OCA\OpenRegister\Tests\Unit\Service\File;
+
+use Exception;
+use OCA\OpenRegister\Db\EntityRelationMapper;
+use OCA\OpenRegister\Exception\PdfAnonymisationException;
+use OCA\OpenRegister\Files\Service\File\DocumentProcessingHandler;
+use OCA\OpenRegister\Files\Service\File\DocumentProcessingPlatform;
+use OCA\OpenRegister\Files\Service\File\DocumentRedactionServices;
+use OCA\OpenRegister\Files\Service\File\OfficeDocumentSanitizer;
+use OCA\OpenRegister\Files\Service\File\Pdf\PdfTextReplacer;
+use OCA\OpenRegister\Files\Service\File\PlaceholderIdTranslator;
+use OCA\OpenRegister\Files\Service\File\Sanitizer\MetadataMask;
+use OCA\OpenRegister\Service\Anonymisation\PipelineSteps;
+use OCP\Files\File;
+use OCP\Files\Folder;
+use OCP\Files\IRootFolder;
+use OCP\Files\NotFoundException;
+use OCP\IUserSession;
+use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
+use ReflectionMethod;
+use RuntimeException;
+
+class DocumentProcessingHandlerUnrunBranchesTest extends TestCase {
+
+	private IRootFolder&MockObject $rootFolder;
+
+	private DocumentProcessingHandler $handler;
+
+	protected function setUp(): void {
+		parent::setUp();
+		$this->rootFolder = $this->createMock(IRootFolder::class);
+		$this->handler = new DocumentProcessingHandler(
+			platform: new DocumentProcessingPlatform(
+				rootFolder: $this->rootFolder,
+				userSession: $this->createMock(IUserSession::class),
+				l10n: null
+			),
+			redaction: new DocumentRedactionServices(
+				entityRelationMapper: $this->createMock(EntityRelationMapper::class),
+				sanitizer: $this->createMock(OfficeDocumentSanitizer::class)
+			),
+			logger: $this->createMock(LoggerInterface::class)
+		);
+	}//end setUp()
+
+	/**
+	 * Call one private method of the handler.
+	 */
+	private function call(string $name, array $args): mixed {
+		return (new ReflectionMethod(DocumentProcessingHandler::class, $name))->invokeArgs($this->handler, $args);
+	}//end call()
+
+	/**
+	 * A file node whose content cannot be read.
+	 */
+	private function unreadableFile(string $name='copy.txt'): File&MockObject {
+		$file = $this->createMock(File::class);
+		$file->method('getName')->willReturn($name);
+		$file->method('getId')->willReturn(9);
+		$file->method('getContent')->willThrowException(new Exception('locked'));
+
+		return $file;
+	}//end unreadableFile()
+
+	/**
+	 * A file node with an id.
+	 */
+	private function fileWithId(int $id): File {
+		$file = $this->createMock(File::class);
+		$file->method('getId')->willReturn($id);
+
+		return $file;
+	}//end fileWithId()
+
+	/**
+	 * A minimal PDF whose trailer names an /Encrypt dictionary.
+	 */
+	private static function encryptedPdf(): string {
+		$objects = [
+			'<< /Type /Catalog /Pages 2 0 R >>',
+			'<< /Type /Pages /Kids [] /Count 0 >>',
+			'<< /Filter /Standard /V 1 /R 2 /O (x) /U (y) /P -4 >>',
+		];
+		$pdf = "%PDF-1.4\n";
+		$offsets = [];
+		foreach ($objects as $index => $object) {
+			$offsets[] = strlen($pdf);
+			$pdf .= ($index + 1) . " 0 obj\n" . $object . "\nendobj\n";
+		}
+
+		$xref = strlen($pdf);
+		$pdf .= "xref\n0 4\n0000000000 65535 f \n";
+		foreach ($offsets as $offset) {
+			$pdf .= sprintf("%010d 00000 n \n", $offset);
+		}
+
+		return $pdf . "trailer\n<< /Size 4 /Root 1 0 R /Encrypt 3 0 R >>\nstartxref\n" . $xref . "\n%%EOF\n";
+	}//end encryptedPdf()
+
+	public function testACopyThatCannotBeReadBackIsVerifiedAsEmpty(): void {
+		$this->call('verifyWrittenCopy', [$this->unreadableFile(), ['Jan Jansen' => '[PERSON]']]);
+
+		$verification = $this->handler->getLastVerification();
+		$this->assertSame('unverifiable', $verification['verdict']);
+		$this->assertFalse($verification['mayBePublished']);
+	}//end testACopyThatCannotBeReadBackIsVerifiedAsEmpty()
+
+	public function testAPdfThatCannotBeReadCountsAsHavingText(): void {
+		$this->assertTrue($this->call('hasTextLayer', [$this->unreadableFile('scan.pdf')]));
+	}//end testAPdfThatCannotBeReadCountsAsHavingText()
+
+	public function testWithoutAnImageServiceNoImageIsBurned(): void {
+		$source = $this->createMock(File::class);
+		$source->expects($this->never())->method('getMimeType');
+		$output = $this->createMock(File::class);
+		$output->expects($this->never())->method('getContent');
+
+		$this->call('burnEmbeddedImages', [$source, $output]);
+	}//end testWithoutAnImageServiceNoImageIsBurned()
+
+	public function testWithoutADossierFolderEachDocumentNumbersOnItsOwn(): void {
+		$node = $this->createMock(File::class);
+		$node->method('getParent')->willThrowException(new NotFoundException('no parent'));
+
+		$this->assertEquals(PlaceholderIdTranslator::perDocument(), $this->call('recomputeFileTranslator', [$node, null]));
+	}//end testWithoutADossierFolderEachDocumentNumbersOnItsOwn()
+
+	public function testAFolderIdThatCannotBeLookedUpFallsBackToTheParentFolder(): void {
+		$parent = $this->createMock(Folder::class);
+		$node = $this->createMock(File::class);
+		$node->method('getParent')->willReturn($parent);
+		$this->rootFolder->expects($this->once())->method('getById')->with(12)->willThrowException(new RuntimeException('db down'));
+
+		$this->assertSame($parent, $this->call('resolveFileFolder', [$node, ' 12 ']));
+	}//end testAFolderIdThatCannotBeLookedUpFallsBackToTheParentFolder()
+
+	public function testTheDossierWalkIncludesTheFilesOfSubFolders(): void {
+		$sub = $this->createMock(Folder::class);
+		$sub->method('getDirectoryListing')->willReturn([$this->fileWithId(31), $this->fileWithId(0)]);
+		$dossier = $this->createMock(Folder::class);
+		$dossier->method('getDirectoryListing')->willReturn([$sub, $this->fileWithId(30)]);
+
+		$this->assertSame([31, 30], $this->call('collectDescendantFileIds', [$dossier]));
+	}//end testTheDossierWalkIncludesTheFilesOfSubFolders()
+
+	public function testAFolderThatCannotBeListedKeepsWhatWasFound(): void {
+		$broken = $this->createMock(Folder::class);
+		$broken->method('getDirectoryListing')->willThrowException(new NotFoundException('gone'));
+		$dossier = $this->createMock(Folder::class);
+		$dossier->method('getDirectoryListing')->willReturn([$this->fileWithId(40), $broken, $this->fileWithId(41)]);
+
+		$this->assertSame([40, 41], $this->call('collectDescendantFileIds', [$dossier]));
+		$this->assertSame([], $this->call('collectDescendantFileIds', [$broken]));
+	}//end testAFolderThatCannotBeListedKeepsWhatWasFound()
+
+	public function testTheLoggedMimeTypeIsEmptyForAFolderOrAFailedLookup(): void {
+		$this->assertSame('', $this->call('logMimeType', [$this->createMock(Folder::class)]));
+
+		$file = $this->createMock(File::class);
+		$file->method('getMimeType')->willThrowException(new NotFoundException('gone'));
+		$this->assertSame('', $this->call('logMimeType', [$file]));
+	}//end testTheLoggedMimeTypeIsEmptyForAFolderOrAFailedLookup()
+
+	public function testAPresentationIsLoggedUnderThePresentationSanitiser(): void {
+		$file = $this->createMock(File::class);
+		$file->method('getMimeType')->willReturn('application/vnd.openxmlformats-officedocument.presentationml.presentation');
+
+		$this->assertSame(PipelineSteps::PPTX_SANITISER, $this->call('sanitiserStep', [$file]));
+	}//end testAPresentationIsLoggedUnderThePresentationSanitiser()
+
+	public function testADocumentThatCannotBeOpenedIsNotCopied(): void {
+		$node = $this->createMock(File::class);
+		$node->method('fopen')->willReturn(false);
+		$target = tempnam(sys_get_temp_dir(), 'or_copy_');
+
+		try {
+			$this->call('copyNodeTo', [$node, $target]);
+			$this->fail('An unopenable document must not be copied.');
+		} catch (Exception $e) {
+			$this->assertSame('Failed to open the document for processing', $e->getMessage());
+		} finally {
+			unlink($target);
+		}
+	}//end testADocumentThatCannotBeOpenedIsNotCopied()
+
+	public function testAnEncryptedPdfIsRefusedAsEncrypted(): void {
+		try {
+			$this->call('extractPdfText', [self::encryptedPdf()]);
+			$this->fail('An encrypted PDF must be refused.');
+		} catch (PdfAnonymisationException $e) {
+			$this->assertSame(PdfAnonymisationException::REASON_ENCRYPTED_PDF, $e->getReason());
+			$this->assertSame('PDF is encrypted; decryption is out of scope (v1)', $e->getMessage());
+		}
+	}//end testAnEncryptedPdfIsRefusedAsEncrypted()
+
+	public function testASanitiserRefusalIsPassedOnUnchanged(): void {
+		$refusal = new PdfAnonymisationException(reason: PdfAnonymisationException::REASON_ENCRYPTED_PDF, message: 'refused');
+		$replacer = $this->createMock(PdfTextReplacer::class);
+		$replacer->method('sanitizeMetadata')->willThrowException($refusal);
+
+		try {
+			$this->call('sanitizePdfMetadata', [$replacer, '%PDF', null]);
+			$this->fail('The refusal must surface.');
+		} catch (PdfAnonymisationException $e) {
+			$this->assertSame($refusal, $e);
+		}
+	}//end testASanitiserRefusalIsPassedOnUnchanged()
+
+	public function testAnyOtherSanitiserFailureBecomesAnInternalError(): void {
+		$cause = new RuntimeException('parser broke');
+		$replacer = $this->createMock(PdfTextReplacer::class);
+		$replacer->method('sanitizeMetadata')->willThrowException($cause);
+
+		try {
+			$this->call('sanitizePdfMetadata', [$replacer, '%PDF', null]);
+			$this->fail('The failure must surface.');
+		} catch (PdfAnonymisationException $e) {
+			$this->assertSame(PdfAnonymisationException::REASON_INTERNAL_ERROR, $e->getReason());
+			$this->assertSame($cause, $e->getPrevious());
+		}
+	}//end testAnyOtherSanitiserFailureBecomesAnInternalError()
+
+	public function testUnmaskableMetadataFieldsAreNamedInTheReport(): void {
+		$mask = new MetadataMask(substitutions: ['Jan' => '[PERSON]']);
+		$this->call('reportUnmaskablePdfFields', [$mask]);
+		$this->assertNull($this->handler->getLastSanitizationReport());
+
+		$mask->noteUnmaskable(field: 'Keywords', reason: 'not a string');
+		$this->call('reportUnmaskablePdfFields', [$mask]);
+
+		$this->assertSame(
+			[['field' => 'Keywords', 'reason' => 'not a string']],
+			$this->handler->getLastSanitizationReport()->jsonSerialize()['unmaskableFields']
+		);
+	}//end testUnmaskableMetadataFieldsAreNamedInTheReport()
+}//end class

@@ -124,7 +124,10 @@ class ObjectDateCalendarTest extends TestCase {
 				'objects' => [['UID' => ['u-2', []], 'DTSTART' => ['20261021', ['VALUE' => 'DATE']]]],
 			],
 		];
-		$this->source->expects($this->exactly(2))->method('searchResults')
+		// One read for the listing and every lookup by UID or filename after it:
+		// AppCalendar looks up each listed entry, and each lookup used to read
+		// the whole calendar again.
+		$this->source->expects($this->once())->method('searchResults')
 			->with(
 				$this->identicalTo($this->scope),
 				$this->callback(
@@ -145,5 +148,17 @@ class ObjectDateCalendarTest extends TestCase {
 		$byUid = $this->calendar->search('u-2', ['UID']);
 		$this->assertCount(1, $byUid);
 		$this->assertSame('u-2', (string)$byUid[0]->UID);
+
+		$byName = $this->calendar->search('u-1.ics', ['X-FILENAME']);
+		$this->assertCount(1, $byName);
+		$this->assertSame('u-1', (string)$byName[0]->UID);
+	}
+
+	public function testATextSearchStillAsksTheSourceEachTime(): void {
+		$this->source->expects($this->exactly(3))->method('searchResults')->willReturn([]);
+
+		$this->calendar->search('');
+		$this->calendar->search('bezwaar', ['SUMMARY']);
+		$this->calendar->search('bezwaar', ['SUMMARY']);
 	}
 }

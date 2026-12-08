@@ -5,18 +5,18 @@
 			<slot />
 			<div class="stat">
 				<span class="label">{{
-					t('openregister', 'Estimated Batches:')
+					t('openregister', 'Estimated batches:')
 				}}</span>
 				<span class="value">{{ batches }}</span>
 			</div>
 			<div class="stat">
 				<span class="label">{{
-					t('openregister', 'Estimated Duration:')
+					t('openregister', 'Estimated duration:')
 				}}</span>
 				<span class="value">{{ duration }}</span>
 			</div>
 			<div class="stat">
-				<span class="label">{{ t('openregister', 'Estimated Cost:') }}</span>
+				<span class="label">{{ t('openregister', 'Estimated cost:') }}</span>
 				<span class="value">{{ cost }}</span>
 			</div>
 		</div>

@@ -63,4 +63,19 @@ class AppHostRegistrarTest extends TestCase {
 			$calls
 		);
 	}//end testRegisterAliasesEveryContractToItsServiceInOrder()
+
+	/**
+	 * OpenRegister's own Marketplace page gets the generic store controller under its conventional name,
+	 * since the app ships no StoreController of its own.
+	 *
+	 * @return void
+	 */
+	public function testOpenRegisterGetsTheGenericStoreControllerUnderItsOwnName(): void {
+		$context = new RecordingRegistrationContext();
+
+		AppHostRegistrar::aliasOwnStoreController(context: $context);
+
+		$this->assertFalse(class_exists('OCA\\OpenRegister\\Controller\\StoreController'));
+		$this->assertSame(['OCA\\OpenRegister\\Controller\\StoreController'], array_keys($context->factories));
+	}//end testOpenRegisterGetsTheGenericStoreControllerUnderItsOwnName()
 }//end class

@@ -28,6 +28,7 @@ use OCA\OpenRegister\Search\Service\DashboardScope;
 use OCA\OpenRegister\Search\Service\DashboardService;
 use OCA\OpenRegister\Search\Controller\Support\DashboardControllerServices;
 use OCP\AppFramework\Controller;
+use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\JSONResponse;
@@ -125,7 +126,7 @@ class DashboardController extends Controller {
 	 *
 	 * @NoCSRFRequired
 	 *
-	 * @psalm-return TemplateResponse<200, array<never, never>>
+	 * @psalm-return TemplateResponse<200|500, array<string, mixed>>
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-ctrl-graphql-rt-dash/tasks.md#task-5
 	 */
@@ -133,12 +134,13 @@ class DashboardController extends Controller {
 		try {
 			return $this->dashboardTemplate();
 		} catch (\Exception $e) {
-			// Return error template if rendering fails.
+			// Core's error page with a real 500: the app ships no 'error' template, and '500' was never a layout.
 			return new TemplateResponse(
-				appName: $this->appName,
+				appName: 'core',
 				templateName: 'error',
-				params: ['error' => $e->getMessage()],
-				renderAs: '500'
+				params: ['errors' => [['error' => $e->getMessage(), 'hint' => '']]],
+				renderAs: TemplateResponse::RENDER_AS_ERROR,
+				status: Http::STATUS_INTERNAL_SERVER_ERROR
 			);
 		}//end try
 	}//end page()
@@ -307,6 +309,7 @@ class DashboardController extends Controller {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-ctrl-graphql-rt-dash/tasks.md#task-6
 	 * @spec openspec/changes/archive/2026-11-30-dashboard-totals-only-read/tasks.md#task-1.2
+	 * @spec openspec/specs/built-in-dashboards/spec.md#requirement-the-dashboard-read-can-carry-schema-ids-with-their-statistics-only
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
@@ -336,7 +339,13 @@ class DashboardController extends Controller {
 				);
 			}
 
-			$registers = $this->dashboardService->getRegistersWithSchemas(registerId: $registerId, schemaId: $schemaId);
+			// `_schemas=stats`: each schema as its id and statistics only; the
+			// caller joins them with the schema list it reads anyway.
+			$registers = $this->dashboardService->getRegistersWithSchemas(
+				registerId: $registerId,
+				schemaId: $schemaId,
+				schemaStatsOnly: self::isSchemaStatsOnly(value: (string) ($params['_schemas'] ?? ''))
+			);
 
 			// Return successful response with registers data.
 			return new JSONResponse(data: ['registers' => $registers]);
@@ -358,6 +367,19 @@ class DashboardController extends Controller {
 	public static function isTotalsOnly(string $value): bool {
 		return in_array(strtolower(trim($value)), ['1', 'true', 'yes', 'on'], true);
 	}//end isTotalsOnly()
+
+	/**
+	 * Whether the `_schemas` query parameter asks for schema ids and statistics only.
+	 *
+	 * @param string $value The parameter as the request carries it.
+	 *
+	 * @return bool True for `stats` (any case).
+	 *
+	 * @spec openspec/specs/built-in-dashboards/spec.md#requirement-the-dashboard-read-can-carry-schema-ids-with-their-statistics-only
+	 */
+	public static function isSchemaStatsOnly(string $value): bool {
+		return strtolower(trim($value)) === 'stats';
+	}//end isSchemaStatsOnly()
 
 	/**
 	 * Calculate sizes for objects and logs

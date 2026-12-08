@@ -18,7 +18,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Search\Service\Geo;
+namespace OCA\OpenRegister\Tests\Unit\Search\Service\Geo;
 
 use OCA\OpenRegister\Search\Service\Geo\RdCrsTransformer;
 use PHPUnit\Framework\TestCase;

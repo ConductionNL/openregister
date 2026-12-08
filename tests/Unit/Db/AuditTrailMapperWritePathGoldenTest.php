@@ -56,7 +56,33 @@ use Psr\Log\AbstractLogger;
 use ReflectionMethod;
 
 /**
- * @coversNothing
+ * @covers \OCA\OpenRegister\Db\AuditTrailMapper
+ * @uses   \OCA\OpenRegister\AppInfo\ClassAliasMap
+ * @uses   \OCA\OpenRegister\Db\AuditTrail
+ * @uses   \OCA\OpenRegister\Db\AuditTrailPayloadHelper
+ * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditTrailMapperServices
+ * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditTrailSealedForm
+ * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditedChange
+ * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditedObject
+ * @uses   \OCA\OpenRegister\Db\AuditTrail\ExportOutcome
+ * @uses   \OCA\OpenRegister\Db\AuditTrail\NamedActor
+ * @uses   \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent
+ * @uses   \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions
+ * @uses   \OCA\OpenRegister\Db\AuditTrail\SharedMasterDataRefusal
+ * @uses   \OCA\OpenRegister\Db\AuditTrail\SharedMasterDataRefusalOptions
+ * @uses   \OCA\OpenRegister\Db\AuditTrail\ToolInvocation
+ * @uses   \OCA\OpenRegister\Db\ObjectEntity
+ * @uses   \OCA\OpenRegister\Service\AnonymousEvaluationContext
+ * @uses   \OCA\OpenRegister\Service\Audit\AuditAggregationService
+ * @uses   \OCA\OpenRegister\Service\Audit\AuditCategory
+ * @uses   \OCA\OpenRegister\Service\Audit\AuditRowAttribution
+ * @uses   \OCA\OpenRegister\Service\Audit\AuditTrailCollaborators
+ * @uses   \OCA\OpenRegister\Service\Audit\OrganisationContextAttribution
+ * @uses   \OCA\OpenRegister\Service\Audit\PurposeAttribution
+ * @uses   \OCA\OpenRegister\Service\Audit\TokenAttribution
+ * @uses   \OCA\OpenRegister\Service\OrganisationContext
+ * @uses   \OCA\OpenRegister\Service\SystemOperationContext
+ * @uses   \OCA\OpenRegister\Service\WriteCause
  */
 final class AuditTrailMapperWritePathGoldenTest extends TestCase {
 

@@ -72,6 +72,9 @@ final class NullRegulatorEscalateProvider implements RegulatorEscalateProvider {
 	 * @spec openspec/specs/dsar-regulator-escalate-seam/spec.md
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) RegulatorEscalateResult::refused is a named constructor — no DI alternative.
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) RegulatorEscalateProvider::escalate() declares
+	 *     both; the null provider answers without reading them.
 	 */
 	public function escalate(string $caseUuid, array $case): RegulatorEscalateResult {
 		return RegulatorEscalateResult::refused(

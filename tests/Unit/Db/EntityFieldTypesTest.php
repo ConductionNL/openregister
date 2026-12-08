@@ -50,11 +50,24 @@ final class EntityFieldTypesTest extends TestCase {
 	private const CASTABLE = [Types::STRING, Types::INTEGER, Types::BOOLEAN, Types::FLOAT, Types::JSON, Types::DATETIME];
 
 	/**
-	 * Entities that also carry protected read-only or computed fields that
-	 * are no column (search relevance, unread counts, child counts), so the
-	 * reverse check below does not apply to them.
+	 * Protected fields that are no column: the render layer, search or a
+	 * mapper fills them on read (search relevance, unread counts, child
+	 * counts). Each is documented as transient or on-demand on its entity;
+	 * `viewed_at` is a column of the read history, not of the object table.
+	 * A new protected property goes into its table or into this list, so the
+	 * reverse check below still covers these two entities.
+	 *
+	 * @var array<string, list<string>>
 	 */
-	private const WITH_TRANSIENT_FIELDS = ['ObjectEntity', 'Organisation'];
+	private const TRANSIENT_FIELDS = [
+		'ObjectEntity' => [
+			'relevance', 'urn', 'translationCompleteness', 'archivalRetention', 'retentionClocks', 'registryState',
+			'fieldRules', 'readOnlyProperties', 'identityKey', 'confidentiality', 'watching', 'watcherCount',
+			'unread', 'unreadCounts', 'watchNotify', 'viewedAt', 'childCount', 'parentHidden', 'matchedFile',
+			'matchedFileId', 'matchedMember', 'can', 'processingActivityId', 'importJobId',
+		],
+		'Organisation' => ['children', 'roles'],
+	];
 
 	/**
 	 * The PHP property types each column type may hydrate into.
@@ -187,20 +200,25 @@ final class EntityFieldTypesTest extends TestCase {
 	#[DataProvider('fieldTables')]
 	public function testEveryOwnProtectedPropertyHasARow(string $entity, string $table): void {
 		$reflection = new ReflectionClass($entity);
-		if (in_array($reflection->getShortName(), self::WITH_TRANSIENT_FIELDS, true) === true) {
-			$this->markTestSkipped($entity.' carries computed fields that are no column');
-		}
+		$transient  = self::TRANSIENT_FIELDS[$reflection->getShortName()] ?? [];
 
 		$missing = [];
+		$own     = [];
 		foreach ($reflection->getProperties(ReflectionProperty::IS_PROTECTED) as $property) {
-			if ($property->getDeclaringClass()->getName() === $entity
-				&& $property->isStatic() === false
-				&& array_key_exists($property->getName(), $table::TYPES) === false
+			if ($property->getDeclaringClass()->getName() !== $entity || $property->isStatic() === true) {
+				continue;
+			}
+
+			$own[] = $property->getName();
+			if (array_key_exists($property->getName(), $table::TYPES) === false
+				&& in_array($property->getName(), $transient, true) === false
 			) {
 				$missing[] = $property->getName();
 			}
 		}
 
 		$this->assertSame([], $missing, $entity.' properties without a row in '.$table);
+		$this->assertSame([], array_values(array_intersect($transient, array_keys($table::TYPES))), $entity.' lists a column as transient');
+		$this->assertSame([], array_values(array_diff($transient, $own)), $entity.' no longer declares a field listed as transient');
 	}//end testEveryOwnProtectedPropertyHasARow()
 }//end class

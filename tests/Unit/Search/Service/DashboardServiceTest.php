@@ -503,6 +503,60 @@ class DashboardServiceTest extends TestCase {
 	}
 
 	/**
+	 * With schemaStatsOnly every schema entry is its id and the same statistics as the
+	 * full answer gives; everything else in the answer is unchanged.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/built-in-dashboards/spec.md#requirement-the-dashboard-read-can-carry-schema-ids-with-their-statistics-only
+	 */
+	public function testSchemaStatsOnlyKeepsEachSchemasIdAndStatistics(): void {
+		$this->registerMapper->method('findAll')->willReturn(
+			[$this->createRegisterEntity(1, 'One'), $this->createRegisterEntity(2, 'Two')]
+		);
+		$this->registerMapper->method('getSchemasByRegisterId')->willReturn(
+			[$this->createSchemaEntity(10, 'Ten'), $this->createSchemaEntity(11, 'Eleven')]
+		);
+		$this->setupStatsMappers();
+
+		$full = $this->service->getRegistersWithSchemas();
+		$lean = $this->service->getRegistersWithSchemas(null, null, true);
+
+		$this->assertCount(count($full), $lean);
+		foreach ($full as $index => $entry) {
+			$expected = $entry;
+			$expected['schemas'] = array_map(
+				static fn (array $schema): array => ['id' => $schema['id'], 'stats' => $schema['stats']],
+				$entry['schemas']
+			);
+			$this->assertSame($expected, $lean[$index]);
+		}
+
+		$this->assertSame([10, 11], array_column($lean[1]['schemas'], 'id'));
+		$this->assertArrayHasKey('title', $full[1]['schemas'][0]);
+	}//end testSchemaStatsOnlyKeepsEachSchemasIdAndStatistics()
+
+	/**
+	 * With schemaStatsOnly and a schema filter, only that schema's entry is kept, as in the full answer.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/built-in-dashboards/spec.md#requirement-the-dashboard-read-can-carry-schema-ids-with-their-statistics-only
+	 */
+	public function testSchemaStatsOnlyHonoursTheSchemaFilter(): void {
+		$this->registerMapper->method('findAll')->willReturn([$this->createRegisterEntity(1, 'One')]);
+		$this->registerMapper->method('getSchemasByRegisterId')->willReturn(
+			[$this->createSchemaEntity(10, 'Ten'), $this->createSchemaEntity(11, 'Eleven')]
+		);
+		$this->setupStatsMappers();
+
+		$lean = $this->service->getRegistersWithSchemas(null, 11, true);
+
+		$this->assertSame([11], array_column($lean[1]['schemas'], 'id'));
+		$this->assertSame(['id', 'stats'], array_keys($lean[1]['schemas'][0]));
+	}//end testSchemaStatsOnlyHonoursTheSchemaFilter()
+
+	/**
 	 * One dashboard answer reads the instance-wide webhook log total once and runs inside one
 	 * pair-count window; the next answer reads it again.
 	 *

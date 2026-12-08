@@ -26,7 +26,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Repair;
+namespace OCA\OpenRegister\Tests\Unit\Repair;
 
 use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Repair\RechainAuditTrailForFlowAttribution;
@@ -49,6 +49,8 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Repair\V1ChainVerificationRun
  * @uses   \OCA\OpenRegister\Service\AuditCanonicalV1
  * @uses   \OCA\OpenRegister\Db\AuditTrail
+ * @uses \OCA\OpenRegister\Db\AuditTrail\AuditTrailSealedForm
+ * @uses \OCA\OpenRegister\Db\HydrationKey
  *
  * @spec openspec/changes/archive/2026-11-30-flow-object-attribution/tasks.md
  */

@@ -24,7 +24,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service;
+namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use Adbar\Dot;
 use OCA\OpenRegister\Db\Mapping;
@@ -43,6 +43,9 @@ foreach (['MappingServiceExecuteMappingGoldenTest', 'MappingServiceCastGoldenTes
 
 /**
  * @covers \OCA\OpenRegister\Service\MappingService
+ * @uses \OCA\OpenRegister\Service\MappingKeyRewrite
+ * @uses \OCA\OpenRegister\Service\MappingRun
+ * @uses \OCA\OpenRegister\Service\MappingTwigSandbox
  */
 class MappingServiceRetainedBehaviourTest extends TestCase {
 

@@ -38,6 +38,10 @@ use UnexpectedValueException;
 #[CoversClass(SurveyInviteNode::class)]
 #[UsesClass(SurveyInvitationRequest::class)]
 #[UsesClass(FlowNodeCall::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowSuspension::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowValueRenderer::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowValueTemplate::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\LogicNodeBase::class)]
 class SurveyInviteNodeTest extends TestCase {
 
 	/**

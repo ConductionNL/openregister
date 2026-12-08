@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\EndpointsController;
 use OCA\OpenRegister\Db\Endpoint;
@@ -149,6 +149,18 @@ class EndpointsControllerTest extends TestCase {
 		$this->assertEquals(400, $result->getStatus());
 		$data = $result->getData();
 		$this->assertEquals('Name and endpoint path are required', $data['error']);
+	}
+
+	public function testCreateReturns400WhenTheNameIsOnlyWhitespace(): void {
+		$this->request->method('getParams')->willReturn([
+			'name' => '   ',
+			'endpoint' => '/api/test',
+		]);
+
+		$result = $this->controller->create();
+
+		$this->assertSame(400, $result->getStatus());
+		$this->assertSame('Name and endpoint path are required', $result->getData()['error']);
 	}
 
 	public function testCreateReturns400WhenEndpointMissing(): void {

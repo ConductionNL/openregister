@@ -78,6 +78,8 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Service\Flow\SubjectRunsMigration
  * @uses \OCA\OpenRegister\Kernel\Contracts\TimerAnchorMove
  * @uses \OCA\OpenRegister\Kernel\Contracts\TimerChange
+ * @uses   \OCA\OpenRegister\Db\FlowStream
+ * @uses   \OCA\OpenRegister\Db\Task
  */
 final class FlowRunMigrationServiceTest extends TestCase {
 
@@ -629,5 +631,67 @@ final class FlowRunMigrationServiceTest extends TestCase {
 		$timer->setNodeId($nodeId);
 
 		return $timer;
+	}
+	/**
+	 * A task or stream that cannot be moved is logged and the migration still completes; a finished
+	 * stream, a stream without a place and a mapping onto the same step are left alone.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
+	 */
+	public function testWhatCannotBeMovedIsLoggedAndTheMigrationCompletes(): void {
+		$this->resolves($this->aRun(['review' => 1, 'intake' => 1]));
+
+		$locked = new Task();
+		$locked->setUuid('t-locked');
+		$locked->setNodeId('review');
+		$same = new Task();
+		$same->setUuid('t-same');
+		$same->setNodeId('intake');
+		$tasks = $this->createMock(TaskMapper::class);
+		$tasks->method('findOpenByRunUuid')->willReturn([$locked, $same]);
+		$tasks->expects(self::once())->method('update')->with($locked)->willThrowException(new \RuntimeException('task table offline'));
+
+		$finished = new FlowStream();
+		$finished->setPlace('review');
+		$finished->setStatus('completed');
+		$placeless = new FlowStream();
+		$placeless->setPlace('');
+		$placeless->setStatus('active');
+		$stuck = new FlowStream();
+		$stuck->setPlace('review');
+		$stuck->setStatus('active');
+		$streams = $this->createMock(FlowStreamMapperInterface::class);
+		$streams->method('findByRun')->willReturn([$finished, $placeless, $stuck]);
+		$streams->expects(self::once())->method('update')->with($stuck)->willThrowException(new \RuntimeException('stream table offline'));
+
+		$errors = [];
+		$logger = $this->createMock(\Psr\Log\LoggerInterface::class);
+		$logger->method('error')->willReturnCallback(
+			static function (string|\Stringable $message) use (&$errors): void {
+				$errors[] = (string)$message;
+			}
+		);
+
+		$service = new FlowRunMigrationService(
+			$this->runs,
+			new FlowRunMigrationValidator(versions: $this->versions),
+			new FlowRunMigrationTimers(timers: $this->timers, timerService: $this->createMock(FlowTimerService::class)),
+			$logger,
+			$tasks,
+			$streams
+		);
+		$service->migrate(runUuid: self::RUN, target: new FlowRunMigrationTarget(targetVersion: 3, reason: 'Version 3 renamed the review step', actor: 'anna', mapping: ['review' => 'assess', 'intake' => 'intake']));
+
+		self::assertSame('intake', $same->getNodeId(), 'a mapping onto the same step moves nothing');
+		self::assertSame('review', $finished->getPlace(), 'a finished stream stays');
+		self::assertSame(
+			[
+				'[FlowRunMigrationService] task t-locked of migrated run ' . self::RUN . ' still names its old step: task table offline',
+				'[FlowRunMigrationService] a stream of migrated run ' . self::RUN . ' still stands on review: stream table offline',
+			],
+			$errors
+		);
 	}
 }//end class

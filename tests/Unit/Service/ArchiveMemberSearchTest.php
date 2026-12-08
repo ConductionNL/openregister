@@ -130,7 +130,7 @@ final class ArchiveMemberSearchTest extends TestCase {
 		$db->method('getQueryBuilder')->willReturn($qb);
 
 		$hits = (new ChunkMapper($db, $this->createMock(LoggerInterface::class)))
-			->searchByKeyword(search: new KeywordChunkSearch(query: 'kapvergunning', limit: 10, allowUnrankedFallback: true));
+			->searchByKeyword(search: new KeywordChunkSearch(query: 'kapvergunning', limit: 10, unrankedFallback: true));
 
 		$this->assertContains('position_reference', $selected);
 		$this->assertSame(['member' => self::MEMBER], $hits[0]['metadata']);

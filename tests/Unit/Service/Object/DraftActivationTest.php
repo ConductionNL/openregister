@@ -79,6 +79,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses \OCA\OpenRegister\Service\Object\DraftAddress
  * @uses \OCA\OpenRegister\Service\Object\DraftPromotion
  * @uses \OCA\OpenRegister\Service\Object\UserDraftActivation
+ * @uses \OCA\OpenRegister\Service\Object\ServerFilledProperty
  */
 class DraftActivationTest extends TestCase {
 

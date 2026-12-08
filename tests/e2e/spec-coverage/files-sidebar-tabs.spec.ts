@@ -26,7 +26,7 @@
  *   backend-file-reverse-lookup-…                  — PHPUnit
  *
  * EntitiesSideBar renders as an NcAppSidebar (right-rail slide-out) opened via
- * the "Show Filters" button on /entities.  The sidebar is conditionally rendered
+ * the "Show filters" button on /entities.  The sidebar is conditionally rendered
  * by SideBars.vue for the /entities route, controlled by navigationStore.sidebarState.entities.
  */
 
@@ -57,16 +57,16 @@ async function gotoApp(page: Page, subpath: string): Promise<void> {
 }
 
 /**
- * Open the EntitiesSideBar on /entities by clicking the "Show Filters" toggle button.
+ * Open the EntitiesSideBar on /entities by clicking the "Show filters" toggle button.
  * Waits for the NcAppSidebar panel to appear in the DOM.
  * Returns the search input locator inside the sidebar.
  */
 async function openEntitiesSidebar(
 	page: Page,
 ): Promise<ReturnType<Page['locator']>> {
-	// Click the "Show Filters" button to open the NcAppSidebar.
+	// Click the "Show filters" button to open the NcAppSidebar.
 	const toggleBtn = page
-		.locator('button', { hasText: 'Show Filters' })
+		.locator('button', { hasText: 'Show filters' })
 		.or(page.getByRole('button', { name: /Toggle search sidebar/i }))
 		.first()
 	await expect(toggleBtn).toBeVisible({ timeout: 10_000 })

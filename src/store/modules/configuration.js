@@ -178,25 +178,6 @@ export const useConfigurationStore = defineStore('configuration', {
 			return withoutReadOnly(configurationItem)
 		},
 		/**
-		 * @param configuration
-		 * @spec exclude Thin API passthrough — POST/PUT /api/configurations/upload; observable contract owned by data-import-export.
-		 */
-		async uploadConfiguration(configuration) {
-			if (!configuration) {
-				throw new Error('No configuration item to upload')
-			}
-			return this._sendConfiguration({
-				...itemTarget(
-					'/index.php/apps/openregister/api/v1/configurations/upload',
-					this.configurationItem,
-				),
-				payload: configuration,
-				action: 'upload',
-				logText: 'Error uploading configuration:',
-			})
-		},
-
-		/**
 		 * @param file
 		 * @param includeObjects
 		 * @spec exclude Thin API passthrough — POST /api/configurations/import; observable contract owned by data-import-export.
@@ -306,7 +287,7 @@ export const useConfigurationStore = defineStore('configuration', {
 		 *     The endpoint and method, the configuration to send, the verb used
 		 *     in the thrown message and the text logged on failure.
 		 * @return {Promise<object>} The response and the configuration entity.
-		 * @spec exclude private step shared by saveConfiguration and uploadConfiguration
+		 * @spec exclude private step of saveConfiguration
 		 */
 		async _sendConfiguration(request) {
 			return loggedRequest({

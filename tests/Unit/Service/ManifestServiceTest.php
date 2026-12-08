@@ -10,7 +10,7 @@
  *   4. Logged-in user, profile found      → full context with calculated fields.
  *
  * @category Test
- * @package  Unit\Service
+ * @package  OCA\OpenRegister\Tests\Unit\Service
  *
  * @author    Conduction Development Team <dev@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -19,7 +19,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service;
+namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;

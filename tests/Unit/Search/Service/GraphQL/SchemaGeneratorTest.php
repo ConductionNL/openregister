@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Search\Service\GraphQL;
+namespace OCA\OpenRegister\Tests\Unit\Search\Service\GraphQL;
 
 use GraphQL\Type\Definition\ObjectType;
 use OCA\OpenRegister\Db\Register;

@@ -12,7 +12,7 @@
 <template>
 	<SettingsSection
 		id="search-configuration"
-		:name="t('openregister', 'Search Configuration')"
+		:name="t('openregister', 'Search configuration')"
 		:description="t('openregister', 'A search for cafe also finds Café, and reunie finds reünie.')">
 		<NcLoadingIcon v-if="loading" :size="20" />
 		<template v-else>

@@ -41,6 +41,9 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Service\Lifecycle\StateConditionSite
  * @covers \OCA\OpenRegister\Service\Archival\ArchivalDecisionSources
  * @covers \OCA\OpenRegister\Service\Archival\DeletionCandidate
+ * @uses \OCA\OpenRegister\Service\Archival\ArchivalText
+ * @uses \OCA\OpenRegister\Service\Rbac\ObjectLookup
+ * @uses \OCA\OpenRegister\Service\Rbac\PrincipalDirectory
  */
 final class SiteAndSourceObjectsTest extends TestCase {
 

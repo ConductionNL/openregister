@@ -14,7 +14,7 @@ declare(strict_types=1);
  * @license  EUPL-1.2
  */
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Kernel\Contracts\ContactDetails;
 use OCA\OpenRegister\Service\ContactPlacement;
@@ -423,6 +423,91 @@ class ContactsControllerTest extends TestCase {
 		$this->assertSame(404, $response->getStatus());
 		$this->assertSame(['error' => 'User not found'], $response->getData());
 	}//end testCreatePassesTheLinkServicesStatusThrough()
+
+	/**
+	 * An object on register 5, schema 7, whose create runs on it.
+	 *
+	 * @param string $schema The object's schema.
+	 *
+	 * @return void
+	 */
+	private function objectOnRegisterFive(string $schema = '7'): void {
+		$object = new \OCA\OpenRegister\Db\ObjectEntity();
+		$object->setUuid('abc-123');
+		$object->setRegister('5');
+		$object->setSchema($schema);
+		$this->objectService->method('getObject')->willReturn($object);
+	}//end objectOnRegisterFive()
+
+	/**
+	 * A payload naming only a new contact creates it and links it, in the role it names.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/contacts-actions/spec.md
+	 */
+	public function testCreateWithOnlyANewContactCreatesAndLinksIt(): void {
+		$this->objectOnRegisterFive();
+		$data = ['fullName' => 'Jan de Vries', 'role' => 'handler'];
+		$this->request->method('getParams')->willReturn($data);
+		$created = new \OCA\OpenRegister\Db\ContactLink();
+		$created->setContactUid('c-1');
+		$this->personLinks->expects($this->never())->method('linkPerson');
+		$this->contactService->expects($this->once())->method('createAndLinkContact')
+			->with(new ContactPlacement(objectUuid: 'abc-123', registerId: 5, schemaId: 7, role: 'handler'), $data)
+			->willReturn($created);
+
+		$response = $this->controller->create('reg', 'sch', 'oid');
+
+		$this->assertSame(201, $response->getStatus());
+		$this->assertSame($created, $response->getData());
+	}//end testCreateWithOnlyANewContactCreatesAndLinksIt()
+
+	/**
+	 * A display name alone is enough to create; a slug schema is threaded as no schema id.
+	 *
+	 * @return void
+	 */
+	public function testADisplayNameAloneCreatesWithoutASchemaIdForASlugSchema(): void {
+		$this->objectOnRegisterFive(schema: 'zaak');
+		$this->request->method('getParams')->willReturn(['displayName' => 'Jan']);
+		$this->contactService->expects($this->once())->method('createAndLinkContact')
+			->with($this->callback(static fn (ContactPlacement $placement): bool => $placement->schemaId === null && $placement->registerId === 5), ['displayName' => 'Jan'])
+			->willReturn(new \OCA\OpenRegister\Db\ContactLink());
+
+		$this->assertSame(201, $this->controller->create('reg', 'sch', 'oid')->getStatus());
+	}//end testADisplayNameAloneCreatesWithoutASchemaIdForASlugSchema()
+
+	/**
+	 * A payload naming an address-book contact links it even when it also carries a name.
+	 *
+	 * @return void
+	 */
+	public function testAnAddressBookContactIsLinkedNotCreated(): void {
+		$this->objectOnRegisterFive();
+		$data = ['addressbookId' => '3', 'contactUri' => 'jan.vcf', 'fullName' => 'Jan de Vries'];
+		$this->request->method('getParams')->willReturn($data);
+		$this->contactService->expects($this->never())->method('createAndLinkContact');
+		$this->personLinks->expects($this->once())->method('linkPerson')
+			->with(new PersonLinkTarget('abc-123', 5, 7), $data)
+			->willReturn(new \OCA\OpenRegister\Db\ContactLink());
+
+		$this->assertSame(201, $this->controller->create('reg', 'sch', 'oid')->getStatus());
+	}//end testAnAddressBookContactIsLinkedNotCreated()
+
+	/**
+	 * An address book without a contact uri does not name a person: the name creates a new contact.
+	 *
+	 * @return void
+	 */
+	public function testAnAddressBookWithoutAContactUriCreatesTheNamedContact(): void {
+		$this->objectOnRegisterFive();
+		$this->request->method('getParams')->willReturn(['addressbookId' => '3', 'fullName' => 'Jan de Vries']);
+		$this->personLinks->expects($this->never())->method('linkPerson');
+		$this->contactService->expects($this->once())->method('createAndLinkContact')->willReturn(new \OCA\OpenRegister\Db\ContactLink());
+
+		$this->assertSame(201, $this->controller->create('reg', 'sch', 'oid')->getStatus());
+	}//end testAnAddressBookWithoutAContactUriCreatesTheNamedContact()
 
 	/**
 	 * people-on-objects: the listing is the link service's, grouped and with

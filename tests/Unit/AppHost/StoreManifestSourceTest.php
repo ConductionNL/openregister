@@ -45,6 +45,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\AppHost\Store\StoreManifestDiscovery
  * @uses \OCA\OpenRegister\AppHost\Store\StoreManifestPermissions
  * @uses \OCA\OpenRegister\AppHost\Store\StoreManifestTarget
+ * @uses \OCA\OpenRegister\AppHost\Store\StoreInstallTarget
  */
 class StoreManifestSourceTest extends TestCase {
 	/**

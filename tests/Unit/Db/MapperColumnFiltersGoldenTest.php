@@ -58,6 +58,17 @@ use ReflectionNamedType;
  * @uses \OCA\OpenRegister\Db\Tenancy\EntityRbacTrait
  * @uses \OCA\OpenRegister\Db\Tenancy\OrganisationFilterTrait
  * @uses \OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait
+ * @uses \OCA\OpenRegister\Db\Configuration
+ * @uses \OCA\OpenRegister\Db\Consumer
+ * @uses \OCA\OpenRegister\Db\Organisation
+ * @uses \OCA\OpenRegister\Db\Register
+ * @uses \OCA\OpenRegister\Db\RequestIdentityMap
+ * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaListAnswerCache
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaRowCache
+ * @uses \OCA\OpenRegister\Db\Source
+ * @uses \OCA\OpenRegister\Db\Support\SecretAtRest
+ * @uses \OCA\OpenRegister\Db\Webhook
  */
 class MapperColumnFiltersGoldenTest extends TestCase {
 	use RecordingQueryBuilderTrait;

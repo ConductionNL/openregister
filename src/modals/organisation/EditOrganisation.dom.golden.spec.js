@@ -232,13 +232,13 @@ afterEach(() => {
 describe('EditOrganisation markup', () => {
 	it('renders the empty create form', async () => {
 		const html = domOf(await mountFor(null))
-		expect(html).toContain('Create Organisation')
+		expect(html).toContain('Create organisation')
 		expect(html).toMatchSnapshot()
 	})
 
 	it('renders a stored organisation', async () => {
 		const html = domOf(await mountFor(STORED))
-		expect(html).toContain('Edit Organisation')
+		expect(html).toContain('Edit organisation')
 		expect(html).toMatchSnapshot()
 	})
 

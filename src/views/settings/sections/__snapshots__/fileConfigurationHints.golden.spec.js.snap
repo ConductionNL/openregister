@@ -49,7 +49,7 @@ exports[`file configuration settings load golden loads empty 1`] = `
   "fileSettings": "{
  "extractionScope": {
   "id": "objects",
-  "label": "Files Attached to Objects"
+  "label": "[Files attached to objects]"
  },
  "textExtractor": {
   "id": "llphant",
@@ -57,7 +57,7 @@ exports[`file configuration settings load golden loads empty 1`] = `
  },
  "extractionMode": {
   "id": "background",
-  "label": "Background Job"
+  "label": "[Background job]"
  },
  "includeInSearch": true,
  "maxFileSize": 100,
@@ -247,8 +247,8 @@ exports[`file configuration settings load golden loads known objects 1`] = `
   "fileSettings": "{
  "extractionScope": {
   "id": "all",
-  "label": "All Files",
-  "description": "Extract text from all uploaded files in Nextcloud"
+  "label": "[All files]",
+  "description": "[Extract text from every file uploaded to Nextcloud]"
  },
  "textExtractor": {
   "id": "dolphin",
@@ -258,8 +258,8 @@ exports[`file configuration settings load golden loads known objects 1`] = `
  },
  "extractionMode": {
   "id": "immediate",
-  "label": "Immediate",
-  "description": "Process during upload - direct link between file upload and parsing logic"
+  "label": "[Immediate]",
+  "description": "[Extract while the file is uploaded]"
  },
  "includeInSearch": true,
  "maxFileSize": 100,
@@ -274,7 +274,7 @@ exports[`file configuration settings load golden loads known objects 1`] = `
   "id": "presidio",
   "label": "Presidio",
   "icon": "🛡️",
-  "description": "Microsoft Presidio - Accurate NER for names, organizations, locations (English)"
+  "description": "[Microsoft Presidio. Accurate for names, organisations and places in English text]"
  },
  "presidioApiEndpoint": "",
  "openAnonymiserApiEndpoint": "",
@@ -451,7 +451,7 @@ exports[`file configuration settings load golden loads none 1`] = `
   "fileSettings": "{
  "extractionScope": {
   "id": "objects",
-  "label": "Files Attached to Objects"
+  "label": "[Files attached to objects]"
  },
  "textExtractor": {
   "id": "llphant",
@@ -459,7 +459,7 @@ exports[`file configuration settings load golden loads none 1`] = `
  },
  "extractionMode": {
   "id": "background",
-  "label": "Background Job"
+  "label": "[Background job]"
  },
  "includeInSearch": true,
  "maxFileSize": 100,
@@ -649,8 +649,8 @@ exports[`file configuration settings load golden loads objects and unknown ids 1
   "fileSettings": "{
  "extractionScope": {
   "id": "objects",
-  "label": "Files Attached to Objects",
-  "description": "Extract text only from files attached to OpenRegister objects (recommended)"
+  "label": "[Files attached to objects]",
+  "description": "[Extract text only from files attached to objects (recommended)]"
  },
  "textExtractor": {
   "id": "llphant",
@@ -660,8 +660,8 @@ exports[`file configuration settings load golden loads objects and unknown ids 1
  },
  "extractionMode": {
   "id": "immediate",
-  "label": "Immediate",
-  "description": "Process during upload - direct link between file upload and parsing logic"
+  "label": "[Immediate]",
+  "description": "[Extract while the file is uploaded]"
  },
  "includeInSearch": null,
  "maxFileSize": 100,
@@ -676,7 +676,7 @@ exports[`file configuration settings load golden loads objects and unknown ids 1
   "id": "regex",
   "label": "Regex",
   "icon": "🔤",
-  "description": "Local pattern matching - Fast, privacy-friendly, detects emails, phones, IBANs"
+  "description": "[Local pattern matching. Fast and private, finds email addresses, phone numbers and IBANs]"
  },
  "presidioApiEndpoint": "",
  "openAnonymiserApiEndpoint": "",
@@ -853,7 +853,7 @@ exports[`file configuration settings load golden loads rejected 1`] = `
   "fileSettings": "{
  "extractionScope": {
   "id": "objects",
-  "label": "Files Attached to Objects"
+  "label": "[Files attached to objects]"
  },
  "textExtractor": {
   "id": "llphant",
@@ -861,7 +861,7 @@ exports[`file configuration settings load golden loads rejected 1`] = `
  },
  "extractionMode": {
   "id": "background",
-  "label": "Background Job"
+  "label": "[Background job]"
  },
  "includeInSearch": true,
  "maxFileSize": 100,
@@ -1056,8 +1056,8 @@ exports[`file configuration settings load golden loads strings 1`] = `
   "fileSettings": "{
  "extractionScope": {
   "id": "all",
-  "label": "All Files",
-  "description": "Extract text from all uploaded files in Nextcloud"
+  "label": "[All files]",
+  "description": "[Extract text from every file uploaded to Nextcloud]"
  },
  "textExtractor": {
   "id": "dolphin",
@@ -1067,8 +1067,8 @@ exports[`file configuration settings load golden loads strings 1`] = `
  },
  "extractionMode": {
   "id": "immediate",
-  "label": "Immediate",
-  "description": "Process during upload - direct link between file upload and parsing logic"
+  "label": "[Immediate]",
+  "description": "[Extract while the file is uploaded]"
  },
  "includeInSearch": false,
  "maxFileSize": 100,
@@ -1083,7 +1083,7 @@ exports[`file configuration settings load golden loads strings 1`] = `
   "id": "presidio",
   "label": "Presidio",
   "icon": "🛡️",
-  "description": "Microsoft Presidio - Accurate NER for names, organizations, locations (English)"
+  "description": "[Microsoft Presidio. Accurate for names, organisations and places in English text]"
  },
  "presidioApiEndpoint": "http://p",
  "openAnonymiserApiEndpoint": "http://o",

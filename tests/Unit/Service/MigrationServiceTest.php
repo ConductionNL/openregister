@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service;
+namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\Register;
@@ -149,7 +149,7 @@ class MigrationServiceTest extends TestCase {
 		$register = $this->createRegister(1);
 		$schema = $this->createSchema(2);
 
-		$report = $this->service->migrateToMagicTable($register, $schema);
+		$report = $this->service->migrateToMagicTable($register, $schema, 100, false);
 
 		$this->assertSame('to-magic', $report['direction']);
 		$this->assertFalse($report['dryRun']);
@@ -173,7 +173,7 @@ class MigrationServiceTest extends TestCase {
 		$register = $this->createRegister(1);
 		$schema = $this->createSchema(2);
 
-		$report = $this->service->migrateToBlobStorage($register, $schema);
+		$report = $this->service->migrateToBlobStorage($register, $schema, 100, false);
 
 		$this->assertSame('to-blob', $report['direction']);
 		$this->assertFalse($report['dryRun']);

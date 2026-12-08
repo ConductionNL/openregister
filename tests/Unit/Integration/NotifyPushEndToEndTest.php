@@ -12,7 +12,7 @@
  * be resolved from the container).
  *
  * @category Test
- * @package  Unit\Integration
+ * @package  OCA\OpenRegister\Tests\Unit\Integration
  *
  * @author    Conduction Development Team <dev@conductio.nl>
  * @copyright 2024 Conduction B.V.
@@ -27,7 +27,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Integration;
+namespace OCA\OpenRegister\Tests\Unit\Integration;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\RegisterMapper;

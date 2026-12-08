@@ -43,6 +43,8 @@ final class PermissionVerb {
 	 *                                        on it through CustomScopeEvaluatingEvent.
 	 *
 	 * @spec openspec/specs/object-access-contract/spec.md#requirement-additional-object-access-control-is-declared-on-the-schema-not-guarded-in-an-app
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Parameter object: each flag is a named readonly field, the remedy this rule asks for.
 	 */
 	public function __construct(
 		public readonly string $verb,

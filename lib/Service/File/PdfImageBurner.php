@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\File;
 
 use ddn\sapp\PDFDoc;
+use OCA\OpenRegister\Kernel\Contracts\PdfPageImagesInterface;
 use ddn\sapp\PDFObject;
 use ddn\sapp\pdfvalue\PDFValueObject;
 use GdImage;
@@ -43,12 +44,7 @@ use Throwable;
  *
  * @spec openspec/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
  */
-class PdfImageBurner {
-
-	/**
-	 * The type this burner handles.
-	 */
-	public const MIME_TYPE = 'application/pdf';
+class PdfImageBurner implements PdfPageImagesInterface {
 
 	/**
 	 * The colour components of each device colour space a burned raster can be written in.

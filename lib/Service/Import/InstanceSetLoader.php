@@ -196,7 +196,7 @@ class InstanceSetLoader {
 
 		$saved = [];
 		foreach ((array)($export['components']['objects'] ?? []) as $object) {
-			$uuid     = InstanceFileCollector::uuidOf(object: $object);
+			$uuid     = ExportedObjectUuid::of(object: $object);
 			$schemaId = ($schemaIds[(string)($object['@self']['schema'] ?? '')] ?? null);
 			if ($uuid === null || $schemaId === null || empty($object['@self']['slug'] ?? null) === false) {
 				continue;
@@ -283,7 +283,7 @@ class InstanceSetLoader {
 
 		$rows = [];
 		foreach ((array)($export['components']['objects'] ?? []) as $object) {
-			$uuid = InstanceFileCollector::uuidOf(object: $object);
+			$uuid = ExportedObjectUuid::of(object: $object);
 			if ($uuid === null) {
 				$rows[] = ['kind' => 'object', 'item' => '', 'status' => 'failed', 'error' => 'The object carries no id.'];
 				continue;

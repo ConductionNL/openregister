@@ -1353,8 +1353,7 @@
             "magic.ensureTableForRegisterSchema",
             [
                 "Register:1",
-                "Schema:5",
-                false
+                "Schema:5"
             ]
         ],
         [

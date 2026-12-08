@@ -24,7 +24,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\File;
+namespace OCA\OpenRegister\Tests\Unit\Service\File;
 
 use OCA\OpenRegister\Files\Db\AnonymisationLogMapper;
 use OCA\OpenRegister\Db\EntityRelationMapper;
@@ -61,7 +61,7 @@ class DocumentProcessingHandlerLocalizationTest extends TestCase {
 			redaction: new DocumentRedactionServices(
 				entityRelationMapper: $this->createMock(EntityRelationMapper::class),
 				sanitizer: $this->createMock(OfficeDocumentSanitizer::class),
-				anonymisationLogMapper: $this->createMock(AnonymisationLogMapper::class)
+				anonymisationLogs: $this->createMock(AnonymisationLogMapper::class)
 			),
 			logger: $this->createMock(LoggerInterface::class)
 		);

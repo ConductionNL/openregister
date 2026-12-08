@@ -538,7 +538,7 @@ class ShippedConfigurationGuard {
 			];
 		}
 
-		if ($hasShipped === true && $hasLive === true && $flat['shipped'][$path] === $flat['live'][$path]) {
+		if ($hasShipped === true && $hasLive === true && (new DescriptorParts())->same(a: $flat['shipped'][$path], b: $flat['live'][$path]) === true) {
 			return [
 				'applicable' => false,
 				'reason' => sprintf('"%s" already matches what was shipped', $path),

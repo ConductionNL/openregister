@@ -27,7 +27,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Repair;
+namespace OCA\OpenRegister\Tests\Unit\Repair;
 
 use OCA\OpenRegister\Repair\RegisterOpenRegisterWithDoriath;
 use OCA\OpenRegister\Service\Credential\DoriathCredentialStore;
@@ -189,6 +189,73 @@ class RegisterOpenRegisterWithDoriathTest extends TestCase {
 
 		$this->assertCount(1, $this->applicationService->registerCalls, 'Stale UUID triggers re-registration');
 	}
+
+	/**
+	 * A key that cannot be stored stops the registration with a warning, not a failed upgrade,
+	 * and nothing is registered or persisted.
+	 */
+	public function testAKeyThatCannotBeStoredIsAWarning(): void {
+		$credentialsManager = $this->createMock(ICredentialsManager::class);
+		$credentialsManager->method('store')->willThrowException(new \RuntimeException('credentials table read-only'));
+
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturn('');
+		$appConfig->expects($this->never())->method('setValueString');
+
+		$output = $this->createMock(IOutput::class);
+		$output->expects($this->once())->method('warning')->with('Doriath self-registration skipped: credentials table read-only');
+
+		$this->makeStep(doriathEnabled: true, appConfig: $appConfig, credentialsManager: $credentialsManager)->run($output);
+
+		$this->assertSame([], $this->applicationService->registerCalls);
+	}
+
+	/**
+	 * The ApplicationService goes away after the availability check: the stored
+	 * id is not confirmed, and the registration stops with a warning before
+	 * anything reaches the app config.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/unit-test-coverage/tasks.md
+	 */
+	public function testAServiceThatGoesAwayMidRunStopsTheRegistration(): void {
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturn('a1b2c3d4-0000-0000-0000-000000000000');
+		$appConfig->expects($this->never())->method('setValueString');
+
+		$credentialsManager = $this->createMock(ICredentialsManager::class);
+		$credentialsManager->expects($this->once())->method('store');
+
+		$output = $this->createMock(IOutput::class);
+		$output->expects($this->never())->method('info');
+		$output->expects($this->once())->method('warning')
+			->with('Doriath self-registration skipped: Doriath ApplicationService unavailable');
+
+		$answers = [$this->applicationService, null, null];
+		$step = new class($this->credentialAppManager(enabled: true), $appConfig, $credentialsManager, $this->createMock(LoggerInterface::class), $answers) extends RegisterOpenRegisterWithDoriath {
+			/**
+			 * @param array<int, object|null> $answers What each resolution answers, in order.
+			 */
+			public function __construct(
+				IAppManager $appManager,
+				IAppConfig $appConfig,
+				ICredentialsManager $credentialsManager,
+				LoggerInterface $logger,
+				private array $answers,
+			) {
+				parent::__construct($appManager, $appConfig, $credentialsManager, $logger);
+			}
+
+			protected function resolveApplicationService(): ?object {
+				return array_shift($this->answers);
+			}
+		};
+
+		$step->run($output);
+
+		$this->assertSame([], $this->applicationService->registerCalls);
+	}//end testAServiceThatGoesAwayMidRunStopsTheRegistration()
 
 	/**
 	 * An app manager reporting the credential app under ONE concrete id.

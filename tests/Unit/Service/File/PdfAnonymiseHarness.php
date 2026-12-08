@@ -125,7 +125,7 @@ trait PdfAnonymiseHarness {
 			redaction: new DocumentRedactionServices(
 				entityRelationMapper: $this->relations,
 				sanitizer: $sanitizer,
-				anonymisationLogMapper: $logMapper,
+				anonymisationLogs: $logMapper,
 				images: new ImageRedactionService(
 					($this->chunkReader ?? $this->createMock(ChunkSourceReaderInterface::class)),
 					$this->relations,

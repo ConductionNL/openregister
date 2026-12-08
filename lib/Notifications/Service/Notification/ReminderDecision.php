@@ -62,6 +62,8 @@ final class ReminderDecision {
 	 * @param ReminderProgress|null  $progress The progress to keep; null with no anchor.
 	 * @param boolean                $rearmed  True when the anchor moved and the count started over.
 	 * @param DateTimeImmutable|null $dueAt    When the next reminder is due, if one is.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Parameter object: each flag is a named readonly field, the remedy this rule asks for.
 	 */
 	public function __construct(
 		public readonly string $kind,

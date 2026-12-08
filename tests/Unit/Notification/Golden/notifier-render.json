@@ -134,7 +134,7 @@
             "notification.setParsedMessage [\"t(Your scheduled report \\\"%s\\\" ran, was saved to %s%s, and emailed to its recipients.|[\\\"Rep\\\",\\\"\\\\/Reports\\\\/x\\\\/\\\",\\\"r.csv\\\"]) t(Note: email delivery failed (%s).|[\\\"smtp\\\"])\"]",
             "notification.setIcon [\"abs:img:openregister/app.svg\"]",
             "notification.createAction []",
-            "action3.setParsedLabel [\"t(Open Files|[])\"]",
+            "action3.setParsedLabel [\"t(Open files|[])\"]",
             "action3.setPrimary [true]",
             "action3.setLink [\"abs:files.view.index[]?dir=%2FReports%2Fx\",\"GET\"]",
             "notification.addParsedAction []"
@@ -144,7 +144,7 @@
             "notification.setParsedMessage [\"t(Your scheduled report \\\"%s\\\" ran and was saved to %s%s|[\\\"Scheduled report\\\",\\\"Reports\\\\/\\\",\\\"\\\"])\"]",
             "notification.setIcon [\"abs:img:openregister/app.svg\"]",
             "notification.createAction []",
-            "action3.setParsedLabel [\"t(Open Files|[])\"]",
+            "action3.setParsedLabel [\"t(Open files|[])\"]",
             "action3.setPrimary [true]",
             "action3.setLink [\"abs:files.view.index[]?dir=%2FReports\",\"GET\"]",
             "notification.addParsedAction []"
@@ -164,7 +164,7 @@
             "notification.setParsedMessage [\"t(Your scheduled report \\\"%s\\\" ran and was saved to %s%s|[\\\"Scheduled report\\\",\\\"Reports\\\\/\\\",\\\"\\\"])\"]",
             "notification.setIcon [\"abs:img:openregister/app.svg\"]",
             "notification.createAction []",
-            "action3.setParsedLabel [\"t(Open Files|[])\"]",
+            "action3.setParsedLabel [\"t(Open files|[])\"]",
             "action3.setPrimary [true]",
             "action3.setLink [\"abs:files.view.index[]?dir=%2FReports\",\"GET\"]",
             "notification.addParsedAction []"
@@ -174,7 +174,7 @@
             "notification.setParsedMessage [\"t(Your scheduled report \\\"%s\\\" ran and was saved to %s%s|[\\\"Scheduled report\\\",\\\"R\\\",\\\"r.csv\\\"])\"]",
             "notification.setIcon [\"abs:img:openregister/app.svg\"]",
             "notification.createAction []",
-            "action3.setParsedLabel [\"t(Open Files|[])\"]",
+            "action3.setParsedLabel [\"t(Open files|[])\"]",
             "action3.setPrimary [true]",
             "action3.setLink [\"abs:files.view.index[]?dir=%2FR\",\"GET\"]",
             "notification.addParsedAction []"
@@ -184,7 +184,7 @@
             "notification.setParsedMessage [\"t(Your scheduled report \\\"%s\\\" ran, was saved to %s%s, and emailed to its recipients.|[\\\"Rep\\\",\\\"\\\\/Reports\\\\/x\\\\/\\\",\\\"r.csv\\\"]) t(Note: email delivery failed (%s).|[\\\"smtp\\\"])\"]",
             "notification.setIcon [\"abs:img:openregister/app.svg\"]",
             "notification.createAction []",
-            "action3.setParsedLabel [\"t(Open Files|[])\"]",
+            "action3.setParsedLabel [\"t(Open files|[])\"]",
             "action3.setPrimary [true]",
             "action3.setLink [\"abs:files.view.index[]?dir=%2FReports%2Fx\",\"GET\"]",
             "notification.addParsedAction []"
@@ -194,7 +194,7 @@
             "notification.setParsedMessage [\"t(Your scheduled report \\\"%s\\\" ran and was saved to %s%s|[\\\"Scheduled report\\\",\\\"Reports\\\\/\\\",\\\"\\\"])\"]",
             "notification.setIcon [\"abs:img:openregister/app.svg\"]",
             "notification.createAction []",
-            "action3.setParsedLabel [\"t(Open Files|[])\"]",
+            "action3.setParsedLabel [\"t(Open files|[])\"]",
             "action3.setPrimary [true]",
             "action3.setLink [\"abs:files.view.index[]?dir=%2FReports\",\"GET\"]",
             "notification.addParsedAction []"
@@ -204,7 +204,7 @@
             "notification.setParsedMessage [\"t(Your scheduled report \\\"%s\\\" ran and was saved to %s%s|[\\\"Scheduled report\\\",\\\"Reports\\\\/\\\",\\\"\\\"])\"]",
             "notification.setIcon [\"abs:img:openregister/app.svg\"]",
             "notification.createAction []",
-            "action3.setParsedLabel [\"t(Open Files|[])\"]",
+            "action3.setParsedLabel [\"t(Open files|[])\"]",
             "action3.setPrimary [true]",
             "action3.setLink [\"abs:files.view.index[]?dir=%2FReports\",\"GET\"]",
             "notification.addParsedAction []"
@@ -214,7 +214,7 @@
             "notification.setParsedMessage [\"t(Your scheduled report \\\"%s\\\" ran and was saved to %s%s|[\\\"Scheduled report\\\",\\\"Reports\\\\/\\\",\\\"\\\"])\"]",
             "notification.setIcon [\"abs:img:openregister/app.svg\"]",
             "notification.createAction []",
-            "action3.setParsedLabel [\"t(Open Files|[])\"]",
+            "action3.setParsedLabel [\"t(Open files|[])\"]",
             "action3.setPrimary [true]",
             "action3.setLink [\"abs:files.view.index[]?dir=%2FReports\",\"GET\"]",
             "notification.addParsedAction []"
@@ -224,7 +224,7 @@
             "notification.setParsedMessage [\"t(Your scheduled report \\\"%s\\\" ran and was saved to %s%s|[\\\"Scheduled report\\\",\\\"Reports\\\\/\\\",\\\"\\\"])\"]",
             "notification.setIcon [\"abs:img:openregister/app.svg\"]",
             "notification.createAction []",
-            "action3.setParsedLabel [\"t(Open Files|[])\"]",
+            "action3.setParsedLabel [\"t(Open files|[])\"]",
             "action3.setPrimary [true]",
             "action3.setLink [\"abs:files.view.index[]?dir=%2FReports\",\"GET\"]",
             "notification.addParsedAction []"
@@ -293,7 +293,7 @@
             "notification.setParsedMessage [\"t(Your audit trail export of %1$s entries was saved to %2$s%3$s.|[\\\"0\\\",\\\"\\\\/Reports\\\\/x\\\\/\\\",\\\"r.csv\\\"])\"]",
             "notification.setIcon [\"abs:img:openregister/app.svg\"]",
             "notification.createAction []",
-            "action3.setParsedLabel [\"t(Open Files|[])\"]",
+            "action3.setParsedLabel [\"t(Open files|[])\"]",
             "action3.setPrimary [true]",
             "action3.setLink [\"abs:files.view.index[]?dir=%2FReports%2Fx\",\"GET\"]",
             "notification.addParsedAction []"
@@ -303,7 +303,7 @@
             "notification.setParsedMessage [\"t(Your audit trail export of %1$s entries was saved to %2$s%3$s.|[\\\"0\\\",\\\"Audit exports\\\\/\\\",\\\"\\\"])\"]",
             "notification.setIcon [\"abs:img:openregister/app.svg\"]",
             "notification.createAction []",
-            "action3.setParsedLabel [\"t(Open Files|[])\"]",
+            "action3.setParsedLabel [\"t(Open files|[])\"]",
             "action3.setPrimary [true]",
             "action3.setLink [\"abs:files.view.index[]?dir=%2FAudit%20exports\",\"GET\"]",
             "notification.addParsedAction []"
@@ -313,7 +313,7 @@
             "notification.setParsedMessage [\"t(Your audit trail export of %1$s entries was saved to %2$s%3$s.|[\\\"0\\\",\\\"Audit exports\\\\/\\\",\\\"\\\"])\"]",
             "notification.setIcon [\"abs:img:openregister/app.svg\"]",
             "notification.createAction []",
-            "action3.setParsedLabel [\"t(Open Files|[])\"]",
+            "action3.setParsedLabel [\"t(Open files|[])\"]",
             "action3.setPrimary [true]",
             "action3.setLink [\"abs:files.view.index[]?dir=%2FAudit%20exports\",\"GET\"]",
             "notification.addParsedAction []"
@@ -323,7 +323,7 @@
             "notification.setParsedMessage [\"t(Your audit trail export of %1$s entries was saved to %2$s%3$s.|[\\\"12\\\",\\\"Audit exports\\\\/x\\\\/\\\",\\\"a.csv\\\"])\"]",
             "notification.setIcon [\"abs:img:openregister/app.svg\"]",
             "notification.createAction []",
-            "action3.setParsedLabel [\"t(Open Files|[])\"]",
+            "action3.setParsedLabel [\"t(Open files|[])\"]",
             "action3.setPrimary [true]",
             "action3.setLink [\"abs:files.view.index[]?dir=%2FAudit%20exports%2Fx\",\"GET\"]",
             "notification.addParsedAction []"
@@ -333,7 +333,7 @@
             "notification.setParsedMessage [\"t(Your audit trail export of %1$s entries was saved to %2$s%3$s.|[\\\"0\\\",\\\"Audit exports\\\\/\\\",\\\"\\\"])\"]",
             "notification.setIcon [\"abs:img:openregister/app.svg\"]",
             "notification.createAction []",
-            "action3.setParsedLabel [\"t(Open Files|[])\"]",
+            "action3.setParsedLabel [\"t(Open files|[])\"]",
             "action3.setPrimary [true]",
             "action3.setLink [\"abs:files.view.index[]?dir=%2FAudit%20exports\",\"GET\"]",
             "notification.addParsedAction []"
@@ -343,7 +343,7 @@
             "notification.setParsedMessage [\"t(Your audit trail export of %1$s entries was saved to %2$s%3$s.|[\\\"0\\\",\\\"R\\\",\\\"r.csv\\\"])\"]",
             "notification.setIcon [\"abs:img:openregister/app.svg\"]",
             "notification.createAction []",
-            "action3.setParsedLabel [\"t(Open Files|[])\"]",
+            "action3.setParsedLabel [\"t(Open files|[])\"]",
             "action3.setPrimary [true]",
             "action3.setLink [\"abs:files.view.index[]?dir=%2FR\",\"GET\"]",
             "notification.addParsedAction []"
@@ -353,7 +353,7 @@
             "notification.setParsedMessage [\"t(Your audit trail export of %1$s entries was saved to %2$s%3$s.|[\\\"0\\\",\\\"\\\\/Reports\\\\/x\\\\/\\\",\\\"r.csv\\\"])\"]",
             "notification.setIcon [\"abs:img:openregister/app.svg\"]",
             "notification.createAction []",
-            "action3.setParsedLabel [\"t(Open Files|[])\"]",
+            "action3.setParsedLabel [\"t(Open files|[])\"]",
             "action3.setPrimary [true]",
             "action3.setLink [\"abs:files.view.index[]?dir=%2FReports%2Fx\",\"GET\"]",
             "notification.addParsedAction []"
@@ -363,7 +363,7 @@
             "notification.setParsedMessage [\"t(Your audit trail export of %1$s entries was saved to %2$s%3$s.|[\\\"0\\\",\\\"Audit exports\\\\/\\\",\\\"\\\"])\"]",
             "notification.setIcon [\"abs:img:openregister/app.svg\"]",
             "notification.createAction []",
-            "action3.setParsedLabel [\"t(Open Files|[])\"]",
+            "action3.setParsedLabel [\"t(Open files|[])\"]",
             "action3.setPrimary [true]",
             "action3.setLink [\"abs:files.view.index[]?dir=%2FAudit%20exports\",\"GET\"]",
             "notification.addParsedAction []"
@@ -373,7 +373,7 @@
             "notification.setParsedMessage [\"t(Your audit trail export of %1$s entries was saved to %2$s%3$s.|[\\\"0\\\",\\\"Audit exports\\\\/\\\",\\\"\\\"])\"]",
             "notification.setIcon [\"abs:img:openregister/app.svg\"]",
             "notification.createAction []",
-            "action3.setParsedLabel [\"t(Open Files|[])\"]",
+            "action3.setParsedLabel [\"t(Open files|[])\"]",
             "action3.setPrimary [true]",
             "action3.setLink [\"abs:files.view.index[]?dir=%2FAudit%20exports\",\"GET\"]",
             "notification.addParsedAction []"
@@ -383,7 +383,7 @@
             "notification.setParsedMessage [\"t(Your audit trail export of %1$s entries was saved to %2$s%3$s.|[\\\"0\\\",\\\"Audit exports\\\\/\\\",\\\"\\\"])\"]",
             "notification.setIcon [\"abs:img:openregister/app.svg\"]",
             "notification.createAction []",
-            "action3.setParsedLabel [\"t(Open Files|[])\"]",
+            "action3.setParsedLabel [\"t(Open files|[])\"]",
             "action3.setPrimary [true]",
             "action3.setLink [\"abs:files.view.index[]?dir=%2FAudit%20exports\",\"GET\"]",
             "notification.addParsedAction []"
@@ -393,7 +393,7 @@
             "notification.setParsedMessage [\"t(Your audit trail export of %1$s entries was saved to %2$s%3$s.|[\\\"0\\\",\\\"Audit exports\\\\/\\\",\\\"\\\"])\"]",
             "notification.setIcon [\"abs:img:openregister/app.svg\"]",
             "notification.createAction []",
-            "action3.setParsedLabel [\"t(Open Files|[])\"]",
+            "action3.setParsedLabel [\"t(Open files|[])\"]",
             "action3.setPrimary [true]",
             "action3.setLink [\"abs:files.view.index[]?dir=%2FAudit%20exports\",\"GET\"]",
             "notification.addParsedAction []"

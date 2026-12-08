@@ -111,6 +111,75 @@ final class InstanceSetControllerTest extends TestCase {
 		$this->assertSame(409, $this->controller(true)->download(4)->getStatus());
 	}
 
+	public function testARefusedSerialisationIsABadRequestWithTheReason(): void {
+		$this->jobs->method('queueSerialise')->willThrowException(new \InvalidArgumentException('passphrase too short'));
+
+		$response = $this->controller(true)->serialise();
+
+		$this->assertSame(400, $response->getStatus());
+		$this->assertSame(['error' => 'passphrase too short'], $response->getData());
+	}
+
+	public function testARefusedLoadIsABadRequestWithTheReason(): void {
+		$this->request->method('getUploadedFile')->willReturn(['tmp_name' => '/tmp/php123']);
+		$this->jobs->method('queueLoad')->willThrowException(new \InvalidArgumentException('not a set'));
+
+		$response = $this->controller(true)->load();
+
+		$this->assertSame(400, $response->getStatus());
+		$this->assertSame(['error' => 'not a set'], $response->getData());
+	}
+
+	public function testAnUploadWithAnEmptyTemporaryNameIsABadRequest(): void {
+		$this->request->method('getUploadedFile')->willReturn(['tmp_name' => '']);
+		$this->jobs->expects($this->never())->method('queueLoad');
+
+		$this->assertSame(400, $this->controller(true)->load()->getStatus());
+	}
+
+	public function testAnEncryptionBlockSentAsJsonTextReachesTheJobsDecoded(): void {
+		$this->request->method('getParam')->with('encryption')->willReturn('{"passphrase":"lang genoeg"}');
+		$this->jobs->expects($this->once())->method('queueSerialise')
+			->with('beheer', ['passphrase' => 'lang genoeg'])->willReturn(['id' => 1]);
+
+		$this->assertSame(202, $this->controller(true)->serialise()->getStatus());
+	}
+
+	public function testAnEncryptionBlockSentAsAnArrayReachesTheJobsAsItCame(): void {
+		$this->request->method('getUploadedFile')->willReturn(['tmp_name' => '/tmp/php123']);
+		$this->request->method('getParam')->with('encryption')->willReturn(['passphrase' => 'lang genoeg']);
+		$this->jobs->expects($this->once())->method('queueLoad')
+			->with('beheer', '/tmp/php123', ['passphrase' => 'lang genoeg'])->willReturn(['id' => 2]);
+
+		$this->assertSame(202, $this->controller(true)->load()->getStatus());
+	}
+
+	public function testAnEncryptedSetDownloadsAsOpaqueBytesUnderItsOwnExtension(): void {
+		$path = tempnam(sys_get_temp_dir(), 'set').'.'.InstanceSetJobs::ENCRYPTED_EXTENSION;
+		file_put_contents($path, "\x00sealed");
+		$this->jobs->method('setFileOf')->with(5)->willReturn($path);
+
+		$response = $this->controller(true)->download(5);
+		unlink($path);
+
+		$this->assertInstanceOf(DataDownloadResponse::class, $response);
+		$this->assertSame("\x00sealed", $response->render());
+		$this->assertSame('application/octet-stream', $response->getHeaders()['Content-Type']);
+		$this->assertStringContainsString('instance-set-5.'.InstanceSetJobs::ENCRYPTED_EXTENSION, $response->getHeaders()['Content-Disposition']);
+	}
+
+	public function testAPlainSetDownloadsAsJsonNamedAfterTheJob(): void {
+		$path = tempnam(sys_get_temp_dir(), 'set');
+		file_put_contents($path, '{}');
+		$this->jobs->method('setFileOf')->willReturn($path);
+
+		$response = $this->controller(true)->download(6);
+		unlink($path);
+
+		$this->assertSame('application/json', $response->getHeaders()['Content-Type']);
+		$this->assertStringContainsString('instance-set-6.json', $response->getHeaders()['Content-Disposition']);
+	}
+
 	public function testTheRunnerRunsTheJobAsTheAdministratorWhoStartedIt(): void {
 		$job = ['id' => 9, 'startedBy' => 'beheer'];
 		$this->jobs->method('runnable')->with(9)->willReturn($job);

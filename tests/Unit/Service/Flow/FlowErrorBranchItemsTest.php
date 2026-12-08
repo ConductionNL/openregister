@@ -29,6 +29,11 @@ use RuntimeException;
  * @covers \OCA\OpenRegister\Service\Flow\FlowErrorBranch
  * @covers \OCA\OpenRegister\Service\Flow\FlowItemsFailed
  * @covers \OCA\OpenRegister\Service\Flow\FlowStepAttempts
+ * @uses \OCA\OpenRegister\Service\Flow\FlowItemOptions
+ * @uses \OCA\OpenRegister\Service\Flow\FlowItemShape
+ * @uses \OCA\OpenRegister\Service\Flow\FlowItems
+ * @uses \OCA\OpenRegister\Service\Flow\FlowNodeResumeState
+ * @uses \OCA\OpenRegister\Service\Flow\FlowResumeState
  */
 class FlowErrorBranchItemsTest extends TestCase {
 	private static function branch(): FlowErrorBranch {

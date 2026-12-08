@@ -83,6 +83,25 @@ class PermissionMatrixAndGrantCarriersDirectTest extends TestCase
         $this->assertSame(PermissionMatrixSubject::TYPE_USER, $subjects[1]->type);
     }
 
+    public function testTheUserLevelDoesNotListTheGroups(): void
+    {
+        $groupManager = $this->createMock(IGroupManager::class);
+        $groupManager->expects($this->never())->method('search');
+        $groupManager->method('getUserGroupIds')->willReturn([]);
+        $userManager = $this->createMock(IUserManager::class);
+        $userManager->method('callForAllUsers')->willReturnCallback(
+            function (callable $each): void {
+                $user = $this->createMock(IUser::class);
+                $user->method('getUID')->willReturn('zoe');
+                $each($user);
+            }
+        );
+
+        $subjects = (new PermissionMatrixSubjects($groupManager, $userManager))->of(PermissionMatrixSubject::TYPE_USER);
+
+        $this->assertSame(['zoe'], array_map(static fn ($s) => $s->id, $subjects));
+    }
+
     private function export(): PermissionMatrixExport
     {
         $provenance = new PermissionMatrixProvenance('2026-12-06T14:00:00+00:00', 'admin', 'oc123', 'group', 'enforced');

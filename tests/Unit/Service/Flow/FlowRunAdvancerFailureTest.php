@@ -8,7 +8,7 @@
  * a subjectless run seeded from its payload, and the revealing-process wrapper.
  *
  * @category Test
- * @package  Unit\Service\Flow
+ * @package  OCA\OpenRegister\Tests\Unit\Service\Flow
  *
  * @author    Conduction Development Team <dev@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -19,7 +19,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Flow;
+namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
 use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Db\FlowRunMapperInterface;

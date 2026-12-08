@@ -78,6 +78,7 @@ use OCA\OpenRegister\Controller\Support\StringTypedPatch;
 use OCA\OpenRegister\Controller\Support\RenderedObjectUuids;
 use OCA\OpenRegister\Controller\Trait\ResolvesRegisterAndSchemaTrait;
 use OCA\OpenRegister\Kernel\Contracts\AdministratorCheck;
+use OCA\OpenRegister\Kernel\Contracts\ObjectVectorizerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectPresenceInterface;
 use OCA\OpenRegister\Kernel\Contracts\PortalPropertyScopedControllerInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
@@ -3651,7 +3652,9 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 
 			return $this->renderedShow(shown: new ShownEntity(show: $show, entity: $objectEntity, extend: $read->extend), read: $read);
 		} catch (DoesNotExistException $exception) {
-			return ($this->movedShow(show: $show, read: $read) ?? new JSONResponse(data: ['error' => 'Not Found'], statusCode: 404));
+			// A soft-deleted object surfaces here too: the refusal names the trash
+			// and its window rather than a bare "Not Found".
+			return ($this->movedShow(show: $show, read: $read) ?? $this->absentObject(show: $show, read: $read));
 		} catch (NotAuthorizedException $exception) {
 			return new JSONResponse(data: ['error' => 'Not Found'], statusCode: 404);
 		} catch (MultipleObjectsReturnedException $exception) {
@@ -7121,11 +7124,15 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	public function vectorizeBatch(): JSONResponse {
 		try {
 			$data = $this->request->getParams();
-			$views = $data['views'] ?? null;
+			$views = $this->vectorizationViews(views: $data['views'] ?? null);
 			$batchSize = (int)($data['batchSize'] ?? 25);
+			$offset = (int)($data['offset'] ?? 0);
 
-			// Use ObjectService delegation to handler.
-			$result = $this->objectService->vectorizeBatchObjects(_views: $views, _batchSize: $batchSize);
+			$result = $this->container->get(ObjectVectorizerInterface::class)->vectorizeObjects(
+				views: $views,
+				batchSize: $batchSize,
+				offset: $offset
+			);
 
 			return new JSONResponse(data: ['success' => true, 'data' => $result]);
 		} catch (\Throwable $e) {
@@ -7150,20 +7157,46 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 */
 	public function getObjectVectorizationStats(): JSONResponse {
 		try {
-			// Get views parameter if provided.
-			$views = $this->request->getParam(key: 'views');
-			if (is_string($views) === true) {
-				$views = json_decode($views, true);
-			}
+			$views = $this->vectorizationViews(views: $this->request->getParam(key: 'views'));
+			$total = $this->container->get(ObjectVectorizerInterface::class)->countObjects(views: $views);
 
-			// Use ObjectService delegation to handler.
-			$stats = $this->objectService->getVectorizationStatistics(_views: $views);
-
-			return new JSONResponse(data: ['success' => true, 'stats' => $stats]);
+			return new JSONResponse(
+				data: ['success' => true, 'stats' => ['total_objects' => $total, 'views' => $views]]
+			);
 		} catch (\Throwable $e) {
 			return $this->vectorizationFailureResponse(failure: $e);
 		}
 	}//end getObjectVectorizationStats()
+
+	/**
+	 * The view ids a vectorization request names: a list, a JSON-encoded list or a
+	 * comma-separated string; null (every object) when it names none.
+	 *
+	 * @param mixed $views The views parameter as the request carries it
+	 *
+	 * @return array|null The view ids, null for every object
+	 */
+	private function vectorizationViews(mixed $views): ?array {
+		if (is_string($views) === true) {
+			$decoded = json_decode($views, true);
+			if (is_array($decoded) === false) {
+				$decoded = array_map('trim', explode(',', $views));
+			}
+
+			$views = $decoded;
+		}
+
+		if (is_array($views) === false) {
+			return null;
+		}
+
+		$views = array_values(array_filter($views, static fn ($view): bool => $view !== '' && $view !== null));
+		if ($views === []) {
+			return null;
+		}
+
+		return $views;
+	}//end vectorizationViews()
 
 	/**
 	 * Validate all objects for a register/schema combination

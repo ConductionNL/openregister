@@ -104,7 +104,7 @@ final class TextDisclosureRecorderTest extends TestCase {
 			),
 			backends: new EntityRecognitionBackends(
 				settingsService: $settings,
-				anonymisationBackendService: $this->createMock(AnonymiserRequestInterface::class),
+				anonymiser: $this->createMock(AnonymiserRequestInterface::class),
 				clientService: $clientService,
 				disclosureRecorder: $recorder
 			),

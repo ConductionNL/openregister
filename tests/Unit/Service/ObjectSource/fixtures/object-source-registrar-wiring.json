@@ -72,18 +72,32 @@
             "groupManager": "OCP\\IGroupManager"
         }
     },
+    "OCA\\OpenRegister\\Service\\ObjectSource\\OrganisationPublication": {
+        "asked": [
+            "OCA\\OpenRegister\\Db\\OrganisationMapperInterface",
+            "OCP\\EventDispatcher\\IEventDispatcher",
+            "Psr\\Log\\LoggerInterface"
+        ],
+        "params": {
+            "organisationMapper": "OCA\\OpenRegister\\Db\\OrganisationMapperInterface",
+            "eventDispatcher": "OCP\\EventDispatcher\\IEventDispatcher",
+            "logger": "Psr\\Log\\LoggerInterface"
+        }
+    },
     "OCA\\OpenRegister\\Service\\ObjectSource\\OrganisationObjectSourceProvider": {
         "asked": [
             "OCA\\OpenRegister\\Db\\OrganisationMapperInterface",
             "OCA\\OpenRegister\\Service\\ObjectSource\\OrganisationActingUser",
             "Psr\\Log\\LoggerInterface",
-            "OCA\\OpenRegister\\Service\\OrganisationService"
+            "OCA\\OpenRegister\\Service\\OrganisationService",
+            "OCA\\OpenRegister\\Service\\ObjectSource\\OrganisationPublication"
         ],
         "params": {
             "organisationMapper": "OCA\\OpenRegister\\Db\\OrganisationMapperInterface",
             "actingUser": "OCA\\OpenRegister\\Service\\ObjectSource\\OrganisationActingUser",
             "logger": "Psr\\Log\\LoggerInterface",
-            "organisationService": "OCA\\OpenRegister\\Service\\OrganisationService"
+            "organisationService": "OCA\\OpenRegister\\Service\\OrganisationService",
+            "publication": "OCA\\OpenRegister\\Service\\ObjectSource\\OrganisationPublication"
         }
     },
     "OCA\\OpenRegister\\Service\\ObjectSource\\ContactsObjectSourceProvider": {

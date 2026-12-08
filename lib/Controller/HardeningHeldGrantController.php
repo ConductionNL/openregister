@@ -27,8 +27,7 @@ namespace OCA\OpenRegister\Controller;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
-use OCA\OpenRegister\Kernel\Contracts\Core\RegisterAccessChangeLogInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\SchemaAccessChangeLogInterface;
+use OCA\OpenRegister\Service\AuthorizationAuditService;
 use OCA\OpenRegister\Service\AuthorizationChange;
 use OCA\OpenRegister\Service\Hardening\ElevationRequiredExceptionInterface;
 use OCA\OpenRegister\Service\Hardening\ElevationServiceInterface;
@@ -67,8 +66,8 @@ class HardeningHeldGrantController extends Controller {
 	 * @param RegisterServiceInterface         $registers      Applies a register grant.
 	 * @param SchemaMapperInterface            $schemas        Applies a schema grant.
 	 * @param RegisterCacheHandlerInterface    $registerCache  Dropped after a register grant.
-	 * @param RegisterAccessChangeLogInterface $registerLog    Records an applied register grant.
-	 * @param SchemaAccessChangeLogInterface   $schemaLog      Records an applied schema grant.
+	 * @param AuthorizationAuditService        $registerLog    Records an applied register grant.
+	 * @param AuthorizationAuditService        $schemaLog      Records an applied schema grant.
 	 * @param LoggerInterface                  $logger         Records a log row that could not be written.
 	 *
 	 * @return void
@@ -83,8 +82,8 @@ class HardeningHeldGrantController extends Controller {
 		private readonly RegisterServiceInterface $registers,
 		private readonly SchemaMapperInterface $schemas,
 		private readonly RegisterCacheHandlerInterface $registerCache,
-		private readonly RegisterAccessChangeLogInterface $registerLog,
-		private readonly SchemaAccessChangeLogInterface $schemaLog,
+		private readonly AuthorizationAuditService $registerLog,
+		private readonly AuthorizationAuditService $schemaLog,
 		private readonly LoggerInterface $logger,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);

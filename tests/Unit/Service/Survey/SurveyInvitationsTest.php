@@ -49,6 +49,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(SurveyInvitationRequest::class)]
 #[UsesClass(SurveyRules::class)]
 #[UsesClass(FatigueLimit::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Survey\SurveyRecords::class)]
 class SurveyInvitationsTest extends TestCase {
 
 	/**

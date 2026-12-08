@@ -14,7 +14,7 @@
  * @spec openspec/specs/flow-object-attribution/spec.md
  */
 
-namespace Unit\Db;
+namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\AuditFlowAttribution;
 use OCA\OpenRegister\Db\AuditTrail;

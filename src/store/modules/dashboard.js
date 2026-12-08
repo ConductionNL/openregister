@@ -3,6 +3,7 @@ import { generateUrl } from '@nextcloud/router'
 import { defineStore } from 'pinia'
 import { watch } from 'vue'
 import { hasLoadedPanels } from './dashboardLoaded.js'
+import { joinDashboardSchemas } from './dashboardSchemaJoin.js'
 import { useRegisterStore } from './register.js'
 import { useSchemaStore } from './schema.js'
 
@@ -325,17 +326,67 @@ function registerListScope() {
 }
 
 /**
- * Load the dashboard register list into the store.
+ * The schema list to join the dashboard entries with: the schema store's list when it
+ * holds one, otherwise its list read (shared with a read already in flight); null when
+ * that read fails.
+ *
+ * @return {Promise<Array<object>|null>} The schema list items.
+ * @spec openspec/specs/built-in-dashboards/spec.md#requirement-the-dashboard-read-can-carry-schema-ids-with-their-statistics-only
+ */
+async function schemaListForJoin() {
+	try {
+		const schemaStore = useSchemaStore()
+		if (Array.isArray(schemaStore.schemaList) && schemaStore.schemaList.length > 0) {
+			return schemaStore.schemaList
+		}
+		const result = await schemaStore.refreshSchemaList()
+		return Array.isArray(result?.data) ? result.data : null
+	} catch {
+		return null
+	}
+}
+
+/**
+ * The dashboard entries with schema ids and statistics only, joined with the schema
+ * list; null when either read fails or a schema is not in the list.
+ *
+ * @param {object} params The register and schema filter.
+ * @return {Promise<Array<object>|null>} The entries as the full read sends them, or null.
+ * @spec openspec/specs/built-in-dashboards/spec.md#requirement-the-dashboard-read-can-carry-schema-ids-with-their-statistics-only
+ */
+async function joinedRegisters(params) {
+	const [response, schemas] = await Promise.all([
+		axios.get(
+			generateUrl('/apps/openregister/api/v1/dashboard'),
+			{ params: { ...params, _schemas: 'stats' } },
+		).catch(() => null),
+		schemaListForJoin(),
+	])
+	if (response === null || schemas === null) {
+		return null
+	}
+	return joinDashboardSchemas(response.data?.registers, schemas)
+}
+
+/**
+ * Load the dashboard register list into the store: schema ids and statistics joined
+ * with the schema list, or the full answer when the join cannot place every schema.
  *
  * @param {object} store The dashboard store.
  * @param {function(): object} params The register and schema filter, read on call.
  * @return {Promise<Array<object>>} The registers.
- * @spec exclude API passthrough to GET /api/dashboard (register list)
+ * @spec openspec/specs/built-in-dashboards/spec.md#requirement-the-dashboard-read-can-carry-schema-ids-with-their-statistics-only
  */
 async function loadRegisters(store, params) {
+	const scope = params()
+	const joined = await joinedRegisters(scope)
+	if (joined !== null) {
+		store.registers = joined
+		return store.registers
+	}
 	const response = await axios.get(
 		generateUrl('/apps/openregister/api/v1/dashboard'),
-		{ params: params() },
+		{ params: scope },
 	)
 	store.registers = response.data.registers
 	return store.registers

@@ -47,6 +47,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(ObjectEntity::class)]
 #[UsesClass(Register::class)]
 #[UsesClass(Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Export\XmlObjectWriter::class)]
 final class ExportServiceAnonymousPagingTest extends TestCase {
 
 	/**

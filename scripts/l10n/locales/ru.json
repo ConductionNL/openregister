@@ -17,7 +17,6 @@
 		"ID: {id}": "Technical acronym or identifier used as-is in Russian technical writing (as in the reviewed cs/sk/hr bundles).",
 		"myapp": "Example or placeholder value shown inside an input (URL, key prefix, header or YAML sample); not prose, identical in every bundle. Candidate for unwrapping from t() (CLAUDE.md), kept until that commit lands.",
 		"objectType: object\naction: created": "Example or placeholder value shown inside an input (URL, key prefix, header or YAML sample); not prose, identical in every bundle. Candidate for unwrapping from t() (CLAUDE.md), kept until that commit lands.",
-		"objectType: object\\naction: created": "Example or placeholder value shown inside an input (URL, key prefix, header or YAML sample); not prose, identical in every bundle. Candidate for unwrapping from t() (CLAUDE.md), kept until that commit lands.",
 		"OpenCorporates": "Product or service name; never translated in Russian.",
 		"OpenDocument (.ods)": "File-format name with its extension; product names, unchanged in every locale.",
 		"OpenRegister": "Product or service name; never translated in Russian.",
@@ -31,7 +30,14 @@
 		"Url": "Technical acronym or identifier used as-is in Russian technical writing (as in the reviewed cs/sk/hr bundles).",
 		"UUID:": "Technical acronym or identifier used as-is in Russian technical writing (as in the reviewed cs/sk/hr bundles).",
 		"X-Custom-Header: value\nAuthorization: Bearer token": "Example or placeholder value shown inside an input (URL, key prefix, header or YAML sample); not prose, identical in every bundle. Candidate for unwrapping from t() (CLAUDE.md), kept until that commit lands.",
-		"X-Custom-Header: value\\nAuthorization: Bearer token": "Example or placeholder value shown inside an input (URL, key prefix, header or YAML sample); not prose, identical in every bundle. Candidate for unwrapping from t() (CLAUDE.md), kept until that commit lands.",
 		"{property} - {other}": "Placeholders and a separator only; nothing to translate."
+	},
+	"corrections": {
+		"A flow runs a series of steps when something happens: an object changes, a schedule fires, or you run it yourself. This list shows every app's flows.": "EM-DASH: the English source lost its em-dash in #13389 (Ruben: no em-dashes in UI text); this value still mirrored it. Replaced with the colon, comma or full stop the English now uses; wording unchanged. or-x12 6 Dec 2026.",
+		"Apps ship their registers as descriptors that are imported when the app is installed or upgraded. Once an app's version stops changing that import never runs again, and a failed one is only written to the log. So a register can be missing on an instance that otherwise looks healthy. This is where you can see which ones landed.": "EM-DASH: the English source lost its em-dash in #13389 (Ruben: no em-dashes in UI text); this value still mirrored it. Replaced with the colon, comma or full stop the English now uses; wording unchanged. or-x12 6 Dec 2026.",
+		"Enabled, but has no owner: it will not start": "EM-DASH: the English source lost its em-dash in #13389 (Ruben: no em-dashes in UI text); this value still mirrored it. Replaced with the colon, comma or full stop the English now uses; wording unchanged. or-x12 6 Dec 2026.",
+		"Kill switch: stop all flow execution now": "EM-DASH: the English source lost its em-dash in #13389 (Ruben: no em-dashes in UI text); this value still mirrored it. Replaced with the colon, comma or full stop the English now uses; wording unchanged. or-x12 6 Dec 2026.",
+		"Every audit entry carries a hash. That says the sweeper is keeping up. It does not by itself prove the stored hashes still agree with their rows. Verify the chain to establish that.": "EM-DASH: the English source lost its em-dash in #13389 (Ruben: no em-dashes in UI text); this value still mirrored it. Replaced with the colon, comma or full stop the English now uses; wording unchanged. or-x12 6 Dec 2026.",
+		"Realtime push not available: the notify_push app is not installed": "EM-DASH: the English source lost its em-dash in #13389 (Ruben: no em-dashes in UI text); this value still mirrored it. Replaced with the colon, comma or full stop the English now uses; wording unchanged. or-x12 6 Dec 2026."
 	}
 }

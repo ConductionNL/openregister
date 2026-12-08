@@ -17,7 +17,7 @@ declare(strict_types=1);
  * @license  EUPL-1.2
  */
 
-namespace Unit\ContextChat;
+namespace OCA\OpenRegister\Tests\Unit\ContextChat;
 
 use OCA\OpenRegister\ContextChat\ContentProvider;
 use OCA\OpenRegister\Db\MagicMapper;

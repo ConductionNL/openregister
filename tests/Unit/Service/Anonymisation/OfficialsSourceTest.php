@@ -13,7 +13,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Anonymisation;
+namespace OCA\OpenRegister\Tests\Unit\Service\Anonymisation;
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.

@@ -43,6 +43,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\BackgroundJob\BlobMigrationRun
  * @uses   \OCA\OpenRegister\BackgroundJob\BlobGroup
  * @uses   \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Db\RegisterSchema
  */
 class BlobMigrationJobGoldenTest extends TestCase
 {

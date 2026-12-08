@@ -52,6 +52,9 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistry
  * @uses \OCA\OpenRegister\Service\ObjectSource\SourcedTable
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\ObjectSourceChange
+ * @uses \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectRecords
+ * @uses \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectRuntime
+ * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditedChange
  */
 final class SaveObjectObjectSourceDelegationTest extends TestCase {
 

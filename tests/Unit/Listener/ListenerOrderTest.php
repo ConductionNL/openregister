@@ -36,6 +36,9 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  * @uses \OCA\OpenRegister\ContextChat\ContextChatRegistrar
  * @uses \OCA\OpenRegister\Notifications\Listener\Registrar\NotificationsListenerWiring
+ * @uses \OCA\OpenRegister\Listener\CoreListenerRegistrar
+ * @uses \OCA\OpenRegister\Listener\Registrar\ComplianceListenerRegistrar
+ * @uses \OCA\OpenRegister\Search\Listener\Registrar\SearchListenerRegistrar
  */
 class ListenerOrderTest extends TestCase {
 

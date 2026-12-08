@@ -2304,7 +2304,7 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 				return null;
 			}
 
-			return $counter->warningFor(schema: $schema, previousConfiguration: $oldConfiguration);
+			return $counter->warningFor(schema: $schema, priorConfig: $oldConfiguration);
 		} catch (\Throwable $e) {
 			$this->logger->warning(
 				message: '[SchemasController] The new identity could not be checked against the existing objects',
@@ -2896,12 +2896,30 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	}//end checkedUploadDocument()
 
 	/**
+	 * The upload's parameters, with a multipart `file` part as the `file` key.
+	 *
+	 * A file part is not among the request parameters, so without this a schema
+	 * sent as a file was refused for naming none of file, url or json.
+	 *
+	 * @return array<string, mixed> The parameters.
+	 */
+	private function uploadParams(): array {
+		$params = $this->request->getParams();
+		$file   = $this->request->getUploadedFile('file');
+		if (is_array($file) === true && ($file['tmp_name'] ?? '') !== '') {
+			$params['file'] = $file;
+		}
+
+		return $params;
+	}//end uploadParams()
+
+	/**
 	 * The uploaded body as a schema document: decoded, mapped from its dialect, authorization as stored.
 	 *
 	 * @return array<string, mixed>|JSONResponse The document, or the error of reading or mapping it.
 	 */
 	private function uploadedDocument(): array|JSONResponse {
-		$phpArray = $this->services->platform->uploadService->getUploadedJson($this->request->getParams());
+		$phpArray = $this->services->platform->uploadService->getUploadedJson($this->uploadParams());
 		if ($phpArray instanceof JSONResponse) {
 			return $phpArray;
 		}

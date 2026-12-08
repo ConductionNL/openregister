@@ -33,6 +33,8 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Db\Schema\PreviewUrlTemplate
  * @covers \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
  * @covers \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
+ * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValueRules
  */
 final class PreviewUrlTemplateTest extends TestCase {
 

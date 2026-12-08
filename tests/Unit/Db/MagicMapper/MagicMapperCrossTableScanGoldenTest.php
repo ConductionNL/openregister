@@ -60,6 +60,7 @@ use ReflectionClass;
  * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicCrossTableScan
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Db\MagicMapper\UuidBatchLookup
+ * @uses \OCA\OpenRegister\Db\CatalogueScope
  */
 class MagicMapperCrossTableScanGoldenTest extends TestCase {
 	use RecordingQueryBuilderTrait;

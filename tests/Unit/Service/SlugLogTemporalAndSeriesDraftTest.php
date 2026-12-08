@@ -34,6 +34,9 @@ use Psr\Log\AbstractLogger;
  * @covers \OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugLog
  * @covers \OCA\OpenRegister\Service\Calculation\TemporalSweep\TemporalCalculations
  * @covers \OCA\OpenRegister\Service\AnalyticsSeriesDraft
+ * @uses \OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugClash
+ * @uses \OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugScope
+ * @uses \OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugWant
  */
 final class SlugLogTemporalAndSeriesDraftTest extends TestCase {
 

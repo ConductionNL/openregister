@@ -36,6 +36,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Task;
 
+use OCA\OpenRegister\Kernel\Contracts\TaskCalendarCopyRemoverInterface;
+
 use DateTime;
 use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Db\TaskProjectionState;
@@ -59,7 +61,7 @@ use Throwable;
  *
  * @spec openspec/specs/flow-task-projections/spec.md#requirement-an-assigned-task-appears-in-the-assignees-own-calendar
  */
-class TaskCalendarProjector {
+class TaskCalendarProjector implements TaskCalendarCopyRemoverInterface {
 
 	/**
 	 * The property carrying the task identity: what makes a VTODO projected.

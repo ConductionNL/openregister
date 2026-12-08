@@ -21,6 +21,8 @@ use Psr\Log\NullLogger;
 
 /**
  * @covers \OCA\OpenRegister\Service\Object\SaveObject\FileInputReader::detectMimeType
+ * @uses \OCA\OpenRegister\Service\Object\SaveObject\FilePropertyLog
+ * @uses   \OCA\OpenRegister\Service\Object\SaveObject\FileInputReader
  */
 final class FileInputReaderDetectMimeTypeTest extends TestCase {
 

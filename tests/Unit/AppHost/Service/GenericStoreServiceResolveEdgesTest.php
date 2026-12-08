@@ -49,6 +49,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(OutboundAddressGuard::class)]
 #[UsesClass(SafeFetchUrl::class)]
 #[UsesClass(StoreSearch::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Service\StoreSearchCache::class)]
 class GenericStoreServiceResolveEdgesTest extends TestCase {
 
 	/**

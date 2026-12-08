@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Service\Import;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Service\Configuration\ExportHandler;
-use OCA\OpenRegister\Service\FieldEncryptionHandler;
+use OCA\OpenRegister\Kernel\Contracts\FieldEnvelopeOpenerInterface;
 use Throwable;
 
 /**
@@ -93,7 +93,7 @@ class InstanceSetSerialiser {
 	 * @param InstanceAppConfigReader $configReader   Reads the app configuration without secrets.
 	 * @param InstanceSecretFilter    $filter         Leaves secret values out of the exports.
 	 * @param InstanceFileCollector|null $files       Reads the objects' files into the set.
-	 * @param FieldEncryptionHandler|null $fields     Opens field-encrypted values for an encrypted set.
+	 * @param FieldEnvelopeOpenerInterface|null $fields     Opens field-encrypted values for an encrypted set.
 	 *
 	 * @return void
 	 */
@@ -103,7 +103,7 @@ class InstanceSetSerialiser {
 		private readonly InstanceAppConfigReader $configReader,
 		private readonly InstanceSecretFilter $filter,
 		private readonly ?InstanceFileCollector $files=null,
-		private readonly ?FieldEncryptionHandler $fields=null,
+		private readonly ?FieldEnvelopeOpenerInterface $fields=null,
 	) {
 	}//end __construct()
 

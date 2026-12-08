@@ -40,12 +40,15 @@ use OCP\AppFramework\Http\DataDownloadResponse;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 #[CoversClass(ReportTemplateController::class)]
 #[CoversClass(ReportPeriod::class)]
 #[CoversClass(ReportGenerationFailures::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Controller\Support\ReportsControllerServices::class)]
 class ReportTemplateControllerTest extends TestCase {
 
 	private function controller(

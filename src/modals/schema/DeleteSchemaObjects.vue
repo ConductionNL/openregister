@@ -7,10 +7,10 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 <template>
 	<ConfirmDialogFrame
 		v-if="navigationStore.dialog === 'deleteSchemaObjects'"
-		:name="t('openregister', 'Delete Objects')"
+		:name="t('openregister', 'Delete objects')"
 		:loading="loading"
-		:closeLabel="success ? 'Close' : 'Cancel'"
-		confirmLabel="Delete All Objects"
+		:closeLabel="success ? t('openregister', 'Close') : t('openregister', 'Cancel')"
+		:confirmLabel="t('openregister', 'Delete objects')"
 		:showConfirm="!success && !loading && !error && objectCount > 0"
 		@cancel="closeDialog"
 		@confirm="confirmDeletion()">
@@ -31,7 +31,7 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 						<AlertCircle :size="20" />
 					</template>
 					<template #title>
-						{{ t('openregister', 'Soft Delete Mode') }}
+						{{ t('openregister', 'Soft delete mode') }}
 					</template>
 					{{
 						t(
@@ -47,7 +47,7 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 						<AlertCircle :size="20" />
 					</template>
 					<template #title>
-						{{ t('openregister', 'Permanent Delete Mode') }}
+						{{ t('openregister', 'Permanent delete mode') }}
 					</template>
 					{{
 						t(
@@ -220,7 +220,7 @@ export default {
 				// Refresh schema stats after successful deletion
 				await schemaStore.getSchemaStats(schemaStore.schemaItem.id)
 			} catch (err) {
-				this.error = err.message || 'An error occurred during deletion'
+				this.error = err.message || t('openregister', 'An error occurred during deletion')
 				console.error('Deletion error:', err)
 			} finally {
 				this.loading = false

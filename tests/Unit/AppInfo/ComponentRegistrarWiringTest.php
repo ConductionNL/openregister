@@ -103,6 +103,14 @@ use ReflectionClass;
  * @uses \OCA\OpenRegister\Service\ServiceRegistrar
  * @uses \OCA\OpenRegister\Service\WritePhase
  * @uses \OCA\OpenRegister\Service\WritePhaseProbe
+ * @uses \OCA\OpenRegister\AppHost\Bootstrap
+ * @uses \OCA\OpenRegister\AppHost\LeafAdoption
+ * @uses \OCA\OpenRegister\AppHost\LeafRegistration
+ * @uses \OCA\OpenRegister\Listener\CoreListenerRegistrar
+ * @uses \OCA\OpenRegister\Listener\Registrar\ComplianceListenerRegistrar
+ * @uses \OCA\OpenRegister\Search\Listener\Registrar\SearchListenerRegistrar
+ * @uses \OCA\OpenRegister\Service\CalendarEvent\CalendarLinkListenerRegistrar
+ * @uses \OCA\OpenRegister\Service\ProcessesServiceRegistrar
  */
 class ComponentRegistrarWiringTest extends TestCase
 {

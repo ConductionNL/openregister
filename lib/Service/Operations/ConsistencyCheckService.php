@@ -38,7 +38,7 @@ use Throwable;
  * only holds if the check genuinely cannot change anything, and "we were
  * careful" is not a property anything can test. So every probe hands its query
  * back here, and a query that is not a SELECT is refused before it executes.
- * Remove that guard and {@see \Unit\Service\Operations\ConsistencyCheckServiceTest}
+ * Remove that guard and {@see \OCA\OpenRegister\Tests\Unit\Service\Operations\ConsistencyCheckServiceTest}
  * stops being green.
  *
  * A probe is a name, a sentence and a query returning the rows it objects to.

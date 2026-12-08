@@ -331,7 +331,7 @@ class RegisterService implements RegisterServiceInterface {
 
 		return $this->registerSerializer->serializePage(
 			registers: $registers,
-			extension: new RegisterListExtension(extend: $search->extend, schemaStatsByRegisterId: $stats)
+			extension: new RegisterListExtension(extend: $search->extend, statsByRegister: $stats)
 		);
 	}//end searchRegistersSerialized()
 

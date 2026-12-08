@@ -148,7 +148,7 @@ class MagicFacetHandlerIntegrationTest extends TestCase {
 		$entity->setSchema((string)$schema->getId());
 		$entity->setObject($objectData);
 
-		return $this->mapper->insertObjectEntity($entity, $register, $schema, false);
+		return $this->mapper->insertObjectEntity($entity, $register, $schema, false, false);
 	}
 
 	// =========================================================================

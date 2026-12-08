@@ -26,6 +26,12 @@ use PHPUnit\Framework\TestCase;
  * The survey's own rules, applied to what its records hold.
  *
  * @covers \OCA\OpenRegister\Service\Survey\SurveyResults
+ * @uses \OCA\OpenRegister\Service\Survey\SurveyAnswerTable
+ * @uses \OCA\OpenRegister\Service\Survey\SurveyExport
+ * @uses \OCA\OpenRegister\Service\Survey\SurveyExportShaper
+ * @uses \OCA\OpenRegister\Service\Survey\SurveyRecords
+ * @uses \OCA\OpenRegister\Service\Survey\SurveyRules
+ * @uses \OCA\OpenRegister\Service\Survey\SurveyResultsWithheldException
  */
 class SurveyResultsTest extends TestCase {
 

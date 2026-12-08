@@ -66,7 +66,7 @@ final class PatternSetsUnderTheHandlerTest extends TestCase {
 			),
 			backends: new EntityRecognitionBackends(
 				settingsService: $settings,
-				anonymisationBackendService: $this->createMock(AnonymiserRequestInterface::class)
+				anonymiser: $this->createMock(AnonymiserRequestInterface::class)
 			),
 			logger: $logger ?? $this->createMock(LoggerInterface::class)
 		);

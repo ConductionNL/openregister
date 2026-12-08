@@ -18,7 +18,7 @@ declare(strict_types=1);
  * @spec openspec/specs/object-lifecycle/spec.md
  */
 
-namespace Unit\Service\Object;
+namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Object\ObjectVersionHandler;

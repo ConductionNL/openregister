@@ -57,6 +57,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Db\HydrateEmptyJsonAsNullTrait
  * @covers \OCA\OpenRegister\Db\HydrateBySettersTrait
  * @uses \OCA\OpenRegister\Db\TypedFieldsJson
+ * @uses \OCA\OpenRegister\Db\HydrationKey
  */
 class EntityHydrationGoldenTest extends TestCase {
 

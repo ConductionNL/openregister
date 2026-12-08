@@ -89,6 +89,7 @@ use OCA\OpenRegister\Notifications\Service\Notification\OptOutQuestion;
  * @uses \OCA\OpenRegister\Service\Flow\FlowScalarText
  * @uses \OCA\OpenRegister\Service\Flow\MessageSend
  * @uses \OCA\OpenRegister\Service\Flow\RecipientLookup
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\MailObjectBinding
  */
 class FlowMessagingServiceGoldenTest extends TestCase {
 

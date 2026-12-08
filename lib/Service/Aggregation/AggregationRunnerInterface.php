@@ -65,6 +65,8 @@ interface AggregationRunnerInterface {
 	 * @throws NotAuthorizedException When the caller may not read the schema.
 	 *
 	 * @spec openspec/specs/aggregations-backend-native/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Query-scope flags (RBAC, tenancy, deleted rows), passed by name.
 	 */
 	public function runAdhocByRef(
 		string $registerRef,

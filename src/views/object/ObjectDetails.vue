@@ -194,7 +194,7 @@
 					<AppTabs contentClass="mt-3" justified>
 						<AppTab :title="t('openregister', 'Data')" active>
 							<pre class="json-display"><!-- do not remove this comment
-                                -->{{ JSON.stringify(objectStore.objectItem.object, null, 2) }}
+                                -->{{ objectDataJson }}
                             </pre>
 						</AppTab>
 						<!--
@@ -557,7 +557,7 @@
 						</AppTab>
 						<AppTab
 							v-if="objectStore.auditTrails"
-							:title="t('openregister', 'Audit Trails')">
+							:title="t('openregister', 'Audit trails')">
 							<!--
 								The flow runs that changed this object
 								(flow-object-attribution), from its audit rows. A
@@ -621,7 +621,7 @@
 											<template #icon>
 												<Eye :size="20" />
 											</template>
-											{{ t('openregister', 'View Details') }}
+											{{ t('openregister', 'View details') }}
 										</NcActionButton>
 									</template>
 								</NcListItem>
@@ -728,6 +728,7 @@ import AppTabs from '../../components/tabs/AppTabs.vue'
 import ObjectRelationItem from './ObjectRelationItem.vue'
 import * as nextcloudFiles from '../../composables/nextcloudFiles.js'
 import { navigationStore, objectStore, registerStore, schemaStore } from '../../store/store.js'
+import { objectDataJson } from './objectDataJson.js'
 import { flowRunsOf } from './objectFlowRuns.js'
 import { handoffsPath, offeredHandoffs } from './objectHandoffs.js'
 import { canTranslate, registerLanguages, sameRecord, translatableProperties, withTranslations } from './objectTranslation.js'
@@ -915,6 +916,16 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * What the Data tab prints: the record's properties without `@self`.
+		 *
+		 * @spec openspec/changes/object-data-tab-shows-the-data/tasks.md
+		 * @return {string}
+		 */
+		objectDataJson() {
+			return objectDataJson(objectStore.objectItem)
+		},
+
 		/**
 		 * The register and schema the Translate action is judged on, as one key.
 		 *

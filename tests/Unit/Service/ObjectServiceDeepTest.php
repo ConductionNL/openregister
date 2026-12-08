@@ -747,7 +747,7 @@ class ObjectServiceDeepTest extends TestCase {
 	public function testFindByRelationsExactMatch(): void {
 		$this->objectEntityMapper->expects($this->once())
 			->method('findByRelation')
-			->with('uuid-123', 'uuid-123', false)
+			->with('uuid-123')
 			->willReturn([]);
 
 		$result = $this->service->findByRelations('uuid-123', false);

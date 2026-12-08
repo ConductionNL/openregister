@@ -1,6 +1,6 @@
 <?php
 
-namespace Unit\Search\Db;
+namespace OCA\OpenRegister\Tests\Unit\Search\Db;
 
 use DateTime;
 use OCA\OpenRegister\Db\Configuration;

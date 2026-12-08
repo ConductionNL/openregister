@@ -47,6 +47,7 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\OpenRegister\Db\Schema
  * @uses \OCA\OpenRegister\Db\MagicMapper\MagicTableSql
  * @uses \OCA\OpenRegister\Db\SchemaCatalog
+ * @uses \OCA\OpenRegister\Db\MagicMapper\EmptyTables
  */
 class MagicStatisticsChartDataGoldenTest extends TestCase {
 

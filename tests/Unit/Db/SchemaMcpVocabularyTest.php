@@ -9,7 +9,7 @@ declare(strict_types=1);
  * Schema::ANNOTATION_VOCABULARY and survives the
  * validateConfigurationArray() round-trip instead of being silently
  * dropped as an unknown x-openregister-* key. Mirrors
- * {@see \Unit\Db\SchemaAnnotationVocabularyTest} for the archival/seed
+ * {@see \OCA\OpenRegister\Tests\Unit\Db\SchemaAnnotationVocabularyTest} for the archival/seed
  * dialect pair.
  *
  * SPDX-License-Identifier: EUPL-1.2
@@ -27,7 +27,7 @@ declare(strict_types=1);
  * @spec openspec/changes/or-mcp-schema-dialect/specs/ai-mcp/spec.md
  */
 
-namespace Unit\Db;
+namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\Schema;
 use PHPUnit\Framework\TestCase;

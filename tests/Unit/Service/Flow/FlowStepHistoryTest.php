@@ -15,7 +15,7 @@
  * @spec openspec/specs/flow-object-attribution/spec.md
  */
 
-namespace Unit\Service\Flow;
+namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
 use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Db\FlowRunStep;

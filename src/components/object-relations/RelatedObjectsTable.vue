@@ -29,7 +29,7 @@ SPDX-License-Identifier: EUPL-1.2
 							<template #icon>
 								<Eye :size="20" />
 							</template>
-							{{ t('openregister', 'View Object') }}
+							{{ t('openregister', 'View object') }}
 						</NcButton>
 					</td>
 				</tr>

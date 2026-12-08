@@ -70,7 +70,7 @@
 			</div>
 
 			<div v-if="selectedBranch" class="formSection">
-				<h3>{{ t('openregister', 'File Path') }}</h3>
+				<h3>{{ t('openregister', 'File path') }}</h3>
 				<NcTextField
 					v-model="filePath"
 					:placeholder="copy.filePathPlaceholder"
@@ -82,7 +82,7 @@
 			</div>
 
 			<div v-if="filePath" class="formSection">
-				<h3>{{ t('openregister', 'Commit Message') }}</h3>
+				<h3>{{ t('openregister', 'Commit message') }}</h3>
 				<NcTextField
 					v-model="commitMessage"
 					:placeholder="copy.commitPlaceholder"
@@ -381,7 +381,7 @@ export default {
 					this.restorePublishedPlace()
 				}
 			} catch (e) {
-				this.error = e.message || 'Failed to load repositories'
+				this.error = e.message || t('openregister', 'Failed to load repositories')
 				console.error('Failed to load repositories:', e)
 			} finally {
 				this.loadingRepositories = false
@@ -457,7 +457,7 @@ export default {
 
 				this.selectDefaultBranch()
 			} catch (e) {
-				this.error = e.message || 'Failed to load branches'
+				this.error = e.message || t('openregister', 'Failed to load branches')
 				console.error('Failed to load branches:', e)
 			} finally {
 				this.loadingBranches = false

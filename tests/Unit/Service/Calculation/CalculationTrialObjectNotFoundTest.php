@@ -23,6 +23,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Service\Calculation\CalculationTrialService
+ * @uses \OCA\OpenRegister\Service\Calculation\UnresolvedTrialObject
  */
 final class CalculationTrialObjectNotFoundTest extends TestCase {
 

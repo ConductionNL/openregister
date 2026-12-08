@@ -24,6 +24,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Service\Case\ZaaktypeStageBuilder
+ * @uses \OCA\OpenRegister\Service\Case\ZaaktypeSkeletonDraft
  */
 final class ZaaktypeStageBuilderTest extends TestCase {
 

@@ -153,7 +153,7 @@ class NativeFlowTriggerListenerGoldenTest extends TestCase {
 					$session->method('getUser')->willReturn($user);
 				}
 
-				(new NativeFlowTriggerListener($triggers, $session))->handle($event);
+				(new NativeFlowTriggerListener($triggers, $session, $this->createMock(\OCP\SystemTag\ISystemTagManager::class)))->handle($event);
 				$actual[$who][$name] = $fired;
 			}
 		}

@@ -45,6 +45,13 @@ use RuntimeException;
  * An unknown link or object is 404 and counted; a wrong password is 401 and counted; a link without edit is 403.
  *
  * @covers \OCA\OpenRegister\Controller\Support\LinkJourneyGate
+ * @uses \OCA\OpenRegister\Controller\Support\AccessLinkPlatform
+ * @uses \OCA\OpenRegister\Controller\Support\ObjectShareLinkThrottle
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Db\StoredEntity
+ * @uses \OCA\OpenRegister\Service\Sharing\AccessLinkUse
+ * @uses \OCA\OpenRegister\Service\Sharing\LinkAct
+ * @uses \OCA\OpenRegister\Db\AccessLink
  */
 class LinkJourneyGateTest extends TestCase {
 	/**
@@ -98,10 +105,21 @@ class LinkJourneyGateTest extends TestCase {
 		return $request;
 	}
 
+	/**
+	 * A real link: an edit link declares `read,edit` and carries the journey that edit needs.
+	 *
+	 * @param bool $edit Whether the link may edit.
+	 *
+	 * @return AccessLink The link.
+	 */
 	private function link(bool $edit): AccessLink {
-		$link = $this->createMock(AccessLink::class);
-		$link->method('allows')->willReturnCallback(static fn (string $capability): bool => $capability === AccessLink::CAP_EDIT && $edit);
-		$link->method('declaredCapabilities')->willReturn(['read']);
+		$link = new AccessLink();
+		$link->setCapabilities('read');
+		if ($edit === true) {
+			$link->setCapabilities('read,edit');
+			$link->setJourney('journey-1');
+		}
+
 		return $link;
 	}
 
@@ -146,6 +164,18 @@ class LinkJourneyGateTest extends TestCase {
 	public function testALinkWithoutEditIsForbiddenAndNotCounted(): void {
 		$this->throttler->expects($this->never())->method('registerAttempt');
 		$this->links->method('resolve')->willReturn($this->link(false));
+		$this->links->method('passwordAccepted')->willReturn(true);
+
+		$response = $this->gate()->admit('a', $this->request());
+		$this->assertSame(403, $response->getStatus());
+		$this->assertSame(['message' => 'This link does not allow that.', 'capabilities' => ['read']], $response->getData());
+	}
+
+	public function testAnEditLinkWithoutAJourneyIsForbiddenAsReadOnly(): void {
+		$this->throttler->expects($this->never())->method('registerAttempt');
+		$link = new AccessLink();
+		$link->setCapabilities('read,edit');
+		$this->links->method('resolve')->willReturn($link);
 		$this->links->method('passwordAccepted')->willReturn(true);
 
 		$response = $this->gate()->admit('a', $this->request());

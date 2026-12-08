@@ -51,6 +51,8 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\OpenRegister\Service\Schemas\SchemaRefInRegister
  * @uses   \OCA\OpenRegister\Db\Register
  * @uses   \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Service\Resolver\Exception\ResolverConfigException
+ * @uses \OCA\OpenRegister\Service\Resolver\Exception\UnresolvedValueException
  */
 final class RegisterResolverPairSchemaScopeTest extends TestCase {
 

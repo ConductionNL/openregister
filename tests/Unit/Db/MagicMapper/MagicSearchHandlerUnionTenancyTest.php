@@ -64,6 +64,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Db\MagicMapper\WhereClauseRequest
  * @uses \OCA\OpenRegister\Service\Object\DraftListing
  * @uses \OCA\OpenRegister\Service\Search\SearchGrammar
+ * @uses \OCA\OpenRegister\Db\MagicMapper\IdentifierFilterLift
  */
 final class MagicSearchHandlerUnionTenancyTest extends TestCase {
 

@@ -150,7 +150,7 @@ export default {
 			}
 
 			const settings = {
-				entityRecognitionEnabled: t('openregister', 'Entity Recognition'),
+				entityRecognitionEnabled: t('openregister', 'Entity recognition'),
 			}
 
 			return t('openregister', 'Off (setting: {setting})', {

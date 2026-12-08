@@ -17,12 +17,18 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\Schema;
 use PHPUnit\Framework\TestCase;
+use OCA\OpenRegister\Db\Schema\VocabularyEntries;
 
 /**
  * The vocabularies are read from the configuration only; a top-level spelling, as the
  * parties documentation shows it, used to be dropped in silence on save.
  *
  * @covers \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
+ * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
+ * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValueRules
+ * @uses \OCA\OpenRegister\Db\Schema\TopLevelAnnotationFold
+ * @uses \OCA\OpenRegister\Db\Schema\VocabularyEntries
  */
 final class SchemaTopLevelVocabulariesTest extends TestCase {
 
@@ -54,8 +60,8 @@ final class SchemaTopLevelVocabulariesTest extends TestCase {
 	public function testTopLevelKindsAndRolesAreKept(): void {
 		$schema = $this->schema(['partyKinds' => self::KINDS, 'linkRoles' => self::ROLES, 'configuration' => ['allowFiles' => true]]);
 
-		$this->assertSame(['person'], array_column($schema->getPartyKinds(), 'key'));
-		$this->assertSame(['aanvrager', 'gemachtigde'], array_column($schema->getLinkRoles(), 'key'));
+		$this->assertSame(['person'], array_column((new VocabularyEntries())->configuredVocabulary(configuration: $schema->getConfiguration(), config: 'partyKinds'), 'key'));
+		$this->assertSame(['aanvrager', 'gemachtigde'], array_column((new VocabularyEntries())->configuredVocabulary(configuration: $schema->getConfiguration(), config: 'linkRoles'), 'key'));
 		$this->assertSame(true, ($schema->getConfiguration()['allowFiles'] ?? null), 'the fold must not lose the rest of the configuration');
 	}//end testTopLevelKindsAndRolesAreKept()
 
@@ -74,6 +80,6 @@ final class SchemaTopLevelVocabulariesTest extends TestCase {
 			]
 		);
 
-		$this->assertSame(['organisation'], array_column($schema->getPartyKinds(), 'key'));
+		$this->assertSame(['organisation'], array_column((new VocabularyEntries())->configuredVocabulary(configuration: $schema->getConfiguration(), config: 'partyKinds'), 'key'));
 	}//end testAConfigurationEntryWins()
 }//end class

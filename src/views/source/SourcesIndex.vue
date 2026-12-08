@@ -23,7 +23,7 @@ import { navigationStore, sourceStore } from '../../store/store.js'
 			:selectedIds="selectedSources"
 			v-bind="builtinActionsOff"
 			showViewToggle
-			:addLabel="t('openregister', 'Add Source')"
+			:addLabel="t('openregister', 'Add source')"
 			rowKey="id"
 			:emptyText="emptyContentName"
 			:refreshing="isRefreshing"

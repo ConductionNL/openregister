@@ -41,7 +41,21 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
- * @coversNothing
+ * @covers \OCA\OpenRegister\Db\MappingMapper
+ * @uses   \OCA\OpenRegister\Db\AuthorizationRulesTrait
+ * @uses   \OCA\OpenRegister\Db\HydrateBySettersTrait
+ * @uses   \OCA\OpenRegister\Db\HydrationKey
+ * @uses   \OCA\OpenRegister\Db\Mapping
+ * @uses   \OCA\OpenRegister\Db\Organisation
+ * @uses   \OCA\OpenRegister\Db\Tenancy\EntityRbacTrait
+ * @uses   \OCA\OpenRegister\Db\Tenancy\OrganisationFilterOptions
+ * @uses   \OCA\OpenRegister\Db\Tenancy\OrganisationFilterTrait
+ * @uses   \OCA\OpenRegister\Db\Tenancy\OrganisationWriteGuardTrait
+ * @uses   \OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait
+ * @uses   \OCA\OpenRegister\Db\Tenancy\TenancyServices
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
+ * @uses   \OCA\OpenRegister\Service\AnonymousEvaluationContext
+ * @uses   \OCA\OpenRegister\Service\Rbac\AuthorizationRuleEvaluator
  */
 final class MappingMapperTenancyGoldenTest extends TestCase {
 	use RecordingQueryBuilderTrait;

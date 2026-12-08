@@ -37,6 +37,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use RuntimeException;
 
 /**
@@ -361,5 +362,32 @@ class PurgePhantomMigratedFlowsTest extends TestCase {
 
 		$this->assertSame([], $this->deleted);
 		$this->assertNotEmpty($warned);
+	}
+	/**
+	 * More phantoms than one page. The step deletes as it walks, so the table
+	 * shrinks under the walk; a walk that then reads the next page at offset
+	 * PAGE skips every row that slid forward. All of them must still go.
+	 */
+	public function testPhantomsBeyondOnePageAreAllRemovedThoughTheTableShrinksUnderTheWalk(): void {
+		$table = [];
+		$map   = [];
+		for ($i = 1; $i <= 201; $i++) {
+			$table[] = $this->phantom('brokered-' . $i);
+			$map['brokered-' . $i] = 'brokeredcredential';
+		}
+
+		$this->flowMapper->method('findAllFlows')->willReturnCallback(
+			function ($selection, ListQuery $query) use (&$table): array {
+				$remaining = array_values(array_filter($table, fn (Flow $f): bool => in_array((string)$f->getUuid(), $this->deleted, true) === false));
+				return array_slice($remaining, (int)$query->offset, (int)$query->limit);
+			}
+		);
+		$this->sourcesAre($map);
+
+		$this->step->run($this->output);
+
+		$this->assertCount(201, $this->deleted, 'the row past the first page is not skipped');
+		$this->assertContains('brokered-201', $this->deleted);
+		$this->assertStringContainsString('201 removed', $this->summary());
 	}
 }

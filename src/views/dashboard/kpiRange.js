@@ -7,16 +7,18 @@
  * @copyright 2026 Conduction B.V.
  */
 
+import { translate as t } from '@nextcloud/l10n'
+
 /**
  * `days: null` means "all time" (no date filter). Mirrors the shared
  * finance-dashboard range pill used across the fleet.
  */
 export const RANGE_PRESETS = [
-	{ id: 'all', label: 'All time', days: null },
-	{ id: '7d', label: 'Last 7 days', days: 7 },
-	{ id: '30d', label: 'Last 30 days', days: 30 },
-	{ id: '90d', label: 'Last 3 months', days: 90 },
-	{ id: '12m', label: 'Last 12 months', days: 365 },
+	{ id: 'all', label: t('openregister', 'All time'), days: null },
+	{ id: '7d', label: t('openregister', 'Last 7 days'), days: 7 },
+	{ id: '30d', label: t('openregister', 'Last 30 days'), days: 30 },
+	{ id: '90d', label: t('openregister', 'Last 3 months'), days: 90 },
+	{ id: '12m', label: t('openregister', 'Last 12 months'), days: 365 },
 ]
 
 /** localStorage key persisting the chosen KPI range across reloads. */

@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/archive/2026-12-05-an-object-lists-its-grants-with-their-origin/specs/rbac-scopes/spec.md
+ * @spec openspec/specs/rbac-scopes/spec.md
  */
 
 declare(strict_types=1);
@@ -111,6 +111,7 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\OpenRegister\Service\Rbac\RoleActionMap
  * @uses   \OCA\OpenRegister\Service\Rbac\RuleOrigin
  * @uses   \OCA\OpenRegister\Service\Rbac\UndeclaredPropertyConditions
+ * @uses \OCA\OpenRegister\Service\Audit\ObjectTrailReader
  */
 class ObjectGrantsReportTest extends TestCase {
 
@@ -283,7 +284,7 @@ class ObjectGrantsReportTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-an-object-lists-its-grants-with-their-origin/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function testRulesForOneGroupAtTwoLevelsAreOneRowAtTheWiderLevel(): void {
 		$report = $this->rowsFor(
@@ -303,7 +304,7 @@ class ObjectGrantsReportTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-an-object-lists-its-grants-with-their-origin/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function testAnAppARuleNamesIsAnAppRow(): void {
 		$report = $this->rowsFor(schemaBlock: ['read' => ['app:portaliq', 'woo-team'], 'create' => ['app:portaliq']]);

@@ -139,7 +139,7 @@ describe('RegistersSideBar sections', () => {
 		}
 		const wrapper = await mountSidebar()
 
-		expect(blocks(wrapper, 'Register Totals')).toEqual([
+		expect(blocks(wrapper, 'Register totals')).toEqual([
 			{ title: 'Registers', count: 2, countLabel: 'registers', variant: 'primary', breakdown: undefined },
 			{ title: 'Schemas', count: 2, countLabel: 'schemas', variant: 'primary', breakdown: undefined },
 			{ title: 'Objects', count: 12, countLabel: 'objects', variant: 'primary', breakdown: { size: '4096 B', invalid: 2, locked: 1 } },
@@ -158,7 +158,7 @@ describe('RegistersSideBar sections', () => {
 		dashboardStore.getSystemTotals = { stats: { objects: { total: 5 } } }
 		const wrapper = await mountSidebar()
 
-		expect(blocks(wrapper, 'Register Totals').slice(0, 3).map(({ title, count }) => [title, count])).toEqual([
+		expect(blocks(wrapper, 'Register totals').slice(0, 3).map(({ title, count }) => [title, count])).toEqual([
 			['Registers', 3],
 			['Schemas', 4],
 			['Objects', 5],
@@ -171,7 +171,7 @@ describe('RegistersSideBar sections', () => {
 		dashboardStore.getSystemTotals = { stats: {} }
 		const wrapper = await mountSidebar()
 
-		expect(blocks(wrapper, 'Register Totals').slice(0, 2).map(({ count }) => count)).toEqual([1, 1])
+		expect(blocks(wrapper, 'Register totals').slice(0, 2).map(({ count }) => count)).toEqual([1, 1])
 	})
 
 	it('renders the orphaned items as warnings', async () => {
@@ -180,7 +180,7 @@ describe('RegistersSideBar sections', () => {
 		}
 		const wrapper = await mountSidebar()
 
-		expect(blocks(wrapper, 'Orphaned Items')).toEqual([
+		expect(blocks(wrapper, 'Orphaned items')).toEqual([
 			{ title: 'Objects', count: 1, countLabel: 'object', variant: 'warning', breakdown: { deleted: 3 } },
 			{ title: 'Logs', count: 4, countLabel: 'logs', variant: 'warning', breakdown: null },
 			{ title: 'Files', count: 2, countLabel: 'files', variant: 'warning', breakdown: { size: '50 B' } },
@@ -192,9 +192,9 @@ describe('RegistersSideBar sections', () => {
 		dashboardStore.getOrphanedItems = {}
 		const wrapper = await mountSidebar()
 
-		expect(blocks(wrapper, 'Register Totals').map((block) => block.count)).toEqual([0, 0, 0, 0, 0])
-		expect(blocks(wrapper, 'Orphaned Items').map((block) => block.count)).toEqual([0, 0, 0])
-		expect(blocks(wrapper, 'Orphaned Items')[0].breakdown).toBe(null)
+		expect(blocks(wrapper, 'Register totals').map((block) => block.count)).toEqual([0, 0, 0, 0, 0])
+		expect(blocks(wrapper, 'Orphaned items').map((block) => block.count)).toEqual([0, 0, 0])
+		expect(blocks(wrapper, 'Orphaned items')[0].breakdown).toBe(null)
 	})
 
 	it('renders no blocks before the totals are known', async () => {

@@ -40,6 +40,7 @@ use OCA\OpenRegister\Service\ObjectTranslationRequest;
  * @uses \OCA\OpenRegister\Service\PropertyTranslation
  * @uses \OCA\OpenRegister\Service\TranslationStores
  * @uses \OCA\OpenRegister\Service\Translation\LanguagePair
+ * @uses \OCA\OpenRegister\Service\Translation\TranslationOutcome
  */
 class BulkTranslationServiceTranslateObjectGoldenTest extends TestCase {
 

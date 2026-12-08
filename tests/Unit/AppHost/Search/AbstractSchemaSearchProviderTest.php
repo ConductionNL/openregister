@@ -72,6 +72,9 @@ final class TestLeadSearchProvider extends AbstractSchemaSearchProvider {
  * @uses \OCA\OpenRegister\Db\SchemaCatalog
  * @uses \OCA\OpenRegister\Service\Reference\ObjectPreviewSources
  * @uses \OCA\OpenRegister\Service\Search\ObjectSearchHit
+ * @uses \OCA\OpenRegister\Contract\ObjectSelection
+ * @uses \OCA\OpenRegister\Contract\SearchOptions
+ * @uses \OCA\OpenRegister\Service\Schemas\SchemaRefInRegister
  */
 class AbstractSchemaSearchProviderTest extends TestCase {
 

@@ -25,6 +25,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Service\Schemas\PropertyVocabulary
+ * @uses \OCA\OpenRegister\Service\Schemas\PropertyValidatorHandler
  */
 final class PropertyVocabularyDirectTest extends TestCase {
 

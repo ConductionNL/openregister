@@ -95,8 +95,8 @@ export function emptyCodedConfig() {
  */
 export function codedStoreOptions() {
 	return [
-		{ value: 'uri', label: 'The concept URI' },
-		{ value: 'notation', label: 'The notation' },
+		{ value: 'uri', label: t('openregister', 'The concept URI') },
+		{ value: 'notation', label: t('openregister', 'The notation') },
 	]
 }
 
@@ -108,11 +108,11 @@ export function codedStoreOptions() {
  */
 export function semanticRoleOptions() {
 	return [
-		{ value: '', label: 'Nothing in particular' },
-		{ value: 'title', label: 'The title' },
-		{ value: 'status', label: 'The status' },
-		{ value: 'assignee', label: 'The assignee' },
-		{ value: 'term', label: 'The term' },
+		{ value: '', label: t('openregister', 'Nothing in particular') },
+		{ value: 'title', label: t('openregister', 'The title') },
+		{ value: 'status', label: t('openregister', 'The status') },
+		{ value: 'assignee', label: t('openregister', 'The assignee') },
+		{ value: 'term', label: t('openregister', 'The term') },
 	]
 }
 

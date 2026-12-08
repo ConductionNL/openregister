@@ -22,7 +22,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use Error;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
@@ -107,6 +107,22 @@ class AggregationControllerBatchTest extends TestCase {
 		$this->assertSame(2, $results[1]['data']['value']);
 		$this->assertSame('hit', $results[1]['cache']);
 	}//end testEachReadIsAnsweredInOrderWithItsOwnQuery()
+
+	public function testATimeseriesReadIsValidatedOnItsOwnSchemaAndRuns(): void {
+		$schema = new \OCA\OpenRegister\Db\Schema();
+		$this->runner->expects($this->once())->method('findSchema')->with('lead', 'crm')->willReturn($schema);
+		$this->validator->expects($this->once())->method('validate')
+			->with($this->callback(static fn (array $input): bool => $input['field'] === '_created' && $input['interval'] === 'month'), $schema)
+			->willReturn(AggregationQuery::create(metric: 'count'));
+		$this->runner->method('runAdhocByRef')->willReturn(['buckets' => [['key' => '2026-01', 'value' => 3]], 'backend' => 'sql', 'cached' => false]);
+
+		$results = $this->withReads(
+			[['kind' => 'timeseries', 'register' => 'crm', 'schema' => 'lead', 'query' => 'field=_created&interval=month&from=2026-01-01&to=2026-02-01']]
+		)->batch()->getData()['results'];
+
+		$this->assertSame(200, $results[0]['status']);
+		$this->assertSame([['key' => '2026-01', 'value' => 3]], $results[0]['data']['buckets']);
+	}//end testATimeseriesReadIsValidatedOnItsOwnSchemaAndRuns()
 
 	public function testAReadBodyIsTheBodyItsGetReturns(): void {
 		$this->runner->method('runAdhocByRef')->willReturn(['value' => 7, 'backend' => 'sql', 'cached' => false]);

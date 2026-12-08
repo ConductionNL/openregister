@@ -41,7 +41,7 @@ exports[`configuration publish modal branches fail 1`] = `
         },
       ],
     ],
-    "html": "<div data-nc="NcDialog" name="publishConfiguration" title="Publish Configuration to GitHub" size="large" noclose="false">
+    "html": "<div data-nc="NcDialog" name="publishConfiguration" title="Publish configuration to GitHub" size="large" noclose="false">
   <!--v-if-->
   <div data-nc="NcNoteCard" type="error">
     <p>Failed to load branches</p>
@@ -64,12 +64,12 @@ exports[`configuration publish modal branches fail 1`] = `
       </div>
     </div>
     <div class="formSection">
-      <h3>File Path</h3>
+      <h3>File path</h3>
       <div data-nc="NcTextField" modelvalue="lib/settings/base.json" placeholder="e.g., lib/settings/config.json" disabled="false" label="Path in repository"></div>
       <p class="formHint">Path where the configuration file will be saved in the repository</p>
     </div>
     <div class="formSection">
-      <h3>Commit Message</h3>
+      <h3>Commit message</h3>
       <div data-nc="NcTextField" modelvalue="Update configuration: Base" placeholder="Update configuration: ..." disabled="false" label="Commit message"></div>
     </div>
     <div class="formActions">
@@ -133,7 +133,7 @@ exports[`configuration publish modal branches fail 1`] = `
         },
       ],
     ],
-    "html": "<div data-nc="NcDialog" name="publishConfiguration" title="Publish Configuration to GitHub" size="large" noclose="false">
+    "html": "<div data-nc="NcDialog" name="publishConfiguration" title="Publish configuration to GitHub" size="large" noclose="false">
   <!--v-if-->
   <div data-nc="NcNoteCard" type="error">
     <p>Failed to load branches</p>
@@ -157,7 +157,7 @@ exports[`configuration publish modal branches fail 1`] = `
     </div>
     <!--v-if-->
     <div class="formSection">
-      <h3>Commit Message</h3>
+      <h3>Commit message</h3>
       <div data-nc="NcTextField" modelvalue="Update configuration: Base" placeholder="Update configuration: ..." disabled="false" label="Commit message"></div>
     </div>
     <div class="formActions">
@@ -217,7 +217,7 @@ exports[`configuration publish modal clear the repository 1`] = `
         },
       ],
     ],
-    "html": "<div data-nc="NcDialog" name="publishConfiguration" title="Publish Configuration to GitHub" size="large" noclose="false">
+    "html": "<div data-nc="NcDialog" name="publishConfiguration" title="Publish configuration to GitHub" size="large" noclose="false">
   <!--v-if-->
   <!--v-if-->
   <div class="publishForm">
@@ -238,12 +238,12 @@ exports[`configuration publish modal clear the repository 1`] = `
       </div>
     </div>
     <div class="formSection">
-      <h3>File Path</h3>
+      <h3>File path</h3>
       <div data-nc="NcTextField" modelvalue="lib/settings/base.json" placeholder="e.g., lib/settings/config.json" disabled="false" label="Path in repository"></div>
       <p class="formHint">Path where the configuration file will be saved in the repository</p>
     </div>
     <div class="formSection">
-      <h3>Commit Message</h3>
+      <h3>Commit message</h3>
       <div data-nc="NcTextField" modelvalue="Update configuration: Base" placeholder="Update configuration: ..." disabled="false" label="Commit message"></div>
     </div>
     <div class="formActions">
@@ -298,7 +298,7 @@ exports[`configuration publish modal clear the repository 1`] = `
         },
       ],
     ],
-    "html": "<div data-nc="NcDialog" name="publishConfiguration" title="Publish Configuration to GitHub" size="large" noclose="false">
+    "html": "<div data-nc="NcDialog" name="publishConfiguration" title="Publish configuration to GitHub" size="large" noclose="false">
   <!--v-if-->
   <!--v-if-->
   <div class="publishForm">
@@ -316,7 +316,7 @@ exports[`configuration publish modal clear the repository 1`] = `
     </div>
     <!--v-if-->
     <div class="formSection">
-      <h3>Commit Message</h3>
+      <h3>Commit message</h3>
       <div data-nc="NcTextField" modelvalue="Update configuration: Base" placeholder="Update configuration: ..." disabled="false" label="Commit message"></div>
     </div>
     <div class="formActions">
@@ -376,7 +376,7 @@ exports[`configuration publish modal close 1`] = `
         },
       ],
     ],
-    "html": "<div data-nc="NcDialog" name="publishConfiguration" title="Publish Configuration to GitHub" size="large" noclose="false">
+    "html": "<div data-nc="NcDialog" name="publishConfiguration" title="Publish configuration to GitHub" size="large" noclose="false">
   <!--v-if-->
   <!--v-if-->
   <div class="publishForm">
@@ -397,12 +397,12 @@ exports[`configuration publish modal close 1`] = `
       </div>
     </div>
     <div class="formSection">
-      <h3>File Path</h3>
+      <h3>File path</h3>
       <div data-nc="NcTextField" modelvalue="lib/settings/base.json" placeholder="e.g., lib/settings/config.json" disabled="false" label="Path in repository"></div>
       <p class="formHint">Path where the configuration file will be saved in the repository</p>
     </div>
     <div class="formSection">
-      <h3>Commit Message</h3>
+      <h3>Commit message</h3>
       <div data-nc="NcTextField" modelvalue="Update configuration: Base" placeholder="Update configuration: ..." disabled="false" label="Commit message"></div>
     </div>
     <div class="formActions">
@@ -461,7 +461,7 @@ exports[`configuration publish modal close 1`] = `
         },
       ],
     ],
-    "html": "<div data-nc="NcDialog" name="publishConfiguration" title="Publish Configuration to GitHub" size="large" noclose="false">
+    "html": "<div data-nc="NcDialog" name="publishConfiguration" title="Publish configuration to GitHub" size="large" noclose="false">
   <!--v-if-->
   <!--v-if-->
   <div class="publishForm">
@@ -482,12 +482,12 @@ exports[`configuration publish modal close 1`] = `
       </div>
     </div>
     <div class="formSection">
-      <h3>File Path</h3>
+      <h3>File path</h3>
       <div data-nc="NcTextField" modelvalue="lib/settings/base.json" placeholder="e.g., lib/settings/config.json" disabled="false" label="Path in repository"></div>
       <p class="formHint">Path where the configuration file will be saved in the repository</p>
     </div>
     <div class="formSection">
-      <h3>Commit Message</h3>
+      <h3>Commit message</h3>
       <div data-nc="NcTextField" modelvalue="Update configuration: Base" placeholder="Update configuration: ..." disabled="false" label="Commit message"></div>
     </div>
     <div class="formActions">
@@ -551,7 +551,7 @@ exports[`configuration publish modal close while loading 1`] = `
         },
       ],
     ],
-    "html": "<div data-nc="NcDialog" name="publishConfiguration" title="Publish Configuration to GitHub" size="large" noclose="false">
+    "html": "<div data-nc="NcDialog" name="publishConfiguration" title="Publish configuration to GitHub" size="large" noclose="false">
   <!--v-if-->
   <!--v-if-->
   <div class="publishForm">
@@ -572,12 +572,12 @@ exports[`configuration publish modal close while loading 1`] = `
       </div>
     </div>
     <div class="formSection">
-      <h3>File Path</h3>
+      <h3>File path</h3>
       <div data-nc="NcTextField" modelvalue="lib/settings/base.json" placeholder="e.g., lib/settings/config.json" disabled="false" label="Path in repository"></div>
       <p class="formHint">Path where the configuration file will be saved in the repository</p>
     </div>
     <div class="formSection">
-      <h3>Commit Message</h3>
+      <h3>Commit message</h3>
       <div data-nc="NcTextField" modelvalue="Update configuration: Base" placeholder="Update configuration: ..." disabled="false" label="Commit message"></div>
     </div>
     <div class="formActions">
@@ -632,7 +632,7 @@ exports[`configuration publish modal close while loading 1`] = `
         },
       ],
     ],
-    "html": "<div data-nc="NcDialog" name="publishConfiguration" title="Publish Configuration to GitHub" size="large" noclose="false">
+    "html": "<div data-nc="NcDialog" name="publishConfiguration" title="Publish configuration to GitHub" size="large" noclose="false">
   <!--v-if-->
   <!--v-if-->
   <div class="publishForm">
@@ -653,12 +653,12 @@ exports[`configuration publish modal close while loading 1`] = `
       </div>
     </div>
     <div class="formSection">
-      <h3>File Path</h3>
+      <h3>File path</h3>
       <div data-nc="NcTextField" modelvalue="lib/settings/base.json" placeholder="e.g., lib/settings/config.json" disabled="false" label="Path in repository"></div>
       <p class="formHint">Path where the configuration file will be saved in the repository</p>
     </div>
     <div class="formSection">
-      <h3>Commit Message</h3>
+      <h3>Commit message</h3>
       <div data-nc="NcTextField" modelvalue="Update configuration: Base" placeholder="Update configuration: ..." disabled="false" label="Commit message"></div>
     </div>
     <div class="formActions">
@@ -722,7 +722,7 @@ exports[`configuration publish modal item published to an unknown repo 1`] = `
         },
       ],
     ],
-    "html": "<div data-nc="NcDialog" name="publishConfiguration" title="Publish Configuration to GitHub" size="large" noclose="false">
+    "html": "<div data-nc="NcDialog" name="publishConfiguration" title="Publish configuration to GitHub" size="large" noclose="false">
   <!--v-if-->
   <!--v-if-->
   <div class="publishForm">
@@ -779,7 +779,7 @@ exports[`configuration publish modal item without slug or published repo 1`] = `
         },
       ],
     ],
-    "html": "<div data-nc="NcDialog" name="publishConfiguration" title="Publish Configuration to GitHub" size="large" noclose="false">
+    "html": "<div data-nc="NcDialog" name="publishConfiguration" title="Publish configuration to GitHub" size="large" noclose="false">
   <!--v-if-->
   <!--v-if-->
   <div class="publishForm">
@@ -836,7 +836,7 @@ exports[`configuration publish modal no item 1`] = `
         },
       ],
     ],
-    "html": "<div data-nc="NcDialog" name="publishConfiguration" title="Publish Configuration to GitHub" size="large" noclose="false">
+    "html": "<div data-nc="NcDialog" name="publishConfiguration" title="Publish configuration to GitHub" size="large" noclose="false">
   <!--v-if-->
   <!--v-if-->
   <!--v-if-->
@@ -890,7 +890,7 @@ exports[`configuration publish modal opens and loads repositories 1`] = `
         },
       ],
     ],
-    "html": "<div data-nc="NcDialog" name="publishConfiguration" title="Publish Configuration to GitHub" size="large" noclose="false">
+    "html": "<div data-nc="NcDialog" name="publishConfiguration" title="Publish configuration to GitHub" size="large" noclose="false">
   <!--v-if-->
   <!--v-if-->
   <div class="publishForm">
@@ -911,12 +911,12 @@ exports[`configuration publish modal opens and loads repositories 1`] = `
       </div>
     </div>
     <div class="formSection">
-      <h3>File Path</h3>
+      <h3>File path</h3>
       <div data-nc="NcTextField" modelvalue="lib/settings/base.json" placeholder="e.g., lib/settings/config.json" disabled="false" label="Path in repository"></div>
       <p class="formHint">Path where the configuration file will be saved in the repository</p>
     </div>
     <div class="formSection">
-      <h3>Commit Message</h3>
+      <h3>Commit message</h3>
       <div data-nc="NcTextField" modelvalue="Update configuration: Base" placeholder="Update configuration: ..." disabled="false" label="Commit message"></div>
     </div>
     <div class="formActions">
@@ -985,7 +985,7 @@ exports[`configuration publish modal pick a repository 1`] = `
         },
       ],
     ],
-    "html": "<div data-nc="NcDialog" name="publishConfiguration" title="Publish Configuration to GitHub" size="large" noclose="false">
+    "html": "<div data-nc="NcDialog" name="publishConfiguration" title="Publish configuration to GitHub" size="large" noclose="false">
   <!--v-if-->
   <!--v-if-->
   <div class="publishForm">
@@ -1006,12 +1006,12 @@ exports[`configuration publish modal pick a repository 1`] = `
       </div>
     </div>
     <div class="formSection">
-      <h3>File Path</h3>
+      <h3>File path</h3>
       <div data-nc="NcTextField" modelvalue="lib/settings/base.json" placeholder="e.g., lib/settings/config.json" disabled="false" label="Path in repository"></div>
       <p class="formHint">Path where the configuration file will be saved in the repository</p>
     </div>
     <div class="formSection">
-      <h3>Commit Message</h3>
+      <h3>Commit message</h3>
       <div data-nc="NcTextField" modelvalue="Update configuration: Base" placeholder="Update configuration: ..." disabled="false" label="Commit message"></div>
     </div>
     <div class="formActions">
@@ -1075,7 +1075,7 @@ exports[`configuration publish modal pick a repository 1`] = `
         },
       ],
     ],
-    "html": "<div data-nc="NcDialog" name="publishConfiguration" title="Publish Configuration to GitHub" size="large" noclose="false">
+    "html": "<div data-nc="NcDialog" name="publishConfiguration" title="Publish configuration to GitHub" size="large" noclose="false">
   <!--v-if-->
   <!--v-if-->
   <div class="publishForm">
@@ -1096,12 +1096,12 @@ exports[`configuration publish modal pick a repository 1`] = `
       </div>
     </div>
     <div class="formSection">
-      <h3>File Path</h3>
+      <h3>File path</h3>
       <div data-nc="NcTextField" modelvalue="lib/settings/base.json" placeholder="e.g., lib/settings/config.json" disabled="false" label="Path in repository"></div>
       <p class="formHint">Path where the configuration file will be saved in the repository</p>
     </div>
     <div class="formSection">
-      <h3>Commit Message</h3>
+      <h3>Commit message</h3>
       <div data-nc="NcTextField" modelvalue="Update configuration: Base" placeholder="Update configuration: ..." disabled="false" label="Commit message"></div>
     </div>
     <div class="formActions">
@@ -1170,7 +1170,7 @@ exports[`configuration publish modal pick a repository object with main branch 1
         },
       ],
     ],
-    "html": "<div data-nc="NcDialog" name="publishConfiguration" title="Publish Configuration to GitHub" size="large" noclose="false">
+    "html": "<div data-nc="NcDialog" name="publishConfiguration" title="Publish configuration to GitHub" size="large" noclose="false">
   <!--v-if-->
   <!--v-if-->
   <div class="publishForm">
@@ -1191,12 +1191,12 @@ exports[`configuration publish modal pick a repository object with main branch 1
       </div>
     </div>
     <div class="formSection">
-      <h3>File Path</h3>
+      <h3>File path</h3>
       <div data-nc="NcTextField" modelvalue="lib/settings/base.json" placeholder="e.g., lib/settings/config.json" disabled="false" label="Path in repository"></div>
       <p class="formHint">Path where the configuration file will be saved in the repository</p>
     </div>
     <div class="formSection">
-      <h3>Commit Message</h3>
+      <h3>Commit message</h3>
       <div data-nc="NcTextField" modelvalue="Update configuration: Base" placeholder="Update configuration: ..." disabled="false" label="Commit message"></div>
     </div>
     <div class="formActions">
@@ -1260,7 +1260,7 @@ exports[`configuration publish modal pick a repository object with main branch 1
         },
       ],
     ],
-    "html": "<div data-nc="NcDialog" name="publishConfiguration" title="Publish Configuration to GitHub" size="large" noclose="false">
+    "html": "<div data-nc="NcDialog" name="publishConfiguration" title="Publish configuration to GitHub" size="large" noclose="false">
   <!--v-if-->
   <!--v-if-->
   <div class="publishForm">
@@ -1281,12 +1281,12 @@ exports[`configuration publish modal pick a repository object with main branch 1
       </div>
     </div>
     <div class="formSection">
-      <h3>File Path</h3>
+      <h3>File path</h3>
       <div data-nc="NcTextField" modelvalue="lib/settings/base.json" placeholder="e.g., lib/settings/config.json" disabled="false" label="Path in repository"></div>
       <p class="formHint">Path where the configuration file will be saved in the repository</p>
     </div>
     <div class="formSection">
-      <h3>Commit Message</h3>
+      <h3>Commit message</h3>
       <div data-nc="NcTextField" modelvalue="Update configuration: Base" placeholder="Update configuration: ..." disabled="false" label="Commit message"></div>
     </div>
     <div class="formActions">
@@ -1357,7 +1357,7 @@ exports[`configuration publish modal pick a repository without branches 1`] = `
         },
       ],
     ],
-    "html": "<div data-nc="NcDialog" name="publishConfiguration" title="Publish Configuration to GitHub" size="large" noclose="false">
+    "html": "<div data-nc="NcDialog" name="publishConfiguration" title="Publish configuration to GitHub" size="large" noclose="false">
   <!--v-if-->
   <!--v-if-->
   <div class="publishForm">
@@ -1378,12 +1378,12 @@ exports[`configuration publish modal pick a repository without branches 1`] = `
       </div>
     </div>
     <div class="formSection">
-      <h3>File Path</h3>
+      <h3>File path</h3>
       <div data-nc="NcTextField" modelvalue="lib/settings/base.json" placeholder="e.g., lib/settings/config.json" disabled="false" label="Path in repository"></div>
       <p class="formHint">Path where the configuration file will be saved in the repository</p>
     </div>
     <div class="formSection">
-      <h3>Commit Message</h3>
+      <h3>Commit message</h3>
       <div data-nc="NcTextField" modelvalue="Update configuration: Base" placeholder="Update configuration: ..." disabled="false" label="Commit message"></div>
     </div>
     <div class="formActions">
@@ -1447,7 +1447,7 @@ exports[`configuration publish modal pick a repository without branches 1`] = `
         },
       ],
     ],
-    "html": "<div data-nc="NcDialog" name="publishConfiguration" title="Publish Configuration to GitHub" size="large" noclose="false">
+    "html": "<div data-nc="NcDialog" name="publishConfiguration" title="Publish configuration to GitHub" size="large" noclose="false">
   <!--v-if-->
   <!--v-if-->
   <div class="publishForm">
@@ -1469,7 +1469,7 @@ exports[`configuration publish modal pick a repository without branches 1`] = `
     </div>
     <!--v-if-->
     <div class="formSection">
-      <h3>Commit Message</h3>
+      <h3>Commit message</h3>
       <div data-nc="NcTextField" modelvalue="Update configuration: Base" placeholder="Update configuration: ..." disabled="false" label="Commit message"></div>
     </div>
     <div class="formActions">
@@ -1540,7 +1540,7 @@ exports[`configuration publish modal publish 1`] = `
         },
       ],
     ],
-    "html": "<div data-nc="NcDialog" name="publishConfiguration" title="Publish Configuration to GitHub" size="large" noclose="false">
+    "html": "<div data-nc="NcDialog" name="publishConfiguration" title="Publish configuration to GitHub" size="large" noclose="false">
   <!--v-if-->
   <!--v-if-->
   <div class="publishForm">
@@ -1561,12 +1561,12 @@ exports[`configuration publish modal publish 1`] = `
       </div>
     </div>
     <div class="formSection">
-      <h3>File Path</h3>
+      <h3>File path</h3>
       <div data-nc="NcTextField" modelvalue="lib/settings/base.json" placeholder="e.g., lib/settings/config.json" disabled="false" label="Path in repository"></div>
       <p class="formHint">Path where the configuration file will be saved in the repository</p>
     </div>
     <div class="formSection">
-      <h3>Commit Message</h3>
+      <h3>Commit message</h3>
       <div data-nc="NcTextField" modelvalue="Update configuration: Base" placeholder="Update configuration: ..." disabled="false" label="Commit message"></div>
     </div>
     <div class="formActions">
@@ -1636,7 +1636,7 @@ exports[`configuration publish modal publish 1`] = `
         },
       ],
     ],
-    "html": "<div data-nc="NcDialog" name="publishConfiguration" title="Publish Configuration to GitHub" size="large" noclose="false">
+    "html": "<div data-nc="NcDialog" name="publishConfiguration" title="Publish configuration to GitHub" size="large" noclose="false">
   <!--v-if-->
   <!--v-if-->
   <div class="publishForm">
@@ -1657,12 +1657,12 @@ exports[`configuration publish modal publish 1`] = `
       </div>
     </div>
     <div class="formSection">
-      <h3>File Path</h3>
+      <h3>File path</h3>
       <div data-nc="NcTextField" modelvalue="lib/settings/base.json" placeholder="e.g., lib/settings/config.json" disabled="false" label="Path in repository"></div>
       <p class="formHint">Path where the configuration file will be saved in the repository</p>
     </div>
     <div class="formSection">
-      <h3>Commit Message</h3>
+      <h3>Commit message</h3>
       <div data-nc="NcTextField" modelvalue="Update configuration: Base" placeholder="Update configuration: ..." disabled="false" label="Commit message"></div>
     </div>
     <div class="formActions">
@@ -1732,7 +1732,7 @@ exports[`configuration publish modal publish 1`] = `
         },
       ],
     ],
-    "html": "<div data-nc="NcDialog" name="publishConfiguration" title="Publish Configuration to GitHub" size="large" noclose="false">
+    "html": "<div data-nc="NcDialog" name="publishConfiguration" title="Publish configuration to GitHub" size="large" noclose="false">
   <div data-nc="NcNoteCard" type="success">
     <p>Configuration published successfully! Commit: abcdef1</p>
   </div>
@@ -1755,12 +1755,12 @@ exports[`configuration publish modal publish 1`] = `
       </div>
     </div>
     <div class="formSection">
-      <h3>File Path</h3>
+      <h3>File path</h3>
       <div data-nc="NcTextField" modelvalue="lib/settings/base.json" placeholder="e.g., lib/settings/config.json" disabled="false" label="Path in repository"></div>
       <p class="formHint">Path where the configuration file will be saved in the repository</p>
     </div>
     <div class="formSection">
-      <h3>Commit Message</h3>
+      <h3>Commit message</h3>
       <div data-nc="NcTextField" modelvalue="Update configuration: Base" placeholder="Update configuration: ..." disabled="false" label="Commit message"></div>
     </div>
     <div class="formActions">
@@ -1830,7 +1830,7 @@ exports[`configuration publish modal publish 1`] = `
         },
       ],
     ],
-    "html": "<div data-nc="NcDialog" name="publishConfiguration" title="Publish Configuration to GitHub" size="large" noclose="false">
+    "html": "<div data-nc="NcDialog" name="publishConfiguration" title="Publish configuration to GitHub" size="large" noclose="false">
   <div data-nc="NcNoteCard" type="success">
     <p>Configuration published successfully! Commit: abcdef1</p>
   </div>
@@ -1853,12 +1853,12 @@ exports[`configuration publish modal publish 1`] = `
       </div>
     </div>
     <div class="formSection">
-      <h3>File Path</h3>
+      <h3>File path</h3>
       <div data-nc="NcTextField" modelvalue="lib/settings/base.json" placeholder="e.g., lib/settings/config.json" disabled="false" label="Path in repository"></div>
       <p class="formHint">Path where the configuration file will be saved in the repository</p>
     </div>
     <div class="formSection">
-      <h3>Commit Message</h3>
+      <h3>Commit message</h3>
       <div data-nc="NcTextField" modelvalue="Update configuration: Base" placeholder="Update configuration: ..." disabled="false" label="Commit message"></div>
     </div>
     <div class="formActions">
@@ -1933,7 +1933,7 @@ exports[`configuration publish modal publish fails 1`] = `
         },
       ],
     ],
-    "html": "<div data-nc="NcDialog" name="publishConfiguration" title="Publish Configuration to GitHub" size="large" noclose="false">
+    "html": "<div data-nc="NcDialog" name="publishConfiguration" title="Publish configuration to GitHub" size="large" noclose="false">
   <!--v-if-->
   <!--v-if-->
   <div class="publishForm">
@@ -1954,12 +1954,12 @@ exports[`configuration publish modal publish fails 1`] = `
       </div>
     </div>
     <div class="formSection">
-      <h3>File Path</h3>
+      <h3>File path</h3>
       <div data-nc="NcTextField" modelvalue="lib/settings/base.json" placeholder="e.g., lib/settings/config.json" disabled="false" label="Path in repository"></div>
       <p class="formHint">Path where the configuration file will be saved in the repository</p>
     </div>
     <div class="formSection">
-      <h3>Commit Message</h3>
+      <h3>Commit message</h3>
       <div data-nc="NcTextField" modelvalue="Update configuration: Base" placeholder="Update configuration: ..." disabled="false" label="Commit message"></div>
     </div>
     <div class="formActions">
@@ -2025,7 +2025,7 @@ exports[`configuration publish modal publish fails 1`] = `
         },
       ],
     ],
-    "html": "<div data-nc="NcDialog" name="publishConfiguration" title="Publish Configuration to GitHub" size="large" noclose="false">
+    "html": "<div data-nc="NcDialog" name="publishConfiguration" title="Publish configuration to GitHub" size="large" noclose="false">
   <!--v-if-->
   <!--v-if-->
   <div class="publishForm">
@@ -2046,12 +2046,12 @@ exports[`configuration publish modal publish fails 1`] = `
       </div>
     </div>
     <div class="formSection">
-      <h3>File Path</h3>
+      <h3>File path</h3>
       <div data-nc="NcTextField" modelvalue="lib/settings/base.json" placeholder="e.g., lib/settings/config.json" disabled="false" label="Path in repository"></div>
       <p class="formHint">Path where the configuration file will be saved in the repository</p>
     </div>
     <div class="formSection">
-      <h3>Commit Message</h3>
+      <h3>Commit message</h3>
       <div data-nc="NcTextField" modelvalue="Update configuration: Base" placeholder="Update configuration: ..." disabled="false" label="Commit message"></div>
     </div>
     <div class="formActions">
@@ -2117,7 +2117,7 @@ exports[`configuration publish modal publish fails 1`] = `
         },
       ],
     ],
-    "html": "<div data-nc="NcDialog" name="publishConfiguration" title="Publish Configuration to GitHub" size="large" noclose="false">
+    "html": "<div data-nc="NcDialog" name="publishConfiguration" title="Publish configuration to GitHub" size="large" noclose="false">
   <!--v-if-->
   <div data-nc="NcNoteCard" type="error">
     <p>push rejected</p>
@@ -2140,12 +2140,12 @@ exports[`configuration publish modal publish fails 1`] = `
       </div>
     </div>
     <div class="formSection">
-      <h3>File Path</h3>
+      <h3>File path</h3>
       <div data-nc="NcTextField" modelvalue="lib/settings/base.json" placeholder="e.g., lib/settings/config.json" disabled="false" label="Path in repository"></div>
       <p class="formHint">Path where the configuration file will be saved in the repository</p>
     </div>
     <div class="formSection">
-      <h3>Commit Message</h3>
+      <h3>Commit message</h3>
       <div data-nc="NcTextField" modelvalue="Update configuration: Base" placeholder="Update configuration: ..." disabled="false" label="Commit message"></div>
     </div>
     <div class="formActions">
@@ -2211,7 +2211,7 @@ exports[`configuration publish modal publish fails 1`] = `
         },
       ],
     ],
-    "html": "<div data-nc="NcDialog" name="publishConfiguration" title="Publish Configuration to GitHub" size="large" noclose="false">
+    "html": "<div data-nc="NcDialog" name="publishConfiguration" title="Publish configuration to GitHub" size="large" noclose="false">
   <!--v-if-->
   <div data-nc="NcNoteCard" type="error">
     <p>push rejected</p>
@@ -2234,12 +2234,12 @@ exports[`configuration publish modal publish fails 1`] = `
       </div>
     </div>
     <div class="formSection">
-      <h3>File Path</h3>
+      <h3>File path</h3>
       <div data-nc="NcTextField" modelvalue="lib/settings/base.json" placeholder="e.g., lib/settings/config.json" disabled="false" label="Path in repository"></div>
       <p class="formHint">Path where the configuration file will be saved in the repository</p>
     </div>
     <div class="formSection">
-      <h3>Commit Message</h3>
+      <h3>Commit message</h3>
       <div data-nc="NcTextField" modelvalue="Update configuration: Base" placeholder="Update configuration: ..." disabled="false" label="Commit message"></div>
     </div>
     <div class="formActions">
@@ -2310,7 +2310,7 @@ exports[`configuration publish modal publish fails without message 1`] = `
         },
       ],
     ],
-    "html": "<div data-nc="NcDialog" name="publishConfiguration" title="Publish Configuration to GitHub" size="large" noclose="false">
+    "html": "<div data-nc="NcDialog" name="publishConfiguration" title="Publish configuration to GitHub" size="large" noclose="false">
   <!--v-if-->
   <!--v-if-->
   <div class="publishForm">
@@ -2331,12 +2331,12 @@ exports[`configuration publish modal publish fails without message 1`] = `
       </div>
     </div>
     <div class="formSection">
-      <h3>File Path</h3>
+      <h3>File path</h3>
       <div data-nc="NcTextField" modelvalue="lib/settings/base.json" placeholder="e.g., lib/settings/config.json" disabled="false" label="Path in repository"></div>
       <p class="formHint">Path where the configuration file will be saved in the repository</p>
     </div>
     <div class="formSection">
-      <h3>Commit Message</h3>
+      <h3>Commit message</h3>
       <div data-nc="NcTextField" modelvalue="Update configuration: Base" placeholder="Update configuration: ..." disabled="false" label="Commit message"></div>
     </div>
     <div class="formActions">
@@ -2402,7 +2402,7 @@ exports[`configuration publish modal publish fails without message 1`] = `
         },
       ],
     ],
-    "html": "<div data-nc="NcDialog" name="publishConfiguration" title="Publish Configuration to GitHub" size="large" noclose="false">
+    "html": "<div data-nc="NcDialog" name="publishConfiguration" title="Publish configuration to GitHub" size="large" noclose="false">
   <!--v-if-->
   <!--v-if-->
   <div class="publishForm">
@@ -2423,12 +2423,12 @@ exports[`configuration publish modal publish fails without message 1`] = `
       </div>
     </div>
     <div class="formSection">
-      <h3>File Path</h3>
+      <h3>File path</h3>
       <div data-nc="NcTextField" modelvalue="lib/settings/base.json" placeholder="e.g., lib/settings/config.json" disabled="false" label="Path in repository"></div>
       <p class="formHint">Path where the configuration file will be saved in the repository</p>
     </div>
     <div class="formSection">
-      <h3>Commit Message</h3>
+      <h3>Commit message</h3>
       <div data-nc="NcTextField" modelvalue="Update configuration: Base" placeholder="Update configuration: ..." disabled="false" label="Commit message"></div>
     </div>
     <div class="formActions">
@@ -2494,7 +2494,7 @@ exports[`configuration publish modal publish fails without message 1`] = `
         },
       ],
     ],
-    "html": "<div data-nc="NcDialog" name="publishConfiguration" title="Publish Configuration to GitHub" size="large" noclose="false">
+    "html": "<div data-nc="NcDialog" name="publishConfiguration" title="Publish configuration to GitHub" size="large" noclose="false">
   <!--v-if-->
   <div data-nc="NcNoteCard" type="error">
     <p>Failed to publish configuration</p>
@@ -2517,12 +2517,12 @@ exports[`configuration publish modal publish fails without message 1`] = `
       </div>
     </div>
     <div class="formSection">
-      <h3>File Path</h3>
+      <h3>File path</h3>
       <div data-nc="NcTextField" modelvalue="lib/settings/base.json" placeholder="e.g., lib/settings/config.json" disabled="false" label="Path in repository"></div>
       <p class="formHint">Path where the configuration file will be saved in the repository</p>
     </div>
     <div class="formSection">
-      <h3>Commit Message</h3>
+      <h3>Commit message</h3>
       <div data-nc="NcTextField" modelvalue="Update configuration: Base" placeholder="Update configuration: ..." disabled="false" label="Commit message"></div>
     </div>
     <div class="formActions">
@@ -2588,7 +2588,7 @@ exports[`configuration publish modal publish fails without message 1`] = `
         },
       ],
     ],
-    "html": "<div data-nc="NcDialog" name="publishConfiguration" title="Publish Configuration to GitHub" size="large" noclose="false">
+    "html": "<div data-nc="NcDialog" name="publishConfiguration" title="Publish configuration to GitHub" size="large" noclose="false">
   <!--v-if-->
   <div data-nc="NcNoteCard" type="error">
     <p>Failed to publish configuration</p>
@@ -2611,12 +2611,12 @@ exports[`configuration publish modal publish fails without message 1`] = `
       </div>
     </div>
     <div class="formSection">
-      <h3>File Path</h3>
+      <h3>File path</h3>
       <div data-nc="NcTextField" modelvalue="lib/settings/base.json" placeholder="e.g., lib/settings/config.json" disabled="false" label="Path in repository"></div>
       <p class="formHint">Path where the configuration file will be saved in the repository</p>
     </div>
     <div class="formSection">
-      <h3>Commit Message</h3>
+      <h3>Commit message</h3>
       <div data-nc="NcTextField" modelvalue="Update configuration: Base" placeholder="Update configuration: ..." disabled="false" label="Commit message"></div>
     </div>
     <div class="formActions">
@@ -2687,7 +2687,7 @@ exports[`configuration publish modal publish with note and empty commit message 
         },
       ],
     ],
-    "html": "<div data-nc="NcDialog" name="publishConfiguration" title="Publish Configuration to GitHub" size="large" noclose="false">
+    "html": "<div data-nc="NcDialog" name="publishConfiguration" title="Publish configuration to GitHub" size="large" noclose="false">
   <!--v-if-->
   <!--v-if-->
   <div class="publishForm">
@@ -2708,12 +2708,12 @@ exports[`configuration publish modal publish with note and empty commit message 
       </div>
     </div>
     <div class="formSection">
-      <h3>File Path</h3>
+      <h3>File path</h3>
       <div data-nc="NcTextField" modelvalue="lib/settings/base.json" placeholder="e.g., lib/settings/config.json" disabled="false" label="Path in repository"></div>
       <p class="formHint">Path where the configuration file will be saved in the repository</p>
     </div>
     <div class="formSection">
-      <h3>Commit Message</h3>
+      <h3>Commit message</h3>
       <div data-nc="NcTextField" modelvalue="Update configuration: Base" placeholder="Update configuration: ..." disabled="false" label="Commit message"></div>
     </div>
     <div class="formActions">
@@ -2783,7 +2783,7 @@ exports[`configuration publish modal publish with note and empty commit message 
         },
       ],
     ],
-    "html": "<div data-nc="NcDialog" name="publishConfiguration" title="Publish Configuration to GitHub" size="large" noclose="false">
+    "html": "<div data-nc="NcDialog" name="publishConfiguration" title="Publish configuration to GitHub" size="large" noclose="false">
   <!--v-if-->
   <!--v-if-->
   <div class="publishForm">
@@ -2804,12 +2804,12 @@ exports[`configuration publish modal publish with note and empty commit message 
       </div>
     </div>
     <div class="formSection">
-      <h3>File Path</h3>
+      <h3>File path</h3>
       <div data-nc="NcTextField" modelvalue="lib/settings/base.json" placeholder="e.g., lib/settings/config.json" disabled="false" label="Path in repository"></div>
       <p class="formHint">Path where the configuration file will be saved in the repository</p>
     </div>
     <div class="formSection">
-      <h3>Commit Message</h3>
+      <h3>Commit message</h3>
       <div data-nc="NcTextField" modelvalue="Update configuration: Base" placeholder="Update configuration: ..." disabled="false" label="Commit message"></div>
     </div>
     <div class="formActions">
@@ -2879,7 +2879,7 @@ exports[`configuration publish modal publish with note and empty commit message 
         },
       ],
     ],
-    "html": "<div data-nc="NcDialog" name="publishConfiguration" title="Publish Configuration to GitHub" size="large" noclose="false">
+    "html": "<div data-nc="NcDialog" name="publishConfiguration" title="Publish configuration to GitHub" size="large" noclose="false">
   <div data-nc="NcNoteCard" type="success">
     <p>Configuration published successfully! Commit: abcdef1</p>
     <p></p>
@@ -2904,12 +2904,12 @@ exports[`configuration publish modal publish with note and empty commit message 
       </div>
     </div>
     <div class="formSection">
-      <h3>File Path</h3>
+      <h3>File path</h3>
       <div data-nc="NcTextField" modelvalue="lib/settings/base.json" placeholder="e.g., lib/settings/config.json" disabled="false" label="Path in repository"></div>
       <p class="formHint">Path where the configuration file will be saved in the repository</p>
     </div>
     <div class="formSection">
-      <h3>Commit Message</h3>
+      <h3>Commit message</h3>
       <div data-nc="NcTextField" modelvalue="" placeholder="Update configuration: ..." disabled="false" label="Commit message"></div>
     </div>
     <div class="formActions">
@@ -2981,7 +2981,7 @@ Indexed in an hour.",
         },
       ],
     ],
-    "html": "<div data-nc="NcDialog" name="publishConfiguration" title="Publish Configuration to GitHub" size="large" noclose="false">
+    "html": "<div data-nc="NcDialog" name="publishConfiguration" title="Publish configuration to GitHub" size="large" noclose="false">
   <div data-nc="NcNoteCard" type="success">
     <p>Configuration published successfully! Commit: abcdef1</p>
     <p></p>
@@ -3006,12 +3006,12 @@ Indexed in an hour.",
       </div>
     </div>
     <div class="formSection">
-      <h3>File Path</h3>
+      <h3>File path</h3>
       <div data-nc="NcTextField" modelvalue="lib/settings/base.json" placeholder="e.g., lib/settings/config.json" disabled="false" label="Path in repository"></div>
       <p class="formHint">Path where the configuration file will be saved in the repository</p>
     </div>
     <div class="formSection">
-      <h3>Commit Message</h3>
+      <h3>Commit message</h3>
       <div data-nc="NcTextField" modelvalue="" placeholder="Update configuration: ..." disabled="false" label="Commit message"></div>
     </div>
     <div class="formActions">
@@ -3077,7 +3077,7 @@ exports[`configuration publish modal publish without a path 1`] = `
         },
       ],
     ],
-    "html": "<div data-nc="NcDialog" name="publishConfiguration" title="Publish Configuration to GitHub" size="large" noclose="false">
+    "html": "<div data-nc="NcDialog" name="publishConfiguration" title="Publish configuration to GitHub" size="large" noclose="false">
   <!--v-if-->
   <!--v-if-->
   <div class="publishForm">
@@ -3098,12 +3098,12 @@ exports[`configuration publish modal publish without a path 1`] = `
       </div>
     </div>
     <div class="formSection">
-      <h3>File Path</h3>
+      <h3>File path</h3>
       <div data-nc="NcTextField" modelvalue="lib/settings/base.json" placeholder="e.g., lib/settings/config.json" disabled="false" label="Path in repository"></div>
       <p class="formHint">Path where the configuration file will be saved in the repository</p>
     </div>
     <div class="formSection">
-      <h3>Commit Message</h3>
+      <h3>Commit message</h3>
       <div data-nc="NcTextField" modelvalue="Update configuration: Base" placeholder="Update configuration: ..." disabled="false" label="Commit message"></div>
     </div>
     <div class="formActions">
@@ -3158,7 +3158,7 @@ exports[`configuration publish modal publish without a path 1`] = `
         },
       ],
     ],
-    "html": "<div data-nc="NcDialog" name="publishConfiguration" title="Publish Configuration to GitHub" size="large" noclose="false">
+    "html": "<div data-nc="NcDialog" name="publishConfiguration" title="Publish configuration to GitHub" size="large" noclose="false">
   <!--v-if-->
   <!--v-if-->
   <div class="publishForm">
@@ -3179,12 +3179,12 @@ exports[`configuration publish modal publish without a path 1`] = `
       </div>
     </div>
     <div class="formSection">
-      <h3>File Path</h3>
+      <h3>File path</h3>
       <div data-nc="NcTextField" modelvalue="lib/settings/base.json" placeholder="e.g., lib/settings/config.json" disabled="false" label="Path in repository"></div>
       <p class="formHint">Path where the configuration file will be saved in the repository</p>
     </div>
     <div class="formSection">
-      <h3>Commit Message</h3>
+      <h3>Commit message</h3>
       <div data-nc="NcTextField" modelvalue="Update configuration: Base" placeholder="Update configuration: ..." disabled="false" label="Commit message"></div>
     </div>
     <div class="formActions">
@@ -3239,7 +3239,7 @@ exports[`configuration publish modal publish without a path 1`] = `
         },
       ],
     ],
-    "html": "<div data-nc="NcDialog" name="publishConfiguration" title="Publish Configuration to GitHub" size="large" noclose="false">
+    "html": "<div data-nc="NcDialog" name="publishConfiguration" title="Publish configuration to GitHub" size="large" noclose="false">
   <!--v-if-->
   <!--v-if-->
   <div class="publishForm">
@@ -3260,12 +3260,12 @@ exports[`configuration publish modal publish without a path 1`] = `
       </div>
     </div>
     <div class="formSection">
-      <h3>File Path</h3>
+      <h3>File path</h3>
       <div data-nc="NcTextField" modelvalue="  " placeholder="e.g., lib/settings/config.json" disabled="false" label="Path in repository"></div>
       <p class="formHint">Path where the configuration file will be saved in the repository</p>
     </div>
     <div class="formSection">
-      <h3>Commit Message</h3>
+      <h3>Commit message</h3>
       <div data-nc="NcTextField" modelvalue="Update configuration: Base" placeholder="Update configuration: ..." disabled="false" label="Commit message"></div>
     </div>
     <div class="formActions">
@@ -3320,7 +3320,7 @@ exports[`configuration publish modal publish without a path 1`] = `
         },
       ],
     ],
-    "html": "<div data-nc="NcDialog" name="publishConfiguration" title="Publish Configuration to GitHub" size="large" noclose="false">
+    "html": "<div data-nc="NcDialog" name="publishConfiguration" title="Publish configuration to GitHub" size="large" noclose="false">
   <!--v-if-->
   <!--v-if-->
   <div class="publishForm">
@@ -3341,12 +3341,12 @@ exports[`configuration publish modal publish without a path 1`] = `
       </div>
     </div>
     <div class="formSection">
-      <h3>File Path</h3>
+      <h3>File path</h3>
       <div data-nc="NcTextField" modelvalue="  " placeholder="e.g., lib/settings/config.json" disabled="false" label="Path in repository"></div>
       <p class="formHint">Path where the configuration file will be saved in the repository</p>
     </div>
     <div class="formSection">
-      <h3>Commit Message</h3>
+      <h3>Commit message</h3>
       <div data-nc="NcTextField" modelvalue="Update configuration: Base" placeholder="Update configuration: ..." disabled="false" label="Commit message"></div>
     </div>
     <div class="formActions">
@@ -3388,7 +3388,7 @@ exports[`configuration publish modal repositories fail 1`] = `
         },
       ],
     ],
-    "html": "<div data-nc="NcDialog" name="publishConfiguration" title="Publish Configuration to GitHub" size="large" noclose="false">
+    "html": "<div data-nc="NcDialog" name="publishConfiguration" title="Publish configuration to GitHub" size="large" noclose="false">
   <!--v-if-->
   <div data-nc="NcNoteCard" type="error">
     <p>no token</p>
@@ -3456,7 +3456,7 @@ exports[`register publish modal branches fail 1`] = `
         },
       ],
     ],
-    "html": "<div data-nc="NcDialog" name="publishRegister" title="Publish Register OAS to GitHub" size="large" noclose="false">
+    "html": "<div data-nc="NcDialog" name="publishRegister" title="Publish register OAS to GitHub" size="large" noclose="false">
   <!--v-if-->
   <!--v-if-->
   <div class="publishForm">
@@ -3474,7 +3474,7 @@ exports[`register publish modal branches fail 1`] = `
     </div>
     <!--v-if-->
     <div class="formSection">
-      <h3>Commit Message</h3>
+      <h3>Commit message</h3>
       <div data-nc="NcTextField" modelvalue="Update register OAS: Parks" placeholder="Update register OAS: ..." disabled="false" label="Commit message"></div>
     </div>
     <div class="formActions">
@@ -3520,7 +3520,7 @@ exports[`register publish modal branches fail 1`] = `
         },
       ],
     ],
-    "html": "<div data-nc="NcDialog" name="publishRegister" title="Publish Register OAS to GitHub" size="large" noclose="false">
+    "html": "<div data-nc="NcDialog" name="publishRegister" title="Publish register OAS to GitHub" size="large" noclose="false">
   <!--v-if-->
   <div data-nc="NcNoteCard" type="error">
     <p>Failed to load branches</p>
@@ -3544,7 +3544,7 @@ exports[`register publish modal branches fail 1`] = `
     </div>
     <!--v-if-->
     <div class="formSection">
-      <h3>Commit Message</h3>
+      <h3>Commit message</h3>
       <div data-nc="NcTextField" modelvalue="Update register OAS: Parks" placeholder="Update register OAS: ..." disabled="false" label="Commit message"></div>
     </div>
     <div class="formActions">
@@ -3586,7 +3586,7 @@ exports[`register publish modal clear the repository 1`] = `
         },
       ],
     ],
-    "html": "<div data-nc="NcDialog" name="publishRegister" title="Publish Register OAS to GitHub" size="large" noclose="false">
+    "html": "<div data-nc="NcDialog" name="publishRegister" title="Publish register OAS to GitHub" size="large" noclose="false">
   <!--v-if-->
   <!--v-if-->
   <div class="publishForm">
@@ -3604,7 +3604,7 @@ exports[`register publish modal clear the repository 1`] = `
     </div>
     <!--v-if-->
     <div class="formSection">
-      <h3>Commit Message</h3>
+      <h3>Commit message</h3>
       <div data-nc="NcTextField" modelvalue="Update register OAS: Parks" placeholder="Update register OAS: ..." disabled="false" label="Commit message"></div>
     </div>
     <div class="formActions">
@@ -3641,7 +3641,7 @@ exports[`register publish modal clear the repository 1`] = `
         },
       ],
     ],
-    "html": "<div data-nc="NcDialog" name="publishRegister" title="Publish Register OAS to GitHub" size="large" noclose="false">
+    "html": "<div data-nc="NcDialog" name="publishRegister" title="Publish register OAS to GitHub" size="large" noclose="false">
   <!--v-if-->
   <!--v-if-->
   <div class="publishForm">
@@ -3659,7 +3659,7 @@ exports[`register publish modal clear the repository 1`] = `
     </div>
     <!--v-if-->
     <div class="formSection">
-      <h3>Commit Message</h3>
+      <h3>Commit message</h3>
       <div data-nc="NcTextField" modelvalue="Update register OAS: Parks" placeholder="Update register OAS: ..." disabled="false" label="Commit message"></div>
     </div>
     <div class="formActions">
@@ -3701,7 +3701,7 @@ exports[`register publish modal close 1`] = `
         },
       ],
     ],
-    "html": "<div data-nc="NcDialog" name="publishRegister" title="Publish Register OAS to GitHub" size="large" noclose="false">
+    "html": "<div data-nc="NcDialog" name="publishRegister" title="Publish register OAS to GitHub" size="large" noclose="false">
   <!--v-if-->
   <!--v-if-->
   <div class="publishForm">
@@ -3719,7 +3719,7 @@ exports[`register publish modal close 1`] = `
     </div>
     <!--v-if-->
     <div class="formSection">
-      <h3>Commit Message</h3>
+      <h3>Commit message</h3>
       <div data-nc="NcTextField" modelvalue="Update register OAS: Parks" placeholder="Update register OAS: ..." disabled="false" label="Commit message"></div>
     </div>
     <div class="formActions">
@@ -3760,7 +3760,7 @@ exports[`register publish modal close 1`] = `
         },
       ],
     ],
-    "html": "<div data-nc="NcDialog" name="publishRegister" title="Publish Register OAS to GitHub" size="large" noclose="false">
+    "html": "<div data-nc="NcDialog" name="publishRegister" title="Publish register OAS to GitHub" size="large" noclose="false">
   <!--v-if-->
   <!--v-if-->
   <div class="publishForm">
@@ -3778,7 +3778,7 @@ exports[`register publish modal close 1`] = `
     </div>
     <!--v-if-->
     <div class="formSection">
-      <h3>Commit Message</h3>
+      <h3>Commit message</h3>
       <div data-nc="NcTextField" modelvalue="Update register OAS: Parks" placeholder="Update register OAS: ..." disabled="false" label="Commit message"></div>
     </div>
     <div class="formActions">
@@ -3824,7 +3824,7 @@ exports[`register publish modal close while loading 1`] = `
         },
       ],
     ],
-    "html": "<div data-nc="NcDialog" name="publishRegister" title="Publish Register OAS to GitHub" size="large" noclose="false">
+    "html": "<div data-nc="NcDialog" name="publishRegister" title="Publish register OAS to GitHub" size="large" noclose="false">
   <!--v-if-->
   <!--v-if-->
   <div class="publishForm">
@@ -3842,7 +3842,7 @@ exports[`register publish modal close while loading 1`] = `
     </div>
     <!--v-if-->
     <div class="formSection">
-      <h3>Commit Message</h3>
+      <h3>Commit message</h3>
       <div data-nc="NcTextField" modelvalue="Update register OAS: Parks" placeholder="Update register OAS: ..." disabled="false" label="Commit message"></div>
     </div>
     <div class="formActions">
@@ -3879,7 +3879,7 @@ exports[`register publish modal close while loading 1`] = `
         },
       ],
     ],
-    "html": "<div data-nc="NcDialog" name="publishRegister" title="Publish Register OAS to GitHub" size="large" noclose="false">
+    "html": "<div data-nc="NcDialog" name="publishRegister" title="Publish register OAS to GitHub" size="large" noclose="false">
   <!--v-if-->
   <!--v-if-->
   <div class="publishForm">
@@ -3897,7 +3897,7 @@ exports[`register publish modal close while loading 1`] = `
     </div>
     <!--v-if-->
     <div class="formSection">
-      <h3>Commit Message</h3>
+      <h3>Commit message</h3>
       <div data-nc="NcTextField" modelvalue="Update register OAS: Parks" placeholder="Update register OAS: ..." disabled="false" label="Commit message"></div>
     </div>
     <div class="formActions">
@@ -3961,7 +3961,7 @@ exports[`register publish modal item published to an unknown repo 1`] = `
         },
       ],
     ],
-    "html": "<div data-nc="NcDialog" name="publishRegister" title="Publish Register OAS to GitHub" size="large" noclose="false">
+    "html": "<div data-nc="NcDialog" name="publishRegister" title="Publish register OAS to GitHub" size="large" noclose="false">
   <!--v-if-->
   <!--v-if-->
   <div class="publishForm">
@@ -3979,7 +3979,7 @@ exports[`register publish modal item published to an unknown repo 1`] = `
     </div>
     <!--v-if-->
     <div class="formSection">
-      <h3>Commit Message</h3>
+      <h3>Commit message</h3>
       <div data-nc="NcTextField" modelvalue="Update register OAS: Gone" placeholder="Update register OAS: ..." disabled="false" label="Commit message"></div>
     </div>
     <div class="formActions">
@@ -4021,7 +4021,7 @@ exports[`register publish modal item without slug or published repo 1`] = `
         },
       ],
     ],
-    "html": "<div data-nc="NcDialog" name="publishRegister" title="Publish Register OAS to GitHub" size="large" noclose="false">
+    "html": "<div data-nc="NcDialog" name="publishRegister" title="Publish register OAS to GitHub" size="large" noclose="false">
   <!--v-if-->
   <!--v-if-->
   <div class="publishForm">
@@ -4078,7 +4078,7 @@ exports[`register publish modal no item 1`] = `
         },
       ],
     ],
-    "html": "<div data-nc="NcDialog" name="publishRegister" title="Publish Register OAS to GitHub" size="large" noclose="false">
+    "html": "<div data-nc="NcDialog" name="publishRegister" title="Publish register OAS to GitHub" size="large" noclose="false">
   <!--v-if-->
   <!--v-if-->
   <!--v-if-->
@@ -4114,7 +4114,7 @@ exports[`register publish modal opens and loads repositories 1`] = `
         },
       ],
     ],
-    "html": "<div data-nc="NcDialog" name="publishRegister" title="Publish Register OAS to GitHub" size="large" noclose="false">
+    "html": "<div data-nc="NcDialog" name="publishRegister" title="Publish register OAS to GitHub" size="large" noclose="false">
   <!--v-if-->
   <!--v-if-->
   <div class="publishForm">
@@ -4132,7 +4132,7 @@ exports[`register publish modal opens and loads repositories 1`] = `
     </div>
     <!--v-if-->
     <div class="formSection">
-      <h3>Commit Message</h3>
+      <h3>Commit message</h3>
       <div data-nc="NcTextField" modelvalue="Update register OAS: Parks" placeholder="Update register OAS: ..." disabled="false" label="Commit message"></div>
     </div>
     <div class="formActions">
@@ -4183,7 +4183,7 @@ exports[`register publish modal pick a repository 1`] = `
         },
       ],
     ],
-    "html": "<div data-nc="NcDialog" name="publishRegister" title="Publish Register OAS to GitHub" size="large" noclose="false">
+    "html": "<div data-nc="NcDialog" name="publishRegister" title="Publish register OAS to GitHub" size="large" noclose="false">
   <!--v-if-->
   <!--v-if-->
   <div class="publishForm">
@@ -4201,7 +4201,7 @@ exports[`register publish modal pick a repository 1`] = `
     </div>
     <!--v-if-->
     <div class="formSection">
-      <h3>Commit Message</h3>
+      <h3>Commit message</h3>
       <div data-nc="NcTextField" modelvalue="Update register OAS: Parks" placeholder="Update register OAS: ..." disabled="false" label="Commit message"></div>
     </div>
     <div class="formActions">
@@ -4247,7 +4247,7 @@ exports[`register publish modal pick a repository 1`] = `
         },
       ],
     ],
-    "html": "<div data-nc="NcDialog" name="publishRegister" title="Publish Register OAS to GitHub" size="large" noclose="false">
+    "html": "<div data-nc="NcDialog" name="publishRegister" title="Publish register OAS to GitHub" size="large" noclose="false">
   <!--v-if-->
   <!--v-if-->
   <div class="publishForm">
@@ -4268,12 +4268,12 @@ exports[`register publish modal pick a repository 1`] = `
       </div>
     </div>
     <div class="formSection">
-      <h3>File Path</h3>
+      <h3>File path</h3>
       <div data-nc="NcTextField" modelvalue="parks_openregister.json" placeholder="e.g., lib/settings/register.json" disabled="false" label="Path in repository"></div>
       <p class="formHint">Path where the register OAS file will be saved in the repository</p>
     </div>
     <div class="formSection">
-      <h3>Commit Message</h3>
+      <h3>Commit message</h3>
       <div data-nc="NcTextField" modelvalue="Update register OAS: Parks" placeholder="Update register OAS: ..." disabled="false" label="Commit message"></div>
     </div>
     <div class="formActions">
@@ -4324,7 +4324,7 @@ exports[`register publish modal pick a repository object with main branch 1`] = 
         },
       ],
     ],
-    "html": "<div data-nc="NcDialog" name="publishRegister" title="Publish Register OAS to GitHub" size="large" noclose="false">
+    "html": "<div data-nc="NcDialog" name="publishRegister" title="Publish register OAS to GitHub" size="large" noclose="false">
   <!--v-if-->
   <!--v-if-->
   <div class="publishForm">
@@ -4342,7 +4342,7 @@ exports[`register publish modal pick a repository object with main branch 1`] = 
     </div>
     <!--v-if-->
     <div class="formSection">
-      <h3>Commit Message</h3>
+      <h3>Commit message</h3>
       <div data-nc="NcTextField" modelvalue="Update register OAS: Parks" placeholder="Update register OAS: ..." disabled="false" label="Commit message"></div>
     </div>
     <div class="formActions">
@@ -4388,7 +4388,7 @@ exports[`register publish modal pick a repository object with main branch 1`] = 
         },
       ],
     ],
-    "html": "<div data-nc="NcDialog" name="publishRegister" title="Publish Register OAS to GitHub" size="large" noclose="false">
+    "html": "<div data-nc="NcDialog" name="publishRegister" title="Publish register OAS to GitHub" size="large" noclose="false">
   <!--v-if-->
   <!--v-if-->
   <div class="publishForm">
@@ -4409,12 +4409,12 @@ exports[`register publish modal pick a repository object with main branch 1`] = 
       </div>
     </div>
     <div class="formSection">
-      <h3>File Path</h3>
+      <h3>File path</h3>
       <div data-nc="NcTextField" modelvalue="parks_openregister.json" placeholder="e.g., lib/settings/register.json" disabled="false" label="Path in repository"></div>
       <p class="formHint">Path where the register OAS file will be saved in the repository</p>
     </div>
     <div class="formSection">
-      <h3>Commit Message</h3>
+      <h3>Commit message</h3>
       <div data-nc="NcTextField" modelvalue="Update register OAS: Parks" placeholder="Update register OAS: ..." disabled="false" label="Commit message"></div>
     </div>
     <div class="formActions">
@@ -4467,7 +4467,7 @@ exports[`register publish modal pick a repository without branches 1`] = `
         },
       ],
     ],
-    "html": "<div data-nc="NcDialog" name="publishRegister" title="Publish Register OAS to GitHub" size="large" noclose="false">
+    "html": "<div data-nc="NcDialog" name="publishRegister" title="Publish register OAS to GitHub" size="large" noclose="false">
   <!--v-if-->
   <!--v-if-->
   <div class="publishForm">
@@ -4485,7 +4485,7 @@ exports[`register publish modal pick a repository without branches 1`] = `
     </div>
     <!--v-if-->
     <div class="formSection">
-      <h3>Commit Message</h3>
+      <h3>Commit message</h3>
       <div data-nc="NcTextField" modelvalue="Update register OAS: Parks" placeholder="Update register OAS: ..." disabled="false" label="Commit message"></div>
     </div>
     <div class="formActions">
@@ -4531,7 +4531,7 @@ exports[`register publish modal pick a repository without branches 1`] = `
         },
       ],
     ],
-    "html": "<div data-nc="NcDialog" name="publishRegister" title="Publish Register OAS to GitHub" size="large" noclose="false">
+    "html": "<div data-nc="NcDialog" name="publishRegister" title="Publish register OAS to GitHub" size="large" noclose="false">
   <!--v-if-->
   <!--v-if-->
   <div class="publishForm">
@@ -4553,7 +4553,7 @@ exports[`register publish modal pick a repository without branches 1`] = `
     </div>
     <!--v-if-->
     <div class="formSection">
-      <h3>Commit Message</h3>
+      <h3>Commit message</h3>
       <div data-nc="NcTextField" modelvalue="Update register OAS: Parks" placeholder="Update register OAS: ..." disabled="false" label="Commit message"></div>
     </div>
     <div class="formActions">
@@ -4615,7 +4615,7 @@ exports[`register publish modal publish 1`] = `
         },
       ],
     ],
-    "html": "<div data-nc="NcDialog" name="publishRegister" title="Publish Register OAS to GitHub" size="large" noclose="false">
+    "html": "<div data-nc="NcDialog" name="publishRegister" title="Publish register OAS to GitHub" size="large" noclose="false">
   <!--v-if-->
   <!--v-if-->
   <div class="publishForm">
@@ -4633,7 +4633,7 @@ exports[`register publish modal publish 1`] = `
     </div>
     <!--v-if-->
     <div class="formSection">
-      <h3>Commit Message</h3>
+      <h3>Commit message</h3>
       <div data-nc="NcTextField" modelvalue="Update register OAS: Parks" placeholder="Update register OAS: ..." disabled="false" label="Commit message"></div>
     </div>
     <div class="formActions">
@@ -4694,7 +4694,7 @@ exports[`register publish modal publish 1`] = `
         },
       ],
     ],
-    "html": "<div data-nc="NcDialog" name="publishRegister" title="Publish Register OAS to GitHub" size="large" noclose="false">
+    "html": "<div data-nc="NcDialog" name="publishRegister" title="Publish register OAS to GitHub" size="large" noclose="false">
   <!--v-if-->
   <!--v-if-->
   <div class="publishForm">
@@ -4715,12 +4715,12 @@ exports[`register publish modal publish 1`] = `
       </div>
     </div>
     <div class="formSection">
-      <h3>File Path</h3>
+      <h3>File path</h3>
       <div data-nc="NcTextField" modelvalue="parks_openregister.json" placeholder="e.g., lib/settings/register.json" disabled="false" label="Path in repository"></div>
       <p class="formHint">Path where the register OAS file will be saved in the repository</p>
     </div>
     <div class="formSection">
-      <h3>Commit Message</h3>
+      <h3>Commit message</h3>
       <div data-nc="NcTextField" modelvalue="Update register OAS: Parks" placeholder="Update register OAS: ..." disabled="false" label="Commit message"></div>
     </div>
     <div class="formActions">
@@ -4781,7 +4781,7 @@ exports[`register publish modal publish 1`] = `
         },
       ],
     ],
-    "html": "<div data-nc="NcDialog" name="publishRegister" title="Publish Register OAS to GitHub" size="large" noclose="false">
+    "html": "<div data-nc="NcDialog" name="publishRegister" title="Publish register OAS to GitHub" size="large" noclose="false">
   <div data-nc="NcNoteCard" type="success">
     <p>Register OAS published successfully! Commit: abcdef1</p>
   </div>
@@ -4804,12 +4804,12 @@ exports[`register publish modal publish 1`] = `
       </div>
     </div>
     <div class="formSection">
-      <h3>File Path</h3>
+      <h3>File path</h3>
       <div data-nc="NcTextField" modelvalue="parks_openregister.json" placeholder="e.g., lib/settings/register.json" disabled="false" label="Path in repository"></div>
       <p class="formHint">Path where the register OAS file will be saved in the repository</p>
     </div>
     <div class="formSection">
-      <h3>Commit Message</h3>
+      <h3>Commit message</h3>
       <div data-nc="NcTextField" modelvalue="Update register OAS: Parks" placeholder="Update register OAS: ..." disabled="false" label="Commit message"></div>
     </div>
     <div class="formActions">
@@ -4870,7 +4870,7 @@ exports[`register publish modal publish 1`] = `
         },
       ],
     ],
-    "html": "<div data-nc="NcDialog" name="publishRegister" title="Publish Register OAS to GitHub" size="large" noclose="false">
+    "html": "<div data-nc="NcDialog" name="publishRegister" title="Publish register OAS to GitHub" size="large" noclose="false">
   <div data-nc="NcNoteCard" type="success">
     <p>Register OAS published successfully! Commit: abcdef1</p>
   </div>
@@ -4893,12 +4893,12 @@ exports[`register publish modal publish 1`] = `
       </div>
     </div>
     <div class="formSection">
-      <h3>File Path</h3>
+      <h3>File path</h3>
       <div data-nc="NcTextField" modelvalue="parks_openregister.json" placeholder="e.g., lib/settings/register.json" disabled="false" label="Path in repository"></div>
       <p class="formHint">Path where the register OAS file will be saved in the repository</p>
     </div>
     <div class="formSection">
-      <h3>Commit Message</h3>
+      <h3>Commit message</h3>
       <div data-nc="NcTextField" modelvalue="Update register OAS: Parks" placeholder="Update register OAS: ..." disabled="false" label="Commit message"></div>
     </div>
     <div class="formActions">
@@ -4964,7 +4964,7 @@ exports[`register publish modal publish fails 1`] = `
         },
       ],
     ],
-    "html": "<div data-nc="NcDialog" name="publishRegister" title="Publish Register OAS to GitHub" size="large" noclose="false">
+    "html": "<div data-nc="NcDialog" name="publishRegister" title="Publish register OAS to GitHub" size="large" noclose="false">
   <!--v-if-->
   <!--v-if-->
   <div class="publishForm">
@@ -4982,7 +4982,7 @@ exports[`register publish modal publish fails 1`] = `
     </div>
     <!--v-if-->
     <div class="formSection">
-      <h3>Commit Message</h3>
+      <h3>Commit message</h3>
       <div data-nc="NcTextField" modelvalue="Update register OAS: Parks" placeholder="Update register OAS: ..." disabled="false" label="Commit message"></div>
     </div>
     <div class="formActions">
@@ -5039,7 +5039,7 @@ exports[`register publish modal publish fails 1`] = `
         },
       ],
     ],
-    "html": "<div data-nc="NcDialog" name="publishRegister" title="Publish Register OAS to GitHub" size="large" noclose="false">
+    "html": "<div data-nc="NcDialog" name="publishRegister" title="Publish register OAS to GitHub" size="large" noclose="false">
   <!--v-if-->
   <!--v-if-->
   <div class="publishForm">
@@ -5060,12 +5060,12 @@ exports[`register publish modal publish fails 1`] = `
       </div>
     </div>
     <div class="formSection">
-      <h3>File Path</h3>
+      <h3>File path</h3>
       <div data-nc="NcTextField" modelvalue="parks_openregister.json" placeholder="e.g., lib/settings/register.json" disabled="false" label="Path in repository"></div>
       <p class="formHint">Path where the register OAS file will be saved in the repository</p>
     </div>
     <div class="formSection">
-      <h3>Commit Message</h3>
+      <h3>Commit message</h3>
       <div data-nc="NcTextField" modelvalue="Update register OAS: Parks" placeholder="Update register OAS: ..." disabled="false" label="Commit message"></div>
     </div>
     <div class="formActions">
@@ -5122,7 +5122,7 @@ exports[`register publish modal publish fails 1`] = `
         },
       ],
     ],
-    "html": "<div data-nc="NcDialog" name="publishRegister" title="Publish Register OAS to GitHub" size="large" noclose="false">
+    "html": "<div data-nc="NcDialog" name="publishRegister" title="Publish register OAS to GitHub" size="large" noclose="false">
   <!--v-if-->
   <div data-nc="NcNoteCard" type="error">
     <p>push rejected</p>
@@ -5145,12 +5145,12 @@ exports[`register publish modal publish fails 1`] = `
       </div>
     </div>
     <div class="formSection">
-      <h3>File Path</h3>
+      <h3>File path</h3>
       <div data-nc="NcTextField" modelvalue="parks_openregister.json" placeholder="e.g., lib/settings/register.json" disabled="false" label="Path in repository"></div>
       <p class="formHint">Path where the register OAS file will be saved in the repository</p>
     </div>
     <div class="formSection">
-      <h3>Commit Message</h3>
+      <h3>Commit message</h3>
       <div data-nc="NcTextField" modelvalue="Update register OAS: Parks" placeholder="Update register OAS: ..." disabled="false" label="Commit message"></div>
     </div>
     <div class="formActions">
@@ -5207,7 +5207,7 @@ exports[`register publish modal publish fails 1`] = `
         },
       ],
     ],
-    "html": "<div data-nc="NcDialog" name="publishRegister" title="Publish Register OAS to GitHub" size="large" noclose="false">
+    "html": "<div data-nc="NcDialog" name="publishRegister" title="Publish register OAS to GitHub" size="large" noclose="false">
   <!--v-if-->
   <div data-nc="NcNoteCard" type="error">
     <p>push rejected</p>
@@ -5230,12 +5230,12 @@ exports[`register publish modal publish fails 1`] = `
       </div>
     </div>
     <div class="formSection">
-      <h3>File Path</h3>
+      <h3>File path</h3>
       <div data-nc="NcTextField" modelvalue="parks_openregister.json" placeholder="e.g., lib/settings/register.json" disabled="false" label="Path in repository"></div>
       <p class="formHint">Path where the register OAS file will be saved in the repository</p>
     </div>
     <div class="formSection">
-      <h3>Commit Message</h3>
+      <h3>Commit message</h3>
       <div data-nc="NcTextField" modelvalue="Update register OAS: Parks" placeholder="Update register OAS: ..." disabled="false" label="Commit message"></div>
     </div>
     <div class="formActions">
@@ -5297,7 +5297,7 @@ exports[`register publish modal publish fails without message 1`] = `
         },
       ],
     ],
-    "html": "<div data-nc="NcDialog" name="publishRegister" title="Publish Register OAS to GitHub" size="large" noclose="false">
+    "html": "<div data-nc="NcDialog" name="publishRegister" title="Publish register OAS to GitHub" size="large" noclose="false">
   <!--v-if-->
   <!--v-if-->
   <div class="publishForm">
@@ -5315,7 +5315,7 @@ exports[`register publish modal publish fails without message 1`] = `
     </div>
     <!--v-if-->
     <div class="formSection">
-      <h3>Commit Message</h3>
+      <h3>Commit message</h3>
       <div data-nc="NcTextField" modelvalue="Update register OAS: Parks" placeholder="Update register OAS: ..." disabled="false" label="Commit message"></div>
     </div>
     <div class="formActions">
@@ -5372,7 +5372,7 @@ exports[`register publish modal publish fails without message 1`] = `
         },
       ],
     ],
-    "html": "<div data-nc="NcDialog" name="publishRegister" title="Publish Register OAS to GitHub" size="large" noclose="false">
+    "html": "<div data-nc="NcDialog" name="publishRegister" title="Publish register OAS to GitHub" size="large" noclose="false">
   <!--v-if-->
   <!--v-if-->
   <div class="publishForm">
@@ -5393,12 +5393,12 @@ exports[`register publish modal publish fails without message 1`] = `
       </div>
     </div>
     <div class="formSection">
-      <h3>File Path</h3>
+      <h3>File path</h3>
       <div data-nc="NcTextField" modelvalue="parks_openregister.json" placeholder="e.g., lib/settings/register.json" disabled="false" label="Path in repository"></div>
       <p class="formHint">Path where the register OAS file will be saved in the repository</p>
     </div>
     <div class="formSection">
-      <h3>Commit Message</h3>
+      <h3>Commit message</h3>
       <div data-nc="NcTextField" modelvalue="Update register OAS: Parks" placeholder="Update register OAS: ..." disabled="false" label="Commit message"></div>
     </div>
     <div class="formActions">
@@ -5455,7 +5455,7 @@ exports[`register publish modal publish fails without message 1`] = `
         },
       ],
     ],
-    "html": "<div data-nc="NcDialog" name="publishRegister" title="Publish Register OAS to GitHub" size="large" noclose="false">
+    "html": "<div data-nc="NcDialog" name="publishRegister" title="Publish register OAS to GitHub" size="large" noclose="false">
   <!--v-if-->
   <div data-nc="NcNoteCard" type="error">
     <p>Failed to publish register OAS</p>
@@ -5478,12 +5478,12 @@ exports[`register publish modal publish fails without message 1`] = `
       </div>
     </div>
     <div class="formSection">
-      <h3>File Path</h3>
+      <h3>File path</h3>
       <div data-nc="NcTextField" modelvalue="parks_openregister.json" placeholder="e.g., lib/settings/register.json" disabled="false" label="Path in repository"></div>
       <p class="formHint">Path where the register OAS file will be saved in the repository</p>
     </div>
     <div class="formSection">
-      <h3>Commit Message</h3>
+      <h3>Commit message</h3>
       <div data-nc="NcTextField" modelvalue="Update register OAS: Parks" placeholder="Update register OAS: ..." disabled="false" label="Commit message"></div>
     </div>
     <div class="formActions">
@@ -5540,7 +5540,7 @@ exports[`register publish modal publish fails without message 1`] = `
         },
       ],
     ],
-    "html": "<div data-nc="NcDialog" name="publishRegister" title="Publish Register OAS to GitHub" size="large" noclose="false">
+    "html": "<div data-nc="NcDialog" name="publishRegister" title="Publish register OAS to GitHub" size="large" noclose="false">
   <!--v-if-->
   <div data-nc="NcNoteCard" type="error">
     <p>Failed to publish register OAS</p>
@@ -5563,12 +5563,12 @@ exports[`register publish modal publish fails without message 1`] = `
       </div>
     </div>
     <div class="formSection">
-      <h3>File Path</h3>
+      <h3>File path</h3>
       <div data-nc="NcTextField" modelvalue="parks_openregister.json" placeholder="e.g., lib/settings/register.json" disabled="false" label="Path in repository"></div>
       <p class="formHint">Path where the register OAS file will be saved in the repository</p>
     </div>
     <div class="formSection">
-      <h3>Commit Message</h3>
+      <h3>Commit message</h3>
       <div data-nc="NcTextField" modelvalue="Update register OAS: Parks" placeholder="Update register OAS: ..." disabled="false" label="Commit message"></div>
     </div>
     <div class="formActions">
@@ -5630,7 +5630,7 @@ exports[`register publish modal publish with note and empty commit message 1`] =
         },
       ],
     ],
-    "html": "<div data-nc="NcDialog" name="publishRegister" title="Publish Register OAS to GitHub" size="large" noclose="false">
+    "html": "<div data-nc="NcDialog" name="publishRegister" title="Publish register OAS to GitHub" size="large" noclose="false">
   <!--v-if-->
   <!--v-if-->
   <div class="publishForm">
@@ -5648,7 +5648,7 @@ exports[`register publish modal publish with note and empty commit message 1`] =
     </div>
     <!--v-if-->
     <div class="formSection">
-      <h3>Commit Message</h3>
+      <h3>Commit message</h3>
       <div data-nc="NcTextField" modelvalue="Update register OAS: Parks" placeholder="Update register OAS: ..." disabled="false" label="Commit message"></div>
     </div>
     <div class="formActions">
@@ -5709,7 +5709,7 @@ exports[`register publish modal publish with note and empty commit message 1`] =
         },
       ],
     ],
-    "html": "<div data-nc="NcDialog" name="publishRegister" title="Publish Register OAS to GitHub" size="large" noclose="false">
+    "html": "<div data-nc="NcDialog" name="publishRegister" title="Publish register OAS to GitHub" size="large" noclose="false">
   <!--v-if-->
   <!--v-if-->
   <div class="publishForm">
@@ -5730,12 +5730,12 @@ exports[`register publish modal publish with note and empty commit message 1`] =
       </div>
     </div>
     <div class="formSection">
-      <h3>File Path</h3>
+      <h3>File path</h3>
       <div data-nc="NcTextField" modelvalue="parks_openregister.json" placeholder="e.g., lib/settings/register.json" disabled="false" label="Path in repository"></div>
       <p class="formHint">Path where the register OAS file will be saved in the repository</p>
     </div>
     <div class="formSection">
-      <h3>Commit Message</h3>
+      <h3>Commit message</h3>
       <div data-nc="NcTextField" modelvalue="Update register OAS: Parks" placeholder="Update register OAS: ..." disabled="false" label="Commit message"></div>
     </div>
     <div class="formActions">
@@ -5796,7 +5796,7 @@ exports[`register publish modal publish with note and empty commit message 1`] =
         },
       ],
     ],
-    "html": "<div data-nc="NcDialog" name="publishRegister" title="Publish Register OAS to GitHub" size="large" noclose="false">
+    "html": "<div data-nc="NcDialog" name="publishRegister" title="Publish register OAS to GitHub" size="large" noclose="false">
   <div data-nc="NcNoteCard" type="success">
     <p>Register OAS published successfully! Commit: abcdef1</p>
     <p></p>
@@ -5821,12 +5821,12 @@ exports[`register publish modal publish with note and empty commit message 1`] =
       </div>
     </div>
     <div class="formSection">
-      <h3>File Path</h3>
+      <h3>File path</h3>
       <div data-nc="NcTextField" modelvalue="parks_openregister.json" placeholder="e.g., lib/settings/register.json" disabled="false" label="Path in repository"></div>
       <p class="formHint">Path where the register OAS file will be saved in the repository</p>
     </div>
     <div class="formSection">
-      <h3>Commit Message</h3>
+      <h3>Commit message</h3>
       <div data-nc="NcTextField" modelvalue="" placeholder="Update register OAS: ..." disabled="false" label="Commit message"></div>
     </div>
     <div class="formActions">
@@ -5889,7 +5889,7 @@ Indexed in an hour.",
         },
       ],
     ],
-    "html": "<div data-nc="NcDialog" name="publishRegister" title="Publish Register OAS to GitHub" size="large" noclose="false">
+    "html": "<div data-nc="NcDialog" name="publishRegister" title="Publish register OAS to GitHub" size="large" noclose="false">
   <div data-nc="NcNoteCard" type="success">
     <p>Register OAS published successfully! Commit: abcdef1</p>
     <p></p>
@@ -5914,12 +5914,12 @@ Indexed in an hour.",
       </div>
     </div>
     <div class="formSection">
-      <h3>File Path</h3>
+      <h3>File path</h3>
       <div data-nc="NcTextField" modelvalue="parks_openregister.json" placeholder="e.g., lib/settings/register.json" disabled="false" label="Path in repository"></div>
       <p class="formHint">Path where the register OAS file will be saved in the repository</p>
     </div>
     <div class="formSection">
-      <h3>Commit Message</h3>
+      <h3>Commit message</h3>
       <div data-nc="NcTextField" modelvalue="" placeholder="Update register OAS: ..." disabled="false" label="Commit message"></div>
     </div>
     <div class="formActions">
@@ -5976,7 +5976,7 @@ exports[`register publish modal publish without a path 1`] = `
         },
       ],
     ],
-    "html": "<div data-nc="NcDialog" name="publishRegister" title="Publish Register OAS to GitHub" size="large" noclose="false">
+    "html": "<div data-nc="NcDialog" name="publishRegister" title="Publish register OAS to GitHub" size="large" noclose="false">
   <!--v-if-->
   <!--v-if-->
   <div class="publishForm">
@@ -5994,7 +5994,7 @@ exports[`register publish modal publish without a path 1`] = `
     </div>
     <!--v-if-->
     <div class="formSection">
-      <h3>Commit Message</h3>
+      <h3>Commit message</h3>
       <div data-nc="NcTextField" modelvalue="Update register OAS: Parks" placeholder="Update register OAS: ..." disabled="false" label="Commit message"></div>
     </div>
     <div class="formActions">
@@ -6040,7 +6040,7 @@ exports[`register publish modal publish without a path 1`] = `
         },
       ],
     ],
-    "html": "<div data-nc="NcDialog" name="publishRegister" title="Publish Register OAS to GitHub" size="large" noclose="false">
+    "html": "<div data-nc="NcDialog" name="publishRegister" title="Publish register OAS to GitHub" size="large" noclose="false">
   <!--v-if-->
   <!--v-if-->
   <div class="publishForm">
@@ -6061,12 +6061,12 @@ exports[`register publish modal publish without a path 1`] = `
       </div>
     </div>
     <div class="formSection">
-      <h3>File Path</h3>
+      <h3>File path</h3>
       <div data-nc="NcTextField" modelvalue="parks_openregister.json" placeholder="e.g., lib/settings/register.json" disabled="false" label="Path in repository"></div>
       <p class="formHint">Path where the register OAS file will be saved in the repository</p>
     </div>
     <div class="formSection">
-      <h3>Commit Message</h3>
+      <h3>Commit message</h3>
       <div data-nc="NcTextField" modelvalue="Update register OAS: Parks" placeholder="Update register OAS: ..." disabled="false" label="Commit message"></div>
     </div>
     <div class="formActions">
@@ -6112,7 +6112,7 @@ exports[`register publish modal publish without a path 1`] = `
         },
       ],
     ],
-    "html": "<div data-nc="NcDialog" name="publishRegister" title="Publish Register OAS to GitHub" size="large" noclose="false">
+    "html": "<div data-nc="NcDialog" name="publishRegister" title="Publish register OAS to GitHub" size="large" noclose="false">
   <!--v-if-->
   <!--v-if-->
   <div class="publishForm">
@@ -6133,12 +6133,12 @@ exports[`register publish modal publish without a path 1`] = `
       </div>
     </div>
     <div class="formSection">
-      <h3>File Path</h3>
+      <h3>File path</h3>
       <div data-nc="NcTextField" modelvalue="  " placeholder="e.g., lib/settings/register.json" disabled="false" label="Path in repository"></div>
       <p class="formHint">Path where the register OAS file will be saved in the repository</p>
     </div>
     <div class="formSection">
-      <h3>Commit Message</h3>
+      <h3>Commit message</h3>
       <div data-nc="NcTextField" modelvalue="Update register OAS: Parks" placeholder="Update register OAS: ..." disabled="false" label="Commit message"></div>
     </div>
     <div class="formActions">
@@ -6184,7 +6184,7 @@ exports[`register publish modal publish without a path 1`] = `
         },
       ],
     ],
-    "html": "<div data-nc="NcDialog" name="publishRegister" title="Publish Register OAS to GitHub" size="large" noclose="false">
+    "html": "<div data-nc="NcDialog" name="publishRegister" title="Publish register OAS to GitHub" size="large" noclose="false">
   <!--v-if-->
   <!--v-if-->
   <div class="publishForm">
@@ -6205,12 +6205,12 @@ exports[`register publish modal publish without a path 1`] = `
       </div>
     </div>
     <div class="formSection">
-      <h3>File Path</h3>
+      <h3>File path</h3>
       <div data-nc="NcTextField" modelvalue="  " placeholder="e.g., lib/settings/register.json" disabled="false" label="Path in repository"></div>
       <p class="formHint">Path where the register OAS file will be saved in the repository</p>
     </div>
     <div class="formSection">
-      <h3>Commit Message</h3>
+      <h3>Commit message</h3>
       <div data-nc="NcTextField" modelvalue="Update register OAS: Parks" placeholder="Update register OAS: ..." disabled="false" label="Commit message"></div>
     </div>
     <div class="formActions">
@@ -6252,7 +6252,7 @@ exports[`register publish modal repositories fail 1`] = `
         },
       ],
     ],
-    "html": "<div data-nc="NcDialog" name="publishRegister" title="Publish Register OAS to GitHub" size="large" noclose="false">
+    "html": "<div data-nc="NcDialog" name="publishRegister" title="Publish register OAS to GitHub" size="large" noclose="false">
   <!--v-if-->
   <div data-nc="NcNoteCard" type="error">
     <p>no token</p>
@@ -6272,7 +6272,7 @@ exports[`register publish modal repositories fail 1`] = `
     </div>
     <!--v-if-->
     <div class="formSection">
-      <h3>Commit Message</h3>
+      <h3>Commit message</h3>
       <div data-nc="NcTextField" modelvalue="Update register OAS: Parks" placeholder="Update register OAS: ..." disabled="false" label="Commit message"></div>
     </div>
     <div class="formActions">

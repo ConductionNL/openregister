@@ -37,6 +37,10 @@ use Psr\Log\NullLogger;
  * @covers \OCA\OpenRegister\Service\Rbac\RelationshipGrantDeclaration
  * @covers \OCA\OpenRegister\Service\Rbac\PartyRelationship
  * @covers \OCA\OpenRegister\Db\SchemaMapper\AccessDeclarationChecks
+ * @uses   \OCA\OpenRegister\Db\Schema
+ * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
+ * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationValidator
+ * @uses   \OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation
  */
 class RelationshipGrantDeclarationTest extends TestCase {
 
@@ -109,6 +113,11 @@ class RelationshipGrantDeclarationTest extends TestCase {
 			'recordRoles not a list' => [self::valid() + ['recordRoles' => 'aanvrager']],
 			'unknown field' => [self::valid() + ['fields' => ['kind' => 'x']]],
 			'blank field' => [self::valid() + ['fields' => ['to' => ' ']]],
+			'fields as a list' => [self::valid() + ['fields' => ['einddatum']]],
+			'fields as a word' => [self::valid() + ['fields' => 'einddatum']],
+			'actsAs as a word' => [['types' => ['gemachtigde' => ['read']], 'actsAs' => 'self']],
+			'actsAs as a map' => [['types' => ['gemachtigde' => ['read']], 'actsAs' => ['rol' => 'self']]],
+			'actsAs with a blank' => [['types' => ['gemachtigde' => ['read']], 'actsAs' => ['self', ' ']]],
 		];
 
 		foreach ($cases as $name => [$block]) {
@@ -116,6 +125,18 @@ class RelationshipGrantDeclarationTest extends TestCase {
 			$this->assertNull(RelationshipGrantDeclaration::fromBlock(block: $block), $name . ' grants');
 		}
 	}//end testMalformedBlocksAreRefusedAndGrantNothing()
+
+	/**
+	 * A field map given as a list names the fault in words a schema author can act on.
+	 *
+	 * @return void
+	 */
+	public function testAFieldListIsRefusedNamingTheMap(): void {
+		$this->assertSame(
+			['`fields` must map from, to, type, start and end to property names'],
+			RelationshipGrantDeclaration::errorsOf(block: self::valid() + ['fields' => ['einddatum']])
+		);
+	}//end testAFieldListIsRefusedNamingTheMap()
 
 	/**
 	 * A schema without the key declares nothing.

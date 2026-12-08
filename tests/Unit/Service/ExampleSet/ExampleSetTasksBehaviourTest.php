@@ -44,6 +44,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Db\Task
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRunSlot
  * @uses \OCA\OpenRegister\Service\Task\TaskImport
+ * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetTaskCalendar
  */
 class ExampleSetTasksBehaviourTest extends TestCase {
 
@@ -84,7 +85,7 @@ class ExampleSetTasksBehaviourTest extends TestCase {
 			[
 				[TaskMapper::class, $this->mapper],
 				[TaskServiceInterface::class, $this->service],
-				[TaskCalendarProjector::class, $this->projector],
+				[\OCA\OpenRegister\Kernel\Contracts\TaskCalendarCopyRemoverInterface::class, $this->projector],
 			]
 		);
 		$this->tasks = new ExampleSetTasks($container);

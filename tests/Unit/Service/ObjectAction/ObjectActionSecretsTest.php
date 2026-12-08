@@ -19,7 +19,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\ObjectAction;
+namespace OCA\OpenRegister\Tests\Unit\Service\ObjectAction;
 
 use OCA\OpenRegister\Service\Flow\FlowRunCommit;
 use OCA\OpenRegister\Service\ObjectAction\ObjectActionSecrets;

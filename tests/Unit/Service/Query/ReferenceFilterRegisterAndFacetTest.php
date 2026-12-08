@@ -64,6 +64,11 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Service\Query\RelatedRowSubquery
  * @uses   \OCA\OpenRegister\Db\Schema
  * @uses   \OCA\OpenRegister\Db\Register
+ * @uses \OCA\OpenRegister\Service\Query\RelatedRowBlockField
+ * @uses \OCA\OpenRegister\Service\Query\RelatedRowBoundCondition
+ * @uses \OCA\OpenRegister\Service\Query\RelatedRowField
+ * @uses \OCA\OpenRegister\Service\Rbac\ExplicitReveal
+ * @uses \OCA\OpenRegister\Service\Schemas\SchemaRefInRegister
  */
 class ReferenceFilterRegisterAndFacetTest extends TestCase {
 

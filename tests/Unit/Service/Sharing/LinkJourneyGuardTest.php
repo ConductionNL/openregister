@@ -33,6 +33,8 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Service\Form\JourneyDefinition
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
  * @uses   \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
+ * @uses \OCA\OpenRegister\Service\Object\PermissionCheck
  */
 class LinkJourneyGuardTest extends TestCase {
 
@@ -182,6 +184,10 @@ class LinkJourneyGuardTest extends TestCase {
 		$nowrite['steps'] = [['id' => 's', 'type' => 'form', 'fields' => ['telefoon']]];
 		$unknown = ['mode' => 'update'] + $base;
 		$unknown['steps'][0]['writes'][0]['schema'] = 'gone';
+		$noSchema = ['mode' => 'update'] + $base;
+		unset($noSchema['steps'][0]['writes'][0]['schema']);
+		$listSchema = ['mode' => 'update'] + $base;
+		$listSchema['steps'][0]['writes'][0]['schema'] = ['12'];
 
 		return [
 			'no such journey' => [null, 'The journey this link names cannot be found.'],
@@ -190,6 +196,13 @@ class LinkJourneyGuardTest extends TestCase {
 			'writes nothing' => [$nowrite, 'The journey this link names writes nothing.'],
 			'a write to another schema' => [$second, 'The journey this link names changes records of another schema than the record this link opens.'],
 			'a write to an unknown schema' => [$unknown, 'The journey this link names changes records of another schema than the record this link opens.'],
+			// A write that names no schema, or names it as something other than an id, uuid or slug,
+			// fits no record: it is refused, never taken for the record's own schema.
+			'a write naming no schema' => [$noSchema, 'The journey this link names changes records of another schema than the record this link opens.'],
+			'a write naming its schema as a list' => [
+				$listSchema,
+				'The journey this link names changes records of another schema than the record this link opens.',
+			],
 		];
 	}
 

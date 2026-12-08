@@ -38,6 +38,8 @@ use ReflectionMethod;
  * @covers \OCA\OpenRegister\Service\Mail\MailThreadService
  * @uses   \OCA\OpenRegister\Service\Mail\MailThreadAssembler
  * @uses   \OCA\OpenRegister\Files\Db\MailHeader
+ * @uses \OCA\OpenRegister\Middleware\Support\ApiPathAliases
+ * @uses \OCA\OpenRegister\Middleware\Support\StandardProtocolPaths
  */
 final class MailThreadContractTest extends TestCase {
 

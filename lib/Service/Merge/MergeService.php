@@ -38,6 +38,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Merge;
 
+use OCA\OpenRegister\Db\Schema\PropertyAuthorization;
 use DateInterval;
 use DateTimeImmutable;
 use Exception;
@@ -741,6 +742,7 @@ class MergeService implements ObjectMergerInterface {
 	 *
 	 * @throws RuntimeException When the operation is missing or no longer reversible.
 	 * @throws \OCP\AppFramework\Db\DoesNotExistException When the object store has no operation with this id.
+	 * @throws \OCA\OpenRegister\Exception\NotAuthorizedException When the caller may not read or write an object the reversal restores.
 	 *
 	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.4
 	 *
@@ -1405,7 +1407,7 @@ class MergeService implements ObjectMergerInterface {
 	 */
 	private function guardFullyReadable(MergePair $pair): void {
 		$schema = $pair->schema;
-		if ($schema === null || $schema->hasPropertyAuthorization() === false) {
+		if ($schema === null || (new PropertyAuthorization())->hasAny(properties: $schema->getProperties()) === false) {
 			return;
 		}
 

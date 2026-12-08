@@ -44,6 +44,8 @@ final class ProcessingLogReadScope {
 	 * @param DateTime|null $to                  Inclusive upper bound.
 	 * @param string|null   $organisationId      Tenant scope (null or '' = all, admin only).
 	 * @param bool          $includeConfidential Whether to include confidential entries (FG only).
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Parameter object: each flag is a named readonly field, the remedy this rule asks for.
 	 */
 	public function __construct(
 		public readonly ?DateTime $from = null,

@@ -40,6 +40,8 @@ use ReflectionMethod;
  * The page hands the form to its script only when the form is open to visitors.
  *
  * @covers \OCA\OpenRegister\Controller\PublicFormPageController
+ * @uses \OCA\OpenRegister\Middleware\Support\ApiPathAliases
+ * @uses \OCA\OpenRegister\Middleware\Support\StandardProtocolPaths
  */
 class PublicFormPageControllerTest extends TestCase {
 

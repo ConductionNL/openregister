@@ -313,7 +313,11 @@ class RateLimitMiddleware extends Middleware {
 	 */
 	private function isPublicPage(DispatchedMethod $method): bool {
 		try {
-			$this->call->reflector->reflect($method->controller, $method->methodName);
+			// The reflect() method is on Nextcloud's concrete reflector only, not on the interface (see PublicApiCorsMiddleware::mayReflect).
+			if (method_exists($this->call->reflector, 'reflect') === true) {
+				$this->call->reflector->reflect($method->controller, $method->methodName);
+			}
+
 			return $this->call->reflector->hasAnnotation('PublicPage');
 		} catch (Throwable $e) {
 			// If reflection fails, treat as protected (safer: we may rate-limit,

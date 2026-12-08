@@ -1,7 +1,7 @@
 <template>
 	<CnDialog
 		v-if="show"
-		:name="t('openregister', 'Object Vectorization')"
+		:name="t('openregister', 'Object vectorization')"
 		size="large"
 		@closing="$emit('closing')">
 		<div class="object-config-content">
@@ -54,7 +54,7 @@
 
 			<!-- Vectorization Settings -->
 			<div class="config-section">
-				<h3>{{ t('openregister', '🔢 Vectorization Settings') }}</h3>
+				<h3>{{ t('openregister', '🔢 Vectorization settings') }}</h3>
 
 				<VectorizationSwitchField
 					v-model="config.vectorizationEnabled"
@@ -69,7 +69,7 @@
 					" />
 
 				<div v-if="config.vectorizationEnabled" class="trigger-settings">
-					<h4>{{ t('openregister', 'Vectorization Triggers') }}</h4>
+					<h4>{{ t('openregister', 'Vectorization triggers') }}</h4>
 					<VectorizationSwitchField
 						v-model="config.vectorizeOnCreate"
 						:label="t('openregister', 'Vectorize on object creation')"
@@ -95,7 +95,7 @@
 			<!-- View-Specific Settings (Cost Optimization) -->
 			<div v-if="config.vectorizationEnabled" class="config-section">
 				<h3>
-					{{ t('openregister', '💰 View Selection (Cost Optimization)') }}
+					{{ t('openregister', '💰 View selection (cost optimization)') }}
 				</h3>
 				<p class="section-description">
 					{{
@@ -175,7 +175,7 @@
 
 			<!-- Object Serialization Settings -->
 			<div v-if="config.vectorizationEnabled" class="config-section">
-				<h3>{{ t('openregister', '📄 Object Serialization') }}</h3>
+				<h3>{{ t('openregister', '📄 Object serialization') }}</h3>
 				<p class="section-description">
 					{{
 						t(
@@ -199,7 +199,7 @@
 
 				<div class="form-group">
 					<label for="max-depth">{{
-						t('openregister', 'Maximum Nesting Depth')
+						t('openregister', 'Maximum nesting depth')
 					}}</label>
 					<input
 						id="max-depth"
@@ -245,19 +245,19 @@
 				<div class="info-grid">
 					<div class="info-item">
 						<span class="info-label">{{
-							t('openregister', 'Embedding Provider')
+							t('openregister', 'Embedding provider')
 						}}</span>
 						<span class="info-value">{{ embeddingProviderName }}</span>
 					</div>
 					<div class="info-item">
 						<span class="info-label">{{
-							t('openregister', 'Embedding Model')
+							t('openregister', 'Embedding model')
 						}}</span>
 						<span class="info-value">{{ embeddingModelName }}</span>
 					</div>
 					<div class="info-item">
 						<span class="info-label">{{
-							t('openregister', 'Vector Dimensions')
+							t('openregister', 'Vector dimensions')
 						}}</span>
 						<span class="info-value">{{ vectorDimensions }}</span>
 					</div>
@@ -286,6 +286,7 @@
 <script>
 import { CnDialog } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
+import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import { NcButton, NcCheckboxRadioSwitch } from '@nextcloud/vue'
 import AlertCircle from 'vue-material-design-icons/AlertCircle.vue'
@@ -403,8 +404,8 @@ export default {
 				const data = response.data
 
 				this.embeddingProviderName =
-					data.embeddingProvider || 'Not configured'
-				this.embeddingModelName = data.embeddingModel || 'Not configured'
+					data.embeddingProvider || t('openregister', 'Not configured')
+				this.embeddingModelName = data.embeddingModel || t('openregister', 'Not configured')
 				this.vectorDimensions = data.vectorDimensions || 'N/A'
 			} catch (error) {
 				console.error('Failed to load embedding provider info:', error)

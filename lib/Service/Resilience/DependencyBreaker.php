@@ -97,7 +97,7 @@ final class DependencyBreaker implements DependencyBreakerInterface {
 	 * @return string The key.
 	 */
 	public function llmKey(): string {
-		return BreakerRegistry::llmKey();
+		return BreakerKeys::llmKey();
 	}//end llmKey()
 
 	/**
@@ -108,7 +108,7 @@ final class DependencyBreaker implements DependencyBreakerInterface {
 	 * @return string The key.
 	 */
 	public function webhookKey(string $host): string {
-		return BreakerRegistry::webhookKey(host: $host);
+		return BreakerKeys::webhookKey(host: $host);
 	}//end webhookKey()
 
 	/**
@@ -119,6 +119,6 @@ final class DependencyBreaker implements DependencyBreakerInterface {
 	 * @return string The key.
 	 */
 	public function sourceKey(string|int $sourceId): string {
-		return BreakerRegistry::sourceKey(sourceId: $sourceId);
+		return BreakerKeys::sourceKey(sourceId: $sourceId);
 	}//end sourceKey()
 }//end class

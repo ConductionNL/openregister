@@ -79,7 +79,7 @@ test.describe('a schema classified for a catalogue', () => {
 		await card.getByRole('button', { name: 'Actions' }).click()
 		await page.getByRole('menuitem', { name: 'Edit' }).click()
 
-		const dialog = page.getByRole('dialog', { name: 'Edit Schema' })
+		const dialog = page.getByRole('dialog', { name: 'Edit schema' })
 		await dialog.getByRole('tab', { name: 'Catalogue' }).click()
 		await dialog.getByRole('combobox').first().click()
 		await expect(page.getByRole('option'), 'the four classifications are offered').toHaveCount(4)

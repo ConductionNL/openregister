@@ -504,7 +504,7 @@ final class ObjectPreviewFormatter implements ObjectPreviewFormatterInterface, R
 			);
 		}
 
-		return $this->l10n->t('Unknown Schema');
+		return $this->l10n->t('Unknown schema');
 	}//end resolveSchemaName()
 
 	/**
@@ -534,7 +534,7 @@ final class ObjectPreviewFormatter implements ObjectPreviewFormatterInterface, R
 			);
 		}
 
-		return $this->l10n->t('Unknown Register');
+		return $this->l10n->t('Unknown register');
 	}//end resolveRegisterName()
 
 	/**

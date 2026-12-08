@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/macro-flows-with-next-item/specs/declared-actions/spec.md#requirement-a-declared-action-may-run-a-manual-flow-as-a-macro
+ * @spec openspec/changes/archive/2026-12-06-macro-flows-with-next-item/specs/declared-actions/spec.md#requirement-a-declared-action-may-run-a-manual-flow-as-a-macro
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
  * schema declares by name, the changes a finished run made and the `next`
  * hint it ends with.
  *
- * @spec openspec/changes/macro-flows-with-next-item/specs/declared-actions/spec.md#requirement-a-declared-action-may-run-a-manual-flow-as-a-macro
+ * @spec openspec/changes/archive/2026-12-06-macro-flows-with-next-item/specs/declared-actions/spec.md#requirement-a-declared-action-may-run-a-manual-flow-as-a-macro
  */
 class MacroActionResolver {
 
@@ -117,7 +117,7 @@ class MacroActionResolver {
 	 *
 	 * @return string One of FlowNextHint::HINTS.
 	 *
-	 * @spec openspec/changes/macro-flows-with-next-item/specs/flow-engine/spec.md#requirement-a-manual-trigger-declares-where-the-person-goes-next
+	 * @spec openspec/changes/archive/2026-12-06-macro-flows-with-next-item/specs/flow-engine/spec.md#requirement-a-manual-trigger-declares-where-the-person-goes-next
 	 */
 	public function nextForRun(string $flowUuid, FlowRun $run): string {
 		try {
@@ -138,7 +138,7 @@ class MacroActionResolver {
 	 *
 	 * @return array<string, mixed>|null The end node.
 	 *
-	 * @spec openspec/changes/macro-flows-with-next-item/specs/flow-engine/spec.md#requirement-a-manual-trigger-declares-where-the-person-goes-next
+	 * @spec openspec/changes/archive/2026-12-06-macro-flows-with-next-item/specs/flow-engine/spec.md#requirement-a-manual-trigger-declares-where-the-person-goes-next
 	 */
 	private function endNodeReached(array $nodes, FlowRun $run): ?array {
 		$reached = $this->reachedEndId(run: $run);
@@ -157,7 +157,7 @@ class MacroActionResolver {
 	 *
 	 * @return array<string, mixed>|null The node, or null when none has the id.
 	 *
-	 * @spec openspec/changes/macro-flows-with-next-item/specs/flow-engine/spec.md#requirement-a-manual-trigger-declares-where-the-person-goes-next
+	 * @spec openspec/changes/archive/2026-12-06-macro-flows-with-next-item/specs/flow-engine/spec.md#requirement-a-manual-trigger-declares-where-the-person-goes-next
 	 */
 	private static function nodeWithId(array $nodes, string $id): ?array {
 		foreach ($nodes as $node) {
@@ -176,7 +176,7 @@ class MacroActionResolver {
 	 *
 	 * @return string|null The id, or null when the run reached no end node.
 	 *
-	 * @spec openspec/changes/macro-flows-with-next-item/specs/flow-engine/spec.md#requirement-a-manual-trigger-declares-where-the-person-goes-next
+	 * @spec openspec/changes/archive/2026-12-06-macro-flows-with-next-item/specs/flow-engine/spec.md#requirement-a-manual-trigger-declares-where-the-person-goes-next
 	 */
 	private function reachedEndId(FlowRun $run): ?string {
 		$reached = null;
@@ -196,7 +196,7 @@ class MacroActionResolver {
 	 *
 	 * @return Schema|null The schema.
 	 *
-	 * @spec openspec/changes/macro-flows-with-next-item/specs/declared-actions/spec.md#requirement-a-declared-action-may-run-a-manual-flow-as-a-macro
+	 * @spec openspec/changes/archive/2026-12-06-macro-flows-with-next-item/specs/declared-actions/spec.md#requirement-a-declared-action-may-run-a-manual-flow-as-a-macro
 	 */
 	public function loadSchema(string $schema): ?Schema {
 		try {

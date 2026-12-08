@@ -20,6 +20,8 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Service\Rules\AdministeredValidations
  * @uses   \OCA\OpenRegister\Service\Rules\ValidationInput
  * @uses   \OCA\OpenRegister\Service\Rules\ConditionRefusedException
+ * @uses \OCA\OpenRegister\Service\Rules\RuleAttachment
+ * @uses \OCA\OpenRegister\Service\Rules\TransitionDocument
  *
  * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/object-lifecycle/spec.md
  */

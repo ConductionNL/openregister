@@ -197,6 +197,40 @@ class NlGovResponseProbeTest extends TestCase {
 		$this->assertStringContainsString('404', $rule['findings'][0]['message']);
 	}
 
+	public function testAnInstanceThatCannotBeReadFailsEveryResponseRuleWithTheReason(): void {
+		$client = $this->createMock(IClient::class);
+		$client->method('get')->willThrowException(new \RuntimeException('connection refused'));
+		$clients = $this->createMock(IClientService::class);
+		$clients->method('newClient')->willReturn($client);
+		$time = $this->createMock(ITimeFactory::class);
+		$time->method('getDateTime')->willReturn(new DateTime('2026-11-24T12:00:00+00:00'));
+
+		$result = (new NlGovResponseProbe($clients, $this->createMock(IAppConfig::class), $time))->probe(registerId: '7', oas: self::oas());
+
+		foreach (['/core/version-header', '/core/transport/security-headers', '/core/date-time/timezone', '/core/error-handling/problem-details'] as $rule) {
+			$this->assertSame('fail', $result['rules'][$rule]['result'], $rule);
+			$this->assertSame('The response could not be read: connection refused', $result['rules'][$rule]['findings'][0]['message'], $rule);
+		}
+	}
+
+	public function testAResponseWithoutAVersionHeaderFailsTheRule(): void {
+		$headers = self::secure();
+		unset($headers['API-Version']);
+
+		$rule = $this->probe(collectionHeaders: $headers)->probe(registerId: '7', oas: self::oas())['rules']['/core/version-header'];
+
+		$this->assertSame('fail', $rule['result']);
+		$this->assertSame('The response carries no API-Version header.', $rule['findings'][0]['message']);
+	}
+
+	public function testABodyThatIsNoJsonHasNoTimezoneFindings(): void {
+		$rule = $this->probe(collectionHeaders: self::secure(), body: '<html>not json</html>')
+			->probe(registerId: '7', oas: self::oas())['rules']['/core/date-time/timezone'];
+
+		$this->assertSame('pass', $rule['result']);
+		$this->assertSame([], $rule['findings']);
+	}
+
 	public function testTheResultIsKeptPerRegisterAndReadBack(): void {
 		$probe  = $this->probe(collectionHeaders: self::secure());
 		$result = $probe->probe(registerId: '7', oas: self::oas());

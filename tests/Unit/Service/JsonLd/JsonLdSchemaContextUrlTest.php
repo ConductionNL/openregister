@@ -18,7 +18,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\JsonLd;
+namespace OCA\OpenRegister\Tests\Unit\Service\JsonLd;
 
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;

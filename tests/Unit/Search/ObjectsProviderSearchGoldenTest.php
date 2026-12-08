@@ -47,6 +47,10 @@ use Psr\Log\AbstractLogger;
  * @uses \OCA\OpenRegister\Search\SearchScopeTargets
  * @uses \OCA\OpenRegister\Service\Reference\ObjectPreviewSources
  * @uses \OCA\OpenRegister\Service\Search\ObjectSearchHit
+ * @uses \OCA\OpenRegister\Contract\ObjectSelection
+ * @uses \OCA\OpenRegister\Contract\SearchOptions
+ * @uses \OCA\OpenRegister\Search\SearchProviderIdentities
+ * @uses \OCA\OpenRegister\Search\SearchScopeCatalog
  */
 class ObjectsProviderSearchGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/objects-provider-search-golden.json';

@@ -48,7 +48,15 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
- * @coversNothing
+ * @covers \OCA\OpenRegister\Db\FormLink
+ * @covers \OCA\OpenRegister\Service\FormLinkService
+ * @uses   \OCA\OpenRegister\Db\TypedFieldsJson
+ * @uses   \OCA\OpenRegister\Service\FormLinkScope
+ * @uses   \OCA\OpenRegister\Service\FormsAppRows
+ * @uses   \OCA\OpenRegister\Service\LinkServiceRuntime
+ * @uses   \OCA\OpenRegister\AppInfo\ClassAliasMap
+ * @uses   \OCA\OpenRegister\Db\FormSubmissionRef
+ * @uses   \OCA\OpenRegister\Service\NewForm
  */
 final class FormLinkServiceGoldenTest extends TestCase {
 

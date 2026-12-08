@@ -46,6 +46,12 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\OpenRegister\Service\Integration\ExternalRegisterLookup
  * @uses \OCA\OpenRegister\Service\Integration\ExternalRegisterDegrade
  * @uses \OCA\OpenRegister\Db\Register
+ * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
+ * @uses \OCA\OpenRegister\Service\Object\SchemaReadCheck
+ * @uses   \OCA\OpenRegister\Db\Schema
+ * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
+ * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationValidator
+ * @uses   \OCA\OpenRegister\Db\Schema\ObjectSourceDeclaration
  */
 final class ExternalRegisterLookupTest extends TestCase {
 
@@ -112,7 +118,7 @@ final class ExternalRegisterLookupTest extends TestCase {
 		$this->cache->expects($this->once())->method('set')
 			->with($this->isType('string'), $this->callback(static fn (array $a): bool => $a['state'] === 'ok'), 900);
 
-		$answer = $this->lookup()->read('4', 'bag-adres', 'k');
+		$answer = $this->lookup()->read('4', 'bag-adres', 'k', false);
 
 		$this->assertSame(
 			['state' => 'ok', 'adminActionable' => false, 'record' => ['straat' => 'Dam'], 'fetchedAt' => '2027-01-15T08:00:00Z', 'source' => 'bag', 'cacheSeconds' => 900],
@@ -125,7 +131,7 @@ final class ExternalRegisterLookupTest extends TestCase {
 		$this->http->expects($this->never())->method('lookup');
 		$this->cache->expects($this->never())->method('get');
 
-		$this->assertNull($this->lookup()->read('4', 'bag-adres', 'k'));
+		$this->assertNull($this->lookup()->read('4', 'bag-adres', 'k', false));
 	}
 
 	public function testAnUnknownSchemaIsTheSameNull(): void {
@@ -133,7 +139,7 @@ final class ExternalRegisterLookupTest extends TestCase {
 		$this->schemas->method('find')->willThrowException(new DoesNotExistException('no'));
 		$this->permissions->expects($this->never())->method('hasPermission');
 
-		$this->assertNull($this->lookup()->read('4', 'nope', 'k'));
+		$this->assertNull($this->lookup()->read('4', 'nope', 'k', false));
 	}
 
 	public function testACachedAnswerIsReusedAfterTheRightIsAsked(): void {
@@ -142,7 +148,7 @@ final class ExternalRegisterLookupTest extends TestCase {
 		$this->cache->method('get')->willReturn($cached);
 		$this->http->expects($this->never())->method('lookup');
 
-		$this->assertSame($cached, $this->lookup()->read('4', 'bag-adres', 'k'));
+		$this->assertSame($cached, $this->lookup()->read('4', 'bag-adres', 'k', false));
 	}
 
 	public function testRefreshIgnoresTheCache(): void {
