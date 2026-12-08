@@ -22,6 +22,7 @@ use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Search\Service\GraphQL\SchemaGenerator;
+use OCA\OpenRegister\Search\Service\GraphQL\SchemaGenerator\RegisterQualifiedNames;
 use OCA\OpenRegister\Service\PropertyRbacHandler;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
@@ -64,7 +65,7 @@ class SchemaGeneratorNameCollisionTest extends TestCase {
 	private function fieldNames(array $schemas, ?RegisterMapperInterface $registers): array {
 		$mapper = $this->createMock(SchemaMapper::class);
 		$mapper->method('findAll')->willReturn($schemas);
-		$generated = (new SchemaGenerator($mapper, $this->createMock(IUserSession::class), $this->createMock(PropertyRbacHandler::class), $registers))->generate();
+		$generated = (new SchemaGenerator($mapper, $this->createMock(IUserSession::class), $this->createMock(PropertyRbacHandler::class), new RegisterQualifiedNames(registerMapper: $registers)))->generate();
 
 		return [
 			array_keys($generated->getQueryType()->getFields()),
