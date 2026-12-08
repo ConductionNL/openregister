@@ -2318,6 +2318,7 @@ components:
       - ".*/lib/Service/Configuration/ShippedSeed[.]php"
       - ".*/lib/Service/Configuration/ShippedSeedContent[.]php"
       - ".*/lib/Service/Configuration/TraceArguments[.]php"
+      - ".*/lib/Service/Configuration/UnenforcedRbacDeclarations[.]php"
       - ".*/lib/Service/Configuration/UploadHandler[.]php"
       - ".*/lib/Service/ConfigurationDeployment/[^/]*"
       - ".*/lib/Service/ExampleSet/[^/]*"
