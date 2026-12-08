@@ -63,7 +63,7 @@ final class ConfigurationCheck implements SchemaConfigurationCheckInterface {
 
 		$validated = (new ConfigurationValidator(properties: $properties))->validate(configuration: $configuration);
 
-		return ($validated === [] ? null : $validated);
+		return self::nullWhenEmpty(validated: $validated);
 	}//end checked()
 
 	/**
@@ -105,6 +105,21 @@ final class ConfigurationCheck implements SchemaConfigurationCheckInterface {
 			throw $exception;
 		}
 
-		$schema->acceptCheckedConfiguration(configuration: ($validated === [] ? null : $validated), droppedKeys: $validator->droppedKeys());
+		$schema->acceptCheckedConfiguration(configuration: self::nullWhenEmpty(validated: $validated), droppedKeys: $validator->droppedKeys());
 	}//end settle()
+
+	/**
+	 * A validated configuration, null when nothing in it was kept.
+	 *
+	 * @param array<string, mixed> $validated The kept keys.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private static function nullWhenEmpty(array $validated): ?array {
+		if ($validated === []) {
+			return null;
+		}
+
+		return $validated;
+	}//end nullWhenEmpty()
 }//end class
