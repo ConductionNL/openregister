@@ -3227,6 +3227,8 @@
         "{schema} {title} deleted": "{schema} {title} obrisan",
         "Object \"%1$s\" created": "Objekat \"%1$s\" kreiran",
         "Object \"%1$s\" updated": "Objekat \"%1$s\" ažuriran",
+        "Object \"%1$s\" deleted": "Objekat \"%1$s\" obrisan",
+        "Object \"%1$s\" deleted from register \"%2$s\"": "Objekat \"%1$s\" obrisan iz registra \"%2$s\"",
         "Object \"%1$s\" assigned to you": "Objekat \"%1$s\" je dodijeljen vama",
         "Audit trail export ready": "Izvoz revizijskog traga je spreman",
         "Your audit trail export of %1$s entries was saved to %2$s%3$s.": "Vaš izvoz revizijskog traga sa %1$s unosa sačuvan je u %2$s%3$s.",

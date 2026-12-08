@@ -28,6 +28,7 @@ namespace OCA\OpenRegister\Search;
 
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaCatalogInterface;
+use OCA\OpenRegister\Kernel\Contracts\Search\SearchScopesInterface;
 use OCA\OpenRegister\Service\DeepLinkRegistryServiceInterface;
 use OCP\IL10N;
 use Psr\Log\LoggerInterface;
@@ -42,7 +43,7 @@ use Psr\Log\LoggerInterface;
  *
  * @spec openspec/specs/unified-search-provider/spec.md
  */
-class SearchScopeCatalog {
+class SearchScopeCatalog implements SearchScopesInterface {
 	/**
 	 * Constructor.
 	 *

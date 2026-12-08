@@ -49,7 +49,10 @@ use Throwable;
  * (a list's column layout among them). `features_roadmap_disabled` carries
  * the admin opt-out `openregister::features_roadmap_enabled` (default on), so
  * the navigation hides the Features & roadmap entry and the route shows the
- * disabled notice; the same key GitHubGuards refuses the proxy on.
+ * disabled notice; the same key GitHubGuards refuses the proxy on. While the
+ * page is on, `features_roadmap_features` carries the app's shipped
+ * `docs/features.json` (the release keeps that one docs file), so the
+ * Features tab lists them instead of its empty state.
  *
  * @spec openspec/specs/apphost-boilerplate/spec.md
  */
@@ -64,6 +67,12 @@ final class ShellBootReads implements ShellBootReadsInterface {
 	 * Past it the page carries none, and the app asks for each as before.
 	 */
 	public const PREFERENCES_MAX_BYTES = 32768;
+
+	/**
+	 * The features manifest, relative to the app root. Generated from the
+	 * specs and shipped in the release package (the only docs/ file it keeps).
+	 */
+	public const FEATURES_MANIFEST = 'docs/features.json';
 
 	/**
 	 * Constructor.
@@ -133,7 +142,38 @@ final class ShellBootReads implements ShellBootReadsInterface {
 
 		$enabled = in_array(strtolower(trim((string) $stored)), ['1', 'true', 'yes', 'on'], true);
 		$this->initialState->provideInitialState('features_roadmap_disabled', $enabled === false);
+		if ($enabled === true) {
+			$this->provideFeaturesManifest();
+		}
 	}//end provideFeaturesRoadmapOptOut()
+
+	/**
+	 * Carry the shipped features manifest as `features_roadmap_features`.
+	 *
+	 * The list is read from the installed app, not bundled into the frontend,
+	 * so it follows the installed version. A missing or malformed file is left
+	 * out and the Features tab shows its empty state, as the spec says.
+	 *
+	 * @param string|null $appRoot The app root; null means this installed app.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/features-roadmap-menu/spec.md#requirement-manifest-consumption-in-the-app
+	 */
+	public function provideFeaturesManifest(?string $appRoot=null): void {
+		$path = ($appRoot ?? dirname(__DIR__, 3)).'/'.self::FEATURES_MANIFEST;
+		if (is_readable($path) === false) {
+			return;
+		}
+
+		$features = json_decode((string) file_get_contents($path), true);
+		if (is_array($features) === false || array_is_list($features) === false) {
+			$this->logger?->warning('Shell boot read: '.self::FEATURES_MANIFEST.' is not a list of features');
+			return;
+		}
+
+		$this->initialState->provideInitialState('features_roadmap_features', $features);
+	}//end provideFeaturesManifest()
 
 	/**
 	 * Carry what `GET /api/organisations` answers the signed-in user: the

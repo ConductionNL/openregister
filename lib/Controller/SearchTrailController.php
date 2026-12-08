@@ -336,14 +336,19 @@ class SearchTrailController extends Controller {
 	/**
 	 * A date from a request value.
 	 *
+	 * An empty or whitespace-only value is no date: PHP would read it as "now",
+	 * and a cleanup with `before=` would then remove every trail.
+	 *
 	 * @param mixed $value The request value.
 	 *
-	 * @return DateTime|null The date, or null when the value is null.
+	 * @return DateTime|null The date, or null when the value is null or blank.
 	 *
 	 * @throws \Exception When the value is not a valid date.
+	 *
+	 * @spec openspec/specs/datetime-input-handling/spec.md
 	 */
 	private function optionalDate(mixed $value): ?DateTime {
-		if ($value === null) {
+		if ($value === null || (is_string($value) === true && trim($value) === '')) {
 			return null;
 		}
 

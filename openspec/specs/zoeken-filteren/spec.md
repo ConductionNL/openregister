@@ -1201,6 +1201,35 @@ The object query SHALL accept `_ref[<property>][<field>]` with a value, or with 
 - **THEN** the response is HTTP 400 naming `woonplaatz`
 - @e2e exclude {parser; covered by unit tests}
 
+### Requirement: Ordering on a field of a referenced object
+
+The object query SHALL accept `_order[<property>.<field>]`, where `<property>` is a single reference property of the queried schema, and order the objects by `<field>` of the object it points to, the value `_extend` shows. The referenced object SHALL be read under its own schema's access rules and organisation scope; an object whose reference is empty, deleted or unreadable SHALL stay in the result and sort as if the field were empty. A dotted key whose first part is a property of the schema but which cannot be followed (not a reference, a list of references, a field the referenced schema does not have, more than one reference deep, or a property or field the caller may not read) SHALL be refused with HTTP 400 naming the key, never ignored (issue #3676).
+
+#### Scenario: documents ordered by the title of the document they link
+
+- **GIVEN** `zaakinformatieobject` rows whose `informatieobject` references documents with a `title`
+- **WHEN** a client lists them with `_order[informatieobject.title]=asc` and then `=desc`
+- **THEN** the second answer is the first one reversed
+- @e2e exclude {query feature; covered by unit tests of RelatedRowQueryApplier::joinReferenceForOrder}
+
+#### Scenario: an order the query cannot follow is refused
+
+- **GIVEN** a schema whose property `titel` is a plain string
+- **WHEN** a client lists with `_order[titel.foo]=asc`
+- **THEN** the response is HTTP 400 naming `_order[titel.foo]`
+- @e2e exclude {parser; covered by unit tests}
+
+### Requirement: Facets of a content search count both arms
+
+With `_content_search`, the facets SHALL describe every object the search returns: the objects the metadata query matches and the objects that match only through their attachment text (the chunk arm). The chunk-only objects SHALL be faceted under the same filters, read rights and organisation scope as the list, and their counts added to the metadata facets; the two sets are disjoint, so no object is counted twice (issue #4039).
+
+#### Scenario: an attachment-only hit appears in the schema facet
+
+- **GIVEN** a publication whose metadata does not contain `Klimaatakkoord` but whose attachment text does
+- **WHEN** a client searches `_search=Klimaatakkoord&_content_search=true&_facets[@self][schema][type]=terms`
+- **THEN** the publication is in the results and its schema's bucket counts it
+- @e2e exclude {search feature; covered by FacetBucketSumTest and a live run of the content search}
+
 ### Requirement: A list query takes a condition group
 
 The list API SHALL accept a reserved parameter `_where` holding a condition

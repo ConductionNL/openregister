@@ -3227,6 +3227,8 @@
         "{schema} {title} deleted": "{schema} {title} usunięto",
         "Object \"%1$s\" created": "Obiekt \"%1$s\" utworzono",
         "Object \"%1$s\" updated": "Obiekt \"%1$s\" zaktualizowano",
+        "Object \"%1$s\" deleted": "Obiekt \"%1$s\" usunięty",
+        "Object \"%1$s\" deleted from register \"%2$s\"": "Obiekt \"%1$s\" usunięty z rejestru \"%2$s\"",
         "Object \"%1$s\" assigned to you": "Obiekt \"%1$s\" przypisany do Ciebie",
         "Audit trail export ready": "Eksport dziennika audytu jest gotowy",
         "Your audit trail export of %1$s entries was saved to %2$s%3$s.": "Twój eksport dziennika audytu (%1$s wpisów) zapisano w %2$s%3$s.",

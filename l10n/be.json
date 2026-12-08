@@ -3227,6 +3227,8 @@
         "{schema} {title} deleted": "{schema} {title} выдалены",
         "Object \"%1$s\" created": "Аб’ект \"%1$s\" створаны",
         "Object \"%1$s\" updated": "Аб’ект \"%1$s\" абноўлены",
+        "Object \"%1$s\" deleted": "Аб’ект \"%1$s\" выдалены",
+        "Object \"%1$s\" deleted from register \"%2$s\"": "Аб’ект \"%1$s\" выдалены з рэестра \"%2$s\"",
         "Object \"%1$s\" assigned to you": "Аб’ект \"%1$s\" прызначаны вам",
         "Audit trail export ready": "Экспарт журнала аўдыту гатовы",
         "Your audit trail export of %1$s entries was saved to %2$s%3$s.": "Ваш экспарт журнала аўдыту (%1$s запісаў) захаваны ў %2$s%3$s.",
