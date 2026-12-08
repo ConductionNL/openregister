@@ -117,7 +117,7 @@
     "apexcharts": "4.7.0",
     "dexie": "^4.4.7",
     "dompurify": "^3.5.0",
-    "graphiql": "^6.0.1",
+    "graphiql": "^6.1.0",
     "graphql": "^17.1.0",
     "gridstack": "^14.1.1",
     "leaflet": "^1.9.4",
