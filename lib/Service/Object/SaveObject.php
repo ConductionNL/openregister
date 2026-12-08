@@ -29,6 +29,7 @@
 
 namespace OCA\OpenRegister\Service\Object;
 
+use OCA\OpenRegister\Db\Schema\PropertyAuthorization;
 use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Service\ObjectSource\SourcedTable;
 use OCA\OpenRegister\Service\ObjectSource\WritableObjectSourceProvider;
@@ -2575,7 +2576,7 @@ class SaveObject implements SaveObjectInterface {
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
 	private function guardPropertyAuthorization(ObjectSaveCall $call): void {
-		if ($call->flags->rbac === true && $call->schema->hasPropertyAuthorization() === true) {
+		if ($call->flags->rbac === true && (new PropertyAuthorization())->hasAny(properties: $call->schema->getProperties()) === true) {
 			$this->refuseUnauthorizedProperties(call: $call);
 		}
 	}//end guardPropertyAuthorization()

@@ -616,6 +616,7 @@ class ConfigurationControllerTest extends TestCase {
 
 		$result = $this->controller->publishToGitHub(999);
 
+		// An unknown configuration id is the caller's 404, not a publishing failure (#13900).
 		$this->assertEquals(404, $result->getStatus());
 	}
 
