@@ -27,3 +27,4 @@ PHASE 1 BUILD
 - 2026-12-08T21:22:27Z PR openregister#14183 batch 20 #4009 (Fixes #4009), MERGE PLEASE (own merge refused) [skip ci]
 - 2026-12-08T21:23:44Z START Ruben's 8 Dec decision #4034 (custom verbs declared in the schema: x-openregister-action already declares them; pin the evaluation per group and per object, spec scenario), lease or-issues-decisions-4034, branch app-lane/or-a4/or-decision-4034-schema-verbs [skip ci]
 - 2026-12-08T21:23:44Z PR openregister#14184 (#2001), #14185 (#2432), #14186 + nextcloud-vue#3389 (#2706), #14187 (#2709), #14188 (#4064), #14189 (#2644/#3596), all MERGE PLEASE (own merge refused) [skip ci]
+- 2026-12-08T21:24:45Z PR openregister#14190 decision #4034 (Fixes #4034, tests + spec only: x-openregister-action already declares custom verbs), MERGE PLEASE [skip ci]
