@@ -43,6 +43,7 @@ use OCA\OpenRegister\Service\Schemas\SchemaRefInRegister;
 use OCA\OpenRegister\Db\MagicMapper\MagicColumnDriftRetry;
 use OCA\OpenRegister\Db\MagicMapper\DeletedFilter;
 use OCA\OpenRegister\Db\MagicMapper\EmptyTables;
+use OCA\OpenRegister\Db\MagicMapper\DeletedMarkerTally;
 use OCA\OpenRegister\Db\MagicMapper\RegistryLens;
 use OCA\OpenRegister\Db\MagicMapper\DeferredChangeEvents;
 use OCA\OpenRegister\Db\MagicMapper\DeferredEventSnapshots;
@@ -7281,13 +7282,15 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @param bool                               $_rbac         Apply the schema's read rules for the caller (false only for an admin or system caller).
 	 * @param bool                               $_multitenancy Apply the organisation boundary for the caller.
 	 *
-	 * @return array{total: int, since: array<string, int>} The total, and the count since each moment by its key.
+	 * @return array{total: int, since: array<string, int>, byDeleter: array<string, int>, oldest: \DateTimeImmutable|null} The total, the count since each moment by its key, the count per deleting user and the oldest deletion.
 	 *
 	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-trash-statistics-count-every-window-in-one-walk
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-trash-statistics-name-the-top-deleters-and-the-oldest-deletion-from-the-same-walk
 	 */
 	public function countDeletedSinceAcrossAllMagicTables(array $since, bool $_rbac=true, bool $_multitenancy=true): array {
-		$windows = array_map(static fn (\DateTimeImmutable $moment): DeletedFilter => new DeletedFilter(deletedSince: $moment), $since);
-		$counts  = ['total' => 0, 'since' => array_fill_keys(array_keys($since), 0)];
+		$tally = new DeletedMarkerTally(
+			windows: array_map(static fn (\DateTimeImmutable $moment): DeletedFilter => new DeletedFilter(deletedSince: $moment), $since)
+		);
 
 		$tables      = $this->discoverMagicTables();
 		$withoutRows = (new EmptyTables(db: $this->db))->tablesWithoutRows(tables: $tables);
@@ -7306,17 +7309,12 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 				continue;
 			}
 
-			$counts['total'] += count($markers);
-			foreach ($windows as $key => $window) {
-				foreach ($markers as $marker) {
-					if ($window->admitsMarker(marker: $marker) === true) {
-						$counts['since'][$key]++;
-					}
-				}
+			foreach ($markers as $marker) {
+				$tally->add(marker: $marker);
 			}
 		}//end foreach
 
-		return $counts;
+		return $tally->toArray();
 	}//end countDeletedSinceAcrossAllMagicTables()
 
 	/**
