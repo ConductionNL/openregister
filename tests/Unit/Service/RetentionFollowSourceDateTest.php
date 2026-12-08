@@ -61,7 +61,7 @@ final class RetentionFollowSourceDateTest extends TestCase {
 		$catalog = new SchemaCatalog(registers: $registerMapper, schemas: $schemaMapper, tables: $objectMapper);
 
 		$this->service = new RetentionService(
-			new RetentionStores($catalog, $this->createMock(AuditTrailMapper::class)),
+			new RetentionStores(objectMapper: $catalog->tables(), schemaMapper: $catalog->schemas(), registerMapper: $catalog->registers(), auditMapper: $this->createMock(AuditTrailMapper::class)),
 			new RetentionRules(
 				$settings,
 				$this->createMock(RetentionRowScanner::class),
