@@ -26,3 +26,4 @@
 - 2026-12-08T11:35:05Z PR nextcloud-vue#3302 (a070c75c) #2200 saveInline lead notices above the row. #2204 already fixed on development (same-label facet merge, tested): close. MERGE PLEASE queued. [skip ci]
 - 2026-12-08T11:36:03Z START OVERFLOW DOSSIQ-FIXES batch 18 part 1 (nextcloud-vue CSS: #5304 #5324 #5319 #5311 #5829), lease dq-issues-18, branch app-lane/live-a3/dq-issues-18 on nextcloud-vue. [skip ci]
 - 2026-12-08T11:39:05Z PR nextcloud-vue#3303 (5ecabb73) DOSSIQ-FIXES batch 18 part 1: dossiq#5304 #5324 #5319 #5311 #5829. MERGE PLEASE queued. Next: batch 18 part 2. [skip ci]
+- 2026-12-08T11:44:34Z PR nextcloud-vue#3307 (01036450) DOSSIQ-FIXES batch 18 part 2: dossiq#6036 buildiq link or hidden, #6037 no dead AI-skills link, #6038 menu icons, #6034 notice link style, #6035 noticeLinks (library half). jest 113/0. MERGE PLEASE queued. [skip ci]
