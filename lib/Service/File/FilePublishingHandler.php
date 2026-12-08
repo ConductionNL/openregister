@@ -29,6 +29,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\FileReadRestrictionInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\PublicationRefusalInterface;
 use OCA\OpenRegister\Service\FileHandlerSupportInterface;
 use OCA\OpenRegister\Service\Anonymisation\OriginalCustodyService;
+use OCA\OpenRegister\Service\Anonymisation\AnonymisedCopyName;
 use OCA\OpenRegister\Service\Anonymisation\RedactionVerdictStore;
 use OCP\Files\File;
 use OCP\IServerContainer;
@@ -211,7 +212,7 @@ class FilePublishingHandler {
 	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-the-unredacted-originals-custody-is-stated-and-its-deletion-scheduled-req-rrs-005
 	 */
 	private function scheduleOriginalCustody(File $fileNode, ObjectEntity $object): void {
-		if (OriginalCustodyService::isCopy(name: (string)$fileNode->getName()) === false) {
+		if (AnonymisedCopyName::isCopy(name: (string)$fileNode->getName()) === false) {
 			return;
 		}
 
