@@ -53,6 +53,7 @@ final class MiddlewareReplay implements ControllerMiddlewareReplayInterface {
 	public const MIDDLEWARE_ORDER = [
 		\OCA\OpenRegister\Middleware\ProblemDetailsMiddleware::class,
 		\OCA\OpenRegister\Middleware\AddressAllowlistMiddleware::class,
+		\OCA\OpenRegister\Middleware\ConsumerCredentialMiddleware::class,
 		\OCA\OpenRegister\Middleware\PrincipalBarMiddleware::class,
 		\OCA\OpenRegister\Middleware\LanguageMiddleware::class,
 		\OCA\OpenRegister\Middleware\TenantQuotaMiddleware::class,
