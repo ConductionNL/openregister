@@ -105,7 +105,10 @@ use Throwable;
  */
 class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 
-	use TrailRetentionTrait;
+	// The audit trail is never cleared wholesale (#1774): the trait's clear-all stays private here.
+	use TrailRetentionTrait {
+		clearAllLogs as private;
+	}
 
 	/**
 	 * The trail this mapper holds, as its retention log messages name it.
@@ -1342,8 +1345,10 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 	/**
 	 * The per-field changes between the old and new state.
 	 *
-	 * Delete, read and referential-integrity actions record no diff: their new
-	 * state is legitimately absent. Only an update records removed fields.
+	 * A delete records every property value the object held, as a change to
+	 * null, so the entry still says what was deleted once the row is purged.
+	 * Read and the other referential-integrity actions record no diff. Only an
+	 * update records removed fields.
 	 *
 	 * @param array{old: ObjectEntity|null, new: ObjectEntity|null} $pair   The old and new states.
 	 * @param string                                                $action The resolved action.
@@ -1353,6 +1358,11 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	private function diffForAudit(array $pair, string $action): array {
+		if (self::recordsSnapshot(action: $action) === true) {
+			// The deleted row is purged later; the entry keeps what was deleted (#4299).
+			return $this->removedFields(oldArray: ($pair['old']?->getObject() ?? []), newArray: []);
+		}
+
 		if (self::recordsNoDiff(action: $action) === true) {
 			return [];
 		}
@@ -1370,7 +1380,20 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 	}//end diffForAudit()
 
 	/**
-	 * Whether an action records no diff: delete, read and referential-integrity actions.
+	 * Whether an action deletes the object: a delete, or a referential-integrity root or cascade delete.
+	 *
+	 * @param string $action The resolved action.
+	 *
+	 * @return bool True when the entry records the deleted object's values.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private static function recordsSnapshot(string $action): bool {
+		return in_array($action, ['delete', 'referential_integrity.cascade_delete', 'referential_integrity.root_delete'], true);
+	}//end recordsSnapshot()
+
+	/**
+	 * Whether an action records no diff: read and the other referential-integrity actions.
 	 *
 	 * @param string $action The resolved action.
 	 *

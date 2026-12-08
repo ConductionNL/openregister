@@ -537,7 +537,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 	 */
 	private function ownedByMyGroupSql(RbacAccessCall $call): ?string {
 		return $this->objectScope()->ownedByMyGroupSql(
-			column: new AuthorizationColumn(name: $call->authorizationColumn(), isPostgres: $this->isPostgres()),
+			column: $this->authorizationColumn(call: $call),
 			quotedUserGroups: $this->quotedCallerGroups()
 		);
 	}//end ownedByMyGroupSql()
@@ -588,7 +588,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 	 */
 	private function notPrivateSqlFor(RbacAccessCall $call): string {
 		return $this->objectScope()->notPrivateSql(
-			column: new AuthorizationColumn(name: $call->authorizationColumn(), isPostgres: $this->isPostgres()),
+			column: $this->authorizationColumn(call: $call),
 			defaultPrivate: $this->objectScope()->schemaDefaultIsPrivate(schemaAuthorization: $call->authorization)
 		);
 	}//end notPrivateSqlFor()
@@ -2842,6 +2842,21 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 
 		return $this->matchSql()->matchConditions(block: $block, columnPrefix: $caller['columns']->prefix);
 	}//end processConditionalRuleSql()
+
+	/**
+	 * The call's `_authorization` column with the platform that reads it.
+	 *
+	 * @param RbacAccessCall $call The call.
+	 *
+	 * @return AuthorizationColumn
+	 */
+	private function authorizationColumn(RbacAccessCall $call): AuthorizationColumn {
+		return new AuthorizationColumn(
+			name: $call->authorizationColumn(),
+			isPostgres: $this->isPostgres(),
+			isSqlite: $this->matchSql()->dialect->isSqlite()
+		);
+	}//end authorizationColumn()
 
 	/**
 	 * Whether the connected database is PostgreSQL.
