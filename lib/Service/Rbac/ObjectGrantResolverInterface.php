@@ -65,4 +65,16 @@ interface ObjectGrantResolverInterface {
 	 * @return bool True when a grant exists that carries the action's permission.
 	 */
 	public function isGranted(GrantLookup $lookup, string $action = 'read'): bool;
+
+	/**
+	 * Whether a grant carries one extension verb (such as `use`) for this caller.
+	 *
+	 * @param GrantLookup $lookup The caller and the object.
+	 * @param string      $verb   The extension verb.
+	 *
+	 * @return bool True when a grant to this caller carries that verb.
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md
+	 */
+	public function grantCarriesVerb(GrantLookup $lookup, string $verb): bool;
 }//end interface
