@@ -61,6 +61,3 @@ Do exactly what the local session did. When in doubt, do NOT publish: write `HEL
    b. design-system: branch from main, copy the mp4 to `preview/movies/media/demo-<name>.<lang>.mp4`, update that language's `<dt>` line in the card in `preview/movies/index.html` (length m:ss, take time, run id, workspace-demo sha8), PR, `gh pr merge --squash --admin` WITHOUT `[skip ci]` in the subject: the push to main runs identity-worker.yml, which publishes identity.conduction.nl.
    c. About 5 minutes later, check the served `Content-Length` of `https://identity.conduction.nl/movies/media/demo-<name>.<lang>.mp4` equals the file's size; if not, dispatch identity-worker.yml once and check again.
 4. Write `PUBLISHED <movie> <lang> run <id> ws#<n> ds#<n> served=ok` or `HELD ...` to log/MOV.md. The coordinator reads the log.
-
-## Pending (one-off, 2026-12-08)
-- End-to-end test of the cloud chain, set by the local session: record `woo-portal` in English only (`gh workflow run image.yml -R ConductionNL/workspace-demo --ref main -f demo=woo -f movie=woo-portal -f movie_lang=en -f push=false -f review_branch=true`), then Review and publish. Write the result as PUBLISHED or HELD, then remove this section in the same commit.
