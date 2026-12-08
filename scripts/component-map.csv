@@ -125,6 +125,7 @@ BackgroundJob/RecomputeTimersForCalendarJob.php,85,BackgroundJob,Work,Work/Backg
 BackgroundJob/RecordedQueuedJob.php,38,BackgroundJob,Configuration,Configuration/BackgroundJob/RecordedQueuedJob.php,0,413,Core
 BackgroundJob/RecordedTimedJob.php,30,BackgroundJob,Configuration,Configuration/BackgroundJob/RecordedTimedJob.php,0,,Configuration
 BackgroundJob/RecordsItsRuns.php,5,BackgroundJob,Configuration,Configuration/BackgroundJob/RecordsItsRuns.php,0,,Core
+BackgroundJob/RegisterFilesShareJob.php,85,BackgroundJob,Service,Service/BackgroundJob/RegisterFilesShareJob.php,0,,Core
 BackgroundJob/RelatedRetentionRecalculationJob.php,103,BackgroundJob,Compliance,Compliance/BackgroundJob/RelatedRetentionRecalculationJob.php,0,,Compliance
 BackgroundJob/ReviewReminderJob.php,105,BackgroundJob,Compliance,Compliance/BackgroundJob/ReviewReminderJob.php,0,,Compliance
 BackgroundJob/RuleRunRetentionJob.php,40,BackgroundJob,Flows,Flows/BackgroundJob/RuleRunRetentionJob.php,0,,Processes
@@ -156,6 +157,7 @@ BulkAction/BulkActionInterface.php,15,BulkAction,Flows,Flows/BulkAction/BulkActi
 BulkAction/BulkActionInvoker.php,,BulkAction,,,,,Processes
 BulkAction/BulkActionResult.php,32,BulkAction,Flows,Flows/BulkAction/BulkActionResult.php,46,459,Kernel
 BulkAction/LegacyBulkActionInterface.php,,BulkAction,,,,,Processes
+Command/RegisterFilesShareCommand.php,119,Command,Service,Service/Command/RegisterFilesShareCommand.php,0,,Core
 Command/RotateFieldEncryptionKeyCommand.php,,Command,,,,,Core
 Controller/Support/ApplicationsControllerServices.php,,Controller,,,,,Configuration
 Controller/Support/ConnectionReporting.php,,Controller,,,,,Configuration
