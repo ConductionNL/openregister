@@ -1,3 +1,12 @@
 # or-a3 (acct3) log: same job as or-p1
 PHASE 1 BUILD
 - 2026-12-08T07:45:09Z TAKEOVER stale lease help-openregister-local-changes-to-app-shipped-configuration from session-20261207T180251-b2520717 (or-p1, silent since 2026-12-07T18:26Z); continuing branch app-lane/or-p1/local-changes-schema-edit-audit (head fa99ffed)
+- 2026-12-08T07:52:36Z PR openregister#14002 local-changes 2.2 (or-p1's PR, main merged in, head 17175c72, verified); merge refused by permission check -> MERGE PLEASE queued
+- 2026-12-08T07:53:54Z START object-level-sharing-and-private-scope 7.2 two-instance OCM check in the sandbox (remote object access, Ruben DECISION 7 Dec 14:22Z; localhost-1 has not re-run it since #13956) branch app-lane/or-a3/object-level-sharing-7-2
+- 2026-12-08T07:57:45Z PR openregister#14023 object-level-sharing 7.2 ticked on a two-instance run (holds); merge refused -> MERGE PLEASE queued. 8.3/8.5 remain (flows need flows-as-objects; doriath unreachable)
+- 2026-12-08T07:58:18Z START organisation-public-read 2.2 live (stackiq 4.3 landed) on the sandbox stack, branch app-lane/or-a3/organisation-public-read
+- 2026-12-08T08:00:43Z PR stackiq#2569 (catalogOrganization rejected on fresh install, found on the organisation-public-read 2.2 live run); merge refused -> MERGE PLEASE
+- 2026-12-08T08:02:55Z PR stackiq#2570 (profiles --apply failed for Active organisations; found on the organisation-public-read 2.2 run); MERGE PLEASE
+- 2026-12-08T08:04:54Z PR openregister#14024 organisation-public-read 2.2 measured (OR half holds; open on stackiq resolve-after-prune gap); NOTE queued for localhost-1/stackiq lanes
+- 2026-12-08T08:07:24Z PR stackiq#2571 (organisation resolve after prune); MERGE PLEASE. (3b) re-import re-creating the local schema left as DECISION for the stackiq lane
+- 2026-12-08T08:08:28Z run end: open PRs (all MERGE PLEASE, this session's merge calls are refused): openregister#14002 (local-changes 2.2), #14023 (object-level-sharing 7.2 ticked, holds on two instances), #14024 (organisation-public-read 2.2 measured, open); stackiq#2569 (profile schema rejected on fresh install), #2570 (profiles --apply keeps Active), #2571 (resolve after prune + 4.4 sandbox run in tasks.md). NEXT: stackiq 4.4 gap (3b) re-import re-creates local organization (DECISION line, stackiq lane); then re-run organisation-public-read 2.2 and tick it. Leases released.

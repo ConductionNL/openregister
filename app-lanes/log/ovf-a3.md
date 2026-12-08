@@ -10,3 +10,4 @@
 - 2026-12-08T07:04:41Z START OVERFLOW launchpad/lp-issues-2 (#3478 #3479 #3481 #3482) branch app-lane/ovf-a3/lp-issues-2
 - 2026-12-08T07:04:41Z PR OVERFLOW launchpad#3812: batch 2 fixed (refreshSavedDashboard, single uuid watcher, admin create per REQ-ASET-003, created dashboard owned/full). vitest 5117 OK, phpunit OK but DemoSeedFilesTest date-red pre-existing; not run live; #3482 busy indicator not done. MERGE PLEASE queued.
 - 2026-12-08T07:04:41Z OVERFLOW run end: launchpad#3811 + #3812 open (MERGE PLEASE). Leases lp-issues-1 and lp-issues-2 released; next free: batch 3 (useGridManager default sizes). [skip ci]
+- 2026-12-08T07:56:32Z MERGED launchpad#3811 (#3731) and launchpad#3812 (#3478 #3479 #3481 #3482) by the coordinator 07:52Z. [skip ci]
