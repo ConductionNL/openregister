@@ -21,8 +21,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Db\MagicMapper;
 
 use DateTimeImmutable;
-use DateTimeInterface;
-use Exception;
 
 /**
  * A register, a schema and a deletion moment the deleted list is narrowed to.
@@ -111,31 +109,6 @@ final class DeletedFilter {
 	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-trash-statistics-name-the-top-deleters-and-the-oldest-deletion-from-the-same-walk
 	 */
 	public static function deletedAt(mixed $marker): ?DateTimeImmutable {
-		$decoded = $marker;
-		if (is_string($marker) === true) {
-			$decoded = json_decode($marker, true);
-			if (is_array($decoded) === false) {
-				$decoded = ['deletedAt' => $marker];
-			}
-		}
-
-		if (is_array($decoded) === false) {
-			return null;
-		}
-
-		$value = ($decoded['deletedAt'] ?? $decoded['deleted'] ?? null);
-		if ($value instanceof DateTimeInterface) {
-			return DateTimeImmutable::createFromInterface($value);
-		}
-
-		if (is_string($value) === false || trim($value) === '') {
-			return null;
-		}
-
-		try {
-			return new DateTimeImmutable($value);
-		} catch (Exception $e) {
-			return null;
-		}
+		return DeletionMoment::of(marker: $marker);
 	}//end deletedAt()
 }//end class
