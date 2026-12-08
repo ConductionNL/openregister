@@ -47,3 +47,4 @@ PHASE 1 BUILD
 - 2026-12-08T12:27:15Z PR openregister#14054 batch 1 (#1954 #5144 #4074), merge refused -> MERGE PLEASE
 - 2026-12-08T12:52:45Z batch 2 built on app-lane/or-a3/or-issues-2 (d9d90132d: #4926 #4705 #1534, #5140 already fixed by #5186); PR create hit GitHub secondary rate limit, retry later
 - 2026-12-08T12:56:14Z batch 3 built on app-lane/or-a3/or-issues-3 (148a1a53d: #4653 #4652, #2718 part 2); PR create still rate-limited
+- 2026-12-08T12:56:48Z batch 4: #5142 already fixed on main (authorization in destruction_list_register.json 1.1.0 + DestructionListAuthorizationTest), closed via batch 2 PR; #1955 Ruben's #11461, #2011 cross-repo sweep: not taken
