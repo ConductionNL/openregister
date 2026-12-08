@@ -193,6 +193,7 @@ final class RoutePostureTest extends TestCase {
 		'Controller\\PublicFormPageController::show' => self::PUBLISHED_FORM,
 		'Controller\\RegistersController::index' => self::PUBLIC_DOCUMENT,
 		'Controller\\RegistersController::show' => self::PUBLIC_DOCUMENT,
+		'Controller\\RemoteObjectGrantController::object' => self::TOKEN,
 		'Controller\\SchemasController::index' => self::PUBLIC_DOCUMENT,
 		'Controller\\SchemasController::resolveByImplements' => self::PUBLIC_DOCUMENT,
 		'Controller\\SchemasController::show' => self::PUBLIC_DOCUMENT,
