@@ -354,6 +354,23 @@ occ config:app:set openregister enforce_default_closed --value=false --type=bool
 Next: pick the groups your schema should answer to, then write the block using
 the samples under [Code Examples](#code-examples) below.
 
+### An outside system calls the API with its consumer credential
+
+An administrator gives an outside system its own credential under **API consumers** (`/api/consumers`): a JWT issuer (`authorizationType: jwt`) or an API key (`authorizationType: apiKey`), mapped to a Nextcloud account and optionally limited by a stored grant. The outside system presents it on every call:
+
+| Credential | Header |
+|---|---|
+| JWT | `Authorization: Bearer <jwt>` (three dot-separated parts, signed with the consumer's configured key) |
+| API key | `X-Api-Key: <key>` |
+
+On an `/api/` call that has no Nextcloud user yet, OpenRegister checks the credential, binds the consumer's grant as the ceiling of the request and only then acts as the consumer's account. The consumer can therefore never do more than that account, and less when its grant says so. Things to know:
+
+- A refused credential (unknown issuer, bad signature, expired or replayed token, unknown key, disabled account) is answered `401 {"error": "Unauthorized"}` with `WWW-Authenticate: Bearer`, the same for every reason. Refusals are counted per address in Nextcloud's brute-force throttle; an address that keeps guessing is answered `429`.
+- A consumer over its grant's rate limit is answered `429` with `Retry-After`.
+- A call Nextcloud already authenticated (browser session, app password, Basic) keeps its user; the consumer headers are then ignored.
+- Nextcloud checks logins before any app runs, so a consumer credential works on the API routes that accept calls without a login, such as the objects API. A route that requires a Nextcloud login still requires one.
+- A Bearer value that is not a JWT (a Nextcloud app token, an OAuth token) is left to Nextcloud.
+
 ### Objects without an organisation
 
 A stored object without an organisation is readable by an administrator only.
