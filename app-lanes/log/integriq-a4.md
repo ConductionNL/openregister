@@ -24,3 +24,4 @@
 - 2026-12-08T20:13:07Z MERGED integriq#4565 (Fixes #1276), #4566 (Fixes #2853), #4567 (#2116 part 1) by the coordinator. [skip ci]
 - 2026-12-08T20:29:17Z MERGED integriq#4568 (#2116 part 2) by the coordinator. [skip ci]
 - 2026-12-08T20:29:33Z MERGED integriq#4569 (#2116 part 3) by the coordinator. [skip ci]
+- 2026-12-08T20:29:53Z MERGED integriq#4570 (#2116 part 4) by the coordinator. All eight PRs of this run (#4563-#4570) are on development. [skip ci]
