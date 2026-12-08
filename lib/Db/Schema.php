@@ -33,9 +33,8 @@ use OCA\OpenRegister\Db\Schema\AnnotationVocabulary;
 use OCA\OpenRegister\Db\Schema\AuthorizationRulesValidator;
 use OCA\OpenRegister\Db\Schema\ConfigurationValidator;
 use OCA\OpenRegister\Db\Schema\DeclaredActions;
-use OCA\OpenRegister\Kernel\Contracts\Value\GrantQuery;
 use OCA\OpenRegister\Db\Schema\PropertyAuthorization;
-use OCA\OpenRegister\Db\Schema\SchemaGrantEvaluator;
+use OCA\OpenRegister\Db\Schema\PropertySourceConfigShape;
 use OCA\OpenRegister\Service\Schemas\PropertyValidatorHandlerInterface;
 use OCA\OpenRegister\Kernel\Contracts\SchemaInterface;
 use OCP\AppFramework\Db\Entity;
@@ -583,6 +582,11 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 * during object rendering or validation.
 	 *
 	 * @return bool True if at least one property has non-empty authorization
+	 *
+	 * @deprecated The entity (Kernel) should not construct a Core helper. Ask
+	 *             {@see \OCA\OpenRegister\Db\Schema\PropertyAuthorization::hasAny()} with the
+	 *             schema's getProperties() instead; every Core caller in openregister
+	 *             does. Kept until no app calls it.
 	 */
 	public function hasPropertyAuthorization(): bool {
 		return (new PropertyAuthorization())->hasAny(properties: $this->properties);
@@ -594,6 +598,11 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 * @param string $propertyName The name of the property
 	 *
 	 * @return array|null The authorization rules or null if none defined
+	 *
+	 * @deprecated The entity (Kernel) should not construct a Core helper. Ask
+	 *             {@see \OCA\OpenRegister\Db\Schema\PropertyAuthorization::forProperty()} with the
+	 *             schema's getProperties() instead; every Core caller in openregister
+	 *             does. Kept until no app calls it.
 	 */
 	public function getPropertyAuthorization(string $propertyName): ?array {
 		return (new PropertyAuthorization())->forProperty(properties: $this->properties, propertyName: $propertyName);
@@ -603,6 +612,11 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 * Get all properties that have authorization rules defined.
 	 *
 	 * @return array<string, array> Map of property names to their authorization rules
+	 *
+	 * @deprecated The entity (Kernel) should not construct a Core helper. Ask
+	 *             {@see \OCA\OpenRegister\Db\Schema\PropertyAuthorization::all()} with the
+	 *             schema's getProperties() instead; every Core caller in openregister
+	 *             does. Kept until no app calls it.
 	 */
 	public function getPropertiesWithAuthorization(): array {
 		return (new PropertyAuthorization())->all(properties: $this->properties);
@@ -1085,43 +1099,6 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 		);
 	}//end validateAuthorization()
 
-	/**
-	 * Check if a user group has permission for a specific CRUD action
-	 *
-	 * Rules:
-	 * - If no authorization is set, all groups have all permissions
-	 * - If authorization is set but action is not specified, all groups have permission for that action
-	 * - The 'admin' group always has all permissions
-	 * - Object owner always has all permissions for their specific objects
-	 *
-	 * TODO: Extend this method to support property-level permission checks
-	 * Add optional $propertyName parameter to check property-specific authorization.
-	 * When $propertyName is provided, check the property's authorization array first,
-	 * then fall back to schema-level authorization if no property-level authorization exists.
-	 *
-	 * @param GrantQuery $query The group and CRUD action (create, read, update, delete) asked for, the
-	 *                         actor (user, user group, active organisation) and the object (owner,
-	 *                         data for conditional matches, organisation).
-	 *
-	 * @return bool True if the group has permission for the action
-	 *
-	 * @deprecated This is a pre-unification duplicate of the RBAC matcher. The
-	 *             canonical evaluators are {@see \OCA\OpenRegister\Service\Object\PermissionHandlerInterface::hasPermission()}
-	 *             (PHP-side) and {@see \OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler::applyRbacFilters()}
-	 *             (SQL-side), both of which delegate conditional match evaluation
-	 *             to {@see \OCA\OpenRegister\Service\ConditionMatcher}. This method
-	 *             has no production callers (only test coverage via
-	 *             BasicCrudTest/RbacTest/RbacComprehensiveTest) and is retained
-	 *             solely to avoid churning the test suite in the #1336 unification
-	 *             change. Scheduled for removal in a follow-up cleanup; do not
-	 *             add new callers.
-	 *
-	 * @SuppressWarnings(PHPMD.CyclomaticComplexity) Conditional authorization rules require multiple checks
-	 * @SuppressWarnings(PHPMD.NPathComplexity)      Match condition evaluation creates multiple paths
-	 */
-	public function hasPermission(GrantQuery $query): bool {
-		return (new SchemaGrantEvaluator())->allows(authorization: $this->authorization, query: $query);
-	}//end hasPermission()
 
 	/**
 	 * Get all groups that have permission for a specific action
@@ -1420,7 +1397,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	private function serialisedContent(): array {
 		return [
 			'required' => $this->requiredWithFlaggedProperties(),
-			'properties' => ($this->properties ?? []),
+			'properties' => (new PropertySourceConfigShape())->forOutput(properties: ($this->properties ?? [])),
 			'archive' => $this->archive,
 			'source' => $this->source,
 			'hardValidation' => $this->hardValidation,

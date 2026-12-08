@@ -220,3 +220,11 @@ describe('RegisterLanguagesEditor', () => {
 		})
 	})
 })
+
+describe('RegisterLanguagesEditor emits', () => {
+	it('declares input, so a parent @input never receives the add field\'s native input events', () => {
+		// Undeclared, Vue 3 falls the parent's @input through to the root element;
+		// typing in the add field then replaced the language list with an Event.
+		expect(RegisterLanguagesEditor.emits).toContain('input')
+	})
+})

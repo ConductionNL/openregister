@@ -8,6 +8,7 @@
 import { mount } from '@vue/test-utils'
 import SearchTrailIndex from './SearchTrailIndex.vue'
 
+jest.mock('@nextcloud/dialogs', () => ({ showError: jest.fn(), showInfo: jest.fn(), showSuccess: jest.fn() }))
 jest.mock('../../store/store.js', () => ({
 	navigationStore: { setModal: () => {}, setDialog: () => {} },
 	searchTrailStore: {

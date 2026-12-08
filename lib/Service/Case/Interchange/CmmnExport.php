@@ -42,7 +42,7 @@ use DOMElement;
  * `extensionElements` so nothing is dropped. CMMN is never read back here:
  * interchange out only, and never an execution semantic.
  *
- * @spec openspec/changes/decision-table-dmn-interchange/specs/decision-table-dmn-interchange/spec.md#requirement-a-case-types-plan-exports-to-cmmn-11-xml-req-dmnx-003
+ * @spec openspec/specs/decision-table-dmn-interchange/spec.md#requirement-a-case-types-plan-exports-to-cmmn-11-xml-req-dmnx-003
  */
 final class CmmnExport {
 
@@ -80,7 +80,7 @@ final class CmmnExport {
 	 *
 	 * @return string The CMMN 1.1 XML.
 	 *
-	 * @spec openspec/changes/decision-table-dmn-interchange/specs/decision-table-dmn-interchange/spec.md#requirement-a-case-types-plan-exports-to-cmmn-11-xml-req-dmnx-003
+	 * @spec openspec/specs/decision-table-dmn-interchange/spec.md#requirement-a-case-types-plan-exports-to-cmmn-11-xml-req-dmnx-003
 	 */
 	public function export(array $plan, string $name=''): string {
 		$anchor = (string)($plan['objectUuid'] ?? 'plan');
