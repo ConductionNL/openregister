@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Consumer;
 
 use OCA\OpenRegister\Service\Consumer\HmacJwsVerifier;
 use OCA\OpenRegister\Service\Consumer\JwsKey;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -55,10 +56,9 @@ class HmacJwsVerifierTest extends TestCase {
 	 * @param string $hash      The hash_hmac algorithm.
 	 * @param string $secret    The shared secret.
 	 *
-	 * @dataProvider algorithms
-	 *
 	 * @return void
 	 */
+	#[DataProvider('algorithms')]
 	public function testATokenSignedWithThePinnedAlgorithmVerifies(string $algorithm, string $hash, string $secret): void {
 		$token = $this->sign(algorithm: $algorithm, hash: $hash, secret: $secret);
 
@@ -72,10 +72,9 @@ class HmacJwsVerifierTest extends TestCase {
 	 * @param string $hash      The hash_hmac algorithm.
 	 * @param string $secret    The shared secret.
 	 *
-	 * @dataProvider algorithms
-	 *
 	 * @return void
 	 */
+	#[DataProvider('algorithms')]
 	public function testATokenSignedWithAnotherSecretIsRefused(string $algorithm, string $hash, string $secret): void {
 		$token = $this->sign(algorithm: $algorithm, hash: $hash, secret: $secret);
 
@@ -89,10 +88,9 @@ class HmacJwsVerifierTest extends TestCase {
 	 * @param string $hash      The hash_hmac algorithm.
 	 * @param string $secret    The shared secret.
 	 *
-	 * @dataProvider algorithms
-	 *
 	 * @return void
 	 */
+	#[DataProvider('algorithms')]
 	public function testATamperedPayloadIsRefused(string $algorithm, string $hash, string $secret): void {
 		$parts = explode('.', $this->sign(algorithm: $algorithm, hash: $hash, secret: $secret));
 		$parts[1] = $this->encode(raw: (string)json_encode(['iss' => 'someone-else', 'iat' => time()]));
@@ -122,10 +120,9 @@ class HmacJwsVerifierTest extends TestCase {
 	 *
 	 * @param string $suffix What is appended to the signature segment.
 	 *
-	 * @dataProvider nonCanonicalSignatures
-	 *
 	 * @return void
 	 */
+	#[DataProvider('nonCanonicalSignatures')]
 	public function testANonCanonicalSignatureEncodingIsRefused(string $suffix): void {
 		$secret = str_repeat('a', 32);
 		$token = $this->sign(algorithm: 'HS256', hash: 'sha256', secret: $secret);
@@ -153,10 +150,9 @@ class HmacJwsVerifierTest extends TestCase {
 	 * @param string $hash      The hash_hmac algorithm.
 	 * @param string $secret    A secret of exactly the hash output size.
 	 *
-	 * @dataProvider algorithms
-	 *
 	 * @return void
 	 */
+	#[DataProvider('algorithms')]
 	public function testASecretShorterThanTheHashOutputIsRefused(string $algorithm, string $hash, string $secret): void {
 		$short = substr($secret, 0, -1);
 		$token = $this->sign(algorithm: $algorithm, hash: $hash, secret: $short);
