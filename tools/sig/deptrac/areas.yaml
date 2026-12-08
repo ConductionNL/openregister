@@ -1304,6 +1304,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Authorization/NextcloudAppPasswordIssuer[.]php$'
         - type: directory
+          value: 'lib/Service/Authorization/PermissionMatrixCsv[.]php$'
+        - type: directory
           value: 'lib/Service/Authorization/PermissionMatrixExport[.]php$'
         - type: directory
           value: 'lib/Service/Authorization/PermissionMatrixExporter[.]php$'
@@ -5959,6 +5961,8 @@ deptrac:
           value: 'lib/Files/Service/TextExtraction/EmlParser[.]php$'
         - type: directory
           value: 'lib/Files/Service/TextExtraction/EmlStructure[.]php$'
+        - type: directory
+          value: 'lib/Files/Service/TextExtraction/EntityCategory[.]php$'
         - type: directory
           value: 'lib/Files/Service/TextExtraction/EntityDetectionQuery[.]php$'
         - type: directory
