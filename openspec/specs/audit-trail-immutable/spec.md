@@ -186,45 +186,21 @@ File-attachment lifecycle events (bulk downloads as ZIP archives, and namespaced
 - File-action audit rows currently set `expires` to `+30 days`. This is shorter than the spec's 10-year retention REQ; either the retention REQ does not apply uniformly to file events, or the 30-day default is incorrect. Flagged as a follow-up clarification, not a retrofit blocker.
 - The bulk-download `size` field is hardcoded to `14` (matching the default in `AuditTrailMapper::createAuditTrail`). This is observed behavior, not a calculated payload size.
 
-### Requirement: Admin-only `DELETE /api/audit-trails/clear-all` MUST wipe the entire audit table (REQ-IMMU-002 — drift from immutability REQ)
+### Requirement: The audit trail has no clear-all (REQ-IMMU-002)
 
-The system exposes an admin-only operational escape hatch at `DELETE /api/audit-trails/clear-all` (route `auditTrail#clearAll`) that calls `AuditTrailMapper::clearAllLogs()` and deletes ALL rows from the `openregister_audit_trails` table — not just expired ones. The endpoint MUST be gated at two layers: (1) framework-level (no `@NoAdminRequired`, so NC's middleware blocks non-admins) and (2) body-level (`AuditTrailController::requireAdmin()` returns 401 for unauthenticated and 403 for non-admin callers as defense-in-depth). The admin UI at `src/modals/logs/ClearAuditTrails.vue` is the documented consumer of this endpoint (POSTing `DELETE /api/audit-trails` with active filters; the broader `clearAll` variant has no filter set).
+`DELETE /api/audit-trails/clear-all` (route `auditTrail#clearAll`) SHALL answer HTTP 405 with `{error: 'Audit trail entries cannot be deleted'}` for every caller, admin included, and SHALL delete nothing, the same as `auditTrail#destroy` and `auditTrail#destroyMultiple`. `AuditTrailMapper` SHALL NOT offer a public method that empties the table. The search trail keeps its own clear-all. Removing audit content is only possible through a destruction scope that declares `auditContent`, which leaves its own evidence row. Decision (#1774, 8 Dec 2026): no clear-all on the audit trail.
 
-**DRIFT**: This requirement contradicts the existing REQ "Audit trail entries MUST NOT be deletable or modifiable". An authenticated admin can destroy the chain of trust required for AVG/GDPR Art 30 reviews. Captured here as observed behavior; resolving the contradiction is a future spec change, not a retrofit.
-
-#### Scenario: Admin clears all audit trails
+#### Scenario: An admin cannot clear the audit trail
 
 - **GIVEN** an authenticated admin user
 - **WHEN** the admin issues `DELETE /api/audit-trails/clear-all`
-- **THEN** `AuditTrailMapper::clearAllLogs()` MUST execute `DELETE FROM openregister_audit_trails` (no WHERE clause)
-- **AND** the response MUST be HTTP 200 with `{success: true, message: 'All audit trails cleared successfully'}`
-- **AND** the response body's `deleted` field MUST be set (true value indicates at least one row was deleted)
+- **THEN** the response MUST be HTTP 405 with `{error: 'Audit trail entries cannot be deleted'}`
+- **AND** no audit row MUST be deleted
 
-#### Scenario: Non-admin caller is rejected at the body-level gate
+#### Scenario: The settings statistics offer no clear action for audit trails
 
-- **GIVEN** an authenticated non-admin user `user-1`
-- **WHEN** the user issues `DELETE /api/audit-trails/clear-all`
-- **THEN** the response MUST be HTTP 403 with `{error: 'Forbidden: this audit-trail operation is admin-only'}`
-- **AND** no rows MUST be deleted
-
-#### Scenario: Unauthenticated caller is rejected at the body-level gate
-
-- **GIVEN** no active user session
-- **WHEN** the request reaches `AuditTrailController::clearAll`
-- **THEN** the response MUST be HTTP 401 with `{error: 'Authentication required'}`
-
-#### Scenario: Admin clears filtered audit trails via the UI
-
-- **GIVEN** the admin opens the `ClearAuditTrails` dialog with active filters in `auditTrailStore.filters`
-- **WHEN** the admin confirms "Clear Entries"
-- **THEN** the UI MUST issue `DELETE /index.php/apps/openregister/api/audit-trails?<filters as query params>`
-- **AND** on success the UI MUST display `{count} audit trails cleared successfully` and auto-close the dialog after 3 seconds
-- **AND** on failure the UI MUST display the error message and keep the dialog open
-
-#### Notes
-
-- The `ClearAuditTrails.vue` dialog defaults to deleting ALL entries when no filters are active and surfaces a warning note-card to that effect; the UI flow tries to dissuade but does not block.
-- The companion routes `auditTrail#destroy` (DELETE `/api/audit-trails/{id}`) and `auditTrail#destroyMultiple` (DELETE `/api/audit-trails`) DO return HTTP 405 per the existing immutability REQ, which makes the `clear-all` carve-out inconsistent. Flagged as part of the drift in D-1 of the proposal.
+- **WHEN** an admin opens the statistics section of the settings page
+- **THEN** the audit trails row MUST NOT offer a clear action, while the search trails row keeps its own
 
 ### Requirement: The audit trail is readable within a caller's own scope
 

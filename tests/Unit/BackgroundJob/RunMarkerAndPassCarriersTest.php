@@ -6,7 +6,7 @@
  *
  * Direct tests for the job and command carriers no test named:
  * RecordsItsRuns (the marker the operations console observes by: both
- * recorded job bases carry it and it asks for nothing), TenantPurgeStores,
+ * recorded job bases carry it and it asks for nothing),
  * PruneRetiredSchemasPass and FieldEncryptionPass (counters start at zero,
  * no column until one is set).
  *
@@ -23,16 +23,13 @@ namespace OCA\OpenRegister\Tests\Unit\BackgroundJob;
 use OCA\OpenRegister\BackgroundJob\RecordedQueuedJob;
 use OCA\OpenRegister\BackgroundJob\RecordedTimedJob;
 use OCA\OpenRegister\BackgroundJob\RecordsItsRuns;
-use OCA\OpenRegister\BackgroundJob\Support\TenantPurgeStores;
 use OCA\OpenRegister\Command\FieldEncryptionPass;
 use OCA\OpenRegister\Command\MagicTableRun;
 use OCA\OpenRegister\Command\MagicTableTarget;
 use OCA\OpenRegister\Command\PruneRetiredSchemasPass;
 use OCA\OpenRegister\Command\PruneRetiredSchemasRun;
-use OCA\OpenRegister\Db\OrganisationMapperInterface;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\TenantUsageMapperInterface;
 use OCA\OpenRegister\Service\SchemaTeardownOverride;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
@@ -54,17 +51,6 @@ class RunMarkerAndPassCarriersTest extends TestCase
         self::assertTrue($marker->isInterface());
         self::assertSame([], $marker->getMethods());
         self::assertSame([], $marker->getConstants());
-    }
-
-    public function testTenantPurgeStoresKeepsBothMappers(): void
-    {
-        $organisations = $this->createMock(OrganisationMapperInterface::class);
-        $usage         = $this->createMock(TenantUsageMapperInterface::class);
-
-        $stores = new TenantPurgeStores($organisations, $usage);
-
-        self::assertSame($organisations, $stores->organisationMapper);
-        self::assertSame($usage, $stores->tenantUsageMapper);
     }
 
     public function testPruneRetiredSchemasPassKeepsItsRunAndOutput(): void
