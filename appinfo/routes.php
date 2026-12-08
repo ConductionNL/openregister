@@ -873,6 +873,7 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedAliases
         ['name' => 'calendarEvents#destroy',   'url' => '/api/objects/{register}/{schema}/{id}/events/{eventId}',       'verb' => 'DELETE', 'requirements' => ['id' => '[^/]+', 'eventId' => '[^/]+']],
         // Calendar integration — picker source endpoints (per-user CalDAV scope).
         ['name' => 'taskLists#index',                   'url' => '/api/integrations/tasks/lists',                                    'verb' => 'GET'],
+        ['name' => 'taskLists#create',                  'url' => '/api/integrations/tasks/lists',                                    'verb' => 'POST'],
         ['name' => 'calendarEvents#listCalendars',      'url' => '/api/integrations/calendar/calendars',                              'verb' => 'GET'],
         ['name' => 'calendarEvents#listCalendarEvents', 'url' => '/api/integrations/calendar/calendars/{calendarUri}/events',         'verb' => 'GET',    'requirements' => ['calendarUri' => '[^/]+']],
 
