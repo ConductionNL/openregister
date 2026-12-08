@@ -18,3 +18,4 @@
 - 2026-12-08T19:54:42Z PR nextcloud-vue#3382 (PK3 part 4: #2813 native controls -> Nc fields) MERGE PLEASE queued. PK3 now all built: #3369 (merged), #3380, #3381, #3382
 - 2026-12-08T19:56:23Z PR launchpad#3923 (specs REQ-LNKS-009/QLNK-011/MENU-011 + e2e to the new empty state; no code: WidgetRenderer already forwards edit). WAITS nextcloud-vue#3381 in @dev + bump, then merge
 - 2026-12-08T19:59:31Z MERGED launchpad#3921 (d5210d09, [skip ci]): Fixes #3500, only Cancel goes back to Add widget; development merged in, bumped to nc-vue dev.83 (has #3368), vitest src/views 439 green, eslint, build green; e2e not live
+- 2026-12-08T19:59:58Z launchpad#3921 (Fixes #3500) MERGED by coordinator (d5210d09); launchpad development pins nextcloud-vue 2.312.0-dev.83, which contains #3368 (cancel event), so Cancel back to Add widget and x/Esc close-all are both live. Nothing left in LAUNCHPAD-FIXES batch 5 for this lane except #3480 live drag check
