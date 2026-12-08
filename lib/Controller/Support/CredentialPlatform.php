@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller\Support;
 
+use OCA\OpenRegister\Service\Credential\CredentialReferences;
 use OCP\IL10N;
 
 /**
@@ -33,12 +34,14 @@ final class CredentialPlatform {
 	/**
 	 * Bundle the services.
 	 *
-	 * @param ?IL10N $l10n Translates the provider titles the picker shows.
+	 * @param ?IL10N                $l10n       Translates the provider titles the picker shows.
+	 * @param ?CredentialReferences $references Finds who still points at a credential before it is deleted (#2706).
 	 *
 	 * @spec openspec/specs/credential-broker/spec.md
 	 */
 	public function __construct(
 		public readonly ?IL10N $l10n = null,
+		public readonly ?CredentialReferences $references = null,
 	) {
 	}//end __construct()
 }//end class

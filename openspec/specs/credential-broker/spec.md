@@ -1023,3 +1023,25 @@ the outside vault for a caller the guards refuse.
 - **WHEN** another app asks the broker to resolve it through `resolveInjectable()`
 - **THEN** the broker refuses the app and makes no request to the vault
 - @e2e exclude {specified only; covered by CredentialBrokerServiceTest in task 2.2}
+
+### Requirement: A credential that is still referenced is not deleted
+
+`DELETE /api/credentials/{id}` SHALL refuse to delete a credential that something still references, with HTTP 409 and `{message, references}`, where each reference is `{app, location, label}`. The references SHALL be collected from every app's config values that contain the credential id (`location` `config:<key>`) and from the listeners of `OCA\OpenRegister\Event\CredentialReferencesEvent`, which an app that keeps a credentialRef elsewhere answers with `addReference()`. Nothing SHALL be deleted on a 409, neither the object nor the vault secret. `force=true` SHALL delete anyway, for a reference an uninstalled app left behind. A credential nothing references SHALL be deleted as before. Decision (#2706, 8 Dec 2026): deleting a referenced credential returns 409 with its references.
+
+#### Scenario: An app setting still points at the credential
+- **GIVEN** an app config value that holds the credential's id
+- **WHEN** the owner deletes the credential
+- **THEN** the response MUST be HTTP 409 listing that app and config key, and the credential and its secret MUST still exist
+- @e2e exclude {asserted in tests/Unit/Controller/CredentialControllerTest.php}
+
+#### Scenario: Another app reports a reference
+- **GIVEN** a listener that adds a reference for the credential
+- **WHEN** the owner deletes the credential
+- **THEN** the response MUST be HTTP 409 and list that reference
+- @e2e exclude {asserted in tests/Unit/Service/Credential/CredentialReferencesTest.php}
+
+#### Scenario: Force deletes a referenced credential
+- **GIVEN** a referenced credential
+- **WHEN** the owner deletes it with `force=true`
+- **THEN** the credential MUST be deleted
+- @e2e exclude {asserted in tests/Unit/Controller/CredentialControllerTest.php}

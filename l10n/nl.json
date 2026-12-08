@@ -3538,7 +3538,8 @@
         "Placeholders such as {{ name }} read fields from the item, the same syntax a schema notification uses.": "Plaatshouders zoals {{ name }} lezen velden van het item, met dezelfde syntaxis als een schemamelding.",
         "Body": "Tekst",
         "What the email says. Placeholders read fields from the item.": "Wat de e-mail zegt. Plaatshouders lezen velden van het item.",
-        "Stop receiving these messages: %s": "Deze berichten niet meer ontvangen: %s"
+        "Stop receiving these messages: %s": "Deze berichten niet meer ontvangen: %s",
+        "This credential is still in use. Point these settings at another credential first, or delete with force=true.": "Deze credential is nog in gebruik. Laat deze instellingen eerst naar een andere credential verwijzen, of verwijder met force=true."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

@@ -603,6 +603,7 @@ class CredentialControllerTest extends TestCase {
 		bool $saveFails = false,
 		?string $storedUuid = 'cred-1',
 		bool $deleteFails = false,
+		?\OCA\OpenRegister\Service\Credential\CredentialReferences $references = null,
 	): CredentialController {
 		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn($ownerUid);
@@ -667,7 +668,8 @@ class CredentialControllerTest extends TestCase {
 			$this->createMock(CredentialAppTokenService::class),
 			$this->createMock(OrganisationService::class),
 			new SharePrincipalDeriver(),
-			$logger
+			$logger,
+			references: $references
 		);
 	}//end makeUpdateController()
 
@@ -763,6 +765,65 @@ class CredentialControllerTest extends TestCase {
 		$this->assertSame(['cred-uuid'], $this->writtenUuids);
 		$this->assertSame(['cred-uuid'], $deleted);
 	}//end testADeleteRemovesTheCheckedRowByItsUuid()
+
+	/**
+	 * The references finder over an app config where hermiq holds the credential id.
+	 *
+	 * @return \OCA\OpenRegister\Service\Credential\CredentialReferences
+	 */
+	private function referencedByHermiq(): \OCA\OpenRegister\Service\Credential\CredentialReferences {
+		$config = $this->createMock(\OCP\IAppConfig::class);
+		$config->method('getApps')->willReturn(['hermiq', 'files']);
+		$config->method('getAllValues')->willReturnCallback(
+			static fn (string $app): array => ($app === 'hermiq') ? ['llm.anthropicConfig' => '{"credentialId":"cred-uuid"}'] : ['enabled' => 'yes']
+		);
+
+		return new \OCA\OpenRegister\Service\Credential\CredentialReferences(
+			$config,
+			$this->createMock(\OCP\EventDispatcher\IEventDispatcher::class),
+			new \Psr\Log\NullLogger()
+		);
+	}//end referencedByHermiq()
+
+	/**
+	 * A credential an app still points at is not deleted: 409 with the references, nothing removed (#2706).
+	 */
+	public function testAReferencedCredentialIsNotDeleted(): void {
+		$store = $this->createMock(CredentialStore::class);
+		$store->expects($this->never())->method('delete');
+
+		$controller = $this->makeUpdateController(
+			ownerUid: 'alice',
+			credData: ['name' => 'Claude', 'provider' => 'anthropic'],
+			params: [],
+			store: $store,
+			storedUuid: 'cred-uuid',
+			references: $this->referencedByHermiq()
+		);
+
+		$response = $controller->destroy('cred-slug');
+
+		$this->assertSame(Http::STATUS_CONFLICT, $response->getStatus());
+		$this->assertSame([['app' => 'hermiq', 'location' => 'config:llm.anthropicConfig', 'label' => '']], $response->getData()['references']);
+		$this->assertSame([], $this->writtenUuids);
+	}//end testAReferencedCredentialIsNotDeleted()
+
+	/**
+	 * force=true deletes a referenced credential anyway.
+	 */
+	public function testForceDeletesAReferencedCredential(): void {
+		$controller = $this->makeUpdateController(
+			ownerUid: 'alice',
+			credData: ['name' => 'Claude', 'provider' => 'anthropic'],
+			params: ['force' => 'true'],
+			store: $this->createMock(CredentialStore::class),
+			storedUuid: 'cred-uuid',
+			references: $this->referencedByHermiq()
+		);
+
+		$this->assertSame(Http::STATUS_OK, $controller->destroy('cred-slug')->getStatus());
+		$this->assertSame(['cred-uuid'], $this->writtenUuids);
+	}//end testForceDeletesAReferencedCredential()
 
 	/**
 	 * A delete the object store refuses is a 500, and the secret stays in the vault.

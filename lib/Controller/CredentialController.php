@@ -970,6 +970,8 @@ class CredentialController extends Controller {
 	/**
 	 * DELETE /api/credentials/{id} — delete the object and its vault secret (owner only).
 	 *
+	 * Refused with 409 and the list of references while an app still points at it (#2706).
+	 *
 	 * @param string $id The credential UUID.
 	 *
 	 * @return JSONResponse An empty success payload, or a static error.
@@ -987,6 +989,11 @@ class CredentialController extends Controller {
 		$uuid  = (string) $existing->getUuid();
 		$scope = $this->scopeOf(data: $existing->getObject());
 
+		$inUse = $this->stillReferenced(uuid: $uuid);
+		if ($inUse !== null) {
+			return $inUse;
+		}
+
 		try {
 			$this->objectService->deleteObject(
 				deletion: new ObjectDeletion(
@@ -1002,6 +1009,46 @@ class CredentialController extends Controller {
 
 		return new JSONResponse(['message' => 'Deleted']);
 	}//end destroy()
+
+	/**
+	 * Refuse deleting a credential something still points at, unless `force=true` is sent.
+	 *
+	 * A deleted credential that an app still references fails only at run time,
+	 * with a message that reads as "your key is missing" (#2706). The 409 names
+	 * every reference, so the owner repoints them first. `force=true` deletes
+	 * anyway, for a reference left by an app that is gone.
+	 *
+	 * @param string $uuid The credential UUID.
+	 *
+	 * @return JSONResponse|null A 409 with the references, or null to go ahead.
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md#requirement-a-credential-that-is-still-referenced-is-not-deleted
+	 */
+	private function stillReferenced(string $uuid): ?JSONResponse {
+		$finder = $this->services->platform->references;
+		$force  = $this->request->getParam('force');
+		if ($finder === null || $force === true || $force === 'true' || $force === '1') {
+			return null;
+		}
+
+		$references = $finder->of(credentialId: $uuid);
+		if ($references === []) {
+			return null;
+		}
+
+		$message = 'This credential is still in use. Point these settings at another credential first, or delete with force=true.';
+		if ($this->services->platform->l10n !== null) {
+			$message = $this->services->platform->l10n->t($message);
+		}
+
+		return new JSONResponse(
+			[
+				'message'    => $message,
+				'references' => $references,
+			],
+			Http::STATUS_CONFLICT
+		);
+	}//end stillReferenced()
 
 	/**
 	 * POST /api/credentials/apps/{appId}/register — register/rotate an app signing secret.
