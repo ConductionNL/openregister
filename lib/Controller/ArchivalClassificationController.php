@@ -21,16 +21,14 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller;
 
+use OCA\OpenRegister\Controller\Support\ControllerSession;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Service\Archival\RecordCategoryWrite;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
-use OCP\IGroupManager;
 use OCP\IRequest;
-use OCP\IUserSession;
-use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
@@ -51,20 +49,16 @@ class ArchivalClassificationController extends Controller {
 	private const ARCHIVIST_GROUP = 'archivaris';
 
 	/**
-	 * Constructor.
+	 * Wire the write and the caller's session.
 	 *
-	 * @param IRequest            $request      The request.
-	 * @param RecordCategoryWrite $categories   Writes the category.
-	 * @param IUserSession        $userSession  The caller.
-	 * @param IGroupManager       $groupManager The caller's groups.
-	 * @param LoggerInterface     $logger       Logs a failed write.
+	 * @param IRequest            $request    The request.
+	 * @param RecordCategoryWrite $categories Writes the category.
+	 * @param ControllerSession   $session    The caller, their groups and the logger.
 	 */
 	public function __construct(
 		IRequest $request,
 		private readonly RecordCategoryWrite $categories,
-		private readonly IUserSession $userSession,
-		private readonly IGroupManager $groupManager,
-		private readonly LoggerInterface $logger,
+		private readonly ControllerSession $session,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -100,7 +94,7 @@ class ArchivalClassificationController extends Controller {
 		try {
 			$answer = $this->categories->set(id: $id, category: $category, reason: $reason);
 		} catch (Throwable $e) {
-			$this->logger->error('[ArchivalClassificationController] Could not set the category of ' . $id . ': ' . $e->getMessage());
+			$this->session->logger->error('[ArchivalClassificationController] Could not set the category of ' . $id . ': ' . $e->getMessage());
 			return $this->answer(error: 'The category could not be set', status: Http::STATUS_INTERNAL_SERVER_ERROR);
 		}
 
@@ -113,13 +107,13 @@ class ArchivalClassificationController extends Controller {
 	 * @return JSONResponse|null The refusal, or null when the caller may set a category.
 	 */
 	private function requireArchivist(): ?JSONResponse {
-		$user = $this->userSession->getUser();
+		$user = $this->session->userSession->getUser();
 		if ($user === null) {
 			return $this->answer(error: 'Niet geauthenticeerd', status: Http::STATUS_UNAUTHORIZED);
 		}
 
 		$uid = $user->getUID();
-		if ($this->groupManager->isInGroup($uid, self::ARCHIVIST_GROUP) === false && $this->groupManager->isAdmin($uid) === false) {
+		if ($this->session->groupManager->isInGroup($uid, self::ARCHIVIST_GROUP) === false && $this->session->groupManager->isAdmin($uid) === false) {
 			return $this->answer(error: 'Onvoldoende rechten: archivaris rol is vereist', status: Http::STATUS_FORBIDDEN);
 		}
 

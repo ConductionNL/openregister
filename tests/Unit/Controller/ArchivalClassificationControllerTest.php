@@ -32,6 +32,7 @@ use OCA\OpenRegister\Exception\ObjectStateWriteException;
 use OCA\OpenRegister\Exception\ValidationException;
 use OCA\OpenRegister\Kernel\Contracts\Core\RecordRetentionStampsInterface;
 use OCA\OpenRegister\Service\Archival\RecordCategoryWrite;
+use OCA\OpenRegister\Controller\Support\ControllerSession;
 use OCA\OpenRegister\Service\RecordUpdate;
 use OCP\IGroupManager;
 use OCP\IRequest;
@@ -108,9 +109,9 @@ class ArchivalClassificationControllerTest extends TestCase {
 		$this->schema = new Schema();
 		$this->schema->setArchive(['enabled' => true, 'classification' => '1.1', 'classificationProperty' => 'cat']);
 
-		$this->retention = $this->createMock(RecordRetentionStampsInterface::class);
-		$this->audit     = $this->createMock(AuditTrailMapperInterface::class);
-		$this->objects   = $this->createMock(MagicMapperInterface::class);
+		$this->retention = $this->createMock(originalClassName: RecordRetentionStampsInterface::class);
+		$this->audit     = $this->createMock(originalClassName: AuditTrailMapperInterface::class);
+		$this->objects   = $this->createMock(originalClassName: MagicMapperInterface::class);
 		$this->objects->method('find')->willReturn($this->object);
 	}//end setUp()
 
@@ -123,19 +124,19 @@ class ArchivalClassificationControllerTest extends TestCase {
 	 * @return ArchivalClassificationController The controller.
 	 */
 	private function controller(bool $archivist = true, bool $admin = false): ArchivalClassificationController {
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createMock(originalClassName: IRequest::class);
 		$request->method('getParam')->willReturnCallback(fn (string $key, $default = null) => ($this->params[$key] ?? $default));
 
-		$user = $this->createMock(IUser::class);
+		$user = $this->createMock(originalClassName: IUser::class);
 		$user->method('getUID')->willReturn('rm');
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createMock(originalClassName: IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
-		$groups = $this->createMock(IGroupManager::class);
+		$groups = $this->createMock(originalClassName: IGroupManager::class);
 		$groups->method('isInGroup')->willReturn($archivist);
 		$groups->method('isAdmin')->willReturn($admin);
 
-		$schemas = $this->createMock(SchemaMapperInterface::class);
+		$schemas = $this->createMock(originalClassName: SchemaMapperInterface::class);
 		$schemas->method('find')->willReturn($this->schema);
 
 		return new ArchivalClassificationController(
@@ -146,9 +147,11 @@ class ArchivalClassificationControllerTest extends TestCase {
 				retention: $this->retention,
 				auditMapper: $this->audit,
 			),
-			userSession: $session,
-			groupManager: $groups,
-			logger: $this->createMock(LoggerInterface::class),
+			session: new ControllerSession(
+				userSession: $session,
+				groupManager: $groups,
+				logger: $this->createMock(originalClassName: LoggerInterface::class),
+			),
 		);
 	}//end controller()
 
@@ -160,8 +163,8 @@ class ArchivalClassificationControllerTest extends TestCase {
 	public function testAnArchivistSetsTheCategoryThroughTheOverrideProperty(): void {
 		$this->retention->expects($this->once())->method('applyClassification')->willReturnCallback(
 			function (RecordUpdate $update): ObjectEntity {
-				$this->assertSame('1.2', $update->object->getObject()['cat']);
-				$this->assertSame('1.1', $update->previousData['cat']);
+				$this->assertSame(expected: '1.2', actual: $update->object->getObject()['cat']);
+				$this->assertSame(expected: '1.1', actual: $update->previousData['cat']);
 				$update->object->setRetention(['classification' => '1.2']);
 				return $update->object;
 			}
@@ -169,16 +172,16 @@ class ArchivalClassificationControllerTest extends TestCase {
 		$this->objects->expects($this->once())->method('update');
 		$this->audit->expects($this->once())->method('recordObjectEvent')->willReturnCallback(
 			function (ObjectAuditEvent $event): AuditTrail {
-				$this->assertSame('archival.classification_set', $event->action);
-				$this->assertSame(['from' => '1.1', 'to' => '1.2', 'reason' => 'Selectielijst 2020 row applies'], $event->context);
+				$this->assertSame(expected: 'archival.classification_set', actual: $event->action);
+				$this->assertSame(expected: ['from' => '1.1', 'to' => '1.2', 'reason' => 'Selectielijst 2020 row applies'], actual: $event->context);
 				return new AuditTrail();
 			}
 		);
 
 		$response = $this->controller()->update(id: 'rec-1');
 
-		$this->assertSame(200, $response->getStatus());
-		$this->assertSame('1.2', $response->getData()['classification']);
+		$this->assertSame(expected: 200, actual: $response->getStatus());
+		$this->assertSame(expected: '1.2', actual: $response->getData()['classification']);
 	}//end testAnArchivistSetsTheCategoryThroughTheOverrideProperty()
 
 	/**
@@ -189,7 +192,7 @@ class ArchivalClassificationControllerTest extends TestCase {
 	public function testAnAdministratorMaySetIt(): void {
 		$this->retention->method('applyClassification')->willReturnCallback(fn (RecordUpdate $update) => $update->object);
 
-		$this->assertSame(200, $this->controller(archivist: false, admin: true)->update(id: 'rec-1')->getStatus());
+		$this->assertSame(expected: 200, actual: $this->controller(archivist: false, admin: true)->update(id: 'rec-1')->getStatus());
 	}//end testAnAdministratorMaySetIt()
 
 	/**
@@ -200,7 +203,7 @@ class ArchivalClassificationControllerTest extends TestCase {
 	public function testAnyoneElseIsRefused(): void {
 		$this->objects->expects($this->never())->method('find');
 
-		$this->assertSame(403, $this->controller(archivist: false)->update(id: 'rec-1')->getStatus());
+		$this->assertSame(expected: 403, actual: $this->controller(archivist: false)->update(id: 'rec-1')->getStatus());
 	}//end testAnyoneElseIsRefused()
 
 	/**
@@ -211,7 +214,7 @@ class ArchivalClassificationControllerTest extends TestCase {
 	public function testACategoryAndAReasonAreRequired(): void {
 		foreach (['classification', 'reason'] as $missing) {
 			$this->params = ['classification' => '1.2', 'reason' => 'why', $missing => '  '];
-			$this->assertSame(400, $this->controller()->update(id: 'rec-1')->getStatus(), $missing);
+			$this->assertSame(expected: 400, actual: $this->controller()->update(id: 'rec-1')->getStatus(), message: $missing);
 		}
 	}//end testACategoryAndAReasonAreRequired()
 
@@ -221,10 +224,10 @@ class ArchivalClassificationControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnknownRecordIs404(): void {
-		$this->objects = $this->createMock(MagicMapperInterface::class);
+		$this->objects = $this->createMock(originalClassName: MagicMapperInterface::class);
 		$this->objects->method('find')->willThrowException(new RuntimeException('none'));
 
-		$this->assertSame(404, $this->controller()->update(id: 'nope')->getStatus());
+		$this->assertSame(expected: 404, actual: $this->controller()->update(id: 'nope')->getStatus());
 	}//end testAnUnknownRecordIs404()
 
 	/**
@@ -236,7 +239,7 @@ class ArchivalClassificationControllerTest extends TestCase {
 		$this->schema->setArchive(['enabled' => true, 'classification' => '1.1']);
 		$this->retention->expects($this->never())->method('applyClassification');
 
-		$this->assertSame(409, $this->controller()->update(id: 'rec-1')->getStatus());
+		$this->assertSame(expected: 409, actual: $this->controller()->update(id: 'rec-1')->getStatus());
 	}//end testASchemaWithoutAnOverridePropertyIs409()
 
 	/**
@@ -251,8 +254,8 @@ class ArchivalClassificationControllerTest extends TestCase {
 
 		$response = $this->controller()->update(id: 'rec-1');
 
-		$this->assertSame(422, $response->getStatus());
-		$this->assertSame('No selectielijst row for 9.9', $response->getData()['error']);
+		$this->assertSame(expected: 422, actual: $response->getStatus());
+		$this->assertSame(expected: 'No selectielijst row for 9.9', actual: $response->getData()['error']);
 	}//end testAnUnknownCategoryIs422AndNothingIsStored()
 
 	/**
@@ -264,7 +267,7 @@ class ArchivalClassificationControllerTest extends TestCase {
 		$this->retention->method('applyClassification')->willThrowException(new ObjectStateWriteException(message: 'Already nominated'));
 		$this->objects->expects($this->never())->method('update');
 
-		$this->assertSame(409, $this->controller()->update(id: 'rec-1')->getStatus());
+		$this->assertSame(expected: 409, actual: $this->controller()->update(id: 'rec-1')->getStatus());
 	}//end testANominatedRecordIs409()
 
 	/**
@@ -277,6 +280,6 @@ class ArchivalClassificationControllerTest extends TestCase {
 		$this->objects->method('update')->willThrowException(new RuntimeException('db down'));
 		$this->audit->expects($this->never())->method('recordObjectEvent');
 
-		$this->assertSame(500, $this->controller()->update(id: 'rec-1')->getStatus());
+		$this->assertSame(expected: 500, actual: $this->controller()->update(id: 'rec-1')->getStatus());
 	}//end testAStoreFailureIs500()
 }//end class
