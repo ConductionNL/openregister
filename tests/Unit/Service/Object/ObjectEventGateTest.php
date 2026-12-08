@@ -211,8 +211,8 @@ class ObjectEventGateTest extends TestCase {
 	 * @spec openspec/changes/a-delete-is-announced-and-can-notify/specs/object-events/spec.md
 	 */
 	public function testADeleteSaysWhetherItWasSoft(): void {
-		$this->gate->deleted(object: $this->object(status: 'active'), soft: true);
-		$this->gate->deleted(object: $this->object(status: 'draft'), soft: true);
+		$this->gate->softDeleted(object: $this->object(status: 'active'));
+		$this->gate->softDeleted(object: $this->object(status: 'draft'));
 		$this->gate->deleted(object: $this->object(status: 'active'));
 
 		$this->assertSame(['side effect: ObjectDeletedEvent', 'bookkeeping: ObjectDeletedEvent', 'bookkeeping: DraftDeletedEvent', 'side effect: ObjectDeletedEvent', 'bookkeeping: ObjectDeletedEvent'], $this->received);

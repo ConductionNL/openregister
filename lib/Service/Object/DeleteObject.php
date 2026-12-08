@@ -417,7 +417,7 @@ class DeleteObject {
 		// The update above announced a change; the delete is announced too, marked soft,
 		// so flows, webhooks and notifications on a delete run for the normal delete (#4299).
 		if ($this->eventDispatcher !== null) {
-			(new ObjectEventGate(events: $this->eventDispatcher))->deleted(object: $objectEntity, soft: true);
+			(new ObjectEventGate(events: $this->eventDispatcher))->softDeleted(object: $objectEntity);
 		}
 	}//end softDelete()
 

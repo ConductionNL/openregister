@@ -139,25 +139,42 @@ class ObjectEventGate implements ObjectEventGateInterface {
 	}//end updated()
 
 	/**
-	 * A stored object was removed, permanently or only marked deleted.
+	 * A stored object was removed.
 	 *
 	 * @param ObjectEntity $object The removed object.
-	 * @param bool         $soft   Whether it was only marked deleted and can be restored.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/draft-creation-side-effects/specs/object-events/spec.md#requirement-a-drafts-updates-and-delete-must-stay-on-the-draft-path
-	 * @spec openspec/specs/event-driven-architecture/spec.md
 	 */
-	public function deleted(ObjectEntity $object, bool $soft=false): void {
+	public function deleted(ObjectEntity $object): void {
 		if ($object->isDraft() === true) {
-			$this->events->dispatchTyped(new DraftDeletedEvent(object: $object, soft: $soft));
+			$this->events->dispatchTyped(new DraftDeletedEvent(object: $object));
 
 			return;
 		}
 
-		$this->events->dispatchTyped(new ObjectDeletedEvent(object: $object, soft: $soft));
+		$this->events->dispatchTyped(new ObjectDeletedEvent(object: $object));
 	}//end deleted()
+
+	/**
+	 * A stored object was marked deleted: it can still be restored.
+	 *
+	 * @param ObjectEntity $object The object as it was before the delete.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/a-delete-is-announced-and-can-notify/specs/object-events/spec.md
+	 */
+	public function softDeleted(ObjectEntity $object): void {
+		if ($object->isDraft() === true) {
+			$this->events->dispatchTyped(new DraftDeletedEvent(object: $object, soft: true));
+
+			return;
+		}
+
+		$this->events->dispatchTyped(new ObjectDeletedEvent(object: $object, soft: true));
+	}//end softDeleted()
 
 	/**
 	 * A draft left draft: it now exists for its readers.

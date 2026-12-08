@@ -43,6 +43,8 @@ class ObjectDeletedEvent extends AbstractObjectEntityEvent {
 	 * @param bool         $soft   Whether the object was only marked deleted and can be restored.
 	 *
 	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The flag is the event's own readonly field, read by isSoft(); it selects no behaviour here.
 	 */
 	public function __construct(ObjectEntity $object, private readonly bool $soft=false) {
 		parent::__construct(object: $object);
