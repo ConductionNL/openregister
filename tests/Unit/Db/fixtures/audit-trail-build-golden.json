@@ -8,6 +8,18 @@
         "schemaUuid": null,
         "action": "delete",
         "changed": {
+            "id": {
+                "old": "u-7",
+                "new": null
+            },
+            "title": {
+                "old": "A",
+                "new": null
+            },
+            "status": {
+                "old": "open",
+                "new": null
+            },
             "triggeredBy": "referential_integrity",
             "cascadeContext": {
                 "triggerObject": null,
@@ -403,7 +415,20 @@
         "registerUuid": null,
         "schemaUuid": null,
         "action": "delete",
-        "changed": [],
+        "changed": {
+            "id": {
+                "old": "u-7",
+                "new": null
+            },
+            "title": {
+                "old": "A",
+                "new": null
+            },
+            "status": {
+                "old": "open",
+                "new": null
+            }
+        },
         "user": "System",
         "userName": "System",
         "request": "req-1",
@@ -686,7 +711,20 @@
         "registerUuid": null,
         "schemaUuid": null,
         "action": "delete",
-        "changed": [],
+        "changed": {
+            "id": {
+                "old": "u-7",
+                "new": null
+            },
+            "title": {
+                "old": "A",
+                "new": null
+            },
+            "status": {
+                "old": "open",
+                "new": null
+            }
+        },
         "user": "System",
         "userName": "System",
         "request": "req-1",
@@ -874,6 +912,18 @@
         "schemaUuid": null,
         "action": "referential_integrity.cascade_delete",
         "changed": {
+            "id": {
+                "old": "u-7",
+                "new": null
+            },
+            "title": {
+                "old": "A",
+                "new": null
+            },
+            "status": {
+                "old": "open",
+                "new": null
+            },
             "triggeredBy": "referential_integrity",
             "cascadeContext": {
                 "triggerObject": "t-1",

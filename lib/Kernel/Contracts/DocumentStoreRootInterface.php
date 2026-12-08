@@ -30,6 +30,13 @@ namespace OCA\OpenRegister\Kernel\Contracts;
 interface DocumentStoreRootInterface {
 
 	/**
+	 * The root when none is configured; the only place lib/ spells it out.
+	 *
+	 * @var string
+	 */
+	public const DEFAULT_ROOT = 'Open Registers';
+
+	/**
 	 * The store's root folder path; the default when the setting is empty or escapes the home.
 	 *
 	 * @return string The root, without leading or trailing slashes.

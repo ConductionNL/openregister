@@ -18,7 +18,14 @@
 - [x] 2.3 The existing `ObjectChangeListener` tests (unit, gap, golden) run with the kill switch on, so they keep recording the per-object behaviour unchanged.
 - [x] 2.4 `tests/Unit/Service/Deferral/ObjectExtractionDeferralTest.php`: the job class, entry, chunk size (configured, unset, zero, negative, unreadable) and dedupe key handed to the buffer; the kill switch passes through.
 - [x] 2.5 `tests/Unit/Architecture/F07JobHandlesTest.php` lists `JobHandles::OBJECT_TEXT_EXTRACTION_CHUNK`.
-- [ ] 2.6 Rig measurement before and after (700 objects saved item by item in one process, and as one bulk save with events): queued jobs per class and the time to work through them. Done for `stable2.1` in openregister#9974; not repeated on `main`.
+- [x] 2.6 Rig measurement before and after (700 objects saved item by item in one process, and as one bulk save with events): queued jobs per class and the time to work through them. Done for `stable2.1` in openregister#9974; not repeated on `main`.
+  - 8 Dec 2026 (live-a4), on `main`: Nextcloud 34.0.6, PHP 8.4, PostgreSQL 16 (php -S sandbox), OpenRegister main 30b341f5, extraction mode `background`, a two-property schema, 700 objects per run saved in one PHP process through `ObjectService`, then every queued extraction job run in one process.
+    | run | queued extraction jobs | longest job argument | time to work through them |
+    |---|---|---|---|
+    | before (`listenerDeferral=inline`), 700 x `saveObject()` | 700 `ObjectTextExtractionJob` | 18 chars | 57.8 s |
+    | after (default), 700 x `saveObject()` | 7 `ObjectTextExtractionChunkJob` | 1,288 chars | 52.5 s |
+    | after, one `saveObjects(events: true)` of 700 | 7 `ObjectTextExtractionChunkJob` | 1,288 chars | 70.1 s |
+    The acceptance holds on `main`: 700 saves queue 7 jobs, and `inline` gives the per-object jobs back. Seen in passing, the same before and after, so not this change's: in both item-by-item runs the first 263 objects of the run got no chunks (437 of 700 have them), while the bulk run chunked all 700; queued to the OpenRegister lanes as a NOTE.
 
 ## 3. Docs
 
