@@ -278,7 +278,7 @@ class TaskServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-completion-outcome-is-one-the-task-offers/specs/task-expiry-and-outcomes/spec.md#requirement-a-completion-outcome-is-one-the-task-offers
+	 * @spec openspec/specs/task-expiry-and-outcomes/spec.md#requirement-a-completion-outcome-is-one-the-task-offers
 	 */
 	public function testAnOutcomeTheTaskDoesNotOfferMovesNothing(): void {
 		$task = $this->openTask();
@@ -297,7 +297,7 @@ class TaskServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-completion-outcome-is-one-the-task-offers/specs/task-expiry-and-outcomes/spec.md#requirement-a-completion-outcome-is-one-the-task-offers
+	 * @spec openspec/specs/task-expiry-and-outcomes/spec.md#requirement-a-completion-outcome-is-one-the-task-offers
 	 */
 	public function testAnOfferedOutcomeCompletes(): void {
 		$task = $this->openTask();
@@ -313,7 +313,7 @@ class TaskServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-completion-outcome-is-one-the-task-offers/specs/task-expiry-and-outcomes/spec.md#requirement-a-completion-outcome-is-one-the-task-offers
+	 * @spec openspec/specs/task-expiry-and-outcomes/spec.md#requirement-a-completion-outcome-is-one-the-task-offers
 	 */
 	public function testATaskWithoutOfferedOutcomesAcceptsAny(): void {
 		$this->tasks->method('findByUuid')->willReturn($this->openTask());
