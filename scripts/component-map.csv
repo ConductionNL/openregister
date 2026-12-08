@@ -323,6 +323,7 @@ Controller/IntegrationsController.php,96,Controller,Integrations,Integrations/Co
 Controller/LinkedEntityController.php,117,Controller,Integrations,Integrations/Controller/LinkedEntityController.php,0,,Integrations
 Controller/Support/LazyObjectTransfer.php,,Controller,,,,,Core
 Controller/Support/LinkedEntityControllerServices.php,,Controller,,,,,Integrations
+Controller/Support/LoginSecondFactorGate.php,,Controller,,,,,Core
 Controller/Support/OwnMailReverseLookup.php,,Controller,,,,,Integrations
 Controller/Support/MailMessageIdReverseLookup.php,,Controller,,,,,Integrations
 Controller/ManifestController.php,83,Controller,Configuration,Configuration/Controller/ManifestController.php,0,,Configuration
@@ -1258,6 +1259,7 @@ Files/Service/File/PdfSanitizationResult.php,10,Files,Files,Files/Service/File/P
 Files/Service/FileTextFacade.php,171,Files,Files,Files/Service/FileTextFacade.php,0,,Files
 Files/Service/NoteReplies.php,73,Files,Files,Files/Service/NoteReplies.php,0,,Files
 Kernel/Contracts/ObjectVectorizerInterface.php,,Kernel,,,,,Kernel
+Kernel/Contracts/SchemaConfigurationCheckInterface.php,,Kernel,,,,,Kernel
 Kernel/Contracts/StructurePreservation.php,35,Kernel,Kernel,Kernel/Contracts/StructurePreservation.php,0,427,Kernel
 Files/Service/File/PlaceholderIdTranslator.php,47,Files,Files,Files/Service/File/PlaceholderIdTranslator.php,2,,Files
 Files/Service/File/PlaceholderLookup.php,20,Files,Files,Files/Service/File/PlaceholderLookup.php,0,,Files
@@ -1769,6 +1771,7 @@ Repair/BackfillFlowVersions.php,124,Repair,Flows,Flows/Repair/BackfillFlowVersio
 Repair/BackfillTaskSubjectLocation.php,92,Repair,Platform,Platform/Repair/BackfillTaskSubjectLocation.php,0,,Platform
 Repair/CheckFlowTimerInvariants.php,79,Repair,Platform,Platform/Repair/CheckFlowTimerInvariants.php,0,,Platform
 Repair/CreateMissingRegisterFolders.php,43,Repair,Platform,Platform/Repair/CreateMissingRegisterFolders.php,0,,Platform
+Repair/EnsureTaskKeyUniqueIndex.php,,Repair,,,,,Platform
 Repair/FillCalendarTimeZones.php,111,Repair,Flows,Flows/Repair/FillCalendarTimeZones.php,0,,Processes
 Repair/GrantExportWhereReadIsGranted.php,72,Repair,Platform,Platform/Repair/GrantExportWhereReadIsGranted.php,0,,Platform
 Repair/ImportCredentialBrokerRegister.php,12,Repair,Platform,Platform/Repair/ImportCredentialBrokerRegister.php,0,,Platform
@@ -3689,6 +3692,7 @@ Db/Mapping/,,Db,,,,,Integrations
 Db/ObjectRelation/,,Db,,,,,Core
 Db/Register/,,Db,,,,,Kernel
 Db/Schema/,,Db,,,,,Core
+Db/Schema/ConfigurationCheck.php,,Db,,,,,Core
 Db/Schema/FacetBlockStamp.php,,Db,,,,,Kernel
 Db/Schema/InversedByNormaliser.php,,Db,,,,,Kernel
 Db/Schema/NotSuppliedReasons.php,,Db,,,,,Kernel
@@ -5202,6 +5206,7 @@ Service/File/UpdateFileGuards.php,,Service,,,,,Files
 Service/File/UpdateFileLocator.php,,Service,,,,,Files
 Service/File/UploadMalwareCheck.php,153,Service,Service,Service/File/UploadMalwareCheck.php,0,,Files
 Db/AuditTrail/RevertOptions.php,,Db,,,,,Core
+Db/AuditRecording/AuditTrailRecorder.php,,Db,,,,,Core
 Db/StoredMomentTrait.php,,Db,,,,,Processes
 Service/ObjectAction/ObjectActionElevationAttribution.php,,Service,,,,,Processes
 Listener/CoreListenerRegistrar.php,,Listener,,,,,Core
@@ -5517,7 +5522,16 @@ Service/Anonymisation/PersonCapacity.php,,Service,,,,,Files
 Exception/FlowStepRefusedException.php,,Exception,,,,,Processes
 BulkAction/SelectionExportActionInterface.php,,BulkAction,,,,,Kernel
 Service/Resilience/BreakerKeys.php,,Service,,,,,Platform
+Kernel/Contracts/Core/ObjectReaderInterface.php,,Kernel,,,,,Core
+Kernel/Contracts/Core/ObjectTablesInterface.php,,Kernel,,,,,Core
+Kernel/Contracts/Core/ObjectWriterInterface.php,,Kernel,,,,,Core
+Kernel/Contracts/Core/ObjectDraftsInterface.php,,Kernel,,,,,Core
+Kernel/Contracts/Core/ObjectDestructionInterface.php,,Kernel,,,,,Core
+Kernel/Contracts/Core/ObjectRenderingInterface.php,,Kernel,,,,,Core
+Kernel/Contracts/Core/ListenerDeferralInterface.php,,Kernel,,,,,Core
+Service/Object/ObjectWrites.php,,Service,,,,,Core
 Service/Search/TextSearchSql.php,,Service,,,,,Core
+Db/MagicMapper/MagicNotSuppliedColumn.php,,Db,,,,,Core
 Service/Rbac/PartyRoleSlots.php,,Service,,,,,Core
 Db/RfcMessageIdColumn.php,,Db,,,,,Integrations
 Service/Rbac/ExplicitRevealRules.php,,Service,,,,,Core
@@ -5543,3 +5557,8 @@ Event/FolderAccessDeniedEvent.php,,Event,,,,,Kernel
 Listener/FolderAccessDeniedAuditListener.php,,Listener,,,,,Compliance
 Command/CredentialSharesToGrantsCommand.php,,Command,,,,,Core
 Service/Sharing/CredentialShareGrantMigration.php,,Service,,,,,Core
+Service/Rules/ConditionAst.php,,Service,,,,,Processes
+Service/Translation/GlossaryMatch.php,,Service,,,,,Configuration
+Kernel/Contracts/AdministrativeRetentionInterval.php,,Kernel,,,,,Kernel
+Search/Service/Reporting/ReportMoment.php,,Search,,,,,Search
+Service/AutomationRecordDraft.php,,Service,,,,,Processes

@@ -52,6 +52,7 @@ use OCP\Search\IFilteringProvider;
 use OCP\Search\ISearchQuery;
 use OCP\Search\SearchResult;
 use OCP\Search\SearchResultEntry;
+use Psr\Container\ContainerInterface;
 
 /**
  * Searches timeline entries across objects.
@@ -78,11 +79,23 @@ class TimelineEntriesProvider implements IFilteringProvider {
 	private const EXCERPT_LENGTH = 160;
 
 	/**
+	 * The search, resolved on the first search.
+	 *
+	 * @var TimelineEntrySearchService|null
+	 */
+	private ?TimelineEntrySearchService $entries = null;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param IL10N                      $l10n      Localisation.
-	 * @param TimelineEntrySearchService $entries   The search, with its two filters.
-	 * @param ObjectDeepLinks            $links     Sends a hit to the app that owns the case, when one claimed it, else to the fallback link.
+	 * The search comes from the container on the first search, not here:
+	 * Nextcloud's SearchComposer constructs every search provider registered
+	 * before the one a request asks for (and all of them to build a filter
+	 * list), and the timeline search graph is ~10 ms of construction.
+	 *
+	 * @param IL10N              $l10n      Localisation.
+	 * @param ContainerInterface $container Resolves the search, with its two filters.
+	 * @param ObjectDeepLinks    $links     Sends a hit to the app that owns the case, when one claimed it, else to the fallback link.
 	 *
 	 * @return void
 	 *
@@ -90,10 +103,21 @@ class TimelineEntriesProvider implements IFilteringProvider {
 	 */
 	public function __construct(
 		private readonly IL10N $l10n,
-		private readonly TimelineEntrySearchService $entries,
+		private readonly ContainerInterface $container,
 		private readonly ObjectDeepLinks $links,
 	) {
 	}//end __construct()
+
+	/**
+	 * The search, with its two filters.
+	 *
+	 * @return TimelineEntrySearchService The timeline entry search.
+	 *
+	 * @spec openspec/specs/unified-search-provider/spec.md
+	 */
+	private function entries(): TimelineEntrySearchService {
+		return $this->entries ??= $this->container->get(TimelineEntrySearchService::class);
+	}//end entries()
 
 	/**
 	 * The provider id.
@@ -209,7 +233,7 @@ class TimelineEntriesProvider implements IFilteringProvider {
 			$kind = null;
 		}
 
-		$hits = $this->entries->findHits(
+		$hits = $this->entries()->findHits(
 			search: new EntrySearch(term: $term, visibility: null, kind: $kind, limit: self::PAGE_LIMIT)
 		);
 

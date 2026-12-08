@@ -275,6 +275,61 @@ class FederatedConfigServiceTest extends TestCase {
 		$service->install('demo.type', [], 'ConductionNL/pack');
 	}
 
+	/**
+	 * A service that logs to the given logger, with a signed-in installer.
+	 *
+	 * @param \Psr\Log\LoggerInterface $logger The logger.
+	 *
+	 * @return FederatedConfigService The service.
+	 */
+	private function loggingService(\Psr\Log\LoggerInterface $logger): FederatedConfigService {
+		$signer = $this->createMock(\OCA\OpenRegister\Service\Config\BundleSigner::class);
+		$signer->method('verify')->willReturn(['signed' => false, 'valid' => false, 'trusted' => true, 'publicKey' => null]);
+		$user = $this->createMock(\OCP\IUser::class);
+		$user->method('getUID')->willReturn('installer');
+		$session = $this->createMock(\OCP\IUserSession::class);
+		$session->method('getUser')->willReturn($user);
+
+		return new FederatedConfigService(
+			transport: new FederatedConfigTransport(
+				$this->createMock(CredentialBrokerService::class),
+				$signer,
+				$this->createMock(\OCP\Http\Client\IClientService::class)
+			),
+			registry: $this->registry,
+			appConfig: $this->config,
+			logger: $logger,
+			userSession: $session
+		);
+	}
+
+	public function testAnInstallIsLoggedWithItsActorTypeAndSource(): void {
+		$this->allowlist = ['ConductionNL'];
+		$this->registry->method('get')->willReturn($this->type());
+		$logger = $this->createMock(\Psr\Log\LoggerInterface::class);
+		$logger->expects($this->never())->method('warning');
+		$logger->expects($this->once())->method('info')->with(
+			$this->stringContains('Installed a shared bundle'),
+			['actor' => 'installer', 'type' => 'demo.type', 'source' => 'ConductionNL/pack']
+		);
+
+		$this->loggingService($logger)->install('demo.type', [], 'ConductionNL/pack');
+	}
+
+	public function testARefusedInstallIsLoggedWithItsActorTypeAndSource(): void {
+		$this->allowlist = ['ConductionNL'];
+		$this->registry->method('get')->willReturn($this->type());
+		$logger = $this->createMock(\Psr\Log\LoggerInterface::class);
+		$logger->expects($this->never())->method('info');
+		$logger->expects($this->once())->method('warning')->with(
+			$this->stringContains('Refused a bundle install'),
+			['actor' => 'installer', 'type' => 'demo.type', 'source' => 'evil/repo']
+		);
+
+		$this->expectException(RuntimeException::class);
+		$this->loggingService($logger)->install('demo.type', [], 'evil/repo');
+	}
+
 	public function testInstallAcceptsAValidTrustedBundle(): void {
 		$this->allowlist = ['ConductionNL'];
 		$this->registry->method('get')->willReturn($this->type());

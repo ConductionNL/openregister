@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Configuration;
 
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Kernel\Contracts\SchemaConfigurationCheckInterface;
 
 /**
  * Compares an incoming schema with the stored one, ignoring order.
@@ -41,6 +42,17 @@ final class ImportedSchemaComparison
 	 * @var array<int, string>
 	 */
 	private const COMPARED_CONFIGURATION_KEYS = ['partyKinds', 'linkRoles', 'orphanCleanup'];
+
+	/**
+	 * Constructor.
+	 *
+	 * @param SchemaConfigurationCheckInterface|null $configurationCheck What a schema write stores a configuration as;
+	 *                                                                   without it the declared values are compared.
+	 */
+	public function __construct(
+		private readonly ?SchemaConfigurationCheckInterface $configurationCheck = null,
+	) {
+	}//end __construct()
 
 	/**
 	 * Whether an incoming schema says anything different from the stored one.
@@ -157,10 +169,10 @@ final class ImportedSchemaComparison
 	/**
 	 * The declared keys in the form a schema stores them.
 	 *
-	 * The schema's configuration setter normalises some keys (a `partyKinds`
-	 * shorthand list becomes key/label entries), so the incoming value is run
-	 * through the same setter before it is compared; a key the setter refuses
-	 * or drops is compared as declared.
+	 * A schema write normalises some keys (a `partyKinds` shorthand list becomes
+	 * key/label entries), so the incoming value is run through the same Core
+	 * check before it is compared; a key the check refuses or drops is compared
+	 * as declared.
 	 *
 	 * @param array<string,mixed> $declared The compared keys an incoming schema declares.
 	 *
@@ -173,9 +185,7 @@ final class ImportedSchemaComparison
 		}
 
 		try {
-			$probe = new Schema();
-			$probe->setConfiguration($declared);
-			$normalised = ($probe->getConfiguration() ?? []);
+			$normalised = ($this->configurationCheck?->checked(configuration: $declared, properties: null) ?? []);
 		} catch (\Throwable) {
 			return $declared;
 		}
