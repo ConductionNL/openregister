@@ -594,14 +594,31 @@ A flow run realised for such a plan (a stage or process task bound to a flow)
 SHALL be queued without the `system:<app>` label (or the cascade's own
 `case-plan` actor) as its user, because neither names an account and a run that
 carried it would refuse every scoped step. A run queued under the `case` trigger
-without a caller acts as the identity the flow's schedule trigger declares, like
-a scheduled run; a flow that declares none is refused as unattributed.
+without a caller acts as the identity the flow's trigger node declares in its
+`runAs`: the schedule trigger's first, like a scheduled run, else the manual
+trigger's, so a case flow without a schedule can declare one (#4691). A manual
+trigger's `runAs` is optional, SHALL name an existing account, gets the same
+delegation check at save as any trigger's `runAs`, and answers only a `case`
+run: a person who runs the flow acts as themselves. A flow that declares none is
+refused as unattributed.
 
 #### Scenario: An app's listener creates a plan
 
 - **GIVEN** an object without a plan
 - **WHEN** app `dossiq` creates a plan for it in-process as the system
 - **THEN** the plan MUST exist and its creation audit MUST name `system:dossiq`
+
+#### Scenario: A case flow without a schedule declares its identity on its manual trigger
+
+- **GIVEN** a case-bound flow whose only trigger is a manual trigger with `runAs: dossierbeheer`
+- **WHEN** the cascade realises a stage task bound to it without a caller
+- **THEN** the run MUST be queued acting as `dossierbeheer`, not refused as unattributed and not as the flow's owner
+
+#### Scenario: A schedule trigger's identity still answers first
+
+- **GIVEN** a case-bound flow with a schedule trigger declaring `carol` and a manual trigger declaring `dossierbeheer`
+- **WHEN** a case run is queued without a caller
+- **THEN** it MUST act as `carol`
 
 #### Scenario: No route reaches a system verb
 

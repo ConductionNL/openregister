@@ -20,9 +20,11 @@ keep their values.
 - **WHEN** an object moves from `draft` to `final`, and is then edited again
 - **THEN** the first update passes the filters
 - **AND** the edit after it does not
+- @e2e exclude {server-side delivery filter with nothing on screen (a delivery reaches an outside receiver); asserted in tests/Unit/Service/WebhookServiceTest.php testPassesFiltersOnBothStatesMatchesOnlyTheChangingUpdate}
 
 #### Scenario: An update without an old object
 
 - **GIVEN** an `ObjectUpdatedEvent` without an old object
 - **WHEN** its payload is built
 - **THEN** `oldObject` is null and `object` equals `newObject`
+- @e2e exclude {payload shape built server-side, nothing on screen; asserted in tests/Unit/Listener/WebhookEventListenerTest.php testObjectUpdatedEventCarriesBothStates (the second, old-less event)}

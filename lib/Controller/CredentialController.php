@@ -359,9 +359,10 @@ class CredentialController extends Controller {
 		// person has to name their own server. The allow-rules and the endpoints
 		// stay behind, as they always have: they are an internal guardrail, and
 		// publishing them would tell a caller exactly which paths to probe.
+		// `client-credentials` tells the form to ask for a client id beside the secret.
 		$kind = 'secret';
-		if (trim((string)($entry['kind'] ?? '')) === 'oauth2-token-set') {
-			$kind = 'oauth2-token-set';
+		if (in_array(trim((string)($entry['kind'] ?? '')), ['oauth2-token-set', 'client-credentials'], true) === true) {
+			$kind = trim((string)$entry['kind']);
 		}
 
 		$listing = [
