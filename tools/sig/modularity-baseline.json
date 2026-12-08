@@ -1530,10 +1530,10 @@
  "exposed_loc": {
   "Compliance": 4906,
   "Configuration": 883,
-  "Core": 35429,
+  "Core": 35447,
   "Files": 1380,
   "Integrations": 6959,
-  "Kernel": 10467,
+  "Kernel": 10476,
   "Notifications": 1839,
   "Platform": 0,
   "Processes": 5252,
@@ -2110,7 +2110,7 @@
   "lib/Support/RegisterSlugAliasesInterface.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 12269,
- "total_loc": 538979,
+ "kernel_loc": 12279,
+ "total_loc": 539044,
  "violation_degree": 0.0106
 }
