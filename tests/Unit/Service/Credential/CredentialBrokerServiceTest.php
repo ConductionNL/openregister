@@ -132,9 +132,28 @@ class CredentialBrokerServiceTest extends TestCase {
 			),
 			outbound: new CredentialOutbound(
 				clientService: $clientService,
-				logger: $this->createMock(LoggerInterface::class)
+				logger: $this->recordingLogger()
 			)
 		);
+	}
+
+	/** @var list<array{0: string, 1: array<string, mixed>}> Captured logger->info() calls. */
+	private array $infoLog = [];
+
+	/**
+	 * A logger that captures info() calls into $infoLog.
+	 *
+	 * @return LoggerInterface
+	 */
+	private function recordingLogger(): LoggerInterface {
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->method('info')->willReturnCallback(
+			function (string|\Stringable $message, array $context = []): void {
+				$this->infoLog[] = [(string)$message, $context];
+			}
+		);
+
+		return $logger;
 	}
 
 	/** @var array<string, mixed>|null Captured logger->error() context. */
@@ -485,6 +504,63 @@ class CredentialBrokerServiceTest extends TestCase {
 
 		$this->expectException(CredentialAccessDeniedException::class);
 		$service->request('cred-1', 'hermiq', 'GET', '/repos/Conduction/%2e%2e/%2e%2e/etc/passwd');
+	}
+
+	/**
+	 * #4653: a path whose allowed prefix ends in an ENCODED query or fragment
+	 * separator is refused, so the rule never matches a cut-off form while the
+	 * outbound call walks elsewhere; no outbound call is made.
+	 */
+	public function testAnEncodedQueryOrFragmentSeparatorInThePathIsDenied(): void {
+		$paths = [
+			'/repos/code%3F/../../user/keys',
+			'/repos/code%3f/..%2f..%2fuser/keys',
+			'/repos/code%23/../../user/keys',
+			'/repos/code#/../../user/keys',
+			'/repos/code/%2e%2e/%2e%2e/user/keys',
+		];
+		$denied = [];
+		foreach ($paths as $path) {
+			$service = $this->makeService('alice', 'alice', ['provider' => 'github', 'allowedApps' => ['hermiq']], $this->githubProvider(), 'SECRET123');
+			try {
+				$service->request('cred-1', 'hermiq', 'GET', $path);
+			} catch (CredentialAccessDeniedException) {
+				$denied[] = $path;
+			}
+		}
+
+		$this->assertSame($paths, $denied);
+	}
+
+	/**
+	 * A literal query after the path still reaches the provider; only its path part is matched.
+	 */
+	public function testALiteralQueryIsStillAllowed(): void {
+		$service = $this->makeService('alice', 'alice', ['provider' => 'github', 'allowedApps' => ['hermiq']], $this->githubProvider(), 'SECRET123');
+
+		$result = $service->request('cred-1', 'hermiq', 'GET', '/repos/Conduction/openregister/issues?state=open&q=a%3Fb');
+
+		$this->assertSame(200, $result['status']);
+	}
+
+	/**
+	 * #4652: a brokered call that reaches the provider leaves exactly one secret-free record.
+	 */
+	public function testASuccessfulCallIsRecordedOnceWithoutSecretOrQuery(): void {
+		$service = $this->makeService('alice', 'alice', ['provider' => 'github', 'allowedApps' => ['hermiq']], $this->githubProvider(), 'SECRET123');
+
+		$service->request('cred-1', 'hermiq', 'GET', '/repos/o/r/issues?state=open&token=abc');
+
+		$records = array_values(array_filter($this->infoLog, static fn (array $entry): bool => $entry[0] === '[CredentialBrokerService] brokered call'));
+		$this->assertCount(1, $records);
+		$context = $records[0][1];
+		unset($context['durationMs']);
+		$this->assertSame(
+			['credential' => 'cred-1', 'app' => 'hermiq', 'actingUser' => 'alice', 'provider' => 'github', 'method' => 'GET', 'path' => '/repos/o/r/issues', 'status' => 200],
+			$context
+		);
+		$this->assertStringNotContainsString('SECRET123', json_encode($records));
+		$this->assertStringNotContainsString('token=abc', json_encode($records));
 	}
 
 	/**
