@@ -427,9 +427,9 @@
         },
         "updated": [
             "uuid",
-            "configuration",
             "required",
-            "hardValidation"
+            "hardValidation",
+            "configuration"
         ],
         "document": {
             "title": null,
@@ -490,9 +490,9 @@
         },
         "updated": [
             "uuid",
-            "configuration",
             "required",
-            "hardValidation"
+            "hardValidation",
+            "configuration"
         ],
         "document": {
             "title": null,
@@ -555,9 +555,9 @@
         },
         "updated": [
             "uuid",
-            "configuration",
             "required",
-            "hardValidation"
+            "hardValidation",
+            "configuration"
         ],
         "document": {
             "title": null,
@@ -618,9 +618,9 @@
         },
         "updated": [
             "uuid",
-            "configuration",
             "required",
-            "hardValidation"
+            "hardValidation",
+            "configuration"
         ],
         "document": {
             "title": null,
@@ -681,9 +681,9 @@
         },
         "updated": [
             "uuid",
-            "configuration",
             "required",
-            "hardValidation"
+            "hardValidation",
+            "configuration"
         ],
         "document": {
             "title": null,
@@ -744,9 +744,9 @@
         },
         "updated": [
             "uuid",
-            "configuration",
             "required",
-            "hardValidation"
+            "hardValidation",
+            "configuration"
         ],
         "document": {
             "title": null,
