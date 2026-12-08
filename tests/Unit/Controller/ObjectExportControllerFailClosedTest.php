@@ -364,14 +364,14 @@ class ObjectExportControllerFailClosedTest extends TestCase {
 		$this->signedIn();
 		$this->resolvable();
 		$this->asking('csv');
-		$guard = $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\ReadPurposeGuardInterface::class);
+		$guard = $this->createMock(\OCA\OpenRegister\Kernel\Contracts\ReadPurposeCheckInterface::class);
 		$guard->method('enforce')->willThrowException(
 			new \OCA\OpenRegister\Service\Audit\PurposeRefusedException(rule: 'doelbinding', reason: 'No processing purpose was declared for this read.', purpose: null)
 		);
 		$this->container->method('has')->willReturnCallback(
-			static fn (string $id): bool => $id === \OCA\OpenRegister\Kernel\Contracts\Core\ReadPurposeGuardInterface::class
+			static fn (string $id): bool => $id === \OCA\OpenRegister\Kernel\Contracts\ReadPurposeCheckInterface::class
 		);
-		$this->containerWith([\OCA\OpenRegister\Kernel\Contracts\Core\ReadPurposeGuardInterface::class => $guard, ExportRightService::class => $this->granting()]);
+		$this->containerWith([\OCA\OpenRegister\Kernel\Contracts\ReadPurposeCheckInterface::class => $guard, ExportRightService::class => $this->granting()]);
 		$this->exportService->expects($this->never())->method('exportToCsv');
 
 		$response = $this->controller->export('1', '2', $this->objectService);

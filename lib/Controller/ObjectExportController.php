@@ -38,8 +38,8 @@ use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\ExportTooLargeException;
 use OCA\OpenRegister\Exception\OfficeServerRequiredException;
-use OCA\OpenRegister\Kernel\Contracts\Core\ReadPurposeGuardInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\ReadPurposeRefusalInterface;
+use OCA\OpenRegister\Kernel\Contracts\ReadPurposeCheckInterface;
+use OCA\OpenRegister\Kernel\Contracts\ReadPurposeRefusalReaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectExporterInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectExportRequest;
@@ -110,13 +110,13 @@ class ObjectExportController extends Controller {
 	 * @spec openspec/specs/verwerkingsregister-api/spec.md
 	 */
 	private function purposeRefusal(Register $register, Schema $schema): ?JSONResponse {
-		if ($this->container->has(ReadPurposeGuardInterface::class) === false) {
+		if ($this->container->has(ReadPurposeCheckInterface::class) === false) {
 			return null;
 		}
 
 		try {
-			$this->container->get(ReadPurposeGuardInterface::class)->enforce(register: $register, schema: $schema);
-		} catch (ReadPurposeRefusalInterface $refusal) {
+			$this->container->get(ReadPurposeCheckInterface::class)->enforce(register: $register, schema: $schema);
+		} catch (ReadPurposeRefusalReaderInterface $refusal) {
 			return new JSONResponse(data: $refusal->toResponseBody(), statusCode: $refusal->getStatusCode());
 		}
 

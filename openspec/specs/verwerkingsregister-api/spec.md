@@ -221,9 +221,10 @@ audit entry for that query.
 #### Scenario: every route that answers one schema's object data carries the purpose check
 
 - **GIVEN** a schema that asks for doelbinding and a request without a usable purpose
-- **WHEN** the caller reads it through `show`, `index`, `objects`, `contracts`, `uses`, `used`, `referenced-by`, `geo-features` or `export`
+- **WHEN** the caller reads it through `show`, `index`, `objects`, `contracts`, `uses`, `used`, `referenced-by`, `geo-features`, `export`, `files/download`, `logs` or `audit-trails`
 - **THEN** each route refuses with the same 403 purpose refusal, before any object data is read
 - **AND** `geojson`, `wfs` and `geo-search` read through `index` and so return no rows
+- **AND** an administrator's read of one object's `logs` or `audit-trails` is refused too, as the object GET refuses an administrator
 - **AND** write routes and `POST /api/objects/counts` (numbers only, no object data) are not purpose-bound (#3976)
 
 #### Scenario: queries are countable per purpose
