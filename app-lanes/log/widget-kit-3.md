@@ -29,3 +29,5 @@
 - 2026-12-08T20:39:42Z run start (acct4, lease app-widget-kit-3)
 - 2026-12-08T20:42:17Z nc-vue #3367 #3372 #3373 #3374 DIRTY after the 20:14Z sweep: development merged in (l10n key-wise), own specs green, MERGE PLEASE re-posted
 - 2026-12-08T20:44:21Z START portaliq page-grid-on-the-shared-page-editor 2.1-2.4 branch app-lane/widget-kit-3/portaliq-page-grid-canvas (lease xrepo-portaliq-page-grid-on-the-shared-page-editor)
+- 2026-12-08T20:54:37Z MERGED portaliq#4077 (02927b36, [skip ci]): page-grid-on-the-shared-page-editor 2.1-2.4, PageGridEditor canvas = kit CnPageEditor embedded+hostAdds+hostConfigures (bar off) over toEditPage, applyEditPage -> controller removeWidget/applyLayout/duplicateWidget (undo stays the controller's, Ctrl+Z caught in capture), cell content in #widget slot, picker synced with host paletteOpen; nc-vue dev.83; check:specs green, build:admin + build:site green, eslint 0 errors; e2e ids moved (cn-widget-picker, widget menu helper), not live (3.1/3.2 open)
+- 2026-12-08T20:56:25Z PR nextcloud-vue#3388 (hydra 5.3: one page through the three apps via cnPage, jest 5/5) and hydra#831 (4.3 grid notes, 5.3 tick) MERGE PLEASE queued
