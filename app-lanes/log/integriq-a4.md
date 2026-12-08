@@ -1,1 +1,2 @@
 - 2026-12-08T18:29:26Z run start (session-20261208T182916-3466e167). Batches 1-6 landed, 7 leased by another session, #2728 waits on bbrands02 #2719. START INTEGRIQ-FIXES batch 8 rest (#1197 #2216 #2845 #1276), lease iq-issues-8, branch app-lane/integriq-a4/iq-issues-8. [skip ci]
+- 2026-12-08T18:34:25Z START INTEGRIQ-FIXES batch 5 #2706 (subscription roster unsubscribe + atomic writes), lease iq-issues-5, branch app-lane/integriq-a4/iq-issues-5. [skip ci]
