@@ -267,9 +267,22 @@ class ObjectActionsControllerTest extends TestCase {
 	}//end testASelectionOf250BecomesAPreviewedJob()
 
 	public function testTheSelectionListComesFromTheSchemaNamed(): void {
-		$this->macros->method('loadSchema')->with('ticket')->willReturn($this->schema());
+		$this->macros->method('loadSchemaInScope')->with('ticket')->willReturn($this->schema());
+		$this->list->method('maySeeSelection')->willReturn(true);
 		$this->list->expects($this->once())->method('forSelection')->with($this->anything(), 'r')->willReturn([['key' => 'assign-to-me']]);
 
 		$this->assertSame(['actions' => [['key' => 'assign-to-me']]], $this->controller->selection('r', 'ticket')->getData());
 	}//end testTheSelectionListComesFromTheSchemaNamed()
+
+	public function testASchemaTheCallerCannotReadListsNoSelectionActions(): void {
+		// #4926: the selection route answers 404 for a schema the caller may not read.
+		$this->macros->method('loadSchemaInScope')->with('ticket')->willReturn($this->schema());
+		$this->list->method('maySeeSelection')->willReturn(false);
+		$this->list->expects($this->never())->method('forSelection');
+
+		$response = $this->controller->selection('r', 'ticket');
+
+		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
+		$this->assertSame(['error' => 'No such schema'], $response->getData());
+	}//end testASchemaTheCallerCannotReadListsNoSelectionActions()
 }//end class

@@ -44,12 +44,6 @@ class ImportFlowRegister extends AbstractRegisterImportStep {
 	 */
 	protected const REGISTER_PATH = '/lib/Settings/flow_register.json';
 
-	/**
-	 * Descriptor version passed to the importer's version_compare gate.
-	 *
-	 * @var string
-	 */
-	protected const REGISTER_VERSION = '1.4.0';
 
 	/**
 	 * Name of the register in the step's output lines.

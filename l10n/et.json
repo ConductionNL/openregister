@@ -1152,6 +1152,8 @@
         "Keyword GIN index": "Märksõnade GIN-indeks",
         "Kill switch — stop all flow execution now": "Hädaseiskamine — peata kohe kogu voogude täitmine",
         "KvK company register": "KvK äriregister",
+        "BRP Person Register (HaalCentraal)": "BRP isikuregister (HaalCentraal)",
+        "Outbound messaging (SMS / WhatsApp)": "Väljuvad sõnumid (SMS / WhatsApp)",
         "LLM Configuration": "LLM-i seadistus",
         "LLM actions menu": "LLM-i toimingute menüü",
         "LLM configuration saved successfully": "LLM-i seadistus salvestati edukalt",

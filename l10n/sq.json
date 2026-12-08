@@ -1152,6 +1152,8 @@
         "Keyword GIN index": "Indeksi GIN i fjalëkyçeve",
         "Kill switch — stop all flow execution now": "Ndalim urgjent — ndalo tani çdo ekzekutim rrjedhash",
         "KvK company register": "Regjistri i Kompanive KvK",
+        "BRP Person Register (HaalCentraal)": "Regjistri i personave BRP (HaalCentraal)",
+        "Outbound messaging (SMS / WhatsApp)": "Mesazhe dalëse (SMS / WhatsApp)",
         "LLM Configuration": "Konfigurimi LLM",
         "LLM actions menu": "Menuja e veprimeve LLM",
         "LLM configuration saved successfully": "Konfigurimi LLM u ruajt me sukses",
