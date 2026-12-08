@@ -329,7 +329,7 @@
   "lib/Command/FederationShareRightsCommand.php -> lib/Service/Federation/ShareCreatorCheck.php",
   "lib/Command/FederationShareRightsCommand.php -> lib/Service/Federation/ShareGrantorInterface.php",
   "lib/Command/FederationSharesExpiringCommand.php -> lib/Service/Federation/ShareLifetime.php",
-  "lib/Command/MigrateSchemaApplicationCommand.php -> lib/Service/SchemaApplicationMigratorInterface.php",
+  "lib/Command/MigrateSchemaApplicationCommand.php -> lib/Kernel/Contracts/Core/SchemaEvolutionInterface.php",
   "lib/Command/MigrateStorageCommand.php -> lib/Service/MigrationServiceInterface.php",
   "lib/Command/ReconcileMagicTablesCommand.php -> lib/Db/MagicMapperInterface.php",
   "lib/Command/RollbackApprovalMigrationCommand.php -> lib/Db/Task.php",
