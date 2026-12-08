@@ -425,6 +425,13 @@
 		"This register is not available here yet. An administrator can set it up.": "TERM-REGISTER: skrá -> gagnaskrá per the owner decision recorded in correctionClassesFirstPass (1), resolving the Register/File homonymy; the compound keeps skrá's inflection. or-x12 7 Dec 2026.",
 		"This schema cannot be deleted while register {register} still holds its objects. Delete those objects first.": "TERM-REGISTER: skrá -> gagnaskrá per the owner decision recorded in correctionClassesFirstPass (1), resolving the Register/File homonymy; the compound keeps skrá's inflection. or-x12 7 Dec 2026.",
 		"View and manage authorization across registers and schemas": "TERM-REGISTER: skrá -> gagnaskrá per the owner decision recorded in correctionClassesFirstPass (1), resolving the Register/File homonymy; the compound keeps skrá's inflection. or-x12 7 Dec 2026.",
-		"Open Registers": "TERM-REGISTER: skrá -> gagnaskrá (owner decision, correctionClassesFirstPass (1)); this is the manifest tour task, an imperative, and the term is lowercase mid-sentence (orthographyNote). or-x12 7 Dec 2026."
+		"Open Registers": "TERM-REGISTER: skrá -> gagnaskrá (owner decision, correctionClassesFirstPass (1)); this is the manifest tour task, an imperative, and the term is lowercase mid-sentence (orthographyNote). or-x12 7 Dec 2026.",
+		"Refresh Stats": "Followed Refresh -> Endurnýja (8 Dec 2026, #3093): Uppfæra is this bundle's value for Update, and both buttons sit on the same screens.",
+		"Selected audit trails deleted successfully": "TYPO-FERSLA (8 Dec 2026, #3093): `fersla` is not an Icelandic word -> `færsla`.",
+		"Showing {showing} of {total} audit trail entries": "TYPO-FERSLA (8 Dec 2026, #3093): `fersla` is not an Icelandic word -> `færsla`.",
+		"Showing {showing} of {total} search trail entries": "TYPO-FERSLA (8 Dec 2026, #3093): `fersla` is not an Icelandic word -> `færsla`.",
+		"Successfully cleared {count} audit trails": "TYPO-FERSLA (8 Dec 2026, #3093): `fersla` is not an Icelandic word -> `færsla`.",
+		"Successfully cleared {count} search trails": "TYPO-FERSLA (8 Dec 2026, #3093): `fersla` is not an Icelandic word -> `færsla`.",
+		"{count} audit trails cleared successfully": "TYPO-FERSLA (8 Dec 2026, #3093): `fersla` is not an Icelandic word -> `færsla`."
 	}
 }
