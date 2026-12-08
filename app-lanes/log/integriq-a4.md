@@ -17,3 +17,4 @@
 - 2026-12-08T19:49:56Z PR integriq#4566 batch 8 Fixes #2853 (call log filters), MERGE PLEASE queued. Batch 8 left: #1010 (M, upsert per page), live checks #2459 #1075. [skip ci]
 - 2026-12-08T19:54:36Z PR integriq#4567 batch 11 #2116 part 1 (SCIM paging + totalResults), MERGE PLEASE queued. #2116 left: attributes/excludedAttributes, discovery endpoints. #1010 DECISION (covered by existing guards), #2046 NOTE (reads fixed). Lease iq-issues-11-2116 released. [skip ci]
 - 2026-12-08T19:57:24Z PR integriq#4568 #2116 part 2 (attributes/excludedAttributes, on top of #4567), MERGE PLEASE queued. #2116 left: discovery endpoints, Newman paging, 400 for a malformed count. [skip ci]
+- 2026-12-08T20:00:35Z PR integriq#4569 #2116 part 3 (discovery, on top of #4568), MERGE PLEASE queued. #2116 left: Newman paging, 400 for malformed count, MAX_PAGE_SIZE revisit. [skip ci]
