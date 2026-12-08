@@ -259,6 +259,8 @@ class ConfigurationServiceRegistrarWiringTest extends TestCase {
 				'OCA\\OpenRegister\\Db\\ConfigurationBindingMapperInterface',
 				'OCA\\OpenRegister\\Db\\SchemaMapperInterface',
 				'OCA\\OpenRegister\\Service\\ShippedBaseline\\ShippedBaselineStore',
+				'OCA\\OpenRegister\\Kernel\\Contracts\\SchemaEditHistoryInterface',
+				'Psr\\Log\\LoggerInterface',
 			],
 			'OCA\\OpenRegister\\Service\\ConfigurationDeployment\\ConfigurationBundleService' => [
 				'OCA\\OpenRegister\\Db\\ConfigurationBindingMapperInterface',

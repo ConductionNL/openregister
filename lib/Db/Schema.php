@@ -30,8 +30,6 @@ use OCA\OpenRegister\Db\Schema\InversedByNormaliser;
 use OCA\OpenRegister\Db\Schema\SchemaPropertyDocument;
 use JsonSerializable;
 use OCA\OpenRegister\Db\Schema\AnnotationVocabulary;
-use OCA\OpenRegister\Db\Schema\AuthorizationRulesValidator;
-use OCA\OpenRegister\Db\Schema\DeclaredActions;
 use OCA\OpenRegister\Db\Schema\PropertyAuthorization;
 use OCA\OpenRegister\Db\Schema\PropertySourceConfigShape;
 use OCA\OpenRegister\Service\Schemas\PropertyValidatorHandlerInterface;
@@ -1075,40 +1073,6 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	}//end validateProperties()
 
 	/**
-	 * Validate the authorization structure for RBAC
-	 *
-	 * Validates that the authorization array follows the correct structure:
-	 * - Keys are either CRUD actions (create, read, update, delete) or
-	 *   reserved cascade flags (e.g. inheritFromPublic)
-	 * - Action values must be arrays of group IDs (strings); reserved flag
-	 *   values must be booleans
-	 * - Group IDs must be non-empty strings
-	 *
-	 * Also validates property-level authorization if any properties have authorization defined.
-	 *
-	 * @throws \InvalidArgumentException If the authorization structure is invalid
-	 *
-	 * @return true True if the authorization structure is valid
-	 *
-	 * @psalm-suppress PossiblyUnusedReturnValue
-	 *
-	 * @deprecated The entity (Kernel) should not construct a Core helper. Ask
-	 *             {@see \OCA\OpenRegister\Db\Schema\AuthorizationRulesValidator::validate()},
-	 *             built with {@see \OCA\OpenRegister\Db\Schema\DeclaredActions::names()}
-	 *             of the schema's configuration, instead; only `hydrate()` calls it, until the
-	 *             authorization block is validated in the Core write path.
-	 *             The method keeps working, with the same result, until no
-	 *             app calls it; it is removed in a later, separate change.
-	 */
-	public function validateAuthorization(): bool {
-		return (new AuthorizationRulesValidator(declaredActions: (new DeclaredActions())->names(configuration: $this->configuration)))->validate(
-			authorization: $this->authorization,
-			properties: $this->properties
-		);
-	}//end validateAuthorization()
-
-
-	/**
 	 * Get all groups that have permission for a specific action
 	 *
 	 * @param string $action The CRUD action to check
@@ -1206,7 +1170,8 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 		}
 
 		if (($object['authorization'] ?? null) !== null) {
-			$this->validateAuthorization();
+			// Checked by the Core ConfigurationCheck when the schema is written.
+			$this->authorizationUnchecked = true;
 		}
 	}//end validateHydrated()
 
@@ -1890,6 +1855,28 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	}//end acceptCheckedConfiguration()
 
 	/**
+	 * Whether a hydrated authorization block waits for the Core check.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/tasks.md
+	 */
+	public function authorizationUnchecked(): bool {
+		return $this->authorizationUnchecked;
+	}//end authorizationUnchecked()
+
+	/**
+	 * Record that the Core check accepted the authorization block.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/tasks.md
+	 */
+	public function acceptCheckedAuthorization(): void {
+		$this->authorizationUnchecked = false;
+	}//end acceptCheckedAuthorization()
+
+	/**
 	 * Parse configuration input into an array
 	 *
 	 * @param mixed $configuration Configuration input
@@ -2050,6 +2037,13 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 * @var array|null
 	 */
 	private ?array $configurationBeforeCheck = null;
+
+	/**
+	 * Whether a hydrated authorization block waits for the Core check.
+	 *
+	 * @var boolean
+	 */
+	private bool $authorizationUnchecked = false;
 
 	/**
 	 * Return + reset the list of dropped annotation keys.
