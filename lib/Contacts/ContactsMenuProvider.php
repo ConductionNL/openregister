@@ -31,7 +31,7 @@ use OCA\OpenRegister\Contacts\Support\ContactsMenuPlatform;
 use OCA\OpenRegister\Contacts\Support\ContactsMenuSources;
 use OCA\OpenRegister\Kernel\Contracts\ContactDetails;
 use OCA\OpenRegister\Kernel\Contracts\ContactMatcherInterface;
-use OCA\OpenRegister\Service\DeepLinkResolverInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AppDeepLinksInterface;
 use OCP\Contacts\ContactsMenu\IActionFactory;
 use OCP\Contacts\ContactsMenu\IEntry;
 use OCP\Contacts\ContactsMenu\IProvider;
@@ -61,9 +61,9 @@ class ContactsMenuProvider implements IProvider {
 	/**
 	 * The deep link registry service.
 	 *
-	 * @var DeepLinkResolverInterface
+	 * @var AppDeepLinksInterface
 	 */
-	private readonly DeepLinkResolverInterface $deepLinkRegistry;
+	private readonly AppDeepLinksInterface $deepLinkRegistry;
 
 	/**
 	 * The action factory for creating menu actions.
