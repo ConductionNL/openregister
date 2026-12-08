@@ -89,8 +89,9 @@ final class ReferenceFacetConfig {
 	 * @throws RelatedRowFilterNotSupportedException When it carries a `_ref` block.
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md
 	 */
-	public static function refuseAcrossSchemas(mixed $facetConfig): void {
+	public function refuseAcrossSchemas(mixed $facetConfig): void {
 		if (is_array($facetConfig) === false || array_key_exists(ReferenceFilterParser::KEY, $facetConfig) === false) {
 			return;
 		}
