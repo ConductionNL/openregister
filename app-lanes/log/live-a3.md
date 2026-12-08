@@ -39,3 +39,4 @@
 - 2026-12-08T12:16:39Z PR nextcloud-vue#3318 (b605e094) DOSSIQ-FIXES batch 18 part 4: #5309 record-list table counts inside a narrow card, #5830 no band under a one-line board card title; harness red->green. MERGE PLEASE queued. #5305 #5379 need a live look (left). [skip ci]
 - 2026-12-08T12:17:59Z MERGED nextcloud-vue#3316 (coordinator 47af7247): facet range bounds + disjunctive facets. Lease nv-facets-mlv released. [skip ci]
 - 2026-12-08T12:22:00Z PR nextcloud-vue#3319 (47921d25) #1420 quick-edit case (foreign collectionUrl row uses its own pair). MERGE PLEASE queued. [skip ci]
+- 2026-12-08T12:23:33Z PR nextcloud-vue#3320 (f4fa5f16) #1420 export case (selected foreign rows export per pair). MERGE PLEASE queued. #1420 now only the counts case left. [skip ci]
