@@ -2926,6 +2926,7 @@ Service/Notification/ReferencedAddressNotifier.php,200,Service,Service,Service/N
 Service/NotificationService.php,96,Service,Configuration,Configuration/Service/NotificationService.php,1,,Configuration
 Service/Oas/OasByKeyPaths.php,149,Service,Service,Service/Oas/OasByKeyPaths.php,0,,Core
 Service/Oas/OasETagComputer.php,50,Service,Service,Service/Oas/OasETagComputer.php,0,,Core
+Service/Oas/OasIssueLog.php,170,Service,Service,Service/Oas/OasIssueLog.php,0,,Core
 Service/Oas/OasMetaSchemaCheck.php,187,Service,Service,Service/Oas/OasMetaSchemaCheck.php,0,,Core
 Service/Oas/OasExtendedTypes.php,60,Service,Service,Service/Oas/OasExtendedTypes.php,0,,Core
 Service/Oas/OasRbacAnnotator.php,118,Service,Service,Service/Oas/OasRbacAnnotator.php,0,,Core
@@ -5135,6 +5136,7 @@ Service/Notification/ReferenceLookupServices.php,,Service,,,,,Notifications
 Service/Notification/ReferenceOrigin.php,,Service,,,,,Notifications
 Service/Notification/ReferenceProperty.php,,Service,,,,,Notifications
 Service/Notification/ReferencedAddressNotifierInterface.php,,Service,,,,,Notifications
+Service/Notification/UpdatedDataChanges.php,,Service,,,,,Processes
 Service/NotificationsServiceBindings.php,,Service,,,,,Notifications
 Service/NotificationsServiceRegistrar.php,,Service,,,,,Notifications
 Service/Configuration/RegisterBundles.php,,Service,,,,,Configuration
@@ -5559,6 +5561,9 @@ Event/FolderAccessDeniedEvent.php,,Event,,,,,Kernel
 Listener/FolderAccessDeniedAuditListener.php,,Listener,,,,,Compliance
 Command/CredentialSharesToGrantsCommand.php,,Command,,,,,Core
 Service/Sharing/CredentialShareGrantMigration.php,,Service,,,,,Core
+Kernel/Contracts/SchemaEditHistoryInterface.php,,Kernel,,,,,Kernel
+Service/Audit/SchemaEditHistory.php,,Service,,,,,Compliance
+Service/ShippedBaseline/LocalEditAttribution.php,,Service,,,,,Configuration
 Service/Rules/ConditionAst.php,,Service,,,,,Processes
 Service/Translation/GlossaryMatch.php,,Service,,,,,Configuration
 Kernel/Contracts/AdministrativeRetentionInterval.php,,Kernel,,,,,Kernel
