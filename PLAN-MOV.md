@@ -30,4 +30,4 @@ Plus a Woo portal built in portaliq, filmed, and used for the portaliq docs. Wor
 
 ## Out of this programme, left to their owners
 design-system #40 #57 #58 (dependabot majors), #93 (brand), #186 #195 (screens backlog), #691 (decks), #1273 (board). None are film work; merging them needs their owners' decisions.
-Local only: reconnect the browser MCP connections with /mcp in VS Code.
+Browser service: active, answers on :8931, browser-1 works from the session (checked 22:45Z); no reconnect needed.
