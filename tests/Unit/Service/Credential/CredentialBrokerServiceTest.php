@@ -442,8 +442,10 @@ class CredentialBrokerServiceTest extends TestCase {
 	 * @return CredentialBrokerService The broker.
 	 */
 	private function privateKeyService(string $secret): CredentialBrokerService {
+		$data = ['provider' => 'generic-private-key', 'allowedApps' => ['integriq']];
+
 		// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- makeService() is this file's positional helper.
-		return $this->makeService('alice', 'alice', ['provider' => 'generic-private-key', 'allowedApps' => ['integriq']], $this->shippedPrivateKeyProvider(), $secret);
+		return $this->makeService('alice', 'alice', $data, $this->shippedPrivateKeyProvider(), $secret);
 	}
 
 	/**
