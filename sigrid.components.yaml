@@ -2389,6 +2389,7 @@ components:
       - ".*/lib/Service/Import/BundleObjectRouting[.]php"
       - ".*/lib/Service/Import/ConflictPolicy[.]php"
       - ".*/lib/Service/Import/ConflictPolicyNames[.]php"
+      - ".*/lib/Service/Import/CsvControlBytes[.]php"
       - ".*/lib/Service/Import/DryRunBatch[.]php"
       - ".*/lib/Service/Import/ExportedObjectUuid[.]php"
       - ".*/lib/Service/Import/ImportCancelledException[.]php"
