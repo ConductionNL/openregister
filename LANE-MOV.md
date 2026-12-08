@@ -1,4 +1,4 @@
-# Lane MOV: the demo movies (cloud, hourly)
+# Lane MOV: the demo movies (cloud, daily at 03:37 UTC)
 
 Owner: the workspace-demo movie session. This routine keeps the movies moving while the laptop is offline.
 It records and prepares. identity.conduction.nl is published by design-system's identity-worker workflow (every push to main, or dispatched); the Daily watch below may dispatch it on a mismatch.
@@ -41,7 +41,22 @@ It records and prepares. identity.conduction.nl is published by design-system's 
 - Only one MOV routine runs at a time: if log/MOV.md shows another MOV run in the last 50 minutes, write one line and end.
 
 ## Daily watch (from 2026-12-08; runs once a day at 03:37 UTC, acct3)
-1. New work: a coordinator line 'FOR workspace-demo: <movie> ...' dated after the last line in log/MOV.md -> dispatch as in 'Each run' above (record only; never merge, never publish identity).
+1. New work: a coordinator line 'FOR workspace-demo: <movie> ...' dated after the last line in log/MOV.md -> dispatch as in 'Each run' above on `main` with `-f push=false -f review_branch=true` (one run per language the line names; both, if it names none). Then, in the same session, wait for it in the foreground (`timeout 3000 gh run watch <id> -R ConductionNL/workspace-demo --exit-status`; this cloud box has no polling guard) and go on with 'Review and publish' below. If it is not done within 50 minutes, write `DISPATCHED ... still running` and let the next day's run review it.
 2. Otherwise verify what is published: for each of demo-{kvk,zuiddrecht,baarn,ministry,frankendesk,woo-portal,op-connect}.{nl,en}.mp4, compare the Content-Length of https://identity.conduction.nl/movies/media/<file> with the size of preview/movies/media/<file> on ConductionNL/design-system main (`gh api repos/ConductionNL/design-system/contents/preview/movies/media/<file> --jq .size`). Also check that https://identity.conduction.nl/movies/ shows 7 'download>Nederlands' and 7 'download>English'.
 3. On a mismatch, redeploy identity from the cloud: `gh workflow run identity-worker.yml -R ConductionNL/design-system --ref main` (Ruben approved, 8 Dec: the workflow stages design-system main and deploys the Worker; it also runs on every push to main). Check once, ~5 minutes later, with `gh run list -R ConductionNL/design-system -w identity-worker.yml -L 1`, then repeat step 2. Write one line to log/MOV.md: 'WATCH ok 14/14', or 'WATCH MISMATCH <files> -> redeploy run <id> -> ok/still <files>'.
 4. Push and end. Use timeout on every network call.
+
+## Review and publish (a recorded take; Ruben approved cloud publishing, 8 Dec 2026)
+Do exactly what the local session did. When in doubt, do NOT publish: write `HELD <movie> <lang> run <id>: <why>`.
+1. `gh run download <id> -R ConductionNL/workspace-demo -n movies-<demo> -D ~/take` (named after the demo: kvk, zuiddrecht, ministry, frankendesk, woo; op-connect records on ministry). In a workspace-demo clone run `cd movies && npm ci`, then per mp4:
+   `node lib/review.js <mp4> <record.log> --out ~/review-<name> --zoom <t>`, with `<t>` 1 s before a Euro-Office editor appears (find it on the sheet; no zoom for woo-portal and op-connect). Exit 1 means the log failed: HELD.
+2. Read every image it lists (the Read tool shows PNGs). The take passes only if ALL hold:
+   - no blank white page, loading skeleton, spinner or 'Loading' text between screens for more than one 2 fps frame;
+   - Euro-Office shows its ribbon (tabs and buttons), and the zoom shows no 'Document wordt geladen' notice and no 'Nieuw/New' tip;
+   - the review JSON's `fails` is empty; the captions and the closing are in the take's language;
+   - KVK only: Fenna's last page reads 'Afgerond' with 'Behandeld door'.
+3. Passed: publish in both places.
+   a. workspace-demo: branch from main, replace the matching file in `docs/movies/` (keep its existing name), PR, `gh api -X PUT repos/ConductionNL/workspace-demo/pulls/<n>/merge -f merge_method=squash`.
+   b. design-system: branch from main, copy the mp4 to `preview/movies/media/demo-<name>.<lang>.mp4`, update that language's `<dt>` line in the card in `preview/movies/index.html` (length m:ss, take time, run id, workspace-demo sha8), PR, `gh pr merge --squash --admin` WITHOUT `[skip ci]` in the subject: the push to main runs identity-worker.yml, which publishes identity.conduction.nl.
+   c. About 5 minutes later, check the served `Content-Length` of `https://identity.conduction.nl/movies/media/demo-<name>.<lang>.mp4` equals the file's size; if not, dispatch identity-worker.yml once and check again.
+4. Write `PUBLISHED <movie> <lang> run <id> ws#<n> ds#<n> served=ok` or `HELD ...` to log/MOV.md. The coordinator reads the log.
