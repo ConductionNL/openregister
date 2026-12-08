@@ -70,7 +70,7 @@ final class SchemaMapperFindMultipleTest extends TestCase {
 		);
 
 		return $this->getMockBuilder(SchemaMapper::class)
-			->onlyMethods(['find'])
+			->onlyMethods(['find', 'preloadFiltered', 'preloadUnfiltered'])
 			->setConstructorArgs([
 				$this->createMock(IDBConnection::class),
 				new TenancyServices($this->createMock(OrganisationMapper::class), $this->createMock(IUserSession::class), $this->createMock(IGroupManager::class)),
@@ -113,6 +113,45 @@ final class SchemaMapperFindMultipleTest extends TestCase {
 			$this->skipped
 		);
 	}//end testUnloadableIdsAreSkippedAndTheRestKeepTheirOrder()
+
+	/**
+	 * The ids are preloaded first, with or without the organisation filter as the read asks.
+	 *
+	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-reading-many-schemas-by-id-loads-them-in-one-query
+	 */
+	public function testTheIdsArePreloadedUnderTheFilterTheReadAsksFor(): void {
+		$order  = [];
+		$mapper = $this->mapper();
+		$mapper->expects($this->once())->method('preloadUnfiltered')->with([5, '6', 'slug'])
+			->willReturnCallback(static function () use (&$order): void {
+				$order[] = 'preload';
+			});
+		$mapper->expects($this->never())->method('preloadFiltered');
+		$mapper->method('find')->willReturnCallback(
+			static function (int|string $id) use (&$order): Schema {
+				$order[] = 'find '.$id;
+				$schema = new Schema();
+				$schema->setId((int) $id);
+				return $schema;
+			}
+		);
+
+		$mapper->findMultiple([5, '6', 'slug'], _rbac: false, _multitenancy: false);
+
+		$this->assertSame(['preload', 'find 5', 'find 6', 'find slug'], $order);
+	}//end testTheIdsArePreloadedUnderTheFilterTheReadAsksFor()
+
+	/**
+	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-reading-many-schemas-by-id-loads-them-in-one-query
+	 */
+	public function testAFilteredReadPreloadsWithTheOrganisationFilter(): void {
+		$mapper = $this->mapper();
+		$mapper->expects($this->once())->method('preloadFiltered')->with([5, 6]);
+		$mapper->expects($this->never())->method('preloadUnfiltered');
+		$mapper->method('find')->willReturn(new Schema());
+
+		$this->assertCount(2, $mapper->findMultiple([5, 6]));
+	}//end testAFilteredReadPreloadsWithTheOrganisationFilter()
 
 	public function testAnyOtherFailureIsThrown(): void {
 		$mapper = $this->mapper();

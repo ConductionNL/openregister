@@ -11,7 +11,9 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Config\Types;
 
 use OCA\OpenRegister\Db\Configuration;
 use OCA\OpenRegister\Db\ConfigurationMapper;
+use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Service\Config\BundleCrossingGuard;
+use OCA\OpenRegister\Service\Config\BundleManageGuard;
 use OCA\OpenRegister\Service\Config\ConfigurationRecords;
 use OCA\OpenRegister\Service\Config\Types\ConfigSetShareableConfigType;
 use OCA\OpenRegister\Service\ConfigurationService;
@@ -27,11 +29,14 @@ class ConfigSetShareableConfigTypeTest extends TestCase {
 
 	private BundleCrossingGuard $guard;
 
+	private BundleManageGuard $manageGuard;
+
 	protected function setUp(): void {
 		$this->guard = $this->createMock(BundleCrossingGuard::class);
+		$this->manageGuard = $this->createMock(BundleManageGuard::class);
 		$this->mapper = $this->createMock(ConfigurationMapper::class);
 		$this->configService = $this->createMock(ConfigurationService::class);
-		$this->type = new ConfigSetShareableConfigType(new ConfigurationRecords($this->mapper, $this->configService), $this->guard);
+		$this->type = new ConfigSetShareableConfigType(new ConfigurationRecords($this->mapper, $this->configService), $this->guard, $this->manageGuard);
 	}
 
 	public function testDeserialiseAsksTheGuardBeforeItImports(): void {
@@ -40,6 +45,18 @@ class ConfigSetShareableConfigTypeTest extends TestCase {
 
 		$this->expectExceptionMessage('refused');
 		$this->type->deserialise([]);
+	}
+
+	public function testDeserialiseAsksTheManageGuardBeforeItTracksOrImportsAnything(): void {
+		$bundle = ['info' => ['title' => 'Set', 'version' => '1.0.0'], 'components' => ['registers' => ['publicatie' => []]]];
+		$this->manageGuard->expects($this->once())->method('assertAllowed')->with($bundle)
+			->willThrowException(new NotAuthorizedException('This bundle would change a register you may not manage'));
+		$this->mapper->expects($this->never())->method('createFromArray');
+		$this->mapper->expects($this->never())->method('updateFromArray');
+		$this->configService->expects($this->never())->method('importFromJson');
+
+		$this->expectException(NotAuthorizedException::class);
+		$this->type->deserialise($bundle);
 	}
 
 	public function testIdentity(): void {
