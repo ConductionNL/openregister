@@ -346,7 +346,8 @@ class CredentialBrokerService {
 		// A cached exchanged token the provider refuses (revoked early, keys rolled) is
 		// replaced once by a fresh exchange; a fresh token's 401 goes back as it is.
 		if ((int)$result['status'] === 401 && $run->tokenFromCache === true) {
-			$secret = $this->callSecret(run: $run, fresh: true);
+			$run->freshToken = true;
+			$secret = $this->callSecret(run: $run);
 			$result = $this->sendWith(run: $run, url: $url, secret: $secret);
 		}
 
@@ -416,8 +417,7 @@ class CredentialBrokerService {
 	 * The value a brokered call injects: the stored secret, or the access token in force
 	 * after any refresh the margin required.
 	 *
-	 * @param BrokerCallRun $run   The admitted call.
-	 * @param bool          $fresh True to replace a cached exchanged token (client-credentials kind only).
+	 * @param BrokerCallRun $run The admitted call.
 	 *
 	 * @return string The value to inject.
 	 *
@@ -425,13 +425,13 @@ class CredentialBrokerService {
 	 *
 	 * @spec openspec/specs/credential-broker/spec.md#requirement-injection-is-selected-by-kind
 	 */
-	private function callSecret(BrokerCallRun $run, bool $fresh = false): string {
+	private function callSecret(BrokerCallRun $run): string {
 		// An outside-custody credential falls through to injectionSecret(), which refuses
 		// every kind but `secret` there.
 		if ($this->kindOf(provider: $run->provider) === self::KIND_CLIENT_CREDENTIALS
 			&& OutsideCustody::isOutside(data: $run->data) === false
 		) {
-			return $this->exchangedToken(run: $run, fresh: $fresh);
+			return $this->exchangedToken(run: $run);
 		}
 
 		return $this->injectionSecret(
@@ -450,8 +450,7 @@ class CredentialBrokerService {
 	 * `login` field of a multi-field store; the client secret is the stored secret. Both
 	 * stay inside OpenRegister: only the token is injected into the call.
 	 *
-	 * @param BrokerCallRun $run   The admitted call; takes whether the token came from the cache.
-	 * @param bool          $fresh True to skip and replace a cached token.
+	 * @param BrokerCallRun $run The admitted call; its `freshToken` skips the cache, and it takes whether the token came from it.
 	 *
 	 * @return string The access token.
 	 *
@@ -460,7 +459,7 @@ class CredentialBrokerService {
 	 *
 	 * @spec openspec/specs/credential-broker/spec.md#requirement-a-client-credentials-provider-exchanges-its-secret-for-a-token-before-the-call
 	 */
-	private function exchangedToken(BrokerCallRun $run, bool $fresh): string {
+	private function exchangedToken(BrokerCallRun $run): string {
 		$exchange = $this->outbound->clientCredentials;
 		$block    = ($run->provider['tokenExchange'] ?? null);
 		if ($exchange === null || is_array($block) === false) {
@@ -473,12 +472,21 @@ class CredentialBrokerService {
 		}
 
 		$clientId = $this->clientIdOf(run: $run);
-		$answer   = $exchange->accessToken(
+		if ($run->freshToken === true) {
+			$run->tokenFromCache = false;
+			return $exchange->freshAccessToken(
+				exchange: $block,
+				credentialId: $run->credentialId,
+				clientId: $clientId,
+				clientSecret: (string)$secret
+			)['token'];
+		}
+
+		$answer = $exchange->accessToken(
 			exchange: $block,
 			credentialId: $run->credentialId,
 			clientId: $clientId,
-			clientSecret: (string)$secret,
-			fresh: $fresh
+			clientSecret: (string)$secret
 		);
 		$run->tokenFromCache = $answer['cached'];
 
@@ -714,7 +722,7 @@ class CredentialBrokerService {
 			$this->deny(reason: 'an outside-vault connection is never resolved app-side', credentialId: $request->credentialId);
 		}
 
-		if ($kind === self::KIND_OAUTH2_SET || $kind === self::KIND_CLIENT_CREDENTIALS || $this->isInjectOnly(provider: $provider) === false) {
+		if ($this->secretStaysInside(kind: $kind) === true || $this->isInjectOnly(provider: $provider) === false) {
 			return null;
 		}
 
@@ -753,7 +761,7 @@ class CredentialBrokerService {
 		// A client secret is the same kind of long-lived custody secret: only the token
 		// it is exchanged for ever leaves the broker, and only inside a proxied call.
 		$kind = $this->kindOf(provider: $provider);
-		if ($kind === self::KIND_OAUTH2_SET || $kind === self::KIND_CLIENT_CREDENTIALS) {
+		if ($this->secretStaysInside(kind: $kind) === true) {
 			$this->outbound->logger->warning(
 				'[CredentialBroker] resolveInjectable refused for the ' . $kind . ' kind: ' . $credentialId
 			);
@@ -1793,6 +1801,20 @@ class CredentialBrokerService {
 
 		return self::KIND_SECRET;
 	}//end kindOf()
+
+	/**
+	 * Whether a kind's stored secret is a long-lived grant that only the broker may use:
+	 * a token set's refresh token, or a client secret. Neither is ever resolved app-side.
+	 *
+	 * @param string $kind The provider's kind.
+	 *
+	 * @return bool True for `oauth2-token-set` and `client-credentials`.
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md#requirement-a-client-credentials-provider-exchanges-its-secret-for-a-token-before-the-call
+	 */
+	private function secretStaysInside(string $kind): bool {
+		return $kind === self::KIND_OAUTH2_SET || $kind === self::KIND_CLIENT_CREDENTIALS;
+	}//end secretStaysInside()
 
 	/**
 	 * Resolve the base URL a call is host-locked to.

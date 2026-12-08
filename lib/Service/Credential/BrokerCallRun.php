@@ -112,4 +112,11 @@ final class BrokerCallRun {
 	 * @var boolean
 	 */
 	public bool $tokenFromCache = false;
+
+	/**
+	 * Whether the next exchanged token must skip the cache (after the provider refused a cached one).
+	 *
+	 * @var boolean
+	 */
+	public bool $freshToken = false;
 }//end class

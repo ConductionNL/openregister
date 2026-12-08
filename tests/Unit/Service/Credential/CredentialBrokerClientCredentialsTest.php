@@ -144,6 +144,7 @@ class CredentialBrokerClientCredentialsTest extends TestCase {
 		$this->assertSame(200, $answer['status']);
 		$this->assertCount(2, $this->calls);
 		$this->assertSame([false, true], array_column($this->exchanges, 'fresh'));
+		$this->assertSame('Bearer FRESH-TOKEN', $this->calls[1]['options']['headers']['Authorization']);
 	}
 
 	public function testAFreshTokenTheProviderRefusesGoesBackAsItIs(): void {
@@ -242,9 +243,15 @@ class CredentialBrokerClientCredentialsTest extends TestCase {
 		if ($withExchange === true) {
 			$exchange = $this->createMock(ClientCredentialsExchange::class);
 			$exchange->method('accessToken')->willReturnCallback(
-				function (array $exchange, string $credentialId, string $clientId, string $clientSecret, bool $fresh = false): array {
-					$this->exchanges[] = ['clientId' => $clientId, 'clientSecret' => $clientSecret, 'fresh' => $fresh];
-					return ['token' => 'EXCHANGED-TOKEN', 'cached' => ($fresh === false && $this->cachedToken === true)];
+				function (array $exchange, string $credentialId, string $clientId, string $clientSecret): array {
+					$this->exchanges[] = ['clientId' => $clientId, 'clientSecret' => $clientSecret, 'fresh' => false];
+					return ['token' => 'EXCHANGED-TOKEN', 'cached' => $this->cachedToken];
+				}
+			);
+			$exchange->method('freshAccessToken')->willReturnCallback(
+				function (array $exchange, string $credentialId, string $clientId, string $clientSecret): array {
+					$this->exchanges[] = ['clientId' => $clientId, 'clientSecret' => $clientSecret, 'fresh' => true];
+					return ['token' => 'FRESH-TOKEN', 'cached' => false];
 				}
 			);
 		}

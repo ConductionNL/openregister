@@ -101,7 +101,6 @@ class ClientCredentialsExchange {
 	 * @param string               $credentialId The credential UUID (cache key, messages).
 	 * @param string               $clientId     The credential's client id.
 	 * @param string               $clientSecret The credential's client secret (never logged).
-	 * @param bool                 $fresh        True to skip and replace a cached token.
 	 *
 	 * @return array{token: string, cached: bool} The access token, and whether it came from the cache.
 	 *
@@ -110,23 +109,58 @@ class ClientCredentialsExchange {
 	 *
 	 * @spec openspec/specs/credential-broker/spec.md#requirement-a-client-credentials-provider-exchanges-its-secret-for-a-token-before-the-call
 	 */
-	public function accessToken(
-		array $exchange,
-		string $credentialId,
-		string $clientId,
-		#[\SensitiveParameter] string $clientSecret,
-		bool $fresh = false,
-	): array {
+	public function accessToken(array $exchange, string $credentialId, string $clientId, #[\SensitiveParameter] string $clientSecret): array {
 		$endpoint = $this->tokenEndpoint(exchange: $exchange, credentialId: $credentialId);
 		$key      = $this->cacheKey(credentialId: $credentialId, clientId: $clientId, clientSecret: $clientSecret, endpoint: $endpoint);
 
-		if ($fresh === false && $this->cache !== null) {
-			$cached = $this->cache->get($key);
-			if (is_string($cached) === true && $cached !== '') {
-				return ['token' => $cached, 'cached' => true];
-			}
+		$cached = $this->cache?->get($key);
+		if (is_string($cached) === true && $cached !== '') {
+			return ['token' => $cached, 'cached' => true];
 		}
 
+		$token = $this->exchanged(exchange: $exchange, endpoint: $endpoint, key: $key, clientId: $clientId, clientSecret: $clientSecret);
+
+		return ['token' => $token, 'cached' => false];
+	}//end accessToken()
+
+	/**
+	 * A freshly exchanged access token that replaces any cached one, for after the provider refused it.
+	 *
+	 * @param array<string, mixed> $exchange     The provider's `tokenExchange` block.
+	 * @param string               $credentialId The credential UUID (cache key, messages).
+	 * @param string               $clientId     The credential's client id.
+	 * @param string               $clientSecret The credential's client secret (never logged).
+	 *
+	 * @return array{token: string, cached: bool} The access token; `cached` is always false.
+	 *
+	 * @throws CredentialAccessDeniedException When the block is unusable.
+	 * @throws CredentialUpstreamException When the token endpoint fails or answers without a token.
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md#requirement-a-client-credentials-provider-exchanges-its-secret-for-a-token-before-the-call
+	 */
+	public function freshAccessToken(array $exchange, string $credentialId, string $clientId, #[\SensitiveParameter] string $clientSecret): array {
+		$endpoint = $this->tokenEndpoint(exchange: $exchange, credentialId: $credentialId);
+		$key      = $this->cacheKey(credentialId: $credentialId, clientId: $clientId, clientSecret: $clientSecret, endpoint: $endpoint);
+
+		$token = $this->exchanged(exchange: $exchange, endpoint: $endpoint, key: $key, clientId: $clientId, clientSecret: $clientSecret);
+
+		return ['token' => $token, 'cached' => false];
+	}//end freshAccessToken()
+
+	/**
+	 * Post the grant, keep the token until just before it expires, and return it.
+	 *
+	 * @param array<string, mixed> $exchange     The provider's `tokenExchange` block.
+	 * @param string               $endpoint     The token endpoint.
+	 * @param string               $key          The cache key.
+	 * @param string               $clientId     The client id.
+	 * @param string               $clientSecret The client secret.
+	 *
+	 * @return string The access token.
+	 *
+	 * @throws CredentialUpstreamException When the token endpoint fails or answers without a token.
+	 */
+	private function exchanged(array $exchange, string $endpoint, string $key, string $clientId, #[\SensitiveParameter] string $clientSecret): string {
 		$basic = null;
 		if ($this->usesBasicAuth(exchange: $exchange) === true) {
 			$basic = [$clientId, $clientSecret];
@@ -144,12 +178,12 @@ class ClientCredentialsExchange {
 		}
 
 		$ttl = ((int)($answer['expires_in'] ?? 0) - self::EXPIRY_MARGIN);
-		if ($this->cache !== null && $ttl > 0) {
-			$this->cache->set($key, $token, $ttl);
+		if ($ttl > 0) {
+			$this->cache?->set($key, $token, $ttl);
 		}
 
-		return ['token' => $token, 'cached' => false];
-	}//end accessToken()
+		return $token;
+	}//end exchanged()
 
 	/**
 	 * The token endpoint: an absolute https URL from the reviewed catalogue, never from a request.

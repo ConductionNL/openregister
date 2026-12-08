@@ -105,7 +105,7 @@ class ClientCredentialsExchangeTest extends TestCase {
 		$exchange = $this->exchange();
 		$exchange->accessToken(exchange: self::BLOCK, credentialId: 'c1', clientId: 'my-client', clientSecret: 'S3CRET');
 		$this->answer['access_token'] = 'TOKEN-2';
-		$fresh = $exchange->accessToken(exchange: self::BLOCK, credentialId: 'c1', clientId: 'my-client', clientSecret: 'S3CRET', fresh: true);
+		$fresh = $exchange->freshAccessToken(exchange: self::BLOCK, credentialId: 'c1', clientId: 'my-client', clientSecret: 'S3CRET');
 		$after = $exchange->accessToken(exchange: self::BLOCK, credentialId: 'c1', clientId: 'my-client', clientSecret: 'S3CRET');
 
 		$this->assertSame(['token' => 'TOKEN-2', 'cached' => false], $fresh);
