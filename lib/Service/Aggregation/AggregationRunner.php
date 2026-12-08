@@ -111,15 +111,6 @@ class AggregationRunner implements AggregationRunnerInterface {
 	private const SCOPE_CROSS_ORGANISATION_BRANCH = 'cross-organisation-branch';
 
 	/**
-	 * Hard cap on the number of rows the PHP fallback path will hydrate
-	 * per request. The native Postgres path (tryNativeWithSpec) does
-	 * the work in SQL and is unaffected. Picked at 10 000 to keep peak
-	 * memory bounded against an authenticated-caller request flood that
-	 * varies the filter to bypass the AggregationCache.
-	 */
-	private const PHP_FALLBACK_ROW_CAP = 10000;
-
-	/**
 	 * Metrics a `join.select` entry may reduce the joined column with.
 	 * Deliberately the same closed vocabulary the rest of the engine
 	 * accepts — a join is an aggregation over a second schema, not a new
@@ -248,6 +239,13 @@ class AggregationRunner implements AggregationRunnerInterface {
 	private readonly ?DbalObjectSourceProvider $dbalSourceProvider;
 
 	/**
+	 * The most rows one PHP fallback read hydrates; the native SQL paths are not capped.
+	 *
+	 * @var integer
+	 */
+	private readonly int $fallbackRowCap;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param AggregationSources      $sources      The schema catalogue, native SQL connection and DBAL provider.
@@ -276,6 +274,7 @@ class AggregationRunner implements AggregationRunnerInterface {
 		$this->languageService = $presentation->languageService;
 		$this->logger = $presentation->logger;
 		$this->dbalSourceProvider = $sources->dbalSourceProvider;
+		$this->fallbackRowCap = $sources->fallbackRowCap();
 		$this->magicMapper    = $catalog->tables();
 		$this->registerMapper = $catalog->registers();
 		$this->schemaMapper   = $catalog->schemas();
@@ -679,7 +678,7 @@ class AggregationRunner implements AggregationRunnerInterface {
 	}//end fallbackNamedResult()
 
 	/**
-	 * Read the run's rows, capped at PHP_FALLBACK_ROW_CAP, and post-filter them.
+	 * Read the run's rows, capped at the administered fallback row cap, and post-filter them.
 	 *
 	 * The cap bounds the per-request memory a caller can force by varying a
 	 * filter; a capped read marks the run `truncated`.
@@ -691,9 +690,9 @@ class AggregationRunner implements AggregationRunnerInterface {
 	private function fallbackNamedRows(NamedAggregationRun $run): array {
 		$objects = $this->magicMapper->findAllInRegisterSchemaTable(
 			table: new RegisterSchema(register: $run->register, schema: $run->schema),
-			listing: new ListQuery(limit: self::PHP_FALLBACK_ROW_CAP)
+			listing: new ListQuery(limit: $this->fallbackRowCap)
 		);
-		$run->truncated = count($objects) >= self::PHP_FALLBACK_ROW_CAP;
+		$run->truncated = count($objects) >= $this->fallbackRowCap;
 		$rows = [];
 		foreach ($objects as $entity) {
 			$rows[] = $entity->getObject();
@@ -1418,7 +1417,7 @@ class AggregationRunner implements AggregationRunnerInterface {
 	private function adhocPhpRows(AdhocAggregationRun $run): array {
 		$objects = $this->magicMapper->findAllInRegisterSchemaTable(
 			table: new RegisterSchema(register: $run->register, schema: $run->schema),
-			listing: new ListQuery(limit: self::PHP_FALLBACK_ROW_CAP)
+			listing: new ListQuery(limit: $this->fallbackRowCap)
 		);
 
 		$rows = [];
@@ -1939,7 +1938,7 @@ class AggregationRunner implements AggregationRunnerInterface {
 		$joinedRows = [];
 		foreach ($this->magicMapper->findAllInRegisterSchemaTable(
 			table: new RegisterSchema(register: $joinedRegister, schema: $joinedSchema),
-			listing: new ListQuery(limit: self::PHP_FALLBACK_ROW_CAP)
+			listing: new ListQuery(limit: $this->fallbackRowCap)
 		) as $object) {
 			$joinedRows[] = $object->getObject();
 		}
@@ -2895,7 +2894,7 @@ class AggregationRunner implements AggregationRunnerInterface {
 	 *
 	 * Postgres, MySQL and SQLite run every shape: the time bucket, the groups
 	 * and the ungrouped scalar. The scalar used to fall through to the PHP
-	 * path outside Postgres, which read up to PHP_FALLBACK_ROW_CAP whole
+	 * path outside Postgres, which read up to the fallback row cap of whole
 	 * objects per figure (a stat tile over 4,900 cases: ~900 ms) and
 	 * truncated beyond it, though nativeAggregateSql() has had a MySQL and
 	 * SQLite expression for every metric all along.
@@ -4258,7 +4257,7 @@ class AggregationRunner implements AggregationRunnerInterface {
 	 * GROUPS — this is not an N+1-per-row lookup; 4 groups and 40,000
 	 * groups issue the same `1 + N` queries.
 	 * PHP fallback: the joined table is hydrated ONCE (capped at
-	 * {@see PHP_FALLBACK_ROW_CAP}) and all N select entries are computed
+	 * {@see AggregationSources::fallbackRowCap()}) and all N select entries are computed
 	 * from those rows, so the fallback is `1` extra table scan, not N. The
 	 * merge itself is O(parent groups + joined groups) via a hash lookup.
 	 * When the joined hydrate hits the cap the envelope's `join.truncated`
@@ -5010,9 +5009,9 @@ class AggregationRunner implements AggregationRunnerInterface {
 	private function fallbackJoinedValues(JoinedAggregation $joined): array {
 		$objects = $this->magicMapper->findAllInRegisterSchemaTable(
 			table: new RegisterSchema(register: $joined->register, schema: $joined->schema),
-			listing: new ListQuery(limit: self::PHP_FALLBACK_ROW_CAP)
+			listing: new ListQuery(limit: $this->fallbackRowCap)
 		);
-		$truncated = (count($objects) >= self::PHP_FALLBACK_ROW_CAP);
+		$truncated = (count($objects) >= $this->fallbackRowCap);
 
 		$rows = [];
 		foreach ($objects as $object) {
@@ -5384,9 +5383,9 @@ class AggregationRunner implements AggregationRunnerInterface {
 	private function fallbackCrossRows(CrossSchemaAggregationRun $cross): array {
 		$objects = $this->magicMapper->findAllInRegisterSchemaTable(
 			table: new RegisterSchema(register: $cross->targetRegister, schema: $cross->targetSchema),
-			listing: new ListQuery(limit: self::PHP_FALLBACK_ROW_CAP)
+			listing: new ListQuery(limit: $this->fallbackRowCap)
 		);
-		$cross->truncated = count($objects) >= self::PHP_FALLBACK_ROW_CAP;
+		$cross->truncated = count($objects) >= $this->fallbackRowCap;
 
 		$rows = [];
 		foreach ($objects as $entity) {
