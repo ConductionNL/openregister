@@ -9278,3 +9278,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-08T07:02:37Z session-20261208T070237-61da5be9 cloud-or-reviewer-3 marker: start; to review 13955 14011 [skip ci]
 2026-12-08T07:09:30Z session-20261208T064515-d5346dea cloud-or-reviewer-7 run end: APPROVE #14007 (2d88849d) and #14015 (0c2f462a), wiring identical to main 71008dc3; both now conflict with main b0ad7ef6 only in tools/sig/modularity-baseline.json (re-record on merge, fast path after); shard-7 others already APPROVE/BLOCK at head; 13263 draft
 2026-12-08T07:09:46Z integrator-20261208T064417-0b144d02 GREEN tree cf86cf25c4 on dev 71008dc3b1 prs 4 front=ok: Tests: 80595, Assertions: 299966, Warnings: 1, Deprecations: 4, PHPUnit Deprecations: 1, Notices: 1, Skipped: 53.
+2026-12-08T07:18:50Z precheck-20261208T070733-75c30041 NORESULT tree 2b590315da: deps failed
