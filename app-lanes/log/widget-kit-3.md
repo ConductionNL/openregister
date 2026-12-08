@@ -48,3 +48,4 @@
 - 2026-12-08T23:03:29Z PR nextcloud-vue#3393 (CnPageEditor menu in the cell corner; PtPage board pass found it) MERGE PLEASE queued
 - 2026-12-08T23:09:38Z MERGED portaliq#4081 (b9b11fad, [skip ci]): PtPage board pass (page-grid 3.2): Discard draft error colour, standalone title clears the nav toggle; check:specs green, build:admin green, live shots. Kit half nextcloud-vue#3393 (menu fell above every cell). 3.2 open until #3393 in @dev + bump
 - 2026-12-08T23:11:24Z hydra 5.1 board pass: LpRemoveWidget matched live except bold name + bin icon -> PR nextcloud-vue#3394 MERGE PLEASE queued
+- 2026-12-08T23:11:48Z nc-vue#3372 merged (#3254). Remaining open: #3374 (merges cleanly)
