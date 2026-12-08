@@ -25,10 +25,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Archival;
 
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
-use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Service\Archival\ArchiveActionDateCalculator;
 use OCA\OpenRegister\Service\Archival\LegalHoldService;
 use OCA\OpenRegister\Service\Archival\LinkedRetentionConflictFinder;
@@ -50,7 +50,7 @@ class LinkedRetentionConflictFinderEdgesTest extends TestCase {
 
 	private const CASE = '11111111-0000-4000-8000-000000000042';
 
-	private MagicMapperInterface&MockObject $objects;
+	private ObjectReaderInterface&MockObject $objects;
 
 	private SchemaMapperInterface&MockObject $schemas;
 
@@ -70,7 +70,7 @@ class LinkedRetentionConflictFinderEdgesTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->objects = $this->createMock(MagicMapperInterface::class);
+		$this->objects = $this->createMock(ObjectReaderInterface::class);
 		$this->objects->method('findStoredAcrossAllMagicTables')->willReturnCallback(
 			fn (array $ids): array => array_values(array_filter(array_map(fn (string $id): ?ObjectEntity => ($this->records[$id] ?? null), $ids)))
 		);
@@ -80,7 +80,7 @@ class LinkedRetentionConflictFinderEdgesTest extends TestCase {
 			objects: $this->objects,
 			schemas: $this->schemas,
 			holds: (new \ReflectionClass(LegalHoldService::class))->newInstanceWithoutConstructor(),
-			dates: new ArchiveActionDateCalculator($this->createMock(MagicMapperInterface::class), $this->createMock(LoggerInterface::class))
+			dates: new ArchiveActionDateCalculator($this->createMock(ObjectReaderInterface::class), $this->createMock(LoggerInterface::class))
 		);
 	}//end setUp()
 
@@ -141,7 +141,7 @@ class LinkedRetentionConflictFinderEdgesTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnEmptyListAsksNothing(): void {
-		$this->objects->expects($this->never())->method('findByRelationBatchInSchema');
+		$this->objects->expects($this->never())->method('findByRelationBatchIn');
 		$this->objects->expects($this->never())->method('findStoredAcrossAllMagicTables');
 
 		$this->assertSame([], $this->finder->forList(entries: [], referencing: [self::referencing(id: 14)]));
@@ -160,7 +160,7 @@ class LinkedRetentionConflictFinderEdgesTest extends TestCase {
 			schema: '15',
 			data: ['zaak' => self::CASE, 'hoofdzaak' => self::CASE]
 		);
-		$this->objects->method('findByRelationBatchInSchema')->willReturn([$sub]);
+		$this->objects->method('findByRelationBatchIn')->willReturn([$sub]);
 
 		foreach ([[], ['sourceRelation' => ''], ['sourceRelation' => ['hoofdzaak']]] as $relation) {
 			$found = $this->finder->forList(
@@ -214,7 +214,7 @@ class LinkedRetentionConflictFinderEdgesTest extends TestCase {
 		$byUuid = $this->record(uuid: 'B-1', retention: ['archiefnominatie' => 'bewaren'], schema: '14', data: ['zaak' => ['uuid' => self::CASE, 'title' => 'Zaak']]);
 		$byId = $this->record(uuid: 'B-2', retention: ['archiefnominatie' => 'bewaren'], schema: '14', data: ['zaak' => [['id' => self::CASE]]]);
 		$neither = $this->record(uuid: 'B-3', retention: ['archiefnominatie' => 'bewaren'], schema: '14', data: ['zaak' => [['title' => self::CASE]]]);
-		$this->objects->method('findByRelationBatchInSchema')->willReturn([$byUuid, $byId, $neither]);
+		$this->objects->method('findByRelationBatchIn')->willReturn([$byUuid, $byId, $neither]);
 
 		$found = $this->finder->forList(entries: [$this->case()], referencing: [self::referencing(id: 14)]);
 
