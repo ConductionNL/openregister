@@ -104,6 +104,38 @@ class ArchiveTextExtractor {
 	}//end __construct()
 
 	/**
+	 * Whether this extractor opens a file of this type (a zip).
+	 *
+	 * The instance form of {@see self::isZip()}, so a service holding the
+	 * extractor asks it rather than reaching the class by name.
+	 *
+	 * @param string $mimeType The MIME type.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
+	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md
+	 */
+	public function opens(string $mimeType): bool {
+		return self::isZip(mimeType: $mimeType);
+	}//end opens()
+
+	/**
+	 * Whether a file of this type is indexed as an archive: opened member by
+	 * member, or reported as an archive that is not opened.
+	 *
+	 * @param string $mimeType The MIME type.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md#requirement-what-could-not-be-opened-is-reported-req-ams-003
+	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md
+	 */
+	public function handles(string $mimeType): bool {
+		return self::isZip(mimeType: $mimeType) === true || self::isUnsupportedArchive(mimeType: $mimeType) === true;
+	}//end handles()
+
+	/**
 	 * Whether a file of this type is an archive this class opens.
 	 *
 	 * @param string $mimeType The MIME type.

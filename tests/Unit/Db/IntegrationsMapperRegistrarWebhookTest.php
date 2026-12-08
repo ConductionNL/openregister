@@ -14,6 +14,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 use OCA\OpenRegister\Db\IntegrationsMapperRegistrar;
 use OCA\OpenRegister\Db\MapperRegistrar;
 use OCA\OpenRegister\Db\WebhookMapper;
+use OCA\OpenRegister\Tests\Unit\AppHost\FactoryWiringAssertions;
 use OCA\OpenRegister\Tests\Unit\AppHost\RecordingRegistrationContext;
 use OCP\AppFramework\IAppContainer;
 use PHPUnit\Framework\TestCase;
@@ -28,6 +29,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Db\WebhookMapper
  */
 final class IntegrationsMapperRegistrarWebhookTest extends TestCase {
+	use FactoryWiringAssertions;
 
 	/**
 	 * The Integrations registrar registers the WebhookMapper factory, and the Core one no longer does.
@@ -62,7 +64,10 @@ final class IntegrationsMapperRegistrarWebhookTest extends TestCase {
 			}
 		);
 
-		$this->assertInstanceOf(WebhookMapper::class, $context->factories[WebhookMapper::class]($container));
+		$mapper = $context->factories[WebhookMapper::class]($container);
+		$this->assertInstanceOf(WebhookMapper::class, $mapper);
+		// Without the interception cache, webhook CRUD never invalidates the flag WebhookService caches.
+		$this->assertFactorySuppliedEveryOptionalDependency(service: $mapper);
 		$this->assertSame(
 			[
 				'OCP\IDBConnection',
@@ -70,6 +75,7 @@ final class IntegrationsMapperRegistrarWebhookTest extends TestCase {
 				'OCP\IUserSession',
 				'OCP\IGroupManager',
 				'OCP\IAppConfig',
+				'OCA\OpenRegister\Notifications\Service\Webhook\WebhookInterceptionCacheInterface',
 				'OCP\Security\ICrypto',
 				'Psr\Log\LoggerInterface',
 			],
