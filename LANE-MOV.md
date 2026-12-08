@@ -36,3 +36,6 @@ It records and prepares; it does **not** publish to identity.conduction.nl (that
 - Never rebase a pushed branch. Never force-push.
 - Use `timeout` on every git/gh network call.
 - If nothing is new and nothing is open: write one line and stop within the first minute.
+
+- State 2026-12-08: every film is published in NL and EN; op-connect has NO music (Ruben). Nothing is pending. Dispatch only on a new coordinator 'FOR workspace-demo:' line dated after 2026-12-08T00:00Z.
+- Only one MOV routine runs at a time: if log/MOV.md shows another MOV run in the last 50 minutes, write one line and end.
