@@ -30,3 +30,4 @@ PHASE 1 BUILD
 - 2026-12-08T11:27:28Z START OVERFLOW nextcloud-vue NCVUE-FIXES batch 14 (#2833 flow canvas error output), lease nv-issues-14, branch app-lane/or-a3/nv-issues-14
 - 2026-12-08T11:29:59Z PR nextcloud-vue#3298 nv-issues-14 (#2833 flow error output), MERGE PLEASE; lease nv-issues-14 released
 - 2026-12-08T11:30:20Z START OVERFLOW nextcloud-vue NCVUE-FIXES batch 10 (files browser #2188 #2189 #2190 #2817, #2191 if time), lease nv-issues-10, branch app-lane/or-a3/nv-issues-10
+- 2026-12-08T11:33:21Z PR nextcloud-vue#3301 nv-issues-10 part 1 (#2190 #2189 #2188 #2817), MERGE PLEASE; #2191 column filters left for part 2
