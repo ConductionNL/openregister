@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller\Support;
 
-use OCA\OpenRegister\Service\Audit\AuditorGroup;
+use OCA\OpenRegister\Kernel\Contracts\AuditorGroupInterface;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IGroupManager;
 use OCP\IUserSession;
@@ -41,14 +41,14 @@ final class AuditorOrAdminGate {
 	 *
 	 * @param IUserSession      $userSession  Resolves the caller.
 	 * @param IGroupManager     $groupManager Answers whether they are an administrator.
-	 * @param AuditorGroup|null $auditors     The configured auditor group; null admits administrators only.
+	 * @param AuditorGroupInterface|null $auditors     The configured auditor group; null admits administrators only.
 	 *
 	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-an-administrator-can-name-one-auditor-group-that-reads-the-instance-wide-trails
 	 */
 	public function __construct(
 		private readonly IUserSession $userSession,
 		private readonly IGroupManager $groupManager,
-		private readonly ?AuditorGroup $auditors,
+		private readonly ?AuditorGroupInterface $auditors,
 	) {
 	}//end __construct()
 

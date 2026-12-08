@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Audit;
 
 use InvalidArgumentException;
+use OCA\OpenRegister\Kernel\Contracts\AuditorGroupInterface;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
 
@@ -37,7 +38,7 @@ use OCP\IGroupManager;
  *
  * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-an-administrator-can-name-one-auditor-group-that-reads-the-instance-wide-trails
  */
-final class AuditorGroup {
+final class AuditorGroup implements AuditorGroupInterface {
 
 	/**
 	 * The app config key holding the group id; empty means no auditor group.

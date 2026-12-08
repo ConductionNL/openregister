@@ -25,7 +25,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller\Settings;
 
 use InvalidArgumentException;
-use OCA\OpenRegister\Service\Audit\AuditorGroup;
+use OCA\OpenRegister\Kernel\Contracts\AuditorGroupInterface;
 use Exception;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Service\Audit\AuditAggregationServiceInterface;
@@ -52,12 +52,12 @@ class AuditSettingsController extends Controller {
 	 *
 	 * @param IRequest $request The request.
 	 * @param AuditAggregationServiceInterface $aggregation  The window.
-	 * @param AuditorGroup|null                $auditorGroup The auditor group that reads the instance-wide trails (#2001).
+	 * @param AuditorGroupInterface|null                $auditorGroup The auditor group that reads the instance-wide trails (#2001).
 	 */
 	public function __construct(
 		IRequest $request,
 		private readonly AuditAggregationServiceInterface $aggregation,
-		private readonly ?AuditorGroup $auditorGroup = null,
+		private readonly ?AuditorGroupInterface $auditorGroup = null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()

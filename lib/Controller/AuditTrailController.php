@@ -36,7 +36,7 @@ use OCA\OpenRegister\Service\Audit\AuditCategory;
 use OCA\OpenRegister\BackgroundJob\ComplianceJobHandlesInterface;
 use OCA\OpenRegister\Controller\Support\AdministratorOnlyGate;
 use OCA\OpenRegister\Controller\Support\AuditorOrAdminGate;
-use OCA\OpenRegister\Service\Audit\AuditorGroup;
+use OCA\OpenRegister\Kernel\Contracts\AuditorGroupInterface;
 use OCA\OpenRegister\Controller\Support\AuditObjectRef;
 use OCA\OpenRegister\Controller\Support\AuditTrailControllerServices;
 use OCA\OpenRegister\Controller\Trait\HandlesExceptionsTrait;
@@ -163,9 +163,9 @@ class AuditTrailController extends Controller {
 	/**
 	 * The auditor group that reads the instance-wide trails besides administrators (#2001).
 	 *
-	 * @var AuditorGroup|null
+	 * @var AuditorGroupInterface|null
 	 */
-	private readonly ?AuditorGroup $auditorGroup;
+	private readonly ?AuditorGroupInterface $auditorGroup;
 
 	/**
 	 * Constructor for AuditTrailController

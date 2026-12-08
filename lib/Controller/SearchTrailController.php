@@ -29,7 +29,7 @@ use OCA\OpenRegister\Service\Export\SpreadsheetCell;
 use DateTime;
 use OCA\OpenRegister\Controller\Support\AdministratorOnlyGate;
 use OCA\OpenRegister\Controller\Support\AuditorOrAdminGate;
-use OCA\OpenRegister\Service\Audit\AuditorGroup;
+use OCA\OpenRegister\Kernel\Contracts\AuditorGroupInterface;
 use OCA\OpenRegister\Controller\Support\ResultWindow;
 use OCA\OpenRegister\Controller\Support\SearchTrailPageLinks;
 use OCA\OpenRegister\Db\SearchTrail;
@@ -123,9 +123,9 @@ class SearchTrailController extends Controller {
 	/**
 	 * The auditor group that reads the instance-wide trails besides administrators (#2001).
 	 *
-	 * @var AuditorGroup|null
+	 * @var AuditorGroupInterface|null
 	 */
-	private readonly ?AuditorGroup $auditorGroup;
+	private readonly ?AuditorGroupInterface $auditorGroup;
 
 	/**
 	 * Constructor for SearchTrailController
