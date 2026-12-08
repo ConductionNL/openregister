@@ -9,9 +9,10 @@
  * comparing the live annotations against nothing would report every one of
  * them as a local change. An untouched schema reports an empty list.
  *
- * Who changed a part and when is not in the report: a schema is an entity and
- * its edits do not reach the object audit trail (task 2.2), and a `null` actor
- * would read as "nobody".
+ * Each local change names who made it and when (`changedBy`, `changedByName`,
+ * `changedAt`, `changedCause`), read from the schema's edits on the audit trail
+ * (task 2.2). A change the trail does not explain carries none of those fields:
+ * absent, never a `null` actor that would read as "nobody".
  *
  * @category Service
  * @package  OCA\OpenRegister\Service\ShippedBaseline
@@ -57,11 +58,13 @@ class ShippedDivergenceReport implements ShippedDivergenceSourceInterface {
 	 * @param SchemaMapperInterface $schemas    Where the live schema is read.
 	 * @param ShippedBaselineStore  $baselines  Where the baseline is kept.
 	 * @param DivergenceComparator  $comparator Lists the parts that differ.
+	 * @param LocalEditAttribution|null $attribution Names who changed each part and when; null reports without.
 	 */
 	public function __construct(
 		private readonly SchemaMapperInterface $schemas,
 		private readonly ShippedBaselineStore $baselines,
 		private readonly DivergenceComparator $comparator,
+		private readonly ?LocalEditAttribution $attribution=null,
 	) {
 	}//end __construct()
 
@@ -113,6 +116,12 @@ class ShippedDivergenceReport implements ShippedDivergenceSourceInterface {
 			baseline: $definition,
 			live: array_intersect_key(LiveDescriptor::of(schema: $schema), $definition)
 		);
+		if ($this->attribution !== null && $schema->getId() !== null) {
+			$report['divergences'] = $this->attribution->attribute(
+				schemaId: (int)$schema->getId(),
+				divergences: $report['divergences']
+			);
+		}
 
 		return $report;
 	}//end forSubject()

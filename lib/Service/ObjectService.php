@@ -5338,7 +5338,9 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * organisation, so the caller's own register always wins over an older
      * foreign one with the same slug.
      *
-     * @param RegisterSchemaSlugs $target        The register and schema slugs.
+     * @param RegisterSchemaSlugs $target        The register and schema slugs. The schema may also
+     *                                           be the numeric id or UUID of a schema the register
+     *                                           carries (dossiq#1361).
      * @param array               $filters       Additional filters merged into the @self block.
      *                                           Direct keys like 'status' are merged at the top
      *                                           level.
@@ -5445,7 +5447,8 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     /**
      * Find the schema of a slug search inside its register.
      *
-     * @param string   $slug     The schema slug.
+     * @param string   $slug     The schema slug, or the numeric id or UUID of a schema the
+     *                           register carries.
      * @param Register $register The register that bounds the lookup.
      *
      * @return Schema The schema.
@@ -5470,6 +5473,18 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             return $schema;
         }
 
+        // A numeric id or a UUID of a schema the register carries is just as
+        // unambiguous inside the register as a slug. Apps keep schema ids in
+        // their config and pass them with a register slug (dossiq#1361); the
+        // lookup stays register-scoped, so an id the register does not carry is
+        // still refused.
+        if ($this->isSchemaIdOrUuid(identifier: $slug) === true) {
+            $schema = $this->schemaMapper->findInIds(id: $slug, schemaIds: $schemaIds);
+            if ($schema !== null) {
+                return $schema;
+            }
+        }
+
         throw new SchemaNotInRegisterException(
             schemaSlug: $slug,
             registerId: $register->getId(),
@@ -5478,6 +5493,24 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             registerSchemaCount: count($schemaIds)
         );
     }//end schemaWithinRegister()
+
+    /**
+     * Whether a schema identifier is a numeric id or a UUID rather than a slug.
+     *
+     * @param string $identifier The identifier.
+     *
+     * @return bool
+     *
+     * @spec openspec/specs/zoeken-filteren/spec.md
+     */
+    private function isSchemaIdOrUuid(string $identifier): bool
+    {
+        if (ctype_digit($identifier) === true) {
+            return true;
+        }
+
+        return preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i', $identifier) === 1;
+    }//end isSchemaIdOrUuid()
 
     /**
      * Count objects using clean query structure
