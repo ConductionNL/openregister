@@ -27,6 +27,15 @@
 						)
 					"
 					@input="(vals) => form.updateField('languages', vals)" />
+				<RegisterFilesShareFields
+					:value="(form.formData.configuration || {}).filesShare || null"
+					@input="
+						(setting) =>
+							form.updateField(
+								'configuration',
+								withFilesShare(form.formData.configuration, setting),
+							)
+					" />
 			</RegisterFormFields>
 		</template>
 	</CnFormDialog>
@@ -36,12 +45,14 @@
 import { CnFormDialog } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
 import RegisterLanguagesEditor from '../../components/i18n/RegisterLanguagesEditor.vue'
+import RegisterFilesShareFields from '../../components/register/RegisterFilesShareFields.vue'
 import RegisterFormFields from '../../components/register/RegisterFormFields.vue'
 import {
 	registerFormSchema,
 	registerPayload,
 	schemaOptionsOf,
 } from '../../services/registerForm.js'
+import { withFilesShare } from '../../services/registerFilesShare.js'
 import { registerStore, schemaStore } from '../../store/store.js'
 
 /**
@@ -52,7 +63,12 @@ import { registerStore, schemaStore } from '../../store/store.js'
  */
 export default {
 	name: 'EditRegisterFormDialog',
-	components: { CnFormDialog, RegisterFormFields, RegisterLanguagesEditor },
+	components: {
+		CnFormDialog,
+		RegisterFilesShareFields,
+		RegisterFormFields,
+		RegisterLanguagesEditor,
+	},
 	props: {
 		item: { type: Object, default: null },
 		withLanguages: { type: Boolean, default: false },
@@ -88,6 +104,7 @@ export default {
 
 	methods: {
 		t,
+		withFilesShare,
 
 		/**
 		 * @spec exclude loads the options of the schema select, UI plumbing
