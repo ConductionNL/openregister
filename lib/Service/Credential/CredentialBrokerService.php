@@ -72,10 +72,9 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\Rbac\GrantLookup;
-use OCA\OpenRegister\Service\Rbac\ObjectGrantResolver;
+use OCA\OpenRegister\Service\Rbac\ObjectGrantResolverInterface;
 use OCA\OpenRegister\Service\Sharing\ShareGrantee;
 use OCA\OpenRegister\Service\Sharing\ShareListCheck;
-use OCA\OpenRegister\Service\Sharing\SharePrincipalDeriver;
 use OCA\OpenRegister\Service\WriteCause;
 use OCP\Http\Client\IClientService;
 use OCP\IUser;
@@ -169,10 +168,10 @@ class CredentialBrokerService {
 	/**
 	 * Constructor.
 	 *
-	 * @param CredentialSources        $sources      The credential metadata, secret store and provider catalogue.
-	 * @param CredentialPrincipals     $principals   The session, organisation, group and user lookups the guards use.
-	 * @param CredentialOutbound       $outbound     The HTTP client, OAuth2 refresh and logger.
-	 * @param ObjectGrantResolver|null $objectGrants Per-object grant resolver for Guard 1d.
+	 * @param CredentialSources                 $sources      The credential metadata, secret store and provider catalogue.
+	 * @param CredentialPrincipals              $principals   The session, organisation, group, user and share lookups the guards use.
+	 * @param CredentialOutbound                $outbound     The HTTP client, OAuth2 refresh and logger.
+	 * @param ObjectGrantResolverInterface|null $objectGrants Per-object grant resolver for Guard 1d.
 	 *
 	 * @return void
 	 */
@@ -180,7 +179,7 @@ class CredentialBrokerService {
 		private readonly CredentialSources $sources,
 		private readonly CredentialPrincipals $principals,
 		private readonly CredentialOutbound $outbound,
-		private readonly ?ObjectGrantResolver $objectGrants = null,
+		private readonly ?ObjectGrantResolverInterface $objectGrants = null,
 	) {
 	}//end __construct()
 
@@ -1128,7 +1127,13 @@ class CredentialBrokerService {
 		?string $actingUserId = null,
 		?string $actingOrganisationId = null,
 	): bool {
-		$sharedWith = ($data[SharePrincipalDeriver::PROP_SHARED_WITH] ?? null);
+		$deriver = $this->principals->shareDeriver;
+		if ($deriver === null) {
+			// Fail CLOSED, as Guard 1d does without its resolver: no deriver admits no share.
+			return false;
+		}
+
+		$sharedWith = ($data[$deriver::PROP_SHARED_WITH] ?? null);
 		if (is_array($sharedWith) === false || $sharedWith === []) {
 			return false;
 		}
@@ -1145,8 +1150,6 @@ class CredentialBrokerService {
 		) {
 			return false;
 		}
-
-		$deriver = new SharePrincipalDeriver();
 
 		// A credential share grants `use`. The schema's `default: use` is not
 		// applied to stored data, so an entry that omits `permission` is treated

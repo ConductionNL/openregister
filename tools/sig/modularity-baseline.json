@@ -642,7 +642,6 @@
   "lib/Kernel/Contracts/Core/RetainingActivityInterface.php",
   "lib/Kernel/Contracts/Core/RetainingActivityResolverInterface.php",
   "lib/Kernel/Contracts/Core/RetentionSettingsInterface.php",
-  "lib/Kernel/Contracts/Core/RevealInterface.php",
   "lib/Kernel/Contracts/Core/RouteCallWindow.php",
   "lib/Kernel/Contracts/Core/RouteCallersInterface.php",
   "lib/Kernel/Contracts/Core/RunnableActionsInterface.php",
@@ -650,7 +649,6 @@
   "lib/Kernel/Contracts/Core/SaveBoundaryInterface.php",
   "lib/Kernel/Contracts/Core/SchemaAccessChangeLogInterface.php",
   "lib/Kernel/Contracts/Core/SchemaChangeReportingControllerInterface.php",
-  "lib/Kernel/Contracts/Core/SchemaEvolutionInterface.php",
   "lib/Kernel/Contracts/Core/SchemaFormDependentsInterface.php",
   "lib/Kernel/Contracts/Core/SchemaRenameWarningsInterface.php",
   "lib/Kernel/Contracts/Core/SearchTrailRecorderInterface.php",
@@ -1539,7 +1537,7 @@
  "exposed_loc": {
   "Compliance": 4955,
   "Configuration": 896,
-  "Core": 35293,
+  "Core": 35265,
   "Files": 1408,
   "Integrations": 7105,
   "Kernel": 10619,
@@ -2129,6 +2127,6 @@
   "lib/Support/UnknownFilterKeys.php"
  ],
  "kernel_loc": 12479,
- "total_loc": 543313,
+ "total_loc": 543302,
  "violation_degree": 0.0101
 }
