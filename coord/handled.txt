@@ -4148,3 +4148,7 @@ stackiq#2570 skipped-closed 2026-12-08T10:55:22Z
 stackiq#2572 skipped-closed 2026-12-08T10:55:22Z
 thematiq#3103 skipped-closed 2026-12-08T10:55:22Z
 thematiq#3094 skipped-closed 2026-12-08T10:55:22Z
+integriq#4467 skipped-closed 2026-12-08T10:56:21Z
+openregister#13970 skipped-closed 2026-12-08T10:56:21Z
+openregister#13971 skipped-closed 2026-12-08T10:56:21Z
+openregister#13982 skipped-closed 2026-12-08T10:56:21Z
