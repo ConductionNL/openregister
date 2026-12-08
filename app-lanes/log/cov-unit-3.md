@@ -6,3 +6,4 @@
 - 2026-12-08T06:21:11Z MERGED decidiq#2842 (b1: 43/51 classes to 100%, 404/435 lines) #2843 (b4: 54/61 classes to 100%, 419/435 lines; CaseSystemExchangeTest conflict with b5 resolved keeping both); full suite OK 6132 tests
 - 2026-12-08T06:24:10Z MERGED decidiq#2844 (b3: 10 classes to 100%, 25 batch classes fully covered bar unreachable; full suite OK 6262 tests)
 - 2026-12-08T06:25:41Z MERGED decidiq#2845 (b6: 9 classes to 100%, 43 batch classes fully covered bar 2 unreachable; full suite OK 6371 tests)
+- 2026-12-08T06:28:02Z MERGED decidiq#2846 (b2: 49/56 classes to 100%, 422/435 lines; .coverage-baseline 92.40 -> 98.84). MEASURED development 94d7eeb: 99.34% (36497/36741, 6527 tests OK, 0 risky). Tail wave b7-b9 started on 198 reachable-looking lines (93 files), branches app-lane/cov-unit-3/phpunit-decidiq-b7..b9
