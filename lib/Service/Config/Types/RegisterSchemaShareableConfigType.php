@@ -33,6 +33,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Config\Types;
 
 use OCA\OpenRegister\Service\Config\BundleCrossingGuard;
+use OCA\OpenRegister\Service\Config\BundleManageGuard;
 use OCA\OpenRegister\Service\Config\IShareableConfigType;
 use OCA\OpenRegister\Service\ConfigurationTransferInterface;
 use OCA\OpenRegister\Service\RegisterService;
@@ -49,11 +50,13 @@ class RegisterSchemaShareableConfigType implements IShareableConfigType, Registe
 	 * @param RegisterService $registerService Loads the register to share.
 	 * @param ConfigurationTransferInterface $configService Exports and imports the bundle.
 	 * @param BundleCrossingGuard $crossingGuard Judges the bundle's schemas for the caller.
+	 * @param BundleManageGuard $manageGuard Refuses overwriting a definition the caller may not manage, and seeding objects.
 	 */
 	public function __construct(
 		private readonly RegisterService $registerService,
 		private readonly ConfigurationTransferInterface $configService,
 		private readonly BundleCrossingGuard $crossingGuard,
+		private readonly BundleManageGuard $manageGuard,
 	) {
 
 	}//end __construct()
@@ -129,10 +132,13 @@ class RegisterSchemaShareableConfigType implements IShareableConfigType, Registe
 	 *
 	 * @return array The import result (`{registers, schemas, ...}`).
 	 *
+	 * @throws \OCA\OpenRegister\Exception\NotAuthorizedException When the bundle would change a register or schema the caller may not manage, or seeds objects.
+	 *
 	 * @spec openspec/changes/federated-config-sharing/specs/federated-config-sharing/spec.md
 	 */
 	public function deserialise(array $bundle): array {
 		$this->crossingGuard->assertAllowed(bundle: $bundle);
+		$this->manageGuard->assertAllowed(bundle: $bundle);
 
 		$version = (string)($bundle['info']['version'] ?? '1.0.0');
 
