@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service;
 
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
+use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\SchemaCatalogInterface;
@@ -59,13 +59,13 @@ final class RetentionStores {
 	 * Bundle the collaborators.
 	 *
 	 * @param SchemaCatalogInterface    $catalog     Register, schema and magic-table mappers.
-	 * @param AuditTrailMapperInterface $auditMapper Audit trail mapper.
+	 * @param AuditTrailMapper          $auditMapper Audit trail mapper.
 	 *
 	 * @spec openspec/specs/retention-management/spec.md
 	 */
 	public function __construct(
 		SchemaCatalogInterface $catalog,
-		public readonly AuditTrailMapperInterface $auditMapper,
+		public readonly AuditTrailMapper $auditMapper,
 	) {
 		$this->objectMapper   = $catalog->tables();
 		$this->schemaMapper   = $catalog->schemas();

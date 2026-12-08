@@ -24,7 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
+use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
@@ -69,7 +69,7 @@ class RetentionServiceLinkConflictsTest extends TestCase {
 					schemas: $this->createMock(SchemaMapperInterface::class),
 					tables: $this->createMock(MagicMapperInterface::class)
 				),
-				$this->createMock(AuditTrailMapperInterface::class)
+				$this->createMock(AuditTrailMapper::class)
 			),
 			new RetentionRules(
 				$settings,
