@@ -238,3 +238,9 @@ parameters:
             message: '#Call to function class_exists\(\) with .OCA..Doriath..Service…...OCA..Keepiq..Service…. will always evaluate to false#'
             identifier: function.impossibleType
             path: lib/Service/Credential/CredentialStoreResolver.php
+
+rules:
+    # A named argument to an entity's magic setter (`@method`-only, served by
+    # Entity::__call) sets nothing: __call reads $args[0]. Typed per receiver,
+    # so declared setters and non-entity setters stay allowed. openregister#2509
+    - OCA\OpenRegister\Tests\PHPStan\MagicSetterNamedArgumentRule
