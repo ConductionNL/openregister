@@ -1630,7 +1630,7 @@
   "Core": 35509,
   "Files": 1407,
   "Integrations": 18118,
-  "Kernel": 10502,
+  "Kernel": 10479,
   "Notifications": 1839,
   "Platform": 0,
   "Processes": 5252,
@@ -1707,6 +1707,7 @@
   "lib/Db/Schema/ObjectSourceDeclaration.php",
   "lib/Db/Schema/PresentationAnnotations.php",
   "lib/Db/Schema/PropertyFacetBlock.php",
+  "lib/Db/Schema/PropertySourceConfigShape.php",
   "lib/Db/Schema/SchemaFieldTypes.php",
   "lib/Db/Schema/SchemaPropertyDocument.php",
   "lib/Db/Schema/TopLevelAnnotationFold.php",
@@ -2207,7 +2208,7 @@
   "lib/Support/RegisterSlugAliasesInterface.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 12277,
- "total_loc": 538834,
+ "kernel_loc": 12281,
+ "total_loc": 538839,
  "violation_degree": 0.0038
 }
