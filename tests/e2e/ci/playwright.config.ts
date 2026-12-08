@@ -197,6 +197,37 @@ export default defineConfig({
 		// filters and the empty state. List and pack answered by `page.route()`;
 		// read-only.
 		'spec-coverage/dsar-case-list-views.spec.ts',
+		// Admitted 2026-12-07. The dashboard sidebar starts closed and opens
+		// with Nextcloud's toggle on a fresh page load, the registers overview
+		// keeps its open sidebar, and the register filter scopes the totals.
+		// Seeds one schema and two registers and removes them in afterAll; no
+		// `test.skip`, no conditional-assert guards.
+		'spec-coverage/dashboard-sidebar-default-state.spec.ts',
+		// Admitted 2026-12-07. The platform administration dialogs on the
+		// admin page: the LLM dialog fills from the stored settings and stays
+		// open on a refused save; clear cache reports, closes and reopens idle.
+		// Every settings read and write is answered by `page.route()`, so the
+		// instance's settings and caches are never touched.
+		'spec-coverage/platform-administration-views.spec.ts',
+		// Admitted 2026-12-07. Mass validate dialog (platform-administration-modals):
+		// the mass-validate request is answered by `page.route()`, no object is re-saved.
+		'spec-coverage/mass-validate-dialog.spec.ts',
+		// Admitted 2026-12-07. Copy-object and upload modals (entity-management-modals),
+		// driven from the Tables page; seeds one register, schema and object, removed in afterAll.
+		'spec-coverage/entity-modals-copy-upload.spec.ts',
+		// Admitted 2026-12-07. Purge dialog selection on the Deleted page; list and purge
+		// answered by `page.route()`, nothing is purged.
+		'spec-coverage/deleted-purge-selection.spec.ts',
+		// Admitted 2026-12-07. Mass delete on the Tables page reports both counts
+		// and stays open when some deletes are refused (refusals made with
+		// `page.route()`), and closes by itself when none are. Seeds one register,
+		// schema and five objects per test, removed in afterAll.
+		'spec-coverage/mass-delete-partial.spec.ts',
+		'spec-coverage/register-languages-editor.spec.ts',
+		// Admitted 2026-12-07. Saved views in the /tables sidebar (save, load,
+		// delete, favorite, list filter, default view). Seeds its own schema,
+		// register, objects and views, removed in afterAll.
+		'spec-coverage/saved-search-views-sidebar.spec.ts',
 		// Admitted 2026-12-07. Action menus mounted on demand (admin-list-views):
 		// register and schema cards, and an Audit trails row. Writes one
 		// register, three schemas and one object in beforeAll, removed in

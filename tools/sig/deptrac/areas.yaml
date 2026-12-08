@@ -143,6 +143,8 @@ deptrac:
             - type: directory
               value: 'lib/Service/Object/DeletionOptions[.]php$'
             - type: directory
+              value: 'lib/Service/Object/DenialQuestion[.]php$'
+            - type: directory
               value: 'lib/Service/Object/FileWriteGuardInterface[.]php$'
             - type: directory
               value: 'lib/Service/Object/PermissionAsk[.]php$'
@@ -1633,8 +1635,6 @@ deptrac:
           value: 'lib/Service/Object/DeletionRun[.]php$'
         - type: directory
           value: 'lib/Service/Object/DeletionTarget[.]php$'
-        - type: directory
-          value: 'lib/Service/Object/DenialQuestion[.]php$'
         - type: directory
           value: 'lib/Service/Object/DiscardDraftRequest[.]php$'
         - type: directory
@@ -3252,7 +3252,7 @@ deptrac:
         - type: directory
           value: 'lib/Command/Support/RematerialiseStorage[.]php$'
         - type: directory
-          value: 'lib/Controller/(AutomationRecordsController|BulkJobsController|CalculationsController|CalendarEventsController|CalendarFeedController|CaseController|DecisionTableInterchangeController|EntityRelationsController|FileEntityRelationsController|FlowCodeTestController|FlowController|FlowDryRunController|FlowNodeRunController|FlowPrincipalController|FlowProgressController|FlowRunController|FlowRunMigrationController|FlowShareController|FlowTestRunController|FlowTimerDiagnosticController|FlowWebhookController|FormsController|GdprEntitiesController|JourneyRunController|NamesController|ObjectActionsController|OrganisationHaltController|PartyController|PersonLookupController|PortalTaskController|PublicFormPageController|RecomputeController|RulesController|SurveyAnswerController|SurveyResultsController|TaskController|TaskEventsController|TaskListsController|TaskNotesController|TasksController|TransitionController|WorkingCalendarController)[.]php$'
+          value: 'lib/Controller/(AutomationRecordsController|BulkJobsController|CalculationsController|CalendarEventsController|CalendarFeedController|CaseCmmnController|CaseController|DecisionTableInterchangeController|EntityRelationsController|FileEntityRelationsController|FlowCodeTestController|FlowController|FlowDryRunController|FlowNodeRunController|FlowPrincipalController|FlowProgressController|FlowRunController|FlowRunMigrationController|FlowShareController|FlowTestRunController|FlowTimerDiagnosticController|FlowWebhookController|FormsController|GdprEntitiesController|JourneyRunController|NamesController|ObjectActionsController|OrganisationHaltController|PartyController|PersonLookupController|PortalTaskController|PublicFormPageController|RecomputeController|RulesController|SurveyAnswerController|SurveyResultsController|TaskController|TaskEventsController|TaskListsController|TaskNotesController|TasksController|TransitionController|WorkingCalendarController)[.]php$'
         - type: directory
           value: 'lib/Controller/Support/ActionParameters[.]php$'
         - type: directory
@@ -3713,6 +3713,8 @@ deptrac:
           value: 'lib/Service/Calendar/ObjectDateTerm[.]php$'
         - type: directory
           value: 'lib/Service/Case/[^/]*$'
+        - type: directory
+          value: 'lib/Service/Case/Interchange/[^/]*$'
         - type: directory
           value: 'lib/Service/Case/Nodes/[^/]*$'
         - type: directory

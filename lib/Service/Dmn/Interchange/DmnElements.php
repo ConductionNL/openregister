@@ -29,7 +29,7 @@ use DOMElement;
 /**
  * Element children, names for a report, and the DMN namespace check.
  *
- * @spec openspec/changes/decision-table-dmn-interchange/specs/decision-table-dmn-interchange/spec.md#requirement-dmn-import-takes-the-subset-the-evaluator-runs-and-refuses-the-rest-by-name-req-dmnx-002
+ * @spec openspec/specs/decision-table-dmn-interchange/spec.md#requirement-dmn-import-takes-the-subset-the-evaluator-runs-and-refuses-the-rest-by-name-req-dmnx-002
  */
 final class DmnElements {
 
@@ -40,7 +40,7 @@ final class DmnElements {
 	 *
 	 * @return array<int, DOMElement> The children.
 	 *
-	 * @spec openspec/changes/decision-table-dmn-interchange/specs/decision-table-dmn-interchange/spec.md#requirement-dmn-import-takes-the-subset-the-evaluator-runs-and-refuses-the-rest-by-name-req-dmnx-002
+	 * @spec openspec/specs/decision-table-dmn-interchange/spec.md#requirement-dmn-import-takes-the-subset-the-evaluator-runs-and-refuses-the-rest-by-name-req-dmnx-002
 	 */
 	public function children(?DOMElement $parent): array {
 		$children = [];
@@ -64,7 +64,7 @@ final class DmnElements {
 	 *
 	 * @return string The name, `name#id` when it has an id.
 	 *
-	 * @spec openspec/changes/decision-table-dmn-interchange/specs/decision-table-dmn-interchange/spec.md#requirement-dmn-import-takes-the-subset-the-evaluator-runs-and-refuses-the-rest-by-name-req-dmnx-002
+	 * @spec openspec/specs/decision-table-dmn-interchange/spec.md#requirement-dmn-import-takes-the-subset-the-evaluator-runs-and-refuses-the-rest-by-name-req-dmnx-002
 	 */
 	public function named(DOMElement $element): string {
 		$id = $element->getAttribute('id');
@@ -83,7 +83,7 @@ final class DmnElements {
 	 *
 	 * @return bool True when it is.
 	 *
-	 * @spec openspec/changes/decision-table-dmn-interchange/specs/decision-table-dmn-interchange/spec.md#requirement-dmn-import-takes-the-subset-the-evaluator-runs-and-refuses-the-rest-by-name-req-dmnx-002
+	 * @spec openspec/specs/decision-table-dmn-interchange/spec.md#requirement-dmn-import-takes-the-subset-the-evaluator-runs-and-refuses-the-rest-by-name-req-dmnx-002
 	 */
 	public function isDmn(DOMElement $element, array $names): bool {
 		return $element->namespaceURI === DmnExport::NS_DMN && in_array($element->localName, $names, true) === true;
@@ -96,7 +96,7 @@ final class DmnElements {
 	 *
 	 * @return string The text, empty when it has none.
 	 *
-	 * @spec openspec/changes/decision-table-dmn-interchange/specs/decision-table-dmn-interchange/spec.md#requirement-dmn-import-takes-the-subset-the-evaluator-runs-and-refuses-the-rest-by-name-req-dmnx-002
+	 * @spec openspec/specs/decision-table-dmn-interchange/spec.md#requirement-dmn-import-takes-the-subset-the-evaluator-runs-and-refuses-the-rest-by-name-req-dmnx-002
 	 */
 	public function text(DOMElement $element): string {
 		foreach ($this->children(parent: $element) as $child) {

@@ -232,11 +232,14 @@ describe('SearchIndex list handlers', () => {
 		methodCall('handleSelect', {}, ['1'])
 		expect(mockObjectStore.setSelectedObjects).toHaveBeenCalledWith(['1'])
 
-		const ctx = { normalizedObjects: [{ id: 1, '@self': { id: 'u-1' } }, { id: 2 }] }
+		const indexPage = { showMassDeleteDialog: true }
+		const ctx = { normalizedObjects: [{ id: 1, '@self': { id: 'u-1' } }, { id: 2 }], $refs: { indexPage } }
 		ctx.stageSelection = (ids) => SearchIndex.methods.stageSelection.call(ctx, ids)
 		methodCall('handleMassDelete', ctx, ['1', '2'])
 		expect(mockObjectStore.setSelectedObjects).toHaveBeenLastCalledWith(['u-1', 2])
 		expect(mockNavigationStore.setDialog).toHaveBeenCalledWith('massDeleteObject')
+		// The list's own selection dialog is closed once it has handed over.
+		expect(indexPage.showMassDeleteDialog).toBe(false)
 	})
 
 	it('logs a rejected kanban move only with a reason', () => {

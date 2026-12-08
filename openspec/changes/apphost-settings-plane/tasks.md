@@ -40,6 +40,7 @@
 ## 4. Verification
 - [x] 4.1 PHPUnit for all four consumables incl. fail-mode paths — `tests/Unit/AppHost/{GenericSettingsServiceTest,GenericSettingsControllerBaseTest,GenericPreferencesControllerTest,RegisterConfigResolverTest}.php` + `tests/Unit/Controller/HandlesExceptionsTraitTest.php`; 165 tests green in nextcloud:34 container
 - [ ] 4.2 `composer check:strict` green
+  - 7 Dec 2026, laptop lane localhost-1: on the laptop's PHP 8.4.28 psalm 7.16 installs and runs (the PHP 8.3.16 toolchain gap is gone), but on main 9b45fde8 it crashes in taint analysis ('Undefined array key -2', TaintFlowResolution.php:3026) with 4 threads and 6G, and runs out of the script's 2G limit with --threads=1; check:strict is further red on check:migration-version, check:modularity (newly exposed interfaces) and phpcs (line length), none of them this change's files. Open on whole-tree debt and the psalm crash, not on the toolchain.
 - [x] 4.3 Playwright: settings surface e2e on the reference consumer (live pass, decision 139)
   - or-x1, 5 Dec: petstore#100 `tests/e2e/workflows/settings-plane.spec.ts`, 7 tests (admin/member read, admin write with unknown key ignored, member write 403, per-user preferences, reload, app boot reads its walkthrough preference through the generic controller), `7 passed` three runs on NC 34.0.6 + PostgreSQL 16, OpenRegister main, petstore development built.
 - [ ] 4.4 Update ADR-066 status Proposed→Accepted + ADR-022 abstraction table row

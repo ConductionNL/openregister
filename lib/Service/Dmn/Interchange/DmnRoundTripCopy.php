@@ -36,7 +36,7 @@ use Throwable;
  * decision id, name, description and decision table (exclusive C14N, layout
  * whitespace ignored). A table edited in another modeler no longer does.
  *
- * @spec openspec/changes/decision-table-dmn-interchange/specs/decision-table-dmn-interchange/spec.md#requirement-dmn-import-takes-the-subset-the-evaluator-runs-and-refuses-the-rest-by-name-req-dmnx-002
+ * @spec openspec/specs/decision-table-dmn-interchange/spec.md#requirement-dmn-import-takes-the-subset-the-evaluator-runs-and-refuses-the-rest-by-name-req-dmnx-002
  */
 final class DmnRoundTripCopy {
 
@@ -59,7 +59,7 @@ final class DmnRoundTripCopy {
 	 *
 	 * @return array<string, mixed>|null The copy.
 	 *
-	 * @spec openspec/changes/decision-table-dmn-interchange/specs/decision-table-dmn-interchange/spec.md#requirement-dmn-import-takes-the-subset-the-evaluator-runs-and-refuses-the-rest-by-name-req-dmnx-002
+	 * @spec openspec/specs/decision-table-dmn-interchange/spec.md#requirement-dmn-import-takes-the-subset-the-evaluator-runs-and-refuses-the-rest-by-name-req-dmnx-002
 	 */
 	public function read(DOMElement $extension): ?array {
 		foreach ($this->dom->children(parent: $extension) as $child) {
@@ -89,7 +89,7 @@ final class DmnRoundTripCopy {
 	 *
 	 * @return bool True when it is.
 	 *
-	 * @spec openspec/changes/decision-table-dmn-interchange/specs/decision-table-dmn-interchange/spec.md#requirement-dmn-import-takes-the-subset-the-evaluator-runs-and-refuses-the-rest-by-name-req-dmnx-002
+	 * @spec openspec/specs/decision-table-dmn-interchange/spec.md#requirement-dmn-import-takes-the-subset-the-evaluator-runs-and-refuses-the-rest-by-name-req-dmnx-002
 	 */
 	public function matches(DOMElement $decision, array $copy): bool {
 		try {

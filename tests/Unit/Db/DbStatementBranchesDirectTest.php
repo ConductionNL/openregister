@@ -26,6 +26,7 @@ use OCA\OpenRegister\Db\StoredMomentTrait;
 use OCA\OpenRegister\Service\Rules\RelativeTimeEvaluation;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
+use OCA\OpenRegister\Db\Schema\VocabularyEntries;
 
 /**
  * @covers \OCA\OpenRegister\Db\Schema
@@ -91,8 +92,8 @@ final class DbStatementBranchesDirectTest extends TestCase {
 			'configuration' => '{"partyKinds":[{"key":"person","roles":["owner"]}]}',
 		]);
 
-		$this->assertSame(['owner'], array_column($schema->getLinkRoles(), 'key'));
-		$this->assertSame(['person'], array_column($schema->getPartyKinds(), 'key'));
+		$this->assertSame(['owner'], array_column((new VocabularyEntries())->configuredVocabulary(configuration: $schema->getConfiguration(), config: 'linkRoles'), 'key'));
+		$this->assertSame(['person'], array_column((new VocabularyEntries())->configuredVocabulary(configuration: $schema->getConfiguration(), config: 'partyKinds'), 'key'));
 	}//end testVocabulariesFoldIntoAConfigurationGivenAsText()
 
 	/**
@@ -105,7 +106,7 @@ final class DbStatementBranchesDirectTest extends TestCase {
 		$schema->hydrate(['linkRoles' => ['owner'], 'configuration' => '{not json']);
 
 		$this->assertNull($schema->getConfiguration());
-		$this->assertSame([], $schema->getLinkRoles());
+		$this->assertSame([], (new VocabularyEntries())->configuredVocabulary(configuration: $schema->getConfiguration(), config: 'linkRoles'));
 	}//end testAVocabularyBesideUnreadableTextIsNotFolded()
 
 	/**

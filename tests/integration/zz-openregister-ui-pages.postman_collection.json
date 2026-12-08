@@ -1,0 +1,5105 @@
+{
+	"info": {
+		"_postman_id": "7765a5c8-7567-53bc-9beb-95d6cf170a9e",
+		"name": "OpenRegister UI pages: the SPA page routes answer signed-in users and send anonymous visitors to the login",
+		"description": "The ui#* page routes of openregister's appinfo/routes.php (the single-page app's deep links, for example /registers/{id} and /objects/{register}/{schema}/{id}). Per route: the admin and a non-admin each get the HTML page (200, a non-empty body that mounts the app), and an anonymous visitor is not served the page but redirected to the login. A made-up id still serves the page: the app resolves it client-side. Redirects are not followed, so the login redirect itself is asserted. 00 setup creates its own non-admin user and app passwords; 99 teardown revokes them. Runs after every other collection (zz- prefix).",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "00 setup",
+			"item": [
+				{
+					"name": "create the non-admin test user",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/ocs/v2.php/cloud/users?format=json",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"ocs",
+								"v2.php",
+								"cloud",
+								"users"
+							],
+							"query": [
+								{
+									"key": "format",
+									"value": "json"
+								}
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_password}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"userid\": \"{{user_name}}\", \"password\": \"{{user_password}}\"}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('the non-admin user exists (created now or by an earlier run)', function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([200, 400]);",
+									"    pm.expect([100, 200, 102]).to.include(pm.response.json().ocs.meta.statuscode);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "app password for {{admin_user}}",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/ocs/v2.php/core/getapppassword?format=json",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"ocs",
+								"v2.php",
+								"core",
+								"getapppassword"
+							],
+							"query": [
+								{
+									"key": "format",
+									"value": "json"
+								}
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_password}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('an app password is issued for {{admin_user}}', function () {",
+									"    pm.response.to.have.status(200);",
+									"    const pw = pm.response.json().ocs.data.apppassword;",
+									"    pm.expect(pw).to.be.a('string').and.not.empty;",
+									"    pm.collectionVariables.set('admin_token', pw);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "app password for {{user_name}}",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/ocs/v2.php/core/getapppassword?format=json",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"ocs",
+								"v2.php",
+								"core",
+								"getapppassword"
+							],
+							"query": [
+								{
+									"key": "format",
+									"value": "json"
+								}
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_password}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('an app password is issued for {{user_name}}', function () {",
+									"    pm.response.to.have.status(200);",
+									"    const pw = pm.response.json().ocs.data.apppassword;",
+									"    pm.expect(pw).to.be.a('string').and.not.empty;",
+									"    pm.collectionVariables.set('user_token', pw);",
+									"});"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "ui",
+			"item": [
+				{
+					"name": "GET /applications/{id} (admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true,
+						"followRedirects": false
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/applications/999999999",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"applications",
+								"999999999"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /applications/{id} (admin) answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('body is not empty', function () {",
+									"    pm.expect(pm.response.text().length).to.be.above(0);",
+									"});",
+									"pm.test('the page mounts the openregister app', function () {",
+									"    pm.expect(pm.response.headers.get('Content-Type')).to.include('text/html');",
+									"    pm.expect(pm.response.text()).to.include('openregister');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /applications/{id} (user)",
+					"protocolProfileBehavior": {
+						"disableCookies": true,
+						"followRedirects": false
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/applications/999999999",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"applications",
+								"999999999"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /applications/{id} (user) answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('body is not empty', function () {",
+									"    pm.expect(pm.response.text().length).to.be.above(0);",
+									"});",
+									"pm.test('the page mounts the openregister app', function () {",
+									"    pm.expect(pm.response.headers.get('Content-Type')).to.include('text/html');",
+									"    pm.expect(pm.response.text()).to.include('openregister');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /applications/{id} (anonymous)",
+					"protocolProfileBehavior": {
+						"disableCookies": true,
+						"followRedirects": false
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/applications/999999999",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"applications",
+								"999999999"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /applications/{id} (anonymous) answers 303\", function () {",
+									"    pm.response.to.have.status(303);",
+									"});",
+									"pm.test('anonymous does not get the page (login redirect or refusal)', function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([302, 303, 401, 403]);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /registers (admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true,
+						"followRedirects": false
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/registers",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"registers"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /registers (admin) answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('body is not empty', function () {",
+									"    pm.expect(pm.response.text().length).to.be.above(0);",
+									"});",
+									"pm.test('the page mounts the openregister app', function () {",
+									"    pm.expect(pm.response.headers.get('Content-Type')).to.include('text/html');",
+									"    pm.expect(pm.response.text()).to.include('openregister');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /registers (user)",
+					"protocolProfileBehavior": {
+						"disableCookies": true,
+						"followRedirects": false
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/registers",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"registers"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /registers (user) answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('body is not empty', function () {",
+									"    pm.expect(pm.response.text().length).to.be.above(0);",
+									"});",
+									"pm.test('the page mounts the openregister app', function () {",
+									"    pm.expect(pm.response.headers.get('Content-Type')).to.include('text/html');",
+									"    pm.expect(pm.response.text()).to.include('openregister');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /registers (anonymous)",
+					"protocolProfileBehavior": {
+						"disableCookies": true,
+						"followRedirects": false
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/registers",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"registers"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /registers (anonymous) answers 303\", function () {",
+									"    pm.response.to.have.status(303);",
+									"});",
+									"pm.test('anonymous does not get the page (login redirect or refusal)', function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([302, 303, 401, 403]);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /registers/{id} (admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true,
+						"followRedirects": false
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/registers/999999999",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"registers",
+								"999999999"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /registers/{id} (admin) answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('body is not empty', function () {",
+									"    pm.expect(pm.response.text().length).to.be.above(0);",
+									"});",
+									"pm.test('the page mounts the openregister app', function () {",
+									"    pm.expect(pm.response.headers.get('Content-Type')).to.include('text/html');",
+									"    pm.expect(pm.response.text()).to.include('openregister');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /registers/{id} (user)",
+					"protocolProfileBehavior": {
+						"disableCookies": true,
+						"followRedirects": false
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/registers/999999999",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"registers",
+								"999999999"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /registers/{id} (user) answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('body is not empty', function () {",
+									"    pm.expect(pm.response.text().length).to.be.above(0);",
+									"});",
+									"pm.test('the page mounts the openregister app', function () {",
+									"    pm.expect(pm.response.headers.get('Content-Type')).to.include('text/html');",
+									"    pm.expect(pm.response.text()).to.include('openregister');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /registers/{id} (anonymous)",
+					"protocolProfileBehavior": {
+						"disableCookies": true,
+						"followRedirects": false
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/registers/999999999",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"registers",
+								"999999999"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /registers/{id} (anonymous) answers 303\", function () {",
+									"    pm.response.to.have.status(303);",
+									"});",
+									"pm.test('anonymous does not get the page (login redirect or refusal)', function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([302, 303, 401, 403]);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /schemas (admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true,
+						"followRedirects": false
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/schemas",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"schemas"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /schemas (admin) answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('body is not empty', function () {",
+									"    pm.expect(pm.response.text().length).to.be.above(0);",
+									"});",
+									"pm.test('the page mounts the openregister app', function () {",
+									"    pm.expect(pm.response.headers.get('Content-Type')).to.include('text/html');",
+									"    pm.expect(pm.response.text()).to.include('openregister');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /schemas (user)",
+					"protocolProfileBehavior": {
+						"disableCookies": true,
+						"followRedirects": false
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/schemas",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"schemas"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /schemas (user) answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('body is not empty', function () {",
+									"    pm.expect(pm.response.text().length).to.be.above(0);",
+									"});",
+									"pm.test('the page mounts the openregister app', function () {",
+									"    pm.expect(pm.response.headers.get('Content-Type')).to.include('text/html');",
+									"    pm.expect(pm.response.text()).to.include('openregister');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /schemas (anonymous)",
+					"protocolProfileBehavior": {
+						"disableCookies": true,
+						"followRedirects": false
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/schemas",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"schemas"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /schemas (anonymous) answers 303\", function () {",
+									"    pm.response.to.have.status(303);",
+									"});",
+									"pm.test('anonymous does not get the page (login redirect or refusal)', function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([302, 303, 401, 403]);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /schemas/{id} (admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true,
+						"followRedirects": false
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/schemas/999999999",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"schemas",
+								"999999999"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /schemas/{id} (admin) answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('body is not empty', function () {",
+									"    pm.expect(pm.response.text().length).to.be.above(0);",
+									"});",
+									"pm.test('the page mounts the openregister app', function () {",
+									"    pm.expect(pm.response.headers.get('Content-Type')).to.include('text/html');",
+									"    pm.expect(pm.response.text()).to.include('openregister');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /schemas/{id} (user)",
+					"protocolProfileBehavior": {
+						"disableCookies": true,
+						"followRedirects": false
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/schemas/999999999",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"schemas",
+								"999999999"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /schemas/{id} (user) answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('body is not empty', function () {",
+									"    pm.expect(pm.response.text().length).to.be.above(0);",
+									"});",
+									"pm.test('the page mounts the openregister app', function () {",
+									"    pm.expect(pm.response.headers.get('Content-Type')).to.include('text/html');",
+									"    pm.expect(pm.response.text()).to.include('openregister');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /schemas/{id} (anonymous)",
+					"protocolProfileBehavior": {
+						"disableCookies": true,
+						"followRedirects": false
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/schemas/999999999",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"schemas",
+								"999999999"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /schemas/{id} (anonymous) answers 303\", function () {",
+									"    pm.response.to.have.status(303);",
+									"});",
+									"pm.test('anonymous does not get the page (login redirect or refusal)', function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([302, 303, 401, 403]);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /sources (admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true,
+						"followRedirects": false
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/sources",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"sources"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /sources (admin) answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('body is not empty', function () {",
+									"    pm.expect(pm.response.text().length).to.be.above(0);",
+									"});",
+									"pm.test('the page mounts the openregister app', function () {",
+									"    pm.expect(pm.response.headers.get('Content-Type')).to.include('text/html');",
+									"    pm.expect(pm.response.text()).to.include('openregister');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /sources (user)",
+					"protocolProfileBehavior": {
+						"disableCookies": true,
+						"followRedirects": false
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/sources",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"sources"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /sources (user) answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('body is not empty', function () {",
+									"    pm.expect(pm.response.text().length).to.be.above(0);",
+									"});",
+									"pm.test('the page mounts the openregister app', function () {",
+									"    pm.expect(pm.response.headers.get('Content-Type')).to.include('text/html');",
+									"    pm.expect(pm.response.text()).to.include('openregister');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /sources (anonymous)",
+					"protocolProfileBehavior": {
+						"disableCookies": true,
+						"followRedirects": false
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/sources",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"sources"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /sources (anonymous) answers 303\", function () {",
+									"    pm.response.to.have.status(303);",
+									"});",
+									"pm.test('anonymous does not get the page (login redirect or refusal)', function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([302, 303, 401, 403]);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /organisation (admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true,
+						"followRedirects": false
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/organisation",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"organisation"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /organisation (admin) answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('body is not empty', function () {",
+									"    pm.expect(pm.response.text().length).to.be.above(0);",
+									"});",
+									"pm.test('the page mounts the openregister app', function () {",
+									"    pm.expect(pm.response.headers.get('Content-Type')).to.include('text/html');",
+									"    pm.expect(pm.response.text()).to.include('openregister');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /organisation (user)",
+					"protocolProfileBehavior": {
+						"disableCookies": true,
+						"followRedirects": false
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/organisation",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"organisation"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /organisation (user) answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('body is not empty', function () {",
+									"    pm.expect(pm.response.text().length).to.be.above(0);",
+									"});",
+									"pm.test('the page mounts the openregister app', function () {",
+									"    pm.expect(pm.response.headers.get('Content-Type')).to.include('text/html');",
+									"    pm.expect(pm.response.text()).to.include('openregister');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /organisation (anonymous)",
+					"protocolProfileBehavior": {
+						"disableCookies": true,
+						"followRedirects": false
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/organisation",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"organisation"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /organisation (anonymous) answers 303\", function () {",
+									"    pm.response.to.have.status(303);",
+									"});",
+									"pm.test('anonymous does not get the page (login redirect or refusal)', function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([302, 303, 401, 403]);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /objects (admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true,
+						"followRedirects": false
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/objects",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"objects"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /objects (admin) answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('body is not empty', function () {",
+									"    pm.expect(pm.response.text().length).to.be.above(0);",
+									"});",
+									"pm.test('the page mounts the openregister app', function () {",
+									"    pm.expect(pm.response.headers.get('Content-Type')).to.include('text/html');",
+									"    pm.expect(pm.response.text()).to.include('openregister');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /objects (user)",
+					"protocolProfileBehavior": {
+						"disableCookies": true,
+						"followRedirects": false
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/objects",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"objects"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /objects (user) answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('body is not empty', function () {",
+									"    pm.expect(pm.response.text().length).to.be.above(0);",
+									"});",
+									"pm.test('the page mounts the openregister app', function () {",
+									"    pm.expect(pm.response.headers.get('Content-Type')).to.include('text/html');",
+									"    pm.expect(pm.response.text()).to.include('openregister');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /objects (anonymous)",
+					"protocolProfileBehavior": {
+						"disableCookies": true,
+						"followRedirects": false
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/objects",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"objects"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /objects (anonymous) answers 303\", function () {",
+									"    pm.response.to.have.status(303);",
+									"});",
+									"pm.test('anonymous does not get the page (login redirect or refusal)', function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([302, 303, 401, 403]);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /objects/{register}/{schema}/{id} (admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true,
+						"followRedirects": false
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/objects/newman-missing-register/newman-missing-schema/999999999",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"objects",
+								"newman-missing-register",
+								"newman-missing-schema",
+								"999999999"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /objects/{register}/{schema}/{id} (admin) answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('body is not empty', function () {",
+									"    pm.expect(pm.response.text().length).to.be.above(0);",
+									"});",
+									"pm.test('the page mounts the openregister app', function () {",
+									"    pm.expect(pm.response.headers.get('Content-Type')).to.include('text/html');",
+									"    pm.expect(pm.response.text()).to.include('openregister');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /objects/{register}/{schema}/{id} (user)",
+					"protocolProfileBehavior": {
+						"disableCookies": true,
+						"followRedirects": false
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/objects/newman-missing-register/newman-missing-schema/999999999",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"objects",
+								"newman-missing-register",
+								"newman-missing-schema",
+								"999999999"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /objects/{register}/{schema}/{id} (user) answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('body is not empty', function () {",
+									"    pm.expect(pm.response.text().length).to.be.above(0);",
+									"});",
+									"pm.test('the page mounts the openregister app', function () {",
+									"    pm.expect(pm.response.headers.get('Content-Type')).to.include('text/html');",
+									"    pm.expect(pm.response.text()).to.include('openregister');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /objects/{register}/{schema}/{id} (anonymous)",
+					"protocolProfileBehavior": {
+						"disableCookies": true,
+						"followRedirects": false
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/objects/newman-missing-register/newman-missing-schema/999999999",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"objects",
+								"newman-missing-register",
+								"newman-missing-schema",
+								"999999999"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /objects/{register}/{schema}/{id} (anonymous) answers 303\", function () {",
+									"    pm.response.to.have.status(303);",
+									"});",
+									"pm.test('anonymous does not get the page (login redirect or refusal)', function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([302, 303, 401, 403]);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /integrations/{register}/{schema}/{objectId} (admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true,
+						"followRedirects": false
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/integrations/newman-missing-register/newman-missing-schema/newman-missing-objectid",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"integrations",
+								"newman-missing-register",
+								"newman-missing-schema",
+								"newman-missing-objectid"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /integrations/{register}/{schema}/{objectId} (admin) answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('body is not empty', function () {",
+									"    pm.expect(pm.response.text().length).to.be.above(0);",
+									"});",
+									"pm.test('the page mounts the openregister app', function () {",
+									"    pm.expect(pm.response.headers.get('Content-Type')).to.include('text/html');",
+									"    pm.expect(pm.response.text()).to.include('openregister');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /integrations/{register}/{schema}/{objectId} (user)",
+					"protocolProfileBehavior": {
+						"disableCookies": true,
+						"followRedirects": false
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/integrations/newman-missing-register/newman-missing-schema/newman-missing-objectid",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"integrations",
+								"newman-missing-register",
+								"newman-missing-schema",
+								"newman-missing-objectid"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /integrations/{register}/{schema}/{objectId} (user) answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('body is not empty', function () {",
+									"    pm.expect(pm.response.text().length).to.be.above(0);",
+									"});",
+									"pm.test('the page mounts the openregister app', function () {",
+									"    pm.expect(pm.response.headers.get('Content-Type')).to.include('text/html');",
+									"    pm.expect(pm.response.text()).to.include('openregister');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /integrations/{register}/{schema}/{objectId} (anonymous)",
+					"protocolProfileBehavior": {
+						"disableCookies": true,
+						"followRedirects": false
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/integrations/newman-missing-register/newman-missing-schema/newman-missing-objectid",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"integrations",
+								"newman-missing-register",
+								"newman-missing-schema",
+								"newman-missing-objectid"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /integrations/{register}/{schema}/{objectId} (anonymous) answers 303\", function () {",
+									"    pm.response.to.have.status(303);",
+									"});",
+									"pm.test('anonymous does not get the page (login redirect or refusal)', function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([302, 303, 401, 403]);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /tables (admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true,
+						"followRedirects": false
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/tables",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"tables"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /tables (admin) answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('body is not empty', function () {",
+									"    pm.expect(pm.response.text().length).to.be.above(0);",
+									"});",
+									"pm.test('the page mounts the openregister app', function () {",
+									"    pm.expect(pm.response.headers.get('Content-Type')).to.include('text/html');",
+									"    pm.expect(pm.response.text()).to.include('openregister');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /tables (user)",
+					"protocolProfileBehavior": {
+						"disableCookies": true,
+						"followRedirects": false
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/tables",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"tables"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /tables (user) answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('body is not empty', function () {",
+									"    pm.expect(pm.response.text().length).to.be.above(0);",
+									"});",
+									"pm.test('the page mounts the openregister app', function () {",
+									"    pm.expect(pm.response.headers.get('Content-Type')).to.include('text/html');",
+									"    pm.expect(pm.response.text()).to.include('openregister');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /tables (anonymous)",
+					"protocolProfileBehavior": {
+						"disableCookies": true,
+						"followRedirects": false
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/tables",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"tables"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /tables (anonymous) answers 303\", function () {",
+									"    pm.response.to.have.status(303);",
+									"});",
+									"pm.test('anonymous does not get the page (login redirect or refusal)', function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([302, 303, 401, 403]);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /configurations (admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true,
+						"followRedirects": false
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/configurations",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"configurations"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /configurations (admin) answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('body is not empty', function () {",
+									"    pm.expect(pm.response.text().length).to.be.above(0);",
+									"});",
+									"pm.test('the page mounts the openregister app', function () {",
+									"    pm.expect(pm.response.headers.get('Content-Type')).to.include('text/html');",
+									"    pm.expect(pm.response.text()).to.include('openregister');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /configurations (user)",
+					"protocolProfileBehavior": {
+						"disableCookies": true,
+						"followRedirects": false
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/configurations",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"configurations"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /configurations (user) answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('body is not empty', function () {",
+									"    pm.expect(pm.response.text().length).to.be.above(0);",
+									"});",
+									"pm.test('the page mounts the openregister app', function () {",
+									"    pm.expect(pm.response.headers.get('Content-Type')).to.include('text/html');",
+									"    pm.expect(pm.response.text()).to.include('openregister');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /configurations (anonymous)",
+					"protocolProfileBehavior": {
+						"disableCookies": true,
+						"followRedirects": false
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/configurations",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"configurations"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /configurations (anonymous) answers 303\", function () {",
+									"    pm.response.to.have.status(303);",
+									"});",
+									"pm.test('anonymous does not get the page (login redirect or refusal)', function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([302, 303, 401, 403]);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /deleted (admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true,
+						"followRedirects": false
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/deleted",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"deleted"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /deleted (admin) answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('body is not empty', function () {",
+									"    pm.expect(pm.response.text().length).to.be.above(0);",
+									"});",
+									"pm.test('the page mounts the openregister app', function () {",
+									"    pm.expect(pm.response.headers.get('Content-Type')).to.include('text/html');",
+									"    pm.expect(pm.response.text()).to.include('openregister');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /deleted (user)",
+					"protocolProfileBehavior": {
+						"disableCookies": true,
+						"followRedirects": false
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/deleted",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"deleted"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /deleted (user) answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('body is not empty', function () {",
+									"    pm.expect(pm.response.text().length).to.be.above(0);",
+									"});",
+									"pm.test('the page mounts the openregister app', function () {",
+									"    pm.expect(pm.response.headers.get('Content-Type')).to.include('text/html');",
+									"    pm.expect(pm.response.text()).to.include('openregister');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /deleted (anonymous)",
+					"protocolProfileBehavior": {
+						"disableCookies": true,
+						"followRedirects": false
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/deleted",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"deleted"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /deleted (anonymous) answers 303\", function () {",
+									"    pm.response.to.have.status(303);",
+									"});",
+									"pm.test('anonymous does not get the page (login redirect or refusal)', function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([302, 303, 401, 403]);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /audit-trails (admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true,
+						"followRedirects": false
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/audit-trails",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"audit-trails"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /audit-trails (admin) answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('body is not empty', function () {",
+									"    pm.expect(pm.response.text().length).to.be.above(0);",
+									"});",
+									"pm.test('the page mounts the openregister app', function () {",
+									"    pm.expect(pm.response.headers.get('Content-Type')).to.include('text/html');",
+									"    pm.expect(pm.response.text()).to.include('openregister');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /audit-trails (user)",
+					"protocolProfileBehavior": {
+						"disableCookies": true,
+						"followRedirects": false
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/audit-trails",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"audit-trails"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /audit-trails (user) answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('body is not empty', function () {",
+									"    pm.expect(pm.response.text().length).to.be.above(0);",
+									"});",
+									"pm.test('the page mounts the openregister app', function () {",
+									"    pm.expect(pm.response.headers.get('Content-Type')).to.include('text/html');",
+									"    pm.expect(pm.response.text()).to.include('openregister');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /audit-trails (anonymous)",
+					"protocolProfileBehavior": {
+						"disableCookies": true,
+						"followRedirects": false
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/audit-trails",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"audit-trails"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /audit-trails (anonymous) answers 303\", function () {",
+									"    pm.response.to.have.status(303);",
+									"});",
+									"pm.test('anonymous does not get the page (login redirect or refusal)', function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([302, 303, 401, 403]);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /search-trails (admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true,
+						"followRedirects": false
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/search-trails",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"search-trails"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /search-trails (admin) answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('body is not empty', function () {",
+									"    pm.expect(pm.response.text().length).to.be.above(0);",
+									"});",
+									"pm.test('the page mounts the openregister app', function () {",
+									"    pm.expect(pm.response.headers.get('Content-Type')).to.include('text/html');",
+									"    pm.expect(pm.response.text()).to.include('openregister');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /search-trails (user)",
+					"protocolProfileBehavior": {
+						"disableCookies": true,
+						"followRedirects": false
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/search-trails",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"search-trails"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /search-trails (user) answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('body is not empty', function () {",
+									"    pm.expect(pm.response.text().length).to.be.above(0);",
+									"});",
+									"pm.test('the page mounts the openregister app', function () {",
+									"    pm.expect(pm.response.headers.get('Content-Type')).to.include('text/html');",
+									"    pm.expect(pm.response.text()).to.include('openregister');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /search-trails (anonymous)",
+					"protocolProfileBehavior": {
+						"disableCookies": true,
+						"followRedirects": false
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/search-trails",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"search-trails"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /search-trails (anonymous) answers 303\", function () {",
+									"    pm.response.to.have.status(303);",
+									"});",
+									"pm.test('anonymous does not get the page (login redirect or refusal)', function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([302, 303, 401, 403]);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /webhooks (admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true,
+						"followRedirects": false
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/webhooks",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"webhooks"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /webhooks (admin) answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('body is not empty', function () {",
+									"    pm.expect(pm.response.text().length).to.be.above(0);",
+									"});",
+									"pm.test('the page mounts the openregister app', function () {",
+									"    pm.expect(pm.response.headers.get('Content-Type')).to.include('text/html');",
+									"    pm.expect(pm.response.text()).to.include('openregister');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /webhooks (user)",
+					"protocolProfileBehavior": {
+						"disableCookies": true,
+						"followRedirects": false
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/webhooks",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"webhooks"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /webhooks (user) answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('body is not empty', function () {",
+									"    pm.expect(pm.response.text().length).to.be.above(0);",
+									"});",
+									"pm.test('the page mounts the openregister app', function () {",
+									"    pm.expect(pm.response.headers.get('Content-Type')).to.include('text/html');",
+									"    pm.expect(pm.response.text()).to.include('openregister');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /webhooks (anonymous)",
+					"protocolProfileBehavior": {
+						"disableCookies": true,
+						"followRedirects": false
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/webhooks",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"webhooks"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /webhooks (anonymous) answers 303\", function () {",
+									"    pm.response.to.have.status(303);",
+									"});",
+									"pm.test('anonymous does not get the page (login redirect or refusal)', function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([302, 303, 401, 403]);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /webhooks/logs (admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true,
+						"followRedirects": false
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/webhooks/logs",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"webhooks",
+								"logs"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /webhooks/logs (admin) answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('body is not empty', function () {",
+									"    pm.expect(pm.response.text().length).to.be.above(0);",
+									"});",
+									"pm.test('the page mounts the openregister app', function () {",
+									"    pm.expect(pm.response.headers.get('Content-Type')).to.include('text/html');",
+									"    pm.expect(pm.response.text()).to.include('openregister');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /webhooks/logs (user)",
+					"protocolProfileBehavior": {
+						"disableCookies": true,
+						"followRedirects": false
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/webhooks/logs",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"webhooks",
+								"logs"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /webhooks/logs (user) answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('body is not empty', function () {",
+									"    pm.expect(pm.response.text().length).to.be.above(0);",
+									"});",
+									"pm.test('the page mounts the openregister app', function () {",
+									"    pm.expect(pm.response.headers.get('Content-Type')).to.include('text/html');",
+									"    pm.expect(pm.response.text()).to.include('openregister');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /webhooks/logs (anonymous)",
+					"protocolProfileBehavior": {
+						"disableCookies": true,
+						"followRedirects": false
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/webhooks/logs",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"webhooks",
+								"logs"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /webhooks/logs (anonymous) answers 303\", function () {",
+									"    pm.response.to.have.status(303);",
+									"});",
+									"pm.test('anonymous does not get the page (login redirect or refusal)', function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([302, 303, 401, 403]);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /endpoints (admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true,
+						"followRedirects": false
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/endpoints",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"endpoints"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /endpoints (admin) answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('body is not empty', function () {",
+									"    pm.expect(pm.response.text().length).to.be.above(0);",
+									"});",
+									"pm.test('the page mounts the openregister app', function () {",
+									"    pm.expect(pm.response.headers.get('Content-Type')).to.include('text/html');",
+									"    pm.expect(pm.response.text()).to.include('openregister');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /endpoints (user)",
+					"protocolProfileBehavior": {
+						"disableCookies": true,
+						"followRedirects": false
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/endpoints",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"endpoints"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /endpoints (user) answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('body is not empty', function () {",
+									"    pm.expect(pm.response.text().length).to.be.above(0);",
+									"});",
+									"pm.test('the page mounts the openregister app', function () {",
+									"    pm.expect(pm.response.headers.get('Content-Type')).to.include('text/html');",
+									"    pm.expect(pm.response.text()).to.include('openregister');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /endpoints (anonymous)",
+					"protocolProfileBehavior": {
+						"disableCookies": true,
+						"followRedirects": false
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/endpoints",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"endpoints"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /endpoints (anonymous) answers 303\", function () {",
+									"    pm.response.to.have.status(303);",
+									"});",
+									"pm.test('anonymous does not get the page (login redirect or refusal)', function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([302, 303, 401, 403]);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /endpoints/logs (admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true,
+						"followRedirects": false
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/endpoints/logs",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"endpoints",
+								"logs"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /endpoints/logs (admin) answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('body is not empty', function () {",
+									"    pm.expect(pm.response.text().length).to.be.above(0);",
+									"});",
+									"pm.test('the page mounts the openregister app', function () {",
+									"    pm.expect(pm.response.headers.get('Content-Type')).to.include('text/html');",
+									"    pm.expect(pm.response.text()).to.include('openregister');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /endpoints/logs (user)",
+					"protocolProfileBehavior": {
+						"disableCookies": true,
+						"followRedirects": false
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/endpoints/logs",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"endpoints",
+								"logs"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /endpoints/logs (user) answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('body is not empty', function () {",
+									"    pm.expect(pm.response.text().length).to.be.above(0);",
+									"});",
+									"pm.test('the page mounts the openregister app', function () {",
+									"    pm.expect(pm.response.headers.get('Content-Type')).to.include('text/html');",
+									"    pm.expect(pm.response.text()).to.include('openregister');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /endpoints/logs (anonymous)",
+					"protocolProfileBehavior": {
+						"disableCookies": true,
+						"followRedirects": false
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/endpoints/logs",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"endpoints",
+								"logs"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /endpoints/logs (anonymous) answers 303\", function () {",
+									"    pm.response.to.have.status(303);",
+									"});",
+									"pm.test('anonymous does not get the page (login redirect or refusal)', function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([302, 303, 401, 403]);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /entities (admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true,
+						"followRedirects": false
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/entities",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"entities"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /entities (admin) answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('body is not empty', function () {",
+									"    pm.expect(pm.response.text().length).to.be.above(0);",
+									"});",
+									"pm.test('the page mounts the openregister app', function () {",
+									"    pm.expect(pm.response.headers.get('Content-Type')).to.include('text/html');",
+									"    pm.expect(pm.response.text()).to.include('openregister');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /entities (user)",
+					"protocolProfileBehavior": {
+						"disableCookies": true,
+						"followRedirects": false
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/entities",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"entities"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /entities (user) answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('body is not empty', function () {",
+									"    pm.expect(pm.response.text().length).to.be.above(0);",
+									"});",
+									"pm.test('the page mounts the openregister app', function () {",
+									"    pm.expect(pm.response.headers.get('Content-Type')).to.include('text/html');",
+									"    pm.expect(pm.response.text()).to.include('openregister');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /entities (anonymous)",
+					"protocolProfileBehavior": {
+						"disableCookies": true,
+						"followRedirects": false
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/entities",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"entities"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /entities (anonymous) answers 303\", function () {",
+									"    pm.response.to.have.status(303);",
+									"});",
+									"pm.test('anonymous does not get the page (login redirect or refusal)', function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([302, 303, 401, 403]);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /entities/{id} (admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true,
+						"followRedirects": false
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/entities/999999999",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"entities",
+								"999999999"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /entities/{id} (admin) answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('body is not empty', function () {",
+									"    pm.expect(pm.response.text().length).to.be.above(0);",
+									"});",
+									"pm.test('the page mounts the openregister app', function () {",
+									"    pm.expect(pm.response.headers.get('Content-Type')).to.include('text/html');",
+									"    pm.expect(pm.response.text()).to.include('openregister');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /entities/{id} (user)",
+					"protocolProfileBehavior": {
+						"disableCookies": true,
+						"followRedirects": false
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/entities/999999999",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"entities",
+								"999999999"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /entities/{id} (user) answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('body is not empty', function () {",
+									"    pm.expect(pm.response.text().length).to.be.above(0);",
+									"});",
+									"pm.test('the page mounts the openregister app', function () {",
+									"    pm.expect(pm.response.headers.get('Content-Type')).to.include('text/html');",
+									"    pm.expect(pm.response.text()).to.include('openregister');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /entities/{id} (anonymous)",
+					"protocolProfileBehavior": {
+						"disableCookies": true,
+						"followRedirects": false
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/entities/999999999",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"entities",
+								"999999999"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /entities/{id} (anonymous) answers 303\", function () {",
+									"    pm.response.to.have.status(303);",
+									"});",
+									"pm.test('anonymous does not get the page (login redirect or refusal)', function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([302, 303, 401, 403]);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /avg (admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true,
+						"followRedirects": false
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/avg",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"avg"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /avg (admin) answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('body is not empty', function () {",
+									"    pm.expect(pm.response.text().length).to.be.above(0);",
+									"});",
+									"pm.test('the page mounts the openregister app', function () {",
+									"    pm.expect(pm.response.headers.get('Content-Type')).to.include('text/html');",
+									"    pm.expect(pm.response.text()).to.include('openregister');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /avg (user)",
+					"protocolProfileBehavior": {
+						"disableCookies": true,
+						"followRedirects": false
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/avg",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"avg"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /avg (user) answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('body is not empty', function () {",
+									"    pm.expect(pm.response.text().length).to.be.above(0);",
+									"});",
+									"pm.test('the page mounts the openregister app', function () {",
+									"    pm.expect(pm.response.headers.get('Content-Type')).to.include('text/html');",
+									"    pm.expect(pm.response.text()).to.include('openregister');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /avg (anonymous)",
+					"protocolProfileBehavior": {
+						"disableCookies": true,
+						"followRedirects": false
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/avg",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"avg"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /avg (anonymous) answers 303\", function () {",
+									"    pm.response.to.have.status(303);",
+									"});",
+									"pm.test('anonymous does not get the page (login redirect or refusal)', function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([302, 303, 401, 403]);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /reports (admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true,
+						"followRedirects": false
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/reports",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"reports"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /reports (admin) answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('body is not empty', function () {",
+									"    pm.expect(pm.response.text().length).to.be.above(0);",
+									"});",
+									"pm.test('the page mounts the openregister app', function () {",
+									"    pm.expect(pm.response.headers.get('Content-Type')).to.include('text/html');",
+									"    pm.expect(pm.response.text()).to.include('openregister');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /reports (user)",
+					"protocolProfileBehavior": {
+						"disableCookies": true,
+						"followRedirects": false
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/reports",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"reports"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /reports (user) answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('body is not empty', function () {",
+									"    pm.expect(pm.response.text().length).to.be.above(0);",
+									"});",
+									"pm.test('the page mounts the openregister app', function () {",
+									"    pm.expect(pm.response.headers.get('Content-Type')).to.include('text/html');",
+									"    pm.expect(pm.response.text()).to.include('openregister');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /reports (anonymous)",
+					"protocolProfileBehavior": {
+						"disableCookies": true,
+						"followRedirects": false
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/reports",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"reports"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /reports (anonymous) answers 303\", function () {",
+									"    pm.response.to.have.status(303);",
+									"});",
+									"pm.test('anonymous does not get the page (login redirect or refusal)', function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([302, 303, 401, 403]);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /reports/{id} (admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true,
+						"followRedirects": false
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/reports/999999999",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"reports",
+								"999999999"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /reports/{id} (admin) answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('body is not empty', function () {",
+									"    pm.expect(pm.response.text().length).to.be.above(0);",
+									"});",
+									"pm.test('the page mounts the openregister app', function () {",
+									"    pm.expect(pm.response.headers.get('Content-Type')).to.include('text/html');",
+									"    pm.expect(pm.response.text()).to.include('openregister');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /reports/{id} (user)",
+					"protocolProfileBehavior": {
+						"disableCookies": true,
+						"followRedirects": false
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/reports/999999999",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"reports",
+								"999999999"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /reports/{id} (user) answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('body is not empty', function () {",
+									"    pm.expect(pm.response.text().length).to.be.above(0);",
+									"});",
+									"pm.test('the page mounts the openregister app', function () {",
+									"    pm.expect(pm.response.headers.get('Content-Type')).to.include('text/html');",
+									"    pm.expect(pm.response.text()).to.include('openregister');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /reports/{id} (anonymous)",
+					"protocolProfileBehavior": {
+						"disableCookies": true,
+						"followRedirects": false
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/reports/999999999",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"reports",
+								"999999999"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /reports/{id} (anonymous) answers 303\", function () {",
+									"    pm.response.to.have.status(303);",
+									"});",
+									"pm.test('anonymous does not get the page (login redirect or refusal)', function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([302, 303, 401, 403]);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /templates (admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true,
+						"followRedirects": false
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/templates",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"templates"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /templates (admin) answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('body is not empty', function () {",
+									"    pm.expect(pm.response.text().length).to.be.above(0);",
+									"});",
+									"pm.test('the page mounts the openregister app', function () {",
+									"    pm.expect(pm.response.headers.get('Content-Type')).to.include('text/html');",
+									"    pm.expect(pm.response.text()).to.include('openregister');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /templates (user)",
+					"protocolProfileBehavior": {
+						"disableCookies": true,
+						"followRedirects": false
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/templates",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"templates"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /templates (user) answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('body is not empty', function () {",
+									"    pm.expect(pm.response.text().length).to.be.above(0);",
+									"});",
+									"pm.test('the page mounts the openregister app', function () {",
+									"    pm.expect(pm.response.headers.get('Content-Type')).to.include('text/html');",
+									"    pm.expect(pm.response.text()).to.include('openregister');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /templates (anonymous)",
+					"protocolProfileBehavior": {
+						"disableCookies": true,
+						"followRedirects": false
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/templates",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"templates"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /templates (anonymous) answers 303\", function () {",
+									"    pm.response.to.have.status(303);",
+									"});",
+									"pm.test('anonymous does not get the page (login redirect or refusal)', function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([302, 303, 401, 403]);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /features-roadmap (admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true,
+						"followRedirects": false
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/features-roadmap",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"features-roadmap"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /features-roadmap (admin) answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('body is not empty', function () {",
+									"    pm.expect(pm.response.text().length).to.be.above(0);",
+									"});",
+									"pm.test('the page mounts the openregister app', function () {",
+									"    pm.expect(pm.response.headers.get('Content-Type')).to.include('text/html');",
+									"    pm.expect(pm.response.text()).to.include('openregister');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /features-roadmap (user)",
+					"protocolProfileBehavior": {
+						"disableCookies": true,
+						"followRedirects": false
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/features-roadmap",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"features-roadmap"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /features-roadmap (user) answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('body is not empty', function () {",
+									"    pm.expect(pm.response.text().length).to.be.above(0);",
+									"});",
+									"pm.test('the page mounts the openregister app', function () {",
+									"    pm.expect(pm.response.headers.get('Content-Type')).to.include('text/html');",
+									"    pm.expect(pm.response.text()).to.include('openregister');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /features-roadmap (anonymous)",
+					"protocolProfileBehavior": {
+						"disableCookies": true,
+						"followRedirects": false
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/features-roadmap",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"features-roadmap"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /features-roadmap (anonymous) answers 303\", function () {",
+									"    pm.response.to.have.status(303);",
+									"});",
+									"pm.test('anonymous does not get the page (login redirect or refusal)', function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([302, 303, 401, 403]);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /mijn-account (admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true,
+						"followRedirects": false
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/mijn-account",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"mijn-account"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /mijn-account (admin) answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('body is not empty', function () {",
+									"    pm.expect(pm.response.text().length).to.be.above(0);",
+									"});",
+									"pm.test('the page mounts the openregister app', function () {",
+									"    pm.expect(pm.response.headers.get('Content-Type')).to.include('text/html');",
+									"    pm.expect(pm.response.text()).to.include('openregister');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /mijn-account (user)",
+					"protocolProfileBehavior": {
+						"disableCookies": true,
+						"followRedirects": false
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/mijn-account",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"mijn-account"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /mijn-account (user) answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('body is not empty', function () {",
+									"    pm.expect(pm.response.text().length).to.be.above(0);",
+									"});",
+									"pm.test('the page mounts the openregister app', function () {",
+									"    pm.expect(pm.response.headers.get('Content-Type')).to.include('text/html');",
+									"    pm.expect(pm.response.text()).to.include('openregister');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /mijn-account (anonymous)",
+					"protocolProfileBehavior": {
+						"disableCookies": true,
+						"followRedirects": false
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/mijn-account",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"mijn-account"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /mijn-account (anonymous) answers 303\", function () {",
+									"    pm.response.to.have.status(303);",
+									"});",
+									"pm.test('anonymous does not get the page (login redirect or refusal)', function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([302, 303, 401, 403]);",
+									"});"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "99 teardown",
+			"item": [
+				{
+					"name": "revoke the app password of {{admin_user}}",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/ocs/v2.php/core/apppassword?format=json",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"ocs",
+								"v2.php",
+								"core",
+								"apppassword"
+							],
+							"query": [
+								{
+									"key": "format",
+									"value": "json"
+								}
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('the app password is revoked', function () {",
+									"    pm.response.to.have.status(200);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "revoke the app password of {{user_name}}",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/ocs/v2.php/core/apppassword?format=json",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"ocs",
+								"v2.php",
+								"core",
+								"apppassword"
+							],
+							"query": [
+								{
+									"key": "format",
+									"value": "json"
+								}
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('the app password is revoked', function () {",
+									"    pm.response.to.have.status(200);",
+									"});"
+								]
+							}
+						}
+					]
+				}
+			]
+		}
+	],
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:8080"
+		},
+		{
+			"key": "admin_user",
+			"value": "admin"
+		},
+		{
+			"key": "admin_password",
+			"value": "admin"
+		},
+		{
+			"key": "user_name",
+			"value": "newman-reach-user"
+		},
+		{
+			"key": "user_password",
+			"value": "Newman-Reach-User-2026!"
+		},
+		{
+			"key": "admin_token",
+			"value": ""
+		},
+		{
+			"key": "user_token",
+			"value": ""
+		}
+	]
+}

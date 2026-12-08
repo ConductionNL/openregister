@@ -29,7 +29,7 @@ use DOMElement;
 /**
  * Picks the one decision to import; every other top-level element is refused or noted.
  *
- * @spec openspec/changes/decision-table-dmn-interchange/specs/decision-table-dmn-interchange/spec.md#requirement-dmn-import-takes-the-subset-the-evaluator-runs-and-refuses-the-rest-by-name-req-dmnx-002
+ * @spec openspec/specs/decision-table-dmn-interchange/spec.md#requirement-dmn-import-takes-the-subset-the-evaluator-runs-and-refuses-the-rest-by-name-req-dmnx-002
  */
 final class DmnDecisionChoice {
 
@@ -59,7 +59,7 @@ final class DmnDecisionChoice {
 	 *
 	 * @return DOMElement|null The decision, null when refused.
 	 *
-	 * @spec openspec/changes/decision-table-dmn-interchange/specs/decision-table-dmn-interchange/spec.md#requirement-dmn-import-takes-the-subset-the-evaluator-runs-and-refuses-the-rest-by-name-req-dmnx-002
+	 * @spec openspec/specs/decision-table-dmn-interchange/spec.md#requirement-dmn-import-takes-the-subset-the-evaluator-runs-and-refuses-the-rest-by-name-req-dmnx-002
 	 */
 	public function choose(DOMElement $root, ?string $wanted, DmnMappingReport $report): ?DOMElement {
 		$decisions = [];

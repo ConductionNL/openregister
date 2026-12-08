@@ -177,6 +177,27 @@ De meeste verwijzingen omhoog en de grootste kring hebben dus één bron: de obj
 
 De huidige indeling kent een paar bestanden van de oudere commits niet meer. Het script deelde die in op hun map: 4 op 9 november, 7 op 10 november.
 
+### Mijlpalen van de migratie (ADR-119)
+
+De gebieden verwijzen in één richting volgens [`tools/sig/area-order.json`](https://github.com/ConductionNL/openregister/blob/main/tools/sig/area-order.json). [`tools/sig/modularity_check.py`](https://github.com/ConductionNL/openregister/blob/main/tools/sig/modularity_check.py) telt de verwijzingen die tegen die volgorde in gaan. De ratchet staat in `tools/sig/modularity-baseline.json`.
+
+| Meting | Verwijzingen tegen de volgorde | Schendingsgraad | Blootgestelde code | Kernel |
+|---|---|---|---|---|
+| `549b888c`, main op 7 december 2026 | 23 | 0,0041 | 79.812 van 537.365 regels (14,9%) | 12.221 regels |
+| na het laatste Core naar Files (7 december) | 22 | 0,0040 | 79.819 van 537.372 regels (14,9%) | 12.221 regels |
+| na de geweigerde map via een event (7 december) | 21 | 0,0039 | 79.847 van 538.153 regels (14,8%) | 12.239 regels |
+
+Bij de start van de migratie was de schendingsgraad 0,0063. Mijlpaal 4.3 (schendingsgraad hoogstens 0,0375) is gehaald. De 21 die over zijn:
+
+| Paar | Aantal | Waar |
+|---|---|---|
+| Kernel naar Core | 5 | `Db/Schema.php` naar de validators in `Db/Schema/` |
+| Core naar Search | 13 | de geo-endpoints van `ObjectsController` en `GeoServices`, `Service/Aggregation` en `GraphQL/ListAggregations` |
+| Core naar Compliance | 2 | de entiteit `Db/AuditTrail.php`, vanuit `AuditTrailMapperInterface` en `SaveObject` |
+| Core naar Processes | 1 | `ConfigurationValueRules` naar de controle op kalenderdatums |
+
+Waarom elk van deze nog blijft, en wat hem later laat verdwijnen, staat per werkpakket in `openspec/changes/functional-areas-depend-in-one-direction/remaining/`. De mijlpalen 5.3 en 5.4 (blootgestelde code hoogstens 4,1% en 2,75%) zijn nog niet gehaald; die vragen een smalle set contracten per gebied.
+
 ## Wat dit betekent voor de beoordeling
 
 Eerst iets over onszelf. De audit van SIG is de eerste keer dat we de koppeling binnen de backend op deze manier hebben doorgemeten. Onze eigen controles keken naar de lagen (ADR-013), niet naar de functionele gebieden. Deze pagina is dus ook voor ons een les: de lagen houden, en de gebieden zitten nog aan elkaar vast.
