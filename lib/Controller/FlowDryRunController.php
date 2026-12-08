@@ -36,6 +36,8 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * The flow dry-run endpoint.
@@ -49,11 +51,13 @@ class FlowDryRunController extends Controller {
 	 * @param IRequest          $request The request.
 	 * @param FlowAccessInterface $access  Who the caller is and which flow rights they hold.
 	 * @param FlowDryRunServiceInterface $service Walks the flow against the object.
+	 * @param LoggerInterface   $logger  Records a dry run that failed for another reason.
 	 */
 	public function __construct(
 		IRequest $request,
 		private readonly FlowAccessInterface $access,
 		private readonly FlowDryRunServiceInterface $service,
+		private readonly LoggerInterface $logger,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -65,7 +69,8 @@ class FlowDryRunController extends Controller {
 	 * data in place of a stored object. Refused without a session (401),
 	 * without the `flow.update` right (403), without an object or with a
 	 * payload that is not an object (400), and for a flow or object out of the
-	 * caller's reach (404).
+	 * caller's reach (404). Any other failure is logged and answered 500
+	 * without its message.
 	 *
 	 * @param string $id The flow uuid.
 	 *
@@ -95,6 +100,11 @@ class FlowDryRunController extends Controller {
 			return $this->answer(flowId: $id);
 		} catch (DoesNotExistException $e) {
 			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_NOT_FOUND);
+		} catch (Throwable $e) {
+			// Anything else the lookups or the engine throw is logged and answered
+			// without its message, which may name internals (ADR-105).
+			$this->logger->error(message: '[FlowDryRun] dry run failed', context: ['exception' => $e]);
+			return new JSONResponse(['error' => 'The dry run could not be completed.'], Http::STATUS_INTERNAL_SERVER_ERROR);
 		}
 	}//end dryRun()
 
