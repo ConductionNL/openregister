@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/anonymisation-placeholder-id-scope/specs/entity-relation-grondslagen/spec.md
+ * @spec openspec/specs/entity-relation-grondslagen/spec.md
  */
 
 declare(strict_types=1);
@@ -29,7 +29,7 @@ namespace OCA\OpenRegister\Files\Service\File;
  * as it is stored, without lookup. A masked value carries its grounds after
  * it as ` [<ground>, ...]`.
  *
- * @spec openspec/changes/anonymisation-placeholder-id-scope/specs/entity-relation-grondslagen/spec.md
+ * @spec openspec/specs/entity-relation-grondslagen/spec.md
  */
 final class PlaceholderText {
 
@@ -42,7 +42,7 @@ final class PlaceholderText {
 	 *
 	 * @return string E.g. `[PERSOON: 1]` or `[PERSOON: 1; 5.1.2e]`.
 	 *
-	 * @spec openspec/changes/anonymisation-placeholder-id-scope/specs/entity-relation-grondslagen/spec.md#requirement-the-placeholder-carries-the-exception-ground-where-it-applies-req-pis-011
+	 * @spec openspec/specs/entity-relation-grondslagen/spec.md#requirement-the-placeholder-carries-the-exception-ground-where-it-applies-req-pis-011
 	 */
 	public static function placeholder(string $label, string $number, array $grounds): string {
 		if ($grounds === []) {
@@ -60,7 +60,7 @@ final class PlaceholderText {
 	 *
 	 * @return string E.g. `**************4300 [5.1.2e]`.
 	 *
-	 * @spec openspec/changes/anonymisation-placeholder-id-scope/specs/entity-relation-grondslagen/spec.md#requirement-the-placeholder-carries-the-exception-ground-where-it-applies-req-pis-011
+	 * @spec openspec/specs/entity-relation-grondslagen/spec.md#requirement-the-placeholder-carries-the-exception-ground-where-it-applies-req-pis-011
 	 */
 	public static function masked(string $masked, array $grounds): string {
 		if ($grounds === []) {
@@ -77,7 +77,7 @@ final class PlaceholderText {
 	 *
 	 * @return array{type: string, id: string, grounds: array<int, string>}|null The parts, or null when it is no placeholder.
 	 *
-	 * @spec openspec/changes/anonymisation-placeholder-id-scope/specs/entity-relation-grondslagen/spec.md#requirement-the-placeholder-carries-the-exception-ground-where-it-applies-req-pis-011
+	 * @spec openspec/specs/entity-relation-grondslagen/spec.md#requirement-the-placeholder-carries-the-exception-ground-where-it-applies-req-pis-011
 	 */
 	public static function parse(string $placeholder): ?array {
 		if (preg_match('/^\[([^:\]]+):\s*([^\];]*)(?:;\s*([^\]]*))?\]$/', $placeholder, $parts) !== 1) {
@@ -101,7 +101,7 @@ final class PlaceholderText {
 	 *
 	 * @return array<int, string> The grounds.
 	 *
-	 * @spec openspec/changes/anonymisation-placeholder-id-scope/specs/entity-relation-grondslagen/spec.md#requirement-the-placeholder-carries-the-exception-ground-where-it-applies-req-pis-011
+	 * @spec openspec/specs/entity-relation-grondslagen/spec.md#requirement-the-placeholder-carries-the-exception-ground-where-it-applies-req-pis-011
 	 */
 	public static function groundsOf(mixed $bases): array {
 		if (is_string($bases) === true) {

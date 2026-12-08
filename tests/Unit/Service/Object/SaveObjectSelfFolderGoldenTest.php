@@ -21,11 +21,11 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use OCA\OpenRegister\Service\Object\SaveObject\SelfSubmission;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Exception\FolderAccessDeniedException;
 use OCA\OpenRegister\Service\File\FolderManagementHandler;
 use OCA\OpenRegister\Service\Object\SaveObject;
+use OCP\EventDispatcher\IEventDispatcher;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\IUser;
@@ -72,7 +72,7 @@ final class SaveObjectSelfFolderGoldenTest extends TestCase {
 		$guard = $guardClass->newInstanceWithoutConstructor();
 		$guardClass->getProperty('rootFolder')->setValue($guard, $root);
 		$guardClass->getProperty('logger')->setValue($guard, new NullLogger());
-		$guardClass->getProperty('auditTrailMapper')->setValue($guard, $this->createMock(AuditTrailMapperInterface::class));
+		$guardClass->getProperty('eventDispatcher')->setValue($guard, $this->createMock(IEventDispatcher::class));
 
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn(null);
