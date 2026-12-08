@@ -59,6 +59,7 @@ use OCA\OpenRegister\Service\FileService;
 use OCA\OpenRegister\Files\Service\File\RegisterFolderProvisionerInterface;
 use OCA\OpenRegister\Kernel\Contracts\NoteServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectCalendarTasksInterface;
+use OCA\OpenRegister\Kernel\Contracts\SchemaConfigurationCheckInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ProcessingCatalogueSeederInterface;
 use OCA\OpenRegister\Service\Schema\SchemaChangeSet;
@@ -444,6 +445,13 @@ class ImportHandler {
 	private readonly ?SchemaImportInstaller $schemaInstaller;
 
 	/**
+	 * What a schema write stores a configuration as, for comparing an import with the stored schema.
+	 *
+	 * @var SchemaConfigurationCheckInterface|null
+	 */
+	private readonly ?SchemaConfigurationCheckInterface $configurationCheck;
+
+	/**
 	 * What pass 1 of the running import wrote, so pass 2 does not write the same definition again.
 	 *
 	 * @var FirstPassWrites
@@ -476,6 +484,7 @@ class ImportHandler {
 		$this->appConfig = $records->appConfig;
 		$this->importJobRecorder = $records->importJobs;
 		$this->schemaInstaller = $schemaSteps->installer;
+		$this->configurationCheck = $schemaSteps->configurationCheck;
 		$this->logger = $logger;
 		$this->appDataPath = $appDataPath;
 		$this->objectService = $objectService;
@@ -1404,7 +1413,7 @@ class ImportHandler {
 	 * @return bool True when the properties, the required list, the authorization or the annotations differ.
 	 */
 	private function schemaContentDiffers(array $data, Schema $existing): bool {
-		return (new ImportedSchemaComparison())->differs(data: $data, existing: $existing);
+		return (new ImportedSchemaComparison(configurationCheck: $this->configurationCheck))->differs(data: $data, existing: $existing);
 	}//end schemaContentDiffers()
 
 	/**

@@ -149,6 +149,7 @@ class ConfigurationServiceRegistrarWiringTest extends TestCase {
 				'OCA\\OpenRegister\\Db\\ConfigurationMapper',
 				'OCA\\OpenRegister\\Db\\MappingMapper',
 				'OCP\\IAppConfig',
+				'OCA\\OpenRegister\\Kernel\\Contracts\\SchemaConfigurationCheckInterface',
 				'OCA\\OpenRegister\\Kernel\\Contracts\\ObjectOperationsInterface',
 				'OCA\\OpenRegister\\Db\\MagicMapperInterface',
 				'OCA\\OpenRegister\\Db\\MagicMapperInterface',
@@ -276,6 +277,7 @@ class ConfigurationServiceRegistrarWiringTest extends TestCase {
 				'OCA\\OpenRegister\\Service\\ConfigurationDeployment\\ConfigurationDraftService',
 				'OCA\\OpenRegister\\Service\\ConfigurationDeployment\\ConfigurationValueStore',
 				'OCA\\OpenRegister\\Service\\SettingsService',
+				'OCA\\OpenRegister\\Service\\ConfigurationDeployment\\SeedActionProviderRegistry',
 			],
 		];
 	}//end expectedRequests()
