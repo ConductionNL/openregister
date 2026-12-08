@@ -443,6 +443,76 @@ class CredentialBrokerServiceTest extends TestCase {
 	}
 
 	/**
+	 * The shipped `generic-private-key` entry, read from the real catalogue file.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function shippedPrivateKeyProvider(): array {
+		$file = json_decode((string) file_get_contents(dirname(__DIR__, 4) . '/lib/Settings/credential-providers.json'), true);
+
+		return $file['providers']['generic-private-key'];
+	}
+
+	/**
+	 * A broker over one `generic-private-key` credential alice owns and integriq may use.
+	 *
+	 * @param string $secret The stored key material.
+	 *
+	 * @return CredentialBrokerService The broker.
+	 */
+	private function privateKeyService(string $secret): CredentialBrokerService {
+		$data = ['provider' => 'generic-private-key', 'allowedApps' => ['integriq']];
+
+		// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- makeService() is this file's positional helper.
+		return $this->makeService('alice', 'alice', $data, $this->shippedPrivateKeyProvider(), $secret);
+	}
+
+	/**
+	 * The shipped entry is inject-only with nothing to inject and no host to proxy.
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md
+	 *
+	 * @return void
+	 */
+	public function testThePrivateKeyEntryHasNoAuthSchemeHostOrRules(): void {
+		$provider = $this->shippedPrivateKeyProvider();
+
+		$this->assertTrue(condition: $provider['inject_only']);
+		$this->assertSame(expected: 'generic-private-key', actual: $provider['identifier']);
+		$this->assertArrayNotHasKey(key: 'authScheme', array: $provider);
+		$this->assertArrayNotHasKey(key: 'baseUrl', array: $provider);
+		$this->assertArrayNotHasKey(key: 'allowRules', array: $provider);
+	}
+
+	/**
+	 * Key material an app signs with is resolved app-side as it is stored.
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md
+	 *
+	 * @return void
+	 */
+	public function testResolveInjectableReturnsAPrivateKeyAsStored(): void {
+		$pem = "-----BEGIN PRIVATE KEY-----\nMIIEvQ\n-----END PRIVATE KEY-----";
+		$service = $this->privateKeyService(secret: $pem);
+
+		$this->assertSame(expected: $pem, actual: $service->resolveInjectable(credentialId: 'cred-1', appId: 'integriq'));
+	}
+
+	/**
+	 * A private key is never sent anywhere by the broker: request() refuses it.
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md
+	 *
+	 * @return void
+	 */
+	public function testRequestRefusesToProxyAPrivateKey(): void {
+		$service = $this->privateKeyService(secret: 'PEM');
+
+		$this->expectException(exception: CredentialAccessDeniedException::class);
+		$service->request('cred-1', 'integriq', 'GET', '/anything');
+	}
+
+	/**
 	 * A commit COMPARISON is not traversal, and it is the path the safety rail needs.
 	 *
 	 * GitHub's diff endpoint is `/repos/{o}/{r}/compare/{base}...{head}`. The

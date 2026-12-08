@@ -3337,6 +3337,7 @@
         "Generic HTTP Basic password (app-injected)": "Algemeen HTTP Basic-wachtwoord (de app voegt het in)",
         "Generic OAuth2 client secret (app-injected)": "Algemeen OAuth2-clientgeheim (de app voegt het in)",
         "Generic JWT signing secret (app-injected)": "Algemeen JWT-ondertekeningsgeheim (de app voegt het in)",
+        "Generic private key (used by the app itself)": "Algemene privésleutel (de app gebruikt hem zelf)",
         "\"%1$s\" does not hold files.": "\"%1$s\" bevat geen bestanden.",
         "The file did not arrive. Please try again.": "Het bestand is niet aangekomen. Probeer het opnieuw.",
         "The file is %1$s MB; \"%2$s\" takes at most %3$s MB.": "Het bestand is %1$s MB; \"%2$s\" neemt maximaal %3$s MB aan.",
