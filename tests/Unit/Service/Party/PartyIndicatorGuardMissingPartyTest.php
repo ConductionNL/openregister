@@ -24,7 +24,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Party;
 
 use OCA\OpenRegister\Db\ContactLink;
 use OCA\OpenRegister\Db\ContactLinkMapperInterface;
-use OCA\OpenRegister\Db\MagicMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\ObjectReadCheckInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Party\PartyIndicatorGuard;
 use OCA\OpenRegister\Service\Party\PartyServiceInterface;
@@ -59,7 +59,7 @@ class PartyIndicatorGuardMissingPartyTest extends TestCase {
 		$parties->method('find')->willReturnCallback(static fn (string $partyUuid): ?ObjectEntity => $partyUuid === 'kept' ? $party : null);
 		$parties->method('indicators')->with($party)->willReturn([['label' => 'Geheim', 'effect' => 'warn']]);
 
-		$found = (new PartyIndicatorGuard(links: $links, parties: $parties, readable: $this->createMock(MagicMapperInterface::class)))->indicatorsForObject(objectUuid: 'case-1');
+		$found = (new PartyIndicatorGuard(links: $links, parties: $parties, readable: $this->createMock(ObjectReadCheckInterface::class)))->indicatorsForObject(objectUuid: 'case-1');
 
 		$this->assertSame([['party' => 'kept', 'partyKind' => null, 'role' => 'aanvrager', 'label' => 'Geheim', 'effect' => 'warn']], $found);
 	}//end testUnreadablePartyContributesNoIndicator()
@@ -74,7 +74,7 @@ class PartyIndicatorGuardMissingPartyTest extends TestCase {
 		$parties = $this->createMock(PartyServiceInterface::class);
 		$parties->method('find')->willReturnCallback(static fn (string $partyUuid): ?ObjectEntity => $partyUuid === 'p' ? $party : null);
 		$parties->method('indicators')->willReturn([['label' => 'Let op', 'effect' => 'warn'], ['label' => 'Niet sturen', 'effect' => 'refuse-send']]);
-		$guard = new PartyIndicatorGuard(links: $this->createMock(ContactLinkMapperInterface::class), parties: $parties, readable: $this->createMock(MagicMapperInterface::class));
+		$guard = new PartyIndicatorGuard(links: $this->createMock(ContactLinkMapperInterface::class), parties: $parties, readable: $this->createMock(ObjectReadCheckInterface::class));
 
 		$this->assertNull($guard->sendRefusalFor(partyUuid: 'unknown'));
 		$this->assertSame('Niet sturen', $guard->sendRefusalFor(partyUuid: 'p'));

@@ -35,9 +35,10 @@ namespace OCA\OpenRegister\Service\Party;
 use Exception;
 use OCA\OpenRegister\Db\ContactLink;
 use OCA\OpenRegister\Db\ContactLinkMapperInterface;
-use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Core\PublicationRefusalInterface;
+use OCA\OpenRegister\Kernel\Contracts\ObjectReadCheckInterface;
+use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 
 /**
  * Evaluates the declared effect of every indicator on every party of an object.
@@ -59,14 +60,14 @@ class PartyIndicatorGuard implements PartyIndicatorGuardInterface, PartySendRefu
 	/**
 	 * Constructor.
 	 *
-	 * @param ContactLinkMapperInterface    $links    The link rows, for the parties on an object.
-	 * @param PartyServiceInterface         $parties  The party records.
-	 * @param MagicMapperInterface          $readable Which of a party's objects the caller may read.
+	 * @param ContactLinkMapperInterface $links    The link rows, for the parties on an object.
+	 * @param PartyServiceInterface      $parties  The party records.
+	 * @param ObjectReadCheckInterface   $readable Whether the caller may read one of a party's objects.
 	 */
 	public function __construct(
 		private readonly ContactLinkMapperInterface $links,
 		private readonly PartyServiceInterface $parties,
-		private readonly MagicMapperInterface $readable,
+		private readonly ObjectReadCheckInterface $readable,
 	) {
 	}//end __construct()
 
@@ -98,12 +99,11 @@ class PartyIndicatorGuard implements PartyIndicatorGuardInterface, PartySendRefu
 	 * Every object a party holds a role on that the caller may read, by uuid.
 	 *
 	 * A party is ordinarily linked to objects in more than one organisation,
-	 * and its link rows carry no organisation. Each uuid is therefore asked of
-	 * the read filter of its own register and schema table, the same RBAC and
-	 * multitenancy filter `GET /api/objects/{register}/{schema}/{id}` applies,
-	 * so the party read never names an object the caller could not open
-	 * (openregister#3975 finding 1). A link that names no register or schema
-	 * cannot be asked and is left out, as is a table whose check fails.
+	 * and its link rows carry no organisation. Each object is therefore asked
+	 * of the object read check, the same RBAC and multitenancy answer
+	 * `GET /api/objects/{register}/{schema}/{id}` gives, so the party read never
+	 * names an object the caller could not open (openregister#3975 finding 1).
+	 * A link that names no register or schema cannot be asked and is left out.
 	 *
 	 * @param string $partyUuid The party.
 	 *
@@ -113,48 +113,39 @@ class PartyIndicatorGuard implements PartyIndicatorGuardInterface, PartySendRefu
 	 */
 	public function objectsOfParty(string $partyUuid): array {
 		$uuids = [];
-		$tables = [];
 		foreach ($this->links->findByPartyUuid(partyUuid: $partyUuid) as $link) {
-			$uuid = (string)($link->getObjectUuid() ?? '');
-			$table = self::tableOf(link: $link);
-			if ($uuid === '' || $table === null || in_array($uuid, $uuids, true) === true) {
+			$ref = self::refOf(link: $link);
+			if ($ref === null || in_array($ref->id, $uuids, true) === true) {
 				continue;
 			}
 
-			$uuids[] = $uuid;
-			$tables[$table][] = $uuid;
+			if ($this->readable->isReadable(ref: $ref) === true) {
+				$uuids[] = $ref->id;
+			}
 		}
 
-		$readable = [];
-		foreach ($tables as $table => $inTable) {
-			[$registerId, $schemaId] = array_map('intval', explode(':', $table));
-			$readable = array_merge(
-				$readable,
-				$this->readable->filterReadableUuids(registerId: $registerId, schemaId: $schemaId, uuids: $inTable)
-			);
-		}
-
-		return array_values(array_filter($uuids, static fn (string $uuid): bool => in_array($uuid, $readable, true)));
+		return $uuids;
 	}//end objectsOfParty()
 
 	/**
-	 * The register and schema table a link's object lives in, as "register:schema", or null when the link does not say.
+	 * The address of a link's object, or null when the link does not name its object, register and schema.
 	 *
 	 * @param ContactLink $link The link row.
 	 *
-	 * @return string|null The table key.
+	 * @return ObjectRef|null The address.
 	 *
 	 * @spec openspec/specs/party-model/spec.md#requirement-an-indicator-on-a-party-declares-its-effect-and-is-honoured-req-prm-003
 	 */
-	private static function tableOf(ContactLink $link): ?string {
+	private static function refOf(ContactLink $link): ?ObjectRef {
+		$uuid = (string)($link->getObjectUuid() ?? '');
 		$registerId = (int)($link->getRegisterId() ?? 0);
 		$schemaId = (int)($link->getSchemaId() ?? 0);
-		if ($registerId <= 0 || $schemaId <= 0) {
+		if ($uuid === '' || $registerId <= 0 || $schemaId <= 0) {
 			return null;
 		}
 
-		return $registerId . ':' . $schemaId;
-	}//end tableOf()
+		return new ObjectRef(register: $registerId, schema: $schemaId, id: $uuid);
+	}//end refOf()
 
 	/**
 	 * Refuse to publish an object when a party on it says so.

@@ -30,7 +30,8 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Party;
 use Exception;
 use OCA\OpenRegister\Db\ContactLink;
 use OCA\OpenRegister\Db\ContactLinkMapperInterface;
-use OCA\OpenRegister\Db\MagicMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\ObjectReadCheckInterface;
+use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Party\PartyIndicatorGuard;
 use OCA\OpenRegister\Service\Party\PartyServiceInterface;
@@ -53,11 +54,11 @@ final class PartyIndicatorGuardMutationTest extends TestCase {
 	private PartyServiceInterface&MockObject $parties;
 
 	/**
-	 * Test double for the object read filter: every uuid is readable unless listed in $unreadable.
+	 * Test double for the object read check: every object is readable unless listed in $unreadable.
 	 *
-	 * @var MagicMapperInterface&MockObject
+	 * @var ObjectReadCheckInterface&MockObject
 	 */
-	private MagicMapperInterface&MockObject $readable;
+	private ObjectReadCheckInterface&MockObject $readable;
 
 	/**
 	 * The uuids the read filter withholds.
@@ -69,9 +70,9 @@ final class PartyIndicatorGuardMutationTest extends TestCase {
 	protected function setUp(): void {
 		$this->links   = $this->createMock(ContactLinkMapperInterface::class);
 		$this->parties = $this->createMock(PartyServiceInterface::class);
-		$this->readable = $this->createMock(MagicMapperInterface::class);
-		$this->readable->method('filterReadableUuids')->willReturnCallback(
-			fn (int $registerId, int $schemaId, array $uuids): array => array_values(array_diff($uuids, $this->unreadable))
+		$this->readable = $this->createMock(ObjectReadCheckInterface::class);
+		$this->readable->method('isReadable')->willReturnCallback(
+			fn (ObjectRef $ref): bool => in_array($ref->id, $this->unreadable, true) === false
 		);
 	}//end setUp()
 
@@ -180,8 +181,8 @@ final class PartyIndicatorGuardMutationTest extends TestCase {
 	/**
 	 * A party's objects in another tenant's table are not named (openregister#3975 finding 1).
 	 *
-	 * Each table is asked once, with its own uuids; a link that names no
-	 * register or schema cannot be asked and is left out.
+	 * Each object is asked at its own register and schema; a link that names
+	 * no register or schema cannot be asked and is left out.
 	 *
 	 * @return void
 	 *
@@ -201,18 +202,18 @@ final class PartyIndicatorGuardMutationTest extends TestCase {
 		]);
 
 		$asked = [];
-		$readable = $this->createMock(MagicMapperInterface::class);
-		$readable->method('filterReadableUuids')->willReturnCallback(
-			static function (int $registerId, int $schemaId, array $uuids) use (&$asked): array {
-				$asked[] = [$registerId, $schemaId, $uuids];
+		$readable = $this->createMock(ObjectReadCheckInterface::class);
+		$readable->method('isReadable')->willReturnCallback(
+			static function (ObjectRef $ref) use (&$asked): bool {
+				$asked[] = [$ref->register, $ref->schema, $ref->id];
 
-				return array_values(array_diff($uuids, ['case-org-b', 'case-2']));
+				return in_array($ref->id, ['case-org-b', 'case-2'], true) === false;
 			}
 		);
 		$this->readable = $readable;
 
 		$this->assertSame(['case-1'], $this->guard()->objectsOfParty('party-a'));
-		$this->assertSame([[1, 2, ['case-1', 'case-2']], [3, 4, ['case-org-b']]], $asked);
+		$this->assertSame([[1, 2, 'case-1'], [3, 4, 'case-org-b'], [1, 2, 'case-2']], $asked);
 	}//end testObjectsOfAPartyNameOnlyWhatTheCallerMayRead()
 
 	public function testALinkWithoutAPartyNeverReachesThePartyService(): void {
