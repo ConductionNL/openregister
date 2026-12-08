@@ -1259,6 +1259,7 @@ Files/Service/File/PdfSanitizationResult.php,10,Files,Files,Files/Service/File/P
 Files/Service/FileTextFacade.php,171,Files,Files,Files/Service/FileTextFacade.php,0,,Files
 Files/Service/NoteReplies.php,73,Files,Files,Files/Service/NoteReplies.php,0,,Files
 Kernel/Contracts/ObjectVectorizerInterface.php,,Kernel,,,,,Kernel
+Kernel/Contracts/SchemaConfigurationCheckInterface.php,,Kernel,,,,,Kernel
 Kernel/Contracts/StructurePreservation.php,35,Kernel,Kernel,Kernel/Contracts/StructurePreservation.php,0,427,Kernel
 Files/Service/File/PlaceholderIdTranslator.php,47,Files,Files,Files/Service/File/PlaceholderIdTranslator.php,2,,Files
 Files/Service/File/PlaceholderLookup.php,20,Files,Files,Files/Service/File/PlaceholderLookup.php,0,,Files
@@ -3691,6 +3692,7 @@ Db/Mapping/,,Db,,,,,Integrations
 Db/ObjectRelation/,,Db,,,,,Core
 Db/Register/,,Db,,,,,Kernel
 Db/Schema/,,Db,,,,,Core
+Db/Schema/ConfigurationCheck.php,,Db,,,,,Core
 Db/Schema/FacetBlockStamp.php,,Db,,,,,Kernel
 Db/Schema/InversedByNormaliser.php,,Db,,,,,Kernel
 Db/Schema/NotSuppliedReasons.php,,Db,,,,,Kernel
@@ -5540,6 +5542,7 @@ Kernel/Contracts/Core/TenancyInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/SchemaLookupInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/SchemaEvolutionInterface.php,,Kernel,,,,,Core
 Service/Schema/SchemaEvolution.php,,Service,,,,,Core
+Db/MagicMapper/MagicNotSuppliedColumn.php,,Db,,,,,Core
 Service/Rbac/PartyRoleSlots.php,,Service,,,,,Core
 Db/RfcMessageIdColumn.php,,Db,,,,,Integrations
 Service/Rbac/ExplicitRevealRules.php,,Service,,,,,Core

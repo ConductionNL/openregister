@@ -557,6 +557,7 @@ components:
       - ".*/lib/Db/Schema/AuthorizationControlKeys[.]php"
       - ".*/lib/Db/Schema/AuthorizationEntry[.]php"
       - ".*/lib/Db/Schema/AuthorizationRulesValidator[.]php"
+      - ".*/lib/Db/Schema/ConfigurationCheck[.]php"
       - ".*/lib/Db/Schema/ConfigurationEntryRules[.]php"
       - ".*/lib/Db/Schema/ConfigurationValidator[.]php"
       - ".*/lib/Db/Schema/ConfigurationValueRules[.]php"
