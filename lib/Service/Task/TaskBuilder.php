@@ -173,6 +173,41 @@ class TaskBuilder {
 	}//end fromData()
 
 	/**
+	 * Completion carried over from elsewhere: the moment and identity a CLOSED
+	 * task was completed with.
+	 *
+	 * Only the trusted import path calls this (a migration keeps the date a
+	 * legacy task was completed on); the HTTP create path never does, so a
+	 * caller cannot assert a completion. A completion on a task that is not
+	 * closed is refused by name rather than silently dropped.
+	 *
+	 * @param Task                 $task The built task.
+	 * @param array<string, mixed> $data The incoming fields.
+	 *
+	 * @return void
+	 *
+	 * @throws TaskValidationException On an unparsable date, or a completion on an open task.
+	 *
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-one-lifecycle-with-every-legacy-value-mapped-onto-it
+	 */
+	public function applyCompletion(Task $task, array $data): void {
+		$completedAt = $this->parseDate(value: ($data['completedAt'] ?? null), field: 'completedAt');
+		$completedBy = $this->stringOrNull(value: ($data['completedBy'] ?? null));
+		if ($completedAt === null && $completedBy === null) {
+			return;
+		}
+
+		if ($task->getIsTerminal() !== true) {
+			throw new TaskValidationException(
+				message: sprintf("Field 'completedAt' or 'completedBy' needs a closed task; state '%s' is open.", (string)$task->getState())
+			);
+		}
+
+		$task->setCompletedAt($completedAt);
+		$task->setCompletedBy($completedBy);
+	}//end applyCompletion()
+
+	/**
 	 * Lifecycle: any vocabulary in, one vocabulary stored.
 	 *
 	 * State and is_terminal land together — the same invariant

@@ -167,7 +167,7 @@ exports[`DashboardIndex markup renders a dashboard with data on a bounded range 
       </slot-widget-objects-by-schema>
       <slot-widget-objects-chart>
         <div class="chart-widget-content">
-          <x-apexchart type="pie" height="260" options="{&quot;chart&quot;:{&quot;type&quot;:&quot;pie&quot;},&quot;labels&quot;:[&quot;Alpha&quot;,&quot;Beta&quot;],&quot;legend&quot;:{&quot;position&quot;:&quot;bottom&quot;},&quot;responsive&quot;:[{&quot;breakpoint&quot;:480,&quot;options&quot;:{&quot;chart&quot;:{&quot;width&quot;:200},&quot;legend&quot;:{&quot;position&quot;:&quot;bottom&quot;}}}]}" series="[3000,0]"></x-apexchart>
+          <x-apexchart type="pie" height="260" options="{&quot;chart&quot;:{&quot;type&quot;:&quot;pie&quot;,&quot;animations&quot;:{&quot;enabled&quot;:false}},&quot;labels&quot;:[&quot;Alpha&quot;,&quot;Beta&quot;],&quot;legend&quot;:{&quot;position&quot;:&quot;bottom&quot;},&quot;responsive&quot;:[{&quot;breakpoint&quot;:480,&quot;options&quot;:{&quot;chart&quot;:{&quot;width&quot;:200},&quot;legend&quot;:{&quot;position&quot;:&quot;bottom&quot;}}}]}" series="[3000,0]"></x-apexchart>
         </div>
       </slot-widget-objects-chart>
     </x-cndashboardpage>
@@ -287,7 +287,7 @@ exports[`DashboardIndex markup renders a dashboard with data on all time 1`] = `
       </slot-widget-objects-by-schema>
       <slot-widget-objects-chart>
         <div class="chart-widget-content">
-          <x-apexchart type="pie" height="260" options="{&quot;chart&quot;:{&quot;type&quot;:&quot;pie&quot;},&quot;labels&quot;:[&quot;Alpha&quot;,&quot;Beta&quot;],&quot;legend&quot;:{&quot;position&quot;:&quot;bottom&quot;},&quot;responsive&quot;:[{&quot;breakpoint&quot;:480,&quot;options&quot;:{&quot;chart&quot;:{&quot;width&quot;:200},&quot;legend&quot;:{&quot;position&quot;:&quot;bottom&quot;}}}]}" series="[3000,0]"></x-apexchart>
+          <x-apexchart type="pie" height="260" options="{&quot;chart&quot;:{&quot;type&quot;:&quot;pie&quot;,&quot;animations&quot;:{&quot;enabled&quot;:false}},&quot;labels&quot;:[&quot;Alpha&quot;,&quot;Beta&quot;],&quot;legend&quot;:{&quot;position&quot;:&quot;bottom&quot;},&quot;responsive&quot;:[{&quot;breakpoint&quot;:480,&quot;options&quot;:{&quot;chart&quot;:{&quot;width&quot;:200},&quot;legend&quot;:{&quot;position&quot;:&quot;bottom&quot;}}}]}" series="[3000,0]"></x-apexchart>
         </div>
       </slot-widget-objects-chart>
     </x-cndashboardpage>

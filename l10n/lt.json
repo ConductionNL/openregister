@@ -1152,6 +1152,8 @@
         "Keyword GIN index": "Raktažodžių GIN indeksas",
         "Kill switch — stop all flow execution now": "Avarinis jungiklis — nedelsiant sustabdyti visų srautų vykdymą",
         "KvK company register": "KvK įmonių registras",
+        "BRP Person Register (HaalCentraal)": "BRP asmenų registras (HaalCentraal)",
+        "Outbound messaging (SMS / WhatsApp)": "Siunčiami pranešimai (SMS / WhatsApp)",
         "LLM Configuration": "LLM konfigūracija",
         "LLM actions menu": "LLM veiksmų meniu",
         "LLM configuration saved successfully": "LLM konfigūracija sėkmingai įrašyta",

@@ -4,6 +4,8 @@ import {
 	getListPage,
 	listPageQuery,
 	listPagination,
+	readInFlight,
+	shareInFlight,
 	storeRequest,
 } from './listPage.js'
 
@@ -181,5 +183,42 @@ describe('storeRequest shares a GET in flight', () => {
 		fetch.mockResolvedValueOnce({ ok: true, json: async () => ({}) })
 		await storeRequest({}, job())
 		expect(fetch).toHaveBeenCalledTimes(2)
+	})
+})
+
+describe('shareInFlight', () => {
+	beforeEach(() => forgetReadsInFlight())
+
+	it('runs a keyed read once while it is in flight and offers it to readInFlight', async () => {
+		let finish
+		const read = jest.fn(() => new Promise((resolve) => { finish = resolve }))
+		const a = shareInFlight('register:3', read)
+		const b = shareInFlight('register:3', read)
+		await Promise.resolve()
+
+		expect(read).toHaveBeenCalledTimes(1)
+		expect(readInFlight('schema:7:true', 'register:3')).toBe(a)
+		finish({ id: 3 })
+		await expect(a).resolves.toEqual({ id: 3 })
+		await expect(b).resolves.toEqual({ id: 3 })
+		expect(readInFlight('register:3')).toBe(null)
+	})
+
+	it('forgets a read on a write, so the next asker reads again', async () => {
+		const read = jest.fn(() => new Promise(() => {}))
+		shareInFlight('register:3', read)
+		forgetReadsInFlight()
+
+		expect(readInFlight('register:3')).toBe(null)
+		shareInFlight('register:3', read)
+		await Promise.resolve()
+		expect(read).toHaveBeenCalledTimes(2)
+	})
+
+	it('forgets a read that failed', async () => {
+		const failing = shareInFlight('schema:7:false', () => Promise.reject(new Error('down')))
+		await expect(failing).rejects.toThrow('down')
+
+		expect(readInFlight('schema:7:false')).toBe(null)
 	})
 })

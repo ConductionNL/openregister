@@ -1555,7 +1555,8 @@ class MagicSearchHandler {
 		// 6. TMLO metadata JSON field filters (tmlo.archiefstatus, tmlo.archiefnominatie, etc.).
 		$tmloConditions = $this->buildTmloFilterConditionsSql(
 			query: $query,
-			connection: $connection
+			connection: $connection,
+			isPostgres: $isPostgres
 		);
 		$conditions = array_merge($conditions, $tmloConditions);
 
@@ -3565,14 +3566,17 @@ class MagicSearchHandler {
 	 * - tmlo.archiefactiedatum[to]=2025-12-31 (range filter)
 	 * - tmlo.vernietigingsCategorie=cat1 (exact match)
 	 *
-	 * Uses PostgreSQL ->> operator for JSON field extraction.
+	 * Reads the sub-field with PostgreSQL's ->> operator, JSON_EXTRACT on MySQL and MariaDB.
 	 *
-	 * @param array $query The full query array
+	 * @param array  $query      The full query array
 	 * @param object $connection Database connection for value quoting
+	 * @param bool   $isPostgres Whether the platform is PostgreSQL.
 	 *
 	 * @return string[] Array of SQL conditions
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
-	private function buildTmloFilterConditionsSql(array $query, object $connection): array {
+	private function buildTmloFilterConditionsSql(array $query, object $connection, bool $isPostgres): array {
 		$conditions = [];
 		$range      = [];
 		foreach ($this->tmloSubFilters(query: $query) as [$subField, $value]) {
@@ -3584,10 +3588,10 @@ class MagicSearchHandler {
 
 			// Standard exact match on TMLO JSON sub-field.
 			$quotedValue  = $connection->quote((string)$value);
-			$conditions[] = '_tmlo::jsonb ->> ' . $connection->quote($subField) . " = {$quotedValue}";
+			$conditions[] = $this->tmloSubFieldSql(subField: (string) $subField, connection: $connection, isPostgres: $isPostgres) . " = {$quotedValue}";
 		}
 
-		return array_merge($conditions, $this->tmloRangeConditionsSql(range: $range, connection: $connection));
+		return array_merge($conditions, $this->tmloRangeConditionsSql(range: $range, connection: $connection, isPostgres: $isPostgres));
 	}//end buildTmloFilterConditionsSql()
 
 	/**
@@ -3613,19 +3617,41 @@ class MagicSearchHandler {
 	 *
 	 * @param array<string, mixed> $range      The bound per SQL comparison operator.
 	 * @param object               $connection Database connection for value quoting.
+	 * @param bool                 $isPostgres Whether the platform is PostgreSQL.
 	 *
 	 * @return string[] The conditions
 	 */
-	private function tmloRangeConditionsSql(array $range, object $connection): array {
+	private function tmloRangeConditionsSql(array $range, object $connection, bool $isPostgres): array {
 		$conditions = [];
+		$column     = $this->tmloSubFieldSql(subField: 'archiefactiedatum', connection: $connection, isPostgres: $isPostgres);
 		foreach (['>=', '<='] as $sqlOperator) {
 			if (($range[$sqlOperator] ?? null) !== null) {
-				$conditions[] = "_tmlo::jsonb ->> 'archiefactiedatum' {$sqlOperator} " . $connection->quote($range[$sqlOperator]);
+				$conditions[] = "{$column} {$sqlOperator} " . $connection->quote($range[$sqlOperator]);
 			}
 		}
 
 		return $conditions;
 	}//end tmloRangeConditionsSql()
+
+	/**
+	 * One `_tmlo` sub-field as SQL text: PostgreSQL's ->> operator, JSON_EXTRACT on MySQL and MariaDB.
+	 *
+	 * @param string $subField   The sub-field name.
+	 * @param object $connection Database connection for value quoting.
+	 * @param bool   $isPostgres Whether the platform is PostgreSQL.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 */
+	private function tmloSubFieldSql(string $subField, object $connection, bool $isPostgres): string {
+		if ($isPostgres === true) {
+			return '_tmlo::jsonb ->> ' . $connection->quote($subField);
+		}
+
+		$path = '$."' . str_replace(['\\', '"'], ['\\\\', '\\"'], $subField) . '"';
+		return 'JSON_UNQUOTE(JSON_EXTRACT(_tmlo, ' . $connection->quote($path) . '))';
+	}//end tmloSubFieldSql()
 
 	/**
 	 * Get the list of reserved query parameter names
@@ -5602,8 +5628,8 @@ class MagicSearchHandler {
 		$qb = $run->qb();
 		$searchConditions = $qb->expr()->orX();
 
-		// Use lowercase search for case-insensitive matching.
-		$searchPattern   = $qb->createNamedParameter('%' . strtolower($run->term()) . '%');
+		// Lowercase the term the way SQL LOWER() lowercases the column: Unicode-aware, not ASCII-only (#4164).
+		$searchPattern   = $qb->createNamedParameter('%' . mb_strtolower($run->term()) . '%');
 		$searchTermParam = $qb->createNamedParameter($run->term());
 		$predicates      = array_merge(
 			$this->propertySearchPredicates(run: $run, pattern: $searchPattern),
@@ -5734,7 +5760,7 @@ class MagicSearchHandler {
 	 */
 	private function listSearchPredicate(SearchTermRun $run, string $field, array $property, IParameter|string $pattern): string {
 		$matchType   = $this->searchProfile?->matchTypeFor(property: $property) ?? PropertySearchProfileInterface::MATCH_FULLTEXT;
-		$listPattern = self::listElementPattern(matchType: $matchType, literal: strtolower($run->term()));
+		$listPattern = self::listElementPattern(matchType: $matchType, literal: mb_strtolower($run->term()));
 		if ($listPattern !== null) {
 			$pattern = $run->qb()->createNamedParameter($listPattern);
 		}
@@ -6014,7 +6040,7 @@ class MagicSearchHandler {
 
 		$pattern = $this->patternForMatchType(matchType: $matchType, leaf: $run->leaf, property: $property);
 		if (self::isListProperty(property: $property) === true) {
-			$pattern = strtolower($pattern);
+			$pattern = mb_strtolower($pattern);
 		}
 
 		return (string)$run->qb->createNamedParameter($pattern);

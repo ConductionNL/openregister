@@ -165,4 +165,27 @@ describe('AppTabs', () => {
 		await wrapper.vm.$nextTick()
 		expect(wrapper.findAll('[role="tab"]').map((t) => t.text())).toEqual(['A'])
 	})
+
+	it('announces a tab each time it becomes the selected one', async () => {
+		const opened = []
+		const wrapper = mount(AppTabs, {
+			attachTo: document.body,
+			slots: {
+				default: () => [
+					h(AppTab, { title: 'One', active: true, onActivate: () => opened.push('One') }, () => 'first'),
+					h(AppTab, { title: 'Two', onActivate: () => opened.push('Two') }, () => 'second'),
+				],
+			},
+		})
+		await wrapper.vm.$nextTick()
+		expect(opened).toEqual(['One'])
+
+		await tabs(wrapper)[1].trigger('click')
+		await wrapper.vm.$nextTick()
+		expect(opened).toEqual(['One', 'Two'])
+
+		await tabs(wrapper)[0].trigger('click')
+		await wrapper.vm.$nextTick()
+		expect(opened).toEqual(['One', 'Two', 'One'])
+	})
 })

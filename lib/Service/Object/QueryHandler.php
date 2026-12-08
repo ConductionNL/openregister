@@ -617,7 +617,7 @@ class QueryHandler implements QueryHandlerInterface {
 			offset: $scope['offset']
 		);
 		$augmented          = $this->contentSearchHandler->widen(
-			widening: new ContentSearchWidening(query: $query, page: $page, activeOrgUuid: $scope['activeOrgUuid']),
+			widening: new ContentSearchWidening(query: $query, page: $page, activeOrgUuid: $scope['activeOrgUuid'], ids: self::widenedIds(scope: $scope)),
 			_rbac: $scope['rbac'],
 			_multitenancy: $scope['multitenancy']
 		);
@@ -627,6 +627,32 @@ class QueryHandler implements QueryHandlerInterface {
 
 		return $searchResult;
 	}//end widenWithContentMatches()
+
+	/**
+	 * The id restriction the chunk arm keeps to: the metadata arm's, or none.
+	 *
+	 * A history predicate that left nothing is the empty set, so the chunk arm adds
+	 * nothing either; an empty selection without one is no restriction, as the
+	 * metadata arm reads it.
+	 *
+	 * @param array $scope The search scope: `ids` and `narrowedToNothing`.
+	 *
+	 * @return array<int, string>|null The ids, or null for no restriction.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 */
+	private static function widenedIds(array $scope): ?array {
+		if (($scope['narrowedToNothing'] ?? false) === true) {
+			return [];
+		}
+
+		$ids = ($scope['ids'] ?? null);
+		if (is_array($ids) === false || $ids === []) {
+			return null;
+		}
+
+		return array_values($ids);
+	}//end widenedIds()
 
 	/**
 	 * Render the rows when the request or a schema needs it, otherwise take the cheap path.

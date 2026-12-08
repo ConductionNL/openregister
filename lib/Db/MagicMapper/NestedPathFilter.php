@@ -242,7 +242,7 @@ class NestedPathFilter {
 
 		$term = self::text(value: ($value[LikeOperator::KEY] ?? ''));
 		if ($term !== '') {
-			$conditions[] = "LOWER({$target->expression}) LIKE " . $target->bind('%' . addcslashes(strtolower($term), '\\%_') . '%');
+			$conditions[] = "LOWER({$target->expression}) LIKE " . $target->bind('%' . addcslashes(mb_strtolower($term), '\\%_') . '%');
 		}
 
 		return $conditions;
