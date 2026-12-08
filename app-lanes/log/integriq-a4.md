@@ -24,3 +24,4 @@
 - 2026-12-08T20:13:07Z MERGED integriq#4565 (Fixes #1276), #4566 (Fixes #2853), #4567 (#2116 part 1) by the coordinator. [skip ci]
 - 2026-12-08T20:29:17Z MERGED integriq#4568 (#2116 part 2) by the coordinator. [skip ci]
 - 2026-12-08T20:29:33Z MERGED integriq#4569 (#2116 part 3) by the coordinator. [skip ci]
+- 2026-12-08T20:29:54Z run start (session-20261208T202954-ia4). MERGED integriq#4568 (c9fe0480), #4569 (b650d5d5), #4570 (9078db37): #2116 stack, development merged into each after the squash of its parent (conflicts only where development equalled the parent's tree, kept ours), merged myself. [skip ci]
