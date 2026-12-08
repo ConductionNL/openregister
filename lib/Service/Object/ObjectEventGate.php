@@ -158,6 +158,25 @@ class ObjectEventGate implements ObjectEventGateInterface {
 	}//end deleted()
 
 	/**
+	 * A stored object was marked deleted: it can still be restored.
+	 *
+	 * @param ObjectEntity $object The object as it was before the delete.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/a-delete-is-announced-and-can-notify/specs/object-events/spec.md
+	 */
+	public function softDeleted(ObjectEntity $object): void {
+		if ($object->isDraft() === true) {
+			$this->events->dispatchTyped((new DraftDeletedEvent(object: $object))->asSoft());
+
+			return;
+		}
+
+		$this->events->dispatchTyped((new ObjectDeletedEvent(object: $object))->asSoft());
+	}//end softDeleted()
+
+	/**
 	 * A draft left draft: it now exists for its readers.
 	 *
 	 * Creation side effects run here, once: ObjectCreatedEvent first, then

@@ -74,7 +74,8 @@ class Version1Date20250410070338 extends SimpleMigrationStep {
 				'text',
 				[
 					'notnull' => false,
-					'default' => '',
+					// No default: MySQL refuses a literal default on a TEXT column (#4311).
+					'default' => null,
 				]
 			);
 			$table->addColumn(
