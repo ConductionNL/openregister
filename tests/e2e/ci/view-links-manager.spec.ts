@@ -18,6 +18,7 @@ import type { APIRequestContext, Page } from '@playwright/test'
 import type { SeededTarget } from '../_fixtures.ts'
 
 import { expect, request as pwRequest, test } from '@playwright/test'
+import { randomBytes } from 'crypto'
 import * as fs from 'fs'
 import * as path from 'path'
 import { makeRunId, seedRegisterWithSchema, teardownTarget } from '../_fixtures.ts'
@@ -31,7 +32,8 @@ const BASE = resolveBaseUrl()
 const ADMIN = process.env.ADMIN_USER || process.env.OR_USER || 'admin'
 const ADMIN_PASS = process.env.ADMIN_PASSWORD || process.env.OR_PASS || 'admin'
 const API = '/index.php/apps/openregister/api'
-const RUN = Math.random().toString(36).slice(2, 8)
+// The test user's password is built from this: draw it from a secure source.
+const RUN = randomBytes(4).toString('hex')
 const GROUP = `links-${RUN}`
 const MEMBER = `links-member-${RUN}`
 const PASS = `Fictief-${RUN}-2026!`
