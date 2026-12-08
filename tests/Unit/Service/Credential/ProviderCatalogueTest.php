@@ -445,7 +445,7 @@ class ProviderCatalogueTest extends TestCase {
 			// secret into a request; key material the app uses itself (a signing key)
 			// carries no authScheme at all, since nothing is injected (#4008).
 			if (array_key_exists('authScheme', $entry) === true) {
-				$this->assertNotEmpty($entry['authScheme']['header'] ?? '', $id . ' must still describe its auth header');
+				$this->assertNotEmpty(actual: $entry['authScheme']['header'] ?? '', message: $id . ' must still describe its auth header');
 			}
 		}
 

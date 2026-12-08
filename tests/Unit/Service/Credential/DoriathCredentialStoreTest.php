@@ -242,6 +242,8 @@ class DoriathCredentialStoreTest extends TestCase {
 	 * job (no session) migrates it like a session read would (#4010).
 	 *
 	 * @spec openspec/specs/credential-broker/spec.md
+	 *
+	 * @return void
 	 */
 	public function testSessionlessReadMigratesAnOrganisationSecret(): void {
 		$this->vaultStore->expects($this->once())->method('get')
@@ -250,8 +252,8 @@ class DoriathCredentialStoreTest extends TestCase {
 		$this->vaultStore->expects($this->once())->method('delete')->with(self::UUID, 'organisation');
 		$store = $this->makeStore(session: false);
 
-		$this->assertSame(self::SECRET, $store->get(self::UUID, 'organisation'));
-		$this->assertCount(1, $this->secretService->createCalls, 'Migrated into Doriath');
+		$this->assertSame(expected: self::SECRET, actual: $store->get(uuid: self::UUID, scope: 'organisation'));
+		$this->assertCount(expectedCount: 1, haystack: $this->secretService->createCalls, message: 'Migrated into Doriath');
 	}
 
 	/**
@@ -259,6 +261,8 @@ class DoriathCredentialStoreTest extends TestCase {
 	 * stays null and migrates nothing.
 	 *
 	 * @spec openspec/specs/credential-broker/spec.md
+	 *
+	 * @return void
 	 */
 	public function testSessionlessReadOfAMissingOrganisationSecretIsNull(): void {
 		$this->vaultStore->expects($this->once())->method('get')
@@ -267,8 +271,8 @@ class DoriathCredentialStoreTest extends TestCase {
 		$this->vaultStore->expects($this->never())->method('delete');
 		$store = $this->makeStore(session: false);
 
-		$this->assertNull($store->get(self::UUID, 'organisation'));
-		$this->assertSame([], $this->secretService->createCalls);
+		$this->assertNull(actual: $store->get(uuid: self::UUID, scope: 'organisation'));
+		$this->assertSame(expected: [], actual: $this->secretService->createCalls);
 	}
 
 	/**

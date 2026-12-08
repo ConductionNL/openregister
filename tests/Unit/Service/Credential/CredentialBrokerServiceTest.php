@@ -435,6 +435,18 @@ class CredentialBrokerServiceTest extends TestCase {
 	}
 
 	/**
+	 * A broker over one `generic-private-key` credential alice owns and integriq may use.
+	 *
+	 * @param string $secret The stored key material.
+	 *
+	 * @return CredentialBrokerService The broker.
+	 */
+	private function privateKeyService(string $secret): CredentialBrokerService {
+		// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- makeService() is this file's positional helper.
+		return $this->makeService('alice', 'alice', ['provider' => 'generic-private-key', 'allowedApps' => ['integriq']], $this->shippedPrivateKeyProvider(), $secret);
+	}
+
+	/**
 	 * The shipped entry is inject-only with nothing to inject and no host to proxy.
 	 *
 	 * @spec openspec/specs/credential-broker/spec.md
@@ -444,11 +456,11 @@ class CredentialBrokerServiceTest extends TestCase {
 	public function testThePrivateKeyEntryHasNoAuthSchemeHostOrRules(): void {
 		$provider = $this->shippedPrivateKeyProvider();
 
-		$this->assertTrue($provider['inject_only']);
-		$this->assertSame('generic-private-key', $provider['identifier']);
-		$this->assertArrayNotHasKey('authScheme', $provider);
-		$this->assertArrayNotHasKey('baseUrl', $provider);
-		$this->assertArrayNotHasKey('allowRules', $provider);
+		$this->assertTrue(condition: $provider['inject_only']);
+		$this->assertSame(expected: 'generic-private-key', actual: $provider['identifier']);
+		$this->assertArrayNotHasKey(key: 'authScheme', array: $provider);
+		$this->assertArrayNotHasKey(key: 'baseUrl', array: $provider);
+		$this->assertArrayNotHasKey(key: 'allowRules', array: $provider);
 	}
 
 	/**
@@ -460,15 +472,9 @@ class CredentialBrokerServiceTest extends TestCase {
 	 */
 	public function testResolveInjectableReturnsAPrivateKeyAsStored(): void {
 		$pem = "-----BEGIN PRIVATE KEY-----\nMIIEvQ\n-----END PRIVATE KEY-----";
-		$service = $this->makeService(
-			'alice',
-			'alice',
-			['provider' => 'generic-private-key', 'allowedApps' => ['integriq']],
-			$this->shippedPrivateKeyProvider(),
-			$pem
-		);
+		$service = $this->privateKeyService(secret: $pem);
 
-		$this->assertSame($pem, $service->resolveInjectable('cred-1', 'integriq'));
+		$this->assertSame(expected: $pem, actual: $service->resolveInjectable(credentialId: 'cred-1', appId: 'integriq'));
 	}
 
 	/**
@@ -479,15 +485,9 @@ class CredentialBrokerServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testRequestRefusesToProxyAPrivateKey(): void {
-		$service = $this->makeService(
-			'alice',
-			'alice',
-			['provider' => 'generic-private-key', 'allowedApps' => ['integriq']],
-			$this->shippedPrivateKeyProvider(),
-			'PEM'
-		);
+		$service = $this->privateKeyService(secret: 'PEM');
 
-		$this->expectException(CredentialAccessDeniedException::class);
+		$this->expectException(exception: CredentialAccessDeniedException::class);
 		$service->request('cred-1', 'integriq', 'GET', '/anything');
 	}
 
