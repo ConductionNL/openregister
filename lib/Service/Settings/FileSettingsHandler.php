@@ -645,24 +645,17 @@ class FileSettingsHandler implements
 	 * A retention as stored: an ISO 8601 duration that reads, else `keep`,
 	 * so a value that cannot be read never deletes anything.
 	 *
+	 * Delegates to {@see AnonymisationSettingsNormaliser::normaliseRetention()}.
+	 *
 	 * @param mixed $value The submitted or stored value.
 	 *
 	 * @return string `keep` or the duration.
 	 *
 	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-the-unredacted-originals-custody-is-stated-and-its-deletion-scheduled-req-rrs-005
+	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md
 	 */
 	public static function normaliseRetention(mixed $value): string {
-		if (is_string($value) === false || preg_match('/^P(?!$)(\d+Y)?(\d+M)?(\d+W)?(\d+D)?(T(?=\d)(\d+H)?(\d+M)?(\d+S)?)?$/', $value) !== 1) {
-			return self::ORIGINAL_RETENTION_KEEP;
-		}
-
-		try {
-			new DateInterval($value);
-		} catch (Throwable $unreadable) {
-			return self::ORIGINAL_RETENTION_KEEP;
-		}
-
-		return $value;
+		return AnonymisationSettingsNormaliser::normaliseRetention(value: $value);
 	}//end normaliseRetention()
 
 	/**
