@@ -43,3 +43,4 @@
 - 2026-12-08T12:35:00Z START phpunit-humaniq-b5 branch app-lane/cov-unit-3/phpunit-humaniq-b5 (helper batch ~235 of 1172 uncovered lines, development 1c4ebcc)
 - 2026-12-08T12:40:00Z humaniq: 5 helpers on batches b1-b5 (~235 of 1172 uncovered lines each, development 1c4ebcc). Setup note: php8.3-pcov via apt; full composer install timed out, a scratch COMPOSER=composer-min.json with only nextcloud/ocp, phpunit, symfony/console, opis/json-schema, twig, psr/* (lock versions) installs in seconds and runs the whole unit suite; helpers get cp -al vendor
 - 2026-12-08T12:35:52Z MERGED humaniq#1462 (b3: 192/234 batch lines, 22 classes to 100%; verified after merging development, 5017 tests OK): 96.95% (31064/32041)
+- 2026-12-08T12:40:55Z humaniq b5 verified (208/234 batch lines, 43 classes to 100%; after merging development 5111 tests OK, 97.61%), branch pushed; PR creation hit GitHub's secondary rate limit, retrying later
