@@ -10,14 +10,19 @@
  * (GET /api/v1/files?search=...), which is what the search field's
  * debounced update:search ends in.
  *
+ * The Webhooks page shares the sidebar pattern: its search narrows the list
+ * once typing stops. Both sidebars used to be dropped from the page, so
+ * "Show filters" showed nothing; these tests open them the way a user does.
+ *
  * @e2e files-sidebar-tabs::single-keystroke-emits-after-500ms
  * @e2e files-sidebar-tabs::rapid-keystrokes-only-emit-the-final-value
  */
-import type { Page } from '@playwright/test'
+import type { APIRequestContext, Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
 import * as fs from 'fs'
 import * as path from 'path'
+import { makeRunId } from '../_fixtures.ts'
 
 const STORAGE_STATE = path.resolve(__dirname, '../.auth/admin.json')
 
@@ -80,5 +85,52 @@ test.describe('the files search waits for the typing to stop', () => {
 		await page.waitForTimeout(1_000)
 
 		expect(asked.map((a) => a.term)).toEqual(['besluit'])
+	})
+})
+
+const RUN = makeRunId()
+const created: number[] = []
+
+/** Create a disabled webhook that points nowhere real; returns its name. */
+async function seedWebhook(request: APIRequestContext, suffix: string): Promise<string> {
+	const name = `${RUN}-${suffix}`
+	const resp = await request.post(`${APP}/api/webhooks`, {
+		headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+		data: { name, url: `https://hooks.invalid/${suffix}`, events: ['object.created'], enabled: false },
+	})
+	expect(resp.status(), `seed webhook ${name}`).toBeLessThan(300)
+	created.push((await resp.json()).id)
+
+	return name
+}
+
+test.describe('the webhooks search narrows the list once typing stops', () => {
+	let alpha: string
+	let beta: string
+
+	test.beforeAll(async ({ request }) => {
+		alpha = await seedWebhook(request, 'alpha')
+		beta = await seedWebhook(request, 'beta')
+	})
+
+	test.afterAll(async ({ request }) => {
+		for (const id of created) {
+			await request.delete(`${APP}/api/webhooks/${id}`).catch(() => {})
+		}
+	})
+
+	test('typing part of a name leaves only that webhook', async ({ page }) => {
+		await page.goto(`${APP}/webhooks`, { waitUntil: 'domcontentloaded' })
+		await expect(page.getByText(alpha)).toBeVisible({ timeout: 30_000 })
+		await expect(page.getByText(beta)).toBeVisible()
+
+		await page.getByRole('button', { name: 'Toggle search sidebar' }).click()
+		const field = page.getByRole('textbox', { name: 'Search by name or URL' })
+		await expect(field).toBeVisible()
+
+		await field.fill(`${RUN}-be`)
+
+		await expect(page.getByText(alpha)).toHaveCount(0)
+		await expect(page.getByText(beta)).toBeVisible()
 	})
 })
