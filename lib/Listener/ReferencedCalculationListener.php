@@ -59,6 +59,11 @@ class ReferencedCalculationListener implements IEventListener {
 	/**
 	 * Refresh the objects that read the updated object; never fails the save that already happened.
 	 *
+	 * @listener-placement inline correctness — a resident or clerk reads the refreshed value right after the
+	 *   save (a case's hasStartableFlows after its case type lists flows); the refresher bounds the inline
+	 *   work to SYNC_LIMIT re-saves per dependency and queues a larger set and every cascade as one recorded
+	 *   recompute run (#5141).
+	 *
 	 * @param Event $event The inbound event.
 	 *
 	 * @return void

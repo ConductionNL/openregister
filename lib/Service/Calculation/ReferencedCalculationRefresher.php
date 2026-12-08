@@ -15,6 +15,9 @@
  * At most SYNC_LIMIT objects per dependency are re-saved in the request; for a
  * larger set one recorded recompute run over all of them is queued, once per
  * updated object while it is pending, and the operations console lists it.
+ * A cascade (a re-saved object whose own referrers read what changed) is
+ * queued the same way instead of re-saved in the request, so one user write
+ * re-saves at most SYNC_LIMIT objects per dependency inline (#5141).
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -64,8 +67,13 @@ class ReferencedCalculationRefresher implements ReferencedCalculationRefresherIn
 
 	/**
 	 * The most objects re-saved per dependency within one save.
+	 *
+	 * Each re-save runs the full save path (webhooks, flow triggers) inside the
+	 * user's request, so the inline set is kept small; a larger set is queued.
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-a-referenced-change-refreshes-the-materialised-values-that-read-it
 	 */
-	public const SYNC_LIMIT = 200;
+	public const SYNC_LIMIT = 25;
 
 	/**
 	 * How deep a refresh may cascade (a refreshed object refreshing its own referrers).
@@ -570,12 +578,34 @@ class ReferencedCalculationRefresher implements ReferencedCalculationRefresherIn
 			return 0;
 		}
 
-		if (count($rows) >= self::SYNC_LIMIT && $this->queueRecompute(table: $table, pointer: $pointer) === true) {
+		if ($this->shouldQueue(rows: $rows) === true && $this->queueRecompute(table: $table, pointer: $pointer) === true) {
 			return 0;
 		}
 
 		return $this->resaveRows(schema: $table->schema, rows: $rows);
 	}//end resave()
+
+	/**
+	 * Whether the referrers go to the recompute queue instead of being re-saved in the request.
+	 *
+	 * A set that reaches SYNC_LIMIT is queued, and so is any set found by a
+	 * cascade (a refresh started by a re-save of this refresher), so one user
+	 * write never re-saves more than SYNC_LIMIT objects per dependency inline.
+	 * Without a queue a cascade is re-saved in the request, as before.
+	 *
+	 * @param array<int, ObjectEntity> $rows The referring objects found.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-a-referenced-change-refreshes-the-materialised-values-that-read-it
+	 */
+	private function shouldQueue(array $rows): bool {
+		if ($rows === []) {
+			return false;
+		}
+
+		return count($rows) >= self::SYNC_LIMIT || (self::$depth > 1 && $this->recomputeQueue !== null);
+	}//end shouldQueue()
 
 	/**
 	 * Queue one recorded recompute over every object that points at the updated one, unless one is pending.
