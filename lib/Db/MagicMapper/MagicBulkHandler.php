@@ -290,7 +290,7 @@ class MagicBulkHandler {
 		}
 
 		$columns = [];
-		$columns['_name'] = $selfData['name'] ?? $object['name'] ?? null;
+		$columns['_name'] = MagicRowMetadata::displayName(value: $selfData['name'] ?? $object['name'] ?? null);
 		$columns['_description'] = $selfData['description'] ?? $object['description'] ?? null;
 		$columns['_summary'] = $selfData['summary'] ?? $object['summary'] ?? null;
 		$columns['_image'] = $selfData['image'] ?? $object['image'] ?? null;

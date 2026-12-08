@@ -87,6 +87,35 @@ class MagicMapperRowColumnsTest extends TestCase {
 		return count(array_filter($this->logger->warnings, static fn (string $line): bool => str_contains($line, $text)));
 	}//end warningsAbout()
 
+	/**
+	 * A title longer than the `_name` column is cut for the mirror, and the
+	 * property column keeps it whole (openregister#2726).
+	 *
+	 * @spec openspec/specs/magic-table-reads/spec.md
+	 */
+	public function testALongNameIsCutForTheDisplayMirror(): void {
+		$title = str_repeat('é', 300);
+		$schema = $this->schema(9110, ['title' => ['type' => 'string']]);
+
+		$prepared = $this->prepare(['title' => $title, '@self' => ['name' => $title]], $schema);
+
+		$this->assertSame(MagicRowMetadata::NAME_MAX_LENGTH, mb_strlen($prepared['_name']));
+		$this->assertSame(mb_substr($title, 0, 255), $prepared['_name']);
+		$this->assertSame($title, $prepared['title']);
+	}//end testALongNameIsCutForTheDisplayMirror()
+
+	/**
+	 * Short names and non-strings pass the mirror unchanged.
+	 *
+	 * @spec openspec/specs/magic-table-reads/spec.md
+	 */
+	public function testAShortNameOrANonStringIsKept(): void {
+		$this->assertSame('Short', MagicRowMetadata::displayName(value: 'Short'));
+		$this->assertSame(str_repeat('a', 255), MagicRowMetadata::displayName(value: str_repeat('a', 255)));
+		$this->assertNull(MagicRowMetadata::displayName(value: null));
+		$this->assertSame(42, MagicRowMetadata::displayName(value: 42));
+	}//end testAShortNameOrANonStringIsKept()
+
 	public function testAnUndeclaredPropertyIsReportedOncePerSchema(): void {
 		$schema = $this->schema(9101, ['title' => ['type' => 'string']]);
 

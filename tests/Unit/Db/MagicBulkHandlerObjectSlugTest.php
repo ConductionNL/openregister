@@ -69,6 +69,17 @@ class MagicBulkHandlerObjectSlugTest extends TestCase {
 		$this->assertSame('bulk-item', $row['_slug']);
 	}
 
+	/**
+	 * A bulk row cuts a long name for the `_name` mirror instead of failing the batch (openregister#2726).
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	public function testALongNameIsCutForTheBulkRow(): void {
+		$row = $this->displayColumns(['name' => str_repeat('x', 500)], [], false);
+
+		$this->assertSame(str_repeat('x', 255), $row['_name']);
+	}
+
 	public function testManagedSlugsFollowTheSchemaConfiguration(): void {
 		$managed = new Schema();
 		$managed->setConfiguration(['objectSlugField' => 'title']);

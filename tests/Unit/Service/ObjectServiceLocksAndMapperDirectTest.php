@@ -12,7 +12,9 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
+use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Kernel\Contracts\Value\LockRequest;
 use OCA\OpenRegister\Search\Db\ViewMapper;
@@ -48,6 +50,7 @@ use OCA\OpenRegister\Service\OrganisationService;
 use OCA\OpenRegister\Service\SearchTrailService;
 use OCA\OpenRegister\Service\SettingsService;
 use OCA\OpenRegister\Tests\Unit\Service\Object\Support\ObjectServiceFactory;
+use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\IAppContainer;
 use OCP\IGroupManager;
 use OCP\IUserManager;
@@ -66,11 +69,20 @@ class ObjectServiceLocksAndMapperDirectTest extends TestCase {
 
 	private LockHandler&MockObject $lockHandler;
 
+	private RegisterMapper&MockObject $registerMapper;
+
+	private SchemaMapper&MockObject $schemaMapper;
+
+	private LoggerInterface&MockObject $logger;
+
 	private ObjectService $service;
 
 	protected function setUp(): void {
 		parent::setUp();
 		$this->lockHandler = $this->createMock(LockHandler::class);
+		$this->registerMapper = $this->createMock(RegisterMapper::class);
+		$this->schemaMapper = $this->createMock(SchemaMapper::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->service = new ObjectService(...ObjectServiceFactory::args(
 			$this->createMock(DataManipulationHandler::class),
 			$this->createMock(DeleteObject::class),
@@ -94,8 +106,8 @@ class ObjectServiceLocksAndMapperDirectTest extends TestCase {
 			$this->createMock(ValidationHandler::class),
 			$this->createMock(CascadingHandler::class),
 			$this->createMock(MigrationHandler::class),
-			$this->createMock(RegisterMapper::class),
-			$this->createMock(SchemaMapper::class),
+			$this->registerMapper,
+			$this->schemaMapper,
 			$this->createMock(ViewMapper::class),
 			$this->createMock(MagicMapper::class),
 			$this->createMock(FileService::class),
@@ -104,7 +116,7 @@ class ObjectServiceLocksAndMapperDirectTest extends TestCase {
 			$this->createMock(IGroupManager::class),
 			$this->createMock(IUserManager::class),
 			$this->createMock(OrganisationService::class),
-			$this->createMock(LoggerInterface::class),
+			$this->logger,
 			$this->createMock(CacheHandler::class),
 			$this->createMock(SettingsService::class),
 			$this->createMock(DateTimeNormalizer::class),
@@ -144,11 +156,52 @@ class ObjectServiceLocksAndMapperDirectTest extends TestCase {
 	}//end testANumericStringRegisterKeepsTheScope()
 
 	public function testANonNumericRegisterIsATypeHintAndDropsTheScope(): void {
+		$this->registerMapper->method('find')->willThrowException(new DoesNotExistException('none'));
+		$this->logger->expects($this->once())->method('warning');
+
 		$mapper = $this->service->getMapper('objectEntity', 9);
 
 		$this->assertNull($mapper->getRegister());
 		$this->assertNull($mapper->getSchema());
 	}//end testANonNumericRegisterIsATypeHintAndDropsTheScope()
+
+	/**
+	 * A register and schema named by slug scope the adapter to the ids they name (openregister#2434).
+	 *
+	 * @spec openspec/changes/unit-test-coverage/specs/unit-test-coverage/spec.md
+	 */
+	public function testSlugsAreResolvedToAScopedAdapter(): void {
+		$register = new Register();
+		$register->setId(12);
+		$schema = new Schema();
+		$schema->setId(34);
+		$this->registerMapper->expects($this->once())->method('find')
+			->with('my-register', false, false)->willReturn($register);
+		$this->schemaMapper->expects($this->once())->method('find')
+			->with('my-schema', [], false, false)->willReturn($schema);
+		$this->logger->expects($this->never())->method('warning');
+
+		$mapper = $this->service->getMapper('my-register', 'my-schema');
+
+		$this->assertSame(12, $mapper->getRegister());
+		$this->assertSame(34, $mapper->getSchema());
+	}//end testSlugsAreResolvedToAScopedAdapter()
+
+	/**
+	 * A schema slug that names nothing is logged and kept as given, so the read path
+	 * answers 'not found' instead of the adapter widening to the whole register.
+	 *
+	 * @spec openspec/changes/unit-test-coverage/specs/unit-test-coverage/spec.md
+	 */
+	public function testAnUnknownSchemaSlugIsLoggedAndKept(): void {
+		$this->registerMapper->expects($this->never())->method('find');
+		$this->schemaMapper->method('find')->willThrowException(new DoesNotExistException('none'));
+		$this->logger->expects($this->once())->method('warning');
+
+		$mapper = $this->service->getMapper(3, 'no-such-schema');
+
+		$this->assertSame(3, $mapper->getRegister());
+	}//end testAnUnknownSchemaSlugIsLoggedAndKept()
 
 	public function testNoArgumentsIsUnscoped(): void {
 		$mapper = $this->service->getMapper();
