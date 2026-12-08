@@ -86,7 +86,7 @@ When a schema declares `x-openregister-archival`, `ObjectService::deleteObject()
 - **AND** the body SHALL be `{ error: "SCHEMA_ARCHIVAL_IMMUTABLE", schema: "call_log", operation: "delete", ... }`
 - **AND** the underlying row SHALL still exist in the magic table
 
-#### Scenario: The retention background job deletes via the sweep flag
+#### Scenario: The retention job's deletes via the sweep flag pass through
 - **GIVEN** a `call_log` row whose `_created` is older than the matched rule's retention
 - **WHEN** `ArchivalRetentionTask` calls `ObjectService::deleteObject($uuid, _retentionSweep: true)`
 - **THEN** the immutability gate SHALL be bypassed
@@ -410,3 +410,30 @@ command can be re-run after a partial purge.
 
 - **WHEN** the command runs with no UUID and no `--import-job`
 - **THEN** it MUST exit 1 and destroy nothing
+
+### Requirement: A schema may name the property its destruction date comes from
+
+`x-openregister-archival.retention` MAY carry `dateProperty`, the name of an object
+property that holds the destruction date an app computed (for example dossiq's
+`archiveActionDate`, derived from the case result and its brondatum). When it is
+set, `RetentionEvaluator` SHALL use that property's date as `expiresAt` and SHALL
+NOT add a duration to `_created`. A row whose named property is empty, absent or
+not a calendar date SHALL NOT be due: `expiresAt` is null and the sweep skips the
+row. `ArchivalAnnotationValidator` SHALL accept the key and refuse a value that is
+not a non-empty string (`archival-retention-date-property-malformed`). A schema
+without `dateProperty` SHALL behave exactly as before.
+
+#### Scenario: The stored date is the expiry
+
+- **GIVEN** a schema whose annotation has `retention: {default: "P10Y", dateProperty: "archiveActionDate"}`
+- **WHEN** a row with `archiveActionDate: "2031-01-01"` is evaluated
+- **THEN** `expiresAt` MUST be `2031-01-01T00:00:00+00:00`, whatever `_created` is
+
+#### Scenario: An empty date is never due
+
+- **GIVEN** the same schema
+- **WHEN** a row whose `archiveActionDate` is empty, absent or a relative phrase is evaluated
+- **THEN** `expiresAt` MUST be null
+- **AND** the archival sweep MUST NOT delete the row
+
+@e2e exclude backend retention evaluation — covered by RetentionEvaluatorTest and ArchivalRowExpiryTest

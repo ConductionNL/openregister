@@ -51,9 +51,9 @@ Vrij en open source onder de EUPL-licentie.
         <dav/>
     </types>
     <documentation>
-        <user>https://openregister.conduction.nl/docs/intro</user>
-        <admin>https://openregister.conduction.nl/docs/installation</admin>
-        <developer>https://openregister.conduction.nl/docs/development/docker-setup</developer>
+        <user>https://openregister.conduction.nl/docs/intro/</user>
+        <admin>https://openregister.conduction.nl/docs/installation/</admin>
+        <developer>https://openregister.conduction.nl/docs/development/Services/</developer>
     </documentation>
     <category>organization</category>
     <category>tools</category>
