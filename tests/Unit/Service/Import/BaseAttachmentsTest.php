@@ -30,6 +30,7 @@ use OCA\OpenRegister\Service\Import\BaseImportPass;
 use OCA\OpenRegister\Service\Import\BaserowBaseReader;
 use OCA\OpenRegister\Service\Import\BaseSchemaProposer;
 use OCA\OpenRegister\Service\Import\BaseSet;
+use OCA\OpenRegister\Service\Import\BaseTable;
 use OCA\OpenRegister\Service\Import\NocoDbBaseReader;
 use PHPUnit\Framework\TestCase;
 
@@ -131,6 +132,26 @@ final class BaseAttachmentsTest extends TestCase {
 		$rows = $pass->rowsOf(table: 'Projecten', withDeferred: false);
 		$this->assertSame(['a.pdf'], $rows[0]['bijlagen']);
 		$this->assertSame([], $rows[1]['bijlagen']);
+	}
+
+	public function testDeclaredInCountsTheFilesAndBytesOfEveryFileColumnOnly(): void {
+		$file  = static fn (string $name, int $size): array => ['name' => $name, 'size' => $size, 'mime' => 'application/pdf', 'url' => 'https://example.org/'.$name, 'entry' => ''];
+		$table = new BaseTable(
+			name: 'Projecten',
+			columns: [
+				new BaseColumn(name: 'Naam', type: BaseColumn::TYPE_STRING),
+				new BaseColumn(name: 'Bijlagen', type: BaseColumn::TYPE_FILE),
+				new BaseColumn(name: 'Foto', type: BaseColumn::TYPE_FILE),
+			],
+			rows: [
+				'1' => ['Naam' => [$file('not-a-file-column.pdf', 999)], 'Bijlagen' => [$file('a.pdf', 10), $file('b.pdf', 20)], 'Foto' => [$file('c.png', 5)]],
+				'2' => ['Naam' => 'Tweede', 'Bijlagen' => [['name' => 'no-url.pdf', 'size' => 7]], 'Foto' => 'not a list'],
+				'3' => ['Naam' => 'Derde'],
+			]
+		);
+
+		$this->assertSame(['count' => 3, 'bytes' => 35], BaseAttachments::declaredIn(table: $table));
+		$this->assertSame(['count' => 0, 'bytes' => 0], BaseAttachments::declaredIn(table: new BaseTable(name: 'Leeg', columns: [], rows: ['1' => []])));
 	}
 
 	/**

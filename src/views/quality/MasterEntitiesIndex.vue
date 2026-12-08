@@ -225,6 +225,9 @@ export default {
 .viewMain {
 	flex: 1;
 	min-width: 0;
+	// The list scrolls inside its own column; without this a wide table runs
+	// under the golden-record panel, which then covers its row actions.
+	overflow-x: auto;
 }
 
 .sortBar {

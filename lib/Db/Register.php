@@ -358,16 +358,31 @@ class Register extends Entity implements JsonSerializable, RegisterInterface {
 	 * @spec openspec/specs/register-scoped-slug-resolution/spec.md
 	 */
 	public function addSchemaId(int $schemaId): bool {
-		$existing = $this->getSchemas();
-		if ((new RegisterSchemaIds())->contains(schemas: $existing, schemaId: $schemaId) === true) {
+		if ($this->listsSchema(schemaId: $schemaId) === true) {
 			return false;
 		}
 
+		$existing   = $this->getSchemas();
 		$existing[] = $schemaId;
 		$this->setSchemas(schemas: array_values($existing));
 
 		return true;
 	}//end addSchemaId()
+
+	/**
+	 * Whether the register's `schemas` list holds the schema id.
+	 *
+	 * Only the list's values are ids; its positions are not matched.
+	 *
+	 * @param int $schemaId The schema id.
+	 *
+	 * @return bool True when the list holds the id.
+	 *
+	 * @spec openspec/specs/magic-table-reads/spec.md
+	 */
+	public function listsSchema(int $schemaId): bool {
+		return (new RegisterSchemaIds())->contains(schemas: $this->getSchemas(), schemaId: $schemaId);
+	}//end listsSchema()
 
 	/**
 	 * Hydrate the entity with data from an array
@@ -413,7 +428,12 @@ class Register extends Entity implements JsonSerializable, RegisterInterface {
 			return $this->slug;
 		}
 
-		return 'Register #' . ($this->id ?? 'unknown');
+		// An entity that was never saved has no id yet.
+		if (empty($this->id) === true) {
+			return 'Register #unknown';
+		}
+
+		return 'Register #' . $this->id;
 	}//end __toString()
 
 	/**
