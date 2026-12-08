@@ -40,6 +40,7 @@ use OCA\OpenRegister\Service\RegisterService;
 use OCA\OpenRegister\Service\RegisterServiceHelpers;
 use OCA\OpenRegister\Service\RegisterServiceStorage;
 use OCA\OpenRegister\Service\Serializer\RegisterSerializer;
+use OCA\OpenRegister\Tests\Unit\Support\FolderDenialAuditDispatcher;
 use OCP\Files\Config\IUserMountCache;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
@@ -119,7 +120,7 @@ class RegisterServiceDeleteFolderTest extends TestCase {
 			userSession: $userSession,
 			groupManager: $this->createMock(IGroupManager::class),
 			logger: $this->logger,
-			auditTrailMapper: $this->createMock(AuditTrailMapper::class),
+			eventDispatcher: new FolderDenialAuditDispatcher($this->createMock(AuditTrailMapper::class), $this->logger),
 			mountCache: $this->createMock(IUserMountCache::class),
 			folderRecorder: $this->recorder
 		);
