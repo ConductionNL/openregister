@@ -5562,3 +5562,7 @@ Service/Translation/GlossaryMatch.php,,Service,,,,,Configuration
 Kernel/Contracts/AdministrativeRetentionInterval.php,,Kernel,,,,,Kernel
 Search/Service/Reporting/ReportMoment.php,,Search,,,,,Search
 Service/AutomationRecordDraft.php,,Service,,,,,Processes
+Service/JsonLd/AbsoluteIri.php,,Service,,,,,Core
+Service/Authorization/PermissionMatrixCsv.php,,Service,,,,,Core
+Files/Service/TextExtraction/EntityCategory.php,,Files,,,,,Files
+Service/Merge/RoundTripDates.php,,Service,,,,,Core
