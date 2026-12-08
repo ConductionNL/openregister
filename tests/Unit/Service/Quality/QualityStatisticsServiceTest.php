@@ -233,6 +233,69 @@ class QualityStatisticsServiceTest extends TestCase {
 		$this->assertSame(0, $stats['buckets']['poor']);
 	}//end testThresholdDrivenBucketingUsesAnnotationField()
 
+	public function testAnObjectWithoutAScoreIsNotCounted(): void {
+		$this->stubQualityAnnotation([]);
+		$this->objectService->method('findAll')->willReturn(
+			[
+				$this->makeObject('00000000-0000-0000-0000-000000000001', ['qualityScore' => 0.9]),
+				$this->makeObject('00000000-0000-0000-0000-000000000002', ['title' => 'never scored']),
+			]
+		);
+
+		$stats = $this->service->statisticsFor('reg', 'sch');
+
+		$this->assertSame(1, $stats['total'], 'an unscored object neither counts nor drags the average to zero');
+		$this->assertEqualsWithDelta(0.9, $stats['average'], 0.0001);
+	}//end testAnObjectWithoutAScoreIsNotCounted()
+
+	public function testObjectsThatCannotBeLoadedReadAsAnEmptySet(): void {
+		$this->stubQualityAnnotation([]);
+		$this->objectService->method('findAll')->willThrowException(new \RuntimeException('table offline'));
+
+		$stats = $this->service->statisticsFor('reg', 'sch');
+
+		$this->assertSame(0, $stats['total']);
+		$this->assertNull($stats['average']);
+	}//end testObjectsThatCannotBeLoadedReadAsAnEmptySet()
+
+	public function testAnUnresolvableSchemaFallsBackToTheDefaultScoreField(): void {
+		$this->registerMapper->method('find')->willThrowException(new \RuntimeException('register gone'));
+		$this->objectService->method('findAll')->willReturn(
+			[$this->makeObject('00000000-0000-0000-0000-000000000001', ['qualityScore' => 0.7, 'score' => 0.1])]
+		);
+
+		$stats = $this->service->statisticsFor('reg', 'sch');
+
+		$this->assertSame(1, $stats['total']);
+		$this->assertEqualsWithDelta(0.7, $stats['average'], 0.0001, 'qualityScore is read when no annotation can be');
+	}//end testAnUnresolvableSchemaFallsBackToTheDefaultScoreField()
+
+	public function testAnEmptyFieldNameAndNonListThresholdsFallBackToTheDefaults(): void {
+		$this->stubQualityAnnotation(['field' => '', 'thresholds' => 'high']);
+		$this->objectService->method('findAll')->willReturn(
+			[$this->makeObject('00000000-0000-0000-0000-000000000001', ['qualityScore' => 0.95])]
+		);
+
+		$stats = $this->service->statisticsFor('reg', 'sch');
+
+		$this->assertSame(1, $stats['total']);
+		$this->assertSame(1, $stats['buckets']['good'], 'the scorer\'s own thresholds bucket it');
+	}//end testAnEmptyFieldNameAndNonListThresholdsFallBackToTheDefaults()
+
+	public function testAnAnnotationThatIsNoObjectIsIgnored(): void {
+		$schema = new Schema();
+		$schema->setConfiguration(['x-openregister-quality' => 'yes']);
+		$this->stubScopedSchema($schema);
+		$this->objectService->method('findAll')->willReturn(
+			[$this->makeObject('00000000-0000-0000-0000-000000000001', ['qualityScore' => 0.4])]
+		);
+
+		$stats = $this->service->statisticsFor('reg', 'sch');
+
+		$this->assertSame(1, $stats['total']);
+		$this->assertSame(1, $stats['buckets']['poor']);
+	}//end testAnAnnotationThatIsNoObjectIsIgnored()
+
 	public function testLowestQualityOrdersAscendingByScore(): void {
 		$this->stubQualityAnnotation([]);
 

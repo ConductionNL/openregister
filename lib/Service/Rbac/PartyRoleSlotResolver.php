@@ -27,7 +27,9 @@ use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
- * Reads the slot a rule entry names, and who occupies it on one object.
+ * Reads who occupies the slot a rule entry names, on one object.
+ *
+ * Which slot an entry or a block names is read by {@see PartyRoleSlots}.
  *
  * A per-object grant may name a party role on the record instead of a
  * principal: `{"partyRole": "behandelaar"}` in an action's rule list of the
@@ -60,14 +62,7 @@ class PartyRoleSlotResolver {
 	 *
 	 * @var string
 	 */
-	public const ENTRY_KEY = 'partyRole';
-
-	/**
-	 * Keys of an authorization block that are settings, not rule lists.
-	 *
-	 * @var string[]
-	 */
-	private const NON_RULE_KEYS = ['scope', 'ownerGroup', 'roles', 'deny', 'public', 'matrix', 'onUndecidable'];
+	public const ENTRY_KEY = PartyRoleSlots::ENTRY_KEY;
 
 	/**
 	 * Constructor.
@@ -80,78 +75,6 @@ class PartyRoleSlotResolver {
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
-
-	/**
-	 * The role a rule entry names as its slot, or null when it names none.
-	 *
-	 * Only an array entry whose `partyRole` is a non-blank string names a slot.
-	 * A number, a list, null or a blank string is malformed and names nothing,
-	 * so it can never match an occupant.
-	 *
-	 * @param mixed $entry One entry of an action's rule list.
-	 *
-	 * @return string|null The role, trimmed, or null.
-	 *
-	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-a-grant-may-name-a-role-slot-on-the-record-rather-than-a-principal-req-gsr-001
-	 */
-	public static function slotOf(mixed $entry): ?string {
-		if (is_array($entry) === false || is_string($entry[self::ENTRY_KEY] ?? null) === false) {
-			return null;
-		}
-
-		$role = trim($entry[self::ENTRY_KEY]);
-		if ($role === '') {
-			return null;
-		}
-
-		return $role;
-	}//end slotOf()
-
-	/**
-	 * The entries of one rule list that name a slot.
-	 *
-	 * @param mixed $entries The action's rule list; anything but a list names none.
-	 *
-	 * @return array<int, array> The slot entries, in order.
-	 *
-	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-a-grant-may-name-a-role-slot-on-the-record-rather-than-a-principal-req-gsr-001
-	 */
-	public static function slotEntriesOf(mixed $entries): array {
-		if (is_array($entries) === false) {
-			return [];
-		}
-
-		return array_values(array_filter($entries, static fn (mixed $entry): bool => self::slotOf(entry: $entry) !== null));
-	}//end slotEntriesOf()
-
-	/**
-	 * Every slot a block names, keyed by the action whose rule list names it.
-	 *
-	 * @param mixed $block An authorization block, typically an object's own.
-	 *
-	 * @return array<string, array<int, string>> Action => the roles its rules name.
-	 *
-	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-a-grant-may-name-a-role-slot-on-the-record-rather-than-a-principal-req-gsr-001
-	 */
-	public static function slotsNamedIn(mixed $block): array {
-		if (is_array($block) === false) {
-			return [];
-		}
-
-		$slots = [];
-		foreach ($block as $action => $entries) {
-			if (is_string($action) === false || in_array($action, self::NON_RULE_KEYS, true) === true) {
-				continue;
-			}
-
-			$roles = array_map(static fn (array $entry): string => (string)self::slotOf(entry: $entry), self::slotEntriesOf(entries: $entries));
-			if ($roles !== []) {
-				$slots[$action] = array_values(array_unique($roles));
-			}
-		}
-
-		return $slots;
-	}//end slotsNamedIn()
 
 	/**
 	 * The roles a user occupies on one object at this moment.

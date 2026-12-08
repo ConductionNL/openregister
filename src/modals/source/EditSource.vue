@@ -425,7 +425,7 @@ export default {
 		 */
 		showSaveFailure(error) {
 			this.success = false
-			this.error = error.message || 'An error occurred while saving the source'
+			this.error = error.message || t('openregister', 'An error occurred while saving the source')
 		},
 
 		/**

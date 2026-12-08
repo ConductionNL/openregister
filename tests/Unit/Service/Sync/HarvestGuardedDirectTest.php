@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Direct tests for HarvestPipelineService::guarded.
+ * Direct tests for HarvestSourceRules::guarded.
  *
  * The payload a harvest may write: the source's protected fields dropped,
  * the external id and the source's uuid stamped into the provenance
@@ -27,12 +27,12 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Sync;
 
 use OCA\OpenRegister\Db\Source;
-use OCA\OpenRegister\Service\Sync\HarvestPipelineService;
+use OCA\OpenRegister\Service\Sync\HarvestSourceRules;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\OpenRegister\Service\Sync\HarvestPipelineService::guarded
- * @covers \OCA\OpenRegister\Service\Sync\HarvestPipelineService::protectedFieldsOf
+ * @covers \OCA\OpenRegister\Service\Sync\HarvestSourceRules::guarded
+ * @covers \OCA\OpenRegister\Service\Sync\HarvestSourceRules::protectedFieldsOf
  * @uses   \OCA\OpenRegister\Db\Source
  */
 final class HarvestGuardedDirectTest extends TestCase {
@@ -59,7 +59,7 @@ final class HarvestGuardedDirectTest extends TestCase {
 	 * @return void
 	 */
 	public function testProtectedFieldsAreDropped(): void {
-		$payload = HarvestPipelineService::guarded(
+		$payload = HarvestSourceRules::guarded(
 			source: $this->source(['status', 'notes'], null),
 			payload: ['title' => 'Permit', 'status' => 'closed', 'notes' => 'remote', 'amount' => 12],
 			externalId: 'ext-9'
@@ -74,7 +74,7 @@ final class HarvestGuardedDirectTest extends TestCase {
 	 * @return void
 	 */
 	public function testProvenanceIsStampedOverTheRemoteValues(): void {
-		$payload = HarvestPipelineService::guarded(
+		$payload = HarvestSourceRules::guarded(
 			source: $this->source(null, ['externalIdProperty' => 'externalId', 'sourceProperty' => 'harvestedFrom']),
 			payload: ['title' => 'Permit', 'externalId' => 'forged', 'harvestedFrom' => 'elsewhere'],
 			externalId: 'ext-9'
@@ -89,7 +89,7 @@ final class HarvestGuardedDirectTest extends TestCase {
 	 * @return void
 	 */
 	public function testAProtectedProvenancePropertyIsStampedNotDropped(): void {
-		$payload = HarvestPipelineService::guarded(
+		$payload = HarvestSourceRules::guarded(
 			source: $this->source(['externalId'], ['externalIdProperty' => 'externalId']),
 			payload: ['externalId' => 'forged'],
 			externalId: 'ext-9'
@@ -109,7 +109,7 @@ final class HarvestGuardedDirectTest extends TestCase {
 		foreach ([null, [], ['externalIdProperty' => '', 'sourceProperty' => ''], ['externalIdProperty' => 7, 'sourceProperty' => ['x']]] as $provenance) {
 			$this->assertSame(
 				$payload,
-				HarvestPipelineService::guarded(source: $this->source(null, $provenance), payload: $payload, externalId: 'ext-9'),
+				HarvestSourceRules::guarded(source: $this->source(null, $provenance), payload: $payload, externalId: 'ext-9'),
 				'provenance '.json_encode($provenance)
 			);
 		}

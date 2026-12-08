@@ -23,7 +23,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Architecture;
 
-use OCA\OpenRegister\Service\ContractBindings;
+use OCA\OpenRegister\Service\Integration\IntegrationWiring;
 use OCA\OpenRegister\Service\Credential\CredentialAppTokenService;
 use OCA\OpenRegister\Service\Credential\CredentialAppTokenServiceInterface;
 use OCA\OpenRegister\Service\Credential\CredentialUpdateRequest;
@@ -58,9 +58,9 @@ final class F02CredentialInterfaceBindingsTest extends TestCase {
 	 * @var array<class-string, array{class-string, class-string|null}>
 	 */
 	private const CLASSES = [
-		CredentialAppTokenService::class => [CredentialAppTokenServiceInterface::class, ContractBindings::class],
+		CredentialAppTokenService::class => [CredentialAppTokenServiceInterface::class, IntegrationWiring::class],
 		CredentialUpdateRequest::class => [CredentialUpdateRequestInterface::class, null],
-		ProviderCatalogue::class => [ProviderCatalogueInterface::class, ContractBindings::class],
+		ProviderCatalogue::class => [ProviderCatalogueInterface::class, IntegrationWiring::class],
 	];
 
 	/**

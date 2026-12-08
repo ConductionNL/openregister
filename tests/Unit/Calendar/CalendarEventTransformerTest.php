@@ -354,6 +354,32 @@ class CalendarEventTransformerTest extends TestCase {
 		$this->assertSame('20260410', $result['objects'][0]['DTEND'][0]);
 	}
 
+	/**
+	 * A configured end field the object leaves empty falls back to the default end: the next day for an all-day event.
+	 *
+	 * @return void
+	 */
+	public function testAConfiguredEndFieldTheObjectLeavesEmptyEndsTheNextDay(): void {
+		$object = $this->createObjectEntity([
+			'startdatum' => '2026-03-25',
+			'einddatum' => '',
+			'naam' => 'Test',
+		]);
+
+		$config = [
+			'enabled' => true,
+			'dtstart' => 'startdatum',
+			'dtend' => 'einddatum',
+			'titleTemplate' => '{naam}',
+			'allDay' => true,
+		];
+
+		$result = $this->transformer->transform($object, new CalendarDefinition($this->schema, $config));
+
+		$this->assertSame('20260326', $result['objects'][0]['DTEND'][0]);
+		$this->assertSame('DATE', $result['objects'][0]['DTEND'][1]['VALUE']);
+	}
+
 	public function testNaiveDateTimeKeepsZSuffix(): void {
 		// Backward-compatibility: a naive ISO-8601 string (no zone marker)
 		// is still treated as UTC and emitted with `Z`.

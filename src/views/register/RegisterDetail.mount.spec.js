@@ -11,7 +11,10 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import RegisterDetail from './RegisterDetail.vue'
 
-jest.mock('@nextcloud/l10n', () => ({ translate: (app, s) => s, translatePlural: (app, s) => s }))
+jest.mock('@nextcloud/l10n', () => ({
+	translate: (app, s, vars = {}) => s.replace(/{(\w+)}/g, (m, k) => (k in vars ? String(vars[k]) : m)),
+	translatePlural: (app, s) => s,
+}))
 jest.mock('@conduction/nextcloud-vue', () => ({
 	CnDetailPage: {
 		name: 'CnDetailPage',
@@ -232,6 +235,15 @@ describe('RegisterDetail mounted', () => {
 		await wrapper.find('x-error-actions button').trigger('click')
 
 		expect(router.push).toHaveBeenCalledWith('/registers')
+	})
+
+	it('hands the charts their option objects, not the helpers that build them', async () => {
+		const wrapper = await mounted({ id: 4, title: 'Zaken', schemas: [] })
+
+		const grid = wrapper.findComponent({ name: 'DetailChartGrid' })
+		const options = (key) => grid.vm.$attrs[key] ?? grid.props(key)
+		expect(typeof options('auditOptions')).toBe('object')
+		expect(typeof options('sizeOptions')).toBe('object')
 	})
 
 	it('opens the register\'s API page from the header', async () => {

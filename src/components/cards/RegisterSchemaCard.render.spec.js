@@ -257,7 +257,7 @@ describe('register card', () => {
 
 		const dialog = wrapper.findComponent({ name: 'EditRegisterFormDialog' })
 		expect(dialog.exists()).toBe(true)
-		expect(dialog.props('schemasLabel')).toBe('Schemas')
+		expect(dialog.props('schemasLabel')).toBeUndefined()
 		expect(navigationStore.setModal).not.toHaveBeenCalled()
 
 		dialog.props('afterSave')()

@@ -14,7 +14,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 
 use OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallInput;
-use OCA\OpenRegister\Search\Service\ExampleSet\ExampleSetViews;
+use OCA\OpenRegister\Search\Service\ExampleSet\ExampleSetViewIds;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
@@ -218,7 +218,7 @@ class ExampleSetHeldEntriesTest extends ExampleSetTestCase {
 		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: ($plan + ['refresh' => true]), today: $this->today()));
 
 		$this->assertTrue($report['ok'], (string) json_encode($report));
-		$uuid = ExampleSetViews::uuidFor(app: 'alpha', key: 'zoek-lindelaan');
+		$uuid = ExampleSetViewIds::uuidFor(app: 'alpha', key: 'zoek-lindelaan');
 		$this->assertSame([$uuid], array_keys($this->savedViews));
 		$this->assertSame(
 			'[{"id":"'.$uuid.'","page":"Search","name":"Lindelaan"}]',

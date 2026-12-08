@@ -30,9 +30,15 @@ namespace OCA\OpenRegister\Tests\Unit\Listener;
 
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
 
+use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Db\SchemaMapper\DiscardedAnnotations;
+use OCA\OpenRegister\Db\SchemaMapper\PositionedDeclarationCheck;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationChecksEvent;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationOrder;
 use OCA\OpenRegister\Listener\SchemaDeclarationChecksListener;
+use OCA\OpenRegister\Service\Rules\AdministeredValidations;
+use OCA\OpenRegister\Service\Rules\RelativeTimeCondition;
+use OCA\OpenRegister\Service\Rules\RelativeTimeEvaluation;
 use OCP\EventDispatcher\Event;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -79,6 +85,90 @@ class SchemaDeclarationChecksListenerHandleTest extends TestCase {
 			array_map(static fn ($check): int => $check->position(), $event->checks())
 		);
 	}//end testEveryOwnCheckJoinsAtItsPosition()
+
+	/**
+	 * The calendar check a schema is saved through, over a container that
+	 * resolves the `$age` evaluation or does not have it.
+	 *
+	 * @param ContainerInterface $container The container.
+	 *
+	 * @return PositionedDeclarationCheck The calendar check.
+	 */
+	private function calendarCheck(ContainerInterface $container): PositionedDeclarationCheck {
+		$event = new SchemaDeclarationChecksEvent();
+		(new SchemaDeclarationChecksListener(new NullLogger(), $container))->handle($event);
+		$checks = array_values(
+			array_filter(
+				$event->checks(),
+				static fn ($check): bool => $check->position() === SchemaDeclarationOrder::RELATIVE_TIME_CALENDARS
+			)
+		);
+
+		return $checks[0];
+	}//end calendarCheck()
+
+	/**
+	 * A schema declaring an `$age` condition over a named working calendar.
+	 *
+	 * @return Schema The schema.
+	 */
+	private function schemaCountingInWorkingHours(): Schema {
+		$schema = new Schema();
+		$schema->setSlug('zaak');
+		$schema->setConfiguration(
+			[
+				AdministeredValidations::ANNOTATION => [
+					'te-laat' => [
+						'severity' => 'warn',
+						'message' => 'Te laat',
+						'condition' => [
+							RelativeTimeCondition::KEY => [
+								'property' => 'createdAt',
+								RelativeTimeCondition::MORE_THAN => ['value' => 3, 'unit' => RelativeTimeCondition::UNIT_WORKING_HOURS],
+								'calendar' => 'gemeente-x',
+							],
+						],
+					],
+				],
+			]
+		);
+
+		return $schema;
+	}//end schemaCountingInWorkingHours()
+
+	/**
+	 * With the `$age` evaluation in the container the calendar is checked at
+	 * save, and an unresolvable one refuses the schema.
+	 *
+	 * @return void
+	 */
+	public function testTheCalendarIsCheckedWhenTheContainerResolvesTheEvaluation(): void {
+		$time = $this->createMock(RelativeTimeEvaluation::class);
+		$time->method('refusalAtSave')->willReturn('Unknown working calendar "gemeente-x".');
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('has')->with(RelativeTimeEvaluation::class)->willReturn(true);
+		$container->method('get')->with(RelativeTimeEvaluation::class)->willReturn($time);
+
+		$this->expectExceptionMessageMatches('/gemeente-x/');
+
+		$this->calendarCheck($container)->check($this->schemaCountingInWorkingHours(), new DiscardedAnnotations());
+	}//end testTheCalendarIsCheckedWhenTheContainerResolvesTheEvaluation()
+
+	/**
+	 * Without the evaluation the calendar check is skipped rather than failing:
+	 * a schema is not refused because a service could not be built.
+	 *
+	 * @return void
+	 */
+	public function testWithoutTheEvaluationTheCalendarCheckIsSkipped(): void {
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('has')->with(RelativeTimeEvaluation::class)->willReturn(false);
+		$container->expects($this->never())->method('get');
+
+		$this->calendarCheck($container)->check($this->schemaCountingInWorkingHours(), new DiscardedAnnotations());
+
+		$this->addToAssertionCount(1);
+	}//end testWithoutTheEvaluationTheCalendarCheckIsSkipped()
 
 	/**
 	 * Any other event is ignored without complaint.

@@ -845,7 +845,7 @@ export default {
 		 */
 		refusedInvalidFile() {
 			if (!this.selectedFile || !this.isValidFileType) {
-				this.error = 'Please select a valid file to import'
+				this.error = t('openregister', 'Please select a valid file to import')
 				return true
 			}
 			return false
@@ -871,7 +871,7 @@ export default {
 		 */
 		importFailed(error) {
 			console.error('ImportRegister: Import failed:', error)
-			this.error = error.message || 'Failed to import register'
+			this.error = error.message || t('openregister', 'Failed to import register')
 			this.loading = false
 		},
 

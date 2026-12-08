@@ -300,4 +300,19 @@ class ObjectMetricSourceTest extends TestCase {
 
 		$this->assertSame([['labels' => [], 'value' => 7]], $result[0]->samples);
 	}
+
+	public function testAMissingRegisterStillFailsAfterTheSchemaResolvesAndEmitsAnEmptySample(): void {
+		$this->registers->expects($this->once())->method('find')->with('weg', false, false)
+			->willThrowException(new DoesNotExistException('no such register'));
+		$this->schemas->expects($this->once())->method('find')->with('ticket', [], false, false)->willReturn($this->schemaWithId(5));
+		$this->objects->expects($this->never())->method('countSearchObjects');
+		$this->logger->expects($this->once())->method('warning')->with(
+			'[AppHost\\Metrics] objectCount "tickets" (app pipelinq) could not resolve register/schema: no such register',
+			$this->anything()
+		);
+
+		$result = $this->source->collect('pipelinq', new MetricDescriptor('tickets', 'gauge', 'objectCount', ['register' => 'weg', 'schema' => 'ticket']));
+
+		$this->assertSame([], $result[0]->samples);
+	}
 }

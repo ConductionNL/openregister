@@ -162,6 +162,11 @@
                 "type": "json",
                 "nullable": true
             },
+            "_not_supplied": {
+                "name": "_not_supplied",
+                "type": "json",
+                "nullable": true
+            },
             "_deleted": {
                 "name": "_deleted",
                 "type": "json",
@@ -367,6 +372,11 @@
             },
             "_quality": {
                 "name": "_quality",
+                "type": "json",
+                "nullable": true
+            },
+            "_not_supplied": {
+                "name": "_not_supplied",
                 "type": "json",
                 "nullable": true
             },
@@ -580,6 +590,11 @@
             },
             "_quality": {
                 "name": "_quality",
+                "type": "json",
+                "nullable": true
+            },
+            "_not_supplied": {
+                "name": "_not_supplied",
                 "type": "json",
                 "nullable": true
             },
@@ -810,6 +825,11 @@
             },
             "_quality": {
                 "name": "_quality",
+                "type": "json",
+                "nullable": true
+            },
+            "_not_supplied": {
+                "name": "_not_supplied",
                 "type": "json",
                 "nullable": true
             },
@@ -1057,6 +1077,11 @@
                 "type": "json",
                 "nullable": true
             },
+            "_not_supplied": {
+                "name": "_not_supplied",
+                "type": "json",
+                "nullable": true
+            },
             "_deleted": {
                 "name": "_deleted",
                 "type": "json",
@@ -1267,6 +1292,11 @@
             },
             "_quality": {
                 "name": "_quality",
+                "type": "json",
+                "nullable": true
+            },
+            "_not_supplied": {
+                "name": "_not_supplied",
                 "type": "json",
                 "nullable": true
             },
@@ -1481,6 +1511,11 @@
             },
             "_quality": {
                 "name": "_quality",
+                "type": "json",
+                "nullable": true
+            },
+            "_not_supplied": {
+                "name": "_not_supplied",
                 "type": "json",
                 "nullable": true
             },
@@ -1710,6 +1745,11 @@
                 "type": "json",
                 "nullable": true
             },
+            "_not_supplied": {
+                "name": "_not_supplied",
+                "type": "json",
+                "nullable": true
+            },
             "_deleted": {
                 "name": "_deleted",
                 "type": "json",
@@ -1936,6 +1976,11 @@
             },
             "_quality": {
                 "name": "_quality",
+                "type": "json",
+                "nullable": true
+            },
+            "_not_supplied": {
+                "name": "_not_supplied",
                 "type": "json",
                 "nullable": true
             },
@@ -2194,6 +2239,11 @@
                 "type": "json",
                 "nullable": true
             },
+            "_not_supplied": {
+                "name": "_not_supplied",
+                "type": "json",
+                "nullable": true
+            },
             "_deleted": {
                 "name": "_deleted",
                 "type": "json",
@@ -2436,6 +2486,11 @@
             },
             "_quality": {
                 "name": "_quality",
+                "type": "json",
+                "nullable": true
+            },
+            "_not_supplied": {
+                "name": "_not_supplied",
                 "type": "json",
                 "nullable": true
             },

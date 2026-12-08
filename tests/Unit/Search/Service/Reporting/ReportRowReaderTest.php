@@ -16,6 +16,7 @@ use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
+use OCA\OpenRegister\Search\Service\Reporting\ReportRowFields;
 use OCA\OpenRegister\Search\Service\Reporting\ReportRowReader;
 use OCA\OpenRegister\Service\Object\PermissionHandler;
 use OCA\OpenRegister\Service\ObjectService;
@@ -190,11 +191,11 @@ class ReportRowReaderTest extends TestCase {
 
 	public function testValueOfReadsAPropertyOrAMetadataColumn(): void {
 		$row = ['status' => 'open', '_created' => 'own field', '@self' => ['created' => '2026-01-01', 'owner' => 'ann']];
-		$this->assertSame('open', ReportRowReader::valueOf($row, 'status'));
-		$this->assertSame('2026-01-01', ReportRowReader::valueOf($row, '_created'));
-		$this->assertSame('ann', ReportRowReader::valueOf($row, '@self.owner'));
-		$this->assertNull(ReportRowReader::valueOf($row, 'missing'));
-		$this->assertNull(ReportRowReader::valueOf($row, '_updated'));
-		$this->assertNull(ReportRowReader::valueOf(['status' => 'x'], '@self.owner'));
+		$this->assertSame('open', ReportRowFields::valueOf($row, 'status'));
+		$this->assertSame('2026-01-01', ReportRowFields::valueOf($row, '_created'));
+		$this->assertSame('ann', ReportRowFields::valueOf($row, '@self.owner'));
+		$this->assertNull(ReportRowFields::valueOf($row, 'missing'));
+		$this->assertNull(ReportRowFields::valueOf($row, '_updated'));
+		$this->assertNull(ReportRowFields::valueOf(['status' => 'x'], '@self.owner'));
 	}//end testValueOfReadsAPropertyOrAMetadataColumn()
 }//end class

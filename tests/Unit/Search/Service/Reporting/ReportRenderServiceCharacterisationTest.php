@@ -215,4 +215,30 @@ class ReportRenderServiceCharacterisationTest extends TestCase {
 		$this->expectExceptionMessage('Unsupported render format "docx"');
 		$this->service()->renderContent(new \OCA\OpenRegister\Search\Service\Reporting\ReportContent(['titel' => 'x', 'widgets' => []], []), 'docx');
 	}//end testPreResolvedContentInAnUnsupportedFormatIsRefused()
+
+	public function testAStoredDashboardObjectRendersItsPayload(): void {
+		$stored = new \OCA\OpenRegister\Db\ObjectEntity();
+		$stored->setObject(['titel' => 'Opgeslagen', 'widgets' => []]);
+
+		$rendered = $this->service()->render($stored, 'csv');
+
+		$this->assertMatchesRegularExpression('/^opgeslagen_\d{4}-\d{2}-\d{2}_\d{6}\.csv$/', $rendered['filename']);
+	}//end testAStoredDashboardObjectRendersItsPayload()
+
+	public function testAStoredObjectWithoutAPayloadOrAValueThatIsNoDashboardIsRefused(): void {
+		foreach ([new \OCA\OpenRegister\Db\ObjectEntity(), 'not a dashboard'] as $dashboard) {
+			try {
+				$this->service()->render($dashboard, 'csv');
+				$this->fail('expected a refusal');
+			} catch (\InvalidArgumentException $e) {
+				$this->addToAssertionCount(1);
+			}
+		}
+	}//end testAStoredObjectWithoutAPayloadOrAValueThatIsNoDashboardIsRefused()
+
+	public function testATitleOfOnlyPunctuationIsNamedDashboard(): void {
+		$rendered = $this->service()->render(['titel' => '!!! ???', 'widgets' => []], 'csv');
+
+		$this->assertMatchesRegularExpression('/^dashboard_\d{4}-\d{2}-\d{2}_\d{6}\.csv$/', $rendered['filename']);
+	}//end testATitleOfOnlyPunctuationIsNamedDashboard()
 }//end class

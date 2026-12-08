@@ -232,4 +232,34 @@ class SeedVocabularyRegisterTest extends TestCase {
 
 		return $map;
 	}//end firstPrefLabel()
+
+	/**
+	 * A dictionary scheme that cannot be ensured is named in a warning and the next one is still ensured;
+	 * a newly created one is reported.
+	 *
+	 * @return void
+	 */
+	public function testAFailingDictionarySchemeIsNamedAndTheNextIsStillEnsured(): void {
+		$synonyms  = 'https://openregister.app/vocabularies/search-synonyms';
+		$stopwords = 'https://openregister.app/vocabularies/search-stopwords';
+		$this->vocabularyImportService->method('importJsonLd')->willReturn(['scheme' => 'https://example.org/scheme', 'created' => 0, 'updated' => 0, 'unchanged' => 0, 'deprecated' => 0]);
+		$this->vocabularyImportService->expects($this->exactly(2))->method('ensureScheme')->willReturnOnConsecutiveCalls(
+			$this->throwException(new \RuntimeException('schema missing')),
+			['status' => 'created', 'scheme' => $stopwords]
+		);
+
+		$warnings = [];
+		$info     = [];
+		$this->output->method('warning')->willReturnCallback(function (string $message) use (&$warnings): void {
+			$warnings[] = $message;
+		});
+		$this->output->method('info')->willReturnCallback(function (string $message) use (&$info): void {
+			$info[] = $message;
+		});
+
+		$this->repairStep->run($this->output);
+
+		$this->assertContains('Search dictionary scheme skipped (' . $synonyms . '): schema missing', $warnings);
+		$this->assertContains('Created empty search dictionary scheme ' . $stopwords, $info);
+	}//end testAFailingDictionarySchemeIsNamedAndTheNextIsStillEnsured()
 }//end class

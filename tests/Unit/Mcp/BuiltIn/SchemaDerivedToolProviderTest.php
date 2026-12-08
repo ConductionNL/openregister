@@ -531,6 +531,33 @@ class SchemaDerivedToolProviderTest extends TestCase {
 
 	}//end testUpdateStripsIdFromPayloadAndPassesUuid()
 
+	public function testUpdateMergesTheGivenPropertiesOverTheStoredObject(): void {
+		$entry = $this->enabledLeadEntry();
+		$provider = $this->provider([$entry]);
+
+		// The inputSchema requires only `id`: a call that names one property
+		// must keep the rest, or the save fails on every required property.
+		$this->objectService->expects($this->once())
+			->method('findSilent')
+			->with('uuid-4')
+			->willReturn($this->mockObject(['name' => 'Kept', 'status' => 'open']));
+
+		$captured = null;
+		$this->objectService->expects($this->once())
+			->method('saveObject')
+			->willReturnCallback(function (array|ObjectEntity $object, ObjectSaveOptions $options = new ObjectSaveOptions(), bool $_rbac = true, bool $_multitenancy = true) use (&$captured) {
+				$captured = [$object, $options->uuid];
+				return $this->mockObject(['id' => 'uuid-4', 'name' => 'Kept', 'status' => 'won']);
+			});
+
+		$provider->invokeTool('pipelinq.lead.update', ['id' => 'uuid-4', 'status' => 'won']);
+
+		$this->assertSame('Kept', $captured[0]['name']);
+		$this->assertSame('won', $captured[0]['status']);
+		$this->assertSame('uuid-4', $captured[1]);
+
+	}//end testUpdateMergesTheGivenPropertiesOverTheStoredObject()
+
 	// ── invokeTool: delete + RBAC ────────────────────────────────────
 
 	public function testDeleteCallsDeleteObjectAndReturnsConfirmation(): void {
@@ -712,5 +739,96 @@ class SchemaDerivedToolProviderTest extends TestCase {
 			)
 		);
 	}//end testDerivedToolPayloadStaysWithinBudget()
+
+	// ── search: the ambient register/schema context ─────────────────
+
+	/**
+	 * A schema that came with its register anchors BOTH on ObjectService,
+	 * and before the read: the read runs against the context set here.
+	 */
+	public function testSearchAnchorsTheSchemasRegisterBeforeReading(): void {
+		$entry = $this->enabledLeadEntry();
+		$register = new Register();
+		$register->setId(7);
+		$entry['register'] = $register;
+		$provider = $this->provider([$entry]);
+
+		$calls = [];
+		$this->objectService->expects($this->once())->method('setRegister')
+			->with($this->identicalTo($register))
+			->willReturnCallback(function () use (&$calls) {
+				$calls[] = 'setRegister';
+				return $this->objectService;
+			});
+		$this->objectService->expects($this->once())->method('setSchema')
+			->with($this->identicalTo($entry['schema']))
+			->willReturnCallback(function () use (&$calls) {
+				$calls[] = 'setSchema';
+				return $this->objectService;
+			});
+		$this->objectService->method('findAll')->willReturnCallback(function () use (&$calls) {
+			$calls[] = 'findAll';
+			return [];
+		});
+		$this->objectService->method('count')->willReturn(0);
+
+		$provider->invokeTool('pipelinq.lead.search', []);
+
+		$this->assertSame(['setRegister', 'setSchema', 'findAll'], $calls);
+
+	}//end testSearchAnchorsTheSchemasRegisterBeforeReading()
+
+	/**
+	 * Without a register only the schema is anchored; the register context
+	 * is left as ObjectService resolves it.
+	 */
+	public function testSearchWithoutARegisterAnchorsTheSchemaOnly(): void {
+		$entry = $this->enabledLeadEntry();
+		$provider = $this->provider([$entry]);
+
+		$this->objectService->expects($this->never())->method('setRegister');
+		$this->objectService->expects($this->once())->method('setSchema')->with($this->identicalTo($entry['schema']));
+		$this->objectService->method('findAll')->willReturn([]);
+		$this->objectService->method('count')->willReturn(0);
+
+		$provider->invokeTool('pipelinq.lead.search', []);
+
+	}//end testSearchWithoutARegisterAnchorsTheSchemaOnly()
+
+	/**
+	 * A `filters` declaration that is not a list (a bare property name)
+	 * declares no filter: the input schema offers none, rather than
+	 * guessing that the string meant one property.
+	 */
+	public function testAFiltersDeclarationThatIsNotAListOffersNoFilter(): void {
+		$schema = $this->mockSchema(
+			id: 1,
+			slug: 'lead',
+			mcpBlock: [
+				'enabled' => true,
+				'tools' => ['search' => ['filters' => 'status']],
+			]
+		);
+		$provider = $this->provider([['schema' => $schema, 'register' => null]]);
+
+		$filters = $provider->getTools()[0]['inputSchema']['properties']['filters'];
+
+		$this->assertSame([], $filters['properties']);
+		$this->assertFalse($filters['additionalProperties']);
+
+	}//end testAFiltersDeclarationThatIsNotAListOffersNoFilter()
+
+	/**
+	 * An `x-openregister-mcp` annotation that is not an object (a bare
+	 * `true`) enables nothing: only the object form opts a schema in.
+	 */
+	public function testAnAnnotationThatIsNotAnObjectEmitsNothing(): void {
+		$schema = $this->mockSchema(id: 1, slug: 'lead', mcpBlock: null);
+		$schema->setConfiguration(['x-openregister-mcp' => true]);
+		$provider = $this->provider([['schema' => $schema, 'register' => null]]);
+
+		$this->assertSame([], $provider->getTools());
+
+	}//end testAnAnnotationThatIsNotAnObjectEmitsNothing()
 
 }//end class

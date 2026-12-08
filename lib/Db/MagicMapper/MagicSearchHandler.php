@@ -65,6 +65,7 @@ use OCA\OpenRegister\Kernel\Contracts\PropertySearchProfileInterface;
 use OCA\OpenRegister\Service\DateTimeNormalizerInterface;
 use OCA\OpenRegister\Service\OrganisationContext;
 use OCA\OpenRegister\Service\Search\TextSearchConfiguration;
+use OCA\OpenRegister\Service\Search\TextSearchSql;
 use OCA\OpenRegister\Service\Object\DraftListLens;
 use OCA\OpenRegister\Service\Object\PreservedListLens;
 use OCA\OpenRegister\Service\Object\PreservedListing;
@@ -2286,8 +2287,6 @@ class MagicSearchHandler {
 	 *
 	 * @return array<int, string> The conditions; none when the scope does not stem.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) TextSearchConfiguration writes the expressions the GIN index uses.
-	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private function stemmedLeafConditions(SearchLeaf $leaf): array {
@@ -2296,11 +2295,11 @@ class MagicSearchHandler {
 			return [];
 		}
 
-		$query      = TextSearchConfiguration::query(config: $config, quotedTerm: $leaf->quote(value: $leaf->literal));
-		$conditions = [TextSearchConfiguration::metadataVector(config: $config) . ' @@ ' . $query];
+		$query      = TextSearchSql::query(config: $config, quotedTerm: $leaf->quote(value: $leaf->literal));
+		$conditions = [TextSearchSql::metadataVector(config: $config) . ' @@ ' . $query];
 		foreach (array_keys($this->searchableProperties(scope: $leaf->scope)) as $propName) {
 			$column       = $this->searchColumn(scope: $leaf->scope, propName: $propName);
-			$conditions[] = TextSearchConfiguration::vector(config: $config, column: $column) . ' @@ ' . $query;
+			$conditions[] = TextSearchSql::vector(config: $config, column: $column) . ' @@ ' . $query;
 		}
 
 		return $conditions;
@@ -2378,8 +2377,10 @@ class MagicSearchHandler {
 			$quotedCol = $this->searchColumn(scope: $leaf->scope, propName: $propName);
 			$matchType = $this->searchProfile()->matchTypeFor(property: $propDef);
 			// The similarity() function is pg_trgm's: without the extension a fuzzy property keeps the substring match.
+			// It takes text, and an object or array property is a jsonb column, so the column is cast on both
+			// paths as columnMatch() does; otherwise openregister_fold(jsonb) fails the whole schema chunk.
 			if ($matchType === PropertySearchProfileInterface::MATCH_FUZZY && $leaf->scope->isPostgres === true && $this->hasPgTrgmExtension() === true) {
-				$conditions[] = $leaf->similarity(plain: $quotedCol, text: "{$quotedCol}::text");
+				$conditions[] = $leaf->similarity(plain: "{$quotedCol}::text", text: "{$quotedCol}::text");
 				continue;
 			}
 
@@ -5638,6 +5639,7 @@ class MagicSearchHandler {
 		$qb         = $run->qb();
 		$predicates = [];
 		foreach ($run->scope->schema->getProperties() ?? [] as $field => $propertyConfig) {
+			$propertyConfig = self::withPartyAddressMatch(schema: $run->scope->schema, field: (string)$field, property: $propertyConfig);
 			if (is_array($propertyConfig) === true && $this->isListSearchable(property: $propertyConfig) === true) {
 				$predicates[] = $qb->createFunction($this->listSearchPredicate(run: $run, field: (string)$field, property: $propertyConfig, pattern: $pattern));
 				continue;
@@ -5663,6 +5665,31 @@ class MagicSearchHandler {
 
 		return $predicates;
 	}//end propertySearchPredicates()
+
+	/**
+	 * A party schema's address list, read as a declared full-text list when it declares no
+	 * match type itself: inbound mail resolves a party by searching its addresses, so the
+	 * party declaration already says that list is searched. Every other property as given.
+	 *
+	 * @param Schema $schema   The schema searched.
+	 * @param string $field    The property name.
+	 * @param mixed  $property The property definition.
+	 *
+	 * @return mixed The definition the free-text scan reads.
+	 *
+	 * @spec openspec/specs/party-model/spec.md#requirement-a-party-without-an-account-carries-its-own-fields-and-is-reachable-req-prm-002
+	 */
+	private static function withPartyAddressMatch(Schema $schema, string $field, mixed $property): mixed {
+		if (is_array($property) === false
+			|| self::isListProperty(property: $property) === false
+			|| array_key_exists('matchType', $property) === true
+			|| ($schema->getPartyAnnotation()['addressesProperty'] ?? null) !== $field
+		) {
+			return $property;
+		}
+
+		return $property + ['matchType' => PropertySearchProfileInterface::MATCH_FULLTEXT];
+	}//end withPartyAddressMatch()
 
 	/**
 	 * Whether the plain free-text scan reads a list property: only when it declares an
@@ -5842,8 +5869,6 @@ class MagicSearchHandler {
 	 *
 	 * @return list<string|\Stringable> The predicates; none when the scope does not stem.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) TextSearchConfiguration writes the expressions the GIN index uses.
-	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private function stemmedSearchPredicates(SearchTermRun $run, IParameter|string $termParam): array {
@@ -5853,15 +5878,15 @@ class MagicSearchHandler {
 		}
 
 		$qb         = $run->qb();
-		$query      = TextSearchConfiguration::query(config: $config, quotedTerm: (string)$termParam);
-		$predicates = [$qb->createFunction(TextSearchConfiguration::metadataVector(config: $config, prefix: 't.') . ' @@ ' . $query)];
+		$query      = TextSearchSql::query(config: $config, quotedTerm: (string)$termParam);
+		$predicates = [$qb->createFunction(TextSearchSql::metadataVector(config: $config, prefix: 't.') . ' @@ ' . $query)];
 		foreach ($run->scope->schema->getProperties() ?? [] as $field => $propertyConfig) {
 			if ($this->isSubstringSearchable(propertyConfig: $propertyConfig) === false) {
 				continue;
 			}
 
 			$quotedCol    = $this->quoteIdentifier(name: $this->sanitizeColumnName(name: $field), isPostgres: true);
-			$predicates[] = $qb->createFunction(TextSearchConfiguration::vector(config: $config, column: "t.{$quotedCol}") . ' @@ ' . $query);
+			$predicates[] = $qb->createFunction(TextSearchSql::vector(config: $config, column: "t.{$quotedCol}") . ' @@ ' . $query);
 		}
 
 		return $predicates;

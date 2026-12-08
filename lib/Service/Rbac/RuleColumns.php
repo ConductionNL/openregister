@@ -45,7 +45,7 @@ class RuleColumns {
 		'_id', '_uuid', '_slug', '_uri', '_version', '_register', '_schema', '_owner', '_organisation',
 		'_application', '_folder', '_name', '_description', '_summary', '_image', '_size', '_schema_version',
 		'_created', '_updated', '_last_user_activity', '_expires', '_files', '_relations', '_locked',
-		'_authorization', '_validation', '_quality', '_deleted', '_archived', '_frozen', '_status', '_geo',
+		'_authorization', '_validation', '_quality', '_not_supplied', '_deleted', '_archived', '_frozen', '_status', '_geo',
 		'_retention', '_groups', '_tmlo',
 	];
 

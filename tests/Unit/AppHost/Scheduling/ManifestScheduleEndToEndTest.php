@@ -245,6 +245,26 @@ class ManifestScheduleEndToEndTest extends ManifestScheduleHarness {
 		$this->assertSame('0 3 * * *', $this->flow()->getCron());
 	}
 
+	public function testAVersionWhoseManifestTextIsUnreadablePublishesNoSchedule(): void {
+		$this->version = $this->object(['application' => 'app-1', 'manifest' => '{"schedules": [unclosed'], self::VERSION);
+		$after = $this->object(['slug' => 'crm', 'productionVersion' => self::VERSION], 'app-1');
+		$after->setOrganisation(self::ORGANISATION);
+
+		$this->listener->handle(new ObjectUpdatedEvent($after, $this->object(['slug' => 'crm'], 'app-1')));
+
+		$this->assertSame([], $this->flows);
+	}
+
+	public function testAVersionWhoseManifestIsJsonTextPublishesItsSchedules(): void {
+		$this->version = $this->object(['application' => 'app-1', 'manifest' => json_encode(['schedules' => [$this->schedule()]])], self::VERSION);
+		$after = $this->object(['slug' => 'crm', 'productionVersion' => self::VERSION], 'app-1');
+		$after->setOrganisation(self::ORGANISATION);
+
+		$this->listener->handle(new ObjectUpdatedEvent($after, $this->object(['slug' => 'crm'], 'app-1')));
+
+		$this->assertSame('0 3 * * *', $this->flow()->getCron());
+	}
+
 	public function testASameNamedSchemaInAnotherRegisterIsNoPublish(): void {
 		$this->slugsAnswer = 'someone-elses-register';
 

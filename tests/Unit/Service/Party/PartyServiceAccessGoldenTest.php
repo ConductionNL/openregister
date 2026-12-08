@@ -210,7 +210,7 @@ class PartyServiceAccessGoldenTest extends TestCase {
 	}//end testTheTablesAreTriedInOrderThenTheInstance()
 
 	/**
-	 * A register lookup that fails drops every table, so the read goes instance-wide.
+	 * A register lookup that fails drops that schema's tables, so with none left the read goes instance-wide.
 	 *
 	 * @return void
 	 */
@@ -219,7 +219,7 @@ class PartyServiceAccessGoldenTest extends TestCase {
 		$service = $this->service(['p@' => $hit], [], new RuntimeException('x'), [$this->schema(7), $this->schema(8)]);
 
 		$this->assertSame($hit, $service->find('p'));
-		$this->assertSame(['registers:7', 'find:p@:'], $this->calls);
+		$this->assertSame(['registers:7', 'registers:8', 'find:p@:'], $this->calls);
 	}//end testAFailingRegisterLookupFallsBackToTheInstance()
 
 	/**

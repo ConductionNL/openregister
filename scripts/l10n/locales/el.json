@@ -19,7 +19,6 @@
 		"ID: {id}": "Technical acronym or identifier used as-is in Greek technical writing (as in the reviewed cs/sk/hr bundles).",
 		"myapp": "Example or placeholder value shown inside an input (URL, key prefix, header or YAML sample); not prose, identical in every bundle. Candidate for unwrapping from t() (CLAUDE.md), kept until that commit lands.",
 		"objectType: object\naction: created": "Example or placeholder value shown inside an input (URL, key prefix, header or YAML sample); not prose, identical in every bundle. Candidate for unwrapping from t() (CLAUDE.md), kept until that commit lands.",
-		"objectType: object\\naction: created": "Example or placeholder value shown inside an input (URL, key prefix, header or YAML sample); not prose, identical in every bundle. Candidate for unwrapping from t() (CLAUDE.md), kept until that commit lands.",
 		"OpenCorporates": "Product or service name; never translated in Greek.",
 		"OpenDocument (.ods)": "File-format name with its extension; product names, unchanged in every locale.",
 		"OpenRegister": "Product or service name; never translated in Greek.",
@@ -34,7 +33,6 @@
 		"UUID:": "Technical acronym or identifier used as-is in Greek technical writing (as in the reviewed cs/sk/hr bundles).",
 		"Webhook": "Technical acronym or identifier used as-is in Greek technical writing (as in the reviewed cs/sk/hr bundles).",
 		"X-Custom-Header: value\nAuthorization: Bearer token": "Example or placeholder value shown inside an input (URL, key prefix, header or YAML sample); not prose, identical in every bundle. Candidate for unwrapping from t() (CLAUDE.md), kept until that commit lands.",
-		"X-Custom-Header: value\\nAuthorization: Bearer token": "Example or placeholder value shown inside an input (URL, key prefix, header or YAML sample); not prose, identical in every bundle. Candidate for unwrapping from t() (CLAUDE.md), kept until that commit lands.",
 		"{property} - {other}": "Placeholders and a separator only; nothing to translate.",
 		"Email": "`Email` is written in Latin script in Greek UIs (Nextcloud core el uses it as-is).",
 		"Emails": "`Emails` is written in Latin script in Greek UIs, as `Email`.",
@@ -122,6 +120,8 @@
 		"Group quota": "TITLE-CASE: the English key went to sentence case in #13530 (fleet rule: no Title Case in user-facing text); this value still mirrored the old Title Case. Words after the first lowercased, proper nouns, acronyms and terms capitalised in the key kept. Wording unchanged. or-x12 7 Dec 2026.",
 		"Hide filters": "TITLE-CASE: the English key went to sentence case in #13530 (fleet rule: no Title Case in user-facing text); this value still mirrored the old Title Case. Words after the first lowercased, proper nouns, acronyms and terms capitalised in the key kept. Wording unchanged. or-x12 7 Dec 2026.",
 		"High confidence": "TITLE-CASE: the English key went to sentence case in #13530 (fleet rule: no Title Case in user-facing text); this value still mirrored the old Title Case. Words after the first lowercased, proper nouns, acronyms and terms capitalised in the key kept. Wording unchanged. or-x12 7 Dec 2026.",
-		"User agent statistics": "TITLE-CASE: the English key went to sentence case in #13530 (fleet rule: no Title Case in user-facing text); this value still mirrored the old Title Case. Words after the first lowercased, proper nouns, acronyms and terms capitalised in the key kept. Wording unchanged. or-x12 7 Dec 2026."
+		"User agent statistics": "TITLE-CASE: the English key went to sentence case in #13530 (fleet rule: no Title Case in user-facing text); this value still mirrored the old Title Case. Words after the first lowercased, proper nouns, acronyms and terms capitalised in the key kept. Wording unchanged. or-x12 7 Dec 2026.",
+		"An error occurred while deleting the object": "CASING — capitalised common noun ('του Αντικειμένου'); Greek UI text is sentence case.",
+		"Delete objects": "CASING — Title Case leftover ('Διαγραφή Αντικειμένων'); Greek UI text is sentence case."
 	}
 }

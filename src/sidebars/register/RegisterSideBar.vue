@@ -14,7 +14,7 @@ import {
 		v-model="activeTab"
 		:name="register.title"
 		:subtitle="register.description"
-		subname="Register Details"
+		:subname="t('openregister', 'Register details')"
 		:open="navigationStore.sidebarState.register"
 		@update:open="
 			(e) => {

@@ -136,4 +136,24 @@ class TranslationProjectionListenerTest extends TestCase {
 
 		$this->makeListener()->handle(new ObjectCreatedEvent($object));
 	}
+
+	public function testASchemaLessObjectProjectsInlineWithoutASchemaLookup(): void {
+		$object = new ObjectEntity();
+		$object->setUuid('obj-2');
+		$this->deferral->method('isDeferralEnabled')->willReturn(true);
+
+		$this->schemaMapper->expects($this->never())->method('find');
+		$this->projection->expects($this->once())->method('project')->with($object);
+		$this->deferral->expects($this->never())->method('defer');
+
+		$this->makeListener()->handle(new ObjectCreatedEvent($object));
+	}
+
+	public function testAnotherEventNeitherProjectsNorPurges(): void {
+		$this->projection->expects($this->never())->method('project');
+		$this->projection->expects($this->never())->method('purge');
+		$this->deferral->expects($this->never())->method('defer');
+
+		$this->makeListener()->handle(new \OCP\EventDispatcher\Event());
+	}
 }

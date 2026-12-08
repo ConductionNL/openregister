@@ -125,4 +125,23 @@ class UnversionedPathDeprecationMiddlewareTest extends TestCase {
 		$this->assertSame('Fri, 01 Jan 2027 00:00:00 GMT', $headers['Sunset']);
 		$this->assertSame('@1794441600', $headers['Deprecation']);
 	}//end testAControllerSetSunsetIsKept()
+
+	/**
+	 * When the request URI does not carry the path info, the successor link has no front-controller prefix.
+	 *
+	 * @return void
+	 */
+	public function testAUriWithoutThePathLinksTheBareSuccessor(): void {
+		$request = $this->createMock(originalClassName: IRequest::class);
+		$request->method('getPathInfo')->willReturn('/apps/openregister/api/registers/1');
+		$request->method('getRequestUri')->willReturn('/rewritten/elsewhere');
+
+		$headers = (new UnversionedPathDeprecationMiddleware(request: $request))->afterController(
+			controller: $this->createMock(originalClassName: Controller::class),
+			methodName: 'show',
+			response: new JSONResponse(data: ['ok' => true])
+		)->getHeaders();
+
+		$this->assertSame(expected: '</apps/openregister/api/v1/registers/1>; rel="successor-version"', actual: $headers['Link']);
+	}//end testAUriWithoutThePathLinksTheBareSuccessor()
 }//end class

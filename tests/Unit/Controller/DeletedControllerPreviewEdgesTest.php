@@ -63,6 +63,9 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Exception\RuleRefusedException
  * @uses \OCA\OpenRegister\Service\Rbac\CallerContext
  * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Controller\Support\DeletedAccess
+ * @uses \OCA\OpenRegister\Controller\Support\DeletedStore
+ * @uses \OCA\OpenRegister\Db\AuditTrail\ActionLookupOptions
  */
 class DeletedControllerPreviewEdgesTest extends TestCase {
 

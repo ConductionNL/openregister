@@ -100,6 +100,25 @@ class DocumentStoreMoveCommandTest extends TestCase {
 		$this->assertStringContainsString('does not exist', $third->getDisplay());
 	}//end testARerunContinuesWhereItStopped()
 
+	/**
+	 * `--register` with a numeric id moves that register, and a move without earlier versions names each file that lost them.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/unit-test-coverage/tasks.md
+	 */
+	public function testANumericRegisterIdMovesThatRegisterAndPrintsItsNotes(): void {
+		$this->keepsVersions       = false;
+		$this->versionsByFile[102] = [self::version(time: 1700000000, bytes: 'v1')];
+		$this->objects->method('rewrite')->willReturn(1);
+
+		$tester = $this->runCommand(['--to' => 'New store', '--register' => '5', '--without-earlier-versions' => true]);
+
+		$this->assertSame(Command::SUCCESS, $tester->getStatusCode(), $tester->getDisplay());
+		$this->assertStringContainsString('Register 5 (Woo): switched;', $tester->getDisplay());
+		$this->assertMatchesRegularExpression('/  note: .+: moved without its 1 earlier versions\./', $tester->getDisplay());
+	}//end testANumericRegisterIdMovesThatRegisterAndPrintsItsNotes()
+
 	public function testARefusedRegisterExitsOne(): void {
 		$this->sharesByNode = [$this->linkShare(nodeId: 103, token: 'tok', password: 'hashed')];
 
@@ -126,6 +145,33 @@ class DocumentStoreMoveCommandTest extends TestCase {
 		$this->assertStringContainsString('Nothing deleted: 1 items in "Old" have no verified copy:', $tester->getDisplay());
 		$this->assertStringContainsString('  /openregister/files/Open Registers/stray.txt', $tester->getDisplay());
 	}//end testPurgeNamesWhatStopsIt()
+
+	public function testWithoutATargetNothingMoves(): void {
+		$tester = $this->runCommand([]);
+
+		$this->assertSame(Command::FAILURE, $tester->getStatusCode());
+		$this->assertStringContainsString('Pass --to with the target folder, or --purge-source.', $tester->getDisplay());
+		$this->assertSame([], $this->rows);
+		$this->assertArrayNotHasKey(DocumentStore::ROOT_KEY, $this->config);
+	}//end testWithoutATargetNothingMoves()
+
+	public function testPurgeWithoutAnOldTreeSaysSo(): void {
+		$tester = $this->runCommand(['--purge-source' => true]);
+
+		$this->assertSame(Command::SUCCESS, $tester->getStatusCode());
+		$this->assertStringContainsString('There is no old document tree to purge.', $tester->getDisplay());
+	}//end testPurgeWithoutAnOldTreeSaysSo()
+
+	public function testPurgeDeletesAFullyCopiedOldTree(): void {
+		$this->runCommand(['--to' => 'New store']);
+		$this->state[2]['name'] = 'Old';
+		$this->config[DocumentStoreMove::MOVED_FROM_KEY] = 'Old';
+
+		$tester = $this->runCommand(['--purge-source' => true]);
+
+		$this->assertSame(Command::SUCCESS, $tester->getStatusCode());
+		$this->assertStringContainsString('Deleted the old document tree "Old".', $tester->getDisplay());
+	}//end testPurgeDeletesAFullyCopiedOldTree()
 
 	public function testABadRegisterIdMovesNothing(): void {
 		$tester = $this->runCommand(['--to' => 'New store', '--register' => 'woo']);

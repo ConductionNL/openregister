@@ -32,6 +32,7 @@ import type { APIRequestContext } from '@playwright/test'
 
 import { expect, request as playwrightRequest, test } from '@playwright/test'
 import * as path from 'path'
+import { resolveBaseUrl } from '../base-url.ts'
 
 const STORAGE_STATE = path.resolve(__dirname, '..', '.auth', 'admin.json')
 const ADMIN_ROUTE = '/index.php/settings/admin/openregister#flows'
@@ -120,7 +121,8 @@ test.describe('service-hours-admin', () => {
 		await windows.nth(1).locator('input[type="time"]').nth(0).fill('13:30')
 		await windows.nth(1).locator('input[type="time"]').nth(1).fill('17:00')
 
-		await form.locator('[data-testid="working-calendar-save"]').click()
+		// Save sits in the dialog's action bar, outside the form body.
+		await page.locator('[data-testid="working-calendar-save"]').click()
 		await expect(form).toBeHidden({ timeout: 30_000 })
 
 		// 🔴 THE READ-BACK IS THE ASSERTION. A form that closes is not a form
@@ -196,13 +198,20 @@ test.describe('service-hours-admin', () => {
 		// The least privileged principal that should be refused. Signed in,
 		// but not an administrator: the calendar decides statutory deadlines
 		// for the whole instance and the schema grants update to admin alone.
+		// The instance under test and the non-admin account the e2e seed creates
+		// (tests/e2e/ci/seed.sh). The credentials go in the Authorization header:
+		// a bare newContext() inherits the suite's admin header and admin session
+		// cookies from playwright.config.ts, and the session wins over any
+		// credentials, so this write used to be made as admin and succeed.
+		const user = process.env.NC_USER ?? 'e2e-owner'
+		const password = process.env.NC_USER_PASSWORD ?? 'E2e-Share-Pass-123'
 		const asUser = await playwrightRequest.newContext({
-			baseURL: process.env.NC_BASE_URL ?? 'http://localhost',
-			httpCredentials: {
-				username: process.env.NC_USER ?? 'user1',
-				password: process.env.NC_USER_PASSWORD ?? 'user1',
+			baseURL: resolveBaseUrl(),
+			storageState: { cookies: [], origins: [] },
+			extraHTTPHeaders: {
+				Authorization: `Basic ${Buffer.from(`${user}:${password}`).toString('base64')}`,
+				'OCS-APIRequest': 'true',
 			},
-			extraHTTPHeaders: { 'OCS-APIRequest': 'true' },
 		})
 
 		const resp = await asUser.post(OBJECTS, {

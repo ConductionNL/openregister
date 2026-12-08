@@ -55,6 +55,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Event\AbstractObjectEntityEvent
  * @uses \OCA\OpenRegister\Listener\LifecycleDeclaration
  * @uses \OCA\OpenRegister\Listener\Support\StateFieldVersion
+ * @uses \OCA\OpenRegister\Event\WriteVetoState
  */
 final class StateUrlAndIdentityObjectsTest extends TestCase {
 

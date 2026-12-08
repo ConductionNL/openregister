@@ -426,4 +426,39 @@ class ReportRenderJobBehaviourTest extends TestCase {
 
 		$this->runJob();
 	}
+
+	public function testADeliveryFolderPathTakenByAFileIsAFailureAndNothingIsWritten(): void {
+		$this->withDashboards([$this->dashboard($this->due(['channel' => 'files', 'filesFolder' => 'Exports/woo']))]);
+		$this->renderService->method('render')->willReturn(['filename' => 'r.xlsx', 'bytes' => 'B']);
+
+		$file = $this->createMock(File::class);
+		$file->expects($this->never())->method('putContent');
+		$userFolder = $this->createMock(Folder::class);
+		$userFolder->method('nodeExists')->willReturn(true);
+		$userFolder->method('get')->with('Exports/woo')->willReturn($file);
+		$userFolder->expects($this->never())->method('newFile');
+		$this->rootFolder->method('getUserFolder')->willReturn($userFolder);
+
+		$this->runJob();
+
+		$this->assertStringContainsString('Delivery folder Exports/woo is a file, not a folder.', json_encode($this->logged, JSON_UNESCAPED_SLASHES));
+	}
+
+	public function testAReportFileNameTakenByAFolderIsAFailureAndNothingIsOverwritten(): void {
+		$this->withDashboards([$this->dashboard($this->due(['channel' => 'files', 'filesFolder' => 'Exports/woo']))]);
+		$this->renderService->method('render')->willReturn(['filename' => 'r.xlsx', 'bytes' => 'B']);
+
+		$target = $this->createMock(Folder::class);
+		$target->method('nodeExists')->with('r.xlsx')->willReturn(true);
+		$target->method('get')->with('r.xlsx')->willReturn($this->createMock(Folder::class));
+		$target->expects($this->never())->method('newFile');
+		$userFolder = $this->createMock(Folder::class);
+		$userFolder->method('nodeExists')->willReturn(true);
+		$userFolder->method('get')->with('Exports/woo')->willReturn($target);
+		$this->rootFolder->method('getUserFolder')->willReturn($userFolder);
+
+		$this->runJob();
+
+		$this->assertStringContainsString('Report file r.xlsx is a folder, not a file.', json_encode($this->logged, JSON_UNESCAPED_SLASHES));
+	}
 }

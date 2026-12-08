@@ -313,7 +313,7 @@ class CircuitBreaker {
 
 		return [
 			'key' => $key,
-			'dependency' => DependencyUnavailableException::classOf(key: $key),
+			'dependency' => BreakerKeys::classOf(key: $key),
 			'state' => $state,
 			'calls' => $calls,
 			'failures' => $failures,

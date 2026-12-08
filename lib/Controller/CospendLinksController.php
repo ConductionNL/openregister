@@ -286,7 +286,9 @@ class CospendLinksController extends Controller {
 		return $this->whenCospendInstalled(
 			answer: fn (): JSONResponse => $this->onLinkedObject(
 				route: $this->routeOf(ref: $ref),
-				action: LinkedSourceActions::unlink(unlink: fn (string $uuid) => $this->cospendLinkService->unlink($uuid, (int)$entryId))
+				action: (new LinkedSourceActions(request: $this->request))->unlink(
+					unlink: fn (string $uuid) => $this->cospendLinkService->unlink($uuid, (int)$entryId)
+				)
 			)
 		);
 	}//end destroyFor()
@@ -307,7 +309,7 @@ class CospendLinksController extends Controller {
 	public function available(): JSONResponse {
 		return $this->whenCospendInstalled(
 			answer: fn (): JSONResponse => LinkedSourceResponses::listed(
-				items: $this->cospendLinkService->getAvailableProjects(LinkedSourceActions::search(request: $this->request))
+				items: $this->cospendLinkService->getAvailableProjects((new LinkedSourceActions(request: $this->request))->search())
 			)
 		);
 	}//end available()

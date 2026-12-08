@@ -222,7 +222,9 @@ class PollLinksController extends Controller {
 		return $this->whenPollsInstalled(
 			answer: fn (): JSONResponse => $this->onLinkedObject(
 				route: new ObjectLinkRoute(register: (string)$ref->register, schema: (string)$ref->schema, id: $ref->id),
-				action: LinkedSourceActions::unlink(unlink: fn (string $uuid) => $this->pollLinkService->unlinkPoll($uuid, (int)$pollId))
+				action: (new LinkedSourceActions(request: $this->request))->unlink(
+					unlink: fn (string $uuid) => $this->pollLinkService->unlinkPoll($uuid, (int)$pollId)
+				)
 			)
 		);
 	}//end destroyForObject()
@@ -243,7 +245,7 @@ class PollLinksController extends Controller {
 	public function available(): JSONResponse {
 		return $this->whenPollsInstalled(
 			answer: fn (): JSONResponse => LinkedSourceResponses::listed(
-				items: $this->pollLinkService->getAvailablePolls(LinkedSourceActions::search(request: $this->request))
+				items: $this->pollLinkService->getAvailablePolls((new LinkedSourceActions(request: $this->request))->search())
 			)
 		);
 	}//end available()

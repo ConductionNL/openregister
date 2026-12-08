@@ -86,8 +86,16 @@ class WebhookEventListenerTest extends TestCase {
 			->willReturn(false);
 		$service->expects($this->never())->method('dispatchEvent');
 
-		$object = $this->createMock(ObjectEntity::class);
-		$object->expects($this->never())->method('jsonSerialize');
+		$object = new class extends ObjectEntity {
+			/**
+			 * The serialized form this double stands for.
+			 *
+			 * @return array
+			 */
+			public function jsonSerialize(): array {
+				throw new \LogicException('an event without webhooks must not serialize the object');
+			}
+		};
 
 		$listener = new WebhookEventListener($service, $this->logger);
 		$listener->handle(new ObjectCreatedEvent($object));

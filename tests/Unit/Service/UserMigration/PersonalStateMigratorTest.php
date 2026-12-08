@@ -335,6 +335,77 @@ final class PersonalStateMigratorTest extends TestCase {
 	}//end testARefusedStoreIsReported()
 
 	/**
+	 * A watch the store refuses is reported with the store's reason.
+	 */
+	public function testARefusedWatchIsReported(): void {
+		$this->watchers->method('subscribe')->willThrowException(new RuntimeException('Duplicate key'));
+
+		$output = new BufferedOutput();
+		$this->migrator()->import(
+			$this->user(uid: 'carol'),
+			$this->source(files: [PersonalStateMigrator::WATCHES => [['objectUuid' => 'obj-1', 'register' => 'zaken', 'schema' => 'zaak']]]),
+			$output
+		);
+
+		$this->assertSame(
+			"OpenRegister: restored 0, not restored 1.\n"
+			. "Not restored: watch on object obj-1: it could not be stored: Duplicate key\n",
+			$output->fetch()
+		);
+	}//end testARefusedWatchIsReported()
+
+	/**
+	 * A restored view keeps its description; a view whose query names a register that is no scalar is reported.
+	 */
+	public function testAViewKeepsItsDescriptionAndANonScalarReferenceIsMissing(): void {
+		$inserted = [];
+		$this->views->expects($this->once())->method('insert')->willReturnCallback(
+			static function (View $view) use (&$inserted): View {
+				$inserted[] = $view;
+				return $view;
+			}
+		);
+
+		$output = new BufferedOutput();
+		$this->migrator()->import(
+			$this->user(uid: 'carol'),
+			$this->source(
+				files: [
+					PersonalStateMigrator::VIEWS => [
+						['name' => 'Mijn open zaken', 'description' => 'Alles wat op mij wacht', 'query' => ['registers' => ['zaken']]],
+						['name' => 'Kapot', 'description' => ['no' => 'text'], 'query' => ['registers' => [['zaken']]]],
+					],
+				]
+			),
+			$output
+		);
+
+		$this->assertSame('Alles wat op mij wacht', $inserted[0]->getDescription());
+		$this->assertSame(
+			"OpenRegister: restored 1, not restored 1.\n"
+			. "Not restored: view \"Kapot\": this instance has no register \n",
+			$output->fetch()
+		);
+	}//end testAViewKeepsItsDescriptionAndANonScalarReferenceIsMissing()
+
+	/**
+	 * A part of the export that holds no list restores nothing and reports nothing.
+	 */
+	public function testAPartThatHoldsNoListRestoresNothing(): void {
+		$this->views->expects($this->never())->method('insert');
+		$this->watchers->expects($this->never())->method('subscribe');
+
+		$output = new BufferedOutput();
+		$this->migrator()->import(
+			$this->user(uid: 'carol'),
+			$this->source(files: [PersonalStateMigrator::VIEWS => 'not a list', PersonalStateMigrator::WATCHES => 42]),
+			$output
+		);
+
+		$this->assertSame("OpenRegister: restored 0, not restored 0.\n", $output->fetch());
+	}//end testAPartThatHoldsNoListRestoresNothing()
+
+	/**
 	 * An export without this migrator's part restores nothing and says so.
 	 */
 	public function testAnExportWithoutOurPartRestoresNothing(): void {

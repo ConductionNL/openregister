@@ -26,6 +26,8 @@ use RuntimeException;
 
 /**
  * @covers \OCA\OpenRegister\Service\File\ObjectFilesArchive
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Files\Service\File\BulkDownloadArchive
  */
 final class ObjectFilesArchiveTest extends TestCase {
 
@@ -40,6 +42,23 @@ final class ObjectFilesArchiveTest extends TestCase {
 		$files->expects($this->once())->method('createObjectFilesZip')->with($object, 'x')->willReturn($zip);
 
 		$this->assertSame($zip, (new ObjectFilesArchive($files))->createZip($object, 'x'));
+	}
+
+	public function testTheZipHoldsPublishedFilesOnlyUnlessTheCallerSaysOtherwise(): void {
+		$object = new ObjectEntity();
+		$zip = ['path' => '/tmp/x.zip', 'filename' => 'x.zip', 'mimeType' => 'application/zip'];
+		$files = $this->createMock(FileService::class);
+		$files->expects($this->exactly(2))->method('createObjectFilesZip')
+			->willReturnCallback(static function (...$args) use (&$flags, $zip): array {
+				$flags[] = $args['publishedOnly'] ?? $args[2] ?? null;
+				return $zip;
+			});
+		$flags = [];
+
+		(new ObjectFilesArchive($files))->createZip($object, 'x');
+		(new ObjectFilesArchive($files))->createZip($object, 'x', false);
+
+		$this->assertSame([true, false], $flags);
 	}
 
 	public function testAFailingZipReachesTheCaller(): void {

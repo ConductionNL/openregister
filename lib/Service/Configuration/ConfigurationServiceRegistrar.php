@@ -40,6 +40,7 @@ use OCA\OpenRegister\Service\Configuration\ExportHandler as ConfigurationExportH
 use OCA\OpenRegister\Service\Configuration\ImportHandler as ConfigurationImportHandler;
 use OCA\OpenRegister\Service\Configuration\UploadHandler as ConfigurationUploadHandler;
 use OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationBundleService;
+use OCA\OpenRegister\Service\ConfigurationDeployment\SeedActionProviderRegistry;
 use OCA\OpenRegister\Service\ConfigurationDeployment\SettingsDomainMap;
 use OCA\OpenRegister\Service\ConfigurationDeployment\SettingsDraftGate;
 use OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationDraftService;
@@ -75,7 +76,6 @@ use OCA\OpenRegister\Service\TenantKeyService;
 use OCA\OpenRegister\Service\Translation\TranslationProviderInterface;
 use OCA\OpenRegister\Service\Translation\TranslationProviderResolver;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
-use OCP\IContainer;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
@@ -317,7 +317,10 @@ final class ConfigurationServiceRegistrar {
 				appConfig: $run->container->get('OCP\IAppConfig'),
 				importJobs: $importJobRecorder
 			),
-			schemaSteps: new SchemaImportSteps(shippedGuard: $shippedGuard, installer: $schemaInstaller),
+			// With the shape check: an imported schema without a `properties`
+			// map is refused before it is touched; without it a malformed schema
+			// is stored as is.
+			schemaSteps: SchemaImportSteps::checkingShape(shippedGuard: $shippedGuard, installer: $schemaInstaller),
 			logger: $run->logger,
 			appDataPath: $run->appDataPath,
 			objectService: $run->container->get(ObjectOperationsInterface::class)
@@ -531,13 +534,13 @@ final class ConfigurationServiceRegistrar {
 	/**
 	 * Build the ValidationOperationsHandler.
 	 *
-	 * @param IContainer $container The container; the ValidationOperationsHandler keeps it.
+	 * @param ContainerInterface $container The container; the ValidationOperationsHandler keeps it.
 	 *
 	 * @return ValidationOperationsHandler The handler.
 	 *
 	 * @spec openspec/archive/retrofit-b2b-crossrefs-2026-04-28/tasks.md
 	 */
-	private static function buildValidationOperationsHandler(IContainer $container): ValidationOperationsHandler {
+	private static function buildValidationOperationsHandler(ContainerInterface $container): ValidationOperationsHandler {
 		return new ValidationOperationsHandler(
 			validateHandler: null,
 			schemaMapper: $container->get(SchemaMapperInterface::class),
@@ -549,13 +552,13 @@ final class ConfigurationServiceRegistrar {
 	/**
 	 * Build the SettingsService from its settings handlers.
 	 *
-	 * @param IContainer $container The container; the SettingsService keeps it.
+	 * @param ContainerInterface $container The container; the SettingsService keeps it.
 	 *
 	 * @return SettingsService The service.
 	 *
 	 * @spec openspec/archive/retrofit-b2b-crossrefs-2026-04-28/tasks.md
 	 */
-	private static function buildSettingsService(IContainer $container): SettingsService {
+	private static function buildSettingsService(ContainerInterface $container): SettingsService {
 		return new SettingsService(
 			config: $container->get('OCP\IConfig'),
 			logger: $container->get('Psr\Log\LoggerInterface'),
@@ -826,7 +829,10 @@ final class ConfigurationServiceRegistrar {
 		return new ConfigurationSeedService(
 			drafts: $container->get(ConfigurationDraftService::class),
 			store: $container->get(ConfigurationValueStore::class),
-			settings: $container->get(SettingsService::class)
+			settings: $container->get(SettingsService::class),
+			// The leaf apps' seed providers; without it every provider-backed
+			// seed action answers "unknown provider".
+			providers: $container->get(SeedActionProviderRegistry::class)
 		);
 	}//end buildConfigurationSeedService()
 }//end class

@@ -32,6 +32,10 @@ test.use({ storageState: STORAGE_STATE })
 test.describe.configure({ mode: 'serial' })
 
 test.describe('records table', () => {
+	// Wide enough for the Tables page to render a table beside its open filter
+	// sidebar; at 1280px it falls back to stacked cards without a header row.
+	test.use({ viewport: { width: 1600, height: 1000 } })
+
 	test.setTimeout(180_000)
 
 	let admin: APIRequestContext

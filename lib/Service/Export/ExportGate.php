@@ -24,6 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Export;
 
+use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCP\AppFramework\Http\JSONResponse;
 use Throwable;
@@ -66,16 +67,23 @@ class ExportGate implements ExportGateInterface {
 	 * cannot be written must not turn a refusal into a 500, because a 500 and
 	 * a 403 are acted on very differently by whoever meets them.
 	 *
-	 * @param Schema|null $schema     The schema being exported.
-	 * @param string      $profile    What the audit entry calls this export.
-	 * @param int|null    $registerId The register, for the audit entry.
+	 * A named object lets a row grant (a rule with a `match` condition) be
+	 * evaluated against that object, so a project manager whose read grant is
+	 * "managers contains me" may export their own project. Without an object
+	 * such a grant cannot be decided and refuses, as before.
+	 *
+	 * @param Schema|null       $schema     The schema being exported.
+	 * @param string            $profile    What the audit entry calls this export.
+	 * @param int|null          $registerId The register, for the audit entry.
+	 * @param ObjectEntity|null $object     The one object the export is about, when there is one.
 	 *
 	 * @return JSONResponse|null The refusal, or null when the export may run.
 	 *
 	 * @spec openspec/specs/authorization-rbac/spec.md#requirement-export-is-its-own-permission-verb-req-exp-001
+	 * @spec openspec/changes/archive/2026-12-07-export-row-grants-for-a-named-object/specs/authorization-rbac/spec.md
 	 */
-	public function refusalFor(?Schema $schema, string $profile, ?int $registerId = null): ?JSONResponse {
-		$refusal = $this->rights->refusalFor(schema: $schema);
+	public function refusalFor(?Schema $schema, string $profile, ?int $registerId = null, ?ObjectEntity $object = null): ?JSONResponse {
+		$refusal = $this->rights->refusalFor(schema: $schema, object: $object);
 
 		if ($refusal === null) {
 			return null;
@@ -83,7 +91,7 @@ class ExportGate implements ExportGateInterface {
 
 		$this->recordWithoutFailing(
 			refusal: new ExportRefusal(profile: $profile, rule: $refusal->getRule(), reason: $refusal->getMessage()),
-			scope: new ExportScope(register: $registerId, schema: $schema?->getId(), actorId: null)
+			scope: new ExportScope(register: $registerId, schema: $schema?->getId(), actorId: null, object: $object?->getUuid())
 		);
 
 		return new JSONResponse(data: $refusal->toResponseBody(), statusCode: $refusal->getStatusCode());
