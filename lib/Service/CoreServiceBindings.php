@@ -400,6 +400,7 @@ final class CoreServiceBindings {
 		RequestLanguagesInterface::class => LanguageService::class,
 		TranslationCompletenessInterface::class => TranslationStatusService::class,
 		TranslationCompletenessBatchInterface::class => TranslationStatusService::class,
+		\OCA\OpenRegister\Kernel\Contracts\SchemaConfigurationCheckInterface::class => \OCA\OpenRegister\Db\Schema\ConfigurationCheck::class,
 		EntityEventsInterface::class => EntityEventPublisher::class,
 		ObjectMergerInterface::class => MergeService::class,
 		ObjectNameCacheInterface::class => CacheHandler::class,

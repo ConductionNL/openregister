@@ -23,6 +23,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
+use OCA\OpenRegister\Tests\Support\CheckedSchema;
 use OCA\OpenRegister\Kernel\Contracts\Value\GrantActor;
 use OCA\OpenRegister\Kernel\Contracts\Value\GrantObject;
 use OCA\OpenRegister\Kernel\Contracts\Value\GrantQuery;
@@ -37,7 +38,7 @@ use OCA\OpenRegister\Db\Schema\DeclaredActions;
  * Pins every allowed and refused outcome of the entity's authorization methods.
  *
  * The fixture was written from the entity before its authorization rules
- * moved into collaborators: which blocks validateAuthorization() accepts and
+ * moved into collaborators: which blocks the authorization check accepts and
  * with which message it refuses the others, what the schema's grant evaluation answers for
  * each actor and object, and what the property-level readers return. A move
  * that changes any one of them fails here, naming the case.
@@ -99,7 +100,7 @@ class SchemaAuthorizationGoldenTest extends TestCase {
 		$schema->setConfiguration($configuration);
 		$schema->setAuthorization($authorization);
 		try {
-			return $schema->validateAuthorization();
+			return CheckedSchema::authorizationIsValid($schema);
 		} catch (Throwable $e) {
 			return ['threw' => get_class($e).': '.$e->getMessage()];
 		}

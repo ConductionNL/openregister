@@ -738,13 +738,16 @@ class QueryHandler implements QueryHandlerInterface {
 	 */
 	private function withFacets(SearchPageRun $run, array $response): array {
 		$query = $run->query;
+		// The facet path reads `_rbac`/`_multitenancy` from the query it is
+		// handed; the posture is this search's arguments, never a query key.
+		$countQuery = array_merge($run->countQuery, ['_rbac' => $run->scope['rbac'], '_multitenancy' => $run->scope['multitenancy']]);
 		if (empty($query['_facets']) === false) {
-			$response['facets'] = $this->facetResults(countQuery: $run->countQuery, metrics: $run->metrics);
+			$response['facets'] = $this->facetResults(countQuery: $countQuery, metrics: $run->metrics);
 		}
 
 		if (($query['_facetable'] ?? false) === true || ($query['_facetable'] ?? false) === 'true') {
 			$facetableStart            = microtime(true);
-			$response['facetable']     = $this->facetHandler->getFacetableFields(baseQuery: $run->countQuery, _sampleSize: 100);
+			$response['facetable']     = $this->facetHandler->getFacetableFields(baseQuery: $countQuery, _sampleSize: 100);
 			$run->metrics['facetable'] = round((microtime(true) - $facetableStart) * 1000, 2);
 		}
 

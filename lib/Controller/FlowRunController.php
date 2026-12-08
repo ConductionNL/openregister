@@ -199,7 +199,9 @@ class FlowRunController extends Controller {
 	 *
 	 * `flowIds` (comma separated) narrows to any of several flows and `since`
 	 * (ISO 8601) to runs created at or after that moment; an unreadable
-	 * `since` is a 400 rather than an unfiltered list.
+	 * `since` is a 400 rather than an unfiltered list. A `flowIds` list is
+	 * served as light rows (no marking, placeItems, items, context or log) with
+	 * their `outcome`; one flow's history and the run itself still serve whole runs.
 	 *
 	 * @return JSONResponse The runs plus the paging window.
 	 *
@@ -232,12 +234,10 @@ class FlowRunController extends Controller {
 			return $this->badSince();
 		}
 
-		$runs = $this->mapper->findAllRuns(
-			listing: $this->historyListing(since: $since, window: $window),
-			viewer: $scope
-		);
+		$listing = $this->historyListing(since: $since, window: $window);
+		$runs = $this->mapper->findAllRuns(listing: $listing, viewer: $scope);
 
-		return $this->historyPage(runs: $runs, window: $window);
+		return $this->historyPage(runs: $runs, window: $listing);
 	}//end index()
 
 	/**
@@ -246,7 +246,12 @@ class FlowRunController extends Controller {
 	 * @param DateTime|null  $since  The lower bound on the run's start, already parsed
 	 * @param FlowRunListing $window The clamped limit and offset
 	 *
-	 * @return FlowRunListing The filters (flowId, status, since, flowIds) with the window
+	 * A cross-flow list (`flowIds`, the "runs this week" page) reads LIGHT rows:
+	 * a run's log holds every step's full input and output, and 200 whole runs
+	 * of a synchronization flow exhausted the memory limit. One flow's history
+	 * keeps whole runs; its canvas reads their logs.
+	 *
+	 * @return FlowRunListing The filters (flowId, status, since, flowIds) with the window and the columns
 	 */
 	private function historyListing(?DateTime $since, FlowRunListing $window): FlowRunListing {
 		$filter = new FlowRunFilter(
@@ -256,21 +261,34 @@ class FlowRunController extends Controller {
 			flowIds: $this->flowIdsParam()
 		);
 
-		return new FlowRunListing(filter: $filter, limit: $window->limit, offset: $window->offset);
+		$columns = ['*'];
+		if ($filter->flowIds !== []) {
+			$columns = FlowRunMapperInterface::LIGHT_COLUMNS;
+		}
+
+		return new FlowRunListing(filter: $filter, limit: $window->limit, offset: $window->offset, columns: $columns);
 	}//end historyListing()
 
 	/**
 	 * One page of run history with its paging window.
 	 *
+	 * A page read with the light columns is served as light rows, each with the
+	 * outcome read from that one run's log.
+	 *
 	 * @param array<int, FlowRun> $runs   The runs on the page
-	 * @param FlowRunListing      $window The clamped limit and offset
+	 * @param FlowRunListing      $window The clamped limit and offset, and the columns read
 	 *
 	 * @return JSONResponse The runs plus the paging window
 	 */
 	private function historyPage(array $runs, FlowRunListing $window): JSONResponse {
+		$serialise = static fn (FlowRun $r): array => $r->jsonSerialize();
+		if ($window->columns === FlowRunMapperInterface::LIGHT_COLUMNS) {
+			$serialise = fn (FlowRun $r): array => $r->jsonSerializeSummary(outcome: $this->mapper->outcomeOf(run: $r));
+		}
+
 		return new JSONResponse(
 			[
-				'results' => array_map(static fn (FlowRun $r): array => $r->jsonSerialize(), $runs),
+				'results' => array_map($serialise, $runs),
 				'limit' => $window->limit,
 				'offset' => $window->offset,
 			]

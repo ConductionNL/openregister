@@ -36,8 +36,8 @@ jest.mock('../../components/object-relations/RelationsTab.vue', () => mockModule
 jest.mock('../../store/store.js', () => ({
 	navigationStore: { setTransferData: jest.fn(), setDialog: jest.fn() },
 	objectStore: {},
-	registerStore: { registerItem: null },
-	schemaStore: { schemaItem: null },
+	registerStore: { registerItem: null, registerRead: jest.fn(() => null) },
+	schemaStore: { schemaItem: null, schemaRead: jest.fn(() => null) },
 }))
 
 /**
@@ -134,6 +134,8 @@ const translatableSchema = { title: { type: 'string', translatable: true }, code
 describe('the Translate action', () => {
 	beforeEach(() => {
 		jest.clearAllMocks()
+		registerStore.registerRead.mockImplementation(() => null)
+		schemaStore.schemaRead.mockImplementation(() => null)
 		getCurrentUser.mockReturnValue({ isAdmin: true })
 		registerStore.registerItem = null
 		schemaStore.schemaItem = null
@@ -159,6 +161,16 @@ describe('the Translate action', () => {
 		expect(axios.get).toHaveBeenCalledTimes(1)
 		expect(axios.get).toHaveBeenCalledWith('/index.php/apps/openregister/api/v1/registers/3')
 		expect(ctx.translation.languages).toEqual(['nl', 'en'])
+	})
+
+	it('🔴 waits for the register and schema reads the page has in flight instead of reading them again', async () => {
+		registerStore.registerRead.mockImplementation((id) => (String(id) === '3' ? Promise.resolve({ id: 3, languages: ['nl', 'en'] }) : null))
+		schemaStore.schemaRead.mockImplementation((id) => (String(id) === '7' ? Promise.resolve({ id: 7, properties: translatableSchema }) : null))
+		const ctx = page()
+		await methods.loadTranslationFacts.call(ctx)
+
+		expect(axios.get).not.toHaveBeenCalled()
+		expect(ctx.translation).toEqual({ key: '3-7', languages: ['nl', 'en'], translatable: ['title'] })
 	})
 
 	it('is shown to an administrator for a multi-language register and a translatable property', async () => {

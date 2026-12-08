@@ -145,7 +145,10 @@
             {
                 "magicSearch": {
                     "_limit": 2,
-                    "_offset": 2
+                    "_offset": 2,
+                    "_rbac": true,
+                    "_multitenancy": true,
+                    "_multitenancy_explicit": false
                 },
                 "schema": 7
             },
@@ -227,7 +230,10 @@
             },
             {
                 "magicSearch": {
-                    "built": true
+                    "built": true,
+                    "_rbac": true,
+                    "_multitenancy": true,
+                    "_multitenancy_explicit": false
                 },
                 "schema": 7
             },
@@ -309,7 +315,10 @@
             },
             {
                 "magicSearch": {
-                    "built": true
+                    "built": true,
+                    "_rbac": true,
+                    "_multitenancy": true,
+                    "_multitenancy_explicit": false
                 },
                 "schema": 7
             },
@@ -395,7 +404,10 @@
             },
             {
                 "magicSearch": {
-                    "built": true
+                    "built": true,
+                    "_rbac": true,
+                    "_multitenancy": true,
+                    "_multitenancy_explicit": false
                 },
                 "schema": 7
             },
@@ -478,7 +490,10 @@
             {
                 "magicSearch": {
                     "_limit": 1,
-                    "_offset": 2
+                    "_offset": 2,
+                    "_rbac": true,
+                    "_multitenancy": true,
+                    "_multitenancy_explicit": false
                 },
                 "schema": 7
             },
@@ -550,7 +565,10 @@
             },
             {
                 "magicSearch": {
-                    "_limit": 10
+                    "_limit": 10,
+                    "_rbac": true,
+                    "_multitenancy": true,
+                    "_multitenancy_explicit": false
                 },
                 "schema": 7
             },
@@ -773,7 +791,9 @@
             },
             {
                 "magicSearch": {
-                    "_rbac": false
+                    "_rbac": true,
+                    "_multitenancy": true,
+                    "_multitenancy_explicit": false
                 },
                 "schema": 7
             },
@@ -781,7 +801,7 @@
                 "redactWriteOnlyFromRows": [
                     3,
                     [
-                        false
+                        true
                     ]
                 ]
             },
@@ -789,7 +809,7 @@
                 "applyLensesToRows": [
                     3,
                     [
-                        false
+                        true
                     ]
                 ]
             },
@@ -855,7 +875,10 @@
             },
             {
                 "magicSearch": {
-                    "_limit": 0
+                    "_limit": 0,
+                    "_rbac": true,
+                    "_multitenancy": true,
+                    "_multitenancy_explicit": false
                 },
                 "schema": 7
             },

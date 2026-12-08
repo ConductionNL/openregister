@@ -112,6 +112,19 @@ class ObjectsControllerForgedScopeFlagsTest extends TestCase {
 		$this->assertSame([['route' => 'crossTable', 'rbac' => true, 'multitenancy' => true]], $this->searches);
 	}
 
+	public function testThePublicListingReadsAMagicTableWithRbacAndMultitenancy(): void {
+		// The query builder is the boundary that drops the flags; this route must not rely on it alone.
+		$this->listing(groups: ['users'], magic: true, extra: [], route: 'objects');
+
+		$this->assertSame([['route' => 'magicTable', 'rbac' => true, 'multitenancy' => true, 'explicit' => false]], $this->searches);
+	}
+
+	public function testThePublicListingSearchesWithRbacAndMultitenancy(): void {
+		$this->listing(groups: ['users'], magic: false, extra: [], route: 'objects');
+
+		$this->assertSame([['route' => 'objectService', 'rbac' => true, 'multitenancy' => true]], $this->searches);
+	}
+
 	public function testAnAdminListsWithoutRbacOrMultitenancyOnEveryRoute(): void {
 		$this->listing(groups: ['users', 'admin'], magic: false, extra: []);
 		$this->listing(groups: ['users', 'admin'], magic: true, extra: []);
@@ -133,10 +146,11 @@ class ObjectsControllerForgedScopeFlagsTest extends TestCase {
 	 * @param array<int, string>   $groups The session user's groups.
 	 * @param bool                 $magic  Whether the register magic-maps the schemas.
 	 * @param array<string, mixed> $extra  More request parameters.
+	 * @param string               $route  `index` (GET /objects/{register}/{schema}) or `objects` (GET /api/objects).
 	 *
 	 * @return void
 	 */
-	private function listing(array $groups, bool $magic, array $extra): void {
+	private function listing(array $groups, bool $magic, array $extra, string $route = 'index'): void {
 		$params = ['register' => 'zaken', 'schema' => 'persoon'] + $extra + self::FORGED;
 
 		$request = $this->createMock(IRequest::class);
@@ -154,7 +168,13 @@ class ObjectsControllerForgedScopeFlagsTest extends TestCase {
 		$register = new Register();
 		$register->setId(7);
 		$register->setSlug('zaken');
-		$register->setConfiguration(['schemas' => ['persoon' => ['magicMapping' => $magic], 'besluit' => ['magicMapping' => $magic]]]);
+		$register->setConfiguration(
+			[
+				'schemas'             => ['persoon' => ['magicMapping' => $magic], 'besluit' => ['magicMapping' => $magic]],
+				'enableMagicMapping'  => $magic,
+				'magicMappingSchemas' => ['4'],
+			]
+		);
 
 		$schema = new Schema();
 		$schema->setId(4);
@@ -220,7 +240,11 @@ class ObjectsControllerForgedScopeFlagsTest extends TestCase {
 		);
 
 		try {
-			$controller->index(register: 'zaken', schema: 'persoon', objectService: $objectService);
+			if ($route === 'objects') {
+				$controller->objects(objectService: $objectService);
+			} else {
+				$controller->index(register: 'zaken', schema: 'persoon', objectService: $objectService);
+			}
 		} catch (\Throwable $e) {
 			// The response after the search is not under test; the search arguments are recorded first.
 			$this->searches[] = ['after the search' => get_class($e) . ': ' . $e->getMessage()];

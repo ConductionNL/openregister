@@ -39,7 +39,10 @@ final class ImportedSchemaShape
 	 * The minimal shape every imported schema must have.
 	 *
 	 * Deliberately permissive: only what would fail downstream is refused (not
-	 * an object, no `properties`, `properties` of the wrong type). The full
+	 * an object, no `properties`, `properties` neither a map nor empty). A null
+	 * `title`, `description` or `slug` and an empty `properties` (`[]` after
+	 * JSON decoding) pass, because OpenRegister's own export writes them so;
+	 * the slug check refuses a missing slug on its own. The full
 	 * OpenAPI 3.1 meta-schema in `lib/Service/Resources/meta/` would over-reject,
 	 * because register schemas are JSON Schema with extensions, not OAS documents.
 	 *
@@ -49,10 +52,12 @@ final class ImportedSchemaShape
 		'type' => 'object',
 		'required' => ['properties'],
 		'properties' => [
-			'title' => ['type' => 'string'],
-			'description' => ['type' => 'string'],
-			'slug' => ['type' => 'string'],
-			'properties' => ['type' => 'object'],
+			'title' => ['type' => ['string', 'null']],
+			'description' => ['type' => ['string', 'null']],
+			'slug' => ['type' => ['string', 'null']],
+			// An empty `properties` map decodes from JSON as `[]`, a list;
+			// OpenRegister's own export writes a schema without properties so.
+			'properties' => ['anyOf' => [['type' => 'object'], ['type' => 'array', 'maxItems' => 0]]],
 			'required' => ['type' => 'array', 'items' => ['type' => 'string']],
 		],
 	];

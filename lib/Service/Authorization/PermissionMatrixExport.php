@@ -123,6 +123,8 @@ final class PermissionMatrixExport {
 	 * The CSV: the header as `#` comment lines, the column line, then the rows.
 	 *
 	 * @return Generator<int, string> The chunks.
+	 *
+	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md
 	 */
 	private function csvChunks(): Generator {
 		$lines = '';
@@ -130,10 +132,10 @@ final class PermissionMatrixExport {
 			$lines .= '# '.$field.': '.$this->scalar(value: $value)."\n";
 		}
 
-		yield $lines.implode(',', PermissionMatrixExporter::COLUMNS)."\n";
+		yield $lines.implode(',', PermissionMatrixCsv::COLUMNS)."\n";
 
 		foreach (($this->rows)() as $row) {
-			yield PermissionMatrixExporter::csvLine(row: $row);
+			yield PermissionMatrixCsv::line(row: $row);
 		}
 	}//end csvChunks()
 

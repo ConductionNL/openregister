@@ -2,6 +2,7 @@
 
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
+use OCA\OpenRegister\Tests\Support\CheckedSchema;
 use OCA\OpenRegister\Kernel\Contracts\Value\GrantActor;
 use OCA\OpenRegister\Kernel\Contracts\Value\GrantObject;
 use OCA\OpenRegister\Kernel\Contracts\Value\GrantQuery;
@@ -311,7 +312,7 @@ class SchemaTest extends TestCase {
 
 	public function testHydrateBasicFields(): void {
 		$data = ['title' => 'Test', 'description' => 'Desc', 'version' => '1.0'];
-		$result = $this->schema->hydrate($data);
+		$result = CheckedSchema::settled($this->schema->hydrate($data));
 		$this->assertSame('Test', $this->schema->getTitle());
 		$this->assertSame('Desc', $this->schema->getDescription());
 		$this->assertSame('1.0', $this->schema->getVersion());
@@ -319,51 +320,51 @@ class SchemaTest extends TestCase {
 	}
 
 	public function testHydrateDefaultRequired(): void {
-		$this->schema->hydrate([]);
+		CheckedSchema::settled($this->schema->hydrate([]));
 		$this->assertSame([], $this->schema->getRequired());
 	}
 
 	public function testHydrateDefaultHardValidation(): void {
-		$this->schema->hydrate([]);
+		CheckedSchema::settled($this->schema->hydrate([]));
 		$this->assertTrue($this->schema->getHardValidation());
 	}
 
 	public function testHydrateExplicitFalseHardValidation(): void {
-		$this->schema->hydrate(['hardValidation' => false]);
+		CheckedSchema::settled($this->schema->hydrate(['hardValidation' => false]));
 		$this->assertFalse($this->schema->getHardValidation());
 	}
 
 	public function testHydrateEmptyJsonArraysSetToNull(): void {
-		$this->schema->hydrate(['properties' => [], 'archive' => []]);
+		CheckedSchema::settled($this->schema->hydrate(['properties' => [], 'archive' => []]));
 		$this->assertSame([], $this->schema->getProperties());
 		$this->assertSame([], $this->schema->getArchive());
 	}
 
 	public function testHydrateIgnoresInvalidProperties(): void {
-		$this->schema->hydrate(['title' => 'Test', 'nonExistent' => 'ignored']);
+		CheckedSchema::settled($this->schema->hydrate(['title' => 'Test', 'nonExistent' => 'ignored']));
 		$this->assertSame('Test', $this->schema->getTitle());
 	}
 
 	public function testHydrateDateTimeStrings(): void {
-		$this->schema->hydrate(['created' => '2024-01-15T10:30:00+00:00']);
+		CheckedSchema::settled($this->schema->hydrate(['created' => '2024-01-15T10:30:00+00:00']));
 		$this->assertInstanceOf(DateTime::class, $this->schema->getCreated());
 		$this->assertSame('2024-01-15T10:30:00+00:00', $this->schema->getCreated()->format(DATE_ATOM));
 	}
 
 	public function testHydrateDateTimeObject(): void {
 		$dt = new DateTime('2024-01-15');
-		$this->schema->hydrate(['created' => $dt]);
+		CheckedSchema::settled($this->schema->hydrate(['created' => $dt]));
 		$this->assertSame($dt, $this->schema->getCreated());
 	}
 
 	public function testHydrateInvalidDateTimeString(): void {
-		$this->schema->hydrate(['created' => 'not-a-date']);
+		CheckedSchema::settled($this->schema->hydrate(['created' => 'not-a-date']));
 		$this->assertNull($this->schema->getCreated());
 	}
 
 	public function testHydrateConfigurationJsonString(): void {
 		$config = ['objectNameField' => 'name'];
-		$this->schema->hydrate(['configuration' => json_encode($config)]);
+		CheckedSchema::settled($this->schema->hydrate(['configuration' => json_encode($config)]));
 		// setConfiguration goes through fallback path (no Server available)
 		$result = $this->schema->getConfiguration();
 		$this->assertSame($config, $result);
@@ -373,7 +374,7 @@ class SchemaTest extends TestCase {
 		$props = ['name' => ['type' => 'string']];
 		$validator = $this->createMock(\OCA\OpenRegister\Service\Schemas\PropertyValidatorHandler::class);
 		$validator->expects($this->once())->method('validateProperties')->with($props)->willReturn(true);
-		$this->schema->hydrate(['properties' => $props], $validator);
+		CheckedSchema::settled($this->schema->hydrate(['properties' => $props], $validator));
 	}
 
 	// --- jsonSerialize ---
@@ -478,12 +479,14 @@ class SchemaTest extends TestCase {
 
 	public function testSetConfigurationNull(): void {
 		$this->schema->setConfiguration(null);
+		CheckedSchema::settled($this->schema);
 		$this->assertNull($this->schema->getConfiguration());
 	}
 
 	public function testSetConfigurationFallbackArray(): void {
 		// Server::get will throw, fallback stores as-is
 		$this->schema->setConfiguration(['allowFiles' => true]);
+		CheckedSchema::settled($this->schema);
 		$result = $this->schema->getConfiguration();
 		$this->assertIsArray($result);
 		$this->assertTrue($result['allowFiles']);
@@ -507,6 +510,7 @@ class SchemaTest extends TestCase {
 				],
 			]
 		);
+		CheckedSchema::settled($this->schema);
 
 		$roles = (new VocabularyEntries())->configuredVocabulary(configuration: $this->schema->getConfiguration(), config: 'linkRoles');
 
@@ -528,6 +532,7 @@ class SchemaTest extends TestCase {
 	 */
 	public function testNoLinkRolesIsAnEmptyVocabulary(): void {
 		$this->schema->setConfiguration(['allowFiles' => true]);
+		CheckedSchema::settled($this->schema);
 
 		$this->assertSame([], (new VocabularyEntries())->configuredVocabulary(configuration: $this->schema->getConfiguration(), config: 'linkRoles'));
 	}//end testNoLinkRolesIsAnEmptyVocabulary()
@@ -548,6 +553,7 @@ class SchemaTest extends TestCase {
 			'not-a-list',
 		] as $bad) {
 			$this->schema->setConfiguration(['allowFiles' => true, 'linkRoles' => $bad]);
+			CheckedSchema::settled($this->schema);
 			$configuration = $this->schema->getConfiguration();
 
 			$this->assertArrayNotHasKey('linkRoles', $configuration);
@@ -558,6 +564,7 @@ class SchemaTest extends TestCase {
 
 	public function testSetConfigurationFallbackJsonString(): void {
 		$this->schema->setConfiguration('{"allowFiles":true}');
+		CheckedSchema::settled($this->schema);
 		$result = $this->schema->getConfiguration();
 		$this->assertIsArray($result);
 		$this->assertTrue($result['allowFiles']);
@@ -579,6 +586,7 @@ class SchemaTest extends TestCase {
 			'linkedTypes' => ['mail', 'not-a-real-provider'],
 			'x-openregister-mcp' => ['search' => ['enabled' => true]],
 		]);
+		CheckedSchema::settled($this->schema);
 		$result = $this->schema->getConfiguration();
 		$this->assertIsArray($result);
 		// The unknown id is dropped, the known one kept ...
@@ -598,6 +606,7 @@ class SchemaTest extends TestCase {
 	 */
 	public function testContextChatAnnotationRoundTrips(): void {
 		$this->schema->setConfiguration(['x-openregister-contextchat' => true]);
+		CheckedSchema::settled($this->schema);
 		$result = $this->schema->getConfiguration();
 		$this->assertIsArray($result);
 		$this->assertArrayHasKey('x-openregister-contextchat', $result);
@@ -611,6 +620,7 @@ class SchemaTest extends TestCase {
 
 	public function testIsContextChatIndexingEnabledFalseWhenFlagFalse(): void {
 		$this->schema->setConfiguration(['x-openregister-contextchat' => false]);
+		CheckedSchema::settled($this->schema);
 		$this->assertFalse($this->schema->isContextChatIndexingEnabled());
 	}
 
@@ -801,13 +811,13 @@ class SchemaTest extends TestCase {
 	// --- Full round-trip ---
 
 	public function testHydrateThenSerialize(): void {
-		$this->schema->hydrate([
+		CheckedSchema::settled($this->schema->hydrate([
 			'uuid' => 'test-uuid',
 			'title' => 'Test Schema',
 			'description' => 'A test',
 			'version' => '1.0',
 			'properties' => ['name' => ['type' => 'string', 'required' => true]],
-		]);
+		]));
 		$json = $this->schema->jsonSerialize();
 		$this->assertSame('test-uuid', $json['uuid']);
 		$this->assertSame('Test Schema', $json['title']);
@@ -823,7 +833,7 @@ class SchemaTest extends TestCase {
 			'update' => ['admin'],
 			'delete' => ['admin'],
 		]);
-		$this->assertTrue($this->schema->validateAuthorization());
+		$this->assertTrue(CheckedSchema::authorizationIsValid($this->schema));
 	}
 
 	public function testValidateAuthorizationAcceptsInheritFromPublicFlag(): void {
@@ -833,7 +843,7 @@ class SchemaTest extends TestCase {
 			'inheritFromPublic' => true,
 			'read' => ['public'],
 		]);
-		$this->assertTrue($this->schema->validateAuthorization());
+		$this->assertTrue(CheckedSchema::authorizationIsValid($this->schema));
 	}
 
 	public function testValidateAuthorizationRejectsNonBooleanInheritFromPublic(): void {
@@ -842,7 +852,7 @@ class SchemaTest extends TestCase {
 		]);
 		$this->expectException(\InvalidArgumentException::class);
 		$this->expectExceptionMessage("Authorization flag 'inheritFromPublic' in schema must be a boolean");
-		$this->schema->validateAuthorization();
+		CheckedSchema::authorizationIsValid($this->schema);
 	}
 
 	public function testValidateAuthorizationAcceptsABooleanCrossOrganisationMarker(): void {
@@ -852,7 +862,7 @@ class SchemaTest extends TestCase {
 				['group' => 'team', 'match' => ['status' => 'open'], 'crossOrganisation' => false],
 			],
 		]);
-		$this->assertTrue($this->schema->validateAuthorization());
+		$this->assertTrue(CheckedSchema::authorizationIsValid($this->schema));
 	}
 
 	public function testValidateAuthorizationRejectsANonBooleanCrossOrganisationMarker(): void {
@@ -864,7 +874,7 @@ class SchemaTest extends TestCase {
 			"Authorization 'crossOrganisation' for action 'read' in schema must be true or false;"
 			. " set it to true only on a rule that may read other organisations' rows"
 		);
-		$this->schema->validateAuthorization();
+		CheckedSchema::authorizationIsValid($this->schema);
 	}
 
 	public function testValidateAuthorizationRejectsUnknownAction(): void {
@@ -873,7 +883,7 @@ class SchemaTest extends TestCase {
 		]);
 		$this->expectException(\InvalidArgumentException::class);
 		$this->expectExceptionMessage("Invalid authorization action 'frobnicate'");
-		$this->schema->validateAuthorization();
+		CheckedSchema::authorizationIsValid($this->schema);
 	}
 
 	/**

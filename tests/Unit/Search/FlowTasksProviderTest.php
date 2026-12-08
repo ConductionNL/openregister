@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Search;
 
+use OCA\OpenRegister\Tests\Unit\Support\OneServiceContainer;
 use OCA\OpenRegister\Db\TaskInboxCriteria;
 use OCA\OpenRegister\Search\FlowTasksProvider;
 use OCA\OpenRegister\Service\DeepLinkRegistryServiceInterface;
@@ -72,8 +73,26 @@ class FlowTasksProviderTest extends TestCase {
 		$dates = $this->createMock(IDateTimeFormatter::class);
 		$dates->method('formatDate')->willReturnCallback(static fn (int $timestamp): string => gmdate('j M Y', $timestamp));
 
-		return new FlowTasksProvider($inbox, $groups, $l10n, $urls, $dates, $deepLinks);
+		return new FlowTasksProvider(new OneServiceContainer(TaskInboxServiceInterface::class, $inbox), $groups, $l10n, $urls, $dates, $deepLinks);
 	}//end provider()
+
+	/**
+	 * Nextcloud builds this provider for unified-search requests that ask for
+	 * other providers and reads its id: that never builds the inbox.
+	 *
+	 * @return void
+	 */
+	public function testItsIdentityNeverBuildsTheInbox(): void {
+		$container = $this->createMock(\Psr\Container\ContainerInterface::class);
+		$container->expects($this->never())->method('get');
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnArgument(0);
+		$provider = new FlowTasksProvider($container, $this->createMock(IGroupManager::class), $l10n, $this->createMock(IURLGenerator::class), $this->createMock(IDateTimeFormatter::class));
+
+		$this->assertSame('openregister_flow_tasks', $provider->getId());
+		$this->assertSame('Tasks', $provider->getName());
+		$this->assertSame(11, $provider->getOrder('files.view.index', []));
+	}//end testItsIdentityNeverBuildsTheInbox()
 
 	/**
 	 * A search query.

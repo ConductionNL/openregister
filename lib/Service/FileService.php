@@ -1742,6 +1742,7 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 	 *
 	 * @param ObjectEntity|string $object The object entity or object UUID/ID
 	 * @param string|null $zipName Optional custom name for the ZIP file
+	 * @param bool $publishedOnly Only the object's published files (default); false for a signed-in reader of the object
 	 *
 	 * @throws Exception If ZIP creation fails or object not found
 	 * @throws NotFoundException If the object folder is not found
@@ -1754,10 +1755,11 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 	 *
 	 * @spec exclude Object-files ZIP build; deferred to the file-actions FilePublishingHandler follow-up pass (see file-actions tasks.md DROP list).
 	 */
-	public function createObjectFilesZip(ObjectEntity|string $object, ?string $zipName = null): array {
+	public function createObjectFilesZip(ObjectEntity|string $object, ?string $zipName = null, bool $publishedOnly = true): array {
 		return $this->filePublishingHandler->createObjectFilesZip(
 			object: $object,
-			zipName: $zipName
+			zipName: $zipName,
+			publishedOnly: $publishedOnly
 		);
 	}//end createObjectFilesZip()
 

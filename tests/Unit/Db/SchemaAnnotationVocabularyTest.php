@@ -19,6 +19,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
+use OCA\OpenRegister\Tests\Support\CheckedSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\ProcessingLogService;
 use PHPUnit\Framework\TestCase;
@@ -75,6 +76,7 @@ class SchemaAnnotationVocabularyTest extends TestCase {
 				'x-openregister-archival' => $archival,
 			]
 		);
+		CheckedSchema::settled($this->schema);
 
 		$config = $this->schema->getConfiguration();
 
@@ -99,6 +101,7 @@ class SchemaAnnotationVocabularyTest extends TestCase {
 				'x-openregister-seed' => $seed,
 			]
 		);
+		CheckedSchema::settled($this->schema);
 
 		// The key is the only entry, so the configuration ends up empty/null.
 		$config = ($this->schema->getConfiguration() ?? []);
@@ -128,6 +131,7 @@ class SchemaAnnotationVocabularyTest extends TestCase {
 				ProcessingLogService::ANNOTATION_KEY => $processing,
 			]
 		);
+		CheckedSchema::settled($this->schema);
 
 		$config = $this->schema->getConfiguration();
 
@@ -167,6 +171,7 @@ class SchemaAnnotationVocabularyTest extends TestCase {
 				'x-openregister-approval-chains' => $chains,
 			]
 		);
+		CheckedSchema::settled($this->schema);
 
 		$config = $this->schema->getConfiguration();
 
@@ -189,12 +194,14 @@ class SchemaAnnotationVocabularyTest extends TestCase {
 	 */
 	public function testShareableAnnotationSurvivesRoundTrip(): void {
 		$this->schema->setConfiguration(['x-openregister-shareable' => true]);
+		CheckedSchema::settled($this->schema);
 		$config = $this->schema->getConfiguration();
 		$this->assertNotNull($config);
 		$this->assertTrue($config['x-openregister-shareable']);
 
 		$refined = ['id' => 'procest.casetype', 'topic' => 'procest-casetype', 'name' => 'Case type'];
 		$this->schema->setConfiguration(['x-openregister-shareable' => $refined]);
+		CheckedSchema::settled($this->schema);
 		$config = $this->schema->getConfiguration();
 		$this->assertNotNull($config);
 		$this->assertSame($refined, $config['x-openregister-shareable']);
@@ -210,6 +217,7 @@ class SchemaAnnotationVocabularyTest extends TestCase {
 				'x-openregister-archival' => ['retention' => ['default' => 'P7D']],
 			]
 		);
+		CheckedSchema::settled($this->schema);
 
 		$config = $this->schema->getConfiguration();
 
@@ -243,6 +251,7 @@ class SchemaAnnotationVocabularyTest extends TestCase {
 		$allowlist = ['findingId', 'severity', 'gate', 'rule', 'status'];
 
 		$this->schema->setConfiguration(['x-openregister-agent-context' => $allowlist]);
+		CheckedSchema::settled($this->schema);
 
 		$config = $this->schema->getConfiguration();
 
@@ -270,6 +279,7 @@ class SchemaAnnotationVocabularyTest extends TestCase {
 		$refined = ['description' => ['maxLength' => 500]];
 
 		$this->schema->setConfiguration(['x-openregister-agent-context' => $refined]);
+		CheckedSchema::settled($this->schema);
 
 		$config = $this->schema->getConfiguration();
 

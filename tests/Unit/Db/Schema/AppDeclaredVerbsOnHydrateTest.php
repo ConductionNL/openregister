@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Db\Schema;
 
+use OCA\OpenRegister\Tests\Support\CheckedSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Rbac\AppDeclaredVerbs;
 use PHPUnit\Framework\TestCase;
@@ -44,7 +45,7 @@ final class AppDeclaredVerbsOnHydrateTest extends TestCase {
 	public function testAVerbAnAppDeclaresHydrates(): void {
 		AppDeclaredVerbs::useSource(static fn (): array => ['read', 'handle']);
 
-		$schema = (new Schema())->hydrate(object: $this->caseSchema(verb: 'handle'));
+		$schema = CheckedSchema::settled((new Schema())->hydrate(object: $this->caseSchema(verb: 'handle')));
 
 		self::assertArrayHasKey('handle', $schema->getAuthorization());
 	}
@@ -53,12 +54,12 @@ final class AppDeclaredVerbsOnHydrateTest extends TestCase {
 		AppDeclaredVerbs::useSource(static fn (): array => ['handle']);
 
 		$this->expectExceptionMessage("Invalid authorization action 'hnadle'");
-		(new Schema())->hydrate(object: $this->caseSchema(verb: 'hnadle'));
+		CheckedSchema::settled((new Schema())->hydrate(object: $this->caseSchema(verb: 'hnadle')));
 	}
 
 	public function testWithoutASourceTheVocabularyStaysClosed(): void {
 		$this->expectExceptionMessage("Invalid authorization action 'handle'");
-		(new Schema())->hydrate(object: $this->caseSchema(verb: 'handle'));
+		CheckedSchema::settled((new Schema())->hydrate(object: $this->caseSchema(verb: 'handle')));
 	}
 
 	public function testAFailingSourceClosesTheVocabulary(): void {
@@ -66,6 +67,6 @@ final class AppDeclaredVerbsOnHydrateTest extends TestCase {
 
 		self::assertSame([], AppDeclaredVerbs::names());
 		$this->expectExceptionMessage("Invalid authorization action 'handle'");
-		(new Schema())->hydrate(object: $this->caseSchema(verb: 'handle'));
+		CheckedSchema::settled((new Schema())->hydrate(object: $this->caseSchema(verb: 'handle')));
 	}
 }

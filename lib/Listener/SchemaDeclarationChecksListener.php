@@ -36,6 +36,7 @@ use OCA\OpenRegister\Db\SchemaMapper\RelativeTimeCalendarCheck;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationChecksEvent;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationOrder;
+use OCA\OpenRegister\Service\Flow\FlowNodeRightsGuardInterface;
 use OCA\OpenRegister\Service\ObjectAction\ObjectActionValidatorInterface;
 use OCA\OpenRegister\Service\Party\PartyAnnotationValidator;
 use OCA\OpenRegister\Service\Rules\RelativeTimeEvaluation;
@@ -43,6 +44,8 @@ use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use RuntimeException;
+use Throwable;
 
 /**
  * Adds the lifecycle, action, calculation, rule, administered-validation, relative-time, reversibility and review checks.
@@ -82,7 +85,7 @@ final class SchemaDeclarationChecksListener implements IEventListener {
 			return;
 		}
 
-		foreach ($this->checks() as $position => $check) {
+		foreach ($this->checks(event: $event) as $position => $check) {
 			$event->add(check: new PositionedDeclarationCheck(position: $position, check: $check));
 		}
 	}//end handle()
@@ -90,9 +93,11 @@ final class SchemaDeclarationChecksListener implements IEventListener {
 	/**
 	 * The checks by slot, each taking the schema and the discarded annotations.
 	 *
+	 * @param SchemaDeclarationChecksEvent|null $event The collection event, which answers the stored row when a check runs.
+	 *
 	 * @return array<int, Closure>
 	 */
-	private function checks(): array {
+	private function checks(?SchemaDeclarationChecksEvent $event=null): array {
 		$logger    = $this->logger;
 		$container = $this->container;
 		$refusals  = new ProcessDeclarationRefusals();
@@ -101,10 +106,13 @@ final class SchemaDeclarationChecksListener implements IEventListener {
 				logger: $logger,
 				discarded: $discarded
 			))->check(schema: $schema),
-			SchemaDeclarationOrder::DECLARED_ACTIONS => static fn (Schema $schema) => (new DeclaredActionCheck(
-				objectActions: static fn (): ?ObjectActionValidatorInterface => $container->get(ObjectActionValidatorInterface::class),
-				logger: $logger
-			))->check(schema: $schema),
+			SchemaDeclarationOrder::DECLARED_ACTIONS => static function (Schema $schema) use ($container, $logger, $event): void {
+				(new DeclaredActionCheck(
+					objectActions: static fn (): ?ObjectActionValidatorInterface => $container->get(ObjectActionValidatorInterface::class),
+					logger: $logger
+				))->check(schema: $schema);
+				self::assertActionStepAuthors(container: $container, schema: $schema, stored: $event?->storedSchema());
+			},
 			SchemaDeclarationOrder::CALCULATIONS => static fn (Schema $schema, DiscardedAnnotations $discarded) => (new CalculationAnnotationCheck(
 				logger: $logger,
 				discarded: $discarded
@@ -124,6 +132,44 @@ final class SchemaDeclarationChecksListener implements IEventListener {
 			))->checkContributed(schema: $schema, rule: self::partyRule()),
 		];
 	}//end checks()
+
+	/**
+	 * Refuse new or changed inline action steps the saver may not author.
+	 *
+	 * The steps become a flow the first time the action runs, so the author is
+	 * judged here, at the save that writes them; an action whose steps match the
+	 * stored row is not judged. Without a guard to ask only command-line work
+	 * (install, `occ`) may change them.
+	 *
+	 * @param ContainerInterface $container The container.
+	 * @param Schema             $schema    The schema being saved.
+	 * @param Schema|null        $stored    Its stored row, or null on a create.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When a step may not be declared by this saver.
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-with-a-restricted-step-is-saved-only-by-someone-who-holds-its-right
+	 */
+	private static function assertActionStepAuthors(ContainerInterface $container, Schema $schema, ?Schema $stored): void {
+		$configuration = ($schema->getConfiguration() ?? []);
+		$before        = ($stored?->getConfiguration() ?? []);
+		try {
+			$guard = $container->get(FlowNodeRightsGuardInterface::class);
+		} catch (Throwable $e) {
+			$guard = null;
+		}
+
+		if ($guard instanceof FlowNodeRightsGuardInterface) {
+			$guard->assertCallerMayDeclareActionSteps(configuration: $configuration, stored: $before);
+			return;
+		}
+
+		$key = 'x-openregister-action';
+		if (PHP_SAPI !== 'cli' && ($configuration[$key] ?? null) !== ($before[$key] ?? null)) {
+			throw new RuntimeException('The declared actions cannot be checked against the node rights; refusing to save them.');
+		}
+	}//end assertActionStepAuthors()
 
 	/**
 	 * The `$age` evaluation, resolved on first use; none when the container cannot build it, which skips the calendar check.

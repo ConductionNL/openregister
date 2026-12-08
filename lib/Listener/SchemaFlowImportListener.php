@@ -50,10 +50,12 @@ use Psr\Container\ContainerInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Event\SchemaCreatedEvent;
 use OCA\OpenRegister\Event\SchemaUpdatedEvent;
+use OCA\OpenRegister\Service\Flow\FlowNodeRightsGuardInterface;
 use OCA\OpenRegister\Service\Flow\FlowVersionServiceInterface;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Psr\Log\LoggerInterface;
+use RuntimeException;
 use Throwable;
 
 /**
@@ -222,7 +224,21 @@ class SchemaFlowImportListener implements IEventListener, SchemaFlowImportListen
 		$run->schemaSlug = $schemaSlug;
 		$existing = $this->findDeclared(run: $run);
 		$flow = ($existing ?? $this->newFlow(run: $run));
+		$stored = null;
+		if ($existing !== null) {
+			$stored = self::documentOf(flow: $existing);
+		}
+
 		self::applyDeclaration(flow: $flow, declaration: $declaration);
+
+		// A schema's manage groups may save its configuration, so a declared
+		// graph is held to the same node rights as one saved through the flow
+		// editor. An unchanged graph re-imports as before; a refusal skips this
+		// declaration (importOne() logs it).
+		$document = self::documentOf(flow: $flow);
+		if ($stored === null || json_encode($stored) !== json_encode($document)) {
+			$this->assertMayAuthor(document: $document, stored: $stored);
+		}
 
 		if ($existing === null) {
 			$this->insertDeclared(flow: $flow, run: $run);
@@ -233,6 +249,53 @@ class SchemaFlowImportListener implements IEventListener, SchemaFlowImportListen
 		$this->publishShippedUpdate(flow: $flow);
 
 	}//end upsert()
+
+	/**
+	 * A flow's graph as a document.
+	 *
+	 * @param Flow $flow The flow.
+	 *
+	 * @return array{nodes: array, edges: array}
+	 */
+	private static function documentOf(Flow $flow): array {
+		return ['nodes' => ($flow->getNodes() ?? []), 'edges' => ($flow->getEdges() ?? [])];
+	}//end documentOf()
+
+	/**
+	 * Refuse unless whoever saved the schema may author every step of the new and the stored graph.
+	 *
+	 * Install, `occ` and cron imports run without a user and count as the app
+	 * itself (see FlowNodeRightsGuard::assertCallerMayAuthor()). Without a guard
+	 * to ask, only that command-line work passes.
+	 *
+	 * @param array<string, mixed>      $document The declared graph.
+	 * @param array<string, mixed>|null $stored   The stored graph, or null on a first import.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When the graph may not be stored.
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-with-a-restricted-step-is-saved-only-by-someone-who-holds-its-right
+	 */
+	private function assertMayAuthor(array $document, ?array $stored): void {
+		$guard = null;
+		if ($this->container !== null) {
+			try {
+				$guard = $this->container->get(FlowNodeRightsGuardInterface::class);
+			} catch (Throwable $e) {
+				$guard = null;
+			}
+		}
+
+		if ($guard instanceof FlowNodeRightsGuardInterface) {
+			$guard->assertCallerMayAuthor(document: $document, stored: $stored);
+			return;
+		}
+
+		if (PHP_SAPI !== 'cli') {
+			throw new RuntimeException('the steps of this flow cannot be checked against the node rights');
+		}
+	}//end assertMayAuthor()
 
 	/**
 	 * The trimmed name of a declared flow.

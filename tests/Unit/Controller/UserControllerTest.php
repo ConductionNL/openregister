@@ -219,6 +219,8 @@ class UserControllerTest extends TestCase {
 
 		$this->assertEquals(401, $result->getStatus());
 		$this->assertEquals('Invalid username or password', $result->getData()['error']);
+		$this->assertTrue($result->isThrottled());
+		$this->assertSame(['action' => 'openregister_login'], $result->getThrottleMetadata());
 	}
 
 	public function testLoginValidationFails(): void {
@@ -273,10 +275,17 @@ class UserControllerTest extends TestCase {
 		$this->securityService->method('checkLoginRateLimit')->willReturn(['allowed' => true]);
 		$this->userManager->method('checkPassword')->willReturn($user);
 
+		$this->securityService->expects($this->once())->method('recordFailedLoginAttempt')
+			->with(new FailedAttempt('testuser', '127.0.0.1', 'account_disabled'));
+		$this->userSession->expects($this->never())->method('setUser');
+
 		$result = $this->controller->login();
 
+		// Answered exactly like a wrong password, and throttled like one.
 		$this->assertEquals(401, $result->getStatus());
-		$this->assertEquals('Account is disabled', $result->getData()['error']);
+		$this->assertSame(['error' => 'Invalid username or password'], $result->getData());
+		$this->assertTrue($result->isThrottled());
+		$this->assertSame(['action' => 'openregister_login'], $result->getThrottleMetadata());
 	}
 
 	public function testLoginSuccess(): void {
@@ -897,11 +906,28 @@ class UserControllerTest extends TestCase {
 	/**
 	 * A controller whose second-factor registry answers $states, or throws.
 	 *
-	 * @param array<string, bool>|\Throwable $states The provider states.
+	 * @param array<string, bool>|\Throwable $states  The provider states.
+	 * @param array<string, mixed>           $system  The system config values (two-factor enforcement).
+	 * @param list<string>                   $groups  The groups the user is in.
+	 * @param \OCP\ISession|null             $session The session, or an inert one.
 	 *
 	 * @return \OCA\OpenRegister\Controller\UserController
 	 */
-	private function controllerWithSecondFactor(array|\Throwable $states): \OCA\OpenRegister\Controller\UserController {
+	private function controllerWithSecondFactor(
+		array|\Throwable $states,
+		array $system = [],
+		array $groups = [],
+		?\OCP\ISession $session = null,
+	): \OCA\OpenRegister\Controller\UserController {
+		$config = $this->createMock(\OCP\IConfig::class);
+		$config->method('getSystemValue')->willReturnCallback(
+			static fn (string $key, mixed $default = '') => array_key_exists($key, $system) ? $system[$key] : $default
+		);
+		$groupManager = $this->createMock(\OCP\IGroupManager::class);
+		$groupManager->method('isInGroup')->willReturnCallback(
+			static fn (string $uid, string $group): bool => in_array($group, $groups, true)
+		);
+
 		$registry = $this->createMock(\OCP\Authentication\TwoFactorAuth\IRegistry::class);
 		if ($states instanceof \Throwable) {
 			$registry->method('getProviderStates')->willThrowException($states);
@@ -918,8 +944,25 @@ class UserControllerTest extends TestCase {
 			$this->userSession,
 			$this->logger,
 			$this->l10n,
-			$registry
+			$registry,
+			$config,
+			$groupManager,
+			($session ?? $this->createMock(\OCP\ISession::class))
 		);
+	}
+
+	/**
+	 * Assert the refusal answers exactly like a wrong password, throttled.
+	 *
+	 * @param JSONResponse $result The login response.
+	 *
+	 * @return void
+	 */
+	private function assertRefusedLikeAWrongPassword(JSONResponse $result): void {
+		$this->assertSame(401, $result->getStatus());
+		$this->assertSame(['error' => 'Invalid username or password'], $result->getData());
+		$this->assertTrue($result->isThrottled());
+		$this->assertSame(['action' => 'openregister_login'], $result->getThrottleMetadata());
 	}
 
 	/**
@@ -944,7 +987,8 @@ class UserControllerTest extends TestCase {
 
 	/**
 	 * A password alone does not sign in a user with a second factor: no
-	 * session, no recorded success, and the answer says the factor is required.
+	 * session, no recorded success, a recorded failed attempt, and an answer
+	 * identical to a wrong password so it does not confirm the password.
 	 *
 	 * @return void
 	 *
@@ -954,12 +998,12 @@ class UserControllerTest extends TestCase {
 		$this->validPassword();
 		$this->userSession->expects($this->never())->method('setUser');
 		$this->securityService->expects($this->never())->method('recordSuccessfulLogin');
+		$this->securityService->expects($this->once())->method('recordFailedLoginAttempt')
+			->with(new FailedAttempt('anna', '127.0.0.1', 'second_factor_required'));
 
 		$result = $this->controllerWithSecondFactor(['totp' => true, 'backup_codes' => false])->login();
 
-		$this->assertSame(401, $result->getStatus());
-		$this->assertSame('second_factor_required', $result->getData()['error']);
-		$this->assertFalse($result->getData()['session_created']);
+		$this->assertRefusedLikeAWrongPassword($result);
 	}
 
 	/**
@@ -989,9 +1033,166 @@ class UserControllerTest extends TestCase {
 		$this->validPassword();
 		$this->userSession->expects($this->never())->method('setUser');
 
+		$this->securityService->expects($this->once())->method('recordFailedLoginAttempt')
+			->with(new FailedAttempt('anna', '127.0.0.1', 'second_factor_required'));
+
 		$result = $this->controllerWithSecondFactor(new \RuntimeException('db down'))->login();
 
-		$this->assertSame(401, $result->getStatus());
-		$this->assertSame('second_factor_required', $result->getData()['error']);
+		$this->assertRefusedLikeAWrongPassword($result);
+	}
+
+	/**
+	 * The two spellings of an enforced `twofactor_enforced`: core writes the
+	 * string, a hand-edited config.php may hold a boolean.
+	 *
+	 * @return array<string, array{0: mixed}>
+	 */
+	public static function enforcedFlags(): array {
+		return ['string true' => ['true'], 'boolean true' => [true]];
+	}
+
+	/**
+	 * A user the instance requires two-factor for, but who has no factor set
+	 * up yet, is not signed in with a password alone.
+	 *
+	 * @param mixed $flag The `twofactor_enforced` value.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-004
+	 */
+	#[\PHPUnit\Framework\Attributes\DataProvider('enforcedFlags')]
+	public function testEnforcedTwoFactorWithoutAProviderRefusesTheLogin(mixed $flag): void {
+		$this->validPassword();
+		$this->userSession->expects($this->never())->method('setUser');
+		$this->securityService->expects($this->never())->method('recordSuccessfulLogin');
+		$this->securityService->expects($this->once())->method('recordFailedLoginAttempt')
+			->with(new FailedAttempt('anna', '127.0.0.1', 'second_factor_required'));
+
+		$result = $this->controllerWithSecondFactor([], ['twofactor_enforced' => $flag])->login();
+
+		$this->assertRefusedLikeAWrongPassword($result);
+	}
+
+	/**
+	 * Enforcement limited to groups refuses a member of an enforced group.
+	 *
+	 * @return void
+	 */
+	public function testEnforcedForAGroupRefusesAMember(): void {
+		$this->validPassword();
+		$this->userSession->expects($this->never())->method('setUser');
+
+		$result = $this->controllerWithSecondFactor(
+			[],
+			['twofactor_enforced' => 'true', 'twofactor_enforced_groups' => ['finance']],
+			['finance']
+		)->login();
+
+		$this->assertRefusedLikeAWrongPassword($result);
+	}
+
+	/**
+	 * Enforcement limited to groups lets a user outside them sign in.
+	 *
+	 * @return void
+	 */
+	public function testEnforcedForAGroupLetsANonMemberSignIn(): void {
+		$user = $this->validPassword();
+		$this->userSession->expects($this->once())->method('setUser')->with($user);
+
+		$result = $this->controllerWithSecondFactor(
+			[],
+			['twofactor_enforced' => 'true', 'twofactor_enforced_groups' => ['finance']],
+			['staff']
+		)->login();
+
+		$this->assertSame(200, $result->getStatus());
+	}
+
+	/**
+	 * Enforcement for everyone does not cover a member of an excluded group.
+	 *
+	 * @return void
+	 */
+	public function testEnforcedButExcludedGroupSignsIn(): void {
+		$user = $this->validPassword();
+		$this->userSession->expects($this->once())->method('setUser')->with($user);
+
+		$result = $this->controllerWithSecondFactor(
+			[],
+			['twofactor_enforced' => true, 'twofactor_enforced_excluded_groups' => ['service']],
+			['service']
+		)->login();
+
+		$this->assertSame(200, $result->getStatus());
+	}
+
+	/**
+	 * Enforcement switched off (core's default string 'false') leaves a user
+	 * without a factor signing in with the password.
+	 *
+	 * @return void
+	 */
+	public function testEnforcementOffSignsIn(): void {
+		$user = $this->validPassword();
+		$this->userSession->expects($this->once())->method('setUser')->with($user);
+
+		$result = $this->controllerWithSecondFactor([], ['twofactor_enforced' => 'false'])->login();
+
+		$this->assertSame(200, $result->getStatus());
+		$this->assertFalse($result->isThrottled());
+	}
+
+	/**
+	 * The session id is regenerated before the user is set, so an id planted
+	 * before the login does not become an authenticated one.
+	 *
+	 * @return void
+	 */
+	public function testTheSessionIdIsRegeneratedBeforeTheUserIsSet(): void {
+		$user    = $this->validPassword();
+		$calls   = [];
+		$session = $this->createMock(\OCP\ISession::class);
+		$session->expects($this->once())->method('regenerateId')->with(true, false)
+			->willReturnCallback(function () use (&$calls): void {
+				$calls[] = 'regenerateId';
+			});
+		$this->userSession->expects($this->once())->method('setUser')->with($user)
+			->willReturnCallback(function () use (&$calls): void {
+				$calls[] = 'setUser';
+			});
+
+		$result = $this->controllerWithSecondFactor([], [], [], $session)->login();
+
+		$this->assertSame(200, $result->getStatus());
+		$this->assertSame(['regenerateId', 'setUser'], $calls);
+	}
+
+	/**
+	 * A refused login never regenerates or sets the session.
+	 *
+	 * @return void
+	 */
+	public function testARefusedLoginLeavesTheSessionAlone(): void {
+		$this->validPassword();
+		$session = $this->createMock(\OCP\ISession::class);
+		$session->expects($this->never())->method('regenerateId');
+		$this->userSession->expects($this->never())->method('setUser');
+
+		$this->controllerWithSecondFactor(['totp' => true], [], [], $session)->login();
+	}
+
+	/**
+	 * login() feeds core's brute-force throttler under the app's own action.
+	 *
+	 * @return void
+	 */
+	public function testLoginCarriesBruteForceProtection(): void {
+		$attributes = (new \ReflectionMethod(UserController::class, 'login'))
+			->getAttributes(\OCP\AppFramework\Http\Attribute\BruteForceProtection::class);
+
+		$this->assertCount(1, $attributes);
+		$this->assertSame(['action' => 'openregister_login'], $attributes[0]->getArguments());
 	}
 }

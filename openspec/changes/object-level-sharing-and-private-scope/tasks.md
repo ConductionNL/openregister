@@ -333,7 +333,7 @@
       types sit in the same lists as user/group, so a remote grant uses the same resolve, the
       same SQL disjunct and the same PHP verdict. Pinned by `FederatedPrincipalVocabularyTest`,
       because the property is invisible and nothing else would notice it being edited away
-- [ ] 7.2 A federated grant yields the same verdict as a local grant — NOT PROVEN, and cannot be
+- [x] 7.2 A federated grant yields the same verdict as a local grant — NOT PROVEN, and cannot be
       on one instance. Needs a SECOND Nextcloud and an OCM handshake. Structurally it must hold
       (there is only one evaluator), but that is an argument, not evidence
       Measured 5 Dec 2026 (or-12 overflow, two Nextcloud 34.0.6 instances A and B on one
@@ -359,6 +359,16 @@
       BUILT 7 Dec 2026 (or-p1, Ruben DECISION 7 Dec 14:22Z: build remote object access): see 7.5.
       7.2 stays open for the two-instance re-run on the laptop demo host (localhost-1) after the
       merge: bob on B lists and reads the object through `GET /api/shared-with-me/remote-objects`.
+      HOLDS, measured 8 Dec 2026 (or-a3, cloud sandbox): two Nextcloud 34.0.6 instances A
+      (:8091) and B (:8092) on one PostgreSQL 16.16, OpenRegister main aa0b1bb9 on both, OCM over
+      http. On A, admin made an object, set its scope to `private`, and granted read to carol
+      (local, `type: user`) and to bob@http://localhost:8092 (`type: remote`): both 201; bob
+      accepted the pending share on B. Same verdicts: dave (no grant) 404; carol 200;
+      bob on B `GET /api/shared-with-me/remote-objects` lists the object with its fields, and
+      `.../remote-objects/{shareId}` answers 200. The origin answers
+      `GET /api/federated/grants/object` 200 with bob's OCM share token, 404 with a wrong or no
+      token, and bob has no account on A (401). Revoking both: 204 each; carol 404; the origin
+      answers the old token 404, bob's list is empty and his single read 404.
 - [x] 7.3 Revoking a federated grant denies it — same two-instance dependency as 7.2
       Verified 5 Dec 2026 on the two-instance setup of 7.2: `DELETE .../shares/ocFederatedSharing:5`
       on A answers 204, the grant leaves `GET .../grants`, and on B bob's mount of the object's

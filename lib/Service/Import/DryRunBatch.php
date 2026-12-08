@@ -40,6 +40,8 @@ final class DryRunBatch {
 	 * @param array<int, array> $objects   The mapped and type-coerced objects that would be saved.
 	 * @param Schema            $schema    The target schema to validate against.
 	 * @param float             $startTime `microtime(true)` at the start of processing.
+	 * @param array<int, int>   $rows      The spreadsheet row of each object, by the object's index (CSV and
+	 *                                     spreadsheet imports); empty when the source has no rows (JSON).
 	 *
 	 * @spec openspec/specs/migration-mapping-packs/spec.md#dry-run
 	 */
@@ -47,6 +49,7 @@ final class DryRunBatch {
 		public readonly array $objects,
 		public readonly Schema $schema,
 		public readonly float $startTime,
+		public readonly array $rows=[],
 	) {
 	}//end __construct()
 }//end class
