@@ -92,6 +92,8 @@ class MagicMapperRowColumnsTest extends TestCase {
 	 * property column keeps it whole (openregister#2726).
 	 *
 	 * @spec openspec/specs/magic-table-reads/spec.md
+	 *
+	 * @return void
 	 */
 	public function testALongNameIsCutForTheDisplayMirror(): void {
 		$title = str_repeat('é', 300);
@@ -108,6 +110,8 @@ class MagicMapperRowColumnsTest extends TestCase {
 	 * Short names and non-strings pass the mirror unchanged.
 	 *
 	 * @spec openspec/specs/magic-table-reads/spec.md
+	 *
+	 * @return void
 	 */
 	public function testAShortNameOrANonStringIsKept(): void {
 		$this->assertSame('Short', MagicRowMetadata::displayName(value: 'Short'));

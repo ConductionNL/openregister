@@ -452,18 +452,20 @@ class ObjectServiceDeepTest extends TestCase {
 	public function testScalarFilterReadsTheDocumentedTopLevelScope(): void {
 		$method = new \ReflectionMethod(ObjectService::class, 'scalarFilter');
 
+		$read = fn (array $config, string $key): mixed => $method->invoke($this->service, $config, $key);
+
 		$topLevel = ['register' => 5, 'schema' => 'tenders', 'filters' => ['status' => 'open']];
-		$this->assertSame(5, $method->invoke($this->service, $topLevel, 'register'));
-		$this->assertSame('tenders', $method->invoke($this->service, $topLevel, 'schema'));
+		$this->assertSame(expected: 5, actual: $read(config: $topLevel, key: 'register'));
+		$this->assertSame(expected: 'tenders', actual: $read(config: $topLevel, key: 'schema'));
 
 		$filterWins = ['register' => 'top', 'filters' => ['register' => 'flat']];
-		$this->assertSame('flat', $method->invoke($this->service, $filterWins, 'register'));
+		$this->assertSame(expected: 'flat', actual: $read(config: $filterWins, key: 'register'));
 
 		$selfWins = ['register' => 'top', 'filters' => ['@self' => ['register' => 'nested']]];
-		$this->assertSame('nested', $method->invoke($this->service, $selfWins, 'register'));
+		$this->assertSame(expected: 'nested', actual: $read(config: $selfWins, key: 'register'));
 
-		$this->assertNull($method->invoke($this->service, ['register' => ['a', 'b']], 'register'));
-		$this->assertNull($method->invoke($this->service, ['register' => ''], 'register'));
+		$this->assertNull(actual: $read(config: ['register' => ['a', 'b']], key: 'register'));
+		$this->assertNull(actual: $read(config: ['register' => ''], key: 'register'));
 
 	}//end testScalarFilterReadsTheDocumentedTopLevelScope()
 

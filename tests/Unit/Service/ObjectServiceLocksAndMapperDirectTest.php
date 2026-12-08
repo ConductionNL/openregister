@@ -69,10 +69,25 @@ class ObjectServiceLocksAndMapperDirectTest extends TestCase {
 
 	private LockHandler&MockObject $lockHandler;
 
+	/**
+	 * The register mapper getMapper() resolves a register slug through.
+	 *
+	 * @var RegisterMapper&MockObject
+	 */
 	private RegisterMapper&MockObject $registerMapper;
 
+	/**
+	 * The schema mapper getMapper() resolves a schema slug through.
+	 *
+	 * @var SchemaMapper&MockObject
+	 */
 	private SchemaMapper&MockObject $schemaMapper;
 
+	/**
+	 * The logger an unresolved slug is reported to.
+	 *
+	 * @var LoggerInterface&MockObject
+	 */
 	private LoggerInterface&MockObject $logger;
 
 	private ObjectService $service;
@@ -169,6 +184,8 @@ class ObjectServiceLocksAndMapperDirectTest extends TestCase {
 	 * A register and schema named by slug scope the adapter to the ids they name (openregister#2434).
 	 *
 	 * @spec openspec/changes/unit-test-coverage/specs/unit-test-coverage/spec.md
+	 *
+	 * @return void
 	 */
 	public function testSlugsAreResolvedToAScopedAdapter(): void {
 		$register = new Register();
@@ -192,6 +209,8 @@ class ObjectServiceLocksAndMapperDirectTest extends TestCase {
 	 * answers 'not found' instead of the adapter widening to the whole register.
 	 *
 	 * @spec openspec/changes/unit-test-coverage/specs/unit-test-coverage/spec.md
+	 *
+	 * @return void
 	 */
 	public function testAnUnknownSchemaSlugIsLoggedAndKept(): void {
 		$this->registerMapper->expects($this->never())->method('find');
