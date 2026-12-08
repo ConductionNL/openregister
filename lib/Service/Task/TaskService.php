@@ -297,10 +297,14 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	 * @throws TaskValidationException On any refused value.
 	 * @throws TaskAccessDeniedException Without an acting identity.
 	 *
+	 * A closed task imported here keeps the moment and identity it was
+	 * completed with (`completedAt`, `completedBy`); create() never reads them,
+	 * so an HTTP caller cannot claim a task finished last Tuesday (#3575).
+	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-one-lifecycle-with-every-legacy-value-mapped-onto-it
 	 */
 	public function import(array $data, ?string $actor): Task {
-		return $this->importTask(import: new TaskImport(data: $data, actor: $actor));
+		return $this->importTask(import: new TaskImport(data: $data, actor: $actor, carriesCompletion: true));
 	}//end import()
 
 	/**
@@ -322,6 +326,10 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	public function importTask(TaskImport $import): Task {
 		$data = $this->locate(data: $import->data);
 		$task = $this->services->intake->builder->fromData(data: $data, actor: $import->actor);
+		if ($import->carriesCompletion === true) {
+			$this->services->intake->builder->applyCompletion(task: $task, data: $data);
+		}
+
 		$task->setCreated($import->createdAt);
 		$this->refuseUnrenderableForm(task: $task);
 		(new TaskBlockerGuard(tasks: $this->services->tables->tasks))->assertDeclarable(task: $task, mayRead: $import->mayReadBlocker);
