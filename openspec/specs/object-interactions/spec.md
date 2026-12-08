@@ -698,6 +698,14 @@ Object-scoped operations MUST validate the object exists (HTTP 404 otherwise) vi
 - **THEN** it MUST dispatch to the matching handler for `view`, `agent`, `webhook`, `register`, or `schema`
 - **AND** an unknown target type MUST return `{success: false, statusCode: 400, error: "Unknown target type: ..."}`
 
+#### Scenario: A target type without a dispatcher answers 501 and cannot be stored (#1851)
+
+- **GIVEN** the target types `view`, `webhook`, `register` and `schema`, which have no dispatcher yet
+- **WHEN** an endpoint of one of them runs
+- **THEN** it MUST return `{success: false, statusCode: 501, error: "<Type> endpoint type is not implemented"}`, never a success that did nothing
+- **AND** creating an endpoint with one of them MUST answer 422 and store nothing
+- **AND** an endpoint that already has one of them MAY still be edited
+
 #### Scenario: Test an endpoint with supplied data
 
 - **GIVEN** an endpoint and an optional `testData` array
