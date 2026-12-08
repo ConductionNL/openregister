@@ -436,11 +436,9 @@ class ShippedConfigurationGuard {
 	/**
 	 * Where one schema differs from what was shipped.
 	 *
-	 * 🔑 IT DOES NOT NAME THE ACTOR YET, and says so rather than returning a
-	 * null that reads as "nobody". Task 2.2 wants the actor and the moment of
-	 * each local change; a schema is an ENTITY, not an object, and entity edits
-	 * do not reach the object audit trail, so there is nowhere to read it from
-	 * today. Reported in the PR body as the finding it is.
+	 * It names no actor: the actor and the moment of each local change are
+	 * added by ShippedDivergenceReport (the explainer's report) from the
+	 * schema's edits on the audit trail (LocalEditAttribution, task 2.2).
 	 *
 	 * @param string               $slug The schema slug.
 	 * @param array<string, mixed> $live What the instance runs.
