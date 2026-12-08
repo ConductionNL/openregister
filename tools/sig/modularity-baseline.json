@@ -681,6 +681,7 @@
   "lib/Kernel/Contracts/DetectionPolicyInterface.php",
   "lib/Kernel/Contracts/DetectorRecordInterface.php",
   "lib/Kernel/Contracts/DocumentProcessingHandlerInterface.php",
+  "lib/Kernel/Contracts/DocumentStoreRootInterface.php",
   "lib/Kernel/Contracts/DraftPreviewInterface.php",
   "lib/Kernel/Contracts/EmbeddingGeneratorInterface.php",
   "lib/Kernel/Contracts/EntityEventsInterface.php",
@@ -1535,10 +1536,10 @@
  "exposed_loc": {
   "Compliance": 4955,
   "Configuration": 896,
-  "Core": 35264,
-  "Files": 1381,
+  "Core": 35265,
+  "Files": 1408,
   "Integrations": 7105,
-  "Kernel": 10604,
+  "Kernel": 10610,
   "Notifications": 1839,
   "Platform": 0,
   "Processes": 5309,
@@ -1850,6 +1851,7 @@
   "lib/Kernel/Contracts/DetectionPolicyInterface.php",
   "lib/Kernel/Contracts/DetectorRecordInterface.php",
   "lib/Kernel/Contracts/DocumentProcessingHandlerInterface.php",
+  "lib/Kernel/Contracts/DocumentStoreRootInterface.php",
   "lib/Kernel/Contracts/DraftPreviewInterface.php",
   "lib/Kernel/Contracts/EmbeddingGeneratorInterface.php",
   "lib/Kernel/Contracts/EntityEventsInterface.php",
@@ -2122,7 +2124,7 @@
   "lib/Support/RouteUrlTemplate.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 12464,
- "total_loc": 543034,
+ "kernel_loc": 12470,
+ "total_loc": 543181,
  "violation_degree": 0.0101
 }
