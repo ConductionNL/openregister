@@ -623,7 +623,7 @@ The `Schema "%s" not found.` / `Register "%s" not found.` 404 path is preserved:
 
 ### Requirement: The system MUST provide a public self-service login and logout surface with brute-force protection
 
-`UserController` MUST expose `login` and `logout` as `@PublicPage` endpoints that complement the Consumer/API authentication methods with an interactive, session-based self-service flow. `login` MUST: validate and sanitize credentials via `SecurityService::validateLoginCredentials()`; enforce per-username and per-IP rate limiting via `SecurityService::checkLoginRateLimit()` (returning HTTP 429 with `retry_after`/`lockout_until` and applying any progressive delay); authenticate via `IUserManager::checkPassword()`; reject disabled accounts; record success/failure via `SecurityService`; on success call `IUserSession::setUser()` and return the sanitized user data with `session_created: true`. A pre-auth memory guard MUST return HTTP 503 when usage already exceeds 80% of the memory limit. Failed authentication MUST return a generic HTTP 401 ("Invalid username or password") that does not reveal whether the username exists. `logout` MUST end the session via `IUserSession::logout()`. Every response MUST pass through `SecurityService::addSecurityHeaders()`.
+`UserController` MUST expose `login` and `logout` as `@PublicPage` endpoints that complement the Consumer/API authentication methods with an interactive, session-based self-service flow. `login` MUST: validate and sanitize credentials via `SecurityService::validateLoginCredentials()`; enforce per-username and per-IP rate limiting via `SecurityService::checkLoginRateLimit()` (returning HTTP 429 with `retry_after`/`lockout_until` and applying any progressive delay); authenticate via `IUserManager::checkPassword()`; reject disabled accounts; record success/failure via `SecurityService`; on success regenerate the session id (`ISession::regenerateId(true, false)`) before calling `IUserSession::setUser()`, and return the sanitized user data with `session_created: true`. A pre-auth memory guard MUST return HTTP 503 when usage already exceeds 80% of the memory limit. Failed authentication, a disabled account and an account that has or must have a second factor MUST all return the same generic, throttled HTTP 401 ("Invalid username or password", `#[BruteForceProtection(action: 'openregister_login')]`) that reveals neither whether the username exists nor whether the password was right; the real reason is only logged and recorded as the failed attempt. `logout` MUST end the session via `IUserSession::logout()`. Every response MUST pass through `SecurityService::addSecurityHeaders()`.
 
 #### Scenario: Successful login creates a session
 - **GIVEN** valid credentials for an enabled user that is not rate-limited
@@ -645,7 +645,8 @@ The `Schema "%s" not found.` / `Register "%s" not found.` 404 path is preserved:
 
 #### Scenario: Disabled account is rejected
 - **GIVEN** valid credentials for a disabled account
-- **THEN** the response MUST be HTTP 401 "Account is disabled" and the failure MUST be recorded
+- **THEN** the response MUST be the throttled HTTP 401 "Invalid username or password", identical to a wrong password
+- **AND** the failure MUST be recorded with reason `account_disabled`
 
 ### Requirement: The system MUST let an authenticated user manage their own profile, credentials, and avatar
 
