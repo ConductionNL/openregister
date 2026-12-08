@@ -4557,3 +4557,34 @@ and SHALL leave a set value unchanged (Ruben, 8 Dec 2026, #4075).
 - **WHEN** the repair step runs
 - **THEN** the key is `yes` and the output names the opt-out command
 - **AND** a second run, or an instance that set `no`, changes nothing
+
+### Requirement: A system-owned property is written only by the backend
+
+A schema property MAY declare `"x-openregister-system-owned": true` for a value
+that only the backend writes: a lifecycle state a transition moves, an actor stamp,
+a counter a job maintains, a value a flow derives. A write through the object API
+(create, update, patch, by id or by key) SHALL be refused with the object API's
+400, carrying a violation `{property, rule: 'systemOwned', message}`, when it sets
+such a property on create or changes it on update, whoever the caller is,
+administrators included. Sending back the value the property already has is not a
+change. Every other write SHALL write it freely: a flow, a transition, a job, a
+command, and every save that the client's own save causes (a cascade, a flow fired
+by the save's event). Unlike `readOnly`, the backend needs no elevation to write it;
+unlike property `authorization`, an administrator cannot bypass it. Decision
+(#2644/#3596, 8 Dec 2026): new keyword `x-openregister-system-owned`.
+
+#### Scenario: A client cannot publish a decision by writing the field
+- **GIVEN** a schema whose `isPublished` is system-owned and a stored decision with `isPublished: false`
+- **WHEN** an administrator updates the decision through the object API with `isPublished: true`
+- **THEN** the write MUST be refused with 400 and a `systemOwned` violation on `isPublished`
+- @e2e exclude {asserted in tests/Unit/Service/ObjectServiceSystemOwnedTest.php}
+
+#### Scenario: A client sends the object back unchanged
+- **WHEN** a client updates the title and sends `isPublished` with its stored value
+- **THEN** the write MUST succeed
+- @e2e exclude {asserted in tests/Unit/Service/ObjectServiceSystemOwnedTest.php}
+
+#### Scenario: A flow publishes the decision
+- **WHEN** a flow, or a save caused by the client's save, writes `isPublished: true`
+- **THEN** the write MUST succeed
+- @e2e exclude {asserted in tests/Unit/Service/ObjectServiceSystemOwnedTest.php}
