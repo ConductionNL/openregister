@@ -715,10 +715,17 @@ class MagicTableHandler implements MagicTableHandlerInterface {
 	 * @return array The rows, each with a `tablename`.
 	 *
 	 * @spec openspec/specs/referential-integrity/spec.md#requirement-incoming-references-are-found-on-every-supported-database
+	 * @spec openspec/specs/magic-table-columns/spec.md#requirement-the-catalogue-of-a-magic-table-is-read-on-sqlite-too
 	 */
 	private function fetchMagicTableRows(): array {
 		// NOTE: raw SQL, because the query builder would prefix the system catalogue.
 		$searchPattern = self::DEFAULT_DB_PREFIX . MagicMapper::TABLE_PREFIX . '%';
+		if (SqliteCatalogue::appliesTo(db: $this->sql->db) === true) {
+			return array_map(
+				static fn (array $row): array => ['tablename' => $row['table_name']],
+				(new SqliteCatalogue(db: $this->sql->db))->tablesLike(pattern: $searchPattern)
+			);
+		}
 
 		$sql = 'SELECT table_name AS tablename FROM information_schema.tables WHERE table_name LIKE ? AND '
 			.(new CatalogueScope(db: $this->sql->db))->condition();

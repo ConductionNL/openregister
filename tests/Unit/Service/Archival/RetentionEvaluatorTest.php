@@ -294,4 +294,47 @@ final class RetentionEvaluatorTest extends TestCase {
 		self::assertNull($result['matchedRule']);
 		self::assertSame('2026-01-01T01:00:00+00:00', $result['expiresAt']);
 	}//end testEmptyRulesFallsBackToDefault()
+	/**
+	 * #3552: with `dateProperty` the destruction date is the row's own, not `_created` + duration.
+	 */
+	public function testADatePropertyIsTheExpiry(): void {
+		$result = $this->makeEvaluator()->evaluate(
+			subject: new AnnotatedRow(
+				annotation: ['retention' => ['default' => 'P10Y', 'dateProperty' => 'archiveActionDate']],
+				row: ['archiveActionDate' => '2031-01-01'],
+				createdAt: $this->created()
+			)
+		);
+
+		self::assertSame('2031-01-01T00:00:00+00:00', $result['expiresAt']);
+		self::assertSame('P10Y', $result['effectiveRetention']);
+	}//end testADatePropertyIsTheExpiry()
+
+	/**
+	 * #3552: a row that leaves the named property empty is NOT DUE, never due now.
+	 */
+	public function testAnEmptyOrUnusableDatePropertyIsNotDue(): void {
+		foreach ([[], ['archiveActionDate' => null], ['archiveActionDate' => ''], ['archiveActionDate' => '  '], ['archiveActionDate' => 'now'], ['archiveActionDate' => 'tomorrow']] as $row) {
+			$result = $this->makeEvaluator()->evaluate(
+				subject: new AnnotatedRow(
+					annotation: ['retention' => ['default' => 'P10Y', 'dateProperty' => 'archiveActionDate']],
+					row: $row,
+					createdAt: $this->created()
+				)
+			);
+
+			self::assertNull($result['expiresAt'], 'row '.json_encode($row).' must not be due');
+		}
+	}//end testAnEmptyOrUnusableDatePropertyIsNotDue()
+
+	/**
+	 * Without `dateProperty` nothing changes: `_created` + the duration.
+	 */
+	public function testWithoutADatePropertyTheExpiryIsCreatedPlusTheDuration(): void {
+		$result = $this->makeEvaluator()->evaluate(
+			subject: new AnnotatedRow(annotation: ['retention' => ['default' => 'P1Y']], row: ['archiveActionDate' => '2031-01-01'], createdAt: $this->created())
+		);
+
+		self::assertSame('2027-01-01T00:00:00+00:00', $result['expiresAt']);
+	}//end testWithoutADatePropertyTheExpiryIsCreatedPlusTheDuration()
 }//end class

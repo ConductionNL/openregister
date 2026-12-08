@@ -136,8 +136,10 @@ class DeepLinkRegistryRequestGoldenTest extends TestCase {
 
 		$registerMapper = $this->createMock(RegisterMapperInterface::class);
 		$registerMapper->method('findAll')->willReturn($registers);
+		$registerMapper->method('getIdToSlugMap')->willReturn(array_column(array_map(static fn ($row): array => [$row->getId(), $row->getSlug()], $registers), 1, 0));
 		$schemaMapper = $this->createMock(SchemaMapperInterface::class);
 		$schemaMapper->method('findAll')->willReturn($schemas);
+		$schemaMapper->method('getIdToSlugMap')->willReturn(array_column(array_map(static fn ($row): array => [$row->getId(), $row->getSlug()], $schemas), 1, 0));
 		$dispatcher = $this->dispatcher('container', false);
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(

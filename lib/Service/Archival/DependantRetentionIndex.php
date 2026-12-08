@@ -108,7 +108,9 @@ class DependantRetentionIndex implements DependantRetentionIndexInterface {
 		}
 
 		$this->entries = [];
-		foreach ($this->schemaMapper->findAll(_rbac: false, _multitenancy: false) as $schema) {
+		// Only a schema whose archive settings name a source relation can follow one
+		// (entryFor() needs it), so the rest of the instance's schemas are not read.
+		foreach ($this->schemaMapper->findAllWithArchiveKey(key: 'sourceRelation', _multitenancy: false) as $schema) {
 			$entry = $this->entryFor(schema: $schema);
 			if ($entry !== null) {
 				$this->entries[] = $entry;

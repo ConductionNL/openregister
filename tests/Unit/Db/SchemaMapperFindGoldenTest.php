@@ -304,6 +304,35 @@ class SchemaMapperFindGoldenTest extends TestCase {
 		$this->assertSame([], $this->queryLog);
 	}//end testAFilteredPreloadOfOneCachedOrInvisibleIdsReadsNoSchemas()
 
+	/**
+	 * A schema whose composition cannot be resolved does not fail the preload; it is left to find().
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-odata-service-and-metadata-documents-read-the-schemas-in-one-query
+	 *
+	 * @return void
+	 */
+	public function testAPreloadLeavesASchemaWithABrokenCompositionToFind(): void {
+		$broken = ['id' => 8, 'uuid' => 'UUID-Eight', 'slug' => 'Eight-Slug', 'title' => 'Eight', 'application' => 'app', 'one_of' => '["Eight-Slug"]'];
+
+		foreach (['unfiltered' => [[self::ROW, $broken]], 'filtered' => [[['id' => 7], ['id' => 8]], [self::ROW, $broken]]] as $mode => $rows) {
+			$this->queryLog   = [];
+			$this->queuedRows = $rows;
+			$mapper           = $this->makeMapper();
+
+			if ($mode === 'filtered') {
+				$mapper->preloadFiltered(ids: [7, 8]);
+			} else {
+				$mapper->preloadUnfiltered(ids: [7, 8]);
+			}
+
+			$cache = (new \ReflectionProperty(SchemaMapper::class, 'findCache'))->getValue($mapper);
+			$keys  = array_map('strtolower', $cache->keys());
+			$this->assertContains('7:0', $keys, $mode);
+			$this->assertNotContains('8:0', $keys, $mode);
+			$this->assertNotContains('8:1', $keys, $mode);
+		}
+	}//end testAPreloadLeavesASchemaWithABrokenCompositionToFind()
+
 	private function makeMapper(): SchemaMapper {
 		$db = $this->createMock(IDBConnection::class);
 		$db->method('getQueryBuilder')->willReturnCallback(fn () => $this->recordingBuilder());

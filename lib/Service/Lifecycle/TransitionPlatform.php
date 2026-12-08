@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Service\Lifecycle;
 
 use OCP\IAppConfig;
 use OCP\IUserSession;
+use OCP\L10N\IFactory;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -38,11 +39,13 @@ final class TransitionPlatform {
 	 * @param IUserSession    $userSession Resolves the acting user.
 	 * @param IAppConfig      $appConfig   App config, for the slug-contract opt-in.
 	 * @param LoggerInterface $logger      Logger for post-commit listener failures.
+	 * @param IFactory|null   $l10nFactory The reader's language, for per-language action labels.
 	 */
 	public function __construct(
 		public readonly IUserSession $userSession,
 		public readonly IAppConfig $appConfig,
 		public readonly LoggerInterface $logger,
+		public readonly ?IFactory $l10nFactory=null,
 	) {
 	}//end __construct()
 }//end class

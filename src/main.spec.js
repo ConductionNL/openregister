@@ -244,7 +244,7 @@ describe('main entry', () => {
 			window.OCA = { OpenRegister: { integrations: registry } }
 			global.OC = { appswebroots: { openconnector: '/apps/openconnector' } }
 			await boot()
-			expect(registry.register.mock.calls.map(([d]) => d.id)).toEqual(['xwiki', 'opencorporates'])
+			expect(registry.register.mock.calls.map(([d]) => d.id)).toEqual(['xwiki', 'opencorporates', 'brp-haalcentraal', 'message-dispatch'])
 			expect(registry.register).toHaveBeenCalledWith({
 				id: 'xwiki',
 				label: 'Articles',
@@ -264,7 +264,7 @@ describe('main entry', () => {
 			window.OCA = { OpenRegister: { integrations: registry } }
 			global.OC = { appswebroots: { openconnector: '/a', integriq: '/b' } }
 			await boot()
-			expect(registry.register).toHaveBeenCalledTimes(3)
+			expect(registry.register).toHaveBeenCalledTimes(5)
 			registry.register.mock.calls.forEach(([d]) => expect(d.requiredApp).toBe('integriq'))
 		})
 
@@ -294,10 +294,10 @@ describe('main entry', () => {
 		})
 
 		it('registers nothing when every descriptor is already present', async () => {
-			const registry = fakeRegistry(['xwiki', 'kvk', 'opencorporates'])
+			const registry = fakeRegistry(['xwiki', 'kvk', 'opencorporates', 'brp-haalcentraal', 'message-dispatch'])
 			window.OCA = { OpenRegister: { integrations: registry } }
 			await boot()
-			expect(registry.has).toHaveBeenCalledTimes(3)
+			expect(registry.has).toHaveBeenCalledTimes(5)
 			expect(registry.register).not.toHaveBeenCalled()
 		})
 

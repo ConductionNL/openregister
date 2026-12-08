@@ -1152,6 +1152,8 @@
         "Keyword GIN index": "Індэкс GIN па ключавых словах",
         "Kill switch — stop all flow execution now": "Аварыйнае спыненне — спыніць зараз выкананне ўсіх патокаў",
         "KvK company register": "Рэестр кампаній KvK",
+        "BRP Person Register (HaalCentraal)": "Рэгістр асоб BRP (HaalCentraal)",
+        "Outbound messaging (SMS / WhatsApp)": "Выходныя паведамленні (SMS / WhatsApp)",
         "LLM Configuration": "налада LLM",
         "LLM actions menu": "Меню дзеянняў LLM",
         "LLM configuration saved successfully": "Канфігурацыя LLM паспяхова захавана",

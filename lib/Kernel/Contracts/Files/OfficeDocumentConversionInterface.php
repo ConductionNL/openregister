@@ -29,19 +29,19 @@ namespace OCA\OpenRegister\Kernel\Contracts\Files;
  *
  * Files answers (ConversionManagerConverter, through NcOfficeConverterInterface).
  *
- * @spec openspec/specs/pdf-anonymisation-odt-fallback/spec.md
+ * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-pdf-report-rendering-must-go-through-the-office-server-and-copy-only-text
  */
 interface OfficeDocumentConversionInterface {
 
 	/**
 	 * Whether the NC Office bridge is reachable + ready for conversion.
 	 *
-	 * Path B short-circuits when this returns false (treats as
+	 * A caller short-circuits when this returns false (treats as
 	 * `validation_failed_after_fallback` without attempting a round-trip).
 	 *
 	 * @return bool True when NC Office is installed and reachable.
 	 *
-	 * @spec openspec/specs/pdf-anonymisation-odt-fallback/spec.md
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-pdf-report-rendering-must-go-through-the-office-server-and-copy-only-text
 	 */
 	public function isAvailable(): bool;
 
@@ -54,7 +54,7 @@ interface OfficeDocumentConversionInterface {
 	 *
 	 * @throws \RuntimeException When the conversion fails for any reason.
 	 *
-	 * @spec openspec/specs/pdf-anonymisation-odt-fallback/spec.md
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-pdf-report-rendering-must-go-through-the-office-server-and-copy-only-text
 	 */
 	public function pdfToOdt(string $pdfBytes): string;
 
@@ -67,7 +67,7 @@ interface OfficeDocumentConversionInterface {
 	 *
 	 * @throws \RuntimeException When the conversion fails for any reason.
 	 *
-	 * @spec openspec/specs/pdf-anonymisation-odt-fallback/spec.md
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-pdf-report-rendering-must-go-through-the-office-server-and-copy-only-text
 	 */
 	public function odtToPdf(string $odtBytes): string;
 }//end interface

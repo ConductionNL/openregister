@@ -296,4 +296,57 @@ class OasServiceMetaSchemaTest extends TestCase {
 		$service->createStrictOas(null);
 
 	}//end testTheVerdictIsRememberedAcrossGenerations()
+
+	/**
+	 * With an issue log, generating the same document twice logs its issues
+	 * once; the report still carries them on both runs.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/oas-validation/spec.md#requirement-validation-error-reporting
+	 */
+	public function testTheSameIssuesAreLoggedOnceAcrossGenerations(): void {
+		$this->validator->method('validate')->willReturn([['path' => '/paths', 'message' => 'must be object']]);
+		$logged = 0;
+		$this->logger->method('error')->willReturnCallback(
+			static function () use (&$logged): void {
+				$logged++;
+			}
+		);
+		$stored = [];
+		$cache  = $this->createMock(\OCP\ICache::class);
+		$cache->method('get')->willReturnCallback(static function (string $key) use (&$stored): mixed {
+			return $stored[$key] ?? null;
+		});
+		$cache->method('set')->willReturnCallback(static function (string $key, mixed $value) use (&$stored): bool {
+			$stored[$key] = $value;
+			return true;
+		});
+		$factory = $this->createMock(\OCP\ICacheFactory::class);
+		$factory->method('isAvailable')->willReturn(true);
+		$factory->method('createDistributed')->willReturn($cache);
+
+		$registers = $this->createMock(RegisterMapperInterface::class);
+		$registers->method('findAll')->willReturn([]);
+		$schemas = $this->createMock(SchemaMapperInterface::class);
+		$schemas->method('findMultiple')->willReturn([]);
+		$urls = $this->createMock(IURLGenerator::class);
+		$urls->method('getAbsoluteURL')->willReturnCallback(static fn (string $path): string => 'https://or.example' . $path);
+		$service = new OasService(
+			new OasSources($registers, $schemas, $urls, $this->logger),
+			$this->validator,
+			null,
+			null,
+			new \OCA\OpenRegister\Service\Oas\OasIssueLog($factory)
+		);
+
+		$service->createOas();
+		$afterFirst = $logged;
+		$service->createOas();
+
+		$this->assertGreaterThan(0, $afterFirst);
+		$this->assertSame($afterFirst, $logged);
+		$this->assertContains('meta-schema-violation', array_column($service->getLastValidationReport()->getErrors(), 'code'));
+
+	}//end testTheSameIssuesAreLoggedOnceAcrossGenerations()
 }//end class

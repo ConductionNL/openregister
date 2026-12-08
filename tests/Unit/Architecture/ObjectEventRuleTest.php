@@ -122,8 +122,11 @@ class ObjectEventRuleTest extends TestCase {
 		$offenders = [];
 		foreach ($this->sources() as $path => $source) {
 			if ($path === 'lib/Service/Object/ObjectEventGate.php') {
-				// Control: the pattern finds the gate's own eight creations, so it can find another's.
-				$this->assertSame(8, preg_match_all('/new\s+\\\\?(?:[A-Za-z]+\\\\)*(?:Object(?:Created|Updated|Deleted|Activated)|Draft(?:Created|Updated|Deleted))Event\s*\(/', $source));
+				// Control: the pattern finds the gate's own ten creations, so it can find another's.
+				$pattern   = '/new\s+\\\\?(?:[A-Za-z]+\\\\)*'
+					.'(?:Object(?:Created|Updated|Deleted|Activated)|Draft(?:Created|Updated|Deleted))Event\s*\(/';
+				$creations = preg_match_all($pattern, $source);
+				$this->assertSame(expected: 10, actual: $creations);
 				continue;
 			}
 

@@ -32,7 +32,7 @@ final class NotificationTriggerValidator {
 	 *
 	 * @var array<int, string>
 	 */
-	private const VALID_TRIGGERS = ['created', 'updated', 'transition', 'scheduled', 'threshold', 'calculatedChange', 'noteAdded'];
+	private const VALID_TRIGGERS = ['created', 'updated', 'deleted', 'transition', 'scheduled', 'threshold', 'calculatedChange', 'noteAdded'];
 
 	/**
 	 * Comparison operators a `threshold` trigger may use.

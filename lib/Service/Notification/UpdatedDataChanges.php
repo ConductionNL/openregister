@@ -1,0 +1,93 @@
+<?php
+
+/**
+ * OpenRegister UpdatedDataChanges
+ *
+ * The fields one update changed, small enough to travel in a deferred
+ * notification entry beside the pre-update snapshot, so the background job
+ * rebuilds the data AS THAT UPDATE LEFT IT instead of reading the object as
+ * it is when the job runs. Without it, every update queued before a later one
+ * compared its own old snapshot with the later state, and a rule on a field
+ * the later update changed fired once per queued update.
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ *
+ * @category Service
+ * @package  OCA\OpenRegister\Service\Notification
+ *
+ * @author    Conduction Development Team <dev@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @version GIT: <git-id>
+ *
+ * @link https://OpenRegister.app
+ */
+
+declare(strict_types=1);
+
+namespace OCA\OpenRegister\Service\Notification;
+
+/**
+ * Builds and applies the change set of one update.
+ *
+ * @spec openspec/specs/notificatie-engine/spec.md#requirement-trigger-types-created-and-updated-must-be-supported
+ */
+final class UpdatedDataChanges {
+
+	/**
+	 * The change set from the data before to the data after one update.
+	 *
+	 * @param array<string, mixed> $oldData The data before the update.
+	 * @param array<string, mixed> $newData The data after the update.
+	 *
+	 * @return array{set: array<string, mixed>, unset: list<string>} The fields given a new value, and the fields removed.
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-trigger-types-created-and-updated-must-be-supported
+	 */
+	public static function between(array $oldData, array $newData): array {
+		$set = [];
+		foreach ($newData as $field => $value) {
+			if (array_key_exists($field, $oldData) === false || $oldData[$field] !== $value) {
+				$set[$field] = $value;
+			}
+		}
+
+		$unset = [];
+		foreach (array_keys($oldData) as $field) {
+			if (array_key_exists($field, $newData) === false) {
+				$unset[] = (string)$field;
+			}
+		}
+
+		return ['set' => $set, 'unset' => $unset];
+	}//end between()
+
+	/**
+	 * The data after the update, from the data before it and its change set.
+	 *
+	 * @param array<string, mixed> $oldData The data before the update.
+	 * @param mixed                $changes The change set as the entry carries it.
+	 *
+	 * @return array<string, mixed>|null The data after the update, or null when the change set is not one.
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-trigger-types-created-and-updated-must-be-supported
+	 */
+	public static function applyTo(array $oldData, mixed $changes): ?array {
+		if (is_array($changes) === false || is_array($changes['set'] ?? null) === false || is_array($changes['unset'] ?? null) === false) {
+			return null;
+		}
+
+		$newData = $oldData;
+		foreach ($changes['unset'] as $field) {
+			unset($newData[$field]);
+		}
+
+		foreach ($changes['set'] as $field => $value) {
+			$newData[$field] = $value;
+		}
+
+		return $newData;
+	}//end applyTo()
+}//end class

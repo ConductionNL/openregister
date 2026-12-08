@@ -556,7 +556,11 @@ class MagicMapperDeletedRestoreTest extends TestCase {
 			_multitenancy: false
 		);
 
-		$this->assertSame(['total' => 4, 'since' => ['week' => 2, 'today' => 1]], $counts);
+		$this->assertSame(4, $counts['total']);
+		$this->assertSame(['week' => 2, 'today' => 1], $counts['since']);
+		// No marker names its deleter; the September row is the oldest deletion.
+		$this->assertSame([], $counts['byDeleter']);
+		$this->assertEquals(new \DateTimeImmutable('2026-09-01T10:00:00+00:00'), $counts['oldest']);
 	}//end testEveryWindowIsCountedFromOneWalk()
 
 	/**

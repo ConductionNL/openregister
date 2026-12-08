@@ -693,6 +693,14 @@ relation changes, those records SHALL be recalculated.
 - **THEN** both contacts get the same destruction date after the background job runs
 - @e2e exclude {specified only; covered by RelatedRetentionRecalculationJobTest in task 2.2}
 
+#### Scenario: finding the records that follow a relation reads only the schemas that name one
+
+- **GIVEN** an instance with hundreds of schemas, of which only `contact` names a `sourceRelation` in its `archive` block
+- **WHEN** any object is saved and OpenRegister looks up which records follow its schema through a relation
+- **THEN** it reads only the schemas whose `archive` block mentions `sourceRelation`, not every schema of the instance
+- **AND** the records it finds are the same as when it read every schema
+- @e2e exclude {performance; covered by DependantRetentionIndexTest and SchemaMapperConfigurationKeyTest}
+
 ### Requirement: The hourly log cleanup job deletes audit trail entries past the configured retention
 
 The log cleanup background job SHALL delete audit trail entries whose expiry has

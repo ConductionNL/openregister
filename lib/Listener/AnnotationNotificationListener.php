@@ -4,7 +4,7 @@
  * OpenRegister AnnotationNotificationListener
  *
  * Subscribes to ObjectCreatedEvent / ObjectUpdatedEvent /
- * ObjectTransitionedEvent and asks the dispatcher to fire any matching
+ * ObjectTransitionedEvent / ObjectDeletedEvent and asks the dispatcher to fire any matching
  * notifications declared on the schema.
  *
  * Actor-forwarded deferral (openregister#408): rule evaluation and delivery
@@ -15,7 +15,9 @@
  * (schemas without `x-openregister-notifications` enqueue nothing) and the
  * full dispatch when the `listenerDeferral` kill switch is `inline`. Update
  * entries carry the pre-update data snapshot — the old state cannot be
- * re-fetched once the job runs; new data is re-read at run time.
+ * re-fetched once the job runs; new data is re-read at run time. A delete
+ * always dispatches inline: the object cannot be re-read once it is deleted,
+ * so the job would find nothing to fire for.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -36,11 +38,13 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Listener;
 
+use OCA\OpenRegister\Service\Notification\UpdatedDataChanges;
 use OCA\OpenRegister\BackgroundJob\ProcessesJobHandlesInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
+use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Event\ObjectNoteAddedEvent;
 use OCA\OpenRegister\Event\ObjectTransitionedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
@@ -53,7 +57,7 @@ use OCP\EventDispatcher\IEventListener;
 /**
  * Listener that fires schema-declared notifications on object events.
  *
- * @template-implements IEventListener<ObjectCreatedEvent|ObjectUpdatedEvent|ObjectTransitionedEvent|ObjectNoteAddedEvent>
+ * @template-implements IEventListener<ObjectCreatedEvent|ObjectUpdatedEvent|ObjectTransitionedEvent|ObjectNoteAddedEvent|ObjectDeletedEvent>
  *
  * @spec openspec/specs/event-driven-architecture/spec.md
  *
@@ -115,8 +119,36 @@ class AnnotationNotificationListener implements IEventListener {
 
 		if ($event instanceof ObjectNoteAddedEvent) {
 			$this->handleNoteAdded(event: $event);
+			return;
+		}
+
+		if ($event instanceof ObjectDeletedEvent) {
+			$this->handleDeleted(event: $event);
 		}
 	}//end handle()
+
+	/**
+	 * Dispatch the `deleted` trigger for a deleted object, always inline.
+	 *
+	 * The event carries the object as it was before the delete, which is what
+	 * a rule's recipients and subject are read from. A deferred job could not
+	 * find the object again, so this trigger is never deferred. `soft` tells a
+	 * template whether the object can still be restored.
+	 *
+	 * @param ObjectDeletedEvent $event The deleted event.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md
+	 */
+	private function handleDeleted(ObjectDeletedEvent $event): void {
+		$object = $event->getObject();
+		if ($this->schemaDeclaresNotifications(object: $object) === false) {
+			return;
+		}
+
+		$this->dispatcher->dispatch(object: $object, trigger: 'deleted', context: ['soft' => $event->isSoft()]);
+	}//end handleDeleted()
 
 	/**
 	 * Dispatch or defer the `noteAdded` trigger for the object a note was added to.
@@ -217,8 +249,34 @@ class AnnotationNotificationListener implements IEventListener {
 			return;
 		}
 
-		$this->deferEntry(object: $newObject, extra: ['trigger' => 'updated', 'oldData' => $this->dataOf(object: $oldObject)]);
+		$this->deferEntry(object: $newObject, extra: self::updatedEntry(newObject: $newObject, oldData: $this->dataOf(object: $oldObject)));
 	}//end handleUpdated()
+
+	/**
+	 * The entry of a deferred update: the data before it and, with it, the fields it changed.
+	 *
+	 * The change set lets the job rebuild the data as this update left it: a
+	 * later update of the same object, queued before the job runs, must not
+	 * count as a change of this one.
+	 *
+	 * @param ObjectEntity              $newObject The object after the update.
+	 * @param array<string, mixed>|null $oldData   The data before the update, null when unknown.
+	 *
+	 * @return array<string, mixed> The entry's trigger fields.
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-trigger-types-created-and-updated-must-be-supported
+	 */
+	private static function updatedEntry(ObjectEntity $newObject, ?array $oldData): array {
+		if ($oldData === null) {
+			return ['trigger' => 'updated', 'oldData' => null];
+		}
+
+		return [
+			'trigger' => 'updated',
+			'oldData' => $oldData,
+			'changes' => UpdatedDataChanges::between(oldData: $oldData, newData: ($newObject->getObject() ?? [])),
+		];
+	}//end updatedEntry()
 
 	/**
 	 * The data of an object, or null when there is no object.

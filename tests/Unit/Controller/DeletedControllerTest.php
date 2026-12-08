@@ -152,13 +152,26 @@ class DeletedControllerTest extends TestCase {
 	 *
 	 * @return void
 	 */
-	private function trashCounts(int $total, int $week, int $today, array &$calls): void {
+	private function trashCounts(int $total, int $week, int $today, array &$calls, ?\DateTimeImmutable $oldest = null): void {
 		$this->objectMapper->method('countDeletedSinceAcrossAllMagicTables')->willReturnCallback(
-			static function (array $since, bool $_rbac = true, bool $_multitenancy = true) use (&$calls, $total, $week, $today): array {
+			static function (array $since, bool $_rbac = true, bool $_multitenancy = true) use (&$calls, $total, $week, $today, $oldest): array {
 				$calls[] = $since;
-				return ['total' => $total, 'since' => ['week' => $week, 'today' => $today]];
+				return ['total' => $total, 'since' => ['week' => $week, 'today' => $today], 'byDeleter' => [], 'oldest' => $oldest];
 			}
 		);
+	}
+
+	/**
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-trash-statistics-name-the-top-deleters-and-the-oldest-deletion-from-the-same-walk
+	 */
+	public function testOldestDaysCountsWholeDaysSinceTheEarliestDeletion(): void {
+		$calls = [];
+		$this->trashCounts(total: 3, week: 1, today: 0, calls: $calls, oldest: (new \DateTimeImmutable())->modify('-30 days -2 hours'));
+
+		$data = $this->controller->statistics()->getData();
+
+		$this->assertSame(30, $data['oldestDays']);
+		$this->assertCount(1, $calls);
 	}
 
 	/**
@@ -238,15 +251,42 @@ class DeletedControllerTest extends TestCase {
 		$this->assertSame(['message' => 'Not allowed to read the trash', 'error' => 'not-authorized'], $result->getData());
 	}
 
+	/**
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-trash-statistics-name-the-top-deleters-and-the-oldest-deletion-from-the-same-walk
+	 */
 	public function testTopDeleters(): void {
-		// topDeleters exposes cross-user deletion analytics → admin-only.
+		// topDeleters exposes cross-user deletion analytics → admin-only, over the whole trash.
 		$this->stubAdminUser();
+		$byDeleter = ['anna' => 1, 'pieter' => 3, 'bram' => 1];
+		for ($i = 1; $i <= 10; $i++) {
+			$byDeleter['user' . $i] = 1;
+		}
+
+		$this->objectMapper->expects($this->once())->method('countDeletedSinceAcrossAllMagicTables')
+			->with([], false, false)
+			->willReturn(['total' => 14, 'since' => [], 'byDeleter' => $byDeleter, 'oldest' => null]);
 
 		$result = $this->controller->topDeleters();
 
 		$this->assertEquals(200, $result->getStatus());
 		$data = $result->getData();
-		$this->assertIsArray($data);
+		// Most first, ties by name, at most ten.
+		$this->assertCount(10, $data);
+		$this->assertSame(['user' => 'pieter', 'count' => 3], $data[0]);
+		$this->assertSame(['user' => 'anna', 'count' => 1], $data[1]);
+		$this->assertSame(['user' => 'bram', 'count' => 1], $data[2]);
+		$this->assertSame(['user' => 'user1', 'count' => 1], $data[3]);
+	}
+
+	/**
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-trash-statistics-name-the-top-deleters-and-the-oldest-deletion-from-the-same-walk
+	 */
+	public function testAnEmptyTrashHasNoTopDeleters(): void {
+		$this->stubAdminUser();
+		$this->objectMapper->method('countDeletedSinceAcrossAllMagicTables')
+			->willReturn(['total' => 0, 'since' => [], 'byDeleter' => [], 'oldest' => null]);
+
+		$this->assertSame([], $this->controller->topDeleters()->getData());
 	}
 
 	public function testTopDeletersRejectsNonAdmin(): void {
@@ -572,13 +612,14 @@ class DeletedControllerTest extends TestCase {
 	}
 
 	public function testTopDeletersException(): void {
-		// topDeleters returns a hardcoded empty array, so no exception is possible
-		// This test confirms the endpoint works consistently
 		$this->stubAdminUser();
+		$this->objectMapper->method('countDeletedSinceAcrossAllMagicTables')
+			->willThrowException(new \Exception('Error at db-host'));
+
 		$result = $this->controller->topDeleters();
 
-		$this->assertEquals(200, $result->getStatus());
-		$data = $result->getData();
-		$this->assertIsArray($data);
+		// The cause goes to the server log, never into the response body.
+		$this->assertEquals(500, $result->getStatus());
+		$this->assertSame(['error' => 'Internal server error'], $result->getData());
 	}
 }

@@ -119,7 +119,8 @@ class ImportCredentialBrokerRegisterTest extends TestCase {
 						return true;
 					}
 				),
-				$this->equalTo('1.0.0'),
+				// The descriptor's own info.version gates the import, not a copy in the step (#3452).
+				$this->equalTo('1.6.0'),
 				$this->equalTo(false)
 			);
 		$this->output->expects($this->once())->method('info')
