@@ -9300,3 +9300,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-08T08:14:09Z precheck-20261208T073650-3ae76224 GREEN tree 86c7519c14 on dev 1364e30d84 prs 1 front=skip: Tests: 80911, Assertions: 302498, Deprecations: 4, PHPUnit Deprecations: 1, Notices: 1, Skipped: 53.
 2026-12-08T08:15:52Z precheck-20261208T073650-3ae76224 CONFLICT-DEV #13815 15d100cf
 2026-12-08T08:19:31Z integrator-20261208T064417-0b144d02 GREEN tree f5b11ecfce on dev 0913ad8b0c prs 2 front=skip: Tests: 80916, Assertions: 302526, Warnings: 1, Deprecations: 4, PHPUnit Deprecations: 1, Notices: 1, Skipped: 54.
+2026-12-08T08:20:36Z precheck-20261208T081907-bb96ce14 CONFLICT-DEV #11622 808ec08e
