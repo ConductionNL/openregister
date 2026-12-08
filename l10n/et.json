@@ -3227,6 +3227,8 @@
         "{schema} {title} deleted": "{schema} {title} kustutatud",
         "Object \"%1$s\" created": "Objekt \"%1$s\" loodud",
         "Object \"%1$s\" updated": "Objekt \"%1$s\" uuendatud",
+        "Object \"%1$s\" deleted": "Objekt \"%1$s\" kustutatud",
+        "Object \"%1$s\" deleted from register \"%2$s\"": "Objekt \"%1$s\" kustutatud registrist \"%2$s\"",
         "Object \"%1$s\" assigned to you": "Objekt \"%1$s\" on sulle määratud",
         "Audit trail export ready": "Auditijälje eksport on valmis",
         "Your audit trail export of %1$s entries was saved to %2$s%3$s.": "Sinu auditijälje eksport (%1$s kirjet) salvestati asukohta %2$s%3$s.",
