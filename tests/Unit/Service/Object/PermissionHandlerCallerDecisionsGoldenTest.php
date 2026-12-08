@@ -291,7 +291,11 @@ class PermissionHandlerCallerDecisionsGoldenTest extends TestCase {
 
 	public function testEveryCallerIsAnsweredAsRecorded(): void {
 		$recording = $this->record();
-		$golden    = json_decode((string) file_get_contents(self::GOLDEN), true, 512, JSON_THROW_ON_ERROR);
+		if (getenv('RECORD_GOLDEN') === 'caller-decisions') {
+			file_put_contents(self::GOLDEN, json_encode($recording, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES)."\n");
+		}
+
+		$golden = json_decode((string) file_get_contents(self::GOLDEN), true, 512, JSON_THROW_ON_ERROR);
 
 		$this->assertSame([], array_keys(array_diff_assoc($recording, $golden)), 'Cases answering differently from the recording.');
 		$this->assertSame(array_keys($golden), array_keys($recording));

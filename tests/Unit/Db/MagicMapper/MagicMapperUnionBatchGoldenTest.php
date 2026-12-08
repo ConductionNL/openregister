@@ -184,6 +184,41 @@ class MagicMapperUnionBatchGoldenTest extends TestCase {
 	 */
 	private array $converted = [];
 
+	/**
+	 * Every row a picking statement answered, by id, for the statements that re-read a page in full.
+	 *
+	 * @var array<string, array<string, mixed>>
+	 */
+	private array $served = [];
+
+	/**
+	 * The rows converted to objects, in order.
+	 *
+	 * @var array<int, array<string, mixed>>
+	 */
+	private array $convertedRows = [];
+
+	/**
+	 * The tables an information_schema.tables read answers with (prefixed).
+	 *
+	 * @var array<int, string>
+	 */
+	private array $existingTables = [];
+
+	/**
+	 * The information_schema statements, in order.
+	 *
+	 * @var array<int, string>
+	 */
+	private array $catalogueReads = [];
+
+	/**
+	 * The ids each statement that re-read a page in full asked for.
+	 *
+	 * @var array<int, array<int, int>>
+	 */
+	private array $pageReads = [];
+
 	private static function queries(): array {
 		return [
 			'empty' => [],
@@ -239,8 +274,8 @@ class MagicMapperUnionBatchGoldenTest extends TestCase {
 
 	public function testTheMergeOfManyBatchesLeavesOutAPropertyUnderAnotherSpelling(): void {
 		$this->unionRows = [
-			['_uuid' => 'u-1', 'title' => 'z', '_union_register_id' => 1, '_union_schema_id' => 2],
-			['_uuid' => 'u-2', 'title' => 'a', '_union_register_id' => 1, '_union_schema_id' => 2],
+			['_id' => '1', '_uuid' => 'u-1', 'title' => 'z', '_union_register_id' => 1, '_union_schema_id' => 2],
+			['_id' => '2', '_uuid' => 'u-2', 'title' => 'a', '_union_register_id' => 1, '_union_schema_id' => 2],
 		];
 		$pairs = array_map(fn (int $index): array => $this->pair(name: 'a'), range(1, 51));
 
@@ -301,6 +336,7 @@ class MagicMapperUnionBatchGoldenTest extends TestCase {
 
 	private function runBatch(string $platform, array $pairNames, array $query): array {
 		$this->events = [];
+		(new \OCA\OpenRegister\Service\Rbac\AuthorizationRuleEvaluator())->forgetRecordedRefusals();
 		foreach (['columnExistsCache', 'columnTypeCache'] as $cache) {
 			$property = new \ReflectionProperty(MagicMapper::class, $cache);
 			$property->setAccessible(true);
@@ -474,6 +510,7 @@ class MagicMapperUnionBatchGoldenTest extends TestCase {
 		$mapper->method('convertRowToObjectEntity')->willReturnCallback(
 			function (array $row): ?ObjectEntity {
 				$this->converted[] = $row['_uuid'];
+				$this->convertedRows[] = $row;
 				return null;
 			}
 		);
@@ -508,7 +545,23 @@ class MagicMapperUnionBatchGoldenTest extends TestCase {
 			$rows = $this->batchAnswer(sql: $sql);
 		}
 
-		if ($isColumns === true) {
+		if (preg_match_all('/ _id IN \(([0-9, ]+)\)/', $sql, $asked) > 0) {
+			$ids = array_map('intval', explode(',', implode(',', $asked[1])));
+			$this->pageReads[] = $ids;
+			$rows = array_values(array_filter($this->served, static fn (array $row): bool => in_array((int) $row['_id'], $ids, true)));
+		} elseif ($isColumns === false) {
+			foreach ($rows as $row) {
+				if (isset($row['_id']) === true) {
+					$this->served[(string) $row['_id']] = $row;
+				}
+			}
+		}
+
+		if (str_contains($sql, 'information_schema.tables') === true) {
+			$this->catalogueReads[] = $sql;
+			$rows = array_map(static fn (string $table): array => ['tbl' => $table], $this->existingTables);
+		} elseif ($isColumns === true) {
+			$this->catalogueReads[] = $sql;
 			$rows = [];
 			foreach (['_id', '_uuid', '_name', '_description', '_summary', '_register', '_schema', '_created', '_updated', '_deleted', '_owner', '_organisation', 'title', 'count', 'status', 'p7'] as $column) {
 				$rows[] = ['col' => $column, 'col_type' => 'text'];
@@ -639,6 +692,10 @@ class MagicMapperUnionBatchGoldenTest extends TestCase {
 	 * @return array<int, array<string, mixed>> The rows.
 	 */
 	private function batchAnswer(string $sql): array {
+		if (str_contains($sql, ' _id IN (') === true) {
+			return [];
+		}
+
 		$table = 'small';
 		if (str_contains($sql, ' UNION ALL ') === true) {
 			$table = 'large';
@@ -649,8 +706,14 @@ class MagicMapperUnionBatchGoldenTest extends TestCase {
 		$offset = (int) ($window[2] ?? 0);
 		$this->batchReads[$table][] = [$limit, $offset];
 
+		$total = [];
+		if (str_contains($sql, 'COUNT(*) OVER ()') === true) {
+			$total = ['_union_row_total' => (string) count($this->batchTables[$table])];
+		}
+
 		return array_map(
-			static fn (int $number): array => [
+			static fn (int $number): array => $total + [
+				'_id' => (string) $number,
 				'_uuid' => sprintf('u-%05d', $number),
 				'_union_register_id' => 1,
 				'_union_schema_id' => 2,
@@ -658,4 +721,191 @@ class MagicMapperUnionBatchGoldenTest extends TestCase {
 			array_slice($this->batchTables[$table], $offset, $limit)
 		);
 	}//end batchAnswer()
+
+	/**
+	 * The page is picked on the order's columns only, then each table of the page is read once by id.
+	 *
+	 * @return void
+	 */
+	public function testAPageIsPickedOnItsKeysThenReadInFull(): void {
+		$this->unionRows = [
+			['_id' => '7', '_uuid' => 'u-7', 'title' => 'b', 'count' => '3', '_union_register_id' => '1', '_union_schema_id' => '2'],
+			['_id' => '9', '_uuid' => 'u-9', 'title' => 'a', 'count' => '4', '_union_register_id' => '1', '_union_schema_id' => '2'],
+		];
+
+		$this->makeMapper(platform: 'mysql')->searchAcrossMultipleTables(
+			query: ['_search' => 'zaak', '_order' => ['title' => 'asc']],
+			registerSchemaPairs: [$this->pair(name: 'a'), $this->pair(name: 'b')]
+		);
+
+		$prepared = array_values(array_filter(array_column($this->events, 'prepare')));
+		$picking  = array_values(array_filter($prepared, static fn (string $sql): bool => str_contains($sql, ' UNION ALL ')));
+		$this->assertCount(1, $picking);
+		$this->assertStringContainsString('CAST(`title` AS CHAR) AS `title`', $picking[0]);
+		// Neither projected nor null-padded; `status` is still searched and scored in its own arm.
+		$this->assertStringNotContainsString('AS `count`', $picking[0]);
+		$this->assertStringNotContainsString('AS `status`', $picking[0]);
+		$this->assertStringContainsString("CAST(`status` AS CHAR) COLLATE utf8mb4_unicode_ci LIKE '%zaak%'", $picking[0]);
+
+		$this->assertSame([[7, 9]], $this->pageReads);
+		$this->assertSame(['u-7', 'u-9'], $this->converted);
+		// The row as the wide union arm projected it: metadata, then the whole superset in order (the
+		// arm's register, schema and score are taken off before conversion), a column the table lacks as null.
+		$row = $this->convertedRows[0];
+		$this->assertSame('_id', array_key_first($row));
+		$this->assertSame(['_tmlo', 'title', 'count', 'status'], array_slice(array_keys($row), -4));
+		$this->assertSame('3', $row['count']);
+		$this->assertNull($row['status']);
+	}//end testAPageIsPickedOnItsKeysThenReadInFull()
+
+	/**
+	 * A row gone between picking the page and reading it is left out.
+	 *
+	 * @return void
+	 */
+	public function testARowGoneBeforeItIsReadIsLeftOut(): void {
+		$this->unionRows = [
+			['_id' => '7', '_uuid' => 'u-7', '_union_register_id' => '1', '_union_schema_id' => '2'],
+			['_id' => '9', '_uuid' => 'u-9', '_union_register_id' => '1', '_union_schema_id' => '2'],
+		];
+		$mapper = $this->makeMapper(platform: 'mysql');
+		$this->served = ['9' => $this->unionRows[1]];
+		$method = new \ReflectionMethod(MagicMapper::class, 'unionPageInFull');
+
+		$rows = $method->invoke($mapper, $this->unionRows, [[$this->pair(name: 'a')]], []);
+
+		$this->assertSame(['u-9'], array_column($rows, '_uuid'));
+	}//end testARowGoneBeforeItIsReadIsLeftOut()
+
+	/**
+	 * A batch over the column budget projects metadata only, so its page is not read again.
+	 *
+	 * @return void
+	 */
+	public function testAPageOverTheColumnBudgetIsNotReadAgain(): void {
+		$this->unionRows = [['_id' => '7', '_uuid' => 'u-7', '_union_register_id' => '1', '_union_schema_id' => '5']];
+
+		$this->makeMapper(platform: 'postgres')->searchAcrossMultipleTables(
+			query: ['_search' => 'zaak'],
+			registerSchemaPairs: [$this->pair(name: 'wide'), $this->pair(name: 'a')]
+		);
+
+		$this->assertSame([], $this->pageReads);
+		$this->assertSame(['u-7'], $this->converted);
+	}//end testAPageOverTheColumnBudgetIsNotReadAgain()
+
+	/**
+	 * A search over many batches takes its total from each batch's first statement, and runs no count.
+	 *
+	 * @return void
+	 */
+	public function testAManyBatchTotalIsTheSumOfTheBatchesWindowCounts(): void {
+		$this->batchTables = ['large' => range(0, 1799), 'small' => range(1800, 2400)];
+		$mapper = $this->makeMapper(platform: 'mysql');
+		$pairs  = array_map(fn (int $index): array => $this->pair(name: 'a'), range(1, 51));
+
+		$mapper->searchAcrossMultipleTables(query: ['_limit' => 3, '_offset' => 1500], registerSchemaPairs: $pairs);
+
+		$total = new \ReflectionProperty(MagicMapper::class, 'unionRowTotal');
+		$this->assertSame(2401, $total->getValue($mapper));
+		$prepared = array_values(array_filter(array_column($this->events, 'prepare')));
+		$this->assertSame([], array_values(array_filter($prepared, static fn (string $sql): bool => str_contains($sql, 'SUM(cnt)'))));
+		$this->assertSame(2, count(array_filter($prepared, static fn (string $sql): bool => str_contains($sql, 'COUNT(*) OVER ()'))));
+	}//end testAManyBatchTotalIsTheSumOfTheBatchesWindowCounts()
+
+	/**
+	 * One batch that cannot tell its total leaves the total to the caller.
+	 *
+	 * @return void
+	 */
+	public function testABatchWithoutItsTotalLeavesTheTotalUnknown(): void {
+		$method = new \ReflectionMethod(MagicMapper::class, 'unionBatchTotal');
+		$mapper = $this->makeMapper(platform: 'mysql');
+
+		$this->assertSame(7, $method->invoke($mapper, 3, 4));
+		$this->assertNull($method->invoke($mapper, 3, null));
+		$this->assertNull($method->invoke($mapper, null, 4));
+	}//end testABatchWithoutItsTotalLeavesTheTotalUnknown()
+
+	/**
+	 * A page spanning two tables is read again in one statement, one arm per table.
+	 *
+	 * @return void
+	 */
+	public function testAPageOverTwoTablesIsReadAgainInOneStatement(): void {
+		$this->unionRows = [
+			['_id' => '7', '_uuid' => 'u-7', '_union_register_id' => '1', '_union_schema_id' => '2'],
+			['_id' => '9', '_uuid' => 'u-9', '_union_register_id' => '1', '_union_schema_id' => '3'],
+		];
+
+		$this->makeMapper(platform: 'mysql')->searchAcrossMultipleTables(
+			query: ['_search' => 'zaak'],
+			registerSchemaPairs: [$this->pair(name: 'a'), $this->pair(name: 'b')]
+		);
+
+		$prepared = array_values(array_filter(array_column($this->events, 'prepare')));
+		$reads    = array_values(array_filter($prepared, static fn (string $sql): bool => str_contains($sql, ' _id IN (')));
+		$this->assertCount(1, $reads);
+		$this->assertStringContainsString('FROM oc_openregister_table_1_2 WHERE', $reads[0]);
+		$this->assertStringContainsString(' UNION ALL SELECT ', $reads[0]);
+		$this->assertStringContainsString('FROM oc_openregister_table_1_3 WHERE', $reads[0]);
+		$this->assertSame([[7, 9]], $this->pageReads);
+		$this->assertSame(['u-7', 'u-9'], $this->converted);
+	}//end testAPageOverTwoTablesIsReadAgainInOneStatement()
+
+	/**
+	 * Existence comes from one information_schema.tables read; a table it does not return stays unknown.
+	 *
+	 * @return void
+	 */
+	public function testTableExistenceIsReadForEveryPairAtOnce(): void {
+		$this->existingTables = ['oc_openregister_table_1_2', 'OC_OPENREGISTER_TABLE_1_4'];
+		$mapper = $this->makeMapper(platform: 'mysql');
+		$method = new \ReflectionMethod(MagicMapper::class, 'primeTableExistenceForPairs');
+
+		$method->invoke($mapper, [$this->pair(name: 'a'), $this->pair(name: 'b'), $this->pair(name: 'c')]);
+
+		$memo = (new \ReflectionProperty(MagicMapper::class, 'tableExistsMemo'))->getValue($mapper);
+		$this->assertSame(['openregister_table_1_2' => true, 'openregister_table_1_4' => true], $memo);
+		$this->assertCount(1, $this->catalogueReads);
+		$this->assertStringStartsWith('SELECT table_name AS tbl FROM information_schema.tables WHERE table_name IN (?, ?, ?)', $this->catalogueReads[0]);
+
+		// Known tables are not read again, and one unknown table keeps the one-table path.
+		$method->invoke($mapper, [$this->pair(name: 'a'), $this->pair(name: 'b')]);
+		$this->assertCount(1, $this->catalogueReads);
+	}//end testTableExistenceIsReadForEveryPairAtOnce()
+
+	/**
+	 * The search reads the columns of only the tables that hold rows.
+	 *
+	 * @return void
+	 */
+	public function testColumnsAreReadOnlyForTheTablesThatGetAnArm(): void {
+		foreach (['columnExistsCache', 'columnTypeCache'] as $cache) {
+			(new \ReflectionProperty(MagicMapper::class, $cache))->setValue(null, []);
+		}
+
+		$this->existingTables = ['oc_openregister_table_1_2', 'oc_openregister_table_1_3', 'oc_openregister_table_1_4'];
+		// The row probe answers with the first two tables; the third holds no row.
+		$this->unionRows = [
+			['_id' => '7', '_uuid' => 'u-7', '_union_register_id' => '1', '_union_schema_id' => '2', 'probe_index' => 0],
+			['_id' => '9', '_uuid' => 'u-9', '_union_register_id' => '1', '_union_schema_id' => '3', 'probe_index' => 1],
+		];
+
+		$this->makeMapper(platform: 'mysql')->searchAcrossMultipleTables(
+			query: ['_search' => 'zaak'],
+			registerSchemaPairs: [$this->pair(name: 'a'), $this->pair(name: 'b'), $this->pair(name: 'c')]
+		);
+
+		// The batched column read (the one-table reads after it are this mock's: its rows carry no table name).
+		$columnReads = array_values(
+			array_filter(
+				$this->catalogueReads,
+				static fn (string $sql): bool => str_contains($sql, 'information_schema.columns WHERE table_name IN (')
+			)
+		);
+		$this->assertStringStartsWith('SELECT table_name AS tbl FROM information_schema.tables', $this->catalogueReads[0]);
+		$this->assertCount(1, $columnReads);
+		$this->assertStringContainsString('WHERE table_name IN (?, ?) AND', $columnReads[0]);
+	}//end testColumnsAreReadOnlyForTheTablesThatGetAnArm()
 }//end class

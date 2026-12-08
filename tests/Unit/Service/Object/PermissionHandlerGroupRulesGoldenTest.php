@@ -280,7 +280,11 @@ class PermissionHandlerGroupRulesGoldenTest extends TestCase {
 
 	public function testEveryInputAnswersAsRecorded(): void {
 		$recording = $this->record();
-		$golden    = json_decode((string) file_get_contents(self::GOLDEN), true, 512, JSON_THROW_ON_ERROR);
+		if (getenv('RECORD_GOLDEN') === 'group-rules') {
+			file_put_contents(self::GOLDEN, json_encode($recording, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES)."\n");
+		}
+
+		$golden = json_decode((string) file_get_contents(self::GOLDEN), true, 512, JSON_THROW_ON_ERROR);
 
 		$changed = array_keys(array_diff_assoc($recording['hashes'], $golden['hashes']));
 		$this->assertSame([], $changed, 'Cells answering differently from the recording.');
