@@ -60,6 +60,25 @@ interface FlowNodeRightsGuardInterface extends NodeRightsMapInterface {
 	public function assertMayAuthor(IUser $user, array $document, ?array $stored=null): void;
 
 	/**
+	 * Refuse unless the signed-in caller holds the right of every step in the new and the stored document.
+	 *
+	 * For the save paths that do not go through FlowController: the MCP tool, a
+	 * schema's declared flows and a federated bundle install. Work without a
+	 * signed-in user is the app itself only on the command line (install,
+	 * `occ`, cron); anywhere else nobody holds a right.
+	 *
+	 * @param array<string, mixed>      $document The document being saved (`nodes`, `edges`).
+	 * @param array<string, mixed>|null $stored   The stored document being changed, or null.
+	 *
+	 * @return void
+	 *
+	 * @throws FlowNodeRightRefused For the first step whose right the caller lacks.
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-with-a-restricted-step-is-saved-only-by-someone-who-holds-its-right
+	 */
+	public function assertCallerMayAuthor(array $document, ?array $stored=null): void;
+
+	/**
 	 * The palette with each entry's `requiresRight` and, for this user, `locked`.
 	 *
 	 * @param IUser                            $user    The caller.
