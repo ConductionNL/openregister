@@ -105,7 +105,10 @@ use Throwable;
  */
 class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 
-	use TrailRetentionTrait;
+	// The audit trail is never cleared wholesale (#1774): the trait's clear-all stays private here.
+	use TrailRetentionTrait {
+		clearAllLogs as private;
+	}
 
 	/**
 	 * The trail this mapper holds, as its retention log messages name it.
