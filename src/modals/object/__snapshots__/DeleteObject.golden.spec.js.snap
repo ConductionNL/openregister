@@ -21,6 +21,10 @@ exports[`DeleteObject::deleteObject (golden) deletes complete, answering deleted
     [
       "refetch",
     ],
+    [
+      "select",
+      null,
+    ],
   ],
 }
 `;
@@ -127,6 +131,10 @@ exports[`DeleteObject::deleteObject (golden) deletes knownType, answering delete
     ],
     [
       "refetch",
+    ],
+    [
+      "select",
+      null,
     ],
   ],
 }

@@ -109,12 +109,33 @@ export default {
 				const { type, id } = registeredObjectType(objectStore.objectItem)
 				const success = await objectStore.deleteObject(type, id)
 				this.showDeleteOutcome(success, type)
+				if (success) {
+					this.leaveDeletedObject(id)
+				}
 			} catch (error) {
 				this.success = false
 				this.error =
 					error.message || 'An error occurred while deleting the object'
 			} finally {
 				this.loading = false
+			}
+		},
+
+		/**
+		 * Stop showing an object that no longer exists: clear the selection,
+		 * so the pane shows "No object selected" instead of the deleted
+		 * object and its actions, and leave its deep-link address, so a
+		 * reload does not ask for it again (openregister#774).
+		 *
+		 * @param {string} id The deleted object's id
+		 * @return {void}
+		 * @spec openspec/specs/entity-management-modals/spec.md
+		 */
+		leaveDeletedObject(id) {
+			objectStore.setObjectItem(null)
+			const route = this.$route
+			if (route && route.name === 'objectDetail' && String(route.params?.id ?? '') === String(id) && this.$router) {
+				this.$router.replace({ path: '/objects' }).catch(() => {})
 			}
 		},
 

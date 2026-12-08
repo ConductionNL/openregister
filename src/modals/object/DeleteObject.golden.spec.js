@@ -78,6 +78,7 @@ describe('DeleteObject::deleteObject (golden)', () => {
 					return ANSWERS[answerName]()
 				}
 				objectStore.refetchSearchCollection = () => trace.push(['refetch'])
+				objectStore.setObjectItem = (value) => trace.push(['select', value])
 				const ctx = context()
 				await ctx.deleteObject()
 				expect({
@@ -90,4 +91,34 @@ describe('DeleteObject::deleteObject (golden)', () => {
 			})
 		}
 	}
+
+	it('leaves the deleted object\'s deep-link address (openregister#774)', async () => {
+		objectStore.objectItem = ITEMS.complete
+		objectStore.objectTypes = ['object-2-3']
+		objectStore.errors = {}
+		objectStore.createObjectTypeSlug = (register, schema) => `object-${register}-${schema}`
+		objectStore.deleteObject = () => Promise.resolve(true)
+		objectStore.refetchSearchCollection = () => {}
+		const selected = []
+		objectStore.setObjectItem = (value) => selected.push(value)
+		const replace = jest.fn(() => Promise.resolve())
+		const ctx = context()
+		ctx.$route = { name: 'objectDetail', params: { register: '2', schema: '3', id: 'o1' } }
+		ctx.$router = { replace }
+		await ctx.deleteObject()
+		expect(selected).toEqual([null])
+		expect(replace).toHaveBeenCalledWith({ path: '/objects' })
+	})
+
+	it('stays on the page when the deleted object was picked from the list', async () => {
+		objectStore.objectItem = ITEMS.complete
+		objectStore.deleteObject = () => Promise.resolve(true)
+		objectStore.setObjectItem = () => {}
+		const replace = jest.fn(() => Promise.resolve())
+		const ctx = context()
+		ctx.$route = { name: 'objects', path: '/objects', params: {} }
+		ctx.$router = { replace }
+		await ctx.deleteObject()
+		expect(replace).not.toHaveBeenCalled()
+	})
 })
