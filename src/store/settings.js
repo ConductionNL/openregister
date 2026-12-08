@@ -247,7 +247,7 @@ function writeSettings(store, job) {
  * Merge freshly loaded statistics into the store and stamp them.
  *
  * @param {object} store The settings store.
- * @param {object} job `flag`, `key` (the state key), `path`, `log` and `failed(error)`.
+ * @param {object} job `flag`, `key` (the state key), `path`, `log`, `failed(error)` and optionally `settle(data)`, whose fields override the merged answer.
  * @return {Promise<void>}
  * @spec exclude API passthrough helper for the settings statistics endpoints.
  */
@@ -259,7 +259,11 @@ function loadStatistics(store, job) {
 				async () => {
 					const response = await axios.get(api(job.path))
 					if (response.data) {
-						store[job.key] = { ...store[job.key], ...response.data }
+						store[job.key] = {
+							...store[job.key],
+							...response.data,
+							...(job.settle ? job.settle(response.data) : {}),
+						}
 						store[job.key].lastUpdated = new Date().toISOString()
 					}
 				},
@@ -1413,6 +1417,14 @@ export const useSettingsStore = defineStore('settings', {
 				flag: 'loadingCacheStats',
 				key: 'cacheStats',
 				path: 'settings/cache',
+				// The state starts as unavailable ("Loading..."); the server only
+				// says `error` when it could not gather the figures. Without this
+				// the Cache tab kept "statistics unavailable" and a disabled
+				// Clear cache button after every successful load.
+				settle: (data) => ({
+					unavailable: Boolean(data.error),
+					errorMessage: data.error ?? '',
+				}),
 				log: 'Failed to load cache statistics:',
 				failed: (error) =>
 					t('openregister', 'Failed to load cache statistics: {error}', {
