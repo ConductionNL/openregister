@@ -5540,6 +5540,7 @@ Kernel/Contracts/Core/TenancyInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/SchemaLookupInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/SchemaEvolutionInterface.php,,Kernel,,,,,Core
 Service/Schema/SchemaEvolution.php,,Service,,,,,Core
+Db/MagicMapper/MagicNotSuppliedColumn.php,,Db,,,,,Core
 Service/Rbac/PartyRoleSlots.php,,Service,,,,,Core
 Db/RfcMessageIdColumn.php,,Db,,,,,Integrations
 Service/Rbac/ExplicitRevealRules.php,,Service,,,,,Core
@@ -5570,3 +5571,7 @@ Event/FolderAccessDeniedEvent.php,,Event,,,,,Kernel
 Listener/FolderAccessDeniedAuditListener.php,,Listener,,,,,Compliance
 Command/CredentialSharesToGrantsCommand.php,,Command,,,,,Core
 Service/Sharing/CredentialShareGrantMigration.php,,Service,,,,,Core
+Service/Rules/ConditionAst.php,,Service,,,,,Processes
+Service/Translation/GlossaryMatch.php,,Service,,,,,Configuration
+Kernel/Contracts/AdministrativeRetentionInterval.php,,Kernel,,,,,Kernel
+Search/Service/Reporting/ReportMoment.php,,Search,,,,,Search

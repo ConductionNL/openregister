@@ -2074,6 +2074,7 @@ components:
       - ".*/lib/Service/Rules/AdministeredValidations[.]php"
       - ".*/lib/Service/Rules/AnnotatedProperties[.]php"
       - ".*/lib/Service/Rules/ApplyRuleServices[.]php"
+      - ".*/lib/Service/Rules/ConditionAst[.]php"
       - ".*/lib/Service/Rules/ConditionDialect[.]php"
       - ".*/lib/Service/Rules/ConditionEvaluation[.]php"
       - ".*/lib/Service/Rules/ConditionJudgement[.]php"

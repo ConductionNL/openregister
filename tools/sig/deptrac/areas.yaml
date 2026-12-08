@@ -4136,6 +4136,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Rules/ApplyRuleServices[.]php$'
         - type: directory
+          value: 'lib/Service/Rules/ConditionAst[.]php$'
+        - type: directory
           value: 'lib/Service/Rules/ConditionDialect[.]php$'
         - type: directory
           value: 'lib/Service/Rules/ConditionEvaluation[.]php$'

@@ -7,7 +7,7 @@
     "tools": [
       {
         "name": "composer",
-        "version": "2.8.12"
+        "version": "2.10.2"
       },
       {
         "vendor": "cyclonedx",
@@ -2643,10 +2643,10 @@
       ]
     },
     {
-      "bom-ref": "spomky-labs/pki-framework-1.6.3.0",
+      "bom-ref": "spomky-labs/pki-framework-1.6.4.0",
       "type": "library",
       "name": "pki-framework",
-      "version": "1.6.3",
+      "version": "1.6.4",
       "group": "spomky-labs",
       "description": "A PHP framework for managing Public Key Infrastructures. It comprises X.509 public key certificates, attribute certificates, certification requests and certification path validation.",
       "author": "Joni Eskelinen, Florent Morselli",
@@ -2657,17 +2657,17 @@
           }
         }
       ],
-      "purl": "pkg:composer/spomky-labs/pki-framework@1.6.3",
+      "purl": "pkg:composer/spomky-labs/pki-framework@1.6.4",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://api.github.com/repos/Spomky-Labs/pki-framework/zipball/792e909d4e387adffe3c4f404451c7d57a3d2022",
-          "comment": "dist reference: 792e909d4e387adffe3c4f404451c7d57a3d2022"
+          "url": "https://api.github.com/repos/Spomky-Labs/pki-framework/zipball/7768557b0dfce77f4be5fa45085fedf195b3b589",
+          "comment": "dist reference: 7768557b0dfce77f4be5fa45085fedf195b3b589"
         },
         {
           "type": "vcs",
           "url": "https://github.com/Spomky-Labs/pki-framework.git",
-          "comment": "source reference: 792e909d4e387adffe3c4f404451c7d57a3d2022"
+          "comment": "source reference: 7768557b0dfce77f4be5fa45085fedf195b3b589"
         },
         {
           "type": "website",
@@ -2681,18 +2681,18 @@
         },
         {
           "type": "vcs",
-          "url": "https://github.com/Spomky-Labs/pki-framework/tree/1.6.3",
+          "url": "https://github.com/Spomky-Labs/pki-framework/tree/1.6.4",
           "comment": "as detected from Composer manifest 'support.source'"
         }
       ],
       "properties": [
         {
           "name": "cdx:composer:package:distReference",
-          "value": "792e909d4e387adffe3c4f404451c7d57a3d2022"
+          "value": "7768557b0dfce77f4be5fa45085fedf195b3b589"
         },
         {
           "name": "cdx:composer:package:sourceReference",
-          "value": "792e909d4e387adffe3c4f404451c7d57a3d2022"
+          "value": "7768557b0dfce77f4be5fa45085fedf195b3b589"
         },
         {
           "name": "cdx:composer:package:type",
@@ -3501,10 +3501,10 @@
       ]
     },
     {
-      "bom-ref": "web-token/jwt-library-4.3.0.0",
+      "bom-ref": "web-token/jwt-library-4.3.1.0",
       "type": "library",
       "name": "jwt-library",
-      "version": "4.3.0",
+      "version": "4.3.1",
       "group": "web-token",
       "description": "JWT library",
       "author": "Florent Morselli, All contributors",
@@ -3515,17 +3515,17 @@
           }
         }
       ],
-      "purl": "pkg:composer/web-token/jwt-library@4.3.0",
+      "purl": "pkg:composer/web-token/jwt-library@4.3.1",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://api.github.com/repos/web-token/jwt-library/zipball/62e5cad9675b9147522ad8d09e1addbea0887708",
-          "comment": "dist reference: 62e5cad9675b9147522ad8d09e1addbea0887708"
+          "url": "https://api.github.com/repos/web-token/jwt-library/zipball/f04599474d46d782106b9656f3d4a89aa8868794",
+          "comment": "dist reference: f04599474d46d782106b9656f3d4a89aa8868794"
         },
         {
           "type": "vcs",
           "url": "https://github.com/web-token/jwt-library.git",
-          "comment": "source reference: 62e5cad9675b9147522ad8d09e1addbea0887708"
+          "comment": "source reference: f04599474d46d782106b9656f3d4a89aa8868794"
         },
         {
           "type": "website",
@@ -3534,18 +3534,18 @@
         },
         {
           "type": "vcs",
-          "url": "https://github.com/web-token/jwt-library/tree/4.3.0",
+          "url": "https://github.com/web-token/jwt-library/tree/4.3.1",
           "comment": "as detected from Composer manifest 'support.source'"
         }
       ],
       "properties": [
         {
           "name": "cdx:composer:package:distReference",
-          "value": "62e5cad9675b9147522ad8d09e1addbea0887708"
+          "value": "f04599474d46d782106b9656f3d4a89aa8868794"
         },
         {
           "name": "cdx:composer:package:sourceReference",
-          "value": "62e5cad9675b9147522ad8d09e1addbea0887708"
+          "value": "f04599474d46d782106b9656f3d4a89aa8868794"
         },
         {
           "name": "cdx:composer:package:type",
@@ -29640,7 +29640,7 @@
         "psr/log-3.0.2.0",
         "spomky-labs/base64url-2.0.4.0",
         "symfony/polyfill-php83-1.43.0.0",
-        "web-token/jwt-library-4.3.0.0"
+        "web-token/jwt-library-4.3.1.0"
       ]
     },
     {
@@ -29793,7 +29793,7 @@
       "ref": "spomky-labs/base64url-2.0.4.0"
     },
     {
-      "ref": "spomky-labs/pki-framework-1.6.3.0",
+      "ref": "spomky-labs/pki-framework-1.6.4.0",
       "dependsOn": [
         "brick/math-1.0.0.0"
       ]
@@ -29874,11 +29874,11 @@
       ]
     },
     {
-      "ref": "web-token/jwt-library-4.3.0.0",
+      "ref": "web-token/jwt-library-4.3.1.0",
       "dependsOn": [
         "brick/math-1.0.0.0",
         "psr/clock-1.0.0.0",
-        "spomky-labs/pki-framework-1.6.3.0",
+        "spomky-labs/pki-framework-1.6.4.0",
         "symfony/deprecation-contracts-3.8.1.0",
         "web-token/jwt-rsa15-4.3.0.0",
         "web-token/jwt-unsecured-4.3.0.0"
@@ -29887,13 +29887,13 @@
     {
       "ref": "web-token/jwt-rsa15-4.3.0.0",
       "dependsOn": [
-        "web-token/jwt-library-4.3.0.0"
+        "web-token/jwt-library-4.3.1.0"
       ]
     },
     {
       "ref": "web-token/jwt-unsecured-4.3.0.0",
       "dependsOn": [
-        "web-token/jwt-library-4.3.0.0"
+        "web-token/jwt-library-4.3.1.0"
       ]
     },
     {
@@ -29952,7 +29952,7 @@
         "symfony/yaml-7.4.24.0",
         "theodo-group/llphant-1.10.12.0",
         "twig/twig-3.31.1.0",
-        "web-token/jwt-library-4.3.0.0",
+        "web-token/jwt-library-4.3.1.0",
         "webonyx/graphql-php-15.39.0.0",
         "zbateson/mail-mime-parser-3.0.9.0"
       ]
