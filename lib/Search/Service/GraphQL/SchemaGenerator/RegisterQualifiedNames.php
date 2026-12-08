@@ -119,7 +119,7 @@ final class RegisterQualifiedNames {
 	/**
 	 * Register slug per register id; empty without a register mapper.
 	 *
-	 * @return array<int, string>
+	 * @return array<int|string, string>
 	 */
 	private function registerSlugs(): array {
 		if ($this->registerMapper === null) {
