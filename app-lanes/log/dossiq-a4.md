@@ -27,3 +27,4 @@
 - 2026-12-08T21:35:35Z PR dossiq#9221 (inadmissible verdict closes the case: CaseMoveStamp keeps an ending's result). MERGE PLEASE queued. Lease dq-admissibility-close RELEASED. [skip ci]
 - 2026-12-08T21:36:58Z PR dossiq#9222 (off-edge refusal 409). MERGE PLEASE queued. Lease dq-ending-no-lifecycle RELEASED. [skip ci]
 - 2026-12-08T21:38:31Z PR dossiq#9223 (advice partial write). MERGE PLEASE queued. Lease dq-advice-partial-write RELEASED. [skip ci]
+- 2026-12-08T21:42:35Z PR nextcloud-vue#3390 + dossiq#9224 (Refs #5321 enum option labels). MERGE PLEASE queued. Lease dq-issues-13-5321-labels RELEASED. Left on #5321: an enumLabels input in the field editor dialog. [skip ci]
