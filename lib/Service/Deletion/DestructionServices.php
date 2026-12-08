@@ -19,6 +19,10 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Deletion;
 
+use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectDestructionInterface;
+
 /**
  * The declared scope a destruction carries out and the record that survives it.
  *
@@ -31,7 +35,7 @@ namespace OCA\OpenRegister\Service\Deletion;
  *
  * @spec openspec/specs/deletion-audit-trail/spec.md
  */
-final class DestructionServices {
+final class DestructionServices implements ObjectDestructionInterface {
 	/**
 	 * Wire the destruction collaborators.
 	 *
@@ -45,4 +49,49 @@ final class DestructionServices {
 		public readonly DestructionRecorder $recorder,
 	) {
 	}//end __construct()
+
+	/**
+	 * What destroying an object would take with it, as the scope service previews it.
+	 *
+	 * @param ObjectEntity $object The object.
+	 * @param Schema|null  $schema The object's schema, when it resolves.
+	 *
+	 * @return array<string, mixed> The scope and the counts.
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function previewDestruction(ObjectEntity $object, ?Schema $schema): array {
+		return $this->scope->preview(object: $object, schema: $schema);
+	}//end previewDestruction()
+
+	/**
+	 * Carry out the declared destruction scope of an object through the scope service.
+	 *
+	 * @param ObjectEntity $object The object.
+	 * @param Schema|null  $schema The object's schema, when it resolves.
+	 *
+	 * @return array<string, mixed> The scope and what was destroyed.
+	 *
+	 * @throws DestructionRefusedException When the scope cannot be honoured.
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function destroyScope(ObjectEntity $object, ?Schema $schema): array {
+		return $this->scope->destroy(object: $object, schema: $schema);
+	}//end destroyScope()
+
+	/**
+	 * Write the record that survives a destruction through the recorder.
+	 *
+	 * @param RecordDestructionCommand $command The destruction to record.
+	 *
+	 * @return array<string, mixed> The record as it was written.
+	 *
+	 * @throws DestructionRefusedException When the record cannot be written.
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function recordDestruction(RecordDestructionCommand $command): array {
+		return $this->recorder->recordDestruction(command: $command);
+	}//end recordDestruction()
 }//end class
