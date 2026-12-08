@@ -1,0 +1,6 @@
+lane: ovf-a4
+holder: ovf-a4 run4
+what: OPENREGISTER-FIXES batch 27 #2725 (CSV control chars) + #2288
+branch: app-lane/ovf-a4/or-issues-27-2725
+started: 2026-12-08T21:34:23Z
+expires: 2026-12-08T23:04:23Z
