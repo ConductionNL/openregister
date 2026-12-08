@@ -834,6 +834,7 @@ class TypeMapperHandler {
 	 * @return array<string, string> Map of property name to auth description
 	 *
 	 * @spec openspec/specs/graphql-api/spec.md
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/tasks.md
 	 *
 	 * @SuppressWarnings(PHPMD.CyclomaticComplexity)
 	 */
@@ -843,9 +844,8 @@ class TypeMapperHandler {
 		}
 
 		$result = [];
-		// Schema declares getPropertiesWithAuthorization(), so the early return
-		// that used to guard this call was unreachable.
-		$authProps = $schema->getPropertiesWithAuthorization();
+		// Core reads the blocks; the schema entity's own reader is deprecated.
+		$authProps = $this->propertyRbac->propertyAuthorizations(schema: $schema);
 		foreach ($authProps as $propName => $authConfig) {
 			$groups = [];
 			foreach (['read', 'update'] as $action) {
