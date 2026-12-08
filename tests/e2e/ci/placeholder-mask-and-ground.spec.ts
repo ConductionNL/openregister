@@ -4,7 +4,7 @@
  *
  * A MASK FORM AND A GROUND IN THE ANONYMISED COPY — end to end.
  *
- * openspec/changes/anonymisation-placeholder-id-scope task 9.5 (rows 4.18,
+ * openspec/changes/archive/2026-12-07-anonymisation-placeholder-id-scope task 9.5 (rows 4.18,
  * 4.28). An administrator sets IBANs to "keep the last characters" (four) on
  * the file configuration page. A detection then gets a ground through
  * `PATCH /api/entity-relations/{id}`, the document is anonymised, and the
