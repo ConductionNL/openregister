@@ -8,3 +8,4 @@ PHASE 1 BUILD
 - 2026-12-08T08:00:43Z PR stackiq#2569 (catalogOrganization rejected on fresh install, found on the organisation-public-read 2.2 live run); merge refused -> MERGE PLEASE
 - 2026-12-08T08:02:55Z PR stackiq#2570 (profiles --apply failed for Active organisations; found on the organisation-public-read 2.2 run); MERGE PLEASE
 - 2026-12-08T08:04:54Z PR openregister#14024 organisation-public-read 2.2 measured (OR half holds; open on stackiq resolve-after-prune gap); NOTE queued for localhost-1/stackiq lanes
+- 2026-12-08T08:07:24Z PR stackiq#2571 (organisation resolve after prune); MERGE PLEASE. (3b) re-import re-creating the local schema left as DECISION for the stackiq lane
