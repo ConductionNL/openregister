@@ -330,6 +330,17 @@ function handlerEntries(handlers) {
 	)
 }
 
+// A link from the hash-mode days (`/apps/openregister/#/schemas/5`) still
+// reaches this page: apps and bookmarks carry them (dossiq's "Manage object
+// types" opens `#/registers/dossiq`). History mode ignores the hash, so the
+// catch-all sent every such link to the Dashboard (openregister#2942). The
+// hash path becomes the URL path before the router reads it.
+// @spec openspec/specs/deep-link-registry/spec.md#requirement-cross-app-deep-linking-shall-work-with-hash-based-and-history-mode-routing
+const legacyHashPath = window.location.hash.startsWith('#/') ? window.location.hash.slice(1) : null
+if (legacyHashPath !== null) {
+	window.history.replaceState(window.history.state, '', routerBase() + legacyHashPath)
+}
+
 const router = createRouter({
 	// The lean history saves the scroll position without a forced layout when the page is left.
 	history: createLeanWebHistory(createWebHistory, routerBase()),

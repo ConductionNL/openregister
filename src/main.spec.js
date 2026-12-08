@@ -210,6 +210,21 @@ describe('main entry', () => {
 			await expect(load('flow-overview')).resolves.toMatchObject({ default: { name: 'FlowOverview' } })
 		})
 
+		it('turns a legacy hash link into the history path before the router reads it', async () => {
+			// openregister#2942: `#/schemas/5` from the hash-mode days fell through to the Dashboard.
+			window.history.pushState({}, '', '/index.php/apps/openregister/#/schemas/5')
+			await boot()
+			expect(window.location.pathname).toBe('/index.php/apps/openregister/schemas/5')
+			expect(window.location.hash).toBe('')
+		})
+
+		it('leaves a plain path and an in-page anchor alone', async () => {
+			window.history.pushState({}, '', '/index.php/apps/openregister/registers/5#section')
+			await boot()
+			expect(window.location.pathname).toBe('/index.php/apps/openregister/registers/5')
+			expect(window.location.hash).toBe('#section')
+		})
+
 		it('bases history on the app path found in the page URL', async () => {
 			window.history.pushState({}, '', '/index.php/apps/openregister/registers/5')
 			const { router } = await boot()
