@@ -1,7 +1,7 @@
 <?php
 
 /**
- * GrantObject: the object Schema::hasPermission() is asked about.
+ * GrantObject: the object SchemaGrantEvaluator::allows() is asked about.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
