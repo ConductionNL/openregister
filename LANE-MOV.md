@@ -39,3 +39,9 @@ It records and prepares; it does **not** publish to identity.conduction.nl (that
 
 - State 2026-12-08: every film is published in NL and EN; op-connect has NO music (Ruben). Nothing is pending. Dispatch only on a new coordinator 'FOR workspace-demo:' line dated after 2026-12-08T00:00Z.
 - Only one MOV routine runs at a time: if log/MOV.md shows another MOV run in the last 50 minutes, write one line and end.
+
+## Daily watch (from 2026-12-08; runs once a day at 03:37 UTC, acct3)
+1. New work: a coordinator line 'FOR workspace-demo: <movie> ...' dated after the last line in log/MOV.md -> dispatch as in 'Each run' above (record only; never merge, never publish identity).
+2. Otherwise verify what is published: for each of demo-{kvk,zuiddrecht,baarn,ministry,frankendesk,woo-portal,op-connect}.{nl,en}.mp4, compare the Content-Length of https://identity.conduction.nl/movies/media/<file> with the size of preview/movies/media/<file> on ConductionNL/design-system main (`gh api repos/ConductionNL/design-system/contents/preview/movies/media/<file> --jq .size`). Also check that https://identity.conduction.nl/movies/ shows 7 'download>Nederlands' and 7 'download>English'.
+3. Write one line to log/MOV.md: 'WATCH ok 14/14' or 'WATCH MISMATCH <files>' (a mismatch means identity needs a local redeploy: `node scripts/stage-site.mjs && npx wrangler@4 deploy` from design-system main; note it for the local session, do not attempt it).
+4. Push and end. Use timeout on every network call.
