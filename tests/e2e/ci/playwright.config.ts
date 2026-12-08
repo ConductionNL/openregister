@@ -224,6 +224,10 @@ export default defineConfig({
 		// schema and five objects per test, removed in afterAll.
 		'spec-coverage/mass-delete-partial.spec.ts',
 		'spec-coverage/register-languages-editor.spec.ts',
+		// Admitted 2026-12-07. Saved views in the /tables sidebar (save, load,
+		// delete, favorite, list filter, default view). Seeds its own schema,
+		// register, objects and views, removed in afterAll.
+		'spec-coverage/saved-search-views-sidebar.spec.ts',
 		// Admitted 2026-12-07. Action menus mounted on demand (admin-list-views):
 		// register and schema cards, and an Audit trails row. Writes one
 		// register, three schemas and one object in beforeAll, removed in

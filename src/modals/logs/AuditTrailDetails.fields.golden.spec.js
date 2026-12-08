@@ -9,6 +9,7 @@
 import AuditTrailDetails from './AuditTrailDetails.vue'
 import { auditTrailStore } from '../../store/store.js'
 
+jest.mock('@nextcloud/dialogs', () => ({ showError: jest.fn(), showInfo: jest.fn(), showSuccess: jest.fn() }))
 jest.mock('@nextcloud/l10n', () => ({
 	translate: (app, text) => text,
 	translatePlural: (app, one) => one,
