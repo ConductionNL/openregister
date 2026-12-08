@@ -33,7 +33,8 @@
                     },
                     "objectConfiguration": {
                         "handling": "related-object"
-                    }
+                    },
+                    "x-openregister-inverse": true
                 }
             },
             "required": [
@@ -79,7 +80,8 @@
                     },
                     "objectConfiguration": {
                         "handling": "related-object"
-                    }
+                    },
+                    "x-openregister-inverse": true
                 }
             },
             "required": [
@@ -111,14 +113,16 @@
                     "$ref": "applicants",
                     "objectConfiguration": {
                         "handling": "related-object"
-                    }
+                    },
+                    "x-openregister-inverse": true
                 },
                 "permit_type_id": {
                     "type": "string",
                     "$ref": "permit-types",
                     "objectConfiguration": {
                         "handling": "related-object"
-                    }
+                    },
+                    "x-openregister-inverse": true
                 },
                 "reference": {
                     "type": "string",
