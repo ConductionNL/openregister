@@ -12,3 +12,4 @@
 - 2026-12-08T07:04:41Z OVERFLOW run end: launchpad#3811 + #3812 open (MERGE PLEASE). Leases lp-issues-1 and lp-issues-2 released; next free: batch 3 (useGridManager default sizes). [skip ci]
 - 2026-12-08T07:56:32Z MERGED launchpad#3811 (#3731) and launchpad#3812 (#3478 #3479 #3481 #3482) by the coordinator 07:52Z. [skip ci]
 - 2026-12-08T09:24:09Z OVERFLOW run start (run 3). START OVERFLOW launchpad issues batch 8 (Search widget #3774 #3773 #3772), lease lp-issues-8, branch app-lane/ovf-a3/lp-issues-8. [skip ci]
+- 2026-12-08T09:24:36Z NOTE batch 8 already on development as launchpad#3820 (2051055: #3774 #3773 #3772 fixed; issues still open since development is not the default branch). Lease lp-issues-8 released. START OVERFLOW launchpad issues batch 18 (start page seeds #3439 #3441 + repair, #3445 decided), lease lp-issues-18, branch app-lane/ovf-a3/lp-issues-18. [skip ci]
