@@ -162,7 +162,7 @@ class TranslationProjectionListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-delete-is-announced-and-can-notify/specs/object-events/spec.md
+	 * @spec openspec/specs/object-events/spec.md
 	 */
 	public function testASoftDeleteKeepsTheProjection(): void {
 		$this->projection->expects($this->never())->method('purge');
