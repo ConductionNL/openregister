@@ -28,10 +28,12 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Decision;
 
+use InvalidArgumentException;
 use OCA\OpenRegister\Db\EntityRelation;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\FileSettingsReaderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Processes\ReviewPolicySettingsInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -40,7 +42,7 @@ use Throwable;
  *
  * @spec openspec/specs/entity-relation-grondslagen/spec.md
  */
-class ReviewPolicyResolver {
+class ReviewPolicyResolver implements ReviewPolicySettingsInterface {
 
 	/**
 	 * The subject type of a decision on an entity relation.
@@ -62,6 +64,28 @@ class ReviewPolicyResolver {
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
+
+	/**
+	 * Check an instance review default as a schema annotation is checked, and give it in its stored form.
+	 *
+	 * @param mixed $declaration The declaration, as a settings save carries it.
+	 *
+	 * @return array<string, mixed> The policy as it is stored.
+	 *
+	 * @throws InvalidArgumentException When the declaration names an ownership nobody can honour.
+	 *
+	 * @spec openspec/specs/entity-relation-grondslagen/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ReviewPolicy::fromDeclaration is its named constructor.
+	 */
+	public function normalise(mixed $declaration): array {
+		$errors = (new ReviewAnnotationValidator())->validate(configuration: [ReviewPolicy::ANNOTATION => $declaration]);
+		if ($errors !== []) {
+			throw new InvalidArgumentException(implode(' ', array_column($errors, 'message')));
+		}
+
+		return ReviewPolicy::fromDeclaration(declaration: $declaration)->toArray();
+	}//end normalise()
 
 	/**
 	 * The policy for a relation and a description of what it is on.

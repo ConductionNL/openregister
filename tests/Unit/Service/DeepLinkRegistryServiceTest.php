@@ -117,8 +117,8 @@ class DeepLinkRegistryServiceTest extends TestCase {
 		$register->setSlug('cases');
 
 		$this->registerMapper
-			->method('findAll')
-			->willReturn([$register]);
+			->method('getIdToSlugMap')
+			->willReturn(self::slugMap([$register]));
 
 		// Mock schema mapper.
 		$schema = new Schema();
@@ -129,8 +129,8 @@ class DeepLinkRegistryServiceTest extends TestCase {
 		$schema->setSlug('case-schema');
 
 		$this->schemaMapper
-			->method('findAll')
-			->willReturn([$schema]);
+			->method('getIdToSlugMap')
+			->willReturn(self::slugMap([$schema]));
 
 		$result = $this->service->resolve(1, 10);
 
@@ -143,12 +143,12 @@ class DeepLinkRegistryServiceTest extends TestCase {
 		$this->service->add(new DeepLinkRegistration('procest', 'cases', 'case-schema', '/apps/procest/{uuid}'));
 
 		$this->registerMapper
-			->method('findAll')
-			->willReturn([]);
+			->method('getIdToSlugMap')
+			->willReturn(self::slugMap([]));
 
 		$this->schemaMapper
-			->method('findAll')
-			->willReturn([]);
+			->method('getIdToSlugMap')
+			->willReturn(self::slugMap([]));
 
 		$result = $this->service->resolve(999, 999);
 
@@ -180,8 +180,8 @@ class DeepLinkRegistryServiceTest extends TestCase {
 		$sIdProp->setValue($schema, 10);
 		$schema->setSlug('case-schema');
 
-		$this->registerMapper->method('findAll')->willReturn([$register]);
-		$this->schemaMapper->method('findAll')->willReturn([$schema]);
+		$this->registerMapper->method('getIdToSlugMap')->willReturn(self::slugMap([$register]));
+		$this->schemaMapper->method('getIdToSlugMap')->willReturn(self::slugMap([$schema]));
 
 		$result = $this->service->resolveUrl(1, 10, ['uuid' => 'abc-123']);
 
@@ -208,8 +208,8 @@ class DeepLinkRegistryServiceTest extends TestCase {
 		$sIdProp->setValue($schema, 10);
 		$schema->setSlug('case-schema');
 
-		$this->registerMapper->method('findAll')->willReturn([$register]);
-		$this->schemaMapper->method('findAll')->willReturn([$schema]);
+		$this->registerMapper->method('getIdToSlugMap')->willReturn(self::slugMap([$register]));
+		$this->schemaMapper->method('getIdToSlugMap')->willReturn(self::slugMap([$schema]));
 	}
 
 	public function testResolveTaskUrlUsesTheClaimingAppsTaskRoute(): void {
@@ -269,8 +269,8 @@ class DeepLinkRegistryServiceTest extends TestCase {
 		$sIdProp->setValue($schema, 10);
 		$schema->setSlug('case-schema');
 
-		$this->registerMapper->method('findAll')->willReturn([$register]);
-		$this->schemaMapper->method('findAll')->willReturn([$schema]);
+		$this->registerMapper->method('getIdToSlugMap')->willReturn(self::slugMap([$register]));
+		$this->schemaMapper->method('getIdToSlugMap')->willReturn(self::slugMap([$schema]));
 
 		$result = $this->service->resolveIcon(1, 10);
 
@@ -294,8 +294,8 @@ class DeepLinkRegistryServiceTest extends TestCase {
 		$sIdProp->setValue($schema, 10);
 		$schema->setSlug('case-schema');
 
-		$this->registerMapper->method('findAll')->willReturn([$register]);
-		$this->schemaMapper->method('findAll')->willReturn([$schema]);
+		$this->registerMapper->method('getIdToSlugMap')->willReturn(self::slugMap([$register]));
+		$this->schemaMapper->method('getIdToSlugMap')->willReturn(self::slugMap([$schema]));
 	}
 
 	public function testResolveDisplayNameReturnsExplicitName(): void {
@@ -315,8 +315,8 @@ class DeepLinkRegistryServiceTest extends TestCase {
 
 	public function testResolveDisplayNameReturnsNullForUnclaimedPair(): void {
 		$this->service->add(new DeepLinkRegistration('procest', 'cases', 'case-schema', '/url/{uuid}'));
-		$this->registerMapper->method('findAll')->willReturn([]);
-		$this->schemaMapper->method('findAll')->willReturn([]);
+		$this->registerMapper->method('getIdToSlugMap')->willReturn(self::slugMap([]));
+		$this->schemaMapper->method('getIdToSlugMap')->willReturn(self::slugMap([]));
 
 		$this->assertNull($this->service->resolveDisplayName(999, 999));
 	}
@@ -360,12 +360,12 @@ class DeepLinkRegistryServiceTest extends TestCase {
 		$this->service->add(new DeepLinkRegistration('procest', 'cases', 'case-schema', '/url/{uuid}'));
 
 		$this->registerMapper
-			->method('findAll')
+			->method('getIdToSlugMap')
 			->willThrowException(new \Exception('DB error'));
 
 		$this->schemaMapper
-			->method('findAll')
-			->willReturn([]);
+			->method('getIdToSlugMap')
+			->willReturn(self::slugMap([]));
 
 		// Should return null when slugs can't be resolved.
 		$result = $this->service->resolve(1, 1);
@@ -383,8 +383,8 @@ class DeepLinkRegistryServiceTest extends TestCase {
 		$idProp->setValue($register, 1);
 		$register->setSlug('cases');
 
-		$this->registerMapper->method('findAll')->willReturn([$register]);
-		$this->schemaMapper->method('findAll')->willThrowException(new \Exception('DB error'));
+		$this->registerMapper->method('getIdToSlugMap')->willReturn(self::slugMap([$register]));
+		$this->schemaMapper->method('getIdToSlugMap')->willThrowException(new \Exception('DB error'));
 
 		$result = $this->service->resolve(1, 10);
 
@@ -421,7 +421,7 @@ class DeepLinkRegistryServiceTest extends TestCase {
 		$idProp->setAccessible(true);
 		$idProp->setValue($register, 3);
 		$register->setSlug('zaken');
-		$this->registerMapper->method('findAll')->willReturn([$register]);
+		$this->registerMapper->method('getIdToSlugMap')->willReturn(self::slugMap([$register]));
 
 		$schemas = [];
 		foreach ([7 => 'zaak', 8 => 'besluit'] as $id => $slug) {
@@ -433,10 +433,26 @@ class DeepLinkRegistryServiceTest extends TestCase {
 			$schemas[] = $schema;
 		}
 
-		$this->schemaMapper->method('findAll')->willReturn($schemas);
+		$this->schemaMapper->method('getIdToSlugMap')->willReturn(self::slugMap($schemas));
 
 		$this->assertSame('dossiq', $this->service->resolveAppId(3, 7));
 		$this->assertNull($this->service->resolveAppId(3, 8));
 		$this->assertNull($this->service->resolveAppId(99, 7));
 	}
+
+	/**
+	 * The id->slug map a mapper's getIdToSlugMap() returns for these rows.
+	 *
+	 * @param list<\OCA\OpenRegister\Db\Register|\OCA\OpenRegister\Db\Schema> $rows The rows.
+	 *
+	 * @return array<int, string|null>
+	 */
+	private static function slugMap(array $rows): array {
+		$map = [];
+		foreach ($rows as $row) {
+			$map[$row->getId()] = $row->getSlug();
+		}
+
+		return $map;
+	}//end slugMap()
 }

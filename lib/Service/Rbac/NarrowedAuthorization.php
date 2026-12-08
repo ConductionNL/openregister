@@ -53,4 +53,23 @@ final class NarrowedAuthorization {
 
 		return empty($authorization) === true;
 	}//end declaresNoRules()
+
+	/**
+	 * Whether the absent-authorization default refuses this caller.
+	 *
+	 * An unmarked schema (no rule of its own, after the register cascade) requires an
+	 * authenticated caller: an anonymous one gets nothing. Before this default flipped
+	 * it was open to everybody; a surface that means to be anonymous declares the
+	 * `public` group for the verb, or opts in with `public: true`.
+	 *
+	 * @param array<string, mixed>|null $authorization The resolved, possibly narrowed block.
+	 * @param string|null               $userId        The caller; null for an anonymous one.
+	 *
+	 * @return bool True when the default, not a declared rule, refuses the caller.
+	 *
+	 * @spec openspec/changes/rbac-default-authenticated/specs/rbac-default-authenticated/spec.md#requirement-an-unmarked-schema-must-require-an-authenticated-caller
+	 */
+	public static function defaultRefusesAnonymous(?array $authorization, ?string $userId): bool {
+		return $userId === null && self::declaresNoRules(authorization: $authorization) === true;
+	}//end defaultRefusesAnonymous()
 }//end class
