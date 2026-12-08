@@ -76,7 +76,7 @@ class SchemaChangeNoticeService {
 	/**
 	 * The longest note an administrator may add, in characters.
 	 */
-	public const NOTE_MAX = 500;
+	public const NOTE_MAX = SchemaChangeNote::NOTE_MAX;
 
 	/**
 	 * The object routes as the caller record stores them.
@@ -159,6 +159,8 @@ class SchemaChangeNoticeService {
 	/**
 	 * Validate the administrator's note: plain text, at most 500 characters.
 	 *
+	 * Delegates to {@see SchemaChangeNote::of()}.
+	 *
 	 * @param mixed $note The submitted note.
 	 *
 	 * @return string|null The note, or null when none was given.
@@ -166,26 +168,10 @@ class SchemaChangeNoticeService {
 	 * @throws InvalidArgumentException When it is not a text or too long.
 	 *
 	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-an-acknowledged-breaking-change-tells-the-people-who-build-on-the-schema
+	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md
 	 */
 	public static function note(mixed $note): ?string {
-		if ($note === null) {
-			return null;
-		}
-
-		if (is_string($note) === false) {
-			throw new InvalidArgumentException('changeNotice must be a text.');
-		}
-
-		$text = trim(strip_tags($note));
-		if ($text === '') {
-			return null;
-		}
-
-		if (mb_strlen($text) > self::NOTE_MAX) {
-			throw new InvalidArgumentException(sprintf('changeNotice may be at most %d characters.', self::NOTE_MAX));
-		}
-
-		return $text;
+		return SchemaChangeNote::of(note: $note);
 	}//end note()
 
 	/**
