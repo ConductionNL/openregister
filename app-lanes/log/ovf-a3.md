@@ -34,3 +34,4 @@
 - 2026-12-08T11:57:24Z OVERFLOW run end (run 5): dossiq#9095 open (MERGE PLEASE). No leases held. [skip ci]
 - 2026-12-08T11:59:22Z MERGED nextcloud-vue#3295 (batch 8: #3250 #1132) by the coordinator 11:59Z. [skip ci]
 - 2026-12-08T12:00:09Z MERGED nextcloud-vue#3310 (batch 8 part 2: #1303 locale + Save interaction) by the coordinator 12:00Z. [skip ci]
+- 2026-12-08T12:00:50Z MERGED nextcloud-vue#3304 (batch 15: #630 kvk + opencorporates leaves) by the coordinator 12:00Z. All three ovf-a3 nextcloud-vue PRs merged; decidesk can drop its kvk/opencorporates parity waiver after the next -dev release. [skip ci]
