@@ -45,6 +45,7 @@ use OCP\IRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
+use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(NotesController::class)]
@@ -64,15 +65,21 @@ class NotesControllerJournalTest extends TestCase {
 
 	private ObjectEntity $object;
 
-	private function controller(bool $missing = false): NotesController {
+	private function controller(bool $missing = false, string $name = 'Vergunning 42', bool $gone = false): NotesController {
 		$this->object = new ObjectEntity();
 		$this->object->setUuid('uuid-1');
-		$this->object->setName('Vergunning 42');
+		$this->object->setName($name);
 		$this->objects = $this->createMock(ObjectOperationsInterface::class);
 		$this->objects->method('setRegister')->willReturnSelf();
 		$this->objects->method('setSchema')->willReturnSelf();
 		$this->objects->method('setObject')->willReturnSelf();
 		$this->objects->method('getObject')->willReturn($missing === true ? null : $this->object);
+		if ($gone === true) {
+			$this->objects = $this->createMock(ObjectOperationsInterface::class);
+			$this->objects->method('setRegister')->willReturnSelf();
+			$this->objects->method('setSchema')->willReturnSelf();
+			$this->objects->method('setObject')->willThrowException(new DoesNotExistException('gone'));
+		}
 		$this->notes = $this->createMock(NoteService::class);
 		$this->visibility = $this->createMock(TimelineVisibilityService::class);
 
@@ -116,6 +123,22 @@ class NotesControllerJournalTest extends TestCase {
 		$this->notes->expects($this->never())->method('listNotes');
 
 		$this->assertSame(404, $controller->journal('reg', 'sch', 'missing')->getStatus());
+	}
+
+	public function testAnObjectWithoutANameIsTitledByItsUuid(): void {
+		$controller = $this->controller(name: '  ');
+		$this->visibility->method('effectiveFilter')->willReturn(null);
+		$this->notes->method('countNotesForObject')->willReturn(0);
+		$this->notes->method('listNotes')->willReturn([]);
+
+		$this->assertStringStartsWith("# Journal: uuid-1\n", $controller->journal('reg', 'sch', 'uuid-1')->render());
+	}
+
+	public function testAnObjectTheLookupCannotFindIsNotFound(): void {
+		$controller = $this->controller(gone: true);
+		$this->notes->expects($this->never())->method('listNotes');
+
+		$this->assertSame(404, $controller->journal('reg', 'sch', 'gone')->getStatus());
 	}
 
 	public function testAFailingReadIsAnswered500WithoutTheNotes(): void {

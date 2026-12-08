@@ -319,6 +319,64 @@ class SurveyAnsweringTest extends TestCase {
 	}//end testAnInvitationToAVanishedSurveyIsGone()
 
 	/**
+	 * A survey lookup that fails (the survey row is unreadable or its schema gone) is the same GONE refusal as a
+	 * vanished survey, never a server error and never an answer written into nothing.
+	 *
+	 * @return void
+	 */
+	public function testASurveyThatCannotBeReadIsGone(): void {
+		$records = $this->createMock(SurveyRecords::class);
+		$records->method('survey')->willThrowException(new RuntimeException('survey schema gone'));
+		$this->objects->expects($this->never())->method('saveObject');
+
+		try {
+			$this->answeringOver(records: $records)->answer(visit: $this->visit(), answers: []);
+			$this->fail('An unreadable survey was answered.');
+		} catch (SurveyAnswerRefusedException $refused) {
+			$this->assertSame(SurveyAnswerRefusedException::GONE, $refused->status);
+			$this->assertStringContainsString('no longer exists', $refused->getMessage());
+		}
+	}//end testASurveyThatCannotBeReadIsGone()
+
+	/**
+	 * A survey register without the answer-set schema refuses the submission by naming the missing schema, and
+	 * writes nothing.
+	 *
+	 * @return void
+	 */
+	public function testARegisterWithoutTheAnswerSetSchemaWritesNothing(): void {
+		$records = $this->createMock(SurveyRecords::class);
+		$records->method('survey')->willReturn($this->survey);
+		$records->method('tableOf')->willReturn(null);
+		$this->objects->expects($this->never())->method('saveObject');
+
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage("The survey register holds no 'surveyAnswerSet' schema.");
+		$this->answeringOver(records: $records)->answer(visit: $this->visit(), answers: []);
+	}//end testARegisterWithoutTheAnswerSetSchemaWritesNothing()
+
+	/**
+	 * The service over other survey records, with this test's write path, links and frozen clock.
+	 *
+	 * @param SurveyRecords $records The records.
+	 *
+	 * @return SurveyAnswering The service.
+	 */
+	private function answeringOver(SurveyRecords $records): SurveyAnswering {
+		$clock = $this->createMock(ITimeFactory::class);
+		$clock->method('now')->willReturn(new DateTimeImmutable(self::NOW));
+
+		return new SurveyAnswering(
+			records: $records,
+			rules: new SurveyRules(),
+			objects: $this->objects,
+			links: $this->links,
+			reader: $this->reader,
+			clock: $clock
+		);
+	}//end answeringOver()
+
+	/**
 	 * A submission writes the answer set linked to the subject and the version, then marks the invitation answered.
 	 *
 	 * @return void

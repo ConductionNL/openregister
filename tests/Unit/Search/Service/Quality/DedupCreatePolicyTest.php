@@ -377,4 +377,23 @@ class DedupCreatePolicyTest extends TestCase {
 
 		$this->policy->recordOverride($this->createMock(ObjectEntityInterface::class), $this->oneMatch());
 	}//end testAnObjectThatIsNotTheStoredEntityWritesNoAuditEntry()
+
+	/**
+	 * An override the audit trail cannot take is logged as a warning naming the object and its matches; the create stands.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/duplicate-detection/spec.md#requirement-a-schema-declares-what-a-strong-match-does-at-create
+	 */
+	public function testAnOverrideThatCannotBeAuditedIsLoggedAndTheCreateStands(): void {
+		$object = new ObjectEntity();
+		$object->setUuid('new-2');
+		$this->auditTrailMapper->method('recordObjectEvent')->willThrowException(new \RuntimeException('audit table locked'));
+		$this->logger->expects($this->once())->method('warning')->with(
+			'[DedupCreatePolicy] duplicate override could not be audited: audit table locked',
+			['objectUuid' => 'new-2', 'matchedObjects' => ['stored-1']]
+		);
+
+		$this->policy->recordOverride($object, array_merge($this->oneMatch(), [['uuid' => '', 'score' => 0.9]]));
+	}//end testAnOverrideThatCannotBeAuditedIsLoggedAndTheCreateStands()
 }//end class

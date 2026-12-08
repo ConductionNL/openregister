@@ -85,6 +85,22 @@ class SchemasControllerTest extends TestCase {
 
 	private ?\OCA\OpenRegister\Kernel\Contracts\Core\SchemaFormDependentsInterface $formCheck = null;
 
+	/**
+	 * The identity breach counter the container hands out, or null for none.
+	 *
+	 * @var \OCA\OpenRegister\Service\Schemas\IdentityBreachCounter|null
+	 */
+	private ?\OCA\OpenRegister\Service\Schemas\IdentityBreachCounter $identityCounter = null;
+
+	/**
+	 * Whether the container fails to hand out the user session.
+	 *
+	 * @var bool
+	 */
+	private bool $sessionUnavailable = false;
+
+	private bool $ceilingUnavailable = false;
+
 	private \OCA\OpenRegister\Service\SchemaDeletionService&MockObject $schemaDeletionService;
 
 	/**
@@ -153,8 +169,16 @@ class SchemasControllerTest extends TestCase {
 		$this->container = $this->createMock(\Psr\Container\ContainerInterface::class);
 		$this->container->method('get')->willReturnCallback(
 			function ($id) use ($userSession, $groupManager, $schemaDeletionService, $grantCeiling) {
+				if ($id === \OCP\IUserSession::class && $this->sessionUnavailable === true) {
+					throw new \RuntimeException('session service unavailable');
+				}
+
 				if ($id === \OCP\IUserSession::class) {
 					return $userSession;
+				}
+
+				if ($id === \OCA\OpenRegister\Service\Authorization\GrantCeiling::class && $this->ceilingUnavailable === true) {
+					return null;
 				}
 
 				if ($id === \OCA\OpenRegister\Service\Authorization\GrantCeiling::class) {
@@ -175,6 +199,10 @@ class SchemasControllerTest extends TestCase {
 
 				if ($id === \OCA\OpenRegister\Kernel\Contracts\Core\SchemaRenameWarningsInterface::class) {
 					return $this->renameCheck;
+				}
+
+				if ($id === \OCA\OpenRegister\Service\Schemas\IdentityBreachCounter::class) {
+					return $this->identityCounter;
 				}
 
 				return null;
@@ -354,6 +382,17 @@ class SchemasControllerTest extends TestCase {
 
 		$this->assertSame(401, $result->getStatus());
 	}//end testShowAnonymousUnpublishedSchemaReturns401()
+
+	public function testShowWithoutASessionServiceFailsClosedAsAnonymous(): void {
+		// The session cannot be resolved: the caller is treated as anonymous, so a private schema is 401.
+		$this->sessionUnavailable = true;
+		$this->request->method('getParam')->willReturn([]);
+		$this->schemaMapper->method('find')->willReturn($this->createRealSchema(1, 'Private'));
+
+		$result = $this->controller->show(1);
+
+		$this->assertSame(401, $result->getStatus());
+	}//end testShowWithoutASessionServiceFailsClosedAsAnonymous()
 
 	public function testShowAnonymousPublishedSchemaReturns200(): void {
 		// Anonymous + schema with public read authorization → 200.
@@ -607,6 +646,30 @@ class SchemasControllerTest extends TestCase {
 
 		$this->assertSame(200, $this->controller->update(1)->getStatus());
 	}//end testAGrantWithinTheEditorsRightsIsStored()
+
+	/**
+	 * With no grant check to ask, an added grant is refused, even one the editor holds: never stored on a guess.
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
+	 */
+	public function testWithoutAGrantCheckAnAddedGrantIsRefused(): void {
+		$this->currentUserIsAdmin = false;
+		$this->ceilingUnavailable = true;
+		$this->heldActions = ['read', 'update'];
+		$schema = $this->managedSchema(read: ['redactie']);
+		$schema->setSlug('publicatie');
+		$this->schemaMapper->method('find')->willReturn($schema);
+		$this->request->method('getParams')->willReturn(['authorization' => ['manage' => ['admin'], 'read' => ['redactie', 'archief']]]);
+		$this->schemaMapper->expects($this->never())->method('updateFromArray');
+
+		$result = $this->controller->update(1);
+
+		$this->assertSame(403, $result->getStatus());
+		$this->assertSame(
+			['error' => 'grant-exceeds-granter', 'excess' => [['register' => null, 'schema' => 'publicatie', 'action' => 'read']]],
+			$result->getData()
+		);
+	}//end testWithoutAGrantCheckAnAddedGrantIsRefused()
 
 	/**
 	 * A manager may save a block that already names a right they lack, as long as the save adds nothing.
@@ -990,6 +1053,59 @@ class SchemasControllerTest extends TestCase {
 		$this->assertSame(200, $result->getStatus());
 		$this->assertSame(array_merge($schema->jsonSerialize(), ['warnings' => []]), $result->getData());
 	}//end testAnUpdateWithoutFlowWarningsReturnsTheSchemaAsBefore()
+
+	/**
+	 * A newly declared identity that existing objects break comes back as an identity warning beside the schema.
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/tasks.md#task-1.2
+	 */
+	public function testAnUpdateListsTheIdentityBreachWarning(): void {
+		$schema = $this->createRealSchema(1, 'Ticket');
+		$this->schemaMapper->method('find')->willReturn($schema);
+		$this->schemaMapper->method('updateFromArray')->willReturn($schema);
+		$this->request->method('getParams')->willReturn(['properties' => ['title' => ['type' => 'string']]]);
+		$this->schemaVersioningService->method('classify')->willReturn(new \OCA\OpenRegister\Service\Schema\SchemaChangeSet([], 'none', 'none'));
+		$warning = ['identity' => 'number', 'breaches' => 3, 'capped' => false, 'message' => '3 objects share a number.'];
+		$counter = $this->createMock(\OCA\OpenRegister\Service\Schemas\IdentityBreachCounter::class);
+		$counter->expects($this->once())->method('warningFor')->with($schema, $this->anything())->willReturn($warning);
+		$this->identityCounter = $counter;
+
+		$result = $this->controller->update(1);
+
+		$this->assertSame(200, $result->getStatus());
+		$this->assertSame([$warning], $result->getData()['identityWarnings']);
+	}//end testAnUpdateListsTheIdentityBreachWarning()
+
+	/**
+	 * A failing identity check never fails the save: it is logged and the schema comes back without a warning.
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/tasks.md#task-1.2
+	 */
+	public function testAFailingIdentityCheckIsLoggedAndTheSaveStands(): void {
+		$schema = $this->createRealSchema(1, 'Ticket');
+		$this->schemaMapper->method('find')->willReturn($schema);
+		$this->schemaMapper->method('updateFromArray')->willReturn($schema);
+		$this->request->method('getParams')->willReturn(['properties' => ['title' => ['type' => 'string']]]);
+		$this->schemaVersioningService->method('classify')->willReturn(new \OCA\OpenRegister\Service\Schema\SchemaChangeSet([], 'none', 'none'));
+		$counter = $this->createMock(\OCA\OpenRegister\Service\Schemas\IdentityBreachCounter::class);
+		$counter->method('warningFor')->willThrowException(new \RuntimeException('table missing'));
+		$this->identityCounter = $counter;
+		$logged = [];
+		$this->logger->method('warning')->willReturnCallback(
+			static function (string $message, array $context = []) use (&$logged): void {
+				$logged[] = [$message, ($context['error'] ?? null)];
+			}
+		);
+
+		$result = $this->controller->update(1);
+
+		$this->assertSame(200, $result->getStatus());
+		$this->assertArrayNotHasKey('identityWarnings', $result->getData());
+		$this->assertContains(
+			['[SchemasController] The new identity could not be checked against the existing objects', 'table missing'],
+			$logged
+		);
+	}//end testAFailingIdentityCheckIsLoggedAndTheSaveStands()
 
 	/**
 	 * An update lists the advisory annotations its save ignored, read right after the save.

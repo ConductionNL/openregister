@@ -117,7 +117,7 @@ describe('fetchBranches', () => {
 		expect(ctx.error).toBe('Not found')
 		configurationStore.getBranches.mockRejectedValueOnce({})
 		await ctx.fetchBranches()
-		expect(ctx.error).toBe('Failed to fetch branches')
+		expect(ctx.error).toBe('Failed to load branches')
 		expect(ctx.loading).toBe(false)
 	})
 })

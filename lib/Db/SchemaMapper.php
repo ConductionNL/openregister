@@ -180,6 +180,13 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	private ?DiscardedAnnotations $discarded = null;
 
 	/**
+	 * The stored row of the schema an update is checking, or null outside an update.
+	 *
+	 * @var Schema|null
+	 */
+	private ?Schema $storedForChecks = null;
+
+	/**
 	 * The checks other areas contribute, once collected.
 	 *
 	 * @var array<int, SchemaDeclarationCheckInterface>|null
@@ -1166,6 +1173,83 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	}//end countBySlug()
 
 	/**
+	 * Every schema an identifier could resolve to, across all organisations.
+	 *
+	 * A superset of what the importer's schema lookups match: `find()` (uuid,
+	 * `LOWER(slug)` or numeric id), `findBySlugInIds()` and
+	 * `findByApplicationAndSlug()` (`LOWER(slug)`), `findBySlug()` (exact slug)
+	 * and the former-slug fallbacks. The uuid and the former slugs are compared
+	 * case-insensitively too, so no spelling the importer resolves is missed
+	 * here. No RBAC and no organisation filter: the caller judges each row.
+	 *
+	 * @param string $identifier A uuid, slug (any case), former slug or numeric id.
+	 * @param int    $limit      Maximum number of rows per arm.
+	 *
+	 * @return list<Schema> The matching schemas.
+	 *
+	 * @spec openspec/changes/federated-config-sharing/specs/federated-config-sharing/spec.md
+	 */
+	public function findAllByIdentifier(string $identifier, int $limit = 100): array {
+		$this->readTrace()->record(method: 'findAllByIdentifier');
+
+		$lower = strtolower($identifier);
+		$qb    = $this->db->getQueryBuilder();
+		$conditions = $qb->expr()->orX(
+			$qb->expr()->eq($qb->func()->lower('uuid'), $qb->createNamedParameter(value: $lower, type: IQueryBuilder::PARAM_STR)),
+			$qb->expr()->eq($qb->func()->lower('slug'), $qb->createNamedParameter(value: $lower, type: IQueryBuilder::PARAM_STR))
+		);
+		// Same numeric test and cast as find(), so the id arm matches what it matches.
+		if (is_numeric($identifier) === true) {
+			$conditions->add(
+				$qb->expr()->eq('id', $qb->createNamedParameter(value: (int)$identifier, type: IQueryBuilder::PARAM_INT))
+			);
+		}
+
+		$qb->select('*')
+			->from('openregister_schemas')
+			->where($conditions)
+			->setMaxResults($limit);
+
+		$schemas = $this->fetchSchemas(qb: $qb);
+		foreach ($this->schemasWithFormerSlug(slug: $identifier, limit: $limit) as $id => $schema) {
+			$schemas[$id] = $schema;
+		}
+
+		return array_values($schemas);
+	}//end findAllByIdentifier()
+
+	/**
+	 * The schemas that carried a slug before a rename, the slug compared case-insensitively.
+	 *
+	 * @param string $slug  The slug.
+	 * @param int    $limit Maximum number of rows.
+	 *
+	 * @return array<int|string, Schema> The schemas, keyed by id.
+	 */
+	private function schemasWithFormerSlug(string $slug, int $limit): array {
+		if (trim($slug) === '') {
+			return [];
+		}
+
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('*')
+			->from('openregister_schemas')
+			->where(
+				$qb->expr()->like(
+					$qb->func()->lower('former_slugs'),
+					$qb->createNamedParameter('%' . $this->db->escapeLikeParameter((string)json_encode(strtolower($slug))) . '%', IQueryBuilder::PARAM_STR)
+				)
+			)
+			->setMaxResults($limit);
+
+		$lower = strtolower($slug);
+		return array_filter(
+			$this->fetchSchemas(qb: $qb),
+			static fn (Schema $schema): bool => in_array($lower, array_map('strtolower', array_map('strval', ($schema->getFormerSlugs() ?? []))), true)
+		);
+	}//end schemasWithFormerSlug()
+
+	/**
 	 * Clear the request-scoped find cache for a specific schema
 	 *
 	 * Used by the runtime-schema-api CRUD path to drop the in-memory
@@ -2031,7 +2115,10 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	 */
 	private function contributedDeclarationChecks(): array {
 		if ($this->declarationChecks === null) {
-			$event = new SchemaDeclarationChecksEvent(warnsOnUnlinkable: fn (): bool => $this->warnUnlinkable);
+			$event = new SchemaDeclarationChecksEvent(
+				warnsOnUnlinkable: fn (): bool => $this->warnUnlinkable,
+				storedSchema: fn (): ?Schema => $this->storedForChecks
+			);
 			$this->eventDispatcher->dispatchTyped($event);
 			foreach ($event->checks() as $check) {
 				if (SchemaDeclarationOrder::isSlot(position: $check->position()) === false) {
@@ -2232,7 +2319,16 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 		$this->readTrace()->record(method: 'update');
 		$oldSchema = $this->storedRow(entity: $entity);
 
-		$entity = parent::update(entity: $this->preparedOver(old: $oldSchema, schema: $entity));
+		// The declaration checks may compare with the stored row (declared action
+		// steps are judged only where they changed).
+		$this->storedForChecks = $oldSchema;
+		try {
+			$prepared = $this->preparedOver(old: $oldSchema, schema: $entity);
+		} finally {
+			$this->storedForChecks = null;
+		}
+
+		$entity = parent::update(entity: $prepared);
 		$this->rowCache->forget(schemaId: (int)$entity->getId());
 		$this->listAnswers->forget();
 		$this->announceUpdate(old: $oldSchema, new: $entity);

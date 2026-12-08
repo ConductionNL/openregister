@@ -164,6 +164,26 @@ class ActorForwardedJobTest extends TestCase {
 		$this->assertCount(1, $this->job->executed);
 	}
 
+	/**
+	 * When the active organisation cannot be read, no drift is logged and the job still runs.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/unit-test-coverage/tasks.md
+	 */
+	public function testAnUnreadableActiveOrganisationLogsNoDriftAndTheJobProceeds(): void {
+		$alice = $this->createMock(IUser::class);
+		$this->userManager->method('get')->willReturn($alice);
+		$this->userSession->method('getUser')->willReturn(null);
+		$this->organisation->method('getActiveOrganisation')->willThrowException(new \RuntimeException('no organisation store'));
+
+		$this->logger->expects($this->never())->method('info');
+
+		$this->runJob($this->arguments('alice', 'org-OLD'));
+
+		$this->assertCount(1, $this->job->executed);
+	}
+
 	public function testTheDeferredWorkRunsUnderTheForwardedCause(): void {
 		$this->userSession->method('getUser')->willReturn(null);
 		$seen = null;

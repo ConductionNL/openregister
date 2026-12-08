@@ -50,6 +50,7 @@ use OCA\OpenRegister\Service\Config\ShareableConfigTypeRegistryInterface;
 use OCA\OpenRegister\Service\Configuration\GitLabHandler;
 use OCA\OpenRegister\Service\Configuration\GitLabHandlerInterface;
 use OCA\OpenRegister\Service\ContractBindings;
+use OCA\OpenRegister\Service\Integration\IntegrationWiring;
 use OCA\OpenRegister\Service\ProcessesServiceBindings;
 use OCA\OpenRegister\Service\CoreServiceBindings;
 use OCA\OpenRegister\Service\Dbal\DatabaseIntrospectionService;
@@ -129,7 +130,7 @@ final class D7InterfaceBindingsTest extends TestCase {
 		FormSubmitService::class => [FormSubmitServiceInterface::class, ProcessesServiceBindings::class],
 		FormUploadStore::class => [FormUploadStoreInterface::class, ProcessesServiceBindings::class],
 		GitLabHandler::class => [GitLabHandlerInterface::class, ContractBindings::class],
-		HandoffService::class => [HandoffServiceInterface::class, ContractBindings::class],
+		HandoffService::class => [HandoffServiceInterface::class, IntegrationWiring::class],
 		ImportPreviewService::class => [ImportPreviewServiceInterface::class, ContractBindings::class],
 		JsonLdContextService::class => [JsonLdContextServiceInterface::class, CoreServiceBindings::class],
 		JsonLdSerializer::class => [JsonLdSerializerInterface::class, CoreServiceBindings::class],

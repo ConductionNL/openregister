@@ -714,11 +714,17 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	 * @return void
 	 *
 	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-every-redaction-path-reaches-the-seam-req-ais-004
+	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-a-scans-ocr-text-layer-places-its-findings-on-the-page-image-req-ais-006
 	 */
 	private function burnEmbeddedImages(File $source, File $output): void {
 		$images = $this->redaction->images;
 		if ($images === null) {
 			return;
+		}
+
+		if ((string)$source->getMimeType() === 'application/pdf') {
+			// A scan with an OCR text layer takes the text path; its findings are placed on the page image here.
+			$images->locateTextFindings(file: $source);
 		}
 
 		$regions = $images->decidedRegions(file: $source);
@@ -836,8 +842,8 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	 * @return string The placeholder, e.g. `[PERSOON: 3]`, or the masked value.
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
-	 * @spec openspec/changes/anonymisation-placeholder-id-scope/specs/entity-relation-grondslagen/spec.md#requirement-a-detection-may-be-masked-in-part-with-the-form-set-per-entity-type-req-pis-010
-	 * @spec openspec/changes/anonymisation-placeholder-id-scope/specs/entity-relation-grondslagen/spec.md#requirement-the-placeholder-carries-the-exception-ground-where-it-applies-req-pis-011
+	 * @spec openspec/specs/entity-relation-grondslagen/spec.md#requirement-a-detection-may-be-masked-in-part-with-the-form-set-per-entity-type-req-pis-010
+	 * @spec openspec/specs/entity-relation-grondslagen/spec.md#requirement-the-placeholder-carries-the-exception-ground-where-it-applies-req-pis-011
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) MaskForm is a stateless helper over its arguments; there is nothing to inject. PlaceholderText
 	 * is a stateless helper over its arguments; there is nothing to inject.
@@ -888,7 +894,7 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	 *
 	 * @return array<string, array<int, string>> Trimmed value to grounds.
 	 *
-	 * @spec openspec/changes/anonymisation-placeholder-id-scope/specs/entity-relation-grondslagen/spec.md#requirement-the-placeholder-carries-the-exception-ground-where-it-applies-req-pis-011
+	 * @spec openspec/specs/entity-relation-grondslagen/spec.md#requirement-the-placeholder-carries-the-exception-ground-where-it-applies-req-pis-011
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) PlaceholderText is a stateless helper over its arguments; there is nothing to inject.
 	 */

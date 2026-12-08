@@ -136,4 +136,19 @@ class LoadSheddingMiddlewareTest extends TestCase {
 			exception: new RuntimeException('not mine')
 		);
 	}//end testAnotherExceptionIsRethrown()
-}//end class
+
+	/**
+	 * Without a pressure meter nothing is shed and a response passes through unchanged.
+	 *
+	 * @return void
+	 */
+	public function testWithoutAPressureMeterNothingIsShed(): void {
+		$controller = $this->createMock(\OCP\AppFramework\Controller::class);
+		$response   = new JSONResponse(['ok' => true]);
+		$middleware = $this->middleware();
+
+		$middleware->beforeController($controller, 'index');
+
+		$this->assertSame($response, $middleware->afterController($controller, 'index', $response));
+	}
+}

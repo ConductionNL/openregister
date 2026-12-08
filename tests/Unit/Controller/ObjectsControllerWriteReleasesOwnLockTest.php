@@ -61,6 +61,13 @@ class ObjectsControllerWriteReleasesOwnLockTest extends TestCase {
 	private IUserSession&MockObject $userSession;
 	private IGroupManager&MockObject $groupManager;
 
+	/**
+	 * Whether the fallback to the session was logged.
+	 *
+	 * @var bool
+	 */
+	private bool $fallbackLogged = false;
+
 	protected function setUp(): void {
 		parent::setUp();
 
@@ -282,4 +289,68 @@ class ObjectsControllerWriteReleasesOwnLockTest extends TestCase {
 
 		$this->assertNull($body['@self']['locked']);
 	}//end testTheWriterIsResolvedFromTheSessionWhenTheContainerHasNoUserId()
+
+	/**
+	 * A container that has no `userId` registered throws; that is logged at debug
+	 * level and the writer is the session's user, so the own lock is still released.
+	 *
+	 * @return void
+	 */
+	public function testAContainerWithoutUserIdFallsBackToTheSession(): void {
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturnCallback(
+			static function (string $id) {
+				// Only the release decision reads `userId` through a fallback; the
+				// other readers of it are not under test here and get the caller.
+				$askedByWriterId = in_array('writerId', array_column(debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS, 20), 'function'), true);
+				if ($id === 'userId' && $askedByWriterId === true) {
+					throw new \RuntimeException('userId not registered');
+				}
+
+				if ($id === 'userId') {
+					return self::CALLER;
+				}
+
+				return null;
+			}
+		);
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->atLeastOnce())->method('debug')->with(
+			$this->anything(),
+			$this->anything()
+		)->willReturnCallback(
+			function (string $message, array $context = []): void {
+				if (str_contains($message, 'userId not registered in the container') === true) {
+					$this->assertSame('userId not registered', $context['exception']);
+					$this->fallbackLogged = true;
+				}
+			}
+		);
+
+		$this->setUpCaller();
+		$this->controller = ObjectsControllerFactory::create(
+			'openregister',
+			$this->request,
+			$this->createMock(IAppConfig::class),
+			$this->createMock(IAppManager::class),
+			$container,
+			$this->createMock(RegisterMapper::class),
+			$this->createMock(SchemaMapper::class),
+			$this->createMock(AuditTrailMapper::class),
+			$this->objectService,
+			$this->userSession,
+			$this->groupManager,
+			$this->createMock(ExportService::class),
+			$this->createMock(ImportService::class),
+			$this->createMock(IEventDispatcher::class),
+			$logger
+		);
+
+		$this->objectService->expects($this->once())->method('unlockObject')->willReturn(true);
+
+		$body = $this->updateReturningLock($this->liveLockHeldBy(self::CALLER));
+
+		$this->assertNull($body['@self']['locked']);
+		$this->assertTrue($this->fallbackLogged);
+	}//end testAContainerWithoutUserIdFallsBackToTheSession()
 }//end class

@@ -145,7 +145,7 @@ class HarvestPipelineService implements HarvestPipelineServiceInterface {
 		}
 
 		$batch = $fetcher->gatherItems(source: $harvest->source, since: $harvest->since, http: $this->http)
-			->capped(max: self::maxItemsPerRun(source: $harvest->source));
+			->capped(max: HarvestSourceRules::maxItemsPerRun(source: $harvest->source));
 
 		$execution = SyncRecordInputs::execution(source: $harvest->source, executionId: $harvest->executionId);
 		$fetched   = [];
@@ -189,21 +189,6 @@ class HarvestPipelineService implements HarvestPipelineServiceInterface {
 
 		return $summary;
 	}//end runBatch()
-
-	/**
-	 * The most items one run of a source takes: its maxItemsPerRun, within 1 and the ceiling.
-	 *
-	 * @param Source $source The source.
-	 *
-	 * @return int The cap.
-	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
-	 */
-	public static function maxItemsPerRun(Source $source): int {
-		$configured = ($source->getMaxItemsPerRun() ?? self::DEFAULT_MAX_ITEMS_PER_RUN);
-
-		return max(1, min((int)$configured, self::MAX_ITEMS_PER_RUN));
-	}//end maxItemsPerRun()
 
 	/**
 	 * Record a per-item error: the id keeps its last good data, under status fetch_error.
@@ -718,58 +703,8 @@ class HarvestPipelineService implements HarvestPipelineServiceInterface {
 	public function writablePayload(Source $source, ?Mapping $mapping, array $raw, string $externalId): array {
 		$mapped = $this->applyMapping(mapping: $mapping, raw: $raw);
 
-		return self::guarded(source: $source, payload: $mapped, externalId: $externalId);
+		return HarvestSourceRules::guarded(source: $source, payload: $mapped, externalId: $externalId);
 	}//end writablePayload()
-
-	/**
-	 * A payload with the source's protectedFields removed and its provenance set.
-	 *
-	 * @param Source               $source     The source.
-	 * @param array<string, mixed> $payload    The mapped payload.
-	 * @param string               $externalId The item's external id.
-	 *
-	 * @return array<string, mixed>
-	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md#requirement-protected-fields-and-provenance-are-never-taken-from-the-source-req-haf-008
-	 */
-	public static function guarded(Source $source, array $payload, string $externalId): array {
-		foreach (self::protectedFieldsOf(source: $source) as $field) {
-			unset($payload[$field]);
-		}
-
-		$provenance = ($source->getProvenance() ?? []);
-		$idProperty = ($provenance['externalIdProperty'] ?? null);
-		if (is_string($idProperty) === true && $idProperty !== '') {
-			$payload[$idProperty] = $externalId;
-		}
-
-		$sourceProperty = ($provenance['sourceProperty'] ?? null);
-		if (is_string($sourceProperty) === true && $sourceProperty !== '') {
-			$payload[$sourceProperty] = (string)$source->getUuid();
-		}
-
-		return $payload;
-	}//end guarded()
-
-	/**
-	 * The property names a harvest never writes: protectedFields plus the provenance properties.
-	 *
-	 * @param Source $source The source.
-	 *
-	 * @return list<string>
-	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md#requirement-protected-fields-and-provenance-are-never-taken-from-the-source-req-haf-008
-	 */
-	public static function protectedFieldsOf(Source $source): array {
-		$fields = [];
-		foreach (($source->getProtectedFields() ?? []) as $field) {
-			if (is_string($field) === true && $field !== '') {
-				$fields[] = $field;
-			}
-		}
-
-		return $fields;
-	}//end protectedFieldsOf()
 
 	/**
 	 * The previous sync record when it is another row than this one, else null.

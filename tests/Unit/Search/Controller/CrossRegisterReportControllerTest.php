@@ -114,6 +114,13 @@ class CrossRegisterReportControllerTest extends TestCase {
 		$this->assertSame('sum', $response->getData()['metric']);
 	}//end testRegistersAndFieldArePassedOn()
 
+	public function testABlankMetricCounts(): void {
+		$this->stubParams(['metric' => '  ']);
+		$this->report->expects($this->once())->method('totals')->with('count', null, [])->willReturn(['total' => 2, 'byRegister' => []]);
+
+		$this->assertSame('count', $this->controller()->aggregate()->getData()['metric']);
+	}//end testABlankMetricCounts()
+
 	public function testAnInvalidMetricIsABadRequest(): void {
 		$this->stubParams(['metric' => 'avg', 'field' => 'bedrag']);
 		$this->report->method('totals')->willThrowException(new \InvalidArgumentException('avg cannot be combined'));

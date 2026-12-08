@@ -30,6 +30,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\File\Sanitizer;
 use DOMDocument;
 use OCA\OpenRegister\Exception\SanitizationException;
 use OCA\OpenRegister\Files\Service\File\Sanitizer\OoxmlPackage;
+use OCA\OpenRegister\Files\Service\File\Sanitizer\OoxmlPackageReader;
 use PHPUnit\Framework\TestCase;
 use ZipArchive;
 
@@ -295,7 +296,7 @@ final class OoxmlPackageDirectTest extends TestCase {
 
 		$archive->close();
 
-		return OoxmlPackage::read(path: $path);
+		return (new OoxmlPackageReader())->read(path: $path);
 	}//end package()
 
 	/**
@@ -308,7 +309,7 @@ final class OoxmlPackageDirectTest extends TestCase {
 	 */
 	private function assertReadRefused(string $path, string $reason): void {
 		try {
-			@OoxmlPackage::read(path: $path);
+			@(new OoxmlPackageReader())->read(path: $path);
 			$this->fail('Reading must be refused.');
 		} catch (SanitizationException $exception) {
 			$this->assertSame($reason, $exception->getReason());

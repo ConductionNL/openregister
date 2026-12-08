@@ -99,8 +99,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
  * resolver. Splitting them off would put part of the guard chain in another class,
  * which is the failure mode the ExcessiveClassLength note below already describes:
  * a caller ends up skipping a guard because it did not know the other class existed.
- * @SuppressWarnings(PHPMD.StaticAccess)             Two calls to {@see OAuth2InstanceHost},
- * a stateless security predicate. Injecting it would make the host-lock substitutable.
+ * @SuppressWarnings(PHPMD.StaticAccess)             OutsideCustody::isOutside, a pure read of the
+ * credential's custody field, and WriteCause, the request-scoped write-cause stack.
  * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) The fail-closed guard chain
  *   (scope dispatch + owner/membership + allowedApps + provider rules + host-lock)
  *   is deliberately decomposed into small single-purpose guard methods so each
@@ -800,7 +800,7 @@ class CredentialBrokerService {
 
 		$host = trim((string)($metadata['instanceBaseUrl'] ?? ''));
 		if ($host !== '') {
-			$accepted['instanceBaseUrl'] = OAuth2InstanceHost::normalise(candidate: $host);
+			$accepted['instanceBaseUrl'] = OAuth2InstanceOrigin::normalise(candidate: $host);
 		}
 
 		return $accepted;
@@ -1615,7 +1615,7 @@ class CredentialBrokerService {
 		}
 
 		try {
-			return OAuth2InstanceHost::normalise(candidate: (string)($data['instanceBaseUrl'] ?? ''));
+			return OAuth2InstanceOrigin::normalise(candidate: (string)($data['instanceBaseUrl'] ?? ''));
 		} catch (InvalidArgumentException $badHost) {
 			$this->deny(reason: 'per-credential host is unusable: ' . $badHost->getMessage(), credentialId: $credentialId);
 		}

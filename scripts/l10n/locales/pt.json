@@ -36,7 +36,6 @@
 		"Webhook": "Established loan; the standard term in Portuguese technical UI language.",
 		"Webhooks": "Established loan; the Portuguese plural is also 'Webhooks'.",
 		"X-Custom-Header: value\nAuthorization: Bearer token": "Literal example of raw HTTP headers; header names are protocol tokens.",
-		"X-Custom-Header: value\\nAuthorization: Bearer token": "Literal example of raw HTTP headers, with the newline written out; protocol tokens.",
 		"fw_...": "Literal example of an API-key prefix; not prose.",
 		"http://localhost:11434": "Literal example URL; not prose.",
 		"https://api.fireworks.ai/inference/v1": "Literal example URL; not prose.",
@@ -44,7 +43,6 @@
 		"https://example.com/webhook": "Literal example URL; not prose.",
 		"myapp": "Literal example value for an app identifier; not prose.",
 		"objectType: object\naction: created": "Literal example of a YAML/header payload; the keys are protocol tokens.",
-		"objectType: object\\naction: created": "Literal example of a YAML/header payload, with the newline written out; protocol tokens.",
 		"org-...": "Literal example of an API-key prefix; not prose.",
 		"sk-...": "Literal example of an API-key prefix; not prose.",
 		"{count} widget(s)": "'widget' is the Portuguese term too; the count and the optional-plural parenthesis are unchanged.",
@@ -223,6 +221,7 @@
 		"Search webhooks": "TITLE-CASE: the English key went to sentence case in #13530 (fleet rule: no Title Case in user-facing text); this value still mirrored the old Title Case. Words after the first lowercased, proper nouns, acronyms and terms capitalised in the key kept. Wording unchanged. or-x12 7 Dec 2026.",
 		"Select all": "TITLE-CASE: the English key went to sentence case in #13530 (fleet rule: no Title Case in user-facing text); this value still mirrored the old Title Case. Words after the first lowercased, proper nouns, acronyms and terms capitalised in the key kept. Wording unchanged. or-x12 7 Dec 2026.",
 		"Selected groups": "TITLE-CASE: the English key went to sentence case in #13530 (fleet rule: no Title Case in user-facing text); this value still mirrored the old Title Case. Words after the first lowercased, proper nouns, acronyms and terms capitalised in the key kept. Wording unchanged. or-x12 7 Dec 2026.",
-		"Selected objects ({count})": "TITLE-CASE: the English key went to sentence case in #13530 (fleet rule: no Title Case in user-facing text); this value still mirrored the old Title Case. Words after the first lowercased, proper nouns, acronyms and terms capitalised in the key kept. Wording unchanged. or-x12 7 Dec 2026."
+		"Selected objects ({count})": "TITLE-CASE: the English key went to sentence case in #13530 (fleet rule: no Title Case in user-facing text); this value still mirrored the old Title Case. Words after the first lowercased, proper nouns, acronyms and terms capitalised in the key kept. Wording unchanged. or-x12 7 Dec 2026.",
+		"Logs": "COLLISION-LOG: Logs and Registers both rendered Registos, and ViewSource.vue shows them as two tabs of one tab bar (SchemaDetails.vue as two adjacent rows). Registers is the app's primary entity, so Logs took a qualifier, as ca did (Registres d'activitat). or-x12 7 Dec 2026."
 	}
 }

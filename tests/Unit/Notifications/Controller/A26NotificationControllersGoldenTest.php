@@ -272,8 +272,23 @@ class A26NotificationControllersGoldenTest extends TestCase {
 	}//end schemas()
 
 	private function broadcasts(): NotificationBroadcastService {
-		$broadcast = $this->createMock(NotificationBroadcast::class);
-		$broadcast->method('jsonSerialize')->willReturn(['uuid' => 'b-1']);
+		$broadcast = new class(['uuid' => 'b-1']) extends NotificationBroadcast {
+			/**
+			 * @param array<string, mixed> $serializedForm The serialized form.
+			 */
+			public function __construct(private readonly array $serializedForm) {
+				parent::__construct();
+			}
+
+			/**
+			 * The serialized form this double stands for.
+			 *
+			 * @return array
+			 */
+			public function jsonSerialize(): array {
+				return $this->serializedForm;
+			}
+		};
 		return $this->recording(
 			class: NotificationBroadcastService::class,
 			returns: [
@@ -300,8 +315,23 @@ class A26NotificationControllersGoldenTest extends TestCase {
 	}//end templates()
 
 	private function subscriptions(IRequest $request, IUserSession $session): NotificationSubscriptionsController {
-		$entity = $this->createMock(NotificationSubscription::class);
-		$entity->method('jsonSerialize')->willReturn(['id' => 1]);
+		$entity = new class(['id' => 1]) extends NotificationSubscription {
+			/**
+			 * @param array<string, mixed> $serializedForm The serialized form.
+			 */
+			public function __construct(private readonly array $serializedForm) {
+				parent::__construct();
+			}
+
+			/**
+			 * The serialized form this double stands for.
+			 *
+			 * @return array
+			 */
+			public function jsonSerialize(): array {
+				return $this->serializedForm;
+			}
+		};
 		$mapper = $this->createMock(NotificationSubscriptionMapper::class);
 		$mapper->method('findByUser')->willReturnCallback(fn (string $userId): array => $this->log(call: 'mapper::findByUser', args: [$userId], result: [$entity]));
 		$mapper->method('subscribeTo')->willReturnCallback(

@@ -41,7 +41,7 @@ import { navigationStore, schemaStore } from '../../store/store.js'
 		</div>
 
 		<template #actions>
-			<CloseCancelButton :label="success ? 'Close' : 'Cancel'" @click="closeModal" />
+			<CloseCancelButton :success="success" @click="closeModal" />
 			<NcButton
 				v-if="!success"
 				:disabled="loading || !schema || !validateJson(schema.json)"
@@ -149,7 +149,7 @@ export default {
 					this.success = false
 					this.error =
 						error.message
-						|| 'An error occurred while uploading the schema'
+						|| t('openregister', 'An error occurred while uploading the schema')
 				})
 				.finally(() => {
 					this.loading = false

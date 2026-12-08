@@ -936,7 +936,8 @@ test.describe('the Flows page', () => {
 		// The header-actions slot renders. It was documented from the start and
 		// wired to nothing — this button shipped into the void on hermiq.
 		// The primary action links to the new-flow route, so it renders as a link styled as a button.
-		await expect(page.getByRole('link', { name: 'New flow' }).or(page.getByRole('button', { name: 'New flow' }))).toBeVisible({
+		// Scoped to the header CTA: rows of flows other specs named "New flow" carry the same accessible name.
+		await expect(page.getByTestId('cn-cta-primary').filter({ hasText: 'New flow' })).toBeVisible({
 			timeout: 15000,
 		})
 	})

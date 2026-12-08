@@ -71,7 +71,7 @@ exports[`DashboardSideBar golden renders the totals tables 1`] = `
           </div>
         </div>
         <div class="section">
-          <h3 class="sectionTitle">t:Orphaned Items</h3>
+          <h3 class="sectionTitle">t:Orphaned items</h3>
           <div class="statsContainer">
             <table class="statisticsTable">
               <thead>
@@ -160,7 +160,7 @@ exports[`DashboardSideBar golden renders while loading 1`] = `
           </div>
         </div>
         <div class="section">
-          <h3 class="sectionTitle">t:Orphaned Items</h3>
+          <h3 class="sectionTitle">t:Orphaned items</h3>
           <div class="loadingContainer">
             <x-ncloadingicon size="20"></x-ncloadingicon><span>t:Loading statistics...</span>
           </div>
@@ -192,7 +192,7 @@ exports[`DashboardSideBar golden renders without statistics 1`] = `
           <h3 class="sectionTitle">t:Totals</h3>
         </div>
         <div class="section">
-          <h3 class="sectionTitle">t:Orphaned Items</h3>
+          <h3 class="sectionTitle">t:Orphaned items</h3>
         </div>
       </slot-default>
       <slot-icon>
@@ -274,7 +274,7 @@ exports[`DashboardSideBar golden renders zeros for empty totals 1`] = `
           </div>
         </div>
         <div class="section">
-          <h3 class="sectionTitle">t:Orphaned Items</h3>
+          <h3 class="sectionTitle">t:Orphaned items</h3>
           <div class="statsContainer">
             <table class="statisticsTable">
               <thead>

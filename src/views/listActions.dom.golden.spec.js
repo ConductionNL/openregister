@@ -25,6 +25,7 @@ jest.mock('@nextcloud/l10n', () => ({
 jest.mock('@nextcloud/axios', () => ({ __esModule: true, default: {} }))
 jest.mock('@nextcloud/dialogs', () => ({
 	showError: jest.fn(),
+	showInfo: jest.fn(),
 	showSuccess: jest.fn(),
 }))
 jest.mock('@nextcloud/router', () => ({ generateUrl: (path) => path }))

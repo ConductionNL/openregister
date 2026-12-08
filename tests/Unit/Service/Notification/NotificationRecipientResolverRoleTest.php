@@ -172,6 +172,74 @@ class NotificationRecipientResolverRoleTest extends TestCase {
 	}
 
 	/**
+	 * A group that exists but whose members cannot be read is the same lookup fault, and is logged.
+	 */
+	public function testAGroupWhoseMembersCannotBeReadIsALookupFault(): void {
+		$group = $this->createMock(IGroup::class);
+		$group->method('getUsers')->willThrowException(new \RuntimeException('LDAP timeout'));
+		$this->groupManager->method('get')->willReturn($group);
+		$this->logger->expects($this->once())->method('warning')
+			->with('[NotificationRecipientResolver] group "behandelaars" member read failed: LDAP timeout');
+
+		$resolved = $this->resolver->resolveFromSource(
+			recipientsSpec: [['kind' => 'groups', 'groups' => ['behandelaars']]],
+			source: new RecipientSource(data: [], object: null, context: [], roleGroups: [])
+		);
+
+		$this->assertSame([], $resolved['uids']);
+		$this->assertSame('group-lookup-failed', $resolved['unresolved'][0]['reason']);
+	}
+
+	/**
+	 * The object's ACL reaches its owner and the members of its groups; a vanished group is skipped.
+	 */
+	public function testTheObjectAclReachesTheOwnerAndTheGroupMembers(): void {
+		$this->groupManager->method('get')->willReturnCallback(
+			fn (string $gid): ?IGroup => ($gid === 'behandelaars' ? $this->groupWith(['bram']) : null)
+		);
+
+		$uids = $this->resolver->resolve(
+			recipientsSpec: [['kind' => 'object-acl']],
+			source: new RecipientSource(data: [], object: $this->objectOwnedBy(owner: 'anna', groups: ['opgeheven-team', 'behandelaars']), context: [], roleGroups: [])
+		);
+
+		$this->assertSame(['anna', 'bram'], $uids);
+	}
+
+	/**
+	 * When an ACL group cannot be read, the recipients gathered so far are kept and the failure is logged.
+	 */
+	public function testAFailingAclGroupReadKeepsWhatWasGathered(): void {
+		$this->groupManager->method('get')->willThrowException(new \RuntimeException('LDAP is down'));
+		$this->logger->expects($this->once())->method('warning')
+			->with('[NotificationRecipientResolver] object-acl read resolution failed: LDAP is down');
+
+		$uids = $this->resolver->resolve(
+			recipientsSpec: [['kind' => 'object-acl']],
+			source: new RecipientSource(data: [], object: $this->objectOwnedBy(owner: 'anna', groups: ['behandelaars']), context: [], roleGroups: [])
+		);
+
+		$this->assertSame(['anna'], $uids);
+	}
+
+	/**
+	 * An object with an owner and ACL groups.
+	 *
+	 * @param string             $owner  The owner uid.
+	 * @param array<int, string> $groups The ACL group ids.
+	 *
+	 * @return \OCA\OpenRegister\Db\ObjectEntity The object.
+	 */
+	private function objectOwnedBy(string $owner, array $groups): \OCA\OpenRegister\Db\ObjectEntity {
+		$object = new \OCA\OpenRegister\Db\ObjectEntity();
+		$object->setUuid('9b0c2f1e-0000-4000-8000-00000000acl1');
+		$object->setOwner($owner);
+		$object->setGroups($groups);
+
+		return $object;
+	}
+
+	/**
 	 * The plain resolve() still answers only uids, so every existing caller is
 	 * unaffected by the diagnostics.
 	 */

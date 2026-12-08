@@ -228,6 +228,25 @@ class McpResourcesServiceTest extends TestCase {
 	}//end testReadResourceSingleRegister()
 
 	/**
+	 * Reading the schemas URI without an id lists every schema, serialised.
+	 *
+	 * @return void
+	 */
+	public function testReadResourceSchemasListsEverySchema(): void {
+		$this->schemaMapper->expects($this->never())->method('find');
+		$this->schemaMapper->expects($this->once())->method('findAll')
+			->willReturn([$this->makeSchema(id: 3, title: 'Case'), $this->makeSchema(id: 4, title: 'Person')]);
+
+		$result = $this->service->readResource(uri: 'openregister://schemas');
+
+		$this->assertSame('openregister://schemas', $result['contents'][0]['uri']);
+		$decoded = json_decode($result['contents'][0]['text'], true);
+		$this->assertSame([3, 4], array_column($decoded, 'id'));
+		$this->assertSame(['Case', 'Person'], array_column($decoded, 'title'));
+
+	}//end testReadResourceSchemasListsEverySchema()
+
+	/**
 	 * A URI that is not under the openregister:// scheme is rejected.
 	 *
 	 * @return void

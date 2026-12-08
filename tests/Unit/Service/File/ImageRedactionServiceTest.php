@@ -41,6 +41,7 @@ use OCA\OpenRegister\Service\File\ImageRegionNotBurnableException;
 use OCA\OpenRegister\Service\File\OcrWordLocator;
 use OCA\OpenRegister\Service\File\OfficeMediaBurner;
 use OCA\OpenRegister\Service\File\PdfImageBurner;
+use OCA\OpenRegister\Service\File\PdfTextLayerWords;
 use OCA\OpenRegister\Service\File\TiffCodec;
 use OCP\Files\File;
 use OCP\Files\Folder;
@@ -69,6 +70,8 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler
  * @uses \OCA\OpenRegister\Service\Anonymisation\PipelineSteps
  * @uses \OCA\OpenRegister\Service\File\PdfPageBlanker
+ * @uses \OCA\OpenRegister\Service\File\PdfScanPage
+ * @uses \OCA\OpenRegister\Service\File\PdfTextLayerWords
  */
 final class ImageRedactionServiceTest extends TestCase {
 
@@ -304,6 +307,39 @@ final class ImageRedactionServiceTest extends TestCase {
 		$this->assertSame(1, $relation->getPage());
 		$this->assertEqualsWithDelta(['x' => 0.25, 'y' => 0.1, 'w' => 0.15, 'h' => 0.025], $relation->getBox(), 1e-9);
 	}//end testAFindingStoredAfterTheOcrIsLocatedOnItsWords()
+
+	public function testAScanWhoseOcrLayerWasReadAsTextIsLocatedOnItsTextLayer(): void {
+		$this->ocrWords(null);
+		$this->relations->method('findEntitiesForFile')->with(42)->willReturn(
+			[['relation_id' => 5, 'entity_id' => 3, 'confidence' => 0.85, 'entity_type' => 'SSN', 'entity_value' => '123456782']]
+		);
+		$relation = new EntityRelation();
+		$relation->setId(5);
+		$this->relations->method('find')->with(5)->willReturn($relation);
+		$this->relations->expects($this->once())->method('update')->with($this->identicalTo($relation));
+		$service = new ImageRedactionService(
+			$this->chunks,
+			$this->relations,
+			$this->entities,
+			new ImageRegionDetectorRegistry($this->anonymiq),
+			new OcrWordLocator(),
+			new ImageBurner(),
+			$this->runs,
+			null,
+			null,
+			null,
+			new PdfTextLayerWords()
+		);
+		$scan = PdfImageFixture::onePage(PdfImageFixture::jpegImage(), 'BSN 123456782');
+
+		$located = $service->locateTextFindings($this->file('scan.pdf', 'application/pdf', $scan));
+
+		$this->assertSame(1, $located);
+		$this->assertSame(1, $relation->getPage());
+		$box = $relation->getBox();
+		$this->assertGreaterThan(0.1, $box['x'], 'The BSN starts after "BSN ".');
+		$this->assertEqualsWithDelta(0.38, $box['y'], 0.01, 'From one font size above the baseline at 50 pt of 100.');
+	}//end testAScanWhoseOcrLayerWasReadAsTextIsLocatedOnItsTextLayer()
 
 	public function testWithoutOcrWordsNoFindingIsLocated(): void {
 		$this->ocrWords(null);

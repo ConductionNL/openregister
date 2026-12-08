@@ -1,9 +1,71 @@
 {
 	"app": "openregister",
 	"pages": [
-		{ "name": "Dashboard", "path": "/index.php/apps/openregister/" },
-		{ "name": "Registers", "path": "/index.php/apps/openregister/registers" },
-		{ "name": "Schemas", "path": "/index.php/apps/openregister/schemas" },
-		{ "name": "Objects", "path": "/index.php/apps/openregister/objects" }
+		{
+			"name": "Dashboard",
+			"path": "/index.php/apps/openregister/"
+		},
+		{
+			"name": "Registers",
+			"path": "/index.php/apps/openregister/registers"
+		},
+		{
+			"name": "Schemas",
+			"path": "/index.php/apps/openregister/schemas"
+		},
+		{
+			"name": "Objects",
+			"path": "/index.php/apps/openregister/objects"
+		}
+	],
+	"exceptions": [
+		{
+			"request": "GET /ocs/v2.php/core/getapppassword",
+			"budgetMs": 500,
+			"reason": "Nextcloud core issues an app password (password hash plus token write) once per collection in 00 setup; not an openregister route.",
+			"expires": "2027-03-01"
+		},
+		{
+			"request": "POST /ocs/v2.php/cloud/users",
+			"budgetMs": 200,
+			"reason": "Nextcloud core creates the collection's own non-admin test user once in 00 setup; not an openregister route.",
+			"expires": "2027-03-01"
+		},
+		{
+			"request": "GET /index.php/apps/openregister/api/store/items",
+			"budgetMs": 600,
+			"reason": "The store search asks the remote app-store registry over the network on every call (no local cache yet); measured 1.1-1.4 s in the sandbox.",
+			"expires": "2027-03-01"
+		},
+		{
+			"request": "POST /index.php/apps/openregister/api/store/items/*/install",
+			"budgetMs": 600,
+			"reason": "Install resolves the slug against the remote app-store registry first; measured 1.3-1.5 s for a made-up slug in the sandbox.",
+			"expires": "2027-03-01"
+		},
+		{
+			"request": "GET /index.php/apps/openregister/api/registers/oas/conformance",
+			"budgetMs": 200,
+			"reason": "Builds the OpenAPI document of every register to check conformance; measured 390-530 ms on an empty instance.",
+			"expires": "2027-03-01"
+		},
+		{
+			"request": "GET /index.php/apps/openregister/api/reports/audit",
+			"budgetMs": 200,
+			"reason": "Audit report aggregates the audit trail across registers; measured 390-460 ms on an empty instance.",
+			"expires": "2027-03-01"
+		},
+		{
+			"request": "GET /index.php/apps/openregister/api/archival/*",
+			"budgetMs": 200,
+			"reason": "Archival overview and held-back lists scan every schema's retention settings; measured 380-405 ms on an empty instance.",
+			"expires": "2027-03-01"
+		},
+		{
+			"request": "GET /index.php/apps/openregister/api/transfers/eligible",
+			"budgetMs": 200,
+			"reason": "Transfer eligibility walks every schema's archival settings; measured 356-381 ms on an empty instance.",
+			"expires": "2027-03-01"
+		}
 	]
 }

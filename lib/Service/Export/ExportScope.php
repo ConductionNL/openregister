@@ -39,6 +39,7 @@ final class ExportScope {
 	 * @param int|null    $register The register.
 	 * @param int|null    $schema   The schema.
 	 * @param string|null $actorId  The principal, when it is not the session user.
+	 * @param string|null $object   The uuid of the object the export was asked for, when one was named.
 	 *
 	 * @return void
 	 */
@@ -46,6 +47,7 @@ final class ExportScope {
 		public readonly ?int $register,
 		public readonly ?int $schema,
 		public readonly ?string $actorId,
+		public readonly ?string $object=null,
 	) {
 	}//end __construct()
 }//end class

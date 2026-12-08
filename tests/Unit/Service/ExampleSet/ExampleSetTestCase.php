@@ -91,7 +91,11 @@ use OCA\OpenRegister\Service\ExampleSet\ExampleSetWorkRowKinds;
 use OCA\OpenRegister\Db\DeckLinkMapper;
 use OCA\OpenRegister\Db\DeckLinkMapperInterface;
 use OCA\OpenRegister\Service\PersonLinkRef;
+use OCP\IUser;
 use OCP\IUserManager;
+use OCP\IUserSession;
+use OCA\OpenRegister\Service\ExampleSet\ExampleSetActingAs;
+use OCA\OpenRegister\Kernel\Contracts\ActiveOrganisationReaderInterface;
 use OCA\OpenRegister\Service\Party\PartyHolding;
 use OCA\OpenRegister\Service\Party\PartyRoleService;
 use OCA\OpenRegister\Service\Party\PartyService;
@@ -220,6 +224,13 @@ abstract class ExampleSetTestCase extends TestCase {
 	/** @var array<string, Organisation> OpenRegister organisations by uuid. */
 	protected array $organisations = [];
 
+	/**
+	 * Whether deleting an organisation fails, as when its table is locked.
+	 *
+	 * @var bool
+	 */
+	protected bool $organisationDeleteFails = false;
+
 	/** @var array<string, array<string, array{name: string, shared: bool, content: string}>> Files by object id, then file id. */
 	protected array $files = [];
 
@@ -325,6 +336,18 @@ abstract class ExampleSetTestCase extends TestCase {
 	/** @var int The views created so far, so a view written again gets a uuid of its own. */
 	private int $viewsCreated = 0;
 
+	/** @var string The organisation an account without an active one falls back to, and the context without a user. */
+	protected string $defaultOrganisation = 'org-default';
+
+	/** @var array<string, string> Each account's active organisation, by uid. */
+	protected array $activeOrganisationOf = [];
+
+	/** @var string|null The account the set acts as for a view call, or null for the installing context. */
+	protected ?string $viewActor = null;
+
+	/** @var bool Whether this run may act as an account (occ or the background job), as on the command line. */
+	protected bool $viewsActAsOwner = true;
+
 	/** @var string The instance's overwrite.cli.url. */
 	protected string $baseUrl = 'https://cloud.example.test/';
 
@@ -386,7 +409,7 @@ abstract class ExampleSetTestCase extends TestCase {
 			DefaultOrganisationInterface::class => $this->organisationService(),
 			// Nextcloud 34+: ExampleSetFiles sets the account's storage up through it.
 			\OCP\Files\ISetupManager::class => $this->createMock(\OCP\Files\ISetupManager::class),
-			default                   => $this->services[$id],
+			default                   => ($this->services[$id] ?? $this->viewOwnerService(id: $id)),
 		});
 		$files     = new ExampleSetFiles(container: $container);
 		$setConfig = new ExampleSetAppConfig(appConfig: $this->appConfigOfApps(), random: $this->random());
@@ -664,6 +687,7 @@ abstract class ExampleSetTestCase extends TestCase {
 				$view->setQuery($edit->definition->query);
 				$view->setAlert($edit->alert);
 				$view->setSharedWith($edit->audience->sharedWith ?? []);
+				$view->setOrganisation($this->viewContextOrganisation());
 				$this->savedViews[(string) $view->getUuid()] = $view;
 				return $view;
 			}
@@ -671,6 +695,7 @@ abstract class ExampleSetTestCase extends TestCase {
 		$service->method('revise')->willReturnCallback(
 			function (int|string $id, ViewEdit $edit): View {
 				$view = ($this->savedViews[(string) $id] ?? throw new DoesNotExistException('no view '.$id));
+				$this->guardViewOrganisation(view: $view);
 				$view->setName($edit->definition->name);
 				$view->setIsPublic($edit->audience->isPublic);
 				$view->setQuery($edit->definition->query);
@@ -684,6 +709,87 @@ abstract class ExampleSetTestCase extends TestCase {
 	}
 
 	/**
+	 * The organisation the view mapper stamps and guards with: the active one of the account the set acts as, else
+	 * the installing context's (the default organisation, as on occ).
+	 *
+	 * @return string
+	 */
+	private function viewContextOrganisation(): string {
+		if ($this->viewActor === null) {
+			return $this->defaultOrganisation;
+		}
+
+		return ($this->activeOrganisationOf[$this->viewActor] ?? $this->defaultOrganisation);
+	}
+
+	/**
+	 * The mapper's write guard: a view of another organisation than the context's is refused.
+	 *
+	 * @param View $view The view written or deleted.
+	 *
+	 * @return void
+	 */
+	private function guardViewOrganisation(View $view): void {
+		$organisation = $view->getOrganisation();
+		if ($organisation !== null && $organisation !== $this->viewContextOrganisation()) {
+			throw new \RuntimeException('Security violation: view of another organisation');
+		}
+	}
+
+	/**
+	 * What the views writer asks the container for beyond the test's own services: acting as an account, and the
+	 * acting account's active organisation.
+	 *
+	 * @param string $id The service id.
+	 *
+	 * @return object
+	 */
+	private function viewOwnerService(string $id): object {
+		if ($id === ExampleSetActingAs::class) {
+			return $this->viewActing();
+		}
+
+		if ($id !== ActiveOrganisationReaderInterface::class) {
+			throw new \OutOfBoundsException($id);
+		}
+
+		$reader = $this->createMock(ActiveOrganisationReaderInterface::class);
+		$reader->method('activeOrganisationUuid')->willReturnCallback(
+			fn (): ?string => ($this->viewActor === null ? null : $this->viewContextOrganisation())
+		);
+		return $reader;
+	}
+
+	/**
+	 * Acting as an account for view calls: records the account in $viewActor while the call runs.
+	 *
+	 * @return ExampleSetActingAs
+	 */
+	private function viewActing(): ExampleSetActingAs {
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturnCallback(function (): ?IUser {
+			if ($this->viewActor === null) {
+				return null;
+			}
+
+			$user = $this->createMock(IUser::class);
+			$user->method('getUID')->willReturn($this->viewActor);
+			return $user;
+		});
+		$session->method('setVolatileActiveUser')->willReturnCallback(function (?IUser $user): void {
+			$this->viewActor = $user?->getUID();
+		});
+		$users = $this->createMock(IUserManager::class);
+		$users->method('get')->willReturnCallback(function (string $uid): ?IUser {
+			$user = $this->createMock(IUser::class);
+			$user->method('getUID')->willReturn($uid);
+			return $user;
+		});
+
+		return new ExampleSetActingAs(userSession: $session, userManager: $users, cli: $this->viewsActAsOwner);
+	}
+
+	/**
 	 * A view mapper over $savedViews.
 	 *
 	 * @return ViewMapper
@@ -694,10 +800,12 @@ abstract class ExampleSetTestCase extends TestCase {
 			fn ($id): View => ($this->savedViews[(string) $id] ?? throw new DoesNotExistException('no view '.$id))
 		);
 		$mapper->method('delete')->willReturnCallback(function (View $view): View {
+			$this->guardViewOrganisation(view: $view);
 			unset($this->savedViews[(string) $view->getUuid()]);
 			return $view;
 		});
 		$mapper->method('update')->willReturnCallback(function (View $view): View {
+			$this->guardViewOrganisation(view: $view);
 			$this->savedViews = array_filter($this->savedViews, static fn (View $held): bool => $held !== $view);
 			$this->savedViews[(string) $view->getUuid()] = $view;
 			return $view;
@@ -1586,12 +1694,17 @@ abstract class ExampleSetTestCase extends TestCase {
 			throw new DoesNotExistException('no such organisation');
 		});
 		$mapper->method('findByUuid')->willReturnCallback(fn (string $uuid): Organisation => ($this->organisations[$uuid] ?? throw new DoesNotExistException('gone')));
+
 		$mapper->method('insert')->willReturnCallback(function (Organisation $organisation): Organisation {
 			$organisation->setUuid('org-'.(count($this->organisations) + 1));
 			$this->organisations[(string) $organisation->getUuid()] = $organisation;
 			return $organisation;
 		});
 		$mapper->method('delete')->willReturnCallback(function (Organisation $organisation): Organisation {
+			if ($this->organisationDeleteFails === true) {
+				throw new \RuntimeException('organisation table locked');
+			}
+
 			unset($this->organisations[(string) $organisation->getUuid()]);
 			return $organisation;
 		});

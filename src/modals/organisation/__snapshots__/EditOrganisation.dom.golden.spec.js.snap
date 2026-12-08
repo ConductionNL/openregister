@@ -88,7 +88,7 @@ exports[`EditOrganisation markup renders a stored organisation 1`] = `
                 <div class="form-editor">
                   <x-nctextfield disabled="false" label="Storage quota (MB)" type="number" placeholder="0 = unlimited" modelvalue="3" data-on="onUpdate:modelValue"></x-nctextfield>
                   <x-nctextfield disabled="false" label="Bandwidth quota (MB/month)" type="number" placeholder="0 = unlimited" modelvalue="1" data-on="onUpdate:modelValue"></x-nctextfield>
-                  <x-nctextfield disabled="false" label="API Request Quota (requests/day)" type="number" placeholder="0 = unlimited" modelvalue="7" data-on="onUpdate:modelValue"></x-nctextfield>
+                  <x-nctextfield disabled="false" label="API request quota (requests/day)" type="number" placeholder="0 = unlimited" modelvalue="7" data-on="onUpdate:modelValue"></x-nctextfield>
                   <x-nctextfield disabled="false" label="User quota" type="number" placeholder="0 = unlimited" modelvalue="8" data-on="onUpdate:modelValue"></x-nctextfield>
                   <x-nctextfield disabled="false" label="Group quota" type="number" placeholder="0 = unlimited" modelvalue="9" data-on="onUpdate:modelValue"></x-nctextfield>
                 </div>
@@ -289,7 +289,7 @@ exports[`EditOrganisation markup renders an error 1`] = `
                 <div class="form-editor">
                   <x-nctextfield disabled="false" label="Storage quota (MB)" type="number" placeholder="0 = unlimited" modelvalue="0" data-on="onUpdate:modelValue"></x-nctextfield>
                   <x-nctextfield disabled="false" label="Bandwidth quota (MB/month)" type="number" placeholder="0 = unlimited" modelvalue="0" data-on="onUpdate:modelValue"></x-nctextfield>
-                  <x-nctextfield disabled="false" label="API Request Quota (requests/day)" type="number" placeholder="0 = unlimited" modelvalue="0" data-on="onUpdate:modelValue"></x-nctextfield>
+                  <x-nctextfield disabled="false" label="API request quota (requests/day)" type="number" placeholder="0 = unlimited" modelvalue="0" data-on="onUpdate:modelValue"></x-nctextfield>
                   <x-nctextfield disabled="false" label="User quota" type="number" placeholder="0 = unlimited" modelvalue="0" data-on="onUpdate:modelValue"></x-nctextfield>
                   <x-nctextfield disabled="false" label="Group quota" type="number" placeholder="0 = unlimited" modelvalue="0" data-on="onUpdate:modelValue"></x-nctextfield>
                 </div>
@@ -473,7 +473,7 @@ exports[`EditOrganisation markup renders create another 1`] = `
                 <div class="form-editor">
                   <x-nctextfield disabled="false" label="Storage quota (MB)" type="number" placeholder="0 = unlimited" modelvalue="0" data-on="onUpdate:modelValue"></x-nctextfield>
                   <x-nctextfield disabled="false" label="Bandwidth quota (MB/month)" type="number" placeholder="0 = unlimited" modelvalue="0" data-on="onUpdate:modelValue"></x-nctextfield>
-                  <x-nctextfield disabled="false" label="API Request Quota (requests/day)" type="number" placeholder="0 = unlimited" modelvalue="0" data-on="onUpdate:modelValue"></x-nctextfield>
+                  <x-nctextfield disabled="false" label="API request quota (requests/day)" type="number" placeholder="0 = unlimited" modelvalue="0" data-on="onUpdate:modelValue"></x-nctextfield>
                   <x-nctextfield disabled="false" label="User quota" type="number" placeholder="0 = unlimited" modelvalue="0" data-on="onUpdate:modelValue"></x-nctextfield>
                   <x-nctextfield disabled="false" label="Group quota" type="number" placeholder="0 = unlimited" modelvalue="0" data-on="onUpdate:modelValue"></x-nctextfield>
                 </div>
@@ -654,7 +654,7 @@ exports[`EditOrganisation markup renders loading 1`] = `
                 <div class="form-editor">
                   <x-nctextfield disabled="true" label="Storage quota (MB)" type="number" placeholder="0 = unlimited" modelvalue="3" data-on="onUpdate:modelValue"></x-nctextfield>
                   <x-nctextfield disabled="true" label="Bandwidth quota (MB/month)" type="number" placeholder="0 = unlimited" modelvalue="1" data-on="onUpdate:modelValue"></x-nctextfield>
-                  <x-nctextfield disabled="true" label="API Request Quota (requests/day)" type="number" placeholder="0 = unlimited" modelvalue="7" data-on="onUpdate:modelValue"></x-nctextfield>
+                  <x-nctextfield disabled="true" label="API request quota (requests/day)" type="number" placeholder="0 = unlimited" modelvalue="7" data-on="onUpdate:modelValue"></x-nctextfield>
                   <x-nctextfield disabled="true" label="User quota" type="number" placeholder="0 = unlimited" modelvalue="8" data-on="onUpdate:modelValue"></x-nctextfield>
                   <x-nctextfield disabled="true" label="Group quota" type="number" placeholder="0 = unlimited" modelvalue="9" data-on="onUpdate:modelValue"></x-nctextfield>
                 </div>
@@ -852,7 +852,7 @@ exports[`EditOrganisation markup renders loading groups 1`] = `
                 <div class="form-editor">
                   <x-nctextfield disabled="false" label="Storage quota (MB)" type="number" placeholder="0 = unlimited" modelvalue="3" data-on="onUpdate:modelValue"></x-nctextfield>
                   <x-nctextfield disabled="false" label="Bandwidth quota (MB/month)" type="number" placeholder="0 = unlimited" modelvalue="1" data-on="onUpdate:modelValue"></x-nctextfield>
-                  <x-nctextfield disabled="false" label="API Request Quota (requests/day)" type="number" placeholder="0 = unlimited" modelvalue="7" data-on="onUpdate:modelValue"></x-nctextfield>
+                  <x-nctextfield disabled="false" label="API request quota (requests/day)" type="number" placeholder="0 = unlimited" modelvalue="7" data-on="onUpdate:modelValue"></x-nctextfield>
                   <x-nctextfield disabled="false" label="User quota" type="number" placeholder="0 = unlimited" modelvalue="8" data-on="onUpdate:modelValue"></x-nctextfield>
                   <x-nctextfield disabled="false" label="Group quota" type="number" placeholder="0 = unlimited" modelvalue="9" data-on="onUpdate:modelValue"></x-nctextfield>
                 </div>
@@ -972,7 +972,7 @@ exports[`EditOrganisation markup renders loading users 1`] = `
                 <div class="form-editor">
                   <x-nctextfield disabled="false" label="Storage quota (MB)" type="number" placeholder="0 = unlimited" modelvalue="3" data-on="onUpdate:modelValue"></x-nctextfield>
                   <x-nctextfield disabled="false" label="Bandwidth quota (MB/month)" type="number" placeholder="0 = unlimited" modelvalue="1" data-on="onUpdate:modelValue"></x-nctextfield>
-                  <x-nctextfield disabled="false" label="API Request Quota (requests/day)" type="number" placeholder="0 = unlimited" modelvalue="7" data-on="onUpdate:modelValue"></x-nctextfield>
+                  <x-nctextfield disabled="false" label="API request quota (requests/day)" type="number" placeholder="0 = unlimited" modelvalue="7" data-on="onUpdate:modelValue"></x-nctextfield>
                   <x-nctextfield disabled="false" label="User quota" type="number" placeholder="0 = unlimited" modelvalue="8" data-on="onUpdate:modelValue"></x-nctextfield>
                   <x-nctextfield disabled="false" label="Group quota" type="number" placeholder="0 = unlimited" modelvalue="9" data-on="onUpdate:modelValue"></x-nctextfield>
                 </div>
@@ -1148,7 +1148,7 @@ exports[`EditOrganisation markup renders no members 1`] = `
                 <div class="form-editor">
                   <x-nctextfield disabled="false" label="Storage quota (MB)" type="number" placeholder="0 = unlimited" modelvalue="0" data-on="onUpdate:modelValue"></x-nctextfield>
                   <x-nctextfield disabled="false" label="Bandwidth quota (MB/month)" type="number" placeholder="0 = unlimited" modelvalue="0" data-on="onUpdate:modelValue"></x-nctextfield>
-                  <x-nctextfield disabled="false" label="API Request Quota (requests/day)" type="number" placeholder="0 = unlimited" modelvalue="0" data-on="onUpdate:modelValue"></x-nctextfield>
+                  <x-nctextfield disabled="false" label="API request quota (requests/day)" type="number" placeholder="0 = unlimited" modelvalue="0" data-on="onUpdate:modelValue"></x-nctextfield>
                   <x-nctextfield disabled="false" label="User quota" type="number" placeholder="0 = unlimited" modelvalue="0" data-on="onUpdate:modelValue"></x-nctextfield>
                   <x-nctextfield disabled="false" label="Group quota" type="number" placeholder="0 = unlimited" modelvalue="0" data-on="onUpdate:modelValue"></x-nctextfield>
                 </div>
@@ -1330,7 +1330,7 @@ exports[`EditOrganisation markup renders removing a user 1`] = `
                 <div class="form-editor">
                   <x-nctextfield disabled="false" label="Storage quota (MB)" type="number" placeholder="0 = unlimited" modelvalue="3" data-on="onUpdate:modelValue"></x-nctextfield>
                   <x-nctextfield disabled="false" label="Bandwidth quota (MB/month)" type="number" placeholder="0 = unlimited" modelvalue="1" data-on="onUpdate:modelValue"></x-nctextfield>
-                  <x-nctextfield disabled="false" label="API Request Quota (requests/day)" type="number" placeholder="0 = unlimited" modelvalue="7" data-on="onUpdate:modelValue"></x-nctextfield>
+                  <x-nctextfield disabled="false" label="API request quota (requests/day)" type="number" placeholder="0 = unlimited" modelvalue="7" data-on="onUpdate:modelValue"></x-nctextfield>
                   <x-nctextfield disabled="false" label="User quota" type="number" placeholder="0 = unlimited" modelvalue="8" data-on="onUpdate:modelValue"></x-nctextfield>
                   <x-nctextfield disabled="false" label="Group quota" type="number" placeholder="0 = unlimited" modelvalue="9" data-on="onUpdate:modelValue"></x-nctextfield>
                 </div>
@@ -1571,7 +1571,7 @@ exports[`EditOrganisation markup renders the empty create form 1`] = `
                 <div class="form-editor">
                   <x-nctextfield disabled="false" label="Storage quota (MB)" type="number" placeholder="0 = unlimited" modelvalue="0" data-on="onUpdate:modelValue"></x-nctextfield>
                   <x-nctextfield disabled="false" label="Bandwidth quota (MB/month)" type="number" placeholder="0 = unlimited" modelvalue="0" data-on="onUpdate:modelValue"></x-nctextfield>
-                  <x-nctextfield disabled="false" label="API Request Quota (requests/day)" type="number" placeholder="0 = unlimited" modelvalue="0" data-on="onUpdate:modelValue"></x-nctextfield>
+                  <x-nctextfield disabled="false" label="API request quota (requests/day)" type="number" placeholder="0 = unlimited" modelvalue="0" data-on="onUpdate:modelValue"></x-nctextfield>
                   <x-nctextfield disabled="false" label="User quota" type="number" placeholder="0 = unlimited" modelvalue="0" data-on="onUpdate:modelValue"></x-nctextfield>
                   <x-nctextfield disabled="false" label="Group quota" type="number" placeholder="0 = unlimited" modelvalue="0" data-on="onUpdate:modelValue"></x-nctextfield>
                 </div>

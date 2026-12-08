@@ -52,10 +52,13 @@ test.describe.serial('api client libraries: identification and deprecation', () 
 	})
 
 	test('the caller record names the client and its version', async () => {
+		// The record lists at most 500 rows, busiest first; on a busy instance a
+		// row with one call falls off the end, so read the window of this call.
+		const since = new Date(Date.now() - 60_000).toISOString()
 		const call = await library.get(`${API}/capabilities`)
 		expect(call.status()).toBe(200)
 
-		const record = await admin.get(`${API}/callers`)
+		const record = await admin.get(`${API}/callers`, { params: { from: since } })
 		expect(record.status(), 'an administrator reads the caller record').toBe(200)
 		const rows = (await record.json()).callers as Array<Record<string, unknown>>
 		const row = rows.find((candidate) => candidate.client === CLIENT)

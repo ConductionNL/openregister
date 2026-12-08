@@ -17,7 +17,6 @@
 		"https://example.com/webhook": "Example or placeholder value shown inside an input (URL, key prefix, header or YAML sample); not prose, identical in every bundle. Candidate for unwrapping from t() (CLAUDE.md), kept until that commit lands.",
 		"myapp": "Example or placeholder value shown inside an input (URL, key prefix, header or YAML sample); not prose, identical in every bundle. Candidate for unwrapping from t() (CLAUDE.md), kept until that commit lands.",
 		"objectType: object\naction: created": "Example or placeholder value shown inside an input (URL, key prefix, header or YAML sample); not prose, identical in every bundle. Candidate for unwrapping from t() (CLAUDE.md), kept until that commit lands.",
-		"objectType: object\\naction: created": "Example or placeholder value shown inside an input (URL, key prefix, header or YAML sample); not prose, identical in every bundle. Candidate for unwrapping from t() (CLAUDE.md), kept until that commit lands.",
 		"OpenCorporates": "Product or service name; never translated in Polish.",
 		"OpenDocument (.ods)": "File-format name with its extension; product names, unchanged in every locale.",
 		"OpenRegister": "Product or service name; never translated in Polish.",
@@ -32,7 +31,6 @@
 		"UUID:": "Technical acronym or identifier used as-is in Polish technical writing (as in the reviewed cs/sk/hr bundles).",
 		"Webhook": "Technical acronym or identifier used as-is in Polish technical writing (as in the reviewed cs/sk/hr bundles).",
 		"X-Custom-Header: value\nAuthorization: Bearer token": "Example or placeholder value shown inside an input (URL, key prefix, header or YAML sample); not prose, identical in every bundle. Candidate for unwrapping from t() (CLAUDE.md), kept until that commit lands.",
-		"X-Custom-Header: value\\nAuthorization: Bearer token": "Example or placeholder value shown inside an input (URL, key prefix, header or YAML sample); not prose, identical in every bundle. Candidate for unwrapping from t() (CLAUDE.md), kept until that commit lands.",
 		"{property} - {other}": "Placeholders and a separator only; nothing to translate.",
 		"Diagram": "`Diagram` is the Polish word (diagram, -u), spelled the same.",
 		"folder": "`folder` is the Polish word for a file folder (folder, -u), standard in Polish UIs.",
@@ -57,6 +55,8 @@
 		"This has two possible causes and they are not equally serious: the entry was altered after it was written, or it was sealed before the seal lock existed and chained onto the wrong predecessor. Read the entry before deciding. Repair is a deliberate operator action. It rewrites stored hashes, which is exactly the event this chain exists to make visible, so it is only available as a command:": "EM-DASH: the English source lost its em-dash in #13389 (Ruben: no em-dashes in UI text); this value still mirrored it. Replaced with the colon, comma or full stop the English now uses; wording unchanged. or-x12 6 Dec 2026.",
 		"Every audit entry carries a hash. That says the sweeper is keeping up. It does not by itself prove the stored hashes still agree with their rows. Verify the chain to establish that.": "EM-DASH: the English source lost its em-dash in #13389 (Ruben: no em-dashes in UI text); this value still mirrored it. Replaced with the colon, comma or full stop the English now uses; wording unchanged. or-x12 6 Dec 2026.",
 		"On by default. Oversight checks contributed by apps can stop a running flow. Turning this off applies to every flow that has not chosen for itself.": "EM-DASH: the English source lost its em-dash in #13389 (Ruben: no em-dashes in UI text); this value still mirrored it. Replaced with the colon, comma or full stop the English now uses; wording unchanged. or-x12 6 Dec 2026.",
-		"Realtime push not available: the notify_push app is not installed": "EM-DASH: the English source lost its em-dash in #13389 (Ruben: no em-dashes in UI text); this value still mirrored it. Replaced with the colon, comma or full stop the English now uses; wording unchanged. or-x12 6 Dec 2026."
+		"Realtime push not available: the notify_push app is not installed": "EM-DASH: the English source lost its em-dash in #13389 (Ruben: no em-dashes in UI text); this value still mirrored it. Replaced with the colon, comma or full stop the English now uses; wording unchanged. or-x12 6 Dec 2026.",
+		"An error occurred while deleting the object": "CASING — capitalised common noun ('usuwania Obiektu'); Polish UI text is sentence case.",
+		"Delete objects": "CASING — Title Case leftover ('Usuń Obiekty'); Polish UI text is sentence case."
 	}
 }

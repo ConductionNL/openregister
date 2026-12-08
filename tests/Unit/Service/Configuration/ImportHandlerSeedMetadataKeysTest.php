@@ -123,6 +123,9 @@ class ImportHandlerSeedMetadataKeysTest extends TestCase {
 	/** @var array<int, ObjectEntity> Every entity handed to the routing mapper's insert(). */
 	private array $inserted = [];
 
+	/** @var list<array{slug: string, uuid: string}> Extra prefix matches the table reports beside the inserted rows. */
+	private array $extraPrefixMatches = [];
+
 	/**
 	 * The measured defect: neither key is declared, so neither may reach the
 	 * data, while the metadata still carries the seed's values.
@@ -267,6 +270,58 @@ class ImportHandlerSeedMetadataKeysTest extends TestCase {
 	}//end testAUuidLessSeedStoredUnderASuffixedSlugIsNotCopiedAgain()
 
 	/**
+	 * A row under the same prefix whose tail is not a suffix stamp is somebody else's object:
+	 * the seed is stored again under its own suffixed slug, and the other row is left alone.
+	 */
+	public function testAPrefixMatchThatIsNoSuffixStampIsNotTakenForTheSeed(): void {
+		$schema = $this->makeSchema(['naam' => ['type' => 'string'], 'title' => ['type' => 'string']]);
+		$schema->setConfiguration(['objectSlugField' => 'naam', 'objectSlugSuffix' => true]);
+		$this->onlyHeldSlug = 'de-linde';
+		$this->extraPrefixMatches = [['slug' => 'de-linde-archief', 'uuid' => 'archief-uuid']];
+
+		$lookups = [];
+		$this->importSeed($schema, $lookups, ['other-uuid'], ['title' => 'School De Linde', 'naam' => 'De Linde']);
+
+		$this->assertCount(1, $this->inserted, 'the seed is stored, not matched to de-linde-archief');
+		$this->assertMatchesRegularExpression('/^de-linde-\d{14}$/', (string)$this->inserted[0]->getSlug());
+		$this->assertNotContains('archief-uuid', $lookups, 'the non-suffix row is never fetched');
+	}//end testAPrefixMatchThatIsNoSuffixStampIsNotTakenForTheSeed()
+
+	/**
+	 * A suffixed slug whose row is gone by the time it is fetched is skipped, and the next match is still tried:
+	 * the second import finds the seed's own suffixed copy behind the gone row and stores nothing new.
+	 */
+	public function testASuffixedMatchThatIsGoneIsSkipped(): void {
+		$schema = $this->makeSchema(['naam' => ['type' => 'string'], 'title' => ['type' => 'string']]);
+		$schema->setConfiguration(['objectSlugField' => 'naam', 'objectSlugSuffix' => true]);
+		$this->onlyHeldSlug = 'de-linde';
+		$this->extraPrefixMatches = [['slug' => 'de-linde-20261101120000', 'uuid' => 'verwijderd-uuid']];
+
+		$lookups = [];
+		$this->importSeed($schema, $lookups, ['other-uuid'], ['title' => 'School De Linde', 'naam' => 'De Linde'], 2);
+
+		$this->assertContains('verwijderd-uuid', $lookups, 'the gone row is looked up');
+		$this->assertCount(1, $this->inserted, 'the second import finds the copy behind it');
+		$this->assertMatchesRegularExpression('/^de-linde-\d{14}$/', (string)$this->inserted[0]->getSlug());
+		$this->assertNotSame('de-linde-20261101120000', $this->inserted[0]->getSlug());
+	}//end testASuffixedMatchThatIsGoneIsSkipped()
+
+	/**
+	 * A uuid-less seed with an empty title and no slug source value has no candidate, so no suffixed variant is searched.
+	 */
+	public function testASeedWithoutASlugSourceSearchesNoSuffixedVariant(): void {
+		$schema = $this->makeSchema(['naam' => ['type' => 'string'], 'nummer' => ['type' => 'integer']]);
+		$schema->setConfiguration(['objectSlugField' => 'naam', 'objectSlugSuffix' => true]);
+		$this->extraPrefixMatches = [['slug' => '-20261101120000', 'uuid' => 'leeg-uuid']];
+
+		$lookups = [];
+		$this->importSeed($schema, $lookups, [], ['title' => '', 'nummer' => 4]);
+
+		$this->assertNotContains('leeg-uuid', $lookups);
+		$this->assertCount(1, $this->inserted);
+	}//end testASeedWithoutASlugSourceSearchesNoSuffixedVariant()
+
+	/**
 	 * Review finding r2save-f3: a uuid-less seed is looked up by the slug it was
 	 * stored under, so importing it twice yields one object.
 	 */
@@ -384,7 +439,7 @@ class ImportHandlerSeedMetadataKeysTest extends TestCase {
 					}
 				}
 
-				return $matches;
+				return array_merge($this->extraPrefixMatches, $matches);
 			}
 		);
 		$routing->method('insert')->willReturnCallback(

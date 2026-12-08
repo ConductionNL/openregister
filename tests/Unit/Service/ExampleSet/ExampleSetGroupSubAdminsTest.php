@@ -167,4 +167,64 @@ class ExampleSetGroupSubAdminsTest extends ExampleSetTestCase {
 		$this->assertSame(0, $this->accounts->userCreates);
 		$this->assertSame([], $this->accounts->subAdmins);
 	}//end testAnUnknownSubAdminRefusesTheSet()
+
+	/**
+	 * A membership or sub-admin the directory refuses is dropped with its reason, and nothing is added.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-group-may-name-its-sub-admins-from-the-cast
+	 */
+	public function testARefusedMembershipAndSubAdminAreDroppedWithTheirReason(): void {
+		$this->handlers(subAdmins: ['sanne']);
+		$this->accounts->refuseAdds = true;
+
+		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()));
+
+		$this->assertContains('membership cases-handlers / esra.demir: the group or the account is not there', $report['dropped']);
+		$this->assertContains('sub-admin cases-handlers / sanne.devries: the group or the account is not there', $report['dropped']);
+		$this->assertSame([], ($this->accounts->groups['cases-handlers'] ?? []));
+		$this->assertSame([], ($this->accounts->subAdmins['cases-handlers'] ?? []));
+		$this->assertNotSame('created', $report['memberships']['cases-handlers / esra.demir']);
+		$this->assertNotSame('created', $report['subAdmins']['cases-handlers / sanne.devries']);
+	}//end testARefusedMembershipAndSubAdminAreDroppedWithTheirReason()
+
+	/**
+	 * Sub-admins on a group that exists and the set did not create refuse the set.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/example-sets/spec.md
+	 */
+	public function testASubAdminOnAGroupTheSetDidNotCreateRefusesTheSet(): void {
+		$this->handlers(subAdmins: ['sanne']);
+		$this->accounts->groups['cases-handlers'] = ['someone'];
+
+		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()));
+
+		$this->assertContains(
+			needle: 'group "cases-handlers": it exists and this set did not create it, so the set may not name sub-admins of it',
+			haystack: $report['refusals']
+		);
+		$this->assertSame(expected: [], actual: $this->accounts->subAdmins);
+		$this->assertSame(expected: ['someone'], actual: $this->accounts->groups['cases-handlers']);
+	}//end testASubAdminOnAGroupTheSetDidNotCreateRefusesTheSet()
+
+	/**
+	 * Members are still added to a fragment group that exists before the set runs.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/example-sets/spec.md
+	 */
+	public function testMembersJoinAGroupThatExistedBeforeTheSet(): void {
+		$this->handlers(subAdmins: []);
+		$this->accounts->groups['cases-handlers'] = ['someone'];
+
+		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()));
+
+		$this->assertTrue(condition: $report['ok'], message: (string) json_encode($report));
+		$this->assertSame(expected: 'created', actual: $report['memberships']['cases-handlers / esra.demir']);
+		$this->assertContains(needle: 'esra.demir', haystack: $this->accounts->groups['cases-handlers']);
+	}//end testMembersJoinAGroupThatExistedBeforeTheSet()
 }//end class

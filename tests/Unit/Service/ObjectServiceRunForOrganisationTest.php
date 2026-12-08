@@ -29,6 +29,9 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use RuntimeException;
+use OCA\OpenRegister\Service\Object\Collaborators\ObjectCallerServices;
+use OCP\IGroupManager;
+use OCP\IUserManager;
 
 /**
  * runForOrganisation() refuses an unknown organisation, then runs the callable
@@ -71,7 +74,7 @@ class ObjectServiceRunForOrganisationTest extends TestCase {
 
 		$reflection = new ReflectionClass(ObjectService::class);
 		$this->service = $reflection->newInstanceWithoutConstructor();
-		foreach (['userSession' => $session, 'organisationService' => $organisations] as $name => $value) {
+		foreach (['caller' => new ObjectCallerServices(userSession: $session, userManager: $this->createMock(IUserManager::class), groupManager: $this->createMock(IGroupManager::class)), 'organisationService' => $organisations] as $name => $value) {
 			$property = $reflection->getProperty($name);
 			$property->setAccessible(true);
 			$property->setValue($this->service, $value);

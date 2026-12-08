@@ -93,7 +93,7 @@ final class SchemaSlugRename {
 	}//end __construct()
 
 	/**
-	 * Whether a plan asks for a slug rename.
+	 * Whether a plan asks for a slug rename. Delegates to {@see SchemaSlugRenamePlan::isSlugRename()}.
 	 *
 	 * @param array<int|string, mixed> $plan The transform chain.
 	 *
@@ -102,20 +102,11 @@ final class SchemaSlugRename {
 	 * @spec openspec/specs/schema-migration/spec.md#requirement-a-record-type-can-be-renamed-without-breaking-its-links
 	 */
 	public static function isSlugRename(array $plan): bool {
-		foreach ($plan as $step) {
-			if (is_array($step) === true && ($step['op'] ?? null) === self::OP) {
-				return true;
-			}
-		}
-
-		return false;
+		return SchemaSlugRenamePlan::isSlugRename(plan: $plan);
 	}//end isSlugRename()
 
 	/**
-	 * The problems with a slug rename plan; empty when it is valid.
-	 *
-	 * A slug rename runs alone: it changes the schema, not its objects, so it
-	 * does not combine with the per-object transforms.
+	 * The problems with a slug rename plan; empty when it is valid. Delegates to {@see SchemaSlugRenamePlan::problems()}.
 	 *
 	 * @param array<int|string, mixed> $plan The transform chain.
 	 *
@@ -124,22 +115,7 @@ final class SchemaSlugRename {
 	 * @spec openspec/specs/schema-migration/spec.md#requirement-a-record-type-can-be-renamed-without-breaking-its-links
 	 */
 	public static function problems(array $plan): array {
-		if (count($plan) !== 1) {
-			return ['A renameSchema transform must be the only transform in its plan.'];
-		}
-
-		$step = array_values($plan)[0];
-		$from = self::slugOf(value: ($step['from'] ?? null));
-		$to   = self::slugOf(value: ($step['to'] ?? null));
-		if ($from === '' || $to === '') {
-			return ['renameSchema transform #0 requires "from" and "to".'];
-		}
-
-		if ($from === $to) {
-			return ['renameSchema transform #0 renames a slug to itself.'];
-		}
-
-		return [];
+		return SchemaSlugRenamePlan::problems(plan: $plan);
 	}//end problems()
 
 	/**
@@ -364,14 +340,14 @@ final class SchemaSlugRename {
 	 * @throws InvalidArgumentException When the plan is invalid, `from` is not the current slug or `to` is taken.
 	 */
 	private function checkedRename(MigrationRequest $request): array {
-		$problems = self::problems(plan: $request->plan);
+		$problems = SchemaSlugRenamePlan::problems(plan: $request->plan);
 		if ($problems !== []) {
 			throw new InvalidArgumentException(implode(' ', $problems));
 		}
 
 		$step   = array_values($request->plan)[0];
-		$from   = self::slugOf(value: $step['from']);
-		$to     = self::slugOf(value: $step['to']);
+		$from   = SchemaSlugRenamePlan::slugOf(value: $step['from']);
+		$to     = SchemaSlugRenamePlan::slugOf(value: $step['to']);
 		$schema = $this->schemaMapper->find($request->schemaId);
 		if ($schema->getSlug() !== $from) {
 			throw new InvalidArgumentException(sprintf('renameSchema: "%s" is not the current slug of this schema.', $from));
@@ -493,21 +469,6 @@ final class SchemaSlugRename {
 
 		$node = $value;
 	}//end setAt()
-
-	/**
-	 * A slug from a plan value; '' when it is not a non-empty string.
-	 *
-	 * @param mixed $value The value.
-	 *
-	 * @return string The slug.
-	 */
-	private static function slugOf(mixed $value): string {
-		if (is_string($value) === false) {
-			return '';
-		}
-
-		return trim($value);
-	}//end slugOf()
 
 	/**
 	 * How many objects the renamed schema holds in its register; 0 when they cannot be counted.

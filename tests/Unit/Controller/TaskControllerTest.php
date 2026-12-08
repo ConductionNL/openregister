@@ -470,6 +470,22 @@ class TaskControllerTest extends TestCase {
 	}//end testAMandateRefusalIs422NamingVerbAndDelegate()
 
 	/**
+	 * A task on an object the creator cannot read is a 404 in the object endpoint's words, never a 201.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-may-only-be-created-on-an-object-its-creator-may-read
+	 */
+	public function testACreateOnAnUnreadableSubjectIs404(): void {
+		$this->tasks->method('create')->willThrowException(new \OCA\OpenRegister\Exception\TaskSubjectNotFoundException('Object not found'));
+
+		$response = $this->controller->create();
+
+		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
+		$this->assertSame(['error' => 'Object not found'], $response->getData());
+	}//end testACreateOnAnUnreadableSubjectIs404()
+
+	/**
 	 * GET /api/flow-tasks/{uuid}: an absent uuid reads exactly like an
 	 * invisible one.
 	 *

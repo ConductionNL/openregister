@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Notifications\Service;
 
 use OCA\OpenRegister\Db\EmailLink;
+use OCA\OpenRegister\Db\RfcMessageIdColumn;
 use OCA\OpenRegister\Db\EmailLinkMapperInterface;
 use OCA\OpenRegister\Service\MailTableQueries;
 use OCP\IDBConnection;
@@ -109,7 +110,7 @@ class EmailLinkMessageIdBackfill {
 				$messageId = null;
 			}
 
-			$found[(int) $row['id']] = EmailLink::storableMessageId(messageId: $messageId);
+			$found[(int) $row['id']] = RfcMessageIdColumn::storable(messageId: $messageId);
 		}
 
 		$recorded = 0;

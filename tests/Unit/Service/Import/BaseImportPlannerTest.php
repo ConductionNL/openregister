@@ -39,6 +39,7 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(BaseImportPlanner::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Import\AirtableBaseReader::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\BaseAttachments::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Import\BaseColumn::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Import\BaseHistoryTables::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Import\BaseImportFiles::class)]

@@ -63,6 +63,8 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetAccountsInstall
  * @uses \OCA\OpenRegister\Service\ObjectSource\SourcedObjectBinding
  * @uses \OCA\OpenRegister\Service\ObjectSource\VtodoScope
+ * @uses \OCA\OpenRegister\Db\Register
+ * @uses \OCA\OpenRegister\Db\Schema
  */
 class SeedProvidersConversionAndRegistrarDirectTest extends TestCase {
 

@@ -473,7 +473,17 @@ A fragment MAY declare `views`, each entry a `key` unique in the fragment and `d
 is written, a field outside that list, a view without a name, an owner that is not an account the set creates or adopts,
 and a `query`, `presentation` or `alert` that is not an object. Install SHALL write each view once through the view
 service, which validates its presentation and alert, SHALL record its uuid, and SHALL report a recorded view that is no
-longer there as missing. An OpenRegister that cannot write views SHALL refuse a fragment that declares them.
+longer there as missing. An OpenRegister that cannot write views SHALL refuse a fragment that declares them. Where the
+set may act as an account (occ or the daily refresh), it SHALL write, refresh and remove each view as its owner, so the
+view sits in the owner's active organisation as a view the owner saved would, not in the installing context's; a
+refresh SHALL write a view an earlier install left in another organisation again in the owner's, under the same uuid.
+
+#### Scenario: A seeded view is in its owner's organisation
+- **GIVEN** the Zuiddrecht set declares Pieter's view "Termijn deze week" and his active organisation is Gemeente
+  Zuiddrecht
+- **WHEN** the set is installed from occ, or refreshed after an install that stamped the view with the default
+  organisation
+- **THEN** the view SHALL belong to Gemeente Zuiddrecht under its uuid, and Pieter's views list SHALL hold it
 
 #### Scenario: A saved search with a count alert
 - **GIVEN** dossiq's fragment declares a public view owned by `{{cast:thomas.uid}}` with query `search: "Lindelaan"` and
@@ -894,7 +904,7 @@ the install SHALL keep a held object or row as before.
 
 ### Requirement: A group may name its sub-admins from the cast
 
-A cast group or a fragment group MAY declare `subAdmins`, a list of cast keys of people with an account. Install SHALL make each named account a Nextcloud sub-admin of that group when it is not one yet, SHALL NOT make it a member or an administrator, and SHALL record what it made. The proof SHALL name a recorded sub-admin right that is gone. Remove SHALL take away only the sub-admin rights the record holds, before it removes memberships and accounts. A key that is no cast person with an account SHALL refuse the set before anything is written.
+A cast group or a fragment group MAY declare `subAdmins`, a list of cast keys of people with an account. Install SHALL make each named account a Nextcloud sub-admin of that group when it is not one yet, SHALL NOT make it a member or an administrator, and SHALL record what it made. The proof SHALL name a recorded sub-admin right that is gone. Remove SHALL take away only the sub-admin rights the record holds, before it removes memberships and accounts. A key that is no cast person with an account SHALL refuse the set before anything is written. A group that exists and that the set did not create SHALL NOT get sub-admins from the set: naming any SHALL refuse the set before anything is written. Members MAY still be added to such a group.
 
 #### Scenario: A sub-admin is made, kept and taken away
 - **GIVEN** a fragment group with member Esra and sub-admin Sanne
@@ -905,6 +915,11 @@ A cast group or a fragment group MAY declare `subAdmins`, a list of cast keys of
 - **GIVEN** a group naming a sub-admin key that is not a cast person with an account
 - **WHEN** the set is checked
 - **THEN** the set SHALL be refused with that key named, and nothing SHALL be written
+
+#### Scenario: Sub-admins on a group the set did not make
+- **GIVEN** a group `cases-handlers` that exists before the set, and a fragment naming Sanne as its sub-admin
+- **WHEN** the set is installed
+- **THEN** the set SHALL be refused with the group named, and nobody SHALL be made sub-admin
 
 ### Requirement: OpenRegister's fragment may name the destruction-list register and schema
 
@@ -1030,10 +1045,18 @@ A fragment MAY declare `exportRuns`. Each row SHALL name an account the set crea
 
 An administrator MAY mark a set for a daily refresh with `--daily` on the install command, and SHALL be able to stop it with `--no-daily`. A background job SHALL, once a day, refresh every marked set that is installed, against that day, exactly as `--refresh` does. A marked set that is not installed SHALL be skipped and SHALL NOT be installed by the job. No set SHALL be marked by default.
 
+A refresh (`--refresh` and the daily job) SHALL rewrite the set's data only: it SHALL NOT create accounts, groups, memberships or sub-admin rights, so what an administrator removed after the install stays removed; the run SHALL report it as missing.
+
 #### Scenario: Today follows the view day
 - **GIVEN** an installed set with an object dated `{{date:0}}`, marked for the daily refresh
 - **WHEN** the job runs the next day
 - **THEN** the object SHALL carry the next day's date
+
+#### Scenario: A removed membership stays removed
+- **GIVEN** an installed set that added a cast person to a group, marked for the daily refresh
+- **AND** an administrator removed that person from the group
+- **WHEN** the job runs
+- **THEN** the person SHALL NOT be a member again, and the run SHALL name the membership as missing
 
 ### Requirement: A fragment flow may carry finished runs
 
@@ -1703,3 +1726,13 @@ A fragment's change MAY contain `{{accessLink:<key>.<field>}}` with the field `i
 - **GIVEN** a fragment declares Sanne's access link and a dossiq `caseShare` of type link, and a change that sets the share's `accessLinkId`, `accessLinkUuid` and `accessLinkUrl` from the link
 - **WHEN** the set is installed
 - **THEN** the Toegang card SHALL list "Link voor Sanne de Vries", and revoking it from the card SHALL revoke the minted link
+
+### Requirement: A date may be anchored to a quarter (REQ-EXS-026)
+
+`{{date:q<±n><±d>}}` and `{{datetime:q<±n><±d> HH:MM}}` SHALL fill the day `d` days after the first day of the quarter `n` quarters from the quarter the install day falls in (`n` and `d` each carry their sign), so a set can place rows in "the last full quarter" whatever day it is installed. A weekday pin (`@<mon..sun>`, REQ-EXS-019) SHALL apply after the quarter day. A quarter without a signed day SHALL be malformed, and refused as REQ-EXS-002 refuses every placeholder that does not resolve.
+
+#### Scenario: A row in the last full quarter
+@e2e exclude placeholder resolution has no UI; covered by tests/Unit/Service/ExampleSet/ExampleSetMomentBehaviourTest.php
+- **GIVEN** an install on 2026-10-13
+- **WHEN** a value is `{{date:q-1+14}}`
+- **THEN** it SHALL be `2026-07-15`

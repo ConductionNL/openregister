@@ -283,4 +283,27 @@ class McpResourcesServiceGoldenTest extends TestCase {
 
 		self::assertSame($cases, $seen);
 	}//end testRefusalMessages()
+
+	/**
+	 * The schemas URI lists every schema; an objects URI with an id reads that object.
+	 *
+	 * @return void
+	 */
+	public function testTheSchemaListAndOneObjectRead(): void {
+		$this->schemaMapper->method('findAll')->willReturn([$this->schema(7), $this->schema(8)]);
+		$this->schemaMapper->method('find')->willReturn($this->schema(9));
+		$object = new \OCA\OpenRegister\Db\ObjectEntity();
+		$object->setUuid('abc-1');
+		$object->setObject(['naam' => 'Melding']);
+		$this->objectService->expects($this->once())->method('find')->with('abc-1')->willReturn($object);
+
+		self::assertSame(
+			json_encode([$this->schema(7)->jsonSerialize(), $this->schema(8)->jsonSerialize()], JSON_PRETTY_PRINT),
+			$this->service->readResource(uri: 'openregister://schemas')['contents'][0]['text']
+		);
+
+		$read = json_decode($this->service->readResource(uri: 'openregister://objects/4/9/abc-1')['contents'][0]['text'], true);
+		self::assertSame('Melding', $read['naam']);
+		self::assertSame('abc-1', $read['@self']['id'] ?? $read['id']);
+	}//end testTheSchemaListAndOneObjectRead()
 }//end class

@@ -62,6 +62,8 @@ final class ReportMetricExpressionTest extends TestCase {
 			'brackets'             => ['(1 + 2) * 3', 9.0],
 			'negation'             => ['-SUM(doorlooptijd) + 1000', 160.0],
 			'self metadata field'  => ['COUNT(@self.owner = "admin")', 0.0],
+			'subtraction'          => ['SUM(doorlooptijd) - COUNT(*) - 40', 600.0],
+			'trailing whitespace'  => ["COUNT(*) \t\n ", 200.0],
 		];
 	}//end expressions()
 
@@ -136,4 +138,34 @@ final class ReportMetricExpressionTest extends TestCase {
 
 		ReportMetricLevel::thresholds([['min' => 90]]);
 	}//end testAThresholdWithoutLevelIsRefused()
+
+	/**
+	 * @return array<string, array{0: string, 1: string}>
+	 */
+	public static function refusalMessages(): array {
+		return [
+			'operator at the end'   => ['COUNT(*) +', 'The metric expression ends where a value was expected'],
+			'empty'                 => ['  ', 'The metric expression is empty'],
+			'aggregate no field'    => ['SUM()', 'SUM needs a field'],
+			'count of a number'     => ['COUNT(5)', 'COUNT needs a field'],
+			'datediff of a number'  => ['DATEDIFF(@self.updated, 5)', 'DATEDIFF needs two date fields'],
+		];
+	}//end refusalMessages()
+
+	#[DataProvider('refusalMessages')]
+	public function testARefusalSaysWhatIsMissing(string $expression, string $message): void {
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage($message);
+
+		new ReportMetricExpression($expression);
+	}//end testARefusalSaysWhatIsMissing()
+
+	public function testAnAggregationWithoutAValueLeavesTheWholeExpressionWithoutOne(): void {
+		$noAverage = static fn (string $metric): ?int => ($metric === 'avg' ? null : 10);
+
+		$this->assertNull((new ReportMetricExpression('AVG(doorlooptijd)'))->evaluate($noAverage));
+		$this->assertNull((new ReportMetricExpression('COUNT(*) + AVG(doorlooptijd)'))->evaluate($noAverage));
+		$this->assertNull((new ReportMetricExpression('AVG(doorlooptijd) * 2'))->evaluate($noAverage));
+		$this->assertSame(20.0, (new ReportMetricExpression('COUNT(*) * 2'))->evaluate($noAverage));
+	}//end testAnAggregationWithoutAValueLeavesTheWholeExpressionWithoutOne()
 }//end class

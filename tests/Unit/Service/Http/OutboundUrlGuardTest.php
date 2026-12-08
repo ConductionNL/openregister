@@ -74,6 +74,7 @@ class OutboundUrlGuardTest extends TestCase {
 			'carrier-grade nat' => ['http://100.64.0.1/', 'resolves to a blocked IP range (reserved)'],
 			'ftp scheme' => ['ftp://feed.example/', 'must use http or https scheme; got "ftp"'],
 			'no host' => ['http:///path', 'is not parseable'],
+			'scheme without a host' => ['http:/internal/path', 'is missing a host'],
 			'unresolvable' => ['https://nowhere.invalid/', 'host could not be resolved'],
 		];
 	}
@@ -121,5 +122,34 @@ class OutboundUrlGuardTest extends TestCase {
 		$this->assertSame('IPv4-mapped RFC-1918', $guard->blockedIpv6Reason('::ffff:172.16.0.1'));
 		$this->assertNull($guard->blockedIpv6Reason('2606:4700::1111'));
 		$this->assertNull($guard->blockedIpv6Reason('not-an-address'));
+	}
+
+	public function testCheckedAddressesReturnsEveryAddressItChecked(): void {
+		$guard = $this->guard(['feed.example' => ['93.184.216.34', '2606:2800:220:1::1']]);
+
+		$this->assertSame(['93.184.216.34', '2606:2800:220:1::1'], $guard->checkedAddresses('https://feed.example/x'));
+		$this->assertSame(['93.184.216.34'], $guard->checkedAddresses('http://93.184.216.34/x'));
+		$this->assertSame([], $guard->checkedAddresses('http://127.0.0.1:8000/hook', true));
+	}
+
+	public function testCheckedAddressesRefusesLikeAssertSafe(): void {
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('resolves to a blocked IP range (RFC-1918)');
+		$this->guard(['mixed.example' => ['93.184.216.34', '10.0.0.5']])->checkedAddresses('https://mixed.example/');
+	}
+
+	public function testPinnedResolveEntries(): void {
+		$guard = $this->guard();
+
+		$this->assertSame(
+			['feed.example:8443:93.184.216.34,[2606:2800:220:1::1]'],
+			$guard->pinnedResolve('https://Feed.Example:8443/x', ['93.184.216.34', '2606:2800:220:1::1'])
+		);
+		$this->assertSame(['feed.example:443:93.184.216.34'], $guard->pinnedResolve('https://feed.example/x', ['93.184.216.34']));
+		$this->assertSame(['feed.example:80:93.184.216.34'], $guard->pinnedResolve('http://feed.example/x', ['93.184.216.34']));
+		// An IP-literal host needs no pin; no checked addresses pin nothing.
+		$this->assertSame([], $guard->pinnedResolve('http://93.184.216.34/x', ['93.184.216.34']));
+		$this->assertSame([], $guard->pinnedResolve('http://[2606:2800:220:1::1]/x', ['2606:2800:220:1::1']));
+		$this->assertSame([], $guard->pinnedResolve('http://feed.example/x', []));
 	}
 }
