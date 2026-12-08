@@ -149,4 +149,5 @@ Infrastructure for multi-tenancy and app interoperability.
 - [Deep Link Registry](deep-link-registry.md) — Boot-time URL routing from consuming Nextcloud apps
 - [Schema-Scoped Reference Providers](schema-scoped-reference-providers.md) — Reusable base classes letting a consuming app expose one schema as its own Smart Picker entry
 - [Workflow progress](flow-progress.md): how the work in one workflow is going, per step
+- [Decision tables in DMN](decision-tables-dmn.md): export a decision table as a DMN 1.3 file and import one
 - [Delegating a task, and a stand-in during an absence](task-delegation-and-substitution.md): the mandate check and the audit

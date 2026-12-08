@@ -189,15 +189,12 @@ final class D12InterfaceBindingsTest extends TestCase {
 	/**
 	 * Outside files still allowed to name the class, and why.
 	 *
-	 * UniqueConstraintEvaluator: its caller is Db code that constructs the
-	 * class with `new` (the schema entity is not container-built); it is left
-	 * as it is.
+	 * None: `Db/Schema.php` constructed UniqueConstraintEvaluator for
+	 * `getUpsertKeys()`, which is removed (functional-areas-depend-in-one-direction 2.1).
 	 *
 	 * @var array<class-string, list<string>>
 	 */
-	private const KEPT_CALLERS = [
-		UniqueConstraintEvaluator::class => ['Db/Schema.php'],
-	];
+	private const KEPT_CALLERS = [];
 
 	/**
 	 * The class, its interface and its registrar, one case per class.

@@ -92,7 +92,7 @@ class ObjectVectorizationStrategyMetadataTest extends TestCase {
 	public function testFetchUsesTheDefaultBatchSizeAndDatabaseSource(): void {
 		$rows = [['id' => 1], ['id' => 2]];
 		$this->objects->expects($this->once())->method('searchObjects')
-			->with(['_limit' => 25, '_offset' => 0, '_source' => 'database'], false, false, $this->equalTo(new SearchOptions(viewScopeRequired: true)))
+			->with(['_limit' => 25, '_offset' => 0, '_source' => 'database'], false, false, $this->equalTo(new SearchOptions(viewScopeRequired: false)))
 			->willReturn($rows);
 
 		$this->assertSame($rows, $this->strategy->fetchEntities([]));
