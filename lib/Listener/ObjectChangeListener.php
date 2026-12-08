@@ -4,6 +4,8 @@
  * OpenRegister Object Change Listener
  *
  * Listens for object creation and update events to queue asynchronous text extraction.
+ * In background mode the objects are deferred in chunks (ObjectTextExtractionChunkJob),
+ * never one job per object (openregister#4241).
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -29,6 +31,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Kernel\Contracts\AppSettingsInterface;
+use OCA\OpenRegister\Kernel\Contracts\ObjectExtractionDeferralInterface;
 use OCA\OpenRegister\Kernel\Contracts\TextExtractionServiceInterface;
 use OCP\BackgroundJob\IJobList;
 use OCP\EventDispatcher\Event;
@@ -40,7 +43,12 @@ use Psr\Log\LoggerInterface;
  *
  * Listens for object creation and update events to queue asynchronous text extraction.
  * Instead of processing objects synchronously (which would block user requests),
- * this listener queues a background job for each object that needs processing.
+ * this listener hands each object to ObjectExtractionDeferralInterface, which collects
+ * the objects of one process (single saves, a flow writing item by item, a bulk
+ * save with events) and queues one ObjectTextExtractionChunkJob per chunk. The
+ * chunk size is the app config `textExtractionChunkSize` (default 100). With the
+ * deferral kill switch `listenerDeferral` set to `inline` the listener queues one
+ * ObjectTextExtractionJob per object, as before.
  *
  * @category Listener
  * @package  OCA\OpenRegister\Listener
@@ -80,6 +88,7 @@ class ObjectChangeListener implements IEventListener {
 	 * @param AppSettingsInterface $settingsService Settings service
 	 * @param IJobList $jobList Job list for queuing background jobs
 	 * @param LoggerInterface $logger Logger
+	 * @param ObjectExtractionDeferralInterface $deferral Buffers object ids into chunk jobs
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md
 	 */
@@ -88,6 +97,7 @@ class ObjectChangeListener implements IEventListener {
 		private readonly AppSettingsInterface $settingsService,
 		private readonly IJobList $jobList,
 		private readonly LoggerInterface $logger,
+		private readonly ObjectExtractionDeferralInterface $deferral,
 	) {
 	}//end __construct()
 
@@ -243,13 +253,18 @@ class ObjectChangeListener implements IEventListener {
 	}//end processImmediateExtraction()
 
 	/**
-	 * Queue background job for extraction
+	 * Queue the object for background extraction.
+	 *
+	 * Deferral on (the default): the object id goes into the deferral buffer
+	 * and reaches the job list in a chunk job of at most the configured chunk
+	 * size. Kill switch `listenerDeferral=inline`: one ObjectTextExtractionJob
+	 * for this object, the behaviour before chunking.
 	 *
 	 * @param ObjectExtractionRun $run The object ID to extract and its UUID for logging.
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/event-driven-architecture/spec.md
+	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-object-text-extraction-in-background-mode-is-deferred-in-chunks
 	 */
 	private function processBackgroundExtraction(ObjectExtractionRun $run): void {
 		$this->logger->info(
@@ -258,7 +273,7 @@ class ObjectChangeListener implements IEventListener {
 		);
 
 		try {
-			$this->jobList->add(job: ProcessesJobHandlesInterface::OBJECT_TEXT_EXTRACTION, argument: ['object_id' => $run->objectId]);
+			$this->enqueue(objectId: $run->objectId);
 			$this->logger->debug(
 				message: '[ObjectChangeListener] Background extraction job queued',
 				context: self::context(line: __LINE__, fields: ['object_id' => $run->objectId])
@@ -300,8 +315,29 @@ class ObjectChangeListener implements IEventListener {
 			context: self::context(line: __LINE__, fields: ['object_id' => $run->objectId, 'extraction_mode' => $run->mode])
 		);
 
-		$this->jobList->add(job: ProcessesJobHandlesInterface::OBJECT_TEXT_EXTRACTION, argument: ['object_id' => $run->objectId]);
+		$this->enqueue(objectId: $run->objectId);
 	}//end processUnknownMode()
+
+	/**
+	 * Hand the object to the deferral buffer, or under the kill switch queue
+	 * one ObjectTextExtractionJob for it.
+	 *
+	 * An object saved twice before its chunk is flushed is queued once.
+	 *
+	 * @param int $objectId Object ID to extract.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-object-text-extraction-in-background-mode-is-deferred-in-chunks
+	 */
+	private function enqueue(int $objectId): void {
+		if ($this->deferral->isDeferralEnabled() === true) {
+			$this->deferral->deferObjectExtraction(objectId: $objectId);
+			return;
+		}
+
+		$this->jobList->add(job: ProcessesJobHandlesInterface::OBJECT_TEXT_EXTRACTION, argument: ['object_id' => $objectId]);
+	}//end enqueue()
 
 	/**
 	 * A log context: this file, the logging line, then the given fields.
