@@ -6,7 +6,7 @@
  * McpToolsService was named by the agent scope in lib/Service. It now implements
  * McpToolCatalogueInterface, which McpWiring::FACTORY_BINDINGS aliases to it. CompanySearch
  * was built with `new` by CompanyLookupController; the controller now builds it
- * through CompanySearchFactoryInterface, bound in FeatureBindings to
+ * through CompanySearchFactoryInterface, bound in IntegrationWiring to
  * CompanySearchFactory. A missing alias
  * is a runtime 500 that no other unit test sees, so this test pins the binding as
  * well as the implementation and the lib files still naming the class.
@@ -28,7 +28,7 @@ use OCA\OpenRegister\AppInfo\Application;
 use OCA\OpenRegister\Mcp\McpWiring;
 use OCA\OpenRegister\Mcp\Service\Mcp\McpToolCatalogueInterface;
 use OCA\OpenRegister\Mcp\Service\Mcp\McpToolsService;
-use OCA\OpenRegister\Service\Bindings\FeatureBindings;
+use OCA\OpenRegister\Service\Integration\IntegrationWiring;
 use OCA\OpenRegister\Service\Integration\Providers\CompanySearch;
 use OCA\OpenRegister\Service\Integration\Providers\CompanySearchFactory;
 use OCA\OpenRegister\Service\Integration\Providers\CompanySearchFactoryInterface;
@@ -58,7 +58,7 @@ final class H16InterfaceBindingsTest extends TestCase {
 	 */
 	private const CLASSES = [
 		McpToolsService::class => ['Mcp', McpToolCatalogueInterface::class, McpToolsService::class, McpWiring::class . '::FACTORY_BINDINGS'],
-		CompanySearch::class   => ['Service', CompanySearchFactoryInterface::class, CompanySearchFactory::class, FeatureBindings::class . '::BINDINGS'],
+		CompanySearch::class   => ['Service', CompanySearchFactoryInterface::class, CompanySearchFactory::class, IntegrationWiring::class . '::BINDINGS'],
 	];
 
 	/**

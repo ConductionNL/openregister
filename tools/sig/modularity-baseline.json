@@ -1075,8 +1075,6 @@
   "lib/Service/AvgComplianceServiceInterface.php",
   "lib/Service/AvgRetentionPassInterface.php",
   "lib/Service/AvgRetentionService.php",
-  "lib/Service/Bindings/AccessBindings.php",
-  "lib/Service/Bindings/FeatureBindings.php",
   "lib/Service/BulkJob/ReversibilityDeclarationException.php",
   "lib/Service/BulkTranslationServiceInterface.php",
   "lib/Service/Calculation/CalculationDeclarationException.php",
@@ -1334,8 +1332,6 @@
   "lib/Service/OrganisationContext.php",
   "lib/Service/OrganisationService.php",
   "lib/Service/OrganisationServiceInterface.php",
-  "lib/Service/Outbound/OutboundClientFactory.php",
-  "lib/Service/Outbound/ProxySettingsInterface.php",
   "lib/Service/Party/PartyHolding.php",
   "lib/Service/Party/PartyRoleService.php",
   "lib/Service/Party/PartySearchService.php",
@@ -1534,7 +1530,7 @@
   "Configuration": 883,
   "Core": 35508,
   "Files": 1380,
-  "Integrations": 6959,
+  "Integrations": 6906,
   "Kernel": 10473,
   "Notifications": 1839,
   "Platform": 0,
@@ -2113,6 +2109,6 @@
   "lib/Support/UnknownFilterKeys.php"
  ],
  "kernel_loc": 12275,
- "total_loc": 538669,
- "violation_degree": 0.0107
+ "total_loc": 538659,
+ "violation_degree": 0.0105
 }

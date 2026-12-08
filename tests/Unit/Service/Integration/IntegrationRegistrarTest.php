@@ -98,9 +98,11 @@ class IntegrationRegistrarTest extends TestCase {
 				'OCA\OpenRegister\Service\Sync\SourceFetcherRegistry',
 				'OCA\OpenRegister\Controller\IntegrationsController',
 				'OCA\OpenRegister\Controller\ObjectIntegrationsController',
+				'OCP\Http\Client\IClientService',
 			],
 			$context->services
 		);
+		$this->assertSame(['OCA\OpenRegister\Calendar\RegisterCalendarProvider'], $context->calendarProviders);
 		$this->assertSame(
 			[
 				['event' => 'OCA\OpenRegister\Event\ObjectWriteRequestEvent', 'listener' => 'OCA\OpenRegister\Listener\WebhookRequestInterceptionListener'],
@@ -146,6 +148,12 @@ class IntegrationRegistrarTest extends TestCase {
 		);
 
 		foreach ($context->factories as $name => $factory) {
+			// The outbound client wraps the SERVER container's IClientService,
+			// which a unit run does not have; IntegrationWiringTest pins it.
+			if ($name === \OCP\Http\Client\IClientService::class) {
+				continue;
+			}
+
 			$this->assertInstanceOf($name, $factory($container), $name);
 		}
 	}//end testEveryFactoryBuildsItsService()
@@ -296,4 +304,18 @@ class IntegrationRegistrarTest extends TestCase {
 
 		return $class->newInstanceWithoutConstructor();
 	}//end serviceFor()
+
+	/**
+	 * bootFederation() hands Nextcloud's federation manager the OCM provider.
+	 *
+	 * @return void
+	 */
+	public function testBootFederationAddsTheOcmProvider(): void {
+		$manager = $this->createMock(\OCP\Federation\ICloudFederationProviderManager::class);
+		$manager->expects($this->once())->method('addCloudFederationProvider')->with('openregister', 'OpenRegister', $this->isInstanceOf(\Closure::class));
+		$server = $this->createMock(\Psr\Container\ContainerInterface::class);
+		$server->method('get')->with(\OCP\Federation\ICloudFederationProviderManager::class)->willReturn($manager);
+
+		IntegrationRegistrar::bootFederation(server: $server);
+	}//end testBootFederationAddsTheOcmProvider()
 }//end class
