@@ -60,6 +60,7 @@
 
 namespace OCA\OpenRegister\Service\Object;
 
+use OCA\OpenRegister\Db\Schema\PropertyAuthorization;
 use OCA\OpenRegister\Service\Rbac\MaskedWrite;
 use OCA\OpenRegister\Service\Rbac\ExplicitRevealRules;
 use Exception;
@@ -1588,7 +1589,7 @@ class SaveObjects {
 	 * @return string|null
 	 */
 	private static function unguardedPropertyRefusal(Schema $schema): ?string {
-		if ($schema->hasPropertyAuthorization() === true) {
+		if ((new PropertyAuthorization())->hasAny(properties: $schema->getProperties()) === true) {
 			return 'Property authorization is unavailable, so a row of a schema with property rules cannot be checked';
 		}
 
