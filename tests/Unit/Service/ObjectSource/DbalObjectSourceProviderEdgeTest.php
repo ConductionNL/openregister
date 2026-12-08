@@ -385,4 +385,29 @@ final class DbalObjectSourceProviderEdgeTest extends TestCase {
 
 		$this->fail('Expected DbalWriteException was not thrown.');
 	}//end testACompositeIdOfTheWrongShapeIsRefused()
+	/**
+	 * A slug-shaped id against an integer key is not found, without a query (#2157).
+	 *
+	 * @return void
+	 */
+	public function testASlugAgainstAnIntegerKeyIsNotFoundWithoutConnecting(): void {
+		$factory = $this->createMock(DbalConnectionFactory::class);
+		$factory->method('isDriverAvailable')->willReturn(true);
+		$factory->expects($this->never())->method('getConnection');
+
+		$this->assertNull($this->provider(factory: $factory)->find(source: $this->table(properties: $this->peopleProperties()), id: 'public_sector'));
+	}//end testASlugAgainstAnIntegerKeyIsNotFoundWithoutConnecting()
+
+	/**
+	 * A numeric id against an integer key still reads the row.
+	 *
+	 * @return void
+	 */
+	public function testANumericIdAgainstAnIntegerKeyIsFound(): void {
+		$provider = $this->provider(factory: $this->factoryReturning(connections: [self::connection()]));
+		$object   = $provider->find(source: $this->table(properties: $this->peopleProperties()), id: '2');
+
+		$this->assertNotNull($object);
+		$this->assertSame('Person 2', $object->getObject()['name']);
+	}//end testANumericIdAgainstAnIntegerKeyIsFound()
 }//end class

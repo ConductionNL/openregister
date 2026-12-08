@@ -228,9 +228,11 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 			return null;
 		}
 
-		if (self::idFitsColumns(schema: $ref->schema, idColumns: $idColumns, id: (string)$ref->id) === false) {
-			// No row can carry this id: answer 404 instead of letting
-			// PostgreSQL reject the comparison as a 502 (#2157).
+		// An id that cannot fit an integer id column names no row: answer
+		// not-found here rather than let the database raise a type error
+		// that would surface as a 502 (#2157).
+		$pairs = self::idPairs(idColumns: $idColumns, id: (string)$ref->id);
+		if ((new DbalIdShape())->fits(schema: $ref->schema, pairs: $pairs) === false) {
 			return null;
 		}
 
@@ -816,32 +818,6 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 
 		return $qb;
 	}//end baseSelect()
-
-	/**
-	 * Whether an id can address a row at all: every part aimed at an
-	 * integer-typed key column must be an integer. A slug against an integer
-	 * primary key matches nothing, and some databases (PostgreSQL) refuse the
-	 * comparison outright instead of finding no row.
-	 *
-	 * @param Schema             $schema    The sourced schema (its property types).
-	 * @param array<int, string> $idColumns The key columns.
-	 * @param string             $id        The (possibly composite) object id.
-	 *
-	 * @return bool False when an integer key column is given a non-integer value.
-	 *
-	 * @spec openspec/specs/dbal-virtual-registers/spec.md
-	 */
-	private static function idFitsColumns(Schema $schema, array $idColumns, string $id): bool {
-		$properties = $schema->getProperties();
-		foreach (self::idPairs(idColumns: $idColumns, id: $id) as [$column, $value]) {
-			$type = ($properties[$column]['type'] ?? null);
-			if ($type === 'integer' && preg_match('/^-?\d+$/', (string)$value) !== 1) {
-				return false;
-			}
-		}
-
-		return true;
-	}//end idFitsColumns()
 
 	/**
 	 * The column and value pairs that select a single object by its id.

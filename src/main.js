@@ -97,8 +97,8 @@ const GENERIC_INTEGRATION_DESCRIPTORS = [
 		referenceType: 'opencorporates',
 	},
 	{
-		// BrpPersonProvider: a person lookup through the connector's
-		// `brp-haalcentraal` source (#2454). Label and icon as the provider's.
+		// The server-side face is BrpPersonProvider; without this entry its
+		// tab was advertised and never mounted (#2454).
 		id: 'brp-haalcentraal',
 		label: t('openregister', 'BRP Person Register (HaalCentraal)'),
 		icon: 'AccountSearch',
@@ -106,8 +106,7 @@ const GENERIC_INTEGRATION_DESCRIPTORS = [
 		referenceType: 'brp-haalcentraal',
 	},
 	{
-		// MessageDispatchProvider: SMS / WhatsApp sent through a connector
-		// messaging source (#2454). Label and icon as the provider's.
+		// The server-side face is MessageDispatchProvider (#2454).
 		id: 'message-dispatch',
 		label: t('openregister', 'Outbound messaging (SMS / WhatsApp)'),
 		icon: 'MessageText',

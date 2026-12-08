@@ -750,8 +750,8 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedAliases
         // Note: entityId uses .+ (not [^/]+) because mail entity refs are `{accountId}/{messageId}`
         // with a RAW slash — the sidebar deliberately does not URL-encode it (Apache rejects %2F in
         // paths unless AllowEncodedSlashes is on; see commit d8acb45f0). The legacy underscore-
-        // prefixed entry for /api/linked/_{type}/{entityId} is gone (#1535): this route, registered
-        // first, already matched that path, and the mail sidebar ships inside OpenRegister and calls it.
+        // prefixed variant (/api/linked/_{type}/{entityId}) is gone (#1535): the mail sidebar ships
+        // inside OpenRegister, so no client of another version calls it.
         ['name' => 'linked_entity#reverseLookup', 'url' => '/api/linked/{type}/{entityId}', 'verb' => 'GET', 'requirements' => ['type' => '[^/]+', 'entityId' => '.+']],
 
         // Objects.
