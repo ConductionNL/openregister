@@ -808,6 +808,7 @@
   "lib/Kernel/Contracts/ScheduledReportsInterface.php",
   "lib/Kernel/Contracts/ScheduledTemplateReportInterface.php",
   "lib/Kernel/Contracts/SchemaConfigurationCheckInterface.php",
+  "lib/Kernel/Contracts/SchemaEditHistoryInterface.php",
   "lib/Kernel/Contracts/SchemaExplorationInterface.php",
   "lib/Kernel/Contracts/SchemaInterface.php",
   "lib/Kernel/Contracts/SchemaPermissionCheckInterface.php",
@@ -1531,11 +1532,11 @@
  ],
  "exposed_loc": {
   "Compliance": 4914,
-  "Configuration": 890,
-  "Core": 35167,
+  "Configuration": 896,
+  "Core": 35184,
   "Files": 1381,
   "Integrations": 7093,
-  "Kernel": 10545,
+  "Kernel": 10551,
   "Notifications": 1839,
   "Platform": 0,
   "Processes": 5304,
@@ -1950,6 +1951,7 @@
   "lib/Kernel/Contracts/ScheduledReportsInterface.php",
   "lib/Kernel/Contracts/ScheduledTemplateReportInterface.php",
   "lib/Kernel/Contracts/SchemaConfigurationCheckInterface.php",
+  "lib/Kernel/Contracts/SchemaEditHistoryInterface.php",
   "lib/Kernel/Contracts/SchemaExplorationInterface.php",
   "lib/Kernel/Contracts/SchemaInterface.php",
   "lib/Kernel/Contracts/SchemaPermissionCheckInterface.php",
@@ -2115,7 +2117,7 @@
   "lib/Support/RouteUrlTemplate.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 12348,
- "total_loc": 540565,
+ "kernel_loc": 12354,
+ "total_loc": 541033,
  "violation_degree": 0.0102
 }
