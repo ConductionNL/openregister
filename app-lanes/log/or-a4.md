@@ -36,3 +36,4 @@ PHASE 1 BUILD
 - 2026-12-08T22:12:01Z MERGED openregister#14211 (architecture component-map rows; main's architecture gate green again) by the coordinator [skip ci]
 - 2026-12-08T22:12:15Z MERGED openregister#14183 (Fixes #4009, field-aware credential read) by the coordinator [skip ci]
 - 2026-12-08T22:12:45Z MERGED openregister#14190 (Fixes #4034) by the coordinator [skip ci]
+- 2026-12-08T22:12:53Z MERGED openregister#14191 (Fixes #1261) by the coordinator [skip ci]
