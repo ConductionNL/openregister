@@ -109,15 +109,7 @@ exports[`statistics overview renders while clearing each kind 1`] = `
 <tr class="stats-table-row">
 <td class="stats-table-label">Audit trails</td>
 <td class="stats-table-value">15</td>
-<td class="stats-table-value">
-<x-ncbutton variant="error" size="small" disabled="false">
-<slot-default>t:Clear all</slot-default>
-<slot-icon>
-<x-delete size="16">
-</x-delete>
-</slot-icon>
-</x-ncbutton>
-</td>
+<td class="stats-table-value">-</td>
 </tr>
 <tr class="stats-table-row">
 <td class="stats-table-label">Search trails</td>
@@ -314,15 +306,7 @@ exports[`statistics overview renders while loading and busy 1`] = `
 <tr class="stats-table-row">
 <td class="stats-table-label">Audit trails</td>
 <td class="stats-table-value">15</td>
-<td class="stats-table-value">
-<x-ncbutton variant="error" size="small" disabled="true">
-<slot-default>t:Clear all</slot-default>
-<slot-icon>
-<x-ncloadingicon size="16">
-</x-ncloadingicon>
-</slot-icon>
-</x-ncbutton>
-</td>
+<td class="stats-table-value">-</td>
 </tr>
 <tr class="stats-table-row">
 <td class="stats-table-label">Search trails</td>
@@ -519,15 +503,7 @@ exports[`statistics overview renders with every dialog open 1`] = `
 <tr class="stats-table-row">
 <td class="stats-table-label">Audit trails</td>
 <td class="stats-table-value">15</td>
-<td class="stats-table-value">
-<x-ncbutton variant="error" size="small" disabled="false">
-<slot-default>t:Clear all</slot-default>
-<slot-icon>
-<x-delete size="16">
-</x-delete>
-</slot-icon>
-</x-ncbutton>
-</td>
+<td class="stats-table-value">-</td>
 </tr>
 <tr class="stats-table-row">
 <td class="stats-table-label">Search trails</td>
@@ -732,15 +708,7 @@ exports[`statistics overview renders with warnings and data 1`] = `
 <tr class="stats-table-row">
 <td class="stats-table-label">Audit trails</td>
 <td class="stats-table-value">15</td>
-<td class="stats-table-value">
-<x-ncbutton variant="error" size="small" disabled="false">
-<slot-default>t:Clear all</slot-default>
-<slot-icon>
-<x-delete size="16">
-</x-delete>
-</slot-icon>
-</x-ncbutton>
-</td>
+<td class="stats-table-value">-</td>
 </tr>
 <tr class="stats-table-row">
 <td class="stats-table-label">Search trails</td>
@@ -931,9 +899,7 @@ exports[`statistics overview renders without warnings or data 1`] = `
 <tr class="stats-table-row">
 <td class="stats-table-label">Audit trails</td>
 <td class="stats-table-value">0</td>
-<td class="stats-table-value">
-<span>-</span>
-</td>
+<td class="stats-table-value">-</td>
 </tr>
 <tr class="stats-table-row">
 <td class="stats-table-label">Search trails</td>

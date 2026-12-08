@@ -184,8 +184,8 @@ class AuditTrailController extends Controller {
 	/**
 	 * Gate destructive / bulk-export / bulk-read audit operations on admin membership.
 	 *
-	 * SECURITY: `clearAll` wipes the entire audit table — a chain of
-	 * trust for AVG/GDPR Art 30 reviews. `export` dumps every row in
+	 * SECURITY: the audit table is a chain of trust for AVG/GDPR Art 30
+	 * reviews and cannot be cleared (#1774). `export` dumps every row in
 	 * bulk and is an obvious recon path across tenants. `index` and
 	 * `show` expose cross-tenant audit-trail rows (per-row diffs of
 	 * every object change in every register/schema, frequently PII or
@@ -1477,48 +1477,20 @@ class AuditTrailController extends Controller {
 	}//end destroyMultiple()
 
 	/**
-	 * Clear all audit trail logs
+	 * Refuse to clear the audit trail: entries cannot be deleted, not even all at once (#1774).
 	 *
-	 * Admin-only at the framework level (no @NoAdminRequired). Body
-	 * `requireAdmin()` stays as defence-in-depth.
+	 * The route stays so a caller hears why, with the same 405 as destroy()
+	 * and destroyMultiple(). Ruben's decision (8 Dec 2026): no clear-all.
 	 *
-	 * @return JSONResponse JSON response confirming clear or error
+	 * @return JSONResponse A 405.
 	 *
-	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-audit-trail-must-use-cryptographic-hash-chaining
-	 * @spec openspec/specs/audit-trail-immutable/spec.md
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-audit-trail-has-no-clear-all-req-immu-002
 	 */
 	public function clearAll(): JSONResponse {
-		$denial = $this->requireAdmin();
-		if ($denial !== null) {
-			return $denial;
-		}
-
-		try {
-			// Use the clearAllLogs method from the mapper.
-			$result = $this->auditTrailMapper->clearAllLogs();
-
-			if ($result === true) {
-				return new JSONResponse(
-					data: [
-						'success' => true,
-						'message' => 'All audit trails cleared successfully',
-						'deleted' => 'All expired audit trails have been deleted',
-					],
-					statusCode: 200
-				);
-			}
-
-			return new JSONResponse(
-				data: [
-					'success' => true,
-					'message' => 'No expired audit trails found to clear',
-					'deleted' => 0,
-				],
-				statusCode: 200
-			);
-		} catch (\Exception $e) {
-			return $this->handleApiException(e: $e, context: 'Failed to clear audit trails');
-		}//end try
+		return new JSONResponse(
+			data: ['error' => 'Audit trail entries cannot be deleted'],
+			statusCode: Http::STATUS_METHOD_NOT_ALLOWED
+		);
 	}//end clearAll()
 
 	/**

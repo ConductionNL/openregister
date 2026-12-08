@@ -14,7 +14,7 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\GdprEntitiesController;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\GdprEntitiesControllerFactory;
-use OCA\OpenRegister\Db\EntityRelationMapper;
+use OCA\OpenRegister\Kernel\Contracts\Files\EntityMentionDecisionsInterface;
 use OCA\OpenRegister\Db\GdprEntity;
 use OCA\OpenRegister\Db\GdprEntityMapper;
 use OCA\OpenRegister\Db\Organisation;
@@ -221,7 +221,7 @@ class GdprEntitiesControllerActiveOrganisationTest extends TestCase {
 		return GdprEntitiesControllerFactory::create(
 			$request,
 			$this->entityMapper($userSession),
-			$this->createMock(EntityRelationMapper::class),
+			$this->createMock(EntityMentionDecisionsInterface::class),
 			$db,
 			$this->createMock(LoggerInterface::class),
 			$userSession,
