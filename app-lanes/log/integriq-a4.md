@@ -3,3 +3,4 @@
 - 2026-12-08T18:36:15Z PR integriq#4555 INTEGRIQ-FIXES batch 8 (Fixes #2435 #1197), merge refused: MERGE PLEASE queued. Batch 8 left: #1276 (own change), #1010 (M), #2853 filters, live #2459 #1075. [skip ci]
 - 2026-12-08T18:41:27Z PR integriq#4556 INTEGRIQ-FIXES batch 5 (Fixes #2706), MERGE PLEASE queued. Batch 5 left: #1876 (live check). Lease iq-issues-5 released. [skip ci]
 - 2026-12-08T18:45:48Z PR integriq#4557 INTEGRIQ-FIXES batch 10 part 1 (Refs #2173, Fixes #2175; #1535 #1621 already done on development), MERGE PLEASE queued. Batch 10 left: #2167 (needs sender decision, NOTEd by integriq-a3), #1483, #1510, #2146/#2119, #365. Lease iq-issues-10 released. [skip ci]
+- 2026-12-08T18:50:48Z PR integriq#4558 Ruben decision #2844 (Fixes #2844), MERGE PLEASE queued. Lease iq-issues-2844 released. [skip ci]
