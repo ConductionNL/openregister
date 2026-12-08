@@ -320,8 +320,8 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	 * is set to `true`, schemas without an `authorization` block AND without an
 	 * explicit `public: true` opt-in default-CLOSED for these actions for
 	 * authenticated principals (admin still bypasses; object-owner still
-	 * bypasses). Reads remain default-open since `@PublicPage` is the OR-wide
-	 * read model.
+	 * bypasses). Reads are not covered by this flag: they close through the
+	 * separate {@see CONFIG_ENFORCE_DEFAULT_CLOSED_READS} opt-in (#2432).
 	 *
 	 * The flag defaults to `false` for BC: the fleet ships ~15 leaf apps whose
 	 * `*_register.json` files do not yet declare authorization blocks. Flipping
@@ -353,6 +353,29 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	 * @var string
 	 */
 	public const CONFIG_ENFORCE_DEFAULT_CLOSED = 'enforce_default_closed';
+
+	/**
+	 * Read actions closed by the separate `enforce_default_closed_reads` opt-in.
+	 *
+	 * @var string[]
+	 */
+	private const DEFAULT_CLOSED_READ_ACTIONS = [
+		'read',
+		'list',
+	];
+
+	/**
+	 * `IAppConfig` key for the opt-in that closes reads on schemas without rules.
+	 *
+	 * `enforce_default_closed` closes writes only. Without this flag `read` and
+	 * `list` stay open to every signed-in caller of the organisation on a schema
+	 * with no authorization block. Set, such a schema reads to its owners and
+	 * administrators only. Default `false`, so no app changes until an operator
+	 * opts in (#2432, Ruben's decision 8 Dec 2026).
+	 *
+	 * @var string
+	 */
+	public const CONFIG_ENFORCE_DEFAULT_CLOSED_READS = 'enforce_default_closed_reads';
 
 	/**
 	 * PermissionHandler constructor.
@@ -3138,9 +3161,15 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 			return false;
 		}
 
-		if ($request->publicOptIn() === true
-			|| in_array(needle: $request->action, haystack: self::DEFAULT_CLOSED_WRITE_ACTIONS, strict: true) === false
-		) {
+		if ($request->publicOptIn() === true) {
+			return true;
+		}
+
+		if (in_array(needle: $request->action, haystack: self::DEFAULT_CLOSED_READ_ACTIONS, strict: true) === true) {
+			return $this->isDefaultClosedReadsEnforced() === false;
+		}
+
+		if (in_array(needle: $request->action, haystack: self::DEFAULT_CLOSED_WRITE_ACTIONS, strict: true) === false) {
 			return true;
 		}
 
@@ -3219,6 +3248,25 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 			return false;
 		}
 	}//end isDefaultClosedEnforced()
+
+	/**
+	 * Whether the `enforce_default_closed_reads` opt-in flag is active.
+	 *
+	 * @return bool True when set; false when unset or appconfig is unreachable.
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-an-operator-can-close-reads-on-schemas-without-rules
+	 */
+	private function isDefaultClosedReadsEnforced(): bool {
+		try {
+			return $this->caller->appConfig->getValueBool(
+				app: self::APP_ID,
+				key: self::CONFIG_ENFORCE_DEFAULT_CLOSED_READS,
+				default: false
+			);
+		} catch (\Throwable $e) {
+			return false;
+		}
+	}//end isDefaultClosedReadsEnforced()
 
 	/**
 	 * Tracks per-process which (action) keys we've already deprecation-warned for.
@@ -3362,7 +3410,12 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 				return false;
 			}
 
-			return $this->resolveReadGroupIds(authorization: $this->resolveAuthorization(schema: $schema)) === null;
+			$authorization = $this->resolveAuthorization(schema: $schema);
+			if ($this->readsClosedByDefault(authorization: $authorization) === true) {
+				return false;
+			}
+
+			return $this->resolveReadGroupIds(authorization: $authorization) === null;
 		} catch (AuthorizationUnresolvableException $e) {
 			return false;
 		}
@@ -3421,7 +3474,13 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 				return [];
 			}
 
-			return $this->resolveReadGroupIds(authorization: $this->resolveAuthorization(schema: $schema));
+			$authorization = $this->resolveAuthorization(schema: $schema);
+			if ($this->readsClosedByDefault(authorization: $authorization) === true) {
+				// No reader groups: only the owner, whom getReadableByUsers() adds.
+				return [];
+			}
+
+			return $this->resolveReadGroupIds(authorization: $authorization);
 		} catch (AuthorizationUnresolvableException $e) {
 			$this->data->logger->error(
 				message: '[PermissionHandler] Authorization unresolvable; no readable users resolved (fail-closed)',
@@ -3430,6 +3489,20 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 			return null;
 		}
 	}//end readerGroupIds()
+
+	/**
+	 * Whether a schema without rules is closed to readers by `enforce_default_closed_reads`.
+	 *
+	 * @param array|null $authorization The resolved authorization block.
+	 *
+	 * @return bool True when the schema declares no rules and the flag is set.
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-an-operator-can-close-reads-on-schemas-without-rules
+	 */
+	private function readsClosedByDefault(?array $authorization): bool {
+		return NarrowedAuthorization::declaresNoRules(authorization: $authorization) === true
+			&& $this->isDefaultClosedReadsEnforced() === true;
+	}//end readsClosedByDefault()
 
 	/**
 	 * Whether the schema limits read to the record's owner: its read list names the owner

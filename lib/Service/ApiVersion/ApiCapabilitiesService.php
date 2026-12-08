@@ -105,6 +105,7 @@ class ApiCapabilitiesService implements ApiCapabilitiesServiceInterface {
 	 */
 	private const OPERATIONAL_SWITCHES = [
 		'enforceDefaultClosed' => ['enforce_default_closed', false],
+		'enforceDefaultClosedReads' => ['enforce_default_closed_reads', false],
 		'rbacInheritFromPublic' => ['rbac.inherit_from_public_default', true],
 		'allowExternalSchemas' => ['allowExternalSchemas', false],
 		'flowAudit' => ['flow_audit_enabled', false],

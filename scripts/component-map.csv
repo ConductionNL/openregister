@@ -156,6 +156,7 @@ BulkAction/BulkActionInterface.php,15,BulkAction,Flows,Flows/BulkAction/BulkActi
 BulkAction/BulkActionInvoker.php,,BulkAction,,,,,Processes
 BulkAction/BulkActionResult.php,32,BulkAction,Flows,Flows/BulkAction/BulkActionResult.php,46,459,Kernel
 BulkAction/LegacyBulkActionInterface.php,,BulkAction,,,,,Processes
+Command/RotateFieldEncryptionKeyCommand.php,,Command,,,,,Core
 Controller/Support/ApplicationsControllerServices.php,,Controller,,,,,Configuration
 Controller/Support/ConnectionReporting.php,,Controller,,,,,Configuration
 BulkAction/ExportSelectionAction.php,120,BulkAction,Configuration,Configuration/BulkAction/ExportSelectionAction.php,0,,Configuration
@@ -479,7 +480,6 @@ Controller/Support/DsarCaseRegistries.php,12,Controller,Compliance,Compliance/Co
 Controller/Support/DsarControllerServices.php,,Controller,,,,,Compliance
 Controller/Support/EdepotSettingsControllerServices.php,10,Controller,Compliance,Compliance/Controller/Support/EdepotSettingsControllerServices.php,0,,Configuration
 Controller/Support/EdepotSettingsDomain.php,16,Controller,Compliance,Compliance/Controller/Support/EdepotSettingsDomain.php,0,,Configuration
-Controller/Support/EdepotSettingsPlatform.php,14,Controller,Compliance,Compliance/Controller/Support/EdepotSettingsPlatform.php,0,,Core
 Controller/Support/EmptyValueStripper.php,41,Controller,Service,Service/Controller/Support/EmptyValueStripper.php,0,,Core
 Controller/Support/EntityRelationsControllerServices.php,12,Controller,Flows,Flows/Controller/Support/EntityRelationsControllerServices.php,0,,Processes
 Controller/Support/EntityRelationsDomain.php,14,Controller,Flows,Flows/Controller/Support/EntityRelationsDomain.php,0,,Processes
@@ -1004,6 +1004,7 @@ Event/CustomScopeEvaluatedEvent.php,31,Event,Event,Event/CustomScopeEvaluatedEve
 Event/CustomScopeEvaluatingEvent.php,49,Event,Event,Event/CustomScopeEvaluatingEvent.php,0,,Core
 Event/DecisionChangeRequestedEvent.php,49,Event,Event,Event/DecisionChangeRequestedEvent.php,10,,Processes
 Event/DecisionVisibilityRequestedEvent.php,35,Event,Event,Event/DecisionVisibilityRequestedEvent.php,11,,Processes
+Event/MdtoInformatieobjectSupplementEvent.php,,Event,,,,,Compliance
 Event/OrganisationPublicationRequestedEvent.php,40,Event,Event,Event/OrganisationPublicationRequestedEvent.php,0,,Core
 Event/DeepLinkRegistrationEvent.php,25,Event,Event,Event/DeepLinkRegistrationEvent.php,58,,Integrations
 Event/DraftCreatedEvent.php,5,Event,Event,Event/DraftCreatedEvent.php,12,,Kernel
@@ -1714,7 +1715,9 @@ Notifications/Service/Notification/ScheduledFilterParser.php,368,Notifications,N
 Notifications/Service/Notification/ScheduledFilterPosition.php,41,Notifications,Notifications,Notifications/Service/Notification/ScheduledFilterPosition.php,0,,Notifications
 Notifications/Service/Notification/ScheduledMessageAudit.php,57,Notifications,Notifications,Notifications/Service/Notification/ScheduledMessageAudit.php,0,,Notifications
 Kernel/Contracts/ObjectActivityAuditInterface.php,,Kernel,,,,,Kernel
+Repair/AdoptTransitionEventSlugContract.php,,Repair,,,,,Processes
 Search/Service/ObjectVectorizer.php,,Search,,,,,Search
+Service/FieldEncryptionKeyRing.php,,Service,,,,,Core
 Service/Object/ExpiredDraftLister.php,267,Service,Service,Service/Object/ExpiredDraftLister.php,0,,Core
 Service/Object/FacetBucketSum.php,113,Service,Service,Service/Object/FacetBucketSum.php,0,,Core
 Service/Object/ObjectActivityAudit.php,,Service,,,,,Core
@@ -5613,3 +5616,7 @@ Files/Service/TextExtraction/EntityCategory.php,,Files,,,,,Files
 Service/Merge/RoundTripDates.php,,Service,,,,,Core
 Db/ContentReportCopyHash.php,,Db,,,,,Compliance
 Repair/DescriptorVersion.php,53,Repair,Platform,Platform/Repair/DescriptorVersion.php,0,,Platform
+Service/Audit/AuditorGroup.php,,Service,,,,,Compliance
+Controller/Support/AuditorOrAdminGate.php,,Controller,,,,,Compliance
+Event/MdtoInformatieobjectSupplementEvent.php,,Event,,,,,Compliance
+Repair/AdoptTransitionEventSlugContract.php,,Repair,,,,,Processes

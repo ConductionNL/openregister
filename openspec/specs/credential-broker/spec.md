@@ -1024,6 +1024,36 @@ the outside vault for a caller the guards refuse.
 - **THEN** the broker refuses the app and makes no request to the vault
 - @e2e exclude {specified only; covered by CredentialBrokerServiceTest in task 2.2}
 
+### Requirement: A multi-field credential is read field by field
+
+A credential's secret store MAY hold several named values for one credential
+(keepiq: a plaintext `url`, an encrypted `login`, the encrypted `key` and the
+members of an encrypted `additionalFields` object that a secret request
+fills). The store SHALL offer a field-aware read, `getFields()`, alongside the
+single-value `get()`, which SHALL keep returning the `key` alone. Every field
+SHALL carry its sensitivity: `url` and `login` are configuration an operator
+may see (`secret: false`); `key` and every additional member are secret
+(`secret: true`). A member named like a column SHALL NOT overwrite that
+column. A read where any encrypted part fails to decrypt SHALL answer nothing
+(fail closed), never a partial set. A single-value store answers only `key`.
+The broker SHALL resolve the fields through `resolveInjectableFields()`
+behind the same access, allowed-app, inject-only, token-set and outside-vault
+rules as `resolveInjectable()` (#4009).
+
+#### Scenario: a ZGW source credential answers its URL, client id and HMAC secret
+
+- **GIVEN** a keepiq secret with url `https://zaken.example.nl`, login `client-42`, key `hmac` and additionalFields `{"mtls-key": "PEM"}`
+- **WHEN** an allowed app resolves it through `resolveInjectableFields()`
+- **THEN** it receives `url` and `login` with `secret: false`, and `key` and `mtls-key` with `secret: true`
+- @e2e exclude {needs keepiq with a filled secret request; covered by DoriathCredentialStoreFieldsTest and CredentialBrokerServiceTest}
+
+#### Scenario: a single-value store answers only the key
+
+- **GIVEN** a credential held in the Nextcloud vault
+- **WHEN** an allowed app resolves its fields
+- **THEN** it receives one field, `key`, with `secret: true`
+- @e2e exclude {unit-level contract; covered by CredentialBrokerServiceTest}
+
 ### Requirement: A credential that is still referenced is not deleted
 
 `DELETE /api/credentials/{id}` SHALL refuse to delete a credential that something still references, with HTTP 409 and `{message, references}`, where each reference is `{app, location, label}`. The references SHALL be collected from every app's config values that contain the credential id (`location` `config:<key>`) and from the listeners of `OCA\OpenRegister\Event\CredentialReferencesEvent`, which an app that keeps a credentialRef elsewhere answers with `addReference()`. Nothing SHALL be deleted on a 409, neither the object nor the vault secret. `force=true` SHALL delete anyway, for a reference an uninstalled app left behind. A credential nothing references SHALL be deleted as before. Decision (#2706, 8 Dec 2026): deleting a referenced credential returns 409 with its references.
