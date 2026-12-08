@@ -44,6 +44,8 @@ class ObjectFilesArchiveControllerTest extends TestCase {
 
 	private ?IUser $user = null;
 
+	private ?\OCA\OpenRegister\Kernel\Contracts\ReadPurposeCheckInterface $purposeGuard = null;
+
 	/**
 	 * The mocks the route reads.
 	 *
@@ -68,7 +70,8 @@ class ObjectFilesArchiveControllerTest extends TestCase {
 			$this->request,
 			($this->archive ?? $this->createMock(ObjectFilesArchiveInterface::class)),
 			$this->createMock(LoggerInterface::class),
-			$session
+			$session,
+			$this->purposeGuard
 		);
 	}//end controller()
 
@@ -390,4 +393,28 @@ class ObjectFilesArchiveControllerTest extends TestCase {
 	public function testACallerWithoutAUserGetsPublishedFilesOnly(): void {
 		$this->assertTrue($this->zipPublishedOnlyFor(user: null));
 	}//end testACallerWithoutAUserGetsPublishedFilesOnly()
+
+	/**
+	 * #3976: a purpose-bound schema without a usable purpose refuses the archive before any file is read.
+	 *
+	 * @return void
+	 */
+	public function testAPurposeBoundSchemaRefusesTheDownloadWithoutAPurpose(): void {
+		$this->objectService->method('setRegister')->willReturnSelf();
+		$this->objectService->method('setSchema')->willReturnSelf();
+		$this->objectService->expects($this->never())->method('find');
+		$guard = $this->createMock(\OCA\OpenRegister\Kernel\Contracts\ReadPurposeCheckInterface::class);
+		$guard->method('enforce')->willThrowException(
+			new \OCA\OpenRegister\Service\Audit\PurposeRefusedException(rule: 'doelbinding', reason: 'No processing purpose was declared for this read.', purpose: null)
+		);
+		$this->purposeGuard = $guard;
+		$archive = $this->createMock(ObjectFilesArchiveInterface::class);
+		$archive->expects($this->never())->method('createZip');
+		$this->archive = $archive;
+
+		$response = $this->controller()->downloadFiles('obj-1', 'zaken', 'persoon', $this->objectService);
+
+		$this->assertInstanceOf(JSONResponse::class, $response);
+		$this->assertSame(403, $response->getStatus());
+	}//end testAPurposeBoundSchemaRefusesTheDownloadWithoutAPurpose()
 }//end class

@@ -215,6 +215,35 @@ class RetentionRowScannerGoldenTest extends TestCase {
 		);
 	}//end testItReadsEveryTableOnceAndPagesThroughThem()
 
+	/**
+	 * A callable that is not a Closure (an invokable object) decides the same way.
+	 *
+	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md
+	 */
+	public function testAnInvokableObjectAsTheAcceptCallableDecidesTheMatches(): void {
+		$this->rows['openregister_objects'] = [['id' => 1, 'uuid' => 'keep-1'], ['id' => 2, 'uuid' => 'drop-2'], ['id' => 3, 'uuid' => 'keep-3']];
+
+		$accept = new class {
+			/** @var array<int, string> The uuids asked about. */
+			public array $asked = [];
+
+			public function __invoke(ObjectEntity $object): bool {
+				$this->asked[] = (string)$object->getUuid();
+				return str_starts_with((string)$object->getUuid(), 'keep-');
+			}
+		};
+
+		$result = $this->scanner([])->scan(accept: $accept, maxMatches: 10);
+
+		$this->assertSame(expected: ['keep-1', 'drop-2', 'keep-3'], actual: $accept->asked);
+		$this->assertSame(
+			expected: ['keep-1', 'keep-3'],
+			actual: array_map(static fn (ObjectEntity $o): string => (string) $o->getUuid(), $result['objects'])
+		);
+		$this->assertSame(expected: 3, actual: $result['scanned']);
+		$this->assertFalse(condition: $result['truncated']);
+	}//end testAnInvokableObjectAsTheAcceptCallableDecidesTheMatches()
+
 	public function testTheCapStopsTheRunMidPageAndSaysSo(): void {
 		$this->rows['magic_1'] = $this->magicRows(20);
 		$this->rows['magic_4'] = $this->magicRows(20);
