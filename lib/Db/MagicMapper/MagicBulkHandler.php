@@ -871,6 +871,8 @@ class MagicBulkHandler {
 	 * @return array List of column names
 	 *
 	 * @psalm-return list<mixed>
+	 *
+	 * @spec openspec/specs/magic-table-columns/spec.md#requirement-the-catalogue-of-a-magic-table-is-read-on-sqlite-too
 	 */
 	private function getTableColumns(string $tableName): array {
 		try {
@@ -879,6 +881,9 @@ class MagicBulkHandler {
 
 			// Get full table name with the configured database prefix.
 			$fullTableName = $this->getFullTableName(tableName: $tableName);
+			if (SqliteCatalogue::appliesTo(db: $this->sql->db) === true) {
+				return array_column((new SqliteCatalogue(db: $this->sql->db))->columns(fullTableName: $fullTableName), 'column_name');
+			}
 
 			// MySQL/MariaDB: use SHOW COLUMNS.
 			$sql = "SHOW COLUMNS FROM `$fullTableName`";
