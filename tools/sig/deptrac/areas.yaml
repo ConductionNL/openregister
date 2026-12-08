@@ -190,7 +190,7 @@ deptrac:
         - type: directory
           value: 'lib/Kernel/Contracts/Core/.*$'
         - type: directory
-          value: 'lib/BackgroundJob/(AbstractRetentionJob|ActorForwardedJob|CalculationRecomputeJob|CalculationRecomputeQueue|ConfiguredJobRuntime|DbalIntrospectionJob|DeferredObjectEventJob|DraftExpiryJob|GroupReconcilerJob|IdentifierSchemeMigrationJob|JobHandles|JobRuntime|ObjectCleanupJob|ObjectIndexBackfillJob|RecordedJobRuntime|RecordedQueuedJob|RecordsItsRuns|ReindexSelectionJob|SchemaChangeNoticeJob|SchemaRunJob|SearchIndexSyncJob|StateHistoryRebuildJob|TenantDeprovisionJob|TenantPurgeJob|TenantUsageSyncJob|TokenGrantLapseJob)[.]php$'
+          value: 'lib/BackgroundJob/(AbstractRetentionJob|ActorForwardedJob|CalculationRecomputeJob|CalculationRecomputeQueue|ConfiguredJobRuntime|DbalIntrospectionJob|DeferredObjectEventJob|DraftExpiryJob|GroupReconcilerJob|IdentifierSchemeMigrationJob|JobHandles|JobRuntime|ObjectCleanupJob|ObjectIndexBackfillJob|ObjectTextExtractionChunkJob|RecordedJobRuntime|RecordedQueuedJob|RecordsItsRuns|ReindexSelectionJob|SchemaChangeNoticeJob|SchemaRunJob|SearchIndexSyncJob|StateHistoryRebuildJob|TenantDeprovisionJob|TenantPurgeJob|TenantUsageSyncJob|TokenGrantLapseJob)[.]php$'
         - type: directory
           value: 'lib/BackgroundJob/Support/ActorForwardingServices[.]php$'
         - type: directory
@@ -1367,6 +1367,8 @@ deptrac:
           value: 'lib/Service/Deferral/ListenerDeferralInterface[.]php$'
         - type: directory
           value: 'lib/Service/Deferral/ListenerDeferralService[.]php$'
+        - type: directory
+          value: 'lib/Service/Deferral/ObjectExtractionDeferral[.]php$'
         - type: directory
           value: 'lib/Service/Delegation/[^/]*$'
         - type: directory

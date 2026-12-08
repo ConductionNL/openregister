@@ -14,6 +14,7 @@ use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Files\Service\TextExtractionService;
 use OCA\OpenRegister\Kernel\Contracts\AppSettingsInterface;
+use OCA\OpenRegister\Kernel\Contracts\ObjectExtractionDeferralInterface;
 use OCA\OpenRegister\Listener\ObjectChangeListener;
 use OCP\BackgroundJob\IJobList;
 use OCP\EventDispatcher\Event;
@@ -190,7 +191,11 @@ class ObjectChangeListenerGoldenTest extends TestCase {
 			default => $this->createMock(Event::class),
 		};
 
-		(new ObjectChangeListener($extract, $settingsService, $jobList, $logger))->handle($event);
+		// The kill switch (`listenerDeferral=inline`) keeps the per-object job this golden recorded;
+		// the chunked path is ObjectTextExtractionInChunksTest.
+		$deferral = $this->createStub(ObjectExtractionDeferralInterface::class);
+		$deferral->method('isDeferralEnabled')->willReturn(false);
+		(new ObjectChangeListener($extract, $settingsService, $jobList, $logger, $deferral))->handle($event);
 		$trace[] = ['reads', $reads];
 
 		$this->assertSame(self::golden()[$this->dataName()], $trace);

@@ -747,6 +747,7 @@
   "lib/Kernel/Contracts/ObjectCalendarEventsInterface.php",
   "lib/Kernel/Contracts/ObjectCalendarTasksInterface.php",
   "lib/Kernel/Contracts/ObjectExporterInterface.php",
+  "lib/Kernel/Contracts/ObjectExtractionDeferralInterface.php",
   "lib/Kernel/Contracts/ObjectFileCarrierInterface.php",
   "lib/Kernel/Contracts/ObjectFileCopierInterface.php",
   "lib/Kernel/Contracts/ObjectFileWriterInterface.php",
@@ -1539,7 +1540,7 @@
   "Core": 35265,
   "Files": 1408,
   "Integrations": 7105,
-  "Kernel": 10610,
+  "Kernel": 10619,
   "Notifications": 1839,
   "Platform": 0,
   "Processes": 5309,
@@ -1898,6 +1899,7 @@
   "lib/Kernel/Contracts/ObjectCalendarEventsInterface.php",
   "lib/Kernel/Contracts/ObjectCalendarTasksInterface.php",
   "lib/Kernel/Contracts/ObjectExporterInterface.php",
+  "lib/Kernel/Contracts/ObjectExtractionDeferralInterface.php",
   "lib/Kernel/Contracts/ObjectFileCarrierInterface.php",
   "lib/Kernel/Contracts/ObjectFileCopierInterface.php",
   "lib/Kernel/Contracts/ObjectFileWriterInterface.php",
@@ -2124,7 +2126,7 @@
   "lib/Support/RouteUrlTemplate.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 12470,
- "total_loc": 543181,
+ "kernel_loc": 12479,
+ "total_loc": 543302,
  "violation_degree": 0.0101
 }
