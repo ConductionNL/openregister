@@ -418,54 +418,65 @@ class ReferencedCalculationRefresherBranchesTest extends TestCase {
 	/**
 	 * #5141: a cascade (a re-save whose own referrers read what changed) is queued, not re-saved in the user's request.
 	 *
+	 * @return void
+	 *
 	 * @spec openspec/specs/computed-fields/spec.md#requirement-a-referenced-change-refreshes-the-materialised-values-that-read-it
 	 */
 	public function testACascadeIsQueuedInsteadOfResavedInline(): void {
-		$queue = $this->createMock(\OCA\OpenRegister\Kernel\Contracts\CalculationRecomputeQueueInterface::class);
+		$queue = $this->createMock(originalClassName: \OCA\OpenRegister\Kernel\Contracts\CalculationRecomputeQueueInterface::class);
 		$queue->expects($this->once())->method('queue')->with(
-			$this->callback(static fn (array $argument): bool => $argument['filters'] === ['caseType' => 'type-1'] && $argument['dryRun'] === false)
+			$this->callback(
+				callback: static fn (array $argument): bool => $argument['filters'] === ['caseType' => 'type-1'] && $argument['dryRun'] === false
+			)
 		);
-		$refresher = $this->refresher($queue);
+		$refresher = $this->refresher(queue: $queue);
 		$nested    = [];
-		$this->rows->method('findAllInRegisterSchemaTable')->willReturn([$this->referrer('case-1')]);
+		$this->rows->method('findAllInRegisterSchemaTable')->willReturn([$this->referrer(uuid: 'case-1')]);
 		$this->objects->expects($this->once())->method('saveObject')->willReturnCallback(
 			function () use ($refresher, &$nested): ObjectEntity {
-				$nested[] = $refresher->refresh($this->caseType(['startableFlows' => [count($nested)]]), null);
+				$nested[] = $refresher->refresh(updated: $this->caseType(data: ['startableFlows' => [count($nested)]]), old: null);
 				return new ObjectEntity();
 			}
 		);
 
-		$this->assertSame(1, $refresher->refresh($this->caseType(['startableFlows' => [9]]), null));
+		$this->assertSame(expected: 1, actual: $refresher->refresh(updated: $this->caseType(data: ['startableFlows' => [9]]), old: null));
 		// The first level re-saves one case inline; the cascade it starts re-saves nothing and queues one run.
-		$this->assertSame([0], $nested);
-	}
+		$this->assertSame(expected: [0], actual: $nested);
+	}//end testACascadeIsQueuedInsteadOfResavedInline()
 
 	/**
 	 * #5141: a small set below the limit is still re-saved in the request, with nothing queued.
 	 *
+	 * @return void
+	 *
 	 * @spec openspec/specs/computed-fields/spec.md#requirement-a-referenced-change-refreshes-the-materialised-values-that-read-it
 	 */
 	public function testASetBelowTheLimitIsResavedInlineWithAQueue(): void {
+		$below = (ReferencedCalculationRefresher::SYNC_LIMIT - 1);
 		$batch = [];
-		for ($i = 0; $i < (ReferencedCalculationRefresher::SYNC_LIMIT - 1); $i++) {
-			$batch[] = $this->referrer('case-'.$i);
+		for ($i = 0; $i < $below; $i++) {
+			$batch[] = $this->referrer(uuid: 'case-'.$i);
 		}
+
 		$this->rows->method('findAllInRegisterSchemaTable')->willReturn($batch);
-		$this->objects->expects($this->exactly(ReferencedCalculationRefresher::SYNC_LIMIT - 1))->method('saveObject')->willReturn(new ObjectEntity());
-		$queue = $this->createMock(\OCA\OpenRegister\Kernel\Contracts\CalculationRecomputeQueueInterface::class);
+		$this->objects->expects($this->exactly(count: $below))->method('saveObject')->willReturn(new ObjectEntity());
+		$queue = $this->createMock(originalClassName: \OCA\OpenRegister\Kernel\Contracts\CalculationRecomputeQueueInterface::class);
 		$queue->expects($this->never())->method('queue');
 
-		$this->assertSame(ReferencedCalculationRefresher::SYNC_LIMIT - 1, $this->refresher($queue)->refresh($this->caseType(['startableFlows' => [1]]), null));
-	}
+		$saved = $this->refresher(queue: $queue)->refresh(updated: $this->caseType(data: ['startableFlows' => [1]]), old: null);
+		$this->assertSame(expected: $below, actual: $saved);
+	}//end testASetBelowTheLimitIsResavedInlineWithAQueue()
 
 	/**
 	 * #5141: the inline limit stays small, because every re-save runs webhooks and flow triggers in the user's request.
 	 *
+	 * @return void
+	 *
 	 * @spec openspec/specs/computed-fields/spec.md#requirement-a-referenced-change-refreshes-the-materialised-values-that-read-it
 	 */
 	public function testTheInlineLimitIsSmall(): void {
-		$this->assertLessThanOrEqual(25, ReferencedCalculationRefresher::SYNC_LIMIT);
-	}
+		$this->assertLessThanOrEqual(expected: 25, actual: ReferencedCalculationRefresher::SYNC_LIMIT);
+	}//end testTheInlineLimitIsSmall()
 
 	public function testDependenciesIgnoreSchemasWithoutReferences(): void {
 		$schema = new Schema();
