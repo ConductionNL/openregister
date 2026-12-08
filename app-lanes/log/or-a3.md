@@ -6,3 +6,4 @@ PHASE 1 BUILD
 - 2026-12-08T07:57:45Z PR openregister#14023 object-level-sharing 7.2 ticked on a two-instance run (holds); merge refused -> MERGE PLEASE queued. 8.3/8.5 remain (flows need flows-as-objects; doriath unreachable)
 - 2026-12-08T07:58:18Z START organisation-public-read 2.2 live (stackiq 4.3 landed) on the sandbox stack, branch app-lane/or-a3/organisation-public-read
 - 2026-12-08T08:00:43Z PR stackiq#2569 (catalogOrganization rejected on fresh install, found on the organisation-public-read 2.2 live run); merge refused -> MERGE PLEASE
+- 2026-12-08T08:02:55Z PR stackiq#2570 (profiles --apply failed for Active organisations; found on the organisation-public-read 2.2 run); MERGE PLEASE
