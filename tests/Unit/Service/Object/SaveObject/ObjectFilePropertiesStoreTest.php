@@ -97,16 +97,18 @@ class ObjectFilePropertiesStoreTest extends TestCase {
 	}//end properties()
 
 	/**
-	 * A write for a new entity.
+	 * A write for a new entity, inserted with the request data plus what the create stamped on it.
 	 *
-	 * @param array<string, mixed> $data The data.
+	 * @param array<string, mixed> $data    The request data.
+	 * @param array<string, mixed> $stamped Fields the create set that the request did not carry.
 	 *
 	 * @return ObjectFileWrite
 	 */
-	private function write(array $data): ObjectFileWrite {
+	private function write(array $data, array $stamped = []): ObjectFileWrite {
 		$entity = new ObjectEntity();
 		$entity->setUuid('o-1');
 		$entity->setImage('old.png');
+		$entity->setObject(array_replace($data, $stamped));
 		$write = new ObjectFileWrite();
 		$write->entity = $entity;
 		$write->data = $data;
@@ -131,6 +133,28 @@ class ObjectFilePropertiesStoreTest extends TestCase {
 		$this->assertNull($entity->getImage());
 		$this->assertSame($saved, $write->entity, 'the write carries the saved entity onward');
 	}//end testCreateWritesTheFileIdsBack()
+
+	/**
+	 * On create only the stored file properties are written over the inserted object, so a field
+	 * the create stamped (the lifecycle's initial state) survives an empty file value (#4598).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	public function testCreateKeepsWhatTheCreateStamped(): void {
+		$write = $this->write(data: ['photo' => null, 'name' => 'Ann'], stamped: ['status' => 'Draft']);
+		$entity = $write->entity;
+		$this->objects->expects($this->once())->method('update')->willReturnArgument(0);
+
+		$this->properties()->storeForCreate($write);
+
+		$this->assertSame(
+			['photo' => 42, 'name' => 'Ann', 'status' => 'Draft'],
+			array_intersect_key($entity->getObject(), ['photo' => 1, 'name' => 1, 'status' => 1])
+		);
+		$this->assertArrayNotHasKey('status', $write->data, 'the request data is not widened');
+	}//end testCreateKeepsWhatTheCreateStamped()
 
 	/**
 	 * Without file properties nothing is written and the entity comes back as it was.

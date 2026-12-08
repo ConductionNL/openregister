@@ -62,8 +62,9 @@ final class ObjectFileProperties {
 		$this->logger->debug(message: '[SaveObject] processFilePropertiesWithRollback called', context: $context);
 
 		try {
-			if ($this->storeProperties(write: $write) !== []) {
-				$this->writeFileIds(write: $write);
+			$properties = $this->storeProperties(write: $write);
+			if ($properties !== []) {
+				$this->writeFileIds(write: $write, properties: $properties);
 			}
 
 			return $write->entity;
@@ -158,18 +159,29 @@ final class ObjectFileProperties {
 	}//end isFile()
 
 	/**
-	 * Write the data with file ids back onto the saved object and update it.
+	 * Write the file ids of the stored properties onto the saved object and update it.
 	 *
-	 * @param ObjectFileWrite $write The file write.
+	 * Only the stored properties are overlaid onto the object as it was inserted, as
+	 * storeForUpdate() does (BUG-OBJ-8). Replacing the object with the request data
+	 * would drop what the create stamped on it and the request did not carry, such as
+	 * the lifecycle field's initial state (#4598): the update then moves that field
+	 * from its initial state to empty and is refused as lifecycle-invalid-value.
+	 *
+	 * @param ObjectFileWrite $write      The file write.
+	 * @param list<string>    $properties The names of the stored file properties.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
-	private function writeFileIds(ObjectFileWrite $write): void {
+	private function writeFileIds(ObjectFileWrite $write, array $properties): void {
 		$this->logger->debug(
 			message: '[SaveObject] File properties processed, updating object with file IDs',
 			context: ['app' => 'openregister', 'uuid' => $write->entity->getUuid()]
 		);
-		$write->entity->setObject($write->data);
+		$write->entity->setObject(
+			array_replace($write->entity->getObject() ?? [], array_intersect_key($write->data, array_flip($properties)))
+		);
 		$this->clearImage(object: $write->entity, schema: $write->schema);
 		$write->entity = $this->objects->update(entity: $write->entity, register: $write->register, schema: $write->schema);
 	}//end writeFileIds()
