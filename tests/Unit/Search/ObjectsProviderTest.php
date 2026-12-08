@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Search;
 
+use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Tests\Unit\Support\OneServiceContainer;
 use OCA\OpenRegister\Tests\Support\RealObjectEntity;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\RegisterMapper;
@@ -94,7 +96,7 @@ class ObjectsProviderTest extends TestCase {
 			$this->urlGenerator,
 			$this->l10n,
 			new ObjectPreviewSources(
-				objectService: $objectService ?? $this->objectService,
+				container: new OneServiceContainer(ObjectOperationsInterface::class, $objectService ?? $this->objectService),
 				deepLinkRegistry: $this->deepLinkRegistry,
 				schemaMapper: $schemaMapper,
 				registerMapper: $registerMapper
@@ -109,10 +111,28 @@ class ObjectsProviderTest extends TestCase {
 		);
 
 		return new ObjectsProvider(
-			$objectService ?? $this->objectService,
+			new OneServiceContainer(ObjectOperationsInterface::class, $objectService ?? $this->objectService),
 			new \OCA\OpenRegister\Db\SchemaCatalog($registerMapper, $schemaMapper, $this->createMock(\OCA\OpenRegister\Db\MagicMapperInterface::class)),
 			new \OCA\OpenRegister\Search\ObjectsProviderOutput($this->l10n, $resultFormatter, $this->logger)
 		);
+	}
+
+	public function testItsIdentityNeverBuildsTheObjectService(): void {
+		$container = $this->createMock(\Psr\Container\ContainerInterface::class);
+		$container->expects($this->never())->method('get');
+		$this->l10n->method('t')->willReturnArgument(0);
+		$provider = new ObjectsProvider(
+			$container,
+			$this->createMock(\OCA\OpenRegister\Db\SchemaCatalogInterface::class),
+			new \OCA\OpenRegister\Search\ObjectsProviderOutput(
+				$this->l10n,
+				new ObjectSearchResultFormatter($this->urlGenerator, $this->deepLinkRegistry, $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaLabelsInterface::class)),
+				$this->logger
+			)
+		);
+
+		$this->assertSame('openregister_objects', $provider->getId());
+		$this->assertSame(10, $provider->getOrder('files.view.index', []));
 	}
 
 	/**
@@ -1034,12 +1054,12 @@ class ObjectsProviderTest extends TestCase {
 		$preview = new ObjectPreviewFormatter(
 			$this->urlGenerator,
 			$this->l10n,
-			new ObjectPreviewSources(objectService: $objectService, deepLinkRegistry: $this->deepLinkRegistry, schemaMapper: $schemaMapper, registerMapper: $this->registerMapper),
+			new ObjectPreviewSources(container: new OneServiceContainer(ObjectOperationsInterface::class, $objectService), deepLinkRegistry: $this->deepLinkRegistry, schemaMapper: $schemaMapper, registerMapper: $this->registerMapper),
 			$this->logger
 		);
 		$declarations = new SearchResultDeclarations($schemaMapper, $this->logger);
 		$provider = fn (?SearchResultDeclarations $with): ObjectsProvider => new ObjectsProvider(
-			$objectService,
+			new OneServiceContainer(ObjectOperationsInterface::class, $objectService),
 			new \OCA\OpenRegister\Db\SchemaCatalog($this->registerMapper, $schemaMapper, $this->createMock(\OCA\OpenRegister\Db\MagicMapperInterface::class)),
 			new \OCA\OpenRegister\Search\ObjectsProviderOutput($this->l10n, new ObjectSearchResultFormatter($this->urlGenerator, $this->deepLinkRegistry, $preview, $with), $this->logger, $with)
 		);
@@ -1110,12 +1130,12 @@ class ObjectsProviderTest extends TestCase {
 		$preview = new ObjectPreviewFormatter(
 			$this->urlGenerator,
 			$this->l10n,
-			new ObjectPreviewSources(objectService: $objectService, deepLinkRegistry: $this->deepLinkRegistry, schemaMapper: $schemaMapper, registerMapper: $this->registerMapper),
+			new ObjectPreviewSources(container: new OneServiceContainer(ObjectOperationsInterface::class, $objectService), deepLinkRegistry: $this->deepLinkRegistry, schemaMapper: $schemaMapper, registerMapper: $this->registerMapper),
 			$this->logger
 		);
 		$declarations = new SearchResultDeclarations($schemaMapper, $this->logger);
 		$provider = new ObjectsProvider(
-			$objectService,
+			new OneServiceContainer(ObjectOperationsInterface::class, $objectService),
 			new \OCA\OpenRegister\Db\SchemaCatalog($this->registerMapper, $schemaMapper, $this->createMock(\OCA\OpenRegister\Db\MagicMapperInterface::class)),
 			new \OCA\OpenRegister\Search\ObjectsProviderOutput($this->l10n, new ObjectSearchResultFormatter($this->urlGenerator, $this->deepLinkRegistry, $preview, $declarations), $this->logger, $declarations)
 		);
@@ -1176,7 +1196,7 @@ class ObjectsProviderTest extends TestCase {
 		$catalog = new \OCA\OpenRegister\Db\SchemaCatalog($registerMapper, $schemaMapper, $this->createMock(\OCA\OpenRegister\Db\MagicMapperInterface::class));
 		$output = new \OCA\OpenRegister\Search\ObjectsProviderOutput($this->l10n, $this->createMock(\OCA\OpenRegister\Service\Search\ObjectSearchResultFormatterInterface::class), $this->logger);
 		$provider = new ObjectsProvider(
-			$objectService,
+			new OneServiceContainer(ObjectOperationsInterface::class, $objectService),
 			$catalog,
 			$output,
 			new \OCA\OpenRegister\Search\SearchScopeCatalog(catalog: $catalog, logger: $this->logger, deepLink: $deepLink)
@@ -1233,7 +1253,7 @@ class ObjectsProviderTest extends TestCase {
 		$output = new \OCA\OpenRegister\Search\ObjectsProviderOutput($this->l10n, $this->createMock(\OCA\OpenRegister\Service\Search\ObjectSearchResultFormatterInterface::class), $this->logger);
 
 		return new ObjectsProvider(
-			$objectService,
+			new OneServiceContainer(ObjectOperationsInterface::class, $objectService),
 			$catalog,
 			$output,
 			new \OCA\OpenRegister\Search\SearchScopeCatalog(catalog: $catalog, logger: $this->logger, deepLink: $deepLink)
@@ -1350,13 +1370,13 @@ class ObjectsProviderTest extends TestCase {
 			$fileArm = new \OCA\OpenRegister\Search\FileHitSearch(
 				$this->createMock(\OCA\OpenRegister\Kernel\Contracts\ChunkMapperInterface::class),
 				$this->createMock(\OCA\OpenRegister\Kernel\Contracts\FileOwnerLookupInterface::class),
-				$this->createMock(\OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface::class),
+				new OneServiceContainer(ObjectOperationsInterface::class, $this->createMock(\OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface::class)),
 				$this->logger
 			);
 		}
 
 		return new ObjectsProvider(
-			$objectService,
+			new OneServiceContainer(ObjectOperationsInterface::class, $objectService),
 			$catalog,
 			$output,
 			new \OCA\OpenRegister\Search\SearchScopeCatalog(catalog: $catalog, logger: $this->logger),
