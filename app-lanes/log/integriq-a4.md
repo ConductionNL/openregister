@@ -50,3 +50,4 @@
 - 2026-12-08T23:36:40Z PR integriq#4587 batch 7 part 8 (stacked on #4579), MERGE PLEASE. KNOWN_OPEN 8 left. START cov-unit-4 bug NOTE (StorageService userSession, updateIdsOnSubObjects list, ViewUpdatedOrCreated listener), branch app-lane/integriq-a4/iq-cov-bugs. [skip ci]
 - 2026-12-08T23:38:25Z PR integriq#4588 cov-unit-4 bugs fixed, merge refused: MERGE PLEASE. Lease iq-issues-covbugs released. START batch 7 part 9 (KNOWN_OPEN 8), branch app-lane/integriq-a4/iq-issues-7-part9 stacked on part 8. [skip ci]
 - 2026-12-08T23:40:01Z PR integriq#4589 batch 7 part 9 (kiss_klantcontact + KissPullJob system reads), MERGE PLEASE. KNOWN_OPEN 7 left. Continuing part 10 (peppol_transmission, ris_sync_record). [skip ci]
+- 2026-12-08T23:41:42Z PR integriq#4590 batch 7 part 10 (peppol_transmission + engine-context fix), MERGE PLEASE. KNOWN_OPEN 6 left (api_product, api_product_subscription, approval_request, event_message, ris_sync_record (NOTE queued), sms_message). [skip ci]
