@@ -137,7 +137,7 @@
     "@babel/core": "^7.23.9",
     "@babel/plugin-transform-typescript": "^7.29.9",
     "@babel/preset-env": "^7.29.14",
-    "@babel/preset-typescript": "^7.26.0",
+    "@babel/preset-typescript": "^7.29.17",
     "@babel/traverse": "^7.29.15",
     "@cyclonedx/cyclonedx-npm": "^7.0.1",
     "@nextcloud/browserslist-config": "^3.1.2",
