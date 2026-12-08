@@ -12,3 +12,4 @@
 - 2026-12-08T07:57:02Z shillinq before: pcov phpunit-unit.xml 90.30% (91017/100792, 13793 tests, 484 risky, 1 failure, 4 PHPUnit warnings, 1 warning) at development 1dd60f8
 - 2026-12-08T08:12:00Z MERGED shillinq#3692 (l10n: 'Payments' missing from source/en.json so server nl.json lacked it; fixes the 1 failing PortalContributionProviderTest)
 - 2026-12-08T08:12:00Z MERGED shillinq#3693 (@uses on 127 test files, 2 stale Kernel @uses repointed; risky 484 -> 0, PHPUnit warnings 4 -> 0): 95.88% (96640/100792); .coverage-baseline 84.00 -> 95.38
+- 2026-12-08T08:12:35Z shillinq: 8 helpers on batches b1-b8 (~519 of 4152 uncovered lines each, branches app-lane/cov-unit-3/phpunit-shillinq-b1..b8, development ae4f553)
