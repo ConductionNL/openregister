@@ -29,6 +29,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
+use OCA\OpenRegister\Tests\Support\CheckedSchema;
 use OCA\OpenRegister\Db\Schema;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
@@ -82,6 +83,7 @@ class SchemaMcpVocabularyTest extends TestCase {
 		];
 
 		$this->schema->setConfiguration(['x-openregister-mcp' => $mcp]);
+		CheckedSchema::settled($this->schema);
 
 		$config = $this->schema->getConfiguration();
 
@@ -98,6 +100,7 @@ class SchemaMcpVocabularyTest extends TestCase {
 	 */
 	public function testDisabledMcpAnnotationSurvivesRoundTrip(): void {
 		$this->schema->setConfiguration(['x-openregister-mcp' => ['enabled' => false]]);
+		CheckedSchema::settled($this->schema);
 
 		$config = $this->schema->getConfiguration();
 
@@ -114,6 +117,7 @@ class SchemaMcpVocabularyTest extends TestCase {
 	 */
 	public function testAbsentMcpAnnotationIsNotPresent(): void {
 		$this->schema->setConfiguration(['x-openregister-archival' => ['retention' => ['default' => 'P30D']]]);
+		CheckedSchema::settled($this->schema);
 
 		$config = $this->schema->getConfiguration();
 
@@ -135,6 +139,7 @@ class SchemaMcpVocabularyTest extends TestCase {
 				'x-openregister-mcp' => ['enabled' => true],
 			]
 		);
+		CheckedSchema::settled($this->schema);
 
 		$config = $this->schema->getConfiguration();
 
