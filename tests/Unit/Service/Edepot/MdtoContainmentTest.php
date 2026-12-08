@@ -11,7 +11,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Edepot;
 
-use OCA\OpenRegister\Db\MagicMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Edepot\MdtoContainment;
 use OCA\OpenRegister\Service\Edepot\MdtoSourceReader;
@@ -30,7 +30,7 @@ use RuntimeException;
  */
 class MdtoContainmentTest extends TestCase {
 
-	private MagicMapperInterface&MockObject $objects;
+	private ObjectReaderInterface&MockObject $objects;
 
 	private MdtoSourceReader&MockObject $sourceReader;
 
@@ -38,7 +38,7 @@ class MdtoContainmentTest extends TestCase {
 
 	protected function setUp(): void {
 		parent::setUp();
-		$this->objects = $this->createMock(MagicMapperInterface::class);
+		$this->objects = $this->createMock(ObjectReaderInterface::class);
 		$this->sourceReader = $this->createMock(MdtoSourceReader::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 	}//end setUp()

@@ -27,8 +27,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Edepot;
 
-use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -49,12 +49,12 @@ use Throwable;
 class MdtoContainment {
 
 	/**
-	 * @param MagicMapperInterface $objects      Finds a part by id and the records referencing a record.
-	 * @param MdtoSourceReader     $sourceReader Reads a record's declared parts and its name.
-	 * @param LoggerInterface      $logger       Notes a lookup that failed.
+	 * @param ObjectReaderInterface $objects      Finds a part by id and the records referencing a record.
+	 * @param MdtoSourceReader      $sourceReader Reads a record's declared parts and its name.
+	 * @param LoggerInterface       $logger       Notes a lookup that failed.
 	 */
 	public function __construct(
-		private readonly MagicMapperInterface $objects,
+		private readonly ObjectReaderInterface $objects,
 		private readonly MdtoSourceReader $sourceReader,
 		private readonly LoggerInterface $logger,
 	) {
