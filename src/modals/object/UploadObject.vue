@@ -36,7 +36,7 @@ import {
 				</template>
 				{{ t('openregister', 'Back to schema') }}
 			</NcButton>
-			<CloseCancelButton :label="success ? 'Close' : 'Cancel'" @click="closeModal" />
+			<CloseCancelButton :success="success" @click="closeModal" />
 			<NcButton
 				v-if="success === null"
 				:disabled="
@@ -330,7 +330,7 @@ export default {
 		showUploadFailure(error) {
 			this.success = false
 			this.error =
-				error.message || 'An error occurred while uploading the object'
+				error.message || t('openregister', 'An error occurred while uploading the object')
 		},
 
 		/**

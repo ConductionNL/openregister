@@ -161,4 +161,21 @@ class ApiPathAliasesTest extends TestCase {
 		);
 		$this->assertSame(count($aliasNames), count(array_unique($aliasNames)));
 	}//end testTheShippedRoutesHaveVersionedAliases()
+
+	/**
+	 * A resource that is already versioned, or a protocol, gains no alias.
+	 *
+	 * @return void
+	 */
+	public function testAResourceThatIsNotDeprecatedGainsNoAlias(): void {
+		$original = [
+			'resources' => [
+				'Things'  => ['url' => '/api/v1/things'],
+				'Graphql' => ['url' => 'api/graphql'],
+			],
+			'routes'    => [],
+		];
+
+		$this->assertSame(expected: $original, actual: ApiPathAliases::withVersionedAliases(routes: $original));
+	}//end testAResourceThatIsNotDeprecatedGainsNoAlias()
 }//end class

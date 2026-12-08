@@ -41,6 +41,17 @@ use ReflectionNamedType;
 
 class WiringFactoriesBuildTest extends TestCase
 {
+    use FactoryWiringAssertions;
+
+    /**
+     * The wirings whose built services must also hold every optional object dependency
+     * (FactoryWiringAssertions). The mappers are guarded since SchemaMapper and
+     * WebhookMapper shipped without one; the other wirings are not reviewed yet.
+     *
+     * @var list<class-string>
+     */
+    private const FULLY_WIRED = [MapperWiring::class];
+
     /**
      * The registrations of the wiring class under test.
      *
@@ -197,6 +208,10 @@ class WiringFactoriesBuildTest extends TestCase
             self::assertIsObject($service, $id);
             if (class_exists($id) === true || interface_exists($id) === true) {
                 self::assertInstanceOf($id, $service, $id);
+            }
+
+            if (in_array($wiring, self::FULLY_WIRED, true) === true) {
+                $this->assertFactorySuppliedEveryOptionalDependency(service: $service);
             }
         }
 

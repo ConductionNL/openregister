@@ -75,6 +75,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectExportRequest
  * @uses \OCA\OpenRegister\Service\Serializer\RegisterSerializer
  * @uses \OCA\OpenRegister\Exception\OfficeServerRequiredException
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class RegisterDownloadsTest extends TestCase {
 	/**

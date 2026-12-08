@@ -30,7 +30,6 @@ use OCA\OpenRegister\Kernel\Contracts\GitHubClientInterface;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\ShareableConfigCatalogueInterface;
 use OCA\OpenRegister\Kernel\Contracts\McpCatalogueInterface;
 use OCA\OpenRegister\Kernel\Contracts\NotificationTemplatesInterface;
-use OCA\OpenRegister\Kernel\Contracts\ObjectCalendarEventsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectExporterInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectImporterInterface;
 use OCA\OpenRegister\Kernel\Contracts\ScheduledReportsInterface;
@@ -71,16 +70,6 @@ use OCA\OpenRegister\Service\ConfigurationDeployment\DeploymentPreviewService;
 use OCA\OpenRegister\Service\ConfigurationDeployment\DeploymentPreviewServiceInterface;
 use OCA\OpenRegister\Service\ConfigurationDeployment\DeploymentService;
 use OCA\OpenRegister\Service\ConfigurationDeployment\DeploymentServiceInterface;
-use OCA\OpenRegister\Service\Credential\CredentialAppTokenService;
-use OCA\OpenRegister\Service\Credential\CredentialAppTokenServiceInterface;
-use OCA\OpenRegister\Service\Credential\DoriathApplicationRegistrar;
-use OCA\OpenRegister\Service\Credential\DoriathApplicationRegistrarInterface;
-use OCA\OpenRegister\Service\Credential\DoriathCredentialKeys;
-use OCA\OpenRegister\Service\Credential\DoriathCredentialStore;
-use OCA\OpenRegister\Service\Credential\OAuth2ConnectionRepository;
-use OCA\OpenRegister\Service\Credential\OAuth2ConnectionRepositoryInterface;
-use OCA\OpenRegister\Service\Credential\ProviderCatalogue;
-use OCA\OpenRegister\Service\Credential\ProviderCatalogueInterface;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetInstaller;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetRecord;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetRecordInterface;
@@ -96,20 +85,10 @@ use OCA\OpenRegister\Service\Export\ExportProfileWriter;
 use OCA\OpenRegister\Service\Export\ExportProfileWriterInterface;
 use OCA\OpenRegister\Service\Export\Odt\OdtWriter;
 use OCA\OpenRegister\Service\Export\Odt\OdtWriterInterface;
-use OCA\OpenRegister\Service\Handoff\HandoffAnnotationValidator;
-use OCA\OpenRegister\Service\Handoff\HandoffAnnotationValidatorInterface;
-use OCA\OpenRegister\Service\Handoff\HandoffContractBindingValidator;
-use OCA\OpenRegister\Service\Handoff\HandoffContractBindingValidatorInterface;
-use OCA\OpenRegister\Service\Handoff\HandoffService;
-use OCA\OpenRegister\Service\Handoff\HandoffServiceInterface;
 use OCA\OpenRegister\Service\Import\ImportPreviewService;
 use OCA\OpenRegister\Service\Import\ImportPreviewServiceInterface;
 use OCA\OpenRegister\Service\Import\SourceRowReader;
 use OCA\OpenRegister\Service\Import\SourceRowReaderInterface;
-use OCA\OpenRegister\Service\Integration\ExternalIntegrationRouter;
-use OCA\OpenRegister\Service\Integration\ExternalIntegrationRouterInterface;
-use OCA\OpenRegister\Service\Integration\Providers\BrpPersonProvider;
-use OCA\OpenRegister\Service\Integration\Providers\BrpPersonProviderInterface;
 use OCA\OpenRegister\Service\Interaction\FavouriteService;
 use OCA\OpenRegister\Service\Interaction\FavouriteServiceInterface;
 use OCA\OpenRegister\Service\Interaction\WatcherService;
@@ -157,8 +136,6 @@ use OCA\OpenRegister\Service\ShippedBaseline\ShippedBaselineResetService;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedBaselineResetServiceInterface;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedConflictService;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedConflictServiceInterface;
-use OCA\OpenRegister\Service\Sync\HarvestPipelineService;
-use OCA\OpenRegister\Service\Sync\HarvestPipelineServiceInterface;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 
 /**
@@ -176,13 +153,9 @@ final class ContractBindings {
 	 * @var array<class-string, class-string>
 	 */
 	public const BINDINGS = [
-		ActivityFilterServiceInterface::class => ActivityFilterService::class,
-		AnalyticsLinkServiceInterface::class => AnalyticsLinkService::class,
-		AnalyticsSeriesServiceInterface::class => AnalyticsSeriesService::class,
 		AppConfigurationImporterInterface::class => ConfigurationService::class,
 		ApplicationServiceInterface::class => ApplicationService::class,
 		AppRegisterImportRunnerInterface::class => AppRegisterImportRunner::class,
-		DoriathCredentialKeys::class => DoriathCredentialStore::class,
 		MovedJobStateInterface::class => MovedJobState::class,
 		OdtWriterInterface::class => OdtWriter::class,
 		HtmlPdfConverterInterface::class => OfficeHtmlPdfConverter::class,
@@ -207,29 +180,16 @@ final class ContractBindings {
 		\OCA\OpenRegister\Kernel\Contracts\Integrations\ObjectPreviewInterface::class => \OCA\OpenRegister\Service\Reference\ObjectPreviewFormatter::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaLabelsInterface::class => \OCA\OpenRegister\Service\Reference\ObjectPreviewFormatter::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\ObjectPreviewCacheInterface::class => \OCA\OpenRegister\Service\Reference\ObjectPreviewFormatter::class,
-		DoriathApplicationRegistrarInterface::class => DoriathApplicationRegistrar::class,
 		ConfigurationDraftsInterface::class => ConfigurationDraftService::class,
 		ConfigurationKeyRegistryInterface::class => ConfigurationKeyRegistry::class,
 		DeploymentPreviewServiceInterface::class => DeploymentPreviewService::class,
 		DeploymentServiceInterface::class => DeploymentService::class,
 		\OCA\OpenRegister\Kernel\Contracts\PromotionLandingInterface::class => \OCA\OpenRegister\Service\ConfigurationDeployment\PromotionLanding::class,
-		\OCA\OpenRegister\Service\Connection\ConnectionReporterInterface::class => \OCA\OpenRegister\Service\Connection\ConnectionReporter::class,
-		BrpPersonProviderInterface::class => BrpPersonProvider::class,
-		CaseTokenServiceInterface::class => CaseTokenService::class,
-		FederationShareServiceInterface::class => FederationShareService::class,
 		ShippedBaselineResetServiceInterface::class => ShippedBaselineResetService::class,
 		ShippedConflictServiceInterface::class => ShippedConflictService::class,
 		MaintenanceModeServiceInterface::class => MaintenanceModeService::class,
 		\OCA\OpenRegister\Service\Operations\MaintenanceModeHoldInterface::class => MaintenanceModeService::class,
-		\OCA\OpenRegister\Service\WellKnown\SecurityTxtBuilderInterface::class => \OCA\OpenRegister\Service\WellKnown\SecurityTxtBuilder::class,
-		\OCA\OpenRegister\Service\Credential\OAuth2ConnectServiceInterface::class => \OCA\OpenRegister\Service\Credential\OAuth2ConnectService::class,
-		\OCA\OpenRegister\Service\Credential\OAuth2EndpointsInterface::class => \OCA\OpenRegister\Service\Credential\OAuth2Endpoints::class,
-		\OCA\OpenRegister\Service\Credential\OAuth2InstanceClientInterface::class => \OCA\OpenRegister\Service\Credential\OAuth2InstanceClient::class,
-		\OCA\OpenRegister\Service\Credential\OAuth2RelayGuardInterface::class => \OCA\OpenRegister\Service\Credential\OAuth2RelayGuard::class,
-		\OCA\OpenRegister\Service\Credential\OAuth2StateServiceInterface::class => \OCA\OpenRegister\Service\Credential\OAuth2StateService::class,
-		OAuth2ConnectionRepositoryInterface::class => OAuth2ConnectionRepository::class,
 		RecordTemplateStoreInterface::class => RecordTemplateService::class,
-		\OCA\OpenRegister\Service\ShareLinkServiceInterface::class => \OCA\OpenRegister\Service\ShareLinkService::class,
 		UserTaskListInterface::class => \OCA\OpenRegister\Service\TaskService::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\AuditEntryWriterInterface::class => \OCA\OpenRegister\Service\Audit\AuditEntryWriter::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\AccessLinkUseRecorderInterface::class => \OCA\OpenRegister\Service\Audit\AccessLinkUseRecorder::class,
@@ -240,22 +200,12 @@ final class ContractBindings {
 		\OCA\OpenRegister\Service\TmloServiceInterface::class => \OCA\OpenRegister\Service\TmloService::class,
 		\OCA\OpenRegister\Service\SchemaTeardownInterface::class => \OCA\OpenRegister\Service\SchemaDeletionService::class,
 		\OCA\OpenRegister\Service\AvgRetentionPassInterface::class => \OCA\OpenRegister\Service\AvgRetentionService::class,
-		BookmarkLinkServiceInterface::class => BookmarkLinkService::class,
 		BulkTranslationServiceInterface::class => BulkTranslationService::class,
-		CalendarLinkServiceInterface::class => CalendarLinkService::class,
-		CollectiveLinkServiceInterface::class => CollectiveLinkService::class,
 		ConsistencyCheckServiceInterface::class => ConsistencyCheckService::class,
 		ConsistencyRepairServiceInterface::class => ConsistencyRepairService::class,
-		ContactServiceInterface::class => ContactService::class,
-		CospendLinkServiceInterface::class => CospendLinkService::class,
-		\OCA\OpenRegister\Service\Outbound\ProxySettingsInterface::class => \OCA\OpenRegister\Service\Outbound\ProxySettings::class,
-		DeckCardServiceInterface::class => DeckCardService::class,
-		DeckLinkServiceInterface::class => DeckLinkService::class,
 		DeepLinkRegistryServiceInterface::class => DeepLinkRegistryService::class,
 		DeepLinkResolverInterface::class => DeepLinkRegistryService::class,
 		DemoDataServiceInterface::class => DemoDataService::class,
-		EmailLinkServiceInterface::class => EmailLinkService::class,
-		EndpointServiceInterface::class => EndpointService::class,
 		ExampleSetInstallerInterface::class => ExampleSetInstaller::class,
 		ExampleSetRecordInterface::class => ExampleSetRecord::class,
 		ExampleSetRemoverInterface::class => ExampleSetRemover::class,
@@ -264,8 +214,6 @@ final class ContractBindings {
 		ExportGuardInterface::class => ExportGate::class,
 		ExportProfileServiceInterface::class => ExportProfileService::class,
 		ExportProfileWriterInterface::class => ExportProfileWriter::class,
-		HandoffAnnotationValidatorInterface::class => HandoffAnnotationValidator::class,
-		HandoffContractBindingValidatorInterface::class => HandoffContractBindingValidator::class,
 		FavouriteServiceInterface::class => FavouriteService::class,
 		FederatedConfigServiceInterface::class => FederatedConfigService::class,
 		FederatedConfigAccessInterface::class => FederatedConfigAccess::class,
@@ -279,8 +227,6 @@ final class ContractBindings {
 		\OCA\OpenRegister\Kernel\Contracts\Core\ObjectFolderAccessInterface::class => FileService::class,
 		FileServiceInterface::class => FileService::class,
 		FileWriterInterface::class => FileService::class,
-		FlowLinkServiceInterface::class => FlowLinkService::class,
-		FormLinkServiceInterface::class => FormLinkService::class,
 		\OCA\OpenRegister\Notifications\Service\Notification\ScheduledMessageStoreInterface::class
 			=> \OCA\OpenRegister\Notifications\Service\Notification\ScheduledMessageStore::class,
 		GitHubClientInterface::class => GitHubHandler::class,
@@ -291,17 +237,12 @@ final class ContractBindings {
 		\OCA\OpenRegister\Service\Configuration\RateLimiterServiceInterface::class
 			=> \OCA\OpenRegister\Service\Configuration\RateLimiterService::class,
 		GitLabHandlerInterface::class => GitLabHandler::class,
-		HandoffServiceInterface::class => HandoffService::class,
-		HarvestPipelineServiceInterface::class => HarvestPipelineService::class,
 		ImportPreviewServiceInterface::class => ImportPreviewService::class,
 		JobAlertServiceInterface::class => JobAlertService::class,
 		JobRunRecorderInterface::class => JobRunRecorder::class,
 		JobRunRecordingInterface::class => JobRunRecorder::class,
 		JobScheduleServiceInterface::class => JobScheduleService::class,
-		LinkedEntityServiceInterface::class => LinkedEntityService::class,
 		ManifestServiceInterface::class => ManifestService::class,
-		MapLinkServiceInterface::class => MapLinkService::class,
-		MappingServiceInterface::class => MappingService::class,
 		McpCatalogueInterface::class => McpDiscoveryService::class,
 		\OCA\OpenRegister\Service\MigrationPack\MigrationPackErrorResponderInterface::class
 			=> \OCA\OpenRegister\Service\MigrationPack\MigrationPackErrorResponder::class,
@@ -313,17 +254,12 @@ final class ContractBindings {
 		MigrationServiceInterface::class => MigrationService::class,
 		NotificationServiceInterface::class => NotificationService::class,
 		NotificationTemplatesInterface::class => NotificationTemplateRegistry::class,
-		ObjectCalendarEventsInterface::class => CalendarEventService::class,
 		ObjectFilesInterface::class => FileService::class,
 		ObjectExporterInterface::class => ExportService::class,
 		ObjectImporterInterface::class => ImportService::class,
 		ObjectRelationCleanupServiceInterface::class => ObjectRelationCleanupService::class,
-		OpenProjectLinkServiceInterface::class => OpenProjectLinkService::class,
 		OperationsConsoleServiceInterface::class => OperationsConsoleService::class,
 		OperationsJobsServiceInterface::class => OperationsJobsService::class,
-		PersonLinkServiceInterface::class => PersonLinkService::class,
-		PhotoLinkServiceInterface::class => PhotoLinkService::class,
-		PollLinkServiceInterface::class => PollLinkService::class,
 		RegisterDescriptorServiceInterface::class => RegisterDescriptorService::class,
 		RetentionSettingsReaderInterface::class => ObjectRetentionHandler::class,
 		RetentionSettingsInterface::class => ObjectRetentionHandler::class,
@@ -338,35 +274,26 @@ final class ContractBindings {
 		SourceRowReaderInterface::class => SourceRowReader::class,
 		SupportBundleServiceInterface::class => SupportBundleService::class,
 		TablePdfRendererInterface::class => ExportService::class,
-		TalkLinkServiceInterface::class => TalkLinkService::class,
-		TimeTrackerLinkServiceInterface::class => TimeTrackerLinkService::class,
 		VocabularyImporterInterface::class => VocabularyImportService::class,
 		WatcherServiceInterface::class => WatcherService::class,
-		XwikiLinkServiceInterface::class => XwikiLinkService::class,
 		SettingsServiceInterface::class => SettingsService::class,
 		\OCA\OpenRegister\Service\ExampleSet\ExampleSetDailyRefreshInterface::class => \OCA\OpenRegister\Service\ExampleSet\ExampleSetDailyRefresh::class,
 		\OCA\OpenRegister\Service\ExampleSet\ExampleSetCatalogueInterface::class => \OCA\OpenRegister\Service\ExampleSet\ExampleSetCatalogue::class,
 		\OCA\OpenRegister\Service\ExampleSet\ExampleSetDailyMarksInterface::class => \OCA\OpenRegister\Service\ExampleSet\ExampleSetDailyRefresh::class,
 		ExampleSetTimelineRowsInterface::class => ExampleSetTimelineEntries::class,
 		ExampleSetViewRowsInterface::class => ExampleSetViews::class,
-		\OCA\OpenRegister\Service\Sync\SourceFetcherLookupInterface::class => \OCA\OpenRegister\Service\Sync\SourceFetcherRegistry::class,
-		\OCA\OpenRegister\Service\Sync\SyncScheduleInterface::class => \OCA\OpenRegister\Service\Sync\SyncScheduleService::class,
-		ExternalIntegrationRouterInterface::class => ExternalIntegrationRouter::class,
 		ConfigurationServiceInterface::class => ConfigurationService::class,
 		ConfigurationTransferInterface::class => ConfigurationService::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\RegisterBundlesInterface::class
 			=> \OCA\OpenRegister\Service\Configuration\RegisterBundles::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\AppImportJobOwnersInterface::class
 			=> \OCA\OpenRegister\Service\Configuration\AppImportJobRecorder::class,
-		\OCA\OpenRegister\Service\Credential\OAuth2CredentialSweepInterface::class => \OCA\OpenRegister\Service\Credential\OAuth2RefreshService::class,
 		ConfigSetShareableConfigTypeInterface::class => ConfigSetShareableConfigType::class,
 		FlowShareableConfigTypeInterface::class => FlowShareableConfigType::class,
 		RegisterSchemaShareableConfigTypeInterface::class => RegisterSchemaShareableConfigType::class,
 		// The area maps below are spread one per entry, never two in a row: PHPStan
 		// skips the item after a spread in an array this size, so two adjacent
 		// spreads end the analysis with an internal error.
-		CredentialAppTokenServiceInterface::class => CredentialAppTokenService::class,
-		ProviderCatalogueInterface::class => ProviderCatalogue::class,
 		NotificationsAnnotationInstallerInterface::class => NotificationsAnnotationInstaller::class,
 		...AccessBindings::BINDINGS,
 		...FeatureBindings::BINDINGS,

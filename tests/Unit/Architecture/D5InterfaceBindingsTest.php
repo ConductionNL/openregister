@@ -23,6 +23,7 @@ namespace OCA\OpenRegister\Tests\Unit\Architecture;
 
 use OCA\OpenRegister\Service\ComplianceServiceBindings;
 use OCA\OpenRegister\Service\ContractBindings;
+use OCA\OpenRegister\Service\Integration\IntegrationWiring;
 use OCA\OpenRegister\Service\CoreServiceBindings;
 use OCA\OpenRegister\Service\Flow\FlowWiring;
 use OCA\OpenRegister\Service\PlatformServiceRegistrar;
@@ -49,9 +50,9 @@ final class D5InterfaceBindingsTest extends TestCase {
 	 * @var array<class-string, array{0: class-string, 1: class-string}>
 	 */
 	private const CASES = [
-		'OCA\OpenRegister\Service\PersonLinkService' => ['OCA\OpenRegister\Service\PersonLinkServiceInterface', ContractBindings::class],
-		'OCA\OpenRegister\Service\PhotoLinkService' => ['OCA\OpenRegister\Service\PhotoLinkServiceInterface', ContractBindings::class],
-		'OCA\OpenRegister\Service\PollLinkService' => ['OCA\OpenRegister\Service\PollLinkServiceInterface', ContractBindings::class],
+		'OCA\OpenRegister\Service\PersonLinkService' => ['OCA\OpenRegister\Service\PersonLinkServiceInterface', IntegrationWiring::class],
+		'OCA\OpenRegister\Service\PhotoLinkService' => ['OCA\OpenRegister\Service\PhotoLinkServiceInterface', IntegrationWiring::class],
+		'OCA\OpenRegister\Service\PollLinkService' => ['OCA\OpenRegister\Service\PollLinkServiceInterface', IntegrationWiring::class],
 		'OCA\OpenRegister\Service\RegisterSchemaLinkageRepairService' => [
 			'OCA\OpenRegister\Service\RegisterSchemaLinkageRepairServiceInterface',
 			CoreServiceBindings::class,
@@ -68,8 +69,8 @@ final class D5InterfaceBindingsTest extends TestCase {
 			'OCA\OpenRegister\Service\SharedSchemaDedupeServiceInterface',
 			ContractBindings::class,
 		],
-		'OCA\OpenRegister\Service\TalkLinkService' => ['OCA\OpenRegister\Service\TalkLinkServiceInterface', ContractBindings::class],
-		'OCA\OpenRegister\Service\TimeTrackerLinkService' => ['OCA\OpenRegister\Service\TimeTrackerLinkServiceInterface', ContractBindings::class],
+		'OCA\OpenRegister\Service\TalkLinkService' => ['OCA\OpenRegister\Service\TalkLinkServiceInterface', IntegrationWiring::class],
+		'OCA\OpenRegister\Service\TimeTrackerLinkService' => ['OCA\OpenRegister\Service\TimeTrackerLinkServiceInterface', IntegrationWiring::class],
 		'OCA\OpenRegister\Service\TranslationProjectionService' => [
 			'OCA\OpenRegister\Service\TranslationProjectionServiceInterface',
 			PlatformServiceRegistrar::class,
@@ -78,7 +79,7 @@ final class D5InterfaceBindingsTest extends TestCase {
 			'OCA\OpenRegister\Service\TranslationStatusServiceInterface',
 			PlatformServiceRegistrar::class,
 		],
-		'OCA\OpenRegister\Service\XwikiLinkService' => ['OCA\OpenRegister\Service\XwikiLinkServiceInterface', ContractBindings::class],
+		'OCA\OpenRegister\Service\XwikiLinkService' => ['OCA\OpenRegister\Service\XwikiLinkServiceInterface', IntegrationWiring::class],
 	];
 
 	/**

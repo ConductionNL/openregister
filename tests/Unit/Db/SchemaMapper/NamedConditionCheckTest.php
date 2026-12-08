@@ -137,7 +137,7 @@ class NamedConditionCheckTest extends TestCase {
 	}//end testASchemaWithoutNamedConditionsSaves()
 
 	public function testTheRuleIdsNameEveryConditionThatCanReferenceOne(): void {
-		$nodes = NamedConditionCheck::conditionNodes(
+		$nodes = (new NamedConditionCheck())->conditionNodes(
 			self::schema([]),
 			[
 				'x-openregister-lifecycle'   => ['transitions' => ['afhandelen' => ['condition' => ['$condition' => 'x']], 'heropenen' => []]],

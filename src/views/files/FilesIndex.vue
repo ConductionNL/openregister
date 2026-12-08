@@ -428,7 +428,7 @@ export default {
 			showError(
 				t('openregister', 'Extraction error for {file}: {error}', {
 					file: file.fileName,
-					error: file.extractionError || 'Unknown error',
+					error: file.extractionError || t('openregister', 'Unknown error'),
 				}),
 				{ timeout: 10000 },
 			)

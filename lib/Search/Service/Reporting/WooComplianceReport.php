@@ -241,9 +241,9 @@ class WooComplianceReport {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-woo-transparency-reporting
 	 */
 	public static function judge(array $row, WooReportFields $fields, DateTimeImmutable $today): array {
-		$deadline = self::day(value: ReportRowReader::valueOf(row: $row, field: $fields->deadline));
-		$published = self::day(value: ReportRowReader::valueOf(row: $row, field: $fields->published));
-		$created = self::day(value: ReportRowReader::valueOf(row: $row, field: '@self.created'));
+		$deadline = self::day(value: ReportRowFields::valueOf(row: $row, field: $fields->deadline));
+		$published = self::day(value: ReportRowFields::valueOf(row: $row, field: $fields->published));
+		$created = self::day(value: ReportRowFields::valueOf(row: $row, field: '@self.created'));
 		$todayDay = $today->format('Y-m-d');
 
 		$status = 'notPublished';
@@ -266,9 +266,9 @@ class WooComplianceReport {
 		}
 
 		return [
-			'identifier' => (string)(ReportRowReader::valueOf(row: $row, field: '@self.id') ?? ReportRowReader::valueOf(row: $row, field: '@self.uuid') ?? ''),
+			'identifier' => (string)(ReportRowFields::valueOf(row: $row, field: '@self.id') ?? ReportRowFields::valueOf(row: $row, field: '@self.uuid') ?? ''),
 			'title' => self::title(row: $row, field: $fields->title),
-			'categories' => self::categories(value: ReportRowReader::valueOf(row: $row, field: $fields->category)),
+			'categories' => self::categories(value: ReportRowFields::valueOf(row: $row, field: $fields->category)),
 			'deadline' => $deadline,
 			'publicationDate' => $published,
 			'status' => $status,
@@ -604,9 +604,11 @@ class WooComplianceReport {
 	 * @param mixed $value The value.
 	 *
 	 * @return string|null
+	 *
+	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md
 	 */
 	private static function day(mixed $value): ?string {
-		$moment = ReportDateDifference::moment(value: $value);
+		$moment = ReportMoment::of(value: $value);
 		if ($moment === null) {
 			return null;
 		}
@@ -624,12 +626,12 @@ class WooComplianceReport {
 	 */
 	private static function title(array $row, string $field): string {
 		foreach ([$field, '@self.name', 'title', 'naam'] as $candidate) {
-			$value = ReportRowReader::valueOf(row: $row, field: $candidate);
+			$value = ReportRowFields::valueOf(row: $row, field: $candidate);
 			if (is_scalar($value) === true && trim((string)$value) !== '') {
 				return trim((string)$value);
 			}
 		}
 
-		return (string)(ReportRowReader::valueOf(row: $row, field: '@self.id') ?? '');
+		return (string)(ReportRowFields::valueOf(row: $row, field: '@self.id') ?? '');
 	}//end title()
 }//end class

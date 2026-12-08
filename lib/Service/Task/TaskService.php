@@ -1749,6 +1749,7 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 
 		$task = $this->openTaskFor(act: new TaskAct(verb: $completion->verb, actor: $completion->actor), uuid: $completion->uuid);
 		$this->refuseUncommentedRejection(completion: $completion);
+		$this->refuseUnofferedOutcome(task: $task, completion: $completion);
 
 		// Declared reject behaviour (task-expiry-and-outcomes D-5): only
 		// `dead_letter` reroutes the record, through the SAME mapping the
@@ -1780,6 +1781,41 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 		);
 
 	}//end finish()
+
+	/**
+	 * A completion's outcome is one the task offers, BEFORE any mutation.
+	 *
+	 * A task that declares `outcomes` (a flow's user task, from its node's
+	 * config) routes its run on them: an outcome it does not offer takes no
+	 * exit it was built for, so a caller who sends `approved` to a task that
+	 * offers `endorsed, rejected, returned` would move the run along a path
+	 * the task's author never offered. A task that declares none keeps every
+	 * outcome, `done` included. Only the `complete` verb is checked: `resolve`
+	 * records a resolution, not a choice among the offered answers.
+	 *
+	 * @param Task           $task       The open task.
+	 * @param TaskCompletion $completion The completion.
+	 *
+	 * @return void
+	 *
+	 * @throws TaskValidationException When the task offers outcomes and this is not one of them.
+	 *
+	 * @spec openspec/specs/task-expiry-and-outcomes/spec.md#requirement-a-completion-outcome-is-one-the-task-offers
+	 */
+	private function refuseUnofferedOutcome(Task $task, TaskCompletion $completion): void {
+		if ($completion->verb !== 'complete') {
+			return;
+		}
+
+		$offered = array_values(array_filter(array_map('strval', (array)(($task->getMetadata() ?? [])['outcomes'] ?? []))));
+		if ($offered === [] || in_array($completion->outcome, $offered, true) === true) {
+			return;
+		}
+
+		throw new TaskValidationException(
+			message: sprintf("Outcome '%s' is not one this task offers (%s).", $completion->outcome, implode(', ', $offered))
+		);
+	}//end refuseUnofferedOutcome()
 
 	/**
 	 * Comment-mandatory-on-reject, BEFORE any mutation: refused means the

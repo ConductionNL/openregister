@@ -83,6 +83,20 @@ class FederationControllerCreateIdentityTest extends TestCase {
 	private ?array $written = null;
 
 	/**
+	 * The trusted organisation the controller handed to saveObject.
+	 *
+	 * @var string|null
+	 */
+	private ?string $trustedOrganisation = null;
+
+	/**
+	 * The organisation the mocked save stores a new object in; null stores the trusted one.
+	 *
+	 * @var string|null
+	 */
+	private ?string $landsIn = null;
+
+	/**
 	 * The uuid the controller handed to deleteObject.
 	 *
 	 * @var string|null
@@ -128,7 +142,12 @@ class FederationControllerCreateIdentityTest extends TestCase {
 				// saveObject is called with named arguments; the object is the
 				// first, however PHPUnit hands it back.
 				$this->written = (array)($args[0] ?? []);
-				return new ObjectEntity();
+				$this->trustedOrganisation = $options->actor->organisation;
+				// The real save stamps the trusted organisation; a case can make it land elsewhere.
+				$entity = new ObjectEntity();
+				$entity->setUuid('created-1');
+				$entity->setOrganisation($this->landsIn ?? $options->actor->organisation);
+				return $entity;
 			}
 		);
 		$this->objectService->method('deleteObject')->willReturnCallback(
@@ -226,6 +245,41 @@ class FederationControllerCreateIdentityTest extends TestCase {
 		$this->assertSame('org-a', $this->written['@self']['organisation'] ?? null);
 		$this->assertSame('Federated addition', $this->written['title'] ?? null);
 	}//end testTheOrganisationPinAndThePayloadSurvive()
+
+	/**
+	 * A create hands the share's organisation to the save as the trusted organisation.
+	 *
+	 * A token request has no user, so SaveObject drops the payload's
+	 * `@self.organisation`; without the trusted organisation the object landed
+	 * in the default organisation, outside the share.
+	 *
+	 * @return void
+	 */
+	public function testACreatePinsTheSharesOrganisationAsTrusted(): void {
+		$controller = $this->controller(['title' => 'Federated addition', '@self' => ['organisation' => 'org-attacker']]);
+
+		$response = $controller->createObject(shareToken: 'tok');
+
+		$this->assertSame(201, $response->getStatus());
+		$this->assertSame('org-a', $this->trustedOrganisation);
+		$this->assertNull($this->deleted);
+	}//end testACreatePinsTheSharesOrganisationAsTrusted()
+
+	/**
+	 * A create that still lands outside the share's organisation is refused and removed.
+	 *
+	 * @return void
+	 */
+	public function testACreateThatLandsElsewhereIsRefusedAndRemoved(): void {
+		$controller = $this->controller(['title' => 'Federated addition']);
+		$this->landsIn = 'org-default';
+
+		$response = $controller->createObject(shareToken: 'tok');
+
+		$this->assertSame(500, $response->getStatus());
+		$this->assertSame(['error' => 'Could not create object'], $response->getData());
+		$this->assertSame('created-1', $this->deleted);
+	}//end testACreateThatLandsElsewhereIsRefusedAndRemoved()
 
 	/**
 	 * A stored object of the given organisation and confidentiality.

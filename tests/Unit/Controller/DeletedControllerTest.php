@@ -260,6 +260,20 @@ class DeletedControllerTest extends TestCase {
 		$this->assertEquals(403, $result->getStatus());
 	}
 
+	/**
+	 * Restoring needs a session: anonymous is 401 and nothing is looked up.
+	 *
+	 * @return void
+	 */
+	public function testRestoreAnonymousRejected(): void {
+		$this->userSession->method('getUser')->willReturn(null);
+		$this->objectMapper->expects($this->never())->method('find');
+
+		$result = $this->controller->restore('some-uuid');
+
+		$this->assertSame([401, ['error' => 'Not authenticated']], [$result->getStatus(), $result->getData()]);
+	}
+
 	public function testRestoreObjectNotDeleted(): void {
 		// Restore is a write and now requires an authenticated caller, the
 		// same gate restoreMultiple() has had since the wave-3 C4 finding.

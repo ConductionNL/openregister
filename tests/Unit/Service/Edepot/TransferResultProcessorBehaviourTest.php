@@ -171,11 +171,11 @@ class TransferResultProcessorBehaviourTest extends TestCase {
 	}
 
 	public function testFirstErrorSkipsResultsWithoutAnError(): void {
-		$this->assertNull(TransferResultProcessor::firstError([]));
-		$this->assertNull(TransferResultProcessor::firstError([new TransportResult('A')]));
+		$this->assertNull($this->processor()->firstError([]));
+		$this->assertNull($this->processor()->firstError([new TransportResult('A')]));
 		$this->assertSame(
 			'b',
-			TransferResultProcessor::firstError([new TransportResult('A'), (new TransportResult())->failed('b'), (new TransportResult())->failed('c')])
+			$this->processor()->firstError([new TransportResult('A'), (new TransportResult())->failed('b'), (new TransportResult())->failed('c')])
 		);
 	}
 }//end class

@@ -2573,7 +2573,11 @@ exports[`settings store actions golden clearCache(["names"]): bare success 1`] =
     ],
   ],
   "shownErrors": [],
-  "shownSuccesses": [],
+  "shownSuccesses": [
+    [
+      "[Cache cleared successfully]",
+    ],
+  ],
   "state": {
     "cacheStats": {
       "distributed": {
@@ -2637,7 +2641,12 @@ exports[`settings store actions golden clearCache(["names"]): bare success 1`] =
 
 exports[`settings store actions golden clearCache(["names"]): empty object 1`] = `
 {
-  "logged": [],
+  "logged": [
+    [
+      "Failed to clear cache:",
+      "[Unknown error]",
+    ],
+  ],
   "outcome": {
     "returned": undefined,
   },
@@ -2652,7 +2661,11 @@ exports[`settings store actions golden clearCache(["names"]): empty object 1`] =
       },
     ],
   ],
-  "shownErrors": [],
+  "shownErrors": [
+    [
+      "[Failed to clear cache: {error}]{"error":"[Unknown error]"}",
+    ],
+  ],
   "shownSuccesses": [],
   "state": {},
   "whileRunning": {
@@ -2683,7 +2696,11 @@ exports[`settings store actions golden clearCache(["names"]): full answer 1`] = 
     ],
   ],
   "shownErrors": [],
-  "shownSuccesses": [],
+  "shownSuccesses": [
+    [
+      "[Cache cleared successfully]",
+    ],
+  ],
   "state": {
     "cacheStats": {
       "availableGroups": {
@@ -2822,7 +2839,12 @@ exports[`settings store actions golden clearCache(["names"]): no data 1`] = `
 
 exports[`settings store actions golden clearCache(["names"]): not successful 1`] = `
 {
-  "logged": [],
+  "logged": [
+    [
+      "Failed to clear cache:",
+      "No",
+    ],
+  ],
   "outcome": {
     "returned": undefined,
   },
@@ -2837,7 +2859,11 @@ exports[`settings store actions golden clearCache(["names"]): not successful 1`]
       },
     ],
   ],
-  "shownErrors": [],
+  "shownErrors": [
+    [
+      "[Failed to clear cache: {error}]{"error":"No"}",
+    ],
+  ],
   "shownSuccesses": [],
   "state": {},
   "whileRunning": {
@@ -2848,7 +2874,12 @@ exports[`settings store actions golden clearCache(["names"]): not successful 1`]
 
 exports[`settings store actions golden clearCache(["names"]): not successful, no reason 1`] = `
 {
-  "logged": [],
+  "logged": [
+    [
+      "Failed to clear cache:",
+      "[Unknown error]",
+    ],
+  ],
   "outcome": {
     "returned": undefined,
   },
@@ -2863,7 +2894,11 @@ exports[`settings store actions golden clearCache(["names"]): not successful, no
       },
     ],
   ],
-  "shownErrors": [],
+  "shownErrors": [
+    [
+      "[Failed to clear cache: {error}]{"error":"[Unknown error]"}",
+    ],
+  ],
   "shownSuccesses": [],
   "state": {},
   "whileRunning": {
@@ -2964,7 +2999,11 @@ exports[`settings store actions golden clearCache(["names"]): same cache 1`] = `
     ],
   ],
   "shownErrors": [],
-  "shownSuccesses": [],
+  "shownSuccesses": [
+    [
+      "[Cache cleared successfully]",
+    ],
+  ],
   "state": {
     "cacheStats": {
       "availableGroups": {
@@ -3082,7 +3121,11 @@ exports[`settings store actions golden clearCache(["names"]): shrunk cache 1`] =
     ],
   ],
   "shownErrors": [],
-  "shownSuccesses": [],
+  "shownSuccesses": [
+    [
+      "[Cache cleared successfully]",
+    ],
+  ],
   "state": {
     "cacheStats": {
       "availableGroups": {
@@ -3206,7 +3249,11 @@ exports[`settings store actions golden clearCache([]): bare success 1`] = `
     ],
   ],
   "shownErrors": [],
-  "shownSuccesses": [],
+  "shownSuccesses": [
+    [
+      "[Cache cleared successfully]",
+    ],
+  ],
   "state": {
     "cacheStats": {
       "distributed": {
@@ -3270,7 +3317,12 @@ exports[`settings store actions golden clearCache([]): bare success 1`] = `
 
 exports[`settings store actions golden clearCache([]): empty object 1`] = `
 {
-  "logged": [],
+  "logged": [
+    [
+      "Failed to clear cache:",
+      "[Unknown error]",
+    ],
+  ],
   "outcome": {
     "returned": undefined,
   },
@@ -3285,7 +3337,11 @@ exports[`settings store actions golden clearCache([]): empty object 1`] = `
       },
     ],
   ],
-  "shownErrors": [],
+  "shownErrors": [
+    [
+      "[Failed to clear cache: {error}]{"error":"[Unknown error]"}",
+    ],
+  ],
   "shownSuccesses": [],
   "state": {},
   "whileRunning": {
@@ -3316,7 +3372,11 @@ exports[`settings store actions golden clearCache([]): full answer 1`] = `
     ],
   ],
   "shownErrors": [],
-  "shownSuccesses": [],
+  "shownSuccesses": [
+    [
+      "[Cache cleared successfully]",
+    ],
+  ],
   "state": {
     "cacheStats": {
       "availableGroups": {
@@ -3455,7 +3515,12 @@ exports[`settings store actions golden clearCache([]): no data 1`] = `
 
 exports[`settings store actions golden clearCache([]): not successful 1`] = `
 {
-  "logged": [],
+  "logged": [
+    [
+      "Failed to clear cache:",
+      "No",
+    ],
+  ],
   "outcome": {
     "returned": undefined,
   },
@@ -3470,7 +3535,11 @@ exports[`settings store actions golden clearCache([]): not successful 1`] = `
       },
     ],
   ],
-  "shownErrors": [],
+  "shownErrors": [
+    [
+      "[Failed to clear cache: {error}]{"error":"No"}",
+    ],
+  ],
   "shownSuccesses": [],
   "state": {},
   "whileRunning": {
@@ -3481,7 +3550,12 @@ exports[`settings store actions golden clearCache([]): not successful 1`] = `
 
 exports[`settings store actions golden clearCache([]): not successful, no reason 1`] = `
 {
-  "logged": [],
+  "logged": [
+    [
+      "Failed to clear cache:",
+      "[Unknown error]",
+    ],
+  ],
   "outcome": {
     "returned": undefined,
   },
@@ -3496,7 +3570,11 @@ exports[`settings store actions golden clearCache([]): not successful, no reason
       },
     ],
   ],
-  "shownErrors": [],
+  "shownErrors": [
+    [
+      "[Failed to clear cache: {error}]{"error":"[Unknown error]"}",
+    ],
+  ],
   "shownSuccesses": [],
   "state": {},
   "whileRunning": {
@@ -3597,7 +3675,11 @@ exports[`settings store actions golden clearCache([]): same cache 1`] = `
     ],
   ],
   "shownErrors": [],
-  "shownSuccesses": [],
+  "shownSuccesses": [
+    [
+      "[Cache cleared successfully]",
+    ],
+  ],
   "state": {
     "cacheStats": {
       "availableGroups": {
@@ -3715,7 +3797,11 @@ exports[`settings store actions golden clearCache([]): shrunk cache 1`] = `
     ],
   ],
   "shownErrors": [],
-  "shownSuccesses": [],
+  "shownSuccesses": [
+    [
+      "[Cache cleared successfully]",
+    ],
+  ],
   "state": {
     "cacheStats": {
       "availableGroups": {
@@ -14793,7 +14879,11 @@ exports[`settings store actions golden performClearCache([]): bare success 1`] =
     ],
   ],
   "shownErrors": [],
-  "shownSuccesses": [],
+  "shownSuccesses": [
+    [
+      "[Cache cleared successfully]",
+    ],
+  ],
   "state": {
     "cacheStats": {
       "distributed": {
@@ -14858,7 +14948,12 @@ exports[`settings store actions golden performClearCache([]): bare success 1`] =
 
 exports[`settings store actions golden performClearCache([]): empty object 1`] = `
 {
-  "logged": [],
+  "logged": [
+    [
+      "Failed to clear cache:",
+      "[Unknown error]",
+    ],
+  ],
   "outcome": {
     "returned": undefined,
   },
@@ -14873,7 +14968,11 @@ exports[`settings store actions golden performClearCache([]): empty object 1`] =
       },
     ],
   ],
-  "shownErrors": [],
+  "shownErrors": [
+    [
+      "[Failed to clear cache: {error}]{"error":"[Unknown error]"}",
+    ],
+  ],
   "shownSuccesses": [],
   "state": {
     "showClearCacheConfirmation": false,
@@ -14906,7 +15005,11 @@ exports[`settings store actions golden performClearCache([]): full answer 1`] = 
     ],
   ],
   "shownErrors": [],
-  "shownSuccesses": [],
+  "shownSuccesses": [
+    [
+      "[Cache cleared successfully]",
+    ],
+  ],
   "state": {
     "cacheStats": {
       "availableGroups": {
@@ -15048,7 +15151,12 @@ exports[`settings store actions golden performClearCache([]): no data 1`] = `
 
 exports[`settings store actions golden performClearCache([]): not successful 1`] = `
 {
-  "logged": [],
+  "logged": [
+    [
+      "Failed to clear cache:",
+      "No",
+    ],
+  ],
   "outcome": {
     "returned": undefined,
   },
@@ -15063,7 +15171,11 @@ exports[`settings store actions golden performClearCache([]): not successful 1`]
       },
     ],
   ],
-  "shownErrors": [],
+  "shownErrors": [
+    [
+      "[Failed to clear cache: {error}]{"error":"No"}",
+    ],
+  ],
   "shownSuccesses": [],
   "state": {
     "showClearCacheConfirmation": false,
@@ -15076,7 +15188,12 @@ exports[`settings store actions golden performClearCache([]): not successful 1`]
 
 exports[`settings store actions golden performClearCache([]): not successful, no reason 1`] = `
 {
-  "logged": [],
+  "logged": [
+    [
+      "Failed to clear cache:",
+      "[Unknown error]",
+    ],
+  ],
   "outcome": {
     "returned": undefined,
   },
@@ -15091,7 +15208,11 @@ exports[`settings store actions golden performClearCache([]): not successful, no
       },
     ],
   ],
-  "shownErrors": [],
+  "shownErrors": [
+    [
+      "[Failed to clear cache: {error}]{"error":"[Unknown error]"}",
+    ],
+  ],
   "shownSuccesses": [],
   "state": {
     "showClearCacheConfirmation": false,
@@ -15198,7 +15319,11 @@ exports[`settings store actions golden performClearCache([]): same cache 1`] = `
     ],
   ],
   "shownErrors": [],
-  "shownSuccesses": [],
+  "shownSuccesses": [
+    [
+      "[Cache cleared successfully]",
+    ],
+  ],
   "state": {
     "cacheStats": {
       "availableGroups": {
@@ -15317,7 +15442,11 @@ exports[`settings store actions golden performClearCache([]): shrunk cache 1`] =
     ],
   ],
   "shownErrors": [],
-  "shownSuccesses": [],
+  "shownSuccesses": [
+    [
+      "[Cache cleared successfully]",
+    ],
+  ],
   "state": {
     "cacheStats": {
       "availableGroups": {

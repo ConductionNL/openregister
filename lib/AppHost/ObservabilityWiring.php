@@ -238,11 +238,14 @@ final class ObservabilityWiring {
 	 * @param ContainerInterface $container The DI container.
 	 *
 	 * @return TableMetricSource
+	 *
+	 * @spec openspec/specs/apphost-observability/spec.md#requirement-declarative-metrics-execution
 	 */
 	private static function tableMetricSource(ContainerInterface $container): TableMetricSource {
 		return new TableMetricSource(
 			db: $container->get('OCP\IDBConnection'),
-			logger: $container->get('Psr\Log\LoggerInterface')
+			logger: $container->get('Psr\Log\LoggerInterface'),
+			cacheFactory: $container->get('OCP\ICacheFactory')
 		);
 	}//end tableMetricSource()
 

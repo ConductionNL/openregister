@@ -105,6 +105,24 @@ final class NocoDbBaseReader implements BaseSetReaderInterface {
 	];
 
 	/**
+	 * Reads the JSON documents of the export off disk.
+	 *
+	 * @var BaseExportDocuments
+	 */
+	private readonly BaseExportDocuments $documents;
+
+	/**
+	 * Constructor.
+	 *
+	 * @param BaseExportDocuments|null $documents Reads the export's JSON documents; a fresh one when left out.
+	 *
+	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
+	 */
+	public function __construct(?BaseExportDocuments $documents=null) {
+		$this->documents = ($documents ?? new BaseExportDocuments());
+	}//end __construct()
+
+	/**
 	 * The product this reader reads.
 	 *
 	 * @return string
@@ -152,7 +170,7 @@ final class NocoDbBaseReader implements BaseSetReaderInterface {
 	 * @throws InvalidArgumentException When there is none.
 	 */
 	private function base(string $filePath): array {
-		foreach (BaseExportDocuments::read(filePath: $filePath, product: 'NocoDB') as $document) {
+		foreach ($this->documents->read(filePath: $filePath, product: 'NocoDB') as $document) {
 			$tables = ($document['tables'] ?? null);
 			if (is_array($tables) === true && $tables !== [] && array_is_list($tables) === true
 				&& is_array($tables[0]) === true && isset($tables[0]['columns']) === true
@@ -201,7 +219,7 @@ final class NocoDbBaseReader implements BaseSetReaderInterface {
 			}
 		}
 
-		$views = BaseTable::viewNames(views: self::views(raw: ($table['views'] ?? [])));
+		$views = BaseViewNames::of(views: self::views(raw: ($table['views'] ?? [])));
 
 		return new BaseTable(name: self::title(item: $table), columns: $columns, rows: $rows, views: $views);
 	}//end table()

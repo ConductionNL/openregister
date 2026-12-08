@@ -7,6 +7,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Search;
 
+use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Tests\Unit\Support\OneServiceContainer;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
@@ -162,14 +164,14 @@ class ObjectsProviderSearchGoldenTest extends TestCase {
 		);
 
 		$sources = new ObjectPreviewSources(
-			objectService: $objectService,
+			container: new OneServiceContainer(ObjectOperationsInterface::class, $objectService),
 			deepLinkRegistry: $deepLinks,
 			schemaMapper: $schemaMapper,
 			registerMapper: $registerMapper
 		);
 		$preview = new ObjectPreviewFormatter($urlGenerator, $l10n, $sources, $logger);
 		$provider = new ObjectsProvider(
-			$objectService,
+			new OneServiceContainer(ObjectOperationsInterface::class, $objectService),
 			new \OCA\OpenRegister\Db\SchemaCatalog($registerMapper, $schemaMapper, $this->createMock(\OCA\OpenRegister\Db\MagicMapperInterface::class)),
 			new \OCA\OpenRegister\Search\ObjectsProviderOutput($l10n, new ObjectSearchResultFormatter($urlGenerator, $deepLinks, $preview), $logger)
 		);

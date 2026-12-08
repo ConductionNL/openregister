@@ -26,7 +26,7 @@ namespace OCA\OpenRegister\Tests\Unit\Architecture;
 use OCA\OpenRegister\Db\ProcessesMapperRegistrar;
 use OCA\OpenRegister\Db\RuleRunMapper;
 use OCA\OpenRegister\Db\RuleRunMapperInterface;
-use OCA\OpenRegister\Service\ContractBindings;
+use OCA\OpenRegister\Service\Integration\IntegrationWiring;
 use OCA\OpenRegister\Service\CoreServiceBindings;
 use OCA\OpenRegister\Service\Dbal\DbalConnectionFactory;
 use OCA\OpenRegister\Service\Dbal\DbalConnectionFactoryInterface;
@@ -77,7 +77,7 @@ final class C03MiscInterfaceBindingsTest extends TestCase {
 		RuleRunMapper::class => [RuleRunMapperInterface::class, ProcessesMapperRegistrar::class],
 		SchemaMigrationService::class => [SchemaMigrationServiceInterface::class, CoreServiceBindings::class],
 		SchemaObjectReader::class => [SchemaObjectReaderInterface::class, CoreServiceBindings::class],
-		SecurityTxtBuilder::class => [SecurityTxtBuilderInterface::class, ContractBindings::class],
+		SecurityTxtBuilder::class => [SecurityTxtBuilderInterface::class, IntegrationWiring::class],
 		VocabularyDeclarationResolver::class => [VocabularyDeclarationResolverInterface::class, CoreServiceBindings::class],
 	];
 

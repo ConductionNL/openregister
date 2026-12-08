@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-05-an-object-lists-its-grants-with-their-origin/specs/rbac-scopes/spec.md
+ * @spec openspec/specs/rbac-scopes/spec.md
  */
 
 declare(strict_types=1);
@@ -27,7 +27,7 @@ namespace OCA\OpenRegister\Service\Rbac;
 /**
  * Who holds a grant row in {@see ObjectGrantsReport}, and with which verbs.
  *
- * @spec openspec/changes/archive/2026-12-05-an-object-lists-its-grants-with-their-origin/specs/rbac-scopes/spec.md
+ * @spec openspec/specs/rbac-scopes/spec.md
  */
 final class GrantHolder {
 

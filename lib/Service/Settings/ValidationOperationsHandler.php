@@ -28,7 +28,7 @@ use Exception;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\Object\ValidateObject;
 use OCA\OpenRegister\Service\Object\ObjectValidatorInterface;
-use OCP\AppFramework\IAppContainer;
+use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -53,13 +53,13 @@ class ValidationOperationsHandler {
 	 * @param ObjectValidatorInterface|null $validateHandler Validation handler; null loads ValidateObject lazily (circular dependency)
 	 * @param SchemaMapperInterface $schemaMapper Mapper for schema entities
 	 * @param LoggerInterface $logger Logger for logging operations
-	 * @param IAppContainer $container Application container, for lazy loading to break a circular dependency
+	 * @param ContainerInterface $container Application container, for lazy loading to break a circular dependency
 	 */
 	public function __construct(
 		private ?ObjectValidatorInterface $validateHandler,
 		private readonly SchemaMapperInterface $schemaMapper,
 		private readonly LoggerInterface $logger,
-		private readonly IAppContainer $container,
+		private readonly ContainerInterface $container,
 	) {
 	}//end __construct()
 

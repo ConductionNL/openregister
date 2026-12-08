@@ -58,6 +58,12 @@ class ExampleSetMomentBehaviourTest extends TestCase {
 			'sunday wraps' => ['date', '1@sun', '2026-10-18'],
 			'local time to utc' => ['datetime', '1 09:30', '2026-10-14T07:30:00+00:00'],
 			'weekday and time' => ['datetime', '0@thu 23:59', '2026-10-15T21:59:00+00:00'],
+			'last full quarter, first day' => ['date', 'q-1+0', '2026-07-01'],
+			'last full quarter, a day in it' => ['date', 'q-1+14', '2026-07-15'],
+			'the quarter before that' => ['date', 'q-2+90', '2026-06-30'],
+			'this quarter' => ['date', 'q+0+3', '2026-10-04'],
+			'next quarter crosses the year' => ['date', 'q+1+0', '2027-01-01'],
+			'quarter, weekday and time' => ['datetime', 'q-1+0@mon 09:00', '2026-07-06T07:00:00+00:00'],
 		];
 	}//end moments()
 
@@ -76,8 +82,20 @@ class ExampleSetMomentBehaviourTest extends TestCase {
 			'bad hour' => ['datetime', '1 24:00'],
 			'unknown weekday' => ['date', '0@xyz'],
 			'too many digits' => ['date', '12345'],
+			'quarter without a day' => ['date', 'q-1'],
+			'quarter day without a sign' => ['date', 'q-114'],
 		];
 	}//end malformed()
+
+	public function testAQuarterIsCountedFromTheInstallDaysOwn(): void {
+		$moment = new ExampleSetMoment();
+		$lastDay = new DateTimeImmutable('2026-12-31 23:00', new DateTimeZone('Europe/Amsterdam'));
+		$firstDay = new DateTimeImmutable('2026-01-01 00:30', new DateTimeZone('Europe/Amsterdam'));
+
+		$this->assertSame('2026-07-01', $moment->dayOrMoment(['kind' => 'date', 'rest' => 'q-1+0'], $lastDay));
+		$this->assertSame('2025-10-01', $moment->dayOrMoment(['kind' => 'date', 'rest' => 'q-1+0'], $firstDay));
+		$this->assertSame('2025-07-01', $moment->dayOrMoment(['kind' => 'date', 'rest' => 'q-2+0'], $firstDay));
+	}
 
 	#[DataProvider('malformed')]
 	public function testAMalformedTokenIsNoMoment(string $kind, string $rest): void {

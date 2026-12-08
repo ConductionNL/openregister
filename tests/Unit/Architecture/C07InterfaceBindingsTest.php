@@ -44,6 +44,7 @@ use OCA\OpenRegister\Service\Authorization\GroupReconcilerInterface;
 use OCA\OpenRegister\Service\AvgRetentionPassInterface;
 use OCA\OpenRegister\Service\AvgRetentionService;
 use OCA\OpenRegister\Service\ContractBindings;
+use OCA\OpenRegister\Service\Integration\IntegrationWiring;
 use OCA\OpenRegister\Service\ComplianceServiceBindings;
 use OCA\OpenRegister\Service\CoreServiceBindings;
 use OCA\OpenRegister\Service\Credential\OAuth2CredentialSweepInterface;
@@ -88,7 +89,7 @@ final class C07InterfaceBindingsTest extends TestCase {
 		DpiaPatternDetectionService::class => [DpiaPatternDetectorInterface::class, ComplianceServiceBindings::class],
 		ExternalGrantLapseNotifier::class => [ExternalGrantLapseNotifierInterface::class, CoreServiceBindings::class],
 		GroupReconciler::class => [GroupReconcilerInterface::class, CoreServiceBindings::class],
-		OAuth2RefreshService::class => [OAuth2CredentialSweepInterface::class, ContractBindings::class],
+		OAuth2RefreshService::class => [OAuth2CredentialSweepInterface::class, IntegrationWiring::class],
 		RetentionSweepService::class => [RetentionSweepInterface::class, ComplianceServiceBindings::class],
 		SearchTrailMapper::class => [SearchTrailCleanupInterface::class, ComplianceMapperRegistrar::class],
 	];

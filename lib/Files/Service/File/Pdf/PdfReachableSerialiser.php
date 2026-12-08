@@ -40,8 +40,9 @@ class PdfReachableSerialiser {
 	 * @param PDFDoc $doc The document.
 	 *
 	 * @return mixed The trailer value.
+	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md
 	 */
-	public static function trailerOf(PDFDoc $doc): mixed {
+	public function trailerOf(PDFDoc $doc): mixed {
 		return (new ReflectionClass(PDFDoc::class))->getProperty('_pdf_trailer_object')->getValue($doc);
 
 	}//end trailerOf()
@@ -56,7 +57,7 @@ class PdfReachableSerialiser {
 	 * @throws RuntimeException When the document has no catalog.
 	 */
 	public function serialise(PDFDoc $doc): string {
-		$trailer = self::trailerOf(doc: $doc);
+		$trailer = $this->trailerOf(doc: $doc);
 		$rootRef = $this->firstReference(value: $trailer['Root'] ?? null);
 		if ($trailer === null || $rootRef === null) {
 			throw new RuntimeException(message: 'The PDF has no catalog to serialise from');

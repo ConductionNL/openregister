@@ -64,6 +64,27 @@ class AllErrorsKeywordsDirectTest extends TestCase {
 		$this->assertNull(self::validate($schema, ['a' => 1, 'b' => 2], false));
 	}//end testAllOfReportsEveryFailingBranch()
 
+	/**
+	 * A false branch is its own error beside the other failing branches. Opis's parser refuses
+	 * `false` inside allOf, so only a keyword built directly (AllErrorsAllOfKeyword::of) carries one.
+	 *
+	 * @return void
+	 */
+	public function testAFalseBranchIsItsOwnErrorBesideTheOtherFailingBranches(): void {
+		$loader = new SchemaLoader(new AllErrorsSchemaParser());
+		$schema = $loader->loadObjectSchema(json_decode('{"$schema":"https://json-schema.org/draft/2020-12/schema","type":"object"}'));
+		$keyword = AllErrorsAllOfKeyword::of(new AllOfKeyword([false, json_decode('{"required":["a"]}')]));
+
+		$error = $keyword->validate(new ValidationContext(json_decode('{"x":1}'), $loader, null, null, [], null, 10, false), $schema);
+		$this->assertSame('allOf', $error?->keyword());
+		$this->assertSame(['allOf', 'required'], self::leaves($error));
+		$this->assertSame(['index' => 0], $error->subErrors()[0]->args());
+		$this->assertSame('The data should match all schemas', $error->subErrors()[0]->message());
+
+		$only = $keyword->validate(new ValidationContext(json_decode('{"a":1}'), $loader, null, null, [], null, 10, false), $schema);
+		$this->assertSame(['allOf'], self::leaves($only), 'false fails even data every other branch accepts');
+	}//end testAFalseBranchIsItsOwnErrorBesideTheOtherFailingBranches()
+
 	public function testStoppingAtTheFirstErrorReportsOneBranch(): void {
 		$error = self::validate(['allOf' => [['required' => ['a']], ['required' => ['b']]]], ['x' => 1], true);
 		$this->assertCount(1, self::leaves($error));

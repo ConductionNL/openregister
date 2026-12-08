@@ -47,6 +47,16 @@ final class DetectionPatternRunner {
 	public const METHOD_PREFIX = 'pattern:';
 
 	/**
+	 * Constructor.
+	 *
+	 * @param DetectionPatternValidator $validator Compiles a pattern and runs it under the backtrack limit.
+	 */
+	public function __construct(
+		private readonly DetectionPatternValidator $validator=new DetectionPatternValidator(),
+	) {
+	}//end __construct()
+
+	/**
 	 * Run every applicable pattern over the text.
 	 *
 	 * @param array<int, array<string, mixed>> $patterns The detectionPattern objects, each with its `slug`.
@@ -137,7 +147,7 @@ final class DetectionPatternRunner {
 	 * @return array<int, array{0: string, 1: int}>|null The matches.
 	 */
 	private function matchesOf(array $pattern, string $text): ?array {
-		$regex = DetectionPatternValidator::compiled(pattern: (string)$pattern['pattern']);
+		$regex = $this->validator->compiled(pattern: (string)$pattern['pattern']);
 		if (($pattern['kind'] ?? 'regex') === 'term') {
 			$regex = DetectionPatternValidator::DELIMITER.preg_quote(
 				(string)$pattern['pattern'],
@@ -145,7 +155,7 @@ final class DetectionPatternRunner {
 			).DetectionPatternValidator::DELIMITER.'iu';
 		}
 
-		[$result, , $matches] = DetectionPatternValidator::matchAllBounded(regex: $regex, text: $text);
+		[$result, , $matches] = $this->validator->matchAllBounded(regex: $regex, text: $text);
 		if ($result === false) {
 			return null;
 		}

@@ -382,6 +382,54 @@ final class BulkJobsControllerTest extends TestCase {
 	}
 
 	/**
+	 * Another user's job reads as missing on every route that acts on it, and the service is never asked.
+	 *
+	 * @return void
+	 */
+	public function testAnotherUsersJobIsNotFoundOnEveryRoute(): void {
+		$this->signIn('handler', false);
+		$this->jobMapper->method('find')->willReturn($this->job('coordinator'));
+		foreach (['commit', 'cancel', 'retry', 'members'] as $verb) {
+			$this->service->expects($this->never())->method($verb);
+		}
+
+		$controller = $this->controller();
+		foreach (['commit', 'cancel', 'retry', 'members', 'download'] as $route) {
+			$response = $controller->$route(5);
+			$this->assertSame(404, $response->getStatus(), $route);
+			$this->assertSame('No such bulk job', $response->getData()['error'], $route);
+		}
+	}//end testAnotherUsersJobIsNotFoundOnEveryRoute()
+
+	/**
+	 * The members page is between one and five hundred rows, a hundred by default; the offset is never capped.
+	 *
+	 * @return void
+	 */
+	public function testTheMembersPageIsBoundedAndTheOffsetIsNot(): void {
+		$this->signIn('coordinator');
+		$this->jobMapper->method('find')->willReturn($this->job());
+		$asked = [];
+		$this->service->method('members')->willReturnCallback(
+			static function (BulkJob $job, \OCA\OpenRegister\Db\OutcomeFilter $filter) use (&$asked): array {
+				$asked[] = $filter;
+				return [];
+			}
+		);
+
+		foreach ([['limit' => '100000', 'offset' => '2000'], ['limit' => '0', 'offset' => '-5'], ['limit' => 'many', 'offset' => 'far']] as $params) {
+			$this->params = $params;
+			$this->controller()->members(5);
+		}
+
+		$page = static fn (int $limit, int $offset): \OCA\OpenRegister\Db\OutcomeFilter => new \OCA\OpenRegister\Db\OutcomeFilter(
+			outcome: null,
+			page: new \OCA\OpenRegister\Db\QueryPage(limit: $limit, offset: $offset)
+		);
+		$this->assertEquals([$page(500, 2000), $page(1, 0), $page(100, 0)], $asked);
+	}//end testTheMembersPageIsBoundedAndTheOffsetIsNot()
+
+	/**
 	 * An administrator drives the console over anybody's job.
 	 *
 	 * @spec openspec/specs/operations-console/spec.md#requirement-a-run-is-started-again-from-the-console-once-req-aoc-002

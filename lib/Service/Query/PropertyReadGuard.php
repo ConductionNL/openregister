@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Query;
 
+use OCA\OpenRegister\Db\Schema\PropertyAuthorization;
 use OCA\OpenRegister\Service\PropertyAccessRequest;
 use OCA\OpenRegister\Service\SchemaProperty;
 use OCA\OpenRegister\Db\Schema;
@@ -73,7 +74,7 @@ class PropertyReadGuard {
 	 * @spec openspec/specs/row-field-level-security/spec.md#requirement-a-property-read-rule-holds-on-every-route-that-returns-its-value
 	 */
 	public function mayRead(Schema $schema, string $property): bool {
-		if ($schema->hasPropertyAuthorization() === false) {
+		if ((new PropertyAuthorization())->hasAny(properties: $schema->getProperties()) === false) {
 			// Nothing on this schema is governed at property level.
 			return true;
 		}

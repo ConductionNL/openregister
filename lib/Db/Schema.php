@@ -30,15 +30,9 @@ use OCA\OpenRegister\Db\Schema\InversedByNormaliser;
 use OCA\OpenRegister\Db\Schema\SchemaPropertyDocument;
 use JsonSerializable;
 use OCA\OpenRegister\Db\Schema\AnnotationVocabulary;
-use OCA\OpenRegister\Db\Schema\AuthorizationRulesValidator;
-use OCA\OpenRegister\Db\Schema\ConfigurationValidator;
-use OCA\OpenRegister\Db\Schema\DeclaredActions;
-use OCA\OpenRegister\Kernel\Contracts\Value\GrantQuery;
 use OCA\OpenRegister\Db\Schema\PropertyAuthorization;
-use OCA\OpenRegister\Db\Schema\SchemaGrantEvaluator;
-use OCA\OpenRegister\Db\Schema\VocabularyEntries;
+use OCA\OpenRegister\Db\Schema\PropertySourceConfigShape;
 use OCA\OpenRegister\Service\Schemas\PropertyValidatorHandlerInterface;
-use OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator;
 use OCA\OpenRegister\Kernel\Contracts\SchemaInterface;
 use OCP\AppFramework\Db\Entity;
 use OCP\DB\Types;
@@ -47,7 +41,6 @@ use OCA\OpenRegister\Db\Schema\ObjectSourceDeclaration;
 use OCA\OpenRegister\Db\Schema\PresentationAnnotations;
 use OCA\OpenRegister\Db\Schema\FacetBlockStamp;
 use OCA\OpenRegister\Db\Schema\PropertyFacetBlock;
-use OCA\OpenRegister\Exception\ObjectSourceQueryRefusedException;
 use OCP\IURLGenerator;
 use stdClass;
 use OCA\OpenRegister\Db\Schema\SchemaFieldTypes;
@@ -585,6 +578,11 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 * during object rendering or validation.
 	 *
 	 * @return bool True if at least one property has non-empty authorization
+	 *
+	 * @deprecated The entity (Kernel) should not construct a Core helper. Ask
+	 *             {@see \OCA\OpenRegister\Db\Schema\PropertyAuthorization::hasAny()} with the
+	 *             schema's getProperties() instead; every Core caller in openregister
+	 *             does. Kept until no app calls it.
 	 */
 	public function hasPropertyAuthorization(): bool {
 		return (new PropertyAuthorization())->hasAny(properties: $this->properties);
@@ -596,6 +594,11 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 * @param string $propertyName The name of the property
 	 *
 	 * @return array|null The authorization rules or null if none defined
+	 *
+	 * @deprecated The entity (Kernel) should not construct a Core helper. Ask
+	 *             {@see \OCA\OpenRegister\Db\Schema\PropertyAuthorization::forProperty()} with the
+	 *             schema's getProperties() instead; every Core caller in openregister
+	 *             does. Kept until no app calls it.
 	 */
 	public function getPropertyAuthorization(string $propertyName): ?array {
 		return (new PropertyAuthorization())->forProperty(properties: $this->properties, propertyName: $propertyName);
@@ -605,6 +608,11 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 * Get all properties that have authorization rules defined.
 	 *
 	 * @return array<string, array> Map of property names to their authorization rules
+	 *
+	 * @deprecated The entity (Kernel) should not construct a Core helper. Ask
+	 *             {@see \OCA\OpenRegister\Db\Schema\PropertyAuthorization::all()} with the
+	 *             schema's getProperties() instead; every Core caller in openregister
+	 *             does. Kept until no app calls it.
 	 */
 	public function getPropertiesWithAuthorization(): array {
 		return (new PropertyAuthorization())->all(properties: $this->properties);
@@ -680,6 +688,16 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 * @var string
 	 */
 	public const WRITEONLY_PATHS_ANNOTATION = 'x-openregister-writeonly-paths';
+
+	/**
+	 * A configuration set directly: a refused one throws and the earlier one stays.
+	 */
+	public const CONFIGURATION_CHECK_STRICT = 'strict';
+
+	/**
+	 * A configuration hydrated from a schema document: a refused one becomes null.
+	 */
+	public const CONFIGURATION_CHECK_LENIENT = 'lenient';
 
 
 	/**
@@ -1055,98 +1073,6 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	}//end validateProperties()
 
 	/**
-	 * Validate the authorization structure for RBAC
-	 *
-	 * Validates that the authorization array follows the correct structure:
-	 * - Keys are either CRUD actions (create, read, update, delete) or
-	 *   reserved cascade flags (e.g. inheritFromPublic)
-	 * - Action values must be arrays of group IDs (strings); reserved flag
-	 *   values must be booleans
-	 * - Group IDs must be non-empty strings
-	 *
-	 * Also validates property-level authorization if any properties have authorization defined.
-	 *
-	 * @throws \InvalidArgumentException If the authorization structure is invalid
-	 *
-	 * @return true True if the authorization structure is valid
-	 *
-	 * @psalm-suppress PossiblyUnusedReturnValue
-	 *
-	 * @deprecated The entity (Kernel) should not construct a Core helper. Ask
-	 *             {@see \OCA\OpenRegister\Db\Schema\AuthorizationRulesValidator::validate()},
-	 *             built with {@see \OCA\OpenRegister\Db\Schema\DeclaredActions::names()}
-	 *             of the schema's configuration, instead; no openregister code calls this method.
-	 *             The method keeps working, with the same result, until no
-	 *             app calls it; it is removed in a later, separate change.
-	 */
-	public function validateAuthorization(): bool {
-		return (new AuthorizationRulesValidator(declaredActions: (new DeclaredActions())->names(configuration: $this->configuration)))->validate(
-			authorization: $this->authorization,
-			properties: $this->properties
-		);
-	}//end validateAuthorization()
-
-	/**
-	 * The extra action names this schema declares.
-	 *
-	 * Read from `configuration['x-openregister-action']`, a map of action key →
-	 * `{name, description}`. A malformed or absent block contributes nothing, so
-	 * the vocabulary falls back to CRUD rather than opening up — failing closed
-	 * is the only safe direction for a permission vocabulary.
-	 *
-	 * @return array<int, string> Declared action keys.
-	 *
-	 * @spec openspec/specs/declared-actions/spec.md
-	 *
-	 * @deprecated The entity (Kernel) should not construct a Core helper. Ask
-	 *             {@see \OCA\OpenRegister\Db\Schema\DeclaredActions::names()} with
-	 *             the schema's configuration instead; every openregister caller
-	 *             does. The method keeps working, with the same result, until no
-	 *             app calls it; it is removed in a later, separate change.
-	 */
-	public function declaredActionNames(): array {
-		return (new DeclaredActions())->names(configuration: $this->configuration);
-	}//end declaredActionNames()
-
-	/**
-	 * Check if a user group has permission for a specific CRUD action
-	 *
-	 * Rules:
-	 * - If no authorization is set, all groups have all permissions
-	 * - If authorization is set but action is not specified, all groups have permission for that action
-	 * - The 'admin' group always has all permissions
-	 * - Object owner always has all permissions for their specific objects
-	 *
-	 * TODO: Extend this method to support property-level permission checks
-	 * Add optional $propertyName parameter to check property-specific authorization.
-	 * When $propertyName is provided, check the property's authorization array first,
-	 * then fall back to schema-level authorization if no property-level authorization exists.
-	 *
-	 * @param GrantQuery $query The group and CRUD action (create, read, update, delete) asked for, the
-	 *                         actor (user, user group, active organisation) and the object (owner,
-	 *                         data for conditional matches, organisation).
-	 *
-	 * @return bool True if the group has permission for the action
-	 *
-	 * @deprecated This is a pre-unification duplicate of the RBAC matcher. The
-	 *             canonical evaluators are {@see \OCA\OpenRegister\Service\Object\PermissionHandlerInterface::hasPermission()}
-	 *             (PHP-side) and {@see \OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler::applyRbacFilters()}
-	 *             (SQL-side), both of which delegate conditional match evaluation
-	 *             to {@see \OCA\OpenRegister\Service\ConditionMatcher}. This method
-	 *             has no production callers (only test coverage via
-	 *             BasicCrudTest/RbacTest/RbacComprehensiveTest) and is retained
-	 *             solely to avoid churning the test suite in the #1336 unification
-	 *             change. Scheduled for removal in a follow-up cleanup; do not
-	 *             add new callers.
-	 *
-	 * @SuppressWarnings(PHPMD.CyclomaticComplexity) Conditional authorization rules require multiple checks
-	 * @SuppressWarnings(PHPMD.NPathComplexity)      Match condition evaluation creates multiple paths
-	 */
-	public function hasPermission(GrantQuery $query): bool {
-		return (new SchemaGrantEvaluator())->allows(authorization: $this->authorization, query: $query);
-	}//end hasPermission()
-
-	/**
 	 * Get all groups that have permission for a specific action
 	 *
 	 * @param string $action The CRUD action to check
@@ -1189,7 +1115,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 			)
 		);
 
-		foreach ($object as $key => $value) {
+		foreach (self::configurationLast(object: $object) as $key => $value) {
 			$this->hydrateField(field: $key, value: $value);
 		}
 
@@ -1197,6 +1123,36 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 
 		return $this;
 	}//end hydrate()
+
+	/**
+	 * The input with `configuration` moved to the end, so it is hydrated last.
+	 *
+	 * The configuration is validated against the schema's properties (a
+	 * write-only path must be rooted at one). Hydrated in input order, a body
+	 * that listed `configuration` before `properties` was checked against the
+	 * properties stored before this write: a write-only path to a property the
+	 * same body adds was refused, and the whole configuration became null.
+	 * Last, it is checked against the properties this write leaves, whatever
+	 * order the keys arrive in.
+	 *
+	 * @param array<string, mixed> $object The hydrate input.
+	 *
+	 * @return array<string, mixed> The same entries, `configuration` last.
+	 *
+	 * @spec openspec/specs/row-field-level-security/spec.md
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/tasks.md
+	 */
+	private static function configurationLast(array $object): array {
+		if (array_key_exists('configuration', $object) === false) {
+			return $object;
+		}
+
+		$configuration = $object['configuration'];
+		unset($object['configuration']);
+		$object['configuration'] = $configuration;
+
+		return $object;
+	}//end configurationLast()
 
 	/**
 	 * Validate the properties and the authorization block the input declared.
@@ -1214,7 +1170,8 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 		}
 
 		if (($object['authorization'] ?? null) !== null) {
-			$this->validateAuthorization();
+			// Checked by the Core ConfigurationCheck when the schema is written.
+			$this->authorizationUnchecked = true;
 		}
 	}//end validateHydrated()
 
@@ -1281,27 +1238,22 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	}//end hydrateHardValidation()
 
 	/**
-	 * Set the configuration through its validation; invalid input becomes null.
+	 * Hold the configuration for the Core check, which nulls one it refuses.
 	 *
-	 * A refused object-source query is re-thrown instead: the whole save fails
-	 * and the stored configuration stays, rather than the schema silently
-	 * losing its object source.
+	 * {@see \OCA\OpenRegister\Db\Schema\ConfigurationCheck} validates it when the
+	 * schema is written. A refused key turns a hydrated configuration into null; a
+	 * refused object-source query is thrown instead and the configuration held
+	 * before this write stays, rather than the schema silently losing its object
+	 * source.
 	 *
 	 * @param mixed $value The configuration, or its JSON text.
 	 *
-	 * @throws ObjectSourceQueryRefusedException When the object source's query is not a single read.
-	 *
 	 * @return void
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/tasks.md
 	 */
 	private function hydrateConfiguration(mixed $value): void {
-		try {
-			$this->setConfiguration(configuration: self::decodedConfiguration(value: $value));
-		} catch (ObjectSourceQueryRefusedException $refusal) {
-			throw $refusal;
-		} catch (\Exception $exception) {
-			$this->configuration = null;
-			$this->markFieldUpdated(attribute: 'configuration');
-		}
+		$this->holdConfiguration(configuration: self::decodedConfiguration(value: $value), check: self::CONFIGURATION_CHECK_LENIENT);
 	}//end hydrateConfiguration()
 
 	/**
@@ -1443,7 +1395,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	private function serialisedContent(): array {
 		return [
 			'required' => $this->requiredWithFlaggedProperties(),
-			'properties' => ($this->properties ?? []),
+			'properties' => (new PropertySourceConfigShape())->forOutput(properties: ($this->properties ?? [])),
 			'archive' => $this->archive,
 			'source' => $this->source,
 			'hardValidation' => $this->hardValidation,
@@ -1602,28 +1554,6 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 		$this->icon = $icon;
 		$this->markFieldUpdated(attribute: 'icon');
 	}//end setIcon()
-
-	/**
-	 * The names an upsert may use as its key.
-	 *
-	 * These are the schema's uniqueness constraints with action `refuse`,
-	 * the legacy `unique` key included and named by its properties joined
-	 * with `+`. A `report` constraint allows duplicates on purpose, so it
-	 * never identifies one record.
-	 *
-	 * @return array<int, string> The constraint names, in declaration order.
-	 *
-	 * @spec openspec/specs/objects-crud/spec.md
-	 *
-	 * @deprecated The entity (Kernel) should not construct a Core helper. Ask
-	 *             {@see \OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator::upsertKeys()}
-	 *             with the schema's configuration instead; every openregister caller does.
-	 *             The method keeps working, with the same result, until no
-	 *             app calls it; it is removed in a later, separate change.
-	 */
-	public function getUpsertKeys(): array {
-		return (new UniqueConstraintEvaluator())->upsertKeys(configuration: $this->getConfiguration());
-	}//end getUpsertKeys()
 
 	/**
 	 * Get the configuration for the schema
@@ -1840,65 +1770,111 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 *   placeholders; non-string values pass through verbatim. Only schemas
 	 *   declaring this template get a create-from-email button.
 	 *
-	 * @param array|string|null $configuration The configuration array/string to validate and set
+	 * The setter only stores. The values above are checked by the Core
+	 * {@see \OCA\OpenRegister\Db\Schema\ConfigurationCheck} when SchemaMapper
+	 * writes the schema: a refused value then fails that write, and the
+	 * configuration set before this call stays.
 	 *
-	 * @throws \InvalidArgumentException If configuration contains invalid values
+	 * @param array|string|null $configuration The configuration array or JSON text to set
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/tasks.md
 	 */
 	public function setConfiguration($configuration): void {
-		$validated = null;
-		if ($configuration !== null) {
-			$validated = $this->validatedConfiguration(configuration: $configuration);
-		}
-
-		$this->configuration = $validated;
-		$this->markFieldUpdated(attribute: 'configuration');
+		$this->holdConfiguration(configuration: $configuration, check: self::CONFIGURATION_CHECK_STRICT);
 	}//end setConfiguration()
 
 	/**
-	 * Parse and validate a configuration input; null when it does not parse or nothing in it is kept.
+	 * Store a configuration input as given and mark it for the Core check.
 	 *
-	 * A validator that throws leaves the stored configuration as it was: the caller assigns only after this returns.
+	 * The configuration that was checked before the first unchecked write is
+	 * kept, so a check that refuses can put it back.
 	 *
-	 * @param mixed $configuration The configuration array or JSON string.
+	 * @param mixed  $configuration The configuration array or JSON text, or null.
+	 * @param string $check         How a refusal is answered: CONFIGURATION_CHECK_STRICT or _LENIENT.
 	 *
-	 * @throws \InvalidArgumentException If a key that must fail the whole save is invalid
+	 * @return void
 	 *
-	 * @return array|null The validated configuration.
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/tasks.md
 	 */
-	private function validatedConfiguration(mixed $configuration): ?array {
-		$parsed = $this->parseConfigurationInput(configuration: $configuration);
-		if ($parsed === null) {
-			return null;
+	private function holdConfiguration(mixed $configuration, string $check): void {
+		if ($this->configurationCheck === null) {
+			$this->configurationBeforeCheck = $this->getConfiguration();
 		}
 
-		$validated = $this->validatedArray(configuration: $parsed);
-		if (empty($validated) === true) {
-			return null;
+		$parsed = null;
+		if ($configuration !== null) {
+			$parsed = $this->parseConfigurationInput(configuration: $configuration);
 		}
 
-		return $validated;
-	}//end validatedConfiguration()
+		if ($parsed === []) {
+			$parsed = null;
+		}
+
+		$this->configuration      = $parsed;
+		$this->configurationCheck = $check;
+		$this->markFieldUpdated(attribute: 'configuration');
+	}//end holdConfiguration()
 
 	/**
-	 * Validate a parsed configuration, recording the keys it drops.
+	 * The configuration write the Core check has not settled yet, or null when there is none.
 	 *
-	 * @param array $configuration The parsed configuration.
+	 * @return array{check: string, configuration: array|null, before: array|null}|null
 	 *
-	 * @throws \InvalidArgumentException If a key that must fail the whole save is invalid
-	 *
-	 * @return array The keys that passed.
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/tasks.md
 	 */
-	private function validatedArray(array $configuration): array {
-		$validator = new ConfigurationValidator(properties: $this->properties);
-		try {
-			return $validator->validate(configuration: $configuration);
-		} finally {
-			// Recorded even when the save fails, as they were when this ran inline.
-			array_push($this->droppedKeys, ...$validator->droppedKeys());
+	public function uncheckedConfiguration(): ?array {
+		if ($this->configurationCheck === null) {
+			return null;
 		}
-	}//end validatedArray()
+
+		return [
+			'check'         => $this->configurationCheck,
+			'configuration' => $this->getConfiguration(),
+			'before'        => $this->configurationBeforeCheck,
+		];
+	}//end uncheckedConfiguration()
+
+	/**
+	 * Store the configuration the Core check settled on, with the keys it dropped.
+	 *
+	 * @param array|null         $configuration The checked configuration, or what was there before a refusal.
+	 * @param array<int, string> $droppedKeys   The annotation keys the check dropped.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/tasks.md
+	 */
+	public function acceptCheckedConfiguration(?array $configuration, array $droppedKeys): void {
+		$this->configuration            = $configuration;
+		$this->configurationCheck       = null;
+		$this->configurationBeforeCheck = null;
+		array_push($this->droppedKeys, ...$droppedKeys);
+		$this->markFieldUpdated(attribute: 'configuration');
+	}//end acceptCheckedConfiguration()
+
+	/**
+	 * Whether a hydrated authorization block waits for the Core check.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/tasks.md
+	 */
+	public function authorizationUnchecked(): bool {
+		return $this->authorizationUnchecked;
+	}//end authorizationUnchecked()
+
+	/**
+	 * Record that the Core check accepted the authorization block.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/tasks.md
+	 */
+	public function acceptCheckedAuthorization(): void {
+		$this->authorizationUnchecked = false;
+	}//end acceptCheckedAuthorization()
 
 	/**
 	 * Parse configuration input into an array
@@ -2039,14 +2015,35 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 
 	/**
 	 * Dropped `x-openregister-*` annotation keys collected during the most
-	 * recent `ConfigurationValidator::validate()` pass (R07). SchemaMapper reads
-	 * this after `setConfiguration()` and emits a logger->warning()
+	 * recent Core configuration check (R07). SchemaMapper reads
+	 * this after that check and emits a logger->warning()
 	 * for each entry so operators see a signal without us having to
 	 * inject a logger into the entity itself.
 	 *
 	 * @var array<int, string>
 	 */
 	private array $droppedKeys = [];
+
+	/**
+	 * How the configuration written since the last Core check is checked; null when there is nothing to check.
+	 *
+	 * @var string|null
+	 */
+	private ?string $configurationCheck = null;
+
+	/**
+	 * The checked configuration before the first unchecked write, restored when the check refuses.
+	 *
+	 * @var array|null
+	 */
+	private ?array $configurationBeforeCheck = null;
+
+	/**
+	 * Whether a hydrated authorization block waits for the Core check.
+	 *
+	 * @var boolean
+	 */
+	private bool $authorizationUnchecked = false;
 
 	/**
 	 * Return + reset the list of dropped annotation keys.
@@ -2076,44 +2073,6 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 * @var array<int, string>
 	 */
 	public const ANNOTATION_VOCABULARY = AnnotationVocabulary::KEYS;
-
-	/**
-	 * The roles a person can hold on an object of this schema, [] when the schema declares none.
-	 *
-	 * @return array<int, array{key: string, label: string, description?: string}> The vocabulary.
-	 *
-	 * @spec openspec/specs/people-on-objects/spec.md#requirement-a-schema-declares-the-roles-its-objects-carry
-	 *
-	 * @deprecated The entity (Kernel) should not construct a Core helper. Ask
-	 *             {@see \OCA\OpenRegister\Db\Schema\VocabularyEntries::configuredVocabulary()}
-	 *             with the schema's configuration and `linkRoles` instead; every openregister caller does.
-	 *             The method keeps working, with the same result, until no
-	 *             app calls it; it is removed in a later, separate change.
-	 */
-	public function getLinkRoles(): array {
-		return (new VocabularyEntries())->configuredVocabulary(configuration: $this->configuration, config: 'linkRoles');
-	}//end getLinkRoles()
-
-	/**
-	 * The kinds of party an object of this schema accepts, [] when it declares none.
-	 *
-	 * A schema that declares none keeps its reference properties and behaves
-	 * as it did before the party model: the picker offers everything and the
-	 * validator refuses nothing.
-	 *
-	 * @return array<int, array{key: string, label: string, description?: string, roles?: array<int, string>}> The vocabulary.
-	 *
-	 * @spec openspec/specs/party-model/spec.md#requirement-a-party-holds-a-typed-role-on-an-object-for-a-period-req-prm-001
-	 *
-	 * @deprecated The entity (Kernel) should not construct a Core helper. Ask
-	 *             {@see \OCA\OpenRegister\Db\Schema\VocabularyEntries::configuredVocabulary()}
-	 *             with the schema's configuration and `partyKinds` instead; every openregister caller does.
-	 *             The method keeps working, with the same result, until no
-	 *             app calls it; it is removed in a later, separate change.
-	 */
-	public function getPartyKinds(): array {
-		return (new VocabularyEntries())->configuredVocabulary(configuration: $this->configuration, config: 'partyKinds');
-	}//end getPartyKinds()
 
 	/**
 	 * The `x-openregister-party` annotation, [] when the schema is not a party schema.
@@ -2347,7 +2306,12 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 		}
 
 		// Final fallback with ID.
-		return 'Schema #' . ($this->id ?? 'unknown');
+		// An entity that was never saved has no id yet.
+		if (empty($this->id) === true) {
+			return 'Schema #unknown';
+		}
+
+		return 'Schema #' . $this->id;
 	}//end __toString()
 
 	/**

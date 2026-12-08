@@ -74,3 +74,65 @@ default.
 - **GIVEN** a register carrying an id with no physical table
 - **WHEN** the repair runs
 - **THEN** that id MUST be retained, because a schema may be linked before its first object is written
+
+### Requirement: Every register-scoped call site MUST enforce the refusal
+
+The refusal MUST hold at every site that resolves a schema slug with a register in
+hand, so that no path retains the fallback:
+
+- `ObjectService::setSchema()`
+- `ObjectService::searchObjectsBySlug()`
+- `Service\Flow\Nodes\ObjectWriteNode`
+- `Service\Flow\Nodes\ObjectReadNode`
+- `Controller\SchemasController`
+
+A single retained fallback re-opens the defect for whichever consumer happens to
+use that path, so the requirement is enumerated by call site rather than stated
+generally.
+
+#### Scenario: The write path refuses rather than writing into a foreign schema
+
+- **GIVEN** register `document` carries no schema with slug `generatedDocument`
+- **AND** a schema `generatedDocument` owned by another application exists
+- **WHEN** an object write targets register `document` and schema slug `generatedDocument`
+- **THEN** the write MUST be refused with `SchemaNotInRegisterException`
+- **AND** no object row MUST be created in any table
+
+#### Scenario: The flow read node refuses rather than returning an empty set
+
+- **GIVEN** a flow `ObjectReadNode` targets register `document` with slug `anonymizationLink`
+- **AND** the register's `schemas` list is empty
+- **WHEN** the node runs
+- **THEN** the node MUST fail with `SchemaNotInRegisterException`
+- **AND** MUST NOT return an empty result set, which would be indistinguishable from "no objects exist"
+
+### Requirement: The repair command MUST be dry-run by default
+
+`occ openregister:registers:relink-schemas` MUST NOT write anything unless
+`--write` is passed explicitly. Without it, the command MUST print each affected
+register, the schema ids it would add, and each id's live row count, then exit
+without mutation.
+
+Writing to 17 registers as a side effect of a routine command is the same class of
+surprise this change removes; the operator MUST see the change before it happens.
+
+#### Scenario: Default invocation changes nothing
+
+- **GIVEN** 17 registers have recoverable linkage
+- **WHEN** `occ openregister:registers:relink-schemas` runs with no flags
+- **THEN** it MUST print all 17 registers with their recoverable ids and row counts
+- **AND** the `schemas` column of every register MUST be byte-identical afterwards
+
+#### Scenario: Explicit write applies exactly what the dry run printed
+
+- **GIVEN** a dry run reported register `6` gaining ids `9173`, `9174`, `9177`
+- **WHEN** the command runs again with `--write`
+- **THEN** register `6`'s `schemas` list MUST contain `9173`, `9174` and `9177`
+- **AND** the command MUST report the number of registers actually changed
+
+#### Scenario: A single register can be targeted
+
+- **GIVEN** the operator wants to repair only register `6`
+- **WHEN** `occ openregister:registers:relink-schemas --register=6 --write` runs
+- **THEN** only register `6` MUST be modified
+- **AND** the other 16 recoverable registers MUST be left unchanged

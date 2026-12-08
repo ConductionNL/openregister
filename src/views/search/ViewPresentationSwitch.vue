@@ -68,6 +68,7 @@
 <script>
 import { CnDialog, CnViewPresentationPicker } from '@conduction/nextcloud-vue'
 import { getCurrentUser } from '@nextcloud/auth'
+import { showError } from '@nextcloud/dialogs'
 import { translate as t } from '@nextcloud/l10n'
 import { NcButton, NcTextField } from '@nextcloud/vue'
 import { presentationErrorsFrom, saveFailureMessage } from '../../modals/view/presentationErrors.js'
@@ -185,7 +186,7 @@ export default {
 				this.$emit('session', null)
 				this.dialog = null
 			} catch (error) {
-				OC.Notification.showTemporary(saveFailureMessage(error))
+				showError(saveFailureMessage(error))
 			} finally {
 				this.busy = false
 			}

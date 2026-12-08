@@ -474,7 +474,6 @@ import {
 		<EditRegisterFormDialog
 			v-if="type === 'register' && showEditRegisterDialog"
 			:item="item"
-			schemasLabel="Schemas"
 			:afterSave="emitRefresh"
 			@close="showEditRegisterDialog = false" />
 	</div>
@@ -538,7 +537,7 @@ function apiUrl(path) {
  * @return {string} The message
  */
 function errorText(error) {
-	return error.response?.data?.message || error.response?.data?.error || error.message || 'Unknown error'
+	return error.response?.data?.message || error.response?.data?.error || error.message || t('openregister', 'Unknown error')
 }
 
 /**

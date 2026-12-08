@@ -45,6 +45,8 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Search\Service\Aggregation\AggregationLayout
  * @uses \OCA\OpenRegister\Search\Service\Aggregation\AggregationQueryRules
  * @uses \OCA\OpenRegister\Search\Service\Aggregation\AggregationQueryShape
+ * @uses \OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef
+ * @uses \OCA\OpenRegister\Support\UnknownFilterKeys
  */
 class AggregationControllerReportTest extends TestCase {
 
@@ -360,4 +362,179 @@ class AggregationControllerReportTest extends TestCase {
 
 		$this->assertSame(Http::STATUS_FORBIDDEN, $this->makeController()->compare()->getStatus());
 	}//end testCompareRefusedForOnePeriodIsA403()
+
+	public function testAFilterOnASchemaThatCannotBeFoundIsA404AndNeverRuns(): void {
+		$this->stubParams(['groupBy' => 'status', 'filter' => ['status' => 'nieuw']]);
+		$this->runner->method('findSchema')->willThrowException(new \RuntimeException('Schema not found'));
+		$this->runner->expects($this->never())->method('runAdhocByRef');
+
+		$response = $this->makeController()->report('r', 'onbekend');
+
+		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
+		$this->assertSame(['error' => 'Schema not found'], $response->getData());
+	}//end testAFilterOnASchemaThatCannotBeFoundIsA404AndNeverRuns()
+
+	public function testAnUnknownRegisterOrSchemaAtRunTimeIsA404(): void {
+		$this->stubParams(['groupBy' => 'status']);
+		$this->runner->method('runAdhocByRef')->willThrowException(new \RuntimeException('Register not found'));
+
+		$response = $this->makeController()->report('onbekend', 's');
+
+		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
+		$this->assertSame(['error' => 'Register not found'], $response->getData());
+	}//end testAnUnknownRegisterOrSchemaAtRunTimeIsA404()
+
+	public function testACreatedValueTheCallerSentIsKeptBesideTheRange(): void {
+		$schema = new Schema();
+		$schema->setProperties(['status' => ['type' => 'string']]);
+		$this->runner->method('findSchema')->willReturn($schema);
+		$this->stubParams(['groupBy' => 'status', 'from' => '2026-01-01', 'to' => '2026-03-31', 'filter' => ['_created' => '2026-02-01']]);
+		$captured = null;
+		$this->runner->method('runAdhocByRef')->willReturnCallback(
+			function (string $reg, string $sch, AggregationQuery $query) use (&$captured) {
+				$captured = $query;
+				return ['groups' => []];
+			}
+		);
+
+		$this->makeController()->report('r', 's');
+
+		$this->assertSame(['eq' => '2026-02-01', 'gte' => '2026-01-01', 'lt' => '2026-04-01'], $captured->filter['_created']);
+	}//end testACreatedValueTheCallerSentIsKeptBesideTheRange()
+
+	public function testCompareOnASchemaThatCannotBeFoundIsA404(): void {
+		$this->stubParams(
+			[
+				'register' => 'r', 'schema' => 'onbekend', 'filter' => ['status' => 'nieuw'],
+				'period1_from' => '2026-01-01', 'period1_to' => '2026-01-31',
+				'period2_from' => '2025-01-01', 'period2_to' => '2025-01-31',
+			]
+		);
+		$this->runner->method('findSchema')->willThrowException(new \RuntimeException('Schema not found'));
+		$this->runner->expects($this->never())->method('runAdhocByRef');
+
+		$response = $this->makeController()->compare();
+
+		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
+		$this->assertSame(['error' => 'Schema not found'], $response->getData());
+	}//end testCompareOnASchemaThatCannotBeFoundIsA404()
+
+	public function testCompareWithAnUnknownMetricIsA400AndNeverRuns(): void {
+		$this->stubParams(
+			[
+				'register' => 'r', 'schema' => 's', 'metric' => 'median', 'field' => 'bedrag',
+				'period1_from' => '2026-01-01', 'period1_to' => '2026-01-31',
+				'period2_from' => '2025-01-01', 'period2_to' => '2025-01-31',
+			]
+		);
+		$this->runner->expects($this->never())->method('runAdhocByRef');
+
+		$response = $this->makeController()->compare();
+
+		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
+		$this->assertArrayHasKey('error', $response->getData());
+	}//end testCompareWithAnUnknownMetricIsA400AndNeverRuns()
+
+	public function testASeriesOnASchemaThatCannotBeFoundIsA404AndNeverRuns(): void {
+		$this->stubParams(['groupBy' => '@self.created', 'interval' => 'month', 'from' => '2026-01-01', 'to' => '2026-03-01']);
+		$this->runner->method('findSchema')->willThrowException(new \RuntimeException('Schema not found'));
+		$this->runner->expects($this->never())->method('runAdhocByRef');
+
+		$response = $this->makeController()->report('r', 'onbekend');
+
+		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
+		$this->assertSame(['error' => 'Schema not found'], $response->getData());
+	}//end testASeriesOnASchemaThatCannotBeFoundIsA404AndNeverRuns()
+
+	public function testASeriesTheCallerMayNotRunIsA403(): void {
+		$this->stubParams(['groupBy' => '@self.created', 'interval' => 'month', 'from' => '2026-01-01', 'to' => '2026-03-01', 'trend' => true]);
+		$this->runner->method('findSchema')->willReturn(new Schema());
+		$this->validator->method('validate')->willReturn(AggregationQuery::create(metric: 'count'));
+		$this->runner->expects($this->once())->method('runAdhocByRef')->willThrowException(new NotAuthorizedException('no access'));
+
+		$response = $this->makeController()->report('r', 's');
+
+		$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
+		$this->assertSame(['error' => 'no access'], $response->getData());
+	}//end testASeriesTheCallerMayNotRunIsA403()
+
+	public function testTrendSentAsABooleanAddsThePreviousBucket(): void {
+		$this->stubParams(['groupBy' => '@self.created', 'interval' => 'month', 'from' => '2026-01-01', 'to' => '2026-03-01', 'trend' => true]);
+		$this->runner->method('findSchema')->willReturn(new Schema());
+		$this->validator->method('validate')->willReturn(AggregationQuery::create(metric: 'count'));
+		$this->runner->method('runAdhocByRef')->willReturn(['groups' => [['key' => '2026-01-01T00:00:00Z', 'value' => 2], ['key' => '2026-02-01T00:00:00Z', 'value' => 3]]]);
+
+		$results = $this->makeController()->report('r', 's')->getData()['results'];
+
+		$this->assertSame(2, $results[1]['previousCount']);
+		$this->assertSame(50.0, $results[1]['change']);
+
+		$this->setUp();
+		$this->stubParams(['groupBy' => '@self.created', 'interval' => 'month', 'from' => '2026-01-01', 'to' => '2026-03-01', 'trend' => false]);
+		$this->runner->method('findSchema')->willReturn(new Schema());
+		$this->validator->method('validate')->willReturn(AggregationQuery::create(metric: 'count'));
+		$this->runner->method('runAdhocByRef')->willReturn(['groups' => []]);
+
+		$this->assertArrayNotHasKey('previousCount', $this->makeController()->report('r', 's')->getData()['results'][1]);
+	}//end testTrendSentAsABooleanAddsThePreviousBucket()
+
+	public function testAGroupByListSkipsEntriesThatAreNotFieldNames(): void {
+		$this->stubParams(['groupBy' => [['nested'], 'status', 7, ' ']]);
+		$captured = null;
+		$this->runner->method('runAdhocByRef')->willReturnCallback(
+			function (string $reg, string $sch, AggregationQuery $query) use (&$captured) {
+				$captured = $query;
+				return ['groups' => []];
+			}
+		);
+
+		$response = $this->makeController()->report('r', 's');
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame(['field' => 'status'], $captured->groupBy);
+	}//end testAGroupByListSkipsEntriesThatAreNotFieldNames()
+
+	public function testAnEmptyFieldMeansNoField(): void {
+		$this->stubParams(['groupBy' => 'status', 'metric' => 'count', 'field' => '']);
+		$captured = null;
+		$this->runner->method('runAdhocByRef')->willReturnCallback(
+			function (string $reg, string $sch, AggregationQuery $query) use (&$captured) {
+				$captured = $query;
+				return ['groups' => []];
+			}
+		);
+
+		$data = $this->makeController()->report('r', 's')->getData();
+
+		$this->assertNull($data['field']);
+		$this->assertNull($captured->field);
+	}//end testAnEmptyFieldMeansNoField()
+
+	public function testAMetricsListWithoutEntriesAndAOneNameCommaListStayTheSinglePair(): void {
+		$captured = [];
+		$this->runner->method('runAdhocByRef')->willReturnCallback(
+			function (string $reg, string $sch, AggregationQuery $query) use (&$captured) {
+				$captured[] = $query;
+				return ['groups' => []];
+			}
+		);
+
+		$this->stubParams(['groupBy' => 'status', 'metrics' => ['count', 'sum'], 'metric' => 'sum', 'field' => 'bedrag']);
+		$data = $this->makeController()->report('r', 's')->getData();
+		$this->assertSame(['sum', 'bedrag'], [$data['metric'], $data['field']]);
+		$this->assertSame('sum', $captured[0]->metric);
+
+		$this->setUp();
+		$captured2 = null;
+		$this->runner->method('runAdhocByRef')->willReturnCallback(
+			function (string $reg, string $sch, AggregationQuery $query) use (&$captured2) {
+				$captured2 = $query;
+				return ['groups' => []];
+			}
+		);
+		$this->stubParams(['groupBy' => 'status', 'metric' => 'count, ,']);
+		$response = $this->makeController()->report('r', 's');
+		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
+		$this->assertNull($captured2);
+	}//end testAMetricsListWithoutEntriesAndAOneNameCommaListStayTheSinglePair()
 }//end class

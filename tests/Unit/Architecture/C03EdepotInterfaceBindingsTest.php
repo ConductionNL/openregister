@@ -24,7 +24,7 @@ namespace OCA\OpenRegister\Tests\Unit\Architecture;
 
 use OCA\OpenRegister\Service\Connection\ConnectionReporter;
 use OCA\OpenRegister\Service\Connection\ConnectionReporterInterface;
-use OCA\OpenRegister\Service\ContractBindings;
+use OCA\OpenRegister\Service\Integration\IntegrationWiring;
 use OCA\OpenRegister\Service\ComplianceServiceBindings;
 use OCA\OpenRegister\Service\Edepot\EdepotTransferService;
 use OCA\OpenRegister\Service\Edepot\EdepotTransferServiceInterface;
@@ -61,7 +61,7 @@ final class C03EdepotInterfaceBindingsTest extends TestCase {
 	 * @var array<class-string, array{class-string, class-string}>
 	 */
 	private const CLASSES = [
-		ConnectionReporter::class => [ConnectionReporterInterface::class, ContractBindings::class],
+		ConnectionReporter::class => [ConnectionReporterInterface::class, IntegrationWiring::class],
 		EdepotTransferService::class => [EdepotTransferServiceInterface::class, ComplianceServiceBindings::class],
 		OpenConnectorTransport::class => [OpenConnectorTransportInterface::class, ComplianceServiceBindings::class],
 		RestApiTransport::class => [RestApiTransportInterface::class, ComplianceServiceBindings::class],

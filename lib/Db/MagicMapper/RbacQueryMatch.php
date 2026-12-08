@@ -193,9 +193,11 @@ final class RbacQueryMatch {
 	 * @param mixed  $resolved   The resolved value.
 	 *
 	 * @return mixed The expression, or null for a value that is no condition.
+	 *
+	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md
 	 */
 	private function resolvedCondition(string $columnName, mixed $resolved): mixed {
-		if (RbacMatchSql::isEqualityValue(value: $resolved) === true) {
+		if (RbacMatchValue::isEquality(value: $resolved) === true) {
 			return $this->qb->expr()->eq("t.{$columnName}", $this->bindScalar(value: $resolved));
 		}
 

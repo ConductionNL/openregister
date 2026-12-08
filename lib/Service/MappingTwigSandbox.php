@@ -121,6 +121,9 @@ final class MappingTwigSandbox {
 			allowedFunctions: array_merge(self::FUNCTIONS, $contributedNames)
 		);
 
+		// Twig marks SandboxExtension internal since 3.29; registering it is still how an existing environment is sandboxed.
+		// phpcs:ignore Squiz.Commenting.InlineComment.DocBlock -- Psalm only reads @psalm-suppress from a /** */ block.
+		/** @psalm-suppress InternalClass, InternalMethod */
 		return new SandboxExtension($policy, sandboxed: true);
 	}//end extension()
 }//end class

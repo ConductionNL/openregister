@@ -85,6 +85,7 @@ use OCA\OpenRegister\Service\Rbac\ObjectScopeResolverInterface;
 use OCA\OpenRegister\Service\Rbac\PermissionCatalogue;
 use OCA\OpenRegister\Service\Rbac\PermissionCatalogueInterface;
 use OCA\OpenRegister\Service\Rbac\PartyRoleSlotResolver;
+use OCA\OpenRegister\Service\Rbac\PartyRoleSlots;
 use OCA\OpenRegister\Service\Rbac\BreakGlassDeclaration;
 use OCA\OpenRegister\Service\Rbac\BreakGlassService;
 use OCA\OpenRegister\Service\Rbac\PartyRelationshipGrantResolver;
@@ -92,7 +93,7 @@ use OCA\OpenRegister\Service\Rbac\ProvenanceOptions;
 use OCA\OpenRegister\Service\Rbac\ProvenanceResolver;
 use OCA\OpenRegister\Service\Rbac\StagedDenial;
 use OCA\OpenRegister\Service\Rbac\RoleBlockExpander;
-use OCA\OpenRegister\Service\Rbac\TokenGrantNarrower;
+use OCA\OpenRegister\Service\Rbac\NarrowedAuthorization;
 use OCA\OpenRegister\Service\Rbac\TokenGrantSource;
 use OCA\OpenRegister\Service\Rbac\TokenGrantTarget;
 use OCA\OpenRegister\Service\Rbac\UndecidablePosture;
@@ -1461,6 +1462,11 @@ class PermissionHandler implements PermissionHandlerInterface {
 	 */
 	private function recordAnonymousRefusal(AuthorizationRuleEvaluator $evaluator, PermissionCheck $check, bool $failClosedWrite): void {
 		$authorization = $check->authorization;
+		if (NarrowedAuthorization::defaultRefusesAnonymous(authorization: $authorization, userId: null) === true) {
+			$this->recordDefaultRefusal(evaluator: $evaluator, check: $check);
+			return;
+		}
+
 		$declared = is_array($authorization) === true && $authorization !== [];
 		$cause = 'no-rule';
 		if (is_array($authorization) === true && empty($authorization[$check->action]) === false) {
@@ -1487,6 +1493,39 @@ class PermissionHandler implements PermissionHandlerInterface {
 			]
 		);
 	}//end recordAnonymousRefusal()
+
+	/**
+	 * Record, once per schema per request, that the absent-authorization default refused an anonymous caller.
+	 *
+	 * Says that the default decided it, not a declared rule, and names the remedy. Keyed per schema
+	 * with no verb, and shared with the list path in MagicRbacHandler, so a list endpoint logs one line.
+	 *
+	 * @param AuthorizationRuleEvaluator $evaluator The evaluator holding the per-request memory.
+	 * @param PermissionCheck            $check     The refused check.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/rbac-default-authenticated/specs/rbac-default-authenticated/spec.md#requirement-a-refusal-on-the-default-must-be-observable
+	 */
+	private function recordDefaultRefusal(AuthorizationRuleEvaluator $evaluator, PermissionCheck $check): void {
+		$schemaId = (string) $check->schema->getId();
+		if ($evaluator->firstRefusal(plane: 'object', entityType: 'schema:' . $schemaId, action: '*', cause: 'absent-default') === false) {
+			return;
+		}
+
+		$this->data->logger->info(
+			message: '[PermissionHandler] ' . AuthorizationRuleEvaluator::ABSENT_DEFAULT_REFUSAL,
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'plane' => 'object',
+				'schemaId' => $schemaId,
+				'schema' => $check->schema->getSlug(),
+				'action' => $check->action,
+				'cause' => 'absent-default',
+			]
+		);
+	}//end recordDefaultRefusal()
 
 	/**
 	 * Whether the `public` group grants the action to a caller who is not a known user.
@@ -1855,8 +1894,6 @@ class PermissionHandler implements PermissionHandlerInterface {
 	 * @param PermissionCheck $check The check.
 	 *
 	 * @return array<int, array> The slot entries, empty when the object declares none for the action.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) PartyRoleSlotResolver is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function objectSlotEntries(PermissionCheck $check): array {
 		$own = $check->object?->getAuthorization();
@@ -1864,7 +1901,7 @@ class PermissionHandler implements PermissionHandlerInterface {
 			return [];
 		}
 
-		return PartyRoleSlotResolver::slotEntriesOf(entries: ($check->authorization[$check->action] ?? null));
+		return PartyRoleSlots::slotEntriesOf(entries: ($check->authorization[$check->action] ?? null));
 	}//end objectSlotEntries()
 
 	/**
@@ -2057,8 +2094,6 @@ class PermissionHandler implements PermissionHandlerInterface {
 	 * @return array<string, array<string, mixed>> The provenance, keyed by action.
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) PartyRoleSlotResolver is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	public function provenanceFor(ProvenanceRequest $request): array {
 		$userId = $this->callerId(userId: $request->userId);
@@ -2089,7 +2124,7 @@ class PermissionHandler implements PermissionHandlerInterface {
 		// object's own block names one: the answer then names the slot as the
 		// source of the grant (REQ-GSR-001).
 		$heldSlots = [];
-		if (PartyRoleSlotResolver::slotsNamedIn(block: $request->object?->getAuthorization()) !== []) {
+		if (PartyRoleSlots::slotsNamedIn(block: $request->object?->getAuthorization()) !== []) {
 			$heldSlots = $this->slotsHeldBy(userId: $userId, object: $request->object);
 		}
 
@@ -3002,7 +3037,7 @@ class PermissionHandler implements PermissionHandlerInterface {
 			return true;
 		}
 
-		if (TokenGrantNarrower::declaresNoRules(authorization: $request->authorization) === true || $request->publicOptIn() === true) {
+		if (NarrowedAuthorization::declaresNoRules(authorization: $request->authorization) === true || $request->publicOptIn() === true) {
 			return $this->noRulesVerdict(request: $request);
 		}
 
@@ -3096,6 +3131,12 @@ class PermissionHandler implements PermissionHandlerInterface {
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	private function noRulesVerdict(GroupRuleRequest $request): bool {
+		// The absent default requires a signed-in caller (rbac-default-authenticated):
+		// the `public` pseudo-group is admitted only by an explicit opt-in.
+		if ($request->groupId === 'public' && $request->publicOptIn() === false) {
+			return false;
+		}
+
 		if ($request->publicOptIn() === true
 			|| in_array(needle: $request->action, haystack: self::DEFAULT_CLOSED_WRITE_ACTIONS, strict: true) === false
 		) {

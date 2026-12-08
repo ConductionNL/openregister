@@ -190,6 +190,16 @@ class ConfigurationControllerGitLabPublishTest extends TestCase {
 		$this->assertSame(['error' => 'Only administrators may publish configurations to GitLab'], $response->getData());
 	}
 
+	public function testAnUnknownConfigurationIsA404NotAServerError(): void {
+		$this->mapper->method('find')->willThrowException(new \OCP\AppFramework\Db\DoesNotExistException('Did expect one result but found none'));
+		$this->gitlab->expects($this->never())->method('publishFile');
+		$this->logger->expects($this->never())->method('error');
+
+		$response = $this->controller()->publishToGitLab(999999999);
+
+		$this->assertSame([404, ['error' => 'Configuration not found']], [$response->getStatus(), $response->getData()]);
+	}
+
 	public function testOnlyALocalConfigurationIsPublished(): void {
 		$configuration = new Configuration();
 		$configuration->setIsLocal(false);

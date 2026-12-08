@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The Files sidebar entry: the three tabs it registers and their lifecycle.
+ * The Files sidebar entry: the four tabs it registers and their lifecycle.
  *
  * @spec exclude Unit test of the client-side Files sidebar entry point.
  */
@@ -25,6 +25,11 @@ jest.mock('./components/files-sidebar/ExtractionTab.vue', () => ({
 const mockRegisterAttach = jest.fn()
 jest.mock('./files/attachAction.js', () => ({
 	registerAttachAction: () => mockRegisterAttach(),
+}))
+jest.mock('./components/files-sidebar/MailMessageTab.vue', () => ({
+	name: 'MailMessageTab',
+	props: ['fileId'],
+	template: '<div class="message">{{ fileId }}</div>',
 }))
 jest.mock('./components/files-sidebar/MailThreadTab.vue', () => ({
 	name: 'MailThreadTab',
@@ -90,7 +95,7 @@ afterEach(() => {
 })
 
 describe('files-sidebar entry', () => {
-	it('registers the three tabs and loads none of their code until one renders', async () => {
+	it('registers the four tabs and loads none of their code until one renders', async () => {
 		load()
 		await settle()
 		expect(mockRegister).not.toHaveBeenCalled()
@@ -100,6 +105,7 @@ describe('files-sidebar entry', () => {
 			['openregister-objects', 'Register objects'],
 			['openregister-extraction', 'Extraction'],
 			['openregister-conversation', 'Conversation'],
+			['openregister-message', 'Message'],
 		])
 		for (const tab of tabs) {
 			expect(tab.icon).toMatch(/^<svg /)
@@ -125,6 +131,8 @@ describe('files-sidebar entry', () => {
 		expect(conversation.enabled({ id: 1, name: 'report.pdf' })).toBe(false)
 		expect(conversation.enabled({ id: 1, name: 'Answer.EML' })).toBe(true)
 		expect(conversation.enabled({ id: 1 })).toBe(false)
+		expect(tabs[3].enabled({ id: 1, name: 'report.pdf' })).toBe(false)
+		expect(tabs[3].enabled({ id: 1, name: 'Answer.EML' })).toBe(true)
 	})
 
 	it('registers no legacy tab where OCA.Files.Sidebar is missing', () => {
@@ -137,6 +145,7 @@ describe('files-sidebar entry', () => {
 		[0, 'objects', '_registerObjectsApp', '_registerObjectsProps'],
 		[1, 'extraction', '_extractionApp', '_extractionProps'],
 		[2, 'thread', '_mailThreadApp', '_mailThreadProps'],
+		[3, 'message', '_mailMessageApp', '_mailMessageProps'],
 	])('tab %i mounts, follows the file and unmounts', async (index, cls, appKey, propsKey) => {
 		load()
 		const tab = tabs[index]
@@ -208,16 +217,17 @@ describe('files-sidebar entry', () => {
 			delete global.OCA.Files
 		})
 
-		it('registers the three tabs as custom elements, in order', () => {
+		it('registers the four tabs as custom elements, in order', () => {
 			load()
 			expect(tabs).toEqual([])
-			// Earlier tests' entries still listen for DOMContentLoaded: read this load's three.
-			expect(mockSidebarTabs.slice(-3).map((t) => [t.id, t.displayName, t.tagName, t.order])).toEqual([
+			// Earlier tests' entries still listen for DOMContentLoaded: read this load's four.
+			expect(mockSidebarTabs.slice(-4).map((t) => [t.id, t.displayName, t.tagName, t.order])).toEqual([
 				['openregister-objects', 'Register objects', 'openregister-objects-tab', 70],
 				['openregister-extraction', 'Extraction', 'openregister-extraction-tab', 71],
 				['openregister-conversation', 'Conversation', 'openregister-conversation-tab', 72],
+				['openregister-message', 'Message', 'openregister-message-tab', 73],
 			])
-			for (const tab of mockSidebarTabs.slice(-3)) {
+			for (const tab of mockSidebarTabs.slice(-4)) {
 				expect(tab.iconSvgInline).toMatch(/^<svg /)
 				expect(window.customElements.get(tab.tagName)).toBeDefined()
 				expect(tab.enabled({})).toBe(false)
@@ -226,7 +236,7 @@ describe('files-sidebar entry', () => {
 
 		it('offers the conversation tab for mail files only', () => {
 			load()
-			const [, extraction, conversation] = mockSidebarTabs.slice(-3)
+			const [, extraction, conversation] = mockSidebarTabs.slice(-4)
 			expect(conversation.enabled({ node: { fileid: 1, basename: 'report.pdf' } })).toBe(false)
 			expect(conversation.enabled({ node: { fileid: 1, basename: 'Answer.EML' } })).toBe(true)
 			expect(extraction.enabled({ node: { fileid: 1, basename: 'report.pdf' } })).toBe(true)

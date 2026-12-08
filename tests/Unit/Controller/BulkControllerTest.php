@@ -346,6 +346,22 @@ class BulkControllerTest extends TestCase {
 		$this->assertStringContainsString('permission', $data['error']);
 	}
 
+	/**
+	 * A bulk save into a schema whose record cannot be read for the manage check is a 404, and nothing is saved.
+	 */
+	public function testSaveIntoASchemaTheGateCannotReadIs404(): void {
+		$this->stubAdminUser();
+		$this->schemaMapper->method('find')->willThrowException(new DoesNotExistException('gone'));
+		$this->setupResolveSuccess();
+		$this->request->method('getParams')->willReturn(['objects' => [['name' => 'obj1']]]);
+		$this->objectService->expects($this->never())->method('saveObjects');
+
+		$result = $this->controller->save('1', '2');
+
+		$this->assertEquals(Http::STATUS_NOT_FOUND, $result->getStatus());
+		$this->assertSame(['error' => 'Schema not found'], $result->getData());
+	}
+
 	public function testSaveMissingObjects(): void {
 		$this->stubAdminUser();
 		$this->stubSchemaLookup(2);
@@ -433,6 +449,8 @@ class BulkControllerTest extends TestCase {
 
 	public function testSaveMixedSchemaMode(): void {
 		// When schema resolves to 0, it means mixed-schema mode
+		$this->stubAdminUser();
+		$this->schemaMapper->method('find')->willReturn(new Schema());
 		$this->objectService->method('setRegister')->willReturnSelf();
 		$this->objectService->method('setSchema')->willReturnSelf();
 		$this->objectService->method('getRegister')->willReturn(1);
@@ -440,7 +458,7 @@ class BulkControllerTest extends TestCase {
 		$this->objectService->expects($this->once())
 			->method('saveObjects')
 			->with(
-				$this->equalTo([['name' => 'obj1']]),
+				$this->equalTo([['name' => 'obj1', '@self' => ['schema' => 'document']]]),
 				// Schema should be null for mixed mode.
 				$this->callback(
 					static fn (BulkSaveOptions $options): bool => $options->defaults->register == 1
@@ -456,7 +474,7 @@ class BulkControllerTest extends TestCase {
 			]);
 
 		$this->request->method('getParams')->willReturn([
-			'objects' => [['name' => 'obj1']],
+			'objects' => [['name' => 'obj1', '@self' => ['schema' => 'document']]],
 		]);
 
 		$result = $this->controller->save('1', '0');
@@ -504,6 +522,33 @@ class BulkControllerTest extends TestCase {
 		$this->request->method('getParams')->willReturn(['objects' => [['@self' => ['schema' => 'ghost']]]]);
 
 		$this->assertEquals(Http::STATUS_FORBIDDEN, $this->controller->save('1', '0')->getStatus());
+	}
+
+	/**
+	 * A mixed-schema row that names no @self.schema is refused before the save,
+	 * even when a flat top-level `schema` names one the save would accept.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-the-mixed-schema-bulk-route-checks-every-schema-its-rows-name
+	 */
+	public function testSaveMixedSchemaRefusesARowThatNamesNoSchema(): void {
+		$this->stubAdminUser();
+		$this->schemaMapper->method('find')->willReturn(new Schema());
+		$this->objectService->method('setRegister')->willReturnSelf();
+		$this->objectService->method('setSchema')->willReturnSelf();
+		$this->objectService->method('getRegister')->willReturn(1);
+		$this->objectService->method('getSchema')->willReturn(0);
+		$this->objectService->expects($this->never())->method('saveObjects');
+		$this->request->method('getParams')->willReturn([
+			'objects' => [
+				['@self' => ['schema' => 'document']],
+				['schema' => 'restricted', 'name' => 'flat row'],
+			],
+		]);
+
+		$result = $this->controller->save('1', '0');
+
+		$this->assertEquals(Http::STATUS_BAD_REQUEST, $result->getStatus());
+		$this->assertStringContainsString('@self.schema', $result->getData()['error']);
 	}
 
 	public function testSaveWithStatisticsMissingSavedKey(): void {

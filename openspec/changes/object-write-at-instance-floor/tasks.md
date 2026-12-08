@@ -404,6 +404,7 @@ survives even where the priority moved.
       and eyeball the count before deleting anything, and scope the delete with
       an explicit `source` predicate.
       > blocked (or-x1, 5 Dec): the same rows as `object-write-sub-500ms` task 13; or-10's DECISION stands: production data on an instance the sandbox cannot reach, not purged from a lane.
+  - 7 Dec 2026, laptop demo host (localhost-1; Ruben's 7 Dec decision approves the purge, local first): the purge command exists as integriq's `occ integriq:events:purge-recursion` (dry run unless --apply; scoped to the three recursion `source` values and the messages whose event is gone). Dry run on the laptop stack (NC 34.0.0 + PG 16, integriq development ea71a83f, zuiddrecht example set): Events 0 (0 generated from events, 0 genuine), Messages 0, Orphan messages 0, so there is nothing to apply here. Open: the production dry-run count logged in COORDINATOR-QUEUE.md, then --apply, from a host that reaches production.
 
 ## Housekeeping surfaced by this work
 

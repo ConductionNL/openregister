@@ -301,9 +301,11 @@ import {
 	addScopeIds,
 } from '../../services/trailFilters.js'
 import { routeBoundFilters, selectedScope } from '../routeBoundFilters.js'
+// Aliased: under <script setup> an import is a template binding, and this
+// one would shadow the data field of the same name (NcSelect got the function).
 import {
-	activityPeriodOptions,
 	searchSuccessOptions,
+	activityPeriodOptions as trailPeriodOptions,
 } from './trailOptions.js'
 
 /**
@@ -421,7 +423,7 @@ export default {
 	data() {
 		return {
 			successOptions: searchSuccessOptions(),
-			activityPeriodOptions: activityPeriodOptions(),
+			activityPeriodOptions: trailPeriodOptions(),
 			// The activity period the panels read loads (null before it starts).
 			panelsActivityPeriod: null,
 			...searchFilterState(),

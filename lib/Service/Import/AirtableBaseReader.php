@@ -81,6 +81,24 @@ final class AirtableBaseReader implements BaseSetReaderInterface {
 	];
 
 	/**
+	 * Reads the JSON documents of the export off disk.
+	 *
+	 * @var BaseExportDocuments
+	 */
+	private readonly BaseExportDocuments $documents;
+
+	/**
+	 * Constructor.
+	 *
+	 * @param BaseExportDocuments|null $documents Reads the export's JSON documents; a fresh one when left out.
+	 *
+	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
+	 */
+	public function __construct(?BaseExportDocuments $documents=null) {
+		$this->documents = ($documents ?? new BaseExportDocuments());
+	}//end __construct()
+
+	/**
 	 * The product this reader reads.
 	 *
 	 * @return string
@@ -128,7 +146,7 @@ final class AirtableBaseReader implements BaseSetReaderInterface {
 	 * @throws InvalidArgumentException When there is none.
 	 */
 	private function base(string $filePath): array {
-		foreach (BaseExportDocuments::read(filePath: $filePath, product: 'Airtable') as $document) {
+		foreach ($this->documents->read(filePath: $filePath, product: 'Airtable') as $document) {
 			$tables = ($document['tables'] ?? null);
 			if (is_array($tables) === true && $tables !== [] && array_is_list($tables) === true
 				&& is_array($tables[0]) === true && isset($tables[0]['fields']) === true
@@ -167,7 +185,7 @@ final class AirtableBaseReader implements BaseSetReaderInterface {
 			}
 		}
 
-		return new BaseTable(name: self::name(item: $table), columns: $columns, rows: $rows, views: BaseTable::viewNames(views: ($table['views'] ?? [])));
+		return new BaseTable(name: self::name(item: $table), columns: $columns, rows: $rows, views: BaseViewNames::of(views: ($table['views'] ?? [])));
 	}//end table()
 
 	/**

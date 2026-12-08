@@ -182,10 +182,10 @@ class BagBulkLoader {
 		try {
 			$address = [
 				'identificatie' => $identificatie,
-				'huisnummer' => BagAddressLookup::normaliseNumber(number: (string) ($row['huisnummer'] ?? '')),
-				'huisletter' => BagAddressLookup::normaliseLetter(letter: self::text(value: ($row['huisletter'] ?? null))),
-				'huisnummertoevoeging' => BagAddressLookup::normaliseAddition(addition: self::text(value: ($row['huisnummertoevoeging'] ?? null))),
-				'postcode' => BagAddressLookup::normalisePostcode(postcode: (string) ($row['postcode'] ?? '')),
+				'huisnummer' => BagAddressRecord::normaliseNumber(number: (string) ($row['huisnummer'] ?? '')),
+				'huisletter' => BagAddressRecord::normaliseLetter(letter: self::text(value: ($row['huisletter'] ?? null))),
+				'huisnummertoevoeging' => BagAddressRecord::normaliseAddition(addition: self::text(value: ($row['huisnummertoevoeging'] ?? null))),
+				'postcode' => BagAddressRecord::normalisePostcode(postcode: (string) ($row['postcode'] ?? '')),
 			];
 		} catch (InvalidArgumentException $e) {
 			return null;
@@ -245,7 +245,7 @@ class BagBulkLoader {
 		$result = $this->objects->saveObjects(
 			objects: $save,
 			options: new BulkSaveOptions(
-				defaults: new BulkBatchDefaults(register: BagAddressLookup::REGISTER, schema: BagAddressLookup::SCHEMA),
+				defaults: new BulkBatchDefaults(register: BagAddressRecord::REGISTER, schema: BagAddressRecord::SCHEMA),
 				validation: false,
 				events: false,
 				audit: false
@@ -276,8 +276,8 @@ class BagBulkLoader {
 			return 'unchanged';
 		}
 
-		$withdrawn    = $address['status'] === BagAddressLookup::WITHDRAWN;
-		$wasWithdrawn = $stored !== null && ($stored['data']['status'] ?? null) === BagAddressLookup::WITHDRAWN;
+		$withdrawn    = $address['status'] === BagAddressRecord::WITHDRAWN;
+		$wasWithdrawn = $stored !== null && ($stored['data']['status'] ?? null) === BagAddressRecord::WITHDRAWN;
 		if ($withdrawn === true && $wasWithdrawn === false) {
 			return 'withdrawn';
 		}
@@ -319,7 +319,7 @@ class BagBulkLoader {
 	 */
 	private function existingAmong(array $identificaties): array {
 		$rows = $this->objects->searchObjectsBySlug(
-			target: new RegisterSchemaSlugs(register: BagAddressLookup::REGISTER, schema: BagAddressLookup::SCHEMA),
+			target: new RegisterSchemaSlugs(register: BagAddressRecord::REGISTER, schema: BagAddressRecord::SCHEMA),
 			filters: ['identificatie' => $identificaties, '_limit' => count($identificaties)],
 			_rbac: false,
 			_multitenancy: false

@@ -45,6 +45,10 @@ async function pick(page: Page, index: number, label: string): Promise<void> {
 test.describe.configure({ mode: 'serial' })
 
 test.describe('search inside files on the Tables page', () => {
+	// Wide enough for the Tables page to render a table beside its open filter
+	// sidebar; at 1280px it falls back to stacked cards without a header row.
+	test.use({ viewport: { width: 1600, height: 1000 } })
+
 	test.beforeAll(async () => {
 		api = await pwRequest.newContext({
 			baseURL: BASE,

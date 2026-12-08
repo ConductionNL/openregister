@@ -22,6 +22,7 @@ use OCA\OpenRegister\Service\DeepLinkRegistryService;
 use OCP\Contacts\ContactsMenu\IActionFactory;
 use OCP\Contacts\ContactsMenu\IEntry;
 use OCP\Contacts\ContactsMenu\ILinkAction;
+use OCA\OpenRegister\Kernel\Contracts\ContactDetails;
 use OCP\IL10N;
 use OCP\IURLGenerator;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -234,5 +235,26 @@ class ContactsMenuProviderTest extends TestCase {
 		$entry->expects($this->never())->method('addAction');
 
 		$this->provider->process($entry);
+	}
+
+	/**
+	 * A contact's text ORG reaches the matcher; a contact without one is matched without it.
+	 *
+	 * @return void
+	 */
+	public function testTheContactsOrganisationIsPassedToTheMatcher(): void {
+		$seen = [];
+		$this->matchingService->expects($this->exactly(count: 2))->method('matchContact')
+			->willReturnCallback(
+				static function (ContactDetails $contact) use (&$seen): array {
+					$seen[] = $contact->organization;
+					return [];
+				}
+			);
+
+		$this->provider->process($this->createMockEntry(org: 'Gemeente Zuiddrecht'));
+		$this->provider->process($this->createMockEntry());
+
+		$this->assertSame(expected: ['Gemeente Zuiddrecht', null], actual: $seen, message: 'a text ORG is matched on, a missing one is not');
 	}
 }

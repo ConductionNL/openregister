@@ -76,6 +76,8 @@ use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use OCA\OpenRegister\Service\Rbac\AuthorizationRuleEvaluator;
+use OCA\OpenRegister\Service\Rbac\NarrowedAuthorization;
 use OCA\OpenRegister\Service\Rbac\TokenGrantNarrower;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -940,7 +942,13 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 		$notPrivate = $qb->createFunction($this->reachableRowSqlFor(call: $call));
 		$ownerAdmits = $this->ownerAdmits(call: $call);
 
-		if (TokenGrantNarrower::declaresNoRules(authorization: $call->authorization) === true) {
+		if (NarrowedAuthorization::defaultRefusesAnonymous(authorization: $call->authorization, userId: $call->userId) === true) {
+			$this->recordDefaultRefusal(call: $call);
+			$this->applyAnyOf(call: $call, conditions: $ownerAdmits);
+			return;
+		}
+
+		if (NarrowedAuthorization::declaresNoRules(authorization: $call->authorization) === true) {
 			$this->logger->debug(
 				message: '[MagicRbacHandler] No authorization configured, schema is open to non-private rows',
 				context: ['file' => __FILE__, 'line' => __LINE__]
@@ -1010,6 +1018,39 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 
 		$call->qb->andWhere($call->qb->expr()->orX(...$conditions));
 	}//end applyAnyOf()
+
+	/**
+	 * Record, once per schema per request, that the absent-authorization default refused an anonymous list.
+	 *
+	 * The same line, marker and memory as the object plane's refusal in PermissionHandler, so a list and
+	 * a single read of one unmarked schema log once between them.
+	 *
+	 * @param RbacFilterCall $call The refused call.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/rbac-default-authenticated/specs/rbac-default-authenticated/spec.md#requirement-a-refusal-on-the-default-must-be-observable
+	 */
+	private function recordDefaultRefusal(RbacFilterCall $call): void {
+		$schemaId  = (string) $call->schema->getId();
+		$evaluator = new AuthorizationRuleEvaluator();
+		if ($evaluator->firstRefusal(plane: 'object', entityType: 'schema:' . $schemaId, action: '*', cause: 'absent-default') === false) {
+			return;
+		}
+
+		$this->logger->info(
+			message: '[MagicRbacHandler] ' . AuthorizationRuleEvaluator::ABSENT_DEFAULT_REFUSAL,
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'plane' => 'object',
+				'schemaId' => $schemaId,
+				'schema' => $call->schema->getSlug(),
+				'action' => $call->action,
+				'cause' => 'absent-default',
+			]
+		);
+	}//end recordDefaultRefusal()
 
 	/**
 	 * Whether a read of this schema needs a second factor the caller lacks (REQ-IHC-003).
@@ -2649,7 +2690,11 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 
 		$notPrivate = $this->reachableRowSqlFor(call: $call);
 		$ownerAdmits = $this->ownerAdmitConditionsSql(call: $call);
-		if (TokenGrantNarrower::declaresNoRules(authorization: $call->authorization) === true) {
+		if (NarrowedAuthorization::defaultRefusesAnonymous(authorization: $call->authorization, userId: $call->userId) === true) {
+			return $this->withDenyTerm(conditions: $ownerAdmits, denyTerm: $denyTerm);
+		}
+
+		if (NarrowedAuthorization::declaresNoRules(authorization: $call->authorization) === true) {
 			return $this->withDenyTerm(conditions: array_merge($ownerAdmits, [$notPrivate]), denyTerm: $denyTerm);
 		}
 
@@ -2958,7 +3003,11 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 	 * @return bool True for an open schema, or when a rule for the action admits the caller.
 	 */
 	private function authorizationAdmitsCaller(RbacAccessCall $call): bool {
-		if (TokenGrantNarrower::declaresNoRules(authorization: $call->authorization) === true) {
+		if (NarrowedAuthorization::defaultRefusesAnonymous(authorization: $call->authorization, userId: $call->userId) === true) {
+			return false;
+		}
+
+		if (NarrowedAuthorization::declaresNoRules(authorization: $call->authorization) === true) {
 			return true;
 		}
 

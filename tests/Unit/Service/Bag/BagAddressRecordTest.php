@@ -1,0 +1,110 @@
+<?php
+
+/**
+ * Direct test of the stateless BAG address record: where it is stored and its normalised parts.
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * @category Test
+ * @package  OCA\OpenRegister\Tests\Unit\Service\Bag
+ *
+ * @author    Conduction Development Team <dev@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @link https://OpenRegister.app
+ */
+
+declare(strict_types=1);
+
+namespace OCA\OpenRegister\Tests\Unit\Service\Bag;
+
+// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
+
+use InvalidArgumentException;
+use OCA\OpenRegister\Service\Bag\BagAddressLookup;
+use OCA\OpenRegister\Service\Bag\BagAddressRecord;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * Pins BagAddressRecord's constants and four normalisers, and that BagAddressLookup answers the same.
+ *
+ * @covers \OCA\OpenRegister\Service\Bag\BagAddressRecord
+ * @covers \OCA\OpenRegister\Service\Bag\BagAddressLookup
+ */
+final class BagAddressRecordTest extends TestCase {
+
+	/**
+	 * The four parts normalise the way the register stores them.
+	 *
+	 * @return void
+	 */
+	public function testEachPartIsNormalisedAsStored(): void {
+		$this->assertSame('2611AB', BagAddressRecord::normalisePostcode(postcode: " 2611 ab\t"));
+		$this->assertSame(12, BagAddressRecord::normaliseNumber(number: ' 12 '));
+		$this->assertSame('A', BagAddressRecord::normaliseLetter(letter: ' a '));
+		$this->assertNull(BagAddressRecord::normaliseLetter(letter: null));
+		$this->assertSame('BIS', BagAddressRecord::normaliseAddition(addition: 'bis'));
+		$this->assertNull(BagAddressRecord::normaliseAddition(addition: '  '));
+	}//end testEachPartIsNormalisedAsStored()
+
+	/**
+	 * A malformed postcode is refused with the message a form shows.
+	 *
+	 * @return void
+	 */
+	public function testAMalformedPostcodeIsRefused(): void {
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('postcode must be four digits and two letters, such as 2611AB');
+		BagAddressRecord::normalisePostcode(postcode: '0611AB');
+	}//end testAMalformedPostcodeIsRefused()
+
+	/**
+	 * A house number outside 1..99999 is refused.
+	 *
+	 * @return void
+	 */
+	public function testAHouseNumberOfZeroIsRefused(): void {
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('huisnummer must be a whole number from 1 to 99999');
+		BagAddressRecord::normaliseNumber(number: '0');
+	}//end testAHouseNumberOfZeroIsRefused()
+
+	/**
+	 * A letter or addition that is not the stored shape is refused.
+	 *
+	 * @return void
+	 */
+	public function testALongAdditionIsRefused(): void {
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('toevoeging must be up to four letters or digits');
+		BagAddressRecord::normaliseAddition(addition: 'ABCDE');
+	}//end testALongAdditionIsRefused()
+
+	/**
+	 * The lookup's constants are aliases of the record's, so loader and lookup read the same register.
+	 *
+	 * @return void
+	 */
+	public function testTheLookupConstantsAreTheRecords(): void {
+		$this->assertSame('bag', BagAddressRecord::REGISTER);
+		$this->assertSame('nummeraanduiding', BagAddressRecord::SCHEMA);
+		$this->assertSame('Naamgeving ingetrokken', BagAddressRecord::WITHDRAWN);
+		$this->assertSame(BagAddressRecord::REGISTER, BagAddressLookup::REGISTER);
+		$this->assertSame(BagAddressRecord::SCHEMA, BagAddressLookup::SCHEMA);
+		$this->assertSame(BagAddressRecord::WITHDRAWN, BagAddressLookup::WITHDRAWN);
+	}//end testTheLookupConstantsAreTheRecords()
+
+	/**
+	 * The lookup's public normalisers delegate, so both callers normalise alike.
+	 *
+	 * @return void
+	 */
+	public function testTheLookupAnswersTheSame(): void {
+		$this->assertSame(BagAddressRecord::normalisePostcode(postcode: '2611 ab'), BagAddressLookup::normalisePostcode(postcode: '2611 ab'));
+		$this->assertSame(BagAddressRecord::normaliseNumber(number: '7'), BagAddressLookup::normaliseNumber(number: '7'));
+		$this->assertSame(BagAddressRecord::normaliseLetter(letter: 'b'), BagAddressLookup::normaliseLetter(letter: 'b'));
+		$this->assertSame(BagAddressRecord::normaliseAddition(addition: '2h'), BagAddressLookup::normaliseAddition(addition: '2h'));
+	}//end testTheLookupAnswersTheSame()
+}//end class

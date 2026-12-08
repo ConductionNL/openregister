@@ -167,7 +167,7 @@ function draftSaveError(error) {
 	return (
 		error?.response?.data?.error
 		|| error.message
-		|| 'An error occurred while saving the draft'
+		|| t('openregister', 'An error occurred while saving the draft')
 	)
 }
 
@@ -392,7 +392,7 @@ export default {
 			this.pendingBreaking = null
 			this.$refs.schemaFormDialog.setResult({
 				error:
-					error.message || 'An error occurred while saving the schema',
+					error.message || t('openregister', 'An error occurred while saving the schema'),
 			})
 		},
 

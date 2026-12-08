@@ -566,6 +566,75 @@ class FlowRunControllerTest extends TestCase {
 	}
 
 	/**
+	 * A cross-flow list is served as light rows, with how each run ended.
+	 *
+	 * A run's log holds every step's full input and output; 200 whole runs of
+	 * a synchronization flow exhausted the memory limit and the page stayed
+	 * empty. The list asks the mapper for light rows and leaves the working
+	 * state out of the response.
+	 *
+	 * @return void
+	 */
+	public function testACrossFlowListServesLightRowsWithAnOutcome(): void {
+		$this->params(['flowIds' => 'flow-a,flow-b']);
+
+		$stopped = new FlowRun();
+		$stopped->setId(7);
+		$stopped->setUuid('run-stopped');
+		$stopped->setFlowId('flow-a');
+		$stopped->setStatus('stopped');
+		$failed = new FlowRun();
+		$failed->setId(8);
+		$failed->setUuid('run-failed');
+		$failed->setFlowId('flow-b');
+		$failed->setStatus('failed');
+
+		$this->mapper->expects($this->once())
+			->method('findAllRuns')
+			->willReturnCallback(function (...$args) use ($stopped, $failed): array {
+				$this->assertSame(FlowRunMapper::LIGHT_COLUMNS, $args[0]->columns);
+				return [$stopped, $failed];
+			});
+		$this->mapper->expects($this->exactly(2))
+			->method('outcomeOf')
+			->willReturnCallback(static fn (FlowRun $run): string => $run->getId() === 7 ? 'completed' : (string)$run->getStatus());
+
+		$rows = $this->controller->index()->getData()['results'];
+
+		$this->assertSame(['completed', 'failed'], array_column($rows, 'outcome'));
+		foreach (['marking', 'placeItems', 'items', 'context', 'log'] as $heavy) {
+			$this->assertArrayNotHasKey($heavy, $rows[0]);
+		}
+	}//end testACrossFlowListServesLightRowsWithAnOutcome()
+
+	/**
+	 * One flow's history keeps whole runs: its canvas reads their logs.
+	 *
+	 * @return void
+	 */
+	public function testOneFlowsHistoryKeepsWholeRuns(): void {
+		$this->params(['flowId' => 'flow-a']);
+
+		$run = new FlowRun();
+		$run->setUuid('run-1');
+		$run->setStatus('completed');
+		$run->setLog([['transition' => 'end']]);
+
+		$this->mapper->expects($this->once())
+			->method('findAllRuns')
+			->willReturnCallback(function (...$args) use ($run): array {
+				$this->assertSame(['*'], $args[0]->columns);
+				return [$run];
+			});
+		$this->mapper->expects($this->never())->method('outcomeOf');
+
+		$rows = $this->controller->index()->getData()['results'];
+
+		$this->assertSame([['transition' => 'end']], $rows[0]['log']);
+		$this->assertSame('completed', $rows[0]['outcome']);
+	}//end testOneFlowsHistoryKeepsWholeRuns()
+
+	/**
 	 * A `since` with a UTC offset is bound as the UTC instant it names.
 	 *
 	 * `12:00:00+02:00` is 10:00:00Z; binding the object's own wall clock compared
@@ -740,6 +809,26 @@ class FlowRunControllerTest extends TestCase {
 
 		$this->assertSame(Http::STATUS_CREATED, $response->getStatus());
 	}//end testRetryActsAsTheCaller()
+
+	/**
+	 * A run that has not finished is not retried: the runner queues nothing and the answer names its status.
+	 *
+	 * @return void
+	 */
+	public function testRetryOfAnUnfinishedRunConflictsNamingItsStatus(): void {
+		$run = $this->finishedRun();
+		$run->setStatus(FlowRun::STATUS_RUNNING);
+		$this->mapper->method('findByUuid')->willReturn($run);
+		$this->runner->method('retry')->willReturn(null);
+
+		$response = $this->controller->retry('run-1');
+
+		$this->assertSame(Http::STATUS_CONFLICT, $response->getStatus());
+		$this->assertSame(
+			['error' => 'Only a finished run can be retried; this one is '.FlowRun::STATUS_RUNNING.'.'],
+			$response->getData()
+		);
+	}//end testRetryOfAnUnfinishedRunConflictsNamingItsStatus()
 
 	/**
 	 * A finished run of flow-1, which the default guard lets the caller run.

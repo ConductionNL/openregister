@@ -60,8 +60,9 @@
 
 namespace OCA\OpenRegister\Service\Object;
 
+use OCA\OpenRegister\Db\Schema\PropertyAuthorization;
 use OCA\OpenRegister\Service\Rbac\MaskedWrite;
-use OCA\OpenRegister\Service\Rbac\ExplicitReveal;
+use OCA\OpenRegister\Service\Rbac\ExplicitRevealRules;
 use Exception;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -1106,7 +1107,7 @@ class SaveObjects {
 			return $row;
 		}
 
-		return ExplicitReveal::restoreMasked(write: new MaskedWrite(
+		return ExplicitRevealRules::restoreMasked(write: new MaskedWrite(
 			schema: $run->rowSchema,
 			incoming: $row,
 			stored: ($run->rowExisting->getObject() ?? [])
@@ -1588,7 +1589,7 @@ class SaveObjects {
 	 * @return string|null
 	 */
 	private static function unguardedPropertyRefusal(Schema $schema): ?string {
-		if ($schema->hasPropertyAuthorization() === true) {
+		if ((new PropertyAuthorization())->hasAny(properties: $schema->getProperties()) === true) {
 			return 'Property authorization is unavailable, so a row of a schema with property rules cannot be checked';
 		}
 

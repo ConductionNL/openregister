@@ -27,7 +27,9 @@
  * merge is a fact recorded on a row rather than data thrown away. Matching is
  * on a legal identifier (OIN, then RSIN, then KVK) and never on a name.
  *
- * Dry-run by default. Pass --apply to write.
+ * Dry-run by default. Pass --apply to write. Pass --rollback (with --apply to
+ * write) to remove what an adoption of the same register and schema created;
+ * see {@see AdoptionRollback} for what it keeps.
  *
  * @category Command
  * @package  OCA\OpenRegister\Command
@@ -157,6 +159,12 @@ class AdoptLeafOrganisationsCommand extends Command {
 				null,
 				InputOption::VALUE_NONE,
 				'Actually write. Without this flag the command reports what it WOULD do.'
+			)
+			->addOption(
+				'rollback',
+				null,
+				InputOption::VALUE_NONE,
+				'Undo an earlier adoption of this register and schema: remove the Organisations it created that nobody joined or merged into since.'
 			);
 	}//end configure()
 
@@ -183,6 +191,10 @@ class AdoptLeafOrganisationsCommand extends Command {
 			return Command::FAILURE;
 		}
 
+		if ((bool)$input->getOption('rollback') === true) {
+			return $this->rollBack(rows: $rows, output: $output, dryRun: $dryRun);
+		}
+
 		$tally = $this->adoptAll(run: new AdoptionRun(output: $output, dryRun: $dryRun), rows: $rows);
 
 		$output->writeln(self::summaryLine(tally: $tally, dryRun: $dryRun));
@@ -190,6 +202,43 @@ class AdoptLeafOrganisationsCommand extends Command {
 
 		return self::exitCode(tally: $tally);
 	}//end execute()
+
+	/**
+	 * Remove what an adoption of these rows created, keeping anything used since.
+	 *
+	 * @param array<int|string, mixed> $rows   The leaf rows.
+	 * @param OutputInterface          $output Console output stream.
+	 * @param bool                     $dryRun True to report only.
+	 *
+	 * @return int The exit code.
+	 *
+	 * @spec openspec/changes/virtual-schema-semantic-providers/tasks.md#5-follow-ons-out-of-this-change-one-pr-each
+	 */
+	private function rollBack(array $rows, OutputInterface $output, bool $dryRun): int {
+		$uuids = array_values(
+			array_filter(array_map(static fn (mixed $row): string => (string)(self::toFields(row: $row)['uuid'] ?? ''), $rows))
+		);
+		$tally = ['removed' => 0, 'kept' => 0, 'failed' => 0];
+		if ($uuids !== []) {
+			$tally = (new AdoptionRollback(organisationMapper: $this->organisationMapper))->run(uuids: $uuids, output: $output, dryRun: $dryRun);
+		}
+
+		$suffix = '';
+		if ($dryRun === true) {
+			$suffix = ' (dry run — nothing written)';
+		}
+
+		$output->writeln(
+			sprintf('<info>Rollback done. Removed=%d, kept=%d, failed=%d%s</info>', $tally['removed'], $tally['kept'], $tally['failed'], $suffix)
+		);
+		$this->logger->info('OpenRegister: rolled back adopted leaf organisations', $tally + ['dryRun' => $dryRun]);
+
+		if ($tally['failed'] > 0) {
+			return Command::FAILURE;
+		}
+
+		return Command::SUCCESS;
+	}//end rollBack()
 
 	/**
 	 * Announce a dry run, then read the rows to adopt.

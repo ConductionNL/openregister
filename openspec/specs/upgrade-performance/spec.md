@@ -170,6 +170,21 @@ or slug, and lookups with the organisation filter, SHALL keep their own query.
 - **AND** the response SHALL be the same as when each was read on its own
 - @e2e exclude {query count has no screen of its own; covered by RegisterMapperFindGoldenTest, SchemaMapperFindGoldenTest and RequestIdentityMapTest}
 
+### Requirement: Reading many schemas by id loads them in one query
+
+SchemaMapper::findMultiple() and a register's linked-schema read SHALL load the numeric ids they are
+given in one query per 1,000 ids before they look each one up: with the caller's organisation filter
+when the read applies it (SchemaMapper::preloadFiltered), without it otherwise (preloadUnfiltered). Each
+lookup SHALL then return the schema find() returns for that id, from the request's find cache; a refused,
+unknown or non-numeric id SHALL be looked up and skipped as before, and the result SHALL keep the order
+and the members it had.
+
+#### Scenario: the OpenAPI document of every register on a fleet install
+- **GIVEN** 27 registers naming 369 schemas
+- **WHEN** GET /api/registers/oas builds the document
+- **THEN** the schemas SHALL be read in one query, not one per schema, and the document SHALL be unchanged
+- @e2e exclude {a read path with no screen of its own; covered by SchemaMapperFindMultipleTest, RegisterMapper tests and the live byte comparison}
+
 ### Requirement: An ordered search across many tables runs on every supported database
 
 A search across several magic tables SHALL read its UNION arms as one derived

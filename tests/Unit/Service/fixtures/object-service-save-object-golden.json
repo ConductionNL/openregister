@@ -10408,6 +10408,339 @@
             "currentSchemaRef": null
         }
     },
+    "trusted organisation": {
+        "result": {
+            "entity": "created-1",
+            "data": {
+                "id": "created-1",
+                "title": "x",
+                "@self": {
+                    "organisation": "org-payload"
+                },
+                "always": 1,
+                "expression": 1,
+                "seeded": 1
+            }
+        },
+        "calls": [
+            [
+                "logger.debug",
+                [
+                    "[ObjectService] ObjectService constructor completed.",
+                    []
+                ]
+            ],
+            [
+                "files.resetFolderAccessRevalidationCache",
+                []
+            ],
+            [
+                "permissions.getActiveOrganisationForContext",
+                []
+            ],
+            [
+                "permissions.checkPermission",
+                [
+                    {
+                        "schema": 9
+                    },
+                    "create",
+                    null,
+                    null,
+                    false,
+                    {
+                        "entity": null,
+                        "data": {
+                            "id": null,
+                            "title": "x"
+                        }
+                    },
+                    "4"
+                ]
+            ],
+            [
+                "saveHandler.enterCascadeScope",
+                [
+                    false
+                ]
+            ],
+            [
+                "cascading.handlePreValidationCascading",
+                [
+                    {
+                        "title": "x",
+                        "@self": {
+                            "organisation": "org-payload"
+                        }
+                    },
+                    {
+                        "schema": 9
+                    },
+                    null,
+                    4
+                ]
+            ],
+            [
+                "saveHandler.leaveCascadeScope",
+                []
+            ],
+            [
+                "saveHandler.applyAlwaysDefaults",
+                [
+                    {
+                        "schema": 9
+                    },
+                    {
+                        "title": "x",
+                        "@self": {
+                            "organisation": "org-payload"
+                        }
+                    }
+                ]
+            ],
+            [
+                "saveHandler.applyExpressionDefaults",
+                [
+                    {
+                        "schema": 9
+                    },
+                    {
+                        "title": "x",
+                        "@self": {
+                            "organisation": "org-payload"
+                        },
+                        "always": 1
+                    }
+                ]
+            ],
+            [
+                "saveHandler.seedLifecycleFieldOnCreate",
+                [
+                    {
+                        "schema": 9
+                    },
+                    {
+                        "title": "x",
+                        "@self": {
+                            "organisation": "org-payload"
+                        },
+                        "always": 1,
+                        "expression": 1
+                    }
+                ]
+            ],
+            [
+                "validator.validateObject",
+                [
+                    {
+                        "title": "x",
+                        "@self": {
+                            "organisation": "org-payload"
+                        },
+                        "always": 1,
+                        "expression": 1,
+                        "seeded": 1
+                    },
+                    {
+                        "schema": 9
+                    },
+                    {
+                        "object": "stdClass"
+                    },
+                    []
+                ]
+            ],
+            [
+                "saveHandler.clearAllCaches",
+                []
+            ],
+            [
+                "saveHandler.saveObject",
+                [
+                    {
+                        "register": 4
+                    },
+                    {
+                        "schema": 9
+                    },
+                    {
+                        "title": "x",
+                        "@self": {
+                            "organisation": "org-payload"
+                        },
+                        "always": 1,
+                        "expression": 1,
+                        "seeded": 1
+                    },
+                    null,
+                    false,
+                    false,
+                    true,
+                    false,
+                    true,
+                    null,
+                    null,
+                    false,
+                    false,
+                    false,
+                    null,
+                    "org-share"
+                ]
+            ],
+            [
+                "container.get",
+                [
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ContactMatchCacheInterface"
+                ]
+            ],
+            [
+                "contacts.invalidateCacheForObject",
+                [
+                    {
+                        "id": "created-1",
+                        "title": "x",
+                        "@self": {
+                            "organisation": "org-payload"
+                        },
+                        "always": 1,
+                        "expression": 1,
+                        "seeded": 1
+                    }
+                ]
+            ],
+            [
+                "container.get",
+                [
+                    "OCP\\Collaboration\\Reference\\IReferenceManager"
+                ]
+            ],
+            [
+                "container.get",
+                [
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ObjectPreviewCacheInterface"
+                ]
+            ],
+            [
+                "container.get",
+                [
+                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
+                ]
+            ],
+            [
+                "urls.getAbsoluteURL",
+                [
+                    "/"
+                ]
+            ],
+            [
+                "urls.getAbsoluteURL",
+                [
+                    "/"
+                ]
+            ],
+            [
+                "references.invalidateCache",
+                [
+                    "https://cloud.test/apps/openregister/#/registers/4/schemas/9/objects/created-1",
+                    null
+                ]
+            ],
+            [
+                "urls.getAbsoluteURL",
+                [
+                    "/"
+                ]
+            ],
+            [
+                "references.invalidateCache",
+                [
+                    "https://cloud.test/apps/openregister/api/objects/4/9/created-1",
+                    null
+                ]
+            ],
+            [
+                "urls.getAbsoluteURL",
+                [
+                    "/"
+                ]
+            ],
+            [
+                "references.invalidateCache",
+                [
+                    "https://cloud.test/apps/openregister/api/v1/objects/4/9/created-1",
+                    null
+                ]
+            ],
+            [
+                "urls.getAbsoluteURL",
+                [
+                    "/"
+                ]
+            ],
+            [
+                "references.invalidateCache",
+                [
+                    "https://cloud.test/apps/openregister/objects/4/9/created-1",
+                    null
+                ]
+            ],
+            [
+                "deepLinks.resolveUrl",
+                [
+                    4,
+                    9,
+                    {
+                        "id": "created-1",
+                        "title": "x",
+                        "@self": {
+                            "organisation": "org-payload"
+                        },
+                        "always": 1,
+                        "expression": 1,
+                        "seeded": 1,
+                        "uuid": "created-1",
+                        "register": 4,
+                        "schema": 9
+                    },
+                    []
+                ]
+            ],
+            [
+                "render.renderEntity",
+                [
+                    {
+                        "entity": "created-1",
+                        "data": {
+                            "id": "created-1",
+                            "title": "x",
+                            "@self": {
+                                "organisation": "org-payload"
+                            },
+                            "always": 1,
+                            "expression": 1,
+                            "seeded": 1
+                        }
+                    },
+                    [],
+                    0,
+                    [],
+                    [],
+                    [],
+                    null,
+                    null,
+                    [],
+                    [],
+                    false,
+                    false
+                ]
+            ]
+        ],
+        "after": {
+            "currentRegister": null,
+            "currentSchema": null,
+            "currentSchemaRef": null
+        }
+    },
     "update existing": {
         "result": {
             "entity": "u-1",

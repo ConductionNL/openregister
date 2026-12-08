@@ -389,6 +389,7 @@
 <script>
 import axios from '@nextcloud/axios'
 import { showError, showSuccess } from '@nextcloud/dialogs'
+import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import {
 	NcActionButton,
@@ -556,8 +557,8 @@ function nativeVectorInfo(db) {
  */
 function databaseInfoOf(db, vector) {
 	return {
-		type: db.type || 'Unknown',
-		version: db.version || 'Unknown',
+		type: db.type || t('openregister', 'Unknown'),
+		version: db.version || t('openregister', 'Unknown'),
 		vectorSupport: vector.vectorSupport,
 		recommendedPlugin: vector.recommendedPlugin || null,
 		performanceNote: vector.performanceNote,

@@ -32,6 +32,7 @@ use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Kernel\Contracts\Core\RegisterFolderRecordsInterface;
 use OCA\OpenRegister\Service\File\FolderManagementHandler;
 use OCA\OpenRegister\Service\File\ObjectFolderOptions;
+use OCA\OpenRegister\Tests\Unit\Support\FolderDenialAuditDispatcher;
 use OCP\Files\Config\IUserMountCache;
 use OCP\Files\File;
 use OCP\Files\Folder;
@@ -125,7 +126,7 @@ final class FolderManagementHandlerFolderLookupGoldenTest extends TestCase {
 					$this->createMock(IUserSession::class),
 					$this->createMock(IGroupManager::class),
 					$logger,
-					$this->createMock(AuditTrailMapper::class),
+					new FolderDenialAuditDispatcher($this->createMock(AuditTrailMapper::class), $logger),
 					$this->createMock(IUserMountCache::class),
 					$this->createMock(RegisterFolderRecordsInterface::class),
 				]

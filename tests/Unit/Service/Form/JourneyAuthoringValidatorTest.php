@@ -18,6 +18,7 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\Form\FormDestinationValidator;
 use OCA\OpenRegister\Service\Form\FormFieldRules;
 use OCA\OpenRegister\Service\Form\JourneyAuthoringValidator;
+use OCA\OpenRegister\Service\Form\JourneyDefinition;
 use OCA\OpenRegister\Service\Form\LocalConditionEvaluator;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IL10N;
@@ -44,6 +45,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\Form\FormFieldValueFindings
  * @uses \OCA\OpenRegister\Service\Form\FormRequiredFindings
  * @uses \OCA\OpenRegister\Service\Form\JourneyRepeatingWriteCheck
+ * @uses \OCA\OpenRegister\Service\Form\JourneyPaymentStepCheck
  */
 class JourneyAuthoringValidatorTest extends TestCase {
 
@@ -193,7 +195,7 @@ class JourneyAuthoringValidatorTest extends TestCase {
 	public function testStepShapeIsChecked(): void {
 		$body = $this->journey();
 		$body['steps'][0]['next'][0]['step'] = 'nowhere';
-		$body['steps'][2]['type'] = 'payment';
+		$body['steps'][2]['type'] = 'signature';
 		$body['steps'][] = ['type' => 'form'];
 		$body['steps'][] = ['id' => 'about', 'type' => 'form'];
 		$findings = $this->validator()->validate(body: $body);
@@ -204,6 +206,124 @@ class JourneyAuthoringValidatorTest extends TestCase {
 		);
 		$this->assertSame(['about', 'done', '#4', 'about'], array_column($findings, 'step'));
 	}//end testStepShapeIsChecked()
+
+	/**
+	 * The valid journey with a payment step after the step that writes its subject.
+	 *
+	 * @param array<string, mixed> $payment The payment step's own keys, over a valid one.
+	 *
+	 * @return array<string, mixed> The body.
+	 */
+	private function journeyWithPayment(array $payment=[]): array {
+		$body = $this->journey();
+		$body['steps'][1]['writes'][0]['as'] = 'aanvraag';
+		array_splice(
+			$body['steps'],
+			2,
+			0,
+			[array_merge(['id' => 'leges', 'type' => 'payment', 'provider' => 'shillinq', 'subject' => 'aanvraag', 'gate' => 'required'], $payment)]
+		);
+
+		return $body;
+	}//end journeyWithPayment()
+
+	/**
+	 * A payment step naming its provider and an object an earlier step writes is accepted, with or without a gate.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-journey-must-declare-steps-branching-writes-and-access
+	 */
+	public function testAPaymentStepAfterItsSubjectsWriteIsAccepted(): void {
+		$this->assertSame([], $this->validator()->validate(body: $this->journeyWithPayment()));
+		$this->assertSame([], $this->validator()->validate(body: $this->journeyWithPayment(payment: ['gate' => 'optional'])));
+
+		$body = $this->journeyWithPayment();
+		unset($body['steps'][2]['gate']);
+		$this->assertSame([], $this->validator()->validate(body: $body));
+
+		// An unnamed write is `write<index>` of its step, as the renderer names it.
+		$body = $this->journeyWithPayment(payment: ['subject' => 'write0']);
+		unset($body['steps'][1]['writes'][0]['as']);
+		$this->assertSame([], $this->validator()->validate(body: $body));
+	}//end testAPaymentStepAfterItsSubjectsWriteIsAccepted()
+
+	/**
+	 * A payment step without a provider is refused.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-journey-must-declare-steps-branching-writes-and-access
+	 */
+	public function testAPaymentStepWithoutAProviderIsRefused(): void {
+		foreach ([['provider' => ''], ['provider' => ' '], ['provider' => 7]] as $payment) {
+			$findings = $this->validator()->validate(body: $this->journeyWithPayment(payment: $payment));
+
+			$this->assertSame([JourneyAuthoringValidator::PAYMENT_STEP], $this->codes(findings: $findings));
+			$this->assertSame('leges', $findings[0]['step']);
+			$this->assertStringContainsString('provider', $findings[0]['message']);
+		}
+	}//end testAPaymentStepWithoutAProviderIsRefused()
+
+	/**
+	 * A payment step whose subject no earlier step writes is refused: nothing is charged before there is something to charge for.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-journey-must-declare-steps-branching-writes-and-access
+	 */
+	public function testAPaymentStepNeedsASubjectAnEarlierStepWrites(): void {
+		$findings = $this->validator()->validate(body: $this->journeyWithPayment(payment: ['subject' => 'zaak']));
+		$this->assertSame([JourneyAuthoringValidator::PAYMENT_STEP], $this->codes(findings: $findings));
+		$this->assertStringContainsString('zaak', $findings[0]['message']);
+		$this->assertStringContainsString('aanvraag', $findings[0]['message']);
+
+		$body = $this->journeyWithPayment();
+		unset($body['steps'][2]['subject']);
+		$this->assertSame([JourneyAuthoringValidator::PAYMENT_STEP], $this->codes(findings: $this->validator()->validate(body: $body)));
+
+		// A write the payment step itself or a later step makes is no subject.
+		$body = $this->journeyWithPayment();
+		$body['steps'][2]['writes'] = $body['steps'][1]['writes'];
+		unset($body['steps'][1]['writes']);
+		$this->assertContains(JourneyAuthoringValidator::PAYMENT_STEP, $this->codes(findings: $this->validator()->validate(body: $body)));
+
+		$body = $this->journeyWithPayment();
+		[$body['steps'][1], $body['steps'][2]] = [$body['steps'][2], $body['steps'][1]];
+		$this->assertSame([JourneyAuthoringValidator::PAYMENT_STEP], $this->codes(findings: $this->validator()->validate(body: $body)));
+	}//end testAPaymentStepNeedsASubjectAnEarlierStepWrites()
+
+	/**
+	 * A payment step carrying an amount of its own is refused: the amount is the provider's fee schedule.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-journey-must-declare-steps-branching-writes-and-access
+	 */
+	public function testAPaymentStepCarriesNoAmount(): void {
+		foreach (JourneyDefinition::PAYMENT_AMOUNT_KEYS as $key) {
+			$findings = $this->validator()->validate(body: $this->journeyWithPayment(payment: [$key => 125]));
+
+			$this->assertSame([JourneyAuthoringValidator::PAYMENT_STEP], $this->codes(findings: $findings), $key);
+			$this->assertStringContainsString('fee schedule', $findings[0]['message']);
+		}
+	}//end testAPaymentStepCarriesNoAmount()
+
+	/**
+	 * A payment step with an unknown gate is refused, naming the accepted gates.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-journey-must-declare-steps-branching-writes-and-access
+	 */
+	public function testAPaymentStepGateIsRequiredOrOptional(): void {
+		foreach (['always', null, ['required']] as $gate) {
+			$findings = $this->validator()->validate(body: $this->journeyWithPayment(payment: ['gate' => $gate]));
+
+			$this->assertSame([JourneyAuthoringValidator::PAYMENT_STEP], $this->codes(findings: $findings));
+			$this->assertStringContainsString('required, optional', $findings[0]['message']);
+		}
+	}//end testAPaymentStepGateIsRequiredOrOptional()
 
 	/**
 	 * A journey without steps is refused.

@@ -45,7 +45,6 @@
 		"sk-...": "A literal API-key prefix example shown verbatim; not prose.",
 		"org-...": "A literal organisation-id prefix example shown verbatim; not prose.",
 		"X-Custom-Header: value\nAuthorization: Bearer token": "Literal HTTP header example; header names are protocol tokens and are never translated.",
-		"X-Custom-Header: value\\nAuthorization: Bearer token": "Literal HTTP header example with an escaped newline; header names are protocol tokens.",
 		"Driver": "Database-driver term, used unchanged in Bosnian technical language.",
 		"Id": "Abbreviation of identifier, written the same way in Bosnian technical UI.",
 		"Model": "Same spelling and meaning in Bosnian.",
@@ -57,7 +56,6 @@
 		"Bucket": "Object-storage term, used unchanged in this locale's technical language.",
 		"Golden record": "Master-data-management term with no established local equivalent; used unchanged in data-governance language.",
 		"Survivor": "Master-data-management term for the record that survives a merge; used unchanged in data-governance language.",
-		"objectType: object\\naction: created": "Literal CloudEvents payload example with an escaped newline; the field names are protocol tokens.",
 		"objectType: object\naction: created": "Literal CloudEvents payload example; the field names are protocol tokens and are never translated.",
 		"Operator": "The engine's comparison/logic operator. Bosnian uses the identically-spelled international term \"operator\", so the value coincides with the English key; no distinct synonym exists.",
 		"Token": "Bosanski tehnički jezik zadržava 'token' za potpisani niz znakova; katalog bs koristi ga neprevedenog u svih 45 postojećih pojavnosti (API tokeni, Stvori novi token) i domaćeg parnjaka nema u upotrebi."
@@ -132,7 +130,9 @@
 		"Realtime push not available: the notify_push app is not installed": "EM-DASH: the English source lost its em-dash in #13389 (Ruben: no em-dashes in UI text); this value still mirrored it. Replaced with the colon, comma or full stop the English now uses; wording unchanged. or-x12 6 Dec 2026.",
 		"Browser notification client is still loading. Please try again in a moment.": "EM-DASH: the English source lost its em-dash in #13389 (Ruben: no em-dashes in UI text); this value still mirrored it. Replaced with the colon, comma or full stop the English now uses; wording unchanged. or-x12 6 Dec 2026.",
 		"Calls the installed OpenAnonymiser ExApp directly through AppAPI, no endpoint needed.": "EM-DASH: the English source lost its em-dash in #13389 (Ruben: no em-dashes in UI text); this value still mirrored it. Replaced with the colon, comma or full stop the English now uses; wording unchanged. or-x12 6 Dec 2026.",
-		"This is a preview only. No object or merge operation is written until you confirm.": "EM-DASH: the English source lost its em-dash in #13389 (Ruben: no em-dashes in UI text); this value still mirrored it. Replaced with the colon, comma or full stop the English now uses; wording unchanged. or-x12 6 Dec 2026."
+		"This is a preview only. No object or merge operation is written until you confirm.": "EM-DASH: the English source lost its em-dash in #13389 (Ruben: no em-dashes in UI text); this value still mirrored it. Replaced with the colon, comma or full stop the English now uses; wording unchanged. or-x12 6 Dec 2026.",
+		"No golden-record provenance": "TITLE-CASE: the English key went to sentence case in #13530 (fleet rule: no Title Case in user-facing text); this value still mirrored the old Title Case. Words after the first lowercased, proper nouns, acronyms and terms capitalised in the key kept. Wording unchanged. or-x12 7 Dec 2026.",
+		"View golden record": "TITLE-CASE: the English key went to sentence case in #13530 (fleet rule: no Title Case in user-facing text); this value still mirrored the old Title Case. Words after the first lowercased, proper nouns, acronyms and terms capitalised in the key kept. Wording unchanged. or-x12 7 Dec 2026."
 	},
 	"cognateDebtPass": "2026-08-30: the 271 English-identical values with no recorded reason were resolved — all 271 translated, 0 new cognates, because the batch is entirely running prose (DSAR case handling, merge operations, data quality, browser web push, mail-sidebar connections) with no untranslatable term in it. 52 cognates over 323 English-identical values is 16%. OPEN FINDING, not fixed here: 2363 of this bundle's pre-existing values were byte-identical to l10n/hr.js and are Croatian rather than Bosnian — measured over the whole bundle, `konfigurirati` 19 / `konfigurisati` 0, `točka` 10 / `tačka` 0, `stvori` 29 / `kreiraj` 0, `spremi` 9 / `sačuvaj` 0, with only `historija` (4 values) telling the two files apart. That contradicts this file's own `buttons` record, which attests `Sačuvaj`, `Kreiraj`, `Otkaži`, `Pokušaj ponovo` — none of which the bundle actually contains. The new values follow the RECORD (Bosnian: `konfigurisan`, `tačka`, `kreiraj`, `sačuvaj`, `nivo`, `lični`, `holandski`, `direktorij`), so new-value overlap with the same pass in hr is 165/271 rather than the 94.7% the bundles show overall; every one of those 165 was checked individually and is a sentence the two languages genuinely spell the same way."
 }

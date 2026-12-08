@@ -28,6 +28,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Lifecycle;
 
 use OCA\OpenRegister\Db\AutomationRecord;
+use OCA\OpenRegister\Service\AutomationRecordDraft;
 use OCA\OpenRegister\Service\AutomationRecordWriter;
 
 /**
@@ -177,6 +178,8 @@ class LifecycleActionRecorder {
 	 * @param string               $message  The message.
 	 *
 	 * @return AutomationRecord The record.
+	 *
+	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md
 	 */
 	private function record(TransitionPayload $payload, array $envelope, string $outcome, string $message): AutomationRecord {
 		$name = ($envelope['action'] ?? '');
@@ -184,7 +187,7 @@ class LifecycleActionRecorder {
 			$name = '';
 		}
 
-		$record = AutomationRecordWriter::draft(
+		$record = AutomationRecordDraft::of(
 			kind: AutomationRecord::KIND_LIFECYCLE_ACTION,
 			key: ($envelope['key'] ?? null),
 			name: $name,

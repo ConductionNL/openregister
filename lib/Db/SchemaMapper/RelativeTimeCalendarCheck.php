@@ -101,7 +101,7 @@ final class RelativeTimeCalendarCheck {
 			return [];
 		}
 
-		$nodes = NamedConditionCheck::conditionNodes(schema: $schema, configuration: $configuration);
+		$nodes = (new NamedConditionCheck())->conditionNodes(schema: $schema, configuration: $configuration);
 		foreach (NamedConditionScope::libraryFrom(configuration: $configuration) as $name => $entry) {
 			$nodes[NamedConditionLibrary::REF.':'.$name] = $entry['expression'];
 		}

@@ -41,6 +41,7 @@ use OCA\OpenRegister\Db\Configuration;
 use OCA\OpenRegister\Db\ConfigurationMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Service\Config\BundleCrossingGuard;
+use OCA\OpenRegister\Service\Config\BundleManageGuard;
 use OCA\OpenRegister\Service\Config\IShareableConfigType;
 use OCA\OpenRegister\Service\Config\ConfigurationRecords;
 use OCA\OpenRegister\Service\ConfigurationTransferInterface;
@@ -70,10 +71,12 @@ class ConfigSetShareableConfigType implements IShareableConfigType, ConfigSetSha
 	 *
 	 * @param ConfigurationRecords $records       The configuration mapper and the service that exports and imports a set.
 	 * @param BundleCrossingGuard  $crossingGuard Judges the bundle's schemas for the caller.
+	 * @param BundleManageGuard    $manageGuard   Refuses overwriting a definition the caller may not manage, and seeding objects.
 	 */
 	public function __construct(
 		ConfigurationRecords $records,
 		private readonly BundleCrossingGuard $crossingGuard,
+		private readonly BundleManageGuard $manageGuard,
 	) {
 		$this->configurationMapper = $records->configurationMapper;
 		$this->configService       = $records->configurationService;
@@ -145,11 +148,14 @@ class ConfigSetShareableConfigType implements IShareableConfigType, ConfigSetSha
 	 *
 	 * @return array The import result.
 	 *
+	 * @throws \OCA\OpenRegister\Exception\NotAuthorizedException When the bundle would change a register or schema the caller may not manage, or seeds objects.
+	 *
 	 * @spec openspec/changes/federated-config-sharing/specs/federated-config-sharing/spec.md
 	 * @spec openspec/changes/configset-install-tracks-a-configuration/specs/federated-config-sharing/spec.md
 	 */
 	public function deserialise(array $bundle): array {
 		$this->crossingGuard->assertAllowed(bundle: $bundle);
+		$this->manageGuard->assertAllowed(bundle: $bundle);
 
 		$version = (string)($bundle['info']['version'] ?? '1.0.0');
 

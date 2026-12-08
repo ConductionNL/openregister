@@ -141,6 +141,7 @@
 <script>
 import axios from '@nextcloud/axios'
 import { showError, showSuccess } from '@nextcloud/dialogs'
+import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import { vectorizationModalComponents } from './vectorization/vectorizationModalComponents.js'
 import { beginRun, idleRun } from './vectorization/vectorizationRun.js'
@@ -334,7 +335,7 @@ export default {
 				this.vectorizeParams(),
 			)
 			if (!response.data.success) {
-				throw new Error(response.data.error || 'Unknown error')
+				throw new Error(response.data.error || t('openregister', 'Unknown error'))
 			}
 			return response.data.data
 		},

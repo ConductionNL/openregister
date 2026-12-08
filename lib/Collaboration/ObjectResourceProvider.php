@@ -198,17 +198,16 @@ class ObjectResourceProvider implements IProvider {
 	/**
 	 * The register id, schema id and uuid a resource id names.
 	 *
+	 * Delegates to {@see ObjectResourceId::parse()}.
+	 *
 	 * @param string $resourceId `<registerId>/<schemaId>/<uuid>`.
 	 *
 	 * @return array{register: int, schema: int, uuid: string}|null Null for any other shape.
 	 *
 	 * @spec openspec/specs/platform-collaboration-resources/spec.md#requirement-any-object-may-be-a-collaboration-resource-req-pcr-001
+	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md
 	 */
 	public static function parse(string $resourceId): ?array {
-		if (preg_match('#^(\d+)/(\d+)/([A-Za-z0-9-]+)$#', $resourceId, $match) !== 1) {
-			return null;
-		}
-
-		return ['register' => (int)$match[1], 'schema' => (int)$match[2], 'uuid' => $match[3]];
+		return ObjectResourceId::parse(resourceId: $resourceId);
 	}//end parse()
 }//end class

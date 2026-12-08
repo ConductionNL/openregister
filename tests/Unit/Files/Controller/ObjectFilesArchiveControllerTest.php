@@ -25,6 +25,8 @@ use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use OCP\IUser;
+use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -39,6 +41,8 @@ class ObjectFilesArchiveControllerTest extends TestCase {
 	private ObjectService&MockObject $objectService;
 
 	private ?ObjectFilesArchiveInterface $archive = null;
+
+	private ?IUser $user = null;
 
 	/**
 	 * The mocks the route reads.
@@ -57,10 +61,14 @@ class ObjectFilesArchiveControllerTest extends TestCase {
 	 * @return ObjectFilesArchiveController
 	 */
 	private function controller(): ObjectFilesArchiveController {
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn($this->user);
+
 		return new ObjectFilesArchiveController(
 			$this->request,
 			($this->archive ?? $this->createMock(ObjectFilesArchiveInterface::class)),
-			$this->createMock(LoggerInterface::class)
+			$this->createMock(LoggerInterface::class),
+			$session
 		);
 	}//end controller()
 
@@ -331,4 +339,55 @@ class ObjectFilesArchiveControllerTest extends TestCase {
 		// SEC-CTRL-7: internal exception detail must not leak; generic envelope only.
 		$this->assertSame('Internal server error', $data['error']);
 	}
+
+	/**
+	 * The `publishedOnly` flag downloadFiles() hands the archive.
+	 *
+	 * @param IUser|null $user The signed-in user, or null.
+	 *
+	 * @return bool|null The flag, or null when the archive was not built.
+	 */
+	private function zipPublishedOnlyFor(?IUser $user): ?bool {
+		$objectEntity = new \OCA\OpenRegister\Db\ObjectEntity();
+		$objectEntity->setUuid('uuid-123');
+		$objectEntity->setOwner('author');
+		$this->objectService->method('find')->willReturn($objectEntity);
+		$this->request->method('getParam')->willReturn(null);
+
+		$captured = null;
+		$archive = $this->createMock(ObjectFilesArchiveInterface::class);
+		$archive->method('createZip')->willReturnCallback(
+			static function (...$args) use (&$captured): array {
+				$captured = ($args['publishedOnly'] ?? $args[2] ?? null);
+				throw new Exception('stop after the flag');
+			}
+		);
+		$this->archive = $archive;
+		$this->user = $user;
+
+		$this->controller()->downloadFiles('uuid-123', '1', '2', $this->objectService);
+
+		return $captured;
+	}//end zipPublishedOnlyFor()
+
+	/**
+	 * A signed-in reader who is not the owner gets the files the listing shows them.
+	 *
+	 * @return void
+	 */
+	public function testASignedInReaderGetsEveryFileTheListingShows(): void {
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('colleague');
+
+		$this->assertFalse($this->zipPublishedOnlyFor(user: $user));
+	}//end testASignedInReaderGetsEveryFileTheListingShows()
+
+	/**
+	 * Without a user the ZIP holds published files only.
+	 *
+	 * @return void
+	 */
+	public function testACallerWithoutAUserGetsPublishedFilesOnly(): void {
+		$this->assertTrue($this->zipPublishedOnlyFor(user: null));
+	}//end testACallerWithoutAUserGetsPublishedFilesOnly()
 }//end class

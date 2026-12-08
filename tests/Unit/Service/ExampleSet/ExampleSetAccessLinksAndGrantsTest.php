@@ -271,6 +271,28 @@ class ExampleSetAccessLinksAndGrantsTest extends ExampleSetTestCase {
 	}//end testRemoveDeletesExactlyTheHeldLinks()
 
 	/**
+	 * A held link already deleted counts as removed; a different link now under its id is never deleted for it.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#requirement-a-fragment-may-declare-access-links-on-its-objects
+	 */
+	public function testRemoveCountsAGoneLinkAndSparesAStrangerUnderItsId(): void {
+		$this->caseWith(links: [$this->sanneLink()]);
+		$this->installer->install(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()));
+		$held = array_values($this->links)[0];
+		$stranger = new AccessLink();
+		$stranger->setId($held->getId());
+		$stranger->setUuid('00000000-0000-4000-8000-00000000beef');
+		$this->links = [$held->getId() => $stranger];
+
+		$removed = $this->remover->remove(set: 'demo');
+
+		$this->assertSame(1, $removed['removed']['accessLinks'], (string) json_encode($removed));
+		$this->assertSame([$stranger], array_values($this->links), 'the other link under that id stays');
+	}//end testRemoveCountsAGoneLinkAndSparesAStrangerUnderItsId()
+
+	/**
 	 * A change names the minted link on the share record; the record keeps the address only as a fingerprint, the
 	 * proof still reads it, and a refresh points the record at the new link.
 	 *

@@ -45,6 +45,8 @@ use OCA\OpenRegister\Service\ConfigurationDeployment\DeploymentRefusedException;
 use OCA\OpenRegister\Service\ConfigurationDeployment\DeploymentRecords;
 use OCA\OpenRegister\Service\ConfigurationDeployment\DeploymentService;
 use OCA\OpenRegister\Service\ConfigurationDeployment\DeploymentValues;
+use OCP\AppFramework\Db\DoesNotExistException;
+use OCP\AppFramework\Http;
 use OCP\IDBConnection;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -429,4 +431,48 @@ final class DeploymentServiceTest extends TestCase {
 
 		$service->deploy('set-1');
 	}//end testAWriteThatThrowsMidApplyPutsTheEarlierWritesBack()
+
+	/**
+	 * loadDeployment() hands back the stored record for a known uuid.
+	 *
+	 * @spec openspec/specs/configuration-deployment/spec.md
+	 *
+	 * @return void
+	 */
+	public function testLoadingAKnownDeploymentReturnsItsRecord(): void {
+		$stored = new ConfigurationDeployment();
+		$stored->setUuid('dep-9');
+		$stored->setName('october tuning');
+
+		$mapper = $this->createMock(ConfigurationDeploymentMapper::class);
+		$mapper->expects($this->once())->method('findByUuid')->with('dep-9')->willReturn($stored);
+
+		[$service] = $this->service($this->set(), ['changes' => [], 'refusals' => []], false, null, $mapper);
+
+		$this->assertSame($stored, $service->loadDeployment('dep-9'));
+	}//end testLoadingAKnownDeploymentReturnsItsRecord()
+
+	/**
+	 * loadDeployment() turns a missing row into a 404 refusal naming the uuid.
+	 *
+	 * @spec openspec/specs/configuration-deployment/spec.md
+	 *
+	 * @return void
+	 */
+	public function testLoadingAnUnknownDeploymentIsRefusedAsNotFound(): void {
+		$mapper = $this->createMock(ConfigurationDeploymentMapper::class);
+		$mapper->method('findByUuid')->willThrowException(new DoesNotExistException('none'));
+
+		[$service] = $this->service($this->set(), ['changes' => [], 'refusals' => []], false, null, $mapper);
+
+		try {
+			$service->loadDeployment('dep-missing');
+			$this->fail('an unknown deployment must be refused');
+		} catch (DeploymentRefusedException $refusal) {
+			$this->assertSame(DeploymentRefusedException::REASON_UNKNOWN, $refusal->getReason());
+			$this->assertSame(Http::STATUS_NOT_FOUND, $refusal->getStatusCode());
+			$this->assertSame([], $refusal->getRefusals());
+			$this->assertSame('no deployment "dep-missing"', $refusal->getMessage());
+		}
+	}//end testLoadingAnUnknownDeploymentIsRefusedAsNotFound()
 }//end class

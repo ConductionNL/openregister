@@ -71,3 +71,12 @@ report no errors on those files. 4.1 to 4.3 are live checks on a running instanc
   > `CalDavVtodoObjectSourceProvider{,Failure}Test` and `SeedDirectoryVirtualSchemasTest` (44 tests).
 - [ ] 5.2 Physical dedup of leaf `organization`/`Payee` copies behind the stable
   URIs (deferred; needs data migration + go-ahead).
+  - Go-ahead given (Ruben, 7 Dec 2026: organisation data migrations GO, with a dry run and a rollback; real-data runs
+    follow the CloudEvents rule). Code done (7 Dec, or-p1): the dedup is `occ openregister:organisations:adopt
+    --register <slug> [--schema organization|<payee slug>]` (uuid kept, same legal entity recorded through `mergedInto`,
+    dry run unless `--apply`), and it now has `--rollback` (`AdoptionRollback`, dry run unless `--apply`): removes only
+    the Organisations the adoption created (`adopted-<uuid>`) that nobody joined and nothing outside the rollback was
+    merged into; the leaf rows are never touched, so that restores the state before. Tests: `AdoptionRollbackTest`,
+    `AdoptLeafOrganisationsCommand{,Golden}Test`.
+  - Still open, LOCALHOST then production: the dry run on the local demo per leaf register (count logged in
+    COORDINATOR-QUEUE.md), then `--apply`, then production from a host that reaches it.

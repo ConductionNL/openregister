@@ -31,6 +31,7 @@ use OCA\OpenRegister\Kernel\Contracts\ChunkMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\FileOwnerLookupInterface;
 use OCA\OpenRegister\Kernel\Contracts\KeywordChunkSearch;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -69,20 +70,45 @@ final class FileHitSearch {
 	private const EXCERPT_FALLBACK = 120;
 
 	/**
+	 * The objects, resolved on the first file hit that names one.
+	 *
+	 * @var ObjectOperationsInterface|null
+	 */
+	private ?ObjectOperationsInterface $objects = null;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param ChunkMapperInterface      $chunks  The file-chunk table.
-	 * @param FileOwnerLookupInterface  $files   The file cache: a file's name and owning object.
-	 * @param ObjectOperationsInterface $objects The objects, read with RBAC and tenancy applied (no audit row).
-	 * @param LoggerInterface           $logger  Where an unresolvable hit is noted.
+	 * The object service comes from the container on first use, not here:
+	 * this file arm is built with OpenRegister's search provider, which
+	 * Nextcloud constructs for unified-search requests that ask for other
+	 * providers, and the object service is ~11 ms of construction.
+	 *
+	 * @param ChunkMapperInterface     $chunks    The file-chunk table.
+	 * @param FileOwnerLookupInterface $files     The file cache: a file's name and owning object.
+	 * @param ContainerInterface       $container Resolves the objects, read with RBAC and tenancy applied (no audit row).
+	 * @param LoggerInterface          $logger    Where an unresolvable hit is noted.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function __construct(
 		private readonly ChunkMapperInterface $chunks,
 		private readonly FileOwnerLookupInterface $files,
-		private readonly ObjectOperationsInterface $objects,
+		private readonly ContainerInterface $container,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
+
+	/**
+	 * The objects, read with RBAC and tenancy applied (no audit row).
+	 *
+	 * @return ObjectOperationsInterface The object service.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 */
+	private function objects(): ObjectOperationsInterface {
+		return $this->objects ??= $this->container->get(ObjectOperationsInterface::class);
+	}//end objects()
 
 	/**
 	 * The file hits for a term among the given schemas, one per file, best chunk first.
@@ -182,7 +208,7 @@ final class FileHitSearch {
 				return null;
 			}
 
-			$object = $this->objects->findSilent(id: $uuid, _rbac: true, _multitenancy: true);
+			$object = $this->objects()->findSilent(id: $uuid, _rbac: true, _multitenancy: true);
 		} catch (Throwable $e) {
 			$this->logger->debug(
 				'[FileHitSearch] A matching file chunk was left out: its object could not be read: {error}',

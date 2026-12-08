@@ -616,7 +616,8 @@ class ConfigurationControllerTest extends TestCase {
 
 		$result = $this->controller->publishToGitHub(999);
 
-		$this->assertEquals(500, $result->getStatus());
+		// An unknown configuration id is the caller's 404, not a publishing failure (#13900).
+		$this->assertEquals(404, $result->getStatus());
 	}
 
 	public function testPublishToGitHubNonLocalConfigReturns400(): void {
@@ -907,12 +908,61 @@ class ConfigurationControllerTest extends TestCase {
 		$this->assertEquals(400, $result->getStatus());
 	}
 
+	/**
+	 * A non-admin's URL import is refused with 403 before the URL is read or anything is imported:
+	 * the import fetches a remote address server-side and installs registers instance-wide.
+	 *
+	 * @return void
+	 */
+	public function testImportFromUrlRefusesANonAdminBeforeAnyFetch(): void {
+		$this->request->expects($this->never())->method('getParams');
+		$this->configurationService->expects($this->never())->method('importFromJson');
+
+		$result = $this->makeNonAdminController()->importFromUrl();
+
+		$this->assertSame(403, $result->getStatus());
+		$this->assertSame(['error' => 'Admin privileges required'], $result->getData());
+	}
+
 	public function testImportFromUrlInvalidUrl(): void {
 		$this->request->method('getParams')->willReturn(['url' => 'not-a-url']);
 
 		$result = $this->controller->importFromUrl();
 
 		$this->assertEquals(400, $result->getStatus());
+	}
+
+	/**
+	 * A well-formed URL that names a loopback address is refused with 400 before any fetch.
+	 *
+	 * @return void
+	 */
+	public function testImportFromUrlRefusesALoopbackAddress(): void {
+		$this->request->method('getParams')->willReturn(['url' => 'http://127.0.0.1/config.json']);
+		$this->configurationService->expects($this->never())->method('importFromJson');
+
+		$result = $this->controller->importFromUrl();
+
+		$this->assertSame(400, $result->getStatus());
+		$this->assertArrayHasKey('error', $result->getData());
+	}
+
+	/**
+	 * A remote that cannot be reached during the version check answers 500 and logs the configuration.
+	 *
+	 * @return void
+	 */
+	public function testCheckVersionUnreachableRemoteIsLogged(): void {
+		$config = $this->createRealConfiguration();
+		$this->configurationMapper->method('find')->willReturn($config);
+		$this->configurationService->method('checkRemoteVersion')
+			->willThrowException(new \GuzzleHttp\Exception\TransferException('connection refused'));
+		$this->logger->expects($this->atLeastOnce())->method('error')
+			->with($this->stringContains('Failed to check version for configuration 7'));
+
+		$result = $this->controller->versionStatus(7);
+
+		$this->assertSame(500, $result->getStatus());
 	}
 
 	// ── Additional edge-case tests for existing methods ────────────────

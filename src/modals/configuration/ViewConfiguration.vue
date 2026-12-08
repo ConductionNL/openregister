@@ -6,7 +6,7 @@ import { configurationStore, navigationStore } from '../../store/store.js'
 <template>
 	<CnDialog
 		v-if="navigationStore.modal === 'viewConfiguration'"
-		:name="`View Configuration: ${configurationStore.configurationItem?.title || 'Unknown'}`"
+		:name="t('openregister', 'View configuration: {title}', { title: configurationStore.configurationItem?.title || t('openregister', 'Unknown') })"
 		size="large"
 		noClose>
 		<div class="formContainer viewConfigurationDialog">
@@ -25,7 +25,7 @@ import { configurationStore, navigationStore } from '../../store/store.js'
 					<div class="propertyItem">
 						<strong>{{ t('openregister', 'Type') }}:</strong>
 						<span>{{
-							configurationStore.configurationItem?.type || 'Unknown'
+							configurationStore.configurationItem?.type || t('openregister', 'Unknown')
 						}}</span>
 					</div>
 					<div

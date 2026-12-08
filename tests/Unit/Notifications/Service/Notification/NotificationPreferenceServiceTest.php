@@ -6,6 +6,7 @@ namespace OCA\OpenRegister\Tests\Unit\Notifications\Service\Notification;
 
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
+use OCA\OpenRegister\Kernel\Contracts\ActiveOrganisationReaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\PreferenceAddress;
 use OCA\OpenRegister\Kernel\Contracts\PreferenceWrite;
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationPreferenceService;
@@ -196,6 +197,101 @@ class NotificationPreferenceServiceTest extends TestCase {
 
 		$this->service->storeOverride(write: new PreferenceWrite(party: 'jan', address: new PreferenceAddress(schemaSlug: 'meldingen', notificationKey: 'object_created'), value: ['enabled' => false]));
 	}
+
+	/**
+	 * A schema with one notification, held by an organisation.
+	 *
+	 * @param int         $id           The schema id.
+	 * @param string      $slug         The slug.
+	 * @param string|null $organisation The holding organisation's UUID.
+	 * @param string      $key          The notification key.
+	 *
+	 * @return Schema
+	 */
+	private function heldSchema(int $id, string $slug, ?string $organisation, string $key): Schema {
+		$schema = new Schema();
+		$schema->setId($id);
+		$schema->setSlug($slug);
+		$schema->setTitle(ucfirst($slug));
+		$schema->setApplication('pipelinq');
+		$schema->setOrganisation($organisation);
+		$schema->setConfiguration(['x-openregister-notifications' => [$key => ['enabled' => true]]]);
+		return $schema;
+	}//end heldSchema()
+
+	/**
+	 * The service over a schema mapper answering the active organisation's rows
+	 * (multitenancy on) and every row (off), for a reader in these organisations.
+	 *
+	 * @param array<int, Schema> $active  Rows the active organisation reads.
+	 * @param array<int, Schema> $all     Every row.
+	 * @param array<int, string> $members The reader's organisations.
+	 *
+	 * @return NotificationPreferenceService
+	 */
+	private function serviceForMember(array $active, array $all, array $members): NotificationPreferenceService {
+		$this->schemaMapper->method('findAll')->willReturnCallback(
+			static fn (...$args): array => (($args[7] ?? true) === false) ? $all : $active
+		);
+		$this->config->method('getUserValue')->willReturnCallback(
+			static fn (string $uid, string $app, string $key, mixed $default = '') => $default
+		);
+		$organisations = $this->createMock(ActiveOrganisationReaderInterface::class);
+		$organisations->method('memberOrganisationUuids')->willReturn($members);
+
+		return new NotificationPreferenceService(
+			config: $this->config,
+			schemaMapper: $this->schemaMapper,
+			logger: $this->logger,
+			organisations: $organisations,
+		);
+	}//end serviceForMember()
+
+	/**
+	 * A reader acting in one organisation also lists the schemas another of
+	 * THEIR organisations holds (the KCC agent against pipelinq's schemas),
+	 * but never those of an organisation they are not in.
+	 *
+	 * @return void
+	 */
+	public function testGetEffectiveForUserListsMemberOrganisationsOnly(): void {
+		$lead = $this->heldSchema(id: 1, slug: 'lead', organisation: 'org-default', key: 'newLead');
+		$foreign = $this->heldSchema(id: 2, slug: 'secret', organisation: 'org-other', key: 'secretThing');
+		$service = $this->serviceForMember(active: [], all: [$lead, $foreign], members: ['org-zuiddrecht', 'org-default']);
+
+		$entries = $service->getEffectiveForUser('daan');
+
+		$this->assertSame(['newLead'], array_column($entries, 'notification'));
+	}//end testGetEffectiveForUserListsMemberOrganisationsOnly()
+
+	/**
+	 * Without a membership reader the list stays the active organisation's.
+	 *
+	 * @return void
+	 */
+	public function testGetEffectiveForUserWithoutMembershipsListsTheActiveOrganisation(): void {
+		$this->schemaMapper->expects($this->once())->method('findAll')->willReturn([]);
+
+		$this->assertSame([], $this->service->getEffectiveForUser('daan'));
+	}//end testGetEffectiveForUserWithoutMembershipsListsTheActiveOrganisation()
+
+	/**
+	 * Two copies of one app's schema: the one the active organisation reads
+	 * wins over a newer copy another of the reader's organisations holds.
+	 *
+	 * @return void
+	 */
+	public function testGetEffectiveForUserPrefersTheActiveOrganisationsCopy(): void {
+		$own = $this->heldSchema(id: 1, slug: 'lead', organisation: 'org-zuiddrecht', key: 'ownLead');
+		$own->setVersion('1.0.0');
+		$other = $this->heldSchema(id: 2, slug: 'lead', organisation: 'org-default', key: 'otherLead');
+		$other->setVersion('2.0.0');
+		$service = $this->serviceForMember(active: [$own], all: [$own, $other], members: ['org-zuiddrecht', 'org-default']);
+
+		$entries = $service->getEffectiveForUser('daan');
+
+		$this->assertSame(['ownLead'], array_column($entries, 'notification'));
+	}//end testGetEffectiveForUserPrefersTheActiveOrganisationsCopy()
 
 	public function testGetEffectiveForUserMergesDeclaredNotifications(): void {
 		$schema = new Schema();

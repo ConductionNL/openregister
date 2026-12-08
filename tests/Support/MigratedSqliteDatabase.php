@@ -56,6 +56,7 @@ class MigratedSqliteDatabase {
 		'setMaxResults', 'setFirstResult', 'groupBy', 'createNamedParameter', 'createFunction',
 		'expr', 'func', 'executeQuery', 'getSQL', 'insert', 'setValue', 'executeStatement', 'getLastInsertId',
 		'update', 'set', 'selectAlias', 'innerJoin', 'delete', 'selectDistinct', 'addSelect', 'values',
+		'getColumnName', 'getTableName',
 	];
 
 	/**
@@ -66,7 +67,7 @@ class MigratedSqliteDatabase {
 	/**
 	 * Function-builder methods rendered as SQL. Everything else throws.
 	 */
-	private const BRIDGED_FUNC = ['lower', 'min', 'count'];
+	private const BRIDGED_FUNC = ['lower', 'min', 'max', 'sum', 'count'];
 
 	private Connection $connection;
 
@@ -140,6 +141,8 @@ class MigratedSqliteDatabase {
 	 *
 	 * SQLite names only the column, so code that recognises a violation by its
 	 * index name behaves here as it does on those servers only after this call.
+	 * The exception is the server's own DbalException where it is loaded, so
+	 * getReason() also reports REASON_UNIQUE_CONSTRAINT_VIOLATION.
 	 *
 	 * @return void
 	 */
@@ -153,12 +156,15 @@ class MigratedSqliteDatabase {
 	 * @return IDBConnection
 	 */
 	public function idbConnection(): IDBConnection {
-		$db = self::mock(test: $this->test, class: IDBConnection::class, bridged: ['getQueryBuilder', 'escapeLikeParameter', 'getDatabasePlatform', 'tableExists']);
+		$db = self::mock(test: $this->test, class: IDBConnection::class, bridged: ['getQueryBuilder', 'escapeLikeParameter', 'getDatabasePlatform', 'tableExists', 'executeStatement', 'executeQuery']);
 		$db->method('getQueryBuilder')->willReturnCallback(fn (): IQueryBuilder => $this->queryBuilder());
 		// Only the tables this database was created with exist.
 		$db->method('tableExists')->willReturnCallback(fn (string $table): bool => $this->connection->createSchemaManager()->tablesExist([self::unprefix($table)]));
 		// The SQLite platform, so platform-aware SQL (LikeOperator) is built as on a server.
 		$db->method('getDatabasePlatform')->willReturnCallback(fn (): object => $this->connection->getDatabasePlatform());
+		// Raw SQL with positional parameters, as a multi-row INSERT and its id read-back send it.
+		$db->method('executeStatement')->willReturnCallback(fn (string $sql, array $params = [], array $types = []): int => (int) $this->connection->executeStatement(self::unprefix($sql), $params, $types));
+		$db->method('executeQuery')->willReturnCallback(fn (string $sql, array $params = [], array $types = []): IResult => $this->result(rows: $this->connection->fetchAllAssociative(self::unprefix($sql), $params, $types)));
 		// As Nextcloud's Connection::escapeLikeParameter().
 		$db->method('escapeLikeParameter')->willReturnCallback(fn (string $param): string => addcslashes($param, '\\_%'));
 
@@ -329,6 +335,8 @@ class MigratedSqliteDatabase {
 		$func = self::mock(test: $this->test, class: IFunctionBuilder::class, bridged: self::BRIDGED_FUNC);
 		$func->method('lower')->willReturnCallback(fn ($x) => self::func(call: 'LOWER(' . self::sql(value: $x) . ')'));
 		$func->method('min')->willReturnCallback(fn ($x) => self::func(call: 'MIN(' . self::sql(value: $x) . ')'));
+		$func->method('max')->willReturnCallback(fn ($x) => self::func(call: 'MAX(' . self::sql(value: $x) . ')'));
+		$func->method('sum')->willReturnCallback(fn ($x) => self::func(call: 'SUM(' . self::sql(value: $x) . ')'));
 		$func->method('count')->willReturnCallback(
 			fn ($count = '', $alias = '') => self::func(call: 'COUNT(' . ((string) self::sql(value: $count) === '' ? '*' : self::sql(value: $count)) . ')' . ($alias === '' ? '' : ' AS ' . $alias))
 		);
@@ -337,6 +345,9 @@ class MigratedSqliteDatabase {
 			fn ($value, $type = IQueryBuilder::PARAM_STR) => self::parameter($inner->createNamedParameter($value, $type))
 		);
 		$qb->method('createFunction')->willReturnCallback(fn (string $call) => self::func($call));
+		// The test tables carry no prefix, so a table's name is the name itself.
+		$qb->method('getTableName')->willReturnCallback(fn (string $table) => $table);
+		$qb->method('getColumnName')->willReturnCallback(fn (string $column, string $tableAlias = '') => ($tableAlias === '' ? '' : $tableAlias . '.') . $column);
 		$qb->method('getSQL')->willReturnCallback(fn () => self::unprefix($inner->getSQL()));
 		// An INSERT, as QBMapper::insert() builds one: only the columns the
 		// entity's setters touched are written, so a NOT NULL column the caller
@@ -410,11 +421,19 @@ class MigratedSqliteDatabase {
 				throw $e;
 			}
 
-			throw new \OCP\DB\Exception(
-				'SQLSTATE[23000]: Integrity constraint violation: 1062 Duplicate entry for key \'' . $this->violatedIndex(message: $e->getMessage()) . '\'',
-				0,
-				$e
-			);
+			$message = 'SQLSTATE[23000]: Integrity constraint violation: 1062 Duplicate entry for key \'' . $this->violatedIndex(message: $e->getMessage()) . '\'';
+			// Answer getReason() as the server's DbalException does, without
+			// depending on it: a composer-only run (nextcloud/ocp) has no wrap().
+			throw new class($message, 0, $e) extends \OCP\DB\Exception {
+				/**
+				 * The reason a unique violation reports.
+				 *
+				 * @return int|null The reason.
+				 */
+				public function getReason(): ?int {
+					return self::REASON_UNIQUE_CONSTRAINT_VIOLATION;
+				}//end getReason()
+			};
 		}//end try
 	}//end executeStatement()
 
@@ -494,12 +513,18 @@ class MigratedSqliteDatabase {
 			);
 		}
 
+		// fetchAll() honours the fetch mode like Nextcloud's ResultAdapter:
+		// FETCH_COLUMN gives the first column, FETCH_NUM numeric rows.
 		foreach ($all as $method) {
 			$result->method($method)->willReturnCallback(
-				function () use (&$rows) {
+				function (int $mode=\PDO::FETCH_ASSOC) use (&$rows) {
 					$remaining = $rows;
 					$rows      = [];
-					return $remaining;
+					return match ($mode) {
+						\PDO::FETCH_COLUMN => array_map(static fn (array $row): mixed => reset($row), $remaining),
+						\PDO::FETCH_NUM => array_map(static fn (array $row): array => array_values($row), $remaining),
+						default => $remaining,
+					};
 				}
 			);
 		}

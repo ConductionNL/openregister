@@ -65,6 +65,7 @@ use OCA\OpenRegister\Kernel\Contracts\PropertySearchProfileInterface;
 use OCA\OpenRegister\Service\DateTimeNormalizerInterface;
 use OCA\OpenRegister\Service\OrganisationContext;
 use OCA\OpenRegister\Service\Search\TextSearchConfiguration;
+use OCA\OpenRegister\Service\Search\TextSearchSql;
 use OCA\OpenRegister\Service\Object\DraftListLens;
 use OCA\OpenRegister\Service\Object\PreservedListLens;
 use OCA\OpenRegister\Service\Object\PreservedListing;
@@ -1554,7 +1555,8 @@ class MagicSearchHandler {
 		// 6. TMLO metadata JSON field filters (tmlo.archiefstatus, tmlo.archiefnominatie, etc.).
 		$tmloConditions = $this->buildTmloFilterConditionsSql(
 			query: $query,
-			connection: $connection
+			connection: $connection,
+			isPostgres: $isPostgres
 		);
 		$conditions = array_merge($conditions, $tmloConditions);
 
@@ -2286,8 +2288,6 @@ class MagicSearchHandler {
 	 *
 	 * @return array<int, string> The conditions; none when the scope does not stem.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) TextSearchConfiguration writes the expressions the GIN index uses.
-	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private function stemmedLeafConditions(SearchLeaf $leaf): array {
@@ -2296,11 +2296,11 @@ class MagicSearchHandler {
 			return [];
 		}
 
-		$query      = TextSearchConfiguration::query(config: $config, quotedTerm: $leaf->quote(value: $leaf->literal));
-		$conditions = [TextSearchConfiguration::metadataVector(config: $config) . ' @@ ' . $query];
+		$query      = TextSearchSql::query(config: $config, quotedTerm: $leaf->quote(value: $leaf->literal));
+		$conditions = [TextSearchSql::metadataVector(config: $config) . ' @@ ' . $query];
 		foreach (array_keys($this->searchableProperties(scope: $leaf->scope)) as $propName) {
 			$column       = $this->searchColumn(scope: $leaf->scope, propName: $propName);
-			$conditions[] = TextSearchConfiguration::vector(config: $config, column: $column) . ' @@ ' . $query;
+			$conditions[] = TextSearchSql::vector(config: $config, column: $column) . ' @@ ' . $query;
 		}
 
 		return $conditions;
@@ -2378,8 +2378,10 @@ class MagicSearchHandler {
 			$quotedCol = $this->searchColumn(scope: $leaf->scope, propName: $propName);
 			$matchType = $this->searchProfile()->matchTypeFor(property: $propDef);
 			// The similarity() function is pg_trgm's: without the extension a fuzzy property keeps the substring match.
+			// It takes text, and an object or array property is a jsonb column, so the column is cast on both
+			// paths as columnMatch() does; otherwise openregister_fold(jsonb) fails the whole schema chunk.
 			if ($matchType === PropertySearchProfileInterface::MATCH_FUZZY && $leaf->scope->isPostgres === true && $this->hasPgTrgmExtension() === true) {
-				$conditions[] = $leaf->similarity(plain: $quotedCol, text: "{$quotedCol}::text");
+				$conditions[] = $leaf->similarity(plain: "{$quotedCol}::text", text: "{$quotedCol}::text");
 				continue;
 			}
 
@@ -3564,14 +3566,17 @@ class MagicSearchHandler {
 	 * - tmlo.archiefactiedatum[to]=2025-12-31 (range filter)
 	 * - tmlo.vernietigingsCategorie=cat1 (exact match)
 	 *
-	 * Uses PostgreSQL ->> operator for JSON field extraction.
+	 * Reads the sub-field with PostgreSQL's ->> operator, JSON_EXTRACT on MySQL and MariaDB.
 	 *
-	 * @param array $query The full query array
+	 * @param array  $query      The full query array
 	 * @param object $connection Database connection for value quoting
+	 * @param bool   $isPostgres Whether the platform is PostgreSQL.
 	 *
 	 * @return string[] Array of SQL conditions
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
-	private function buildTmloFilterConditionsSql(array $query, object $connection): array {
+	private function buildTmloFilterConditionsSql(array $query, object $connection, bool $isPostgres): array {
 		$conditions = [];
 		$range      = [];
 		foreach ($this->tmloSubFilters(query: $query) as [$subField, $value]) {
@@ -3583,10 +3588,10 @@ class MagicSearchHandler {
 
 			// Standard exact match on TMLO JSON sub-field.
 			$quotedValue  = $connection->quote((string)$value);
-			$conditions[] = '_tmlo::jsonb ->> ' . $connection->quote($subField) . " = {$quotedValue}";
+			$conditions[] = $this->tmloSubFieldSql(subField: (string) $subField, connection: $connection, isPostgres: $isPostgres) . " = {$quotedValue}";
 		}
 
-		return array_merge($conditions, $this->tmloRangeConditionsSql(range: $range, connection: $connection));
+		return array_merge($conditions, $this->tmloRangeConditionsSql(range: $range, connection: $connection, isPostgres: $isPostgres));
 	}//end buildTmloFilterConditionsSql()
 
 	/**
@@ -3612,19 +3617,41 @@ class MagicSearchHandler {
 	 *
 	 * @param array<string, mixed> $range      The bound per SQL comparison operator.
 	 * @param object               $connection Database connection for value quoting.
+	 * @param bool                 $isPostgres Whether the platform is PostgreSQL.
 	 *
 	 * @return string[] The conditions
 	 */
-	private function tmloRangeConditionsSql(array $range, object $connection): array {
+	private function tmloRangeConditionsSql(array $range, object $connection, bool $isPostgres): array {
 		$conditions = [];
+		$column     = $this->tmloSubFieldSql(subField: 'archiefactiedatum', connection: $connection, isPostgres: $isPostgres);
 		foreach (['>=', '<='] as $sqlOperator) {
 			if (($range[$sqlOperator] ?? null) !== null) {
-				$conditions[] = "_tmlo::jsonb ->> 'archiefactiedatum' {$sqlOperator} " . $connection->quote($range[$sqlOperator]);
+				$conditions[] = "{$column} {$sqlOperator} " . $connection->quote($range[$sqlOperator]);
 			}
 		}
 
 		return $conditions;
 	}//end tmloRangeConditionsSql()
+
+	/**
+	 * One `_tmlo` sub-field as SQL text: PostgreSQL's ->> operator, JSON_EXTRACT on MySQL and MariaDB.
+	 *
+	 * @param string $subField   The sub-field name.
+	 * @param object $connection Database connection for value quoting.
+	 * @param bool   $isPostgres Whether the platform is PostgreSQL.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 */
+	private function tmloSubFieldSql(string $subField, object $connection, bool $isPostgres): string {
+		if ($isPostgres === true) {
+			return '_tmlo::jsonb ->> ' . $connection->quote($subField);
+		}
+
+		$path = '$."' . str_replace(['\\', '"'], ['\\\\', '\\"'], $subField) . '"';
+		return 'JSON_UNQUOTE(JSON_EXTRACT(_tmlo, ' . $connection->quote($path) . '))';
+	}//end tmloSubFieldSql()
 
 	/**
 	 * Get the list of reserved query parameter names
@@ -5638,6 +5665,7 @@ class MagicSearchHandler {
 		$qb         = $run->qb();
 		$predicates = [];
 		foreach ($run->scope->schema->getProperties() ?? [] as $field => $propertyConfig) {
+			$propertyConfig = self::withPartyAddressMatch(schema: $run->scope->schema, field: (string)$field, property: $propertyConfig);
 			if (is_array($propertyConfig) === true && $this->isListSearchable(property: $propertyConfig) === true) {
 				$predicates[] = $qb->createFunction($this->listSearchPredicate(run: $run, field: (string)$field, property: $propertyConfig, pattern: $pattern));
 				continue;
@@ -5663,6 +5691,31 @@ class MagicSearchHandler {
 
 		return $predicates;
 	}//end propertySearchPredicates()
+
+	/**
+	 * A party schema's address list, read as a declared full-text list when it declares no
+	 * match type itself: inbound mail resolves a party by searching its addresses, so the
+	 * party declaration already says that list is searched. Every other property as given.
+	 *
+	 * @param Schema $schema   The schema searched.
+	 * @param string $field    The property name.
+	 * @param mixed  $property The property definition.
+	 *
+	 * @return mixed The definition the free-text scan reads.
+	 *
+	 * @spec openspec/specs/party-model/spec.md#requirement-a-party-without-an-account-carries-its-own-fields-and-is-reachable-req-prm-002
+	 */
+	private static function withPartyAddressMatch(Schema $schema, string $field, mixed $property): mixed {
+		if (is_array($property) === false
+			|| self::isListProperty(property: $property) === false
+			|| array_key_exists('matchType', $property) === true
+			|| ($schema->getPartyAnnotation()['addressesProperty'] ?? null) !== $field
+		) {
+			return $property;
+		}
+
+		return $property + ['matchType' => PropertySearchProfileInterface::MATCH_FULLTEXT];
+	}//end withPartyAddressMatch()
 
 	/**
 	 * Whether the plain free-text scan reads a list property: only when it declares an
@@ -5842,8 +5895,6 @@ class MagicSearchHandler {
 	 *
 	 * @return list<string|\Stringable> The predicates; none when the scope does not stem.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) TextSearchConfiguration writes the expressions the GIN index uses.
-	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private function stemmedSearchPredicates(SearchTermRun $run, IParameter|string $termParam): array {
@@ -5853,15 +5904,15 @@ class MagicSearchHandler {
 		}
 
 		$qb         = $run->qb();
-		$query      = TextSearchConfiguration::query(config: $config, quotedTerm: (string)$termParam);
-		$predicates = [$qb->createFunction(TextSearchConfiguration::metadataVector(config: $config, prefix: 't.') . ' @@ ' . $query)];
+		$query      = TextSearchSql::query(config: $config, quotedTerm: (string)$termParam);
+		$predicates = [$qb->createFunction(TextSearchSql::metadataVector(config: $config, prefix: 't.') . ' @@ ' . $query)];
 		foreach ($run->scope->schema->getProperties() ?? [] as $field => $propertyConfig) {
 			if ($this->isSubstringSearchable(propertyConfig: $propertyConfig) === false) {
 				continue;
 			}
 
 			$quotedCol    = $this->quoteIdentifier(name: $this->sanitizeColumnName(name: $field), isPostgres: true);
-			$predicates[] = $qb->createFunction(TextSearchConfiguration::vector(config: $config, column: "t.{$quotedCol}") . ' @@ ' . $query);
+			$predicates[] = $qb->createFunction(TextSearchSql::vector(config: $config, column: "t.{$quotedCol}") . ' @@ ' . $query);
 		}
 
 		return $predicates;

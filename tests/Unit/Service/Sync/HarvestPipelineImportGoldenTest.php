@@ -205,14 +205,25 @@ class HarvestPipelineImportGoldenTest extends TestCase {
 					throw new \RuntimeException('validation failed');
 				}
 
-				$saved = $this->createMock(ObjectEntity::class);
 				$mode = ($scenario['saved'] ?? 'uuid');
 				if ($mode === 'throw') {
-					$saved->method('getUuid')->willThrowException(new \RuntimeException('no uuid'));
-				} elseif ($mode === 'int') {
-					$saved->method('getUuid')->willReturn(null);
-				} else {
-					$saved->method('getUuid')->willReturn(($mode === '') ? '' : 'saved-uuid');
+					return new class extends ObjectEntity {
+						/**
+						 * The uuid this test pins.
+						 *
+						 * @return ?string
+						 */
+						public function getUuid(): ?string {
+							throw new \RuntimeException('no uuid');
+						}
+					};
+				}
+
+				$saved = new ObjectEntity();
+				if ($mode === '') {
+					$saved->setUuid('');
+				} elseif ($mode !== 'int') {
+					$saved->setUuid('saved-uuid');
 				}
 
 				return $saved;

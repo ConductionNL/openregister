@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/archive/2026-12-05-an-object-lists-its-grants-with-their-origin/specs/rbac-scopes/spec.md
+ * @spec openspec/specs/rbac-scopes/spec.md
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ use Throwable;
  * gate first. A new caller that skips its own guard hands every share on a
  * record to whoever asks.
  *
- * @spec openspec/changes/archive/2026-12-05-an-object-lists-its-grants-with-their-origin/specs/rbac-scopes/spec.md
+ * @spec openspec/specs/rbac-scopes/spec.md
  */
 class ObjectShareReader {
 
@@ -88,7 +88,7 @@ class ObjectShareReader {
 	 *
 	 * @return array<string, array{type: string, share: IShare}> The shares with their type label.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-an-object-lists-its-grants-with-their-origin/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function sharesOn(ObjectEntity $object, array $sharers): array {
 		$folder = $this->resolveFolder(object: $object);
@@ -116,7 +116,7 @@ class ObjectShareReader {
 	 *
 	 * @throws RuntimeException When the folder, its owner or a share type cannot be read.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-an-object-lists-its-grants-with-their-origin/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function completeSharesOn(ObjectEntity $object, array $sharers): array {
 		$folder = $this->existingFolder(object: $object);

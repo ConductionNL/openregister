@@ -21,6 +21,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Reference;
 
+use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Tests\Unit\Support\OneServiceContainer;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
@@ -131,9 +133,7 @@ class ObjectPreviewFormatterBuildReferenceGoldenTest extends TestCase {
 					return null;
 				}
 
-				$entity = $this->createMock(ObjectEntity::class);
-				$entity->method('jsonSerialize')->willReturn($object);
-				return $entity;
+				return $this->serialized(data: $object);
 			}
 		);
 
@@ -187,7 +187,7 @@ class ObjectPreviewFormatterBuildReferenceGoldenTest extends TestCase {
 			$urlGenerator,
 			$l10n,
 			new ObjectPreviewSources(
-				objectService: $objectService,
+				container: new OneServiceContainer(ObjectOperationsInterface::class, $objectService),
 				deepLinkRegistry: $deepLinks,
 				schemaMapper: $schemaMapper,
 				registerMapper: $registerMapper
@@ -240,4 +240,31 @@ class ObjectPreviewFormatterBuildReferenceGoldenTest extends TestCase {
 		$this->assertNull($golden['object absent']['reference']);
 		$this->assertNotNull($golden['self name']['reference']);
 	}
+
+	/**
+	 * A real ObjectEntity that serializes to the given array.
+	 *
+	 * @param array<string, mixed> $data The serialized form.
+	 *
+	 * @return ObjectEntity
+	 */
+	private function serialized(array $data): ObjectEntity {
+		return new class($data) extends ObjectEntity {
+			/**
+			 * @param array<string, mixed> $serializedForm The serialized form.
+			 */
+			public function __construct(private readonly array $serializedForm) {
+				parent::__construct();
+			}
+
+			/**
+			 * The serialized form this double stands for.
+			 *
+			 * @return array
+			 */
+			public function jsonSerialize(): array {
+				return $this->serializedForm;
+			}
+		};
+	}//end serialized()
 }

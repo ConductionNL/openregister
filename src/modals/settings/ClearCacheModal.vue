@@ -6,8 +6,8 @@
 		:closable="!clearing"
 		:loading="clearing"
 		:cancelDisabled="clearing"
-		closeLabel="Cancel"
-		:confirmLabel="clearing ? 'Clearing...' : 'Clear Cache'"
+		:closeLabel="t('openregister', 'Cancel')"
+		:confirmLabel="clearing ? t('openregister', 'Clearing…') : t('openregister', 'Clear cache')"
 		showConfirm
 		@cancel="$emit('close')"
 		@confirm="confirmClear">

@@ -27,6 +27,7 @@ namespace OCA\OpenRegister\Controller;
 
 use Exception;
 use InvalidArgumentException;
+use OCA\OpenRegister\Controller\Support\LoginSecondFactorGate;
 use OCA\OpenRegister\Controller\Support\UserControllerServices;
 use OCA\OpenRegister\Controller\Support\UserResponses;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
@@ -40,16 +41,16 @@ use OCA\OpenRegister\Service\User\PasswordChange;
 use OCA\OpenRegister\Service\UserServiceInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
+use OCP\AppFramework\Http\Attribute\BruteForceProtection;
 use OCP\AppFramework\Http\DataDownloadResponse;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
-use OCP\Authentication\TwoFactorAuth\IRegistry;
+use OCP\ISession;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
-use Throwable;
 
 /**
  * UserController handles user-related API endpoints
@@ -114,10 +115,18 @@ class UserController extends Controller {
 	private readonly LoggerInterface $logger;
 
 	/**
-	 * Which second factors each user has enabled
-	 * @var IRegistry
+	 * Whether a user has, or must have, a second factor
+	 *
+	 * @var LoginSecondFactorGate
 	 */
-	private readonly IRegistry $twoFactor;
+	private readonly LoginSecondFactorGate $secondFactor;
+
+	/**
+	 * The session a login regenerates the id of
+	 *
+	 * @var ISession
+	 */
+	private readonly ISession $session;
 
 	/**
 	 * Builds the security-headed responses
@@ -145,8 +154,9 @@ class UserController extends Controller {
 		$this->securityService = $services->domain->securityService;
 		$this->userManager = $services->domain->userManager;
 		$this->userSession = $services->domain->userSession;
-		$this->twoFactor = $services->domain->twoFactor;
+		$this->secondFactor = $services->domain->secondFactor;
 		$this->logger = $services->platform->logger;
+		$this->session = $services->platform->session;
 		$this->responses = new UserResponses(securityService: $this->securityService);
 	}//end __construct()
 
@@ -230,7 +240,8 @@ class UserController extends Controller {
 	 * already keys on username + IP with a progressive delay, which is
 	 * finer-grained than anything the framework can do from an attribute. It
 	 * bounds the volume that reaches that logic at all; it is not a claim that
-	 * the login was unprotected.
+	 * the login was unprotected. BruteForceProtection feeds core's throttler
+	 * from every refused login (each refusal calls throttle()).
 	 *
 	 * @NoAdminRequired
 	 *
@@ -245,6 +256,7 @@ class UserController extends Controller {
 	 * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-004
 	 */
 	#[AnonRateLimit(limit: 20, period: 60)]
+	#[BruteForceProtection(action: UserResponses::LOGIN_THROTTLE_ACTION)]
 	public function login(): JSONResponse {
 		try {
 			return $this->authenticate(initialMemoryUsage: memory_get_usage(true));
@@ -320,43 +332,19 @@ class UserController extends Controller {
 			return $refusal;
 		}
 
-		// A password alone never signs in a user who has a second factor:
-		// this route cannot run the factor's challenge, so it creates no
-		// session and says the factor is required (REQ-PPC-004).
-		if ($this->hasSecondFactor(user: $user) === true) {
-			return $this->responses->secured(
-				data: ['error' => 'second_factor_required', 'message' => 'A second factor is required; sign in through Nextcloud.', 'session_created' => false],
-				statusCode: 401
+		// A password alone never signs in a user who has, or must have, a
+		// second factor: this route cannot run the factor's challenge, so it
+		// creates no session (REQ-PPC-004). The user signs in through Nextcloud.
+		if ($this->secondFactor->requiresSecondFactor(user: $user) === true) {
+			$this->logger->info(
+				message: '[UserController] Login refused: the account needs a second factor; it signs in through the Nextcloud login page',
+				context: ['username' => $attempt['username']]
 			);
+			return $this->recordRefusal(attempt: $attempt, reason: 'second_factor_required');
 		}
 
 		return $this->startSession(user: $user, attempt: $attempt);
 	}//end checkCredentials()
-
-	/**
-	 * Whether the user has any second factor enabled. When the states cannot
-	 * be read the answer is yes: a password alone must not get past a factor
-	 * because the registry failed.
-	 *
-	 * @param IUser $user The user whose password checked out.
-	 *
-	 * @return bool
-	 *
-	 * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-004
-	 */
-	private function hasSecondFactor(IUser $user): bool {
-		try {
-			$states = $this->twoFactor->getProviderStates($user);
-		} catch (Throwable $e) {
-			$this->logger->warning(
-				message: '[UserController] Second-factor states unreadable; refusing the password-only login',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'error_message' => $e->getMessage()]
-			);
-			return true;
-		}
-
-		return in_array(true, $states, true);
-	}//end hasSecondFactor()
 
 	/**
 	 * Record the successful login (clears rate limits) and create the login session.
@@ -369,6 +357,9 @@ class UserController extends Controller {
 	 */
 	private function startSession(IUser $user, array $attempt): JSONResponse {
 		$this->securityService->recordSuccessfulLogin(username: $attempt['username'], ipAddress: $attempt['ipAddress']);
+		// A new session id for the signed-in session, so an id planted before
+		// the login (session fixation) does not become an authenticated one.
+		$this->session->regenerateId(deleteOldSession: true, updateToken: false);
 		$this->userSession->setUser($user);
 		$userData = $this->userService->buildUserDataArray(user: $user);
 		$this->logLoginMemoryIncrease(user: $user, initialMemoryUsage: $attempt['initialMemoryUsage']);
@@ -401,9 +392,11 @@ class UserController extends Controller {
 	}//end rateLimitedLoginResponse()
 
 	/**
-	 * The 401 response for wrong credentials or a disabled account, recorded as a failed attempt.
+	 * The refusal for wrong credentials or a disabled account, recorded as a failed attempt.
 	 *
-	 * Wrong credentials get a generic message to prevent username enumeration.
+	 * Both get the same generic, throttled answer: the disabled-account branch
+	 * is only reached after the password checked out, so a distinct answer
+	 * would confirm that password. The reason is in the failed-attempt record.
 	 *
 	 * @param IUser|false                                 $user    The authenticated user, false on wrong credentials.
 	 * @param array{username: string, ipAddress: string} $attempt The login attempt.
@@ -411,20 +404,30 @@ class UserController extends Controller {
 	 * @return JSONResponse|null The refusal, or null when the user may log in.
 	 */
 	private function refusedLogin(IUser|false $user, array $attempt): ?JSONResponse {
-		$reason  = 'account_disabled';
-		$message = 'Account is disabled';
+		$reason = 'account_disabled';
 		if ($user === false) {
-			$reason  = 'invalid_credentials';
-			$message = 'Invalid username or password';
+			$reason = 'invalid_credentials';
 		} else if ($user->isEnabled() !== false) {
 			return null;
 		}
 
+		return $this->recordRefusal(attempt: $attempt, reason: $reason);
+	}//end refusedLogin()
+
+	/**
+	 * Record a refused login as a failed attempt and answer it like a wrong password, throttled.
+	 *
+	 * @param array{username: string, ipAddress: string} $attempt The login attempt.
+	 * @param string                                      $reason  Why the login was refused (recorded, never answered).
+	 *
+	 * @return JSONResponse The refusal.
+	 */
+	private function recordRefusal(array $attempt, string $reason): JSONResponse {
 		$this->securityService->recordFailedLoginAttempt(
 			attempt: new FailedAttempt(subject: $attempt['username'], ipAddress: $attempt['ipAddress'], reason: $reason)
 		);
-		return $this->responses->error(message: $message, statusCode: 401);
-	}//end refusedLogin()
+		return $this->responses->refusedLogin();
+	}//end recordRefusal()
 
 	/**
 	 * Log a login that raised memory usage by more than 10 MB.

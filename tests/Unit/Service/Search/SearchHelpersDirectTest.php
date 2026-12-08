@@ -26,6 +26,7 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Service\Search\ObjectSearchHit;
 use OCA\OpenRegister\Service\Search\StemmedHeadline;
 use OCA\OpenRegister\Service\Search\TextSearchConfiguration;
+use OCA\OpenRegister\Service\Search\TextSearchSql;
 use OCP\DB\IResult;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
@@ -156,7 +157,7 @@ class SearchHelpersDirectTest extends TestCase
             "CREATE INDEX IF NOT EXISTS t1_tsv_idx ON oc_t1 USING GIN (to_tsvector('dutch', "
             ."COALESCE(CAST(_name AS TEXT), '') || ' ' || COALESCE(CAST(_description AS TEXT), '') || ' ' "
             ."|| COALESCE(CAST(_summary AS TEXT), '')))",
-            TextSearchConfiguration::metadataIndexSql('dutch', 't1', 'oc_t1')
+            TextSearchSql::metadataIndexSql('dutch', 't1', 'oc_t1')
         );
     }
 

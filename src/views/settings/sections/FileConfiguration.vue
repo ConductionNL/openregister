@@ -1787,7 +1787,7 @@ export default {
 		/**
 		 * Store the mask form per detected type (REQ-PIS-010).
 		 *
-		 * @spec openspec/changes/anonymisation-placeholder-id-scope/tasks.md#task-9.5
+		 * @spec openspec/changes/archive/2026-12-07-anonymisation-placeholder-id-scope/tasks.md#task-9.5
 		 * @param {object} maskForms The `anonymisation.maskForms` map to save.
 		 * @return {Promise<void>}
 		 */

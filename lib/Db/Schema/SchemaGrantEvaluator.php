@@ -1,7 +1,7 @@
 <?php
 
 /**
- * SchemaGrantEvaluator: the answer of the deprecated Schema::hasPermission().
+ * SchemaGrantEvaluator: whether a schema's authorization block grants a GrantQuery.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -25,10 +25,11 @@ use OCA\OpenRegister\Kernel\Contracts\Value\GrantObject;
 /**
  * Answers whether a schema's authorization block lets a group perform an action.
  *
- * The body of Schema::hasPermission(), which is deprecated and has no
- * production callers: the canonical evaluators are PermissionHandlerInterface (PHP
- * side) and MagicRbacHandler (SQL side). Admin and owner bypass first, then an
- * empty block allows everything, then an unlisted action is denied.
+ * Formerly the body of Schema::hasPermission(), removed from the entity and from
+ * SchemaInterface so Kernel no longer names this Core class. It has no production
+ * callers: the canonical evaluators are PermissionHandlerInterface (PHP side) and
+ * MagicRbacHandler (SQL side). Admin and owner bypass first, then an empty block
+ * allows everything, then an unlisted action is denied.
  *
  * No strict_types: moved out of Schema, which declares none, so every value
  * keeps the coercion it had there.

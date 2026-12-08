@@ -1384,6 +1384,22 @@ list.
 - **AND** the message names both rules
 - @e2e exclude {validator, covered by unit tests}
 
+#### Scenario: an owner denies a group on their own object
+
+- **GIVEN** an object whose schema grants `read` to every signed-in user, and its owner
+- **WHEN** the owner writes `{"deny": {"read": ["waarnemers"]}}` to `PUT /api/objects/{register}/{schema}/{id}/deny`
+- **THEN** a member of `waarnemers` can no longer read or list the object, and the owner still can
+- **AND** the change is on the object's audit trail as `deny_changed`, with the list before and after
+- **AND** a caller who is neither the owner nor an administrator is refused with 403, and `@self.authorization` stays server-managed on every other write path
+- `@e2e tests/e2e/ci/permission-provenance-and-deny.spec.ts` and ObjectDenyWriterTest
+
+#### Scenario: a deny that reaches the owner is refused
+
+- **GIVEN** the same object
+- **WHEN** a deny names `authenticated`, the owner's own account or one of the owner's groups
+- **THEN** the write is refused with 400 naming the principal, because a deny is not overridden and the record would lose the person who manages it
+- @e2e exclude {validator, covered by ObjectDenyWriterTest}
+
 ### Requirement: Administration cannot be denied away (REQ-PPD-003)
 
 A deny SHALL NOT remove `manage` from the last principal holding it on a

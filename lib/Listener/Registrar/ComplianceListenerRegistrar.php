@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Listener\Registrar;
 
 use OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationChecksEvent;
+use OCA\OpenRegister\Event\FolderAccessDeniedEvent;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Event\ObjectTransitionedEvent;
@@ -39,6 +40,7 @@ use OCA\OpenRegister\Listener\ArchivalDeclarationChecksListener;
 use OCA\OpenRegister\Listener\ArchivalNominationListener;
 use OCA\OpenRegister\Listener\ContentReportRemovalListener;
 use OCA\OpenRegister\Listener\EntityEditAuditListener;
+use OCA\OpenRegister\Listener\FolderAccessDeniedAuditListener;
 use OCA\OpenRegister\Listener\QualityScoreOnSaveListener;
 use OCA\OpenRegister\Listener\RelatedRetentionRecalculationListener;
 use OCA\OpenRegister\Listener\SchemaAuthorizationAuditListener;
@@ -91,6 +93,9 @@ final class ComplianceListenerRegistrar {
 		foreach ($entityEvents as $entityEvent) {
 			$context->registerEventListener($entityEvent, EntityEditAuditListener::class);
 		}
+
+		// A refused folder bind (self-folder-access-control): one folder_access_denied row.
+		$context->registerEventListener(FolderAccessDeniedEvent::class, FolderAccessDeniedAuditListener::class);
 	}//end authorizationAudit()
 
 	/**

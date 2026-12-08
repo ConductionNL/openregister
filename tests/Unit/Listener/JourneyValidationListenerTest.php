@@ -44,6 +44,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Event\WriteVetoState
  * @uses \OCA\OpenRegister\Event\AbstractObjectEntityEvent
  * @uses \OCA\OpenRegister\Service\Form\JourneyRepeatingWriteCheck
+ * @uses \OCA\OpenRegister\Service\Form\JourneyPaymentStepCheck
  */
 class JourneyValidationListenerTest extends TestCase {
 

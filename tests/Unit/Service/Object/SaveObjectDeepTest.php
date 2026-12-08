@@ -556,11 +556,7 @@ class SaveObjectDeepTest extends TestCase {
 	}
 
 	public function testScanForRelationsSchemaCatchesException(): void {
-		$schema = $this->getMockBuilder(Schema::class)
-			->onlyMethods(['getConfiguration', 'getProperties', 'getSchemaObject', 'hasPropertyAuthorization'])
-			->getMock();
-		$schema->method('getSchemaObject')
-			->willThrowException(new Exception('Schema error'));
+		$schema = $this->schemaWhoseObjectCannotBeBuilt(message: 'Schema error');
 
 		$data = ['field' => 'dec9ac6e-a4fd-40fc-be5f-e7ef6e5defb4'];
 		$result = $this->handler->scanForRelations($data, '', $schema);
@@ -809,10 +805,7 @@ class SaveObjectDeepTest extends TestCase {
 	}
 
 	public function testApplyAlwaysDefaultsSchemaException(): void {
-		$schema = $this->getMockBuilder(Schema::class)
-			->onlyMethods(['getConfiguration', 'getProperties', 'getSchemaObject', 'hasPropertyAuthorization'])
-			->getMock();
-		$schema->method('getSchemaObject')->willThrowException(new Exception('Schema error'));
+		$schema = $this->schemaWhoseObjectCannotBeBuilt(message: 'Schema error');
 
 		$data = ['name' => 'test'];
 		$this->assertSame($data, $this->handler->applyAlwaysDefaults($schema, $data));
@@ -852,10 +845,7 @@ class SaveObjectDeepTest extends TestCase {
 	}
 
 	public function testApplyPropertyDefaultsSchemaException(): void {
-		$schema = $this->getMockBuilder(Schema::class)
-			->onlyMethods(['getConfiguration', 'getProperties', 'getSchemaObject', 'hasPropertyAuthorization'])
-			->getMock();
-		$schema->method('getSchemaObject')->willThrowException(new Exception('error'));
+		$schema = $this->schemaWhoseObjectCannotBeBuilt(message: 'error');
 
 		$data = ['name' => 'test'];
 		$this->assertSame($data, $this->handler->applyPropertyDefaults($schema, $data));
@@ -952,4 +942,35 @@ class SaveObjectDeepTest extends TestCase {
 
 		return $schema;
 	}
+
+	/**
+	 * A real Schema whose JSON Schema object cannot be built.
+	 *
+	 * @param string $message The failure the schema reports.
+	 *
+	 * @return Schema
+	 */
+	private function schemaWhoseObjectCannotBeBuilt(string $message): Schema {
+		return new class($message) extends Schema {
+			/**
+			 * Keeps what the overrides answer.
+			 *
+			 * @param string $failure What the override reads.
+			 */
+			public function __construct(private readonly string $failure) {
+				parent::__construct();
+			}
+
+			/**
+			 * Fails the way this test needs.
+			 *
+			 * @param \OCP\IURLGenerator $urlGenerator What the override reads.
+			 *
+			 * @return \stdClass
+			 */
+			public function getSchemaObject(\OCP\IURLGenerator $urlGenerator): \stdClass {
+				throw new Exception($this->failure);
+			}
+		};
+	}//end schemaWhoseObjectCannotBeBuilt()
 }

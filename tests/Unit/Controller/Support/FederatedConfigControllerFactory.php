@@ -24,6 +24,7 @@ final class FederatedConfigControllerFactory {
 	 * @param FederatedConfigAccess $access Constructor argument.
 	 * @param ControllerSession $session Constructor argument.
 	 * @param IConfig $config Constructor argument.
+	 * @param SettingsAuditTrail|null $auditTrail Constructor argument.
 	 *
 	 * @return array<int, mixed>
 	 */
@@ -34,6 +35,7 @@ final class FederatedConfigControllerFactory {
 		\OCA\OpenRegister\Service\Config\FederatedConfigAccess $access,
 		\OCA\OpenRegister\Controller\Support\ControllerSession $session,
 		\OCP\IConfig $config,
+		?\OCA\OpenRegister\Service\Settings\SettingsAuditTrail $auditTrail = null,
 	): array {
 		return [
 			$request,
@@ -42,6 +44,7 @@ final class FederatedConfigControllerFactory {
 				access: $access,
 				session: $session,
 				config: $config,
+				auditTrail: $auditTrail,
 			),
 		];
 	}//end args()

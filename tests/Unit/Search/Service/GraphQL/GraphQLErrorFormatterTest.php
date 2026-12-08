@@ -67,4 +67,23 @@ class GraphQLErrorFormatterTest extends TestCase {
 		$this->assertSame($raised->getMessage(), $formatted->getMessage());
 		$this->assertSame($raised->getExtensions(), $formatted->getExtensions());
 	}
+
+	public function testAValidationFailureIsAValidationError(): void {
+		foreach ([
+			new \OCA\OpenRegister\Exception\ValidationException('title is required'),
+			new \OCA\OpenRegister\Exception\CustomValidationException('invalid', ['title' => 'required']),
+		] as $previous) {
+			$formatted = $this->formatter->format(new Error('Invalid input', null, null, [], null, $previous));
+
+			$this->assertSame('VALIDATION_ERROR', $formatted['extensions']['code']);
+		}
+	}
+
+	public function testAnyOtherCauseIsAnInternalErrorAndNoCauseHasNoCode(): void {
+		$formatted = $this->formatter->format(new Error('Boom', null, null, [], null, new \RuntimeException('db down')));
+		$this->assertSame('INTERNAL_ERROR', $formatted['extensions']['code']);
+
+		$plain = $this->formatter->format(new Error('Bad query'));
+		$this->assertArrayNotHasKey('code', $plain['extensions'] ?? []);
+	}
 }

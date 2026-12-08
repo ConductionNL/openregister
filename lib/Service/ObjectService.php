@@ -37,6 +37,7 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectMigration;
 use OCA\OpenRegister\Service\Object\PermissionCheckOptions;
 use OCA\OpenRegister\Service\Rbac\MaskedWrite;
 use OCA\OpenRegister\Service\Rbac\ExplicitReveal;
+use OCA\OpenRegister\Service\Rbac\ExplicitRevealRules;
 use OCA\OpenRegister\Kernel\Contracts\Core\ProcessingReadsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\SaveBoundaryInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
@@ -145,8 +146,6 @@ use OCA\OpenRegister\Service\Object\AccessFlags;
 use OCP\AppFramework\Db\DoesNotExistException as OcpDoesNotExistException;
 use OCP\IUser;
 use OCP\IUserSession;
-use OCP\IGroupManager;
-use OCP\IUserManager;
 use OCA\OpenRegister\Service\Object\SaveAccessRequest;
 use OCA\OpenRegister\Service\OrganisationService;
 use OCA\OpenRegister\Service\SharedMasterDataService;
@@ -166,6 +165,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\SaveActor;
 use OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy;
 use OCA\OpenRegister\Service\Object\Collaborators\ObjectAccessServices;
+use OCA\OpenRegister\Service\Object\Collaborators\ObjectCallerServices;
 use OCA\OpenRegister\Service\Object\Collaborators\ObjectPlatformServices;
 use OCA\OpenRegister\Service\Object\Collaborators\ObjectQueryServices;
 use OCA\OpenRegister\Service\Object\Collaborators\ObjectReadServices;
@@ -449,25 +449,11 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     private readonly MagicMapperInterface $objectMapper;
 
     /**
-     * Collaborator taken from the caller bundle.
+     * The caller bundle, kept whole: user session, user and group managers, token grant source.
      *
-     * @var IUserSession
+     * @var ObjectCallerServices
      */
-    private readonly IUserSession $userSession;
-
-    /**
-     * Collaborator taken from the caller bundle.
-     *
-     * @var IGroupManager
-     */
-    private readonly IGroupManager $groupManager;
-
-    /**
-     * Collaborator taken from the caller bundle.
-     *
-     * @var IUserManager
-     */
-    private readonly IUserManager $userManager;
+    private readonly ObjectCallerServices $caller;
 
     /**
      * Collaborator taken from the authorisation bundle.
@@ -505,17 +491,10 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     private readonly ?SaveBoundaryInterface $autoTransitions;
 
     /**
-     * Collaborator taken from the caller bundle.
-     *
-     * @var TokenGrantSource|null
-     */
-    private readonly ?TokenGrantSource $tokenGrantSource;
-
-    /**
      * Constructor for ObjectService.
      *
      * The collaborators arrive in four autowired bundles; each is unpacked into
-     * its own property here.
+     * its own property here, except the caller bundle, which is kept whole.
      *
      * @param ObjectWriteServices    $write    Save, removal and history handlers.
      * @param ObjectQueryServices    $query    Read, search and shaping handlers.
@@ -542,15 +521,12 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         $this->registerMapper = $platform->mappers->registerMapper;
         $this->schemaMapper = $platform->mappers->schemaMapper;
         $this->objectMapper = $platform->mappers->objectMapper;
-        $this->userSession = $access->caller->userSession;
-        $this->groupManager = $access->caller->groupManager;
-        $this->userManager = $access->caller->userManager;
+        $this->caller = $access->caller;
         $this->organisationService = $access->authorisation->organisationService;
         $this->logger = $platform->runtime->logger;
         $this->dateTimeNormalizer = $query->shaping->dateTimeNormalizer;
         $this->container = $platform->runtime->container;
         $this->autoTransitions = $write->history->autoTransitions;
-        $this->tokenGrantSource = $access->caller->tokenGrantSource;
 
         $this->scopedSchemaResolver = new RegisterScopedSchemaResolver(
             registerMapper: $this->registerMapper,
@@ -687,8 +663,8 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      */
     public function runAs(IUser $user, callable $operation)
     {
-        $previousUser = $this->userSession->getUser();
-        $this->userSession->setVolatileActiveUser($user);
+        $previousUser = $this->caller->userSession->getUser();
+        $this->caller->userSession->setVolatileActiveUser($user);
 
         try {
             // A system scope would otherwise answer every check for the named user.
@@ -699,7 +675,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             // Restore the PREVIOUS user rather than clearing, so that a nested
             // scope returns control to its immediate caller's identity and not
             // to nobody.
-            $this->userSession->setVolatileActiveUser($previousUser);
+            $this->caller->userSession->setVolatileActiveUser($previousUser);
         }
     }//end runAs()
 
@@ -774,10 +750,10 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         // ShareController, PublicAuth and BearerAuth. The volatile clear stays as
         // well, so the memoised copy does not survive the scope either.
         $previousIncognito = \OC_User::isIncognitoMode();
-        $previousUser      = $this->userSession->getUser();
+        $previousUser      = $this->caller->userSession->getUser();
 
         \OC_User::setIncognitoMode(true);
-        $this->userSession->setVolatileActiveUser(null);
+        $this->caller->userSession->setVolatileActiveUser(null);
 
         try {
             // The token grant is per-request state on a DI service, not on the
@@ -791,7 +767,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             // property default. Reading one with `===` raises "must not be
             // accessed before initialization"; `??` and isset() answer without
             // throwing. Verified on PHP 8.3.
-            $grantSource = ($this->tokenGrantSource ?? null);
+            $grantSource = ($this->caller->tokenGrantSource ?? null);
             if ($grantSource === null) {
                 return AnonymousEvaluationContext::run($operation);
             }
@@ -803,7 +779,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             // ALWAYS restore, including on a throw — see runAs(). Restore the
             // PREVIOUS incognito state rather than switching it off, so nesting
             // inside a genuinely incognito request composes.
-            $this->userSession->setVolatileActiveUser($previousUser);
+            $this->caller->userSession->setVolatileActiveUser($previousUser);
             \OC_User::setIncognitoMode($previousIncognito);
         }
     }//end runAsAnonymous()
@@ -2467,6 +2443,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
                 '_unowned'       => $options->actor->unowned,
                 '_dedupOverride' => $options->policy->dedupOverride,
                 '_owner'         => $options->actor->owner,
+                '_organisation'  => $options->actor->organisation,
             ]
         );
     }//end saveObject()
@@ -2943,7 +2920,12 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             failIfExists: $options['failIfExists'],
             dedupOverride: $options['_dedupOverride']
         );
-        $actor  = new SaveActor(currentUser: $options['currentUser'], owner: $options['_owner'], unowned: $options['_unowned']);
+        $actor  = new SaveActor(
+            currentUser: $options['currentUser'],
+            owner: $options['_owner'],
+            unowned: $options['_unowned'],
+            organisation: ($options['_organisation'] ?? null)
+        );
         $target = new ObjectFindTarget(register: $this->currentRegister, schema: $this->currentSchema);
 
         return $this->saveHandler->saveObject(
@@ -3483,12 +3465,12 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      */
     private function refuseSomebodyElsesDraft(ObjectEntity $stored): void
     {
-        $user = $this->userSession->getUser();
+        $user = $this->caller->userSession->getUser();
         $kept = (new DraftCallerRule())->keptFromCaller(
             subject: new DraftSubject(object: $stored, schema: $this->currentSchema),
             caller: new DraftCaller(
                 userId: $user?->getUID(),
-                isAdmin: AdministratorCheck::isAdministrator(groupManager: $this->groupManager, user: $user)
+                isAdmin: AdministratorCheck::isAdministrator(groupManager: $this->caller->groupManager, user: $user)
             )
         );
         if ($kept === true) {
@@ -3671,7 +3653,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      */
     private function restoreMaskedReveals(array $object, ?string $uuid): array
     {
-        if ($uuid === null || $this->currentSchema === null || ExplicitReveal::explicitProperties(schema: $this->currentSchema) === []) {
+        if ($uuid === null || $this->currentSchema === null || ExplicitRevealRules::explicitProperties(schema: $this->currentSchema) === []) {
             return $object;
         }
 
@@ -3693,7 +3675,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             stored: ($existing->getObject() ?? [])
         );
 
-        return ExplicitReveal::restoreMasked(write: $write);
+        return ExplicitRevealRules::restoreMasked(write: $write);
     }//end restoreMaskedReveals()
 
     /**
@@ -4901,7 +4883,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      */
     private function refuseDeletingSomebodyElsesDraft(ObjectDeleteRequest $request, ?ObjectEntity $object): void
     {
-        $deleter = ($request->currentUser ?? $this->userSession->getUser());
+        $deleter = ($request->currentUser ?? $this->caller->userSession->getUser());
         if ($request->rbac === true && $object !== null && $this->currentSchema !== null
             && (new DraftCallerRule())->keptFromCaller(
                 subject: new DraftSubject(object: $object, schema: $this->currentSchema),
@@ -5033,7 +5015,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     {
         return new DraftCaller(
             userId: $user?->getUID(),
-            isAdmin: AdministratorCheck::isAdministrator(groupManager: $this->groupManager, user: $user)
+            isAdmin: AdministratorCheck::isAdministrator(groupManager: $this->caller->groupManager, user: $user)
         );
     }//end draftCaller()
 
@@ -5356,7 +5338,9 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * organisation, so the caller's own register always wins over an older
      * foreign one with the same slug.
      *
-     * @param RegisterSchemaSlugs $target        The register and schema slugs.
+     * @param RegisterSchemaSlugs $target        The register and schema slugs. The schema may also
+     *                                           be the numeric id or UUID of a schema the register
+     *                                           carries (dossiq#1361).
      * @param array               $filters       Additional filters merged into the @self block.
      *                                           Direct keys like 'status' are merged at the top
      *                                           level.
@@ -5463,7 +5447,8 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     /**
      * Find the schema of a slug search inside its register.
      *
-     * @param string   $slug     The schema slug.
+     * @param string   $slug     The schema slug, or the numeric id or UUID of a schema the
+     *                           register carries.
      * @param Register $register The register that bounds the lookup.
      *
      * @return Schema The schema.
@@ -5488,6 +5473,18 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             return $schema;
         }
 
+        // A numeric id or a UUID of a schema the register carries is just as
+        // unambiguous inside the register as a slug. Apps keep schema ids in
+        // their config and pass them with a register slug (dossiq#1361); the
+        // lookup stays register-scoped, so an id the register does not carry is
+        // still refused.
+        if ($this->isSchemaIdOrUuid(identifier: $slug) === true) {
+            $schema = $this->schemaMapper->findInIds(id: $slug, schemaIds: $schemaIds);
+            if ($schema !== null) {
+                return $schema;
+            }
+        }
+
         throw new SchemaNotInRegisterException(
             schemaSlug: $slug,
             registerId: $register->getId(),
@@ -5496,6 +5493,24 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             registerSchemaCount: count($schemaIds)
         );
     }//end schemaWithinRegister()
+
+    /**
+     * Whether a schema identifier is a numeric id or a UUID rather than a slug.
+     *
+     * @param string $identifier The identifier.
+     *
+     * @return bool
+     *
+     * @spec openspec/specs/zoeken-filteren/spec.md
+     */
+    private function isSchemaIdOrUuid(string $identifier): bool
+    {
+        if (ctype_digit($identifier) === true) {
+            return true;
+        }
+
+        return preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i', $identifier) === 1;
+    }//end isSchemaIdOrUuid()
 
     /**
      * Count objects using clean query structure
@@ -7487,7 +7502,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         if ($scope['draft'] === true && $run['_rbac'] === true
             && (new DraftCallerRule())->keptFromCaller(
                 subject: new DraftSubject(object: $scope['row'], schema: $scope['gateSchema']),
-                caller: $this->draftCaller(user: $this->userSession->getUser())
+                caller: $this->draftCaller(user: $this->caller->userSession->getUser())
             ) === true
         ) {
             return [

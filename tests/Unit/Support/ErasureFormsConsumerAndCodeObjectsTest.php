@@ -86,19 +86,20 @@ final class ErasureFormsConsumerAndCodeObjectsTest extends TestCase {
 	}//end testScopeCountsWithoutCounts()
 
 	public function testFormsStatus(): void {
-		$this->assertSame('archived', FormsAppRows::status(1, time() - 10));
-		$this->assertSame('draft', FormsAppRows::status(2, 0));
-		$this->assertSame('closed', FormsAppRows::status(0, time() - 10));
-		$this->assertSame('closed', FormsAppRows::status(0, time()));
-		$this->assertSame('open', FormsAppRows::status(0, time() + 3600));
-		$this->assertSame('open', FormsAppRows::status(0, 0));
+		$rows = new FormsAppRows($this->createStub(IDBConnection::class));
+		$this->assertSame('archived', $rows->status(1, time() - 10));
+		$this->assertSame('draft', $rows->status(2, 0));
+		$this->assertSame('closed', $rows->status(0, time() - 10));
+		$this->assertSame('closed', $rows->status(0, time()));
+		$this->assertSame('open', $rows->status(0, time() + 3600));
+		$this->assertSame('open', $rows->status(0, 0));
 	}//end testFormsStatus()
 
 	public function testSubmissionCountFallsBackToZero(): void {
 		$db = $this->createStub(IDBConnection::class);
 		$db->method('getQueryBuilder')->willThrowException(new RuntimeException('no forms table'));
 
-		$this->assertSame(0, FormsAppRows::submissionCount($db, 4));
+		$this->assertSame(0, (new FormsAppRows($db))->submissionCount(4));
 	}//end testSubmissionCountFallsBackToZero()
 
 	public function testConsumerGrantsRows(): void {

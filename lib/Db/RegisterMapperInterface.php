@@ -250,6 +250,18 @@ interface RegisterMapperInterface {
 	public function getAllRegisterIdsWithSchema(int $schemaId): array;
 
 	/**
+	 * Every register an identifier could resolve to (uuid or slug in any case, numeric id), across all organisations.
+	 *
+	 * @param string $identifier A uuid, slug (any case) or numeric id.
+	 * @param int    $limit      Maximum number of rows.
+	 *
+	 * @return list<Register> The matching registers.
+	 *
+	 * @spec openspec/changes/federated-config-sharing/specs/federated-config-sharing/spec.md
+	 */
+	public function findAllByIdentifier(string $identifier, int $limit = 100): array;
+
+	/**
 	 * Get all register ID to slug mappings
 	 *
 	 * @return array<string,string> Array mapping register IDs to their slugs

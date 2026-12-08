@@ -128,6 +128,19 @@ interface RegisterInterface extends JsonSerializable {
 	public function addSchemaId(int $schemaId): bool;
 
 	/**
+	 * Whether the register's `schemas` list holds the schema id.
+	 *
+	 * Only the list's values are ids; its positions are not matched.
+	 *
+	 * @param int $schemaId The schema id.
+	 *
+	 * @return bool True when the list holds the id.
+	 *
+	 * @spec openspec/specs/magic-table-reads/spec.md
+	 */
+	public function listsSchema(int $schemaId): bool;
+
+	/**
 	 * Get JSON fields from the entity
 	 *
 	 * Returns all fields that are of type 'json'

@@ -6,8 +6,6 @@
 # belongs in the base, not here.
 includes:
     - vendor/conduction/hydra-gates/quality-config/phpstan-base.neon
-    # Per-app tracked lint debt (auto-generated via `phpstan --generate-baseline`).
-    - phpstan-baseline.neon
     # Findings surfaced by analysing against nextcloud/ocp 34 instead
     # of 31 — the version appinfo/info.xml already declares. Pre-existing code,
     # newly visible; four are real NC 34 API removals. Kept separate so the
@@ -86,6 +84,16 @@ parameters:
             paths:
                 - lib/Migration/TargetedMigrationStep.php
                 - lib/Migration/TargetedSchemaChange.php
+        # AuthorizationService::corsAfterController() refuses a response that sets
+        # Access-Control-Allow-Credentials with Nextcloud's own CORS exception,
+        # `OC\AppFramework\Middleware\Security\Exceptions\SecurityException`, the
+        # same class core's CORSMiddleware throws, so the security middleware
+        # answers it as it answers core's refusal. The class is server-internal
+        # (not in nextcloud/ocp) and present in every Nextcloud the app supports;
+        # AuthorizationServiceTest pins the refusal against tests/stubs.
+        -
+            message: '#OC\\AppFramework\\Middleware\\Security\\Exceptions\\SecurityException#'
+            path: lib/Service/AuthorizationService.php
         # FilesSidebarListener guards on an OPTIONAL app's event class.
         #
         # The listener is registered for 'OCA\Files\Event\LoadAdditionalScriptsEvent'

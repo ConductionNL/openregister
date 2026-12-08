@@ -153,6 +153,31 @@ class RegisterCalendarProviderTest extends TestCase {
 		$this->assertCount(0, $calendars);
 	}
 
+	/**
+	 * A failing saved-view listing is logged once and answers no calendars at all.
+	 *
+	 * @return void
+	 */
+	public function testAFailingViewListingIsLoggedAndAnswersNoCalendars(): void {
+		$this->schemaMapper->method('findAllWithConfigurationKey')->willReturn([]);
+		$declared = $this->createMock(DeclaredDateCalendars::class);
+		$failure  = new \RuntimeException('views table gone');
+		$declared->method('viewCalendars')->willThrowException($failure);
+		$this->logger->expects($this->once())->method('warning')
+			->with('[RegisterCalendarProvider] Failed to load calendars: views table gone', ['exception' => $failure]);
+
+		$provider = new RegisterCalendarProvider(
+			new RegisterCalendarSources(
+				new SchemaCatalog($this->registerMapper, $this->schemaMapper, $this->magicMapper),
+				$this->transformer,
+				$this->logger
+			),
+			$declared
+		);
+
+		$this->assertSame([], $provider->getCalendars('principals/users/admin'));
+	}
+
 	public function testGetCalendarsCachesEnabledSchemas(): void {
 		$schema = new Schema();
 		$schema->setId(1);

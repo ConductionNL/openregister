@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Query;
 
+use OCA\OpenRegister\Db\Schema\PropertyAuthorization;
 use InvalidArgumentException;
 use OCA\OpenRegister\Exception\ExplicitRevealQueryException;
 use OCA\OpenRegister\Exception\RelatedRowFilterNotSupportedException;
@@ -107,7 +108,7 @@ class RelatedRowQueryApplier {
 	public function refuseUnreadableFilterOrSort(array $query, Schema $schema): void {
 		if (self::rbacOff(value: ($query['_rbac'] ?? true)) === true
 			|| SystemOperationContext::isActive() === true
-			|| $schema->hasPropertyAuthorization() === false
+			|| (new PropertyAuthorization())->hasAny(properties: $schema->getProperties()) === false
 		) {
 			return;
 		}

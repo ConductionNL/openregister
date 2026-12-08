@@ -407,7 +407,9 @@ GET /api/odata (the service document) and GET /api/odata/$metadata SHALL read th
 register in one query per 1,000 ids, with the caller's organisation filter, before they check read
 access and purpose per register/schema pair; each pair's schema SHALL then be the one find() returns
 for that caller, from the request's find cache. A schema id the organisation filter refuses or that
-does not exist SHALL be left to find(), which refuses it as before. Both answers SHALL be byte-identical
+does not exist SHALL be left to find(), which refuses it as before. A schema whose composition cannot be
+resolved (circular, self-referencing or a missing parent) SHALL be left out of the preload the same way,
+so it fails or is skipped per pair as before instead of failing the whole document. Both answers SHALL be byte-identical
 to reading each schema on its own.
 
 #### Scenario: a BI client opens the service on a fleet install

@@ -312,9 +312,23 @@ final class SaveObjectCreateObjectTest extends TestCase {
 		$audit = $this->createMock(AuditTrailMapper::class);
 		$audit->method('recordChange')->willReturnCallback(AuditChangeCalls::positional(function (?ObjectEntity $old = null, ?ObjectEntity $new = null, ?string $action = null): AuditTrail {
 			$this->trace[] = ['audit', $old?->getUuid(), $new?->getUuid(), $action];
-			$log = $this->createMock(AuditTrail::class);
-			$log->method('jsonSerialize')->willReturn(['log' => 1]);
-			return $log;
+			return new class(['log' => 1]) extends AuditTrail {
+				/**
+				 * @param array<string, mixed> $serializedForm The serialized form.
+				 */
+				public function __construct(private readonly array $serializedForm) {
+					parent::__construct();
+				}
+
+				/**
+				 * The serialized form this double stands for.
+				 *
+				 * @return array
+				 */
+				public function jsonSerialize(): array {
+					return $this->serializedForm;
+				}
+			};
 		}));
 		$retention = $this->createMock(RetentionServiceInterface::class);
 		$retention->method('guardClassificationOverride')->willReturnCallback(function (Schema $schema, array $data): void {

@@ -302,12 +302,16 @@ class EdepotTransferService implements EdepotTransferServiceInterface, EdepotTra
 	 */
 	private function deliver(TransferAttempt $run, array $sipFiles): array {
 		$results  = $this->sendAll(transport: $run->transport, sipFiles: $sipFiles);
-		$context  = TransferContext::now(transferList: $run->transferList, transportName: $run->transportName());
+		$context  = TransferContext::confirmed(
+			transferList: $run->transferList,
+			transportName: $run->transportName(),
+			confirmedAt: (new DateTime())->format('c')
+		);
 		$delivery = new TransferDelivery(results: $results, objectsWithFiles: $run->objectsWithFiles, context: $context);
 		$run->transferList = $this->pipeline->processor->process(transferList: $run->transferList, delivery: $delivery);
 		$transferList      = $run->recordOutcome(
 			outcome: (string)$run->transferList['status'],
-			error: TransferResultProcessor::firstError(results: $results)
+			error: $this->pipeline->processor->firstError(results: $results)
 		);
 		$this->pipeline->auditLog->notifyCompletion(transferList: $transferList);
 

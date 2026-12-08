@@ -993,7 +993,7 @@ import { ensureRegisterAndSchemaLists } from '../../composables/registerSchemaLi
 import { fetchGroupIds, groupOptions } from '../../services/nextcloudGroups.js'
 import { fetchSchemaIndexes } from '../../services/schemaIndexes.js'
 import {
-	codedStoreOptions,
+	codedStoreOptions as codedStoreChoices,
 	emptyCodedConfig,
 	emptyFacetConfig,
 	emptyPropertyDefinition,
@@ -1001,7 +1001,7 @@ import {
 	hasFormatChoice,
 	itemsTypeSelect,
 	propertyTypeSelect,
-	semanticRoleOptions,
+	semanticRoleOptions as semanticRoleChoices,
 } from './schemaPropertyForm.js'
 
 /**
@@ -1013,9 +1013,9 @@ function codedAndRoleState() {
 	return {
 		propertyTitle: '',
 		codedConfig: emptyCodedConfig(),
-		codedStoreOptions: codedStoreOptions(),
+		codedStoreOptions: codedStoreChoices(),
 		semanticRole: '',
-		semanticRoleOptions: semanticRoleOptions(),
+		semanticRoleOptions: semanticRoleChoices(),
 	}
 }
 
@@ -2315,7 +2315,7 @@ export default {
 
 			if (!newSchemaItem?.id) {
 				this.success = false
-				this.error = 'Schema item could not be created, missing schema id'
+				this.error = t('openregister', 'The property could not be created because the schema has no id')
 				this.loading = false
 				return
 			}

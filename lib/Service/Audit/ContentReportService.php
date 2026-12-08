@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Service\Audit;
 
 use DateTime;
 use OCA\OpenRegister\Db\ContentReport;
+use OCA\OpenRegister\Db\ContentReportCopyHash;
 use OCA\OpenRegister\Db\ContentReportMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\IAppConfig;
@@ -136,6 +137,7 @@ class ContentReportService implements ContentReportServiceInterface {
 	 * @return ContentReport The persisted report, with the copy already taken.
 	 *
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md
+	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md
 	 */
 	private function fileReport(ContentReportFiling $filing): ContentReport {
 		$copy = $this->snapshot(object: $filing->object);
@@ -148,7 +150,7 @@ class ContentReportService implements ContentReportServiceInterface {
 		$report->setReportedBy($filing->reporter);
 		$report->setStatus(ContentReport::STATUS_OPEN);
 		$report->setCopy($copy);
-		$report->setCopyHash(ContentReport::hashCopy(copy: $copy));
+		$report->setCopyHash(ContentReportCopyHash::of(copy: $copy));
 		$report->setOrganisationId($filing->object->getOrganisation());
 
 		// Pinned onto the row rather than read at review time. An administrator

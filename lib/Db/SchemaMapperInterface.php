@@ -204,6 +204,18 @@ interface SchemaMapperInterface {
 	public function countBySlug(string $slug): int;
 
 	/**
+	 * Every schema an identifier could resolve to (uuid, slug or former slug in any case, numeric id), across all organisations.
+	 *
+	 * @param string $identifier A uuid, slug (any case), former slug or numeric id.
+	 * @param int    $limit      Maximum number of rows per arm.
+	 *
+	 * @return list<Schema> The matching schemas.
+	 *
+	 * @spec openspec/changes/federated-config-sharing/specs/federated-config-sharing/spec.md
+	 */
+	public function findAllByIdentifier(string $identifier, int $limit = 100): array;
+
+	/**
 	 * Clear the request-scoped find cache for a specific schema
 	 *
 	 * Used by the runtime-schema-api CRUD path to drop the in-memory
@@ -345,6 +357,20 @@ interface SchemaMapperInterface {
 	 * @spec openspec/specs/calendar-integration/spec.md
 	 */
 	public function findAllWithConfigurationKey(string $key, bool $_multitenancy = true): array;
+
+	/**
+	 * Every schema whose archive settings carry a top-level key, without hydrating the rest.
+	 *
+	 * @param string $key           The archive key, e.g. 'sourceRelation'.
+	 * @param bool   $_multitenancy Whether to apply multi-tenancy filtering (default: true).
+	 *
+	 * @return list<Schema> The schemas whose archive settings have the key, by id.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Same tenancy flag as findAll()
+	 *
+	 * @spec openspec/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
+	 */
+	public function findAllWithArchiveKey(string $key, bool $_multitenancy = true): array;
 
 	/**
 	 * Inserts a schema entity into the database

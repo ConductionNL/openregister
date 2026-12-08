@@ -30,6 +30,7 @@ use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\SchemaCatalogInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use Psr\Container\ContainerInterface;
 use OCA\OpenRegister\Kernel\Contracts\SearchSchemaNarrowingInterface;
 use OCP\IUser;
 use OCA\OpenRegister\Search\SearchScopes;
@@ -130,9 +131,21 @@ class ObjectsProvider implements IFilteringProvider {
 	private readonly SearchProviderIdentities $identities;
 
 	/**
+	 * The object service, resolved on the first search.
+	 *
+	 * @var ObjectOperationsInterface|null
+	 */
+	private ?ObjectOperationsInterface $objectService = null;
+
+	/**
 	 * Constructor for the ObjectsProvider class
 	 *
-	 * @param ObjectOperationsInterface $objectService The object service for search operations
+	 * The object service comes from the container on the first search, not
+	 * here: Nextcloud's SearchComposer constructs every search provider
+	 * registered before the one a request asks for, so every unified-search
+	 * request for a later provider built the object service (~11 ms).
+	 *
+	 * @param ContainerInterface        $container     Resolves the object service for search operations
 	 * @param SchemaCatalogInterface    $catalog       Schemas for the searchable-schema opt-out, registers for resolving a register a search scope names
 	 * @param ObjectsProviderOutput     $output        The localization service, shared result formatter and logger
 	 * @param SearchScopeCatalog|null   $scopeCatalog  The searchable schemas described the way a scope names them;
@@ -149,7 +162,7 @@ class ObjectsProvider implements IFilteringProvider {
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function __construct(
-		private readonly ObjectOperationsInterface $objectService,
+		private readonly ContainerInterface $container,
 		private readonly SchemaCatalogInterface $catalog,
 		private readonly ObjectsProviderOutput $output,
 		?SearchScopeCatalog $scopeCatalog = null,
@@ -160,6 +173,17 @@ class ObjectsProvider implements IFilteringProvider {
 		$this->scopeCatalog = ($scopeCatalog ?? new SearchScopeCatalog(catalog: $catalog, logger: $output->logger));
 		$this->identities   = ($identities ?? new SearchProviderIdentities(l10n: $output->l10n, logger: $output->logger, claims: $this->scopeCatalog));
 	}//end __construct()
+
+	/**
+	 * The object service for search operations.
+	 *
+	 * @return ObjectOperationsInterface The object service.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 */
+	private function objects(): ObjectOperationsInterface {
+		return $this->objectService ??= $this->container->get(ObjectOperationsInterface::class);
+	}//end objects()
 
 	/**
 	 * Returns the unique identifier for this search provider
@@ -1052,7 +1076,7 @@ class ObjectsProvider implements IFilteringProvider {
 	 */
 	private function searchChunk(array $chunkQuery, array $where): array {
 		try {
-			return $this->objectService->searchObjectsPaginated(query: $chunkQuery, _rbac: true, _multitenancy: true);
+			return $this->objects()->searchObjectsPaginated(query: $chunkQuery, _rbac: true, _multitenancy: true);
 		} catch (\Throwable $e) {
 			$this->output->logger->error(
 				'[ObjectsProvider] OpenRegister search failed for schema chunk {chunk} of {chunks}; the other chunks still answer: {error}',

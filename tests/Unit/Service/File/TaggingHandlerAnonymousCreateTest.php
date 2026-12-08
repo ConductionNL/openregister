@@ -38,6 +38,7 @@ use RuntimeException;
  *
  * @covers \OCA\OpenRegister\Files\Service\File\TagCaller
  * @covers \OCA\OpenRegister\Files\Service\File\TaggingHandler
+ * @uses \OCA\OpenRegister\Files\Service\File\TagColour
  *
  * @spec openspec/specs/file-actions/spec.md
  */

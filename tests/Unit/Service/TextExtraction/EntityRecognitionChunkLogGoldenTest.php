@@ -171,7 +171,7 @@ class EntityRecognitionChunkLogGoldenTest extends TestCase {
 	}//end testDetectionOptions()
 
 	/**
-	 * A chunk mock with magic getters.
+	 * A real chunk, or one whose text cannot be read.
 	 *
 	 * @param int $id The chunk id.
 	 * @param string|null $text The text, or null to make reading it fail.
@@ -190,16 +190,21 @@ class EntityRecognitionChunkLogGoldenTest extends TestCase {
 			return $chunk;
 		}
 
-		// Reading the text must fail here, which only a double can do.
-		$mock = $this->getMockBuilder(Chunk::class)
-			->addMethods(['getId', 'getSourceType', 'getSourceId', 'getTextContent', 'getChunkIndex'])
-			->getMock();
-		$mock->method('getId')->willReturn($id);
-		$mock->method('getSourceType')->willReturn('file');
-		$mock->method('getSourceId')->willReturn(42);
-		$mock->method('getTextContent')->willThrowException(new Exception('no text'));
-
-		$mock->method('getChunkIndex')->willReturn($index);
-		return $mock;
+		// Reading the text must fail here: a real Chunk whose text getter throws.
+		$chunk = new class extends Chunk {
+			/**
+			 * Fails the way this test needs.
+			 *
+			 * @return string
+			 */
+			public function getTextContent(): string {
+				throw new Exception('no text');
+			}
+		};
+		$chunk->setId($id);
+		$chunk->setSourceType('file');
+		$chunk->setSourceId(42);
+		$chunk->setChunkIndex($index);
+		return $chunk;
 	}//end chunk()
 }//end class

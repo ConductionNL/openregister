@@ -902,6 +902,41 @@ class FormSubmitServiceTest extends TestCase {
 	}//end testAnIncompleteDraftCannotLeaveDraft()
 
 	/**
+	 * A draft is one object: a form that writes several cannot leave draft in one step, and the draft stays a draft.
+	 */
+	public function testAFormWithSeveralWritesCannotLeaveDraft(): void {
+		$user = $this->user(uid: 'alice');
+		$draft = $this->service->saveDraft(submission: new FormSubmission(writes: [array_merge(['register' => 'dossiq', 'schema' => 'case'], ['mapping' => null])], payload: ['title' => 'Half af'], submitter: new FormSubmitter(subject: $user)));
+
+		try {
+			$this->service->submit(submission: new FormSubmission(writes: $this->organisationThenContact(), payload: ['naam' => 'Groenwerk', 'mail' => 'info@groenwerk.example'], submitter: new FormSubmitter(subject: $user, draftId: $draft['id'])));
+			$this->fail('Several writes left draft.');
+		} catch (FormSubmitRefusedException $refused) {
+			$this->assertSame(422, $refused->getStatus());
+			$this->assertStringContainsString('cannot leave draft in one step', $refused->getMessage());
+		}
+
+		$this->assertCount(1, $this->saves);
+		$this->assertTrue($this->stored[$draft['id']]->isDraft());
+		$this->assertSame([], $this->dispatched);
+	}//end testAFormWithSeveralWritesCannotLeaveDraft()
+
+	/**
+	 * A form that names no write has no destination: a 404, and nothing is saved.
+	 */
+	public function testAFormWithoutAWriteHasNoDestination(): void {
+		try {
+			$this->service->submit(submission: new FormSubmission(writes: [], payload: ['title' => 'a'], submitter: new FormSubmitter()));
+			$this->fail('A form without a write was accepted.');
+		} catch (FormSubmitRefusedException $refused) {
+			$this->assertSame(404, $refused->getStatus());
+			$this->assertSame('This form has no destination.', $refused->getMessage());
+		}
+
+		$this->assertSame([], $this->saves);
+	}//end testAFormWithoutAWriteHasNoDestination()
+
+	/**
 	 * A draft id that is not a draft, or not found under the subject's RBAC, is a 404.
 	 */
 	public function testAnUnknownDraftIsA404(): void {

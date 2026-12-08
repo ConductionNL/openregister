@@ -28,6 +28,8 @@
 
 namespace OCA\OpenRegister\Service\Object;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectRenderingInterface;
+use OCA\OpenRegister\Db\Schema\PropertyAuthorization;
 use OCA\OpenRegister\Kernel\Contracts\RenderSelection;
 use OCA\OpenRegister\Service\ObjectSource\SourcedTable;
 use OCA\OpenRegister\Db\RegisterSchema;
@@ -54,6 +56,7 @@ use OCA\OpenRegister\Service\Registry\RegistrySubscriptionService;
 use OCA\OpenRegister\Service\Relation\LinkExposure;
 use OCA\OpenRegister\Service\Relation\RelationTypeResolver;
 use OCA\OpenRegister\Service\Rbac\ExplicitReveal;
+use OCA\OpenRegister\Service\Rbac\ExplicitRevealRules;
 use OCA\OpenRegister\Service\Rbac\ExplicitRevealMasker;
 use OCA\OpenRegister\Service\Rbac\ObjectScopeResolver;
 use Symfony\Component\Uid\Uuid;
@@ -82,7 +85,7 @@ use WeakMap;
  * @SuppressWarnings(PHPMD.TooManyMethods)
  * @SuppressWarnings(PHPMD.LongVariable)
  */
-class RenderObject implements RenderObjectInterface {
+class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 
 	/**
 	 * Cache of registers indexed by ID
@@ -1034,12 +1037,7 @@ class RenderObject implements RenderObjectInterface {
 	 *
 	 * @var array<string, string> configuration key => `@self` field
 	 */
-	public const METADATA_COPIES = [
-		'objectNameField'        => 'name',
-		'objectDescriptionField' => 'description',
-		'objectSummaryField'     => 'summary',
-		'objectImageField'       => 'image',
-	];
+	public const METADATA_COPIES = ObjectRenderingInterface::METADATA_COPIES;
 
 	/**
 	 * The properties a read filter removed from an object body.
@@ -1115,7 +1113,7 @@ class RenderObject implements RenderObjectInterface {
 	 */
 	private function masksReveals(?Schema $schema): bool {
 		return $schema !== null
-			&& ExplicitReveal::explicitProperties(schema: $schema) !== []
+			&& ExplicitRevealRules::explicitProperties(schema: $schema) !== []
 			&& $this->revealMasker() !== null;
 	}//end masksReveals()
 
@@ -1297,7 +1295,7 @@ class RenderObject implements RenderObjectInterface {
 	 */
 	private function schemaNeedsReadStrip(?Schema $schema): bool {
 		return $schema !== null
-			&& ($schema->hasPropertyAuthorization() === true
+			&& ((new PropertyAuthorization())->hasAny(properties: $schema->getProperties()) === true
 				|| $this->schemaHasWriteOnlyRule(schema: $schema) === true
 				|| $schema->hasEncryptedProperties() === true);
 	}//end schemaNeedsReadStrip()
@@ -3098,7 +3096,7 @@ class RenderObject implements RenderObjectInterface {
 		return $rbac !== false
 			&& SystemOperationContext::isActive() === false
 			&& $schema !== null
-			&& $schema->hasPropertyAuthorization() === true;
+			&& (new PropertyAuthorization())->hasAny(properties: $schema->getProperties()) === true;
 	}//end stripsAuthorizedProperties()
 
 	/**

@@ -2148,6 +2148,11 @@ class ConfigurationController extends Controller {
 	 * @return JSONResponse JSON response with error message
 	 */
 	private function handlePublishingError(Exception $exception, string $host='GitHub'): JSONResponse {
+		// A made-up configuration id is the caller's 404, not a publishing failure.
+		if ($exception instanceof \OCP\AppFramework\Db\DoesNotExistException) {
+			return new JSONResponse(data: ['error' => 'Configuration not found'], statusCode: 404);
+		}
+
 		$this->logger->error(
 			message: "[ConfigurationController] Failed to publish to {$host}: " . $exception->getMessage(),
 			context: ['file' => __FILE__, 'line' => __LINE__]

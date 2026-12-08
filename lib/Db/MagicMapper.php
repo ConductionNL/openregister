@@ -55,6 +55,7 @@ use OCA\OpenRegister\Db\MagicMapper\StatisticsScope;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Kernel\Contracts\PropertySearchProfileInterface;
 use OCA\OpenRegister\Kernel\Contracts\QueryTimerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ReadPurposeGuardInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RequestLanguagesInterface;
 use OCA\OpenRegister\Db\MagicMapper\TableSearch;
@@ -91,6 +92,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicFacetHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicMetadataColumn;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectLookup;
 use OCA\OpenRegister\Db\MagicMapper\MagicMetadataColumnHealer;
+use OCA\OpenRegister\Db\MagicMapper\MagicNotSuppliedColumn;
 use OCA\OpenRegister\Db\MagicMapper\MagicNumberColumn;
 use OCA\OpenRegister\Db\MagicMapper\MagicNumberColumnSizes;
 use OCA\OpenRegister\Db\MagicMapper\MagicOrganizationHandler;
@@ -112,6 +114,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Db\MagicMapper\MagicPaginatedSearch;
 use OCA\OpenRegister\Db\MagicMapper\MagicSearchRequest;
 use OCA\OpenRegister\Db\MagicMapper\LinkedEntityRef;
+use OCA\OpenRegister\Service\Object\TranslationHandlerInterface;
 use OCA\OpenRegister\Db\MagicMapper\FolderRecord;
 use OCA\OpenRegister\Db\MagicMapper\RelationBatchLookup;
 use OCA\OpenRegister\Db\MagicMapper\UuidBatchLookup;
@@ -258,7 +261,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicMapperRuntime;
  * @SuppressWarnings(PHPMD.UnusedFormalParameter)
  * @SuppressWarnings(PHPMD.LongVariable)
  */
-class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
+class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, ObjectReaderInterface {
 	use MagicColumnNameTrait;
 
 	/**
@@ -470,9 +473,16 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	/**
 	 * The query keys of a plain text search, the only search whose union may leave out tables without rows.
 	 *
-	 * Any other key (a property filter, `_order`, `_where`, a lens) can make an
-	 * arm builder refuse the query for one schema; that refusal must not depend
-	 * on whether the schema's table happens to hold rows.
+	 * Any other key (a property filter, `_where`, a lens) can make an arm
+	 * builder refuse the query for one schema; that refusal must not depend on
+	 * whether the schema's table happens to hold rows. The keys that only order
+	 * or shape the answer are safe: `_order` is refused for an encrypted
+	 * property over every schema before the union is built
+	 * (searchAcrossMultipleTables()) and orders the union, not an arm; `_fields`,
+	 * `_unset` and `_extend` shape the rendering; `_content_search` widens the
+	 * page afterwards, outside the union. None of them is in an arm's WHERE.
+	 *
+	 * @spec openspec/changes/an-ordered-search-leaves-out-empty-tables/tasks.md#task-1.1
 	 *
 	 * @var array<int, string>
 	 */
@@ -486,6 +496,11 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 		'_multitenancy',
 		'_multitenancy_explicit',
 		'_snippet',
+		'_order',
+		'_fields',
+		'_unset',
+		'_extend',
+		'_content_search',
 	];
 
 	/**
@@ -2181,9 +2196,12 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	 *
 	 * @spec openspec/specs/unified-search-provider/spec.md
 	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-plain-text-search-across-many-tables-leaves-out-the-tables-without-rows
+	 * @spec openspec/changes/a-search-reads-only-its-page-in-full/tasks.md#task-1.3
 	 */
 	private function searchAcrossMultipleTablesWithUnion(array $query, array $registerSchemaPairs): array {
-		$this->primeTableCatalogueForPairs(registerSchemaPairs: $registerSchemaPairs);
+		// Which tables exist is all the row probe needs; their columns are read
+		// below, for the tables that get an arm only.
+		$this->primeTableExistenceForPairs(registerSchemaPairs: $registerSchemaPairs);
 		$this->unionRowTotal = null;
 		// Which columns order as text is decided over every schema of the
 		// search, so each batch and the merge of the batches agree (REQ-CIO-001).
@@ -2195,27 +2213,46 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 			return [];
 		}
 
+		$this->primeTableCatalogueForPairs(registerSchemaPairs: $registerSchemaPairs);
+
 		$batches = array_chunk($registerSchemaPairs, self::UNION_ARM_BATCH_SIZE);
 
-		// One batch: the single-statement path, unchanged.
+		// One batch: the single-statement path, its page then read in full.
 		if (count($batches) <= 1) {
-			return $this->convertUnionRowsToEntities(
-				rows: $this->runUnionBatch(query: $query, registerSchemaPairs: $registerSchemaPairs, textColumns: $textColumns, withTotal: true)
+			$rows = $this->runUnionBatch(
+				query: $query,
+				registerSchemaPairs: $registerSchemaPairs,
+				textColumns: $textColumns,
+				withTotal: true,
+				pageKeysOnly: true
 			);
+			return $this->convertUnionRowsToEntities(rows: $this->unionPageInFull(rows: $rows, batches: $batches, query: $query));
 		}
 
 		// Many batches: each one answers the same question over its own arms,
 		// so each must over-fetch far enough that the merged set can serve the
 		// requested page. A batch that only fetched `limit` rows could not
 		// contribute row `offset + limit - 1` even when it owns it.
-		$rows = [];
+		// Each batch's first statement carries the batch's total (a window
+		// count), so the search's total is their sum and no count pass runs;
+		// one batch that cannot tell its total leaves it to the caller.
+		$rows  = [];
+		$total = 0;
 		foreach ($batches as $batch) {
 			foreach ($this->unionBatchRows(query: $query, registerSchemaPairs: $batch, textColumns: $textColumns) as $row) {
 				$rows[] = $row;
 			}
+
+			$total = $this->unionBatchTotal(sum: $total, batchTotal: $this->unionRowTotal);
 		}
 
-		$rows = $this->mergeUnionBatchRows(rows: $rows, query: $query, textColumns: $textColumns);
+		$this->unionRowTotal = $total;
+
+		$rows = $this->unionPageInFull(
+			rows: $this->mergeUnionBatchRows(rows: $rows, query: $query, textColumns: $textColumns),
+			batches: $batches,
+			query: $query
+		);
 
 		$this->logger->debug(
 			message: '[MagicMapper] Cross-batch union search merged',
@@ -2243,22 +2280,39 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	 * @param array $registerSchemaPairs Array of register+schema pairs, already bounded by the caller.
 	 * @param array<string> $textColumns The property columns that order as text.
 	 * @param bool $withTotal Also count every row the statement matches before paging (see unionRowTotal).
+	 * @param bool $pageKeysOnly Project only the metadata and the order's property columns; the caller reads the page in full (unionPageInFull()).
 	 *
 	 * @return array Raw result rows.
 	 *
 	 * @spec openspec/specs/object-interactions/spec.md#requirement-cross-table-searches-honour-the-recent-lens-like-one-schema
 	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-ordering-on-a-string-property-ignores-letter-case-on-every-supported-database-req-cio-001
 	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-global-text-search-counts-its-total-in-one-statement
+	 * @spec openspec/changes/a-search-reads-only-its-page-in-full/tasks.md#task-1.2
 	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The total is asked for by the single-statement path only
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The total is asked for by the single-statement path only; the search paths pick their page on keys
 	 */
-	private function runUnionBatch(array $query, array $registerSchemaPairs, array $textColumns = [], bool $withTotal = false): array {
+	private function runUnionBatch(
+		array $query,
+		array $registerSchemaPairs,
+		array $textColumns = [],
+		bool $withTotal = false,
+		bool $pageKeysOnly = false
+	): array {
 		$qb = $this->db->getQueryBuilder();
 		$parts = [];
 
 		// Collect superset of all property columns across all schemas for UNION compatibility.
 		// Each SELECT must include the same columns; schemas that lack a column get NULL AS alias.
 		$allPropertyColumns = $this->unionPropertyColumns(registerSchemaPairs: $registerSchemaPairs);
+
+		// The batch orders on what it projects: a column of another batch is null in all of its rows.
+		$orderQuery = (new MagicUnionOrder(isPostgres: false))->orderable(query: $query, columns: ($allPropertyColumns ?? []));
+
+		// Picking the page needs only what it is ordered on; unionPageInFull() reads the page's rows in full.
+		$projectedColumns = null;
+		if ($pageKeysOnly === true && $allPropertyColumns !== null) {
+			$projectedColumns = $this->unionOrderColumns(query: $orderQuery, textColumns: $textColumns, columns: $allPropertyColumns);
+		}
 
 		foreach ($registerSchemaPairs as $pair) {
 			$tableName = $this->unionTableForPair(pair: $pair);
@@ -2270,15 +2324,13 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 			$arm = new MagicUnionArm(tableName: $tableName, query: $query, schema: $pair['schema'], register: $pair['register']);
 			$arm->allPropertyColumns = ($allPropertyColumns ?? []);
 			$arm->metadataOnly = ($allPropertyColumns === null);
+			$arm->projectedColumns = $projectedColumns;
 			$parts[] = $this->buildUnionSelectPart(arm: $arm);
 		}
 
 		if (empty($parts) === true) {
 			return [];
 		}
-
-		// The batch orders on what it projects: a column of another batch is null in all of its rows.
-		$orderQuery = (new MagicUnionOrder(isPostgres: false))->orderable(query: $query, columns: ($allPropertyColumns ?? []));
 		// The arms are read as one derived table. PostgreSQL accepts only
 		// output column names in the ORDER BY of a bare UNION, and the order
 		// keys are expressions (LOWER(CAST(...)) for a case-insensitive sort),
@@ -2351,6 +2403,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	 *
 	 * Read in statements of at most MAX_PAGE_SIZE rows, so a page past that
 	 * bound still sees every row before it. A short statement ends the batch.
+	 * The first statement also counts the batch's rows (unionRowTotal).
 	 *
 	 * @param array $query               Search parameters.
 	 * @param array $registerSchemaPairs Array of register+schema pairs, already bounded by the caller.
@@ -2359,11 +2412,21 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	 * @return array Raw result rows.
 	 *
 	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-multi-schema-search-orders-the-same-on-every-path
+	 * @spec openspec/changes/a-search-reads-only-its-page-in-full/tasks.md#task-1.4
 	 */
 	private function unionBatchRows(array $query, array $registerSchemaPairs, array $textColumns = []): array {
 		$rows = [];
+		$this->unionRowTotal = null;
+		$first = true;
 		foreach ($this->unionPage(query: $query)->batchSteps() as $step) {
-			$stepRows = $this->runUnionBatch(query: $step, registerSchemaPairs: $registerSchemaPairs, textColumns: $textColumns);
+			$stepRows = $this->runUnionBatch(
+				query: $step,
+				registerSchemaPairs: $registerSchemaPairs,
+				textColumns: $textColumns,
+				withTotal: $first,
+				pageKeysOnly: true
+			);
+			$first = false;
 			$rows = array_merge($rows, $stepRows);
 			if (count($stepRows) < (int)($step['_limit'] ?? 0)) {
 				break;
@@ -2372,6 +2435,214 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 
 		return $rows;
 	}//end unionBatchRows()
+
+	/**
+	 * The running total of a many-batch search after one more batch.
+	 *
+	 * @param int|null $sum        The total so far, or null once a batch could not tell its own.
+	 * @param int|null $batchTotal The batch's total, or null when its first statement did not tell it.
+	 *
+	 * @return int|null The total so far.
+	 *
+	 * @spec openspec/changes/a-search-reads-only-its-page-in-full/tasks.md#task-1.4
+	 */
+	private function unionBatchTotal(?int $sum, ?int $batchTotal): ?int {
+		if ($sum === null || $batchTotal === null) {
+			return null;
+		}
+
+		return ($sum + $batchTotal);
+	}//end unionBatchTotal()
+
+	/**
+	 * The property columns a union orders on, keyed by column name.
+	 *
+	 * @param array                $query       Search parameters, already made orderable for the batch.
+	 * @param array<string>        $textColumns The property columns that order as text.
+	 * @param array<string, mixed> $columns     The batch's property superset.
+	 *
+	 * @return array<string, true> Column name => true.
+	 *
+	 * @spec openspec/changes/a-search-reads-only-its-page-in-full/tasks.md#task-1.2
+	 */
+	private function unionOrderColumns(array $query, array $textColumns, array $columns): array {
+		$ordered = [];
+		foreach ((new MagicUnionOrder(isPostgres: false, textColumns: $textColumns))->keys(query: $query) as $key) {
+			if (array_key_exists($key['row'], $columns) === true) {
+				$ordered[$key['row']] = true;
+			}
+		}
+
+		return $ordered;
+	}//end unionOrderColumns()
+
+	/**
+	 * The page's rows as the wide union would have returned them.
+	 *
+	 * The page was picked on its keys (runUnionBatch() with pageKeysOnly).
+	 * Here the page's rows are read once more, one UNION ALL per batch with
+	 * an arm per table of the page narrowed to the page's ids, projecting the
+	 * columns those tables have; every row is then rebuilt with its batch's
+	 * whole superset in the union's column order, a column its table lacks
+	 * as null, and the score the page was ordered on. A batch over the column
+	 * budget projected metadata only, so its rows are already whole. A row
+	 * gone since the page was picked is left out.
+	 *
+	 * @param array                         $rows    The page, in order, as picked.
+	 * @param array<int, array<int, array>> $batches The register+schema pairs of each batch.
+	 * @param array                         $query   Search parameters (the arms' WHERE).
+	 *
+	 * @return array The page in full.
+	 *
+	 * @spec openspec/changes/a-search-reads-only-its-page-in-full/tasks.md#task-1.3
+	 */
+	private function unionPageInFull(array $rows, array $batches, array $query): array {
+		$pairs   = [];
+		$columns = [];
+		foreach ($batches as $index => $batch) {
+			$columns[$index] = $this->collectAllPropertyColumns(registerSchemaPairs: $batch);
+			if (count($columns[$index]) > self::UNION_PROPERTY_COLUMN_BUDGET) {
+				$columns[$index] = null;
+			}
+
+			foreach ($batch as $pair) {
+				if (($pair['register'] ?? null) === null || ($pair['schema'] ?? null) === null) {
+					continue;
+				}
+
+				$pairs[$this->unionPairKey(registerId: $pair['register']->getId(), schemaId: $pair['schema']->getId())] = [$pair, $index];
+			}
+		}
+
+		$wanted = [];
+		foreach ($rows as $row) {
+			$key = $this->unionPairKey(registerId: $row['_union_register_id'] ?? null, schemaId: $row['_union_schema_id'] ?? null);
+			if (isset($pairs[$key]) === true && $columns[$pairs[$key][1]] !== null) {
+				$wanted[$pairs[$key][1]][$key][] = (int) ($row['_id'] ?? 0);
+			}
+		}
+
+		$full = [];
+		foreach ($wanted as $index => $idsByPair) {
+			$full += $this->unionRowsById(pairs: $pairs, idsByPair: $idsByPair, columns: $columns[$index], query: $query);
+		}
+
+		$page = [];
+		foreach ($rows as $row) {
+			$key = $this->unionPairKey(registerId: $row['_union_register_id'] ?? null, schemaId: $row['_union_schema_id'] ?? null);
+			if (isset($pairs[$key]) === false || $columns[$pairs[$key][1]] === null) {
+				$page[] = $row;
+				continue;
+			}
+
+			$read = ($full[$key][(string) ($row['_id'] ?? '')] ?? null);
+			if ($read === null) {
+				continue;
+			}
+
+			$page[] = $this->unionRowInFull(read: $read, picked: $row, columns: $columns[$pairs[$key][1]]);
+		}//end foreach
+
+		return $page;
+	}//end unionPageInFull()
+
+	/**
+	 * The key of one register+schema pair in a union page.
+	 *
+	 * @param mixed $registerId The register id.
+	 * @param mixed $schemaId   The schema id.
+	 *
+	 * @return string The key.
+	 */
+	private function unionPairKey(mixed $registerId, mixed $schemaId): string {
+		return (string) $registerId . ':' . (string) $schemaId;
+	}//end unionPairKey()
+
+	/**
+	 * One batch's rows of a page, read in one UNION ALL with an arm per table of the page.
+	 *
+	 * Every arm projects the columns any table of the page has (in the
+	 * batch's superset order), narrowed to that table's ids of the page; ids
+	 * past CATALOGUE_PRIME_CHUNK per table go in a further statement.
+	 *
+	 * @param array<string, array{0: array, 1: int}> $pairs     Pair key => [register+schema pair, batch index].
+	 * @param array<string, array<int, int>>         $idsByPair Pair key => the page's row ids in its table.
+	 * @param array<string, mixed>                   $columns   The batch's property superset.
+	 * @param array                                  $query     Search parameters (the arms' WHERE).
+	 *
+	 * @return array<string, array<string, array>> Pair key => id => row.
+	 *
+	 * @spec openspec/changes/a-search-reads-only-its-page-in-full/tasks.md#task-1.3
+	 */
+	private function unionRowsById(array $pairs, array $idsByPair, array $columns, array $query): array {
+		$tables = [];
+		$owned  = [];
+		$rounds = [];
+		foreach ($idsByPair as $key => $ids) {
+			$pair = $pairs[$key][0];
+			$tables[$key] = $this->getTableNameForRegisterSchema(register: $pair['register'], schema: $pair['schema']);
+			$tableColumns = $this->tableColumnSet(tableName: $tables[$key]);
+			foreach (array_keys($columns) as $columnName) {
+				if (isset($tableColumns[strtolower((string) $columnName)]) === true) {
+					$owned[(string) $columnName] = true;
+				}
+			}
+
+			foreach (array_chunk(array_values(array_unique($ids)), self::CATALOGUE_PRIME_CHUNK) as $round => $chunk) {
+				$rounds[$round][$key] = $chunk;
+			}
+		}
+
+		$byPair = [];
+		foreach ($rounds as $round) {
+			$parts = [];
+			foreach ($round as $key => $chunk) {
+				$pair = $pairs[$key][0];
+				$arm  = new MagicUnionArm(tableName: $tables[$key], query: $query, schema: $pair['schema'], register: $pair['register']);
+				$arm->allPropertyColumns = $columns;
+				$arm->projectedColumns   = $owned;
+				$arm->onlyIds = $chunk;
+				$parts[]      = $this->buildUnionSelectPart(arm: $arm);
+			}
+
+			$stmt = $this->db->getQueryBuilder()->getConnection()->prepare(implode(' UNION ALL ', $parts));
+			$stmt->execute();
+			foreach ($stmt->fetchAll() as $read) {
+				$key = $this->unionPairKey(registerId: $read['_union_register_id'] ?? null, schemaId: $read['_union_schema_id'] ?? null);
+				$byPair[$key][(string) ($read['_id'] ?? '')] = $read;
+			}
+		}
+
+		return $byPair;
+	}//end unionRowsById()
+
+	/**
+	 * One row of a page as the wide union arm projected it.
+	 *
+	 * @param array                $read    The row as re-read from its table.
+	 * @param array                $picked  The row as picked for the page (its score).
+	 * @param array<string, mixed> $columns The batch's property superset.
+	 *
+	 * @return array The row: metadata, the superset in order, then the arm's register, schema and score.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) MagicMetadataColumns::ALL is a constant list.
+	 */
+	private function unionRowInFull(array $read, array $picked, array $columns): array {
+		$row = [];
+		foreach (array_keys(MagicMetadataColumns::ALL) as $metaCol) {
+			$row[$metaCol] = ($read[$metaCol] ?? null);
+		}
+
+		foreach (array_keys($columns) as $columnName) {
+			$row[$columnName] = ($read[$columnName] ?? null);
+		}
+
+		$row['_union_register_id'] = ($picked['_union_register_id'] ?? null);
+		$row['_union_schema_id']   = ($picked['_union_schema_id'] ?? null);
+		$row['_search_score']      = ($picked['_search_score'] ?? null);
+
+		return $row;
+	}//end unionRowInFull()
 
 	/**
 	 * The property column superset every union arm projects, or null for a
@@ -2602,6 +2873,10 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 		$selectSql = 'SELECT ' . implode(', ', $selectColumns) . " FROM {$fullTableName}";
 
 		$whereClauses = $this->unionArmWhereClauses(arm: $arm);
+		if ($arm->onlyIds !== null) {
+			$whereClauses[] = '_id IN (' . implode(', ', array_map('intval', $arm->onlyIds)) . ')';
+		}
+
 		if (empty($whereClauses) === false) {
 			$selectSql .= ' WHERE ' . implode(' AND ', $whereClauses);
 		}
@@ -2653,12 +2928,22 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 			return [];
 		}
 
+		$tableColumns  = $this->tableColumnSet(tableName: $arm->tableName);
 		$selectColumns = [];
 		foreach (array_keys($arm->allPropertyColumns) as $columnName) {
-			$quotedCol = $this->quoteIdentifier(name: $columnName, isPostgres: $arm->isPostgres);
-			if ($this->columnExistsInTable(tableName: $arm->tableName, columnName: $columnName) === true) {
-				$selectColumns[] = $arm->castAsText(column: $quotedCol);
+			$columnName = (string) $columnName;
+			$exists     = isset($tableColumns[strtolower($columnName)]);
+			if ($exists === true) {
 				$arm->existingColumns[] = $columnName;
+			}
+
+			if ($arm->projectedColumns !== null && isset($arm->projectedColumns[$columnName]) === false) {
+				continue;
+			}
+
+			$quotedCol = $this->quoteIdentifier(name: $columnName, isPostgres: $arm->isPostgres);
+			if ($exists === true) {
+				$selectColumns[] = $arm->castAsText(column: $quotedCol);
 				continue;
 			}
 
@@ -2667,6 +2952,36 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 
 		return $selectColumns;
 	}//end unionPropertySelect()
+
+	/**
+	 * The columns a table has, lower-cased, as a set; empty when the catalogue cannot be read.
+	 *
+	 * The same answer columnExistsInTable() gives per column, read once per
+	 * table: a union arm asks it for every column of a superset that can run
+	 * to hundreds of columns.
+	 *
+	 * @param string $tableName The table name (with or without the prefix).
+	 *
+	 * @return array<string, bool> Column name => true.
+	 *
+	 * @spec openspec/changes/a-search-reads-only-its-page-in-full/tasks.md#task-1.1
+	 */
+	private function tableColumnSet(string $tableName): array {
+		try {
+			return (self::$columnExistsCache[$this->loadTableColumnCache(tableName: $tableName)] ?? []);
+		} catch (\Exception $e) {
+			$this->logger->warning(
+				message: '[MagicMapper] Failed to check column existence',
+				context: [
+					'file' => __FILE__,
+					'line' => __LINE__,
+					'tableName' => $tableName,
+					'error' => $e->getMessage(),
+				]
+			);
+			return [];
+		}
+	}//end tableColumnSet()
 
 	/**
 	 * The columns of the arm's own schema that its table has.
@@ -3427,6 +3742,11 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 		$write->row = $this->prepareObjectDataForTable(
 			objectData: $write->objectData,
 			table: new RegisterSchema(register: $write->register, schema: $write->schema)
+		);
+		$write->row = (new MagicNotSuppliedColumn())->withColumn(
+			row: $write->row,
+			objectData: $write->objectData,
+			missingColumns: $this->getMetadataColumnHealer()->missingFor(tableName: $write->tableName)
 		);
 		$this->refuseNumbersTheColumnsWouldRound(row: $write->row, tableName: $write->tableName);
 		$write->row[self::METADATA_PREFIX . 'uuid'] = $this->rowUuid(write: $write);
@@ -6635,6 +6955,51 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	}//end deletedItemsAcross()
 
 	/**
+	 * The register and schema of one magic table, for hydrating its trash rows in full; null when either does not resolve.
+	 *
+	 * @param array $table The table's registerId and schemaId.
+	 *
+	 * @return RegisterSchema|null The pair.
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md
+	 */
+	private function deletedTableContext(array $table): ?RegisterSchema {
+		try {
+			return new RegisterSchema(
+				register: $this->registerMapper->find((int)$table['registerId'], _multitenancy: false, _rbac: false),
+				schema: $this->schemaMapper->find((int)$table['schemaId'], _multitenancy: false, _rbac: false)
+			);
+		} catch (\Throwable $e) {
+			return null;
+		}
+	}//end deletedTableContext()
+
+	/**
+	 * One trash row as an entity carrying its metadata, the deletion record above all.
+	 *
+	 * The partial hydration keeps only the uuid, register, schema and name, so a
+	 * trash row read that way had no `deleted` record and the listing could not
+	 * name its recovery window.
+	 *
+	 * @param array               $row     The database row.
+	 * @param RegisterSchema|null $context The table's register and schema, when they resolve.
+	 *
+	 * @return ObjectEntity|null The entity.
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md
+	 */
+	private function deletedRowEntity(array $row, ?RegisterSchema $context): ?ObjectEntity {
+		if ($context !== null) {
+			$entity = $this->convertRowToObjectEntity(row: $row, _register: $context->register, _schema: $context->schema);
+			if ($entity !== null) {
+				return $entity;
+			}
+		}
+
+		return $this->rowToObjectEntity(row: $row);
+	}//end deletedRowEntity()
+
+	/**
 	 * The deleted rows of one magic table as entities with their raw `_updated` sort key.
 	 *
 	 * @param array $rows  The rows.
@@ -6645,10 +7010,11 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	private function deletedItems(array $rows, array $table): array {
 		$updatedCol = self::METADATA_PREFIX . 'updated';
 		$items = [];
+		$context = $this->deletedTableContext(table: $table);
 		foreach ($rows as $row) {
 			$row['_register'] = (string)$table['registerId'];
 			$row['_schema'] = (string)$table['schemaId'];
-			$entity = $this->rowToObjectEntity(row: $row);
+			$entity = $this->deletedRowEntity(row: $row, context: $context);
 			if ($entity !== null) {
 				$entity->setSource('orm');
 				$items[] = ['entity' => $entity, 'sortKey' => (string)($row[$updatedCol] ?? '')];
@@ -9803,6 +10169,67 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	}//end primeTableCatalogueForPairs()
 
 	/**
+	 * Mark which tables of the given pairs exist, with one information_schema.tables read.
+	 *
+	 * Reading a table's columns costs the database about as much as opening
+	 * the table; asking whether it exists does not. A search over every magic
+	 * table needs the existence of all of them (the row probe reads only
+	 * known tables) and the columns of the few that hold rows. Only tables the
+	 * read finds are recorded: one it does not return keeps the one-table
+	 * path, so a missing table is never cached as missing. SQLite has no
+	 * information_schema; a failed read leaves the one-table path.
+	 *
+	 * @param array<int, array{register?: Register|null, schema?: Schema|null}> $registerSchemaPairs The pairs.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/a-search-reads-only-its-page-in-full/tasks.md#task-1.5
+	 */
+	private function primeTableExistenceForPairs(array $registerSchemaPairs): void {
+		$prefix = $this->getTablePrefix();
+		$wanted = [];
+		foreach ($registerSchemaPairs as $pair) {
+			$register = ($pair['register'] ?? null);
+			$schema   = ($pair['schema'] ?? null);
+			if ($register instanceof Register && $schema instanceof Schema) {
+				$tableName = $this->getTableNameForRegisterSchema(register: $register, schema: $schema);
+				if (isset($this->tableExistsMemo[$tableName]) === false) {
+					$wanted[strtolower($prefix . $tableName)] = $tableName;
+				}
+			}
+		}
+
+		if (count($wanted) < 2) {
+			return;
+		}
+
+		try {
+			if ($this->db->getDatabasePlatform() instanceof SqlitePlatform) {
+				return;
+			}
+
+			foreach (array_chunk($wanted, self::CATALOGUE_PRIME_CHUNK, true) as $chunk) {
+				$sql  = 'SELECT table_name AS tbl FROM information_schema.tables WHERE table_name IN ('
+					. implode(', ', array_fill(0, count($chunk), '?')) . ') AND ' . $this->catalogueScope();
+				$stmt = $this->db->prepare($sql);
+				$stmt->execute(array_keys($chunk));
+				while (($row = $stmt->fetch()) !== false) {
+					$found = strtolower((string)($row['tbl'] ?? $row['TBL'] ?? ''));
+					if (isset($chunk[$found]) === true) {
+						$this->tableExistsMemo[$chunk[$found]] = true;
+					}
+				}
+			}
+		} catch (\Throwable $e) {
+			// The one-table path still answers every question; it only costs more queries.
+			$this->logger->debug(
+				message: '[MagicMapper] Batched table existence read failed, probing tables one by one',
+				context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage()]
+			);
+		}//end try
+	}//end primeTableExistenceForPairs()
+
+	/**
 	 * The pairs of a plain text search whose tables hold at least one row.
 	 *
 	 * A cross-table search built, planned and ran an arm for every magic table
@@ -10353,6 +10780,34 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 		return $this->findMultipleAcrossAllMagicTables(uuids: $ids);
 	}//end findMultiple()
 
+
+	/**
+	 * The names of the translatable properties of a schema, as the translation handler reads them.
+	 *
+	 * @param Schema $schema The schema.
+	 *
+	 * @return array<int, string>
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function translatableProperties(Schema $schema): array {
+		return $this->container->get(TranslationHandlerInterface::class)->getTranslatableProperties(schema: $schema);
+	}//end translatableProperties()
+
+	/**
+	 * Whether and when a user last saw an object, as the read-state mapper stores it.
+	 *
+	 * @param string $userId     The user.
+	 * @param string $objectUuid The object.
+	 *
+	 * @return ObjectReadState|null
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function readState(string $userId, string $objectUuid): ?ObjectReadState {
+		return $this->container->get(ObjectReadStateMapperInterface::class)->findOne(userId: $userId, objectUuid: $objectUuid);
+	}//end readState()
+
 	/**
 	 * Which of these UUIDs, all living in one register+schema table, may the caller read?
 	 *
@@ -10607,7 +11062,11 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 		);
 		\OCA\OpenRegister\Service\WritePhase::mark('mm:DB-INSERT');
 
+		// A created-event listener may write this same object (an on-create step),
+		// which sets lastWriteAction to 'update'; the caller asks about THIS insert.
+		$writeAction = $this->lastWriteAction;
 		$this->announceInsert(inserted: $insertedEntity, target: new RegisterSchema(register: $register, schema: $schema));
+		$this->lastWriteAction = $writeAction;
 		\OCA\OpenRegister\Service\WritePhase::mark('mm:EVENT-DISPATCH');
 
 		return $insertedEntity;
@@ -11681,25 +12140,23 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	}//end facetRegisterSchemaPairs()
 
 	/**
-	 * The first register that lists the schema (as a value or a key), else the first register.
+	 * The first register that lists the schema, else the first register.
+	 *
+	 * A register's schemas are a list of ids, so only the values are matched: a list's
+	 * positions are not schema ids, and matching them paired schema 1 with any register
+	 * listing two schemas.
 	 *
 	 * @param array<int, Register> $registers The registers, at least one.
 	 * @param int                  $schemaId  The schema id.
 	 *
 	 * @return Register The register.
+	 *
+	 * @spec openspec/specs/magic-table-reads/spec.md
 	 */
 	private function registerHoldingSchema(array $registers, int $schemaId): Register {
 		foreach ($registers as $register) {
-			$registerSchemas = $register->getSchemas() ?? [];
-			if (is_array($registerSchemas) === true) {
-				$schemaIdStr = (string)$schemaId;
-				$inValues = in_array($schemaId, $registerSchemas, false)
-					|| in_array($schemaIdStr, $registerSchemas, false);
-				$inKeys = array_key_exists($schemaId, $registerSchemas)
-					|| array_key_exists($schemaIdStr, $registerSchemas);
-				if ($inValues === true || $inKeys === true) {
-					return $register;
-				}
+			if ($register->listsSchema(schemaId: $schemaId) === true) {
+				return $register;
 			}
 		}
 

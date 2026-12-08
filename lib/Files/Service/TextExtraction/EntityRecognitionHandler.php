@@ -1939,23 +1939,15 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 	 * and consistency with detector-produced rows is desirable so the
 	 * catalogue stays homogeneous.
 	 *
+	 * Delegates to {@see EntityCategory::forType()}.
+	 *
 	 * @param string $type Entity type tag (e.g. `PERSON`, `IBAN`).
 	 *
 	 * @return string One of the `CATEGORY_*` constants on this class.
+	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md
 	 */
 	public static function getCategoryForType(string $type): string {
-		return match ($type) {
-			self::ENTITY_TYPE_PERSON,
-			self::ENTITY_TYPE_EMAIL,
-			self::ENTITY_TYPE_PHONE,
-			self::ENTITY_TYPE_ADDRESS,
-			self::ENTITY_TYPE_LICENSE_PLATE => self::CATEGORY_PERSONAL_DATA,
-			self::ENTITY_TYPE_IBAN, self::ENTITY_TYPE_SSN => self::CATEGORY_SENSITIVE_PII,
-			self::ENTITY_TYPE_ORGANIZATION => self::CATEGORY_BUSINESS_DATA,
-			self::ENTITY_TYPE_LOCATION => self::CATEGORY_CONTEXTUAL_DATA,
-			self::ENTITY_TYPE_DATE => self::CATEGORY_TEMPORAL_DATA,
-			default => self::CATEGORY_CONTEXTUAL_DATA
-		};
+		return EntityCategory::forType(type: $type);
 	}//end getCategoryForType()
 
 	/**

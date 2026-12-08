@@ -18,7 +18,7 @@ This runs `phpcs + phpmd + phpstan + psalm + test:all` in sequence. The equivale
 |---|---|
 | PHPCS | ✅ 0 errors — gate clean |
 | PHPMD | ⚠️ 52 violations — tracked in `openspec/changes/openregister-legacy-quality-cleanup/` |
-| PHPStan | ⚠️ 1,371 baseline entries — tracked in `phpstan-baseline.neon` |
+| PHPStan | ✅ No general baseline (burned down from 1,371 entries); only `phpstan-baseline-nc34-ocp.neon` / `phpstan-baseline-nc35-ocp.neon` for OCP-version findings |
 | Psalm | ✅ baseline managed |
 | PHPUnit | ✅ passing |
 

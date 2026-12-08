@@ -1386,6 +1386,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 
 	/**
 	 * The fields the new state sets to a value the old state did not hold.
+	 * A null over an absent or null field is no change.
 	 *
 	 * @param array $oldArray The serialised old state.
 	 * @param array $newArray The serialised new state.
@@ -1397,7 +1398,9 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 	private static function setFields(array $oldArray, array $newArray): array {
 		$changed = [];
 		foreach ($newArray as $key => $value) {
-			if ((isset($oldArray[$key]) === false) || ($oldArray[$key] !== $value)) {
+			// Absent and null are the same empty value: a save that writes
+			// null over an unset key, or null over null, changes nothing.
+			if (($oldArray[$key] ?? null) !== $value) {
 				$changed[$key] = ['old' => ($oldArray[$key] ?? null), 'new' => $value];
 			}
 		}
@@ -1418,7 +1421,8 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 	private function removedFields(array $oldArray, array $newArray): array {
 		$removed = [];
 		foreach ($oldArray as $key => $value) {
-			if (isset($newArray[$key]) === false) {
+			// A field that was already null is not removed by leaving it out.
+			if ($value !== null && isset($newArray[$key]) === false) {
 				$removed[$key] = ['old' => $value, 'new' => null];
 			}
 		}
@@ -2574,7 +2578,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 	 * @psalm-return array{total: int, size: int}
 	 */
 	public function statisticsTotals(AuditStatisticsScope $scope): array {
-		return $this->statistics()->totals(scope: $scope);
+		return $this->trailStatistics()->totals(scope: $scope);
 	}//end statisticsTotals()
 
 	/**
@@ -2725,8 +2729,26 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 	 * @psalm-return array{objects: list<array{count: int, id: mixed, name: string}>}
 	 */
 	public function mostActiveObjects(AuditStatisticsScope $scope): array {
-		return $this->statistics()->mostActiveObjects(scope: $scope);
+		return $this->trailStatistics()->mostActiveObjects(scope: $scope);
 	}//end mostActiveObjects()
+
+	/**
+	 * The statistics of the audit trail in one answer, keyed by the method that reads each part.
+	 *
+	 * @param AuditStatisticsScope $scope The register, schema, window and limit, passed to each part unchanged.
+	 *
+	 * @return array{totals: array, actionChart: array, actionDistribution: array, mostActiveObjects: array}
+	 *
+	 * @spec openspec/specs/enhanced-audit-trail/spec.md
+	 */
+	public function statistics(AuditStatisticsScope $scope): array {
+		return [
+			'totals'             => $this->statisticsTotals(scope: $scope),
+			'actionChart'        => $this->actionChartData(scope: $scope),
+			'actionDistribution' => $this->actionDistribution(scope: $scope),
+			'mostActiveObjects'  => $this->mostActiveObjects(scope: $scope),
+		];
+	}//end statistics()
 
 	/**
 	 * Purge expired audit rows, leaving a verifiable chain tombstone.
@@ -3103,7 +3125,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 	 * @spec openspec/specs/built-in-dashboards/spec.md#requirement-dashboardservice-must-assemble-or-canned-statistics-and-chart-payloads-with-fail-soft-semantics
 	 */
 	public function statisticsTotalsPerPair(array $registerIds): array {
-		return $this->statistics()->totalsPerPair(registerIds: $registerIds);
+		return $this->trailStatistics()->totalsPerPair(registerIds: $registerIds);
 	}//end statisticsTotalsPerPair()
 
 	/**
@@ -3114,7 +3136,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 	 * @spec openspec/changes/archive/2026-11-30-dashboard-audit-totals-one-read/tasks.md#task-1
 	 */
 	public function statisticsTotalsOfEveryPair(): ?array {
-		return $this->statistics()->totalsOfEveryPair();
+		return $this->trailStatistics()->totalsOfEveryPair();
 	}//end statisticsTotalsOfEveryPair()
 
 	/**
@@ -3128,7 +3150,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 	 * @return array<int, array{total: int, size: int}> Map of schemaId => statistics array
 	 */
 	public function getStatisticsGroupedBySchema(array $schemaIds): array {
-		return $this->statistics()->totalsPerSchema(schemaIds: $schemaIds);
+		return $this->trailStatistics()->totalsPerSchema(schemaIds: $schemaIds);
 	}//end getStatisticsGroupedBySchema()
 
 	/**
@@ -4004,9 +4026,9 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 	 *
 	 * @return AuditTrailStatistics
 	 */
-	private function statistics(): AuditTrailStatistics {
+	private function trailStatistics(): AuditTrailStatistics {
 		return new AuditTrailStatistics(db: $this->db, tableName: $this->getTableName());
-	}//end statistics()
+	}//end trailStatistics()
 
 	/**
 	 * The reads that count audit actions.

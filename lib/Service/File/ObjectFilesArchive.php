@@ -45,17 +45,19 @@ final class ObjectFilesArchive implements ObjectFilesArchiveInterface {
 	}//end __construct()
 
 	/**
-	 * Build a temporary ZIP of every file in the object's folder.
+	 * Build a temporary ZIP of the object's files.
 	 *
-	 * @param ObjectEntity $object  The object whose files are archived.
-	 * @param string|null  $zipName The requested file name, or null for the default.
+	 * @param ObjectEntity $object        The object whose files are archived.
+	 * @param string|null  $zipName       The requested file name, or null for the default.
+	 * @param bool         $publishedOnly Only the object's published (shared) files (default); false
+	 *                                    for a signed-in reader of the object, as in the file listing.
 	 *
 	 * @return array The temporary file's path, name, MIME type and size.
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
-	public function createZip(ObjectEntity $object, ?string $zipName): array {
-		return $this->files->createObjectFilesZip(object: $object, zipName: $zipName);
+	public function createZip(ObjectEntity $object, ?string $zipName, bool $publishedOnly = true): array {
+		return $this->files->createObjectFilesZip(object: $object, zipName: $zipName, publishedOnly: $publishedOnly);
 	}//end createZip()
 
 	/**

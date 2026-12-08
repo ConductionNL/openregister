@@ -92,13 +92,16 @@ final class JourneyRepeatingCommit {
 	/**
 	 * Whether any of the step's writes repeats over a list answer.
 	 *
+	 * An instance method: the journey run asks the committer it holds.
+	 *
 	 * @param list<array<string, mixed>> $writes The step's writes.
 	 *
 	 * @return bool True when one carries a non-empty `forEach`.
 	 *
 	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-journey-write-may-repeat-per-list-item-each-item-to-its-own-target-req-fjr-009
+	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md
 	 */
-	public static function anyRepeats(array $writes): bool {
+	public function anyRepeats(array $writes): bool {
 		foreach ($writes as $write) {
 			if (self::repeats(write: $write) === true) {
 				return true;

@@ -12,6 +12,7 @@ namespace OCA\OpenRegister\Tests\Unit\Search\Service\GraphQL;
 use GraphQL\Type\Definition\CustomScalarType;
 use GraphQL\Type\Definition\Type;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Db\Schema\PropertyAuthorization;
 use OCA\OpenRegister\Search\Service\GraphQL\SchemaGenerator\GraphQLNames;
 use OCA\OpenRegister\Search\Service\GraphQL\SchemaGenerator\TypeMapperHandler;
 use OCA\OpenRegister\Service\PropertyRbacHandler;
@@ -40,6 +41,9 @@ final class TypeMapperHandlerDirectTest extends TestCase {
 		$names->method('toTypeName')->willReturnArgument(0);
 		$rbac = $this->createMock(PropertyRbacHandler::class);
 		$rbac->method('isAdmin')->willReturn($admin);
+		$rbac->method('propertyAuthorizations')->willReturnCallback(
+			static fn (Schema $schema): array => (new PropertyAuthorization())->all(properties: $schema->getProperties())
+		);
 		return new TypeMapperHandler($scalars ?: self::scalars(), static fn () => null, $names, $rbac);
 	}//end handler()
 
@@ -121,4 +125,15 @@ final class TypeMapperHandlerDirectTest extends TestCase {
 		]);
 		$this->assertSame([], $this->handler(true)->getPropertyAuthDescriptions($schema));
 	}//end testAPropertyWhoseRulesNameNoGroupIsNotDescribed()
+
+	public function testTheDescriptionsReadTheBlocksCoreHandsOver(): void {
+		$names = $this->createMock(GraphQLNames::class);
+		$rbac = $this->createMock(PropertyRbacHandler::class);
+		$rbac->method('isAdmin')->willReturn(true);
+		$schema = self::schema(1, 'case', ['bsn' => ['type' => 'string']]);
+		$rbac->expects($this->once())->method('propertyAuthorizations')->with($schema)->willReturn(['bsn' => ['read' => ['privacy']]]);
+		$handler = new TypeMapperHandler(self::scalars(), static fn () => null, $names, $rbac);
+
+		$this->assertSame(['bsn' => 'Requires group: privacy'], $handler->getPropertyAuthDescriptions($schema));
+	}//end testTheDescriptionsReadTheBlocksCoreHandsOver()
 }//end class

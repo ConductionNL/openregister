@@ -1,8 +1,8 @@
+import { showError, showInfo, showSuccess } from '@nextcloud/dialogs'
 import SearchTrailIndex from './SearchTrailIndex.vue'
-import { searchTrailStore } from '../../store/store.js'
-
 // Bulk delete and cleanup: what is confirmed, what is sent, what the user is told.
-
+import { searchTrailStore } from '../../store/store.js'
+jest.mock('@nextcloud/dialogs', () => ({ showError: jest.fn(), showInfo: jest.fn(), showSuccess: jest.fn() }))
 jest.mock('vue-material-design-icons/TrashCanOutline.vue', () => ({
 	__esModule: true,
 	default: { render: () => null },
@@ -74,10 +74,9 @@ describe('SearchTrailIndex bulk delete and cleanup', () => {
 		jest.spyOn(console, 'error').mockImplementation((...args) =>
 			log.push(['console.error', args[0], String(args[1])]),
 		)
-		global.OC = {
-			Notification: {
-				showTemporary: (...args) => log.push(['notify', ...args]),
-			},
+		// Toasts come from @nextcloud/dialogs; logged as before, with their kind.
+		for (const [fn, type] of [[showError, 'error'], [showInfo, 'info'], [showSuccess, 'success']]) {
+			fn.mockImplementation((message) => log.push(['notify', message, { type }]))
 		}
 	})
 

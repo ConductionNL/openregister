@@ -138,7 +138,7 @@ import { navigationStore, organisationStore } from '../../store/store.js'
 								:label="
 									t(
 										'openregister',
-										'API Request Quota (requests/day)',
+										'API request quota (requests/day)',
 									)
 								"
 								type="number"

@@ -45,7 +45,7 @@ use Psr\Log\LoggerInterface;
  * loss visible, which is the whole difference between a schema that needs a
  * property added and a field that quietly evaporates.
  *
- * @spec openspec/changes/or-silent-field-loss/specs/silent-field-loss/spec.md
+ * @spec openspec/specs/silent-field-loss/spec.md
  */
 final class MagicDroppedProperties {
 	/**
@@ -67,7 +67,7 @@ final class MagicDroppedProperties {
 	 *
 	 * @param LoggerInterface $logger Receives the warning.
 	 *
-	 * @spec openspec/changes/or-silent-field-loss/specs/silent-field-loss/spec.md
+	 * @spec openspec/specs/silent-field-loss/spec.md
 	 */
 	public function __construct(private readonly LoggerInterface $logger) {
 	}//end __construct()
@@ -86,7 +86,7 @@ final class MagicDroppedProperties {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/or-silent-field-loss/specs/silent-field-loss/spec.md
+	 * @spec openspec/specs/silent-field-loss/spec.md
 	 */
 	public function report(array $data, Schema $schema): void {
 		$schemaKey = (string)($schema->getId() ?? $schema->getSlug() ?? '');

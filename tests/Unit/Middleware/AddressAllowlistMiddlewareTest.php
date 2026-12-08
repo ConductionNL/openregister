@@ -159,6 +159,64 @@ class AddressAllowlistMiddlewareTest extends TestCase {
 	}
 
 	/**
+	 * A method that cannot be reflected is read as administrator-only: the stricter reading.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreflectableMethodStaysOnTheAdministrationSurface(): void {
+		$this->middleware(address: '192.0.2.5', path: '/apps/openregister/settings')
+			->beforeController($this->controller(), 'noSuchMethod');
+
+		self::assertSame(['admin@192.0.2.5'], $this->asked);
+	}
+
+	/**
+	 * The container's concrete reflector is pointed at the dispatched method before its annotations are read.
+	 *
+	 * @return void
+	 */
+	public function testTheConcreteReflectorReadsTheDispatchedMethod(): void {
+		$controller = $this->controller();
+		// The concrete reflector's reflect() is not on the interface; a double that has it stands in.
+		$reflector = new class implements \OCP\AppFramework\Utility\IControllerMethodReflector {
+			/** @var array<int, array{0: object, 1: string}> */
+			public array $reflected = [];
+
+			public function reflect(object $object, string $method): void {
+				$this->reflected[] = [$object, $method];
+			}
+
+			public function getType(string $parameter) {
+				return null;
+			}
+
+			public function getParameters(): array {
+				return [];
+			}
+
+			public function hasAnnotation(string $name): bool {
+				return false;
+			}
+
+			public function hasAnnotationOrAttribute(?string $annotationName, string $attributeClass): bool {
+				return false;
+			}
+		};
+		$request = $this->createMock(IRequest::class);
+		$request->method('getRemoteAddress')->willReturn('192.0.2.5');
+		$request->method('getPathInfo')->willReturn('/apps/openregister/settings');
+		$policy = $this->createMock(AddressAllowlistsInterface::class);
+		$policy->expects($this->never())->method('allowsAddress');
+
+		(new AddressAllowlistMiddleware(
+			new InboundCall($request, $this->createMock(IUserSession::class), $reflector, $this->createMock(LoggerInterface::class)),
+			$policy
+		))->beforeController($controller, 'forUsers');
+
+		self::assertSame([[$controller, 'forUsers']], $reflector->reflected);
+	}
+
+	/**
 	 * An administrator-only page outside the API reaches the administration surface only.
 	 *
 	 * @return void

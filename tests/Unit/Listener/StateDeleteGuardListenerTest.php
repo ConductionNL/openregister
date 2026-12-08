@@ -194,6 +194,26 @@ final class StateDeleteGuardListenerTest extends TestCase {
 		$this->assertFalse($event->isPropagationStopped());
 	}
 
+	public function testAnObjectWithoutASchemaIsLeftToTheOtherGuards(): void {
+		$this->schemaMapper->expects($this->never())->method('find');
+		$object = new ObjectEntity();
+		$object->setUuid('obj-2');
+		$object->setObject(['status' => 'signed']);
+
+		$event = new ObjectDeletingEvent(object: $object);
+		$this->listener->handle($event);
+
+		$this->assertFalse($event->isPropagationStopped());
+	}
+
+	public function testAnObjectWithoutAStateIsNotRefused(): void {
+		$schema = $this->schemaWithStates(['signed' => ['refusesDelete' => true]]);
+
+		foreach ([[], ['status' => ''], ['status' => ['signed']]] as $data) {
+			$this->assertNull(StateDeleteGuardListener::refusingBlock($schema, $data), json_encode($data));
+		}
+	}
+
 	public function testAnotherEventIsIgnored(): void {
 		$this->schemaMapper->expects($this->never())->method('find');
 

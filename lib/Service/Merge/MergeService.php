@@ -38,6 +38,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Merge;
 
+use OCA\OpenRegister\Db\Schema\PropertyAuthorization;
 use DateInterval;
 use DateTimeImmutable;
 use Exception;
@@ -1142,27 +1143,17 @@ class MergeService implements ObjectMergerInterface {
 	 * normalise the untouched date fields or the save fails. Recurses into
 	 * nested arrays; leaves all non-date strings untouched.
 	 *
+	 * Delegates to {@see RoundTripDates::normalise()}.
+	 *
 	 * @param array<string, mixed> $data Object payload.
 	 *
 	 * @return array<string, mixed> Payload with space-format dates converted to ISO.
 	 *
 	 * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#3.2
+	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md
 	 */
 	public static function normaliseRoundTripDates(array $data): array {
-		foreach ($data as $key => $value) {
-			if (is_array($value) === true) {
-				$data[$key] = self::normaliseRoundTripDates(data: $value);
-				continue;
-			}
-
-			if (is_string($value) === true
-				&& preg_match('/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/D', $value) === 1
-			) {
-				$data[$key] = str_replace(' ', 'T', $value) . '+00:00';
-			}
-		}
-
-		return $data;
+		return RoundTripDates::normalise(data: $data);
 	}//end normaliseRoundTripDates()
 
 	/**
@@ -1406,7 +1397,7 @@ class MergeService implements ObjectMergerInterface {
 	 */
 	private function guardFullyReadable(MergePair $pair): void {
 		$schema = $pair->schema;
-		if ($schema === null || $schema->hasPropertyAuthorization() === false) {
+		if ($schema === null || (new PropertyAuthorization())->hasAny(properties: $schema->getProperties()) === false) {
 			return;
 		}
 

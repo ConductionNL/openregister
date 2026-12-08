@@ -645,24 +645,17 @@ class FileSettingsHandler implements
 	 * A retention as stored: an ISO 8601 duration that reads, else `keep`,
 	 * so a value that cannot be read never deletes anything.
 	 *
+	 * Delegates to {@see AnonymisationSettingsNormaliser::normaliseRetention()}.
+	 *
 	 * @param mixed $value The submitted or stored value.
 	 *
 	 * @return string `keep` or the duration.
 	 *
 	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-the-unredacted-originals-custody-is-stated-and-its-deletion-scheduled-req-rrs-005
+	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md
 	 */
 	public static function normaliseRetention(mixed $value): string {
-		if (is_string($value) === false || preg_match('/^P(?!$)(\d+Y)?(\d+M)?(\d+W)?(\d+D)?(T(?=\d)(\d+H)?(\d+M)?(\d+S)?)?$/', $value) !== 1) {
-			return self::ORIGINAL_RETENTION_KEEP;
-		}
-
-		try {
-			new DateInterval($value);
-		} catch (Throwable $unreadable) {
-			return self::ORIGINAL_RETENTION_KEEP;
-		}
-
-		return $value;
+		return AnonymisationSettingsNormaliser::normaliseRetention(value: $value);
 	}//end normaliseRetention()
 
 	/**
@@ -763,7 +756,7 @@ class FileSettingsHandler implements
 	 * @throws PersonRegisterPurposeMissingException   When a persons register is named without a purpose.
 	 *
 	 * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-the-confidence-threshold-is-an-organisation-setting-req-adi-007
-	 * @spec openspec/changes/anonymisation-placeholder-id-scope/specs/entity-relation-grondslagen/spec.md#requirement-a-detection-may-be-masked-in-part-with-the-form-set-per-entity-type-req-pis-010
+	 * @spec openspec/specs/entity-relation-grondslagen/spec.md#requirement-a-detection-may-be-masked-in-part-with-the-form-set-per-entity-type-req-pis-010
 	 */
 	private function submittedAnonymisation(array $fileData): array {
 		$submitted = ($fileData[self::ANONYMISATION_KEY] ?? null);
@@ -818,7 +811,7 @@ class FileSettingsHandler implements
 	 *
 	 * @return array<string, array{form: string, n?: int}> Entity type to form; empty when none is set.
 	 *
-	 * @spec openspec/changes/anonymisation-placeholder-id-scope/specs/entity-relation-grondslagen/spec.md#requirement-a-detection-may-be-masked-in-part-with-the-form-set-per-entity-type-req-pis-010
+	 * @spec openspec/specs/entity-relation-grondslagen/spec.md#requirement-a-detection-may-be-masked-in-part-with-the-form-set-per-entity-type-req-pis-010
 	 */
 	public function maskForms(): array {
 		$settings = json_decode($this->appConfig->getValueString(AppIdentity::APP_ID, 'fileManagement', ''), true);

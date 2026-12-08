@@ -737,10 +737,6 @@ class ShareLinkService implements ShareLinkServiceInterface {
 			return false;
 		}
 
-		if ($node === null) {
-			return false;
-		}
-
 		$nodeId = (int)$node->getId();
 		return $this->firstNodeWithId(nodes: $folder->getDirectoryListing(), nodeId: $nodeId) !== null;
 	}//end shareIsInFolder()

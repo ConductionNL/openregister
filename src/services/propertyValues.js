@@ -50,7 +50,9 @@ export function defaultValueFor(property) {
  * @spec exclude client-side date validation helper
  */
 export function isValidDate(value) {
-	if (!value) return false
+	// `new Date(true)` is a valid date (1 ms after the epoch): a yes or no
+	// value is never a date.
+	if (!value || typeof value === 'boolean') return false
 	const date = new Date(value)
 	return date instanceof Date && !isNaN(date)
 }

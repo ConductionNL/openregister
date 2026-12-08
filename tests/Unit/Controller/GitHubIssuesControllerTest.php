@@ -70,6 +70,8 @@ use ReflectionMethod;
  * @uses \OCA\OpenRegister\Controller\Support\GitHubIssueListing
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\GitHubIssueSelection
  * @uses \OCA\OpenRegister\Service\Configuration\DistinctKeyBudget
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Value\GitHubIssueSubmission
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Value\GitHubIssueText
  *
  * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-11
  */

@@ -36,6 +36,7 @@ use ZipArchive;
  *
  * @covers \OCA\OpenRegister\Files\Service\File\Sanitizer\PptxSanitizer
  * @covers \OCA\OpenRegister\Files\Service\File\Sanitizer\OoxmlPackage
+ * @covers \OCA\OpenRegister\Files\Service\File\Sanitizer\OoxmlPackageReader
  * @covers \OCA\OpenRegister\Files\Service\File\Sanitizer\OoxmlCommonParts
  * @covers \OCA\OpenRegister\Files\Service\File\SanitizationHiddenCounts
  * @uses   \OCA\OpenRegister\Files\Service\File\Sanitizer\OfficePartSurgery

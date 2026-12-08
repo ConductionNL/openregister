@@ -47,6 +47,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service;
 
+use OCA\OpenRegister\Db\Schema\PropertyAuthorization;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use Psr\Log\LoggerInterface;
@@ -378,7 +379,7 @@ class CrossRegisterExistenceService {
 				'declared' => array_keys($found->getProperties()),
 				'withheld' => array_merge(
 					$found->getWriteOnlyProperties(),
-					array_keys($found->getPropertiesWithAuthorization())
+					array_keys((new PropertyAuthorization())->all(properties: $found->getProperties()))
 				),
 			];
 		} catch (Throwable $e) {

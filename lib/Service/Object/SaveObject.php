@@ -29,6 +29,7 @@
 
 namespace OCA\OpenRegister\Service\Object;
 
+use OCA\OpenRegister\Db\Schema\PropertyAuthorization;
 use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Service\ObjectSource\SourcedTable;
 use OCA\OpenRegister\Service\ObjectSource\WritableObjectSourceProvider;
@@ -2105,6 +2106,7 @@ class SaveObject implements SaveObjectInterface {
 		$call->flags->unowned = $options->actor->unowned;
 		$call->flags->dedupOverride = $options->policy->dedupOverride;
 		$call->flags->owner = $options->actor->owner;
+		$call->flags->organisation = $options->actor->organisation;
 		$this->takeDedupOverrideFromBody(call: $call);
 		$this->readClientCauseAttempt(call: $call);
 
@@ -2575,7 +2577,7 @@ class SaveObject implements SaveObjectInterface {
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
 	private function guardPropertyAuthorization(ObjectSaveCall $call): void {
-		if ($call->flags->rbac === true && $call->schema->hasPropertyAuthorization() === true) {
+		if ($call->flags->rbac === true && (new PropertyAuthorization())->hasAny(properties: $call->schema->getProperties()) === true) {
 			$this->refuseUnauthorizedProperties(call: $call);
 		}
 	}//end guardPropertyAuthorization()
@@ -3610,7 +3612,7 @@ class SaveObject implements SaveObjectInterface {
 		$savedEntity = $this->storeCreatedFileProperties(call: $call, savedEntity: $savedEntity);
 		\OCA\OpenRegister\Service\WritePhaseProbe::mark('sv:FILEPROPS');
 
-		$this->auditCreation(call: $call, savedEntity: $savedEntity);
+		$this->auditCreation(call: $call, savedEntity: $savedEntity, writeAction: $mapperWriteAction);
 
 		// Bidirectional relations. Skipped in silent mode (cascaded sub-objects):
 		// the parent handles the relationship, and cascadeSingleObject already set
@@ -3724,6 +3726,8 @@ class SaveObject implements SaveObjectInterface {
 	 *
 	 * @param ObjectSaveCall $call        The save call.
 	 * @param ObjectEntity   $savedEntity The saved object.
+	 * @param string         $writeAction The mapper's verdict captured right after this row's insert,
+	 *                                    before file properties wrote other rows.
 	 *
 	 * @return void
 	 *
@@ -3731,13 +3735,13 @@ class SaveObject implements SaveObjectInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) WritePhaseProbe is a process-wide diagnostics probe, a no-op unless armed.
 	 */
-	private function auditCreation(ObjectSaveCall $call, ObjectEntity $savedEntity): void {
+	private function auditCreation(ObjectSaveCall $call, ObjectEntity $savedEntity, string $writeAction): void {
 		if ($this->writesAuditRow(silent: $call->flags->silent) === false) {
 			return;
 		}
 
 		$action = null;
-		if ($this->unifiedObjectMapper->getLastWriteAction() === 'update') {
+		if ($writeAction === 'update') {
 			$action = 'update';
 		}
 
@@ -3756,8 +3760,8 @@ class SaveObject implements SaveObjectInterface {
 	 * @param ObjectPayload $payload The object data and the @self metadata.
 	 * @param ObjectSaveFlags $flags The save flags: the explicit acting user for `@self.folder` access
 	 *                               checks (forwarded to setSelfMetadata), whether to stamp the system
-	 *                               identity even when a session exists, and an explicit owner, such
-	 *                               as a draft's scope value (decision 195).
+	 *                               identity even when a session exists, an explicit owner, such
+	 *                               as a draft's scope value (decision 195), and a trusted organisation.
 	 *
 	 * @return ObjectEntity The prepared object entity.
 	 *
@@ -3857,10 +3861,8 @@ class SaveObject implements SaveObjectInterface {
 		// value when the caller was admin or a verified member of that organisation (SB1 fix).
 		// If setOrganisation() was NOT called there (non-member caller, or no @self.organisation
 		// provided at all), stamp the caller's active organisation here as the authoritative value.
-		if ($objectEntity->getOrganisation() === null || $objectEntity->getOrganisation() === '') {
-			$organisationUuid = $this->tenancy->organisationService->getOrganisationForNewEntity();
-			$objectEntity->setOrganisation($organisationUuid);
-		}
+		// An organisation from trusted server code (SaveActor::$organisation) wins over all of it.
+		$this->applyNewObjectOrganisation(objectEntity: $objectEntity, trusted: $flags->organisation);
 
 		// Update object relations.
 		try {
@@ -3873,6 +3875,34 @@ class SaveObject implements SaveObjectInterface {
 
 		return $objectEntity;
 	}//end prepareObjectForCreation()
+
+	/**
+	 * Stamp the organisation of a new object.
+	 *
+	 * An organisation from trusted server code wins: a federation share pins
+	 * the share's organisation, and its token request has no user, so
+	 * setSelfMetadata() rightly drops a `@self.organisation` it cannot verify.
+	 * Otherwise an organisation already set (an accepted `@self.organisation`
+	 * or the schema's organisation property) stays, and an object with none
+	 * gets the caller's active (or the default) organisation.
+	 *
+	 * @param ObjectEntity $objectEntity The new object.
+	 * @param string|null  $trusted      The organisation from trusted server code, or null.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/federation-scope-enforcement/spec.md
+	 */
+	private function applyNewObjectOrganisation(ObjectEntity $objectEntity, ?string $trusted): void {
+		if ($trusted !== null && $trusted !== '') {
+			$objectEntity->setOrganisation($trusted);
+			return;
+		}
+
+		if ($objectEntity->getOrganisation() === null || $objectEntity->getOrganisation() === '') {
+			$objectEntity->setOrganisation($this->tenancy->organisationService->getOrganisationForNewEntity());
+		}
+	}//end applyNewObjectOrganisation()
 
 	/**
 	 * Attribute owner on a freshly created object entity.

@@ -61,6 +61,8 @@ class AutomationRecordWriter implements NotificationRunRecorderInterface {
 	/**
 	 * A new record of a kind for an object, not yet written.
 	 *
+	 * Delegates to {@see AutomationRecordDraft::of()}.
+	 *
 	 * @param string            $kind   The record kind.
 	 * @param mixed             $key    The declaration's key (anything but text counts as none).
 	 * @param string            $name   The notification slug or the action name.
@@ -69,19 +71,10 @@ class AutomationRecordWriter implements NotificationRunRecorderInterface {
 	 * @return AutomationRecord The record.
 	 *
 	 * @spec openspec/changes/automation-run-records/design.md
+	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md
 	 */
 	public static function draft(string $kind, mixed $key, string $name, ?ObjectEntity $object): AutomationRecord {
-		$record = new AutomationRecord();
-		$record->setKind($kind);
-		$record->setAutomationKey(self::keyOf(key: $key));
-		$record->setName($name);
-		if ($object !== null) {
-			$record->setSchemaId(self::idOf(value: $object->getSchema()));
-			$record->setRegisterId(self::idOf(value: $object->getRegister()));
-			$record->setObjectUuid(self::idOf(value: $object->getUuid()));
-		}
-
-		return $record;
+		return AutomationRecordDraft::of(kind: $kind, key: $key, name: $name, object: $object);
 	}//end draft()
 
 	/**
@@ -131,34 +124,4 @@ class AutomationRecordWriter implements NotificationRunRecorderInterface {
 		$record->setChannels($run->channels);
 		$this->write(record: $record);
 	}//end recordNotificationRun()
-
-	/**
-	 * A declaration's key as stored: text, trimmed, at most 191 characters.
-	 *
-	 * @param mixed $key The declared key.
-	 *
-	 * @return string The key, '' when none.
-	 */
-	private static function keyOf(mixed $key): string {
-		if (is_string($key) === false) {
-			return '';
-		}
-
-		return mb_substr(trim($key), 0, 191);
-	}//end keyOf()
-
-	/**
-	 * An id as stored, or null when empty.
-	 *
-	 * @param mixed $value The id.
-	 *
-	 * @return string|null The id.
-	 */
-	private static function idOf(mixed $value): ?string {
-		if ($value === null || $value === '' || is_scalar($value) === false) {
-			return null;
-		}
-
-		return (string)$value;
-	}//end idOf()
 }//end class

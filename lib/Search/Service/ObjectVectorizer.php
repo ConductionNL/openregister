@@ -97,7 +97,8 @@ final class ObjectVectorizer implements ObjectVectorizerInterface {
 			],
 			_rbac: false,
 			_multitenancy: false,
-			options: new SearchOptions(views: $views, viewScopeRequired: true)
+			// The view guard binds only when views are named: null is every object.
+			options: new SearchOptions(views: $views, viewScopeRequired: empty($views) === false)
 		);
 
 		if (is_int($count) === true) {

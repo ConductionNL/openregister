@@ -31,6 +31,7 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -198,6 +199,66 @@ class ShellBootReadsTest extends TestCase {
 		);
 	}
 
+	/**
+	 * Store the roadmap opt-out as the app config holds it.
+	 *
+	 * @param string|\Throwable $stored The stored value, or what the read throws.
+	 */
+	private function roadmapFlag(string|\Throwable $stored): void {
+		$stub = $this->config->method('getAppValue')
+			->with('openregister', 'features_roadmap_enabled', '1');
+		if ($stored instanceof \Throwable) {
+			$stub->willThrowException($stored);
+		} else {
+			$stub->willReturn($stored);
+		}
+	}
+
+	/**
+	 * @return array<string, array{0: string, 1: bool}>
+	 */
+	public static function roadmapFlagValues(): array {
+		return [
+			'absent reads as the default' => ['1', false],
+			'off as occ stores a boolean' => ['0', true],
+			'off as the OCS config API stores it' => ['false', true],
+			'on spelled out' => ['true', false],
+			'on in capitals' => ['YES', false],
+			'an unknown word is off, as getValueBool reads it' => ['maybe', true],
+		];
+	}
+
+	#[DataProvider('roadmapFlagValues')]
+	public function testTheRoadmapOptOutIsCarriedAsGetValueBoolWouldReadIt(string $stored, bool $disabled): void {
+		$this->signIn('pieter', false);
+		$this->storedPreferences([]);
+		$this->roadmapFlag($stored);
+
+		$this->reads()->provide();
+
+		$this->assertSame($disabled, $this->provided['features_roadmap_disabled']);
+	}
+
+	public function testAFailedRoadmapReadIsLeftOutAndTheOtherReadsStay(): void {
+		$this->signIn('pieter', false);
+		$this->storedPreferences([]);
+		$this->roadmapFlag(new \RuntimeException('config down'));
+
+		$this->reads()->provide();
+
+		$this->assertArrayNotHasKey('features_roadmap_disabled', $this->provided);
+		$this->assertArrayHasKey('walkthrough_preferences', $this->provided);
+	}
+
+	public function testAGuestPageDoesNotReadTheRoadmapFlag(): void {
+		$this->userSession->method('getUser')->willReturn(null);
+		$this->config->expects($this->never())->method('getAppValue');
+
+		$this->reads()->provide();
+
+		$this->assertSame([], $this->provided);
+	}
+
 	public function testAUserPageCarriesWhatGetOrganisationsWouldAnswer(): void {
 		$this->signIn('pieter', false);
 		$this->storedPreferences([]);
@@ -243,7 +304,7 @@ class ShellBootReadsTest extends TestCase {
 		$response = (new UiController('openregister', $this->createMock(IRequest::class), $this->reads()))->registers();
 
 		$this->assertSame('index', $response->getTemplateName());
-		$this->assertSame(['walkthrough_preferences', 'user_preferences', 'setup_status'], array_keys($this->provided));
+		$this->assertSame(['walkthrough_preferences', 'user_preferences', 'features_roadmap_disabled', 'setup_status'], array_keys($this->provided));
 	}
 
 	public function testTheSpaRenderWithoutReadsStillRenders(): void {
@@ -265,6 +326,6 @@ class ShellBootReadsTest extends TestCase {
 		$response = (new DashboardController($this->createMock(IRequest::class), $services))->page();
 
 		$this->assertSame('index', $response->getTemplateName());
-		$this->assertSame(['walkthrough_preferences', 'user_preferences'], array_keys($this->provided));
+		$this->assertSame(['walkthrough_preferences', 'user_preferences', 'features_roadmap_disabled'], array_keys($this->provided));
 	}
 }

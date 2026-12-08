@@ -124,7 +124,7 @@ class SurveyInvitations {
 
 		$now = $this->clock->now();
 		$expiry = self::expiryOf(expiresAt: $request->expiresAt, now: $now);
-		$within = SurveyRecords::placeIn(register: $request->register);
+		$within = SurveyPlace::inRegister(register: $request->register);
 		$table = $this->invitationTable(within: $within, surveyUuid: $request->survey);
 
 		$data = [
