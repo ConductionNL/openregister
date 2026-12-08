@@ -1277,7 +1277,7 @@
         }
     },
     "archival unknown key": {
-        "thrown": "Exception: x-openregister-archival: x-openregister-archival.retention contains unknown key \"0\". Allowed: default, rules. x-openregister-archival.retention.default is required (ISO-8601 duration, e.g. \"P30D\").",
+        "thrown": "Exception: x-openregister-archival: x-openregister-archival.retention contains unknown key \"0\". Allowed: default, rules, dateProperty. x-openregister-archival.retention.default is required (ISO-8601 duration, e.g. \"P30D\").",
         "logs": [
             [
                 "warning",
