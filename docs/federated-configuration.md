@@ -91,6 +91,20 @@ Share this instance's public key (`GET /api/federated-config/public-key`) with
 organisations that want to trust the configuration you publish. The settings section
 shows it with a copy button.
 
+The trust write and the install are protected against cross-site requests. An
+API client, Basic auth and app passwords included, must send the
+`OCS-APIRequest: true` header, or Nextcloud answers 412:
+
+```bash
+curl -u admin:app-password -X PUT \
+  -H 'OCS-APIRequest: true' -H 'Content-Type: application/json' \
+  -d '{"field": "sourceAllowlist", "value": "ConductionNL"}' \
+  https://cloud.example.org/index.php/apps/openregister/api/federated-config/trust
+```
+
+The same header applies to `POST /api/federated-config/install`. Scripts written
+for an earlier version without it stop working on upgrade.
+
 For a step-by-step walkthrough for users, see
 [Share a configuration](tutorials/user/09-share-a-configuration.md).
 
