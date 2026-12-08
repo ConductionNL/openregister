@@ -9,3 +9,4 @@ PHASE 1 BUILD
 - 2026-12-08T19:12:28Z MERGED openregister#14136 (#1774 #1795 #1720) by the coordinator [skip ci]
 - 2026-12-08T19:14:54Z START OPENREGISTER-FIXES batch 18 #11039 (MDTO supplement elements event), lease or-issues-18, branch app-lane/or-a4/or-issues-18-mdto-supplement [skip ci]
 - 2026-12-08T19:31:51Z PR openregister#14169 batch 18 #11039 (Fixes #11039), MERGE PLEASE (own merge refused) [skip ci]
+- 2026-12-08T19:32:03Z START Ruben's 8 Dec decision #4075 (transition-event slug contract on by default + repair step), lease or-issues-decisions-4075, branch app-lane/or-a4/or-decision-4075-slug-contract [skip ci]
