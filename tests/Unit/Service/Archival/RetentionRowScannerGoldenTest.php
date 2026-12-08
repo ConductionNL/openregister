@@ -59,6 +59,9 @@ class RetentionRowScannerGoldenTest extends TestCase {
 	 */
 	private array $preloaded = [];
 
+	/** @var bool Whether the schema bulk read throws. */
+	private bool $preloadFails = false;
+
 	/**
 	 * Table names the retention probe reports as holding a row; null: every table.
 	 *
@@ -120,6 +123,9 @@ class RetentionRowScannerGoldenTest extends TestCase {
 		$schemaMapper = $this->createMock(SchemaMapperInterface::class);
 		$schemaMapper->method('preloadFiltered')->willReturnCallback(function (array $ids): void {
 			$this->preloaded[] = $ids;
+			if ($this->preloadFails === true) {
+				throw new Exception('bulk read down');
+			}
 		});
 		$schemaMapper->method('find')->willReturnCallback(
 			static function ($id): Schema {
@@ -305,6 +311,33 @@ class RetentionRowScannerGoldenTest extends TestCase {
 		$this->assertSame($pagedAll, $this->queries);
 		$this->assertSame($all['scanned'], $failed['scanned']);
 		$this->assertCount(count($all['objects']), $failed['objects']);
+	}
+
+	/**
+	 * A failing schema bulk read does not fail the scan: each schema is read on its own, as before the preload.
+	 *
+	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-reading-many-schemas-by-id-loads-them-in-one-query
+	 *
+	 * @return void
+	 */
+	public function testAFailingSchemaBulkReadFallsBackToEachSchemasOwnRead(): void {
+		$this->rows['magic_4'] = $this->magicRows(5);
+		$accept = static fn (ObjectEntity $object): bool => true;
+		$preloaded = $this->scanner($this->registers())->scan($accept, 100);
+		$paged = $this->queries;
+
+		$this->queries = [];
+		$this->logged = [];
+		$this->preloadFails = true;
+		$fallback = $this->scanner($this->registers())->scan($accept, 100);
+
+		$this->assertSame($paged, $this->queries);
+		$this->assertSame($preloaded['scanned'], $fallback['scanned']);
+		$this->assertCount(count($preloaded['objects']), $fallback['objects']);
+		$this->assertContains(
+			['debug', '[RetentionRowScanner] Schema bulk read failed, reading each schema on its own: bulk read down', ['app' => 'openregister']],
+			$this->logged
+		);
 	}
 
 	public function testItReadsEveryTableOnceAndPagesThroughThem(): void {

@@ -351,8 +351,18 @@ class RetentionRowScanner {
 	private function magicTableSources(): array {
 		$sources   = [];
 		$registers = $this->registers();
-		// One read for every schema magicTableSource() finds below.
-		$this->schemaMapper->preloadFiltered(ids: self::schemaIdsOf(registers: $registers));
+		// One read for every schema magicTableSource() finds below. A failing bulk
+		// read leaves each schema to its own find(), as before the preload: one
+		// unreadable schema skips its pair, it does not fail the whole scan.
+		try {
+			$this->schemaMapper->preloadFiltered(ids: self::schemaIdsOf(registers: $registers));
+		} catch (Exception $e) {
+			$this->logger->debug(
+				'[RetentionRowScanner] Schema bulk read failed, reading each schema on its own: ' . $e->getMessage(),
+				['app' => 'openregister']
+			);
+		}
+
 		foreach ($registers as $register) {
 			if (($register instanceof Register) === false) {
 				continue;
