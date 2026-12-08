@@ -30,3 +30,10 @@
     `organization` schema, because the descriptors keep it (stackiq tasks section 2).
     The measurement above needed both config ids set to the projection by hand. Re-run this once (3) is fixed
     in stackiq.
+  - Re-run 8 Dec 2026 (or-a3, cloud sandbox; Nextcloud 34.0.6 + PostgreSQL 16.16, OpenRegister main 0913ad8b,
+    stackiq with #2569, #2570, #2571 and #2572 applied, no hand edits). (3) is fixed in stackiq#2571 (resolve after
+    prune) and stackiq#2572 (a register import keeps a migrated instance on the shared organisation). The 4.4
+    sequence (profiles 5, adopt 5, prune-retired), then a forced stackiq register import: the page's organisation
+    source stays `directory`/`nc-organisation`; publishing the Delft profile puts exactly that organisation on the
+    anonymous listing, detail 200, an unpublished one 404, anonymous POST/PATCH 403. Tick this once those four
+    stackiq PRs are on stackiq development (they wait in the merge queue).
