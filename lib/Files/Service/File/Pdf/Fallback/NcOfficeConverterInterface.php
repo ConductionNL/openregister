@@ -3,13 +3,13 @@
 /**
  * NcOfficeConverterInterface
  *
- * Contract for the Nextcloud Office (Collabora Online / Code) PDF → ODT and
- * ODT → PDF conversion bridge used by the dormant Path B PDF anonymisation
- * fallback ({@see PdfOdtFallbackOrchestrator}).
+ * Contract for the Nextcloud Office (Collabora Online / Code) document
+ * conversion bridge (PDF and ODT), used by the export and report writers.
+ * It was introduced for the PDF anonymisation ODT fallback, which was
+ * removed unreached (#2339).
  *
  * The implementation lives outside this app (NC Office is an external
- * collaborator); this interface is the seam Path B hooks into. Until the
- * feature flag flips on, no production implementation is wired —
+ * collaborator);
  * {@see \OCA\OpenRegister\Files\Service\File\Office\ConversionManagerConverter} is the binding.
  *
  * SPDX-License-Identifier: EUPL-1.2
@@ -26,7 +26,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/specs/pdf-anonymisation-odt-fallback/spec.md
+ * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-pdf-report-rendering-must-go-through-the-office-server-and-copy-only-text
  */
 
 declare(strict_types=1);
@@ -34,11 +34,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Files\Service\File\Pdf\Fallback;
 
 /**
- * Bidirectional PDF ↔ ODT conversion contract for the Path B fallback.
+ * Bidirectional PDF ↔ ODT conversion contract over NC Office.
  *
  * Implementations MAY raise `\RuntimeException` when the converter is
- * unreachable or returns a non-2xx status. Path B treats any conversion
- * failure as a Path-B-side failure (`validation_failed_after_fallback`).
+ * unreachable or returns a non-2xx status.
  *
  * Per ADR-005 implementations MUST NOT log document content; only file
  * sizes, MIME types, and structural error details.
@@ -54,13 +53,13 @@ namespace OCA\OpenRegister\Files\Service\File\Pdf\Fallback;
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/specs/pdf-anonymisation-odt-fallback/spec.md
+ * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-pdf-report-rendering-must-go-through-the-office-server-and-copy-only-text
  */
 interface NcOfficeConverterInterface {
 	/**
 	 * Whether the NC Office bridge is reachable + ready for conversion.
 	 *
-	 * Path B short-circuits when this returns false (treats as
+	 * A caller short-circuits when this returns false (treats as
 	 * `validation_failed_after_fallback` without attempting a round-trip).
 	 *
 	 * @return bool True when NC Office is installed and reachable.
@@ -76,7 +75,7 @@ interface NcOfficeConverterInterface {
 	 *
 	 * @throws \RuntimeException When the conversion fails for any reason.
 	 *
-	 * @spec openspec/specs/pdf-anonymisation-odt-fallback/spec.md
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-pdf-report-rendering-must-go-through-the-office-server-and-copy-only-text
 	 */
 	public function pdfToOdt(string $pdfBytes): string;
 
@@ -89,7 +88,7 @@ interface NcOfficeConverterInterface {
 	 *
 	 * @throws \RuntimeException When the conversion fails for any reason.
 	 *
-	 * @spec openspec/specs/pdf-anonymisation-odt-fallback/spec.md
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-pdf-report-rendering-must-go-through-the-office-server-and-copy-only-text
 	 */
 	public function odtToPdf(string $odtBytes): string;
 }//end interface

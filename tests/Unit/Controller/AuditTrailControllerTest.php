@@ -190,6 +190,35 @@ class AuditTrailControllerTest extends TestCase {
 		$this->assertArrayHasKey('total', $data);
 	}
 
+	/**
+	 * #3976: an administrator's read of a purpose-bound object's history needs the purpose the object GET needs.
+	 *
+	 * @return void
+	 */
+	public function testObjectsRefusesAnAdministratorWithoutAPurpose(): void {
+		$this->request->method('getParams')->willReturn([]);
+		$history = $this->createMock(\OCA\OpenRegister\Service\Audit\ObjectHistoryForReaders::class);
+		$history->expects($this->once())->method('enforcePurposeOnRoute')->with('reg1', 'schema1')
+			->willThrowException(new \OCA\OpenRegister\Service\Audit\PurposeRefusedException(rule: 'purpose-missing', reason: 'Name a purpose.'));
+		$this->logService->expects($this->never())->method('getLogs');
+		$controller = AuditTrailControllerFactory::create(
+			'openregister',
+			$this->request,
+			$this->logService,
+			$this->auditTrailMapper,
+			$this->auditHashService,
+			$this->userSession,
+			$this->groupManager,
+			$this->createMock(ReadableAuditTrailLister::class),
+			new \OCA\OpenRegister\Service\Audit\AuditTrailPageService(new AuditExportSource($this->pageQuery, $this->logService), $this->jobList),
+			$history
+		);
+
+		$result = $controller->objects('reg1', 'schema1', 'obj1');
+
+		$this->assertEquals(403, $result->getStatus());
+	}//end testObjectsRefusesAnAdministratorWithoutAPurpose()
+
 	public function testObjectsInvalidArgument(): void {
 		$this->request->method('getParams')->willReturn([]);
 		$this->logService->method('getLogs')

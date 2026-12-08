@@ -1067,7 +1067,7 @@ class SaveObjects {
 
 		$run->rowSchema = $this->resolveSafeguardRowSchema(object: $row, defaultSchema: $run->defaultSchema);
 		if ($run->rowSchema === null) {
-			return [$row, $this->schemalessRowRefusal(run: $run)];
+			return [$row, $this->schemalessRowRefusal(row: $row, run: $run)];
 		}
 
 		$this->resolveSafeguardRowTarget(row: $row, run: $run);
@@ -1120,15 +1120,28 @@ class SaveObjects {
 	 * A row that names no schema in a mixed-schema batch is let through, so the downstream
 	 * preparation records it as invalid with the proper error. A row without a schema
 	 * because the batch schema could not be loaded is refused while RBAC applies: the RBAC
-	 * gate is the check, and skipping it would be a decision to write without one.
+	 * gate is the check, and skipping it would be a decision to write without one. The
+	 * same holds for a row whose own `@self.schema` names a schema that cannot be loaded
+	 * (#5144): imports, flows and MCP reach saveObjects() without the controller's
+	 * refusedRowSchemas() gate, so a failed load must not become an unchecked write.
 	 *
+	 * @param array            $row The row
 	 * @param BulkSafeguardRun $run The safeguard pass
 	 *
 	 * @return string|null
 	 */
-	private function schemalessRowRefusal(BulkSafeguardRun $run): ?string {
-		if ($run->rbac === true && $run->schemaUnresolved === true) {
+	private function schemalessRowRefusal(array $row, BulkSafeguardRun $run): ?string {
+		if ($run->rbac === false) {
+			return null;
+		}
+
+		if ($run->schemaUnresolved === true) {
 			return 'Schema could not be resolved; refusing to write a row whose permissions cannot be checked.';
+		}
+
+		$named = ($row['@self']['schema'] ?? null);
+		if ($named !== null && $named !== '') {
+			return 'The schema this row names could not be loaded; refusing to write a row whose permissions cannot be checked.';
 		}
 
 		return null;

@@ -51,9 +51,9 @@ Vrij en open source onder de EUPL-licentie.
         <dav/>
     </types>
     <documentation>
-        <user>https://conduction.gitbook.io/openregister-nextcloud/</user>
-        <admin>https://conduction.gitbook.io/openregister-nextcloud/</admin>
-        <developer>https://conduction.gitbook.io/openregister-nextcloud/</developer>
+        <user>https://openregister.conduction.nl/docs/intro/</user>
+        <admin>https://openregister.conduction.nl/docs/installation/</admin>
+        <developer>https://openregister.conduction.nl/docs/development/Services/</developer>
     </documentation>
     <category>organization</category>
     <category>tools</category>

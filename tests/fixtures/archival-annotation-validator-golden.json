@@ -84,7 +84,7 @@
         "findings": [
             {
                 "code": "archival-retention-unknown-key",
-                "message": "x-openregister-archival.retention contains unknown key \"rulez\". Allowed: default, rules."
+                "message": "x-openregister-archival.retention contains unknown key \"rulez\". Allowed: default, rules, dateProperty."
             },
             {
                 "code": "archival-retention-default-missing",

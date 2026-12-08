@@ -59,7 +59,7 @@ class NotificationTriggerValidatorGoldenTest extends TestCase {
 			'created'              => ['type' => 'created'],
 			'updated'              => ['type' => 'updated', 'action' => 'x'],
 			'transition'           => ['type' => 'transition'],
-			'bad-type'             => ['type' => 'deleted'],
+			'bad-type'             => ['type' => 'removed'],
 			'int-type'             => ['type' => 7],
 			'event-string-ok'      => 'booking.confirmed',
 			'event-camel-ok'       => 'lifecycle.optIn',

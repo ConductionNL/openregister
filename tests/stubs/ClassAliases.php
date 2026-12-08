@@ -266,7 +266,6 @@ namespace {
 	class_alias('OCA\\OpenRegister\\Files\\Service\\File\\OfficeSessionService', 'OCA\\OpenRegister\\Service\\File\\OfficeSessionService');
 	class_alias('OCA\\OpenRegister\\Files\\Service\\File\\Office\\ConversionManagerConverter', 'OCA\\OpenRegister\\Service\\File\\Office\\ConversionManagerConverter');
 	class_alias('OCA\\OpenRegister\\Files\\Service\\File\\Office\\ConversionWorkFolder', 'OCA\\OpenRegister\\Service\\File\\Office\\ConversionWorkFolder');
-	class_alias('OCA\\OpenRegister\\Files\\Service\\File\\Pdf\\Fallback\\PdfOdtFallbackOrchestrator', 'OCA\\OpenRegister\\Service\\File\\Pdf\\Fallback\\PdfOdtFallbackOrchestrator');
 	class_alias('OCA\\OpenRegister\\Files\\Service\\File\\Pdf\\PdfMetadataSanitizer', 'OCA\\OpenRegister\\Service\\File\\Pdf\\PdfMetadataSanitizer');
 	class_alias('OCA\\OpenRegister\\Files\\Service\\File\\Pdf\\PdfStructureInspector', 'OCA\\OpenRegister\\Service\\File\\Pdf\\PdfStructureInspector');
 	class_alias('OCA\\OpenRegister\\Files\\Service\\File\\Pdf\\PdfTextReplacer', 'OCA\\OpenRegister\\Service\\File\\Pdf\\PdfTextReplacer');
