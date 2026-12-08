@@ -538,6 +538,7 @@ components:
       - ".*/lib/Db/MagicMapper/SearchTermRun[.]php"
       - ".*/lib/Db/MagicMapper/SlugBackfillCursor[.]php"
       - ".*/lib/Db/MagicMapper/SortRequest[.]php"
+      - ".*/lib/Db/MagicMapper/SqliteCatalogue[.]php"
       - ".*/lib/Db/MagicMapper/StatisticsPairFilter[.]php"
       - ".*/lib/Db/MagicMapper/StatisticsScope[.]php"
       - ".*/lib/Db/MagicMapper/TableFilterRun[.]php"
