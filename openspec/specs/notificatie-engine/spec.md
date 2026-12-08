@@ -1368,6 +1368,29 @@ When a rule declares NO `message` but DOES declare `actions[]`, the engine MUST 
 - WHEN the engine dispatches the notification
 - THEN the body (`_message`) MUST be the empty string and the notifier MUST NOT call `setParsedMessage`
 
+### Requirement: A language the rule's text lacks reads its English through the app catalogue
+
+When a recipient's language is not a key of a rule's per-locale `subject` or `message` map and the map carries `en`, the engine MUST first ask OpenRegister's l10n catalogue for that English text in the recipient's language, and MUST use the answer only when it is a real translation (it differs from the English text). Otherwise the map's own fallback chain (the declared `defaultLocale`, then `nl`, then `en`, then the first declared locale) MUST decide as before. A text holding a `%` MUST NOT be looked up. The auto-derived body `Open in {AppName}.` MUST be rendered through the catalogue in the recipient's language, and an action `label` map without the recipient's language MUST show its `en` label through the catalogue. A recipient's own language in the map MUST always win over the catalogue, and a channel without a recipient language (a broadcast) keeps the map chain. (openregister#4300)
+
+#### Scenario: A Russian recipient of an en/nl rule reads the catalogue's Russian
+
+- GIVEN a rule with `subject: { "nl": "Nieuwe zaak", "en": "New case" }` and a catalogue that translates `New case` into Russian
+- AND a recipient whose language is `ru`
+- WHEN the engine renders the subject
+- THEN the subject MUST be the catalogue's Russian text
+
+#### Scenario: Without a catalogue translation the declared chain still decides
+
+- GIVEN the same rule and a catalogue without `New case`
+- WHEN the engine renders the subject for a `ru` recipient
+- THEN the subject MUST be `Nieuwe zaak`
+
+#### Scenario: An English-only action label is translated
+
+- GIVEN an action with `label: { "en": "Approve" }` and a catalogue that translates `Approve` into the recipient's language
+- WHEN the notifier prepares the notification for that recipient
+- THEN the action's label MUST be the translation, and MUST be `Approve` when the catalogue has none
+
 ### Requirement: Relation placeholders resolve to display names
 
 The notification `{{prop}}` interpolation SHALL resolve a UUID-shaped field value to the related object's display name (via OpenRegister `ObjectService`, RBAC-scoped) before substitution, and SHALL fall back to the raw value when the value is not a UUID, the object cannot be resolved, or the object has no name.
