@@ -57,4 +57,23 @@ class ActiveOrganisationReader implements ActiveOrganisationReaderInterface {
 
 		return (string) $uuid;
 	}//end activeOrganisationUuid()
+
+	/**
+	 * The UUIDs of every organisation the signed-in user is a member of.
+	 *
+	 * @return list<string> The UUIDs, empty when there is no user.
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-the-effective-preference-merges-schema-group-and-user-and-names-the-layer-req-nrg-002
+	 */
+	public function memberOrganisationUuids(): array {
+		$uuids = [];
+		foreach ($this->organisationService->getUserOrganisations() as $organisation) {
+			$uuid = trim((string) $organisation->getUuid());
+			if ($uuid !== '') {
+				$uuids[$uuid] = true;
+			}
+		}
+
+		return array_keys($uuids);
+	}//end memberOrganisationUuids()
 }//end class
