@@ -1768,6 +1768,7 @@ Repair/AbstractRegisterImportStep.php,46,Repair,Platform,Platform/Repair/Abstrac
 Repair/AddObjectStateColumns.php,55,Repair,Platform,Platform/Repair/AddObjectStateColumns.php,0,,Platform
 Repair/AdminUserIds.php,,Repair,,,,,Core
 Repair/AdoptOrganisationlessRows.php,,Repair,,,,,Core
+Repair/AdoptRegistersOfAMissingOrganisation.php,,Repair,,,,,Core
 Repair/AppRegisterDescriptor.php,,Repair,,,,,Platform
 Repair/BackfillFlowSemanticVersions.php,114,Repair,Flows,Flows/Repair/BackfillFlowSemanticVersions.php,0,,Processes
 Repair/BackfillFlowTriggerIndex.php,86,Repair,Flows,Flows/Repair/BackfillFlowTriggerIndex.php,0,,Processes
@@ -3760,7 +3761,6 @@ Service/Archival/,,Service,,,,,Compliance
 Service/Archival/InheritedAppraisal.php,,Service,,,,,Compliance
 Service/Audit/,,Service,,,,,Compliance
 Service/Authorization/,,Service,,,,,Core
-Service/Bindings/,,Service,,,,,Integrations
 Service/BulkJob/,,Service,,,,,Processes
 Service/Calculation/,,Service,,,,,Processes
 Service/Calendar/,,Service,,,,,Processes

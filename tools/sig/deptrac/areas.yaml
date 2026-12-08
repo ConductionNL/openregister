@@ -5714,8 +5714,6 @@ deptrac:
         - type: directory
           value: 'lib/Service/Bag/[^/]*$'
         - type: directory
-          value: 'lib/Service/Bindings/[^/]*$'
-        - type: directory
           value: 'lib/Service/Calendar/ObjectDateEvents[.]php$'
         - type: directory
           value: 'lib/Service/Calendar/PublicLinkedEvents[.]php$'

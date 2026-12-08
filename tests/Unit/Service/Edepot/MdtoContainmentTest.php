@@ -52,8 +52,8 @@ class MdtoContainmentTest extends TestCase {
 		$parent = $this->record(uuid: 'parent');
 		$child = $this->record(uuid: 'child-2');
 		$this->sourceReader->method('parts')->with($parent)->willReturn([['id' => 'child-1', 'name' => 'Aanvraag'], ['id' => 'child-2', 'name' => null]]);
-		$this->objects->expects(self::once())->method('find')
-			->with('child-2', null, null, false, false, false)
+		$this->objects->expects(self::once())->method('findUnscoped')
+			->with('child-2')
 			->willReturn($child);
 		$this->sourceReader->method('name')->with($child)->willReturn('Besluit');
 
@@ -71,7 +71,7 @@ class MdtoContainmentTest extends TestCase {
 	public function testAPartThatCannotBeReadIsNamedByItsId(): void {
 		$nameless = $this->record(uuid: 'child-2');
 		$this->sourceReader->method('parts')->willReturn([['id' => 'gone', 'name' => null], ['id' => 'child-2', 'name' => null]]);
-		$this->objects->method('find')->willReturnCallback(
+		$this->objects->method('findUnscoped')->willReturnCallback(
 			static function (string|int $identifier) use ($nameless): ObjectEntity {
 				if ($identifier === 'gone') {
 					throw new DoesNotExistException('gone');

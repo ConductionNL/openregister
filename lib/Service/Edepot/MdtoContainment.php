@@ -127,7 +127,7 @@ class MdtoContainment {
 	 */
 	private function nameOf(string $id): string {
 		try {
-			$name = $this->sourceReader->name(object: $this->objects->find(identifier: $id, _rbac: false, _multitenancy: false));
+			$name = $this->sourceReader->name(object: $this->objects->findUnscoped(identifier: $id));
 		} catch (Throwable $e) {
 			$this->logger->debug('[MdtoContainment] Could not read the name of part {id}: {error}', ['id' => $id, 'error' => $e->getMessage()]);
 			return $id;

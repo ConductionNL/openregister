@@ -29,7 +29,10 @@ use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\Archival\ObjectArchivalAnnotation;
 use OCA\OpenRegister\Service\Archival\RetentionEvaluator;
 use Psr\Log\NullLogger;
+use OCA\OpenRegister\Event\MdtoInformatieobjectSupplementEvent;
 use OCA\OpenRegister\Service\Edepot\MdtoSourceReader;
+use OCA\OpenRegister\Service\Edepot\MdtoSupplements;
+use OCP\EventDispatcher\IEventDispatcher;
 use OCA\OpenRegister\Service\Edepot\MdtoValueReader;
 use OCA\OpenRegister\Service\Edepot\MdtoXmlGenerator;
 use OCA\OpenRegister\Service\Edepot\MdtoValueSources;
@@ -312,7 +315,7 @@ class MdtoXmlGeneratorXsdTest extends TestCase {
 		$objects->method('findByRelationUsingRelationsColumn')->willReturnCallback(
 			static fn (string $uuid): array => in_array($uuid, [$childOne, $childTwo], true) ? [$parent] : []
 		);
-		$objects->method('find')->willReturnCallback(
+		$objects->method('findUnscoped')->willReturnCallback(
 			static fn (string|int $identifier): ObjectEntity => match ($identifier) {
 				$childTwo => $second,
 			}
@@ -501,13 +504,108 @@ class MdtoXmlGeneratorXsdTest extends TestCase {
 	}//end schemaErrors()
 
 	/**
+	 * An app's supplements land where the XSD sequence puts them, and the document validates.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/edepot-transfer/spec.md#requirement-an-app-may-add-xsd-valid-elements-to-a-records-mdto-document
+	 */
+	public function testSupplementsLandInSequenceAndValidate(): void {
+		$supplements = $this->supplements(
+			static function (MdtoInformatieobjectSupplementEvent $event): void {
+				// Added out of sequence on purpose: placement is openregister's job.
+				$event->addElement('beperkingGebruik', [
+					'beperkingGebruikType' => [
+						'begripLabel' => 'Openbaarheid',
+						'begripBegrippenlijst' => ['verwijzingNaam' => 'BeperkingGebruikTypeLijst'],
+					],
+					'beperkingGebruikNadereBeschrijving' => 'Bevat persoonsgegevens',
+				], 'filinq');
+				$event->addElement('taal', 'nl', 'filinq');
+				$event->addElement('trefwoord', 'evenement', 'filinq');
+				$event->addElement('dekkingInTijd', [
+					'dekkingInTijdType' => [
+						'begripLabel' => 'Looptijd',
+						'begripBegrippenlijst' => ['verwijzingNaam' => 'DekkingInTijdType'],
+					],
+					'dekkingInTijdBegindatum' => '2025-01-01',
+					'dekkingInTijdEinddatum' => '2025-12-31',
+				], 'filinq');
+				$event->addElement('betrokkene', [
+					'betrokkeneTypeRelatie' => [
+						'begripLabel' => 'Aanvrager',
+						'begripBegrippenlijst' => ['verwijzingNaam' => 'Relatietypen betrokkenen'],
+					],
+					'betrokkeneActor' => ['verwijzingNaam' => 'Stichting Buurtfeest'],
+				], 'filinq');
+			}
+		);
+
+		$retention = ['archiefnominatie' => 'bewaren', 'bewaartermijn' => 'P20Y'];
+		$xml = $this->generator(events: [], supplements: $supplements)->generate($this->objectEntity(retention: $retention, tmlo: []), []);
+		$this->assertValidMdto(xml: $xml, what: 'informatieobject with supplements');
+
+		$xpath = $this->xpath($xml);
+		$this->assertSame('nl', $xpath->evaluate('string(//m:informatieobject/m:taal)'));
+		$this->assertSame('evenement', $xpath->evaluate('string(//m:informatieobject/m:trefwoord)'));
+		$this->assertSame(1.0, $xpath->evaluate('count(//m:taal/following-sibling::m:waardering)'));
+		$this->assertSame('Stichting Buurtfeest', $xpath->evaluate('string(//m:betrokkene/m:betrokkeneActor/m:verwijzingNaam)'));
+		$this->assertSame(1.0, $xpath->evaluate('count(//m:archiefvormer/following-sibling::m:betrokkene)'));
+		$this->assertContains('Openbaarheid', $this->texts($xpath, '//m:beperkingGebruik/m:beperkingGebruikType/m:begripLabel'));
+		$this->assertSame('2025-12-31', $xpath->evaluate('string(//m:dekkingInTijd/m:dekkingInTijdEinddatum)'));
+	}//end testSupplementsLandInSequenceAndValidate()
+
+	/**
+	 * A supplement that breaks the schema is dropped and logged with its source; the others stay.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/edepot-transfer/spec.md#requirement-an-app-may-add-xsd-valid-elements-to-a-records-mdto-document
+	 */
+	public function testAnInvalidSupplementIsDroppedAndTheRestKept(): void {
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with(
+			$this->stringContains('Dropped the {element} supplement'),
+			$this->callback(static fn (array $context): bool => $context['element'] === 'beperkingGebruik' && $context['source'] === 'brokenapp')
+		);
+
+		$supplements = $this->supplements(
+			static function (MdtoInformatieobjectSupplementEvent $event): void {
+				// beperkingGebruikType is required; leaving it out breaks the schema.
+				$event->addElement('beperkingGebruik', ['beperkingGebruikNadereBeschrijving' => 'Geen type'], 'brokenapp');
+				$event->addElement('omschrijving', 'Aanvullende omschrijving', 'filinq');
+			},
+			$logger
+		);
+
+		$retention = ['archiefnominatie' => 'bewaren', 'bewaartermijn' => 'P20Y'];
+		$xml = $this->generator(events: [], supplements: $supplements)->generate($this->objectEntity(retention: $retention, tmlo: []), []);
+		$this->assertValidMdto(xml: $xml, what: 'informatieobject after a dropped supplement');
+		$this->assertStringNotContainsString('Geen type', $xml);
+		$this->assertContains('Aanvullende omschrijving', $this->texts($this->xpath($xml), '//m:informatieobject/m:omschrijving'));
+	}//end testAnInvalidSupplementIsDroppedAndTheRestKept()
+
+	/**
+	 * Elements that are openregister's own facts cannot be supplemented.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/edepot-transfer/spec.md#requirement-an-app-may-add-xsd-valid-elements-to-a-records-mdto-document
+	 */
+	public function testOpenregistersOwnElementsAreNotOpenToSupplements(): void {
+		$event = new MdtoInformatieobjectSupplementEvent(new ObjectEntity());
+		$this->expectException(\InvalidArgumentException::class);
+		$event->addElement('waardering', 'B', 'someapp');
+	}//end testOpenregistersOwnElementsAreNotOpenToSupplements()
+
+	/**
 	 * Build a generator with a real source reader and a stubbed event history.
 	 *
 	 * @param list<array<string,mixed>> $events The events the mapper returns.
 	 *
 	 * @return MdtoXmlGenerator The generator.
 	 */
-	private function generator(array $events, ?ObjectReaderInterface $objects = null): MdtoXmlGenerator {
+	private function generator(array $events, ?ObjectReaderInterface $objects = null, ?MdtoSupplements $supplements = null): MdtoXmlGenerator {
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnMap(
 			[
@@ -531,9 +629,31 @@ class MdtoXmlGeneratorXsdTest extends TestCase {
 			$writer,
 			$bestandGenerator,
 			$preconditions,
-			$objects === null ? null : new MdtoContainment($objects, $sourceReader, new NullLogger())
+			$objects === null ? null : new MdtoContainment($objects, $sourceReader, new NullLogger()),
+			$supplements
 		);
 	}//end generator()
+
+	/**
+	 * Supplements whose listener runs the given callback on the event.
+	 *
+	 * @param callable(MdtoInformatieobjectSupplementEvent): void $listener The listener.
+	 * @param LoggerInterface|null                              $logger   The logger; a null logger when omitted.
+	 *
+	 * @return MdtoSupplements The supplements.
+	 */
+	private function supplements(callable $listener, ?LoggerInterface $logger = null): MdtoSupplements {
+		$dispatcher = $this->createMock(IEventDispatcher::class);
+		$dispatcher->method('dispatchTyped')->willReturnCallback(
+			static function (object $event) use ($listener): void {
+				if ($event instanceof MdtoInformatieobjectSupplementEvent) {
+					$listener($event);
+				}
+			}
+		);
+
+		return new MdtoSupplements($dispatcher, new MdtoDocumentWriter(), $logger ?? new NullLogger());
+	}//end supplements()
 
 	/**
 	 * A record with its own uuid, title and retention block.
