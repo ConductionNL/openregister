@@ -134,4 +134,35 @@ class ImportHandlerSchemaShapeTest extends TestCase {
 			slugsAndIdsMap: []
 		);
 	}//end testAWellShapedSchemaReachesTheSlugCheck()
+
+	/**
+	 * A schema as OpenRegister's own export writes it, with a null description
+	 * and no properties (an empty map decodes as `[]`), passes the shape check.
+	 *
+	 * @return void
+	 */
+	public function testAnExportedSchemaWithoutPropertiesOrDescriptionPasses(): void {
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage("missing a 'slug'");
+
+		$this->handler()->importSchema(
+			definition: new ImportedSchemaLookup(data: ['title' => 'Demo', 'description' => null, 'properties' => []]),
+			slugsAndIdsMap: []
+		);
+	}//end testAnExportedSchemaWithoutPropertiesOrDescriptionPasses()
+
+	/**
+	 * A non-empty list of properties is still refused: it is not a map.
+	 *
+	 * @return void
+	 */
+	public function testANonEmptyPropertiesListIsRefused(): void {
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('imported schema fails OAS-shape validation');
+
+		$this->handler()->importSchema(
+			definition: new ImportedSchemaLookup(data: ['slug' => 'demo', 'title' => 'Demo', 'properties' => [['type' => 'string']]]),
+			slugsAndIdsMap: []
+		);
+	}//end testANonEmptyPropertiesListIsRefused()
 }//end class
