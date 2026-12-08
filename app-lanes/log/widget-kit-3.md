@@ -15,3 +15,4 @@
 - 2026-12-08T19:16:27Z coordinator merged nc-vue #3365 #3368 #3369; development merged into #3367 #3370 #3371 #3372 #3373 #3374 (all mergeable, specs green), MERGE PLEASE re-posted + RELEASE PLEASE for launchpad#3921
 - 2026-12-08T19:43:19Z run start (acct4, lease app-widget-kit-3). @dev 2.312.0-dev.82 (no #3368 yet). Lease nv-issues-PK3. PR nextcloud-vue#3380 (PK3 part 2: #2812 loader while a lazy form loads, #3234 Save reason on screen) MERGE PLEASE queued
 - 2026-12-08T19:50:44Z PR nextcloud-vue#3381 (PK3 part 3: #2816 one empty state for Links/Quicklinks/Menu) MERGE PLEASE queued. PK3 left: #2813 (native controls to Nc*); launchpad side of #2816 (REQ-LNKS-009/QLNK-011/MENU-011 + forward Links edit) after #3381 in @dev
+- 2026-12-08T19:54:42Z PR nextcloud-vue#3382 (PK3 part 4: #2813 native controls -> Nc fields) MERGE PLEASE queued. PK3 now all built: #3369 (merged), #3380, #3381, #3382
