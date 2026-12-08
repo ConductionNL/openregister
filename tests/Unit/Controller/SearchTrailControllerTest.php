@@ -738,6 +738,10 @@ class SearchTrailControllerTest extends TestCase {
 	/**
 	 * A blank `before` is no date: the cleanup keeps its default instead of removing every trail up to now.
 	 *
+	 * @param string $blank The blank `before` value
+	 *
+	 * @return void
+	 *
 	 * @dataProvider blankDates
 	 *
 	 * @spec openspec/specs/datetime-input-handling/spec.md
@@ -755,7 +759,7 @@ class SearchTrailControllerTest extends TestCase {
 
 		$result = $this->controller->cleanup();
 
-		$this->assertSame(200, $result->getStatus());
+		$this->assertSame(expected: 200, actual: $result->getStatus());
 	}
 
 	/**
