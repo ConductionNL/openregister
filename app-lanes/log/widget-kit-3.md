@@ -45,3 +45,4 @@
 - 2026-12-08T22:39:25Z run start (acct4, lease app-widget-kit-3)
 - 2026-12-08T22:47:05Z re-posted nc-vue #3372 #3374 (development 4f1c0c7d merged in, l10n key-wise, specs green). MERGED launchpad#3929 (67323f97, [skip ci]): edit-mode-on-the-shared-page-editor 2.5, onGridLayoutChange deleted, read view binds no grid listener; vitest src/views 438 green, eslint, build green
 - 2026-12-08T22:55:19Z MERGED launchpad#3930 (097b9f53, [skip ci]): board LpEdit pass (edit-mode 3.3), widget menu Delete apart + error colour; vitest src/components 442 green, build green, live shot matches; 3.3 open only for #3392 in @dev (bar wraps More at 1440 px). Sandbox: NC34 sqlite :8095, OR main 5577c35c built
+- 2026-12-08T23:03:29Z PR nextcloud-vue#3393 (CnPageEditor menu in the cell corner; PtPage board pass found it) MERGE PLEASE queued
