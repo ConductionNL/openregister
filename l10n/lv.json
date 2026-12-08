@@ -3226,6 +3226,8 @@
         "{schema} {title} deleted": "{schema} {title} dzēsts",
         "Object \"%1$s\" created": "Objekts \"%1$s\" izveidots",
         "Object \"%1$s\" updated": "Objekts \"%1$s\" atjaunināts",
+        "Object \"%1$s\" deleted": "Objekts \"%1$s\" dzēsts",
+        "Object \"%1$s\" deleted from register \"%2$s\"": "Objekts \"%1$s\" dzēsts no reģistra \"%2$s\"",
         "Object \"%1$s\" assigned to you": "Objekts \"%1$s\" piešķirts tev",
         "Audit trail export ready": "Audita pieraksta eksports ir gatavs",
         "Your audit trail export of %1$s entries was saved to %2$s%3$s.": "Tavs audita pieraksta eksports ar %1$s ierakstiem saglabāts %2$s%3$s.",

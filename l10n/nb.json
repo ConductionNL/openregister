@@ -3226,6 +3226,8 @@
         "{schema} {title} deleted": "{schema} {title} slettet",
         "Object \"%1$s\" created": "Objekt \"%1$s\" opprettet",
         "Object \"%1$s\" updated": "Objekt \"%1$s\" oppdatert",
+        "Object \"%1$s\" deleted": "Objekt \"%1$s\" slettet",
+        "Object \"%1$s\" deleted from register \"%2$s\"": "Objekt \"%1$s\" slettet fra registeret \"%2$s\"",
         "Object \"%1$s\" assigned to you": "Objekt \"%1$s\" er tildelt deg",
         "Audit trail export ready": "Eksporten av revisjonssporet er klar",
         "Your audit trail export of %1$s entries was saved to %2$s%3$s.": "Eksporten av revisjonssporet med %1$s oppføringer er lagret i %2$s%3$s.",

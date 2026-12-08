@@ -3226,6 +3226,8 @@
         "{schema} {title} deleted": "{schema} {title} odstránený",
         "Object \"%1$s\" created": "Objekt \"%1$s\" vytvorený",
         "Object \"%1$s\" updated": "Objekt \"%1$s\" aktualizovaný",
+        "Object \"%1$s\" deleted": "Objekt \"%1$s\" odstránený",
+        "Object \"%1$s\" deleted from register \"%2$s\"": "Objekt \"%1$s\" odstránený z registra \"%2$s\"",
         "Object \"%1$s\" assigned to you": "Objekt \"%1$s\" vám bol priradený",
         "Audit trail export ready": "Export auditnej stopy je pripravený",
         "Your audit trail export of %1$s entries was saved to %2$s%3$s.": "Váš export auditnej stopy s %1$s záznamami bol uložený do %2$s%3$s.",

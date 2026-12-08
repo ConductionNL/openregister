@@ -3226,6 +3226,8 @@
         "{schema} {title} deleted": "{schema} {title} обрисан",
         "Object \"%1$s\" created": "Објекат \"%1$s\" креиран",
         "Object \"%1$s\" updated": "Објекат \"%1$s\" ажуриран",
+        "Object \"%1$s\" deleted": "Објекат \"%1$s\" обрисан",
+        "Object \"%1$s\" deleted from register \"%2$s\"": "Објекат \"%1$s\" обрисан из регистра \"%2$s\"",
         "Object \"%1$s\" assigned to you": "Објекат \"%1$s\" вам је додељен",
         "Audit trail export ready": "Извоз ревизорског трага је спреман",
         "Your audit trail export of %1$s entries was saved to %2$s%3$s.": "Ваш извоз ревизорског трага са %1$s уноса сачуван је у %2$s%3$s.",

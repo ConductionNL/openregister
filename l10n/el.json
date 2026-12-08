@@ -3226,6 +3226,8 @@
         "{schema} {title} deleted": "{schema} {title} διαγράφηκε",
         "Object \"%1$s\" created": "Αντικείμενο \"%1$s\" δημιουργήθηκε",
         "Object \"%1$s\" updated": "Αντικείμενο \"%1$s\" ενημερώθηκε",
+        "Object \"%1$s\" deleted": "Αντικείμενο \"%1$s\" διαγράφηκε",
+        "Object \"%1$s\" deleted from register \"%2$s\"": "Αντικείμενο \"%1$s\" διαγράφηκε από το μητρώο \"%2$s\"",
         "Object \"%1$s\" assigned to you": "Αντικείμενο \"%1$s\" ανατέθηκε σε εσάς",
         "Audit trail export ready": "Η εξαγωγή του ίχνους ελέγχου είναι έτοιμη",
         "Your audit trail export of %1$s entries was saved to %2$s%3$s.": "Η εξαγωγή του ίχνους ελέγχου με %1$s εγγραφές αποθηκεύτηκε στο %2$s%3$s.",

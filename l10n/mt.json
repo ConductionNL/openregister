@@ -3226,6 +3226,8 @@
         "{schema} {title} deleted": "{schema} {title} imħassar",
         "Object \"%1$s\" created": "Oġġett \"%1$s\" maħluq",
         "Object \"%1$s\" updated": "Oġġett \"%1$s\" aġġornat",
+        "Object \"%1$s\" deleted": "Oġġett \"%1$s\" imħassar",
+        "Object \"%1$s\" deleted from register \"%2$s\"": "Oġġett \"%1$s\" imħassar mir-reġistru \"%2$s\"",
         "Object \"%1$s\" assigned to you": "Oġġett \"%1$s\" assenjat lilek",
         "Audit trail export ready": "L-esportazzjoni tar-reġistru tal-awditjar hija lesta",
         "Your audit trail export of %1$s entries was saved to %2$s%3$s.": "L-esportazzjoni tiegħek tar-reġistru tal-awditjar b'%1$s entrati ġiet issejvjata f'%2$s%3$s.",
