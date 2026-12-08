@@ -35,7 +35,6 @@ use OCA\OpenRegister\Files\Db\ChunkRelationCarryOver;
 use OCA\OpenRegister\Db\EntityRelation;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Files\Service\TextExtraction\ArchiveExtraction;
-use OCA\OpenRegister\Files\Service\TextExtraction\ArchiveTextExtractor;
 use OCA\OpenRegister\Files\Service\TextExtraction\SourceText;
 use OCA\OpenRegister\Files\Service\TextExtraction\ChunkSource;
 use OCA\OpenRegister\Files\Db\MailHeader;
@@ -175,6 +174,7 @@ class TextExtractionService implements TextExtractionServiceInterface {
 	 * @return void
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
+	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md
 	 */
 	public function extractFile(int $fileId, FileExtractionOptions $options=new FileExtractionOptions()): void {
 		$this->analysis->logger->debug(
@@ -214,9 +214,7 @@ class TextExtractionService implements TextExtractionServiceInterface {
 		// An archive is indexed member by member (REQ-AMS-002), or reported
 		// when its type is not opened (REQ-AMS-003).
 		$mimeType = (string)($ncFile['mimetype'] ?? '');
-		if ($this->readers->archives !== null
-			&& (ArchiveTextExtractor::isZip(mimeType: $mimeType) === true || ArchiveTextExtractor::isUnsupportedArchive(mimeType: $mimeType) === true)
-		) {
+		if ($this->readers->archives?->handles(mimeType: $mimeType) === true) {
 			$this->indexArchive(
 				source: new ExtractionSource(sourceType: 'file', sourceId: $fileId, sourceMeta: $ncFile, method: 'llphant'),
 				sourceTimestamp: $sourceTimestamp,
@@ -368,12 +366,13 @@ class TextExtractionService implements TextExtractionServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
 	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md#requirement-what-could-not-be-opened-is-reported-req-ams-003
+	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md
 	 */
 	private function indexArchive(ExtractionSource $source, int $sourceTimestamp, ?array $entityTypes, array $policyContext=[]): void {
 		$ncFile = $source->sourceMeta;
 		$mimeType = (string)($ncFile['mimetype'] ?? '');
 		$extraction = new ArchiveExtraction(archiveType: $mimeType, supported: false);
-		if (ArchiveTextExtractor::isZip(mimeType: $mimeType) === true) {
+		if ($this->readers->archives?->opens(mimeType: $mimeType) === true) {
 			$file = $this->resolveFileNode(fileId: $source->sourceId, owner: $this->homeStorageOwner(storageId: $ncFile['storage_id'] ?? null));
 			$extraction = $this->readers->archives->extractFile(file: $file);
 		}
