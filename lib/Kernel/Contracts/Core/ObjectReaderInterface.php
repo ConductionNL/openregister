@@ -22,6 +22,7 @@ namespace OCA\OpenRegister\Kernel\Contracts\Core;
 
 use OCA\OpenRegister\Db\MagicMapper\LinkedEntityRef;
 use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
+use OCA\OpenRegister\Db\MagicMapper\MagicListRequest;
 use OCA\OpenRegister\Db\MagicMapper\MagicSearchRequest;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\ObjectReadState;
@@ -109,6 +110,29 @@ interface ObjectReaderInterface {
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
 	 */
 	public function findAllInRegisterSchemaTable(RegisterSchema $table, ListQuery $listing=new ListQuery(limit: ListQuery::UNBOUNDED)): array;
+
+	/**
+	 * The objects of one table a listing selects, narrowed to ids or a relation when the request names them.
+	 *
+	 * @param MagicListRequest $request The table, the listing and the ids and relation to narrow to.
+	 *
+	 * @return array<int, ObjectEntity>
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function findAllListed(MagicListRequest $request): array;
+
+	/**
+	 * How many objects of one table match a query, 0 when the count fails.
+	 *
+	 * @param RegisterSchema       $table The table.
+	 * @param array<string, mixed> $query The filters, without pagination.
+	 *
+	 * @return int
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function countIn(RegisterSchema $table, array $query): int;
 
 	/**
 	 * A search over the tables the query names; a count when the query asks for one.

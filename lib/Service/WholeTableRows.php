@@ -23,15 +23,16 @@
 namespace OCA\OpenRegister\Service;
 
 use Generator;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectTablesInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
-use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\LockedException;
 use OCA\OpenRegister\Exception\ObjectStateWriteException;
-use OCA\OpenRegister\Service\Object\FileWriteGuard;
 use OCP\IDBConnection;
 use PDO;
 
@@ -56,11 +57,15 @@ final class WholeTableRows {
 	public const LOCK_TIMEOUT = '50s';
 
 	/**
-	 * @param MagicMapperInterface $mapper Reads the magic table.
-	 * @param IDBConnection        $db     Holds the rows of the table.
+	 * @param ObjectReaderInterface $reader Reads the rows of the magic table.
+	 * @param ObjectTablesInterface $tables Names the magic table and says whether it exists.
+	 * @param ObjectAccessInterface $access Refuses a file write on an archived or frozen object.
+	 * @param IDBConnection         $db     Holds the rows of the table.
 	 */
 	public function __construct(
-		private readonly MagicMapperInterface $mapper,
+		private readonly ObjectReaderInterface $reader,
+		private readonly ObjectTablesInterface $tables,
+		private readonly ObjectAccessInterface $access,
 		private readonly IDBConnection $db,
 	) {
 	}//end __construct()
@@ -86,13 +91,13 @@ final class WholeTableRows {
 	 * @spec openspec/specs/retention-management/spec.md#requirement-a-frozen-record-cannot-be-deleted
 	 */
 	public function assertNoneKept(Register $register, Schema $schema): void {
-		if ($this->mapper->tableExistsForRegisterSchema(register: $register, schema: $schema) === false) {
+		if ($this->tables->tableExistsForRegisterSchema(register: $register, schema: $schema) === false) {
 			return;
 		}
 
 		$this->holdRows(register: $register, schema: $schema);
 		foreach ($this->all(register: $register, schema: $schema) as $object) {
-			(new FileWriteGuard())->assertWritable(object: $object);
+			$this->access->assertFileWritable(object: $object);
 			if ($object->isLocked() === true) {
 				throw (new LockedException())->forObject($object);
 			}
@@ -123,7 +128,7 @@ final class WholeTableRows {
 
 		$query = $this->db->getQueryBuilder();
 		$query->select('_uuid')
-			->from($this->mapper->getTableNameForRegisterSchema(register: $register, schema: $schema))
+			->from($this->tables->getTableNameForRegisterSchema(register: $register, schema: $schema))
 			->where($query->expr()->eq('_register', $query->createNamedParameter($register->getId(), PDO::PARAM_INT)))
 			->andWhere($query->expr()->eq('_schema', $query->createNamedParameter($schema->getId(), PDO::PARAM_INT)));
 
@@ -141,7 +146,7 @@ final class WholeTableRows {
 	 * @spec openspec/specs/retention-management/spec.md#requirement-a-schema-teardown-refuses-kept-rows-unless-forced-on-the-command-line
 	 */
 	public function countKept(Register $register, Schema $schema): int {
-		if ($this->mapper->tableExistsForRegisterSchema(register: $register, schema: $schema) === false) {
+		if ($this->tables->tableExistsForRegisterSchema(register: $register, schema: $schema) === false) {
 			return 0;
 		}
 
@@ -183,7 +188,7 @@ final class WholeTableRows {
 		$filters = ['_includeDeleted' => true, '_rbac' => false, '_multitenancy' => false];
 		$offset = 0;
 		do {
-			$objects = $this->mapper->findAllInRegisterSchemaTable(
+			$objects = $this->reader->findAllInRegisterSchemaTable(
 				table: new RegisterSchema(register: $register, schema: $schema),
 				listing: new ListQuery(limit: self::CHUNK_SIZE, offset: $offset, filters: $filters)
 			);

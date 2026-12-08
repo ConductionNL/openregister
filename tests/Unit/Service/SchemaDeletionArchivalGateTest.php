@@ -130,7 +130,7 @@ class SchemaDeletionArchivalGateTest extends TestCase {
 
 		$this->service = new SchemaDeletionService(
 			$this->db,
-			new SchemaDeletionStores(new \OCA\OpenRegister\Db\SchemaCatalog(registers: $this->registerMapper, schemas: $this->schemaMapper, tables: $this->magicMapper), $this->auditTrailMapper),
+			new SchemaDeletionStores(tables: $this->magicMapper, reader: $this->magicMapper, access: new \OCA\OpenRegister\Tests\Unit\Service\Support\FileGuardOnlyAccess(), registerMapper: $this->registerMapper, schemaMapper: $this->schemaMapper, auditTrailMapper: $this->auditTrailMapper),
 			$this->logger
 		);
 
@@ -198,7 +198,7 @@ class SchemaDeletionArchivalGateTest extends TestCase {
 		$object->setObject(['reference' => 'CASE-001']);
 
 		$this->magicMapper->method('findAllInRegisterSchemaTable')->willReturn([$object]);
-		$this->magicMapper->method('deleteObjectsBySchema')->willReturn(1);
+		$this->magicMapper->method('deleteAllIn')->willReturn(1);
 
 	}//end stubOnePopulatedTable()
 
@@ -213,7 +213,7 @@ class SchemaDeletionArchivalGateTest extends TestCase {
 	public function testBulkSchemaDeleteRefusesAnArchivalSchema(): void {
 		$this->stubOnePopulatedTable($this->makeSchema(archival: true));
 
-		$this->magicMapper->expects($this->never())->method('deleteObjectsBySchema');
+		$this->magicMapper->expects($this->never())->method('deleteAllIn');
 		$this->auditTrailMapper->expects($this->never())->method('recordObjectEvent');
 
 		$this->expectException(ArchivalImmutableException::class);
@@ -252,7 +252,7 @@ class SchemaDeletionArchivalGateTest extends TestCase {
 	public function testBulkSoftDeleteIsRefusedAsWell(): void {
 		$this->stubOnePopulatedTable($this->makeSchema(archival: true));
 
-		$this->magicMapper->expects($this->never())->method('deleteObjectsBySchema');
+		$this->magicMapper->expects($this->never())->method('deleteAllIn');
 
 		$this->expectException(ArchivalImmutableException::class);
 
@@ -288,7 +288,7 @@ class SchemaDeletionArchivalGateTest extends TestCase {
 		$this->stubOnePopulatedTable($schema);
 
 		$this->db->expects($this->never())->method('beginTransaction');
-		$this->magicMapper->expects($this->never())->method('deleteObjectsBySchema');
+		$this->magicMapper->expects($this->never())->method('deleteAllIn');
 		$this->magicMapper->expects($this->never())->method('dropTable');
 		$this->schemaMapper->expects($this->never())->method('delete');
 

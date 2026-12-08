@@ -4364,7 +4364,7 @@ Service/ScheduledReportOwnerServices.php,,Service,,,,,Configuration
 Service/ScheduledReportStores.php,,Service,,,,,Configuration
 Service/SchemaApplicationMigratorInterface.php,,Service,,,,,Core
 Service/SchemaCascade.php,,Service,,,,,Compliance
-Service/SchemaDeletionStores.php,,Service,,,,,Core
+Service/SchemaDeletionStores.php,,Service,,,,,Compliance
 Service/SchemaObjectTally.php,,Service,,,,,Core
 Service/SchemaProperty.php,,Service,,,,,Core
 Service/SchemaSplitRun.php,,Service,,,,,Configuration
@@ -5457,6 +5457,7 @@ Service/Search/SearchIndex/SearchIndexStore.php,,Service,,,,,Core
 Service/Search/SearchIndex/SearchIndexText.php,,Service,,,,,Core
 Service/Search/ContentSnippetFinder.php,,Service,,,,,Core
 Kernel/Contracts/RedactionVerdictReaderInterface.php,,Kernel,,,,,Kernel
+Controller/HardeningHeldGrantController.php,,Controller,,,,,Compliance
 Service/Search/StemmedHeadline.php,,Service,,,,,Core
 Kernel/Contracts/QueryTimerInterface.php,,Kernel,,,,,Kernel
 Listener/CollectionHint.php,,Listener,,,,,Platform

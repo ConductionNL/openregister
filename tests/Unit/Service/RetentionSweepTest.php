@@ -118,10 +118,7 @@ class RetentionSweepTest extends TestCase {
 		);
 
 		$this->service = new RetentionService(
-			new RetentionStores(
-				new \OCA\OpenRegister\Db\SchemaCatalog(registers: $this->registerMapper, schemas: $this->schemaMapper, tables: $this->objectMapper),
-				$this->createMock(AuditTrailMapper::class)
-			),
+			new RetentionStores(objectMapper: $this->objectMapper, schemaMapper: $this->schemaMapper, registerMapper: $this->registerMapper, auditMapper: $this->createMock(AuditTrailMapper::class)),
 			new RetentionRules(
 				$this->settingsHandler,
 				// The REAL scanner over the SAME mocks these tests program, not a

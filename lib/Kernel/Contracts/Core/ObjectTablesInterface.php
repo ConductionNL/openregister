@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Kernel\Contracts\Core;
 
 use OCA\OpenRegister\Db\Register;
+use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 
 /**
@@ -148,4 +149,39 @@ interface ObjectTablesInterface {
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
 	 */
 	public function syncTableForRegisterSchema(Register $register, Schema $schema): array;
+
+	/**
+	 * Whether the table of a register/schema pair exists, read through the table cache without healing its columns.
+	 *
+	 * @param Register $register The register.
+	 * @param Schema   $schema   The schema.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function tableExistsForRegisterSchema(Register $register, Schema $schema): bool;
+
+	/**
+	 * Delete every object of one table.
+	 *
+	 * @param RegisterSchema $table      The table to empty.
+	 * @param bool           $hardDelete Remove the rows instead of marking them deleted.
+	 *
+	 * @return int The number of objects deleted.
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function deleteAllIn(RegisterSchema $table, bool $hardDelete=false): int;
+
+	/**
+	 * Drop a table.
+	 *
+	 * @param string $tableName The table name, without the database prefix.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function dropTable(string $tableName): void;
 }//end interface
