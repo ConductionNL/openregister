@@ -102,3 +102,7 @@ register its owner never chose.
   `anonymizationLink` rows). `occ openregister:schemas:dedup` already owns that
   problem. Register-scoped resolution makes the duplicates harmless without
   requiring them to be cleaned up first.
+
+## Measured again (7 Dec 2026)
+
+On the shared development instance the data this proposal measured is gone: the `relink-schemas` dry run reports 14 registers with empty lists and physical tables (not 17), register `6` is now `deck` with `[7]` and is not among them, and schemas `9173`, `9174` and `9177` do not exist. The code change (a register-scoped slug miss throws instead of resolving a foreign schema, plus the additive repair command) is unaffected; only the real-data step had nothing left to repair. Measured by the laptop coordinator after a full `pg_dump`, without writes.

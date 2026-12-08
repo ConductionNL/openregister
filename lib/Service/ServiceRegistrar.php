@@ -280,7 +280,7 @@ final class ServiceRegistrar {
 				userSession: $container->get('OCP\IUserSession'),
 				groupManager: $container->get('OCP\IGroupManager'),
 				logger: $container->get('Psr\Log\LoggerInterface'),
-				auditTrailMapper: $container->get(\OCA\OpenRegister\Db\AuditTrailMapperInterface::class),
+				eventDispatcher: $container->get('OCP\EventDispatcher\IEventDispatcher'),
 				mountCache: $container->get('OCP\Files\Config\IUserMountCache'),
 				folderRecorder: $container->get(\OCA\OpenRegister\Kernel\Contracts\Core\RegisterFolderRecordsInterface::class),
 				fileService: null,
