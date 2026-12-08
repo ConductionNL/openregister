@@ -162,9 +162,7 @@ class MagicFacetHandlerTableTermsTest extends TestCase {
 
 		$services  = [ObjectNameCacheInterface::class => $cacheHandler, IConfig::class => $config];
 		if (isset($world['labelCache']) === true) {
-			$factory = $this->createMock(ICacheFactory::class);
-			$factory->method('createDistributed')->with('openregister_facet_labels')->willReturn($world['labelCache']);
-			$services[ICacheFactory::class] = $factory;
+			$services[ICacheFactory::class] = $world['labelCache'];
 		}
 
 		$container = $this->createMock(ContainerInterface::class);
@@ -518,59 +516,34 @@ class MagicFacetHandlerTableTermsTest extends TestCase {
 	}//end testAFailedColumnProbeIsLoggedAndGivesAnEmptyFacet()
 
 	/**
-	 * Labels looked up once land in the distributed cache, and another request answers from it.
+	 * #4705: a label stored under the old caller-less distributed key is never served.
+	 *
+	 * The labels come from the object name cache, which filters them by the
+	 * caller's read right, on every request; the handler neither reads nor
+	 * writes the old `openregister_facet_labels` entries.
 	 *
 	 * @return void
 	 */
-	public function testLabelsAreSharedThroughTheDistributedCache(): void {
-		$cache = new class implements ICache {
-			/** @var array<string, mixed> */
-			public array $entries = [];
-
-			public function get($key) {
-				return $this->entries[$key] ?? null;
-			}
-
-			public function set($key, $value, $ttl = 0) {
-				$this->entries[$key] = $value;
-				return true;
-			}
-
-			public function hasKey($key) {
-				return isset($this->entries[$key]);
-			}
-
-			public function remove($key) {
-				unset($this->entries[$key]);
-				return true;
-			}
-
-			public function clear($prefix = '') {
-				$this->entries = [];
-				return true;
-			}
-
-			public static function isAvailable(): bool {
-				return true;
-			}
-		};
+	public function testLabelsAreNotSharedThroughADistributedCache(): void {
+		$factory = $this->createMock(ICacheFactory::class);
+		$factory->expects($this->never())->method('createDistributed');
 		$world = [
 			'columns' => ['nc_openregister_table_7_3' => ['status']],
-			'labelCache' => $cache,
+			'labelCache' => $factory,
 		];
 		$schema = $this->schema(['status' => ['type' => 'string', 'format' => 'uuid', '$ref' => 'status']]);
 		$query = ['_facets' => ['status' => ['type' => 'terms']]];
-		$rows = [['facet_value' => self::OTHER, 'doc_count' => '2']];
+		$rows = [['facet_value' => self::UNKNOWN, 'doc_count' => '2'], ['facet_value' => self::OTHER, 'doc_count' => '1']];
 
 		$first = $this->handler($world + ['rows' => [$rows]])->getSimpleFacets(self::facetTarget('openregister_table_7_3', $this->register(), $schema), $query);
-		$this->assertSame([[self::OTHER]], $this->lookups);
-		$this->assertSame(['facet_labels_7_3_status' => [self::OTHER => 'Afgehandeld']], $cache->entries);
-
 		$second = $this->handler($world + ['rows' => [$rows]])->getSimpleFacets(self::facetTarget('openregister_table_7_3', $this->register(), $schema), $query);
-		$this->assertSame([[self::OTHER]], $this->lookups, 'the second request answers from the distributed cache');
-		$this->assertSame('Afgehandeld', $first['status']['buckets'][0]['label']);
-		$this->assertSame('Afgehandeld', $second['status']['buckets'][0]['label']);
-	}//end testLabelsAreSharedThroughTheDistributedCache()
+
+		$this->assertCount(2, $this->lookups, 'each request asks the name cache, which applies the caller\'s read check');
+		$labels = array_column($second['status']['buckets'], 'label', 'key');
+		$this->assertSame('Afgehandeld', $labels[self::OTHER]);
+		$this->assertSame(substr(self::UNKNOWN, 0, 8) . '...', $labels[self::UNKNOWN], 'a uuid the name cache does not admit gets the short-uuid label');
+		$this->assertSame(array_column($first['status']['buckets'], 'label'), array_column($second['status']['buckets'], 'label'));
+	}//end testLabelsAreNotSharedThroughADistributedCache()
 
 	/**
 	 * The facet target of one magic table.

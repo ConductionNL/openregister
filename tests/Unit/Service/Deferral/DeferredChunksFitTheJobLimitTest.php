@@ -283,6 +283,7 @@ class DeferredChunksFitTheJobLimitTest extends TestCase {
 		foreach ($this->enqueued as $argument) {
 			foreach ($argument['entries'] as $entry) {
 				self::assertSame($entry['uuid'] !== 'big', array_key_exists('oldData', $entry) && $entry['oldData'] !== null);
+				self::assertSame($entry['uuid'] !== 'big', array_key_exists('changes', $entry), 'the change set goes with the data it changes');
 			}
 		}
 	}//end testAnOversizedUpdateIsKeptWithoutItsOldData()

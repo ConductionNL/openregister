@@ -48,25 +48,6 @@ class SeedFlowTimerRegister implements IRepairStep, FlowTimerRegisterPathInterfa
 	 */
 	public const REGISTER_PATH = '/lib/Settings/flow_timer_register.json';
 
-	/**
-	 * Descriptor version passed to the importer's version_compare gate.
-	 *
-	 * 🔴 BUMP THIS WHENEVER THE DESCRIPTOR CHANGES. The importer compares this
-	 * against what the instance already has and does nothing when they match,
-	 * so a descriptor edited without a bump lands on fresh installs only and
-	 * is invisible on every instance that already ran the step. 1.1.0 carries
-	 * the authorization block (read authenticated, write administrator) onto
-	 * the register and both schemas. 1.2.0 declares `serviceHours` on the
-	 * working calendar and stops requiring `rules`: until it landed, an
-	 * administrator's opening hours were dropped by the object store because
-	 * the schema had never heard of the property, and a calendar without a
-	 * holiday list could not be saved at all. 1.4.0 declares `blackouts` and
-	 * `firstWeekOfYear` on the working calendar, which the object store would
-	 * otherwise drop on save.
-	 *
-	 * @var string
-	 */
-	private const REGISTER_VERSION = '1.4.0';
 
 	/**
 	 * Constructor.
@@ -106,7 +87,7 @@ class SeedFlowTimerRegister implements IRepairStep, FlowTimerRegisterPathInterfa
 				return;
 			}
 
-			$descriptor->import(data: $data, version: self::REGISTER_VERSION);
+			$descriptor->import(data: $data, version: DescriptorVersion::of(data: $data));
 
 			$output->info('Flow-timers register imported (working-calendar + escalation-ladder schemas and seeded defaults)');
 		} catch (Throwable $e) {
