@@ -25,7 +25,9 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Support;
 
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Db\Schema\AuthorizationRulesValidator;
 use OCA\OpenRegister\Db\Schema\ConfigurationCheck;
+use OCA\OpenRegister\Db\Schema\DeclaredActions;
 
 /**
  * The schema after the Core configuration check settled its configuration.
@@ -44,4 +46,23 @@ final class CheckedSchema {
 
 		return $schema;
 	}//end settled()
+
+	/**
+	 * Validate the schema's authorization block as the Core check does on a write.
+	 *
+	 * Replaces the removed `Schema::validateAuthorization()`: the rules, the
+	 * declared actions of the schema's configuration and its properties.
+	 *
+	 * @param Schema $schema The schema.
+	 *
+	 * @throws \InvalidArgumentException When the block cannot hold.
+	 *
+	 * @return bool True when it holds.
+	 */
+	public static function authorizationIsValid(Schema $schema): bool {
+		return (new AuthorizationRulesValidator(declaredActions: (new DeclaredActions())->names(configuration: $schema->getConfiguration())))->validate(
+			authorization: $schema->getAuthorization(),
+			properties: $schema->getProperties()
+		);
+	}//end authorizationIsValid()
 }//end class

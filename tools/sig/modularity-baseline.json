@@ -6,8 +6,6 @@
   "lib/Controller/ObjectsController.php -> lib/Search/Service/Geo/GetFeatureRequest.php",
   "lib/Controller/Support/GeoServices.php -> lib/Search/Service/Geo/GeoFeatureCollectionBuilderInterface.php",
   "lib/Db/AuditTrailMapperInterface.php -> lib/Db/AuditTrail.php",
-  "lib/Db/Schema.php -> lib/Db/Schema/AuthorizationRulesValidator.php",
-  "lib/Db/Schema.php -> lib/Db/Schema/DeclaredActions.php",
   "lib/Db/Schema.php -> lib/Db/Schema/PropertyAuthorization.php",
   "lib/Db/Schema/ConfigurationValueRules.php -> lib/Service/Calendar/CalendarDateDeclarationCheck.php",
   "lib/Service/Aggregation/AdhocAggregationRun.php -> lib/Search/Service/Aggregation/AggregationQuery.php",
@@ -307,8 +305,6 @@
   "lib/Db/RunObjectLockMapperInterface.php",
   "lib/Db/Schema.php",
   "lib/Db/Schema/AnnotationVocabulary.php",
-  "lib/Db/Schema/AuthorizationRulesValidator.php",
-  "lib/Db/Schema/DeclaredActions.php",
   "lib/Db/Schema/PropertyAuthorization.php",
   "lib/Db/Schema/TopLevelAnnotationFold.php",
   "lib/Db/Schema/VocabularyEntries.php",
@@ -1539,7 +1535,7 @@
  "exposed_loc": {
   "Compliance": 4914,
   "Configuration": 890,
-  "Core": 35247,
+  "Core": 35029,
   "Files": 1381,
   "Integrations": 7093,
   "Kernel": 10501,
@@ -2122,6 +2118,6 @@
   "lib/Support/UnknownFilterKeys.php"
  ],
  "kernel_loc": 12304,
- "total_loc": 540808,
- "violation_degree": 0.0104
+ "total_loc": 540841,
+ "violation_degree": 0.0102
 }
