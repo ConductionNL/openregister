@@ -11,3 +11,4 @@ PHASE 1 BUILD
 - 2026-12-08T19:31:51Z PR openregister#14169 batch 18 #11039 (Fixes #11039), MERGE PLEASE (own merge refused) [skip ci]
 - 2026-12-08T19:32:03Z START Ruben's 8 Dec decision #4075 (transition-event slug contract on by default + repair step), lease or-issues-decisions-4075, branch app-lane/or-a4/or-decision-4075-slug-contract [skip ci]
 - 2026-12-08T19:33:20Z PR openregister#14170 decision #4075 (Fixes #4075), MERGE PLEASE [skip ci]
+- 2026-12-08T19:36:30Z START Ruben's 8 Dec decision #977 (Tasks tab empty state with 'create task list'), lease or-issues-decisions-977, branches app-lane/or-a4/or-decision-977-tasks-calendar (openregister) + app-lane/or-a4/or-decision-977-tasks-calendar-nextcloud-vue [skip ci]
