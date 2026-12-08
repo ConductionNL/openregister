@@ -20,3 +20,4 @@
 - 2026-12-08T11:04:21Z run end (dossiq-a3). Open MERGE PLEASE: dossiq#9084 (batch 7 part 1), dossiq#9086 (batch 9 part 1). Leases kept: dq-issues-7 (part 2: #5378 #5367 #6073 #5387), dq-issues-9 (part 2). Next run: batch 7/9 part 2 on new branches off development once the PRs merge, else batch 10.
 - 2026-12-08T11:09:14Z PR nextcloud-vue#3291 dq-issues-6 (dossiq #5354 #5822 #5374 #5294 #5356 #5371 #5307 #5824 #5364); MERGE PLEASE queued (+ release and dossiq bump). Lease dq-issues-6 released.
 - 2026-12-08T11:09:14Z START dq-issues-8 (DOSSIQ-FIXES batch 8, dossiq halves: #5877 hide Update now, #5352 hide test-send/bundle, #5827 no grant counts on non-grant cases; #1361 check) branch app-lane/dossiq-a3/dq-issues-8
+- 2026-12-08T11:14:08Z PR dossiq#9087 dq-issues-8 (Fixes #5877; #5827 waits on openregister#9616, NOTE queued; #5352 in nextcloud-vue#3291; #1361 needs live). MERGE PLEASE queued. Lease dq-issues-8 released.
