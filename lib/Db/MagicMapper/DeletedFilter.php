@@ -107,8 +107,10 @@ final class DeletedFilter {
 	 * @param mixed $marker The JSON marker (`deletedAt`, or the older `deleted`), or a bare timestamp.
 	 *
 	 * @return DateTimeImmutable|null
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-trash-statistics-name-the-top-deleters-and-the-oldest-deletion-from-the-same-walk
 	 */
-	private static function deletedAt(mixed $marker): ?DateTimeImmutable {
+	public static function deletedAt(mixed $marker): ?DateTimeImmutable {
 		$decoded = $marker;
 		if (is_string($marker) === true) {
 			$decoded = json_decode($marker, true);

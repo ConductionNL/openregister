@@ -853,6 +853,32 @@ number equals what a separate count with that window would answer.
 - **THEN** they answer 3 in all, 2 this week and 1 today, and every magic table was read once
 - @e2e exclude {asserted in tests/Unit/Db/MagicMapper/MagicMapperDeletedRestoreTest.php and tests/Unit/Controller/DeletedControllerTest.php}
 
+### Requirement: Trash statistics name the top deleters and the oldest deletion from the same walk
+
+The walk that counts the trash SHALL also count its deleted markers per
+deleting user (`deletedBy`) and keep the earliest deletion moment
+(`deletedAt`). `GET /api/deleted/top-deleters` SHALL answer, to an admin only,
+the users who deleted the most objects across the whole trash, most first,
+at most ten, users with the same count ordered by name, each as
+`{user, count}`; it SHALL never answer users who deleted nothing. A marker
+that names no deleting user SHALL count in the totals but under no user.
+`GET /api/deleted/statistics` SHALL answer `oldestDays` as the whole days
+since the earliest deletion the caller may read, and 0 for an empty trash.
+
+#### Scenario: Two users emptied part of a register
+
+- **GIVEN** a trash where `pieter` deleted three objects, `anna` deleted one and one older row names no deleter
+- **WHEN** an admin asks for the top deleters
+- **THEN** they answer `pieter` with 3 first and `anna` with 1 second, and nobody else
+- @e2e exclude {asserted in tests/Unit/Db/MagicMapper/DeletedMarkerTallyTest.php and tests/Unit/Controller/DeletedControllerTest.php}
+
+#### Scenario: The oldest deletion is a month old
+
+- **GIVEN** a trash whose earliest deletion was 30 days ago
+- **WHEN** the statistics are asked
+- **THEN** `oldestDays` is 30
+- @e2e exclude {asserted in tests/Unit/Controller/DeletedControllerTest.php}
+
 ## Current Implementation Status
 - **Fully implemented:**
   - `DeleteObject` (`lib/Service/Object/DeleteObject.php`) implements soft delete with:
@@ -863,8 +889,8 @@ number equals what a separate count with that window would answer.
   - `ObjectEntity` (`lib/Db/ObjectEntity.php`) with `deleted` JSON field storing deletion metadata (`deletedBy`, `deletedAt`, `purgeDate`, `retentionPeriod`, `deletedReason`); `delete()` method calculates purge date (currently hardcoded to 31 days, `@todo` at line 927 to use actual `retentionPeriod` parameter)
   - `DeletedController` (`lib/Controller/DeletedController.php`) with complete trash/recycle bin API:
     - `GET /api/deleted` -- list soft-deleted objects with pagination, sorting, filtering
-    - `GET /api/deleted/statistics` -- deletion statistics (total, today, this week)
-    - `GET /api/deleted/top-deleters` -- top deleters analytics (stub)
+    - `GET /api/deleted/statistics` -- deletion statistics (total, today, this week, oldest deletion in days)
+    - `GET /api/deleted/top-deleters` -- top deleters analytics (admin only, from the statistics walk)
     - `POST /api/deleted/{id}/restore` -- restore single object (clears `deleted` via direct SQL)
     - `POST /api/deleted/restore` -- restore multiple objects
     - `DELETE /api/deleted/{id}` -- permanently delete single object
@@ -888,7 +914,6 @@ number equals what a separate count with that window would answer.
   - Automated purge background job for expired soft-deleted objects (no `PurgeExpiredJob` exists)
   - Schema-level delete retention override (retention is global only via `ObjectRetentionHandler`)
   - Restore audit trail entries (restoring an object does not currently create an audit entry)
-  - `DeletedController::topDeleters()` returns mock data (aggregation query not implemented)
   - `DeletedController::restoreMultiple()` and `destroyMultiple()` lack register/schema filtering (noted as TODO: "unsafe")
   - GDPR pseudonymization of deletion audit trail entries
   - Delete notification/webhook integration (no `INotifier` notification on deletion)

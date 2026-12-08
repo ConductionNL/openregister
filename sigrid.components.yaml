@@ -390,6 +390,7 @@ components:
       - ".*/lib/Db/MagicMapper/DeferredEventSnapshots[.]php"
       - ".*/lib/Db/MagicMapper/DeletedFilter[.]php"
       - ".*/lib/Db/MagicMapper/DeletedLens[.]php"
+      - ".*/lib/Db/MagicMapper/DeletedMarkerTally[.]php"
       - ".*/lib/Db/MagicMapper/DraftListRequest[.]php"
       - ".*/lib/Db/MagicMapper/EmptyTables[.]php"
       - ".*/lib/Db/MagicMapper/EncryptedOrderRefusal[.]php"
