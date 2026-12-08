@@ -28,6 +28,7 @@ use Exception;
 use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Db\OrganisationMapperInterface;
 use OCA\OpenRegister\Exception\OrganisationSlugConflictException;
+use OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface;
 use OCA\OpenRegister\Kernel\Contracts\DefaultOrganisationInterface;
 use OCA\OpenRegister\Service\Organisation\NewOrganisation;
 use OCA\OpenRegister\Service\Rbac\OrganisationSpecialRightsInterface;
@@ -59,7 +60,7 @@ use Symfony\Component\Uid\Uuid;
  *
  * @spec openspec/specs/saas-multi-tenant/spec.md
  */
-class OrganisationService implements OrganisationServiceInterface, DefaultOrganisationInterface {
+class OrganisationService implements OrganisationServiceInterface, DefaultOrganisationInterface, TenancyInterface {
 	/**
 	 * App name for user configuration storage
 	 */
@@ -998,6 +999,49 @@ class OrganisationService implements OrganisationServiceInterface, DefaultOrgani
 
 		return $saved;
 	}//end createOrganisation()
+
+	/**
+	 * The organisation with a uuid (the Core tenancy port).
+	 *
+	 * @param string $uuid The organisation uuid.
+	 *
+	 * @return Organisation
+	 *
+	 * @throws DoesNotExistException When no organisation has the uuid.
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function organisation(string $uuid): Organisation {
+		return $this->organisationMapper->findByUuid(uuid: $uuid);
+	}//end organisation()
+
+	/**
+	 * The organisation with a slug (the Core tenancy port).
+	 *
+	 * @param string $slug The organisation slug.
+	 *
+	 * @return Organisation
+	 *
+	 * @throws DoesNotExistException When no organisation has the slug.
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function organisationBySlug(string $slug): Organisation {
+		return $this->organisationMapper->findBySlug(slug: $slug);
+	}//end organisationBySlug()
+
+	/**
+	 * The uuids of an organisation's parents, direct parent first (the Core tenancy port).
+	 *
+	 * @param string $organisationUuid The organisation.
+	 *
+	 * @return array<int, string>
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function parentChain(string $organisationUuid): array {
+		return $this->organisationMapper->findParentChain(organisationUuid: $organisationUuid);
+	}//end parentChain()
 
 	/**
 	 * Check if current user has access to an organisation
