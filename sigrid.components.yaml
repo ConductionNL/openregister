@@ -767,6 +767,7 @@ components:
       - ".*/lib/Service/Oas/OasETagComputerInterface[.]php"
       - ".*/lib/Service/Oas/OasExtendedTypes[.]php"
       - ".*/lib/Service/Oas/OasIssue[.]php"
+      - ".*/lib/Service/Oas/OasIssueLog[.]php"
       - ".*/lib/Service/Oas/OasMetaSchemaCheck[.]php"
       - ".*/lib/Service/Oas/OasNames[.]php"
       - ".*/lib/Service/Oas/OasPropertySanitizer[.]php"
