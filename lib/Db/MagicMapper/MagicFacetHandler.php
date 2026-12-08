@@ -615,7 +615,7 @@ class MagicFacetHandler {
 		// arms. Refuse HERE, before the per-facet queries, whose own catch blocks
 		// would turn the refusal into empty buckets with only a log line.
 		$this->searchHandler?->refuseRelatedRowFilters(query: $query);
-		ReferenceFacetConfig::refuseAcrossSchemas(facetConfig: ($query['_facets'] ?? null));
+		(new ReferenceFacetConfig())->refuseAcrossSchemas(facetConfig: ($query['_facets'] ?? null));
 
 		$facetConfig = $query['_facets'] ?? [];
 		if (empty($facetConfig) === true) {
