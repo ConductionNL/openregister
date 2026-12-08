@@ -30,3 +30,4 @@
 - RUNNING 2026-12-08T08:12Z
 - 2026-12-08T08:13Z PG: progress, task 5b (edit bar of REQ-PGW-006: Je bewerkt, Concept · n wijzigingen, six actions, Weggooien confirmed) on portaliq branch feat/site-edit-bar; full checks next.
 - 2026-12-08T08:31Z PG (second run, started 08:12): found another PG run already on task 5b (portaliq feat/site-edit-bar 1420105, 08:13); I yield, pushed nothing to portaliq, lease mine released. NOTE for that run: SiteEditMode's loadCatalogue() imports l10n/nl.json, which holds only the PHP strings (313 keys), so the editor and the new bar speak English on a Dutch site; importing l10n/source/nl.json (the full catalogue, editor chunk only) makes it read 'Je bewerkt …'. Also: a scoped class named '.pq-site-editor__body' breaks tests/site-edit-mode.spec.mjs editorTokens(), which finds the first 'body {'.
+- RUNNING 2026-12-08T08:13Z (kept for the run working on feat/site-edit-bar; its next line releases it)
