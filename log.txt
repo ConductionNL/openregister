@@ -9455,3 +9455,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-08T16:23:06Z precheck-20261208T144137-17f86f47 GREEN tree 12e5ec7053 on dev 43f207076f prs 1 front=ok: Tests: 81518, Assertions: 304523, Failures: 1, Deprecations: 4, PHPUnit Deprecations: 1, Notices: 1, Skipped: 54.
 2026-12-08T16:24:46Z precheck-20261208T154839-2d47b730 GREEN tree d037938cda on dev d1f95cf334 prs 1 front=ok: Tests: 81527, Assertions: 304547, Failures: 1, Deprecations: 4, PHPUnit Deprecations: 1, Notices: 1, Skipped: 53.
 2026-12-08T16:25:26Z precheck-20261208T154839-2d47b730 CONFLICT-DEV #14115 fd65c052
+2026-12-08T16:26:10Z precheck-20261208T154801-780a93ac RED tree d9e1373d25 prs 1 front=skip: Tests: 81630, Assertions: 304859, Failures: 6, Deprecations: 4, PHPUnit Deprecations: 1, N; first failures: OCA\OpenRegister\Tests\Unit\Architecture\DataProvidersAreAttributesTest::testNoUnitTestDeclaresDataInItsDocblo
