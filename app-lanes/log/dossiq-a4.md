@@ -7,3 +7,4 @@
 - 2026-12-08T19:11:17Z MERGED nextcloud-vue#3366 (#5373 More tabs control) by the coordinator; dossiq#9198 becomes live after its merge + the next -dev bump. [skip ci]
 - 2026-12-08T19:11:50Z MERGED dossiq#9196 (Fixes #6055 #6054, batch 16) by the coordinator. DOSSIQ-FIXES batch 16 done. [skip ci]
 - 2026-12-08T19:11:59Z MERGED dossiq#9197 (#5390) and #9198 (#5373) by the coordinator. All 5 PRs of this run are in. Open: dossiq bump to the next nextcloud-vue -dev (carries #3363 and #3366) makes #6054's labelled fields and #5373's More tabs control live; close #6054 #6055 #5390 #5373 by hand. [skip ci]
+- 2026-12-08T19:20:56Z START dossiq-a4 (session session-20261208T192043-06ea7246). TAKEOVER stale lease dq-issues-6 (expired 15:41Z). nextcloud-vue#3291 (dossiq-a3) is dirty after #3314 landed #5294 #5356 #5822; START carry the other six (#5354 #5374 #5371 #5307 #5824 #5364) onto a fresh branch app-lane/dossiq-a4/dq-issues-6 from development [skip ci]
