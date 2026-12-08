@@ -690,6 +690,62 @@ handling = [
         status(403) + t('no incidents are returned', "pm.expect(pm.response.json()).to.not.have.property('incidents');"), who=USER),
 ]
 
+# ---- part 9 (cov-newman-4 run 3): suspend, resume and extend a case ----
+L = '/index.php/apps/dossiq/api/case/{{flow_life_case}}'
+def lstate(title, *lines):
+    return status(200) + t(title, "const b = pm.response.json();", *lines)
+lifecycle = [
+    req('seed a case type that allows suspension and one extension of 28 days', 'POST', OR + '/caseType',
+        status(201) + t('the type allows both', "const b = pm.response.json();",
+                        "pm.expect(b.suspensionAllowed).to.eql(true);", "pm.expect(b.maxExtensions).to.eql(1);", save('flow_life_type', 'b.id')),
+        body={'title': 'Newman flows lifecycle type', 'description': 'seeded by dossiq-api-flows', 'processingDeadline': 'P56D',
+              'suspensionAllowed': True, 'extensionAllowed': True, 'extensionPeriod': 'P28D', 'maxExtensions': 1}),
+    req('seed a case of that type with a deadline', 'POST', OR + '/case',
+        status(201) + t('the deadline is stored', "const b = pm.response.json();",
+                        "pm.expect(b.deadline).to.match(/^2027-01-26/);", save('flow_life_case', 'b.id')),
+        body={'title': 'Newman flows lifecycle case', 'caseType': '{{flow_life_type}}', 'assignee': '{{admin_user}}',
+              'startDate': '2026-12-01', 'deadline': '2027-01-26'}),
+    req('the case can be suspended and extended', 'GET', L + '/lifecycle',
+        lstate('canSuspend and canExtend, not suspended', "pm.expect(b.suspended).to.eql(false);",
+               "pm.expect(b.canSuspend).to.eql(true);", "pm.expect(b.canExtend).to.eql(true);", "pm.expect(b.canResume).to.eql(false);",
+               "pm.expect(b.extensionCount).to.eql(0);")),
+    req('a plain case type allows no suspension', 'POST', '/index.php/apps/dossiq/api/case/{{flow_case}}/suspend',
+        status(409) + errcode('suspension_not_allowed'), body={'reason': 'Waiting for the applicant', 'days': 14}),
+    req('suspending without a reason is refused', 'POST', L + '/suspend', status(400) + errcode('reason_required'), body={'days': 14}),
+    req('a non-admin outsider cannot suspend the case', 'POST', L + '/suspend',
+        status(403, 404) + t('no lifecycle state is returned', "pm.expect(pm.response.json()).to.not.have.property('suspended');"),
+        who=USER, body={'reason': 'x', 'days': 14}),
+    req('an anonymous caller cannot suspend the case', 'POST', L + '/suspend', status(401), who=None, body={'reason': 'x', 'days': 14}),
+    req('resuming a case that is not suspended is a conflict', 'POST', L + '/resume', status(409) + errcode('not_suspended'),
+        body={'reason': 'Documents received'}),
+    req('suspend the case', 'POST', L + '/suspend',
+        lstate('it is suspended and can be resumed', "pm.expect(b.suspended).to.eql(true);",
+               "pm.expect(b.canResume).to.eql(true);", "pm.expect(b.canSuspend).to.eql(false);"),
+        body={'reason': 'Waiting for the applicant', 'days': 14}),
+    req('suspending it twice is a conflict', 'POST', L + '/suspend', status(409) + errcode('already_suspended'), body={'reason': 'again', 'days': 3}),
+    req('the lifecycle reads back as suspended', 'GET', L + '/lifecycle', lstate('suspended', "pm.expect(b.suspended).to.eql(true);")),
+    req('resuming without a reason is refused', 'POST', L + '/resume', status(400) + errcode('reason_required'), body={}),
+    req('resume the case', 'POST', L + '/resume',
+        lstate('it runs again', "pm.expect(b.suspended).to.eql(false);", "pm.expect(b.canSuspend).to.eql(true);"),
+        body={'reason': 'Documents received'}),
+    req('a non-admin outsider cannot extend the case', 'POST', L + '/extend',
+        status(403, 404) + t('no lifecycle state is returned', "pm.expect(pm.response.json()).to.not.have.property('deadline');"),
+        who=USER, body={'reason': 'x', 'days': 28}),
+    req('extend the case once', 'POST', L + '/extend',
+        lstate('the deadline moves 28 days and the one extension is used', "pm.expect(b.deadline).to.eql('2027-02-23');",
+               "pm.expect(b.extensionCount).to.eql(1);", "pm.expect(b.canExtend).to.eql(false);",
+               "pm.expect(b.notice.noticeStatus).to.eql('not-sent');"),
+        body={'reason': 'Complex case', 'days': 28}),
+    req('a second extension is over the limit', 'POST', L + '/extend', status(409) + errcode('extension_limit_reached'),
+        body={'reason': 'Complex case', 'days': 28}),
+    req('the case stores the extension', 'GET', OR + '/case/{{flow_life_case}}',
+        status(200) + t('one P28D extension, planned end 2027-02-23', "const b = pm.response.json();",
+                        "pm.expect(b.extensionCount).to.eql(1);", "pm.expect(b.statutoryExtension).to.eql('P28D');",
+                        "pm.expect(b.plannedEndDate).to.match(/^2027-02-23/);")),
+    req('a non-admin outsider cannot read the lifecycle', 'GET', L + '/lifecycle',
+        status(403, 404) + t('no lifecycle state is returned', "pm.expect(pm.response.json()).to.not.have.property('suspended');"), who=USER),
+]
+
 cleanup = [
     req('delete the goal', 'DELETE', '/index.php/apps/openregister/api/objects/dossiq/casePlanGoal/{{flow_goal}}', status(204, 200)),
     req('the case has no goals left', 'GET', C + '/goals',
@@ -729,10 +785,11 @@ items = [setup,
          {'name': '11 seeded: a refusal that succeeds (to a role\'s team, and to no team)', 'item': refusals},
          {'name': '12 seeded: scoring bids with the case\'s formula, and the evaluation matrix', 'item': scoring},
          {'name': '13 seeded: attention flag, claim and release, incidents', 'item': handling},
+         {'name': '14 seeded: suspend, resume and extend a case', 'item': lifecycle},
          {'name': '98 cleanup', 'item': cleanup}] + teardown
-variables = read['variable'] + [{'key': k, 'value': ''} for k in ('flow_case_type', 'flow_case', 'flow_case_2', 'flow_goal', 'flow_finding_type', 'flow_finding_case', 'flow_session_type', 'flow_session_case', 'flow_finding', 'flow_far', 'flow_near', 'flow_session', 'flow_session_waived', 'flow_template', 'flow_run', 'flow_link_type', 'flow_link_case', 'flow_link_parent', 'flow_adm_type', 'flow_adm_case', 'flow_ref_role', 'flow_ref_type', 'flow_ref_type_2', 'flow_ref_case', 'flow_ref_case_2', 'flow_formula', 'flow_tender', 'flow_supplier', 'flow_bid_1', 'flow_bid_2', 'flow_bid_3', 'flow_evaluation_1', 'flow_evaluation_2', 'flow_work_case', 'flow_incident')]
+variables = read['variable'] + [{'key': k, 'value': ''} for k in ('flow_case_type', 'flow_case', 'flow_case_2', 'flow_goal', 'flow_finding_type', 'flow_finding_case', 'flow_session_type', 'flow_session_case', 'flow_finding', 'flow_far', 'flow_near', 'flow_session', 'flow_session_waived', 'flow_template', 'flow_run', 'flow_link_type', 'flow_link_case', 'flow_link_parent', 'flow_adm_type', 'flow_adm_case', 'flow_ref_role', 'flow_ref_type', 'flow_ref_type_2', 'flow_ref_case', 'flow_ref_case_2', 'flow_formula', 'flow_tender', 'flow_supplier', 'flow_bid_1', 'flow_bid_2', 'flow_bid_3', 'flow_evaluation_1', 'flow_evaluation_2', 'flow_work_case', 'flow_incident', 'flow_life_type', 'flow_life_case')]
 col = {'info': {'name': 'dossiq-api-flows',
-                'description': 'Seeded success paths on dossiq\'s own case routes: seeds a case type and two cases through the OpenRegister objects API, then adds/lists/closes a goal, checks the access purpose, relates/unrelates the cases (both sides), records/approves a finding with the letter refusals, plans/attends/minutes/waives a hearing, submits conforming and failing checklist runs, links and unlinks a declared relation role, judges admissibility and checks the refusal guards, refuses a case to a declared role\'s team and to a destination no role answers, scores admissible bids with the case\'s price-quality formula and reads the ranked evaluation matrix, raises and clears the attention flag, claims and releases a case, records/assigns/settles an incident, with error paths and non-admin/anonymous refusals on the real objects, removes the goal, finding, hearings, checklist template, organisation role, scoring formula, supplier, bids, evaluations and incident; the cases stay because the case schema is archival (delete refused, asserted), and each run seeds fresh ones. Generated by cov/tools/newman-flows/gen_dq.py on the sig-pipeline/state branch.',
+                'description': 'Seeded success paths on dossiq\'s own case routes: seeds a case type and two cases through the OpenRegister objects API, then adds/lists/closes a goal, checks the access purpose, relates/unrelates the cases (both sides), records/approves a finding with the letter refusals, plans/attends/minutes/waives a hearing, submits conforming and failing checklist runs, links and unlinks a declared relation role, judges admissibility and checks the refusal guards, refuses a case to a declared role\'s team and to a destination no role answers, scores admissible bids with the case\'s price-quality formula and reads the ranked evaluation matrix, raises and clears the attention flag, claims and releases a case, records/assigns/settles an incident, suspends/resumes/extends a case up to its limit, with error paths and non-admin/anonymous refusals on the real objects, removes the goal, finding, hearings, checklist template, organisation role, scoring formula, supplier, bids, evaluations and incident; the cases stay because the case schema is archival (delete refused, asserted), and each run seeds fresh ones. Generated by cov/tools/newman-flows/gen_dq.py on the sig-pipeline/state branch.',
                 'schema': 'https://schema.getpostman.com/json/collection/v2.1.0/collection.json'},
        'item': items, 'variable': variables}
 out = f'{repo}/tests/postman/dossiq-api-flows.postman_collection.json'
