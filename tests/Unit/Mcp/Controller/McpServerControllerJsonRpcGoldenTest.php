@@ -665,7 +665,7 @@ class McpServerControllerJsonRpcGoldenTest extends TestCase {
 				'calls' => [],
 			],
 			'expired session' => [
-				'status' => 200,
+				'status' => 404,
 				'session' => null,
 				'authenticate' => null,
 				'data' => [
