@@ -1615,6 +1615,7 @@
         "Open connections sidebar": "Отвори бочну траку веза",
         "Open folder": "Отвори фасциклу",
         "Open in OpenRegister": "Отвори у OpenRegister-у",
+        "Open in %s.": "Отвори у апликацији %s.",
         "Open n8n Editor": "Отвори n8n уређивач",
         "OpenAI Chat Settings": "Подешавања OpenAI ћаскања",
         "OpenAI Embedding Configuration": "Конфигурација OpenAI уграђивања",

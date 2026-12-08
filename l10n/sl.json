@@ -1615,6 +1615,7 @@
         "Open connections sidebar": "Odpri stransko vrstico povezav",
         "Open folder": "Otvori mapu",
         "Open in OpenRegister": "Odpri v OpenRegister",
+        "Open in %s.": "Odpri v aplikaciji %s.",
         "Open n8n Editor": "Otvori n8n uredjivač",
         "OpenAI Chat Settings": "Nastavitve OpenAI klepeta",
         "OpenAI Embedding Configuration": "Konfiguracija OpenAI vdelava",

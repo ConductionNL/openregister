@@ -1615,6 +1615,7 @@
         "Open connections sidebar": "Otevřít postranní panel propojení",
         "Open folder": "Otevřít složku",
         "Open in OpenRegister": "Otevřít v OpenRegister",
+        "Open in %s.": "Otevřít v aplikaci %s.",
         "Open n8n Editor": "Otevřít editor n8n",
         "OpenAI Chat Settings": "Nastavení chatu OpenAI",
         "OpenAI Embedding Configuration": "Konfigurace vložení OpenAI",

@@ -1615,6 +1615,7 @@
         "Open connections sidebar": "Avaa yhteyksien sivupalkki",
         "Open folder": "Avaa kansio",
         "Open in OpenRegister": "Avaa OpenRegisterissä",
+        "Open in %s.": "Avaa sovelluksessa %s.",
         "Open n8n Editor": "Avaa n8n-editori",
         "OpenAI Chat Settings": "OpenAI-keskusteluasetukset",
         "OpenAI Embedding Configuration": "OpenAI-upotusmääritykset",

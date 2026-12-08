@@ -1615,6 +1615,7 @@
         "Open connections sidebar": "Öppna sidofältet för anslutningar",
         "Open folder": "Öppna mapp",
         "Open in OpenRegister": "Öppna i OpenRegister",
+        "Open in %s.": "Öppna i %s.",
         "Open n8n Editor": "Öppna n8n-redigeraren",
         "OpenAI Chat Settings": "OpenAI chattinställningar",
         "OpenAI Embedding Configuration": "OpenAI inbäddningskonfiguration",

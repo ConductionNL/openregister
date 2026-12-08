@@ -1615,6 +1615,7 @@
         "Open connections sidebar": "Kapcsolatok oldalsávjának megnyitása",
         "Open folder": "Mappa megnyitása",
         "Open in OpenRegister": "Megnyitás az OpenRegisterben",
+        "Open in %s.": "Megnyitás itt: %s.",
         "Open n8n Editor": "n8n szerkesztő megnyitása",
         "OpenAI Chat Settings": "OpenAI csevegési beállítások",
         "OpenAI Embedding Configuration": "OpenAI beágyazási konfiguráció",
