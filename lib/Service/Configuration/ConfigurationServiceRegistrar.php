@@ -56,6 +56,7 @@ use OCA\OpenRegister\Service\ConfigurationService;
 use OCA\OpenRegister\Service\FileService;
 use OCA\OpenRegister\Kernel\Contracts\SchemaConfigurationCheckInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Kernel\Contracts\SchemaEditHistoryInterface;
 use OCA\OpenRegister\Kernel\Contracts\Search\SearchBackendSettingsInterface;
 use OCA\OpenRegister\Service\Schema\SchemaVersioningService;
 use OCA\OpenRegister\Service\Settings\CacheSettingsHandler;
@@ -69,6 +70,7 @@ use OCA\OpenRegister\Service\SettingsService;
 use OCA\OpenRegister\Service\ShippedBaseline\DescriptorParts;
 use OCA\OpenRegister\Service\ShippedBaseline\DivergenceComparator;
 use OCA\OpenRegister\Service\ShippedBaseline\GuardedDescriptorMerge;
+use OCA\OpenRegister\Service\ShippedBaseline\LocalEditAttribution;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedAuthorizationDecision;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedBaselineStore;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedConfigurationGuard;
@@ -779,7 +781,11 @@ final class ConfigurationServiceRegistrar {
 			divergence: new ShippedDivergenceReport(
 				schemas: $container->get(SchemaMapperInterface::class),
 				baselines: $container->get(ShippedBaselineStore::class),
-				comparator: new DivergenceComparator(parts: new DescriptorParts())
+				comparator: new DivergenceComparator(parts: new DescriptorParts()),
+				attribution: new LocalEditAttribution(
+					history: $container->get(SchemaEditHistoryInterface::class),
+					logger: $container->get(LoggerInterface::class)
+				)
 			)
 		);
 	}//end buildConfigurationExplainer()

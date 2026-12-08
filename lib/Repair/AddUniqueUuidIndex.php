@@ -131,19 +131,17 @@ class AddUniqueUuidIndex implements IRepairStep {
 	/**
 	 * The line that names a table's duplicated uuids.
 	 *
+	 * Delegates to {@see MagicTableTarget::duplicateUuidReport()}.
+	 *
 	 * @param MagicTableTarget   $target     The table.
 	 * @param array<string, int> $duplicates Row count per duplicated uuid.
 	 *
 	 * @return string The report line.
 	 *
 	 * @spec openspec/specs/magic-table-columns/spec.md
+	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md
 	 */
 	public static function duplicateReport(MagicTableTarget $target, array $duplicates): string {
-		$listed = [];
-		foreach ($duplicates as $uuid => $rows) {
-			$listed[] = $uuid . ' (' . $rows . ' rows)';
-		}
-
-		return $target->label() . ': no unique uuid index added, resolve these duplicate uuids first: ' . implode(', ', $listed);
+		return $target->duplicateUuidReport(duplicates: $duplicates);
 	}//end duplicateReport()
 }//end class
