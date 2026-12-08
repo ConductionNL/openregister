@@ -746,7 +746,9 @@ class PropertyRbacHandler implements PropertyRbacHandlerInterface, PropertyAcces
 
 		// Skip authorization check if the value hasn't actually changed.
 		// This allows PATCH operations to include unchanged protected fields
-		// without triggering authorization errors.
+		// without triggering authorization errors. Kept by decision (#1795, 8 Dec
+		// 2026): resubmitting the stored value is no write, so it is neither
+		// refused nor audited (auth-system, unchanged protected values).
 		if ($request->isCreate === false
 			&& array_key_exists($property, $request->object) === true
 			&& $write->incoming[$property] === $request->object[$property]
