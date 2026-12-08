@@ -2075,6 +2075,7 @@ Service/BulkJob/BulkJobExecutor.php,277,Service,Flows,Flows/Service/BulkJob/Bulk
 Service/BulkJob/BulkJobGuards.php,75,Service,Flows,Flows/Service/BulkJob/BulkJobGuards.php,0,,Processes
 Service/BulkJob/BulkJobReversal.php,104,Service,Flows,Flows/Service/BulkJob/BulkJobReversal.php,0,,Processes
 Service/BulkJob/BulkJobService.php,290,Service,Flows,Flows/Service/BulkJob/BulkJobService.php,2,,Processes
+Service/BulkJob/BulkJobStall.php,,Service,,,,,Processes
 Service/BulkJob/BulkSelectionResolver.php,95,Service,Flows,Flows/Service/BulkJob/BulkSelectionResolver.php,0,,Processes
 Service/BulkJob/ReversibilityAnnotationValidator.php,137,Service,Service,Service/BulkJob/ReversibilityAnnotationValidator.php,0,,Processes
 Service/BulkJob/ReversibilityDeclarationException.php,16,Service,Flows,Flows/Service/BulkJob/ReversibilityDeclarationException.php,0,481,Core

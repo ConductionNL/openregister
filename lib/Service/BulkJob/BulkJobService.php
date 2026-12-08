@@ -101,6 +101,7 @@ class BulkJobService implements BulkJobServiceInterface {
 	 */
 	public const BATCH_SIZE_DEFAULT = 25;
 
+
 	/**
 	 * Constructor.
 	 *
@@ -373,6 +374,14 @@ class BulkJobService implements BulkJobServiceInterface {
 	 * @spec openspec/specs/bulk-action-jobs/spec.md
 	 */
 	public function cancel(BulkJob $job): BulkJob {
+		// A stalled job has no runner left to complete the `cancelling`
+		// handshake, so it is cancelled straight through (#3975 finding 5).
+		if ((new BulkJobStall())->isStalled(job: $job) === true) {
+			$job->setState(BulkJob::STATE_CANCELLED);
+
+			return $this->store->jobMapper->save($job);
+		}
+
 		if ($job->getState() === BulkJob::STATE_RUNNING) {
 			$job->setState(BulkJob::STATE_CANCELLING);
 
@@ -471,6 +480,8 @@ class BulkJobService implements BulkJobServiceInterface {
 	/**
 	 * Retry a job that stopped part way, without repeating a member.
 	 *
+	 * A running job that has stalled (see BulkJobStall) counts as stopped.
+	 *
 	 * @param BulkJob $job The stopped job.
 	 *
 	 * @return BulkJob The running job.
@@ -481,8 +492,9 @@ class BulkJobService implements BulkJobServiceInterface {
 	 */
 	public function retry(BulkJob $job): BulkJob {
 		$retryable = [BulkJob::STATE_FAILED, BulkJob::STATE_CANCELLED, BulkJob::STATE_COMPLETED];
+		$stalled   = (new BulkJobStall())->isStalled(job: $job);
 
-		if (in_array($job->getState(), $retryable, true) === false) {
+		if (in_array($job->getState(), $retryable, true) === false && $stalled === false) {
 			throw new BulkJobRefusedException(
 				message: 'Only a job that has stopped can be retried. This one is '.$job->getState().'.',
 				reason: 'not-retryable',
@@ -502,6 +514,12 @@ class BulkJobService implements BulkJobServiceInterface {
 
 		$report = ($job->getReport() ?? []);
 		$report['retries'] = ((int)($report['retries'] ?? 0) + 1);
+		if ($stalled === true) {
+			// The worker died mid-run: say so, so the retry does not read as
+			// a second runner racing the first (#3975 finding 5).
+			$report['stalledRunsRecovered'] = ((int)($report['stalledRunsRecovered'] ?? 0) + 1);
+		}
+
 		$report['skippedAsAlreadyApplied'] = $job->getApplied();
 
 		$job->setReport($report);
