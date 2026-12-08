@@ -36,6 +36,7 @@ jest.mock('./sections/IntegrationRegistry.vue', () => ({ __esModule: true, defau
 jest.mock('./sections/FlowConfiguration.vue', () => ({ __esModule: true, default: { name: 'FlowConfiguration', props: ['pushStatus'], render: () => null } }))
 jest.mock('./sections/LlmConfiguration.vue', () => ({ __esModule: true, default: { name: 'LlmConfiguration', props: ['pushStatus'], render: () => null } }))
 jest.mock('./sections/LoadSheddingConfiguration.vue', () => ({ __esModule: true, default: { name: 'LoadSheddingConfiguration', props: ['pushStatus'], render: () => null } }))
+jest.mock('./sections/MachineCredentials.vue', () => ({ __esModule: true, default: { name: 'MachineCredentials', render: () => null } }))
 jest.mock('./sections/LogIntegrity.vue', () => ({ __esModule: true, default: { name: 'LogIntegrity', props: ['pushStatus'], render: () => null } }))
 jest.mock('./sections/MultitenancyConfiguration.vue', () => ({ __esModule: true, default: { name: 'MultitenancyConfiguration', props: ['pushStatus'], render: () => null } }))
 jest.mock('./sections/OrganisationConfiguration.vue', () => ({ __esModule: true, default: { name: 'OrganisationConfiguration', props: ['pushStatus'], render: () => null } }))
