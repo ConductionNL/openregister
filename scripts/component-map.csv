@@ -3760,7 +3760,6 @@ Service/Archival/,,Service,,,,,Compliance
 Service/Archival/InheritedAppraisal.php,,Service,,,,,Compliance
 Service/Audit/,,Service,,,,,Compliance
 Service/Authorization/,,Service,,,,,Core
-Service/Bindings/,,Service,,,,,Integrations
 Service/BulkJob/,,Service,,,,,Processes
 Service/Calculation/,,Service,,,,,Processes
 Service/Calendar/,,Service,,,,,Processes
