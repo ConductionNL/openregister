@@ -41,3 +41,4 @@
 - 2026-12-08T12:22:00Z PR nextcloud-vue#3319 (47921d25) #1420 quick-edit case (foreign collectionUrl row uses its own pair). MERGE PLEASE queued. [skip ci]
 - 2026-12-08T12:23:33Z PR nextcloud-vue#3320 (f4fa5f16) #1420 export case (selected foreign rows export per pair). MERGE PLEASE queued. #1420 now only the counts case left. [skip ci]
 - 2026-12-08T12:29:34Z PR nextcloud-vue#3324 (6253bc05) DOSSIQ-FIXES batch 18 part 5: #5297 action rows hover + row-wide link. MERGE PLEASE queued. [skip ci]
+- 2026-12-08T12:33:35Z PR nextcloud-vue#3325 (854c47e1) DOSSIQ-FIXES batch 18 part 6: #6051 library half (accessPurpose closed texts). MERGE PLEASE queued. [skip ci]
