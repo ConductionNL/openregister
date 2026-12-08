@@ -1,0 +1,15 @@
+# opencatalogi live e2e, live-opencatalogi-1, 2026-12-08 11:40-13:40Z
+# NC 34.0.6 + PG 16 + Redis (APCu local), php -S :8095 (8 workers), OR main 25a7ddc5, opencatalogi development e839938 (run 1) / + fixes below (run 2), CI seed (ci-seed.sh), cron loop.
+# Run 1 (no integriq): 330 passed / 13 failed / 15 skipped / 1 did not run (30.9m).
+# Run 2 (integriq development 9af11ee installed, #3636/#3637 built in): 337 passed / 7 failed (36.0m).
+FIXED (PR, MERGE PLEASE queued; #3636 and #3637 merged 12:51Z):
+instance-staging-mode.spec.ts:49 :: InstanceModeConfirmDialog (+ ConfirmObjectActionDialog) used <CnDialog> without importing it since #3580, so the confirm never opened; opencatalogi#3636 (merged)
+woo-request-handover.spec.ts:21 :: POST /api/woo/requests answers 405, not 404 (route removed; GET /api/{catalogSlug}/{id} matches the path); scenario + spec accept 404|405; opencatalogi#3637 (merged)
+officer-accessibility Dashboard axe scrollable-region-focusable (OPEN since 7 Dec) :: .search-terms-content scrolls once searches accumulate and holds nothing focusable; tabindex 0 + role region + name; opencatalogi#3639
+harvest-conflict-review.spec.ts:251 :: catalogue option outside the clipped dropdown on an instance with more catalogues; helper types the title first; opencatalogi#3640
+RIG, not app (green once the rig is right):
+integrations-page :88/:115/:166, woo-national-output-assurance:82 :: integriq not installed -> 5/5 green with integriq development
+woo-national-output-assurance:82 also needs cwd = Nextcloud root (php occ); data-file-import-failure-alert :99/:171 :: green alone (order)
+SANDBOX, not taken:
+performance.js Dashboard/Search/Catalogs/Directory/Flows :: php -S; measured on the reference stack instead (PERF-HANDOFF opencatalogi#3400 item, 12:55Z)
+CI (officer-flow-accessibility 1.3) :: Code Quality 47976863220 (8 Dec) E2E job died in 'Build additional app frontends': OR main lock regressed for npm 11 (#13785); openregister#14051
