@@ -9878,17 +9878,18 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
                         AND table_name LIKE ?';
 			}
 
-			$rows = [];
 			if (SqliteCatalogue::appliesTo(db: $this->db) === true) {
-				$rows = (new SqliteCatalogue(db: $this->db))->tablesLike(pattern: $tablePattern);
-			} else {
-				$stmt = $this->db->prepare($sql);
-				$stmt->execute([$tablePattern]);
-				$rows = $stmt->fetchAll();
+				return array_map(
+					static fn (array $row): string => substr($row['table_name'], strlen($prefix)),
+					(new SqliteCatalogue(db: $this->db))->tablesLike(pattern: $tablePattern)
+				);
 			}
 
+			$stmt = $this->db->prepare($sql);
+			$stmt->execute([$tablePattern]);
 			$tables = [];
-			foreach ($rows as $row) {
+
+			while (($row = $stmt->fetch()) !== false) {
 				// Remove the configured prefix to get the table name for query builder.
 				$tableName = $row['table_name'];
 				if (str_starts_with($tableName, $prefix) === true) {

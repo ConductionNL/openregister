@@ -71,10 +71,9 @@ final class SqliteCatalogue {
 	 * @spec openspec/specs/magic-table-columns/spec.md#requirement-the-catalogue-of-a-magic-table-is-read-on-sqlite-too
 	 */
 	public function tableExists(string $fullTableName): bool {
-		$stmt = $this->db->prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ? LIMIT 1");
-		$stmt->execute([$fullTableName]);
+		$stmt = $this->db->prepare("SELECT 1 AS found FROM sqlite_master WHERE type = 'table' AND name = ? LIMIT 1");
 
-		return $stmt->fetch() !== false;
+		return $stmt->execute([$fullTableName])->fetchAll() !== [];
 	}//end tableExists()
 
 	/**
@@ -88,11 +87,14 @@ final class SqliteCatalogue {
 	 */
 	public function tablesLike(string $pattern): array {
 		$stmt = $this->db->prepare("SELECT name AS table_name FROM sqlite_master WHERE type = 'table' AND name LIKE ? ORDER BY name");
-		$stmt->execute([$pattern]);
 
 		$tables = [];
-		while (($row = $stmt->fetch()) !== false) {
-			$tables[] = ['table_name' => (string)$row['table_name']];
+		foreach ($stmt->execute([$pattern])->fetchAll() as $row) {
+			// A driver may answer the column upper-cased, as callers of information_schema already allow.
+			$name = ($row['table_name'] ?? $row['TABLE_NAME'] ?? null);
+			if (is_string($name) === true && $name !== '') {
+				$tables[] = ['table_name' => $name];
+			}
 		}
 
 		return $tables;
@@ -108,16 +110,24 @@ final class SqliteCatalogue {
 	 *
 	 * @param string $fullTableName The table name with its prefix.
 	 *
-	 * @return list<array{column_name: string, data_type: string, column_type: string, character_maximum_length: int|null, numeric_precision: int|null, numeric_scale: int|null, is_nullable: string, column_default: mixed}>
+	 * @return list<array{
+	 *     column_name: string,
+	 *     data_type: string,
+	 *     column_type: string,
+	 *     character_maximum_length: int|null,
+	 *     numeric_precision: int|null,
+	 *     numeric_scale: int|null,
+	 *     is_nullable: string,
+	 *     column_default: mixed
+	 * }>
 	 *
 	 * @spec openspec/specs/magic-table-columns/spec.md#requirement-the-catalogue-of-a-magic-table-is-read-on-sqlite-too
 	 */
 	public function columns(string $fullTableName): array {
 		$stmt = $this->db->prepare('SELECT name, type, "notnull" AS required, dflt_value FROM pragma_table_info(?) ORDER BY cid');
-		$stmt->execute([$fullTableName]);
 
 		$columns = [];
-		while (($row = $stmt->fetch()) !== false) {
+		foreach ($stmt->execute([$fullTableName])->fetchAll() as $row) {
 			$columns[] = self::column(row: $row);
 		}
 
@@ -129,7 +139,16 @@ final class SqliteCatalogue {
 	 *
 	 * @param array<string, mixed> $row The pragma row: name, type, required, dflt_value.
 	 *
-	 * @return array{column_name: string, data_type: string, column_type: string, character_maximum_length: int|null, numeric_precision: int|null, numeric_scale: int|null, is_nullable: string, column_default: mixed}
+	 * @return array{
+	 *     column_name: string,
+	 *     data_type: string,
+	 *     column_type: string,
+	 *     character_maximum_length: int|null,
+	 *     numeric_precision: int|null,
+	 *     numeric_scale: int|null,
+	 *     is_nullable: string,
+	 *     column_default: mixed
+	 * }
 	 */
 	private static function column(array $row): array {
 		$declared = trim((string)($row['type'] ?? ''));
@@ -149,6 +168,11 @@ final class SqliteCatalogue {
 			$length = (int)$sizes[1];
 		}
 
+		$nullable = 'YES';
+		if ((int)($row['required'] ?? 0) === 1) {
+			$nullable = 'NO';
+		}
+
 		return [
 			'column_name' => (string)$row['name'],
 			'data_type' => $type,
@@ -156,7 +180,7 @@ final class SqliteCatalogue {
 			'character_maximum_length' => $length,
 			'numeric_precision' => $precision,
 			'numeric_scale' => $scale,
-			'is_nullable' => ((int)($row['required'] ?? 0) === 1) ? 'NO' : 'YES',
+			'is_nullable' => $nullable,
 			'column_default' => ($row['dflt_value'] ?? null),
 		];
 	}//end column()
