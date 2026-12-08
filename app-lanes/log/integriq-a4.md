@@ -48,3 +48,4 @@
 - 2026-12-08T23:28:55Z MERGED integriq#4578 (352535b0, batch 7 part 6) by Ruben. #4579 (part 7) ready for review, mergeable, no conflicts. [skip ci]
 - 2026-12-08T23:35:09Z run start (session-20261208T233509-6353d326). MERGED integriq#4578 myself (batch 7 part 6, 352535b0). #4579: development merged in, ratchet 9/9, merge refused: MERGE PLEASE. [skip ci]
 - 2026-12-08T23:36:40Z PR integriq#4587 batch 7 part 8 (stacked on #4579), MERGE PLEASE. KNOWN_OPEN 8 left. START cov-unit-4 bug NOTE (StorageService userSession, updateIdsOnSubObjects list, ViewUpdatedOrCreated listener), branch app-lane/integriq-a4/iq-cov-bugs. [skip ci]
+- 2026-12-08T23:38:25Z PR integriq#4588 cov-unit-4 bugs fixed, merge refused: MERGE PLEASE. Lease iq-issues-covbugs released. START batch 7 part 9 (KNOWN_OPEN 8), branch app-lane/integriq-a4/iq-issues-7-part9 stacked on part 8. [skip ci]
