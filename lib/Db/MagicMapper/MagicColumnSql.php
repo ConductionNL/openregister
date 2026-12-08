@@ -70,6 +70,7 @@ final class MagicColumnSql {
 	 * @param bool $isPostgres        Whether the platform is PostgreSQL.
 	 * @param bool $jsonAsText        Whether JSON is stored as checked text, as on MariaDB.
 	 * @param bool $orderedJsonAsText Whether order-preserving JSON is stored as checked text, as on MySQL.
+	 * @param bool $isSqlite          Whether the platform is SQLite (JSON columns are declared TEXT there, #4259).
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Optional so the many callers that only quote identifiers need not name it
 	 *
@@ -79,6 +80,7 @@ final class MagicColumnSql {
 		private readonly bool $isPostgres,
 		private readonly bool $jsonAsText=false,
 		private readonly bool $orderedJsonAsText=false,
+		private readonly bool $isSqlite=false,
 	) {
 	}//end __construct()
 
@@ -131,6 +133,12 @@ final class MagicColumnSql {
 	public function type(string $type, array $column): string {
 		if ($this->storesAsText(type: $type) === true) {
 			return self::MARIADB_JSON;
+		}
+
+		// SQLite: Doctrine's schema introspection knows no declared `JSON` type, so one such
+		// column breaks every later migration of every app on the instance (#4259).
+		if ($this->isSqlite === true && in_array($type, self::JSON_TYPES, true) === true) {
+			return 'TEXT';
 		}
 
 		return match ($type) {

@@ -747,6 +747,7 @@ final class ListenerRegistrar {
 		$context->registerEventListener(ObjectUpdatedEvent::class, AnnotationNotificationListener::class);
 		$context->registerEventListener(ObjectTransitionedEvent::class, AnnotationNotificationListener::class);
 		$context->registerEventListener(ObjectNoteAddedEvent::class, AnnotationNotificationListener::class);
+		$context->registerEventListener(ObjectDeletedEvent::class, AnnotationNotificationListener::class);
 
 		// Object-lifecycle flow triggers have ONE listener: FlowTriggerListener,
 		// registered above with the other flow triggers. EventCatalogListener

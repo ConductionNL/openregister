@@ -254,8 +254,11 @@ class MagicBulkHandler {
 				// Date/date-time normalization, matching the non-bulk path — see normalizeDateProperty().
 				$value = $this->normalizeDateProperty(value: $value, propertyFormat: ($schema->getProperties()[$propertyName]['format'] ?? null));
 
-				// Convert complex values for database storage.
-				$preparedObject[$columnName] = match (true) { is_array($value), is_object($value) => json_encode($value), default => $value };
+				// Convert complex values for database storage, unescaped so non-Latin text keeps its length (#4164).
+				$preparedObject[$columnName] = match (true) {
+					is_array($value), is_object($value) => json_encode($value, JSON_UNESCAPED_UNICODE),
+					default => $value,
+				};
 			}//end foreach
 
 			$prepared[] = $preparedObject;
@@ -871,6 +874,8 @@ class MagicBulkHandler {
 	 * @return array List of column names
 	 *
 	 * @psalm-return list<mixed>
+	 *
+	 * @spec openspec/specs/magic-table-columns/spec.md#requirement-the-catalogue-of-a-magic-table-is-read-on-sqlite-too
 	 */
 	private function getTableColumns(string $tableName): array {
 		try {
@@ -879,6 +884,9 @@ class MagicBulkHandler {
 
 			// Get full table name with the configured database prefix.
 			$fullTableName = $this->getFullTableName(tableName: $tableName);
+			if (SqliteCatalogue::appliesTo(db: $this->sql->db) === true) {
+				return array_column((new SqliteCatalogue(db: $this->sql->db))->columns(fullTableName: $fullTableName), 'column_name');
+			}
 
 			// MySQL/MariaDB: use SHOW COLUMNS.
 			$sql = "SHOW COLUMNS FROM `$fullTableName`";
