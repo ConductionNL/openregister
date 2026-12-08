@@ -7,6 +7,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
+use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Tests\Unit\Support\OneServiceContainer;
 use DateTime;
 use DateTimeImmutable;
 use Exception;
@@ -275,7 +277,7 @@ class ObjectServiceSaveObjectGoldenTest extends TestCase {
 						]),
 						$this->createStub(IL10N::class),
 						new ObjectPreviewSources(
-							objectService: $this->createStub(ObjectService::class),
+							container: new OneServiceContainer(ObjectOperationsInterface::class, $this->createStub(ObjectService::class)),
 							deepLinkRegistry: $this->createStub(DeepLinkRegistryService::class),
 							schemaMapper: $this->createStub(SchemaMapper::class),
 							registerMapper: $this->createStub(RegisterMapper::class)

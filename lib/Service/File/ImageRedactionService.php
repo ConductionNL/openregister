@@ -32,7 +32,7 @@ use OCA\OpenRegister\Files\Db\AnonymisationLog;
 use OCA\OpenRegister\Files\Db\AnonymisationLogMapper;
 use OCA\OpenRegister\Files\Db\ChunkSourceReaderInterface;
 use OCA\OpenRegister\Files\Db\EntityRelationMapperInterface;
-use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler;
+use OCA\OpenRegister\Files\Service\TextExtraction\EntityCategory;
 use OCA\OpenRegister\Service\Anonymisation\PipelineSteps;
 use OCP\Files\File;
 use Symfony\Component\Uid\Uuid;
@@ -579,6 +579,8 @@ class ImageRedactionService {
 	 * @param string|null $organisation The organisation the file belongs to; looked up and stamped within it.
 	 *
 	 * @return GdprEntity The entity.
+	 *
+	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md
 	 */
 	private function regionEntity(ImageRegion $region, ?string $organisation=null): GdprEntity {
 		$value = sprintf(
@@ -600,7 +602,7 @@ class ImageRedactionService {
 		$entity->setOrganisation($organisation);
 		$entity->setType($region->entityType);
 		$entity->setValue($value);
-		$entity->setCategory(EntityRecognitionHandler::getCategoryForType(type: $region->entityType));
+		$entity->setCategory(EntityCategory::forType(type: $region->entityType));
 		$entity->setDetectedAt(new DateTime());
 		$entity->setUpdatedAt(new DateTime());
 

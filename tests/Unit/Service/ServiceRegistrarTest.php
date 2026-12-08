@@ -12,6 +12,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Service\ServiceRegistrar;
+use OCA\OpenRegister\Tests\Unit\AppHost\FactoryWiringAssertions;
 use OCA\OpenRegister\Tests\Unit\AppHost\RecordingRegistrationContext;
 use OCP\AppFramework\IAppContainer;
 use OCP\ICacheFactory;
@@ -21,6 +22,20 @@ use Psr\Log\LoggerInterface;
 use ReflectionClass;
 
 class ServiceRegistrarTest extends TestCase {
+	use FactoryWiringAssertions;
+
+	/**
+	 * Optional dependencies these factories leave out on purpose.
+	 *
+	 * @var array<string,string>
+	 */
+	private const LEFT_OUT = [
+		'OCA\OpenRegister\Service\OrganisationService::$settingsService'      => 'No construction cycle today. Left out because, wired, it would write both'
+			. ' `defaultOrganisation` and `organisation.default_organisation` and read the nested key;'
+			. ' the two keys already diverge (see the comment on the factory).',
+		'OCA\OpenRegister\Service\File\FolderManagementHandler::$fileService' => 'Resolved on first use through the container the factory passes:'
+			. ' FileService takes this handler, so constructor injection would be a cycle.',
+	];
 
 	/**
 	 * register() registers the request-scoped services, the seams and the hand-built object services, in this order.
@@ -52,7 +67,10 @@ class ServiceRegistrarTest extends TestCase {
 	 *
 	 * The container hands each factory a test double for every service it asks
 	 * for; a final class it cannot double is handed over unconstructed. The
-	 * cache handler stores what the cache factory builds as a memcache.
+	 * cache handler stores what the cache factory builds as a memcache. Each
+	 * built service, and each parameter object it holds, must also hold every
+	 * nullable object dependency its constructor declares, except those on
+	 * LEFT_OUT.
 	 *
 	 * @return void
 	 */
@@ -77,7 +95,9 @@ class ServiceRegistrarTest extends TestCase {
 		);
 
 		foreach ($context->factories as $name => $factory) {
-			$this->assertInstanceOf($name, $factory($container), $name);
+			$service = $factory($container);
+			$this->assertInstanceOf($name, $service, $name);
+			$this->assertFactorySuppliedEveryOptionalDependency(service: $service, allowList: self::LEFT_OUT);
 		}
 	}//end testEveryFactoryBuildsItsService()
 

@@ -38,6 +38,7 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\DataDownloadResponse;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
@@ -56,9 +57,10 @@ class ObjectFilesArchiveController extends Controller {
 	/**
 	 * Build the controller.
 	 *
-	 * @param IRequest                    $request The request.
-	 * @param ObjectFilesArchiveInterface $archive Builds the archive and records the download.
-	 * @param LoggerInterface             $logger  Logs an audit entry that could not be written.
+	 * @param IRequest                    $request     The request.
+	 * @param ObjectFilesArchiveInterface $archive     Builds the archive and records the download.
+	 * @param LoggerInterface             $logger      Logs an audit entry that could not be written.
+	 * @param IUserSession                $userSession The session: a caller without a user gets published files only.
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
@@ -66,6 +68,7 @@ class ObjectFilesArchiveController extends Controller {
 		IRequest $request,
 		private readonly ObjectFilesArchiveInterface $archive,
 		private readonly LoggerInterface $logger,
+		private readonly IUserSession $userSession,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -106,8 +109,13 @@ class ObjectFilesArchiveController extends Controller {
 			// Optional: get custom filename from query parameters.
 			$customFilename = $this->request->getParam(key: 'filename');
 
-			// Create the ZIP archive.
-			$zipInfo = $this->archive->createZip(object: $object, zipName: $customFilename);
+			// Create the ZIP archive, with the same file set as GET .../files
+			// (FilesController: sharedFilesOnly for anonymous callers): published
+			// files only without a user. A signed-in caller already passed the
+			// object read check above and may list and download each file one by
+			// one, so the ZIP holds them too.
+			$publishedOnly = ($this->userSession->getUser() === null);
+			$zipInfo       = $this->archive->createZip(object: $object, zipName: $customFilename, publishedOnly: $publishedOnly);
 
 			$zipContent = self::takeZipContent(path: $zipInfo['path']);
 

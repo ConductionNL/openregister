@@ -181,6 +181,11 @@ class FlowShareableConfigType implements IShareableConfigType, FlowShareableConf
 			$flow->setEdges((array)($portable['edges'] ?? []));
 			$flow->setLimits((array)($portable['limits'] ?? []));
 
+			// A step that needs a right (send-email) is installed only by someone
+			// who holds it, as on every other flow save; an install group member
+			// may not ship one.
+			$this->flows->assertCallerMayAuthor(document: ['nodes' => $flow->getNodes(), 'edges' => $flow->getEdges()]);
+
 			// An imported flow lands DISABLED, whatever the bundle said, so a
 			// bundle can never arrive and start executing against the receiving
 			// tenant's data before a local person switches it on. `enabled`

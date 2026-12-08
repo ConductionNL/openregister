@@ -331,6 +331,11 @@ class ImportServiceMigrationPackTest extends TestCase {
 		$this->assertSame(1, $sheetResult['invalidRows']);
 		$this->assertFalse($sheetResult['rows'][0]['valid']);
 		$this->assertSame(['title is too short'], $sheetResult['rows'][0]['errors']);
+		// The refused row is an error of the check too, named by its spreadsheet row (header is row 1).
+		$this->assertCount(1, $sheetResult['errors']);
+		$this->assertSame(2, $sheetResult['errors'][0]['row']);
+		$this->assertSame('title is too short', $sheetResult['errors'][0]['error']);
+		$this->assertSame('ValidationException', $sheetResult['errors'][0]['type']);
 	}
 
 	private function jsonPack(array $overrides = []): array {

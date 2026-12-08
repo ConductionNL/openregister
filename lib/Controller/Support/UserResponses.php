@@ -37,6 +37,11 @@ use RuntimeException;
  */
 final class UserResponses {
 	/**
+	 * The brute-force throttle action of the app's password login.
+	 */
+	public const LOGIN_THROTTLE_ACTION = 'openregister_login';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param SecurityHeadersInterface $securityService Adds the security headers.
@@ -70,6 +75,24 @@ final class UserResponses {
 	public function error(string $message, int $statusCode): JSONResponse {
 		return $this->secured(data: ['error' => $message], statusCode: $statusCode);
 	}//end error()
+
+	/**
+	 * The refused-login response: the wrong-password answer, throttled.
+	 *
+	 * Every refusal after the password check (wrong password, disabled
+	 * account, second factor) answers with this one body and status, so the
+	 * answer never confirms a password; the real reason goes to the log and
+	 * the failed-attempt record only.
+	 *
+	 * @return JSONResponse The response.
+	 *
+	 * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-004
+	 */
+	public function refusedLogin(): JSONResponse {
+		$response = new JSONResponse(data: ['error' => 'Invalid username or password'], statusCode: 401);
+		$response->throttle(['action' => self::LOGIN_THROTTLE_ACTION]);
+		return $this->securityService->addSecurityHeaders(response: $response);
+	}//end refusedLogin()
 
 	/**
 	 * The response for a RuntimeException: its message under its code's status.

@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
+use OCA\OpenRegister\Tests\Support\CheckedSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\Schema\LinkedTypesRule;
 use PHPUnit\Framework\TestCase;
@@ -80,6 +81,7 @@ class SchemaLinkedTypesCleanupTest extends TestCase {
 		// No \OC::$server in unit-test context → resolveIntegrationRegistryIds() returns []
 		// → validation is skipped → any string value is accepted.
 		$this->schema->setConfiguration(['linkedTypes' => ['files', 'notes', 'mail']]);
+		CheckedSchema::settled($this->schema);
 		$config = $this->schema->getConfiguration();
 
 		$this->assertIsArray($config);
@@ -95,6 +97,7 @@ class SchemaLinkedTypesCleanupTest extends TestCase {
 	 */
 	public function testLinkedTypesNullIsAccepted(): void {
 		$this->schema->setConfiguration(['linkedTypes' => null]);
+		CheckedSchema::settled($this->schema);
 		$config = $this->schema->getConfiguration();
 		// null linkedTypes is stored as null in the config array.
 		$this->assertIsArray($config);
@@ -134,6 +137,7 @@ class SchemaLinkedTypesCleanupTest extends TestCase {
 	 */
 	public function testLinkedTypesNotArrayDroppedNotThrown(): void {
 		$this->schema->setConfiguration(['linkedTypes' => 'not-an-array', 'objectNameField' => 'name']);
+		CheckedSchema::settled($this->schema);
 		$config = $this->schema->getConfiguration();
 
 		$this->assertIsArray($config);
@@ -170,6 +174,7 @@ class SchemaLinkedTypesCleanupTest extends TestCase {
 	 */
 	public function testGetLinkedTypesReturnsConfigurationArray(): void {
 		$this->schema->setConfiguration(['linkedTypes' => ['files', 'notes']]);
+		CheckedSchema::settled($this->schema);
 		$this->assertSame(['files', 'notes'], $this->schema->getLinkedTypes());
 	}//end testGetLinkedTypesReturnsConfigurationArray()
 

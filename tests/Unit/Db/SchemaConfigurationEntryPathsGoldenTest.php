@@ -23,6 +23,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
+use OCA\OpenRegister\Tests\Support\CheckedSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\ObjectSourceQueryRefusedException;
 use PHPUnit\Framework\TestCase;
@@ -66,23 +67,23 @@ class SchemaConfigurationEntryPathsGoldenTest extends TestCase {
 	private const DROPPED = ['x-openregister-typo', 'allowFiles', 'draftLifetimeDays', 'linkRoles'];
 
 	public function testHydrateValidatesAnArrayLikeTheSetter(): void {
-		$schema = (new Schema())->hydrate(['title' => 't', 'properties' => ['secret' => ['type' => 'object']], 'configuration' => self::MIXED]);
+		$schema = CheckedSchema::settled((new Schema())->hydrate(['title' => 't', 'properties' => ['secret' => ['type' => 'object']], 'configuration' => self::MIXED]));
 
 		$this->assertSame(self::KEPT, $schema->getConfiguration());
 		$this->assertSame(self::DROPPED, $schema->consumeDroppedAnnotationKeys());
 	}
 
 	public function testHydrateValidatesJsonTextTheSameWay(): void {
-		$schema = (new Schema())->hydrate(
+		$schema = CheckedSchema::settled((new Schema())->hydrate(
 			['title' => 't', 'properties' => ['secret' => ['type' => 'object']], 'configuration' => json_encode(self::MIXED)]
-		);
+		));
 
 		$this->assertSame(self::KEPT, $schema->getConfiguration());
 		$this->assertSame(self::DROPPED, $schema->consumeDroppedAnnotationKeys());
 	}
 
 	public function testHydrateTurnsUnparseableTextIntoNoConfiguration(): void {
-		$schema = (new Schema())->hydrate(['title' => 't', 'configuration' => '{not json']);
+		$schema = CheckedSchema::settled((new Schema())->hydrate(['title' => 't', 'configuration' => '{not json']));
 
 		$this->assertNull($schema->getConfiguration());
 		$this->assertSame([], $schema->consumeDroppedAnnotationKeys());
@@ -92,8 +93,9 @@ class SchemaConfigurationEntryPathsGoldenTest extends TestCase {
 		$schema = new Schema();
 		$schema->setProperties(['secret' => ['type' => 'object']]);
 		$schema->setConfiguration(['objectNameField' => 'title']);
+		CheckedSchema::settled($schema);
 
-		$schema->hydrate(['configuration' => ['x-openregister-writeonly-paths' => ['secrt.key']]]);
+		CheckedSchema::settled($schema->hydrate(['configuration' => ['x-openregister-writeonly-paths' => ['secrt.key']]]));
 
 		$this->assertNull($schema->getConfiguration());
 	}
@@ -101,10 +103,11 @@ class SchemaConfigurationEntryPathsGoldenTest extends TestCase {
 	public function testHydrateRethrowsARefusedObjectSourceQueryAndKeepsTheEarlierConfiguration(): void {
 		$schema = new Schema();
 		$schema->setConfiguration(['objectNameField' => 'title']);
+		CheckedSchema::settled($schema);
 
 		$refused = null;
 		try {
-			$schema->hydrate(['configuration' => ['x-openregister-object-source' => ['provider' => 'dbal-source', 'config' => ['query' => 'DELETE FROM x']]]]);
+			CheckedSchema::settled($schema->hydrate(['configuration' => ['x-openregister-object-source' => ['provider' => 'dbal-source', 'config' => ['query' => 'DELETE FROM x']]]]));
 		} catch (ObjectSourceQueryRefusedException $e) {
 			$refused = $e->getMessage();
 		}
@@ -114,7 +117,7 @@ class SchemaConfigurationEntryPathsGoldenTest extends TestCase {
 	}
 
 	public function testHydrateFoldsTopLevelAnnotationsThroughTheSameValidation(): void {
-		$schema = (new Schema())->hydrate(['title' => 't', 'x-openregister-typo' => true, 'x-openregister-mcp' => ['tools' => []]]);
+		$schema = CheckedSchema::settled((new Schema())->hydrate(['title' => 't', 'x-openregister-typo' => true, 'x-openregister-mcp' => ['tools' => []]]));
 
 		$this->assertSame(['x-openregister-mcp' => ['tools' => []]], $schema->getConfiguration());
 		$this->assertSame(['x-openregister-typo'], $schema->consumeDroppedAnnotationKeys());

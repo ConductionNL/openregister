@@ -23,6 +23,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
+use OCA\OpenRegister\Tests\Support\CheckedSchema;
 use OCA\OpenRegister\Db\Schema;
 use PHPUnit\Framework\TestCase;
 
@@ -133,7 +134,7 @@ class SchemaHydratePlumbingGoldenTest extends TestCase {
 			],
 		];
 		foreach ($cases as $name => [$payload, $configuration]) {
-			$schema = (new Schema())->hydrate($payload);
+			$schema = CheckedSchema::settled((new Schema())->hydrate($payload));
 			$this->assertSame($configuration, $schema->getConfiguration(), $name);
 		}
 	}
@@ -147,7 +148,7 @@ class SchemaHydratePlumbingGoldenTest extends TestCase {
 			'empty'               => [[], ['required', 'hardValidation']],
 		];
 		foreach ($cases as $name => [$payload, $updated]) {
-			$schema = (new Schema())->hydrate($payload);
+			$schema = CheckedSchema::settled((new Schema())->hydrate($payload));
 			$this->assertSame($updated, array_keys($schema->getUpdatedFields()), $name);
 		}
 	}

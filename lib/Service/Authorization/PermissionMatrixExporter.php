@@ -48,24 +48,11 @@ use OCA\OpenRegister\Service\Rbac\PermissionCatalogueInterface;
 final class PermissionMatrixExporter {
 
 	/**
-	 * The columns of a row, in order.
+	 * The columns of a row, in order ({@see PermissionMatrixCsv::COLUMNS}).
 	 *
 	 * @var array<int, string>
 	 */
-	public const COLUMNS = [
-		'subjectType',
-		'subject',
-		'groups',
-		'register',
-		'schema',
-		'object',
-		'action',
-		'granted',
-		'rule',
-		'level',
-		'role',
-		'conditional',
-	];
+	public const COLUMNS = PermissionMatrixCsv::COLUMNS;
 
 	public const RULE_ADMINISTRATOR = 'administrator';
 
@@ -159,43 +146,18 @@ final class PermissionMatrixExporter {
 	/**
 	 * One row as a CSV line, newline included.
 	 *
+	 * Delegates to {@see PermissionMatrixCsv::line()}.
+	 *
 	 * @param array<string, string> $row The row, keyed by column.
 	 *
 	 * @return string The line.
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-an-administrator-exports-the-full-authorisation-matrix-with-provenance-req-rah-001
+	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md
 	 */
 	public static function csvLine(array $row): string {
-		$cells = [];
-		foreach (self::COLUMNS as $column) {
-			$cells[] = self::csvCell(value: (string)($row[$column] ?? ''));
-		}
-
-		return implode(',', $cells)."\n";
+		return PermissionMatrixCsv::line(row: $row);
 	}//end csvLine()
-
-	/**
-	 * One CSV cell, quoted when it holds a separator, a quote or a line break.
-	 *
-	 * A cell starting with a formula character (or a tab or carriage return,
-	 * which some spreadsheets skip before reading one) is prefixed with a quote, so a
-	 * spreadsheet opening the matrix shows the name rather than running it.
-	 *
-	 * @param string $value The value.
-	 *
-	 * @return string The cell.
-	 */
-	private static function csvCell(string $value): string {
-		if ($value !== '' && in_array($value[0], ['=', '+', '-', '@', "\t", "\r"], true) === true) {
-			$value = "'".$value;
-		}
-
-		if (strpbrk($value, ",\"\r\n") === false) {
-			return $value;
-		}
-
-		return '"'.str_replace('"', '""', $value).'"';
-	}//end csvCell()
 
 	/**
 	 * The schemas the register holds, in the order given.

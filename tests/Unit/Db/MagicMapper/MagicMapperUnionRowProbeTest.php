@@ -209,7 +209,6 @@ class MagicMapperUnionRowProbeTest extends TestCase {
 	public static function refusableQueries(): array {
 		return [
 			'property filter' => [['_search' => 'e', 'secret' => 'x']],
-			'order'           => [['_search' => 'e', '_order' => ['secret' => 'asc']]],
 			'where tree'      => [['_search' => 'e', '_where' => ['secret' => 'x']]],
 			'unknown flag'    => [['_search' => 'e', '_something' => true]],
 		];
@@ -226,6 +225,40 @@ class MagicMapperUnionRowProbeTest extends TestCase {
 		$this->assertSame(['1_1', '1_2', '2_3'], $this->tablesOf($this->pairsWithRows($mapper, $query, $this->pairs())));
 		$this->assertSame([], $this->prepared);
 	}//end testAnyOtherQueryKeyKeepsEveryArm()
+
+	/**
+	 * Keys that only order or shape the answer.
+	 *
+	 * @return array<string, array{0: array<string, mixed>}>
+	 */
+	public static function shapingQueries(): array {
+		return [
+			'order'          => [['_search' => 'e', '_order' => ['title' => 'asc', '@self.created' => 'desc']]],
+			'fields'         => [['_search' => 'e', '_fields' => 'title']],
+			'unset'          => [['_search' => 'e', '_unset' => 'secret']],
+			'extend'         => [['_search' => 'e', '_extend' => ['@self.can']]],
+			'content search' => [['_search' => 'e', '_content_search' => true]],
+		];
+	}//end shapingQueries()
+
+	/**
+	 * A key that only orders or shapes the answer keeps the probe: no arm's WHERE reads it.
+	 *
+	 * @param array<string, mixed> $query The query.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/an-ordered-search-leaves-out-empty-tables/tasks.md#task-1.1
+	 */
+	#[DataProvider('shapingQueries')]
+	public function testAKeyThatOnlyOrdersOrShapesTheAnswerKeepsTheProbe(array $query): void {
+		$mapper = $this->makeMapper(holding: [2, 0], known: $this->allKnown());
+
+		$kept = $this->pairsWithRows(mapper: $mapper, query: $query, pairs: $this->pairs());
+
+		$this->assertSame(expected: ['1_1', '2_3'], actual: $this->tablesOf(pairs: $kept));
+		$this->assertCount(expectedCount: 1, haystack: $this->prepared);
+	}//end testAKeyThatOnlyOrdersOrShapesTheAnswerKeepsTheProbe()
 
 	public function testATableNotKnownToExistKeepsItsArmAndIsNotProbed(): void {
 		$known = $this->allKnown();

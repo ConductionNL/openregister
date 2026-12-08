@@ -1800,7 +1800,7 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	 *
 	 * @throws TaskValidationException When the task offers outcomes and this is not one of them.
 	 *
-	 * @spec openspec/changes/a-completion-outcome-is-one-the-task-offers/specs/task-expiry-and-outcomes/spec.md#requirement-a-completion-outcome-is-one-the-task-offers
+	 * @spec openspec/specs/task-expiry-and-outcomes/spec.md#requirement-a-completion-outcome-is-one-the-task-offers
 	 */
 	private function refuseUnofferedOutcome(Task $task, TaskCompletion $completion): void {
 		if ($completion->verb !== 'complete') {
