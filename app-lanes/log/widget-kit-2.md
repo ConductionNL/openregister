@@ -45,3 +45,4 @@
 - 2026-12-08T11:59:00Z nextcloud-vue#3288 MERGED by coordinator (11:58Z). portaliq#4025 now waits only on the next -dev publish + bump
 - 2026-12-08T12:00:02Z nextcloud-vue#3308 MERGED by coordinator (11:59Z). buildiq#2294 now waits only on the next -dev publish + bump
 - 2026-12-08T12:00:17Z nextcloud-vue#3312 MERGED by coordinator (12:00Z): gallery samples Container + Week strip, baseline 17
+- 2026-12-08T12:01:37Z nextcloud-vue#3306 conflict (l10n en/nl) after #3272 merged: development merged in, jest 192 green, MERGE PLEASE re-posted
