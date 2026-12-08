@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Listener;
 
 use OCA\OpenRegister\BackgroundJob\FileTextExtractionJob;
+use OCA\OpenRegister\Kernel\Contracts\DocumentStoreRootInterface;
 use OCA\OpenRegister\Kernel\Contracts\Files\ManagedFilesInterface;
 use OCA\OpenRegister\Listener\FileChangeListener;
 use OCA\OpenRegister\Service\File\DocumentStore;
@@ -194,10 +195,24 @@ class FileChangeListenerTest extends TestCase {
 	}
 
 	public function testTheRootOfAListenerWithoutTheStoreIsTheStoresDefault(): void {
-		$this->assertSame(
-			DocumentStore::DEFAULT_ROOT,
-			(new \ReflectionClassConstant(FileChangeListener::class, 'DEFAULT_ROOT'))->getValue()
-		);
+		$this->assertSame(DocumentStoreRootInterface::DEFAULT_ROOT, DocumentStore::DEFAULT_ROOT);
+
+		$file = $this->createMock(File::class);
+		$file->method('getPath')->willReturn('/admin/files/' . DocumentStore::DEFAULT_ROOT . '/root.pdf');
+		$file->method('getId')->willReturn(44);
+		$file->method('getName')->willReturn('root.pdf');
+
+		$event = $this->createMock(NodeCreatedEvent::class);
+		$event->method('getNode')->willReturn($file);
+
+		$this->settingsService->method('getFileSettingsOnly')
+			->willReturn(['extractionScope' => 'objects', 'extractionMode' => 'background']);
+
+		$this->jobList->expects($this->once())
+			->method('add')
+			->with(FileTextExtractionJob::class, ['file_id' => 44]);
+
+		$this->listener->handle($event);
 	}
 
 	public function testTheListenerAsksTheManagedFilesPort(): void {

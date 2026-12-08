@@ -27,6 +27,7 @@ namespace OCA\OpenRegister\Listener;
 use OCA\OpenRegister\Kernel\Contracts\Files\ManagedFilesInterface;
 use OCA\OpenRegister\BackgroundJob\ProcessesJobHandlesInterface;
 use OCA\OpenRegister\Kernel\Contracts\AppSettingsInterface;
+use OCA\OpenRegister\Kernel\Contracts\DocumentStoreRootInterface;
 use OCP\BackgroundJob\IJobList;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
@@ -80,15 +81,6 @@ class FileChangeListener implements IEventListener {
 		'cron'   => '[FileChangeListener] Cron mode - skipping, will be processed by scheduled job',
 		'manual' => '[FileChangeListener] Manual mode - skipping, requires manual trigger',
 	];
-
-	/**
-	 * The document store's default root folder name, the root of a listener built without the store.
-	 *
-	 * Equal to the store's own default (a unit test pins the two equal).
-	 *
-	 * @var string
-	 */
-	private const DEFAULT_ROOT = 'Open Registers';
 
 	/**
 	 * Cached extraction scope to avoid repeated DB reads within the same request.
@@ -257,7 +249,7 @@ class FileChangeListener implements IEventListener {
 	 */
 	private function documentRoot(): string {
 		if ($this->documentStore === null) {
-			return self::DEFAULT_ROOT;
+			return DocumentStoreRootInterface::DEFAULT_ROOT;
 		}
 
 		return $this->documentStore->root();
