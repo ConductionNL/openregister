@@ -870,7 +870,7 @@ handover = [
         status(200) + t('one rejected and one accepted handover on the case', "const r = pm.response.json().results;",
                         "const byId = Object.fromEntries(r.map(x => [x.id || x['@self'].id, x.status]));",
                         "pm.expect(byId[pm.collectionVariables.get('flow_transfer_1')]).to.eql('rejected');",
-                        "pm.expect(byId[pm.collectionVariables.get('flow_transfer_2')]).to.eql('accepted');")),
+                        "pm.expect(byId[pm.collectionVariables.get('flow_transfer_2', 'flow_merge_a', 'flow_merge_b')]).to.eql('accepted');")),
     req('a non-admin outside the team cannot read its outstanding handovers', 'GET', '/index.php/apps/dossiq/api/teams/admin/outstanding-handovers',
         status(403) + errslug('not-in-the-team'), who=USER),
     req('an anonymous caller cannot read outstanding handovers', 'GET', '/index.php/apps/dossiq/api/teams/admin/outstanding-handovers', status(401), who=None),
@@ -878,6 +878,42 @@ handover = [
         status(200) + t('neither handover is listed', "const ids = pm.response.json().results.map(x => x.id);",
                         "pm.expect(ids).to.not.include(pm.collectionVariables.get('flow_transfer_1'));",
                         "pm.expect(ids).to.not.include(pm.collectionVariables.get('flow_transfer_2'));")),
+]
+
+# ---- part 12 (cov-newman-4 run 4): merge one case into another ----
+MG = '/index.php/apps/dossiq/api/case/{{flow_merge_a}}/merge'
+def mergecode(c, word):
+    return t('the refusal code is ' + c + ' and it says why', "const b = pm.response.json();",
+             "pm.expect(b.code).to.eql('" + c + "');", "pm.expect(b.error).to.include('" + word + "');")
+merge = [
+    req('seed the case that will be merged away', 'POST', OR + '/case',
+        status(201) + t('the case is stored', "const b = pm.response.json();", save('flow_merge_a', 'b.id')),
+        body={'title': 'Newman flows duplicate application', 'caseType': '{{flow_case_type}}', 'assignee': '{{admin_user}}'}),
+    req('seed the case it lands in', 'POST', OR + '/case',
+        status(201) + t('the case is stored', "const b = pm.response.json();", save('flow_merge_b', 'b.id')),
+        body={'title': 'Newman flows surviving application', 'caseType': '{{flow_case_type}}', 'assignee': '{{admin_user}}'}),
+    req('a case cannot be merged into itself', 'POST', MG, status(400) + mergecode('same-case', 'different case'), body={'into': '{{flow_merge_a}}'}),
+    req('a merge into a case that does not exist is refused', 'POST', MG,
+        status(403) + t('no operation is returned', "pm.expect(pm.response.json()).to.not.have.property('operation');"), body={'into': MISSING}),
+    req('a non-admin outsider cannot merge the cases', 'POST', MG,
+        status(403) + t('no operation is returned', "pm.expect(pm.response.json()).to.not.have.property('operation');"),
+        who=USER, body={'into': '{{flow_merge_b}}'}),
+    req('an anonymous caller cannot merge the cases', 'POST', MG, status(401), who=None, body={'into': '{{flow_merge_b}}'}),
+    req('merge the duplicate into the surviving case', 'POST', MG,
+        status(200) + t('the operation names both cases and the reason', "const o = pm.response.json().operation;",
+                        "pm.expect(o.mergedIntoUuid).to.eql(pm.collectionVariables.get('flow_merge_b'));",
+                        "pm.expect(o.mergedFromUuids).to.eql([pm.collectionVariables.get('flow_merge_a')]);",
+                        "pm.expect(o.reason).to.eql('Duplicate application');",
+                        "pm.expect(o.preMergeSnapshot.objects).to.have.property(pm.collectionVariables.get('flow_merge_a'));"),
+        body={'into': '{{flow_merge_b}}', 'reason': 'Duplicate application'}),
+    req('the merged case points at the surviving one', 'GET', OR + '/case/{{flow_merge_a}}',
+        status(200) + t('mergedInto is the surviving case', "pm.expect(pm.response.json().mergedInto).to.eql(pm.collectionVariables.get('flow_merge_b'));")),
+    req('merging it again is a conflict', 'POST', MG, status(409) + mergecode('already-merged', 'already merged'),
+        body={'into': '{{flow_merge_b}}', 'reason': 'again'}),
+    req('nothing can be merged into a case that was merged away', 'POST', '/index.php/apps/dossiq/api/case/{{flow_merge_b}}/merge',
+        status(409) + mergecode('survivor-already-merged', 'itself merged'), body={'into': '{{flow_merge_a}}'}),
+    req('the surviving case is not merged away', 'GET', OR + '/case/{{flow_merge_b}}',
+        status(200) + t('it has no mergedInto', "pm.expect(pm.response.json().mergedInto || null).to.eql(null);")),
 ]
 
 cleanup = [
@@ -924,10 +960,11 @@ items = [setup,
          {'name': '14 seeded: suspend, resume and extend a case', 'item': lifecycle},
          {'name': '15 seeded: hold and release, incompleteness, draft and promote', 'item': acts},
          {'name': '16 seeded: hand a case to a team, refused and then accepted', 'item': handover},
+         {'name': '17 seeded: merge a duplicate case into another', 'item': merge},
          {'name': '98 cleanup', 'item': cleanup}] + teardown
 variables = read['variable'] + [{'key': k, 'value': ''} for k in ('flow_case_type', 'flow_case', 'flow_case_2', 'flow_goal', 'flow_finding_type', 'flow_finding_case', 'flow_session_type', 'flow_session_case', 'flow_finding', 'flow_far', 'flow_near', 'flow_session', 'flow_session_waived', 'flow_template', 'flow_run', 'flow_link_type', 'flow_link_case', 'flow_link_parent', 'flow_adm_type', 'flow_adm_case', 'flow_ref_role', 'flow_ref_type', 'flow_ref_type_2', 'flow_ref_case', 'flow_ref_case_2', 'flow_formula', 'flow_tender', 'flow_supplier', 'flow_bid_1', 'flow_bid_2', 'flow_bid_3', 'flow_evaluation_1', 'flow_evaluation_2', 'flow_work_case', 'flow_incident', 'flow_life_type', 'flow_life_case', 'flow_acts_case', 'flow_hand_case', 'flow_transfer_1', 'flow_transfer_2')]
 col = {'info': {'name': 'dossiq-api-flows',
-                'description': 'Seeded success paths on dossiq\'s own case routes: seeds a case type and two cases through the OpenRegister objects API, then adds/lists/closes a goal, checks the access purpose, relates/unrelates the cases (both sides), records/approves a finding with the letter refusals, plans/attends/minutes/waives a hearing, submits conforming and failing checklist runs, links and unlinks a declared relation role, judges admissibility and checks the refusal guards, refuses a case to a declared role\'s team and to a destination no role answers, scores admissible bids with the case\'s price-quality formula and reads the ranked evaluation matrix, raises and clears the attention flag, claims and releases a case, records/assigns/settles an incident, suspends/resumes/extends a case up to its limit, holds and releases a case, records incompleteness, drafts and promotes a case, hands a case to a team (refused, then accepted), with error paths and non-admin/anonymous refusals on the real objects, removes the goal, finding, hearings, checklist template, organisation role, scoring formula, supplier, bids, evaluations, incident and handovers; the cases stay because the case schema is archival (delete refused, asserted), and each run seeds fresh ones. Generated by cov/tools/newman-flows/gen_dq.py on the sig-pipeline/state branch.',
+                'description': 'Seeded success paths on dossiq\'s own case routes: seeds a case type and two cases through the OpenRegister objects API, then adds/lists/closes a goal, checks the access purpose, relates/unrelates the cases (both sides), records/approves a finding with the letter refusals, plans/attends/minutes/waives a hearing, submits conforming and failing checklist runs, links and unlinks a declared relation role, judges admissibility and checks the refusal guards, refuses a case to a declared role\'s team and to a destination no role answers, scores admissible bids with the case\'s price-quality formula and reads the ranked evaluation matrix, raises and clears the attention flag, claims and releases a case, records/assigns/settles an incident, suspends/resumes/extends a case up to its limit, holds and releases a case, records incompleteness, drafts and promotes a case, hands a case to a team (refused, then accepted), merges a duplicate case into another, with error paths and non-admin/anonymous refusals on the real objects, removes the goal, finding, hearings, checklist template, organisation role, scoring formula, supplier, bids, evaluations, incident and handovers; the cases stay because the case schema is archival (delete refused, asserted), and each run seeds fresh ones. Generated by cov/tools/newman-flows/gen_dq.py on the sig-pipeline/state branch.',
                 'schema': 'https://schema.getpostman.com/json/collection/v2.1.0/collection.json'},
        'item': items, 'variable': variables}
 out = f'{repo}/tests/postman/dossiq-api-flows.postman_collection.json'
