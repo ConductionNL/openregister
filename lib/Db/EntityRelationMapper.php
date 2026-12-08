@@ -45,7 +45,6 @@ use Psr\Log\LoggerInterface;
  * @method EntityRelation update(Entity $entity)
  * @method EntityRelation insertOrUpdate(Entity $entity)
  * @method EntityRelation delete(Entity $entity)
- * @method EntityRelation find(int|string $id)
  * @method EntityRelation findEntity(IQueryBuilder $query)
  * @method EntityRelation[] findAll(int|null $limit=null, int|null $offset=null)
  * @method list<EntityRelation> findEntities(IQueryBuilder $query)

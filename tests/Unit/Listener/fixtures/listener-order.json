@@ -117,6 +117,7 @@
 		"OCA\\OpenRegister\\Search\\Listener\\ObjectMetricsListener",
 		"OCA\\OpenRegister\\Listener\\ContentReportRemovalListener",
 		"OCA\\OpenRegister\\Mcp\\Listener\\ContextChatSubmissionListener",
+		"OCA\\OpenRegister\\Listener\\AnnotationNotificationListener",
 		"OCA\\OpenRegister\\Listener\\AggregationCacheInvalidationListener",
 		"OCA\\OpenRegister\\Kernel\\Contracts\\Processes\\ObjectWriteCacheFollowerInterface",
 		"OCA\\OpenRegister\\Listener\\FacetCacheInvalidationListener",

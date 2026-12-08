@@ -228,6 +228,14 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 			return null;
 		}
 
+		// An id that cannot fit an integer id column names no row: answer
+		// not-found here rather than let the database raise a type error
+		// that would surface as a 502 (#2157).
+		$pairs = self::idPairs(idColumns: $idColumns, id: (string)$ref->id);
+		if ((new DbalIdShape())->fits(schema: $ref->schema, pairs: $pairs) === false) {
+			return null;
+		}
+
 		$target = $this->openForFind(ref: $ref);
 		if ($target === null) {
 			return null;

@@ -2050,17 +2050,27 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 	/**
 	 * Whether a conditional rule the caller holds matches the object.
 	 *
-	 * Without match conditions, or without an object to test, the rule grants.
+	 * Without match conditions the rule grants. A rule WITH match conditions
+	 * and no object to test them on does not grant (#1954): a predicate that
+	 * cannot be evaluated must not widen to the whole schema. The verdict
+	 * falls through to the caller's other rules; the rows a list returns are
+	 * narrowed in SQL by the same rule.
 	 *
 	 * @param RbacPermissionCheck $check The check.
 	 * @param array               $rule  The rule.
 	 *
 	 * @return bool True when it grants.
+	 *
+	 * @spec openspec/specs/rbac-zaaktype/spec.md
 	 */
 	private function conditionalRuleMatches(RbacPermissionCheck $check, array $rule): bool {
 		$block = ($rule['match'] ?? null);
-		if ($block === null || empty($block) === true || $check->objectData === null) {
+		if ($block === null || empty($block) === true) {
 			return true;
+		}
+
+		if ($check->objectData === null) {
+			return false;
 		}
 
 		return $this->conditionMatcher->objectMatchesConditions(object: $check->objectData, match: $block) === true;

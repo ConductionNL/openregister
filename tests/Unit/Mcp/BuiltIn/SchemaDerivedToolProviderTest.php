@@ -813,7 +813,9 @@ class SchemaDerivedToolProviderTest extends TestCase {
 
 		$filters = $provider->getTools()[0]['inputSchema']['properties']['filters'];
 
-		$this->assertSame([], $filters['properties']);
+		// #4479: an empty map serialises as {}, which clients accept; [] they reject.
+		$this->assertEquals(new \stdClass(), $filters['properties']);
+		$this->assertSame('{}', json_encode($filters['properties']));
 		$this->assertFalse($filters['additionalProperties']);
 
 	}//end testAFiltersDeclarationThatIsNotAListOffersNoFilter()

@@ -240,8 +240,8 @@ class GroupObjectSourceProvider implements ObjectSourceProvider {
 		return array_values(
 			array_filter(
 				$groups,
-				static fn (IGroup $group) => str_contains(strtolower($group->getGID()), strtolower($search)) === true
-					|| str_contains(strtolower($group->getDisplayName()), strtolower($search)) === true
+				static fn (IGroup $group) => str_contains(mb_strtolower($group->getGID()), mb_strtolower($search)) === true
+					|| str_contains(mb_strtolower($group->getDisplayName()), mb_strtolower($search)) === true
 			)
 		);
 	}//end groupsMatching()
