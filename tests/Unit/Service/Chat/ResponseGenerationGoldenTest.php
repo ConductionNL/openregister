@@ -13,7 +13,7 @@ use OCA\OpenRegister\Mcp\Db\Agent;
 use OCA\OpenRegister\Mcp\Service\Chat\ResponseGenerationHandler;
 use OCA\OpenRegister\Mcp\Service\Chat\StreamYieldChannel;
 use OCA\OpenRegister\Mcp\Service\Chat\ToolManagementHandler;
-use OCA\OpenRegister\Service\SettingsService;
+use OCA\OpenRegister\Kernel\Contracts\AppSettingsInterface;
 use OCA\OpenRegister\Mcp\Tool\StreamingToolInstanceWrapper;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -217,7 +217,7 @@ class ResponseGenerationGoldenTest extends TestCase {
 	 */
 	private function handler(array $case, array &$functionInfos): ResponseGenerationHandler {
 		$llm = json_decode(str_replace('{base}', self::$base, (string)json_encode($case['llm'])), true);
-		$settings = $this->createMock(SettingsService::class);
+		$settings = $this->createMock(AppSettingsInterface::class);
 		$settings->method('getLLMSettingsOnly')->willReturn($llm);
 
 		$tool = new class {

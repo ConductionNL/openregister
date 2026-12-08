@@ -33,6 +33,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\SchemaCatalog;
+use OCA\OpenRegister\Service\Rbac\ExplicitReveal;
 
 /**
  * Unit tests for McpResourcesService.
@@ -67,7 +68,8 @@ class McpResourcesServiceTest extends TestCase {
 		$this->service = new McpResourcesService(
 			new SchemaCatalog($this->registerMapper, $this->schemaMapper, $this->createMock(MagicMapperInterface::class)),
 			$this->objectService,
-			$this->logger
+			$this->logger,
+			new ExplicitReveal()
 		);
 
 	}//end setUp()
