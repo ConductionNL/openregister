@@ -16,3 +16,5 @@
 - 2026-12-08T10:53:50Z PR dossiq#9084 dq-issues-7 part 1 (#5375 #5386 #5389 #5392 #5382 #5383 #6603 #6604 #5366) built and verified; MERGE PLEASE queued. Lease dq-issues-7 KEPT for part 2 (#5378 failed-actions card, #5367 needs nextcloud-vue, #6073 live check, #5387 see NOTE); continue on a new branch off development once #9084 merges.
 - 2026-12-08T10:54:24Z START dq-issues-9 (DOSSIQ-FIXES batch 9, small items first: #5844 #6338 #5841 #5833 #6336) branch app-lane/dossiq-a3/dq-issues-9
 - 2026-12-08T11:00:10Z dq-issues-6: all 9 issues on branch app-lane/dossiq-a3/dq-issues-6 (nextcloud-vue), full jest running, PR next
+- 2026-12-08T11:04:21Z PR dossiq#9086 dq-issues-9 part 1 (#5844 #6338 #5841 #6336 #5833) built and verified; MERGE PLEASE queued. Lease dq-issues-9 KEPT for part 2 (#5839 #5840 #5834 #5835 #5836 medium; #6339 #6344 #6337 need nextcloud-vue; #6399 live).
+- 2026-12-08T11:04:21Z run end (dossiq-a3). Open MERGE PLEASE: dossiq#9084 (batch 7 part 1), dossiq#9086 (batch 9 part 1). Leases kept: dq-issues-7 (part 2: #5378 #5367 #6073 #5387), dq-issues-9 (part 2). Next run: batch 7/9 part 2 on new branches off development once the PRs merge, else batch 10.
