@@ -114,4 +114,28 @@ class ProviderMetricSourceTest extends TestCase {
 
 		$this->assertSame([], $this->source->collect('shillinq', $this->descriptor()));
 	}
+
+	/**
+	 * #2308: a descriptor gets only the provider family named like it, so N
+	 * provider descriptors no longer render every family N times.
+	 */
+	public function testADescriptorGetsOnlyTheFamilyNamedLikeIt(): void {
+		$breaker = new MetricSample('circuit_breaker_state', 'gauge', 'Breaker', [['labels' => [], 'value' => 1]]);
+		$latency = new MetricSample('api_product_latency_seconds', 'gauge', 'Latency', [['labels' => [], 'value' => 0.2]]);
+		$provider = new class ($breaker, $latency) implements IMetricsProvider {
+			public function __construct(private MetricSample $breaker, private MetricSample $latency) {
+			}
+
+			public function metrics(): array {
+				return [$this->breaker, $this->latency];
+			}
+		};
+		$this->appContainer->method('has')->with(self::ALIAS)->willReturn(true);
+		$this->appContainer->method('get')->with(self::ALIAS)->willReturn($provider);
+
+		$this->assertSame(
+			[$latency],
+			$this->source->collect('shillinq', new MetricDescriptor('api_product_latency_seconds', 'gauge', 'provider', []))
+		);
+	}
 }

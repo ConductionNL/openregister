@@ -95,12 +95,29 @@ messages are logged, never returned.
 
 | `kind` | Params | Executes as |
 |---|---|---|
-| `objectCount` | `register`, `schema` (slugs), `groupBy[]`, `filter` | OpenRegister portable aggregation (no raw JSON SQL) |
+| `objectCount` | `register`, `schema` (slugs), `groupBy[]`, `filter`, `labelMap`, `zeroLabels[]` | OpenRegister portable aggregation (no raw JSON SQL) |
 | `objectSum` | as above + `field` (numeric JSON field) | OpenRegister aggregation SUM |
 | `tableCount` | `table`, `groupBy[]`, `filter`, `labelDefaults`, `labelMap` | QueryBuilder COUNT / GROUP BY (aggregate-only) |
 | `appConfig` | `key` | `IAppConfig::getValueInt` |
-| `provider` | — | merge the app's registered `IMetricsProvider` output |
+| `provider` | — | the family of the app's `IMetricsProvider` output named like the descriptor; a provider with no family of that name hands over everything |
 | *(implicit)* | — | `{app}_info`, `{app}_up` |
+
+On a grouped `objectCount` / `objectSum`, `labelMap` renames a group-by field
+to the label it is reported under (`{"statusCode": "status"}` keeps a metric
+moved from `tableCount` column `status_code` on the label `status`), and
+`zeroLabels` lists label sets that are always reported: a set no group
+produced is reported as 0, so `rate()` and `absent()` see a series at zero
+instead of no series:
+
+```json
+{ "name": "calls_total", "type": "counter",
+  "source": { "kind": "objectCount", "schema": "call-log", "groupBy": ["statusCode"],
+              "labelMap": { "statusCode": "status" },
+              "zeroLabels": [ { "status": "200" } ] } }
+```
+
+A metric family is rendered once: when two descriptors report the same family
+(two provider descriptors), the first one collected is kept.
 
 `filter` operators: `eq`, `neq`, `lt`, `lte`, `gt`, `gte`, `like`, with the
 server-side date tokens `now` and `today`.

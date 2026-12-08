@@ -145,4 +145,46 @@ class DescriptorValidationTest extends TestCase {
 		$this->assertNotEmpty($manifest->diagnostics);
 		$this->assertSame([], $manifest->metrics);
 	}
+
+	/**
+	 * #2308: object sources take a labelMap and zeroLabels.
+	 */
+	public function testObjectSourceAcceptsLabelMapAndZeroLabels(): void {
+		$d = MetricDescriptor::fromArray(['name' => 'calls_total', 'source' => [
+			'kind'       => 'objectCount',
+			'schema'     => 'call-log',
+			'groupBy'    => ['statusCode'],
+			'labelMap'   => ['statusCode' => 'status'],
+			'zeroLabels' => [['status' => '200'], ['status' => 500]],
+		]]);
+
+		$this->assertSame(['statusCode' => 'status'], $d->source['labelMap']);
+	}
+
+	/**
+	 * #2308: a malformed labelMap or zeroLabels is refused at load.
+	 *
+	 * @param array<string, mixed> $extra The malformed keys.
+	 */
+	#[DataProvider('malformedObjectLabels')]
+	public function testObjectSourceRefusesMalformedLabels(array $extra): void {
+		$this->expectException(ObservabilityValidationException::class);
+		MetricDescriptor::fromArray(['name' => 'x', 'source' => ['kind' => 'objectCount', 'schema' => 'call-log'] + $extra]);
+	}
+
+	/**
+	 * @return array<string, array{0: array<string, mixed>}>
+	 */
+	public static function malformedObjectLabels(): array {
+		return [
+			'labelMap not an object'     => [['labelMap' => 'status']],
+			'label name with a dash'     => [['labelMap' => ['statusCode' => 'status-code']]],
+			'label name starting digit'  => [['labelMap' => ['statusCode' => '1status']]],
+			'field name with a space'    => [['labelMap' => ['status code' => 'status']]],
+			'zeroLabels not a list'      => [['zeroLabels' => 'status=200']],
+			'zeroLabels empty set'       => [['zeroLabels' => [[]]]],
+			'zeroLabels bad label'       => [['zeroLabels' => [['sta tus' => '200']]]],
+			'zeroLabels non-scalar'      => [['zeroLabels' => [['status' => ['200']]]]],
+		];
+	}
 }

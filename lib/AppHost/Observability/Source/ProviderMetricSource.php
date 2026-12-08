@@ -77,7 +77,7 @@ class ProviderMetricSource implements MetricSourceInterface {
 	 */
 	public function collect(string $appId, MetricDescriptor $descriptor): array {
 		try {
-			return $this->providerSamples(appId: $appId);
+			return $this->familiesOf(descriptor: $descriptor, samples: $this->providerSamples(appId: $appId));
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				message: sprintf('[AppHost\\Metrics] provider for app "%s" threw: %s', $appId, $e->getMessage()),
@@ -86,6 +86,30 @@ class ProviderMetricSource implements MetricSourceInterface {
 			return [];
 		}//end try
 	}//end collect()
+
+	/**
+	 * The provider's families that belong to this descriptor: the family named
+	 * like it. The engine asks once per provider descriptor, so handing every
+	 * descriptor the whole payload rendered each family once per descriptor.
+	 * A provider that reports no family under the descriptor's name keeps
+	 * getting its whole payload (a manifest with one catch-all provider
+	 * descriptor), and the engine drops the repeated families.
+	 *
+	 * @param MetricDescriptor $descriptor The provider descriptor.
+	 * @param MetricSample[]   $samples    Everything the provider reported.
+	 *
+	 * @return MetricSample[]
+	 *
+	 * @spec openspec/specs/apphost-observability/spec.md
+	 */
+	private function familiesOf(MetricDescriptor $descriptor, array $samples): array {
+		$own = array_values(array_filter($samples, static fn (MetricSample $sample): bool => $sample->name === $descriptor->name));
+		if ($own !== []) {
+			return $own;
+		}
+
+		return $samples;
+	}//end familiesOf()
 
 	/**
 	 * The samples the app's own IMetricsProvider reports; none when it has no provider.

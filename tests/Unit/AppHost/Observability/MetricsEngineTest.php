@@ -167,4 +167,26 @@ class MetricsEngineTest extends TestCase {
 		$this->assertStringContainsString('app_cached 1', $first);
 		$this->assertStringContainsString('app_cached 1', $second);
 	}
+
+	/**
+	 * #2308: a family two descriptors both report is rendered once, so the
+	 * exposition stays parseable.
+	 */
+	public function testAFamilyReportedTwiceIsRenderedOnce(): void {
+		$this->cacheFactory->method('isAvailable')->willReturn(false);
+		$this->providerSource->method('collect')->willReturn([
+			new MetricSample('circuit_breaker_state', 'gauge', 'Breaker', [['labels' => [], 'value' => 1]]),
+			new MetricSample('traces_total', 'counter', 'Traces', [['labels' => [], 'value' => 4]]),
+		]);
+		$manifest = new ObservabilityManifest('openconnector', new ObservabilityProbes([], [
+			new MetricDescriptor('circuit_breaker_state', 'gauge', 'provider', ['kind' => 'provider']),
+			new MetricDescriptor('api_product_latency_seconds', 'gauge', 'provider', ['kind' => 'provider']),
+		]));
+
+		$out = $this->engine()->render($manifest);
+
+		$this->assertSame(1, substr_count($out, '# HELP openconnector_circuit_breaker_state '));
+		$this->assertSame(1, substr_count($out, '# HELP openconnector_traces_total '));
+		$this->assertStringContainsString('openconnector_traces_total 4', $out);
+	}
 }

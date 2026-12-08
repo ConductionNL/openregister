@@ -315,4 +315,48 @@ class ObjectMetricSourceTest extends TestCase {
 
 		$this->assertSame([], $result[0]->samples);
 	}
+
+	/**
+	 * #2308: a grouped object metric reports its field under the labelMap name,
+	 * and a zeroLabels set that no group produced is reported at 0.
+	 */
+	public function testGroupedCountRenamesLabelsAndReportsZeroPlaceholders(): void {
+		$this->schemas->method('find')->willReturn($this->schemaWithId(5));
+		$this->objects->method('getFacetsForObjects')->willReturn(['_statusCode' => ['data' => ['buckets' => [
+			['value' => '500'],
+		]]]]);
+		$this->objects->method('countSearchObjects')->willReturn(3);
+
+		$result = $this->source->collect('openconnector', new MetricDescriptor('calls_total', 'counter', 'objectCount', [
+			'schema'     => 'call-log',
+			'groupBy'    => ['statusCode'],
+			'labelMap'   => ['statusCode' => 'status'],
+			'zeroLabels' => [['status' => '200'], ['status' => '500']],
+		]));
+
+		$this->assertSame(
+			[
+				['labels' => ['status' => '500'], 'value' => 3],
+				['labels' => ['status' => '200'], 'value' => 0],
+			],
+			$result[0]->samples
+		);
+	}
+
+	/**
+	 * #2308: with no group at all, the declared zero placeholders are still reported.
+	 */
+	public function testGroupedCountWithNoGroupsReportsOnlyItsPlaceholders(): void {
+		$this->schemas->method('find')->willReturn($this->schemaWithId(5));
+		$this->objects->method('getFacetsForObjects')->willReturn([]);
+		$this->objects->expects($this->never())->method('countSearchObjects');
+
+		$result = $this->source->collect('openconnector', new MetricDescriptor('sources_total', 'gauge', 'objectCount', [
+			'schema'     => 'source',
+			'groupBy'    => ['type'],
+			'zeroLabels' => [['type' => 'rest']],
+		]));
+
+		$this->assertSame([['labels' => ['type' => 'rest'], 'value' => 0]], $result[0]->samples);
+	}
 }

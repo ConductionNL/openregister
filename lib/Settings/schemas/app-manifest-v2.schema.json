@@ -1189,8 +1189,9 @@
 									"schema": { "type": "string", "description": "objectCount / objectSum: OR schema slug." },
 										"field": { "type": "string", "description": "objectSum: the numeric object property to SUM." },
 									"groupBy": { "type": "array", "items": { "type": "string" }, "description": "Columns to GROUP BY (one label per column)." },
-									"labelMap": { "type": "object", "additionalProperties": { "type": "string" }, "description": "Rename a groupBy column to a different Prometheus label name." },
+									"labelMap": { "type": "object", "additionalProperties": { "type": "string" }, "description": "Rename a groupBy column (tableCount) or field (objectCount / objectSum) to a different Prometheus label name." },
 									"labelDefaults": { "type": "object", "additionalProperties": { "type": ["string", "number", "boolean"] }, "description": "Default label value for NULL/empty group columns." },
+									"zeroLabels": { "type": "array", "items": { "type": "object", "minProperties": 1, "additionalProperties": { "type": ["string", "number", "boolean"] } }, "description": "objectCount / objectSum with groupBy: label sets always reported; a set no group produced is reported with the value 0." },
 									"filter": { "type": "object", "additionalProperties": true, "description": "Per-column operator filters (eq/neq/lt/lte/gt/gte/like)." },
 									"key": { "type": "string", "description": "appConfig: the config key whose numeric value is the sample." },
 									"id": { "type": "string", "description": "provider: the IMetricsProvider id to invoke." }

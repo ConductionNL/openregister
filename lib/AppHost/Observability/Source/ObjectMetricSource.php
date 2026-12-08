@@ -148,6 +148,8 @@ class ObjectMetricSource implements MetricSourceInterface {
 	 * @param array<string, mixed> $baseQuery  The resolved base query.
 	 *
 	 * @return array<int, array<string, mixed>>
+	 *
+	 * @spec openspec/specs/apphost-observability/spec.md
 	 */
 	private function samplesFor(MetricDescriptor $descriptor, array $baseQuery): array {
 		$groupBy = $descriptor->source['groupBy'] ?? [];
@@ -157,8 +159,9 @@ class ObjectMetricSource implements MetricSourceInterface {
 		}
 
 		if (is_array($groupBy) === true && $groupBy !== []) {
-			$buckets = $this->bucketsFor(baseQuery: $baseQuery, groupBy: array_values($groupBy));
-			return $this->groupedSamples(buckets: $buckets, field: $field);
+			$labels  = new GroupLabels(source: $descriptor->source);
+			$buckets = $this->bucketsFor(baseQuery: $baseQuery, groupBy: array_values($groupBy), labels: $labels);
+			return $labels->withZeroPlaceholders(samples: $this->groupedSamples(buckets: $buckets, field: $field));
 		}
 
 		return [['labels' => [], 'value' => $this->aggregate(query: $baseQuery, field: $field)]];
@@ -321,13 +324,16 @@ class ObjectMetricSource implements MetricSourceInterface {
 	 *
 	 * @param array<string, mixed> $baseQuery Base query.
 	 * @param string[]             $groupBy   Group-by JSON fields.
+	 * @param GroupLabels          $labels    The label each field is reported under.
 	 *
 	 * @return array<int, array{query: array<string, mixed>, labels: array<string, string>}>
+	 *
+	 * @spec openspec/specs/apphost-observability/spec.md
 	 */
-	private function bucketsFor(array $baseQuery, array $groupBy): array {
+	private function bucketsFor(array $baseQuery, array $groupBy, GroupLabels $labels): array {
 		$buckets = [['query' => $baseQuery, 'labels' => []]];
 		foreach ($groupBy as $groupField) {
-			$buckets = $this->split(buckets: $buckets, groupField: $groupField);
+			$buckets = $this->split(buckets: $buckets, groupField: $groupField, label: $labels->labelFor(field: $groupField));
 		}
 
 		return $buckets;
@@ -338,16 +344,19 @@ class ObjectMetricSource implements MetricSourceInterface {
 	 *
 	 * @param array<int, array{query: array<string, mixed>, labels: array<string, string>}> $buckets    The buckets so far.
 	 * @param string                                                                          $groupField The field to split on.
+	 * @param string                                                                          $label      The label its values are reported under.
 	 *
 	 * @return array<int, array{query: array<string, mixed>, labels: array<string, string>}>
+	 *
+	 * @spec openspec/specs/apphost-observability/spec.md
 	 */
-	private function split(array $buckets, string $groupField): array {
+	private function split(array $buckets, string $groupField, string $label): array {
 		$children = [];
 		foreach ($buckets as $bucket) {
 			foreach ($this->facetValues(query: $bucket['query'], field: $groupField) as $bucketValue) {
 				$scoped = $bucket['query'];
 				$scoped[$groupField] = $bucketValue;
-				$children[] = ['query' => $scoped, 'labels' => ($bucket['labels'] + [$groupField => (string)$bucketValue])];
+				$children[] = ['query' => $scoped, 'labels' => ($bucket['labels'] + [$label => (string)$bucketValue])];
 			}
 		}
 
