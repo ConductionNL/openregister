@@ -447,7 +447,7 @@ import {
 															class="json-value"
 															>{{ formatValue(propertyValue(key, value)) }}</pre>
 														<span
-															v-else-if="isValidDate(propertyValue(key, value))"
+															v-else-if="displaysAsDate(propertyValue(key, value), currentSchema?.properties?.[key])"
 															:title="`Date: ${new Date(propertyValue(key, value)).toISOString()}${editedSuffix(key)}`"
 															>{{
 																new Date(
@@ -1079,6 +1079,7 @@ import {
 import {
 	convertInputValue,
 	defaultValueFor,
+	displaysAsDate,
 	inputTypeFor,
 	isValidDate,
 	isValidPropertyValue,
@@ -1120,7 +1121,8 @@ function localTimeOrNotSet(value) {
  * @return {string} 'Valid', 'Invalid' or 'Not validated'
  */
 function validationText(self) {
-	if (self?.validation === null) {
+	// An object-source (virtual) row has no @self block (#2722).
+	if (!self || self.validation === null) {
 		return 'Not validated'
 	}
 	return self.validation ? 'Valid' : 'Invalid'
@@ -2150,6 +2152,15 @@ export default {
 		 */
 		isValidDate(value) {
 			return isValidDate(value)
+		},
+
+		/**
+		 * @param {unknown} value The value to show.
+		 * @param {object} [property] The schema property.
+		 * @spec exclude display helper choosing the date rendering
+		 */
+		displaysAsDate(value, property) {
+			return displaysAsDate(value, property)
 		},
 
 		/**
