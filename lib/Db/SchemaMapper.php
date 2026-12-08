@@ -180,6 +180,13 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	private ?DiscardedAnnotations $discarded = null;
 
 	/**
+	 * The stored row of the schema an update is checking, or null outside an update.
+	 *
+	 * @var Schema|null
+	 */
+	private ?Schema $storedForChecks = null;
+
+	/**
 	 * The checks other areas contribute, once collected.
 	 *
 	 * @var array<int, SchemaDeclarationCheckInterface>|null
@@ -2002,7 +2009,10 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	 */
 	private function contributedDeclarationChecks(): array {
 		if ($this->declarationChecks === null) {
-			$event = new SchemaDeclarationChecksEvent(warnsOnUnlinkable: fn (): bool => $this->warnUnlinkable);
+			$event = new SchemaDeclarationChecksEvent(
+				warnsOnUnlinkable: fn (): bool => $this->warnUnlinkable,
+				storedSchema: fn (): ?Schema => $this->storedForChecks
+			);
 			$this->eventDispatcher->dispatchTyped($event);
 			foreach ($event->checks() as $check) {
 				if (SchemaDeclarationOrder::isSlot(position: $check->position()) === false) {
@@ -2203,7 +2213,16 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 		$this->readTrace()->record(method: 'update');
 		$oldSchema = $this->storedRow(entity: $entity);
 
-		$entity = parent::update(entity: $this->preparedOver(old: $oldSchema, schema: $entity));
+		// The declaration checks may compare with the stored row (declared action
+		// steps are judged only where they changed).
+		$this->storedForChecks = $oldSchema;
+		try {
+			$prepared = $this->preparedOver(old: $oldSchema, schema: $entity);
+		} finally {
+			$this->storedForChecks = null;
+		}
+
+		$entity = parent::update(entity: $prepared);
 		$this->rowCache->forget(schemaId: (int)$entity->getId());
 		$this->listAnswers->forget();
 		$this->announceUpdate(old: $oldSchema, new: $entity);
