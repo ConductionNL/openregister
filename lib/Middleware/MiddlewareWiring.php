@@ -67,6 +67,13 @@ final class MiddlewareWiring {
 		// with a bare 403 before any controller runs. An empty list is unbound.
 		$context->registerMiddleware(\OCA\OpenRegister\Middleware\AddressAllowlistMiddleware::class);
 
+		// Register the ConsumerCredentialMiddleware (auth-system, #4042): an
+		// API call without a Nextcloud user that carries a consumer JWT or
+		// X-Api-Key is authenticated as that consumer, with its grant ceiling
+		// bound first. Registered before every middleware that reads the
+		// acting user (principal bar, quota, caller record, token grant).
+		$context->registerMiddleware(\OCA\OpenRegister\Middleware\ConsumerCredentialMiddleware::class);
+
 		// Register the PrincipalBarMiddleware (instance-hardening-controls
 		// REQ-IHC-005, D-6): a write by an account an administrator barred is
 		// refused with the bar's reason; reads and earlier writes stay.
@@ -77,11 +84,6 @@ final class MiddlewareWiring {
 
 		// Register the TenantQuotaMiddleware for tenant quota enforcement and status checks.
 		$context->registerMiddleware(\OCA\OpenRegister\Middleware\TenantQuotaMiddleware::class);
-
-		// Register the OasValidationMiddleware for opt-in request-body
-		// validation against per-operation OAS schemas. Activates only on
-		// POST/PUT/PATCH with `?_validate=true`; pass-through otherwise.
-		$context->registerMiddleware(\OCA\OpenRegister\Middleware\OasValidationMiddleware::class);
 	}//end registerRequestGuards()
 
 	/**

@@ -57,6 +57,7 @@ class AnnotationNotifier implements INotifier {
 	private const SUBJECT_TEMPLATES = [
 		'object_created' => 'Object "%1$s" created in register "%2$s"',
 		'object_updated' => 'Object "%1$s" updated in register "%2$s"',
+		'object_deleted' => 'Object "%1$s" deleted from register "%2$s"',
 		'object_transitioned' => 'Object "%1$s" assigned to you in register "%2$s"',
 		'object_note_added' => 'New note on "%1$s" in register "%2$s"',
 	];
@@ -72,6 +73,7 @@ class AnnotationNotifier implements INotifier {
 	private const SUBJECT_TEMPLATES_WITHOUT_REGISTER = [
 		'object_created' => 'Object "%1$s" created',
 		'object_updated' => 'Object "%1$s" updated',
+		'object_deleted' => 'Object "%1$s" deleted',
 		'object_transitioned' => 'Object "%1$s" assigned to you',
 		'object_note_added' => 'New note on "%1$s"',
 	];
@@ -368,12 +370,16 @@ class AnnotationNotifier implements INotifier {
 	}//end actionUrl()
 
 	/**
-	 * The label of a declared action: the recipient's locale, else `en`, else the first, else "Open".
+	 * The label of a declared action: the recipient's locale, else `en`
+	 * translated through OpenRegister's catalogue into the recipient's
+	 * locale, else the first, else "Open".
 	 *
 	 * @param array<string, mixed> $action       One resolved action.
 	 * @param string               $languageCode The recipient's locale.
 	 *
 	 * @return string The parsed label.
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	private function actionLabel(array $action, string $languageCode): string {
 		$labelMap = ($action['label'] ?? []);
@@ -381,14 +387,46 @@ class AnnotationNotifier implements INotifier {
 			$labelMap = [];
 		}
 
-		$fallbackLabel = 'Open';
-		$firstLabel = reset($labelMap);
-		if ($firstLabel !== false) {
-			$fallbackLabel = $firstLabel;
+		if (isset($labelMap[$languageCode]) === true) {
+			return (string)$labelMap[$languageCode];
 		}
 
-		return (string)($labelMap[$languageCode] ?? ($labelMap['en'] ?? $fallbackLabel));
+		if (isset($labelMap['en']) === true) {
+			return $this->englishLabelIn(label: (string)$labelMap['en'], languageCode: $languageCode);
+		}
+
+		$firstLabel = reset($labelMap);
+		if ($firstLabel !== false) {
+			return (string)$firstLabel;
+		}
+
+		return 'Open';
 	}//end actionLabel()
+
+	/**
+	 * An English action label in the recipient's language when the catalogue
+	 * has it, the English label otherwise. A label with a `%` is not looked
+	 * up, since the catalogue would read it as a format string.
+	 *
+	 * @param string $label        The English label.
+	 * @param string $languageCode The recipient's locale.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md
+	 */
+	private function englishLabelIn(string $label, string $languageCode): string {
+		if ($label === '' || $languageCode === 'en' || str_contains($label, '%') === true) {
+			return $label;
+		}
+
+		$translated = $this->factory->get('openregister', $languageCode)->t($label);
+		if ($translated === '') {
+			return $label;
+		}
+
+		return $translated;
+	}//end englishLabelIn()
 
 	/**
 	 * The whitelisted HTTP method of a declared action; GET for anything else.
@@ -489,11 +527,11 @@ class AnnotationNotifier implements INotifier {
 			);
 		}
 
-		if ($owned === null || $owned === '' || $this->hasPlaceholder(url: $owned) === true) {
+		if ((string)$owned === '' || $this->hasPlaceholder(url: $owned) === true) {
 			return null;
 		}
 
-		if (str_starts_with($owned, 'http://') === true || str_starts_with($owned, 'https://') === true) {
+		if (preg_match('#^https?://#', $owned) === 1) {
 			return $owned;
 		}
 

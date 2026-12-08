@@ -65,12 +65,6 @@ class ImportMergeOperationRegister extends AbstractRegisterImportStep {
 	 */
 	protected const REGISTER_PATH = '/lib/Settings/merge_operation_register.json';
 
-	/**
-	 * Descriptor version passed to the importer's version_compare gate.
-	 *
-	 * @var string
-	 */
-	protected const REGISTER_VERSION = '1.0.0';
 
 	/**
 	 * Name of the register in the step's output lines.

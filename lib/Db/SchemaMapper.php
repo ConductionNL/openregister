@@ -98,10 +98,7 @@ use Psr\Log\LoggerInterface;
  *
  * @link https://OpenRegister.app
  *
- * @method Schema insert(Entity $entity)
- * @method Schema update(Entity $entity)
  * @method Schema insertOrUpdate(Entity $entity)
- * @method Schema delete(Entity $entity, bool $force=false)
  * @method Schema findEntity(IQueryBuilder $query)
  * @method list<Schema> findEntities(IQueryBuilder $query)
  *
@@ -425,6 +422,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	 *
 	 * @return Schema|null
 	 *
+	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-reading-many-schemas-by-id-loads-them-in-one-query
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-odata-service-and-metadata-documents-read-the-schemas-in-one-query
 	 */
 	private function resolvedForPreload(Schema $schema): ?Schema {
@@ -1394,7 +1392,9 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 		// request's find cache, and refused, unknown or non-numeric ids keep their own lookup.
 		if ($_multitenancy === true) {
 			$this->preloadFiltered(ids: $ids);
-		} else {
+		}
+
+		if ($_multitenancy === false) {
 			$this->preloadUnfiltered(ids: $ids);
 		}
 

@@ -119,13 +119,18 @@ class LifecycleValidationListener implements IEventListener {
 	/**
 	 * Refuse the update when its change of state may not go ahead.
 	 *
+	 * A self-transition the engine names (from and to the same state, e.g.
+	 * `succeeded -> succeeded`) is judged like any other move (#4074): its
+	 * authorization list, condition and guard run. A plain save that leaves
+	 * the field unchanged names no transition and is not judged.
+	 *
 	 * @param ObjectUpdatingEvent $event The update.
 	 *
 	 * @return void
 	 */
 	private function validate(ObjectUpdatingEvent $event): void {
 		$edit = $this->access->edits->editOf(event: $event, logAs: 'Lifecycle listener');
-		if ($edit === null || $edit->changesState() === false) {
+		if ($edit === null || $this->isAMove(edit: $edit) === false) {
 			return;
 		}
 
@@ -134,6 +139,23 @@ class LifecycleValidationListener implements IEventListener {
 			$edit->refuse(error: $refusal);
 		}
 	}//end validate()
+
+	/**
+	 * Whether the edit moves the lifecycle: a changed value, or a self-transition the engine names.
+	 *
+	 * @param LifecycleEdit $edit The edit.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private function isAMove(LifecycleEdit $edit): bool {
+		if ($edit->changesState() === true) {
+			return true;
+		}
+
+		return $edit->hasTextState() === true && $this->access->edits->namesTransition(edit: $edit) === true;
+	}//end isAMove()
 
 	/**
 	 * What refuses this change of state, or null when it may go ahead.

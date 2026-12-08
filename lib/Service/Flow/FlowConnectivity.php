@@ -128,6 +128,19 @@ class FlowConnectivity {
 	}//end deadEnds()
 
 	/**
+	 * The edges that carry a `condition` of their own, which no router reads.
+	 *
+	 * @param array $flow The flow document.
+	 *
+	 * @return array<int, array<string, string>> One warning per such edge.
+	 *
+	 * @spec openspec/specs/flow-preflight/spec.md
+	 */
+	public function edgeConditions(array $flow): array {
+		return (new FlowEdgeConditions())->findings(flow: $flow);
+	}//end edgeConditions()
+
+	/**
 	 * The warning for one dead-end node.
 	 *
 	 * @param array $node The node entry, known to be a dead end.

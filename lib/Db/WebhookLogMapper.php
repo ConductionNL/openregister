@@ -34,11 +34,9 @@ use OCP\IDBConnection;
 /**
  * WebhookLogMapper
  *
- * @method WebhookLog insert(Entity $entity)
  * @method WebhookLog update(Entity $entity)
  * @method WebhookLog insertOrUpdate(Entity $entity)
  * @method WebhookLog delete(Entity $entity)
- * @method WebhookLog find(int $id)
  * @method WebhookLog findEntity(IQueryBuilder $query)
  * @method WebhookLog[] findAll(int|null $limit=null, int|null $offset=null)
  * @method list<WebhookLog> findEntities(IQueryBuilder $query)

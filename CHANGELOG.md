@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Removed
+- **The legacy reverse-lookup route `GET /api/linked/_{type}/{entityId}` (#1535).** Use `GET /api/linked/{type}/{entityId}`, which the same controller method serves. The mail sidebar, the only client of the underscore-prefixed form, ships inside OpenRegister and has called the canonical route since #1273.
+
 ### Added
 - **Manifest schedules run again, as scheduled flows (`apphost-schedule-flow-action`).** Publishing an application's production version makes each `manifest.schedules[]` entry a scheduled flow that acts as the publisher, in the application's organisation. **Upgrade note:** schedules published before this release start at the application's next publish, because no publisher is known for them. A refused schedule is logged and named in the `X-OpenRegister-Schedule-Refused` response header.
 - **Object slugs are unique per register and schema, frozen once set by a save, and can be backfilled (`object-slugs-configurable-and-unique`, #4037).** `configuration.objectSlugField` now survives schema save and import (it was silently dropped, so slugs could only be switched on in the database), accepts the reserved value `@schema.name` for a slug built from the schema slug and the object's name (`objectNameField`), and the new `configuration.objectSlugSuffix` appends a UTC date-time to a slug that is already taken. `occ openregister:backfill-slugs <register> <schema> [--dry-run]` fills the slugs of existing objects that have none, oldest first, and lists existing duplicates without changing them. Nothing rewrites a set slug: not a save, not a switch of `objectSlugField`, and the command has no rewrite option, so links built on a slug keep working. The schema editor's Configuration tab exposes both settings (nextcloud-vue 2.175.0, #5589).

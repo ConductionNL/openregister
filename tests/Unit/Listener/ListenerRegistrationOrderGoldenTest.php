@@ -28,7 +28,7 @@ class ListenerRegistrationOrderGoldenTest extends TestCase {
 	/**
 	 * The number of event listener registrations.
 	 */
-	private const LISTENER_COUNT = 289;
+	private const LISTENER_COUNT = 290;
 
 	/**
 	 * The sha256 of every registration call, one `method|arg|arg...` line each, in order.
@@ -70,7 +70,7 @@ class ListenerRegistrationOrderGoldenTest extends TestCase {
 	 * Then FolderAccessDeniedAuditListener on FolderAccessDeniedEvent, after the entity edit audit
 	 * listeners (functional-areas-depend-in-one-direction 3.2: Core announces, Compliance audits; 288 -> 289).
 	 */
-	private const SEQUENCE_SHA256 = 'b4ca7d35cbb302569c81c8bf69ec39643b13b21d06eecd3427565d0a59099797';
+	private const SEQUENCE_SHA256 = '43b1a874d618c2157c387c314866aef3780a1fac1f4d4667d2969f2a8db618d8';
 
 	/**
 	 * The registration calls, in call order, with every argument.
