@@ -3028,6 +3028,7 @@ components:
       - ".*/lib/Files/Service/TextExtraction/WordTextReader[.]php"
       - ".*/lib/Files/Service/TextExtraction/PatternSet/[^/]*"
       - ".*/lib/Service/(FileFolderServiceInterface|FileHandlerSupportInterface|FileReaderInterface|FileService|FileServiceInterface|FileWriterInterface)[.]php"
+      - ".*/lib/Service/Anonymisation/AnonymisedCopyName[.]php"
       - ".*/lib/Service/Anonymisation/CapacitySuggester[.]php"
       - ".*/lib/Service/Anonymisation/OfficialsDirectory[.]php"
       - ".*/lib/Service/Anonymisation/OriginalCustodyService[.]php"
