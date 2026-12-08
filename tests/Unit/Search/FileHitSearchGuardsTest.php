@@ -30,6 +30,7 @@ use OCA\OpenRegister\Kernel\Contracts\ChunkMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\FileOwnerLookupInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Search\FileHitSearch;
+use OCA\OpenRegister\Tests\Unit\Support\OneServiceContainer;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -63,7 +64,7 @@ final class FileHitSearchGuardsTest extends TestCase {
 		$search = new FileHitSearch(
 			chunks: $chunks,
 			files: $this->createMock(FileOwnerLookupInterface::class),
-			objects: $this->createMock(ObjectOperationsInterface::class),
+			container: new OneServiceContainer(ObjectOperationsInterface::class, $this->createMock(ObjectOperationsInterface::class)),
 			logger: $this->createMock(LoggerInterface::class)
 		);
 
@@ -90,7 +91,7 @@ final class FileHitSearchGuardsTest extends TestCase {
 		$objects = $this->createMock(ObjectOperationsInterface::class);
 		$objects->expects($this->once())->method('findSilent')->willReturn($owned);
 
-		$hits = (new FileHitSearch(chunks: $chunks, files: $files, objects: $objects, logger: $this->createMock(LoggerInterface::class)))
+		$hits = (new FileHitSearch(chunks: $chunks, files: $files, container: new OneServiceContainer(ObjectOperationsInterface::class, $objects), logger: $this->createMock(LoggerInterface::class)))
 			->search(term: 'jansen', schemaIds: ['3'], limit: 10);
 
 		$this->assertCount(1, $hits);

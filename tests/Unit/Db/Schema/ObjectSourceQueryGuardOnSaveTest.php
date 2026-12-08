@@ -23,6 +23,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db\Schema;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
+use OCA\OpenRegister\Tests\Support\CheckedSchema;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\ObjectSourceQueryRefusedException;
@@ -61,6 +62,7 @@ final class ObjectSourceQueryGuardOnSaveTest extends TestCase {
 		$schema = new Schema();
 
 		$schema->setConfiguration(self::sourced($query));
+		CheckedSchema::settled($schema);
 
 		$this->assertSame($query, $schema->getObjectSource()['config']['query']);
 	}//end testAJoinIsSaved()
@@ -68,9 +70,11 @@ final class ObjectSourceQueryGuardOnSaveTest extends TestCase {
 	public function testADataChangingQueryFailsTheWholeSaveAndKeepsTheStoredConfiguration(): void {
 		$schema = new Schema();
 		$schema->setConfiguration(['x-openregister-object-source' => ['provider' => 'dbal-source', 'config' => ['sourceId' => 4, 'table' => 'people']]]);
+		CheckedSchema::settled($schema);
 
 		try {
 			$schema->setConfiguration(self::sourced('WITH gone AS (DELETE FROM people RETURNING id) SELECT * FROM gone'));
+			CheckedSchema::settled($schema);
 			$this->fail('A query that deletes must not be saved.');
 		} catch (InvalidArgumentException $e) {
 			$this->assertSame(
@@ -87,7 +91,9 @@ final class ObjectSourceQueryGuardOnSaveTest extends TestCase {
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('only one statement');
 
-		(new Schema())->setConfiguration(self::sourced('SELECT 1; DROP TABLE people'));
+		$schema = new Schema();
+		$schema->setConfiguration(self::sourced('SELECT 1; DROP TABLE people'));
+		CheckedSchema::settled($schema);
 	}//end testTwoStatementsAreRefused()
 
 	public function testAKeywordInsideALiteralOrAHashCommentIsNotARefusal(): void {
@@ -95,6 +101,7 @@ final class ObjectSourceQueryGuardOnSaveTest extends TestCase {
 		$schema = new Schema();
 
 		$schema->setConfiguration(self::sourced($query));
+		CheckedSchema::settled($schema);
 
 		$this->assertSame($query, $schema->getObjectSource()['config']['query']);
 	}//end testAKeywordInsideALiteralOrAHashCommentIsNotARefusal()
@@ -103,6 +110,7 @@ final class ObjectSourceQueryGuardOnSaveTest extends TestCase {
 		$schema = new Schema();
 
 		$schema->setConfiguration(self::sourced('update the list weekly', 'tables'));
+		CheckedSchema::settled($schema);
 
 		$this->assertSame('tables', $schema->getObjectSource()['provider']);
 	}//end testAnotherProvidersConfigIsNotReadAsSql()
@@ -112,6 +120,7 @@ final class ObjectSourceQueryGuardOnSaveTest extends TestCase {
 
 		$config = ['sourceId' => 4, 'table' => 'people', 'query' => ' '];
 		$schema->setConfiguration(['x-openregister-object-source' => ['provider' => 'dbal-source', 'config' => $config]]);
+		CheckedSchema::settled($schema);
 
 		$this->assertSame('people', $schema->getObjectSource()['config']['table']);
 	}//end testATableSourceWithoutAQueryIsSaved()
@@ -121,9 +130,10 @@ final class ObjectSourceQueryGuardOnSaveTest extends TestCase {
 		// its object source and read as an ordinary, writable one.
 		$schema = new Schema();
 		$schema->setConfiguration(['x-openregister-object-source' => ['provider' => 'dbal-source', 'config' => ['sourceId' => 4, 'table' => 'people']]]);
+		CheckedSchema::settled($schema);
 
 		try {
-			$schema->hydrate(['configuration' => self::sourced('SELECT 1; DROP TABLE people')]);
+			CheckedSchema::settled($schema->hydrate(['configuration' => self::sourced('SELECT 1; DROP TABLE people')]));
 			$this->fail('hydrate() must refuse a query that is not a single read.');
 		} catch (ObjectSourceQueryRefusedException $e) {
 			$this->assertStringStartsWith('x-openregister-object-source.config.query was refused: ', $e->getMessage());
@@ -136,18 +146,18 @@ final class ObjectSourceQueryGuardOnSaveTest extends TestCase {
 	public function testHydrateFromJsonTextAlsoFailsOnARefusedQuery(): void {
 		$this->expectException(ObjectSourceQueryRefusedException::class);
 
-		(new Schema())->hydrate(['configuration' => json_encode(self::sourced('UPDATE people SET name = 1'))]);
+		CheckedSchema::settled((new Schema())->hydrate(['configuration' => json_encode(self::sourced('UPDATE people SET name = 1'))]));
 	}//end testHydrateFromJsonTextAlsoFailsOnARefusedQuery()
 
 	public function testHydrateStillSavesAReadQuery(): void {
 		$query = 'SELECT id, name FROM people';
-		$schema = (new Schema())->hydrate(['configuration' => self::sourced($query)]);
+		$schema = CheckedSchema::settled((new Schema())->hydrate(['configuration' => self::sourced($query)]));
 
 		$this->assertSame($query, $schema->getObjectSource()['config']['query']);
 	}//end testHydrateStillSavesAReadQuery()
 
 	public function testHydrateStillNullsAnUnreadableConfiguration(): void {
-		$schema = (new Schema())->hydrate(['configuration' => '{not json']);
+		$schema = CheckedSchema::settled((new Schema())->hydrate(['configuration' => '{not json']));
 
 		$this->assertNull($schema->getConfiguration());
 	}//end testHydrateStillNullsAnUnreadableConfiguration()
