@@ -222,10 +222,15 @@ import {
 					</div>
 				</div>
 
-				<!-- Changes: who edited the register, when and what (administrators only) -->
+				<!-- Changes: who edited the register, when and what (administrators only).
+				     It sits below the schema cards, under the fold: the list (and its
+				     read) mounts when the section comes near the viewport, so it is
+				     not the last request of every load. -->
 				<section v-if="isAdmin && register?.id" class="registerChanges">
 					<h3>{{ t('openregister', 'Changes') }}</h3>
-					<EntityChangesList kind="registers" :entityId="register.id" />
+					<WhenNearViewport height="80px">
+						<EntityChangesList kind="registers" :entityId="register.id" />
+					</WhenNearViewport>
 				</section>
 			</template>
 		</CnDetailPage>
