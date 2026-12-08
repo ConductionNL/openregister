@@ -296,3 +296,4 @@ openregister#13805 2877e9ab455cbfce4a43a48faf68ccc9384577bb precheck-red alone o
 openregister#13627 6332985c126484e6f0672821873e8d87624b7b67 auto-park: sbom: composer.lock changed without sbom.cdx.json
 openregister#14051 c247c6ce413b2a9e5d55c20193fbe9d841fd31b4 auto-park: sbom: package-lock.json changed without sbom.cdx.json
 openregister#14072 7f32cf06ac3e36d91d9f2c62672244db9e87fb22 precheck-red alone on main: FAIL src/main.spec.js
+openregister#13952 bb3123b6a1ceffcb40aa842a9d71c2171af1c083 precheck-red alone on main: OCA\OpenRegister\Tests\Unit\Service\Flow\SendMessagingNodesTest::testThePaletteHasExactlyTheseThreeMessagingTy
