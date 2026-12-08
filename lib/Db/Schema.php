@@ -1143,7 +1143,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 			)
 		);
 
-		foreach ($object as $key => $value) {
+		foreach (self::configurationLast(object: $object) as $key => $value) {
 			$this->hydrateField(field: $key, value: $value);
 		}
 
@@ -1151,6 +1151,36 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 
 		return $this;
 	}//end hydrate()
+
+	/**
+	 * The input with `configuration` moved to the end, so it is hydrated last.
+	 *
+	 * The configuration is validated against the schema's properties (a
+	 * write-only path must be rooted at one). Hydrated in input order, a body
+	 * that listed `configuration` before `properties` was checked against the
+	 * properties stored before this write: a write-only path to a property the
+	 * same body adds was refused, and the whole configuration became null.
+	 * Last, it is checked against the properties this write leaves, whatever
+	 * order the keys arrive in.
+	 *
+	 * @param array<string, mixed> $object The hydrate input.
+	 *
+	 * @return array<string, mixed> The same entries, `configuration` last.
+	 *
+	 * @spec openspec/specs/row-field-level-security/spec.md
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/tasks.md
+	 */
+	private static function configurationLast(array $object): array {
+		if (array_key_exists('configuration', $object) === false) {
+			return $object;
+		}
+
+		$configuration = $object['configuration'];
+		unset($object['configuration']);
+		$object['configuration'] = $configuration;
+
+		return $object;
+	}//end configurationLast()
 
 	/**
 	 * Validate the properties and the authorization block the input declared.
