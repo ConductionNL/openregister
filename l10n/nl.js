@@ -2297,6 +2297,8 @@ OC.L10N.register(
     "Kill switch: stop all flow execution now" : "Noodstop: stop nu alle flow-uitvoering",
     "Kind" : "Soort",
     "KvK company register" : "KvK Handelsregister",
+    "BRP Person Register (HaalCentraal)" : "BRP-personenregister (HaalCentraal)",
+    "Outbound messaging (SMS / WhatsApp)" : "Uitgaande berichten (sms / WhatsApp)",
     "KVK Number" : "KVK-nummer",
     "Label" : "Label",
     "Labels" : "Labels",

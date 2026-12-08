@@ -2186,21 +2186,26 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * @return mixed The filter value, or null when it names nothing.
      *
      * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
+     * @see  https://github.com/ConductionNL/openregister/issues/2426
      */
     private function scalarFilter(array $config, string $key): mixed
     {
-        $value = ($config['filters'][$key] ?? null);
-        if (is_array($value) === true || empty($value) === true) {
-            // Consuming apps scope a findAll() under `@self` (pipelinq's POS
-            // line lookups); without this read it ran unscoped and matched nothing.
-            $value = ($config['filters']['@self'][$key] ?? null);
+        // Where a caller may name the register or schema, most specific first:
+        // `filters`, then `filters.@self` (pipelinq's POS line lookups), then the
+        // top-level key findAll()'s docblock documents. Without the last read a
+        // documented `findAll(['schema' => 7])` ran unscoped and matched nothing.
+        $candidates = [
+            ($config['filters'][$key] ?? null),
+            ($config['filters']['@self'][$key] ?? null),
+            ($config[$key] ?? null),
+        ];
+        foreach ($candidates as $value) {
+            if (is_array($value) === false && empty($value) === false) {
+                return $value;
+            }
         }
 
-        if (is_array($value) === true || empty($value) === true) {
-            return null;
-        }
-
-        return $value;
+        return null;
     }//end scalarFilter()
 
     /**
@@ -8344,30 +8349,71 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * Allows external apps to interact with OpenRegister objects through a
      * familiar mapper contract without depending on ObjectService internals.
      *
-     * When $register is a non-numeric string (e.g. the type hint 'objectEntity'
-     * passed by OpenConnector), it is treated as an unscoped request and both
-     * register and schema are set to null so the adapter searches globally.
+     * A register or schema may be named by id, uuid or slug: a non-numeric
+     * string is resolved through its mapper and the adapter is scoped to the
+     * id it names. A register string that resolves to nothing (e.g. the type
+     * hint 'objectEntity' passed by OpenConnector) still gives the unscoped
+     * adapter, so find() searches globally, but it is logged: a mistyped slug
+     * no longer widens every later query in silence.
      *
-     * @param int|string|null $register Register ID, or a type-hint string that is ignored.
-     * @param int|string|null $schema   Schema ID.
+     * @param int|string|null $register Register id, uuid or slug, or a type-hint string.
+     * @param int|string|null $schema   Schema id, uuid or slug.
      *
      * @return ObjectServiceMapperAdapter
      *
      * @spec exclude Factory accessor returning a register/schema-scoped mapper adapter for external callers; no business rule.
+     * @see  https://github.com/ConductionNL/openregister/issues/2434
      */
     public function getMapper(int|string|null $register=null, int|string|null $schema=null): ObjectServiceMapperAdapter
     {
-        // A non-numeric string (e.g. 'objectEntity') is a type-hint from the caller, not a register ID.
-        // Return an unconstrained adapter so find() searches across all registers/schemas.
-        if (is_string($register) === true && is_numeric($register) === false) {
-            $register = null;
-            $schema   = null;
+        $registerId = $this->mapperScopeId(kind: 'register', ref: $register);
+        if ($register !== null && $registerId === null) {
+            // Not a register this instance knows: a type hint such as 'objectEntity'.
+            // Keep today's unconstrained adapter, so find() searches everywhere.
+            return new ObjectServiceMapperAdapter(objectService: $this, register: null, schema: null);
         }
 
         return new ObjectServiceMapperAdapter(
             objectService: $this,
-            register: $register,
-            schema: $schema
+            register: $registerId,
+            // An unresolved schema ref stays as given: the read path resolves it
+            // again and answers 'not found' instead of widening to the register.
+            schema: ($this->mapperScopeId(kind: 'schema', ref: $schema) ?? $schema)
         );
     }//end getMapper()
+
+    /**
+     * The id a getMapper() register or schema argument names.
+     *
+     * Numbers and numeric strings are ids as they are; any other string is
+     * resolved as an id, uuid or slug. A string that resolves to nothing is
+     * logged and gives null.
+     *
+     * @param string          $kind 'register' or 'schema'.
+     * @param int|string|null $ref  The caller's argument.
+     *
+     * @return int|string|null The id, or null when the argument names nothing.
+     *
+     * @spec exclude Private step of getMapper(); see openregister#2434.
+     */
+    private function mapperScopeId(string $kind, int|string|null $ref): int|string|null
+    {
+        if ($ref === null || is_int($ref) === true || is_numeric($ref) === true) {
+            return $ref;
+        }
+
+        try {
+            $entity = match ($kind) {
+                'register' => $this->registerMapper->find(id: $ref, _rbac: false, _multitenancy: false),
+                default => $this->schemaMapper->find(id: $ref, _rbac: false, _multitenancy: false),
+            };
+            return $entity->getId();
+        } catch (OcpDoesNotExistException | \OCP\AppFramework\Db\MultipleObjectsReturnedException $e) {
+            $this->logger->warning(
+                message: '[ObjectService] getMapper(): {kind} "{ref}" names no single {kind}; the adapter is not scoped by it',
+                context: ['kind' => $kind, 'ref' => $ref, 'reason' => $e->getMessage()]
+            );
+            return null;
+        }
+    }//end mapperScopeId()
 }//end class

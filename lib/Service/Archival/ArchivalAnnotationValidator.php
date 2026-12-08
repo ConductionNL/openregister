@@ -82,7 +82,7 @@ final class ArchivalAnnotationValidator implements ArchivalAnnotationValidatorIn
 	 *
 	 * @var array<int, string>
 	 */
-	private const ALLOWED_RETENTION_KEYS = ['default', 'rules'];
+	private const ALLOWED_RETENTION_KEYS = ['default', 'rules', 'dateProperty'];
 
 
 
@@ -102,6 +102,7 @@ final class ArchivalAnnotationValidator implements ArchivalAnnotationValidatorIn
 		'archival-not-object' => 'x-openregister-archival must be an object.',
 		'archival-retention-missing' => 'x-openregister-archival.retention is required and must be an object.',
 		'archival-retention-default-missing' => 'x-openregister-archival.retention.default is required (ISO-8601 duration, e.g. "P30D").',
+		'archival-retention-date-property-malformed' => 'x-openregister-archival.retention.dateProperty must name a property of the object (a non-empty string).',
 		'archival-rules-not-array' => 'x-openregister-archival.retention.rules must be an array of rule objects.',
 	];
 
@@ -227,9 +228,18 @@ final class ArchivalAnnotationValidator implements ArchivalAnnotationValidatorIn
 	 * @return array<int, array{code: string, message: string}>
 	 */
 	private function retentionFindings(array $retention): array {
+		// `dateProperty` (#3552): the property the destruction date is read
+		// from, when the app computes it. It must name a property.
+		$dateProperty = ($retention['dateProperty'] ?? null);
+		$dateFindings = [];
+		if ($dateProperty !== null && (is_string($dateProperty) === false || trim($dateProperty) === '')) {
+			$dateFindings[] = $this->annotationFinding(code: 'archival-retention-date-property-malformed');
+		}
+
 		return array_merge(
 			$this->unknownRetentionKeys(retention: $retention),
 			$this->defaultFindings(retention: $retention),
+			$dateFindings,
 			$this->ruleListFindings(retention: $retention)
 		);
 	}//end retentionFindings()

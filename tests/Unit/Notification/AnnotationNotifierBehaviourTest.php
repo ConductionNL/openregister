@@ -99,6 +99,34 @@ class AnnotationNotifierBehaviourTest extends TestCase
     }//end testMalformedDeclaredActionsAreSkippedOrNormalised()
 
 
+    /**
+     * openregister#4300 point 4: a label map without the reader's language
+     * translates its English label through the app catalogue; a label in the
+     * reader's own language is used as written, and English stays the last
+     * fallback when the catalogue has no translation.
+     */
+    public function testAnEnglishOnlyLabelIsTranslatedThroughTheCatalogue(): void
+    {
+        $params = [
+            '_actions' => [
+                ['url' => '/apps/x/approve', 'label' => ['en' => 'Approve', 'nl' => 'Goedkeuren']],
+                ['url' => '/apps/x/reject', 'label' => ['en' => 'Reject']],
+                ['url' => '/apps/x/own', 'label' => ['ru' => 'Свой', 'en' => 'Approve']],
+                ['url' => '/apps/x/pct', 'label' => ['en' => '50% off']],
+            ],
+        ];
+        $catalogue = ['Approve' => 'Утвердить', '50% off' => 'never asked'];
+
+        $this->notifier(deepLinks: null, catalogue: $catalogue)->prepare($this->notification(params: $params), 'ru');
+
+        $this->assertSame('Утвердить', $this->actions['action-0'][0]);
+        $this->assertSame('Reject', $this->actions['action-1'][0]);
+        $this->assertSame('Свой', $this->actions['action-2'][0]);
+        $this->assertSame('50% off', $this->actions['action-3'][0]);
+
+    }//end testAnEnglishOnlyLabelIsTranslatedThroughTheCatalogue()
+
+
     public function testOnlyUnusableDeclaredActionsFallBackToTheViewAction(): void
     {
         $params = [
@@ -149,10 +177,15 @@ class AnnotationNotifierBehaviourTest extends TestCase
     }//end testOwnedLinkIsUsedAndMadeAbsoluteOnlyWhenRelative()
 
 
-    private function notifier(?DeepLinkResolverInterface $deepLinks): AnnotationNotifier
+    /**
+     * @param array<string, string> $catalogue English text => the reader's text
+     */
+    private function notifier(?DeepLinkResolverInterface $deepLinks, array $catalogue = []): AnnotationNotifier
     {
         $l10n = $this->createMock(IL10N::class);
-        $l10n->method('t')->willReturnArgument(0);
+        $l10n->method('t')->willReturnCallback(
+            static fn (string $text): string => ($catalogue[$text] ?? $text)
+        );
         $factory = $this->createMock(IFactory::class);
         $factory->method('get')->willReturn($l10n);
 

@@ -54,7 +54,6 @@ use OCP\IDBConnection;
  * @method EndpointLog update(Entity $entity)
  * @method EndpointLog insertOrUpdate(Entity $entity)
  * @method EndpointLog delete(Entity $entity)
- * @method EndpointLog find(int $id)
  * @method EndpointLog findEntity(IQueryBuilder $query)
  * @method EndpointLog[] findAll(int|null $limit=null, int|null $offset=null)
  * @method list<EndpointLog> findEntities(IQueryBuilder $query)

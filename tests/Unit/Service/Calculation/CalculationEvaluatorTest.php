@@ -179,4 +179,45 @@ class CalculationEvaluatorTest extends TestCase {
 		// A null-resolving operand returns null, not the hash of an empty string.
 		$this->assertNull($this->eval->evaluate([], ['sha256' => [['prop' => 'missing']]]));
 	}
+
+	/**
+	 * Length counts characters, not bytes.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/calc-engine-length-operator/specs/computed-fields/spec.md#requirement-the-length-operator-counts-characters-or-items
+	 */
+	public function testLengthCountsCharacters(): void {
+		$length = ['length' => [['prop' => 'description']]];
+		$this->assertSame(expected: 4, actual: $this->eval->evaluate(object: ['description' => 'Café'], expression: $length));
+		$this->assertSame(expected: 3, actual: $this->eval->evaluate(object: [], expression: ['length' => ['abc']]));
+	}
+
+	/**
+	 * A missing operand has length 0, so a comparison on it is false.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/calc-engine-length-operator/specs/computed-fields/spec.md#requirement-the-length-operator-counts-characters-or-items
+	 */
+	public function testLengthOfAMissingTextIsZero(): void {
+		$length = ['length' => [['prop' => 'description']]];
+		$longer = ['gt' => [$length, 100]];
+		$this->assertSame(expected: 0, actual: $this->eval->evaluate(object: [], expression: $length));
+		$this->assertFalse(condition: $this->eval->evaluate(object: [], expression: $longer));
+		$this->assertTrue(condition: $this->eval->evaluate(object: ['description' => str_repeat('x', 101)], expression: $longer));
+	}
+
+	/**
+	 * Length counts the items of a list and the text form of a number or boolean.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/calc-engine-length-operator/specs/computed-fields/spec.md#requirement-the-length-operator-counts-characters-or-items
+	 */
+	public function testLengthOfAListANumberAndABoolean(): void {
+		$this->assertSame(expected: 3, actual: $this->eval->evaluate(object: ['tags' => ['a', 'b', 'c']], expression: ['length' => [['prop' => 'tags']]]));
+		$this->assertSame(expected: 5, actual: $this->eval->evaluate(object: ['n' => 12345], expression: ['length' => [['prop' => 'n']]]));
+		$this->assertSame(expected: 4, actual: $this->eval->evaluate(object: ['b' => true], expression: ['length' => [['prop' => 'b']]]));
+	}
 }

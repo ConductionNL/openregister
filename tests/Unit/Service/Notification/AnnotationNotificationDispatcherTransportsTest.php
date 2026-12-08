@@ -258,6 +258,56 @@ class AnnotationNotificationDispatcherTransportsTest extends TestCase {
 	}
 
 	/**
+	 * A rule that resolves no account still runs the outbound transport it
+	 * declares (#3975 finding 3): there the integration is the whole point.
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-one-rule-reaches-a-person-and-an-integration-recorded-once-req-nrg-004
+	 */
+	public function testARuleWithoutRecipientsStillRunsItsTransport(): void {
+		$transport = new class implements OutboundTransportInterface {
+			/**
+			 * How often this transport was handed the firing.
+			 *
+			 * @var integer
+			 */
+			public int $calls = 0;
+
+			public function send(
+				ObjectEntity $object,
+				string $notificationName,
+				array $recipients,
+				array $context,
+				array $config,
+				string $eventId,
+			): ?string {
+				$this->calls++;
+				return null;
+			}
+		};
+		$this->serverServices['only.transport'] = $transport;
+
+		$schema = $this->schemaWith(
+			[
+				'alleen-koppeling' => [
+					'trigger' => ['type' => 'updated'],
+					'channels' => ['nc-notification'],
+					'transports' => [['kind' => 'outbound', 'handler' => 'only.transport']],
+					'recipients' => [['kind' => 'users', 'users' => []]],
+					'subject' => 'alleen de koppeling',
+				],
+			]
+		);
+		$this->schemaMapper->method('find')->willReturn($schema);
+
+		$this->dispatcher()->dispatch($this->objectOn($schema), 'updated');
+
+		$this->assertSame(1, $transport->calls);
+		$channels = array_column($this->recorded, 'channel');
+		$this->assertContains('outbound', $channels);
+		$this->assertNotContains('nc-notification', $channels);
+	}
+
+	/**
 	 * A transport that fails does not stop the notice, and records itself as
 	 * the one thing that failed.
 	 */

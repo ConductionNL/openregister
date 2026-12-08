@@ -334,7 +334,8 @@ class CredentialBrokerService {
 
 		$requestHeaders = $this->injectAuth(provider: $run->provider, headers: $run->headers, secret: (string)$secret);
 
-		return $this->performCall(
+		$started = hrtime(true);
+		$result  = $this->performCall(
 			method: $run->method,
 			url: $url,
 			headers: $requestHeaders,
@@ -342,7 +343,45 @@ class CredentialBrokerService {
 			credentialId: $run->credentialId,
 			secret: (string)$secret
 		);
+		$this->recordUse(run: $run, status: (int)$result['status'], durationMs: (int)((hrtime(true) - $started) / 1000000));
+
+		return $result;
 	}//end dispatchCall()
+
+	/**
+	 * Record one completed brokered call, secret-free (#4652).
+	 *
+	 * One info entry per call that reached the provider: the credential, the
+	 * calling app, on whose behalf, the provider, the method, the matched path
+	 * (never the query, whose values may carry tokens or personal data), the
+	 * upstream status and the duration. Refusals and transport failures keep
+	 * their own warning and error lines.
+	 *
+	 * @param BrokerCallRun $run        The call.
+	 * @param int           $status     The upstream status.
+	 * @param int           $durationMs How long the outbound call took.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md#requirement-every-brokered-call-is-recorded
+	 */
+	private function recordUse(BrokerCallRun $run, int $status, int $durationMs): void {
+		$actingUser = ($this->principals->userSession->getUser()?->getUID() ?? $run->actingUserId ?? 'system');
+
+		$this->outbound->logger->info(
+			'[CredentialBrokerService] brokered call',
+			[
+				'credential' => $run->credentialId,
+				'app' => $run->appId,
+				'actingUser' => $actingUser,
+				'provider' => (string)($run->provider['identifier'] ?? ''),
+				'method' => $run->method,
+				'path' => $run->matchPath,
+				'status' => $status,
+				'durationMs' => $durationMs,
+			]
+		);
+	}//end recordUse()
 
 	/**
 	 * The value a brokered call injects: the stored secret, or the access token in force
@@ -1824,11 +1863,20 @@ class CredentialBrokerService {
 	 *
 	 * Returns the query-stripped, single-decoded path used for allow-rule matching.
 	 *
+	 * The query is split off at the first LITERAL `?` of the raw path, the
+	 * same place the HTTP client splits the URL it sends. A percent-encoded
+	 * `?` or `#` in the path part, or a literal `#`, is refused (#4653): the
+	 * check would otherwise see the path cut at the decoded separator while the
+	 * outbound call keeps the rest (`/search/code%3F/../../user/keys` matched
+	 * `/search/code` and reached `/user/keys`). With the separators refused, the
+	 * single decode of the sent path part IS the matched path.
+	 *
 	 * @param string $path The caller-supplied path.
 	 *
 	 * @return string The normalised path for matching.
 	 *
-	 * @throws CredentialAccessDeniedException When the path is empty, protocol-relative, or contains traversal.
+	 * @throws CredentialAccessDeniedException When the path is empty, protocol-relative, carries an encoded
+	 *                                         query or fragment separator, or contains traversal.
 	 *
 	 * @spec openspec/specs/credential-broker/spec.md
 	 */
@@ -1837,14 +1885,19 @@ class CredentialBrokerService {
 			$this->deny(reason: 'path must be a single-slash-rooted relative path', credentialId: '');
 		}
 
-		// Single-decode, then reject traversal in the decoded form.
-		$decoded = rawurldecode($path);
-
-		$queryPos = strpos($decoded, '?');
-		$matchPath = $decoded;
+		// Split at the raw path's first literal `?`, as the outbound URL is split.
+		$rawPathPart = $path;
+		$queryPos    = strpos($path, '?');
 		if ($queryPos !== false) {
-			$matchPath = substr($decoded, 0, $queryPos);
+			$rawPathPart = substr($path, 0, $queryPos);
 		}
+
+		if (str_contains($rawPathPart, '#') === true || preg_match('/%(3f|23)/i', $rawPathPart) === 1) {
+			$this->deny(reason: 'path contains an encoded query or fragment separator', credentialId: '');
+		}
+
+		// Single-decode, then reject traversal in the decoded form.
+		$matchPath = rawurldecode($rawPathPart);
 
 		// Traversal is a path SEGMENT equal to `..`, not the substring `..`
 		// appearing anywhere.

@@ -1527,18 +1527,19 @@
   "lib/Support/OrderParameter.php",
   "lib/Support/QueryLimit.php",
   "lib/Support/RegisterSlugAliasesInterface.php",
+  "lib/Support/RouteUrlTemplate.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
  "exposed_loc": {
-  "Compliance": 4914,
+  "Compliance": 4955,
   "Configuration": 896,
-  "Core": 35167,
+  "Core": 35195,
   "Files": 1381,
-  "Integrations": 7093,
-  "Kernel": 10507,
+  "Integrations": 7102,
+  "Kernel": 10561,
   "Notifications": 1839,
   "Platform": 0,
-  "Processes": 5304,
+  "Processes": 5309,
   "Search": 1499
  },
  "kernel_files": [
@@ -2113,9 +2114,10 @@
   "lib/Support/QueryLimit.php",
   "lib/Support/RegisterSlugAliases.php",
   "lib/Support/RegisterSlugAliasesInterface.php",
+  "lib/Support/RouteUrlTemplate.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 12310,
- "total_loc": 540654,
+ "kernel_loc": 12364,
+ "total_loc": 541861,
  "violation_degree": 0.0102
 }

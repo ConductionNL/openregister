@@ -197,6 +197,8 @@ final class FilesRegistrar
             ),
             visibility: $container->get(TimelineVisibilityServiceInterface::class),
             versions: $container->get(NoteVersionService::class),
+            // No lock: NoteService builds its lock rules from the comments
+            // manager and accounts above (openregister#5146).
             events: $container->get('OCP\EventDispatcher\IEventDispatcher'),
             closures: $container->get(EntryClosureCheckInterface::class),
             audience: $container->get(AudienceGroupCheckInterface::class)

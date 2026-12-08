@@ -209,6 +209,13 @@ class FlowNodePreflight implements FlowNodePreflightInterface {
 	public const REASON_NO_END = 'flow-has-no-end';
 
 	/**
+	 * An edge carries a `condition` of its own, which no router reads.
+	 *
+	 * A WARNING: see {@see FlowEdgeConditions}.
+	 */
+	public const REASON_EDGE_CONDITION_UNREAD = 'edge-condition-unread';
+
+	/**
 	 * The `onError` policy the engine applies when an edge declares none.
 	 *
 	 * Defined once, beside the check that compares against it.
@@ -284,6 +291,13 @@ class FlowNodePreflight implements FlowNodePreflightInterface {
 	 */
 	private const LOG_OWNER_NOT_ENABLED = '[FlowNodePreflight] Flow "%s" uses step type "%s", which app "%s" owns. '
 		. 'That app is not enabled here, so this flow cannot run until it is.';
+
+	/**
+	 * The log line of an edge-level condition; the detail names the edge and its source node.
+	 *
+	 * @var string
+	 */
+	private const LOG_EDGE_CONDITION_UNREAD = '[FlowNodePreflight] Flow "%s": %s';
 
 	/**
 	 * Constructor.
@@ -438,7 +452,12 @@ class FlowNodePreflight implements FlowNodePreflightInterface {
 
 		$report = $this->nodesReport(flow: $flow);
 		$connectivity = new FlowConnectivity($this->registry);
-		$report['warnings'] = array_merge($report['warnings'], $connectivity->deadEnds(flow: $flow), $connectivity->entryAndExit(flow: $flow));
+		$report['warnings'] = array_merge(
+			$report['warnings'],
+			$connectivity->deadEnds(flow: $flow),
+			$connectivity->entryAndExit(flow: $flow),
+			$connectivity->edgeConditions(flow: $flow)
+		);
 
 		return $report;
 	}//end inspect()
@@ -706,6 +725,10 @@ class FlowNodePreflight implements FlowNodePreflightInterface {
 	 * @spec openspec/specs/flow-preflight/spec.md
 	 */
 	private function warningMessage(string $flow, array $warning): string {
+		if ($warning['reason'] === self::REASON_EDGE_CONDITION_UNREAD) {
+			return sprintf(self::LOG_EDGE_CONDITION_UNREAD, $flow, ($warning['detail'] ?? ''));
+		}
+
 		if ($warning['reason'] === self::REASON_CONFIG_ONERROR_MISPLACED) {
 			return sprintf(self::LOG_ONERROR_MISPLACED, $flow, $warning['step'], $warning['type'], ($warning['detail'] ?? ''));
 		}

@@ -50,7 +50,7 @@ class TriggerWebhookNode extends TriggerNodeBase implements TriggerWebhookNodeIn
 	/**
 	 * The caller signs the body with the trigger's secret (HMAC-SHA256). The default.
 	 */
-	public const AUTH_SIGNATURE = 'signature';
+	public const AUTH_SIGNATURE = WebhookAuthentication::DEFAULT;
 
 	/**
 	 * The caller sends the trigger's secret itself in a header.
@@ -186,12 +186,7 @@ class TriggerWebhookNode extends TriggerNodeBase implements TriggerWebhookNodeIn
 	 * @spec openspec/specs/flow-webhook-delivery/spec.md#requirement-a-webhook-trigger-authenticates-its-caller
 	 */
 	public static function authenticationOf(array $config): mixed {
-		$method = ($config['authentication'] ?? null);
-		if ($method === null || $method === '') {
-			return self::AUTH_SIGNATURE;
-		}
-
-		return $method;
+		return WebhookAuthentication::of(config: $config);
 	}//end authenticationOf()
 
 	/**
