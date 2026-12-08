@@ -24,3 +24,4 @@
 - 2026-12-08T21:26:31Z #3186 parked: needs an integriq contract change first (NOTE queued). Lease dq-issues-20-3186 RELEASED. START milestone mark/reverse access + validation (cov-newman-4 21:13:39Z NOTE; conservative: read/handler check like caseProgress, 404 unknown case or definition off the type, 403 JSON outsider) lease dq-milestone-guards branch app-lane/dossiq-a4/dq-milestone-guards [skip ci]
 - 2026-12-08T21:32:28Z PR dossiq#9219 (milestone mark/reverse access + definition check). MERGE PLEASE queued. Lease dq-milestone-guards RELEASED. [skip ci]
 - 2026-12-08T21:33:56Z PR dossiq#9220 (intake refuse-twice 409). MERGE PLEASE queued. Lease dq-repeat-acts-guards RELEASED. [skip ci]
+- 2026-12-08T21:35:35Z PR dossiq#9221 (inadmissible verdict closes the case: CaseMoveStamp keeps an ending's result). MERGE PLEASE queued. Lease dq-admissibility-close RELEASED. [skip ci]
