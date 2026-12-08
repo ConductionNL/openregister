@@ -24,3 +24,7 @@ Routines belong to the account that created them. After an account switch, Remot
 - Standby copies on prive, DISABLED: CB trig_012LYgppCZ7z2WuU1SDqc3Zw (:51) and KCO trig_01GrRkFRMrma2SnG3hSDwdyG (:27). No KPS copy: it is product work and no film waits on it.
 - Takeover rule: if log/CB.md is silent for 60+ minutes, enable both prive copies (the Lease rule guards a double run).
 - 7 Dec 08:54 UTC: TAKEOVER. acct5 is out of budget (CB silent 61 min since its 07:52 lease, KPS missed its 08:07 slot). The prive CB trig_012LYgppCZ7z2WuU1SDqc3Zw and KCO trig_01GrRkFRMrma2SnG3hSDwdyG are ENABLED, and CB ran at 08:53. KPS's product work is paused (no copy).
+
+## Switch of 8 Dec 05:30 UTC: prive -> acct3 ("al gorithm", account 6d641f06, environment env_019SSJUysNgTxqYoFhLBzNSK)
+- 12 old routines on acct3 DISABLED, all finished or paused, each fire only reading DONE or PAUSED: TQC x3, FD x3, FD2 x3, FD3 x3 (ids in the 8 Dec ledger line).
+- The prive account was silent: PG had no line since 7 Dec 18:37. Taken over on acct3: PG trig_01VDm2KhcDobjogdZm4g3VXZ (:11) and KCO trig_01798fjgiCQVgvPoPDU7h2p3 (:27, PG only), both ENABLED. The prive PG and KCO cannot be disabled from here; the Lease rule guards against a double run if prive revives. CB, KRX and KPS need no copy (done, handed off, or paused).
