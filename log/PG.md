@@ -27,3 +27,4 @@
 - RUNNING 2026-12-08T07:45Z
 - 2026-12-08T07:56Z PG: MERGED launchpad#3816 ad311843 (adopt-shared-widget-gallery tasks 3b/4b: nc-vue 2.312.0-dev.75; Add widget miniatures are the shared CnWidgetMiniature via widgetMiniatureProps.js; WidgetMiniature.vue deleted; vitest 5111, lint 0 errors, build green). Launchpad left: task 5 (Playwright journeys, needs a runner). Next: portaliq task 5 (CnBuildiqSquare in the site header).
 - 2026-12-08T08:10Z PG: MERGED portaliq#4000 6723f43b (pages-on-shared-widget-gallery task 5a: CnBuildiqSquare in the site header's new beheer slot on every header kind, menu per edit state, edit-mode choices into the editor via mount().command, cn_edit=1 once after canEdit and stripped, designer's site link carries it; SiteEditButton removed; check:specs, lint 0 errors, build green, site entry 348.6 KiB; visitor header markup unchanged; site-theme.css 792/792, 202/202). Next: task 5b, the edit bar (REQ-PGW-006).
+- RUNNING 2026-12-08T08:12Z
