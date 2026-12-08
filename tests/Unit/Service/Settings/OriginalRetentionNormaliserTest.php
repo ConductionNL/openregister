@@ -67,7 +67,8 @@ final class OriginalRetentionNormaliserTest extends TestCase {
 		$key = FileSettingsHandler::ORIGINAL_RETENTION_KEY;
 
 		$this->assertSame('P30D', AnonymisationSettingsNormaliser::normalised(settings: [$key => 'P30D'])[$key]);
-		$this->assertSame(FileSettingsHandler::ORIGINAL_RETENTION_KEEP, AnonymisationSettingsNormaliser::normalised(settings: [$key => 'thirty days'])[$key]);
+		$unreadable = AnonymisationSettingsNormaliser::normalised(settings: [$key => 'thirty days']);
+		$this->assertSame(FileSettingsHandler::ORIGINAL_RETENTION_KEEP, $unreadable[$key]);
 		$this->assertArrayNotHasKey($key, AnonymisationSettingsNormaliser::normalised(settings: []));
 	}//end testASaveStoresTheNormalisedRetention()
 }//end class

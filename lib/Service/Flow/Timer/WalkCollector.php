@@ -138,6 +138,8 @@ class WalkCollector {
 	 * @param string|null $rule    The calendar rule that made it non-working, if any.
 	 *
 	 * @return string `working`, the rule's name, or `weekend`.
+	 *
+	 * @spec openspec/specs/flow-business-timers/spec.md
 	 */
 	public static function kindOf(bool $counted, ?string $rule): string {
 		if ($counted === true) {

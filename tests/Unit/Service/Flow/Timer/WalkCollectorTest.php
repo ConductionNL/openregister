@@ -20,6 +20,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Flow\Timer;
 
+// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
+
 use DateTimeImmutable;
 use OCA\OpenRegister\Service\Flow\Timer\WalkCollector;
 use PHPUnit\Framework\TestCase;
