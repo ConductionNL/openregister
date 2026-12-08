@@ -175,6 +175,7 @@ Capabilities/PlatformCapability.php,,Capabilities,,,,,Platform
 Capabilities/PlatformIntegrations.php,,Capabilities,,,,,Platform
 Capabilities/SearchScopesCapability.php,,Capabilities,,,,,Platform
 Capabilities/UrnCapability.php,35,Capabilities,Platform,Platform/Capabilities/UrnCapability.php,0,,Platform
+Collaboration/ObjectResourceId.php,,Collaboration,,,,,Platform
 Collaboration/ObjectResourceProvider.php,,Collaboration,,,,,Platform
 Command/AdoptLeafOrganisationsCommand.php,312,Command,Access,Access/Command/AdoptLeafOrganisationsCommand.php,0,,Core
 Command/AdoptOrganisationlessRowsCommand.php,,Command,,,,,Core
@@ -2055,6 +2056,7 @@ Service/AuthorizationService.php,198,Service,Integrations,Integrations/Service/A
 Service/AvgComplianceService.php,175,Service,Compliance,Compliance/Service/AvgComplianceService.php,0,,Compliance
 Service/AvgRetentionService.php,237,Service,Compliance,Compliance/Service/AvgRetentionService.php,0,,Compliance
 Service/Bag/BagAddressLookup.php,129,Service,Integrations,Integrations/Service/Bag/BagAddressLookup.php,0,,Integrations
+Service/Bag/BagAddressRecord.php,126,Service,Integrations,Integrations/Service/Bag/BagAddressRecord.php,0,,Integrations
 Service/Bag/BagBulkLoader.php,206,Service,Integrations,Integrations/Service/Bag/BagBulkLoader.php,0,,Integrations
 Service/Bag/BagExtractReader.php,142,Service,Integrations,Integrations/Service/Bag/BagExtractReader.php,0,,Integrations
 Service/Bag/BagExtractSource.php,46,Service,Integrations,Integrations/Service/Bag/BagExtractSource.php,0,,Integrations
@@ -3517,6 +3519,7 @@ Service/ShippedBaseline/ShippedConflictService.php,87,Service,Configuration,Conf
 Service/ShippedBaseline/ShippedConflictServiceInterface.php,5,Service,Configuration,Configuration/Service/ShippedBaseline/ShippedConflictServiceInterface.php,0,,Configuration
 Service/ShippedBaseline/ShippedConfigurationGuard.php,329,Service,Configuration,Configuration/Service/ShippedBaseline/ShippedConfigurationGuard.php,0,,Configuration
 Service/Survey/SurveyExportShaper.php,57,Service,Work,Work/Service/Survey/SurveyExportShaper.php,0,,Processes
+Service/Survey/SurveyPlace.php,51,Service,Work,Work/Service/Survey/SurveyPlace.php,0,,Processes
 Service/Survey/SurveyRecords.php,90,Service,Work,Work/Service/Survey/SurveyRecords.php,0,,Processes
 Service/Survey/SurveyAnswerTable.php,45,Service,Work,Work/Service/Survey/SurveyAnswerTable.php,0,,Processes
 Service/Survey/SurveyResultsWithheldException.php,43,Service,Work,Work/Service/Survey/SurveyResultsWithheldException.php,0,,Processes
