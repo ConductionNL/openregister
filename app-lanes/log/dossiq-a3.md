@@ -57,3 +57,4 @@
 - 2026-12-08T14:32:30Z MERGED dossiq#9147 (#5322 milestone progress on case rows) by the coordinator. [skip ci]
 - 2026-12-08T14:49:22Z MERGED dossiq#9141 (#5378 failed automatic actions card) by the coordinator. [skip ci]
 - 2026-12-08T14:49:21Z MERGED by coordinator: dossiq#9131 #9133 #9136 #9137 #9139 #9142 #9143 (all dossiq PRs of this run are in). Still open: nextcloud-vue #3329 #3334 #3335 #3337; after #3329 is released + dossiq bumped, restore {context} in 72-field-inspection.json officeText. [skip ci]
+- 2026-12-08T14:51:57Z MERGED dossiq#9149 (#5321 part: field filter labels; inert until nextcloud-vue#3343 + bump) by the coordinator. [skip ci]
