@@ -221,6 +221,39 @@ describe('ObjectDetails follow and read state', () => {
 		expect(wrapper.find('x-CnFollowToggle').attributes('notifies')).toBe('true')
 	})
 
+	it('takes the page\'s schema read in flight instead of reading the schema again', async () => {
+		const pending = Promise.resolve({ id: 's', configuration: { 'x-openregister-notifications': { changed: { recipients: [{ kind: 'user', value: 'admin' }] } } } })
+		const schemaRead = jest.fn(() => pending)
+		const getSchema = jest.fn()
+		Object.assign(schemaStore, { schemaItem: null, schemaRead, getSchema })
+		const wrapper = view(RECORD)
+		await settle()
+
+		expect(schemaRead).toHaveBeenCalledWith('s')
+		expect(getSchema).not.toHaveBeenCalled()
+		expect(wrapper.find('x-CnFollowToggle').attributes('notifies')).toBe('false')
+	})
+
+	it('reads the schema itself when the read in flight answers another schema', async () => {
+		const schemaRead = jest.fn(() => Promise.resolve({ id: 'other' }))
+		const getSchema = jest.fn().mockResolvedValue({ id: 's', configuration: { 'x-openregister-notifications': { changed: { recipients: [{ kind: 'user', value: 'admin' }] } } } })
+		Object.assign(schemaStore, { schemaItem: null, schemaRead, getSchema })
+		const wrapper = view(RECORD)
+		await settle()
+
+		expect(getSchema).toHaveBeenCalledWith('s')
+		expect(wrapper.find('x-CnFollowToggle').attributes('notifies')).toBe('false')
+	})
+
+	it('reads the schema itself when no read is in flight', async () => {
+		const getSchema = jest.fn().mockResolvedValue({ id: 's' })
+		Object.assign(schemaStore, { schemaItem: null, schemaRead: jest.fn(() => null), getSchema })
+		view(RECORD)
+		await settle()
+
+		expect(getSchema).toHaveBeenCalledWith('s')
+	})
+
 	it('keeps the toggle notifying when the schema cannot be read', async () => {
 		Object.assign(schemaStore, { getSchema: jest.fn().mockRejectedValue(new Error('403')) })
 		const wrapper = view(RECORD)

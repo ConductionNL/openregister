@@ -25,6 +25,7 @@ exports[`ObjectDetails live subscription golden drops a subscription released wh
       "1-2",
       2,
       1,
+      {},
     ],
     [
       "subscribe",
@@ -54,6 +55,7 @@ exports[`ObjectDetails live subscription golden keeps the pending key of a newer
       "1-2",
       2,
       1,
+      {},
     ],
     [
       "subscribe",
@@ -100,6 +102,7 @@ exports[`ObjectDetails live subscription golden subscribes: contextId 1`] = `
       "1-2",
       2,
       1,
+      {},
     ],
     [
       "subscribe",
@@ -139,6 +142,7 @@ exports[`ObjectDetails live subscription golden subscribes: fails 1`] = `
       "1-2",
       2,
       1,
+      {},
     ],
     [
       "subscribe",
@@ -169,6 +173,7 @@ exports[`ObjectDetails live subscription golden subscribes: failsWithoutMessage 
       "1-2",
       2,
       1,
+      {},
     ],
     [
       "subscribe",
@@ -289,6 +294,7 @@ exports[`ObjectDetails live subscription golden subscribes: otherLive 1`] = `
       "1-2",
       2,
       1,
+      {},
     ],
     [
       "subscribe",
@@ -341,6 +347,7 @@ exports[`ObjectDetails live subscription golden subscribes: rootUuid 1`] = `
       "1-2",
       2,
       1,
+      {},
     ],
     [
       "subscribe",
@@ -380,6 +387,7 @@ exports[`ObjectDetails live subscription golden subscribes: selfUuid 1`] = `
       "1-2",
       2,
       1,
+      {},
     ],
     [
       "subscribe",

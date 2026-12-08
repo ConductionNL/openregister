@@ -734,6 +734,7 @@ import AppTab from '../../components/tabs/AppTab.vue'
 import AppTabs from '../../components/tabs/AppTabs.vue'
 import ObjectRelationItem from './ObjectRelationItem.vue'
 import * as nextcloudFiles from '../../composables/nextcloudFiles.js'
+import { ensureTypeWithSlugs, slugsOfPair } from '../../store/objectTypeSlugs.js'
 import { navigationStore, objectStore, registerStore, schemaStore } from '../../store/store.js'
 import { objectDataJson } from './objectDataJson.js'
 import { flowRunsOf } from './objectFlowRuns.js'
@@ -751,19 +752,22 @@ import {
 import { downloadRecordPdf } from './recordPdf.js'
 
 /**
- * Register the live target's object type with the store, once.
+ * Register the live target's object type with the store, once, with the
+ * register and schema slugs the stores hold, so the list's live collection
+ * subscription to the same type does not read them again.
  *
  * @param {object} target The live target: its type and its register and schema
  * @return {void}
+ * @spec openspec/changes/object-page-shares-its-context-reads/tasks.md
  */
 function registerLiveType(target) {
-	if (!objectStore.objectTypes.includes(target.type)) {
-		objectStore.registerObjectType(
-			target.type,
-			target.ctx.schema,
-			target.ctx.register,
-		)
-	}
+	const { register, schema } = target.ctx
+	ensureTypeWithSlugs(objectStore, target.type, schema, register, slugsOfPair(
+		registerStore?.registerItem,
+		schemaStore?.schemaItem,
+		register,
+		schema,
+	))
 }
 
 /**
@@ -1485,6 +1489,7 @@ export default {
 		 * schema, else read from the API; null when it cannot be read.
 		 *
 		 * @spec openspec/changes/archive/2026-12-05-record-star-follow-and-unread-on-screen/tasks.md
+		 * @spec openspec/changes/object-page-shares-its-context-reads/tasks.md
 		 * @param {string} reference The record's `@self.schema`
 		 * @return {Promise<object|null>}
 		 */
@@ -1494,6 +1499,15 @@ export default {
 			}
 
 			try {
+				// The page's own read of this schema (the list context) when it
+				// is still in flight: the same answer without a second request.
+				const inFlight = schemaStore.schemaRead?.(reference) ?? null
+				if (inFlight !== null) {
+					const shared = await inFlight
+					if (schemaMatches(shared, reference)) {
+						return shared
+					}
+				}
 				return await schemaStore.getSchema(reference)
 			} catch {
 				return null

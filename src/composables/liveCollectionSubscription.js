@@ -15,6 +15,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+import { ensureTypeWithSlugs, slugsOfPair } from '../store/objectTypeSlugs.js'
 import {
 	objectStore,
 	registerStore,
@@ -89,12 +90,26 @@ export function liveCollectionMethods({ tag, currentType, onRelease }) {
 		/**
 		 * Register the collection type with the store when it is not known
 		 * yet, so the subscription does not depend on another view's timing.
+		 * A type another view registered without the register and schema
+		 * slugs (the record page, for its object subscription) gets the slugs
+		 * the stores hold, so subscribe() does not read them again.
 		 *
 		 * @spec openspec/specs/realtime-updates/spec.md
+		 * @spec openspec/changes/object-page-shares-its-context-reads/tasks.md
 		 * @param {string} type The collection type
 		 * @return {boolean} False when the register or schema is not in scope
 		 */
 		ensureLiveObjectType(type) {
+			const known = objectStore.objectTypeRegistry?.[type]
+			if (known) {
+				ensureTypeWithSlugs(objectStore, type, known.schema, known.register, slugsOfPair(
+					registerStore.registerItem,
+					schemaStore.schemaItem,
+					known.register,
+					known.schema,
+				))
+				return true
+			}
 			if (objectStore.objectTypes.includes(type)) {
 				return true
 			}
