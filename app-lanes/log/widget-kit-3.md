@@ -9,3 +9,4 @@
 - 2026-12-08T19:07:51Z PR nextcloud-vue#3371 (PK4 part 2, stacked on #3370: #3221 done) MERGE PLEASE queued
 - 2026-12-08T19:08:51Z PR nextcloud-vue#3372 (PK4 #3254) MERGE PLEASE queued. PK4 left: #3243 (flow runs form, page picker + 'This record' toggle, M), #3251 (video file picker, M)
 - 2026-12-08T19:10:04Z PR nextcloud-vue#3373 (PK4 #3251 video file picker, stacked on #3370) MERGE PLEASE queued. PK4 left: #3243 (flow runs form, M)
+- 2026-12-08T19:11:53Z PR nextcloud-vue#3374 (PK4 #3243) MERGE PLEASE queued. PK4 all built (#3370 #3371 #3372 #3373 #3374); lease nv-issues-PK4 released
