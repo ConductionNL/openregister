@@ -63,3 +63,6 @@
 - 2026-12-08T14:56:52Z MERGED nextcloud-vue#3343 (CnRelatedFieldFilters labelKey, #5321 part) by the coordinator. [skip ci]
 - 2026-12-08T14:58:30Z nextcloud-vue#3338 conflicted after development moved; merged development in @8d5da457 (clean), jest 33 suites green, mergeable again. MERGE PLEASE stands. [skip ci]
 - 2026-12-08T15:02:58Z RENEW lease dq-issues-9 (own lane, session 15:01Z). CONTINUE dq-issues-9 rest: #5840 part 2, #5839 handling card + publish refusal, #5836 required-on-create/duplicate title/unit [skip ci]
+- 2026-12-08T15:08:46Z PR dossiq#9168 (Fixes #5839 handling card). MERGE PLEASE queued (merge refused by the permission check). Branch app-lane/dossiq-a3/dq-issues-9k pushed (#5836 required fields, unit picker, unique title, Create as draft), PR after vitest. [skip ci]
+- 2026-12-08T15:14:10Z PR dossiq#9170 (Fixes #5836 rest). MERGE PLEASE queued. Next: #5840 part 2. [skip ci]
+- 2026-12-08T15:16:26Z PR dossiq#9172 (Fixes #5840 part 2, Save as reusable). MERGE PLEASE queued. Batch 9 code done: #9086 part 1 merged (its issues stay open because development is not the default branch), #9168 #5839, #9170 #5836, #9172 #5840 queued; nc-vue #6339 #6344 #6337 PRs queued earlier; #6399 is a live check at 1024px (needs a stack). Lease dq-issues-9 RELEASED. [skip ci]
