@@ -27,3 +27,10 @@ personal-connected-accounts-connect-flow.spec.ts with the mock Mastodon provider
 spec-coverage/hermiq-ai-tooling.spec.ts with hermiq development installed: 5/5
 staff-to-untis.spec.ts with humaniq development + an https Untis stub: first live run; APP RED integer Untis id refused by the contract -> integriq#4538; setup steps (CSRF header, leave lifecycle, lookup allowlist, broker credential, scope '', investigation window) -> integriq#4539; 3 passed x2
 idp-assurance-floor 'DigiD Midden' stays a fixme (needs a SAML stub IdP and a live adapter bound to it)
+# Confirmation sweep on development 95b7262 (with #4517-#4527 merged; humaniq, hermiq, demo data on the instance), 15:00-15:40Z:
+# chromium: 378 passed / 6 failed / 25 skipped; regression: 216 passed / 3 failed / 8 skipped
+performance.js Dashboard/Endpoints/Sources/Flows (4) -> RIG: php -S
+source-destruction-purge.spec.ts:489 -> RIG: files_antivirus not enabled on the reinstalled database (passes with a scanner, see above)
+spec-coverage/integration-leaves.spec.ts:117 -> SPEC RED: 305 schemas, the test read a 200 page; fixed integriq#4544, 3/3
+regression flow-engine-retirement:314, flow-native-sync:835 -> RIG: the localhost:8080 server had hit its background time limit; 8/8 after restart
+# Open from this run (MERGE PLEASE queued): #4532 #4533 #4534 #4538 #4539 #4544
