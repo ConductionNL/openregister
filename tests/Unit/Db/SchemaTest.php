@@ -833,7 +833,7 @@ class SchemaTest extends TestCase {
 			'update' => ['admin'],
 			'delete' => ['admin'],
 		]);
-		$this->assertTrue($this->schema->validateAuthorization());
+		$this->assertTrue(CheckedSchema::authorizationIsValid($this->schema));
 	}
 
 	public function testValidateAuthorizationAcceptsInheritFromPublicFlag(): void {
@@ -843,7 +843,7 @@ class SchemaTest extends TestCase {
 			'inheritFromPublic' => true,
 			'read' => ['public'],
 		]);
-		$this->assertTrue($this->schema->validateAuthorization());
+		$this->assertTrue(CheckedSchema::authorizationIsValid($this->schema));
 	}
 
 	public function testValidateAuthorizationRejectsNonBooleanInheritFromPublic(): void {
@@ -852,7 +852,7 @@ class SchemaTest extends TestCase {
 		]);
 		$this->expectException(\InvalidArgumentException::class);
 		$this->expectExceptionMessage("Authorization flag 'inheritFromPublic' in schema must be a boolean");
-		$this->schema->validateAuthorization();
+		CheckedSchema::authorizationIsValid($this->schema);
 	}
 
 	public function testValidateAuthorizationAcceptsABooleanCrossOrganisationMarker(): void {
@@ -862,7 +862,7 @@ class SchemaTest extends TestCase {
 				['group' => 'team', 'match' => ['status' => 'open'], 'crossOrganisation' => false],
 			],
 		]);
-		$this->assertTrue($this->schema->validateAuthorization());
+		$this->assertTrue(CheckedSchema::authorizationIsValid($this->schema));
 	}
 
 	public function testValidateAuthorizationRejectsANonBooleanCrossOrganisationMarker(): void {
@@ -874,7 +874,7 @@ class SchemaTest extends TestCase {
 			"Authorization 'crossOrganisation' for action 'read' in schema must be true or false;"
 			. " set it to true only on a rule that may read other organisations' rows"
 		);
-		$this->schema->validateAuthorization();
+		CheckedSchema::authorizationIsValid($this->schema);
 	}
 
 	public function testValidateAuthorizationRejectsUnknownAction(): void {
@@ -883,7 +883,7 @@ class SchemaTest extends TestCase {
 		]);
 		$this->expectException(\InvalidArgumentException::class);
 		$this->expectExceptionMessage("Invalid authorization action 'frobnicate'");
-		$this->schema->validateAuthorization();
+		CheckedSchema::authorizationIsValid($this->schema);
 	}
 
 	/**

@@ -19,11 +19,11 @@ use OCA\OpenRegister\Kernel\Contracts\SchemaInterface;
 use OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use ReflectionMethod;
 
 /**
  * `getUpsertKeys()`, `getLinkRoles()`, `getPartyKinds()` and `declaredActionNames()` are removed
- * (functional-areas-depend-in-one-direction 2.1); `validateAuthorization()` stays deprecated.
+ * (functional-areas-depend-in-one-direction 2.1), and so is `validateAuthorization()`: the Core
+ * `ConfigurationCheck` validates the authorization block when the schema is written.
  *
  * @covers \OCA\OpenRegister\Db\Schema
  * @covers \OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator
@@ -126,15 +126,14 @@ final class SchemaDeprecatedHelperMethodsTest extends TestCase {
 	}//end testUpsertKeysAreTheRefuseConstraints()
 
 	/**
-	 * `validateAuthorization()` is deprecated, and still public: `hydrate()` calls it.
+	 * The entity no longer constructs these Core helpers; neither it nor its Kernel contract declares them.
 	 *
 	 * @return void
 	 */
-	public function testTheEntityMethodsAreDeprecated(): void {
-		foreach (['validateAuthorization'] as $name) {
-			$method = new ReflectionMethod(Schema::class, $name);
-			$this->assertTrue($method->isPublic(), $name);
-			$this->assertStringContainsString('@deprecated', (string)$method->getDocComment(), $name);
+	public function testTheRemovedEntityMethodsAreGone(): void {
+		foreach (['getUpsertKeys', 'getLinkRoles', 'getPartyKinds', 'declaredActionNames', 'validateAuthorization'] as $name) {
+			$this->assertFalse(method_exists(Schema::class, $name), $name);
+			$this->assertFalse(method_exists(\OCA\OpenRegister\Kernel\Contracts\SchemaInterface::class, $name), $name);
 		}
-	}//end testTheEntityMethodsAreDeprecated()
+	}//end testTheRemovedEntityMethodsAreGone()
 }//end class
