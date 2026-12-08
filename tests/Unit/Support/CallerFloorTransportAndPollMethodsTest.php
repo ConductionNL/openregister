@@ -34,6 +34,10 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Service\Hardening\HardeningControl
  * @covers \OCA\OpenRegister\Service\Edepot\Transport\TransportResult
  * @covers \OCA\OpenRegister\Service\PollDraft
+ * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Service\Hardening\FloorRule
+ * @uses \OCA\OpenRegister\Service\Hardening\HardeningControlLabel
+ * @uses \OCA\OpenRegister\Service\Hardening\HardeningReading
  */
 final class CallerFloorTransportAndPollMethodsTest extends TestCase {
 

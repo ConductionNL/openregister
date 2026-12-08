@@ -171,6 +171,25 @@ class ProblemDetailsMiddlewareTest extends TestCase {
 	}//end testAnEmptyBodyBecomesAProblem()
 
 	/**
+	 * A null body becomes a problem document; a request without a query string is its own instance.
+	 *
+	 * @return void
+	 */
+	public function testANullBodyBecomesAProblemWithTheWholeUriAsInstance(): void {
+		$request = $this->createMock(IRequest::class);
+		$request->method('getPathInfo')->willReturn('/apps/openregister/api/registers/9');
+		$request->method('getRequestUri')->willReturn('/index.php/apps/openregister/api/registers/9');
+		$middleware = new ProblemDetailsMiddleware(request: $request, problems: new ProblemDetailsBuilder());
+
+		$response = $middleware->afterController(controller: $this->createMock(Controller::class), methodName: 'show', response: new JSONResponse(null, 404));
+
+		$this->assertSame(
+			['type' => 'about:blank', 'title' => 'Not Found', 'status' => 404, 'instance' => '/index.php/apps/openregister/api/registers/9'],
+			$response->getData()
+		);
+	}//end testANullBodyBecomesAProblemWithTheWholeUriAsInstance()
+
+	/**
 	 * A response that is not JSON is left alone.
 	 *
 	 * @return void

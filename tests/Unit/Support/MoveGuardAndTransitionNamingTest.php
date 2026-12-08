@@ -29,6 +29,8 @@ use PHPUnit\Framework\TestCase;
 /**
  * @covers \OCA\OpenRegister\Service\File\DocumentStoreMoveGuard
  * @covers \OCA\OpenRegister\Service\Lifecycle\LifecycleTransitionResolver
+ * @uses \OCA\OpenRegister\Service\File\DocumentStoreMoving
+ * @uses \OCA\OpenRegister\Service\Lifecycle\LifecycleActionContext
  */
 final class MoveGuardAndTransitionNamingTest extends TestCase {
 

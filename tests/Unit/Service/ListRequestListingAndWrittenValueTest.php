@@ -31,6 +31,10 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Service\GraphQL\ListRequest
  * @covers \OCA\OpenRegister\Files\Controller\Support\FileExtractionListing
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetWrittenValue
+ * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetProof
+ * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetProofPlace
+ * @uses \OCA\OpenRegister\Db\Register
+ * @uses \OCA\OpenRegister\Db\Schema
  */
 final class ListRequestListingAndWrittenValueTest extends TestCase {
 

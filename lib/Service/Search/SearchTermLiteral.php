@@ -41,6 +41,8 @@ final readonly class SearchTermLiteral {
 	 * @param string $value            Literal text, wildcards already stripped.
 	 * @param bool   $leadingWildcard  Whether the term began with `*`.
 	 * @param bool   $trailingWildcard Whether the term ended with `*`.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Parameter object: each flag is a named readonly field, the remedy this rule asks for.
 	 */
 	public function __construct(
 		public string $value = '',

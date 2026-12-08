@@ -50,6 +50,12 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\OpenRegister\Files\Db\FileSourceOrder
  * @covers \OCA\OpenRegister\Search\SearchProviderIdentity
  * @covers \OCA\OpenRegister\Search\Service\Aggregation\ThresholdRun
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Event\AbstractObjectEntityEvent
+ * @uses \OCA\OpenRegister\Listener\LifecycleDeclaration
+ * @uses \OCA\OpenRegister\Listener\Support\StateFieldVersion
+ * @uses \OCA\OpenRegister\Event\WriteVetoState
  */
 final class StateUrlAndIdentityObjectsTest extends TestCase {
 

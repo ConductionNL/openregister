@@ -7,7 +7,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Dmn;
+namespace OCA\OpenRegister\Tests\Unit\Service\Dmn;
 
 use OCA\OpenRegister\Service\Dmn\DecisionTableEvaluator;
 use OCA\OpenRegister\Service\Dmn\DecisionTableValidator;

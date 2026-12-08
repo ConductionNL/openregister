@@ -84,7 +84,7 @@ interface MagicObjectLockInterface {
 	 * @return ObjectEntity The unlocked object entity.
 	 */
 	public function unlockObjectEntity(
-		ObjectEntity $entity, Register $register, Schema $schema, ?string $runUuid = null, bool $break = false
+		ObjectEntity $entity, Register $register, Schema $schema, ?string $runUuid, bool $break
 	): ObjectEntity;
 
 	/**

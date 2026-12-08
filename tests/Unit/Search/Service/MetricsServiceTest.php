@@ -491,4 +491,30 @@ class MetricsServiceTest extends TestCase {
 		// Only required param - all optional params use defaults
 		$this->service->recordMetric(new MetricRecord(MetricsService::METRIC_OBJECT_VECTORIZED));
 	}
+
+	public function testMetadataThatCannotBeEncodedIsStoredAsAnEmptyObject(): void {
+		$qb = $this->createMock(\OCP\DB\QueryBuilder\IQueryBuilder::class);
+		$qb->method('createNamedParameter')->willReturnArgument(0);
+		$qb->method('insert')->willReturnSelf();
+		$stored = null;
+		$qb->method('values')->willReturnCallback(
+			function (array $values) use ($qb, &$stored) {
+				$stored = $values;
+				return $qb;
+			}
+		);
+		$qb->expects($this->once())->method('executeStatement');
+		$this->db->method('getQueryBuilder')->willReturn($qb);
+
+		$this->service->recordMetric(
+			new MetricRecord(
+				MetricsService::METRIC_FILE_PROCESSED,
+				new MetricSubject('file', 'file-123', 'admin'),
+				new MetricOutcome('success', 150, null),
+				['name' => "\xB1\x31 not utf-8"]
+			)
+		);
+
+		$this->assertContains('{}', $stored);
+	}
 }

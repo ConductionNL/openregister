@@ -1,6 +1,6 @@
 <?php
 
-namespace Unit\Files\Service;
+namespace OCA\OpenRegister\Tests\Unit\Files\Service;
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable Squiz.Commenting.VariableComment.Missing -- PHPUnit fixture properties are named by their type.

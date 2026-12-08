@@ -1,12 +1,12 @@
 <template>
-	<h3>{{ t('openregister', 'Execution Mode') }}</h3>
+	<h3>{{ t('openregister', 'Execution mode') }}</h3>
 	<div class="execution-modes">
 		<NcCheckboxRadioSwitch
 			v-model="mode"
 			value="serial"
 			name="execution_mode"
 			type="radio">
-			{{ t('openregister', 'Serial Mode (Safer, slower)') }}
+			{{ t('openregister', 'Serial mode (safer, slower)') }}
 		</NcCheckboxRadioSwitch>
 		<NcCheckboxRadioSwitch
 			v-model="mode"
@@ -14,7 +14,7 @@
 			name="execution_mode"
 			type="radio">
 			{{
-				t('openregister', 'Parallel Mode (Faster, more resource intensive)')
+				t('openregister', 'Parallel mode (faster, more resource intensive)')
 			}}
 		</NcCheckboxRadioSwitch>
 	</div>

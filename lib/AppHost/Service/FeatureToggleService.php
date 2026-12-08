@@ -36,7 +36,7 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/feature-toggle-surface/specs/apphost-settings-plane/spec.md
+ * @spec openspec/changes/archive/2026-12-06-feature-toggle-surface/specs/apphost-settings-plane/spec.md
  */
 
 declare(strict_types=1);
@@ -53,7 +53,7 @@ use Throwable;
 /**
  * The merged feature-toggle map, and the one reader PHP uses.
  *
- * @spec openspec/changes/feature-toggle-surface/specs/apphost-settings-plane/spec.md
+ * @spec openspec/changes/archive/2026-12-06-feature-toggle-surface/specs/apphost-settings-plane/spec.md
  */
 class FeatureToggleService implements FeatureTogglesInterface {
 
@@ -139,7 +139,7 @@ class FeatureToggleService implements FeatureTogglesInterface {
 	 *
 	 * @return array<string, bool> The defaults.
 	 *
-	 * @spec openspec/changes/feature-toggle-surface/specs/apphost-settings-plane/spec.md
+	 * @spec openspec/changes/archive/2026-12-06-feature-toggle-surface/specs/apphost-settings-plane/spec.md
 	 */
 	public function defaults(array $declarations): array {
 		$defaults = [];
@@ -157,7 +157,7 @@ class FeatureToggleService implements FeatureTogglesInterface {
 	 *
 	 * @return array<string, string> Key to fail mode.
 	 *
-	 * @spec openspec/changes/feature-toggle-surface/specs/apphost-settings-plane/spec.md
+	 * @spec openspec/changes/archive/2026-12-06-feature-toggle-surface/specs/apphost-settings-plane/spec.md
 	 */
 	public function failModes(array $declarations): array {
 		$modes = [];
@@ -203,7 +203,7 @@ class FeatureToggleService implements FeatureTogglesInterface {
 	 *
 	 * @return string|null The first undeclared key, or null.
 	 *
-	 * @spec openspec/changes/feature-toggle-surface/specs/apphost-settings-plane/spec.md
+	 * @spec openspec/changes/archive/2026-12-06-feature-toggle-surface/specs/apphost-settings-plane/spec.md
 	 */
 	public function undeclaredKeyIn(array $overrides, array $declarations): ?string {
 		$declared = $this->defaults(declarations: $declarations);
@@ -231,7 +231,7 @@ class FeatureToggleService implements FeatureTogglesInterface {
 	 *
 	 * @return array<string, bool> The effective toggles.
 	 *
-	 * @spec openspec/changes/feature-toggle-surface/specs/apphost-settings-plane/spec.md
+	 * @spec openspec/changes/archive/2026-12-06-feature-toggle-surface/specs/apphost-settings-plane/spec.md
 	 */
 	public function merged(string $app, array $declarations): array {
 		if (isset($this->memo[$app]) === true) {
@@ -310,7 +310,7 @@ class FeatureToggleService implements FeatureTogglesInterface {
 	 *
 	 * @return bool True when the feature is on.
 	 *
-	 * @spec openspec/changes/feature-toggle-surface/specs/apphost-settings-plane/spec.md
+	 * @spec openspec/changes/archive/2026-12-06-feature-toggle-surface/specs/apphost-settings-plane/spec.md
 	 */
 	public function isEnabled(string $app, string $key, array $declarations = []): bool {
 		$merged = $this->merged(app: $app, declarations: $declarations);
@@ -329,7 +329,7 @@ class FeatureToggleService implements FeatureTogglesInterface {
 	 *
 	 * @throws FeatureToggleRefusedException When a key is not declared.
 	 *
-	 * @spec openspec/changes/feature-toggle-surface/specs/apphost-settings-plane/spec.md
+	 * @spec openspec/changes/archive/2026-12-06-feature-toggle-surface/specs/apphost-settings-plane/spec.md
 	 */
 	public function update(string $app, array $declarations, array $overrides): array {
 		return $this->updateToggles(toggles: new ToggleSet(app: $app, declarations: $declarations), overrides: $overrides);
@@ -346,7 +346,7 @@ class FeatureToggleService implements FeatureTogglesInterface {
 	 *
 	 * @throws FeatureToggleRefusedException When a key is not declared.
 	 *
-	 * @spec openspec/changes/feature-toggle-surface/specs/apphost-settings-plane/spec.md
+	 * @spec openspec/changes/archive/2026-12-06-feature-toggle-surface/specs/apphost-settings-plane/spec.md
 	 */
 	public function updateToggles(ToggleSet $toggles, array $overrides): array {
 		$app = $toggles->app;
@@ -385,7 +385,7 @@ class FeatureToggleService implements FeatureTogglesInterface {
 	 *
 	 * @return array<string, mixed>|null The overrides, or null when unreadable.
 	 *
-	 * @spec openspec/changes/feature-toggle-surface/specs/apphost-settings-plane/spec.md
+	 * @spec openspec/changes/archive/2026-12-06-feature-toggle-surface/specs/apphost-settings-plane/spec.md
 	 */
 	public function storedOverrides(string $app): ?array {
 		$raw = $this->appConfig->getValueString($app, self::OVERRIDE_KEY, '');
@@ -415,7 +415,7 @@ class FeatureToggleService implements FeatureTogglesInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/feature-toggle-surface/specs/apphost-settings-plane/spec.md
+	 * @spec openspec/changes/archive/2026-12-06-feature-toggle-surface/specs/apphost-settings-plane/spec.md
 	 */
 	private function audit(string $app, ToggleChange $change): void {
 		try {

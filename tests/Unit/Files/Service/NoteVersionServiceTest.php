@@ -25,7 +25,7 @@ use RuntimeException;
 /**
  * Unit tests for NoteVersionService.
  *
- * @package Unit\Service
+ * @package OCA\OpenRegister\Tests\Unit\Service
  */
 class NoteVersionServiceTest extends TestCase {
 	private NoteVersionMapper&MockObject $mapper;

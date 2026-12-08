@@ -46,6 +46,14 @@ final class RoutePostureTest extends TestCase {
 	private const TOKEN = 'a token in the URL, refused when unknown, expired or revoked';
 
 	/**
+	 * A remote share's token in a request header, refused when unknown, not a remote share,
+	 * without read permission or expired; every refusal is the same 404 and is brute-force throttled.
+	 *
+	 * @var string
+	 */
+	private const HEADER_TOKEN = 'a remote share token in a request header, refused when unknown, not remote, unreadable or expired, throttled';
+
+	/**
 	 * A server-to-server assertion the method verifies before it acts.
 	 *
 	 * @var string
@@ -191,8 +199,10 @@ final class RoutePostureTest extends TestCase {
 		'Controller\\PortalTaskController::index' => self::SIGNATURE,
 		'Controller\\PortalTaskController::show' => self::SIGNATURE,
 		'Controller\\PublicFormPageController::show' => self::PUBLISHED_FORM,
+		'Controller\\RemoteObjectGrantController::object' => self::HEADER_TOKEN,
 		'Controller\\RegistersController::index' => self::PUBLIC_DOCUMENT,
 		'Controller\\RegistersController::show' => self::PUBLIC_DOCUMENT,
+		'Controller\\RemoteObjectGrantController::object' => self::TOKEN,
 		'Controller\\SchemasController::index' => self::PUBLIC_DOCUMENT,
 		'Controller\\SchemasController::resolveByImplements' => self::PUBLIC_DOCUMENT,
 		'Controller\\SchemasController::show' => self::PUBLIC_DOCUMENT,
@@ -312,7 +322,13 @@ final class RoutePostureTest extends TestCase {
 		static $aliases = null;
 		if ($aliases === null) {
 			$aliases = [];
-			$source = (string) file_get_contents(dirname(__DIR__, 3) . '/lib/AppInfo/Application.php');
+			$lib    = dirname(__DIR__, 3) . '/lib';
+			$source = (string) file_get_contents($lib . '/AppInfo/Application.php');
+			// The call may sit in AppHostRegistrar::aliasOwnStoreController(), which Application::register() calls (#13319).
+			if (str_contains($source, 'AppHostRegistrar::aliasOwnStoreController(') === true) {
+				$source .= (string) file_get_contents($lib . '/AppHost/AppHostRegistrar.php');
+			}
+
 			if (str_contains($source, 'Bootstrap::aliasStoreController(') === true) {
 				$aliases['OCA\\OpenRegister\\Controller\\StoreController'] = 'OCA\\OpenRegister\\AppHost\\Controller\\GenericStoreController';
 			}

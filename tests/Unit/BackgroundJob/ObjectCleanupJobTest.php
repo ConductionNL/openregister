@@ -24,7 +24,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\BackgroundJob;
+namespace OCA\OpenRegister\Tests\Unit\BackgroundJob;
 
 use OCA\OpenRegister\BackgroundJob\ObjectCleanupJob;
 use OCA\OpenRegister\Db\ObjectEntity;

@@ -64,6 +64,11 @@ use OCA\OpenRegister\Tests\Unit\Service\Object\Support\SaveObjectArgs;
  * @uses \OCA\OpenRegister\Service\Object\DeletionOptions
  * @uses \OCA\OpenRegister\Service\Object\DeletionRequest
  * @uses \OCA\OpenRegister\Service\Object\ObjectUpdateOptions
+ * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
+ * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
+ * @uses \OCA\OpenRegister\Contract\SaveActor
+ * @uses \OCA\OpenRegister\Contract\SavePolicy
+ * @uses \OCA\OpenRegister\Service\Archival\DestructionCopies
  */
 class DestructionExecutionJobGoldenTest extends TestCase
 {

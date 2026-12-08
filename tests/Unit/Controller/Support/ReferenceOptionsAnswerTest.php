@@ -41,6 +41,18 @@ use RuntimeException;
  * An unknown property or one without a target schema is 422; otherwise the target table is searched one page at a time.
  *
  * @covers \OCA\OpenRegister\Controller\Support\ReferenceOptionsAnswer
+ * @uses \OCA\OpenRegister\Contract\ObjectSelection
+ * @uses \OCA\OpenRegister\Contract\SearchOptions
+ * @uses \OCA\OpenRegister\Controller\Support\ReferenceOptionsAsk
+ * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses \OCA\OpenRegister\Service\Schemas\PropertyVocabularyException
+ * @uses \OCA\OpenRegister\Service\Schemas\ReferenceFilterDeclaration
+ * @uses \OCA\OpenRegister\Service\Schemas\ReferenceFilterException
+ * @uses \OCA\OpenRegister\Service\Schemas\ReferenceOptionsReader
+ * @uses \OCA\OpenRegister\Service\Schemas\ReferenceOptionsReaders
+ * @uses \OCA\OpenRegister\Service\Schemas\ReferencePick
+ * @uses \OCA\OpenRegister\Support\FilterParams
  */
 class ReferenceOptionsAnswerTest extends TestCase {
 	/**

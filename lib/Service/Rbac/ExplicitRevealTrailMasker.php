@@ -205,11 +205,11 @@ class ExplicitRevealTrailMasker implements ExplicitRevealTrailMaskerInterface {
 			return self::maskEveryChange(changed: $changed);
 		}
 
-		if (ExplicitReveal::explicitProperties(schema: $schema) === []) {
+		if (ExplicitRevealRules::explicitProperties(schema: $schema) === []) {
 			return null;
 		}
 
-		return ExplicitReveal::maskChanges(schema: $schema, changed: $changed);
+		return ExplicitRevealRules::maskChanges(schema: $schema, changed: $changed);
 	}//end maskChanged()
 
 	/**

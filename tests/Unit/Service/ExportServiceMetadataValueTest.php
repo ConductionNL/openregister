@@ -70,9 +70,34 @@ class ExportServiceMetadataValueTest extends TestCase {
 
 	#[DataProvider('headers')]
 	public function testMetadataHeaderValue(string $header, ?string $expected): void {
-		$object = $this->createMock(ObjectEntity::class);
-		$object->method('getObjectArray')->willReturn(self::METADATA);
-		$object->expects($this->never())->method('getObject');
+		$object = new class(self::METADATA) extends ObjectEntity {
+			/**
+			 * @param array<string, mixed> $metadata The object's array form.
+			 */
+			public function __construct(private readonly array $metadata) {
+				parent::__construct();
+			}
+
+			/**
+			 * The pinned array form.
+			 *
+			 * @param array $object What the override reads.
+			 *
+			 * @return array
+			 */
+			public function getObjectArray(array $object = []): array {
+				return $this->metadata;
+			}
+
+			/**
+			 * The pinned object data.
+			 *
+			 * @return array
+			 */
+			public function getObject(): array {
+				throw new \LogicException('a metadata header must not read the object data');
+			}
+		};
 
 		$service = (new ReflectionClass(ExportService::class))->newInstanceWithoutConstructor();
 		$method  = new \ReflectionMethod($service, 'getObjectValue');

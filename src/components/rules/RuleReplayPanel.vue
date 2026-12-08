@@ -46,7 +46,7 @@
 		<div v-if="result" class="replayResult">
 			<p>
 				{{
-					t('openregister', 'This would touch {count} objects.', {
+					n('openregister', 'This would touch {count} object.', 'This would touch {count} objects.', result.count, {
 						count: result.count,
 					})
 				}}
@@ -84,7 +84,7 @@
 </template>
 
 <script>
-import { translate as t } from '@nextcloud/l10n'
+import { translatePlural as n, translate as t } from '@nextcloud/l10n'
 import { NcButton, NcTextField } from '@nextcloud/vue'
 import { messageFor, replayRule } from '../../services/rules.js'
 
@@ -167,6 +167,7 @@ export default {
 
 	methods: {
 		t,
+		n,
 
 		/**
 		 * Ask for the preview, and show the refusal when there is one.

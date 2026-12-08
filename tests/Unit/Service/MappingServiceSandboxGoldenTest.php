@@ -56,6 +56,7 @@ use Twig\TwigFunction;
  * @uses \OCA\OpenRegister\Twig\MappingRuntimeLoader
  * @uses \OCA\OpenRegister\Twig\MappingTwigInstaller
  * @uses \OCA\OpenRegister\Service\RegisterMappingFunctionsEvent
+ * @uses \OCA\OpenRegister\Service\MappingRun
  */
 class MappingServiceSandboxGoldenTest extends TestCase {
 

@@ -20,7 +20,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Rbac;
+namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 
 use OCA\OpenRegister\Service\Rbac\CallerContext;
 use OCA\OpenRegister\Service\Rbac\ViewerReachResolver;
@@ -35,6 +35,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Rbac\ViewShareResolver
  * @uses \OCA\OpenRegister\Service\Rbac\ViewerReach
  * @uses \OCA\OpenRegister\Service\Rbac\CallerContext
+ * @uses   \OCA\OpenRegister\Service\Rbac\ViewerReachResolver
  */
 final class ViewerReachRecipientReadsTest extends TestCase {
 

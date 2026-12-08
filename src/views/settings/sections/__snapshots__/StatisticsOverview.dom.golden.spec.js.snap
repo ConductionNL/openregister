@@ -16,7 +16,7 @@ exports[`statistics overview renders while clearing each kind 1`] = `
 <div class="stats-content">
 <div class="stats-grid">
 <div class="stats-card warning-stats">
-<h4>⚠️ Items Requiring Attention</h4>
+<h4>⚠️ Items requiring attention</h4>
 <div class="stats-table-container">
 <table class="stats-table">
 <thead>
@@ -67,7 +67,7 @@ exports[`statistics overview renders while clearing each kind 1`] = `
 </div>
 </div>
 <div class="stats-card general-stats">
-<h4>📊 System Overview</h4>
+<h4>📊 System overview</h4>
 <div class="stats-table-container">
 <table class="stats-table">
 <thead>
@@ -84,7 +84,7 @@ exports[`statistics overview renders while clearing each kind 1`] = `
 <td class="stats-table-value">2 KB</td>
 </tr>
 <tr class="stats-table-row">
-<td class="stats-table-label">└─ Blob Storage Objects</td>
+<td class="stats-table-label">└─ Objects in blob storage</td>
 <td class="stats-table-value">12</td>
 <td class="stats-table-value">
 <x-ncbutton variant="error" size="small" disabled="true">
@@ -97,7 +97,7 @@ exports[`statistics overview renders while clearing each kind 1`] = `
 </td>
 </tr>
 <tr class="stats-table-row">
-<td class="stats-table-label">└─ Magic Mapper Objects</td>
+<td class="stats-table-label">└─ Objects in magic tables</td>
 <td class="stats-table-value">13</td>
 <td class="stats-table-value">4 KB</td>
 </tr>
@@ -107,7 +107,7 @@ exports[`statistics overview renders while clearing each kind 1`] = `
 <td class="stats-table-value">-</td>
 </tr>
 <tr class="stats-table-row">
-<td class="stats-table-label">Audit Trails</td>
+<td class="stats-table-label">Audit trails</td>
 <td class="stats-table-value">15</td>
 <td class="stats-table-value">
 <x-ncbutton variant="error" size="small" disabled="false">
@@ -120,7 +120,7 @@ exports[`statistics overview renders while clearing each kind 1`] = `
 </td>
 </tr>
 <tr class="stats-table-row">
-<td class="stats-table-label">Search Trails</td>
+<td class="stats-table-label">Search trails</td>
 <td class="stats-table-value">16</td>
 <td class="stats-table-value">
 <x-ncbutton variant="error" size="small" disabled="true">
@@ -133,12 +133,12 @@ exports[`statistics overview renders while clearing each kind 1`] = `
 </td>
 </tr>
 <tr class="stats-table-row">
-<td class="stats-table-label">Webhook Logs</td>
+<td class="stats-table-label">Webhook logs</td>
 <td class="stats-table-value">17</td>
 <td class="stats-table-value">-</td>
 </tr>
 <tr class="stats-table-row">
-<td class="stats-table-label">Deleted Objects</td>
+<td class="stats-table-label">Deleted objects</td>
 <td class="stats-table-value">18</td>
 <td class="stats-table-value">-</td>
 </tr>
@@ -221,7 +221,7 @@ exports[`statistics overview renders while loading and busy 1`] = `
 <div class="stats-content">
 <div class="stats-grid">
 <div class="stats-card warning-stats">
-<h4>⚠️ Items Requiring Attention</h4>
+<h4>⚠️ Items requiring attention</h4>
 <div class="stats-table-container">
 <table class="stats-table">
 <thead>
@@ -272,7 +272,7 @@ exports[`statistics overview renders while loading and busy 1`] = `
 </div>
 </div>
 <div class="stats-card general-stats">
-<h4>📊 System Overview</h4>
+<h4>📊 System overview</h4>
 <div class="stats-table-container">
 <table class="stats-table">
 <thead>
@@ -289,7 +289,7 @@ exports[`statistics overview renders while loading and busy 1`] = `
 <td class="stats-table-value">2 KB</td>
 </tr>
 <tr class="stats-table-row">
-<td class="stats-table-label">└─ Blob Storage Objects</td>
+<td class="stats-table-label">└─ Objects in blob storage</td>
 <td class="stats-table-value">12</td>
 <td class="stats-table-value">
 <x-ncbutton variant="error" size="small" disabled="true">
@@ -302,7 +302,7 @@ exports[`statistics overview renders while loading and busy 1`] = `
 </td>
 </tr>
 <tr class="stats-table-row">
-<td class="stats-table-label">└─ Magic Mapper Objects</td>
+<td class="stats-table-label">└─ Objects in magic tables</td>
 <td class="stats-table-value">13</td>
 <td class="stats-table-value">4 KB</td>
 </tr>
@@ -312,7 +312,7 @@ exports[`statistics overview renders while loading and busy 1`] = `
 <td class="stats-table-value">-</td>
 </tr>
 <tr class="stats-table-row">
-<td class="stats-table-label">Audit Trails</td>
+<td class="stats-table-label">Audit trails</td>
 <td class="stats-table-value">15</td>
 <td class="stats-table-value">
 <x-ncbutton variant="error" size="small" disabled="true">
@@ -325,7 +325,7 @@ exports[`statistics overview renders while loading and busy 1`] = `
 </td>
 </tr>
 <tr class="stats-table-row">
-<td class="stats-table-label">Search Trails</td>
+<td class="stats-table-label">Search trails</td>
 <td class="stats-table-value">16</td>
 <td class="stats-table-value">
 <x-ncbutton variant="error" size="small" disabled="true">
@@ -338,12 +338,12 @@ exports[`statistics overview renders while loading and busy 1`] = `
 </td>
 </tr>
 <tr class="stats-table-row">
-<td class="stats-table-label">Webhook Logs</td>
+<td class="stats-table-label">Webhook logs</td>
 <td class="stats-table-value">17</td>
 <td class="stats-table-value">-</td>
 </tr>
 <tr class="stats-table-row">
-<td class="stats-table-label">Deleted Objects</td>
+<td class="stats-table-label">Deleted objects</td>
 <td class="stats-table-value">18</td>
 <td class="stats-table-value">-</td>
 </tr>
@@ -426,7 +426,7 @@ exports[`statistics overview renders with every dialog open 1`] = `
 <div class="stats-content">
 <div class="stats-grid">
 <div class="stats-card warning-stats">
-<h4>⚠️ Items Requiring Attention</h4>
+<h4>⚠️ Items requiring attention</h4>
 <div class="stats-table-container">
 <table class="stats-table">
 <thead>
@@ -477,7 +477,7 @@ exports[`statistics overview renders with every dialog open 1`] = `
 </div>
 </div>
 <div class="stats-card general-stats">
-<h4>📊 System Overview</h4>
+<h4>📊 System overview</h4>
 <div class="stats-table-container">
 <table class="stats-table">
 <thead>
@@ -494,7 +494,7 @@ exports[`statistics overview renders with every dialog open 1`] = `
 <td class="stats-table-value">2 KB</td>
 </tr>
 <tr class="stats-table-row">
-<td class="stats-table-label">└─ Blob Storage Objects</td>
+<td class="stats-table-label">└─ Objects in blob storage</td>
 <td class="stats-table-value">12</td>
 <td class="stats-table-value">
 <x-ncbutton variant="error" size="small" disabled="false">
@@ -507,7 +507,7 @@ exports[`statistics overview renders with every dialog open 1`] = `
 </td>
 </tr>
 <tr class="stats-table-row">
-<td class="stats-table-label">└─ Magic Mapper Objects</td>
+<td class="stats-table-label">└─ Objects in magic tables</td>
 <td class="stats-table-value">13</td>
 <td class="stats-table-value">4 KB</td>
 </tr>
@@ -517,7 +517,7 @@ exports[`statistics overview renders with every dialog open 1`] = `
 <td class="stats-table-value">-</td>
 </tr>
 <tr class="stats-table-row">
-<td class="stats-table-label">Audit Trails</td>
+<td class="stats-table-label">Audit trails</td>
 <td class="stats-table-value">15</td>
 <td class="stats-table-value">
 <x-ncbutton variant="error" size="small" disabled="false">
@@ -530,7 +530,7 @@ exports[`statistics overview renders with every dialog open 1`] = `
 </td>
 </tr>
 <tr class="stats-table-row">
-<td class="stats-table-label">Search Trails</td>
+<td class="stats-table-label">Search trails</td>
 <td class="stats-table-value">16</td>
 <td class="stats-table-value">
 <x-ncbutton variant="error" size="small" disabled="false">
@@ -543,12 +543,12 @@ exports[`statistics overview renders with every dialog open 1`] = `
 </td>
 </tr>
 <tr class="stats-table-row">
-<td class="stats-table-label">Webhook Logs</td>
+<td class="stats-table-label">Webhook logs</td>
 <td class="stats-table-value">17</td>
 <td class="stats-table-value">-</td>
 </tr>
 <tr class="stats-table-row">
-<td class="stats-table-label">Deleted Objects</td>
+<td class="stats-table-label">Deleted objects</td>
 <td class="stats-table-value">18</td>
 <td class="stats-table-value">-</td>
 </tr>
@@ -639,7 +639,7 @@ exports[`statistics overview renders with warnings and data 1`] = `
 <div class="stats-content">
 <div class="stats-grid">
 <div class="stats-card warning-stats">
-<h4>⚠️ Items Requiring Attention</h4>
+<h4>⚠️ Items requiring attention</h4>
 <div class="stats-table-container">
 <table class="stats-table">
 <thead>
@@ -690,7 +690,7 @@ exports[`statistics overview renders with warnings and data 1`] = `
 </div>
 </div>
 <div class="stats-card general-stats">
-<h4>📊 System Overview</h4>
+<h4>📊 System overview</h4>
 <div class="stats-table-container">
 <table class="stats-table">
 <thead>
@@ -707,7 +707,7 @@ exports[`statistics overview renders with warnings and data 1`] = `
 <td class="stats-table-value">2 KB</td>
 </tr>
 <tr class="stats-table-row">
-<td class="stats-table-label">└─ Blob Storage Objects</td>
+<td class="stats-table-label">└─ Objects in blob storage</td>
 <td class="stats-table-value">12</td>
 <td class="stats-table-value">
 <x-ncbutton variant="error" size="small" disabled="false">
@@ -720,7 +720,7 @@ exports[`statistics overview renders with warnings and data 1`] = `
 </td>
 </tr>
 <tr class="stats-table-row">
-<td class="stats-table-label">└─ Magic Mapper Objects</td>
+<td class="stats-table-label">└─ Objects in magic tables</td>
 <td class="stats-table-value">13</td>
 <td class="stats-table-value">4 KB</td>
 </tr>
@@ -730,7 +730,7 @@ exports[`statistics overview renders with warnings and data 1`] = `
 <td class="stats-table-value">-</td>
 </tr>
 <tr class="stats-table-row">
-<td class="stats-table-label">Audit Trails</td>
+<td class="stats-table-label">Audit trails</td>
 <td class="stats-table-value">15</td>
 <td class="stats-table-value">
 <x-ncbutton variant="error" size="small" disabled="false">
@@ -743,7 +743,7 @@ exports[`statistics overview renders with warnings and data 1`] = `
 </td>
 </tr>
 <tr class="stats-table-row">
-<td class="stats-table-label">Search Trails</td>
+<td class="stats-table-label">Search trails</td>
 <td class="stats-table-value">16</td>
 <td class="stats-table-value">
 <x-ncbutton variant="error" size="small" disabled="false">
@@ -756,12 +756,12 @@ exports[`statistics overview renders with warnings and data 1`] = `
 </td>
 </tr>
 <tr class="stats-table-row">
-<td class="stats-table-label">Webhook Logs</td>
+<td class="stats-table-label">Webhook logs</td>
 <td class="stats-table-value">17</td>
 <td class="stats-table-value">-</td>
 </tr>
 <tr class="stats-table-row">
-<td class="stats-table-label">Deleted Objects</td>
+<td class="stats-table-label">Deleted objects</td>
 <td class="stats-table-value">18</td>
 <td class="stats-table-value">-</td>
 </tr>
@@ -844,7 +844,7 @@ exports[`statistics overview renders without warnings or data 1`] = `
 <div class="stats-content">
 <div class="stats-grid">
 <div class="stats-card warning-stats">
-<h4>⚠️ Items Requiring Attention</h4>
+<h4>⚠️ Items requiring attention</h4>
 <div class="stats-table-container">
 <table class="stats-table">
 <thead>
@@ -895,7 +895,7 @@ exports[`statistics overview renders without warnings or data 1`] = `
 </div>
 </div>
 <div class="stats-card general-stats">
-<h4>📊 System Overview</h4>
+<h4>📊 System overview</h4>
 <div class="stats-table-container">
 <table class="stats-table">
 <thead>
@@ -912,14 +912,14 @@ exports[`statistics overview renders without warnings or data 1`] = `
 <td class="stats-table-value">0 B</td>
 </tr>
 <tr class="stats-table-row">
-<td class="stats-table-label">└─ Blob Storage Objects</td>
+<td class="stats-table-label">└─ Objects in blob storage</td>
 <td class="stats-table-value">0</td>
 <td class="stats-table-value">
 <span>-</span>
 </td>
 </tr>
 <tr class="stats-table-row">
-<td class="stats-table-label">└─ Magic Mapper Objects</td>
+<td class="stats-table-label">└─ Objects in magic tables</td>
 <td class="stats-table-value">0</td>
 <td class="stats-table-value">0 B</td>
 </tr>
@@ -929,26 +929,26 @@ exports[`statistics overview renders without warnings or data 1`] = `
 <td class="stats-table-value">-</td>
 </tr>
 <tr class="stats-table-row">
-<td class="stats-table-label">Audit Trails</td>
+<td class="stats-table-label">Audit trails</td>
 <td class="stats-table-value">0</td>
 <td class="stats-table-value">
 <span>-</span>
 </td>
 </tr>
 <tr class="stats-table-row">
-<td class="stats-table-label">Search Trails</td>
+<td class="stats-table-label">Search trails</td>
 <td class="stats-table-value">0</td>
 <td class="stats-table-value">
 <span>-</span>
 </td>
 </tr>
 <tr class="stats-table-row">
-<td class="stats-table-label">Webhook Logs</td>
+<td class="stats-table-label">Webhook logs</td>
 <td class="stats-table-value">0</td>
 <td class="stats-table-value">-</td>
 </tr>
 <tr class="stats-table-row">
-<td class="stats-table-label">Deleted Objects</td>
+<td class="stats-table-label">Deleted objects</td>
 <td class="stats-table-value">0</td>
 <td class="stats-table-value">-</td>
 </tr>

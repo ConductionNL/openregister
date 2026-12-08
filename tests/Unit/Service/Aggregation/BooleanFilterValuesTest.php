@@ -18,7 +18,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Aggregation;
+namespace OCA\OpenRegister\Tests\Unit\Service\Aggregation;
 
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Aggregation\BooleanFilterValues;

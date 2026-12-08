@@ -33,10 +33,10 @@
 			</p>
 
 			<dl v-if="fields.length" class="external-register-card__fields" data-testid="external-register-fields">
-				<template v-for="field in fields" :key="field.name">
+				<div v-for="field in fields" :key="field.name" class="external-register-card__field">
 					<dt>{{ field.name }}</dt>
 					<dd>{{ field.value }}</dd>
-				</template>
+				</div>
 			</dl>
 
 			<div class="external-register-card__footer">
@@ -198,19 +198,40 @@ export default {
 	color: var(--color-text-maxcontrast);
 }
 
+/* Label over value in a grid of pairs, like the library's data card. Every
+   property is set here: on another app's page the card sits under that
+   page's own dt/dd rules (a fixed width, end alignment, no wrapping). */
 .external-register-card__fields {
 	display: grid;
-	grid-template-columns: max-content 1fr;
-	gap: 4px 12px;
+	grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+	gap: 8px 16px;
 	margin: 0 0 8px;
 }
 
+.external-register-card__field {
+	min-width: 0;
+}
+
 .external-register-card__fields dt {
-	font-weight: bold;
+	display: block;
+	float: none;
+	width: auto;
+	margin: 0;
+	padding: 0;
+	font-size: 13px;
+	font-weight: normal;
+	text-align: start;
+	white-space: normal;
+	overflow-wrap: anywhere;
+	color: var(--color-text-maxcontrast);
 }
 
 .external-register-card__fields dd {
+	display: block;
+	float: none;
 	margin: 0;
+	padding: 0;
+	text-align: start;
 	overflow-wrap: anywhere;
 }
 
@@ -221,7 +242,13 @@ export default {
 	gap: 8px;
 }
 
+.external-register-card__footer > :last-child {
+	flex-shrink: 0;
+}
+
 .external-register-card__fetched {
+	min-width: 0;
+	overflow-wrap: anywhere;
 	font-size: 13px;
 	color: var(--color-text-maxcontrast);
 }

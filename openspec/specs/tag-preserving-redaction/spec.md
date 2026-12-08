@@ -95,7 +95,7 @@ tree is involved). Loss reasons MUST be drawn from a documented enumerated set
 - **GIVEN** a PDF redaction has run
 - **WHEN** the `structurePreservation` block is serialised
 - **THEN** it MUST contain exactly `requested`, `preserved`, `tagCountBefore`, `tagCountAfter` and `lossReasons`, with the documented types, and no additional or renamed field
-- @e2e exclude result-contract shape — covered by PHPUnit (tests/unit/Service/File/Pdf/StructurePreservationTest.php::testJsonSerializeFieldSet)
+- @e2e exclude result-contract shape — covered by PHPUnit (tests/Unit/Kernel/Contracts/StructurePreservationFieldsTest.php::testJsonSerializeFieldSet)
 
 #### Scenario: A non-PDF redaction omits the block
 

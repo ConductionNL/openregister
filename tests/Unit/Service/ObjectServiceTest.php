@@ -70,6 +70,7 @@ use OCA\OpenRegister\Service\Object\UtilityHandler;
 use OCA\OpenRegister\Service\Object\ValidateObject;
 use OCA\OpenRegister\Service\Object\ValidationHandler;
 use OCA\OpenRegister\Service\ObjectService;
+use OCA\OpenRegister\Service\Object\Collaborators\ObjectReadServices;
 use OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistry;
 use OCA\OpenRegister\Service\OrganisationService;
 use OCA\OpenRegister\Service\SearchTrailService;
@@ -269,6 +270,11 @@ class ObjectServiceTest extends TestCase {
 	 * Get a private/protected property via reflection.
 	 */
 	private function getProperty(string $name): mixed {
+		if ($this->reflection->hasProperty($name) === false) {
+			$bundle = property_exists(\OCA\OpenRegister\Service\Object\Collaborators\ObjectRemovalServices::class, $name) === true ? 'removal' : 'read';
+			return $this->getProperty(name: $bundle)->$name;
+		}
+
 		$property = $this->reflection->getProperty($name);
 		$property->setAccessible(true);
 		return $property->getValue($this->service);
@@ -1517,7 +1523,7 @@ class ObjectServiceTest extends TestCase {
 		$this->objectEntityMapper
 			->expects($this->once())
 			->method('findByRelation')
-			->with(search: 'some-uuid', partialMatch: true)
+			->with('some-uuid')
 			->willReturn([$entity]);
 
 		$result = $this->service->findByRelations(search: 'some-uuid');
@@ -2019,22 +2025,6 @@ class ObjectServiceTest extends TestCase {
 			// Expected — deep mocking of saveObject pipeline would require
 			// integration test. We verified delegation started.
 		}
-	}
-
-	// ── 39. vectorization methods — disabled ────────────────────────────
-
-	public function testVectorizeBatchObjectsThrowsDisabledException(): void {
-		$this->expectException(Exception::class);
-		$this->expectExceptionMessage('Vectorization temporarily disabled');
-
-		$this->service->vectorizeBatchObjects();
-	}
-
-	public function testGetVectorizationStatisticsThrowsDisabledException(): void {
-		$this->expectException(Exception::class);
-		$this->expectExceptionMessage('Vectorization temporarily disabled');
-
-		$this->service->getVectorizationStatistics();
 	}
 
 	// ── 41. mergeObjects delegation ─────────────────────────────────────

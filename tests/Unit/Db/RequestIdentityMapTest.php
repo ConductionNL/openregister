@@ -166,4 +166,20 @@ final class RequestIdentityMapTest extends TestCase {
 
 		$this->assertSame([8, 9], $map->idsNotHeldUnfiltered(ids: [7, '8', 8, 9, 'slug', 0, -3, null, '7']));
 	}//end testOnlyIdsNotHeldUnfilteredAreLeftToRead()
+
+	/**
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-odata-service-and-metadata-documents-read-the-schemas-in-one-query
+	 */
+	public function testOnlyIdsNotHeldUnderTheFilterAreLeftToRead(): void {
+		$map = new RequestIdentityMap();
+		$unfiltered = new Register();
+		$unfiltered->setId(7);
+		$map->remember(entity: $unfiltered, multitenancy: false, identifiers: [7]);
+		$filtered = new Register();
+		$filtered->setId(9);
+		$map->remember(entity: $filtered, multitenancy: true, identifiers: [9]);
+
+		$this->assertSame([7, 8], $map->idsNotHeld(ids: [7, '8', 8, 9, 'slug', 0, -3, null, '7'], multitenancy: true));
+		$this->assertSame([8, 9], $map->idsNotHeld(ids: [7, '8', 9], multitenancy: false));
+	}//end testOnlyIdsNotHeldUnderTheFilterAreLeftToRead()
 }//end class

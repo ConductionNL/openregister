@@ -742,6 +742,26 @@ class FlowRunControllerTest extends TestCase {
 	}//end testRetryActsAsTheCaller()
 
 	/**
+	 * A run that has not finished is not retried: the runner queues nothing and the answer names its status.
+	 *
+	 * @return void
+	 */
+	public function testRetryOfAnUnfinishedRunConflictsNamingItsStatus(): void {
+		$run = $this->finishedRun();
+		$run->setStatus(FlowRun::STATUS_RUNNING);
+		$this->mapper->method('findByUuid')->willReturn($run);
+		$this->runner->method('retry')->willReturn(null);
+
+		$response = $this->controller->retry('run-1');
+
+		$this->assertSame(Http::STATUS_CONFLICT, $response->getStatus());
+		$this->assertSame(
+			['error' => 'Only a finished run can be retried; this one is '.FlowRun::STATUS_RUNNING.'.'],
+			$response->getData()
+		);
+	}//end testRetryOfAnUnfinishedRunConflictsNamingItsStatus()
+
+	/**
 	 * A finished run of flow-1, which the default guard lets the caller run.
 	 *
 	 * @return FlowRun

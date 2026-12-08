@@ -39,6 +39,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Service\Form\AllErrorsObjectSchema
  * @uses \OCA\OpenRegister\Service\Form\JourneyAuthoringValidator
  * @uses \OCA\OpenRegister\Service\Form\JourneyRepeatingWriteCheck
+ * @uses \OCA\OpenRegister\Service\Form\JourneyPaymentStepCheck
  * @uses \OCA\OpenRegister\Service\Form\JourneyDefinition
  * @uses \OCA\OpenRegister\Service\Form\LocalConditionEvaluator
  * @uses \OCA\OpenRegister\Service\Form\FormDestinationValidator
@@ -51,6 +52,10 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValueRules
+ * @uses \OCA\OpenRegister\Service\Form\FormDestinationAccessFindings
+ * @uses \OCA\OpenRegister\Service\Form\FormFieldValueFindings
+ * @uses \OCA\OpenRegister\Service\Form\FormRequiredFindings
+ * @uses \OCA\OpenRegister\Service\Form\ExtendingFormValues
  */
 class FormBodyValidatorTest extends TestCase {
 

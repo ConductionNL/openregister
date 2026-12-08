@@ -51,7 +51,7 @@
 </template>
 
 <script>
-import { translate as t } from '@nextcloud/l10n'
+import { translatePlural as n, translate as t } from '@nextcloud/l10n'
 /**
  * MapView — the map presentation of a records list.
  *
@@ -132,7 +132,7 @@ export default {
 		},
 
 		countLabel() {
-			return t('openregister', '{count} locations', {
+			return n('openregister', '{count} location', '{count} locations', this.markers.length, {
 				count: this.markers.length,
 			})
 		},

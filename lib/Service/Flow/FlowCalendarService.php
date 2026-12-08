@@ -228,7 +228,7 @@ class FlowCalendarService {
 	private function fire(FlowMoment $moment, array $trigger, DateTime $now): ?string {
 		$key = self::key(flowUuid: $moment->getFlowUuid(), nodeId: $moment->getNodeId());
 		if ($moment->getDueAt()->getTimestamp() < $trigger['enabledAt']) {
-			if ($this->moments->claim(moment: $moment, now: $now, skip: true) === true) {
+			if ($this->moments->claimSkipped(moment: $moment, now: $now) === true) {
 				$skipped = ($this->skippedBeforeEnabling(flowUuid: $moment->getFlowUuid(), nodeId: $moment->getNodeId()) + 1);
 				$this->appConfig->setValueString(self::APP_ID, self::SKIPPED_KEY . $key, (string)$skipped);
 			}

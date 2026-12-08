@@ -19,6 +19,12 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\AppHost\Store\StoreManifest
+ * @uses \OCA\OpenRegister\AppHost\Store\StoreInstallTarget
+ * @uses \OCA\OpenRegister\AppHost\Store\StoreManifestCatalogue
+ * @uses \OCA\OpenRegister\AppHost\Store\StoreManifestContent
+ * @uses \OCA\OpenRegister\AppHost\Store\StoreManifestDiscovery
+ * @uses \OCA\OpenRegister\AppHost\Store\StoreManifestPermissions
+ * @uses \OCA\OpenRegister\AppHost\Store\StoreManifestTarget
  */
 final class StoreManifestIsConfigurableTest extends TestCase {
 
@@ -97,5 +103,20 @@ final class StoreManifestIsConfigurableTest extends TestCase {
 
 		$this->assertFalse($manifest->enabled);
 		$this->assertFalse($manifest->isConfigurable('registryUrl'));
+	}
+
+	/**
+	 * Declared shareable types select federated discovery, in declaration order; none keeps the objects API.
+	 *
+	 * @return void
+	 */
+	public function testDeclaredTypesSelectFederatedDiscovery(): void {
+		$federated = StoreManifest::fromManifest('larpinq', ['store' => ['types' => ['configuration', '', 'flow', 7]]]);
+		$plain     = StoreManifest::fromManifest('larpinq', ['store' => []]);
+
+		$this->assertSame(['configuration', 'flow'], $federated->declaredTypes());
+		$this->assertTrue($federated->isFederated());
+		$this->assertSame([], $plain->declaredTypes());
+		$this->assertFalse($plain->isFederated());
 	}
 }//end class

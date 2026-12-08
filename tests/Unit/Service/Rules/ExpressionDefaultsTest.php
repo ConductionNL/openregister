@@ -39,6 +39,8 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Search\Service\Search\PlaceholderResolvers
  * @uses   \OCA\OpenRegister\Search\Service\Search\PlaceholderResolver
  * @uses   \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Service\Rules\AnnotatedProperties
+ * @uses \OCA\OpenRegister\Service\Rules\ExpressionDefaultEvaluation
  */
 final class ExpressionDefaultsTest extends TestCase {
 

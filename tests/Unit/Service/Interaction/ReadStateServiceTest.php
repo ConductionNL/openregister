@@ -17,7 +17,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Interaction;
+namespace OCA\OpenRegister\Tests\Unit\Service\Interaction;
 
 use DateTime;
 use OCA\OpenRegister\Service\Interaction\AddressedObject;

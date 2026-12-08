@@ -78,6 +78,9 @@ use OCA\OpenRegister\Event\ObjectUpdatedEvent;
  * @uses \OCA\OpenRegister\Service\Flow\FlowRunStreamStores
  * @uses \OCA\OpenRegister\Service\Flow\FlowRunWalkServices
  * @uses \OCA\OpenRegister\Service\Flow\RunAttributionQuery
+ * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
+ * @uses \OCA\OpenRegister\Service\Flow\FlowCredentialIdentity
+ * @uses \OCA\OpenRegister\Service\Flow\FlowWebhookResponse
  */
 class ManifestScheduleEndToEndTest extends ManifestScheduleHarness {
 	public function testACronScheduleInAPublishedManifestFiresAsAFlowRun(): void {
@@ -238,6 +241,26 @@ class ManifestScheduleEndToEndTest extends ManifestScheduleHarness {
 
 		$data = ['application' => 'app-1', 'manifest' => ['schedules' => [$this->schedule(['cron' => '0 5 * * *'])]]];
 		$this->listener->handle(new ObjectUpdatedEvent($this->object($data, 'version-2'), $prior));
+
+		$this->assertSame('0 3 * * *', $this->flow()->getCron());
+	}
+
+	public function testAVersionWhoseManifestTextIsUnreadablePublishesNoSchedule(): void {
+		$this->version = $this->object(['application' => 'app-1', 'manifest' => '{"schedules": [unclosed'], self::VERSION);
+		$after = $this->object(['slug' => 'crm', 'productionVersion' => self::VERSION], 'app-1');
+		$after->setOrganisation(self::ORGANISATION);
+
+		$this->listener->handle(new ObjectUpdatedEvent($after, $this->object(['slug' => 'crm'], 'app-1')));
+
+		$this->assertSame([], $this->flows);
+	}
+
+	public function testAVersionWhoseManifestIsJsonTextPublishesItsSchedules(): void {
+		$this->version = $this->object(['application' => 'app-1', 'manifest' => json_encode(['schedules' => [$this->schedule()]])], self::VERSION);
+		$after = $this->object(['slug' => 'crm', 'productionVersion' => self::VERSION], 'app-1');
+		$after->setOrganisation(self::ORGANISATION);
+
+		$this->listener->handle(new ObjectUpdatedEvent($after, $this->object(['slug' => 'crm'], 'app-1')));
 
 		$this->assertSame('0 3 * * *', $this->flow()->getCron());
 	}

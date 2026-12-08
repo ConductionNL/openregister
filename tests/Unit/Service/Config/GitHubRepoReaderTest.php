@@ -20,7 +20,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Config;
+namespace OCA\OpenRegister\Tests\Unit\Service\Config;
 
 use OCA\OpenRegister\Service\Config\BrokerIdentity;
 use OCA\OpenRegister\Service\Config\BundleSigner;
@@ -114,6 +114,24 @@ final class GitHubRepoReaderTest extends TestCase {
 		$answer = $reader->files(read: GitHubRepoRead::of(repo: 'acme/skill'), paths: [], maxBytes: 1024, maxFiles: 1);
 
 		self::assertSame(['files' => ['a.md' => 'A'], 'truncated' => true, 'source' => 'tree'], $answer);
+	}
+
+	public function testAFileByFileReadSkipsUnreadableFilesStopsAtTheByteBoundAndNeverAsksForAnUnsafePath(): void {
+		$tree   = (string)json_encode(['tree' => [['type' => 'blob', 'path' => 'b-gone.md'], ['type' => 'blob', 'path' => 'bad.md'], ['type' => 'blob', 'path' => 'a.md'], ['type' => 'blob', 'path' => 'big.md'], ['type' => 'blob', 'path' => 'evil\\x.md']]]);
+		$reader = $this->reader(anonymous: [
+			'https://api.github.com/repos/acme/skill/tarball/HEAD' => [404, ''],
+			'https://api.github.com/repos/acme/skill/git/trees/HEAD?recursive=1' => [200, $tree],
+			'https://api.github.com/repos/acme/skill/contents/b-gone.md' => [404, ''],
+			'https://api.github.com/repos/acme/skill/contents/bad.md' => [200, (string)json_encode(['content' => '!!not base64!!'])],
+			'https://api.github.com/repos/acme/skill/contents/a.md' => [200, (string)json_encode(['content' => base64_encode('A')])],
+			'https://api.github.com/repos/acme/skill/contents/big.md' => [200, (string)json_encode(['content' => base64_encode(str_repeat('b', 2000))])],
+		]);
+
+		$answer = $reader->files(read: GitHubRepoRead::of(repo: 'acme/skill'), paths: [], maxBytes: 1024, maxFiles: 10);
+
+		self::assertSame(['files' => ['a.md' => 'A'], 'truncated' => true, 'source' => 'tree'], $answer);
+		self::assertSame([], array_filter($this->anonymous, static fn (string $url): bool => str_contains($url, 'evil')));
+		self::assertNull($reader->file(read: GitHubRepoRead::of(repo: 'acme/skill'), path: ''));
 	}
 
 	public function testAnUnreadableRepositoryAnswersNoFiles(): void {

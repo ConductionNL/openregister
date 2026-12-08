@@ -30,6 +30,11 @@ use PHPUnit\Framework\TestCase;
 /**
  * @covers \OCA\OpenRegister\AppHost\Scheduling\CompiledScheduleFlow
  * @covers \OCA\OpenRegister\AppHost\Scheduling\ScheduleRelease
+ * @uses \OCA\OpenRegister\AppHost\Scheduling\ScheduleCadence
+ * @uses \OCA\OpenRegister\AppHost\Scheduling\ScheduleCall
+ * @uses \OCA\OpenRegister\AppHost\Scheduling\ScheduleDescriptor
+ * @uses \OCA\OpenRegister\Db\Flow
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
  */
 final class CompiledScheduleFlowMatchTest extends TestCase {
 

@@ -19,7 +19,7 @@ declare(strict_types=1);
  * @spec openspec/specs/retention-management/spec.md
  */
 
-namespace Unit\Service\Archival;
+namespace OCA\OpenRegister\Tests\Unit\Service\Archival;
 
 use DateTimeImmutable;
 use InvalidArgumentException;

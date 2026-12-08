@@ -267,7 +267,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) The collaborator asks the elevation port the action run binds.
 	 *
-	 * @spec openspec/changes/object-actions-declared-and-run/specs/declared-actions/spec.md#requirement-elevation-is-declared-scoped-and-attributed
+	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/declared-actions/spec.md#requirement-elevation-is-declared-scoped-and-attributed
 	 */
 	private function applyElevation(AuditTrail $auditTrail): void {
 		$elevation = AuditTrailCollaborators::elevationAttribution(container: $this->container, row: $auditTrail);
@@ -286,6 +286,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 	 *   that produced this row.
 	 * - Token: which token, whose, and for which consumer.
 	 * - Organisation context: the organisation code acted for.
+	 * - Acting agent: the MCP agent a tool call was made for.
 	 * - Elevation: the declared action that elevated the write, who ran it,
 	 *   and that it ran as the system (ADR-099).
 	 *
@@ -305,6 +306,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 		AuditTrailCollaborators::purposeAttribution(container: $this->container)->apply(auditTrail: $auditTrail);
 		AuditTrailCollaborators::tokenAttribution(container: $this->container)->apply(auditTrail: $auditTrail);
 		AuditTrailCollaborators::organisationContextAttribution()->apply(auditTrail: $auditTrail);
+		AuditTrailCollaborators::actingAgentAttribution()->apply(auditTrail: $auditTrail);
 		$this->applyElevation(auditTrail: $auditTrail);
 	}//end applyAttributions()
 
@@ -908,7 +910,11 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 
 	/**
 	 * Apply the sort of findTrail(): columns outside QUERY_COLUMNS are ignored,
-	 * and a direction other than DESC (any case) sorts ascending.
+	 * and a direction other than DESC (any case) sorts ascending. A sort on
+	 * `created` is followed by `id` in the same direction, unless the caller
+	 * sorts on `id` itself: `created` has the grain of one second, two writes
+	 * in the same second tie on it and the database may return them either
+	 * way round, and the id is the order they were written in.
 	 *
 	 * @param IQueryBuilder $qb   The query being built.
 	 * @param array         $sort Direction keyed by column.
@@ -918,6 +924,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md
 	 */
 	private function applyFindSort(IQueryBuilder $qb, array $sort): void {
+		$createdOrder = null;
 		foreach ($sort as $field => $direction) {
 			if (in_array(
 				$field,
@@ -940,6 +947,13 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 			}
 
 			$qb->addOrderBy($field, $order);
+			if ($field === 'created') {
+				$createdOrder = $order;
+			}
+		}
+
+		if ($createdOrder !== null && array_key_exists('id', $sort) === false) {
+			$qb->addOrderBy('id', $createdOrder);
 		}
 	}//end applyFindSort()
 
@@ -1372,6 +1386,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 
 	/**
 	 * The fields the new state sets to a value the old state did not hold.
+	 * A null over an absent or null field is no change.
 	 *
 	 * @param array $oldArray The serialised old state.
 	 * @param array $newArray The serialised new state.
@@ -1383,7 +1398,9 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 	private static function setFields(array $oldArray, array $newArray): array {
 		$changed = [];
 		foreach ($newArray as $key => $value) {
-			if ((isset($oldArray[$key]) === false) || ($oldArray[$key] !== $value)) {
+			// Absent and null are the same empty value: a save that writes
+			// null over an unset key, or null over null, changes nothing.
+			if (($oldArray[$key] ?? null) !== $value) {
 				$changed[$key] = ['old' => ($oldArray[$key] ?? null), 'new' => $value];
 			}
 		}
@@ -1404,7 +1421,8 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 	private function removedFields(array $oldArray, array $newArray): array {
 		$removed = [];
 		foreach ($oldArray as $key => $value) {
-			if (isset($newArray[$key]) === false) {
+			// A field that was already null is not removed by leaving it out.
+			if ($value !== null && isset($newArray[$key]) === false) {
 				$removed[$key] = ['old' => $value, 'new' => null];
 			}
 		}
@@ -1536,8 +1554,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 		$auditTrail->setRequest($this->request->getId());
 		$auditTrail->setIpAddress($this->request->getRemoteAddress());
 		$auditTrail->setCreated(new DateTime());
-		$auditTrail->setRegister($objectEntity->getRegister());
-		$auditTrail->setSchema($objectEntity->getSchema());
+		$auditTrail->stampObjectScope(register: $objectEntity->getRegister(), schema: $objectEntity->getSchema());
 		$auditTrail->setVersion($objectEntity->getVersion());
 	}//end stampActorAndObject()
 
@@ -3176,8 +3193,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 		$auditTrail = self::actorEntry(action: $event->action, actor: $actor);
 		$auditTrail->setObject($event->object->getId());
 		$auditTrail->setObjectUuid($event->object->getUuid());
-		$auditTrail->setRegister($event->object->getRegister());
-		$auditTrail->setSchema($event->object->getSchema());
+		$auditTrail->stampObjectScope(register: $event->object->getRegister(), schema: $event->object->getSchema());
 		$auditTrail->setChanged($event->context);
 		self::stampIpAddress(auditTrail: $auditTrail, ipAddress: $event->options->ipAddress);
 

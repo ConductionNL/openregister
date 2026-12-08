@@ -59,6 +59,7 @@ use ReflectionMethod;
  * @uses \OCA\OpenRegister\Service\Object\BulkSaveReporting
  * @uses \OCA\OpenRegister\Service\Object\BulkSaveSession
  * @uses \OCA\OpenRegister\Service\Object\BulkSaveStores
+ * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
  */
 class SaveObjectsChunkGuardsGoldenTest extends TestCase {
 

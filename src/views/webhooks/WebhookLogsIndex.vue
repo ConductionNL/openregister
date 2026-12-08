@@ -5,13 +5,13 @@
 			<div class="viewHeader">
 				<div class="viewHeaderTitle">
 					<h1 class="viewHeaderTitleIndented">
-						{{ t('openregister', 'Webhook Logs') }}
+						{{ t('openregister', 'Webhook logs') }}
 					</h1>
 					<NcButton variant="tertiary" @click="goBack">
 						<template #icon>
 							<ArrowLeft :size="20" />
 						</template>
-						{{ t('openregister', 'Back to Webhooks') }}
+						{{ t('openregister', 'Back to webhooks') }}
 					</NcButton>
 				</div>
 				<p>
@@ -110,7 +110,7 @@
 								<template #icon>
 									<Eye :size="20" />
 								</template>
-								{{ t('openregister', 'View Details') }}
+								{{ t('openregister', 'View details') }}
 							</NcActionButton>
 						</NcActions>
 					</template>
@@ -195,7 +195,7 @@ export default {
 				{ key: 'webhookId', label: t('openregister', 'Webhook'), cellClass: 'cn-cell--wrap' },
 				{ key: 'eventClass', label: t('openregister', 'Event') },
 				{ key: 'success', label: t('openregister', 'Status') },
-				{ key: 'statusCode', label: t('openregister', 'Status Code') },
+				{ key: 'statusCode', label: t('openregister', 'Status code') },
 				{ key: 'attempt', label: t('openregister', 'Attempt') },
 				{ key: 'created', label: t('openregister', 'Created') },
 				{ key: 'errorMessage', label: t('openregister', 'Error'), cellClass: 'cn-cell--wrap' },
@@ -210,7 +210,7 @@ export default {
 		 */
 		webhookOptions() {
 			const options = [
-				{ value: null, label: t('openregister', 'All Webhooks') },
+				{ value: null, label: t('openregister', 'All webhooks') },
 			]
 			return options.concat(
 				this.webhooksList.map((webhook) => ({

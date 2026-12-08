@@ -23,6 +23,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\RegisterFolderRecordsInterface;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Service\File\FolderManagementHandler;
 use OCA\OpenRegister\Service\File\ManagedFileOwnerLookup;
+use OCA\OpenRegister\Tests\Unit\Support\FolderDenialAuditDispatcher;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\Files\Config\IUserMountCache;
 use OCP\Files\File;
@@ -65,7 +66,7 @@ class ManagedFileOwnerLookupTest extends TestCase {
 			userSession: $this->createMock(IUserSession::class),
 			groupManager: $this->createMock(IGroupManager::class),
 			logger: $this->createMock(LoggerInterface::class),
-			auditTrailMapper: $this->createMock(AuditTrailMapper::class),
+			eventDispatcher: new FolderDenialAuditDispatcher($this->createMock(AuditTrailMapper::class), $this->createMock(LoggerInterface::class)),
 			mountCache: $this->createMock(IUserMountCache::class),
 			folderRecorder: $this->createMock(RegisterFolderRecordsInterface::class)
 		);

@@ -38,6 +38,8 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicUpsertChunkRun
  * @uses   \OCA\OpenRegister\Db\RegisterSchema
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\MagicMappingOptions
+ * @uses \OCA\OpenRegister\Db\Register
+ * @uses \OCA\OpenRegister\Db\Schema
  */
 class BulkUpsertCommandTest extends TestCase {
 

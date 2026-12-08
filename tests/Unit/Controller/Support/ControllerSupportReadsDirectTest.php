@@ -54,6 +54,9 @@ use RuntimeException;
  * @covers \OCA\OpenRegister\Controller\Support\ConfigurationImport
  * @covers \OCA\OpenRegister\Controller\Support\EncodedJsonResponse
  * @covers \OCA\OpenRegister\Controller\Support\RelationUrlStamper
+ * @uses \OCA\OpenRegister\Controller\Support\LinkedDataServices
+ * @uses \OCA\OpenRegister\Controller\Support\ObjectsRouteScope
+ * @uses \OCA\OpenRegister\Db\Configuration
  */
 class ControllerSupportReadsDirectTest extends TestCase {
 	public function testAWellFormedBatchIsNotRefused(): void {

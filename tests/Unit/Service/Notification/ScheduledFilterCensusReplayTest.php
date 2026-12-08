@@ -7,7 +7,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Notification;
+namespace OCA\OpenRegister\Tests\Unit\Service\Notification;
 
 use DateTimeImmutable;
 use OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterEvaluator;

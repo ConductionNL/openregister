@@ -20,7 +20,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Schemas;
+namespace OCA\OpenRegister\Tests\Unit\Service\Schemas;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Service\Schemas\RandomSequenceCode;

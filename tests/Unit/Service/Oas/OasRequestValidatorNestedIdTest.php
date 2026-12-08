@@ -28,6 +28,8 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\Oas\DynamicAnchorScan
  * @uses \OCA\OpenRegister\Service\Object\RefLoopGuard
  * @uses \OCA\OpenRegister\Service\Object\RefLoopGuardParser
+ * @uses \OCA\OpenRegister\Service\Object\ExactDecimalSchemaParser
+ * @uses \OCA\OpenRegister\Service\Object\ExactMultipleOfKeywordParser
  */
 class OasRequestValidatorNestedIdTest extends TestCase {
 

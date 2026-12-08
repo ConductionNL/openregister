@@ -27,6 +27,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Listener\Support\OwnerFolderWalk
+ * @uses \OCA\OpenRegister\Formats\UuidFormat
  */
 class OwnerFolderWalkTest extends TestCase {
 
@@ -87,5 +88,50 @@ class OwnerFolderWalkTest extends TestCase {
 
 		self::assertNull($walk->candidateOwnerFolder(node: $objectFolder));
 		self::assertSame(['uuid' => self::UUID, 'folderId' => 42], $walk->candidateOwnerFolder(node: $objectFolder, includeSelf: true));
+	}
+
+	/**
+	 * A node not stored yet.
+	 */
+	private function unstored(?Node $parent): Node {
+		$node = $this->createMock(Node::class);
+		$node->method('getOwner')->willThrowException(new NotFoundException('not stored'));
+		$node->method('getParent')->willReturn($parent);
+		return $node;
+	}
+
+	public function testAnUnstoredNodeWhoseParentCannotBeReadHasNoNearestStoredNode(): void {
+		$node = $this->createMock(Node::class);
+		$node->method('getOwner')->willThrowException(new NotFoundException('not stored'));
+		$node->method('getParent')->willThrowException(new NotFoundException('no parent'));
+
+		self::assertNull((new OwnerFolderWalk())->nearestStored(node: $node));
+	}
+
+	public function testTheStoredSearchClimbsNoHigherThanMaxDepth(): void {
+		$owner = $this->createMock(IUser::class);
+		$stored = $this->createMock(Node::class);
+		$stored->method('getOwner')->willReturn($owner);
+		$stored->method('getId')->willReturn(3);
+
+		// MAX_DEPTH - 1 unstored levels: the stored node is the last one looked at.
+		$within = $stored;
+		for ($i = 1; $i < OwnerFolderWalk::MAX_DEPTH; $i++) {
+			$within = $this->unstored(parent: $within);
+		}
+		self::assertSame(['owner' => $owner, 'id' => 3, 'exact' => false], (new OwnerFolderWalk())->nearestStored(node: $within));
+
+		// One level deeper: the stored node is out of reach.
+		self::assertNull((new OwnerFolderWalk())->nearestStored(node: $this->unstored(parent: $within)));
+	}
+
+	public function testAFolderWhoseNameCannotBeReadEndsTheSearch(): void {
+		$objectFolder = $this->folder(name: self::UUID, id: 42, parent: null);
+		$unreadable = $this->createMock(Node::class);
+		$unreadable->method('getName')->willThrowException(new NotFoundException('gone'));
+		$unreadable->method('getParent')->willReturn($objectFolder);
+		$file = $this->folder(name: 'brief.pdf', id: 44, parent: $unreadable);
+
+		self::assertNull((new OwnerFolderWalk())->candidateOwnerFolder(node: $file));
 	}
 }

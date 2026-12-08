@@ -87,7 +87,7 @@ final class DetectorEvaluationRunTest extends TestCase {
 	private static function state(): BackendState {
 		$probe = new ProbeResult(reachable: true, latencyMs: 3, error: null, probedAt: '2026-12-06T09:59:00+00:00');
 		return new BackendState(
-			entityRecognitionEnabled: true,
+			recognitionEnabled: true,
 			activeMethod: 'llm',
 			effectiveMethod: 'regex',
 			backends: [

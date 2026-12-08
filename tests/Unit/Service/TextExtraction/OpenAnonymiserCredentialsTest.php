@@ -210,7 +210,7 @@ class OpenAnonymiserCredentialsTest extends TestCase {
 				entityRelationMapper: $this->createMock(EntityRelationMapper::class),
 				db: $this->createMock(IDBConnection::class)
 			),
-			backends: new EntityRecognitionBackends(settingsService: $settings, anonymisationBackendService: $backend, clientService: $this->guzzleClientService(), disclosureRecorder: $this->createMock(TextDisclosureRecorder::class)),
+			backends: new EntityRecognitionBackends(settingsService: $settings, anonymiser: $backend, clientService: $this->guzzleClientService(), disclosureRecorder: $this->createMock(TextDisclosureRecorder::class)),
 			logger: $logger
 		);
 

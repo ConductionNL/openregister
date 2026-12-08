@@ -40,7 +40,67 @@ use ReflectionNamedType;
  * declares a form, rather than a hand-kept list, so a new form is checked the
  * day it lands.
  *
- * @coversNothing
+ * @covers \OCA\OpenRegister\Service\Flow\Nodes\ActionInputsNode
+ * @covers \OCA\OpenRegister\Service\Flow\Nodes\AuditTrailNode
+ * @covers \OCA\OpenRegister\Service\Flow\Nodes\AwaitSignalNode
+ * @covers \OCA\OpenRegister\Service\Flow\Nodes\DecisionTableNode
+ * @covers \OCA\OpenRegister\Service\Flow\Nodes\EndNode
+ * @covers \OCA\OpenRegister\Service\Flow\Nodes\ExplodeNode
+ * @covers \OCA\OpenRegister\Service\Flow\Nodes\ExtendInputNode
+ * @covers \OCA\OpenRegister\Service\Flow\Nodes\FilterNode
+ * @covers \OCA\OpenRegister\Service\Flow\Nodes\FlowStateNode
+ * @covers \OCA\OpenRegister\Service\Flow\Nodes\HarvestSourceNode
+ * @covers \OCA\OpenRegister\Service\Flow\Nodes\IterateNode
+ * @covers \OCA\OpenRegister\Service\Flow\Nodes\LinkObjectNode
+ * @covers \OCA\OpenRegister\Service\Flow\Nodes\LockObjectNode
+ * @covers \OCA\OpenRegister\Service\Flow\Nodes\LoopNode
+ * @covers \OCA\OpenRegister\Service\Flow\Nodes\MapNode
+ * @covers \OCA\OpenRegister\Service\Flow\Nodes\MergeNode
+ * @covers \OCA\OpenRegister\Service\Flow\Nodes\ObjectReadNode
+ * @covers \OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteConfigForm
+ * @covers \OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteNode
+ * @covers \OCA\OpenRegister\Service\Flow\Nodes\PortalTaskNode
+ * @covers \OCA\OpenRegister\Service\Flow\Nodes\RouterNode
+ * @covers \OCA\OpenRegister\Service\Flow\Nodes\SendEmailNode
+ * @covers \OCA\OpenRegister\Service\Flow\Nodes\SendNotificationNode
+ * @covers \OCA\OpenRegister\Service\Flow\Nodes\SendTalkMessageNode
+ * @covers \OCA\OpenRegister\Service\Flow\Nodes\SetFieldsNode
+ * @covers \OCA\OpenRegister\Service\Flow\Nodes\SubFlowNode
+ * @covers \OCA\OpenRegister\Service\Flow\Nodes\SurveyInviteNode
+ * @covers \OCA\OpenRegister\Service\Flow\Nodes\SwitchNode
+ * @covers \OCA\OpenRegister\Service\Flow\Nodes\TagObjectNode
+ * @covers \OCA\OpenRegister\Service\Flow\Nodes\TransitionNode
+ * @covers \OCA\OpenRegister\Service\Flow\Nodes\TriggerCalendarNode
+ * @covers \OCA\OpenRegister\Service\Flow\Nodes\TriggerManualNode
+ * @covers \OCA\OpenRegister\Service\Flow\Nodes\TriggerObjectNode
+ * @covers \OCA\OpenRegister\Service\Flow\Nodes\TriggerScheduleNode
+ * @covers \OCA\OpenRegister\Service\Flow\Nodes\TriggerWebhookNode
+ * @covers \OCA\OpenRegister\Service\Flow\Nodes\UnlockObjectNode
+ * @covers \OCA\OpenRegister\Service\Flow\Nodes\UserTaskConfigForm
+ * @covers \OCA\OpenRegister\Service\Flow\Nodes\UserTaskNode
+ * @covers \OCA\OpenRegister\Service\Flow\Nodes\WaitNode
+ * @covers \OCA\OpenRegister\Service\Flow\Nodes\WriteFileNode
+ * @uses   \OCA\OpenRegister\Service\Flow\FlowExecution
+ * @uses   \OCA\OpenRegister\Service\Flow\Nodes\FlowNodePresentation
+ * @uses   \OCA\OpenRegister\Service\Flow\Nodes\FormFieldsTrait
+ * @uses   \OCA\OpenRegister\Service\Flow\Nodes\LockStepContext
+ * @uses   \OCA\OpenRegister\Service\Flow\Nodes\LogicNodeBase
+ * @uses   \OCA\OpenRegister\Service\Flow\Nodes\MessagingNodeBase
+ * @uses   \OCA\OpenRegister\Service\Flow\Nodes\NodeFormField
+ * @uses   \OCA\OpenRegister\Service\Flow\Nodes\ObjectNodeSources
+ * @uses   \OCA\OpenRegister\Service\Flow\Nodes\ObjectWritePlatform
+ * @uses   \OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteStores
+ * @uses   \OCA\OpenRegister\Service\Flow\Nodes\PortalTaskConfig
+ * @uses   \OCA\OpenRegister\Service\Flow\Nodes\PortalTaskServices
+ * @uses   \OCA\OpenRegister\Service\Flow\Nodes\TagStepConfig
+ * @uses   \OCA\OpenRegister\Service\Flow\Nodes\TaskConfigCommon
+ * @uses   \OCA\OpenRegister\Service\Flow\Nodes\TaskNodeTrait
+ * @uses   \OCA\OpenRegister\Service\Flow\Nodes\TriggerNodeBase
+ * @uses   \OCA\OpenRegister\Service\Flow\Nodes\UserTaskAgentRequest
+ * @uses   \OCA\OpenRegister\Service\Flow\Nodes\UserTaskConfig
+ * @uses   \OCA\OpenRegister\Service\Flow\Nodes\UserTaskHooks
+ * @uses   \OCA\OpenRegister\Service\Flow\Nodes\UserTaskPerformers
+ * @uses   \OCA\OpenRegister\Service\Flow\Nodes\UserTaskServices
  *
  * @spec openspec/specs/flow-engine/spec.md#requirement-a-node-type-declares-its-own-form-and-its-own-run-log-actions
  */

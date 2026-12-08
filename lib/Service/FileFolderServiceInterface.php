@@ -56,7 +56,7 @@ interface FileFolderServiceInterface extends EntityFolderInterface, ObjectFolder
 	 * @spec openspec/specs/file-actions/spec.md#file-retrieval-resolves-by-id-or-name-and-projects-nodes-to-metadata
 	 *   (unified file listing for a Register or ObjectEntity via the stored folder, with optional shared-only filter)
 	 */
-	public function getFilesForEntity(Register|ObjectEntity $entity, ?bool $sharedFilesOnly = false): array;
+	public function getFilesForEntity(Register|ObjectEntity $entity, ?bool $sharedFilesOnly): array;
 
 	/**
 	 * Get an object folder by its stored ID.

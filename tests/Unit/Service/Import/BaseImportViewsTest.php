@@ -21,17 +21,22 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Import;
 
 use OCA\OpenRegister\Search\Db\View;
+use OCA\OpenRegister\Search\Service\PrivateViewCreator;
 use OCA\OpenRegister\Search\Service\ViewEdit;
 use OCA\OpenRegister\Search\Service\ViewService;
 use OCA\OpenRegister\Service\Import\BaseImportViews;
 use OCA\OpenRegister\Service\Import\BaseSet;
 use OCA\OpenRegister\Service\Import\BaseTable;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 #[CoversClass(BaseImportViews::class)]
+#[CoversClass(PrivateViewCreator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\BaseSet::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\BaseTable::class)]
 final class BaseImportViewsTest extends TestCase {
 
 	public function testEachRecordViewIsSavedPrivatelyOverItsTablesNewType(): void {
@@ -62,7 +67,7 @@ final class BaseImportViewsTest extends TestCase {
 			]
 		);
 
-		$result = (new BaseImportViews(views: $views, logger: $logger))->save(
+		$result = (new BaseImportViews(views: new PrivateViewCreator(views: $views), logger: $logger))->save(
 			set: $set,
 			registerId: 3,
 			schemaIds: ['Projecten' => 10, 'Taken' => 11],

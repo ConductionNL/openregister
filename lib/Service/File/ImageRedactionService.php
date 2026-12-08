@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\File;
 
 use OCA\OpenRegister\Kernel\Contracts\EntityOrganisationResolverInterface;
+use OCA\OpenRegister\Kernel\Contracts\PdfPageImagesInterface;
 use DateTime;
 use OCA\OpenRegister\Db\EntityRelation;
 use OCA\OpenRegister\Db\GdprEntity;
@@ -76,7 +77,8 @@ class ImageRedactionService {
 	 * @param AnonymisationLogMapper|null $runs      Where detection runs are recorded; none records nothing.
 	 * @param OfficeMediaBurner|null      $media     Burns regions into the images of DOCX and ODT files.
 	 * @param EntityOrganisationResolverInterface|null $entityOrganisation The organisation a new entity belongs to.
-	 * @param PdfImageBurner|null         $pdfImages Reads the page images of a PDF for the detectors; none hands them no PDF.
+	 * @param PdfPageImagesInterface|null $pdfImages Reads the page images of a PDF for the detectors; none hands them no PDF.
+	 * @param PdfTextLayerWords|null      $textLayer Places a scanned PDF's text-layer words on its page image; none locates nothing without OCR words.
 	 *
 	 * @spec openspec/specs/image-anonymisation/spec.md
 	 *
@@ -92,7 +94,8 @@ class ImageRedactionService {
 		private readonly ?AnonymisationLogMapper $runs = null,
 		private readonly ?OfficeMediaBurner $media = null,
 		private readonly ?EntityOrganisationResolverInterface $entityOrganisation = null,
-		private readonly ?PdfImageBurner $pdfImages = null,
+		private readonly ?PdfPageImagesInterface $pdfImages = null,
+		private readonly ?PdfTextLayerWords $textLayer = null,
 	) {
 	}//end __construct()
 
@@ -113,7 +116,7 @@ class ImageRedactionService {
 		$pages = $this->pagesOf(file: $file, mimeType: $mimeType);
 		if ($ocr['chunkId'] === null || $words === []) {
 			// A born-digital PDF has no OCR words, but its embedded images can still be looked at.
-			if ($ocr['anchorChunkId'] === null || $mimeType !== PdfImageBurner::MIME_TYPE || ($pages['images'] ?? []) === []) {
+			if ($ocr['anchorChunkId'] === null || $mimeType !== PdfPageImagesInterface::MIME_TYPE || ($pages['images'] ?? []) === []) {
 				return $this->recordRun(file: $file, detection: ImageDetection::notDetected(reason: self::NO_OCR));
 			}
 
@@ -159,20 +162,32 @@ class ImageRedactionService {
 	 * A finding stored after the OCR words (a detection, or a finding an officer
 	 * added by hand) has no box until it is located, and a scan or image is only
 	 * redacted through boxes. So the anonymise path locates the findings right
-	 * before it reads the decided regions. A file without OCR words has no
-	 * place to locate anything, so it is left as it is. No detector runs and no
-	 * detection run is recorded.
+	 * before it reads the decided regions. A PDF without stored OCR words is
+	 * located on the text layer of its scanned pages (a page that is one image
+	 * drawn over the whole page), so a scan whose OCR layer was read as text is
+	 * burned too. A file with neither has no place to locate anything, so it is
+	 * left as it is. No detector runs and no detection run is recorded.
 	 *
 	 * @param File $file The scan or image.
 	 *
 	 * @return int The number of findings that got a page and box.
 	 *
 	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-every-redaction-path-reaches-the-seam-req-ais-004
+	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-a-scans-ocr-text-layer-places-its-findings-on-the-page-image-req-ais-006
 	 */
 	public function locateTextFindings(File $file): int {
 		$fileId = (int)$file->getId();
+		$words = $this->ocrWordsOf(fileId: $fileId)['words'];
+		if ($words === [] && $this->textLayer !== null && (string)$file->getMimeType() === PdfPageImagesInterface::MIME_TYPE) {
+			// A scan with an OCR text layer was read as text, so no OCR words were stored; its text layer places the words.
+			$words = $this->textLayer->words(bytes: (string)$file->getContent());
+		}
 
-		return count($this->textRegions(fileId: $fileId, words: $this->ocrWordsOf(fileId: $fileId)['words']));
+		if ($words === []) {
+			return 0;
+		}
+
+		return count($this->textRegions(fileId: $fileId, words: $words));
 	}//end locateTextFindings()
 
 	/**
@@ -307,10 +322,17 @@ class ImageRedactionService {
 	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-every-redaction-path-reaches-the-seam-req-ais-004
 	 */
 	public function burnOfficeMedia(string $bytes, string $mimeType, array $regions, string $fileName): string {
-		$media = ($this->media ?? new OfficeMediaBurner(burner: $this->burner));
-
-		return $media->burn(bytes: $bytes, mimeType: $mimeType, regions: $regions, fileName: $fileName);
+		return $this->mediaBurner()->burn(bytes: $bytes, mimeType: $mimeType, regions: $regions, fileName: $fileName);
 	}//end burnOfficeMedia()
+
+	/**
+	 * The media burner: the injected one, else the default over this service's image burner.
+	 *
+	 * @return OfficeMediaBurner
+	 */
+	private function mediaBurner(): OfficeMediaBurner {
+		return ($this->media ?? new OfficeMediaBurner(burner: $this->burner));
+	}//end mediaBurner()
 
 	/**
 	 * Whether a type is a document whose embedded images this seam burns: DOCX, ODT or PDF.
@@ -322,7 +344,7 @@ class ImageRedactionService {
 	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-every-redaction-path-reaches-the-seam-req-ais-004
 	 */
 	public function burnsEmbeddedImages(string $mimeType): bool {
-		return OfficeMediaBurner::handles(mimeType: $mimeType) === true || $mimeType === ImageBurner::PDF_TYPE;
+		return $this->mediaBurner()->handles(mimeType: $mimeType) === true || $mimeType === ImageBurner::PDF_TYPE;
 	}//end burnsEmbeddedImages()
 
 	/**
@@ -349,7 +371,7 @@ class ImageRedactionService {
 			return $this->burner->burnPdfPages(bytes: $bytes, regions: $regions, fileName: $fileName);
 		}
 
-		if (OfficeMediaBurner::handles(mimeType: $mimeType) === false) {
+		if ($this->mediaBurner()->handles(mimeType: $mimeType) === false) {
 			throw new ImageRegionNotBurnableException(fileName: $fileName, reason: sprintf('%s files hold no images this seam burns.', $mimeType));
 		}
 
@@ -439,7 +461,7 @@ class ImageRedactionService {
 			return ['standalone' => (string)$file->getContent()];
 		}
 
-		if ($mimeType !== PdfImageBurner::MIME_TYPE || $this->pdfImages === null) {
+		if ($mimeType !== PdfPageImagesInterface::MIME_TYPE || $this->pdfImages === null) {
 			return ['reason' => sprintf('page images of %s files are not handed to detectors yet', $mimeType)];
 		}
 

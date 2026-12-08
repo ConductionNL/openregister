@@ -51,6 +51,9 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Dto\DeepLinkRegistration;
+use OCA\OpenRegister\Db\MagicMapper\MagicObjectFinderInterface;
+use OCA\OpenRegister\Db\ObjectEntity;
+use OCP\AppFramework\Db\DoesNotExistException;
 
 /**
  * Locks the link an object notification carries.
@@ -113,11 +116,12 @@ class AnnotationNotifierLinkTest extends TestCase {
 	/**
 	 * Build the notifier on a URL generator that answers like a real instance.
 	 *
-	 * @param DeepLinkRegistryService|null $registry The registry, or null for none.
+	 * @param DeepLinkRegistryService|null    $registry The registry, or null for none.
+	 * @param MagicObjectFinderInterface|null $objects  The object reader, or null for none.
 	 *
 	 * @return AnnotationNotifier The notifier.
 	 */
-	private function makeNotifier(?DeepLinkRegistryService $registry): AnnotationNotifier {
+	private function makeNotifier(?DeepLinkRegistryService $registry, ?MagicObjectFinderInterface $objects = null): AnnotationNotifier {
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 		$factory = $this->createMock(IFactory::class);
@@ -132,7 +136,7 @@ class AnnotationNotifierLinkTest extends TestCase {
 				: self::BASE . '/index.php/apps/openregister/route/' . $route
 		);
 
-		return new AnnotationNotifier($factory, new ObjectDeepLinks($urlGenerator, $registry));
+		return new AnnotationNotifier($factory, new ObjectDeepLinks($urlGenerator, $registry, $objects));
 	}//end makeNotifier()
 
 	/**
@@ -271,4 +275,88 @@ class AnnotationNotifierLinkTest extends TestCase {
 
 		$this->assertSame([['Open client', self::BASE . '/apps/pipelinq/clients/c-1']], $this->actionLinks);
 	}//end testADeclaredActionWithARelativeDeepLinkIsMadeAbsolute()
+
+	/**
+	 * A registry where pipelinq's 'client' schema is claimed by planninq with a property route.
+	 *
+	 * @return DeepLinkRegistryService The registry.
+	 */
+	private function makePropertyRouteRegistry(): DeepLinkRegistryService {
+		$registry = $this->makeRegistry();
+		$registry->add(
+			registration: new DeepLinkRegistration(
+				appId: 'planninq',
+				registerSlug: 'pipelinq',
+				schemaSlug: 'client',
+				urlTemplate: '/apps/planninq/projects/{project}?task={uuid}'
+			)
+		);
+		return $registry;
+	}//end makePropertyRouteRegistry()
+
+	/**
+	 * The subject parameters of a notification about object t-1 in register 7, schema 12.
+	 *
+	 * @return array<string, mixed> The parameters.
+	 */
+	private function taskParams(): array {
+		return ['_text' => 'Task assigned', 'registerId' => 7, 'schemaId' => 12, 'objectUuid' => 't-1'];
+	}//end taskParams()
+
+	public function testARouteNamingAPropertyIsFilledFromTheObject(): void {
+		$object = new ObjectEntity();
+		$object->setObject(['project' => 'p-42', 'title' => 'Paint the fence', 'tags' => ['a']]);
+		$objects = $this->createMock(MagicObjectFinderInterface::class);
+		$objects->expects($this->once())->method('findAcrossAllSources')
+			->with('t-1', false, true, true, 7)
+			->willReturn(['object' => $object, 'register' => null, 'schema' => null]);
+
+		$this->makeNotifier($this->makePropertyRouteRegistry(), $objects)->prepare($this->makeNotification($this->taskParams()), 'en');
+
+		$expected = self::BASE . '/apps/planninq/projects/p-42?task=t-1';
+		$this->assertSame($expected, $this->notificationLink);
+		$this->assertSame([['View', $expected]], $this->actionLinks);
+	}//end testARouteNamingAPropertyIsFilledFromTheObject()
+
+	public function testTheSameObjectIsReadOncePerNotifier(): void {
+		$object = new ObjectEntity();
+		$object->setObject(['project' => 'p-42']);
+		$objects = $this->createMock(MagicObjectFinderInterface::class);
+		$objects->expects($this->once())->method('findAcrossAllSources')
+			->willReturn(['object' => $object, 'register' => null, 'schema' => null]);
+
+		$notifier = $this->makeNotifier($this->makePropertyRouteRegistry(), $objects);
+		$notifier->prepare($this->makeNotification($this->taskParams()), 'en');
+		$notifier->prepare($this->makeNotification($this->taskParams()), 'en');
+
+		$this->assertSame(self::BASE . '/apps/planninq/projects/p-42?task=t-1', $this->notificationLink);
+	}//end testTheSameObjectIsReadOncePerNotifier()
+
+	public function testAnUnreadableObjectFallsBackToTheObjectViewNotALiteralPlaceholder(): void {
+		$objects = $this->createMock(MagicObjectFinderInterface::class);
+		$objects->method('findAcrossAllSources')->willThrowException(new DoesNotExistException('gone'));
+
+		$this->makeNotifier($this->makePropertyRouteRegistry(), $objects)->prepare($this->makeNotification($this->taskParams()), 'en');
+
+		$this->assertSame(self::BASE . '/index.php/apps/openregister/objects/7/12/t-1', $this->notificationLink);
+	}//end testAnUnreadableObjectFallsBackToTheObjectViewNotALiteralPlaceholder()
+
+	public function testWithoutAnObjectReaderAPropertyRouteFallsBackToTheObjectView(): void {
+		$this->makeNotifier($this->makePropertyRouteRegistry())->prepare($this->makeNotification($this->taskParams()), 'en');
+
+		$this->assertSame(self::BASE . '/index.php/apps/openregister/objects/7/12/t-1', $this->notificationLink);
+	}//end testWithoutAnObjectReaderAPropertyRouteFallsBackToTheObjectView()
+
+	public function testAUuidOnlyRouteNeverReadsTheObject(): void {
+		$registry = $this->makeRegistry();
+		$registry->add(
+			registration: new DeepLinkRegistration(appId: 'pipelinq', registerSlug: 'pipelinq', schemaSlug: 'client', urlTemplate: '/apps/pipelinq/clients/{uuid}')
+		);
+		$objects = $this->createMock(MagicObjectFinderInterface::class);
+		$objects->expects($this->never())->method('findAcrossAllSources');
+
+		$this->makeNotifier($registry, $objects)->prepare($this->makeNotification($this->taskParams()), 'en');
+
+		$this->assertSame(self::BASE . '/apps/pipelinq/clients/t-1', $this->notificationLink);
+	}//end testAUuidOnlyRouteNeverReadsTheObject()
 }//end class

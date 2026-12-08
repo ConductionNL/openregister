@@ -520,7 +520,11 @@ class FileSettingsHandler implements
 		$fileConfig['batchSize'] = $this->boundedBatchSize(batchSize: $fileConfig['batchSize']);
 		$fileConfig[ArchiveBounds::SETTINGS_KEY] = ArchiveBounds::fromSettings(fileSettings: $fileConfig)->toArray();
 		$fileConfig = self::withCeiling(fileSettings: $fileConfig, source: $fileData);
-		$fileConfig[self::UPLOAD_KEY] = self::submittedUpload(submitted: ($fileData[self::UPLOAD_KEY] ?? null));
+		$fileConfig[self::UPLOAD_KEY] = self::readableUpload(stored: ($stored[self::UPLOAD_KEY] ?? null));
+		if (array_key_exists(self::UPLOAD_KEY, $fileData) === true) {
+			// Only a save that names the upload settings changes them (PATCH semantics, as above).
+			$fileConfig[self::UPLOAD_KEY] = self::submittedUpload(submitted: $fileData[self::UPLOAD_KEY]);
+		}
 		$fileConfig['openAnonymiserUsername'] = trim((string) $fileConfig['openAnonymiserUsername']);
 		$fileConfig[ReviewPolicy::SETTINGS_KEY] = $this->reviewDefault(fileData: $fileData);
 		$fileConfig[self::ANONYMISATION_KEY] = $this->submittedAnonymisation(fileData: $fileData);
@@ -759,7 +763,7 @@ class FileSettingsHandler implements
 	 * @throws PersonRegisterPurposeMissingException   When a persons register is named without a purpose.
 	 *
 	 * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-the-confidence-threshold-is-an-organisation-setting-req-adi-007
-	 * @spec openspec/changes/anonymisation-placeholder-id-scope/specs/entity-relation-grondslagen/spec.md#requirement-a-detection-may-be-masked-in-part-with-the-form-set-per-entity-type-req-pis-010
+	 * @spec openspec/specs/entity-relation-grondslagen/spec.md#requirement-a-detection-may-be-masked-in-part-with-the-form-set-per-entity-type-req-pis-010
 	 */
 	private function submittedAnonymisation(array $fileData): array {
 		$submitted = ($fileData[self::ANONYMISATION_KEY] ?? null);
@@ -814,7 +818,7 @@ class FileSettingsHandler implements
 	 *
 	 * @return array<string, array{form: string, n?: int}> Entity type to form; empty when none is set.
 	 *
-	 * @spec openspec/changes/anonymisation-placeholder-id-scope/specs/entity-relation-grondslagen/spec.md#requirement-a-detection-may-be-masked-in-part-with-the-form-set-per-entity-type-req-pis-010
+	 * @spec openspec/specs/entity-relation-grondslagen/spec.md#requirement-a-detection-may-be-masked-in-part-with-the-form-set-per-entity-type-req-pis-010
 	 */
 	public function maskForms(): array {
 		$settings = json_decode($this->appConfig->getValueString(AppIdentity::APP_ID, 'fileManagement', ''), true);

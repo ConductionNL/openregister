@@ -35,6 +35,8 @@ use Symfony\Component\Console\Tester\CommandTester;
  *
  * @covers \OCA\OpenRegister\Command\FederationShareRightsCommand
  * @uses   \OCA\OpenRegister\Db\FederatedShare
+ * @uses \OCA\OpenRegister\Db\HydrationKey
+ * @uses \OCA\OpenRegister\Service\Federation\ShareCreatorCheck
  */
 class FederationShareRightsCommandTest extends TestCase {
 

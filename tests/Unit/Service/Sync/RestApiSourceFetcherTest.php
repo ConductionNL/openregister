@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Sync;
+namespace OCA\OpenRegister\Tests\Unit\Service\Sync;
 
 use GuzzleHttp\Client;
 use GuzzleHttp\Psr7\Response;

@@ -99,7 +99,7 @@ import { translate as t } from '@nextcloud/l10n'
 			<div class="groups-table">
 				<div class="groups-row">
 					<div class="group-label">
-						<strong>{{ t('openregister', 'Default User Tenant') }}</strong>
+						<strong>{{ t('openregister', 'Default user tenant') }}</strong>
 						<p class="user-type-description">
 							{{ t('openregister', 'The tenant assigned to users who are not part of any specific organization') }}
 						</p>
@@ -108,14 +108,14 @@ import { translate as t } from '@nextcloud/l10n'
 						<NcSelect
 							v-model="multitenancyOptions.defaultUserTenant"
 							:options="tenantOptions"
-							:inputLabel="t('openregister', 'Default User Tenant')"
+							:inputLabel="t('openregister', 'Default user tenant')"
 							:disabled="loading || saving" />
 					</div>
 				</div>
 
 				<div class="groups-row">
 					<div class="group-label">
-						<strong>{{ t('openregister', 'Default Object Tenant') }}</strong>
+						<strong>{{ t('openregister', 'Default object tenant') }}</strong>
 						<p class="user-type-description">
 							{{ t('openregister', 'The tenant assigned to objects when no specific organization is specified') }}
 						</p>
@@ -124,7 +124,7 @@ import { translate as t } from '@nextcloud/l10n'
 						<NcSelect
 							v-model="multitenancyOptions.defaultObjectTenant"
 							:options="tenantOptions"
-							:inputLabel="t('openregister', 'Default Object Tenant')"
+							:inputLabel="t('openregister', 'Default object tenant')"
 							:disabled="loading || saving" />
 					</div>
 				</div>

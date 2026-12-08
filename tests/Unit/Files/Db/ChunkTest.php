@@ -1,6 +1,6 @@
 <?php
 
-namespace Unit\Files\Db;
+namespace OCA\OpenRegister\Tests\Unit\Files\Db;
 
 use DateTime;
 use OCA\OpenRegister\Files\Db\Chunk;

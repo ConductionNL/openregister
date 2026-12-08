@@ -1,6 +1,6 @@
 <?php
 
-namespace Unit\Service;
+namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use Jose\Component\Core\AlgorithmManager;
 use Jose\Component\Core\JWK;

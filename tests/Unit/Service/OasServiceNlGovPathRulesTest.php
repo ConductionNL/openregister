@@ -31,6 +31,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Service\Oas\NlGovRuleCatalogue
  * @uses   \OCA\OpenRegister\Service\Oas\OasIssue
  * @uses   \OCA\OpenRegister\Service\Oas\OasValidationReport
+ * @uses \OCA\OpenRegister\Service\Oas\NlGovFindings
  */
 class OasServiceNlGovPathRulesTest extends TestCase {
 

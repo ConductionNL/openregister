@@ -20,7 +20,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\GraphQL;
+namespace OCA\OpenRegister\Tests\Unit\Service\GraphQL;
 
 use DateTime;
 use GraphQL\Deferred;
@@ -63,6 +63,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
  * @uses   \OCA\OpenRegister\Service\Object\PermissionCheckOptions
  * @uses   \OCA\OpenRegister\Service\Object\ReadScope
+ * @uses \OCA\OpenRegister\Service\GraphQL\ListAggregations
  */
 class GraphQLResolverRelationsTest extends TestCase {
 

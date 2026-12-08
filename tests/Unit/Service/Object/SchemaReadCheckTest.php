@@ -19,6 +19,8 @@ use PHPUnit\Framework\TestCase;
  * SchemaReadCheck answers the Kernel schema read port with the permission check's read verdict.
  *
  * @covers \OCA\OpenRegister\Service\Object\SchemaReadCheck
+ * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
+ * @uses   \OCA\OpenRegister\Db\Schema
  */
 class SchemaReadCheckTest extends TestCase {
 

@@ -42,6 +42,11 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Service\ConfigLookup
  * @covers \OCA\OpenRegister\Service\LinkedEntityLookup
  * @covers \OCA\OpenRegister\Service\SchemaImport\MergeInstruction
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Db\TranslationSlot
+ * @uses \OCA\OpenRegister\Service\ObjectTranslationRequest
+ * @uses \OCA\OpenRegister\Service\Resolver\Exception\ResolverConfigKey
+ * @uses \OCA\OpenRegister\Service\Translation\LanguagePair
  */
 final class RangeTargetAndLookupObjectsTest extends TestCase {
 

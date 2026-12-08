@@ -31,7 +31,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service;
+namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\ProcessingLogEntry;
@@ -60,6 +60,7 @@ use OCA\OpenRegister\Db\MagicMapperInterface;
  * @uses \OCA\OpenRegister\Db\SchemaCatalog
  * @uses \OCA\OpenRegister\Service\ProcessingRead
  * @uses \OCA\OpenRegister\Service\ReadCaptureRun
+ * @uses \OCA\OpenRegister\Service\Gdpr\ProcessingAnnotationReader
  */
 class ProcessingLogServiceTest extends TestCase {
 

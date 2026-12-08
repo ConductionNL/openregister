@@ -95,6 +95,8 @@ class ShapelessActionAuthService {
  *
  * @uses \OCA\OpenRegister\AppHost\Service\StoreDescriptor
  * @uses \OCA\OpenRegister\AppHost\Store\StoreActionCheck
+ * @uses \OCA\OpenRegister\AppHost\Service\StoreListing
+ * @uses \OCA\OpenRegister\AppHost\Service\StoreSharing
  */
 class StoreActionAuthorizerTest extends TestCase {
 	/**

@@ -38,6 +38,9 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Kernel\Contracts\CapacityPolicy
  * @uses   \OCA\OpenRegister\Service\Anonymisation\OfficialsSource
  * @uses   \OCA\OpenRegister\Service\Settings\EntityPatternSetSetting
+ * @uses \OCA\OpenRegister\Service\Anonymisation\PersonRegisterSource
+ * @uses \OCA\OpenRegister\Service\Settings\AnonymisationSettingsNormaliser
+ * @uses \OCA\OpenRegister\Files\Service\TextExtraction\ExtractionCeiling
  */
 class MaskFormSettingTest extends TestCase {
 

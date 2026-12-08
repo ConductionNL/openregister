@@ -31,6 +31,8 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Db\Schema\AuthorizationControlKeys
+ * @uses \OCA\OpenRegister\Db\Schema\AuthorizationEntry
+ * @uses \OCA\OpenRegister\Service\Rbac\UndecidablePosture
  */
 class AuthorizationControlKeysTest extends TestCase {
 

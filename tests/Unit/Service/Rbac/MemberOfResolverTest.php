@@ -35,6 +35,7 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
+use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 
 /**
@@ -435,6 +436,33 @@ class MemberOfResolverTest extends TestCase {
 
 		$this->assertSame(MemberOfResolver::ROW_LIMIT, $this->searches[0]['query']['_limit']);
 	}//end testTheReadIsCapped()
+
+	/**
+	 * A read that fills the cap says the set may be truncated, and still gives the values it read.
+	 *
+	 * @return void
+	 */
+	public function testAReadThatFillsTheCapSaysTheSetIsTruncated(): void {
+		$rows = [];
+		for ($index = 0; $index < MemberOfResolver::ROW_LIMIT; $index++) {
+			$rows[] = $this->row(['userId' => 'anna', 'administrationId' => 'adm-' . ($index % 3)]);
+		}
+
+		$this->searchAnswers($rows);
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with(
+			'[MemberOfResolver] The caller has more membership rows than are read; the set is truncated',
+			['schema' => 'administration-membership', 'limit' => MemberOfResolver::ROW_LIMIT]
+		);
+		$resolver = new MemberOfResolver(
+			lookup: new SchemaRegisterLookup(schemas: $this->schemas, registers: $this->registers),
+			container: $this->containerGiving($this->objects),
+			operators: new OperatorEvaluator(new NullLogger()),
+			logger: $logger
+		);
+
+		$this->assertSame(['adm-0', 'adm-1', 'adm-2'], $resolver->valuesFor(operand: self::OPERAND, userId: 'anna'));
+	}//end testAReadThatFillsTheCapSaysTheSetIsTruncated()
 
 	/**
 	 * A container that hands out the given MagicMapper, as the real one does on first read.

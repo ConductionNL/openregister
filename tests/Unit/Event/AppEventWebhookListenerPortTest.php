@@ -32,6 +32,8 @@ use PHPUnit\Framework\TestCase;
  * Processes registrar binds the port to it, and only it.
  *
  * @covers \OCA\OpenRegister\Listener\Registrar\FlowsListenerRegistrar
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
+ * @uses \OCA\OpenRegister\ContextChat\ContextChatRegistrar
  */
 final class AppEventWebhookListenerPortTest extends TestCase {
 

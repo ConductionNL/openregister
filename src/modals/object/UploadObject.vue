@@ -25,7 +25,7 @@ import {
 				<template #icon>
 					<ArrowLeft :size="20" />
 				</template>
-				{{ t('openregister', 'Back to Register') }}
+				{{ t('openregister', 'Back to register') }}
 			</NcButton>
 			<NcButton
 				v-if="registers.value?.id && schemas.value?.id"
@@ -34,9 +34,9 @@ import {
 				<template #icon>
 					<ArrowLeft :size="20" />
 				</template>
-				{{ t('openregister', 'Back to Schema') }}
+				{{ t('openregister', 'Back to schema') }}
 			</NcButton>
-			<CloseCancelButton :label="success ? 'Close' : 'Cancel'" @click="closeModal" />
+			<CloseCancelButton :success="success" @click="closeModal" />
 			<NcButton
 				v-if="success === null"
 				:disabled="
@@ -58,11 +58,11 @@ import {
 		<div v-if="!success" class="formContainer">
 			<div v-if="registers?.value?.id && success === null">
 				<b>{{ t('openregister', 'Register:') }}</b> {{ registers.value.label }}
-				<NcButton @click="registers.value = null"> {{ t('openregister', 'Edit Register') }} </NcButton>
+				<NcButton @click="registers.value = null"> {{ t('openregister', 'Edit register') }} </NcButton>
 			</div>
 			<div v-if="schemas.value?.id && success === null">
 				<b>{{ t('openregister', 'Schema:') }}</b> {{ schemas.value.label }}
-				<NcButton @click="schemas.value = null"> {{ t('openregister', 'Edit Schema') }} </NcButton>
+				<NcButton @click="schemas.value = null"> {{ t('openregister', 'Edit schema') }} </NcButton>
 			</div>
 
 			<!-- STAGE 1 -->
@@ -330,7 +330,7 @@ export default {
 		showUploadFailure(error) {
 			this.success = false
 			this.error =
-				error.message || 'An error occurred while uploading the object'
+				error.message || t('openregister', 'An error occurred while uploading the object')
 		},
 
 		/**

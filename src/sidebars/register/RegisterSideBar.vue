@@ -14,7 +14,7 @@ import {
 		v-model="activeTab"
 		:name="register.title"
 		:subtitle="register.description"
-		subname="Register Details"
+		:subname="t('openregister', 'Register details')"
 		:open="navigationStore.sidebarState.register"
 		@update:open="
 			(e) => {
@@ -26,25 +26,25 @@ import {
 				<template #icon>
 					<Pencil :size="20" />
 				</template>
-				{{ t('openregister', 'Edit Register') }}
+				{{ t('openregister', 'Edit register') }}
 			</NcActionButton>
 			<NcActionButton @click="calculateSizes">
 				<template #icon>
 					<Calculator :size="20" />
 				</template>
-				{{ t('openregister', 'Calculate Sizes') }}
+				{{ t('openregister', 'Calculate sizes') }}
 			</NcActionButton>
 			<NcActionButton @click="downloadOas">
 				<template #icon>
 					<Download :size="20" />
 				</template>
-				{{ t('openregister', 'Download API Spec') }}
+				{{ t('openregister', 'Download API spec') }}
 			</NcActionButton>
 			<NcActionButton @click="viewOasDoc">
 				<template #icon>
 					<ApiIcon :size="20" />
 				</template>
-				{{ t('openregister', 'View API Docs') }}
+				{{ t('openregister', 'View API docs') }}
 			</NcActionButton>
 		</template>
 
@@ -137,7 +137,7 @@ import {
 						icon="icon-folder">
 						<template #action>
 							<NcButton @click="showEditDialog = true">
-								{{ t('openregister', 'Add Schema') }}
+								{{ t('openregister', 'Add schema') }}
 							</NcButton>
 						</template>
 					</NcEmptyContent>
@@ -159,17 +159,17 @@ import {
 									<template #icon>
 										<Pencil :size="20" />
 									</template>
-									{{ t('openregister', 'Edit Schema') }}
+									{{ t('openregister', 'Edit schema') }}
 								</NcActionButton>
 							</NcActions>
 						</template>
 						<CnKpiGrid :columns="2">
 							<CnStatsBlock
-								:title="t('openregister', 'Total Objects')"
+								:title="t('openregister', 'Total objects')"
 								:count="schema.stats?.objects?.total || 0"
 								showZeroCount />
 							<CnStatsBlock
-								:title="t('openregister', 'Total Size')"
+								:title="t('openregister', 'Total size')"
 								:count="0"
 								showZeroCount
 								:breakdown="

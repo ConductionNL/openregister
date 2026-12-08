@@ -705,7 +705,7 @@ class TimeTrackerLinkService implements TimeTrackerLinkServiceInterface {
 	 *
 	 * @spec openspec/specs/integration-time-tracker/spec.md
 	 */
-	public function reconcileAllLinks(?string $objectUuid = null, bool $dryRun = false): array {
+	public function reconcileAllLinks(?string $objectUuid, bool $dryRun): array {
 		if ($this->isTimeManagerAvailable() === false) {
 			return self::RECONCILE_STATS;
 		}

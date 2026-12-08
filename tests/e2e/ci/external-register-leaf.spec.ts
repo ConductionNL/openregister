@@ -11,9 +11,13 @@
  * schema's config is restored afterwards. Needs integriq installed (the
  * router reads sources from its register); skipped otherwise.
  *
- * The widget half (a case page that places the `external-register` leaf) has
- * no host yet: no app's manifest places the leaf, so there is nothing to open
- * in a browser. The card's states are covered by its vitest.
+ * The widget half runs on the reference app petstore (coordinator decision
+ * 6 Dec 2026: leaf surfaces are verified on petstore): its order page places
+ * the `external-register` leaf keyed by the order's `deliveryAddressId`. An
+ * order with that BAG key shows the stub's address in the card, with when and
+ * from which source it was fetched; an order without one shows no card.
+ * Skipped without petstore's placement. The card's other states are covered
+ * by its jest specs.
  *
  * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md
  */
@@ -21,6 +25,7 @@ import type { APIRequestContext } from '@playwright/test'
 import type { Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
 
+import { seedFirstVisitOverlaysSeen } from '@conduction/nextcloud-vue/testing/playwright'
 import { expect, request as pwRequest, test } from '@playwright/test'
 import { createServer } from 'node:http'
 import { resolveBaseUrl } from '../base-url.ts'
@@ -38,6 +43,9 @@ let schemaId = ''
 let originalConfiguration: Record<string, unknown> | null = null
 let sourceId = ''
 let integriqInstalled = false
+let orderPagePlaced = false
+const orders: string[] = []
+const RUN = `${Date.now()}`.slice(-6)
 
 test.describe('external register leaf', () => {
 	test.beforeAll(async () => {
@@ -95,9 +103,17 @@ test.describe('external register leaf', () => {
 			data: { configuration: { ...bag.configuration, 'x-openregister-object-source': objectSource } },
 		})
 		expect(patched.ok(), await patched.text()).toBeTruthy()
+
+		const manifest = await api.get(`${API}/manifest/petstore`)
+		const pages = manifest.ok() ? ((await manifest.json()).pages ?? []) : []
+		orderPagePlaced = pages.some((page: { id?: string, config?: { widgets?: Array<{ integrationId?: string }> } }) =>
+			page.id === 'OrderDetail' && (page.config?.widgets ?? []).some((widget) => widget.integrationId === 'external-register'))
 	})
 
 	test.afterAll(async () => {
+		for (const id of orders) {
+			await api.delete(`${API}/objects/petstore/order/${id}`).catch(() => undefined)
+		}
 		if (schemaId !== '' && originalConfiguration !== null) {
 			await api.patch(`${API}/schemas/${schemaId}`, { data: { configuration: originalConfiguration } }).catch(() => undefined)
 		}
@@ -121,6 +137,60 @@ test.describe('external register leaf', () => {
 		expect(body.record).toMatchObject({ nummeraanduidingIdentificatie: KEY, postcode: '1234AB', woonplaatsNaam: 'Zuiddrecht' })
 		expect(typeof body.fetchedAt).toBe('string')
 		expect(stubHits, 'the stub BAG source was called').toBeGreaterThan(0)
+	})
+
+	test('the order page shows the delivery address from the source', async ({ browser }) => {
+		test.skip(!integriqInstalled, 'integriq is not installed in this instance; sources live in its register')
+		test.skip(!orderPagePlaced, 'petstore does not place the external-register leaf on its order page')
+		test.setTimeout(120_000)
+
+		const create = async (data: Record<string, unknown>): Promise<string> => {
+			const response = await api.post(`${API}/objects/petstore/order`, { data: { administrationId: `ER ${RUN}`, ...data } })
+			expect(response.ok(), await response.text()).toBeTruthy()
+			const id = (await response.json()).id
+			orders.push(id)
+			return id
+		}
+		const withAddress = await create({ orderNumber: `ER-${RUN}-1`, deliveryAddressId: KEY })
+		const withoutAddress = await create({ orderNumber: `ER-${RUN}-2` })
+
+		const context = await browser.newContext({
+			baseURL: BASE,
+			storageState: { cookies: [], origins: [] },
+			viewport: { width: 1440, height: 900 },
+		})
+		await seedFirstVisitOverlaysSeen(context, ['petstore', 'openregister'])
+		const page = await context.newPage()
+		await page.goto('/index.php/login')
+		// A session may already be open (the overlay seed signs in on some
+		// instances); log in only when the form is shown.
+		if (await page.locator('#user').isVisible({ timeout: 5_000 }).catch(() => false)) {
+			await page.fill('#user', ADMIN)
+			await page.fill('#password', ADMIN_PASS)
+			await page.click('button[type=submit]')
+			await page.waitForURL((url) => !url.pathname.includes('/login'))
+		}
+
+		const hits = stubHits
+		await page.goto(`/index.php/apps/petstore/orders/${withAddress}`)
+		const card = page.getByTestId('external-register-card')
+		await expect(card).toBeVisible({ timeout: 30_000 })
+		const fields = card.getByTestId('external-register-fields')
+		await expect(fields).toContainText('Stationsplein')
+		await expect(fields).toContainText('1234AB')
+		await expect(fields).toContainText('Zuiddrecht')
+		await expect(card.getByTestId('external-register-message')).toHaveCount(0)
+		await expect(card.getByTestId('external-register-fetched')).toContainText(sourceId)
+
+		const refreshed = page.waitForResponse((r) => r.url().includes(`/external-register/external-registers/bag-adres/${KEY}`) && r.url().includes('refresh=1'))
+		await card.getByTestId('external-register-refresh').click()
+		expect((await refreshed).status()).toBe(200)
+		expect(stubHits, 'refresh reads the source again').toBeGreaterThan(hits)
+
+		await page.goto(`/index.php/apps/petstore/orders/${withoutAddress}`)
+		await expect(page.getByText(`ER-${RUN}-2`).first()).toBeVisible({ timeout: 30_000 })
+		await expect(page.getByTestId('external-register-card'), 'an order without a BAG key shows no card').toHaveCount(0)
+		await context.close()
 	})
 
 	test('a source that stops answering is an outage, not an empty register', async () => {

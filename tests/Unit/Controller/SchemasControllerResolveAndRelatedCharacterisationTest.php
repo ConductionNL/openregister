@@ -25,7 +25,7 @@ declare(strict_types=1);
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\SchemasController;
 use OCA\OpenRegister\Controller\Support\SchemasControllerServices;

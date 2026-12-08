@@ -8,37 +8,120 @@
  * widget and a tab that show one record of a basisregistratie next to the
  * object that names it. The library's `CnExternalRegisterCard` is used when it
  * ships one; until then OpenRegister's own `ExternalRegisterCard` serves both
- * surfaces. Idempotent like the bookmarks registration.
+ * surfaces as a mount-mode leaf (ADR-066), so it renders on another app's
+ * page too. Idempotent like the bookmarks registration.
  *
  * @see ADR-019 — Pluggable Integration Registry
  * @spec openspec/changes/external-register-view-leaf/tasks.md#2-leaf
  */
 import { lazyComponent } from '@conduction/nextcloud-vue/dist/esm/utils/lazyComponent.js'
 import { t } from '@nextcloud/l10n'
+import { createApp } from 'vue'
 
 // The card loads on its first render, like the library's own integration
 // cards: this module is part of the script Nextcloud loads on every page, and
 // a static import put the card's whole tree (NcButton, vue-router and Vue's
 // devtools layer among it) in front of every page.
-const ExternalRegisterCard = lazyComponent(() => import(/* webpackChunkName: "external-register-card" */ './ExternalRegisterCard.vue'), 'ExternalRegisterCard')
+const loadCard = () => import(/* webpackChunkName: "external-register-card" */ './ExternalRegisterCard.vue')
+const ExternalRegisterCard = lazyComponent(loadCard, 'ExternalRegisterCard')
+
+/**
+ * The card's own app per host element: the app once mounted, or a pending
+ * token while the card's chunk loads (an unmount before it lands wins).
+ *
+ * @type {WeakMap<Element, object>}
+ */
+const mounted = new WeakMap()
+
+/**
+ * The props the card takes from what the host hands a mount-mode leaf. The
+ * host draws the card and its title (`chrome: 'card'`), so the card does not.
+ *
+ * @param {object} props The host's mount props.
+ * @return {object} The card's props.
+ */
+export function externalRegisterCardProps(props = {}) {
+	const own = {
+		schema: String(props.schema ?? ''),
+		keyValue: props.keyValue ?? '',
+		display: Array.isArray(props.display) ? props.display : [],
+		chromeless: true,
+	}
+	if (typeof props.register === 'string' && props.register !== '') {
+		own.register = props.register
+	}
+	return own
+}
+
+/**
+ * Mount the card as its own Vue app on the host's element.
+ *
+ * A component handed across bundles renders under the host app's Vue, where
+ * this card's own components (NcButton, NcLoadingIcon) do not resolve and the
+ * widget stays empty: another app's page (petstore's order page) showed a
+ * blank cell. The element is the hand-off (ADR-066), so the card renders in
+ * any app's page.
+ *
+ * @spec openspec/changes/external-register-view-leaf/tasks.md#3-tests
+ * @param {Element} el The host's element.
+ * @param {object} props The host's mount props.
+ * @return {Promise<void>} Settles once the card is mounted (or dropped).
+ */
+export async function mountExternalRegisterCard(el, props) {
+	const token = {}
+	mounted.set(el, token)
+	const module = await loadCard()
+	if (mounted.get(el) !== token) {
+		return
+	}
+	const app = createApp(module.default ?? module, externalRegisterCardProps(props))
+	app.mount(el)
+	mounted.set(el, app)
+}
+
+/**
+ * Unmount the card's app from the host's element.
+ *
+ * @spec openspec/changes/external-register-view-leaf/tasks.md#3-tests
+ * @param {Element} el The host's element.
+ * @return {void}
+ */
+export function unmountExternalRegisterCard(el) {
+	const app = mounted.get(el)
+	mounted.delete(el)
+	if (app && typeof app.unmount === 'function') {
+		app.unmount()
+	}
+}
 
 /**
  * The descriptor.
  *
+ * @spec openspec/changes/external-register-view-leaf/tasks.md#3-tests
  * @param {object} library The @conduction/nextcloud-vue exports.
  * @param {object} [library.CnExternalRegisterCard] The library card, when it ships one.
  * @return {object} The descriptor.
  */
 export function externalRegisterDescriptor({ CnExternalRegisterCard } = {}) {
-	const card = CnExternalRegisterCard ?? ExternalRegisterCard
-	return {
+	const descriptor = {
 		id: 'external-register',
 		label: t('openregister', 'External register'),
 		icon: 'DatabaseOutline',
 		group: 'data',
-		tab: card,
-		widget: card,
+		tab: CnExternalRegisterCard ?? ExternalRegisterCard,
+		widget: CnExternalRegisterCard ?? ExternalRegisterCard,
 		defaultSize: { w: 4, h: 3 },
+	}
+	if (CnExternalRegisterCard) {
+		// The library's card resolves in every app's own bundle.
+		return descriptor
+	}
+	return {
+		...descriptor,
+		renderMode: 'mount',
+		chrome: 'card',
+		mount: mountExternalRegisterCard,
+		unmount: unmountExternalRegisterCard,
 	}
 }
 

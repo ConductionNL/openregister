@@ -162,8 +162,8 @@ class BaseImportRun {
 		string $filePath,
 		array $overrides,
 		?string $policy,
-		bool $trial=false,
-		bool $views=false
+		bool $trial,
+		bool $views
 	): array {
 		$plan   = $this->planner->plan(format: $format, filePath: $filePath);
 		$tables = $plan['tables'];
@@ -564,7 +564,7 @@ class BaseImportRun {
 	 * @return array<string, mixed> The outcome, with the files when the table has attachments.
 	 */
 	private function withFiles(array $outcome, ?BaseTable $source, array $uuids, string $path): array {
-		if ($this->files === null || $source === null || BaseImportFiles::declared(table: $source)['count'] === 0) {
+		if ($this->files === null || $source === null || BaseAttachments::declaredIn(table: $source)['count'] === 0) {
 			return $outcome;
 		}
 

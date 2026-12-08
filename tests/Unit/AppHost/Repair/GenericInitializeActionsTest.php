@@ -284,4 +284,15 @@ class GenericInitializeActionsTest extends TestCase {
 
 	}//end testAnExistingCustomisedMatrixGainsWebhookOwnForAdministratorsOnly()
 
+	/**
+	 * The repair step names the app whose matrix it initialises.
+	 *
+	 * @return void
+	 */
+	public function testTheStepIsNamedAfterItsApp(): void {
+		$this->assertSame(
+			'Initialize openregister action-authorization matrix (ADR-023)',
+			$this->repair(actionAuth: $this->actionAuth(), appPath: '/nonexistent')->getName()
+		);
+	}//end testTheStepIsNamedAfterItsApp()
 }//end class

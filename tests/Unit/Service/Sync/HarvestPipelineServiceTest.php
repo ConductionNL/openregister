@@ -21,7 +21,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Sync;
+namespace OCA\OpenRegister\Tests\Unit\Service\Sync;
 
 use OCA\OpenRegister\Db\MappingMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -38,6 +38,7 @@ use OCA\OpenRegister\Service\Sync\HarvestHttpClient;
 use OCA\OpenRegister\Service\Sync\HarvestImportServices;
 use OCA\OpenRegister\Service\Sync\IBatchSourceFetcher;
 use OCA\OpenRegister\Service\Sync\HarvestPipelineService;
+use OCA\OpenRegister\Service\Sync\HarvestSourceRules;
 use OCA\OpenRegister\Service\Sync\HarvestRun;
 use OCA\OpenRegister\Service\Sync\SourceFetcherInterface;
 use OCA\OpenRegister\Service\Sync\SyncConflictResolver;
@@ -72,6 +73,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses \OCA\OpenRegister\Service\Sync\HarvestBatch
  * @uses \OCA\OpenRegister\Service\Sync\HarvestHttpClient
  * @uses \OCA\OpenRegister\Service\Http\OutboundUrlGuard
+ * @uses \OCA\OpenRegister\Service\Dmn\DecisionTableEvaluator
+ * @uses \OCA\OpenRegister\Service\Sync\HarvestTombstonePass
  */
 class HarvestPipelineServiceTest extends TestCase {
 
@@ -449,11 +452,11 @@ class HarvestPipelineServiceTest extends TestCase {
 
 	public function testMaxItemsPerRunDefaultsAndIsBounded(): void {
 		$source = $this->makeSource();
-		$this->assertSame(1000, HarvestPipelineService::maxItemsPerRun($source));
+		$this->assertSame(1000, HarvestSourceRules::maxItemsPerRun($source));
 		$source->setMaxItemsPerRun(50000);
-		$this->assertSame(10000, HarvestPipelineService::maxItemsPerRun($source));
+		$this->assertSame(10000, HarvestSourceRules::maxItemsPerRun($source));
 		$source->setMaxItemsPerRun(0);
-		$this->assertSame(1, HarvestPipelineService::maxItemsPerRun($source));
+		$this->assertSame(1, HarvestSourceRules::maxItemsPerRun($source));
 	}
 
 	public function testAnIdNamedInErrorsIsSeenAndTheRunStaysComplete(): void {
@@ -583,6 +586,108 @@ class HarvestPipelineServiceTest extends TestCase {
 		$this->expectExceptionMessage('needs the harvest HTTP client');
 		$this->pipeline->run(new HarvestRun($this->makeSource(), $fetcher, 'exec-b7'));
 	}
+
+	/**
+	 * A tracked record with the same content hash and a sticky status.
+	 *
+	 * @param string $status The status the last run left.
+	 * @param string $hash   The content hash the last run saw.
+	 *
+	 * @return SyncRecord The tracked record.
+	 */
+	private function trackedWith(string $status, string $hash): SyncRecord {
+		$previous = new SyncRecord();
+		$previous->setId(99);
+		$previous->setExternalId('a');
+		$previous->setObjectUuid('existing-uuid');
+		$previous->setContentHash($hash);
+		$previous->setStatus($status);
+		$previous->setConflictReason('local-edited');
+
+		return $previous;
+	}//end trackedWith()
+
+	public function testAConflictStaysAConflictUntilTheUpstreamContentChanges(): void {
+		$payload = ['title' => 'Same'];
+		$this->syncRecordMapper->method('findByExternalId')->willReturn(
+			$this->trackedWith(SyncRecordStatus::CONFLICT, $this->pipeline->contentHash($payload))
+		);
+		$this->objectService->expects($this->never())->method('saveObject');
+		$this->objectService->expects($this->never())->method('find');
+
+		$summary = $this->pipeline->run(new HarvestRun($this->makeSource(), $this->fakeFetcher(['a'], ['a' => $payload]), 'exec-r1'));
+
+		$this->assertSame(1, $summary['conflicts']);
+		$this->assertSame(0, $summary['unchanged'], 'an unresolved conflict is not reported as unchanged');
+	}//end testAConflictStaysAConflictUntilTheUpstreamContentChanges()
+
+	public function testARejectedRecordStaysRejectedUntilTheUpstreamContentChanges(): void {
+		$payload = ['title' => 'Same'];
+		$this->syncRecordMapper->method('findByExternalId')->willReturn(
+			$this->trackedWith(SyncRecordStatus::REJECTED, $this->pipeline->contentHash($payload))
+		);
+		$this->objectService->expects($this->never())->method('saveObject');
+
+		$summary = $this->pipeline->run(new HarvestRun($this->makeSource(), $this->fakeFetcher(['a'], ['a' => $payload]), 'exec-r2'));
+
+		$this->assertSame(1, $summary['rejected']);
+		$this->assertSame(0, $summary['unchanged']);
+	}//end testARejectedRecordStaysRejectedUntilTheUpstreamContentChanges()
+
+	public function testANewItemWhoseIdALocalObjectAlreadyHoldsIsWrittenToThatObject(): void {
+		$source = $this->makeSource();
+		$source->setTargetRegister('7');
+		$source->setIdentityProperty('kvkNummer');
+
+		$query = null;
+		$this->objectService->method('searchObjects')->willReturnCallback(
+			static function (array $q) use (&$query): array {
+				$query = $q;
+				return [['@self' => ['id' => 'claimed-uuid'], 'kvkNummer' => 'a']];
+			}
+		);
+		$local = new ObjectEntity();
+		$local->setUuid('claimed-uuid');
+		$local->setObject(['title' => 'Local']);
+		$this->objectService->method('find')->willReturn($local);
+
+		$savedTo = [];
+		$this->objectService->method('saveObject')->willReturnCallback(
+			static function (array|ObjectEntity $object, ObjectSaveOptions $options = new ObjectSaveOptions()) use (&$savedTo): ObjectEntity {
+				$savedTo[] = $options->uuid;
+				$entity = new ObjectEntity();
+				$entity->setUuid((string)($options->uuid ?? 'new-uuid'));
+				return $entity;
+			}
+		);
+
+		$this->pipeline->run(new HarvestRun($source, $this->fakeFetcher(['a'], ['a' => ['title' => 'From source']]), 'exec-c1'));
+
+		$this->assertSame(['claimed-uuid'], $savedTo, 'no duplicate is created next to the object that already holds the id');
+		$this->assertSame(['register' => 7, 'schema' => 'schema'], $query['@self'], 'a numeric register is searched by id');
+		$this->assertSame('a', $query['kvkNummer']);
+	}//end testANewItemWhoseIdALocalObjectAlreadyHoldsIsWrittenToThatObject()
+
+	public function testANewItemNoLocalObjectHoldsIsCreated(): void {
+		$source = $this->makeSource();
+		$source->setIdentityProperty('kvkNummer');
+		$this->objectService->method('searchObjects')->willReturn([]);
+
+		$savedTo = [];
+		$this->objectService->method('saveObject')->willReturnCallback(
+			static function (array|ObjectEntity $object, ObjectSaveOptions $options = new ObjectSaveOptions()) use (&$savedTo): ObjectEntity {
+				$savedTo[] = $options->uuid;
+				$entity = new ObjectEntity();
+				$entity->setUuid('new-uuid');
+				return $entity;
+			}
+		);
+
+		$summary = $this->pipeline->run(new HarvestRun($source, $this->fakeFetcher(['a'], ['a' => ['title' => 'From source']]), 'exec-c2'));
+
+		$this->assertSame([null], $savedTo);
+		$this->assertSame(1, $summary['created']);
+	}//end testANewItemNoLocalObjectHoldsIsCreated()
 
 	public function testAWriteSetsLastAppliedAt(): void {
 		$fetcher = $this->fakeFetcher(['a'], ['a' => ['title' => 'A']]);

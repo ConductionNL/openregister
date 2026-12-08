@@ -102,8 +102,8 @@ class ReportDateDifference {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
 	 */
 	public static function difference(array $row, string $later, string $earlier): ?float {
-		$to = self::moment(value: ReportRowReader::valueOf(row: $row, field: $later));
-		$from = self::moment(value: ReportRowReader::valueOf(row: $row, field: $earlier));
+		$to = self::moment(value: ReportRowFields::valueOf(row: $row, field: $later));
+		$from = self::moment(value: ReportRowFields::valueOf(row: $row, field: $earlier));
 		if ($to === null || $from === null) {
 			return null;
 		}

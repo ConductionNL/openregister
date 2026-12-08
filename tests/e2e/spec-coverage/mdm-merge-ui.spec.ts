@@ -239,7 +239,7 @@ test.describe('mdm-merge-ui — Merge Operations view', () => {
 		await expect(groupToggle).toBeVisible({ timeout: 10_000 })
 		await groupToggle.click().catch(() => {})
 		await expect(
-			nav.getByText('Merge Operations', { exact: true }).first(),
+			nav.getByText('Merge operations', { exact: true }).first(),
 		).toBeVisible({ timeout: 10_000 })
 
 		// Navigable: the hash route renders the dedicated audit view. (Deep-link

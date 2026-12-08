@@ -65,7 +65,7 @@ class RecordFileReader {
 	 *
 	 * @spec openspec/specs/widget-record-import/spec.md
 	 */
-	public static function formatOf(string $fileName): string {
+	public function formatOf(string $fileName): string {
 		$extension = strtolower(pathinfo($fileName, PATHINFO_EXTENSION));
 		$formats = ['csv' => self::CSV, 'tsv' => self::TSV, 'tab' => self::TSV, 'xlsx' => self::XLSX, 'jsonl' => self::JSONL, 'ndjson' => self::JSONL];
 		$format = ($formats[$extension] ?? null);

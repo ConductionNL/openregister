@@ -492,4 +492,78 @@ class FormsControllerTest extends TestCase {
 		$this->assertContains(NoAdminRequired::class, $this->attributes(method: 'draft'));
 		$this->assertNotContains(PublicPage::class, $this->attributes(method: 'draft'));
 	}//end testTheDraftRouteIsNotPublic()
+
+	/**
+	 * A throttler that fails to record the attempt does not turn the unknown form into another answer.
+	 */
+	public function testAFailingThrottlerStillAnswersTheUnknownForm(): void {
+		$this->resolver->method('resolve')->willThrowException(new FormSubmitRefusedException(message: 'This form does not exist.', status: 404));
+		$this->throttler->method('registerAttempt')->willThrowException(new \RuntimeException('cache down'));
+
+		$this->assertSame(404, $this->controller->submit(formId: 'nope')->getStatus());
+	}//end testAFailingThrottlerStillAnswersTheUnknownForm()
+
+	/**
+	 * A form that writes several objects cannot be saved as a draft.
+	 */
+	public function testADraftOfAFormWithSeveralWritesIs422(): void {
+		$this->session->method('getUser')->willReturn($this->createMock(IUser::class));
+		$form = $this->form();
+		$form['writes'][] = ['as' => 'second', 'register' => 'dossiq', 'schema' => 'task', 'mapping' => null];
+		$this->resolver->method('resolve')->willReturn($form);
+		$this->submitter->expects($this->never())->method('saveDraft');
+
+		$response = $this->controller->draft(formId: 'form-1');
+
+		$this->assertSame(422, $response->getStatus());
+	}//end testADraftOfAFormWithSeveralWritesIs422()
+
+	/**
+	 * A one-write form's own mapping is passed on with the draft.
+	 */
+	public function testADraftCarriesTheFormsMapping(): void {
+		$user = $this->createMock(IUser::class);
+		$this->session->method('getUser')->willReturn($user);
+		$form = $this->form();
+		$form['writes'][0]['mapping'] = ['fields' => ['title' => 'onderwerp']];
+		$this->resolver->method('resolve')->willReturn($form);
+		$this->params = ['formId' => 'form-1', 'onderwerp' => 'Half af'];
+		$seen = null;
+		$this->submitter->method('saveDraft')->willReturnCallback(
+			function (FormSubmission $submission) use (&$seen): array {
+				$seen = $submission;
+				return ['id' => 'd-2', 'status' => 'draft'];
+			}
+		);
+
+		$this->assertSame(200, $this->controller->draft(formId: 'form-1')->getStatus());
+		$this->assertSame([['register' => 'dossiq', 'schema' => 'case', 'mapping' => ['fields' => ['title' => 'onderwerp']]]], $seen->writes);
+	}//end testADraftCarriesTheFormsMapping()
+
+	/**
+	 * A mapping that is not an object is validated as an empty one.
+	 */
+	public function testValidateTreatsANonObjectMappingAsEmpty(): void {
+		$schema = new Schema();
+		$this->params = ['mapping' => 'fields=title', 'destination' => ['register' => 'dossiq', 'schema' => 'case']];
+		$this->schemas->method('find')->willReturn($schema);
+		$this->validator->expects($this->once())->method('validate')->with([], $this->anything())->willReturn([]);
+
+		$this->assertSame(['accepted' => true, 'findings' => []], $this->controller->validate()->getData());
+	}//end testValidateTreatsANonObjectMappingAsEmpty()
+
+	/**
+	 * Without a file and with a destination schema that cannot be read, the upload is the unknown-property 422.
+	 */
+	public function testAnUploadWhoseSchemaCannotBeReadIs422(): void {
+		$this->params = ['property' => 'bijlage'];
+		$this->request->method('getUploadedFile')->willReturn(null);
+		$this->resolver->method('resolve')->willReturn($this->form());
+		$this->schemas->method('find')->willThrowException(new \RuntimeException('schema table gone'));
+		$this->uploads->expects($this->never())->method('issue');
+
+		$response = $this->controller->upload(formId: 'form-1');
+
+		$this->assertSame(422, $response->getStatus());
+	}//end testAnUploadWhoseSchemaCannotBeReadIs422()
 }//end class

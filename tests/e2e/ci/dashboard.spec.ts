@@ -111,9 +111,11 @@ test.describe('dashboard', () => {
 
 		await page.goto('/index.php/apps/openregister/', { waitUntil: 'domcontentloaded' })
 
-		expect(await kpi(page, 'Objects'), 'the Objects card').toBe(objectsNow)
-		expect(await kpi(page, 'Registers'), 'the Registers card').toBe(registerCount)
-		expect(await kpi(page, 'Schemas'), 'the Schemas card').toBe(schemaCount)
+		// The cards render before the totals arrive and fill in when they do,
+		// so each is read until it settles rather than once.
+		await expect.poll(() => kpi(page, 'Objects'), { message: 'the Objects card', timeout: 30_000 }).toBe(objectsNow)
+		await expect.poll(() => kpi(page, 'Registers'), { message: 'the Registers card', timeout: 30_000 }).toBe(registerCount)
+		await expect.poll(() => kpi(page, 'Schemas'), { message: 'the Schemas card', timeout: 30_000 }).toBe(schemaCount)
 		await expect(page.locator('.kpi-card', { hasText: 'Objects' }).locator('.kpi-sub')).toHaveText(`across ${registerCount.toLocaleString()} registers`)
 	})
 
@@ -123,7 +125,10 @@ test.describe('dashboard', () => {
 		const events = page.locator('.kpi-card').filter({ has: page.locator('.kpi-label', { hasText: /^Events$/ }) })
 		await expect(events).toBeVisible({ timeout: 30_000 })
 
-		const charted = page.waitForResponse((resp) => resp.url().includes('/api/dashboard/charts/audit-trail-actions') && resp.url().includes('from='))
+		// The range reloads every panel in one `/dashboard/panels` call, which
+		// carries the chart under `auditTrailActions`; the single chart route is
+		// accepted too, versioned (`/api/v1/...`) or not.
+		const charted = page.waitForResponse((resp) => /\/api\/(v1\/)?dashboard\/(panels|charts\/audit-trail-actions)\b/.test(resp.url()) && resp.url().includes('from='))
 		await events.getByRole('button').first().click()
 		await page.getByRole('menuitem', { name: 'Last 30 days' }).click()
 
@@ -135,7 +140,8 @@ test.describe('dashboard', () => {
 		expect(days, 'the range asked for is thirty days').toBe(30)
 		expect(till, 'the range ends today').toBe(new Date().toISOString().slice(0, 10))
 
-		const chart = await resp.json()
+		const body = await resp.json()
+		const chart = body.auditTrailActions?.data ?? body
 		const sum = chart.series.reduce((total: number, s: { data: number[] }) => total + s.data.reduce((a, b) => a + (b || 0), 0), 0)
 		expect(sum, 'the five creates of today are in the range').toBeGreaterThanOrEqual(5)
 		await expect(events.locator('.kpi-value')).toHaveText(sum.toLocaleString())

@@ -31,6 +31,10 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget
+ * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
+ * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
+ * @uses \OCA\OpenRegister\Contract\SaveActor
+ * @uses \OCA\OpenRegister\Contract\SavePolicy
  */
 final class RepairSharedPrincipalListsTest extends TestCase {
 
@@ -81,5 +85,44 @@ final class RepairSharedPrincipalListsTest extends TestCase {
 		$step = new RepairSharedPrincipalLists($container);
 		$this->assertSame('Recompute the derived share lists of brokered credentials', $step->getName());
 		$step->run($output);
+	}
+
+	public function testAContainerWithoutAnObjectServiceChecksNothing(): void {
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturnMap(
+			[
+				[ObjectOperationsInterface::class, new \stdClass()],
+				[SharePrincipalDeriverInterface::class, new SharePrincipalDeriver()],
+			]
+		);
+		$output = $this->createMock(IOutput::class);
+		$output->expects($this->once())->method('info')->with('Shared credential lists not checked: no object service');
+
+		(new RepairSharedPrincipalLists($container))->run($output);
+	}
+
+	public function testACredentialThatCannotBeRewrittenIsNamedInAWarning(): void {
+		$stale = new ObjectEntity();
+		$stale->setUuid('c1');
+		$stale->setObject(['sharedWith' => [['type' => 'user', 'id' => 'alice']], 'sharedUsers' => ['mallory']]);
+
+		$objects = $this->getMockBuilder(ObjectService::class)->disableOriginalConstructor()
+			->onlyMethods(['setRegister', 'setSchema', 'findAll', 'saveObject'])->getMock();
+		$objects->method('setRegister')->willReturnSelf();
+		$objects->method('setSchema')->willReturnSelf();
+		$objects->method('findAll')->willReturn([$stale]);
+		$objects->method('saveObject')->willThrowException(new RuntimeException('locked'));
+
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturnMap(
+			[
+				[ObjectOperationsInterface::class, $objects],
+				[SharePrincipalDeriverInterface::class, new SharePrincipalDeriver()],
+			]
+		);
+		$output = $this->createMock(IOutput::class);
+		$output->expects($this->once())->method('warning')->with('Shared credential lists could not be rewritten for: c1');
+
+		(new RepairSharedPrincipalLists($container))->run($output);
 	}
 }

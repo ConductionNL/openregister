@@ -57,6 +57,7 @@ use RuntimeException;
 #[CoversClass(PublishedDigestVerifyJob::class)]
 #[UsesClass(FileDigest::class)]
 #[UsesClass(PublishedFileChangedException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\PublishedDigestTrail::class)]
 class PublishedDigestMismatchFlagTest extends TestCase {
 
 	private const BYTES = 'the published decision';

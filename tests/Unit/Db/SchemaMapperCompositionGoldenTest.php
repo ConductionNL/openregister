@@ -108,6 +108,18 @@ use OCA\OpenRegister\Db\Tenancy\TenancyServices;
  * @uses \OCA\OpenRegister\Service\Relation\DeclaredProperty
  * @uses \OCA\OpenRegister\Service\Rules\ExpressionDefaultDeclarations
  * @uses \OCA\OpenRegister\Service\Schemas\SchemaDeclarationValidators
+ * @uses \OCA\OpenRegister\Db\IdentifierArms
+ * @uses \OCA\OpenRegister\Db\RequestIdentityMap
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaListAnswerCache
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaRowCache
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\AnnotationFaults
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\IdentityDeclarationCheck
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationChecksEvent
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationOrder
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaRequestMemo
+ * @uses \OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator
+ * @uses \OCA\OpenRegister\Service\Search\SearchResultDeclaration
  */
 class SchemaMapperCompositionGoldenTest extends TestCase {
 	use RecordingQueryBuilderTrait;
@@ -268,7 +280,14 @@ class SchemaMapperCompositionGoldenTest extends TestCase {
 	}//end testPropertySourceMatchesGolden()
 
 	public function testExtendedByMatchesGolden(): void {
-		$found = [['uuid' => 'a'], ['uuid' => null], ['uuid' => 'b']];
+		$found = [
+			['id' => 1, 'uuid' => 'a', 'slug' => 'a', 'all_of' => '["s"]', 'one_of' => null, 'any_of' => null],
+			['id' => 2, 'uuid' => null, 'slug' => 'n', 'all_of' => '["u"]', 'one_of' => null, 'any_of' => null],
+			['id' => 3, 'uuid' => 'b', 'slug' => 'b', 'all_of' => null, 'one_of' => '[{"$ref":"#/components/schemas/u"}]', 'any_of' => null],
+			['id' => 4, 'uuid' => 'c', 'slug' => 'c', 'all_of' => '[5]', 'one_of' => null, 'any_of' => null],
+			['id' => 6, 'uuid' => 'd', 'slug' => 'd', 'all_of' => '[{"properties":{"x":{"default":"s"}}}]', 'one_of' => null, 'any_of' => null],
+			['id' => 8, 'uuid' => 'e', 'slug' => 'e', 'all_of' => null, 'one_of' => null, 'any_of' => '[{"$ref":"seven"}]'],
+		];
 		$cases = [
 			'known uuid and slug' => [[$found], [self::known(5, 'u', 's')]],
 			'known uuid' => [[$found], [self::known(5, 'u', null)]],

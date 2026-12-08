@@ -148,6 +148,9 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
  * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\ClassificationFloorGuard
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\ImageObjectForm
+ * @uses \OCA\OpenRegister\Service\Retention\ExpiryDeclaration
+ * @uses \OCA\OpenRegister\Service\Schemas\SchemaRefInRegister
+ * @uses   \OCA\OpenRegister\Formats\UuidFormat
  */
 class SaveObjectCascadeScopeTest extends TestCase {
 
@@ -210,8 +213,8 @@ class SaveObjectCascadeScopeTest extends TestCase {
 					),
 					values: new \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectValueHandlers(
 						translationHandler: $translations,
-						translationProjectionService: $this->createMock(TranslationProjectionService::class),
-						translationStatusService: $this->createMock(TranslationStatusService::class)
+						sourceLanguages: $this->createMock(TranslationProjectionService::class),
+						translationStatus: $this->createMock(TranslationStatusService::class)
 					)
 				),
 				platform: new \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectPlatform(
@@ -249,7 +252,7 @@ class SaveObjectCascadeScopeTest extends TestCase {
 			$this->assertSame('no create in note', $e->getMessage());
 		}
 
-		return $reflection->getProperty('cascadeScopes')->getValue($handler);
+		return $reflection->getMethod('cascade')->invoke($handler)->cascadeScopes;
 	}//end saveIncident()
 
 	public function testASaveWithRbacOnChecksItsNestedCreates(): void {

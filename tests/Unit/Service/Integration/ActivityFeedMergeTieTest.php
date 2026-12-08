@@ -26,6 +26,7 @@ use PHPUnit\Framework\TestCase;
  * Rows tied on time and kind are ordered by id, the same way on every request, whatever order they came in.
  *
  * @covers \OCA\OpenRegister\Service\Integration\ActivityFeedMerge
+ * @uses \OCA\OpenRegister\Service\Integration\ActivityFeedRowScope
  */
 class ActivityFeedMergeTieTest extends TestCase {
 

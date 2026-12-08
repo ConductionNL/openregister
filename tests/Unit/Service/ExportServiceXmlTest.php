@@ -29,7 +29,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service;
+namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use DOMDocument;
 use DOMElement;
@@ -47,10 +47,12 @@ use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\PropertyRbacHandler;
 use OCP\IGroupManager;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(ExportService::class)]
 #[CoversClass(XmlObjectWriter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Export\ExportRequest::class)]
 class ExportServiceXmlTest extends TestCase {
 
 	private ExportService $service;

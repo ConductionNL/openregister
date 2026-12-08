@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use Exception;
 use OCA\OpenRegister\Controller\SearchTrailController;
@@ -22,7 +22,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * Unit tests for SearchTrailController
  *
- * @package Unit\Controller
+ * @package OCA\OpenRegister\Tests\Unit\Controller
  */
 class SearchTrailControllerTest extends TestCase {
 	private SearchTrailController $controller;
@@ -756,18 +756,18 @@ class SearchTrailControllerTest extends TestCase {
 		$prop->setAccessible(true);
 		$prop->setValue($trail, 1);
 
-		$this->searchTrailService->method('getSearchTrail')->willReturn($trail);
+		$this->searchTrailMapper->method('find')->willReturn($trail);
 
 		$result = $this->controller->destroy(1);
 
 		$this->assertSame(200, $result->getStatus());
 		$data = $result->getData();
 		$this->assertTrue($data['success']);
-		$this->assertStringContainsString('not implemented', $data['message']);
+		$this->assertStringNotContainsString('not implemented', $data['message']);
 	}
 
 	public function testDestroyReturns404WhenNotFound(): void {
-		$this->searchTrailService->method('getSearchTrail')
+		$this->searchTrailMapper->method('find')
 			->willThrowException(new DoesNotExistException('Not found'));
 
 		$result = $this->controller->destroy(999);
@@ -778,7 +778,7 @@ class SearchTrailControllerTest extends TestCase {
 	}
 
 	public function testDestroyReturns500OnException(): void {
-		$this->searchTrailService->method('getSearchTrail')
+		$this->searchTrailMapper->method('find')
 			->willThrowException(new Exception('DB error'));
 
 		$result = $this->controller->destroy(1);
@@ -791,13 +791,15 @@ class SearchTrailControllerTest extends TestCase {
 	// ─── destroyMultiple() tests ───
 
 	public function testDestroyMultipleReturnsSuccess(): void {
+		$this->request->method('getParam')->willReturn([1]);
+		$this->searchTrailMapper->method('find')->willReturn(new \OCA\OpenRegister\Db\SearchTrail());
 		$result = $this->controller->destroyMultiple();
 
 		$this->assertSame(200, $result->getStatus());
 		$data = $result->getData();
 		$this->assertTrue($data['success']);
 		$this->assertArrayHasKey('results', $data);
-		$this->assertStringContainsString('not implemented', $data['message']);
+		$this->assertStringNotContainsString('not implemented', $data['message']);
 	}
 
 	// ─── export() tests ───

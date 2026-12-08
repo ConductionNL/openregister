@@ -68,6 +68,7 @@ use ReflectionClass;
  * @uses \OCA\OpenRegister\Service\Object\DraftListing
  * @uses \OCA\OpenRegister\Service\Search\SearchGrammar
  * @uses \OCA\OpenRegister\Db\MagicMapper\QuotedSqlColumn
+ * @uses \OCA\OpenRegister\Db\MagicMapper\IdentifierFilterLift
  */
 final class MagicSearchHandlerPreservedLensTest extends TestCase {
 

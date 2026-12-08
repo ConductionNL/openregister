@@ -27,11 +27,12 @@ class OfficeMediaBurnerDirectTest extends TestCase
 {
     public function testHandlesOnlyKnownOfficeTypes(): void
     {
-        $this->assertTrue(OfficeMediaBurner::handles('application/vnd.openxmlformats-officedocument.wordprocessingml.document'));
-        $this->assertTrue(OfficeMediaBurner::handles('application/vnd.oasis.opendocument.text'));
-        $this->assertFalse(OfficeMediaBurner::handles('application/pdf'));
-        $this->assertFalse(OfficeMediaBurner::handles('image/png'));
-        $this->assertFalse(OfficeMediaBurner::handles(''));
+        $media = new OfficeMediaBurner($this->createMock(ImageBurner::class));
+        $this->assertTrue($media->handles('application/vnd.openxmlformats-officedocument.wordprocessingml.document'));
+        $this->assertTrue($media->handles('application/vnd.oasis.opendocument.text'));
+        $this->assertFalse($media->handles('application/pdf'));
+        $this->assertFalse($media->handles('image/png'));
+        $this->assertFalse($media->handles(''));
     }
 
     public function testBurnRefusesATypeWithoutAMediaFolder(): void

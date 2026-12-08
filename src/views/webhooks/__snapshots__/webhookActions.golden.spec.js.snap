@@ -281,7 +281,7 @@ exports[`WebhooksIndex.webhookActions offers its row menu for a disabled webhook
     },
     {
       "icon": "FileDocumentOutline",
-      "label": "t:View Logs",
+      "label": "t:View logs",
     },
     {
       "icon": "PlayOutline",
@@ -336,7 +336,7 @@ exports[`WebhooksIndex.webhookActions offers its row menu for an enabled webhook
     },
     {
       "icon": "FileDocumentOutline",
-      "label": "t:View Logs",
+      "label": "t:View logs",
     },
     {
       "icon": "PauseCircleOutline",

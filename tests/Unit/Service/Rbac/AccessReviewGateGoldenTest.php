@@ -24,12 +24,12 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/archive/2026-12-05-an-object-lists-its-grants-with-their-origin/specs/rbac-scopes/spec.md
+ * @spec openspec/specs/rbac-scopes/spec.md
  */
 
 declare(strict_types=1);
 
-namespace Unit\Service\Rbac;
+namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
@@ -259,7 +259,7 @@ class AccessReviewGateGoldenTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-an-object-lists-its-grants-with-their-origin/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function testResolveIsNullWhenTheLookupFindsNoReadableRow(): void {
 		$objectService = $this->createMock(ObjectService::class);

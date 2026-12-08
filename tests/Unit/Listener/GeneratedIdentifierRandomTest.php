@@ -20,7 +20,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Listener;
+namespace OCA\OpenRegister\Tests\Unit\Listener;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
@@ -53,6 +53,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
  * @uses   \OCA\OpenRegister\Event\AbstractObjectEntityEvent
  * @uses   \OCA\OpenRegister\Event\WriteVetoState
+ * @uses \OCA\OpenRegister\Db\Schema
  */
 final class GeneratedIdentifierRandomTest extends TestCase {
 

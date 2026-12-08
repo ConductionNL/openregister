@@ -32,6 +32,7 @@ use PHPUnit\Framework\TestCase;
  * Each call builds a fresh validator, typed against its interface.
  *
  * @covers \OCA\OpenRegister\Service\Schemas\ArchivalDeclarationValidators
+ * @uses \OCA\OpenRegister\Service\Archival\ElementMappingValidator
  */
 class ArchivalDeclarationValidatorsTest extends TestCase {
 

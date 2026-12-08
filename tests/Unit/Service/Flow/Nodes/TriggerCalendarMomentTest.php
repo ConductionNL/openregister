@@ -7,7 +7,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Flow\Nodes;
+namespace OCA\OpenRegister\Tests\Unit\Service\Flow\Nodes;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Service\Flow\Nodes\TriggerCalendarMoment;
@@ -105,4 +105,41 @@ class TriggerCalendarMomentTest extends TestCase {
 		$this->expectException(InvalidArgumentException::class);
 		(new TriggerCalendarMoment(new SlaCalculator()))->moment('2027-03-31', '30 days', null);
 	}//end testAnOffsetThatIsNoDurationIsRefused()
+	public function testAnHoursOffsetIsAddedAndSubtractedWithinTheWorkingDay(): void {
+		$moments = new TriggerCalendarMoment(new SlaCalculator());
+
+		$this->assertSame('2027-04-07T12:00:00+02:00', $moments->moment('2027-04-07T10:00:00+02:00', 'PT2H', self::calendar())?->format(DATE_ATOM));
+		$this->assertSame('2027-04-07T09:30:00+02:00', $moments->moment('2027-04-07T11:00:00+02:00', '-PT90M', self::calendar())?->format(DATE_ATOM));
+		$this->assertSame('2027-04-07T10:30:00+02:00', $moments->moment('2027-04-07T10:00:00+02:00', 'PT30M', self::calendar())?->format(DATE_ATOM), 'less than an hour still counts');
+	}//end testAnHoursOffsetIsAddedAndSubtractedWithinTheWorkingDay()
+
+	public function testADateObjectIsTakenAsItIs(): void {
+		$moment = (new TriggerCalendarMoment(new SlaCalculator()))->moment(new \DateTime('2027-03-31T10:15:00+00:00'), 'PT1H', null);
+
+		$this->assertSame('2027-03-31T11:15:00+00:00', $moment?->format(DATE_ATOM));
+	}//end testADateObjectIsTakenAsItIs()
+
+	public function testACalendarWithoutAnyWorkingDayIsRefused(): void {
+		$rules = [];
+		foreach (range(1, 12) as $month) {
+			foreach (range(1, (int)date('t', (int)mktime(0, 0, 0, $month, 1, 2028))) as $day) {
+				$rules[] = ['kind' => 'fixed', 'month' => $month, 'day' => $day, 'name' => 'Closed'];
+			}
+		}
+
+		$closed = WorkingCalendar::fromArray(
+			definition: [
+				'slug' => 'altijd-dicht',
+				'hoursPerWorkingDay' => 8,
+				'workingWeekdays' => [1, 2, 3, 4, 5, 6, 7],
+				'dayStartsAt' => '09:00',
+				'timezone' => 'Europe/Amsterdam',
+				'rules' => $rules,
+			]
+		);
+
+		$this->expectException(\RuntimeException::class);
+		$this->expectExceptionMessage('The working calendar "altijd-dicht" has no working day in the next 400 days.');
+		(new TriggerCalendarMoment(new SlaCalculator()))->moment('2027-04-07T10:00:00+02:00', 'P0D', $closed);
+	}//end testACalendarWithoutAnyWorkingDayIsRefused()
 }//end class

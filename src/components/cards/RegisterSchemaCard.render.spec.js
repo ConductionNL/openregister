@@ -257,7 +257,7 @@ describe('register card', () => {
 
 		const dialog = wrapper.findComponent({ name: 'EditRegisterFormDialog' })
 		expect(dialog.exists()).toBe(true)
-		expect(dialog.props('schemasLabel')).toBe('Schemas')
+		expect(dialog.props('schemasLabel')).toBeUndefined()
 		expect(navigationStore.setModal).not.toHaveBeenCalled()
 
 		dialog.props('afterSave')()
@@ -290,23 +290,23 @@ describe('register card', () => {
 			'Edit',
 			'Publish OAS',
 			'Import',
-			'View API Documentation',
-			'Download API Specification',
+			'View API documentation',
+			'Download API specification',
 			'Delete',
-			'View Details',
+			'View details',
 		])
 	})
 
 	it('opens the API documentation for the register', async () => {
 		const wrapper = mountCard({ id: 7, title: 'Reg', schemas: [] }, 'register')
-		await action(wrapper, 'View API Documentation').trigger('click')
+		await action(wrapper, 'View API documentation').trigger('click')
 		expect(viewRegisterOas).toHaveBeenCalledWith(7)
 	})
 
 	it('downloads the API specification', async () => {
 		const item = { id: 7, title: 'Reg', schemas: [] }
 		const wrapper = mountCard(item, 'register')
-		await action(wrapper, 'Download API Specification').trigger('click')
+		await action(wrapper, 'Download API specification').trigger('click')
 		await flushPromises()
 		expect(downloadRegisterOas).toHaveBeenCalledWith(item)
 		expect(showError).not.toHaveBeenCalled()
@@ -316,7 +316,7 @@ describe('register card', () => {
 		const spy = jest.spyOn(console, 'error').mockImplementation(() => {})
 		downloadRegisterOas.mockRejectedValueOnce(new Error('boom'))
 		const wrapper = mountCard({ id: 7, title: 'Reg', schemas: [] }, 'register')
-		await action(wrapper, 'Download API Specification').trigger('click')
+		await action(wrapper, 'Download API specification').trigger('click')
 		await flushPromises()
 		expect(showError).toHaveBeenCalledWith('Failed to download API specification')
 		spy.mockRestore()

@@ -43,6 +43,9 @@ use ReflectionMethod;
 
 /**
  * @covers \OCA\OpenRegister\Db\MagicMapper\RegistryLens
+ * @uses \OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler
+ * @uses \OCA\OpenRegister\Service\DateTimeNormalizer
+ * @uses \OCA\OpenRegister\Service\Search\SearchGrammar
  */
 class RegistryLensTest extends TestCase {
 

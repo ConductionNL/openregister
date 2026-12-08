@@ -49,6 +49,14 @@ use Psr\Log\NullLogger;
  * @covers \OCA\OpenRegister\Service\Audit\ReadRuleResolver
  * @covers \OCA\OpenRegister\Service\Audit\ReadRuleCaller
  * @covers \OCA\OpenRegister\Service\Audit\RuleDigest
+ * @uses \OCA\OpenRegister\Service\ConditionMatcher
+ * @uses \OCA\OpenRegister\Service\ConditionUserResolvers
+ * @uses \OCA\OpenRegister\Service\Object\GroupRuleEntries
+ * @uses \OCA\OpenRegister\Service\Object\GroupRuleRequest
+ * @uses \OCA\OpenRegister\Service\OperatorEvaluator
+ * @uses \OCA\OpenRegister\Service\Rbac\McpScope
+ * @uses \OCA\OpenRegister\Service\Rbac\RecordMetadataConditions
+ * @uses \OCA\OpenRegister\Service\Rbac\UndeclaredPropertyConditions
  */
 class ReadRuleResolverTest extends TestCase {
 

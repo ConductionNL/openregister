@@ -93,8 +93,8 @@ class SaveObjectOrganisationFromPropertyWiringTest extends TestCase {
 		$source = $this->sourceOf(method: 'organisationFromProperty');
 
 		$this->assertTrue($reflected->isPrivate());
-		$this->assertStringContainsString('organisations: $this->organisationService', $source);
+		$this->assertStringContainsString('organisations: $this->tenancy->organisationService', $source);
 		$this->assertStringContainsString('userSession: $this->userSession', $source);
-		$this->assertStringContainsString('groupManager: $this->groupManager', $source);
+		$this->assertStringContainsString('groupManager: $this->tenancy->groupManager', $source);
 	}//end testTheResolverIsBuiltFromThePipelinesOwnServices()
 }//end class

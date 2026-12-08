@@ -34,7 +34,9 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
- * @coversNothing
+ * @covers \OCA\OpenRegister\Db\AuditTrailMapper
+ * @covers \OCA\OpenRegister\Db\SearchTrailMapper
+ * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditTrailMapperServices
  */
 final class TrailRetentionWritesGoldenTest extends TestCase {
 	use RecordingQueryBuilderTrait;
@@ -116,6 +118,22 @@ final class TrailRetentionWritesGoldenTest extends TestCase {
 		$this->assertTrue($this->mapper(kind: $kind)->clearAllLogs());
 		$this->assertSame(['#1 delete(' . $table . ', NULL)', '#1 executeStatement()'], $this->queryLog);
 	}//end testClearAllLogsDeletesTheWholeTable()
+
+	/**
+	 * Clearing an empty trail reports that nothing went.
+	 *
+	 * @return void
+	 */
+	public function testClearAllLogsOnAnEmptyTrailSaysNothingWent(): void {
+		$qb = $this->createMock(\OCP\DB\QueryBuilder\IQueryBuilder::class);
+		$qb->method('delete')->willReturnSelf();
+		$qb->method('executeStatement')->willReturn(0);
+		$db = $this->createMock(IDBConnection::class);
+		$db->method('getQueryBuilder')->willReturn($qb);
+		$mapper = new SearchTrailMapper($db, $this->createMock(IRequest::class), $this->createMock(IUserSession::class), $this->createMock(LoggerInterface::class));
+
+		$this->assertFalse($mapper->clearAllLogs());
+	}//end testClearAllLogsOnAnEmptyTrailSaysNothingWent()
 
 	/**
 	 * The expiry stamp is created plus the retention in seconds, spelled for MySQL.

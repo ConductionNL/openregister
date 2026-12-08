@@ -29,6 +29,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Db\MagicMapper\MagicNumberColumnSizes
+ * @uses \OCA\OpenRegister\Db\CatalogueScope
  */
 class MagicNumberColumnSizesCacheTest extends TestCase {
 

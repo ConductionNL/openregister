@@ -20,7 +20,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service;
+namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use Exception;
 use OCA\OpenRegister\Db\MagicMapper;
@@ -50,6 +50,7 @@ use OCA\OpenRegister\Service\EntityLink;
  * @uses \OCA\OpenRegister\Service\LinkedEntityIntegrations
  * @uses \OCA\OpenRegister\Service\LinkedEntityMappers
  * @uses \OCA\OpenRegister\Service\Object\PermissionCheckOptions
+ * @uses   \OCA\OpenRegister\Db\Schema
  */
 class LinkedEntityServiceTest extends TestCase {
 

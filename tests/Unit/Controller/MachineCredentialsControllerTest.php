@@ -4,7 +4,7 @@
  * MachineCredentialsController: an administrator provisions, lists and revokes machine credentials.
  *
  * @category Test
- * @package  Unit\Controller
+ * @package  OCA\OpenRegister\Tests\Unit\Controller
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -20,7 +20,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\MachineCredentialsController;
 use OCA\OpenRegister\Controller\Support\MachineCredentialsServices;
@@ -60,6 +60,8 @@ use ReflectionMethod;
 #[UsesClass(TokenGrantValidator::class)]
 #[UsesClass(AuditEntryRecorder::class)]
 #[UsesClass(AuditEntry::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\TokenGrantReach::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\TokenGrantTerms::class)]
 class MachineCredentialsControllerTest extends TestCase {
 
 	/** @var array<string, string> User config, keyed "uid/key". */
@@ -292,6 +294,29 @@ class MachineCredentialsControllerTest extends TestCase {
 		$this->assertStringContainsString('owner group', $response->getData()['error']);
 		$this->assertSame([], $this->live);
 	}//end testAnAccountWithoutAnOwnerIsRefused()
+
+	public function testACredentialWithoutAGrantCreatesNothing(): void {
+		$params = self::supplier();
+		$params['grant'] = 'read everything';
+
+		$response = $this->controller('admin', true, $params)->create();
+
+		$this->assertSame(Http::STATUS_UNPROCESSABLE_ENTITY, $response->getStatus());
+		$this->assertSame('A machine credential needs a grant', $response->getData()['error']);
+		$this->assertSame([], $this->users);
+		$this->assertSame([], $this->live);
+	}//end testACredentialWithoutAGrantCreatesNothing()
+
+	public function testANameThatIsNotTextIsNoNameAndIsRefused(): void {
+		$params = self::supplier();
+		$params['name'] = ['leverancier-scan'];
+
+		$response = $this->controller('admin', true, $params)->create();
+
+		$this->assertSame(Http::STATUS_UNPROCESSABLE_ENTITY, $response->getStatus());
+		$this->assertSame([], $this->users);
+		$this->assertSame([], $this->live);
+	}//end testANameThatIsNotTextIsNoNameAndIsRefused()
 
 	public function testRevokingAnOrdinaryUserIs404(): void {
 		$this->assertSame(Http::STATUS_NOT_FOUND, $this->controller('admin', true)->destroy('alice')->getStatus());

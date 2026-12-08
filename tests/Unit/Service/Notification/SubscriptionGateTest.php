@@ -17,7 +17,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Notification;
+namespace OCA\OpenRegister\Tests\Unit\Service\Notification;
 
 use OCA\OpenRegister\Notifications\Db\NotificationSubscriptionMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -59,15 +59,35 @@ class SubscriptionGateTest extends TestCase {
 	 *
 	 * @param array<int, string> $uids       The uids the recipient resolver returns.
 	 * @param array<int, string> $subscribed The uids subscribed to register 4, schema 9.
+	 * @param string             $store      'mapper', 'none' (not wired) or 'failing' (the lookup throws).
+	 * @param string             $register   The object's register reference.
 	 *
 	 * @return array<int, string>
 	 */
-	private function notified(array $uids, array $subscribed): array {
+	private function notified(array $uids, array $subscribed, string $store = 'mapper', string $register = '4'): array {
 		$resolver = $this->createMock(NotificationRecipientResolver::class);
 		$resolver->method('resolveFromSource')->willReturn(['uids' => $uids, 'unresolved' => []]);
 
 		$subscriptions = $this->createMock(NotificationSubscriptionMapper::class);
 		$subscriptions->method('findSubscribedUids')->with(4, 9)->willReturn($subscribed);
+		if ($store === 'failing') {
+			$subscriptions = $this->createMock(NotificationSubscriptionMapper::class);
+			$subscriptions->method('findSubscribedUids')->willThrowException(new \RuntimeException('table locked'));
+		}
+
+		if ($store === 'none' || $register !== '4') {
+			$subscriptions->expects($this->never())->method('findSubscribedUids');
+		}
+
+		if ($store === 'none') {
+			$subscriptions = null;
+		}
+
+		$logger = $this->createMock(LoggerInterface::class);
+		if ($store === 'failing') {
+			$logger->expects($this->once())->method('warning')
+				->with($this->stringContains('subscription lookup failed: table locked'));
+		}
 
 		$sent       = [];
 		$ncSender   = $this->createMock(NcNotificationSender::class);
@@ -102,7 +122,7 @@ class SubscriptionGateTest extends TestCase {
 				serverContainer: $this->createMock(IServerContainer::class)
 			),
 			ledger: new DeliveryLedger(
-				logger: $this->createMock(LoggerInterface::class)
+				logger: $logger
 			),
 			audience: new RuleAudience(
 				schemaMapper: $this->createMock(SchemaMapper::class),
@@ -128,7 +148,7 @@ class SubscriptionGateTest extends TestCase {
 
 		$object = new ObjectEntity();
 		$object->setUuid('uuid-1');
-		$object->setRegister('4');
+		$object->setRegister($register);
 		$object->setSchema('9');
 		$object->setObject(['title' => 'Demo']);
 
@@ -154,4 +174,31 @@ class SubscriptionGateTest extends TestCase {
 	public function testNoSubscribersNotifiesNobody(): void {
 		$this->assertSame([], $this->notified(uids: ['alice', 'bob'], subscribed: []));
 	}//end testNoSubscribersNotifiesNobody()
+
+	/**
+	 * Without the subscription store wired, the gate keeps every resolved uid.
+	 *
+	 * @return void
+	 */
+	public function testWithoutTheSubscriptionStoreEveryRecipientIsKept(): void {
+		$this->assertSame(['alice', 'bob'], $this->notified(uids: ['alice', 'bob'], subscribed: [], store: 'none'));
+	}//end testWithoutTheSubscriptionStoreEveryRecipientIsKept()
+
+	/**
+	 * An object without a numeric register is not looked up; every resolved uid is kept.
+	 *
+	 * @return void
+	 */
+	public function testAnObjectWithoutANumericRegisterKeepsEveryRecipient(): void {
+		$this->assertSame(['alice', 'bob'], $this->notified(uids: ['alice', 'bob'], subscribed: [], register: 'meldingen'));
+	}//end testAnObjectWithoutANumericRegisterKeepsEveryRecipient()
+
+	/**
+	 * A failing lookup never blocks dispatch: every resolved uid is kept.
+	 *
+	 * @return void
+	 */
+	public function testAFailingLookupKeepsEveryRecipient(): void {
+		$this->assertSame(['alice', 'bob'], $this->notified(uids: ['alice', 'bob'], subscribed: [], store: 'failing'));
+	}//end testAFailingLookupKeepsEveryRecipient()
 }//end class

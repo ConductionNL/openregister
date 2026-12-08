@@ -38,6 +38,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Controller\Support\LinkedSourceResponses
  * @uses   \OCA\OpenRegister\Db\LockTerms
  * @uses   \OCA\OpenRegister\Db\SoftDeletion
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
  */
 class LinkedSourceActionsTest extends TestCase {
 	private function request(array $params): IRequest {
@@ -68,10 +69,12 @@ class LinkedSourceActionsTest extends TestCase {
 	public function testOptionalStringIsNullWhenAbsentAndTextOtherwise(): void {
 		$request = $this->request(['n' => 12, 'search' => 'case']);
 
-		$this->assertNull(LinkedSourceActions::optionalString($request, 'missing'));
-		$this->assertSame('12', LinkedSourceActions::optionalString($request, 'n'));
-		$this->assertSame('case', LinkedSourceActions::search($request));
-		$this->assertNull(LinkedSourceActions::search($this->request([])));
+		$actions = new LinkedSourceActions(request: $request);
+
+		$this->assertNull($actions->optionalString('missing'));
+		$this->assertSame('12', $actions->optionalString('n'));
+		$this->assertSame('case', $actions->search());
+		$this->assertNull((new LinkedSourceActions(request: $this->request([])))->search());
 	}
 
 	public function testLinkByIdPassesTheObjectAndTheIntegerId(): void {
@@ -146,7 +149,7 @@ class LinkedSourceActionsTest extends TestCase {
 		$object->setUuid('uuid-1');
 		$seen = null;
 
-		$response = LinkedSourceActions::unlink(static function (string $uuid) use (&$seen): void {
+		$response = (new LinkedSourceActions(request: $this->request([])))->unlink(static function (string $uuid) use (&$seen): void {
 			$seen = $uuid;
 		})($object);
 

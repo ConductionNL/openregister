@@ -46,6 +46,9 @@ use ReflectionMethod;
  * @uses   \OCA\OpenRegister\Service\Rbac\AccessDeclarationValidators
  * @uses   \OCA\OpenRegister\Service\Rbac\HierarchyGrantExpander
  * @uses   \OCA\OpenRegister\Tests\Support\MigratedSqliteDatabase
+ * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
+ * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationValidator
+ * @uses   \OCA\OpenRegister\Service\Search\SearchGrammar
  */
 final class ChildCountTest extends TestCase {
 

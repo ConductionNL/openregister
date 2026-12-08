@@ -31,12 +31,25 @@ use OCA\OpenRegister\Service\Import\BaseSet;
 use OCA\OpenRegister\Service\Import\BaseSetReader;
 use OCA\OpenRegister\Service\Import\BaseTable;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for {@see BaseImportPlanner}.
  */
 #[CoversClass(BaseImportPlanner::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\AirtableBaseReader::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\BaseAttachments::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\BaseColumn::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\BaseHistoryTables::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\BaseImportFiles::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\BaseSchemaProposer::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\BaseSet::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\BaseSetReader::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\BaseTable::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\BaserowBaseReader::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\BaserowCells::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\NocoDbBaseReader::class)]
 class BaseImportPlannerTest extends TestCase {
 
 	private const FIXTURE = __DIR__.'/../../../Fixtures/import/baserow-projecten-taken.json';

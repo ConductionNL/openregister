@@ -357,7 +357,7 @@ class ObjectFilesMoveIntoTheAccountTest extends TestCase {
 			$entity->setObject(['title' => $title . ' ' . $this->suffix]);
 			$entity->setOwner($this->people['alice']->getUID());
 			$entity->setOrganisation($this->organisation);
-			$objects[] = $mapper->insertObjectEntity($entity, $register, $schema, false);
+			$objects[] = $mapper->insertObjectEntity($entity, $register, $schema, false, false);
 		}
 
 		return [$register, $schema, $objects[0], $objects[1]];

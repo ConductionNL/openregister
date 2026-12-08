@@ -917,23 +917,7 @@ exports[`branchy stores golden counts the objects of a schema 1`] = `
       "returned": 9,
     },
     [
-      "/index.php/apps/openregister/api/v1/objects/count?schema=7",
-    ],
-  ],
-  [
-    {
-      "returned": 5,
-    },
-    [
-      "/index.php/apps/openregister/api/v1/objects/count?schema=7",
-    ],
-  ],
-  [
-    {
-      "returned": 0,
-    },
-    [
-      "/index.php/apps/openregister/api/v1/objects/count?schema=7",
+      "/index.php/apps/openregister/api/v1/schemas/7/stats",
     ],
   ],
   [
@@ -941,7 +925,6 @@ exports[`branchy stores golden counts the objects of a schema 1`] = `
       "returned": 3,
     },
     [
-      "/index.php/apps/openregister/api/v1/objects/count?schema=7",
       "/index.php/apps/openregister/api/v1/schemas/7/stats",
     ],
   ],
@@ -950,7 +933,6 @@ exports[`branchy stores golden counts the objects of a schema 1`] = `
       "returned": 2,
     },
     [
-      "/index.php/apps/openregister/api/v1/objects/count?schema=7",
       "/index.php/apps/openregister/api/v1/schemas/7/stats",
     ],
   ],
@@ -959,7 +941,6 @@ exports[`branchy stores golden counts the objects of a schema 1`] = `
       "returned": 0,
     },
     [
-      "/index.php/apps/openregister/api/v1/objects/count?schema=7",
       "/index.php/apps/openregister/api/v1/schemas/7/stats",
     ],
   ],
@@ -968,7 +949,6 @@ exports[`branchy stores golden counts the objects of a schema 1`] = `
       "returned": 0,
     },
     [
-      "/index.php/apps/openregister/api/v1/objects/count?schema=7",
       "/index.php/apps/openregister/api/v1/schemas/7/stats",
     ],
   ],
@@ -977,16 +957,6 @@ exports[`branchy stores golden counts the objects of a schema 1`] = `
       "returned": 0,
     },
     [
-      "/index.php/apps/openregister/api/v1/objects/count?schema=7",
-      "/index.php/apps/openregister/api/v1/schemas/7/stats",
-    ],
-  ],
-  [
-    {
-      "returned": 6,
-    },
-    [
-      "/index.php/apps/openregister/api/v1/objects/count?schema=7",
       "/index.php/apps/openregister/api/v1/schemas/7/stats",
     ],
   ],
@@ -995,15 +965,6 @@ exports[`branchy stores golden counts the objects of a schema 1`] = `
       "returned": 0,
     },
     [
-      "/index.php/apps/openregister/api/v1/objects/count?schema=7",
-    ],
-  ],
-  [
-    {
-      "returned": 8,
-    },
-    [
-      "/index.php/apps/openregister/api/v1/objects/count?schema=7",
       "/index.php/apps/openregister/api/v1/schemas/7/stats",
     ],
   ],
@@ -1012,7 +973,6 @@ exports[`branchy stores golden counts the objects of a schema 1`] = `
       "returned": 0,
     },
     [
-      "/index.php/apps/openregister/api/v1/objects/count?schema=7",
       "/index.php/apps/openregister/api/v1/schemas/7/stats",
     ],
   ],
@@ -1021,7 +981,6 @@ exports[`branchy stores golden counts the objects of a schema 1`] = `
       "returned": 0,
     },
     [
-      "/index.php/apps/openregister/api/v1/objects/count?schema=7",
       "/index.php/apps/openregister/api/v1/schemas/7/stats",
     ],
   ],

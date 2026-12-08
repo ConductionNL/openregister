@@ -414,7 +414,6 @@ final class RelationAnnotationValidator implements RelationAnnotationValidatorIn
 		return self::mappingRefusals(role: $role, value: $value);
 	}//end inheritRefusals()
 
-
 	/**
 	 * The refusal of a map-form inheritance entry that maps onto no property name.
 	 *
@@ -514,7 +513,6 @@ final class RelationAnnotationValidator implements RelationAnnotationValidatorIn
 		return self::isLanguageMap(value: $value);
 	}//end isLabel()
 
-
 	/**
 	 * Whether every entry of a non-empty map is a language tag naming a text.
 	 *
@@ -547,20 +545,7 @@ final class RelationAnnotationValidator implements RelationAnnotationValidatorIn
 	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public static function declarationOf(mixed $property): mixed {
-		$property = self::objectAsArray(value: $property);
-		if (is_array($property) === false) {
-			return null;
-		}
-
-		$declaration = ($property[self::PROPERTY_ANNOTATION] ?? null);
-		if ($declaration === null) {
-			$items = self::objectAsArray(value: ($property['items'] ?? null));
-			if (is_array($items) === true) {
-				$declaration = ($items[self::PROPERTY_ANNOTATION] ?? null);
-			}
-		}
-
-		return self::objectAsArray(value: $declaration);
+		return RelationPropertyShape::declarationOf(property: $property);
 	}//end declarationOf()
 
 	/**
@@ -573,28 +558,7 @@ final class RelationAnnotationValidator implements RelationAnnotationValidatorIn
 	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public static function isReferenceProperty(mixed $property): bool {
-		$property = self::objectAsArray(value: $property);
-		if (is_array($property) === false) {
-			return false;
-		}
-
-		if (self::holdsReference(node: $property) === true) {
-			return true;
-		}
-
-		$items = self::objectAsArray(value: ($property['items'] ?? null));
-		return is_array($items) === true && self::holdsReference(node: $items) === true;
+		return RelationPropertyShape::isReferenceProperty(property: $property);
 	}//end isReferenceProperty()
 
-
-	/**
-	 * Whether one level of a property definition carries `$ref` or `inversedBy`.
-	 *
-	 * @param array<mixed> $node The property root or its `items`.
-	 *
-	 * @return boolean True when it does.
-	 */
-	private static function holdsReference(array $node): bool {
-		return isset($node['$ref']) === true || isset($node['inversedBy']) === true;
-	}//end holdsReference()
 }//end class

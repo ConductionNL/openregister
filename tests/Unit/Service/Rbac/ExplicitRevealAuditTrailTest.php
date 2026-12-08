@@ -21,7 +21,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Rbac;
+namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 
 use OCA\OpenRegister\Tests\Support\AuditTrailListing;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\AuditTrailControllerFactory;
@@ -127,6 +127,9 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Service\ProtectedPropertyRead
  * @uses   \OCA\OpenRegister\Service\Rbac\WriteOnlyPathWalker
  * @uses   \OCA\OpenRegister\Service\SchemaProperty
+ * @uses \OCA\OpenRegister\Service\Audit\ReadableTrailBatch
+ * @uses \OCA\OpenRegister\Service\Rules\NamedConditionEvaluator
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\CsvCell
  */
 class ExplicitRevealAuditTrailTest extends TestCase {
 
@@ -314,7 +317,7 @@ class ExplicitRevealAuditTrailTest extends TestCase {
 		$objects = $this->createMock(MagicMapper::class);
 		$objects->method('findMultipleAcrossAllMagicTables')->willReturn([$object]);
 		$access = $this->createMock(ObjectReadAccess::class);
-		$access->method('readable')->willReturn($object);
+		$access->method('readableUnlogged')->willReturn($object);
 		$access->method('schemaOf')->willReturn($this->personSchema());
 		$registers = $this->createMock(RegisterMapper::class);
 		$registers->method('find')->willReturn(new Register());

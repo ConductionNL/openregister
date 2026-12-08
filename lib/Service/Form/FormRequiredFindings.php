@@ -23,7 +23,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Form;
 
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Service\Object\ServerFilledProperty;
 use OCP\IL10N;
 
 /**
@@ -54,13 +53,13 @@ final class FormRequiredFindings {
 	 *
 	 * @spec openspec/specs/form-destination/spec.md#requirement-openregister-must-judge-a-forms-mapping-against-its-destination-schema
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) ServerFilledProperty::isServerFilled() reads a schema property; there is no instance to inject.
+	 * @SuppressWarnings(PHPMD.StaticAccess) FormDestinationValidator::isServerFilled() reads a schema property; there is no instance to inject.
 	 */
 	public function findings(Schema $schema, array $sourced): array {
 		$properties = $schema->getProperties();
 		$findings = [];
 		foreach ($this->requiredOf(schema: $schema) as $name) {
-			if (in_array($name, $sourced, true) === true || ServerFilledProperty::isServerFilled(property: (array)($properties[$name] ?? [])) === true) {
+			if (in_array($name, $sourced, true) === true || FormDestinationValidator::isServerFilled(property: (array)($properties[$name] ?? [])) === true) {
 				continue;
 			}
 

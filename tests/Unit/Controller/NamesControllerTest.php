@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use Exception;
 use OCA\OpenRegister\Controller\NamesController;
@@ -19,7 +19,7 @@ use ReflectionClass;
 /**
  * Unit tests for NamesController
  *
- * @package Unit\Controller
+ * @package OCA\OpenRegister\Tests\Unit\Controller
  */
 class NamesControllerTest extends TestCase {
 	private NamesController $controller;

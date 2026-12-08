@@ -70,6 +70,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
  * @uses \OCA\OpenRegister\Exception\TaskSeparationOfDutiesException
+ * @uses \OCA\OpenRegister\Db\AfterCommitQueue
  *
  * @spec openspec/changes/records-change-held-for-approval/tasks.md#3.1
  */

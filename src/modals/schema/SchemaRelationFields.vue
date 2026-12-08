@@ -40,7 +40,7 @@
 	<NcTextField
 		:modelValue="queryConfig.queryParams"
 		:disabled="loading || !relation.$ref"
-		:label="t('openregister', 'Extra Query Parameters')"
+		:label="t('openregister', 'Extra query parameters')"
 		placeholder="key1=value1&key2=value2"
 		:helperText="
 			t(

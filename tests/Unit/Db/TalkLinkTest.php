@@ -17,7 +17,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Db;
+namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use DateTime;
 use OCA\OpenRegister\Db\TalkLink;

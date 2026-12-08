@@ -27,6 +27,10 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Service\Object\ObjectReadAccess
+ * @uses \OCA\OpenRegister\Service\CauseFrame
+ * @uses \OCA\OpenRegister\Service\WriteCause
+ * @uses   \OCA\OpenRegister\Db\ObjectEntity
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\ObjectRef
  */
 final class ObjectReadAccessReadableAtTest extends TestCase {
 
@@ -110,6 +114,53 @@ final class ObjectReadAccessReadableAtTest extends TestCase {
 		$this->assertTrue($access->isReadable(new ObjectRef(6, 9173, 'obj-1')));
 		$this->assertSame($entity, $access->readable('6', '9173', 'obj-1'));
 		$this->assertSame($entity, $access->readableOrAmbiguous('6', '9173', 'obj-1'));
+	}
+
+	/**
+	 * Every reader keeps the object GET's `read` audit entry except readableUnlogged(), which switches it off.
+	 *
+	 * @return void
+	 */
+	public function testOnlyTheUnloggedReaderSwitchesTheReadEntryOff(): void {
+		$entity  = new ObjectEntity();
+		$audited = [];
+		$objects = $this->createMock(ObjectOperationsInterface::class);
+		$objects->method('find')->willReturnCallback(
+			static function (string $id, ObjectFindOptions $options, bool $rbac, bool $multitenancy) use ($entity, &$audited): ObjectEntity {
+				$audited[] = [$id, $options->audit, $rbac, $multitenancy];
+				return $entity;
+			}
+		);
+		$access = $this->access($objects, true);
+
+		$this->assertSame($entity, $access->readable('6', '9173', 'a'));
+		$this->assertSame($entity, $access->readableOrAmbiguous('6', '9173', 'b'));
+		$this->assertSame($entity, $access->readableAt(new ObjectRef('6', '9173', 'c')));
+		$this->assertSame($entity, $access->readableUnlogged('6', '9173', 'd'));
+
+		$this->assertSame(
+			[['a', true, true, true], ['b', true, true, true], ['c', true, true, true], ['d', false, true, true]],
+			$audited
+		);
+	}
+
+	/**
+	 * The unlogged reader answers like readable(): null anonymous, null on a failed or ambiguous lookup.
+	 *
+	 * @return void
+	 */
+	public function testTheUnloggedReaderRefusesLikeReadable(): void {
+		$objects = $this->createMock(ObjectOperationsInterface::class);
+		$objects->expects($this->never())->method('find');
+		$this->assertNull($this->access($objects, false)->readableUnlogged('6', '9173', 'obj-1'));
+
+		$missing = $this->createMock(ObjectOperationsInterface::class);
+		$missing->method('find')->willThrowException(new DoesNotExistException('weg'));
+		$this->assertNull($this->access($missing, true)->readableUnlogged('6', '9173', 'obj-1'));
+
+		$ambiguous = $this->createMock(ObjectOperationsInterface::class);
+		$ambiguous->method('find')->willThrowException(new MultipleObjectsReturnedException('twee'));
+		$this->assertNull($this->access($ambiguous, true)->readableUnlogged('6', '9173', 'dubbel'));
 	}
 
 	/**

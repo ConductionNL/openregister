@@ -60,6 +60,18 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\OpenRegister\Service\File\FileFormattingHandler
  * @covers \OCA\OpenRegister\Service\File\PublishedDownloadGuard
  * @uses   \OCA\OpenRegister\Service\File\FileSession
+ * @uses \OCA\OpenRegister\Db\AuditTrail
+ * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditSeal
+ * @uses \OCA\OpenRegister\Db\FileDigest
+ * @uses \OCA\OpenRegister\Files\Controller\Support\FileEditing
+ * @uses \OCA\OpenRegister\Files\Controller\Support\FileGuards
+ * @uses \OCA\OpenRegister\Files\Controller\Support\FilePlatform
+ * @uses \OCA\OpenRegister\Files\Controller\Support\FileStore
+ * @uses \OCA\OpenRegister\Files\Controller\Support\FilesControllerServices
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses \OCA\OpenRegister\Service\File\FileLockEnvelope
+ * @uses \OCA\OpenRegister\Service\File\PublishedDigestService
+ * @uses \OCA\OpenRegister\Service\File\PublishedDigestTrail
  */
 class PublishedDigestContractTest extends TestCase {
 

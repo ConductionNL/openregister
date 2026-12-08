@@ -26,6 +26,8 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Object\SaveObject;
+use OCA\OpenRegister\Service\Object\SaveObject\SaveObjectRecords;
+use OCA\OpenRegister\Service\Object\SaveObject\SaveObjectRuntime;
 use OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveCall;
 use OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveFlags;
 use OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistry;
@@ -200,9 +202,16 @@ final class SaveObjectObjectSourceAuditGoldenTest extends TestCase {
 
 		$reflection = new ReflectionClass(SaveObject::class);
 		$service = $reflection->newInstanceWithoutConstructor();
-		$reflection->getProperty('objectSourceRegistry')->setValue($service, $registry);
+		$reflection->getProperty('runtime')->setValue($service, new SaveObjectRuntime(
+			cacheHandler: $this->createMock(originalClassName: \OCA\OpenRegister\Service\Object\CacheHandlerInterface::class),
+			objectSourceRegistry: $registry
+		));
 		$reflection->getProperty('logger')->setValue($service, new NullLogger());
-		$reflection->getProperty('auditTrailMapper')->setValue($service, $audit);
+		$reflection->getProperty('records')->setValue($service, new SaveObjectRecords(
+			auditTrailMapper: $audit,
+			settingsService: $this->createMock(originalClassName: \OCA\OpenRegister\Service\SettingsServiceInterface::class),
+			tmloService: $this->createMock(originalClassName: \OCA\OpenRegister\Kernel\Contracts\Core\ObjectArchivalMetadataInterface::class)
+		));
 
 		$register = new Register();
 		$register->setId(1);

@@ -42,6 +42,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetAppReach
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetTalkRoom
  * @uses \OCA\OpenRegister\Service\ExampleSet\HeldTalkCall
+ * @uses   \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ExampleSetTalkStoreBehaviourTest extends TestCase {
 

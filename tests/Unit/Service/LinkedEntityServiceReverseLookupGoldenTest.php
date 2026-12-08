@@ -47,6 +47,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Db\Schema\LinkedTypesRule
  * @uses \OCA\OpenRegister\Service\LinkedEntityIntegrations
  * @uses \OCA\OpenRegister\Service\LinkedEntityMappers
+ * @uses   \OCA\OpenRegister\Service\Object\PermissionCheckOptions
  */
 class LinkedEntityServiceReverseLookupGoldenTest extends TestCase {
 

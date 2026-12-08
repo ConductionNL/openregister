@@ -9,6 +9,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+import { showError as mockShowError } from '@nextcloud/dialogs'
 // Mock the store singletons the component imports so we can assert dispatches.
 import SearchIndex from './SearchIndex.vue'
 import {
@@ -232,20 +233,22 @@ describe('SearchIndex list handlers', () => {
 		methodCall('handleSelect', {}, ['1'])
 		expect(mockObjectStore.setSelectedObjects).toHaveBeenCalledWith(['1'])
 
-		const ctx = { normalizedObjects: [{ id: 1, '@self': { id: 'u-1' } }, { id: 2 }] }
+		const indexPage = { showMassDeleteDialog: true }
+		const ctx = { normalizedObjects: [{ id: 1, '@self': { id: 'u-1' } }, { id: 2 }], $refs: { indexPage } }
 		ctx.stageSelection = (ids) => SearchIndex.methods.stageSelection.call(ctx, ids)
 		methodCall('handleMassDelete', ctx, ['1', '2'])
 		expect(mockObjectStore.setSelectedObjects).toHaveBeenLastCalledWith(['u-1', 2])
 		expect(mockNavigationStore.setDialog).toHaveBeenCalledWith('massDeleteObject')
+		// The list's own selection dialog is closed once it has handed over.
+		expect(indexPage.showMassDeleteDialog).toBe(false)
 	})
 
-	it('logs a rejected kanban move only with a reason', () => {
-		const warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
-		methodCall('handleKanbanMoveRejected', {}, {})
-		expect(warn).not.toHaveBeenCalled()
+	it('shows why a kanban move was rejected, with a fallback when no reason is given', () => {
+		mockShowError.mockClear()
 		methodCall('handleKanbanMoveRejected', {}, { reason: 'locked' })
-		expect(warn).toHaveBeenCalledWith('[SearchIndex] Kanban move rejected:', 'locked')
-		warn.mockRestore()
+		expect(mockShowError).toHaveBeenCalledWith('locked')
+		methodCall('handleKanbanMoveRejected', {}, {})
+		expect(mockShowError).toHaveBeenLastCalledWith('The move was rejected by the server.')
 	})
 
 	it('ends adding a record when the record modal closes', () => {

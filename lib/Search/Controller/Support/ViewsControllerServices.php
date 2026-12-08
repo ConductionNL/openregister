@@ -37,7 +37,7 @@ final class ViewsControllerServices {
 	 * Bundle the services.
 	 *
 	 * @param ViewService             $viewService             The view service
-	 * @param ViewPresentationService $viewPresentationService The view presentation service
+	 * @param ViewPresentationService $viewPresentation        The view presentation service
 	 * @param LoggerInterface         $logger                  Logger for error tracking
 	 * @param ViewerReachCheckInterface     $viewers                 Resolves the caller and their reach
 	 *
@@ -45,7 +45,7 @@ final class ViewsControllerServices {
 	 */
 	public function __construct(
 		public readonly ViewService $viewService,
-		public readonly ViewPresentationService $viewPresentationService,
+		public readonly ViewPresentationService $viewPresentation,
 		public readonly LoggerInterface $logger,
 		public readonly ViewerReachCheckInterface $viewers,
 	) {

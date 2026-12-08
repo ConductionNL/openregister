@@ -215,7 +215,7 @@ class MagicMapperLockAndBatchDeleteGoldenTest extends TestCase {
 		$this->mapper(user: 'anna')->lockObjectEntity($entity, $register, $schema);
 		$this->trace = [];
 
-		$this->mapper(user: 'anna')->unlockObjectEntity($entity, $register, $schema);
+		$this->mapper(user: 'anna')->unlockObjectEntity($entity, $register, $schema, null, false);
 
 		$this->assertNull($entity->getLocked());
 		$this->assertSame(['update 1/2 locked=false', 'event ObjectUnlockedEvent'], $this->trace);
@@ -228,7 +228,7 @@ class MagicMapperLockAndBatchDeleteGoldenTest extends TestCase {
 		$this->trace = [];
 
 		try {
-			$this->mapper(user: 'bob')->unlockObjectEntity($entity, $register, $schema);
+			$this->mapper(user: 'bob')->unlockObjectEntity($entity, $register, $schema, null, false);
 			$this->fail('An unlock by another user must be refused.');
 		} catch (Exception $e) {
 			$this->assertStringStartsWith('Object is locked by', $e->getMessage());
@@ -243,7 +243,7 @@ class MagicMapperLockAndBatchDeleteGoldenTest extends TestCase {
 	public function testAnUnlockOfAnUnlockedObjectIsStillWrittenAndAnnounced(): void {
 		[$register, $schema] = $this->table();
 
-		$this->mapper(user: null)->unlockObjectEntity(new ObjectEntity(), $register, $schema);
+		$this->mapper(user: null)->unlockObjectEntity(new ObjectEntity(), $register, $schema, null, false);
 		$this->assertSame(['update 1/2 locked=false', 'event ObjectUnlockedEvent'], $this->trace);
 	}//end testAnUnlockOfAnUnlockedObjectIsStillWrittenAndAnnounced()
 
@@ -281,7 +281,7 @@ class MagicMapperLockAndBatchDeleteGoldenTest extends TestCase {
 
 		foreach (['run-2', null] as $otherRun) {
 			try {
-				$this->mapper(user: 'anna')->unlockObjectEntity($entity, $register, $schema, $otherRun);
+				$this->mapper(user: 'anna')->unlockObjectEntity($entity, $register, $schema, $otherRun, false);
 				$this->fail('An unlock by another run must be refused.');
 			} catch (Exception $e) {
 				$this->assertStringStartsWith('Object is locked by', $e->getMessage());
@@ -291,7 +291,7 @@ class MagicMapperLockAndBatchDeleteGoldenTest extends TestCase {
 		$this->assertSame([], $this->trace);
 		$this->assertSame('run-1', $entity->getLockedByRun());
 
-		$this->mapper(user: 'anna')->unlockObjectEntity($entity, $register, $schema, 'run-1');
+		$this->mapper(user: 'anna')->unlockObjectEntity($entity, $register, $schema, 'run-1', false);
 
 		$this->assertNull($entity->getLocked());
 		$this->assertSame(['update 1/2 locked=false', 'event ObjectUnlockedEvent'], $this->trace);
@@ -307,7 +307,7 @@ class MagicMapperLockAndBatchDeleteGoldenTest extends TestCase {
 	public function testABatchSoftDeleteMarksOnlyLiveRows(): void {
 		[$register, $schema] = $this->table();
 
-		$this->assertSame(2, $this->mapper(user: 'anna')->deleteObjectsByUuids($register, $schema, ['a', 'b']));
+		$this->assertSame(2, $this->mapper(user: 'anna')->deleteObjectsByUuids($register, $schema, ['a', 'b'], false));
 		$this->assertSame(['update openregister_table_1_2', 'set _deleted', 'where in:_uuid', 'andWhere isNull:_deleted'], $this->trace);
 	}//end testABatchSoftDeleteMarksOnlyLiveRows()
 

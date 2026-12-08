@@ -1149,11 +1149,11 @@
                 "description": "",
                 "schema": {
                     "id": 12,
-                    "title": "l10n:Unknown Schema"
+                    "title": "l10n:Unknown schema"
                 },
                 "register": {
                     "id": 5,
-                    "title": "l10n:Unknown Register"
+                    "title": "l10n:Unknown register"
                 },
                 "url": "https://cloud.example.com/route/openregister.objects.show/5/12/550e8400-e29b-41d4-a716-446655440000",
                 "icon_url": "/img/openregister/app-dark.svg",
@@ -1227,7 +1227,7 @@
                 "description": "",
                 "schema": {
                     "id": 12,
-                    "title": "l10n:Unknown Schema"
+                    "title": "l10n:Unknown schema"
                 },
                 "register": {
                     "id": 5,

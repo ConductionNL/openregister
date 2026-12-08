@@ -24,7 +24,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/macro-flows-with-next-item/specs/flow-engine/spec.md#requirement-a-manual-trigger-declares-where-the-person-goes-next
+ * @spec openspec/changes/archive/2026-12-06-macro-flows-with-next-item/specs/flow-engine/spec.md#requirement-a-manual-trigger-declares-where-the-person-goes-next
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ namespace OCA\OpenRegister\Service\Flow;
 /**
  * The `next` hint a run answers with.
  *
- * @spec openspec/changes/macro-flows-with-next-item/specs/flow-engine/spec.md#requirement-a-manual-trigger-declares-where-the-person-goes-next
+ * @spec openspec/changes/archive/2026-12-06-macro-flows-with-next-item/specs/flow-engine/spec.md#requirement-a-manual-trigger-declares-where-the-person-goes-next
  */
 final class FlowNextHint implements FlowNextHintsInterface {
 
@@ -62,7 +62,7 @@ final class FlowNextHint implements FlowNextHintsInterface {
 	 *
 	 * @return string One of HINTS.
 	 *
-	 * @spec openspec/changes/macro-flows-with-next-item/specs/flow-engine/spec.md#requirement-a-manual-trigger-declares-where-the-person-goes-next
+	 * @spec openspec/changes/archive/2026-12-06-macro-flows-with-next-item/specs/flow-engine/spec.md#requirement-a-manual-trigger-declares-where-the-person-goes-next
 	 */
 	public static function declared(array $nodes): string {
 		foreach ($nodes as $node) {
@@ -91,7 +91,7 @@ final class FlowNextHint implements FlowNextHintsInterface {
 	 *
 	 * @return string One of HINTS.
 	 *
-	 * @spec openspec/changes/macro-flows-with-next-item/specs/flow-engine/spec.md#requirement-a-manual-trigger-declares-where-the-person-goes-next
+	 * @spec openspec/changes/archive/2026-12-06-macro-flows-with-next-item/specs/flow-engine/spec.md#requirement-a-manual-trigger-declares-where-the-person-goes-next
 	 */
 	public static function effective(array $nodes, ?array $endNode = null): string {
 		if ($endNode !== null) {
@@ -116,7 +116,7 @@ final class FlowNextHint implements FlowNextHintsInterface {
 	 *
 	 * @return string|null The hint, or null.
 	 *
-	 * @spec openspec/changes/macro-flows-with-next-item/specs/flow-engine/spec.md#requirement-a-manual-trigger-declares-where-the-person-goes-next
+	 * @spec openspec/changes/archive/2026-12-06-macro-flows-with-next-item/specs/flow-engine/spec.md#requirement-a-manual-trigger-declares-where-the-person-goes-next
 	 */
 	public static function read(mixed $raw): ?string {
 		if (is_string($raw) === false) {

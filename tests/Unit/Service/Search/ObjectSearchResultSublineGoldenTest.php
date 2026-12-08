@@ -119,6 +119,6 @@ class ObjectSearchResultSublineGoldenTest extends TestCase {
 		$schemaOnly = $formatter->format(['@self' => ['id' => 'u2', 'schema' => 9]], null)->jsonSerialize()['subline'];
 		$neither = $formatter->format(['@self' => ['id' => 'u3']], null)->jsonSerialize()['subline'];
 
-		$this->assertSame(['Open Register · Unknown Register · Unknown Schema', 'Open Register · Unknown Schema', 'Open Register'], [$both, $schemaOnly, $neither]);
+		$this->assertSame(['Open Register · Unknown register · Unknown schema', 'Open Register · Unknown schema', 'Open Register'], [$both, $schemaOnly, $neither]);
 	}//end testSublineNamesRegisterAndSchemaOnlyWhenKnown()
 }//end class

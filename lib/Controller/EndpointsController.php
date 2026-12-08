@@ -35,6 +35,7 @@ use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Service\EndpointServiceInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
+use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\JSONResponse;
@@ -375,7 +376,7 @@ class EndpointsController extends Controller {
 	 *
 	 * @return JSONResponse JSON response with test result or error
 	 *
-	 * @psalm-return JSONResponse<int,
+	 * @psalm-return JSONResponse<Http::STATUS_*,
 	 *     array{error?: string, success?: bool, message?: string,
 	 *     statusCode?: int, response?: mixed},
 	 *     array<never, never>>
@@ -558,7 +559,7 @@ class EndpointsController extends Controller {
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-2/tasks.md#task-7
 	 */
 	private function createEndpoint(array $data): JSONResponse {
-		if (empty($data['name']) === true || empty($data['endpoint']) === true) {
+		if ($this->isBlank(value: ($data['name'] ?? null)) === true || $this->isBlank(value: ($data['endpoint'] ?? null)) === true) {
 			return new JSONResponse(data: ['error' => 'Name and endpoint path are required'], statusCode: 400);
 		}
 
@@ -567,6 +568,17 @@ class EndpointsController extends Controller {
 		$this->logger->info(message: '[EndpointsController] Endpoint created', context: $context);
 		return new JSONResponse(data: $endpoint, statusCode: 201);
 	}//end createEndpoint()
+
+	/**
+	 * Whether a required text is missing: absent, not text, or only whitespace.
+	 *
+	 * @param mixed $value The request value.
+	 *
+	 * @return bool True when the value names nothing.
+	 */
+	private function isBlank(mixed $value): bool {
+		return is_string($value) === false || trim($value) === '';
+	}//end isBlank()
 
 	/**
 	 * Update an endpoint from the request data; the id comes from the route, never the body.

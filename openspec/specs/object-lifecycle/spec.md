@@ -4459,6 +4459,70 @@ without a lifecycle, and an empty app or reason. No guard, action or
 - WHEN a client saves state c without the contract
 - THEN the save is refused with `lifecycle-invalid-transition`
 
+### Requirement: Edges mode publishes a refused move as blocked
+
+In the `edges` mode the available actions MUST ask each listed edge's `requires`
+guard for the reader. An edge the guard refuses MUST be listed with
+`blocked: true` and, when the guard gives one, its message as `description`. An
+edge whose guard allows, or that names no guard, MUST be listed as before. A
+guard that cannot be resolved or throws MUST leave the edge as listed and be
+logged; taking the move is still checked on the save path.
+
+#### Scenario: a refused edge is listed blocked with the reason
+
+- GIVEN an object in the edges mode whose edge out of its state names a guard
+- AND the guard refuses the reader with "This case is handled elsewhere."
+- WHEN the reader asks for the object's available actions
+- THEN the edge is listed with `blocked: true`
+- AND its `description` is "This case is handled elsewhere."
+
+#### Scenario: an allowed edge is listed as before
+
+- GIVEN the same object and a guard that allows the reader
+- WHEN the reader asks for the available actions
+- THEN the edge is listed without `blocked`
+
+#### Scenario: a broken guard does not hide or block the edge
+
+- GIVEN an edge whose guard cannot be resolved
+- WHEN the reader asks for the available actions
+- THEN the edge is listed as before and a warning is logged
+
+### Requirement: A declared input may be accepted without being offered
+
+An `inputs` entry MAY declare `offer: false`. The move MUST accept that field as
+any declared input; the available actions MUST NOT list it. Without `offer`, or
+with `offer: true`, the input MUST be listed as before.
+
+#### Scenario: an unoffered input is accepted but not listed
+
+- GIVEN a transition declaring `hours` and `note` with `offer: false`
+- WHEN a reader asks for the available actions
+- THEN the transition lists only `hours`
+- AND a move carrying `hours` and `note` stores both
+
+### Requirement: An edge's guard may say what the listed move asks for
+
+In the `edges` mode, when an edge's `requires` guard implements
+`LifecycleInputsInterface`, the available actions MUST publish the inputs it
+answers for that object and edge in place of the declared ones. An answer of
+`null` MUST keep the declared inputs. An answered field the edge does not
+declare MUST be dropped and logged. A guard that throws while answering MUST
+leave the declared inputs.
+
+#### Scenario: a closing edge asks for a result with the object's own options
+
+- GIVEN an object in the edges mode whose edge declares the input `resultType` with `offer: false`
+- AND the edge's guard answers `resultType` required with two options
+- WHEN a reader asks for the available actions
+- THEN the edge lists `resultType` as required with those two options
+
+#### Scenario: a field the edge does not declare is not offered
+
+- GIVEN the guard answers a field `secret` the edge does not declare
+- WHEN a reader asks for the available actions
+- THEN the edge does not list `secret`
+
 ## Cross-References
 - **rbac-scopes** — RBAC checks are applied by `PermissionHandler` at the start of every pipeline stage
 - **schema-hooks** — schema hooks fire via event dispatcher after each successful save

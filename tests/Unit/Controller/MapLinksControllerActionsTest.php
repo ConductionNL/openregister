@@ -44,6 +44,17 @@ use RuntimeException;
  * Every action answers 501 without NC Maps, 404 for a missing object, and otherwise does what it says.
  *
  * @covers \OCA\OpenRegister\Controller\MapLinksController
+ * @uses \OCA\OpenRegister\Controller\Support\LinkedSourceResponses
+ * @uses \OCA\OpenRegister\Controller\Support\MapLinksControllerServices
+ * @uses \OCA\OpenRegister\Controller\Support\ObjectLinkRoute
+ * @uses \OCA\OpenRegister\Controller\Trait\ObjectLinkActionsTrait
+ * @uses \OCA\OpenRegister\Db\MapLink
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Db\TypedFieldsJson
+ * @uses \OCA\OpenRegister\Db\XwikiLink
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ObjectRef
+ * @uses \OCA\OpenRegister\Service\LinkTarget
+ * @uses \OCA\OpenRegister\Service\PoiDraft
  */
 class MapLinksControllerActionsTest extends TestCase {
 	/**

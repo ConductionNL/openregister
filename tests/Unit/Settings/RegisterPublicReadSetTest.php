@@ -31,7 +31,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Settings;
+namespace OCA\OpenRegister\Tests\Unit\Settings;
 
 use PHPUnit\Framework\TestCase;
 

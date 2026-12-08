@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Quality;
+namespace OCA\OpenRegister\Tests\Unit\Service\Quality;
 
 use DateTimeImmutable;
 use OCA\OpenRegister\Service\Quality\QualityScorer;

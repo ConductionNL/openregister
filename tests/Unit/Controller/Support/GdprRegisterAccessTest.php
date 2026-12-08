@@ -39,6 +39,7 @@ use Psr\Log\LoggerInterface;
  *
  * @covers \OCA\OpenRegister\Controller\Support\GdprRegisterAccess
  * @uses   \OCA\OpenRegister\Controller\Support\ControllerSession
+ * @uses \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
  */
 class GdprRegisterAccessTest extends TestCase {
 	use AdminFollowsGroups;

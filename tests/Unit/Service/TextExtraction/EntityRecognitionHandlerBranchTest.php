@@ -55,7 +55,7 @@ class EntityRecognitionHandlerBranchTest extends TestCase {
 			),
 			backends: new EntityRecognitionBackends(
 				settingsService: $this->settingsService,
-				anonymisationBackendService: $this->anonymisationBackendService
+				anonymiser: $this->anonymisationBackendService
 			),
 			logger: $this->logger
 		);
@@ -83,16 +83,22 @@ class EntityRecognitionHandlerBranchTest extends TestCase {
 	/**
 	 * Create Chunk mock where getTextContent throws.
 	 */
-	private function createChunkMockThrowsOnText(int $id): Chunk&MockObject {
-		$mock = $this->getMockBuilder(Chunk::class)
-			->addMethods(['getId', 'getSourceType', 'getSourceId', 'getTextContent', 'getChunkIndex'])
-			->getMock();
-		$mock->method('getId')->willReturn($id);
-		$mock->method('getSourceType')->willReturn('file');
-		$mock->method('getSourceId')->willReturn(1);
-		$mock->method('getTextContent')->willThrowException(new \Exception('Chunk error'));
-		$mock->method('getChunkIndex')->willReturn(0);
-		return $mock;
+	private function createChunkMockThrowsOnText(int $id): Chunk {
+		$chunk = new class extends Chunk {
+			/**
+			 * Fails the way this test needs.
+			 *
+			 * @return string
+			 */
+			public function getTextContent(): string {
+				throw new \Exception('Chunk error');
+			}
+		};
+		$chunk->setId($id);
+		$chunk->setSourceType('file');
+		$chunk->setSourceId(1);
+		$chunk->setChunkIndex(0);
+		return $chunk;
 	}
 
 	/**

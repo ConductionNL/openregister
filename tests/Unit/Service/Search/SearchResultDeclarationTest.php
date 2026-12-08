@@ -50,6 +50,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Reference\ObjectPreviewFormatter
  * @uses \OCA\OpenRegister\Service\Reference\ObjectPreviewSources
  * @uses \OCA\OpenRegister\Service\Search\ObjectSearchHit
+ * @uses \OCA\OpenRegister\Service\Reference\ReferenceCardDeclaration
  */
 class SearchResultDeclarationTest extends TestCase {
 

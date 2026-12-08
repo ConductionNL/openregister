@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Kernel\Contracts\Core;
 
+use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCP\AppFramework\Http\JSONResponse;
 
@@ -36,11 +37,13 @@ interface ExportGuardInterface {
 	 *
 	 * @param Schema|null $schema     The schema being exported.
 	 * @param string      $profile    What the audit entry calls this export.
-	 * @param int|null    $registerId The register, for the audit entry.
+	 * @param int|null          $registerId The register, for the audit entry.
+	 * @param ObjectEntity|null $object     The one object the export is about (a project, a case), when there is one:
+	 *                                      a grant with a `match` condition is then evaluated against it.
 	 *
 	 * @return JSONResponse|null The refusal, or null when the export may run.
 	 *
 	 * @spec openspec/specs/authorization-rbac/spec.md#requirement-export-is-its-own-permission-verb-req-exp-001
 	 */
-	public function refusalFor(?Schema $schema, string $profile, ?int $registerId = null): ?JSONResponse;
+	public function refusalFor(?Schema $schema, string $profile, ?int $registerId = null, ?ObjectEntity $object = null): ?JSONResponse;
 }//end interface

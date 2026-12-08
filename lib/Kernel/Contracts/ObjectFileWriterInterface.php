@@ -44,6 +44,8 @@ interface ObjectFileWriterInterface {
 	 * @throws \Exception When the write fails.
 	 *
 	 * @spec openspec/specs/flow-rule-parity/spec.md#requirement-anything-a-rule-can-do-a-flow-can-do
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Port other components call; dropping the flag's default would break their calls.
 	 */
 	public function writeObjectFile(ObjectEntityInterface $object, string $fileName, string $content, bool $share=false): File;
 }//end interface

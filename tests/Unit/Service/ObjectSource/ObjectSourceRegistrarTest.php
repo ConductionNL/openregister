@@ -45,6 +45,7 @@ class ObjectSourceRegistrarTest extends TestCase {
 				'OCA\OpenRegister\Service\ObjectSource\UserDirectoryObjectSourceProvider',
 				'OCA\OpenRegister\Service\ObjectSource\GroupObjectSourceProvider',
 				'OCA\OpenRegister\Service\ObjectSource\OrganisationActingUser',
+				'OCA\OpenRegister\Service\ObjectSource\OrganisationPublication',
 				'OCA\OpenRegister\Service\ObjectSource\OrganisationObjectSourceProvider',
 				'OCA\OpenRegister\Service\ObjectSource\ContactsObjectSourceProvider',
 				'OCA\OpenRegister\Service\ObjectSource\CalendarEventObjectSourceProvider',

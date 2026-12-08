@@ -60,6 +60,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(ConsumerIdentity::class)]
 #[UsesClass(ConsumerAuthorization::class)]
 #[UsesClass(UserDirectory::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\TokenGrantReach::class)]
 final class TokenGrantRateLimiterTest extends TestCase {
 	/**
 	 * The counters the fake memcache holds, keyed by cache key.

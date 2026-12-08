@@ -18,6 +18,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Service\ShippedBaseline\DescriptorParts
+ * @uses \OCA\OpenRegister\Service\ShippedBaseline\DescriptorPath
  */
 final class DescriptorPartsUnflattenTest extends TestCase {
 

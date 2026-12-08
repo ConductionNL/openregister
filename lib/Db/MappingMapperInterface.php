@@ -68,6 +68,8 @@ interface MappingMapperInterface {
 	 *
 	 * @throws DoesNotExistException If mapping not found or not accessible
 	 * @throws MultipleObjectsReturnedException If multiple mappings found (should not happen)
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Query-scope flags (RBAC, tenancy, deleted rows), passed by name.
 	 */
 	public function find(int|string $id, bool $includeNullOrg = true): Mapping;
 
@@ -116,6 +118,8 @@ interface MappingMapperInterface {
 	 * @return array<string,string> Array mapping mapping slugs to their IDs
 	 *
 	 * @spec openspec/specs/schema-import/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Query-scope flags (RBAC, tenancy, deleted rows), passed by name.
 	 */
 	public function getSlugToIdMap(bool $includeNullOrg = true): array;
 }//end interface

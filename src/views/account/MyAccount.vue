@@ -1,6 +1,6 @@
 <template>
 	<div class="my-account">
-		<h2>{{ t('openregister', 'My Account') }}</h2>
+		<h2>{{ t('openregister', 'My account') }}</h2>
 		<p class="my-account__description">
 			{{
 				t(

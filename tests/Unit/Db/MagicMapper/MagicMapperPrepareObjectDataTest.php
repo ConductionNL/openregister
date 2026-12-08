@@ -265,9 +265,9 @@ class MagicMapperPrepareObjectDataTest extends TestCase {
 			}//end log()
 		};
 
-		$schema = $this->getMockBuilder(Schema::class)->onlyMethods(['getLinkedTypes'])->getMock();
-		$schema->method('getLinkedTypes')->willReturn($case['linkedTypes'] ?? []);
+		$schema = new Schema();
 		$schema->setId(7);
+		$schema->setConfiguration(['linkedTypes' => ($case['linkedTypes'] ?? [])]);
 		$properties = self::PROPERTIES;
 		if (array_key_exists('properties', $case) === true) {
 			$properties = $case['properties'];

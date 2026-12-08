@@ -27,6 +27,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Task;
 
+use OCA\OpenRegister\Kernel\Contracts\VtodoCalendarCheckInterface;
+
 use OCA\DAV\CalDAV\CalDavBackend;
 use OCA\OpenRegister\Exception\NoVtodoCalendarException;
 
@@ -35,7 +37,7 @@ use OCA\OpenRegister\Exception\NoVtodoCalendarException;
  *
  * @spec openspec/specs/object-interactions/spec.md#requirement-calendar-selection-for-tasks
  */
-class VtodoCalendarLocator {
+class VtodoCalendarLocator implements VtodoCalendarCheckInterface {
 
 	/**
 	 * The CalDAV property naming a calendar's supported component set.

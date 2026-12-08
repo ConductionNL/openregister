@@ -102,6 +102,13 @@ class ObjectSharingEndpointGoldenTest extends TestCase {
 		$this->endpoint()->resolve(new ObjectRef('reg', 'sch', 'uuid-1'));
 	}
 
+	public function testResolveRefusesAnUnknownRegisterOrSchemaWith404(): void {
+		$this->objects->method('setRegister')->willThrowException(new DoesNotExistException('Did expect one result but found none'));
+		$this->objects->expects($this->never())->method('setObject');
+
+		$this->assertNotFound($this->endpoint()->resolve(new ObjectRef('reg', 'sch', 'uuid-1')));
+	}
+
 	public function testRunReturnsTheOperationResult(): void {
 		$this->logger->expects($this->never())->method('error');
 

@@ -67,6 +67,9 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
  * @uses   \OCA\OpenRegister\Kernel\Contracts\CapacityPolicy
  * @uses   \OCA\OpenRegister\Service\Anonymisation\OfficialsSource
+ * @uses \OCA\OpenRegister\Db\FileDigest
+ * @uses \OCA\OpenRegister\Files\Db\PublicShareRequest
+ * @uses \OCA\OpenRegister\Service\File\ObjectFileLookup
  */
 class OriginalCustodyTest extends TestCase {
 	use PassThroughDigestsTrait;

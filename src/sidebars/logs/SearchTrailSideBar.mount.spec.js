@@ -14,7 +14,7 @@ import eventBus from '../../eventBus.js'
 
 jest.mock('@nextcloud/l10n', () => ({
 	translate: (app, text, vars) => (vars ? text.replace('{count}', vars.count) : text),
-	translatePlural: (app, one) => one,
+	translatePlural: (app, one, many, count, vars) => (count === 1 ? one : many).replace('{count}', vars ? vars.count : count),
 }))
 jest.mock('@nextcloud/vue', () => ({
 	__esModule: true,
@@ -229,6 +229,18 @@ describe('SearchTrailSideBar panels in one read', () => {
 })
 
 describe('SearchTrailSideBar mounted', () => {
+	it('hands the activity period picker its options as a list', async () => {
+		const wrapper = await mounted()
+
+		const picker = wrapper
+			.findAllComponents({ name: 'NcSelect' })
+			.find((node) => node.attributes('id') === 'activityPeriodSelect')
+		const options = picker.vm.$attrs.options ?? picker.props('options')
+		expect(Array.isArray(options)).toBe(true)
+		expect(options.map((option) => option.value)).toContain('daily')
+		wrapper.unmount()
+	})
+
 	it('renders the statistics and the complexity bars', async () => {
 		const wrapper = await mounted()
 
@@ -251,13 +263,13 @@ describe('SearchTrailSideBar mounted', () => {
 		expect(counts(wrapper, 'popularTermsSection')).toEqual([['cats', '4 searches']])
 		expect(counts(wrapper, 'registerSchemaSection')).toEqual([
 			['Pets / Cat', '3 searches'],
-			['Register 8 / Schema 9', '1 searches'],
+			['Register 8 / Schema 9', '1 search'],
 		])
 		expect(counts(wrapper, 'userAgentSection')).toEqual([
 			['Firefox 140', '2 searches'],
-			['Safari', '1 searches'],
-			['curl/8', '1 searches'],
-			['Unknown Browser', '1 searches'],
+			['Safari', '1 search'],
+			['curl/8', '1 search'],
+			['Unknown Browser', '1 search'],
 		])
 		expect(wrapper.find('.popularTermsSection x-MagnifyPlus').exists()).toBe(true)
 		expect(wrapper.find('.registerSchemaSection x-DatabaseOutline').exists()).toBe(true)

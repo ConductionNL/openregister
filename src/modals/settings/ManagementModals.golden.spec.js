@@ -82,6 +82,11 @@ function mockStub(name) {
 }
 
 const ANSWERS = {
+	'/apps/openregister/api/v1/settings/files': {
+		vectorizationEnabled: false,
+		batchSize: 40,
+		chunkSize: 1000,
+	},
 	'/apps/openregister/api/v1/settings/objects/vectorize': {
 		success: true,
 		data: {

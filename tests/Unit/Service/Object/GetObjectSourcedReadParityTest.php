@@ -56,6 +56,11 @@ use Psr\Log\NullLogger;
 #[UsesClass(Schema::class)]
 #[UsesClass(Register::class)]
 #[UsesClass(ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ObjectSourceBinding::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ObjectSourceDeclaration::class)]
 class GetObjectSourcedReadParityTest extends TestCase {
 	/** @var list<PermissionAsk> The read questions the permission check was asked. */
 	private array $asked = [];

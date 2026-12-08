@@ -30,7 +30,7 @@ use OCA\OpenRegister\Db\AuditTrail;
  * request state: null means no open elevation covered this register, schema and
  * verb.
  *
- * @spec openspec/changes/object-actions-declared-and-run/specs/declared-actions/spec.md#requirement-elevation-is-declared-scoped-and-attributed
+ * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/declared-actions/spec.md#requirement-elevation-is-declared-scoped-and-attributed
  */
 interface ElevationAttributionInterface {
 
@@ -41,7 +41,7 @@ interface ElevationAttributionInterface {
 	 *
 	 * @return array{elevatedBy: string, triggeredBy: string|null, runAs: string}|null The attribution, or null.
 	 *
-	 * @spec openspec/changes/object-actions-declared-and-run/specs/declared-actions/spec.md#requirement-elevation-is-declared-scoped-and-attributed
+	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/declared-actions/spec.md#requirement-elevation-is-declared-scoped-and-attributed
 	 */
 	public function attributionFor(AuditTrail $row): ?array;
 }//end interface

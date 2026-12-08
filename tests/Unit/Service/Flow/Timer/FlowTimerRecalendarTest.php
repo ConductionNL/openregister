@@ -57,6 +57,45 @@ use Psr\Log\NullLogger;
  *
  * @covers \OCA\OpenRegister\Service\Flow\Timer\FlowTimerService
  * @covers \OCA\OpenRegister\Service\Flow\Timer\TimerCalendarSwitch
+ * @uses \OCA\OpenRegister\Service\Flow\Timer\CalendarSpan
+ * @uses \OCA\OpenRegister\Service\Flow\Timer\EscalationLadderService
+ * @uses \OCA\OpenRegister\Service\Flow\Timer\FlowTimerAct
+ * @uses \OCA\OpenRegister\Service\Flow\Timer\FlowTimerArithmetic
+ * @uses \OCA\OpenRegister\Service\Flow\Timer\FlowTimerDeadlines
+ * @uses \OCA\OpenRegister\Service\Flow\Timer\FlowTimerFactory
+ * @uses \OCA\OpenRegister\Service\Flow\Timer\FlowTimerLedgerEntry
+ * @uses \OCA\OpenRegister\Service\Flow\Timer\FlowTimerProjection
+ * @uses \OCA\OpenRegister\Service\Flow\Timer\FlowTimerScope
+ * @uses \OCA\OpenRegister\Service\Flow\Timer\FlowTimerStorage
+ * @uses \OCA\OpenRegister\Service\Flow\Timer\FlowTimerSubjects
+ * @uses \OCA\OpenRegister\Service\Flow\Timer\FlowTimerValues
+ * @uses \OCA\OpenRegister\Service\Flow\Timer\MomentShift
+ * @uses \OCA\OpenRegister\Service\Flow\Timer\RollRule
+ * @uses \OCA\OpenRegister\Service\Flow\Timer\RungTimeline
+ * @uses \OCA\OpenRegister\Service\Flow\Timer\ServiceHours
+ * @uses \OCA\OpenRegister\Service\Flow\Timer\ServiceHoursDeclaration
+ * @uses \OCA\OpenRegister\Service\Flow\Timer\SlaAddition
+ * @uses \OCA\OpenRegister\Service\Flow\Timer\SlaCalculator
+ * @uses \OCA\OpenRegister\Service\Flow\Timer\SlaDeclaration
+ * @uses \OCA\OpenRegister\Service\Flow\Timer\TimerDecision
+ * @uses \OCA\OpenRegister\Service\Flow\Timer\TimerSuspension
+ * @uses \OCA\OpenRegister\Service\Flow\Timer\WorkingCalendar
+ * @uses \OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarDefinition
+ * @uses \OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarHolidays
+ * @uses \OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarRules
+ * @uses \OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarScope
+ * @uses \OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarService
+ * @uses \OCA\OpenRegister\Service\Flow\Timer\WorkingDayRoll
+ * @uses   \OCA\OpenRegister\Db\FlowTimer
+ * @uses   \OCA\OpenRegister\Db\FlowTimerEvent
+ * @uses   \OCA\OpenRegister\Db\FlowTimerEventMapper
+ * @uses   \OCA\OpenRegister\Db\FlowTimerFireMapper
+ * @uses   \OCA\OpenRegister\Db\FlowTimerMapper
+ * @uses   \OCA\OpenRegister\Db\FlowTimer\TimerSubject
+ * @uses   \OCA\OpenRegister\Db\TaskMapper
+ * @uses   \OCA\OpenRegister\Db\TypedFieldsJson
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\TimerChange
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\TimerSubjectRef
  */
 class FlowTimerRecalendarTest extends TestCase {
 

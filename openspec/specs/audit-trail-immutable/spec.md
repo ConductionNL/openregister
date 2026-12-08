@@ -256,6 +256,18 @@ handed no cursor and no cursor resumes it.
 The doelbinding guard SHALL be decided once per register
 and schema within a request, so a list over many objects of a purpose-bound
 schema records one refusal, not one per object.
+Deciding whether the caller may read an entry's object SHALL NOT write a `read`
+entry on the audit trail: the list shows history entries, not the object, and
+a list that logged its own access checks would grow the trail it walks
+(coordinator decision 6 Dec 2026, option (a)). The access check itself is the
+object GET's read path, unchanged.
+
+#### Scenario: listing the scoped audit trail writes no read entries
+
+- **GIVEN** a caller who may read the objects behind a page of scoped audit entries
+- **WHEN** the caller lists the scoped audit trail
+- **THEN** each object is checked through the object GET's read path with RBAC and multitenancy on, with its `read` audit entry switched off, so the trail holds as many rows after the call as before it
+- @e2e exclude {asserted in tests/Unit/Service/Object/ObjectReadAccessReadableAtTest.php and tests/Unit/Service/Audit/ObjectHistoryAfterAMoveTest.php}
 
 #### Scenario: an unreadable object's entries leave no count in the page
 
@@ -459,7 +471,7 @@ The audit trail table SHALL carry an index on `(object_uuid, created)`, so a rea
 
 ### Requirement: Every user-facing read of an object is logged as a read
 
-`GetObject::find()` (`lib/Service/Object/GetObject.php`) SHALL write an audit trail entry with action `read` for every object it returns, on any schema, sensitive or not, while the instance setting `auditTrailsEnabled` is on (default on, `lib/Service/Settings/ConfigurationSettingsHandler.php:327`). The entry SHALL be written through `ReadHistoryService::registerAuditRead()` (`lib/Service/Interaction/ReadHistoryService.php`), the one read registration, which reads the setting and falls back to on when it cannot be read. The entry MUST name the reader and the object and MUST NOT carry a field diff (`AuditTrailMapper::buildAuditTrail()` treats `read` as a no-new-state action). A caller that loads an object as part of another operation MUST be able to skip the entry: `find()` takes `$_audit` (default `true`), passed through by `ObjectService::find()`, and `findSilent()` never logs. Read entries MUST NOT be throttled or merged: each audited read is its own row, and features built on reads (the `_recent` lens) collapse repeats at query time. The audit statistics and chart count `read` beside create, update and delete, so `/audit-trails` shows who viewed a record.
+`GetObject::find()` (`lib/Service/Object/GetObject.php`) SHALL write an audit trail entry with action `read` for every object it returns, on any schema, sensitive or not, while the instance setting `auditTrailsEnabled` is on (default on, `lib/Service/Settings/ConfigurationSettingsHandler.php:327`). The entry SHALL be written through `ReadHistoryService::registerAuditRead()` (`lib/Service/Interaction/ReadHistoryService.php`), the one read registration, which reads the setting and falls back to on when it cannot be read. The entry MUST name the reader and the object and MUST NOT carry a field diff (`AuditTrailMapper::buildAuditTrail()` treats `read` as a no-new-state action). A caller that loads an object as part of another operation MUST be able to skip the entry: `find()` takes `$_audit` (default `true`), passed through by `ObjectService::find()`, and `findSilent()` never logs. The scoped audit list's access check is such a caller (`ObjectReadAccess::readableUnlogged()`): it shows history entries, not the object. Read entries MUST NOT be throttled or merged: each audited read is its own row, and features built on reads (the `_recent` lens) collapse repeats at query time. The audit statistics and chart count `read` beside create, update and delete, so `/audit-trails` shows who viewed a record.
 
 #### Scenario: opening a record writes a read entry
 

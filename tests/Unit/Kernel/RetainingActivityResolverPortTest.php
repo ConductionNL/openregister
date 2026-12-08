@@ -41,6 +41,7 @@ use ReflectionNamedType;
  * The port is bound to the mapper that already answered, and the clocks read through it alone.
  *
  * @covers \OCA\OpenRegister\Service\Deletion\RetentionClockService
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
  */
 final class RetainingActivityResolverPortTest extends TestCase {
 

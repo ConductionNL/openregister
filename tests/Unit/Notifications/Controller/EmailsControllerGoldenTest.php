@@ -48,6 +48,7 @@ use OCA\OpenRegister\Tests\Unit\Service\Object\PermissionAskArgs;
  * @uses \OCA\OpenRegister\Notifications\Controller\Support\EmailsObjectAccess
  * @uses \OCA\OpenRegister\Notifications\Controller\Support\EmailsPlatform
  * @uses \OCA\OpenRegister\Notifications\Service\EmailLinkRequest
+ * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
  */
 class EmailsControllerGoldenTest extends TestCase
 {

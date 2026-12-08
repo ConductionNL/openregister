@@ -299,12 +299,12 @@ export default {
 		discoveredActions() {
 			return [
 				{
-					label: 'Import',
+					label: t('openregister', 'Import'),
 					icon: CloudUpload,
 					run: () => this.$emit('import', this.configuration),
 				},
 				{
-					label: 'View Source',
+					label: t('openregister', 'View source'),
 					icon: OpenInNew,
 					run: () => this.openInNewTab(this.viewSourceUrl),
 					hidden: !this.viewSourceUrl,
@@ -791,7 +791,7 @@ export default {
  */
 function previewUpdateAction(card) {
 	return {
-		label: 'Preview Update',
+		label: t('openregister', 'Preview update'),
 		icon: EyeOutline,
 		run: () => card.handlePreviewUpdate(),
 		hidden: !card.hasUpdateAvailable,
@@ -806,7 +806,7 @@ function previewUpdateAction(card) {
  */
 function checkVersionAction(card) {
 	return {
-		label: 'Check Version',
+		label: t('openregister', 'Check version'),
 		icon: Sync,
 		run: () => card.handleCheckVersion(),
 		hidden: !card.isRemoteConfiguration,
@@ -821,7 +821,7 @@ function checkVersionAction(card) {
  */
 function exportAction(card) {
 	return {
-		label: 'Export',
+		label: t('openregister', 'Export'),
 		icon: Download,
 		run: () => card.handleExport(),
 	}
@@ -853,7 +853,7 @@ function publishAction(card) {
  */
 function gitlabPublishAction(card) {
 	return {
-		label: t('openregister', 'Publish Configuration to GitLab'),
+		label: t('openregister', 'Publish configuration to GitLab'),
 		icon: CloudUploadOutline,
 		run: () => card.handlePublishGitLab(),
 		hidden: !card.isLocalConfiguration,

@@ -11,8 +11,8 @@ import {
 	<CnDialog
 		:name="
 			applicationStore.applicationItem?.uuid
-				? t('openregister', 'Edit Application')
-				: t('openregister', 'Create Application')
+				? t('openregister', 'Edit application')
+				: t('openregister', 'Create application')
 		"
 		:open="true"
 		size="large"
@@ -64,7 +64,7 @@ import {
 
 							<GroupSelect
 								v-model="selectedGroups"
-								:label="t('openregister', 'Nextcloud Groups')"
+								:label="t('openregister', 'Nextcloud groups')"
 								:options="availableGroups"
 								:disabled="loading"
 								:loading="loadingGroups"
@@ -75,7 +75,7 @@ import {
 										'No groups found. Try a different search.',
 									)
 								"
-								hint="Only members of selected groups can access this application"
+								:hint="t('openregister', 'Only members of selected groups can access this application')"
 								@searchChange="searchGroups"
 								@update:modelValue="updateGroups" />
 						</div>
@@ -89,41 +89,41 @@ import {
 						<div class="form-editor">
 							<NcTextField
 								:disabled="loading"
-								:label="t('openregister', 'Storage Quota (MB)')"
+								:label="t('openregister', 'Storage quota (MB)')"
 								type="number"
-								placeholder="0 = unlimited"
+								:placeholder="t('openregister', '0 = unlimited')"
 								:modelValue="storageQuotaMB"
 								@update:modelValue="updateStorageQuota" />
 
 							<NcTextField
 								:disabled="loading"
-								:label="t('openregister', 'Bandwidth Quota (MB/month)')"
+								:label="t('openregister', 'Bandwidth quota (MB/month)')"
 								type="number"
-								placeholder="0 = unlimited"
+								:placeholder="t('openregister', '0 = unlimited')"
 								:modelValue="bandwidthQuotaMB"
 								@update:modelValue="updateBandwidthQuota" />
 
 							<NcTextField
 								:disabled="loading"
-								label="API Request Quota (requests/day)"
+								:label="t('openregister', 'API request quota (requests/day)')"
 								type="number"
-								placeholder="0 = unlimited"
+								:placeholder="t('openregister', '0 = unlimited')"
 								:modelValue="applicationItem.quota?.requests || 0"
 								@update:modelValue="updateRequestQuota" />
 
 							<NcTextField
 								:disabled="loading"
-								:label="t('openregister', 'User Quota')"
+								:label="t('openregister', 'User quota')"
 								type="number"
-								placeholder="0 = unlimited (not applicable for applications)"
+								:placeholder="t('openregister', '0 = unlimited (not applicable for applications)')"
 								:modelValue="applicationItem.quota?.users || 0"
 								@update:modelValue="updateUserQuota" />
 
 							<NcTextField
 								:disabled="loading"
-								:label="t('openregister', 'Group Quota')"
+								:label="t('openregister', 'Group quota')"
 								type="number"
-								placeholder="0 = unlimited"
+								:placeholder="t('openregister', '0 = unlimited')"
 								:modelValue="applicationItem.quota?.groups || 0"
 								@update:modelValue="updateGroupQuota" />
 						</div>
@@ -160,7 +160,7 @@ import {
 		</div>
 
 		<template #actions>
-			<CloseCancelButton :label="success ? 'Close' : 'Cancel'" @click="closeModal" />
+			<CloseCancelButton :success="success" @click="closeModal" />
 			<NcButton
 				v-if="!success"
 				:disabled="loading || !applicationItem.name.trim()"
@@ -349,7 +349,7 @@ export default {
 					})
 					.catch((error) => {
 						console.error('Error loading Nextcloud groups:', error)
-						this.error = 'Failed to load Nextcloud groups'
+						this.error = t('openregister', 'Failed to load Nextcloud groups')
 						this.loadingGroups = false
 					})
 			}
@@ -531,7 +531,7 @@ export default {
 		refusedBlankName() {
 			// Validate required fields
 			if (!this.applicationItem.name.trim()) {
-				this.error = 'Application name is required'
+				this.error = t('openregister', 'Application name is required')
 				this.loading = false
 				return true
 			}
@@ -566,7 +566,7 @@ export default {
 		showSaveFailure(error) {
 			this.success = false
 			this.error =
-				error.message || 'An error occurred while saving the application'
+				error.message || t('openregister', 'An error occurred while saving the application')
 		},
 
 		/**

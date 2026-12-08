@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Search\Service\OData;
 
-use OCA\OpenRegister\Kernel\Contracts\Core\ReadPurposeRefusalInterface;
+use OCA\OpenRegister\Kernel\Contracts\ReadPurposeRefusalReaderInterface;
 use RuntimeException;
 
 /**
@@ -71,13 +71,13 @@ final class ODataRefusal extends RuntimeException {
 	/**
 	 * A read refused for want of a purpose, answered as the REST list answers it.
 	 *
-	 * @param ReadPurposeRefusalInterface $refusal The refusal.
+	 * @param ReadPurposeRefusalReaderInterface $refusal The refusal.
 	 *
 	 * @return self
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-an-odata-v4-endpoint-for-external-bi-tool-integration
 	 */
-	public static function purpose(ReadPurposeRefusalInterface $refusal): self {
+	public static function purpose(ReadPurposeRefusalReaderInterface $refusal): self {
 		return new self(message: 'purpose refused', status: $refusal->getStatusCode(), body: $refusal->toResponseBody());
 	}//end purpose()
 }//end class

@@ -67,42 +67,15 @@ final class OoxmlPackage {
 	private array $parts = [];
 
 	/**
-	 * Read a package from disk.
+	 * Constructor.
 	 *
-	 * @param string $path The package file.
+	 * OoxmlPackageReader builds a package from the parts it read off disk.
 	 *
-	 * @return self
-	 *
-	 * @throws SanitizationException When the file is not a readable OOXML package.
-	 *
-	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-spreadsheets-and-slides-are-sanitised-like-documents-req-rrs-003
+	 * @param array<string, string> $parts The parts, by name, in their original order.
 	 */
-	public static function read(string $path): self {
-		$zip = new ZipArchive();
-		if ($zip->open($path) !== true) {
-			throw new SanitizationException(reason: SanitizationException::REASON_CORRUPT_ZIP, message: 'Document is not a valid zip package');
-		}
-
-		$package = new self();
-		for ($index = 0; $index < $zip->numFiles; $index++) {
-			$name  = $zip->getNameIndex($index);
-			$bytes = $zip->getFromIndex($index);
-			if ($name === false || $bytes === false) {
-				$zip->close();
-				throw new SanitizationException(reason: SanitizationException::REASON_CORRUPT_ZIP, message: 'Document package has an unreadable part');
-			}
-
-			$package->parts[$name] = $bytes;
-		}
-
-		$zip->close();
-
-		if ($package->has(name: self::CONTENT_TYPES) === false) {
-			throw new SanitizationException(reason: SanitizationException::REASON_ENCRYPTED, message: 'Document is encrypted or not a valid OOXML package');
-		}
-
-		return $package;
-	}//end read()
+	public function __construct(array $parts=[]) {
+		$this->parts = $parts;
+	}//end __construct()
 
 	/**
 	 * Write the package to disk, replacing what is there.
@@ -230,26 +203,6 @@ final class OoxmlPackage {
 	}//end putDom()
 
 	/**
-	 * The relationships file of a part (`xl/_rels/workbook.xml.rels` for `xl/workbook.xml`).
-	 *
-	 * @param string $part The source part name.
-	 *
-	 * @return string
-	 *
-	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-spreadsheets-and-slides-are-sanitised-like-documents-req-rrs-003
-	 */
-	public static function relsName(string $part): string {
-		$directory = dirname($part);
-		$prefix    = '';
-		// The package itself is the part '' and dirname('') is '', not '.': its relationships live in `_rels/.rels`.
-		if ($directory !== '.' && $directory !== '') {
-			$prefix = $directory . '/';
-		}
-
-		return $prefix . '_rels/' . basename($part) . '.rels';
-	}//end relsName()
-
-	/**
 	 * The relationships of a part, with each internal target resolved to a part name.
 	 *
 	 * @param string $part The source part name.
@@ -259,7 +212,7 @@ final class OoxmlPackage {
 	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-spreadsheets-and-slides-are-sanitised-like-documents-req-rrs-003
 	 */
 	public function relationships(string $part): array {
-		$dom = $this->dom(name: self::relsName(part: $part));
+		$dom = $this->dom(name: OoxmlPartNames::relsName(part: $part));
 		if ($dom === null) {
 			return [];
 		}
@@ -269,7 +222,7 @@ final class OoxmlPackage {
 			assert($element instanceof DOMElement);
 			$target = null;
 			if (strtolower($element->getAttribute('TargetMode')) !== 'external') {
-				$target = self::resolve(source: $part, target: $element->getAttribute('Target'));
+				$target = OoxmlPartNames::resolve(source: $part, target: $element->getAttribute('Target'));
 			}
 
 			$relationships[] = ['id' => $element->getAttribute('Id'), 'type' => $element->getAttribute('Type'), 'target' => $target];
@@ -289,7 +242,7 @@ final class OoxmlPackage {
 	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-spreadsheets-and-slides-are-sanitised-like-documents-req-rrs-003
 	 */
 	public function removeRelationships(string $part, array $ids): void {
-		$relsName = self::relsName(part: $part);
+		$relsName = OoxmlPartNames::relsName(part: $part);
 		$dom      = $this->dom(name: $relsName);
 		if ($dom === null || $ids === []) {
 			return;
@@ -321,7 +274,7 @@ final class OoxmlPackage {
 		}
 
 		$targets = array_filter(array_column($this->relationships(part: $name), 'target'));
-		unset($this->parts[$name], $this->parts[self::relsName(part: $name)]);
+		unset($this->parts[$name], $this->parts[OoxmlPartNames::relsName(part: $name)]);
 		$this->removeOverride(name: $name);
 
 		$removed = [$name];
@@ -394,35 +347,4 @@ final class OoxmlPackage {
 		return $prefix . substr(basename($relsName), 0, -strlen('.rels'));
 	}//end sourceOf()
 
-	/**
-	 * A relationship target as a part name: relative to the source's folder, or absolute from the root.
-	 *
-	 * @param string $source The source part name.
-	 * @param string $target The relationship's Target.
-	 *
-	 * @return string
-	 *
-	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-spreadsheets-and-slides-are-sanitised-like-documents-req-rrs-003
-	 */
-	public static function resolve(string $source, string $target): string {
-		if (str_starts_with($target, '/') === true) {
-			return ltrim($target, '/');
-		}
-
-		$directory = dirname($source);
-		$segments  = [];
-		if ($directory !== '.' && $directory !== '') {
-			$segments = explode('/', $directory);
-		}
-
-		foreach (explode('/', $target) as $segment) {
-			if ($segment === '..') {
-				array_pop($segments);
-			} elseif ($segment !== '.' && $segment !== '') {
-				$segments[] = $segment;
-			}
-		}
-
-		return implode('/', $segments);
-	}//end resolve()
 }//end class

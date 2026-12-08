@@ -43,8 +43,11 @@ use OCA\OpenRegister\Exception\ObjectStateWriteException;
 use OCA\OpenRegister\Exception\SharedMasterDataWriteException;
 use OCA\OpenRegister\Service\DeclaredRow;
 use OCA\OpenRegister\Service\Object\SaveObject;
+use OCA\OpenRegister\Service\Object\SaveObject\SaveObjectRecords;
+use OCA\OpenRegister\Service\Object\SaveObject\SaveObjectRuntime;
 use OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveCall;
 use OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveFlags;
+use OCA\OpenRegister\Service\Object\SaveObject\SaveObjectTenancy;
 use OCA\OpenRegister\Service\OrganisationService;
 use OCA\OpenRegister\Service\SharedMasterDataService;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -376,15 +379,19 @@ class SaveObjectAccessPathsGoldenTest extends TestCase {
 		$reflection = new ReflectionClass(SaveObject::class);
 		$handler    = $reflection->newInstanceWithoutConstructor();
 		$values     = [
-			'organisationService' => $organisations,
-			'container' => $container,
-			'auditTrailMapper' => $audit,
+			'tenancy' => new SaveObjectTenancy(organisationService: $organisations),
+			'runtime' => new SaveObjectRuntime(
+				cacheHandler: $this->createMock(originalClassName: \OCA\OpenRegister\Service\Object\CacheHandlerInterface::class),
+				container: $container
+			),
+			'records' => new SaveObjectRecords(
+				auditTrailMapper: $audit,
+				settingsService: $this->createMock(originalClassName: \OCA\OpenRegister\Service\SettingsServiceInterface::class),
+				tmloService: $this->createMock(originalClassName: \OCA\OpenRegister\Kernel\Contracts\Core\ObjectArchivalMetadataInterface::class)
+			),
 			'logger' => $logger,
 			'objectEntityMapper' => $mapper,
 			'userSession' => $session,
-			'appConfig' => null,
-			'objectSourceRegistry' => null,
-			'runContext' => null,
 		];
 		foreach ($values as $name => $value) {
 			$property = $reflection->getProperty($name);

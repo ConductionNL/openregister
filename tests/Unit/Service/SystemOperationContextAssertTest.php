@@ -28,7 +28,7 @@ declare(strict_types=1);
  * @spec openspec/specs/system-operation-context/spec.md
  */
 
-namespace Unit\Service;
+namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Exception\SystemContextUnavailableException;
 use OCA\OpenRegister\Service\SystemOperationContext;

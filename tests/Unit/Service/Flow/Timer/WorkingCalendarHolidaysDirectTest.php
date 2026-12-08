@@ -39,6 +39,8 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarHolidays
  * @uses   \OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarDefinition
  * @uses   \OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarRules
+ * @uses \OCA\OpenRegister\Service\Flow\Timer\ServiceHours
+ * @uses \OCA\OpenRegister\Service\Flow\Timer\ServiceHoursDeclaration
  */
 class WorkingCalendarHolidaysDirectTest extends TestCase {
 

@@ -46,6 +46,7 @@ function mountPage(uuid = 'task-1') {
 			mocks: {
 				$route: { params: { uuid } },
 				t: (app, text, vars) => (vars ? text.replace(/\{(\w+)\}/g, (m, k) => vars[k]) : text),
+				n: (app, one, many, count, vars) => (count === 1 ? one : many).replace(/\{(\w+)\}/g, (m, k) => vars[k]),
 			},
 			stubs: { RouterLink: { props: ['to'], template: '<a :data-to="JSON.stringify(to)"><slot /></a>' } },
 		},

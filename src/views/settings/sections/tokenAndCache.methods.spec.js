@@ -153,7 +153,7 @@ describe('ApiTokenConfiguration token tests', () => {
 	it.each([
 		[{ response: { data: { message: 'Bad credentials' } }, message: 'ignored' }, 'Bad credentials'],
 		[{ message: 'Network Error' }, 'Network Error'],
-		[{}, 'Unknown error'],
+		[{}, 't:Unknown error'],
 	])('reports a failing test with the most specific message from %j', async (error, message) => {
 		axios.post.mockRejectedValue(error)
 		const state = tokens()
@@ -236,9 +236,9 @@ describe('CacheManagement', () => {
 	})
 
 	it('selects the stored warm-up interval, or every hour for an unknown one', () => {
-		expect(cache({ warmupInterval: 900 }).selectedWarmupOption).toEqual({ label: 'Every 15 minutes', value: 900 })
-		expect(cache({ warmupInterval: 0 }).selectedWarmupOption).toEqual({ label: 'Disabled', value: 0 })
-		expect(cache({ warmupInterval: 7 }).selectedWarmupOption).toEqual({ label: 'Every hour', value: 3600 })
+		expect(cache({ warmupInterval: 900 }).selectedWarmupOption).toEqual({ label: 't:Every 15 minutes', value: 900 })
+		expect(cache({ warmupInterval: 0 }).selectedWarmupOption).toEqual({ label: 't:Disabled', value: 0 })
+		expect(cache({ warmupInterval: 7 }).selectedWarmupOption).toEqual({ label: 't:Every hour', value: 3600 })
 	})
 
 	it('saves a chosen warm-up interval, and ignores a cleared choice', () => {

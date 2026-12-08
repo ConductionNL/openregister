@@ -348,3 +348,61 @@ describe('DashboardIndex — refresh and live refetch', () => {
 		expect(unsubscribed.scheduleLiveRefetch).not.toHaveBeenCalled()
 	})
 })
+
+describe('DashboardIndex — Objects by Schema rows in batches', () => {
+	/**
+	 * A view whose schemaData and shownSchemaRows run against the mocked store.
+	 *
+	 * @param {number} count How many schemas the chart data holds
+	 * @return {object} The context
+	 */
+	function withSchemaRows(count) {
+		Object.assign(dashboardStore, {
+			chartData: { objectsBySchema: { labels: Array.from({ length: count }, (_, i) => `S${i}`), series: Array.from({ length: count }, () => 1) } },
+		})
+		const ctx = view({ schemaRowCount: 0 })
+		Object.defineProperty(ctx, 'schemaData', { get: () => computedCall('schemaData', ctx), configurable: true })
+		Object.defineProperty(ctx, 'shownSchemaRows', { get: () => computedCall('shownSchemaRows', ctx), configurable: true })
+		return ctx
+	}
+
+	beforeEach(() => {
+		window.requestIdleCallback = jest.fn(() => 3)
+		window.cancelIdleCallback = jest.fn()
+	})
+
+	afterEach(() => {
+		delete window.requestIdleCallback
+		delete window.cancelIdleCallback
+	})
+
+	/** @spec openspec/specs/built-in-dashboards/spec.md#requirement-the-dashboards-objects-by-schema-table-gets-its-rows-in-batches */
+	it('hands the first 24 rows to the table at once and the rest in idle-time batches', () => {
+		const ctx = withSchemaRows(60)
+
+		DashboardIndex.watch.schemaData.handler.call(ctx)
+		expect(ctx.shownSchemaRows).toHaveLength(24)
+		expect(ctx.shownSchemaRows).toEqual(ctx.schemaData.slice(0, 24))
+
+		window.requestIdleCallback.mock.calls[0][0]()
+		window.requestIdleCallback.mock.calls[1][0]()
+		expect(ctx.shownSchemaRows).toEqual(ctx.schemaData)
+	})
+
+	/** @spec openspec/specs/built-in-dashboards/spec.md#requirement-the-dashboards-objects-by-schema-table-gets-its-rows-in-batches */
+	it('keeps the rows it showed when the chart data is read again, and stops on unmount', () => {
+		const ctx = withSchemaRows(60)
+		ctx.schemaRowCount = 48
+
+		DashboardIndex.watch.schemaData.handler.call(ctx)
+		expect(ctx.shownSchemaRows).toHaveLength(48)
+
+		DashboardIndex.beforeUnmount.call(ctx)
+		expect(window.cancelIdleCallback).toHaveBeenCalledWith(3)
+	})
+
+	/** @spec openspec/specs/built-in-dashboards/spec.md#requirement-the-dashboards-objects-by-schema-table-gets-its-rows-in-batches */
+	it('watches the rows from the start, so data already in the store is shown', () => {
+		expect(DashboardIndex.watch.schemaData.immediate).toBe(true)
+	})
+})

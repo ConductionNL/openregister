@@ -38,6 +38,12 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Service\Rules\DeclaredRuleDescriptors
  * @uses   \OCA\OpenRegister\Service\Rules\RuleDescriptor
  * @uses   \OCA\OpenRegister\Service\Rules\RuleVocabulary
+ * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
+ * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
+ * @uses \OCA\OpenRegister\Service\Rules\NamedConditionGraph
+ * @uses \OCA\OpenRegister\Service\Rules\RuleEffect
+ * @uses \OCA\OpenRegister\Service\Rules\RuleOrigin
+ * @uses \OCA\OpenRegister\Service\Rules\RuleScope
  */
 class NamedConditionCheckTest extends TestCase {
 
@@ -131,7 +137,7 @@ class NamedConditionCheckTest extends TestCase {
 	}//end testASchemaWithoutNamedConditionsSaves()
 
 	public function testTheRuleIdsNameEveryConditionThatCanReferenceOne(): void {
-		$nodes = NamedConditionCheck::conditionNodes(
+		$nodes = (new NamedConditionCheck())->conditionNodes(
 			self::schema([]),
 			[
 				'x-openregister-lifecycle'   => ['transitions' => ['afhandelen' => ['condition' => ['$condition' => 'x']], 'heropenen' => []]],

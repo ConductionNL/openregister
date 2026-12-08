@@ -51,6 +51,9 @@ use Symfony\Component\Console\Tester\CommandTester;
  * @uses \OCA\OpenRegister\Service\Organisation\OrganisationAnnotation
  * @uses \OCA\OpenRegister\Service\Organisation\OrganisationFromProperty
  * @uses \OCA\OpenRegister\Service\WriteCause
+ * @uses \OCA\OpenRegister\Db\AuditTrail
+ * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
+ * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
  */
 class ReconcileOrganisationCommandTest extends TestCase {
 
@@ -263,4 +266,58 @@ class ReconcileOrganisationCommandTest extends TestCase {
 			$tester->getDisplay()
 		);
 	}//end testASchemaWithoutTheAnnotationIsNotWalked()
+
+	/**
+	 * Without both --register and --schema the command refuses and reads nothing.
+	 *
+	 * @return void
+	 */
+	public function testRegisterAndSchemaAreBothRequired(): void {
+		$tables = $this->createMock(MagicMapperInterface::class);
+		$tables->expects($this->never())->method('findAllInRegisterSchemaTable');
+
+		$tester = $this->tester(objects: [], capture: $tables);
+		$exit = $tester->execute(['--register' => 'publications']);
+
+		$this->assertSame(Command::FAILURE, $exit);
+		$this->assertStringContainsString('--register and --schema are both required.', $tester->getDisplay());
+	}//end testRegisterAndSchemaAreBothRequired()
+
+	/**
+	 * A register or schema that cannot be found fails the command with the lookup's message.
+	 *
+	 * @return void
+	 */
+	public function testAnUnknownRegisterFailsWithItsMessage(): void {
+		$registers = $this->createMock(RegisterMapperInterface::class);
+		$registers->method('find')->willThrowException(new \OCP\AppFramework\Db\DoesNotExistException('Register nergens not found'));
+		$catalog = $this->createMock(SchemaCatalogInterface::class);
+		$catalog->method('registers')->willReturn($registers);
+		$catalog->expects($this->never())->method('tables');
+
+		$tester = new CommandTester(new ReconcileOrganisationCommand(catalog: $catalog, audit: $this->createMock(AuditTrailMapperInterface::class)));
+		$exit = $tester->execute(['--register' => 'nergens', '--schema' => 'publication']);
+
+		$this->assertSame(Command::FAILURE, $exit);
+		$this->assertStringContainsString('Register nergens not found', $tester->getDisplay());
+	}//end testAnUnknownRegisterFailsWithItsMessage()
+
+	/**
+	 * A row that is not an object entity is passed over, not counted.
+	 *
+	 * @return void
+	 */
+	public function testARowThatIsNotAnObjectIsPassedOver(): void {
+		$objects = [
+			['uuid' => 'raw-row'],
+			$this->publication(uuid: 'aaa', named: self::NAMED, organisation: self::STAMPED),
+		];
+
+		$tester = $this->tester(objects: $objects);
+		$exit = $tester->execute(['--register' => 'publications', '--schema' => 'publication']);
+
+		$this->assertSame(Command::SUCCESS, $exit);
+		$this->assertStringContainsString('Disagreeing 1, changed 0', $tester->getDisplay());
+		$this->assertStringNotContainsString('raw-row', $tester->getDisplay());
+	}//end testARowThatIsNotAnObjectIsPassedOver()
 }//end class

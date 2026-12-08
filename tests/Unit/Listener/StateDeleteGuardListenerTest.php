@@ -43,6 +43,14 @@ use RuntimeException;
 
 /**
  * @covers \OCA\OpenRegister\Listener\StateDeleteGuardListener
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Db\SchemaCatalog
+ * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
+ * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
+ * @uses \OCA\OpenRegister\Event\AbstractObjectEntityEvent
+ * @uses \OCA\OpenRegister\Event\AbstractPreWriteObjectEvent
+ * @uses \OCA\OpenRegister\Listener\Support\EventSchemaLookup
  *
  * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-lifecycle-state-may-refuse-delete
  */
@@ -184,6 +192,26 @@ final class StateDeleteGuardListenerTest extends TestCase {
 		$this->listener->handle($event);
 
 		$this->assertFalse($event->isPropagationStopped());
+	}
+
+	public function testAnObjectWithoutASchemaIsLeftToTheOtherGuards(): void {
+		$this->schemaMapper->expects($this->never())->method('find');
+		$object = new ObjectEntity();
+		$object->setUuid('obj-2');
+		$object->setObject(['status' => 'signed']);
+
+		$event = new ObjectDeletingEvent(object: $object);
+		$this->listener->handle($event);
+
+		$this->assertFalse($event->isPropagationStopped());
+	}
+
+	public function testAnObjectWithoutAStateIsNotRefused(): void {
+		$schema = $this->schemaWithStates(['signed' => ['refusesDelete' => true]]);
+
+		foreach ([[], ['status' => ''], ['status' => ['signed']]] as $data) {
+			$this->assertNull(StateDeleteGuardListener::refusingBlock($schema, $data), json_encode($data));
+		}
 	}
 
 	public function testAnotherEventIsIgnored(): void {

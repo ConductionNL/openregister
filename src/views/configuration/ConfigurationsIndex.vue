@@ -95,7 +95,7 @@ import { configurationStore, navigationStore } from '../../store/store.js'
 						selectable
 						rowClickToView
 						:selectedIds="selectedConfigurations"
-						:selectAllLabel="t('openregister', 'Select All')"
+						:selectAllLabel="t('openregister', 'Select all')"
 						@select="selectedConfigurations = $event"
 						@selectAll="toggleSelectAll">
 						<template #column-title="{ row: configuration }">
@@ -309,7 +309,7 @@ export default {
 		headerActions() {
 			return [
 				{
-					label: 'Create Configuration',
+					label: t('openregister', 'Create configuration'),
 					icon: Plus,
 					run: () => {
 						configurationStore.setConfigurationItem(null)
@@ -317,7 +317,7 @@ export default {
 					},
 				},
 				{
-					label: 'Import Configuration',
+					label: t('openregister', 'Import configuration'),
 					icon: CloudUpload,
 					run: () => navigationStore.setModal('importConfiguration'),
 				},
@@ -335,8 +335,8 @@ export default {
 			return [
 				{ key: 'title', label: t('openregister', 'Title'), cellClass: 'cn-cell--wrap' },
 				{ key: 'sourceType', label: t('openregister', 'Source') },
-				{ key: 'localVersion', label: t('openregister', 'Local Version') },
-				{ key: 'remoteVersion', label: t('openregister', 'Remote Version') },
+				{ key: 'localVersion', label: t('openregister', 'Local version') },
+				{ key: 'remoteVersion', label: t('openregister', 'Remote version') },
 				{ key: 'status', label: t('openregister', 'Status'), cellClass: 'cn-cell--wrap' },
 				{ key: 'updated', label: t('openregister', 'Updated') },
 			]
@@ -421,19 +421,19 @@ export default {
 				viewAction(() => this.handleView(configuration)),
 				editAction(() => this.handleEdit(configuration)),
 				{
-					label: 'Check Version',
+					label: t('openregister', 'Check version'),
 					icon: Sync,
 					run: () => this.checkVersion(configuration),
 					hidden: !this.isRemoteConfiguration(configuration),
 				},
 				{
-					label: 'Preview Update',
+					label: t('openregister', 'Preview update'),
 					icon: EyeOutline,
 					run: () => this.previewUpdate(configuration),
 					hidden: !this.hasUpdateAvailable(configuration),
 				},
 				{
-					label: 'Export',
+					label: t('openregister', 'Export'),
 					icon: Download,
 					run: () => this.handleExport(configuration),
 				},

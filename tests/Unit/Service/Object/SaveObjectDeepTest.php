@@ -151,8 +151,8 @@ class SaveObjectDeepTest extends TestCase {
 					),
 					values: new \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectValueHandlers(
 						translationHandler: $this->createMock(TranslationHandler::class),
-						translationProjectionService: $this->createMock(\OCA\OpenRegister\Service\TranslationProjectionService::class),
-						translationStatusService: $this->createMock(\OCA\OpenRegister\Service\TranslationStatusService::class)
+						sourceLanguages: $this->createMock(\OCA\OpenRegister\Service\TranslationProjectionService::class),
+						translationStatus: $this->createMock(\OCA\OpenRegister\Service\TranslationStatusService::class)
 					)
 				),
 				platform: new \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectPlatform(
@@ -556,11 +556,7 @@ class SaveObjectDeepTest extends TestCase {
 	}
 
 	public function testScanForRelationsSchemaCatchesException(): void {
-		$schema = $this->getMockBuilder(Schema::class)
-			->onlyMethods(['getConfiguration', 'getProperties', 'getSchemaObject', 'hasPropertyAuthorization'])
-			->getMock();
-		$schema->method('getSchemaObject')
-			->willThrowException(new Exception('Schema error'));
+		$schema = $this->schemaWhoseObjectCannotBeBuilt(message: 'Schema error');
 
 		$data = ['field' => 'dec9ac6e-a4fd-40fc-be5f-e7ef6e5defb4'];
 		$result = $this->handler->scanForRelations($data, '', $schema);
@@ -731,14 +727,14 @@ class SaveObjectDeepTest extends TestCase {
 	// ── clearAllCaches / cache management tests ─────────────────────────
 
 	public function testClearAllCaches(): void {
-		$this->setPrivateProperty('createdSubObjects', ['uuid' => ['data']]);
+		(new ReflectionClass(SaveObject::class))->getMethod('cascade')->invoke($this->handler)->createdSubObjects = ['uuid' => ['data']];
 		$this->setPrivateProperty('schemaCache', ['1' => $this->createMockSchema()]);
 		$this->setPrivateProperty('registerCache', ['1' => $this->createMockRegister()]);
 		$this->setPrivateProperty('schemaReferenceCache', ['ref' => '1']);
 
 		$this->handler->clearAllCaches();
 
-		$this->assertEmpty($this->getPrivateProperty('createdSubObjects'));
+		$this->assertEmpty((new ReflectionClass(SaveObject::class))->getMethod('cascade')->invoke($this->handler)->createdSubObjects);
 		$this->assertEmpty($this->getPrivateProperty('schemaCache'));
 		$this->assertEmpty($this->getPrivateProperty('registerCache'));
 		$this->assertEmpty($this->getPrivateProperty('schemaReferenceCache'));
@@ -809,10 +805,7 @@ class SaveObjectDeepTest extends TestCase {
 	}
 
 	public function testApplyAlwaysDefaultsSchemaException(): void {
-		$schema = $this->getMockBuilder(Schema::class)
-			->onlyMethods(['getConfiguration', 'getProperties', 'getSchemaObject', 'hasPropertyAuthorization'])
-			->getMock();
-		$schema->method('getSchemaObject')->willThrowException(new Exception('Schema error'));
+		$schema = $this->schemaWhoseObjectCannotBeBuilt(message: 'Schema error');
 
 		$data = ['name' => 'test'];
 		$this->assertSame($data, $this->handler->applyAlwaysDefaults($schema, $data));
@@ -852,10 +845,7 @@ class SaveObjectDeepTest extends TestCase {
 	}
 
 	public function testApplyPropertyDefaultsSchemaException(): void {
-		$schema = $this->getMockBuilder(Schema::class)
-			->onlyMethods(['getConfiguration', 'getProperties', 'getSchemaObject', 'hasPropertyAuthorization'])
-			->getMock();
-		$schema->method('getSchemaObject')->willThrowException(new Exception('error'));
+		$schema = $this->schemaWhoseObjectCannotBeBuilt(message: 'error');
 
 		$data = ['name' => 'test'];
 		$this->assertSame($data, $this->handler->applyPropertyDefaults($schema, $data));
@@ -952,4 +942,35 @@ class SaveObjectDeepTest extends TestCase {
 
 		return $schema;
 	}
+
+	/**
+	 * A real Schema whose JSON Schema object cannot be built.
+	 *
+	 * @param string $message The failure the schema reports.
+	 *
+	 * @return Schema
+	 */
+	private function schemaWhoseObjectCannotBeBuilt(string $message): Schema {
+		return new class($message) extends Schema {
+			/**
+			 * Keeps what the overrides answer.
+			 *
+			 * @param string $failure What the override reads.
+			 */
+			public function __construct(private readonly string $failure) {
+				parent::__construct();
+			}
+
+			/**
+			 * Fails the way this test needs.
+			 *
+			 * @param \OCP\IURLGenerator $urlGenerator What the override reads.
+			 *
+			 * @return \stdClass
+			 */
+			public function getSchemaObject(\OCP\IURLGenerator $urlGenerator): \stdClass {
+				throw new Exception($this->failure);
+			}
+		};
+	}//end schemaWhoseObjectCannotBeBuilt()
 }

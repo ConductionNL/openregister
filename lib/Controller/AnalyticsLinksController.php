@@ -261,7 +261,9 @@ class AnalyticsLinksController extends Controller {
 		return $this->whenAnalyticsInstalled(
 			answer: fn (): JSONResponse => $this->onLinkedObject(
 				route: $this->routeOf(ref: $ref),
-				action: LinkedSourceActions::unlink(unlink: fn (string $uuid) => $this->analyticsLinkService->unlinkReport($uuid, (int)$reportId))
+				action: (new LinkedSourceActions(request: $this->request))->unlink(
+					unlink: fn (string $uuid) => $this->analyticsLinkService->unlinkReport($uuid, (int)$reportId)
+				)
 			)
 		);
 	}//end destroyFor()
@@ -283,7 +285,7 @@ class AnalyticsLinksController extends Controller {
 	public function available(): JSONResponse {
 		return $this->whenAnalyticsInstalled(
 			answer: fn (): JSONResponse => LinkedSourceResponses::listed(
-				items: $this->analyticsLinkService->getAvailableReports(LinkedSourceActions::search(request: $this->request))
+				items: $this->analyticsLinkService->getAvailableReports((new LinkedSourceActions(request: $this->request))->search())
 			)
 		);
 	}//end available()

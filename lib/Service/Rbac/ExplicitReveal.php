@@ -56,12 +56,6 @@ use OCA\OpenRegister\Support\OrderParameter;
 class ExplicitReveal implements ExplicitRevealInterface {
 	use MagicColumnNameTrait;
 
-
-	/**
-	 * How many characters of the value the mask keeps.
-	 */
-	private const VISIBLE = 4;
-
 	/**
 	 * The properties a read may see, per object id.
 	 *
@@ -163,11 +157,7 @@ class ExplicitReveal implements ExplicitRevealInterface {
 	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	public static function isExplicit(mixed $definition): bool {
-		if (is_array($definition) === false) {
-			return false;
-		}
-
-		return self::isExplicitRules(rules: ($definition['authorization'] ?? null));
+		return ExplicitRevealRules::isExplicit(definition: $definition);
 	}//end isExplicit()
 
 	/**
@@ -180,7 +170,7 @@ class ExplicitReveal implements ExplicitRevealInterface {
 	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	public static function isExplicitRules(mixed $rules): bool {
-		return is_array($rules) === true && ($rules[self::KEY] ?? null) === self::EXPLICIT;
+		return ExplicitRevealRules::isExplicitRules(rules: $rules);
 	}//end isExplicitRules()
 
 	/**
@@ -193,18 +183,7 @@ class ExplicitReveal implements ExplicitRevealInterface {
 	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	public static function explicitProperties(?Schema $schema): array {
-		if ($schema === null) {
-			return [];
-		}
-
-		$names = [];
-		foreach (($schema->getProperties() ?? []) as $name => $definition) {
-			if (self::isExplicit(definition: $definition) === true) {
-				$names[] = (string)$name;
-			}
-		}
-
-		return $names;
+		return ExplicitRevealRules::explicitProperties(schema: $schema);
 	}//end explicitProperties()
 
 	/**
@@ -219,20 +198,7 @@ class ExplicitReveal implements ExplicitRevealInterface {
 	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	public static function mask(mixed $value): string {
-		if (is_scalar($value) === false) {
-			return '';
-		}
-
-		$text = (string)$value;
-		if ($text === '') {
-			return '';
-		}
-
-		if (mb_strlen($text) <= 2 * self::VISIBLE) {
-			return str_repeat('*', 5);
-		}
-
-		return str_repeat('*', 5) . mb_substr($text, -self::VISIBLE);
+		return ExplicitRevealRules::mask(value: $value);
 	}//end mask()
 
 	/**
@@ -247,26 +213,8 @@ class ExplicitReveal implements ExplicitRevealInterface {
 	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	public static function maskAll(?Schema $schema, array $object): array {
-		foreach (self::explicitProperties(schema: $schema) as $name) {
-			if (self::hasSetValue(object: $object, name: $name) === true) {
-				$object[$name] = self::mask(value: $object[$name]);
-			}
-		}
-
-		return $object;
+		return ExplicitRevealRules::maskAll(schema: $schema, object: $object);
 	}//end maskAll()
-
-	/**
-	 * Whether the object carries a value for this property that is not null or empty.
-	 *
-	 * @param array<string, mixed> $object The object.
-	 * @param string               $name   The property.
-	 *
-	 * @return bool
-	 */
-	private static function hasSetValue(array $object, string $name): bool {
-		return (array_key_exists($name, $object) === true && $object[$name] !== null && $object[$name] !== '');
-	}//end hasSetValue()
 
 	/**
 	 * Mask the explicit-reveal values of a history entry's change set:
@@ -280,15 +228,7 @@ class ExplicitReveal implements ExplicitRevealInterface {
 	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	public static function maskChanges(?Schema $schema, array $changed): array {
-		foreach (self::explicitProperties(schema: $schema) as $name) {
-			if (array_key_exists($name, $changed) === false) {
-				continue;
-			}
-
-			$changed[$name] = ExplicitRevealChangeMask::maskChange(change: $changed[$name]);
-		}
-
-		return $changed;
+		return ExplicitRevealRules::maskChanges(schema: $schema, changed: $changed);
 	}//end maskChanges()
 
 	/**
@@ -359,28 +299,7 @@ class ExplicitReveal implements ExplicitRevealInterface {
 	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	public static function restoreMasked(MaskedWrite $write): array {
-		$incoming = $write->incoming;
-		foreach (array_intersect(self::explicitProperties(schema: $write->schema), array_keys($incoming), array_keys($write->stored)) as $name) {
-			$incoming[$name] = self::unmasked(sent: $incoming[$name], stored: $write->stored[$name]);
-		}
-
-		return $incoming;
+		return ExplicitRevealRules::restoreMasked(write: $write);
 	}//end restoreMasked()
 
-	/**
-	 * The stored value when a write sent back its mask, otherwise what was sent.
-	 *
-	 * @param mixed $sent   The value in the write payload.
-	 * @param mixed $stored The stored value.
-	 *
-	 * @return mixed The value to write.
-	 */
-	private static function unmasked(mixed $sent, mixed $stored): mixed {
-		$mask = self::mask(value: $stored);
-		if ($mask !== '' && $sent === $mask) {
-			return $stored;
-		}
-
-		return $sent;
-	}//end unmasked()
 }//end class

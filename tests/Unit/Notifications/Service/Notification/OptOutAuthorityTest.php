@@ -41,6 +41,7 @@ use OCA\OpenRegister\Notifications\Service\Notification\OptOutQuestion;
 /**
  * @covers \OCA\OpenRegister\Notifications\Service\Notification\OptOutAuthority
  * @uses \OCA\OpenRegister\Notifications\Service\Notification\OptOutQuestion
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class OptOutAuthorityTest extends TestCase {
 

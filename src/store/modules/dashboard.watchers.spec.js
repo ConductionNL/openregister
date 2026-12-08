@@ -20,7 +20,9 @@ jest.mock('./register.js', () => {
 	return { __esModule: true, useRegisterStore: () => mockRegister }
 })
 jest.mock('./schema.js', () => {
-	const mockSchema = require('vue').reactive({ schemaItem: null })
+	// An empty schema list: the register answers here list no schema, so the
+	// `_schemas=stats` read joins without a second, full read.
+	const mockSchema = require('vue').reactive({ schemaItem: null, schemaList: [], refreshSchemaList: async () => ({ data: [] }) })
 	return { __esModule: true, useSchemaStore: () => mockSchema }
 })
 
@@ -140,7 +142,7 @@ describe('dashboard store — getters, date range and watchers', () => {
 		expect(panelsCall[1].params).toMatchObject({ registerId: 5, hours: 24, limit: 10 })
 		expect(store.chartData.objectsByRegister).toEqual({ key: 'objectsByRegister' })
 		const registerCall = axios.get.mock.calls.find(([u]) => u === 'url:/apps/openregister/api/v1/dashboard')
-		expect(registerCall[1]).toEqual({ params: { registerId: 5 } })
+		expect(registerCall[1]).toEqual({ params: { registerId: 5, _schemas: 'stats' } })
 		expect(store.registers).toEqual([{ title: 'R' }])
 	})
 
@@ -150,7 +152,7 @@ describe('dashboard store — getters, date range and watchers', () => {
 		useSchemaStore().schemaItem = { id: 8 }
 		await settle()
 		const registerCall = axios.get.mock.calls.find(([u]) => u === 'url:/apps/openregister/api/v1/dashboard')
-		expect(registerCall[1]).toEqual({ params: { registerId: 5, schemaId: 8 } })
+		expect(registerCall[1]).toEqual({ params: { registerId: 5, schemaId: 8, _schemas: 'stats' } })
 	})
 
 	it('setupDashboardStoreWatchers reads nothing on a scope change while no view has loaded dashboard data', async () => {

@@ -45,6 +45,8 @@ interface PermissionEnforcementInterface {
 	 * @throws Exception If permission is not granted
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Query-scope flags (RBAC, tenancy, deleted rows), passed by name.
 	 */
 	public function checkPermission(
 		Schema $schema,

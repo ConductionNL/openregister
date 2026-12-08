@@ -22,7 +22,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Anonymisation;
+namespace OCA\OpenRegister\Tests\Unit\Service\Anonymisation;
 
 use OCA\OpenRegister\Service\Anonymisation\AnonymisationBackendCollaborators;
 use OCA\OpenRegister\Service\Anonymisation\AnonymisationBackendPlatform;
@@ -125,7 +125,7 @@ class AnonymisationBackendServiceTest extends TestCase {
 
 		$state = $this->makeService()->getState();
 
-		$this->assertFalse($state->entityRecognitionEnabled);
+		$this->assertFalse($state->recognitionEnabled);
 		$this->assertSame(BackendState::METHOD_REGEX, $state->effectiveMethod);
 	}
 

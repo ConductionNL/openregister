@@ -39,6 +39,8 @@ final class ImportMapping {
 	 * @param bool       $dryRun When true, rows are mapped and validated but nothing is saved.
 	 *
 	 * @spec openspec/specs/migration-mapping-packs/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Parameter object: each flag is a named readonly field, the remedy this rule asks for.
 	 */
 	public function __construct(
 		public readonly ?array $pack = null,

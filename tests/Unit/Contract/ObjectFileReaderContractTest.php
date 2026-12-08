@@ -20,7 +20,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Contract;
+namespace OCA\OpenRegister\Tests\Unit\Contract;
 
 use OCA\OpenRegister\Contract\ObjectFileReaderInterface;
 use OCA\OpenRegister\Service\File\ObjectFileReader;

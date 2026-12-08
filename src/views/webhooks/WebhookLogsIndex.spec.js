@@ -61,7 +61,7 @@ describe('WebhookLogsIndex', () => {
 	it('offers all webhooks first, then each by name or url', () => {
 		const vm = list({ webhooksList: [{ id: 1, name: 'Orders' }, { id: 2, url: 'https://x' }] })
 		expect(vm.webhookOptions).toEqual([
-			{ value: null, label: 'All Webhooks' },
+			{ value: null, label: 'All webhooks' },
 			{ value: 1, label: 'Orders' },
 			{ value: 2, label: 'https://x' },
 		])

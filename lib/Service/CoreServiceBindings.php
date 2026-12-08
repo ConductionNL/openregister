@@ -404,6 +404,7 @@ final class CoreServiceBindings {
 		ObjectMergerInterface::class => MergeService::class,
 		ObjectNameCacheInterface::class => CacheHandler::class,
 		ObjectOperationsInterface::class => ObjectService::class,
+		\OCA\OpenRegister\Kernel\Contracts\NamedUserScopeInterface::class => NamedUserScope::class,
 		// The one shared TokenGrantSource (registered in RbacWiring): the alias resolves to that instance.
 		CurrentTokenGrantInterface::class => TokenGrantSource::class,
 		PersonalTokenGrantBinderInterface::class => PersonalTokenGrantBinder::class,
@@ -529,6 +530,12 @@ final class CoreServiceBindings {
 		ShellBootReadsInterface::class => ShellBootReads::class,
 		OrganisationUsageServiceInterface::class => OrganisationUsageService::class,
 		PropertyRbacHandlerInterface::class => PropertyRbacHandler::class,
+		\OCA\OpenRegister\Kernel\Contracts\PropertyReadRulesInterface::class => \OCA\OpenRegister\Service\Rbac\PropertyReadRules::class,
+		\OCA\OpenRegister\Kernel\Contracts\SchemaPermissionCheckInterface::class
+			=> \OCA\OpenRegister\Service\Rbac\SchemaPermissionCheck::class,
+		\OCA\OpenRegister\Kernel\Contracts\ReadPurposeCheckInterface::class => \OCA\OpenRegister\Service\Rbac\ReadPurposeCheck::class,
+		\OCA\OpenRegister\Kernel\Contracts\ExplicitRevealMaskerInterface::class
+			=> \OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks::class,
 		\OCA\OpenRegister\Kernel\Contracts\PortalPropertyPolicyInterface::class => \OCA\OpenRegister\Service\Schemas\PortalPropertyPolicy::class,
 		QualityScorerInterface::class => QualityScorer::class,
 		QualityStatisticsServiceInterface::class => QualityStatisticsService::class,
@@ -629,5 +636,13 @@ final class CoreServiceBindings {
 			=> \OCA\OpenRegister\Service\IdentifierMatch\IdentifierMatchService::class,
 		\OCA\OpenRegister\Service\Operations\ReindexSelectionServiceInterface::class
 			=> \OCA\OpenRegister\Service\Operations\ReindexSelectionService::class,
+		\OCA\OpenRegister\Kernel\Contracts\FieldEnvelopeOpenerInterface::class
+			=> \OCA\OpenRegister\Service\FieldEncryptionHandler::class,
+		\OCA\OpenRegister\Kernel\Contracts\ObjectIndexInvalidatorInterface::class
+			=> \OCA\OpenRegister\Db\ObjectIndexMapper::class,
+		\OCA\OpenRegister\Kernel\Contracts\SearchSchemaNarrowingInterface::class
+			=> \OCA\OpenRegister\Service\Search\SearchIndex\SearchIndexNarrowing::class,
+		\OCA\OpenRegister\Kernel\Contracts\PdfPageImagesInterface::class
+			=> \OCA\OpenRegister\Service\File\PdfImageBurner::class,
 	];
 }//end class

@@ -26,6 +26,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Integration\Providers;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers take positional args by convention.
 
 use OCA\OpenRegister\Exception\ProviderUnavailableException;
+use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Service\Integration\ExternalIntegrationRouter;
 use OCA\OpenRegister\Service\Integration\Providers\CompanySearch;
 use OCA\OpenRegister\Service\Integration\Providers\ConnectorRouting;
@@ -36,6 +37,7 @@ use OCP\IL10N;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use RuntimeException;
 
 /**
  * @spec openspec/specs/integration-company-lookup/spec.md#requirement-a-company-lookup-without-a-usable-source-reads-the-mock-kvk-register
@@ -153,4 +155,37 @@ class KvkProviderMockRegisterTest extends TestCase {
 
 		$this->assertSame(0, $this->provider->lookupByKvkNumber('90733105')['total']);
 	}//end testAnUpstreamOutageIsNotAnsweredFromTheMock()
+
+	public function testTheLeafListIsAnsweredFromTheMockRegister(): void {
+		$this->noConnector();
+		$this->register->method('isInstalled')->willReturn(true);
+		$this->register->expects($this->once())->method('search')->with('Groenwerk', 5, 3)
+			->willReturn([['kvkNummer' => '90733105']]);
+		$this->router->expects($this->never())->method('call');
+
+		$rows = $this->provider->list(
+			new ObjectRef(register: 'r', schema: 's', id: 'o'),
+			['_search' => 'Groenwerk', '_limit' => '5', '_page' => '3']
+		);
+
+		$this->assertSame([['kvkNummer' => '90733105']], $rows);
+	}//end testTheLeafListIsAnsweredFromTheMockRegister()
+
+	public function testTheLeafListWithoutFiltersAsksTheMockForTheFirstPage(): void {
+		$this->noConnector();
+		$this->register->method('isInstalled')->willReturn(true);
+		$this->register->expects($this->once())->method('search')->with('', 25, 1)->willReturn([]);
+
+		$ref = new ObjectRef(register: 'r', schema: 's', id: 'o');
+		$this->assertSame([], $this->provider->list($ref));
+	}//end testTheLeafListWithoutFiltersAsksTheMockForTheFirstPage()
+
+	public function testAnUnreadableSourceConfigurationIsNotTheMock(): void {
+		$this->router->method('sourceConfiguration')->willThrowException(new RuntimeException('config table gone'));
+		$this->register->method('isInstalled')->willReturn(true);
+		$this->register->expects($this->never())->method('byNumber');
+		$this->router->expects($this->once())->method('call')->willReturn(['resultaten' => [['kvkNummer' => '1']]]);
+
+		$this->assertSame(1, $this->provider->lookupByKvkNumber('12345678')['total']);
+	}//end testAnUnreadableSourceConfigurationIsNotTheMock()
 }//end class

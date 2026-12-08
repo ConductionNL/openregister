@@ -46,6 +46,14 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Service\OrganisationContext
  * @uses \OCA\OpenRegister\Service\Audit\OrganisationContextAttribution
  * @uses \OCA\OpenRegister\Service\ObjectAction\ObjectActionElevationScope
+ * @uses \OCA\OpenRegister\Service\Audit\ActingAgentAttribution
+ * @uses \OCA\OpenRegister\Service\Audit\ActingAgentContext
+ * @uses \OCA\OpenRegister\Db\AuditTrail\AuditTrailMapperServices
+ * @uses \OCA\OpenRegister\Db\AuditTrail\AuditedObject
+ * @uses \OCA\OpenRegister\Db\AuditTrail\ToolInvocation
+ * @uses \OCA\OpenRegister\Service\Audit\AuditCategory
+ * @uses \OCA\OpenRegister\Service\Audit\AuditRowAttribution
+ * @uses \OCA\OpenRegister\Service\Audit\AuditTrailCollaborators
  */
 class AuditTrailToolInvocationInsertTest extends TestCase {
 
@@ -100,4 +108,41 @@ class AuditTrailToolInvocationInsertTest extends TestCase {
 
 		$this->assertSame(['count' => 3, 'organisationContext' => 'org-a'], json_decode((string) $rows[0]['result_summary'], true));
 	}//end testARowInsideAnOrganisationContextNamesTheOrganisation()
+	/**
+	 * A tool call made for an agent names the agent in its sealed summary; the user stays the signed-in user.
+	 */
+	public function testARowInsideAnActingAgentFrameNamesTheAgent(): void {
+		$context = new \OCA\OpenRegister\Service\Audit\ActingAgentContext();
+		$entry   = $context->run(
+			'agent-7',
+			fn () => $this->mapper->recordToolInvocation(
+				invocation: new ToolInvocation(toolId: 'shillinq.receipt.book', paramsDigest: hash('sha256', '{}'), resultSummary: ['id' => 'r-1'])
+			)
+		);
+
+		$rows = $this->database->connection()->fetchAllAssociative(
+			'SELECT result_summary, "user" FROM openregister_audit_trails WHERE id = ?',
+			[$entry->getId()]
+		);
+
+		$this->assertSame(['id' => 'r-1', 'agentId' => 'agent-7'], json_decode((string) $rows[0]['result_summary'], true));
+		$this->assertSame('system', $rows[0]['user']);
+		$this->assertNull($context->current());
+	}//end testARowInsideAnActingAgentFrameNamesTheAgent()
+
+	/**
+	 * Outside a frame no agent is stamped.
+	 */
+	public function testARowOutsideAFrameNamesNoAgent(): void {
+		$entry = $this->mapper->recordToolInvocation(
+			invocation: new ToolInvocation(toolId: 'keepiq.listEntries', paramsDigest: hash('sha256', '{}'), resultSummary: ['count' => 1])
+		);
+
+		$rows = $this->database->connection()->fetchAllAssociative(
+			'SELECT result_summary FROM openregister_audit_trails WHERE id = ?',
+			[$entry->getId()]
+		);
+
+		$this->assertSame(['count' => 1], json_decode((string) $rows[0]['result_summary'], true));
+	}//end testARowOutsideAFrameNamesNoAgent()
 }//end class

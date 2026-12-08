@@ -73,7 +73,7 @@ describe('DeleteConfiguration', () => {
 		const wrapper = dialog()
 
 		expect(frame(wrapper).props()).toMatchObject({
-			name: 'Delete Configuration',
+			name: 'Delete configuration',
 			confirmLabel: 'Delete',
 			closeLabel: 'Cancel',
 			error: null,

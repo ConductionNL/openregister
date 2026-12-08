@@ -75,13 +75,24 @@ interface MagicTableLocatorInterface extends RegisterSchemaPairsInterface {
 	 *
 	 * @param Register $register The register context for the table
 	 * @param Schema $schema The schema to create/update table for
-	 * @param bool $force Whether to force recreation even if table exists
 	 *
 	 * @throws Exception If table creation/update fails
 	 *
 	 * @return bool True if table was created/updated successfully
 	 */
-	public function ensureTableForRegisterSchema(Register $register, Schema $schema, bool $force = false): bool;
+	public function ensureTableForRegisterSchema(Register $register, Schema $schema): bool;
+
+	/**
+	 * Create or update the table for a register+schema combination, also when the table already exists.
+	 *
+	 * @param Register $register The register context for the table
+	 * @param Schema $schema The schema to create/update table for
+	 *
+	 * @throws Exception If table creation/update fails
+	 *
+	 * @return bool True if table was created/updated successfully
+	 */
+	public function rebuildTableForRegisterSchema(Register $register, Schema $schema): bool;
 
 	/**
 	 * Get all existing register+schema tables
@@ -119,12 +130,12 @@ interface MagicTableLocatorInterface extends RegisterSchemaPairsInterface {
 	/**
 	 * Check if MagicMapper is enabled for a register+schema combination
 	 *
-	 * @param Register $_register The register to check
+	 * @param Register $register The register to check
 	 * @param Schema $schema The schema to check
 	 *
 	 * @return bool True if MagicMapper should be used for this register+schema
 	 */
-	public function isMagicMappingEnabled(Register $_register, Schema $schema): bool;
+	public function isMagicMappingEnabled(Register $register, Schema $schema): bool;
 
 	/**
 	 * BACKWARD COMPATIBILITY: Check if MagicMapper is enabled for a schema only

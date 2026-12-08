@@ -603,7 +603,7 @@ class ObjectOwnershipServiceTest extends TestCase {
 	public function testAClaimCascadeCarriesWhenTheCallerMayEditEveryChild(): void {
 		$this->signIn(uid: 'bob', groups: ['redactie']);
 		$this->expectNotification();
-		$this->auditTrailMapper->method('createAuditTrail')->willReturn($this->createMock(AuditTrail::class));
+		$this->auditTrailMapper->method('createAuditTrail')->willReturn(new AuditTrail());
 		$this->permissions->method('hasPermission')->willReturn(true);
 		$this->relatedFamily();
 

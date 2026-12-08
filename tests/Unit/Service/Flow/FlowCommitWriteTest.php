@@ -20,7 +20,7 @@ use OCA\OpenRegister\Db\FlowStream;
 use OCA\OpenRegister\Db\FlowStreamMapperInterface;
 use OCA\OpenRegister\Service\Flow\FlowCommitWrite;
 use OCA\OpenRegister\Service\Flow\FlowFiring;
-use OCA\OpenRegister\Service\Flow\FlowRunCommit;
+use OCA\OpenRegister\Service\Flow\FlowRunValues;
 use OCA\OpenRegister\Service\Flow\FlowRunCommitRows;
 use OCA\OpenRegister\Service\Flow\FlowStreamRef;
 use OCP\AppFramework\Db\Entity;
@@ -33,7 +33,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Db\FlowRunStep
  * @uses   \OCA\OpenRegister\Db\FlowStream
  * @uses   \OCA\OpenRegister\Service\Flow\FlowFiring
- * @uses   \OCA\OpenRegister\Service\Flow\FlowRunCommit
+ * @uses   \OCA\OpenRegister\Service\Flow\FlowRunValues
  * @uses   \OCA\OpenRegister\Service\Flow\FlowRunCommitRows
  * @uses   \OCA\OpenRegister\Service\Flow\FlowStepOutcome
  * @uses   \OCA\OpenRegister\Service\Flow\FlowStreamRef
@@ -288,8 +288,8 @@ final class FlowCommitWriteTest extends TestCase {
 	 */
 	public function testSettleStreamsSplitsIntoQueuedChildren(): void {
 		$carrier  = self::stream('c', '0001');
-		$firstId  = FlowRunCommit::streamIdFor(runUuid: 'run-1', path: '0001.0001');
-		$secondId = FlowRunCommit::streamIdFor(runUuid: 'run-1', path: '0001.0002');
+		$firstId  = FlowRunValues::streamIdFor(runUuid: 'run-1', path: '0001.0001');
+		$secondId = FlowRunValues::streamIdFor(runUuid: 'run-1', path: '0001.0002');
 		$existing = self::stream($secondId, '0001.0002');
 		$existing->setStatus(FlowRun::STATUS_COMPLETED);
 		$existing->setError('old');

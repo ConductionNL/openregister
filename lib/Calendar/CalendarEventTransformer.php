@@ -230,7 +230,7 @@ class CalendarEventTransformer {
 	 */
 	public function formatDateValue(string $value, bool $allDay): array {
 		try {
-			$date = new DateTime($value);
+			$date = $this->parseDate(value: $value);
 		} catch (Exception $e) {
 			return $this->placeholderDate(allDay: $allDay);
 		}
@@ -252,6 +252,28 @@ class CalendarEventTransformer {
 	 *
 	 * @return array [value, parameters] for the Unix epoch
 	 */
+	/**
+	 * Parse a source string, honouring a bracketed zone name (`...[Europe/Amsterdam]`).
+	 *
+	 * DateTime refuses the bracket suffix, so the zone is split off and given as
+	 * the zone the remaining wall-clock is read in. An offset in the remaining
+	 * string fixes the instant (RFC 9557), which is then shown in the bracketed zone.
+	 *
+	 * @param string $value The raw source string
+	 *
+	 * @return DateTime The parsed date
+	 *
+	 * @throws Exception When the string or the zone cannot be parsed
+	 */
+	private function parseDate(string $value): DateTime {
+		if (preg_match('/^(.*)\[([A-Za-z_]+\/[A-Za-z_]+)\]$/', trim($value), $matches) === 1) {
+			$zone = new DateTimeZone($matches[2]);
+			return (new DateTime($matches[1], $zone))->setTimezone($zone);
+		}
+
+		return new DateTime($value);
+	}//end parseDate()
+
 	private function placeholderDate(bool $allDay): array {
 		$fallback = new DateTime('@0');
 		if ($allDay === true) {
@@ -321,7 +343,8 @@ class CalendarEventTransformer {
 	 * - `null`     when the string has no zone marker (naive)
 	 * - `'utc'`    when the string ends in `Z` or `+00:00` / `-00:00`
 	 * - `'offset'` when the string ends in a non-zero numeric offset
-	 * - `'named'`  when the string includes an Olson-style name (rare)
+	 * - `'named'`  when the string includes an Olson-style name, bracketed or not
+	 * - `'offset'` also for a zone abbreviation such as `CET` (a fixed offset)
 	 *
 	 * The detection is intentionally string-based because PHP's
 	 * DateTime collapses every offset and naive input into something
@@ -348,11 +371,26 @@ class CalendarEventTransformer {
 			return 'offset';
 		}
 
-		// Olson-style name appended in brackets (`...[Europe/Amsterdam]`)
-		// is not standard ISO-8601 but DateTime accepts it via the
-		// constructor's lax parser; treat as a named zone.
+		// Olson-style name appended in brackets (`...[Europe/Amsterdam]`):
+		// not ISO-8601, so parseDate() reads the wall-clock in that zone.
 		if (preg_match('/\[[A-Za-z_]+\/[A-Za-z_]+\]$/', $trimmed) === 1) {
 			return 'named';
+		}
+
+		// A zone DateTime itself understands (`... Europe/Amsterdam`, `... CET`).
+		// An identifier keeps its name; an abbreviation is a fixed offset.
+		$parsed = date_parse($trimmed);
+		$zoneType = $parsed['zone_type'] ?? null;
+		if ($zoneType === 3) {
+			if (strtoupper((string)($parsed['tz_id'] ?? '')) === 'UTC') {
+				return 'utc';
+			}
+
+			return 'named';
+		}
+
+		if ($zoneType === 2) {
+			return 'offset';
 		}
 
 		return null;
@@ -413,7 +451,7 @@ class CalendarEventTransformer {
 	 */
 	private function defaultDtend(string $dtstartValue, bool $allDay): array {
 		try {
-			$date = new DateTime($dtstartValue);
+			$date = $this->parseDate(value: $dtstartValue);
 		} catch (Exception $e) {
 			// Malformed start — produce a safe placeholder so the
 			// transformer still returns a usable VEVENT.
@@ -426,6 +464,11 @@ class CalendarEventTransformer {
 		}
 
 		$date->add(new DateInterval('PT1H'));
+
+		// A named zone ends in the same zone as it starts.
+		if ($this->detectSourceTimezone(value: $dtstartValue) === 'named') {
+			return $this->localTimeWithZone(date: $date);
+		}
 
 		// Emit the recomputed instant in ISO-8601 with the original zone
 		// information preserved (`c` is `Y-m-d\TH:i:sP`) so that

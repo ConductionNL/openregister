@@ -51,6 +51,9 @@ use UnexpectedValueException;
  * @uses   \OCA\OpenRegister\Service\Task\TaskFormSources
  * @uses \OCA\OpenRegister\Service\Task\TaskFormFields
  * @uses \OCA\OpenRegister\Service\Task\TaskFormSources
+ * @uses \OCA\OpenRegister\Service\Form\FormDestinationAccessFindings
+ * @uses \OCA\OpenRegister\Service\Form\FormFieldValueFindings
+ * @uses \OCA\OpenRegister\Service\Form\FormRequiredFindings
  */
 class TaskFormReaderGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/task-form-reader-golden.json';

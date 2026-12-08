@@ -35,6 +35,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Db\ApiCallKey
  * @uses \OCA\OpenRegister\Db\ApiCallKeys
  * @uses \OCA\OpenRegister\Db\ApiCallRecord
+ * @uses \OCA\OpenRegister\Db\TypedFieldsJson
  */
 final class ApiCallRecordMapperTest extends TestCase {
 

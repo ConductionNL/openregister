@@ -24,7 +24,7 @@ namespace OCA\OpenRegister\AppHost\Service;
  * The merged toggle map before and after one override write, as the
  * settings trail records it (ADR-011 Rule 2).
  *
- * @spec openspec/changes/feature-toggle-surface/specs/apphost-settings-plane/spec.md
+ * @spec openspec/changes/archive/2026-12-06-feature-toggle-surface/specs/apphost-settings-plane/spec.md
  */
 final class ToggleChange {
 	/**

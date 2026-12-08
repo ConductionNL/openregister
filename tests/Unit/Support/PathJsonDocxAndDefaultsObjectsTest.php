@@ -34,6 +34,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Db\TypedFieldsJson
  * @covers \OCA\OpenRegister\Files\Service\File\DocxTextMatch
  * @covers \OCA\OpenRegister\Db\SchemaMapper\SchemaDefaults
+ * @uses \OCA\OpenRegister\Db\Schema
  */
 final class PathJsonDocxAndDefaultsObjectsTest extends TestCase {
 

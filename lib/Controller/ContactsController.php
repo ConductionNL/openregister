@@ -576,7 +576,7 @@ class ContactsController extends Controller {
 	 *   ContactService::getObjectsForContact(), which returns [] for an anonymous session, and
 	 *   every linked object is read with the caller's rights.
 	 *
-	 * @spec openspec/changes/contacts-leaf-cases-panel/specs/integration-contacts/spec.md
+	 * @spec openspec/changes/archive/2026-12-06-contacts-leaf-cases-panel/specs/integration-contacts/spec.md
 	 */
 	public function cases(string $contactUid): JSONResponse {
 		if ($this->services->cases === null) {

@@ -50,6 +50,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRowShape
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetTalkRoom
  * @uses \OCA\OpenRegister\Service\ExampleSet\HeldTalkCall
+ * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetEngineRows
  */
 class ExampleSetTalkConversationsBehaviourTest extends TestCase {
 

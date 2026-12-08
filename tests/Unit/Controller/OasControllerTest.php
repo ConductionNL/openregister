@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use Exception;
 use OCA\OpenRegister\Controller\OasController;
@@ -16,7 +16,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * Unit tests for OasController
  *
- * @package Unit\Controller
+ * @package OCA\OpenRegister\Tests\Unit\Controller
  */
 class OasControllerTest extends TestCase {
 	private OasController $controller;

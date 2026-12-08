@@ -1,8 +1,8 @@
 <template>
 	<CnDialog
 		v-if="show"
-		:name="t('openregister', 'Switch Active Organisation')"
-		:subtitle="t('openregister', 'Select Active Organisation')"
+		:name="t('openregister', 'Switch active organisation')"
+		:subtitle="t('openregister', 'Select active organisation')"
 		@closing="$emit('close')">
 		<div class="organisationSwitcher">
 			<div class="organisationList">

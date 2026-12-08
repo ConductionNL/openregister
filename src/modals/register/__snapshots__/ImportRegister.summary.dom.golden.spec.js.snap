@@ -53,7 +53,7 @@ exports[`ImportRegister import summary renders the summary rows and every expand
           <td class="statCell unchanged">0</td>
           <td class="statCell invalid">0</td>
           <td class="statCell errors">
-            <div class="errorCell"><span>1</span><button type="button" class="expandButton expanded" aria-expanded="true" aria-label="t:Error Details">
+            <div class="errorCell"><span>1</span><button type="button" class="expandButton expanded" aria-expanded="true" aria-label="t:Error details">
                 <x-chevrondown size="16"></x-chevrondown>
               </button></div>
           </td>
@@ -67,7 +67,7 @@ exports[`ImportRegister import summary renders the summary rows and every expand
                   <tr>
                     <th scope="col">t:Row</th>
                     <th scope="col">t:Error type</th>
-                    <th scope="col">t:Error Message</th>
+                    <th scope="col">t:Error message</th>
                     <th scope="col">t:Data</th>
                   </tr>
                 </thead>
@@ -99,7 +99,7 @@ exports[`ImportRegister import summary renders the summary rows and every expand
           <td class="statCell unchanged">0</td>
           <td class="statCell invalid">0</td>
           <td class="statCell errors">
-            <div class="errorCell"><span>1</span><button type="button" class="expandButton expanded" aria-expanded="true" aria-label="t:Error Details">
+            <div class="errorCell"><span>1</span><button type="button" class="expandButton expanded" aria-expanded="true" aria-label="t:Error details">
                 <x-chevrondown size="16"></x-chevrondown>
               </button></div>
           </td>
@@ -113,7 +113,7 @@ exports[`ImportRegister import summary renders the summary rows and every expand
                   <tr>
                     <th scope="col">t:Row</th>
                     <th scope="col">t:Error type</th>
-                    <th scope="col">t:Error Message</th>
+                    <th scope="col">t:Error message</th>
                     <th scope="col">t:Data</th>
                   </tr>
                 </thead>
@@ -147,7 +147,7 @@ exports[`ImportRegister import summary renders the summary rows and every expand
           <td class="statCell unchanged">0</td>
           <td class="statCell invalid">1</td>
           <td class="statCell errors">
-            <div class="errorCell"><span>1</span><button type="button" class="expandButton expanded" aria-expanded="true" aria-label="t:Error Details">
+            <div class="errorCell"><span>1</span><button type="button" class="expandButton expanded" aria-expanded="true" aria-label="t:Error details">
                 <x-chevrondown size="16"></x-chevrondown>
               </button></div>
           </td>
@@ -161,7 +161,7 @@ exports[`ImportRegister import summary renders the summary rows and every expand
                   <tr>
                     <th scope="col">t:Row</th>
                     <th scope="col">t:Error type</th>
-                    <th scope="col">t:Error Message</th>
+                    <th scope="col">t:Error message</th>
                     <th scope="col">t:Data</th>
                   </tr>
                 </thead>
@@ -213,7 +213,7 @@ exports[`ImportRegister import summary renders the summary rows and every expand
           <td class="statCell unchanged">0</td>
           <td class="statCell invalid">0</td>
           <td class="statCell errors">
-            <div class="errorCell"><span>1</span><button type="button" class="expandButton expanded" aria-expanded="true" aria-label="t:Error Details">
+            <div class="errorCell"><span>1</span><button type="button" class="expandButton expanded" aria-expanded="true" aria-label="t:Error details">
                 <x-chevrondown size="16"></x-chevrondown>
               </button></div>
           </td>
@@ -227,7 +227,7 @@ exports[`ImportRegister import summary renders the summary rows and every expand
                   <tr>
                     <th scope="col">t:Row</th>
                     <th scope="col">t:Error type</th>
-                    <th scope="col">t:Error Message</th>
+                    <th scope="col">t:Error message</th>
                     <th scope="col">t:Data</th>
                   </tr>
                 </thead>

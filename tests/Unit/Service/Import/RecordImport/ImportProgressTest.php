@@ -53,7 +53,7 @@ class ImportProgressTest extends TestCase {
 	public function testAReportIsReadBackWithAnHourToLive(): void {
 		$progress = $this->progress();
 
-		$progress->report(key: 'k', rows: 250);
+		$progress->report(key: 'k', rows: 250, done: false);
 		$this->assertSame(['rows' => 250, 'done' => false], $progress->read(key: 'k'));
 		$this->assertSame(3600, $this->stored['k'][1]);
 
@@ -79,19 +79,21 @@ class ImportProgressTest extends TestCase {
 	}
 
 	public function testTheKeyBindsTheTokenToTheUser(): void {
-		$alice = ImportProgress::key(userId: 'alice', token: 'abc-DEF_123');
+		$progress = $this->progress();
+		$alice = $progress->key(userId: 'alice', token: 'abc-DEF_123');
 
 		$this->assertSame(hash('sha256', 'alice') . ':abc-DEF_123', $alice);
-		$this->assertNotSame($alice, ImportProgress::key(userId: 'bob', token: 'abc-DEF_123'));
+		$this->assertNotSame($alice, $progress->key(userId: 'bob', token: 'abc-DEF_123'));
 	}
 
 	public function testAnInvalidTokenOrMissingUserHasNoKey(): void {
-		$this->assertNull(ImportProgress::key(userId: 'alice', token: 'short'));
-		$this->assertNull(ImportProgress::key(userId: 'alice', token: str_repeat('a', 65)));
-		$this->assertNull(ImportProgress::key(userId: 'alice', token: 'has a space'));
-		$this->assertNull(ImportProgress::key(userId: 'alice', token: "abc-DEF_123\n"));
-		$this->assertNull(ImportProgress::key(userId: 'alice', token: '../../etc'));
-		$this->assertNull(ImportProgress::key(userId: '', token: 'abcdefgh'));
-		$this->assertNotNull(ImportProgress::key(userId: 'alice', token: str_repeat('a', 64)));
+		$progress = $this->progress();
+		$this->assertNull($progress->key(userId: 'alice', token: 'short'));
+		$this->assertNull($progress->key(userId: 'alice', token: str_repeat('a', 65)));
+		$this->assertNull($progress->key(userId: 'alice', token: 'has a space'));
+		$this->assertNull($progress->key(userId: 'alice', token: "abc-DEF_123\n"));
+		$this->assertNull($progress->key(userId: 'alice', token: '../../etc'));
+		$this->assertNull($progress->key(userId: '', token: 'abcdefgh'));
+		$this->assertNotNull($progress->key(userId: 'alice', token: str_repeat('a', 64)));
 	}
 }

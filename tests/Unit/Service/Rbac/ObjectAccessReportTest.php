@@ -69,6 +69,7 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\OpenRegister\Service\Rbac\PermissionCatalogue
  * @uses   \OCA\OpenRegister\Service\Rbac\RoleActionMap
  * @uses   \OCA\OpenRegister\Service\Rbac\RuleOrigin
+ * @uses \OCA\OpenRegister\Service\Audit\ObjectTrailReader
  */
 class ObjectAccessReportTest extends TestCase {
 

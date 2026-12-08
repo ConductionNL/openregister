@@ -40,12 +40,12 @@ use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Exception\EncryptedFieldFilterException;
-use OCA\OpenRegister\Kernel\Contracts\Core\ReadPurposeGuardInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\ReadPurposeRefusalInterface;
+use OCA\OpenRegister\Kernel\Contracts\ExplicitRevealMaskerInterface;
+use OCA\OpenRegister\Kernel\Contracts\PropertyReadRulesInterface;
+use OCA\OpenRegister\Kernel\Contracts\ReadPurposeCheckInterface;
+use OCA\OpenRegister\Kernel\Contracts\ReadPurposeRefusalReaderInterface;
+use OCA\OpenRegister\Kernel\Contracts\SchemaPermissionCheckInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
-use OCA\OpenRegister\Service\PropertyRbacHandlerInterface;
-use OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks;
 use OCA\OpenRegister\Service\Schemas\SchemaRefInRegister;
 use Throwable;
 
@@ -80,9 +80,10 @@ class ODataService {
 	 * @param RegisterMapperInterface        $registers    Finds and lists registers, with the caller's rights.
 	 * @param SchemaMapperInterface          $schemas      Finds schemas, with the caller's rights.
 	 * @param ObjectOperationsInterface      $objects      Runs the search.
-	 * @param PermissionHandlerInterface     $permissions  The schema-level read check.
-	 * @param PropertyRbacHandlerInterface   $propertyRbac The property-level read rules.
-	 * @param ReadPurposeGuardInterface|null $purposeGuard The doelbinding guard, null where absent.
+	 * @param SchemaPermissionCheckInterface $permissions  The schema-level read check.
+	 * @param PropertyReadRulesInterface     $propertyRbac The property-level read rules.
+	 * @param ExplicitRevealMaskerInterface  $masks        Masks every explicit-reveal value (no grant over OData).
+	 * @param ReadPurposeCheckInterface|null $purposeGuard The doelbinding guard, null where absent.
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-an-odata-v4-endpoint-for-external-bi-tool-integration
 	 */
@@ -90,9 +91,10 @@ class ODataService {
 		private readonly RegisterMapperInterface $registers,
 		private readonly SchemaMapperInterface $schemas,
 		private readonly ObjectOperationsInterface $objects,
-		private readonly PermissionHandlerInterface $permissions,
-		private readonly PropertyRbacHandlerInterface $propertyRbac,
-		private readonly ?ReadPurposeGuardInterface $purposeGuard = null,
+		private readonly SchemaPermissionCheckInterface $permissions,
+		private readonly PropertyReadRulesInterface $propertyRbac,
+		private readonly ExplicitRevealMaskerInterface $masks,
+		private readonly ?ReadPurposeCheckInterface $purposeGuard = null,
 	) {
 	}//end __construct()
 
@@ -352,7 +354,7 @@ class ODataService {
 		$readable = fn (array $probe): array => $this->propertyRbac->filterReadableProperties($schema, $probe);
 		[$data, $meta] = $this->recordAndMeta(item: $item, readable: $readable);
 
-		$data = ExplicitRevealMasks::maskAll(schema: $schema, object: $data);
+		$data = $this->masks->masked(schema: $schema, object: $data);
 
 		$entity = ['id' => (string)($meta['id'] ?? '')];
 		foreach ($data as $key => $value) {
@@ -468,7 +470,7 @@ class ODataService {
 		if ($this->purposeGuard !== null) {
 			try {
 				$this->purposeGuard->enforce(register: $register, schema: $schema);
-			} catch (ReadPurposeRefusalInterface $refusal) {
+			} catch (ReadPurposeRefusalReaderInterface $refusal) {
 				throw ODataRefusal::purpose(refusal: $refusal);
 			}
 		}
@@ -479,11 +481,18 @@ class ODataService {
 	/**
 	 * Every register/schema pair the caller may read and needs no refused purpose for.
 	 *
+	 * The schemas are preloaded in one query (with the caller's organisation filter, as find()
+	 * reads them), so each find() below is answered from the request's find cache.
+	 *
 	 * @return list<array{0: Register, 1: Schema}>
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-odata-service-and-metadata-documents-read-the-schemas-in-one-query
 	 */
 	private function readablePairs(): array {
-		$pairs = [];
-		foreach ($this->registers->findAll() as $register) {
+		$pairs     = [];
+		$registers = $this->registers->findAll();
+		$this->schemas->preloadFiltered(ids: self::schemaIdsOf(registers: $registers));
+		foreach ($registers as $register) {
 			foreach (($register->getSchemas() ?? []) as $schemaId) {
 				try {
 					$schema = $this->schemas->find((int)$schemaId);
@@ -503,6 +512,28 @@ class ODataService {
 
 		return $pairs;
 	}//end readablePairs()
+
+	/**
+	 * The schema ids the registers name, each once.
+	 *
+	 * @param array<int, Register> $registers The registers.
+	 *
+	 * @return array<int, int> The ids.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-odata-service-and-metadata-documents-read-the-schemas-in-one-query
+	 */
+	private static function schemaIdsOf(array $registers): array {
+		$ids = [];
+		foreach ($registers as $register) {
+			foreach (($register->getSchemas() ?? []) as $schemaId) {
+				if (is_numeric($schemaId) === true) {
+					$ids[(int)$schemaId] = (int)$schemaId;
+				}
+			}
+		}
+
+		return array_values($ids);
+	}//end schemaIdsOf()
 
 	/**
 	 * Whether the caller may read the schema's objects.

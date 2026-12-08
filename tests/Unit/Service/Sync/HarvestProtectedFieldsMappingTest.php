@@ -36,6 +36,7 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\MappingService;
 use OCA\OpenRegister\Service\Sync\HarvestImportServices;
 use OCA\OpenRegister\Service\Sync\HarvestPipelineService;
+use OCA\OpenRegister\Service\Sync\HarvestSourceRules;
 use OCA\OpenRegister\Service\Sync\SyncConflictResolver;
 use OCP\ICache;
 use OCP\ICacheFactory;
@@ -58,6 +59,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Twig\MappingRuntimeLoader
  * @uses   \OCA\OpenRegister\Twig\MappingTwigInstaller
  * @uses   \OCA\OpenRegister\Service\RegisterMappingFunctionsEvent
+ * @uses \OCA\OpenRegister\Service\MappingRun
  */
 class HarvestProtectedFieldsMappingTest extends TestCase {
 
@@ -135,9 +137,9 @@ class HarvestProtectedFieldsMappingTest extends TestCase {
 	 */
 	public function testProtectedFieldsOfKeepsNonEmptyNames(): void {
 		$source = new Source();
-		$this->assertSame([], HarvestPipelineService::protectedFieldsOf(source: $source));
+		$this->assertSame([], HarvestSourceRules::protectedFieldsOf(source: $source));
 
 		$source->setProtectedFields(['status', '', 7, null, ['x'], 'publicationDate']);
-		$this->assertSame(['status', 'publicationDate'], HarvestPipelineService::protectedFieldsOf(source: $source));
+		$this->assertSame(['status', 'publicationDate'], HarvestSourceRules::protectedFieldsOf(source: $source));
 	}//end testProtectedFieldsOfKeepsNonEmptyNames()
 }

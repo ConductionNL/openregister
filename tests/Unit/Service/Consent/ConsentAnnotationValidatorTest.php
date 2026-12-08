@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Consent;
+namespace OCA\OpenRegister\Tests\Unit\Service\Consent;
 
 use OCA\OpenRegister\Service\Consent\ConsentAnnotationValidator;
 use PHPUnit\Framework\TestCase;

@@ -1,6 +1,6 @@
 <?php
 
-namespace Unit\Notifications\Service;
+namespace OCA\OpenRegister\Tests\Unit\Notifications\Service;
 
 use Exception;
 use OCA\OpenRegister\Db\EmailLink;
