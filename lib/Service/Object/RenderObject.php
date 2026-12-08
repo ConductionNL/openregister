@@ -30,7 +30,6 @@ namespace OCA\OpenRegister\Service\Object;
 
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectRenderingInterface;
 use OCA\OpenRegister\Db\Schema\PropertyAuthorization;
-use OCA\OpenRegister\Kernel\Contracts\Core\ObjectRenderingInterface;
 use OCA\OpenRegister\Kernel\Contracts\RenderSelection;
 use OCA\OpenRegister\Service\ObjectSource\SourcedTable;
 use OCA\OpenRegister\Db\RegisterSchema;
