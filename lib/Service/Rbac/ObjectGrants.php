@@ -162,4 +162,19 @@ final class ObjectGrants implements ObjectGrantsInterface {
 	public function tokenGrantRefusal(TokenGrantIssue $issue): ?string {
 		return $this->tokens->refusalFor(issue: $issue);
 	}//end tokenGrantRefusal()
+
+	/**
+	 * Whether a user may use an organisation special right in an organisation.
+	 *
+	 * @param string      $right            The special right.
+	 * @param string      $userId           The user.
+	 * @param string|null $organisationUuid The organisation, or null when there is none.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/organisation-special-rights/spec.md
+	 */
+	public function mayUse(string $right, string $userId, ?string $organisationUuid): bool {
+		return $this->services->specialRights->mayUse(right: $right, userId: $userId, organisationUuid: $organisationUuid);
+	}//end mayUse()
 }//end class

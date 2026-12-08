@@ -48,7 +48,15 @@ use OCA\OpenRegister\Notifications\Db\Message;
 use OCA\OpenRegister\Notifications\Db\MessageMapper;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\ChatControllerFactory;
 use OCA\OpenRegister\Service\OrganisationService;
+use OCA\OpenRegister\Service\Rbac\DefinitionWriteRightsInterface;
+use OCA\OpenRegister\Service\Rbac\GrantServices;
+use OCA\OpenRegister\Service\Rbac\ObjectGrantResolverInterface;
+use OCA\OpenRegister\Service\Rbac\ObjectGrants;
+use OCA\OpenRegister\Service\Rbac\ObjectOwnershipServiceInterface;
+use OCA\OpenRegister\Service\Rbac\ObjectSharingServiceInterface;
 use OCA\OpenRegister\Service\Rbac\OrganisationSpecialRights;
+use OCA\OpenRegister\Service\Rbac\PermissionCatalogueInterface;
+use OCA\OpenRegister\Service\Rbac\TokenGrantValidator;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\OCSController;
 use OCP\IDBConnection;
@@ -172,7 +180,17 @@ class ChatSpecialRightsTest extends TestCase {
 			new ChatServiceStores($this->conversations, $messages, $this->agents),
 			new ChatServiceHandlers($context, $this->model, $this->createMock(ConversationManagementHandler::class), $this->history),
 			new NullLogger(),
-			$rights
+			new ObjectGrants(
+				new GrantServices(
+					$this->createMock(ObjectOwnershipServiceInterface::class),
+					$this->createMock(ObjectSharingServiceInterface::class),
+					$this->createMock(ObjectGrantResolverInterface::class),
+					$this->createMock(DefinitionWriteRightsInterface::class),
+					$this->createMock(PermissionCatalogueInterface::class),
+					$rights
+				),
+				$this->createMock(TokenGrantValidator::class)
+			)
 		);
 
 		$request = $this->createMock(IRequest::class);
