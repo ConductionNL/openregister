@@ -58,7 +58,6 @@ use OCP\IUserSession;
  *
  * Adding fields? Check if they should trigger change detection or be database-managed.
  *
- * @method string|null getUuid()
  * @method void setUuid(?string $uuid)
  * @method string|null getSlug()
  * @method void setSlug(?string $slug)
@@ -66,13 +65,10 @@ use OCP\IUserSession;
  * @method void setUri(?string $uri)
  * @method string|null getVersion()
  * @method void setVersion(?string $version)
- * @method string|null getRegister()
  * @method void setRegister(?string $register)
- * @method string|null getSchema()
  * @method void setSchema(?string $schema)
  * @method string|null getSchemaVersion()
  * @method void setSchemaVersion(?string $schemaVersion)
- * @method array|null getObject()
  * @method void setObject(?array $object)
  * @method array|null getFiles()
  * @method void setFiles(?array $files)
@@ -80,7 +76,6 @@ use OCP\IUserSession;
  * @method void setRelations(?array $relations)
  * @method array|null getLocked()
  * @method void setLocked(?array $locked)
- * @method string|null getOwner()
  * @method void setOwner(?string $owner)
  * @method array|null getAuthorization()
  * @method void setAuthorization(?array $authorization)
@@ -90,7 +85,6 @@ use OCP\IUserSession;
  * @method void setExpires(?DateTime $expires)
  * @method string|null getApplication()
  * @method void setApplication(?string $application)
- * @method string|null getOrganisation()
  * @method void setOrganisation(?string $organisation)
  * @method array|null getValidation()
  * @method void setValidation(?array $validation)
