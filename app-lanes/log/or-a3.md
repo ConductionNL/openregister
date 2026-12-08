@@ -40,3 +40,4 @@ PHASE 1 BUILD
 - 2026-12-08T11:43:30Z START OVERFLOW DOSSIQ-FIXES batch 15 nextcloud-vue half (#5335 #5341 #5342 #5345 #5347 personal settings dialog), lease dq-issues-15, branch app-lane/or-a3/dq-issues-15-nextcloud-vue
 - 2026-12-08T11:46:33Z PR nextcloud-vue#3309 dq-issues-15 nc-vue half (dossiq#5335 #5341 #5342 #5345 #5347), MERGE PLEASE; dossiq half (#5343 #5344 #5348 #5351) left; lease dq-issues-15 released
 - 2026-12-08T11:46:56Z START OVERFLOW DOSSIQ-FIXES batch 14 part 1 (dossiq-only small ones: #6594 #6595 #6599 #6602 first), lease dq-issues-14, branch app-lane/or-a3/dq-issues-14
+- 2026-12-08T11:49:09Z PR dossiq#9093 dq-issues-14 part 1 (#6594 #6595 #6602; vitest not run, sparse checkout) + nextcloud-vue#3311 (#6599 library half), both MERGE PLEASE; #6599 dossiq line and the rest of batch 14 left; lease dq-issues-14 released
