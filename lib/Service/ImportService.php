@@ -1257,7 +1257,7 @@ class ImportService implements ObjectImporterInterface {
 	 * @param MappedSheet $sheet The worksheet to parse, with its column mapping
 	 * @param array       $parse The import options
 	 *
-	 * @return array{objects: list<array>, errors: list<array>} The objects and the mapping errors
+	 * @return array{objects: list<array>, errors: list<array>, rows: list<int>} The objects, the mapping errors and each object's spreadsheet row
 	 *
 	 * @spec openspec/specs/migration-mapping-packs/spec.md
 	 */
