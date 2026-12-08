@@ -231,6 +231,7 @@ class ShellBootReadsTest extends TestCase {
 	#[DataProvider('roadmapFlagValues')]
 	public function testTheRoadmapOptOutIsCarriedAsGetValueBoolWouldReadIt(string $stored, bool $disabled): void {
 		$this->signIn('pieter', false);
+		$this->storedPreferences([]);
 		$this->roadmapFlag($stored);
 
 		$this->reads()->provide();
@@ -240,6 +241,7 @@ class ShellBootReadsTest extends TestCase {
 
 	public function testAFailedRoadmapReadIsLeftOutAndTheOtherReadsStay(): void {
 		$this->signIn('pieter', false);
+		$this->storedPreferences([]);
 		$this->roadmapFlag(new \RuntimeException('config down'));
 
 		$this->reads()->provide();
