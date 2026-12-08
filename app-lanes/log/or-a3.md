@@ -50,3 +50,4 @@ PHASE 1 BUILD
 - 2026-12-08T12:56:48Z batch 4: #5142 already fixed on main (authorization in destruction_list_register.json 1.1.0 + DestructionListAuthorizationTest), closed via batch 2 PR; #1955 Ruben's #11461, #2011 cross-repo sweep: not taken
 - 2026-12-08T13:01:35Z batch 5 part 1 built on app-lane/or-a3/or-issues-5 (dc00cb23a: doelbinding on contracts/uses/used/referencedBy/geoFeatures/export; logs, audit-trails, files download left); PR creation blocked by GitHub secondary rate limit since 12:52Z
 - 2026-12-08T13:06:21Z batch 12 part 1 built on app-lane/or-a3/or-issues-12 (609664856: #2727 #4311 #562 #4259); PR creation still blocked by GitHub secondary rate limit
+- 2026-12-08T13:09:31Z PRs opened after the rate limit lifted: openregister#14056 (batch 2), #14057 (batch 3), #14058 (batch 5 part 1), #14059 (batch 12 part 1 + #3452); all MERGE PLEASE
