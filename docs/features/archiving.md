@@ -208,12 +208,12 @@ the export never writes an empty element.
 | `naam` | Always | The object's name |
 | `aggregatieniveau` | When declared | `x-openregister-archival.aggregationLevel` (Archief, Serie, Dossier, Archiefstuk) |
 | `classificatie` | When known | The record's classification |
-| `trefwoord` | Left out | |
+| `trefwoord` | When an app adds it | See "Apps add their own MDTO elements" below |
 | `omschrijving` | When known | The record's description |
-| `raadpleeglocatie` | Left out | |
+| `raadpleeglocatie` | When an app adds it | See "Apps add their own MDTO elements" below |
 | `dekkingInTijd` | When declared and set on the record | `x-openregister-archival.temporalCoverage`, naming the properties that hold the start and end |
-| `dekkingInRuimte` | Left out | |
-| `taal` | Left out | |
+| `dekkingInRuimte` | When an app adds it | See "Apps add their own MDTO elements" below |
+| `taal` | When an app adds it | See "Apps add their own MDTO elements" below |
 | `event` | When there is history | The record's events, with the responsible actor when it is known |
 | `waardering` | Always (required) | The archiefnominatie: Blijvend te bewaren, Tijdelijk te bewaren, or Nader te bepalen |
 | `bewaartermijn` | When known | The retention period and the disposal date |
@@ -221,11 +221,11 @@ the export never writes an empty element.
 | `isOnderdeelVan` | When a containing record lists this one | The records that reference this one and whose schema's `x-openregister-archival.containment` property lists it as a part |
 | `bevatOnderdeel` | When declared and set on the record | `x-openregister-archival.containment`, naming the relation property that holds the parts (`"containment": "onderdelen"`); a part named only by id gets the name of the record it points at |
 | `heeftRepresentatie` | One per file | The files packaged with the record |
-| `aanvullendeMetagegevens` | Left out | |
-| `gerelateerdInformatieobject` | Left out | |
+| `aanvullendeMetagegevens` | When an app adds it | See "Apps add their own MDTO elements" below |
+| `gerelateerdInformatieobject` | When an app adds it | See "Apps add their own MDTO elements" below |
 | `archiefvormer` | Always (required) | The organisation name in the OpenRegister settings |
 | `betrokkene` | When declared and set on the record | `x-openregister-archival.parties`, naming the properties that hold a party; the property name is the relation type |
-| `activiteit` | Left out | |
+| `activiteit` | When an app adds it | See "Apps add their own MDTO elements" below |
 | `beperkingGebruik` | Always (required) | The declared `useRestriction`, else an active legal hold (type Overig), else "Nader te bepalen" |
 
 **`bestand`** (one document per file)
@@ -246,6 +246,33 @@ no document with a missing required value. The one required element with a
 default is `beperkingGebruik`: when nothing is declared and no legal hold is
 active, it carries "Nader te bepalen" and the transfer logs a warning for that
 record, so an archivist can see which records still need a use restriction.
+
+### Apps add their own MDTO elements
+
+The app that owns a record often knows facts openregister does not: the
+language of a document, a restriction on its use, the people involved. Such an
+app listens to `OCA\OpenRegister\Event\MdtoInformatieobjectSupplementEvent`
+and adds elements to the record's document:
+
+```php
+$event->addElement('taal', 'nl', 'myapp');
+$event->addElement('beperkingGebruik', [
+    'beperkingGebruikType' => [
+        'begripLabel' => 'Openbaarheid',
+        'begripBegrippenlijst' => ['verwijzingNaam' => 'BeperkingGebruikTypeLijst'],
+    ],
+    'beperkingGebruikNadereBeschrijving' => 'Bevat persoonsgegevens',
+], 'myapp');
+```
+
+A value is a text or a map of child elements in XSD order; a list repeats a
+child. Open to apps: `aggregatieniveau`, `trefwoord`, `omschrijving`,
+`raadpleeglocatie`, `dekkingInTijd`, `dekkingInRuimte`, `taal`,
+`aanvullendeMetagegevens`, `gerelateerdInformatieobject`, `betrokkene`,
+`activiteit` and `beperkingGebruik`. OpenRegister places each element where the
+XSD puts it and validates the document after each one. An element that would
+make the document invalid is left out and logged as a warning naming your app.
+A record's own `aggregatieniveau` or `activiteit` wins over a supplement.
 
 ### SIP Package Assembly
 

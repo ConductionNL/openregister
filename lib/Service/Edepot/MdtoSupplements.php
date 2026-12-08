@@ -35,6 +35,7 @@ use OCA\OpenRegister\Event\MdtoInformatieobjectSupplementEvent;
 use OCA\OpenRegister\Service\Archival\MdtoElementCatalogue;
 use OCP\EventDispatcher\IEventDispatcher;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Dispatches {@see MdtoInformatieobjectSupplementEvent} and writes what the listeners add.
@@ -119,7 +120,15 @@ class MdtoSupplements {
 	 */
 	public function apply(ObjectEntity $object, DOMElement $root): void {
 		$event = new MdtoInformatieobjectSupplementEvent(object: $object);
-		$this->dispatcher->dispatchTyped($event);
+		try {
+			$this->dispatcher->dispatchTyped($event);
+		} catch (Throwable $exception) {
+			// A failing listener must not cost the record its export; what was added before it still counts.
+			$this->logger->warning(
+				'[MdtoSupplements] A supplement listener failed: {message}',
+				['message' => $exception->getMessage(), 'uuid' => $object->getUuid(), 'exception' => $exception]
+			);
+		}
 
 		foreach ($event->getElements() as $supplement) {
 			$this->applyOne(object: $object, root: $root, supplement: $supplement);
