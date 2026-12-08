@@ -5621,3 +5621,6 @@ Service/Audit/AuditorGroup.php,,Service,,,,,Compliance
 Controller/Support/AuditorOrAdminGate.php,,Controller,,,,,Compliance
 Event/MdtoInformatieobjectSupplementEvent.php,,Event,,,,,Compliance
 Repair/AdoptTransitionEventSlugContract.php,,Repair,,,,,Processes
+Service/Audit/AuditTombstoneLedger.php,,Service,,,,,Compliance
+Service/Audit/AuditTombstoneLedgerInterface.php,,Service,,,,,Compliance
+Repair/AdoptAuditTombstoneLedger.php,,Repair,,,,,Compliance
