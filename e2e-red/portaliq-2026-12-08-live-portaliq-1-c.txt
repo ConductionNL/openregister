@@ -1,0 +1,13 @@
+# portaliq live, live-portaliq-1 (second run), 2026-12-08 14:19-16:00Z: sandbox reference stack (nginx admin-manual config, php-fpm 8.4 static 8 + opcache, MariaDB 10.11, APCu, Redis), 4 vCPU, NC 34 (latest-34 tarball).
+# Apps: OpenRegister main b06b493b, portaliq development aab08581 -> 977c6d9a (+ the PRs below), opencatalogi development 71d7516. ci-seed.sh green (re-run after opencatalogi; PDF -> HTTP 503, no clamscan here).
+# This run worked the "STILL RED" list of portaliq-2026-12-08-live-portaliq-1.txt plus the admin SPEED BUDGET (PERF-HANDOFF 'portaliq admin pages').
+# GREEN once the sandbox has what they need (setup reds, no app change):
+#   woo-search-at-scale :153 (+ :182 :198 :209 :237): 5/5 after `eval "$(NC_URL=... tests/e2e/fixtures/seed-woo-scale.sh)"` (1000 published + 25 concept, ~12 min) with opencatalogi enabled.
+#   traffic-kpi-cards :203: green once traffic-analytics' rollup tests run; they skip without E2E_CONTAINER. In a sandbox without docker, a `docker` shim on PATH (`docker exec -u U C cmd...` -> `cd /srv/nc && sudo -u U cmd...`) with E2E_CONTAINER=nc runs them unchanged.
+# APP RED found and fixed:
+#   traffic-analytics :474 (never ran before: skipped without E2E_CONTAINER): TrafficKpi drew "0 in 30 days" while the report loaded (CnStatsBlock draws a 0 count before its loading state when showZeroCount) -> portaliq#4044 (showZero only once loaded with records; e2e waits for the number). traffic-analytics + traffic-kpi-cards: 15 passed / 1 skipped / 0 failed.
+# SPEED: portaliq#4042, admin entry 2,386,623 -> 800,036 B (registry views/widgets lazy, @nextcloud/dialogs + its stylesheet lazy). Interleaved A/B, 20 warm loads per page: Dashboard -50, Portals -86, Submissions -82, Request forms -55 ms, Articles/Accounts flat; FUC -25..-105 ms. Pages still over the FUC budget: the list read queues behind ~16 chrome-wide requests on 4 cores (each 50-90 ms alone, 130-240 ms in the burst).
+# STILL RED:
+#   woo-journey :513 J1: was 500 on GET /portal/api/contributions (fixed by #4034, now merged); with #4034 laid in it fails on attachedActions [] because dossiq + pipelinq are not on this instance (and earlier runs: opencatalogi registers vs active org). Not re-run with the four apps.
+#   site-without-javascript :218: the publication's dl lacks the Woo information category: opencatalogi refuses a Woo category on a publication whose publisher has no activated TOOI identifier, so ci-seed cannot set it (as before). :196/:252 green after ci-seed ran with opencatalogi enabled.
+# Inherited dev red (hydra diff-check): gate-119 procedure-code counts src/editor/registerMijnWidgets.js ("termijn" inside "registerMijn", #4004); fails identically on development.
