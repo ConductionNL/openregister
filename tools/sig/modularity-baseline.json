@@ -629,6 +629,7 @@
   "lib/Kernel/Contracts/Core/PlacedAuditEntry.php",
   "lib/Kernel/Contracts/Core/PreviewDimensionsInterface.php",
   "lib/Kernel/Contracts/Core/ProcessingReadsInterface.php",
+  "lib/Kernel/Contracts/Core/PropertyAccessInterface.php",
   "lib/Kernel/Contracts/Core/PublicationRefusalInterface.php",
   "lib/Kernel/Contracts/Core/ReadHistoryInterface.php",
   "lib/Kernel/Contracts/Core/ReadNoticeClearingInterface.php",
@@ -1538,7 +1539,7 @@
  "exposed_loc": {
   "Compliance": 4956,
   "Configuration": 896,
-  "Core": 35286,
+  "Core": 35296,
   "Files": 1408,
   "Integrations": 7105,
   "Kernel": 10619,
@@ -2128,6 +2129,6 @@
   "lib/Support/UnknownFilterKeys.php"
  ],
  "kernel_loc": 12479,
- "total_loc": 543322,
+ "total_loc": 543319,
  "violation_degree": 0.0101
 }
