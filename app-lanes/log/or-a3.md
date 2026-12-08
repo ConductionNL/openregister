@@ -26,3 +26,4 @@ PHASE 1 BUILD
 - 2026-12-08T11:15:09Z START openregister#9616 MariaDB/MySQL array, tmlo and related-row filters (dossiq-a3 NOTE 11:14:08Z; dossiq#5827 waits on it) branch app-lane/or-a3/mariadb-filters-9616 (lease xrepo-openregister-mariadb-filters-9616)
 - 2026-12-08T11:19:28Z PR openregister#14048 closes #9616 (tmlo filters on MySQL/MariaDB; array + related-row parts were already on main); MERGE PLEASE. #14040 and #14002 had main merged in again (clean, verified), MERGE PLEASE re-queued
 - 2026-12-08T11:20:12Z START OVERFLOW nextcloud-vue NCVUE-FIXES batch 7 part 2 (#703 #598 #1112 #330), lease nv-issues-7, branch app-lane/or-a3/nv-issues-7-part2
+- 2026-12-08T11:27:06Z PR nextcloud-vue#3296 nv-issues-7 part 2 PR (#703 #330 #598 #1112), MERGE PLEASE; NCVUE-FIXES batch 7 complete with #3281
