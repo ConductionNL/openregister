@@ -27,6 +27,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Rules;
 
 use Exception;
+use OCA\OpenRegister\Kernel\Contracts\Core\DeclarationRefusalInterface;
 
 /**
  * A table the save refuses, carrying the rows that refused it.
@@ -37,7 +38,7 @@ use Exception;
  *
  * @spec openspec/specs/object-lifecycle/spec.md
  */
-final class DependentValueDeclarationException extends Exception {
+final class DependentValueDeclarationException extends Exception implements DeclarationRefusalInterface {
 
 	/**
 	 * Build the exception from the validator's error rows.
