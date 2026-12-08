@@ -39,3 +39,4 @@ PHASE 1 BUILD
 - 2026-12-08T22:12:53Z MERGED openregister#14191 (Fixes #1261) by the coordinator [skip ci]
 - 2026-12-08T22:13:00Z MERGED openregister#14192 (Fixes #1778) by the coordinator [skip ci]
 - 2026-12-08T22:13:08Z MERGED openregister#14210 (Fixes #1262) by the coordinator; all PRs of run session-20261208T211531-c97595f6 merged (#14183 #14190 #14191 #14192 #14210 #14211). Open follow-up: integriq listener for EdepotSipHandoverEvent (NOTE in COORDINATOR-QUEUE). [skip ci]
+- 2026-12-08T22:14:40Z START Ruben's 8 Dec decision #2720 (client_credentials token exchange in the credential broker first), lease or-issues-decisions-2720, branch app-lane/or-a4/or-decision-2720-token-exchange [skip ci]
