@@ -46,3 +46,4 @@
 - 2026-12-08T12:00:02Z nextcloud-vue#3308 MERGED by coordinator (11:59Z). buildiq#2294 now waits only on the next -dev publish + bump
 - 2026-12-08T12:00:17Z nextcloud-vue#3312 MERGED by coordinator (12:00Z): gallery samples Container + Week strip, baseline 17
 - 2026-12-08T12:01:37Z nextcloud-vue#3306 conflict (l10n en/nl) after #3272 merged: development merged in, jest 192 green, MERGE PLEASE re-posted
+- 2026-12-08T12:03:01Z MERGED by coordinator: nextcloud-vue#3272 #3288 #3306 #3308 #3312, hydra#827. NEXT RUN: tick launchpad add-widgets-into-a-container tasks 1-2 (kit done); after the next -dev: bump + merge portaliq#4025, buildiq#2294. Still open: nextcloud-vue#3278
