@@ -5573,3 +5573,4 @@ Service/Authorization/PermissionMatrixCsv.php,,Service,,,,,Core
 Files/Service/TextExtraction/EntityCategory.php,,Files,,,,,Files
 Service/Merge/RoundTripDates.php,,Service,,,,,Core
 Db/ContentReportCopyHash.php,,Db,,,,,Compliance
+Repair/DescriptorVersion.php,53,Repair,Platform,Platform/Repair/DescriptorVersion.php,0,,Platform
