@@ -20,3 +20,4 @@
 - 2026-12-08T09:51:35Z OVERFLOW run end (run 3): launchpad#3842 (batch 18), launchpad#3844 (batch 20 part 1), nextcloud-vue#3276 open, MERGE PLEASE. No leases held. [skip ci]
 - 2026-12-08T09:55:12Z MERGED nextcloud-vue#3276 (CnFilesWidget draft id guard, Files half of launchpad#3749) by the coordinator 09:55Z. [skip ci]
 - 2026-12-08T09:56:09Z MERGED launchpad#3842 (batch 18: #3439 #3441 #3445) by the coordinator 09:56Z. [skip ci]
+- 2026-12-08T09:56:22Z MERGED launchpad#3844 (batch 20 part 1: #3748, #3749 Calendar half) by the coordinator 09:56Z. All ovf-a3 run-3 PRs merged. [skip ci]
