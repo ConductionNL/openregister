@@ -28,6 +28,7 @@
 
 namespace OCA\OpenRegister\Service\Object;
 
+use OCA\OpenRegister\Db\Schema\PropertyAuthorization;
 use OCA\OpenRegister\Kernel\Contracts\RenderSelection;
 use OCA\OpenRegister\Service\ObjectSource\SourcedTable;
 use OCA\OpenRegister\Db\RegisterSchema;
@@ -1298,7 +1299,7 @@ class RenderObject implements RenderObjectInterface {
 	 */
 	private function schemaNeedsReadStrip(?Schema $schema): bool {
 		return $schema !== null
-			&& ($schema->hasPropertyAuthorization() === true
+			&& ((new PropertyAuthorization())->hasAny(properties: $schema->getProperties()) === true
 				|| $this->schemaHasWriteOnlyRule(schema: $schema) === true
 				|| $schema->hasEncryptedProperties() === true);
 	}//end schemaNeedsReadStrip()
@@ -3099,7 +3100,7 @@ class RenderObject implements RenderObjectInterface {
 		return $rbac !== false
 			&& SystemOperationContext::isActive() === false
 			&& $schema !== null
-			&& $schema->hasPropertyAuthorization() === true;
+			&& (new PropertyAuthorization())->hasAny(properties: $schema->getProperties()) === true;
 	}//end stripsAuthorizedProperties()
 
 	/**
