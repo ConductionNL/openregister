@@ -19,3 +19,4 @@ PHASE 1 BUILD
 - 2026-12-08T09:55:55Z MERGED (by coordinator) openregister#14023, #14024; stackiq#2569, #2570, #2572 (#2571 contained). PR openregister#14037 ticks organisation-public-read 2.2 (MERGE PLEASE); change then archivable
 PHASE 1 BUILD
 - 2026-12-08T10:22:48Z openregister#14002 was dirty (baseline conflict): main merged in (8913d862), verified, merge refused -> MERGE PLEASE
+- 2026-12-08T10:24:05Z PR openregister#14040 archive organisation-public-read (on top of #14037); MERGE PLEASE
