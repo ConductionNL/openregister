@@ -10,3 +10,4 @@
 - 2026-12-08T08:15:16Z looked at launchpad batch 11 (weather): #3775 needs the hint reworded in 37 catalogues by hand, #3790 an admin Weather provider section (M); too big for the minutes left before the next firing, lease lp-issues-11 released untouched.
 - 2026-12-08T08:37:56Z launchpad#3821 conflict with development (#3816) resolved by merge (c2b1e9a7), green; MERGE PLEASE stands.
 - 2026-12-08T09:05:33Z OVERFLOW run start (session-20261208T090516-6c35f947). integriq scope still DONE (no new CLOUD rows). START OVERFLOW launchpad issues batch 12 (Set up widget forms: #3776 #3760 #3759 #3751 #3746 #3745 #3744), lease lp-issues-12, branch app-lane/integriq-a3/lp-issues-12. [skip ci]
+- 2026-12-08T09:12:08Z PR launchpad#3835 OVERFLOW issues batch 12 (Fixes #3776 #3760 #3759 #3751 #3746 #3745 #3744), merge refused: MERGE PLEASE queued. Lease lp-issues-12 released. [skip ci]
