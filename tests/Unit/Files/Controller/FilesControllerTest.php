@@ -16,7 +16,6 @@ use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http\StreamResponse;
-use OCP\AppFramework\Http\TemplateResponse;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\Files\File;
 use OCP\Files\Folder;
@@ -367,15 +366,6 @@ class FilesControllerTest extends TestCase {
 			'setRegister() must only be called from setObjectContext()'
 		);
 	}//end testNoMethodSetsSchemaOrRegisterDirectlyOutsideTheHelper()
-
-	// ==================== page() Tests ====================
-
-	public function testPage(): void {
-		$result = $this->controller->page();
-		$this->assertInstanceOf(TemplateResponse::class, $result);
-		$this->assertSame('index', $result->getTemplateName());
-		$this->assertSame('openregister', $result->getApp());
-	}
 
 	// ==================== index() Tests ====================
 

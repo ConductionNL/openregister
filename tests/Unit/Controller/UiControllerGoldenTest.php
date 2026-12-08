@@ -53,7 +53,8 @@ class UiControllerGoldenTest extends TestCase {
 	}
 
 	public function testThereAreRouteMethodsToPin(): void {
-		$this->assertCount(27, $this->routeMethods());
+		// 29: applications() and files() joined (spa-pages-carry-boot-reads).
+		$this->assertCount(29, $this->routeMethods());
 	}
 
 	public function testEveryRouteServesTheSpaShell(): void {

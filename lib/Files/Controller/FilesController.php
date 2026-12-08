@@ -3408,25 +3408,4 @@ class FilesController extends Controller {
 
 		return $this->officeSessionService;
 	}//end officeSessions()
-
-	/**
-	 * Render the Files page
-	 *
-	 * @NoAdminRequired
-	 *
-	 * @NoCSRFRequired
-	 *
-	 * @return TemplateResponse
-	 *
-	 * @psalm-return TemplateResponse<200, array<never, never>>
-	 *
-	 * @spec exclude SPA-mount stub — returns the Vue `index` template; client-side router owns navigation. No HTTP contract beyond the shell.
-	 */
-	public function page(): TemplateResponse {
-		return new TemplateResponse(
-			appName: 'openregister',
-			templateName: 'index',
-			params: []
-		);
-	}//end page()
 }//end class
