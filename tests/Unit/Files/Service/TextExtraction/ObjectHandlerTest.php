@@ -61,7 +61,7 @@ class ObjectHandlerTest extends TestCase {
 		$this->logger = $this->createMock(LoggerInterface::class);
 
 		$this->handler = new ObjectHandler(
-			new TextExtractionObjects(new \OCA\OpenRegister\Db\SchemaCatalog($this->registerMapper, $this->schemaMapper, $this->objectMapper)),
+			new TextExtractionObjects(objectEntityMapper: $this->objectMapper, schemaMapper: $this->schemaMapper, registerMapper: $this->registerMapper),
 			$this->chunkMapper,
 			$this->logger
 		);
