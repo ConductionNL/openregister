@@ -1531,15 +1531,15 @@
   "lib/Support/UnknownFilterKeys.php"
  ],
  "exposed_loc": {
-  "Compliance": 4914,
+  "Compliance": 4955,
   "Configuration": 896,
-  "Core": 35184,
+  "Core": 35195,
   "Files": 1381,
-  "Integrations": 7093,
-  "Kernel": 10551,
+  "Integrations": 7102,
+  "Kernel": 10561,
   "Notifications": 1839,
   "Platform": 0,
-  "Processes": 5304,
+  "Processes": 5309,
   "Search": 1499
  },
  "kernel_files": [
@@ -2117,7 +2117,7 @@
   "lib/Support/RouteUrlTemplate.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 12354,
- "total_loc": 541033,
+ "kernel_loc": 12364,
+ "total_loc": 541861,
  "violation_degree": 0.0102
 }

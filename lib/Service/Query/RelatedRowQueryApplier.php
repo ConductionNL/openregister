@@ -489,7 +489,7 @@ class RelatedRowQueryApplier {
 			conditions: $filter->conditions,
 			direction: $filter->direction,
 			throughList: (($config['type'] ?? null) === 'array'),
-			register: ReferenceFilterParser::registerOf(config: $config)
+			register: ReferenceRegister::of(config: $config)
 		);
 	}//end shapedForProperty()
 

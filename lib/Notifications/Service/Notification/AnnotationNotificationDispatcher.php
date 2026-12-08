@@ -2279,6 +2279,7 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 	private function canonicalSubject(string $trigger): string {
 		return match ($trigger) {
 			'created' => 'object_created',
+			'deleted' => 'object_deleted',
 			'transition' => 'object_transitioned',
 			self::NOTE_TRIGGER => 'object_note_added',
 			default => 'object_updated',

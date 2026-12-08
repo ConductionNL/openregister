@@ -76,7 +76,7 @@ The platform SHALL ship an `OCA\OpenRegister\Service\Archival\ArchivalAnnotation
 
 ### Requirement: DELETE on an archival schema returns 403 SCHEMA_ARCHIVAL_IMMUTABLE
 
-When a schema declares `x-openregister-archival`, `ObjectService::deleteObject()` SHALL reject user-driven delete attempts with `OCA\OpenRegister\Exception\ArchivalImmutableException`. The exception's HTTP code SHALL be `403` and its structured body SHALL be `{ error: "SCHEMA_ARCHIVAL_IMMUTABLE", message, schema, operation: "delete", hint }`. The only exempt caller SHALL be the `ArchivalRetentionTask` cron, which passes a private `_retentionSweep: true` flag.
+When a schema declares `x-openregister-archival`, `ObjectService::deleteObject()` SHALL reject user-driven delete attempts with `OCA\OpenRegister\Exception\ArchivalImmutableException`. The exception's HTTP code SHALL be `403` and its structured body SHALL be `{ error: "SCHEMA_ARCHIVAL_IMMUTABLE", message, schema, operation: "delete", hint }`. The only exempt caller SHALL be the `OCA\OpenRegister\BackgroundJob\ArchivalRetentionTask` background job, which passes a private `_retentionSweep: true` flag.
 
 #### Scenario: Admin DELETE on an archival schema is rejected
 - **GIVEN** the `openconnector/call_log` schema declares `x-openregister-archival`
@@ -86,7 +86,7 @@ When a schema declares `x-openregister-archival`, `ObjectService::deleteObject()
 - **AND** the body SHALL be `{ error: "SCHEMA_ARCHIVAL_IMMUTABLE", schema: "call_log", operation: "delete", ... }`
 - **AND** the underlying row SHALL still exist in the magic table
 
-#### Scenario: Cron deletes via the sweep flag pass through
+#### Scenario: The retention job's deletes via the sweep flag pass through
 - **GIVEN** a `call_log` row whose `_created` is older than the matched rule's retention
 - **WHEN** `ArchivalRetentionTask` calls `ObjectService::deleteObject($uuid, _retentionSweep: true)`
 - **THEN** the immutability gate SHALL be bypassed
@@ -239,7 +239,7 @@ The platform SHALL ship `OCA\OpenRegister\Service\Archival\RetentionConditionEva
 
 ### Requirement: ArchivalRetentionTask sweeps expired rows hourly
 
-The platform SHALL register `OCA\OpenRegister\Cron\ArchivalRetentionTask` in `appinfo/info.xml` `<background-jobs>`. The task SHALL run on a 1-hour interval, marked `TIME_INSENSITIVE`, single-instance. Per execution it SHALL: (a) enumerate every schema whose `configuration['x-openregister-archival']` is set; (b) for each, resolve the magic table via `MagicTableHandler::getTableNameForRegisterSchema()`; (c) iterate rows with native SQL, run `RetentionEvaluator::evaluate()` per row, delete rows whose `expiresAt < now()` via `ObjectService::deleteObject(..., _retentionSweep: true)`; (d) emit one structured log entry per schema: `{schemaSlug, scanned, expired, deleted}`.
+The platform SHALL register `OCA\OpenRegister\BackgroundJob\ArchivalRetentionTask` as a `<job>` element under `<background-jobs>` in `appinfo/info.xml`. The task SHALL run on a 1-hour interval, marked `TIME_INSENSITIVE`, single-instance. Per execution it SHALL: (a) enumerate every schema whose `configuration['x-openregister-archival']` is set; (b) for each, resolve the magic table via `MagicTableHandler::getTableNameForRegisterSchema()`; (c) iterate rows with native SQL, run `RetentionEvaluator::evaluate()` per row, delete rows whose `expiresAt < now()` via `ObjectService::deleteObject(..., _retentionSweep: true)`; (d) emit one structured log entry per schema: `{schemaSlug, scanned, expired, deleted}`.
 
 #### Scenario: Backdated row past retention is deleted
 - **GIVEN** the `openconnector/call_log` schema declares `x-openregister-archival.retention.default = "P30D"`
@@ -410,3 +410,30 @@ command can be re-run after a partial purge.
 
 - **WHEN** the command runs with no UUID and no `--import-job`
 - **THEN** it MUST exit 1 and destroy nothing
+
+### Requirement: A schema may name the property its destruction date comes from
+
+`x-openregister-archival.retention` MAY carry `dateProperty`, the name of an object
+property that holds the destruction date an app computed (for example dossiq's
+`archiveActionDate`, derived from the case result and its brondatum). When it is
+set, `RetentionEvaluator` SHALL use that property's date as `expiresAt` and SHALL
+NOT add a duration to `_created`. A row whose named property is empty, absent or
+not a calendar date SHALL NOT be due: `expiresAt` is null and the sweep skips the
+row. `ArchivalAnnotationValidator` SHALL accept the key and refuse a value that is
+not a non-empty string (`archival-retention-date-property-malformed`). A schema
+without `dateProperty` SHALL behave exactly as before.
+
+#### Scenario: The stored date is the expiry
+
+- **GIVEN** a schema whose annotation has `retention: {default: "P10Y", dateProperty: "archiveActionDate"}`
+- **WHEN** a row with `archiveActionDate: "2031-01-01"` is evaluated
+- **THEN** `expiresAt` MUST be `2031-01-01T00:00:00+00:00`, whatever `_created` is
+
+#### Scenario: An empty date is never due
+
+- **GIVEN** the same schema
+- **WHEN** a row whose `archiveActionDate` is empty, absent or a relative phrase is evaluated
+- **THEN** `expiresAt` MUST be null
+- **AND** the archival sweep MUST NOT delete the row
+
+@e2e exclude backend retention evaluation — covered by RetentionEvaluatorTest and ArchivalRowExpiryTest
