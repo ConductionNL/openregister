@@ -222,7 +222,9 @@
 							same row reads "blocks" here and "blocked by" over
 							there (relation-types-with-inverses).
 						-->
-						<AppTab :title="t('openregister', 'Uses')">
+						<AppTab
+							:title="t('openregister', 'Uses')"
+							@activate="openTab('relations')">
 							<div v-if="objectStore.uses?.results?.length">
 								<ObjectRelationItem
 									v-for="(relation, key) in objectStore.uses
@@ -235,7 +237,9 @@
 								{{ t('openregister', 'No relations found') }}
 							</div>
 						</AppTab>
-						<AppTab :title="t('openregister', 'Used by')">
+						<AppTab
+							:title="t('openregister', 'Used by')"
+							@activate="openTab('relations')">
 							<div v-if="objectStore.used?.results?.length">
 								<ObjectRelationItem
 									v-for="(relation, key) in objectStore.used
@@ -280,7 +284,9 @@
 								:schema="relationContext.schema"
 								:objectId="relationContext.id" />
 						</AppTab>
-						<AppTab :title="t('openregister', 'Files')">
+						<AppTab
+							:title="t('openregister', 'Files')"
+							@activate="openTab('files')">
 							<template #title>
 								{{ t('openregister', 'Files') }}
 								<NcCounterBubble
@@ -557,7 +563,8 @@
 						</AppTab>
 						<AppTab
 							v-if="objectStore.auditTrails"
-							:title="t('openregister', 'Audit trails')">
+							:title="t('openregister', 'Audit trails')"
+							@activate="openTab('auditTrails')">
 							<!--
 								The flow runs that changed this object
 								(flow-object-attribution), from its audit rows. A
@@ -903,6 +910,8 @@ export default {
 			activeAttachment: null,
 			fileLoading: false,
 			pagination: initialPagination(),
+			// The tabs whose lists this page reads: a tab's list is read when it is first opened, not on mount.
+			openedTabs: { files: false, relations: false, auditTrails: false },
 			readMarkedFor: null,
 			// What the Follow toggle needs beside the record (D-4, D-6), for followContext.id.
 			followContext: { id: null, notifies: null, can: null },
@@ -1176,9 +1185,7 @@ export default {
 	mounted() {
 		if (objectStore.objectItem?.id) {
 			this.currentActiveObject = objectStore.objectItem?.id
-			this.getFiles()
-			this.getAuditTrails()
-			this.getRelations()
+			this.loadOpenedTabs()
 			this.markReadAfterRender()
 			this.loadFollowContext()
 			this.countOpenTasks()
@@ -1195,9 +1202,7 @@ export default {
 	updated() {
 		if (this.currentActiveObject !== objectStore.objectItem?.id) {
 			this.currentActiveObject = objectStore.objectItem?.id
-			this.getFiles()
-			this.getAuditTrails()
-			this.getRelations()
+			this.loadOpenedTabs()
 			this.countOpenTasks()
 			this.syncLiveSubscription()
 			this.markReadAfterRender()
@@ -1302,7 +1307,9 @@ export default {
 					objectStore.setObjectItem(data)
 				}
 			}
-			this.getRelations()
+			if (this.openedTabs.relations) {
+				this.getRelations()
+			}
 			await this.loadHandoffs()
 		},
 
@@ -1340,12 +1347,15 @@ export default {
 			}
 			try {
 				// The page has loaded this record's register and schema into the
-				// stores already: read them there, and ask the server only for
-				// one that is not (another record's, or not loaded yet).
+				// stores already, or is reading them (a deep link's list context):
+				// take them from there, and ask the server only for one that is
+				// neither (another record's).
 				const [register, schema] = await Promise.all([
 					sameRecord(registerStore.registerItem, ctx.register)
+						|| registerStore.registerRead(ctx.register)
 						|| axios.get(generateUrl(`/apps/openregister/api/v1/registers/${encodeURIComponent(ctx.register)}`)).then(({ data }) => data),
 					sameRecord(schemaStore.schemaItem, ctx.schema)
+						|| schemaStore.schemaRead(ctx.schema)
 						|| axios.get(generateUrl(`/apps/openregister/api/v1/schemas/${encodeURIComponent(ctx.schema)}`)).then(({ data }) => data),
 				])
 				if (this.translationKey === key) {
@@ -1744,6 +1754,54 @@ export default {
 			this.liveKey = ''
 		},
 
+		/**
+		 * Read a tab's list the first time the tab is opened (Files, Audit
+		 * trails; Uses and Used by share one read). The page opens on Data, so a
+		 * record shown without opening them sends none of these reads.
+		 *
+		 * @spec openspec/specs/object-interactions/spec.md
+		 * @param {string} tab 'files', 'relations' or 'auditTrails'
+		 * @return {void}
+		 */
+		openTab(tab) {
+			if (this.openedTabs[tab] === true) {
+				return
+			}
+			this.openedTabs[tab] = true
+			this.loadTab(tab)
+		},
+
+		/**
+		 * Read one tab's list.
+		 *
+		 * @spec openspec/specs/object-interactions/spec.md
+		 * @param {string} tab 'files', 'relations' or 'auditTrails'
+		 * @return {void}
+		 */
+		loadTab(tab) {
+			if (tab === 'files') {
+				this.getFiles()
+			} else if (tab === 'auditTrails') {
+				this.getAuditTrails()
+			} else {
+				this.getRelations()
+			}
+		},
+
+		/**
+		 * Read the lists of the tabs opened so far for the record on show.
+		 *
+		 * @spec openspec/specs/object-interactions/spec.md
+		 * @return {void}
+		 */
+		loadOpenedTabs() {
+			for (const tab of Object.keys(this.openedTabs)) {
+				if (this.openedTabs[tab] === true) {
+					this.loadTab(tab)
+				}
+			}
+		},
+
 		// Race-safe sub-resource fetches. Deep-link navigation primes
 		// objectStore.objectItem from the REST API before the plugins
 		// that own these actions (filesPlugin / auditTrailsPlugin /
@@ -1781,22 +1839,26 @@ export default {
 		/**
 		 * Fetch the object's audit trails for display (race-safe).
 		 *
-		 * @spec exclude UI plumbing — delegates to the object store fetch
+		 * auditTrailsPlugin installs `fetchAuditTrails` as the action and
+		 * `getAuditTrails` as a GETTER (as filesPlugin above), so the old
+		 * `typeof getAuditTrails` guard skipped every fetch and the Audit
+		 * trails tab always read "No audit trails found".
+		 *
+		 * @spec openspec/specs/object-interactions/spec.md
 		 * @return {void}
 		 */
 		getAuditTrails() {
 			if (
 				!objectStore.objectItem?.id
-				|| typeof objectStore.getAuditTrails !== 'function'
+				|| typeof objectStore.fetchAuditTrails !== 'function'
 			) {
 				return
 			}
 			this.auditTrailLoading = true
 
 			this.fetchAuditTrailPage()
-				.then(({ data }) => {
-					this.auditTrails = data
-					this.auditTrailLoading = false
+				.then((results) => {
+					this.auditTrails = results
 				})
 				.finally(() => {
 					this.auditTrailLoading = false
@@ -1806,12 +1868,15 @@ export default {
 		/**
 		 * Fetch the current audit trail page of the object.
 		 *
-		 * @return {Promise<object>} The store's answer
+		 * `_limit` / `_page`, as the other sub-resource reads of this page.
+		 *
+		 * @spec openspec/specs/object-interactions/spec.md
+		 * @return {Promise<Array>} The page's rows (the store keeps the page)
 		 */
 		fetchAuditTrailPage() {
-			return objectStore.getAuditTrails(objectStore.objectItem.id, {
-				limit: this.pagination.auditTrails.limit,
-				page: this.pagination.auditTrails.currentPage,
+			return objectStore.fetchAuditTrails(objectStore.currentType, objectStore.objectItem.id, {
+				_limit: this.pagination.auditTrails.limit,
+				_page: this.pagination.auditTrails.currentPage,
 			})
 		},
 

@@ -21,13 +21,13 @@
         "defer [\"OCA\\\\OpenRegister\\\\BackgroundJob\\\\AnnotationNotificationDispatchJob\",{\"uuid\":\"u-1\",\"register\":\"7\",\"schema\":\"with\",\"version\":\"1.2.0\",\"trigger\":\"created\"},25,null]"
     ],
     "declares / deferred / updated": [
-        "defer [\"OCA\\\\OpenRegister\\\\BackgroundJob\\\\AnnotationNotificationDispatchJob\",{\"uuid\":\"u-1\",\"register\":\"7\",\"schema\":\"with\",\"version\":\"1.2.0\",\"trigger\":\"updated\",\"oldData\":{\"id\":\"u-1\",\"status\":\"open\"}},25,null]"
+        "defer [\"OCA\\\\OpenRegister\\\\BackgroundJob\\\\AnnotationNotificationDispatchJob\",{\"uuid\":\"u-1\",\"register\":\"7\",\"schema\":\"with\",\"version\":\"1.2.0\",\"trigger\":\"updated\",\"oldData\":{\"id\":\"u-1\",\"status\":\"open\"},\"changes\":{\"set\":{\"status\":\"closed\"},\"unset\":[]}},25,null]"
     ],
     "declares / deferred / updated without old": [
         "defer [\"OCA\\\\OpenRegister\\\\BackgroundJob\\\\AnnotationNotificationDispatchJob\",{\"uuid\":\"u-1\",\"register\":\"7\",\"schema\":\"with\",\"version\":\"1.2.0\",\"trigger\":\"updated\",\"oldData\":null},25,null]"
     ],
     "declares / deferred / updated, old has no data": [
-        "defer [\"OCA\\\\OpenRegister\\\\BackgroundJob\\\\AnnotationNotificationDispatchJob\",{\"uuid\":\"u-1\",\"register\":\"7\",\"schema\":\"with\",\"version\":\"1.2.0\",\"trigger\":\"updated\",\"oldData\":{\"id\":\"u-1\"}},25,null]"
+        "defer [\"OCA\\\\OpenRegister\\\\BackgroundJob\\\\AnnotationNotificationDispatchJob\",{\"uuid\":\"u-1\",\"register\":\"7\",\"schema\":\"with\",\"version\":\"1.2.0\",\"trigger\":\"updated\",\"oldData\":{\"id\":\"u-1\"},\"changes\":{\"set\":{\"status\":\"closed\"},\"unset\":[]}},25,null]"
     ],
     "declares / deferred / transitioned": [
         "defer [\"OCA\\\\OpenRegister\\\\BackgroundJob\\\\AnnotationNotificationDispatchJob\",{\"uuid\":\"u-1\",\"register\":\"7\",\"schema\":\"with\",\"version\":\"1.2.0\",\"trigger\":\"transition\",\"action\":\"close\",\"from\":\"open\",\"to\":\"closed\"},25,null]"
