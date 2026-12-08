@@ -27,7 +27,7 @@ namespace OCA\OpenRegister\Service\Configuration;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\PropertyRbacHandler;
-use OCA\OpenRegister\Service\Rbac\ExplicitRevealRules;
+use OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks;
 use OCP\IGroupManager;
 use OCP\IUserSession;
 
@@ -66,7 +66,6 @@ class ReadableExportObjects {
 	 * @return array<string, mixed>
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
-	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md
 	 */
 	public function project(ObjectEntity $object, ?Schema $schema, array $serialised): array {
 		$user = $this->userSession->getUser();
@@ -85,7 +84,7 @@ class ReadableExportObjects {
 			filter: fn (array $probe): array => $this->properties->filterReadableProperties(schema: $schema, object: $probe)
 		);
 
-		$projected = ExplicitRevealRules::maskAll(schema: $schema, object: $readable);
+		$projected = ExplicitRevealMasks::maskAll(schema: $schema, object: $readable);
 		$projected['@self'] = $self;
 
 		return $projected;
