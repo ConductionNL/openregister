@@ -29,3 +29,4 @@
 - 2026-12-08T21:38:31Z PR dossiq#9223 (advice partial write). MERGE PLEASE queued. Lease dq-advice-partial-write RELEASED. [skip ci]
 - 2026-12-08T21:42:35Z PR nextcloud-vue#3390 + dossiq#9224 (Refs #5321 enum option labels). MERGE PLEASE queued. Lease dq-issues-13-5321-labels RELEASED. Left on #5321: an enumLabels input in the field editor dialog. [skip ci]
 - 2026-12-08T21:43:32Z PR dossiq#9225 (stacked on #9224, #5321 field editor input). MERGE PLEASE queued. [skip ci]
+- 2026-12-08T21:49:12Z PR dossiq#9226 (Fixes #5370, decision letters on the full case page). MERGE PLEASE queued. Lease dq-issues-21-5370 RELEASED. [skip ci]
