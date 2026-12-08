@@ -30,6 +30,8 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Party;
 use Exception;
 use OCA\OpenRegister\Db\ContactLink;
 use OCA\OpenRegister\Db\ContactLinkMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\ObjectReadCheckInterface;
+use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Party\PartyIndicatorGuard;
 use OCA\OpenRegister\Service\Party\PartyServiceInterface;
@@ -51,13 +53,31 @@ final class PartyIndicatorGuardMutationTest extends TestCase {
 	 */
 	private PartyServiceInterface&MockObject $parties;
 
+	/**
+	 * Test double for the object read check: every object is readable unless listed in $unreadable.
+	 *
+	 * @var ObjectReadCheckInterface&MockObject
+	 */
+	private ObjectReadCheckInterface&MockObject $readable;
+
+	/**
+	 * The uuids the read filter withholds.
+	 *
+	 * @var array<int, string>
+	 */
+	private array $unreadable = [];
+
 	protected function setUp(): void {
 		$this->links   = $this->createMock(ContactLinkMapperInterface::class);
 		$this->parties = $this->createMock(PartyServiceInterface::class);
+		$this->readable = $this->createMock(originalClassName: ObjectReadCheckInterface::class);
+		$this->readable->method('isReadable')->willReturnCallback(
+			fn (ObjectRef $ref): bool => in_array($ref->id, $this->unreadable, true) === false
+		);
 	}//end setUp()
 
 	private function guard(): PartyIndicatorGuard {
-		return new PartyIndicatorGuard($this->links, $this->parties);
+		return new PartyIndicatorGuard(links: $this->links, parties: $this->parties, readable: $this->readable);
 	}//end guard()
 
 	private function link(?string $object, ?string $party, string $kind='person', string $role='aanvrager'): ContactLink {
@@ -66,6 +86,8 @@ final class PartyIndicatorGuardMutationTest extends TestCase {
 		$link->setPartyUuid($party);
 		$link->setPartyKind($kind);
 		$link->setRole($role);
+		$link->setRegisterId(1);
+		$link->setSchemaId(2);
 
 		return $link;
 	}//end link()
@@ -155,6 +177,44 @@ final class PartyIndicatorGuardMutationTest extends TestCase {
 
 		$this->assertSame(['case-1', 'case-2'], $this->guard()->objectsOfParty('party-a'));
 	}//end testObjectsOfAPartyAreDeduplicatedAndSkipEmptyUuids()
+
+	/**
+	 * A party's objects in another tenant's table are not named (openregister#3975 finding 1).
+	 *
+	 * Each object is asked at its own register and schema; a link that names
+	 * no register or schema cannot be asked and is left out.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/party-model/spec.md#requirement-an-indicator-on-a-party-declares-its-effect-and-is-honoured-req-prm-003
+	 */
+	public function testObjectsOfAPartyNameOnlyWhatTheCallerMayRead(): void {
+		$otherTenant = $this->link('case-org-b', 'party-a');
+		$otherTenant->setRegisterId(3);
+		$otherTenant->setSchemaId(4);
+		$unplaced = $this->link('case-unplaced', 'party-a');
+		$unplaced->setRegisterId(null);
+		$this->links->method('findByPartyUuid')->willReturn([
+			$this->link('case-1', 'party-a'),
+			$otherTenant,
+			$unplaced,
+			$this->link('case-2', 'party-a'),
+		]);
+
+		$asked = [];
+		$readable = $this->createMock(originalClassName: ObjectReadCheckInterface::class);
+		$readable->method('isReadable')->willReturnCallback(
+			static function (ObjectRef $ref) use (&$asked): bool {
+				$asked[] = [$ref->register, $ref->schema, $ref->id];
+
+				return in_array($ref->id, ['case-org-b', 'case-2'], true) === false;
+			}
+		);
+		$this->readable = $readable;
+
+		$this->assertSame(expected: ['case-1'], actual: $this->guard()->objectsOfParty('party-a'));
+		$this->assertSame(expected: [[1, 2, 'case-1'], [3, 4, 'case-org-b'], [1, 2, 'case-2']], actual: $asked);
+	}//end testObjectsOfAPartyNameOnlyWhatTheCallerMayRead()
 
 	public function testALinkWithoutAPartyNeverReachesThePartyService(): void {
 		$this->links->method('findPartiesForObject')->willReturn([$this->link('case-1', null)]);
