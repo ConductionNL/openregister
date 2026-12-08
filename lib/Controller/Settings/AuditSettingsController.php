@@ -24,6 +24,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller\Settings;
 
+use InvalidArgumentException;
+use OCA\OpenRegister\Service\Audit\AuditorGroup;
 use Exception;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Service\Audit\AuditAggregationServiceInterface;
@@ -49,11 +51,13 @@ class AuditSettingsController extends Controller {
 	 * Constructor.
 	 *
 	 * @param IRequest $request The request.
-	 * @param AuditAggregationServiceInterface $aggregation The window.
+	 * @param AuditAggregationServiceInterface $aggregation  The window.
+	 * @param AuditorGroup|null                $auditorGroup The auditor group that reads the instance-wide trails (#2001).
 	 */
 	public function __construct(
 		IRequest $request,
 		private readonly AuditAggregationServiceInterface $aggregation,
+		private readonly ?AuditorGroup $auditorGroup = null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -126,4 +130,53 @@ class AuditSettingsController extends Controller {
 			'merging' => ($stored > 0),
 		];
 	}//end aggregationWindow()
+
+	/**
+	 * Read the auditor group.
+	 *
+	 * Members of this one group read the instance-wide audit and search
+	 * trails, the processing register and the subject search without being
+	 * administrators. An empty group means administrators only.
+	 *
+	 * @NoCSRFRequired
+	 *
+	 * @return JSONResponse `{group}`.
+	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-an-administrator-can-name-one-auditor-group-that-reads-the-instance-wide-trails
+	 */
+	public function getAuditorGroup(): JSONResponse {
+		if ($this->auditorGroup === null) {
+			return new JSONResponse(data: ['error' => 'The auditor group is not available'], statusCode: 503);
+		}
+
+		return new JSONResponse(data: ['group' => $this->auditorGroup->name()]);
+	}//end getAuditorGroup()
+
+	/**
+	 * Name the auditor group, or clear it with an empty `group`.
+	 *
+	 * Admin-only at the framework level (no @NoAdminRequired): who may read
+	 * every trail is an administrator's call. A group that does not exist, or
+	 * the admin group itself, is refused with 400.
+	 *
+	 * @return JSONResponse `{group}` as stored.
+	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-an-administrator-can-name-one-auditor-group-that-reads-the-instance-wide-trails
+	 */
+	public function updateAuditorGroup(): JSONResponse {
+		if ($this->auditorGroup === null) {
+			return new JSONResponse(data: ['error' => 'The auditor group is not available'], statusCode: 503);
+		}
+
+		$group = $this->request->getParam('group');
+		if ($group !== null && is_string($group) === false) {
+			return new JSONResponse(data: ['error' => "Send the group id under 'group'; an empty string clears it."], statusCode: 400);
+		}
+
+		try {
+			return new JSONResponse(data: ['group' => $this->auditorGroup->set(group: (string)$group)]);
+		} catch (InvalidArgumentException $e) {
+			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: 400);
+		}
+	}//end updateAuditorGroup()
 }//end class

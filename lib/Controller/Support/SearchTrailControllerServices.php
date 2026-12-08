@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller\Support;
 
 use OCA\OpenRegister\Db\SearchTrailMapperInterface;
+use OCA\OpenRegister\Service\Audit\AuditorGroup;
 use OCA\OpenRegister\Service\SearchTrailServiceInterface;
 use OCP\IGroupManager;
 use OCP\IUserSession;
@@ -53,11 +54,13 @@ final class SearchTrailControllerServices {
 	 * @param SessionPrincipal $principal The session and group manager, kept as userSession and groupManager.
 	 * @param SearchTrailServiceInterface $searchTrailService The search trail service
 	 * @param SearchTrailMapperInterface  $searchTrailMapper  Mapper the admin clear-all path deletes through
+	 * @param AuditorGroup|null           $auditorGroup       The auditor group that also reads the trail (#2001).
 	 */
 	public function __construct(
 		SessionPrincipal $principal,
 		public readonly SearchTrailServiceInterface $searchTrailService,
 		public readonly SearchTrailMapperInterface $searchTrailMapper,
+		public readonly ?AuditorGroup $auditorGroup = null,
 	) {
 		$this->userSession  = $principal->userSession;
 		$this->groupManager = $principal->groupManager;
