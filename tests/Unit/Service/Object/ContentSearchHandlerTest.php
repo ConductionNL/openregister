@@ -584,6 +584,59 @@ class ContentSearchHandlerTest extends TestCase {
 	// Register / schema scope filtering
 	// =========================================================================
 
+	/**
+	 * #4038: an owner outside the id set the metadata arm ran under is neither appended nor counted.
+	 *
+	 * @return void
+	 */
+	public function testAChunkOwnerOutsideTheIdRestrictionIsNotAppendedOrCounted(): void {
+		$this->chunkMapper->method('searchByKeyword')->willReturn(
+			[
+				['entity_type' => 'object', 'entity_id' => '42', 'score' => 0.8, 'chunk_text' => 'x', 'chunk_index' => 0, 'metadata' => []],
+				['entity_type' => 'object', 'entity_id' => '43', 'score' => 0.7, 'chunk_text' => 'y', 'chunk_index' => 0, 'metadata' => []],
+			]
+		);
+		$this->objectMapper->method('find')->willReturnCallback(fn (int $id): ObjectEntity => $this->makeObject($id));
+		$this->metadataArmAlsoMatches([]);
+
+		$result = $this->handler->widen(
+			widening: new ContentSearchWidening(
+				query: ['_search' => 'quarterly report'],
+				page: new MetadataArmPage(results: [], total: 0, limit: 20),
+				ids: ['obj-uuid-43']
+			)
+		);
+
+		$this->assertSame(['obj-uuid-43'], array_map(static fn (ObjectEntity $row): string => $row->getUuid(), $result['results']));
+		$this->assertSame(1, $result['total']);
+	}//end testAChunkOwnerOutsideTheIdRestrictionIsNotAppendedOrCounted()
+
+	/**
+	 * #4038: a history predicate that left nothing leaves the chunk arm nothing either.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyIdRestrictionAddsNothing(): void {
+		$this->chunkMapper->method('searchByKeyword')->willReturn(
+			[
+				['entity_type' => 'object', 'entity_id' => '42', 'score' => 0.8, 'chunk_text' => 'x', 'chunk_index' => 0, 'metadata' => []],
+			]
+		);
+		$this->objectMapper->method('find')->willReturn($this->makeObject(42));
+		$this->metadataArmAlsoMatches([]);
+
+		$result = $this->handler->widen(
+			widening: new ContentSearchWidening(
+				query: ['_search' => 'quarterly report'],
+				page: new MetadataArmPage(results: [], total: 0, limit: 20),
+				ids: []
+			)
+		);
+
+		$this->assertSame([], $result['results']);
+		$this->assertSame(0, $result['total']);
+	}//end testAnEmptyIdRestrictionAddsNothing()
+
 	public function testObjectOutsideRequestedRegisterIsSkipped(): void {
 		$this->chunkMapper->method('searchByKeyword')->willReturn(
 			[

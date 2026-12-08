@@ -135,4 +135,18 @@ class McpProtocolServiceTest extends TestCase {
 
 		$this->assertNull($result);
 	}
+
+	/**
+	 * #4478: a valid session is extended on use (sliding expiry); an unknown one is not written.
+	 */
+	public function testAValidSessionIsExtendedOnUseAndAnUnknownOneIsNot(): void {
+		$this->cache->method('get')->willReturnCallback(
+			static fn (string $key): ?string => ($key === 'live' ? 'admin' : null)
+		);
+		$this->cache->expects($this->once())->method('set')
+			->with('live', 'admin', $this->greaterThan(0));
+
+		$this->assertSame('admin', $this->service->validateSession('live'));
+		$this->assertNull($this->service->validateSession('gone'));
+	}
 }

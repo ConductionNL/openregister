@@ -20,6 +20,10 @@ import { loadState } from '@nextcloud/initial-state'
  * below keep the route usable.
  */
 import { NcAppContent } from '@nextcloud/vue'
+// The features manifest ships in the repo (docs/features.json) and is bundled
+// at build time: nothing on the server provides it as initial state, so the
+// tab rendered its empty state on every instance (#2412).
+import shippedFeatures from '../../../docs/features.json'
 
 export default {
 	name: 'FeaturesRoadmapIndex',
@@ -37,7 +41,7 @@ export default {
 				'ConductionNL/openregister',
 			),
 
-			features: loadState('openregister', 'features_roadmap_features', []),
+			features: loadState('openregister', 'features_roadmap_features', shippedFeatures),
 			disabled: loadState('openregister', 'features_roadmap_disabled', false),
 		}
 	},
