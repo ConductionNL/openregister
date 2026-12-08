@@ -27,7 +27,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Archival;
 
 use OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
+use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Archival\ActionDateFollower;
@@ -43,7 +43,7 @@ class ActionDateFollowerGoldenTest extends TestCase {
 
 	private ArchiveActionDateCalculator&MockObject $calculator;
 
-	private AuditTrailMapperInterface&MockObject $audit;
+	private AuditTrailMapper&MockObject $audit;
 
 	/**
 	 * Info lines logged, in order.
@@ -57,7 +57,7 @@ class ActionDateFollowerGoldenTest extends TestCase {
 	protected function setUp(): void {
 		$this->logged     = [];
 		$this->calculator = $this->createMock(ArchiveActionDateCalculator::class);
-		$this->audit      = $this->createMock(AuditTrailMapperInterface::class);
+		$this->audit      = $this->createMock(AuditTrailMapper::class);
 		$logger           = $this->createMock(LoggerInterface::class);
 		$logger->method('info')->willReturnCallback(
 			function (string $message): void {
