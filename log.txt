@@ -9439,3 +9439,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-08T15:50:22Z precheck-20261208T154839-2d47b730 CONFLICT-DEV #14015 fc847e5d
 2026-12-08T15:50:39Z precheck-20261208T154839-2d47b730 CONFLICT-DEV #14055 d38e2199
 2026-12-08T15:53:53Z session-20261208T141918-68d047be live-portaliq-1 portaliq#4047 (woo-journey case documents via the zaakinformatieobject join), MERGE PLEASE. woo-journey J1 next red: opencatalogi import refused at app:enable 'Security violation: different organisation' on a fresh NC34+MariaDB with OR main b06b493b -> publications have no organisation -> DiWoo publisher missing (same root as site-without-javascript :218) [skip ci]
+2026-12-08T15:55:53Z integrator-20261208T142346-7f0a5d2b GREEN tree d131c6a47d on dev f4a2a73079 prs 5 front=skip: Tests: 81518, Assertions: 304524, Failures: 2, Deprecations: 28, PHPUnit Deprecations: 1, Skipped: 53.
