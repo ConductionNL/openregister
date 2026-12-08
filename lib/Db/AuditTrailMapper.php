@@ -1912,7 +1912,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 	 * @throws \OCP\DB\Exception If a database error occurs during insert
 	 * @throws InvalidArgumentException When the entity is not an audit row.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-history-schema-and-settings-edits-audited/specs/history-schema-and-settings-edits-audited/spec.md#requirement-the-one-trail-separates-administrative-from-domain-history-req-hsa-011
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-one-trail-separates-administrative-from-domain-history-req-hsa-011
 	 */
 	public function insert(Entity $entity): Entity {
 		if ($entity instanceof AuditTrail === false) {
@@ -1933,7 +1933,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 	 *
 	 * @return AuditTrail The same row.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-history-schema-and-settings-edits-audited/specs/history-schema-and-settings-edits-audited/spec.md#requirement-the-one-trail-separates-administrative-from-domain-history-req-hsa-011
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-one-trail-separates-administrative-from-domain-history-req-hsa-011
 	 */
 	public function stampCategory(AuditTrail $auditTrail): AuditTrail {
 		if (AuditCategory::isCategory(value: $auditTrail->getCategory()) === false) {
