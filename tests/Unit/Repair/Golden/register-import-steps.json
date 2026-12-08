@@ -63,13 +63,13 @@
         "good": [
             "name Import OpenRegister destruction-list register",
             "appPath openregister",
-            "import openregister.destruction-lists {\"x-openregister\":{\"app\":\"t\"},\"n\":1} 1.0.0 false",
+            "import openregister.destruction-lists {\"x-openregister\":{\"app\":\"t\"},\"n\":1} 1.1.0 false",
             "out.info destruction-list register imported (destructionList)"
         ],
         "failing": [
             "name Import OpenRegister destruction-list register",
             "appPath openregister",
-            "import openregister.destruction-lists {\"x-openregister\":{\"app\":\"t\"},\"n\":1} 1.0.0 false",
+            "import openregister.destruction-lists {\"x-openregister\":{\"app\":\"t\"},\"n\":1} 1.1.0 false",
             "log.warning [ImportDestructionListRegister] import failed: importer down",
             "out.warning destruction-list register import skipped: importer down"
         ]
