@@ -20,3 +20,5 @@ PHASE 1 BUILD
 PHASE 1 BUILD
 - 2026-12-08T10:22:48Z openregister#14002 was dirty (baseline conflict): main merged in (8913d862), verified, merge refused -> MERGE PLEASE
 - 2026-12-08T10:24:05Z PR openregister#14040 archive organisation-public-read (on top of #14037); MERGE PLEASE
+- 2026-12-08T10:27:19Z OVERFLOW nextcloud-vue NCVUE-FIXES batch 7 part 1: PR nextcloud-vue#3281 (#551, #609) MERGE PLEASE; #703 #598 #1112 #330 left, lease released
+- 2026-12-08T10:27:19Z run end: open MERGE PLEASE: openregister#14002 (main merged in, 8913d862), #14037, #14040 (archive organisation-public-read, after #14037); nextcloud-vue#3281. Remaining openregister CLOUD rows for this lane: none startable (rbac-default-authenticated is #13931 on the integrator path; object-level-sharing 8.3 flows/8.5 DECISION queued; the rest LOCALHOST/RUBEN/EXTERNAL). NEXT run: OVERFLOW issue batches. Leases released.
