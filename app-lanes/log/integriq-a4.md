@@ -37,3 +37,4 @@
 - 2026-12-08T21:12:30Z MERGED integriq#4571 (Fixes #3826) and #4572 (batch 7 part 5) by the coordinator. #4573: development merged in, ratchet conflict resolved, re-queued MERGE PLEASE. [skip ci]
 - 2026-12-08T21:15:01Z MERGED integriq#4573 (Fixes #2126) by the coordinator. All PRs of this run are on development (#4568-#4573). [skip ci]
 - 2026-12-08T21:29:09Z run start (session-20261208T212902-ia4). Closed integriq#2606 and #1498 with evidence per coordinator DECISION 21:13:29Z; OAS generator idea filed as #4574. START #3186 integriq part (event correlationId -> call_log.traceId), lease iq-issues-3186, branch app-lane/integriq-a4/iq-issues-3186. [skip ci]
+- 2026-12-08T21:37:14Z PR integriq#4575 #3186 integriq part (delivery correlationId -> call_log.traceId), merge refused: MERGE PLEASE; NOTE to dossiq-a4. Lease iq-issues-3186 released. [skip ci]
