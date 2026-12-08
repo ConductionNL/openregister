@@ -1167,3 +1167,8 @@ Fix: resolve each conflict to main's side (git checkout --theirs), then diff vs 
 - Symptom: C07InterfaceBindingsTest::testNoBackgroundJobNamesTheClass with data set Db\AuditTrailMapper lists BackgroundJob/Support/* files ('Type against AuditTrailMapperInterface instead').
 - Cause: C5-06 (core.md 3.2) has Compliance's own callers use AuditTrailMapper directly (the interface counts to Core); C07 still pins every background job to the interface.
 - Fix: add the file to C07's OWN_AREA_JOB_FILES[AuditTrailMapper::class] (introduced in #13941 a86b3f18); testEveryOwnAreaJobFileStillNamesItsClass guards stale entries. Never revert the PR's switch.
+
+## A new file under lib/Kernel fails check:modularity once merged with main (or-fix-2)
+- Symptom: python3 tools/sig/modularity_check.py --check on the PR merged with main prints 'new in Kernel: lib/Kernel/Contracts/<X>Interface.php' (and 'newly exposed to another area'); unit and Architecture suites stay green, so prechecks miss it.
+- Cause: the PR adds a Kernel contract but never re-recorded tools/sig/modularity-baseline.json (or recorded it on an old base).
+- Fix: when the new contract is the PR's intent, merge main, run --write-baseline on the merged tree, confirm --check passes and the degree equals main's, commit the json with the merge (#14002 fa99ffed).
