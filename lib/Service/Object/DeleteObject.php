@@ -140,7 +140,7 @@ class DeleteObject {
 	 * @param \OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistry|null $objectSourceRegistry Writable object-source provider registry
 	 * @param \OCA\OpenRegister\Db\RegisterMapperInterface|null $registerMapper Register mapper for register lookups
 	 * @param DeleteRowRules|null $rowRules Checks each `cascade: true` child; without it a root with children is refused
-	 * @param IEventDispatcher|null $eventDispatcher Announces a permanent delete to the object-event listeners
+	 * @param IEventDispatcher|null $eventDispatcher Announces a delete, soft or permanent, to the object-event listeners
 	 * @param ActingHumanGuardInterface|null $actingHuman Refuses a machine delete that names no human it may act for
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
@@ -343,7 +343,8 @@ class DeleteObject {
 	}//end deletePermanently()
 
 	/**
-	 * Mark an object deleted for the session user, then invalidate caches and audit the delete.
+	 * Mark an object deleted for the session user, then invalidate caches, audit the delete
+	 * and announce it as a soft ObjectDeletedEvent.
 	 *
 	 * Soft delete intentionally LEAVES the bound Nextcloud folder in place so the object and its
 	 * attachments can be restored (BUG-OBJ-2).
@@ -412,6 +413,12 @@ class DeleteObject {
 		}
 
 		\OCA\OpenRegister\Service\WritePhaseProbe::stamp('del.audit');
+
+		// The update above announced a change; the delete is announced too, marked soft,
+		// so flows, webhooks and notifications on a delete run for the normal delete (#4299).
+		if ($this->eventDispatcher !== null) {
+			(new ObjectEventGate(events: $this->eventDispatcher))->deleted(object: $objectEntity, soft: true);
+		}
 	}//end softDelete()
 
 	/**

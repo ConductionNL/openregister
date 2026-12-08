@@ -139,22 +139,24 @@ class ObjectEventGate implements ObjectEventGateInterface {
 	}//end updated()
 
 	/**
-	 * A stored object was removed.
+	 * A stored object was removed, permanently or only marked deleted.
 	 *
 	 * @param ObjectEntity $object The removed object.
+	 * @param bool         $soft   Whether it was only marked deleted and can be restored.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/draft-creation-side-effects/specs/object-events/spec.md#requirement-a-drafts-updates-and-delete-must-stay-on-the-draft-path
+	 * @spec openspec/specs/event-driven-architecture/spec.md
 	 */
-	public function deleted(ObjectEntity $object): void {
+	public function deleted(ObjectEntity $object, bool $soft=false): void {
 		if ($object->isDraft() === true) {
-			$this->events->dispatchTyped(new DraftDeletedEvent(object: $object));
+			$this->events->dispatchTyped(new DraftDeletedEvent(object: $object, soft: $soft));
 
 			return;
 		}
 
-		$this->events->dispatchTyped(new ObjectDeletedEvent(object: $object));
+		$this->events->dispatchTyped(new ObjectDeletedEvent(object: $object, soft: $soft));
 	}//end deleted()
 
 	/**

@@ -64,7 +64,8 @@ final class NotificationDedupePruneListener implements IEventListener {
 	 *   arm cleanly; a prune landing after a same-uuid re-create would wipe the freshly armed state.
 	 */
 	public function handle(Event $event): void {
-		if (($event instanceof ObjectDeletedEvent) === false) {
+		// A soft-deleted object can be restored; its dedup state goes with the permanent delete.
+		if (($event instanceof ObjectDeletedEvent) === false || $event->isSoft() === true) {
 			return;
 		}
 
