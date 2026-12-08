@@ -254,8 +254,11 @@ class MagicBulkHandler {
 				// Date/date-time normalization, matching the non-bulk path — see normalizeDateProperty().
 				$value = $this->normalizeDateProperty(value: $value, propertyFormat: ($schema->getProperties()[$propertyName]['format'] ?? null));
 
-				// Convert complex values for database storage.
-				$preparedObject[$columnName] = match (true) { is_array($value), is_object($value) => json_encode($value, JSON_UNESCAPED_UNICODE), default => $value };
+				// Convert complex values for database storage, unescaped so non-Latin text keeps its length (#4164).
+				$preparedObject[$columnName] = match (true) {
+					is_array($value), is_object($value) => json_encode($value, JSON_UNESCAPED_UNICODE),
+					default => $value,
+				};
 			}//end foreach
 
 			$prepared[] = $preparedObject;
