@@ -472,3 +472,31 @@ elements.
 #### Scenario: openregister's own elements are not open to supplements
 - **WHEN** a listener adds `waardering`
 - **THEN** the event refuses it with an InvalidArgumentException
+
+### Requirement: A connector on the same instance gets the SIP package in process
+
+When the connector transport has no `baseUrl`, the connector is the one on this
+Nextcloud instance, and the system SHALL hand the SIP package to it in process
+through the typed event `EdepotSipHandoverEvent` (source id plus the package
+path, name and size), never through an HTTP call to its own server (#1262). The
+first listener answer wins: `accept(reference)` makes the transfer succeed with
+that reference, `refuse(reason)` makes it fail with the connector's reason, and
+no answer makes it fail with a message that names both ways out (install the
+connector, or set `baseUrl`). A connection test on such a transport SHALL ask
+the same event as a probe (no package) and push nothing. A `baseUrl` names a
+connector on another instance, which the transport SHALL keep reaching over
+HTTP as before; the transport SHALL NOT guess a local base URL.
+
+#### Scenario: the connector on this instance takes the package
+- **GIVEN** a connector transport configured with `sourceId` `s-1` and no `baseUrl`
+- **AND** a listener that accepts the handover with reference `call-log-9`
+- **WHEN** a SIP package is sent
+- **THEN** the transfer succeeds with reference `call-log-9`
+- **AND** no HTTP request is made
+- @e2e exclude {needs integriq's listener on the same instance; covered by OpenConnectorTransportInProcessTest}
+
+#### Scenario: nobody on this instance takes it
+- **GIVEN** a connector transport with no `baseUrl` and no listener that answers
+- **WHEN** a SIP package is sent
+- **THEN** the transfer fails, and the message names installing the connector or setting `baseUrl`
+- @e2e exclude {covered by OpenConnectorTransportInProcessTest}
