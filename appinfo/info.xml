@@ -283,6 +283,8 @@ Vrij en open source onder de EUPL-licentie.
 			<!-- Reports stored objects without an organisation; writes nothing
 			     (occ openregister:adopt-organisationless-rows with apply writes). -->
 			<step>OCA\OpenRegister\Repair\AdoptOrganisationlessRows</step>
+			<!-- Registers and schemas whose organisation no longer exists get the default organisation (#976). -->
+			<step>OCA\OpenRegister\Repair\AdoptRegistersOfAMissingOrganisation</step>
 			<step>OCA\OpenRegister\Repair\GiveFederationSharesALifetime</step>
 			<step>OCA\OpenRegister\Repair\WithholdRevealValuesFromRelations</step>
 			<!-- Reports duplicate uuids per object table; adds the unique uuid index only once a table has none. Deletes nothing. -->
