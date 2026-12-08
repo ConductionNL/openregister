@@ -202,4 +202,19 @@ class ArchivalRowExpiryTest extends TestCase {
 		);
 
 	}//end testUnusableAnnotationWarns()
+	/**
+	 * #3552: a row whose named date property is empty is not swept; a set one is the expiry.
+	 *
+	 * @return void
+	 */
+	public function testADatePropertyDecidesAndAnEmptyOneIsNeverDue(): void {
+		$sweep  = $this->sweep(['retention' => ['default' => 'P1Y', 'dateProperty' => 'archiveActionDate']]);
+		$expiry = new ArchivalRowExpiry($this->logger);
+
+		$this->assertNull($expiry->expiryOf($sweep, ['_created' => '2000-01-01T00:00:00+00:00', 'archiveActionDate' => null]));
+		$this->assertSame(
+			'2040-05-06',
+			$expiry->expiryOf($sweep, ['_created' => '2000-01-01T00:00:00+00:00', 'archiveActionDate' => '2040-05-06'])->format('Y-m-d')
+		);
+	}//end testADatePropertyDecidesAndAnEmptyOneIsNeverDue()
 }//end class
