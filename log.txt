@@ -9418,3 +9418,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-08T15:05:00Z precheck-20261208T144137-17f86f47 GREEN tree c652980d91 on dev f65508f38b prs 1 front=skip: Tests: 81432, Assertions: 304297, Failures: 1, Warnings: 1, Deprecations: 4, PHPUnit Deprecations: 1, Notices: 1, Skipped: 53.
 2026-12-08T15:05:31Z integrator-20261208T142346-7f0a5d2b GREEN tree 38712060db on dev f65508f38b prs 8 front=skip: Tests: 81429, Assertions: 304262, Failures: 1, Deprecations: 32, PHPUnit Deprecations: 1, Skipped: 53.
 2026-12-08T15:06:26Z precheck-20261208T150510-85822b63 CONFLICT-DEV #11568 06f1a1e2
+2026-12-08T15:06:45Z session-20261208T150645-c43dcc07 helper-dossiq-3 lease held by session-20261208T132549-973b2f7a (renewed 14:49Z, expires 16:19Z); run ended, no work taken [skip ci]
