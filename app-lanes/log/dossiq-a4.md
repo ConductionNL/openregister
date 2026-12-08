@@ -25,3 +25,4 @@
 - 2026-12-08T21:32:28Z PR dossiq#9219 (milestone mark/reverse access + definition check). MERGE PLEASE queued. Lease dq-milestone-guards RELEASED. [skip ci]
 - 2026-12-08T21:33:56Z PR dossiq#9220 (intake refuse-twice 409). MERGE PLEASE queued. Lease dq-repeat-acts-guards RELEASED. [skip ci]
 - 2026-12-08T21:35:35Z PR dossiq#9221 (inadmissible verdict closes the case: CaseMoveStamp keeps an ending's result). MERGE PLEASE queued. Lease dq-admissibility-close RELEASED. [skip ci]
+- 2026-12-08T21:36:58Z PR dossiq#9222 (off-edge refusal 409). MERGE PLEASE queued. Lease dq-ending-no-lifecycle RELEASED. [skip ci]
