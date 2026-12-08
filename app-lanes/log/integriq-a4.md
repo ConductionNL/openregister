@@ -11,3 +11,4 @@
 - 2026-12-08T19:13:18Z MERGED integriq#4558 (Fixes #2844, by the coordinator). All six PRs of this run are on development. [skip ci]
 - 2026-12-08T19:29:07Z run start (session-20261208T192857-62074427). Batches 1-6, 10 part 1 and decisions #2844 #2847 #2848 landed; batch 7 leased by another session. START Ruben decision #2172 (drop targetSourceMapping, push-back is a flow), lease iq-issues-2172, branch app-lane/integriq-a4/iq-issues-2172. [skip ci]
 - 2026-12-08T19:35:41Z PR integriq#4563 decision #2172 opened (vitest 2750 green, l10n gates as development; PHPUnit pending composer). START Ruben decision #2141 (broker trace step, trusted-processor note), lease iq-issues-2141, branch app-lane/integriq-a4/iq-issues-2141. [skip ci]
+- 2026-12-08T19:37:33Z PR integriq#4564 decision #2141 opened (broker trace step + trusted-processor docs, REQ-EBSC-005); PHPUnit pending composer (prefer-source mirrors, zip downloads stall). [skip ci]
