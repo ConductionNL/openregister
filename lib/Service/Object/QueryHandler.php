@@ -623,6 +623,7 @@ class QueryHandler implements QueryHandlerInterface {
 		);
 		$searchResult['results']   = $augmented['results'];
 		$searchResult['total']     = $augmented['total'];
+		$run->chunkArmGroups       = ($augmented['chunkOnlyGroups'] ?? []);
 		$run->metrics['content_search'] = round((microtime(true) - $contentSearchStart) * 1000, 2);
 
 		return $searchResult;
@@ -743,6 +744,15 @@ class QueryHandler implements QueryHandlerInterface {
 		$countQuery = array_merge($run->countQuery, ['_rbac' => $run->scope['rbac'], '_multitenancy' => $run->scope['multitenancy']]);
 		if (empty($query['_facets']) === false) {
 			$response['facets'] = $this->facetResults(countQuery: $countQuery, metrics: $run->metrics);
+			// A `_content_search` hit only in attachment text is not in the
+			// metadata arm the facets above describe; count those owners too.
+			// The two sets are disjoint, so their buckets add up (#4039).
+			foreach ($run->chunkArmGroups as $group) {
+				$response['facets'] = FacetBucketSum::sum(
+					facets: $response['facets'],
+					more: $this->facetResults(countQuery: ContentSearchHandler::chunkArmFacetQuery(countQuery: $countQuery, group: $group), metrics: $run->metrics)
+				);
+			}
 		}
 
 		if (($query['_facetable'] ?? false) === true || ($query['_facetable'] ?? false) === 'true') {

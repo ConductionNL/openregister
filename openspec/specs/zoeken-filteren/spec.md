@@ -1219,6 +1219,17 @@ The object query SHALL accept `_order[<property>.<field>]`, where `<property>` i
 - **THEN** the response is HTTP 400 naming `_order[titel.foo]`
 - @e2e exclude {parser; covered by unit tests}
 
+### Requirement: Facets of a content search count both arms
+
+With `_content_search`, the facets SHALL describe every object the search returns: the objects the metadata query matches and the objects that match only through their attachment text (the chunk arm). The chunk-only objects SHALL be faceted under the same filters, read rights and organisation scope as the list, and their counts added to the metadata facets; the two sets are disjoint, so no object is counted twice (issue #4039).
+
+#### Scenario: an attachment-only hit appears in the schema facet
+
+- **GIVEN** a publication whose metadata does not contain `Klimaatakkoord` but whose attachment text does
+- **WHEN** a client searches `_search=Klimaatakkoord&_content_search=true&_facets[@self][schema][type]=terms`
+- **THEN** the publication is in the results and its schema's bucket counts it
+- @e2e exclude {search feature; covered by FacetBucketSumTest and a live run of the content search}
+
 ### Requirement: A list query takes a condition group
 
 The list API SHALL accept a reserved parameter `_where` holding a condition

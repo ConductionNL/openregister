@@ -46,6 +46,15 @@ final class SearchPageRun {
 	public array $countQuery = [];
 
 	/**
+	 * The chunk-only owners of a `_content_search`, one group per table (register, schema, uuids).
+	 *
+	 * They are not in the metadata arm, so the facets count them separately (#4039).
+	 *
+	 * @var array<int, array{register: int, schema: int, uuids: array<int, string>}>
+	 */
+	public array $chunkArmGroups = [];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param array<string, mixed>       $query   The search query.
