@@ -51,3 +51,4 @@ PHASE 1 BUILD
 - 2026-12-08T13:01:35Z batch 5 part 1 built on app-lane/or-a3/or-issues-5 (dc00cb23a: doelbinding on contracts/uses/used/referencedBy/geoFeatures/export; logs, audit-trails, files download left); PR creation blocked by GitHub secondary rate limit since 12:52Z
 - 2026-12-08T13:06:21Z batch 12 part 1 built on app-lane/or-a3/or-issues-12 (609664856: #2727 #4311 #562 #4259); PR creation still blocked by GitHub secondary rate limit
 - 2026-12-08T13:09:31Z PRs opened after the rate limit lifted: openregister#14056 (batch 2), #14057 (batch 3), #14058 (batch 5 part 1), #14059 (batch 12 part 1 + #3452); all MERGE PLEASE
+- 2026-12-08T13:18:17Z PR openregister#14063 batch 13 part 1 (#4164 #2060), MERGE PLEASE; #3676 #4038 #4039 #2591 left
