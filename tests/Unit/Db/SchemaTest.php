@@ -8,6 +8,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\GrantQuery;
 use DateTime;
 use OCA\OpenRegister\Db\Configuration;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Db\Schema\SchemaGrantEvaluator;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Db\Schema\VocabularyEntries;
 
@@ -262,48 +263,48 @@ class SchemaTest extends TestCase {
 	// --- hasPermission ---
 
 	public function testHasPermissionAdminGroup(): void {
-		$this->assertTrue($this->schema->hasPermission($this->grantQuery('admin', 'read')));
+		$this->assertTrue((new SchemaGrantEvaluator())->allows(authorization: $this->schema->getAuthorization(), query: $this->grantQuery('admin', 'read')));
 	}
 
 	public function testHasPermissionAdminUserGroup(): void {
-		$this->assertTrue($this->schema->hasPermission($this->grantQuery('users', 'read', null, 'admin')));
+		$this->assertTrue((new SchemaGrantEvaluator())->allows(authorization: $this->schema->getAuthorization(), query: $this->grantQuery('users', 'read', null, 'admin')));
 	}
 
 	public function testHasPermissionOwnerMatch(): void {
-		$this->assertTrue($this->schema->hasPermission($this->grantQuery('users', 'read', 'user1', null, 'user1')));
+		$this->assertTrue((new SchemaGrantEvaluator())->allows(authorization: $this->schema->getAuthorization(), query: $this->grantQuery('users', 'read', 'user1', null, 'user1')));
 	}
 
 	public function testHasPermissionEmptyAuthReturnsTrue(): void {
-		$this->assertTrue($this->schema->hasPermission($this->grantQuery('users', 'read')));
+		$this->assertTrue((new SchemaGrantEvaluator())->allows(authorization: $this->schema->getAuthorization(), query: $this->grantQuery('users', 'read')));
 	}
 
 	public function testHasPermissionGroupMatch(): void {
 		$this->schema->setAuthorization(['read' => ['editors']]);
-		$this->assertTrue($this->schema->hasPermission($this->grantQuery('editors', 'read')));
+		$this->assertTrue((new SchemaGrantEvaluator())->allows(authorization: $this->schema->getAuthorization(), query: $this->grantQuery('editors', 'read')));
 	}
 
 	public function testHasPermissionGroupNoMatch(): void {
 		$this->schema->setAuthorization(['read' => ['editors']]);
-		$this->assertFalse($this->schema->hasPermission($this->grantQuery('viewers', 'read')));
+		$this->assertFalse((new SchemaGrantEvaluator())->allows(authorization: $this->schema->getAuthorization(), query: $this->grantQuery('viewers', 'read')));
 	}
 
 	public function testHasPermissionMissingAction(): void {
 		// Fail-closed (rbac-default-deny): once a schema declares a non-empty
 		// authorization block, an action that isn't explicitly listed (here
 		// 'delete', only 'read' is declared) must be denied, not implicitly
-		// allowed. See Schema::hasPermission()'s fail-closed comment.
+		// allowed. See SchemaGrantEvaluator::allows()'s fail-closed comment.
 		$this->schema->setAuthorization(['read' => ['editors']]);
-		$this->assertFalse($this->schema->hasPermission($this->grantQuery('viewers', 'delete')));
+		$this->assertFalse((new SchemaGrantEvaluator())->allows(authorization: $this->schema->getAuthorization(), query: $this->grantQuery('viewers', 'delete')));
 	}
 
 	public function testHasPermissionComplexEntryWithGroup(): void {
 		$this->schema->setAuthorization(['read' => [['group' => 'editors']]]);
-		$this->assertTrue($this->schema->hasPermission($this->grantQuery('editors', 'read')));
+		$this->assertTrue((new SchemaGrantEvaluator())->allows(authorization: $this->schema->getAuthorization(), query: $this->grantQuery('editors', 'read')));
 	}
 
 	public function testHasPermissionComplexEntryWithMatchNotEvaluated(): void {
 		$this->schema->setAuthorization(['read' => [['group' => 'editors', 'match' => ['field' => 'val']]]]);
-		$this->assertFalse($this->schema->hasPermission($this->grantQuery('editors', 'read')));
+		$this->assertFalse((new SchemaGrantEvaluator())->allows(authorization: $this->schema->getAuthorization(), query: $this->grantQuery('editors', 'read')));
 	}
 
 	// --- Hydrate ---
@@ -876,7 +877,7 @@ class SchemaTest extends TestCase {
 	}
 
 	/**
-	 * The GrantQuery Schema::hasPermission() takes, built from the group, action, actor and object fields.
+	 * The GrantQuery SchemaGrantEvaluator::allows() takes, built from the group, action, actor and object fields.
 	 *
 	 * @return GrantQuery
 	 */
