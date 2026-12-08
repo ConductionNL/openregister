@@ -2649,6 +2649,7 @@
         "No transitions are available from the current state.": "No transitions are available from the current state.",
         "Notes": "Notes",
         "Open": "Open",
+        "Open in %s.": "Open in %s.",
         "Overdue": "Overdue",
         "Overdue by {days} day(s)": "Overdue by {days} day(s)",
         "Overdue only": "Overdue only",

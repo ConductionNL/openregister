@@ -67,11 +67,7 @@ use RuntimeException;
  *
  * @link https://OpenRegister.app
  *
- * @method Register insert(Entity $entity)
- * @method Register update(Entity $entity)
  * @method Register insertOrUpdate(Entity $entity)
- * @method Register delete(Entity $entity)
- * @method Register find(int|string $id, bool $_rbac=true, bool $_multitenancy=true)
  * @method Register findEntity(IQueryBuilder $query)
  * @method list<Register> findEntities(IQueryBuilder $query)
  *

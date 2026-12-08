@@ -20,9 +20,11 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Bindings;
 
+use OCA\OpenRegister\Kernel\Contracts\ConsumerCredentialCheckInterface;
 use OCA\OpenRegister\Kernel\Contracts\ConsumerGrantsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRoleOccupantsInterface;
 use OCA\OpenRegister\Kernel\Contracts\PartyRelationshipRecordsInterface;
+use OCA\OpenRegister\Service\AuthorizationService;
 use OCA\OpenRegister\Service\Consumer\ConsumerGrantListing;
 use OCA\OpenRegister\Service\ContactLinkRoleOccupants;
 use OCA\OpenRegister\Service\Credential\OAuth2InstanceHost;
@@ -49,6 +51,7 @@ final class AccessBindings {
 	public const BINDINGS = [
 		OAuth2InstanceHostInterface::class => OAuth2InstanceHost::class,
 		ConsumerGrantsInterface::class => ConsumerGrantListing::class,
+		ConsumerCredentialCheckInterface::class => AuthorizationService::class,
 		ObjectRoleOccupantsInterface::class => ContactLinkRoleOccupants::class,
 		PartyRelationshipRecordsInterface::class => SearchedPartyRelationshipRecords::class,
 	];

@@ -7,7 +7,6 @@
 import { loadState } from '@nextcloud/initial-state'
 import { mount } from '@vue/test-utils'
 import FeaturesRoadmapIndex from './FeaturesRoadmapIndex.vue'
-import shippedFeatures from '../../../docs/features.json'
 
 jest.mock('@nextcloud/initial-state', () => ({ loadState: jest.fn((app, key, fallback) => fallback) }))
 jest.mock('@nextcloud/vue', () => mockLibrary())
@@ -49,11 +48,11 @@ function mockLibrary() {
 }
 
 describe('FeaturesRoadmapIndex', () => {
-	it('falls back to the openregister repo, the shipped features manifest and enabled', () => {
+	it('falls back to the openregister repo, no features and enabled', () => {
 		const view = mount(FeaturesRoadmapIndex).findComponent({ name: 'CnFeaturesAndRoadmapView' })
 		expect(view.vm.$attrs.repo).toBe('ConductionNL/openregister')
-		expect(view.vm.$attrs.features).toEqual(shippedFeatures)
-		expect(view.vm.$attrs.features.length).toBeGreaterThan(0)
+		// The server provides the manifest; without it the tab shows its empty state (spec).
+		expect(view.vm.$attrs.features).toEqual([])
 		expect(view.vm.$attrs.disabled).toBe(false)
 		expect(loadState).toHaveBeenCalledWith('openregister', 'features_roadmap_repo', 'ConductionNL/openregister')
 	})

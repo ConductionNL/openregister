@@ -1715,6 +1715,7 @@ Notifications/Service/Notification/ScheduledMessageAudit.php,57,Notifications,No
 Kernel/Contracts/ObjectActivityAuditInterface.php,,Kernel,,,,,Kernel
 Search/Service/ObjectVectorizer.php,,Search,,,,,Search
 Service/Object/ExpiredDraftLister.php,267,Service,Service,Service/Object/ExpiredDraftLister.php,0,,Core
+Service/Object/FacetBucketSum.php,113,Service,Service,Service/Object/FacetBucketSum.php,0,,Core
 Service/Object/ObjectActivityAudit.php,,Service,,,,,Core
 Notifications/Service/Notification/ScheduledMessagePolicy.php,74,Notifications,Notifications,Notifications/Service/Notification/ScheduledMessagePolicy.php,0,,Notifications
 Notifications/Service/Notification/ScheduledMessageStore.php,60,Notifications,Notifications,Notifications/Service/Notification/ScheduledMessageStore.php,0,,Notifications
@@ -1894,6 +1895,7 @@ Search/Service/GraphQL/Scalar/UuidType.php,38,Search,Search,Search/Service/Graph
 Search/Service/GraphQL/SchemaGenerator.php,385,Search,Search,Search/Service/GraphQL/SchemaGenerator.php,0,,Search
 Search/Service/GraphQL/SchemaGenerator/AggregationTypes.php,178,Search,Search,Search/Service/GraphQL/SchemaGenerator/AggregationTypes.php,0,,Search
 Search/Service/GraphQL/SchemaGenerator/CompositionHandler.php,150,Search,Search,Search/Service/GraphQL/SchemaGenerator/CompositionHandler.php,0,,Search
+Search/Service/GraphQL/SchemaGenerator/RegisterQualifiedNames.php,131,Search,Search,Search/Service/GraphQL/SchemaGenerator/RegisterQualifiedNames.php,0,,Search
 Search/Service/GraphQL/SchemaGenerator/TypeMapperHandler.php,396,Search,Search,Search/Service/GraphQL/SchemaGenerator/TypeMapperHandler.php,0,,Search
 Search/Service/Integration/ContactSearch.php,54,Search,Search,Search/Service/Integration/ContactSearch.php,0,,Search
 Search/Service/MapsOverviewService.php,218,Search,Search,Search/Service/MapsOverviewService.php,0,,Search
@@ -2073,6 +2075,7 @@ Service/BulkJob/BulkJobExecutor.php,277,Service,Flows,Flows/Service/BulkJob/Bulk
 Service/BulkJob/BulkJobGuards.php,75,Service,Flows,Flows/Service/BulkJob/BulkJobGuards.php,0,,Processes
 Service/BulkJob/BulkJobReversal.php,104,Service,Flows,Flows/Service/BulkJob/BulkJobReversal.php,0,,Processes
 Service/BulkJob/BulkJobService.php,290,Service,Flows,Flows/Service/BulkJob/BulkJobService.php,2,,Processes
+Service/BulkJob/BulkJobStall.php,,Service,,,,,Processes
 Service/BulkJob/BulkSelectionResolver.php,95,Service,Flows,Flows/Service/BulkJob/BulkSelectionResolver.php,0,,Processes
 Service/BulkJob/ReversibilityAnnotationValidator.php,137,Service,Service,Service/BulkJob/ReversibilityAnnotationValidator.php,0,,Processes
 Service/BulkJob/ReversibilityDeclarationException.php,16,Service,Flows,Flows/Service/BulkJob/ReversibilityDeclarationException.php,0,481,Core

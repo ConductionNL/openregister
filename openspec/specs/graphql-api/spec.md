@@ -786,3 +786,15 @@ The register screen SHALL link to an API page that runs REST and GraphQL calls a
 | RBAC in GraphQL | Permission filters on types/fields | Role-based content access | Schema-level + property-level RBAC |
 | Union types (composition) | M2A native | Not documented | oneOf -> UnionType, anyOf -> InterfaceType |
 | Playground/IDE | Not built-in (use external) | GraphQL Playground | GraphiQL v3 at /api/graphql/explorer |
+
+### Requirement: A schema name two registers share is qualified by register
+
+Root query and mutation fields SHALL be named after the schema slug only where no other schema has the same field name. Where two or more schemas produce the same singular or plural field name, each SHALL be exposed as `<registerSlug>_<name>` (for example `hrmq_employees`), naming the register the schema is in, or `schema<id>_<name>` when the schema is in no register or the register slug does not tell them apart, and the bare name SHALL NOT be exposed, so a query cannot silently read another register's data (issue #2591).
+
+#### Scenario: two registers each declare employees
+
+- **GIVEN** register `hrmq` and another register `other-app`, each with a schema with slug `employees`
+- **WHEN** the GraphQL schema is generated
+- **THEN** the Query type has `hrmq_employees`, `hrmq_employee`, `otherApp_employees` and `otherApp_employee`, and no `employees` field
+- @e2e exclude {schema generation; covered by SchemaGeneratorNameCollisionTest}
+

@@ -33,6 +33,7 @@ use OCA\OpenRegister\Db\Schema as RegisterSchema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Search\Service\GraphQL\SchemaGenerator\ObjectTypes;
 use OCA\OpenRegister\Search\Service\GraphQL\SchemaGenerator\SchemaCaller;
+use OCA\OpenRegister\Search\Service\GraphQL\SchemaGenerator\RegisterQualifiedNames;
 use OCA\OpenRegister\Search\Service\GraphQL\SchemaGenerator\SchemaEntryFields;
 use OCA\OpenRegister\Service\GraphQL\GraphQLResolver;
 use OCA\OpenRegister\Service\PropertyRbacHandlerInterface;
@@ -70,11 +71,13 @@ class SchemaGenerator {
 	 * @param SchemaMapperInterface $schemaMapper Schema mapper
 	 * @param IUserSession $userSession The session that says who is asking
 	 * @param PropertyRbacHandlerInterface $propertyRbac Decides which properties that caller may read
+	 * @param RegisterQualifiedNames|null $qualifiedNames Names a schema whose slug another schema shares by its register
 	 */
 	public function __construct(
 		private readonly SchemaMapperInterface $schemaMapper,
 		private readonly IUserSession $userSession,
 		private readonly PropertyRbacHandlerInterface $propertyRbac,
+		private readonly ?RegisterQualifiedNames $qualifiedNames=null,
 	) {
 	}//end __construct()
 
@@ -104,8 +107,9 @@ class SchemaGenerator {
 		$this->objectTypes = new ObjectTypes(schemas: $schemas, caller: $this->caller());
 
 		$entryFields = new SchemaEntryFields(typeMapper: $this->objectTypes->typeMapper(), resolver: $this->resolver);
-		foreach ($schemas as $schema) {
-			$entryFields->add(entry: $this->objectTypes->entryFor(schema: $schema));
+		$entries = array_map(fn (RegisterSchema $schema) => $this->objectTypes->entryFor(schema: $schema), array_values($schemas));
+		foreach (($this->qualifiedNames ?? new RegisterQualifiedNames())->entries(entries: $entries) as $entry) {
+			$entryFields->add(entry: $entry);
 		}
 
 		$queryFields = $entryFields->queryFields();

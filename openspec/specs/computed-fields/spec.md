@@ -987,14 +987,24 @@ The calculation annotation validator MUST NOT walk into the operand of `lit`, so
 
 When an object is updated, OpenRegister SHALL re-save the objects in the same register that point at it through a
 declared `x-openregister-references` entry (mode `relatedObject`), when one of their enabled materialised calculations
-reads `@ref.<name>.<field>` for a field whose value changed. It SHALL re-save at most 200 such objects per dependency
-within the save and log the rest with the command that refreshes them, and SHALL NOT fail the save that triggered it.
+reads `@ref.<name>.<field>` for a field whose value changed. It SHALL re-save at most 25 such objects per dependency
+within the save and queue one recorded recompute run for a larger set (or, without a queue, log the rest with the
+command that refreshes them). A cascade, where a re-saved object's own referrers read a field that changed, SHALL be
+queued the same way rather than re-saved within the save, so one write never fans out into hundreds of inline
+re-saves with their webhooks and flow triggers (#5141). It SHALL NOT fail the save that triggered it.
 
 #### Scenario: A case type starts listing flows
 
 - **GIVEN** a case whose `hasStartableFlows` materialises `@ref.caseType.startableFlows` and is false
 - **WHEN** its case type is saved with a flow in `startableFlows`
 - **THEN** the case is re-saved and its `hasStartableFlows` is true
+
+#### Scenario: A cascade waits for the recompute queue
+
+- **GIVEN** a case whose re-save changes a field that its own referrers read through `@ref`
+- **WHEN** its case type is saved with a changed field the case reads
+- **THEN** the case is re-saved within the save
+- **AND** its referrers are not re-saved within the save; one recorded recompute run over them is queued
 
 #### Scenario: A change no calculation reads
 

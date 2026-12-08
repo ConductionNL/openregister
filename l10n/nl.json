@@ -1652,6 +1652,7 @@
         "Only With Changes": "Alleen met wijzigingen",
         "Only members of selected groups can access this organisation": "Alleen leden van geselecteerde groepen hebben toegang tot deze organisatie",
         "Open": "Openen",
+        "Open in %s.": "Openen in %s.",
         "Open Nextcloud App Store": "Nextcloud App Store openen",
         "Open OpenRegister sidebar": "OpenRegister-zijbalk openen",
         "Open Register Objects": "Open Register-objecten",
@@ -3525,7 +3526,19 @@
         "_The e-Depot could not be reached after %n attempt. Nothing is retried until you start the transfer again._::_The e-Depot could not be reached after %n attempts. Nothing is retried until you start the transfer again._": [
             "Het e-Depot was na %n poging niet bereikbaar. Er wordt niets meer geprobeerd tot je de overbrenging opnieuw start.",
             "Het e-Depot was na %n pogingen niet bereikbaar. Er wordt niets meer geprobeerd tot je de overbrenging opnieuw start."
-        ]
+        ],
+        "An email needs a body.": "Een e-mail heeft een tekst nodig.",
+        "An email needs at least one recipient.": "Een e-mail heeft minstens één ontvanger nodig.",
+        "External recipients must be none, object or any, not \"%s\".": "Externe ontvangers moet none, object of any zijn, niet \"%s\".",
+        "messageCategory must be one of %1$s, not \"%2$s\".": "messageCategory moet een van %1$s zijn, niet \"%2$s\".",
+        "Who to mail": "Wie mailen",
+        "User or group ids, email addresses, or a field such as {{ assignee }}. Groups are expanded; addresses need external recipients.": "Gebruikers- of groeps-id's, e-mailadressen of een veld zoals {{ assignee }}. Groepen worden uitgeklapt; adressen hebben externe ontvangers nodig.",
+        "External recipients": "Externe ontvangers",
+        "Set to none to refuse email addresses, object to mail only addresses on the item, or any to mail every valid address.": "Kies none om e-mailadressen te weigeren, object om alleen adressen op het item te mailen, of any om elk geldig adres te mailen.",
+        "Placeholders such as {{ name }} read fields from the item, the same syntax a schema notification uses.": "Plaatshouders zoals {{ name }} lezen velden van het item, met dezelfde syntaxis als een schemamelding.",
+        "Body": "Tekst",
+        "What the email says. Placeholders read fields from the item.": "Wat de e-mail zegt. Plaatshouders lezen velden van het item.",
+        "Stop receiving these messages: %s": "Deze berichten niet meer ontvangen: %s"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

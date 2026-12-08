@@ -44,10 +44,7 @@ use OCP\IUserSession;
  * @package OCA\OpenRegister\Db
  *
  * @template-extends QBMapper<Configuration>
- * @method Configuration insert(Entity $entity)
- * @method Configuration update(Entity $entity)
  * @method Configuration insertOrUpdate(Entity $entity)
- * @method Configuration delete(Entity $entity)
  * @method Configuration findEntity(IQueryBuilder $query)
  * @method list<Configuration> findEntities(IQueryBuilder $query)
  *
