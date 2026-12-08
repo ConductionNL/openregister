@@ -396,6 +396,16 @@ Work the categories in roughly volume-descending order so the baseline shrinks v
       pure named constructor. Left: FlowTimerAct::of (reads the clock when no moment is passed), FlowToken (mutable), and
       the callers already over the coupling threshold (FlowWebhookController, CasePlanItemTimers, FilePublishingHandler,
       JourneyRunService, PersonalStateMigrator).
+      Then (or-builder-1, 8 Dec; a StaticAccess-only scan over lib on main 1c91464c reports 92) 92 -> 87: RetentionRowScanner
+      hands its accept callable on as `$accept(...)` instead of `Closure::fromCallable()` (same Closure; its coupling 14 -> 13;
+      RetentionRowScannerGoldenTest gains an invokable-object case), PersonRegisterRun::normalise calls
+      `normalizer_normalize()` instead of `Normalizer::normalize()` (intl's function form, guarded by function_exists);
+      listed: Rbac\ExplicitRevealMasks (statics only, each hands its arguments to the listed ExplicitRevealRules),
+      Configuration\SchemaImportSteps and Form\FormSubmitter (readonly values whose one static is pure: a named
+      constructor, and a delegate to the listed DraftOwner). Left: static-state holders (WriteCause, AfterCommitQueue,
+      AppWebhookEvents, AppDeclaredVerbs, ExampleSetBackgroundRun, ScriptManifestLoader, NotifyPushListener, WritePhaseProbe),
+      named constructors that do I/O (VirtualRegisterSeed::findOrCreate, TaskSubjectLocationBackfill::load,
+      EvaluationCorpus::fromDirectory), and third-party static APIs (Symfony Uuid, Opis, GraphQL, LLPhant, Sabre, Guzzle).
 - [ ] 3.3 After each category: confirm violation count drops. No `phpmd.baseline.xml` exists — violations are live. Once count reaches 0: fix the `|| echo 'PHPMD not installed, skipping...'` fallback in `composer.json` phpmd script so failures actually fail CI. **Gated on 3.2 reaching zero.** Removing the `|| echo` fallback today would flip CI red on the 52 outstanding violations (per task 3.1 baseline). Tracked alongside 3.2.
       Open (or-02, 5 Dec): a multi-PR burn-down over the whole codebase, longer than one lane run; left for the debt lanes.
 
