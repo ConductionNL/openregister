@@ -45,3 +45,5 @@ PHASE 1 BUILD
 PHASE 1 BUILD
 - 2026-12-08T12:27:15Z START OPENREGISTER-FIXES batch 1 (lease or-issues-1), branch app-lane/or-a3/or-issues-1
 - 2026-12-08T12:27:15Z PR openregister#14054 batch 1 (#1954 #5144 #4074), merge refused -> MERGE PLEASE
+- 2026-12-08T12:52:45Z batch 2 built on app-lane/or-a3/or-issues-2 (d9d90132d: #4926 #4705 #1534, #5140 already fixed by #5186); PR create hit GitHub secondary rate limit, retry later
+- 2026-12-08T12:56:14Z batch 3 built on app-lane/or-a3/or-issues-3 (148a1a53d: #4653 #4652, #2718 part 2); PR create still rate-limited
