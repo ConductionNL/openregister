@@ -263,6 +263,8 @@ class SchemaFlowImportListenerGoldenTest extends TestCase {
 			[
 				['findAllFlows', 'openregister', null, null, null, 500, 0],
 				['get', 'OCA\OpenRegister\Service\OrganisationServiceInterface'],
+				// A new graph is judged against the node rights before it is stored.
+				['get', 'OCA\OpenRegister\Service\Flow\FlowNodeRightsGuardInterface'],
 				['insert', ['uuid' => 1, 'app' => 'openregister', 'name' => 'Intake', 'triggerSchema' => 'case', 'enabled' => false, 'owner' => null, 'organisation' => 'org-1', 'description' => 'd', 'trigger' => 'object.created', 'triggerRegister' => null, 'cron' => '* * * * *', 'executionMode' => 'async', 'nodes' => ['n'], 'edges' => ['e'], 'limits' => [], 'created' => true, 'updated' => true]],
 				['get', FlowVersionServiceInterface::class],
 				['publish', 'Intake', null],
