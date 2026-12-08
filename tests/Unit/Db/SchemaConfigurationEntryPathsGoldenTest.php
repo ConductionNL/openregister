@@ -73,7 +73,9 @@ class SchemaConfigurationEntryPathsGoldenTest extends TestCase {
 	}
 
 	public function testHydrateValidatesJsonTextTheSameWay(): void {
-		$schema = (new Schema())->hydrate(['title' => 't', 'properties' => ['secret' => ['type' => 'object']], 'configuration' => json_encode(self::MIXED)]);
+		$schema = (new Schema())->hydrate(
+			['title' => 't', 'properties' => ['secret' => ['type' => 'object']], 'configuration' => json_encode(self::MIXED)]
+		);
 
 		$this->assertSame(self::KEPT, $schema->getConfiguration());
 		$this->assertSame(self::DROPPED, $schema->consumeDroppedAnnotationKeys());
@@ -119,7 +121,8 @@ class SchemaConfigurationEntryPathsGoldenTest extends TestCase {
 	}
 
 	public function testFromRowReadsTheStoredConfigurationWithoutValidating(): void {
-		$schema = Schema::fromRow(['id' => 1, 'title' => 't', 'properties' => json_encode(['secret' => ['type' => 'object']]), 'configuration' => json_encode(self::MIXED)]);
+		$properties = json_encode(['secret' => ['type' => 'object']]);
+		$schema     = Schema::fromRow(['id' => 1, 'title' => 't', 'properties' => $properties, 'configuration' => json_encode(self::MIXED)]);
 
 		$this->assertSame(self::MIXED, $schema->getConfiguration());
 		$this->assertSame([], $schema->consumeDroppedAnnotationKeys());
@@ -128,8 +131,10 @@ class SchemaConfigurationEntryPathsGoldenTest extends TestCase {
 	public function testFromRowKeepsAStoredWriteOnlyPathTheSetterWouldRefuse(): void {
 		$stored = ['objectNameField' => 'title', 'x-openregister-writeonly-paths' => ['secrt.key']];
 
-		$propertiesFirst = Schema::fromRow(['id' => 1, 'properties' => json_encode(['secret' => ['type' => 'object']]), 'configuration' => json_encode($stored)]);
-		$configurationFirst = Schema::fromRow(['id' => 1, 'configuration' => json_encode($stored), 'properties' => json_encode(['secret' => ['type' => 'object']])]);
+		$properties = json_encode(['secret' => ['type' => 'object']]);
+
+		$propertiesFirst    = Schema::fromRow(['id' => 1, 'properties' => $properties, 'configuration' => json_encode($stored)]);
+		$configurationFirst = Schema::fromRow(['id' => 1, 'configuration' => json_encode($stored), 'properties' => $properties]);
 
 		$this->assertSame($stored, $propertiesFirst->getConfiguration());
 		$this->assertSame($stored, $configurationFirst->getConfiguration());
