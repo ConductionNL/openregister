@@ -23,8 +23,6 @@
 
 namespace OCA\OpenRegister\Event;
 
-use OCA\OpenRegister\Db\ObjectEntity;
-
 /**
  * Event dispatched when an object is deleted
  *
@@ -37,25 +35,32 @@ use OCA\OpenRegister\Db\ObjectEntity;
  */
 class ObjectDeletedEvent extends AbstractObjectEntityEvent {
 	/**
-	 * Construct the event.
+	 * Whether the object was only marked deleted and can still be restored.
 	 *
-	 * @param ObjectEntity $object The deleted object, as it was before the delete.
-	 * @param bool         $soft   Whether the object was only marked deleted and can be restored.
-	 *
-	 * @return void
-	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The flag is the event's own readonly field, read by isSoft(); it selects no behaviour here.
+	 * @var boolean
 	 */
-	public function __construct(ObjectEntity $object, private readonly bool $soft=false) {
-		parent::__construct(object: $object);
-	}//end __construct()
+	private bool $soft = false;
+
+	/**
+	 * The same event for a soft delete: the object was only marked deleted.
+	 *
+	 * @return static A copy of this event that says it is soft.
+	 *
+	 * @spec openspec/changes/a-delete-is-announced-and-can-notify/specs/object-events/spec.md
+	 */
+	public function asSoft(): static {
+		$soft       = clone $this;
+		$soft->soft = true;
+
+		return $soft;
+	}//end asSoft()
 
 	/**
 	 * Whether the object was only marked deleted and can still be restored.
 	 *
 	 * @return bool True for a soft delete, false for a permanent one.
 	 *
-	 * @spec openspec/specs/event-driven-architecture/spec.md
+	 * @spec openspec/changes/a-delete-is-announced-and-can-notify/specs/object-events/spec.md
 	 */
 	public function isSoft(): bool {
 		return $this->soft;

@@ -168,12 +168,12 @@ class ObjectEventGate implements ObjectEventGateInterface {
 	 */
 	public function softDeleted(ObjectEntity $object): void {
 		if ($object->isDraft() === true) {
-			$this->events->dispatchTyped(new DraftDeletedEvent(object: $object, soft: true));
+			$this->events->dispatchTyped((new DraftDeletedEvent(object: $object))->asSoft());
 
 			return;
 		}
 
-		$this->events->dispatchTyped(new ObjectDeletedEvent(object: $object, soft: true));
+		$this->events->dispatchTyped((new ObjectDeletedEvent(object: $object))->asSoft());
 	}//end softDeleted()
 
 	/**

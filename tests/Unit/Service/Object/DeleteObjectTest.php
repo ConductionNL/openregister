@@ -472,7 +472,7 @@ class DeleteObjectTest extends TestCase {
 		$object = $this->createObjectEntity('uuid-soft-event', '2', '5');
 		$events = $this->createMock(IEventDispatcher::class);
 		$events->expects($this->once())->method('dispatchTyped')->with($this->callback(
-			static fn ($event): bool => $event instanceof \OCA\OpenRegister\Event\ObjectDeletedEvent
+			callback: static fn ($event): bool => $event instanceof \OCA\OpenRegister\Event\ObjectDeletedEvent
 				&& $event->isSoft() === true
 				&& $event->getObject()->getUuid() === 'uuid-soft-event'
 		));

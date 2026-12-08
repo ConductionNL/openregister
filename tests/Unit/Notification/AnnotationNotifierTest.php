@@ -243,22 +243,24 @@ class AnnotationNotifierTest extends TestCase {
 	/**
 	 * A `deleted` rule without a subject renders the canonical delete subject.
 	 *
+	 * @return void
+	 *
 	 * @spec openspec/changes/a-delete-is-announced-and-can-notify/specs/notificatie-engine/spec.md
 	 */
 	public function testRendersTheCanonicalDeleteSubject(): void {
-		$l10n = $this->createMock(IL10N::class);
+		$l10n = $this->createMock(originalClassName: IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text, array $params = []): string => vsprintf($text, $params));
 		$this->factory->method('get')->willReturn($l10n);
 		$this->urlGenerator->method('imagePath')->willReturn('/apps/openregister/img/app.svg');
 		$this->urlGenerator->method('linkToRouteAbsolute')->willReturn('https://example.com/apps/openregister');
 
-		$action = $this->createMock(IAction::class);
+		$action = $this->createMock(originalClassName: IAction::class);
 		$action->method('setLabel')->willReturnSelf();
 		$action->method('setParsedLabel')->willReturnSelf();
 		$action->method('setPrimary')->willReturnSelf();
 		$action->method('setLink')->willReturnSelf();
 
-		$notification = $this->createMock(INotification::class);
+		$notification = $this->createMock(originalClassName: INotification::class);
 		$notification->method('getApp')->willReturn('openregister');
 		$notification->method('getSubject')->willReturn('object_deleted');
 		$notification->method('getSubjectParameters')->willReturn([
@@ -273,6 +275,6 @@ class AnnotationNotifierTest extends TestCase {
 
 		$notification->expects($this->once())->method('setParsedSubject')->with('Object "Lead Acme" deleted')->willReturnSelf();
 
-		$this->notifier->prepare($notification, 'en');
+		$this->notifier->prepare(notification: $notification, languageCode: 'en');
 	}
 }

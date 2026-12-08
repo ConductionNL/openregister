@@ -185,22 +185,26 @@ class AnnotationNotificationListenerTest extends TestCase {
 	/**
 	 * A delete dispatches `deleted` inline, even with deferral on, with `soft` in the context (#4054).
 	 *
+	 * @return void
+	 *
 	 * @spec openspec/changes/a-delete-is-announced-and-can-notify/specs/notificatie-engine/spec.md
 	 */
 	public function testDeletedEventDispatchesInlineWithTheSoftFlag(): void {
 		$this->schemaMapper->method('find')->willReturn($this->schemaWithNotifications());
 		$this->deferral->method('isDeferralEnabled')->willReturn(true);
-		$object = $this->fixtureObject(['title' => 'gone']);
+		$object = $this->fixtureObject(data: ['title' => 'gone']);
 
 		$this->deferral->expects($this->never())->method('defer');
 		$this->dispatcher->expects($this->once())->method('dispatch')
 			->with($object, 'deleted', ['soft' => true]);
 
-		$this->makeListener()->handle(new ObjectDeletedEvent($object, soft: true));
+		$this->makeListener()->handle((new ObjectDeletedEvent(object: $object))->asSoft());
 	}
 
 	/**
 	 * A permanent delete carries `soft` false.
+	 *
+	 * @return void
 	 *
 	 * @spec openspec/changes/a-delete-is-announced-and-can-notify/specs/notificatie-engine/spec.md
 	 */
@@ -212,11 +216,13 @@ class AnnotationNotificationListenerTest extends TestCase {
 		$this->dispatcher->expects($this->once())->method('dispatch')
 			->with($object, 'deleted', ['soft' => false]);
 
-		$this->makeListener()->handle(new ObjectDeletedEvent($object));
+		$this->makeListener()->handle(new ObjectDeletedEvent(object: $object));
 	}
 
 	/**
 	 * A schema without notification rules fires nothing on delete.
+	 *
+	 * @return void
 	 *
 	 * @spec openspec/changes/a-delete-is-announced-and-can-notify/specs/notificatie-engine/spec.md
 	 */
@@ -227,6 +233,6 @@ class AnnotationNotificationListenerTest extends TestCase {
 
 		$this->dispatcher->expects($this->never())->method('dispatch');
 
-		$this->makeListener()->handle(new ObjectDeletedEvent($this->fixtureObject(), soft: true));
+		$this->makeListener()->handle((new ObjectDeletedEvent(object: $this->fixtureObject()))->asSoft());
 	}
 }

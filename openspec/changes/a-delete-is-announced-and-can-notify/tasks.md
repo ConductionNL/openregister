@@ -1,6 +1,6 @@
 # Tasks: a-delete-is-announced-and-can-notify
 
-- [x] 1.1 `ObjectDeletedEvent::isSoft()`; `ObjectEventGate::softDeleted()` announces a soft delete.
+- [x] 1.1 `ObjectDeletedEvent::asSoft()` and `isSoft()` (the constructor is unchanged); `ObjectEventGate::softDeleted()` announces a soft delete.
 - [x] 1.2 `DeleteObject::softDelete()` announces the delete with `soft: true` after the update and the audit entry.
 - [x] 1.3 `ObjectCleanupListener`, `NotificationDedupePruneListener`, `TranslationProjectionListener` and the `HandlesObjectDeletion` listeners (watchers, read state, content reports) skip a soft delete.
 - [x] 2.1 `deleted` notification trigger: validator, listener (inline, `soft` in the context), registration, subject `object_deleted` (en, nl), docs.

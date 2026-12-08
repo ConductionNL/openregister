@@ -109,6 +109,8 @@ class ObjectCleanupListenerTest extends TestCase {
 	/**
 	 * A soft-deleted object keeps its notes, tasks and links for a restore.
 	 *
+	 * @return void
+	 *
 	 * @spec openspec/changes/a-delete-is-announced-and-can-notify/specs/object-events/spec.md
 	 */
 	public function testHandleLeavesASoftDeletedObjectAlone(): void {
@@ -119,6 +121,6 @@ class ObjectCleanupListenerTest extends TestCase {
 		$this->deferral->expects($this->never())->method('defer');
 		$this->cleanup->expects($this->never())->method('cleanup');
 
-		$this->listener->handle(new ObjectDeletedEvent($object, soft: true));
+		$this->listener->handle((new ObjectDeletedEvent(object: $object))->asSoft());
 	}
 }

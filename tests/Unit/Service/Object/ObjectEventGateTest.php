@@ -208,6 +208,8 @@ class ObjectEventGateTest extends TestCase {
 	/**
 	 * A delete says whether it was soft; a draft's delete too, and the default is permanent.
 	 *
+	 * @return void
+	 *
 	 * @spec openspec/changes/a-delete-is-announced-and-can-notify/specs/object-events/spec.md
 	 */
 	public function testADeleteSaysWhetherItWasSoft(): void {
@@ -215,7 +217,16 @@ class ObjectEventGateTest extends TestCase {
 		$this->gate->softDeleted(object: $this->object(status: 'draft'));
 		$this->gate->deleted(object: $this->object(status: 'active'));
 
-		$this->assertSame(['side effect: ObjectDeletedEvent', 'bookkeeping: ObjectDeletedEvent', 'bookkeeping: DraftDeletedEvent', 'side effect: ObjectDeletedEvent', 'bookkeeping: ObjectDeletedEvent'], $this->received);
-		$this->assertSame([true, true, false], $this->softFlags);
+		$this->assertSame(
+			expected: [
+				'side effect: ObjectDeletedEvent',
+				'bookkeeping: ObjectDeletedEvent',
+				'bookkeeping: DraftDeletedEvent',
+				'side effect: ObjectDeletedEvent',
+				'bookkeeping: ObjectDeletedEvent',
+			],
+			actual: $this->received
+		);
+		$this->assertSame(expected: [true, true, false], actual: $this->softFlags);
 	}//end testADeleteSaysWhetherItWasSoft()
 }//end class

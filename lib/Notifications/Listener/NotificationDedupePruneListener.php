@@ -56,9 +56,13 @@ final class NotificationDedupePruneListener implements IEventListener {
 	/**
 	 * Handle the event by deleting every dedup row tied to the object UUID.
 	 *
+	 * A soft delete leaves the rows: the object can still be restored.
+	 *
 	 * @param Event $event Dispatched event.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/changes/a-delete-is-announced-and-can-notify/specs/object-events/spec.md
 	 *
 	 * @listener-placement inline correctness — the prune lets a re-created object with the same uuid re-
 	 *   arm cleanly; a prune landing after a same-uuid re-create would wipe the freshly armed state.
