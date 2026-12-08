@@ -72,6 +72,10 @@ with the user who did it; a trust change also lands on the audit trail.
 > Federated installs also need a `sourceAllowlist`: with an empty list every source
 > is refused. While `installGroups` or `publishGroups` is empty, only administrators
 > may install or publish.
+>
+> Members of an install group can no longer install a bundle that seeds objects, or
+> one that would change a register or schema they may not manage: both answer 403,
+> and an administrator installs those.
 
 An administrator manages trust under **Administration settings → Open Register →
 Shared configuration trust**, or through the API at `GET`/`PUT /api/federated-config/trust`:
@@ -89,6 +93,14 @@ Shared configuration trust**, or through the API at `GET`/`PUT /api/federated-co
   this setting.
 - **`publishGroups`** / **`installGroups`** — Nextcloud groups permitted to publish
   / install. Admins are always allowed; with an empty list nobody else is.
+- **Install-group limits.** A member of an install group who is no administrator may
+  install a bundle only when it seeds no objects (`components.objects`, top-level
+  `objects` or `x-openregister.seedData.objects`) and when every existing register
+  and schema it would overwrite is one they may manage (the `manage` rule of its
+  authorization). Anything else is refused (403 from `/api/federated-config/install`;
+  an app's store reports the install as failed). A bundle that carries objects (for
+  example a register export made with `includeObjects`) must be installed by an
+  administrator.
 
 Share this instance's public key (`GET /api/federated-config/public-key`) with
 organisations that want to trust the configuration you publish. The settings section

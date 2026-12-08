@@ -30,6 +30,7 @@ namespace OCA\OpenRegister\Controller;
 use OCA\OpenRegister\Controller\Support\ConfigPublishRequest;
 use OCA\OpenRegister\Controller\Support\ControllerSession;
 use OCA\OpenRegister\Controller\Support\FederatedConfigControllerServices;
+use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Service\Config\ConfigPublishTarget;
 use OCA\OpenRegister\Service\Config\FederatedConfigAccessInterface;
@@ -287,13 +288,17 @@ class FederatedConfigController extends Controller {
 	 * @param array  $bundle The bundle fetched from the source.
 	 * @param string $source The repo the bundle was fetched from.
 	 *
-	 * @return JSONResponse The install result, 404 unknown type, 403 trust failure, or 500.
+	 * @return JSONResponse The install result, 404 unknown type, 403 trust or manage refusal, or 500.
 	 */
 	private function runInstall(string $type, array $bundle, string $source): JSONResponse {
 		try {
 			$result = $this->service->install(typeId: $type, bundle: $bundle, source: $source);
 		} catch (UnexpectedValueException $e) {
 			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_NOT_FOUND);
+		} catch (NotAuthorizedException $e) {
+			// A bundle that would change a register or schema the caller may
+			// not manage, or that seeds objects, is refused for this caller.
+			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_FORBIDDEN);
 		} catch (Throwable $e) {
 			$message = $e->getMessage();
 			return new JSONResponse(['error' => $message], $this->installFailureStatus(message: $message));
