@@ -5629,8 +5629,8 @@ class MagicSearchHandler {
 		$qb = $run->qb();
 		$searchConditions = $qb->expr()->orX();
 
-		// Use lowercase search for case-insensitive matching.
-		$searchPattern   = $qb->createNamedParameter('%' . strtolower($run->term()) . '%');
+		// Lowercase the term the way SQL LOWER() lowercases the column: Unicode-aware, not ASCII-only (#4164).
+		$searchPattern   = $qb->createNamedParameter('%' . mb_strtolower($run->term()) . '%');
 		$searchTermParam = $qb->createNamedParameter($run->term());
 		$predicates      = array_merge(
 			$this->propertySearchPredicates(run: $run, pattern: $searchPattern),
@@ -5761,7 +5761,7 @@ class MagicSearchHandler {
 	 */
 	private function listSearchPredicate(SearchTermRun $run, string $field, array $property, IParameter|string $pattern): string {
 		$matchType   = $this->searchProfile?->matchTypeFor(property: $property) ?? PropertySearchProfileInterface::MATCH_FULLTEXT;
-		$listPattern = self::listElementPattern(matchType: $matchType, literal: strtolower($run->term()));
+		$listPattern = self::listElementPattern(matchType: $matchType, literal: mb_strtolower($run->term()));
 		if ($listPattern !== null) {
 			$pattern = $run->qb()->createNamedParameter($listPattern);
 		}
@@ -6041,7 +6041,7 @@ class MagicSearchHandler {
 
 		$pattern = $this->patternForMatchType(matchType: $matchType, leaf: $run->leaf, property: $property);
 		if (self::isListProperty(property: $property) === true) {
-			$pattern = strtolower($pattern);
+			$pattern = mb_strtolower($pattern);
 		}
 
 		return (string)$run->qb->createNamedParameter($pattern);

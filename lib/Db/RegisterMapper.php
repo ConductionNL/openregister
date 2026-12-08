@@ -47,6 +47,7 @@ use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Uid\Uuid;
 use OCP\AppFramework\Db\DoesNotExistException;
+use RuntimeException;
 
 /**
  * RegisterMapper handles database operations for Register entities
@@ -868,7 +869,7 @@ class RegisterMapper extends QBMapper implements RegisterMapperInterface {
 
 		$key = 'x-openregister-action';
 		if (PHP_SAPI !== 'cli' && ($configuration[$key] ?? null) !== ($before[$key] ?? null)) {
-			throw new \RuntimeException('The declared actions cannot be checked against the node rights; refusing to save them.');
+			throw new RuntimeException('The declared actions cannot be checked against the node rights; refusing to save them.');
 		}
 	}//end assertActionStepAuthors()
 
