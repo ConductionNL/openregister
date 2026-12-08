@@ -129,8 +129,11 @@ class RegistryStepDispatcher implements FlowStepDispatcher {
 		// error names the failing step" had to be told its own id through
 		// author-editable config. Hand it over here; null for a step with no
 		// id (a hand-built step in a test or the flow tester).
-		$stepId            = trim((string)($call->step['id'] ?? ''));
-		$context['stepId'] = ($stepId === '' ? null : $stepId);
+		$context['stepId'] = null;
+		$stepId = trim((string)($call->step['id'] ?? ''));
+		if ($stepId !== '') {
+			$context['stepId'] = $stepId;
+		}
 
 		$startedAt = hrtime(true);
 		$out       = $this->executeScoped(node: $node, call: $call->withContext(context: $context));

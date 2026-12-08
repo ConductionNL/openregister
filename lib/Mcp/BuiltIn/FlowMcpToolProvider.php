@@ -124,7 +124,8 @@ class FlowMcpToolProvider extends AbstractBuiltInToolProvider {
 					'schema' => ['type' => 'string', 'description' => 'The subject object schema slug (optional).'],
 					'parameters' => [
 						'type' => 'object',
-						'description' => 'Command parameters for this run (optional). The flow reads them as {{inputs.<name>}} after its openregister.action-inputs step.',
+						'description' => 'Command parameters for this run (optional). The flow reads them as '
+							. '{{inputs.<name>}} after its openregister.action-inputs step.',
 						'additionalProperties' => true,
 					],
 				],

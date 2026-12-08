@@ -41,16 +41,16 @@ final class TaskImport {
 	 *                                             trusted caller.
 	 * @param DateTime|null        $createdAt      The moment the task was created, for a task carried over from
 	 *                                             elsewhere; null stamps the task and its audit entry with now.
-	 * @param bool                 $carriesCompletion Whether a closed task may carry the moment and identity it was
-	 *                                                completed with (`completedAt`, `completedBy`): only the trusted
-	 *                                                import path, so a migrated task keeps its completion date.
+	 * @param array<string, mixed>|null $completion The fields a closed task carries its completion in
+	 *                                             (`completedAt`, `completedBy`): given only on the trusted import
+	 *                                             path, so a migrated task keeps its completion date.
 	 */
 	public function __construct(
 		public readonly array $data,
 		public readonly ?string $actor,
 		public readonly ?Closure $mayReadBlocker = null,
 		public readonly ?DateTime $createdAt = null,
-		public readonly bool $carriesCompletion = false,
+		public readonly ?array $completion = null,
 	) {
 	}//end __construct()
 }//end class

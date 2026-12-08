@@ -304,7 +304,7 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-one-lifecycle-with-every-legacy-value-mapped-onto-it
 	 */
 	public function import(array $data, ?string $actor): Task {
-		return $this->importTask(import: new TaskImport(data: $data, actor: $actor, carriesCompletion: true));
+		return $this->importTask(import: new TaskImport(data: $data, actor: $actor, completion: $data));
 	}//end import()
 
 	/**
@@ -326,8 +326,8 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	public function importTask(TaskImport $import): Task {
 		$data = $this->locate(data: $import->data);
 		$task = $this->services->intake->builder->fromData(data: $data, actor: $import->actor);
-		if ($import->carriesCompletion === true) {
-			$this->services->intake->builder->applyCompletion(task: $task, data: $data);
+		if ($import->completion !== null) {
+			$this->services->intake->builder->applyCompletion(task: $task, data: $import->completion);
 		}
 
 		$task->setCreated($import->createdAt);
