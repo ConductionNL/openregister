@@ -9444,3 +9444,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-08T15:59:47Z precheck-20261208T154801-780a93ac GREEN tree b70abccabf on dev f4a2a73079 prs 1 front=skip: Tests: 81521, Assertions: 304526, Failures: 1, Deprecations: 4, PHPUnit Deprecations: 1, Notices: 1, Skipped: 54.
 2026-12-08T16:00:14Z precheck-20261208T154510-742e7d53 NORESULT tree bd5bf3abca: deps failed
 2026-12-08T16:00:02Z precheck-20261208T144137-17f86f47 GREEN tree 0a3f3ae9e3 on dev f4a2a73079 prs 1 front=skip: Tests: 81557, Assertions: 304720, Failures: 1, Deprecations: 4, PHPUnit Deprecations: 1, Notices: 1, Skipped: 53.
+2026-12-08T16:01:23Z precheck-20261208T154839-2d47b730 NORESULT tree edd2f431ff: deps failed
