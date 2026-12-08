@@ -15,3 +15,18 @@
   - ConductionNL/stackiq#2448 (636b92b8, development): `OrganisationPublicationListener` publishes each shared organisation whose `catalogOrganization` profile is published (publicationDate come, depublicationDate not); `OrganisationPublicationListenerTest`, `OrganisationProfileReaderTest`.
 - [ ] 2.2 Live: an anonymous read of a published organisation through a consumer's public page on Nextcloud 34 + PostgreSQL 16 (once 2.1 lands).
   - Open (or-x11, 6 Dec): stackiq's public pages still read its own `organization` schema; they move onto the shared organisation in stackiq-uses-the-shared-organisation 4.3 (the manifest pages need the profile joined on, since `nc-organisation` has no status or website). This check runs once that lands.
+  - Measured 8 Dec 2026 (or-a3, cloud sandbox; Nextcloud 34.0.6 + PostgreSQL 16.16, OpenRegister main aa0b1bb9,
+    stackiq development 5155a6e + stackiq#2569 + #2570). OpenRegister's half HOLDS: with stackiq resolving
+    `organization` to `nc-organisation`, `OrganisationPublicationListener` publishes exactly the organisation whose
+    profile carries a past `publicationDate`. Anonymous `GET /api/objects/directory/nc-organisation/{uuid}`
+    answers 200 with the identity facet (name, type), and 404 for an unpublished one. The anonymous listing holds
+    only the published one (1 of 8). Anonymous writes 403, grants and shares 401, files of the unpublished 404.
+    Stays open, because the consumer does not reach that state by itself. Running stackiq 4.4 in the sandbox
+    found three stackiq gaps:
+    (1) a fresh install rejected `catalogOrganization` (stackiq#2569);
+    (2) `stackiq:organisations:profiles --apply` failed for every Active organisation (stackiq#2570);
+    (3) after `prune-retired`, stackiq still resolves `organization` to the deleted schema id held in
+    `voorzieningen_config` / `amef_config`, and the next register import re-creates an empty local
+    `organization` schema, because the descriptors keep it (stackiq tasks section 2).
+    The measurement above needed both config ids set to the projection by hand. Re-run this once (3) is fixed
+    in stackiq.
