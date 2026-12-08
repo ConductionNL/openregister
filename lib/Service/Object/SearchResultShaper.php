@@ -22,6 +22,7 @@
 
 namespace OCA\OpenRegister\Service\Object;
 
+use OCA\OpenRegister\Db\Schema\PropertyAuthorization;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCP\AppFramework\IAppContainer;
 
@@ -166,7 +167,7 @@ final class SearchResultShaper {
 	 */
 	private static function schemaHasPropertyAuthorization(SchemaMapperInterface $schemaMapper, mixed $schemaId): bool {
 		try {
-			return $schemaMapper->find($schemaId)->hasPropertyAuthorization();
+			return (new PropertyAuthorization())->hasAny(properties: $schemaMapper->find($schemaId)->getProperties());
 		} catch (\Exception $e) {
 			return false;
 		}
