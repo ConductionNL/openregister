@@ -8,3 +8,4 @@
 - 2026-12-08T20:13:24Z MERGED launchpad#3922 (Fixes #3436) by the coordinator. [skip ci]
 - 2026-12-08T20:35:10Z OVERFLOW run start (run 3, session-20261208T203457-af0ff031). 2b: LAUNCHPAD/NCVUE/DOSSIQ batches all taken or done; OR batches 1-27 held or landed; INTEGRIQ batch 11 being worked by integriq-a4. START OVERFLOW OPENREGISTER-FIXES batch 28 #2071 (McpClientNode: call an external MCP server's tool from a flow, broker credentials), lease or-issues-28-2071, branch app-lane/ovf-a4/or-issues-28-2071. [skip ci]
 - 2026-12-08T20:57:42Z PR OVERFLOW openregister#14179 (Fixes #2071, MCP client flow step), MERGE PLEASE queued (own merge refused). Lease or-issues-28-2071 released. [skip ci]
+- 2026-12-08T20:58:06Z START OVERFLOW OPENREGISTER-FIXES batch 27 #1777 (bundled retrofit findings: 10000 fallback cap as a documented setting, re-check items 3 4 7 8), lease or-issues-27-1777, branch app-lane/ovf-a4/or-issues-27-1777. [skip ci]
