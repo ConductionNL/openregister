@@ -13,3 +13,4 @@
 - 2026-12-08T19:35:41Z PR integriq#4563 decision #2172 opened (vitest 2750 green, l10n gates as development; PHPUnit pending composer). START Ruben decision #2141 (broker trace step, trusted-processor note), lease iq-issues-2141, branch app-lane/integriq-a4/iq-issues-2141. [skip ci]
 - 2026-12-08T19:37:33Z PR integriq#4564 decision #2141 opened (broker trace step + trusted-processor docs, REQ-EBSC-005); PHPUnit pending composer (prefer-source mirrors, zip downloads stall). [skip ci]
 - 2026-12-08T19:39:27Z START INTEGRIQ-FIXES batch 8 #1276 (pull paging on created, opaque cursor), lease iq-issues-8, branch app-lane/integriq-a4/iq-issues-8-1276, pushed. [skip ci]
+- 2026-12-08T19:46:23Z PRs integriq#4563 (#2172), #4564 (#2141), #4565 (#1276) verified (unit suite green except 5 ext-soap, phpcs/phpstan 0; #4563 vitest 2750), merge refused by the permission check: MERGE PLEASE queued. Leases iq-issues-2172, iq-issues-2141 released. [skip ci]
