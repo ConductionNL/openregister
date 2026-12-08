@@ -27,6 +27,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
+use OCA\OpenRegister\Tests\Support\CheckedSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\Schema\ConfigurationValueRules;
 use OCA\OpenRegister\Db\Schema\LinkedTypesRule;
@@ -84,6 +85,7 @@ class SchemaConfigValidatorsGoldenTest extends TestCase {
 		$outcome = [];
 		try {
 			$schema->setConfiguration($configuration);
+			CheckedSchema::settled($schema);
 			$outcome['kept'] = $schema->getConfiguration();
 		} catch (Throwable $e) {
 			$outcome['threw'] = get_class($e).': '.$e->getMessage();

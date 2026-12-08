@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
+use OCA\OpenRegister\Tests\Support\CheckedSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Relation\RelationAnnotationValidator;
 use PHPUnit\Framework\TestCase;
@@ -56,6 +57,7 @@ class SchemaRelationVocabularyTest extends TestCase {
 
 		$schema = new Schema();
 		$schema->setConfiguration([RelationAnnotationValidator::VOCABULARY_ANNOTATION => $declared]);
+		CheckedSchema::settled($schema);
 
 		$configuration = ($schema->getConfiguration() ?? []);
 
@@ -71,6 +73,7 @@ class SchemaRelationVocabularyTest extends TestCase {
 	public function testATypoedRelationKeyIsStillDroppedAndReported(): void {
 		$schema = new Schema();
 		$schema->setConfiguration(['x-openregister-relation-type' => [['key' => 'blocks']]]);
+		CheckedSchema::settled($schema);
 
 		$this->assertArrayNotHasKey('x-openregister-relation-type', ($schema->getConfiguration() ?? []));
 		$this->assertContains('x-openregister-relation-type', $schema->consumeDroppedAnnotationKeys());
