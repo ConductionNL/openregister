@@ -432,3 +432,43 @@ The MDTO XML for a record SHALL include a `betrokkene` element for each party th
 - **GIVEN** a schema whose archival block names no party and no containment relation
 - **WHEN** a record of it is exported
 - **THEN** the document holds no `betrokkene`, `isOnderdeelVan` or `bevatOnderdeel` element
+
+### Requirement: An app may add XSD-valid elements to a record's MDTO document
+
+Some MDTO facts belong to the app that owns the record, not to openregister:
+a filing app knows the language of a document, the restriction on its use or
+the parties involved. `MdtoXmlGenerator` SHALL dispatch
+`MdtoInformatieobjectSupplementEvent` once per informatieobject document,
+after writing every element openregister sources itself, and SHALL write the
+elements listeners add. An app MAY add `aggregatieniveau`, `trefwoord`,
+`omschrijving`, `raadpleeglocatie`, `dekkingInTijd`, `dekkingInRuimte`,
+`taal`, `aanvullendeMetagegevens`, `gerelateerdInformatieobject`,
+`betrokkene`, `activiteit` and `beperkingGebruik`. Every other element is
+openregister's own fact (identity, appraisal, retention, containment,
+representations, archive creator) and the event SHALL refuse it.
+
+Each supplement SHALL be placed where the XSD's informatieobject sequence puts
+it, whatever order it was added in. An element the XSD allows once
+(`aggregatieniveau`, `activiteit`) that the record already carries SHALL keep
+the record's value. After each supplement the document SHALL be validated
+against the vendored XSD; a supplement that makes it invalid SHALL be removed
+again and logged as a warning naming the element and the app that added it, so
+one app's mistake never costs the record its export or another app's
+elements.
+
+#### Scenario: Supplements land in sequence and the document validates
+- **GIVEN** a listener that adds `beperkingGebruik`, `taal`, `trefwoord`, `dekkingInTijd` and `betrokkene`, in that order
+- **WHEN** the record is exported as MDTO XML
+- **THEN** each element appears where the XSD sequence puts it
+- **AND** the document validates against the vendored MDTO-XML 1.0.1 schema
+
+#### Scenario: An invalid supplement is dropped, the rest kept
+- **GIVEN** a listener that adds a `beperkingGebruik` without its required `beperkingGebruikType`, and a valid `omschrijving`
+- **WHEN** the record is exported
+- **THEN** the document holds the `omschrijving` and not the broken `beperkingGebruik`
+- **AND** a warning names `beperkingGebruik` and the app that added it
+- **AND** the document validates
+
+#### Scenario: openregister's own elements are not open to supplements
+- **WHEN** a listener adds `waardering`
+- **THEN** the event refuses it with an InvalidArgumentException
