@@ -816,6 +816,70 @@ acts = [
     req('promoting it twice is a conflict', 'POST', A + '/promote', status(409) + errcode('case_not_a_draft'), body={}),
 ]
 
+# ---- part 11 (cov-newman-4 run 4): an internal handover to a team, refused and then accepted ----
+HO = '/index.php/apps/dossiq/api/case/{{flow_hand_case}}/handover'
+def errslug(e):
+    return t('the refusal says ' + e, "pm.expect(pm.response.json().error).to.eql('" + e + "');")
+def transfer(title, *lines):
+    return status(200) + t(title, "const b = pm.response.json();",
+                           "pm.expect(b.caseId).to.eql(pm.collectionVariables.get('flow_hand_case'));", *lines)
+handover = [
+    req('seed a handled case to hand over', 'POST', OR + '/case',
+        status(201) + t('the case is stored', "const b = pm.response.json();",
+                        "pm.expect(b.id).to.be.a('string').and.not.empty;", save('flow_hand_case', 'b.id')),
+        body={'title': 'Newman flows handover case', 'caseType': '{{flow_case_type}}', 'assignee': '{{admin_user}}'}),
+    req('a handover without a team and a reason is refused', 'POST', HO, status(400) + errslug('handover-incomplete'), body={}),
+    req('a handover to a team that does not exist is refused', 'POST', HO,
+        status(422) + code('handover_team_unresolvable'), body={'team': 'newman-no-such-team', 'reason': 'Holiday cover'}),
+    req('a non-admin outsider cannot hand the case over', 'POST', HO,
+        status(403) + errslug('case-access-denied'), who=USER, body={'team': 'admin', 'reason': 'x'}),
+    req('an anonymous caller cannot hand the case over', 'POST', HO, status(401), who=None, body={'team': 'admin', 'reason': 'x'}),
+    req('hand the case to the admin team', 'POST', HO,
+        transfer('a pending team handover with the reason, started by the admin', "pm.expect(b.status).to.eql('pending');",
+                 "pm.expect(b.handoverScope).to.eql('team');", "pm.expect(b.targetTeam).to.eql('admin');",
+                 "pm.expect(b.reason).to.eql('Holiday cover');", "pm.expect(b.initiatedBy).to.eql(pm.collectionVariables.get('admin_user'));",
+                 "pm.expect(b.custodyAuditTrail.map(e => e.event)).to.eql(['initiated']);", save('flow_transfer_1', 'b.id')),
+        body={'team': 'admin', 'reason': 'Holiday cover'}),
+    req('accepting a handover that does not exist is refused', 'POST', HO + '/' + MISSING + '/accept',
+        status(422) + code('handover_not_found'), body={}),
+    req('a refusal without a reason is refused', 'POST', HO + '/{{flow_transfer_1}}/refuse', status(400) + errslug('refusal-needs-a-reason'), body={}),
+    req('a non-admin outsider cannot refuse the handover', 'POST', HO + '/{{flow_transfer_1}}/refuse',
+        status(403) + t('no handover is returned', "pm.expect(pm.response.json()).to.not.have.property('status', 'rejected');"),
+        who=USER, body={'reason': 'x'}),
+    req('an anonymous caller cannot refuse the handover', 'POST', HO + '/{{flow_transfer_1}}/refuse', status(401), who=None, body={'reason': 'x'}),
+    req('the team refuses the handover', 'POST', HO + '/{{flow_transfer_1}}/refuse',
+        transfer('rejected with the reason and settled', "pm.expect(b.status).to.eql('rejected');",
+                 "pm.expect(b.rejectionReason).to.eql('No capacity this week');", "pm.expect(b.completedAt).to.be.a('string').and.not.empty;",
+                 "pm.expect(b.custodyAuditTrail.map(e => e.event)).to.eql(['initiated', 'rejected']);"),
+        body={'reason': 'No capacity this week'}),
+    req('a refused handover cannot be accepted', 'POST', HO + '/{{flow_transfer_1}}/accept', status(409) + code('handover_already_settled'), body={}),
+    req('hand the case over again', 'POST', HO,
+        transfer('a second pending handover', "pm.expect(b.status).to.eql('pending');", "pm.expect(b.reason).to.eql('Second try');",
+                 "pm.expect(b.id).to.not.eql(pm.collectionVariables.get('flow_transfer_1'));", save('flow_transfer_2', 'b.id')),
+        body={'team': 'admin', 'reason': 'Second try'}),
+    req('a non-admin outsider cannot accept the handover', 'POST', HO + '/{{flow_transfer_2}}/accept',
+        status(403) + t('no handover is returned', "pm.expect(pm.response.json()).to.not.have.property('acceptedBy');"), who=USER, body={}),
+    req('an anonymous caller cannot accept the handover', 'POST', HO + '/{{flow_transfer_2}}/accept', status(401), who=None, body={}),
+    req('the team accepts the handover', 'POST', HO + '/{{flow_transfer_2}}/accept',
+        transfer('accepted by the admin and settled', "pm.expect(b.status).to.eql('accepted');",
+                 "pm.expect(b.acceptedBy).to.eql(pm.collectionVariables.get('admin_user'));", "pm.expect(b.completedAt).to.be.a('string').and.not.empty;",
+                 "pm.expect(b.custodyAuditTrail.map(e => e.event)).to.eql(['initiated', 'accepted']);"), body={}),
+    req('an accepted handover cannot be refused', 'POST', HO + '/{{flow_transfer_2}}/refuse',
+        status(409) + code('handover_already_settled'), body={'reason': 'Too late'}),
+    req('the stored handovers are settled', 'GET', OR + '/caseTransfer?caseId={{flow_hand_case}}',
+        status(200) + t('one rejected and one accepted handover on the case', "const r = pm.response.json().results;",
+                        "const byId = Object.fromEntries(r.map(x => [x.id || x['@self'].id, x.status]));",
+                        "pm.expect(byId[pm.collectionVariables.get('flow_transfer_1')]).to.eql('rejected');",
+                        "pm.expect(byId[pm.collectionVariables.get('flow_transfer_2')]).to.eql('accepted');")),
+    req('a non-admin outside the team cannot read its outstanding handovers', 'GET', '/index.php/apps/dossiq/api/teams/admin/outstanding-handovers',
+        status(403) + errslug('not-in-the-team'), who=USER),
+    req('an anonymous caller cannot read outstanding handovers', 'GET', '/index.php/apps/dossiq/api/teams/admin/outstanding-handovers', status(401), who=None),
+    req('the settled handovers are not outstanding', 'GET', '/index.php/apps/dossiq/api/teams/admin/outstanding-handovers',
+        status(200) + t('neither handover is listed', "const ids = pm.response.json().results.map(x => x.id);",
+                        "pm.expect(ids).to.not.include(pm.collectionVariables.get('flow_transfer_1'));",
+                        "pm.expect(ids).to.not.include(pm.collectionVariables.get('flow_transfer_2'));")),
+]
+
 cleanup = [
     req('delete the goal', 'DELETE', '/index.php/apps/openregister/api/objects/dossiq/casePlanGoal/{{flow_goal}}', status(204, 200)),
     req('the case has no goals left', 'GET', C + '/goals',
@@ -834,6 +898,8 @@ cleanup = [
     req('delete the supplier', 'DELETE', OBJ + '/supplier/{{flow_supplier}}', status(204, 200)),
     req('delete the scoring formula', 'DELETE', OBJ + '/scoringFormula/{{flow_formula}}', status(204, 200)),
     req('delete the incident', 'DELETE', OBJ + '/caseIncident/{{flow_incident}}', status(204, 200)),
+    req('delete the refused handover', 'DELETE', OBJ + '/caseTransfer/{{flow_transfer_1}}', status(204, 200)),
+    req('delete the accepted handover', 'DELETE', OBJ + '/caseTransfer/{{flow_transfer_2}}', status(204, 200)),
     req('delete the organisation role', 'DELETE', OR + '/organisatieRol/{{flow_ref_role}}', status(204, 200)),
     req('a case is never deleted by hand (archival schema)', 'DELETE', OR + '/case/{{flow_case_2}}',
         status(403) + t('the refusal names the archival rule', "pm.expect(pm.response.json().error).to.eql('SCHEMA_ARCHIVAL_IMMUTABLE');")),
@@ -857,10 +923,11 @@ items = [setup,
          {'name': '13 seeded: attention flag, claim and release, incidents', 'item': handling},
          {'name': '14 seeded: suspend, resume and extend a case', 'item': lifecycle},
          {'name': '15 seeded: hold and release, incompleteness, draft and promote', 'item': acts},
+         {'name': '16 seeded: hand a case to a team, refused and then accepted', 'item': handover},
          {'name': '98 cleanup', 'item': cleanup}] + teardown
-variables = read['variable'] + [{'key': k, 'value': ''} for k in ('flow_case_type', 'flow_case', 'flow_case_2', 'flow_goal', 'flow_finding_type', 'flow_finding_case', 'flow_session_type', 'flow_session_case', 'flow_finding', 'flow_far', 'flow_near', 'flow_session', 'flow_session_waived', 'flow_template', 'flow_run', 'flow_link_type', 'flow_link_case', 'flow_link_parent', 'flow_adm_type', 'flow_adm_case', 'flow_ref_role', 'flow_ref_type', 'flow_ref_type_2', 'flow_ref_case', 'flow_ref_case_2', 'flow_formula', 'flow_tender', 'flow_supplier', 'flow_bid_1', 'flow_bid_2', 'flow_bid_3', 'flow_evaluation_1', 'flow_evaluation_2', 'flow_work_case', 'flow_incident', 'flow_life_type', 'flow_life_case', 'flow_acts_case')]
+variables = read['variable'] + [{'key': k, 'value': ''} for k in ('flow_case_type', 'flow_case', 'flow_case_2', 'flow_goal', 'flow_finding_type', 'flow_finding_case', 'flow_session_type', 'flow_session_case', 'flow_finding', 'flow_far', 'flow_near', 'flow_session', 'flow_session_waived', 'flow_template', 'flow_run', 'flow_link_type', 'flow_link_case', 'flow_link_parent', 'flow_adm_type', 'flow_adm_case', 'flow_ref_role', 'flow_ref_type', 'flow_ref_type_2', 'flow_ref_case', 'flow_ref_case_2', 'flow_formula', 'flow_tender', 'flow_supplier', 'flow_bid_1', 'flow_bid_2', 'flow_bid_3', 'flow_evaluation_1', 'flow_evaluation_2', 'flow_work_case', 'flow_incident', 'flow_life_type', 'flow_life_case', 'flow_acts_case', 'flow_hand_case', 'flow_transfer_1', 'flow_transfer_2')]
 col = {'info': {'name': 'dossiq-api-flows',
-                'description': 'Seeded success paths on dossiq\'s own case routes: seeds a case type and two cases through the OpenRegister objects API, then adds/lists/closes a goal, checks the access purpose, relates/unrelates the cases (both sides), records/approves a finding with the letter refusals, plans/attends/minutes/waives a hearing, submits conforming and failing checklist runs, links and unlinks a declared relation role, judges admissibility and checks the refusal guards, refuses a case to a declared role\'s team and to a destination no role answers, scores admissible bids with the case\'s price-quality formula and reads the ranked evaluation matrix, raises and clears the attention flag, claims and releases a case, records/assigns/settles an incident, suspends/resumes/extends a case up to its limit, holds and releases a case, records incompleteness, drafts and promotes a case, with error paths and non-admin/anonymous refusals on the real objects, removes the goal, finding, hearings, checklist template, organisation role, scoring formula, supplier, bids, evaluations and incident; the cases stay because the case schema is archival (delete refused, asserted), and each run seeds fresh ones. Generated by cov/tools/newman-flows/gen_dq.py on the sig-pipeline/state branch.',
+                'description': 'Seeded success paths on dossiq\'s own case routes: seeds a case type and two cases through the OpenRegister objects API, then adds/lists/closes a goal, checks the access purpose, relates/unrelates the cases (both sides), records/approves a finding with the letter refusals, plans/attends/minutes/waives a hearing, submits conforming and failing checklist runs, links and unlinks a declared relation role, judges admissibility and checks the refusal guards, refuses a case to a declared role\'s team and to a destination no role answers, scores admissible bids with the case\'s price-quality formula and reads the ranked evaluation matrix, raises and clears the attention flag, claims and releases a case, records/assigns/settles an incident, suspends/resumes/extends a case up to its limit, holds and releases a case, records incompleteness, drafts and promotes a case, hands a case to a team (refused, then accepted), with error paths and non-admin/anonymous refusals on the real objects, removes the goal, finding, hearings, checklist template, organisation role, scoring formula, supplier, bids, evaluations, incident and handovers; the cases stay because the case schema is archival (delete refused, asserted), and each run seeds fresh ones. Generated by cov/tools/newman-flows/gen_dq.py on the sig-pipeline/state branch.',
                 'schema': 'https://schema.getpostman.com/json/collection/v2.1.0/collection.json'},
        'item': items, 'variable': variables}
 out = f'{repo}/tests/postman/dossiq-api-flows.postman_collection.json'
