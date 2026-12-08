@@ -19,3 +19,4 @@
 - 2026-12-08T22:13:11Z MERGED openregister#14212 (Fixes #2725, CSV control bytes) by the coordinator. [skip ci]
 - 2026-12-08T22:34:33Z OVERFLOW run start (run 5). 2b: LP/NV/DQ batches held or done; OR batch 28 #1372 #2308 #2070 taken by helper-launchpad-3. START OVERFLOW OPENREGISTER-FIXES batch 28 #2281 (broker: GitHub App installation tokens), lease or-issues-28-2281, branch app-lane/ovf-a4/or-issues-28-2281. [skip ci]
 - 2026-12-08T22:47:57Z PR OVERFLOW openregister#14220 (Fixes #2281, GitHub App installation tokens in the broker). Own merge refused -> MERGE PLEASE queued. [skip ci]
+- 2026-12-08T22:49:32Z PR OVERFLOW openregister#14222 (Refs #4473: spec delta for opt-in register share into Files; never widens access, daily reconcile). MERGE PLEASE queued. START build tasks 2.1-2.5 on branch app-lane/ovf-a4/or-issues-28-4473 (lease or-issues-28-4473 kept). [skip ci]
