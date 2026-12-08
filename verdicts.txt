@@ -7448,3 +7448,4 @@
 13572 733a35372c67ed156c7f086ab99012d8ceb72c98 NOTE or-fix-2: merged with main e1a7ec6 locally: clean, phpstan clean, modularity --check ok, Oas 151, Rules, Contract, ComponentDependencyRules green; APPROVE at head stands, no PR change
 13592 5db30930a256c508d5f70641e6605134356d3819 NOTE or-fix-2: merged with main c5773377cb3 locally: clean, phpstan clean, modularity --check ok, Db 8957, Archival, Notification, DeepLinkRegistry, Rules, Contract green; APPROVE at head stands, no PR change
 13572 733a35372c67ed156c7f086ab99012d8ceb72c98 NOTE or-fix-2: correction to my previous note: the main sha merged was c5773377cb3 (not e1a7ec6); results unchanged
+13820 a48b8bae51b45df8005b943c1104b1452f78804b NOTE or-fix-0: merges clean with main c16b1f63 and is green on the merge: phpstan clean (4 lib files), Architecture + Db/MagicMapper + Service/Object 1063 files 10580 OK; its precheck RED (parked) was main's own since-fixed reds: unpark
