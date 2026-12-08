@@ -626,6 +626,7 @@ class MagicSearchHandler {
 		$sort->recentViews = ($query['_recentViews'] ?? null);
 		$sort->dateTimeColumns = $tableSearch->dateTimeColumns;
 		$sort->sortLanguages = $this->sortLanguageChain(register: $register);
+		$sort->referenceOrder = $this->referenceOrderJoin(qb: $queryBuilder, query: $query, tableSearch: $tableSearch);
 		$this->applyResultOrder(qb: $queryBuilder, sort: $sort);
 
 		$queryBuilder->setMaxResults($limit)
@@ -6160,6 +6161,8 @@ class MagicSearchHandler {
 				}
 
 				$orderApplied = true;
+			} elseif ($this->applyReferenceOrder(qb: $qb, sort: $sort, field: $field, direction: $direction) === true) {
+				$orderApplied = true;
 			}//end if
 		}//end foreach
 
@@ -6170,6 +6173,79 @@ class MagicSearchHandler {
 			$qb->addOrderBy('t._id', 'ASC');
 		}
 	}//end applySorting()
+
+	/**
+	 * The join a dotted `_order[<property>.<field>]` key orders through, bound to one search.
+	 *
+	 * @param IQueryBuilder        $qb          The search's query.
+	 * @param array<string, mixed> $query       The request query, for the related organisation scope.
+	 * @param TableSearch          $tableSearch The register and schema searched.
+	 *
+	 * @return \Closure(string, string, string): string Joins the referenced row and names its field.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-ordering-on-a-field-of-a-referenced-object
+	 */
+	private function referenceOrderJoin(IQueryBuilder $qb, array $query, TableSearch $tableSearch): \Closure {
+		$target = new RelatedRowFilterTarget(
+			qb: $qb,
+			register: $tableSearch->table->register,
+			organisationScopeFor: fn (Schema $related, ?int $relatedRegisterId): array => $this->organisationScopeForRelated(
+				query: $query,
+				related: new MagicReadTable(schema: $related, registerId: $relatedRegisterId)
+			)
+		);
+
+		return fn (string $property, string $field, string $alias): string => $this->relatedRows->joinReferenceForOrder(
+			target: $target,
+			schema: $tableSearch->table->schema,
+			property: $property,
+			field: $field,
+			alias: $alias
+		);
+	}//end referenceOrderJoin()
+
+	/**
+	 * Order by a field of the object a reference property points to: `_order[<property>.<field>]`.
+	 *
+	 * Only a dotted key whose first part is a property of the schema is
+	 * followed; any other key is left to the branches before it, as before.
+	 * The joined row comes from the related-row applier, which refuses (HTTP
+	 * 400) a key it cannot follow rather than letting the order do nothing
+	 * (#3676).
+	 *
+	 * @param IQueryBuilder $qb        The query.
+	 * @param SortRequest   $sort      The requested order and its schema.
+	 * @param string        $field     The order key.
+	 * @param string        $direction ASC or DESC.
+	 *
+	 * @return bool True when the key was a reference path and its order was added.
+	 *
+	 * @throws RelatedRowFilterNotSupportedException When the path cannot be ordered on.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-ordering-on-a-field-of-a-referenced-object
+	 */
+	private function applyReferenceOrder(IQueryBuilder $qb, SortRequest $sort, string $field, string $direction): bool {
+		if (str_contains($field, '.') === false || str_starts_with($field, '@') === true) {
+			return false;
+		}
+
+		[$property, $referencedField] = explode('.', $field, 2);
+		if (array_key_exists($property, ($sort->schema->getProperties() ?? [])) === false) {
+			return false;
+		}
+
+		if ($sort->referenceOrder === null) {
+			throw new RelatedRowFilterNotSupportedException(
+				message: sprintf('_order[%s] cannot be ordered on here: this search does not name a register.', $field)
+			);
+		}
+
+		$sort->referenceAliases++;
+		$expression = ($sort->referenceOrder)($property, $referencedField, 'ro'.$sort->referenceAliases);
+		$qb->addOrderBy($qb->createFunction($expression), $direction);
+
+		return true;
+	}//end applyReferenceOrder()
 
 	/**
 	 * The relevance order of a search: similarity of the name to the search term.
