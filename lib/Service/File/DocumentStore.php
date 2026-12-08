@@ -44,11 +44,6 @@ use RuntimeException;
 class DocumentStore implements DocumentStoreRootInterface {
 
 	/**
-	 * The root when none is configured.
-	 */
-	public const DEFAULT_ROOT = 'Open Registers';
-
-	/**
 	 * The app config key naming the root.
 	 */
 	public const ROOT_KEY = 'document_store_root';
