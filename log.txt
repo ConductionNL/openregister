@@ -9329,3 +9329,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-08T11:28:22Z cloud helper dossiq-1 run end: lease held (helper-dossiq-1 by session-20261208T092423-08da04be until 12:38Z), nothing taken [skip ci]
 2026-12-08T11:33:34Z session-20261208T113222-872592c6 helper-pipelinq-1 run end: pipelinq mail-to-ticket/lead already merged 2 Dec; no startable pipelinq change (score-criteria-admin 4.1 on openregister#14038, accessibility 2.1 manual audit); no PR opened. Lease released [skip ci]
 2026-12-08T11:34:34Z integrator-20261208T105220-cd1c453c GREEN tree f79fc8851d on dev c5773377cb prs 4 front=skip: Tests: 81272, Assertions: 303770, Deprecations: 4, PHPUnit Deprecations: 1, Notices: 1, Skipped: 53.
+2026-12-08T11:35:22Z session-20261208T113419-ca478342 helper-dossiq-2 START dq-issues-12 (DOSSIQ-FIXES batch 12 Procurement): openspec changes all blocked/held, OVERFLOW 2b issue batches first [skip ci]
