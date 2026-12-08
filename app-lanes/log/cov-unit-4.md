@@ -1,0 +1,1 @@
+- 2026-12-08T18:50:27Z RUN START cov-unit-4 phpunit portaliq (holder cov-unit-4-20261208T185007-0115bdde): every app in the phpunit order is at 97-99.8% or leased; portaliq lease (cov-unit-3, 97.26%) expired 14:57Z, taken; target the ~418 lines in listeners + AuditTrailService skipped standalone (bootstrap-unit has no OpenRegister loader) [skip ci]
