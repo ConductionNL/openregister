@@ -1,7 +1,5 @@
 <?php
 
-declare(strict_types=1);
-
 /**
  * A schema's inline allOf/oneOf/anyOf subschemas reach the validator (openregister#2579).
  *
@@ -19,6 +17,8 @@ declare(strict_types=1);
  *
  * @spec openspec/specs/object-validation/spec.md#requirement-a-schemas-inline-composition-subschemas-are-enforced
  */
+
+declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
@@ -97,8 +97,15 @@ class SchemaInlineCompositionTest extends TestCase {
 	 */
 	private function accepts(Schema $schema, array $record): bool {
 		$handler = new ValidateObject(
-			schemas: new ValidationSchemaSource(config: $this->createMock(originalClassName: IAppConfig::class), schemaMapper: $this->createMock(originalClassName: SchemaMapper::class), urlGenerator: $this->urls),
-			lookups: new ValidationLookups(objectMapper: $this->createMock(originalClassName: MagicMapper::class), userManager: $this->createMock(originalClassName: IUserManager::class)),
+			schemas: new ValidationSchemaSource(
+				config: $this->createMock(originalClassName: IAppConfig::class),
+				schemaMapper: $this->createMock(originalClassName: SchemaMapper::class),
+				urlGenerator: $this->urls
+			),
+			lookups: new ValidationLookups(
+				objectMapper: $this->createMock(originalClassName: MagicMapper::class),
+				userManager: $this->createMock(originalClassName: IUserManager::class)
+			),
 			logger: $this->createMock(originalClassName: LoggerInterface::class)
 		);
 
@@ -158,8 +165,8 @@ class SchemaInlineCompositionTest extends TestCase {
 			]
 		);
 
-		$this->assertTrue($this->accepts(schema: $schema, record: ['category' => 'vehicle', 'fuelType' => 'diesel']));
-		$this->assertFalse($this->accepts(schema: $schema, record: ['category' => 'vehicle', 'listPrice' => 1]));
+		$this->assertTrue(condition: $this->accepts(schema: $schema, record: ['category' => 'vehicle', 'fuelType' => 'diesel']));
+		$this->assertFalse(condition: $this->accepts(schema: $schema, record: ['category' => 'vehicle', 'listPrice' => 1]));
 	}//end testADiscriminatedUnionInOneOfIsEnforced()
 
 	/**
@@ -170,8 +177,8 @@ class SchemaInlineCompositionTest extends TestCase {
 	public function testAtLeastOneOfInAnyOfIsEnforced(): void {
 		$schema = $this->asset(composition: ['anyOf' => [['required' => ['email']], ['required' => ['phone']]]]);
 
-		$this->assertTrue($this->accepts(schema: $schema, record: ['phone' => '0612345678']));
-		$this->assertFalse($this->accepts(schema: $schema, record: ['category' => 'contact']));
+		$this->assertTrue(condition: $this->accepts(schema: $schema, record: ['phone' => '0612345678']));
+		$this->assertFalse(condition: $this->accepts(schema: $schema, record: ['category' => 'contact']));
 	}//end testAtLeastOneOfInAnyOfIsEnforced()
 
 	/**
