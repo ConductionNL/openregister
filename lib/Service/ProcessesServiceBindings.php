@@ -27,8 +27,12 @@ use OCA\OpenRegister\Kernel\Contracts\IdempotentAnswerStoreInterface;
 use OCA\OpenRegister\Kernel\Contracts\ContactMatcherInterface;
 use OCA\OpenRegister\Kernel\Contracts\FlowTimerControlInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectCalendarTasksInterface;
+use OCA\OpenRegister\Kernel\Contracts\Processes\CasePlanSeedInterface;
+use OCA\OpenRegister\Kernel\Contracts\Processes\DeclaredStateWritesInterface;
 use OCA\OpenRegister\Kernel\Contracts\Processes\FlowDefinitionsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Processes\FlowRunSeedInterface;
+use OCA\OpenRegister\Kernel\Contracts\Processes\PartyLinkSeedInterface;
+use OCA\OpenRegister\Kernel\Contracts\Processes\TaskSeedInterface;
 use OCA\OpenRegister\Kernel\Contracts\TaskManagerInterface;
 use OCA\OpenRegister\Service\BulkJob\BulkJobReversal;
 use OCA\OpenRegister\Service\BulkJob\BulkJobReversalInterface;
@@ -65,6 +69,7 @@ use OCA\OpenRegister\Service\Case\CasePlanAuthorizationService;
 use OCA\OpenRegister\Service\Case\CasePlanAuthorizationServiceInterface;
 use OCA\OpenRegister\Service\Case\CasePlanItemTimers;
 use OCA\OpenRegister\Service\Case\CasePlanItemTimersInterface;
+use OCA\OpenRegister\Service\Case\CasePlanSeeds;
 use OCA\OpenRegister\Service\Case\CasePlanService;
 use OCA\OpenRegister\Service\Case\CasePlanServiceInterface;
 use OCA\OpenRegister\Service\Case\CasePlanTimerRearm;
@@ -276,6 +281,7 @@ use OCA\OpenRegister\Service\Party\PartyIndicatorGuard;
 use OCA\OpenRegister\Service\Party\PartyIndicatorGuardInterface;
 use OCA\OpenRegister\Service\Party\PartyRoleService;
 use OCA\OpenRegister\Service\Party\PartyRoleServiceInterface;
+use OCA\OpenRegister\Service\Party\PartyLinkSeeds;
 use OCA\OpenRegister\Service\Party\PartySchemaCatalogueInterface;
 use OCA\OpenRegister\Service\Party\PartySendRefusalInterface;
 use OCA\OpenRegister\Service\Party\PartyService;
@@ -321,6 +327,7 @@ use OCA\OpenRegister\Service\Task\TaskProjectionService;
 use OCA\OpenRegister\Service\Task\TaskProjectionServiceInterface;
 use OCA\OpenRegister\Service\Task\TaskSequenceService;
 use OCA\OpenRegister\Service\Task\TaskSequenceServiceInterface;
+use OCA\OpenRegister\Service\Task\TaskSeeds;
 use OCA\OpenRegister\Service\Task\TaskServiceInterface;
 use OCA\OpenRegister\Service\Task\TaskSubjectLocator;
 use OCA\OpenRegister\Service\Task\TaskSubjectLocatorInterface;
@@ -506,7 +513,11 @@ final class ProcessesServiceBindings {
 		AutoTransitionPassInterface::class               => AutoTransitionPass::class,
 		FlowRunContextInterface::class                   => FlowRunContext::class,
 		\OCA\OpenRegister\Kernel\Contracts\FileExtractionQueueInterface::class => \OCA\OpenRegister\BackgroundJob\FileExtractionQueue::class,
+		TaskSeedInterface::class                         => TaskSeeds::class,
+		CasePlanSeedInterface::class                     => CasePlanSeeds::class,
 		FlowDefinitionsInterface::class                  => FlowDefinitions::class,
 		FlowRunSeedInterface::class                      => FlowRunSeeds::class,
+		PartyLinkSeedInterface::class                    => PartyLinkSeeds::class,
+		DeclaredStateWritesInterface::class              => LifecycleActionContext::class,
 	];
 }//end class

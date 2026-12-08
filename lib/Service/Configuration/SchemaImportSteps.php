@@ -24,6 +24,7 @@
 
 namespace OCA\OpenRegister\Service\Configuration;
 
+use OCA\OpenRegister\Kernel\Contracts\SchemaConfigurationCheckInterface;
 use OCA\OpenRegister\Service\Oas\OasRequestValidator;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedConfigurationGuard;
 
@@ -42,6 +43,8 @@ final class SchemaImportSteps {
 	 * @param ShippedConfigurationGuard|null $shippedGuard   Keeps local changes to an app-shipped schema.
 	 * @param SchemaImportInstaller|null     $installer      Installs a schema's flows and webhooks when an
 	 *                                                       import fired no SchemaUpdatedEvent.
+	 * @param SchemaConfigurationCheckInterface|null $configurationCheck What a schema write stores a configuration as,
+	 *                                                                   for comparing an import with the stored schema.
 	 *
 	 * @spec openspec/archive/retrofit-b2b-crossrefs-2026-04-28/tasks.md
 	 */
@@ -49,6 +52,7 @@ final class SchemaImportSteps {
 		public readonly ?OasRequestValidator $shapeValidator = null,
 		public readonly ?ShippedConfigurationGuard $shippedGuard = null,
 		public readonly ?SchemaImportInstaller $installer = null,
+		public readonly ?SchemaConfigurationCheckInterface $configurationCheck = null,
 	) {
 	}//end __construct()
 
@@ -60,12 +64,22 @@ final class SchemaImportSteps {
 	 *
 	 * @param ShippedConfigurationGuard|null $shippedGuard Keeps local changes to an app-shipped schema.
 	 * @param SchemaImportInstaller|null     $installer    Installs a schema's flows and webhooks.
+	 * @param SchemaConfigurationCheckInterface|null $configurationCheck What a schema write stores a configuration as.
 	 *
 	 * @return self
 	 *
 	 * @spec openspec/archive/retrofit-b2b-crossrefs-2026-04-28/tasks.md
 	 */
-	public static function checkingShape(?ShippedConfigurationGuard $shippedGuard, ?SchemaImportInstaller $installer): self {
-		return new self(shapeValidator: new OasRequestValidator(), shippedGuard: $shippedGuard, installer: $installer);
+	public static function checkingShape(
+		?ShippedConfigurationGuard $shippedGuard,
+		?SchemaImportInstaller $installer,
+		?SchemaConfigurationCheckInterface $configurationCheck = null,
+	): self {
+		return new self(
+			shapeValidator: new OasRequestValidator(),
+			shippedGuard: $shippedGuard,
+			installer: $installer,
+			configurationCheck: $configurationCheck
+		);
 	}//end checkingShape()
 }//end class
