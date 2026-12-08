@@ -626,20 +626,7 @@ class MagicSearchHandler {
 		$sort->recentViews = ($query['_recentViews'] ?? null);
 		$sort->dateTimeColumns = $tableSearch->dateTimeColumns;
 		$sort->sortLanguages = $this->sortLanguageChain(register: $register);
-		$sort->referenceOrder = fn (string $property, string $field, string $alias): string => $this->relatedRows->joinReferenceForOrder(
-			target: new RelatedRowFilterTarget(
-				qb: $queryBuilder,
-				register: $register,
-				organisationScopeFor: fn (Schema $related, ?int $relatedRegisterId): array => $this->organisationScopeForRelated(
-					query: $query,
-					related: new MagicReadTable(schema: $related, registerId: $relatedRegisterId)
-				)
-			),
-			schema: $schema,
-			property: $property,
-			field: $field,
-			alias: $alias
-		);
+		$sort->referenceOrder = $this->referenceOrderJoin(qb: $queryBuilder, query: $query, tableSearch: $tableSearch);
 		$this->applyResultOrder(qb: $queryBuilder, sort: $sort);
 
 		$queryBuilder->setMaxResults($limit)
@@ -6186,6 +6173,36 @@ class MagicSearchHandler {
 			$qb->addOrderBy('t._id', 'ASC');
 		}
 	}//end applySorting()
+
+	/**
+	 * The join a dotted `_order[<property>.<field>]` key orders through, bound to one search.
+	 *
+	 * @param IQueryBuilder        $qb          The search's query.
+	 * @param array<string, mixed> $query       The request query, for the related organisation scope.
+	 * @param TableSearch          $tableSearch The register and schema searched.
+	 *
+	 * @return \Closure(string, string, string): string Joins the referenced row and names its field.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-ordering-on-a-field-of-a-referenced-object
+	 */
+	private function referenceOrderJoin(IQueryBuilder $qb, array $query, TableSearch $tableSearch): \Closure {
+		$target = new RelatedRowFilterTarget(
+			qb: $qb,
+			register: $tableSearch->table->register,
+			organisationScopeFor: fn (Schema $related, ?int $relatedRegisterId): array => $this->organisationScopeForRelated(
+				query: $query,
+				related: new MagicReadTable(schema: $related, registerId: $relatedRegisterId)
+			)
+		);
+
+		return fn (string $property, string $field, string $alias): string => $this->relatedRows->joinReferenceForOrder(
+			target: $target,
+			schema: $tableSearch->table->schema,
+			property: $property,
+			field: $field,
+			alias: $alias
+		);
+	}//end referenceOrderJoin()
 
 	/**
 	 * Order by a field of the object a reference property points to: `_order[<property>.<field>]`.

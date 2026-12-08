@@ -1893,6 +1893,7 @@ Search/Service/GraphQL/Scalar/UuidType.php,38,Search,Search,Search/Service/Graph
 Search/Service/GraphQL/SchemaGenerator.php,385,Search,Search,Search/Service/GraphQL/SchemaGenerator.php,0,,Search
 Search/Service/GraphQL/SchemaGenerator/AggregationTypes.php,178,Search,Search,Search/Service/GraphQL/SchemaGenerator/AggregationTypes.php,0,,Search
 Search/Service/GraphQL/SchemaGenerator/CompositionHandler.php,150,Search,Search,Search/Service/GraphQL/SchemaGenerator/CompositionHandler.php,0,,Search
+Search/Service/GraphQL/SchemaGenerator/RegisterQualifiedNames.php,131,Search,Search,Search/Service/GraphQL/SchemaGenerator/RegisterQualifiedNames.php,0,,Search
 Search/Service/GraphQL/SchemaGenerator/TypeMapperHandler.php,396,Search,Search,Search/Service/GraphQL/SchemaGenerator/TypeMapperHandler.php,0,,Search
 Search/Service/Integration/ContactSearch.php,54,Search,Search,Search/Service/Integration/ContactSearch.php,0,,Search
 Search/Service/MapsOverviewService.php,218,Search,Search,Search/Service/MapsOverviewService.php,0,,Search

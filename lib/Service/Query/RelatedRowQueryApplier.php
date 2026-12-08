@@ -279,7 +279,8 @@ class RelatedRowQueryApplier {
 			join: new RelatedRowFilterTarget(qb: $target->qb, register: $register, organisationScopeFor: $target->organisationScopeFor),
 			filter: $filter,
 			referenced: $referenced,
-			alias: 'rf0'
+			alias: 'rf0',
+			joinType: 'innerJoin'
 		);
 	}//end joinReferenceForFacet()
 
@@ -382,7 +383,7 @@ class RelatedRowQueryApplier {
 			filter: $filter,
 			referenced: $referenced,
 			alias: $alias,
-			left: true
+			joinType: 'leftJoin'
 		);
 	}//end joinReferenceForOrder()
 
@@ -394,7 +395,7 @@ class RelatedRowQueryApplier {
 	 * @param RelatedRowFilter       $filter     The forward filter: reference property and the one field.
 	 * @param Schema                 $referenced The referenced schema.
 	 * @param string                 $alias      The alias of the joined row.
-	 * @param bool                   $left       True for a LEFT JOIN (order), false for an INNER JOIN (facet).
+	 * @param string                 $joinType   'leftJoin' (an order keeps every object) or 'innerJoin' (a facet).
 	 *
 	 * @return string The SQL expression of the filter's field on the joined row.
 	 */
@@ -404,7 +405,7 @@ class RelatedRowQueryApplier {
 		RelatedRowFilter $filter,
 		Schema $referenced,
 		string $alias,
-		bool $left = false
+		string $joinType
 	): string {
 		$register = $join->register;
 		$source   = new RelatedRowSource(
@@ -420,11 +421,10 @@ class RelatedRowQueryApplier {
 			$join->qb->setParameter($name, $value);
 		}
 
-		if ($left === true) {
-			$join->qb->leftJoin(self::OUTER_ALIAS, $source->tableName, $source->alias, $joinOn['sql']);
-		} else {
-			$join->qb->innerJoin(self::OUTER_ALIAS, $source->tableName, $source->alias, $joinOn['sql']);
-		}
+		match ($joinType) {
+			'leftJoin' => $join->qb->leftJoin(self::OUTER_ALIAS, $source->tableName, $source->alias, $joinOn['sql']),
+			default => $join->qb->innerJoin(self::OUTER_ALIAS, $source->tableName, $source->alias, $joinOn['sql']),
+		};
 
 		return $clause->innerFieldExpression(subquery: $subquery, field: $filter->conditions[0]['field']);
 	}//end joinReferenced()

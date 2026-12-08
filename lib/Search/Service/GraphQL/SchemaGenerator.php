@@ -32,10 +32,9 @@ use GraphQL\Type\SchemaConfig;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema as RegisterSchema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
-use OCA\OpenRegister\Search\Service\GraphQL\SchemaGenerator\GraphQLNames;
 use OCA\OpenRegister\Search\Service\GraphQL\SchemaGenerator\ObjectTypes;
 use OCA\OpenRegister\Search\Service\GraphQL\SchemaGenerator\SchemaCaller;
-use OCA\OpenRegister\Search\Service\GraphQL\SchemaGenerator\SchemaEntry;
+use OCA\OpenRegister\Search\Service\GraphQL\SchemaGenerator\RegisterQualifiedNames;
 use OCA\OpenRegister\Search\Service\GraphQL\SchemaGenerator\SchemaEntryFields;
 use OCA\OpenRegister\Service\GraphQL\GraphQLResolver;
 use OCA\OpenRegister\Service\PropertyRbacHandlerInterface;
@@ -73,6 +72,7 @@ class SchemaGenerator {
 	 * @param SchemaMapperInterface $schemaMapper Schema mapper
 	 * @param IUserSession $userSession The session that says who is asking
 	 * @param PropertyRbacHandlerInterface $propertyRbac Decides which properties that caller may read
+	 * @param RegisterMapperInterface|null $registerMapper Names the register of a schema whose slug another schema shares
 	 */
 	public function __construct(
 		private readonly SchemaMapperInterface $schemaMapper,
@@ -108,8 +108,8 @@ class SchemaGenerator {
 		$this->objectTypes = new ObjectTypes(schemas: $schemas, caller: $this->caller());
 
 		$entryFields = new SchemaEntryFields(typeMapper: $this->objectTypes->typeMapper(), resolver: $this->resolver);
-		$entries = array_map(fn (RegisterSchema $schema): SchemaEntry => $this->objectTypes->entryFor(schema: $schema), $schemas);
-		foreach ($this->qualifiedWhereNamesCollide(entries: array_values($entries)) as $entry) {
+		$entries = array_map(fn (RegisterSchema $schema) => $this->objectTypes->entryFor(schema: $schema), array_values($schemas));
+		foreach ((new RegisterQualifiedNames(registerMapper: $this->registerMapper))->entries(entries: $entries) as $entry) {
 			$entryFields->add(entry: $entry);
 		}
 
@@ -171,95 +171,6 @@ class SchemaGenerator {
 	private function loadSchemas(): array {
 		return $this->schemaMapper->findAll(_rbac: false, _multitenancy: false);
 	}//end loadSchemas()
-
-	/**
-	 * The entries, with register-qualified field names where two schemas share one (#2591).
-	 *
-	 * Root fields are named after the schema slug. Two registers that each
-	 * declare an `employee` schema used to produce one `employee` field, the
-	 * last schema loaded silently winning: a query written for one register read
-	 * the other's data. Every entry whose singular or plural name another entry
-	 * also has is now named `<register slug>_<name>` (the register it is first
-	 * found in; `schema<id>` when it is in none, or when the register slug does
-	 * not tell them apart), and the bare name is not offered at all, so an
-	 * ambiguous query fails validation instead of answering from the wrong
-	 * register.
-	 *
-	 * @param array<int, SchemaEntry> $entries One entry per schema.
-	 *
-	 * @return array<int, SchemaEntry> The entries to expose.
-	 *
-	 * @spec openspec/specs/graphql-api/spec.md#requirement-a-schema-name-two-registers-share-is-qualified-by-register
-	 */
-	private function qualifiedWhereNamesCollide(array $entries): array {
-		$uses = [];
-		foreach ($entries as $entry) {
-			foreach (array_unique([$entry->singular, $entry->plural]) as $name) {
-				$uses[$name] = ($uses[$name] ?? 0) + 1;
-			}
-		}
-
-		$slugs  = null;
-		$result = [];
-		$taken  = [];
-		foreach ($entries as $entry) {
-			if (($uses[$entry->singular] ?? 0) < 2 && ($uses[$entry->plural] ?? 0) < 2) {
-				$result[] = $entry;
-				continue;
-			}
-
-			$slugs ??= $this->registerSlugs();
-			$prefix = $this->qualifierFor(schema: $entry->schema, slugs: $slugs);
-			if (isset($taken[$prefix.'_'.$entry->plural]) === true) {
-				$prefix = 'schema'.$entry->schema->getId();
-			}
-
-			$taken[$prefix.'_'.$entry->plural] = true;
-			$result[] = new SchemaEntry(
-				schema: $entry->schema,
-				singular: $prefix.'_'.$entry->singular,
-				plural: $prefix.'_'.$entry->plural,
-				objectType: $entry->objectType
-			);
-		}//end foreach
-
-		return $result;
-	}//end qualifiedWhereNamesCollide()
-
-	/**
-	 * The field-name prefix naming the register a schema belongs to.
-	 *
-	 * @param RegisterSchema        $schema The schema.
-	 * @param array<int|string, string> $slugs Register slug per register id.
-	 *
-	 * @return string The prefix.
-	 */
-	private function qualifierFor(RegisterSchema $schema, array $slugs): string {
-		$registerId = null;
-		if ($this->registerMapper !== null && $schema->getId() !== null) {
-			$registerId = $this->registerMapper->getFirstRegisterWithSchema(schemaId: (int)$schema->getId());
-		}
-
-		$slug = ($slugs[$registerId] ?? '');
-		if ($registerId === null || $slug === '') {
-			return 'schema'.$schema->getId();
-		}
-
-		return (new GraphQLNames())->toFieldName(slug: (string)$slug);
-	}//end qualifierFor()
-
-	/**
-	 * Register slug per register id; empty without a register mapper.
-	 *
-	 * @return array<int, string>
-	 */
-	private function registerSlugs(): array {
-		if ($this->registerMapper === null) {
-			return [];
-		}
-
-		return $this->registerMapper->getIdToSlugMap();
-	}//end registerSlugs()
 
 	/**
 	 * The register-scoped query field.

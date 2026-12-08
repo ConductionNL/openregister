@@ -249,7 +249,7 @@ class ContentSearchHandler {
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-facets-of-a-content-search-count-both-arms
 	 */
-	public static function chunkArmFacetQuery(array $countQuery, array $group): array {
+	public function chunkArmFacetQuery(array $countQuery, array $group): array {
 		foreach (['_search', '_content_search', '_registers', '_schemas', 'register', 'schema'] as $key) {
 			unset($countQuery[$key]);
 		}

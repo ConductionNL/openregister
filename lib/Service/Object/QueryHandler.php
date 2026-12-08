@@ -747,10 +747,11 @@ class QueryHandler implements QueryHandlerInterface {
 			// A `_content_search` hit only in attachment text is not in the
 			// metadata arm the facets above describe; count those owners too.
 			// The two sets are disjoint, so their buckets add up (#4039).
+			$sum = new FacetBucketSum();
 			foreach ($run->chunkArmGroups as $group) {
-				$response['facets'] = FacetBucketSum::sum(
+				$response['facets'] = $sum->sum(
 					facets: $response['facets'],
-					more: $this->facetResults(countQuery: ContentSearchHandler::chunkArmFacetQuery(countQuery: $countQuery, group: $group), metrics: $run->metrics)
+					more: $this->facetResults(countQuery: $this->contentSearchHandler->chunkArmFacetQuery(countQuery: $countQuery, group: $group), metrics: $run->metrics)
 				);
 			}
 		}

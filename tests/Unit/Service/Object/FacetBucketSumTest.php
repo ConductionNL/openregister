@@ -53,7 +53,7 @@ class FacetBucketSumTest extends TestCase {
 			'thema' => ['type' => 'terms', 'buckets' => [['key' => 'klimaat', 'results' => 3, 'label' => 'klimaat']]],
 		];
 
-		$sum = FacetBucketSum::sum(facets: $metadata, more: $chunkArm);
+		$sum = (new FacetBucketSum())->sum(facets: $metadata, more: $chunkArm);
 
 		$this->assertSame(
 			[['key' => 12, 'results' => 2, 'label' => 'Publicatie'], ['key' => 14, 'results' => 2, 'label' => 'Bijlage']],
@@ -70,7 +70,7 @@ class FacetBucketSumTest extends TestCase {
 	 * @return void
 	 */
 	public function testKeysAreComparedExactly(): void {
-		$sum = FacetBucketSum::sum(
+		$sum = (new FacetBucketSum())->sum(
 			facets: ['f' => ['buckets' => [['key' => '1', 'results' => 1]]]],
 			more: ['f' => ['buckets' => [['key' => 1, 'results' => 1], ['key' => true, 'results' => 1]]]]
 		);
@@ -84,7 +84,7 @@ class FacetBucketSumTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheChunkArmFacetQueryNamesTheOwnersNotTheTerm(): void {
-		$query = ContentSearchHandler::chunkArmFacetQuery(
+		$query = (new \ReflectionClass(ContentSearchHandler::class))->newInstanceWithoutConstructor()->chunkArmFacetQuery(
 			countQuery: [
 				'_search' => 'Klimaatakkoord',
 				'_content_search' => true,

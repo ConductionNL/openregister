@@ -43,11 +43,11 @@ final class FacetBucketSum {
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-facets-of-a-content-search-count-both-arms
 	 */
-	public static function sum(array $facets, array $more): array {
+	public function sum(array $facets, array $more): array {
 		if (isset($facets['buckets']) === true && is_array($facets['buckets']) === true
 			&& is_array($more['buckets'] ?? null) === true
 		) {
-			return self::sumFacet(facet: $facets, more: $more);
+			return $this->sumFacet(facet: $facets, more: $more);
 		}
 
 		foreach ($more as $key => $value) {
@@ -57,7 +57,7 @@ final class FacetBucketSum {
 			}
 
 			if (is_array($facets[$key]) === true && is_array($value) === true) {
-				$facets[$key] = self::sum(facets: $facets[$key], more: $value);
+				$facets[$key] = $this->sum(facets: $facets[$key], more: $value);
 			}
 		}
 
@@ -72,14 +72,14 @@ final class FacetBucketSum {
 	 *
 	 * @return array<mixed> The facet of the union.
 	 */
-	private static function sumFacet(array $facet, array $more): array {
+	private function sumFacet(array $facet, array $more): array {
 		$position = [];
 		foreach ($facet['buckets'] as $index => $bucket) {
-			$position[self::keyOf(bucket: $bucket)] = $index;
+			$position[$this->keyOf(bucket: $bucket)] = $index;
 		}
 
 		foreach ($more['buckets'] as $bucket) {
-			$key = self::keyOf(bucket: $bucket);
+			$key = $this->keyOf(bucket: $bucket);
 			if (isset($position[$key]) === false) {
 				$position[$key]      = count($facet['buckets']);
 				$facet['buckets'][] = $bucket;
@@ -107,7 +107,12 @@ final class FacetBucketSum {
 	 *
 	 * @return string
 	 */
-	private static function keyOf(mixed $bucket): string {
-		return (string)json_encode(is_array($bucket) === true ? ($bucket['key'] ?? null) : null);
+	private function keyOf(mixed $bucket): string {
+		$key = null;
+		if (is_array($bucket) === true) {
+			$key = ($bucket['key'] ?? null);
+		}
+
+		return (string)json_encode($key);
 	}//end keyOf()
 }//end class
