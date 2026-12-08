@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Architecture;
 
 use OCA\OpenRegister\Service\ContractBindings;
+use OCA\OpenRegister\Service\Integration\IntegrationWiring;
 use OCA\OpenRegister\Service\ComplianceServiceBindings;
 use OCA\OpenRegister\Service\ProcessesServiceBindings;
 use OCA\OpenRegister\Service\CoreServiceBindings;
@@ -116,7 +117,7 @@ final class C12InterfaceBindingsTest extends TestCase {
 	}//end testTheClassImplementsItsInterface()
 
 	/**
-	 * The interface is bound to the class in ContractBindings.
+	 * The interface is bound to the class in ContractBindings or an area binding map.
 	 *
 	 * @param class-string $class The class.
 	 *
@@ -126,12 +127,12 @@ final class C12InterfaceBindingsTest extends TestCase {
 	public function testTheInterfaceIsBound(string $class): void {
 		$contract = self::cases()['classes'][$class];
 		if ($contract === null) {
-			$this->assertNotContains($class, (ContractBindings::BINDINGS + CoreServiceBindings::BINDINGS + ComplianceServiceBindings::BINDINGS + ProcessesServiceBindings::BINDINGS), $class . ' is reached through a builder, not bound');
+			$this->assertNotContains($class, (ContractBindings::BINDINGS + CoreServiceBindings::BINDINGS + ComplianceServiceBindings::BINDINGS + ProcessesServiceBindings::BINDINGS + IntegrationWiring::BINDINGS), $class . ' is reached through a builder, not bound');
 			return;
 		}
 
-		$this->assertArrayHasKey($contract, (ContractBindings::BINDINGS + CoreServiceBindings::BINDINGS + ComplianceServiceBindings::BINDINGS + ProcessesServiceBindings::BINDINGS));
-		$this->assertSame($class, (ContractBindings::BINDINGS + CoreServiceBindings::BINDINGS + ComplianceServiceBindings::BINDINGS + ProcessesServiceBindings::BINDINGS)[$contract]);
+		$this->assertArrayHasKey($contract, (ContractBindings::BINDINGS + CoreServiceBindings::BINDINGS + ComplianceServiceBindings::BINDINGS + ProcessesServiceBindings::BINDINGS + IntegrationWiring::BINDINGS));
+		$this->assertSame($class, (ContractBindings::BINDINGS + CoreServiceBindings::BINDINGS + ComplianceServiceBindings::BINDINGS + ProcessesServiceBindings::BINDINGS + IntegrationWiring::BINDINGS)[$contract]);
 	}//end testTheInterfaceIsBound()
 
 	/**

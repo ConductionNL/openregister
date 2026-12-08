@@ -1235,7 +1235,7 @@ class ImportService implements ObjectImporterInterface {
 		if ($import['dryRun'] === true) {
 			return $this->buildDryRunSummary(
 				summary: $summary,
-				batch: new DryRunBatch(objects: $parsed['objects'], schema: $import['schema'], startTime: $startTime)
+				batch: new DryRunBatch(objects: $parsed['objects'], schema: $import['schema'], startTime: $startTime, rows: $parsed['rows'])
 			);
 		}
 
@@ -1257,12 +1257,12 @@ class ImportService implements ObjectImporterInterface {
 	 * @param MappedSheet $sheet The worksheet to parse, with its column mapping
 	 * @param array       $parse The import options
 	 *
-	 * @return array{objects: list<array>, errors: list<array>} The objects and the mapping errors
+	 * @return array{objects: list<array>, errors: list<array>, rows: list<int>} The objects, the mapping errors and each object's spreadsheet row
 	 *
 	 * @spec openspec/specs/migration-mapping-packs/spec.md
 	 */
 	private function parseCsvRows(MappedSheet $sheet, array $parse): array {
-		$parsed = ['objects' => [], 'errors' => []];
+		$parsed = ['objects' => [], 'errors' => [], 'rows' => []];
 		$table = new RegisterSchema(register: $parse['register'], schema: $parse['schema']);
 		$highestRow = $sheet->sheet->getHighestRow();
 		for ($row = 2; $row <= $highestRow; $row++) {
@@ -1321,6 +1321,7 @@ class ImportService implements ObjectImporterInterface {
 
 		$target = new RowImportTarget(table: $line['table'], importer: $parse['currentUser']);
 		$parsed['objects'][] = $this->transformCsvRow(rowData: $rowData, target: $target);
+		$parsed['rows'][]    = $line['row'];
 	}//end parseCsvRow()
 
 	/**
@@ -1564,6 +1565,9 @@ class ImportService implements ObjectImporterInterface {
 			$rowErrors = [];
 			if ($isValid === false) {
 				$rowErrors = [$this->stores->validator->generateErrorMessage(result: $result)];
+				// A row that would be refused is an error of the check too, so the
+				// import dialog's Errors column counts it and names its row.
+				$summary['errors'][] = $this->dryRunError(batch: $batch, index: $index, message: $rowErrors[0]);
 			}
 
 			$summary['rows'][] = [
@@ -1584,6 +1588,30 @@ class ImportService implements ObjectImporterInterface {
 
 		return $summary;
 	}//end buildDryRunSummary()
+
+	/**
+	 * The error entry for a row a dry run would refuse, shaped like a real import's validation error.
+	 *
+	 * @param DryRunBatch $batch   The batch the row is in.
+	 * @param int         $index   The row's index in the batch.
+	 * @param string      $message Why it would be refused.
+	 *
+	 * @return array<string, mixed> The error, with `row` when the source has rows.
+	 *
+	 * @spec openspec/specs/migration-mapping-packs/spec.md#dry-run
+	 */
+	private function dryRunError(DryRunBatch $batch, int $index, string $message): array {
+		$error = [
+			'object' => $batch->objects[$index] ?? [],
+			'error'  => $message,
+			'type'   => 'ValidationException',
+		];
+		if (isset($batch->rows[$index]) === true) {
+			$error = ['row' => $batch->rows[$index]] + $error;
+		}
+
+		return $error;
+	}//end dryRunError()
 
 	/**
 	 * Transform a CSV row to object format for batch saving, for one register and schema.

@@ -844,6 +844,19 @@ class PropertyRbacHandler implements PropertyRbacHandlerInterface, PropertyAcces
 	}//end stateHiddenWrites()
 
 	/**
+	 * Every property of the schema that declares an authorization block, by name.
+	 *
+	 * @param Schema $schema The schema whose properties are read.
+	 *
+	 * @return array<string, array<string, mixed>> The authorization block per property name.
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/tasks.md
+	 */
+	public function propertyAuthorizations(Schema $schema): array {
+		return (new PropertyAuthorization())->all(properties: $schema->getProperties());
+	}//end propertyAuthorizations()
+
+	/**
 	 * A property's authorization block, by action; empty when none is defined,
 	 * in which case the property follows the object-level rules.
 	 *

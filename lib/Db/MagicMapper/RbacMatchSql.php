@@ -101,12 +101,15 @@ final class RbacMatchSql {
 	/**
 	 * Whether a resolved match value is compared for equality.
 	 *
+	 * Delegates to {@see RbacMatchValue::isEquality()}.
+	 *
 	 * @param mixed $value The resolved value.
 	 *
 	 * @return bool True for a string, a number or a boolean.
+	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md
 	 */
 	public static function isEqualityValue(mixed $value): bool {
-		return is_string($value) === true || is_numeric($value) === true || is_bool($value) === true;
+		return RbacMatchValue::isEquality(value: $value);
 	}//end isEqualityValue()
 
 	/**
