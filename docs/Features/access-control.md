@@ -766,7 +766,7 @@ Schema-level, object-level, and property-level `authorization` blocks all accept
 All three enforcement points route conditional match evaluation through the shared `ConditionMatcher` service. The operator set and dynamic-variable set listed below therefore apply uniformly:
 
 - **Operators**: `$eq`, `$ne`, `$gt`, `$gte`, `$lt`, `$lte`, `$in`, `$nin`, `$contains`, `$exists`, `$memberOf`.
-- **Dynamic variables** resolved at evaluation time: `$organisation` / `$activeOrganisation`, `$userId` / `$user`, `$now`.
+- **Dynamic variables** resolved at evaluation time: `$organisation` / `$activeOrganisation`, `$userId` / `$user`, `$user.groups`, `$now`.
 
 A schema authored with `{ "read": [{ "group": "public", "match": { "publishDate": { "$lte": "$now" } } }] }` returns the same object set from `GET /api/objects/{register}/{schema}` (list) and `GET /api/objects/{register}/{schema}/{id}` (find). List-vs-find drift caused by differing grammar is no longer possible.
 
@@ -866,7 +866,7 @@ The declaration is the conditional rule grammar from the section above, keyed on
 - **`match`.** An object field and the value it must have for the rule to admit the caller. Every key in one `match` must hold. Two rules in the same list are alternatives.
 - **Variables**, resolved for the caller at evaluation time:
   - `$userId` (or `$user`): the caller's Nextcloud uid.
-  - `$user.groups`: the caller's group ids, for use with `$in` or `$contains`.
+  - `$user.groups`: the caller's group ids. Use `$in` when the field holds one group id, and `$contains` when the field holds a list of group ids (the rule admits the caller when the list and the caller's groups share at least one id). `$in` against a list field admits nobody.
   - `$organisation`: the caller's active organisation.
   - `$now`: the current time, for date windows.
 - **`$contains`**: a list field holds the value, for example a list of assignees.
@@ -888,6 +888,35 @@ Example: a record that its assignee may read and update, and that anyone in its 
 ```
 
 A caller who matches neither rule gets nothing back from the list, and a 404 from the single-object read. To the app, that is an ordinary empty read. The administrator bypass is the `admin` group's, enforced by OpenRegister, not app code.
+
+Example: a record that carries its own reader groups, so each row has its own group list (#1472).
+
+```json
+{
+  "authorization": {
+    "read": [
+      { "group": "authenticated", "match": { "viewers": { "$contains": "$user.groups" } } }
+    ]
+  }
+}
+```
+
+A member of a group in the record's `viewers` list reads it; a caller in none of those groups gets it neither from the list nor from the single-object read. Several list fields (owners, editors, viewers) are several rules.
+
+Example: a field's value decides who may read the row, for instance a note with confidentiality tiers (#2714). A mentor reads the two shared tiers, the author reads every tier of their own notes, and nobody else reads any.
+
+```json
+{
+  "authorization": {
+    "read": [
+      { "group": "mentor", "match": { "confidentiality": { "$in": ["team-visible", "care-team-only"] } } },
+      { "group": "authenticated", "match": { "authorId": "$userId" } }
+    ]
+  }
+}
+```
+
+Every key in one rule's `match` must hold and the rule's group must hold, so one rule is the combination of a group and a field condition; the rules of one action are alternatives.
 
 #### When the question cannot be decided (`onUndecidable`)
 
