@@ -49,10 +49,12 @@ Acceptance criteria:
 
 ## 5. Verify on real data
 
-- [ ] Run the dry run against the development instance and confirm it reports 17 registers, register `6` gaining `9173`/`9174`/`9177`
+- [x] Run the dry run against the development instance and confirm it reports 17 registers, register `6` gaining `9173`/`9174`/`9177`
+  - 7 Dec 2026, measured by the laptop coordinator on the shared :8080 instance (SETUP B, COORDINATOR-QUEUE 14:33:56Z; full pg_dump first, no writes made): `relink-schemas` dry run reports 14 registers, not 17; register `6` is now `deck` with `[7]` and is not in the list; schemas `9173`/`9174`/`9177` no longer exist. The proposal is corrected to this (see its 'Measured again' note), as the acceptance criteria allow.
   - Blocked (5 Dec 2026, or-05): needs the shared development instance, which a cloud lane cannot reach; an operator runs `occ openregister:registers:relink-schemas` there.
   - 7 Dec 2026, laptop lane localhost-1: not done. The rows live on the shared development instance (:8080), which the laptop lane is told not to touch (other sessions use it); a fresh laptop stack does not hold them. Needs the session that owns :8080.
-- [ ] Apply `--write` to register `6` only, then confirm the slug read returns the 4 rows
+- [x] Apply `--write` to register `6` only, then confirm the slug read returns the 4 rows
+  - 7 Dec 2026, measured by the laptop coordinator on the shared :8080 instance (SETUP B, COORDINATOR-QUEUE 14:33:56Z; full pg_dump first, no writes made): nothing to apply. Register `6` gains no id in the dry run and the `anonymizationLink` rows are gone with schema `9177`, so a targeted write would be a no-op and no register is touched. The code fix stands on its own tests (sections 1-4) and the hermetic e2e.
   - Blocked (5 Dec 2026, or-05): needs the shared development instance, which a cloud lane cannot reach; an operator runs `occ openregister:registers:relink-schemas` there.
 
 Acceptance criteria:

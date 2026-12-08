@@ -18,7 +18,6 @@
   "lib/Service/Aggregation/AggregationRunner.php -> lib/Search/Service/Aggregation/AggregationSlot.php",
   "lib/Service/Aggregation/AggregationRunner.php -> lib/Search/Service/Aggregation/CrossSchemaTarget.php",
   "lib/Service/Aggregation/AggregationRunnerInterface.php -> lib/Search/Service/Aggregation/AggregationQuery.php",
-  "lib/Service/File/FolderAccessDenial.php -> lib/Db/AuditTrail.php",
   "lib/Service/GraphQL/ListAggregations.php -> lib/Search/Service/Aggregation/AggregationQuery.php",
   "lib/Service/GraphQL/ListAggregations.php -> lib/Search/Service/Aggregation/TimeseriesRequestValidatorInterface.php",
   "lib/Service/Object/SaveObject.php -> lib/Db/AuditTrail.php"
@@ -384,6 +383,7 @@
   "lib/Event/DraftDeletedEvent.php",
   "lib/Event/DraftUpdatedEvent.php",
   "lib/Event/FlowRunTerminalEvent.php",
+  "lib/Event/FolderAccessDeniedEvent.php",
   "lib/Event/ObjectCreatedEvent.php",
   "lib/Event/ObjectCreatingEvent.php",
   "lib/Event/ObjectDeletedEvent.php",
@@ -1624,12 +1624,12 @@
   "lib/Support/UnknownFilterKeys.php"
  ],
  "exposed_loc": {
-  "Compliance": 4903,
+  "Compliance": 4914,
   "Configuration": 883,
-  "Core": 35507,
+  "Core": 35520,
   "Files": 1380,
-  "Integrations": 18118,
-  "Kernel": 10456,
+  "Integrations": 18116,
+  "Kernel": 10472,
   "Notifications": 1839,
   "Platform": 0,
   "Processes": 5252,
@@ -1746,6 +1746,7 @@
   "lib/Event/DraftDeletedEvent.php",
   "lib/Event/DraftUpdatedEvent.php",
   "lib/Event/FlowRunTerminalEvent.php",
+  "lib/Event/FolderAccessDeniedEvent.php",
   "lib/Event/ObjectCreatedEvent.php",
   "lib/Event/ObjectCreatingEvent.php",
   "lib/Event/ObjectDeletedEvent.php",
@@ -2205,7 +2206,7 @@
   "lib/Support/RegisterSlugAliasesInterface.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 12258,
- "total_loc": 538121,
- "violation_degree": 0.004
+ "kernel_loc": 12274,
+ "total_loc": 539222,
+ "violation_degree": 0.0038
 }

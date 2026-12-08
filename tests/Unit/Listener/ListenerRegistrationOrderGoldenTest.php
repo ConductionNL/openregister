@@ -28,7 +28,7 @@ class ListenerRegistrationOrderGoldenTest extends TestCase {
 	/**
 	 * The number of event listener registrations.
 	 */
-	private const LISTENER_COUNT = 288;
+	private const LISTENER_COUNT = 289;
 
 	/**
 	 * The sha256 of every registration call, one `method|arg|arg...` line each, in order.
@@ -67,8 +67,10 @@ class ListenerRegistrationOrderGoldenTest extends TestCase {
 	 * ObjectLeavingEvent after the concept leaving guard (lifecycle-state-refuses-delete, 285 -> 287).
  * Then LifecycleMoveAnnounceListener on ObjectUpdatedEvent, after LifecycleActionRecordListener
  * (a-plain-lifecycle-move-fires-the-transitioned-event, 287 -> 288).
+	 * Then FolderAccessDeniedAuditListener on FolderAccessDeniedEvent, after the entity edit audit
+	 * listeners (functional-areas-depend-in-one-direction 3.2: Core announces, Compliance audits; 288 -> 289).
 	 */
-	private const SEQUENCE_SHA256 = 'f2a13a4953a74fbbb1d029d99f853e3842d826f603945d8375c803c2cee4c7ab';
+	private const SEQUENCE_SHA256 = 'b4ca7d35cbb302569c81c8bf69ec39643b13b21d06eecd3427565d0a59099797';
 
 	/**
 	 * The registration calls, in call order, with every argument.
