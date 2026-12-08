@@ -11,7 +11,7 @@ It records and prepares. identity.conduction.nl is published by design-system's 
    - Still running: write one line and stop.
    - Done, success: find its movie PR (`gh pr list -R ConductionNL/workspace-demo --search "recorded in run <id>"`). Check the log for jumps:
      `gh run view <id> --log | grep -E "opened by url|not listed|no visible way|did not take"`. Write the PR number,
-     the length (`ffprobe`), and the jump lines to `log/MOV.md` as `READY-FOR-REVIEW <movie> PR <n> run <id>`. Do NOT merge it.
+     the length (`ffprobe`), and the jump lines to `log/MOV.md` as `READY-FOR-REVIEW <movie> PR <n> run <id>`, then go on with 'Review and publish' at the end of this file.
    - Done, failure: grep the log for `FAILED|stopped|Refused|Not on the instance|Could not resolve` and write them to
      `log/MOV.md` as `FAILED <movie> run <id>: <lines>`, plus a `FOR <lane>:` line to the lane that owns the cause.
 4. Read `log/KC.md` and `log/KPB.md` (and `log/BHP.md`, `log/RHP.md`, `log/FD3.md` when they are active) for
@@ -29,7 +29,7 @@ It records and prepares. identity.conduction.nl is published by design-system's 
 ## Rules
 
 - KvK: dispatch kvk ONLY on the coordinator's relayed line 'coordinator: FOR workspace-demo: kvk DOSSIQ_REF=<sha>' (the KRX header-actions fix), and only if log/MOV.md shows no newer local kvk dispatch: pin that DOSSIQ_REF on chore/feedback-pins, dispatch `demo=kvk movie=kvk`, report READY-FOR-REVIEW. Otherwise do NOT dispatch kvk at all. Ruben decided on 7 Dec that the final KVK take is recorded and published by the local movie session; #13c lines no longer trigger a recording.
-- op-connect (Nextcloud x OpenProject film, built by lane CB): dispatch only on the coordinator's relayed line ('coordinator: FOR workspace-demo: op-connect <lang> ...' with the SHAs checked), on the branch and demo that line names, `-f movie=op-connect`. English first, then Dutch. Report READY-FOR-REVIEW as usual; never merge or publish.
+- op-connect (Nextcloud x OpenProject film, built by lane CB): dispatch only on the coordinator's relayed line ('coordinator: FOR workspace-demo: op-connect <lang> ...' with the SHAs checked), on the branch and demo that line names, `-f movie=op-connect`. English first, then Dutch. Then 'Review and publish' as for every take (no Euro-Office zoom; no music, Ruben).
 - woo-portal is recorded by the local WOO lane; leave it alone.
 
 - Merge `chore/feedback-pins` into `feat/frankendesk-movie` before a Frankendesk dispatch; keep the Frankendesk pins.
