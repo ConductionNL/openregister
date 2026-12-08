@@ -607,6 +607,7 @@
   "lib/Kernel/Contracts/Core/LifecycleStatesKeeperInterface.php",
   "lib/Kernel/Contracts/Core/MigrationPackDefinitionsInterface.php",
   "lib/Kernel/Contracts/Core/NodeRightsMapInterface.php",
+  "lib/Kernel/Contracts/Core/ObjectAccessInterface.php",
   "lib/Kernel/Contracts/Core/ObjectArchivalMetadataInterface.php",
   "lib/Kernel/Contracts/Core/ObjectAuditEntry.php",
   "lib/Kernel/Contracts/Core/ObjectFileRecordsInterface.php",
@@ -618,6 +619,8 @@
   "lib/Kernel/Contracts/Core/ObjectPreviewCacheInterface.php",
   "lib/Kernel/Contracts/Core/ObjectQuotaInterface.php",
   "lib/Kernel/Contracts/Core/ObjectQuotaRefusal.php",
+  "lib/Kernel/Contracts/Core/ObjectReaderInterface.php",
+  "lib/Kernel/Contracts/Core/ObjectTablesInterface.php",
   "lib/Kernel/Contracts/Core/ObjectTimelineLinksInterface.php",
   "lib/Kernel/Contracts/Core/ObjectTrailReaderInterface.php",
   "lib/Kernel/Contracts/Core/ObjectUnreadMarkerInterface.php",
@@ -1279,7 +1282,6 @@
   "lib/Service/Object/DraftOwner.php",
   "lib/Service/Object/DraftService.php",
   "lib/Service/Object/DraftStatusPolicy.php",
-  "lib/Service/Object/FileWriteGuard.php",
   "lib/Service/Object/FileWriteGuardInterface.php",
   "lib/Service/Object/GroupRuleRequest.php",
   "lib/Service/Object/IntegrityAuditEntry.php",
@@ -1443,7 +1445,6 @@
   "lib/Service/Schema/SchemaVersioningService.php",
   "lib/Service/SchemaApplicationMigratorInterface.php",
   "lib/Service/SchemaDeletionService.php",
-  "lib/Service/SchemaDeletionStores.php",
   "lib/Service/SchemaProperty.php",
   "lib/Service/SchemaTeardownInterface.php",
   "lib/Service/SchemaTeardownOverride.php",
@@ -1535,9 +1536,9 @@
   "lib/Support/UnknownFilterKeys.php"
  ],
  "exposed_loc": {
-  "Compliance": 4955,
+  "Compliance": 4956,
   "Configuration": 896,
-  "Core": 35265,
+  "Core": 35286,
   "Files": 1408,
   "Integrations": 7105,
   "Kernel": 10619,
@@ -2127,6 +2128,6 @@
   "lib/Support/UnknownFilterKeys.php"
  ],
  "kernel_loc": 12479,
- "total_loc": 543302,
+ "total_loc": 543322,
  "violation_degree": 0.0101
 }
