@@ -115,6 +115,9 @@ final class IntegrationWiring {
 	 * of lib/Service/Capability are MCP agent work and count to Integrations.
 	 * The Core credential reader port resolves to the active credential store
 	 * leaf, so Core's DBAL connection factory reads secrets without naming it.
+	 * The link services (one per linked Nextcloud app, contacts, deck cards,
+	 * persons and linked entities) are bound here rather than in ContractBindings
+	 * because their implementations are integration work.
 	 *
 	 * @var array<class-string, class-string>
 	 */
@@ -144,6 +147,27 @@ final class IntegrationWiring {
 		WebhookInterceptionCacheInterface::class => WebhookInterceptionCache::class,
 		\OCA\OpenRegister\Kernel\Contracts\SourceHarvesterInterface::class => \OCA\OpenRegister\Service\Sync\SourceHarvester::class,
 		RequestMetricsInterface::class => RequestMetricsRecorder::class,
+		\OCA\OpenRegister\Service\AnalyticsLinkServiceInterface::class => \OCA\OpenRegister\Service\AnalyticsLinkService::class,
+		\OCA\OpenRegister\Service\ShareLinkServiceInterface::class => \OCA\OpenRegister\Service\ShareLinkService::class,
+		\OCA\OpenRegister\Service\BookmarkLinkServiceInterface::class => \OCA\OpenRegister\Service\BookmarkLinkService::class,
+		\OCA\OpenRegister\Service\CalendarLinkServiceInterface::class => \OCA\OpenRegister\Service\CalendarLinkService::class,
+		\OCA\OpenRegister\Service\CollectiveLinkServiceInterface::class => \OCA\OpenRegister\Service\CollectiveLinkService::class,
+		\OCA\OpenRegister\Service\ContactServiceInterface::class => \OCA\OpenRegister\Service\ContactService::class,
+		\OCA\OpenRegister\Service\CospendLinkServiceInterface::class => \OCA\OpenRegister\Service\CospendLinkService::class,
+		\OCA\OpenRegister\Service\DeckCardServiceInterface::class => \OCA\OpenRegister\Service\DeckCardService::class,
+		\OCA\OpenRegister\Service\DeckLinkServiceInterface::class => \OCA\OpenRegister\Service\DeckLinkService::class,
+		\OCA\OpenRegister\Service\EmailLinkServiceInterface::class => \OCA\OpenRegister\Service\EmailLinkService::class,
+		\OCA\OpenRegister\Service\FlowLinkServiceInterface::class => \OCA\OpenRegister\Service\FlowLinkService::class,
+		\OCA\OpenRegister\Service\FormLinkServiceInterface::class => \OCA\OpenRegister\Service\FormLinkService::class,
+		\OCA\OpenRegister\Service\LinkedEntityServiceInterface::class => \OCA\OpenRegister\Service\LinkedEntityService::class,
+		\OCA\OpenRegister\Service\MapLinkServiceInterface::class => \OCA\OpenRegister\Service\MapLinkService::class,
+		\OCA\OpenRegister\Service\OpenProjectLinkServiceInterface::class => \OCA\OpenRegister\Service\OpenProjectLinkService::class,
+		\OCA\OpenRegister\Service\PersonLinkServiceInterface::class => \OCA\OpenRegister\Service\PersonLinkService::class,
+		\OCA\OpenRegister\Service\PhotoLinkServiceInterface::class => \OCA\OpenRegister\Service\PhotoLinkService::class,
+		\OCA\OpenRegister\Service\PollLinkServiceInterface::class => \OCA\OpenRegister\Service\PollLinkService::class,
+		\OCA\OpenRegister\Service\TalkLinkServiceInterface::class => \OCA\OpenRegister\Service\TalkLinkService::class,
+		\OCA\OpenRegister\Service\TimeTrackerLinkServiceInterface::class => \OCA\OpenRegister\Service\TimeTrackerLinkService::class,
+		\OCA\OpenRegister\Service\XwikiLinkServiceInterface::class => \OCA\OpenRegister\Service\XwikiLinkService::class,
 	];
 
 	/**
