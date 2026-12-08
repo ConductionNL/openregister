@@ -16,3 +16,4 @@
 - 2026-12-08T08:32:35Z nextcloud-vue#3271 +1 commit (picker footer steps aside for a card form, #3497 kit half). MERGED launchpad#3827 (38336dcf, [skip ci]): TileEditor Cancel tertiary / Save primary + check (#3497 LP half); vitest modals 322 green
 - 2026-12-08T08:34:38Z MERGED launchpad#3828 (753c783f, [skip ci]): Fixes #3500, Cancel in Set up widget from the picker returns to Add widget; vitest views 392 green, e2e widgets-picker cancel updated, not live
 - 2026-12-08T08:35:48Z MERGED launchpad#3829 (97d6feee, docs): openspec change add-widgets-into-a-container for #3499 (REQ-CONT-010/011, REQ-TABS-006; kit tasks 1-2 first, then launchpad 3-5)
+- 2026-12-08T08:38:12Z PR nextcloud-vue#3272 (task 1 of add-widgets-into-a-container: CnContainerWidget empty state + header Add widget here, emits add-child without payload; tick task 1 with that note once merged) MERGE PLEASE queued
