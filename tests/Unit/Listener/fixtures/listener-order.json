@@ -61,6 +61,9 @@
 		"OCA\\OpenRegister\\Listener\\CaseItemTimerListener",
 		"OCA\\OpenRegister\\Listener\\TaskDueSoonListener"
 	],
+	"OCA\\OpenRegister\\Event\\FolderAccessDeniedEvent": [
+		"OCA\\OpenRegister\\Listener\\FolderAccessDeniedAuditListener"
+	],
 	"OCA\\OpenRegister\\Event\\ObjectCreatedEvent": [
 		"OCA\\OpenRegister\\Listener\\ObjectChangeListener",
 		"OCA\\OpenRegister\\Listener\\AutoTransitionRecordListener",
