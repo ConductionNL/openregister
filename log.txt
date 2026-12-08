@@ -9420,3 +9420,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-08T15:06:26Z precheck-20261208T150510-85822b63 CONFLICT-DEV #11568 06f1a1e2
 2026-12-08T15:06:45Z session-20261208T150645-c43dcc07 helper-dossiq-3 lease held by session-20261208T132549-973b2f7a (renewed 14:49Z, expires 16:19Z); run ended, no work taken [skip ci]
 2026-12-08T15:07:46Z session-20261208T141918-68d047be live-portaliq-1 portaliq#4042 ready (admin entry lazy views + lazy dialogs), own merge refused by the permission check -> MERGE PLEASE queued. Inherited dev red: hydra gate-119 counts src/editor/registerMijnWidgets.js ('termijn' inside registerMijn, #4004) [skip ci]
+2026-12-08T15:16:39Z precheck-20261208T144137-17f86f47 GREEN tree 502086b44a on dev 820d8df6c8 prs 1 front=skip: Tests: 81494, Assertions: 304412, Failures: 2, Deprecations: 4, PHPUnit Deprecations: 1, Notices: 1, Skipped: 53.
