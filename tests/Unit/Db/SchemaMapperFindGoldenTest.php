@@ -308,6 +308,7 @@ class SchemaMapperFindGoldenTest extends TestCase {
 	 * A schema whose composition cannot be resolved does not fail the preload; it is left to find().
 	 *
 	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-reading-many-schemas-by-id-loads-them-in-one-query
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-odata-service-and-metadata-documents-read-the-schemas-in-one-query
 	 *
 	 * @return void
 	 */

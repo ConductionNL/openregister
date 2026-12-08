@@ -28,6 +28,7 @@ use DateTime;
 use Exception;
 use InvalidArgumentException;
 use LogicException;
+use OCA\OpenRegister\Db\Schema\ConfigurationCheck;
 use OCA\OpenRegister\Db\SchemaMapper\AccessDeclarationChecks;
 use OCA\OpenRegister\Db\SchemaMapper\AdvisoryAnnotationChecks;
 use OCA\OpenRegister\Db\SchemaMapper\AuthorizationBlockCheck;
@@ -425,6 +426,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	 * @return Schema|null
 	 *
 	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-reading-many-schemas-by-id-loads-them-in-one-query
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-odata-service-and-metadata-documents-read-the-schemas-in-one-query
 	 */
 	private function resolvedForPreload(Schema $schema): ?Schema {
 		try {
@@ -1904,6 +1906,8 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	 * @psalm-suppress LessSpecificImplementedReturnType - Schema is more specific than Entity
 	 */
 	public function insert(Entity $entity): Entity {
+		$this->settleConfiguration(entity: $entity);
+
 		// A write can change what a composition `$ref` or a scoped lookup loads; read those again.
 		$this->forgetRequestLoads();
 
@@ -2220,6 +2224,26 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	}//end validateAuthorizationDeny()
 
 	/**
+	 * Validate the configuration the schema carries unchecked, before anything else reads it.
+	 *
+	 * The entity only stores what `setConfiguration()` and `hydrate()` are given;
+	 * the check is Core's, so it runs here, first in every write.
+	 *
+	 * @param Entity $entity The schema about to be written.
+	 *
+	 * @throws \Exception When a directly set configuration or an object-source query is refused.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/tasks.md
+	 */
+	private function settleConfiguration(Entity $entity): void {
+		if ($entity instanceof Schema) {
+			(new ConfigurationCheck())->settle(schema: $entity);
+		}
+	}//end settleConfiguration()
+
+	/**
 	 * R07: surface dropped `x-openregister-*` keys via the structured
 	 * logger. Schema::validateConfigurationArray accumulates unknown
 	 * keys on the entity (no DI surface for a logger inside the
@@ -2269,6 +2293,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 		}
 
 		$schema->hydrate(object: $object, validator: $this->validator);
+		$this->settleConfiguration(entity: $schema);
 
 		// Clean the schema object to ensure UUID, slug, and version are set.
 		$this->cleanObject(schema: $schema);
@@ -2306,6 +2331,8 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-a-schema-save-that-changes-nothing-publishes-nothing
 	 */
 	public function update(Entity $entity): Entity {
+		$this->settleConfiguration(entity: $entity);
+
 		// A write can change what a composition `$ref` or a scoped lookup loads; read those again.
 		$this->forgetRequestLoads();
 
@@ -2533,6 +2560,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 		}
 
 		$schema->hydrate(object: $object, validator: $this->validator);
+		$this->settleConfiguration(entity: $schema);
 
 		// Update the schema in the database.
 		$schema = $this->update(entity: $schema);
