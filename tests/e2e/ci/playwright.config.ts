@@ -167,6 +167,12 @@ export default defineConfig({
 		// does not depend on what the server carries. Read-only; the proxy is
 		// stubbed with `page.route()`.
 		'spec-coverage/features-roadmap-missing-state.spec.ts',
+		// Admitted 2026-12-08. The Features panel's order and docsUrl links,
+		// fed by swapping the route's features initial state in the
+		// intercepted HTML, and the route's chrome in Dutch. Its only write is
+		// the admin's own language, put back in `finally`; the proxy is
+		// stubbed with `page.route()`.
+		'spec-coverage/features-roadmap-features-tab.spec.ts',
 		// Admitted 2026-12-07. The data quality (MDM) pages: navigation group,
 		// register/schema selector, KPI cards and histogram, the lowest-quality,
 		// duplicate and master-entity listings with paging, the golden-record
