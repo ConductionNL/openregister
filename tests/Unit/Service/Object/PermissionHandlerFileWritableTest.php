@@ -14,6 +14,7 @@ use OCA\OpenRegister\Exception\ObjectStateWriteException;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
 use OCA\OpenRegister\Service\Object\FileWriteGuard;
 use OCA\OpenRegister\Service\Object\PermissionHandler;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
@@ -67,9 +68,7 @@ final class PermissionHandlerFileWritableTest extends TestCase {
 		return ['archived' => ['archived'], 'frozen' => ['frozen']];
 	}
 
-	/**
-	 * @dataProvider heldStates
-	 */
+	#[DataProvider('heldStates')]
 	public function testAHeldObjectIsRefusedInTheGuardsWords(string $state): void {
 		$expected = (new FileWriteGuard())->refusalFor(object: self::object($state));
 		$this->assertNotNull($expected);
