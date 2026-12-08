@@ -1615,6 +1615,7 @@
         "Open connections sidebar": "Abrir la barra lateral de conexiones",
         "Open folder": "Abrir carpeta",
         "Open in OpenRegister": "Abrir en OpenRegister",
+        "Open in %s.": "Abrir en %s.",
         "Open n8n Editor": "Abrir el editor de n8n",
         "OpenAI Chat Settings": "Ajustes del chat de OpenAI",
         "OpenAI Embedding Configuration": "Configuración de embeddings de OpenAI",

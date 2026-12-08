@@ -1615,6 +1615,7 @@
         "Open connections sidebar": "Άνοιγμα πλαϊνής στήλης συνδέσεων",
         "Open folder": "Άνοιγμα φακέλου",
         "Open in OpenRegister": "Άνοιγμα στο OpenRegister",
+        "Open in %s.": "Άνοιγμα στο %s.",
         "Open n8n Editor": "Άνοιγμα επεξεργαστή n8n",
         "OpenAI Chat Settings": "Ρυθμίσεις συνομιλίας OpenAI",
         "OpenAI Embedding Configuration": "Διαμόρφωση ενσωμάτωσης OpenAI",

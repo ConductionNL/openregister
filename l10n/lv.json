@@ -1615,6 +1615,7 @@
         "Open connections sidebar": "Atvērt savienojumu sānjoslu",
         "Open folder": "Atvērt mapi",
         "Open in OpenRegister": "Atvērt OpenRegister",
+        "Open in %s.": "Atvērt lietotnē %s.",
         "Open n8n Editor": "Atvērt n8n redaktoru",
         "OpenAI Chat Settings": "OpenAI tērzēšanas iestatījumi",
         "OpenAI Embedding Configuration": "OpenAI iegulšanas konfigurācija",

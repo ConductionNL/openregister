@@ -1615,6 +1615,7 @@
         "Open connections sidebar": "Bağlantılar kenar çubuğunu aç",
         "Open folder": "Klasörü aç",
         "Open in OpenRegister": "OpenRegister'da Aç",
+        "Open in %s.": "%s içinde aç.",
         "Open n8n Editor": "n8n Düzenleyiciyi Aç",
         "OpenAI Chat Settings": "OpenAI Sohbet Ayarları",
         "OpenAI Embedding Configuration": "OpenAI Gömülüm Yapılandırması",

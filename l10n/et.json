@@ -1615,6 +1615,7 @@
         "Open connections sidebar": "Ava seoste külgriba",
         "Open folder": "Ava kaust",
         "Open in OpenRegister": "Ava OpenRegisteris",
+        "Open in %s.": "Ava rakenduses %s.",
         "Open n8n Editor": "Ava n8n redaktor",
         "OpenAI Chat Settings": "OpenAI vestluse seaded",
         "OpenAI Embedding Configuration": "OpenAI manustamise konfiguratsioon",

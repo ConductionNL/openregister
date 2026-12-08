@@ -1615,6 +1615,7 @@
         "Open connections sidebar": "Отваряне на страничната лента с връзки",
         "Open folder": "Отваряне на папка",
         "Open in OpenRegister": "Отваряне в OpenRegister",
+        "Open in %s.": "Отваряне в %s.",
         "Open n8n Editor": "Отваряне на редактора на n8n",
         "OpenAI Chat Settings": "Настройки за чат на OpenAI",
         "OpenAI Embedding Configuration": "Конфигурация за вграждания на OpenAI",
