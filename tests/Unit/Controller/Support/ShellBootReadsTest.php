@@ -254,6 +254,8 @@ class ShellBootReadsTest extends TestCase {
 	 * While the page is on, the shipped features manifest is carried (#2412).
 	 *
 	 * @spec openspec/specs/features-roadmap-menu/spec.md#requirement-manifest-consumption-in-the-app
+	 *
+	 * @return void
 	 */
 	public function testAnEnabledRoadmapCarriesTheShippedFeaturesManifest(): void {
 		$this->signIn('pieter', false);
@@ -271,6 +273,8 @@ class ShellBootReadsTest extends TestCase {
 	 * A disabled page carries no features list.
 	 *
 	 * @spec openspec/specs/features-roadmap-menu/spec.md#requirement-manifest-consumption-in-the-app
+	 *
+	 * @return void
 	 */
 	public function testADisabledRoadmapCarriesNoFeatures(): void {
 		$this->signIn('pieter', false);
@@ -286,6 +290,8 @@ class ShellBootReadsTest extends TestCase {
 	 * A missing or malformed manifest is left out, so the tab shows its empty state.
 	 *
 	 * @spec openspec/specs/features-roadmap-menu/spec.md#requirement-manifest-consumption-in-the-app
+	 *
+	 * @return void
 	 */
 	public function testAMissingOrMalformedManifestIsLeftOut(): void {
 		$root = sys_get_temp_dir().'/or-features-'.bin2hex(random_bytes(4));
