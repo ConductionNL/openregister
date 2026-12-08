@@ -30,7 +30,8 @@ use RuntimeException;
 
 /**
  * A tool call that returned no result: the message says why, in words a flow author can act on.
- * A tool that ran and reported an error is not a refusal; its result carries `isError: true`.
+ * The caller returns a tool that ran and reported an error as a result with `isError: true`;
+ * the MCP client step raises this exception for it only when it does not keep going on tool errors.
  *
  * @spec openspec/specs/flow-mcp/spec.md#requirement-a-flow-step-calls-a-tool-on-an-external-mcp-server-req-fmcp-002
  */

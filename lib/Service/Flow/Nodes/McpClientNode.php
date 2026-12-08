@@ -29,7 +29,6 @@ namespace OCA\OpenRegister\Service\Flow\Nodes;
 use OCA\OpenRegister\Kernel\Contracts\McpToolCallerInterface;
 use OCA\OpenRegister\Kernel\Contracts\McpToolCallRefused;
 use OCA\OpenRegister\Service\Flow\FlowCredentialIdentity;
-use OCA\OpenRegister\Service\Flow\FlowItemOptions;
 use OCA\OpenRegister\Service\Flow\FlowItems;
 use OCA\OpenRegister\Service\Flow\FlowNodeCall;
 use OCA\OpenRegister\Service\Flow\FlowRunServiceInterface;
@@ -41,7 +40,6 @@ use OCA\OpenRegister\Service\Flow\IFlowNodeTaxonomy;
 use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\WorkflowEngine\IManager;
-use RuntimeException;
 use UnexpectedValueException;
 
 /**
@@ -219,31 +217,61 @@ class McpClientNode implements ICallFlowNode, IFlowNodeConfigKeys, IFlowNodeConf
 	 * @spec openspec/specs/flow-mcp/spec.md#requirement-a-flow-step-calls-a-tool-on-an-external-mcp-server-req-fmcp-002
 	 */
 	public function validateConfig(array $config): void {
-		$serverUrl = '';
-		if (is_string($config['serverUrl'] ?? null) === true) {
-			$serverUrl = trim($config['serverUrl']);
-		}
-
-		$scheme    = strtolower((string)parse_url($serverUrl, PHP_URL_SCHEME));
-		if (in_array($scheme, ['http', 'https'], true) === false || (string)parse_url($serverUrl, PHP_URL_HOST) === '') {
-			throw new UnexpectedValueException(message: $this->l10n->t('An MCP tool step needs the server\'s address, starting with https://.'));
-		}
+		$this->assertServerUrl(config: $config);
 
 		if (is_string($config['toolName'] ?? null) === false || trim($config['toolName']) === '') {
 			throw new UnexpectedValueException(message: $this->l10n->t('An MCP tool step needs the name of the tool it calls.'));
 		}
 
 		$this->arguments(config: $config);
+		$this->assertOptionalKeys(config: $config);
+	}//end validateConfig()
 
-		if (array_key_exists('credentialId', $config) === true && $config['credentialId'] !== null && is_string($config['credentialId']) === false) {
+	/**
+	 * Refuse a server address that is not an absolute http(s) URL.
+	 *
+	 * @param array<string, mixed> $config The config.
+	 *
+	 * @return void
+	 *
+	 * @throws UnexpectedValueException When the address is not usable.
+	 */
+	private function assertServerUrl(array $config): void {
+		$serverUrl = '';
+		if (is_string($config['serverUrl'] ?? null) === true) {
+			$serverUrl = trim($config['serverUrl']);
+		}
+
+		$scheme = strtolower((string)parse_url($serverUrl, PHP_URL_SCHEME));
+		if (in_array($scheme, ['http', 'https'], true) === false || (string)parse_url($serverUrl, PHP_URL_HOST) === '') {
+			throw new UnexpectedValueException(message: $this->l10n->t('An MCP tool step needs the server\'s address, starting with https://.'));
+		}
+	}//end assertServerUrl()
+
+	/**
+	 * Refuse a credential that is not an id, or a result key that is not a plain field name.
+	 *
+	 * @param array<string, mixed> $config The config.
+	 *
+	 * @return void
+	 *
+	 * @throws UnexpectedValueException When an optional key is malformed.
+	 */
+	private function assertOptionalKeys(array $config): void {
+		$credentialId = ($config['credentialId'] ?? null);
+		if ($credentialId !== null && is_string($credentialId) === false) {
 			throw new UnexpectedValueException(message: $this->l10n->t('The credential of an MCP tool step is named by its id.'));
 		}
 
-		$resultKey = ($config['resultKey'] ?? null);
-		if ($resultKey !== null && $resultKey !== '' && (is_string($resultKey) === false || preg_match('/^[A-Za-z_][A-Za-z0-9_]*$/', $resultKey) !== 1)) {
+		$resultKey = ($config['resultKey'] ?? '');
+		if ($resultKey === '') {
+			return;
+		}
+
+		if (is_string($resultKey) === false || preg_match('/^[A-Za-z_][A-Za-z0-9_]*$/', $resultKey) !== 1) {
 			throw new UnexpectedValueException(message: $this->l10n->t('The result field of an MCP tool step must be a plain field name.'));
 		}
-	}//end validateConfig()
+	}//end assertOptionalKeys()
 
 	/**
 	 * Call the tool once per item and add its answer to the item.
@@ -252,7 +280,7 @@ class McpClientNode implements ICallFlowNode, IFlowNodeConfigKeys, IFlowNodeConf
 	 *
 	 * @return list<array<string, mixed>> One item per item in, carrying the answer.
 	 *
-	 * @throws RuntimeException When the call is refused or the tool reports an error the step does not keep going on.
+	 * @throws McpToolCallRefused When the call is refused or the tool reports an error the step does not keep going on.
 	 *
 	 * @spec openspec/specs/flow-mcp/spec.md#requirement-a-flow-step-calls-a-tool-on-an-external-mcp-server-req-fmcp-002
 	 */
@@ -268,7 +296,7 @@ class McpClientNode implements ICallFlowNode, IFlowNodeConfigKeys, IFlowNodeConf
 			$json  = (array)($item[FlowItems::JSON] ?? []);
 			$out[] = FlowItems::item(
 				json: $this->answered(json: $json, config: $call->config, context: $call->context),
-				options: new FlowItemOptions(fromItemIndex: $index)
+				fromItemIndex: $index
 			);
 		}
 
@@ -284,23 +312,20 @@ class McpClientNode implements ICallFlowNode, IFlowNodeConfigKeys, IFlowNodeConf
 	 *
 	 * @return array<string, mixed> The record with the answer under the result key.
 	 *
-	 * @throws RuntimeException When the call is refused or the tool reports an error the step does not keep going on.
+	 * @throws McpToolCallRefused When the call is refused or the tool reports an error the step does not keep going on.
 	 */
 	private function answered(array $json, array $config, array $context): array {
 		$toolName = trim((string)FlowValueTemplate::render(value: $config['toolName'], json: $json));
 		$args     = FlowValueTemplate::render(value: $this->arguments(config: $config), json: $json);
 
-		try {
-			$result = $this->caller->callTool(
-				serverUrl: trim((string)$config['serverUrl']),
-				toolName: $toolName,
-				arguments: (array)$args,
-				credentialId: $this->credentialId(config: $config),
-				actingUserId: $this->actingUser(context: $context)
-			);
-		} catch (McpToolCallRefused $refused) {
-			throw new RuntimeException(message: $refused->getMessage(), code: 0, previous: $refused);
-		}
+		// A refusal propagates as is: it is a RuntimeException, so the step's onError policy applies.
+		$result = $this->caller->callTool(
+			serverUrl: trim((string)$config['serverUrl']),
+			toolName: $toolName,
+			arguments: (array)$args,
+			credentialId: $this->credentialId(config: $config),
+			actingUserId: $this->actingUser(context: $context)
+		);
 
 		$text = $this->textOf(content: $result['content']);
 		if ($result['isError'] === true && ($config['continueOnToolError'] ?? false) !== true) {
@@ -309,7 +334,7 @@ class McpClientNode implements ICallFlowNode, IFlowNodeConfigKeys, IFlowNodeConf
 				$details = $this->l10n->t('no details given');
 			}
 
-			throw new RuntimeException(
+			throw new McpToolCallRefused(
 				message: $this->l10n->t('The MCP tool %1$s reported an error: %2$s', [$toolName, $details])
 			);
 		}
