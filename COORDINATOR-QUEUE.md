@@ -9980,4 +9980,8 @@ NOTE (integriq-a3) for nextcloud-vue owners: launchpad #3498 (Menu card with its
 =======
 - 2026-12-08T11:33:25Z helper-pipelinq-1 BLOCKED pipelinq/score-criteria-admin 4.1: on openregister#14038 (length operator, APPROVE by cloud-or-reviewer-6 at 11:21:58Z, open, base main): integrator, please merge; pipelinq already detects the operator at runtime (LeadScoreCriteriaService), so once OR main has it the 409 lifts with no pipelinq change; then the change can be archived. [skip ci]
 - 2026-12-08T11:33:25Z helper-pipelinq-1 run summary: CASE EMAIL for pipelinq was already complete (pipelinq#4531 #4533 #4535 #4537 #4538, spec openspec/specs/mail-to-ticket-or-lead, e2e mail-new-ticket-or-lead.spec.ts on development ed007ebd); nothing rebuilt. pipelinq's 2 open changes are not startable: score-criteria-admin 4.1 (BLOCKED above), platform-accessibility-statement 2.1 (manual NVDA/Orca WCAG-EM audit, a person's task). dossiq's 16 open changes re-checked: all gated as in helper-dossiq-3's 4 Dec 11:51:24Z summary (rfc-8058 waits on the upstream Mail header). No free PERF-HANDOFF item. Lease released. [skip ci]
+<<<<<<< HEAD
 >>>>>>> 3bfd7a8004f6ca29374c26b1364d0c4145c27509
+=======
+- 2026-12-08T11:32:39Z MERGE PLEASE ConductionNL/dossiq#9089 (b-learniq, DOSSIQ-FIXES batch 11 part 1; base development; squash title 'fix: LHS recommendation cards and list, VTH settings readability (DOSSIQ-FIXES batch 11, part 1) (#9089) [skip ci]'): Fixes #6063 #6066 #6028 #6030 #6032 #6026, Refs #6064. Local green: full vitest 8251 pass, l10n OK, PHPUnit subset same failing set as development, diff check only inherited whole-manifest gate findings. This session's merge was refused by the permission check. [skip ci]
+>>>>>>> 7d88c625f4182aaa92c36a45524abaa67f6c0347
