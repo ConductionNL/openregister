@@ -37,3 +37,4 @@ PHASE 1 BUILD
 - 2026-12-08T11:38:33Z PR openregister#14052 (dossiq#1361 OR half: numeric schema id on the slug path), MERGE PLEASE; lease xrepo-openregister-slug-search-schema-id-1361 released
 - 2026-12-08T11:39:04Z START OVERFLOW DOSSIQ-FIXES batch 17 part 1 (#5820 pill next to BSN, #5826 organisations column drift), lease dq-issues-17, branches app-lane/or-a3/dq-issues-17-nextcloud-vue + -dossiq
 - 2026-12-08T11:43:11Z PR nextcloud-vue#3305 dq-issues-17 part 1 (dossiq#5820 #5826 fixed in CnDataTable/board CSS; no dossiq change, keeps board 211px), MERGE PLEASE. #5821 (relationship filter, L) left. Lease dq-issues-17 released
+- 2026-12-08T11:43:30Z START OVERFLOW DOSSIQ-FIXES batch 15 nextcloud-vue half (#5335 #5341 #5342 #5345 #5347 personal settings dialog), lease dq-issues-15, branch app-lane/or-a3/dq-issues-15-nextcloud-vue
