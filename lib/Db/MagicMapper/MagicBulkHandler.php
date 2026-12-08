@@ -255,7 +255,7 @@ class MagicBulkHandler {
 				$value = $this->normalizeDateProperty(value: $value, propertyFormat: ($schema->getProperties()[$propertyName]['format'] ?? null));
 
 				// Convert complex values for database storage.
-				$preparedObject[$columnName] = match (true) { is_array($value), is_object($value) => json_encode($value), default => $value };
+				$preparedObject[$columnName] = match (true) { is_array($value), is_object($value) => json_encode($value, JSON_UNESCAPED_UNICODE), default => $value };
 			}//end foreach
 
 			$prepared[] = $preparedObject;
