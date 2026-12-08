@@ -151,6 +151,20 @@ interface DuplicateDetectionServiceInterface {
 	public function effectiveRules($register, $schema): array;
 
 	/**
+	 * The register and schema slugs dismissals are kept under, whichever
+	 * reference (id, uuid or slug) the caller used, so a pair dismissed by slug
+	 * is hidden from a list read by id and the other way round.
+	 *
+	 * @param mixed $register Register reference.
+	 * @param mixed $schema   Schema reference.
+	 *
+	 * @return array{0: string, 1: string} The register slug and the schema slug.
+	 *
+	 * @spec openspec/specs/duplicate-detection/spec.md#requirement-a-reviewed-pair-is-recorded-as-not-a-duplicate-and-stops-being-offered-req-dmd-003
+	 */
+	public function dismissalScope(mixed $register, mixed $schema): array;
+
+	/**
 	 * Group files whose text is near-identical, by their stored MinHash signatures.
 	 *
 	 * @param list<int>  $fileIds   The files, already limited to those the caller may read.
