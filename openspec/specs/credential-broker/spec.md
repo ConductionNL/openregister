@@ -1053,3 +1053,36 @@ rules as `resolveInjectable()` (#4009).
 - **WHEN** an allowed app resolves its fields
 - **THEN** it receives one field, `key`, with `secret: true`
 - @e2e exclude {unit-level contract; covered by CredentialBrokerServiceTest}
+
+### Requirement: A GitHub App credential resolves to a short-lived installation token
+
+A catalogue entry of kind `github-app-installation` (provider `github-app`,
+inject-only) SHALL store a JSON document holding a GitHub App's `appId`,
+numeric `installationId`, PEM `privateKey`, a non-empty `repositories` list of
+repository names and a non-empty `permissions` map of name to `read` or
+`write`. `resolveInjectable()` and `resolveInjectableFields()` SHALL NEVER
+return that document. Behind the same access and allowed-app guards, the
+broker SHALL sign an RS256 JWT with the private key (`iss` = `appId`, lifetime
+under ten minutes), exchange it at
+`POST https://api.github.com/app/installations/{installationId}/access_tokens`
+and return only the installation token. Every mint SHALL send `repositories`
+and `permissions` explicitly, because GitHub answers a mint without them with
+the installation's full grant. A document without either, with a malformed
+entry, or asking for the `workflows` permission SHALL be refused (fail
+closed). A minted token MAY be cached until five minutes before its expiry;
+a failed mint SHALL raise an upstream error and return nothing (#2281).
+
+#### Scenario: an allowed app gets a narrowed installation token
+
+- **GIVEN** a `github-app` credential with repositories `["hydra"]` and permissions `{"contents": "write"}`
+- **WHEN** an allowed app resolves it through `resolveInjectable()`
+- **THEN** the broker posts a signed App JWT to the installation's access_tokens endpoint with exactly those repositories and permissions
+- **AND** the app receives the installation token, never the private key
+- @e2e exclude {needs a registered GitHub App; covered by GitHubAppInstallationTokensTest}
+
+#### Scenario: a document that would mint the full installation grant is refused
+
+- **GIVEN** a `github-app` credential whose document has no `repositories`, no `permissions`, or a `workflows` permission
+- **WHEN** an allowed app resolves it
+- **THEN** the broker refuses without calling GitHub
+- @e2e exclude {unit-level contract; covered by GitHubAppInstallationTokensTest}

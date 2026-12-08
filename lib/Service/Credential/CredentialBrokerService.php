@@ -160,6 +160,11 @@ class CredentialBrokerService {
 	private const KIND_OUTSIDE_VAULT = OutsideCustody::KIND;
 
 	/**
+	 * Credential kind: a GitHub App key that resolves to a one-hour installation token (openregister#2281).
+	 */
+	private const KIND_GITHUB_APP = GitHubAppInstallationTokens::KIND;
+
+	/**
 	 * True only inside {@see requestForBackgroundUser()}: the guards then see no session.
 	 *
 	 * @var boolean
@@ -593,8 +598,7 @@ class CredentialBrokerService {
 
 		$this->assertAppAllowed(data: $data, appId: $request->appId, credentialId: $request->credentialId);
 
-		$store = $this->sources->credentialStore;
-		if ($store instanceof CredentialFieldReader === false || OutsideCustody::isOutside(data: $data) === true) {
+		if ($this->answersOneField(data: $data, credentialId: $request->credentialId) === true) {
 			$secret = $this->injectableSecret(data: $data, credentialId: $request->credentialId);
 			if ($secret === null) {
 				return null;
@@ -614,6 +618,9 @@ class CredentialBrokerService {
 			return null;
 		}
 
+		// answersOneField() answered false, so the store reads fields.
+		$store = $this->sources->credentialStore;
+		assert($store instanceof CredentialFieldReader);
 		$fields = $store->getFields($request->credentialId, $this->scopeOf(data: $data));
 		if ($fields === null || $fields === []) {
 			$this->deny(reason: 'no secret stored for inject-only credential', credentialId: $request->credentialId);
@@ -621,6 +628,24 @@ class CredentialBrokerService {
 
 		return $fields;
 	}//end resolveInjectableFields()
+
+	/**
+	 * Whether a credential answers the single `key` field: a single-value store, an outside
+	 * credential, or a GitHub App credential (which answers its minted token, never the key document).
+	 *
+	 * @param array<string, mixed> $data         The admitted credential's data.
+	 * @param string               $credentialId The credential uuid.
+	 *
+	 * @return bool
+	 */
+	private function answersOneField(array $data, string $credentialId): bool {
+		if ($this->sources->credentialStore instanceof CredentialFieldReader === false || OutsideCustody::isOutside(data: $data) === true) {
+			return true;
+		}
+
+		$provider = $this->resolveProvider(data: $data, credentialId: $credentialId);
+		return $this->kindOf(provider: $provider) === self::KIND_GITHUB_APP;
+	}//end answersOneField()
 
 	/**
 	 * The stored secret of an admitted credential, or null when its provider keeps it inside OpenRegister.
@@ -664,17 +689,44 @@ class CredentialBrokerService {
 
 		// Both guards ran in resolveInjectableFor() before this point, so an app
 		// they refuse never makes the broker contact an outside vault.
+		$secret = $this->storedSecret(data: $data, credentialId: $credentialId);
+		if ($secret === null) {
+			$this->deny(reason: 'no secret stored for inject-only credential', credentialId: $credentialId);
+		}
+
+		// The stored App key document stays in custody; the caller gets a one-hour installation token.
+		if ($this->kindOf(provider: $provider) === self::KIND_GITHUB_APP) {
+			$minter = $this->outbound->githubAppTokens;
+			if ($minter === null) {
+				$this->deny(reason: 'GitHub App token minting is unavailable', credentialId: $credentialId);
+			}
+
+			return $minter->tokenFor(document: (string)$secret, credentialId: $credentialId);
+		}
+
+		return (string)$secret;
+	}//end injectableSecret()
+
+	/**
+	 * The secret as held: read from the outside vault for an outside credential, else from the custody leaf.
+	 *
+	 * @param array<string, mixed> $data         The admitted credential's data.
+	 * @param string               $credentialId The credential uuid.
+	 *
+	 * @return string|null The secret, or null when nothing is stored.
+	 */
+	private function storedSecret(array $data, string $credentialId): ?string {
 		if (OutsideCustody::isOutside(data: $data) === true) {
 			return $this->outsideSecret(data: $data, credentialId: $credentialId);
 		}
 
 		$secret = $this->sources->credentialStore->get($credentialId, $this->scopeOf(data: $data));
 		if ($secret === null) {
-			$this->deny(reason: 'no secret stored for inject-only credential', credentialId: $credentialId);
+			return null;
 		}
 
 		return (string)$secret;
-	}//end injectableSecret()
+	}//end storedSecret()
 
 	/**
 	 * The secret of an admitted outside credential, read from its vault now.
@@ -1678,6 +1730,10 @@ class CredentialBrokerService {
 
 		if ($kind === self::KIND_OUTSIDE_VAULT) {
 			return self::KIND_OUTSIDE_VAULT;
+		}
+
+		if ($kind === self::KIND_GITHUB_APP) {
+			return self::KIND_GITHUB_APP;
 		}
 
 		return self::KIND_SECRET;
