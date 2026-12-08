@@ -62,6 +62,7 @@ use OCA\OpenRegister\Service\Integration\Providers\MessageIdMinter;
 use OCA\OpenRegister\Service\Integration\Providers\OutboundMessage;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
+use OCP\AppFramework\Http\Attribute\UserRateLimit;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 
@@ -109,6 +110,7 @@ class MessageDispatchController extends Controller {
 	 * @spec openspec/specs/integration-message-dispatch/spec.md
 	 */
 	#[NoAdminRequired]
+	#[UserRateLimit(limit: 30, period: 60)]
 	public function smsSend(): JSONResponse {
 		return $this->relaySend(allowedKinds: ['cmcom-sms', 'messagebird-sms', 'twilio-sms'], channel: 'sms');
 	}//end smsSend()
@@ -133,6 +135,7 @@ class MessageDispatchController extends Controller {
 	 * @spec openspec/specs/integration-message-dispatch/spec.md
 	 */
 	#[NoAdminRequired]
+	#[UserRateLimit(limit: 30, period: 60)]
 	public function whatsappSend(): JSONResponse {
 		return $this->relaySend(allowedKinds: ['whatsapp-cloud-api', 'whatsapp-bsp'], channel: 'whatsapp');
 	}//end whatsappSend()
@@ -163,6 +166,7 @@ class MessageDispatchController extends Controller {
 	 * @spec openspec/specs/integration-message-dispatch/spec.md#requirement-e-mail-is-a-channel-of-the-dispatch-leaf
 	 */
 	#[NoAdminRequired]
+	#[UserRateLimit(limit: 30, period: 60)]
 	public function emailSend(): JSONResponse {
 		$composed = $this->composedEmail();
 		if ($composed instanceof JSONResponse) {
