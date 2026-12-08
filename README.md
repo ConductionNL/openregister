@@ -17,6 +17,8 @@
 
 ---
 
+Mirror: https://codeberg.org/Conduction/openregister (read-only; work and issues on GitHub)
+
 OpenRegister provides a way to quickly build and deploy standardized data registers in Nextcloud. Define your data models with JSON Schema, store objects in high-performance registers, and expose them through REST APIs that follow NLGov API Design Rules and Common Ground principles.
 
 It is the shared data backbone for apps like [OpenCatalogi](https://github.com/ConductionNL/opencatalogi), [Procest](https://github.com/ConductionNL/procest), [Pipelinq](https://github.com/ConductionNL/pipelinq), and [Software Catalogus](https://github.com/ConductionNL/softwarecatalog).
