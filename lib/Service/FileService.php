@@ -775,6 +775,19 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 	}//end getObjectFolder()
 
 	/**
+	 * A file or folder node by its id, through the current user's folder first and the root folder after.
+	 *
+	 * @param int $nodeId The node id.
+	 *
+	 * @return Node|null The node, or null when it is not found.
+	 *
+	 * @spec openspec/specs/file-actions/spec.md
+	 */
+	public function getNodeById(int $nodeId): ?Node {
+		return $this->folderManagementHandler->getNodeById(nodeId: $nodeId);
+	}//end getNodeById()
+
+	/**
 	 * Re-validate the access check on an existing object's bound folder.
 	 *
 	 * Used by `ObjectService::ensureObjectFolder` to close the
