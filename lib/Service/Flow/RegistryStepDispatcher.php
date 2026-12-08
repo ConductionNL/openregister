@@ -118,6 +118,12 @@ class RegistryStepDispatcher implements FlowStepDispatcher {
 		// else's answer instead of suspending with a question of its own.
 		$this->scopeSignal(context: $context, scoped: $scoped);
 
+		// The step's onError policy lives on the step, one level above
+		// `config`, so a node never saw it. A node that can isolate failures
+		// per item (object-write, Integriq's contract and file steps) reads it
+		// here: under `continue` one failing item no longer fails the step.
+		$context['stepOnError'] = ($call->step['onError'] ?? null);
+
 		$startedAt = hrtime(true);
 		$out       = $this->executeScoped(node: $node, call: $call->withContext(context: $context));
 		$tookMs    = (int)round((hrtime(true) - $startedAt) / 1_000_000);
