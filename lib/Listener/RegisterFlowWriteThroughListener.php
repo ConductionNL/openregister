@@ -39,22 +39,22 @@ use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
+use OCA\OpenRegister\Kernel\Contracts\RegisterFlowWriteThroughInterface;
 use OCA\OpenRegister\Repair\MigrateRegisterFlowsToTable;
 use OCP\EventDispatcher\Event;
-use OCP\EventDispatcher\IEventListener;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
  * Write-through from the `flows` register to `openregister_flows`.
  *
- * @template-implements IEventListener<Event>
+ * @template-implements RegisterFlowWriteThroughInterface<Event>
  *
  * @spec openspec/specs/register-descriptor-admin/spec.md#requirement-a-flow-authored-in-the-flows-register-reaches-the-flow-table-when-it-is-written-req-rda-013
  *
- * @psalm-suppress UnusedClass Registered in ListenerRegistrar.
+ * @psalm-suppress UnusedClass Bound to RegisterFlowWriteThroughInterface in PlatformListenerBindings.
  */
-class RegisterFlowWriteThroughListener implements IEventListener {
+class RegisterFlowWriteThroughListener implements RegisterFlowWriteThroughInterface {
 	/**
 	 * Constructor.
 	 *
