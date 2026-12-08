@@ -35,6 +35,15 @@ use OCA\OpenRegister\Db\RegisterSchema;
 interface ObjectArchivalMetadataInterface {
 
 	/**
+	 * The archival status an object has before anything else set one.
+	 *
+	 * A literal equal to the archival metadata service's own "actief" status, so
+	 * the save path can name the default status without naming that service. A
+	 * unit test asserts the two stay equal.
+	 */
+	public const STATUS_ACTIVE = 'actief';
+
+	/**
 	 * Whether the register keeps archival metadata on its objects.
 	 *
 	 * @param Register $register The register the object is written to.
