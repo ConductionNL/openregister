@@ -1149,3 +1149,8 @@ Fix: resolve each conflict to main's side (git checkout --theirs), then diff vs 
 - Cause: main changed that test after the branch started (its union of ContractBindings + Core/Compliance/Processes maps), so the PR's own sweep of binding tests missed it.
 - Fix: add <Area>Wiring::BINDINGS (or the area's *ServiceBindings) to all three unions in that test plus its import; run every test grepping ContractBindings::BINDINGS.
 - Test env trap: never symlink vendor/ into a git worktree; composer's classmap then autoloads the other checkout's lib/ and the PR's new methods look undefined. Run composer-cloud.sh per worktree.
+
+## EntityInterfacesTest red on Register after adding Register::listsSchema (or-fix-8)
+- Symptom: EntityInterfacesTest::testEveryExplicitPublicMethodIsOnTheInterface with data set "Register" fails on the merge with main.
+- Cause: the X31/X21 PRs (#13938, #13948, #13950) add Register::listsSchema() to the class only.
+- Fix: cherry-pick -n 8b77886e (adds listsSchema to lib/Kernel/Contracts/RegisterInterface.php); identical commit in every such PR so they merge in any order.
