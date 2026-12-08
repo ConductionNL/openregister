@@ -22,3 +22,5 @@ PHASE 1 BUILD
 - 2026-12-08T10:24:05Z PR openregister#14040 archive organisation-public-read (on top of #14037); MERGE PLEASE
 - 2026-12-08T10:27:19Z OVERFLOW nextcloud-vue NCVUE-FIXES batch 7 part 1: PR nextcloud-vue#3281 (#551, #609) MERGE PLEASE; #703 #598 #1112 #330 left, lease released
 - 2026-12-08T10:27:19Z run end: open MERGE PLEASE: openregister#14002 (main merged in, 8913d862), #14037, #14040 (archive organisation-public-read, after #14037); nextcloud-vue#3281. Remaining openregister CLOUD rows for this lane: none startable (rbac-default-authenticated is #13931 on the integrator path; object-level-sharing 8.3 flows/8.5 DECISION queued; the rest LOCALHOST/RUBEN/EXTERNAL). NEXT run: OVERFLOW issue batches. Leases released.
+PHASE 1 BUILD
+- 2026-12-08T11:15:09Z START openregister#9616 MariaDB/MySQL array, tmlo and related-row filters (dossiq-a3 NOTE 11:14:08Z; dossiq#5827 waits on it) branch app-lane/or-a3/mariadb-filters-9616 (lease xrepo-openregister-mariadb-filters-9616)
