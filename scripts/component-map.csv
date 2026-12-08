@@ -5563,3 +5563,5 @@ Service/Rbac/RemoteGrantObjectReader.php,,Service,,,,,Core
 Service/Rbac/RemoteSharedObjects.php,,Service,,,,,Core
 Event/FolderAccessDeniedEvent.php,,Event,,,,,Kernel
 Listener/FolderAccessDeniedAuditListener.php,,Listener,,,,,Compliance
+Command/CredentialSharesToGrantsCommand.php,,Command,,,,,Core
+Service/Sharing/CredentialShareGrantMigration.php,,Service,,,,,Core
