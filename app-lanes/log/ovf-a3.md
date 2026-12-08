@@ -33,3 +33,4 @@
 - 2026-12-08T11:57:07Z PR OVERFLOW dossiq#9095 DOSSIQ-FIXES batch 13 part 1 (Fixes #5315 #5310 #5320 #5318), MERGE PLEASE queued. Left open: #5313 (conflicts with Ruben's 23 Oct manifest decision, table stays under More views), #5306 #5303 #5393 (need nextcloud-vue quick-filter visibleWhen / nav match / lens-over-default window), #5301 (seed + repair decision), #5302 #5321 #5322 #5308 (M/L). Lease dq-issues-13 released; batch 13 rest FREE. [skip ci]
 - 2026-12-08T11:57:24Z OVERFLOW run end (run 5): dossiq#9095 open (MERGE PLEASE). No leases held. [skip ci]
 - 2026-12-08T11:59:22Z MERGED nextcloud-vue#3295 (batch 8: #3250 #1132) by the coordinator 11:59Z. [skip ci]
+- 2026-12-08T12:00:09Z MERGED nextcloud-vue#3310 (batch 8 part 2: #1303 locale + Save interaction) by the coordinator 12:00Z. [skip ci]
