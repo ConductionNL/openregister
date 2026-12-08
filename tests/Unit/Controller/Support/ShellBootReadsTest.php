@@ -250,6 +250,63 @@ class ShellBootReadsTest extends TestCase {
 		$this->assertArrayHasKey('walkthrough_preferences', $this->provided);
 	}
 
+	/**
+	 * While the page is on, the shipped features manifest is carried (#2412).
+	 *
+	 * @spec openspec/specs/features-roadmap-menu/spec.md#requirement-manifest-consumption-in-the-app
+	 *
+	 * @return void
+	 */
+	public function testAnEnabledRoadmapCarriesTheShippedFeaturesManifest(): void {
+		$this->signIn('pieter', false);
+		$this->storedPreferences([]);
+		$this->roadmapFlag('1');
+
+		$this->reads()->provide();
+
+		$shipped = json_decode((string) file_get_contents(dirname(__DIR__, 4).'/'.ShellBootReads::FEATURES_MANIFEST), true);
+		$this->assertNotSame([], $shipped);
+		$this->assertSame($shipped, $this->provided['features_roadmap_features']);
+	}
+
+	/**
+	 * A disabled page carries no features list.
+	 *
+	 * @spec openspec/specs/features-roadmap-menu/spec.md#requirement-manifest-consumption-in-the-app
+	 *
+	 * @return void
+	 */
+	public function testADisabledRoadmapCarriesNoFeatures(): void {
+		$this->signIn('pieter', false);
+		$this->storedPreferences([]);
+		$this->roadmapFlag('0');
+
+		$this->reads()->provide();
+
+		$this->assertArrayNotHasKey('features_roadmap_features', $this->provided);
+	}
+
+	/**
+	 * A missing or malformed manifest is left out, so the tab shows its empty state.
+	 *
+	 * @spec openspec/specs/features-roadmap-menu/spec.md#requirement-manifest-consumption-in-the-app
+	 *
+	 * @return void
+	 */
+	public function testAMissingOrMalformedManifestIsLeftOut(): void {
+		$root = sys_get_temp_dir().'/or-features-'.bin2hex(random_bytes(4));
+		mkdir($root.'/docs', 0777, true);
+
+		$this->reads()->provideFeaturesManifest($root);
+		file_put_contents($root.'/'.ShellBootReads::FEATURES_MANIFEST, '{"not": "a list"}');
+		$this->reads()->provideFeaturesManifest($root);
+		unlink($root.'/'.ShellBootReads::FEATURES_MANIFEST);
+		rmdir($root.'/docs');
+		rmdir($root);
+
+		$this->assertArrayNotHasKey('features_roadmap_features', $this->provided);
+	}
+
 	public function testAGuestPageDoesNotReadTheRoadmapFlag(): void {
 		$this->userSession->method('getUser')->willReturn(null);
 		$this->config->expects($this->never())->method('getAppValue');
