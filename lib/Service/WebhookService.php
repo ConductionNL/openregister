@@ -50,8 +50,6 @@ use OCP\BackgroundJob\IJobList;
 use OCP\EventDispatcher\Event;
 use OCP\IRequest;
 use OCA\OpenRegister\Notifications\Service\Webhook\CloudEventAttributes;
-use Psr\Http\Message\RequestInterface;
-use Psr\Http\Message\ResponseInterface;
 use Psr\Log\LoggerInterface;
 use DateTime;
 use RuntimeException;
@@ -141,9 +139,8 @@ class WebhookService {
 	 * Initialize HTTP client with default configuration
 	 *
 	 * Creates a GuzzleHttp\Client instance with secure defaults for webhook delivery.
-	 * Enforces TLS verification, blocks SSRF-prone redirects, and refuses to follow
-	 * redirects to internal/loopback/link-local IP ranges (the same allowlist used
-	 * by ConfigurationController::fetchConfigFromUrl).
+	 * Enforces TLS verification and follows no redirect (see connectionOptions()
+	 * for the one per-hook exception).
 	 *
 	 * @return void
 	 *
@@ -151,33 +148,16 @@ class WebhookService {
 	 */
 	private function initializeHttpClient(): void {
 		// Prepare Guzzle client configuration with TLS verification ON.
-		// Redirects are followed but every Location must pass the same
-		// SSRF guard that gates the initial URL — see assertSafeWebhookUri()
-		// and the on_redirect callback below.
 		// http_errors stays off because we handle 4xx/5xx manually downstream.
 		$clientConfig = [
 			'timeout' => 30,
 			'connect_timeout' => 10,
 			'verify' => true,
 			'http_errors' => false,
-			'allow_redirects' => [
-				'max' => 5,
-				'strict' => true,
-				'referer' => false,
-				'protocols' => ['http', 'https'],
-				'track_redirects' => true,
-				'on_redirect' => function (
-					RequestInterface $request,
-					ResponseInterface $response,
-					\Psr\Http\Message\UriInterface $uri,
-				): void {
-					// Re-validate every redirect target through the same SSRF
-					// allowlist used for the initial URL. Throwing here aborts
-					// the redirect chain and propagates a RequestException to
-					// deliverWebhook(), which logs it as a delivery failure.
-					$this->assertSafeWebhookUri(uri: (string)$uri);
-				},
-			],
+			// Redirects are not followed by default: a redirect to a second host
+			// would be resolved again by curl, past the address pin. sendRequest()
+			// follows them only for a hook opted into private targets.
+			'allow_redirects' => false,
 		];
 
 		$this->client = new GuzzleClient($clientConfig);
@@ -215,7 +195,7 @@ class WebhookService {
 	 * @param string $uri Full request URI to validate.
 	 * @param boolean $allowPrivate When true, skip the private/loopback IP-range checks.
 	 *
-	 * @return void
+	 * @return list<string> The checked addresses the host resolved to; empty when $allowPrivate skipped the check.
 	 *
 	 * @throws \RuntimeException When the URI is blocked.
 	 *
@@ -225,8 +205,8 @@ class WebhookService {
 	 * allowPrivateTargets opt-in; a boolean toggle is the clearest API for a
 	 * binary "bypass the IP-range checks" decision threaded from the caller.
 	 */
-	private function assertSafeWebhookUri(string $uri, bool $allowPrivate = false): void {
-		$this->urlGuard()->assertSafe(uri: $uri, allowPrivate: $allowPrivate);
+	private function assertSafeWebhookUri(string $uri, bool $allowPrivate = false): array {
+		return $this->urlGuard()->checkedAddresses(uri: $uri, allowPrivate: $allowPrivate);
 	}//end assertSafeWebhookUri()
 
 	/**
@@ -1111,17 +1091,17 @@ class WebhookService {
 			$allowPrivate = false;
 		}
 
-		// SSRF guard: validate the webhook target before issuing the request.
-		// Redirects are re-validated by the per-request on_redirect callback set
-		// in $options below, which honours the same per-hook flag.
-		$this->assertSafeWebhookUri(uri: $webhook->getUrl(), allowPrivate: $allowPrivate);
+		// SSRF guard: validate the webhook target before issuing the request,
+		// keeping the addresses it was checked at so the connection is pinned to them.
+		$checkedAddresses = $this->assertSafeWebhookUri(uri: $webhook->getUrl(), allowPrivate: $allowPrivate);
 
 		$request = new WebhookRequestOptions(webhook: $webhook, timeoutCapSeconds: $delivery->timeoutCapSeconds);
 		$options = ['headers' => $request->headers(payload: $payload)] + $request->timeouts();
-		$options['allow_redirects'] = $request->redirects(
-			assertSafe: function (string $uri) use ($allowPrivate): void {
-				$this->assertSafeWebhookUri(uri: $uri, allowPrivate: $allowPrivate);
-			}
+		$options += $this->connectionOptions(
+			request: $request,
+			url: $webhook->getUrl(),
+			checkedAddresses: $checkedAddresses,
+			allowPrivate: $allowPrivate
 		);
 
 		// For GET requests, use query parameters; for others, send JSON body.
@@ -1145,6 +1125,51 @@ class WebhookService {
 			'body' => $this->capResponseBody(body: (string)$response->getBody()),
 		];
 	}//end sendRequest()
+
+	/**
+	 * The redirect policy and address pin of one delivery.
+	 *
+	 * The client resolves the host again when it connects, so the connection is
+	 * pinned to the addresses the guard checked (an IP-literal host needs no pin;
+	 * without the curl handler the option is ignored). A redirect would reach a
+	 * second host resolved again past that pin, so it is not followed: the 3xx is
+	 * a failed delivery. Only a hook an administrator opted into private targets
+	 * follows redirects (notificatie-engine spec); it is neither range-checked nor
+	 * pinned anyway.
+	 *
+	 * @param WebhookRequestOptions $request          The request options of this delivery.
+	 * @param string                $url              The delivery URL.
+	 * @param list<string>          $checkedAddresses The addresses the guard checked.
+	 * @param bool                  $allowPrivate     The hook's effective allowPrivateTargets opt-in.
+	 *
+	 * @return array<string, mixed> The `allow_redirects` and, when pinned, `curl` options.
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The flag is the per-hook allowPrivateTargets opt-in.
+	 */
+	private function connectionOptions(
+		WebhookRequestOptions $request,
+		string $url,
+		array $checkedAddresses,
+		bool $allowPrivate
+	): array {
+		$options = ['allow_redirects' => false];
+		if ($allowPrivate === true) {
+			$options['allow_redirects'] = $request->redirects(
+				assertSafe: function (string $uri) use ($allowPrivate): void {
+					$this->assertSafeWebhookUri(uri: $uri, allowPrivate: $allowPrivate);
+				}
+			);
+		}
+
+		$resolve = $this->urlGuard()->pinnedResolve(uri: $url, addresses: $checkedAddresses);
+		if ($resolve !== [] && defined('CURLOPT_RESOLVE') === true) {
+			$options['curl'] = [CURLOPT_RESOLVE => $resolve];
+		}
+
+		return $options;
+	}//end connectionOptions()
 
 	/**
 	 * Intercept request and send to webhooks
