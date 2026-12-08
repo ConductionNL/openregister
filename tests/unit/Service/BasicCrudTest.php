@@ -92,6 +92,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\GrantQuery;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Db\Schema\SchemaGrantEvaluator;
 use OCA\OpenRegister\Db\SoftDeletion;
 use PHPUnit\Framework\TestCase;
 
@@ -409,12 +410,12 @@ class BasicCrudTest extends TestCase {
 		]);
 
 		// Test basic permission checks.
-		$this->assertTrue($schema->hasPermission($this->grantQuery('editors', 'create')));
-		$this->assertTrue($schema->hasPermission($this->grantQuery('viewers', 'read')));
-		$this->assertTrue($schema->hasPermission($this->grantQuery('editors', 'update')));
-		$this->assertTrue($schema->hasPermission($this->grantQuery('managers', 'delete')));
-		$this->assertFalse($schema->hasPermission($this->grantQuery('viewers', 'create')));
-		$this->assertFalse($schema->hasPermission($this->grantQuery('viewers', 'delete')));
+		$this->assertTrue((new SchemaGrantEvaluator())->allows(authorization: $schema->getAuthorization(), query: $this->grantQuery('editors', 'create')));
+		$this->assertTrue((new SchemaGrantEvaluator())->allows(authorization: $schema->getAuthorization(), query: $this->grantQuery('viewers', 'read')));
+		$this->assertTrue((new SchemaGrantEvaluator())->allows(authorization: $schema->getAuthorization(), query: $this->grantQuery('editors', 'update')));
+		$this->assertTrue((new SchemaGrantEvaluator())->allows(authorization: $schema->getAuthorization(), query: $this->grantQuery('managers', 'delete')));
+		$this->assertFalse((new SchemaGrantEvaluator())->allows(authorization: $schema->getAuthorization(), query: $this->grantQuery('viewers', 'create')));
+		$this->assertFalse((new SchemaGrantEvaluator())->allows(authorization: $schema->getAuthorization(), query: $this->grantQuery('viewers', 'delete')));
 	}
 
 	/**
@@ -430,14 +431,14 @@ class BasicCrudTest extends TestCase {
 		]);
 
 		// Admin should have access to everything.
-		$this->assertTrue($schema->hasPermission($this->grantQuery('admin', 'create')));
-		$this->assertTrue($schema->hasPermission($this->grantQuery('admin', 'read')));
-		$this->assertTrue($schema->hasPermission($this->grantQuery('admin', 'update')));
-		$this->assertTrue($schema->hasPermission($this->grantQuery('admin', 'delete')));
+		$this->assertTrue((new SchemaGrantEvaluator())->allows(authorization: $schema->getAuthorization(), query: $this->grantQuery('admin', 'create')));
+		$this->assertTrue((new SchemaGrantEvaluator())->allows(authorization: $schema->getAuthorization(), query: $this->grantQuery('admin', 'read')));
+		$this->assertTrue((new SchemaGrantEvaluator())->allows(authorization: $schema->getAuthorization(), query: $this->grantQuery('admin', 'update')));
+		$this->assertTrue((new SchemaGrantEvaluator())->allows(authorization: $schema->getAuthorization(), query: $this->grantQuery('admin', 'delete')));
 
 		// Test admin through userGroup parameter.
-		$this->assertTrue($schema->hasPermission($this->grantQuery('anygroup', 'create', 'admin-user', 'admin')));
-		$this->assertTrue($schema->hasPermission($this->grantQuery('anygroup', 'delete', 'admin-user', 'admin')));
+		$this->assertTrue((new SchemaGrantEvaluator())->allows(authorization: $schema->getAuthorization(), query: $this->grantQuery('anygroup', 'create', 'admin-user', 'admin')));
+		$this->assertTrue((new SchemaGrantEvaluator())->allows(authorization: $schema->getAuthorization(), query: $this->grantQuery('anygroup', 'delete', 'admin-user', 'admin')));
 	}
 
 	/**
@@ -453,13 +454,13 @@ class BasicCrudTest extends TestCase {
 		]);
 
 		// Object owner should have access to their own objects.
-		$this->assertTrue($schema->hasPermission($this->grantQuery('staff', 'read', 'user123', null, 'user123')));
-		$this->assertTrue($schema->hasPermission($this->grantQuery('staff', 'update', 'user123', null, 'user123')));
-		$this->assertTrue($schema->hasPermission($this->grantQuery('staff', 'delete', 'user123', null, 'user123')));
+		$this->assertTrue((new SchemaGrantEvaluator())->allows(authorization: $schema->getAuthorization(), query: $this->grantQuery('staff', 'read', 'user123', null, 'user123')));
+		$this->assertTrue((new SchemaGrantEvaluator())->allows(authorization: $schema->getAuthorization(), query: $this->grantQuery('staff', 'update', 'user123', null, 'user123')));
+		$this->assertTrue((new SchemaGrantEvaluator())->allows(authorization: $schema->getAuthorization(), query: $this->grantQuery('staff', 'delete', 'user123', null, 'user123')));
 
 		// But not to other users' objects.
-		$this->assertFalse($schema->hasPermission($this->grantQuery('staff', 'read', 'user123', null, 'user456')));
-		$this->assertFalse($schema->hasPermission($this->grantQuery('staff', 'update', 'user123', null, 'user456')));
+		$this->assertFalse((new SchemaGrantEvaluator())->allows(authorization: $schema->getAuthorization(), query: $this->grantQuery('staff', 'read', 'user123', null, 'user456')));
+		$this->assertFalse((new SchemaGrantEvaluator())->allows(authorization: $schema->getAuthorization(), query: $this->grantQuery('staff', 'update', 'user123', null, 'user456')));
 	}
 
 	// =================== DATA INTEGRITY TESTS ===================.
@@ -579,17 +580,17 @@ class BasicCrudTest extends TestCase {
 		$this->assertEquals('integration-user', $object->getOwner());
 
 		// 5. Test RBAC permissions.
-		$this->assertTrue($schema->hasPermission($this->grantQuery('contributors', 'create')));
-		$this->assertTrue($schema->hasPermission($this->grantQuery('public', 'read')));
-		$this->assertTrue($schema->hasPermission($this->grantQuery('editors', 'delete')));
-		$this->assertFalse($schema->hasPermission($this->grantQuery('public', 'create')));
+		$this->assertTrue((new SchemaGrantEvaluator())->allows(authorization: $schema->getAuthorization(), query: $this->grantQuery('contributors', 'create')));
+		$this->assertTrue((new SchemaGrantEvaluator())->allows(authorization: $schema->getAuthorization(), query: $this->grantQuery('public', 'read')));
+		$this->assertTrue((new SchemaGrantEvaluator())->allows(authorization: $schema->getAuthorization(), query: $this->grantQuery('editors', 'delete')));
+		$this->assertFalse((new SchemaGrantEvaluator())->allows(authorization: $schema->getAuthorization(), query: $this->grantQuery('public', 'create')));
 
 		// 6. Test object owner can access regardless of group restrictions.
-		$this->assertTrue($schema->hasPermission($this->grantQuery('random-group', 'delete', 'integration-user', null, 'integration-user')));
+		$this->assertTrue((new SchemaGrantEvaluator())->allows(authorization: $schema->getAuthorization(), query: $this->grantQuery('random-group', 'delete', 'integration-user', null, 'integration-user')));
 	}
 
 	/**
-	 * The GrantQuery Schema::hasPermission() takes, built from the group, action, actor and object fields.
+	 * The GrantQuery SchemaGrantEvaluator::allows() takes, built from the group, action, actor and object fields.
 	 *
 	 * @return GrantQuery
 	 */
