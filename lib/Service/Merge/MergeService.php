@@ -38,6 +38,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Merge;
 
+use OCA\OpenRegister\Db\Schema\PropertyAuthorization;
 use DateInterval;
 use DateTimeImmutable;
 use Exception;
@@ -1406,7 +1407,7 @@ class MergeService implements ObjectMergerInterface {
 	 */
 	private function guardFullyReadable(MergePair $pair): void {
 		$schema = $pair->schema;
-		if ($schema === null || $schema->hasPropertyAuthorization() === false) {
+		if ($schema === null || (new PropertyAuthorization())->hasAny(properties: $schema->getProperties()) === false) {
 			return;
 		}
 
