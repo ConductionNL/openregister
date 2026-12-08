@@ -1,0 +1,1 @@
+- 2026-12-08T17:55:18Z run 1 start (holder session-20261208T175507-e6eea2de); lease cov-newman-dossiq-case-flows. Newman leases on buildiq/shillinq expired; every app has full route reach (cov-newman-1/2), seeded success-path collections (<app>-api-flows) missing on dossiq. Target: dossiq-api-flows (case lifecycle seeded via the app's own API).
