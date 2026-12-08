@@ -106,7 +106,8 @@ class ObjectVectorizationStrategy implements ObjectVectorizationStrategyInterfac
 			// With the flag the view resolves exempt - a background job carries its
 			// own authorization exactly as a publication link does - and a view
 			// that cannot be applied fails the run rather than silently widening it.
-			options: new SearchOptions(views: $views, viewScopeRequired: true)
+			// No views (null) means every object, so the guard binds only when views are named.
+			options: new SearchOptions(views: $views, viewScopeRequired: empty($views) === false)
 		);
 	}//end searchViewObjects()
 

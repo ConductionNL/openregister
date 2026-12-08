@@ -49,6 +49,7 @@ use OCA\OpenRegister\Service\Calendar\IcalendarWriter;
 use OCA\OpenRegister\Service\Calendar\ObjectCalendarFeedRendering;
 use OCA\OpenRegister\Service\Calendar\ObjectCalendarFeedService;
 use OCA\OpenRegister\Service\Calendar\ObjectCalendarFeedSources;
+use OCA\OpenRegister\Service\Calendar\ObjectDateEvents;
 use OCP\IDateTimeZone;
 use OCP\IUser;
 use OCP\IUserManager;
@@ -503,6 +504,56 @@ class DeclaredDateCalendarsTest extends TestCase {
 		);
 
 		$this->assertSame([], $calendars->searchResults($scope, new CalendarSearchQuery('', [], null, null)));
+	}
+
+	/**
+	 * An event without a readable start is left out of a search with a timerange, and kept without one.
+	 *
+	 * @return void
+	 */
+	public function testAnEventWithoutAReadableStartIsOutsideEveryTimerange(): void {
+		$events = new ObjectDateEvents(
+			name: 'View',
+			timeZone: new DateTimeZone('Europe/Amsterdam'),
+			events: [
+				['lines' => ['BEGIN:VEVENT', 'UID:no-start', 'SUMMARY:Geen datum', 'END:VEVENT'], 'years' => []],
+				['lines' => ['BEGIN:VEVENT', 'UID:dated', 'SUMMARY:Zitting', 'DTSTART;VALUE=DATE:20261015', 'END:VEVENT'], 'years' => [2026]],
+			]
+		);
+		$feed = $this->createMock(ObjectDateEventsSourceInterface::class);
+		$feed->method('eventsFor')->willReturn($events);
+
+		$calendars = new DeclaredDateCalendars(
+			$feed,
+			$this->userScope(),
+			$this->views,
+			$this->userManager,
+			new VeventSearchShape(),
+			$this->logger
+		);
+		$scope = new ObjectDateCalendarScope(
+			key: 'openregister-view-12',
+			displayName: 'View',
+			color: '#000000',
+			scopeType: CalendarFeedToken::SCOPE_VIEW,
+			scopeId: '12',
+			principalUri: 'principals/users/bob'
+		);
+
+		$this->assertSame(
+			['no-start', 'dated'],
+			array_column($calendars->searchResults($scope, new CalendarSearchQuery('', [], null, null)), 'id')
+		);
+		$this->assertSame(
+			['dated'],
+			array_column(
+				$calendars->searchResults(
+					$scope,
+					new CalendarSearchQuery('', ['timerange' => ['start' => '2026-10-01', 'end' => '2026-10-31']], null, null)
+				),
+				'id'
+			)
+		);
 	}
 
 	/**

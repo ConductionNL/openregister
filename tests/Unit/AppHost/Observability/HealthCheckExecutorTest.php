@@ -145,6 +145,21 @@ class HealthCheckExecutorTest extends TestCase {
 		$this->assertSame('ok', $r->checks['or']);
 	}
 
+	/**
+	 * No object service in OpenRegister's own container: the orAvailable check fails
+	 * with its generic message, and as a critical check it turns the answer into a 503.
+	 *
+	 * @return void
+	 */
+	public function testOrAvailableFailsWhenTheObjectServiceIsNotThere(): void {
+		$this->container->method('get')->willReturn(value: null);
+		$check = new HealthCheckDescriptor(id: 'or', type: 'orAvailable', severity: 'critical');
+		$r     = $this->executor->execute(manifest: $this->manifest(checks: [$check]));
+		$this->assertSame(expected: 'failed: openregister unavailable', actual: $r->checks['or']);
+		$this->assertSame(expected: 'error', actual: $r->status);
+		$this->assertSame(expected: Http::STATUS_SERVICE_UNAVAILABLE, actual: $r->httpStatusCode);
+	}
+
 	public function testCriticalFailureUnderAdr006Yields503(): void {
 		$this->appManager->method('isInstalled')->willReturn(false);
 		$r = $this->executor->execute($this->manifest(
