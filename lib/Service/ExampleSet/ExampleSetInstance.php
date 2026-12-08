@@ -30,6 +30,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\ExampleSet;
 
+use OCA\OpenRegister\Db\MagicMapper\MagicCrossTableReaderInterface;
 use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Db\OrganisationMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\DefaultOrganisationInterface;
@@ -60,6 +61,8 @@ class ExampleSetInstance {
 	public const DELETED = 'deleted';
 
 	public const LEFT = 'left';
+
+	public const IN_USE = 'in use';
 
 	public const FAILED = 'failed';
 
@@ -461,12 +464,17 @@ class ExampleSetInstance {
 	 * organisation with a member that is neither an account the set made or
 	 * adopted nor a leftover of an account that no longer exists is a tenant
 	 * now, and deleting it would change what its objects mean and who sees
-	 * them, so it stays.
+	 * them, so it stays. So does an organisation that a live object still
+	 * belongs to: remove runs after the set's own objects are deleted, so such
+	 * an object is somebody else's (or one of the set's that could not be
+	 * deleted), and deleting the organisation would leave it pointing at a
+	 * tenant that no longer exists. A count that cannot be read keeps it too.
 	 *
 	 * @param string                    $uuid       The organisation's uuid.
 	 * @param (callable(string): bool)|null $ignorable Whether a member does not keep the organisation; null: none does.
 	 *
-	 * @return string `deleted` (also when it was already gone), `left` (it has other members) or `failed`.
+	 * @return string `deleted` (also when it was already gone), `left` (it has other members), `in use` (a live object
+	 *                belongs to it) or `failed`.
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-remove-deletes-exactly-what-the-install-made-req-exs-007
 	 */
@@ -478,6 +486,11 @@ class ExampleSetInstance {
 
 		if ($this->hasOtherMembers(organisation: $organisation, ignorable: $ignorable) === true) {
 			return self::LEFT;
+		}
+
+		$objects = $this->objectsKeep(uuid: $uuid);
+		if ($objects !== null) {
+			return $objects;
 		}
 
 		try {
@@ -523,6 +536,30 @@ class ExampleSetInstance {
 
 		return false;
 	}//end hasOtherMembers()
+
+	/**
+	 * Why the organisation's objects keep it: `in use` when a live object in any register belongs to it, `failed`
+	 * when that could not be counted, null when none does.
+	 *
+	 * @param string $uuid The organisation's uuid.
+	 *
+	 * @return string|null
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-remove-deletes-exactly-what-the-install-made-req-exs-007
+	 */
+	private function objectsKeep(string $uuid): ?string {
+		try {
+			$count = $this->container->get(MagicCrossTableReaderInterface::class)->countObjectsByOrganisation(organisationUuid: $uuid);
+		} catch (Throwable) {
+			return self::FAILED;
+		}
+
+		if ($count > 0) {
+			return self::IN_USE;
+		}
+
+		return null;
+	}//end objectsKeep()
 
 	/**
 	 * OpenRegister's organisation mapper.
