@@ -563,6 +563,66 @@ class CredentialBrokerService {
 	}//end resolveInjectableFor()
 
 	/**
+	 * Resolve every field of an inject-only credential, each with its sensitivity (#4009).
+	 *
+	 * The field-aware sibling of {@see resolveInjectableFor()}, behind the same two guards
+	 * (access, allowed app) and the same inject-only, token-set and outside-vault rules: a
+	 * proxy credential answers null so the caller routes to {@see request()}. A store that
+	 * holds several named values (keepiq: `url`, `login`, `key` and the members of
+	 * `additionalFields` a secret request filled) answers all of them; a single-value store,
+	 * or a credential held in an outside vault, answers the one `key`. Fields with
+	 * `secret: false` (a URL, a login or client id) may be shown to an operator; every
+	 * `secret: true` field follows the same never-render, never-log rule as {@see resolveInjectable()}.
+	 * TRUSTED IN-PROCESS PATH only, exactly as resolveInjectable().
+	 *
+	 * @param InjectableSecretRequest $request The credential, the calling app and the identities a sessionless caller asserts.
+	 *
+	 * @return array<string, array{value: string, secret: bool}>|null The fields by name, or null for a proxy credential.
+	 *
+	 * @throws CredentialAccessDeniedException When Guard 1 or 2 fails, or an inject-only credential has nothing stored.
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md#requirement-a-multi-field-credential-is-read-field-by-field
+	 */
+	public function resolveInjectableFields(InjectableSecretRequest $request): ?array {
+		$credential = $this->loadAdmittedCredential(
+			credentialId: $request->credentialId,
+			actingUserId: $request->actingUserId,
+			actingOrganisationId: $request->actingOrganisationId
+		);
+		$data = $credential->jsonSerialize();
+
+		$this->assertAppAllowed(data: $data, appId: $request->appId, credentialId: $request->credentialId);
+
+		$store = $this->sources->credentialStore;
+		if ($store instanceof CredentialFieldReader === false || OutsideCustody::isOutside(data: $data) === true) {
+			$secret = $this->injectableSecret(data: $data, credentialId: $request->credentialId);
+			if ($secret === null) {
+				return null;
+			}
+
+			return [CredentialFieldReader::FIELD_KEY => ['value' => $secret, 'secret' => true]];
+		}
+
+		// The same routing as injectableSecret(), without reading the single value twice.
+		$provider = $this->resolveProvider(data: $data, credentialId: $request->credentialId);
+		$kind     = $this->kindOf(provider: $provider);
+		if ($kind === self::KIND_OUTSIDE_VAULT) {
+			$this->deny(reason: 'an outside-vault connection is never resolved app-side', credentialId: $request->credentialId);
+		}
+
+		if ($kind === self::KIND_OAUTH2_SET || $this->isInjectOnly(provider: $provider) === false) {
+			return null;
+		}
+
+		$fields = $store->getFields($request->credentialId, $this->scopeOf(data: $data));
+		if ($fields === null || $fields === []) {
+			$this->deny(reason: 'no secret stored for inject-only credential', credentialId: $request->credentialId);
+		}
+
+		return $fields;
+	}//end resolveInjectableFields()
+
+	/**
 	 * The stored secret of an admitted credential, or null when its provider keeps it inside OpenRegister.
 	 *
 	 * @param array<string, mixed> $data         The admitted credential's data.

@@ -65,6 +65,8 @@ use Throwable;
  * @SuppressWarnings(PHPMD.StaticAccess) Doriath services are lazily resolved via
  *   `OCP\Server::get` behind `class_exists` guards so OpenRegister carries no
  *   compile-time dependency on the optional app (design D-A, Deck-leaf idiom).
+ *
+ * @spec openspec/specs/credential-broker/spec.md#requirement-a-multi-field-credential-is-read-field-by-field
  */
 class DoriathCredentialStore implements CredentialStore, CredentialFieldReader, DoriathCredentialKeys {
 	/**
@@ -281,7 +283,7 @@ class DoriathCredentialStore implements CredentialStore, CredentialFieldReader, 
 	private function rowFields(object $row, string $uuid): ?array {
 		$fields = [];
 
-		$url = $this->rowString(row: $row, getter: 'getUrl');
+		$url = DoriathRowFields::stringOf(row: $row, getter: 'getUrl');
 		if ($url !== '') {
 			$fields[self::FIELD_URL] = ['value' => $url, 'secret' => false];
 		}
@@ -291,7 +293,7 @@ class DoriathCredentialStore implements CredentialStore, CredentialFieldReader, 
 			self::FIELD_KEY   => ['getter' => 'getKey', 'secret' => true],
 		];
 		foreach ($encrypted as $name => $spec) {
-			$ciphertext = $this->rowString(row: $row, getter: $spec['getter']);
+			$ciphertext = DoriathRowFields::stringOf(row: $row, getter: $spec['getter']);
 			if ($ciphertext === '') {
 				continue;
 			}
@@ -304,14 +306,14 @@ class DoriathCredentialStore implements CredentialStore, CredentialFieldReader, 
 			$fields[$name] = ['value' => $plain, 'secret' => $spec['secret']];
 		}
 
-		$additional = $this->rowString(row: $row, getter: 'getAdditionalFields');
+		$additional = DoriathRowFields::stringOf(row: $row, getter: 'getAdditionalFields');
 		if ($additional !== '') {
 			$plain = $this->decryptCiphertext(ciphertext: $additional, uuid: $uuid);
 			if ($plain === null) {
 				return null;
 			}
 
-			$fields = $fields + $this->additionalMembers(json: $plain);
+			$fields = $fields + DoriathRowFields::additionalMembers(json: $plain);
 		}
 
 		if ($fields === []) {
@@ -320,63 +322,6 @@ class DoriathCredentialStore implements CredentialStore, CredentialFieldReader, 
 
 		return $fields;
 	}//end rowFields()
-
-	/**
-	 * Split the decrypted `additionalFields` JSON object into secret fields.
-	 *
-	 * A scalar member becomes its string form, a nested value its JSON; a null
-	 * member is skipped. A blob that is not a JSON object is kept whole under
-	 * `additionalFields`, so nothing the filler sent is silently dropped.
-	 *
-	 * @param string $json The decrypted `additionalFields` plaintext.
-	 *
-	 * @return array<string, array{value: string, secret: bool}> The members by name.
-	 */
-	private function additionalMembers(string $json): array {
-		$decoded = json_decode($json, true);
-		if (is_array($decoded) === false || array_is_list($decoded) === true) {
-			return ['additionalFields' => ['value' => $json, 'secret' => true]];
-		}
-
-		$members = [];
-		foreach ($decoded as $name => $value) {
-			if ($value === null) {
-				continue;
-			}
-
-			if (is_bool($value) === true) {
-				$value = $value === true ? 'true' : 'false';
-			} else if (is_scalar($value) === false) {
-				$value = (string)json_encode($value);
-			}
-
-			$members[(string)$name] = ['value' => (string)$value, 'secret' => true];
-		}
-
-		return $members;
-	}//end additionalMembers()
-
-	/**
-	 * Read one string column of a duck-typed Doriath row ('' when absent or unreadable).
-	 *
-	 * @param object $row    The Doriath secret entity.
-	 * @param string $getter The getter name (Doriath entities answer it through `__call`).
-	 *
-	 * @return string The column value, or ''.
-	 */
-	private function rowString(object $row, string $getter): string {
-		try {
-			$value = $row->$getter();
-		} catch (Throwable) {
-			return '';
-		}
-
-		if (is_string($value) === false) {
-			return '';
-		}
-
-		return $value;
-	}//end rowString()
 
 	/**
 	 * Delete the secret from Doriath and clear any residual vault row (idempotent).

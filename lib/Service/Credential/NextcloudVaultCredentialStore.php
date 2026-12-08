@@ -43,6 +43,8 @@ use OCP\Security\ICredentialsManager;
 
 /**
  * Per-user encrypted-vault implementation of the credential secret store.
+ *
+ * @spec openspec/specs/credential-broker/spec.md#requirement-a-multi-field-credential-is-read-field-by-field
  */
 class NextcloudVaultCredentialStore implements CredentialStore, CredentialFieldReader {
 	/**
