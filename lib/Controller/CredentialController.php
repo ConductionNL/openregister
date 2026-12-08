@@ -1117,7 +1117,10 @@ class CredentialController extends Controller {
 	 * — this method is deliberately NOT `#[NoCSRFRequired]`, the key difference from the
 	 * token endpoint which is CSRF-exempt for server / cross-runtime callers.
 	 *
-	 * The calling app id is taken from the `appId` body field (the manifest app id); the
+	 * The calling app id is taken from the `appId` body field (the manifest app id). Within
+	 * one browser origin that is the caller's declaration, not proof of which app's code
+	 * sent it (#2718): the allowed-app guard on this path narrows mistakes, it does not
+	 * separate apps that run as the same user. The
 	 * owner IDOR guard still fires because the broker resolves the owner identity from the
 	 * SESSION user (design D-K: session identity wins unconditionally), so a user can never
 	 * use a credential they do not own via this endpoint. No `actingUserId` is ever
