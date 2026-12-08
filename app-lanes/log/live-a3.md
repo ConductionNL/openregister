@@ -1,0 +1,1 @@
+- 2026-12-08T06:52:59Z START live-a3 run (session-20261208T065236-33f0519b). Scope live-p1's: opencatalogi hermiq shillinq filinq thematiq decidiq (app-lanes/live-a3.txt), CLOUD rows + Ruben 7 Dec decisions. First pass: re-scan open changes on development for live tasks new since triage. [skip ci]
