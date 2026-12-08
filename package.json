@@ -146,7 +146,7 @@
     "@nextcloud/stylelint-config": "^3.2.2",
     "@nextcloud/webpack-vue-config": "^7.1.0",
     "@pinia/testing": "^2.0.2",
-    "@playwright/test": "^1.64.0",
+    "@playwright/test": "^1.65.2",
     "@stoplight/spectral-cli": "^6.17.1",
     "@types/jest": "^29.5.12",
     "@types/node": "^26.6.11",
