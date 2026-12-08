@@ -35,7 +35,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Archival;
 
-use Closure;
 use Exception;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -193,7 +192,7 @@ class RetentionRowScanner {
 		$run = ['objects' => [], 'scanned' => 0, 'truncated' => false];
 
 		foreach ($this->retentionSources() as $source) {
-			$criteria = new RetentionScanCriteria(accept: Closure::fromCallable($accept), remaining: ($cap - count($run['objects'])));
+			$criteria = new RetentionScanCriteria(accept: $accept(...), remaining: ($cap - count($run['objects'])));
 			$outcome = $this->scanRetentionSource(scan: new SourceScan(source: $source, criteria: $criteria));
 
 			if ($this->absorb(run: $run, outcome: $outcome) === true) {
