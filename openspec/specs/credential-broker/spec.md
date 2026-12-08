@@ -91,6 +91,23 @@ trust boundary.
   failed"}` body with HTTP 502, unchanged by how much diagnostic detail the
   exception object itself now carries
 
+### Requirement: Every brokered call is recorded
+
+Every brokered call that reaches the provider SHALL leave exactly one
+secret-free record in the server log: the credential id, the calling app id,
+the acting user (`system` for a sessionless call without one), the provider,
+the method, the matched path without its query, the upstream status and the
+duration. The record SHALL NOT contain the secret, an injected header or any
+query value. Refused calls and transport failures keep their own lines
+(see the requirements above).
+
+#### Scenario: A successful call is recorded once, without secret or query
+
+- **GIVEN** a credential `cred-1` whose secret is `SECRET123`, allowed for app `hermiq`
+- **WHEN** `hermiq` brokers `GET /repos/o/r/issues?state=open&token=abc` and the provider answers 200
+- **THEN** one `brokered call` entry is logged with credential `cred-1`, app `hermiq`, the acting user, provider `github`, method `GET`, path `/repos/o/r/issues` and status 200
+- **AND** neither `SECRET123` nor `token=abc` appears in it
+
 ### Requirement: A credential secret is trimmed of surrounding whitespace before storage
 
 Both places a caller-supplied secret is written to the credential vault
@@ -368,6 +385,12 @@ controller SHALL NEVER forward an acting user, and both broker endpoints SHALL
 refuse a caller without a session, so on the HTTP path identity remains
 session-only. All guard ordering, the provider allow-rules, the host-lock and
 the fail-closed behaviour SHALL be unchanged.
+
+#### Scenario: A personal secret is never read from the system namespace
+
+- **WHEN** the vault store is asked for a `personal` credential's secret with no user session
+- **THEN** it refuses with an explicit "no signed-in user" denial
+- **AND** it does not read or write the organisation (system) namespace
 
 #### Scenario: Background job acts for its configuring user
 
