@@ -642,6 +642,7 @@
   "lib/Kernel/Contracts/Core/RetainingActivityInterface.php",
   "lib/Kernel/Contracts/Core/RetainingActivityResolverInterface.php",
   "lib/Kernel/Contracts/Core/RetentionSettingsInterface.php",
+  "lib/Kernel/Contracts/Core/RevealInterface.php",
   "lib/Kernel/Contracts/Core/RouteCallWindow.php",
   "lib/Kernel/Contracts/Core/RouteCallersInterface.php",
   "lib/Kernel/Contracts/Core/RunnableActionsInterface.php",
@@ -649,6 +650,7 @@
   "lib/Kernel/Contracts/Core/SaveBoundaryInterface.php",
   "lib/Kernel/Contracts/Core/SchemaAccessChangeLogInterface.php",
   "lib/Kernel/Contracts/Core/SchemaChangeReportingControllerInterface.php",
+  "lib/Kernel/Contracts/Core/SchemaEvolutionInterface.php",
   "lib/Kernel/Contracts/Core/SchemaFormDependentsInterface.php",
   "lib/Kernel/Contracts/Core/SchemaRenameWarningsInterface.php",
   "lib/Kernel/Contracts/Core/SearchTrailRecorderInterface.php",
@@ -659,6 +661,7 @@
   "lib/Kernel/Contracts/Core/StoredFileReaderInterface.php",
   "lib/Kernel/Contracts/Core/StoredFileWriterInterface.php",
   "lib/Kernel/Contracts/Core/StoredViewQueriesInterface.php",
+  "lib/Kernel/Contracts/Core/TenancyInterface.php",
   "lib/Kernel/Contracts/Core/TransferredRecordStatesInterface.php",
   "lib/Kernel/Contracts/Core/TranslationRowStatusInterface.php",
   "lib/Kernel/Contracts/Core/TwigFunctionsInstallerInterface.php",
@@ -1380,7 +1383,7 @@
   "lib/Service/Rbac/GrantLookup.php",
   "lib/Service/Rbac/GrantRequest.php",
   "lib/Service/Rbac/GrantTerms.php",
-  "lib/Service/Rbac/ObjectGrantResolver.php",
+  "lib/Service/Rbac/ObjectGrantResolverInterface.php",
   "lib/Service/Rbac/ObjectOwnershipService.php",
   "lib/Service/Rbac/ObjectScopeResolver.php",
   "lib/Service/Rbac/ObjectScopeResolverInterface.php",
@@ -1537,7 +1540,7 @@
  "exposed_loc": {
   "Compliance": 4955,
   "Configuration": 896,
-  "Core": 35265,
+  "Core": 35094,
   "Files": 1408,
   "Integrations": 7105,
   "Kernel": 10619,
@@ -2127,6 +2130,6 @@
   "lib/Support/UnknownFilterKeys.php"
  ],
  "kernel_loc": 12479,
- "total_loc": 543302,
+ "total_loc": 543315,
  "violation_degree": 0.0101
 }

@@ -44,7 +44,6 @@ use OCA\OpenRegister\Service\Credential\CredentialStore;
 use OCA\OpenRegister\Service\Credential\ProviderCatalogue;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\OrganisationService;
-use OCA\OpenRegister\Service\Sharing\SharePrincipalDeriver;
 use OCP\App\IAppManager;
 use OCP\Http\Client\IClient;
 use OCP\Http\Client\IClientService;
@@ -161,20 +160,6 @@ class CredentialBrokerShareGuardTest extends TestCase {
 		);
 	}
 
-	/**
-	 * A share admits nobody when no share deriver is wired, rather than
-	 * everybody: the optional collaborator fails CLOSED like the group manager.
-	 */
-	public function testShareAdmitsNobodyWithoutAShareDeriver(): void {
-		$this->expectException(CredentialAccessDeniedException::class);
-
-		$this->brokerCall(
-			sessionUid: self::RECIPIENT,
-			sharedWith: [['type' => 'user', 'id' => self::RECIPIENT, 'permission' => 'use']],
-			wireShareDeriver: false
-		);
-	}
-
 	// ── the tenant edge ──
 
 	public function testShareCannotCrossATenantBoundary(): void {
@@ -254,7 +239,6 @@ class CredentialBrokerShareGuardTest extends TestCase {
 	 * @param bool $hasOrgAccess What OrganisationService reports.
 	 * @param string[] $allowedApps The credential's allowedApps.
 	 * @param bool $wireGroupManager Whether a group manager is injected.
-	 * @param bool $wireShareDeriver Whether a share deriver is injected.
 	 *
 	 * @return array<string, mixed> The broker result.
 	 */
@@ -266,7 +250,6 @@ class CredentialBrokerShareGuardTest extends TestCase {
 		bool $hasOrgAccess = true,
 		array $allowedApps = ['openregister'],
 		bool $wireGroupManager = true,
-		bool $wireShareDeriver = true,
 	): array {
 		$data = [
 			'name' => 'shared credential',
@@ -339,8 +322,7 @@ class CredentialBrokerShareGuardTest extends TestCase {
 				userSession: $userSession,
 				organisationService: $organisationService,
 				groupManager: $groupManager,
-				userManager: $userManager,
-				shareDeriver: ($wireShareDeriver === true ? new SharePrincipalDeriver() : null)
+				userManager: $userManager
 			),
 			outbound: new CredentialOutbound(
 				clientService: $clientService,
