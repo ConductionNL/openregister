@@ -5,3 +5,4 @@
 - 2026-12-08T08:49:34Z PR dossiq#9075 dq-issues-2 (#6061 #5842) built and verified; MERGE PLEASE queued.
 - 2026-12-08T08:49:59Z START dq-issues-3 (DOSSIQ-FIXES batch 3: #6605 #6039 #6049 #6040) branch app-lane/dossiq-a3/dq-issues-3
 - 2026-12-08T09:00:29Z PR dossiq#9076 dq-issues-3 (#6605 #6039 #6049 #6040) built and verified; MERGE PLEASE queued.
+- 2026-12-08T09:00:46Z START dq-issues-4 (DOSSIQ-FIXES batch 4: #3457 #3453 #3454 #601 #3459) branch app-lane/dossiq-a3/dq-issues-4
