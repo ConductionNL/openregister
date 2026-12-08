@@ -12,7 +12,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Party;
 use Exception;
 use OCA\OpenRegister\Db\ContactLink;
 use OCA\OpenRegister\Db\ContactLinkMapper;
-use OCA\OpenRegister\Db\MagicMapper\MagicAccessPredicateInterface;
+use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Party\PartyIndicatorGuard;
 use OCA\OpenRegister\Service\Party\PartyService;
@@ -60,7 +60,7 @@ class PartyIndicatorGuardTest extends TestCase {
 			->onlyMethods(['findPartiesForObject', 'findByPartyUuid'])
 			->getMock();
 		$this->parties = $this->createMock(PartyService::class);
-		$readable = $this->createMock(MagicAccessPredicateInterface::class);
+		$readable = $this->createMock(MagicMapperInterface::class);
 		$readable->method('filterReadableUuids')->willReturnArgument(2);
 		$this->guard = new PartyIndicatorGuard($this->links, $this->parties, $readable);
 	}//end setUp()

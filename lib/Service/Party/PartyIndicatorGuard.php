@@ -35,7 +35,7 @@ namespace OCA\OpenRegister\Service\Party;
 use Exception;
 use OCA\OpenRegister\Db\ContactLink;
 use OCA\OpenRegister\Db\ContactLinkMapperInterface;
-use OCA\OpenRegister\Db\MagicMapper\MagicAccessPredicateInterface;
+use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Core\PublicationRefusalInterface;
 
@@ -61,12 +61,12 @@ class PartyIndicatorGuard implements PartyIndicatorGuardInterface, PartySendRefu
 	 *
 	 * @param ContactLinkMapperInterface    $links    The link rows, for the parties on an object.
 	 * @param PartyServiceInterface         $parties  The party records.
-	 * @param MagicAccessPredicateInterface $readable Which of a party's objects the caller may read.
+	 * @param MagicMapperInterface          $readable Which of a party's objects the caller may read.
 	 */
 	public function __construct(
 		private readonly ContactLinkMapperInterface $links,
 		private readonly PartyServiceInterface $parties,
-		private readonly MagicAccessPredicateInterface $readable,
+		private readonly MagicMapperInterface $readable,
 	) {
 	}//end __construct()
 

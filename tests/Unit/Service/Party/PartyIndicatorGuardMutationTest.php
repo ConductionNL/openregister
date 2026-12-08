@@ -30,7 +30,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Party;
 use Exception;
 use OCA\OpenRegister\Db\ContactLink;
 use OCA\OpenRegister\Db\ContactLinkMapperInterface;
-use OCA\OpenRegister\Db\MagicMapper\MagicAccessPredicateInterface;
+use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Party\PartyIndicatorGuard;
 use OCA\OpenRegister\Service\Party\PartyServiceInterface;
@@ -55,9 +55,9 @@ final class PartyIndicatorGuardMutationTest extends TestCase {
 	/**
 	 * Test double for the object read filter: every uuid is readable unless listed in $unreadable.
 	 *
-	 * @var MagicAccessPredicateInterface&MockObject
+	 * @var MagicMapperInterface&MockObject
 	 */
-	private MagicAccessPredicateInterface&MockObject $readable;
+	private MagicMapperInterface&MockObject $readable;
 
 	/**
 	 * The uuids the read filter withholds.
@@ -69,7 +69,7 @@ final class PartyIndicatorGuardMutationTest extends TestCase {
 	protected function setUp(): void {
 		$this->links   = $this->createMock(ContactLinkMapperInterface::class);
 		$this->parties = $this->createMock(PartyServiceInterface::class);
-		$this->readable = $this->createMock(MagicAccessPredicateInterface::class);
+		$this->readable = $this->createMock(MagicMapperInterface::class);
 		$this->readable->method('filterReadableUuids')->willReturnCallback(
 			fn (int $registerId, int $schemaId, array $uuids): array => array_values(array_diff($uuids, $this->unreadable))
 		);
@@ -201,7 +201,7 @@ final class PartyIndicatorGuardMutationTest extends TestCase {
 		]);
 
 		$asked = [];
-		$readable = $this->createMock(MagicAccessPredicateInterface::class);
+		$readable = $this->createMock(MagicMapperInterface::class);
 		$readable->method('filterReadableUuids')->willReturnCallback(
 			static function (int $registerId, int $schemaId, array $uuids) use (&$asked): array {
 				$asked[] = [$registerId, $schemaId, $uuids];
