@@ -382,6 +382,10 @@ class PartyController extends Controller {
 	 * @param string $partyUuid The party.
 	 *
 	 * @return JSONResponse The party, 404 when unreadable, 400 when not a party.
+	 *
+	 * @throws Exception When a read below fails; show() turns it into the JSON error response.
+	 *
+	 * @spec openspec/specs/party-model/spec.md#requirement-an-indicator-on-a-party-declares-its-effect-and-is-honoured-req-prm-003
 	 */
 	private function describe(string $partyUuid): JSONResponse {
 		$party = $this->parties->find(partyUuid: $partyUuid);
