@@ -173,6 +173,20 @@ interface PropertyRbacHandlerInterface {
 	public function stateFieldRulesFor(Schema $schema, array $object): StateFieldRules;
 
 	/**
+	 * Every property of the schema that declares an authorization block, by name.
+	 *
+	 * The same map as the deprecated `Schema::getPropertiesWithAuthorization()`,
+	 * so an area above Core reads it without the entity constructing a Core class.
+	 *
+	 * @param Schema $schema The schema whose properties are read.
+	 *
+	 * @return array<string, array<string, mixed>> The authorization block per property name.
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/tasks.md
+	 */
+	public function propertyAuthorizations(Schema $schema): array;
+
+	/**
 	 * Whether the current user is in the admin group.
 	 *
 	 * @return bool True if user is in admin group
