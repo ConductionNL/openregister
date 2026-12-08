@@ -63,6 +63,10 @@ final class DbRegistrar {
 	 */
 	public const BINDINGS = [
 		AccessLinkMapperInterface::class => AccessLinkMapper::class,
+		// Core's audit ports: the history is the audit trail mapper itself (its Core interface extends
+		// the port), the recorder a Core adapter over that interface. The mapper is bound by Compliance.
+		\OCA\OpenRegister\Kernel\Contracts\Core\AuditHistoryInterface::class => AuditTrailMapperInterface::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\AuditRecorderInterface::class => \OCA\OpenRegister\Db\AuditRecording\AuditTrailRecorder::class,
 		DelegationGrantMapperInterface::class => DelegationGrantMapper::class,
 		OrganisationScopeResolverInterface::class => MagicOrganizationHandler::class,
 		SchemaRunMapperInterface::class => SchemaRunMapper::class,
@@ -84,6 +88,8 @@ final class DbRegistrar {
 		\OCA\OpenRegister\Kernel\Contracts\RegisterSchemaPairsInterface::class => MagicMapper::class,
 		MagicTableMaintenanceInterface::class => MagicMapper::class,
 		MagicTableRowReaderInterface::class => MagicMapper::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface::class => MagicMapper::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\ObjectTablesInterface::class => MagicMapper::class,
 		ObjectReadStateMapperInterface::class => ObjectReadStateMapper::class,
 		ObjectRelationMapperInterface::class => ObjectRelationMapper::class,
 		OrganisationMapperInterface::class => OrganisationMapper::class,
