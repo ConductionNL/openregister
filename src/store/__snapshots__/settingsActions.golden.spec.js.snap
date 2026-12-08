@@ -2641,12 +2641,7 @@ exports[`settings store actions golden clearCache(["names"]): bare success 1`] =
 
 exports[`settings store actions golden clearCache(["names"]): empty object 1`] = `
 {
-  "logged": [
-    [
-      "Failed to clear cache:",
-      "[Unknown error]",
-    ],
-  ],
+  "logged": [],
   "outcome": {
     "returned": undefined,
   },
@@ -2660,14 +2655,71 @@ exports[`settings store actions golden clearCache(["names"]): empty object 1`] =
         },
       },
     ],
-  ],
-  "shownErrors": [
     [
-      "[Failed to clear cache: {error}]{"error":"[Unknown error]"}",
+      "get",
+      "url:/apps/openregister/api/v1/settings/cache",
     ],
   ],
-  "shownSuccesses": [],
-  "state": {},
+  "shownErrors": [],
+  "shownSuccesses": [
+    [
+      "[Cache cleared successfully]",
+    ],
+  ],
+  "state": {
+    "cacheStats": {
+      "distributed": {
+        "available": false,
+        "backend": "Unknown",
+        "type": "unknown",
+      },
+      "errorMessage": "",
+      "lastUpdated": "<now>",
+      "names": {
+        "cache_size": 0,
+        "enabled": false,
+        "hit_rate": 0,
+        "hits": 0,
+        "misses": 0,
+        "warmups": 0,
+      },
+      "overview": {
+        "averageResponseTime": 0,
+        "cacheEfficiency": 0,
+        "overallHitRate": 0,
+        "totalCacheEntries": 0,
+        "totalCacheSize": 0,
+      },
+      "performance": {
+        "averageHitTime": 0,
+        "averageMissTime": 0,
+        "currentTrend": "unknown",
+        "optimalHitRate": 85,
+        "performanceGain": 0,
+      },
+      "services": {
+        "facet": {
+          "entries": 0,
+          "hits": 0,
+          "memoryUsage": 0,
+          "requests": 0,
+        },
+        "object": {
+          "entries": 0,
+          "hits": 0,
+          "memoryUsage": 0,
+          "requests": 0,
+        },
+        "schema": {
+          "entries": 0,
+          "hits": 0,
+          "memoryUsage": 0,
+          "requests": 0,
+        },
+      },
+      "unavailable": false,
+    },
+  },
   "whileRunning": {
     "clearingCache": true,
   },
@@ -2804,12 +2856,7 @@ exports[`settings store actions golden clearCache(["names"]): full answer 1`] = 
 
 exports[`settings store actions golden clearCache(["names"]): no data 1`] = `
 {
-  "logged": [
-    [
-      "Failed to clear cache:",
-      "Cannot read properties of null (reading 'success')",
-    ],
-  ],
+  "logged": [],
   "outcome": {
     "returned": undefined,
   },
@@ -2823,13 +2870,17 @@ exports[`settings store actions golden clearCache(["names"]): no data 1`] = `
         },
       },
     ],
-  ],
-  "shownErrors": [
     [
-      "[Failed to clear cache: {error}]{"error":"Cannot read properties of null (reading 'success')"}",
+      "get",
+      "url:/apps/openregister/api/v1/settings/cache",
     ],
   ],
-  "shownSuccesses": [],
+  "shownErrors": [],
+  "shownSuccesses": [
+    [
+      "[Cache cleared successfully]",
+    ],
+  ],
   "state": {},
   "whileRunning": {
     "clearingCache": true,
@@ -3317,12 +3368,7 @@ exports[`settings store actions golden clearCache([]): bare success 1`] = `
 
 exports[`settings store actions golden clearCache([]): empty object 1`] = `
 {
-  "logged": [
-    [
-      "Failed to clear cache:",
-      "[Unknown error]",
-    ],
-  ],
+  "logged": [],
   "outcome": {
     "returned": undefined,
   },
@@ -3336,14 +3382,71 @@ exports[`settings store actions golden clearCache([]): empty object 1`] = `
         },
       },
     ],
-  ],
-  "shownErrors": [
     [
-      "[Failed to clear cache: {error}]{"error":"[Unknown error]"}",
+      "get",
+      "url:/apps/openregister/api/v1/settings/cache",
     ],
   ],
-  "shownSuccesses": [],
-  "state": {},
+  "shownErrors": [],
+  "shownSuccesses": [
+    [
+      "[Cache cleared successfully]",
+    ],
+  ],
+  "state": {
+    "cacheStats": {
+      "distributed": {
+        "available": false,
+        "backend": "Unknown",
+        "type": "unknown",
+      },
+      "errorMessage": "",
+      "lastUpdated": "<now>",
+      "names": {
+        "cache_size": 0,
+        "enabled": false,
+        "hit_rate": 0,
+        "hits": 0,
+        "misses": 0,
+        "warmups": 0,
+      },
+      "overview": {
+        "averageResponseTime": 0,
+        "cacheEfficiency": 0,
+        "overallHitRate": 0,
+        "totalCacheEntries": 0,
+        "totalCacheSize": 0,
+      },
+      "performance": {
+        "averageHitTime": 0,
+        "averageMissTime": 0,
+        "currentTrend": "unknown",
+        "optimalHitRate": 85,
+        "performanceGain": 0,
+      },
+      "services": {
+        "facet": {
+          "entries": 0,
+          "hits": 0,
+          "memoryUsage": 0,
+          "requests": 0,
+        },
+        "object": {
+          "entries": 0,
+          "hits": 0,
+          "memoryUsage": 0,
+          "requests": 0,
+        },
+        "schema": {
+          "entries": 0,
+          "hits": 0,
+          "memoryUsage": 0,
+          "requests": 0,
+        },
+      },
+      "unavailable": false,
+    },
+  },
   "whileRunning": {
     "clearingCache": true,
   },
@@ -3480,12 +3583,7 @@ exports[`settings store actions golden clearCache([]): full answer 1`] = `
 
 exports[`settings store actions golden clearCache([]): no data 1`] = `
 {
-  "logged": [
-    [
-      "Failed to clear cache:",
-      "Cannot read properties of null (reading 'success')",
-    ],
-  ],
+  "logged": [],
   "outcome": {
     "returned": undefined,
   },
@@ -3499,13 +3597,17 @@ exports[`settings store actions golden clearCache([]): no data 1`] = `
         },
       },
     ],
-  ],
-  "shownErrors": [
     [
-      "[Failed to clear cache: {error}]{"error":"Cannot read properties of null (reading 'success')"}",
+      "get",
+      "url:/apps/openregister/api/v1/settings/cache",
     ],
   ],
-  "shownSuccesses": [],
+  "shownErrors": [],
+  "shownSuccesses": [
+    [
+      "[Cache cleared successfully]",
+    ],
+  ],
   "state": {},
   "whileRunning": {
     "clearingCache": true,
@@ -14948,12 +15050,7 @@ exports[`settings store actions golden performClearCache([]): bare success 1`] =
 
 exports[`settings store actions golden performClearCache([]): empty object 1`] = `
 {
-  "logged": [
-    [
-      "Failed to clear cache:",
-      "[Unknown error]",
-    ],
-  ],
+  "logged": [],
   "outcome": {
     "returned": undefined,
   },
@@ -14967,14 +15064,70 @@ exports[`settings store actions golden performClearCache([]): empty object 1`] =
         },
       },
     ],
-  ],
-  "shownErrors": [
     [
-      "[Failed to clear cache: {error}]{"error":"[Unknown error]"}",
+      "get",
+      "url:/apps/openregister/api/v1/settings/cache",
     ],
   ],
-  "shownSuccesses": [],
+  "shownErrors": [],
+  "shownSuccesses": [
+    [
+      "[Cache cleared successfully]",
+    ],
+  ],
   "state": {
+    "cacheStats": {
+      "distributed": {
+        "available": false,
+        "backend": "Unknown",
+        "type": "unknown",
+      },
+      "errorMessage": "",
+      "lastUpdated": "<now>",
+      "names": {
+        "cache_size": 0,
+        "enabled": false,
+        "hit_rate": 0,
+        "hits": 0,
+        "misses": 0,
+        "warmups": 0,
+      },
+      "overview": {
+        "averageResponseTime": 0,
+        "cacheEfficiency": 0,
+        "overallHitRate": 0,
+        "totalCacheEntries": 0,
+        "totalCacheSize": 0,
+      },
+      "performance": {
+        "averageHitTime": 0,
+        "averageMissTime": 0,
+        "currentTrend": "unknown",
+        "optimalHitRate": 85,
+        "performanceGain": 0,
+      },
+      "services": {
+        "facet": {
+          "entries": 0,
+          "hits": 0,
+          "memoryUsage": 0,
+          "requests": 0,
+        },
+        "object": {
+          "entries": 0,
+          "hits": 0,
+          "memoryUsage": 0,
+          "requests": 0,
+        },
+        "schema": {
+          "entries": 0,
+          "hits": 0,
+          "memoryUsage": 0,
+          "requests": 0,
+        },
+      },
+      "unavailable": false,
+    },
     "showClearCacheConfirmation": false,
   },
   "whileRunning": {
@@ -15114,12 +15267,7 @@ exports[`settings store actions golden performClearCache([]): full answer 1`] = 
 
 exports[`settings store actions golden performClearCache([]): no data 1`] = `
 {
-  "logged": [
-    [
-      "Failed to clear cache:",
-      "Cannot read properties of null (reading 'success')",
-    ],
-  ],
+  "logged": [],
   "outcome": {
     "returned": undefined,
   },
@@ -15133,13 +15281,17 @@ exports[`settings store actions golden performClearCache([]): no data 1`] = `
         },
       },
     ],
-  ],
-  "shownErrors": [
     [
-      "[Failed to clear cache: {error}]{"error":"Cannot read properties of null (reading 'success')"}",
+      "get",
+      "url:/apps/openregister/api/v1/settings/cache",
     ],
   ],
-  "shownSuccesses": [],
+  "shownErrors": [],
+  "shownSuccesses": [
+    [
+      "[Cache cleared successfully]",
+    ],
+  ],
   "state": {
     "showClearCacheConfirmation": false,
   },

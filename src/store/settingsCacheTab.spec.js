@@ -6,7 +6,9 @@
  * answered with figures, and keeps it (with the server's reason) when the
  * server said it could not gather them. Before, the initial
  * `unavailable: true` survived every load, so the Cache tab always showed
- * "statistics unavailable" and kept Clear cache disabled.
+ * "statistics unavailable" and kept Clear cache disabled. clearCache
+ * accepts the server clear report, which has no success flag; before, every
+ * successful clear was reported as "Failed to clear cache: Unknown error".
  */
 import axios from '@nextcloud/axios'
 import { createPinia, setActivePinia } from 'pinia'
@@ -42,5 +44,30 @@ describe('settings store loadCacheStats', () => {
 		await store.loadCacheStats()
 		expect(store.cacheStats.unavailable).toBe(true)
 		expect(store.cacheStats.errorMessage).toBe('Cache statistics unavailable: boom')
+	})
+})
+
+describe('settings store clearCache', () => {
+	beforeEach(() => {
+		setActivePinia(createPinia())
+		jest.clearAllMocks()
+	})
+
+	it('the server clear report (no success flag) counts as cleared', async () => {
+		const { showSuccess, showError } = jest.requireMock('@nextcloud/dialogs')
+		axios.delete.mockResolvedValue({ data: { type: 'all', results: {}, errors: [], totalCleared: 0 } })
+		axios.get.mockResolvedValue({ data: {} })
+		await useSettingsStore().clearCache()
+		expect(axios.delete).toHaveBeenCalledWith(expect.stringContaining('settings/cache'), { data: { type: 'all' } })
+		expect(showSuccess).toHaveBeenCalledWith('Cache cleared successfully')
+		expect(showError).not.toHaveBeenCalled()
+	})
+
+	it('an explicit success: false is still a refusal', async () => {
+		const { showSuccess, showError } = jest.requireMock('@nextcloud/dialogs')
+		axios.delete.mockResolvedValue({ data: { success: false, message: 'Not allowed' } })
+		await useSettingsStore().clearCache('object')
+		expect(showSuccess).not.toHaveBeenCalled()
+		expect(showError).toHaveBeenCalled()
 	})
 })

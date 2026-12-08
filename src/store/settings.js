@@ -1699,8 +1699,11 @@ export const useSettingsStore = defineStore('settings', {
 								{ data: { type } },
 							)
 							// A refusal used to end here silently, and a success
-							// said nothing either: the dialog just closed.
-							if (!response.data.success) {
+							// said nothing either: the dialog just closed. The
+							// clear report (type, results, totalCleared) carries no
+							// success flag; a failure comes back as an HTTP error,
+							// so only an explicit success: false is a refusal.
+							if (response.data?.success === false) {
 								throw new Error(response.data.message || response.data.error || t('openregister', 'Unknown error'))
 							}
 							showSuccess(t('openregister', 'Cache cleared successfully'))
