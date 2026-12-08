@@ -386,3 +386,4 @@ MEASURING frankendesk run 47531816583 (dispatched by FD 2026-12-05T14:40:27Z on 
 - 2026-12-05T20:27:14Z FD run: still PAUSED per coordinator (15:14Z), no re-enable on the state branch; nothing open, no work started. Event needed: coordinator re-enables FD after the ministry and KvK finals.
 - 2026-12-08T04:47:38Z FD run: still PAUSED (coordinator 5 Dec 15:14Z; PLAN-2026-12-06 keeps FD paused), no re-enable on the state branch; nothing open, no work started. Event needed: coordinator re-enables FD.
 - 2026-12-08T04:51:58Z FD run: still PAUSED (coordinator 5 Dec 15:14Z; PLAN-2026-12-06 keeps FD paused), no re-enable on the state branch; nothing open, no work started. Event needed: coordinator re-enables FD.
+- 2026-12-08T11:22:24Z FD run: still PAUSED (coordinator 5 Dec 15:14Z; PLAN-2026-12-06 keeps FD paused), no re-enable on the state branch; nothing open, no work started. Event needed: coordinator re-enables FD.
