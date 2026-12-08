@@ -27,3 +27,4 @@ PHASE 1 BUILD
 - 2026-12-08T11:19:28Z PR openregister#14048 closes #9616 (tmlo filters on MySQL/MariaDB; array + related-row parts were already on main); MERGE PLEASE. #14040 and #14002 had main merged in again (clean, verified), MERGE PLEASE re-queued
 - 2026-12-08T11:20:12Z START OVERFLOW nextcloud-vue NCVUE-FIXES batch 7 part 2 (#703 #598 #1112 #330), lease nv-issues-7, branch app-lane/or-a3/nv-issues-7-part2
 - 2026-12-08T11:27:06Z PR nextcloud-vue#3296 nv-issues-7 part 2 PR (#703 #330 #598 #1112), MERGE PLEASE; NCVUE-FIXES batch 7 complete with #3281
+- 2026-12-08T11:27:28Z START OVERFLOW nextcloud-vue NCVUE-FIXES batch 14 (#2833 flow canvas error output), lease nv-issues-14, branch app-lane/or-a3/nv-issues-14
