@@ -966,6 +966,7 @@ components:
       - ".*/lib/Service/Object/ObjectUpdateRights[.]php"
       - ".*/lib/Service/Object/ObjectValidatorInterface[.]php"
       - ".*/lib/Service/Object/ObjectVersionHandler[.]php"
+      - ".*/lib/Service/Object/ObjectWrites[.]php"
       - ".*/lib/Service/Object/OrphanDeletionGuard[.]php"
       - ".*/lib/Service/Object/OwnDraftSearch[.]php"
       - ".*/lib/Service/Object/PageRender[.]php"
