@@ -6,7 +6,7 @@ import { organisationStore } from '../store/store.js'
 
 jest.mock('@nextcloud/l10n', () => ({ __esModule: true, translate: (app, s) => `[${app}] ${s}` }))
 jest.mock('@nextcloud/auth', () => ({ __esModule: true, getCurrentUser: jest.fn() }))
-jest.mock('@nextcloud/initial-state', () => ({ __esModule: true, loadState: jest.fn() }))
+jest.mock('@nextcloud/initial-state', () => ({ __esModule: true, loadState: jest.fn((app, key, fallback) => fallback) }))
 jest.mock('../store/store.js', () => {
 	const { reactive } = require('vue')
 	return { __esModule: true, organisationStore: reactive({ activeOrganisation: null }) }
@@ -76,8 +76,17 @@ describe('MainMenu', () => {
 		expect(props.isAdmin).toBe(true)
 		expect(props.manifest).toEqual({
 			menu: [{ id: 'dashboard' }],
-			runtime: { user: { locale: 'nl', isAdmin: true }, flag: true, app: { featuresRoadmapEnabled: true } },
+			runtime: { user: { locale: 'nl', isAdmin: true }, app: { featuresRoadmapEnabled: true }, flag: true },
 		})
+	})
+
+	it('tells the nav the Features & roadmap entry is off when the administrator turned it off', () => {
+		loadState.mockImplementation((app, key, fallback) => (key === 'features_roadmap_disabled' ? true : fallback))
+		try {
+			expect(nav(mountMenu().wrapper).props().manifest.runtime.app.featuresRoadmapEnabled).toBe(false)
+		} finally {
+			loadState.mockImplementation((app, key, fallback) => fallback)
+		}
 	})
 
 	it.each([
@@ -86,8 +95,12 @@ describe('MainMenu', () => {
 		['the initial state cannot be read', () => { throw new Error('no state') }, true],
 	])('carries the roadmap entry flag in runtime.app when %s', (_, state, enabled) => {
 		loadState.mockImplementation(state)
-		const props = nav(mountMenu().wrapper).props()
-		expect(props.manifest.runtime.app).toEqual({ featuresRoadmapEnabled: enabled })
+		try {
+			const props = nav(mountMenu().wrapper).props()
+			expect(props.manifest.runtime.app).toEqual({ featuresRoadmapEnabled: enabled })
+		} finally {
+			loadState.mockImplementation((app, key, fallback) => fallback)
+		}
 	})
 
 	it.each([

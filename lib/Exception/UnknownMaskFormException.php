@@ -29,7 +29,7 @@ use InvalidArgumentException;
  *
  * Answered with 400 naming the entity type, so an administrator sees which entry to fix.
  *
- * @spec openspec/changes/anonymisation-placeholder-id-scope/specs/entity-relation-grondslagen/spec.md
+ * @spec openspec/specs/entity-relation-grondslagen/spec.md
  */
 class UnknownMaskFormException extends InvalidArgumentException {
 }//end class

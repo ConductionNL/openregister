@@ -67,42 +67,15 @@ final class OoxmlPackage {
 	private array $parts = [];
 
 	/**
-	 * Read a package from disk.
+	 * Constructor.
 	 *
-	 * @param string $path The package file.
+	 * OoxmlPackageReader builds a package from the parts it read off disk.
 	 *
-	 * @return self
-	 *
-	 * @throws SanitizationException When the file is not a readable OOXML package.
-	 *
-	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-spreadsheets-and-slides-are-sanitised-like-documents-req-rrs-003
+	 * @param array<string, string> $parts The parts, by name, in their original order.
 	 */
-	public static function read(string $path): self {
-		$zip = new ZipArchive();
-		if ($zip->open($path) !== true) {
-			throw new SanitizationException(reason: SanitizationException::REASON_CORRUPT_ZIP, message: 'Document is not a valid zip package');
-		}
-
-		$package = new self();
-		for ($index = 0; $index < $zip->numFiles; $index++) {
-			$name  = $zip->getNameIndex($index);
-			$bytes = $zip->getFromIndex($index);
-			if ($name === false || $bytes === false) {
-				$zip->close();
-				throw new SanitizationException(reason: SanitizationException::REASON_CORRUPT_ZIP, message: 'Document package has an unreadable part');
-			}
-
-			$package->parts[$name] = $bytes;
-		}
-
-		$zip->close();
-
-		if ($package->has(name: self::CONTENT_TYPES) === false) {
-			throw new SanitizationException(reason: SanitizationException::REASON_ENCRYPTED, message: 'Document is encrypted or not a valid OOXML package');
-		}
-
-		return $package;
-	}//end read()
+	public function __construct(array $parts=[]) {
+		$this->parts = $parts;
+	}//end __construct()
 
 	/**
 	 * Write the package to disk, replacing what is there.
