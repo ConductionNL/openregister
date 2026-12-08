@@ -214,6 +214,24 @@ run. Its graph is fixed: to change the graph, open a new draft
 switching it off is allowed on a published flow. A test run from the editor may
 use the draft.
 
+### Pinning a step's output for a dry run
+
+A dry run performs only side-effect-free steps and describes the rest, so a
+step that fetches or writes passes its input on unchanged. To try the steps
+after it with realistic data, pin example records on the step in the JSON pane:
+
+```json
+{ "id": "fetch", "type": "http", "config": { "url": "https://example.org/api" },
+  "pinnedOutput": [ { "status": "open" }, { "status": "closed" } ] }
+```
+
+In a dry run, a pinned step is neither performed nor described. Its
+configuration is still checked, and its pinned records go on as its output items,
+one item per record. The step's report says it used its pinned output.
+`pinnedOutput` must be a list of records (objects). Anything else fails the dry
+run. A real run ignores pins, so pinned examples never change what a
+published flow does.
+
 ## Triggers
 
 A trigger is the node where a run begins. A flow may carry several. Five

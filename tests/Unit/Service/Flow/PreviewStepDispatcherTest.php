@@ -163,4 +163,48 @@ class PreviewStepDispatcherTest extends TestCase {
 		self::assertSame($items, $dispatcher->dispatch(step: ['id' => 'r'], items: $items, context: []));
 		self::assertSame([], $dispatcher->previews());
 	}
+
+	/**
+	 * #2070: a pinned step hands on its pinned records and is not run.
+	 */
+	public function testAPinnedStepHandsOnItsPinnedRecordsWithoutRunning(): void {
+		$pure = new DryRunPureNode('pure');
+		$dispatcher = new PreviewStepDispatcher(registry: $this->registry(['pure' => $pure]));
+
+		$out = $dispatcher->dispatch(
+			step: ['id' => 'fetch', 'type' => 'pure', 'pinnedOutput' => [['status' => 'open'], ['status' => 'closed']]],
+			items: [FlowItems::item(json: ['a' => 1])],
+			context: []
+		);
+
+		self::assertSame(0, $pure->runs);
+		self::assertSame([FlowItems::item(json: ['status' => 'open']), FlowItems::item(json: ['status' => 'closed'])], $out);
+		self::assertSame(
+			['performed' => false, 'pinned' => true, 'summary' => 'Counting pure uses its pinned output (2 item(s))'],
+			$dispatcher->previews()['fetch']
+		);
+	}
+
+	/**
+	 * #2070: a pin does not hide a configuration the real run refuses.
+	 */
+	public function testAPinnedStepStillFailsOnAConfigurationTheRealRunRefuses(): void {
+		$dispatcher = new PreviewStepDispatcher(registry: $this->registry(['object-write' => new DryRunRefusingNode('object-write')]));
+
+		$this->expectException(UnexpectedValueException::class);
+		$this->expectExceptionMessage('An object-write step needs an operation.');
+
+		$dispatcher->dispatch(step: ['id' => 'w', 'type' => 'object-write', 'pinnedOutput' => [['a' => 1]]], items: [], context: []);
+	}
+
+	/**
+	 * #2070: an empty pin hands on no items, which a later step sees as an empty input.
+	 */
+	public function testAnEmptyPinHandsOnNoItems(): void {
+		$writer = new DryRunCountingNode('write');
+		$dispatcher = new PreviewStepDispatcher(registry: $this->registry(['write' => $writer]));
+
+		self::assertSame([], $dispatcher->dispatch(step: ['id' => 'w', 'type' => 'write', 'pinnedOutput' => []], items: [FlowItems::item(json: ['a' => 1])], context: []));
+		self::assertSame(0, $writer->runs);
+	}
 }
