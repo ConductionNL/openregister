@@ -33,6 +33,9 @@ use OCA\OpenRegister\Controller\FederatedConfigController;
 use OCA\OpenRegister\Service\Config\FederatedConfigAccess;
 use OCA\OpenRegister\Service\Config\FederatedConfigService;
 use OCA\OpenRegister\Service\Config\FederatedConfigTransport;
+use OCA\OpenRegister\Service\Audit\SecuritySettingRegistry;
+use OCA\OpenRegister\Service\Rbac\SettingsChangeAuditor;
+use OCA\OpenRegister\Service\Settings\SettingsAuditTrail;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\FederatedConfigControllerFactory;
 use OCP\IAppConfig;
 use OCP\IConfig;
@@ -42,6 +45,7 @@ use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
 
 /**
  * Reading and writing the trust configuration is administrators only.
@@ -51,6 +55,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Service\Config\FederatedConfigService
  * @uses \OCA\OpenRegister\Controller\Support\FederatedConfigControllerServices
  * @uses \OCA\OpenRegister\Service\Config\FederatedConfigTransport
+ * @uses \OCA\OpenRegister\Service\Settings\SettingsAuditTrail
  */
 class FederatedConfigControllerTrustGateTest extends TestCase {
 
@@ -83,6 +88,27 @@ class FederatedConfigControllerTrustGateTest extends TestCase {
 	private IGroupManager&MockObject $groupManager;
 
 	/**
+	 * The logger, mocked.
+	 *
+	 * @var LoggerInterface&MockObject
+	 */
+	private LoggerInterface&MockObject $logger;
+
+	/**
+	 * The settings-change auditor, mocked.
+	 *
+	 * @var SettingsChangeAuditor&MockObject
+	 */
+	private SettingsChangeAuditor&MockObject $auditor;
+
+	/**
+	 * Per-org publish/install gating, mocked.
+	 *
+	 * @var FederatedConfigAccess&MockObject
+	 */
+	private FederatedConfigAccess&MockObject $access;
+
+	/**
 	 * Build the controller over mocked collaborators.
 	 *
 	 * @return void
@@ -94,6 +120,9 @@ class FederatedConfigControllerTrustGateTest extends TestCase {
 		$this->request = $this->createMock(IRequest::class);
 		$this->userSession = $this->createMock(IUserSession::class);
 		$this->groupManager = $this->createMock(IGroupManager::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
+		$this->auditor = $this->createMock(SettingsChangeAuditor::class);
+		$this->access = $this->createMock(FederatedConfigAccess::class);
 
 	}//end setUp()
 
@@ -119,9 +148,10 @@ class FederatedConfigControllerTrustGateTest extends TestCase {
 			'openregister',
 			$this->request,
 			$this->service,
-			$this->createMock(FederatedConfigAccess::class),
-			new \OCA\OpenRegister\Controller\Support\ControllerSession($this->userSession, $this->groupManager, $this->createMock(\Psr\Log\LoggerInterface::class)),
-			$this->createMock(IConfig::class));
+			$this->access,
+			new \OCA\OpenRegister\Controller\Support\ControllerSession($this->userSession, $this->groupManager, $this->logger),
+			$this->createMock(IConfig::class),
+			new SettingsAuditTrail($this->auditor, $this->createMock(SecuritySettingRegistry::class)));
 
 	}//end controllerFor()
 
@@ -284,6 +314,67 @@ class FederatedConfigControllerTrustGateTest extends TestCase {
 		$this->assertSame(200, $response->getStatus());
 
 	}//end testAnAdminCanSetATrustField()
+
+	/**
+	 * A trust change is logged with the administrator who made it and each
+	 * changed field's old and new value, and lands on the audit trail.
+	 *
+	 * @return void
+	 */
+	public function testATrustChangeIsRecordedWithActorOldAndNewValue(): void {
+		$before = ['sourceAllowlist' => '', 'trustedKeys' => 'old-key'];
+		$after  = ['sourceAllowlist' => '', 'trustedKeys' => 'old-key,a-public-key'];
+		$this->service->method('getTrustConfig')->willReturnOnConsecutiveCalls($before, $after);
+		$this->request->method('getParam')->willReturnCallback(
+			static fn (string $name, mixed $default = null): mixed => ($name === 'trustKey' ? 'a-public-key' : $default)
+		);
+		$this->logger->expects($this->once())->method('info')->with(
+			$this->stringContains('Trust configuration changed'),
+			['actor' => 'someone', 'changes' => ['trustedKeys' => ['old' => 'old-key', 'new' => 'old-key,a-public-key']]]
+		);
+		$this->auditor->expects($this->once())->method('recordUpdate')
+			->with('openregister.federated-config', $before, $after);
+
+		$this->assertSame(200, $this->controllerFor(isAdmin: true)->setTrust()->getStatus());
+
+	}//end testATrustChangeIsRecordedWithActorOldAndNewValue()
+
+	/**
+	 * A refused trust change is logged with who tried it, and nothing is audited as changed.
+	 *
+	 * @return void
+	 */
+	public function testARefusedTrustChangeIsLogged(): void {
+		$this->request->method('getParam')->willReturn('a-key');
+		$this->logger->expects($this->once())->method('warning')->with(
+			$this->stringContains('Refused a trust-configuration change'),
+			['actor' => 'someone']
+		);
+		$this->auditor->expects($this->never())->method('recordUpdate');
+
+		$this->assertSame(403, $this->controllerFor(isAdmin: false)->setTrust()->getStatus());
+
+	}//end testARefusedTrustChangeIsLogged()
+
+	/**
+	 * An install refused because the caller is not in the install groups is logged with who tried it.
+	 *
+	 * @return void
+	 */
+	public function testARefusedInstallIsLogged(): void {
+		$this->access->method('canInstall')->willReturn(false);
+		$this->request->method('getParam')->willReturnCallback(
+			static fn (string $name, mixed $default = null): mixed => ($name === 'type' ? 'demo.type' : $default)
+		);
+		$this->service->expects($this->never())->method('install');
+		$this->logger->expects($this->once())->method('warning')->with(
+			$this->stringContains('Refused a bundle install'),
+			['actor' => 'someone', 'type' => 'demo.type']
+		);
+
+		$this->assertSame(403, $this->controllerFor(isAdmin: false)->install()->getStatus());
+
+	}//end testARefusedInstallIsLogged()
 
 	/**
 	 * The documented upgrade action sends a JSON `true`; the controller casts it
