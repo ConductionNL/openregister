@@ -1,0 +1,4 @@
+# integriq-a3 log
+- 2026-12-08T07:47:55Z run start (session-20261208T074755-inta3); first run of this lane. integriq CLOUD rows (TASK-TRIAGE L60-65: retire-integriq-flow-schema, objecten-api-facade, decidesk GO 2.1) and Ruben's 7 Dec integriq decisions (Outlook task pane #4432 + Word/Excel pane #4442 + gate-82 #4476; old pages removed #4431, flow-native-synchronization archived) verified merged on development d6c62d18 (by integriq-p1). Every other open integriq task is RUBEN/EXTERNAL/LOCALHOST.
+- 2026-12-08T07:47:55Z DONE integriq scope
+- 2026-12-08T07:47:55Z OVERFLOW run start
