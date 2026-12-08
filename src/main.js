@@ -96,6 +96,24 @@ const GENERIC_INTEGRATION_DESCRIPTORS = [
 		order: 33,
 		referenceType: 'opencorporates',
 	},
+	{
+		// BrpPersonProvider: a person lookup through the connector's
+		// `brp-haalcentraal` source (#2454). Label and icon as the provider's.
+		id: 'brp-haalcentraal',
+		label: t('openregister', 'BRP Person Register (HaalCentraal)'),
+		icon: 'AccountSearch',
+		order: 34,
+		referenceType: 'brp-haalcentraal',
+	},
+	{
+		// MessageDispatchProvider: SMS / WhatsApp sent through a connector
+		// messaging source (#2454). Label and icon as the provider's.
+		id: 'message-dispatch',
+		label: t('openregister', 'Outbound messaging (SMS / WhatsApp)'),
+		icon: 'MessageText',
+		order: 35,
+		referenceType: 'message-dispatch',
+	},
 ]
 
 // The connector app answers to `integriq` on development and `openconnector`

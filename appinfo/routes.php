@@ -750,8 +750,8 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedAliases
         // Note: entityId uses .+ (not [^/]+) because mail entity refs are `{accountId}/{messageId}`
         // with a RAW slash — the sidebar deliberately does not URL-encode it (Apache rejects %2F in
         // paths unless AllowEncodedSlashes is on; see commit d8acb45f0). The legacy underscore-
-        // prefixed variant below (linkedEntity#reverseLookup on /api/linked/_{type}/{entityId}) coexists
-        // for backwards compatibility with older mail-sidebar clients; deduplicate in a future cleanup.
+        // prefixed entry for /api/linked/_{type}/{entityId} is gone (#1535): this route, registered
+        // first, already matched that path, and the mail sidebar ships inside OpenRegister and calls it.
         ['name' => 'linked_entity#reverseLookup', 'url' => '/api/linked/{type}/{entityId}', 'verb' => 'GET', 'requirements' => ['type' => '[^/]+', 'entityId' => '.+']],
 
         // Objects.
@@ -1342,7 +1342,6 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedAliases
         ['name' => 'linkedEntity#removeObjectLink', 'url' => '/api/objects/{uuid}/_{type}/{entityId}','verb' => 'DELETE', 'requirements' => ['uuid' => '[^/]+', 'type' => '[a-z]+', 'entityId' => '.+']],
         ['name' => 'linkedEntity#addRegisterLink',  'url' => '/api/registers/{uuid}/_{type}',         'verb' => 'POST',   'requirements' => ['uuid' => '[^/]+', 'type' => '[a-z]+']],
         ['name' => 'linkedEntity#addSchemaLink',    'url' => '/api/schemas/{uuid}/_{type}',           'verb' => 'POST',   'requirements' => ['uuid' => '[^/]+', 'type' => '[a-z]+']],
-        ['name' => 'linkedEntity#reverseLookup',    'url' => '/api/linked/_{type}/{entityId}',        'verb' => 'GET',    'requirements' => ['type' => '[a-z]+', 'entityId' => '.+']],
 
         // TMLO metadata export endpoints (declarative archival metadata per Dutch TMLO standard).
         ['name' => 'tmlo#summary',      'url' => '/api/tmlo/{register}/{schema}/summary',                'verb' => 'GET'],
