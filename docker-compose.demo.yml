@@ -65,6 +65,9 @@ services:
       # PHP Configuration
       - PHP_MEMORY_LIMIT=2G
       - PHP_UPLOAD_LIMIT=1G
+    volumes:
+      # Named, so the cron container below runs the same installation.
+      - nextcloud:/var/www/html
     depends_on:
       db:
         condition: service_healthy
@@ -108,6 +111,10 @@ services:
         php /var/www/html/occ app:install opencatalogi --allow-unstable 2>&1 || echo "OpenCatalogi installation result: $$?"
         php /var/www/html/occ app:enable opencatalogi 2>&1 || true
 
+        # Background jobs run from the cron container below, so scheduled
+        # flows, retention sweeps and other timed jobs run on time (#5386).
+        php /var/www/html/occ background:cron
+
         # Enable debug mode for development
         php /var/www/html/occ config:system:set debug --value=true --type=boolean
         php /var/www/html/occ config:system:set loglevel --value=0 --type=integer
@@ -118,6 +125,20 @@ services:
 
         # Keep container running
         wait $$APACHE_PID
+
+  # Cron: runs Nextcloud's background jobs every 5 minutes against the same
+  # installation (image entrypoint /cron.sh). Without it background jobs only
+  # run in AJAX mode, while someone has a page open, and scheduled flows and
+  # retention sweeps do not run on time (#5386).
+  cron:
+    image: nextcloud
+    container_name: openregister-demo-cron
+    restart: always
+    volumes:
+      - nextcloud:/var/www/html
+    entrypoint: /cron.sh
+    depends_on:
+      - nextcloud
 
   # Tilburg WOO UI - Public interface for WOO documents
   tilburg-woo-ui:
@@ -179,3 +200,6 @@ services:
       timeout: 10s
       retries: 3
       start_period: 30s
+
+volumes:
+  nextcloud:

@@ -413,6 +413,17 @@ Work the categories in roughly volume-descending order so the baseline shrinks v
       trio) and PreferenceKey::matches (PersonalStateReader::isPreferenceKey); the old constants alias the new ones. Each new
       class has a direct test that also pins the old entry point. Left as above, plus Entity::fromRow on QualityAuditFailure,
       View and Watcher (Nextcloud's own named constructor) and FlowExpression (registers its operators once, static state).
+      Then (or-builder-1, 8 Dec run 2, full phpmd over lib on main b06b493b: 673 findings) the regressions merged
+      since: LongVariable 2 -> 0 (Schema's private configBeforeCheck / authUnchecked), MissingImport 1 -> 0 (RegisterMapper
+      imports RuntimeException), ElseExpression 1 -> 0 (SchemaMapper::findMultiple guards each preload), StaticAccess 83 -> 82
+      (DeletionMoment::of split out of DeletedFilter::deletedAt for the trash statistics walk, the old static delegating;
+      DeletionMomentTest pins both). Left in the small categories: BooleanArgumentFlag 6 (createZip/createObjectFilesZip
+      $publishedOnly and findAcrossAllSources $includeDeleted are interface signatures that fleet apps call),
+      CredentialSharesToGrantsCommand::execute and AnnotationNotifier::resolveOwnedLink complexity, TooManyFields 3.
+      Then (or-builder-1, 8 Dec run 2) those two: CyclomaticComplexity 2 -> 0 and NPathComplexity 1 -> 0.
+      CredentialSharesToGrantsCommand::execute hands its closing line to summaryLine() (10/256 -> 8/64);
+      AnnotationNotifier::resolveOwnedLink reads an empty link as `(string)$owned === ''` and an absolute one with one
+      `^https?://` match (11 -> 9; class complexity 61 -> 59); AnnotationNotifierLinkTest gains the absolute-link case.
 - [ ] 3.3 After each category: confirm violation count drops. No `phpmd.baseline.xml` exists — violations are live. Once count reaches 0: fix the `|| echo 'PHPMD not installed, skipping...'` fallback in `composer.json` phpmd script so failures actually fail CI. **Gated on 3.2 reaching zero.** Removing the `|| echo` fallback today would flip CI red on the 52 outstanding violations (per task 3.1 baseline). Tracked alongside 3.2.
       Open (or-02, 5 Dec): a multi-PR burn-down over the whole codebase, longer than one lane run; left for the debt lanes.
 

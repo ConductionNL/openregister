@@ -2184,13 +2184,18 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 	 * 2-letter language code (`nl`, `en`, …) so the result aligns with
 	 * the per-locale subject map keys. A user without a preference of
 	 * their own reads the instance's `default_language`, as Nextcloud's
-	 * own UI does. Returns null when the IConfig dependency is absent
-	 * (older test fixtures) or when neither is set; callers fall through
-	 * to the default locale fallback chain in `resolveLocalizedSubject()`.
+	 * own UI does. An instance that sets `force_language` speaks that
+	 * language to everybody, whatever a user stored, as Nextcloud's own
+	 * IFactory::getUserLanguage() does. Returns null when the IConfig
+	 * dependency is absent (older test fixtures) or when nothing is set;
+	 * callers fall through to the default locale fallback chain in
+	 * `resolveLocalizedSubject()`.
 	 *
 	 * @param string $uid Nextcloud user identifier.
 	 *
 	 * @return string|null The 2-letter language code, or null when unknown.
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	private function resolveUserLocale(string $uid): ?string {
 		if ($this->audience->config === null) {
@@ -2198,6 +2203,11 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 		}
 
 		try {
+			$forced = $this->audience->config->getSystemValue('force_language', false);
+			if (is_string($forced) === true && $forced !== '') {
+				return $this->bareLanguage(raw: $forced);
+			}
+
 			$raw = $this->audience->config->getUserValue($uid, 'core', 'lang', '');
 			if ($raw === '') {
 				$raw = $this->audience->config->getSystemValueString('default_language', '');
@@ -2279,6 +2289,7 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 	private function canonicalSubject(string $trigger): string {
 		return match ($trigger) {
 			'created' => 'object_created',
+			'deleted' => 'object_deleted',
 			'transition' => 'object_transitioned',
 			self::NOTE_TRIGGER => 'object_note_added',
 			default => 'object_updated',

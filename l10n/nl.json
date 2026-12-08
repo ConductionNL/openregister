@@ -18,6 +18,8 @@
         "{schema} {title} deleted": "{schema} {title} verwijderd",
         "Object \"%1$s\" created": "Object \"%1$s\" aangemaakt",
         "Object \"%1$s\" updated": "Object \"%1$s\" bijgewerkt",
+        "Object \"%1$s\" deleted": "Object \"%1$s\" verwijderd",
+        "Object \"%1$s\" deleted from register \"%2$s\"": "Object \"%1$s\" verwijderd uit register \"%2$s\"",
         "New note on \"%1$s\"": "Nieuwe notitie bij \"%1$s\"",
         "New note on \"%1$s\" in register \"%2$s\"": "Nieuwe notitie bij \"%1$s\" in register \"%2$s\"",
         "Object \"%1$s\" assigned to you": "Object \"%1$s\" aan je toegewezen",
@@ -1192,6 +1194,8 @@
         "Keyword GIN index": "Keyword GIN index",
         "Kill switch — stop all flow execution now": "Noodstop — stop nu alle flow-uitvoering",
         "KvK company register": "KvK Handelsregister",
+        "BRP Person Register (HaalCentraal)": "BRP-personenregister (HaalCentraal)",
+        "Outbound messaging (SMS / WhatsApp)": "Uitgaande berichten (sms / WhatsApp)",
         "LLM Configuration": "LLM-configuratie",
         "LLM actions menu": "LLM-actiemenu",
         "LLM configuration saved successfully": "LLM configuratie opgeslagen succesvol",
@@ -3333,6 +3337,7 @@
         "Generic HTTP Basic password (app-injected)": "Algemeen HTTP Basic-wachtwoord (de app voegt het in)",
         "Generic OAuth2 client secret (app-injected)": "Algemeen OAuth2-clientgeheim (de app voegt het in)",
         "Generic JWT signing secret (app-injected)": "Algemeen JWT-ondertekeningsgeheim (de app voegt het in)",
+        "Generic private key (used by the app itself)": "Algemene privésleutel (de app gebruikt hem zelf)",
         "\"%1$s\" does not hold files.": "\"%1$s\" bevat geen bestanden.",
         "The file did not arrive. Please try again.": "Het bestand is niet aangekomen. Probeer het opnieuw.",
         "The file is %1$s MB; \"%2$s\" takes at most %3$s MB.": "Het bestand is %1$s MB; \"%2$s\" neemt maximaal %3$s MB aan.",
@@ -3520,7 +3525,19 @@
         "_The e-Depot could not be reached after %n attempt. Nothing is retried until you start the transfer again._::_The e-Depot could not be reached after %n attempts. Nothing is retried until you start the transfer again._": [
             "Het e-Depot was na %n poging niet bereikbaar. Er wordt niets meer geprobeerd tot je de overbrenging opnieuw start.",
             "Het e-Depot was na %n pogingen niet bereikbaar. Er wordt niets meer geprobeerd tot je de overbrenging opnieuw start."
-        ]
+        ],
+        "An email needs a body.": "Een e-mail heeft een tekst nodig.",
+        "An email needs at least one recipient.": "Een e-mail heeft minstens één ontvanger nodig.",
+        "External recipients must be none, object or any, not \"%s\".": "Externe ontvangers moet none, object of any zijn, niet \"%s\".",
+        "messageCategory must be one of %1$s, not \"%2$s\".": "messageCategory moet een van %1$s zijn, niet \"%2$s\".",
+        "Who to mail": "Wie mailen",
+        "User or group ids, email addresses, or a field such as {{ assignee }}. Groups are expanded; addresses need external recipients.": "Gebruikers- of groeps-id's, e-mailadressen of een veld zoals {{ assignee }}. Groepen worden uitgeklapt; adressen hebben externe ontvangers nodig.",
+        "External recipients": "Externe ontvangers",
+        "Set to none to refuse email addresses, object to mail only addresses on the item, or any to mail every valid address.": "Kies none om e-mailadressen te weigeren, object om alleen adressen op het item te mailen, of any om elk geldig adres te mailen.",
+        "Placeholders such as {{ name }} read fields from the item, the same syntax a schema notification uses.": "Plaatshouders zoals {{ name }} lezen velden van het item, met dezelfde syntaxis als een schemamelding.",
+        "Body": "Tekst",
+        "What the email says. Placeholders read fields from the item.": "Wat de e-mail zegt. Plaatshouders lezen velden van het item.",
+        "Stop receiving these messages: %s": "Deze berichten niet meer ontvangen: %s"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {
