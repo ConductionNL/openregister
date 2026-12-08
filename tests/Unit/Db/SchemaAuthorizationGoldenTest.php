@@ -27,6 +27,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\GrantActor;
 use OCA\OpenRegister\Kernel\Contracts\Value\GrantObject;
 use OCA\OpenRegister\Kernel\Contracts\Value\GrantQuery;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Db\Schema\SchemaGrantEvaluator;
 use OCA\OpenRegister\Service\Rbac\PermissionCatalogue;
 use PHPUnit\Framework\TestCase;
 use Throwable;
@@ -37,7 +38,7 @@ use OCA\OpenRegister\Db\Schema\DeclaredActions;
  *
  * The fixture was written from the entity before its authorization rules
  * moved into collaborators: which blocks validateAuthorization() accepts and
- * with which message it refuses the others, what hasPermission() answers for
+ * with which message it refuses the others, what the schema's grant evaluation answers for
  * each actor and object, and what the property-level readers return. A move
  * that changes any one of them fails here, naming the case.
  *
@@ -55,7 +56,7 @@ class SchemaAuthorizationGoldenTest extends TestCase {
 		foreach ($this->permissionCases() as $name => [$authorization, $arguments]) {
 			$schema = new Schema();
 			$schema->setAuthorization($authorization);
-			$actual['permission '.$name] = $schema->hasPermission($this->grantQuery(...$arguments));
+			$actual['permission '.$name] = (new SchemaGrantEvaluator())->allows(authorization: $schema->getAuthorization(), query: $this->grantQuery(...$arguments));
 		}
 
 		foreach ($this->propertyCases() as $name => $properties) {
@@ -249,7 +250,7 @@ class SchemaAuthorizationGoldenTest extends TestCase {
 	}
 
 	/**
-	 * The GrantQuery Schema::hasPermission() takes, built from the group, action, actor and object fields.
+	 * The GrantQuery SchemaGrantEvaluator::allows() takes, built from the group, action, actor and object fields.
 	 *
 	 * @return GrantQuery
 	 */
