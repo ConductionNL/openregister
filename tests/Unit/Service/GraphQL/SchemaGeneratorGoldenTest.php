@@ -28,6 +28,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\GraphQL;
 use GraphQL\Type\Definition\ObjectType;
 use GraphQL\Utils\SchemaPrinter;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Db\Schema\PropertyAuthorization;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\GraphQL\GraphQLResolver;
 use OCA\OpenRegister\Search\Service\GraphQL\SchemaGenerator;
@@ -97,6 +98,10 @@ class SchemaGeneratorGoldenTest extends TestCase {
 		$rbac = $this->createMock(PropertyRbacHandler::class);
 		$rbac->method('couldReadProperty')->willReturn(true);
 		$rbac->method('isAdmin')->willReturn(true);
+		// Since #14029 the type mapper reads the authorization blocks through the handler; answer as the real one does.
+		$rbac->method('propertyAuthorizations')->willReturnCallback(
+			static fn (Schema $schema): array => (new PropertyAuthorization())->all(properties: $schema->getProperties())
+		);
 
 		return new SchemaGenerator($schemas, $session, $rbac);
 	}//end generator()
