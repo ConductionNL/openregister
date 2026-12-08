@@ -6,3 +6,7 @@
 - APP RED (nc-vue CnWidgetPicker layout): widgets-picker-board-sync "opens one dialog ... in that order" - cards in 2 columns (grid repeat(2)), board at 1120 px has 4.
 - SANDBOX: widget-picker-miniatures samples test needs Talk (communities, requiresApp spreed) and dossiq/integriq (flow-runs, tasks); not on this rig.
 # Task 5 stays unticked until the two kit layout reds are fixed in nextcloud-vue (lane PG / widget-kit owners, WIDGET-KIT.md).
+# 2026-12-08T13:09:40Z follow-up: four more picker-bound specs (live-launchpad-1's 11:55Z note), rig rebuilt on development b61b6d06 (edit bar = CnPageEditBar):
+- development: calendar-widget-config, divider-widget-discovery, widgets-canvas-search, role-feature-permissions red (14 failed of 45), all '.widget-picker*' selectors + the tile card now opening its form on a click.
+- fixed per spec file, all green live: calendar-widget-config 10/10, divider-widget-discovery 2/2, role-feature-permissions 28/28, widgets-canvas-search 5/5. Branches pushed: cloud/e2e-launchpad-{calendar-widget-config,divider-widget-discovery,role-feature-permissions,widgets-canvas-search}. PR creation refused by GitHub's secondary rate limit (content creation) 12:50Z-13:15Z; retrying.
+- launchpad#3869 merged development in + board-sync tile test fixed: 37+1 passed on b61b6d06; still red: the 2 nc-vue layout reds + the sandbox miniatures test (unchanged).
