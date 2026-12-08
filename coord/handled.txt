@@ -4431,3 +4431,5 @@ nextcloud-vue#3372 handled 2026-12-08T21:13:29Z
 nextcloud-vue#3373 handled 2026-12-08T21:13:29Z
 nextcloud-vue#3374 handled 2026-12-08T21:13:29Z
 integriq#4573 handled 2026-12-08T21:13:29Z
+nextcloud-vue#3373 handled 2026-12-08T21:15:05Z
+integriq#4573 handled 2026-12-08T21:15:05Z
