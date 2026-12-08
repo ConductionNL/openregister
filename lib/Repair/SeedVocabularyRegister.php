@@ -62,12 +62,6 @@ class SeedVocabularyRegister implements IRepairStep {
 	 */
 	private const REGISTER_PATH = '/lib/Settings/vocabulary_register.json';
 
-	/**
-	 * Descriptor version passed to the importer's version_compare gate.
-	 *
-	 * @var string
-	 */
-	private const REGISTER_VERSION = '1.1.0';
 
 	/**
 	 * Configuration identity for the descriptor (its own appId so the
@@ -235,7 +229,7 @@ class SeedVocabularyRegister implements IRepairStep {
 		$this->descriptors->configurationService->importFromApp(
 			appId: self::CONFIG_APP_ID,
 			data: $data,
-			version: self::REGISTER_VERSION,
+			version: DescriptorVersion::of(data: $data),
 			force: false
 		);
 	}//end importDescriptor()

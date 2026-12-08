@@ -48,12 +48,6 @@ class ImportFormsRegister extends AbstractRegisterImportStep {
 	 */
 	protected const REGISTER_PATH = '/lib/Settings/forms_register.json';
 
-	/**
-	 * The descriptor version this step ships.
-	 *
-	 * @var string
-	 */
-	protected const REGISTER_VERSION = '1.1.0';
 
 	/**
 	 * The register's name in output.
