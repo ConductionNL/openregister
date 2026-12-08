@@ -27,6 +27,8 @@ namespace OCA\OpenRegister\Service\Dmn;
 
 use OCA\OpenRegister\Contract\RegisterSchemaSlugs;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use Throwable;
 use UnexpectedValueException;
 
@@ -143,18 +145,74 @@ class DecisionTableStore {
 	}//end evaluate()
 
 	/**
+	 * The table a reference names, as the caller may read it.
+	 *
+	 * Unlike find(), this read applies the register's RBAC and multitenancy:
+	 * it serves a download for a person, not a flow running as the system.
+	 * A table the caller may not read answers null, the same as one that does
+	 * not exist, so the answer does not reveal that it does. The table is not
+	 * validated: an export copies what is stored, runnable or not.
+	 *
+	 * @param string $reference The table's key or uuid.
+	 *
+	 * @return array<string, mixed>|null The table, or null when the caller can read none with that reference.
+	 *
+	 * @throws UnexpectedValueException When the register cannot be read, or more than one readable table carries the key.
+	 *
+	 * @spec openspec/specs/decision-table-dmn-interchange/spec.md
+	 */
+	public function findReadable(string $reference): ?array {
+		$reference = trim($reference);
+		if ($reference === '') {
+			return null;
+		}
+
+		return $this->lookup(reference: $reference, asCaller: true);
+	}//end findReadable()
+
+	/**
+	 * Store a new table in the register, as the caller.
+	 *
+	 * The write applies the register's RBAC and multitenancy: who may author a
+	 * table is the register's call, as for a save through the object API.
+	 *
+	 * @param array<string, mixed> $table The table, already validated.
+	 *
+	 * @return string The new table's uuid.
+	 *
+	 * @throws \Exception When the register refuses the write (rights, validation).
+	 *
+	 * @spec openspec/specs/decision-table-dmn-interchange/spec.md#requirement-dmn-import-takes-the-subset-the-evaluator-runs-and-refuses-the-rest-by-name-req-dmnx-002
+	 */
+	public function createAsCaller(array $table): string {
+		// The target goes in the save options: saveObject() does not read it from `@self`,
+		// so the old createObject() call reached the cascade with no schema and failed 500.
+		$saved = $this->objects->saveObject(
+			object: $table,
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::REGISTER, schema: self::SCHEMA)),
+			_rbac: true,
+			_multitenancy: true
+		);
+
+		return (string)$saved->getUuid();
+	}//end createAsCaller()
+
+	/**
 	 * Find the stored row by key first, then by uuid.
 	 *
 	 * @param string $reference The table's key or uuid.
+	 * @param bool   $asCaller  Read with the caller's RBAC and multitenancy instead of as the system.
 	 *
 	 * @return array<string, mixed>|null The table, or null when none carries the reference.
 	 *
 	 * @throws UnexpectedValueException When the register cannot be read, or more than one table carries the key.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) One switch between the system read and the caller's read.
 	 */
-	private function lookup(string $reference): ?array {
+	private function lookup(string $reference, bool $asCaller=false): ?array {
 		$byKey  = [];
 		$byUuid = null;
-		foreach ($this->tableRows() as $entity) {
+		foreach ($this->tableRows(asCaller: $asCaller) as $entity) {
 			$data = $entity->getObject();
 			if (is_array($data) === false) {
 				continue;
@@ -176,19 +234,23 @@ class DecisionTableStore {
 	/**
 	 * Every row of the decision-table register.
 	 *
+	 * @param bool $asCaller Apply the caller's RBAC and multitenancy; the system read skips both.
+	 *
 	 * @return array<int|string, mixed> The rows.
 	 *
 	 * @throws UnexpectedValueException When the register cannot be read.
 	 *
 	 * @spec openspec/specs/flow-decision-tables/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) One switch between the system read and the caller's read.
 	 */
-	private function tableRows(): array {
+	private function tableRows(bool $asCaller=false): array {
 		try {
 			$rows = $this->objects->searchObjectsBySlug(
 				target: new RegisterSchemaSlugs(register: self::REGISTER, schema: self::SCHEMA),
 				filters: [],
-				_rbac: false,
-				_multitenancy: false
+				_rbac: $asCaller,
+				_multitenancy: $asCaller
 			);
 		} catch (Throwable $failure) {
 			throw new UnexpectedValueException(

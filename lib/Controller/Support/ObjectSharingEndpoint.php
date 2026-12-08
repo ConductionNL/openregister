@@ -79,10 +79,15 @@ final class ObjectSharingEndpoint {
 	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
 	 */
 	public function resolve(ObjectRef $ref): ObjectEntity|JSONResponse {
-		// Aimed outside the try: an unknown register or schema is not an
-		// unreadable object, and is left to propagate as it always has.
-		$this->objectService->setRegister((string)$ref->register);
-		$this->objectService->setSchema((string)$ref->schema);
+		// An unknown register or schema is the caller's 404 like an unknown
+		// object (a made-up path answered 500 before); any other failure of
+		// the lookup still propagates.
+		try {
+			$this->objectService->setRegister((string)$ref->register);
+			$this->objectService->setSchema((string)$ref->schema);
+		} catch (DoesNotExistException $e) {
+			return HiddenObjectAnswer::notFound();
+		}
 		if ($this->aimAt(id: $ref->id) === false) {
 			return HiddenObjectAnswer::notFound();
 		}
@@ -101,7 +106,7 @@ final class ObjectSharingEndpoint {
 	 *
 	 * @return bool True when the service is aimed at a row.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-an-object-lists-its-grants-with-their-origin/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	private function aimAt(string $id): bool {
 		try {
