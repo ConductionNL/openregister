@@ -585,8 +585,8 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 *
 	 * @deprecated The entity (Kernel) should not construct a Core helper. Ask
 	 *             {@see \OCA\OpenRegister\Db\Schema\PropertyAuthorization::hasAny()} with the
-	 *             schema's getProperties() instead; every Core caller in openregister outside
-	 *             SaveObject and SaveObjects does. Kept until no app calls it.
+	 *             schema's getProperties() instead; every Core caller in openregister
+	 *             does. Kept until no app calls it.
 	 */
 	public function hasPropertyAuthorization(): bool {
 		return (new PropertyAuthorization())->hasAny(properties: $this->properties);
@@ -601,8 +601,8 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 *
 	 * @deprecated The entity (Kernel) should not construct a Core helper. Ask
 	 *             {@see \OCA\OpenRegister\Db\Schema\PropertyAuthorization::forProperty()} with the
-	 *             schema's getProperties() instead; every Core caller in openregister outside
-	 *             SaveObject and SaveObjects does. Kept until no app calls it.
+	 *             schema's getProperties() instead; every Core caller in openregister
+	 *             does. Kept until no app calls it.
 	 */
 	public function getPropertyAuthorization(string $propertyName): ?array {
 		return (new PropertyAuthorization())->forProperty(properties: $this->properties, propertyName: $propertyName);
@@ -615,8 +615,8 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 *
 	 * @deprecated The entity (Kernel) should not construct a Core helper. Ask
 	 *             {@see \OCA\OpenRegister\Db\Schema\PropertyAuthorization::all()} with the
-	 *             schema's getProperties() instead; every Core caller in openregister outside
-	 *             SaveObject and SaveObjects does. Kept until no app calls it.
+	 *             schema's getProperties() instead; every Core caller in openregister
+	 *             does. Kept until no app calls it.
 	 */
 	public function getPropertiesWithAuthorization(): array {
 		return (new PropertyAuthorization())->all(properties: $this->properties);
