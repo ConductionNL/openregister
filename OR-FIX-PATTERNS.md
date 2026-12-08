@@ -1158,3 +1158,12 @@ Fix: resolve each conflict to main's side (git checkout --theirs), then diff vs 
 - Symptom: testNoOutsideFileNamesTheClass 'Type against <X>Interface instead.', an extra file (e.g. Listener/...) in the actual list.
 - Cause: the PR imports the concrete Service class (e.g. ObjectActionDefinition) only for a public const such as ACTION_BLOCK.
 - Fix: drop the import and use the literal locally, as main's RegisterMapper does for 'x-openregister-action' (#13994 f4de184e). Never add the file to the test's kept list.
+
+## DataProvidersAreAttributesTest red: a new test uses a @dataProvider docblock (or-fix-4, 8 Dec)
+- Symptom: tests/Unit/Architecture/DataProvidersAreAttributesTest::testNoUnitTestDeclaresDataInItsDocblock lists '<path>Test.php (@dataProvider)'.
+- Cause: main enforces PHPUnit attributes; PRs written from older templates still put @dataProvider in the docblock (#13954 ObjectReadAccessInterfaceReadsTest; main's own ShellBootReadsTest, fixed by #13883).
+- Fix: add 'use PHPUnit\Framework\Attributes\DataProvider;' and replace the docblock with #[DataProvider('<provider>')] above the test method. Only the PR's own files; a listed file the PR does not touch is main's red.
+## C07 background-job pin refuses a Compliance caller switching to its own AuditTrailMapper (or-fix-1)
+- Symptom: C07InterfaceBindingsTest::testNoBackgroundJobNamesTheClass with data set Db\AuditTrailMapper lists BackgroundJob/Support/* files ('Type against AuditTrailMapperInterface instead').
+- Cause: C5-06 (core.md 3.2) has Compliance's own callers use AuditTrailMapper directly (the interface counts to Core); C07 still pins every background job to the interface.
+- Fix: add the file to C07's OWN_AREA_JOB_FILES[AuditTrailMapper::class] (introduced in #13941 a86b3f18); testEveryOwnAreaJobFileStillNamesItsClass guards stale entries. Never revert the PR's switch.
