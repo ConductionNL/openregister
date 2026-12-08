@@ -23,3 +23,4 @@
 - 2026-12-08T12:47:21Z START INTEGRIQ-FIXES batch 2 (egress/SSRF/XXE: #1004 #965 #2110 #970 #960), lease iq-issues-2, branch app-lane/integriq-a3/iq-issues-2. Batch 1 waits: port/beta-user-api and port/beta-scim-jobs not in development yet. [skip ci]
 - 2026-12-08T13:04:44Z iq-issues-2 progress: branch app-lane/integriq-a3/iq-issues-2 pushed with #1004 (CallService guard + redirects + seed repair + CI seed allowlist), #2110, #970 (a)+(c), #960; full unit suite running. [skip ci]
 - 2026-12-08T13:05:26Z START INTEGRIQ-FIXES batch 3 (injection/parsing: #967 #2106 #2107), lease iq-issues-3, branch app-lane/integriq-a3/iq-issues-3. [skip ci]
+- 2026-12-08T13:06:38Z PR integriq#4513 INTEGRIQ-FIXES batch 2 (Fixes #1004 #965 #2110 #970 #960; #970(b) retries left open), merge refused: MERGE PLEASE queued. Lease iq-issues-2 released. [skip ci]
