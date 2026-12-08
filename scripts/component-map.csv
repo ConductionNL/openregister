@@ -998,6 +998,7 @@ Event/ConfigurationUpdatedEvent.php,22,Event,Event,Event/ConfigurationUpdatedEve
 Event/ConversationCreatedEvent.php,14,Event,Event,Event/ConversationCreatedEvent.php,0,,Kernel
 Event/ConversationDeletedEvent.php,14,Event,Event,Event/ConversationDeletedEvent.php,0,,Kernel
 Event/ConversationUpdatedEvent.php,22,Event,Event,Event/ConversationUpdatedEvent.php,0,,Kernel
+Event/CredentialReferencesEvent.php,,Event,,,,,Integrations
 Event/CredentialRelinkRequiredEvent.php,26,Event,Event,Event/CredentialRelinkRequiredEvent.php,0,,Integrations
 Event/CustomScopeEvaluatedEvent.php,31,Event,Event,Event/CustomScopeEvaluatedEvent.php,0,,Core
 Event/CustomScopeEvaluatingEvent.php,49,Event,Event,Event/CustomScopeEvaluatingEvent.php,0,,Core
