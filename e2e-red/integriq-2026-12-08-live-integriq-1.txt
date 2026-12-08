@@ -20,3 +20,10 @@ integriq-response-cache 1/41 red, upstream api/registers now 'private, no-cache'
 integriq-api-read 2/947 red, GET /api/pdok/lookup/{id} 503 instead of 404 -> APP RED (PdokController::singleAnswer had 404/503 swapped), fixed integriq#4534, 947/947
 integriq-consumer-key-repair 2/20 red in one pass -> BY DESIGN (@newman exclude: needs occ maintenance:repair between folders); folder 1 / repair / folder 2 / folder 9 by hand: 20/20
 integriq 1/354 red, POST /synchronizations/{id}/test 502 -> RIG: the agent proxy answers CONNECT to example.test with 502 (cURL 56); CI gets a DNS failure instead
+# Skipped tests run with what the sandbox could stage (14:20-14:50Z):
+demo data (spec-coverage/demo-data-setup-step installs it) -> intake-routing-rules, course-marketplace, sharepoint-publications, inavigator-case-types, digital-post-source: 22 passed, 1 skipped (i-Navigator Task 2, external)
+database-source.spec.ts with E2E_DB_* on a PostgreSQL 'zaken' table (integriq_read, trust auth): 2/2
+personal-connected-accounts-connect-flow.spec.ts with the mock Mastodon provider on https://oauth-mock.example.org (sandbox CA): 1/1, after today's REQ-SDL-001 change
+spec-coverage/hermiq-ai-tooling.spec.ts with hermiq development installed: 5/5
+staff-to-untis.spec.ts with humaniq development + an https Untis stub: first live run; APP RED integer Untis id refused by the contract -> integriq#4538; setup steps (CSRF header, leave lifecycle, lookup allowlist, broker credential, scope '', investigation window) -> integriq#4539; 3 passed x2
+idp-assurance-floor 'DigiD Midden' stays a fixme (needs a SAML stub IdP and a live adapter bound to it)
