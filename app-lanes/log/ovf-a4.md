@@ -5,3 +5,4 @@
 - 2026-12-08T19:34:46Z OVERFLOW run start (run 2). 2b: OR/DQ/IQ/NV batches held or done; START OVERFLOW LAUNCHPAD-FIXES batch 19 remainder #3438 (Find a colleague light avatars on dark theme), lease lp-issues-19b, branch app-lane/ovf-a4/lp-issues-19b. [skip ci]
 - 2026-12-08T19:49:02Z PR OVERFLOW launchpad#3922 (Fixes #3436, widgets stay under their section heading at 8 columns; JS + FirstPaintLayout twin + fixture). Own merge refused -> MERGE PLEASE queued. #3438 found already fixed on development (themedAvatar.js), noted for closing. Lease lp-issues-19b released. [skip ci]
 - 2026-12-08T19:49:18Z OVERFLOW run end (run 2). Open: launchpad#3922 (MERGE PLEASE). No leases held. NEXT RUN: launchpad batch 19 has nothing else open except live check #3437; OR batch 19 #1913 needs TimeManager live, #1867 external. [skip ci]
+- 2026-12-08T20:13:24Z MERGED launchpad#3922 (Fixes #3436) by the coordinator. [skip ci]
