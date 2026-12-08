@@ -2102,7 +2102,12 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 				$responseData['facets'] = $facets;
 			}
 		} catch (\Exception $e) {
-			$responseData['@self']['facet_error'] = $e->getMessage();
+			// The driver text can carry SQL and table names: log it, answer a fixed code.
+			$this->logger->warning(
+				message: '[ObjectsController] Facets could not be computed',
+				context: ['exception' => $e]
+			);
+			$responseData['@self']['facet_error'] = 'facets-unavailable';
 		}
 
 		return $responseData;
@@ -3146,11 +3151,15 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 			register: $table->resolved['register'],
 			schema: $table->resolved['schema']
 		);
+		// Never request-controlled: the same posture the searched branch of objects() reads with.
+		$query['_rbac'] = true;
+		$query['_multitenancy'] = true;
+		$query['_multitenancy_explicit'] = false;
 		$results = $magicMapper->searchObjectsInRegisterSchemaTable(
 			table: new RegisterSchema(register: $table->resolved['registerEntity'], schema: $table->resolved['schemaEntity']),
 			query: $query
 		);
-		$rows = $this->renderedMagicRows(results: $results, rbac: ($query['_rbac'] ?? true));
+		$rows = $this->renderedMagicRows(results: $results, rbac: $query['_rbac']);
 
 		return new JSONResponse(data: $this->magicTablePage(rows: $rows, table: $table->withQuery(query: $query)));
 	}//end magicTableListing()

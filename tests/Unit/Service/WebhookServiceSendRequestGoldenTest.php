@@ -86,11 +86,15 @@ class WebhookServiceSendRequestGoldenTest extends TestCase {
 		$client->method('request')->willReturnCallback(
 			function (string $method, $uri, array $options) use (&$seen, $case): GuzzleResponse {
 				$redirect = $options['allow_redirects'];
-				$guard = $redirect['on_redirect'];
-				unset($redirect['on_redirect']);
-				$options['allow_redirects'] = $redirect;
-				$verdicts = [];
-				foreach (['https://93.184.216.34/next', 'http://127.0.0.1/next'] as $target) {
+				$verdicts = 'not followed';
+				if (is_array($redirect) === true) {
+					$verdicts = [];
+					$guard = $redirect['on_redirect'];
+					unset($redirect['on_redirect']);
+					$options['allow_redirects'] = $redirect;
+				}
+
+				foreach (is_array($verdicts) === true ? ['https://93.184.216.34/next', 'http://127.0.0.1/next'] : [] as $target) {
 					try {
 						$guard(new GuzzleRequest('GET', $target), new GuzzleResponse(302), new Uri($target));
 						$verdicts[$target] = 'allowed';

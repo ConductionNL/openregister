@@ -29,6 +29,7 @@ use OCA\OpenRegister\Event\RegisterCreatedEvent;
 use OCA\OpenRegister\Event\RegisterDeletedEvent;
 use OCA\OpenRegister\Event\RegisterUpdatedEvent;
 use OCA\OpenRegister\Exception\ValidationException;
+use OCA\OpenRegister\Kernel\Contracts\Core\NodeRightsMapInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Service\Rbac\GrantDeclaration;
 use OCA\OpenRegister\Service\Rbac\AccessDeclarationValidators;
@@ -520,6 +521,51 @@ class RegisterMapper extends QBMapper implements RegisterMapperInterface {
 	}//end clearFindCache()
 
 	/**
+	 * Every register an identifier could resolve to, across all organisations.
+	 *
+	 * A superset of what ImportHandler's register lookup matches (`find()` with
+	 * the slug lower-cased: uuid, `LOWER(slug)`, numeric id). The uuid is
+	 * compared case-insensitively too, so an upper-cased uuid cannot miss here
+	 * and hit in the importer. No RBAC and no organisation filter: the caller
+	 * judges each row.
+	 *
+	 * @param string $identifier A uuid, slug (any case) or numeric id.
+	 * @param int    $limit      Maximum number of rows.
+	 *
+	 * @return list<Register> The matching registers.
+	 *
+	 * @spec openspec/changes/federated-config-sharing/specs/federated-config-sharing/spec.md
+	 */
+	public function findAllByIdentifier(string $identifier, int $limit = 100): array {
+		$lower = strtolower($identifier);
+		$qb    = $this->db->getQueryBuilder();
+		$conditions = $qb->expr()->orX(
+			$qb->expr()->eq($qb->func()->lower('uuid'), $qb->createNamedParameter(value: $lower, type: IQueryBuilder::PARAM_STR)),
+			$qb->expr()->eq($qb->func()->lower('slug'), $qb->createNamedParameter(value: $lower, type: IQueryBuilder::PARAM_STR))
+		);
+		if (is_numeric($identifier) === true) {
+			$conditions->add(
+				$qb->expr()->eq('id', $qb->createNamedParameter(value: (int)$identifier, type: IQueryBuilder::PARAM_INT))
+			);
+		}
+
+		$qb->select('*')
+			->from('openregister_registers')
+			->where($conditions)
+			->setMaxResults($limit);
+
+		$result    = $qb->executeQuery();
+		$registers = [];
+		while (($row = $result->fetch()) !== false) {
+			$registers[] = (new Register())->fromRow($row);
+		}
+
+		$result->closeCursor();
+
+		return $registers;
+	}//end findAllByIdentifier()
+
+	/**
 	 * Finds multiple registers by id
 	 *
 	 * @param array $ids The ids of the registers
@@ -750,6 +796,7 @@ class RegisterMapper extends QBMapper implements RegisterMapperInterface {
 
 		// Auto-set owner from current user session.
 		$this->setOwnerOnCreate(entity: $entity);
+		$this->assertActionStepAuthors(register: $entity, stored: null);
 
 		$entity = parent::insert(entity: $entity);
 		$this->registersBySchema = null;
@@ -785,6 +832,45 @@ class RegisterMapper extends QBMapper implements RegisterMapperInterface {
 
 		$this->validateAuthorizationDeny(register: $register);
 	}//end cleanObject()
+
+	/**
+	 * Refuse new or changed inline action steps the saver may not author.
+	 *
+	 * A register's declared actions are inherited by its schemas, and their
+	 * steps are stored and published as a flow the first time anyone runs the
+	 * action, so the author is judged at the save that writes them (the node
+	 * rights live in Processes, behind NodeRightsMapInterface). An action whose
+	 * steps match the stored row is not judged. Without a node-rights map to
+	 * ask, only command-line work (install, `occ`) may change the actions.
+	 *
+	 * @param Register      $register The register being saved.
+	 * @param Register|null $stored   Its stored row, or null on a create.
+	 *
+	 * @return void
+	 *
+	 * @throws \RuntimeException When a step may not be declared by this saver.
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-with-a-restricted-step-is-saved-only-by-someone-who-holds-its-right
+	 */
+	private function assertActionStepAuthors(Register $register, ?Register $stored): void {
+		$configuration = ($register->getConfiguration() ?? []);
+		$before        = ($stored?->getConfiguration() ?? []);
+		try {
+			$rights = $this->container->get(NodeRightsMapInterface::class);
+		} catch (\Throwable $e) {
+			$rights = null;
+		}
+
+		if ($rights instanceof NodeRightsMapInterface) {
+			$rights->assertCallerMayDeclareActionSteps(configuration: $configuration, stored: $before);
+			return;
+		}
+
+		$key = 'x-openregister-action';
+		if (PHP_SAPI !== 'cli' && ($configuration[$key] ?? null) !== ($before[$key] ?? null)) {
+			throw new \RuntimeException('The declared actions cannot be checked against the node rights; refusing to save them.');
+		}
+	}//end assertActionStepAuthors()
 
 	/**
 	 * A slug from a register title: lowercased, anything but a-z, 0-9 and dashes
@@ -957,6 +1043,7 @@ class RegisterMapper extends QBMapper implements RegisterMapperInterface {
 
 		// Clean the register object to ensure UUID, slug, and version are set.
 		$this->cleanObject(register: $entity);
+		$this->assertActionStepAuthors(register: $entity, stored: $oldSchema);
 
 		$entity = parent::update(entity: $entity);
 		$this->registersBySchema = null;
@@ -1100,8 +1187,11 @@ class RegisterMapper extends QBMapper implements RegisterMapperInterface {
 	 * @param bool  $_rbac     Whether to apply RBAC filtering to each schema.
 	 *
 	 * @return Schema[] The schemas found, in link order.
+	 *
+	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-reading-many-schemas-by-id-loads-them-in-one-query
 	 */
 	private function findLinkedSchemas(array $schemaIds, bool $_rbac): array {
+		$this->schemaMapper->preloadUnfiltered(ids: array_map('intval', $schemaIds));
 		$schemas = [];
 		foreach ($schemaIds as $schemaId) {
 			try {
