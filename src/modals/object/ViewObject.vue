@@ -1121,7 +1121,8 @@ function localTimeOrNotSet(value) {
  * @return {string} 'Valid', 'Invalid' or 'Not validated'
  */
 function validationText(self) {
-	if (self?.validation === null) {
+	// An object-source (virtual) row has no @self block (#2722).
+	if (!self || self.validation === null) {
 		return 'Not validated'
 	}
 	return self.validation ? 'Valid' : 'Invalid'
