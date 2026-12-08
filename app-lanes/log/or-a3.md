@@ -7,3 +7,4 @@ PHASE 1 BUILD
 - 2026-12-08T07:58:18Z START organisation-public-read 2.2 live (stackiq 4.3 landed) on the sandbox stack, branch app-lane/or-a3/organisation-public-read
 - 2026-12-08T08:00:43Z PR stackiq#2569 (catalogOrganization rejected on fresh install, found on the organisation-public-read 2.2 live run); merge refused -> MERGE PLEASE
 - 2026-12-08T08:02:55Z PR stackiq#2570 (profiles --apply failed for Active organisations; found on the organisation-public-read 2.2 run); MERGE PLEASE
+- 2026-12-08T08:04:54Z PR openregister#14024 organisation-public-read 2.2 measured (OR half holds; open on stackiq resolve-after-prune gap); NOTE queued for localhost-1/stackiq lanes
