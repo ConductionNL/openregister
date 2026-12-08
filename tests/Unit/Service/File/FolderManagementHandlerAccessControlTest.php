@@ -39,6 +39,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Service\File\ObjectFolderOptions;
+use OCA\OpenRegister\Tests\Unit\Support\FolderDenialAuditDispatcher;
 
 /**
  * Unit tests for `@self.folder` access-control on `createObjectFolderById()`.
@@ -106,7 +107,7 @@ class FolderManagementHandlerAccessControlTest extends TestCase {
 			userSession: $this->userSession,
 			groupManager: $this->groupManager,
 			logger: $this->logger,
-			auditTrailMapper: $this->auditTrailMapper,
+			eventDispatcher: new FolderDenialAuditDispatcher($this->auditTrailMapper, $this->logger),
 			mountCache: $this->mountCache,
 			folderRecorder: $this->createMock(RegisterFolderRecordsInterface::class)
 		);

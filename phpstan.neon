@@ -84,14 +84,13 @@ parameters:
             paths:
                 - lib/Migration/TargetedMigrationStep.php
                 - lib/Migration/TargetedSchemaChange.php
-        # AuthorizationService::corsAfterController() refuses a credentialed CORS
-        # answer with Nextcloud's own SecurityException, the class core's CORS
-        # and security middleware throw for the same refusal, so the server
-        # answers it the way it answers its own. The class lives in the server
-        # (OC\AppFramework\...), not in nextcloud/ocp, so the analyser cannot
-        # resolve it; it is in every Nextcloud the app supports, and
-        # tests/stubs/NextcloudInternalStubs.php declares it for the unit tests.
-        # Scoped to the one file.
+        # AuthorizationService::corsAfterController() refuses a response that sets
+        # Access-Control-Allow-Credentials with Nextcloud's own CORS exception,
+        # `OC\AppFramework\Middleware\Security\Exceptions\SecurityException`, the
+        # same class core's CORSMiddleware throws, so the security middleware
+        # answers it as it answers core's refusal. The class is server-internal
+        # (not in nextcloud/ocp) and present in every Nextcloud the app supports;
+        # AuthorizationServiceTest pins the refusal against tests/stubs.
         -
             message: '#OC\\AppFramework\\Middleware\\Security\\Exceptions\\SecurityException#'
             path: lib/Service/AuthorizationService.php

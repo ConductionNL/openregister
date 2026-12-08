@@ -873,6 +873,20 @@ class OasService implements OasServiceInterface {
 	];
 
 	/**
+	 * The extended endpoints this generation documents, read from the whitelist.
+	 *
+	 * Typed as a list so the extended-path loop reads as what it is: a loop over
+	 * whatever the whitelist names, today nothing. A subclass may document more.
+	 *
+	 * @return list<string> Endpoint names `extendedPathItem()` knows.
+	 *
+	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md#task-4.2
+	 */
+	protected function includedExtendedEndpoints(): array {
+		return self::INCLUDED_EXTENDED_ENDPOINTS;
+	}//end includedExtendedEndpoints()
+
+	/**
 	 * Enrich a schema with valid OpenAPI schema definitions
 	 *
 	 * This method includes legitimate API properties like @self but ensures
@@ -1147,6 +1161,7 @@ class OasService implements OasServiceInterface {
 	 * @return void
 	 *
 	 * @spec openspec/specs/oas-generation/spec.md
+	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md#task-4.2
 	 */
 	private function addExtendedPaths(object $register, object $schema): void {
 		$basePath = $this->basePathOf(register: $register, schema: $schema);
@@ -1158,20 +1173,9 @@ class OasService implements OasServiceInterface {
 		}
 
 		// Note: By default, NO extended endpoints are included.
-		// To include them, add them to INCLUDED_EXTENDED_ENDPOINTS constant.
+		// To include them, add them to the INCLUDED_EXTENDED_ENDPOINTS constant.
 		// This ensures a clean, minimal API specification focused on core CRUD operations.
 	}//end addExtendedPaths()
-
-	/**
-	 * The extended endpoints the generated spec includes; empty by default, see INCLUDED_EXTENDED_ENDPOINTS.
-	 *
-	 * @return list<string>
-	 *
-	 * @spec openspec/specs/oas-generation/spec.md
-	 */
-	private function includedExtendedEndpoints(): array {
-		return self::INCLUDED_EXTENDED_ENDPOINTS;
-	}//end includedExtendedEndpoints()
 
 	/**
 	 * The path item of an extended endpoint (audit-trails, files, lock, unlock); null for any other.
