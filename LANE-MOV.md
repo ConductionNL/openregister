@@ -1,7 +1,7 @@
 # Lane MOV: the demo movies (cloud, hourly)
 
 Owner: the workspace-demo movie session. This routine keeps the movies moving while the laptop is offline.
-It records and prepares; it does **not** publish to identity.conduction.nl (that is a local Cloudflare deploy).
+It records and prepares. identity.conduction.nl is published by design-system's identity-worker workflow (every push to main, or dispatched); the Daily watch below may dispatch it on a mismatch.
 
 ## Each run
 
