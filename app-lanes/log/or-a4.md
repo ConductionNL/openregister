@@ -47,3 +47,4 @@ PHASE 1 BUILD
 - 2026-12-08T23:11:01Z MERGED openregister#14225 (main-red architecture map row for CsvControlBytes) by the coordinator [skip ci]
 - 2026-12-08T23:11:13Z MERGED openregister#14218 (Fixes #2720 part 1, client_credentials) and #14219 (Fixes #4691) by the coordinator; all PRs of this run merged [skip ci]
 - 2026-12-08T23:14:30Z START Ruben's 8 Dec decision #2328 (separate hash-chained tombstone ledger), lease or-issues-decisions-2328, branch app-lane/or-a4/or-decision-2328-tombstone-ledger [skip ci]
+- 2026-12-08T23:40:48Z PR openregister#14230 decision #2328 (Fixes #2328, tombstone ledger), MERGE PLEASE (own merge refused) [skip ci]
