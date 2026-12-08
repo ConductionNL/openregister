@@ -13,4 +13,6 @@
 - 2026-12-08T10:38:11Z START dq-issues-4b (DOSSIQ-FIXES batch 4 rest: #3457 #3454(b) #601) branch app-lane/dossiq-a3/dq-issues-4b
 - 2026-12-08T10:49:44Z PR dossiq#9083 dq-issues-4b (Fixes #601; Refs #3457 #3454(b)); MERGE PLEASE queued. Lease dq-issues-4 released. Batch 4 done apart from #3457's mixed-verzoek second case and live proof, and #3454's NC Mail case view (both in the PR).
 - 2026-12-08T10:49:44Z START dq-issues-6 (DOSSIQ-FIXES batch 6, nextcloud-vue: #5354 #5822 #5374 #5294 #5356 #5371 #5307 #5824 #5364) branch app-lane/dossiq-a3/dq-issues-6 on nextcloud-vue
+- 2026-12-08T10:53:50Z PR dossiq#9084 dq-issues-7 part 1 (#5375 #5386 #5389 #5392 #5382 #5383 #6603 #6604 #5366) built and verified; MERGE PLEASE queued. Lease dq-issues-7 KEPT for part 2 (#5378 failed-actions card, #5367 needs nextcloud-vue, #6073 live check, #5387 see NOTE); continue on a new branch off development once #9084 merges.
+- 2026-12-08T10:54:24Z START dq-issues-9 (DOSSIQ-FIXES batch 9, small items first: #5844 #6338 #5841 #5833 #6336) branch app-lane/dossiq-a3/dq-issues-9
 - 2026-12-08T11:00:10Z dq-issues-6: all 9 issues on branch app-lane/dossiq-a3/dq-issues-6 (nextcloud-vue), full jest running, PR next
