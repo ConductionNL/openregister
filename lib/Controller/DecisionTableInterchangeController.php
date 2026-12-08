@@ -21,7 +21,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/decision-table-dmn-interchange/specs/decision-table-dmn-interchange/spec.md
+ * @spec openspec/specs/decision-table-dmn-interchange/spec.md
  */
 
 declare(strict_types=1);
@@ -46,7 +46,7 @@ use UnexpectedValueException;
 /**
  * The DMN interchange endpoints of the decision-table register.
  *
- * @spec openspec/changes/decision-table-dmn-interchange/specs/decision-table-dmn-interchange/spec.md
+ * @spec openspec/specs/decision-table-dmn-interchange/spec.md
  */
 class DecisionTableInterchangeController extends Controller {
 	/**
@@ -84,7 +84,7 @@ class DecisionTableInterchangeController extends Controller {
 	 * caller's own RBAC and multitenancy (`DecisionTableStore::findReadable()`),
 	 * so a table out of the caller's reach answers 404.
 	 *
-	 * @spec openspec/changes/decision-table-dmn-interchange/specs/decision-table-dmn-interchange/spec.md#requirement-a-stored-decision-table-exports-to-dmn-13-xml-req-dmnx-001
+	 * @spec openspec/specs/decision-table-dmn-interchange/spec.md#requirement-a-stored-decision-table-exports-to-dmn-13-xml-req-dmnx-001
 	 */
 	#[NoAdminRequired]
 	public function exportDmn(string $id): DataDownloadResponse|JSONResponse {
@@ -131,7 +131,7 @@ class DecisionTableInterchangeController extends Controller {
 	 * (`DecisionTableStore::createAsCaller()`), and the duplicate check reads
 	 * only tables the caller can see.
 	 *
-	 * @spec openspec/changes/decision-table-dmn-interchange/specs/decision-table-dmn-interchange/spec.md#requirement-dmn-import-takes-the-subset-the-evaluator-runs-and-refuses-the-rest-by-name-req-dmnx-002
+	 * @spec openspec/specs/decision-table-dmn-interchange/spec.md#requirement-dmn-import-takes-the-subset-the-evaluator-runs-and-refuses-the-rest-by-name-req-dmnx-002
 	 */
 	#[NoAdminRequired]
 	public function importDmn(): JSONResponse {

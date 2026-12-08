@@ -2055,6 +2055,7 @@ Service/AuthorizationService.php,198,Service,Integrations,Integrations/Service/A
 Service/AvgComplianceService.php,175,Service,Compliance,Compliance/Service/AvgComplianceService.php,0,,Compliance
 Service/AvgRetentionService.php,237,Service,Compliance,Compliance/Service/AvgRetentionService.php,0,,Compliance
 Service/Bag/BagAddressLookup.php,129,Service,Integrations,Integrations/Service/Bag/BagAddressLookup.php,0,,Integrations
+Service/Bag/BagAddressRecord.php,126,Service,Integrations,Integrations/Service/Bag/BagAddressRecord.php,0,,Integrations
 Service/Bag/BagBulkLoader.php,206,Service,Integrations,Integrations/Service/Bag/BagBulkLoader.php,0,,Integrations
 Service/Bag/BagExtractReader.php,142,Service,Integrations,Integrations/Service/Bag/BagExtractReader.php,0,,Integrations
 Service/Bag/BagExtractSource.php,46,Service,Integrations,Integrations/Service/Bag/BagExtractSource.php,0,,Integrations
@@ -3692,6 +3693,7 @@ Db/Schema/NotSuppliedReasons.php,,Db,,,,,Kernel
 Db/Schema/ObjectSourceDeclaration.php,,Db,,,,,Kernel
 Db/Schema/PresentationAnnotations.php,,Db,,,,,Kernel
 Db/Schema/PropertyFacetBlock.php,,Db,,,,,Kernel
+Db/Schema/PropertySourceConfigShape.php,,Db,,,,,Kernel
 Db/Schema/SchemaFieldTypes.php,,Db,,,,,Kernel
 Db/Schema/SchemaPropertyDocument.php,,Db,,,,,Kernel
 Db/Schema/TopLevelAnnotationFold.php,,Db,,,,,Kernel
@@ -5557,3 +5559,10 @@ Db/AuditTrail/SharedMasterDataRefusal.php,,Db,,,,,Core
 Db/AuditTrail/SharedMasterDataRefusalOptions.php,,Db,,,,,Core
 Db/AuditTrail/ToolInvocation.php,,Db,,,,,Core
 Service/Calculation/CalculationPayload.php,,Service,,,,,Core
+Controller/RemoteObjectGrantController.php,,Controller,,,,,Core
+Service/Rbac/RemoteGrantObjectReader.php,,Service,,,,,Core
+Service/Rbac/RemoteSharedObjects.php,,Service,,,,,Core
+Event/FolderAccessDeniedEvent.php,,Event,,,,,Kernel
+Listener/FolderAccessDeniedAuditListener.php,,Listener,,,,,Compliance
+Command/CredentialSharesToGrantsCommand.php,,Command,,,,,Core
+Service/Sharing/CredentialShareGrantMigration.php,,Service,,,,,Core

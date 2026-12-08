@@ -68,10 +68,6 @@ class EncryptionTestableSchema extends Schema {
 	public function getConfiguration(): ?array {
 		return null;
 	}//end getConfiguration()
-
-	public function hasPropertyAuthorization(): bool {
-		return false;
-	}//end hasPropertyAuthorization()
 }
 
 class SaveObjectFieldEncryptionTest extends TestCase {
