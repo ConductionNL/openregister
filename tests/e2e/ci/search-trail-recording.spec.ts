@@ -1,3 +1,4 @@
+
 /*
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
@@ -22,7 +23,10 @@
  * afterAll; afterAll also puts the retention settings back as they were.
  * Every search term carries the run id, so other tests' trails never match.
  */
-import { expect, test, type APIRequestContext } from '@playwright/test'
+import type { APIRequestContext } from '@playwright/test'
+import type { SeededTarget } from '../_fixtures.ts'
+
+import { expect, test } from '@playwright/test'
 import * as path from 'path'
 import {
 	createObject,
@@ -31,8 +35,7 @@ import {
 	linkSchemaToRegister,
 	makeRunId,
 	teardownTarget,
-	type SeededTarget,
-} from '../_fixtures'
+} from '../_fixtures.ts'
 
 const STORAGE_STATE = path.resolve(__dirname, '..', '.auth', 'admin.json')
 const API = '/index.php/apps/openregister/api'
