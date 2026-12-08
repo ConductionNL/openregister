@@ -30,6 +30,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Party;
 use Exception;
 use OCA\OpenRegister\Db\ContactLink;
 use OCA\OpenRegister\Db\ContactLinkMapperInterface;
+use OCA\OpenRegister\Db\MagicMapper\MagicAccessPredicateInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Party\PartyIndicatorGuard;
 use OCA\OpenRegister\Service\Party\PartyServiceInterface;
@@ -51,13 +52,31 @@ final class PartyIndicatorGuardMutationTest extends TestCase {
 	 */
 	private PartyServiceInterface&MockObject $parties;
 
+	/**
+	 * Test double for the object read filter: every uuid is readable unless listed in $unreadable.
+	 *
+	 * @var MagicAccessPredicateInterface&MockObject
+	 */
+	private MagicAccessPredicateInterface&MockObject $readable;
+
+	/**
+	 * The uuids the read filter withholds.
+	 *
+	 * @var array<int, string>
+	 */
+	private array $unreadable = [];
+
 	protected function setUp(): void {
 		$this->links   = $this->createMock(ContactLinkMapperInterface::class);
 		$this->parties = $this->createMock(PartyServiceInterface::class);
+		$this->readable = $this->createMock(MagicAccessPredicateInterface::class);
+		$this->readable->method('filterReadableUuids')->willReturnCallback(
+			fn (int $registerId, int $schemaId, array $uuids): array => array_values(array_diff($uuids, $this->unreadable))
+		);
 	}//end setUp()
 
 	private function guard(): PartyIndicatorGuard {
-		return new PartyIndicatorGuard($this->links, $this->parties);
+		return new PartyIndicatorGuard($this->links, $this->parties, $this->readable);
 	}//end guard()
 
 	private function link(?string $object, ?string $party, string $kind='person', string $role='aanvrager'): ContactLink {
@@ -66,6 +85,8 @@ final class PartyIndicatorGuardMutationTest extends TestCase {
 		$link->setPartyUuid($party);
 		$link->setPartyKind($kind);
 		$link->setRole($role);
+		$link->setRegisterId(1);
+		$link->setSchemaId(2);
 
 		return $link;
 	}//end link()
@@ -155,6 +176,44 @@ final class PartyIndicatorGuardMutationTest extends TestCase {
 
 		$this->assertSame(['case-1', 'case-2'], $this->guard()->objectsOfParty('party-a'));
 	}//end testObjectsOfAPartyAreDeduplicatedAndSkipEmptyUuids()
+
+	/**
+	 * A party's objects in another tenant's table are not named (openregister#3975 finding 1).
+	 *
+	 * Each table is asked once, with its own uuids; a link that names no
+	 * register or schema cannot be asked and is left out.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/party-model/spec.md#requirement-an-indicator-on-a-party-declares-its-effect-and-is-honoured-req-prm-003
+	 */
+	public function testObjectsOfAPartyNameOnlyWhatTheCallerMayRead(): void {
+		$otherTenant = $this->link('case-org-b', 'party-a');
+		$otherTenant->setRegisterId(3);
+		$otherTenant->setSchemaId(4);
+		$unplaced = $this->link('case-unplaced', 'party-a');
+		$unplaced->setRegisterId(null);
+		$this->links->method('findByPartyUuid')->willReturn([
+			$this->link('case-1', 'party-a'),
+			$otherTenant,
+			$unplaced,
+			$this->link('case-2', 'party-a'),
+		]);
+
+		$asked = [];
+		$readable = $this->createMock(MagicAccessPredicateInterface::class);
+		$readable->method('filterReadableUuids')->willReturnCallback(
+			static function (int $registerId, int $schemaId, array $uuids) use (&$asked): array {
+				$asked[] = [$registerId, $schemaId, $uuids];
+
+				return array_values(array_diff($uuids, ['case-org-b', 'case-2']));
+			}
+		);
+		$this->readable = $readable;
+
+		$this->assertSame(['case-1'], $this->guard()->objectsOfParty('party-a'));
+		$this->assertSame([[1, 2, ['case-1', 'case-2']], [3, 4, ['case-org-b']]], $asked);
+	}//end testObjectsOfAPartyNameOnlyWhatTheCallerMayRead()
 
 	public function testALinkWithoutAPartyNeverReachesThePartyService(): void {
 		$this->links->method('findPartiesForObject')->willReturn([$this->link('case-1', null)]);

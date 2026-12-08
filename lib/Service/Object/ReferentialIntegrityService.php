@@ -350,7 +350,7 @@ class ReferentialIntegrityService {
 	}//end partitionRetainedTargets()
 
 	/**
-	 * Why the archival obligation keeps one cascade target, or null when it may go.
+	 * Why the archival obligation or a legal hold keeps one cascade target, or null when it may go.
 	 *
 	 * A target without a uuid always goes: there is no record to keep.
 	 *
@@ -358,13 +358,19 @@ class ReferentialIntegrityService {
 	 * @param array<string, mixed> $target The cascade target.
 	 *
 	 * @return array<string, mixed>|null The refusal, or null.
+	 *
+	 * @spec openspec/specs/archival-annotation-vocabulary/spec.md
 	 */
 	private function retentionRefusal(string $uuid, array $target): ?array {
 		if ($uuid === '') {
 			return null;
 		}
 
-		$refusal = $this->controls->archivalGuard->cascadeRefusal(uuid: $uuid, schemaIdentifier: ($target['schema'] ?? null));
+		$refusal = $this->controls->archivalGuard->cascadeRefusal(
+			uuid: $uuid,
+			schemaIdentifier: ($target['schema'] ?? null),
+			legalHold: (($target['legalHold'] ?? false) === true)
+		);
 		if ($refusal !== null) {
 			$this->logger->info(
 				message: '[ReferentialIntegrity] Kept a retained record out of a cascade',
@@ -1217,15 +1223,27 @@ class ReferentialIntegrityService {
 	 * @param DeletionGraphStep $step The referencing object and its relation.
 	 *
 	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/archival-annotation-vocabulary/spec.md
 	 */
 	private static function cascadeTarget(DeletionGraphStep $step): array {
-		return [
+		$target = [
 			'objectUuid' => $step->referencing->getUuid(),
 			'register' => $step->referencing->getRegister(),
 			'schema' => $step->dep['sourceSchemaId'],
 			'property' => $step->dep['property'],
 			'chain' => $step->chain,
 		];
+
+		// The walk holds the record here; the retention check later only gets
+		// its uuid. Carry the hold along so a held record reached through a
+		// parent's delete is kept (openregister#3975 finding 2). Only a held
+		// target carries the key, so every other target keeps its shape.
+		if ($step->referencing->hasActiveLegalHold() === true) {
+			$target['legalHold'] = true;
+		}
+
+		return $target;
 	}//end cascadeTarget()
 
 	/**
