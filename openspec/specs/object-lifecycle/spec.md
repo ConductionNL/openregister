@@ -4530,3 +4530,30 @@ leave the declared inputs.
 - **linked-entity-types** — `RelationHandler` and `RelationCascadeHandler` resolve and cascade linked entity relations
 - **faceting-configuration** — `FacetHandler` builds facet aggregations from queried object sets
 - **zoeken-filteren** — `SearchQueryHandler` and `QueryHandler` translate search parameters into database queries
+
+### Requirement: ObjectTransitionedEvent carries the register and schema slugs by default
+
+`ObjectTransitionedEvent` documents its `register` and `schema` as slugs. The
+transition engine SHALL advertise the slugs unless the instance sets the
+app-config key `transition_event_slug_contract` to `no`, in which case it
+SHALL advertise the numeric ids as before. A slug that does not resolve, or is
+empty, SHALL fall back to the id; a move never fails on the lookup. On upgrade
+the repair step `AdoptTransitionEventSlugContract` SHALL write `yes` on an
+instance that never set the key, saying in the upgrade output how to opt out,
+and SHALL leave a set value unchanged (Ruben, 8 Dec 2026, #4075).
+
+#### Scenario: An instance that never chose gets slugs
+- **GIVEN** an instance without `transition_event_slug_contract`
+- **WHEN** an object of register `zaken`, schema `zaak` transitions
+- **THEN** the event carries `zaken` and `zaak`
+
+#### Scenario: An instance that opted out keeps the ids
+- **GIVEN** `transition_event_slug_contract` is `no`
+- **WHEN** an object transitions
+- **THEN** the event carries the numeric register and schema ids
+
+#### Scenario: The upgrade writes the default down once
+- **GIVEN** an instance without the key
+- **WHEN** the repair step runs
+- **THEN** the key is `yes` and the output names the opt-out command
+- **AND** a second run, or an instance that set `no`, changes nothing

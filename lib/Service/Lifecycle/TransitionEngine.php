@@ -81,8 +81,7 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 	/**
 	 * App-config key opting an instance into the documented slug contract.
 	 *
-	 * Default 'no' — see {@see TransitionEventScope::of()} for why a contract fix
-	 * ships disabled.
+	 * Default 'yes' (#4075); 'no' keeps the ids. See {@see TransitionEventScope::of()}.
 	 *
 	 * @var string
 	 */
