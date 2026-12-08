@@ -12,7 +12,7 @@
   <a href="https://github.com/ConductionNL/openregister/releases"><img src="https://img.shields.io/github/v/release/ConductionNL/openregister" alt="Latest release"></a>
   <a href="https://github.com/ConductionNL/openregister/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-EUPL--1.2-blue" alt="License"></a>
   <a href="https://github.com/ConductionNL/openregister/actions"><img src="https://img.shields.io/github/actions/workflow/status/ConductionNL/openregister/code-quality.yml?label=quality" alt="Code quality"></a>
-  <a href="https://openregisters.app"><img src="https://img.shields.io/badge/docs-openregisters.app-green" alt="Documentation"></a>
+  <a href="https://openregister.conduction.nl"><img src="https://img.shields.io/badge/docs-openregister.conduction.nl-green" alt="Documentation"></a>
 </p>
 
 ---
@@ -118,7 +118,7 @@ openregister/
 ├── img/               # App icons and screenshots
 ├── l10n/              # Translations (en, nl)
 ├── tests/             # Integration tests (Newman/Postman)
-└── docusaurus/        # Documentation site (openregisters.app)
+└── docs/              # Documentation site (openregister.conduction.nl)
 ```
 
 ## Requirements
@@ -230,14 +230,14 @@ Measured test coverage: 83.4% of statements (PHP 84.0% of 211,192 statements, Ja
 
 ## Documentation
 
-Full documentation is available at **[openregisters.app](https://openregisters.app)**
+Full documentation is available at **[openregister.conduction.nl](https://openregister.conduction.nl)**
 
 | Page | Description |
 |------|-------------|
-| [Installation](https://openregisters.app/docs/installation) | Complete installation and configuration guide |
-| [Features](website/docs/Features/) | Feature documentation (objects, schemas, registers, search, AI) |
-| [Developer Guide](website/docs/development/) | Development setup, Docker profiles, PostgreSQL search |
-| [API Reference](website/docs/api/) | REST API endpoints and bulk operations |
+| [Installation](https://openregister.conduction.nl/docs/installation) | Complete installation and configuration guide |
+| [Features](docs/Features/) | Feature documentation (objects, schemas, registers, search, AI) |
+| [Developer Guide](docs/development/) | Development setup, Docker profiles, PostgreSQL search |
+| [API Reference](docs/api/) | REST API endpoints and bulk operations |
 | [Testing](tests/integration/README.md) | Integration test suite (Newman/Postman) |
 
 ## Standards & Compliance
