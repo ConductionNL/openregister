@@ -48,7 +48,6 @@ use Throwable;
  *
  * @SuppressWarnings(PHPMD.ExcessiveClassComplexity)
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
- * @SuppressWarnings(PHPMD.StaticAccess)
  */
 class FormLinkService implements FormLinkServiceInterface {
 
@@ -543,9 +542,9 @@ class FormLinkService implements FormLinkServiceInterface {
 			'hash' => (string)($row['hash'] ?? ''),
 			'title' => (string)($row['title'] ?? ''),
 			'description' => (string)($row['description'] ?? ''),
-			'status' => FormsAppRows::status(state: (int)($row['state'] ?? 0), expires: $expires),
+			'status' => $this->formsRows()->status(state: (int)($row['state'] ?? 0), expires: $expires),
 			'expiresAt' => $this->atomExpiry(expires: $expires),
-			'submissionCount' => FormsAppRows::submissionCount(db: $this->db, formId: $formId),
+			'submissionCount' => $this->formsRows()->submissionCount(formId: $formId),
 			'linked' => isset($linkedSet[$formId]),
 		];
 	}//end pickerRow()
@@ -627,8 +626,17 @@ class FormLinkService implements FormLinkServiceInterface {
 		return [
 			'title' => (string)($row['title'] ?? ''),
 			'hash' => (string)($row['hash'] ?? ''),
-			'status' => FormsAppRows::status(state: (int)($row['state'] ?? 0), expires: $expires),
+			'status' => $this->formsRows()->status(state: (int)($row['state'] ?? 0), expires: $expires),
 			'expiresAt' => $expiresAt,
 		];
 	}//end metadataFromRow()
+
+	/**
+	 * The NC Forms rows over the database this service holds.
+	 *
+	 * @return FormsAppRows
+	 */
+	private function formsRows(): FormsAppRows {
+		return new FormsAppRows(db: $this->db);
+	}//end formsRows()
 }//end class

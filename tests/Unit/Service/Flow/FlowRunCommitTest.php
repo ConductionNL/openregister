@@ -43,6 +43,7 @@ use OCA\OpenRegister\Service\Flow\FlowFiring;
 use OCA\OpenRegister\Service\Flow\FlowHopAudit;
 use OCA\OpenRegister\Service\Flow\FlowPassFiring;
 use OCA\OpenRegister\Service\Flow\FlowRunCommit;
+use OCA\OpenRegister\Service\Flow\FlowRunValues;
 use OCA\OpenRegister\Service\Flow\FlowRunCommitRows;
 use OCA\OpenRegister\Service\Flow\FlowStreamClosure;
 use OCA\OpenRegister\Service\Flow\FlowStreamRef;
@@ -322,8 +323,8 @@ class FlowRunCommitTest extends TestCase {
 		$this->assertSame(['0001', '0001.0001', '0001.0002'], $paths);
 		$this->assertSame(FlowRun::STATUS_COMPLETED, $this->streams['root']->getStatus());
 
-		$childX = FlowRunCommit::streamIdFor(runUuid: 'run-1', path: '0001.0001');
-		$childY = FlowRunCommit::streamIdFor(runUuid: 'run-1', path: '0001.0002');
+		$childX = FlowRunValues::streamIdFor(runUuid: 'run-1', path: '0001.0001');
+		$childY = FlowRunValues::streamIdFor(runUuid: 'run-1', path: '0001.0002');
 		$this->assertSame('x', $this->streams[$childX]->getPlace());
 		$this->assertSame('y', $this->streams[$childY]->getPlace());
 

@@ -218,6 +218,39 @@ class SourceRecordChangeListenerIndexTest extends TestCase {
 	}//end testFailedBuildIsMemoisedNotCached()
 
 	/**
+	 * A write whose schema cannot be read recomputes nothing, and the index is
+	 * not even consulted: without the schema there is no reference field to
+	 * resolve.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableSchemaRecomputesNothing(): void {
+		$this->schemaMapper->method('find')->willThrowException(new RuntimeException('schema gone'));
+		$this->cache->expects($this->never())->method('get');
+		// Not a failure of this listener: nothing to warn about.
+		$this->logger->expects($this->never())->method('warning');
+
+		$this->listener()->handle(new ObjectDeletedEvent($this->source(data: ['master' => 'm-1'])));
+
+		$this->assertSame([], $this->recomputed);
+	}//end testAnUnreadableSchemaRecomputesNothing()
+
+	/**
+	 * A write carrying no schema reference is not looked up at all.
+	 *
+	 * @return void
+	 */
+	public function testAWriteWithoutASchemaReferenceIsNotLookedUp(): void {
+		$this->schemaMapper->expects($this->never())->method('find');
+		$object = new ObjectEntity();
+		$object->setObject(['master' => 'm-1']);
+
+		$this->listener()->handle(new ObjectDeletedEvent($object));
+
+		$this->assertSame([], $this->recomputed);
+	}//end testAWriteWithoutASchemaReferenceIsNotLookedUp()
+
+	/**
 	 * A failure anywhere is logged with this text and never thrown.
 	 *
 	 * @return void

@@ -244,7 +244,7 @@ class TaskNotesController extends Controller {
 		}
 
 		if ($this->isNoteOfTask(uuid: (string)$task->getUuid(), noteId: $noteId) === false) {
-			return TaskLeafGuard::notFound();
+			return $this->guard->notFound();
 		}
 
 		return new JSONResponse($this->notes->editNote(noteId: $noteId, edit: new NoteEdit(message: $message)));
@@ -260,7 +260,7 @@ class TaskNotesController extends Controller {
 	 */
 	private function removeNote(TaskInterface $task, int $noteId): JSONResponse {
 		if ($this->isNoteOfTask(uuid: (string)$task->getUuid(), noteId: $noteId) === false) {
-			return TaskLeafGuard::notFound();
+			return $this->guard->notFound();
 		}
 
 		$this->notes->deleteNote($noteId);

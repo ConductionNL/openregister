@@ -307,7 +307,8 @@ class MagicFacetHandlerTableTermsTest extends TestCase {
 
 	/**
 	 * With a search handler the facet groups the handler's filtered query on
-	 * the aliased column, and the register is handed on.
+	 * the aliased column, and the register is handed on. No unfiltered query is
+	 * built beside it: that one used to be built on every call and thrown away.
 	 *
 	 * @return void
 	 */
@@ -336,25 +337,17 @@ class MagicFacetHandlerTableTermsTest extends TestCase {
 		);
 		$this->assertSame(
 			[
-				'#1 selectAlias(status, facet_value)',
+				'#1 buildFilteredQuery({"q":1}, 3, openregister_table_7_3, 7)',
+				'#1 selectAlias(t.status, facet_value)',
 				'#1 addSelect(COUNT(*) as doc_count)',
-				'#1 from(openregister_table_7_3, NULL)',
-				'#1 groupBy(status)',
-				'#1 orderBy(CASE WHEN status IS NULL THEN 0 ELSE 1 END, ASC)',
+				'#1 groupBy(t.status)',
+				'#1 orderBy(CASE WHEN t.status IS NULL THEN 0 ELSE 1 END, ASC)',
 				'#1 addOrderBy(doc_count, DESC)',
 				'#1 setMaxResults(10000)',
-				'#1 andWhere(_deleted IS NULL)',
-				'#1 andWhere(1 = 0)',
-				'#2 buildFilteredQuery({"q":1}, 3, openregister_table_7_3, 7)',
-				'#2 selectAlias(t.status, facet_value)',
-				'#2 addSelect(COUNT(*) as doc_count)',
-				'#2 groupBy(t.status)',
-				'#2 orderBy(CASE WHEN t.status IS NULL THEN 0 ELSE 1 END, ASC)',
-				'#2 addOrderBy(doc_count, DESC)',
-				'#2 setMaxResults(10000)',
-				'#2 executeQuery()',
+				'#1 executeQuery()',
 			],
-			$this->queryLog
+			$this->queryLog,
+			'only the search handler\'s query is built; no unfiltered query is built beside it and thrown away'
 		);
 		$this->assertSame([], $this->lookups);
 	}//end testWithASearchHandlerTheFilteredQueryIsGrouped()
@@ -483,6 +476,27 @@ class MagicFacetHandlerTableTermsTest extends TestCase {
 		$this->assertSame(['#1 expr.like(LOWER(_name), :p1, NULL)', '#1 expr.like(LOWER(_summary), :p3, NULL)'], $searched, 'the uuid column the table lacks is skipped');
 		$this->assertContains('#1 andWhere(orX()+[LOWER(_name) ILIKE LOWER(:p2), LOWER(_summary) ILIKE LOWER(:p4)])', $this->queryLog);
 	}//end testASearchWithoutStringPropertiesLooksInTheMetadataColumnsTheTableHas()
+
+	/**
+	 * A table name that already carries the instance prefix is probed as it
+	 * is, not with the prefix doubled, so its columns are found.
+	 *
+	 * @return void
+	 */
+	public function testAnAlreadyPrefixedTableIsProbedWithoutADoubledPrefix(): void {
+		$facets = $this->handler(
+			[
+				'columns' => ['nc_openregister_table_7_3' => ['status']],
+				'rows' => [[['facet_value' => 'open', 'doc_count' => '2']]],
+			]
+		)->getSimpleFacets(
+			self::facetTarget('nc_openregister_table_7_3', $this->register(), $this->schema(['status' => ['type' => 'string']])),
+			['_facets' => ['status' => ['type' => 'terms']]]
+		);
+
+		$this->assertSame(['nc_openregister_table_7_3'], $this->probes);
+		$this->assertSame([['key' => 'open', 'results' => 2, 'label' => 'open']], $facets['status']['buckets']);
+	}//end testAnAlreadyPrefixedTableIsProbedWithoutADoubledPrefix()
 
 	/**
 	 * A column probe that fails is logged and the facet comes back empty, without a query.

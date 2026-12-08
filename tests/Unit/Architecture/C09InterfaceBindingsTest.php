@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Architecture;
 
 use OCA\OpenRegister\Service\ContractBindings;
+use OCA\OpenRegister\Service\Integration\IntegrationWiring;
 use OCA\OpenRegister\Service\ProcessesServiceBindings;
 use OCA\OpenRegister\Service\CoreServiceBindings;
 use OCA\OpenRegister\Service\Credential\DoriathCredentialKeys;
@@ -63,7 +64,7 @@ final class C09InterfaceBindingsTest extends TestCase {
 	 * @var array<class-string, array{class-string, class-string}>
 	 */
 	private const CLASSES = [
-		DoriathCredentialStore::class => [DoriathCredentialKeys::class, ContractBindings::class],
+		DoriathCredentialStore::class => [DoriathCredentialKeys::class, IntegrationWiring::class],
 		FileVectorizationStrategy::class => [FileVectorizationStrategyInterface::class, CoreServiceBindings::class],
 		FlowRunSubjects::class => [FlowRunSubjectsInterface::class, ProcessesServiceBindings::class],
 		MovedJobState::class => [MovedJobStateInterface::class, ContractBindings::class],

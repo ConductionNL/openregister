@@ -104,7 +104,7 @@ class ObjectExportControllerTest extends TestCase {
 			);
 		}
 
-		$rightService->method('refusalFor')->willReturn($refusal);
+		$rightService->method('refusalForFilteredList')->willReturn($refusal);
 
 		$recorder = $this->createMock(\OCA\OpenRegister\Service\Export\ExportAuditRecorder::class);
 

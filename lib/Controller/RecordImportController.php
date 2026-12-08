@@ -178,7 +178,7 @@ class RecordImportController extends Controller {
 	 * @spec openspec/changes/archive/2026-11-30-widget-record-import/tasks.md#5.2
 	 */
 	public function progress(string $token): JSONResponse {
-		$key = ImportProgress::key(userId: $this->userId(), token: $token);
+		$key = $this->progress->key(userId: $this->userId(), token: $token);
 		if ($key === null) {
 			return self::error(message: 'The progress token must be 8 to 64 letters, digits, dashes or underscores.', status: Http::STATUS_BAD_REQUEST);
 		}
@@ -308,7 +308,7 @@ class RecordImportController extends Controller {
 		}
 
 		try {
-			$format = RecordFileReader::formatOf(fileName: (string)($file['name'] ?? ''));
+			$format = $this->reader->formatOf(fileName: (string)($file['name'] ?? ''));
 		} catch (InvalidArgumentException $notARecordFile) {
 			return self::error(message: $notARecordFile->getMessage(), status: Http::STATUS_BAD_REQUEST);
 		}
@@ -368,7 +368,7 @@ class RecordImportController extends Controller {
 			return null;
 		}
 
-		return ImportProgress::key(userId: $this->userId(), token: $token);
+		return $this->progress->key(userId: $this->userId(), token: $token);
 	}//end progressKey()
 
 	/**

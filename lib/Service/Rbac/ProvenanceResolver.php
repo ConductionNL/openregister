@@ -500,10 +500,10 @@ class ProvenanceResolver {
 			return null;
 		}
 
-		foreach (PartyRoleSlotResolver::slotEntriesOf(entries: $entries) as $entry) {
-			$slot = (string)PartyRoleSlotResolver::slotOf(entry: $entry);
+		foreach (PartyRoleSlots::slotEntriesOf(entries: $entries) as $entry) {
+			$slot = (string)PartyRoleSlots::slotOf(entry: $entry);
 			if (in_array(needle: $slot, haystack: $heldSlots, strict: true) === true) {
-				return ['rule' => $entry, 'principal' => PartyRoleSlotResolver::ENTRY_KEY . ':' . $slot, 'slot' => $slot];
+				return ['rule' => $entry, 'principal' => PartyRoleSlots::ENTRY_KEY . ':' . $slot, 'slot' => $slot];
 			}
 		}
 

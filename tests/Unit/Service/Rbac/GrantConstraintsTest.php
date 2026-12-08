@@ -267,4 +267,38 @@ class GrantConstraintsTest extends TestCase {
 		$this->assertArrayNotHasKey('waarnemer', $filtered['roles'], 'the expired role assignment survived');
 		$this->assertSame(['behandelaars'], $filtered['roles']['behandelaar'], 'the control role went with it');
 	}//end testARoleHeldUntilADateIsDroppedAfterIt()
+
+	/**
+	 * A block json_encode cannot write (invalid UTF-8) is read, not passed through.
+	 *
+	 * The cheap exit may only skip a block it has proven names no constraint;
+	 * one it cannot encode has proven nothing, so the entries are read and an
+	 * ended grant inside it is still dropped.
+	 *
+	 * @return void
+	 */
+	public function testABlockThatCannotBeEncodedIsReadNotPassedThrough(): void {
+		$block = [
+			'read' => [
+				['name' => "adviseur\xB1", GrantConstraints::UNTIL_KEY => '2000-01-01'],
+				"kantoor\xB1",
+			],
+		];
+
+		$this->assertTrue($this->constraints->declaresAnyConstraint($block));
+		$this->assertSame(['read' => ["kantoor\xB1"]], $this->constraints->apply($block));
+	}//end testABlockThatCannotBeEncodedIsReadNotPassedThrough()
+
+	/**
+	 * A grant scoped to registers does not reach a question asked about no register.
+	 *
+	 * @return void
+	 */
+	public function testAGrantScopedToARegisterDoesNotReachAQuestionNamingNone(): void {
+		$entry = ['name' => 'adviseur', GrantConstraints::SCOPED_TO_KEY => ['registers' => ['zaken']]];
+
+		$this->assertFalse($this->constraints->reaches($entry, new ConstraintPoint(area: ['schema' => 'zaak'], now: new DateTimeImmutable())));
+		$this->assertTrue($this->constraints->reaches($entry, new ConstraintPoint(area: ['register' => 'zaken'], now: new DateTimeImmutable())));
+	}//end testAGrantScopedToARegisterDoesNotReachAQuestionNamingNone()
+
 }//end class

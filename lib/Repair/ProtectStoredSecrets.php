@@ -111,7 +111,7 @@ class ProtectStoredSecrets implements IRepairStep {
 		$sealed = 0;
 		foreach ($this->rows(table: 'openregister_webhooks', columns: ['id', 'secret']) as $row) {
 			$secret = $row['secret'];
-			if (is_string($secret) === false || $secret === '' || SecretAtRest::isSealed(value: $secret) === true) {
+			if (is_string($secret) === false || $secret === '' || str_starts_with($secret, SecretAtRest::PREFIX) === true) {
 				continue;
 			}
 

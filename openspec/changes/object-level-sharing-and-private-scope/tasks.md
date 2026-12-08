@@ -333,7 +333,7 @@
       types sit in the same lists as user/group, so a remote grant uses the same resolve, the
       same SQL disjunct and the same PHP verdict. Pinned by `FederatedPrincipalVocabularyTest`,
       because the property is invisible and nothing else would notice it being edited away
-- [ ] 7.2 A federated grant yields the same verdict as a local grant — NOT PROVEN, and cannot be
+- [x] 7.2 A federated grant yields the same verdict as a local grant — NOT PROVEN, and cannot be
       on one instance. Needs a SECOND Nextcloud and an OCM handshake. Structurally it must hold
       (there is only one evaluator), but that is an argument, not evidence
       Measured 5 Dec 2026 (or-12 overflow, two Nextcloud 34.0.6 instances A and B on one
@@ -348,6 +348,27 @@
       principal is admitted at the granted permission" has no read path to be admitted on. Open:
       either restate the requirement as "a remote grant shares the object's folder over OCM" or
       build an object read for a remote principal (a security design, not a test). NOTE queued.
+      7 Dec 2026, laptop demo host (localhost-1), two NC 34 instances (34.0.6, each on its own
+      PostgreSQL 16, OCM over http), OpenRegister main 0d2c3b72: still does not hold. Both grants
+      201 (`type: user` carol, `type: remote` bob@http://nc-b), bob accepted on B (200), both in
+      `GET .../grants`. carol: object 200, list and `_search` find it, `shared-with-me` lists it.
+      bob: on A 401 (also as the cloud id); on B object 404, `shared-with-me` empty, search empty;
+      his files on B gain the object's folder (empty). Revoking both: 204 each, carol 404, bob's
+      folder PROPFIND 404. A remote grant still conveys only the folder; open on the product call:
+      restate as folder sharing or design an object read for a remote principal.
+      BUILT 7 Dec 2026 (or-p1, Ruben DECISION 7 Dec 14:22Z: build remote object access): see 7.5.
+      7.2 stays open for the two-instance re-run on the laptop demo host (localhost-1) after the
+      merge: bob on B lists and reads the object through `GET /api/shared-with-me/remote-objects`.
+      HOLDS, measured 8 Dec 2026 (or-a3, cloud sandbox): two Nextcloud 34.0.6 instances A
+      (:8091) and B (:8092) on one PostgreSQL 16.16, OpenRegister main aa0b1bb9 on both, OCM over
+      http. On A, admin made an object, set its scope to `private`, and granted read to carol
+      (local, `type: user`) and to bob@http://localhost:8092 (`type: remote`): both 201; bob
+      accepted the pending share on B. Same verdicts: dave (no grant) 404; carol 200;
+      bob on B `GET /api/shared-with-me/remote-objects` lists the object with its fields, and
+      `.../remote-objects/{shareId}` answers 200. The origin answers
+      `GET /api/federated/grants/object` 200 with bob's OCM share token, 404 with a wrong or no
+      token, and bob has no account on A (401). Revoking both: 204 each; carol 404; the origin
+      answers the old token 404, bob's list is empty and his single read 404.
 - [x] 7.3 Revoking a federated grant denies it — same two-instance dependency as 7.2
       Verified 5 Dec 2026 on the two-instance setup of 7.2: `DELETE .../shares/ocFederatedSharing:5`
       on A answers 204, the grant leaves `GET .../grants`, and on B bob's mount of the object's
@@ -361,6 +382,18 @@
       into the other would give the grant a SECOND decision path — what D4 forbids — and put
       object-level RBAC behind a token designed to authorise a whole register. They stay distinct,
       for the same reason file shares do (8.2). See design D5
+
+- [x] 7.5 Build remote object access: an OCM recipient on another Nextcloud reads the object itself.
+      The origin serves `GET /api/federated/grants/object` to the holder of the grant's OCM share
+      token (header `X-OpenRegister-Share-Token`; core gives that token only to the receiving
+      instance, which mounts the folder with it): a live `remote`/`remote_group` share with read,
+      on the folder stored for its object, opens the account-less projection of the object
+      (`AccessLinkReaderInterface::publish`); every refusal is one throttled 404
+      (`RemoteGrantObjectReader`, `RemoteObjectGrantController::object`). The receiving instance
+      lists the user's accepted incoming shares named by an object uuid and asks each origin
+      (`RemoteSharedObjects`, `GET /api/shared-with-me/remote-objects[/{shareId}]`), so a revoked
+      grant drops out at once. Unit: RemoteGrantObjectReaderTest (11), RemoteSharedObjectsTest (6),
+      RemoteObjectGrantControllerTest (5).
 
 ## 8. Fleet-wide consolidation
 
@@ -382,6 +415,15 @@
       (lp#24), which is 8.4's "read both" shape rather than a flag day. Retiring the bespoke
       lists is 8.5 and stays blocked on nothing reading them.
       Still untouched: doriath dashboards, and the credential/flow lists in openregister.
+      7 Dec 2026 (or-p1): CREDENTIALS DONE as a data migration. `occ openregister:credentials:shares-to-grants`
+      (dry run unless `--apply`; `--rollback` revokes only grants carrying the migration note) writes, as the
+      owner, a read + `use` grant per list entry (`Service/Sharing/CredentialShareGrantMigration`); the grant
+      listing now returns the share's `note`. Unit: CredentialShareGrantMigrationTest (12),
+      CredentialSharesToGrantsCommandTest (4). Running it on an instance is LOCALHOST (dry-run count first).
+      FLOWS stay: a flow is a row of `openregister_flows` (Db\Flow), not an object with a folder, so the
+      object-grant primitive cannot address it; moving flows onto it means flows become objects first
+      (the `flow` schema in flow_register.json exists but the runner reads the entity). doriath dashboards
+      live outside this repo.
 - [x] 8.4 The broker reads the primitive as Guard 1d, ALONGSIDE its own 1c rather than instead of
       it — so a credential shared either way is admitted and retiring the bespoke list becomes a
       data migration, not a flag day. The verb is `use`, not `read` (Q6), which required building
@@ -400,6 +442,7 @@
       per-user vault rather than the shared identity. Mutation-checked: removing
       the organisation branch of the vault-owner selector reddens both.
 - [ ] 8.5 Remove the per-schema derived lists once nothing reads them, with a data migration — not before
+  - 7 Dec 2026, laptop demo host (localhost-1; NC 34.0.0 + PostgreSQL 16, OpenRegister main 9b45fde8, fleet apps at development, zuiddrecht example set): 0 of 43 flows carry a bespoke list (`shared_with`, `shared_users`, `shared_groups` all empty). The data side is empty here; what keeps 8.5 open is code that still reads the lists (8.3: the credential and flow lists in openregister and doriath dashboards are untouched), which is build work for a cloud lane.
 
 ## 9. Flows (BREAKING — last, and it unblocks the previous change)
 

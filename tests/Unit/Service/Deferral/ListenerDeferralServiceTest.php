@@ -15,6 +15,8 @@ use OCP\BackgroundJob\IJobList;
 use OCP\IAppConfig;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -350,5 +352,42 @@ class ListenerDeferralServiceTest extends TestCase {
 		$this->assertSame('rule', $arguments[1]['cause']);
 		$this->assertNull($arguments[1]['causeRun']);
 		$this->assertArrayNotHasKey('cause', $arguments[2]);
+	}
+
+	/**
+	 * A server that names its job-argument limit (Nextcloud 34+: 32,000) sets the chunk limit; a stand-in server
+	 * class is declared in this process only when the real one is not loadable.
+	 *
+	 * @return void
+	 */
+	#[RunInSeparateProcess]
+	#[PreserveGlobalState(false)]
+	public function testTheServersOwnArgumentLimitIsUsedWhenItNamesOne(): void {
+		if (class_exists('OC\\BackgroundJob\\JobList') === false) {
+			eval('namespace OC\\BackgroundJob; class JobList { public const MAX_ARGUMENT_JSON_LENGTH = 32000; }');
+		}
+
+		$limit = constant('OC\\BackgroundJob\\JobList::MAX_ARGUMENT_JSON_LENGTH');
+		$this->assertIsInt($limit);
+		$this->assertGreaterThan(0, $limit);
+		$this->assertSame($limit, $this->makeService()->getArgumentLimit());
+	}
+
+	/**
+	 * A server constant that is not a positive whole number is not trusted: the limit stays at the 4,000 every
+	 * supported Nextcloud accepts.
+	 *
+	 * @return void
+	 */
+	#[RunInSeparateProcess]
+	#[PreserveGlobalState(false)]
+	public function testAServerLimitThatIsNotAPositiveNumberIsIgnored(): void {
+		if (class_exists('OC\\BackgroundJob\\JobList') === true) {
+			$this->markTestSkipped('The real server JobList is loaded; its limit is checked by the test above.');
+		}
+
+		eval('namespace OC\\BackgroundJob; class JobList { public const MAX_ARGUMENT_JSON_LENGTH = 0; }');
+
+		$this->assertSame(ListenerDeferralService::ARGUMENT_LENGTH_NC32, $this->makeService()->getArgumentLimit());
 	}
 }

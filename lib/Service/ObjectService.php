@@ -37,6 +37,7 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectMigration;
 use OCA\OpenRegister\Service\Object\PermissionCheckOptions;
 use OCA\OpenRegister\Service\Rbac\MaskedWrite;
 use OCA\OpenRegister\Service\Rbac\ExplicitReveal;
+use OCA\OpenRegister\Service\Rbac\ExplicitRevealRules;
 use OCA\OpenRegister\Kernel\Contracts\Core\ProcessingReadsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\SaveBoundaryInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
@@ -2442,6 +2443,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
                 '_unowned'       => $options->actor->unowned,
                 '_dedupOverride' => $options->policy->dedupOverride,
                 '_owner'         => $options->actor->owner,
+                '_organisation'  => $options->actor->organisation,
             ]
         );
     }//end saveObject()
@@ -2918,7 +2920,12 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             failIfExists: $options['failIfExists'],
             dedupOverride: $options['_dedupOverride']
         );
-        $actor  = new SaveActor(currentUser: $options['currentUser'], owner: $options['_owner'], unowned: $options['_unowned']);
+        $actor  = new SaveActor(
+            currentUser: $options['currentUser'],
+            owner: $options['_owner'],
+            unowned: $options['_unowned'],
+            organisation: ($options['_organisation'] ?? null)
+        );
         $target = new ObjectFindTarget(register: $this->currentRegister, schema: $this->currentSchema);
 
         return $this->saveHandler->saveObject(
@@ -3646,7 +3653,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      */
     private function restoreMaskedReveals(array $object, ?string $uuid): array
     {
-        if ($uuid === null || $this->currentSchema === null || ExplicitReveal::explicitProperties(schema: $this->currentSchema) === []) {
+        if ($uuid === null || $this->currentSchema === null || ExplicitRevealRules::explicitProperties(schema: $this->currentSchema) === []) {
             return $object;
         }
 
@@ -3668,7 +3675,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             stored: ($existing->getObject() ?? [])
         );
 
-        return ExplicitReveal::restoreMasked(write: $write);
+        return ExplicitRevealRules::restoreMasked(write: $write);
     }//end restoreMaskedReveals()
 
     /**

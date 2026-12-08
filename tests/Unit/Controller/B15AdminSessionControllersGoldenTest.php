@@ -149,6 +149,14 @@ final class B15AdminSessionControllersGoldenTest extends TestCase {
 			return new MigrationPackErrorResponder($this->createMock(IL10N::class), $this->createMock(LoggerInterface::class));
 		}
 
+		if ($type === \OCA\OpenRegister\Service\Settings\SettingsAuditTrail::class) {
+			// A final bundle: built from mocked collaborators instead of doubled.
+			return new \OCA\OpenRegister\Service\Settings\SettingsAuditTrail(
+				$this->createMock(\OCA\OpenRegister\Service\Rbac\SettingsChangeAuditor::class),
+				$this->createMock(\OCA\OpenRegister\Service\Audit\SecuritySettingRegistry::class)
+			);
+		}
+
 		return $this->createMock($type);
 	}//end standIn()
 

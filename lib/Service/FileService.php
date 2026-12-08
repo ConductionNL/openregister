@@ -93,6 +93,7 @@ use OCA\OpenRegister\Service\File\FileVersioningHandler;
 use OCA\OpenRegister\Service\File\FolderManagementHandler;
 use OCA\OpenRegister\Kernel\Contracts\StructurePreservation;
 use OCA\OpenRegister\Service\File\ReadFileHandler;
+use OCA\OpenRegister\Kernel\Contracts\Core\FileAccountInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ShareLinkUrlInterface;
 use OCA\OpenRegister\Kernel\Contracts\TaggingHandlerInterface;
 use OCA\OpenRegister\Service\File\UpdateFileHandler;
@@ -128,7 +129,7 @@ use Psr\Log\LoggerInterface;
  * @SuppressWarnings(PHPMD.ExcessiveMethodLength)
  * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-006
  */
-class FileService implements FileServiceInterface, FileHandlerSupportInterface {
+class FileService implements FileServiceInterface, FileHandlerSupportInterface, FileAccountInterface {
 
 
 
@@ -951,6 +952,27 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface {
 	}//end transferFolderOwnershipIfNeeded()
 
 	/**
+	 * Transfer file ownership to the OpenRegister user and share it back with the current user.
+	 *
+	 * Part of the Core port FileAccountInterface. The sharing handler is passed
+	 * explicitly, for the same reason as for a folder above.
+	 *
+	 * @param File $file The file to potentially transfer ownership for.
+	 *
+	 * @return void
+	 *
+	 * @throws Exception If ownership transfer fails.
+	 *
+	 * @spec exclude Ownership-transfer delegation; the behaviour is specified on FileOwnershipHandler, this adds no rule of its own.
+	 */
+	public function transferFileOwnershipIfNeeded(File $file): void {
+		$this->fileOwnershipHandler->transferFileOwnershipIfNeeded(
+			file: $file,
+			fileSharingHandler: $this->fileSharingHandler
+		);
+	}//end transferFileOwnershipIfNeeded()
+
+	/**
 	 * Formats a single Node file into a metadata array (DELEGATED to FileFormattingHandler).
 	 *
 	 * @param Node $file The Node file to format.
@@ -1100,8 +1122,10 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface {
 	 *
 	 * @psalm-return   IUser|null
 	 * @phpstan-return IUser|null
+	 *
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
-	private function getCurrentUser(): ?IUser {
+	public function getCurrentUser(): ?IUser {
 		return $this->fileOwnershipHandler->getCurrentUser();
 	}//end getCurrentUser()
 
@@ -1718,6 +1742,7 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface {
 	 *
 	 * @param ObjectEntity|string $object The object entity or object UUID/ID
 	 * @param string|null $zipName Optional custom name for the ZIP file
+	 * @param bool $publishedOnly Only the object's published files (default); false for a signed-in reader of the object
 	 *
 	 * @throws Exception If ZIP creation fails or object not found
 	 * @throws NotFoundException If the object folder is not found
@@ -1730,10 +1755,11 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface {
 	 *
 	 * @spec exclude Object-files ZIP build; deferred to the file-actions FilePublishingHandler follow-up pass (see file-actions tasks.md DROP list).
 	 */
-	public function createObjectFilesZip(ObjectEntity|string $object, ?string $zipName = null): array {
+	public function createObjectFilesZip(ObjectEntity|string $object, ?string $zipName = null, bool $publishedOnly = true): array {
 		return $this->filePublishingHandler->createObjectFilesZip(
 			object: $object,
-			zipName: $zipName
+			zipName: $zipName,
+			publishedOnly: $publishedOnly
 		);
 	}//end createObjectFilesZip()
 

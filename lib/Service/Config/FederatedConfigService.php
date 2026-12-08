@@ -39,6 +39,7 @@ namespace OCA\OpenRegister\Service\Config;
 use OCA\OpenRegister\Service\Credential\CredentialBrokerService;
 use OCP\Http\Client\IClientService;
 use OCP\IAppConfig;
+use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
@@ -122,6 +123,7 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	 * @param LoggerInterface             $logger    The logger.
 	 * @param GitHubRepoReader|null       $repoReader    Reads packages out of repositories; built from the transport when null.
 	 * @param GitHubTreeCommitter|null    $treeCommitter Commits many files at once; built from the transport when null.
+	 * @param IUserSession|null           $userSession   Names who installed a bundle in the log.
 	 */
 	public function __construct(
 		private readonly FederatedConfigTransport $transport,
@@ -130,6 +132,7 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 		private readonly LoggerInterface $logger,
 		private readonly ?GitHubRepoReader $repoReader = null,
 		private readonly ?GitHubTreeCommitter $treeCommitter = null,
+		private readonly ?IUserSession $userSession = null,
 	) {
 	}//end __construct()
 
@@ -181,11 +184,45 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	 *
 	 * @throws UnexpectedValueException When no type owns the id.
 	 * @throws RuntimeException When the source is not allowlisted.
+	 * @throws \OCA\OpenRegister\Exception\NotAuthorizedException When a type's install guard refuses the bundle for this caller.
 	 *
 	 * @spec openspec/changes/federated-config-sharing/specs/federated-config-sharing/spec.md
 	 * @spec openspec/changes/store-install-target/specs/apphost-store-plane/spec.md#requirement-an-install-can-go-into-a-target-the-app-declares
 	 */
 	public function install(string $typeId, array $bundle, string $source = '', ?callable $prepare = null): array {
+		// An install writes registers, schemas, objects or flows as the system,
+		// so who installed what, from where, is logged whether it lands or not.
+		$context = [
+			'actor' => ($this->userSession?->getUser()?->getUID() ?? '(no user)'),
+			'type' => $typeId,
+			'source' => $source,
+		];
+		try {
+			$result = $this->verifiedInstall(typeId: $typeId, bundle: $bundle, source: $source, prepare: $prepare);
+		} catch (Throwable $e) {
+			$this->logger->warning(message: '[FederatedConfig] Refused a bundle install: ' . $e->getMessage(), context: $context);
+			throw $e;
+		}
+
+		$this->logger->info(message: '[FederatedConfig] Installed a shared bundle', context: $context);
+
+		return $result;
+	}//end install()
+
+	/**
+	 * The install itself: source, provenance, preparation, then the type's import.
+	 *
+	 * @param string                        $typeId  The shareable type id.
+	 * @param array                         $bundle  The bundle.
+	 * @param string                        $source  Where the bundle came from.
+	 * @param (callable(array): array)|null $prepare Runs on the verified bundle before it is imported.
+	 *
+	 * @return array The type's install result.
+	 *
+	 * @throws UnexpectedValueException When no type owns the id.
+	 * @throws RuntimeException When the source, signature or trust refuses the bundle.
+	 */
+	private function verifiedInstall(string $typeId, array $bundle, string $source, ?callable $prepare): array {
 		$this->assertSourceAllowed(source: $source);
 		$this->assertBundleVouchedFor(bundle: $bundle);
 
@@ -196,7 +233,7 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 		}
 
 		return $this->typeOrFail(typeId: $typeId)->deserialise(bundle: $bundle);
-	}//end install()
+	}//end verifiedInstall()
 
 	/**
 	 * Refuse a bundle from a source outside the org's allowlist.

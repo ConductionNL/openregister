@@ -84,7 +84,7 @@ class ExplicitRevealMasker {
 	 * @return array{0: array<string, mixed>, 1: array<int, string>} The object and the masked property names.
 	 */
 	private function mask(RevealMaskRun $run): array {
-		$names = ExplicitReveal::explicitProperties(schema: $run->schema);
+		$names = ExplicitRevealRules::explicitProperties(schema: $run->schema);
 		if ($names === [] || $this->reveal->isTrusted() === true) {
 			return [$run->object, []];
 		}
@@ -119,7 +119,7 @@ class ExplicitRevealMasker {
 			return false;
 		}
 
-		$run->object[$property] = ExplicitReveal::mask(value: $run->object[$property]);
+		$run->object[$property] = ExplicitRevealRules::mask(value: $run->object[$property]);
 		return true;
 	}//end maskProperty()
 

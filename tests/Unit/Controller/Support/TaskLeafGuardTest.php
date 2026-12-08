@@ -128,7 +128,7 @@ class TaskLeafGuardTest extends TestCase {
 	}
 
 	public function testNotFoundIsA404WithTheFixedBody(): void {
-		$response = TaskLeafGuard::notFound();
+		$response = $this->guard->notFound();
 
 		$this->assertSame(404, $response->getStatus());
 		$this->assertSame(['error' => 'No such task'], $response->getData());
