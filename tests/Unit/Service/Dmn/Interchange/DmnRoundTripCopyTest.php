@@ -1,7 +1,7 @@
 <?php
 
 /**
- * The round-trip copy an export writes: read back only when it decodes, matched only when it exports.
+ * The round-trip copy an export writes: read back, and whether the decision still matches it.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -21,104 +21,160 @@ use OCA\OpenRegister\Service\Dmn\Interchange\DmnRoundTripCopy;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Direct tests for DmnRoundTripCopy::read() and ::matches().
+ * Tests for DmnRoundTripCopy.
  */
-final class DmnRoundTripCopyTest extends TestCase {
+class DmnRoundTripCopyTest extends TestCase {
 
-	private const TABLE = [
-		'key' => 'approve', 'name' => 'Approve', 'hitPolicy' => 'UNIQUE',
-		'inputs' => [['name' => 'amount', 'type' => 'number']],
-		'outputs' => [['name' => 'answer', 'type' => 'string']],
-		'rules' => [['id' => 'r1', 'inputEntries' => ['< 100'], 'outputEntries' => ['yes']]],
-	];
+	private const NS_DMN = 'https://www.omg.org/spec/DMN/20191111/MODEL/';
 
-	private function copies(): DmnRoundTripCopy {
+	/**
+	 * A small table with a description, one input, one output and one rule.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function table(): array {
+		return [
+			'key' => 'approve',
+			'name' => 'Approve',
+			'description' => 'Small amounts pass',
+			'hitPolicy' => 'UNIQUE',
+			'inputs' => [['name' => 'amount', 'type' => 'number']],
+			'outputs' => [['name' => 'answer', 'type' => 'string']],
+			'rules' => [['id' => 'small', 'inputEntries' => ['< 100'], 'outputEntries' => ['yes']]],
+		];
+	}
+
+	private function copy(): DmnRoundTripCopy {
 		return new DmnRoundTripCopy(export: new DmnExport(), dom: new DmnElements());
 	}
 
 	/**
-	 * An extensionElements element holding the given inner XML.
+	 * Parses XML the way the import does: without layout whitespace.
 	 */
-	private static function extension(string $inner): DOMElement {
+	private static function parse(string $xml): DOMDocument {
 		$doc = new DOMDocument();
-		$doc->loadXML(
-			'<extensionElements xmlns="' . DmnExport::NS_DMN . '" xmlns:openregister="' . DmnExport::NS_EXTENSION . '"'
-			. ' xmlns:other="urn:other">' . $inner . '</extensionElements>'
+		$doc->preserveWhiteSpace = false;
+		self::assertTrue($doc->loadXML($xml, LIBXML_NONET));
+
+		return $doc;
+	}
+
+	private static function first(DOMDocument $doc, string $namespace, string $name): DOMElement {
+		$element = $doc->getElementsByTagNameNS($namespace, $name)->item(0);
+		self::assertInstanceOf(DOMElement::class, $element);
+
+		return $element;
+	}
+
+	/**
+	 * An extensionElements element holding the given children, in a document of its own.
+	 */
+	private static function extension(string $children): DOMElement {
+		$doc = self::parse(
+			'<extensionElements xmlns="' . self::NS_DMN . '" xmlns:or="' . DmnExport::NS_EXTENSION . '" xmlns:x="urn:other">'
+			. $children . '</extensionElements>'
 		);
 
 		return $doc->documentElement;
 	}
 
-	/**
-	 * The decision element of an exported table, parsed without layout whitespace.
-	 *
-	 * @param array<string, mixed> $table The table.
-	 */
-	private static function exportedDecision(array $table): DOMElement {
-		$doc = new DOMDocument();
-		$doc->preserveWhiteSpace = false;
-		$doc->loadXML((new DmnExport())->export(table: $table));
+	public function testReadsTheCopyAnExportWrote(): void {
+		$doc = self::parse((new DmnExport())->export(table: self::table()));
 
-		return $doc->getElementsByTagNameNS(DmnExport::NS_DMN, 'decision')->item(0);
+		$this->assertSame(self::table(), $this->copy()->read(extension: self::first($doc, self::NS_DMN, 'extensionElements')));
 	}
 
-	public function testReadSkipsForeignElementsAndReturnsTheCopy(): void {
-		$json = htmlspecialchars(json_encode(self::TABLE), ENT_XML1);
-		$extension = self::extension(
-			'<other:table>{"key":"not-ours"}</other:table><openregister:note>x</openregister:note>'
-			. '<openregister:table>' . $json . '</openregister:table>'
-		);
-
-		self::assertSame(self::TABLE, $this->copies()->read(extension: $extension));
+	public function testNoCopyWhenTheExtensionHoldsNoTable(): void {
+		$this->assertNull($this->copy()->read(extension: self::extension('')));
 	}
 
-	public function testReadAnswersNullWhenTheCopyIsNotJson(): void {
-		$extension = self::extension('<openregister:table>{not json</openregister:table><openregister:table>{"key":"later"}</openregister:table>');
-
-		self::assertNull($this->copies()->read(extension: $extension));
+	public function testATableElementInAnotherNamespaceIsNotTheCopy(): void {
+		$this->assertNull($this->copy()->read(extension: self::extension('<x:table>{"key":"a"}</x:table>')));
 	}
 
-	public function testReadSkipsACopyThatDecodesToAScalar(): void {
-		$extension = self::extension('<openregister:table>42</openregister:table><openregister:table>{"key":"second"}</openregister:table>');
-
-		self::assertSame(['key' => 'second'], $this->copies()->read(extension: $extension));
+	public function testAnotherElementInOurNamespaceIsNotTheCopy(): void {
+		$this->assertNull($this->copy()->read(extension: self::extension('<or:note>{"key":"a"}</or:note>')));
 	}
 
-	public function testReadAnswersNullWithoutACopy(): void {
-		self::assertNull($this->copies()->read(extension: self::extension('<other:table>{}</other:table>')));
-		self::assertNull($this->copies()->read(extension: self::extension('<openregister:table>"text"</openregister:table>')));
-		self::assertNull($this->copies()->read(extension: self::extension('')));
+	public function testACopyThatIsNotJsonReadsAsNoCopy(): void {
+		$this->assertNull($this->copy()->read(extension: self::extension('<or:table>{not json</or:table>')));
 	}
 
-	public function testADecisionMatchesItsOwnCopy(): void {
-		self::assertTrue($this->copies()->matches(decision: self::exportedDecision(table: self::TABLE), copy: self::TABLE));
+	public function testACopyThatIsNotJsonStopsTheReadEvenWithALaterTable(): void {
+		$this->assertNull($this->copy()->read(extension: self::extension('<or:table>{not json</or:table><or:table>{"key":"b"}</or:table>')));
 	}
 
-	public function testAnEditedDecisionNoLongerMatches(): void {
-		$edited = self::TABLE;
-		$edited['rules'][0]['outputEntries'] = ['no'];
+	public function testAJsonScalarIsSkippedAndTheNextTableIsRead(): void {
+		$extension = self::extension('<or:table>5</or:table><or:table>{"key":"b"}</or:table>');
 
-		self::assertFalse($this->copies()->matches(decision: self::exportedDecision(table: $edited), copy: self::TABLE));
+		$this->assertSame(['key' => 'b'], $this->copy()->read(extension: $extension));
+	}
+
+	public function testAJsonScalarAloneReadsAsNoCopy(): void {
+		$this->assertNull($this->copy()->read(extension: self::extension('<or:table>"text"</or:table>')));
+	}
+
+	public function testAnUneditedDecisionMatchesItsCopy(): void {
+		$doc = self::parse((new DmnExport())->export(table: self::table()));
+
+		$this->assertTrue($this->copy()->matches(decision: self::first($doc, self::NS_DMN, 'decision'), copy: self::table()));
+	}
+
+	public function testLayoutWhitespaceDoesNotBreakTheMatch(): void {
+		$xml = (new DmnExport())->export(table: self::table());
+		$doc = self::parse(str_replace('><', ">\n    <", $xml));
+
+		$this->assertTrue($this->copy()->matches(decision: self::first($doc, self::NS_DMN, 'decision'), copy: self::table()));
+	}
+
+	public function testAnEditedRuleNoLongerMatches(): void {
+		$doc = self::parse((new DmnExport())->export(table: self::table()));
+		foreach ($doc->getElementsByTagNameNS(self::NS_DMN, 'text') as $text) {
+			if ($text->textContent === '"yes"') {
+				$text->textContent = '"no"';
+			}
+		}
+
+		$this->assertFalse($this->copy()->matches(decision: self::first($doc, self::NS_DMN, 'decision'), copy: self::table()));
+	}
+
+	public function testAnEditedDescriptionNoLongerMatches(): void {
+		$doc = self::parse((new DmnExport())->export(table: self::table()));
+		self::first($doc, self::NS_DMN, 'description')->textContent = 'Changed in another modeler';
+
+		$this->assertFalse($this->copy()->matches(decision: self::first($doc, self::NS_DMN, 'decision'), copy: self::table()));
 	}
 
 	public function testARenamedDecisionNoLongerMatches(): void {
-		$renamed = self::TABLE;
-		$renamed['name'] = 'Approve later';
+		$doc      = self::parse((new DmnExport())->export(table: self::table()));
+		$decision = self::first($doc, self::NS_DMN, 'decision');
+		$decision->setAttribute('name', 'Approve it');
 
-		self::assertFalse($this->copies()->matches(decision: self::exportedDecision(table: $renamed), copy: self::TABLE));
+		$this->assertFalse($this->copy()->matches(decision: $decision, copy: self::table()));
 	}
 
-	public function testADescriptionOnlyInTheFileNoLongerMatches(): void {
-		$described = self::TABLE;
-		$described['description'] = 'Edited in another modeler';
+	public function testAnotherDecisionIdNoLongerMatches(): void {
+		$doc      = self::parse((new DmnExport())->export(table: self::table()));
+		$decision = self::first($doc, self::NS_DMN, 'decision');
+		$decision->setAttribute('id', 'approve2');
 
-		self::assertFalse($this->copies()->matches(decision: self::exportedDecision(table: $described), copy: self::TABLE));
+		$this->assertFalse($this->copy()->matches(decision: $decision, copy: self::table()));
 	}
 
-	public function testACopyThatCannotBeExportedNeverMatches(): void {
-		$broken = self::TABLE;
-		$broken['note'] = "\xB1\x31";
+	public function testAnExtensionEditAloneStillMatches(): void {
+		// Only id, name, description and the decision table count; the copy itself is not compared.
+		$doc = self::parse((new DmnExport())->export(table: self::table()));
+		self::first($doc, DmnExport::NS_EXTENSION, 'table')->textContent = '{}';
 
-		self::assertFalse($this->copies()->matches(decision: self::exportedDecision(table: self::TABLE), copy: $broken));
+		$this->assertTrue($this->copy()->matches(decision: self::first($doc, self::NS_DMN, 'decision'), copy: self::table()));
+	}
+
+	public function testACopyThatNoLongerExportsDoesNotMatch(): void {
+		$doc  = self::parse((new DmnExport())->export(table: self::table()));
+		$copy = self::table();
+		// Invalid UTF-8 makes the export's json_encode throw.
+		$copy['name'] = "\xB1";
+
+		$this->assertFalse($this->copy()->matches(decision: self::first($doc, self::NS_DMN, 'decision'), copy: $copy));
 	}
 }
