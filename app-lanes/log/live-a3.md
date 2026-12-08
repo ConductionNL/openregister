@@ -37,3 +37,4 @@
 - 2026-12-08T12:09:34Z NCVUE batch 12 part 2 (#3239 #3253 #3224) already done on development by #3287; live checks #2356 #2357 #1949 #1383 left (need a larpinq/flow-app stack). START OVERFLOW DOSSIQ-FIXES batch 18 part 4 (#5305 #5309 #5830 #5379 #5312 first), lease dq-issues-18, branch app-lane/live-a3/dq-issues-18d on nextcloud-vue. [skip ci]
 - 2026-12-08T12:12:01Z MERGED nextcloud-vue#3294 (NCVUE batch 6: #2194 #2198 #2206 #2207) by the coordinator; lease nv-issues-6 released. Still open: #3299 (lease nv-issues-9). [skip ci]
 - 2026-12-08T12:16:39Z PR nextcloud-vue#3318 (b605e094) DOSSIQ-FIXES batch 18 part 4: #5309 record-list table counts inside a narrow card, #5830 no band under a one-line board card title; harness red->green. MERGE PLEASE queued. #5305 #5379 need a live look (left). [skip ci]
+- 2026-12-08T12:17:59Z MERGED nextcloud-vue#3316 (coordinator 47af7247): facet range bounds + disjunctive facets. Lease nv-facets-mlv released. [skip ci]
