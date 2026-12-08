@@ -31,10 +31,12 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Search;
 
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\Core\AppDeepLinksInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaLabelsInterface;
 use OCA\OpenRegister\Service\Reference\ReferenceCardDeclaration;
 use OCP\IURLGenerator;
+use OCP\L10N\IFactory;
 use OCP\Search\SearchResultEntry;
 
 /**
@@ -59,6 +61,7 @@ final class ObjectSearchResultFormatter implements ObjectSearchResultFormatterIn
 	 * @param RegisterSchemaLabelsInterface $formatter Register and schema names and the schema icon
 	 * @param SearchResultDeclarations|null $declarations What each schema declares a result shows;
 	 *     absent keeps the derived title and subline for every schema
+	 * @param IFactory|null $l10nFactory The reader's language, for a translated title; absent reads English
 	 *
 	 * @return void
 	 *
@@ -69,6 +72,7 @@ final class ObjectSearchResultFormatter implements ObjectSearchResultFormatterIn
 		private readonly AppDeepLinksInterface $deepLinkRegistry,
 		private readonly RegisterSchemaLabelsInterface $formatter,
 		private readonly ?SearchResultDeclarations $declarations = null,
+		private readonly ?IFactory $l10nFactory = null,
 	) {
 	}//end __construct()
 
@@ -97,7 +101,7 @@ final class ObjectSearchResultFormatter implements ObjectSearchResultFormatterIn
 
 		return new SearchResultEntry(
 			$thumbnailUrl,
-			($declared?->title(object: $hit->object()) ?? $card?->title(objectData: $hit->object()) ?? self::titleOf(hit: $hit)),
+			($declared?->title(object: $hit->object()) ?? $card?->title(objectData: $hit->object()) ?? $this->titleOf(hit: $hit)),
 			$this->buildSubline(hit: $hit, term: $term, declared: $declared, card: $card),
 			$objectUrl,
 			$icon,
@@ -179,13 +183,14 @@ final class ObjectSearchResultFormatter implements ObjectSearchResultFormatterIn
 	 *
 	 * @return string The title, "Unknown Object" when the hit carries none of them.
 	 */
-	private static function titleOf(ObjectSearchHit $hit): string {
+	private function titleOf(ObjectSearchHit $hit): string {
 		$result = $hit->object();
 		$name = $hit->selfData()['name'] ?? '';
 		$uuid = $hit->uuid();
 
-		if (isset($result['title']) === true && is_string($result['title']) === true) {
-			return $result['title'];
+		$title = $this->localised(value: ($result['title'] ?? null));
+		if ($title !== null) {
+			return $title;
 		}
 
 		if (is_string($name) === true && $name !== '') {
@@ -198,6 +203,51 @@ final class ObjectSearchResultFormatter implements ObjectSearchResultFormatterIn
 
 		return 'Unknown Object';
 	}//end titleOf()
+
+	/**
+	 * A title as the reader sees it: a plain string as is, a language map (or its
+	 * JSON text, as register-i18n stores it) in the request language (#2060).
+	 *
+	 * The language falls back to its base (`nl` for `nl_NL`), then `en`, then the
+	 * first non-empty entry.
+	 *
+	 * @param mixed $value The stored title.
+	 *
+	 * @return string|null The title, or null when there is none to show.
+	 *
+	 * @spec openspec/specs/unified-search-provider/spec.md
+	 */
+	private function localised(mixed $value): ?string {
+		if (is_string($value) === true && str_starts_with(ltrim($value), '{') === true) {
+			$decoded = json_decode($value, true);
+			if (is_array($decoded) === true) {
+				$value = $decoded;
+			}
+		}
+
+		if (is_string($value) === true) {
+			return $value;
+		}
+
+		if (is_array($value) === false) {
+			return null;
+		}
+
+		$language = (string)($this->l10nFactory?->findLanguage(AppIdentity::APP_ID) ?? 'en');
+		foreach (array_unique([$language, explode('_', $language)[0], 'en']) as $code) {
+			if (is_string($value[$code] ?? null) === true && $value[$code] !== '') {
+				return $value[$code];
+			}
+		}
+
+		foreach ($value as $entry) {
+			if (is_string($entry) === true && $entry !== '') {
+				return $entry;
+			}
+		}
+
+		return null;
+	}//end localised()
 
 	/**
 	 * The hit's link: the owning app's deep link when one is registered and
