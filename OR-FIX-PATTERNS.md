@@ -1181,3 +1181,7 @@ Fix: resolve each conflict to main's side (git checkout --theirs), then diff vs 
 - SYMPTOM: DocumentStoreLiteralTest::testNoOtherOpenRegistersLiteralInLib red on the merge: 'Listener/X.php:N' spells out 'Open Registers'.
 - CAUSE: a Core-ports PR replaced a DocumentStore import with a Kernel port and copied DocumentStore::DEFAULT_ROOT as a private const to keep the fallback.
 - FIX: put the constant on the Kernel contract DocumentStoreRootInterface (DocumentStore inherits it), read it from there, point the guard's single exemption at the contract (see #13948 bdb5a481).
+## Port (mod-X) PRs are also merged by or-mod-catchup (or-fix-8, 8 Dec)
+- SYMPTOM: push rejected (non-fast-forward) on a cloud/mod-X* branch you just merged main into.
+- CAUSE: the or-mod-catchup lane merges main into the mod-X stack (#13798 #13818 #13836 #13839 ...) without a lease.
+- FIX: compare 'git ls-remote origin refs/heads/<branch>' with the head you merged from right before pushing (and before st_append); if it moved, drop your merge and re-check the new head. Never record a verdict before the push is confirmed.
