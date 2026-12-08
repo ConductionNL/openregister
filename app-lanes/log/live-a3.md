@@ -25,3 +25,4 @@
 - 2026-12-08T11:32:38Z START OVERFLOW NCVUE-FIXES leftovers #2200 (batch 11) then #2204 (batch 2), lease nv-issues-11, branch app-lane/live-a3/nv-issues-11b. [skip ci]
 - 2026-12-08T11:35:05Z PR nextcloud-vue#3302 (a070c75c) #2200 saveInline lead notices above the row. #2204 already fixed on development (same-label facet merge, tested): close. MERGE PLEASE queued. [skip ci]
 - 2026-12-08T11:36:03Z START OVERFLOW DOSSIQ-FIXES batch 18 part 1 (nextcloud-vue CSS: #5304 #5324 #5319 #5311 #5829), lease dq-issues-18, branch app-lane/live-a3/dq-issues-18 on nextcloud-vue. [skip ci]
+- 2026-12-08T11:39:05Z PR nextcloud-vue#3303 (5ecabb73) DOSSIQ-FIXES batch 18 part 1: dossiq#5304 #5324 #5319 #5311 #5829. MERGE PLEASE queued. Next: batch 18 part 2. [skip ci]
