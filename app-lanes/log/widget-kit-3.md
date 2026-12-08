@@ -8,3 +8,4 @@
 - 2026-12-08T19:06:55Z PR nextcloud-vue#3370 (PK4 part 1: #3235 #3252, #3221 chart/gauge/delta) MERGE PLEASE queued. PK4 rest: #3221 stat/statsblock, #3243, #3254, #3251 file picker
 - 2026-12-08T19:07:51Z PR nextcloud-vue#3371 (PK4 part 2, stacked on #3370: #3221 done) MERGE PLEASE queued
 - 2026-12-08T19:08:51Z PR nextcloud-vue#3372 (PK4 #3254) MERGE PLEASE queued. PK4 left: #3243 (flow runs form, page picker + 'This record' toggle, M), #3251 (video file picker, M)
+- 2026-12-08T19:10:04Z PR nextcloud-vue#3373 (PK4 #3251 video file picker, stacked on #3370) MERGE PLEASE queued. PK4 left: #3243 (flow runs form, M)
