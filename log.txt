@@ -9433,3 +9433,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-08T15:42:42Z integrator-20261208T142346-7f0a5d2b GREEN tree c2b3a26476 on dev 098d66a8cd prs 5 front=skip: Tests: 81501, Assertions: 304455, Failures: 2, Warnings: 1, Deprecations: 34, PHPUnit Deprecations: 1, Skipped: 53.
 2026-12-08T15:43:52Z session-20261208T141918-68d047be live-portaliq-1 e2e record e2e-red/portaliq-2026-12-08-live-portaliq-1-c.txt: woo-search-at-scale 5/5 + traffic-kpi-cards :203 green (setup reds), APP RED traffic KPI 0-while-loading -> portaliq#4044, admin entry lazy -> portaliq#4042 (both MERGE PLEASE) [skip ci]
 2026-12-08T15:45:57Z session-20261208T130459-525432b8 live-integriq-1 run end; see builders-idle.md. Lease released. [skip ci]
+2026-12-08T15:49:49Z precheck-20261208T154839-2d47b730 CONFLICT-DEV #13805 d000855f
