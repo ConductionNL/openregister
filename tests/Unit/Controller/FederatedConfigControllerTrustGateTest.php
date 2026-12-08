@@ -8,8 +8,9 @@
  * published configuration this instance installs — it is the root of the
  * federation trust chain, not a preference.
  *
- * Both are `#[NoCSRFRequired]` and admin-only by Nextcloud's default, with the
- * body checking again. #2342 removed a `#[NoAdminRequired]` that used to
+ * Both are admin-only by Nextcloud's default, with the body checking again.
+ * Only the read, `trust()`, is `#[NoCSRFRequired]`; the write, `setTrust()`,
+ * requires CSRF, so an API client sends the `OCS-APIRequest: true` header. #2342 removed a `#[NoAdminRequired]` that used to
  * contradict the body. The pair being right depends on BOTH halves staying
  * right, and the body half had no test.
  *

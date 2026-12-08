@@ -28,6 +28,7 @@ use OCA\OpenRegister\Search\Service\DashboardScope;
 use OCA\OpenRegister\Search\Service\DashboardService;
 use OCA\OpenRegister\Search\Controller\Support\DashboardControllerServices;
 use OCP\AppFramework\Controller;
+use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\JSONResponse;
@@ -125,7 +126,7 @@ class DashboardController extends Controller {
 	 *
 	 * @NoCSRFRequired
 	 *
-	 * @psalm-return TemplateResponse<200, array<never, never>>
+	 * @psalm-return TemplateResponse<200|500, array<string, mixed>>
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-ctrl-graphql-rt-dash/tasks.md#task-5
 	 */
@@ -133,12 +134,13 @@ class DashboardController extends Controller {
 		try {
 			return $this->dashboardTemplate();
 		} catch (\Exception $e) {
-			// Return error template if rendering fails.
+			// Core's error page with a real 500: the app ships no 'error' template, and '500' was never a layout.
 			return new TemplateResponse(
-				appName: $this->appName,
+				appName: 'core',
 				templateName: 'error',
-				params: ['error' => $e->getMessage()],
-				renderAs: '500'
+				params: ['errors' => [['error' => $e->getMessage(), 'hint' => '']]],
+				renderAs: TemplateResponse::RENDER_AS_ERROR,
+				status: Http::STATUS_INTERNAL_SERVER_ERROR
 			);
 		}//end try
 	}//end page()
