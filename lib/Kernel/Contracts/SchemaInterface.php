@@ -267,30 +267,6 @@ interface SchemaInterface extends JsonSerializable {
 	public function getJsonFields(): array;
 
 	/**
-	 * Validate the authorization structure for RBAC
-	 *
-	 * Validates that the authorization array follows the correct structure:
-	 * - Keys are either CRUD actions (create, read, update, delete) or
-	 *   reserved cascade flags (e.g. inheritFromPublic)
-	 * - Action values must be arrays of group IDs (strings); reserved flag
-	 *   values must be booleans
-	 * - Group IDs must be non-empty strings
-	 *
-	 * Also validates property-level authorization if any properties have authorization defined.
-	 *
-	 * @throws \InvalidArgumentException If the authorization structure is invalid
-	 *
-	 * @return true True if the authorization structure is valid
-	 *
-	 * @psalm-suppress PossiblyUnusedReturnValue
-	 *
-	 * @deprecated Ask the Core `Db\Schema\AuthorizationRulesValidator` instead; every openregister caller does.
-	 *             Kept until no app calls it, then removed in a separate change.
-	 */
-	public function validateAuthorization(): bool;
-
-
-	/**
 	 * Get all groups that have permission for a specific action
 	 *
 	 * @param string $action The CRUD action to check
@@ -497,9 +473,11 @@ interface SchemaInterface extends JsonSerializable {
 	 *   placeholders; non-string values pass through verbatim. Only schemas
 	 *   declaring this template get a create-from-email button.
 	 *
-	 * @param array|string|null $configuration The configuration array/string to validate and set
+	 * The setter only stores. The values above are checked when SchemaMapper
+	 * writes the schema: a refused value then fails that write, and the
+	 * configuration set before this call stays.
 	 *
-	 * @throws \InvalidArgumentException If configuration contains invalid values
+	 * @param array|string|null $configuration The configuration array or JSON text to set
 	 *
 	 * @return void
 	 */
@@ -516,6 +494,45 @@ interface SchemaInterface extends JsonSerializable {
 	 * @return array<int, string>
 	 */
 	public function consumeDroppedAnnotationKeys(): array;
+
+	/**
+	 * The configuration write the Core check has not settled yet, or null when there is none.
+	 *
+	 * @return array{check: string, configuration: array|null, before: array|null}|null
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/tasks.md
+	 */
+	public function uncheckedConfiguration(): ?array;
+
+	/**
+	 * Store the configuration the Core check settled on, with the keys it dropped.
+	 *
+	 * @param array|null         $configuration The checked configuration, or what was there before a refusal.
+	 * @param array<int, string> $droppedKeys   The annotation keys the check dropped.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/tasks.md
+	 */
+	public function acceptCheckedConfiguration(?array $configuration, array $droppedKeys): void;
+
+	/**
+	 * Whether a hydrated authorization block waits for the Core check.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/tasks.md
+	 */
+	public function authorizationUnchecked(): bool;
+
+	/**
+	 * Record that the Core check accepted the authorization block.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/tasks.md
+	 */
+	public function acceptCheckedAuthorization(): void;
 
 	/**
 	 * The `x-openregister-party` annotation, [] when the schema is not a party schema.
