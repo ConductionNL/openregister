@@ -11,3 +11,4 @@
 - 2026-12-08T20:58:06Z START OVERFLOW OPENREGISTER-FIXES batch 27 #1777 (bundled retrofit findings: 10000 fallback cap as a documented setting, re-check items 3 4 7 8), lease or-issues-27-1777, branch app-lane/ovf-a4/or-issues-27-1777. [skip ci]
 - 2026-12-08T21:00:17Z PR OVERFLOW openregister#14180 (Fixes #1777, aggregation fallback row cap as an app setting), MERGE PLEASE queued. Lease or-issues-27-1777 released.
 - 2026-12-08T21:00:17Z OVERFLOW run end (run 3). Open: openregister#14179 (#2071 MCP client step), #14180 (#1777), both MERGE PLEASE. No leases held. NEXT RUN: OR batch 28 left: #4473 (share register files into Files, M), #4472 (S3 object-file migration, M-L), #2281 (GitHub App tokens); batch 27 #1798, #2725 (live), #2479. Main 80d9aaa2 has red architecture tests from other PRs (NOTE in COORDINATOR-QUEUE). [skip ci]
+- 2026-12-08T21:12:03Z MERGED openregister#14179 (Fixes #2071, MCP client flow step) by the coordinator. [skip ci]
