@@ -31,6 +31,7 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Exception\ObjectStateWriteException;
 use OCA\OpenRegister\Exception\ValidationException;
 use OCA\OpenRegister\Kernel\Contracts\Core\RecordRetentionStampsInterface;
+use OCA\OpenRegister\Service\Archival\RecordCategoryWrite;
 use OCA\OpenRegister\Service\RecordUpdate;
 use OCP\IGroupManager;
 use OCP\IRequest;
@@ -45,6 +46,8 @@ use RuntimeException;
  * The write goes through the same override property and the same validation a save uses.
  *
  * @covers \OCA\OpenRegister\Controller\ArchivalClassificationController
+ * @covers \OCA\OpenRegister\Service\Archival\RecordCategoryWrite
+ * @covers \OCA\OpenRegister\Service\Archival\RecordCategoryAnswer
  */
 class ArchivalClassificationControllerTest extends TestCase {
 
@@ -137,10 +140,12 @@ class ArchivalClassificationControllerTest extends TestCase {
 
 		return new ArchivalClassificationController(
 			request: $request,
-			objectMapper: $this->objects,
-			schemaMapper: $schemas,
-			retention: $this->retention,
-			auditMapper: $this->audit,
+			categories: new RecordCategoryWrite(
+				objectMapper: $this->objects,
+				schemaMapper: $schemas,
+				retention: $this->retention,
+				auditMapper: $this->audit,
+			),
 			userSession: $session,
 			groupManager: $groups,
 			logger: $this->createMock(LoggerInterface::class),
@@ -261,4 +266,17 @@ class ArchivalClassificationControllerTest extends TestCase {
 
 		$this->assertSame(409, $this->controller()->update(id: 'rec-1')->getStatus());
 	}//end testANominatedRecordIs409()
+
+	/**
+	 * A store failure answers 500 and records nothing.
+	 *
+	 * @return void
+	 */
+	public function testAStoreFailureIs500(): void {
+		$this->retention->method('applyClassification')->willReturnCallback(fn (RecordUpdate $update) => $update->object);
+		$this->objects->method('update')->willThrowException(new RuntimeException('db down'));
+		$this->audit->expects($this->never())->method('recordObjectEvent');
+
+		$this->assertSame(500, $this->controller()->update(id: 'rec-1')->getStatus());
+	}//end testAStoreFailureIs500()
 }//end class

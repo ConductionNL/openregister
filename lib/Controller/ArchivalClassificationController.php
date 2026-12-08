@@ -21,16 +21,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller;
 
-use OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
-use OCA\OpenRegister\Db\MagicMapperInterface;
-use OCA\OpenRegister\Db\SchemaMapperInterface;
-use OCA\OpenRegister\Exception\ObjectStateWriteException;
-use OCA\OpenRegister\Exception\ValidationException;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
-use OCA\OpenRegister\Kernel\Contracts\Core\RecordRetentionStampsInterface;
-use OCA\OpenRegister\Service\Archival\ClassificationOverride;
-use OCA\OpenRegister\Service\RecordUpdate;
+use OCA\OpenRegister\Service\Archival\RecordCategoryWrite;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -42,16 +34,11 @@ use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
- * Writes the per-record category override a schema declares, as an archivist.
+ * Lets an archivist set the per-record category override a schema declares.
  *
- * The override itself is not new: a schema names an object property through
- * which one record overrides its category (`archive.classificationProperty`
- * or `categoryProperty`), and every save validates and re-derives it through
- * `RecordRetentionStampsInterface::applyClassification()`. What was missing is
- * a way for a records manager to set it without write rights on the register,
- * and with the act recorded. This writes that same property through that same
- * method, so the rules cannot drift: an unknown category is refused, and a
- * record already nominated at its terminal state keeps its category.
+ * What was missing is a way for a records manager to set it without write
+ * rights on the register, and with the act recorded. The write itself is
+ * `RecordCategoryWrite`, which goes through the same method every save uses.
  *
  * @spec openspec/changes/per-record-category-write/specs/archival-destruction-workflow/spec.md
  */
@@ -66,21 +53,15 @@ class ArchivalClassificationController extends Controller {
 	/**
 	 * Constructor.
 	 *
-	 * @param IRequest                       $request      The request.
-	 * @param MagicMapperInterface           $objectMapper Loads and stores the record.
-	 * @param SchemaMapperInterface          $schemaMapper Loads the record's schema.
-	 * @param RecordRetentionStampsInterface $retention    Validates and re-derives the category.
-	 * @param AuditTrailMapperInterface      $auditMapper  Records the act on the record.
-	 * @param IUserSession                   $userSession  The caller.
-	 * @param IGroupManager                  $groupManager The caller's groups.
-	 * @param LoggerInterface                $logger       Logs a failed write.
+	 * @param IRequest            $request      The request.
+	 * @param RecordCategoryWrite $categories   Writes the category.
+	 * @param IUserSession        $userSession  The caller.
+	 * @param IGroupManager       $groupManager The caller's groups.
+	 * @param LoggerInterface     $logger       Logs a failed write.
 	 */
 	public function __construct(
 		IRequest $request,
-		private readonly MagicMapperInterface $objectMapper,
-		private readonly SchemaMapperInterface $schemaMapper,
-		private readonly RecordRetentionStampsInterface $retention,
-		private readonly AuditTrailMapperInterface $auditMapper,
+		private readonly RecordCategoryWrite $categories,
 		private readonly IUserSession $userSession,
 		private readonly IGroupManager $groupManager,
 		private readonly LoggerInterface $logger,
@@ -110,60 +91,20 @@ class ArchivalClassificationController extends Controller {
 			return $refusal;
 		}
 
-		$category = trim((string)$this->request->getParam('classification', ''));
-		$reason   = trim((string)$this->request->getParam('reason', ''));
-		if ($category === '' || $reason === '') {
+		$category = $this->textParam(name: 'classification');
+		$reason   = $this->textParam(name: 'reason');
+		if (in_array('', [$category, $reason], true) === true) {
 			return $this->answer(error: 'Setting a category is recorded, so a classification and a reason are required', status: Http::STATUS_BAD_REQUEST);
 		}
 
 		try {
-			$object = $this->objectMapper->find($id, null, null, false, false, false);
-			$schema = $this->schemaMapper->find(id: (string)$object->getSchema());
-		} catch (Throwable) {
-			return $this->answer(error: 'Record not found', status: Http::STATUS_NOT_FOUND);
-		}
-
-		$archive  = ($schema->getArchive() ?? []);
-		$property = (new ClassificationOverride())->propertyOf(archive: $archive, configuration: ($schema->getConfiguration() ?? []));
-		if (($archive['enabled'] ?? false) !== true || $property === null) {
-			return $this->answer(error: 'This schema lets no record set its own category', status: Http::STATUS_CONFLICT);
-		}
-
-		$previous = ($object->getObject() ?? []);
-		$object->setObject(array_merge($previous, [$property => $category]));
-
-		try {
-			$object = $this->retention->applyClassification(update: new RecordUpdate(object: $object, schema: $schema, previousData: $previous));
-			$this->objectMapper->update($object);
-		} catch (ValidationException $e) {
-			return $this->answer(error: $e->getMessage(), status: Http::STATUS_UNPROCESSABLE_ENTITY);
-		} catch (ObjectStateWriteException $e) {
-			return $this->answer(error: $e->getMessage(), status: Http::STATUS_CONFLICT);
+			$answer = $this->categories->set(id: $id, category: $category, reason: $reason);
 		} catch (Throwable $e) {
 			$this->logger->error('[ArchivalClassificationController] Could not set the category of ' . $id . ': ' . $e->getMessage());
 			return $this->answer(error: 'The category could not be set', status: Http::STATUS_INTERNAL_SERVER_ERROR);
 		}
 
-		$this->auditMapper->recordObjectEvent(
-			event: new ObjectAuditEvent(
-				object: $object,
-				action: 'archival.classification_set',
-				context: [
-					'from' => (new ClassificationOverride())->requested(property: $property, data: $previous),
-					'to' => $category,
-					'reason' => $reason,
-				]
-			)
-		);
-
-		$retention = ($object->getRetention() ?? []);
-		return new JSONResponse(
-			data: [
-				'classification' => ($retention['classification'] ?? $category),
-				'retention' => $retention,
-			],
-			statusCode: Http::STATUS_OK
-		);
+		return new JSONResponse(data: $answer->data, statusCode: $answer->status);
 	}//end update()
 
 	/**
@@ -184,6 +125,22 @@ class ArchivalClassificationController extends Controller {
 
 		return null;
 	}//end requireArchivist()
+
+	/**
+	 * A request parameter as trimmed text; empty when absent.
+	 *
+	 * @param string $name The parameter.
+	 *
+	 * @return string The value.
+	 */
+	private function textParam(string $name): string {
+		$value = $this->request->getParam($name, '');
+		if (is_scalar($value) === false) {
+			return '';
+		}
+
+		return trim((string)$value);
+	}//end textParam()
 
 	/**
 	 * An error answer.
