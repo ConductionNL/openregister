@@ -57,3 +57,4 @@
 - 2026-12-08T23:41:22Z nc-vue#3374 dirty: development merged in (l10n key-wise), specs green, MERGE PLEASE re-posted
 - 2026-12-08T23:44:38Z PR nextcloud-vue#3397 (BqSaveBlock board: slug field beside Category, save icon) MERGE PLEASE queued
 - 2026-12-08T23:52:34Z MERGED buildiq#2307 (502573f9, [skip ci]): PageDesigner config.look board (kit dialogs from the page designer draw as Bq boards), save-block kicker 'Page <name>'; vitest 415 files/3992 + SaveBlockDialog 11/11, check:manifest/cnpage/l10n, eslint, build green; not live. Kit half nextcloud-vue#3397
+- 2026-12-08T23:59:47Z MERGED launchpad#3931 (56686732, [skip ci]): nc-vue 2.312.0-dev.86 (has #3392), edit-mode-on-the-shared-page-editor 3.3 ticked; vitest views+components 298/2702, build green
