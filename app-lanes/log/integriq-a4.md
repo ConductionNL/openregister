@@ -28,3 +28,5 @@
 - 2026-12-08T20:29:54Z run start (session-20261208T202954-ia4). MERGED integriq#4568 (c9fe0480), #4569 (b650d5d5), #4570 (9078db37): #2116 stack, development merged into each after the squash of its parent (conflicts only where development equalled the parent's tree, kept ours), merged myself. [skip ci]
 - 2026-12-08T20:30:37Z START INTEGRIQ-FIXES batch 11 #2606 (short_link_base setup check), lease iq-issues-2606, branch app-lane/integriq-a4/iq-issues-2606. [skip ci]
 - 2026-12-08T20:39:08Z #2606 already done by #4537 (my duplicate discarded, NOTE queued). DECISION #3866 (no new items; mapping queued). PR integriq#4571 batch 9 Fixes #3826 (MariaDB install leg), merge refused: MERGE PLEASE. [skip ci]
+- 2026-12-08T20:40:08Z TAKEOVER expired lease iq-issues-7 from session-20261208T163211-4ec719c6 (expired 20:32Z; its parts #4543 #4546 merged). NOTE #1498 already resolved on development (claim 1 PR #188, claim 2 ConsumerScopeService via ConsumerPrivilegeGate, claim 3 consumers declared in register.d). START batch 7 part 5 (message-log schemas off KNOWN_OPEN), branch app-lane/integriq-a4/iq-issues-7-part5. [skip ci]
+
