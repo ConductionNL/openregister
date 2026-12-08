@@ -242,7 +242,7 @@ const TOTAL_ROWS = [
 		size: 'totalMagicSize',
 	},
 	{ label: t('openregister', 'Configurations'), count: 'totalConfigurations' },
-	{ label: t('openregister', 'Audit trails'), count: 'totalAuditTrails', clear: 'AuditTrails' },
+	{ label: t('openregister', 'Audit trails'), count: 'totalAuditTrails' },
 	{ label: t('openregister', 'Search trails'), count: 'totalSearchTrails', clear: 'SearchTrails' },
 	{ label: t('openregister', 'Webhook logs'), count: 'totalWebhookLogs' },
 	{ label: t('openregister', 'Deleted objects'), count: 'deletedObjects' },
