@@ -8,7 +8,7 @@
 				type="line"
 				height="350"
 				:options="auditOptions"
-				:series="chartData.auditTrailActions.series || []" />
+				:series="auditSeries" />
 			<div v-else class="chartPending" />
 		</div>
 
@@ -52,6 +52,12 @@ import VueApexCharts from 'vue3-apexcharts'
  * series update, so an empty chart that is filled in later costs three full
  * draws instead of one. Until then a box of the chart's height keeps the
  * layout in place.
+ *
+ * The line chart gets a plain copy of its series, not the store's reactive
+ * series: vue3-apexcharts watches `series` deeply, and the store's series it
+ * draws from fired that watcher once more after the first draw, so the chart
+ * ran a whole `updateSeries` redraw (~45 ms of main thread, inside the page
+ * load) with nothing new to show.
  */
 export default {
 	name: 'DetailChartGrid',
@@ -98,6 +104,18 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * The series of the audit-trail line chart, as a plain copy of the
+		 * store's (a new copy when the store gets new chart data).
+		 *
+		 * @spec exclude UI plumbing — chart series computed for display
+		 * @return {Array<object>}
+		 */
+		auditSeries() {
+			const series = this.chartData?.auditTrailActions?.series
+			return Array.isArray(series) ? JSON.parse(JSON.stringify(series)) : []
+		},
+
 		/**
 		 * The single series of the objects-by-size bar chart.
 		 *
