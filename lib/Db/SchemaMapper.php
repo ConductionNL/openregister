@@ -98,10 +98,7 @@ use Psr\Log\LoggerInterface;
  *
  * @link https://OpenRegister.app
  *
- * @method Schema insert(Entity $entity)
- * @method Schema update(Entity $entity)
  * @method Schema insertOrUpdate(Entity $entity)
- * @method Schema delete(Entity $entity, bool $force=false)
  * @method Schema findEntity(IQueryBuilder $query)
  * @method list<Schema> findEntities(IQueryBuilder $query)
  *

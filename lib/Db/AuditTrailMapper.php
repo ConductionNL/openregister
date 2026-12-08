@@ -84,8 +84,6 @@ use Throwable;
  *
  * @package OCA\OpenRegister\Db
  *
- * @method AuditTrail insert(Entity $entity)
- * @method AuditTrail update(Entity $entity)
  * @method AuditTrail insertOrUpdate(Entity $entity)
  * @method AuditTrail delete(Entity $entity)
  * @method AuditTrail findEntity(IQueryBuilder $query)

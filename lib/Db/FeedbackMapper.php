@@ -40,8 +40,6 @@ use OCA\OpenRegister\Mcp\Db\Conversation;
  *
  * @template-extends QBMapper<Feedback>
  *
- * @method Feedback insert(Entity $entity)
- * @method Feedback update(Entity $entity)
  * @method Feedback insertOrUpdate(Entity $entity)
  * @method Feedback delete(Entity $entity)
  * @method Feedback find(int|string $id)
