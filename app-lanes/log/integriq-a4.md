@@ -26,3 +26,4 @@
 - 2026-12-08T20:29:33Z MERGED integriq#4569 (#2116 part 3) by the coordinator. [skip ci]
 - 2026-12-08T20:29:53Z MERGED integriq#4570 (#2116 part 4) by the coordinator. All eight PRs of this run (#4563-#4570) are on development. [skip ci]
 - 2026-12-08T20:29:54Z run start (session-20261208T202954-ia4). MERGED integriq#4568 (c9fe0480), #4569 (b650d5d5), #4570 (9078db37): #2116 stack, development merged into each after the squash of its parent (conflicts only where development equalled the parent's tree, kept ours), merged myself. [skip ci]
+- 2026-12-08T20:30:37Z START INTEGRIQ-FIXES batch 11 #2606 (short_link_base setup check), lease iq-issues-2606, branch app-lane/integriq-a4/iq-issues-2606. [skip ci]
