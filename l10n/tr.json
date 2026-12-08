@@ -1152,6 +1152,8 @@
         "Keyword GIN index": "Keyword GIN dizini",
         "Kill switch — stop all flow execution now": "Acil durdurma — tüm akış yürütmesini şimdi durdur",
         "KvK company register": "KvK ticaret sicili",
+        "BRP Person Register (HaalCentraal)": "BRP Kişi Sicili (HaalCentraal)",
+        "Outbound messaging (SMS / WhatsApp)": "Giden mesajlar (SMS / WhatsApp)",
         "LLM Configuration": "LLM Yapılandırması",
         "LLM actions menu": "LLM işlemleri menüsü",
         "LLM configuration saved successfully": "LLM yapılandırması başarıyla kaydedildi",

@@ -287,9 +287,9 @@ class MagicRbacHandlerTest extends TestCase {
 		);
 	}
 
-	public function testConditionalRuleGrantsAccessWhenNoObjectDataSupplied(): void {
-		// Without object data the match cannot be evaluated — the rule grants
-		// group-level access (same semantics as the removed private matcher).
+	public function testConditionalRuleDoesNotGrantWhenNoObjectDataSupplied(): void {
+		// #1954: without object data the match cannot be evaluated, so the rule
+		// does not grant; a predicate that cannot be tested must not widen to the schema.
 		$this->mockUser('jan', ['behandelaars']);
 		$schema = $this->createSchema([
 			'read' => [
@@ -300,6 +300,19 @@ class MagicRbacHandlerTest extends TestCase {
 		$this->conditionMatcher
 			->expects($this->never())
 			->method('objectMatchesConditions');
+
+		$this->assertFalse($this->handler->hasPermission(new RbacPermissionAsk($schema, 'read')));
+	}
+
+	public function testUnconditionalRuleStillGrantsWhenNoObjectDataSupplied(): void {
+		// The other rules of the caller still decide: a plain group entry grants without object data.
+		$this->mockUser('jan', ['behandelaars']);
+		$schema = $this->createSchema([
+			'read' => [
+				['group' => 'behandelaars', 'match' => ['status' => 'open']],
+				['group' => 'behandelaars'],
+			],
+		]);
 
 		$this->assertTrue($this->handler->hasPermission(new RbacPermissionAsk($schema, 'read')));
 	}

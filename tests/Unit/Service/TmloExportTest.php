@@ -167,6 +167,55 @@ class TmloExportTest extends TestCase {
 	}//end testGenerateMdtoXmlThrowsForMissingTmlo()
 
 	/**
+	 * An object whose archival data the retention engine wrote, only in
+	 * `retention`, exports like the e-Depot does instead of a 422 (#11038).
+	 *
+	 * @return void
+	 */
+	public function testGenerateMdtoXmlReadsARetentionOnlyObject(): void {
+		$object = new ObjectEntity();
+		$object->setUuid('test-uuid-retention');
+		$object->setName('Retention only');
+		$object->setRetention(['archiefnominatie' => 'blijvend_bewaren', 'bewaartermijn' => 'P10Y']);
+
+		$xml = $this->service->generateMdtoXml($object);
+
+		$this->assertStringContainsString('test-uuid-retention', $xml);
+		$this->assertStringContainsString('<mdto:begripCode>B</mdto:begripCode>', $xml);
+		$this->assertStringContainsString('<mdto:termijnLooptijd>P10Y</mdto:termijnLooptijd>', $xml);
+	}//end testGenerateMdtoXmlReadsARetentionOnlyObject()
+
+	/**
+	 * A retention block without an archival fact (a legal hold alone) is still "no metadata".
+	 *
+	 * @return void
+	 */
+	public function testARetentionBlockWithoutAnArchivalFactIsRefused(): void {
+		$object = new ObjectEntity();
+		$object->setUuid('test-uuid-hold-only');
+		$object->setRetention(['legalHold' => ['active' => true], 'archiefnominatie' => '']);
+
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('no TMLO metadata');
+
+		$this->service->generateMdtoXml($object);
+	}//end testARetentionBlockWithoutAnArchivalFactIsRefused()
+
+	/**
+	 * The batch export includes a retention-only object too.
+	 *
+	 * @return void
+	 */
+	public function testGenerateBatchMdtoXmlIncludesARetentionOnlyObject(): void {
+		$object = new ObjectEntity();
+		$object->setUuid('uuid-retention-batch');
+		$object->setName('Retention batch');
+		$object->setRetention(['archiefnominatie' => 'vernietigen', 'archiefactiedatum' => '2031-01-01']);
+
+		$this->assertStringContainsString('uuid-retention-batch', $this->service->generateBatchMdtoXml([$object]));
+	}//end testGenerateBatchMdtoXmlIncludesARetentionOnlyObject()
+
+	/**
 	 * Test generateMdtoXml maps archiefnominatie to MDTO waardering.
 	 *
 	 * @return void

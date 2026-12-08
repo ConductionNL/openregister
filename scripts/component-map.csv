@@ -810,6 +810,7 @@ Db/MagicMapper/ArrayElementFilter.php,58,Db,Service,Service/Db/MagicMapper/Array
 Db/MagicMapper/DeletedFilter.php,54,Db,Service,Service/Db/MagicMapper/DeletedFilter.php,0,,Core
 Db/MagicMapper/SqliteCatalogue.php,,Db,,,,,Core
 Db/MagicMapper/DeletedMarkerTally.php,,Db,,,,,Core
+Db/MagicMapper/DeletionMoment.php,,Db,,,,,Core
 Db/MagicMapper/DeletedLens.php,33,Db,Service,Service/Db/MagicMapper/DeletedLens.php,0,,Core
 Db/MagicMapper/FacetLabelLookup.php,31,Db,Service,Service/Db/MagicMapper/FacetLabelLookup.php,0,,Core
 Db/MagicMapper/MagicBulkHandler.php,457,Db,Service,Service/Db/MagicMapper/MagicBulkHandler.php,0,,Core
@@ -3143,6 +3144,7 @@ Service/ObjectSource/CountsThroughFindAll.php,10,Service,Service,Service/ObjectS
 Service/ObjectSource/DbalAggregation.php,16,Service,Service,Service/ObjectSource/DbalAggregation.php,0,,Core
 Service/ObjectSource/DbalAggregationQuery.php,13,Service,Service,Service/ObjectSource/DbalAggregationQuery.php,0,,Core
 Service/ObjectSource/DbalAggregationShape.php,10,Service,Service,Service/ObjectSource/DbalAggregationShape.php,0,,Core
+Service/ObjectSource/DbalIdShape.php,68,Service,Service,Service/ObjectSource/DbalIdShape.php,0,,Core
 Service/ObjectSource/DbalObjectSourceException.php,15,Service,Service,Service/ObjectSource/DbalObjectSourceException.php,0,482,Core
 Service/ObjectSource/DbalObjectSourceProvider.php,760,Service,Service,Service/ObjectSource/DbalObjectSourceProvider.php,0,,Core
 Service/ObjectSource/DbalStatement.php,20,Service,Service,Service/ObjectSource/DbalStatement.php,0,,Core
@@ -5579,3 +5581,4 @@ Service/Authorization/PermissionMatrixCsv.php,,Service,,,,,Core
 Files/Service/TextExtraction/EntityCategory.php,,Files,,,,,Files
 Service/Merge/RoundTripDates.php,,Service,,,,,Core
 Db/ContentReportCopyHash.php,,Db,,,,,Compliance
+Repair/DescriptorVersion.php,53,Repair,Platform,Platform/Repair/DescriptorVersion.php,0,,Platform
