@@ -3,3 +3,4 @@
 - 2026-12-08T08:38:45Z PR dossiq#9074 dq-issues-1 (#603 #3455 #829) built and verified; merge refused by the permission check: MERGE PLEASE queued.
 - 2026-12-08T08:39:16Z START dq-issues-2 (DOSSIQ-FIXES batch 2: #6061 #5842) branch app-lane/dossiq-a3/dq-issues-2
 - 2026-12-08T08:49:34Z PR dossiq#9075 dq-issues-2 (#6061 #5842) built and verified; MERGE PLEASE queued.
+- 2026-12-08T08:49:59Z START dq-issues-3 (DOSSIQ-FIXES batch 3: #6605 #6039 #6049 #6040) branch app-lane/dossiq-a3/dq-issues-3
