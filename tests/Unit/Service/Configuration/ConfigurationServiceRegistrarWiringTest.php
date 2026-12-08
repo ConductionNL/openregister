@@ -275,6 +275,7 @@ class ConfigurationServiceRegistrarWiringTest extends TestCase {
 				'OCA\\OpenRegister\\Service\\ConfigurationDeployment\\ConfigurationDraftService',
 				'OCA\\OpenRegister\\Service\\ConfigurationDeployment\\ConfigurationValueStore',
 				'OCA\\OpenRegister\\Service\\SettingsService',
+				'OCA\\OpenRegister\\Service\\ConfigurationDeployment\\SeedActionProviderRegistry',
 			],
 		];
 	}//end expectedRequests()

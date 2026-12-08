@@ -360,6 +360,16 @@ Work the categories in roughly volume-descending order so the baseline shrinks v
       an object's collaboration resource id moved to the stateless Collaboration\ObjectResourceId (::parse, ::fromObject),
       which ObjectResourceProvider::parse and ObjectCollections::resourceId delegate to and ObjectMembership reaches.
       ObjectResourceIdTest pins it.
+      Then (or-builder-1, 8 Dec; StaticAccess-only scan over lib on main fbe86ae5 confirmed 111) 111 -> 105: the JSON-AST
+      shape check moved to the stateless Rules\ConditionAst::isWellFormed (ConditionDialect::isWellFormedAst delegates),
+      the case-folded glossary match to Translation\GlossaryMatch::contains, the administrative retention's interval to
+      Kernel\Contracts\AdministrativeRetentionInterval::of and a report date's moment to Reporting\ReportMoment::of, each
+      listed (old static methods delegate, callers unchanged); the original-retention normaliser moved into the already-listed
+      AnonymisationSettingsNormaliser (FileSettingsHandler delegates); WalkCollector::examineDay labels the day itself, so
+      SlaAddition asks the collector it holds. Left on purpose: RelatedRowQueryApplier -> ReferenceFilterParser::registerOf
+      (a split class raises the applier's coupling 27 -> 28; it still constructs the parser); AllErrorsAllOfKeyword::of and
+      AllErrorsObjectSchema::of (Opis named constructors, not stateless); the static-state holders (WriteCause,
+      SystemOperationContext, AfterCommitQueue, IdentityRewriteScope, NotifyPushListener, WritePhaseProbe).
 - [ ] 3.3 After each category: confirm violation count drops. No `phpmd.baseline.xml` exists — violations are live. Once count reaches 0: fix the `|| echo 'PHPMD not installed, skipping...'` fallback in `composer.json` phpmd script so failures actually fail CI. **Gated on 3.2 reaching zero.** Removing the `|| echo` fallback today would flip CI red on the 52 outstanding violations (per task 3.1 baseline). Tracked alongside 3.2.
       Open (or-02, 5 Dec): a multi-PR burn-down over the whole codebase, longer than one lane run; left for the debt lanes.
 
