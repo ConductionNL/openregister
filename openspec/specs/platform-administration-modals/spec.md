@@ -39,23 +39,23 @@ Settings modals (`LLMConfigModal.vue`, `ObjectManagementModal.vue`, `ObjectVecto
 ### Requirement: Operational-task modals SHALL run long-lived jobs against operations endpoints and stream per-step results back to the dialog
 
 Operational-task modals (`ClearCacheDialog.vue` (the admin page's cache section; `ClearCacheModal.vue` is its standalone counterpart), `MassValidateModal.vue`, `ValidateSchema.vue`) MUST:
-1. Disable the close button while the job is running (`:can-close="!warmingUp"`).
-2. Invoke a job-start method (`confirmClear()`, `startWarmup()`, `startMassValidate()`, etc.) that POSTs to the matching operations endpoint and tracks the resulting run state in `loading` / `running` / `completed` flags.
-3. On completion, display per-step status (`getStepStatus()` for setup, `formatComponentName()` for tests) with explicit success / error visual indicators.
+1. Disable the close button while the job is running (`:noClose="massValidating"`).
+2. Invoke a job-start method (`confirmClear()`, `startMassValidate()`, etc.) that POSTs to the matching operations endpoint and tracks the resulting run state in `loading` / `running` / `completed` flags.
+3. On completion, display the outcome with explicit success / error visual indicators, and on failure the server's error text.
 4. Block re-entry until the operation finishes; never fire a second job from the same modal instance while one is still running.
 5. Allow the user to close the modal only after the operation reaches a terminal state.
 
-#### Scenario: SOLR warmup blocks close while running
-- **GIVEN** the administrator clicks Start on `SolrWarmupModal.vue`
-- **WHEN** `startWarmup()` posts to the warmup endpoint and `warmingUp=true`
-- **THEN** the dialog's `can-close` prop MUST be `false`
-- **AND** the start button MUST be disabled until the response resolves
+#### Scenario: Mass validation blocks close while running
+- **GIVEN** the administrator clicks Start mass validation in `MassValidateModal.vue`
+- **WHEN** the run posts to `/api/settings/mass-validate` and `massValidating=true`
+- **THEN** the dialog MUST show its running state and MUST NOT close (its `noClose` is set, Close is disabled, Escape does nothing)
+- **AND** the start button MUST be gone until the response resolves, so no second run is sent; once it resolves the results show and Close works again
 
-#### Scenario: Setup results render per-step status
-- **GIVEN** `SolrSetupResultsModal.vue` receives a results object with five steps where step 3 failed
-- **WHEN** the modal renders
-- **THEN** `getStepStatus()` MUST return a distinct visual state (success / failure) per step
-- **AND** the failure step MUST display its error detail rather than a generic message
+#### Scenario: Failed mass validation renders the server error
+- **GIVEN** the administrator starts a run in `MassValidateModal.vue` and the server answers with an error
+- **WHEN** the results render
+- **THEN** the results MUST show the failed state with an error-details region
+- **AND** that region MUST display the server's own error text rather than a generic message, and nothing MUST report success
 
 #### Scenario: Clear cache returns to idle on success
 - **GIVEN** the administrator picks a cache type and confirms `ClearCacheDialog.vue`
