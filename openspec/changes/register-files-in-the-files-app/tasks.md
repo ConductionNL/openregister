@@ -7,5 +7,5 @@
 - [x] 2.3 occ `openregister:register:files-share` with `--group`, `--edit`, `--off`, `--check`.
 - [x] 2.4 Daily reconcile job (`RegisterFilesShareJob`): re-check every register with the setting; remove a share the rules no longer cover, log why.
 - [x] 2.5 Unit tests (`RegisterFilesSharePolicyTest`, `RegisterFilesShareTest`): allowed (empty block, public, authenticated, plain group), refused (match condition, other group only, organisation scope, update missing for edit), switch off removes only our share.
-- [ ] 3.1 Register settings in the UI show and switch the setting (nextcloud-vue register settings or the app's register edit dialog).
+- [x] 3.1 Register settings in the UI show and switch the setting: `RegisterFilesShareFields` in the register edit dialog writes `configuration.filesShare` (empty group removes it); strings in all 37 bundles.
 - [ ] 4.1 Live on NC 34 + PG 16: a group member sees the register folder in Files, read only; after narrowing the schema rule the reconcile removes it.

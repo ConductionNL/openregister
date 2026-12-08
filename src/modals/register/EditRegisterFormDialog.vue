@@ -47,12 +47,12 @@ import { translate as t } from '@nextcloud/l10n'
 import RegisterLanguagesEditor from '../../components/i18n/RegisterLanguagesEditor.vue'
 import RegisterFilesShareFields from '../../components/register/RegisterFilesShareFields.vue'
 import RegisterFormFields from '../../components/register/RegisterFormFields.vue'
+import { withFilesShare } from '../../services/registerFilesShare.js'
 import {
 	registerFormSchema,
 	registerPayload,
 	schemaOptionsOf,
 } from '../../services/registerForm.js'
-import { withFilesShare } from '../../services/registerFilesShare.js'
 import { registerStore, schemaStore } from '../../store/store.js'
 
 /**
@@ -69,6 +69,7 @@ export default {
 		RegisterFormFields,
 		RegisterLanguagesEditor,
 	},
+
 	props: {
 		item: { type: Object, default: null },
 		withLanguages: { type: Boolean, default: false },
