@@ -105,4 +105,18 @@ class MagicColumnSqlTypesTest extends TestCase {
 		$this->assertSame('`we``ird`', (new MagicColumnSql(false))->quote('we`ird'));
 		$this->assertSame('"we""ird"', (new MagicColumnSql(true))->quote('we"ird'));
 	}//end testQuotingEscapesTheQuoteCharacterOfThePlatform()
+
+	/**
+	 * #4259: on SQLite a JSON column is declared TEXT, which Doctrine's schema introspection can read.
+	 *
+	 * @spec openspec/specs/objects-crud/spec.md
+	 */
+	public function testJsonOnSqliteIsDeclaredText(): void {
+		$sqlite = new MagicColumnSql(isPostgres: false, isSqlite: true);
+
+		$this->assertSame('TEXT', $sqlite->type('json', []));
+		$this->assertSame('TEXT', $sqlite->type('json_ordered', []));
+		$this->assertSame('', $sqlite->check('json', '_files'));
+		$this->assertSame('VARCHAR(255)', $sqlite->type('string', []));
+	}//end testJsonOnSqliteIsDeclaredText()
 }//end class

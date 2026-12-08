@@ -894,6 +894,14 @@ class AuditTrailController extends Controller {
 			return $this->objectsForReader(object: $object);
 		}
 
+		// DOELBINDING (#3976): an administrator's read of the history answers the object's
+		// data as the object GET does, so it needs the purpose the object GET needs.
+		try {
+			$this->historyForReaders->enforcePurposeOnRoute(register: $object->register, schema: $object->schema);
+		} catch (PurposeRefusedException $refusal) {
+			return new JSONResponse(data: $refusal->toResponseBody(), statusCode: $refusal->getStatusCode());
+		}
+
 		return $this->adminObjectLogs(object: $object, params: $this->extractRequestParameters());
 	}//end trailOfObject()
 
@@ -1038,6 +1046,13 @@ class AuditTrailController extends Controller {
 	public function objectLogs(string $id, string $register, string $schema, ObjectOperationsInterface $objectService): JSONResponse {
 		if ($this->inAdminGroup() === false) {
 			return $this->logsForReader(ref: new ObjectRef(register: $register, schema: $schema, id: $id));
+		}
+
+		// DOELBINDING (#3976), as on the audit-trails route.
+		try {
+			$this->historyForReaders->enforcePurposeOnRoute(register: $register, schema: $schema);
+		} catch (PurposeRefusedException $refusal) {
+			return new JSONResponse(data: $refusal->toResponseBody(), statusCode: $refusal->getStatusCode());
 		}
 
 		// Set the register and schema context first.

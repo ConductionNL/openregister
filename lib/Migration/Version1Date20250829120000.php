@@ -26,6 +26,7 @@ namespace OCA\OpenRegister\Migration;
 
 use Closure;
 use OCP\DB\ISchemaWrapper;
+use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\DB\Types;
 use OCP\IDBConnection;
 use OCP\Migration\IOutput;
@@ -62,22 +63,33 @@ class Version1Date20250829120000 extends SimpleMigrationStep {
 	 * @return void
 	 */
 	public function preSchemaChange(IOutput $output, Closure $schemaClosure, array $options): void {
-		$this->cleanupDuplicateSlugs(output: $output);
+		$this->cleanupDuplicateSlugs(output: $output, schema: $schemaClosure());
 	}//end preSchemaChange()
 
 	/**
 	 * Clean up duplicate (organisation, slug) combinations by updating slugs
 	 *
-	 * @param IOutput $output Output interface for logging
+	 * A table that does not exist yet, or does not carry the organisation and
+	 * slug columns yet, has no duplicates to clean: an upgrade from an old
+	 * release reaches this step before them (#562).
+	 *
+	 * @param IOutput        $output Output interface for logging
+	 * @param ISchemaWrapper $schema The schema as it stands before this step
 	 *
 	 * @return void
 	 */
-	private function cleanupDuplicateSlugs(IOutput $output): void {
-		// Clean up duplicates in registers table.
-		$this->cleanupTableDuplicates(tableName: 'openregister_registers', entityType: 'registers', output: $output);
+	private function cleanupDuplicateSlugs(IOutput $output, ISchemaWrapper $schema): void {
+		foreach (['openregister_registers' => 'registers', 'openregister_schemas' => 'schemas'] as $tableName => $entityType) {
+			if ($schema->hasTable($tableName) === false
+				|| $schema->getTable($tableName)->hasColumn('organisation') === false
+				|| $schema->getTable($tableName)->hasColumn('slug') === false
+			) {
+				$output->info("Skipping slug de-duplication of {$tableName}: no organisation/slug columns yet");
+				continue;
+			}
 
-		// Clean up duplicates in schemas table.
-		$this->cleanupTableDuplicates(tableName: 'openregister_schemas', entityType: 'schemas', output: $output);
+			$this->cleanupTableDuplicates(tableName: $tableName, entityType: $entityType, output: $output);
+		}
 	}//end cleanupDuplicateSlugs()
 
 	/**
@@ -98,7 +110,8 @@ class Version1Date20250829120000 extends SimpleMigrationStep {
 			->where($qb->expr()->isNotNull('organisation'))
 			->andWhere($qb->expr()->isNotNull('slug'))
 			->groupBy('organisation', 'slug')
-			->having($qb->expr()->gt('duplicate_count', $qb->createNamedParameter(1)));
+			// The aggregate, not its alias: PostgreSQL does not resolve a select alias in HAVING.
+			->having($qb->expr()->gt($qb->func()->count('id'), $qb->createNamedParameter(1, IQueryBuilder::PARAM_INT)));
 
 		$duplicateGroups = $qb->executeQuery()->fetchAll();
 

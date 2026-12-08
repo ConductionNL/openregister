@@ -15,12 +15,16 @@ use OCA\OpenRegister\Kernel\Contracts\Processes\CasePlanSeedInterface;
 use OCA\OpenRegister\Kernel\Contracts\Processes\DeclaredStateWritesInterface;
 use OCA\OpenRegister\Kernel\Contracts\Processes\FlowDefinitionsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Processes\FlowRunSeedInterface;
+use OCA\OpenRegister\Kernel\Contracts\Processes\OperationsRunsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Processes\PartyLinkSeedInterface;
+use OCA\OpenRegister\Kernel\Contracts\Processes\ReviewPolicySettingsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Processes\TaskSeedInterface;
 use OCA\OpenRegister\Service\Case\CasePlanSeeds;
+use OCA\OpenRegister\Service\Decision\ReviewPolicyResolver;
 use OCA\OpenRegister\Service\Flow\FlowDefinitions;
 use OCA\OpenRegister\Service\Flow\FlowRunSeeds;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleActionContext;
+use OCA\OpenRegister\Service\OperationsRuns;
 use OCA\OpenRegister\Service\Party\PartyLinkSeeds;
 use OCA\OpenRegister\Service\ProcessesServiceBindings;
 use OCA\OpenRegister\Service\Task\TaskSeeds;
@@ -44,6 +48,8 @@ final class ProcessSeedPortsBindingTest extends TestCase {
 			FlowRunSeedInterface::class         => FlowRunSeeds::class,
 			PartyLinkSeedInterface::class       => PartyLinkSeeds::class,
 			DeclaredStateWritesInterface::class => LifecycleActionContext::class,
+			OperationsRunsInterface::class      => OperationsRuns::class,
+			ReviewPolicySettingsInterface::class => ReviewPolicyResolver::class,
 		];
 
 		$this->assertSame($expected, array_intersect_key(ProcessesServiceBindings::BINDINGS, $expected));
