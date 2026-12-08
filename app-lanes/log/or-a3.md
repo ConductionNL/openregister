@@ -17,3 +17,6 @@ PHASE 1 BUILD
 - 2026-12-08T08:33:57Z checked, not startable for this lane: shared-credentials 10.1 (doriath main-only, NOTE queued); rbac-default-authenticated 3/4 (flip waits on operators linking users to integriq/dossiq consumers, a person's timing call); CloudEvents purge tasks (production host only, laptop); virtual-schema 5.2 / organisations-are-objects 5.2 real-data runs (LOCALHOST, now unblocked on the stackiq side once #2569-#2572 merge)
 - 2026-12-08T08:33:57Z run end: open PRs all MERGE PLEASE (this session's merge calls are refused): openregister#14002 #14023 #14024 (updated 893e716f) #14028; stackiq#2569 #2570 #2571 #2572. NEXT: once the four stackiq PRs land, tick organisation-public-read 2.2 on #14024's branch; localhost-1 runs stackiq 4.4 on the demo host. Leases released.
 - 2026-12-08T09:55:55Z MERGED (by coordinator) openregister#14023, #14024; stackiq#2569, #2570, #2572 (#2571 contained). PR openregister#14037 ticks organisation-public-read 2.2 (MERGE PLEASE); change then archivable
+PHASE 1 BUILD
+- 2026-12-08T10:22:48Z openregister#14002 was dirty (baseline conflict): main merged in (8913d862), verified, merge refused -> MERGE PLEASE
+- 2026-12-08T10:24:05Z PR openregister#14040 archive organisation-public-read (on top of #14037); MERGE PLEASE
