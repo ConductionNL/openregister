@@ -66,7 +66,7 @@ use Throwable;
  *   `OCP\Server::get` behind `class_exists` guards so OpenRegister carries no
  *   compile-time dependency on the optional app (design D-A, Deck-leaf idiom).
  */
-class DoriathCredentialStore implements CredentialStore, DoriathCredentialKeys {
+class DoriathCredentialStore implements CredentialStore, CredentialFieldReader, DoriathCredentialKeys {
 	/**
 	 * Stateless encrypt service (scheme `rsa-oaep-sha256-chunked-v1`), RELATIVE.
 	 *
@@ -224,6 +224,161 @@ class DoriathCredentialStore implements CredentialStore, DoriathCredentialKeys {
 	}//end get()
 
 	/**
+	 * Retrieve every field of a credential's Doriath row (#4009).
+	 *
+	 * Reads the plaintext `url`, and decrypts `key`, `login` and the
+	 * `additionalFields` JSON object, whose members a secret request fills by
+	 * name. `url` and `login` are configuration an operator may see; `key` and
+	 * every additional member are secret (the store cannot know a member's
+	 * sensitivity, so it errs closed). A member named like a column never
+	 * overwrites that column. Any lookup or decryption failure answers null
+	 * (fail closed), never a partial set. A Doriath miss falls back to the
+	 * lazy vault migration, which only knows the single `key`.
+	 *
+	 * @param string $uuid  The owning `credential` object's UUID.
+	 * @param string $scope The credential scope (`personal`|`organisation`); threaded to the migration vault leaf.
+	 *
+	 * @return array<string, array{value: string, secret: bool}>|null The fields by name, or null. Never logged.
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md#requirement-a-multi-field-credential-is-read-field-by-field
+	 */
+	public function getFields(string $uuid, string $scope = 'personal'): ?array {
+		$applicationId = $this->applicationId();
+		if ($applicationId === '') {
+			return null;
+		}
+
+		try {
+			$row = $this->lookupRow(uuid: $uuid, applicationId: $applicationId);
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				'[DoriathCredentialStore] secret lookup failed',
+				['credential' => $uuid, 'error' => $e->getMessage()]
+			);
+			return null;
+		}
+
+		if ($row === null) {
+			$migrated = $this->migrateFromVault(uuid: $uuid, scope: $scope);
+			if ($migrated === null) {
+				return null;
+			}
+
+			return [self::FIELD_KEY => ['value' => $migrated, 'secret' => true]];
+		}
+
+		return $this->rowFields(row: $row, uuid: $uuid);
+	}//end getFields()
+
+	/**
+	 * Read the named fields of one Doriath row; null when any encrypted part fails to decrypt.
+	 *
+	 * @param object $row  The Doriath secret entity (`getKey()`, `getLogin()`, `getUrl()`, `getAdditionalFields()`).
+	 * @param string $uuid The credential UUID (secret-free logging only).
+	 *
+	 * @return array<string, array{value: string, secret: bool}>|null The fields by name, or null (fail closed).
+	 */
+	private function rowFields(object $row, string $uuid): ?array {
+		$fields = [];
+
+		$url = $this->rowString(row: $row, getter: 'getUrl');
+		if ($url !== '') {
+			$fields[self::FIELD_URL] = ['value' => $url, 'secret' => false];
+		}
+
+		$encrypted = [
+			self::FIELD_LOGIN => ['getter' => 'getLogin', 'secret' => false],
+			self::FIELD_KEY   => ['getter' => 'getKey', 'secret' => true],
+		];
+		foreach ($encrypted as $name => $spec) {
+			$ciphertext = $this->rowString(row: $row, getter: $spec['getter']);
+			if ($ciphertext === '') {
+				continue;
+			}
+
+			$plain = $this->decryptCiphertext(ciphertext: $ciphertext, uuid: $uuid);
+			if ($plain === null) {
+				return null;
+			}
+
+			$fields[$name] = ['value' => $plain, 'secret' => $spec['secret']];
+		}
+
+		$additional = $this->rowString(row: $row, getter: 'getAdditionalFields');
+		if ($additional !== '') {
+			$plain = $this->decryptCiphertext(ciphertext: $additional, uuid: $uuid);
+			if ($plain === null) {
+				return null;
+			}
+
+			$fields = $fields + $this->additionalMembers(json: $plain);
+		}
+
+		if ($fields === []) {
+			return null;
+		}
+
+		return $fields;
+	}//end rowFields()
+
+	/**
+	 * Split the decrypted `additionalFields` JSON object into secret fields.
+	 *
+	 * A scalar member becomes its string form, a nested value its JSON; a null
+	 * member is skipped. A blob that is not a JSON object is kept whole under
+	 * `additionalFields`, so nothing the filler sent is silently dropped.
+	 *
+	 * @param string $json The decrypted `additionalFields` plaintext.
+	 *
+	 * @return array<string, array{value: string, secret: bool}> The members by name.
+	 */
+	private function additionalMembers(string $json): array {
+		$decoded = json_decode($json, true);
+		if (is_array($decoded) === false || array_is_list($decoded) === true) {
+			return ['additionalFields' => ['value' => $json, 'secret' => true]];
+		}
+
+		$members = [];
+		foreach ($decoded as $name => $value) {
+			if ($value === null) {
+				continue;
+			}
+
+			if (is_bool($value) === true) {
+				$value = $value === true ? 'true' : 'false';
+			} else if (is_scalar($value) === false) {
+				$value = (string)json_encode($value);
+			}
+
+			$members[(string)$name] = ['value' => (string)$value, 'secret' => true];
+		}
+
+		return $members;
+	}//end additionalMembers()
+
+	/**
+	 * Read one string column of a duck-typed Doriath row ('' when absent or unreadable).
+	 *
+	 * @param object $row    The Doriath secret entity.
+	 * @param string $getter The getter name (Doriath entities answer it through `__call`).
+	 *
+	 * @return string The column value, or ''.
+	 */
+	private function rowString(object $row, string $getter): string {
+		try {
+			$value = $row->$getter();
+		} catch (Throwable) {
+			return '';
+		}
+
+		if (is_string($value) === false) {
+			return '';
+		}
+
+		return $value;
+	}//end rowString()
+
+	/**
 	 * Delete the secret from Doriath and clear any residual vault row (idempotent).
 	 *
 	 * Resolves the application-owned row by name and removes it via
@@ -274,6 +429,20 @@ class DoriathCredentialStore implements CredentialStore, DoriathCredentialKeys {
 	 * @spec openspec/specs/credential-broker/spec.md
 	 */
 	private function decryptRow(object $row, string $uuid): ?string {
+		return $this->decryptCiphertext(ciphertext: (string)$row->getKey(), uuid: $uuid);
+	}//end decryptRow()
+
+	/**
+	 * Decrypt one ciphertext blob of a Doriath row with OR's system-scoped private key.
+	 *
+	 * @param string $ciphertext The base64 RSA-OAEP blob (`key`, `login` or `additionalFields`).
+	 * @param string $uuid       The credential UUID (secret-free logging only).
+	 *
+	 * @return string|null The plaintext, or null on any failure (fail closed).
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md
+	 */
+	private function decryptCiphertext(string $ciphertext, string $uuid): ?string {
 		$privatePem = $this->keyMaterial->credentialsManager->retrieve('', self::PRIVATE_KEY_ID);
 		if (is_string($privatePem) === false || $privatePem === '') {
 			$this->logger->warning(
@@ -285,7 +454,7 @@ class DoriathCredentialStore implements CredentialStore, DoriathCredentialKeys {
 
 		try {
 			$decryptService = $this->requireDoriathService(relativeClass: self::DECRYPT_SERVICE);
-			return (string)$decryptService->rsaDecrypt((string)$row->getKey(), $privatePem);
+			return (string)$decryptService->rsaDecrypt($ciphertext, $privatePem);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'[DoriathCredentialStore] decryption failed — failing closed',
@@ -293,7 +462,7 @@ class DoriathCredentialStore implements CredentialStore, DoriathCredentialKeys {
 			);
 			return null;
 		}
-	}//end decryptRow()
+	}//end decryptCiphertext()
 
 	/**
 	 * Lazily migrate a legacy per-user vault secret into Doriath (design D-A).
