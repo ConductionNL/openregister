@@ -13,3 +13,10 @@ tests/e2e/regression/manifest-pages.spec.ts:421 [index] Jobs/Mappings/Rules/Sync
 tests/e2e/regression/webhook-signing.spec.ts:142 Rules page mounts -> SPEC RED (#4431), now opens a webhook_signature rule's own page, integriq#4526
 tests/e2e/regression/journeys.spec.ts:892 J2 / :914 J3 -> SPEC RED (#4431), removed in integriq#4527 (mapping-and-search spec still describes the retired Mappings index)
 # Verification: the 4 chromium files re-run 15 passed (+4/4 purge with scanner); the 3 regression files re-run 90/90.
+# Newman, every collection in tests/postman (19), fresh NC34+PG16 seeded with SEED_SCOPE=register ci-seed.sh (a first pass on the e2e-used instance added 429/409 residue reds; discarded)
+# 14 collections green; reds on the fresh instance:
+integriq-mcp-proxy 10/27 red, 401 'CORS requires basic auth' -> COLLECTION RED (REQ-SDL-001, deprecated login fields), fixed integriq#4532, 27/27
+integriq-response-cache 1/41 red, upstream api/registers now 'private, no-cache' -> COLLECTION RED, fixed integriq#4533 (fronts api/objects/integriq/source), 41/41
+integriq-api-read 2/947 red, GET /api/pdok/lookup/{id} 503 instead of 404 -> APP RED (PdokController::singleAnswer had 404/503 swapped), fixed integriq#4534, 947/947
+integriq-consumer-key-repair 2/20 red in one pass -> BY DESIGN (@newman exclude: needs occ maintenance:repair between folders); folder 1 / repair / folder 2 / folder 9 by hand: 20/20
+integriq 1/354 red, POST /synchronizations/{id}/test 502 -> RIG: the agent proxy answers CONNECT to example.test with 502 (cURL 56); CI gets a DNS failure instead
