@@ -25,7 +25,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 
-use OCA\OpenRegister\Db\MagicMapper\MagicCrossTableReaderInterface;
+use OCA\OpenRegister\Kernel\Contracts\OrganisationObjectCountInterface;
 use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Db\OrganisationMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\DefaultOrganisationInterface;
@@ -126,14 +126,14 @@ class ExampleSetInstanceGoldenTest extends TestCase {
 			self::organisation(uuid: 'default-1', slug: 'default', name: 'Default Organisation', members: ['alice'])
 		);
 		// No object belongs to any organisation, so only its members decide whether delete removes it.
-		$objects = $this->createMock(MagicCrossTableReaderInterface::class);
-		$objects->method('countObjectsByOrganisation')->willReturn(0);
+		$objects = $this->createMock(OrganisationObjectCountInterface::class);
+		$objects->method('countOrganisationObjects')->willReturn(0);
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnMap(
 			[
 				[DefaultOrganisationInterface::class, $service],
 				[OrganisationMapperInterface::class, $mapper],
-				[MagicCrossTableReaderInterface::class, $objects],
+				[OrganisationObjectCountInterface::class, $objects],
 			]
 		);
 		return new ExampleSetInstance(container: $container, config: $this->createMock(IConfig::class));

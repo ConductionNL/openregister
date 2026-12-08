@@ -20,7 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 
-use OCA\OpenRegister\Db\MagicMapper\MagicCrossTableReaderInterface;
+use OCA\OpenRegister\Kernel\Contracts\OrganisationObjectCountInterface;
 use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Db\OrganisationMapper;
 use OCA\OpenRegister\Db\OrganisationMapperInterface;
@@ -45,16 +45,16 @@ class ExampleSetInstanceTest extends TestCase {
 		$this->mapper = $this->createMock(OrganisationMapper::class);
 	}
 
-	/** @var MagicCrossTableReaderInterface&MockObject */
+	/** @var OrganisationObjectCountInterface&MockObject */
 	private $objects;
 
 	private function instance(): ExampleSetInstance {
-		$this->objects ??= $this->createMock(MagicCrossTableReaderInterface::class);
+		$this->objects ??= $this->createMock(OrganisationObjectCountInterface::class);
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnMap(
 			[
 				[OrganisationMapperInterface::class, $this->mapper],
-				[MagicCrossTableReaderInterface::class, $this->objects],
+				[OrganisationObjectCountInterface::class, $this->objects],
 			]
 		);
 
@@ -185,8 +185,8 @@ class ExampleSetInstanceTest extends TestCase {
 	 */
 	public function testAnOrganisationALiveObjectBelongsToIsInUseAndNotDeleted(): void {
 		$this->mapper->method('findByUuid')->willReturn(self::organisation(uuid: 'org-1'));
-		$this->objects = $this->createMock(MagicCrossTableReaderInterface::class);
-		$this->objects->expects($this->once())->method('countObjectsByOrganisation')->with('org-1')->willReturn(2);
+		$this->objects = $this->createMock(OrganisationObjectCountInterface::class);
+		$this->objects->expects($this->once())->method('countOrganisationObjects')->with('org-1')->willReturn(2);
 		$this->mapper->expects($this->never())->method('delete');
 
 		$this->assertSame(ExampleSetInstance::IN_USE, $this->instance()->delete(uuid: 'org-1'));
@@ -197,8 +197,8 @@ class ExampleSetInstanceTest extends TestCase {
 	 */
 	public function testAnObjectCountThatFailsKeepsTheOrganisationAsFailed(): void {
 		$this->mapper->method('findByUuid')->willReturn(self::organisation(uuid: 'org-1'));
-		$this->objects = $this->createMock(MagicCrossTableReaderInterface::class);
-		$this->objects->method('countObjectsByOrganisation')->willThrowException(new RuntimeException('a table is locked'));
+		$this->objects = $this->createMock(OrganisationObjectCountInterface::class);
+		$this->objects->method('countOrganisationObjects')->willThrowException(new RuntimeException('a table is locked'));
 		$this->mapper->expects($this->never())->method('delete');
 
 		$this->assertSame(ExampleSetInstance::FAILED, $this->instance()->delete(uuid: 'org-1'));
@@ -210,8 +210,8 @@ class ExampleSetInstanceTest extends TestCase {
 	public function testAnOrganisationNoObjectBelongsToIsDeleted(): void {
 		$organisation = self::organisation(uuid: 'org-1');
 		$this->mapper->method('findByUuid')->willReturn($organisation);
-		$this->objects = $this->createMock(MagicCrossTableReaderInterface::class);
-		$this->objects->method('countObjectsByOrganisation')->willReturn(0);
+		$this->objects = $this->createMock(OrganisationObjectCountInterface::class);
+		$this->objects->method('countOrganisationObjects')->willReturn(0);
 		$this->mapper->expects($this->once())->method('delete')->with($organisation);
 
 		$this->assertSame(ExampleSetInstance::DELETED, $this->instance()->delete(uuid: 'org-1'));

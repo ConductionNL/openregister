@@ -272,4 +272,31 @@ class OrganisationUsageServiceTest extends TestCase {
 
 		$this->assertNull($this->service(available: false)->measure($organisation)['objects']);
 	}
+
+	/**
+	 * The organisation object count counts every schema's live objects of the organisation.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-remove-deletes-exactly-what-the-install-made-req-exs-007
+	 */
+	public function testCountOrganisationObjectsCountsEverySchema(): void {
+		$this->magicMapper->expects($this->once())->method('countObjectsByOrganisation')->with('org-1', [])->willReturn(3);
+
+		$this->assertSame(3, $this->service(available: false)->countOrganisationObjects('org-1'));
+	}
+
+	/**
+	 * A count that cannot be read throws, so a caller never mistakes it for none.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-remove-deletes-exactly-what-the-install-made-req-exs-007
+	 */
+	public function testCountOrganisationObjectsThrowsWhenItCannotCount(): void {
+		$this->magicMapper->method('countObjectsByOrganisation')->willThrowException(new Exception(message: 'db down'));
+
+		$this->expectException(Exception::class);
+		$this->service(available: false)->countOrganisationObjects('org-1');
+	}
 }

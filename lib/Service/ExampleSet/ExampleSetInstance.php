@@ -30,10 +30,10 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\ExampleSet;
 
-use OCA\OpenRegister\Db\MagicMapper\MagicCrossTableReaderInterface;
 use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Db\OrganisationMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\DefaultOrganisationInterface;
+use OCA\OpenRegister\Kernel\Contracts\OrganisationObjectCountInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IConfig;
 use Psr\Container\ContainerInterface;
@@ -549,7 +549,7 @@ class ExampleSetInstance {
 	 */
 	private function objectsKeep(string $uuid): ?string {
 		try {
-			$count = $this->container->get(MagicCrossTableReaderInterface::class)->countObjectsByOrganisation(organisationUuid: $uuid);
+			$count = $this->container->get(OrganisationObjectCountInterface::class)->countOrganisationObjects(organisationUuid: $uuid);
 		} catch (Throwable) {
 			return self::FAILED;
 		}

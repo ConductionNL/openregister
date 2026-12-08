@@ -763,6 +763,7 @@
   "lib/Kernel/Contracts/ObjectWriteValidatorInterface.php",
   "lib/Kernel/Contracts/OperatorActionAuditInterface.php",
   "lib/Kernel/Contracts/OrganisationInterface.php",
+  "lib/Kernel/Contracts/OrganisationObjectCountInterface.php",
   "lib/Kernel/Contracts/OutboundMailLinkRecorderInterface.php",
   "lib/Kernel/Contracts/PartyRelationshipRecordsInterface.php",
   "lib/Kernel/Contracts/PdfPageImagesInterface.php",
@@ -1532,10 +1533,10 @@
  "exposed_loc": {
   "Compliance": 4914,
   "Configuration": 896,
-  "Core": 35167,
+  "Core": 35184,
   "Files": 1381,
-  "Integrations": 7093,
-  "Kernel": 10507,
+  "Integrations": 7080,
+  "Kernel": 10514,
   "Notifications": 1839,
   "Platform": 0,
   "Processes": 5304,
@@ -1909,6 +1910,7 @@
   "lib/Kernel/Contracts/ObjectWriteValidatorInterface.php",
   "lib/Kernel/Contracts/OperatorActionAuditInterface.php",
   "lib/Kernel/Contracts/OrganisationInterface.php",
+  "lib/Kernel/Contracts/OrganisationObjectCountInterface.php",
   "lib/Kernel/Contracts/OutboundMailLinkRecorderInterface.php",
   "lib/Kernel/Contracts/PartyRelationshipRecordsInterface.php",
   "lib/Kernel/Contracts/PdfPageImagesInterface.php",
@@ -2115,7 +2117,7 @@
   "lib/Support/RegisterSlugAliasesInterface.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 12310,
- "total_loc": 540654,
+ "kernel_loc": 12317,
+ "total_loc": 541363,
  "violation_degree": 0.0102
 }
