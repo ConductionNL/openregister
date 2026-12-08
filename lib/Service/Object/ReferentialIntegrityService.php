@@ -366,11 +366,7 @@ class ReferentialIntegrityService {
 			return null;
 		}
 
-		$refusal = $this->controls->archivalGuard->cascadeRefusal(
-			uuid: $uuid,
-			schemaIdentifier: ($target['schema'] ?? null),
-			legalHold: (($target['legalHold'] ?? false) === true)
-		);
+		$refusal = $this->guardAnswer(uuid: $uuid, target: $target);
 		if ($refusal !== null) {
 			$this->logger->info(
 				message: '[ReferentialIntegrity] Kept a retained record out of a cascade',
@@ -380,6 +376,25 @@ class ReferentialIntegrityService {
 
 		return $refusal;
 	}//end retentionRefusal()
+
+	/**
+	 * Ask the retention check about one cascade target: a held target on the hold, any other on its schema.
+	 *
+	 * @param string               $uuid   The target's uuid.
+	 * @param array<string, mixed> $target The cascade target.
+	 *
+	 * @return array<string, mixed>|null The refusal, or null.
+	 *
+	 * @spec openspec/specs/archival-annotation-vocabulary/spec.md
+	 */
+	private function guardAnswer(string $uuid, array $target): ?array {
+		$guard = $this->controls->archivalGuard;
+		if (($target['legalHold'] ?? false) === true) {
+			return $guard->heldCascadeRefusal(uuid: $uuid, schemaIdentifier: ($target['schema'] ?? null));
+		}
+
+		return $guard->cascadeRefusal(uuid: $uuid, schemaIdentifier: ($target['schema'] ?? null));
+	}//end guardAnswer()
 
 	/**
 	 * Log a RESTRICT block event to the audit trail.

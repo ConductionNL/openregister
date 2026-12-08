@@ -368,7 +368,7 @@ class ReferentialIntegrityArchivalCascadeTest extends TestCase {
 	/**
 	 * A held child on an ORDINARY schema stays live and is named on the hold.
 	 *
-	 * openregister#3975 finding 2: an erasure that reached a held record
+	 * Finding 2 of openregister#3975: an erasure that reached a held record
 	 * directly was refused, the same record reached through a parent's delete
 	 * was soft-deleted, because the cascade only asked the schema.
 	 *
@@ -377,19 +377,19 @@ class ReferentialIntegrityArchivalCascadeTest extends TestCase {
 	 * @spec openspec/specs/archival-annotation-vocabulary/spec.md
 	 */
 	public function testCascadeLeavesAHeldChildOnAnOrdinarySchemaLive(): void {
-		$ordinary = $this->entity('child-ordinary', self::SCHEMA_ORDINARY);
+		$ordinary = $this->entity(uuid: 'child-ordinary', schema: self::SCHEMA_ORDINARY);
 		$this->objectMapper->expects($this->once())
 			->method('findStoredAcrossAllMagicTables')
-			->with($this->equalTo(['child-ordinary']), $this->equalTo(false))
+			->with($this->equalTo(value: ['child-ordinary']), $this->equalTo(value: false))
 			->willReturn([$ordinary]);
 		$this->objectMapper->method('softDeleteMultipleObjectEntities')->willReturnArgument(0);
 
-		$held = $this->target('child-held', self::SCHEMA_ORDINARY);
+		$held = $this->target(uuid: 'child-held', schema: self::SCHEMA_ORDINARY);
 		$held['legalHold'] = true;
 
 		$analysis = new DeletionAnalysis(
 			deletable: true,
-			effects: new DeletionEffects(cascadeTargets: [$this->target('child-ordinary', self::SCHEMA_ORDINARY), $held])
+			effects: new DeletionEffects(cascadeTargets: [$this->target(uuid: 'child-ordinary', schema: self::SCHEMA_ORDINARY), $held])
 		);
 
 		$result = $this->service->applyDeletionActions(
@@ -397,13 +397,13 @@ class ReferentialIntegrityArchivalCascadeTest extends TestCase {
 			new CascadeDeleteOrigin(userId: 'admin', cascadeSource: 'parent-uuid', triggerSchemaSlug: null, organisationId: null)
 		);
 
-		$this->assertCount(1, $result['retained']);
-		$this->assertSame('child-held', $result['retained'][0]['uuid']);
-		$this->assertSame(ArchivalRetentionGuard::GROUND_LEGAL_HOLD, $result['retained'][0]['ground']);
-		$this->assertSame(ArchivalRetentionGuard::CONTEXT_CASCADE, $result['retained'][0]['operation']);
+		$this->assertCount(expectedCount: 1, haystack: $result['retained']);
+		$this->assertSame(expected: 'child-held', actual: $result['retained'][0]['uuid']);
+		$this->assertSame(expected: ArchivalRetentionGuard::GROUND_LEGAL_HOLD, actual: $result['retained'][0]['ground']);
+		$this->assertSame(expected: ArchivalRetentionGuard::CONTEXT_CASCADE, actual: $result['retained'][0]['operation']);
 		$this->assertSame(
-			'This record is under a legal hold. Its parent is gone, this record stays.',
-			$result['retained'][0]['message']
+			expected: 'This record is under a legal hold. Its parent is gone, this record stays.',
+			actual: $result['retained'][0]['message']
 		);
 
 	}//end testCascadeLeavesAHeldChildOnAnOrdinarySchemaLive()
@@ -416,25 +416,25 @@ class ReferentialIntegrityArchivalCascadeTest extends TestCase {
 	 * @spec openspec/specs/archival-annotation-vocabulary/spec.md
 	 */
 	public function testTheCascadeTargetCarriesTheRecordsHold(): void {
-		$parent = $this->entity('parent-uuid', self::SCHEMA_ORDINARY);
+		$parent = $this->entity(uuid: 'parent-uuid', schema: self::SCHEMA_ORDINARY);
 		$node = new DeletionGraphNode(object: $parent, walk: new DeletionGraphWalk());
 		$dep = ['sourceSchemaId' => self::SCHEMA_ORDINARY, 'property' => 'parentRef', 'onDelete' => 'CASCADE'];
 		$method = new \ReflectionMethod(ReferentialIntegrityService::class, 'cascadeTarget');
 
-		$free = $this->entity('child-free', self::SCHEMA_ORDINARY);
+		$free = $this->entity(uuid: 'child-free', schema: self::SCHEMA_ORDINARY);
 		$target = $method->invoke(null, new DeletionGraphStep(node: $node, dep: $dep, referencing: $free));
-		$this->assertArrayNotHasKey('legalHold', $target);
+		$this->assertArrayNotHasKey(key: 'legalHold', array: $target);
 
-		$held = $this->entity('child-held', self::SCHEMA_ORDINARY);
+		$held = $this->entity(uuid: 'child-held', schema: self::SCHEMA_ORDINARY);
 		$held->setRetention(['legalHold' => ['active' => true, 'reason' => 'case']]);
 		$target = $method->invoke(null, new DeletionGraphStep(node: $node, dep: $dep, referencing: $held));
-		$this->assertTrue($target['legalHold']);
-		$this->assertSame('child-held', $target['objectUuid']);
+		$this->assertTrue(condition: $target['legalHold']);
+		$this->assertSame(expected: 'child-held', actual: $target['objectUuid']);
 
-		$released = $this->entity('child-released', self::SCHEMA_ORDINARY);
+		$released = $this->entity(uuid: 'child-released', schema: self::SCHEMA_ORDINARY);
 		$released->setRetention(['legalHold' => ['active' => false]]);
 		$target = $method->invoke(null, new DeletionGraphStep(node: $node, dep: $dep, referencing: $released));
-		$this->assertArrayNotHasKey('legalHold', $target);
+		$this->assertArrayNotHasKey(key: 'legalHold', array: $target);
 
 	}//end testTheCascadeTargetCarriesTheRecordsHold()
 }//end class

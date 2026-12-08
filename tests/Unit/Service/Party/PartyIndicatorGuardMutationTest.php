@@ -70,14 +70,14 @@ final class PartyIndicatorGuardMutationTest extends TestCase {
 	protected function setUp(): void {
 		$this->links   = $this->createMock(ContactLinkMapperInterface::class);
 		$this->parties = $this->createMock(PartyServiceInterface::class);
-		$this->readable = $this->createMock(ObjectReadCheckInterface::class);
+		$this->readable = $this->createMock(originalClassName: ObjectReadCheckInterface::class);
 		$this->readable->method('isReadable')->willReturnCallback(
 			fn (ObjectRef $ref): bool => in_array($ref->id, $this->unreadable, true) === false
 		);
 	}//end setUp()
 
 	private function guard(): PartyIndicatorGuard {
-		return new PartyIndicatorGuard($this->links, $this->parties, $this->readable);
+		return new PartyIndicatorGuard(links: $this->links, parties: $this->parties, readable: $this->readable);
 	}//end guard()
 
 	private function link(?string $object, ?string $party, string $kind='person', string $role='aanvrager'): ContactLink {
@@ -202,7 +202,7 @@ final class PartyIndicatorGuardMutationTest extends TestCase {
 		]);
 
 		$asked = [];
-		$readable = $this->createMock(ObjectReadCheckInterface::class);
+		$readable = $this->createMock(originalClassName: ObjectReadCheckInterface::class);
 		$readable->method('isReadable')->willReturnCallback(
 			static function (ObjectRef $ref) use (&$asked): bool {
 				$asked[] = [$ref->register, $ref->schema, $ref->id];
@@ -212,8 +212,8 @@ final class PartyIndicatorGuardMutationTest extends TestCase {
 		);
 		$this->readable = $readable;
 
-		$this->assertSame(['case-1'], $this->guard()->objectsOfParty('party-a'));
-		$this->assertSame([[1, 2, 'case-1'], [3, 4, 'case-org-b'], [1, 2, 'case-2']], $asked);
+		$this->assertSame(expected: ['case-1'], actual: $this->guard()->objectsOfParty('party-a'));
+		$this->assertSame(expected: [[1, 2, 'case-1'], [3, 4, 'case-org-b'], [1, 2, 'case-2']], actual: $asked);
 	}//end testObjectsOfAPartyNameOnlyWhatTheCallerMayRead()
 
 	public function testALinkWithoutAPartyNeverReachesThePartyService(): void {

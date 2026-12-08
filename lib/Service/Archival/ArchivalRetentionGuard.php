@@ -215,25 +215,39 @@ class ArchivalRetentionGuard implements CascadeRetentionCheckInterface {
 	 * it and the parent delete still proceeds, so a retained child never blocks
 	 * the delete that reached it.
 	 *
-	 * The hold is asked first, as in {@see self::erasureRefusal()}: it applies on
-	 * an ordinary schema that declares no archival annotation at all.
+	 * A record under a legal hold is answered by {@see self::heldCascadeRefusal()},
+	 * which the cascade calls instead of this method: the hold applies on an
+	 * ordinary schema that declares no archival annotation at all.
 	 *
 	 * @param string          $uuid             UUID of the cascade target.
 	 * @param string|int|null $schemaIdentifier Schema identifier carried on the cascade target.
-	 * @param bool            $legalHold        Whether the target record is under an active legal hold.
 	 *
 	 * @return array<string, mixed>|null The retained report, or null when the cascade may proceed.
 	 *
 	 * @spec openspec/specs/archival-annotation-vocabulary/spec.md
 	 */
-	public function cascadeRefusal(string $uuid, string|int|null $schemaIdentifier, bool $legalHold=false): ?array {
-		$candidate = new DeletionCandidate(uuid: $uuid, schema: $schemaIdentifier, register: null, operation: self::CONTEXT_CASCADE);
-		if ($legalHold === true) {
-			return $this->report(candidate: $candidate, ground: self::GROUND_LEGAL_HOLD);
-		}
-
-		return $this->refusalFor(candidate: $candidate);
+	public function cascadeRefusal(string $uuid, string|int|null $schemaIdentifier): ?array {
+		return $this->refusalFor(
+			candidate: new DeletionCandidate(uuid: $uuid, schema: $schemaIdentifier, register: null, operation: self::CONTEXT_CASCADE)
+		);
 	}//end cascadeRefusal()
+
+	/**
+	 * The report for a cascade target under an active legal hold: it stays, whatever its schema says.
+	 *
+	 * @param string          $uuid             UUID of the held cascade target.
+	 * @param string|int|null $schemaIdentifier Schema identifier carried on the cascade target.
+	 *
+	 * @return array<string, mixed> The retained report, on the legal-hold ground.
+	 *
+	 * @spec openspec/specs/archival-annotation-vocabulary/spec.md
+	 */
+	public function heldCascadeRefusal(string $uuid, string|int|null $schemaIdentifier): array {
+		return $this->report(
+			candidate: new DeletionCandidate(uuid: $uuid, schema: $schemaIdentifier, register: null, operation: self::CONTEXT_CASCADE),
+			ground: self::GROUND_LEGAL_HOLD
+		);
+	}//end heldCascadeRefusal()
 
 	/**
 	 * Build the refusal for one record, or null when it may be deleted.

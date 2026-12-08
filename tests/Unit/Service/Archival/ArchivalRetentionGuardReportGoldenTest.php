@@ -244,12 +244,14 @@ final class ArchivalRetentionGuardReportGoldenTest extends TestCase {
 
 		foreach (['contact' => 'contact', 'besluit' => 'besluit', '404' => 404] as $carried => $schema) {
 			$this->assertSame(
-				array_merge(['uuid' => 'c-1', 'schema' => (string)$carried, 'ground' => 'ACTIVE_LEGAL_HOLD', 'operation' => 'cascade'], self::CASCADE_HOLD),
-				$guard->cascadeRefusal('c-1', $schema, true)
+				expected: array_merge(
+					['uuid' => 'c-1', 'schema' => (string)$carried, 'ground' => 'ACTIVE_LEGAL_HOLD', 'operation' => 'cascade'],
+					self::CASCADE_HOLD
+				),
+				actual: $guard->heldCascadeRefusal(uuid: 'c-1', schemaIdentifier: $schema)
 			);
 		}
 
-		$this->assertNull($guard->cascadeRefusal('c-1', 'contact', false));
-		$this->assertSame([], $this->warnings);
+		$this->assertSame(expected: [], actual: $this->warnings);
 	}//end testAHeldCascadeTargetIsKeptOnTheHold()
 }//end class

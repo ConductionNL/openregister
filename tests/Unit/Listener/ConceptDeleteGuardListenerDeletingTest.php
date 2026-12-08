@@ -291,23 +291,23 @@ final class ConceptDeleteGuardListenerDeletingTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnreadableSchemaFailsOpen(): void {
-		$schemas = $this->createMock(SchemaMapperInterface::class);
+		$schemas = $this->createMock(originalClassName: SchemaMapperInterface::class);
 		$schemas->method('find')->willThrowException(new RuntimeException('schema gone'));
 		$this->schemas = $schemas;
-		$this->logger->expects($this->once())->method('warning')->with($this->stringContains('allowing the delete: schema gone'));
+		$this->logger->expects($this->once())->method('warning')->with($this->stringContains(string: 'allowing the delete: schema gone'));
 		$this->logger->expects($this->never())->method('error');
 
 		$event = $this->handled(schema: '7', data: ['uri' => 'x']);
 
-		$this->assertFalse($event->isPropagationStopped());
-		$this->assertSame([], $event->getErrors());
+		$this->assertFalse(condition: $event->isPropagationStopped());
+		$this->assertSame(expected: [], actual: $event->getErrors());
 	}//end testAnUnreadableSchemaFailsOpen()
 
 	/**
 	 * A concept whose holding check throws is NOT deleted: the guard fails closed with its own code.
 	 *
-	 * openregister#3975 finding 9: a lock timeout on the usage count used to
-	 * let the delete through.
+	 * Finding 9 of openregister#3975: a lock timeout on the usage count used
+	 * to let the delete through.
 	 *
 	 * @return void
 	 *
@@ -320,19 +320,19 @@ final class ConceptDeleteGuardListenerDeletingTest extends TestCase {
 		$this->logger->expects($this->never())->method('warning');
 		$this->logger->expects($this->once())->method('error')
 			->with(
-				$this->stringContains('refusing the delete: lock wait timeout'),
-				$this->callback(static fn (array $c): bool => $c['exception'] === RuntimeException::class && $c['concept'] === 'https://example.org/v')
+				$this->stringContains(string: 'refusing the delete: lock wait timeout'),
+				$this->callback(callback: static fn (array $c): bool => $c['exception'] === RuntimeException::class && $c['concept'] === 'https://example.org/v')
 			);
 
 		$event = $this->handled(schema: '7', data: ['uri' => 'https://example.org/v', 'inScheme' => self::SCHEME]);
 
-		$this->assertTrue($event->isPropagationStopped());
+		$this->assertTrue(condition: $event->isPropagationStopped());
 		$errors = $event->getErrors();
-		$this->assertSame(ConceptDeleteGuardListener::ERROR_CODE_UNCHECKED, $errors['code']);
-		$this->assertSame(409, $errors['status']);
-		$this->assertSame('https://example.org/v', $errors['concept']);
-		$this->assertFalse($errors['checked']);
-		$this->assertStringContainsString('could not check whether this value is still in use', $errors['message']);
+		$this->assertSame(expected: ConceptDeleteGuardListener::ERROR_CODE_UNCHECKED, actual: $errors['code']);
+		$this->assertSame(expected: 409, actual: $errors['status']);
+		$this->assertSame(expected: 'https://example.org/v', actual: $errors['concept']);
+		$this->assertFalse(condition: $errors['checked']);
+		$this->assertStringContainsString(needle: 'could not check whether this value is still in use', haystack: $errors['message']);
 	}//end testAConceptWhoseHoldingCheckFailsIsRefused()
 
 	/**
@@ -348,15 +348,15 @@ final class ConceptDeleteGuardListenerDeletingTest extends TestCase {
 		$this->concepts->method('schemeByReference')->willThrowException(new RuntimeException('malformed inScheme'));
 
 		$event = $this->handled(schema: '7', data: ['uri' => 'https://example.org/v', 'inScheme' => 'scheme-id']);
-		$this->assertSame(ConceptDeleteGuardListener::ERROR_CODE_UNCHECKED, $event->getErrors()['code']);
+		$this->assertSame(expected: ConceptDeleteGuardListener::ERROR_CODE_UNCHECKED, actual: $event->getErrors()['code']);
 
-		$this->guard = $this->createMock(ConceptDeleteGuardInterface::class);
+		$this->guard = $this->createMock(originalClassName: ConceptDeleteGuardInterface::class);
 		$this->guard->method('isConcept')->willReturn(true);
 		$this->guard->method('isSystemDefined')->willThrowException(new RuntimeException('flag unreadable'));
 
 		$event = $this->handled(schema: '7', data: ['uri' => 'https://example.org/v']);
-		$this->assertTrue($event->isPropagationStopped());
-		$this->assertSame(ConceptDeleteGuardListener::ERROR_CODE_UNCHECKED, $event->getErrors()['code']);
+		$this->assertTrue(condition: $event->isPropagationStopped());
+		$this->assertSame(expected: ConceptDeleteGuardListener::ERROR_CODE_UNCHECKED, actual: $event->getErrors()['code']);
 	}//end testAConceptWhoseOtherChecksFailIsRefused()
 
 	/**

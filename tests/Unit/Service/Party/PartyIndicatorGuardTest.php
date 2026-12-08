@@ -60,9 +60,9 @@ class PartyIndicatorGuardTest extends TestCase {
 			->onlyMethods(['findPartiesForObject', 'findByPartyUuid'])
 			->getMock();
 		$this->parties = $this->createMock(PartyService::class);
-		$readable = $this->createMock(ObjectReadCheckInterface::class);
+		$readable = $this->createMock(originalClassName: ObjectReadCheckInterface::class);
 		$readable->method('isReadable')->willReturn(true);
-		$this->guard = new PartyIndicatorGuard($this->links, $this->parties, $readable);
+		$this->guard = new PartyIndicatorGuard(links: $this->links, parties: $this->parties, readable: $readable);
 	}//end setUp()
 
 	/**
