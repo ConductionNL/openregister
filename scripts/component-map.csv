@@ -5541,6 +5541,7 @@ Kernel/Contracts/Core/TenancyInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/SchemaLookupInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/SchemaEvolutionInterface.php,,Kernel,,,,,Core
 Service/Schema/SchemaEvolution.php,,Service,,,,,Core
+Db/MagicMapper/MagicNotSuppliedColumn.php,,Db,,,,,Core
 Service/Rbac/PartyRoleSlots.php,,Service,,,,,Core
 Db/RfcMessageIdColumn.php,,Db,,,,,Integrations
 Service/Rbac/ExplicitRevealRules.php,,Service,,,,,Core
