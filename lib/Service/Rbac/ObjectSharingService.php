@@ -233,6 +233,8 @@ class ObjectSharingService implements ObjectSharingServiceInterface {
 				'sharedWith' => $share->getSharedWith(),
 				'permissions' => $share->getPermissions(),
 				'expiration' => $share->getExpirationDate()?->format('c'),
+				// The sharer's note; a migration marks the grants it made with it.
+				'note' => $share->getNote(),
 				// Ledger row 13.41: an access review can only be
 				// FINISHED when every grant is either explained or
 				// explicitly local. The provenance answers the first
