@@ -91,6 +91,8 @@ class MdtoSupplements {
 
 	/**
 	 * The vendored schema's contents, read once.
+	 *
+	 * @var string|null
 	 */
 	private ?string $schema = null;
 

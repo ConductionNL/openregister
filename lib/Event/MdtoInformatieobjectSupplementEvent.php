@@ -101,6 +101,8 @@ class MdtoInformatieobjectSupplementEvent extends Event {
 	 * The record the document describes.
 	 *
 	 * @return ObjectEntity The record.
+	 *
+	 * @spec openspec/specs/edepot-transfer/spec.md#requirement-an-app-may-add-xsd-valid-elements-to-a-records-mdto-document
 	 */
 	public function getObject(): ObjectEntity {
 		return $this->object;
@@ -116,6 +118,8 @@ class MdtoInformatieobjectSupplementEvent extends Event {
 	 * @return void
 	 *
 	 * @throws InvalidArgumentException When the element is not open to supplements or the value is empty.
+	 *
+	 * @spec openspec/specs/edepot-transfer/spec.md#requirement-an-app-may-add-xsd-valid-elements-to-a-records-mdto-document
 	 */
 	public function addElement(string $name, string|array $value, string $source = ''): void {
 		if (in_array($name, self::SUPPLEMENTABLE, true) === false) {
@@ -135,6 +139,8 @@ class MdtoInformatieobjectSupplementEvent extends Event {
 	 * The elements added, in the order they were added.
 	 *
 	 * @return list<array{name: string, value: string|array<string, mixed>, source: string}>
+	 *
+	 * @spec openspec/specs/edepot-transfer/spec.md#requirement-an-app-may-add-xsd-valid-elements-to-a-records-mdto-document
 	 */
 	public function getElements(): array {
 		return $this->elements;
