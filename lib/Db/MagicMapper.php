@@ -7995,6 +7995,10 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		// Event dispatching is handled by the public insert/update/delete methods.
 		$entity->setId($insertedId ?? $this->storedIdAfterLostInsert(uuid: $uuid, tableName: $write['table']));
 
+		// The answer is what was stored: the keys the row could not hold go (#3673).
+		$this->droppedProperties ??= new MagicDroppedProperties(logger: $this->logger);
+		$this->droppedProperties->forgetOn(entity: $entity, schema: $schema);
+
 		return $entity;
 	}//end insertObjectIn()
 
@@ -8370,6 +8374,10 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		// no transaction, is precisely Nextcloud's "dirty table reads" condition
 		// (lib/private/DB/Connection.php), which logs a synthetic exception —
 		// ~5.9 MB of serialised backtrace per occurrence. On every object update.
+		// The entity does lose the keys the row could not hold (#3673).
+		$this->droppedProperties ??= new MagicDroppedProperties(logger: $this->logger);
+		$this->droppedProperties->forgetOn(entity: $entity, schema: $schema);
+
 		return $entity;
 	}//end updateObjectIn()
 
