@@ -118,7 +118,10 @@ final class IntegrationWiring {
 	 * The link services (one per linked Nextcloud app, contacts, deck cards,
 	 * persons and linked entities) are bound here rather than in ContractBindings
 	 * because their implementations are integration work. So are the OAuth2 and
-	 * Doriath credential services, the app-token service and the provider catalogue.
+	 * Doriath credential services, the app-token service and the provider catalogue,
+	 * and the sync, harvest, handoff, mapping, endpoint, well-known, proxy, BRP,
+	 * analytics, activity filter, case token, federation share, connection
+	 * reporter, calendar event and external router services.
 	 *
 	 * @var array<class-string, class-string>
 	 */
@@ -180,6 +183,24 @@ final class IntegrationWiring {
 		\OCA\OpenRegister\Service\Credential\OAuth2CredentialSweepInterface::class => \OCA\OpenRegister\Service\Credential\OAuth2RefreshService::class,
 		\OCA\OpenRegister\Service\Credential\CredentialAppTokenServiceInterface::class => \OCA\OpenRegister\Service\Credential\CredentialAppTokenService::class,
 		\OCA\OpenRegister\Service\Credential\ProviderCatalogueInterface::class => \OCA\OpenRegister\Service\Credential\ProviderCatalogue::class,
+		\OCA\OpenRegister\Service\ActivityFilterServiceInterface::class => \OCA\OpenRegister\Service\ActivityFilterService::class,
+		\OCA\OpenRegister\Service\AnalyticsSeriesServiceInterface::class => \OCA\OpenRegister\Service\AnalyticsSeriesService::class,
+		\OCA\OpenRegister\Service\Connection\ConnectionReporterInterface::class => \OCA\OpenRegister\Service\Connection\ConnectionReporter::class,
+		\OCA\OpenRegister\Service\Integration\Providers\BrpPersonProviderInterface::class => \OCA\OpenRegister\Service\Integration\Providers\BrpPersonProvider::class,
+		\OCA\OpenRegister\Service\CaseTokenServiceInterface::class => \OCA\OpenRegister\Service\CaseTokenService::class,
+		\OCA\OpenRegister\Service\FederationShareServiceInterface::class => \OCA\OpenRegister\Service\FederationShareService::class,
+		\OCA\OpenRegister\Service\WellKnown\SecurityTxtBuilderInterface::class => \OCA\OpenRegister\Service\WellKnown\SecurityTxtBuilder::class,
+		\OCA\OpenRegister\Service\Outbound\ProxySettingsInterface::class => \OCA\OpenRegister\Service\Outbound\ProxySettings::class,
+		\OCA\OpenRegister\Service\EndpointServiceInterface::class => \OCA\OpenRegister\Service\EndpointService::class,
+		\OCA\OpenRegister\Service\Handoff\HandoffAnnotationValidatorInterface::class => \OCA\OpenRegister\Service\Handoff\HandoffAnnotationValidator::class,
+		\OCA\OpenRegister\Service\Handoff\HandoffContractBindingValidatorInterface::class => \OCA\OpenRegister\Service\Handoff\HandoffContractBindingValidator::class,
+		\OCA\OpenRegister\Service\Handoff\HandoffServiceInterface::class => \OCA\OpenRegister\Service\Handoff\HandoffService::class,
+		\OCA\OpenRegister\Service\Sync\HarvestPipelineServiceInterface::class => \OCA\OpenRegister\Service\Sync\HarvestPipelineService::class,
+		\OCA\OpenRegister\Service\MappingServiceInterface::class => \OCA\OpenRegister\Service\MappingService::class,
+		\OCA\OpenRegister\Kernel\Contracts\ObjectCalendarEventsInterface::class => \OCA\OpenRegister\Service\CalendarEventService::class,
+		\OCA\OpenRegister\Service\Sync\SourceFetcherLookupInterface::class => \OCA\OpenRegister\Service\Sync\SourceFetcherRegistry::class,
+		\OCA\OpenRegister\Service\Sync\SyncScheduleInterface::class => \OCA\OpenRegister\Service\Sync\SyncScheduleService::class,
+		\OCA\OpenRegister\Service\Integration\ExternalIntegrationRouterInterface::class => \OCA\OpenRegister\Service\Integration\ExternalIntegrationRouter::class,
 	];
 
 	/**

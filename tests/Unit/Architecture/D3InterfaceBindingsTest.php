@@ -72,7 +72,7 @@ final class D3InterfaceBindingsTest extends TestCase {
 	 * @var array<class-string, array{0: class-string, 1: class-string, 2: string}>
 	 */
 	private const CASES = [
-		ActivityFilterService::class => [ActivityFilterServiceInterface::class, ContractBindings::class, 'Service'],
+		ActivityFilterService::class => [ActivityFilterServiceInterface::class, IntegrationWiring::class, 'Service'],
 		AnalyticsLinkService::class => [AnalyticsLinkServiceInterface::class, IntegrationWiring::class, 'Service'],
 		AppRegisterImportRunner::class => [AppRegisterImportRunnerInterface::class, ContractBindings::class, 'Service'],
 		BookmarkLinkService::class => [BookmarkLinkServiceInterface::class, IntegrationWiring::class, 'Service'],
@@ -85,7 +85,7 @@ final class D3InterfaceBindingsTest extends TestCase {
 		DeckLinkService::class => [DeckLinkServiceInterface::class, IntegrationWiring::class, 'Service'],
 		DemoDataService::class => [DemoDataServiceInterface::class, ContractBindings::class, 'Service'],
 		EmailLinkService::class => [EmailLinkServiceInterface::class, IntegrationWiring::class, 'Service'],
-		EndpointService::class => [EndpointServiceInterface::class, ContractBindings::class, 'Service'],
+		EndpointService::class => [EndpointServiceInterface::class, IntegrationWiring::class, 'Service'],
 	];
 
 	/**

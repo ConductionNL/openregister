@@ -22,7 +22,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Architecture;
 
-use OCA\OpenRegister\Service\ContractBindings;
 use OCA\OpenRegister\Service\Integration\IntegrationWiring;
 use OCA\OpenRegister\Service\ProcessesServiceBindings;
 use OCA\OpenRegister\Service\Integration\Providers\BrpPersonProvider;
@@ -56,7 +55,7 @@ final class C03SharingInterfaceBindingsTest extends TestCase {
 	 * @var array<class-string, array{class-string, class-string}>
 	 */
 	private const CLASSES = [
-		BrpPersonProvider::class => [BrpPersonProviderInterface::class, ContractBindings::class],
+		BrpPersonProvider::class => [BrpPersonProviderInterface::class, IntegrationWiring::class],
 		PortalSubjectAssertion::class => [PortalSubjectAssertionInterface::class, ProcessesServiceBindings::class],
 		PortalTaskDeliveryService::class => [PortalTaskDeliveryServiceInterface::class, ProcessesServiceBindings::class],
 		ShareLinkService::class => [ShareLinkServiceInterface::class, IntegrationWiring::class],
