@@ -31,6 +31,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Dto\DeletionAnalysis;
 use OCA\OpenRegister\Exception\ReferentialIntegrityException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\FederationShareService;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\FederationControllerFactory;
@@ -100,9 +101,12 @@ class FederationControllerWriteScopeTest extends TestCase {
 			}
 		);
 		$this->objectService->method('saveObject')->willReturnCallback(
-			function (): ObjectEntity {
+			function (array|ObjectEntity $object, ObjectSaveOptions $options): ObjectEntity {
 				$this->saved = true;
-				return new ObjectEntity();
+				// SaveObject stamps the trusted organisation the controller passes.
+				$entity = new ObjectEntity();
+				$entity->setOrganisation($options->actor->organisation);
+				return $entity;
 			}
 		);
 

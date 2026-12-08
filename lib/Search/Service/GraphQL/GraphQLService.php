@@ -3,7 +3,7 @@
 /**
  * GraphQL Service
  *
- * Main service for executing GraphQL queries with schema caching and complexity analysis.
+ * Main service for executing GraphQL queries with complexity analysis; the schema is generated per request.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -231,7 +231,8 @@ class GraphQLService {
 		$this->schema->resolver->reset();
 		$this->schema->schemaGenerator->setResolver($this->schema->resolver);
 
-		// Generate fresh each request.
+		// Generate fresh each request: the schema depends on the caller
+		// (property RBAC), so it must never be cached across users.
 		// APCu caching of webonyx Schema objects is complex because they contain closures.
 		// We rely on the fact that schema generation is fast (~50ms for typical installs).
 		return $this->schema->schemaGenerator->generate();
