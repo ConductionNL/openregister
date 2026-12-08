@@ -3674,7 +3674,8 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		return new MagicColumnSql(
 			isPostgres: ($platform instanceof PostgreSQLPlatform),
 			jsonAsText: ($platform instanceof MariaDBPlatform),
-			orderedJsonAsText: MagicColumnSql::reordersJsonKeys(platform: $platform)
+			orderedJsonAsText: MagicColumnSql::reordersJsonKeys(platform: $platform),
+			isSqlite: ($platform instanceof SqlitePlatform)
 		);
 	}//end columnSql()
 

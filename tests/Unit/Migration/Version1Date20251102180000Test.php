@@ -39,7 +39,7 @@ class Version1Date20251102180000Test extends TestCase {
 	public function testGroupsIsAddedNextToRoles(): void {
 		$table = $this->table(['roles']);
 		$table->expects($this->once())->method('addColumn')
-			->with('groups', Types::JSON, $this->callback(static fn (array $o): bool => $o['notnull'] === false && $o['default'] === '[]'))
+			->with('groups', Types::JSON, $this->callback(static fn (array $o): bool => $o['notnull'] === false && $o['default'] === null))
 			->willReturn($this->createColumnMock());
 
 		$schema = $this->schema($table);
