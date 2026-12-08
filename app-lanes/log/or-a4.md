@@ -49,3 +49,4 @@ PHASE 1 BUILD
 - 2026-12-08T23:14:30Z START Ruben's 8 Dec decision #2328 (separate hash-chained tombstone ledger), lease or-issues-decisions-2328, branch app-lane/or-a4/or-decision-2328-tombstone-ledger [skip ci]
 - 2026-12-08T23:40:48Z PR openregister#14230 decision #2328 (Fixes #2328, tombstone ledger), MERGE PLEASE (own merge refused) [skip ci]
 - 2026-12-08T23:41:59Z PR openregister#14232 MAIN RED Architecture (DataProvidersAreAttributes, HubClasses AuditTrailMapper 11->10), MERGE PLEASE [skip ci]
+- 2026-12-08T23:42:36Z START OPENREGISTER-FIXES batch 27 #2288 (JSONResponse headers template) + #2283 (stale class-level @method docblocks in lib/Db), lease or-issues-27-2288-2283, branch app-lane/or-a4/or-issues-27-2288-2283 [skip ci]
