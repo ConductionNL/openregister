@@ -26,3 +26,4 @@
 - 2026-12-08T13:06:38Z PR integriq#4513 INTEGRIQ-FIXES batch 2 (Fixes #1004 #965 #2110 #970 #960; #970(b) retries left open), merge refused: MERGE PLEASE queued. Lease iq-issues-2 released. [skip ci]
 - 2026-12-08T13:10:38Z PR integriq#4514 INTEGRIQ-FIXES batch 8 #1877 (CI red, 1 schema l10n key), MERGE PLEASE queued (merge permission refused this run for #4513, not retried). Lease iq-issues-8 released; the rest of batch 8 is free. [skip ci]
 - 2026-12-08T13:11:48Z PR integriq#4515 INTEGRIQ-FIXES batch 3 (Fixes #967 #2106 #2107), MERGE PLEASE queued. Lease iq-issues-3 released. [skip ci]
+- 2026-12-08T13:13:20Z START INTEGRIQ-FIXES batch 4 (secrets: #2149 #2150 #2142 #2139 #1065; #2728 waits for port/beta-endpoint-hardening + bbrands02 #2719), lease iq-issues-4, branch app-lane/integriq-a3/iq-issues-4. [skip ci]
