@@ -29,12 +29,12 @@ class RegisterFilesSharePolicyTest extends TestCase {
 	 * @return void
 	 */
 	public function testSettingOf(): void {
-		$this->assertSame(self::READ, RegisterFilesSharePolicy::settingOf(['filesShare' => ['group' => 'team']]));
-		$this->assertSame(self::EDIT, RegisterFilesSharePolicy::settingOf(['filesShare' => ['group' => ' team ', 'permission' => 'edit']]));
-		$this->assertNull(RegisterFilesSharePolicy::settingOf([]));
-		$this->assertNull(RegisterFilesSharePolicy::settingOf(['filesShare' => true]));
-		$this->assertNull(RegisterFilesSharePolicy::settingOf(['filesShare' => ['group' => '']]));
-		$this->assertNull(RegisterFilesSharePolicy::settingOf(['filesShare' => ['group' => 'team', 'permission' => 'admin']]));
+		$this->assertSame(self::READ, (new RegisterFilesSharePolicy())->settingOf(['filesShare' => ['group' => 'team']]));
+		$this->assertSame(self::EDIT, (new RegisterFilesSharePolicy())->settingOf(['filesShare' => ['group' => ' team ', 'permission' => 'edit']]));
+		$this->assertNull((new RegisterFilesSharePolicy())->settingOf([]));
+		$this->assertNull((new RegisterFilesSharePolicy())->settingOf(['filesShare' => true]));
+		$this->assertNull((new RegisterFilesSharePolicy())->settingOf(['filesShare' => ['group' => '']]));
+		$this->assertNull((new RegisterFilesSharePolicy())->settingOf(['filesShare' => ['group' => 'team', 'permission' => 'admin']]));
 	}//end testSettingOf()
 
 	/**
@@ -62,7 +62,7 @@ class RegisterFilesSharePolicyTest extends TestCase {
 	 */
 	#[DataProvider('coveringBlocks')]
 	public function testAnUnconditionalGrantAllowsTheShare(array $block): void {
-		$this->assertSame([], RegisterFilesSharePolicy::refusals(self::READ, ['cases' => $block], false));
+		$this->assertSame([], (new RegisterFilesSharePolicy())->refusals(self::READ, ['cases' => $block], false));
 	}//end testAnUnconditionalGrantAllowsTheShare()
 
 	/**
@@ -91,7 +91,7 @@ class RegisterFilesSharePolicyTest extends TestCase {
 	 */
 	#[DataProvider('refusingBlocks')]
 	public function testAnythingLessRefusesTheShare(?array $block): void {
-		$refusals = RegisterFilesSharePolicy::refusals(self::READ, ['open' => ['read' => ['team']], 'cases' => $block], false);
+		$refusals = (new RegisterFilesSharePolicy())->refusals(self::READ, ['open' => ['read' => ['team']], 'cases' => $block], false);
 		$this->assertSame(['schema cases does not grant read to team without a condition'], $refusals);
 	}//end testAnythingLessRefusesTheShare()
 
@@ -103,9 +103,9 @@ class RegisterFilesSharePolicyTest extends TestCase {
 	public function testAnEditShareNeedsUpdateToo(): void {
 		$this->assertSame(
 			['schema cases does not grant update to team without a condition'],
-			RegisterFilesSharePolicy::refusals(self::EDIT, ['cases' => ['read' => ['team']]], false)
+			(new RegisterFilesSharePolicy())->refusals(self::EDIT, ['cases' => ['read' => ['team']]], false)
 		);
-		$this->assertSame([], RegisterFilesSharePolicy::refusals(self::EDIT, ['cases' => ['read' => ['team'], 'update' => ['team']]], false));
+		$this->assertSame([], (new RegisterFilesSharePolicy())->refusals(self::EDIT, ['cases' => ['read' => ['team'], 'update' => ['team']]], false));
 	}//end testAnEditShareNeedsUpdateToo()
 
 	/**
@@ -114,7 +114,7 @@ class RegisterFilesSharePolicyTest extends TestCase {
 	 * @return void
 	 */
 	public function testMultitenancyAndNoSchemasRefuse(): void {
-		$this->assertCount(1, RegisterFilesSharePolicy::refusals(self::READ, ['cases' => ['public' => true]], true));
-		$this->assertCount(1, RegisterFilesSharePolicy::refusals(self::READ, [], false));
+		$this->assertCount(1, (new RegisterFilesSharePolicy())->refusals(self::READ, ['cases' => ['public' => true]], true));
+		$this->assertCount(1, (new RegisterFilesSharePolicy())->refusals(self::READ, [], false));
 	}//end testMultitenancyAndNoSchemasRefuse()
 }//end class

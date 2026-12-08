@@ -54,7 +54,7 @@ final class RegisterFilesSharePolicy {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md#requirement-a-registers-files-can-be-shared-into-files-without-widening-access
 	 */
-	public static function settingOf(array $configuration): ?array {
+	public function settingOf(array $configuration): ?array {
 		$setting = $configuration[self::CONFIG_KEY] ?? null;
 		if (is_array($setting) === false) {
 			return null;
@@ -80,7 +80,7 @@ final class RegisterFilesSharePolicy {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md#requirement-a-registers-files-can-be-shared-into-files-without-widening-access
 	 */
-	public static function refusals(array $setting, array $schemas, bool $multitenancy): array {
+	public function refusals(array $setting, array $schemas, bool $multitenancy): array {
 		if ($multitenancy === true) {
 			return ['multitenancy is on, and a share cannot follow organisation scope'];
 		}
@@ -97,7 +97,7 @@ final class RegisterFilesSharePolicy {
 		$refusals = [];
 		foreach ($schemas as $label => $authorization) {
 			foreach ($verbs as $verb) {
-				if (self::grantsUnconditionally(authorization: $authorization ?? [], verb: $verb, group: $setting['group']) === false) {
+				if ($this->grantsUnconditionally(authorization: $authorization ?? [], verb: $verb, group: $setting['group']) === false) {
 					$refusals[] = 'schema ' . $label . ' does not grant ' . $verb . ' to ' . $setting['group'] . ' without a condition';
 				}
 			}
@@ -117,7 +117,7 @@ final class RegisterFilesSharePolicy {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md#requirement-a-registers-files-can-be-shared-into-files-without-widening-access
 	 */
-	public static function grantsUnconditionally(array $authorization, string $verb, string $group): bool {
+	public function grantsUnconditionally(array $authorization, string $verb, string $group): bool {
 		if (($authorization['public'] ?? null) === true) {
 			return true;
 		}
