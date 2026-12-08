@@ -14,6 +14,8 @@ use OCA\OpenRegister\Search\Controller\DashboardController;
 use OCA\OpenRegister\Search\Controller\Support\DashboardControllerServices;
 use OCA\OpenRegister\Search\Service\DashboardAuditReads;
 use OCA\OpenRegister\Search\Service\DashboardService;
+use OCP\AppFramework\Http;
+use OCP\AppFramework\Http\TemplateResponse;
 use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
@@ -101,9 +103,11 @@ class DashboardControllerFailureTest extends TestCase {
 
 		$response = $controller->page();
 
+		$this->assertSame('core', $response->getApp());
 		$this->assertSame('error', $response->getTemplateName());
-		$this->assertSame(['error' => 'organisations unreadable'], $response->getParams());
-		$this->assertSame('500', $response->getRenderAs());
+		$this->assertSame(['errors' => [['error' => 'organisations unreadable', 'hint' => '']]], $response->getParams());
+		$this->assertSame(TemplateResponse::RENDER_AS_ERROR, $response->getRenderAs());
+		$this->assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $response->getStatus());
 	}
 
 	public function testAPanelWhoseEndpointThrowsAnswers500WithItsMessage(): void {
