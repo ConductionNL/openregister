@@ -60,3 +60,4 @@
 - 2026-12-08T14:51:57Z MERGED dossiq#9149 (#5321 part: field filter labels; inert until nextcloud-vue#3343 + bump) by the coordinator. [skip ci]
 - 2026-12-08T14:52:39Z MERGED dossiq#9148 (#5303 My work activeWhen; inert until nextcloud-vue#3342 + bump) by the coordinator. [skip ci]
 - 2026-12-08T14:56:22Z MERGED nextcloud-vue#3342 (CnAppNav activeWhen, #5303) by the coordinator; dossiq bump to the next -dev closes #5303. [skip ci]
+- 2026-12-08T14:56:52Z MERGED nextcloud-vue#3343 (CnRelatedFieldFilters labelKey, #5321 part) by the coordinator. [skip ci]
