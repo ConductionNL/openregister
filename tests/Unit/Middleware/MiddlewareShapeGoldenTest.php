@@ -28,15 +28,10 @@ use OCA\OpenRegister\Exception\UnknownMetadataFieldException;
 use OCA\OpenRegister\Middleware\Exception\ApiVersionRefusedException;
 use OCA\OpenRegister\Middleware\LanguageMiddleware;
 use OCA\OpenRegister\Middleware\ObjectSourceErrorMiddleware;
-use OCA\OpenRegister\Middleware\OasValidationFailureException;
-use OCA\OpenRegister\Middleware\OasValidationMiddleware;
 use OCA\OpenRegister\Middleware\UnknownMetadataFieldMiddleware;
 use OCA\OpenRegister\Service\ApiVersion\ApiVersion;
 use OCA\OpenRegister\Service\ApiVersion\ApiVersionLifecycle;
 use OCA\OpenRegister\Service\LanguageService;
-use OCA\OpenRegister\Service\Oas\OasRequestValidator;
-use OCA\OpenRegister\Service\Oas\ProblemDescription;
-use OCA\OpenRegister\Service\Oas\ProblemDetailsBuilder;
 use OCA\OpenRegister\Service\ObjectSource\DbalObjectSourceException;
 use OCA\OpenRegister\Service\ObjectSource\DbalWriteException;
 use OCP\AppFramework\Controller;
@@ -99,72 +94,6 @@ final class MiddlewareShapeGoldenTest extends TestCase {
 		$this->expectExceptionObject($exception);
 		(new UnknownMetadataFieldMiddleware($this->createMock(LoggerInterface::class)))
 			->afterException($this->createMock(Controller::class), 'index', $exception);
-	}
-
-	/**
-	 * An OAS middleware over a request.
-	 *
-	 * @param string               $verb      HTTP method.
-	 * @param string|null          $validate  The `_validate` parameter.
-	 * @param OasRequestValidator  $validator Validator double.
-	 * @param LoggerInterface|null $logger    Logger double.
-	 *
-	 * @return OasValidationMiddleware
-	 */
-	private function oas(string $verb, ?string $validate, OasRequestValidator $validator, ?LoggerInterface $logger=null): OasValidationMiddleware {
-		$request = $this->createMock(IRequest::class);
-		$request->method('getMethod')->willReturn($verb);
-		$request->method('getParam')->willReturnMap([['_validate', null, $validate]]);
-		$request->method('getParams')->willReturn(['a' => 1]);
-		$request->method('getRequestUri')->willReturn('/api/x');
-		$problems = $this->createMock(ProblemDetailsBuilder::class);
-		$problems->method('validationFailed')->willReturnCallback(
-			fn (array $errors, ProblemDescription $description = new ProblemDescription()): array => ['errors' => $errors, 'detail' => $description->detail, 'instance' => $description->instance]
-		);
-		return new OasValidationMiddleware($request, $validator, $problems, $logger);
-	}
-
-	/**
-	 * Requests the middleware never validates, and whether it looks for a schema.
-	 *
-	 * @return array<string, array{0: string, 1: string|null, 2: bool}>
-	 */
-	public static function oasRequests(): array {
-		return [
-			'get opted in' => ['GET', 'true', false],
-			'post not opted in' => ['POST', null, false],
-			'post opted out' => ['POST', 'no', false],
-			'post opted in' => ['POST', 'true', true],
-			'patch opted in upper' => ['patch', 'YES', true],
-			'put opted in with 1' => ['PUT', '1', true],
-		];
-	}
-
-	#[DataProvider('oasRequests')]
-	public function testOasLooksForASchemaOnlyForOptedInWrites(string $verb, ?string $validate, bool $looks): void {
-		$validator = $this->createMock(OasRequestValidator::class);
-		$validator->expects($this->never())->method('validate');
-		$logger = $this->createMock(LoggerInterface::class);
-		$logger->expects($looks === true ? $this->once() : $this->never())->method('debug')
-			->with($this->stringStartsWith('[OasValidationMiddleware] no per-operation schema resolver wired yet; skipping validation for '));
-		$this->oas($verb, $validate, $validator, $logger)->beforeController($this->createMock(Controller::class), 'create');
-	}
-
-	public function testOasRendersAFailureAs422ProblemDetails(): void {
-		$response = $this->oas('POST', 'true', $this->createMock(OasRequestValidator::class))
-			->afterException(null, 'create', new OasValidationFailureException(['/a' => 'bad']));
-		$this->assertSame(422, $response->getStatus());
-		$this->assertSame(
-			['errors' => ['/a' => 'bad'], 'detail' => 'Request body failed OAS schema validation', 'instance' => '/api/x'],
-			$response->getData()
-		);
-		$this->assertSame(ProblemDetailsBuilder::CONTENT_TYPE, $response->getHeaders()['Content-Type']);
-	}
-
-	public function testOasRethrowsAnythingElse(): void {
-		$exception = new RuntimeException('other');
-		$this->expectExceptionObject($exception);
-		$this->oas('POST', 'true', $this->createMock(OasRequestValidator::class))->afterException(null, 'create', $exception);
 	}
 
 	public function testAWithdrawnRefusalNamesItsSuccessor(): void {

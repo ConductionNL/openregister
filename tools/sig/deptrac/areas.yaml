@@ -1020,6 +1020,8 @@ deptrac:
         - type: directory
           value: 'lib/Db/MagicMapper/RbacMatchSql[.]php$'
         - type: directory
+          value: 'lib/Db/MagicMapper/RbacMatchValue[.]php$'
+        - type: directory
           value: 'lib/Db/MagicMapper/RbacOperatorTerm[.]php$'
         - type: directory
           value: 'lib/Db/MagicMapper/RbacPermissionAsk[.]php$'
@@ -1103,6 +1105,8 @@ deptrac:
           value: 'lib/Db/Schema/AuthorizationEntry[.]php$'
         - type: directory
           value: 'lib/Db/Schema/AuthorizationRulesValidator[.]php$'
+        - type: directory
+          value: 'lib/Db/Schema/ConfigurationCheck[.]php$'
         - type: directory
           value: 'lib/Db/Schema/ConfigurationEntryRules[.]php$'
         - type: directory
@@ -1299,6 +1303,8 @@ deptrac:
           value: 'lib/Service/Authorization/MachineCredentialService[.]php$'
         - type: directory
           value: 'lib/Service/Authorization/NextcloudAppPasswordIssuer[.]php$'
+        - type: directory
+          value: 'lib/Service/Authorization/PermissionMatrixCsv[.]php$'
         - type: directory
           value: 'lib/Service/Authorization/PermissionMatrixExport[.]php$'
         - type: directory
@@ -3550,7 +3556,7 @@ deptrac:
         - type: directory
           value: 'lib/Search/FlowTasksProvider[.]php$'
         - type: directory
-          value: 'lib/Service/(ApprovalChainAnnotationInstaller|AutomationOutcome|AutomationRecordService|AutomationRecordWriter|BulkActionRegistry|BulkActionRegistryInterface|CommentsCollectionCatalog|ContactMatchQuery|ContactMatchingService|OperationsConsoleJobs|OperationsConsoleRules|OperationsConsoleServiceInterface|ProcessesServiceBindings|ProcessesServiceRegistrar|SequenceScope|SequenceService|SequenceServiceInterface|StoredTask|TaskService|TaskVtodoDocument)[.]php$'
+          value: 'lib/Service/(ApprovalChainAnnotationInstaller|AutomationOutcome|AutomationRecordDraft|AutomationRecordService|AutomationRecordWriter|BulkActionRegistry|BulkActionRegistryInterface|CommentsCollectionCatalog|ContactMatchQuery|ContactMatchingService|OperationsConsoleJobs|OperationsConsoleRules|OperationsConsoleServiceInterface|OperationsRuns|ProcessesServiceBindings|ProcessesServiceRegistrar|SequenceScope|SequenceService|SequenceServiceInterface|StoredTask|TaskService|TaskVtodoDocument)[.]php$'
         - type: directory
           value: 'lib/Service/BulkJob/BulkJobActionCall[.]php$'
         - type: directory
@@ -5955,6 +5961,8 @@ deptrac:
           value: 'lib/Files/Service/TextExtraction/EmlParser[.]php$'
         - type: directory
           value: 'lib/Files/Service/TextExtraction/EmlStructure[.]php$'
+        - type: directory
+          value: 'lib/Files/Service/TextExtraction/EntityCategory[.]php$'
         - type: directory
           value: 'lib/Files/Service/TextExtraction/EntityDetectionQuery[.]php$'
         - type: directory

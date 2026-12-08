@@ -98,7 +98,12 @@ class TranslationProjectionListener implements IEventListener {
 		if ($event instanceof ObjectDeletedEvent) {
 			// Delete-time purge stays inline: bounded sidecar DELETE and
 			// the object row is not re-fetchable once the delete lands.
-			$this->projection->purge($event->getObject());
+			// A soft-deleted object can be restored: its projection stays
+			// until the permanent delete.
+			if ($event->isSoft() === false) {
+				$this->projection->purge($event->getObject());
+			}
+
 			return;
 		}
 

@@ -83,6 +83,26 @@ class ReferencedCalculationRefresherBranchesTest extends TestCase {
 			}
 			return $found;
 		});
+		$this->schemas->method('findAllWithConfigurationKey')->willReturnCallback(function (string $key): array {
+			$this->schemaFinds++;
+			return $this->declaring(key: $key);
+		});
+	}
+
+	/**
+	 * The schemas of the pool whose stored configuration carries the key, as the mapper's narrowed read gives them.
+	 *
+	 * @return list<Schema>
+	 */
+	private function declaring(string $key): array {
+		$found = [];
+		foreach ($this->schemaById as $schema) {
+			if ($schema instanceof Schema && array_key_exists($key, ($schema->getConfiguration() ?? [])) === true) {
+				$found[] = $schema;
+			}
+		}
+
+		return $found;
 	}
 
 	private function refresher(?\OCA\OpenRegister\Kernel\Contracts\CalculationRecomputeQueueInterface $queue=null): ReferencedCalculationRefresher {
@@ -154,6 +174,7 @@ class ReferencedCalculationRefresherBranchesTest extends TestCase {
 		// A soft delete or lock writes metadata only; the data is what it was.
 		$this->schemas->expects($this->never())->method('find');
 		$this->schemas->expects($this->never())->method('findMultipleOptimized');
+		$this->schemas->expects($this->never())->method('findAllWithConfigurationKey');
 		$this->registers->expects($this->never())->method('find');
 		$this->rows->expects($this->never())->method('findAllInRegisterSchemaTable');
 
@@ -193,19 +214,49 @@ class ReferencedCalculationRefresherBranchesTest extends TestCase {
 		$this->assertSame($afterFirst + 1, $this->schemaFinds);
 	}
 
-	public function testTheRegisterSchemasAreReadInOneBatch(): void {
+	public function testOnlyTheSchemasThatDeclareReferencesAreReadInOneQuery(): void {
 		$this->rows->method('findAllInRegisterSchemaTable')->willReturn([]);
+		$asked = [];
+		$finds = [];
+		$schemas = $this->createMock(SchemaMapperInterface::class);
+		$schemas->method('find')->willReturnCallback(function (string|int $id) use (&$finds): Schema {
+			$finds[] = (string) $id;
+			return $this->schemaById[(string) $id];
+		});
+		$schemas->expects($this->never())->method('findMultipleOptimized');
+		$schemas->method('findAllWithConfigurationKey')->willReturnCallback(function (string $key, bool $multitenancy) use (&$asked): array {
+			$asked[] = [$key, $multitenancy];
+			return $this->declaring(key: $key);
+		});
+		$this->schemas = $schemas;
+
+		$this->refresher()->refresh($this->caseType(['startableFlows' => [1]]), null);
+
+		$this->assertSame([['x-openregister-references', false]], $asked);
+		// Only the updated object's own schema is found; schema 99 (gone) and 1 (no references) are never loaded.
+		$this->assertSame(['1'], $finds);
+	}
+
+	public function testAFailedNarrowedReadLoadsEverySchemaOfTheRegisterAsBefore(): void {
+		$this->rows->expects($this->once())->method('findAllInRegisterSchemaTable')->willReturn([$this->referrer('case-1')]);
+		$this->objects->expects($this->once())->method('saveObject');
 		$batches = [];
 		$schemas = $this->createMock(SchemaMapperInterface::class);
-		$schemas->method('find')->willReturnCallback(fn (string|int $id): Schema => $this->schemaById[(string) $id]);
+		$schemas->method('find')->willReturnCallback(function (string|int $id): Schema {
+			$found = $this->schemaById[(string) $id];
+			if ($found instanceof \Throwable) {
+				throw $found;
+			}
+			return $found;
+		});
+		$schemas->method('findAllWithConfigurationKey')->willThrowException(new RuntimeException('cast unsupported'));
 		$schemas->method('findMultipleOptimized')->willReturnCallback(function (array $ids) use (&$batches): array {
 			$batches[] = $ids;
 			return ['1' => $this->schemaById['1'], '2' => $this->schemaById['2']];
 		});
 		$this->schemas = $schemas;
 
-		$this->refresher()->refresh($this->caseType(['startableFlows' => [1]]), null);
-
+		$this->assertSame(1, $this->refresher()->refresh($this->caseType(['startableFlows' => [1]]), null));
 		$this->assertSame([[1, 2, 99]], $batches);
 	}
 
@@ -215,6 +266,8 @@ class ReferencedCalculationRefresherBranchesTest extends TestCase {
 		$row->setId(3);
 		$row->setSlug('subcase');
 		$row->setAllOf(['2']);
+		// Its references are its own (composition merges properties, not configuration).
+		$row->setConfiguration(['x-openregister-references' => ['caseType' => ['schema' => 'caseType', 'mode' => 'relatedObject', 'field' => 'caseType']]]);
 		// find() returns it with the parent's materialised calculation merged in.
 		$resolved = $this->caseSchema();
 		$resolved->setId(3);
@@ -236,6 +289,7 @@ class ReferencedCalculationRefresherBranchesTest extends TestCase {
 			return $this->schemaById[(string) $id];
 		});
 		$schemas->method('findMultipleOptimized')->willReturn([1 => $this->schemaById['1'], 3 => $row]);
+		$schemas->method('findAllWithConfigurationKey')->willReturn([$row]);
 		$this->schemas = $schemas;
 
 		$this->rows->expects($this->once())->method('findAllInRegisterSchemaTable')->willReturn([$this->referrer('sub-1')]);

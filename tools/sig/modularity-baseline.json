@@ -1531,15 +1531,15 @@
   "lib/Support/UnknownFilterKeys.php"
  ],
  "exposed_loc": {
-  "Compliance": 4915,
+  "Compliance": 4956,
   "Configuration": 896,
-  "Core": 35215,
+  "Core": 35226,
   "Files": 1381,
-  "Integrations": 7093,
-  "Kernel": 10507,
+  "Integrations": 7102,
+  "Kernel": 10517,
   "Notifications": 1839,
   "Platform": 0,
-  "Processes": 5304,
+  "Processes": 5309,
   "Search": 1499
  },
  "kernel_files": [
@@ -2116,7 +2116,7 @@
   "lib/Support/RegisterSlugAliasesInterface.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 12310,
- "total_loc": 541042,
- "violation_degree": 0.0102
+ "kernel_loc": 12320,
+ "total_loc": 542137,
+ "violation_degree": 0.0101
 }
