@@ -93,6 +93,7 @@ class RegistryStepDispatcher implements FlowStepDispatcher {
 	 * @return array The output items.
 	 *
 	 * @spec openspec/specs/flow-nodes/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-run-records-what-each-node-received-returned-and-logged
 	 */
 	private function dispatchStep(StepDispatch $call): array {
 		// Checkpoint on the way IN, so a run whose very first step is the long one
@@ -123,6 +124,13 @@ class RegistryStepDispatcher implements FlowStepDispatcher {
 		// per item (object-write, Integriq's contract and file steps) reads it
 		// here: under `continue` one failing item no longer fails the step.
 		$context['stepOnError'] = ($call->step['onError'] ?? null);
+
+		// The step's id lives there too, so a node whose contract says "the
+		// error names the failing step" had to be told its own id through
+		// author-editable config. Hand it over here; null for a step with no
+		// id (a hand-built step in a test or the flow tester).
+		$stepId            = trim((string)($call->step['id'] ?? ''));
+		$context['stepId'] = ($stepId === '' ? null : $stepId);
 
 		$startedAt = hrtime(true);
 		$out       = $this->executeScoped(node: $node, call: $call->withContext(context: $context));
