@@ -73,6 +73,11 @@ class ReferencedCalculationRefresher implements ReferencedCalculationRefresherIn
 	private const MAX_DEPTH = 2;
 
 	/**
+	 * The configuration key a schema declares its references under.
+	 */
+	private const REFERENCES_KEY = 'x-openregister-references';
+
+	/**
 	 * The current cascade depth.
 	 *
 	 * @var integer
@@ -276,14 +281,18 @@ class ReferencedCalculationRefresher implements ReferencedCalculationRefresherIn
 	}//end dependentsOf()
 
 	/**
-	 * The schemas of a register, in register order: plain schemas with numeric ids from one query.
+	 * The schemas of a register that declare references, in register order.
 	 *
-	 * Every update of an object asks this for its register; one find() per
-	 * schema was 187 queries (about 0.3 s) on a register of 187 schemas.
-	 * The bulk query returns rows unresolved, so a schema that composes
-	 * others (allOf, oneOf, anyOf) and any non-numeric identifier still go
-	 * through find(), which merges inherited properties and skips a schema
-	 * whose composition cannot be resolved, as before.
+	 * Only a schema whose configuration carries `x-openregister-references` can
+	 * read another schema's fields (dependencies() reads nothing else), so only
+	 * those are loaded: one query narrowed to configurations that mention the
+	 * key, instead of every schema of the register (dossiq: 187 schemas, ~12 ms
+	 * of every update that changes a field, for the 4 that declare references).
+	 * Composition does not change a schema's configuration, so a composed schema
+	 * is found by its stored row and then loaded through find(), which merges
+	 * inherited properties and skips a schema whose composition cannot be
+	 * resolved, as before; so is any non-numeric identifier. When the narrowed
+	 * read fails, every schema of the register is loaded as before.
 	 *
 	 * @param Register $register The register.
 	 *
@@ -292,7 +301,62 @@ class ReferencedCalculationRefresher implements ReferencedCalculationRefresherIn
 	 * @spec openspec/specs/computed-fields/spec.md#requirement-a-referenced-change-refreshes-the-materialised-values-that-read-it
 	 */
 	private function registerSchemas(Register $register): array {
-		$ids     = array_values((array)($register->getSchemas() ?? []));
+		$ids = array_values((array)($register->getSchemas() ?? []));
+		try {
+			$declaring = $this->declaringSchemas();
+		} catch (Throwable) {
+			return $this->everyRegisterSchema(ids: $ids);
+		}
+
+		$schemas = [];
+		foreach ($ids as $schemaId) {
+			if (is_numeric($schemaId) === true) {
+				$row = ($declaring[(int)$schemaId] ?? null);
+				if ($row === null) {
+					continue;
+				}
+
+				if (self::isComposed(schema: $row) === false) {
+					$schemas[] = $row;
+					continue;
+				}
+			}
+
+			$found = $this->foundOrNull(schemaId: $schemaId);
+			if ($found !== null) {
+				$schemas[] = $found;
+			}
+		}
+
+		return $schemas;
+	}//end registerSchemas()
+
+	/**
+	 * Every schema of the instance that declares references, by id (stored rows).
+	 *
+	 * @return array<int, Schema>
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-a-referenced-change-refreshes-the-materialised-values-that-read-it
+	 */
+	private function declaringSchemas(): array {
+		$declaring = [];
+		foreach ($this->catalog->schemas()->findAllWithConfigurationKey(key: self::REFERENCES_KEY, _multitenancy: false) as $schema) {
+			$declaring[(int)$schema->getId()] = $schema;
+		}
+
+		return $declaring;
+	}//end declaringSchemas()
+
+	/**
+	 * Every schema of a register, in register order: plain schemas with numeric ids from one query.
+	 *
+	 * @param array<int, int|string> $ids The register's schema identifiers.
+	 *
+	 * @return array<int, Schema> The schemas that could be loaded.
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-a-referenced-change-refreshes-the-materialised-values-that-read-it
+	 */
+	private function everyRegisterSchema(array $ids): array {
 		$numeric = array_values(array_filter($ids, static fn ($id): bool => is_numeric($id) === true));
 		$bulk    = [];
 		try {
@@ -315,15 +379,31 @@ class ReferencedCalculationRefresher implements ReferencedCalculationRefresherIn
 				continue;
 			}
 
-			try {
-				$schemas[] = $this->catalog->schemas()->find(id: $schemaId, _rbac: false, _multitenancy: false);
-			} catch (Throwable) {
-				continue;
+			$found = $this->foundOrNull(schemaId: $schemaId);
+			if ($found !== null) {
+				$schemas[] = $found;
 			}
 		}
 
 		return $schemas;
-	}//end registerSchemas()
+	}//end everyRegisterSchema()
+
+	/**
+	 * A schema through find() (composition resolved), or null when it cannot be loaded.
+	 *
+	 * @param int|string $schemaId The identifier.
+	 *
+	 * @return Schema|null
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-a-referenced-change-refreshes-the-materialised-values-that-read-it
+	 */
+	private function foundOrNull(int|string $schemaId): ?Schema {
+		try {
+			return $this->catalog->schemas()->find(id: $schemaId, _rbac: false, _multitenancy: false);
+		} catch (Throwable) {
+			return null;
+		}
+	}//end foundOrNull()
 
 	/**
 	 * Whether a schema composes others, so its stored row is not the schema find() returns.
