@@ -250,6 +250,12 @@ final class ListenerRegistrar {
 		// of its schema; FlowCalendarWorker fires the moments that come due.
 		$context->registerEventListener(ObjectCreatedEvent::class, FlowCalendarIndexListener::class);
 		$context->registerEventListener(ObjectUpdatedEvent::class, FlowCalendarIndexListener::class);
+
+		// A flow authored in the `flows` register lands in the flow table at once
+		// (openregister#2905): before this, only the upgrade-time repair step
+		// copied it, so a later one never ran, bundled or listed.
+		$context->registerEventListener(ObjectCreatedEvent::class, RegisterFlowWriteThroughListener::class);
+		$context->registerEventListener(ObjectUpdatedEvent::class, RegisterFlowWriteThroughListener::class);
 		$context->registerEventListener(ObjectDeletedEvent::class, FlowCalendarIndexListener::class);
 
 		// Flow preflight — refuse a flow document naming a step type this
