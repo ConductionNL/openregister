@@ -19,3 +19,4 @@
 - 2026-12-08T09:51:35Z PR OVERFLOW launchpad#3844 batch 20 part 1 (#3748 connection-uses usesWhen calendar->externalIcsUrls; #3749 fetchCalendarEvents skips draft-/missing ids) + nextcloud-vue#3276 (CnFilesWidget draft id -> placementId 0). MERGE PLEASE queued for both (own merge refused by the permission check earlier this run). Lease lp-issues-20 released; batch 20 rest is FREE for the next taker: #97 (decided; needs a non-admin my-groups endpoint + action baseline entry), #3777 (decided), #323, #3755, #3732 (live). [skip ci]
 - 2026-12-08T09:51:35Z OVERFLOW run end (run 3): launchpad#3842 (batch 18), launchpad#3844 (batch 20 part 1), nextcloud-vue#3276 open, MERGE PLEASE. No leases held. [skip ci]
 - 2026-12-08T09:55:12Z MERGED nextcloud-vue#3276 (CnFilesWidget draft id guard, Files half of launchpad#3749) by the coordinator 09:55Z. [skip ci]
+- 2026-12-08T09:56:09Z MERGED launchpad#3842 (batch 18: #3439 #3441 #3445) by the coordinator 09:56Z. [skip ci]
