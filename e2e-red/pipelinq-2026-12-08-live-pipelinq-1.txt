@@ -1,0 +1,5 @@
+# pipelinq e2e full run, live-pipelinq-1, 2026-12-08 12:05-13:20Z: development ed007eb (up to #4893 score-criteria-admin), OR main 1c91464c, NC 34.0.6 + PostgreSQL 16, php -S, tests/e2e/ci-seed.sh (no example set), admin en, 1 worker, retries 0, global timeout lifted.
+# Result: 586 passed, 23 failed, 17 skipped, 3 did not run (1.2h).
+# App/spec red, fixed: spec-coverage/score-criteria-admin.spec.ts:72 (new today, #4892): the testid sits on NcTextField's <input>, so .locator('input') found nothing -> pipelinq#4899 (3/3 green; MERGE PLEASE queued, own merge refused).
+# sandbox-caused (not app reds): integrations-page x6 (integriq absent), messaging-saved-replies x4 (Mail), mobile-timer (TimeManager), projects-leaf (planninq), performance budget x6 (php -S).
+# stack configuration, green on rerun: mail-routing:72, lead-rotation:281, clients-bulk-change:149 (a CLI `php cron.php` flips background mode to 'cron', after which the specs' GET /cron.php does nothing: run `occ background:webcron` AFTER any CLI cron; clients-bulk-change also needs the ~1900-job backlog of a full run drained first); ticket-handover-history:102 timed out under the full run, 1/1 green alone.
