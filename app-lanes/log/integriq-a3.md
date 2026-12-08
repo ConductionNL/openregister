@@ -21,3 +21,10 @@
 - 2026-12-08T11:10:44Z PR nextcloud-vue#3292 OVERFLOW NCVUE-FIXES lane 3 part 1 (Fixes #632 #1281; #1265 M-L and #2355 live check left open), MERGE PLEASE queued. Lease nv-issues-3 released.
 - 2026-12-08T11:10:44Z run end. integriq scope DONE (unchanged). Overflow: nextcloud-vue#3292. No leases held. NEXT RUN: NCVUE-FIXES open lanes 6/7/8/9/10/13/14/15 (1,2,4,5,11,12 taken by others), launchpad 21 last. [skip ci]
 - 2026-12-08T12:47:21Z START INTEGRIQ-FIXES batch 2 (egress/SSRF/XXE: #1004 #965 #2110 #970 #960), lease iq-issues-2, branch app-lane/integriq-a3/iq-issues-2. Batch 1 waits: port/beta-user-api and port/beta-scim-jobs not in development yet. [skip ci]
+- 2026-12-08T13:04:44Z iq-issues-2 progress: branch app-lane/integriq-a3/iq-issues-2 pushed with #1004 (CallService guard + redirects + seed repair + CI seed allowlist), #2110, #970 (a)+(c), #960; full unit suite running. [skip ci]
+- 2026-12-08T13:05:26Z START INTEGRIQ-FIXES batch 3 (injection/parsing: #967 #2106 #2107), lease iq-issues-3, branch app-lane/integriq-a3/iq-issues-3. [skip ci]
+- 2026-12-08T13:06:38Z PR integriq#4513 INTEGRIQ-FIXES batch 2 (Fixes #1004 #965 #2110 #970 #960; #970(b) retries left open), merge refused: MERGE PLEASE queued. Lease iq-issues-2 released. [skip ci]
+- 2026-12-08T13:10:38Z PR integriq#4514 INTEGRIQ-FIXES batch 8 #1877 (CI red, 1 schema l10n key), MERGE PLEASE queued (merge permission refused this run for #4513, not retried). Lease iq-issues-8 released; the rest of batch 8 is free. [skip ci]
+- 2026-12-08T13:11:48Z PR integriq#4515 INTEGRIQ-FIXES batch 3 (Fixes #967 #2106 #2107), MERGE PLEASE queued. Lease iq-issues-3 released. [skip ci]
+- 2026-12-08T13:13:20Z START INTEGRIQ-FIXES batch 4 (secrets: #2149 #2150 #2142 #2139 #1065; #2728 waits for port/beta-endpoint-hardening + bbrands02 #2719), lease iq-issues-4, branch app-lane/integriq-a3/iq-issues-4. [skip ci]
+- 2026-12-08T13:19:19Z iq-issues-4 progress: branch app-lane/integriq-a3/iq-issues-4 pushed with #2150 #2142 #2139 #2149 #1065; full unit suite running; #2728 left (waits for port/beta-endpoint-hardening + bbrands02 #2719). [skip ci]

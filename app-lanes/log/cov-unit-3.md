@@ -45,3 +45,4 @@
 - 2026-12-08T12:35:52Z MERGED humaniq#1462 (b3: 192/234 batch lines, 22 classes to 100%; verified after merging development, 5017 tests OK): 96.95% (31064/32041)
 - 2026-12-08T12:40:55Z humaniq b5 verified (208/234 batch lines, 43 classes to 100%; after merging development 5111 tests OK, 97.61%), branch pushed; PR creation hit GitHub's secondary rate limit, retrying later
 - 2026-12-08T12:48:00Z humaniq b1 (218/235, 45 classes), b2 (220/235, 41), b4 (216/234, 46), b5 (208/234, 43) done by helpers; combined on branch app-lane/cov-unit-3/phpunit-humaniq-wave1 (2 test-file conflicts resolved keeping both sides) + .coverage-baseline 95.84 -> 99.14. VERIFIED locally: 5415 tests OK, 0 risky, 99.64% (31926/32041). PR creation refused by GitHub's secondary rate limit (content creation) since 12:40Z; retrying
+- 2026-12-08T12:57:00Z humaniq wave1 PR still refused (secondary rate limit); MERGE PLEASE queued, retry ~13:12Z

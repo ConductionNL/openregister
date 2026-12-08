@@ -45,3 +45,11 @@ PHASE 1 BUILD
 PHASE 1 BUILD
 - 2026-12-08T12:27:15Z START OPENREGISTER-FIXES batch 1 (lease or-issues-1), branch app-lane/or-a3/or-issues-1
 - 2026-12-08T12:27:15Z PR openregister#14054 batch 1 (#1954 #5144 #4074), merge refused -> MERGE PLEASE
+- 2026-12-08T12:52:45Z batch 2 built on app-lane/or-a3/or-issues-2 (d9d90132d: #4926 #4705 #1534, #5140 already fixed by #5186); PR create hit GitHub secondary rate limit, retry later
+- 2026-12-08T12:56:14Z batch 3 built on app-lane/or-a3/or-issues-3 (148a1a53d: #4653 #4652, #2718 part 2); PR create still rate-limited
+- 2026-12-08T12:56:48Z batch 4: #5142 already fixed on main (authorization in destruction_list_register.json 1.1.0 + DestructionListAuthorizationTest), closed via batch 2 PR; #1955 Ruben's #11461, #2011 cross-repo sweep: not taken
+- 2026-12-08T13:01:35Z batch 5 part 1 built on app-lane/or-a3/or-issues-5 (dc00cb23a: doelbinding on contracts/uses/used/referencedBy/geoFeatures/export; logs, audit-trails, files download left); PR creation blocked by GitHub secondary rate limit since 12:52Z
+- 2026-12-08T13:06:21Z batch 12 part 1 built on app-lane/or-a3/or-issues-12 (609664856: #2727 #4311 #562 #4259); PR creation still blocked by GitHub secondary rate limit
+- 2026-12-08T13:09:31Z PRs opened after the rate limit lifted: openregister#14056 (batch 2), #14057 (batch 3), #14058 (batch 5 part 1), #14059 (batch 12 part 1 + #3452); all MERGE PLEASE
+- 2026-12-08T13:18:17Z PR openregister#14063 batch 13 part 1 (#4164 #2060), MERGE PLEASE; #3676 #4038 #4039 #2591 left
+- 2026-12-08T13:18:44Z run end: open MERGE PLEASE (this session's merge calls are refused): openregister#14054 (batch 1: #1954 #5144 #4074), #14056 (batch 2: #4926 #4705 #1534, closes #5140 #5142), #14057 (batch 3: #4653 #4652, #2718 part 2), #14058 (batch 5 part 1, Refs #3976), #14059 (batch 12: #2727 #4311 #562 #4259 #3452), #14061 (batch 15: #4478 #4479), #14063 (batch 13: #4164 #2060). NEXT for this list: #3976 logs/audit-trails/files-download routes; #2718 part 1 (browser app binding, design); #3676 join-based order; #4374 MCP OAuth; batch 12 #959 #11363 #2724. Batches 7, 8, 11, 14 held by other lanes. Leases released.

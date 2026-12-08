@@ -1,0 +1,5 @@
+# live-thematiq-1, 8 Dec 2026 11:48-12:50Z. Sandbox: NC 34.0.6 + PostgreSQL 16 (system), php -S :8080 (pcov off, opcache, router), php8.4-imagick with the SVG coder, OpenRegister main 25a7ddc5, thematiq development 0289e81 (#3093-#3104 since the green pass on d9c33fd1). Full suite, workers 1, retries 1, --global-timeout=0.
+# Result: 662 passed, 0 failed, 0 flaky, 16 skipped (59.3 min), performance budget included.
+# Newman: thematiq 85 requests / 181 assertions; api-read 188 / 454; api-write-guards 169 / 487; api-flows 37 / 68; all 0 failures.
+# thematiq development has no e2e or Newman red on 0289e81. Open tasks: baarn-square-dossiq 3.3 (Baarn movie needs workspace-demo images) and kvk-detail-header-card compdiff line (kvk-demo compdiff job, remaining flags are dossiq's) - both outside this sandbox.
+# Env notes: /opt/nextcloud-34 absent again (setup script did not run); new collections take base_url/admin_user/admin_password env vars (base_url on 127.0.0.1, trusted domain); restarting php -S: kill the php master PID itself, not the nohup shell, or the old server keeps the port.

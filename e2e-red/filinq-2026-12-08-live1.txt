@@ -15,3 +15,8 @@ RED serially (12), being worked by live-filinq-1:
  - pdfua-accessible-output:120, pdfua-verapdf-matterhorn:193, verapdf-validation:110 click timeouts
  - entity-review:527 badge PERSON where CUSTOM_DICTIONARY expected
  - share-document-links:122 shareFromDialog click timeout
+PROGRESS 13:00Z (live-filinq-1):
+ - PRs #2739 dossier-management, #2740 llm-entity-detection-provider, #2741 ocr-trigger, #2742 verapdf-validation, #2743 pdfua-verapdf-matterhorn, #2744 pdfua-accessible-output (MERGE PLEASE queued).
+ - Pushed, PR pending (GitHub secondary rate limit on PR creation): cloud/live-filinq-e2e-1208-{share-document-links,inbound-classification,signing-field-validation,image-redaction}, cloud/live-filinq-1208-org-settings-keyed-by-stamp (APP fix: settings rows keyed by the active organisation's stamp; every user also sees the Default Organisation's 4 seeded settings objects -> 409).
+ - ROOT CAUSE of 6 of the 12: #2688 moved dialog buttons into CnDialog #actions (footer), specs scoped them to the dialog body.
+ - entity-review:527 NOT fixed (product call): OR's regex detector now also tags the dictionary term 'Operatie Zilverreiger ...' as PERSON (oc_openregister_entities: PERSON/regex 4 + CUSTOM_DICTIONARY/custom_dictionary 6), and the review row shows PERSON. Which type the review shows for a value found by both is for b-filinq/the app owner.
