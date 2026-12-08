@@ -2236,3 +2236,26 @@ Each seed run SHALL produce a report: the digest, the moment, and per file the c
 **Nextcloud Core Integration**: The import pipeline leverages `QueuedJob` (OCP\BackgroundJob\QueuedJob) for SOLR warmup scheduling after imports. Completion notifications should use `INotifier` (OCP\Notification\INotifier). File handling should integrate with Nextcloud Files (WebDAV) for import template storage, scheduled file imports, and export file delivery. The `IJobList` service is already injected into `ImportService` for background job management.
 
 **Recommendation**: The core import/export services are solid and production-ready for backend operations. Priority enhancements should be: (1) Add JSON and XML import/export formats to match competitor feature parity, (2) Implement progress tracking with a polling endpoint for imports over 100 rows, (3) Add downloadable error report generation, (4) Implement import template generation per schema, (5) Add UTF-8 BOM to CSV exports for Excel compatibility. For streaming large exports, consider using `StreamResponse` or chunked transfer encoding rather than buffering in `ob_start()`. The existing `PropertyRbacHandler` integration is excellent and should be extended to import operations (rejecting writes to RBAC-protected properties for non-authorized users).
+
+### Requirement: An import warns about x-property-rbac, which is not enforced
+
+OpenRegister does not read `x-property-rbac`, at the schema level or on a
+property. A configuration import SHALL accept a schema that declares it, and
+SHALL add one entry per such schema to the import result's `warnings`
+(`{family: 'property-rbac', schema, messages}`), naming each place it is declared
+and telling the author to declare the rule as an `authorization` block with
+`match` entries. When the schema has no `authorization` block the message SHALL
+also say that every signed-in user of the organisation can read its objects. The
+warning SHALL be logged as well. Decision (#4064, 8 Dec 2026): apps move to
+native match rules, and the import warns on `x-property-rbac`.
+
+#### Scenario: A schema with only x-property-rbac
+- **GIVEN** a configuration whose schema `grade` declares `x-property-rbac` and no `authorization`
+- **WHEN** it is imported
+- **THEN** the schema is imported and the result's `warnings` hold a `property-rbac` entry for `grade` saying the rule is not enforced and every signed-in user can read its objects
+- @e2e exclude {asserted in tests/Unit/Service/Configuration/UnenforcedRbacDeclarationsTest.php}
+
+#### Scenario: A schema without the keyword
+- **WHEN** a schema without `x-property-rbac` is imported
+- **THEN** no `property-rbac` warning is added
+- @e2e exclude {asserted in tests/Unit/Service/Configuration/UnenforcedRbacDeclarationsTest.php}
