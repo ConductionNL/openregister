@@ -1002,6 +1002,13 @@ within the save and log the rest with the command that refreshes them, and SHALL
 - **WHEN** its case type's title changes and `startableFlows` does not
 - **THEN** no case is re-saved
 
+#### Scenario: Looking for dependents reads only the schemas that declare references
+
+- **GIVEN** a register of 187 schemas, of which 4 declare `x-openregister-references` in their configuration
+- **WHEN** an object of that register is saved with a changed field
+- **THEN** only the schemas whose configuration mentions `x-openregister-references` are read to find the dependents, in one query
+- **AND** the dependents found, and the objects re-saved, are the same as when every schema of the register was read
+
 ### Requirement: A system re-save hands a string-typed JSON value back as stored
 
 When OpenRegister re-saves a stored row unchanged, it SHALL first restore every `type: string` value the read decoded to its stored JSON string. This covers rematerialising calculations, refreshing referencing calculations and the temporal calculation sweep.
