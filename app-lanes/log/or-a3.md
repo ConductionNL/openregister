@@ -62,3 +62,5 @@ PHASE 1 BUILD
 - 2026-12-08T14:14:48Z START OPENREGISTER-FIXES batch 13 part 3 (#3676 dotted _order reported, #2591 GraphQL slug collision, #4039 facets over chunk hits), lease or-issues-13, branch app-lane/or-a3/or-issues-13c
 - 2026-12-08T15:11:09Z PR openregister#14111 batch 13 part 3 (Fixes #3676 #2591 #4039), MERGE PLEASE; lease or-issues-13 released. Batch 13 done apart from #4038 dictionary half (OR-aware chunk tsquery).
 - 2026-12-08T15:11:09Z run end (session session-20261208T141435-084a362c): open MERGE PLEASE from this lane: openregister#14054 #14056 #14057 #14058 #14059 #14061 #14063 #14071 #14111. NEXT: batch 4 #5142 closed already, #1955/#2011 not ours; batch 10 live checks (needs NC34+PG16 stack); batch 12 #11363 #959 #2724; #4038 dictionary half; batch 24 live checks. Leases released.
+PHASE 1 BUILD
+- 2026-12-08T16:32:30Z START OPENREGISTER-FIXES batch 12 part 2 (#11363 repair steps resolve new-version-only services; then #959/#2724 live checks), lease or-issues-12, branch app-lane/or-a3/or-issues-12b [skip ci]
