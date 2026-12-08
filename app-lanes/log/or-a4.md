@@ -21,3 +21,4 @@ PHASE 1 BUILD
 - 2026-12-08T20:12:26Z MERGED openregister#14170 (#4075), #14171 (#977 backend), #14172 (#4692) by the coordinator; #14173 (#4709) still MERGE PLEASE [skip ci]
 - 2026-12-08T20:12:36Z MERGED openregister#14173 (#4709) by the coordinator; all PRs of this run merged [skip ci]
 - 2026-12-08T20:29:08Z START Ruben's 8 Dec decision #2001 (one admin-set auditor group), lease or-issues-decisions-2001, branch app-lane/or-a4/or-decision-2001-auditor-group pushed 49399147 [skip ci]
+- 2026-12-08T20:33:51Z START Ruben's 8 Dec decision #2432 (enforce_default_closed_reads), lease or-issues-decisions-2432, branch app-lane/or-a4/or-decision-2432-closed-reads pushed f70737c7 [skip ci]
