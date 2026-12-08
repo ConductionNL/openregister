@@ -188,14 +188,6 @@ class ClientCredentialsExchangeTest extends TestCase {
 		$this->exchange()->accessToken(exchange: $block, credentialId: 'c1', clientId: 'my-client', clientSecret: 'S3CRET');
 	}
 
-	public function testForgetDropsTheCachedToken(): void {
-		$exchange = $this->exchange();
-		$exchange->accessToken(exchange: self::BLOCK, credentialId: 'c1', clientId: 'my-client', clientSecret: 'S3CRET');
-		$exchange->forget(exchange: self::BLOCK, credentialId: 'c1', clientId: 'my-client', clientSecret: 'S3CRET');
-
-		$this->assertSame([], $this->stored);
-	}
-
 	/**
 	 * The exchange under test, with a recording client and an in-memory cache.
 	 *
@@ -233,12 +225,6 @@ class ClientCredentialsExchangeTest extends TestCase {
 		$cache->method('set')->willReturnCallback(
 			function (string $key, mixed $value, int $ttl = 0): bool {
 				$this->stored[$key] = [$value, $ttl];
-				return true;
-			}
-		);
-		$cache->method('remove')->willReturnCallback(
-			function (string $key): bool {
-				unset($this->stored[$key]);
 				return true;
 			}
 		);

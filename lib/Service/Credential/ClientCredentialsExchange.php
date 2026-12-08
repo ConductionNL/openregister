@@ -127,10 +127,15 @@ class ClientCredentialsExchange {
 			}
 		}
 
+		$basic = null;
+		if ($this->usesBasicAuth(exchange: $exchange) === true) {
+			$basic = [$clientId, $clientSecret];
+		}
+
 		$answer = $this->post(
 			endpoint: $endpoint,
 			form: $this->form(exchange: $exchange, clientId: $clientId, clientSecret: $clientSecret),
-			basic: $this->usesBasicAuth(exchange: $exchange) === true ? [$clientId, $clientSecret] : null
+			basic: $basic
 		);
 
 		$token = trim((string)($answer['access_token'] ?? ''));
@@ -145,25 +150,6 @@ class ClientCredentialsExchange {
 
 		return ['token' => $token, 'cached' => false];
 	}//end accessToken()
-
-	/**
-	 * Drop a credential's cached token, for example after the provider refused it.
-	 *
-	 * @param array<string, mixed> $exchange     The provider's `tokenExchange` block.
-	 * @param string               $credentialId The credential UUID.
-	 * @param string               $clientId     The credential's client id.
-	 * @param string               $clientSecret The credential's client secret.
-	 *
-	 * @return void
-	 */
-	public function forget(array $exchange, string $credentialId, string $clientId, #[\SensitiveParameter] string $clientSecret): void {
-		if ($this->cache === null) {
-			return;
-		}
-
-		$endpoint = $this->tokenEndpoint(exchange: $exchange, credentialId: $credentialId);
-		$this->cache->remove($this->cacheKey(credentialId: $credentialId, clientId: $clientId, clientSecret: $clientSecret, endpoint: $endpoint));
-	}//end forget()
 
 	/**
 	 * The token endpoint: an absolute https URL from the reviewed catalogue, never from a request.
