@@ -1154,3 +1154,7 @@ Fix: resolve each conflict to main's side (git checkout --theirs), then diff vs 
 - Symptom: EntityInterfacesTest::testEveryExplicitPublicMethodIsOnTheInterface with data set "Register" fails on the merge with main.
 - Cause: the X31/X21 PRs (#13938, #13948, #13950) add Register::listsSchema() to the class only.
 - Fix: cherry-pick -n 8b77886e (adds listsSchema to lib/Kernel/Contracts/RegisterInterface.php); identical commit in every such PR so they merge in any order.
+## C12InterfaceBindingsTest: a lib file outside lib/Service names a Service class for a constant (or-fix-4)
+- Symptom: testNoOutsideFileNamesTheClass 'Type against <X>Interface instead.', an extra file (e.g. Listener/...) in the actual list.
+- Cause: the PR imports the concrete Service class (e.g. ObjectActionDefinition) only for a public const such as ACTION_BLOCK.
+- Fix: drop the import and use the literal locally, as main's RegisterMapper does for 'x-openregister-action' (#13994 f4de184e). Never add the file to the test's kept list.
