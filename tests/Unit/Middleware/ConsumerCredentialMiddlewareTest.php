@@ -31,7 +31,7 @@ use OCA\OpenRegister\Exception\AuthenticationException;
 use OCA\OpenRegister\Exception\TokenRateLimitExceededException;
 use OCA\OpenRegister\Middleware\ConsumerCredentialMiddleware;
 use OCA\OpenRegister\Middleware\Support\ConsumerCredentialThrottle;
-use OCA\OpenRegister\Service\AuthorizationService;
+use OCA\OpenRegister\Kernel\Contracts\ConsumerCredentialCheckInterface;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\IUser;
@@ -57,9 +57,9 @@ final class ConsumerCredentialMiddlewareTest extends TestCase {
 	/**
 	 * The credential checker.
 	 *
-	 * @var AuthorizationService&MockObject
+	 * @var ConsumerCredentialCheckInterface&MockObject
 	 */
-	private AuthorizationService&MockObject $authorization;
+	private ConsumerCredentialCheckInterface&MockObject $authorization;
 
 	/**
 	 * The brute-force throttler.
@@ -76,7 +76,7 @@ final class ConsumerCredentialMiddlewareTest extends TestCase {
 	private LoggerInterface&MockObject $logger;
 
 	protected function setUp(): void {
-		$this->authorization = $this->createMock(AuthorizationService::class);
+		$this->authorization = $this->createMock(ConsumerCredentialCheckInterface::class);
 		$this->throttler     = $this->createMock(IThrottler::class);
 		$this->logger        = $this->createMock(LoggerInterface::class);
 	}//end setUp()

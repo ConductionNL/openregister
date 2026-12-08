@@ -42,7 +42,7 @@ namespace OCA\OpenRegister\Middleware;
 use Exception;
 use OCA\OpenRegister\Exception\AuthenticationException;
 use OCA\OpenRegister\Exception\TokenRateLimitExceededException;
-use OCA\OpenRegister\Service\AuthorizationService;
+use OCA\OpenRegister\Kernel\Contracts\ConsumerCredentialCheckInterface;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http\Response;
 use OCP\AppFramework\Middleware;
@@ -86,15 +86,15 @@ class ConsumerCredentialMiddleware extends Middleware {
 	/**
 	 * Constructor.
 	 *
-	 * @param IRequest             $request       The incoming request.
-	 * @param IUserSession         $userSession   Tells whether Nextcloud already authenticated a user.
-	 * @param AuthorizationService       $authorization Checks the credential and acts as the consumer's user.
-	 * @param ConsumerCredentialThrottle $throttle      Slows down an address that keeps presenting bad credentials.
+	 * @param IRequest                         $request       The incoming request.
+	 * @param IUserSession                     $userSession   Tells whether Nextcloud already authenticated a user.
+	 * @param ConsumerCredentialCheckInterface $authorization Checks the credential and acts as the consumer's user.
+	 * @param ConsumerCredentialThrottle       $throttle      Slows down an address that keeps presenting bad credentials.
 	 */
 	public function __construct(
 		private readonly IRequest $request,
 		private readonly IUserSession $userSession,
-		private readonly AuthorizationService $authorization,
+		private readonly ConsumerCredentialCheckInterface $authorization,
 		private readonly ConsumerCredentialThrottle $throttle,
 	) {
 	}//end __construct()
