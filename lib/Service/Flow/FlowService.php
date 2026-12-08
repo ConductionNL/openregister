@@ -48,6 +48,7 @@ use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCP\AppFramework\Db\DoesNotExistException;
 use Throwable;
 use InvalidArgumentException;
+use RuntimeException;
 
 /**
  * Reads, writes and runs flows on behalf of a request.
@@ -513,6 +514,10 @@ class FlowService implements FlowServiceInterface {
 		// reading afterwards would compare the incoming graph with itself and
 		// the refusal would never fire.
 		$graphBefore = $this->graphSignature(flow: $flow);
+		$storedDocument = null;
+		if (($uuid ?? '') !== '') {
+			$storedDocument = self::documentOf(flow: $flow);
+		}
 
 		$this->applyEditableFields(flow: $flow, data: $data);
 		(new FlowTriggerValidator($this->platform->container, $this->platform->logger))->validate(flow: $flow);
@@ -535,6 +540,14 @@ class FlowService implements FlowServiceInterface {
 				flowId: (string)$flow->getUuid(),
 				state: $flow->getLifecycleStatus()
 			);
+		}
+
+		// A step that needs a right (send-email first of all) is put in a flow
+		// only by someone who holds it. FlowController checks before it calls
+		// here; this covers every other caller (the MCP tool among them). A
+		// metadata edit (name, enabled) is not authoring and passes.
+		if ($storedDocument === null || $this->graphSignature(flow: $flow) !== $graphBefore) {
+			$this->assertCallerMayAuthor(document: self::documentOf(flow: $flow), stored: $storedDocument);
 		}
 
 		$flow->setUpdated(new DateTime());
@@ -573,6 +586,70 @@ class FlowService implements FlowServiceInterface {
 
 		return null;
 	}//end webhookSecrets()
+
+	/**
+	 * Refuse unless the caller may author every step of the new and the stored document.
+	 *
+	 * Also the check for flow writes outside save() (a federated bundle install).
+	 * Where the container has no node-rights guard (several tests build this
+	 * service by hand) a document with steps cannot be judged, so it is refused.
+	 *
+	 * @param array<string, mixed>      $document The document being stored (`nodes`, `edges`).
+	 * @param array<string, mixed>|null $stored   The stored document being changed, or null.
+	 *
+	 * @return void
+	 *
+	 * @throws FlowNodeRightRefused For the first step whose right the caller lacks.
+	 * @throws RuntimeException When there is no guard to judge a document with steps.
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-with-a-restricted-step-is-saved-only-by-someone-who-holds-its-right
+	 */
+	public function assertCallerMayAuthor(array $document, ?array $stored=null): void {
+		try {
+			$guard = $this->platform->container->get(FlowNodeRightsGuardInterface::class);
+		} catch (Throwable $e) {
+			$guard = null;
+		}
+
+		if ($guard instanceof FlowNodeRightsGuardInterface) {
+			$guard->assertCallerMayAuthor(document: $document, stored: $stored);
+			return;
+		}
+
+		if (self::hasSteps(document: $document) === true || self::hasSteps(document: ($stored ?? [])) === true) {
+			throw new RuntimeException('The steps of this flow cannot be checked against the node rights; refusing to store it.');
+		}
+	}//end assertCallerMayAuthor()
+
+	/**
+	 * A flow's graph as a document.
+	 *
+	 * @param Flow $flow The flow.
+	 *
+	 * @return array{nodes: array, edges: array}
+	 */
+	private static function documentOf(Flow $flow): array {
+		return ['nodes' => ($flow->getNodes() ?? []), 'edges' => ($flow->getEdges() ?? [])];
+	}//end documentOf()
+
+	/**
+	 * Whether a document holds any typed step, on its nodes or its edges.
+	 *
+	 * @param array<string, mixed> $document The document.
+	 *
+	 * @return bool
+	 */
+	private static function hasSteps(array $document): bool {
+		foreach (['nodes', 'edges'] as $list) {
+			foreach ((array)($document[$list] ?? []) as $entry) {
+				if (is_array($entry) === true && trim((string)($entry['type'] ?? '')) !== '') {
+					return true;
+				}
+			}
+		}
+
+		return false;
+	}//end hasSteps()
 
 	/**
 	 * The webhook secrets the last save generated, by node id; a second call answers none.

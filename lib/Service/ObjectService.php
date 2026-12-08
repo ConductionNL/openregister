@@ -2443,6 +2443,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
                 '_unowned'       => $options->actor->unowned,
                 '_dedupOverride' => $options->policy->dedupOverride,
                 '_owner'         => $options->actor->owner,
+                '_organisation'  => $options->actor->organisation,
             ]
         );
     }//end saveObject()
@@ -2919,7 +2920,12 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             failIfExists: $options['failIfExists'],
             dedupOverride: $options['_dedupOverride']
         );
-        $actor  = new SaveActor(currentUser: $options['currentUser'], owner: $options['_owner'], unowned: $options['_unowned']);
+        $actor  = new SaveActor(
+            currentUser: $options['currentUser'],
+            owner: $options['_owner'],
+            unowned: $options['_unowned'],
+            organisation: ($options['_organisation'] ?? null)
+        );
         $target = new ObjectFindTarget(register: $this->currentRegister, schema: $this->currentSchema);
 
         return $this->saveHandler->saveObject(
