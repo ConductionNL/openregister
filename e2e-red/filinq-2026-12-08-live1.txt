@@ -1,0 +1,17 @@
+# filinq live pass, live-filinq-1, 8 Dec 2026 ~12:00-16:00Z (own sandbox: NC 34.0.6 + PostgreSQL 16, php -S 8 workers upload 256M, OpenRegister main c5773377, filinq development 447376ec)
+# SQLite first: 138/560 red, nearly all OpenRegister 'no such table: information_schema.columns' (OR bug on sqlite, FOUND line in COORDINATOR-QUEUE). Use PostgreSQL for filinq live runs.
+# TIPS: preinstalled Chromium is 1243, filinq pins Playwright 1.65.1 (needs 1255): PLAYWRIGHT_BROWSERS_PATH=/root/pw-browsers npx playwright install chromium. The suite refuses localhost:8080 as 'shared' unless CI=1 (use CI=1 --retries=0 in a disposable sandbox).
+# Full chromium run on PG (3 workers): 432 passed / 25 failed / 88 skipped / 15 did not run (23.8 min).
+SANDBOX ONLY (as on 30 Nov): performance budget x6 (php -S), anonymiser-backend-warning (needs app_api disabled), document-rich-editing x3 + no-office-suite (need Redis memcache.distributed).
+FLAKY in the batch, green alone: libresign-signing-provider:65, review-workbench:493.
+RED serially (12), being worked by live-filinq-1:
+ - signing-field-validation:270 wrong check digit (waitForResponse timeout)
+ - dossier-management:88 strict mode: 'New dossier' matches NcDialog h2 + CnDialog title
+ - image-redaction:258 signature block not visible
+ - inbound-classification:120 click timeout
+ - llm-entity-detection-provider:283 expects the old em-dash wording (#2721 changed it)
+ - ocr-trigger:177 strict mode: toast + aria-live both carry the text
+ - organisation-settings:71 setup answers 409
+ - pdfua-accessible-output:120, pdfua-verapdf-matterhorn:193, verapdf-validation:110 click timeouts
+ - entity-review:527 badge PERSON where CUSTOM_DICTIONARY expected
+ - share-document-links:122 shareFromDialog click timeout
