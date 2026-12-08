@@ -1,3 +1,4 @@
 # or-a3 (acct3) log: same job as or-p1
 PHASE 1 BUILD
 - 2026-12-08T07:45:09Z TAKEOVER stale lease help-openregister-local-changes-to-app-shipped-configuration from session-20261207T180251-b2520717 (or-p1, silent since 2026-12-07T18:26Z); continuing branch app-lane/or-p1/local-changes-schema-edit-audit (head fa99ffed)
+- 2026-12-08T07:52:36Z PR openregister#14002 local-changes 2.2 (or-p1's PR, main merged in, head 17175c72, verified); merge refused by permission check -> MERGE PLEASE queued
