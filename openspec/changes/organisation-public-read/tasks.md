@@ -13,7 +13,7 @@
 
 - [x] 2.1 stackiq listens and publishes the organisations whose profile carries a publication date (stackiq-uses-the-shared-organisation 4.3, stackiq lane or overflow).
   - ConductionNL/stackiq#2448 (636b92b8, development): `OrganisationPublicationListener` publishes each shared organisation whose `catalogOrganization` profile is published (publicationDate come, depublicationDate not); `OrganisationPublicationListenerTest`, `OrganisationProfileReaderTest`.
-- [ ] 2.2 Live: an anonymous read of a published organisation through a consumer's public page on Nextcloud 34 + PostgreSQL 16 (once 2.1 lands).
+- [x] 2.2 Live: an anonymous read of a published organisation through a consumer's public page on Nextcloud 34 + PostgreSQL 16 (once 2.1 lands).
   - Open (or-x11, 6 Dec): stackiq's public pages still read its own `organization` schema; they move onto the shared organisation in stackiq-uses-the-shared-organisation 4.3 (the manifest pages need the profile joined on, since `nc-organisation` has no status or website). This check runs once that lands.
   - Measured 8 Dec 2026 (or-a3, cloud sandbox; Nextcloud 34.0.6 + PostgreSQL 16.16, OpenRegister main aa0b1bb9,
     stackiq development 5155a6e + stackiq#2569 + #2570). OpenRegister's half HOLDS: with stackiq resolving
@@ -37,3 +37,4 @@
     source stays `directory`/`nc-organisation`; publishing the Delft profile puts exactly that organisation on the
     anonymous listing, detail 200, an unpublished one 404, anonymous POST/PATCH 403. Tick this once those four
     stackiq PRs are on stackiq development (they wait in the merge queue).
+    Ticked 8 Dec 2026 (or-a3): stackiq#2569, #2570 and #2572 (which carries #2571) are on stackiq development.

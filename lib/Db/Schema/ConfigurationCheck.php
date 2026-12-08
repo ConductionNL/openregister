@@ -1,0 +1,163 @@
+<?php
+
+/**
+ * ConfigurationCheck: validates the configuration a schema write carries.
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ *
+ * @category Db
+ * @package  OCA\OpenRegister\Db\Schema
+ *
+ * @author    Conduction Development Team <dev@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @link https://OpenRegister.app
+ */
+
+declare(strict_types=1);
+
+namespace OCA\OpenRegister\Db\Schema;
+
+use Exception;
+use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Exception\ObjectSourceQueryRefusedException;
+use OCA\OpenRegister\Kernel\Contracts\SchemaConfigurationCheckInterface;
+
+/**
+ * Settles a schema's unchecked configuration through the configuration validator.
+ *
+ * The schema entity (Kernel) only stores what `setConfiguration()` and `hydrate()`
+ * are given; the validation is Core's work and runs here, in the write path
+ * (SchemaMapper), against the properties the write leaves. The outcomes are the
+ * ones the entity's setter and `hydrate()` gave when they validated themselves:
+ *
+ * - the kept keys are stored, null when none is kept, and the dropped annotation
+ *   keys are recorded for SchemaMapper's warning, also when the check refuses;
+ * - a refused object-source query is thrown, and the configuration from before
+ *   the write stays;
+ * - any other refusal of a directly set configuration is thrown, and the earlier
+ *   configuration stays; a refusal of a hydrated one makes the configuration null.
+ *
+ * @spec openspec/changes/functional-areas-depend-in-one-direction/tasks.md
+ */
+final class ConfigurationCheck implements SchemaConfigurationCheckInterface {
+
+	/**
+	 * The configuration a schema write would store: the kept keys, null when none is kept.
+	 *
+	 * @param array<string, mixed>      $configuration The configuration as declared.
+	 * @param array<string, mixed>|null $properties    The schema's properties.
+	 *
+	 * @throws Exception When the write would refuse the configuration.
+	 *
+	 * @return array<string, mixed>|null
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/tasks.md
+	 */
+	public function checked(array $configuration, ?array $properties): ?array {
+		if ($configuration === []) {
+			return null;
+		}
+
+		$validated = (new ConfigurationValidator(properties: $properties))->validate(configuration: $configuration);
+
+		return self::nullWhenEmpty(validated: $validated);
+	}//end checked()
+
+	/**
+	 * Validate the schema's unchecked configuration, if it has one.
+	 *
+	 * @param Schema $schema The schema about to be written.
+	 *
+	 * @throws ObjectSourceQueryRefusedException When the object source's query is not a single read.
+	 * @throws Exception When a directly set configuration is refused.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/tasks.md
+	 */
+	public function settle(Schema $schema): void {
+		$this->settleConfiguration(schema: $schema);
+		$this->settleAuthorization(schema: $schema);
+	}//end settle()
+
+	/**
+	 * Validate a hydrated authorization block against the actions the settled configuration declares.
+	 *
+	 * @param Schema $schema The schema about to be written.
+	 *
+	 * @throws \InvalidArgumentException When the block cannot hold.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/tasks.md
+	 */
+	private function settleAuthorization(Schema $schema): void {
+		if ($schema->authorizationUnchecked() === false) {
+			return;
+		}
+
+		(new AuthorizationRulesValidator(declaredActions: (new DeclaredActions())->names(configuration: $schema->getConfiguration())))->validate(
+			authorization: $schema->getAuthorization(),
+			properties: $schema->getProperties()
+		);
+		$schema->acceptCheckedAuthorization();
+	}//end settleAuthorization()
+
+	/**
+	 * Validate the schema's unchecked configuration, if it has one.
+	 *
+	 * @param Schema $schema The schema about to be written.
+	 *
+	 * @throws ObjectSourceQueryRefusedException When the object source's query is not a single read.
+	 * @throws Exception When a directly set configuration is refused.
+	 *
+	 * @return void
+	 */
+	private function settleConfiguration(Schema $schema): void {
+		$unchecked = $schema->uncheckedConfiguration();
+		if ($unchecked === null) {
+			return;
+		}
+
+		if ($unchecked['configuration'] === null) {
+			$schema->acceptCheckedConfiguration(configuration: null, droppedKeys: []);
+			return;
+		}
+
+		$validator = new ConfigurationValidator(properties: $schema->getProperties());
+		try {
+			$validated = $validator->validate(configuration: $unchecked['configuration']);
+		} catch (ObjectSourceQueryRefusedException $refusal) {
+			$schema->acceptCheckedConfiguration(configuration: $unchecked['before'], droppedKeys: $validator->droppedKeys());
+			throw $refusal;
+		} catch (Exception $exception) {
+			if ($unchecked['check'] === Schema::CONFIGURATION_CHECK_LENIENT) {
+				$schema->acceptCheckedConfiguration(configuration: null, droppedKeys: $validator->droppedKeys());
+				return;
+			}
+
+			$schema->acceptCheckedConfiguration(configuration: $unchecked['before'], droppedKeys: $validator->droppedKeys());
+			throw $exception;
+		}
+
+		$schema->acceptCheckedConfiguration(configuration: self::nullWhenEmpty(validated: $validated), droppedKeys: $validator->droppedKeys());
+	}//end settleConfiguration()
+
+	/**
+	 * A validated configuration, null when nothing in it was kept.
+	 *
+	 * @param array<string, mixed> $validated The kept keys.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private static function nullWhenEmpty(array $validated): ?array {
+		if ($validated === []) {
+			return null;
+		}
+
+		return $validated;
+	}//end nullWhenEmpty()
+}//end class
