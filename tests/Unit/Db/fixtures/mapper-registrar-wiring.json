@@ -8,7 +8,8 @@
         "OCP\\IGroupManager",
         "OCP\\IAppConfig",
         "Psr\\Log\\LoggerInterface",
-        "OCP\\ICacheFactory"
+        "OCP\\ICacheFactory",
+        "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\CalendarDateDeclarationCheckInterface"
     ],
     "OCA\\OpenRegister\\Db\\RegisterMapper": [
         "OCP\\IDBConnection",

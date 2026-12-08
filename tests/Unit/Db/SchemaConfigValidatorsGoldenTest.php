@@ -30,6 +30,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 use OCA\OpenRegister\Tests\Support\CheckedSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\Schema\ConfigurationValueRules;
+use OCA\OpenRegister\Service\Calendar\CalendarDateDeclarationCheck;
 use OCA\OpenRegister\Db\Schema\LinkedTypesRule;
 use OCA\OpenRegister\Db\Schema\VocabularyEntries;
 use PHPUnit\Framework\TestCase;
@@ -110,7 +111,7 @@ class SchemaConfigValidatorsGoldenTest extends TestCase {
 			'validatePartyKindsValue'         => new VocabularyEntries(),
 			'validateLinkedTypesValue'        => new LinkedTypesRule(),
 			'validateMailObjectTemplateValue' => new ConfigurationValueRules(),
-			'validateCalendarProviderConfig'  => new ConfigurationValueRules(),
+			'validateCalendarProviderConfig'  => new ConfigurationValueRules(calendarDates: new CalendarDateDeclarationCheck()),
 		];
 		try {
 			return ['returned' => $rules[$method]->$method($value)];

@@ -26,7 +26,9 @@ namespace OCA\OpenRegister\Tests\Unit\Db\Schema;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\Schema\ConfigurationCheck;
+use OCA\OpenRegister\Exception\CalendarDateKindException;
 use OCA\OpenRegister\Exception\ObjectSourceQueryRefusedException;
+use OCA\OpenRegister\Kernel\Contracts\Core\CalendarDateDeclarationCheckInterface;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -168,5 +170,64 @@ class ConfigurationCheckTest extends TestCase {
 
 		$this->expectException(InvalidArgumentException::class);
 		$check->checked(configuration: self::REFUSED_PATH, properties: ['secret' => ['type' => 'object']]);
+	}
+
+	/**
+	 * A calendar date check that records each block it is asked about and refuses a block declaring dates.
+	 *
+	 * @param array<int, array<string, mixed>> $asked The blocks asked about, filled by reference.
+	 *
+	 * @return CalendarDateDeclarationCheckInterface The check.
+	 */
+	private static function datesCheck(array &$asked): CalendarDateDeclarationCheckInterface {
+		return new class($asked) implements CalendarDateDeclarationCheckInterface {
+			/**
+			 * @param array<int, array<string, mixed>> $asked The blocks asked about.
+			 */
+			public function __construct(private array &$asked) {
+			}
+
+			public function refuseUnusable(array $calendarConfig): void {
+				$this->asked[] = $calendarConfig;
+				if (isset($calendarConfig['dates']) === true) {
+					throw new CalendarDateKindException('calendarProvider.dates refused by the contributed check');
+				}
+			}
+		};
+	}
+
+	public function testTheContributedDateCheckIsAskedAboutTheCalendarBlock(): void {
+		$asked = [];
+		$check = new ConfigurationCheck(calendarDates: self::datesCheck(asked: $asked));
+
+		$block = ['calendarProvider' => ['enabled' => false]];
+		$this->assertSame($block, $check->checked(configuration: $block, properties: null));
+		$this->assertSame([['enabled' => false]], $asked);
+
+		$this->expectException(CalendarDateKindException::class);
+		$check->checked(configuration: ['calendarProvider' => ['dates' => ['due' => ['kind' => 'x']]]], properties: null);
+	}
+
+	public function testARefusalOfTheContributedDateCheckKeepsTheEarlierConfiguration(): void {
+		$asked  = [];
+		$schema = self::stored();
+		$schema->setConfiguration(['calendarProvider' => ['dates' => ['due' => ['kind' => 'x']]]]);
+
+		try {
+			(new ConfigurationCheck(calendarDates: self::datesCheck(asked: $asked)))->settle(schema: $schema);
+			$this->fail('The contributed check refuses the block.');
+		} catch (CalendarDateKindException $refusal) {
+			$this->assertSame('calendarProvider.dates refused by the contributed check', $refusal->getMessage());
+		}
+
+		$this->assertSame(['objectNameField' => 'title'], $schema->getConfiguration());
+		$this->assertCount(1, $asked);
+	}
+
+	public function testWithoutAContributedDateCheckTheDatesAreNotChecked(): void {
+		$this->assertSame(
+			['calendarProvider' => ['dates' => 'x']],
+			(new ConfigurationCheck())->checked(configuration: ['calendarProvider' => ['dates' => 'x']], properties: null)
+		);
 	}
 }
