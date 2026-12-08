@@ -1,0 +1,2 @@
+# ovf-a4 log (overflow lane, acct4)
+- 2026-12-08T18:37:06Z OVERFLOW run start (run 1, session-20261208T183651-154c9e39). 2b: LAUNCHPAD/NCVUE/DOSSIQ/OPENREGISTER/INTEGRIQ batches all held or done; OR batch 10 lease (expired 18:20Z) was already landed as openregister#14090. START OVERFLOW OPENREGISTER-FIXES batch 19 live rows #1414 (events/contacts 500) + #1913 (time-tracker link 404); #1867 needs external xwiki/openproject, skipped. Lease or-issues-19b, branch app-lane/ovf-a4/or-issues-19b. [skip ci]
