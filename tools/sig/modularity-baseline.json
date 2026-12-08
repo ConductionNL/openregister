@@ -6,9 +6,6 @@
   "lib/Controller/ObjectsController.php -> lib/Search/Service/Geo/GetFeatureRequest.php",
   "lib/Controller/Support/GeoServices.php -> lib/Search/Service/Geo/GeoFeatureCollectionBuilderInterface.php",
   "lib/Db/AuditTrailMapperInterface.php -> lib/Db/AuditTrail.php",
-  "lib/Db/Schema.php -> lib/Db/Schema/AuthorizationRulesValidator.php",
-  "lib/Db/Schema.php -> lib/Db/Schema/ConfigurationValidator.php",
-  "lib/Db/Schema.php -> lib/Db/Schema/DeclaredActions.php",
   "lib/Db/Schema.php -> lib/Db/Schema/PropertyAuthorization.php",
   "lib/Db/Schema/ConfigurationValueRules.php -> lib/Service/Calendar/CalendarDateDeclarationCheck.php",
   "lib/Service/Aggregation/AdhocAggregationRun.php -> lib/Search/Service/Aggregation/AggregationQuery.php",
@@ -303,9 +300,6 @@
   "lib/Db/RunObjectLockMapperInterface.php",
   "lib/Db/Schema.php",
   "lib/Db/Schema/AnnotationVocabulary.php",
-  "lib/Db/Schema/AuthorizationRulesValidator.php",
-  "lib/Db/Schema/ConfigurationValidator.php",
-  "lib/Db/Schema/DeclaredActions.php",
   "lib/Db/Schema/PropertyAuthorization.php",
   "lib/Db/Schema/TopLevelAnnotationFold.php",
   "lib/Db/Schema/VocabularyEntries.php",
@@ -808,6 +802,7 @@
   "lib/Kernel/Contracts/ScheduledReportUpdate.php",
   "lib/Kernel/Contracts/ScheduledReportsInterface.php",
   "lib/Kernel/Contracts/ScheduledTemplateReportInterface.php",
+  "lib/Kernel/Contracts/SchemaConfigurationCheckInterface.php",
   "lib/Kernel/Contracts/SchemaExplorationInterface.php",
   "lib/Kernel/Contracts/SchemaInterface.php",
   "lib/Kernel/Contracts/SchemaPermissionCheckInterface.php",
@@ -1525,15 +1520,15 @@
   "lib/Support/UnknownFilterKeys.php"
  ],
  "exposed_loc": {
-  "Compliance": 4906,
-  "Configuration": 885,
-  "Core": 35462,
+  "Compliance": 4914,
+  "Configuration": 890,
+  "Core": 35164,
   "Files": 1381,
   "Integrations": 6914,
-  "Kernel": 10490,
+  "Kernel": 10501,
   "Notifications": 1839,
   "Platform": 0,
-  "Processes": 5303,
+  "Processes": 5304,
   "Search": 1499
  },
  "kernel_files": [
@@ -1944,6 +1939,7 @@
   "lib/Kernel/Contracts/ScheduledReportUpdate.php",
   "lib/Kernel/Contracts/ScheduledReportsInterface.php",
   "lib/Kernel/Contracts/ScheduledTemplateReportInterface.php",
+  "lib/Kernel/Contracts/SchemaConfigurationCheckInterface.php",
   "lib/Kernel/Contracts/SchemaExplorationInterface.php",
   "lib/Kernel/Contracts/SchemaInterface.php",
   "lib/Kernel/Contracts/SchemaPermissionCheckInterface.php",
@@ -2108,7 +2104,7 @@
   "lib/Support/RegisterSlugAliasesInterface.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 12293,
- "total_loc": 539940,
- "violation_degree": 0.0103
+ "kernel_loc": 12304,
+ "total_loc": 540542,
+ "violation_degree": 0.01
 }
