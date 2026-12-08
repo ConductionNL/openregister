@@ -10658,6 +10658,38 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	}//end findObject()
 
 	/**
+	 * Find one live object as find() does, with the RBAC and multitenancy filters (ObjectReaderInterface).
+	 *
+	 * @param string|int          $identifier The id, uuid or slug.
+	 * @param RegisterSchema|null $table      The register and schema whose table to search, or null to scan.
+	 *
+	 * @return ObjectEntity The found object.
+	 *
+	 * @throws DoesNotExistException If the object is not found.
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function findOne(string|int $identifier, ?RegisterSchema $table=null): ObjectEntity {
+		return $this->find(identifier: $identifier, register: $table?->register, schema: $table?->schema);
+	}//end findOne()
+
+	/**
+	 * Find one live object as find() does with `_rbac: false, _multitenancy: false` (ObjectReaderInterface).
+	 *
+	 * @param string|int          $identifier The id, uuid or slug.
+	 * @param RegisterSchema|null $table      The register and schema whose table to search, or null to scan.
+	 *
+	 * @return ObjectEntity The found object.
+	 *
+	 * @throws DoesNotExistException If the object is not found.
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function findUnscoped(string|int $identifier, ?RegisterSchema $table=null): ObjectEntity {
+		return $this->find(identifier: $identifier, register: $table?->register, schema: $table?->schema, _rbac: false, _multitenancy: false);
+	}//end findUnscoped()
+
+	/**
 	 * Find an object across all storage sources (all magic tables).
 	 *
 	 * Searches all magic tables to find an object by its identifier without
