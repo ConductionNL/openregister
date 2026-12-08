@@ -5534,6 +5534,7 @@ Exception/FlowStepRefusedException.php,,Exception,,,,,Processes
 BulkAction/SelectionExportActionInterface.php,,BulkAction,,,,,Kernel
 Search/Service/SavedViews.php,,Search,,,,,Search
 Search/Service/Vectorization/ChunkVectorIndex.php,,Search,,,,,Search
+Service/OperationsRuns.php,,Service,,,,,Processes
 Service/Resilience/BreakerKeys.php,,Service,,,,,Platform
 Kernel/Contracts/Core/ObjectReaderInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/ObjectTablesInterface.php,,Kernel,,,,,Core
