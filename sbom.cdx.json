@@ -7,7 +7,7 @@
     "tools": [
       {
         "name": "composer",
-        "version": "2.10.2"
+        "version": "2.8.12"
       },
       {
         "vendor": "cyclonedx",
@@ -339,23 +339,28 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://api.github.com/repos/ConductionNL/sapp/zipball/610eaf69967b1c53fac49d00355115dd7e052f6b",
-          "comment": "dist reference: 610eaf69967b1c53fac49d00355115dd7e052f6b"
+          "url": "https://api.github.com/repos/ConductionNL/sapp/zipball/305d78a1f5fa29e48d5ad568a420e8922f4387a9",
+          "comment": "dist reference: 305d78a1f5fa29e48d5ad568a420e8922f4387a9"
         },
         {
           "type": "vcs",
           "url": "https://github.com/ConductionNL/sapp.git",
-          "comment": "source reference: 610eaf69967b1c53fac49d00355115dd7e052f6b"
+          "comment": "source reference: 305d78a1f5fa29e48d5ad568a420e8922f4387a9"
+        },
+        {
+          "type": "vcs",
+          "url": "https://github.com/ConductionNL/sapp/tree/feat/chained-filter-text-replace",
+          "comment": "as detected from Composer manifest 'support.source'"
         }
       ],
       "properties": [
         {
           "name": "cdx:composer:package:distReference",
-          "value": "610eaf69967b1c53fac49d00355115dd7e052f6b"
+          "value": "305d78a1f5fa29e48d5ad568a420e8922f4387a9"
         },
         {
           "name": "cdx:composer:package:sourceReference",
-          "value": "610eaf69967b1c53fac49d00355115dd7e052f6b"
+          "value": "305d78a1f5fa29e48d5ad568a420e8922f4387a9"
         },
         {
           "name": "cdx:composer:package:type",
