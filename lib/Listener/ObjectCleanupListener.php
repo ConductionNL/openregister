@@ -40,6 +40,7 @@ use OCA\OpenRegister\Service\Deferral\ListenerDeferralInterface;
 use OCA\OpenRegister\Service\ObjectRelationCleanupServiceInterface;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
+use Psr\Log\LoggerInterface;
 
 /**
  * ObjectCleanupListener cleans up all entity relations when an object is deleted.
@@ -52,7 +53,9 @@ use OCP\EventDispatcher\IEventListener;
  * (e) Contact links (unlink vCard properties + delete DB records)
  * (f) Deck card links
  *
- * Failures in one entity type do not block cleanup of other types.
+ * Failures in one entity type do not block cleanup of other types, and a
+ * failure of the cleanup itself is logged, never thrown: the deletion is
+ * already committed when the event fires.
  *
  * @category Listener
  * @package  OCA\OpenRegister\Listener
@@ -67,6 +70,7 @@ class ObjectCleanupListener implements IEventListener {
 	 *
 	 * @param ListenerDeferralInterface $deferral Buffers the entry and enqueues the chunk job.
 	 * @param ObjectRelationCleanupServiceInterface $cleanup Shared cleanup, used by the inline fallback.
+	 * @param LoggerInterface $logger Records a cleanup that failed.
 	 *
 	 * @return void
 	 *
@@ -75,6 +79,7 @@ class ObjectCleanupListener implements IEventListener {
 	public function __construct(
 		private readonly ListenerDeferralInterface $deferral,
 		private readonly ObjectRelationCleanupServiceInterface $cleanup,
+		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
 
@@ -90,6 +95,8 @@ class ObjectCleanupListener implements IEventListener {
 	 * @return void
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md
+	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-event-listener-isolation-must-prevent-cascading-failures
+	 * @spec openspec/changes/unit-test-coverage/specs/unit-test-coverage/spec.md#requirement-test-all-backgroundjob-command-cron-and-listener-classes
 	 */
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectDeletedEvent) === false || (string)$event->getObject()->getUuid() === '') {
@@ -97,13 +104,39 @@ class ObjectCleanupListener implements IEventListener {
 		}
 
 		$object = $event->getObject();
-		if ($this->deferral->isDeferralEnabled() === false) {
-			$this->cleanup->cleanup(objectUuid: (string)$object->getUuid());
-			return;
-		}
+		try {
+			if ($this->deferral->isDeferralEnabled() === false) {
+				$this->cleanup->cleanup(objectUuid: (string)$object->getUuid());
+				return;
+			}
 
-		$this->deferCleanup(object: $object);
+			$this->deferCleanup(object: $object);
+		} catch (\Exception $failure) {
+			$this->logCleanupFailure(objectUuid: (string)$object->getUuid(), failure: $failure);
+		}
 	}//end handle()
+
+	/**
+	 * Log a cleanup that failed, without undoing the committed deletion.
+	 *
+	 * @param string     $objectUuid The deleted object's uuid.
+	 * @param \Exception $failure    What the cleanup or the deferral threw.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-event-listener-isolation-must-prevent-cascading-failures
+	 */
+	private function logCleanupFailure(string $objectUuid, \Exception $failure): void {
+		$this->logger->error(
+			message: '[ObjectCleanupListener] Cleaning up a deleted object\'s relations failed',
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'objectUuid' => $objectUuid,
+				'error' => $failure->getMessage(),
+			]
+		);
+	}//end logCleanupFailure()
 
 	/**
 	 * Buffer the deleted object's identity for ObjectCleanupJob, coalesced on its uuid.

@@ -13,6 +13,7 @@ use OCA\OpenRegister\Service\ObjectRelationCleanupService;
 use OCP\EventDispatcher\Event;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
 
 /**
  * Covers the deferred deleted-object cleanup path.
@@ -27,6 +28,7 @@ use PHPUnit\Framework\TestCase;
 class ObjectCleanupListenerTest extends TestCase {
 	private ListenerDeferralService&MockObject $deferral;
 	private ObjectRelationCleanupService&MockObject $cleanup;
+	private LoggerInterface&MockObject $logger;
 	private ObjectCleanupListener $listener;
 
 	protected function setUp(): void {
@@ -34,10 +36,12 @@ class ObjectCleanupListenerTest extends TestCase {
 
 		$this->deferral = $this->createMock(ListenerDeferralService::class);
 		$this->cleanup = $this->createMock(ObjectRelationCleanupService::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 
 		$this->listener = new ObjectCleanupListener(
 			$this->deferral,
-			$this->cleanup
+			$this->cleanup,
+			$this->logger
 		);
 	}
 
@@ -104,5 +108,55 @@ class ObjectCleanupListenerTest extends TestCase {
 		$this->cleanup->expects($this->never())->method('cleanup');
 
 		$this->listener->handle(new ObjectDeletedEvent($object));
+	}
+
+	/**
+	 * A failing inline cleanup is logged with the object's uuid and not thrown:
+	 * the deletion is already committed when the event fires.
+	 *
+	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-event-listener-isolation-must-prevent-cascading-failures
+	 */
+	public function testAFailingInlineCleanupIsLoggedAndNotThrown(): void {
+		$this->deferral->method('isDeferralEnabled')->willReturn(false);
+		$this->cleanup->method('cleanup')->willThrowException(new \RuntimeException('calendar unreachable'));
+
+		$this->logger->expects($this->once())
+			->method('error')
+			->with(
+				$this->stringContains('ObjectCleanupListener'),
+				$this->callback(
+					static fn (array $context): bool => $context['objectUuid'] === 'abc-123'
+						&& $context['error'] === 'calendar unreachable'
+				)
+			);
+
+		$this->listener->handle($this->createDeleteEvent());
+	}
+
+	/**
+	 * A deferral that cannot buffer the entry is logged and not thrown either.
+	 *
+	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-event-listener-isolation-must-prevent-cascading-failures
+	 */
+	public function testAFailingDeferralIsLoggedAndNotThrown(): void {
+		$this->deferral->method('isDeferralEnabled')->willReturn(true);
+		$this->deferral->method('defer')->willThrowException(new \RuntimeException('job list down'));
+		$this->cleanup->expects($this->never())->method('cleanup');
+
+		$this->logger->expects($this->once())
+			->method('error')
+			->with($this->anything(), $this->callback(static fn (array $context): bool => $context['error'] === 'job list down'));
+
+		$this->listener->handle($this->createDeleteEvent());
+	}
+
+	/**
+	 * A cleanup that succeeds logs nothing at error level.
+	 */
+	public function testASuccessfulCleanupLogsNoError(): void {
+		$this->deferral->method('isDeferralEnabled')->willReturn(false);
+		$this->logger->expects($this->never())->method('error');
+
+		$this->listener->handle($this->createDeleteEvent());
 	}
 }

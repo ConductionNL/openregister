@@ -191,4 +191,35 @@ class FileChangeListenerTest extends TestCase {
 
 		$listener->handle($event);
 	}
+
+	/**
+	 * A matching file event whose job enqueue throws is logged once with the
+	 * file id and the error, and the listener returns normally.
+	 *
+	 * @spec openspec/changes/unit-test-coverage/specs/unit-test-coverage/spec.md#requirement-test-all-backgroundjob-command-cron-and-listener-classes
+	 */
+	public function testAFailingEnqueueIsLoggedAndNotThrown(): void {
+		$file = $this->createMock(File::class);
+		$file->method('getPath')->willReturn('/admin/files/Open Registers/test.pdf');
+		$file->method('getId')->willReturn(42);
+		$file->method('getName')->willReturn('test.pdf');
+
+		$event = $this->createMock(NodeCreatedEvent::class);
+		$event->method('getNode')->willReturn($file);
+
+		$this->settingsService->method('getFileSettingsOnly')
+			->willReturn(['extractionScope' => 'objects', 'extractionMode' => 'background']);
+		$this->jobList->method('add')->willThrowException(new \RuntimeException('job list down'));
+
+		$this->logger->expects($this->once())
+			->method('error')
+			->with(
+				$this->stringContains('FileChangeListener'),
+				$this->callback(
+					static fn (array $context): bool => $context['file_id'] === 42 && $context['error'] === 'job list down'
+				)
+			);
+
+		$this->listener->handle($event);
+	}
 }
