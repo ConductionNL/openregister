@@ -5577,3 +5577,4 @@ Service/Rules/ConditionAst.php,,Service,,,,,Processes
 Service/Translation/GlossaryMatch.php,,Service,,,,,Configuration
 Kernel/Contracts/AdministrativeRetentionInterval.php,,Kernel,,,,,Kernel
 Search/Service/Reporting/ReportMoment.php,,Search,,,,,Search
+Service/AutomationRecordDraft.php,,Service,,,,,Processes

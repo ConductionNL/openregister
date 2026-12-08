@@ -19,6 +19,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
+use OCA\OpenRegister\Tests\Support\CheckedSchema;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\Schema;
 use PHPUnit\Framework\TestCase;
@@ -63,7 +64,7 @@ class SchemaAuthorizationMatchOperatorTest extends TestCase {
 
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('$in');
-		$schema->validateAuthorization();
+		CheckedSchema::authorizationIsValid($schema);
 	}//end testAnInOperandThatIsNotAListIsRefused()
 
 	/**
@@ -76,7 +77,7 @@ class SchemaAuthorizationMatchOperatorTest extends TestCase {
 
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('$lookup');
-		$schema->validateAuthorization();
+		CheckedSchema::authorizationIsValid($schema);
 	}//end testAnUnknownOperatorIsRefused()
 
 	/**
@@ -89,7 +90,7 @@ class SchemaAuthorizationMatchOperatorTest extends TestCase {
 
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('$nin');
-		$schema->validateAuthorization();
+		CheckedSchema::authorizationIsValid($schema);
 	}//end testANinOperandThatIsAPlainValueIsRefused()
 
 	/**
@@ -117,6 +118,6 @@ class SchemaAuthorizationMatchOperatorTest extends TestCase {
 			]
 		);
 
-		$this->assertTrue($schema->validateAuthorization());
+		$this->assertTrue(CheckedSchema::authorizationIsValid($schema));
 	}//end testEveryHandledOperatorStillSaves()
 }//end class
