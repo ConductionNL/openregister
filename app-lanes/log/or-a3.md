@@ -13,3 +13,4 @@ PHASE 1 BUILD
 PHASE 1 BUILD
 - 2026-12-08T08:31:54Z START stackiq-uses-the-shared-organisation gap (3b) (re-import re-creates the local organisation; org migrations DECISION 7 Dec) branch app-lane/or-a3/organisation-retired-slug-import (stackiq, lease xrepo-stackiq-organisation-retired-slug-import)
 - 2026-12-08T08:31:54Z PR stackiq#2572 built and verified (unit 5034, live NC34+PG16 full 4.4 + forced re-import); merge refused -> MERGE PLEASE. openregister#14024 note updated (2.2 ticks after the 4 stackiq PRs merge). #14002 #14023 #14024 still MERGE PLEASE (merge call refused again 08:15Z).
+- 2026-12-08T08:33:01Z PR openregister#14028 archive a-completion-outcome-is-one-the-task-offers (MERGE PLEASE)
