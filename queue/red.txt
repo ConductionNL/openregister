@@ -490,3 +490,4 @@
 2026-12-08T14:35:50Z dev=b06b493bea prs=14072 Tests: 81383, Assertions: 304067, Failures: 5, Deprecations: 32, PHPUnit Deprecations: 1, Skipped: 53. front=ok
 2026-12-08T14:37:07Z dev=b06b493bea prs=11705,11894,12155,12195,13576,13582,13798,13818 Tests: 81413, Assertions: 304216, Failures: 2, Deprecations: 28, PHPUnit Deprecations: 1, Skipped: 53. front=skip
 2026-12-08T14:44:25Z dev=d6cf757386 prs=14014 Tests: 81425, Assertions: 304280, Failures: 1, Warnings: 2, Deprecations: 28, PHPUnit Deprecations: 1, Skipped: 54. front=skip
+2026-12-08T16:22:27Z dev=a94f5cc2f3 prs=14064 Tests: 81577, Assertions: 304752, Errors: 1, Failures: 7, Warnings: 1, Deprecations: 4, PHPUnit Deprecations: 1, Notices: 1, Skipped: 53. front=skip
