@@ -126,6 +126,7 @@ class RelatedRetentionRecalculationJobTest extends TestCase {
 		]);
 
 		$this->schemaMapper->method('findAll')->willReturn([$this->clientSchema, $this->contactSchema]);
+		$this->schemaMapper->method('findAllWithArchiveKey')->willReturn([$this->contactSchema]);
 		$this->schemaMapper->method('find')->willReturn($this->clientSchema);
 
 		$calculator = new ArchiveActionDateCalculator($this->objectMapper, $logger);
