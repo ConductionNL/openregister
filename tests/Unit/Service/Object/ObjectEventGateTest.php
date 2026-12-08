@@ -58,6 +58,13 @@ class ObjectEventGateTest extends TestCase {
 
 	private ObjectEventGate $gate;
 
+	/**
+	 * The soft flag of each delete event dispatched, in order.
+	 *
+	 * @var array<int, bool>
+	 */
+	private array $softFlags = [];
+
 	protected function setUp(): void {
 		// A webhook-like listener on the object events, and a cache-like listener that is also on the draft events.
 		$registered = [
@@ -72,6 +79,10 @@ class ObjectEventGateTest extends TestCase {
 		$events = $this->createMock(IEventDispatcher::class);
 		$events->method('dispatchTyped')->willReturnCallback(
 			function (Event $event) use ($registered): void {
+				if ($event instanceof ObjectDeletedEvent) {
+					$this->softFlags[] = $event->isSoft();
+				}
+
 				foreach (($registered[get_class($event)] ?? []) as $listener) {
 					$this->received[] = $listener . ': ' . substr((string)strrchr(get_class($event), '\\'), 1);
 				}
@@ -193,4 +204,29 @@ class ObjectEventGateTest extends TestCase {
 		$this->assertFalse($this->gate->leavesDraft(new: $this->object(status: 'active'), old: null));
 		$this->assertSame([], $this->received);
 	}//end testTheGateSaysWhatACreationIsBeforeAWrite()
+
+	/**
+	 * A delete says whether it was soft; a draft's delete too, and the default is permanent.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/a-delete-is-announced-and-can-notify/specs/object-events/spec.md
+	 */
+	public function testADeleteSaysWhetherItWasSoft(): void {
+		$this->gate->softDeleted(object: $this->object(status: 'active'));
+		$this->gate->softDeleted(object: $this->object(status: 'draft'));
+		$this->gate->deleted(object: $this->object(status: 'active'));
+
+		$this->assertSame(
+			expected: [
+				'side effect: ObjectDeletedEvent',
+				'bookkeeping: ObjectDeletedEvent',
+				'bookkeeping: DraftDeletedEvent',
+				'side effect: ObjectDeletedEvent',
+				'bookkeeping: ObjectDeletedEvent',
+			],
+			actual: $this->received
+		);
+		$this->assertSame(expected: [true, true, false], actual: $this->softFlags);
+	}//end testADeleteSaysWhetherItWasSoft()
 }//end class

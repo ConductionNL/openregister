@@ -45,6 +45,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\PropertyAccessInterface;
 use OCA\OpenRegister\Db\Schema\PropertyAuthorization;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\AdministratorCheck;
@@ -69,7 +70,7 @@ use Psr\Log\LoggerInterface;
  *
  * @SuppressWarnings(PHPMD.BooleanArgumentFlag)
  */
-class PropertyRbacHandler implements PropertyRbacHandlerInterface {
+class PropertyRbacHandler implements PropertyRbacHandlerInterface, PropertyAccessInterface {
 
 	/**
 	 * Walks one declared write-only dot-path through a body.

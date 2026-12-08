@@ -100,6 +100,13 @@ class DoriathCredentialStore implements CredentialStore, DoriathCredentialKeys {
 	private const CREDENTIAL_APP = 'keepiq';
 
 	/**
+	 * The scope whose vault rows sit under the system identity, not a user.
+	 *
+	 * @var string
+	 */
+	private const SCOPE_ORGANISATION = 'organisation';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param NextcloudVaultCredentialStore $vaultStore Composed vault leaf (lazy-migration fallback).
@@ -291,10 +298,12 @@ class DoriathCredentialStore implements CredentialStore, DoriathCredentialKeys {
 	/**
 	 * Lazily migrate a legacy per-user vault secret into Doriath (design D-A).
 	 *
-	 * Session-only: the vault is scoped to the session user, so without a user
-	 * session this returns null (sessionless reads of un-migrated secrets fail
-	 * closed). The vault row is deleted ONLY after a successful re-put, so a
-	 * failed migration leaves the secret retrievable on the next attempt.
+	 * A personal secret sits in the session user's vault, so without a user
+	 * session it is not migrated and the read fails closed. An organisation
+	 * secret sits under the reserved system identity, which needs no session,
+	 * so a background job migrates it like a session read would (#4010). The
+	 * vault row is deleted ONLY after a successful re-put, so a failed
+	 * migration leaves the secret retrievable on the next attempt.
 	 *
 	 * @param string $uuid The owning `credential` object's UUID.
 	 * @param string $scope The credential scope (`personal`|`organisation`); selects the vault owner.
@@ -304,7 +313,7 @@ class DoriathCredentialStore implements CredentialStore, DoriathCredentialKeys {
 	 * @spec openspec/specs/credential-broker/spec.md
 	 */
 	private function migrateFromVault(string $uuid, string $scope = 'personal'): ?string {
-		if ($this->userSession->getUser() === null) {
+		if ($scope !== self::SCOPE_ORGANISATION && $this->userSession->getUser() === null) {
 			return null;
 		}
 

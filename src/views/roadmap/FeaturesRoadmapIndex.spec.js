@@ -51,6 +51,7 @@ describe('FeaturesRoadmapIndex', () => {
 	it('falls back to the openregister repo, no features and enabled', () => {
 		const view = mount(FeaturesRoadmapIndex).findComponent({ name: 'CnFeaturesAndRoadmapView' })
 		expect(view.vm.$attrs.repo).toBe('ConductionNL/openregister')
+		// The server provides the manifest; without it the tab shows its empty state (spec).
 		expect(view.vm.$attrs.features).toEqual([])
 		expect(view.vm.$attrs.disabled).toBe(false)
 		expect(loadState).toHaveBeenCalledWith('openregister', 'features_roadmap_repo', 'ConductionNL/openregister')

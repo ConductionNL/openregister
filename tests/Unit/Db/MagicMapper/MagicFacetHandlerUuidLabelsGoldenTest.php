@@ -3,10 +3,10 @@
 /**
  * Golden test for MagicFacetHandler::batchResolveUuidLabels().
  *
- * Runs sequences of label lookups against one handler, so the in-memory field
- * cache, the distributed cache and the object name cache are exercised in
- * every order, and records the labels, the cache traffic, the statistics and
- * the log lines. Re-record with UPDATE_GOLDEN=1.
+ * Runs sequences of label lookups against one handler, so the in-request field
+ * cache and the object name cache are exercised in every order, and records the
+ * labels, the cache traffic, the statistics and the log lines. There is no
+ * distributed label layer any more (#4705). Re-record with UPDATE_GOLDEN=1.
  *
  * @category  Test
  * @package   OCA\OpenRegister\Tests\Unit\Db\MagicMapper
@@ -29,7 +29,6 @@ use OCA\OpenRegister\Db\MagicMapper\MagicFacetHandler;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\ObjectNameCacheInterface;
-use OCP\ICache;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
@@ -60,22 +59,15 @@ class MagicFacetHandlerUuidLabelsGoldenTest extends TestCase {
 			[[], 'f'],
 		];
 		return [
-			'object names only' => ['none', true, $calls],
-			'distributed empty' => ['empty', true, $calls],
-			'distributed full' => ['full', true, $calls],
-			'distributed partial' => ['partial', true, $calls],
-			'distributed not an array' => ['scalar', true, $calls],
-			'distributed get throws' => ['get-throws', true, $calls],
-			'distributed set throws' => ['set-throws', true, $calls],
-			'no object name cache' => ['empty', false, $calls],
-			'nothing at all' => ['none', false, $calls],
+			'object names only' => [true, $calls],
+			'no object name cache' => [false, $calls],
 		];
 	}//end scenarios()
 
 	public function testUuidLabelsMatchGolden(): void {
 		$actual = [];
-		foreach (self::scenarios() as $name => [$dist, $names, $calls]) {
-			$handler = $this->makeHandler(dist: $dist, names: $names);
+		foreach (self::scenarios() as $name => [$names, $calls]) {
+			$handler = $this->makeHandler(names: $names);
 			$method = new ReflectionMethod(MagicFacetHandler::class, 'batchResolveUuidLabels');
 			$method->setAccessible(true);
 			$schema = new Schema();
@@ -95,7 +87,6 @@ class MagicFacetHandlerUuidLabelsGoldenTest extends TestCase {
 
 			$steps[] = [
 				'fieldLabelCache' => $this->property(handler: $handler, name: 'fieldLabelCache'),
-				'warmedFields' => $this->property(handler: $handler, name: 'warmedFields'),
 			];
 			$actual[$name] = $steps;
 		}
@@ -120,40 +111,13 @@ class MagicFacetHandlerUuidLabelsGoldenTest extends TestCase {
 		return $property->getValue($handler);
 	}//end property()
 
-	private function makeHandler(string $dist, bool $names): MagicFacetHandler {
+	private function makeHandler(bool $names): MagicFacetHandler {
 		$logger = $this->createMock(LoggerInterface::class);
 		foreach (['warning', 'debug', 'info', 'error'] as $level) {
 			$logger->method($level)->willReturnCallback(
 				function (string $message, array $context = []) use ($level): void {
 					unset($context['file'], $context['line'], $context['time_ms']);
 					$this->events[] = ['log' => $level, 'message' => $message, 'context' => $context];
-				}
-			);
-		}
-
-		$cache = null;
-		if ($dist !== 'none') {
-			$cache = $this->createMock(ICache::class);
-			$cache->method('get')->willReturnCallback(
-				function (string $key) use ($dist): mixed {
-					$this->events[] = ['distGet' => $key];
-					return match ($dist) {
-						'full' => self::NAMES,
-						'partial' => ['u1' => 'Cached one'],
-						'scalar' => 'labels',
-						'get-throws' => throw new \Exception('cache down'),
-						default => null,
-					};
-				}
-			);
-			$cache->method('set')->willReturnCallback(
-				function (string $key, mixed $value, int $ttl) use ($dist): bool {
-					$this->events[] = ['distSet' => [$key, $value, $ttl]];
-					if ($dist === 'set-throws') {
-						throw new \Exception('cache full');
-					}
-
-					return true;
 				}
 			);
 		}
@@ -173,7 +137,6 @@ class MagicFacetHandlerUuidLabelsGoldenTest extends TestCase {
 		$handler = $reflection->newInstanceWithoutConstructor();
 		$values = [
 			'logger' => $logger,
-			'distLabelCache' => $cache,
 			'cacheHandler' => $objectNames,
 			'container' => null,
 			'lazyResolved' => true,

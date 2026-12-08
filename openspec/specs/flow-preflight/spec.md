@@ -224,3 +224,21 @@ when the body does not describe a flow graph at all. It SHALL use the same
 - **THEN** the response is 400
 
 @e2e exclude read-only backend endpoint — covered by FlowControllerTest
+
+### Requirement: A condition written on an edge is reported, because no router reads it (REQ-PF-005)
+
+The token router SHALL choose a branch only from the conditions on a node's
+`exits[]`, which an edge references by `fromExit`. The preflight SHALL report
+every edge that carries a non-empty `condition` of its own as a WARNING (reason
+`edge-condition-unread`) naming the edge and its source node, and SHALL log it
+when the flow runs. It SHALL NOT block the save: a BPMN import carries
+sequence-flow conditions on its edges.
+
+#### Scenario: An edge-level condition is warned about
+
+- **GIVEN** a flow with an edge `e2` from node `check` carrying `condition`
+- **WHEN** the flow is preflighted
+- **THEN** the report has no blocking finding for it
+- **AND** its warnings include `edge-condition-unread` for step `e2`, naming node `check`
+
+@e2e exclude backend preflight finding — covered by FlowEdgeConditionsTest

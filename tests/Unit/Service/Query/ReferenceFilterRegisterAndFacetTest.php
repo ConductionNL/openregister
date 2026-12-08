@@ -31,6 +31,7 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
+use OCA\OpenRegister\Exception\RelatedRowFilterNotSupportedException;
 use OCA\OpenRegister\Service\Query\PropertyReadGuard;
 use OCA\OpenRegister\Service\Query\RelatedRowAccess;
 use OCA\OpenRegister\Service\Query\RelatedRowFilterTarget;
@@ -240,6 +241,12 @@ class ReferenceFilterRegisterAndFacetTest extends TestCase {
 		$qb->method('innerJoin')->willReturnCallback(
 			static function (string $from, string $join, string $alias, mixed $condition) use (&$log, $qb): IQueryBuilder {
 				$log[] = 'innerJoin ' . $from . ' ' . $join . ' ' . $alias . ' ON ' . $condition;
+				return $qb;
+			}
+		);
+		$qb->method('leftJoin')->willReturnCallback(
+			static function (string $from, string $join, string $alias, mixed $condition) use (&$log, $qb): IQueryBuilder {
+				$log[] = 'leftJoin ' . $from . ' ' . $join . ' ' . $alias . ' ON ' . $condition;
 				return $qb;
 			}
 		);
@@ -496,4 +503,85 @@ class ReferenceFilterRegisterAndFacetTest extends TestCase {
 			$this->assertSame([], array_values(array_filter($log, static fn (string $line): bool => str_starts_with($line, 'innerJoin'))));
 		}
 	}//end testAFacetRefusesWhatTheFilterRefuses()
+
+	/**
+	 * An order on a referenced field LEFT JOINs the referenced row under its own access predicate (#3676).
+	 *
+	 * An object whose reference is empty or unreadable stays in the list: the
+	 * join is a LEFT JOIN, and the access predicate sits in its ON clause.
+	 *
+	 * @return void
+	 */
+	public function testAnOrderLeftJoinsTheReferencedRowUnderItsOwnAccessPredicate(): void {
+		$log = [];
+		$expression = $this->loggingApplier(log: $log, bySlug: ['person' => [$this->person()]], tables: [], byId: $this->person())->joinReferenceForOrder(
+			target: $this->target(log: $log),
+			schema: $this->request(),
+			property: 'aanvrager',
+			field: 'naam',
+			alias: 'ro1'
+		);
+
+		$this->assertSame('ro1.`naam`', $expression);
+		$this->assertSame(
+			'leftJoin t openregister_table_1_12 ro1 ON ro1._uuid = t.`aanvrager` AND ro1._deleted IS NULL AND '
+			. "((ro1._owner = 'alice') AND ro1._organisation IN (:ro1_org0))",
+			end($log)
+		);
+		$this->assertSame([], array_values(array_filter($log, static fn (string $line): bool => str_starts_with($line, 'innerJoin') || str_starts_with($line, 'andWhere'))));
+	}//end testAnOrderLeftJoinsTheReferencedRowUnderItsOwnAccessPredicate()
+
+	/**
+	 * A referenced schema without a table yet orders every object as empty and never narrows the list.
+	 *
+	 * @return void
+	 */
+	public function testAnOrderOnAReferencedSchemaWithoutATableNarrowsNothing(): void {
+		$log = [];
+		$expression = $this->loggingApplier(log: $log, bySlug: ['person' => [$this->person()]], tables: [12 => false], byId: $this->person())->joinReferenceForOrder(
+			target: $this->target(log: $log),
+			schema: $this->request(),
+			property: 'aanvrager',
+			field: 'naam',
+			alias: 'ro1'
+		);
+
+		$this->assertSame('NULL', $expression);
+		$this->assertSame([], array_values(array_filter($log, static fn (string $line): bool => str_contains($line, 'Join') || str_starts_with($line, 'andWhere') || str_contains($line, '1 = 0'))));
+	}//end testAnOrderOnAReferencedSchemaWithoutATableNarrowsNothing()
+
+	/**
+	 * An order it cannot follow is refused naming the order key, never skipped (#3676).
+	 *
+	 * @return void
+	 */
+	public function testAnOrderItCannotFollowIsRefusedNamingTheKey(): void {
+		foreach (
+			[
+				[$this->request(), true, 'aanvrager', 'woonplaatz', "the referenced schema has no field 'woonplaatz'"],
+				[$this->request(), true, 'titel', 'woonplaats', "the property 'titel' is not a reference"],
+				[$this->request(), true, 'aanvrager', 'adres.plaats', 'reaches through more than one reference'],
+				[$this->requestWithRegister(register: 1, list: true), true, 'aanvrager', 'naam', "'aanvrager' holds a list of references"],
+				[$this->request(), false, 'aanvrager', 'naam', 'cannot be ordered on.'],
+			] as [$schema, $readable, $property, $field, $fragment]
+		) {
+			$log = [];
+			try {
+				$this->loggingApplier(log: $log, bySlug: ['person' => [$this->person()]], tables: [], readable: $readable, byId: $this->person())->joinReferenceForOrder(
+					target: $this->target(log: $log),
+					schema: $schema,
+					property: $property,
+					field: $field,
+					alias: 'ro1'
+				);
+				$this->fail('An order on ' . $property . '.' . $field . ' was joined.');
+			} catch (RelatedRowFilterNotSupportedException $e) {
+				$this->assertStringContainsString($fragment, $e->getMessage());
+				$this->assertStringStartsWith('_order[' . $property . '.' . $field . '] cannot be ordered on', $e->getMessage());
+				$this->assertStringNotContainsString('_facets', $e->getMessage());
+			}
+
+			$this->assertSame([], array_values(array_filter($log, static fn (string $line): bool => str_contains($line, 'Join'))));
+		}
+	}//end testAnOrderItCannotFollowIsRefusedNamingTheKey()
 }//end class

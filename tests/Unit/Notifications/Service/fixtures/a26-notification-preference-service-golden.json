@@ -260,10 +260,10 @@
         "result": {
             "enabled": false,
             "channels": [
-                "email"
+                "web-push"
             ],
             "source": "group-default",
-            "scope": "global",
+            "scope": "register:1",
             "layers": [
                 {
                     "layer": "schema-default",
@@ -275,11 +275,11 @@
                 },
                 {
                     "layer": "group-default",
-                    "group": "ops",
-                    "scope": "global",
+                    "group": "staff",
+                    "scope": "register:1",
                     "enabled": false,
                     "channels": [
-                        "email"
+                        "web-push"
                     ]
                 }
             ]
@@ -288,7 +288,7 @@
             "user bob",
             "groups of bob",
             "read app/notif_grp_pref/ops/register:1/case/assigned = ",
-            "read app/notif_grp_pref/ops/global/case/assigned = {\"enabled\":false}",
+            "read app/notif_grp_pref/staff/register:1/case/assigned = {\"enabled\":false,\"channels\":[\"web-push\",\"fax\"]}",
             "read user/bob/notif_pref_s/register:1/case/assigned = ",
             "read user/bob/notification_pref/case/assigned = "
         ]
