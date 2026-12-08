@@ -11,3 +11,4 @@
 - 2026-12-08T19:23:54Z PR nextcloud-vue#3376 (batch 6 rest: #5354 #5374 #5364 #5352; supersedes #3291). MERGE PLEASE queued. [skip ci]
 - 2026-12-08T19:37:01Z PR nextcloud-vue#3377 + dossiq#9204 (Refs #5321: case type filter drives x-index columns and field filters without the folder pane). MERGE PLEASE queued. Left on #5321: enum option labels need a propertyDefinition schema field. Next: #6402 under lease dq-decisions-6402. [skip ci]
 - 2026-12-08T19:47:17Z PR nextcloud-vue#3378 (stacked on #3377) + dossiq#9205 (stacked on #9204): Fixes #6402, In the list editable. MERGE PLEASE queued. Lease dq-decisions-6402 RELEASED. [skip ci]
+- 2026-12-08T19:52:06Z PR dossiq#9206 (Refs #3189: publicRestrictionType on the case type forms). MERGE PLEASE queued. Lease dq-issues-20 RELEASED. [skip ci]
