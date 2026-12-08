@@ -1386,11 +1386,6 @@
 			"eager": false,
 			"service": true
 		},
-		"OCA\\OpenRegister\\Service\\File\\Pdf\\Fallback\\PdfOdtFallbackOrchestrator": {
-			"class": "OCA\\OpenRegister\\Files\\Service\\File\\Pdf\\Fallback\\PdfOdtFallbackOrchestrator",
-			"eager": false,
-			"service": true
-		},
 		"OCA\\OpenRegister\\Service\\File\\Pdf\\PdfMetadataSanitizer": {
 			"class": "OCA\\OpenRegister\\Files\\Service\\File\\Pdf\\PdfMetadataSanitizer",
 			"eager": false,

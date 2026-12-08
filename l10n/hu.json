@@ -1152,6 +1152,8 @@
         "Keyword GIN index": "Kulcsszavas GIN-index",
         "Kill switch — stop all flow execution now": "Vészleállító — minden folyamatvégrehajtás azonnali leállítása",
         "KvK company register": "KvK cégjegyzék",
+        "BRP Person Register (HaalCentraal)": "BRP személyregiszter (HaalCentraal)",
+        "Outbound messaging (SMS / WhatsApp)": "Kimenő üzenetek (SMS / WhatsApp)",
         "LLM Configuration": "LLM-konfiguráció",
         "LLM actions menu": "LLM-műveletek menüje",
         "LLM configuration saved successfully": "Az LLM-konfiguráció sikeresen mentve",

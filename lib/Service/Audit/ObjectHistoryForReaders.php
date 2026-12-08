@@ -261,6 +261,64 @@ class ObjectHistoryForReaders implements ObjectHistoryForReadersInterface {
 	}//end readerObject()
 
 	/**
+	 * Run the doelbinding guard for the register and schema a route names, for an administrator's read.
+	 *
+	 * @param string $register The register slug, uuid or id from the path.
+	 * @param string $schema   The schema slug, uuid or id from the path.
+	 *
+	 * @return void
+	 *
+	 * @throws PurposeRefusedException When the schema asks for a purpose and none usable was named.
+	 *
+	 * @spec openspec/specs/verwerkingsregister-api/spec.md
+	 */
+	public function enforcePurposeOnRoute(string $register, string $schema): void {
+		try {
+			$registerEntity = $this->services->registerMapper->find($register, _rbac: false, _multitenancy: false);
+		} catch (Throwable $e) {
+			return;
+		}
+
+		$schemaEntity = $this->schemaInRegister(register: $registerEntity, schema: $schema);
+		if ($schemaEntity === null) {
+			return;
+		}
+
+		$this->enforcePurpose(register: $registerEntity, schema: $schemaEntity);
+	}//end enforcePurposeOnRoute()
+
+	/**
+	 * The schema of the register that a path segment names by id, uuid or slug, or null.
+	 *
+	 * Looked up among the register's own schemas, so a slug another register also uses
+	 * never picks that register's schema.
+	 *
+	 * @param Register $register The register the route names.
+	 * @param string   $schema   The schema slug, uuid or id from the path.
+	 *
+	 * @return Schema|null The schema.
+	 */
+	private function schemaInRegister(Register $register, string $schema): ?Schema {
+		foreach ($register->getSchemas() as $schemaId) {
+			if (is_string($schemaId) === false && is_int($schemaId) === false) {
+				continue;
+			}
+
+			$candidate = $this->access->schemaById(schemaId: $schemaId);
+			if ($candidate === null) {
+				continue;
+			}
+
+			$names = [(string)$candidate->getId(), (string)$candidate->getUuid(), (string)$candidate->getSlug()];
+			if (in_array($schema, $names, true) === true) {
+				return $candidate;
+			}
+		}
+
+		return null;
+	}//end schemaInRegister()
+
+	/**
 	 * Run the doelbinding guard once per register and schema in this request.
 	 *
 	 * @param Register $register The object's register.
