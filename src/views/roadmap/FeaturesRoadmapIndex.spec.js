@@ -1,5 +1,6 @@
 /**
- * FeaturesRoadmapIndex: passes the initial-state repo, features and disabled flag to the roadmap view.
+ * FeaturesRoadmapIndex: passes the initial-state repo, features and disabled flag to the roadmap view,
+ * and the features built into the bundle when the server gives none (openregister#2412).
  *
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
@@ -48,10 +49,13 @@ function mockLibrary() {
 }
 
 describe('FeaturesRoadmapIndex', () => {
-	it('falls back to the openregister repo, no features and enabled', () => {
+	it('falls back to the openregister repo, the features built into the bundle and enabled', () => {
+		const bundled = require('../../../docs/features.json')
 		const view = mount(FeaturesRoadmapIndex).findComponent({ name: 'CnFeaturesAndRoadmapView' })
 		expect(view.vm.$attrs.repo).toBe('ConductionNL/openregister')
-		expect(view.vm.$attrs.features).toEqual([])
+		// openregister#2412: without a server copy the tab shows docs/features.json, never an empty state.
+		expect(bundled.length).toBeGreaterThan(0)
+		expect(view.vm.$attrs.features).toEqual(bundled)
 		expect(view.vm.$attrs.disabled).toBe(false)
 		expect(loadState).toHaveBeenCalledWith('openregister', 'features_roadmap_repo', 'ConductionNL/openregister')
 	})
