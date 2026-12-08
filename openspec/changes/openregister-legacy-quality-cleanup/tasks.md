@@ -352,6 +352,10 @@ Work the categories in roughly volume-descending order so the baseline shrinks v
       Then (or-builder-1, 8 Dec) 119 -> 118: the hierarchy parent reader moved from HierarchyGrantExpander::parentPropertyOf
       into the already-listed stateless AccessDeclarationValidators::hierarchyParentOf (which used to call back into the
       service); parentPropertyOf delegates. HierarchyParentPropertyOfTest pins that both name the same parent.
+      Then (or-builder-1, 8 Dec) 118 -> 114: ReferenceFacetConfig::refuseAcrossSchemas, NamedConditionCheck::conditionNodes
+      and PdfReachableSerialiser::trailerOf are instance methods (none of the three classes has a constructor or state; the
+      callers build one with `new`, as MagicFacetHandler already did for entries()); SearchProviderIdentity listed as a
+      readonly VO (scalar ctor, pure ::pairKey).
 - [ ] 3.3 After each category: confirm violation count drops. No `phpmd.baseline.xml` exists — violations are live. Once count reaches 0: fix the `|| echo 'PHPMD not installed, skipping...'` fallback in `composer.json` phpmd script so failures actually fail CI. **Gated on 3.2 reaching zero.** Removing the `|| echo` fallback today would flip CI red on the 52 outstanding violations (per task 3.1 baseline). Tracked alongside 3.2.
       Open (or-02, 5 Dec): a multi-PR burn-down over the whole codebase, longer than one lane run; left for the debt lanes.
 
