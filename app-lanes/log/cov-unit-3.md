@@ -5,3 +5,4 @@
 - 2026-12-08T06:19:44Z MERGED decidiq#2841 (b5: 24 classes to 100%, 346/435 batch lines, 11 OR declaration stubs; full suite OK 5864 tests; branch alone 93.84%)
 - 2026-12-08T06:21:11Z MERGED decidiq#2842 (b1: 43/51 classes to 100%, 404/435 lines) #2843 (b4: 54/61 classes to 100%, 419/435 lines; CaseSystemExchangeTest conflict with b5 resolved keeping both); full suite OK 6132 tests
 - 2026-12-08T06:24:10Z MERGED decidiq#2844 (b3: 10 classes to 100%, 25 batch classes fully covered bar unreachable; full suite OK 6262 tests)
+- 2026-12-08T06:25:41Z MERGED decidiq#2845 (b6: 9 classes to 100%, 43 batch classes fully covered bar 2 unreachable; full suite OK 6371 tests)
