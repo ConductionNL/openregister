@@ -49,7 +49,8 @@ class UniqueConstraintEvaluatorTest extends TestCase {
 					['name' => 'een-bezwaar', 'properties' => ['besluit', 'indiener'], 'action' => 'refuse'],
 					['name' => 'dubbel-adres', 'properties' => ['email'], 'action' => 'report'],
 				],
-			]
+			],
+			includeLegacy: false
 		);
 
 		$this->assertCount(2, $constraints);
@@ -73,7 +74,8 @@ class UniqueConstraintEvaluatorTest extends TestCase {
 					['name' => 'rare-actie', 'properties' => ['email'], 'action' => 'shout'],
 					['properties' => ['bsn']],
 				],
-			]
+			],
+			includeLegacy: false
 		);
 
 		$this->assertCount(1, $constraints);
@@ -90,7 +92,7 @@ class UniqueConstraintEvaluatorTest extends TestCase {
 	public function testThePreExistingUniqueKeyIsOptIn(): void {
 		$configuration = ['unique' => ['bsn']];
 
-		$this->assertSame([], $this->evaluator->constraints(configuration: $configuration));
+		$this->assertSame([], $this->evaluator->constraints(configuration: $configuration, includeLegacy: false));
 		$this->assertCount(
 			1,
 			$this->evaluator->constraints(configuration: $configuration, includeLegacy: true)

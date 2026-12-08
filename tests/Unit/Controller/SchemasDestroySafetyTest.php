@@ -653,4 +653,25 @@ class SchemasDestroySafetyTest extends TestCase {
 		$this->assertSame(403, $this->controller->destroy(42)->getStatus());
 
 	}//end testForceByAManagerWhoIsNoAdministratorIsRefusedWith403()
+
+	/**
+	 * Someone outside the schema's manage rule may not delete it, even without objects or flags.
+	 */
+	public function testAPlainDeleteByANonManagerIsRefusedWith403(): void {
+		$schema = $this->makeSchema(42, 'cow');
+		$schema->setAuthorization(['manage' => ['planners']]);
+		$this->schemaMapper->method('find')->willReturn($schema);
+		$this->objectMapper->method('getStatistics')->willReturn(['total' => 0]);
+		$this->isAdmin = false;
+		$this->userGroups = ['visitors'];
+		$this->stubFlags();
+
+		$this->schemaMapper->expects($this->never())->method('delete');
+
+		$response = $this->controller->destroy(42);
+
+		$this->assertSame(403, $response->getStatus());
+		$this->assertSame(['error' => 'User does not have permission to manage this schema'], $response->getData());
+
+	}//end testAPlainDeleteByANonManagerIsRefusedWith403()
 }//end class

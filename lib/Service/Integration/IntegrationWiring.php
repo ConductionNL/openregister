@@ -24,7 +24,6 @@ use OCA\OpenRegister\Kernel\Contracts\RequestMetricsInterface;
 use OCA\OpenRegister\Service\Observability\RequestMetricsRecorder;
 use OCA\OpenRegister\Contract\EmailLinkReaderInterface;
 use OCA\OpenRegister\Contract\ReplyThreadResolutionInterface;
-use OCA\OpenRegister\Contract\ActingAgentContextInterface;
 use OCA\OpenRegister\Contract\ToolInvocationRecorderInterface;
 use OCA\OpenRegister\Controller\IntegrationControllersRegistrar;
 use OCA\OpenRegister\Db\Integration\IntegrationIdIndexInterface;
@@ -41,7 +40,6 @@ use OCA\OpenRegister\Listener\SourceFetcherRegistrationListener;
 use OCA\OpenRegister\Listener\WebhookRequestInterceptionListener;
 use OCA\OpenRegister\Service\CalendarEvent\CalendarLinkListenerRegistrar;
 use OCA\OpenRegister\Mcp\BuiltIn\ToolInvocationRecorder;
-use OCA\OpenRegister\Service\Audit\ActingAgentContext;
 use OCA\OpenRegister\Service\Consumer\AccountConsumerLookup;
 use OCA\OpenRegister\Service\DeepLinkRegistryService;
 use OCA\OpenRegister\Service\Connection\ConnectionReporter;
@@ -123,7 +121,6 @@ final class IntegrationWiring {
 	public const BINDINGS = [
 		\OCA\OpenRegister\Kernel\Contracts\IntegrationPromotionRowsInterface::class => PromotionIntegrationRows::class,
 		AccountConsumerInterface::class => AccountConsumerLookup::class,
-		ActingAgentContextInterface::class => ActingAgentContext::class,
 		AppDeepLinksInterface::class => DeepLinkRegistryService::class,
 		CloudEventFormatterInterface::class => CloudEventFormatter::class,
 		ConnectionStatusReporterInterface::class => ConnectionReporter::class,

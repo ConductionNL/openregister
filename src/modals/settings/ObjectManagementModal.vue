@@ -54,7 +54,7 @@
 
 			<!-- Vectorization Settings -->
 			<div class="config-section">
-				<h3>{{ t('openregister', '🔢 Vectorization Settings') }}</h3>
+				<h3>{{ t('openregister', '🔢 Vectorization settings') }}</h3>
 
 				<VectorizationSwitchField
 					v-model="config.vectorizationEnabled"
@@ -95,7 +95,7 @@
 			<!-- View-Specific Settings (Cost Optimization) -->
 			<div v-if="config.vectorizationEnabled" class="config-section">
 				<h3>
-					{{ t('openregister', '💰 View Selection (Cost Optimization)') }}
+					{{ t('openregister', '💰 View selection (cost optimization)') }}
 				</h3>
 				<p class="section-description">
 					{{
@@ -175,7 +175,7 @@
 
 			<!-- Object Serialization Settings -->
 			<div v-if="config.vectorizationEnabled" class="config-section">
-				<h3>{{ t('openregister', '📄 Object Serialization') }}</h3>
+				<h3>{{ t('openregister', '📄 Object serialization') }}</h3>
 				<p class="section-description">
 					{{
 						t(
@@ -286,6 +286,7 @@
 <script>
 import { CnDialog } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
+import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import { NcButton, NcCheckboxRadioSwitch } from '@nextcloud/vue'
 import AlertCircle from 'vue-material-design-icons/AlertCircle.vue'
@@ -403,8 +404,8 @@ export default {
 				const data = response.data
 
 				this.embeddingProviderName =
-					data.embeddingProvider || 'Not configured'
-				this.embeddingModelName = data.embeddingModel || 'Not configured'
+					data.embeddingProvider || t('openregister', 'Not configured')
+				this.embeddingModelName = data.embeddingModel || t('openregister', 'Not configured')
 				this.vectorDimensions = data.vectorDimensions || 'N/A'
 			} catch (error) {
 				console.error('Failed to load embedding provider info:', error)

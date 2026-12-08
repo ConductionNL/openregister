@@ -77,7 +77,7 @@ import {
 							<NcButton
 								variant="tertiary"
 								:aria-label="
-									t('openregister', 'Go to linked Schema')
+									t('openregister', 'Go to linked schema')
 								"
 								@click="goToSchema">
 								<template #icon>
@@ -99,7 +99,7 @@ import {
 							<NcButton
 								variant="tertiary"
 								:aria-label="
-									t('openregister', 'Go to linked Register')
+									t('openregister', 'Go to linked register')
 								"
 								@click="goToRegister">
 								<template #icon>

@@ -62,6 +62,7 @@ use ZipArchive;
  * @uses \OCA\OpenRegister\Service\Anonymisation\RedactionIrreversibilityVerifier
  * @uses \OCA\OpenRegister\Service\Anonymisation\RedactionOutputMode
  * @uses \OCA\OpenRegister\Service\Anonymisation\RedactionVerdictStore
+ * @uses \OCA\OpenRegister\Files\Service\File\Sanitizer\MetadataMask
  */
 class DocumentProcessingHandlerOfficeContainerTest extends TestCase {
 

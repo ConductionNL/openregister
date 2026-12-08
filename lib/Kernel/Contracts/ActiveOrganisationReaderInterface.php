@@ -40,4 +40,16 @@ interface ActiveOrganisationReaderInterface {
 	 * @spec openspec/specs/data-import-export/spec.md#requirement-export-keys-are-kept-in-the-credential-broker
 	 */
 	public function activeOrganisationUuid(): ?string;
+
+	/**
+	 * The UUIDs of every organisation the signed-in user is a member of.
+	 *
+	 * Wider than the active organisation (a user may belong to several) and
+	 * never wider than the user's own memberships.
+	 *
+	 * @return list<string> The UUIDs, empty when there is no user.
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-the-effective-preference-merges-schema-group-and-user-and-names-the-layer-req-nrg-002
+	 */
+	public function memberOrganisationUuids(): array;
 }//end interface

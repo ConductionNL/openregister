@@ -44,6 +44,7 @@ use ZipArchive;
  * @uses   \OCA\OpenRegister\Files\Service\File\Sanitizer\OfficePartSurgery
  * @uses   \OCA\OpenRegister\Files\Service\File\Sanitizer\RelsPrune
  * @uses   \OCA\OpenRegister\Exception\SanitizationException
+ * @uses \OCA\OpenRegister\Files\Service\File\Sanitizer\MetadataMask
  */
 final class OfficeSanitizerGoldenTest extends TestCase {
 

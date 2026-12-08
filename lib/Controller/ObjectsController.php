@@ -3652,7 +3652,9 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 
 			return $this->renderedShow(shown: new ShownEntity(show: $show, entity: $objectEntity, extend: $read->extend), read: $read);
 		} catch (DoesNotExistException $exception) {
-			return ($this->movedShow(show: $show, read: $read) ?? new JSONResponse(data: ['error' => 'Not Found'], statusCode: 404));
+			// A soft-deleted object surfaces here too: the refusal names the trash
+			// and its window rather than a bare "Not Found".
+			return ($this->movedShow(show: $show, read: $read) ?? $this->absentObject(show: $show, read: $read));
 		} catch (NotAuthorizedException $exception) {
 			return new JSONResponse(data: ['error' => 'Not Found'], statusCode: 404);
 		} catch (MultipleObjectsReturnedException $exception) {

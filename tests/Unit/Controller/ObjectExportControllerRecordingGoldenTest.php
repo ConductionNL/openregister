@@ -95,7 +95,7 @@ class ObjectExportControllerRecordingGoldenTest extends TestCase {
 
 	private function controller(?ExportRefusedException $refusal): ObjectExportController {
 		$rights = $this->createMock(ExportRightService::class);
-		$rights->method('refusalFor')->willReturn($refusal);
+		$rights->method('refusalForFilteredList')->willReturn($refusal);
 
 		$audit = $this->createMock(ExportAuditRecorderInterface::class);
 		$audit->method('recordCompleted')->willReturnCallback(

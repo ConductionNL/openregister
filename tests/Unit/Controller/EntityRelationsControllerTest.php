@@ -286,13 +286,34 @@ class EntityRelationsControllerTest extends TestCase {
 	}//end testAFileOfNoObjectIsStillRefused()
 
 	/**
+	 * A file whose owning object cannot be looked up is refused, and the failure is logged.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/entity-relation-grondslagen/spec.md
+	 */
+	public function testAFileWhoseOwnerCannotBeLookedUpIsRefused(): void {
+		$relation = new EntityRelation();
+		$relation->setFileId(7);
+		$this->userSession->method('getUser')->willReturn($this->user);
+		$this->mapper->method('find')->willReturn($relation);
+		$this->mapper->expects($this->never())->method('updateDecisionMetadata');
+		$this->permissionHandler->expects($this->never())->method('hasPermission');
+		$this->logger->expects($this->atLeastOnce())->method('warning');
+
+		$response = $this->controllerOverAnObjectsFile(object: null, lookupFails: true)->update(42);
+
+		$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
+	}//end testAFileWhoseOwnerCannotBeLookedUpIsRefused()
+
+	/**
 	 * A controller whose reviewer has no copy of file 7, which sits in the openregister home and belongs to `$object`.
 	 *
 	 * @param \OCA\OpenRegister\Db\ObjectEntity|null $object The owning object, or null for none.
 	 *
 	 * @return EntityRelationsController
 	 */
-	private function controllerOverAnObjectsFile(?\OCA\OpenRegister\Db\ObjectEntity $object): EntityRelationsController {
+	private function controllerOverAnObjectsFile(?\OCA\OpenRegister\Db\ObjectEntity $object, bool $lookupFails=false): EntityRelationsController {
 		$own = $this->createMock(Folder::class);
 		$own->method('getById')->willReturn([]);
 		$managedFile = $this->createMock(File::class);
@@ -302,7 +323,11 @@ class EntityRelationsControllerTest extends TestCase {
 			static fn (string $uid): Folder => ($uid === 'openregister' ? $openRegisterHome : $own)
 		);
 		$lookup = $this->createMock(ManagedFileOwnerLookup::class);
-		$lookup->method('find')->with($managedFile)->willReturn($object);
+		if ($lookupFails === true) {
+			$lookup->method('find')->willThrowException(new \RuntimeException('owner table unreadable'));
+		} else {
+			$lookup->method('find')->with($managedFile)->willReturn($object);
+		}
 		$owners = new \OCA\OpenRegister\Service\Decision\ReviewPolicyFileOwners(rootFolder: $this->rootFolder, owners: $lookup);
 
 		return EntityRelationsControllerFactory::create(

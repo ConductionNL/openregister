@@ -29,6 +29,7 @@
 
 namespace OCA\OpenRegister\Service\Object;
 
+use OCA\OpenRegister\Db\Schema\PropertyAuthorization;
 use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Service\ObjectSource\SourcedTable;
 use OCA\OpenRegister\Service\ObjectSource\WritableObjectSourceProvider;
@@ -2576,7 +2577,7 @@ class SaveObject implements SaveObjectInterface {
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
 	private function guardPropertyAuthorization(ObjectSaveCall $call): void {
-		if ($call->flags->rbac === true && $call->schema->hasPropertyAuthorization() === true) {
+		if ($call->flags->rbac === true && (new PropertyAuthorization())->hasAny(properties: $call->schema->getProperties()) === true) {
 			$this->refuseUnauthorizedProperties(call: $call);
 		}
 	}//end guardPropertyAuthorization()
@@ -3611,7 +3612,7 @@ class SaveObject implements SaveObjectInterface {
 		$savedEntity = $this->storeCreatedFileProperties(call: $call, savedEntity: $savedEntity);
 		\OCA\OpenRegister\Service\WritePhaseProbe::mark('sv:FILEPROPS');
 
-		$this->auditCreation(call: $call, savedEntity: $savedEntity);
+		$this->auditCreation(call: $call, savedEntity: $savedEntity, writeAction: $mapperWriteAction);
 
 		// Bidirectional relations. Skipped in silent mode (cascaded sub-objects):
 		// the parent handles the relationship, and cascadeSingleObject already set
@@ -3725,6 +3726,8 @@ class SaveObject implements SaveObjectInterface {
 	 *
 	 * @param ObjectSaveCall $call        The save call.
 	 * @param ObjectEntity   $savedEntity The saved object.
+	 * @param string         $writeAction The mapper's verdict captured right after this row's insert,
+	 *                                    before file properties wrote other rows.
 	 *
 	 * @return void
 	 *
@@ -3732,13 +3735,13 @@ class SaveObject implements SaveObjectInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) WritePhaseProbe is a process-wide diagnostics probe, a no-op unless armed.
 	 */
-	private function auditCreation(ObjectSaveCall $call, ObjectEntity $savedEntity): void {
+	private function auditCreation(ObjectSaveCall $call, ObjectEntity $savedEntity, string $writeAction): void {
 		if ($this->writesAuditRow(silent: $call->flags->silent) === false) {
 			return;
 		}
 
 		$action = null;
-		if ($this->unifiedObjectMapper->getLastWriteAction() === 'update') {
+		if ($writeAction === 'update') {
 			$action = 'update';
 		}
 

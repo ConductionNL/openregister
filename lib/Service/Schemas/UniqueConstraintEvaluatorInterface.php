@@ -65,7 +65,7 @@ interface UniqueConstraintEvaluatorInterface {
 	 *
 	 * @return array<int,array{name:string,properties:array<int,string>,action:string}> The constraints.
 	 */
-	public function constraints(?array $configuration, bool $includeLegacy = false): array;
+	public function constraints(?array $configuration, bool $includeLegacy): array;
 
 	/**
 	 * The schema's identity: the declared `refuse` constraint that says `identity: true`.

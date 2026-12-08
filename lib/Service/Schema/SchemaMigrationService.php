@@ -160,8 +160,8 @@ class SchemaMigrationService implements SchemaMigrationServiceInterface, SchemaB
 	 * @spec openspec/specs/schema-migration/spec.md
 	 */
 	public function validatePlan(array $plan): array {
-		if (SchemaSlugRename::isSlugRename(plan: $plan) === true) {
-			return SchemaSlugRename::problems(plan: $plan);
+		if (SchemaSlugRenamePlan::isSlugRename(plan: $plan) === true) {
+			return SchemaSlugRenamePlan::problems(plan: $plan);
 		}
 
 		return $this->planner->validatePlan($plan);
@@ -178,7 +178,7 @@ class SchemaMigrationService implements SchemaMigrationServiceInterface, SchemaB
 	 * @spec openspec/specs/schema-migration/spec.md
 	 */
 	public function previewSample(MigrationRequest $request, int $sampleSize = self::DEFAULT_PREVIEW_SAMPLE): array {
-		if (SchemaSlugRename::isSlugRename(plan: $request->plan) === true) {
+		if (SchemaSlugRenamePlan::isSlugRename(plan: $request->plan) === true) {
 			// A slug rename changes no object: its preview is the one change it makes.
 			return [$this->slugRename->preview(request: $request)];
 		}
@@ -202,7 +202,7 @@ class SchemaMigrationService implements SchemaMigrationServiceInterface, SchemaB
 	 * @spec openspec/specs/schema-migration/spec.md
 	 */
 	public function startMigration(MigrationRequest $request, ?string $startedBy = null): SchemaRun {
-		if (SchemaSlugRename::isSlugRename(plan: $request->plan) === true) {
+		if (SchemaSlugRenamePlan::isSlugRename(plan: $request->plan) === true) {
 			return $this->slugRename->run(request: $request, startedBy: $startedBy);
 		}
 
@@ -274,7 +274,7 @@ class SchemaMigrationService implements SchemaMigrationServiceInterface, SchemaB
 	public function rollback(int $runId, ?string $startedBy = null): SchemaRun {
 		$run = $this->runMapper->find($runId);
 		$this->assertRollbackable(run: $run, runId: $runId);
-		if (SchemaSlugRename::isSlugRename(plan: ($run->getPlan() ?? [])) === true) {
+		if (SchemaSlugRenamePlan::isSlugRename(plan: ($run->getPlan() ?? [])) === true) {
 			return $this->rollBackSlugRename(run: $run);
 		}
 

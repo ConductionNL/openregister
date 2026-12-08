@@ -194,4 +194,27 @@ class FlowWebhookResponseRenderTest extends TestCase {
 			FlowWebhookResponse::failed(run: null)
 		);
 	}//end testFailedWithoutARun()
+	/**
+	 * A body template is evaluated over the first item, the item count, the run's context and every item's data.
+	 *
+	 * @return void
+	 */
+	public function testRenderABodyTemplate(): void {
+		$run = self::flowRun(FlowRun::STATUS_COMPLETED, [['id' => 'a', 'n' => 1], ['id' => 'b', 'n' => 2]]);
+		$run->setContext(['caseId' => 'Z-7']);
+
+		$rendered = FlowWebhookResponse::render(
+			response: [
+				'body' => [
+					'first' => ['var' => 'json.id'],
+					'count' => ['var' => 'itemCount'],
+					'case' => ['var' => 'context.caseId'],
+					'second' => ['var' => 'items.1.n'],
+				],
+			],
+			run: $run
+		);
+
+		$this->assertSame(['first' => 'a', 'count' => 2, 'case' => 'Z-7', 'second' => 2], $rendered['body']);
+	}//end testRenderABodyTemplate()
 }//end class

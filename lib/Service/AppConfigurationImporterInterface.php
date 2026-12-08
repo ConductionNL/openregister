@@ -57,6 +57,8 @@ interface AppConfigurationImporterInterface {
 	 * }
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-report-import-link/tasks.md#task-6
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) A published signature consumer apps pass by name; splitting it breaks them.
 	 */
 	public function importFromApp(string $appId, array $data, string $version, bool $force = false): array;
 
@@ -97,6 +99,8 @@ interface AppConfigurationImporterInterface {
 	 * }
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-report-import-link/tasks.md#task-6
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) A published signature consumer apps pass by name; splitting it breaks them.
 	 */
 	public function importFromFilePath(string $appId, string $filePath, string $version, bool $force = false): array;
 }//end interface

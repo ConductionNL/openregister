@@ -96,14 +96,31 @@ class MagicMapperTableReadyGoldenTest extends TestCase {
 	}//end mapper()
 
 	private function register(bool $magic): Register {
-		$register = $this->getMockBuilder(Register::class)->onlyMethods(['isMagicMappingEnabledForSchema'])->getMock();
-		$register->setId(3);
-		$register->method('isMagicMappingEnabledForSchema')->willReturnCallback(
-			function (int $schemaId, ?string $schemaSlug) use ($magic): bool {
-				$this->log[] = 'magic? ' . $schemaId . ' ' . $schemaSlug . ' ' . var_export($magic, true);
-				return $magic;
+		$answer = function (int $schemaId, ?string $schemaSlug) use ($magic): bool {
+			$this->log[] = 'magic? ' . $schemaId . ' ' . $schemaSlug . ' ' . var_export($magic, true);
+			return $magic;
+		};
+		$register = new class($answer) extends Register {
+			/**
+			 * @param \Closure(int, ?string): bool $magicAnswer Records the question and answers it.
+			 */
+			public function __construct(private readonly \Closure $magicAnswer) {
+				parent::__construct();
 			}
-		);
+
+			/**
+			 * Records the question and answers it.
+			 *
+			 * @param int $schemaId What the override reads.
+			 * @param ?string $schemaSlug What the override reads.
+			 *
+			 * @return bool
+			 */
+			public function isMagicMappingEnabledForSchema(int $schemaId, ?string $schemaSlug = null): bool {
+				return ($this->magicAnswer)($schemaId, $schemaSlug);
+			}
+		};
+		$register->setId(3);
 		return $register;
 	}//end register()
 

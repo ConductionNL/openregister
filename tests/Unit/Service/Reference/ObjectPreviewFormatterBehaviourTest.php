@@ -91,10 +91,24 @@ final class ObjectPreviewFormatterBehaviourTest extends TestCase {
 		);
 	}
 
-	private function object(array $data): ObjectEntity&MockObject {
-		$object = $this->createMock(ObjectEntity::class);
-		$object->method('jsonSerialize')->willReturn($data);
-		return $object;
+	private function object(array $data): ObjectEntity {
+		return new class($data) extends ObjectEntity {
+			/**
+			 * @param array<string, mixed> $serialized The serialized object.
+			 */
+			public function __construct(private readonly array $serialized) {
+				parent::__construct();
+			}
+
+			/**
+			 * The serialized form this double stands for.
+			 *
+			 * @return array
+			 */
+			public function jsonSerialize(): array {
+				return $this->serialized;
+			}
+		};
 	}
 
 	private function titled(string $class, ?string $title, ?string $icon = null): Schema|Register {

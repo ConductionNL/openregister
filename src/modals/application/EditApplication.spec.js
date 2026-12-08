@@ -41,7 +41,7 @@ jest.mock('../../components/shared/GroupSelect.vue', () => ({
 }))
 jest.mock('../../components/shared/CloseCancelButton.vue', () => ({
 	__esModule: true,
-	default: { name: 'CloseCancelButton', props: ['label'], emits: ['click'], template: '<button class="cancel" @click="$emit(\'click\')">{{ label }}</button>' },
+	default: { name: 'CloseCancelButton', props: ['label', 'success'], emits: ['click'], template: '<button class="cancel" @click="$emit(\'click\')">{{ label || (success ? \'Close\' : \'Cancel\') }}</button>' },
 }))
 jest.mock('../../components/tabs/AppTabs.vue', () => ({ __esModule: true, default: { name: 'AppTabs', template: '<div><slot /></div>' } }))
 jest.mock('../../components/tabs/AppTab.vue', () => ({ __esModule: true, default: { name: 'AppTab', template: '<div><slot name="title" /><slot /></div>' } }))

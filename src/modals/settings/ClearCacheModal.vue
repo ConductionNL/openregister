@@ -6,8 +6,8 @@
 		:closable="!clearing"
 		:loading="clearing"
 		:cancelDisabled="clearing"
-		closeLabel="Cancel"
-		:confirmLabel="clearing ? 'Clearing...' : 'Clear Cache'"
+		:closeLabel="t('openregister', 'Cancel')"
+		:confirmLabel="clearing ? t('openregister', 'Clearing…') : t('openregister', 'Clear cache')"
 		showConfirm
 		@cancel="$emit('close')"
 		@confirm="confirmClear">
@@ -53,14 +53,14 @@ import ConfirmDialogFrame from '../shared/ConfirmDialogFrame.vue'
  */
 const CACHE_TYPE_GROUPS = [
 	[
-		{ value: 'all', label: 'Clear all cache (recommended)' },
-		{ value: 'object', label: 'Object cache only' },
+		{ value: 'all', label: t('openregister', 'Clear all cache (recommended)') },
+		{ value: 'object', label: t('openregister', 'Object cache only') },
 	],
 	[
-		{ value: 'schema', label: 'Schema cache only' },
-		{ value: 'facet', label: 'Facet cache only' },
+		{ value: 'schema', label: t('openregister', 'Schema cache only') },
+		{ value: 'facet', label: t('openregister', 'Facet cache only') },
 	],
-	[{ value: 'distributed', label: 'Distributed cache only' }],
+	[{ value: 'distributed', label: t('openregister', 'Distributed cache only') }],
 ]
 
 export default {

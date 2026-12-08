@@ -892,13 +892,17 @@ class FlowNodePreflight implements FlowNodePreflightInterface {
 	 * apps that shipped before this contract existed. That is today's behaviour
 	 * preserved exactly — no node gets WORSE, some get better.
 	 *
-	 * Two exemptions, both deliberate and both documented on the interface:
+	 * Three exemptions, all deliberate:
 	 *
 	 * - A key beginning with `$` is an authoring annotation. `$why` and
 	 *   `$comment` appear throughout the fleet's flow documents, explaining to
 	 *   the next reader why a step exists. The engine has never read them. A
 	 *   check without this exemption would refuse nearly every real flow, which
 	 *   is a worse outcome than no check at all.
+	 * - `runAsDeclaredBy` on a node that reads `runAs` is not author config:
+	 *   FlowTriggerValidator writes it on every save that delegates, and
+	 *   FlowRunAttribution reads it at fire time. Refusing it refused every
+	 *   delegated schedule, calendar or webhook trigger on its own save.
 	 * - `onError` gets its own diagnosis rather than a generic "unknown key",
 	 *   because the author did not invent it — they put a real engine option
 	 *   one level too deep, and telling them so is worth more than telling them
@@ -916,6 +920,12 @@ class FlowNodePreflight implements FlowNodePreflightInterface {
 		$known = $this->declaredKeys(node: $node);
 		if ($known === null || is_array($config) === false || $config === []) {
 			return self::EMPTY_REPORT;
+		}
+
+		// A node that reads runAs carries the delegation stamp the trigger
+		// validator writes on save and the run attribution reads at fire time.
+		if (in_array('runAs', $known, true) === true) {
+			$known[] = FlowTriggerValidator::CONFIG_DECLARED_BY;
 		}
 
 		return $step->dialectFindings(known: $known);

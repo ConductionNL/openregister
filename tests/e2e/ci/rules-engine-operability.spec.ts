@@ -205,6 +205,8 @@ test.describe('rules-engine-operability', () => {
 			'calculation',
 			'stateFieldRule',
 			'lifecycleCondition',
+			// Added by rules-compose-read-transitions-and-time (archived 5 Dec 2026).
+			'administeredValidation',
 			'flow',
 		])
 		expect(body.verdicts.map((row: any) => row.verdict)).toEqual([

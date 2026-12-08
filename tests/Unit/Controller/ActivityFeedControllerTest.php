@@ -245,4 +245,24 @@ class ActivityFeedControllerTest extends TestCase {
 
 		$this->assertSame(404, $this->controller->export('reg', 'sch', 'obj')->getStatus());
 	}//end testAnExportOfAnUnreadableObjectIs404()
+
+	public function testRowsThatAreNotAListAreABadRequestAndNothingIsRead(): void {
+		$this->objectService->expects($this->never())->method('getObject');
+		$this->params = ['rows' => 'a1,a2'];
+
+		$response = $this->controller->export('reg', 'sch', 'obj');
+
+		$this->assertSame(400, $response->getStatus());
+		$this->assertSame(['error' => 'rows must be a list'], $response->getData());
+	}//end testRowsThatAreNotAListAreABadRequestAndNothingIsRead()
+
+	public function testAFailingReadIsAServerErrorThatDoesNotEchoItsCause(): void {
+		$this->objectService->method('getObject')->willThrowException(new \RuntimeException('SQLSTATE[42P01] oc_openregister_secret'));
+		$this->params = ['rows' => []];
+
+		foreach ([$this->controller->index('reg', 'sch', 'obj'), $this->controller->export('reg', 'sch', 'obj')] as $response) {
+			$this->assertSame(500, $response->getStatus());
+			$this->assertStringNotContainsString('oc_openregister_secret', json_encode($response->getData()));
+		}
+	}//end testAFailingReadIsAServerErrorThatDoesNotEchoItsCause()
 }//end class

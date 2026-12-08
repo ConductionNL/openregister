@@ -178,11 +178,17 @@ class MagicMapperBulkUpsertRecoveryGoldenTest extends TestCase {
 	private function mapper(array $failures, bool $tableExists): MagicMapper {
 		$mapper = $this->getMockBuilder(MagicMapper::class)
 			->disableOriginalConstructor()
-			->onlyMethods(['ensureTableForRegisterSchema'])
+			->onlyMethods(['ensureTableForRegisterSchema', 'rebuildTableForRegisterSchema'])
 			->getMock();
 		$mapper->method('ensureTableForRegisterSchema')->willReturnCallback(
-			function (Register $register, Schema $schema, bool $force = false): bool {
-				$this->trace[] = 'ensure table '.$register->getId().'_'.$schema->getId().' force='.var_export($force, true);
+			function (Register $register, Schema $schema): bool {
+				$this->trace[] = 'ensure table '.$register->getId().'_'.$schema->getId().' force=false';
+				return true;
+			}
+		);
+		$mapper->method('rebuildTableForRegisterSchema')->willReturnCallback(
+			function (Register $register, Schema $schema): bool {
+				$this->trace[] = 'ensure table '.$register->getId().'_'.$schema->getId().' force=true';
 				return true;
 			}
 		);

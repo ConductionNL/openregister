@@ -473,7 +473,17 @@ A fragment MAY declare `views`, each entry a `key` unique in the fragment and `d
 is written, a field outside that list, a view without a name, an owner that is not an account the set creates or adopts,
 and a `query`, `presentation` or `alert` that is not an object. Install SHALL write each view once through the view
 service, which validates its presentation and alert, SHALL record its uuid, and SHALL report a recorded view that is no
-longer there as missing. An OpenRegister that cannot write views SHALL refuse a fragment that declares them.
+longer there as missing. An OpenRegister that cannot write views SHALL refuse a fragment that declares them. Where the
+set may act as an account (occ or the daily refresh), it SHALL write, refresh and remove each view as its owner, so the
+view sits in the owner's active organisation as a view the owner saved would, not in the installing context's; a
+refresh SHALL write a view an earlier install left in another organisation again in the owner's, under the same uuid.
+
+#### Scenario: A seeded view is in its owner's organisation
+- **GIVEN** the Zuiddrecht set declares Pieter's view "Termijn deze week" and his active organisation is Gemeente
+  Zuiddrecht
+- **WHEN** the set is installed from occ, or refreshed after an install that stamped the view with the default
+  organisation
+- **THEN** the view SHALL belong to Gemeente Zuiddrecht under its uuid, and Pieter's views list SHALL hold it
 
 #### Scenario: A saved search with a count alert
 - **GIVEN** dossiq's fragment declares a public view owned by `{{cast:thomas.uid}}` with query `search: "Lindelaan"` and
@@ -1703,3 +1713,13 @@ A fragment's change MAY contain `{{accessLink:<key>.<field>}}` with the field `i
 - **GIVEN** a fragment declares Sanne's access link and a dossiq `caseShare` of type link, and a change that sets the share's `accessLinkId`, `accessLinkUuid` and `accessLinkUrl` from the link
 - **WHEN** the set is installed
 - **THEN** the Toegang card SHALL list "Link voor Sanne de Vries", and revoking it from the card SHALL revoke the minted link
+
+### Requirement: A date may be anchored to a quarter (REQ-EXS-026)
+
+`{{date:q<±n><±d>}}` and `{{datetime:q<±n><±d> HH:MM}}` SHALL fill the day `d` days after the first day of the quarter `n` quarters from the quarter the install day falls in (`n` and `d` each carry their sign), so a set can place rows in "the last full quarter" whatever day it is installed. A weekday pin (`@<mon..sun>`, REQ-EXS-019) SHALL apply after the quarter day. A quarter without a signed day SHALL be malformed, and refused as REQ-EXS-002 refuses every placeholder that does not resolve.
+
+#### Scenario: A row in the last full quarter
+@e2e exclude placeholder resolution has no UI; covered by tests/Unit/Service/ExampleSet/ExampleSetMomentBehaviourTest.php
+- **GIVEN** an install on 2026-10-13
+- **WHEN** a value is `{{date:q-1+14}}`
+- **THEN** it SHALL be `2026-07-15`

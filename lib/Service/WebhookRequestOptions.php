@@ -25,7 +25,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service;
 
 use Closure;
-use OCA\OpenRegister\Db\Support\SecretAtRest;
+use OCA\OpenRegister\Db\Support\SealedSecret;
 use OCA\OpenRegister\Db\Webhook;
 use Psr\Http\Message\RequestInterface;
 use Psr\Http\Message\ResponseInterface;
@@ -76,7 +76,7 @@ final class WebhookRequestOptions {
 		);
 
 		$secret = $this->webhook->getSecret();
-		if (SecretAtRest::isSealed(value: $secret) === true) {
+		if (SealedSecret::isSealed(value: $secret) === true) {
 			// A secret the instance cannot decrypt must not become an unsigned delivery.
 			throw new RuntimeException('The webhook signing secret cannot be decrypted; the delivery is not sent.');
 		}

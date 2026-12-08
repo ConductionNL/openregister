@@ -126,7 +126,7 @@ class BreakerRegistry {
 			$name = substr($key, strlen('outbound:'));
 		}
 
-		if ($name === $key && $key !== self::llmKey()) {
+		if ($name === $key && $key !== BreakerKeys::llmKey()) {
 			return null;
 		}
 
@@ -170,7 +170,7 @@ class BreakerRegistry {
 	 * @spec openspec/specs/load-shedding/spec.md
 	 */
 	public static function outboundKey(string $hostOrName): string {
-		return 'outbound:' . strtolower(trim($hostOrName));
+		return BreakerKeys::outboundKey(hostOrName: $hostOrName);
 	}//end outboundKey()
 
 	/**
@@ -183,7 +183,7 @@ class BreakerRegistry {
 	 * @spec openspec/specs/load-shedding/spec.md
 	 */
 	public static function webhookKey(string $host): string {
-		return 'webhook:' . strtolower(trim($host));
+		return BreakerKeys::webhookKey(host: $host);
 	}//end webhookKey()
 
 	/**
@@ -196,7 +196,7 @@ class BreakerRegistry {
 	 * @spec openspec/specs/load-shedding/spec.md
 	 */
 	public static function sourceKey(string|int $sourceId): string {
-		return 'source:' . (string) $sourceId;
+		return BreakerKeys::sourceKey(sourceId: $sourceId);
 	}//end sourceKey()
 
 	/**
@@ -207,7 +207,7 @@ class BreakerRegistry {
 	 * @spec openspec/specs/load-shedding/spec.md
 	 */
 	public static function llmKey(): string {
-		return 'llm';
+		return BreakerKeys::llmKey();
 	}//end llmKey()
 
 	/**

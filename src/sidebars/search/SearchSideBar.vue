@@ -490,6 +490,7 @@
 <script>
 import { CnIndexSidebar, CnViewPresentationPicker } from '@conduction/nextcloud-vue'
 import { getCurrentUser } from '@nextcloud/auth'
+import { showError, showSuccess } from '@nextcloud/dialogs'
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import {
@@ -1070,19 +1071,19 @@ export default {
 			this.activeViewName = viewsStore.activeView.name
 		}
 
-		// Load views
-		viewsStore.fetchViews().catch((error) => {
-			console.error('Error loading views:', error)
-		})
+		// Load views; the default view can only be found once they are in
+		viewsStore
+			.fetchViews()
+			.then(() => this.applyDefaultView())
+			.catch((error) => {
+				console.error('Error loading views:', error)
+			})
 
 		// Only load lists if they're empty
 		this.loadScopeLists()
 
-		// Load default view if available
-		const defaultView = viewsStore.getDefaultView
-		if (defaultView) {
-			this.applyViewConfiguration(defaultView)
-		}
+		// Views already loaded (an earlier visit): apply the default now
+		this.applyDefaultView()
 
 		// Initialize from query params after lists potentially load
 		this.applyQueryParamsFromRoute()
@@ -1766,6 +1767,22 @@ export default {
 		},
 
 		/**
+		 * Apply the default view once per mount, as soon as the view list holds
+		 * it, then let the route's own query win over it.
+		 *
+		 * @spec openspec/specs/saved-search-views/spec.md#the-default-view-is-applied-on-mount
+		 * @return {void}
+		 */
+		applyDefaultView() {
+			if (this.defaultViewApplied) return
+			const defaultView = viewsStore.getDefaultView
+			if (!defaultView) return
+			this.defaultViewApplied = true
+			this.applyViewConfiguration(defaultView)
+			this.applyQueryParamsFromRoute()
+		},
+
+		/**
 		 * Apply a saved view's stored query config to the live search state and re-run search.
 		 *
 		 * @spec openspec/specs/saved-search-views/spec.md
@@ -1869,14 +1886,14 @@ export default {
 				this.showSaveForm = false
 
 				// Show success message
-				OC.Notification.showTemporary(
+				showSuccess(
 					this.t('openregister', 'View saved successfully!'),
 				)
 			} catch (error) {
 				console.error('Error saving view:', error)
 				// A refused presentation stays in the form, under the field it names.
 				this.viewPresentationErrors = presentationErrorsFrom(saveFailureMessage(error))
-				OC.Notification.showTemporary(
+				showError(
 					this.t('openregister', 'Failed to save view: {error}', {
 						error: error.message,
 					}),
@@ -1953,12 +1970,12 @@ export default {
 				viewsStore.activeView = updatedView
 				this.activeViewName = viewsStore.activeView.name
 
-				OC.Notification.showTemporary(
+				showSuccess(
 					this.t('openregister', 'View updated successfully!'),
 				)
 			} catch (error) {
 				console.error('Error updating view:', error)
-				OC.Notification.showTemporary(
+				showError(
 					this.t('openregister', 'Failed to update view: {error}', {
 						error: error.message,
 					}),
@@ -2012,7 +2029,7 @@ export default {
 				this.activeTab = 'search-tab'
 			} catch (error) {
 				console.error('Error loading view:', error)
-				OC.Notification.showTemporary(
+				showError(
 					this.t('openregister', 'Failed to load view: {error}', {
 						error: error.message,
 					}),
@@ -2075,7 +2092,7 @@ export default {
 				// eslint-disable-next-line @nextcloud/no-deprecations
 				const currentUser = OC.getCurrentUser()?.uid
 				if (!currentUser) {
-					OC.Notification.showTemporary(
+					showError(
 						this.t(
 							'openregister',
 							'You must be logged in to favorite views',
@@ -2116,14 +2133,14 @@ export default {
 				// Refresh views list to get updated favoredBy
 				await viewsStore.fetchViews()
 
-				OC.Notification.showTemporary(
+				showSuccess(
 					!isFavorited
 						? this.t('openregister', 'Added to favorites')
 						: this.t('openregister', 'Removed from favorites'),
 				)
 			} catch (error) {
 				console.error('Error toggling favorite:', error)
-				OC.Notification.showTemporary(
+				showError(
 					this.t('openregister', 'Failed to update favorite status'),
 				)
 			}

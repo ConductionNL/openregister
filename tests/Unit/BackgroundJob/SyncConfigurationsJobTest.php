@@ -209,6 +209,40 @@ class SyncConfigurationsJobTest extends TestCase {
 		$this->runJob(null);
 	}
 
+	/**
+	 * Shapes the elevation check cannot read are not an elevation: the document is imported.
+	 *
+	 * @return array<string, array{0: array<string, mixed>}>
+	 */
+	public static function documentsWithoutAReadableActionBlock(): array {
+		return [
+			'schemas is not a list'          => [['components' => ['schemas' => 'none']]],
+			'a schema is not an object'      => [['components' => ['schemas' => ['case' => 'case.json']]]],
+			'configuration is not an object' => [['components' => ['schemas' => ['case' => ['configuration' => 5]]]]],
+			'the action block is a string'   => [['components' => ['schemas' => ['case' => ['configuration' => ['x-openregister-action' => 'close']]]]]],
+		];
+	}
+
+	/**
+	 * A document whose action block cannot be read as actions is imported, not refused.
+	 *
+	 * @param array<string, mixed> $document The synced document.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/unit-test-coverage/tasks.md
+	 */
+	#[\PHPUnit\Framework\Attributes\DataProvider('documentsWithoutAReadableActionBlock')]
+	public function testRunImportsADocumentWithoutAReadableActionBlock(array $document): void {
+		$config = $this->createConfigEntity(['id' => 1, 'lastSyncDate' => null, 'sourceType' => 'github']);
+		$this->configurationMapper->method('findBySyncEnabled')->willReturn([$config]);
+		$this->githubService->method('getFileContent')->willReturn($document);
+
+		$this->configurationService->expects($this->once())->method('importFromApp');
+
+		$this->runJob(null);
+	}
+
 	public function testRunSkipsConfigurationNotDueForSync(): void {
 		$config = $this->createConfigEntity([
 			'lastSyncDate' => new DateTime(),

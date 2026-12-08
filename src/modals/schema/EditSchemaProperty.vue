@@ -993,7 +993,7 @@ import { ensureRegisterAndSchemaLists } from '../../composables/registerSchemaLi
 import { fetchGroupIds, groupOptions } from '../../services/nextcloudGroups.js'
 import { fetchSchemaIndexes } from '../../services/schemaIndexes.js'
 import {
-	codedStoreOptions,
+	codedStoreOptions as codedStoreChoices,
 	emptyCodedConfig,
 	emptyFacetConfig,
 	emptyPropertyDefinition,
@@ -1001,7 +1001,7 @@ import {
 	hasFormatChoice,
 	itemsTypeSelect,
 	propertyTypeSelect,
-	semanticRoleOptions,
+	semanticRoleOptions as semanticRoleChoices,
 } from './schemaPropertyForm.js'
 
 /**
@@ -1013,9 +1013,9 @@ function codedAndRoleState() {
 	return {
 		propertyTitle: '',
 		codedConfig: emptyCodedConfig(),
-		codedStoreOptions: codedStoreOptions(),
+		codedStoreOptions: codedStoreChoices(),
 		semanticRole: '',
-		semanticRoleOptions: semanticRoleOptions(),
+		semanticRoleOptions: semanticRoleChoices(),
 	}
 }
 
@@ -1343,10 +1343,10 @@ export default {
 			return [
 				{
 					value: 'date_histogram',
-					label: 'Date histogram (group by interval)',
+					label: t('openregister', 'Date histogram (group by interval)'),
 				},
-				{ value: 'date_range', label: 'Date range (predefined ranges)' },
-				{ value: 'terms', label: 'Terms (exact values)' },
+				{ value: 'date_range', label: t('openregister', 'Date range (predefined ranges)') },
+				{ value: 'terms', label: t('openregister', 'Terms (exact values)') },
 			]
 		},
 
@@ -1365,11 +1365,11 @@ export default {
 		 */
 		facetIntervalOptions() {
 			return [
-				{ value: 'day', label: 'Day' },
-				{ value: 'week', label: 'Week' },
-				{ value: 'month', label: 'Month' },
-				{ value: 'quarter', label: 'Quarter' },
-				{ value: 'year', label: 'Year' },
+				{ value: 'day', label: t('openregister', 'Day') },
+				{ value: 'week', label: t('openregister', 'Week') },
+				{ value: 'month', label: t('openregister', 'Month') },
+				{ value: 'quarter', label: t('openregister', 'Quarter') },
+				{ value: 'year', label: t('openregister', 'Year') },
 			]
 		},
 
@@ -1395,26 +1395,23 @@ export default {
 					options: [
 						{
 							value: 'nested-object',
-							label: 'Nested object',
-							description:
-								'Store object data directly within the parent object (embedded)',
+							label: t('openregister', 'Nested object'),
+							description: t('openregister', 'Store the data inside the parent object'),
 						},
 						{
 							value: 'nested-schema',
-							label: 'Nested schema',
-							description:
-								'Store object as separate entity but nest the data in response',
+							label: t('openregister', 'Nested schema'),
+							description: t('openregister', 'Store as a separate object, shown inside the parent in responses'),
 						},
 						{
 							value: 'related-schema',
-							label: 'Related schema',
-							description:
-								'Store object as separate entity and reference by UUID/ID',
+							label: t('openregister', 'Related schema'),
+							description: t('openregister', 'Store as a separate object, linked by its ID'),
 						},
 						{
 							value: 'uri',
-							label: 'URI Reference',
-							description: 'Reference external objects by URI/URL',
+							label: t('openregister', 'URI reference'),
+							description: t('openregister', 'Link to an external object by its URI'),
 						},
 					],
 
@@ -2318,7 +2315,7 @@ export default {
 
 			if (!newSchemaItem?.id) {
 				this.success = false
-				this.error = 'Schema item could not be created, missing schema id'
+				this.error = t('openregister', 'The property could not be created because the schema has no id')
 				this.loading = false
 				return
 			}

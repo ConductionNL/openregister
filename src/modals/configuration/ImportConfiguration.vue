@@ -181,8 +181,8 @@ import {
 							v-model="repoName"
 							:label="
 								repoSource === 'GitHub'
-									? 'Repository Name'
-									: 'Project Name'
+									? t('openregister', 'Repository name')
+									: t('openregister', 'Project name')
 							"
 							placeholder="e.g., openregister" />
 
@@ -663,7 +663,7 @@ export default {
 			try {
 				await importDiscovered(result)
 
-				this.successMessage = 'Configuration imported successfully!'
+				this.successMessage = t('openregister', 'Configuration imported successfully')
 				this.success = true
 				// Refresh all lists to show newly imported entities
 				await refreshImportedLists()
@@ -671,7 +671,7 @@ export default {
 			} catch (error) {
 				// Don't show error if configuration already exists (UI shows this visually)
 				const errorMessage =
-					error.message || 'Failed to import configuration'
+					error.message || t('openregister', 'Failed to import configuration')
 				if (!errorMessage.includes('already exists')) {
 					this.error = errorMessage
 				}
@@ -695,7 +695,7 @@ export default {
 				this.branches = branches.map(branchOption)
 				await this.selectDefaultBranch(branches)
 			} catch (error) {
-				this.error = error.message || 'Failed to fetch branches'
+				this.error = error.message || t('openregister', 'Failed to load branches')
 			} finally {
 				this.loading = false
 			}
@@ -782,7 +782,7 @@ export default {
 					this.branchParams(),
 				)
 			} catch (error) {
-				this.error = error.message || 'Failed to fetch configuration files'
+				this.error = error.message || t('openregister', 'Failed to fetch configuration files')
 			} finally {
 				this.loading = false
 			}
@@ -809,7 +809,7 @@ export default {
 				await refreshImportedLists()
 				setTimeout(() => this.closeModal(), 1500)
 			} catch (error) {
-				this.error = error.message || 'Failed to import configuration'
+				this.error = error.message || t('openregister', 'Failed to import configuration')
 			} finally {
 				this.loading = false
 			}
@@ -870,7 +870,7 @@ export default {
 		 */
 		async importFromUrlTab() {
 			if (!isValidUrl(this.importUrl)) {
-				this.urlError = 'Please enter a valid URL'
+				this.urlError = t('openregister', 'Please enter a valid URL')
 				this.loading = false
 				return false
 			}
@@ -916,13 +916,13 @@ export default {
 
 			// Validate file type
 			if (!file.name.endsWith('.json')) {
-				this.fileError = 'Please upload a JSON file'
+				this.fileError = t('openregister', 'Please upload a JSON file')
 				return
 			}
 
 			// Validate file size (max 10MB)
 			if (file.size > 10 * 1024 * 1024) {
-				this.fileError = 'File is too large (max 10MB)'
+				this.fileError = t('openregister', 'File is too large (max 10MB)')
 				return
 			}
 
@@ -1043,9 +1043,9 @@ function clearUrlAndUpload(modal) {
  */
 function showSearchFailure(modal, error) {
 	// Set search-specific error for contextual display in the Discover tab
-	modal.searchError = error.message || 'Failed to search configurations'
+	modal.searchError = error.message || t('openregister', 'Failed to search configurations')
 	// Also set general error for top-level display
-	modal.error = error.message || 'Failed to search configurations'
+	modal.error = error.message || t('openregister', 'Failed to search configurations')
 	console.error('Search error:', error)
 }
 

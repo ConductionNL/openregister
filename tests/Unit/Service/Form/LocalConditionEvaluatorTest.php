@@ -36,6 +36,7 @@ class LocalConditionEvaluatorTest extends TestCase {
 		'none' => null,
 		'list' => [],
 		'tags' => ['health', 'travel'],
+		'codes' => ['1', '2'],
 		'agreed' => true,
 		'address' => ['city' => 'Tilburg'],
 	];
@@ -70,6 +71,13 @@ class LocalConditionEvaluatorTest extends TestCase {
 			'contains on a string does not hold' => [['field' => 'kind', 'op' => 'contains', 'value' => 'comp'], false],
 			'a dot-path' => [['field' => 'address.city', 'value' => 'Tilburg'], true],
 			'all holds' => [['all' => [['field' => 'kind', 'value' => 'company'], ['field' => 'agreed', 'value' => true]]], true],
+			'an empty all holds nothing' => [['all' => []], false],
+			'eq on a list compares the whole list' => [['field' => 'tags', 'value' => ['health', 'travel']], true],
+			'eq on a list in another order misses' => [['field' => 'tags', 'value' => ['travel', 'health']], false],
+			'eq on a list does not coerce its items' => [['field' => 'codes', 'value' => [1, 2]], false],
+			'neq of a list against a scalar' => [['field' => 'tags', 'op' => 'neq', 'value' => 'health'], true],
+			'a missing field equals the empty string' => [['field' => 'absent', 'value' => ''], true],
+			'a null value equals a null expectation' => [['field' => 'none', 'value' => null], true],
 			'all misses one' => [['all' => [['field' => 'kind', 'value' => 'company'], ['field' => 'agreed', 'value' => false]]], false],
 			'any holds' => [['any' => [['field' => 'kind', 'value' => 'person'], ['field' => 'agreed', 'value' => true]]], true],
 			'any holds none' => [['any' => [['field' => 'kind', 'value' => 'person']]], false],
@@ -107,4 +115,17 @@ class LocalConditionEvaluatorTest extends TestCase {
 			$evaluator->unknownOperators(condition: ['op' => 'like', 'all' => [['field' => 'a'], ['any' => [['op' => 'between']]]]])
 		);
 	}//end testUnknownOperatorsAreNamed()
+
+	/**
+	 * A value that is neither a list nor a scalar compares as the empty string, never as its class.
+	 *
+	 * @return void
+	 */
+	public function testAnObjectValueComparesAsEmpty(): void {
+		$evaluator = new LocalConditionEvaluator();
+		$values    = ['when' => new \DateTimeImmutable('2026-12-07')];
+
+		$this->assertTrue($evaluator->holds(condition: ['field' => 'when', 'value' => ''], values: $values));
+		$this->assertFalse($evaluator->holds(condition: ['field' => 'when', 'value' => 'DateTimeImmutable'], values: $values));
+	}//end testAnObjectValueComparesAsEmpty()
 }//end class

@@ -118,7 +118,7 @@ function exportFailureText(error) {
 	return (
 		error.response?.data?.error
 		|| error.message
-		|| 'Failed to export configuration'
+		|| t('openregister', 'Failed to export configuration')
 	)
 }
 
@@ -187,7 +187,7 @@ export default {
 		 */
 		async exportConfiguration() {
 			if (!configurationStore.configurationItem?.id) {
-				this.error = 'Invalid configuration selected'
+				this.error = t('openregister', 'Invalid configuration selected')
 				return
 			}
 

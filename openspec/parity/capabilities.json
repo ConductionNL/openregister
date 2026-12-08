@@ -10686,7 +10686,7 @@
     "change": "anonymisation-placeholder-id-scope",
     "readOn": "2026-11-12",
     "requirement": [
-     "openspec/changes/anonymisation-placeholder-id-scope/specs/pdf-anonymisation :: Replacement output MUST use identifiable placeholders, not pure redaction",
+     "openspec/specs/pdf-anonymisation :: Replacement output MUST use identifiable placeholders, not pure redaction",
      "openspec/specs/entity-relation-grondslagen :: A reviewer's decision is changed only by that reviewer or a supervisor (REQ-ROD-001)"
     ],
     "plan": [

@@ -180,6 +180,15 @@ class PropertySearchProfileTest extends TestCase {
 	 *
 	 * @return void
 	 */
+	public function testAValueShownOnlyThroughTheLoggedRevealIsNotMatchedByFreeText(): void {
+		$this->assertFalse(
+			PropertySearchProfile::participatesInFreeText(property: ['type' => 'string', 'authorization' => ['reveal' => 'explicit']])
+		);
+		$this->assertTrue(
+			PropertySearchProfile::participatesInFreeText(property: ['type' => 'string', 'authorization' => ['reveal' => 'always']])
+		);
+	}//end testAValueShownOnlyThroughTheLoggedRevealIsNotMatchedByFreeText()
+
 	public function testADeclarationDecidesParticipation(): void {
 		$this->assertTrue(
 			PropertySearchProfile::participatesInFreeText(

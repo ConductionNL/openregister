@@ -200,4 +200,18 @@ final class EvaluateDetectorCommandTest extends TestCase {
 		$this->assertStringContainsString('No backend is called "nope".', $tester->getDisplay());
 		$this->assertSame([], $this->configValues);
 	}
+
+	/**
+	 * Without --corpus the shipped corpus is measured.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/unit-test-coverage/tasks.md
+	 */
+	public function testWithoutACorpusTheShippedCorpusIsMeasured(): void {
+		$tester = $this->tester(record: self::regexRecord('1.0.0'));
+
+		$this->assertSame(0, $tester->execute(['--json' => true]));
+		$this->assertSame('nl-woo-synthetic', $this->stored()['corpus']);
+	}
 }

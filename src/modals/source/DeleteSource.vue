@@ -12,8 +12,8 @@ import { navigationStore, sourceStore } from '../../store/store.js'
 		:loading="loading"
 		:showConfirm="!success"
 		successText="Source successfully deleted"
-		:closeLabel="success ? 'Close' : 'Cancel'"
-		confirmLabel="Delete"
+		:closeLabel="success ? t('openregister', 'Close') : t('openregister', 'Cancel')"
+		:confirmLabel="t('openregister', 'Delete')"
 		@cancel="closeDialog"
 		@confirm="deleteSource()">
 		<p v-if="!success">

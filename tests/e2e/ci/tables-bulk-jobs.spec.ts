@@ -75,6 +75,11 @@ async function pick(page: Page, index: number, label: string): Promise<void> {
 test.describe.configure({ mode: 'serial', timeout: 180_000 })
 
 test.describe('Tables page bulk jobs', () => {
+	// Wide enough for the table to render as a table beside the open filter
+	// sidebar. At 1280px the list falls back to its stacked cards, which have
+	// no header checkbox, so "select all" selected one record.
+	test.use({ viewport: { width: 1600, height: 1000 } })
+
 	test.beforeAll(async () => {
 		api = await pwRequest.newContext({
 			baseURL: BASE,

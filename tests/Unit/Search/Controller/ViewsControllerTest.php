@@ -1448,4 +1448,83 @@ class ViewsControllerTest extends TestCase {
 
 		$this->assertEquals(200, $this->controller->update('1')->getStatus());
 	}
+
+	/**
+	 * A board opened with a session presentation renders the copy the service builds; JSON and an array both read.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/saved-search-views/spec.md#requirement-kanban-columns-and-cards-req-view-kanban-02
+	 */
+	public function testTheBoardRendersTheSessionPresentation(): void {
+		$this->mockAuthenticatedUser();
+		$view = $this->createViewEntity();
+		$this->viewService->method('findById')->willReturn($view);
+		$presented = $this->createViewEntity();
+		$presented->setName('Presented');
+		$asked = [];
+		$this->viewService->expects($this->exactly(2))->method('withSessionPresentation')->willReturnCallback(
+			function ($given, array $presentation) use ($view, $presented, &$asked) {
+				$this->assertSame($view, $given);
+				$asked[] = $presentation;
+				return $presented;
+			}
+		);
+		$this->viewPresentationService->method('getKanbanBoard')->willReturnCallback(
+			static fn ($board): array => ['view' => $board->getName()]
+		);
+		$params = ['_presentation' => '{"type":"kanban","groupBy":"status"}'];
+		$this->request->method('getParam')->willReturnCallback(static function (string $key) use (&$params) {
+			return ($params[$key] ?? null);
+		});
+		$this->request->method('getParams')->willReturnCallback(static function () use (&$params): array {
+			return $params;
+		});
+
+		$this->assertSame(['view' => 'Presented'], $this->controller->kanban('1')->getData());
+		$params = ['_presentation' => ['type' => 'kanban', 'groupBy' => 'fase']];
+		$this->assertSame(['view' => 'Presented'], $this->controller->kanban('1')->getData());
+
+		$this->assertSame([['type' => 'kanban', 'groupBy' => 'status'], ['type' => 'kanban', 'groupBy' => 'fase']], $asked);
+	}//end testTheBoardRendersTheSessionPresentation()
+
+	/**
+	 * A session presentation that is not an object is a 400 before the board is built.
+	 *
+	 * @return void
+	 */
+	public function testASessionPresentationThatIsNotAnObjectIsABadRequest(): void {
+		$this->mockAuthenticatedUser();
+		$this->viewService->method('findById')->willReturn($this->createViewEntity());
+		$this->request->method('getParam')->willReturnCallback(static fn (string $key) => ($key === '_presentation' ? '"kanban"' : null));
+		$this->request->method('getParams')->willReturn([]);
+		$this->viewService->expects($this->never())->method('withSessionPresentation');
+		$this->viewPresentationService->expects($this->never())->method('getKanbanBoard');
+
+		$response = $this->controller->kanban('1');
+
+		$this->assertSame(400, $response->getStatus());
+		$this->assertSame(['error' => '_presentation must be a presentation object'], $response->getData());
+	}//end testASessionPresentationThatIsNotAnObjectIsABadRequest()
+
+	/**
+	 * A board that fails to build is a logged 500.
+	 *
+	 * @return void
+	 */
+	public function testABoardThatFailsToBuildIsALogged500(): void {
+		$this->mockAuthenticatedUser();
+		$this->viewService->method('findById')->willReturn($this->createViewEntity());
+		$this->request->method('getParams')->willReturn([]);
+		$this->viewPresentationService->method('getKanbanBoard')->willThrowException(new \RuntimeException('facet query failed'));
+		$this->logger->expects($this->once())->method('error')->with(
+			'[ViewsController] Error building kanban board',
+			$this->callback(static fn (array $context): bool => $context['id'] === '7' && $context['exception'] === 'facet query failed')
+		);
+
+		$response = $this->controller->kanban('7');
+
+		$this->assertSame(500, $response->getStatus());
+		$this->assertSame(['error' => 'Failed to build kanban board', 'message' => 'facet query failed'], $response->getData());
+	}//end testABoardThatFailsToBuildIsALogged500()
 }

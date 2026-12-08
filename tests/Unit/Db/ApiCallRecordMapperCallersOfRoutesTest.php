@@ -69,6 +69,27 @@ final class ApiCallRecordMapperCallersOfRoutesTest extends TestCase {
 		$this->assertStringContainsString('setMaxResults(500)', $this->sql());
 	}//end testALikeWildcardInASlugIsEscaped()
 
+	public function testTheCallerCountIsDistinctPrincipalsOnTheSameRoutes(): void {
+		$from = new DateTime('2026-08-15T00:00:00+00:00');
+		$this->results[] = [['COUNT(DISTINCT principal)' => '3']];
+
+		$count = (new ApiCallRecordMapper($this->recordingDb()))->countCallersOfRoutes([self::SLUG, self::SLUG, '/x/a_b'], $from);
+
+		$this->assertSame(3, $count);
+		$this->assertSame(
+			'select(COUNT(DISTINCT principal)) from(openregister_api_calls)'
+			. ' where(gte(last_seen, :p0)) andWhere(orX(eq(route, :p1), like(route, :p2), eq(route, :p3), like(route, :p4))) executeQuery()',
+			$this->sql()
+		);
+		$this->assertSame([$from, IQueryBuilder::PARAM_DATETIME_MUTABLE], $this->params[':p0']);
+		$this->assertSame(self::SLUG . '/%', $this->bound(':p2'), 'A repeated prefix is asked once.');
+		$this->assertSame('/x/a\\_b/%', $this->bound(':p4'));
+	}//end testTheCallerCountIsDistinctPrincipalsOnTheSameRoutes()
+
+	public function testNoCallerRowCountsAsZero(): void {
+		$this->assertSame(0, (new ApiCallRecordMapper($this->recordingDb()))->countCallersOfRoutes([self::SLUG], new DateTime()));
+	}//end testNoCallerRowCountsAsZero()
+
 	public function testNoPrefixesAskNothing(): void {
 		$mapper = new ApiCallRecordMapper($this->recordingDb());
 

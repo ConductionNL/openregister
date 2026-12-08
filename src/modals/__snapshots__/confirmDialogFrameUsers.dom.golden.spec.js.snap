@@ -1,7 +1,7 @@
 // Jest Snapshot v1, https://goo.gl/fbAQLP
 
 exports[`dialog application asks 1`] = `
-"<x-ncdialog name="t:Delete application" size="small" noclose="false" class="cn-dialog cn-dialog--shell" message="t:Are you sure you want to delete the application &quot;{name}&quot;? This action cannot be undone.">
+"<x-ncdialog name="t:Delete application" size="small" noclose="false" class="cn-dialog cn-dialog--shell">
   <slot-actions>
     <x-ncbutton>
       <slot-default> t:Cancel</slot-default>
@@ -29,6 +29,7 @@ exports[`dialog application asks 1`] = `
         </x-ncbutton>
       </div>
     </div>
+    <p>t:Are you sure you want to delete the application "{name}"? This action cannot be undone.</p>
   </slot-default>
 </x-ncdialog>"
 `;
@@ -46,7 +47,7 @@ exports[`dialog application cancels 1`] = `
 `;
 
 exports[`dialog application confirms 1`] = `
-"<x-ncdialog name="t:Delete application" size="small" noclose="false" class="cn-dialog cn-dialog--shell" message="t:Are you sure you want to delete the application &quot;{name}&quot;? This action cannot be undone.">
+"<x-ncdialog name="t:Delete application" size="small" noclose="false" class="cn-dialog cn-dialog--shell">
   <slot-actions>
     <x-ncbutton>
       <slot-default> t:Cancel</slot-default>
@@ -74,6 +75,7 @@ exports[`dialog application confirms 1`] = `
         </x-ncbutton>
       </div>
     </div>
+    <p>t:Are you sure you want to delete the application "{name}"? This action cannot be undone.</p>
   </slot-default>
 </x-ncdialog>"
 `;
@@ -110,7 +112,7 @@ exports[`dialog application dismisses through the dialog itself 1`] = `
 `;
 
 exports[`dialog application reports a refusal 1`] = `
-"<x-ncdialog name="t:Delete application" size="small" noclose="false" class="cn-dialog cn-dialog--shell" message="t:Are you sure you want to delete the application &quot;{name}&quot;? This action cannot be undone.">
+"<x-ncdialog name="t:Delete application" size="small" noclose="false" class="cn-dialog cn-dialog--shell">
   <slot-actions>
     <x-ncbutton>
       <slot-default> t:Cancel</slot-default>
@@ -138,12 +140,13 @@ exports[`dialog application reports a refusal 1`] = `
         </x-ncbutton>
       </div>
     </div>
+    <p>t:Are you sure you want to delete the application "{name}"? This action cannot be undone.</p>
   </slot-default>
 </x-ncdialog>"
 `;
 
 exports[`dialog application shows the busy state 1`] = `
-"<x-ncdialog name="t:Delete application" size="small" noclose="false" class="cn-dialog cn-dialog--shell" message="t:Are you sure you want to delete the application &quot;{name}&quot;? This action cannot be undone.">
+"<x-ncdialog name="t:Delete application" size="small" noclose="false" class="cn-dialog cn-dialog--shell">
   <slot-actions>
     <x-ncbutton>
       <slot-default> t:Cancel</slot-default>
@@ -171,6 +174,7 @@ exports[`dialog application shows the busy state 1`] = `
         </x-ncbutton>
       </div>
     </div>
+    <p>t:Are you sure you want to delete the application "{name}"? This action cannot be undone.</p>
   </slot-default>
 </x-ncdialog>"
 `;
@@ -375,13 +379,13 @@ exports[`dialog clearCacheModal asks 1`] = `
 "<x-ncdialog name="t:Clear cache" size="small" noclose="false" class="cn-dialog cn-dialog--shell">
   <slot-actions>
     <x-ncbutton>
-      <slot-default> Cancel</slot-default>
+      <slot-default> t:Cancel</slot-default>
       <slot-icon>
         <x-cancel size="20"></x-cancel>
       </slot-icon>
     </x-ncbutton>
     <x-ncbutton disabled="false" variant="error">
-      <slot-default> Clear Cache</slot-default>
+      <slot-default> t:Clear cache</slot-default>
       <slot-icon>
         <x-delete size="20"></x-delete>
       </slot-icon>
@@ -407,23 +411,23 @@ exports[`dialog clearCacheModal asks 1`] = `
         <h4>t:Cache type:</h4>
         <div class="radio-group">
           <x-nccheckboxradioswitch modelvalue="facet" name="cache_type" type="radio" value="all">
-            <slot-default>Clear all cache (recommended)</slot-default>
+            <slot-default>t:Clear all cache (recommended)</slot-default>
           </x-nccheckboxradioswitch>
           <x-nccheckboxradioswitch modelvalue="facet" name="cache_type" type="radio" value="object">
-            <slot-default>Object cache only</slot-default>
+            <slot-default>t:Object cache only</slot-default>
           </x-nccheckboxradioswitch>
         </div>
         <div class="radio-group">
           <x-nccheckboxradioswitch modelvalue="facet" name="cache_type" type="radio" value="schema">
-            <slot-default>Schema cache only</slot-default>
+            <slot-default>t:Schema cache only</slot-default>
           </x-nccheckboxradioswitch>
           <x-nccheckboxradioswitch modelvalue="facet" name="cache_type" type="radio" value="facet">
-            <slot-default>Facet cache only</slot-default>
+            <slot-default>t:Facet cache only</slot-default>
           </x-nccheckboxradioswitch>
         </div>
         <div class="radio-group">
           <x-nccheckboxradioswitch modelvalue="facet" name="cache_type" type="radio" value="distributed">
-            <slot-default>Distributed cache only</slot-default>
+            <slot-default>t:Distributed cache only</slot-default>
           </x-nccheckboxradioswitch>
         </div>
       </div>
@@ -447,13 +451,13 @@ exports[`dialog clearCacheModal confirms 1`] = `
 "<x-ncdialog name="t:Clear cache" size="small" noclose="false" class="cn-dialog cn-dialog--shell">
   <slot-actions>
     <x-ncbutton>
-      <slot-default> Cancel</slot-default>
+      <slot-default> t:Cancel</slot-default>
       <slot-icon>
         <x-cancel size="20"></x-cancel>
       </slot-icon>
     </x-ncbutton>
     <x-ncbutton disabled="false" variant="error">
-      <slot-default> Clear Cache</slot-default>
+      <slot-default> t:Clear cache</slot-default>
       <slot-icon>
         <x-delete size="20"></x-delete>
       </slot-icon>
@@ -479,23 +483,23 @@ exports[`dialog clearCacheModal confirms 1`] = `
         <h4>t:Cache type:</h4>
         <div class="radio-group">
           <x-nccheckboxradioswitch modelvalue="facet" name="cache_type" type="radio" value="all">
-            <slot-default>Clear all cache (recommended)</slot-default>
+            <slot-default>t:Clear all cache (recommended)</slot-default>
           </x-nccheckboxradioswitch>
           <x-nccheckboxradioswitch modelvalue="facet" name="cache_type" type="radio" value="object">
-            <slot-default>Object cache only</slot-default>
+            <slot-default>t:Object cache only</slot-default>
           </x-nccheckboxradioswitch>
         </div>
         <div class="radio-group">
           <x-nccheckboxradioswitch modelvalue="facet" name="cache_type" type="radio" value="schema">
-            <slot-default>Schema cache only</slot-default>
+            <slot-default>t:Schema cache only</slot-default>
           </x-nccheckboxradioswitch>
           <x-nccheckboxradioswitch modelvalue="facet" name="cache_type" type="radio" value="facet">
-            <slot-default>Facet cache only</slot-default>
+            <slot-default>t:Facet cache only</slot-default>
           </x-nccheckboxradioswitch>
         </div>
         <div class="radio-group">
           <x-nccheckboxradioswitch modelvalue="facet" name="cache_type" type="radio" value="distributed">
-            <slot-default>Distributed cache only</slot-default>
+            <slot-default>t:Distributed cache only</slot-default>
           </x-nccheckboxradioswitch>
         </div>
       </div>
@@ -533,13 +537,13 @@ exports[`dialog clearCacheModal shows the busy state 1`] = `
 "<x-ncdialog name="t:Clear cache" size="small" noclose="true" class="cn-dialog cn-dialog--shell">
   <slot-actions>
     <x-ncbutton disabled="true">
-      <slot-default> Cancel</slot-default>
+      <slot-default> t:Cancel</slot-default>
       <slot-icon>
         <x-cancel size="20"></x-cancel>
       </slot-icon>
     </x-ncbutton>
     <x-ncbutton disabled="true" variant="error">
-      <slot-default> Clearing...</slot-default>
+      <slot-default> t:Clearing…</slot-default>
       <slot-icon>
         <x-ncloadingicon size="20"></x-ncloadingicon>
       </slot-icon>
@@ -565,23 +569,23 @@ exports[`dialog clearCacheModal shows the busy state 1`] = `
         <h4>t:Cache type:</h4>
         <div class="radio-group">
           <x-nccheckboxradioswitch modelvalue="facet" name="cache_type" type="radio" value="all">
-            <slot-default>Clear all cache (recommended)</slot-default>
+            <slot-default>t:Clear all cache (recommended)</slot-default>
           </x-nccheckboxradioswitch>
           <x-nccheckboxradioswitch modelvalue="facet" name="cache_type" type="radio" value="object">
-            <slot-default>Object cache only</slot-default>
+            <slot-default>t:Object cache only</slot-default>
           </x-nccheckboxradioswitch>
         </div>
         <div class="radio-group">
           <x-nccheckboxradioswitch modelvalue="facet" name="cache_type" type="radio" value="schema">
-            <slot-default>Schema cache only</slot-default>
+            <slot-default>t:Schema cache only</slot-default>
           </x-nccheckboxradioswitch>
           <x-nccheckboxradioswitch modelvalue="facet" name="cache_type" type="radio" value="facet">
-            <slot-default>Facet cache only</slot-default>
+            <slot-default>t:Facet cache only</slot-default>
           </x-nccheckboxradioswitch>
         </div>
         <div class="radio-group">
           <x-nccheckboxradioswitch modelvalue="facet" name="cache_type" type="radio" value="distributed">
-            <slot-default>Distributed cache only</slot-default>
+            <slot-default>t:Distributed cache only</slot-default>
           </x-nccheckboxradioswitch>
         </div>
       </div>
@@ -616,7 +620,7 @@ exports[`dialog clearTableDialog asks 1`] = `
           <slot-default>t:Cancel</slot-default>
         </x-ncbutton>
         <x-ncbutton variant="error" disabled="false">
-          <slot-default> Confirm Clear All</slot-default>
+          <slot-default> t:Clear all</slot-default>
           <slot-icon>
             <x-delete size="20"></x-delete>
           </slot-icon>
@@ -664,7 +668,7 @@ exports[`dialog clearTableDialog confirms 1`] = `
           <slot-default>t:Cancel</slot-default>
         </x-ncbutton>
         <x-ncbutton variant="error" disabled="false">
-          <slot-default> Confirm Clear All</slot-default>
+          <slot-default> t:Clear all</slot-default>
           <slot-icon>
             <x-delete size="20"></x-delete>
           </slot-icon>
@@ -724,7 +728,7 @@ exports[`dialog clearTableDialog shows the busy state 1`] = `
           <slot-default>t:Cancel</slot-default>
         </x-ncbutton>
         <x-ncbutton variant="error" disabled="true">
-          <slot-default> Clearing...</slot-default>
+          <slot-default> t:Clearing…</slot-default>
           <slot-icon>
             <x-ncloadingicon size="20"></x-ncloadingicon>
           </slot-icon>
@@ -739,13 +743,13 @@ exports[`dialog configuration asks 1`] = `
 "<x-ncdialog name="t:Delete configuration" size="small" noclose="true" class="cn-dialog cn-dialog--shell">
   <slot-actions>
     <x-ncbutton>
-      <slot-default> Cancel</slot-default>
+      <slot-default> t:Cancel</slot-default>
       <slot-icon>
         <x-cancel size="20"></x-cancel>
       </slot-icon>
     </x-ncbutton>
     <x-ncbutton disabled="false" variant="error">
-      <slot-default> Delete</slot-default>
+      <slot-default> t:Delete</slot-default>
       <slot-icon>
         <x-delete size="20"></x-delete>
       </slot-icon>
@@ -816,13 +820,13 @@ exports[`dialog configuration reports a refusal 1`] = `
 "<x-ncdialog name="t:Delete configuration" size="small" noclose="true" class="cn-dialog cn-dialog--shell">
   <slot-actions>
     <x-ncbutton>
-      <slot-default> Cancel</slot-default>
+      <slot-default> t:Cancel</slot-default>
       <slot-icon>
         <x-cancel size="20"></x-cancel>
       </slot-icon>
     </x-ncbutton>
     <x-ncbutton disabled="false" variant="error">
-      <slot-default> Delete</slot-default>
+      <slot-default> t:Delete</slot-default>
       <slot-icon>
         <x-delete size="20"></x-delete>
       </slot-icon>
@@ -858,13 +862,13 @@ exports[`dialog configuration shows the busy state 1`] = `
 "<x-ncdialog name="t:Delete configuration" size="small" noclose="true" class="cn-dialog cn-dialog--shell">
   <slot-actions>
     <x-ncbutton>
-      <slot-default> Cancel</slot-default>
+      <slot-default> t:Cancel</slot-default>
       <slot-icon>
         <x-cancel size="20"></x-cancel>
       </slot-icon>
     </x-ncbutton>
     <x-ncbutton disabled="true" variant="error">
-      <slot-default> Delete</slot-default>
+      <slot-default> t:Delete</slot-default>
       <slot-icon>
         <x-ncloadingicon size="20"></x-ncloadingicon>
       </slot-icon>
@@ -895,13 +899,13 @@ exports[`dialog endpoint asks 1`] = `
 "<x-ncdialog name="t:Delete endpoint" size="small" noclose="false" class="cn-dialog cn-dialog--shell">
   <slot-actions>
     <x-ncbutton>
-      <slot-default> Cancel</slot-default>
+      <slot-default> t:Cancel</slot-default>
       <slot-icon>
         <x-cancel size="20"></x-cancel>
       </slot-icon>
     </x-ncbutton>
     <x-ncbutton disabled="false" variant="error">
-      <slot-default> Delete</slot-default>
+      <slot-default> t:Delete</slot-default>
       <slot-icon>
         <x-trashcanoutline size="20"></x-trashcanoutline>
       </slot-icon>
@@ -977,13 +981,13 @@ exports[`dialog endpoint reports a refusal 1`] = `
 "<x-ncdialog name="t:Delete endpoint" size="small" noclose="false" class="cn-dialog cn-dialog--shell">
   <slot-actions>
     <x-ncbutton>
-      <slot-default> Cancel</slot-default>
+      <slot-default> t:Cancel</slot-default>
       <slot-icon>
         <x-cancel size="20"></x-cancel>
       </slot-icon>
     </x-ncbutton>
     <x-ncbutton disabled="false" variant="error">
-      <slot-default> Delete</slot-default>
+      <slot-default> t:Delete</slot-default>
       <slot-icon>
         <x-trashcanoutline size="20"></x-trashcanoutline>
       </slot-icon>
@@ -1014,13 +1018,13 @@ exports[`dialog endpoint shows the busy state 1`] = `
 "<x-ncdialog name="t:Delete endpoint" size="small" noclose="false" class="cn-dialog cn-dialog--shell">
   <slot-actions>
     <x-ncbutton>
-      <slot-default> Cancel</slot-default>
+      <slot-default> t:Cancel</slot-default>
       <slot-icon>
         <x-cancel size="20"></x-cancel>
       </slot-icon>
     </x-ncbutton>
     <x-ncbutton disabled="false" variant="error">
-      <slot-default> Delete</slot-default>
+      <slot-default> t:Delete</slot-default>
       <slot-icon>
         <x-trashcanoutline size="20"></x-trashcanoutline>
       </slot-icon>
@@ -1071,7 +1075,7 @@ exports[`dialog rebaseDialog asks 1`] = `
           <slot-default>t:Cancel</slot-default>
         </x-ncbutton>
         <x-ncbutton variant="error" disabled="false">
-          <slot-default> Confirm Rebase</slot-default>
+          <slot-default> t:Confirm rebase</slot-default>
           <slot-icon>
             <x-refresh size="20"></x-refresh>
           </slot-icon>
@@ -1117,7 +1121,7 @@ exports[`dialog rebaseDialog confirms 1`] = `
           <slot-default>t:Cancel</slot-default>
         </x-ncbutton>
         <x-ncbutton variant="error" disabled="false">
-          <slot-default> Confirm Rebase</slot-default>
+          <slot-default> t:Confirm rebase</slot-default>
           <slot-icon>
             <x-refresh size="20"></x-refresh>
           </slot-icon>
@@ -1175,7 +1179,7 @@ exports[`dialog rebaseDialog shows the busy state 1`] = `
           <slot-default>t:Cancel</slot-default>
         </x-ncbutton>
         <x-ncbutton variant="error" disabled="true">
-          <slot-default> Rebasing...</slot-default>
+          <slot-default> t:Rebasing…</slot-default>
           <slot-icon>
             <x-ncloadingicon size="20"></x-ncloadingicon>
           </slot-icon>
@@ -1210,7 +1214,7 @@ exports[`dialog rebaseModal asks 1`] = `
           <slot-default>t:Cancel</slot-default>
         </x-ncbutton>
         <x-ncbutton variant="error" disabled="false">
-          <slot-default> Confirm Rebase</slot-default>
+          <slot-default> t:Confirm rebase</slot-default>
           <slot-icon>
             <x-refresh size="20"></x-refresh>
           </slot-icon>
@@ -1256,7 +1260,7 @@ exports[`dialog rebaseModal confirms 1`] = `
           <slot-default>t:Cancel</slot-default>
         </x-ncbutton>
         <x-ncbutton variant="error" disabled="false">
-          <slot-default> Confirm Rebase</slot-default>
+          <slot-default> t:Confirm rebase</slot-default>
           <slot-icon>
             <x-refresh size="20"></x-refresh>
           </slot-icon>
@@ -1314,7 +1318,7 @@ exports[`dialog rebaseModal shows the busy state 1`] = `
           <slot-default>t:Cancel</slot-default>
         </x-ncbutton>
         <x-ncbutton variant="error" disabled="true">
-          <slot-default> Rebasing...</slot-default>
+          <slot-default> t:Rebasing…</slot-default>
           <slot-icon>
             <x-ncloadingicon size="20"></x-ncloadingicon>
           </slot-icon>
@@ -1474,13 +1478,13 @@ exports[`dialog removeUser asks 1`] = `
 "<x-ncdialog name="t:Remove user" size="small" noclose="false" class="cn-dialog cn-dialog--shell remove-user-dialog">
   <slot-actions>
     <x-ncbutton>
-      <slot-default> Cancel</slot-default>
+      <slot-default> t:Cancel</slot-default>
       <slot-icon>
         <x-cancel size="20"></x-cancel>
       </slot-icon>
     </x-ncbutton>
     <x-ncbutton disabled="false" variant="error">
-      <slot-default> Remove User</slot-default>
+      <slot-default> t:Remove user</slot-default>
       <slot-icon>
         <x-accountminus size="20"></x-accountminus>
       </slot-icon>
@@ -1519,13 +1523,13 @@ exports[`dialog removeUser confirms 1`] = `
 "<x-ncdialog name="t:Remove user" size="small" noclose="false" class="cn-dialog cn-dialog--shell remove-user-dialog">
   <slot-actions>
     <x-ncbutton>
-      <slot-default> Cancel</slot-default>
+      <slot-default> t:Cancel</slot-default>
       <slot-icon>
         <x-cancel size="20"></x-cancel>
       </slot-icon>
     </x-ncbutton>
     <x-ncbutton disabled="false" variant="error">
-      <slot-default> Remove User</slot-default>
+      <slot-default> t:Remove user</slot-default>
       <slot-icon>
         <x-accountminus size="20"></x-accountminus>
       </slot-icon>
@@ -1576,13 +1580,13 @@ exports[`dialog removeUser shows the busy state 1`] = `
 "<x-ncdialog name="t:Remove user" size="small" noclose="true" class="cn-dialog cn-dialog--shell remove-user-dialog">
   <slot-actions>
     <x-ncbutton disabled="true">
-      <slot-default> Cancel</slot-default>
+      <slot-default> t:Cancel</slot-default>
       <slot-icon>
         <x-cancel size="20"></x-cancel>
       </slot-icon>
     </x-ncbutton>
     <x-ncbutton disabled="true" variant="error">
-      <slot-default> Remove User</slot-default>
+      <slot-default> t:Remove user</slot-default>
       <slot-icon>
         <x-ncloadingicon size="20"></x-ncloadingicon>
       </slot-icon>
@@ -1610,13 +1614,13 @@ exports[`dialog schemaObjects asks 1`] = `
 "<x-ncdialog name="t:Delete objects" size="normal" noclose="true" class="cn-dialog cn-dialog--shell">
   <slot-actions>
     <x-ncbutton>
-      <slot-default> Cancel</slot-default>
+      <slot-default> t:Cancel</slot-default>
       <slot-icon>
         <x-cancel size="20"></x-cancel>
       </slot-icon>
     </x-ncbutton>
     <x-ncbutton disabled="false" variant="error">
-      <slot-default> Delete All Objects</slot-default>
+      <slot-default> t:Delete objects</slot-default>
       <slot-icon>
         <x-deletesweep size="20"></x-deletesweep>
       </slot-icon>
@@ -1674,7 +1678,7 @@ exports[`dialog schemaObjects confirms 1`] = `
 "<x-ncdialog name="t:Delete objects" size="normal" noclose="true" class="cn-dialog cn-dialog--shell">
   <slot-actions>
     <x-ncbutton>
-      <slot-default> Close</slot-default>
+      <slot-default> t:Close</slot-default>
       <slot-icon>
         <x-cancel size="20"></x-cancel>
       </slot-icon>
@@ -1733,7 +1737,7 @@ exports[`dialog schemaObjects shows the busy state 1`] = `
 "<x-ncdialog name="t:Delete objects" size="normal" noclose="true" class="cn-dialog cn-dialog--shell">
   <slot-actions>
     <x-ncbutton>
-      <slot-default> Cancel</slot-default>
+      <slot-default> t:Cancel</slot-default>
       <slot-icon>
         <x-cancel size="20"></x-cancel>
       </slot-icon>
@@ -1765,7 +1769,7 @@ exports[`dialog schemaObjects with a failing request reports the refusal 1`] = `
 "<x-ncdialog name="t:Delete objects" size="normal" noclose="true" class="cn-dialog cn-dialog--shell">
   <slot-actions>
     <x-ncbutton>
-      <slot-default> Cancel</slot-default>
+      <slot-default> t:Cancel</slot-default>
       <slot-icon>
         <x-cancel size="20"></x-cancel>
       </slot-icon>

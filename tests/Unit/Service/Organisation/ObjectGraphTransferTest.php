@@ -332,6 +332,75 @@ class ObjectGraphTransferTest extends TestCase {
 	}
 
 	/**
+	 * An external address the walk reached (a BRP person, say) is not an object of this register: it is neither read
+	 * nor listed in the plan, and it needs no policy, even when the walk names a schema for it.
+	 *
+	 * @return void
+	 */
+	public function testAnExternalAddressInTheGraphIsLeftOut(): void {
+		$external = 'https://brp.example.org/ingeschrevenpersonen/999993653';
+		$graph = $this->graph();
+		$graph['nodes'][] = ['uuid' => $external, 'register' => '3', 'schema' => '99', 'external' => true, 'resolved' => false];
+		$graph['edges'][] = ['from' => self::CASE, 'to' => $external, 'type' => 'subject'];
+		$graphs = $this->createMock(RelationGraphServiceInterface::class);
+		$graphs->method('graph')->willReturn($graph);
+		$this->graphs = $graphs;
+		$read = [];
+		$objects = $this->createMock(ObjectOperationsInterface::class);
+		$objects->method('find')->willReturnCallback(
+			function (string|int $id) use (&$read): ?ObjectEntity {
+				$read[] = (string)$id;
+				return $this->entities[(string)$id] ?? null;
+			}
+		);
+		$this->objects = $objects;
+
+		$plan = $this->transfer()->preview(root: $this->entities[self::CASE], target: self::ORG_B, policies: self::POLICIES);
+
+		$this->assertSame([self::CASE, self::DOC, self::NOTE, self::PARTY], array_column($plan['objects'], 'uuid'));
+		$this->assertNotContains($external, $read, 'an external address is never read as an object');
+	}
+
+	/**
+	 * A node the walk resolved but the caller cannot read now (the read throws, or finds nothing) refuses the whole
+	 * transfer with 403 and names that object, rather than leaving it behind.
+	 *
+	 * @return void
+	 */
+	public function testAReachedObjectTheCallerCannotReadIsRefused(): void {
+		$graph = $this->graph();
+		$graphs = $this->createMock(RelationGraphServiceInterface::class);
+		$graphs->method('graph')->willReturn($graph);
+		$this->graphs = $graphs;
+
+		foreach ([self::DOC => 'throws', self::NOTE => 'finds nothing'] as $unreadable => $how) {
+			$objects = $this->createMock(ObjectOperationsInterface::class);
+			$objects->method('find')->willReturnCallback(
+				function (string|int $id) use ($unreadable, $how): ?ObjectEntity {
+					if ((string)$id === $unreadable) {
+						if ($how === 'throws') {
+							throw new RuntimeException('forbidden');
+						}
+
+						return null;
+					}
+
+					return $this->entities[(string)$id] ?? null;
+				}
+			);
+			$this->objects = $objects;
+
+			try {
+				$this->transfer()->preview(root: $this->entities[self::CASE], target: self::ORG_B, policies: self::POLICIES);
+				$this->fail('Expected a refusal when the read '.$how);
+			} catch (ObjectGraphTransferRefusal $e) {
+				$this->assertSame(403, $e->getCode(), $how);
+				$this->assertSame('The transfer reaches an object you may not read: '.$unreadable, $e->getMessage(), $how);
+			}
+		}
+	}
+
+	/**
 	 * Without an approval, or with the digest of another plan, nothing is written.
 	 *
 	 * @return void

@@ -215,12 +215,12 @@ const INITIAL_STATE = {
 	typeOptions: {
 		clearable: false,
 		options: [
-			{ label: 'Internal', id: 'internal' },
+			{ label: t('openregister', 'Internal'), id: 'internal' },
 			{ label: 'MongoDB', id: 'mongodb' },
 			{ label: 'Database (virtual register)', id: 'database' },
 		],
 
-		value: { label: 'Internal', id: 'internal' },
+		value: { label: t('openregister', 'Internal'), id: 'internal' },
 	},
 
 	driverOptions: {
@@ -425,7 +425,7 @@ export default {
 		 */
 		showSaveFailure(error) {
 			this.success = false
-			this.error = error.message || 'An error occurred while saving the source'
+			this.error = error.message || t('openregister', 'An error occurred while saving the source')
 		},
 
 		/**

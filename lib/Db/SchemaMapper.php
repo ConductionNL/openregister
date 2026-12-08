@@ -359,6 +359,72 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	}//end preloadUnfiltered()
 
 	/**
+	 * Load the schemas with the given ids in one query per chunk, for find() WITH the organisation filter.
+	 *
+	 * The ids the caller's organisation filter lets through are read as find($id) would read
+	 * them (the stored row, its composition resolved) and remembered as find() remembers them:
+	 * under the id, uuid and slug for the filtered lookup and under the id for the unfiltered
+	 * one. An id the filter refuses, or that does not exist, is not remembered, so find() reads
+	 * it and refuses it exactly as before.
+	 *
+	 * @param array<int, int|string> $ids The ids.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-odata-service-and-metadata-documents-read-the-schemas-in-one-query
+	 */
+	public function preloadFiltered(array $ids): void {
+		$missing = $this->findCache->idsNotHeld(ids: $ids, multitenancy: true);
+		if (count($missing) < 2) {
+			return;
+		}
+
+		foreach (array_chunk($missing, self::MAX_IN_LIST_SIZE) as $chunk) {
+			$visible = $this->idsVisibleToCaller(ids: $chunk);
+			if ($visible === []) {
+				continue;
+			}
+
+			$this->readTrace()->record(method: 'findMultipleOptimized');
+			foreach ($this->schemasWithIds(ids: $visible) as $schema) {
+				$resolved = $this->composition()->resolve(schema: $schema);
+				$this->findCache->remember(
+					entity: $resolved,
+					multitenancy: true,
+					identifiers: [$resolved->getId(), $resolved->getUuid(), $resolved->getSlug()]
+				);
+				$this->findCache->remember(entity: $resolved, multitenancy: false, identifiers: [$resolved->getId()]);
+			}
+		}
+	}//end preloadFiltered()
+
+	/**
+	 * The ids among the given ones whose rows the caller's organisation filter lets through.
+	 *
+	 * @param array<int, int> $ids The ids, at most MAX_IN_LIST_SIZE.
+	 *
+	 * @return array<int, int> The visible ids.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-odata-service-and-metadata-documents-read-the-schemas-in-one-query
+	 */
+	private function idsVisibleToCaller(array $ids): array {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('id')
+			->from('openregister_schemas')
+			->where($qb->expr()->in('id', $qb->createNamedParameter($ids, IQueryBuilder::PARAM_INT_ARRAY)));
+		$this->filterByOrganisation(qb: $qb, multitenancy: true);
+
+		$visible = [];
+		$result  = $qb->executeQuery();
+		while (($row = $result->fetch()) !== false) {
+			$visible[] = (int)$row['id'];
+		}
+
+		$result->closeCursor();
+		return $visible;
+	}//end idsVisibleToCaller()
+
+	/**
 	 * Read a schema from the database and remember it for this request.
 	 *
 	 * @param SchemaLookup $lookup The lookup.

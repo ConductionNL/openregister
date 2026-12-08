@@ -229,6 +229,18 @@ describe('SearchTrailSideBar panels in one read', () => {
 })
 
 describe('SearchTrailSideBar mounted', () => {
+	it('hands the activity period picker its options as a list', async () => {
+		const wrapper = await mounted()
+
+		const picker = wrapper
+			.findAllComponents({ name: 'NcSelect' })
+			.find((node) => node.attributes('id') === 'activityPeriodSelect')
+		const options = picker.vm.$attrs.options ?? picker.props('options')
+		expect(Array.isArray(options)).toBe(true)
+		expect(options.map((option) => option.value)).toContain('daily')
+		wrapper.unmount()
+	})
+
 	it('renders the statistics and the complexity bars', async () => {
 		const wrapper = await mounted()
 

@@ -1523,7 +1523,7 @@ class ObjectServiceTest extends TestCase {
 		$this->objectEntityMapper
 			->expects($this->once())
 			->method('findByRelation')
-			->with(search: 'some-uuid', partialMatch: true)
+			->with('some-uuid')
 			->willReturn([$entity]);
 
 		$result = $this->service->findByRelations(search: 'some-uuid');

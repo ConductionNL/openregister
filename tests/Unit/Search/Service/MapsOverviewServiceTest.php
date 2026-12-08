@@ -268,6 +268,43 @@ class MapsOverviewServiceTest extends TestCase {
 	}//end testQueryPointsExtractsMarkersAndSkipsGeometryless()
 
 	/**
+	 * A geometry with no coordinate list (a collection) gives no marker, and a
+	 * point with no id and no name anywhere is still plotted, unlabelled.
+	 *
+	 * @return void
+	 */
+	public function testACollectionGeometryIsSkippedAndAnAnonymousPointIsUnlabelled(): void {
+		$rows = [
+			[
+				'id' => 'obj-1',
+				'location' => ['type' => 'GeometryCollection', 'geometries' => [['type' => 'Point', 'coordinates' => [5.1, 52.1]]]],
+			],
+			[
+				'location' => ['type' => 'Point', 'coordinates' => [5.12, 52.09]],
+			],
+		];
+
+		$objectService = $this->createMock(ObjectService::class);
+		$objectService->method('findAll')->willReturn($rows);
+
+		$service = new MapsOverviewService(
+			sources: new \OCA\OpenRegister\Search\Service\MapsOverviewSources(
+				$objectService,
+				new GeoFeatureCollectionBuilder(),
+				$this->buildRegistry()
+			),
+			caller: new CallerContext(userSession: $this->buildUserSession('alice'), groupManager: $this->buildGroupManager(false)),
+		);
+
+		$points = $service->queryPoints(source: new MapMarkerSource(register: 'zaakregister', schema: 'zaak'));
+
+		$this->assertCount(1, $points);
+		$this->assertNull($points[0]['id']);
+		$this->assertSame('', $points[0]['label']);
+		$this->assertSame(52.09, $points[0]['lat']);
+	}//end testACollectionGeometryIsSkippedAndAnAnonymousPointIsUnlabelled()
+
+	/**
 	 * The SAME extraction, against the shape `ObjectService::findAll()`
 	 * ACTUALLY returns.
 	 *

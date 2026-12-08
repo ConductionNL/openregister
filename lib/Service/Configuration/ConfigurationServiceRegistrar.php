@@ -75,7 +75,6 @@ use OCA\OpenRegister\Service\TenantKeyService;
 use OCA\OpenRegister\Service\Translation\TranslationProviderInterface;
 use OCA\OpenRegister\Service\Translation\TranslationProviderResolver;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
-use OCP\IContainer;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
@@ -531,13 +530,13 @@ final class ConfigurationServiceRegistrar {
 	/**
 	 * Build the ValidationOperationsHandler.
 	 *
-	 * @param IContainer $container The container; the ValidationOperationsHandler keeps it.
+	 * @param ContainerInterface $container The container; the ValidationOperationsHandler keeps it.
 	 *
 	 * @return ValidationOperationsHandler The handler.
 	 *
 	 * @spec openspec/archive/retrofit-b2b-crossrefs-2026-04-28/tasks.md
 	 */
-	private static function buildValidationOperationsHandler(IContainer $container): ValidationOperationsHandler {
+	private static function buildValidationOperationsHandler(ContainerInterface $container): ValidationOperationsHandler {
 		return new ValidationOperationsHandler(
 			validateHandler: null,
 			schemaMapper: $container->get(SchemaMapperInterface::class),
@@ -549,13 +548,13 @@ final class ConfigurationServiceRegistrar {
 	/**
 	 * Build the SettingsService from its settings handlers.
 	 *
-	 * @param IContainer $container The container; the SettingsService keeps it.
+	 * @param ContainerInterface $container The container; the SettingsService keeps it.
 	 *
 	 * @return SettingsService The service.
 	 *
 	 * @spec openspec/archive/retrofit-b2b-crossrefs-2026-04-28/tasks.md
 	 */
-	private static function buildSettingsService(IContainer $container): SettingsService {
+	private static function buildSettingsService(ContainerInterface $container): SettingsService {
 		return new SettingsService(
 			config: $container->get('OCP\IConfig'),
 			logger: $container->get('Psr\Log\LoggerInterface'),

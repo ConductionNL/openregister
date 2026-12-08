@@ -66,6 +66,28 @@ describe('CopyObject opening and closing', () => {
 		expect([ctx.copyName, ctx.success, ctx.loading, ctx.error]).toEqual(['Copy of Parkeervergunning', null, false, false])
 	})
 
+	it('proposes the copy name when the modal host mounts it already open', () => {
+		objectStore.objectItem = { '@self': { name: 'Parkeervergunning' } }
+		navigationStore.dialog = 'copyObject'
+		const ctx = context(CopyObject)
+
+		CopyObject.mounted.call(ctx)
+
+		expect(ctx.copyName).toBe('Copy of Parkeervergunning')
+		navigationStore.dialog = false
+	})
+
+	it('leaves the name empty when it mounts while another dialog is open', () => {
+		objectStore.objectItem = { '@self': { name: 'Parkeervergunning' } }
+		navigationStore.dialog = 'deleteObject'
+		const ctx = context(CopyObject)
+
+		CopyObject.mounted.call(ctx)
+
+		expect(ctx.copyName).toBe('')
+		navigationStore.dialog = false
+	})
+
 	it('leaves its state alone when another dialog opens', () => {
 		objectStore.objectItem = { name: 'x' }
 		const ctx = context(CopyObject, { copyName: 'kept', error: 'kept' })

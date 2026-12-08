@@ -109,6 +109,29 @@ class ImportPreviewProposeBaseTest extends TestCase {
 	}//end testMissingSessionFileOrFormatAreRefused()
 
 	/**
+	 * Without the planner the import is unavailable (503), not a 500.
+	 *
+	 * @return void
+	 */
+	public function testWithoutThePlannerTheBaseImportIsUnavailable(): void {
+		$response = $this->controller(uid: 'beheerder', admin: true, upload: ['tmp_name' => self::FIXTURE], planner: false)->proposeBase();
+
+		self::assertSame([503, ['error' => 'Importing a whole base is not available']], [$response->getStatus(), $response->getData()]);
+	}//end testWithoutThePlannerTheBaseImportIsUnavailable()
+
+	/**
+	 * A NocoDB token without the connection service is a 503 naming what is missing.
+	 *
+	 * @return void
+	 */
+	public function testANocoDbTokenWithoutTheConnectionIsUnavailable(): void {
+		$response = $this->controller(uid: 'beheerder', admin: true, upload: null, format: 'nocodb', params: ['token' => 'nc-token'])->proposeBase();
+
+		self::assertSame(503, $response->getStatus());
+		self::assertSame('Reading a base over its connection is not available', $response->getData()['error']);
+	}//end testANocoDbTokenWithoutTheConnectionIsUnavailable()
+
+	/**
 	 * The controller for one caller and one upload.
 	 *
 	 * @param string|null              $uid       The signed-in user, or none.
@@ -119,10 +142,10 @@ class ImportPreviewProposeBaseTest extends TestCase {
 	 *
 	 * @return ImportPreviewController The controller.
 	 */
-	private function controller(?string $uid, bool $admin, ?array $upload, string $format = 'baserow', ?RegisterMapper $registers = null): ImportPreviewController {
+	private function controller(?string $uid, bool $admin, ?array $upload, string $format = 'baserow', ?RegisterMapper $registers = null, bool $planner = true, array $params = []): ImportPreviewController {
 		$request = $this->createMock(IRequest::class);
 		$request->method('getUploadedFile')->with('file')->willReturn($upload);
-		$request->method('getParam')->willReturnCallback(static fn (string $key, $default = null) => $key === 'format' ? $format : $default);
+		$request->method('getParam')->willReturnCallback(static fn (string $key, $default = null) => $key === 'format' ? $format : ($params[$key] ?? $default));
 
 		$session = $this->createMock(IUserSession::class);
 		$user = null;
@@ -146,7 +169,7 @@ class ImportPreviewProposeBaseTest extends TestCase {
 			$this->createMock(IJobList::class),
 			$session,
 			$groups,
-			basePlanner: new BaseImportPlanner(reader: new BaseSetReader(new BaserowBaseReader()), proposer: new BaseSchemaProposer())
+			basePlanner: ($planner === true ? new BaseImportPlanner(reader: new BaseSetReader(new BaserowBaseReader()), proposer: new BaseSchemaProposer()) : null)
 		);
 	}//end controller()
 }//end class

@@ -30,6 +30,7 @@ namespace OCA\OpenRegister\Notifications\Service;
 use DateTime;
 use Exception;
 use OCA\OpenRegister\Db\EmailLink;
+use OCA\OpenRegister\Db\RfcMessageIdColumn;
 use OCA\OpenRegister\Db\EmailLinkMapperInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicRelationReaderInterface;
 use Psr\Log\LoggerInterface;
@@ -190,7 +191,7 @@ class EmailService implements EmailServiceInterface {
 	 */
 	private function copyMessageHeaders(EmailLink $link, array $messageData): void {
 		$link->setMailMessageUid($messageData['uid'] ?? null);
-		$link->setRfcMessageId(EmailLink::storableMessageId(messageId: ($messageData['rfcMessageId'] ?? null)));
+		$link->setRfcMessageId(RfcMessageIdColumn::storable(messageId: ($messageData['rfcMessageId'] ?? null)));
 		$link->setSubject($messageData['subject'] ?? null);
 		$link->setSender($messageData['sender'] ?? null);
 		$link->setSenderName($messageData['senderName'] ?? null);

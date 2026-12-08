@@ -361,7 +361,7 @@ export default {
 		entityActions(entity) {
 			return [
 				{
-					label: 'View details',
+					label: t('openregister', 'View details'),
 					icon: EyeOutline,
 					run: () => this.viewEntity(entity),
 				},

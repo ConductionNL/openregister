@@ -32,6 +32,9 @@ use OCA\OpenRegister\Kernel\Contracts\StructurePreservation;
  * Result of {@see PdfTextReplacer::replaceInPdf()}.
  *
  * @spec openspec/specs/pdf-anonymisation/spec.md
+ *
+ * @SuppressWarnings(PHPMD.LongVariable) The promoted properties are the report's JSON keys in the stored
+ *                                       audit result and are passed by name; a shorter name changes that contract.
  */
 final class PdfRedaction {
 	/**

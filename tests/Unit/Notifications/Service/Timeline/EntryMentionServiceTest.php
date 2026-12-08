@@ -227,6 +227,43 @@ class EntryMentionServiceTest extends TestCase {
 		$this->assertSame(['jurist'], $pulled);
 	}
 
+	/**
+	 * A notification that cannot be sent is logged; the mention still pulls the person in, since the subscription stands.
+	 */
+	public function testAFailedNotificationIsLoggedAndTheMentionStillStands(): void {
+		$this->signIn();
+		$this->everybodyExists();
+		$this->allowRead(true);
+		$this->watchers->method('subscribeMentioned')->willReturn(new Watcher());
+		$this->notifications->method('notify')->willThrowException(new \RuntimeException('notifications app disabled'));
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')
+			->with('[EntryMentionService] jurist was subscribed through entry entry-a but could not be notified');
+		$service = new EntryMentionService(
+			new MentionPrincipals($this->watchers, $this->userManager, $this->userSession),
+			new MentionReadCheck($this->schemaMapper, $this->permissions),
+			new MentionDelivery($this->notifications, $this->deepLinks, $this->urls),
+			$logger
+		);
+
+		$this->assertSame(['jurist'], $service->apply($this->written('Graag jouw blik hierop @jurist')));
+	}
+
+	/**
+	 * A deep link the owning app registered as a path is made absolute for the notification.
+	 */
+	public function testARelativeDeepLinkIsMadeAbsolute(): void {
+		$this->signIn();
+		$this->everybodyExists();
+		$this->allowRead(true);
+		$this->watchers->method('subscribeMentioned')->willReturn(new Watcher());
+		$this->deepLinks->method('resolveUrl')->willReturn('/apps/dossiq/#/cases/case-1');
+		$this->urls->method('getAbsoluteURL')->with('/apps/dossiq/#/cases/case-1')->willReturn('https://nc.example/apps/dossiq/#/cases/case-1');
+		$this->notification->expects($this->once())->method('setLink')->with('https://nc.example/apps/dossiq/#/cases/case-1');
+
+		$this->service->apply($this->written('Graag jouw blik hierop @jurist'));
+	}
+
 	public function testAMentionCannotGrantAccess(): void {
 		$this->signIn();
 		$this->everybodyExists();
