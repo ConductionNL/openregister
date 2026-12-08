@@ -73,19 +73,21 @@ class Version1Date20241128221000 extends SimpleMigrationStep {
 		}
 
 		if ($table->hasColumn('files') === false) {
+			// No default: MySQL refuses a literal default on a JSON column (#2727, #4311); the entity defaults it in PHP.
 			$table->addColumn(
 				name: 'files',
 				typeName: Types::JSON,
 				options: ['notnull' => false]
-			)->setDefault('{}');
+			);
 		}
 
 		if ($table->hasColumn('relations') === false) {
+			// No default: MySQL refuses a literal default on a JSON column (#2727, #4311); the entity defaults it in PHP.
 			$table->addColumn(
 				name: 'relations',
 				typeName: Types::JSON,
 				options: ['notnull' => false]
-			)->setDefault('{}');
+			);
 		}
 
 		return $schema;

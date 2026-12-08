@@ -1116,6 +1116,35 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	}//end refuseUnboundPurpose()
 
 	/**
+	 * Refuse a single-table read named by its route when its schema asks for a purpose and none is usable.
+	 *
+	 * The object-level read routes (relations, contracts, geo) answer object
+	 * data as show() does, so they carry the same doelbinding check (#3976).
+	 * A register or schema that does not resolve is left to the route, which
+	 * answers it as it did before.
+	 *
+	 * @param RegisterSchemaRef         $table         The route's register and schema.
+	 * @param ObjectOperationsInterface $objectService The request's object service.
+	 *
+	 * @return JSONResponse|null The refusal, or null when the read may proceed.
+	 *
+	 * @spec openspec/specs/verwerkingsregister-api/spec.md
+	 */
+	private function purposeRefusalForRoute(RegisterSchemaRef $table, ObjectOperationsInterface $objectService): ?JSONResponse {
+		if ($this->governance->purposeGuard === null) {
+			return null;
+		}
+
+		try {
+			$resolved = $this->resolveRegisterSchemaRef(ref: $table, objectService: $objectService);
+		} catch (RegisterNotFoundException|SchemaNotFoundException) {
+			return null;
+		}
+
+		return $this->refuseUnboundPurpose(resolved: $resolved);
+	}//end purposeRefusalForRoute()
+
+	/**
 	 * The answer to a read refused for want of a purpose.
 	 *
 	 * @param ReadPurposeRefusalInterface $refusal The refusal.
@@ -5711,6 +5740,11 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
 	 */
 	public function contracts(string $id, string $register, string $schema, ObjectOperationsInterface $objectService): JSONResponse {
+		$purposeRefusal = $this->purposeRefusalForRoute(table: new RegisterSchemaRef(register: $register, schema: $schema), objectService: $objectService);
+		if ($purposeRefusal !== null) {
+			return $purposeRefusal;
+		}
+
 		// REGISTER FIRST. `setSchema()` scopes its slug lookup to whatever
 		// register is currently set, and ObjectService is reused across many
 		// operations in one process, so naming the schema first resolves it
@@ -5837,6 +5871,11 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
 	 */
 	public function uses(string $id, string $register, string $schema, ObjectOperationsInterface $objectService): JSONResponse {
+		$purposeRefusal = $this->purposeRefusalForRoute(table: new RegisterSchemaRef(register: $register, schema: $schema), objectService: $objectService);
+		if ($purposeRefusal !== null) {
+			return $purposeRefusal;
+		}
+
 		// Set the register and schema context first.
 		$objectService->setRegister(register: $register);
 		$objectService->setSchema(schema: $schema);
@@ -5894,6 +5933,11 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
 	 */
 	public function used(string $id, string $register, string $schema, ObjectOperationsInterface $objectService): JSONResponse {
+		$purposeRefusal = $this->purposeRefusalForRoute(table: new RegisterSchemaRef(register: $register, schema: $schema), objectService: $objectService);
+		if ($purposeRefusal !== null) {
+			return $purposeRefusal;
+		}
+
 		// REGISTER FIRST. `setSchema()` scopes its slug lookup to whatever
 		// register is currently set, and ObjectService is reused across many
 		// operations in one process, so naming the schema first resolves it
@@ -7696,6 +7740,11 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 		ObjectOperationsInterface $objectService,
 		ReferencedByServiceInterface $referencedByService,
 	): JSONResponse {
+		$purposeRefusal = $this->purposeRefusalForRoute(table: new RegisterSchemaRef(register: $register, schema: $schema), objectService: $objectService);
+		if ($purposeRefusal !== null) {
+			return $purposeRefusal;
+		}
+
 		$rbac = ($this->isCurrentUserAdmin() === false);
 		$objectEntity = $this->readableObject(
 			ref: new ObjectRef(register: $register, schema: $schema, id: $id),
@@ -7747,6 +7796,11 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 		ObjectOperationsInterface $objectService,
 		InheritedGeoCollectorInterface $collector,
 	): JSONResponse {
+		$purposeRefusal = $this->purposeRefusalForRoute(table: new RegisterSchemaRef(register: $register, schema: $schema), objectService: $objectService);
+		if ($purposeRefusal !== null) {
+			return $purposeRefusal;
+		}
+
 		$rbac = ($this->isCurrentUserAdmin() === false);
 		$objectEntity = $this->readableObject(
 			ref: new ObjectRef(register: $register, schema: $schema, id: $id),

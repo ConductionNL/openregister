@@ -96,6 +96,11 @@ class ObjectCleanupListener implements IEventListener {
 			return;
 		}
 
+		// A soft-deleted object can be restored with its notes, tasks and links; they go with the permanent delete.
+		if ($event->isSoft() === true) {
+			return;
+		}
+
 		$object = $event->getObject();
 		if ($this->deferral->isDeferralEnabled() === false) {
 			$this->cleanup->cleanup(objectUuid: (string)$object->getUuid());
