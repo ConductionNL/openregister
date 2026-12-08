@@ -36,6 +36,8 @@ final readonly class FlowRunListing {
 	 * @param FlowRunFilter $filter What to list.
 	 * @param integer       $limit  Page size.
 	 * @param integer       $offset Page offset.
+	 * @param array<int, string> $columns The columns to read: `['*']` for whole runs, or
+	 *                                    {@see FlowRunMapperInterface::LIGHT_COLUMNS} for a list.
 	 *
 	 * @return void
 	 */
@@ -43,6 +45,7 @@ final readonly class FlowRunListing {
 		public FlowRunFilter $filter = new FlowRunFilter(),
 		public int $limit = 50,
 		public int $offset = 0,
+		public array $columns = ['*'],
 	) {
 	}//end __construct()
 }//end class

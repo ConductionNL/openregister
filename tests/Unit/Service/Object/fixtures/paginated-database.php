@@ -644,6 +644,8 @@ return array (
           0 => 
           array (
             'name' => 'x',
+            '_rbac' => true,
+            '_multitenancy' => false,
           ),
           1 => 100,
         ),
@@ -2933,6 +2935,8 @@ return array (
                 'type' => 'terms',
               ),
             ),
+            '_rbac' => true,
+            '_multitenancy' => false,
           ),
         ),
       ),
@@ -3033,6 +3037,8 @@ return array (
           0 => 
           array (
             '_facets' => 'x',
+            '_rbac' => true,
+            '_multitenancy' => false,
           ),
         ),
       ),
@@ -3129,6 +3135,8 @@ return array (
         array (
           0 => 
           array (
+            '_rbac' => true,
+            '_multitenancy' => false,
           ),
           1 => 100,
         ),
@@ -3228,6 +3236,8 @@ return array (
         array (
           0 => 
           array (
+            '_rbac' => true,
+            '_multitenancy' => false,
           ),
           1 => 100,
         ),
@@ -3345,6 +3355,131 @@ return array (
           3 => 'writeOnlyRedaction',
           4 => 'total',
         ),
+      ),
+    ),
+  ),
+  'facets ignore a posture in query' => 
+  array (
+    'calls' => 
+    array (
+      0 => 
+      array (
+        0 => 'searchObjectsPaginated',
+        1 => 
+        array (
+          0 => 
+          array (
+            '_facets' => 'x',
+            '_rbac' => false,
+            '_multitenancy' => false,
+            '_limit' => 20,
+            '_offset' => 0,
+          ),
+          1 => 
+          array (
+            '_facets' => 'x',
+            '_rbac' => false,
+            '_multitenancy' => false,
+          ),
+          2 => 'org-1',
+          3 => true,
+          4 => true,
+          5 => NULL,
+          6 => NULL,
+        ),
+      ),
+      1 => 
+      array (
+        0 => 'attachLightweightFilesToRows',
+        1 => 
+        array (
+          0 => 
+          array (
+          ),
+        ),
+      ),
+      2 => 
+      array (
+        0 => 'resolveTranslationsForRows',
+        1 => 
+        array (
+          0 => 
+          array (
+          ),
+        ),
+      ),
+      3 => 
+      array (
+        0 => 'redactWriteOnlyFromRows',
+        1 => 
+        array (
+          0 => 
+          array (
+          ),
+          1 => true,
+        ),
+      ),
+      4 => 
+      array (
+        0 => 'getFacetsForObjects',
+        1 => 
+        array (
+          0 => 
+          array (
+            '_facets' => 'x',
+            '_rbac' => true,
+            '_multitenancy' => true,
+          ),
+        ),
+      ),
+      5 => 
+      array (
+        0 => 'getFacetableFields',
+        1 => 
+        array (
+          0 => 
+          array (
+            '_facets' => 'x',
+            '_rbac' => true,
+            '_multitenancy' => true,
+          ),
+          1 => 100,
+        ),
+      ),
+    ),
+    'response' => 
+    array (
+      'results' => 
+      array (
+      ),
+      'total' => 0,
+      'page' => 1,
+      'pages' => 1,
+      'limit' => 20,
+      'offset' => 0,
+      'facets' => 
+      array (
+        'status' => 
+        array (
+        ),
+      ),
+      '@self' => 
+      array (
+        'source' => 'database',
+        'metrics' => 
+        array (
+          0 => 'search',
+          1 => 'lightweightFiles',
+          2 => 'translations',
+          3 => 'writeOnlyRedaction',
+          4 => 'facets',
+          5 => 'facetable',
+          6 => 'total',
+        ),
+      ),
+      'facetable' => 
+      array (
+        'name' => 'string',
       ),
     ),
   ),

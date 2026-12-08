@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
+use OCA\OpenRegister\Tests\Support\CheckedSchema;
 use OCA\OpenRegister\Db\OrganisationMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
@@ -413,6 +414,7 @@ class SchemaMapperSaveGoldenTest extends TestCase {
 			$schema = new Schema();
 			$schema->setTitle('Golden Schema');
 			$schema->setConfiguration($configuration);
+			CheckedSchema::settled($schema);
 			$schema->setProperties($properties);
 			$actual[$name] = $this->saved($schema);
 		}
@@ -461,6 +463,7 @@ class SchemaMapperSaveGoldenTest extends TestCase {
 			$schema->setTitle('Golden Schema');
 			$schema->setProperties(['link' => $property]);
 			$schema->setConfiguration(['x-openregister-relation-types' => [$type]]);
+			CheckedSchema::settled($schema);
 			$outcome = $this->saved($schema);
 			$actual[$name] = ['thrown' => ($outcome['thrown'] ?? null), 'errors' => ($outcome['errors'] ?? null), 'rowsLeft' => count($this->queuedRows)];
 		}
@@ -502,6 +505,7 @@ class SchemaMapperSaveGoldenTest extends TestCase {
 			$schema->setSlug('golden');
 			$schema->setTitle('Golden Schema');
 			$schema->setConfiguration($configuration);
+			CheckedSchema::settled($schema);
 			$schema->setProperties($properties);
 			$schema->setAuthorization($authorization);
 			$outcome = $this->saved($schema);

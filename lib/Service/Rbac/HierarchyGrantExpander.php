@@ -153,29 +153,19 @@ class HierarchyGrantExpander {
 	/**
 	 * The parent property a schema's hierarchy names, or null when it declares none.
 	 *
-	 * The one reader of the annotation's parent key, shared by access
-	 * inheritance (declarationFor()) and the tree presentation of a saved
-	 * view, so a hierarchy is declared once for both. `parent` wins over the
-	 * older `parentField` spelling; see declarationFor() for why both exist.
+	 * Delegates to the stateless AccessDeclarationValidators::hierarchyParentOf(),
+	 * the one reader of the annotation's parent key (see declarationFor() for
+	 * why both `parent` and `parentField` exist).
 	 *
 	 * @param Schema $schema The schema.
 	 *
 	 * @return string|null The parent property, or null without a hierarchy.
 	 *
 	 * @spec openspec/changes/records-tree-view/specs/saved-search-views/spec.md#requirement-a-saved-view-can-present-hierarchical-records-as-a-tree
+	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md
 	 */
 	public static function parentPropertyOf(Schema $schema): ?string {
-		$block = (($schema->getConfiguration() ?? [])[self::ANNOTATION] ?? null);
-		if (is_array($block) === false) {
-			return null;
-		}
-
-		$parent = trim((string)($block['parent'] ?? ($block['parentField'] ?? '')));
-		if ($parent === '') {
-			return null;
-		}
-
-		return $parent;
+		return AccessDeclarationValidators::hierarchyParentOf(schema: $schema);
 	}//end parentPropertyOf()
 
 	/**
