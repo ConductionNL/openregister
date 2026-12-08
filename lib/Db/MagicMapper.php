@@ -473,9 +473,16 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	/**
 	 * The query keys of a plain text search, the only search whose union may leave out tables without rows.
 	 *
-	 * Any other key (a property filter, `_order`, `_where`, a lens) can make an
-	 * arm builder refuse the query for one schema; that refusal must not depend
-	 * on whether the schema's table happens to hold rows.
+	 * Any other key (a property filter, `_where`, a lens) can make an arm
+	 * builder refuse the query for one schema; that refusal must not depend on
+	 * whether the schema's table happens to hold rows. The keys that only order
+	 * or shape the answer are safe: `_order` is refused for an encrypted
+	 * property over every schema before the union is built
+	 * (searchAcrossMultipleTables()) and orders the union, not an arm; `_fields`,
+	 * `_unset` and `_extend` shape the rendering; `_content_search` widens the
+	 * page afterwards, outside the union. None of them is in an arm's WHERE.
+	 *
+	 * @spec openspec/changes/an-ordered-search-leaves-out-empty-tables/tasks.md#task-1.1
 	 *
 	 * @var array<int, string>
 	 */
@@ -489,6 +496,11 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		'_multitenancy',
 		'_multitenancy_explicit',
 		'_snippet',
+		'_order',
+		'_fields',
+		'_unset',
+		'_extend',
+		'_content_search',
 	];
 
 	/**
