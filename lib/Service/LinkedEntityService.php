@@ -381,14 +381,11 @@ class LinkedEntityService implements LinkedEntityServiceInterface {
 	private function scanMagicTables(LinkedEntityLookup $lookup): array {
 		$results = [];
 
-		// Find schemas that declare this linkedType.
-		// WARNING: RBAC and multitenancy are intentionally disabled here, so schema metadata (names,
-		// slugs, linkedType declarations) and matched object UUIDs/names are returned cross-tenant to
-		// any authenticated user calling GET /api/linked/{type}/{entityId}. There is currently NO
-		// per-row access check before results are returned. This is intentional for the mail-sidebar
-		// use-case where cross-tenant linking is required, but constitutes a cross-tenant data exposure
-		// for multi-tenant SaaS deployments. A per-row access check should be added before this
-		// endpoint is used in strict-isolation deployments. See TODO #1273.
+		// Find schemas that declare this linkedType. Schema DISCOVERY is unscoped (a mail can be
+		// linked to records of several organisations), but no schema or row reaches the caller
+		// unless the caller may read that row: scanSchemaTable() keeps only the rows the object
+		// read path admits (RBAC plus multitenancy, #1534), and a schema without such rows adds
+		// nothing to the result.
 		$scanned = 0;
 		foreach ($this->schemaMapper->findAll(_rbac: false, _multitenancy: false) as $schema) {
 			if ($scanned >= self::MAX_TABLES_TO_SCAN) {
@@ -431,7 +428,11 @@ class LinkedEntityService implements LinkedEntityServiceInterface {
 	private function scanSchemaTable(Schema $schema, LinkedEntityLookup $lookup): array {
 		$results = [];
 		try {
-			$objects = $this->magicMapper->findByLinkedEntity($schema, $lookup->magicColumn(), $lookup->entityId);
+			$objects = $this->readableObjects(
+				schema: $schema,
+				objects: $this->magicMapper->findByLinkedEntity($schema, $lookup->magicColumn(), $lookup->entityId),
+				lookup: $lookup
+			);
 			foreach ($objects as $object) {
 				$results[] = $this->objectResult(schema: $schema, object: $object);
 			}
@@ -444,6 +445,51 @@ class LinkedEntityService implements LinkedEntityServiceInterface {
 
 		return $results;
 	}//end scanSchemaTable()
+
+	/**
+	 * The linked objects the caller may read, asked of the object read path per register table.
+	 *
+	 * The scan itself runs without RBAC or multitenancy, so each row is put to
+	 * MagicMapper::filterReadableUuids() (the RBAC + multitenancy filter of
+	 * GET /api/objects/{register}/{schema}/{id}); a row it does not admit is
+	 * dropped, and the drop is logged so an operator can see a caller probing
+	 * other organisations' links (#1534). A failed check admits nothing.
+	 *
+	 * @param Schema             $schema  The schema the rows belong to
+	 * @param ObjectEntity[]     $objects The rows the scan found
+	 * @param LinkedEntityLookup $lookup  The type and entity id looked for
+	 *
+	 * @return ObjectEntity[] The rows the caller may read
+	 *
+	 * @spec openspec/specs/mail-sidebar/spec.md
+	 */
+	private function readableObjects(Schema $schema, array $objects, LinkedEntityLookup $lookup): array {
+		$byRegister = [];
+		foreach ($objects as $object) {
+			$byRegister[(int)$object->getRegister()][] = $object;
+		}
+
+		$readable = [];
+		foreach ($byRegister as $registerId => $rows) {
+			$uuids = array_map(static fn (ObjectEntity $row): string => (string)$row->getUuid(), $rows);
+			$admitted = array_flip($this->magicMapper->filterReadableUuids(registerId: $registerId, schemaId: (int)$schema->getId(), uuids: $uuids));
+			foreach ($rows as $row) {
+				if (isset($admitted[(string)$row->getUuid()]) === true) {
+					$readable[] = $row;
+				}
+			}
+		}
+
+		$dropped = (count($objects) - count($readable));
+		if ($dropped > 0) {
+			$this->logger->info(
+				'[LinkedEntityService] Reverse lookup left out linked rows the caller may not read',
+				['type' => $lookup->type, 'entityId' => $lookup->entityId, 'schema' => $schema->getId(), 'dropped' => $dropped]
+			);
+		}
+
+		return $readable;
+	}//end readableObjects()
 
 	/**
 	 * A reverse-lookup result row for a linked object, with the owning app's detail

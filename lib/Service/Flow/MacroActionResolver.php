@@ -205,4 +205,24 @@ class MacroActionResolver {
 			return null;
 		}
 	}//end loadSchema()
+
+	/**
+	 * Load a schema by id or slug within the caller's organisation, or null.
+	 *
+	 * The scoped twin of loadSchema() for a route that lists what a schema
+	 * declares: a schema of another organisation is not found (#4926).
+	 *
+	 * @param string $schema The schema id or slug.
+	 *
+	 * @return Schema|null The schema.
+	 *
+	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-selections-run-per-object-and-large-selections-become-a-bulk-job
+	 */
+	public function loadSchemaInScope(string $schema): ?Schema {
+		try {
+			return $this->schemas->find($schema, _multitenancy: true, _rbac: true);
+		} catch (\Throwable) {
+			return null;
+		}
+	}//end loadSchemaInScope()
 }//end class
