@@ -1,1 +1,2 @@
 - 2026-12-08T18:49:53Z RUN START cov-pw-4 AXIS=playwright openregister (main 30b341f5): leased cov-playwright-openregister-features-roadmap-menu. gate-19 baseline openregister covered 336 / excluded 8117 / uncovered 2550 of 11003 (11.6%); features-roadmap-menu 16 uncovered.
+- 2026-12-08T18:52:28Z START openregister features-roadmap-menu branch app-lane/cov-pw-4/features-roadmap-menu (3 tests + 11 concrete excludes; WIP pushed, live run pending)
