@@ -67,3 +67,4 @@
 - 2026-12-08T06:59Z MOV (local): #262 (tip CSS). Re-takes: ministry en/nl 48006675426/48006688714, zuiddrecht+baarn en/nl 48006701035/48006713527, frankendesk nl 48006726025. Online and clean: kvk en/nl, frankendesk en. Cloud MOV: don't dispatch.
 - 2026-12-08T07:11Z MOV cloud (acct3): local MOV ran 06:59Z (<50 min ago; re-takes 48006675426/48006688714/48006701035/48006713527/48006726025 are the movie session's). Per rule, one line and end. Open runs of this lane: none.
 - 2026-12-08T07:58Z MOV cloud (acct3): MOV cloud ran 07:11Z (<50 min ago); no FOR workspace-demo lines dated 2026-12-08. Per rule, one line and end. Open runs of this lane: none.
+- 2026-12-08T08:58Z MOV (local): DONE. All 7 films in NL+EN on identity (14 files byte-identical to design-system main), Euro-Office opening cleanly (#259 #260 #262 #263). MOV routines disabled; nothing pending.
