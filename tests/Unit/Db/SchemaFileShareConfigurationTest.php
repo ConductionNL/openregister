@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
+use OCA\OpenRegister\Tests\Support\CheckedSchema;
 use OCA\OpenRegister\Db\Schema;
 use PHPUnit\Framework\TestCase;
 
@@ -32,6 +33,7 @@ class SchemaFileShareConfigurationTest extends TestCase {
 	public function testAutoShareIsKept(): void {
 		$schema = new Schema();
 		$schema->setConfiguration(['autoShare' => true]);
+		CheckedSchema::settled($schema);
 
 		$this->assertSame(['autoShare' => true], $schema->getConfiguration());
 	}//end testAutoShareIsKept()
@@ -42,6 +44,7 @@ class SchemaFileShareConfigurationTest extends TestCase {
 	public function testANonBooleanAutoShareIsDropped(): void {
 		$schema = new Schema();
 		$schema->setConfiguration(['autoShare' => 'yes', 'allowFiles' => true]);
+		CheckedSchema::settled($schema);
 
 		$this->assertSame(['allowFiles' => true], $schema->getConfiguration());
 	}//end testANonBooleanAutoShareIsDropped()
@@ -52,6 +55,7 @@ class SchemaFileShareConfigurationTest extends TestCase {
 	public function testTheRetiredAutoPublishKeyIsKeptUnvalidated(): void {
 		$schema = new Schema();
 		$schema->setConfiguration(['autoPublish' => 'yes']);
+		CheckedSchema::settled($schema);
 
 		$this->assertSame(['autoPublish' => 'yes'], $schema->getConfiguration());
 	}//end testTheRetiredAutoPublishKeyIsKeptUnvalidated()
