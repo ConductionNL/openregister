@@ -391,6 +391,7 @@ components:
       - ".*/lib/Db/MagicMapper/DeletedFilter[.]php"
       - ".*/lib/Db/MagicMapper/DeletedLens[.]php"
       - ".*/lib/Db/MagicMapper/DeletedMarkerTally[.]php"
+      - ".*/lib/Db/MagicMapper/DeletionMoment[.]php"
       - ".*/lib/Db/MagicMapper/DraftListRequest[.]php"
       - ".*/lib/Db/MagicMapper/EmptyTables[.]php"
       - ".*/lib/Db/MagicMapper/EncryptedOrderRefusal[.]php"
