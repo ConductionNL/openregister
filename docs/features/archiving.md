@@ -120,6 +120,8 @@ After execution, the system generates a destruction certificate containing:
 - Total count and data volume destroyed
 - Certificate UUID and timestamp
 
+**About the word "certificate".** In records management a destruction certificate (Dutch: *verklaring van vernietiging*) is the standard name for the signed record that says what was destroyed, when, and on whose approval. It is not an X.509 or PKI certificate: no certificate authority issues or validates it. OpenRegister keeps the archival term because archivists and auditors look for it by that name.
+
 ### Legal Hold Management
 
 Objects can be placed under legal hold to prevent destruction:
