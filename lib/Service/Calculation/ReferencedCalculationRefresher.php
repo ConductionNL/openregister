@@ -574,38 +574,20 @@ class ReferencedCalculationRefresher implements ReferencedCalculationRefresherIn
 	 */
 	private function resave(RegisterSchema $table, ReferencePointer $pointer): int {
 		$rows = $this->referrersOf(table: $table, pointer: $pointer);
-		if ($rows === null) {
+		if ($rows === null || $rows === []) {
 			return 0;
 		}
 
-		if ($this->shouldQueue(rows: $rows) === true && $this->queueRecompute(table: $table, pointer: $pointer) === true) {
+		// A set at the limit is queued, and so is a cascade (a refresh started by a
+		// re-save of this refresher) when a queue exists, so one user write never
+		// re-saves more than SYNC_LIMIT objects per dependency inline (#5141).
+		$cascade = self::$depth > 1 && $this->recomputeQueue !== null;
+		if ((count($rows) >= self::SYNC_LIMIT || $cascade === true) && $this->queueRecompute(table: $table, pointer: $pointer) === true) {
 			return 0;
 		}
 
 		return $this->resaveRows(schema: $table->schema, rows: $rows);
 	}//end resave()
-
-	/**
-	 * Whether the referrers go to the recompute queue instead of being re-saved in the request.
-	 *
-	 * A set that reaches SYNC_LIMIT is queued, and so is any set found by a
-	 * cascade (a refresh started by a re-save of this refresher), so one user
-	 * write never re-saves more than SYNC_LIMIT objects per dependency inline.
-	 * Without a queue a cascade is re-saved in the request, as before.
-	 *
-	 * @param array<int, ObjectEntity> $rows The referring objects found.
-	 *
-	 * @return bool
-	 *
-	 * @spec openspec/specs/computed-fields/spec.md#requirement-a-referenced-change-refreshes-the-materialised-values-that-read-it
-	 */
-	private function shouldQueue(array $rows): bool {
-		if ($rows === []) {
-			return false;
-		}
-
-		return count($rows) >= self::SYNC_LIMIT || (self::$depth > 1 && $this->recomputeQueue !== null);
-	}//end shouldQueue()
 
 	/**
 	 * Queue one recorded recompute over every object that points at the updated one, unless one is pending.
