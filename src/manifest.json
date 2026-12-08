@@ -874,7 +874,10 @@
       "icon": "MapMarkerPath",
       "route": "features-roadmap",
       "section": "footer",
-      "order": 100
+      "order": 100,
+      "visibleIf": {
+        "app.featuresRoadmapEnabled": true
+      }
     },
     {
       "id": "Flows",

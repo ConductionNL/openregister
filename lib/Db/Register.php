@@ -413,7 +413,12 @@ class Register extends Entity implements JsonSerializable, RegisterInterface {
 			return $this->slug;
 		}
 
-		return 'Register #' . ($this->id ?? 'unknown');
+		// An entity that was never saved has no id yet.
+		if (empty($this->id) === true) {
+			return 'Register #unknown';
+		}
+
+		return 'Register #' . $this->id;
 	}//end __toString()
 
 	/**

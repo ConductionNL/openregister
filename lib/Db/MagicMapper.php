@@ -41,6 +41,7 @@ namespace OCA\OpenRegister\Db;
 
 use OCA\OpenRegister\Service\Schemas\SchemaRefInRegister;
 use OCA\OpenRegister\Db\MagicMapper\MagicColumnDriftRetry;
+use OCA\OpenRegister\Db\Register\RegisterSchemaIds;
 use OCA\OpenRegister\Db\MagicMapper\DeletedFilter;
 use OCA\OpenRegister\Db\MagicMapper\EmptyTables;
 use OCA\OpenRegister\Db\MagicMapper\RegistryLens;
@@ -11737,25 +11738,24 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	}//end facetRegisterSchemaPairs()
 
 	/**
-	 * The first register that lists the schema (as a value or a key), else the first register.
+	 * The first register that lists the schema, else the first register.
+	 *
+	 * A register's schemas are a list of ids (RegisterSchemaIds keeps only ids), so only
+	 * the values are matched: a list's positions are not schema ids, and matching them
+	 * paired schema 1 with any register listing two schemas.
 	 *
 	 * @param array<int, Register> $registers The registers, at least one.
 	 * @param int                  $schemaId  The schema id.
 	 *
 	 * @return Register The register.
+	 *
+	 * @spec openspec/specs/magic-table-reads/spec.md
 	 */
 	private function registerHoldingSchema(array $registers, int $schemaId): Register {
+		$schemaIds = new RegisterSchemaIds();
 		foreach ($registers as $register) {
-			$registerSchemas = $register->getSchemas() ?? [];
-			if (is_array($registerSchemas) === true) {
-				$schemaIdStr = (string)$schemaId;
-				$inValues = in_array($schemaId, $registerSchemas, false)
-					|| in_array($schemaIdStr, $registerSchemas, false);
-				$inKeys = array_key_exists($schemaId, $registerSchemas)
-					|| array_key_exists($schemaIdStr, $registerSchemas);
-				if ($inValues === true || $inKeys === true) {
-					return $register;
-				}
+			if ($schemaIds->contains(schemas: $register->getSchemas(), schemaId: $schemaId) === true) {
+				return $register;
 			}
 		}
 
