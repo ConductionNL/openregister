@@ -47,3 +47,4 @@
 - 2026-12-08T23:11:55Z MERGED dossiq#9232 (Fixes #3186, Calls tab) and #9233 (#441 part 3) by the coordinator. Close #3186 by hand (development is not the default branch). Still in the queue: #9234 #9235 #9237 #9238. [skip ci]
 - 2026-12-08T23:12:07Z MERGED dossiq#9234 #9235 #9237 by the coordinator: #441 Dutch docs complete, close #441 by hand. Only #9238 (#3188 part 1) left in the queue. [skip ci]
 - 2026-12-08T23:12:16Z MERGED dossiq#9238 (#3188 part 1) by the coordinator. All PRs of this run are in; queue empty for dossiq-a4. [skip ci]
+- 2026-12-08T23:19:49Z START dossiq-a4 (new run). DOSSIQ-FIXES batches all built (batch 12 #6042-#6047 done in #9097). START #3188 part 2 (case form forwards propertySource) lease dq-issues-20-3188 branch app-lane/dossiq-a4/dq-issues-20-3188b [skip ci]
