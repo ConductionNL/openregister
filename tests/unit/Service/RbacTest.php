@@ -48,6 +48,7 @@
 
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
+use OCA\OpenRegister\Tests\Support\CheckedSchema;
 use OCA\OpenRegister\Kernel\Contracts\Value\GrantActor;
 use OCA\OpenRegister\Kernel\Contracts\Value\GrantObject;
 use OCA\OpenRegister\Kernel\Contracts\Value\GrantQuery;
@@ -409,7 +410,7 @@ class RbacTest extends TestCase {
 			'delete' => ['managers']
 		]);
 
-		$this->assertTrue($schema->validateAuthorization());
+		$this->assertTrue(CheckedSchema::authorizationIsValid($schema));
 
 		// Test invalid action should throw exception.
 		$schema2 = new Schema();
@@ -419,7 +420,7 @@ class RbacTest extends TestCase {
 
 		$this->expectException(\InvalidArgumentException::class);
 		$this->expectExceptionMessage("Invalid authorization action 'invalid-action'");
-		$schema2->validateAuthorization();
+		CheckedSchema::authorizationIsValid($schema2);
 	}
 
 	/**
@@ -434,7 +435,7 @@ class RbacTest extends TestCase {
 
 		$this->expectException(\InvalidArgumentException::class);
 		$this->expectExceptionMessage("Authorization rules for action 'create'");
-		$schema->validateAuthorization();
+		CheckedSchema::authorizationIsValid($schema);
 	}
 
 	/**
