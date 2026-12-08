@@ -138,6 +138,11 @@ interface SchemaInterface extends JsonSerializable {
 	 * during object rendering or validation.
 	 *
 	 * @return bool True if at least one property has non-empty authorization
+	 *
+	 * @deprecated The entity (Kernel) should not construct a Core helper. Ask
+	 *             {@see \OCA\OpenRegister\Db\Schema\PropertyAuthorization::hasAny()} with the
+	 *             schema's getProperties() instead; every Core caller in openregister outside
+	 *             SaveObject and SaveObjects does. Kept until no app calls it.
 	 */
 	public function hasPropertyAuthorization(): bool;
 
@@ -147,6 +152,11 @@ interface SchemaInterface extends JsonSerializable {
 	 * @param string $propertyName The name of the property
 	 *
 	 * @return array|null The authorization rules or null if none defined
+	 *
+	 * @deprecated The entity (Kernel) should not construct a Core helper. Ask
+	 *             {@see \OCA\OpenRegister\Db\Schema\PropertyAuthorization::forProperty()} with the
+	 *             schema's getProperties() instead; every Core caller in openregister outside
+	 *             SaveObject and SaveObjects does. Kept until no app calls it.
 	 */
 	public function getPropertyAuthorization(string $propertyName): ?array;
 
@@ -154,6 +164,11 @@ interface SchemaInterface extends JsonSerializable {
 	 * Get all properties that have authorization rules defined.
 	 *
 	 * @return array<string, array> Map of property names to their authorization rules
+	 *
+	 * @deprecated The entity (Kernel) should not construct a Core helper. Ask
+	 *             {@see \OCA\OpenRegister\Db\Schema\PropertyAuthorization::all()} with the
+	 *             schema's getProperties() instead; every Core caller in openregister outside
+	 *             SaveObject and SaveObjects does. Kept until no app calls it.
 	 */
 	public function getPropertiesWithAuthorization(): array;
 
