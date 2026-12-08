@@ -4,6 +4,7 @@ Ruben, 5 Dec 2026 09:15Z: a lane that finished its own scope keeps working inste
 
 1. Write `- <UTC> OVERFLOW run start` in your own log (below DONE; DONE stays).
 2. Archive first (6 Dec): any open change in any fleet repo whose tasks are ALL ticked gets archived before anything else (openspec archive, delta specs synced, one docs-only PR, merged).
+2b. Launchpad issue batches (Ruben, 8 Dec): take the first unleased batch of `issues/LAUNCHPAD-FIXES.md` (batch 5 belongs to widget-kit-1/2) before any openspec change.
 3. Otherwise pick ONE open openspec change nobody holds, in this order:
    1. dossiq (`openspec/changes/` on development) not leased and not listed in a dossiq-N.txt whose lane has a START line for it;
    2. openregister (main): take from the END of `app-lanes/or-12.txt`, then or-11, ... (the OR lanes work from the top);
