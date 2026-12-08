@@ -466,7 +466,7 @@ class DeleteObjectTest extends TestCase {
 	/**
 	 * A soft delete is announced as a delete too, marked soft (#4299).
 	 *
-	 * @spec openspec/changes/a-delete-is-announced-and-can-notify/specs/object-events/spec.md
+	 * @spec openspec/specs/object-events/spec.md
 	 */
 	public function testASoftDeleteAnnouncesASoftDeletion(): void {
 		$object = $this->createObjectEntity('uuid-soft-event', '2', '5');
