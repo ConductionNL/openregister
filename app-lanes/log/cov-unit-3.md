@@ -4,3 +4,4 @@
 - 2026-12-08T05:56:20Z decidiq: 6 helpers on batches b1-b6 (~435 of 2610 uncovered lines each, branches app-lane/cov-unit-3/phpunit-decidiq-b1..b6, development 39d325a)
 - 2026-12-08T06:19:44Z MERGED decidiq#2841 (b5: 24 classes to 100%, 346/435 batch lines, 11 OR declaration stubs; full suite OK 5864 tests; branch alone 93.84%)
 - 2026-12-08T06:21:11Z MERGED decidiq#2842 (b1: 43/51 classes to 100%, 404/435 lines) #2843 (b4: 54/61 classes to 100%, 419/435 lines; CaseSystemExchangeTest conflict with b5 resolved keeping both); full suite OK 6132 tests
+- 2026-12-08T06:24:10Z MERGED decidiq#2844 (b3: 10 classes to 100%, 25 batch classes fully covered bar unreachable; full suite OK 6262 tests)
