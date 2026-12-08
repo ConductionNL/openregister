@@ -22,3 +22,4 @@
 - 2026-12-08T11:00:43Z filinq before: pcov phpunit-unit.xml 95.10% (47759/50220, 8857 tests, 1 failure, 0 risky) at development 92ca5b1
 - 2026-12-08T11:00:43Z MERGED filinq#2722 (EditorRelayScriptListenerTest followed the registry after #2689: richdocuments delivers, ONLYOFFICE not; failures 1 -> 0); .coverage-baseline 84.00 -> 94.60
 - 2026-12-08T11:00:43Z filinq: 6 helpers on batches b1-b6 (~410 of 2461 uncovered lines each, branches app-lane/cov-unit-3/phpunit-filinq-b1..b6, development 72b4e33)
+- 2026-12-08T11:07:53Z RUN START cov-unit-3 phpunit portaliq (holder session-20261208T105727-f25b4c94): filinq lease still held by this lane's 10:13Z run (43 min, may still be running), so took the next free app in the phpunit order; leased cov-phpunit-portaliq. development 15f66d4
