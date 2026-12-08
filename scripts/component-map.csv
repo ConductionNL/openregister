@@ -3590,6 +3590,7 @@ Service/UserLinkWriter.php,50,Service,Integrations,Integrations/Service/UserLink
 Service/UserMigration/ImportReport.php,20,Service,Service,Service/UserMigration/ImportReport.php,0,,Platform
 Service/UserMigration/PersonalStateMigrator.php,177,Service,Service,Service/UserMigration/PersonalStateMigrator.php,0,,Platform
 Service/UserMigration/PersonalStateReader.php,40,Service,Service,Service/UserMigration/PersonalStateReader.php,0,,Platform
+Service/UserMigration/PreferenceKey.php,76,Service,Service,Service/UserMigration/PreferenceKey.php,0,,Platform
 Service/UserMigration/RegisterReferences.php,39,Service,Service,Service/UserMigration/RegisterReferences.php,0,,Platform
 Service/UserService.php,864,Service,Access,Access/Service/UserService.php,0,,Core
 Service/Vectorization/Strategies/FileVectorizationStrategy.php,86,Service,Access,Access/Service/Vectorization/Strategies/FileVectorizationStrategy.php,0,,Core
@@ -4524,6 +4525,7 @@ Db/SchemaFollowerMapper.php,,Db,,,,,Core
 Middleware/SchemaChangeHeaderMiddleware.php,,Middleware,,,,,Platform
 Notification/SchemaChangeSubjectRenderer.php,,Notification,,,,,Notifications
 Service/Schema/SchemaChangeNoticeService.php,,Service,,,,,Core
+Service/Schema/SchemaChangeNote.php,,Service,,,,,Core
 Db/MagicMapper/SearchFolding.php,234,Db,Service,Service/Db/MagicMapper/SearchFolding.php,0,,Core
 Db/MagicMapper/MagicUnaccentProbe.php,160,Db,Service,Service/Db/MagicMapper/MagicUnaccentProbe.php,0,,Core
 Db/MagicMapper/AccentFoldingSetting.php,81,Db,Service,Service/Db/MagicMapper/AccentFoldingSetting.php,0,,Core
@@ -4615,6 +4617,7 @@ Service/Connection/ConnectionReportKind.php,,Service,,,,,Integrations
 Service/Object/SaveObjects/BulkObjectQuota.php,,Service,,,,,Core
 Service/Object/SaveObjects/BulkQuotaTally.php,,Service,,,,,Core
 Service/Query/ReferenceFilterParser.php,,Service,,,,,Core
+Service/Query/ReferenceRegister.php,,Service,,,,,Core
 Service/File/DocumentReferenceMap.php,246,Service,Service,Service/File/DocumentReferenceMap.php,0,,Core
 Service/File/DocumentStore.php,219,Service,Service,Service/File/DocumentStore.php,0,,Core
 Repair/ImportRedactionPolicyRegister.php,14,Repair,Platform,Platform/Repair/ImportRedactionPolicyRegister.php,0,,Platform
@@ -4766,6 +4769,7 @@ Controller/FlowWebhookController.php,257,Controller,Flows,Flows/Controller/FlowW
 Controller/Support/RawRequestBody.php,62,Controller,Flows,Flows/Controller/Support/RawRequestBody.php,0,,Kernel
 Service/Flow/FlowWebhookSecrets.php,221,Service,Flows,Flows/Service/Flow/FlowWebhookSecrets.php,0,,Processes
 Service/Flow/Nodes/TriggerWebhookNode.php,171,Service,Flows,Flows/Service/Flow/Nodes/TriggerWebhookNode.php,0,,Processes
+Service/Flow/Nodes/WebhookAuthentication.php,62,Service,Flows,Flows/Service/Flow/Nodes/WebhookAuthentication.php,0,,Processes
 Service/Flow/Nodes/TriggerWebhookNodeInterface.php,33,Service,Flows,Flows/Service/Flow/Nodes/TriggerWebhookNodeInterface.php,0,,Processes
 Controller/Support/CodedOptionPage.php,,Controller,,,,,Core
 Service/OwnedWebhookView.php,288,Service,Service,Service/OwnedWebhookView.php,0,,Integrations
@@ -4829,6 +4833,7 @@ Files/Service/File/Pdf/PdfInfoText.php,,Files,,,,,Files
 Db/OriginalCustody.php,,Db,,,,,Files
 Db/OriginalCustodyMapper.php,,Db,,,,,Files
 Service/Anonymisation/OriginalCustodyService.php,,Service,,,,,Files
+Service/Anonymisation/AnonymisedCopyName.php,,Service,,,,,Files
 Controller/RedactionCustodyController.php,,Controller,,,,,Files
 BackgroundJob/OriginalRetentionJob.php,,BackgroundJob,,,,,Files
 Migration/Version1Date20261114100300.php,,Migration,,,,,Platform
