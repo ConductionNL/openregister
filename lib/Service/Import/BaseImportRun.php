@@ -229,6 +229,7 @@ class BaseImportRun {
 	 * @return array<string, mixed> The completed or failed job.
 	 *
 	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
+	 * @spec openspec/changes/unit-test-coverage/tasks.md
 	 * @SuppressWarnings(PHPMD.ErrorControlOperator) Best-effort temp-file cleanup; a missing file must not fail it.
 	 */
 	public function run(array $job, ?IUser $user): array {
@@ -245,7 +246,10 @@ class BaseImportRun {
 			$report = ['error' => $error->getMessage()];
 			$state  = RunRecordsInterface::STATE_FAILED;
 		} finally {
-			@unlink($path);
+			// Only a staged export is this job's to remove; a path it refused is left alone.
+			if (str_starts_with(basename($path), self::FILE_PREFIX) === true) {
+				@unlink($path);
+			}
 		}
 
 		return $this->records->save((int) $job['id'], ['state' => $state, 'report' => $report]);
