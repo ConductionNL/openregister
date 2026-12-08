@@ -28,6 +28,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Calculation;
 
 use Exception;
+use OCA\OpenRegister\Kernel\Contracts\Core\DeclarationRefusalInterface;
 
 /**
  * A property-level calculation declaration the schema save refuses.
@@ -35,7 +36,7 @@ use Exception;
  * ADR-005: a declaration that cannot be evaluated refuses the save and names
  * the property. It never stores an annotation that will silently write nothing.
  */
-final class CalculationDeclarationException extends Exception {
+final class CalculationDeclarationException extends Exception implements DeclarationRefusalInterface {
 
 	/**
 	 * Build the exception from the validator's error rows.
