@@ -94,6 +94,16 @@ use OCA\OpenRegister\Kernel\Contracts\TextExtractionServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\UploadServiceInterface;
 use OCA\OpenRegister\Notifications\Service\TimelineVisibilityServiceInterface;
 use OCA\OpenRegister\Service\FileServiceInterface;
+use OCA\OpenRegister\Files\Db\EntityRelationMapperInterface;
+use OCA\OpenRegister\Files\Service\File\CallerFileAccess;
+use OCA\OpenRegister\Files\Service\File\ManagedFiles;
+use OCA\OpenRegister\Files\Service\FileSettingRules;
+use OCA\OpenRegister\Kernel\Contracts\Files\CallerFileRightsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Files\EntityMentionDecisionsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Files\FileSettingRulesInterface;
+use OCA\OpenRegister\Kernel\Contracts\Files\ManagedFilesInterface;
+use OCA\OpenRegister\Kernel\Contracts\Files\OfficeDocumentConversionInterface;
+use OCA\OpenRegister\Kernel\Contracts\Files\RegisterFolderProvisioningInterface;
 use OCA\OpenRegister\Kernel\Contracts\UrlFileFetchInterface;
 use OCA\OpenRegister\Service\File\UrlFileFetcher;
 use OCA\OpenRegister\Service\Object\CopyFiles;
@@ -115,6 +125,7 @@ final class FilesRegistrar
      */
     public const BINDINGS = [
         AccessLinkReaderInterface::class          => AccessLinkReader::class,
+        CallerFileRightsInterface::class          => CallerFileAccess::class,
         ChunkIndexOverviewInterface::class        => ChunkMapper::class,
         ChunkMapperInterface::class               => ChunkMapper::class,
         ChunkSourceReaderInterface::class         => ChunkMapper::class,
@@ -122,6 +133,7 @@ final class FilesRegistrar
         DetectionPatternsVersionInterface::class  => PatternSetVersion::class,
         BasePatternSetInterface::class            => PatternSetVersion::class,
         DocumentProcessingHandlerInterface::class => DocumentProcessingHandler::class,
+        EntityMentionDecisionsInterface::class    => EntityRelationMapperInterface::class,
         TextEntityDetectorInterface::class        => EntityRecognitionHandler::class,
         FileAccountInterface::class               => FileOwnershipHandler::class,
         FileAuditHandlerInterface::class          => FileAuditHandler::class,
@@ -137,16 +149,20 @@ final class FilesRegistrar
         FileReadRestrictionInterface::class       => FileRestrictionGuard::class,
         FileRestrictionGuardInterface::class      => FileRestrictionGuard::class,
         FileScopeInterface::class                 => FileScopeReader::class,
+        FileSettingRulesInterface::class          => FileSettingRules::class,
         FileSharingHandlerInterface::class        => FileSharingHandler::class,
         FileTagCatalogueInterface::class          => FileServiceInterface::class,
+        ManagedFilesInterface::class              => ManagedFiles::class,
         NcOfficeConverterInterface::class         => ConversionManagerConverter::class,
         NoteServiceInterface::class               => NoteService::class,
         ObjectFileCopierInterface::class          => CopyFiles::class,
         ObjectFileRightsInterface::class          => ObjectFileAccess::class,
         ObjectFileRecordsInterface::class         => FileMapper::class,
         ObjectFilesArchiveInterface::class        => ObjectFilesArchive::class,
+        OfficeDocumentConversionInterface::class  => ConversionManagerConverter::class,
         ReadableFileHitsInterface::class          => FileReadScope::class,
         RegisterFolderProvisionerInterface::class => RegisterFolderProvisioner::class,
+        RegisterFolderProvisioningInterface::class => RegisterFolderProvisioner::class,
         RegisterFolderRecordsInterface::class     => RegisterFolderRecorder::class,
         RiskLevelServiceInterface::class          => RiskLevelService::class,
         ShareLinkUrlInterface::class              => ShareUrlBuilder::class,

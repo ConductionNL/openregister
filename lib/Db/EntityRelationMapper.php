@@ -28,6 +28,7 @@ use OCA\OpenRegister\Exception\DecisionConflictException;
 use OCA\OpenRegister\Files\Db\EntityMention;
 use OCA\OpenRegister\Files\Db\EntityRelationMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\EntityEventsInterface;
+use OCA\OpenRegister\Kernel\Contracts\EntityRelationInterface;
 use OCA\OpenRegister\Kernel\Contracts\RelationDecisionUpdate;
 use OCP\IUser;
 use OCP\AppFramework\Db\Entity;
@@ -811,13 +812,15 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 	 * actually changed.
 	 *
 	 * Takes main's DecisionMetadataEdit, or the release's relation, fields and acting user, by name or
-	 * by position (a relation in the first slot); an edit wins.
+	 * by position (a relation in the first slot); an edit wins. The relation, fields and acting user are
+	 * also the form the Files port EntityMentionDecisionsInterface declares; a relation that is not the
+	 * stored row is read by its id first.
 	 *
-	 * @param DecisionMetadataEdit|EntityRelation|null $edit       The pre-loaded relation row (callers handle find/404), the fields and the acting
-	 *                                                             user; a relation here is the release's positional `$relation`.
-	 * @param array|null                               $fields     The decision fields to change.
-	 * @param IUser|null                               $actingUser The user making the change.
-	 * @param EntityRelation|null                      $relation   The pre-loaded relation row.
+	 * @param DecisionMetadataEdit|EntityRelationInterface|null $edit       The pre-loaded relation row (callers handle find/404), the fields and
+	 *                                                                      the acting user; a relation here is the release's positional `$relation`.
+	 * @param array|null                                        $fields     The decision fields to change.
+	 * @param IUser|null                                        $actingUser The user making the change.
+	 * @param EntityRelationInterface|null                      $relation   The pre-loaded relation row.
 	 *
 	 * @return EntityRelation The (possibly unchanged) row.
 	 *
@@ -827,12 +830,12 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 	 * @throws InvalidArgumentException When neither an edit nor a relation and fields is given.
 	 */
 	public function updateDecisionMetadata(
-		DecisionMetadataEdit|EntityRelation|null $edit = null,
+		DecisionMetadataEdit|EntityRelationInterface|null $edit = null,
 		array|null $fields = null,
 		IUser|null $actingUser = null,
-		EntityRelation|null $relation = null,
+		EntityRelationInterface|null $relation = null,
 	): EntityRelation {
-		if ($edit instanceof EntityRelation) {
+		if ($edit instanceof EntityRelationInterface) {
 			$relation ??= $edit;
 			$edit       = null;
 		}
@@ -842,7 +845,7 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 				throw new InvalidArgumentException('updateDecisionMetadata() needs a relation and fields, or a DecisionMetadataEdit.');
 			}
 
-			$edit = new DecisionMetadataEdit(relation: $relation, fields: $fields, actingUser: $actingUser);
+			$edit = new DecisionMetadataEdit(relation: $this->storedRow(relation: $relation), fields: $fields, actingUser: $actingUser);
 		}
 
 		self::assertDecisionFieldsValid(fields: $edit->fields);
@@ -1268,7 +1271,10 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 	 * the stored link is still `$expectedUuid` (null: none), so two reviewers
 	 * taking a first decision at once cannot both link theirs.
 	 *
-	 * @param EntityRelation $relation The relation.
+	 * A relation that is not the stored row (the Files port takes the Kernel EntityRelationInterface) is
+	 * read by its id first.
+	 *
+	 * @param EntityRelationInterface $relation The relation.
 	 * @param string $decisionUuid The decision's uuid.
 	 * @param string|null $expectedUuid The link the caller read before deciding; only read when guarded.
 	 * @param bool $guarded Whether to write only while the stored link is still `$expectedUuid`.
@@ -1283,11 +1289,12 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 	 * extra statement, not a second behaviour.
 	 */
 	public function linkDecision(
-		EntityRelation $relation,
+		EntityRelationInterface $relation,
 		string $decisionUuid,
 		?string $expectedUuid = null,
 		bool $guarded = false,
 	): EntityRelation {
+		$relation = $this->storedRow(relation: $relation);
 		if ($guarded === true) {
 			$this->swapStoredLink(qb: $this->decisionLinkUpdate(relation: $relation, decisionUuid: $decisionUuid), expectedUuid: $expectedUuid);
 		}
@@ -1296,6 +1303,23 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 
 		return $this->update(entity: $relation);
 	}//end linkDecision()
+
+	/**
+	 * The stored row behind a relation: the relation itself when it is one, else the row with its id.
+	 *
+	 * @param EntityRelationInterface $relation The relation.
+	 *
+	 * @return EntityRelation The stored row.
+	 *
+	 * @throws \OCP\AppFramework\Db\DoesNotExistException When a relation that is not the row names no stored id.
+	 */
+	private function storedRow(EntityRelationInterface $relation): EntityRelation {
+		if ($relation instanceof EntityRelation) {
+			return $relation;
+		}
+
+		return $this->find(id: (int)$relation->getId());
+	}//end storedRow()
 
 	/**
 	 * The update that points one relation at a decision, before its guard.
