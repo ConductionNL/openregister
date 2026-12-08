@@ -297,6 +297,57 @@ sessions = [
                         "pm.expect(waived.hearingWaived).to.eql(true);")),
 ]
 
+# ---- part 3 (cov-newman-4 run 2): checklist runs on a case ----
+CL = C + '/checklist-results'
+TPL = {'name': 'Newman flows checklist', 'version': 1, 'status': 'active', 'active': True,
+       'sections': [{'name': 'Escape routes', 'items': [
+           {'id': 'route-wide', 'label': 'Escape route at least 85 cm wide', 'responseType': 'yes_no_na', 'required': True},
+           {'id': 'note', 'label': 'Remarks', 'responseType': 'text'}]}]}
+checklists = [
+    req('seed an active checklist template', 'POST', OR + '/inspectionChecklistTemplate',
+        status(201) + t('the template is stored with one required item', "const b = pm.response.json();",
+                        "pm.expect(b.sections[0].items[0].required).to.eql(true);", save('flow_template', 'b.id')),
+        body=TPL),
+    req('a new case has no checklist runs', 'GET', CL,
+        status(200) + t('the run list is empty', "pm.expect(pm.response.json()).to.be.an('array').that.is.empty;")),
+    req('a run without a checklist is refused', 'POST', CL,
+        status(400) + t('the refusal names checklistId', "pm.expect(pm.response.json().message).to.eql('checklistId is required');"),
+        body={'responses': []}),
+    req('a run on an unknown template is refused', 'POST', CL,
+        status(422) + t('the refusal names the unknown template', "pm.expect(pm.response.json().message).to.eql('Unknown checklist template: " + MISSING + "');"),
+        body={'checklistId': MISSING, 'responses': []}),
+    req('a run that leaves a required item open is refused', 'POST', CL,
+        status(422) + t('the refusal names the open item', "pm.expect(pm.response.json().message).to.eql('Required item not answered: Escape route at least 85 cm wide');"),
+        body={'checklistId': '{{flow_template}}', 'responses': [{'itemId': 'note', 'value': 'not measured'}]}),
+    req('a non-admin outsider cannot submit a run', 'POST', CL,
+        status(403) + t('access is denied', "pm.expect(pm.response.json().error).to.eql('Not authorized');"),
+        who=USER, body={'checklistId': '{{flow_template}}', 'responses': [{'itemId': 'route-wide', 'value': 'ja'}]}),
+    req('an anonymous caller cannot submit a run', 'POST', CL,
+        status(401) + t('no run is returned', "pm.expect(pm.response.json()).to.not.have.property('result');"),
+        who=None, body={'checklistId': '{{flow_template}}', 'responses': [{'itemId': 'route-wide', 'value': 'ja'}]}),
+    req('submit a conforming run', 'POST', CL,
+        status(201) + t('the run is completed and conforms', "const b = pm.response.json();",
+                        "pm.expect(b.case).to.eql(pm.collectionVariables.get('flow_case'));",
+                        "pm.expect(b.checklist).to.eql(pm.collectionVariables.get('flow_template'));",
+                        "pm.expect(b.state).to.eql('completed');", "pm.expect(b.result).to.eql('conform');",
+                        "pm.expect(b.failedItems).to.eql(0);",
+                        "pm.expect(b.inspector).to.eql(pm.collectionVariables.get('admin_user'));",
+                        "pm.expect(b.items[0]).to.eql({itemId: 'route-wide', value: 'ja', result: 'pass'});", save('flow_run', 'b.id')),
+        body={'checklistId': '{{flow_template}}', 'responses': [{'itemId': 'route-wide', 'value': 'ja'}, {'itemId': 'note', 'value': 'Measured 90 cm'}]}),
+    req('submit a run that fails the required item', 'POST', CL,
+        status(201) + t('the run does not conform and counts one failed item', "const b = pm.response.json();",
+                        "pm.expect(b.result).to.eql('non_conform');", "pm.expect(b.failedItems).to.eql(1);",
+                        "pm.expect(b.items[0].result).to.eql('fail');"),
+        body={'checklistId': '{{flow_template}}', 'responses': [{'itemId': 'route-wide', 'value': 'nee'}]}),
+    req('a non-admin outsider cannot read the runs', 'GET', CL,
+        status(403) + t('no runs are returned', "pm.expect(pm.response.json()).to.not.be.an('array');"), who=USER),
+    req('the case lists both runs', 'GET', CL,
+        status(200) + t('one conforming and one failing run', "const r = pm.response.json();",
+                        "pm.expect(r).to.have.lengthOf(2);",
+                        "pm.expect(r.map(x => x.result).sort()).to.eql(['conform', 'non_conform']);",
+                        "pm.expect(r.map(x => x.id)).to.include(pm.collectionVariables.get('flow_run'));")),
+]
+
 cleanup = [
     req('delete the goal', 'DELETE', '/index.php/apps/openregister/api/objects/dossiq/casePlanGoal/{{flow_goal}}', status(204, 200)),
     req('the case has no goals left', 'GET', C + '/goals',
@@ -306,6 +357,7 @@ cleanup = [
     req('delete the waived hearing', 'DELETE', '/index.php/apps/openregister/api/objects/dossiq/hearingSession/{{flow_session_waived}}', status(204, 200)),
     req('the findings case has no findings left', 'GET', FC,
         status(200) + t('the finding list is empty again', "pm.expect(pm.response.json().findings).to.be.an('array').that.is.empty;")),
+    req('delete the checklist template', 'DELETE', '/index.php/apps/openregister/api/objects/dossiq/inspectionChecklistTemplate/{{flow_template}}', status(204, 200)),
     req('a case is never deleted by hand (archival schema)', 'DELETE', OR + '/case/{{flow_case_2}}',
         status(403) + t('the refusal names the archival rule', "pm.expect(pm.response.json().error).to.eql('SCHEMA_ARCHIVAL_IMMUTABLE');")),
 ]
@@ -320,10 +372,11 @@ items = [setup,
          {'name': '05 seed: a finding type with approval and letter, a hearing type, a case of each', 'item': seed2},
          {'name': '06 seeded: findings (verdicts, record, approve once, letter refusals)', 'item': findings},
          {'name': '07 seeded: case sessions (plan, floor and invitee refusals, attendance, minutes, waiver)', 'item': sessions},
+         {'name': '08 seeded: checklist runs (template, refusals, conforming and failing run)', 'item': checklists},
          {'name': '98 cleanup', 'item': cleanup}] + teardown
-variables = read['variable'] + [{'key': k, 'value': ''} for k in ('flow_case_type', 'flow_case', 'flow_case_2', 'flow_goal', 'flow_finding_type', 'flow_finding_case', 'flow_session_type', 'flow_session_case', 'flow_finding', 'flow_far', 'flow_near', 'flow_session', 'flow_session_waived')]
+variables = read['variable'] + [{'key': k, 'value': ''} for k in ('flow_case_type', 'flow_case', 'flow_case_2', 'flow_goal', 'flow_finding_type', 'flow_finding_case', 'flow_session_type', 'flow_session_case', 'flow_finding', 'flow_far', 'flow_near', 'flow_session', 'flow_session_waived', 'flow_template', 'flow_run')]
 col = {'info': {'name': 'dossiq-api-flows',
-                'description': 'Seeded success paths on dossiq\'s own case routes: seeds a case type and two cases through the OpenRegister objects API, then adds/lists/closes a goal, checks the access purpose, relates/unrelates the cases (both sides), records/approves a finding with the letter refusals, plans/attends/minutes/waives a hearing, with error paths and non-admin/anonymous refusals on the real objects, removes the goal, finding and hearings; the cases stay because the case schema is archival (delete refused, asserted), and each run seeds fresh ones. Generated by cov/tools/newman-flows/gen_dq.py on the sig-pipeline/state branch.',
+                'description': 'Seeded success paths on dossiq\'s own case routes: seeds a case type and two cases through the OpenRegister objects API, then adds/lists/closes a goal, checks the access purpose, relates/unrelates the cases (both sides), records/approves a finding with the letter refusals, plans/attends/minutes/waives a hearing, submits conforming and failing checklist runs, with error paths and non-admin/anonymous refusals on the real objects, removes the goal, finding, hearings and checklist template; the cases stay because the case schema is archival (delete refused, asserted), and each run seeds fresh ones. Generated by cov/tools/newman-flows/gen_dq.py on the sig-pipeline/state branch.',
                 'schema': 'https://schema.getpostman.com/json/collection/v2.1.0/collection.json'},
        'item': items, 'variable': variables}
 out = f'{repo}/tests/postman/dossiq-api-flows.postman_collection.json'
