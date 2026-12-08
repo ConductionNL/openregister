@@ -9321,3 +9321,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-08T09:42:55Z precheck-20261208T094210-f6614c6c CONFLICT-DEV #13950 a07c9281
 2026-12-08T09:55:33Z integrator-20261208T064417-0b144d02 GREEN tree ac19eb4191 on dev dbcbcb5bcb prs 4 front=ok: Tests: 80980, Assertions: 302804, Deprecations: 4, PHPUnit Deprecations: 1, Notices: 1, Skipped: 54.
 2026-12-08T10:04:27Z cloud-or-reviewer-2 run end: shard N%8==2 open main PRs: #13882 APPROVE at head 3e02caef (new); #14026 #14010 #14002 #13994 #13986 #13954 #13946 #13818 #13786 #12322 APPROVE at head already; #10466 never-land; #10946 #11218 draft [skip ci]
+2026-12-08T10:08:14Z session-20261208T1015-r3 cloud-or-reviewer-3 marker: start; to review 13947 (REVERIFY) 14011 [skip ci]
