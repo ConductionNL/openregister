@@ -34,3 +34,4 @@ PHASE 1 BUILD
 - 2026-12-08T11:35:51Z nextcloud-vue#3301 now carries #2191 too (head 34985f58): NCVUE-FIXES batch 10 complete; lease nv-issues-10 released
 - 2026-12-08T11:36:19Z SKIP nv-issues-15: leased by another lane (START line above withdrawn)
 - 2026-12-08T11:37:07Z START openregister: searchObjectsBySlug accepts a numeric schema id the register carries (dossiq#1361, DOSSIQ-FIXES batch 8 OR half), lease xrepo-openregister-slug-search-schema-id-1361, branch app-lane/or-a3/slug-search-schema-id
+- 2026-12-08T11:38:33Z PR openregister#14052 (dossiq#1361 OR half: numeric schema id on the slug path), MERGE PLEASE; lease xrepo-openregister-slug-search-schema-id-1361 released
