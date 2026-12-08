@@ -6340,6 +6340,8 @@ deptrac:
         - type: directory
           value: 'lib/Search/Service/RegisterSchemaPair[.]php$'
         - type: directory
+          value: 'lib/Search/Service/SavedViews[.]php$'
+        - type: directory
           value: 'lib/Search/Service/SearchAnnotationValidators[.]php$'
         - type: directory
           value: 'lib/Search/Service/SizeTally[.]php$'

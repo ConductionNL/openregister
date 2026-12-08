@@ -3181,6 +3181,7 @@ components:
       - ".*/lib/Search/Service/PrivateViewCreator[.]php"
       - ".*/lib/Search/Service/RegisterSchemaLookup[.]php"
       - ".*/lib/Search/Service/RegisterSchemaPair[.]php"
+      - ".*/lib/Search/Service/SavedViews[.]php"
       - ".*/lib/Search/Service/SearchAnnotationValidators[.]php"
       - ".*/lib/Search/Service/SizeTally[.]php"
       - ".*/lib/Search/Service/StoredViewQueries[.]php"
