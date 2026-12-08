@@ -55,6 +55,7 @@ use OCA\OpenRegister\Db\MagicMapper\StatisticsScope;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Kernel\Contracts\PropertySearchProfileInterface;
 use OCA\OpenRegister\Kernel\Contracts\QueryTimerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ReadPurposeGuardInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RequestLanguagesInterface;
 use OCA\OpenRegister\Db\MagicMapper\TableSearch;
@@ -113,6 +114,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Db\MagicMapper\MagicPaginatedSearch;
 use OCA\OpenRegister\Db\MagicMapper\MagicSearchRequest;
 use OCA\OpenRegister\Db\MagicMapper\LinkedEntityRef;
+use OCA\OpenRegister\Service\Object\TranslationHandlerInterface;
 use OCA\OpenRegister\Db\MagicMapper\FolderRecord;
 use OCA\OpenRegister\Db\MagicMapper\RelationBatchLookup;
 use OCA\OpenRegister\Db\MagicMapper\UuidBatchLookup;
@@ -259,7 +261,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicMapperRuntime;
  * @SuppressWarnings(PHPMD.UnusedFormalParameter)
  * @SuppressWarnings(PHPMD.LongVariable)
  */
-class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
+class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, ObjectReaderInterface {
 	use MagicColumnNameTrait;
 
 	/**
@@ -10404,6 +10406,34 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	public function findMultiple(array $ids): array {
 		return $this->findMultipleAcrossAllMagicTables(uuids: $ids);
 	}//end findMultiple()
+
+
+	/**
+	 * The names of the translatable properties of a schema, as the translation handler reads them.
+	 *
+	 * @param Schema $schema The schema.
+	 *
+	 * @return array<int, string>
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function translatableProperties(Schema $schema): array {
+		return $this->container->get(TranslationHandlerInterface::class)->getTranslatableProperties(schema: $schema);
+	}//end translatableProperties()
+
+	/**
+	 * Whether and when a user last saw an object, as the read-state mapper stores it.
+	 *
+	 * @param string $userId     The user.
+	 * @param string $objectUuid The object.
+	 *
+	 * @return ObjectReadState|null
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function readState(string $userId, string $objectUuid): ?ObjectReadState {
+		return $this->container->get(ObjectReadStateMapperInterface::class)->findOne(userId: $userId, objectUuid: $objectUuid);
+	}//end readState()
 
 	/**
 	 * Which of these UUIDs, all living in one register+schema table, may the caller read?
