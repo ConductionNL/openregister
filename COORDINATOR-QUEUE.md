@@ -10874,3 +10874,4 @@ PR PLEASE (cov-pw-3) dossiq branch app-lane/cov-pw-3/case-list-find-and-narrow -
 - 2026-12-08T18:57Z or-mod-recut READY openregister#14142 head f108b91592f40e4d82f7f962784e4ecf6c62fad6: re-cut of #13941, php -l, phpstan, 12 touched/named test files, architecture tests, modularity check green [skip ci]
 - 2026-12-08T18:57Z or-mod-recut READY openregister#14143 head e84761b775c74f2fde13f99c9a9cd963c12f5e41: re-cut of #14007, php -l, phpstan, architecture + binding tests, modularity check green [skip ci]
 - 2026-12-08T18:58Z or-mod-recut READY openregister#14145 head afa64c6296e58f805bf9a09facea9f4ac46698ec: re-cut of #13945, php -l, phpstan, Party/ObjectAccess tests, architecture tests, modularity check green [skip ci]
+- 2026-12-08T18:59Z or-mod-recut READY openregister#14146 head 226fde129eeb02a374a402fc9c675da7b0f51bd5: re-cut of #14011, php -l + phpstan + 69 touched tests + architecture tests + modularity check green [skip ci]
