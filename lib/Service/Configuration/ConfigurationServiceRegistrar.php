@@ -53,6 +53,7 @@ use OCA\OpenRegister\Service\ConfigurationDeployment\DeploymentService;
 use OCA\OpenRegister\Service\ConfigurationDeployment\DeploymentValues;
 use OCA\OpenRegister\Service\ConfigurationService;
 use OCA\OpenRegister\Service\FileService;
+use OCA\OpenRegister\Kernel\Contracts\SchemaConfigurationCheckInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Search\SearchBackendSettingsInterface;
 use OCA\OpenRegister\Service\Schema\SchemaVersioningService;
@@ -316,7 +317,11 @@ final class ConfigurationServiceRegistrar {
 				appConfig: $run->container->get('OCP\IAppConfig'),
 				importJobs: $importJobRecorder
 			),
-			schemaSteps: new SchemaImportSteps(shippedGuard: $shippedGuard, installer: $schemaInstaller),
+			schemaSteps: new SchemaImportSteps(
+				shippedGuard: $shippedGuard,
+				installer: $schemaInstaller,
+				configurationCheck: $run->container->get(SchemaConfigurationCheckInterface::class)
+			),
 			logger: $run->logger,
 			appDataPath: $run->appDataPath,
 			objectService: $run->container->get(ObjectOperationsInterface::class)

@@ -17,6 +17,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
+use OCA\OpenRegister\Tests\Support\CheckedSchema;
 use OCA\OpenRegister\Db\Schema;
 use PHPUnit\Framework\TestCase;
 
@@ -28,6 +29,7 @@ class SchemaObjectSlugConfigurationTest extends TestCase {
 	public function testBothKeysArePersisted(): void {
 		$schema = new Schema();
 		$schema->setConfiguration(['objectSlugField' => 'kenmerk', 'objectSlugSuffix' => true]);
+		CheckedSchema::settled($schema);
 
 		$this->assertSame('kenmerk', $schema->getConfiguration()['objectSlugField']);
 		$this->assertTrue($schema->getConfiguration()['objectSlugSuffix']);
@@ -36,6 +38,7 @@ class SchemaObjectSlugConfigurationTest extends TestCase {
 	public function testAnEmptySlugFieldIsStoredAsNull(): void {
 		$schema = new Schema();
 		$schema->setConfiguration(['objectSlugField' => '']);
+		CheckedSchema::settled($schema);
 
 		$this->assertArrayHasKey('objectSlugField', $schema->getConfiguration());
 		$this->assertNull($schema->getConfiguration()['objectSlugField']);
@@ -46,6 +49,7 @@ class SchemaObjectSlugConfigurationTest extends TestCase {
 		$schema->setConfiguration(
 			['objectSlugField' => 'kenmerk', 'objectSlugSuffix' => 'yes', 'objectNameField' => 'titel']
 		);
+		CheckedSchema::settled($schema);
 
 		$configuration = $schema->getConfiguration();
 		$this->assertArrayNotHasKey('objectSlugSuffix', $configuration);
@@ -56,13 +60,14 @@ class SchemaObjectSlugConfigurationTest extends TestCase {
 	public function testAConfigurationWithoutTheKeysIsUnchanged(): void {
 		$schema = new Schema();
 		$schema->setConfiguration(['objectNameField' => 'titel']);
+		CheckedSchema::settled($schema);
 
 		$this->assertSame(['objectNameField' => 'titel'], $schema->getConfiguration());
 	}
 
 	public function testTheKeysSurviveAnImportThroughHydrate(): void {
 		$schema = new Schema();
-		$schema->hydrate(['title' => 'Convenanten', 'configuration' => ['objectSlugField' => 'kenmerk']]);
+		CheckedSchema::settled($schema->hydrate(['title' => 'Convenanten', 'configuration' => ['objectSlugField' => 'kenmerk']]));
 
 		$this->assertSame('kenmerk', $schema->getConfiguration()['objectSlugField']);
 	}

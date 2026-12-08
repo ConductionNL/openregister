@@ -7,7 +7,6 @@
   "lib/Controller/Support/GeoServices.php -> lib/Search/Service/Geo/GeoFeatureCollectionBuilderInterface.php",
   "lib/Db/AuditTrailMapperInterface.php -> lib/Db/AuditTrail.php",
   "lib/Db/Schema.php -> lib/Db/Schema/AuthorizationRulesValidator.php",
-  "lib/Db/Schema.php -> lib/Db/Schema/ConfigurationValidator.php",
   "lib/Db/Schema.php -> lib/Db/Schema/DeclaredActions.php",
   "lib/Db/Schema.php -> lib/Db/Schema/PropertyAuthorization.php",
   "lib/Db/Schema/ConfigurationValueRules.php -> lib/Service/Calendar/CalendarDateDeclarationCheck.php",
@@ -309,7 +308,6 @@
   "lib/Db/Schema.php",
   "lib/Db/Schema/AnnotationVocabulary.php",
   "lib/Db/Schema/AuthorizationRulesValidator.php",
-  "lib/Db/Schema/ConfigurationValidator.php",
   "lib/Db/Schema/DeclaredActions.php",
   "lib/Db/Schema/PropertyAuthorization.php",
   "lib/Db/Schema/TopLevelAnnotationFold.php",
@@ -812,6 +810,7 @@
   "lib/Kernel/Contracts/ScheduledReportUpdate.php",
   "lib/Kernel/Contracts/ScheduledReportsInterface.php",
   "lib/Kernel/Contracts/ScheduledTemplateReportInterface.php",
+  "lib/Kernel/Contracts/SchemaConfigurationCheckInterface.php",
   "lib/Kernel/Contracts/SchemaExplorationInterface.php",
   "lib/Kernel/Contracts/SchemaInterface.php",
   "lib/Kernel/Contracts/SchemaPermissionCheckInterface.php",
@@ -1623,11 +1622,11 @@
  ],
  "exposed_loc": {
   "Compliance": 4906,
-  "Configuration": 883,
-  "Core": 35427,
+  "Configuration": 888,
+  "Core": 35362,
   "Files": 1380,
-  "Integrations": 18118,
-  "Kernel": 10466,
+  "Integrations": 18115,
+  "Kernel": 10485,
   "Notifications": 1839,
   "Platform": 0,
   "Processes": 5252,
@@ -2040,6 +2039,7 @@
   "lib/Kernel/Contracts/ScheduledReportUpdate.php",
   "lib/Kernel/Contracts/ScheduledReportsInterface.php",
   "lib/Kernel/Contracts/ScheduledTemplateReportInterface.php",
+  "lib/Kernel/Contracts/SchemaConfigurationCheckInterface.php",
   "lib/Kernel/Contracts/SchemaExplorationInterface.php",
   "lib/Kernel/Contracts/SchemaInterface.php",
   "lib/Kernel/Contracts/SchemaPermissionCheckInterface.php",
@@ -2204,7 +2204,7 @@
   "lib/Support/RegisterSlugAliasesInterface.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 12268,
- "total_loc": 538685,
- "violation_degree": 0.0037
+ "kernel_loc": 12287,
+ "total_loc": 539108,
+ "violation_degree": 0.0036
 }
