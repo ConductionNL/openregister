@@ -128,7 +128,7 @@ final class MagicDroppedProperties {
 			return;
 		}
 
-		// getObject() puts the uuid in front as `id`; it does so again on every read.
+		// The getter puts the uuid in front as `id`; it does so again on every read.
 		if (($data['id'] ?? null) === $entity->getUuid()) {
 			unset($data['id']);
 		}
