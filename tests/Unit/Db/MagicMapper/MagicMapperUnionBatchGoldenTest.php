@@ -336,6 +336,7 @@ class MagicMapperUnionBatchGoldenTest extends TestCase {
 
 	private function runBatch(string $platform, array $pairNames, array $query): array {
 		$this->events = [];
+		(new \OCA\OpenRegister\Service\Rbac\AuthorizationRuleEvaluator())->forgetRecordedRefusals();
 		foreach (['columnExistsCache', 'columnTypeCache'] as $cache) {
 			$property = new \ReflectionProperty(MagicMapper::class, $cache);
 			$property->setAccessible(true);
