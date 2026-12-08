@@ -137,6 +137,11 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedAliases
         ['name' => 'objectSharing#createLink',   'url' => '/api/objects/{register}/{schema}/{id}/links',            'verb' => 'POST',   'requirements' => ['register' => '[^/]+', 'schema' => '[^/]+', 'id' => '[^/]+']],
         // The objects other people shared with the caller, across registers (the shared-with-me widget).
         ['name' => 'objectsSharedWithMe#index',  'url' => '/api/shared-with-me/objects',                            'verb' => 'GET'],
+        // Remote object grants (object-level-sharing 7.2): what other instances granted to the caller, read from each origin.
+        ['name' => 'remoteObjectGrant#index',   'url' => '/api/shared-with-me/remote-objects',                     'verb' => 'GET'],
+        ['name' => 'remoteObjectGrant#show',    'url' => '/api/shared-with-me/remote-objects/{shareId}',           'verb' => 'GET', 'requirements' => ['shareId' => '\\d+']],
+        // The origin half: the instance holding a remote grant's OCM share token reads the object (header X-OpenRegister-Share-Token).
+        ['name' => 'remoteObjectGrant#object',  'url' => '/api/federated/grants/object',                           'verb' => 'GET'],
         ['name' => 'objectSharing#inviteByEmail','url' => '/api/objects/{register}/{schema}/{id}/invitations',      'verb' => 'POST',   'requirements' => ['register' => '[^/]+', 'schema' => '[^/]+', 'id' => '[^/]+']],
 
         // Who owns one object, and how it changes hands. `_owner` is not writable
