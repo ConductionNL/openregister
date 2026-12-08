@@ -338,7 +338,7 @@ class CredentialController extends Controller {
 	 *
 	 * @param mixed $entry The catalogue entry.
 	 *
-	 * @return array<string, mixed>|null `{identifier, title, kind, requiresInstanceBaseUrl, preview, origin, status}`, or null.
+	 * @return array<string, mixed>|null `{identifier, title, kind, requiresInstanceBaseUrl, preview, origin, status, icon?}`, or null.
 	 *
 	 * @spec openspec/specs/credential-broker/spec.md
 	 * @spec openspec/specs/app-declared-credential-providers/spec.md#requirement-the-provider-listing-exposes-origin-and-status-but-never-allow-rules
@@ -364,7 +364,7 @@ class CredentialController extends Controller {
 			$kind = 'oauth2-token-set';
 		}
 
-		return [
+		$listing = [
 			'identifier' => $identifier,
 			'title' => $this->providerTitle(entry: $entry, identifier: $identifier),
 			'kind' => $kind,
@@ -373,7 +373,35 @@ class CredentialController extends Controller {
 			'origin' => 'catalogue',
 			'status' => DeclaredProviderResolver::STATUS_ADMITTED,
 		];
+
+		$icon = $this->providerIcon(entry: $entry);
+		if ($icon !== null) {
+			$listing['icon'] = $icon;
+		}
+
+		return $listing;
 	}//end providerListing()
+
+	/**
+	 * The icon the Credentials pane draws in a provider's tile, or null.
+	 *
+	 * Presentation only: an SVG path (24x24) from the shipped catalogue. Anything else is left out,
+	 * so the tile keeps the provider's first letter (dossiq#5363).
+	 *
+	 * @param array<string, mixed> $entry The catalogue entry.
+	 *
+	 * @return string|null The SVG path, or null.
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md
+	 */
+	private function providerIcon(array $entry): ?string {
+		$icon = $entry['icon'] ?? null;
+		if (is_string($icon) === false || preg_match('/^[Mm][0-9MmLlHhVvCcSsQqTtAaZz.,\s-]+$/', $icon) !== 1) {
+			return null;
+		}
+
+		return $icon;
+	}//end providerIcon()
 
 	/**
 	 * The title a person reads for one catalogue entry, in their own language.
