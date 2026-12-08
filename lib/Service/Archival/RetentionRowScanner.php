@@ -272,6 +272,8 @@ class RetentionRowScanner {
 	 * must not take down the sweep for every other pair in the install.
 	 *
 	 * @return array<int, array<string, mixed>> Source descriptors, possibly empty.
+	 *
+	 * @spec openspec/changes/retention-sources-in-one-read/tasks.md
 	 */
 	private function magicTableSources(): array {
 		$registers = [];
