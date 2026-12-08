@@ -52,10 +52,25 @@ final class ConsumerCredentialMiddlewareTest extends TestCase {
 
 	private const JWT = 'eyJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJ6YWFrc3lzdGVlbSJ9.c2lnbmF0dXJl';
 
+	/**
+	 * The credential checker.
+	 *
+	 * @var AuthorizationService&MockObject
+	 */
 	private AuthorizationService&MockObject $authorization;
 
+	/**
+	 * The brute-force throttler.
+	 *
+	 * @var IThrottler&MockObject
+	 */
 	private IThrottler&MockObject $throttler;
 
+	/**
+	 * The logger.
+	 *
+	 * @var LoggerInterface&MockObject
+	 */
 	private LoggerInterface&MockObject $logger;
 
 	protected function setUp(): void {
@@ -65,7 +80,13 @@ final class ConsumerCredentialMiddlewareTest extends TestCase {
 	}//end setUp()
 
 	/**
-	 * @param array<string, string> $headers
+	 * The middleware for a request on a path, with headers, and maybe a signed-in user.
+	 *
+	 * @param string                $path    The request path.
+	 * @param array<string, string> $headers The request headers.
+	 * @param IUser|null            $user    The user Nextcloud signed in, if any.
+	 *
+	 * @return ConsumerCredentialMiddleware
 	 */
 	private function middleware(string $path='/apps/openregister/api/objects/r/s', array $headers=[], ?IUser $user=null): ConsumerCredentialMiddleware {
 		$request = $this->createMock(IRequest::class);
@@ -117,7 +138,13 @@ final class ConsumerCredentialMiddlewareTest extends TestCase {
 	}//end untouchedCalls()
 
 	/**
-	 * @param array<string, string> $headers
+	 * A call without a consumer credential, or with a user, is left alone.
+	 *
+	 * @param string                $path     The request path.
+	 * @param array<string, string> $headers  The request headers.
+	 * @param bool                  $signedIn Whether Nextcloud signed a user in.
+	 *
+	 * @return void
 	 */
 	#[DataProvider('untouchedCalls')]
 	public function testACallWithoutAConsumerCredentialPassesUntouched(string $path, array $headers, bool $signedIn): void {

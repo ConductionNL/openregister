@@ -43,7 +43,6 @@ use Exception;
 use OCA\OpenRegister\Exception\AuthenticationException;
 use OCA\OpenRegister\Exception\TokenRateLimitExceededException;
 use OCA\OpenRegister\Service\AuthorizationService;
-use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http\Response;
 use OCP\AppFramework\Middleware;
@@ -149,11 +148,7 @@ class ConsumerCredentialMiddleware extends Middleware {
 		$this->throttler->sleepDelayOrThrowOnMax(ip: $this->request->getRemoteAddress(), action: self::THROTTLE_ACTION);
 
 		try {
-			if ($jwt !== null) {
-				$this->authorization->authorizeJwt(authorization: $jwt);
-			} else {
-				$this->authorization->authorizeApiKey(header: $apiKey, keys: []);
-			}
+			$this->authenticate(jwt: $jwt, apiKey: $apiKey);
 		} catch (TokenRateLimitExceededException $overLimit) {
 			// A good credential over its grant's limit is not a guess: not counted.
 			throw $overLimit;
@@ -198,17 +193,36 @@ class ConsumerCredentialMiddleware extends Middleware {
 		}
 
 		if ($exception instanceof AuthenticationException) {
-			$response = new JSONResponse(data: ['error' => self::REFUSAL], statusCode: Http::STATUS_UNAUTHORIZED);
+			$response = new JSONResponse(data: ['error' => self::REFUSAL], statusCode: 401);
 			$response->addHeader('WWW-Authenticate', 'Bearer');
 			return $response;
 		}
 
 		if ($exception instanceof MaxDelayReached) {
-			return new JSONResponse(data: ['error' => 'Too many requests'], statusCode: Http::STATUS_TOO_MANY_REQUESTS);
+			return new JSONResponse(data: ['error' => 'Too many requests'], statusCode: 429);
 		}
 
 		throw $exception;
 	}//end afterException()
+
+	/**
+	 * Check the JWT when the call carries one, else the API key.
+	 *
+	 * @param string|null $jwt    The Bearer JWT header value, or null.
+	 * @param string      $apiKey The X-Api-Key value.
+	 *
+	 * @return void
+	 *
+	 * @throws AuthenticationException When the credential is refused.
+	 */
+	private function authenticate(?string $jwt, string $apiKey): void {
+		if ($jwt !== null) {
+			$this->authorization->authorizeJwt(authorization: $jwt);
+			return;
+		}
+
+		$this->authorization->authorizeApiKey(header: $apiKey, keys: []);
+	}//end authenticate()
 
 	/**
 	 * The Authorization header when it carries a Bearer JWT (three dot-separated parts), else null.
