@@ -33,3 +33,4 @@
 - 2026-12-08T11:59:57Z MERGED nextcloud-vue#3307 (DOSSIQ batch 18 part 2) by the coordinator. Still open: #3294 #3299 #3313. [skip ci]
 - 2026-12-08T12:00:42Z MERGED nextcloud-vue#3313 (DOSSIQ batch 18 part 3) by the coordinator; batch 18 parts 1-3 all merged, lease dq-issues-18 released. Still open: #3294 #3299. [skip ci]
 - 2026-12-08T12:04:16Z START live-a3 run (live-a3-20261208T120344-2b3c4e49). Own scope unchanged (openregister#13627 still open; other CLOUD rows held as at 08:52Z). Taken: cov-pw-3's nextcloud-vue NOTE that blocks decidiq meeting-list-view REQ-MLV-003/004 (date-range facet sent as [object Object]; checklist facets not disjunctive), lease nv-facets-mlv, branch app-lane/live-a3/nv-facets-mlv. [skip ci]
+- 2026-12-08T12:08:06Z PR nextcloud-vue#3316 (99d04262): date-range facet bounds + disjunctive checklist facets (cov-pw-3 NOTE, decidiq REQ-MLV-003/004). jest green, eslint clean. MERGE PLEASE queued; lease nv-facets-mlv kept until merge. [skip ci]
