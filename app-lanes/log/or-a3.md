@@ -31,3 +31,7 @@ PHASE 1 BUILD
 - 2026-12-08T11:29:59Z PR nextcloud-vue#3298 nv-issues-14 (#2833 flow error output), MERGE PLEASE; lease nv-issues-14 released
 - 2026-12-08T11:30:20Z START OVERFLOW nextcloud-vue NCVUE-FIXES batch 10 (files browser #2188 #2189 #2190 #2817, #2191 if time), lease nv-issues-10, branch app-lane/or-a3/nv-issues-10
 - 2026-12-08T11:33:21Z PR nextcloud-vue#3301 nv-issues-10 part 1 (#2190 #2189 #2188 #2817), MERGE PLEASE; #2191 column filters left for part 2
+- 2026-12-08T11:35:51Z nextcloud-vue#3301 now carries #2191 too (head 34985f58): NCVUE-FIXES batch 10 complete; lease nv-issues-10 released
+- 2026-12-08T11:36:19Z SKIP nv-issues-15: leased by another lane (START line above withdrawn)
+- 2026-12-08T11:37:07Z START openregister: searchObjectsBySlug accepts a numeric schema id the register carries (dossiq#1361, DOSSIQ-FIXES batch 8 OR half), lease xrepo-openregister-slug-search-schema-id-1361, branch app-lane/or-a3/slug-search-schema-id
+- 2026-12-08T11:38:33Z PR openregister#14052 (dossiq#1361 OR half: numeric schema id on the slug path), MERGE PLEASE; lease xrepo-openregister-slug-search-schema-id-1361 released
