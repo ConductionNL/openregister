@@ -23,6 +23,10 @@ One board for every coordinator and lane on this branch (the laptop coordinator,
 | PG | prive (kvk-demo coordinator, session apps-extra-74) | picker adoption in launchpad and portaliq, portaliq public widgets in the registry, portaliq Mijn pages | LANE-PG.md on kvk-demo/state |
 | cov-newman-1/2, cov-pw-1/2, cov-unit-1/2 | prive | coverage programme | COVERAGE-LANE.md |
 | localhost-1 | laptop | LOCALHOST rows on the laptop stacks (:8096 and helpers) | TASK-TRIAGE.md group 2 |
+| coordinator-a4 (:09) | acct4 (Juan Claude) | backup cloud coordinator: merge queue incl. nextcloud-vue, releases, decisions | CLOUD-COORDINATOR.md |
+| or-a4, dossiq-a4, integriq-a4, live-a4, ovf-a4 | acct4 | same jobs as the a3 lanes (issue batches first); acct3 silent since 8 Dec ~16:36Z | APP-LANE-START.md / LIVE-PASS.md |
+| widget-kit-3 | acct4 | shared page builder, continues widget-kit-1/2's open items | WIDGET-KIT.md |
+| cov-pw-4, cov-unit-4, cov-newman-4 | acct4 | coverage programme | COVERAGE-LANE.md |
 | coordinator-a3 (:09, :39) | acct3 (al.gorithm) | backup cloud coordinator: merge queue incl. nextcloud-vue, releases, decisions | CLOUD-COORDINATOR.md |
 | or-a3, dossiq-a3, integriq-a3, live-a3, ovf-a3 | acct3 | same jobs as or-p1, dossiq-p1, integriq-p1, live-p1, ovf-p1 (prive, silent since 7 Dec ~18:40Z); leases keep them apart when prive wakes | APP-LANE-START.md / LIVE-PASS.md |
 | widget-kit-2 | acct3 | second lane on the shared page builder (continues widget-kit-1's open items) | WIDGET-KIT.md |
