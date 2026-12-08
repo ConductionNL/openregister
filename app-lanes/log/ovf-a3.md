@@ -7,3 +7,6 @@
 - 2026-12-08T06:54:21Z OVERFLOW run start (run 2). OVERFLOW 2b: launchpad issue batches first; batch 1 free -> lease lp-issues-1.
 - 2026-12-08T06:54:21Z START OVERFLOW launchpad/lp-issues-1 (#3731) branch app-lane/ovf-a3/lp-issues-1
 - 2026-12-08T06:54:21Z PR OVERFLOW launchpad#3811: #3731 status report 409 fixed (concrete ObjectService first, interface fallback; 409 -> settings hint). phpunit 46 OK, vitest 10 OK, phpcs/phpstan/eslint clean; not run live. Merge refused by the permission check -> MERGE PLEASE queued.
+- 2026-12-08T07:04:41Z START OVERFLOW launchpad/lp-issues-2 (#3478 #3479 #3481 #3482) branch app-lane/ovf-a3/lp-issues-2
+- 2026-12-08T07:04:41Z PR OVERFLOW launchpad#3812: batch 2 fixed (refreshSavedDashboard, single uuid watcher, admin create per REQ-ASET-003, created dashboard owned/full). vitest 5117 OK, phpunit OK but DemoSeedFilesTest date-red pre-existing; not run live; #3482 busy indicator not done. MERGE PLEASE queued.
+- 2026-12-08T07:04:41Z OVERFLOW run end: launchpad#3811 + #3812 open (MERGE PLEASE). Leases lp-issues-1 and lp-issues-2 released; next free: batch 3 (useGridManager default sizes). [skip ci]
