@@ -326,7 +326,12 @@ class FilePropertyHandler {
 			return $this->hasFileExtension(url: $value);
 		}
 
-		return base64_encode(base64_decode($value, true)) === $value && strlen($value) > 100;
+		// A strict base64_decode() returns false for ordinary non-base64 content;
+		// checking that first keeps the round-trip from comparing against
+		// base64_encode(false), which is a TypeError under strict_types.
+		$decoded = base64_decode($value, true);
+
+		return $decoded !== false && base64_encode($decoded) === $value && strlen($value) > 100;
 	}//end looksLikeFile()
 
 	/**

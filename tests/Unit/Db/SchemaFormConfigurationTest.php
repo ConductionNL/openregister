@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
+use OCA\OpenRegister\Tests\Support\CheckedSchema;
 use OCA\OpenRegister\Db\Schema;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -34,6 +35,7 @@ class SchemaFormConfigurationTest extends TestCase {
 	public function testStagingAndAdditionalPropertiesAreKept(): void {
 		$schema = new Schema();
 		$schema->setConfiguration(['staging' => true, 'additionalProperties' => true]);
+		CheckedSchema::settled($schema);
 
 		$configuration = $schema->getConfiguration();
 		$this->assertTrue($configuration['staging'] ?? null);
@@ -46,10 +48,12 @@ class SchemaFormConfigurationTest extends TestCase {
 	public function testTheDraftLifetimeIsKept(): void {
 		$schema = new Schema();
 		$schema->setConfiguration(['draftLifetimeDays' => 7, 'draftsVisible' => true, 'draftsListed' => false]);
+		CheckedSchema::settled($schema);
 		$this->assertSame(['draftLifetimeDays' => 7, 'draftsVisible' => true, 'draftsListed' => false], $schema->getConfiguration());
 
 		// A register file written by hand may carry the number as text.
 		$schema->setConfiguration('{"draftLifetimeDays": "30"}');
+		CheckedSchema::settled($schema);
 		$this->assertSame(30, $schema->getConfiguration()['draftLifetimeDays'] ?? null);
 
 		// It survives the serialisation an export and an API read are built from.
@@ -57,6 +61,7 @@ class SchemaFormConfigurationTest extends TestCase {
 
 		// Control: a key nobody declared is still dropped, which is why this one had to be declared.
 		$schema->setConfiguration(['draftLifetimeDays' => 7, 'draftLifetimeDay' => 7]);
+		CheckedSchema::settled($schema);
 		$this->assertSame(['draftLifetimeDays' => 7], $schema->getConfiguration());
 	}//end testTheDraftLifetimeIsKept()
 
@@ -67,6 +72,7 @@ class SchemaFormConfigurationTest extends TestCase {
 	public function testAnUnusableDraftLifetimeIsDroppedAndReported(mixed $value): void {
 		$schema = new Schema();
 		$schema->setConfiguration(['draftLifetimeDays' => $value, 'staging' => true]);
+		CheckedSchema::settled($schema);
 
 		// Never stored as written: zero or a negative number must not read as "remove every draft now".
 		// Stored as the opt-out instead, because dropping the key would mean "remove after 30 days".
@@ -99,6 +105,7 @@ class SchemaFormConfigurationTest extends TestCase {
 	public function testFalseKeepsTheDraftsOfASchema(): void {
 		$schema = new Schema();
 		$schema->setConfiguration(['draftLifetimeDays' => false, 'staging' => true]);
+		CheckedSchema::settled($schema);
 
 		$this->assertSame(['draftLifetimeDays' => false, 'staging' => true], $schema->getConfiguration());
 		$this->assertSame([], $schema->consumeDroppedAnnotationKeys());
@@ -106,6 +113,7 @@ class SchemaFormConfigurationTest extends TestCase {
 
 		// Control: the text "false" is not the opt-out, it is a refused value (kept, and reported).
 		$schema->setConfiguration(['draftLifetimeDays' => 'false']);
+		CheckedSchema::settled($schema);
 		$this->assertSame(['draftLifetimeDays'], $schema->consumeDroppedAnnotationKeys());
 	}//end testFalseKeepsTheDraftsOfASchema()
 
@@ -115,6 +123,7 @@ class SchemaFormConfigurationTest extends TestCase {
 	public function testANullDraftLifetimeSetsNone(): void {
 		$schema = new Schema();
 		$schema->setConfiguration(['draftLifetimeDays' => null, 'staging' => true]);
+		CheckedSchema::settled($schema);
 
 		$this->assertSame(['staging' => true], $schema->getConfiguration());
 		$this->assertSame([], $schema->consumeDroppedAnnotationKeys());

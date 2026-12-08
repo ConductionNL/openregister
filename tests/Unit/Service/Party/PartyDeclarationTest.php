@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Party;
 
+use OCA\OpenRegister\Tests\Support\CheckedSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Party\PartyAnnotationValidator;
 use OCA\OpenRegister\Service\Party\PartyDefinition;
@@ -35,6 +36,7 @@ class PartyDeclarationTest extends TestCase {
 		$schema = new Schema();
 		$schema->setProperties($properties);
 		$schema->setConfiguration($configuration);
+		CheckedSchema::settled($schema);
 
 		return $schema;
 	}//end schema()

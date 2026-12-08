@@ -86,6 +86,7 @@
 
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
+use OCA\OpenRegister\Tests\Support\CheckedSchema;
 use OCA\OpenRegister\Kernel\Contracts\Value\GrantActor;
 use OCA\OpenRegister\Kernel\Contracts\Value\GrantObject;
 use OCA\OpenRegister\Kernel\Contracts\Value\GrantQuery;
@@ -242,7 +243,7 @@ class BasicCrudTest extends TestCase {
 		$schema->setAuthorization($authorization);
 
 		$this->assertEquals($authorization, $schema->getAuthorization());
-		$this->assertTrue($schema->validateAuthorization());
+		$this->assertTrue(CheckedSchema::authorizationIsValid($schema));
 	}
 
 	/**
@@ -292,7 +293,7 @@ class BasicCrudTest extends TestCase {
 		];
 		$schema->setAuthorization($updatedAuth);
 		$this->assertEquals($updatedAuth, $schema->getAuthorization());
-		$this->assertTrue($schema->validateAuthorization());
+		$this->assertTrue(CheckedSchema::authorizationIsValid($schema));
 	}
 
 	/**
@@ -309,15 +310,15 @@ class BasicCrudTest extends TestCase {
 			'delete' => ['managers']
 		];
 		$schema->setAuthorization($validAuth);
-		$this->assertTrue($schema->validateAuthorization());
+		$this->assertTrue(CheckedSchema::authorizationIsValid($schema));
 
 		// Test empty authorization (should be valid - means open access).
 		$schema->setAuthorization([]);
-		$this->assertTrue($schema->validateAuthorization());
+		$this->assertTrue(CheckedSchema::authorizationIsValid($schema));
 
 		// Test null authorization (should be valid).
 		$schema->setAuthorization(null);
-		$this->assertTrue($schema->validateAuthorization());
+		$this->assertTrue(CheckedSchema::authorizationIsValid($schema));
 	}
 
 	// =================== BASIC OBJECT TESTS ===================.
@@ -575,7 +576,7 @@ class BasicCrudTest extends TestCase {
 		// 4. Verify all components work together.
 		$this->assertEquals('Integration Test Register', $register->getTitle());
 		$this->assertEquals('Integration Test Schema', $schema->getTitle());
-		$this->assertTrue($schema->validateAuthorization());
+		$this->assertTrue(CheckedSchema::authorizationIsValid($schema));
 		$this->assertEquals('Integration Test Item', $object->getObject()['title']);
 		$this->assertEquals('integration-user', $object->getOwner());
 

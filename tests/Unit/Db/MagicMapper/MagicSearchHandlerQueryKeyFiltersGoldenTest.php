@@ -183,11 +183,51 @@ class MagicSearchHandlerQueryKeyFiltersGoldenTest extends TestCase {
 		$conditions = (new ReflectionMethod(MagicSearchHandler::class, 'buildTmloFilterConditionsSql'))->invoke(
 			$this->handler(),
 			$query,
-			$this->connection()
+			$this->connection(),
+			true
 		);
 
 		$this->assertSame($expected, $conditions);
 	}//end testTmloFilterConditionsMatchGolden()
+
+	/**
+	 * The `tmlo.` filters on MySQL and MariaDB, which have no ->> on jsonb (#9616).
+	 *
+	 * @return array<string, array{0: array, 1: list<string>}>
+	 */
+	public static function tmloMariaDbQueries(): array {
+		return [
+			'exact'          => [['tmlo.status' => 'actief'], ["JSON_UNQUOTE(JSON_EXTRACT(_tmlo, '$.\"status\"')) = 'actief'"]],
+			'quote in field' => [['tmlo.a"b' => 'x'], ["JSON_UNQUOTE(JSON_EXTRACT(_tmlo, '$.\"a\\\"b\"')) = 'x'"]],
+			'range'          => [
+				['tmlo.archiefactiedatum[from]' => 'a', 'tmlo.archiefactiedatum[to]' => 'b'],
+				[
+					"JSON_UNQUOTE(JSON_EXTRACT(_tmlo, '$.\"archiefactiedatum\"')) >= 'a'",
+					"JSON_UNQUOTE(JSON_EXTRACT(_tmlo, '$.\"archiefactiedatum\"')) <= 'b'",
+				],
+			],
+		];
+	}//end tmloMariaDbQueries()
+
+	/**
+	 * On MySQL and MariaDB the `tmlo.` conditions read the sub-field with JSON_EXTRACT.
+	 *
+	 * @param array        $query    The query.
+	 * @param list<string> $expected The conditions.
+	 *
+	 * @return void
+	 */
+	#[DataProvider('tmloMariaDbQueries')]
+	public function testTmloFilterConditionsOnMariaDb(array $query, array $expected): void {
+		$conditions = (new ReflectionMethod(MagicSearchHandler::class, 'buildTmloFilterConditionsSql'))->invoke(
+			$this->handler(),
+			$query,
+			$this->connection(),
+			false
+		);
+
+		$this->assertSame($expected, $conditions);
+	}//end testTmloFilterConditionsOnMariaDb()
 
 	/**
 	 * One case per branch of the `_relations.<field>` map.
