@@ -148,4 +148,15 @@ interface ObjectTablesInterface {
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
 	 */
 	public function syncTableForRegisterSchema(Register $register, Schema $schema): array;
+
+	/**
+	 * The columns a schema's table should have: one per property plus the metadata columns.
+	 *
+	 * @param Schema $schema The schema.
+	 *
+	 * @return array<string, array<string, mixed>>
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function buildTableColumnsFromSchema(Schema $schema): array;
 }//end interface

@@ -44,7 +44,7 @@ use OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationValueStore;
 use OCA\OpenRegister\Service\ConfigurationDeployment\DeploymentRefusedException;
 use OCA\OpenRegister\Service\ConfigurationDeployment\SettingsDomainMap;
 use OCA\OpenRegister\Service\ConfigurationDeployment\SettingsDraftGate;
-use OCA\OpenRegister\Db\OrganisationMapper;
+use OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface;
 use OCA\OpenRegister\Service\Settings\ConfigurationSettingsHandler;
 use OCA\OpenRegister\Service\Settings\ConfigurationSettingsSupport;
 use OCA\OpenRegister\Service\Settings\SettingsDirectory;
@@ -379,7 +379,7 @@ final class SettingsDraftGateTest extends TestCase {
 
 		return new ConfigurationSettingsHandler(
 			$this->appConfig(),
-			new SettingsDirectory($groupManager, $userManager, $this->createMock(OrganisationMapper::class)),
+			new SettingsDirectory($groupManager, $userManager, $this->createMock(TenancyInterface::class)),
 			new ConfigurationSettingsSupport($this->createMock(LoggerInterface::class), $this->createMock(IAppManager::class))
 		);
 	}//end handler()
