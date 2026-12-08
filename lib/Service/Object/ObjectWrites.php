@@ -76,6 +76,19 @@ final class ObjectWrites implements ObjectWriterInterface {
 	}//end update()
 
 	/**
+	 * Delete an object row through the mapper, as the mapper's own delete().
+	 *
+	 * @param ObjectEntity $object The object.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function delete(ObjectEntity $object): void {
+		$this->mapper->delete(entity: $object);
+	}//end delete()
+
+	/**
 	 * Save an object through the full save path.
 	 *
 	 * @param array<string, mixed> $data    The object data.

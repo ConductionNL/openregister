@@ -48,6 +48,17 @@ interface ObjectWriterInterface {
 	public function update(ObjectEntity $object): ObjectEntity;
 
 	/**
+	 * Delete an object row: the mapper's own delete(), a hard delete that dispatches the object events.
+	 *
+	 * @param ObjectEntity $object The object.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function delete(ObjectEntity $object): void;
+
+	/**
 	 * Save an object through the full save path (validation, hooks, events).
 	 *
 	 * @param array<string, mixed> $data    The object data.
