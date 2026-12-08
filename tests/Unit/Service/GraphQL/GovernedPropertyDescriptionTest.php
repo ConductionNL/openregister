@@ -165,6 +165,33 @@ class GovernedPropertyDescriptionTest extends TestCase {
 		$this->assertStringNotContainsString('odd', (string)$field->description);
 	}//end testTheObjectTypeStatesHowManyPropertiesAreWithheld()
 
+	/**
+	 * One generator, two callers in turn: each generate() describes the governed
+	 * properties for the caller of that request, never for the one before.
+	 *
+	 * @return void
+	 */
+	public function testOneGeneratorNeverCarriesASchemaAcrossCallers(): void {
+		$current = 'alice';
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturnCallback(
+			function () use (&$current): IUser {
+				$user = $this->createMock(IUser::class);
+				$user->method('getUID')->willReturn($current);
+				return $user;
+			}
+		);
+		$mapper = $this->createMock(SchemaMapper::class);
+		$mapper->method('findAll')->willReturn([self::schema()]);
+		$generator = new SchemaGenerator($mapper, $session, $this->rbac($session));
+
+		$this->assertContains('salary', $this->fieldsOfType($generator->generate(), 'PeopleFilter'));
+		$current = 'bob';
+		$this->assertNotContains('salary', $this->fieldsOfType($generator->generate(), 'PeopleFilter'));
+		$current = 'alice';
+		$this->assertContains('salary', $this->fieldsOfType($generator->generate(), 'PeopleFilter'));
+	}//end testOneGeneratorNeverCarriesASchemaAcrossCallers()
+
 	public function testAnUngovernedSchemaStatesNoWithheldCount(): void {
 		$plain = new Schema();
 		$plain->setId(2);
