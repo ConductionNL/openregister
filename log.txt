@@ -9334,3 +9334,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-08T11:48:31Z session-20261208T114831-91ed1395 cloud helper dossiq-3 run end: lease held (helper-dossiq-3 by session-20261208T112550-1af1c0aa until 12:55Z), nothing taken [skip ci]
 2026-12-08T11:49:11Z integrator-20261208T105220-cd1c453c GREEN tree d506024bf3 on dev 25a7ddc516 prs 4 front=skip: Tests: 81290, Assertions: 303821, Deprecations: 4, PHPUnit Deprecations: 1, Notices: 1, Skipped: 54.
 2026-12-08T11:53:25Z precheck-20261208T113444-0320463e NORESULT tree 1d519e8bc6: checker floor not measured (exit 2)
+2026-12-08T11:55:48Z precheck-20261208T113630-84c336fc GREEN tree 3d80185100 on dev 1c91464caf prs 1 front=skip: Tests: 81280, Assertions: 303781, Deprecations: 4, PHPUnit Deprecations: 1, Notices: 1, Skipped: 53.
