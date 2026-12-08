@@ -117,7 +117,6 @@
 		"cweagans/composer-patches": "^2.0",
 		"ddn/sapp": "dev-feat/chained-filter-text-replace#305d78a1f5fa29e48d5ad568a420e8922f4387a9",
 		"dragonmantank/cron-expression": "^3.3",
-		"elasticsearch/elasticsearch": "^v9.5.0",
 		"guzzlehttp/guzzle": "^7.0",
 		"jwadhams/json-logic-php": "^1.5",
 		"minishlink/web-push": "^11.0",

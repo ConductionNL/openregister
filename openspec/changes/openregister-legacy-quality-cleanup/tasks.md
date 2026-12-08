@@ -406,6 +406,20 @@ Work the categories in roughly volume-descending order so the baseline shrinks v
       AppWebhookEvents, AppDeclaredVerbs, ExampleSetBackgroundRun, ScriptManifestLoader, NotifyPushListener, WritePhaseProbe),
       named constructors that do I/O (VirtualRegisterSeed::findOrCreate, TaskSubjectLocationBackfill::load,
       EvaluationCorpus::fromDirectory), and third-party static APIs (Symfony Uuid, Opis, GraphQL, LLPhant, Sabre, Guzzle).
+      Then (or-builder-1, 8 Dec run 2; StaticAccess scan over lib on main e31c8a0a reports 87) 87 -> 82: five pure statics of
+      services with collaborators move to listed stateless classes, the old static delegating so every caller and test keeps
+      working: SchemaChangeNote::of (SchemaChangeNoticeService::note), ReferenceRegister::of (ReferenceFilterParser::registerOf),
+      WebhookAuthentication::of (TriggerWebhookNode::authenticationOf), AnonymisedCopyName (OriginalCustodyService's copy-name
+      trio) and PreferenceKey::matches (PersonalStateReader::isPreferenceKey); the old constants alias the new ones. Each new
+      class has a direct test that also pins the old entry point. Left as above, plus Entity::fromRow on QualityAuditFailure,
+      View and Watcher (Nextcloud's own named constructor) and FlowExpression (registers its operators once, static state).
+      Then (or-builder-1, 8 Dec run 2, full phpmd over lib on main b06b493b: 673 findings) the regressions merged
+      since: LongVariable 2 -> 0 (Schema's private configBeforeCheck / authUnchecked), MissingImport 1 -> 0 (RegisterMapper
+      imports RuntimeException), ElseExpression 1 -> 0 (SchemaMapper::findMultiple guards each preload), StaticAccess 83 -> 82
+      (DeletionMoment::of split out of DeletedFilter::deletedAt for the trash statistics walk, the old static delegating;
+      DeletionMomentTest pins both). Left in the small categories: BooleanArgumentFlag 6 (createZip/createObjectFilesZip
+      $publishedOnly and findAcrossAllSources $includeDeleted are interface signatures that fleet apps call),
+      CredentialSharesToGrantsCommand::execute and AnnotationNotifier::resolveOwnedLink complexity, TooManyFields 3.
 - [ ] 3.3 After each category: confirm violation count drops. No `phpmd.baseline.xml` exists — violations are live. Once count reaches 0: fix the `|| echo 'PHPMD not installed, skipping...'` fallback in `composer.json` phpmd script so failures actually fail CI. **Gated on 3.2 reaching zero.** Removing the `|| echo` fallback today would flip CI red on the 52 outstanding violations (per task 3.1 baseline). Tracked alongside 3.2.
       Open (or-02, 5 Dec): a multi-PR burn-down over the whole codebase, longer than one lane run; left for the debt lanes.
 

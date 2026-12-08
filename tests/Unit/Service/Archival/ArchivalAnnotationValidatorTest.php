@@ -396,4 +396,20 @@ final class ArchivalAnnotationValidatorTest extends TestCase {
 
 		self::assertSame([], $errors);
 	}//end testIso8601CompoundDurationParses()
+	/**
+	 * #3552: `retention.dateProperty` is a known key and must name a property.
+	 *
+	 * @return void
+	 */
+	public function testDatePropertyIsAcceptedAndMustNameAProperty(): void {
+		$validator = new ArchivalAnnotationValidator();
+
+		self::assertSame([], $validator->validate(schema: ['x-openregister-archival' => ['retention' => ['default' => 'P10Y', 'dateProperty' => 'archiveActionDate']]]));
+
+		$codes = array_column(
+			$validator->validate(schema: ['x-openregister-archival' => ['retention' => ['default' => 'P10Y', 'dateProperty' => ' ']]]),
+			'code'
+		);
+		self::assertSame(['archival-retention-date-property-malformed'], $codes);
+	}//end testDatePropertyIsAcceptedAndMustNameAProperty()
 }//end class

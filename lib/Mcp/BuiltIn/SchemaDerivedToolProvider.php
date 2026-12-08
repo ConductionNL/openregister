@@ -869,7 +869,7 @@ class SchemaDerivedToolProvider implements IMcpToolProvider {
 			'create' => $this->createInputSchema(tool: $tool),
 			'update' => $this->updateInputSchema(tool: $tool),
 			'delete' => self::ID_INPUT_SCHEMA,
-			default => ['type' => 'object', 'properties' => []],
+			default => ['type' => 'object', 'properties' => new \stdClass()],
 		};
 	}//end buildInputSchema()
 
@@ -881,9 +881,16 @@ class SchemaDerivedToolProvider implements IMcpToolProvider {
 	 * @return array<string, mixed>
 	 */
 	private function searchInputSchema(DerivedToolDefinition $tool): array {
+		// An empty `properties` must serialise as `{}`, not `[]`: clients reject a tool
+		// whose schema carries a JSON array there (#4479).
+		$properties = $this->filterProperties(properties: ($tool->schema->getProperties() ?? []), verbConfig: $tool->verbConfig);
+		if ($properties === []) {
+			$properties = new \stdClass();
+		}
+
 		$filters = [
 			'type' => 'object',
-			'properties' => $this->filterProperties(properties: ($tool->schema->getProperties() ?? []), verbConfig: $tool->verbConfig),
+			'properties' => $properties,
 			'additionalProperties' => false,
 		];
 
