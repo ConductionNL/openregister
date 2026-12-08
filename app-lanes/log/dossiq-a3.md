@@ -32,3 +32,5 @@
 - 2026-12-08T12:28:09Z START dq-issues-13 part 2 (DOSSIQ-FIXES batch 13 rest: #5301 #5302 first, then #5321/#5322 if dossiq-only) branch app-lane/dossiq-a3/dq-issues-13b [skip ci]
 - 2026-12-08T12:29:08Z dq-issues-13 part 2: #5301 already merged by another lane (#9109); #5302 needs nextcloud-vue + server (NOTE queued); #5321 #5303 #5306 #5393 need nc-vue, #5322/#5308 M/L with PHP (no phpunit here). Lease dq-issues-13 released. Batches 7/9 part 2 still leased by the 10:32Z run until 13:32Z/13:54Z (overwrite refused). Next: TASK-TRIAGE CLOUD rows. [skip ci]
 - 2026-12-08T12:32:58Z START dq-issues-13 nc-vue part: #5393 (lens window and the default field window intersect instead of the field overwriting) branch app-lane/dossiq-a3/dq-issues-13-nextcloud-vue [skip ci]
+- 2026-12-08T12:35:49Z PR nextcloud-vue#3327 dq-issues-13 nc-vue part (#5393 lens/default-window intersection). MERGE PLEASE queued. [skip ci]
+- 2026-12-08T12:43:29Z nc-vue#3327 extended with #5306 library half; dossiq branch app-lane/dossiq-a3/dq-issues-13c @6450b8c5 (manifest visibleWhen for the covering chip) pushed, PR creation hit GitHub's secondary rate limit, retrying. [skip ci]
