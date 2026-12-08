@@ -55,3 +55,4 @@
 - 2026-12-08T23:17:57Z coordinator merged nc-vue #3393 #3372; #3395 dirty -> development merged in, re-posted
 - 2026-12-08T23:39:28Z run start (acct4, lease app-widget-kit-3)
 - 2026-12-08T23:41:22Z nc-vue#3374 dirty: development merged in (l10n key-wise), specs green, MERGE PLEASE re-posted
+- 2026-12-08T23:44:38Z PR nextcloud-vue#3397 (BqSaveBlock board: slug field beside Category, save icon) MERGE PLEASE queued
