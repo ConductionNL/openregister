@@ -13,3 +13,4 @@
 - 2026-12-08T08:12:00Z MERGED shillinq#3692 (l10n: 'Payments' missing from source/en.json so server nl.json lacked it; fixes the 1 failing PortalContributionProviderTest)
 - 2026-12-08T08:12:00Z MERGED shillinq#3693 (@uses on 127 test files, 2 stale Kernel @uses repointed; risky 484 -> 0, PHPUnit warnings 4 -> 0): 95.88% (96640/100792); .coverage-baseline 84.00 -> 95.38
 - 2026-12-08T08:12:35Z shillinq: 8 helpers on batches b1-b8 (~519 of 4152 uncovered lines each, branches app-lane/cov-unit-3/phpunit-shillinq-b1..b8, development ae4f553)
+- 2026-12-08T08:22:09Z MERGED shillinq#3694 (b6: OssReturnGenerator, DownPaymentService, MaterialiseGlTransactionAction, CcmRuleEngine to 100%, +201 batch lines; suspected bug SalesDispatchStockIssueService:628 updateObject unknown named params)
