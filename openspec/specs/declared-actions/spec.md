@@ -40,7 +40,7 @@ refer to.
 
 #### Scenario: A declared verb on one object's block is answered per object (#4034)
 - **GIVEN** a schema declares `query` and two objects carry `{"query": ["brp-beheer"]}` and `{"query": ["other"]}` in their own authorization blocks
-- **WHEN** a member of `brp-beheer` asks for `query` about each object in process (`PermissionHandler::hasPermission()` with the object), or over `GET /api/objects/{register}/{schema}/{id}/actions`
+- **WHEN** a member of `brp-beheer` asks for `query` about each object in process (`PermissionHandler::hasPermission()` with the object, read by the calling service in system context)
 - **THEN** the first object admits the caller and the second refuses it, and the caller never receives the object's stored values to get that answer
 - @e2e exclude {pinned by PermissionHandlerCustomScopeTest}
 
