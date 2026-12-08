@@ -28,3 +28,4 @@
 - 2026-12-08T11:33:00Z PR OVERFLOW nextcloud-vue#3295 now batch 8 #3250 + #1132 (MERGE PLEASE re-posted). Lease nv-issues-8 released. Batch 8 rest FREE: #1303 remainder; #2310 needs a decision (index pages have no app context provider; defaultFilters only on entitySource pages). [skip ci]
 - 2026-12-08T11:33:21Z START OVERFLOW nextcloud-vue NCVUE-FIXES batch 15 (#630 kvk + opencorporates JS leaves), lease nv-issues-15, branch app-lane/ovf-a3/nv-issues-15. [skip ci]
 - 2026-12-08T11:40:18Z PR OVERFLOW nextcloud-vue#3304 batch 15 (#630), MERGE PLEASE queued, lease nv-issues-15 released. [skip ci]
+- 2026-12-08T11:46:56Z PR OVERFLOW nextcloud-vue#3310 batch 8 part 2 (#1303 locale + Save interaction), MERGE PLEASE queued. #1303 rest needs decisions (itemsFilter) or is larger; batch 8 otherwise done except #2310 (decision). OVERFLOW run end: open nextcloud-vue#3295 #3304 #3310, launchpad#3846 (re-posted); no leases held. [skip ci]
