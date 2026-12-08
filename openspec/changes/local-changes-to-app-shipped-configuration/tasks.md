@@ -36,12 +36,21 @@
       fifth name (`converged`) for both sides having moved to the SAME value,
       because calling that a conflict would report something with nothing to
       resolve.
-- [ ] 2.2 🔴 **BLOCKED, and not by this change.** A schema is an ENTITY, not
-      an object, and entity edits do not reach the object audit trail, so
-      there is nowhere to read the actor and the moment from. The report
-      returns the divergence without inventing a `null` that reads as
-      "nobody". Naming a schema edit on the trail is its own change and it is
-      the same gap `settings-change-audit` closed for settings.
+- [x] 2.2 The actor and the moment of each local change. The premise that
+      blocked this is gone: every schema edit is on the audit trail now as a
+      `schema.updated` row with the paths it touched, who and when
+      (`EntityEditAuditor`, history-schema-and-settings-edits-audited).
+      > or-p1, 7 Dec 2026: `LocalEditAttribution` names on each divergence of
+      > `GET /api/configuration/effective?key=schema.shippedBaseline&subject=schema:<slug>`
+      > the last edit that touched its path (the same path, a part inside it,
+      > or the part holding it): `changedBy`, `changedByName`, `changedAt`,
+      > `changedCause`. It reads the edits through the Kernel contract
+      > `SchemaEditHistoryInterface` (bound in Compliance to
+      > `Service/Audit/SchemaEditHistory`, over `AuditTrailPageQueryInterface`),
+      > so Configuration names no trail class (ADR-013 Rule 1). A divergence
+      > the trail does not explain (an edit from before the trail recorded
+      > schema edits) carries none of the fields: absent, never a `null` actor
+      > that reads as "nobody".
 - [x] 2.3 Beside the explainer: the baseline is already a value the
       explainer can address (that is why it lives in its store), but joining
       it into `ConfigurationExplainer::explain()` is a change to that service
