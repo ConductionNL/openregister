@@ -7161,3 +7161,4 @@
 13708 20a301c2163af6df7f5eac498e510810b1238089 APPROVE cloud-or-reviewer-4: fast path, PR-side diff identical to APPROVE at 237bf5f8 (only main merged in; phpmd.xml adds the same UpdatedDataChanges entry); merges clean with main ea23e1d3
 13972 2e8499b1bc9ee2db2d4f62a2f03beadf6fe1f3cd APPROVE cloud-or-reviewer-4: test-only; on merge with main ea23e1d3 RoutePostureTest (RemoteObjectGrantController::object is PublicPage + token, brute-force/anon limited) and SaveObjectSelfFolderGoldenTest (guard now has eventDispatcher) green
 14004 2bc7b4129a3c43dc10e34ce1a125677933d51b8c APPROVE cloud-or-reviewer-4: test-only; spec now expects showError(reason or fallback) as SearchIndex.vue does on main; jest 17/17 on the merge (main's spec 1 red), eslint clean
+13967 660a87843baf75b23521739c3a1889b75cf4fac3 OBSOLETE or-fix-7: superseded by #14003 (ea23e1d3, baseline deleted on main), conflicts; commented
