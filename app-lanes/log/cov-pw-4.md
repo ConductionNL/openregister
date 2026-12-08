@@ -12,3 +12,4 @@
 - 2026-12-08T20:12:36Z MERGED openregister#14176 admin-settings-push (merged by coordinator): gate-19 +13 covered, -24 uncovered
 - 2026-12-08T20:12:49Z MERGED openregister#14177 web-push-ui (merged by coordinator): web-push-delivery 22 -> 0 uncovered. Both PRs of this run on main: gate-19 covered 343 -> 358, uncovered 2535 -> 2489.
 - 2026-12-08T20:49:59Z RUN START cov-pw-4 AXIS=playwright openregister (main 80d9aaa2): leased cov-playwright-openregister-settings-management + -i18n-source-of-truth. gate-19 baseline covered 358 / excluded 8172 / uncovered 2489 of 11019.
+- 2026-12-08T20:53:29Z START openregister settings-management + i18n-source-of-truth branch app-lane/cov-pw-4/settings-i18n-source-excludes (2 browser tests + 29 concrete excludes; live run pending)
