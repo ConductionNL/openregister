@@ -2297,6 +2297,8 @@ OC.L10N.register(
     "Kill switch: stop all flow execution now" : "Kill switch: stop all flow execution now",
     "Kind" : "Kind",
     "KvK company register" : "KvK company register",
+    "BRP Person Register (HaalCentraal)" : "BRP Person Register (HaalCentraal)",
+    "Outbound messaging (SMS / WhatsApp)" : "Outbound messaging (SMS / WhatsApp)",
     "KVK Number" : "KVK Number",
     "Label" : "Label",
     "Labels" : "Labels",
