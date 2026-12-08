@@ -1,0 +1,8 @@
+# live-launchpad-2, 8 Dec 2026 ~11:25Z-12:10Z (session-20261208T112453-a03a7850). Own rig: NC 34.0.6 + PostgreSQL 16, php -S :8080/:8097 (8 workers, pcov off, router), brute force off; OR main 25a7ddc5, launchpad development e58bd459 (nc-vue 2.312.0-dev.75); tests/e2e/seed.sh + tests/integration/seed.sh, cron once. Playwright 1.65.2.
+# Scope: adopt-shared-widget-gallery task 5 (REQ-WDG-073), the seven picker journeys.
+- development unchanged: 14 passed, 10 failed, 17 did not run (two runs, identical). Cause: specs still named the deleted WidgetPickerModal's classes/ids; the adapter's data-testid="widget-picker-dialog" fell through onto the kit's tray (cn-widget-picker-tray missing while dragging).
+- launchpad#3869 (draft, cloud/live-launchpad-adopt-shared-widget-gallery): spec selectors to the kit + adapter testid dropped -> 38 passed, 3 failed.
+- APP RED (nc-vue CnWidgetPicker layout): add-widget-modal "only the dialog body scrolls" - CnDialog .dialog__content scrolls and holds the search (search top 175 -> -8552 px after scroll). Board LpChooseWidget: only the cards scroll.
+- APP RED (nc-vue CnWidgetPicker layout): widgets-picker-board-sync "opens one dialog ... in that order" - cards in 2 columns (grid repeat(2)), board at 1120 px has 4.
+- SANDBOX: widget-picker-miniatures samples test needs Talk (communities, requiresApp spreed) and dossiq/integriq (flow-runs, tasks); not on this rig.
+# Task 5 stays unticked until the two kit layout reds are fixed in nextcloud-vue (lane PG / widget-kit owners, WIDGET-KIT.md).
