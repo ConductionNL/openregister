@@ -190,10 +190,10 @@ final class ObjectGrantsTest extends TestCase {
 				sharing: $this->sharing,
 				grants: $this->resolver,
 				definitionRights: $this->rights,
-				catalogue: $this->catalogue,
-				specialRights: $this->specialRights
+				catalogue: $this->catalogue
 			),
-			tokens: $this->tokens
+			tokens: $this->tokens,
+			specialRights: $this->specialRights
 		);
 	}
 }

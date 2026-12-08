@@ -34,12 +34,14 @@ final class ObjectGrants implements ObjectGrantsInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param GrantServices       $services The ownership, sharing, grant and rights services.
-	 * @param TokenGrantValidator $tokens   The token grant validator.
+	 * @param GrantServices                      $services      The ownership, sharing, grant and rights services.
+	 * @param TokenGrantValidator                $tokens        The token grant validator.
+	 * @param OrganisationSpecialRightsInterface $specialRights The organisation special rights.
 	 */
 	public function __construct(
 		private readonly GrantServices $services,
 		private readonly TokenGrantValidator $tokens,
+		private readonly OrganisationSpecialRightsInterface $specialRights,
 	) {
 	}//end __construct()
 
@@ -175,6 +177,6 @@ final class ObjectGrants implements ObjectGrantsInterface {
 	 * @spec openspec/specs/organisation-special-rights/spec.md
 	 */
 	public function mayUse(string $right, string $userId, ?string $organisationUuid): bool {
-		return $this->services->specialRights->mayUse(right: $right, userId: $userId, organisationUuid: $organisationUuid);
+		return $this->specialRights->mayUse(right: $right, userId: $userId, organisationUuid: $organisationUuid);
 	}//end mayUse()
 }//end class
