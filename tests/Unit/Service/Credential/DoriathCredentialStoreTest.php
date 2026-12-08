@@ -238,6 +238,40 @@ class DoriathCredentialStoreTest extends TestCase {
 	}
 
 	/**
+	 * An organisation secret sits under the system identity, so a background
+	 * job (no session) migrates it like a session read would (#4010).
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md
+	 */
+	public function testSessionlessReadMigratesAnOrganisationSecret(): void {
+		$this->vaultStore->expects($this->once())->method('get')
+			->with(self::UUID, 'organisation')
+			->willReturn(self::SECRET);
+		$this->vaultStore->expects($this->once())->method('delete')->with(self::UUID, 'organisation');
+		$store = $this->makeStore(session: false);
+
+		$this->assertSame(self::SECRET, $store->get(self::UUID, 'organisation'));
+		$this->assertCount(1, $this->secretService->createCalls, 'Migrated into Doriath');
+	}
+
+	/**
+	 * A sessionless read of an organisation secret the vault does not hold
+	 * stays null and migrates nothing.
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md
+	 */
+	public function testSessionlessReadOfAMissingOrganisationSecretIsNull(): void {
+		$this->vaultStore->expects($this->once())->method('get')
+			->with(self::UUID, 'organisation')
+			->willReturn(null);
+		$this->vaultStore->expects($this->never())->method('delete');
+		$store = $this->makeStore(session: false);
+
+		$this->assertNull($store->get(self::UUID, 'organisation'));
+		$this->assertSame([], $this->secretService->createCalls);
+	}
+
+	/**
 	 * Build a store whose Doriath service resolution returns the fixtures.
 	 *
 	 * @param bool $session Whether a user session exists.

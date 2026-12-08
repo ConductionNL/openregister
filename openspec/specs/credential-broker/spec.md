@@ -235,9 +235,11 @@ DI (replacing the static alias), with zero call-site changes.
 When the Doriath leaf is active, a secret read that misses in Doriath SHALL fall
 back to the Nextcloud vault; on a vault hit, the store SHALL re-put the secret
 into Doriath and delete the vault row, then return the secret. Writes and deletes
-SHALL target Doriath (deletes SHALL also clear any residual vault row). Migration
-SHALL only occur in a user-session context (the vault is session-scoped); a
-sessionless read of an un-migrated secret SHALL fail closed.
+SHALL target Doriath (deletes SHALL also clear any residual vault row). A personal
+secret SHALL only migrate in a user-session context (its vault row is keyed by the
+session user); a sessionless read of an un-migrated personal secret SHALL fail
+closed. An organisation secret's vault row sits under the reserved system identity,
+so a sessionless read SHALL migrate it like a session read (openregister#4010).
 
 #### Scenario: Read migrates a legacy vault secret
 
@@ -250,6 +252,11 @@ sessionless read of an un-migrated secret SHALL fail closed.
 - **WHEN** a background (no-session) broker call reaches a credential whose secret still lives only in the per-user Nextcloud vault
 - **THEN** the read misses in both stores and the broker denies with the static 403
 - **AND** no partial migration occurs
+
+#### Scenario: Sessionless read migrates an organisation secret
+
+- **WHEN** a background (no-session) broker call reaches an organisation credential whose secret still lives only in the Nextcloud vault under the system identity
+- **THEN** the secret is stored into Doriath, deleted from the vault, and returned to the caller
 
 ### Requirement: OpenRegister self-registration as a Doriath application
 
