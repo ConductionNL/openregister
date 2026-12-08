@@ -674,6 +674,99 @@ class ObjectWriteNodeTest extends TestCase {
 
 	}//end testUpsertInsertsWhenNothingMatches()
 
+	/**
+	 * The insert half of an upsert matched on the uuid creates the object under
+	 * that uuid, so a caller that decided it beforehand finds the object back.
+	 */
+	public function testAnUpsertOnAUuidInsertsUnderThatUuid(): void {
+		$this->tableOf([]);
+		$uuid = '0b8d6c1e-5f0a-4b7e-9c2d-3e4f5a6b7c8d';
+		$this->objects->expects($this->once())
+			->method('saveObject')
+			->with($this->anything(), $this->anything(), $this->anything(), $this->anything(), $uuid)
+			->willReturn($this->entity($uuid, []));
+
+		$this->node->execute(
+			$this->items([['target' => $uuid]]),
+			$this->config(
+				[
+					'operation' => 'upsert',
+					'fields' => ['title' => 'x'],
+					'match' => [['property' => 'uuid', 'value' => '{{target}}']],
+				]
+			),
+			$this->registerContext
+		);
+
+	}//end testAnUpsertOnAUuidInsertsUnderThatUuid()
+
+	public function testAnUpsertOnAnyOtherPropertyLeavesTheUuidToSaveObject(): void {
+		$this->tableOf([]);
+		$this->objects->expects($this->once())
+			->method('saveObject')
+			->with($this->anything(), $this->anything(), $this->anything(), $this->anything(), null)
+			->willReturn($this->entity('new', []));
+
+		$this->node->execute(
+			$this->items([['id' => 'x']]),
+			$this->config(
+				[
+					'operation' => 'upsert',
+					'fields' => ['sourceId' => '{{id}}'],
+					'match' => [['property' => 'sourceId', 'value' => '{{id}}']],
+				]
+			),
+			$this->registerContext
+		);
+
+	}//end testAnUpsertOnAnyOtherPropertyLeavesTheUuidToSaveObject()
+
+	/**
+	 * Under the step's `onError: continue` one object that cannot be written
+	 * does not fail the step: it carries the reason, the next item is written.
+	 */
+	public function testUnderContinueOneFailingItemDoesNotStopTheOthers(): void {
+		$this->tableOf([]);
+		$this->objects->method('saveObject')->willReturnCallback(
+			function (...$args) {
+				if (($args[0]['title'] ?? '') === 'bad') {
+					throw new RuntimeException('Incorrect datetime value');
+				}
+
+				return $this->entity('ok-uuid', ['title' => 'good']);
+			}
+		);
+
+		$report = new \OCA\OpenRegister\Service\Flow\FlowStepReport();
+		$out = $this->node->execute(
+			$this->items([['t' => 'bad'], ['t' => 'good']]),
+			$this->config(['operation' => 'create', 'fields' => ['title' => '{{t}}'], 'output' => 'written']),
+			$this->registerContext + ['stepOnError' => 'continue', \OCA\OpenRegister\Service\Flow\FlowStepReport::CONTEXT_KEY => $report]
+		);
+
+		$this->assertCount(2, $out);
+		$this->assertSame('Incorrect datetime value', $out[0]['json'][ObjectWriteNode::ITEM_ERROR_KEY]['message']);
+		$this->assertArrayNotHasKey('written', $out[0]['json']);
+		$this->assertSame('ok-uuid', $out[1]['json']['written']['uuid']);
+		$taken = $report->take();
+		$this->assertSame(1, $taken['write']['failed']['count']);
+		$this->assertSame(1, $taken['write']['created']['count']);
+
+	}//end testUnderContinueOneFailingItemDoesNotStopTheOthers()
+
+	public function testWithoutContinueAFailingItemStillFailsTheStep(): void {
+		$this->tableOf([]);
+		$this->objects->method('saveObject')->willThrowException(new RuntimeException('Incorrect datetime value'));
+
+		$this->expectException(RuntimeException::class);
+		$this->node->execute(
+			$this->items([['t' => 'bad']]),
+			$this->config(['operation' => 'create', 'fields' => ['title' => '{{t}}']]),
+			$this->registerContext
+		);
+
+	}//end testWithoutContinueAFailingItemStillFailsTheStep()
+
 	public function testUpsertPatchesWhenAMatchExists(): void {
 		$this->tableOf([['uuid' => 'u-1', 'data' => ['sourceId' => 'x', 'title' => 'Alpha']]]);
 

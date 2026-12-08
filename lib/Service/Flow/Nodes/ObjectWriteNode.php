@@ -180,6 +180,23 @@ class ObjectWriteNode implements IFlowNode, IFlowNodeConfigKeys, IFlowNodeConfig
 	public const OP_UPSERT = 'upsert';
 
 	/**
+	 * The item key a per-item write failure is recorded under.
+	 *
+	 * The same key Integriq's flow steps use for an item-borne failure, so a
+	 * later step (a contract commit, a file fetch) sees the item was not written.
+	 *
+	 * @var string
+	 */
+	public const ITEM_ERROR_KEY = '__error';
+
+	/**
+	 * How many failed items the step report lists by name; the count covers all.
+	 *
+	 * @var int
+	 */
+	private const REPORTED_FAILURES = 50;
+
+	/**
 	 * Remove the matched object, behind the four delete guards.
 	 *
 	 * @var string
@@ -1070,6 +1087,8 @@ class ObjectWriteNode implements IFlowNode, IFlowNodeConfigKeys, IFlowNodeConfig
 		$out = [];
 		$skipWhen = trim((string)($config['skipWhen'] ?? ''));
 		$payloadFrom = trim((string)($config['payloadFrom'] ?? ''));
+		$perItem = (($context['stepOnError'] ?? null) === 'continue');
+		$failed = [];
 
 		foreach ($items as $index => $item) {
 			$json = (array)($item[FlowItems::JSON] ?? []);
@@ -1098,40 +1117,38 @@ class ObjectWriteNode implements IFlowNode, IFlowNodeConfigKeys, IFlowNodeConfig
 				continue;
 			}
 
-			$payload = $this->buildPayload(
-				fields: $fields,
-				json: $json,
-				onMissing: $onMissing,
-				payloadFrom: $payloadFrom
-			);
-			$matched = null;
-			if ($operation !== self::OP_CREATE) {
-				$matched = $this->findMatch(pairs: $pairs, json: $json, register: $register, schema: $schema, owner: $owner);
-			}
-
-			if ($operation === self::OP_UPDATE && $matched === null) {
-				throw new RuntimeException(
-					$this->l10n->t('An update matched no object; an update never silently inserts one.')
-				);
-			}
-
 			$this->guardCap(writes: $writes, cap: $cap);
-			$saved = $this->persist(
-				payload: $payload,
-				matched: $matched,
-				register: $register,
-				schema: $schema,
-				owner: $owner,
-				replace: $replace,
-				onConflict: $onConflict
-			);
+
+			try {
+				[$payload, $matched, $insertUuid] = $this->prepareWrite(
+					json: $json,
+					operation: $operation,
+					pairs: $pairs,
+					config: $config + ['fields' => $fields, 'onMissing' => $onMissing],
+					target: [$register, $schema, $owner]
+				);
+				$saved = $this->persist(
+					payload: $payload,
+					matched: $matched,
+					register: $register,
+					schema: $schema,
+					owner: $owner,
+					replace: $replace,
+					onConflict: $onConflict,
+					insertUuid: $insertUuid
+				);
+			} catch (Throwable $exception) {
+				if ($perItem === false) {
+					throw $exception;
+				}
+
+				$out[] = $this->failedItem(json: $json, binary: $binary, index: (int)$index, exception: $exception, failed: $failed);
+				continue;
+			}//end try
+
 			$writes++;
-			if ($matched === null) {
-				$created++;
-			}
-			if ($matched !== null) {
-				$updated++;
-			}
+			$created += (int)($matched === null);
+			$updated += (int)($matched !== null);
 
 			$out[] = FlowItems::item(
 				json: $this->outputJson(
@@ -1144,9 +1161,81 @@ class ObjectWriteNode implements IFlowNode, IFlowNodeConfigKeys, IFlowNodeConfig
 			);
 		}//end foreach
 
-		$this->reportItemCounts(context: $context, created: $created, updated: $updated, deleted: $deleted);
+		$this->reportItemCounts(context: $context, created: $created, updated: $updated, deleted: $deleted, failed: $failed);
 		return $out;
 	}//end writeItems()
+
+	/**
+	 * Build one item's payload and find the object it updates, if any.
+	 *
+	 * @param array $json      The item's record.
+	 * @param string $operation The resolved operation (create, update or upsert).
+	 * @param array $pairs     The match pairs.
+	 * @param array $config    The step configuration, with the resolved `fields` and `onMissing`.
+	 * @param array{0: Register, 1: Schema, 2: IUser} $target The register, schema and run owner.
+	 *
+	 * @return array{0: array, 1: ObjectEntity|null, 2: string} The payload, the matched object, the insert uuid.
+	 *
+	 * @throws RuntimeException When an update matches nothing, or a match is ambiguous.
+	 */
+	private function prepareWrite(array $json, string $operation, array $pairs, array $config, array $target): array {
+		[$register, $schema, $owner] = $target;
+		$payload = $this->buildPayload(
+			fields: (array)$config['fields'],
+			json: $json,
+			onMissing: (string)$config['onMissing'],
+			payloadFrom: trim((string)($config['payloadFrom'] ?? ''))
+		);
+		$matched = null;
+		if ($operation !== self::OP_CREATE) {
+			$matched = $this->findMatch(pairs: $pairs, json: $json, register: $register, schema: $schema, owner: $owner);
+		}
+
+		if ($operation === self::OP_UPDATE && $matched === null) {
+			throw new RuntimeException(
+				$this->l10n->t('An update matched no object; an update never silently inserts one.')
+			);
+		}
+
+		// The insert half of an upsert creates the object UNDER the uuid it
+		// matched on, as the bulk path already does (bulkRowId()). A caller
+		// that decided the uuid beforehand, such as a synchronization that
+		// records it in a contract before the write, must find the object
+		// back under it; a random uuid would make the next run create it again.
+		$insertUuid = '';
+		if ($operation === self::OP_UPSERT && $matched === null) {
+			$insertUuid = $this->upsertInsertUuid(pairs: $pairs, json: $json);
+		}
+
+		return [$payload, $matched, $insertUuid];
+	}//end prepareWrite()
+
+	/**
+	 * The output item of an item that could not be written, carrying why.
+	 *
+	 * Only under the step's `onError: continue`: one object that cannot be
+	 * written then no longer fails the step, and with it the whole page. The
+	 * item carries the reason under ITEM_ERROR_KEY, is not written, and is
+	 * listed in the step report; the next item is written.
+	 *
+	 * @param array     $json      The item's record.
+	 * @param array     $binary    The item's binary data.
+	 * @param int       $index     The item's position.
+	 * @param Throwable $exception Why it was not written.
+	 * @param array     $failed    The page's failures so far; this one is added.
+	 *
+	 * @return array The output item, without a written object.
+	 */
+	private function failedItem(array $json, array $binary, int $index, Throwable $exception, array &$failed): array {
+		$failed[] = ['item' => $index, 'reason' => $exception->getMessage()];
+		$json[self::ITEM_ERROR_KEY] = [
+			'node' => 'openregister.object-write',
+			'kind' => 'object-write',
+			'message' => $exception->getMessage(),
+		];
+
+		return FlowItems::item(json: $json, binary: $binary, fromItemIndex: $index);
+	}//end failedItem()
 
 	/**
 	 * Write the whole page of items through ONE `saveObjects()` call.
@@ -1284,6 +1373,42 @@ class ObjectWriteNode implements IFlowNode, IFlowNodeConfigKeys, IFlowNodeConfig
 	}//end writeBulk()
 
 	/**
+	 * The uuid the insert half of a per-item upsert creates its object under.
+	 *
+	 * Only an upsert matched on exactly one pair, on `uuid` or `@self.uuid`,
+	 * names an identity; its resolved value is that uuid. An empty or non-uuid
+	 * value (the caller has none yet) or any other match leaves the choice to
+	 * saveObject().
+	 *
+	 * @param array $pairs The match pairs.
+	 * @param array $json  The item's record.
+	 *
+	 * @return string The uuid, or '' when the match names none.
+	 */
+	private function upsertInsertUuid(array $pairs, array $json): string {
+		if (count($pairs) !== 1) {
+			return '';
+		}
+
+		$property = (string)($pairs[0]['property'] ?? '');
+		if (in_array($property, ['uuid', self::SELF_PREFIX.'uuid'], true) === false) {
+			return '';
+		}
+
+		$resolved = $this->resolveTemplate(value: ($pairs[0]['value'] ?? null), json: $json);
+		if ($resolved['resolved'] !== true || is_scalar($resolved['value']) === false) {
+			return '';
+		}
+
+		$uuid = trim((string)$resolved['value']);
+		if (Uuid::isValid($uuid) === false) {
+			return '';
+		}
+
+		return $uuid;
+	}//end upsertInsertUuid()
+
+	/**
 	 * The uuid one bulk row is written under.
 	 *
 	 * A create generates one — the same v4 form `saveObjects()` itself would
@@ -1414,18 +1539,21 @@ class ObjectWriteNode implements IFlowNode, IFlowNodeConfigKeys, IFlowNodeConfig
 	 * @param int $created Items created.
 	 * @param int $updated Items updated.
 	 * @param int $deleted Deletes the service confirmed.
+	 * @param array $failed Items not written under `onError: continue`: item index and reason.
 	 *
 	 * @return void
 	 */
-	private function reportItemCounts(array $context, int $created, int $updated, int $deleted): void {
-		$this->writeReport(
-			context: $context,
-			report: [
-				'created' => ['count' => $created],
-				'updated' => ['count' => $updated],
-				'deleted' => ['count' => $deleted],
-			]
-		);
+	private function reportItemCounts(array $context, int $created, int $updated, int $deleted, array $failed = []): void {
+		$report = [
+			'created' => ['count' => $created],
+			'updated' => ['count' => $updated],
+			'deleted' => ['count' => $deleted],
+		];
+		if ($failed !== []) {
+			$report['failed'] = ['count' => count($failed), 'items' => array_slice($failed, 0, self::REPORTED_FAILURES)];
+		}
+
+		$this->writeReport(context: $context, report: $report);
 	}//end reportItemCounts()
 
 	/**
@@ -1673,6 +1801,7 @@ class ObjectWriteNode implements IFlowNode, IFlowNodeConfigKeys, IFlowNodeConfig
 	 * @param IUser $owner The run owner, as the acting user.
 	 * @param bool $replace Whether to replace rather than patch.
 	 * @param string $onConflict What to do when a create's identifier is already taken.
+	 * @param string $insertUuid The uuid an insert creates its object under, or '' for any.
 	 *
 	 * @return ObjectEntity The written object.
 	 */
@@ -1684,7 +1813,13 @@ class ObjectWriteNode implements IFlowNode, IFlowNodeConfigKeys, IFlowNodeConfig
 		IUser $owner,
 		bool $replace,
 		string $onConflict = self::ON_CONFLICT_OVERWRITE,
+		string $insertUuid = '',
 	): ObjectEntity {
+		$uuid = null;
+		if ($insertUuid !== '') {
+			$uuid = $insertUuid;
+		}
+
 		if ($matched === null) {
 			// `matched === null` means the node's own lookup found nothing —
 			// but that lookup and this write are two separate calls, so another
@@ -1694,6 +1829,7 @@ class ObjectWriteNode implements IFlowNode, IFlowNodeConfigKeys, IFlowNodeConfig
 				object: $payload,
 				register: $register,
 				schema: $schema,
+				uuid: $uuid,
 				currentUser: $owner,
 				failIfExists: ($onConflict === self::ON_CONFLICT_FAIL)
 			);
