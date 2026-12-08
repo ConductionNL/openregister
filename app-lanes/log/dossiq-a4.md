@@ -6,3 +6,4 @@
 - 2026-12-08T19:11:03Z MERGED nextcloud-vue#3363 (#6054 library half) by the coordinator; dossiq bump to the next -dev makes the labelled typed address fields live. [skip ci]
 - 2026-12-08T19:11:17Z MERGED nextcloud-vue#3366 (#5373 More tabs control) by the coordinator; dossiq#9198 becomes live after its merge + the next -dev bump. [skip ci]
 - 2026-12-08T19:11:50Z MERGED dossiq#9196 (Fixes #6055 #6054, batch 16) by the coordinator. DOSSIQ-FIXES batch 16 done. [skip ci]
+- 2026-12-08T19:11:59Z MERGED dossiq#9197 (#5390) and #9198 (#5373) by the coordinator. All 5 PRs of this run are in. Open: dossiq bump to the next nextcloud-vue -dev (carries #3363 and #3366) makes #6054's labelled fields and #5373's More tabs control live; close #6054 #6055 #5390 #5373 by hand. [skip ci]
