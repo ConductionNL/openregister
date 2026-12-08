@@ -5136,6 +5136,7 @@ Service/Notification/ReferenceLookupServices.php,,Service,,,,,Notifications
 Service/Notification/ReferenceOrigin.php,,Service,,,,,Notifications
 Service/Notification/ReferenceProperty.php,,Service,,,,,Notifications
 Service/Notification/ReferencedAddressNotifierInterface.php,,Service,,,,,Notifications
+Service/Notification/UpdatedDataChanges.php,,Service,,,,,Processes
 Service/NotificationsServiceBindings.php,,Service,,,,,Notifications
 Service/NotificationsServiceRegistrar.php,,Service,,,,,Notifications
 Service/Configuration/RegisterBundles.php,,Service,,,,,Configuration
