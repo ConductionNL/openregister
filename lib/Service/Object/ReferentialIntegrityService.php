@@ -73,7 +73,6 @@ class ReferentialIntegrityService {
 	 */
 	private const NOT_DRAFT = " AND (_status IS NULL OR _status <> '" . ObjectEntity::STATUS_DRAFT . "')";
 
-
 	/**
 	 * Audit action of a batch-deleted cascade target.
 	 */
