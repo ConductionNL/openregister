@@ -892,4 +892,107 @@ class JourneyRunServiceTest extends TestCase {
 		$this->assertSame('item-target-missing', $items[0]['findings'][0]['code']);
 		$this->assertCount(1, self::objectsOf(store: $store, schema: 'zaak'));
 	}//end testAnItemWithoutATargetIsRefusedOnItsOwn()
+
+	/**
+	 * A named run is read by its id under the token's owner, not looked up as the newest.
+	 *
+	 * @return void
+	 */
+	public function testResumingANamedRunReadsThatDraft(): void {
+		$owner = JourneyRunService::tokenOwner(token: 'tok');
+		$this->submits->expects($this->never())->method('findDraft');
+		$this->submits->expects($this->once())->method('readDraft')->willReturnCallback(
+			function (array $destination, FormSubmitter $submitter) use ($owner): array {
+				$this->assertSame(self::ORGANISATION_WRITE, $destination);
+				$this->assertSame('run-7', $submitter->draftId);
+				$this->assertSame($owner, $submitter->owner?->value());
+
+				return ['id' => 'run-7', 'status' => 'draft', 'data' => ['name' => 'Acme'], 'updatedAt' => 'then'];
+			}
+		);
+
+		$run = $this->service(body: $this->registration())->resume(journeyId: 'journey-1', runId: 'run-7', token: 'tok', submitter: new FormSubmitter());
+
+		$this->assertSame('run-7', $run['run']);
+		$this->assertSame('then', $run['updatedAt']);
+		$this->assertSame(['orgName' => 'Acme'], $run['answers']);
+	}//end testResumingANamedRunReadsThatDraft()
+
+	/**
+	 * A named run the store cannot find, and an owner without any draft, answer the one 404.
+	 *
+	 * @return void
+	 */
+	public function testAMissingRunIsTheOne404WhetherNamedOrNot(): void {
+		$this->submits->method('readDraft')->willThrowException(new FormSubmitRefusedException('Draft run-9 not found in crm/organisation.', 404));
+		$this->submits->method('findDraft')->willReturn(null);
+		$service = $this->service(body: $this->registration());
+
+		$named  = $this->refusal(fn () => $service->resume(journeyId: 'journey-1', runId: 'run-9', token: 'tok', submitter: new FormSubmitter()));
+		$newest = $this->refusal(fn () => $service->resume(journeyId: 'journey-1', runId: null, token: 'tok', submitter: new FormSubmitter()));
+
+		foreach ([$named, $newest] as $refusal) {
+			$this->assertSame(404, $refusal->getStatus());
+			$this->assertSame('This run does not exist.', $refusal->getMessage(), 'the store\'s own wording would tell runs apart');
+		}
+	}//end testAMissingRunIsTheOne404WhetherNamedOrNot()
+
+	/**
+	 * Any other refusal of a named run reaches the caller as it is.
+	 *
+	 * @return void
+	 */
+	public function testANamedRunsOtherRefusalPassesThrough(): void {
+		$this->submits->method('readDraft')->willThrowException(new FormSubmitRefusedException('Not yours.', 403));
+
+		$refusal = $this->refusal(
+			fn () => $this->service(body: $this->registration())->resume(journeyId: 'journey-1', runId: 'run-9', token: 'tok', submitter: new FormSubmitter())
+		);
+
+		$this->assertSame(403, $refusal->getStatus());
+		$this->assertSame('Not yours.', $refusal->getMessage());
+	}//end testANamedRunsOtherRefusalPassesThrough()
+
+	/**
+	 * Without a token an anonymous caller has no run, and a journey without writes has none to resume.
+	 *
+	 * @return void
+	 */
+	public function testNoTokenAnonymouslyOrNoWritesIsNoRun(): void {
+		$this->submits->expects($this->never())->method('findDraft');
+		$this->submits->expects($this->never())->method('readDraft');
+		$writeless = $this->registration();
+		unset($writeless['steps'][1]['writes']);
+
+		$anonymous = $this->refusal(
+			fn () => $this->service(body: $this->registration())->resume(journeyId: 'journey-1', runId: null, token: null, submitter: new FormSubmitter())
+		);
+		$nothing = $this->refusal(
+			fn () => $this->service(body: $writeless)->resume(journeyId: 'journey-1', runId: null, token: 'tok', submitter: new FormSubmitter())
+		);
+
+		$this->assertSame([404, 404], [$anonymous->getStatus(), $nothing->getStatus()]);
+	}//end testNoTokenAnonymouslyOrNoWritesIsNoRun()
+
+	/**
+	 * A `next` rule pointing back to an answered step ends the walk where the cycle closes.
+	 *
+	 * @return void
+	 */
+	public function testACycleOfAnsweredStepsResumesWhereItCloses(): void {
+		$body = [
+			'status' => 'published',
+			'access' => 'anonymous',
+			'steps' => [
+				['id' => 'a', 'type' => 'form', 'fields' => ['x'], 'next' => [['step' => 'b']]],
+				['id' => 'b', 'type' => 'form', 'fields' => ['y'], 'next' => [['step' => 'a']], 'writes' => [['register' => 'crm', 'schema' => 'lead', 'mapping' => null]]],
+			],
+		];
+		$this->submits->method('findDraft')->willReturn(['id' => 'run-3', 'status' => 'draft', 'data' => ['x' => 1, 'y' => 2], 'updatedAt' => 'now']);
+
+		$run = $this->service(body: $body)->resume(journeyId: 'journey-1', runId: null, token: 'tok', submitter: new FormSubmitter());
+
+		$this->assertSame('a', $run['step']);
+		$this->assertSame(['x'], $run['fields']);
+	}//end testACycleOfAnsweredStepsResumesWhereItCloses()
 }//end class
