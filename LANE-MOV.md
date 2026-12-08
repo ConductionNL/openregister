@@ -23,7 +23,7 @@ It records and prepares; it does **not** publish to identity.conduction.nl (that
    `gh workflow run image.yml -R ConductionNL/workspace-demo --ref <branch> -f demo=<demo> -f movie=<movies>`
    (kvk: `demo=kvk movie=kvk`; Zuiddrecht/Baarn: `demo=zuiddrecht movie="zuiddrecht baarn"`; ministry: `demo=ministry movie=ministry`).
    Write `DISPATCHED <movie> run <id> on <sha> for <lane line>` to `log/MOV.md`.
-6. One dispatch per movie at a time. Never cancel a run you did not start. Never touch identity.
+6. One dispatch per movie at a time. Never cancel a run you did not start. Publish identity only through design-system's identity-worker workflow.
 7. Commit `log/MOV.md` to `kvk-demo/state` and push. End.
 
 ## Rules
@@ -43,5 +43,5 @@ It records and prepares; it does **not** publish to identity.conduction.nl (that
 ## Daily watch (from 2026-12-08; runs once a day at 03:37 UTC, acct3)
 1. New work: a coordinator line 'FOR workspace-demo: <movie> ...' dated after the last line in log/MOV.md -> dispatch as in 'Each run' above (record only; never merge, never publish identity).
 2. Otherwise verify what is published: for each of demo-{kvk,zuiddrecht,baarn,ministry,frankendesk,woo-portal,op-connect}.{nl,en}.mp4, compare the Content-Length of https://identity.conduction.nl/movies/media/<file> with the size of preview/movies/media/<file> on ConductionNL/design-system main (`gh api repos/ConductionNL/design-system/contents/preview/movies/media/<file> --jq .size`). Also check that https://identity.conduction.nl/movies/ shows 7 'download>Nederlands' and 7 'download>English'.
-3. Write one line to log/MOV.md: 'WATCH ok 14/14' or 'WATCH MISMATCH <files>' (a mismatch means identity needs a local redeploy: `node scripts/stage-site.mjs && npx wrangler@4 deploy` from design-system main; note it for the local session, do not attempt it).
+3. On a mismatch, redeploy identity from the cloud: `gh workflow run identity-worker.yml -R ConductionNL/design-system --ref main` (Ruben approved, 8 Dec: the workflow stages design-system main and deploys the Worker; it also runs on every push to main). Check once, ~5 minutes later, with `gh run list -R ConductionNL/design-system -w identity-worker.yml -L 1`, then repeat step 2. Write one line to log/MOV.md: 'WATCH ok 14/14', or 'WATCH MISMATCH <files> -> redeploy run <id> -> ok/still <files>'.
 4. Push and end. Use timeout on every network call.
