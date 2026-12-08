@@ -497,9 +497,11 @@ interface SchemaInterface extends JsonSerializable {
 	 *   placeholders; non-string values pass through verbatim. Only schemas
 	 *   declaring this template get a create-from-email button.
 	 *
-	 * @param array|string|null $configuration The configuration array/string to validate and set
+	 * The setter only stores. The values above are checked when SchemaMapper
+	 * writes the schema: a refused value then fails that write, and the
+	 * configuration set before this call stays.
 	 *
-	 * @throws \InvalidArgumentException If configuration contains invalid values
+	 * @param array|string|null $configuration The configuration array or JSON text to set
 	 *
 	 * @return void
 	 */
@@ -516,6 +518,27 @@ interface SchemaInterface extends JsonSerializable {
 	 * @return array<int, string>
 	 */
 	public function consumeDroppedAnnotationKeys(): array;
+
+	/**
+	 * The configuration write the Core check has not settled yet, or null when there is none.
+	 *
+	 * @return array{check: string, configuration: array|null, before: array|null}|null
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/tasks.md
+	 */
+	public function uncheckedConfiguration(): ?array;
+
+	/**
+	 * Store the configuration the Core check settled on, with the keys it dropped.
+	 *
+	 * @param array|null         $configuration The checked configuration, or what was there before a refusal.
+	 * @param array<int, string> $droppedKeys   The annotation keys the check dropped.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/tasks.md
+	 */
+	public function acceptCheckedConfiguration(?array $configuration, array $droppedKeys): void;
 
 	/**
 	 * The `x-openregister-party` annotation, [] when the schema is not a party schema.
