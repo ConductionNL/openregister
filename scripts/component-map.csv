@@ -5545,3 +5545,7 @@ Event/FolderAccessDeniedEvent.php,,Event,,,,,Kernel
 Listener/FolderAccessDeniedAuditListener.php,,Listener,,,,,Compliance
 Command/CredentialSharesToGrantsCommand.php,,Command,,,,,Core
 Service/Sharing/CredentialShareGrantMigration.php,,Service,,,,,Core
+Service/Rules/ConditionAst.php,,Service,,,,,Processes
+Service/Translation/GlossaryMatch.php,,Service,,,,,Configuration
+Kernel/Contracts/AdministrativeRetentionInterval.php,,Kernel,,,,,Kernel
+Search/Service/Reporting/ReportMoment.php,,Search,,,,,Search
