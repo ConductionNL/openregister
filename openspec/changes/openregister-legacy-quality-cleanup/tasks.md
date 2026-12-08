@@ -383,6 +383,19 @@ Work the categories in roughly volume-descending order so the baseline shrinks v
       18 -> 19); PersonalStateReader::isPreferenceKey (PersonalStateMigrator's coupling is 17 already); instance wrappers for
       the four callers that hold the instance were rejected because their tests mock that collaborator, so a wrapper would
       answer the mock's default.
+      Then (or-builder-1, 8 Dec) 96 -> 92, picking callers that referenced the old class only for the static call (so no
+      coupling moves): JsonLd\AbsoluteIri::matches (JsonLdContextService::isAbsoluteIriValue delegates; SemanticReference
+      Declaration), Authorization\PermissionMatrixCsv (COLUMNS, line and cell escaping; the exporter's COLUMNS aliases it and
+      csvLine delegates; PermissionMatrixExport), TextExtraction\EntityCategory::forType (EntityRecognitionHandler::
+      getCategoryForType delegates; ImageRedactionService, coupling 25 before and after) and Merge\RoundTripDates::normalise
+      (MergeService::normaliseRoundTripDates delegates; SavePathReferenceWriter), all listed.
+      Then (or-builder-1, 8 Dec) 92 -> 89: Db\ContentReportCopyHash::of (the copy checksum, out of the ContentReport entity,
+      whose hashCopy delegates; ContentReportService coupling 11 -> 12, under the threshold) listed; the duplicate-uuid
+      report line is Command\MagicTableTarget::duplicateUuidReport, so UniqueUuidIndexCommand asks the target it holds
+      (AddUniqueUuidIndex::duplicateReport delegates); DatabaseConstraintException listed like the other exceptions with a
+      pure named constructor. Left: FlowTimerAct::of (reads the clock when no moment is passed), FlowToken (mutable), and
+      the callers already over the coupling threshold (FlowWebhookController, CasePlanItemTimers, FilePublishingHandler,
+      JourneyRunService, PersonalStateMigrator).
 - [ ] 3.3 After each category: confirm violation count drops. No `phpmd.baseline.xml` exists — violations are live. Once count reaches 0: fix the `|| echo 'PHPMD not installed, skipping...'` fallback in `composer.json` phpmd script so failures actually fail CI. **Gated on 3.2 reaching zero.** Removing the `|| echo` fallback today would flip CI red on the 52 outstanding violations (per task 3.1 baseline). Tracked alongside 3.2.
       Open (or-02, 5 Dec): a multi-PR burn-down over the whole codebase, longer than one lane run; left for the debt lanes.
 
