@@ -204,6 +204,18 @@ interface SchemaMapperInterface {
 	public function countBySlug(string $slug): int;
 
 	/**
+	 * Every schema an identifier could resolve to (uuid, slug or former slug in any case, numeric id), across all organisations.
+	 *
+	 * @param string $identifier A uuid, slug (any case), former slug or numeric id.
+	 * @param int    $limit      Maximum number of rows per arm.
+	 *
+	 * @return list<Schema> The matching schemas.
+	 *
+	 * @spec openspec/changes/federated-config-sharing/specs/federated-config-sharing/spec.md
+	 */
+	public function findAllByIdentifier(string $identifier, int $limit = 100): array;
+
+	/**
 	 * Clear the request-scoped find cache for a specific schema
 	 *
 	 * Used by the runtime-schema-api CRUD path to drop the in-memory

@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\AppHost;
 
+use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Tests\Unit\Support\OneServiceContainer;
 use OCA\OpenRegister\AppHost\SchemaScopeLookups;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\SchemaCatalog;
@@ -95,7 +97,7 @@ class SchemaScopedProvidersGoldenTest extends TestCase {
 			$this->urls,
 			$l10n,
 			new ObjectPreviewSources(
-				objectService: $this->objects,
+				container: new OneServiceContainer(ObjectOperationsInterface::class, $this->objects),
 				deepLinkRegistry: $links,
 				schemaMapper: $this->schemaMapper,
 				registerMapper: $this->registerMapper

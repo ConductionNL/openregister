@@ -673,6 +673,44 @@ class FileTextControllerTest extends TestCase {
 		$this->assertEquals(403, $result->getStatus());
 	}//end testBulkExtractRejectsNonAdmin()
 
+	/**
+	 * The instance-wide extraction counters are for administrators, as on
+	 * GET /api/files/stats.
+	 *
+	 * @return void
+	 */
+	public function testGetStatsRejectsNonAdmin(): void {
+		$bob = $this->createMock(IUser::class);
+		$bob->method('getUID')->willReturn('bob');
+
+		$userSession = $this->createMock(IUserSession::class);
+		$userSession->method('getUser')->willReturn($bob);
+
+		$groupManager = $this->createMock(IGroupManager::class);
+		$groupManager->method('isAdmin')->willReturn(false);
+
+		$this->textExtractor->expects($this->never())
+			->method('getStats');
+
+		$controller = FileTextControllerFactory::create(
+			'openregister',
+			$this->request,
+			$this->textExtractor,
+			$this->fileService,
+			$this->entityRelationMapper,
+			$this->logger,
+			$this->manualEntityService,
+			$userSession,
+			$this->createMock(IRootFolder::class),
+			$groupManager
+		);
+
+		$result = $controller->getStats();
+
+		$this->assertSame(403, $result->getStatus());
+		$this->assertSame(['success' => false, 'message' => 'Admin privileges required'], $result->getData());
+	}//end testGetStatsRejectsNonAdmin()
+
 	// =========================================================================
 	// deleteFileText — a stub, but a guarded one
 	// =========================================================================

@@ -30,10 +30,12 @@ namespace OCA\OpenRegister\Controller;
 use OCA\OpenRegister\Controller\Support\ConfigPublishRequest;
 use OCA\OpenRegister\Controller\Support\ControllerSession;
 use OCA\OpenRegister\Controller\Support\FederatedConfigControllerServices;
+use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Service\Config\ConfigPublishTarget;
 use OCA\OpenRegister\Service\Config\FederatedConfigAccessInterface;
 use OCA\OpenRegister\Service\Config\FederatedConfigServiceInterface;
+use OCA\OpenRegister\Service\Settings\SettingsAuditTrail;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -61,6 +63,11 @@ class FederatedConfigController extends Controller {
 	 * the nc-vue Configuration store settings pane via /api/preferences).
 	 */
 	private const CREDENTIAL_PREF = 'pref_federated-config-credential';
+
+	/**
+	 * The app name a trust-configuration change carries on the audit trail.
+	 */
+	private const AUDIT_APP = 'openregister.federated-config';
 
 	/**
 	 * Words in an install failure that make it a trust refusal (403) rather than a 500.
@@ -105,6 +112,13 @@ class FederatedConfigController extends Controller {
 	private readonly ControllerSession $session;
 
 	/**
+	 * Puts a trust-configuration change on the audit trail, when wired.
+	 *
+	 * @var SettingsAuditTrail|null
+	 */
+	private readonly ?SettingsAuditTrail $auditTrail;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IRequest                        $request The request.
@@ -118,6 +132,7 @@ class FederatedConfigController extends Controller {
 		$this->service = $services->service;
 		$this->access = $services->access;
 		$this->config = $services->config;
+		$this->auditTrail = $services->auditTrail;
 
 		$this->session = $services->session;
 		$this->userSession = $services->session->userSession;
@@ -190,6 +205,10 @@ class FederatedConfigController extends Controller {
 	 */
 	public function install(): JSONResponse {
 		if ($this->access->canInstall(user: $this->userSession->getUser()) === false) {
+			$this->session->logger->warning(
+				'[FederatedConfig] Refused a bundle install: caller is not in the install groups',
+				['actor' => $this->actor(), 'type' => (string)$this->request->getParam('type', '')]
+			);
 			return new JSONResponse(['error' => 'You are not allowed to install shared configuration.'], Http::STATUS_FORBIDDEN);
 		}
 
@@ -269,13 +288,17 @@ class FederatedConfigController extends Controller {
 	 * @param array  $bundle The bundle fetched from the source.
 	 * @param string $source The repo the bundle was fetched from.
 	 *
-	 * @return JSONResponse The install result, 404 unknown type, 403 trust failure, or 500.
+	 * @return JSONResponse The install result, 404 unknown type, 403 trust or manage refusal, or 500.
 	 */
 	private function runInstall(string $type, array $bundle, string $source): JSONResponse {
 		try {
 			$result = $this->service->install(typeId: $type, bundle: $bundle, source: $source);
 		} catch (UnexpectedValueException $e) {
 			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_NOT_FOUND);
+		} catch (NotAuthorizedException $e) {
+			// A bundle that would change a register or schema the caller may
+			// not manage, or that seeds objects, is refused for this caller.
+			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_FORBIDDEN);
 		} catch (Throwable $e) {
 			$message = $e->getMessage();
 			return new JSONResponse(['error' => $message], $this->installFailureStatus(message: $message));
@@ -445,13 +468,19 @@ class FederatedConfigController extends Controller {
 	 */
 	public function setTrust(): JSONResponse {
 		if ($this->isAdmin() === false) {
+			$this->session->logger->warning(
+				'[FederatedConfig] Refused a trust-configuration change: not an administrator',
+				['actor' => $this->actor()]
+			);
 			return new JSONResponse(['error' => 'Only an administrator may change the trust configuration.'], Http::STATUS_FORBIDDEN);
 		}
+
+		$before = $this->service->getTrustConfig();
 
 		$trustKey = trim((string)$this->request->getParam('trustKey', ''));
 		if ($trustKey !== '') {
 			$this->service->trustPublisherKey(publicKey: $trustKey);
-			return new JSONResponse($this->service->getTrustConfig());
+			return new JSONResponse($this->recordTrustChange(before: $before));
 		}
 
 		$field = trim((string)$this->request->getParam('field', ''));
@@ -465,8 +494,59 @@ class FederatedConfigController extends Controller {
 			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
 		}
 
-		return new JSONResponse($this->service->getTrustConfig());
+		return new JSONResponse($this->recordTrustChange(before: $before));
 	}//end setTrust()
+
+	/**
+	 * Put a trust-configuration change in the log and on the audit trail.
+	 *
+	 * Trusted keys, the source allowlist and the unverified-bundle allowance
+	 * decide whose bundles this instance installs, so who changed them, from
+	 * what to what, has to be on record. The values are public keys, sources,
+	 * group ids and a flag; no secret is stored here.
+	 *
+	 * @param array<string, string> $before The trust configuration before the write.
+	 *
+	 * @return array<string, string> The trust configuration after it.
+	 */
+	private function recordTrustChange(array $before): array {
+		$after   = $this->service->getTrustConfig();
+		$changes = [];
+		foreach (array_keys($before + $after) as $field) {
+			$old = ($before[$field] ?? null);
+			$new = ($after[$field] ?? null);
+			if ($old !== $new) {
+				$changes[$field] = ['old' => $old, 'new' => $new];
+			}
+		}
+
+		if ($changes === []) {
+			return $after;
+		}
+
+		$this->session->logger->info(
+			'[FederatedConfig] Trust configuration changed',
+			['actor' => $this->actor(), 'changes' => $changes]
+		);
+		// The value is stored by now: a missing audit row is logged, never
+		// turned into a reported failure of a change that happened.
+		try {
+			$this->auditTrail?->auditor->recordUpdate(app: self::AUDIT_APP, before: $before, after: $after);
+		} catch (Throwable $e) {
+			$this->session->logger->error('[FederatedConfig] Could not record a trust change on the audit trail: ' . $e->getMessage());
+		}
+
+		return $after;
+	}//end recordTrustChange()
+
+	/**
+	 * The signed-in user's id for a log line.
+	 *
+	 * @return string The uid, or "(no user)".
+	 */
+	private function actor(): string {
+		return ($this->userSession->getUser()?->getUID() ?? '(no user)');
+	}//end actor()
 
 	/**
 	 * Whether the current user is a Nextcloud administrator.
