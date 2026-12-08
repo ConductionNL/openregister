@@ -5534,3 +5534,10 @@ Db/AuditTrail/SharedMasterDataRefusal.php,,Db,,,,,Core
 Db/AuditTrail/SharedMasterDataRefusalOptions.php,,Db,,,,,Core
 Db/AuditTrail/ToolInvocation.php,,Db,,,,,Core
 Service/Calculation/CalculationPayload.php,,Service,,,,,Core
+Controller/RemoteObjectGrantController.php,,Controller,,,,,Core
+Service/Rbac/RemoteGrantObjectReader.php,,Service,,,,,Core
+Service/Rbac/RemoteSharedObjects.php,,Service,,,,,Core
+Event/FolderAccessDeniedEvent.php,,Event,,,,,Kernel
+Listener/FolderAccessDeniedAuditListener.php,,Listener,,,,,Compliance
+Command/CredentialSharesToGrantsCommand.php,,Command,,,,,Core
+Service/Sharing/CredentialShareGrantMigration.php,,Service,,,,,Core
