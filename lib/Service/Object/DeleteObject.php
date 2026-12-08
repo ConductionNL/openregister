@@ -401,13 +401,20 @@ class DeleteObject {
 				$auditAction = $cascadeContext['action_type'] ?? 'referential_integrity.cascade_delete';
 			}
 
+			// The folder stays so a restore brings the files back; the entry names it (#4299).
+			$marks = [];
+			if (self::hasBoundFolder(objectEntity: $objectEntity) === true) {
+				$marks['keptFolder'] = (string)$objectEntity->getFolder();
+			}
+
 			// The cascade context is folded into the audit trail's initial INSERT by the mapper.
 			$this->auditTrailMapper->recordChange(
 				change: new AuditedChange(
 					old: $objectEntity,
 					new: null,
 					action: $auditAction,
-					cascadeContext: $cascadeContext
+					cascadeContext: $cascadeContext,
+					marks: $marks
 				)
 			);
 		}

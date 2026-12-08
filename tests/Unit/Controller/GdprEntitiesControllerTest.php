@@ -7,7 +7,7 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\GdprEntitiesControllerFactory;
 use OCA\OpenRegister\Controller\GdprEntitiesController;
 use OCA\OpenRegister\Db\EntityRelation;
-use OCA\OpenRegister\Db\EntityRelationMapper;
+use OCA\OpenRegister\Kernel\Contracts\Files\EntityMentionDecisionsInterface;
 use OCA\OpenRegister\Db\GdprEntity;
 use OCA\OpenRegister\Db\GdprEntityMapper;
 use OCA\OpenRegister\Service\Decision\DecisionVisibility;
@@ -32,7 +32,7 @@ class GdprEntitiesControllerTest extends TestCase {
 	private GdprEntitiesController $controller;
 	private IRequest&MockObject $request;
 	private GdprEntityMapper&MockObject $entityMapper;
-	private EntityRelationMapper&MockObject $entityRelationMapper;
+	private EntityMentionDecisionsInterface&MockObject $entityRelationMapper;
 	private IDBConnection&MockObject $db;
 	private LoggerInterface&MockObject $logger;
 	private IUserSession&MockObject $userSession;
@@ -44,7 +44,7 @@ class GdprEntitiesControllerTest extends TestCase {
 
 		$this->request = $this->createMock(IRequest::class);
 		$this->entityMapper = $this->createMock(GdprEntityMapper::class);
-		$this->entityRelationMapper = $this->createMock(EntityRelationMapper::class);
+		$this->entityRelationMapper = $this->createMock(EntityMentionDecisionsInterface::class);
 		$this->db = $this->createMock(IDBConnection::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 
