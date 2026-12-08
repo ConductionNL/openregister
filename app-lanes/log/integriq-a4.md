@@ -9,3 +9,4 @@
 - 2026-12-08T18:53:54Z PR integriq#4560 Ruben decision #2847 (Fixes #2847), MERGE PLEASE queued. Lease iq-issues-2847 released. Run end (continued): this run opened #4555 #4556 #4557 #4558 #4559 #4560, all MERGE PLEASE. No leases held. [skip ci]
 - 2026-12-08T19:12:16Z MERGED integriq#4555 #4556 #4557 #4559 #4560 (by the coordinator). #4558 had the expected info.xml conflict with #4555: development merged in (higher version 0.4.58-unstable.20261208191000 kept, both repair steps), Repair + AppInfo tests green. [skip ci]
 - 2026-12-08T19:13:18Z MERGED integriq#4558 (Fixes #2844, by the coordinator). All six PRs of this run are on development. [skip ci]
+- 2026-12-08T19:29:07Z run start (session-20261208T192857-62074427). Batches 1-6, 10 part 1 and decisions #2844 #2847 #2848 landed; batch 7 leased by another session. START Ruben decision #2172 (drop targetSourceMapping, push-back is a flow), lease iq-issues-2172, branch app-lane/integriq-a4/iq-issues-2172. [skip ci]
