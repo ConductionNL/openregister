@@ -28,12 +28,14 @@ action SHALL NOT overwrite a dataset that was picked or loaded.
 - GIVEN the administrator loaded the example data
 - WHEN they close the wizard
 - THEN the recorded load stays as it was
+- @e2e exclude with example data loaded the demo-data step is done, so the wizard does not open on its own, and loading it in the shared e2e instance would plant 57 objects in every other test's lists; PHPUnit SetupControllerTest::testClosingAfterALoadKeepsTheLoad keeps demo_dataset and demo_data_decided as they were
 
 #### Scenario: The manifest names the dismiss action
 
 - GIVEN `src/manifest.json`
 - THEN `setup.dismissAction` is `dismiss-setup`
 - AND `SetupController::runAction` handles `dismiss-setup`
+- @e2e exclude a static property of src/manifest.json and the controller, no runtime outcome; jest tests/unit/wizardDismissAction.spec.js ('names dismiss-setup as the setup dismiss action', 'is an action SetupController answers'); the runtime effect is the e2e of 'Closed in one browser, closed everywhere'
 
 ### Requirement: Each example data card loads itself
 
@@ -54,14 +56,14 @@ The `demo-data` setup step MUST be a cards choice step with `loadAction: load-de
 - WHEN it is posted to `/api/setup/action/load-demo-data`
 - THEN the server answers 400 with `success: false`
 - AND nothing is loaded or stored
-- @e2e tests/e2e/spec-coverage/demo-data-setup-step.spec.ts
+- @e2e exclude the card offers only known datasets, so an unknown id reaches the server only from an API call; PHPUnit SetupControllerTest::testAnUnknownPostedDatasetIsRefusedAndNothingLoads (400, success false, nothing installed or stored); an API check is Newman's job
 
 #### Scenario: A call without a body keeps working
 
 - GIVEN a dataset was stored through `/api/setup/config`
 - WHEN `/api/setup/action/load-demo-data` is called without a body
 - THEN the stored dataset is loaded
-- @e2e tests/e2e/spec-coverage/demo-data-setup-step.spec.ts
+- @e2e exclude a bodyless call is how a script or runbook calls the action, never the wizard (its card posts the dataset); PHPUnit SetupControllerTest::testLoadReportsHowMuchLanded (no posted dataset, the stored 'demo' is installed and recorded) and ::testTheLegacyActionStillImportsTheShippedDataset
 
 #### Scenario: A failed load leaves the step open
 
@@ -81,7 +83,7 @@ The `demo-data` setup step MUST be a cards choice step with `loadAction: load-de
 - WHEN an administrator reads `/api/setup/status`
 - THEN `steps` holds an entry for every manifest step id
 - AND the retired load step is not reported
-- @e2e tests/e2e/spec-coverage/demo-data-setup-step.spec.ts
+- @e2e exclude a status document compared with the bundled manifest, no screen of its own; PHPUnit SetupControllerTest::testStatusReportsEveryManifestStepId reads src/manifest.json and asserts every step id and the absence of load-demo-data; the browser half (the page carries the same status) is the e2e of 'Example data was declined'
 
 ### Requirement: The page and the endpoint report the same setup status
 
