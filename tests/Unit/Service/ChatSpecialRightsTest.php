@@ -186,10 +186,10 @@ class ChatSpecialRightsTest extends TestCase {
 					$this->createMock(ObjectSharingServiceInterface::class),
 					$this->createMock(ObjectGrantResolverInterface::class),
 					$this->createMock(DefinitionWriteRightsInterface::class),
-					$this->createMock(PermissionCatalogueInterface::class),
-					$rights
+					$this->createMock(PermissionCatalogueInterface::class)
 				),
-				$this->createMock(TokenGrantValidator::class)
+				$this->createMock(TokenGrantValidator::class),
+				$rights
 			)
 		);
 

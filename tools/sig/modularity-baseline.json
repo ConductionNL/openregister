@@ -1561,6 +1561,7 @@
   "lib/Service/Sharing/ObjectShareLookup.php",
   "lib/Service/Sharing/ShareGrantee.php",
   "lib/Service/Sharing/ShareListCheck.php",
+  "lib/Service/Sharing/SharePrincipalDeriver.php",
   "lib/Service/Sharing/SharePrincipalDeriverInterface.php",
   "lib/Service/ShippedRegister.php",
   "lib/Service/SkosNodeReader.php",
@@ -1629,9 +1630,9 @@
  "exposed_loc": {
   "Compliance": 4914,
   "Configuration": 883,
-  "Core": 35298,
+  "Core": 35372,
   "Files": 1380,
-  "Integrations": 18120,
+  "Integrations": 18118,
   "Kernel": 10473,
   "Notifications": 1839,
   "Platform": 0,
@@ -2210,6 +2211,6 @@
   "lib/Support/UnknownFilterKeys.php"
  ],
  "kernel_loc": 12275,
- "total_loc": 539246,
+ "total_loc": 539242,
  "violation_degree": 0.0038
 }

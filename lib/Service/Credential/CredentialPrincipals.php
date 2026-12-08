@@ -27,7 +27,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Credential;
 
 use OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface;
-use OCA\OpenRegister\Service\Sharing\SharePrincipalDeriverInterface;
 use OCP\IGroupManager;
 use OCP\IUserManager;
 use OCP\IUserSession;
@@ -41,18 +40,16 @@ final readonly class CredentialPrincipals {
 	/**
 	 * Bundle the collaborators.
 	 *
-	 * @param IUserSession                         $userSession         Current session (owner guard identity).
-	 * @param TenancyInterface                     $organisationService Resolves organisation membership (organisation guard branch).
-	 * @param IGroupManager|null                   $groupManager        Resolves group principals for the share guard; null admits no group share.
-	 * @param IUserManager|null                    $userManager         Resolves the asserted uid's groups on the sessionless path; null means no groups.
-	 * @param SharePrincipalDeriverInterface|null $shareDeriver        Decides whether a `sharedWith` list admits the caller; null admits no share.
+	 * @param IUserSession       $userSession         Current session (owner guard identity).
+	 * @param TenancyInterface   $organisationService Resolves organisation membership (organisation guard branch).
+	 * @param IGroupManager|null $groupManager        Resolves group principals for the share guard; null admits no group share.
+	 * @param IUserManager|null  $userManager         Resolves the asserted uid's groups on the sessionless path; null means no groups.
 	 */
 	public function __construct(
 		public IUserSession $userSession,
 		public TenancyInterface $organisationService,
 		public ?IGroupManager $groupManager = null,
 		public ?IUserManager $userManager = null,
-		public ?SharePrincipalDeriverInterface $shareDeriver = null,
 	) {
 	}//end __construct()
 }//end class
