@@ -5529,6 +5529,7 @@ Kernel/Contracts/Core/ObjectDraftsInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/ObjectDestructionInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/ObjectRenderingInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/ListenerDeferralInterface.php,,Kernel,,,,,Core
+Kernel/Contracts/Core/CalendarDateDeclarationCheckInterface.php,,Kernel,,,,,Core
 Service/Object/ObjectWrites.php,,Service,,,,,Core
 Service/Search/TextSearchSql.php,,Service,,,,,Core
 Db/MagicMapper/MagicNotSuppliedColumn.php,,Db,,,,,Core

@@ -216,6 +216,13 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	private readonly IEventDispatcher $eventDispatcher;
 
 	/**
+	 * Validates the configuration a schema write carries, with the calendar date check Processes contributes.
+	 *
+	 * @var ConfigurationCheck
+	 */
+	private readonly ConfigurationCheck $configurationCheck;
+
+	/**
 	 * Schema property validator for validation.
 	 *
 	 * @var PropertyValidatorHandlerInterface
@@ -278,6 +285,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 		$this->eventDispatcher    = $services->eventDispatcher;
 		$this->validator          = $services->validator;
 		$this->logger             = $services->logger;
+		$this->configurationCheck = new ConfigurationCheck(calendarDates: $services->calendarDates);
 		$this->rowCache           = new SchemaRowCache(cacheFactory: $services->cacheFactory);
 		$this->listAnswers        = new SchemaListAnswerCache(cacheFactory: $services->cacheFactory);
 
@@ -2209,7 +2217,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	 */
 	private function settleConfiguration(Entity $entity): void {
 		if ($entity instanceof Schema) {
-			(new ConfigurationCheck())->settle(schema: $entity);
+			$this->configurationCheck->settle(schema: $entity);
 		}
 	}//end settleConfiguration()
 
