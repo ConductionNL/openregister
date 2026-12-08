@@ -35,6 +35,7 @@
     "l10n:termdrift": "node scripts/l10n/termdrift.js",
     "l10n:worklist": "node scripts/l10n/batch.js absent",
     "lint": "eslint src tests scripts",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
     "lint-fix": "npm run lint -- --fix",
     "prepare": "git config core.hooksPath .githooks || true",
     "stylelint": "stylelint \"{src,css}/**/*.{vue,scss,css}\"",
