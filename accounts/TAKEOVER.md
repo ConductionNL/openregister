@@ -28,3 +28,8 @@ Routines belong to the account that created them. After an account switch, Remot
 ## Switch of 8 Dec 05:30 UTC: prive -> acct3 ("al gorithm", account 6d641f06, environment env_019SSJUysNgTxqYoFhLBzNSK)
 - 12 old routines on acct3 DISABLED, all finished or paused, each fire only reading DONE or PAUSED: TQC x3, FD x3, FD2 x3, FD3 x3 (ids in the 8 Dec ledger line).
 - The prive account was silent: PG had no line since 7 Dec 18:37. Taken over on acct3: PG trig_01VDm2KhcDobjogdZm4g3VXZ (:11) and KCO trig_01798fjgiCQVgvPoPDU7h2p3 (:27, PG only), both ENABLED. The prive PG and KCO cannot be disabled from here; the Lease rule guards against a double run if prive revives. CB, KRX and KPS need no copy (done, handed off, or paused).
+
+## Switch of 8 Dec 17:48 UTC: acct3 -> acct4 ("juan.claude", account 58ad9354, environment env_01YLHY8C83yhz6Fypux5C1nU)
+- acct3 hit its WEEKLY limit (resets 15 Dec 05:00 Europe/Amsterdam), so the acct3 PG trig_01VDm2KhcDobjogdZm4g3VXZ and KCO trig_01798fjgiCQVgvPoPDU7h2p3 stop firing on their own and cannot be controlled from acct4.
+- acct4 lists 20 old routines (KMB/KMC/KMD, RHX/RHY/RHZ, LFX, app helper lanes, one-off check-ins), ALL already disabled. Nothing to disable.
+- PG is NOT recreated on acct4: all PG code is merged, and the only open items need the live :8080 instance (site e2e 6/7, launchpad 5, mijn task 8 live run), which the laptop agent owns. When those are done, the coordinator closes log/PG.md with DONE.
