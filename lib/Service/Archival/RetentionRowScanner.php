@@ -274,10 +274,13 @@ class RetentionRowScanner {
 	 * @return array<int, array<string, mixed>> Source descriptors, possibly empty.
 	 */
 	private function magicTableSources(): array {
-		$registers = array_filter(
-			$this->registers(),
-			static fn (mixed $register): bool => $register instanceof Register
-		);
+		$registers = [];
+		foreach ($this->registers() as $register) {
+			if ($register instanceof Register) {
+				$registers[] = $register;
+			}
+		}
+
 		$this->preloadSchemasOf(registers: $registers);
 
 		$sources = [];
@@ -294,15 +297,15 @@ class RetentionRowScanner {
 	/**
 	 * Load the schemas of every register in one read, before the pairs are resolved.
 	 *
-	 * magicTableSource() asks SchemaMapper::find() for each schema id a register
-	 * lists, one query each. preloadFiltered() reads the same entities find()
+	 * Resolving a pair (magicTableSource()) asks SchemaMapper::find() for the
+	 * schema, one query per schema id a register lists. preloadFiltered() reads the same entities find()
 	 * would (the organisation filter applied, composition resolved) in one query
 	 * per chunk and remembers them, so those finds answer from memory. An id
 	 * the filter refuses or that does not exist is not remembered: find() reads
 	 * and refuses it exactly as before. A failed bulk read leaves every schema to
 	 * its own find().
 	 *
-	 * @param array<int|string, Register> $registers The registers whose schemas are read.
+	 * @param array<int, Register> $registers The registers whose schemas are read.
 	 *
 	 * @return void
 	 *
