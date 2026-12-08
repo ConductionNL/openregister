@@ -225,6 +225,22 @@ class ObjectActionList implements ObjectActionListInterface, RunnableActionsInte
 	}//end forSelection()
 
 	/**
+	 * Whether the caller may read the schema whose selection actions are asked for.
+	 *
+	 * Asked at schema level with RBAC on, as the object list asks it: a caller
+	 * who may not read the schema's objects does not learn what it declares (#4926).
+	 *
+	 * @param Schema $schema The schema.
+	 *
+	 * @return bool True when the caller may read it.
+	 *
+	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-selections-run-per-object-and-large-selections-become-a-bulk-job
+	 */
+	public function maySeeSelection(Schema $schema): bool {
+		return $this->gate->holds(check: new RightCheck(schema: $schema, right: 'read', object: null));
+	}//end maySeeSelection()
+
+	/**
 	 * The entry of a declared action on one object.
 	 *
 	 * @param ActionListingRun       $run        The object and the lifecycle's available moves.

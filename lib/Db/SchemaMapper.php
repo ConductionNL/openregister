@@ -360,7 +360,11 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 		foreach (array_chunk($missing, self::MAX_IN_LIST_SIZE) as $chunk) {
 			$this->readTrace()->record(method: 'findMultipleOptimized');
 			foreach ($this->schemasWithIds(ids: $chunk) as $schema) {
-				$resolved = $this->composition()->resolve(schema: $schema);
+				$resolved = $this->resolvedForPreload(schema: $schema);
+				if ($resolved === null) {
+					continue;
+				}
+
 				$this->findCache->remember(entity: $resolved, multitenancy: false, identifiers: [$resolved->getId()]);
 			}
 		}
@@ -395,7 +399,11 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 
 			$this->readTrace()->record(method: 'findMultipleOptimized');
 			foreach ($this->schemasWithIds(ids: $visible) as $schema) {
-				$resolved = $this->composition()->resolve(schema: $schema);
+				$resolved = $this->resolvedForPreload(schema: $schema);
+				if ($resolved === null) {
+					continue;
+				}
+
 				$this->findCache->remember(
 					entity: $resolved,
 					multitenancy: true,
@@ -405,6 +413,27 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 			}
 		}
 	}//end preloadFiltered()
+
+	/**
+	 * A preloaded schema with its composition resolved, or null when that fails.
+	 *
+	 * A schema whose composition cannot be resolved (circular, self-referencing or a
+	 * missing parent) is not remembered, so a later find() reads it and fails or is
+	 * caught exactly as before: one bad schema never fails the whole preload.
+	 *
+	 * @param Schema $schema The stored row.
+	 *
+	 * @return Schema|null
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-odata-service-and-metadata-documents-read-the-schemas-in-one-query
+	 */
+	private function resolvedForPreload(Schema $schema): ?Schema {
+		try {
+			return $this->composition()->resolve(schema: $schema);
+		} catch (\Throwable) {
+			return null;
+		}
+	}//end resolvedForPreload()
 
 	/**
 	 * The ids among the given ones whose rows the caller's organisation filter lets through.
@@ -1365,7 +1394,9 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 		// request's find cache, and refused, unknown or non-numeric ids keep their own lookup.
 		if ($_multitenancy === true) {
 			$this->preloadFiltered(ids: $ids);
-		} else {
+		}
+
+		if ($_multitenancy === false) {
 			$this->preloadUnfiltered(ids: $ids);
 		}
 
@@ -1790,29 +1821,74 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	 * @spec openspec/specs/calendar-integration/spec.md
 	 */
 	public function findAllWithConfigurationKey(string $key, bool $_multitenancy = true): array {
-		$remembered = $this->findCache->all(multitenancy: $_multitenancy);
-		if ($remembered === null) {
-			$this->readTrace()->record(method: 'findAllWithConfigurationKey');
-			$qb = $this->listedQuery(query: new ListQuery(limit: ListQuery::UNBOUNDED));
-			$qb->andWhere(
-				$qb->expr()->like(
-					$qb->expr()->castColumn(column: 'configuration', type: IQueryBuilder::PARAM_STR),
-					$qb->createNamedParameter('%' . $this->db->escapeLikeParameter((string)json_encode($key)) . '%', IQueryBuilder::PARAM_STR)
-				)
-			);
-			$this->filterByOrganisation(qb: $qb, multitenancy: $_multitenancy);
-			$remembered = $this->findEntities(query: $qb);
-		}
-
 		$withKey = [];
-		foreach ($remembered as $schema) {
-			if ($schema instanceof Schema && array_key_exists($key, ($schema->getConfiguration() ?? [])) === true) {
+		foreach ($this->findAllMentioning(column: 'configuration', key: $key, multitenancy: $_multitenancy) as $schema) {
+			if (array_key_exists($key, ($schema->getConfiguration() ?? [])) === true) {
 				$withKey[] = $schema;
 			}
 		}
 
 		return $withKey;
 	}//end findAllWithConfigurationKey()
+
+	/**
+	 * Every schema whose archive settings carry a top-level key, without hydrating the rest.
+	 *
+	 * Same narrowing as findAllWithConfigurationKey(), on the `archive` column: the
+	 * database reads only rows whose archive settings mention the key's quoted name,
+	 * the decoded settings then decide. A full list this request already read is reused.
+	 *
+	 * @param string $key           The archive key, e.g. 'sourceRelation'.
+	 * @param bool   $_multitenancy Whether to apply multi-tenancy filtering (default: true).
+	 *
+	 * @return list<Schema> The schemas whose archive settings have the key, by id.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Same tenancy flag as findAll()
+	 *
+	 * @spec openspec/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
+	 */
+	public function findAllWithArchiveKey(string $key, bool $_multitenancy = true): array {
+		$withKey = [];
+		foreach ($this->findAllMentioning(column: 'archive', key: $key, multitenancy: $_multitenancy) as $schema) {
+			if (array_key_exists($key, $schema->getArchive()) === true) {
+				$withKey[] = $schema;
+			}
+		}
+
+		return $withKey;
+	}//end findAllWithArchiveKey()
+
+	/**
+	 * The schemas whose JSON column mentions a key's quoted name: the full list
+	 * this request already read, or one narrowed read (not remembered as the list).
+	 *
+	 * @param string $column       The JSON column: 'configuration' or 'archive'.
+	 * @param string $key          The key.
+	 * @param bool   $multitenancy Whether to apply multi-tenancy filtering.
+	 *
+	 * @return array<int, Schema> Candidates; the caller checks the decoded column.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Same tenancy flag as findAll()
+	 *
+	 * @spec openspec/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
+	 */
+	private function findAllMentioning(string $column, string $key, bool $multitenancy): array {
+		$remembered = $this->findCache->all(multitenancy: $multitenancy);
+		if ($remembered === null) {
+			$this->readTrace()->record(method: 'findAllWith'.ucfirst($column).'Key');
+			$qb = $this->listedQuery(query: new ListQuery(limit: ListQuery::UNBOUNDED));
+			$qb->andWhere(
+				$qb->expr()->like(
+					$qb->expr()->castColumn(column: $column, type: IQueryBuilder::PARAM_STR),
+					$qb->createNamedParameter('%' . $this->db->escapeLikeParameter((string)json_encode($key)) . '%', IQueryBuilder::PARAM_STR)
+				)
+			);
+			$this->filterByOrganisation(qb: $qb, multitenancy: $multitenancy);
+			$remembered = $this->findEntities(query: $qb);
+		}
+
+		return array_values(array_filter($remembered, static fn ($schema): bool => $schema instanceof Schema));
+	}//end findAllMentioning()
 
 	/**
 	 * Whether a list read asks for every row: no limit, offset, filter or search condition.

@@ -91,8 +91,9 @@ value. It SHALL NOT be silently coerced to a default state.
 #### Scenario: An unmapped status is refused, not defaulted
 
 - **GIVEN** an import carrying the status `'open'` against a vocabulary that
-  does not define it — the live defect at
-  `procest/lib/Service/Transitions/CreateTaskHandler.php:76`
+  does not define it — the defect procest/dossiq carried at
+  `CreateTaskHandler.php:76` (fixed in ConductionNL/dossiq#1326, which the
+  other apps' copies still carry)
 - **WHEN** the task is written
 - **THEN** the write MUST fail with an error naming the unmapped value
 - **AND** no task record MUST be created

@@ -1344,8 +1344,6 @@
   "lib/Middleware/LoadSheddingMiddleware.php -> lib/Service/Oas/ProblemStatement.php",
   "lib/Middleware/MaintenanceModeMiddleware.php -> lib/Kernel/Contracts/Configuration/MaintenanceReachableInterface.php",
   "lib/Middleware/MaintenanceModeMiddleware.php -> lib/Service/Operations/MaintenanceModeHoldInterface.php",
-  "lib/Middleware/OasValidationMiddleware.php -> lib/Service/Oas/ProblemDescription.php",
-  "lib/Middleware/OasValidationMiddleware.php -> lib/Service/Oas/ProblemDetailsBuilderInterface.php",
   "lib/Middleware/ObjectSourceErrorMiddleware.php -> lib/Service/ObjectSource/DbalObjectSourceException.php",
   "lib/Middleware/ObjectSourceErrorMiddleware.php -> lib/Service/ObjectSource/DbalWriteException.php",
   "lib/Middleware/ProblemDetailsMiddleware.php -> lib/Service/Oas/ProblemDescription.php",
