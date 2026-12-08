@@ -143,6 +143,36 @@ class QueryHandlerContentSearchTest extends TestCase {
 	}//end testContentSearchHandlerIsInvokedAndItsResultReplacesResultsAndTotalWhenFlagTrue()
 
 	/**
+	 * #4038: the id set the metadata arm ran under reaches the chunk arm; without one, none is passed.
+	 *
+	 * @return void
+	 */
+	public function testTheSelectionIdsReachTheChunkArm(): void {
+		$seen = [];
+		$this->contentSearchHandler->method('widen')->willReturnCallback(
+			function (ContentSearchWidening $widening) use (&$seen): array {
+				$seen[] = $widening->ids;
+
+				return ['results' => $this->metadataMatchResults, 'total' => 1];
+			}
+		);
+
+		$this->handler->searchObjectsPaginatedDatabase(
+			query: ['_search' => 'quarterly report', '_content_search' => true, '_limit' => 20],
+			_rbac: false,
+			_multitenancy: false,
+			selection: new \OCA\OpenRegister\Contract\ObjectSelection(ids: ['uuid-a', 'uuid-b'])
+		);
+		$this->handler->searchObjectsPaginatedDatabase(
+			query: ['_search' => 'quarterly report', '_content_search' => true, '_limit' => 20],
+			_rbac: false,
+			_multitenancy: false
+		);
+
+		$this->assertSame([['uuid-a', 'uuid-b'], null], $seen);
+	}//end testTheSelectionIdsReachTheChunkArm()
+
+	/**
 	 * Regression: HTTP query params arrive as strings; the flag gate must coerce
 	 * so `?_content_search=true` fires the handler. Prior to the fix at
 	 * QueryHandler.php:419 (`filter_var(..., FILTER_VALIDATE_BOOLEAN)`) the

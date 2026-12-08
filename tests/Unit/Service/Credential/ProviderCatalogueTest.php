@@ -441,7 +441,12 @@ class ProviderCatalogueTest extends TestCase {
 			// Its secret is only ever reachable app-side via resolveInjectable().
 			$this->assertArrayNotHasKey('baseUrl', $entry, $id . ' (inject-only) must not carry a baseUrl');
 			$this->assertArrayNotHasKey('allowRules', $entry, $id . ' (inject-only) must not carry allowRules');
-			$this->assertNotEmpty($entry['authScheme']['header'] ?? '', $id . ' must still describe its auth header');
+			// An inject-only entry describes its auth header when the app injects the
+			// secret into a request; key material the app uses itself (a signing key)
+			// carries no authScheme at all, since nothing is injected (#4008).
+			if (array_key_exists('authScheme', $entry) === true) {
+				$this->assertNotEmpty(actual: $entry['authScheme']['header'] ?? '', message: $id . ' must still describe its auth header');
+			}
 		}
 
 		// Guard against the flag silently disappearing from the catalogue.
@@ -450,6 +455,13 @@ class ProviderCatalogueTest extends TestCase {
 
 	public function testEverySecretIsCarriedInASingleHeaderTemplate(): void {
 		foreach ($this->catalogue->all() as $id => $entry) {
+			// Only an inject-only entry may leave the authScheme out: request()
+			// refuses it before injectAuth() runs, so no call can go out without
+			// the secret (#4008, key material the app uses itself).
+			if (array_key_exists('authScheme', $entry) === false && ($entry['inject_only'] ?? false) === true) {
+				continue;
+			}
+
 			$scheme = ($entry['authScheme'] ?? []);
 
 			// injectAuth() can only substitute {secret} into ONE header. An entry

@@ -96,6 +96,23 @@ const GENERIC_INTEGRATION_DESCRIPTORS = [
 		order: 33,
 		referenceType: 'opencorporates',
 	},
+	{
+		// The server-side face is BrpPersonProvider; without this entry its
+		// tab was advertised and never mounted (#2454).
+		id: 'brp-haalcentraal',
+		label: t('openregister', 'BRP Person Register (HaalCentraal)'),
+		icon: 'AccountSearch',
+		order: 34,
+		referenceType: 'brp-haalcentraal',
+	},
+	{
+		// The server-side face is MessageDispatchProvider (#2454).
+		id: 'message-dispatch',
+		label: t('openregister', 'Outbound messaging (SMS / WhatsApp)'),
+		icon: 'MessageText',
+		order: 35,
+		referenceType: 'message-dispatch',
+	},
 ]
 
 // The connector app answers to `integriq` on development and `openconnector`
