@@ -146,16 +146,35 @@ class BulkSavePathsCharacterisationTest extends TestCase {
 	}
 
 	public function testAMixedSchemaStreamGetsANullSchemaAndKeepsPartial(): void {
-		$response = $this->save(['stream' => 'true', 'partial' => '1'], 0);
+		$rows     = [
+			['name' => 'a', '@self' => ['schema' => '2']],
+			['name' => 'b', '@self' => ['schema' => '2']],
+		];
+		$response = $this->save(['stream' => 'true', 'partial' => '1', 'objects' => $rows], 0);
 
 		$this->assertSame(200, $response->getStatus());
-		$this->assertSame([['stream', [[['name' => 'a'], ['name' => 'b']], 1, null]]], $this->calls);
+		$this->assertSame([['stream', [$rows, 1, null]]], $this->calls);
 		$data = $response->getData();
 		$this->assertTrue($data['partial']);
 		$this->assertFalse($data['success']);
 		$this->assertSame(1, $data['saved_count']);
 		$this->assertSame(2, $data['requested_count']);
 		$this->assertArrayHasKey('saved_objects', $data);
+	}
+
+	/**
+	 * A mixed-schema stream whose rows name no @self.schema is refused before any write.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-the-mixed-schema-bulk-route-checks-every-schema-its-rows-name
+	 */
+	public function testAMixedSchemaStreamWithARowNamingNoSchemaIsRefusedBeforeAnyWrite(): void {
+		$response = $this->save(['stream' => 'true', 'partial' => '1'], 0);
+
+		$this->assertSame(400, $response->getStatus());
+		$this->assertSame([], $this->calls);
+		$this->assertStringContainsString('@self.schema', $response->getData()['error']);
 	}
 
 	public function testAtomicWinsOverStreamAndPartialAndRollsBackARefusedRow(): void {
