@@ -669,32 +669,18 @@ class RelationGraphService implements RelationGraphServiceInterface {
 			return $this->loaded[$uuid];
 		}
 
-		$this->loaded[$uuid] = $this->findObject(uuid: $uuid);
-
-		return $this->loaded[$uuid];
-	}//end loadObject()
-
-	/**
-	 * Read one object by uuid from the store, or null when it cannot be read.
-	 *
-	 * @param string $uuid The uuid.
-	 *
-	 * @return ObjectEntity|null The object.
-	 *
-	 * @spec openspec/specs/referential-integrity/spec.md
-	 */
-	private function findObject(string $uuid): ?ObjectEntity {
+		$this->loaded[$uuid] = null;
 		try {
-			return $this->objectEntityMapper->find(identifier: $uuid);
+			$this->loaded[$uuid] = $this->objectEntityMapper->find(identifier: $uuid);
 		} catch (\Exception $e) {
 			$this->logger->debug(
 				message: '[RelationGraphService] A graph node could not be loaded',
 				context: ['file' => __FILE__, 'line' => __LINE__, 'uuid' => $uuid]
 			);
-
-			return null;
 		}
-	}//end findObject()
+
+		return $this->loaded[$uuid];
+	}//end loadObject()
 
 	/**
 	 * The schema an object belongs to, for label resolution.

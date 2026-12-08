@@ -4,7 +4,7 @@
  * Unit tests for a bulk job whose worker died mid-run.
  *
  * Such a job stays `running` with nobody walking it. Once it has not saved a
- * batch for longer than BulkJobService::STALLED_AFTER_SECONDS it counts as
+ * batch for longer than BulkJobStall::STALLED_AFTER_SECONDS it counts as
  * stalled: it can be retried from where it stopped and cancelled outright
  * (#3975 finding 5). A job that is still moving keeps the old refusals.
  *
@@ -37,6 +37,7 @@ use OCA\OpenRegister\Service\BulkJob\BulkJobActions;
 use OCA\OpenRegister\Service\BulkJob\BulkJobEnvironment;
 use OCA\OpenRegister\Service\BulkJob\BulkJobExecutor;
 use OCA\OpenRegister\Service\BulkJob\BulkJobService;
+use OCA\OpenRegister\Service\BulkJob\BulkJobStall;
 use OCA\OpenRegister\Service\BulkJob\BulkJobStore;
 use OCA\OpenRegister\Service\BulkJob\BulkSelectionResolver;
 use OCA\OpenRegister\Service\ObjectService;
@@ -101,21 +102,21 @@ final class BulkJobStalledRunTest extends TestCase {
 	}
 
 	public function testARunningJobThatStoppedMovingIsStalled(): void {
-		$now = new DateTime();
+		$stall = new BulkJobStall(new DateTime());
 
-		$this->assertTrue(BulkJobService::isStalled($this->runningJob(BulkJobService::STALLED_AFTER_SECONDS + 60), $now));
-		$this->assertFalse(BulkJobService::isStalled($this->runningJob(30), $now));
+		$this->assertTrue($stall->isStalled($this->runningJob(BulkJobStall::STALLED_AFTER_SECONDS + 60)));
+		$this->assertFalse($stall->isStalled($this->runningJob(30)));
 	}
 
 	public function testOnlyARunningJobCanBeStalled(): void {
-		$job = $this->runningJob(BulkJobService::STALLED_AFTER_SECONDS + 60);
+		$job = $this->runningJob(BulkJobStall::STALLED_AFTER_SECONDS + 60);
 		$job->setState(BulkJob::STATE_PAUSED);
 
-		$this->assertFalse(BulkJobService::isStalled($job, new DateTime()));
+		$this->assertFalse((new BulkJobStall())->isStalled($job));
 	}
 
 	public function testAStalledJobCanBeRetriedAndSaysItWasRecovered(): void {
-		$retried = $this->service()->retry($this->runningJob(BulkJobService::STALLED_AFTER_SECONDS + 60));
+		$retried = $this->service()->retry($this->runningJob(BulkJobStall::STALLED_AFTER_SECONDS + 60));
 
 		$this->assertSame(BulkJob::STATE_RUNNING, $retried->getState());
 		$this->assertSame(0, $retried->getCursor());
@@ -134,7 +135,7 @@ final class BulkJobStalledRunTest extends TestCase {
 	}
 
 	public function testAStalledJobIsCancelledStraightThrough(): void {
-		$cancelled = $this->service()->cancel($this->runningJob(BulkJobService::STALLED_AFTER_SECONDS + 60));
+		$cancelled = $this->service()->cancel($this->runningJob(BulkJobStall::STALLED_AFTER_SECONDS + 60));
 
 		$this->assertSame(BulkJob::STATE_CANCELLED, $cancelled->getState());
 	}

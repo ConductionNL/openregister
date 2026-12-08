@@ -1804,6 +1804,7 @@ components:
       - ".*/lib/Service/BulkJob/BulkJobSelection[.]php"
       - ".*/lib/Service/BulkJob/BulkJobService[.]php"
       - ".*/lib/Service/BulkJob/BulkJobServiceInterface[.]php"
+      - ".*/lib/Service/BulkJob/BulkJobStall[.]php"
       - ".*/lib/Service/BulkJob/BulkJobStore[.]php"
       - ".*/lib/Service/BulkJob/BulkSelectionResolver[.]php"
       - ".*/lib/Service/BulkJob/RehearsedJob[.]php"
