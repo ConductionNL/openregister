@@ -42,6 +42,7 @@ use OCA\OpenRegister\Service\WriteCause;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IUser;
 use OCP\IUserSession;
+use OCP\L10N\IFactory;
 use InvalidArgumentException;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
 use Psr\Log\LoggerInterface;
@@ -123,6 +124,20 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 	private readonly LoggerInterface $logger;
 
 	/**
+	 * Resolves the reader's language for per-language action labels.
+	 *
+	 * @var IFactory|null
+	 */
+	private readonly ?IFactory $l10nFactory;
+
+	/**
+	 * Resolves a string-or-per-language-map action label to the reader's text.
+	 *
+	 * @var LifecycleLabelText
+	 */
+	private readonly LifecycleLabelText $labelText;
+
+	/**
 	 * The path rules of the `inputs` allowlist.
 	 *
 	 * @var TransitionInputPaths
@@ -186,12 +201,14 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 		$this->schemaMapper = $subjects->catalog->schemas();
 		$this->userSession = $platform->userSession;
 		$this->logger = $platform->logger;
+		$this->l10nFactory = $platform->l10nFactory;
 		$this->inputPaths = new TransitionInputPaths();
 		$this->writeBoundary = $dispatch->writeBoundary;
 		$this->providerRegistry = $dispatch->providerRegistry;
 		$this->edgeResolver = $dispatch->edgeResolver;
 		$this->edgeVerdicts = $dispatch->edgeVerdicts;
 		$this->graphMoves = new GraphMoveCatalogue();
+		$this->labelText = new LifecycleLabelText();
 		$this->announcer = new TransitionAnnouncer(
 			eventDispatcher: $dispatch->eventDispatcher,
 			userSession: $platform->userSession,
@@ -945,6 +962,8 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 		$data = $object->getObject() ?? [];
 		$currentValue = (string)($data[$field] ?? '');
 
+		// An edge's label may be a per-language map: publish the reader's text.
+		$language  = (string)($this->l10nFactory?->findLanguage(appId: 'openregister') ?? '');
 		$available = [];
 		foreach ($transitions as $action => $spec) {
 			if (is_array($spec) === false) {
@@ -963,7 +982,7 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 			}
 
 			if (isset($spec['description']) === true) {
-				$description = (string)$spec['description'];
+				$description = $this->labelText->resolve(value: $spec['description'], language: $language);
 			}
 
 			$item = [
@@ -976,7 +995,7 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 
 			// The schema's own words for the action ("Take up", "Close"): the
 			// menu shows this, never the action key.
-			$label = trim((string)($spec['label'] ?? ''));
+			$label = $this->labelText->resolve(value: ($spec['label'] ?? null), language: $language);
 			if ($label !== '') {
 				$item['label'] = $label;
 			}

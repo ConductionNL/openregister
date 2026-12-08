@@ -1152,6 +1152,8 @@
         "Keyword GIN index": "Ευρετήριο GIN λέξεων-κλειδιών",
         "Kill switch — stop all flow execution now": "Διακόπτης έκτακτης ανάγκης — διακοπή κάθε εκτέλεσης ροών τώρα",
         "KvK company register": "Εμπορικό μητρώο KvK",
+        "BRP Person Register (HaalCentraal)": "Μητρώο προσώπων BRP (HaalCentraal)",
+        "Outbound messaging (SMS / WhatsApp)": "Εξερχόμενα μηνύματα (SMS / WhatsApp)",
         "LLM Configuration": "Διαμόρφωση LLM",
         "LLM actions menu": "Μενού ενεργειών LLM",
         "LLM configuration saved successfully": "Η διαμόρφωση LLM αποθηκεύτηκε με επιτυχία",

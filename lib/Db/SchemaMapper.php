@@ -1394,7 +1394,9 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 		// request's find cache, and refused, unknown or non-numeric ids keep their own lookup.
 		if ($_multitenancy === true) {
 			$this->preloadFiltered(ids: $ids);
-		} else {
+		}
+
+		if ($_multitenancy === false) {
 			$this->preloadUnfiltered(ids: $ids);
 		}
 

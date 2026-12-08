@@ -122,6 +122,12 @@ class FlowMcpToolProvider extends AbstractBuiltInToolProvider {
 					'uuid' => ['type' => 'string', 'description' => 'The subject object uuid (optional for a subjectless flow).'],
 					'register' => ['type' => 'string', 'description' => 'The subject object register slug (optional).'],
 					'schema' => ['type' => 'string', 'description' => 'The subject object schema slug (optional).'],
+					'parameters' => [
+						'type' => 'object',
+						'description' => 'Command parameters for this run (optional). The flow reads them as '
+							. '{{inputs.<name>}} after its openregister.action-inputs step.',
+						'additionalProperties' => true,
+					],
 				],
 				'required' => ['flowId'],
 			],
@@ -347,6 +353,7 @@ class FlowMcpToolProvider extends AbstractBuiltInToolProvider {
 					'schema' => (string)($arguments['schema'] ?? ''),
 				],
 				trigger: 'mcp',
+				context: $this->runContext(arguments: $arguments),
 				user: $this->actingUser()
 			)
 		);
@@ -358,6 +365,42 @@ class FlowMcpToolProvider extends AbstractBuiltInToolProvider {
 		];
 
 	}//end runFlow()
+
+	/**
+	 * The run context carrying the call's command parameters.
+	 *
+	 * The parameters travel as the run's `inputs`, the same channel an object
+	 * action's validated inputs use, so the flow's `openregister.action-inputs`
+	 * step puts them on its items and later steps read `{{inputs.<name>}}`.
+	 * Before this a command payload (a target label, say) had to be smuggled
+	 * through fields of the subject object (#2159).
+	 *
+	 * @param array<string, mixed> $arguments The tool arguments.
+	 *
+	 * @return array<string, mixed> The run context: `inputs` when parameters were given, else empty.
+	 *
+	 * @throws UnexpectedValueException When `parameters` is not an object of named values.
+	 *
+	 * @spec openspec/specs/flow-mcp/spec.md
+	 */
+	private function runContext(array $arguments): array {
+		$parameters = ($arguments['parameters'] ?? null);
+		if ($parameters === null || $parameters === []) {
+			return [];
+		}
+
+		if (is_array($parameters) === false || array_is_list($parameters) === true) {
+			throw new UnexpectedValueException('runFlow parameters must be an object of named values.');
+		}
+
+		foreach (array_keys($parameters) as $name) {
+			if (is_string($name) === false || preg_match('/^[A-Za-z_][A-Za-z0-9_]*$/', $name) !== 1) {
+				throw new UnexpectedValueException(sprintf("runFlow parameter name '%s' is not a plain identifier.", (string)$name));
+			}
+		}
+
+		return ['inputs' => $parameters];
+	}//end runContext()
 
 	/**
 	 * Refuse unless the acting user may run this flow.

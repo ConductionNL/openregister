@@ -1152,6 +1152,8 @@
         "Keyword GIN index": "GIN-indeks for nøkkelord",
         "Kill switch — stop all flow execution now": "Nødstopp — stopp all flytkjøring nå",
         "KvK company register": "KvK handelsregister",
+        "BRP Person Register (HaalCentraal)": "BRP-personregister (HaalCentraal)",
+        "Outbound messaging (SMS / WhatsApp)": "Utgående meldinger (SMS / WhatsApp)",
         "LLM Configuration": "LLM-konfigurasjon",
         "LLM actions menu": "LLM-handlingsmeny",
         "LLM configuration saved successfully": "LLM-konfigurasjon lagret",

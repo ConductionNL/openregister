@@ -1152,6 +1152,8 @@
         "Keyword GIN index": "GIN-vísir fyrir lykilorð",
         "Kill switch — stop all flow execution now": "Neyðarrof — stöðva alla keyrslu flæða núna",
         "KvK company register": "KvK-fyrirtækjaskrá",
+        "BRP Person Register (HaalCentraal)": "BRP-persónuskrá (HaalCentraal)",
+        "Outbound messaging (SMS / WhatsApp)": "Send skilaboð (SMS / WhatsApp)",
         "LLM Configuration": "LLM stilling",
         "LLM actions menu": "LLM aðgerðavalmynd",
         "LLM configuration saved successfully": "LLM stilling vistuð",

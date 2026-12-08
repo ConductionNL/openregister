@@ -217,6 +217,9 @@ class ContentSearchHandler {
 		}
 
 		$resolved = $this->ownersInScope(query: $widening->query, candidates: $candidates);
+		// The id restriction the metadata arm ran under (a selection, or the set a
+		// history predicate narrowed to) holds for the chunk arm too (#4038).
+		$resolved = array_filter($resolved, static fn (ObjectEntity $owner): bool => $widening->allowsId(object: $owner));
 		$resolved = $this->ownersPassingFilters(widening: $widening, owners: $resolved, _rbac: $_rbac, _multitenancy: $_multitenancy);
 
 		// Owners the metadata arm matches too are already in its total; the

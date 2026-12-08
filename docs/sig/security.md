@@ -315,7 +315,7 @@ See also: [Credential broker](https://openregister.conduction.nl/docs/Features/c
 
 > Please describe the strategy to prevent injection attacks and other data handling attacks
 
-- Object data is validated against its JSON Schema (opis/json-schema) before it is stored. Requests can also be validated against the OpenAPI description (`OasValidationMiddleware`).
+- Object data is validated against its JSON Schema (opis/json-schema) before it is stored.
 - Database access uses the Nextcloud QueryBuilder with named parameters (about 1,200 call sites). Table and column names that come from schema definitions are quoted and escaped for the database platform, and checked before a table is changed.
 - Route parameters are constrained with requirements in `appinfo/routes.php`.
 - Templates that users author (computed fields, mappings) render in a Twig sandbox with an allow-list of tags, filters and functions.
@@ -324,7 +324,7 @@ See also: [Credential broker](https://openregister.conduction.nl/docs/Features/c
 - Outbound calls go through one client that applies Nextcloud's protection against requests to local addresses.
 - CI runs static analysis (Psalm, PHPStan) and the Hydra security gates on every pull request.
 
-*Sources: `lib/Service/Object/ValidateObject.php`; `lib/Middleware/OasValidationMiddleware.php`; `lib/Db/MagicMapper.php`; `lib/Service/SharedSchema/SchemaTableMigrator.php`; `lib/Service/MappingService.php`; `lib/Service/File/ExecutableContentDetector.php`; `src/components/shared/SettingsSection.vue`*
+*Sources: `lib/Service/Object/ValidateObject.php`; `lib/Db/MagicMapper.php`; `lib/Service/SharedSchema/SchemaTableMigrator.php`; `lib/Service/MappingService.php`; `lib/Service/File/ExecutableContentDetector.php`; `src/components/shared/SettingsSection.vue`*
 
 See also: [Enhanced validation errors](https://openregister.conduction.nl/docs/Features/enhanced-validation-errors/)
 

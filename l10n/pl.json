@@ -1152,6 +1152,8 @@
         "Keyword GIN index": "Indeks GIN słów kluczowych",
         "Kill switch — stop all flow execution now": "Wyłącznik awaryjny — zatrzymaj teraz wykonywanie wszystkich przepływów",
         "KvK company register": "Rejestr handlowy KvK",
+        "BRP Person Register (HaalCentraal)": "Rejestr osób BRP (HaalCentraal)",
+        "Outbound messaging (SMS / WhatsApp)": "Wiadomości wychodzące (SMS / WhatsApp)",
         "LLM Configuration": "Konfiguracja LLM",
         "LLM actions menu": "Menu akcji LLM",
         "LLM configuration saved successfully": "Konfiguracja LLM została pomyślnie zapisana",

@@ -49,7 +49,7 @@ class Version1Date20260511130000Test extends TestCase {
 				$this->callback(
 					function ($opts) {
 						return $opts['notnull'] === false
-						&& $opts['default'] === '{}'
+						&& $opts['default'] === null
 						&& is_string($opts['comment']);
 					}
 				)

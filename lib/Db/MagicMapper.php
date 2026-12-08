@@ -43,6 +43,8 @@ use OCA\OpenRegister\Service\Schemas\SchemaRefInRegister;
 use OCA\OpenRegister\Db\MagicMapper\MagicColumnDriftRetry;
 use OCA\OpenRegister\Db\MagicMapper\DeletedFilter;
 use OCA\OpenRegister\Db\MagicMapper\EmptyTables;
+use OCA\OpenRegister\Db\MagicMapper\SqliteCatalogue;
+use OCA\OpenRegister\Db\MagicMapper\DeletedMarkerTally;
 use OCA\OpenRegister\Db\MagicMapper\RegistryLens;
 use OCA\OpenRegister\Db\MagicMapper\DeferredChangeEvents;
 use OCA\OpenRegister\Db\MagicMapper\DeferredEventSnapshots;
@@ -3463,6 +3465,9 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			// Check if table exists in information_schema.
 			// NOTE: We use raw SQL here because information_schema is a system table.
 			$fullTableName = $this->getFullTableName(tableName: $tableName);
+			if (SqliteCatalogue::appliesTo(db: $this->db) === true) {
+				return (new SqliteCatalogue(db: $this->db))->tableExists(fullTableName: $fullTableName);
+			}
 
 			// Get database platform to use correct schema check.
 			// MySQL/MariaDB: table_schema = DATABASE().
@@ -3674,7 +3679,8 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		return new MagicColumnSql(
 			isPostgres: ($platform instanceof PostgreSQLPlatform),
 			jsonAsText: ($platform instanceof MariaDBPlatform),
-			orderedJsonAsText: MagicColumnSql::reordersJsonKeys(platform: $platform)
+			orderedJsonAsText: MagicColumnSql::reordersJsonKeys(platform: $platform),
+			isSqlite: ($platform instanceof SqlitePlatform)
 		);
 	}//end columnSql()
 
@@ -6294,10 +6300,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		$prefix = $this->getTablePrefix();
 		$tablePattern = $prefix . 'openregister_table_%';
 
-		$sql = 'SELECT table_name FROM information_schema.tables WHERE table_name LIKE ? AND ' . $this->catalogueScope();
-		$stmt = $this->db->prepare($sql);
-		$result = $stmt->execute([$tablePattern]);
-		$tables = $result->fetchAll();
+		$tables = $this->magicTableRows(pattern: $tablePattern);
 
 		// PERF: skip orphaned magic tables instead of querying them.
 		$validRegisterIds = array_flip($this->getExistingIds(table: 'openregister_registers'));
@@ -6768,10 +6771,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		$prefix = $this->getTablePrefix();
 		$tablePattern = $prefix . 'openregister_table_%';
 
-		$sql = 'SELECT table_name FROM information_schema.tables WHERE table_name LIKE ? AND ' . $this->catalogueScope();
-		$stmt = $this->db->prepare($sql);
-		$result = $stmt->execute([$tablePattern]);
-		$tables = $result->fetchAll();
+		$tables = $this->magicTableRows(pattern: $tablePattern);
 
 		$map = [];
 		foreach ($tables as $tableRow) {
@@ -7281,13 +7281,15 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @param bool                               $_rbac         Apply the schema's read rules for the caller (false only for an admin or system caller).
 	 * @param bool                               $_multitenancy Apply the organisation boundary for the caller.
 	 *
-	 * @return array{total: int, since: array<string, int>} The total, and the count since each moment by its key.
+	 * @return array{total: int, since: array<string, int>, byDeleter: array<string, int>, oldest: \DateTimeImmutable|null} The total, the count since each moment by its key, the count per deleting user and the oldest deletion.
 	 *
 	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-trash-statistics-count-every-window-in-one-walk
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-trash-statistics-name-the-top-deleters-and-the-oldest-deletion-from-the-same-walk
 	 */
 	public function countDeletedSinceAcrossAllMagicTables(array $since, bool $_rbac=true, bool $_multitenancy=true): array {
-		$windows = array_map(static fn (\DateTimeImmutable $moment): DeletedFilter => new DeletedFilter(deletedSince: $moment), $since);
-		$counts  = ['total' => 0, 'since' => array_fill_keys(array_keys($since), 0)];
+		$tally = new DeletedMarkerTally(
+			windows: array_map(static fn (\DateTimeImmutable $moment): DeletedFilter => new DeletedFilter(deletedSince: $moment), $since)
+		);
 
 		$tables      = $this->discoverMagicTables();
 		$withoutRows = (new EmptyTables(db: $this->db))->tablesWithoutRows(tables: $tables);
@@ -7306,17 +7308,12 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 				continue;
 			}
 
-			$counts['total'] += count($markers);
-			foreach ($windows as $key => $window) {
-				foreach ($markers as $marker) {
-					if ($window->admitsMarker(marker: $marker) === true) {
-						$counts['since'][$key]++;
-					}
-				}
+			foreach ($markers as $marker) {
+				$tally->add(marker: $marker);
 			}
 		}//end foreach
 
-		return $counts;
+		return $tally->toArray();
 	}//end countDeletedSinceAcrossAllMagicTables()
 
 	/**
@@ -7506,8 +7503,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 */
 	private function listCrossTableScanTables(MagicCrossTableScan $scan): void {
 		$prefix = $this->getTablePrefix();
-		$stmt = $this->db->prepare('SELECT table_name FROM information_schema.tables WHERE table_name LIKE ? AND ' . $this->catalogueScope());
-		$tables = $stmt->execute([$prefix . 'openregister_table_%'])->fetchAll();
+		$tables = $this->magicTableRows(pattern: $prefix . 'openregister_table_%');
 
 		$scan->tables = [];
 		foreach ($tables as $tableRow) {
@@ -7529,6 +7525,25 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			$scan->tables[$fullTableName] = ['registerId' => $registerId, 'schemaId' => $schemaId];
 		}
 	}//end listCrossTableScanTables()
+
+	/**
+	 * The catalogue rows (`table_name`) of the tables matching a LIKE pattern in this database.
+	 *
+	 * @param string $pattern The LIKE pattern, with the prefix.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 *
+	 * @spec openspec/specs/magic-table-columns/spec.md#requirement-the-catalogue-of-a-magic-table-is-read-on-sqlite-too
+	 */
+	private function magicTableRows(string $pattern): array {
+		if (SqliteCatalogue::appliesTo(db: $this->db) === true) {
+			return (new SqliteCatalogue(db: $this->db))->tablesLike(pattern: $pattern);
+		}
+
+		$stmt = $this->db->prepare('SELECT table_name FROM information_schema.tables WHERE table_name LIKE ? AND ' . $this->catalogueScope());
+
+		return $stmt->execute([$pattern])->fetchAll();
+	}//end magicTableRows()
 
 	/**
 	 * Find which uuids match the scan's predicate, per table, with one
@@ -9864,6 +9879,13 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
                         AND table_name LIKE ?';
 			}
 
+			if (SqliteCatalogue::appliesTo(db: $this->db) === true) {
+				return array_map(
+					static fn (array $row): string => substr($row['table_name'], strlen($prefix)),
+					(new SqliteCatalogue(db: $this->db))->tablesLike(pattern: $tablePattern)
+				);
+			}
+
 			$stmt = $this->db->prepare($sql);
 			$stmt->execute([$tablePattern]);
 			$tables = [];
@@ -10118,6 +10140,20 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		if (isset(self::$columnExistsCache[$fullTableNameLower]) === true
 			&& isset(self::$columnTypeCache[$fullTableNameLower]) === true
 		) {
+			return $fullTableNameLower;
+		}
+
+		if (SqliteCatalogue::appliesTo(db: $this->db) === true) {
+			$names = [];
+			$types = [];
+			foreach ((new SqliteCatalogue(db: $this->db))->columns(fullTableName: $fullTableNameLower) as $column) {
+				$names[strtolower($column['column_name'])] = true;
+				$types[strtolower($column['column_name'])] = $column['data_type'];
+			}
+
+			self::$columnExistsCache[$fullTableNameLower] = $names;
+			self::$columnTypeCache[$fullTableNameLower]   = $types;
+
 			return $fullTableNameLower;
 		}
 

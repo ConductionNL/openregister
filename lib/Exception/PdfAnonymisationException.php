@@ -102,9 +102,9 @@ class PdfAnonymisationException extends \Exception {
 	 * to HTTP 500 with the structured diagnostic body, identical to
 	 * REASON_VALIDATION_FAILED's mapping.
 	 *
-	 * Only raised when `pdf-anonymisation.path-b-enabled` is true AND a
-	 * Path B attempt was made. Until the feature flag flips on this reason
-	 * code is reserved (no caller produces it).
+	 * Reserved: the ODT fallback that raised it was removed unreached
+	 * (#2339), so no caller produces it. Kept so a consumer that matches on
+	 * the code keeps compiling.
 	 *
 	 * @var string
 	 */
