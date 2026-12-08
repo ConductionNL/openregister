@@ -2217,6 +2217,24 @@ result as evaluating the whole filter in memory.
 - WHEN the scheduled scan runs
 - THEN the objects selected MUST be identical to those selected by evaluating the whole filter in memory
 
+### Requirement: A rule MAY fire when an object is deleted
+
+`trigger.type: deleted` SHALL be accepted when a schema is saved and SHALL
+fire once per delete, soft or permanent, with the object as it was before the
+delete. The dispatch SHALL be inline, since the object cannot be read again
+afterwards, and its context SHALL carry `soft`. A rule without a `subject`
+SHALL render "Object "{title}" deleted".
+
+#### Scenario: a deleted rule notifies on a normal delete
+- **GIVEN** a schema with a rule `{ "trigger": { "type": "deleted" }, "recipients": [{ "kind": "users", "users": ["alice"] }] }`
+- **WHEN** an object of that schema is deleted through the API
+- **THEN** alice SHALL receive one notification about that object
+- **AND** the dispatch context SHALL carry `soft: true`
+
+#### Scenario: the trigger type is accepted
+- **WHEN** a schema with a `deleted` rule is saved
+- **THEN** the save SHALL succeed without a `notification-bad-trigger` fault
+
 ## Current Implementation Status
 - **Partially implemented -- in-app notifications**: `NotificationService` (`lib/Service/NotificationService.php`) exists and integrates with Nextcloud's `IManager` (INotificationManager). Currently limited to `configuration_update_available` notifications. `Notifier` (`lib/Notification/Notifier.php`) implements `INotifier` for formatting notifications with translations. Registered as a notifier service in `appinfo/info.xml`.
 - **Partially implemented -- webhook notifications**: `WebhookService` (`lib/Service/WebhookService.php`) handles outbound webhook delivery with HMAC signing, event filtering, and payload mapping. `WebhookEventListener` (`lib/Listener/WebhookEventListener.php`) listens for 55+ object/register/schema/configuration lifecycle events and triggers webhooks. Webhook entities stored via `WebhookMapper` with `organisation` field for multi-tenant scoping. Delivery logged in `WebhookLog`/`WebhookLogMapper`.

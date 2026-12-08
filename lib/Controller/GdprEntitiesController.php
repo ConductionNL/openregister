@@ -30,7 +30,7 @@ use DateTime;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Controller\Support\GdprEntitiesControllerServices;
 use OCA\OpenRegister\Controller\Support\OrganisationScopeFilter;
-use OCA\OpenRegister\Files\Db\EntityRelationMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Files\EntityMentionDecisionsInterface;
 use OCA\OpenRegister\Db\GdprEntity;
 use OCA\OpenRegister\Db\GdprEntityMapperInterface;
 use OCA\OpenRegister\Service\Decision\DecisionVisibilityInterface;
@@ -78,9 +78,9 @@ class GdprEntitiesController extends Controller {
 	/**
 	 * Entity relation mapper
 	 *
-	 * @var EntityRelationMapperInterface
+	 * @var EntityMentionDecisionsInterface
 	 */
-	private readonly EntityRelationMapperInterface $entityRelationMapper;
+	private readonly EntityMentionDecisionsInterface $entityRelationMapper;
 
 	/**
 	 * Database connection

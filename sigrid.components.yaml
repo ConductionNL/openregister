@@ -2496,7 +2496,6 @@ components:
       - ".*/lib/BackgroundJob/Support/RelatedRetentionLookup[.]php"
       - ".*/lib/BackgroundJob/Support/RelatedRetentionRules[.]php"
       - ".*/lib/BackgroundJob/Support/RetentionDependantPlace[.]php"
-      - ".*/lib/BackgroundJob/Support/TenantPurgeStores[.]php"
       - ".*/lib/BackgroundJob/Support/TransferCheckServices[.]php"
       - ".*/lib/BackgroundJob/Support/TransferExecutionPlatform[.]php"
       - ".*/lib/BackgroundJob/Support/TransferExecutionRecords[.]php"
