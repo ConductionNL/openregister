@@ -404,6 +404,50 @@ links = [
                         "pm.expect(b.roles[0].linked).to.eql(false);", "pm.expect(b.missing).to.eql(['parent-case']);")),
 ]
 
+# ---- part 5 (cov-newman-4 run 2): intake judgements (admissibility, refusal) ----
+AC = DQ + '/{{flow_adm_case}}'
+def code(c):
+    return t('the refusal names ' + c, "pm.expect(pm.response.json().code).to.eql('" + c + "');")
+intake = [
+    req('seed a case type that ends intake with an admissibility judgement', 'POST', OR + '/caseType',
+        status(201) + t('the judgement is declared', "const b = pm.response.json();",
+                        "pm.expect(b.admissibilityJudgement.enabled).to.eql(true);", save('flow_adm_type', 'b.id')),
+        body={'title': 'Newman flows admissibility type', 'description': 'seeded by dossiq-api-flows', 'admissibilityJudgement': {'enabled': True}}),
+    req('seed a case of that type handled by the admin', 'POST', OR + '/case',
+        status(201) + t('the case is assigned to the admin', "const b = pm.response.json();",
+                        "pm.expect(b.assignee).to.eql(pm.collectionVariables.get('admin_user'));", save('flow_adm_case', 'b.id')),
+        body={'title': 'Newman flows admissibility case', 'caseType': '{{flow_adm_type}}', 'assignee': '{{admin_user}}'}),
+    req('a type without the judgement refuses it', 'POST', DQ + '/{{flow_finding_case}}/admissibility',
+        status(409) + code('admissibility_not_declared'), body={'verdict': 'admissible', 'reason': 'x'}),
+    req('an unknown verdict is refused', 'POST', AC + '/admissibility',
+        status(422) + code('admissibility_verdict_unknown'), body={'verdict': 'maybe', 'reason': 'x'}),
+    req('a verdict without a reason is refused', 'POST', AC + '/admissibility',
+        status(422) + code('admissibility_reason_required'), body={'verdict': 'inadmissible', 'reason': ' '}),
+    req('a non-admin outsider cannot judge the case', 'POST', AC + '/admissibility',
+        status(403) + t('no verdict is returned', "pm.expect(pm.response.json()).to.not.have.property('record');"),
+        who=USER, body={'verdict': 'admissible', 'reason': 'x'}),
+    req('an anonymous caller cannot judge the case', 'POST', AC + '/admissibility',
+        status(401), who=None, body={'verdict': 'admissible', 'reason': 'x'}),
+    req('judge the case admissible', 'POST', AC + '/admissibility',
+        status(200) + t('the verdict is recorded with who and why, and the case stays open', "const b = pm.response.json();",
+                        "pm.expect(b.verdict).to.eql('admissible');", "pm.expect(b.closed).to.eql(false);",
+                        "pm.expect(b.record.judgedBy).to.eql(pm.collectionVariables.get('admin_user'));",
+                        "pm.expect(b.record.reason).to.eql('All documents are there.');"),
+        body={'verdict': 'admissible', 'reason': 'All documents are there.'}),
+    req('the case carries the admissibility record', 'GET', OR + '/case/{{flow_adm_case}}',
+        status(200) + t('the stored record is admissible', "pm.expect(pm.response.json().admissibility.verdict).to.eql('admissible');")),
+    req('an inadmissible close needs the result the type names', 'POST', AC + '/admissibility',
+        status(422) + code('admissibility_result_not_declared'), body={'verdict': 'inadmissible', 'reason': 'Filed after the deadline.'}),
+    req('a refusal without a reason is refused', 'POST', AC + '/refuse',
+        status(422) + code('refusal_carries_no_reason'), body={'reason': ''}),
+    req('a refusal needs the destination the type names', 'POST', AC + '/refuse',
+        status(422) + code('refusal_destination_not_configured'), body={'reason': 'Not ours: forwarded to the province.'}),
+    req('a non-admin outsider cannot refuse the case', 'POST', AC + '/refuse',
+        status(403), who=USER, body={'reason': 'x'}),
+    req('an anonymous caller cannot refuse the case', 'POST', AC + '/refuse',
+        status(401), who=None, body={'reason': 'x'}),
+]
+
 cleanup = [
     req('delete the goal', 'DELETE', '/index.php/apps/openregister/api/objects/dossiq/casePlanGoal/{{flow_goal}}', status(204, 200)),
     req('the case has no goals left', 'GET', C + '/goals',
@@ -430,10 +474,11 @@ items = [setup,
          {'name': '07 seeded: case sessions (plan, floor and invitee refusals, attendance, minutes, waiver)', 'item': sessions},
          {'name': '08 seeded: checklist runs (template, refusals, conforming and failing run)', 'item': checklists},
          {'name': '09 seeded: relation roles (declared role missing, link refusals, link, unlink)', 'item': links},
+         {'name': '10 seeded: intake judgements (admissibility verdicts, refusal guards)', 'item': intake},
          {'name': '98 cleanup', 'item': cleanup}] + teardown
-variables = read['variable'] + [{'key': k, 'value': ''} for k in ('flow_case_type', 'flow_case', 'flow_case_2', 'flow_goal', 'flow_finding_type', 'flow_finding_case', 'flow_session_type', 'flow_session_case', 'flow_finding', 'flow_far', 'flow_near', 'flow_session', 'flow_session_waived', 'flow_template', 'flow_run', 'flow_link_type', 'flow_link_case', 'flow_link_parent')]
+variables = read['variable'] + [{'key': k, 'value': ''} for k in ('flow_case_type', 'flow_case', 'flow_case_2', 'flow_goal', 'flow_finding_type', 'flow_finding_case', 'flow_session_type', 'flow_session_case', 'flow_finding', 'flow_far', 'flow_near', 'flow_session', 'flow_session_waived', 'flow_template', 'flow_run', 'flow_link_type', 'flow_link_case', 'flow_link_parent', 'flow_adm_type', 'flow_adm_case')]
 col = {'info': {'name': 'dossiq-api-flows',
-                'description': 'Seeded success paths on dossiq\'s own case routes: seeds a case type and two cases through the OpenRegister objects API, then adds/lists/closes a goal, checks the access purpose, relates/unrelates the cases (both sides), records/approves a finding with the letter refusals, plans/attends/minutes/waives a hearing, submits conforming and failing checklist runs, links and unlinks a declared relation role, with error paths and non-admin/anonymous refusals on the real objects, removes the goal, finding, hearings and checklist template; the cases stay because the case schema is archival (delete refused, asserted), and each run seeds fresh ones. Generated by cov/tools/newman-flows/gen_dq.py on the sig-pipeline/state branch.',
+                'description': 'Seeded success paths on dossiq\'s own case routes: seeds a case type and two cases through the OpenRegister objects API, then adds/lists/closes a goal, checks the access purpose, relates/unrelates the cases (both sides), records/approves a finding with the letter refusals, plans/attends/minutes/waives a hearing, submits conforming and failing checklist runs, links and unlinks a declared relation role, judges admissibility and checks the refusal guards, with error paths and non-admin/anonymous refusals on the real objects, removes the goal, finding, hearings and checklist template; the cases stay because the case schema is archival (delete refused, asserted), and each run seeds fresh ones. Generated by cov/tools/newman-flows/gen_dq.py on the sig-pipeline/state branch.',
                 'schema': 'https://schema.getpostman.com/json/collection/v2.1.0/collection.json'},
        'item': items, 'variable': variables}
 out = f'{repo}/tests/postman/dossiq-api-flows.postman_collection.json'
