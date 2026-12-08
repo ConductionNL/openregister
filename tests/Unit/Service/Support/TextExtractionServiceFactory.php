@@ -79,7 +79,7 @@ final class TextExtractionServiceFactory {
 		return [
 			new TextExtractionSources(
 				new TextExtractionStorage($fileMapper, $rootFolder, $db, $mailHeaders),
-				new TextExtractionObjects(new \OCA\OpenRegister\Db\SchemaCatalog($registerMapper, $schemaMapper, $objectEntityMapper))
+				new TextExtractionObjects(objectEntityMapper: $objectEntityMapper, schemaMapper: $schemaMapper, registerMapper: $registerMapper)
 			),
 			$chunkMapper,
 			new TextExtractionAnalysis($entityHandler, $settingsService, $riskLevelService, $logger),
