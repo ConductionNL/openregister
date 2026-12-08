@@ -24,3 +24,4 @@
 - 2026-12-08T11:32:18Z PR nextcloud-vue#3299 (9dc00694) NCVUE-FIXES lane 9 part 2: #1420 cases 1+2 (collectionUrl row without @self pair fails closed for save/delete/copy, object-valued @self read by id, copy name in the row's own schema field). jest 1241/0. MERGE PLEASE queued. #1420 cases 3+4 left open. [skip ci]
 - 2026-12-08T11:32:38Z START OVERFLOW NCVUE-FIXES leftovers #2200 (batch 11) then #2204 (batch 2), lease nv-issues-11, branch app-lane/live-a3/nv-issues-11b. [skip ci]
 - 2026-12-08T11:35:05Z PR nextcloud-vue#3302 (a070c75c) #2200 saveInline lead notices above the row. #2204 already fixed on development (same-label facet merge, tested): close. MERGE PLEASE queued. [skip ci]
+- 2026-12-08T11:36:03Z START OVERFLOW DOSSIQ-FIXES batch 18 part 1 (nextcloud-vue CSS: #5304 #5324 #5319 #5311 #5829), lease dq-issues-18, branch app-lane/live-a3/dq-issues-18 on nextcloud-vue. [skip ci]
