@@ -735,6 +735,42 @@ class SearchTrailControllerTest extends TestCase {
 		$this->assertStringContainsString('Invalid date format', $data['error']);
 	}
 
+	/**
+	 * A blank `before` is no date: the cleanup keeps its default instead of removing every trail up to now.
+	 *
+	 * @dataProvider blankDates
+	 *
+	 * @spec openspec/specs/datetime-input-handling/spec.md
+	 */
+	public function testCleanupTreatsABlankBeforeAsNoDate(string $blank): void {
+		$this->request->method('getParam')
+			->willReturnMap([
+				['before', null, $blank],
+			]);
+
+		$this->searchTrailService->expects($this->once())
+			->method('cleanupSearchTrails')
+			->with(null)
+			->willReturn(['success' => true, 'deleted' => 0]);
+
+		$result = $this->controller->cleanup();
+
+		$this->assertSame(200, $result->getStatus());
+	}
+
+	/**
+	 * Blank request values.
+	 *
+	 * @return array<string, array{string}>
+	 */
+	public static function blankDates(): array {
+		return [
+			'empty'      => [''],
+			'spaces'     => ['   '],
+			'tab'        => ["\t"],
+		];
+	}
+
 	public function testCleanupReturns500OnException(): void {
 		$this->request->method('getParam')->willReturn(null);
 		$this->searchTrailService->method('cleanupSearchTrails')
