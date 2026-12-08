@@ -11,6 +11,8 @@ OpenRegister SHALL offer built-in MCP tools that let an agent run a flow and
 read a run's status. `openregister.runFlow` SHALL QUEUE a run (not execute it
 inline) and return the run uuid; `openregister.flowRunStatus` SHALL return a
 run's status, log and items by uuid, or a not-found marker rather than throwing.
+`openregister.runFlow` SHALL accept optional command `parameters` and carry them
+as the run's `inputs`, the channel an object action's inputs use.
 
 Every tool id SHALL be namespaced with the app id.
 
@@ -24,6 +26,14 @@ Every tool id SHALL be namespaced with the app id.
 
 - **WHEN** `openregister.runFlow` is invoked with no flowId
 - **THEN** it throws
+
+#### Scenario: runFlow carries command parameters as the run's inputs
+
+- **GIVEN** a flow whose graph has an `openregister.action-inputs` step
+- **WHEN** `openregister.runFlow` is invoked with `parameters: {"label": "urgent"}`
+- **THEN** the queued run's context carries `inputs: {"label": "urgent"}`
+- **AND** a later step reads it as `{{inputs.label}}`
+- **AND** `parameters` that is not an object of plain-identifier names is refused before a run is queued
 
 #### Scenario: Status of an unknown run is not-found, not an error
 
