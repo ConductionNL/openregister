@@ -8,3 +8,4 @@
 - 2026-12-08T08:08:29Z run start (acct3, lease app-widget-kit-2). First: nextcloud-vue#3263 merge development in (coordinator 07:51Z: conflicting), then buildiq 3.1 rest / 3.2, LAUNCHPAD-FIXES batch 5
 - 2026-12-08T08:10:55Z nextcloud-vue#3263 development merged in (head 70996742), diff 15 files, jest 7/7; MERGE PLEASE re-posted
 - 2026-12-08T08:11:29Z START buildiq-block-insert-picker branch app-lane/widget-kit-2/buildiq-block-insert-picker (3.1 rest: BlockLibraryPanel's own Insert removed, inserts through the picker kind Blocks; e2e component-blocks moved)
+- 2026-12-08T08:15:07Z MERGED buildiq#2291 (ff0e049f, [skip ci]): BlockLibraryPanel's own Insert removed, blocks insert through Add widget kind Blocks; vitest page-editor+views 1272 green, eslint + l10n gates OK; e2e component-blocks moved to the picker, NOT run live (live stack setup refused in this sandbox by the permission classifier)
