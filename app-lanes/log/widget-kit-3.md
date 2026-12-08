@@ -17,3 +17,4 @@
 - 2026-12-08T19:50:44Z PR nextcloud-vue#3381 (PK3 part 3: #2816 one empty state for Links/Quicklinks/Menu) MERGE PLEASE queued. PK3 left: #2813 (native controls to Nc*); launchpad side of #2816 (REQ-LNKS-009/QLNK-011/MENU-011 + forward Links edit) after #3381 in @dev
 - 2026-12-08T19:54:42Z PR nextcloud-vue#3382 (PK3 part 4: #2813 native controls -> Nc fields) MERGE PLEASE queued. PK3 now all built: #3369 (merged), #3380, #3381, #3382
 - 2026-12-08T19:56:23Z PR launchpad#3923 (specs REQ-LNKS-009/QLNK-011/MENU-011 + e2e to the new empty state; no code: WidgetRenderer already forwards edit). WAITS nextcloud-vue#3381 in @dev + bump, then merge
+- 2026-12-08T19:59:31Z MERGED launchpad#3921 (d5210d09, [skip ci]): Fixes #3500, only Cancel goes back to Add widget; development merged in, bumped to nc-vue dev.83 (has #3368), vitest src/views 439 green, eslint, build green; e2e not live
