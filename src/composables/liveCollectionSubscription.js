@@ -103,7 +103,12 @@ export function liveCollectionMethods({ tag, currentType, onRelease }) {
 			if (!registerId || !schemaId) {
 				return false
 			}
-			objectStore.registerObjectType(type, schemaId, registerId)
+			// The slugs too, so subscribe() does not read the register and
+			// schema again to learn them.
+			objectStore.registerObjectType(type, schemaId, registerId, {
+				registerSlug: registerStore.registerItem?.slug || null,
+				schemaSlug: schemaStore.schemaItem?.slug || null,
+			})
 			return true
 		},
 
