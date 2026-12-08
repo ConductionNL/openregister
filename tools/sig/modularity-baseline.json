@@ -316,6 +316,7 @@
   "lib/Db/SchemaMapper/AdvisoryAnnotationRule.php",
   "lib/Db/SchemaMapper/AnnotationFaults.php",
   "lib/Db/SchemaMapper/DiscardedAnnotations.php",
+  "lib/Db/SchemaMapper/ParentReference.php",
   "lib/Db/SchemaMapper/PositionedDeclarationCheck.php",
   "lib/Db/SchemaMapper/ReferenceLoopCheck.php",
   "lib/Db/SchemaMapper/ReferenceLoops.php",
@@ -558,6 +559,7 @@
   "lib/Kernel/Contracts/ConfigurationInterface.php",
   "lib/Kernel/Contracts/ConfigurationMembershipInterface.php",
   "lib/Kernel/Contracts/ConnectionStatusReportInterface.php",
+  "lib/Kernel/Contracts/ConsumerCredentialCheckInterface.php",
   "lib/Kernel/Contracts/ConsumerGrantsInterface.php",
   "lib/Kernel/Contracts/ContactDetails.php",
   "lib/Kernel/Contracts/ContactLinkInterface.php",
@@ -1533,14 +1535,14 @@
  "exposed_loc": {
   "Compliance": 4955,
   "Configuration": 896,
-  "Core": 35195,
+  "Core": 35264,
   "Files": 1381,
-  "Integrations": 7102,
-  "Kernel": 10561,
+  "Integrations": 7105,
+  "Kernel": 10604,
   "Notifications": 1839,
   "Platform": 0,
   "Processes": 5309,
-  "Search": 1499
+  "Search": 1500
  },
  "kernel_files": [
   "lib/BulkAction/BulkActionInterface.php",
@@ -1608,6 +1610,7 @@
   "lib/Db/Schema.php",
   "lib/Db/Schema/AnnotationVocabulary.php",
   "lib/Db/Schema/FacetBlockStamp.php",
+  "lib/Db/Schema/InlineComposition.php",
   "lib/Db/Schema/InversedByNormaliser.php",
   "lib/Db/Schema/NotSuppliedReasons.php",
   "lib/Db/Schema/ObjectSourceDeclaration.php",
@@ -1617,6 +1620,7 @@
   "lib/Db/Schema/SchemaFieldTypes.php",
   "lib/Db/Schema/SchemaPropertyDocument.php",
   "lib/Db/Schema/TopLevelAnnotationFold.php",
+  "lib/Db/SchemaMapper/ParentReference.php",
   "lib/Db/SchemaMapperInterface.php",
   "lib/Db/SoftDeletion.php",
   "lib/Db/SourceMapperInterface.php",
@@ -1822,6 +1826,7 @@
   "lib/Kernel/Contracts/ConfigurationInterface.php",
   "lib/Kernel/Contracts/ConfigurationMembershipInterface.php",
   "lib/Kernel/Contracts/ConnectionStatusReportInterface.php",
+  "lib/Kernel/Contracts/ConsumerCredentialCheckInterface.php",
   "lib/Kernel/Contracts/ConsumerGrantsInterface.php",
   "lib/Kernel/Contracts/ContactDetails.php",
   "lib/Kernel/Contracts/ContactLinkInterface.php",
@@ -2117,7 +2122,7 @@
   "lib/Support/RouteUrlTemplate.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 12364,
- "total_loc": 541861,
- "violation_degree": 0.0102
+ "kernel_loc": 12464,
+ "total_loc": 543034,
+ "violation_degree": 0.0101
 }
