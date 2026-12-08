@@ -4,3 +4,4 @@ PHASE 1 BUILD
 - 2026-12-08T07:52:36Z PR openregister#14002 local-changes 2.2 (or-p1's PR, main merged in, head 17175c72, verified); merge refused by permission check -> MERGE PLEASE queued
 - 2026-12-08T07:53:54Z START object-level-sharing-and-private-scope 7.2 two-instance OCM check in the sandbox (remote object access, Ruben DECISION 7 Dec 14:22Z; localhost-1 has not re-run it since #13956) branch app-lane/or-a3/object-level-sharing-7-2
 - 2026-12-08T07:57:45Z PR openregister#14023 object-level-sharing 7.2 ticked on a two-instance run (holds); merge refused -> MERGE PLEASE queued. 8.3/8.5 remain (flows need flows-as-objects; doriath unreachable)
+- 2026-12-08T07:58:18Z START organisation-public-read 2.2 live (stackiq 4.3 landed) on the sandbox stack, branch app-lane/or-a3/organisation-public-read
