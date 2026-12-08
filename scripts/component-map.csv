@@ -156,6 +156,7 @@ BulkAction/BulkActionInterface.php,15,BulkAction,Flows,Flows/BulkAction/BulkActi
 BulkAction/BulkActionInvoker.php,,BulkAction,,,,,Processes
 BulkAction/BulkActionResult.php,32,BulkAction,Flows,Flows/BulkAction/BulkActionResult.php,46,459,Kernel
 BulkAction/LegacyBulkActionInterface.php,,BulkAction,,,,,Processes
+Command/RotateFieldEncryptionKeyCommand.php,,Command,,,,,Core
 Controller/Support/ApplicationsControllerServices.php,,Controller,,,,,Configuration
 Controller/Support/ConnectionReporting.php,,Controller,,,,,Configuration
 BulkAction/ExportSelectionAction.php,120,BulkAction,Configuration,Configuration/BulkAction/ExportSelectionAction.php,0,,Configuration
@@ -1714,6 +1715,7 @@ Notifications/Service/Notification/ScheduledFilterPosition.php,41,Notifications,
 Notifications/Service/Notification/ScheduledMessageAudit.php,57,Notifications,Notifications,Notifications/Service/Notification/ScheduledMessageAudit.php,0,,Notifications
 Kernel/Contracts/ObjectActivityAuditInterface.php,,Kernel,,,,,Kernel
 Search/Service/ObjectVectorizer.php,,Search,,,,,Search
+Service/FieldEncryptionKeyRing.php,,Service,,,,,Core
 Service/Object/ExpiredDraftLister.php,267,Service,Service,Service/Object/ExpiredDraftLister.php,0,,Core
 Service/Object/FacetBucketSum.php,113,Service,Service,Service/Object/FacetBucketSum.php,0,,Core
 Service/Object/ObjectActivityAudit.php,,Service,,,,,Core
