@@ -18,7 +18,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Edepot;
 
 use GuzzleHttp\Client;
-use OCA\OpenRegister\Event\EdepotSipHandoverEvent;
+use OCA\OpenRegister\Service\Edepot\EdepotSipHandoverEvent;
 use OCA\OpenRegister\Service\Edepot\Transport\OpenConnectorTransport;
 use OCP\EventDispatcher\IEventDispatcher;
 use PHPUnit\Framework\TestCase;

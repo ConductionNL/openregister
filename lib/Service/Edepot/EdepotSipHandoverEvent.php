@@ -14,8 +14,8 @@
  * cannot). The first answer wins. With {@see isProbe()} true the listener only
  * says whether the source exists, and pushes nothing.
  *
- * @category Event
- * @package  OCA\OpenRegister\Event
+ * @category Service
+ * @package  OCA\OpenRegister\Service\Edepot
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -31,7 +31,7 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Event;
+namespace OCA\OpenRegister\Service\Edepot;
 
 use OCP\EventDispatcher\Event;
 

@@ -25,7 +25,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Edepot\Transport;
 
 use GuzzleHttp\Client;
-use OCA\OpenRegister\Event\EdepotSipHandoverEvent;
+use OCA\OpenRegister\Service\Edepot\EdepotSipHandoverEvent;
 use OCP\EventDispatcher\IEventDispatcher;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Log\LoggerInterface;
