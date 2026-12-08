@@ -98,9 +98,9 @@ class AnnotationNotifierLinkTest extends TestCase {
 		$schema->setSlug('client');
 
 		$registerMapper = $this->createMock(RegisterMapper::class);
-		$registerMapper->method('findAll')->willReturn([$register]);
+		$registerMapper->method('getIdToSlugMap')->willReturn(self::slugMap([$register]));
 		$schemaMapper = $this->createMock(SchemaMapper::class);
-		$schemaMapper->method('findAll')->willReturn([$schema]);
+		$schemaMapper->method('getIdToSlugMap')->willReturn(self::slugMap([$schema]));
 
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnMap(
@@ -275,6 +275,22 @@ class AnnotationNotifierLinkTest extends TestCase {
 
 		$this->assertSame([['Open client', self::BASE . '/apps/pipelinq/clients/c-1']], $this->actionLinks);
 	}//end testADeclaredActionWithARelativeDeepLinkIsMadeAbsolute()
+
+	/**
+	 * The id->slug map a mapper's getIdToSlugMap() returns for these rows.
+	 *
+	 * @param list<\OCA\OpenRegister\Db\Register|\OCA\OpenRegister\Db\Schema> $rows The rows.
+	 *
+	 * @return array<int, string|null>
+	 */
+	private static function slugMap(array $rows): array {
+		$map = [];
+		foreach ($rows as $row) {
+			$map[$row->getId()] = $row->getSlug();
+		}
+
+		return $map;
+	}//end slugMap()
 
 	/**
 	 * A registry where pipelinq's 'client' schema is claimed by planninq with a property route.

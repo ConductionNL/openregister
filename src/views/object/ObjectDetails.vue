@@ -1347,12 +1347,15 @@ export default {
 			}
 			try {
 				// The page has loaded this record's register and schema into the
-				// stores already: read them there, and ask the server only for
-				// one that is not (another record's, or not loaded yet).
+				// stores already, or is reading them (a deep link's list context):
+				// take them from there, and ask the server only for one that is
+				// neither (another record's).
 				const [register, schema] = await Promise.all([
 					sameRecord(registerStore.registerItem, ctx.register)
+						|| registerStore.registerRead(ctx.register)
 						|| axios.get(generateUrl(`/apps/openregister/api/v1/registers/${encodeURIComponent(ctx.register)}`)).then(({ data }) => data),
 					sameRecord(schemaStore.schemaItem, ctx.schema)
+						|| schemaStore.schemaRead(ctx.schema)
 						|| axios.get(generateUrl(`/apps/openregister/api/v1/schemas/${encodeURIComponent(ctx.schema)}`)).then(({ data }) => data),
 				])
 				if (this.translationKey === key) {

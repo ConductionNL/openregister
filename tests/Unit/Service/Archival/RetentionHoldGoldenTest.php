@@ -511,7 +511,9 @@ class RetentionHoldGoldenTest extends TestCase {
 		];
 
 		$mapper = $this->createMock(SchemaMapperInterface::class);
-		$mapper->expects($this->once())->method('findAll')->willReturn($schemas);
+		// Only schemas whose archive settings mention sourceRelation are read; entryFor() still decides.
+		$mapper->expects($this->never())->method('findAll');
+		$mapper->expects($this->once())->method('findAllWithArchiveKey')->with('sourceRelation', false)->willReturn($schemas);
 		$calculator = new ArchiveActionDateCalculator(
 			objectReader: $this->createMock(ObjectReaderInterface::class),
 			logger: $this->createMock(LoggerInterface::class)
