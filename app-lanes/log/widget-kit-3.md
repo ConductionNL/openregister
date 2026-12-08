@@ -33,3 +33,4 @@
 - 2026-12-08T20:56:25Z PR nextcloud-vue#3388 (hydra 5.3: one page through the three apps via cnPage, jest 5/5) and hydra#831 (4.3 grid notes, 5.3 tick) MERGE PLEASE queued
 - 2026-12-08T21:12:04Z nc-vue#3371 merged; #3373 updated onto development (own 4 files only), MERGE PLEASE re-posted; #3367 #3372 #3374 clean
 - 2026-12-08T21:15:04Z nc-vue#3373 merged (video file picker, #3251). Remaining open: #3367 #3372 #3374, all merge cleanly onto development (checked locally)
+- 2026-12-08T21:18:17Z LIVE sandbox NC34 (sqlite, OR main 80d9aaa2): portaliq site-page-editing 7/7 (+1 skip), page-public-on-purpose + mijn-page-editing green on the kit canvas. MERGED portaliq#4078 (377fb74d): SPB-002 via settings dialog (green live), tasks 3.1 run recorded; 3.1 stays open on stale palette specs (NOTE for PG)
