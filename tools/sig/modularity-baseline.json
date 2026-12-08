@@ -521,6 +521,7 @@
   "lib/Kernel/Contracts/AddressAllowlistsInterface.php",
   "lib/Kernel/Contracts/AdminQueryRunnerInterface.php",
   "lib/Kernel/Contracts/AdminSettingDelegation.php",
+  "lib/Kernel/Contracts/AdministrativeRetentionInterval.php",
   "lib/Kernel/Contracts/AdministrativeRetentionPeriod.php",
   "lib/Kernel/Contracts/AdministratorCheck.php",
   "lib/Kernel/Contracts/AgentInterface.php",
@@ -1534,16 +1535,16 @@
   "lib/Support/UnknownFilterKeys.php"
  ],
  "exposed_loc": {
-  "Compliance": 4906,
-  "Configuration": 883,
-  "Core": 35448,
-  "Files": 1407,
-  "Integrations": 7085,
-  "Kernel": 10482,
+  "Compliance": 4914,
+  "Configuration": 885,
+  "Core": 35465,
+  "Files": 1408,
+  "Integrations": 7093,
+  "Kernel": 10496,
   "Notifications": 1839,
   "Platform": 0,
-  "Processes": 5252,
-  "Search": 1494
+  "Processes": 5304,
+  "Search": 1499
  },
  "kernel_files": [
   "lib/BulkAction/BulkActionInterface.php",
@@ -1795,6 +1796,7 @@
   "lib/Kernel/Contracts/AddressAllowlistsInterface.php",
   "lib/Kernel/Contracts/AdminQueryRunnerInterface.php",
   "lib/Kernel/Contracts/AdminSettingDelegation.php",
+  "lib/Kernel/Contracts/AdministrativeRetentionInterval.php",
   "lib/Kernel/Contracts/AdministrativeRetentionPeriod.php",
   "lib/Kernel/Contracts/AdministratorCheck.php",
   "lib/Kernel/Contracts/AgentInterface.php",
@@ -2117,7 +2119,7 @@
   "lib/Support/RegisterSlugAliasesInterface.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 12285,
- "total_loc": 539191,
+ "kernel_loc": 12299,
+ "total_loc": 540521,
  "violation_degree": 0.0105
 }
