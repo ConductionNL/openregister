@@ -37,7 +37,6 @@ use OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationChecksEvent;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationOrder;
 use OCA\OpenRegister\Service\Flow\FlowNodeRightsGuardInterface;
-use OCA\OpenRegister\Service\ObjectAction\ObjectActionDefinition;
 use OCA\OpenRegister\Service\ObjectAction\ObjectActionValidatorInterface;
 use OCA\OpenRegister\Service\Party\PartyAnnotationValidator;
 use OCA\OpenRegister\Service\Rules\RelativeTimeEvaluation;
@@ -166,7 +165,7 @@ final class SchemaDeclarationChecksListener implements IEventListener {
 			return;
 		}
 
-		$key = ObjectActionDefinition::ACTION_BLOCK;
+		$key = 'x-openregister-action';
 		if (PHP_SAPI !== 'cli' && ($configuration[$key] ?? null) !== ($before[$key] ?? null)) {
 			throw new RuntimeException('The declared actions cannot be checked against the node rights; refusing to save them.');
 		}
