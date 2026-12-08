@@ -242,3 +242,8 @@ Two lanes write thematiq pins for the same demo (KC and KPB both for kvk). Befor
 
 ## When the GitHub API limit is exhausted
 All lanes share one token (5,000 core calls an hour). If `gh` returns 'API rate limit exceeded', use git over https (clone, fetch, ls-remote, merge-base) for reading, and wait for the reset (`gh api rate_limit` shows it and doesn't count against the limit) before gh pr / gh workflow calls. Don't loop on failing calls.
+
+## identity.conduction.nl deploys through design-system identity-worker.yml (8 Dec 2026, Ruben approved)
+design-system `.github/workflows/identity-worker.yml` (#1450-#1452) stages the site, runs `wrangler versions upload` and deploy with the repo's Cloudflare secrets, then checks for a 200. It runs on every push to main and on workflow_dispatch.
+- **A merge with [skip ci] does NOT trigger it.** After a [skip ci] design-system merge, run `gh workflow run identity-worker.yml -R ConductionNL/design-system --ref main`. This replaces the older advice to dispatch `pages`, which publishes GitHub Pages, not identity.
+- **Never run a plain `wrangler deploy` with that token:** it may not edit the zone route. No local wrangler is needed any more.
