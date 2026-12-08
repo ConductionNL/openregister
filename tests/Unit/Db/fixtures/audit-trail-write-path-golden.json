@@ -542,7 +542,7 @@
                 "schema": 2,
                 "object": 7,
                 "action": "delete",
-                "changed": "[]",
+                "changed": "{\"id\":{\"old\":\"u-7\",\"new\":null},\"title\":{\"old\":\"B\",\"new\":null}}",
                 "user": "System",
                 "user_name": "System",
                 "session": "",
