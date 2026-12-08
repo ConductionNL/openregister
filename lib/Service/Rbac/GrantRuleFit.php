@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/archive/2026-12-05-an-object-lists-its-grants-with-their-origin/specs/rbac-scopes/spec.md
+ * @spec openspec/specs/rbac-scopes/spec.md
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ use OCA\OpenRegister\Service\ConditionMatcher;
  * by construction. The part that reads who is asking cannot be answered for
  * everybody and is reported as relative instead.
  *
- * @spec openspec/changes/archive/2026-12-05-an-object-lists-its-grants-with-their-origin/specs/rbac-scopes/spec.md
+ * @spec openspec/specs/rbac-scopes/spec.md
  */
 class GrantRuleFit {
 
@@ -72,7 +72,7 @@ class GrantRuleFit {
 	 *
 	 * @return array{matchedOn: string[], relative: bool}|null The fit.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-an-object-lists-its-grants-with-their-origin/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function fitOf(HeldRule $rule, array $envelope): ?array {
 		return $this->fitOfMatch(match: $rule->matchClause(), envelope: $envelope);
@@ -186,7 +186,7 @@ class GrantRuleFit {
 	 *
 	 * @return array{0: string, 1: string} The type and id.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-an-object-lists-its-grants-with-their-origin/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function principalOf(string $principal, mixed $entry): array {
 		if (str_starts_with($principal, 'user:') === true) {
