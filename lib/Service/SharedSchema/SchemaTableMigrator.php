@@ -26,8 +26,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\SharedSchema;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectTablesInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectIndexInvalidatorInterface;
-use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCP\IConfig;
@@ -80,7 +80,7 @@ class SchemaTableMigrator {
 	 *
 	 * @param IDBConnection   $db          Database connection for the row move.
 	 * @param IConfig         $config      System config, read for `dbtableprefix`.
-	 * @param MagicMapperInterface     $magicMapper Magic-table DDL and introspection.
+	 * @param ObjectTablesInterface    $tables      Magic-table DDL and introspection (the Core tables port).
 	 * @param LoggerInterface $logger      Audit trail for every mutation.
 	 * @param ObjectIndexInvalidatorInterface|null $objectIndex Marked incomplete when rows move between tables.
 	 *
@@ -89,7 +89,7 @@ class SchemaTableMigrator {
 	public function __construct(
 		private readonly IDBConnection $db,
 		private readonly IConfig $config,
-		private readonly MagicMapperInterface $magicMapper,
+		private readonly ObjectTablesInterface $tables,
 		private readonly LoggerInterface $logger,
 		private readonly ?ObjectIndexInvalidatorInterface $objectIndex=null,
 	) {
@@ -236,7 +236,7 @@ class SchemaTableMigrator {
 	 */
 	private function columnsOf(string $table): array {
 		try {
-			return array_map('strval', array_keys($this->magicMapper->getExistingTableColumns(tableName: $table)));
+			return array_map('strval', array_keys($this->tables->getExistingTableColumns(tableName: $table)));
 		} catch (Throwable $e) {
 			unset($e);
 			return [];
@@ -261,7 +261,7 @@ class SchemaTableMigrator {
 			$transient->hydrate($definition);
 			return array_map(
 				'strval',
-				array_keys($this->magicMapper->buildTableColumnsFromSchema(schema: $transient))
+				array_keys($this->tables->buildTableColumnsFromSchema(schema: $transient))
 			);
 		} catch (Throwable $e) {
 			$this->logger->warning(
@@ -361,8 +361,8 @@ class SchemaTableMigrator {
 	 * @return string The bare (unprefixed) target table name.
 	 */
 	private function ensureTargetTable(RegisterSchema $table): string {
-		$this->magicMapper->ensureTableForRegisterSchema(register: $table->register, schema: $table->schema);
-		return $this->magicMapper->getTableNameForRegisterSchema(register: $table->register, schema: $table->schema);
+		$this->tables->ensureTableForRegisterSchema(register: $table->register, schema: $table->schema);
+		return $this->tables->getTableNameForRegisterSchema(register: $table->register, schema: $table->schema);
 	}//end ensureTargetTable()
 
 	/**
