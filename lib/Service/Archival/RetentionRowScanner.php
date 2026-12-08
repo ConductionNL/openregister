@@ -35,7 +35,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Archival;
 
-use Closure;
 use Exception;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -193,7 +192,7 @@ class RetentionRowScanner {
 		$run = ['objects' => [], 'scanned' => 0, 'truncated' => false];
 
 		foreach ($this->retentionSources() as $source) {
-			$criteria = new RetentionScanCriteria(accept: Closure::fromCallable($accept), remaining: ($cap - count($run['objects'])));
+			$criteria = new RetentionScanCriteria(accept: $accept(...), remaining: ($cap - count($run['objects'])));
 			$outcome = $this->scanRetentionSource(scan: new SourceScan(source: $source, criteria: $criteria));
 
 			if ($this->absorb(run: $run, outcome: $outcome) === true) {
@@ -274,8 +273,11 @@ class RetentionRowScanner {
 	 * @return array<int, array<string, mixed>> Source descriptors, possibly empty.
 	 */
 	private function magicTableSources(): array {
-		$sources = [];
-		foreach ($this->registers() as $register) {
+		$sources   = [];
+		$registers = $this->registers();
+		// One read for every schema magicTableSource() finds below.
+		$this->schemaMapper->preloadFiltered(ids: self::schemaIdsOf(registers: $registers));
+		foreach ($registers as $register) {
 			if (($register instanceof Register) === false) {
 				continue;
 			}
@@ -288,6 +290,39 @@ class RetentionRowScanner {
 
 		return array_values($sources);
 	}//end magicTableSources()
+
+	/**
+	 * The schema ids the registers name, each once.
+	 *
+	 * @param array<int, mixed> $registers The registers.
+	 *
+	 * @return array<int, int> The ids.
+	 *
+	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-reading-many-schemas-by-id-loads-them-in-one-query
+	 */
+	private static function schemaIdsOf(array $registers): array {
+		$ids = [];
+		foreach ($registers as $register) {
+			if (($register instanceof Register) === false) {
+				continue;
+			}
+
+			try {
+				$schemaIds = ($register->getSchemas() ?? []);
+			} catch (\Throwable) {
+				// The walk below meets this register and handles it as before; the preload only skips it.
+				continue;
+			}
+
+			foreach ($schemaIds as $schemaId) {
+				if (is_numeric($schemaId) === true) {
+					$ids[(int)$schemaId] = (int)$schemaId;
+				}
+			}
+		}
+
+		return array_values($ids);
+	}//end schemaIdsOf()
 
 	/**
 	 * Every register, unscoped; none when they cannot be enumerated.

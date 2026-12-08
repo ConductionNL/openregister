@@ -78,6 +78,7 @@ use OCA\OpenRegister\Service\RegisterScopedSchemaResolverInterface;
 use OCA\OpenRegister\Service\RegisterScopedSchemaResolvers;
 use OCA\OpenRegister\Service\Schema\IncomingDefinition;
 use OCA\OpenRegister\Service\Schema\SchemaChangeNoticeService;
+use OCA\OpenRegister\Service\Schema\SchemaChangeNote;
 use OCA\OpenRegister\Service\Schema\SchemaChangeRecord;
 use OCA\OpenRegister\Service\Schema\SchemaChangeSet;
 use OCA\OpenRegister\Service\Schema\SchemaVersioningService;
@@ -2118,7 +2119,7 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 		$update['acknowledged'] = ($this->request->getParam('acknowledgeBreaking') === true
 			|| $this->request->getParam('acknowledgeBreaking') === 'true');
 		try {
-			$update['changeNotice'] = SchemaChangeNoticeService::note(note: $this->request->getParam('changeNotice'));
+			$update['changeNotice'] = SchemaChangeNote::of(note: $this->request->getParam('changeNotice'));
 		} catch (InvalidArgumentException $e) {
 			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: 400);
 		}

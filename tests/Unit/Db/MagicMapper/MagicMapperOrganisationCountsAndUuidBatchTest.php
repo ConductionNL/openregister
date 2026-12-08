@@ -216,10 +216,11 @@ class MagicMapperOrganisationCountsAndUuidBatchTest extends TestCase {
 		$this->assertSame(1, $mapper->countObjectsByOrganisation('org-b'));
 		$this->assertSame(0, $mapper->countObjectsByOrganisation('org-c'));
 
-		// The catalogue is asked for the prefixed magic tables of the current database.
+		// The catalogue is asked for the prefixed magic tables of the current database:
+		// on SQLite, which has no information_schema, from sqlite_master.
 		[$sql, $params] = $this->listings[0];
-		$this->assertStringContainsString('information_schema.tables WHERE table_name LIKE ?', $sql);
-		$this->assertStringContainsString('table_schema = DATABASE()', $sql);
+		$this->assertStringContainsString("FROM sqlite_master WHERE type = 'table' AND name LIKE ?", $sql);
+		$this->assertStringNotContainsString('information_schema', $sql);
 		$this->assertSame(['oc_openregister_table_%'], $params);
 	}//end testAnOrganisationsLiveObjectsAreCountedInEveryMagicTable()
 

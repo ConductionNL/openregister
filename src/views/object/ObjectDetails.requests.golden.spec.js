@@ -153,23 +153,24 @@ describe('ObjectDetails requests golden', () => {
 	})
 
 	it.each([
-		['no object', { getAuditTrails: jest.fn() }],
-		['no getAuditTrails', { objectItem: { id: 'o1' } }],
+		['no object', { fetchAuditTrails: jest.fn() }],
+		['no fetchAuditTrails', { objectItem: { id: 'o1' } }],
 	])('asks for no audit trails with %s', (name, contents) => {
 		store(contents)
 		const ctx = view(PAGES)
 		ctx.getAuditTrails()
 		expect(ctx.auditTrailLoading).toBe(false)
-		expect(contents.getAuditTrails?.mock.calls ?? []).toEqual([])
+		expect(contents.fetchAuditTrails?.mock.calls ?? []).toEqual([])
 	})
 
 	it.each([
-		['answers', () => Promise.resolve({ data: [{ id: 't1' }] })],
+		['answers', () => Promise.resolve([{ id: 't1' }])],
 	])('asks for the audit trail page and %s', async (name, answer) => {
 		const calls = []
 		store({
 			objectItem: { id: 'o1' },
-			getAuditTrails: (...args) => {
+			currentType: 'person',
+			fetchAuditTrails: (...args) => {
 				calls.push(args)
 				return answer()
 			},

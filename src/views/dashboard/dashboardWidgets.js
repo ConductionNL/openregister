@@ -184,12 +184,17 @@ export function chartRows(chartData) {
  *
  * @param {Array<string>} labels The slice labels
  * @return {object} The options
+ * @spec openspec/changes/dashboard-chart-without-animation/tasks.md
  */
 export function pieChartOptions(labels) {
 	const legend = { position: 'bottom' }
 	const small = { chart: { width: 200 }, legend }
 	return {
-		chart: { type: 'pie' },
+		// No animation: an animated ApexCharts chart redraws its SVG and
+		// measures every text on each frame of its 800 ms default animation,
+		// main-thread work on every dashboard load (the register detail charts
+		// turned it off for the same reason, see detailChartOptions.js).
+		chart: { type: 'pie', animations: { enabled: false } },
 		labels,
 		legend,
 		responsive: [{ breakpoint: 480, options: small }],

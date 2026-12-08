@@ -97,8 +97,8 @@ final class PersonRegisterRun {
 	 */
 	public static function normalise(string $name): string {
 		$decomposed = $name;
-		if (class_exists(Normalizer::class) === true) {
-			$decomposed = (string) Normalizer::normalize($name, Normalizer::FORM_D);
+		if (function_exists('normalizer_normalize') === true) {
+			$decomposed = (string) normalizer_normalize($name, Normalizer::FORM_D);
 		}
 
 		$plain = (string) preg_replace('/\p{Mn}+/u', '', $decomposed);

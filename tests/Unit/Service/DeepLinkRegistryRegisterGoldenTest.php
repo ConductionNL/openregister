@@ -60,6 +60,22 @@ class DeepLinkRegistryRegisterGoldenTest extends TestCase {
 	}//end tearDown()
 
 	/**
+	 * The id→slug map a mapper gives for these rows (a null slug included, as the column holds it).
+	 *
+	 * @param array<int, Register|Schema> $rows The rows.
+	 *
+	 * @return array<int, string|null>
+	 */
+	private static function slugMap(array $rows): array {
+		$map = [];
+		foreach ($rows as $row) {
+			$map[$row->getId()] = $row->getSlug();
+		}
+
+		return $map;
+	}//end slugMap()
+
+	/**
 	 * @param array<int, Register>|Exception $registers Rows, or the exception findAll throws.
 	 * @param array<int, Schema>|Exception   $schemas   Rows, or the exception findAll throws.
 	 *
@@ -71,10 +87,12 @@ class DeepLinkRegistryRegisterGoldenTest extends TestCase {
 		foreach ([[$registerMapper, $registers], [$schemaMapper, $schemas]] as [$mapper, $rows]) {
 			if ($rows instanceof Exception) {
 				$mapper->method('findAll')->willThrowException($rows);
+				$mapper->method('getIdToSlugMap')->willThrowException($rows);
 				continue;
 			}
 
 			$mapper->method('findAll')->willReturn($rows);
+			$mapper->method('getIdToSlugMap')->willReturn(self::slugMap(rows: $rows));
 		}
 
 		$container = $this->createMock(ContainerInterface::class);
@@ -203,25 +221,51 @@ class DeepLinkRegistryRegisterGoldenTest extends TestCase {
 		);
 	}//end testAFailedSchemaReadIsLoggedAndTheMapsAreBuiltOnce()
 
-	public function testRegistersReadBeforeAFailureStayMapped(): void {
-		$good = $this->register(1, 'r');
-		$bad  = new class extends Register {
-			// phpcs:ignore PEAR.Commenting.FunctionComment.Missing -- a row whose slug cannot be read.
-			public function getSlug(): ?string {
-				throw new Exception('broken row');
-			}
-		};
-
-		$service = $this->service(registers: [$good, $bad], schemas: [$this->schema(2, 's')]);
+	/**
+	 * The maps are read as id/slug pairs, one query each, so a failing register
+	 * read leaves no partial map: it is logged and nothing resolves.
+	 *
+	 * @spec openspec/specs/deep-link-registry/spec.md#requirement-notification-deep-links-shall-use-the-deep-link-registry
+	 */
+	public function testAFailedRegisterReadIsLoggedAndResolvesNothing(): void {
+		$service = $this->service(registers: new Exception('broken row'), schemas: [$this->schema(2, 's')]);
 		$service->add(new DeepLinkRegistration('app', 'r', 's', '/u'));
 		$this->logs = [];
 
-		$this->assertNotNull($service->resolve(1, 2));
+		$this->assertNull($service->resolve(1, 2));
 		$this->assertSame(
 			[['warning', '[DeepLinkRegistry] Failed to load registers for slug resolution: {error}', ['error' => 'broken row']]],
 			$this->logs
 		);
-	}//end testRegistersReadBeforeAFailureStayMapped()
+	}//end testAFailedRegisterReadIsLoggedAndResolvesNothing()
+
+	/**
+	 * The id→slug maps come from the mappers' id/slug reads, never from building
+	 * every register and schema entity.
+	 *
+	 * @spec openspec/specs/deep-link-registry/spec.md#requirement-notification-deep-links-shall-use-the-deep-link-registry
+	 */
+	public function testTheMapsAreReadAsIdSlugPairsNotAsEntities(): void {
+		$registerMapper = $this->createMock(RegisterMapperInterface::class);
+		$schemaMapper   = $this->createMock(SchemaMapperInterface::class);
+		$registerMapper->expects($this->never())->method('findAll');
+		$schemaMapper->expects($this->never())->method('findAll');
+		$registerMapper->expects($this->once())->method('getIdToSlugMap')->willReturn(['1' => 'r', '3' => null, '4' => '']);
+		$schemaMapper->expects($this->once())->method('getIdToSlugMap')->willReturn(['2' => 's']);
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturnMap(
+			[
+				[RegisterMapperInterface::class, $registerMapper],
+				[SchemaMapperInterface::class, $schemaMapper],
+			]
+		);
+		$service = new DeepLinkRegistryService(container: $container, logger: $this->createMock(\Psr\Log\LoggerInterface::class));
+		$service->add(new DeepLinkRegistration('app', 'r', 's', '/u'));
+
+		$this->assertNotNull($service->resolve(1, 2));
+		$this->assertNull($service->resolve(3, 2));
+		$this->assertNull($service->resolve(4, 2));
+	}//end testTheMapsAreReadAsIdSlugPairsNotAsEntities()
 
 	public function testResolveUrlFillsTheTemplateOrReturnsNull(): void {
 		$service = $this->service(registers: [$this->register(1, 'r')], schemas: [$this->schema(2, 's')]);

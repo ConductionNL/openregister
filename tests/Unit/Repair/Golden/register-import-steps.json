@@ -63,13 +63,13 @@
         "good": [
             "name Import OpenRegister destruction-list register",
             "appPath openregister",
-            "import openregister.destruction-lists {\"x-openregister\":{\"app\":\"t\"},\"n\":1} 1.1.0 false",
+            "import openregister.destruction-lists {\"x-openregister\":{\"app\":\"t\"},\"n\":1} 1.0.0 false",
             "out.info destruction-list register imported (destructionList)"
         ],
         "failing": [
             "name Import OpenRegister destruction-list register",
             "appPath openregister",
-            "import openregister.destruction-lists {\"x-openregister\":{\"app\":\"t\"},\"n\":1} 1.1.0 false",
+            "import openregister.destruction-lists {\"x-openregister\":{\"app\":\"t\"},\"n\":1} 1.0.0 false",
             "log.warning [ImportDestructionListRegister] import failed: importer down",
             "out.warning destruction-list register import skipped: importer down"
         ]
@@ -113,13 +113,13 @@
         "good": [
             "name Import OpenRegister e-Depot transfer register (transfer lists + proof-of-transfer records)",
             "appPath openregister",
-            "import openregister.edepot-transfers {\"x-openregister\":{\"app\":\"t\"},\"n\":1} 1.0.1 false",
+            "import openregister.edepot-transfers {\"x-openregister\":{\"app\":\"t\"},\"n\":1} 1.0.0 false",
             "out.info e-Depot transfer register imported (edepotTransfer + edepotTransferProof)"
         ],
         "failing": [
             "name Import OpenRegister e-Depot transfer register (transfer lists + proof-of-transfer records)",
             "appPath openregister",
-            "import openregister.edepot-transfers {\"x-openregister\":{\"app\":\"t\"},\"n\":1} 1.0.1 false",
+            "import openregister.edepot-transfers {\"x-openregister\":{\"app\":\"t\"},\"n\":1} 1.0.0 false",
             "log.warning [ImportEdepotTransferRegister] import failed: importer down",
             "out.warning e-Depot transfer register import skipped: importer down"
         ]
@@ -138,13 +138,13 @@
         "good": [
             "name Import OpenRegister flow register (flows register + flow schema)",
             "appPath openregister",
-            "import openregister {\"x-openregister\":{\"app\":\"t\"},\"n\":1} 1.4.0 false",
+            "import openregister {\"x-openregister\":{\"app\":\"t\"},\"n\":1} 1.0.0 false",
             "out.info Flow register imported (flows register + flow schema)"
         ],
         "failing": [
             "name Import OpenRegister flow register (flows register + flow schema)",
             "appPath openregister",
-            "import openregister {\"x-openregister\":{\"app\":\"t\"},\"n\":1} 1.4.0 false",
+            "import openregister {\"x-openregister\":{\"app\":\"t\"},\"n\":1} 1.0.0 false",
             "log.warning [ImportFlowRegister] import failed: importer down",
             "out.warning Flow register import skipped: importer down"
         ]
@@ -163,13 +163,13 @@
         "good": [
             "name Import OpenRegister forms register (forms register + form and journey schemas)",
             "appPath openregister",
-            "import openregister {\"x-openregister\":{\"app\":\"t\"},\"n\":1} 1.1.0 false",
+            "import openregister {\"x-openregister\":{\"app\":\"t\"},\"n\":1} 1.0.0 false",
             "out.info Forms register imported (forms register + form and journey)"
         ],
         "failing": [
             "name Import OpenRegister forms register (forms register + form and journey schemas)",
             "appPath openregister",
-            "import openregister {\"x-openregister\":{\"app\":\"t\"},\"n\":1} 1.1.0 false",
+            "import openregister {\"x-openregister\":{\"app\":\"t\"},\"n\":1} 1.0.0 false",
             "log.warning [ImportFormsRegister] import failed: importer down",
             "out.warning Forms register import skipped: importer down"
         ]

@@ -41,6 +41,7 @@ use OCA\OpenRegister\Service\Flow\FlowWebhookResponse;
 use OCA\OpenRegister\Service\Flow\IncomingRequestParts;
 use OCA\OpenRegister\Service\Flow\FlowWebhookSecrets;
 use OCA\OpenRegister\Service\Flow\Nodes\TriggerWebhookNode;
+use OCA\OpenRegister\Service\Flow\Nodes\WebhookAuthentication;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
@@ -331,7 +332,7 @@ class FlowWebhookController extends Controller {
 	 * @spec openspec/specs/flow-webhook-delivery/spec.md#requirement-a-webhook-trigger-authenticates-its-caller
 	 */
 	private function refusal(array $config, string $raw, string $secret): ?JSONResponse {
-		$method = TriggerWebhookNode::authenticationOf(config: $config);
+		$method = WebhookAuthentication::of(config: $config);
 		if ($method === TriggerWebhookNode::AUTH_NONE) {
 			return null;
 		}

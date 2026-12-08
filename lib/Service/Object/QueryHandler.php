@@ -617,16 +617,43 @@ class QueryHandler implements QueryHandlerInterface {
 			offset: $scope['offset']
 		);
 		$augmented          = $this->contentSearchHandler->widen(
-			widening: new ContentSearchWidening(query: $query, page: $page, activeOrgUuid: $scope['activeOrgUuid']),
+			widening: new ContentSearchWidening(query: $query, page: $page, activeOrgUuid: $scope['activeOrgUuid'], ids: self::widenedIds(scope: $scope)),
 			_rbac: $scope['rbac'],
 			_multitenancy: $scope['multitenancy']
 		);
 		$searchResult['results']   = $augmented['results'];
 		$searchResult['total']     = $augmented['total'];
+		$run->chunkArmGroups       = ($augmented['chunkOnlyGroups'] ?? []);
 		$run->metrics['content_search'] = round((microtime(true) - $contentSearchStart) * 1000, 2);
 
 		return $searchResult;
 	}//end widenWithContentMatches()
+
+	/**
+	 * The id restriction the chunk arm keeps to: the metadata arm's, or none.
+	 *
+	 * A history predicate that left nothing is the empty set, so the chunk arm adds
+	 * nothing either; an empty selection without one is no restriction, as the
+	 * metadata arm reads it.
+	 *
+	 * @param array $scope The search scope: `ids` and `narrowedToNothing`.
+	 *
+	 * @return array<int, string>|null The ids, or null for no restriction.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 */
+	private static function widenedIds(array $scope): ?array {
+		if (($scope['narrowedToNothing'] ?? false) === true) {
+			return [];
+		}
+
+		$ids = ($scope['ids'] ?? null);
+		if (is_array($ids) === false || $ids === []) {
+			return null;
+		}
+
+		return array_values($ids);
+	}//end widenedIds()
 
 	/**
 	 * Render the rows when the request or a schema needs it, otherwise take the cheap path.
@@ -743,6 +770,16 @@ class QueryHandler implements QueryHandlerInterface {
 		$countQuery = array_merge($run->countQuery, ['_rbac' => $run->scope['rbac'], '_multitenancy' => $run->scope['multitenancy']]);
 		if (empty($query['_facets']) === false) {
 			$response['facets'] = $this->facetResults(countQuery: $countQuery, metrics: $run->metrics);
+			// A `_content_search` hit only in attachment text is not in the
+			// metadata arm the facets above describe; count those owners too.
+			// The two sets are disjoint, so their buckets add up (#4039).
+			$sum = new FacetBucketSum();
+			foreach ($run->chunkArmGroups as $group) {
+				$response['facets'] = $sum->sum(
+					facets: $response['facets'],
+					more: $this->facetResults(countQuery: $this->contentSearchHandler->chunkArmFacetQuery(countQuery: $countQuery, group: $group), metrics: $run->metrics)
+				);
+			}
 		}
 
 		if (($query['_facetable'] ?? false) === true || ($query['_facetable'] ?? false) === 'true') {

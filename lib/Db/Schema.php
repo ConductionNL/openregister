@@ -28,6 +28,7 @@ use Exception;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\Schema\InversedByNormaliser;
 use OCA\OpenRegister\Db\Schema\SchemaPropertyDocument;
+use OCA\OpenRegister\Db\Schema\InlineComposition;
 use JsonSerializable;
 use OCA\OpenRegister\Db\Schema\AnnotationVocabulary;
 use OCA\OpenRegister\Db\Schema\PropertyAuthorization;
@@ -1171,7 +1172,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 
 		if (($object['authorization'] ?? null) !== null) {
 			// Checked by the Core ConfigurationCheck when the schema is written.
-			$this->authorizationUnchecked = true;
+			$this->authUnchecked = true;
 		}
 	}//end validateHydrated()
 
@@ -1500,11 +1501,15 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	/**
 	 * Converts schema to an object representation
 	 *
-	 * Creates a standard object representation of the schema for API use
+	 * Creates a standard object representation of the schema for API use. The `allOf`, `oneOf`
+	 * and `anyOf` subschemas declared inline are carried along, so the validator enforces them;
+	 * entries that name another schema are resolved by SchemaComposition instead.
 	 *
 	 * @param IURLGenerator $urlGenerator The URL generator for URLs in the schema
 	 *
 	 * @return stdClass A standard object representation of the schema
+	 *
+	 * @spec openspec/specs/object-validation/spec.md#requirement-a-schemas-inline-composition-subschemas-are-enforced
 	 */
 	public function getSchemaObject(IURLGenerator $urlGenerator): stdClass {
 		$schema = new stdClass();
@@ -1516,6 +1521,10 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 		$schema->{'$schema'} = 'https://json-schema.org/draft/2020-12/schema';
 		$schema->{'$id'} = $urlGenerator->getBaseUrl() . '/apps/openregister/api/v1/schemas/' . $this->uuid;
 		$schema->properties = (new SchemaPropertyDocument())->render(properties: ($this->properties ?? []));
+		$composition = (new InlineComposition())->keywords(allOf: $this->allOf, oneOf: $this->oneOf, anyOf: $this->anyOf);
+		foreach ($composition as $keyword => $subschemas) {
+			$schema->{$keyword} = $subschemas;
+		}
 
 		return $schema;
 	}//end getSchemaObject()
@@ -1800,7 +1809,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 */
 	private function holdConfiguration(mixed $configuration, string $check): void {
 		if ($this->configurationCheck === null) {
-			$this->configurationBeforeCheck = $this->getConfiguration();
+			$this->configBeforeCheck = $this->getConfiguration();
 		}
 
 		$parsed = null;
@@ -1832,7 +1841,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 		return [
 			'check'         => $this->configurationCheck,
 			'configuration' => $this->getConfiguration(),
-			'before'        => $this->configurationBeforeCheck,
+			'before'        => $this->configBeforeCheck,
 		];
 	}//end uncheckedConfiguration()
 
@@ -1849,7 +1858,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	public function acceptCheckedConfiguration(?array $configuration, array $droppedKeys): void {
 		$this->configuration            = $configuration;
 		$this->configurationCheck       = null;
-		$this->configurationBeforeCheck = null;
+		$this->configBeforeCheck = null;
 		array_push($this->droppedKeys, ...$droppedKeys);
 		$this->markFieldUpdated(attribute: 'configuration');
 	}//end acceptCheckedConfiguration()
@@ -1862,7 +1871,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/tasks.md
 	 */
 	public function authorizationUnchecked(): bool {
-		return $this->authorizationUnchecked;
+		return $this->authUnchecked;
 	}//end authorizationUnchecked()
 
 	/**
@@ -1873,7 +1882,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/tasks.md
 	 */
 	public function acceptCheckedAuthorization(): void {
-		$this->authorizationUnchecked = false;
+		$this->authUnchecked = false;
 	}//end acceptCheckedAuthorization()
 
 	/**
@@ -2036,14 +2045,14 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 *
 	 * @var array|null
 	 */
-	private ?array $configurationBeforeCheck = null;
+	private ?array $configBeforeCheck = null;
 
 	/**
 	 * Whether a hydrated authorization block waits for the Core check.
 	 *
 	 * @var boolean
 	 */
-	private bool $authorizationUnchecked = false;
+	private bool $authUnchecked = false;
 
 	/**
 	 * Return + reset the list of dropped annotation keys.

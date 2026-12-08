@@ -39,6 +39,7 @@ use OCA\OpenRegister\Service\Oas\NlGovRuleCatalogue;
 use OCA\OpenRegister\Service\Oas\OasByKeyPaths;
 use OCA\OpenRegister\Service\Oas\OasExtendedTypes;
 use OCA\OpenRegister\Service\Oas\OasIssue;
+use OCA\OpenRegister\Service\Oas\OasIssueLog;
 use OCA\OpenRegister\Service\Oas\OasMetaSchemaCheck;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
@@ -398,6 +399,7 @@ class OasService implements OasServiceInterface {
 	 *                                               last so no construction site shifts; absent, a governed
 	 *                                               property is withheld, which is the safe direction.
 	 * @param OasMetaSchemaCheck|null $metaSchemaCheck Remembers the meta-schema verdict per document; null judges every time.
+	 * @param OasIssueLog|null        $issueLog        Logs a set of validation issues once within the hour; null logs every time.
 	 */
 	public function __construct(
 		OasSources $sources,
@@ -408,6 +410,8 @@ class OasService implements OasServiceInterface {
 		?PropertyRbacHandlerInterface $propertyRbac = null,
 		// Remembers the meta-schema verdict per document; null judges every time.
 		private readonly ?OasMetaSchemaCheck $metaSchemaCheck = null,
+		// Logs an unchanged document's issues once within the hour, not on every request; null logs every time.
+		private readonly ?OasIssueLog $issueLog = null,
 	) {
 		$this->registerMapper = $sources->registerMapper;
 		$this->schemaMapper = $sources->schemaMapper;
@@ -815,12 +819,21 @@ class OasService implements OasServiceInterface {
 	/**
 	 * Log every validation issue once at the appropriate severity level.
 	 *
+	 * With an issue log, a set of issues already logged within the hour (the
+	 * same unchanged document, built again) is not written again.
+	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/actions/spec.md
+	 * @spec openspec/specs/oas-validation/spec.md#requirement-validation-error-reporting
 	 */
 	private function logValidationIssues(): void {
 		if ($this->logger === null || $this->report->isEmpty() === true) {
+			return;
+		}
+
+		if ($this->issueLog !== null) {
+			$this->issueLog->log(logger: $this->logger, issues: $this->report->getIssues());
 			return;
 		}
 

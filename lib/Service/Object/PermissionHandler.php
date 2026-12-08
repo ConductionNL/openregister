@@ -30,6 +30,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Object;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
 use OCA\OpenRegister\Kernel\Contracts\AdministratorCheck;
 use OCA\OpenRegister\Service\Rbac\ReadRuleTenancy;
 use OCA\OpenRegister\Service\Rbac\AuthorizationRuleEvaluator;
@@ -138,7 +139,7 @@ use Throwable;
  *
  * @spec openspec/specs/rbac-scopes/spec.md
  */
-class PermissionHandler implements PermissionHandlerInterface {
+class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInterface {
 
 	/**
 	 * The verbs that change a stored object, refused on shipped configuration read from another organisation.
@@ -1462,6 +1463,11 @@ class PermissionHandler implements PermissionHandlerInterface {
 	 */
 	private function recordAnonymousRefusal(AuthorizationRuleEvaluator $evaluator, PermissionCheck $check, bool $failClosedWrite): void {
 		$authorization = $check->authorization;
+		if (NarrowedAuthorization::defaultRefusesAnonymous(authorization: $authorization, userId: null) === true) {
+			$this->recordDefaultRefusal(evaluator: $evaluator, check: $check);
+			return;
+		}
+
 		$declared = is_array($authorization) === true && $authorization !== [];
 		$cause = 'no-rule';
 		if (is_array($authorization) === true && empty($authorization[$check->action]) === false) {
@@ -1488,6 +1494,39 @@ class PermissionHandler implements PermissionHandlerInterface {
 			]
 		);
 	}//end recordAnonymousRefusal()
+
+	/**
+	 * Record, once per schema per request, that the absent-authorization default refused an anonymous caller.
+	 *
+	 * Says that the default decided it, not a declared rule, and names the remedy. Keyed per schema
+	 * with no verb, and shared with the list path in MagicRbacHandler, so a list endpoint logs one line.
+	 *
+	 * @param AuthorizationRuleEvaluator $evaluator The evaluator holding the per-request memory.
+	 * @param PermissionCheck            $check     The refused check.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/rbac-default-authenticated/specs/rbac-default-authenticated/spec.md#requirement-a-refusal-on-the-default-must-be-observable
+	 */
+	private function recordDefaultRefusal(AuthorizationRuleEvaluator $evaluator, PermissionCheck $check): void {
+		$schemaId = (string) $check->schema->getId();
+		if ($evaluator->firstRefusal(plane: 'object', entityType: 'schema:' . $schemaId, action: '*', cause: 'absent-default') === false) {
+			return;
+		}
+
+		$this->data->logger->info(
+			message: '[PermissionHandler] ' . AuthorizationRuleEvaluator::ABSENT_DEFAULT_REFUSAL,
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'plane' => 'object',
+				'schemaId' => $schemaId,
+				'schema' => $check->schema->getSlug(),
+				'action' => $check->action,
+				'cause' => 'absent-default',
+			]
+		);
+	}//end recordDefaultRefusal()
 
 	/**
 	 * Whether the `public` group grants the action to a caller who is not a known user.
@@ -3093,6 +3132,12 @@ class PermissionHandler implements PermissionHandlerInterface {
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	private function noRulesVerdict(GroupRuleRequest $request): bool {
+		// The absent default requires a signed-in caller (rbac-default-authenticated):
+		// the `public` pseudo-group is admitted only by an explicit opt-in.
+		if ($request->groupId === 'public' && $request->publicOptIn() === false) {
+			return false;
+		}
+
 		if ($request->publicOptIn() === true
 			|| in_array(needle: $request->action, haystack: self::DEFAULT_CLOSED_WRITE_ACTIONS, strict: true) === false
 		) {

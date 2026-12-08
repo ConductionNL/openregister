@@ -196,6 +196,7 @@
       "config": {
         "entitySource": "flows",
         "rowRoute": "flow-overview",
+        "documentationUrl": "https://openregister.conduction.nl/docs/Features/flow-triggers/",
         "columns": [
           {
             "key": "name",
@@ -471,6 +472,7 @@
       },
       "_note": "OpenRegister's outside connections (adopt-connection-registry, hydra connection-registry D8). The rows are integriq's `app_connection` objects, synced from lib/Settings/connections.json; integriq works out each status and OpenRegister only reports. The `app=openregister` preset is the menu entry's `query` (ADR-097 decision 5), which the index page merges into the fetch as a bare filter key. This is NOT the ADR-019 Integrations page (`integrationsView`), which shows integrations beside one object and stays as it is.",
       "config": {
+        "documentationUrl": "https://openregister.conduction.nl/docs/Features/credential-broker/",
         "register": "integriq",
         "schema": "app_connection",
         "showViewAction": false,

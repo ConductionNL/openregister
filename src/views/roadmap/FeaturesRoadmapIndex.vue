@@ -37,6 +37,9 @@ export default {
 				'ConductionNL/openregister',
 			),
 
+			// The server carries the installed app's docs/features.json
+			// (ShellBootReads, #2412); the manifest is never bundled (spec
+			// features-roadmap-menu, "Manifest consumption in the app").
 			features: loadState('openregister', 'features_roadmap_features', []),
 			disabled: loadState('openregister', 'features_roadmap_disabled', false),
 		}

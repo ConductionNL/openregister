@@ -41,6 +41,15 @@ namespace OCA\OpenRegister\Service\Rbac;
 class AuthorizationRuleEvaluator {
 
 	/**
+	 * The log line for a refusal that came from the absent-authorization default, naming the remedy.
+	 *
+	 * @spec openspec/changes/rbac-default-authenticated/specs/rbac-default-authenticated/spec.md#requirement-a-refusal-on-the-default-must-be-observable
+	 */
+	public const ABSENT_DEFAULT_REFUSAL = 'Anonymous caller refused by the default: this schema declares no authorization,'
+		. ' so it requires a signed-in caller. To admit anonymous callers, declare authorization on the schema'
+		. ' (or its register) with the `public` group for the verb';
+
+	/**
 	 * The group an anonymous caller (no Nextcloud session) acts as.
 	 */
 	public const PUBLIC_GROUP = 'public';
