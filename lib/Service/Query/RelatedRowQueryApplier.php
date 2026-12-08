@@ -324,7 +324,7 @@ class RelatedRowQueryApplier {
 			$referenced = $parser->facetTarget(property: $property, field: $field, schema: $schema);
 		} catch (InvalidArgumentException $e) {
 			// The parser names the facet key it was written for; name the order key instead.
-			$reason = (string)preg_replace('/^_facets\[[^\]]*\]\[[^\]]*\]: /', '', $e->getMessage());
+			$reason = (string)preg_replace('/^_facets\[[^\]]*\]\[[^\]]*\]:? */', '', $e->getMessage());
 			throw new RelatedRowFilterNotSupportedException(
 				message: sprintf('%s cannot be ordered on: %s', $key, $reason),
 				code: 0,

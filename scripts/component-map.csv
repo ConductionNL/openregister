@@ -1713,6 +1713,7 @@ Notifications/Service/Notification/ScheduledMessageAudit.php,57,Notifications,No
 Kernel/Contracts/ObjectActivityAuditInterface.php,,Kernel,,,,,Kernel
 Search/Service/ObjectVectorizer.php,,Search,,,,,Search
 Service/Object/ExpiredDraftLister.php,267,Service,Service,Service/Object/ExpiredDraftLister.php,0,,Core
+Service/Object/FacetBucketSum.php,113,Service,Service,Service/Object/FacetBucketSum.php,0,,Core
 Service/Object/ObjectActivityAudit.php,,Service,,,,,Core
 Notifications/Service/Notification/ScheduledMessagePolicy.php,74,Notifications,Notifications,Notifications/Service/Notification/ScheduledMessagePolicy.php,0,,Notifications
 Notifications/Service/Notification/ScheduledMessageStore.php,60,Notifications,Notifications,Notifications/Service/Notification/ScheduledMessageStore.php,0,,Notifications

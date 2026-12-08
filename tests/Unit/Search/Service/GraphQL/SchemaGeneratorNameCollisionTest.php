@@ -73,7 +73,7 @@ class SchemaGeneratorNameCollisionTest extends TestCase {
 	}//end fieldNames()
 
 	/**
-	 * Two `employees` schemas in two registers are each reachable by register, and the bare name is gone.
+	 * Two `documents` schemas in two registers are each reachable by register, and the bare name is gone.
 	 *
 	 * @return void
 	 */
@@ -83,19 +83,19 @@ class SchemaGeneratorNameCollisionTest extends TestCase {
 		$registers->method('getIdToSlugMap')->willReturn(['505' => 'hrmq', '7' => 'other-app']);
 
 		[$query, $mutation] = $this->fieldNames(
-			schemas: [$this->schema(1080, 'employees', 'startDate'), $this->schema(5050, 'employees', 'employeeNumber'), $this->schema(9, 'notes', 'text')],
+			schemas: [$this->schema(1080, 'documents', 'startDate'), $this->schema(5050, 'documents', 'employeeNumber'), $this->schema(9, 'tags', 'text')],
 			registers: $registers
 		);
 
-		foreach (['hrmq_employee', 'hrmq_employees', 'otherApp_employee', 'otherApp_employees', 'note', 'notes'] as $name) {
+		foreach (['hrmq_document', 'hrmq_documents', 'otherApp_document', 'otherApp_documents', 'tag', 'tags'] as $name) {
 			$this->assertContains($name, $query);
 		}
 
-		$this->assertNotContains('employee', $query);
-		$this->assertNotContains('employees', $query);
-		$this->assertContains('createHrmq_employee', $mutation);
-		$this->assertNotContains('createEmployee', $mutation);
-		$this->assertContains('createNote', $mutation);
+		$this->assertNotContains('document', $query);
+		$this->assertNotContains('documents', $query);
+		$this->assertContains('createHrmq_document', $mutation);
+		$this->assertNotContains('createDocument', $mutation);
+		$this->assertContains('createTag', $mutation);
 	}//end testCollidingSlugsAreQualifiedByTheirRegister()
 
 	/**
@@ -105,13 +105,13 @@ class SchemaGeneratorNameCollisionTest extends TestCase {
 	 */
 	public function testWithoutARegisterTheSchemaIdQualifies(): void {
 		[$query] = $this->fieldNames(
-			schemas: [$this->schema(1080, 'employees', 'startDate'), $this->schema(5050, 'employees', 'employeeNumber')],
+			schemas: [$this->schema(1080, 'documents', 'startDate'), $this->schema(5050, 'documents', 'employeeNumber')],
 			registers: null
 		);
 
-		$this->assertContains('schema1080_employees', $query);
-		$this->assertContains('schema5050_employees', $query);
-		$this->assertNotContains('employees', $query);
+		$this->assertContains('schema1080_documents', $query);
+		$this->assertContains('schema5050_documents', $query);
+		$this->assertNotContains('documents', $query);
 	}//end testWithoutARegisterTheSchemaIdQualifies()
 
 	/**
@@ -125,11 +125,11 @@ class SchemaGeneratorNameCollisionTest extends TestCase {
 		$registers->method('getIdToSlugMap')->willReturn(['505' => 'hrmq']);
 
 		[$query] = $this->fieldNames(
-			schemas: [$this->schema(1080, 'employees', 'startDate'), $this->schema(5050, 'employees', 'employeeNumber')],
+			schemas: [$this->schema(1080, 'documents', 'startDate'), $this->schema(5050, 'documents', 'employeeNumber')],
 			registers: $registers
 		);
 
-		$this->assertContains('hrmq_employees', $query);
-		$this->assertContains('schema5050_employees', $query);
+		$this->assertContains('hrmq_documents', $query);
+		$this->assertContains('schema5050_documents', $query);
 	}//end testCollidingSlugsInOneRegisterFallBackToTheSchemaId()
 }//end class
