@@ -23,6 +23,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
+use OCA\OpenRegister\Tests\Support\CheckedSchema;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\Schema;
 use PHPUnit\Framework\TestCase;
@@ -50,6 +51,7 @@ class SchemaConfigurationDroppedKeysGoldenTest extends TestCase {
 			'x-openregister-other' => [],
 			'allowedTags'          => ['a', 'b'],
 		]);
+		CheckedSchema::settled($schema);
 
 		$this->assertSame(
 			[
@@ -71,6 +73,7 @@ class SchemaConfigurationDroppedKeysGoldenTest extends TestCase {
 		$schema = new Schema();
 		$schema->setProperties(['secret' => ['type' => 'object']]);
 		$schema->setConfiguration(['objectNameField' => 'title']);
+		CheckedSchema::settled($schema);
 
 		$refused = null;
 		try {
@@ -79,6 +82,7 @@ class SchemaConfigurationDroppedKeysGoldenTest extends TestCase {
 				'x-openregister-writeonly-paths' => ['secrt.key'],
 				'x-openregister-later'           => true,
 			]);
+			CheckedSchema::settled($schema);
 		} catch (InvalidArgumentException $e) {
 			$refused = $e->getMessage();
 		}
@@ -103,6 +107,7 @@ class SchemaConfigurationDroppedKeysGoldenTest extends TestCase {
 			$schema->setProperties(['secret' => ['type' => 'object']]);
 			try {
 				$schema->setConfiguration(['x-openregister-writeonly-paths' => $paths]);
+				CheckedSchema::settled($schema);
 				$outcome = $schema->getConfiguration()['x-openregister-writeonly-paths'];
 			} catch (InvalidArgumentException $e) {
 				$outcome = $e->getMessage();
@@ -115,6 +120,7 @@ class SchemaConfigurationDroppedKeysGoldenTest extends TestCase {
 	public function testAnUndeclaredRootIsAcceptedWhenTheSchemaDeclaresNoProperties(): void {
 		$schema = new Schema();
 		$schema->setConfiguration(['x-openregister-writeonly-paths' => ['anything.at.all']]);
+		CheckedSchema::settled($schema);
 
 		$this->assertSame(['anything.at.all'], $schema->getConfiguration()['x-openregister-writeonly-paths']);
 	}

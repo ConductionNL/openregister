@@ -64,6 +64,13 @@ final class RegisterMapperLinkedSchemasTest extends TestCase {
 	 */
 	private array $registerLookups = [];
 
+	/**
+	 * Unfiltered preloads asked of the schema mapper.
+	 *
+	 * @var array<int, array<int, int>>
+	 */
+	private array $preloads = [];
+
 	public function testEachLinkedSchemaIsReadWithoutTheOrganisationFilterAndMissingOnesAreSkipped(): void {
 		$mapper = $this->mapper(schemaIds: [3, '4', 9], missing: [4]);
 
@@ -73,6 +80,17 @@ final class RegisterMapperLinkedSchemasTest extends TestCase {
 		$this->assertSame([[12, true, true]], $this->registerLookups);
 		$this->assertSame([[3, [], true, false], [4, [], true, false], [9, [], true, false]], $this->schemaLookups);
 	}//end testEachLinkedSchemaIsReadWithoutTheOrganisationFilterAndMissingOnesAreSkipped()
+
+	/**
+	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-reading-many-schemas-by-id-loads-them-in-one-query
+	 */
+	public function testTheLinkedSchemasArePreloadedUnfilteredBeforeTheyAreRead(): void {
+		$mapper = $this->mapper(schemaIds: [3, '4', 9], missing: [4]);
+
+		$mapper->getSchemasByRegisterId(registerId: 12);
+
+		$this->assertSame([[3, 4, 9]], $this->preloads);
+	}//end testTheLinkedSchemasArePreloadedUnfilteredBeforeTheyAreRead()
 
 	public function testTheRbacFlagIsPassedThroughAndTheTenancyFlagReachesOnlyTheRegister(): void {
 		$mapper = $this->mapper(schemaIds: ['7'], missing: []);
@@ -129,6 +147,11 @@ final class RegisterMapperLinkedSchemasTest extends TestCase {
 
 	private function mapper(?array $schemaIds, array $missing): RegisterMapper&MockObject {
 		$schemaMapper = $this->createMock(SchemaMapper::class);
+		$schemaMapper->method('preloadUnfiltered')->willReturnCallback(
+			function (array $ids): void {
+				$this->preloads[] = $ids;
+			}
+		);
 		$schemaMapper->method('find')->willReturnCallback(
 			function (string|int $id, ?array $_extend = [], bool $_rbac = true, bool $_multitenancy = true) use ($missing): Schema {
 				$this->schemaLookups[] = [$id, $_extend, $_rbac, $_multitenancy];

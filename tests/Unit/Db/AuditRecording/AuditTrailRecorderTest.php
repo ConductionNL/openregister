@@ -1,0 +1,127 @@
+<?php
+
+/**
+ * The Core audit recorder port answered over the audit trail mapper.
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ *
+ * @spec openspec/specs/enhanced-audit-trail/spec.md
+ */
+
+declare(strict_types=1);
+
+// phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
+// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
+
+namespace OCA\OpenRegister\Tests\Unit\Db\AuditRecording;
+
+use OCA\OpenRegister\Db\AuditRecording\AuditTrailRecorder;
+use OCA\OpenRegister\Db\AuditTrail;
+use OCA\OpenRegister\Db\AuditTrail\SlugBackfill;
+use OCA\OpenRegister\Db\AuditTrailMapperInterface;
+use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditRecorderInterface;
+use OCA\OpenRegister\Kernel\Contracts\ListQuery;
+use PHPUnit\Framework\TestCase;
+use RuntimeException;
+
+/**
+ * Each port method delegates once to the mapper, with the same arguments and failures.
+ */
+class AuditTrailRecorderTest extends TestCase {
+
+	public function testItIsTheAuditRecorderPort(): void {
+		$this->assertInstanceOf(AuditRecorderInterface::class, new AuditTrailRecorder($this->createMock(AuditTrailMapperInterface::class)));
+	}//end testItIsTheAuditRecorderPort()
+
+	public function testRecordChangeWritesTheChangeWithTheDefaultActionAndNoCascade(): void {
+		$old = new ObjectEntity();
+		$new = new ObjectEntity();
+		$mapper = $this->createMock(AuditTrailMapperInterface::class);
+		$mapper->expects($this->once())
+			->method('createAuditTrail')
+			->with($this->identicalTo($old), $this->identicalTo($new), null, null)
+			->willReturn(new AuditTrail());
+
+		(new AuditTrailRecorder($mapper))->recordChange($old, $new);
+	}//end testRecordChangeWritesTheChangeWithTheDefaultActionAndNoCascade()
+
+	public function testRecordChangeAcceptsACreateAndADelete(): void {
+		$object = new ObjectEntity();
+		$seen = [];
+		$mapper = $this->createMock(AuditTrailMapperInterface::class);
+		$mapper->expects($this->exactly(2))
+			->method('createAuditTrail')
+			->willReturnCallback(
+				static function (?ObjectEntity $old, ?ObjectEntity $new) use (&$seen): AuditTrail {
+					$seen[] = [$old, $new];
+					return new AuditTrail();
+				}
+			);
+
+		$recorder = new AuditTrailRecorder($mapper);
+		$recorder->recordChange(null, $object);
+		$recorder->recordChange($object, null);
+
+		$this->assertSame([[null, $object], [$object, null]], $seen);
+	}//end testRecordChangeAcceptsACreateAndADelete()
+
+	public function testRecordSlugBackfillPassesTheSameRun(): void {
+		$backfill = new SlugBackfill(changes: [['uuid' => 'a', 'slug' => 'b']], summary: ['filled' => 1]);
+		$mapper = $this->createMock(AuditTrailMapperInterface::class);
+		$mapper->expects($this->once())
+			->method('recordSlugBackfill')
+			->with($this->identicalTo($backfill))
+			->willReturn(new AuditTrail());
+
+		(new AuditTrailRecorder($mapper))->recordSlugBackfill($backfill);
+	}//end testRecordSlugBackfillPassesTheSameRun()
+
+	public function testTrailOfServesEachRowAsItsSerialisedFieldsInOrder(): void {
+		$query = new ListQuery(limit: 2, offset: 4, filters: ['action' => 'update']);
+		$first = new AuditTrail();
+		$first->setUuid('first');
+		$first->setAction('update');
+		$second = new AuditTrail();
+		$second->setUuid('second');
+		$second->setAction('update');
+
+		$mapper = $this->createMock(AuditTrailMapperInterface::class);
+		$mapper->expects($this->once())
+			->method('findTrail')
+			->with($this->identicalTo($query))
+			->willReturn([$first, $second]);
+
+		$trail = (new AuditTrailRecorder($mapper))->trailOf($query);
+
+		$this->assertSame([$first->jsonSerialize(), $second->jsonSerialize()], $trail);
+		$this->assertSame(['first', 'second'], array_column($trail, 'uuid'));
+	}//end testTrailOfServesEachRowAsItsSerialisedFieldsInOrder()
+
+	public function testTrailOfOfAnEmptyPageIsEmpty(): void {
+		$mapper = $this->createMock(AuditTrailMapperInterface::class);
+		$mapper->method('findTrail')->willReturn([]);
+
+		$this->assertSame([], (new AuditTrailRecorder($mapper))->trailOf(new ListQuery()));
+	}//end testTrailOfOfAnEmptyPageIsEmpty()
+
+	public function testAFailedWriteReachesTheCaller(): void {
+		$mapper = $this->createMock(AuditTrailMapperInterface::class);
+		$mapper->method('createAuditTrail')->willThrowException(new RuntimeException('database down'));
+
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('database down');
+
+		(new AuditTrailRecorder($mapper))->recordChange(null, new ObjectEntity());
+	}//end testAFailedWriteReachesTheCaller()
+
+	public function testAFailedReadReachesTheCaller(): void {
+		$mapper = $this->createMock(AuditTrailMapperInterface::class);
+		$mapper->method('findTrail')->willThrowException(new RuntimeException('database down'));
+
+		$this->expectException(RuntimeException::class);
+
+		(new AuditTrailRecorder($mapper))->trailOf(new ListQuery());
+	}//end testAFailedReadReachesTheCaller()
+}//end class
