@@ -5457,7 +5457,6 @@ Service/Search/SearchIndex/SearchIndexStore.php,,Service,,,,,Core
 Service/Search/SearchIndex/SearchIndexText.php,,Service,,,,,Core
 Service/Search/ContentSnippetFinder.php,,Service,,,,,Core
 Kernel/Contracts/RedactionVerdictReaderInterface.php,,Kernel,,,,,Kernel
-Controller/HardeningHeldGrantController.php,,Controller,,,,,Compliance
 Service/Search/StemmedHeadline.php,,Service,,,,,Core
 Kernel/Contracts/QueryTimerInterface.php,,Kernel,,,,,Kernel
 Listener/CollectionHint.php,,Listener,,,,,Platform
@@ -5523,6 +5522,14 @@ Kernel/Contracts/Core/ObjectDestructionInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/ObjectRenderingInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/ListenerDeferralInterface.php,,Kernel,,,,,Core
 Service/Object/ObjectWrites.php,,Service,,,,,Core
+Kernel/Contracts/Core/ObjectAccessInterface.php,,Kernel,,,,,Core
+Kernel/Contracts/Core/PropertyAccessInterface.php,,Kernel,,,,,Core
+Kernel/Contracts/Core/ObjectGrantsInterface.php,,Kernel,,,,,Core
+Kernel/Contracts/Core/ViewerReachInterface.php,,Kernel,,,,,Core
+Kernel/Contracts/Core/RevealInterface.php,,Kernel,,,,,Core
+Kernel/Contracts/Core/RequestSecurityInterface.php,,Kernel,,,,,Core
+Service/Rbac/ObjectGrants.php,,Service,,,,,Core
+Service/Rbac/GrantServices.php,,Service,,,,,Core
 Service/Search/TextSearchSql.php,,Service,,,,,Core
 Service/Rbac/PartyRoleSlots.php,,Service,,,,,Core
 Db/RfcMessageIdColumn.php,,Db,,,,,Integrations
