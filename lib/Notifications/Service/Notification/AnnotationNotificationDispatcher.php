@@ -713,7 +713,8 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 			templating: $this->templating(),
 			languages: $this->registerLanguages,
 			appManager: $this->integrations->appManager,
-			logger: $this->logger
+			logger: $this->logger,
+			l10n: $this->rendering->l10n
 		);
 	}//end messages()
 
