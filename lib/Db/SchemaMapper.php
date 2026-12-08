@@ -360,7 +360,11 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 		foreach (array_chunk($missing, self::MAX_IN_LIST_SIZE) as $chunk) {
 			$this->readTrace()->record(method: 'findMultipleOptimized');
 			foreach ($this->schemasWithIds(ids: $chunk) as $schema) {
-				$resolved = $this->composition()->resolve(schema: $schema);
+				$resolved = $this->resolvedForPreload(schema: $schema);
+				if ($resolved === null) {
+					continue;
+				}
+
 				$this->findCache->remember(entity: $resolved, multitenancy: false, identifiers: [$resolved->getId()]);
 			}
 		}
@@ -395,7 +399,11 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 
 			$this->readTrace()->record(method: 'findMultipleOptimized');
 			foreach ($this->schemasWithIds(ids: $visible) as $schema) {
-				$resolved = $this->composition()->resolve(schema: $schema);
+				$resolved = $this->resolvedForPreload(schema: $schema);
+				if ($resolved === null) {
+					continue;
+				}
+
 				$this->findCache->remember(
 					entity: $resolved,
 					multitenancy: true,
@@ -405,6 +413,27 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 			}
 		}
 	}//end preloadFiltered()
+
+	/**
+	 * A preloaded schema with its composition resolved, or null when that fails.
+	 *
+	 * A schema whose composition cannot be resolved (circular, self-referencing or a
+	 * missing parent) is not remembered, so a later find() reads it and fails or is
+	 * caught exactly as before: one bad schema never fails the whole preload.
+	 *
+	 * @param Schema $schema The stored row.
+	 *
+	 * @return Schema|null
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-odata-service-and-metadata-documents-read-the-schemas-in-one-query
+	 */
+	private function resolvedForPreload(Schema $schema): ?Schema {
+		try {
+			return $this->composition()->resolve(schema: $schema);
+		} catch (\Throwable) {
+			return null;
+		}
+	}//end resolvedForPreload()
 
 	/**
 	 * The ids among the given ones whose rows the caller's organisation filter lets through.
