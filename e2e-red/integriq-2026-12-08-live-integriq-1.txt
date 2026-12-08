@@ -1,0 +1,15 @@
+# integriq full e2e, live-integriq-1, 2026-12-08 (~13:45-14:45Z)
+# NC 34.0.6 + PostgreSQL 16 (:54329), php -S 8 workers, APCu + Redis locking; OR main a455a806; integriq development 9af11ee; seeded by tests/e2e/ci-seed.sh
+# chromium project: 367 passed / 12 failed / 33 skipped (20.0m)   (7 Dec live-7: 384 / 9)
+# regression project: 222 passed / 8 failed / 12 skipped (10.1m)  (7 Dec live-7: 246 / 1)
+# Every red below traces to this morning's merges (#4431 page retirement, #4482 guard, #4489/#4490 login move); no APP red found.
+tests/e2e/integration-regression-tests.spec.ts:694 REQ-IRT-005 promotion preview HTTP 401 -> SPEC RED (REQ-SDL-001: Basic login only in configuration.auth), fixed integriq#4517
+tests/e2e/source-owned-records.spec.ts:228 markEnded / :281 keepAndFlag absentAtSource false -> SPEC RED (#4482 iq-b-f4: small sync may not drop every target), fixed integriq#4518
+tests/e2e/source-destruction-purge.spec.ts:359 editor purge warning -> SPEC RED (editor modal only reachable from the retired Synchronizations index, #4431), test removed in integriq#4519
+tests/e2e/source-destruction-purge.spec.ts:540 full-run purge with PDF -> RIG: upload 503 without files_antivirus; PASSES with files_antivirus 6.5.1 in executable mode + a clean-answering sandbox scanner
+tests/e2e/source-pacing.spec.ts:87 Show all N fields toggle -> SPEC RED (#4489 Connection widget read-only, all fields shown), fixed integriq#4520
+performance.js Dashboard/Endpoints/Sources/Synchronizations/Flows/Mappings within budget (6) -> RIG: php -S, not the reference stack; budget.json listed the retired /synchronizations and /mappings, removed in integriq#4522
+tests/e2e/regression/manifest-pages.spec.ts:421 [index] Jobs/Mappings/Rules/Synchronizations mounts (x4) + :670 table complete -> SPEC RED (#4431), fixed integriq#4525
+tests/e2e/regression/webhook-signing.spec.ts:142 Rules page mounts -> SPEC RED (#4431), now opens a webhook_signature rule's own page, integriq#4526
+tests/e2e/regression/journeys.spec.ts:892 J2 / :914 J3 -> SPEC RED (#4431), removed in integriq#4527 (mapping-and-search spec still describes the retired Mappings index)
+# Verification: the 4 chromium files re-run 15 passed (+4/4 purge with scanner); the 3 regression files re-run 90/90.
