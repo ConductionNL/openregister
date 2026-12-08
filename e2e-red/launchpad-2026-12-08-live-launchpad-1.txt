@@ -17,3 +17,8 @@
 ## Fixed (app red): #3901 recent-work-and-web-search:266: #3847 gave Recent work requiresApp, and viewerPlacementsOf drops such placements, so a placed Recent work vanished without Activity (widgets spec 'Without the Activity app'; same for Communities, REQ-COMM-004). shownForViewer + explainsWithoutApp + FirstPaintPage::EXPLAINS_WITHOUT_APP; hydra diff-check GREEN.
 ## Picker-bound (lane PG, adopt-shared-widget-gallery task 5), also seen in runs 2-5: links-widget:129, tiles-rendering:474.
 ## Sandbox, not app reds: activity-feed-integration:765 (debounce needs a memcache; rig is NullCache, as 4 Dec); cli-commands:806 (signed-release guard refuses localhost:8080).
+# Run 6 (13:47Z-14:19Z, live copy = dev e58bd459 + #3901 + the spec PRs above): dashboards-fork .. public-share-client-ip, 861 of 1134 tests, --workers=2: 40 red, serial rerun: 25 green, 15 red, none an app red:
+- picker-bound (lane PG): files-widget:110, header-widget-form:216, launchpad-spend-analytics-widget:214.
+- memcache-bound (NullCache rig): embedded-analytics:544, manifest-cached-per-user:16, orphaned-data-cleanup:162, public-share-client-ip:267,293.
+- sandbox: files-widget-actions:210 (50 MB upload -> 413 on php -S), header-search-is-core:135 (needs Deck), integrations-page:178,195,203,221 (needs integriq), or-absent:217 (refuses a shared instance).
+- NOT RUN this pass (time): the files after public-share-client-ip alphabetically (role-feature-permissions* .. z*, minus those in run 1 and the targeted set), and dashboard-reactions/dashboards-api* partly.
