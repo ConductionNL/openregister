@@ -78,6 +78,7 @@ import axios from '@nextcloud/axios'
 import { t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import { NcButton, NcNoteCard } from '@nextcloud/vue'
+import { DEPENDENCIES_URL, readSection } from './sectionReads.js'
 
 /**
  * The breakers with state, the database pressure, and a reset per open breaker.
@@ -198,16 +199,18 @@ export default {
 		},
 
 		/**
-		 * Read the breakers and the pressure.
+		 * Read the breakers and the pressure (the console's early read when it
+		 * started one).
 		 *
 		 * @return {Promise<void>}
 		 * @spec openspec/specs/load-shedding/spec.md
+		 * @spec openspec/changes/operations-section-reads-in-the-first-wave/tasks.md
 		 */
 		async load() {
 			this.error = ''
 
 			try {
-				const answer = await axios.get(generateUrl('/apps/openregister/api/v1/operations/dependencies'))
+				const answer = await readSection(DEPENDENCIES_URL)
 				const data = answer.data || {}
 				this.dependencies = Array.isArray(data.dependencies) ? data.dependencies : []
 				this.pressure = data.pressure || { enabled: true, underPressure: false }

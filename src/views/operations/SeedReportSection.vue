@@ -45,9 +45,8 @@
 </template>
 
 <script>
-import axios from '@nextcloud/axios'
 import { t } from '@nextcloud/l10n'
-import { generateUrl } from '@nextcloud/router'
+import { readSection, SEED_REPORT_URL } from './sectionReads.js'
 
 /**
  * The seed directory's last report: its outcome, totals, problems and failures.
@@ -135,14 +134,15 @@ export default {
 		t,
 
 		/**
-		 * Read the last report.
+		 * Read the last report (the console's early read when it started one).
 		 *
 		 * @return {Promise<void>}
+		 * @spec openspec/changes/operations-section-reads-in-the-first-wave/tasks.md
 		 */
 		async load() {
 			this.error = false
 			try {
-				const response = await axios.get(generateUrl('/apps/openregister/api/v1/settings/seed'))
+				const response = await readSection(SEED_REPORT_URL)
 				const report = response.data?.report
 				this.report = report !== null && typeof report === 'object' ? report : null
 			} catch {

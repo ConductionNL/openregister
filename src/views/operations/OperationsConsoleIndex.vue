@@ -335,6 +335,7 @@ import DependenciesSection from './DependenciesSection.vue'
 import IndexHealthSection from './IndexHealthSection.vue'
 import QueryConsoleSection from './QueryConsoleSection.vue'
 import SeedReportSection from './SeedReportSection.vue'
+import { startSectionReads } from './sectionReads.js'
 import { pageShellComponents } from '../pageShell.js'
 
 /**
@@ -608,14 +609,19 @@ export default {
 		 * The console reads and the runs, maintenance and facts panes need
 		 * nothing from each other, so they go out together instead of one
 		 * wave after the other; each fills its part as it answers, and any
-		 * failure shows the one error.
+		 * failure shows the one error. The seed report and dependencies
+		 * sections' reads start here too, so they are not a second wave.
 		 *
 		 * @return {Promise<void>}
 		 * @spec openspec/specs/operations-console/spec.md#requirement-every-background-run-is-listed-with-its-outcome-req-aoc-001
+		 * @spec openspec/changes/operations-section-reads-in-the-first-wave/tasks.md
 		 */
 		async load() {
 			this.loading = true
 			this.error = ''
+			// The seed report and dependencies sections mount once this load
+			// ends; their reads go out now, beside the console's.
+			startSectionReads()
 
 			try {
 				await Promise.all([
