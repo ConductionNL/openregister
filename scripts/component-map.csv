@@ -3700,6 +3700,7 @@ Db/Register/,,Db,,,,,Kernel
 Db/Schema/,,Db,,,,,Core
 Db/Schema/ConfigurationCheck.php,,Db,,,,,Core
 Db/Schema/FacetBlockStamp.php,,Db,,,,,Kernel
+Db/Schema/InlineComposition.php,,Db,,,,,Kernel
 Db/Schema/InversedByNormaliser.php,,Db,,,,,Kernel
 Db/Schema/NotSuppliedReasons.php,,Db,,,,,Kernel
 Db/Schema/ObjectSourceDeclaration.php,,Db,,,,,Kernel
@@ -3710,6 +3711,7 @@ Db/Schema/SchemaFieldTypes.php,,Db,,,,,Kernel
 Db/Schema/SchemaPropertyDocument.php,,Db,,,,,Kernel
 Db/Schema/TopLevelAnnotationFold.php,,Db,,,,,Kernel
 Db/SchemaMapper/,,Db,,,,,Core
+Db/SchemaMapper/ParentReference.php,,Db,,,,,Kernel
 Db/SchemaMapper/CalculationAnnotationCheck.php,63,Db,,,0,,Processes
 Db/SchemaMapper/DeclaredActionCheck.php,51,Db,,,0,,Processes
 Db/SchemaRun/,,Db,,,,,Core
