@@ -70,6 +70,9 @@ class DeclaredProviderDecisionsTest extends TestCase {
 
 	private MockObject&ObjectOperationsInterface $objects;
 
+	/** @var bool Whether the register refuses the next save. */
+	private bool $saveFails = false;
+
 	private DeclarationValidator $validator;
 
 	protected function setUp(): void {
@@ -93,6 +96,10 @@ class DeclaredProviderDecisionsTest extends TestCase {
 		);
 		$this->objects->method('saveObject')->willReturnCallback(
 			function (array $object, ObjectSaveOptions $options): ObjectEntity {
+				if ($this->saveFails === true) {
+					throw new \RuntimeException('register locked');
+				}
+
 				$this->savedTo[] = $options->target->register . '/' . $options->target->schema . '/' . var_export($options->uuid, true);
 				$this->records[] = $object;
 				$entity = new ObjectEntity();
@@ -171,6 +178,16 @@ class DeclaredProviderDecisionsTest extends TestCase {
 		}
 
 		$this->fail('the decision was not refused');
+	}
+
+	public function testADecisionTheRegisterCannotRecordIsRefusedAsA500AndNothingIsAdmitted(): void {
+		$this->declare('alpha', ['alpha:codeberg' => $this->codeberg()]);
+		[$decisions, $resolver] = $this->services();
+		$this->saveFails = true;
+
+		$this->assertSame([500, 'The decision could not be recorded.'], $this->refusal(static fn () => $decisions->decide('alpha:codeberg', 'approved', 'admin')));
+		$this->assertSame([], $this->records);
+		$this->assertNotSame('admitted', $resolver->resolve(identifier: 'alpha:codeberg')['status']);
 	}
 
 	public function testAnApprovalNamesItsApproverAndWhatTheySaw(): void {
