@@ -21,4 +21,7 @@
 - picker-bound (lane PG): files-widget:110, header-widget-form:216, launchpad-spend-analytics-widget:214.
 - memcache-bound (NullCache rig): embedded-analytics:544, manifest-cached-per-user:16, orphaned-data-cleanup:162, public-share-client-ip:267,293.
 - sandbox: files-widget-actions:210 (50 MB upload -> 413 on php -S), header-search-is-core:135 (needs Deck), integrations-page:178,195,203,221 (needs integriq), or-absent:217 (refuses a shared instance).
-- NOT RUN this pass (time): the files after public-share-client-ip alphabetically (role-feature-permissions* .. z*, minus those in run 1 and the targeted set), and dashboard-reactions/dashboards-api* partly.
+- Run 7 (14:25Z-14:50Z): the last 40 files (265 tests, 219 reached before the time box), serial rerun of 20 reds: 18 green, 2 red:
+- widget-collision-placement:136 REQ-GRID-006 'adding widgets to an occupied grid moves no existing widget' (4 moved): picker add = CnWidgetPicker firstFreeSpot, same conflict as grid-layout-placement:192 (lane PG / adopt-shared-widget-gallery archive).
+- well-app-list:138 'the start page shows My apps as single app tiles': waits for group 'Widget: App or link tile', but tiles are now named by their title ('Widget: Conduction'), and the start page board (REQ-DWB-008, start-page-wide-brand-tiles) has no My apps row. Undiagnosed beyond that, FREE TO TAKE (lease e2e-launchpad-well-app-list).
+# Not covered this run: ~46 tests at the end of run 7's file list (time box). Rig stopped 14:55Z.
