@@ -90,7 +90,7 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	/**
 	 * Cache of registers indexed by ID
 	 *
-	 * @var array<int|string, Register>
+	 * @var array<int|string, Register|null>
 	 */
 	private array $registersCache = [];
 
@@ -211,6 +211,12 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	/**
 	 * Get a register from cache or database
 	 *
+	 * Like getSchema(), the lookup skips the organisation filter: the rows being
+	 * rendered already passed the caller's access checks, and a register whose
+	 * organisation is not the caller's (or no longer exists) otherwise missed on
+	 * every row, logging an error each time and rendering without its languages
+	 * (openregister#976). A miss is remembered for the rest of the render.
+	 *
 	 * @param int|string $id The register ID
 	 *
 	 * @return Register|null The register or null if not found
@@ -218,17 +224,17 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
 	private function getRegister(int|string $id): ?Register {
-		// Return from cache if available.
-		if (($this->registersCache[$id] ?? null) !== null) {
+		// Return from cache if available, a remembered miss included.
+		if (array_key_exists($id, $this->registersCache) === true) {
 			return $this->registersCache[$id];
 		}
 
 		try {
-			$register = $this->stores->mappers->catalog->registers()->find($id);
-			// Cache the result.
+			$register = $this->stores->mappers->catalog->registers()->find($id, _multitenancy: false);
 			$this->registersCache[$id] = $register;
 			return $register;
 		} catch (\Exception $e) {
+			$this->registersCache[$id] = null;
 			return null;
 		}
 	}//end getRegister()
