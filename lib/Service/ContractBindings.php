@@ -71,16 +71,6 @@ use OCA\OpenRegister\Service\ConfigurationDeployment\DeploymentPreviewService;
 use OCA\OpenRegister\Service\ConfigurationDeployment\DeploymentPreviewServiceInterface;
 use OCA\OpenRegister\Service\ConfigurationDeployment\DeploymentService;
 use OCA\OpenRegister\Service\ConfigurationDeployment\DeploymentServiceInterface;
-use OCA\OpenRegister\Service\Credential\CredentialAppTokenService;
-use OCA\OpenRegister\Service\Credential\CredentialAppTokenServiceInterface;
-use OCA\OpenRegister\Service\Credential\DoriathApplicationRegistrar;
-use OCA\OpenRegister\Service\Credential\DoriathApplicationRegistrarInterface;
-use OCA\OpenRegister\Service\Credential\DoriathCredentialKeys;
-use OCA\OpenRegister\Service\Credential\DoriathCredentialStore;
-use OCA\OpenRegister\Service\Credential\OAuth2ConnectionRepository;
-use OCA\OpenRegister\Service\Credential\OAuth2ConnectionRepositoryInterface;
-use OCA\OpenRegister\Service\Credential\ProviderCatalogue;
-use OCA\OpenRegister\Service\Credential\ProviderCatalogueInterface;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetInstaller;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetRecord;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetRecordInterface;
@@ -181,7 +171,6 @@ final class ContractBindings {
 		AppConfigurationImporterInterface::class => ConfigurationService::class,
 		ApplicationServiceInterface::class => ApplicationService::class,
 		AppRegisterImportRunnerInterface::class => AppRegisterImportRunner::class,
-		DoriathCredentialKeys::class => DoriathCredentialStore::class,
 		MovedJobStateInterface::class => MovedJobState::class,
 		OdtWriterInterface::class => OdtWriter::class,
 		HtmlPdfConverterInterface::class => OfficeHtmlPdfConverter::class,
@@ -206,7 +195,6 @@ final class ContractBindings {
 		\OCA\OpenRegister\Kernel\Contracts\Integrations\ObjectPreviewInterface::class => \OCA\OpenRegister\Service\Reference\ObjectPreviewFormatter::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaLabelsInterface::class => \OCA\OpenRegister\Service\Reference\ObjectPreviewFormatter::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\ObjectPreviewCacheInterface::class => \OCA\OpenRegister\Service\Reference\ObjectPreviewFormatter::class,
-		DoriathApplicationRegistrarInterface::class => DoriathApplicationRegistrar::class,
 		ConfigurationDraftsInterface::class => ConfigurationDraftService::class,
 		ConfigurationKeyRegistryInterface::class => ConfigurationKeyRegistry::class,
 		DeploymentPreviewServiceInterface::class => DeploymentPreviewService::class,
@@ -221,12 +209,6 @@ final class ContractBindings {
 		MaintenanceModeServiceInterface::class => MaintenanceModeService::class,
 		\OCA\OpenRegister\Service\Operations\MaintenanceModeHoldInterface::class => MaintenanceModeService::class,
 		\OCA\OpenRegister\Service\WellKnown\SecurityTxtBuilderInterface::class => \OCA\OpenRegister\Service\WellKnown\SecurityTxtBuilder::class,
-		\OCA\OpenRegister\Service\Credential\OAuth2ConnectServiceInterface::class => \OCA\OpenRegister\Service\Credential\OAuth2ConnectService::class,
-		\OCA\OpenRegister\Service\Credential\OAuth2EndpointsInterface::class => \OCA\OpenRegister\Service\Credential\OAuth2Endpoints::class,
-		\OCA\OpenRegister\Service\Credential\OAuth2InstanceClientInterface::class => \OCA\OpenRegister\Service\Credential\OAuth2InstanceClient::class,
-		\OCA\OpenRegister\Service\Credential\OAuth2RelayGuardInterface::class => \OCA\OpenRegister\Service\Credential\OAuth2RelayGuard::class,
-		\OCA\OpenRegister\Service\Credential\OAuth2StateServiceInterface::class => \OCA\OpenRegister\Service\Credential\OAuth2StateService::class,
-		OAuth2ConnectionRepositoryInterface::class => OAuth2ConnectionRepository::class,
 		RecordTemplateStoreInterface::class => RecordTemplateService::class,
 		UserTaskListInterface::class => \OCA\OpenRegister\Service\TaskService::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\AuditEntryWriterInterface::class => \OCA\OpenRegister\Service\Audit\AuditEntryWriter::class,
@@ -337,15 +319,12 @@ final class ContractBindings {
 			=> \OCA\OpenRegister\Service\Configuration\RegisterBundles::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\AppImportJobOwnersInterface::class
 			=> \OCA\OpenRegister\Service\Configuration\AppImportJobRecorder::class,
-		\OCA\OpenRegister\Service\Credential\OAuth2CredentialSweepInterface::class => \OCA\OpenRegister\Service\Credential\OAuth2RefreshService::class,
 		ConfigSetShareableConfigTypeInterface::class => ConfigSetShareableConfigType::class,
 		FlowShareableConfigTypeInterface::class => FlowShareableConfigType::class,
 		RegisterSchemaShareableConfigTypeInterface::class => RegisterSchemaShareableConfigType::class,
 		// The area maps below are spread one per entry, never two in a row: PHPStan
 		// skips the item after a spread in an array this size, so two adjacent
 		// spreads end the analysis with an internal error.
-		CredentialAppTokenServiceInterface::class => CredentialAppTokenService::class,
-		ProviderCatalogueInterface::class => ProviderCatalogue::class,
 		NotificationsAnnotationInstallerInterface::class => NotificationsAnnotationInstaller::class,
 		...AccessBindings::BINDINGS,
 		...FeatureBindings::BINDINGS,

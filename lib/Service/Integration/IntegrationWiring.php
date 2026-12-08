@@ -117,7 +117,8 @@ final class IntegrationWiring {
 	 * leaf, so Core's DBAL connection factory reads secrets without naming it.
 	 * The link services (one per linked Nextcloud app, contacts, deck cards,
 	 * persons and linked entities) are bound here rather than in ContractBindings
-	 * because their implementations are integration work.
+	 * because their implementations are integration work. So are the OAuth2 and
+	 * Doriath credential services, the app-token service and the provider catalogue.
 	 *
 	 * @var array<class-string, class-string>
 	 */
@@ -168,6 +169,17 @@ final class IntegrationWiring {
 		\OCA\OpenRegister\Service\TalkLinkServiceInterface::class => \OCA\OpenRegister\Service\TalkLinkService::class,
 		\OCA\OpenRegister\Service\TimeTrackerLinkServiceInterface::class => \OCA\OpenRegister\Service\TimeTrackerLinkService::class,
 		\OCA\OpenRegister\Service\XwikiLinkServiceInterface::class => \OCA\OpenRegister\Service\XwikiLinkService::class,
+		\OCA\OpenRegister\Service\Credential\DoriathCredentialKeys::class => \OCA\OpenRegister\Service\Credential\DoriathCredentialStore::class,
+		\OCA\OpenRegister\Service\Credential\DoriathApplicationRegistrarInterface::class => \OCA\OpenRegister\Service\Credential\DoriathApplicationRegistrar::class,
+		\OCA\OpenRegister\Service\Credential\OAuth2ConnectServiceInterface::class => \OCA\OpenRegister\Service\Credential\OAuth2ConnectService::class,
+		\OCA\OpenRegister\Service\Credential\OAuth2EndpointsInterface::class => \OCA\OpenRegister\Service\Credential\OAuth2Endpoints::class,
+		\OCA\OpenRegister\Service\Credential\OAuth2InstanceClientInterface::class => \OCA\OpenRegister\Service\Credential\OAuth2InstanceClient::class,
+		\OCA\OpenRegister\Service\Credential\OAuth2RelayGuardInterface::class => \OCA\OpenRegister\Service\Credential\OAuth2RelayGuard::class,
+		\OCA\OpenRegister\Service\Credential\OAuth2StateServiceInterface::class => \OCA\OpenRegister\Service\Credential\OAuth2StateService::class,
+		\OCA\OpenRegister\Service\Credential\OAuth2ConnectionRepositoryInterface::class => \OCA\OpenRegister\Service\Credential\OAuth2ConnectionRepository::class,
+		\OCA\OpenRegister\Service\Credential\OAuth2CredentialSweepInterface::class => \OCA\OpenRegister\Service\Credential\OAuth2RefreshService::class,
+		\OCA\OpenRegister\Service\Credential\CredentialAppTokenServiceInterface::class => \OCA\OpenRegister\Service\Credential\CredentialAppTokenService::class,
+		\OCA\OpenRegister\Service\Credential\ProviderCatalogueInterface::class => \OCA\OpenRegister\Service\Credential\ProviderCatalogue::class,
 	];
 
 	/**
