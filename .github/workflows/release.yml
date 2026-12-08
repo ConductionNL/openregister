@@ -48,6 +48,11 @@ jobs:
     with:
       release-type: ${{ inputs.release-type }}
       branch-model: main
+      # stable2.1's workflow files differ from main, so GitHub refuses
+      # GITHUB_TOKEN when it creates the release tag (403). Create the
+      # release with FLEET_DISPATCH_TOKEN; needs Contents and Workflows
+      # read/write on this repository.
+      release-with-pat: true
       app-name: openregister
       verify-vendor-deps: true
       vendor-check-paths: 'openai-php/client/src,theodo-group/llphant/src'
