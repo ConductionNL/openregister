@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/archive/2026-12-05-an-object-lists-its-grants-with-their-origin/specs/rbac-scopes/spec.md
+ * @spec openspec/specs/rbac-scopes/spec.md
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ use OCP\IUserSession;
 /**
  * The caller's session and group manager, wired by DI autowiring.
  *
- * @spec openspec/changes/archive/2026-12-05-an-object-lists-its-grants-with-their-origin/specs/rbac-scopes/spec.md
+ * @spec openspec/specs/rbac-scopes/spec.md
  */
 final class CallerContext {
 	/**
@@ -42,7 +42,7 @@ final class CallerContext {
 	 * @param IUserSession  $userSession  The calling principal.
 	 * @param IGroupManager $groupManager Administrator detection and the caller's groups.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-an-object-lists-its-grants-with-their-origin/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function __construct(
 		public readonly IUserSession $userSession,

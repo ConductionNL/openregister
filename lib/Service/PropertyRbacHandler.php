@@ -46,6 +46,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service;
 
 use OCA\OpenRegister\Kernel\Contracts\Core\PropertyAccessInterface;
+use OCA\OpenRegister\Db\Schema\PropertyAuthorization;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\AdministratorCheck;
 use OCA\OpenRegister\Service\Rbac\WriteOnlyValue;
@@ -197,12 +198,12 @@ class PropertyRbacHandler implements PropertyRbacHandlerInterface, PropertyAcces
 	 * @spec openspec/specs/row-field-level-security/spec.md#requirement-the-client-knows-which-fields-it-may-not-change
 	 */
 	public function readOnlyProperties(Schema $schema, array $object = []): array {
-		if ($schema->hasPropertyAuthorization() === false || $this->isAdmin() === true) {
+		if ((new PropertyAuthorization())->hasAny(properties: $schema->getProperties()) === false || $this->isAdmin() === true) {
 			return [];
 		}
 
 		$readOnly = [];
-		foreach (array_keys($schema->getPropertiesWithAuthorization()) as $name) {
+		foreach (array_keys((new PropertyAuthorization())->all(properties: $schema->getProperties())) as $name) {
 			$name = (string) $name;
 			$property = new SchemaProperty(schema: $schema, name: $name);
 			$request = new PropertyAccessRequest(object: $object);
@@ -250,7 +251,7 @@ class PropertyRbacHandler implements PropertyRbacHandlerInterface, PropertyAcces
 		// applied above). Explicit-reveal masking is not done here: the
 		// ExplicitRevealMasker applies it on the render routes, admins included.
 		// A schema with no property-level authorization is returned as-is.
-		if ($schema->hasPropertyAuthorization() === false) {
+		if ((new PropertyAuthorization())->hasAny(properties: $schema->getProperties()) === false) {
 			return $object;
 		}
 
@@ -260,7 +261,7 @@ class PropertyRbacHandler implements PropertyRbacHandlerInterface, PropertyAcces
 		}
 
 		// Returns associative array: propertyName => authorizationConfig.
-		foreach ($schema->getPropertiesWithAuthorization() as $propertyName => $authorization) {
+		foreach ((new PropertyAuthorization())->all(properties: $schema->getProperties()) as $propertyName => $authorization) {
 			// Only filter if the property exists in the object.
 			if (array_key_exists($propertyName, $object) === true) {
 				$read = new ProtectedPropertyRead(schema: $schema, property: $propertyName, authorization: $authorization, object: $object);
@@ -290,7 +291,7 @@ class PropertyRbacHandler implements PropertyRbacHandlerInterface, PropertyAcces
 		}
 
 		$revealed = 0;
-		foreach ($schema->getPropertiesWithAuthorization() as $propertyName => $authorization) {
+		foreach ((new PropertyAuthorization())->all(properties: $schema->getProperties()) as $propertyName => $authorization) {
 			if (array_key_exists($propertyName, $object) === true && $this->revealIsAudited(authorization: $authorization) === true) {
 				$revealed++;
 			}
@@ -583,12 +584,12 @@ class PropertyRbacHandler implements PropertyRbacHandlerInterface, PropertyAcces
 	 * @spec openspec/specs/row-field-level-security/spec.md#requirement-an-update-that-omits-a-property-the-caller-may-not-update-keeps-it
 	 */
 	public function collectOmittedProtectedProperties(ProtectedCarryForward $update): array {
-		if ($update->schema->hasPropertyAuthorization() === false || $this->isAdmin() === true) {
+		if ((new PropertyAuthorization())->hasAny(properties: $update->schema->getProperties()) === false || $this->isAdmin() === true) {
 			return [];
 		}
 
 		$omitted = [];
-		foreach (array_keys($update->schema->getPropertiesWithAuthorization()) as $propertyName) {
+		foreach (array_keys((new PropertyAuthorization())->all(properties: $update->schema->getProperties())) as $propertyName) {
 			$propertyName = (string) $propertyName;
 			if ($this->carriesForward(update: $update, property: $propertyName) === true) {
 				$omitted[] = $propertyName;
@@ -702,7 +703,7 @@ class PropertyRbacHandler implements PropertyRbacHandlerInterface, PropertyAcces
 		$unauthorizedProps = $this->stateHiddenWrites(write: $write);
 
 		// An admin, or a schema without property-level authorization, has no further restrictions.
-		if ($this->isAdmin() === true || $write->schema->hasPropertyAuthorization() === false) {
+		if ($this->isAdmin() === true || (new PropertyAuthorization())->hasAny(properties: $write->schema->getProperties()) === false) {
 			return $unauthorizedProps;
 		}
 
@@ -721,7 +722,7 @@ class PropertyRbacHandler implements PropertyRbacHandlerInterface, PropertyAcces
 	private function refusedWrites(PropertyWriteCheck $write): array {
 		$refused = [];
 		// Check each incoming property that has authorization rules; only submitted ones.
-		foreach (array_keys($write->schema->getPropertiesWithAuthorization()) as $name) {
+		foreach (array_keys((new PropertyAuthorization())->all(properties: $write->schema->getProperties())) as $name) {
 			if (array_key_exists($name, $write->incoming) === true
 				&& $this->refusesChange(write: $write, property: $name) === true
 			) {
@@ -843,6 +844,19 @@ class PropertyRbacHandler implements PropertyRbacHandlerInterface, PropertyAcces
 	}//end stateHiddenWrites()
 
 	/**
+	 * Every property of the schema that declares an authorization block, by name.
+	 *
+	 * @param Schema $schema The schema whose properties are read.
+	 *
+	 * @return array<string, array<string, mixed>> The authorization block per property name.
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/tasks.md
+	 */
+	public function propertyAuthorizations(Schema $schema): array {
+		return (new PropertyAuthorization())->all(properties: $schema->getProperties());
+	}//end propertyAuthorizations()
+
+	/**
 	 * A property's authorization block, by action; empty when none is defined,
 	 * in which case the property follows the object-level rules.
 	 *
@@ -852,7 +866,7 @@ class PropertyRbacHandler implements PropertyRbacHandlerInterface, PropertyAcces
 	 * @return array<string, mixed> Rules per action.
 	 */
 	private function actionRules(Schema $schema, string $property): array {
-		return $schema->getPropertyAuthorization($property) ?? [];
+		return (new PropertyAuthorization())->forProperty(properties: $schema->getProperties(), propertyName: $property) ?? [];
 	}//end actionRules()
 
 	/**

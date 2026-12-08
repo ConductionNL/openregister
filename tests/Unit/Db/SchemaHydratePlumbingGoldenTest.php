@@ -141,7 +141,7 @@ class SchemaHydratePlumbingGoldenTest extends TestCase {
 	public function testHydrateMarksOnlyTheFieldsItSets(): void {
 		$cases = [
 			'nothing to fold'     => [['title' => 'T'], ['title', 'required', 'hardValidation']],
-			'config not an array' => [['configuration' => 'text'], ['configuration', 'required', 'hardValidation']],
+			'config not an array' => [['configuration' => 'text'], ['required', 'hardValidation', 'configuration']],
 			'annotation'          => [['x-openregister-mcp' => ['tools' => []]], ['required', 'hardValidation', 'configuration']],
 			'marker'              => [['x-schema-org' => 'schema:Place'], ['required', 'hardValidation', 'configuration']],
 			'empty'               => [[], ['required', 'hardValidation']],
