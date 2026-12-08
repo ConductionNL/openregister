@@ -294,10 +294,14 @@ class McpServerController extends Controller {
 		}
 
 		if ($this->protocolService->validateSession(sessionId: $sessionId) === null) {
-			return (new JsonRpcError(
+			// Streamable HTTP: an unknown or expired session answers HTTP 404, so the
+			// client knows to start a new one with initialize (#4478).
+			$response = (new JsonRpcError(
 				code: self::ERR_SESSION_REQUIRED,
 				message: 'Invalid or expired session'
 			))->responseFor(id: $id);
+			$response->setStatus(Http::STATUS_NOT_FOUND);
+			return $response;
 		}
 
 		return null;

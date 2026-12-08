@@ -58,6 +58,7 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Capability\ToolReachLevels;
 use OCA\OpenRegister\Service\WriteCause;
 use Psr\Log\LoggerInterface;
+use stdClass;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
@@ -869,7 +870,7 @@ class SchemaDerivedToolProvider implements IMcpToolProvider {
 			'create' => $this->createInputSchema(tool: $tool),
 			'update' => $this->updateInputSchema(tool: $tool),
 			'delete' => self::ID_INPUT_SCHEMA,
-			default => ['type' => 'object', 'properties' => []],
+			default => ['type' => 'object', 'properties' => new stdClass()],
 		};
 	}//end buildInputSchema()
 
@@ -883,7 +884,9 @@ class SchemaDerivedToolProvider implements IMcpToolProvider {
 	private function searchInputSchema(DerivedToolDefinition $tool): array {
 		$filters = [
 			'type' => 'object',
-			'properties' => $this->filterProperties(properties: ($tool->schema->getProperties() ?? []), verbConfig: $tool->verbConfig),
+			'properties' => $this->propertyMap(
+				properties: $this->filterProperties(properties: ($tool->schema->getProperties() ?? []), verbConfig: $tool->verbConfig)
+			),
 			'additionalProperties' => false,
 		];
 
@@ -892,6 +895,24 @@ class SchemaDerivedToolProvider implements IMcpToolProvider {
 			'properties' => array_merge(['filters' => $filters], $this->pagingInputProperties()),
 		];
 	}//end searchInputSchema()
+
+	/**
+	 * A JSON Schema `properties` map that serialises as a JSON object even when empty.
+	 *
+	 * PHP's json_encode turns an empty array into `[]`, and strict MCP clients
+	 * reject a whole `tools/list` when any `properties` is an array (#4479).
+	 *
+	 * @param array<string, mixed> $properties The property map.
+	 *
+	 * @return array<string, mixed>|stdClass The map, or an empty object when it has no entries.
+	 */
+	private function propertyMap(array $properties): array|stdClass {
+		if ($properties === []) {
+			return new stdClass();
+		}
+
+		return $properties;
+	}//end propertyMap()
 
 	/**
 	 * The `page`, `pageSize` and `fields` input properties of the `search` verb.
@@ -923,7 +944,7 @@ class SchemaDerivedToolProvider implements IMcpToolProvider {
 	private function createInputSchema(DerivedToolDefinition $tool): array {
 		return [
 			'type' => 'object',
-			'properties' => $this->jsonSchemaSafeMap(properties: ($tool->schema->getProperties() ?? [])),
+			'properties' => $this->propertyMap(properties: $this->jsonSchemaSafeMap(properties: ($tool->schema->getProperties() ?? []))),
 			'required' => ($tool->schema->getRequired() ?? []),
 		];
 	}//end createInputSchema()
