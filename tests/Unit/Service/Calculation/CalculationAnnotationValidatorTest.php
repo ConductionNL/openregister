@@ -144,4 +144,21 @@ class CalculationAnnotationValidatorTest extends TestCase {
 		]);
 		$this->assertSame([], $errors);
 	}
+
+	/**
+	 * A calculation that uses length validates.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/calc-engine-length-operator/specs/computed-fields/spec.md#requirement-the-length-operator-counts-characters-or-items
+	 */
+	public function testLengthOpAccepted(): void {
+		$errors = $this->v->validate(schema: [
+			'x-openregister-calculations' => [
+				'long' => ['type' => 'boolean', 'expression' => ['gt' => [['length' => [['prop' => 'name']]], 100]]],
+			],
+			'properties' => ['name' => ['type' => 'string']],
+		]);
+		$this->assertSame(expected: [], actual: $errors);
+	}
 }
