@@ -31,7 +31,6 @@ use OCA\OpenRegister\Db\Schema\SchemaPropertyDocument;
 use JsonSerializable;
 use OCA\OpenRegister\Db\Schema\AnnotationVocabulary;
 use OCA\OpenRegister\Db\Schema\AuthorizationRulesValidator;
-use OCA\OpenRegister\Db\Schema\ConfigurationValidator;
 use OCA\OpenRegister\Db\Schema\DeclaredActions;
 use OCA\OpenRegister\Db\Schema\PropertyAuthorization;
 use OCA\OpenRegister\Db\Schema\PropertySourceConfigShape;
@@ -44,7 +43,6 @@ use OCA\OpenRegister\Db\Schema\ObjectSourceDeclaration;
 use OCA\OpenRegister\Db\Schema\PresentationAnnotations;
 use OCA\OpenRegister\Db\Schema\FacetBlockStamp;
 use OCA\OpenRegister\Db\Schema\PropertyFacetBlock;
-use OCA\OpenRegister\Exception\ObjectSourceQueryRefusedException;
 use OCP\IURLGenerator;
 use stdClass;
 use OCA\OpenRegister\Db\Schema\SchemaFieldTypes;
@@ -693,6 +691,16 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 */
 	public const WRITEONLY_PATHS_ANNOTATION = 'x-openregister-writeonly-paths';
 
+	/**
+	 * A configuration set directly: a refused one throws and the earlier one stays.
+	 */
+	public const CONFIGURATION_CHECK_STRICT = 'strict';
+
+	/**
+	 * A configuration hydrated from a schema document: a refused one becomes null.
+	 */
+	public const CONFIGURATION_CHECK_LENIENT = 'lenient';
+
 
 	/**
 	 * The annotation by which a schema opts its objects into archiving.
@@ -1265,27 +1273,22 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	}//end hydrateHardValidation()
 
 	/**
-	 * Set the configuration through its validation; invalid input becomes null.
+	 * Hold the configuration for the Core check, which nulls one it refuses.
 	 *
-	 * A refused object-source query is re-thrown instead: the whole save fails
-	 * and the stored configuration stays, rather than the schema silently
-	 * losing its object source.
+	 * {@see \OCA\OpenRegister\Db\Schema\ConfigurationCheck} validates it when the
+	 * schema is written. A refused key turns a hydrated configuration into null; a
+	 * refused object-source query is thrown instead and the configuration held
+	 * before this write stays, rather than the schema silently losing its object
+	 * source.
 	 *
 	 * @param mixed $value The configuration, or its JSON text.
 	 *
-	 * @throws ObjectSourceQueryRefusedException When the object source's query is not a single read.
-	 *
 	 * @return void
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/tasks.md
 	 */
 	private function hydrateConfiguration(mixed $value): void {
-		try {
-			$this->setConfiguration(configuration: self::decodedConfiguration(value: $value));
-		} catch (ObjectSourceQueryRefusedException $refusal) {
-			throw $refusal;
-		} catch (\Exception $exception) {
-			$this->configuration = null;
-			$this->markFieldUpdated(attribute: 'configuration');
-		}
+		$this->holdConfiguration(configuration: self::decodedConfiguration(value: $value), check: self::CONFIGURATION_CHECK_LENIENT);
 	}//end hydrateConfiguration()
 
 	/**
@@ -1802,65 +1805,89 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 *   placeholders; non-string values pass through verbatim. Only schemas
 	 *   declaring this template get a create-from-email button.
 	 *
-	 * @param array|string|null $configuration The configuration array/string to validate and set
+	 * The setter only stores. The values above are checked by the Core
+	 * {@see \OCA\OpenRegister\Db\Schema\ConfigurationCheck} when SchemaMapper
+	 * writes the schema: a refused value then fails that write, and the
+	 * configuration set before this call stays.
 	 *
-	 * @throws \InvalidArgumentException If configuration contains invalid values
+	 * @param array|string|null $configuration The configuration array or JSON text to set
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/tasks.md
 	 */
 	public function setConfiguration($configuration): void {
-		$validated = null;
-		if ($configuration !== null) {
-			$validated = $this->validatedConfiguration(configuration: $configuration);
-		}
-
-		$this->configuration = $validated;
-		$this->markFieldUpdated(attribute: 'configuration');
+		$this->holdConfiguration(configuration: $configuration, check: self::CONFIGURATION_CHECK_STRICT);
 	}//end setConfiguration()
 
 	/**
-	 * Parse and validate a configuration input; null when it does not parse or nothing in it is kept.
+	 * Store a configuration input as given and mark it for the Core check.
 	 *
-	 * A validator that throws leaves the stored configuration as it was: the caller assigns only after this returns.
+	 * The configuration that was checked before the first unchecked write is
+	 * kept, so a check that refuses can put it back.
 	 *
-	 * @param mixed $configuration The configuration array or JSON string.
+	 * @param mixed  $configuration The configuration array or JSON text, or null.
+	 * @param string $check         How a refusal is answered: CONFIGURATION_CHECK_STRICT or _LENIENT.
 	 *
-	 * @throws \InvalidArgumentException If a key that must fail the whole save is invalid
+	 * @return void
 	 *
-	 * @return array|null The validated configuration.
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/tasks.md
 	 */
-	private function validatedConfiguration(mixed $configuration): ?array {
-		$parsed = $this->parseConfigurationInput(configuration: $configuration);
-		if ($parsed === null) {
-			return null;
+	private function holdConfiguration(mixed $configuration, string $check): void {
+		if ($this->configurationCheck === null) {
+			$this->configurationBeforeCheck = $this->getConfiguration();
 		}
 
-		$validated = $this->validatedArray(configuration: $parsed);
-		if (empty($validated) === true) {
-			return null;
+		$parsed = null;
+		if ($configuration !== null) {
+			$parsed = $this->parseConfigurationInput(configuration: $configuration);
 		}
 
-		return $validated;
-	}//end validatedConfiguration()
+		if ($parsed === []) {
+			$parsed = null;
+		}
+
+		$this->configuration      = $parsed;
+		$this->configurationCheck = $check;
+		$this->markFieldUpdated(attribute: 'configuration');
+	}//end holdConfiguration()
 
 	/**
-	 * Validate a parsed configuration, recording the keys it drops.
+	 * The configuration write the Core check has not settled yet, or null when there is none.
 	 *
-	 * @param array $configuration The parsed configuration.
+	 * @return array{check: string, configuration: array|null, before: array|null}|null
 	 *
-	 * @throws \InvalidArgumentException If a key that must fail the whole save is invalid
-	 *
-	 * @return array The keys that passed.
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/tasks.md
 	 */
-	private function validatedArray(array $configuration): array {
-		$validator = new ConfigurationValidator(properties: $this->properties);
-		try {
-			return $validator->validate(configuration: $configuration);
-		} finally {
-			// Recorded even when the save fails, as they were when this ran inline.
-			array_push($this->droppedKeys, ...$validator->droppedKeys());
+	public function uncheckedConfiguration(): ?array {
+		if ($this->configurationCheck === null) {
+			return null;
 		}
-	}//end validatedArray()
+
+		return [
+			'check'         => $this->configurationCheck,
+			'configuration' => $this->getConfiguration(),
+			'before'        => $this->configurationBeforeCheck,
+		];
+	}//end uncheckedConfiguration()
+
+	/**
+	 * Store the configuration the Core check settled on, with the keys it dropped.
+	 *
+	 * @param array|null         $configuration The checked configuration, or what was there before a refusal.
+	 * @param array<int, string> $droppedKeys   The annotation keys the check dropped.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/tasks.md
+	 */
+	public function acceptCheckedConfiguration(?array $configuration, array $droppedKeys): void {
+		$this->configuration            = $configuration;
+		$this->configurationCheck       = null;
+		$this->configurationBeforeCheck = null;
+		array_push($this->droppedKeys, ...$droppedKeys);
+		$this->markFieldUpdated(attribute: 'configuration');
+	}//end acceptCheckedConfiguration()
 
 	/**
 	 * Parse configuration input into an array
@@ -2001,14 +2028,28 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 
 	/**
 	 * Dropped `x-openregister-*` annotation keys collected during the most
-	 * recent `ConfigurationValidator::validate()` pass (R07). SchemaMapper reads
-	 * this after `setConfiguration()` and emits a logger->warning()
+	 * recent Core configuration check (R07). SchemaMapper reads
+	 * this after that check and emits a logger->warning()
 	 * for each entry so operators see a signal without us having to
 	 * inject a logger into the entity itself.
 	 *
 	 * @var array<int, string>
 	 */
 	private array $droppedKeys = [];
+
+	/**
+	 * How the configuration written since the last Core check is checked; null when there is nothing to check.
+	 *
+	 * @var string|null
+	 */
+	private ?string $configurationCheck = null;
+
+	/**
+	 * The checked configuration before the first unchecked write, restored when the check refuses.
+	 *
+	 * @var array|null
+	 */
+	private ?array $configurationBeforeCheck = null;
 
 	/**
 	 * Return + reset the list of dropped annotation keys.

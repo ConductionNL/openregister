@@ -44,6 +44,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
+use OCA\OpenRegister\Tests\Support\CheckedSchema;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\Schema\LinkedTypesRule;
@@ -87,6 +88,7 @@ class SchemaLinkedTypesTest extends TestCase {
 		$legacy = ['files', 'mail', 'contacts', 'notes', 'todos', 'calendar', 'talk', 'deck'];
 
 		$this->schema->setConfiguration(['linkedTypes' => $legacy]);
+		CheckedSchema::settled($this->schema);
 
 		$config = $this->schema->getConfiguration();
 		$this->assertIsArray($config);
@@ -100,6 +102,7 @@ class SchemaLinkedTypesTest extends TestCase {
 	 */
 	public function testSingleLegacyLinkedTypeAccepted(): void {
 		$this->schema->setConfiguration(['linkedTypes' => ['files']]);
+		CheckedSchema::settled($this->schema);
 
 		$config = $this->schema->getConfiguration();
 		$this->assertSame(['files'], $config['linkedTypes']);
@@ -184,6 +187,7 @@ class SchemaLinkedTypesTest extends TestCase {
 				'objectNameField' => 'name',
 			]
 		);
+		CheckedSchema::settled($this->schema);
 
 		$config = $this->schema->getConfiguration();
 		$this->assertIsArray($config);
@@ -206,6 +210,7 @@ class SchemaLinkedTypesTest extends TestCase {
 				'objectNameField' => 'name',
 			]
 		);
+		CheckedSchema::settled($this->schema);
 
 		$config = $this->schema->getConfiguration();
 		$this->assertSame(['calendar', 'deck'], $config['linkedTypes']);
@@ -254,6 +259,7 @@ class SchemaLinkedTypesTest extends TestCase {
 	 */
 	public function testNullLinkedTypesIsAccepted(): void {
 		$this->schema->setConfiguration(['linkedTypes' => null]);
+		CheckedSchema::settled($this->schema);
 
 		$config = $this->schema->getConfiguration();
 		// Either the linkedTypes key is dropped, or it round-trips as null.
@@ -272,6 +278,7 @@ class SchemaLinkedTypesTest extends TestCase {
 	 */
 	public function testEmptyLinkedTypesArrayAccepted(): void {
 		$this->schema->setConfiguration(['linkedTypes' => []]);
+		CheckedSchema::settled($this->schema);
 
 		$config = $this->schema->getConfiguration();
 		$this->assertIsArray($config);
