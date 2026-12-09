@@ -51,3 +51,4 @@
 - 2026-12-09T00:50:12Z RUN START cov-unit-4 phpunit integriq (same lane holder, lease renewed): continue reachable tail (SynchronizationService, EndpointService, SamlServiceProviderAdapter, TeamsThreadReader, small services) at development 00170cd [skip ci]
 - 2026-12-09T01:01:05Z START phpunit-integriq-h branch app-lane/cov-unit-4/phpunit-integriq-h (measured 99.42% 86427/86930, 13550 tests OK at 00170cd) [skip ci]
 - 2026-12-09T01:12:35Z MERGED integriq#4610 (wave h1-h5: ~40 classes, 95 new tests, baseline 98.92 -> 99.08); verified locally on development 00170cd + branch: 13645 tests OK, pcov 99.58% (86569/86930) [skip ci]
+- 2026-12-09T01:12:58Z RELEASED cov-phpunit-integriq at 99.58% (left lines judged unit-unreachable, see #4610). LEASED cov-phpunit-pipelinq (free since cov-unit-2 released it 7 Dec at 98.27%) [skip ci]
