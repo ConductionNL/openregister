@@ -82,6 +82,7 @@ OC.L10N.register(
     "A change waits for approval" : "Eng Ännerung waart op Genehmegung",
     "A changed retention policy only applies to objects that are created, updated or opened after the change. Existing objects keep their previous retention schedule until they are modified." : "Eng geännert Opbewahrungsrichtlinn gëlt nëmme fir Objeten, déi no der Ännerung erstallt, aktualiséiert oder opgemaach ginn. Bestoend Objete behalen hire fréiere Opbewahrungsplang, bis se geännert ginn.",
     "A column to join has no name." : "Eng Kolonn fir ze verbannen huet keen Numm.",
+    "A comment is required to reject or return the task." : "Fir d'Aufgab ofzeleenen oder zréckzeginn ass e Kommentar néideg.",
     "A compact, source-defined code identifying this concept within its scheme (e.g. a TOOI \"c_...\" identifier), distinct from the durable uri. Used by the resolution API's (scheme, notation) lookup." : "E kompakte, vun der Quell definéierte Code, deen dëse Begrëff a sengem Schema identifizéiert (z. B. en TOOI-Identifikator wéi \"c_...\"), getrennt vum dauerhafte uri. Gëtt vun der Sich (Schema, Notatioun) vun der Opléisungs-API benotzt.",
     "A date every year" : "En Datum all Joer",
     "A deactivation request is pending." : "Eng Ufro fir d'Desaktivéierung waart op Behandlung.",

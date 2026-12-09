@@ -1006,6 +1006,30 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	}//end hasEncryptedProperties()
 
 	/**
+	 * The names of the properties declared personal data (`x-openregister-personal: true`).
+	 *
+	 * An export asked to leave personal data out drops these columns and keys
+	 * (dossiq#5323).
+	 *
+	 * @return array<int, string> The personal property names, in schema order.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-export-must-support-filtering-and-column-selection
+	 */
+	public function getPersonalProperties(): array {
+		$result = [];
+
+		foreach (($this->properties ?? []) as $propertyName => $propertyConfig) {
+			if (is_array($propertyConfig) === true
+				&& ($propertyConfig['x-openregister-personal'] ?? null) === true
+			) {
+				$result[] = (string)$propertyName;
+			}
+		}
+
+		return $result;
+	}//end getPersonalProperties()
+
+	/**
 	 * Get the names of all properties declared encrypted (`x-openregister-encrypted: true`).
 	 *
 	 * @return array<int, string> List of encrypted property names

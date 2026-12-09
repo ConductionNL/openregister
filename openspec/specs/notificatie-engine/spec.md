@@ -19,7 +19,7 @@ This spec is an extension of existing infrastructure, not a greenfield build:
 - **Webhook delivery (implemented)**: `WebhookService` with `CloudEventFormatter`, `WebhookDeliveryJob`, and `WebhookRetryJob` already provides the complete webhook delivery pipeline. Notification rules that target the `webhook` channel delegate to this existing infrastructure.
 - **Payload transformation (implemented)**: `MappingService::executeMapping()` with Twig templates already enables format-agnostic payload transformation. VNG Notificaties format is achieved through Mapping configuration, not hardcoded logic.
 - **Multi-tenancy (implemented)**: Webhook entities already support organisation scoping via the `organisation` field and `MultiTenancyTrait`. Notification rules inherit this isolation.
-- **What this spec adds**: NotificationRule entity, NotificationPreference entity, NotificationHistory entity, digest/batching mechanism, user opt-in/opt-out, rate limiting, threshold/deadline/workflow triggers, and read/unread tracking.
+- **What this spec adds**: notification rules declared in the schema annotation `x-openregister-notifications` (no rule entity or table), override-only user preferences in Nextcloud user config (no preference table), NotificationHistory, digest/batching mechanism, user opt-in/opt-out, rate limiting, threshold/deadline/workflow triggers, and read/unread tracking.
 
 ## Requirements
 
@@ -64,49 +64,45 @@ All notification delivery to Nextcloud users MUST go through Nextcloud's native 
 - THEN it MUST raise `UnknownNotificationException` so the manager passes the notification on to `Notifier` untouched
 
 ### Requirement: The system MUST support configurable notification rules per schema
-Administrators MUST be able to define notification rules that specify which events on which schemas trigger notifications, to which recipients, via which channels, using which message template.
+Administrators MUST be able to define notification rules that specify which events on which schemas trigger notifications, to which recipients, via which channels, using which message template. A rule is an entry in the schema's `x-openregister-notifications` annotation, keyed by its notification key (see "Notification rules MUST be sourced ONLY from the schema annotation"); there is no rule entity, rule table or rule CRUD API. Rules are created, changed, disabled and removed by saving the schema (schema editor, schema API or configuration import), and the save validates the annotation (`NotificationAnnotationCheck`).
 
-#### Scenario: Create a notification rule for object creation
-- GIVEN schema `meldingen` (ID 12) in register `zaken` (ID 5)
-- WHEN the admin creates a notification rule via the API:
-  - `event`: `object.created`
-  - `schema`: `12`
-  - `register`: `5`
-  - `channels`: `["in-app", "webhook"]`
-  - `recipients`: `{"groups": ["kcc-team"], "users": ["supervisor-1"]}`
-  - `template`: `Nieuwe melding: {{object.title}} aangemaakt door {{user.displayName}}`
-- THEN the rule MUST be persisted in the `oc_openregister_notification_rules` table
+#### Scenario: Declare a notification rule for object creation
+- GIVEN schema `meldingen` in register `zaken`
+- WHEN the admin saves the schema with an `x-openregister-notifications` entry:
+  - key: `newMelding`
+  - `trigger`: `{"type": "created"}`
+  - `channels`: `["nc-notification", "webhook"]`
+  - `recipients`: `[{"kind": "groups", "groups": ["kcc-team"]}, {"kind": "users", "users": ["supervisor-1"]}]`
+  - `message`: `{"nl": "Nieuwe melding: {{title}}", "en": "New report: {{title}}"}`
+- THEN the rule MUST be stored as part of the schema's configuration, not in a separate table
 - AND creating a new melding object MUST trigger notifications on all specified channels to all resolved recipients
 
 #### Scenario: Configure notification on field value change with condition
 - GIVEN schema `vergunningen` with property `status`
-- WHEN the admin creates a rule:
-  - `event`: `object.updated`
-  - `condition`: `{"field": "status", "operator": "changed"}`
-  - `channels`: `["in-app"]`
-  - `recipients`: `{"dynamic": "object.assignedTo"}`
-- THEN updating a vergunning's status from `nieuw` to `in_behandeling` MUST trigger an in-app notification to the user referenced in `object.assignedTo`
+- WHEN the admin declares a rule:
+  - `trigger`: `{"type": "updated", "only_if_changed": ["status"]}`
+  - `channels`: `["nc-notification"]`
+  - `recipients`: `[{"kind": "field", "field": "assignedTo"}]`
+- THEN updating a vergunning's status from `nieuw` to `in_behandeling` MUST trigger an in-app notification to the user referenced in `assignedTo`
 - AND updating a vergunning's `description` without changing `status` MUST NOT trigger this rule
 
 #### Scenario: Notification rule with multiple conditions (AND logic)
-- GIVEN a notification rule with conditions:
-  - `{"field": "status", "operator": "equals", "value": "afgehandeld"}`
-  - `{"field": "priority", "operator": "equals", "value": "hoog"}`
+- GIVEN a notification rule whose `filter` requires `status` equals `afgehandeld` and `priority` equals `hoog`
 - WHEN an object is updated to `status=afgehandeld` and `priority=hoog`
 - THEN the notification MUST fire
 - AND if only `status=afgehandeld` but `priority=laag`, the notification MUST NOT fire
 
 #### Scenario: Disable and re-enable a notification rule
-- GIVEN an active notification rule with ID 7
-- WHEN the admin sets `enabled` = `false` on rule 7
-- THEN no notifications MUST be sent for events matching rule 7
-- AND when the admin sets `enabled` = `true` again, notifications MUST resume
+- GIVEN the schema declares rule `newMelding` with `enabled: true`
+- WHEN the admin saves the schema with `enabled: false` on `newMelding`
+- THEN no notifications MUST be sent for events matching `newMelding`
+- AND when the admin saves `enabled: true` again, notifications MUST resume
 
-#### Scenario: Delete a notification rule
-- GIVEN notification rule ID 7 exists
-- WHEN the admin deletes rule 7
-- THEN the rule MUST be removed from the database
-- AND pending notifications for rule 7 that have not yet been delivered MUST be cancelled
+#### Scenario: Remove a notification rule
+- GIVEN the schema declares rule `newMelding`
+- WHEN the admin saves the schema without the `newMelding` entry
+- THEN the next matching event MUST NOT dispatch `newMelding`, because dispatch reads the rules from the schema as it is now
+- AND user overrides stored for `(meldingen, newMelding)` MUST simply stop applying (no cleanup step is required)
 
 ### Requirement: The system MUST support multiple notification channels
 Notifications MUST be deliverable via Nextcloud in-app notifications, push notifications (via notify_push), email (via n8n workflow), and outbound webhooks. Each channel MUST be independently configurable per rule. Outbound webhook delivery MUST enforce an SSRF guard that rejects loopback, RFC-1918, link-local, and equivalent IPv6 private targets by default, UNLESS the target `Webhook` entity has its per-hook `allowPrivateTargets` flag set to `true` by an admin, in which case the IP-range checks MUST be bypassed for that hook at delivery AND redirect time while the http/https scheme restriction remains enforced.
@@ -556,11 +552,11 @@ The system MUST enforce rate limits on notification delivery per recipient, per 
 - AND a warning MUST be logged: `Rate limit reached for user jan (100/hour)`
 
 #### Scenario: Per-rule rate limit
-- GIVEN notification rule 7 has a rate limit of 500 notifications per hour
-- AND 500 notifications have already been sent for rule 7 in the current hour
-- WHEN the 501st event triggers rule 7
+- GIVEN notification rule `newMelding` has a rate limit of 500 notifications per hour
+- AND 500 notifications have already been sent for rule `newMelding` in the current hour
+- WHEN the 501st event triggers rule `newMelding`
 - THEN it MUST be queued for the next delivery window
-- AND the admin MUST be notified that rule 7 is being rate-limited
+- AND the admin MUST be notified that rule `newMelding` is being rate-limited
 
 #### Scenario: Global notification rate limit
 - GIVEN a global rate limit of 10,000 notifications per hour
@@ -2241,7 +2237,7 @@ SHALL render "Object "{title}" deleted".
 - **Partially implemented -- webhook retry**: `WebhookRetryJob` (`lib/BackgroundJob/WebhookRetryJob.php`) and `WebhookDeliveryJob` (`lib/BackgroundJob/WebhookDeliveryJob.php`) handle async delivery and retry with configurable policies (exponential, linear, fixed backoff).
 - **Partially implemented -- CloudEvent formatting**: `CloudEventFormatter` (`lib/Service/Webhook/CloudEventFormatter.php`) formats webhook payloads as CloudEvents v1.0 with `specversion`, `type`, `source`, `id`, `time`, and `data` fields.
 - **Partially implemented -- payload mapping**: `WebhookService` supports Mapping entity references for Twig-based payload transformation, enabling VNG Notificaties format without hardcoded logic (via `MappingService::executeMapping()`).
-- **Not implemented -- configurable notification rules per schema**: No `NotificationRule` entity or `oc_openregister_notification_rules` table exists. No admin UI or API for defining rules with event/condition/channel/recipient configuration.
+- **Implemented -- configurable notification rules per schema**: rules live in the schema annotation `x-openregister-notifications` (read from `Schema::getConfiguration()` at dispatch), validated on schema save by `NotificationAnnotationCheck` and wired by `NotificationsAnnotationInstaller`. By design there is no `NotificationRule` entity, `oc_openregister_notification_rules` table or rule CRUD API.
 - **Not implemented -- template-based message formatting for notifications**: No template renderer for notification messages with `{{object.property}}` substitution exists (though Twig is available via MappingService for webhooks).
 - **Not implemented -- notification batching and throttling**: No digest/batching mechanism exists for high-frequency events.
 - **Not implemented -- user notification preferences**: No per-user opt-out or channel preference management exists.
@@ -2274,8 +2270,6 @@ SHALL render "Object "{title}" deleted".
 - **Well-grounded in existing code**: Requirements reference concrete existing classes (NotificationService, Notifier, WebhookService, CloudEventFormatter, WebhookEventListener, MappingService) and Nextcloud APIs (IManager, INotifier, INotification, IL10N, IFactory).
 - **Clear extension path**: New features (notification rules, templates, preferences, batching) build on top of existing infrastructure rather than replacing it.
 - **Open questions**:
-  - Should the NotificationRule entity be a new database table or extend the existing Webhook entity with additional fields?
-  - Should notification preferences be stored in Nextcloud's user config (`IConfig::setUserValue`) or a dedicated OpenRegister table?
   - What is the maximum digest window before notifications are considered lost (proposed: 1 hour)?
   - Should notification history share the `WebhookLog` table or have its own `oc_openregister_notification_history` table?
 

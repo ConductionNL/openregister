@@ -82,6 +82,7 @@ OC.L10N.register(
     "A change waits for approval" : "Izmaiņa gaida apstiprinājumu",
     "A changed retention policy only applies to objects that are created, updated or opened after the change. Existing objects keep their previous retention schedule until they are modified." : "Mainīta glabāšanas politika attiecas tikai uz objektiem, kas pēc izmaiņām tiek izveidoti, atjaunināti vai atvērti. Esošie objekti saglabā iepriekšējo glabāšanas grafiku, līdz tos maina.",
     "A column to join has no name." : "Apvienojamai kolonnai nav nosaukuma.",
+    "A comment is required to reject or return the task." : "Lai noraidītu vai atgrieztu uzdevumu, ir nepieciešams komentārs.",
     "A compact, source-defined code identifying this concept within its scheme (e.g. a TOOI \"c_...\" identifier), distinct from the durable uri. Used by the resolution API's (scheme, notation) lookup." : "Avota definēts kompakts kods, kas identificē šo jēdzienu savas shēmas ietvaros (piem., TOOI identifikators „c_...”), atšķirīgs no pastāvīgā uri. To izmanto izšķiršanas API meklēšana (shēma, apzīmējums).",
     "A date every year" : "Datums katru gadu",
     "A deactivation request is pending." : "Deaktivizācijas pieprasījums gaida apstrādi.",

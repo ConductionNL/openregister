@@ -82,6 +82,7 @@ OC.L10N.register(
     "A change waits for approval" : "Змяненне чакае зацвярджэння",
     "A changed retention policy only applies to objects that are created, updated or opened after the change. Existing objects keep their previous retention schedule until they are modified." : "Змененая палітыка захоўвання прымяняецца толькі да аб'ектаў, якія ствараюцца, абнаўляюцца або адкрываюцца пасля змены. Існуючыя аб'екты захоўваюць ранейшы графік захоўвання, пакуль іх не зменяць.",
     "A column to join has no name." : "Слупок для аб'яднання не мае назвы.",
+    "A comment is required to reject or return the task." : "Каб адхіліць або вярнуць задачу, патрэбны каментарый.",
     "A compact, source-defined code identifying this concept within its scheme (e.g. a TOOI \"c_...\" identifier), distinct from the durable uri. Used by the resolution API's (scheme, notation) lookup." : "Кароткі код, вызначаны крыніцай, які пазначае гэта паняцце ў межах яго схемы (напрыклад, ідэнтыфікатар TOOI «c_...»), які адрозніваецца ад пастаяннага uri. Выкарыстоўваецца пошукам (схема, натацыя) у API вырашэння.",
     "A date every year" : "Дата кожны год",
     "A deactivation request is pending." : "Запыт на дэактывацыю чакае разгляду.",

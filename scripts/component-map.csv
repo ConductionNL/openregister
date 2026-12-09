@@ -117,6 +117,7 @@ BackgroundJob/InstanceSetRunner.php,97,BackgroundJob,Configuration,Configuration
 BackgroundJob/LogCleanUpTask.php,175,BackgroundJob,Service,Service/BackgroundJob/LogCleanUpTask.php,0,,Compliance
 BackgroundJob/NameCacheWarmupJob.php,61,BackgroundJob,Configuration,Configuration/BackgroundJob/NameCacheWarmupJob.php,0,,Configuration
 BackgroundJob/OAuth2TokenRefreshJob.php,82,BackgroundJob,Integrations,Integrations/BackgroundJob/OAuth2TokenRefreshJob.php,0,,Integrations
+BackgroundJob/VaultBacklogMigrationJob.php,20,BackgroundJob,Integrations,Integrations/BackgroundJob/VaultBacklogMigrationJob.php,0,,Integrations
 BackgroundJob/ObjectCleanupJob.php,62,BackgroundJob,Service,Service/BackgroundJob/ObjectCleanupJob.php,0,,Core
 BackgroundJob/ObjectTextExtractionJob.php,16,BackgroundJob,Flows,Flows/BackgroundJob/ObjectTextExtractionJob.php,0,,Processes
 BackgroundJob/OneUseJobKeySweepJob.php,23,BackgroundJob,Configuration,Configuration/BackgroundJob/OneUseJobKeySweepJob.php,0,,Configuration
@@ -430,6 +431,7 @@ Controller/Support/AuditTrailReaders.php,12,Controller,Compliance,Compliance/Con
 Controller/Support/BulkControllerServices.php,10,Controller,Access,Access/Controller/Support/BulkControllerServices.php,0,,Core
 Controller/Support/BulkJobsControllerServices.php,10,Controller,Flows,Flows/Controller/Support/BulkJobsControllerServices.php,0,,Processes
 Controller/Support/BulkJobsDomain.php,16,Controller,Flows,Flows/Controller/Support/BulkJobsDomain.php,0,,Processes
+Controller/Support/BulkJobsPlatform.php,15,Controller,Flows,Flows/Controller/Support/BulkJobsPlatform.php,0,,Processes
 Controller/Support/BulkPlatform.php,14,Controller,Access,Access/Controller/Support/BulkPlatform.php,0,,Core
 Controller/Support/BulkStore.php,16,Controller,Access,Access/Controller/Support/BulkStore.php,0,,Core
 Controller/Support/CalculationsControllerServices.php,16,Controller,Flows,Flows/Controller/Support/CalculationsControllerServices.php,0,,Processes
@@ -1111,6 +1113,7 @@ Exception/EncryptedFieldSortException.php,,Exception,,,,,Core
 Exception/ExplicitRevealQueryException.php,6,Exception,Exception,Exception/ExplicitRevealQueryException.php,0,,Kernel
 Exception/ExportTooLargeException.php,25,Exception,Exception,Exception/ExportTooLargeException.php,0,,Kernel
 Exception/FieldDecryptionException.php,13,Exception,Exception,Exception/FieldDecryptionException.php,0,,Core
+Exception/FileActionRefusedException.php,40,Exception,Exception,Exception/FileActionRefusedException.php,0,,Files
 Exception/FlowRunExpired.php,6,Exception,Exception,Exception/FlowRunExpired.php,0,,Processes
 Exception/FlowRunRefused.php,17,Exception,Exception,Exception/FlowRunRefused.php,0,,Kernel
 Exception/FlowSignalRefused.php,26,Exception,Exception,Exception/FlowSignalRefused.php,23,,Processes
@@ -1463,6 +1466,7 @@ Listener/ReadStateInvalidationListener.php,42,Listener,Work,Work/Listener/ReadSt
 Listener/ReadStatePruneListener.php,34,Listener,Flows,Flows/Listener/ReadStatePruneListener.php,0,,Processes
 Listener/ReferencedCalculationListener.php,26,Listener,Flows,Flows/Listener/ReferencedCalculationListener.php,0,,Processes
 Listener/RegisterFlowWriteThroughListener.php,149,Listener,Platform,Platform/Listener/RegisterFlowWriteThroughListener.php,0,,Platform
+Listener/RegisterFilesShareListener.php,111,Listener,Service,Service/Listener/RegisterFilesShareListener.php,0,,Core
 Listener/Registrar/AccessListenerRegistrar.php,12,Listener,Access,Access/Listener/Registrar/AccessListenerRegistrar.php,0,,Processes
 Listener/Registrar/ConfigurationListenerRegistrar.php,12,Listener,Configuration,Configuration/Listener/Registrar/ConfigurationListenerRegistrar.php,0,,Configuration
 Listener/Registrar/FlowsListenerRegistrar.php,121,Listener,Flows,Flows/Listener/Registrar/FlowsListenerRegistrar.php,0,,Processes
@@ -1974,7 +1978,7 @@ Service/ApiVersion/ApiVersion.php,190,Service,Service,Service/ApiVersion/ApiVers
 Service/ApiVersion/ApiVersionCatalogue.php,147,Service,Service,Service/ApiVersion/ApiVersionCatalogue.php,0,197,Core
 Service/ApiVersion/ApiVersionNegotiation.php,23,Service,Service,Service/ApiVersion/ApiVersionNegotiation.php,0,,Core
 Service/ApiVersion/ApiVersionNegotiator.php,75,Service,Service,Service/ApiVersion/ApiVersionNegotiator.php,0,320,Core
-Service/AppPrincipalContext.php,137,Service,Service,Service/AppPrincipalContext.php,0,,Core
+Service/AppPrincipalContext.php,137,Service,Service,Service/AppPrincipalContext.php,0,,Kernel
 Service/AppRegisterImportRunner.php,134,Service,Configuration,Configuration/Service/AppRegisterImportRunner.php,0,,Configuration
 Service/ApplicationService.php,91,Service,Configuration,Configuration/Service/ApplicationService.php,0,,Configuration
 Service/ApprovalChainAnnotationInstaller.php,128,Service,Flows,Flows/Service/ApprovalChainAnnotationInstaller.php,9,,Processes
@@ -2256,6 +2260,7 @@ Service/Credential/CredentialUpstreamException.php,6,Service,Integrations,Integr
 Service/Credential/DoriathApplicationRegistrar.php,111,Service,Platform,Platform/Service/Credential/DoriathApplicationRegistrar.php,2,,Integrations
 Service/Credential/DoriathCredentialStore.php,156,Service,Integrations,Integrations/Service/Credential/DoriathCredentialStore.php,0,,Integrations
 Service/Credential/NextcloudVaultCredentialStore.php,47,Service,Integrations,Integrations/Service/Credential/NextcloudVaultCredentialStore.php,0,,Integrations
+Service/Credential/VaultBacklogMigrator.php,110,Service,Integrations,Integrations/Service/Credential/VaultBacklogMigrator.php,0,,Integrations
 Service/Credential/OAuth2AccountIdentity.php,68,Service,Integrations,Integrations/Service/Credential/OAuth2AccountIdentity.php,0,,Integrations
 Service/Credential/OAuth2ClientNotConfiguredException.php,5,Service,Integrations,Integrations/Service/Credential/OAuth2ClientNotConfiguredException.php,0,,Integrations
 Service/Credential/OAuth2ClientResolver.php,49,Service,Integrations,Integrations/Service/Credential/OAuth2ClientResolver.php,0,,Integrations
@@ -2791,6 +2796,8 @@ Service/Import/MatchLookupFailedException.php,6,Service,Configuration,Configurat
 Service/Import/MatchResolver.php,116,Service,Configuration,Configuration/Service/Import/MatchResolver.php,0,241,Core
 Service/Import/MatchQuery.php,,Service,,,,,Core
 Service/Import/SchemaMappingCheck.php,49,Service,Configuration,Configuration/Service/Import/SchemaMappingCheck.php,0,,Configuration
+Service/Import/ImportProvenanceLedger.php,60,Service,Configuration,Configuration/Service/Import/ImportProvenanceLedger.php,0,,Configuration
+Service/Import/Provenance.php,55,Service,Configuration,Configuration/Service/Import/Provenance.php,0,,Configuration
 Service/Import/SourceRowReader.php,138,Service,Configuration,Configuration/Service/Import/SourceRowReader.php,0,,Configuration
 Service/ImportService.php,1197,Service,Configuration,Configuration/Service/ImportService.php,0,,Configuration
 Service/Integration/PromotionIntegrationRows.php,,Service,,,,,Integrations

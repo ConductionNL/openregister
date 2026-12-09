@@ -82,6 +82,7 @@ OC.L10N.register(
     "A change waits for approval" : "Zmena čaká na schválenie",
     "A changed retention policy only applies to objects that are created, updated or opened after the change. Existing objects keep their previous retention schedule until they are modified." : "Zmenené zásady uchovávania platia len pre objekty, ktoré sa po zmene vytvoria, aktualizujú alebo otvoria. Existujúce objekty si ponechajú doterajší plán uchovávania, kým nie sú upravené.",
     "A column to join has no name." : "Stĺpec na spojenie nemá názov.",
+    "A comment is required to reject or return the task." : "Na zamietnutie alebo vrátenie úlohy je potrebný komentár.",
     "A compact, source-defined code identifying this concept within its scheme (e.g. a TOOI \"c_...\" identifier), distinct from the durable uri. Used by the resolution API's (scheme, notation) lookup." : "Stručný kód definovaný zdrojom, ktorý označuje tento pojem v rámci jeho schémy (napr. identifikátor TOOI „c_...“), odlišný od trvalého uri. Používa ho vyhľadávanie (schéma, notácia) v rozhraní API na rozlíšenie.",
     "A date every year" : "Dátum každý rok",
     "A deactivation request is pending." : "Žiadosť o deaktiváciu čaká na vybavenie.",

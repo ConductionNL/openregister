@@ -82,6 +82,7 @@ OC.L10N.register(
     "A change waits for approval" : "Tá athrú ag fanacht le faomhadh",
     "A changed retention policy only applies to objects that are created, updated or opened after the change. Existing objects keep their previous retention schedule until they are modified." : "Ní bhaineann polasaí coinneála athraithe ach le réada a chruthaítear, a nuashonraítear nó a osclaítear tar éis an athraithe. Coinníonn réada atá ann cheana a sceideal coinneála roimhe sin go dtí go n-athraítear iad.",
     "A column to join has no name." : "Níl ainm ar cholún le cumasc.",
+    "A comment is required to reject or return the task." : "Tá trácht riachtanach chun an tasc a dhiúltú nó a sheoladh ar ais.",
     "A compact, source-defined code identifying this concept within its scheme (e.g. a TOOI \"c_...\" identifier), distinct from the durable uri. Used by the resolution API's (scheme, notation) lookup." : "Cód cuimsithe, sainmhínithe ag an bhfoinse, a shainaithníonn an coincheap seo laistigh dá scéimre (m.sh. aitheantóir TOOI \"c_...\"), scartha ón uri buan. Úsáidtear é san fhéachaint (scéimre, nodaireacht) de chuid API na réitigh.",
     "A date every year" : "Dáta gach bliain",
     "A deactivation request is pending." : "Tá iarratas díghníomhachtaithe ar feitheamh.",

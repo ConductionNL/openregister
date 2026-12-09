@@ -82,6 +82,7 @@ OC.L10N.register(
     "A change waits for approval" : "O modificare așteaptă aprobarea",
     "A changed retention policy only applies to objects that are created, updated or opened after the change. Existing objects keep their previous retention schedule until they are modified." : "O politică de păstrare modificată se aplică doar obiectelor create, actualizate sau deschise după modificare. Obiectele existente își păstrează programul de păstrare anterior până când sunt modificate.",
     "A column to join has no name." : "O coloană de concatenat nu are nume.",
+    "A comment is required to reject or return the task." : "Pentru a respinge sau a returna sarcina este necesar un comentariu.",
     "A compact, source-defined code identifying this concept within its scheme (e.g. a TOOI \"c_...\" identifier), distinct from the durable uri. Used by the resolution API's (scheme, notation) lookup." : "Un cod compact, definit de sursă, care identifică acest concept în schema sa (de ex. un identificator TOOI „c_...”), distinct de uri-ul durabil. Folosit de căutarea (schemă, notație) a API-ului de rezolvare.",
     "A date every year" : "O dată în fiecare an",
     "A deactivation request is pending." : "O cerere de dezactivare este în așteptare.",

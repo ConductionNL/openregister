@@ -82,6 +82,7 @@ OC.L10N.register(
     "A change waits for approval" : "Un cambio espera aprobación",
     "A changed retention policy only applies to objects that are created, updated or opened after the change. Existing objects keep their previous retention schedule until they are modified." : "Una política de retención modificada solo se aplica a los objetos que se crean, actualizan o abren después del cambio. Los objetos existentes mantienen su calendario de retención anterior hasta que se modifican.",
     "A column to join has no name." : "Una columna que se va a unir no tiene nombre.",
+    "A comment is required to reject or return the task." : "Se necesita un comentario para rechazar o devolver la tarea.",
     "A compact, source-defined code identifying this concept within its scheme (e.g. a TOOI \"c_...\" identifier), distinct from the durable uri. Used by the resolution API's (scheme, notation) lookup." : "Un código compacto, definido por la fuente, que identifica este concepto dentro de su esquema (p. ej. un identificador TOOI «c_...»), distinto de la uri duradera. Lo usa la búsqueda (esquema, notación) de la API de resolución.",
     "A date every year" : "Una fecha cada año",
     "A deactivation request is pending." : "Hay una solicitud de desactivación pendiente.",

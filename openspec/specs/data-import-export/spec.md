@@ -263,6 +263,14 @@ Export operations MUST respect the same filters, sort orders, and search queries
 - **THEN** only the specified columns (plus the mandatory `id` column) SHALL appear in the export
 - **AND** companion `_propertyName` columns for relation properties among the selected columns SHALL be included
 
+#### Scenario: Export without personal data
+- **GIVEN** schema `zaak` declares `bsn` and `naam` with `x-openregister-personal: true`
+- **AND** the export request includes `_excludePersonal=true`
+- **WHEN** the export is written as CSV, Excel, ODS, PDF, JSON or XML
+- **THEN** the `bsn` and `naam` columns (and their keys in JSON and XML) SHALL NOT appear in the file
+- **AND** without `_excludePersonal` the export SHALL keep them, as before
+- **AND** `_excludePersonal` SHALL NOT be passed to the search as a property filter
+
 ### Requirement: Export MUST resolve relations to human-readable names @e2e exclude backend relation resolver — covered by PHPUnit
 
 When exporting objects with relation properties (UUID references to other objects), the export MUST include companion columns with resolved human-readable names. The resolution SHALL use the two-pass bulk approach in `ExportService::resolveUuidNameMap()` for performance.
@@ -2259,3 +2267,28 @@ native match rules, and the import warns on `x-property-rbac`.
 - **WHEN** a schema without `x-property-rbac` is imported
 - **THEN** no `property-rbac` warning is added
 - @e2e exclude {asserted in tests/Unit/Service/Configuration/UnenforcedRbacDeclarationsTest.php}
+
+### Requirement: A migration record is matched on its provenance
+
+The import preview SHALL accept a JSON source of integriq `MigrationRecord`s (`kind`, `data`, `provenance` `{provider, sourceIdentifier, readAt}`, `match` `{matchable}`) (openregister#4167). Each record SHALL be read as its `data`; its provenance SHALL travel with the row but SHALL NOT reach the schema. Under the reserved match key `@provenance` the engine SHALL match a record on its provenance through a ledger of which object each record became per destination register and schema, so a target schema needs no extra properties. A committed record SHALL be written to that ledger; the first write wins. A record whose kind has no stable key (`matchable: false`) SHALL match nothing under any match key and is only ever created. A row without provenance under `@provenance` SHALL be refused, never created.
+
+#### Scenario: A first run creates and remembers
+- **WHEN** a preview of MigrationRecords runs with match key `@provenance` and the ledger knows none of them
+- **THEN** every record is decided as a create of its `data`
+- **AND** on commit each written record is stored in the ledger with the object it became
+- @e2e exclude {asserted in tests/Unit/Service/Import/ImportPreviewProvenanceTest.php}
+
+#### Scenario: A second run updates the same objects
+- **WHEN** the same records are previewed again with match key `@provenance`
+- **THEN** each record is decided as an update of the object the ledger names
+- @e2e exclude {asserted in tests/Unit/Service/Import/ImportPreviewProvenanceTest.php}
+
+#### Scenario: A record without a stable key
+- **WHEN** a record carries `match.matchable: false`
+- **THEN** it is decided as a create and is not written to the ledger
+- @e2e exclude {asserted in tests/Unit/Service/Import/ImportPreviewProvenanceTest.php}
+
+#### Scenario: A plain row under the provenance key
+- **WHEN** a row without provenance is previewed with match key `@provenance`
+- **THEN** the row is refused with a reason naming `@provenance`
+- @e2e exclude {asserted in tests/Unit/Service/Import/ImportPreviewProvenanceTest.php}

@@ -82,6 +82,7 @@ OC.L10N.register(
     "A change waits for approval" : "Muudatus ootab kinnitamist",
     "A changed retention policy only applies to objects that are created, updated or opened after the change. Existing objects keep their previous retention schedule until they are modified." : "Muudetud säilitamisreegel kehtib ainult objektidele, mis luuakse, uuendatakse või avatakse pärast muudatust. Olemasolevad objektid säilitavad senise säilitusgraafiku, kuni neid muudetakse.",
     "A column to join has no name." : "Ühendataval veerul pole nime.",
+    "A comment is required to reject or return the task." : "Ülesande tagasilükkamiseks või tagastamiseks on kommentaar kohustuslik.",
     "A compact, source-defined code identifying this concept within its scheme (e.g. a TOOI \"c_...\" identifier), distinct from the durable uri. Used by the resolution API's (scheme, notation) lookup." : "Allika määratud kompaktne kood, mis tähistab seda mõistet skeemi piires (nt TOOI tunnus „c_...”), eraldiseisev püsivast uri-st. Kasutab lahendus-API otsing (skeem, tähistus).",
     "A date every year" : "Kuupäev igal aastal",
     "A deactivation request is pending." : "Deaktiveerimistaotlus on ootel.",

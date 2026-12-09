@@ -106,6 +106,15 @@
 					</table>
 				</section>
 
+				<NcTextArea
+					v-if="canComplete"
+					class="taskComment"
+					data-testid="task-comment"
+					:label="t('openregister', 'Comment')"
+					:helperText="commentHint"
+					:modelValue="comment"
+					@update:modelValue="(value) => (comment = value)" />
+
 				<section v-if="canClaim || canComplete" class="taskActions">
 					<NcButton
 						v-if="canClaim"
@@ -120,7 +129,7 @@
 						:key="outcomeId(outcome)"
 						variant="primary"
 						data-testid="task-complete"
-						:disabled="acting"
+						:disabled="acting || needsComment(outcome)"
 						@click="complete(outcomeId(outcome))">
 						{{ completeLabel(outcome) }}
 					</NcButton>
@@ -168,8 +177,14 @@ import {
 	NcButton,
 	NcEmptyContent,
 	NcLoadingIcon,
+	NcTextArea,
 } from '@nextcloud/vue'
 import ClipboardListOutline from 'vue-material-design-icons/ClipboardListOutline.vue'
+
+/**
+ * Outcomes the server refuses without a comment (TaskInterface::REJECTING_OUTCOMES).
+ */
+const REJECTING_OUTCOMES = ['rejected', 'returned', 'declined', 'denied']
 
 /**
  * A URL of the flow task API.
@@ -190,6 +205,7 @@ export default {
 		NcButton,
 		NcEmptyContent,
 		NcLoadingIcon,
+		NcTextArea,
 	},
 
 	data() {
@@ -199,6 +215,7 @@ export default {
 			notFound: false,
 			acting: false,
 			audit: [],
+			comment: '',
 		}
 	},
 
@@ -300,51 +317,93 @@ export default {
 		},
 
 		/**
-		 * Whether claim is offered: a pooled, non-terminal row. The same
-		 * heuristic CnTasksWidget uses; the server still authorizes.
+		 * What the server says this viewer may do with the task, when it says.
+		 *
+		 * The task row carries `can`, worked out for the signed-in user. It is
+		 * the only answer that knows about a group or position assignee: the
+		 * client cannot tell that `group:vergunningen` includes the viewer.
+		 *
+		 * @spec openspec/specs/flow-typed-principals/spec.md#requirement-authorisation-to-answer-is-resolver-backed
+		 * @return {Array<string>|null} The verbs, or null when the row has none.
+		 */
+		allowed() {
+			return Array.isArray(this.task?.can) ? this.task.can : null
+		},
+
+		/**
+		 * Whether claim is offered: what the server allows, else a pooled,
+		 * non-terminal row (the heuristic CnTasksWidget uses).
 		 *
 		 * @spec openspec/specs/flow-task-projections/spec.md#requirement-the-task-surfaces-speak-the-task-vocabulary
 		 * @return {boolean} True when claim is offered.
 		 */
 		canClaim() {
-			return (
-				!!this.task && !this.task.assignee && this.task.isTerminal !== true
-			)
+			if (!this.task || this.task.isTerminal === true) {
+				return false
+			}
+			if (this.allowed !== null) {
+				return this.allowed.includes('claim')
+			}
+			return !this.task.assignee
 		},
 
 		/**
-		 * Whether complete is offered: the viewer's own open row. A watcher
-		 * fails this check and sees the task with no buttons.
+		 * Whether complete is offered: what the server allows, else the
+		 * viewer's own open row. A watcher fails this check and sees the task
+		 * with no buttons.
 		 *
 		 * @spec openspec/specs/flow-task-projections/spec.md#requirement-the-task-surfaces-speak-the-task-vocabulary
 		 * @return {boolean} True when complete is offered.
 		 */
 		canComplete() {
+			if (!this.task || this.task.isTerminal === true) {
+				return false
+			}
+			// A member of the group or position the task is assigned to may
+			// answer it; only the server can tell (flow-typed-principals).
+			if (this.allowed !== null) {
+				return this.allowed.includes('complete')
+			}
 			const uid = getCurrentUser()?.uid || ''
-			return (
-				uid !== ''
-				&& !!this.task
-				&& this.task.assignee === uid
-				&& this.task.isTerminal !== true
-			)
+			return uid !== '' && this.task.assignee === uid
 		},
 
 		/**
 		 * The outcomes to offer on complete: the row's declared list, else
 		 * one entry for the server's default outcome.
 		 *
-		 * @spec exclude UI plumbing — mirrors CnTasksWidget's outcome fallback
+		 * A flow step stores the outcomes it offers in the task's metadata,
+		 * which is also the list the server checks a completion against.
+		 * Reading only a top-level `outcomes` offered "Complete" alone, and
+		 * the server refused that answer as not one the task offers.
+		 *
+		 * @spec openspec/specs/flow-user-task-node/spec.md#scenario-a-downstream-switch-branches-on-the-outcome
 		 * @return {Array<object|string>} The outcome entries.
 		 */
 		completeOutcomes() {
 			if (this.canComplete === false) {
 				return []
 			}
-			const outcomes = this.task?.outcomes
-			if (Array.isArray(outcomes) && outcomes.length > 0) {
-				return outcomes
+			for (const outcomes of [this.task?.outcomes, this.task?.metadata?.outcomes]) {
+				if (Array.isArray(outcomes) && outcomes.length > 0) {
+					return outcomes
+				}
 			}
 			return ['done']
+		},
+
+		/**
+		 * The hint under the comment field, shown while a rejecting outcome
+		 * is on offer: the server refuses one without a comment.
+		 *
+		 * @spec openspec/specs/flow-tasks/spec.md#requirement-every-lifecycle-verb-is-authorized-fail-closed
+		 * @return {string} The hint, or ''.
+		 */
+		commentHint() {
+			const rejecting = this.completeOutcomes.some((outcome) => this.isRejecting(outcome))
+			return rejecting
+				? this.t('openregister', 'A comment is required to reject or return the task.')
+				: ''
 		},
 	},
 
@@ -356,6 +415,7 @@ export default {
 		 * @spec exclude UI plumbing — param-watch reload, no contract of its own
 		 */
 		'$route.params.uuid': function () {
+			this.comment = ''
 			this.load()
 		},
 	},
@@ -520,7 +580,31 @@ export default {
 		 * @return {Promise<void>} Resolves when the verb settled.
 		 */
 		complete(outcome) {
-			return this.postVerb('complete', { outcome })
+			const comment = this.comment.trim()
+			const body = comment === '' ? { outcome } : { outcome, comment }
+			return this.postVerb('complete', body)
+		},
+
+		/**
+		 * Whether an outcome entry rejects or returns the task.
+		 *
+		 * @spec exclude UI plumbing — mirrors TaskState::isRejectingOutcome
+		 * @param {object|string} outcome The outcome entry.
+		 * @return {boolean} True for a rejecting outcome.
+		 */
+		isRejecting(outcome) {
+			return REJECTING_OUTCOMES.includes(this.outcomeId(outcome).trim().toLowerCase())
+		},
+
+		/**
+		 * Whether an outcome waits for a comment before it can be sent.
+		 *
+		 * @spec exclude UI plumbing — keeps a refused completion from being sent
+		 * @param {object|string} outcome The outcome entry.
+		 * @return {boolean} True while the comment is empty for a rejecting outcome.
+		 */
+		needsComment(outcome) {
+			return this.isRejecting(outcome) && this.comment.trim() === ''
 		},
 
 		/**
@@ -673,6 +757,10 @@ export default {
 
 .taskAuditTable th {
 	font-weight: 600;
+}
+
+.taskComment {
+	margin-top: 24px;
 }
 
 .taskActions {

@@ -82,6 +82,7 @@ OC.L10N.register(
     "A change waits for approval" : "Pakeitimas laukia patvirtinimo",
     "A changed retention policy only applies to objects that are created, updated or opened after the change. Existing objects keep their previous retention schedule until they are modified." : "Pakeista saugojimo politika taikoma tik objektams, kurie sukuriami, atnaujinami ar atveriami po pakeitimo. Esami objektai išlaiko ankstesnį saugojimo grafiką, kol bus pakeisti.",
     "A column to join has no name." : "Sujungiamas stulpelis neturi pavadinimo.",
+    "A comment is required to reject or return the task." : "Norint atmesti arba grąžinti užduotį, būtinas komentaras.",
     "A compact, source-defined code identifying this concept within its scheme (e.g. a TOOI \"c_...\" identifier), distinct from the durable uri. Used by the resolution API's (scheme, notation) lookup." : "Šaltinio apibrėžtas glaustas kodas, nurodantis šią sąvoką savo schemoje (pvz., TOOI identifikatorius „c_...“), skirtingas nuo ilgalaikio uri. Naudoja skyros API paieška (schema, žymėjimas).",
     "A date every year" : "Data kiekvienais metais",
     "A deactivation request is pending." : "Laukiama deaktyvavimo užklausa.",
