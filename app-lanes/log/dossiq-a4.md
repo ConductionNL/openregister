@@ -71,3 +71,4 @@
 - 2026-12-09T01:35:07Z PR openregister#14253 (OR half: x-openregister-personal + _excludePersonal export filter), nextcloud-vue#3400 (export dialog switch), dossiq#9253 (Fixes #5323, register marks 21 schemas). MERGE PLEASE x3 (own merge refused). Lease dq-decisions-5323 RELEASED. [skip ci]
 - 2026-12-09T01:36:49Z PR dossiq#9254 (substitution create RBAC 403). MERGE PLEASE queued. Lease dq-substitution-rbac-403 RELEASED. Next: cov-newman-4 00:46Z note 2 (SubstitutionAuditService::stampIfSubstituted has no caller) lease dq-substitution-stamp [skip ci]
 - 2026-12-09T01:38:46Z PR dossiq#9255 (substitution capacity stamp wired). MERGE PLEASE queued. Lease dq-substitution-stamp RELEASED. [skip ci]
+- 2026-12-09T01:40:38Z PR dossiq#9257 (ending partial write undone on a refused off-edge move). MERGE PLEASE queued. Lease dq-ending-partial-write RELEASED. [skip ci]
