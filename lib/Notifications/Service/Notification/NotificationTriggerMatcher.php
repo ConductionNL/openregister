@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Notifications\Service\Notification;
 
+use DateTimeImmutable;
+
 /**
  * Decides whether a notification's `trigger` block matches one active event.
  *
@@ -149,6 +151,12 @@ final class NotificationTriggerMatcher {
 	 * without a filter matches on type alone. Fail-closed when the filter is
 	 * malformed or the data is absent.
 	 *
+	 * A filter without a `field` key is in the scheduled grammar (a map of
+	 * fields, a list of clauses, `all`/`any`) and is evaluated by the same
+	 * evaluator the scheduled path uses. Before, such a filter matched
+	 * nothing, so a rule declared that way never fired (#12241 census:
+	 * learniq `selfSignedUp`, `signUpRequested`).
+	 *
 	 * @param array<string, mixed> $triggerSpec The declared `trigger` block.
 	 *
 	 * @return bool
@@ -162,6 +170,12 @@ final class NotificationTriggerMatcher {
 		$data = ($this->context['_data'] ?? null);
 		if (is_array($filter) === false || is_array($data) === false) {
 			return false;
+		}
+
+		if (array_key_exists('field', $filter) === false && $filter !== []) {
+			$target = new ScheduledFilterTarget(objectData: $data, now: new DateTimeImmutable());
+
+			return (new ScheduledFilterEvaluator())->matchesTarget(filter: $filter, target: $target);
 		}
 
 		return self::createdFilterMatches(filter: $filter, data: $data);
