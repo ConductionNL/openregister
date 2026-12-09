@@ -4453,6 +4453,7 @@ Service/User/ActivityQuery.php,,Service,,,,,Core
 Service/User/ApiTokenAuditRow.php,,Service,,,,,Core
 Service/User/ApiTokenRequest.php,,Service,,,,,Core
 Service/User/AvatarUpload.php,,Service,,,,,Core
+Service/User/OwnedObjectsExport.php,,Service,,,,,Core
 Service/User/PasswordChange.php,,Service,,,,,Core
 Service/UserServiceInterface.php,,Service,,,,,Core
 Service/UserTaskListInterface.php,,Service,,,,,Core
