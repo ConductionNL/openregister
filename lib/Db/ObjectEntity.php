@@ -1656,7 +1656,8 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 			'id' => $this->uuid,
 			'slug' => $this->slug,
 			'name' => $this->name ?? $this->uuid,
-			'description' => $this->description ?? $this->id,
+			// No fallback: the row id is not a description, and showed as "1" on cards.
+			'description' => $this->description,
 			'summary' => $this->summary,
 			'image' => $this->image,
 			'uri' => $this->uri,
