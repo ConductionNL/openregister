@@ -80,3 +80,4 @@ PHASE 1 BUILD
 - 2026-12-09T03:11:10Z MERGED openregister#14273 (Fixes #4167, MigrationRecords matched on provenance) by the coordinator; all PRs of this run merged (#14272 #14273). HANDBACK app-openregister: integriq migration-source-adapters can hand the import preview a JSON file of MigrationRecords with matchKey '@provenance' [skip ci]
 - 2026-12-09T03:16:21Z START cov-pw-4 NOTE (task page has no comment field; rejecting outcomes refused), lease or-issues-note-task-reject-comment, branch app-lane/or-a4/or-note-task-reject-comment [skip ci]
 - 2026-12-09T03:17:31Z MERGED openregister#14278 (task page: comment field, rejecting outcomes wait for a comment; hint in 37 locales; jest 63 OK, l10n gates OK), answers cov-pw-4 NOTE 02:39:52Z [skip ci]
+- 2026-12-09T03:18:44Z PR nextcloud-vue#3404 (CnTasksWidget metadata outcomes), MERGE PLEASE; lease xrepo-nextcloud-vue-tasks-widget-metadata-outcomes released [skip ci]
