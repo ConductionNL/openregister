@@ -2475,6 +2475,56 @@ cleanup = [
 # Cases (and so their case type) stay: the case schema declares x-openregister-archival and rows
 # expire through ArchivalRetentionTask. Each run seeds fresh cases, so the collection reruns.
 
+
+# Part 30 (cov-newman-4 run 11): the term definitions admin (create, partial PATCH, refusals, calendar).
+# After dossiq#9275: a PATCH lays the body over the stored row, an unknown id is 404, a schema refusal 422.
+TD = '/index.php/apps/dossiq/api/deadlines'
+TDEF = {'caseType': 'newman-flows-definition-type', 'legalBasis': 'Awb 4:13', 'validFrom': '2026-01-01',
+        'standardDurationDays': 56, 'countingMode': 'calendarDays', 'kind': 'statutory', 'extensionCapacity': 42}
+def tdmsg(text):
+    return t('the refusal says: ' + text, "pm.expect(pm.response.json().message).to.include(" + json.dumps(text) + ");")
+term_defs = [
+    req('the term calendar names its time zone', 'GET', TD + '/calendar',
+        status(200) + t('the zone and whether ends roll to a working day', "const b = pm.response.json();",
+                        "pm.expect(b.timezone).to.be.a('string').and.not.empty;", "pm.expect(b.rollAvailable).to.be.a('boolean');")),
+    req('a non-admin cannot read the term calendar', 'GET', TD + '/calendar', ADMIN_ONLY, who=USER),
+    req('an anonymous caller cannot read the term calendar', 'GET', TD + '/calendar', status(401), who=None),
+    req('a definition without its legal basis and start is refused', 'POST', TD + '/definitions',
+        status(422) + tdmsg('legalBasis, validFrom'), body={'caseType': 'newman-flows-definition-type', 'standardDurationDays': 5}),
+    req('a non-admin cannot create a definition', 'POST', TD + '/definitions', ADMIN_ONLY, who=USER, body=TDEF),
+    req('an anonymous caller cannot create a definition', 'POST', TD + '/definitions',
+        status(401) + t('nothing is stored', "pm.expect(pm.response.json()).to.not.have.property('id');"), who=None, body=TDEF),
+    req('create a statutory term of eight weeks', 'POST', TD + '/definitions',
+        status(201) + t('the definition is stored as sent', "const b = pm.response.json();",
+                        "pm.expect(b.caseType).to.eql('newman-flows-definition-type');", "pm.expect(b.standardDurationDays).to.eql(56);",
+                        "pm.expect(b.extensionCapacity).to.eql(42);", save('flow_tdef', 'b.id')),
+        body=TDEF),
+    req('the definition is listed', 'GET', TD + '/definitions',
+        status(200) + t('the list holds it', "const ids = pm.response.json().map(d => d.id || d['@self'].id);",
+                        "pm.expect(ids).to.include(pm.collectionVariables.get('flow_tdef'));")),
+    req('a non-admin cannot list definitions', 'GET', TD + '/definitions', ADMIN_ONLY, who=USER),
+    req('lengthen the term to ten weeks with a partial body', 'PATCH', TD + '/definitions/{{flow_tdef}}',
+        status(200) + t('the duration changes, the other fields stay', "const b = pm.response.json();",
+                        "pm.expect(b.standardDurationDays).to.eql(70);", "pm.expect(b.legalBasis).to.eql('Awb 4:13');",
+                        "pm.expect(b.validFrom).to.match(/^2026-01-01/);", "pm.expect(b.extensionCapacity).to.eql(42);"),
+        body={'standardDurationDays': 70}),
+    req('an unknown counting mode is refused', 'PATCH', TD + '/definitions/{{flow_tdef}}',
+        status(422) + tdmsg("Property 'countingMode' should be one of"), body={'countingMode': 'moonDays'}),
+    req('a definition that does not exist cannot be changed', 'PATCH', TD + '/definitions/' + MISSING,
+        status(404) + tdmsg('Not found'), body={'standardDurationDays': 70}),
+    req('a non-admin cannot change a definition', 'PATCH', TD + '/definitions/{{flow_tdef}}', ADMIN_ONLY, who=USER,
+        body={'standardDurationDays': 1}),
+    req('an anonymous caller cannot change a definition', 'PATCH', TD + '/definitions/{{flow_tdef}}', status(401), who=None,
+        body={'standardDurationDays': 1}),
+    req('the stored definition kept the change and nothing else moved', 'GET', OR + '/deadlineDefinition/{{flow_tdef}}',
+        status(200) + t('ten weeks, calendar days, the same legal basis', "const b = pm.response.json();",
+                        "pm.expect(b.standardDurationDays).to.eql(70);", "pm.expect(b.countingMode).to.eql('calendarDays');",
+                        "pm.expect(b.legalBasis).to.eql('Awb 4:13');")),
+]
+term_defs_cleanup = [
+    req('delete the term definition of part 30', 'DELETE', OR + '/deadlineDefinition/{{flow_tdef}}', status(204, 200)),
+]
+
 items = [setup,
          {'name': '01 seed: a case type and two cases', 'item': seed},
          {'name': '02 seeded: case goals (add, list, close as met)', 'item': goals},
@@ -2505,14 +2555,15 @@ items = [setup,
          {'name': '27 seeded: the KCC desk (voorblad, contact history, audit of lookups, new case, status, complaint, warm transfers)', 'item': kcc_desk},
          {'name': '28 seeded: the mandate registries (decisions, roles, assignments, mandates, the delete guard)', 'item': mandate_reg},
          {'name': '29 seeded: the personal queue (grouping, hidden groups, digest, a case\'s stage, planned-item refusals)', 'item': personal_queue},
-         {'name': '98 cleanup', 'item': cleanup + sub_cleanup + kcc_cleanup + kcc_contacts_cleanup + kcc_belplan_cleanup + kcc_desk_cleanup + mandate_reg_cleanup}] + teardown
+         {'name': '30 seeded: term definitions (create, partial change, refusals, calendar)', 'item': term_defs},
+         {'name': '98 cleanup', 'item': cleanup + sub_cleanup + kcc_cleanup + kcc_contacts_cleanup + kcc_belplan_cleanup + kcc_desk_cleanup + mandate_reg_cleanup + term_defs_cleanup}] + teardown
 if os.environ.get('DQ_WITHOUT_TERMFOLLOW'):
     # dossiq#9241 (term-follow decline fix) not on the base yet: leave part 17 out.
     items = [i for i in items if not i.get('name', '').startswith('22 ')]
     for i in items:
         if i.get('name') == '98 cleanup':
             i['item'] = [r for r in i['item'] if 'flow_tf_' not in json.dumps(r)]
-variables = read['variable'] + [{'key': k, 'value': ''} for k in ('flow_case_type', 'flow_case', 'flow_case_2', 'flow_goal', 'flow_finding_type', 'flow_finding_case', 'flow_session_type', 'flow_session_case', 'flow_finding', 'flow_far', 'flow_near', 'flow_session', 'flow_session_waived', 'flow_template', 'flow_run', 'flow_link_type', 'flow_link_case', 'flow_link_parent', 'flow_adm_type', 'flow_adm_case', 'flow_ref_role', 'flow_ref_type', 'flow_ref_type_2', 'flow_ref_case', 'flow_ref_case_2', 'flow_formula', 'flow_tender', 'flow_supplier', 'flow_bid_1', 'flow_bid_2', 'flow_bid_3', 'flow_evaluation_1', 'flow_evaluation_2', 'flow_work_case', 'flow_incident', 'flow_life_type', 'flow_life_case', 'flow_acts_case', 'flow_hand_case', 'flow_transfer_1', 'flow_transfer_2', 'flow_cust_case', 'flow_takeover_1', 'flow_takeover_2', 'flow_cust_moved_at', 'flow_arch_case', 'flow_term_slug', 'flow_term_type', 'flow_term_def', 'flow_term_case', 'flow_term_auto', 'flow_term', 'flow_term_end', 'flow_term_far', 'flow_term_ext', 'flow_term_sup', 'flow_ms_type', 'flow_ms_1', 'flow_ms_2', 'flow_ms_other', 'flow_ms_case', 'flow_ms_rec', 'flow_tf_source', 'flow_tf_first', 'flow_tf_second', 'flow_tf_term_source', 'flow_tf_term_first', 'flow_tf_term_second', 'flow_tf_source_end', 'flow_tf_first_end', 'flow_tf_second_end', 'flow_tf_source_new', 'flow_tf_first_new', 'flow_tf_task_first', 'flow_tf_task_second', 'flow_handler', 'flow_handler_password', 'flow_handler_token', 'flow_sub_start', 'flow_sub_end', 'flow_sub_type', 'flow_sub_case', 'flow_sub', 'flow_sub_scoped', 'flow_sub_again', 'flow_kcc_run', 'flow_kcc_agent_1', 'flow_kcc_agent_2', 'flow_kcc_agent_3', 'flow_kcc_rule_a', 'flow_kcc_rule_b', 'flow_cm_1', 'flow_cm_2', 'flow_cb', 'flow_spec_1', 'flow_spec_2', 'flow_spec_3', 'flow_belplan', 'flow_kcc_cm', 'flow_kcc_new_case', 'flow_kcc_draft', 'flow_kcc_klacht', 'flow_kcc_klacht_deadline', 'flow_kcc_tr_1', 'flow_kcc_tr_2', 'flow_kcc_tr_3', 'flow_kcc_tr_4', 'flow_mr_decision', 'flow_mr_role_a', 'flow_mr_role_b', 'flow_mr_role_b_gone', 'flow_mr_assign_old', 'flow_mr_assign', 'flow_mr_mandate')]
+variables = read['variable'] + [{'key': k, 'value': ''} for k in ('flow_case_type', 'flow_case', 'flow_case_2', 'flow_goal', 'flow_finding_type', 'flow_finding_case', 'flow_session_type', 'flow_session_case', 'flow_finding', 'flow_far', 'flow_near', 'flow_session', 'flow_session_waived', 'flow_template', 'flow_run', 'flow_link_type', 'flow_link_case', 'flow_link_parent', 'flow_adm_type', 'flow_adm_case', 'flow_ref_role', 'flow_ref_type', 'flow_ref_type_2', 'flow_ref_case', 'flow_ref_case_2', 'flow_formula', 'flow_tender', 'flow_supplier', 'flow_bid_1', 'flow_bid_2', 'flow_bid_3', 'flow_evaluation_1', 'flow_evaluation_2', 'flow_work_case', 'flow_incident', 'flow_life_type', 'flow_life_case', 'flow_acts_case', 'flow_hand_case', 'flow_transfer_1', 'flow_transfer_2', 'flow_cust_case', 'flow_takeover_1', 'flow_takeover_2', 'flow_cust_moved_at', 'flow_arch_case', 'flow_term_slug', 'flow_term_type', 'flow_term_def', 'flow_term_case', 'flow_term_auto', 'flow_term', 'flow_term_end', 'flow_term_far', 'flow_term_ext', 'flow_term_sup', 'flow_ms_type', 'flow_ms_1', 'flow_ms_2', 'flow_ms_other', 'flow_ms_case', 'flow_ms_rec', 'flow_tf_source', 'flow_tf_first', 'flow_tf_second', 'flow_tf_term_source', 'flow_tf_term_first', 'flow_tf_term_second', 'flow_tf_source_end', 'flow_tf_first_end', 'flow_tf_second_end', 'flow_tf_source_new', 'flow_tf_first_new', 'flow_tf_task_first', 'flow_tf_task_second', 'flow_handler', 'flow_handler_password', 'flow_handler_token', 'flow_sub_start', 'flow_sub_end', 'flow_sub_type', 'flow_sub_case', 'flow_sub', 'flow_sub_scoped', 'flow_sub_again', 'flow_kcc_run', 'flow_kcc_agent_1', 'flow_kcc_agent_2', 'flow_kcc_agent_3', 'flow_kcc_rule_a', 'flow_kcc_rule_b', 'flow_cm_1', 'flow_cm_2', 'flow_cb', 'flow_spec_1', 'flow_spec_2', 'flow_spec_3', 'flow_belplan', 'flow_kcc_cm', 'flow_kcc_new_case', 'flow_kcc_draft', 'flow_kcc_klacht', 'flow_kcc_klacht_deadline', 'flow_kcc_tr_1', 'flow_kcc_tr_2', 'flow_kcc_tr_3', 'flow_kcc_tr_4', 'flow_mr_decision', 'flow_mr_role_a', 'flow_mr_role_b', 'flow_mr_role_b_gone', 'flow_mr_assign_old', 'flow_mr_assign', 'flow_mr_mandate', 'flow_tdef')]
 col = {'info': {'name': 'dossiq-api-flows',
                 'description': 'Seeded success paths on dossiq\'s own case routes: seeds a case type and two cases through the OpenRegister objects API, then adds/lists/closes a goal, checks the access purpose, relates/unrelates the cases (both sides), records/approves a finding with the letter refusals, plans/attends/minutes/waives a hearing, submits conforming and failing checklist runs, links and unlinks a declared relation role, judges admissibility and checks the refusal guards, refuses a case to a declared role\'s team and to a destination no role answers, scores admissible bids with the case\'s price-quality formula and reads the ranked evaluation matrix, raises and clears the attention flag, claims and releases a case, records/assigns/settles an incident, suspends/resumes/extends a case up to its limit, holds and releases a case, records incompleteness, drafts and promotes a case, hands a case to a team (refused, then accepted), merges a duplicate case into another, reads a case\'s chain of custody and its holder on a day, asks for a takeover that is refused and then accepted (the chain moves, the seat follows) and reads the unit\'s holdings, archives a finished case, restores it and archives it again, opens a case\'s statutory term (by itself and by hand), pauses, resumes, extends it to its ceiling and past it as a supervisor, completes it and reads its history, marks a milestone, reads the progress and the board and reverses it, offers a moved term to the cases that wait on it (one declines, one accepts), works the KCC desk (voorblad, redacted contact history, audited citizen lookups, a new case, a status answer, a complaint, warm transfers accepted and rejected), keeps the mandate registries (a decision listed, roles created/raised/deleted, assignments that end, a mandate moved between roles, the delete guard on a referenced role), with error paths and non-admin/anonymous refusals on the real objects, removes the goal, finding, hearings, checklist template, organisation role, scoring formula, supplier, bids, evaluations, incident, handovers, takeovers, term instances, term definition and milestones; the cases stay because the case schema is archival (delete refused, asserted), and each run seeds fresh ones. Generated by cov/tools/newman-flows/gen_dq.py on the sig-pipeline/state branch.',
                 'schema': 'https://schema.getpostman.com/json/collection/v2.1.0/collection.json'},
