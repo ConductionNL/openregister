@@ -41,7 +41,7 @@ class BuiltinIntegrationProviderRegistrationTest extends TestCase {
 	 */
 	private const EXPECTED = [
 		'OCA\OpenRegister\Service\Integration\BuiltinProviders\FilesProvider' => [
-			'OCA\OpenRegister\Service\FileService',
+			'OCA\OpenRegister\Kernel\Contracts\Core\EntityFolderInterface',
 			'OCP\IL10N',
 		],
 		'OCA\OpenRegister\Service\Integration\BuiltinProviders\NotesProvider' => [
