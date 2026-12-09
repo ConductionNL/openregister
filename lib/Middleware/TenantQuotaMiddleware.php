@@ -149,7 +149,11 @@ class TenantQuotaMiddleware extends Middleware {
 	 * @spec openspec/specs/tenant-lifecycle/spec.md
 	 */
 	private function isStatusExempt(string|Controller $controller, string $methodName): bool {
-		$class = is_string($controller) === true ? $controller : $controller::class;
+		$class = $controller;
+		if (is_string($controller) === false) {
+			$class = $controller::class;
+		}
+
 		$short = substr(string: $class, offset: (int) strrpos(haystack: '\\' . $class, needle: '\\'));
 		if (array_key_exists($short, self::STATUS_EXEMPT) === false) {
 			return false;
