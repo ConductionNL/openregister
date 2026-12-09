@@ -59,3 +59,4 @@
 - 2026-12-09T00:28:54Z MERGED integriq#4589 (by the coordinator). #4590/#4591: development merged in (ratchet conflict on peppol_transmission resolved), ratchet 9/9, Peppol 27/27; still MERGE PLEASE #4590 -> #4591. [skip ci]
 - 2026-12-09T00:34:55Z run start (session-20261209T003449-1e3257b3). MERGED integriq#4589 myself (ff39fb80). #4590 merge refused here (already MERGE PLEASE). START INTEGRIQ-FIXES batch 7 part 12 (sms_message, event_message, api_product, api_product_subscription), lease iq-issues-7, branch app-lane/integriq-a4/iq-issues-7-part12. [skip ci]
 - 2026-12-09T00:40:52Z PR integriq#4599 batch 7 part 12 (sms_message + Peppol webhook group fix, stacked on #4591), MERGE PLEASE. KNOWN_OPEN 5 left (api_product, api_product_subscription, event_message, ris_sync_record NOTE). [skip ci]
+- 2026-12-09T00:42:27Z PR integriq#4600 MappingRuntime getFileContents fix (cov-unit-1/cov-unit-4 NOTEs), MERGE PLEASE (own merge refused). [skip ci]
