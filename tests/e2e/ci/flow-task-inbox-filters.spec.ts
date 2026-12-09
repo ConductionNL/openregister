@@ -13,9 +13,9 @@ import type { APIRequestContext, Browser, Page } from '@playwright/test'
  *    ordinary task next to it.
  * 3. Sorting the Due column puts an open task due 7 October before a
  *    finished task due 6 October (`openFirst`).
- * 4. A task with a kind is picked up and finished from its page exactly as
+ * 4. A task with a kind is claimed and completed from its page exactly as
  *    the same task without one, reaches the same state with the same audit
- *    entries, and a stranger is refused both the same way.
+ *    trail on screen, and a stranger is refused both the same way.
  *
  * HERMETIC. It creates its own record, tasks and user; tasks are cancelled
  * (there is no task delete route) and the rest removed.
@@ -89,10 +89,10 @@ function runRows(page: Page) {
 async function search(page: Page, term: string): Promise<URL> {
 	const read = page.waitForResponse((response) => {
 		const url = new URL(response.url())
-		return url.pathname.endsWith('/api/flow-tasks') && url.searchParams.get('_search') === term && url.searchParams.get('limit') !== null
+		return /\/flow-tasks$/.test(url.pathname) && url.searchParams.get('_search') === term
 	})
 	// The search box sits in the index sidebar, which opens on demand.
-	const box = page.locator('.cn-index-sidebar').getByRole('textbox').first()
+	const box = page.getByRole('textbox', { name: 'Search', exact: true })
 	if (!(await box.isVisible())) {
 		const toggle = page.getByTestId('cn-actions-bar-filter-button').or(page.getByRole('button', { name: 'Search and columns' })).first()
 		await toggle.click()
@@ -208,7 +208,7 @@ test('sorting the inbox by deadline lists an open task before a finished one due
 
 	const sorted = page.waitForResponse((response) => {
 		const url = new URL(response.url())
-		return url.pathname.endsWith('/api/flow-tasks') && url.searchParams.get('sort') === 'dueAt' && url.searchParams.get('openFirst') === 'true'
+		return /\/flow-tasks$/.test(url.pathname) && url.searchParams.get('sort') === 'dueAt' && url.searchParams.get('openFirst') === 'true'
 	})
 	await page.locator('thead th', { hasText: 'Due' }).first().click()
 	await sorted
@@ -242,41 +242,35 @@ async function signedIn(browser: Browser, user: string): Promise<Page> {
 }
 
 /**
- * Pick a pooled task up and finish it from its own page.
+ * Claim a pooled task and complete it from its own page, and return the
+ * actions of the audit trail the page then shows, in order.
  *
  * @param page The page.
  * @param uuid The task uuid.
  * @param title The task's title.
+ * @return The audit trail's actions.
  */
-async function pickUpAndFinish(page: Page, uuid: string, title: string): Promise<void> {
+async function claimAndComplete(page: Page, uuid: string, title: string): Promise<string[]> {
 	await page.goto(`${APP}/flow-tasks/${uuid}`, { waitUntil: 'domcontentloaded' })
 	await expect(page.getByRole('heading', { name: title })).toBeVisible({ timeout: 30_000 })
-	await page.getByRole('button', { name: 'Pick up' }).click()
-	await expect(page.getByRole('button', { name: 'Hand back' })).toBeVisible()
-	await page.getByRole('button', { name: 'Finish' }).click()
-	await expect(page.getByRole('button', { name: 'Hand back' })).toHaveCount(0)
-	await expect(page.getByRole('button', { name: 'Pick up' })).toHaveCount(0)
-}
+	await expect(page.getByText('Unassigned, open for claiming')).toBeVisible()
 
-/**
- * The task's state and the actions of its audit trail.
- *
- * @param uuid The task uuid.
- */
-async function lifecycleOf(uuid: string): Promise<{ state: string, assignee: string, audit: string[] }> {
-	const row = await (await admin.get(`${API}/flow-tasks/${uuid}`)).json()
-	const trail = await admin.get(`${API}/flow-tasks/${uuid}/audit`)
-	let audit: string[] = []
-	if (trail.ok()) {
-		const body = await trail.json()
-		const entries = Array.isArray(body) ? body : (body.results ?? [])
-		audit = entries.map((entry: { action?: string, event?: string }) => String(entry.action ?? entry.event ?? '')).sort()
-	}
-	return { state: String(row.state), assignee: String(row.assignee ?? ''), audit }
+	await page.getByTestId('task-claim').click()
+	await expect(page.getByTestId('task-claim')).toHaveCount(0)
+	await expect(page.getByTestId('task-audit').locator('tr[data-action="claim"]')).toHaveCount(1)
+
+	await page.getByTestId('task-complete').first().click()
+	await expect(page.getByTestId('task-complete')).toHaveCount(0)
+	await expect(page.locator('td', { hasText: /^Completed$/ }).first()).toBeVisible()
+	await expect(page.getByTestId('task-audit').locator('tr[data-action="complete"]')).toHaveCount(1)
+
+	return await page.getByTestId('task-audit').locator('tbody tr').evaluateAll(
+		(rows) => rows.map((row) => String(row.getAttribute('data-action'))),
+	)
 }
 
 // @e2e flow-tasks::a-kind-changes-nothing-about-the-lifecycle
-test('a reminder is picked up and finished from its page exactly as a plain task, and refused to a stranger the same way', async ({ page, browser }) => {
+test('a reminder is claimed and completed from its page exactly as a plain task, and refused to a stranger the same way', async ({ page, browser }) => {
 	const plainTitle = `Controleer aanvraag ${RUN}`
 	const kindTitle = `Herinner aanvrager ${RUN}`
 	const plain = await task({ title: plainTitle, candidateUsers: [ADMIN] })
@@ -287,15 +281,19 @@ test('a reminder is picked up and finished from its page exactly as a plain task
 	for (const uuid of [plain, kinded]) {
 		await stranger.goto(`${APP}/flow-tasks/${uuid}`, { waitUntil: 'domcontentloaded' })
 		await expect(stranger.getByText('No such task').first()).toBeVisible({ timeout: 30_000 })
-		await expect(stranger.getByRole('button', { name: 'Pick up' })).toHaveCount(0)
+		await expect(stranger.getByTestId('task-claim')).toHaveCount(0)
 	}
 	await stranger.context().close()
 
-	await pickUpAndFinish(page, plain, plainTitle)
-	await pickUpAndFinish(page, kinded, kindTitle)
+	const plainTrail = await claimAndComplete(page, plain, plainTitle)
+	const kindTrail = await claimAndComplete(page, kinded, kindTitle)
+	expect(plainTrail).toEqual(expect.arrayContaining(['create', 'claim', 'complete']))
+	expect(kindTrail).toEqual(plainTrail)
 
-	const a = await lifecycleOf(plain)
-	const b = await lifecycleOf(kinded)
+	const a = await (await admin.get(`${API}/flow-tasks/${plain}`)).json()
+	const b = await (await admin.get(`${API}/flow-tasks/${kinded}`)).json()
 	expect(a.state).toBe('completed')
-	expect(b).toEqual(a)
+	expect(b.state).toBe(a.state)
+	expect(b.assignee).toBe(a.assignee)
+	expect(b.kind).toBe('reminder')
 })

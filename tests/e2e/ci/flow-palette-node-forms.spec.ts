@@ -247,7 +247,9 @@ test('an Edit fields step with nothing to set is named by Check and cannot be pu
 	await openEditor(page, id)
 
 	await expectCheckToName(page, 'Choose at least one field to set, compute, rename or remove.')
+	await expect(page.locator('.cn-flow-canvas-messages__text', { hasText: 'Choose at least one field to set, compute, rename or remove.' })).toContainText('openregister.set-fields')
 	await expectPublishRefused(page, id)
+	expect((await (await admin.get(`${API}/flows/${id}`)).json()).lifecycleStatus).toBe('draft')
 })
 
 // @e2e flow-nodes::an-empty-field-path-is-refused-when-the-flow-is-saved
@@ -256,5 +258,7 @@ test('an Edit fields step with an empty field path is named by Check and cannot 
 	await openEditor(page, id)
 
 	await expectCheckToName(page, 'A "set" entry has an empty field path.')
+	await expect(page.locator('.cn-flow-canvas-messages__text', { hasText: 'A "set" entry has an empty field path.' })).toContainText('openregister.set-fields')
 	await expectPublishRefused(page, id)
+	expect((await (await admin.get(`${API}/flows/${id}`)).json()).lifecycleStatus).toBe('draft')
 })
