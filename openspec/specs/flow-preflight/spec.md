@@ -33,7 +33,7 @@ legitimately half-connected, and refusing a draft would make the editor unusable
 - **GIVEN** openregister is enabled and does not provide `openregister.explode`
 - **WHEN** a flow naming that type on an edge is saved
 - **THEN** the save is refused and the message names the type, the edge and the app
-- @e2e exclude {the flow editor's palette offers only registered step types and its step forms write only declared keys, so a browser cannot author this document; the refusal is the save path's. PHPUnit FlowNodePreflightTest::testATypeMissingFromAnEnabledAppIsRefused, ::testAllMissingTypesAreNamedInOneMessage and FlowNodePreflightListenerTest::testCreationIsRefused}
+- @e2e exclude {a save-path guard for flow documents stored as register objects; the native editor keeps a half-done draft and shows the same preflight through Check and a refused publish (browser-tested on a repeat step in tests/e2e/ci/flow-repeat-step-checks.spec.ts), so this rule's own input is asserted in PHPUnit. PHPUnit FlowNodePreflightTest::testATypeMissingFromAnEnabledAppIsRefused, ::testAllMissingTypesAreNamedInOneMessage and FlowNodePreflightListenerTest::testCreationIsRefused}
 
 #### Scenario: A type owned by an app that is not installed is allowed
 
@@ -47,7 +47,7 @@ legitimately half-connected, and refusing a draft would make the editor unusable
 - **GIVEN** a flow edge whose type is `explode`
 - **WHEN** the flow is saved
 - **THEN** the save is refused, because no app can own an unnamespaced type
-- @e2e exclude {the flow editor's palette offers only registered step types and its step forms write only declared keys, so a browser cannot author this document; the refusal is the save path's. PHPUnit FlowNodePreflightTest::testAnUnnamespacedTypeIsRefused}
+- @e2e exclude {a save-path guard for flow documents stored as register objects; the native editor keeps a half-done draft and shows the same preflight through Check and a refused publish (browser-tested on a repeat step in tests/e2e/ci/flow-repeat-step-checks.spec.ts), so this rule's own input is asserted in PHPUnit. PHPUnit FlowNodePreflightTest::testAnUnnamespacedTypeIsRefused}
 
 #### Scenario: An ordinary object is not treated as a flow
 
@@ -83,7 +83,7 @@ optional app stays a warning.
 - **GIVEN** an edge of type `openregister.route` whose config declares `routes[]`
 - **WHEN** the flow is saved
 - **THEN** the save is refused, naming the edge and the node's own message
-- @e2e exclude {the flow editor's palette offers only registered step types and its step forms write only declared keys, so a browser cannot author this document; the refusal is the save path's. PHPUnit FlowNodeConfigDialectTest::testTheWrongDialectIsRefusedEvenThoughTheTypeResolves and ::testTheSaveIsRefusedNamingBothEdges}
+- @e2e exclude {a save-path guard for flow documents stored as register objects; the native editor keeps a half-done draft and shows the same preflight through Check and a refused publish (browser-tested on a repeat step in tests/e2e/ci/flow-repeat-step-checks.spec.ts), so this rule's own input is asserted in PHPUnit. PHPUnit FlowNodeConfigDialectTest::testTheWrongDialectIsRefusedEvenThoughTheTypeResolves and ::testTheSaveIsRefusedNamingBothEdges}
 
 #### Scenario: The same edge in the correct dialect saves
 
@@ -163,7 +163,7 @@ repository's flow lint, in place of a hand-maintained table per repository.
 - **GIVEN** an edge of type `openregister.stop` whose config declares `status` and `reason`
 - **WHEN** the flow is saved
 - **THEN** the save is refused, naming both keys and the keys the node does read
-- @e2e exclude {the flow editor's palette offers only registered step types and its step forms write only declared keys, so a browser cannot author this document; the refusal is the save path's. PHPUnit FlowNodeConfigVocabularyTest::testAStopStepInTheWrongDialectIsRefused and ::testTheSaveIsRefusedForABogusStopConfig}
+- @e2e exclude {a save-path guard for flow documents stored as register objects; the native editor keeps a half-done draft and shows the same preflight through Check and a refused publish (browser-tested on a repeat step in tests/e2e/ci/flow-repeat-step-checks.spec.ts), so this rule's own input is asserted in PHPUnit. PHPUnit FlowNodeConfigVocabularyTest::testAStopStepInTheWrongDialectIsRefused and ::testTheSaveIsRefusedForABogusStopConfig}
 
 #### Scenario: The same step in the node's own dialect saves
 
@@ -198,7 +198,7 @@ repository's flow lint, in place of a hand-maintained table per repository.
 - **GIVEN** an edge whose config declares `onError: "continue"`
 - **WHEN** the flow is saved
 - **THEN** the save is refused, saying the policy belongs on the edge beside `type`
-- @e2e exclude {the flow editor's palette offers only registered step types and its step forms write only declared keys, so a browser cannot author this document; the refusal is the save path's (the editor sets onError on the edge). PHPUnit FlowNodeConfigVocabularyTest::testABuriedNonDefaultOnErrorPolicyIsRefused}
+- @e2e exclude {a save-path guard for flow documents stored as register objects; the native editor keeps a half-done draft and shows the same preflight through Check and a refused publish (browser-tested on a repeat step in tests/e2e/ci/flow-repeat-step-checks.spec.ts), so this rule's own input is asserted in PHPUnit (the editor sets onError on the edge). PHPUnit FlowNodeConfigVocabularyTest::testABuriedNonDefaultOnErrorPolicyIsRefused}
 
 #### Scenario: A buried default onError policy only warns
 
@@ -227,7 +227,7 @@ when the body does not describe a flow graph at all. It SHALL use the same
 - **GIVEN** a flow naming a type its enabled owner does not provide
 - **WHEN** it is posted to the validate endpoint
 - **THEN** the response is 200 with `valid: false` and the finding listed
-- @e2e exclude {the validate endpoint answers for a document the editor cannot build (an unregistered step type); PHPUnit FlowControllerTest::testValidateReportsBlockingFindings and ::testValidateTreatsAnAbsentAppAsAWarning}
+- @e2e tests/e2e/ci/flow-repeat-step-checks.spec.ts (the editor's Check posts the draft to the validate endpoint and lists the blocking finding)
 
 #### Scenario: A body that is not a graph is rejected
 
