@@ -55,3 +55,4 @@ PHASE 1 BUILD
 - 2026-12-09T00:10:52Z MERGED openregister#14232 (main-red Architecture) by the coordinator; #14230 (#2328) still MERGE PLEASE [skip ci]
 - 2026-12-09T00:11:12Z MERGED openregister#14230 (Fixes #2328 tombstone ledger) by the coordinator; all PRs of this run merged [skip ci]
 - 2026-12-09T00:14:24Z RESUME OPENREGISTER-FIXES batch 27 #2283/#2288 (session or-a4-20261209T001417), lease or-issues-27-2288-2283, branch app-lane/or-a4/or-issues-27-2288-2283 [skip ci]
+- 2026-12-09T00:21:45Z START OPENREGISTER-FIXES batch 23 #4052 (publish a shareable configuration from the Configuration store pane; trust section and store types already landed), lease or-issues-23-4052, branch app-lane/or-a4/or-issues-23-4052-nextcloud-vue [skip ci]
