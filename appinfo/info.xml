@@ -215,6 +215,7 @@ Vrij en open source onder de EUPL-licentie.
 		<job>OCA\OpenRegister\BackgroundJob\DsarDpiaDetectionJob</job>
 		<job>OCA\OpenRegister\BackgroundJob\DbalIntrospectionJob</job>
 		<job>OCA\OpenRegister\BackgroundJob\OAuth2TokenRefreshJob</job>
+		<job>OCA\OpenRegister\BackgroundJob\VaultBacklogMigrationJob</job>
 		<job>OCA\OpenRegister\Notifications\BackgroundJob\ScheduledReportJob</job>
 		<job>OCA\OpenRegister\BackgroundJob\GroupReconcilerJob</job>
 		<!--

@@ -2727,7 +2727,7 @@ components:
       - ".*/lib/AppHost/Settings/[^/]*"
       - ".*/lib/AppHost/Store/[^/]*"
       - ".*/lib/AppHost/Store/Source/[^/]*"
-      - ".*/lib/BackgroundJob/(BackfillEmailLinkMessageIdJob|BagRefreshJob|CalendarLinkBackfillRun|ConnectionSeamReportJob|ContextChatSubmissionJob|HandoffQueueDrainJob|IntegrationsJobHandlesInterface|OAuth2TokenRefreshJob|RequestAlertJob|SyncDataJob|WebhookDeliveryJob|WebhookRetryJob)[.]php"
+      - ".*/lib/BackgroundJob/(BackfillEmailLinkMessageIdJob|BagRefreshJob|CalendarLinkBackfillRun|ConnectionSeamReportJob|ContextChatSubmissionJob|HandoffQueueDrainJob|IntegrationsJobHandlesInterface|OAuth2TokenRefreshJob|RequestAlertJob|SyncDataJob|VaultBacklogMigrationJob|WebhookDeliveryJob|WebhookRetryJob)[.]php"
       - ".*/lib/BackgroundJob/Support/OAuth2TokenRefreshServices[.]php"
       - ".*/lib/BackgroundJob/Support/SyncDataServices[.]php"
       - ".*/lib/BackgroundJob/Support/WebhookDeliveryStores[.]php"
