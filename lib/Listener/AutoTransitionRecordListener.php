@@ -167,6 +167,6 @@ class AutoTransitionRecordListener implements IEventListener {
 			return [];
 		}
 
-		return ($object->getObject() ?? []);
+		return ($object->getObject());
 	}//end dataOf()
 }//end class

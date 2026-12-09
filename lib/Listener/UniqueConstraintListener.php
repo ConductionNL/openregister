@@ -280,7 +280,7 @@ class UniqueConstraintListener implements IEventListener, UniqueConstraintListen
 		$schema = $this->schemas->find(id: $reference, _rbac: false, _multitenancy: false);
 		$constraints = $this->evaluator->constraints(configuration: $schema->getConfiguration(), includeLegacy: false);
 		$data = $object->getObject();
-		if ($constraints === [] || is_array($data) === false) {
+		if ($constraints === []) {
 			return null;
 		}
 

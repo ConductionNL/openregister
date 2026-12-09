@@ -267,6 +267,11 @@ describe('ViewObject metadata and titles', () => {
 		expect(modal({ formData: null }).metadataProperties).toEqual([])
 	})
 
+	it('reads a row without an @self block (an object-source schema) as not validated (#2722)', () => {
+		const rows = modal({ formData: { id: 7, applicant_id: 1 } }).metadataProperties
+		expect(rows.find(([label]) => label === 'Validation')[1]).toBe('Not validated')
+	})
+
 	it('titles a new record and an existing one with its schema', () => {
 		expect(modal().getModalTitle()).toBe('Add Object')
 		objectStore.objectItem = { '@self': { id: 1, name: 'Case 1' } }

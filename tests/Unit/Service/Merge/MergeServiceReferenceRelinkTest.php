@@ -77,6 +77,21 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\Survivorship\SurvivorshipTierPolicy::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Survivorship\SurvivorshipTrustLookup::class)]
 #[UsesClass(\OCA\OpenRegister\Service\WriteCause::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\PropertyAuthorization::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectsMergedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\MergeInstruction::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Merge\RoundTripDates::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\BulkBatchDefaults::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\BulkSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
 class MergeServiceReferenceRelinkTest extends TestCase {
 
 	/** @var array<string, array{register: string, schema: string, data: array<string, mixed>}> */

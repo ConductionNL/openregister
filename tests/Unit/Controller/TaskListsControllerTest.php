@@ -42,4 +42,36 @@ class TaskListsControllerTest extends TestCase {
 
 		$this->assertSame(401, $result->getStatus());
 	}
+
+	/**
+	 * A user without a task list gets one made with 201; the name defaults to the translated "Tasks" (#977).
+	 */
+	public function testCreateMakesTheSessionUsersListWith201(): void {
+		$user = $this->createMock(\OCP\IUser::class);
+		$user->method('getUID')->willReturn('newbie');
+		$session = $this->createMock(\OCP\IUserSession::class);
+		$session->method('getUser')->willReturn($user);
+		$l10n = $this->createMock(\OCP\IL10N::class);
+		$l10n->method('t')->willReturn('Taken');
+		$locator = $this->createMock(\OCA\OpenRegister\Service\Task\VtodoCalendarLocator::class);
+		$locator->expects($this->once())->method('ensureForUser')->with('newbie', 'Taken')
+			->willReturn(['id' => 9, 'uri' => 'tasks', 'created' => true]);
+
+		$result = (new TaskListsController($this->createMock(IRequest::class), $this->createMock(ObjectCalendarTasksInterface::class), $locator, $session, $l10n))->create();
+
+		$this->assertSame(201, $result->getStatus());
+		$this->assertSame('tasks', $result->getData()['uri']);
+	}
+
+	/**
+	 * Without a session user nothing is made.
+	 */
+	public function testCreateWithoutASessionAnswers401(): void {
+		$locator = $this->createMock(\OCA\OpenRegister\Service\Task\VtodoCalendarLocator::class);
+		$locator->expects($this->never())->method('ensureForUser');
+
+		$result = (new TaskListsController($this->createMock(IRequest::class), $this->createMock(ObjectCalendarTasksInterface::class), $locator, $this->createMock(\OCP\IUserSession::class)))->create();
+
+		$this->assertSame(401, $result->getStatus());
+	}
 }

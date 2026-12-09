@@ -24,6 +24,7 @@ unreadable field does not lose the trigger. The catalog SHALL list these trigger
 - **GIVEN** a queued subjectless run carrying a payload
 - **WHEN** the worker advances it
 - **THEN** the run's first item is the payload
+- @e2e exclude worker pass with no screen: the cron FlowRunWorker seeds the subjectless run, and a run's item contents are not rendered on any page (the Steps tab shows counts only); PHPUnit FlowRunAdvancerFailureTest::testASubjectlessRunIsSeededFromItsPayload
 
 ### Requirement: Native triggers match on the trigger id alone (REQ-NT-002)
 
