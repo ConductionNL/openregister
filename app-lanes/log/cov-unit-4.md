@@ -61,3 +61,4 @@
 - 2026-12-09T02:05:07Z MERGED pipelinq#4938 (b4: ~96/249 batch lines, 12 classes to 100%; verified after merging development: 10969 tests, only the #4934 failure) [skip ci]
 - 2026-12-09T02:13:05Z MERGED pipelinq#4939 (b2: ~85 lines, 12 classes to 100%) #4940 (b1: ~140 lines, 23 classes to 100% + .coverage-baseline 98.05 -> 98.67); each verified after merging development with pcov (0 risky; 11078 tests, only the #4934 failure). pcov phpunit-unit.xml 98.55% (68601/69607) at 11846b6 -> 99.17% (69034/69613). b5/b6 still running [skip ci]
 - 2026-12-09T02:14:22Z MERGED pipelinq#4934 (by the coordinator from MERGE PLEASE): development's CommercialAnalyticsServiceTest red is fixed [skip ci]
+- 2026-12-09T02:22:42Z MERGED pipelinq#4941 (b6: 109/135 batch lines, 53 test files; verified after merging development incl. #4934: 11149 tests OK, 0 risky). pcov 99.33% (69147/69614). b5, b7, b8 still running [skip ci]
