@@ -21,6 +21,7 @@ every surface that shows live runs shows it as running indefinitely.
 - **WHEN** the worker makes a pass
 - **THEN** the run's status is `failed`
 - **AND** its error says it was abandoned and can be retried
+- @e2e exclude worker pass with no screen; the stale-run reaper runs in the FlowRunWorker background job and its GIVEN (a run left in running two days ago) cannot be produced from a browser; PHPUnit FlowRunWorkerStaleTest::testAnAbandonedRunIsFailedWithAReadableReason
 
 ### Requirement: An abandoned run is never restarted automatically
 
@@ -36,6 +37,7 @@ a decision for a person.
 - **GIVEN** an abandoned run
 - **WHEN** the worker reaps it
 - **THEN** no run is queued and no flow is executed
+- @e2e exclude worker pass with no screen; "nothing queued or executed" is an absence inside the FlowRunWorker background job; PHPUnit FlowRunWorkerStaleTest::testAnAbandonedRunIsNeverRequeued
 
 ### Requirement: The abandonment window is configurable and can be switched off
 
@@ -52,12 +54,14 @@ longer SHALL be able to opt out rather than have live work failed.
 - **GIVEN** a configured window of 90 minutes
 - **WHEN** the worker makes a pass
 - **THEN** the stale query is asked for runs untouched since ~90 minutes ago
+- @e2e exclude the cutoff the FlowRunWorker background job passes to FlowRunMapper::findStale, an internal query argument no screen shows; PHPUnit FlowRunWorkerStaleTest::testTheStaleWindowIsConfigurableAndPassedAsACutoff
 
 #### Scenario: Zero disables the reaper
 
 - **GIVEN** a configured window of `0`
 - **WHEN** the worker makes a pass
 - **THEN** no stale query is issued and no run is updated
+- @e2e exclude worker pass with no screen; "no stale query issued" is only observable on the mapper inside the FlowRunWorker background job; PHPUnit FlowRunWorkerStaleTest::testAZeroWindowSwitchesTheReaperOff
 
 ### Requirement: Reaping happens before new work in the same pass
 
@@ -69,3 +73,4 @@ mistake the `running` rows it has just created for abandoned ones.
 - **GIVEN** a pass that starts a queued run
 - **WHEN** that same pass reaps
 - **THEN** the run it just started is not failed
+- @e2e exclude call order inside one FlowRunWorker background-job pass (reap, then expire, then drain the queue), not visible from a browser; PHPUnit FlowRunWorkerPassTrailTest::testOnePassTrail and FlowRunWorkerExpiryTest::testExpiryHappensBeforeTheQueueIsDrained
