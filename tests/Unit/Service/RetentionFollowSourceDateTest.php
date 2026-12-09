@@ -33,7 +33,7 @@ use OCA\OpenRegister\Service\Archival\ArchiveActionDateCalculator;
 use OCA\OpenRegister\Service\Archival\RetentionRowScanner;
 use OCA\OpenRegister\Service\Archival\SelectielijstResolver;
 use OCA\OpenRegister\Service\Archival\SelectielijstStorage;
-use OCA\OpenRegister\Service\Object\SaveObjectWriterInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
 use OCA\OpenRegister\Service\RetentionRules;
 use OCA\OpenRegister\Service\RetentionService;
 use OCA\OpenRegister\Service\RetentionStores;
@@ -67,7 +67,7 @@ final class RetentionFollowSourceDateTest extends TestCase {
 				$this->createMock(RetentionRowScanner::class),
 				new ArchiveActionDateCalculator($objectMapper, $logger),
 				new SelectielijstResolver(
-					new SelectielijstStorage(settings: $settings, catalog: $catalog, writer: $this->createMock(SaveObjectWriterInterface::class)),
+					new SelectielijstStorage(settings: $settings, catalog: $catalog, writer: $this->createMock(ObjectWriterInterface::class)),
 					$logger
 				)
 			),

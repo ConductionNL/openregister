@@ -19,7 +19,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use DateTime;
-use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Verwerkingsactiviteit;
 use OCA\OpenRegister\Db\VerwerkingsactiviteitMapper;
@@ -138,25 +139,26 @@ class AvgRetentionErasureGoldenTest extends TestCase {
 		$db = $this->createMock(IDBConnection::class);
 		$db->method('getQueryBuilder')->willReturnCallback(fn () => $this->queryBuilder($case));
 
-		$objects = $this->createMock(MagicMapper::class);
-		$objects->method('find')->willReturnCallback(
-			function ($identifier, ...$rest) {
-				$this->log[] = ['find', $identifier, $rest];
-				if ($identifier === 'gone') {
-					throw new DoesNotExistException('none');
-				}
-
-				if ($identifier === 'broken') {
-					throw new RuntimeException('db down');
-				}
-
-				$object = new ObjectEntity();
-				$object->setUuid(is_string($identifier) === true ? $identifier : 'by-id-' . $identifier);
-				$object->setSchema('42');
-				return $object;
+		// The system read is the same find(): no register or schema, no deleted rows, RBAC and multitenancy off.
+		$find = function ($identifier, ...$rest) {
+			$this->log[] = ['find', $identifier, $rest];
+			if ($identifier === 'gone') {
+				throw new DoesNotExistException('none');
 			}
-		);
-		$objects->method('update')->willReturnCallback(
+
+			if ($identifier === 'broken') {
+				throw new RuntimeException('db down');
+			}
+
+			$object = new ObjectEntity();
+			$object->setUuid(is_string($identifier) === true ? $identifier : 'by-id-' . $identifier);
+			$object->setSchema('42');
+			return $object;
+		};
+		$objects = $this->createMock(ObjectReaderInterface::class);
+		$objects->method('findUnscoped')->willReturnCallback(fn ($identifier) => $find($identifier, null, null, false, false, false));
+		$writer = $this->createMock(ObjectWriterInterface::class);
+		$writer->method('update')->willReturnCallback(
 			function (ObjectEntity $entity) {
 				$this->log[] = ['update', $entity->getUuid(), $entity->getDeleted(), $entity->getProcessingActivityId()];
 				if ($entity->getUuid() === 'readonly') {
@@ -197,7 +199,7 @@ class AvgRetentionErasureGoldenTest extends TestCase {
 			);
 		}
 
-		return new AvgRetentionService($db, $this->createMock(VerwerkingsactiviteitMapper::class), $objects, $logger, $guard, $clocks);
+		return new AvgRetentionService($db, $this->createMock(VerwerkingsactiviteitMapper::class), $objects, $writer, $logger, $guard, $clocks);
 	}//end service()
 
 	private function queryBuilder(array $case): IQueryBuilder {

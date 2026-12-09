@@ -40,10 +40,11 @@ namespace OCA\OpenRegister\Service;
 use DateInterval;
 use DateTime;
 use Exception;
-use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Verwerkingsactiviteit;
 use OCA\OpenRegister\Db\VerwerkingsactiviteitMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
 use OCA\OpenRegister\Service\Archival\ArchivalRetentionGuard;
 use OCA\OpenRegister\Service\Deletion\RetentionClockService;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -105,7 +106,8 @@ class AvgRetentionService implements AvgRetentionPassInterface {
 	 *
 	 * @param IDBConnection $db DB for audit-trail aggregation.
 	 * @param VerwerkingsactiviteitMapperInterface $vrwMapper Catalog reader.
-	 * @param MagicMapperInterface $objectMapper Object loader.
+	 * @param ObjectReaderInterface $objects Object loader.
+	 * @param ObjectWriterInterface $writer Stores a stamped object.
 	 * @param LoggerInterface $logger Logger.
 	 * @param ArchivalRetentionGuard $archivalGuard Refuses erasure of a held or legally retained record.
 	 * @param RetentionClockService|null $clocks Reports a disagreement between the AVG and Archiefwet clocks.
@@ -115,7 +117,8 @@ class AvgRetentionService implements AvgRetentionPassInterface {
 	public function __construct(
 		private readonly IDBConnection $db,
 		private readonly VerwerkingsactiviteitMapperInterface $vrwMapper,
-		private readonly MagicMapperInterface $objectMapper,
+		private readonly ObjectReaderInterface $objects,
+		private readonly ObjectWriterInterface $writer,
 		private readonly LoggerInterface $logger,
 		private readonly ArchivalRetentionGuard $archivalGuard,
 		private readonly ?RetentionClockService $clocks = null,
@@ -600,7 +603,7 @@ class AvgRetentionService implements AvgRetentionPassInterface {
 	 */
 	private function saveErasure(ObjectEntity $object, array $candidate): bool {
 		try {
-			$this->objectMapper->update(entity: $object);
+			$this->writer->update(object: $object);
 			return true;
 		} catch (\Throwable $e) {
 			$this->logger->warning(
@@ -663,11 +666,7 @@ class AvgRetentionService implements AvgRetentionPassInterface {
 	 */
 	private function findUnscoped(int|string $identifier, array $candidate): ?ObjectEntity {
 		try {
-			return $this->objectMapper->find(
-				$identifier,
-				_rbac: false,
-				_multitenancy: false
-			);
+			return $this->objects->findUnscoped(identifier: $identifier);
 		} catch (DoesNotExistException $e) {
 			return null;
 		} catch (\Throwable $e) {
