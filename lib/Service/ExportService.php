@@ -434,8 +434,9 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	private function documentRows(ExportRequest $request): array {
-		$rows = array_map(
-			static fn (ObjectEntity $object): array => $object->jsonSerialize(),
+		$leftOut = array_fill_keys($request->personalPropertiesLeftOut(), true);
+		$rows    = array_map(
+			static fn (ObjectEntity $object): array => array_diff_key($object->jsonSerialize(), $leftOut),
 			$this->fetchObjectsForExport(request: $request)
 		);
 		if ($request->isForThePublic() === false) {
@@ -743,7 +744,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	 */
 	private function buildPdfSection(ExportRequest $request, array $objects): string {
 		$table = $this->exportTable(
-			headers: $this->getHeaders(schema: $request->schema, currentUser: $request->currentUser),
+			headers: $this->getHeaders(schema: $request->schema, currentUser: $request->currentUser, leftOut: $request->personalPropertiesLeftOut()),
 			objects: $objects
 		);
 
@@ -1029,7 +1030,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 		$sheet = $spreadsheet->createSheet();
 		$sheet->setTitle(SheetTitle::for(spreadsheet: $spreadsheet, slug: $request->schema?->getSlug()));
 
-		$headers = $this->getHeaders(schema: $request->schema, currentUser: $request->currentUser);
+		$headers = $this->getHeaders(schema: $request->schema, currentUser: $request->currentUser, leftOut: $request->personalPropertiesLeftOut());
 		foreach ($headers as $col => $header) {
 			SpreadsheetCell::set(sheet: $sheet, coordinate: $col . '1', value: $header);
 		}
@@ -1401,6 +1402,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	 *
 	 * @param Schema|null $schema Optional schema to export
 	 * @param IUser|null $currentUser Current user for permission checks
+	 * @param array<int, string> $leftOut The property names left out as personal data.
 	 *
 	 * @return (int|string)[]
 	 *
@@ -1414,7 +1416,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) ExplicitReveal's rules are pure functions.
 	 */
-	private function getHeaders(?Schema $schema = null, ?IUser $currentUser = null): array {
+	private function getHeaders(?Schema $schema = null, ?IUser $currentUser = null, array $leftOut = []): array {
 		// The export's explicit-reveal columns read masked, as on every other route.
 		$this->maskedColumns = array_fill_keys(ExplicitReveal::explicitProperties(schema: $schema), true);
 
@@ -1435,6 +1437,11 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 			foreach (array_keys($properties) as $fieldName) {
 				// Skip fields that are already in the default headers.
 				if (in_array($fieldName, ['id', 'uuid', 'uri', 'register', 'schema', 'created', 'updated']) === true) {
+					continue;
+				}
+
+				// Skip the personal-data properties an export asked to leave out (dossiq#5323).
+				if (in_array($fieldName, $leftOut, true) === true) {
 					continue;
 				}
 
