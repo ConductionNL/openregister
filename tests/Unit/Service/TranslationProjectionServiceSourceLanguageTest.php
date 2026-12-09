@@ -23,12 +23,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Db\TranslationMapper;
 use OCA\OpenRegister\Service\Object\TranslationHandler;
-use OCA\OpenRegister\Service\RegisterSchemaMappers;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaLookupInterface;
 use OCA\OpenRegister\Service\SourceLanguageLookup;
 use OCA\OpenRegister\Service\TranslationProjectionService;
 use OCA\OpenRegister\Service\TranslationStores;
@@ -54,7 +52,7 @@ class TranslationProjectionServiceSourceLanguageTest extends TestCase {
 		parent::setUp();
 		$this->service = new TranslationProjectionService(
 			new TranslationStores($this->createMock(TranslationMapper::class), $this->createMock(TranslationHandler::class)),
-			new RegisterSchemaMappers($this->createMock(RegisterMapper::class), $this->createMock(SchemaMapper::class)),
+			$this->createMock(SchemaLookupInterface::class),
 			$this->createMock(IUserSession::class),
 			new NullLogger()
 		);
