@@ -102,7 +102,7 @@ class ConfigurationSettingsHandler {
 	 * Constructor for ConfigurationSettingsHandler
 	 *
 	 * @param IAppConfig                   $appConfig Configuration service.
-	 * @param SettingsDirectory            $directory The group manager, user manager and organisation mapper.
+	 * @param SettingsDirectory            $directory The group manager, user manager and tenancy port.
 	 * @param ConfigurationSettingsSupport $support   The logger, app manager, announcer and change recorder.
 	 *
 	 * @return void
@@ -323,14 +323,7 @@ class ConfigurationSettingsHandler {
 	 */
 	private function getAvailableOrganisations(): array {
 		try {
-			$organisations = $this->directory->organisationMapper->findAllWithUserCount();
-			$tenants = [];
-
-			foreach ($organisations as $organisation) {
-				$tenants[$organisation->getUuid()] = $organisation->getName();
-			}
-
-			return $tenants;
+			return $this->directory->tenancy->organisationNames();
 		} catch (Exception $e) {
 			// Return empty array if organisations are not available.
 			return [];
