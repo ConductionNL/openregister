@@ -261,7 +261,7 @@ class ReportRenderJob extends TimedJob {
 	 * @return void
 	 */
 	private function renderIfDue(ObjectEntity $dashboard, ScheduledRenderPassRun $pass): void {
-		$payload = $dashboard->getObject() ?? [];
+		$payload = $dashboard->getObject();
 		$dashboardRun = new DashboardRenderRun(dashboard: $dashboard, payload: $payload);
 		if ($this->shouldRender(run: $dashboardRun, now: $pass->now) === false) {
 			$pass->skipped++;

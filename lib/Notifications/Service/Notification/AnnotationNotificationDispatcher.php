@@ -1004,10 +1004,6 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 			return 'register:' . $register;
 		}
 
-		if (is_int($register) === true) {
-			return 'register:' . (string)$register;
-		}
-
 		return null;
 	}//end registerScope()
 
@@ -1980,7 +1976,7 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 			return (string)($hook['url'] ?? '');
 		}
 
-		$data  = ($firing->object->getObject() ?? []);
+		$data  = $firing->object->getObject();
 		$value = ($data[$field] ?? null);
 		if (is_string($value) === false) {
 			return '';
@@ -2043,7 +2039,7 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 				'uuid' => (string)($firing->object->getUuid() ?? ''),
 				'register' => $firing->object->getRegister(),
 				'schema' => $firing->object->getSchema(),
-				'data' => $firing->object->getObject() ?? [],
+				'data' => $firing->object->getObject(),
 			],
 			'recipients' => $firing->recipients,
 			'context' => $firing->context,

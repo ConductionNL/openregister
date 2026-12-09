@@ -166,9 +166,7 @@ class AuthorizationAuditService implements RegisterAccessChangeLogInterface, Sch
 		try {
 			$register = $this->registerMapper->find($registerId);
 			$schemas = $register->getSchemas();
-			if (is_array($schemas) === true) {
-				$affectedSchemaCount = count($schemas);
-			}
+			$affectedSchemaCount = count($schemas);
 		} catch (\Throwable $e) {
 			// The count is informational; an unreadable register reports zero.
 			$this->runtime->logger->debug(

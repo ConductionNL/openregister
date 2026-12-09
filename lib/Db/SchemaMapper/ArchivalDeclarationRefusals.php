@@ -136,7 +136,7 @@ final class ArchivalDeclarationRefusals {
 		$annotation->faults()->refuseWith(
 			messages: ExpiryDeclaration::faults(
 				block: ExpiryDeclaration::rawBlock(configuration: ($schema->getConfiguration() ?? [])),
-				properties: ($schema->getProperties() ?? [])
+				properties: $schema->getProperties()
 			)
 		);
 	}//end checkExpiry()
@@ -161,7 +161,7 @@ final class ArchivalDeclarationRefusals {
 		$annotation = new SchemaAnnotation(schema: $schema, key: InheritedAppraisal::ANNOTATION);
 		if ($annotation->isWritten() === true) {
 			$annotation->faults()->refuseWith(
-				messages: (new RetentionAnnotationValidator())->validate(annotation: $annotation->value(), properties: ($schema->getProperties() ?? []))
+				messages: (new RetentionAnnotationValidator())->validate(annotation: $annotation->value(), properties: $schema->getProperties())
 			);
 		}
 	}//end checkRetention()

@@ -339,9 +339,7 @@ class ReportRenderService {
 	private function normalisePayload($dashboard): array {
 		if ($dashboard instanceof ObjectEntity === true) {
 			$payload = $dashboard->getObject();
-			if (is_array($payload) === true) {
-				return $payload;
-			}
+			return $payload;
 
 			return [];
 		}

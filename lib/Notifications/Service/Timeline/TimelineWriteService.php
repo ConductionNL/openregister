@@ -346,9 +346,7 @@ class TimelineWriteService {
 	private function blockVariables(ObjectEntity $object, array $data): array {
 		$objectValues = [];
 		$objectData = $object->getObject();
-		if (is_array($objectData) === true) {
-			$objectValues = $objectData;
-		}
+		$objectValues = $objectData;
 
 		return array_merge(
 			$objectValues,

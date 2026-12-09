@@ -569,7 +569,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 		$table = (new RecordPdfRows())->table(
 			title: (string) ($object->getName() ?? $object->getUuid() ?? 'Record'),
 			uuid: $object->getUuid(),
-			properties: $schema->getProperties() ?? [],
+			properties: $schema->getProperties(),
 			readable: fn (string $name): bool => $this->propertyRbacHandler->canReadProperty(
 				property: new SchemaProperty(schema: $schema, name: $name),
 				request: new PropertyAccessRequest(object: $data)

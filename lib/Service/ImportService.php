@@ -1758,7 +1758,7 @@ class ImportService implements ObjectImporterInterface {
 	private function cachedSchemaProperties(Schema $schema): array {
 		$schemaIdKey = (string)$schema->getId();
 		if (isset($this->schemaPropertiesCache[$schemaIdKey]) === false) {
-			$this->schemaPropertiesCache[$schemaIdKey] = $schema->getProperties() ?? [];
+			$this->schemaPropertiesCache[$schemaIdKey] = $schema->getProperties();
 		}
 
 		return $this->schemaPropertiesCache[$schemaIdKey];

@@ -272,7 +272,7 @@ class DuplicateDetectionService implements DuplicateDetectionServiceInterface {
 			array_filter(
 				$run->getObjects(),
 				fn (ObjectEntity $object): bool => $this->comparator->blockingToken(
-					data: ($object->getObject() ?? []),
+					data: $object->getObject(),
 					keys: $run->getBlockingKeys()
 				) === $token
 			)

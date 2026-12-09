@@ -246,7 +246,7 @@ class ArchivalRetentionTask extends TimedJob {
 	 * @return void
 	 */
 	private function sweepRegister(Register $register, DateTimeInterface $now): void {
-		foreach (($register->getSchemas() ?? []) as $schemaId) {
+		foreach ($register->getSchemas() as $schemaId) {
 			$schema = $this->loadSchema(schemaId: $schemaId);
 			if ($schema === null) {
 				continue;
@@ -284,9 +284,6 @@ class ArchivalRetentionTask extends TimedJob {
 	 */
 	private function extractArchivalAnnotation(Schema $schema): ?array {
 		$configuration = ($schema->getConfiguration() ?? []);
-		if (is_array($configuration) === false) {
-			return null;
-		}
 
 		$annotation = ($configuration['x-openregister-archival'] ?? null);
 		if (is_array($annotation) === false) {
