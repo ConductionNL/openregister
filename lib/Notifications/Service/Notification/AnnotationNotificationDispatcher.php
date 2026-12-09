@@ -578,6 +578,26 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 	}//end noteContext()
 
 	/**
+	 * The declared JSON Schema type of each property, for the type-aware filter comparison.
+	 *
+	 * @param Schema $schema The schema carrying the rules.
+	 *
+	 * @return array<string, string> Property name to its `type`, when it declares one as a string.
+	 *
+	 * @spec openspec/changes/notification-created-filter-type-aware-comparison/tasks.md#task-2.1
+	 */
+	private static function propertyTypes(Schema $schema): array {
+		$types = [];
+		foreach ($schema->getProperties() as $name => $property) {
+			if (is_array($property) === true && is_string($property['type'] ?? null) === true) {
+				$types[(string)$name] = $property['type'];
+			}
+		}
+
+		return $types;
+	}//end propertyTypes()
+
+	/**
 	 * Whether the rule fires for this event: trigger match, organisation pin
 	 * and idempotency claim, in that order.
 	 *
@@ -595,7 +615,7 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 	private function ruleApplies(RuleFiring $firing, string $trigger): bool {
 		$matcher = new NotificationTriggerMatcher(
 			trigger: $trigger,
-			context: array_merge($firing->context, ['_data' => $firing->data])
+			context: array_merge($firing->context, ['_data' => $firing->data, '_types' => self::propertyTypes(schema: $firing->schema)])
 		);
 		if ($matcher->matches(triggerSpec: ($firing->spec['trigger'] ?? [])) === false) {
 			return false;
