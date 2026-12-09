@@ -37,7 +37,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Listener;
 
 use OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
+use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Listener\Support\HandlesObjectDeletion;
@@ -60,12 +60,12 @@ class ContentReportRemovalListener implements IEventListener {
 	 * Wire collaborators.
 	 *
 	 * @param ContentReportServiceInterface $reports The reports and their copies.
-	 * @param AuditTrailMapperInterface $auditTrail Records the removal against the copy.
+	 * @param AuditTrailMapper $auditTrail Records the removal against the copy.
 	 * @param LoggerInterface $logger PSR logger for warnings.
 	 */
 	public function __construct(
 		private readonly ContentReportServiceInterface $reports,
-		private readonly AuditTrailMapperInterface $auditTrail,
+		private readonly AuditTrailMapper $auditTrail,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()

@@ -60,24 +60,29 @@ empty result).
 #### Scenario: Candidate loading is access-scoped
 - **WHEN** the candidate set is loaded for detection
 - **THEN** it MUST be retrieved through the RBAC- and tenant-scoped object query path under the calling user's session
+- @e2e exclude server-side candidate read with no screen of its own; PHPUnit DuplicateDetectionServiceGoldenTest records every candidate read as ObjectService::findAll with no _rbac or _multitenancy override, the session-scoped query path; what a steward may not read never reaches the duplicates page
 
 #### Scenario: Match rule resolves a nested dot-path field
 - **WHEN** a match rule declares `field: "goldenRecord.email"` (`exact`) and two objects share the same value at `object.goldenRecord.email`, with different top-level `email` values (or none at all)
 - **THEN** the two objects MUST be compared on the nested value and MUST be flagged as a pair when the score meets the threshold
 - **AND** `matchedOn` MUST include `"goldenRecord.email"`
+- @e2e exclude pure field resolution with no screen of its own; PHPUnit DuplicateDetectionServiceTest::testNestedDotPathMatchRuleFindsDuplicate
 
 #### Scenario: Blocking key resolves a nested dot-path field
 - **WHEN** the annotation declares `blockingKeys: ["goldenRecord.postalCode"]` and two objects share an equal value at `object.goldenRecord.postalCode`
 - **THEN** the two objects MUST land in the same blocking bucket and be eligible for comparison
+- @e2e exclude pure field resolution with no screen of its own; PHPUnit DuplicateDetectionServiceTest::testNestedDotPathBlockingKeyPartitionsCandidates (the page-level blocking result is the e2e of 'Blocking keys restrict comparison')
 
 #### Scenario: Missing segment in a nested path resolves to null, not an error
 - **WHEN** a match rule declares `field: "goldenRecord.email"` and an object's payload has no `goldenRecord` key at all (or `goldenRecord` is not an array)
 - **THEN** the resolved value for that object MUST be `null`
 - **AND** the comparison MUST proceed without throwing, scoring that field `0.0` similarity for the pair
+- @e2e exclude pure field resolution with no screen of its own; PHPUnit DuplicateDetectionServiceTest::testMissingNestedSegmentResolvesToNullWithoutThrowing
 
 #### Scenario: Plain top-level field resolution is unchanged
 - **WHEN** a match rule or blocking key declares a plain, dot-free field name (e.g. `"email"`)
 - **THEN** resolution MUST behave exactly as a direct top-level array read, with no change in outcome from prior behaviour
+- @e2e exclude pure field resolution with no screen of its own; PHPUnit DuplicateDetectionServiceTest::testPlainTopLevelFieldBackwardCompatUnaffected (top-level fields are what duplicate-candidates-page.spec.ts pairs on)
 
 ### Requirement: A candidate can be checked against the stored objects before it is saved
 
@@ -145,6 +150,7 @@ dismissal and its reversal SHALL be on the audit trail.
 - **GIVEN** a dismissed pair
 - **WHEN** an administrator reads the dismissal
 - **THEN** it names the actor, the reason and the moment
+- @e2e exclude no screen reads a dismissal back (the duplicates page has no dismissal list); PHPUnit DismissedPairStoreTest::testDismissalNamesWhoWhyAndWhen asserts actor, reason and moment on the stored row
 
 ### Requirement: A nominated property warns when its value already exists (REQ-DMD-004)
 
@@ -162,12 +168,14 @@ different declaration and keeps its meaning.
 - **GIVEN** a schema nominating `kvkNumber` and an existing object holding `69599084`
 - **WHEN** a second object is saved with the same value
 - **THEN** the save succeeds and the response warns, naming the existing object
+- @e2e exclude the warning is an API response field no OpenRegister screen renders (the leaf app's intake form shows it); PHPUnit UniqueHintCheckerTest::testASecondRecordOnTheSameValueWarns and ObjectsControllerUniqueHintWarningsTest::testADuplicateIsAWarningNotARefusal; an API check is Newman's job
 
 #### Scenario: the warning fires on an update too
 
 - **GIVEN** the same schema and an existing object holding the value
 - **WHEN** another object is updated to that value
 - **THEN** the response warns, naming the existing object
+- @e2e exclude the warning is an API response field no OpenRegister screen renders; PHPUnit UniqueHintCheckerTest::testTheWarningFiresOnAnUpdate; an API check is Newman's job
 
 #### Scenario: a hint on an undeclared property is refused at schema save
 
@@ -210,6 +218,7 @@ When `TextExtractionService` stores a file's text chunks it SHALL store a 128-va
 - **WHEN** a reviewer asks for near duplicates of that object
 - **THEN** one group holds the three mail files with `mail.eml` as representative and a similarity of at least 0.9 for each
 - **AND** `besluit.pdf` is in no group
+- @e2e exclude GET /api/files/near-duplicates has no screen of its own; PHPUnit NearDuplicateEndpointTest::testReadableNearIdenticalFilesOfAnObjectAreGrouped, TextGroupsTest::testThreeCopiesFormOneGroup and TextGroupsTest::testTheEarliestFileRepresents; an API check is Newman's job
 
 #### Scenario: a file the caller may not read is not revealed
 <!-- @e2e exclude Covered by PHPUnit NearDuplicateEndpointTest::testAnUnreadableFileIsLeftOutBeforeComparing. -->

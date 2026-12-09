@@ -56,6 +56,7 @@ use OCA\OpenRegister\Db\AuditTrail\SlugBackfill;
 use OCA\OpenRegister\Db\AuditTrail\AuditedObject;
 use OCA\OpenRegister\Db\AuditTrail\ToolInvocation;
 use OCA\OpenRegister\Service\Audit\AuditSinkShipperInterface;
+use OCA\OpenRegister\Service\Audit\AuditTombstoneLedgerInterface;
 use OCA\OpenRegister\Service\Audit\AuditTrailCollaborators;
 use OCA\OpenRegister\Service\Audit\PurposeGuardInterface;
 use OCA\OpenRegister\Service\WriteCause;
@@ -105,7 +106,10 @@ use Throwable;
  */
 class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 
-	use TrailRetentionTrait;
+	// The audit trail is never cleared wholesale (#1774): the trait's clear-all stays private here.
+	use TrailRetentionTrait {
+		clearAllLogs as private;
+	}
 
 	/**
 	 * The trail this mapper holds, as its retention log messages name it.
@@ -113,6 +117,13 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 	 * @var string
 	 */
 	private const TRAIL_NOUN = 'audit trail';
+
+	/**
+	 * Rows tombstoned per transaction by a purge.
+	 *
+	 * @var integer
+	 */
+	private const TOMBSTONE_WINDOW = 500;
 
 	/**
 	 * The only slug backfill mode: fill slugs that are missing (a set slug is never rewritten).
@@ -1342,8 +1353,10 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 	/**
 	 * The per-field changes between the old and new state.
 	 *
-	 * Delete, read and referential-integrity actions record no diff: their new
-	 * state is legitimately absent. Only an update records removed fields.
+	 * A delete records every property value the object held, as a change to
+	 * null, so the entry still says what was deleted once the row is purged.
+	 * Read and the other referential-integrity actions record no diff. Only an
+	 * update records removed fields.
 	 *
 	 * @param array{old: ObjectEntity|null, new: ObjectEntity|null} $pair   The old and new states.
 	 * @param string                                                $action The resolved action.
@@ -1353,6 +1366,11 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	private function diffForAudit(array $pair, string $action): array {
+		if (self::recordsSnapshot(action: $action) === true) {
+			// The deleted row is purged later; the entry keeps what was deleted (#4299).
+			return $this->removedFields(oldArray: ($pair['old']?->getObject() ?? []), newArray: []);
+		}
+
 		if (self::recordsNoDiff(action: $action) === true) {
 			return [];
 		}
@@ -1370,7 +1388,20 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 	}//end diffForAudit()
 
 	/**
-	 * Whether an action records no diff: delete, read and referential-integrity actions.
+	 * Whether an action deletes the object: a delete, or a referential-integrity root or cascade delete.
+	 *
+	 * @param string $action The resolved action.
+	 *
+	 * @return bool True when the entry records the deleted object's values.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private static function recordsSnapshot(string $action): bool {
+		return in_array($action, ['delete', 'referential_integrity.cascade_delete', 'referential_integrity.root_delete'], true);
+	}//end recordsSnapshot()
+
+	/**
+	 * Whether an action records no diff: read and the other referential-integrity actions.
 	 *
 	 * @param string $action The resolved action.
 	 *
@@ -2812,38 +2843,13 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 	 */
 	public function purgeExpiredLogs(): int {
 		try {
-			// Get the query builder for database operations.
-			$qb = $this->db->getQueryBuilder();
-
-			// Tombstone rather than delete: destroy the payload, keep the row
-			// and its chain links. `changed` holds the actual before/after
-			// data; user/session/request/ip are the personal identifiers a
-			// retention purge is meant to remove. Everything retained here is
-			// structural: which register/schema/object was acted on, when, and
-			// the hash pair that proves the row was not substituted.
-			//
-			// ⚠️ `changed` and `user` are NOT NULL; the other four are nullable.
-			// Blanking all six to NULL made this statement throw on EVERY run,
-			// and the catch below swallowed it — so the retention purge had
-			// never once succeeded: 3,254,448 rows on the dev instance, 0 of
-			// them purged, 13,472 already past their `expires`. An empty JSON
-			// object and an empty string destroy the payload and the identifier
-			// just as completely while satisfying the constraints, which keeps
-			// this a data change rather than a migration.
-			$qb->update('openregister_audit_trails')
-				->set('purged_at', $qb->createFunction('NOW()'))
-				->set('changed', $qb->createNamedParameter('{}'))
-				->set('user', $qb->createNamedParameter(''))
-				->set('user_name', $qb->createNamedParameter(null))
-				->set('session', $qb->createNamedParameter(null))
-				->set('request', $qb->createNamedParameter(null))
-				->set('ip_address', $qb->createNamedParameter(null))
-				->where($qb->expr()->isNotNull('expires'))
-				->andWhere($qb->expr()->lt('expires', $qb->createFunction('NOW()')))
-				->andWhere($qb->expr()->isNull('purged_at'));
-
-			// The number of affected rows is the number of entries tombstoned.
-			return $qb->executeStatement();
+			return $this->tombstoneWhere(
+				scope: static function (IQueryBuilder $qb): void {
+					$qb->andWhere($qb->expr()->isNotNull('expires'))
+						->andWhere($qb->expr()->lt('expires', $qb->createFunction('NOW()')));
+				},
+				reason: AuditTombstoneLedgerInterface::REASON_RETENTION
+			);
 		} catch (\Exception $e) {
 			$this->rethrowLogged(failure: 'clear expired ' . self::TRAIL_NOUN . ' logs', exception: $e);
 		}//end try
@@ -3055,22 +3061,101 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 	 * @spec openspec/specs/deletion-audit-trail/spec.md
 	 */
 	public function tombstoneObjectTrail(string $objectUuid, ActionScope $scope): int {
-		$qb = $this->db->getQueryBuilder();
-		$qb->update('openregister_audit_trails')
-			->set('purged_at', $qb->createFunction('NOW()'))
-			->set('changed', $qb->createNamedParameter('{}'))
-			->set('user', $qb->createNamedParameter(''))
-			->set('user_name', $qb->createNamedParameter(null))
-			->set('session', $qb->createNamedParameter(null))
-			->set('request', $qb->createNamedParameter(null))
-			->set('ip_address', $qb->createNamedParameter(null))
-			->where($qb->expr()->eq('object_uuid', $qb->createNamedParameter($objectUuid)))
-			->andWhere($qb->expr()->isNull('purged_at'));
-
-		self::andActionScope(qb: $qb, scope: $scope);
-
-		return (int)$qb->executeStatement();
+		return $this->tombstoneWhere(
+			scope: static function (IQueryBuilder $qb) use ($objectUuid, $scope): void {
+				$qb->andWhere($qb->expr()->eq('object_uuid', $qb->createNamedParameter($objectUuid)));
+				self::andActionScope(qb: $qb, scope: $scope);
+			},
+			reason: AuditTombstoneLedgerInterface::REASON_DESTRUCTION
+		);
 	}//end tombstoneObjectTrail()
+
+	/**
+	 * Tombstone the live rows a scope selects, recording each in the tombstone ledger.
+	 *
+	 * Rows are read first, then tombstoned by id and recorded in the same
+	 * transaction, in windows. The ledger entry is what proves a tombstone
+	 * lawful (#2328): a `purged_at` stamp with no entry reads as a break in
+	 * verifyChain(). If the entry cannot be written, the tombstone rolls back.
+	 *
+	 * Tombstoning rather than deleting: the payload is destroyed, but the row,
+	 * its id, `created` and hash pair survive, so the chain still links across
+	 * it. `changed` and `user` are NOT NULL, hence the empty object and string.
+	 *
+	 * @param \Closure(IQueryBuilder): void $scope  Adds the scope's conditions to a select.
+	 * @param string                        $reason Why the rows are purged, as the ledger records it.
+	 *
+	 * @return int The rows tombstoned.
+	 *
+	 * @spec openspec/specs/audit-hash-chain/spec.md#requirement-a-tombstone-shall-be-proven-by-the-tombstone-ledger
+	 */
+	private function tombstoneWhere(\Closure $scope, string $reason): int {
+		$ledger = $this->container->get(AuditTombstoneLedgerInterface::class);
+		// Older tombstones are taken in first, so this run's rows are never mistaken for them.
+		$ledger->adopt();
+
+		$total = 0;
+		do {
+			$qb = $this->db->getQueryBuilder();
+			$qb->select('id', 'hash')
+				->from('openregister_audit_trails')
+				->where($qb->expr()->isNull('purged_at'))
+				->orderBy('id', 'ASC')
+				->setMaxResults(self::TOMBSTONE_WINDOW);
+			$scope($qb);
+			$result = $qb->executeQuery();
+			$rows = $result->fetchAll();
+			$result->closeCursor();
+
+			if ($rows !== []) {
+				$total += $this->tombstoneRows(rows: $rows, ledger: $ledger, reason: $reason);
+			}
+		} while (count($rows) === self::TOMBSTONE_WINDOW);
+
+		return $total;
+	}//end tombstoneWhere()
+
+	/**
+	 * Tombstone one window of rows and record them in the ledger, in one transaction.
+	 *
+	 * @param array<int, array<string, mixed>> $rows   The rows, with id and hash.
+	 * @param AuditTombstoneLedgerInterface    $ledger The ledger.
+	 * @param string                           $reason Why the rows are purged.
+	 *
+	 * @return int The rows tombstoned.
+	 *
+	 * @throws Throwable When the write or the ledger entry fails; nothing is kept then.
+	 */
+	private function tombstoneRows(array $rows, AuditTombstoneLedgerInterface $ledger, string $reason): int {
+		$hashes = [];
+		foreach ($rows as $row) {
+			$hashes[(int)$row['id']] = (string)($row['hash'] ?? '');
+		}
+
+		$this->db->beginTransaction();
+		try {
+			$qb = $this->db->getQueryBuilder();
+			$qb->update('openregister_audit_trails')
+				->set('purged_at', $qb->createFunction('NOW()'))
+				->set('changed', $qb->createNamedParameter('{}'))
+				->set('user', $qb->createNamedParameter(''))
+				->set('user_name', $qb->createNamedParameter(null))
+				->set('session', $qb->createNamedParameter(null))
+				->set('request', $qb->createNamedParameter(null))
+				->set('ip_address', $qb->createNamedParameter(null))
+				->where($qb->expr()->in('id', $qb->createNamedParameter(array_keys($hashes), IQueryBuilder::PARAM_INT_ARRAY)))
+				->andWhere($qb->expr()->isNull('purged_at'));
+			$tombstoned = (int)$qb->executeStatement();
+
+			$ledger->record(hashesById: $hashes, reason: $reason);
+			$this->db->commit();
+
+			return $tombstoned;
+		} catch (Throwable $e) {
+			$this->db->rollBack();
+			throw $e;
+		}
+	}//end tombstoneRows()
 
 	/**
 	 * Restrict a query on one object's trail to an action scope.

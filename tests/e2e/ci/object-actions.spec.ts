@@ -189,6 +189,7 @@ test.describe('object actions on a host page', () => {
 		await page.context().close()
 	})
 
+	// @e2e object-actions::a-handler-sees-what-they-can-do-and-why-one-is-greyed-out
 	// The reason is the item's visible description (nextcloud-vue#3049): a disabled item gets no
 	// hover, so a title attribute alone was never seen.
 	test('a second colleague reads the reason on the disabled item', async ({ browser }) => {
@@ -247,6 +248,7 @@ test.describe('an object action with inputs, through a dialog', () => {
 		await admin.dispose()
 	})
 
+	// @e2e object-actions::inputs-reach-the-steps
 	test('the dialog asks for the input, the run writes the record, the item then reads the reason', async ({ browser }) => {
 		test.skip(skipReason !== '', skipReason)
 		const context = await browser.newContext({

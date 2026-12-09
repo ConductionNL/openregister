@@ -117,7 +117,7 @@ class HistoryEntryRedactor {
 	 * @return array<string, mixed> The probe the property rules are run against.
 	 */
 	private function changedKeyProbe(ObjectEntity $object, array $rows): array {
-		$probe = ($object->getObject() ?? []);
+		$probe = $object->getObject();
 		foreach ($rows as $row) {
 			foreach (array_keys($row->getChanged()) as $key) {
 				$key = (string)$key;
