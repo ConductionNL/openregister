@@ -142,15 +142,13 @@ class ImportProvenanceLedger {
 	 * @param ImportPreview   $preview    The preview, naming the destination register and schema.
 	 * @param Provenance|null $provenance The row's provenance.
 	 *
-	 * @return array<int, string> The uuid, or none.
-	 *
-	 * @throws MatchLookupFailedException When the row carries no provenance.
+	 * @return array<int, string>|null The uuid, or none; null when the row carries no provenance.
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md#requirement-a-migration-record-is-matched-on-its-provenance
 	 */
-	public function candidatesFor(ImportPreview $preview, ?Provenance $provenance): array {
+	public function candidatesFor(ImportPreview $preview, ?Provenance $provenance): ?array {
 		if ($provenance === null) {
-			throw new MatchLookupFailedException('The match key @provenance needs a migration record with a provider and a source identifier.');
+			return null;
 		}
 
 		$uuid = $this->objectOf(registerId: (int)$preview->getRegisterId(), schemaId: (int)$preview->getSchemaId(), provenance: $provenance);

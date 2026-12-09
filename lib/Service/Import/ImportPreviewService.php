@@ -783,7 +783,12 @@ class ImportPreviewService implements ImportPreviewServiceInterface {
 				throw new MatchLookupFailedException('The provenance ledger is not available.');
 			}
 
-			return $this->matching->provenance->candidatesFor(preview: $run->preview, provenance: $provenance);
+			$candidates = $this->matching->provenance->candidatesFor(preview: $run->preview, provenance: $provenance);
+			if ($candidates === null) {
+				throw new MatchLookupFailedException('The match key @provenance needs a migration record with a provider and a source identifier.');
+			}
+
+			return $candidates;
 		}
 
 		return $this->matching->matchResolver->matchesOf(
