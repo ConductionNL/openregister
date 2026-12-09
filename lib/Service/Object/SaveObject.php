@@ -108,7 +108,7 @@ use OCA\OpenRegister\Service\Object\SaveObject\SaveHelperMemo;
 use OCA\OpenRegister\Service\Object\SaveObject\SaveCascadeState;
 use OCA\OpenRegister\Service\Object\SaveObject\SaveLookups;
 use OCA\OpenRegister\Service\Object\SaveObject\SaveObjectServices;
-use OCA\OpenRegister\Service\File\FolderManagementHandler;
+use OCA\OpenRegister\Kernel\Contracts\Core\FolderBindingCheckInterface;
 use OCA\OpenRegister\Service\Object\SaveObject\LifecycleSeed;
 use OCA\OpenRegister\Service\Object\SaveObject\SharedWriteAttempt;
 use OCA\OpenRegister\Service\Object\SaveObject\ObjectSourceChange;
@@ -421,7 +421,7 @@ class SaveObject implements SaveObjectInterface {
 	 * @param SaveObjectServices         $services                Mappers, records, runtime, handlers, platform and tenancy.
 	 * @param PropertyRbacHandler        $propertyRbacHandler     Property-level RBAC handler.
 	 * @param PermissionHandlerInterface $permissionHandler       Checks the caller's create rights for each nested object a cascade creates.
-	 * @param FolderManagementHandler    $folderManagementHandler Folder access-control gateway.
+	 * @param FolderBindingCheckInterface $folderManagementHandler Checks a folder the caller supplies before the object is bound to it.
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 * @spec openspec/specs/field-level-encryption/spec.md#requirement-flagged-properties-are-encrypted-on-save
@@ -430,7 +430,7 @@ class SaveObject implements SaveObjectInterface {
 		SaveObjectServices $services,
 		private readonly PropertyRbacHandler $propertyRbacHandler,
 		private readonly PermissionHandlerInterface $permissionHandler,
-		private readonly FolderManagementHandler $folderManagementHandler,
+		private readonly FolderBindingCheckInterface $folderManagementHandler,
 	) {
 		$mappers = $services->persistence->mappers;
 		$this->records = $services->persistence->records;

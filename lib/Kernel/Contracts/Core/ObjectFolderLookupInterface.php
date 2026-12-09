@@ -21,9 +21,11 @@ namespace OCA\OpenRegister\Kernel\Contracts\Core;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\Files\Folder;
+use OCP\Files\Node;
 
 /**
- * The folder an object's files live in, as Core reads it to remove it with a permanently deleted object.
+ * The folder an object's files live in, and a node by its id, as Core reads them to remove a permanently
+ * deleted object's folder and to read the shares on an object's folder.
  *
  * Core asks; file storage answers through the service bound to this contract.
  *
@@ -42,4 +44,15 @@ interface ObjectFolderLookupInterface {
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function getObjectFolder(ObjectEntity|string $objectEntity, int|string|null $registerId = null): ?Folder;
+
+	/**
+	 * A file or folder node by its id, through the current user's folder first and the root folder after.
+	 *
+	 * @param int $nodeId The node id.
+	 *
+	 * @return Node|null The node, or null when it is not found.
+	 *
+	 * @spec openspec/specs/file-actions/spec.md
+	 */
+	public function getNodeById(int $nodeId): ?Node;
 }//end interface
