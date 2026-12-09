@@ -39,6 +39,8 @@ use Throwable;
  * under the system identity. A secret Doriath already holds is never
  * overwritten; the vault row is then residue and is cleared, as the lazy path
  * would. Every other doubt keeps the vault row. Secrets are never logged.
+ *
+ * @spec openspec/specs/credential-broker/spec.md#requirement-lazy-migration-of-vault-secrets-to-doriath
  */
 class VaultBacklogMigrator {
 
