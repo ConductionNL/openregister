@@ -296,7 +296,7 @@ class ODataService {
 		$declared = [];
 		$xml = '<EntityType Name="'.$name.'" OpenType="true"><Key><PropertyRef Name="id"/></Key>'
 			.'<Property Name="id" Type="Edm.String" Nullable="false"/>';
-		foreach (($schema->getProperties() ?? []) as $property => $definition) {
+		foreach ($schema->getProperties() as $property => $definition) {
 			$type = null;
 			if (is_array($definition) === true) {
 				$type = self::edmType(definition: $definition);
@@ -312,7 +312,7 @@ class ODataService {
 
 		$metaTypes = ['created' => 'Edm.DateTimeOffset', 'updated' => 'Edm.DateTimeOffset', 'owner' => 'Edm.String', 'organisation' => 'Edm.String'];
 		foreach ($metaTypes as $meta => $type) {
-			if (in_array($meta, $declared, true) === false && array_key_exists($meta, ($schema->getProperties() ?? [])) === false) {
+			if (in_array($meta, $declared, true) === false && array_key_exists($meta, $schema->getProperties()) === false) {
 				$xml .= '<Property Name="'.$meta.'" Type="'.$type.'"/>';
 			}
 		}
@@ -409,7 +409,7 @@ class ODataService {
 	 */
 	private function recordAndMeta(mixed $item, callable $readable): array {
 		if ($item instanceof ObjectEntity === true) {
-			$data = $item->filterAsRecord(data: ($item->getObject() ?? []), filter: $readable);
+			$data = $item->filterAsRecord(data: $item->getObject(), filter: $readable);
 			$meta = [
 				'id' => $item->getUuid(),
 				'created' => $item->getCreated(),
@@ -461,7 +461,7 @@ class ODataService {
 			throw ODataRefusal::notFound();
 		}
 
-		if (in_array($schema->getId(), array_map('intval', ($register->getSchemas() ?? [])), true) === false
+		if (in_array($schema->getId(), array_map('intval', $register->getSchemas()), true) === false
 			|| $this->mayRead(schema: $schema) === false
 		) {
 			throw ODataRefusal::notFound();

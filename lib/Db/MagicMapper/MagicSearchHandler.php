@@ -189,6 +189,9 @@ class MagicSearchHandler {
 		'groups'             => 'json',
 		'authorization'      => 'json',
 		'validation'         => 'json',
+		// The data-quality assessment the on-save listener writes; without it a
+		// list read drops `@self.quality` and the data quality page counts nothing.
+		'quality'            => 'json',
 		'geo'                => 'json',
 		'retention'          => 'json',
 		'version'            => 'scalar',
@@ -1067,7 +1070,7 @@ class MagicSearchHandler {
 	 */
 	private function applyArrayElementFilters(TableFilterRun $run): void {
 		$elements = new ArrayElementFilter();
-		$paths    = new ObjectFilterRun(table: $run, properties: ($run->schema()->getProperties() ?? []), isPostgres: $this->isPostgresPlatform());
+		$paths    = new ObjectFilterRun(table: $run, properties: $run->schema()->getProperties(), isPostgres: $this->isPostgresPlatform());
 		foreach ($elements->blocks(query: $run->query) as $block) {
 			$this->applyArrayElementBlock(paths: $paths, block: $block);
 		}
@@ -2405,7 +2408,7 @@ class MagicSearchHandler {
 	 */
 	private function searchableProperties(SearchLeafScope $scope): array {
 		$searchable = [];
-		foreach (($scope->schema->getProperties() ?? []) as $propName => $propDef) {
+		foreach ($scope->schema->getProperties() as $propName => $propDef) {
 			if (is_array($propDef) === true
 				&& $this->searchProfile()->participatesInFreeText(property: $propDef) === true
 				&& $scope->hasColumn(columnName: $this->sanitizeColumnName(name: $propName)) === true
@@ -2618,7 +2621,7 @@ class MagicSearchHandler {
 	private function buildObjectFilterConditionsSql(ConditionSqlRun $run): array {
 		$schema     = $run->schema();
 		$conditions = [];
-		$properties = $schema->getProperties() ?? [];
+		$properties = $schema->getProperties();
 
 		[$query, $nestedFilters] = $this->nestedPaths->split(filters: $run->query, properties: $properties);
 		foreach ($nestedFilters as $filter) {
@@ -2747,7 +2750,7 @@ class MagicSearchHandler {
 			return;
 		}
 
-		$properties = ($run->schema()->getProperties() ?? []);
+		$properties = $run->schema()->getProperties();
 		$this->refuseUnknownLeaves(group: $tree, properties: $properties);
 		$fields = new ObjectFilterRun(table: $run, properties: $properties, isPostgres: $this->isPostgresPlatform());
 		$run->qb->andWhere($this->conditionGroupExpression(fields: $fields, group: $tree));
@@ -2948,7 +2951,7 @@ class MagicSearchHandler {
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private function rawObjectFieldFilter(ConditionSqlRun $run, int|string $key): ?RawObjectFieldFilter {
-		$properties = $run->schema()->getProperties() ?? [];
+		$properties = $run->schema()->getProperties();
 		if (isset($properties[$key]) === false) {
 			return null;
 		}
@@ -4468,9 +4471,9 @@ class MagicSearchHandler {
 	private function applyObjectFilters(TableFilterRun $run, array $filters): void {
 		$properties = $run->schema()->getProperties();
 		$this->refuseEncryptedFieldFilters(filters: $filters, properties: $properties);
-		$fields = new ObjectFilterRun(table: $run, properties: ($properties ?? []), isPostgres: $this->isPostgresPlatform());
+		$fields = new ObjectFilterRun(table: $run, properties: $properties, isPostgres: $this->isPostgresPlatform());
 
-		[$filters, $nestedFilters] = $this->nestedPaths->split(filters: $filters, properties: $properties ?? []);
+		[$filters, $nestedFilters] = $this->nestedPaths->split(filters: $filters, properties: $properties);
 		$this->applyNestedPathFilters(run: $run, nestedFilters: $nestedFilters);
 		$this->applyFieldFilters(fields: $fields, filters: $filters);
 	}//end applyObjectFilters()
@@ -4952,7 +4955,7 @@ class MagicSearchHandler {
 	 */
 	private function applyNestedPathFilters(TableFilterRun $run, array $nestedFilters): void {
 		$isPostgres = $this->isPostgresPlatform();
-		$paths      = new ObjectFilterRun(table: $run, properties: ($run->schema()->getProperties() ?? []), isPostgres: $isPostgres);
+		$paths      = new ObjectFilterRun(table: $run, properties: $run->schema()->getProperties(), isPostgres: $isPostgres);
 		foreach ($nestedFilters as $filter) {
 			$this->applyNestedPathFilter(paths: $paths, filter: $filter);
 		}
@@ -5665,7 +5668,7 @@ class MagicSearchHandler {
 	private function propertySearchPredicates(SearchTermRun $run, IParameter|string $pattern): array {
 		$qb         = $run->qb();
 		$predicates = [];
-		foreach ($run->scope->schema->getProperties() ?? [] as $field => $propertyConfig) {
+		foreach ($run->scope->schema->getProperties() as $field => $propertyConfig) {
 			$propertyConfig = self::withPartyAddressMatch(schema: $run->scope->schema, field: (string)$field, property: $propertyConfig);
 			if (is_array($propertyConfig) === true && $this->isListSearchable(property: $propertyConfig) === true) {
 				$predicates[] = $qb->createFunction($this->listSearchPredicate(run: $run, field: (string)$field, property: $propertyConfig, pattern: $pattern));
@@ -5907,7 +5910,7 @@ class MagicSearchHandler {
 		$qb         = $run->qb();
 		$query      = TextSearchSql::query(config: $config, quotedTerm: (string)$termParam);
 		$predicates = [$qb->createFunction(TextSearchSql::metadataVector(config: $config, prefix: 't.') . ' @@ ' . $query)];
-		foreach ($run->scope->schema->getProperties() ?? [] as $field => $propertyConfig) {
+		foreach ($run->scope->schema->getProperties() as $field => $propertyConfig) {
 			if ($this->isSubstringSearchable(propertyConfig: $propertyConfig) === false) {
 				continue;
 			}
@@ -6230,7 +6233,7 @@ class MagicSearchHandler {
 		}
 
 		[$property, $referencedField] = explode('.', $field, 2);
-		if (array_key_exists($property, ($sort->schema->getProperties() ?? [])) === false) {
+		if (array_key_exists($property, $sort->schema->getProperties()) === false) {
 			return false;
 		}
 

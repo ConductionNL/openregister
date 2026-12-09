@@ -26,8 +26,7 @@ namespace OCA\OpenRegister\Service\Settings;
 
 use Exception;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
-use OCA\OpenRegister\Service\Object\ValidateObject;
-use OCA\OpenRegister\Service\Object\ObjectValidatorInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
@@ -50,13 +49,13 @@ class ValidationOperationsHandler {
 	/**
 	 * Constructor for ValidationOperationsHandler.
 	 *
-	 * @param ObjectValidatorInterface|null $validateHandler Validation handler; null loads ValidateObject lazily (circular dependency)
+	 * @param ObjectWriterInterface|null $validateHandler The Core object writer that validates; null loads it lazily (circular dependency)
 	 * @param SchemaMapperInterface $schemaMapper Mapper for schema entities
 	 * @param LoggerInterface $logger Logger for logging operations
 	 * @param ContainerInterface $container Application container, for lazy loading to break a circular dependency
 	 */
 	public function __construct(
-		private ?ObjectValidatorInterface $validateHandler,
+		private ?ObjectWriterInterface $validateHandler,
 		private readonly SchemaMapperInterface $schemaMapper,
 		private readonly LoggerInterface $logger,
 		private readonly ContainerInterface $container,
@@ -64,13 +63,13 @@ class ValidationOperationsHandler {
 	}//end __construct()
 
 	/**
-	 * Get ValidateObject lazily to break circular dependency.
+	 * Get the Core object writer lazily to break circular dependency.
 	 *
-	 * @return ObjectValidatorInterface The validate handler.
+	 * @return ObjectWriterInterface The writer that validates an object against its schema.
 	 */
-	private function getValidateHandler(): ObjectValidatorInterface {
+	private function getValidateHandler(): ObjectWriterInterface {
 		if ($this->validateHandler === null) {
-			$this->validateHandler = $this->container->get(ValidateObject::class);
+			$this->validateHandler = $this->container->get(ObjectWriterInterface::class);
 		}
 
 		return $this->validateHandler;
@@ -194,9 +193,9 @@ class ValidationOperationsHandler {
 		// Get the schema for this object.
 		$schema = $this->schemaMapper->find(id: $object->getSchema());
 
-		// Validate the object against its schema using the ValidateObject handler.
-		return $this->getValidateHandler()->validateObject(
-			$object->getObject(),
+		// Validate the object against its schema through the Core object writer.
+		return $this->getValidateHandler()->validate(
+			object: $object->getObject(),
 			schema: $schema
 		);
 	}//end validateAgainstSchema()

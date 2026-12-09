@@ -114,7 +114,7 @@ class StateDeleteGuardListener implements IEventListener {
 			return;
 		}
 
-		$block = self::refusingBlock(schema: $schema, data: ($object->getObject() ?? []));
+		$block = self::refusingBlock(schema: $schema, data: $object->getObject());
 		if ($block === null) {
 			return;
 		}

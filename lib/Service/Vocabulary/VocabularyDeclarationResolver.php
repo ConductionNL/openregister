@@ -106,7 +106,7 @@ class VocabularyDeclarationResolver implements VocabularyDeclarationResolverInte
 	 * @return CodedPropertyDeclaration|null The declaration.
 	 */
 	private function savedDeclaration(Schema $schema, string $property): ?CodedPropertyDeclaration {
-		$properties = ($schema->getProperties() ?? []);
+		$properties = $schema->getProperties();
 
 		return $this->tables->declarations->fromProperty(property: ($properties[$property] ?? null));
 	}//end savedDeclaration()

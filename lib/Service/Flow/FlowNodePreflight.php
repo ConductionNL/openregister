@@ -268,7 +268,7 @@ class FlowNodePreflight implements FlowNodePreflightInterface {
 	 * @var string
 	 */
 	private const REFUSAL_MESSAGE = 'Flow "%s" has %d step(s) this instance cannot run as written: %s. '
-		. 'Refusing the save: a step that cannot run only fails once the flow is already halfway through, '
+		. 'A step that cannot run only fails once the flow is already halfway through, '
 		. 'after earlier steps have made changes that do not roll back — and a step whose config is ignored '
 		. 'does not fail at all, it reports success having done nothing.';
 

@@ -59,8 +59,14 @@ repair step. Any future property change needs its own migration.
       `catalog.organization` at `nc-organisation`, then retire its own
       `organization` schema.
   - Done in opencatalogi (checked 5 Dec 2026, or-05, development 29e4762): `lib/Settings/publication_register.json` gives `publication.organization` and `catalog.organization` `"$ref": "nc-organisation"` (uuid, resolved against OpenRegister's shared organisation), and the register carries no `organization` schema any more; rights follow the named organisation (opencatalogi#3523, e2e #3527).
-- [ ] 5.2 The same for stackiq, which additionally needs a home for the nine
+- [x] 5.2 The same for stackiq, which additionally needs a home for the nine
       properties Organisation has no column for (`xml`, `contactsUid`,
       `contactpersonen`, `deelnames`, `participants`, `samenwerkingtype`,
       `registeredBy`, `publicationDate`/`depublicationDate`).
   - Open (5 Dec 2026, or-05): where those nine properties live is a stackiq data-model decision (an extension object beside the organisation, or columns on it); stackiq's lane decides and builds it.
+  - Done (8 Dec 2026): stackiq chose the extension object, `catalogOrganization` (stackiq
+    stackiq-uses-the-shared-organisation 4.2, 17 properties, its identity facet a `$ref` to `nc-organisation`), and
+    the migration ran on the laptop demo host (localhost-1; NC 34.0.0 + PostgreSQL 16, this repo's main 9491864d,
+    stackiq development 5221dc5): profiles 5 written / 0 failed, adopt 5 skipped (already Organisations under the
+    same uuids), `prune-retired --app stackiq --slug organization --apply --force` Pruned=1 (5 objects), not-found
+    afterwards; stackiq's organisation source is `directory` / `nc-organisation` (stackiq#2569, #2570, #2572, #2578).

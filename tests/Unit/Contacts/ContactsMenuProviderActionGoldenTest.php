@@ -24,7 +24,7 @@ use OCA\OpenRegister\Contacts\ContactsMenuProvider;
 use OCA\OpenRegister\Contacts\Support\ContactsMenuPlatform;
 use OCA\OpenRegister\Contacts\Support\ContactsMenuSources;
 use OCA\OpenRegister\Service\ContactMatchingService;
-use OCA\OpenRegister\Service\DeepLinkRegistryService;
+use OCA\OpenRegister\Kernel\Contracts\Core\AppDeepLinksInterface;
 use OCP\Contacts\ContactsMenu\IActionFactory;
 use OCP\Contacts\ContactsMenu\IEntry;
 use OCP\Contacts\ContactsMenu\ILinkAction;
@@ -54,7 +54,7 @@ class ContactsMenuProviderActionGoldenTest extends TestCase {
 		$matching->method('getRelatedObjectCounts')->willReturn(['Zaken' => 2, 'Leads' => 1]);
 
 		$record = ['actions' => [], 'resolveUrl' => [], 'priorities' => []];
-		$deepLinks = $this->createMock(DeepLinkRegistryService::class);
+		$deepLinks = $this->createMock(AppDeepLinksInterface::class);
 		$deepLinks->method('resolveUrl')->willReturnCallback(
 			static function (int $registerId, int $schemaId, array $object, array $context) use (&$record, $urls) {
 				$record['resolveUrl'][] = [$registerId, $schemaId, $object['uuid'], $context];

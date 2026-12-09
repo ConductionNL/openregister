@@ -236,6 +236,21 @@ other surface.
 - **AND** the controller MUST return HTTP 500
 - @e2e exclude covered by calendar-selection unit tests
 
+#### Scenario: The Tasks tab says there is no task list and offers one (#977)
+- **GIVEN** the session user has no calendar that supports VTODO
+- **WHEN** the object's tasks are listed (`GET /api/objects/{register}/{schema}/{id}/tasks`)
+- **THEN** the response MUST be HTTP 200 with `{results: [], total: 0, calendarMissing: true}`
+- **AND** the Tasks tab MUST show that there is no task list yet, with a button to create one
+- @e2e exclude covered by TasksControllerA24GoldenTest and the nextcloud-vue CnTasksTab spec
+
+#### Scenario: Create a task list for the session user (#977)
+- **GIVEN** the session user has no calendar that supports VTODO
+- **WHEN** `POST /api/integrations/tasks/lists` is called (optional `name`, default the translated "Tasks")
+- **THEN** a calendar that takes tasks only MUST be created in the session user's calendar home under uri `tasks` (or `tasks-2`, ... when taken)
+- **AND** the response MUST be HTTP 201 with `{id, uri, created: true}`
+- **AND** a user who already has a task list MUST get it back with HTTP 200 and `created: false`, and nothing is created
+- @e2e exclude covered by VtodoCalendarLocatorTest and TaskListsControllerTest
+
 #### Scenario: No user logged in
 - **GIVEN** no user session is active
 - **WHEN** a standalone task operation is attempted

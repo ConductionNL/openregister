@@ -107,7 +107,8 @@ class AccessLinkReaderEdgeTest extends TestCase {
 		$this->reader = new AccessLinkReader(
 			sources: new AccessLinkReaderSources(objects: $this->objects, subjects: new AccessLinkSubject(), users: $this->users),
 			filters: new AccessLinkReaderFilters(schemas: $this->schemas, properties: $this->properties, timeline: $timeline),
-			logger: new NullLogger()
+			logger: new NullLogger(),
+			masks: new \OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks()
 		);
 	}//end setUp()
 

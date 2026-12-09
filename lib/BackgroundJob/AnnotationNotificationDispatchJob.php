@@ -243,7 +243,7 @@ class AnnotationNotificationDispatchJob extends ActorForwardedJob {
 	 */
 	private static function changeOf(ObjectEntity $object, array $oldData, mixed $changes): array {
 		return [
-			'_newData' => (UpdatedDataChanges::applyTo(oldData: $oldData, changes: $changes) ?? ($object->getObject() ?? [])),
+			'_newData' => (UpdatedDataChanges::applyTo(oldData: $oldData, changes: $changes) ?? $object->getObject()),
 			'_oldData' => $oldData,
 		];
 	}//end changeOf()

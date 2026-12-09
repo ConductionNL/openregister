@@ -1110,7 +1110,7 @@ class SaveObjects {
 		return ExplicitRevealRules::restoreMasked(write: new MaskedWrite(
 			schema: $run->rowSchema,
 			incoming: $row,
-			stored: ($run->rowExisting->getObject() ?? [])
+			stored: $run->rowExisting->getObject()
 		));
 	}//end restoreRevealedValues()
 
@@ -4282,7 +4282,7 @@ class SaveObjects {
 			return [];
 		}
 
-		$declared = array_keys($schema->getProperties() ?? []);
+		$declared = array_keys($schema->getProperties());
 
 		return array_values(array_filter(self::OVERLAPPING_METADATA_FIELDS, static fn (string $field): bool => in_array($field, $declared, true)));
 	}//end declaredMetadataFields()

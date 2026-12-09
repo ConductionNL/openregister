@@ -262,7 +262,7 @@ class CalculationRematerialiser implements CalculationRecomputeInterface {
 			return;
 		}
 
-		$row = ['entity' => $entity, 'data' => ($entity->getObject() ?? []), 'payload' => $payload];
+		$row = ['entity' => $entity, 'data' => ($entity->getObject()), 'payload' => $payload];
 		$row['expected'] = $this->changedValues(run: $run, row: $row);
 		if ($row['expected'] === []) {
 			$run->unchanged++;
@@ -312,7 +312,7 @@ class CalculationRematerialiser implements CalculationRecomputeInterface {
 	 * @spec openspec/specs/computed-fields/spec.md
 	 */
 	private function payloadWithReferences(RematerialiseRun $run, ObjectEntity $entity): array {
-		$payload = (new CalculationPayload())->withSelf(data: ($entity->getObject() ?? []), entity: $entity);
+		$payload = (new CalculationPayload())->withSelf(data: $entity->getObject(), entity: $entity);
 		if ($run->referenceSpecs !== null) {
 			$payload['@ref'] = $this->evaluation->references->resolveAll(
 				payload: $payload,
@@ -521,7 +521,7 @@ class CalculationRematerialiser implements CalculationRecomputeInterface {
 			return;
 		}
 
-		$row['data'] = $this->types->restoreStringTypedValues(data: $row['data'], properties: ($run->schema->getProperties() ?? []));
+		$row['data'] = $this->types->restoreStringTypedValues(data: $row['data'], properties: $run->schema->getProperties());
 		$row['expected'] = array_diff_key($row['expected'], $run->fallbacks());
 		if ($this->saveForMaterialisation(run: $run, row: $row) === true) {
 			$run->touched++;
@@ -584,7 +584,7 @@ class CalculationRematerialiser implements CalculationRecomputeInterface {
 			return null;
 		}
 
-		return ($fresh->getObject() ?? []);
+		return ($fresh->getObject());
 	}//end reread()
 
 	/**
@@ -622,7 +622,7 @@ class CalculationRematerialiser implements CalculationRecomputeInterface {
 			return false;
 		}
 
-		$missing = self::notMaterialised(after: ($saved->getObject() ?? []), row: $row);
+		$missing = self::notMaterialised(after: $saved->getObject(), row: $row);
 		if ($missing === []) {
 			return true;
 		}

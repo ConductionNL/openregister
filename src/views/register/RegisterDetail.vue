@@ -14,6 +14,7 @@ import {
 <template>
 	<NcAppContent>
 		<CnDetailPage
+			:documentationUrl="documentationUrl"
 			:title="register?.title || ''"
 			:loading="dashboardStore.loading || hydrating"
 			:loadingLabel="t('openregister', 'Loading register data...')"
@@ -292,6 +293,17 @@ export default {
 		Pencil,
 		Database,
 		TableEye,
+	},
+
+	props: {
+		/**
+		 * Documentation link for the Actions menu, from the manifest page's
+		 * `config.documentationUrl` (CnPageRenderer forwards config as props).
+		 */
+		documentationUrl: {
+			type: String,
+			default: '',
+		},
 	},
 
 	data() {

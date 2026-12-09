@@ -272,7 +272,7 @@ class DuplicateDetectionService implements DuplicateDetectionServiceInterface {
 			array_filter(
 				$run->getObjects(),
 				fn (ObjectEntity $object): bool => $this->comparator->blockingToken(
-					data: ($object->getObject() ?? []),
+					data: $object->getObject(),
 					keys: $run->getBlockingKeys()
 				) === $token
 			)
@@ -344,6 +344,21 @@ class DuplicateDetectionService implements DuplicateDetectionServiceInterface {
 	public function dedupAnnotation($register, $schema): array {
 		return $this->ruleResolver->annotation(register: $register, schema: $schema);
 	}//end dedupAnnotation()
+
+	/**
+	 * The register and schema slugs dismissals are kept under, whichever
+	 * reference (id, uuid or slug) the caller used.
+	 *
+	 * @param mixed $register Register reference.
+	 * @param mixed $schema   Schema reference.
+	 *
+	 * @return array{0: string, 1: string}
+	 *
+	 * @spec openspec/specs/duplicate-detection/spec.md#requirement-a-reviewed-pair-is-recorded-as-not-a-duplicate-and-stops-being-offered-req-dmd-003
+	 */
+	public function dismissalScope(mixed $register, mixed $schema): array {
+		return $this->ruleResolver->scopeSlugs(register: $register, schema: $schema);
+	}//end dismissalScope()
 
 	/**
 	 * The fingerprint of one pair: what the compared values looked like at the
@@ -482,7 +497,9 @@ class DuplicateDetectionService implements DuplicateDetectionServiceInterface {
 			return [];
 		}
 
-		return $this->dismissals->activeFor(registerSlug: (string) $run->register, schemaSlug: (string) $run->schema);
+		[$registerSlug, $schemaSlug] = $this->ruleResolver->scopeSlugs(register: $run->register, schema: $run->schema);
+
+		return $this->dismissals->activeFor(registerSlug: $registerSlug, schemaSlug: $schemaSlug);
 	}//end activeDismissals()
 
 	/**

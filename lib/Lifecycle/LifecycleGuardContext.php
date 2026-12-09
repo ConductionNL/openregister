@@ -68,6 +68,6 @@ final class LifecycleGuardContext {
 	 * @return array<string, mixed>
 	 */
 	public function storedData(): array {
-		return ($this->stored->getObject() ?? []);
+		return ($this->stored->getObject());
 	}//end storedData()
 }//end class

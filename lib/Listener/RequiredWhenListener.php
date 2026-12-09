@@ -181,10 +181,7 @@ class RequiredWhenListener implements IEventListener {
 		}
 
 		$schema = $this->lookup->catalog->schemas()->find(id: $reference, _rbac: false, _multitenancy: false);
-		$properties = ($schema->getProperties() ?? []);
-		if (is_array($properties) === false) {
-			return [];
-		}
+		$properties = $schema->getProperties();
 
 		return $properties;
 	}//end propertiesOf()

@@ -162,7 +162,7 @@ class DestructionListLinkConflicts {
 	 */
 	private function fieldsPointingAt(Schema $schema, array $targets): array {
 		$fields = [];
-		foreach (($schema->getProperties() ?? []) as $name => $property) {
+		foreach ($schema->getProperties() as $name => $property) {
 			if (is_array($property) === false) {
 				continue;
 			}

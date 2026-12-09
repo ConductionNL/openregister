@@ -55,6 +55,15 @@ final class SearchPageRun {
 	public array $chunkArmGroups = [];
 
 	/**
+	 * The search term as the dictionary expanded it, one group of alternatives per word (#4038).
+	 *
+	 * Empty when the dictionary left the term as typed; the chunk arm then searches the term itself.
+	 *
+	 * @var array<int, array<int, string>>
+	 */
+	public array $termGroups = [];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param array<string, mixed>       $query   The search query.

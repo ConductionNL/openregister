@@ -29,7 +29,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Translation;
 
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Service\Object\TranslationHandler;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 
 /**
  * Flattens translatable properties to `field_lang` CSV columns and back.
@@ -40,10 +40,10 @@ class TranslationCsvCodec {
 	/**
 	 * Constructor.
 	 *
-	 * @param TranslationHandler $translationHandler Handler exposing translatable property metadata.
+	 * @param ObjectReaderInterface $objects The Core object reader; names the translatable properties of a schema.
 	 */
 	public function __construct(
-		private readonly TranslationHandler $translationHandler,
+		private readonly ObjectReaderInterface $objects,
 	) {
 	}//end __construct()
 
@@ -70,7 +70,7 @@ class TranslationCsvCodec {
 	 * @spec openspec/specs/register-i18n/spec.md
 	 */
 	public function flattenForCsv(array $data, Schema $schema): array {
-		$translatableProps = $this->translationHandler->getTranslatableProperties($schema);
+		$translatableProps = $this->objects->translatableProperties(schema: $schema);
 		$row = [];
 
 		foreach ($data as $key => $value) {
@@ -103,7 +103,7 @@ class TranslationCsvCodec {
 	 * @spec openspec/specs/register-i18n/spec.md
 	 */
 	public function unflattenFromCsv(array $row, Schema $schema): array {
-		$translatableProps = $this->translationHandler->getTranslatableProperties($schema);
+		$translatableProps = $this->objects->translatableProperties(schema: $schema);
 		$out = [];
 		foreach ($row as $column => $value) {
 			$match = $this->matchLanguageColumn(column: $column, props: $translatableProps);

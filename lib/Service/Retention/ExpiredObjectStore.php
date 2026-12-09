@@ -74,7 +74,7 @@ class ExpiredObjectStore implements ExpiredObjectStoreInterface {
 				continue;
 			}
 
-			foreach (($register->getSchemas() ?? []) as $schemaId) {
+			foreach ($register->getSchemas() as $schemaId) {
 				$schema = $this->optedInSchema(register: $register, schemaId: $schemaId);
 				if ($schema !== null) {
 					$tables[] = ['register' => $register, 'schema' => $schema];

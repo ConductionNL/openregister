@@ -47,7 +47,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
- * Merge, suffix, keep ids, refuse on other storage.
+ * Merge, suffix, keep ids on every storage, refuse only a storage that cannot be read.
  */
 class ObjectFileMigrationTest extends TestCase {
 
@@ -63,6 +63,12 @@ class ObjectFileMigrationTest extends TestCase {
 	private bool $local = true;
 
 	private bool $encrypted = false;
+
+	private bool $objectStore = false;
+
+	private bool $unreadable = false;
+
+	private bool $newIdsOnMove = false;
 
 	private string $quota = 'default';
 
@@ -94,22 +100,38 @@ class ObjectFileMigrationTest extends TestCase {
 
 		$storage = $this->createMock(IStorage::class);
 		$storage->method('isLocal')->willReturnCallback(fn (): bool => $this->local);
-		$mock->method('getStorage')->willReturn($storage);
+		$storage->method('instanceOfStorage')->willReturnCallback(
+			fn (string $class): bool => $this->objectStore === true && $class === 'OC\\Files\\ObjectStore\\ObjectStoreStorage'
+		);
+		$mock->method('getStorage')->willReturnCallback(
+			function () use ($storage): IStorage {
+				if ($this->unreadable === true) {
+					throw new \RuntimeException('storage gone');
+				}
+
+				return $storage;
+			}
+		);
 
 		$mock->method('move')->willReturnCallback(
-			function (string $target) use ($path, $mock): Node {
+			function (string $target) use ($path): Node {
 				if (isset($this->tree[$target]) === true) {
 					throw new \RuntimeException('target exists: ' . $target);
 				}
 
 				foreach (array_keys($this->tree) as $p) {
 					if ($p === $path || str_starts_with($p, $path . '/') === true) {
-						$this->tree[$target . substr($p, strlen($path))] = $this->tree[$p];
+						$entry = $this->tree[$p];
+						if ($this->newIdsOnMove === true && $entry['dir'] === false) {
+							$entry['id'] = $this->nextId++;
+						}
+
+						$this->tree[$target . substr($p, strlen($path))] = $entry;
 						unset($this->tree[$p]);
 					}
 				}
 
-				return $mock;
+				return $this->node($target);
 			}
 		);
 		$mock->method('delete')->willReturnCallback(
@@ -250,12 +272,72 @@ class ObjectFileMigrationTest extends TestCase {
 		$this->assertSame(0, $tally['foldersLeft']);
 	}//end testTwoHomesForOneRegisterMergeAndAClashGetsASuffix()
 
-	public function testOtherStorageRefusesAndLeavesTheFiles(): void {
-		$this->local = false;
+	/**
+	 * One person's tree with one file, moved on the storage the test set up; the file id it had.
+	 *
+	 * @return int
+	 */
+	private function aliceReport(): int {
 		$this->add('/alice/files/Open Registers', true);
 		$this->add('/alice/files/Open Registers/zaken', true);
 		$this->add('/alice/files/Open Registers/zaken/o1', true);
-		$file = $this->add('/alice/files/Open Registers/zaken/o1/report.pdf', false);
+		return $this->add('/alice/files/Open Registers/zaken/o1/report.pdf', false);
+	}//end aliceReport()
+
+	public function testS3PrimaryStorageMovesTheFilesWithTheirIds(): void {
+		$this->local = false;
+		$this->objectStore = true;
+		$file = $this->aliceReport();
+
+		$tally = $this->migration()->run();
+
+		$this->assertFalse($tally['refused']);
+		$this->assertSame(0, $tally['idsChanged']);
+		$this->assertSame($file, $this->tree['/openregister/files/Open Registers/zaken/o1/report.pdf']['id']);
+		$this->assertArrayNotHasKey('/alice/files/Open Registers', $this->tree);
+		$this->assertTrue($this->appConfigValues[DocumentStore::MOVE_DONE_KEY]);
+	}//end testS3PrimaryStorageMovesTheFilesWithTheirIds()
+
+	public function testAnyOtherStorageMovesTheFilesWithTheirIds(): void {
+		$this->local = false;
+		$file = $this->aliceReport();
+
+		$tally = $this->migration()->run();
+
+		$this->assertFalse($tally['refused']);
+		$this->assertSame($file, $this->tree['/openregister/files/Open Registers/zaken/o1/report.pdf']['id']);
+		$this->assertArrayNotHasKey(ObjectFileMigration::REFUSAL_KEY, $this->appConfigValues);
+	}//end testAnyOtherStorageMovesTheFilesWithTheirIds()
+
+	public function testServerSideEncryptionMovesTheFilesWithTheirIds(): void {
+		$this->encrypted = true;
+		$file = $this->aliceReport();
+
+		$tally = $this->migration()->run();
+
+		$this->assertFalse($tally['refused']);
+		$this->assertSame(1, $tally['filesMoved']);
+		$this->assertSame($file, $this->tree['/openregister/files/Open Registers/zaken/o1/report.pdf']['id']);
+	}//end testServerSideEncryptionMovesTheFilesWithTheirIds()
+
+	public function testAMoveThatGivesNewIdsCountsThemAndReownsNoShareOnTheOldId(): void {
+		$this->newIdsOnMove = true;
+		$this->add('/openregister/files/Open Registers', true);
+		$this->add('/openregister/files/Open Registers/zaken', true);
+		$this->aliceReport();
+		$this->add('/alice/files/Open Registers/zaken/brief.odt', false);
+
+		$tally = $this->migration()->run();
+
+		$this->assertSame(2, $tally['filesMoved']);
+		$this->assertSame(2, $tally['idsChanged']);
+		$this->assertFalse($tally['refused']);
+		$this->assertArrayHasKey('/openregister/files/Open Registers/zaken/o1/report.pdf', $this->tree);
+	}//end testAMoveThatGivesNewIdsCountsThemAndReownsNoShareOnTheOldId()
+
+	public function testAStorageThatCannotBeReadRefusesAndLeavesTheFiles(): void {
+		$this->unreadable = true;
+		$file = $this->aliceReport();
 
 		$tally = $this->migration()->run();
 
@@ -263,18 +345,33 @@ class ObjectFileMigrationTest extends TestCase {
 		$this->assertSame($file, $this->tree['/alice/files/Open Registers/zaken/o1/report.pdf']['id']);
 		$this->assertArrayNotHasKey('/openregister/files/Open Registers', $this->tree);
 		$this->assertSame(ObjectFileMigration::REFUSAL_MESSAGE, $this->appConfigValues[ObjectFileMigration::REFUSAL_KEY]);
-	}//end testOtherStorageRefusesAndLeavesTheFiles()
+	}//end testAStorageThatCannotBeReadRefusesAndLeavesTheFiles()
 
-	public function testEncryptionRefusesAndLeavesTheFiles(): void {
+	public function testTheDryRunCountsWhatWouldMoveAndMovesNothing(): void {
+		$this->objectStore = true;
 		$this->encrypted = true;
-		$this->add('/alice/files/Open Registers', true);
-		$this->add('/alice/files/Open Registers/zaken', true);
+		$this->aliceReport();
+		$this->add('/bob/files/Open Registers', true);
+		$this->add('/bob/files/Open Registers/besluiten.pdf', false);
+		$this->add('/openregister/files/Open Registers', true);
+		$this->add('/openregister/files/Open Registers/al-verplaatst.pdf', false);
+		$before = $this->tree;
 
-		$tally = $this->migration()->run();
+		$plan = $this->migration()->plan();
 
-		$this->assertTrue($tally['refused']);
-		$this->assertArrayHasKey('/alice/files/Open Registers/zaken', $this->tree);
-	}//end testEncryptionRefusesAndLeavesTheFiles()
+		$this->assertSame(['homes' => 2, 'folders' => 2, 'files' => 2, 'storages' => ['object store' => 2], 'encrypted' => true, 'unreadable' => 0], $plan);
+		$this->assertSame($before, $this->tree);
+		$this->assertSame([], $this->appConfigValues);
+	}//end testTheDryRunCountsWhatWouldMoveAndMovesNothing()
+
+	public function testTheDryRunCountsAHomeItCannotRead(): void {
+		$this->unreadable = true;
+		$this->aliceReport();
+
+		$plan = $this->migration()->plan();
+
+		$this->assertSame(['homes' => 0, 'folders' => 0, 'files' => 0, 'storages' => [], 'encrypted' => false, 'unreadable' => 1], $plan);
+	}//end testTheDryRunCountsAHomeItCannotRead()
 
 	public function testTheAccountGetsAnUnlimitedQuotaUnlessAnAdminSetOne(): void {
 		$this->migration()->run();
@@ -310,18 +407,18 @@ class ObjectFileMigrationTest extends TestCase {
 
 		$tally = $this->migration()->run();
 
-		$this->assertSame(['foldersMoved' => 1, 'filesMoved' => 1, 'sharesReowned' => 0, 'foldersLeft' => 1, 'refused' => false], $tally);
+		$this->assertSame(['foldersMoved' => 1, 'filesMoved' => 1, 'sharesReowned' => 0, 'foldersLeft' => 1, 'refused' => false, 'idsChanged' => 0], $tally);
 		$this->assertSame($zaken, $this->tree['/alice/files/Open Registers/zaken']['id']);
 		$this->assertArrayHasKey('/openregister/files/Open Registers/besluiten/b1.pdf', $this->tree);
 		$this->assertArrayHasKey('/bob/files/Open Registers', $this->tree);
 	}//end testAFileWhereAFolderShouldMergeIsLeftAndTheRestMoves()
 
 	public function testAClearRunForgetsAnEarlierRefusal(): void {
-		$this->encrypted = true;
+		$this->unreadable = true;
 		$this->migration()->run();
 		$this->assertSame(ObjectFileMigration::REFUSAL_MESSAGE, $this->appConfigValues[ObjectFileMigration::REFUSAL_KEY]);
 
-		$this->encrypted = false;
+		$this->unreadable = false;
 		$tally = $this->migration()->run();
 
 		$this->assertFalse($tally['refused']);
@@ -352,7 +449,7 @@ class ObjectFileMigrationTest extends TestCase {
 
 	public function testARefusedMoveIsNotDone(): void {
 		$this->appConfigValues[DocumentStore::MOVE_DONE_KEY] = true;
-		$this->encrypted = true;
+		$this->unreadable = true;
 
 		$this->migration()->run();
 
