@@ -116,7 +116,7 @@ final class ObjectFileProperties {
 			return $updated;
 		}
 
-		$updated->setObject(array_replace($updated->getObject() ?? [], array_intersect_key($run->data, array_flip($properties))));
+		$updated->setObject(array_replace($updated->getObject(), array_intersect_key($run->data, array_flip($properties))));
 		$this->clearImage(object: $updated, schema: $run->schema);
 
 		return $this->objects->update(entity: $updated, register: $run->register, schema: $run->schema);
@@ -174,7 +174,7 @@ final class ObjectFileProperties {
 			message: '[SaveObject] File properties processed, updating object with file IDs',
 			context: ['app' => 'openregister', 'uuid' => $write->entity->getUuid()]
 		);
-		$write->entity->setObject(array_replace($write->entity->getObject() ?? [], array_intersect_key($write->data, array_flip($properties))));
+		$write->entity->setObject(array_replace($write->entity->getObject(), array_intersect_key($write->data, array_flip($properties))));
 		$this->clearImage(object: $write->entity, schema: $write->schema);
 		$write->entity = $this->objects->update(entity: $write->entity, register: $write->register, schema: $write->schema);
 	}//end writeFileIds()
@@ -197,7 +197,7 @@ final class ObjectFileProperties {
 			return;
 		}
 
-		if ((($schema->getProperties() ?? [])[$field]['type'] ?? '') === 'file') {
+		if (($schema->getProperties()[$field]['type'] ?? '') === 'file') {
 			$object->setImage(null);
 		}
 	}//end clearImage()

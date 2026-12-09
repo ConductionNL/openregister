@@ -544,7 +544,7 @@ class QualityStatisticsService implements QualityStatisticsServiceInterface {
 			return (float)$assessment['score'];
 		}
 
-		$data = ($object->getObject() ?? []);
+		$data = $object->getObject();
 		$value = ($data[$field] ?? null);
 		// Ints, floats and numeric strings: exactly what is_numeric() accepts.
 		if (is_numeric($value) === true) {

@@ -2951,7 +2951,7 @@ class AggregationRunner implements AggregationRunnerInterface {
 			return true;
 		}
 
-		$properties = ($schema->getProperties() ?? []);
+		$properties = $schema->getProperties();
 		return (($properties[$field]['type'] ?? null) !== 'string');
 	}//end nativeMetricFitsField()
 
@@ -3002,7 +3002,7 @@ class AggregationRunner implements AggregationRunnerInterface {
 	 * @return bool
 	 */
 	private static function filtersNoArrayProperty(array $filter, Schema $schema): bool {
-		$properties = ($schema->getProperties() ?? []);
+		$properties = $schema->getProperties();
 		foreach (array_keys($filter) as $filterField) {
 			if (($properties[(string) $filterField]['type'] ?? null) === 'array') {
 				return false;
@@ -4416,7 +4416,7 @@ class AggregationRunner implements AggregationRunnerInterface {
 		// is too big for one that is always zero. Keys the joined schema does
 		// not declare are dropped and logged; the join then stays as wide as it
 		// was, which is the pre-existing behaviour rather than a new one.
-		$joinedProperties = array_keys(($joined->schema->getProperties() ?? []));
+		$joinedProperties = array_keys($joined->schema->getProperties());
 		$applicable = array_intersect_key($extraFilter, array_flip($joinedProperties));
 		$ignored = array_keys(array_diff_key($extraFilter, $applicable));
 		if ($ignored !== []) {
@@ -5579,9 +5579,6 @@ class AggregationRunner implements AggregationRunnerInterface {
 	 */
 	private static function registerListsSchema(Register $register, int $schemaId): bool {
 		$schemaIds = $register->getSchemas();
-		if (is_array($schemaIds) === false) {
-			return false;
-		}
 
 		// Normalise both sides to int before strict comparison: the
 		// schema id is canonically an int and `register->getSchemas()`

@@ -1444,7 +1444,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     {
         $data = $object;
         if ($existing !== null) {
-            $data = array_merge(($existing->getObject() ?? []), $object);
+            $data = array_merge($existing->getObject(), $object);
         }
 
         $errors = [];
@@ -3132,7 +3132,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         }
 
         // Check if an ID is provided in the object data.
-        if ($uuid === null && is_array($object) === true) {
+        if ($uuid === null) {
             $providedId = $object['@self']['id'] ?? $object['id'] ?? null;
             if ($providedId !== null) {
                 $providedIdTrimmed = trim($providedId);
@@ -3730,7 +3730,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         $write = new MaskedWrite(
             schema: $this->currentSchema,
             incoming: $object,
-            stored: ($existing->getObject() ?? [])
+            stored: $existing->getObject()
         );
 
         return ExplicitRevealRules::restoreMasked(write: $write);
@@ -4197,7 +4197,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
 
         return (new ObjectDateValues(dates: $this->dateTimeNormalizer))->normalize(
             object: $object,
-            properties: ($this->currentSchema->getProperties() ?? [])
+            properties: $this->currentSchema->getProperties()
         );
     }//end normalizeDateValues()
 
@@ -5525,7 +5525,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         // measured on 2026-08-16 are owned by the SAME application, so an
         // organisation filter still selects the wrong one. Only the register
         // disambiguates them.
-        $schemaIds = ($register->getSchemas() ?? []);
+        $schemaIds = $register->getSchemas();
         $schema    = $this->schemaMapper->findBySlugInIds(slug: $slug, schemaIds: $schemaIds);
         if ($schema !== null) {
             return $schema;
@@ -6254,7 +6254,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     {
         $schemas = [];
 
-        foreach (($register->getSchemas() ?? []) as $schemaId) {
+        foreach ($register->getSchemas() as $schemaId) {
             try {
                 $schema    = $this->schemaMapper->find(id: (int) $schemaId, _multitenancy: false);
                 $schemas[] = $schema->jsonSerialize();

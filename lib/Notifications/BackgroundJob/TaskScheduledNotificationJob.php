@@ -212,7 +212,7 @@ class TaskScheduledNotificationJob extends TimedJob {
 	 */
 	private function fireTask(TaskInterface $task, TaskSweepRun $run): void {
 		$adapter = new TaskObjectAdapter(task: $task, row: $this->candidates->inbox->enrich(task: $task));
-		$payload = ($adapter->getObject() ?? []);
+		$payload = $adapter->getObject();
 
 		$target = new ScheduledFilterTarget(objectData: $payload, now: $run->nowDt);
 		if ($this->candidates->filters->matchesTarget(filter: $run->sweep->filter, target: $target) === false) {
@@ -254,7 +254,7 @@ class TaskScheduledNotificationJob extends TimedJob {
 			$this->delivery->dedupe->upsert(
 				key: new NotificationDedupeKey(schemaId: self::DEDUPE_SCHEMA_ID, ruleKey: $name, objectUuid: $uuid),
 				sighting: new DedupeSighting(
-					fingerprint: $this->fingerprint(payload: ($adapter->getObject() ?? []), watched: $run->sweep->watched),
+					fingerprint: $this->fingerprint(payload: $adapter->getObject(), watched: $run->sweep->watched),
 					now: $run->now,
 					dispatched: true
 				)

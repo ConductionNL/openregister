@@ -55,7 +55,7 @@ final class SystemOwnedProperties {
 	 */
 	public function of(Schema $schema): array {
 		$names = [];
-		foreach (($schema->getProperties() ?? []) as $name => $property) {
+		foreach ($schema->getProperties() as $name => $property) {
 			if (is_array($property) === true && ($property[self::KEYWORD] ?? null) === true) {
 				$names[] = (string) $name;
 			}
