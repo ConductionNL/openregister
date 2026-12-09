@@ -23,8 +23,9 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Schemas;
 
 /**
- * Schema cache invalidation, as the schemas controller uses it. Only the
- * methods that caller calls.
+ * Schema cache invalidation, as the schemas controller uses it, and the
+ * administrative clear and statistics the cache settings use. Only the
+ * methods those callers call.
  */
 interface SchemaCacheHandlerInterface {
 
@@ -59,4 +60,22 @@ interface SchemaCacheHandlerInterface {
 	 * @return void
 	 */
 	public function clearSchemaCache(int $schemaId): void;
+
+	/**
+	 * Clear every schema cache, in the database and in memory.
+	 *
+	 * @return void
+	 *
+	 * @throws \OCP\DB\Exception If a database error occurs.
+	 */
+	public function clearAllCaches(): void;
+
+	/**
+	 * The schema cache's statistics: entries, TTL, memory size and timing.
+	 *
+	 * @return array Cache statistics.
+	 *
+	 * @throws \OCP\DB\Exception If a database error occurs.
+	 */
+	public function getCacheStatistics(): array;
 }//end interface

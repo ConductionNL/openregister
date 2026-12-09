@@ -23,6 +23,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Settings;
 
 use Exception;
 use OCA\OpenRegister\Service\Object\CacheHandler;
+use OCA\OpenRegister\Service\Object\ObjectCacheMaintenanceInterface;
 use OCA\OpenRegister\Service\Object\CacheHandlerInterface;
 use OCA\OpenRegister\Service\Schemas\FacetResultCacheClearer;
 use OCA\OpenRegister\Service\Schemas\SchemaCacheHandler;
@@ -77,7 +78,7 @@ class CacheSettingsHandlerStatsGoldenTest extends TestCase {
 		if ($source === 'container' || $source === 'container-fails') {
 			$container = $this->createMock(IAppContainer::class);
 			if ($source === 'container') {
-				$container->method('get')->with(CacheHandler::class)->willReturn($handler);
+				$container->method('get')->with(ObjectCacheMaintenanceInterface::class)->willReturn($handler);
 			} else {
 				$container->method('get')->willThrowException(new Exception('not registered'));
 			}
