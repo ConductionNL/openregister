@@ -1413,11 +1413,12 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	/**
 	 * Whether the acting app's principal is granted a create on the schema.
 	 *
-	 * Asked only for a caller without a session, only for `create`, and only while
-	 * {@see AppPrincipalContext} names an app (opened by
-	 * ObjectService::runForOrganisationAsApp()). The rule must name the principal
+	 * Asked only for a caller without a session, only while {@see AppPrincipalContext}
+	 * names an app, and only for a verb that scope admits: `create` for
+	 * ObjectService::runForOrganisationAsApp(), also `read` and `update` for the
+	 * unattended handoff lane. The rule for that verb must name the principal
 	 * `app:<appId>` itself: `public` and `authenticated` are not asked here, and a
-	 * schema without a create rule grants the principal nothing.
+	 * schema without a rule for the verb grants the principal nothing.
 	 *
 	 * @param PermissionCheck $check The check
 	 *
@@ -1429,7 +1430,7 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	 */
 	private function appPrincipalGrantsCreate(PermissionCheck $check): bool {
 		$principal = AppPrincipalContext::principal();
-		if ($principal === null || $check->action !== 'create') {
+		if ($principal === null || AppPrincipalContext::admits(verb: $check->action) === false) {
 			return false;
 		}
 
@@ -1438,7 +1439,7 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 		// verdict for any group, which would open it to every acting app.
 		$authorization = $check->authorization;
 		if (is_array($authorization) === false
-			|| empty($authorization['create']) === true
+			|| empty($authorization[$check->action]) === true
 			|| ($authorization['public'] ?? null) === true
 		) {
 			return false;
@@ -1453,7 +1454,7 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 
 		if ($granted === true) {
 			$this->data->logger->info(
-				message: '[PermissionHandler] Create admitted for an app principal acting for an organisation',
+				message: '[PermissionHandler] An app principal acting for an organisation was admitted',
 				context: [
 					'file' => __FILE__,
 					'line' => __LINE__,
