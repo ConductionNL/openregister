@@ -52,8 +52,14 @@ use Throwable;
  * - Nothing is ever deleted except a folder this step has just emptied.
  * - Anything it cannot move stays where it is and is counted. A later run
  *   moves only what is left.
- * - Local storage only. On any other storage, or with server-side encryption
- *   on, it moves nothing and says why.
+ * - Any storage. The move goes through the Files API (a View rename), which
+ *   moves across storages: on S3 primary storage the object stays and only its
+ *   cache entry moves, and with server-side encryption the file is re-encrypted
+ *   for the openregister account. Nextcloud moves the cache entry in place, so
+ *   the file id survives; a move that still yields a new id is counted and
+ *   logged with both ids, so a stored reference can be repaired by hand.
+ * - Only a storage it cannot read at all refuses the run, and says why.
+ * - {@see plan()} is the dry run: what a run would move, and on which storage.
  *
  * @spec openspec/specs/file-actions/spec.md
  */
@@ -71,15 +77,15 @@ class ObjectFileMigration {
 	 *
 	 * @var string
 	 */
-	public const REFUSAL_MESSAGE = 'OpenRegister did not move object files on this storage. '
-		. 'Files stay where they are. Only local storage is supported for this move.';
+	public const REFUSAL_MESSAGE = 'OpenRegister did not move object files: it could not read the storage that holds them. '
+		. 'Files stay where they are.';
 
 	/**
 	 * Counts of the current run.
 	 *
-	 * @var array{foldersMoved: int, filesMoved: int, sharesReowned: int, foldersLeft: int, refused: bool}
+	 * @var array{foldersMoved: int, filesMoved: int, sharesReowned: int, foldersLeft: int, refused: bool, idsChanged: int}
 	 */
-	private array $tally = ['foldersMoved' => 0, 'filesMoved' => 0, 'sharesReowned' => 0, 'foldersLeft' => 0, 'refused' => false];
+	private array $tally = ['foldersMoved' => 0, 'filesMoved' => 0, 'sharesReowned' => 0, 'foldersLeft' => 0, 'refused' => false, 'idsChanged' => 0];
 
 	/**
 	 * The file tree.
@@ -162,24 +168,27 @@ class ObjectFileMigration {
 	/**
 	 * Move every managed tree out of people's homes.
 	 *
-	 * @return array{foldersMoved: int, filesMoved: int, sharesReowned: int, foldersLeft: int, refused: bool}
+	 * @return array{foldersMoved: int, filesMoved: int, sharesReowned: int, foldersLeft: int, refused: bool, idsChanged: int}
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function run(): array {
-		$this->tally = ['foldersMoved' => 0, 'filesMoved' => 0, 'sharesReowned' => 0, 'foldersLeft' => 0, 'refused' => false];
+		$this->tally = ['foldersMoved' => 0, 'filesMoved' => 0, 'sharesReowned' => 0, 'foldersLeft' => 0, 'refused' => false, 'idsChanged' => 0];
 
 		$account = $this->ownership->getUser();
 		$this->ensureUnlimitedQuota(account: $account);
 		$systemUid = $account->getUID();
 
 		if ($this->encryptionManager->isEnabled() === true) {
-			return $this->refuse(reason: 'server-side encryption is on');
+			$this->logger->info(
+				message: '[ObjectFileMigration] Server-side encryption is on: moved files are re-encrypted for the openregister account.',
+				context: ['file' => __FILE__, 'line' => __LINE__]
+			);
 		}
 
 		$systemHome = $this->rootFolder->getUserFolder($systemUid);
-		if ($this->isLocal(node: $systemHome) === false) {
-			return $this->refuse(reason: 'the openregister home is not on local storage');
+		if ($this->storageKind(node: $systemHome) === null) {
+			return $this->refuse(reason: 'the storage of the openregister home cannot be read');
 		}
 
 		$this->userManager->callForSeenUsers(
@@ -216,9 +225,9 @@ class ObjectFileMigration {
 			return;
 		}
 
-		if ($this->isLocal(node: $source) === false) {
+		if ($this->storageKind(node: $source) === null) {
 			$this->tally['foldersLeft']++;
-			$this->refuse(reason: 'the home of ' . $uid . ' is not on local storage');
+			$this->refuse(reason: 'the storage of the home of ' . $uid . ' cannot be read');
 			return;
 		}
 
@@ -298,9 +307,20 @@ class ObjectFileMigration {
 	 */
 	private function moveWhole(Folder $node, Folder $targetParent): void {
 		$fileIds = $this->fileIdsIn(node: $node);
-		$node->move($targetParent->getPath() . '/' . $node->getName());
+		$moved = $node->move($targetParent->getPath() . '/' . $node->getName());
 		$this->tally['foldersMoved']++;
 		$this->tally['filesMoved'] += count($fileIds);
+
+		if ($moved instanceof Folder) {
+			$kept = $this->fileIdsIn(node: $moved);
+			$lost = array_values(array_diff($fileIds, $kept));
+			if ($lost !== []) {
+				$this->idsChanged(path: $moved->getPath(), old: $lost, new: array_values(array_diff($kept, $fileIds)));
+			}
+
+			$fileIds = array_values(array_intersect($fileIds, $kept));
+		}
+
 		$this->reownShares(fileIds: $fileIds);
 	}//end moveWhole()
 
@@ -342,8 +362,15 @@ class ObjectFileMigration {
 		try {
 			$name = $this->freeName(folder: $target, desired: $file->getName());
 			$fileId = (int)$file->getId();
-			$file->move($target->getPath() . '/' . $name);
+			$moved = $file->move($target->getPath() . '/' . $name);
 			$this->tally['filesMoved']++;
+
+			$newId = (int)$moved->getId();
+			if ($newId !== $fileId) {
+				$this->idsChanged(path: $moved->getPath(), old: [$fileId], new: [$newId]);
+				return;
+			}
+
 			$this->reownShares(fileIds: [$fileId]);
 		} catch (Throwable $e) {
 			$this->leave(node: $file, error: $e);
@@ -482,26 +509,132 @@ class ObjectFileMigration {
 	}//end leave()
 
 	/**
-	 * Whether a node is on local storage.
+	 * Count and log files that came out of a move under a new id.
+	 *
+	 * @param string          $path Where they landed.
+	 * @param array<int, int> $old  The ids they had.
+	 * @param array<int, int> $new  The ids they have now, as far as known.
+	 *
+	 * @return void
+	 */
+	private function idsChanged(string $path, array $old, array $new): void {
+		$this->tally['idsChanged'] += count($old);
+		$newIds = 'unknown ids';
+		if ($new !== []) {
+			$newIds = implode(',', $new);
+		}
+
+		$this->logger->warning(
+			message: '[ObjectFileMigration] Moved ' . $path . ' but the storage gave it new file ids: '
+				. implode(',', $old) . ' became ' . $newIds . '. References to the old ids need repair.',
+			context: ['file' => __FILE__, 'line' => __LINE__]
+		);
+	}//end idsChanged()
+
+	/**
+	 * What a run would do now, without moving anything: the dry run.
+	 *
+	 * Counts the managed trees still in people's homes, the folders and files
+	 * under them, and the storage each home is on.
+	 *
+	 * @return array{homes: int, folders: int, files: int, storages: array<string, int>, encrypted: bool, unreadable: int}
+	 *
+	 * @spec openspec/specs/file-actions/spec.md
+	 */
+	public function plan(): array {
+		$plan = ['homes' => 0, 'folders' => 0, 'files' => 0, 'storages' => [], 'encrypted' => $this->encryptionManager->isEnabled() === true, 'unreadable' => 0];
+		$systemUid = $this->ownership->getUser()->getUID();
+
+		$this->userManager->callForSeenUsers(
+			function (IUser $user) use ($systemUid, &$plan): bool {
+				if ($user->getUID() === $systemUid) {
+					return true;
+				}
+
+				$source = $this->managedTreeOf(uid: $user->getUID());
+				if ($source === null) {
+					return true;
+				}
+
+				$kind = $this->storageKind(node: $source);
+				if ($kind === null) {
+					$plan['unreadable']++;
+					return true;
+				}
+
+				try {
+					[$folders, $files] = $this->countIn(folder: $source);
+				} catch (Throwable $e) {
+					$plan['unreadable']++;
+					return true;
+				}
+
+				$plan['homes']++;
+				$plan['folders'] += $folders;
+				$plan['files'] += $files;
+				$plan['storages'][$kind] = ($plan['storages'][$kind] ?? 0) + 1;
+				return true;
+			}
+		);
+
+		ksort($plan['storages']);
+		return $plan;
+	}//end plan()
+
+	/**
+	 * The folders and files under a folder.
+	 *
+	 * @param Folder $folder The folder.
+	 *
+	 * @return array{0: int, 1: int} Folders, files.
+	 */
+	private function countIn(Folder $folder): array {
+		$folders = 0;
+		$files = 0;
+		foreach ($folder->getDirectoryListing() as $child) {
+			if ($child instanceof Folder) {
+				[$subFolders, $subFiles] = $this->countIn(folder: $child);
+				$folders += 1 + $subFolders;
+				$files += $subFiles;
+				continue;
+			}
+
+			$files++;
+		}
+
+		return [$folders, $files];
+	}//end countIn()
+
+	/**
+	 * Which kind of storage holds a node: local, object store or other; null when it cannot be read.
 	 *
 	 * @param Node $node The node.
 	 *
-	 * @return bool True for local storage.
+	 * @return string|null The kind.
 	 */
-	private function isLocal(Node $node): bool {
+	private function storageKind(Node $node): ?string {
 		try {
-			return $node->getStorage()->isLocal() === true;
+			$storage = $node->getStorage();
+			if ($storage->instanceOfStorage('OC\\Files\\ObjectStore\\ObjectStoreStorage') === true) {
+				return 'object store';
+			}
+
+			if ($storage->isLocal() === true) {
+				return 'local';
+			}
+
+			return 'other';
 		} catch (Throwable $e) {
-			return false;
+			return null;
 		}
-	}//end isLocal()
+	}//end storageKind()
 
 	/**
 	 * Refuse the move, and tell the admin why.
 	 *
 	 * @param string $reason The reason, for the log.
 	 *
-	 * @return array{foldersMoved: int, filesMoved: int, sharesReowned: int, foldersLeft: int, refused: bool}
+	 * @return array{foldersMoved: int, filesMoved: int, sharesReowned: int, foldersLeft: int, refused: bool, idsChanged: int}
 	 */
 	private function refuse(string $reason): array {
 		$this->tally['refused'] = true;

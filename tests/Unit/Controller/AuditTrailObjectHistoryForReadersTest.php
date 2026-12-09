@@ -408,7 +408,7 @@ class AuditTrailObjectHistoryForReadersTest extends TestCase {
 		$this->assertSame(401, $controller->objects('dossiq', 'zaak', self::OBJECT_UUID)->getStatus());
 	}
 
-	public function testOnlyThePerObjectHistoryIsOpenToANonAdminAtTheFrameworkLevel(): void {
+	public function testTheInstanceWideReadsAreGatedInTheBodyAndExportStaysAdminOnly(): void {
 		// Nextcloud's middleware blocks a non-admin before the body runs unless
 		// the method carries @NoAdminRequired. A unit call to objects() would
 		// pass without it, so the annotation is asserted directly.
@@ -420,8 +420,16 @@ class AuditTrailObjectHistoryForReadersTest extends TestCase {
 		};
 
 		$this->assertTrue($openToNonAdmins('objects'), 'objects() is blocked for non-admins by the middleware');
-		foreach (['index', 'show', 'statistics', 'export'] as $adminOnly) {
-			$this->assertFalse($openToNonAdmins($adminOnly), $adminOnly.'() is an instance-wide listing and must stay admin-only');
+		$this->assertFalse($openToNonAdmins('export'), 'export() dumps the whole trail and must stay admin-only at the framework level');
+
+		// The instance-wide reads reach the body so the auditor group (#2001)
+		// can read them; the body gate must then be the auditor-or-admin one.
+		$source = (string)file_get_contents((string)$reflection->getFileName());
+		foreach (['index', 'show', 'statistics'] as $auditorRead) {
+			$this->assertTrue($openToNonAdmins($auditorRead), $auditorRead.'() must reach its body gate');
+			$method = $reflection->getMethod($auditorRead);
+			$body = implode("\n", array_slice(explode("\n", $source), $method->getStartLine() - 1, $method->getEndLine() - $method->getStartLine() + 1));
+			$this->assertStringContainsString('$this->requireAuditorOrAdmin()', $body, $auditorRead.'() must refuse anyone but administrators and auditors');
 		}
 	}
 }

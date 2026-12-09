@@ -263,6 +263,14 @@ Export operations MUST respect the same filters, sort orders, and search queries
 - **THEN** only the specified columns (plus the mandatory `id` column) SHALL appear in the export
 - **AND** companion `_propertyName` columns for relation properties among the selected columns SHALL be included
 
+#### Scenario: Export without personal data
+- **GIVEN** schema `zaak` declares `bsn` and `naam` with `x-openregister-personal: true`
+- **AND** the export request includes `_excludePersonal=true`
+- **WHEN** the export is written as CSV, Excel, ODS, PDF, JSON or XML
+- **THEN** the `bsn` and `naam` columns (and their keys in JSON and XML) SHALL NOT appear in the file
+- **AND** without `_excludePersonal` the export SHALL keep them, as before
+- **AND** `_excludePersonal` SHALL NOT be passed to the search as a property filter
+
 ### Requirement: Export MUST resolve relations to human-readable names @e2e exclude backend relation resolver — covered by PHPUnit
 
 When exporting objects with relation properties (UUID references to other objects), the export MUST include companion columns with resolved human-readable names. The resolution SHALL use the two-pass bulk approach in `ExportService::resolveUuidNameMap()` for performance.
@@ -2236,3 +2244,51 @@ Each seed run SHALL produce a report: the digest, the moment, and per file the c
 **Nextcloud Core Integration**: The import pipeline leverages `QueuedJob` (OCP\BackgroundJob\QueuedJob) for SOLR warmup scheduling after imports. Completion notifications should use `INotifier` (OCP\Notification\INotifier). File handling should integrate with Nextcloud Files (WebDAV) for import template storage, scheduled file imports, and export file delivery. The `IJobList` service is already injected into `ImportService` for background job management.
 
 **Recommendation**: The core import/export services are solid and production-ready for backend operations. Priority enhancements should be: (1) Add JSON and XML import/export formats to match competitor feature parity, (2) Implement progress tracking with a polling endpoint for imports over 100 rows, (3) Add downloadable error report generation, (4) Implement import template generation per schema, (5) Add UTF-8 BOM to CSV exports for Excel compatibility. For streaming large exports, consider using `StreamResponse` or chunked transfer encoding rather than buffering in `ob_start()`. The existing `PropertyRbacHandler` integration is excellent and should be extended to import operations (rejecting writes to RBAC-protected properties for non-authorized users).
+
+### Requirement: An import warns about x-property-rbac, which is not enforced
+
+OpenRegister does not read `x-property-rbac`, at the schema level or on a
+property. A configuration import SHALL accept a schema that declares it, and
+SHALL add one entry per such schema to the import result's `warnings`
+(`{family: 'property-rbac', schema, messages}`), naming each place it is declared
+and telling the author to declare the rule as an `authorization` block with
+`match` entries. When the schema has no `authorization` block the message SHALL
+also say that every signed-in user of the organisation can read its objects. The
+warning SHALL be logged as well. Decision (#4064, 8 Dec 2026): apps move to
+native match rules, and the import warns on `x-property-rbac`.
+
+#### Scenario: A schema with only x-property-rbac
+- **GIVEN** a configuration whose schema `grade` declares `x-property-rbac` and no `authorization`
+- **WHEN** it is imported
+- **THEN** the schema is imported and the result's `warnings` hold a `property-rbac` entry for `grade` saying the rule is not enforced and every signed-in user can read its objects
+- @e2e exclude {asserted in tests/Unit/Service/Configuration/UnenforcedRbacDeclarationsTest.php}
+
+#### Scenario: A schema without the keyword
+- **WHEN** a schema without `x-property-rbac` is imported
+- **THEN** no `property-rbac` warning is added
+- @e2e exclude {asserted in tests/Unit/Service/Configuration/UnenforcedRbacDeclarationsTest.php}
+
+### Requirement: A migration record is matched on its provenance
+
+The import preview SHALL accept a JSON source of integriq `MigrationRecord`s (`kind`, `data`, `provenance` `{provider, sourceIdentifier, readAt}`, `match` `{matchable}`) (openregister#4167). Each record SHALL be read as its `data`; its provenance SHALL travel with the row but SHALL NOT reach the schema. Under the reserved match key `@provenance` the engine SHALL match a record on its provenance through a ledger of which object each record became per destination register and schema, so a target schema needs no extra properties. A committed record SHALL be written to that ledger; the first write wins. A record whose kind has no stable key (`matchable: false`) SHALL match nothing under any match key and is only ever created. A row without provenance under `@provenance` SHALL be refused, never created.
+
+#### Scenario: A first run creates and remembers
+- **WHEN** a preview of MigrationRecords runs with match key `@provenance` and the ledger knows none of them
+- **THEN** every record is decided as a create of its `data`
+- **AND** on commit each written record is stored in the ledger with the object it became
+- @e2e exclude {asserted in tests/Unit/Service/Import/ImportPreviewProvenanceTest.php}
+
+#### Scenario: A second run updates the same objects
+- **WHEN** the same records are previewed again with match key `@provenance`
+- **THEN** each record is decided as an update of the object the ledger names
+- @e2e exclude {asserted in tests/Unit/Service/Import/ImportPreviewProvenanceTest.php}
+
+#### Scenario: A record without a stable key
+- **WHEN** a record carries `match.matchable: false`
+- **THEN** it is decided as a create and is not written to the ledger
+- @e2e exclude {asserted in tests/Unit/Service/Import/ImportPreviewProvenanceTest.php}
+
+#### Scenario: A plain row under the provenance key
+- **WHEN** a row without provenance is previewed with match key `@provenance`
+- **THEN** the row is refused with a reason naming `@provenance`
+- @e2e exclude {asserted in tests/Unit/Service/Import/ImportPreviewProvenanceTest.php}

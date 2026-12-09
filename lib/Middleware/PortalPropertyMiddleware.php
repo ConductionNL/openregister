@@ -268,10 +268,6 @@ class PortalPropertyMiddleware extends Middleware {
 			return [];
 		}
 
-		if (is_array($properties) === false) {
-			return [];
-		}
-
 		return $properties;
 	}//end properties()
 

@@ -268,7 +268,7 @@ class RegisterService implements RegisterServiceInterface {
 	private function statsFor(Register $register): array {
 		return $this->getSchemaObjectCounts(
 			registerId: (int)$register->getId(),
-			schemas: $this->resolveSchemasForStats(schemaIds: ($register->getSchemas() ?? []))
+			schemas: $this->resolveSchemasForStats(schemaIds: $register->getSchemas())
 		);
 	}//end statsFor()
 

@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Notifications\Service\Notification;
 
+use DateTimeImmutable;
+
 /**
  * Decides whether a notification's `trigger` block matches one active event.
  *
@@ -149,6 +151,12 @@ final class NotificationTriggerMatcher {
 	 * without a filter matches on type alone. Fail-closed when the filter is
 	 * malformed or the data is absent.
 	 *
+	 * A filter without a `field` key is in the scheduled grammar (a map of
+	 * fields, a list of clauses, `all`/`any`) and is evaluated by the same
+	 * evaluator the scheduled path uses. Before, such a filter matched
+	 * nothing, so a rule declared that way never fired (#12241 census:
+	 * learniq `selfSignedUp`, `signUpRequested`).
+	 *
 	 * @param array<string, mixed> $triggerSpec The declared `trigger` block.
 	 *
 	 * @return bool
@@ -164,7 +172,18 @@ final class NotificationTriggerMatcher {
 			return false;
 		}
 
-		return self::createdFilterMatches(filter: $filter, data: $data);
+		$types = ($this->context['_types'] ?? []);
+		if (is_array($types) === false) {
+			$types = [];
+		}
+
+		if (array_key_exists('field', $filter) === false && $filter !== []) {
+			$target = new ScheduledFilterTarget(objectData: $data, now: new DateTimeImmutable(), types: $types);
+
+			return (new ScheduledFilterEvaluator())->matchesTarget(filter: $filter, target: $target);
+		}
+
+		return self::createdFilterMatches(filter: $filter, data: $data, types: $types);
 	}//end createdTriggerMatches()
 
 	/**
@@ -247,47 +266,46 @@ final class NotificationTriggerMatcher {
 	 * Evaluate a `created`-trigger field filter against the created object's data.
 	 *
 	 * Supports the contract's single-field shape `{ field, operator, value|values }`
-	 * with operators `equals` (default), `in`, and `notIn`. Scalar comparison is
-	 * string-cast. A filter naming an unknown field fails closed.
+	 * with operators `equals` (default), `in`, and `notIn`. Both sides are read
+	 * as the field's declared type, else as the filter value's own type
+	 * (notification-created-filter-type-aware-comparison): a string reads a
+	 * missing or null value as '', a number compares numerically and a boolean
+	 * as a boolean. A value that cannot be read as the type is compared as
+	 * text, as before. A filter naming no field fails closed.
 	 *
-	 * @param array<string, mixed> $filter The `trigger.filter` sub-document.
-	 * @param array<string, mixed> $data   The created object's data.
+	 * @param array<string, mixed>  $filter The `trigger.filter` sub-document.
+	 * @param array<string, mixed>  $data   The created object's data.
+	 * @param array<string, string> $types  Declared property types by name.
 	 *
 	 * @return bool True when the object satisfies the filter.
 	 */
-	private static function createdFilterMatches(array $filter, array $data): bool {
+	private static function createdFilterMatches(array $filter, array $data, array $types = []): bool {
 		$field = (string) ($filter['field'] ?? '');
 		if ($field === '') {
 			return false;
 		}
 
 		$operator = (string) ($filter['operator'] ?? 'equals');
-		$actual = self::scalarText(value: ($data[$field] ?? null));
+		$compare = new FilterValueComparison();
+		$type = ($types[$field] ?? $compare->typeOf(value: ($filter['value'] ?? ($filter['values'][0] ?? null))));
+		$actual = ($data[$field] ?? null);
 		if ($operator === 'in' || $operator === 'notIn') {
-			return self::listFilterMatches(filter: $filter, actual: $actual);
+			$values = ($filter['values'] ?? []);
+			if (is_array($values) === false) {
+				return false;
+			}
+
+			$present = false;
+			foreach ($values as $value) {
+				$present = $present || $compare->same(actual: $actual, expected: $value, type: $type);
+			}
+
+			return $present === ($operator === 'in');
 		}
 
-		return $actual === (string) ($filter['value'] ?? '');
+		return $compare->same(actual: $actual, expected: ($filter['value'] ?? ''), type: $type);
 	}//end createdFilterMatches()
 
-	/**
-	 * Evaluate an `in` or `notIn` filter; a `values` that is no list fails closed.
-	 *
-	 * @param array<string, mixed> $filter The filter.
-	 * @param string               $actual The field value as text.
-	 *
-	 * @return bool
-	 */
-	private static function listFilterMatches(array $filter, string $actual): bool {
-		$values = ($filter['values'] ?? []);
-		if (is_array($values) === false) {
-			return false;
-		}
-
-		$present = in_array($actual, array_map(self::scalarText(...), $values), true);
-
-		return $present === ($filter['operator'] === 'in');
-	}//end listFilterMatches()
 
 	/**
 	 * Evaluate a non-numeric field-change condition for an `updated` trigger.

@@ -99,7 +99,7 @@ final class CalculationTrialService implements CalculationTrialServiceInterface 
 	 * @spec openspec/specs/computed-fields/spec.md
 	 */
 	public function tryObject(array $declaration, TrialObject $target): array {
-		$properties = ($target->schema->getProperties() ?? []);
+		$properties = $target->schema->getProperties();
 		$errors = $this->validateAgainst(declaration: $declaration, availableProperties: array_keys($properties));
 		if ($errors !== []) {
 			return $this->failure(error: $errors[0], declaration: $declaration);

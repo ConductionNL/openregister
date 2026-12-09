@@ -32,7 +32,7 @@ use DateTime;
  * @method string|null getAction()
  * @method string|null getUser()
  * @method string|null getUserName()
- * @method array|null getChanged()
+ * @method array getChanged()
  * @method DateTime|null getCreated()
  * @method string|null getObjectUuid()
  * @method int|null getRegister()

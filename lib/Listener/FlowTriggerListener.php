@@ -286,8 +286,8 @@ class FlowTriggerListener implements IEventListener {
 			return [];
 		}
 
-		$before = ($old->getObject() ?? []);
-		$after = ($event->getNewObject()->getObject() ?? []);
+		$before = $old->getObject();
+		$after = $event->getNewObject()->getObject();
 		$changed = [];
 		foreach (array_keys($before + $after) as $key) {
 			if ((string)$key === '@self') {

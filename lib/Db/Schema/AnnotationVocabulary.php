@@ -65,6 +65,11 @@ final class AnnotationVocabulary {
 		// having declared nothing — the same or#460/#462-class silent drop the
 		// entries around this one record.
 		'x-openregister-card',
+		// Why a schema ships no generated demo data (rules an administrator
+		// keeps, such as glossary terms or decision tables). Prose for the
+		// reader; the bundled translation glossary and decision table schemas
+		// carry it, and without this entry every install logged it as a typo.
+		'x-openregister-demo-data',
 		// The property naming the team that owns an object, which puts the
 		// schema's objects on that team's Nextcloud page (platform-team-resources).
 		'x-openregister-team-resources',

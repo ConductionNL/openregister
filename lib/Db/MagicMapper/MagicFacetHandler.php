@@ -1398,7 +1398,7 @@ class MagicFacetHandler {
 		// - Changes to facetable take effect immediately (after cache expires)
 		// - Simpler mental model - just set facetable: true on properties
 		// Performance: Comparable or better than pre-computed (~73ms vs ~97ms in benchmarks).
-		$properties = $schema->getProperties() ?? [];
+		$properties = $schema->getProperties();
 		foreach ($properties as $propertyKey => $property) {
 			// 🔴 A FACET IS A READ OF THE COLUMN, SO IT OBEYS THE READ RULE.
 			// This loop offered every `facetable` property to every caller
@@ -2027,7 +2027,7 @@ class MagicFacetHandler {
 	 * @spec exclude facet label performance guard; object-reference labels unchanged, a UUID-shaped integration id is labelled in full
 	 */
 	private function holdsObjectReferences(Schema $schema, string $column): bool {
-		foreach ($schema->getProperties() ?? [] as $name => $property) {
+		foreach ($schema->getProperties() as $name => $property) {
 			if ($this->sanitizeColumnName(name: (string)$name) !== $column || is_array($property) === false) {
 				continue;
 			}
@@ -2424,7 +2424,7 @@ class MagicFacetHandler {
 	 * @return void
 	 */
 	private function applyObjectFieldFilters(IQueryBuilder $queryBuilder, TableTermsFacet $facet): void {
-		$properties = ($facet->schema->getProperties() ?? []);
+		$properties = $facet->schema->getProperties();
 
 		foreach ($this->objectFieldFilterTerms(baseQuery: $facet->baseQuery) as $key => $value) {
 			// This is an object field filter.
@@ -2538,7 +2538,7 @@ class MagicFacetHandler {
 	 */
 	private function stringPropertyColumns(TableTermsFacet $facet): array {
 		$columns = [];
-		foreach (($facet->schema->getProperties() ?? []) as $propertyName => $propertyConfig) {
+		foreach ($facet->schema->getProperties() as $propertyName => $propertyConfig) {
 			// Only search in string fields (same as MagicMapper).
 			if (($propertyConfig['type'] ?? 'string') !== 'string') {
 				continue;

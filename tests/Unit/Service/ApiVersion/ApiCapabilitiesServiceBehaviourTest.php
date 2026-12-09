@@ -101,6 +101,7 @@ class ApiCapabilitiesServiceBehaviourTest extends TestCase
         $this->assertSame(
             [
                 'enforceDefaultClosed'  => true,
+                'enforceDefaultClosedReads' => false,
                 'rbacInheritFromPublic' => true,
                 'allowExternalSchemas'  => false,
                 'flowAudit'             => false,

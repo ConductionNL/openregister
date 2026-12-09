@@ -329,6 +329,10 @@
             "where([\"eq([\\\"object_uuid\\\",\\\"param([\\\\\\\"o-1\\\\\\\",2,null])\\\",null])\"])",
             "andWhere([\"isNull([\\\"purged_at\\\"])\"])",
             "tombstone",
+            "select([\"id\",\"hash\"])",
+            "from([\"openregister_audit_trails\",null])",
+            "where([\"isNull([\\\"purged_at\\\"])\"])",
+            "andWhere([\"eq([\\\"object_uuid\\\",\\\"param([\\\\\\\"o-1\\\\\\\",2,null])\\\",null])\"])",
             "update([\"openregister_audit_trails\",null])",
             "set([\"purged_at\",\"NOW()\"])",
             "set([\"changed\",\"param([\\\"{}\\\",2,null])\"])",
@@ -337,7 +341,7 @@
             "set([\"session\",\"param([null,2,null])\"])",
             "set([\"request\",\"param([null,2,null])\"])",
             "set([\"ip_address\",\"param([null,2,null])\"])",
-            "where([\"eq([\\\"object_uuid\\\",\\\"param([\\\\\\\"o-1\\\\\\\",2,null])\\\",null])\"])",
+            "where([\"in([\\\"id\\\",\\\"param([[7,8],101,null])\\\",null])\"])",
             "andWhere([\"isNull([\\\"purged_at\\\"])\"])"
         ]
     },
@@ -351,6 +355,10 @@
             "where([\"eq([\\\"object_uuid\\\",\\\"param([\\\\\\\"o-1\\\\\\\",2,null])\\\",null])\"])",
             "andWhere([\"isNull([\\\"purged_at\\\"])\"])",
             "tombstone",
+            "select([\"id\",\"hash\"])",
+            "from([\"openregister_audit_trails\",null])",
+            "where([\"isNull([\\\"purged_at\\\"])\"])",
+            "andWhere([\"eq([\\\"object_uuid\\\",\\\"param([\\\\\\\"o-1\\\\\\\",2,null])\\\",null])\"])",
             "update([\"openregister_audit_trails\",null])",
             "set([\"purged_at\",\"NOW()\"])",
             "set([\"changed\",\"param([\\\"{}\\\",2,null])\"])",
@@ -359,7 +367,7 @@
             "set([\"session\",\"param([null,2,null])\"])",
             "set([\"request\",\"param([null,2,null])\"])",
             "set([\"ip_address\",\"param([null,2,null])\"])",
-            "where([\"eq([\\\"object_uuid\\\",\\\"param([\\\\\\\"o-1\\\\\\\",2,null])\\\",null])\"])",
+            "where([\"in([\\\"id\\\",\\\"param([[7,8],101,null])\\\",null])\"])",
             "andWhere([\"isNull([\\\"purged_at\\\"])\"])"
         ]
     },
@@ -374,6 +382,11 @@
             "andWhere([\"isNull([\\\"purged_at\\\"])\"])",
             "andWhere([\"in([\\\"action\\\",\\\"param([[\\\\\\\"create\\\\\\\",\\\\\\\"update\\\\\\\"],102,null])\\\",null])\"])",
             "tombstone",
+            "select([\"id\",\"hash\"])",
+            "from([\"openregister_audit_trails\",null])",
+            "where([\"isNull([\\\"purged_at\\\"])\"])",
+            "andWhere([\"eq([\\\"object_uuid\\\",\\\"param([\\\\\\\"o-1\\\\\\\",2,null])\\\",null])\"])",
+            "andWhere([\"in([\\\"action\\\",\\\"param([[\\\\\\\"create\\\\\\\",\\\\\\\"update\\\\\\\"],102,null])\\\",null])\"])",
             "update([\"openregister_audit_trails\",null])",
             "set([\"purged_at\",\"NOW()\"])",
             "set([\"changed\",\"param([\\\"{}\\\",2,null])\"])",
@@ -382,9 +395,8 @@
             "set([\"session\",\"param([null,2,null])\"])",
             "set([\"request\",\"param([null,2,null])\"])",
             "set([\"ip_address\",\"param([null,2,null])\"])",
-            "where([\"eq([\\\"object_uuid\\\",\\\"param([\\\\\\\"o-1\\\\\\\",2,null])\\\",null])\"])",
-            "andWhere([\"isNull([\\\"purged_at\\\"])\"])",
-            "andWhere([\"in([\\\"action\\\",\\\"param([[\\\\\\\"create\\\\\\\",\\\\\\\"update\\\\\\\"],102,null])\\\",null])\"])"
+            "where([\"in([\\\"id\\\",\\\"param([[7,8],101,null])\\\",null])\"])",
+            "andWhere([\"isNull([\\\"purged_at\\\"])\"])"
         ]
     },
     "scope: exclude destruction": {
@@ -398,6 +410,11 @@
             "andWhere([\"isNull([\\\"purged_at\\\"])\"])",
             "andWhere([\"notIn([\\\"action\\\",\\\"param([[\\\\\\\"destroyed\\\\\\\"],102,null])\\\",null])\"])",
             "tombstone",
+            "select([\"id\",\"hash\"])",
+            "from([\"openregister_audit_trails\",null])",
+            "where([\"isNull([\\\"purged_at\\\"])\"])",
+            "andWhere([\"eq([\\\"object_uuid\\\",\\\"param([\\\\\\\"o-1\\\\\\\",2,null])\\\",null])\"])",
+            "andWhere([\"notIn([\\\"action\\\",\\\"param([[\\\\\\\"destroyed\\\\\\\"],102,null])\\\",null])\"])",
             "update([\"openregister_audit_trails\",null])",
             "set([\"purged_at\",\"NOW()\"])",
             "set([\"changed\",\"param([\\\"{}\\\",2,null])\"])",
@@ -406,9 +423,8 @@
             "set([\"session\",\"param([null,2,null])\"])",
             "set([\"request\",\"param([null,2,null])\"])",
             "set([\"ip_address\",\"param([null,2,null])\"])",
-            "where([\"eq([\\\"object_uuid\\\",\\\"param([\\\\\\\"o-1\\\\\\\",2,null])\\\",null])\"])",
-            "andWhere([\"isNull([\\\"purged_at\\\"])\"])",
-            "andWhere([\"notIn([\\\"action\\\",\\\"param([[\\\\\\\"destroyed\\\\\\\"],102,null])\\\",null])\"])"
+            "where([\"in([\\\"id\\\",\\\"param([[7,8],101,null])\\\",null])\"])",
+            "andWhere([\"isNull([\\\"purged_at\\\"])\"])"
         ]
     },
     "scope: only and exclude": {
@@ -423,6 +439,12 @@
             "andWhere([\"in([\\\"action\\\",\\\"param([[\\\\\\\"update\\\\\\\",\\\\\\\"destroyed\\\\\\\"],102,null])\\\",null])\"])",
             "andWhere([\"notIn([\\\"action\\\",\\\"param([[\\\\\\\"destroyed\\\\\\\"],102,null])\\\",null])\"])",
             "tombstone",
+            "select([\"id\",\"hash\"])",
+            "from([\"openregister_audit_trails\",null])",
+            "where([\"isNull([\\\"purged_at\\\"])\"])",
+            "andWhere([\"eq([\\\"object_uuid\\\",\\\"param([\\\\\\\"o-1\\\\\\\",2,null])\\\",null])\"])",
+            "andWhere([\"in([\\\"action\\\",\\\"param([[\\\\\\\"update\\\\\\\",\\\\\\\"destroyed\\\\\\\"],102,null])\\\",null])\"])",
+            "andWhere([\"notIn([\\\"action\\\",\\\"param([[\\\\\\\"destroyed\\\\\\\"],102,null])\\\",null])\"])",
             "update([\"openregister_audit_trails\",null])",
             "set([\"purged_at\",\"NOW()\"])",
             "set([\"changed\",\"param([\\\"{}\\\",2,null])\"])",
@@ -431,10 +453,8 @@
             "set([\"session\",\"param([null,2,null])\"])",
             "set([\"request\",\"param([null,2,null])\"])",
             "set([\"ip_address\",\"param([null,2,null])\"])",
-            "where([\"eq([\\\"object_uuid\\\",\\\"param([\\\\\\\"o-1\\\\\\\",2,null])\\\",null])\"])",
-            "andWhere([\"isNull([\\\"purged_at\\\"])\"])",
-            "andWhere([\"in([\\\"action\\\",\\\"param([[\\\\\\\"update\\\\\\\",\\\\\\\"destroyed\\\\\\\"],102,null])\\\",null])\"])",
-            "andWhere([\"notIn([\\\"action\\\",\\\"param([[\\\\\\\"destroyed\\\\\\\"],102,null])\\\",null])\"])"
+            "where([\"in([\\\"id\\\",\\\"param([[7,8],101,null])\\\",null])\"])",
+            "andWhere([\"isNull([\\\"purged_at\\\"])\"])"
         ]
     },
     "scope: only unknown": {
@@ -448,6 +468,11 @@
             "andWhere([\"isNull([\\\"purged_at\\\"])\"])",
             "andWhere([\"in([\\\"action\\\",\\\"param([[\\\\\\\"nope\\\\\\\"],102,null])\\\",null])\"])",
             "tombstone",
+            "select([\"id\",\"hash\"])",
+            "from([\"openregister_audit_trails\",null])",
+            "where([\"isNull([\\\"purged_at\\\"])\"])",
+            "andWhere([\"eq([\\\"object_uuid\\\",\\\"param([\\\\\\\"o-1\\\\\\\",2,null])\\\",null])\"])",
+            "andWhere([\"in([\\\"action\\\",\\\"param([[\\\\\\\"nope\\\\\\\"],102,null])\\\",null])\"])",
             "update([\"openregister_audit_trails\",null])",
             "set([\"purged_at\",\"NOW()\"])",
             "set([\"changed\",\"param([\\\"{}\\\",2,null])\"])",
@@ -456,9 +481,8 @@
             "set([\"session\",\"param([null,2,null])\"])",
             "set([\"request\",\"param([null,2,null])\"])",
             "set([\"ip_address\",\"param([null,2,null])\"])",
-            "where([\"eq([\\\"object_uuid\\\",\\\"param([\\\\\\\"o-1\\\\\\\",2,null])\\\",null])\"])",
-            "andWhere([\"isNull([\\\"purged_at\\\"])\"])",
-            "andWhere([\"in([\\\"action\\\",\\\"param([[\\\\\\\"nope\\\\\\\"],102,null])\\\",null])\"])"
+            "where([\"in([\\\"id\\\",\\\"param([[7,8],101,null])\\\",null])\"])",
+            "andWhere([\"isNull([\\\"purged_at\\\"])\"])"
         ]
     }
 }

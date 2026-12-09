@@ -156,6 +156,23 @@ import { navigationStore, organisationStore } from '../../store/store.js'
 
 							<NcTextField
 								:disabled="loading"
+								:label="t('openregister', 'Record quota')"
+								type="number"
+								:placeholder="t('openregister', '0 = unlimited')"
+								:modelValue="organisationItem.quota?.objects || 0"
+								data-testid="organisation-object-quota"
+								@update:modelValue="updateObjectQuota" />
+
+							<NcTextField
+								:disabled="loading"
+								:label="t('openregister', 'Schema the record quota counts')"
+								:placeholder="t('openregister', 'All schemas')"
+								:modelValue="organisationItem.quota?.objectsSchema || ''"
+								data-testid="organisation-object-quota-schema"
+								@update:modelValue="updateObjectQuotaSchema" />
+
+							<NcTextField
+								:disabled="loading"
 								:label="t('openregister', 'Group quota')"
 								type="number"
 								:placeholder="t('openregister', '0 = unlimited')"

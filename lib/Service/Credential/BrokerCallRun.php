@@ -105,4 +105,18 @@ final class BrokerCallRun {
 	 * @var array<string, mixed>
 	 */
 	public array $provider = [];
+
+	/**
+	 * Whether the injected token was an exchanged token taken from the cache (client-credentials kind).
+	 *
+	 * @var boolean
+	 */
+	public bool $tokenFromCache = false;
+
+	/**
+	 * Whether the next exchanged token must skip the cache (after the provider refused a cached one).
+	 *
+	 * @var boolean
+	 */
+	public bool $freshToken = false;
 }//end class

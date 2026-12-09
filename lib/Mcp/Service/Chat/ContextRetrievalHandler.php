@@ -290,12 +290,14 @@ class ContextRetrievalHandler {
 			return $this->arrayResults(results: $results, searchMode: $settings['searchMode']);
 		}
 
-		$results = $this->searchKeywordOnly(query: $query, _limit: $fetchLimit);
-		if ($settings['searchMode'] === 'hybrid') {
-			$request = new HybridSearchRequest(query: $query, keywordResults: $results, limit: $fetchLimit);
-			$hybrid  = $this->vectorService->hybridSearch(request: $request);
-			$results = $hybrid['results'] ?? [];
+		if ($settings['searchMode'] !== 'hybrid') {
+			return $this->arrayResults(results: $this->searchKeywordOnly(query: $query, _limit: $fetchLimit), searchMode: $settings['searchMode']);
 		}
+
+		// The keyword half is widened as far as the vector half (openregister#14264).
+		$keyword = $this->searchKeywordOnly(query: $query, _limit: $fetchLimit * HybridSearchRequest::CANDIDATE_FACTOR);
+		$hybrid  = $this->vectorService->hybridSearch(request: new HybridSearchRequest(query: $query, keywordResults: $keyword, limit: $fetchLimit));
+		$results = $hybrid['results'] ?? [];
 
 		return $this->arrayResults(results: $results, searchMode: $settings['searchMode']);
 	}//end searchResults()

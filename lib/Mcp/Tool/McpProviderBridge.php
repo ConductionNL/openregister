@@ -331,11 +331,7 @@ class McpProviderBridge implements ToolInterface {
 	 * @return array<string,mixed> The error envelope.
 	 */
 	private function unknownFunction(string $functionName): array {
-		return [
-			'isError' => true,
-			'error' => 'unknown_function',
-			'message' => "No MCP tool registered for function: {$functionName}",
-		];
+		return McpToolErrorEnvelope::of(code: 'unknown_function', message: "No MCP tool registered for function: {$functionName}");
 	}//end unknownFunction()
 
 	/**
@@ -360,11 +356,7 @@ class McpProviderBridge implements ToolInterface {
 				'[McpProviderBridge] Provider invocation failed',
 				['function' => $call->functionName, 'mcpId' => $mcpId, 'error' => $e->getMessage()]
 			);
-			return [
-				'isError' => true,
-				'error' => 'internal_error',
-				'message' => $e->getMessage(),
-			];
+			return McpToolErrorEnvelope::of(code: 'internal_error', message: $e->getMessage());
 		}
 	}//end forward()
 
@@ -442,7 +434,7 @@ class McpProviderBridge implements ToolInterface {
 		// executeFunction() still returns the array for direct callers (the MCP server).
 		$encoded = json_encode($result);
 		if ($encoded === false) {
-			return '{"isError":true,"error":"encode_failed","message":"Tool result could not be encoded."}';
+			return (string)json_encode(McpToolErrorEnvelope::of(code: 'encode_failed', message: 'Tool result could not be encoded.'));
 		}
 
 		return $encoded;

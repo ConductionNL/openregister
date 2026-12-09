@@ -279,9 +279,6 @@ class ValidateObject implements ValidateObjectInterface {
 	 */
 	private static function declaredProperties(Schema $schema): array {
 		$properties = $schema->getProperties();
-		if (is_array($properties) === false) {
-			return [];
-		}
 
 		return $properties;
 	}//end validateImmutableConstraints()

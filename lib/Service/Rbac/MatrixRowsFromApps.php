@@ -231,7 +231,7 @@ class MatrixRowsFromApps {
 	 * @return array<int, array<string, mixed>> The rows that read.
 	 */
 	private function readable(array $rows, AppRowsRun $run): array {
-		$shape = new MatrixShape(properties: ($run->schema->getProperties() ?? []), field: $run->field);
+		$shape = new MatrixShape(properties: $run->schema->getProperties(), field: $run->field);
 		$declared  = (new DeclaredActions())->names(configuration: $run->schema->getConfiguration());
 		$validator = $this->validator->withDeclaredActions(declaredActions: $declared);
 		$kept = [];

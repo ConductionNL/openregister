@@ -1176,7 +1176,7 @@ class AggregationJoinAndCompositeGroupByTest extends TestCase {
 	}//end testSelectObjectSpellingHonoursMetricAndRejectsUnknownOnes()
 
 	/**
-	 * When the joined hydrate hits PHP_FALLBACK_ROW_CAP the envelope says so.
+	 * When the joined hydrate hits the fallback row cap the envelope says so.
 	 * The joined numbers are then computed over a PREFIX of the joined table,
 	 * so a consumer that ignores `join.truncated` is reading a partial budget
 	 * as if it were the whole one.

@@ -8,7 +8,17 @@ Every listener that compares those values to a slug literal has therefore never
 matched, and has **never run** — not once, with no exception, no log line and no
 failing test.
 
-## Why the fix ships disabled
+## On by default since 8 December 2026
+
+Ruben decided on 8 December 2026 (#4075) that the contract is honoured by
+default: 41 learniq listeners filter on the slugs and never ran. The flag now
+defaults to `yes`. On upgrade the repair step `AdoptTransitionEventSlugContract`
+writes `yes` on an instance that never set the flag, so the choice shows in
+its app config, and leaves an instance that set either value alone. The
+section below is why it shipped disabled at first; read it before you upgrade
+an instance with shillinq or scholiq listeners.
+
+## Why the fix shipped disabled
 
 Honouring the documented contract is a two-line change. It is also one of the
 largest behaviour changes available in this codebase, because **44 listeners
@@ -38,14 +48,15 @@ thrown by a listener and propagated out of the dispatcher. 23 of the 34 scholiq
 wake-ups call `saveObject()` with no `catch` anywhere in the file, so enabling
 the flag widens an existing hazard rather than creating a new one.
 
-## Enabling it
+## Opting out
 
 ```
-occ config:app:set openregister transition_event_slug_contract --value=yes
+occ config:app:set openregister transition_event_slug_contract --value=no
 ```
 
-Default is `no`. Before enabling on an instance, audit that instance's own
-`ObjectTransitionedEvent` listeners against the table above.
+Default is `yes`. `no` keeps the numeric ids on the event. Before upgrading an
+instance, audit its own `ObjectTransitionedEvent` listeners against the table
+above, and set `no` first if one of them must not run yet.
 
 ⚠️ The app-config local cache is APCu and per-SAPI: a value written by `occ` is
 not immediately visible to web workers. Poll until the change is actually

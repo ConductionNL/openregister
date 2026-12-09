@@ -151,7 +151,7 @@ class LifecycleOffEdgeSubjectDirectTest extends TestCase
     {
         $config = $this->createMock(IAppConfig::class);
         $config->method('getValueString')
-            ->with('openregister', TransitionEventScope::SLUG_CONTRACT_FLAG, 'no')
+            ->with('openregister', TransitionEventScope::SLUG_CONTRACT_FLAG, TransitionEventScope::SLUG_CONTRACT_DEFAULT)
             ->willReturn($flag);
 
         $registers = $this->createMock(RegisterMapperInterface::class);
