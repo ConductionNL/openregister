@@ -22,10 +22,10 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\ContextChat\Support;
 
-use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\SchemaCatalogInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectTablesInterface;
 
 /**
  * The schema, register and magic-table lookups the Context Chat provider reads objects through.
@@ -48,11 +48,11 @@ final readonly class ContentProviderSources {
 	public RegisterMapperInterface $registerMapper;
 
 	/**
-	 * Magic-table reads.
+	 * Magic-table lookups, through Core's tables port.
 	 *
-	 * @var MagicMapperInterface
+	 * @var ObjectTablesInterface
 	 */
-	public MagicMapperInterface $magicMapper;
+	public ObjectTablesInterface $magicMapper;
 
 	/**
 	 * Take the lookups from the schema catalog.

@@ -40,12 +40,14 @@ final readonly class ImportPreviewMatching {
 	 * @param MappingEngine $mappingEngine The saved column mapping.
 	 * @param MigrationPackService $packService Saved mappings.
 	 * @param ImportService $importService The row transform the write path uses.
+	 * @param ImportProvenanceLedger|null $provenance Which object a migration record became (#4167).
 	 */
 	public function __construct(
 		public MatchResolver $matchResolver,
 		public MappingEngine $mappingEngine,
 		public MigrationPackService $packService,
 		public ImportService $importService,
+		public ?ImportProvenanceLedger $provenance=null,
 	) {
 	}//end __construct()
 }//end class
