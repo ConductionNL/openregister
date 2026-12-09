@@ -13,14 +13,16 @@ shares it did not make.
 The share SHALL exist only while every object in the register is already
 readable by every member of the group through OpenRegister's own rules: each
 schema of the register grants `read` (and, for `edit`, `update`) to the group
-without a condition, through an empty authorization block, `public`,
-`authenticated`, or a plain entry naming the group. A rule with a `match`
-condition, a grant only to other groups, or organisation scope on the
-register or a schema SHALL refuse the share, and SHALL remove an existing one
+without a condition: `public: true`, or an entry for the verb that is the
+group, `authenticated` or `public`, as a plain string or as `{"group": ...}`
+with no other key. A rule with a `match` condition, a grant only to other
+groups, a schema with no rule for the verb (its default depends on instance
+settings), a register without schemas, or multitenancy on the instance SHALL
+refuse the share, and SHALL remove an existing one
 at the next reconcile, with the reason logged (#4473).
 
 #### Scenario: an open register is shared read only
-- **GIVEN** a register whose schemas have empty authorization blocks and no organisation scope
+- **GIVEN** a register whose schemas grant `read` to `authenticated`, and multitenancy off
 - **WHEN** an admin sets `filesShare` to `{ "group": "team", "permission": "read" }`
 - **THEN** the members of `team` see the register folder in their Files app, read only
 

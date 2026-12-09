@@ -125,6 +125,7 @@ BackgroundJob/RecomputeTimersForCalendarJob.php,85,BackgroundJob,Work,Work/Backg
 BackgroundJob/RecordedQueuedJob.php,38,BackgroundJob,Configuration,Configuration/BackgroundJob/RecordedQueuedJob.php,0,413,Core
 BackgroundJob/RecordedTimedJob.php,30,BackgroundJob,Configuration,Configuration/BackgroundJob/RecordedTimedJob.php,0,,Configuration
 BackgroundJob/RecordsItsRuns.php,5,BackgroundJob,Configuration,Configuration/BackgroundJob/RecordsItsRuns.php,0,,Core
+BackgroundJob/RegisterFilesShareJob.php,85,BackgroundJob,Service,Service/BackgroundJob/RegisterFilesShareJob.php,0,,Core
 BackgroundJob/RelatedRetentionRecalculationJob.php,103,BackgroundJob,Compliance,Compliance/BackgroundJob/RelatedRetentionRecalculationJob.php,0,,Compliance
 BackgroundJob/ReviewReminderJob.php,105,BackgroundJob,Compliance,Compliance/BackgroundJob/ReviewReminderJob.php,0,,Compliance
 BackgroundJob/RuleRunRetentionJob.php,40,BackgroundJob,Flows,Flows/BackgroundJob/RuleRunRetentionJob.php,0,,Processes
@@ -156,6 +157,7 @@ BulkAction/BulkActionInterface.php,15,BulkAction,Flows,Flows/BulkAction/BulkActi
 BulkAction/BulkActionInvoker.php,,BulkAction,,,,,Processes
 BulkAction/BulkActionResult.php,32,BulkAction,Flows,Flows/BulkAction/BulkActionResult.php,46,459,Kernel
 BulkAction/LegacyBulkActionInterface.php,,BulkAction,,,,,Processes
+Command/RegisterFilesShareCommand.php,119,Command,Service,Service/Command/RegisterFilesShareCommand.php,0,,Core
 Command/RotateFieldEncryptionKeyCommand.php,,Command,,,,,Core
 Controller/Support/ApplicationsControllerServices.php,,Controller,,,,,Configuration
 Controller/Support/ConnectionReporting.php,,Controller,,,,,Configuration
@@ -2481,6 +2483,8 @@ Service/File/ObjectFilesArchive.php,,Service,,,,,Files
 Service/File/PublishedDigestService.php,,Service,,,,,Files
 Service/File/PublishedDigestTrail.php,,Service,,,,,Files
 Service/File/ReadFileHandler.php,148,Service,Service,Service/File/ReadFileHandler.php,0,181,Files
+Service/File/RegisterFilesShare.php,263,Service,Service,Service/File/RegisterFilesShare.php,0,,Core
+Service/File/RegisterFilesSharePolicy.php,146,Service,Service,Service/File/RegisterFilesSharePolicy.php,0,,Core
 Service/File/UpdateFileHandler.php,365,Service,Service,Service/File/UpdateFileHandler.php,0,58,Files
 Service/FileService.php,703,Service,Service,Service/FileService.php,480,12,Files
 Service/Flow/Bpmn/BpmnDiagramLayout.php,46,Service,Flows,Flows/Service/Flow/Bpmn/BpmnDiagramLayout.php,0,,Processes
@@ -5621,3 +5625,6 @@ Service/Audit/AuditorGroup.php,,Service,,,,,Compliance
 Controller/Support/AuditorOrAdminGate.php,,Controller,,,,,Compliance
 Event/MdtoInformatieobjectSupplementEvent.php,,Event,,,,,Compliance
 Repair/AdoptTransitionEventSlugContract.php,,Repair,,,,,Processes
+Service/Audit/AuditTombstoneLedger.php,,Service,,,,,Compliance
+Service/Audit/AuditTombstoneLedgerInterface.php,,Service,,,,,Compliance
+Repair/AdoptAuditTombstoneLedger.php,,Repair,,,,,Compliance

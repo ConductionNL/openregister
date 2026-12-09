@@ -189,6 +189,9 @@ class MagicSearchHandler {
 		'groups'             => 'json',
 		'authorization'      => 'json',
 		'validation'         => 'json',
+		// The data-quality assessment the on-save listener writes; without it a
+		// list read drops `@self.quality` and the data quality page counts nothing.
+		'quality'            => 'json',
 		'geo'                => 'json',
 		'retention'          => 'json',
 		'version'            => 'scalar',
