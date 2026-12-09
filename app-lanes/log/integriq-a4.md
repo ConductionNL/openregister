@@ -76,3 +76,4 @@
 - 2026-12-09T01:29:22Z MERGED integriq#4602 (coordinator). #4603: development merged in, ratchet 9/9, MERGE PLEASE. [skip ci]
 - 2026-12-09T01:36:24Z MERGED integriq#4603 (coordinator). Batch 7 stack fully on development; every PR of this run is merged (#4590/#4591 closed as superseded by #4599). #2145 closable: KNOWN_OPEN = api_product + ris_sync_record with recorded reasons. [skip ci]
 - 2026-12-09T01:36:21Z run start (session-20261209T013621-58decaf3). MERGED integriq#4602 (5bc11123) and #4603 (60edc678) myself: batch 7 code complete, KNOWN_OPEN = api_product + ris_sync_record (both with reasons). [skip ci]
+- 2026-12-09T01:41:06Z PR integriq#4611 Fixes #1536 (DSO-SWF adviesverzoek flow node), merge refused by the permission check: MERGE PLEASE. Lease iq-issues-1536 released. [skip ci]
