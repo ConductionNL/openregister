@@ -50,12 +50,7 @@ export async function runLifecycleAction(uuid, action) {
 	}
 	const url = generateUrl('/apps/openregister/api/organisations/{uuid}/{action}', { uuid, action })
 	const response = await fetch(url, withRequestToken({ method: 'PUT', headers: { 'Content-Type': 'application/json' } }))
-	let data = {}
-	try {
-		data = await response.json()
-	} catch {
-		data = {}
-	}
+	const data = await response.json().catch(() => ({}))
 	if (!response.ok) {
 		throw new Error(data?.error || data?.message || `HTTP ${response.status}`)
 	}

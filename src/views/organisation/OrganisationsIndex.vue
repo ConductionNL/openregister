@@ -267,12 +267,12 @@ import OfficeBuilding from 'vue-material-design-icons/OfficeBuilding.vue'
 import OpenInNew from 'vue-material-design-icons/OpenInNew.vue'
 import SwapHorizontal from 'vue-material-design-icons/SwapHorizontal.vue'
 import ActionMenu from '../../components/shared/ActionMenu.vue'
-import SwitchOrganisationModal from '../../modals/organisation/SwitchOrganisationModal.vue'
 import OrganisationLifecycleDialog from '../../dialogs/organisation/OrganisationLifecycleDialog.vue'
-import { lifecycleActionsFor } from '../../services/organisationLifecycle.js'
+import SwitchOrganisationModal from '../../modals/organisation/SwitchOrganisationModal.vue'
 import IndexRowDescription from '../IndexRowDescription.vue'
 import { loadActiveOrganisation, reloadAppData } from '../../services/AppInitializationService.js'
 import { deleteAction, editAction, viewAction } from '../../services/menuActions.js'
+import { lifecycleActionsFor } from '../../services/organisationLifecycle.js'
 import {
 	fetchMeasuredUsage,
 	formatUsageAmount,

@@ -55,10 +55,12 @@ export default {
 			validator: (value) => ['suspend', 'activate', 'deprovision'].includes(value),
 		},
 	},
+
 	emits: ['done', 'close'],
 	data() {
 		return { busy: false, error: '' }
 	},
+
 	computed: {
 		/**
 		 * The dialog heading.
@@ -73,6 +75,7 @@ export default {
 				deprovision: t('openregister', 'Remove {organisation}?', { organisation: name }),
 			}[this.action]
 		},
+
 		/**
 		 * What the action does, in plain words.
 		 *
@@ -85,6 +88,7 @@ export default {
 				deprovision: t('openregister', 'Access ends at once and the data of the organisation is deleted when its retention period is over. This cannot be undone.'),
 			}[this.action]
 		},
+
 		/**
 		 * The confirm button's label.
 		 *
@@ -98,6 +102,7 @@ export default {
 			}[this.action]
 		},
 	},
+
 	methods: {
 		t,
 		/**
@@ -121,6 +126,7 @@ export default {
 				this.busy = false
 			}
 		},
+
 		/**
 		 * Close without running the action.
 		 *
@@ -130,6 +136,7 @@ export default {
 			/** @event close The dialog was dismissed. */
 			this.$emit('close')
 		},
+
 		/**
 		 * Close when the dialog's own close control is used.
 		 *
