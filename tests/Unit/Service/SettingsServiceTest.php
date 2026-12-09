@@ -1853,7 +1853,7 @@ class SettingsServiceTest extends TestCase {
 		$container->method('get')->willReturnMap(
 			[
 				[\OCA\OpenRegister\Db\MagicMapperInterface::class, $objectMapper],
-				[ObjectService::class, $objectService],
+				[\OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface::class, $objectService],
 			]
 		);
 		return $container;
