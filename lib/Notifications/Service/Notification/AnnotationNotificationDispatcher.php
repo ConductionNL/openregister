@@ -578,6 +578,19 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 	}//end noteContext()
 
 	/**
+	 * The declared JSON Schema type of each property, for the type-aware filter comparison.
+	 *
+	 * @param Schema $schema The schema carrying the rules.
+	 *
+	 * @return array<string, string> Property name to its `type`, when it declares one as a string.
+	 *
+	 * @spec openspec/changes/archive/2026-12-09-notification-created-filter-type-aware-comparison/tasks.md#task-2.1
+	 */
+	private static function propertyTypes(Schema $schema): array {
+		return FilterValueComparison::declaredTypes(properties: (array)$schema->getProperties());
+	}//end propertyTypes()
+
+	/**
 	 * Whether the rule fires for this event: trigger match, organisation pin
 	 * and idempotency claim, in that order.
 	 *
@@ -595,7 +608,7 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 	private function ruleApplies(RuleFiring $firing, string $trigger): bool {
 		$matcher = new NotificationTriggerMatcher(
 			trigger: $trigger,
-			context: array_merge($firing->context, ['_data' => $firing->data])
+			context: array_merge($firing->context, ['_data' => $firing->data, '_types' => self::propertyTypes(schema: $firing->schema)])
 		);
 		if ($matcher->matches(triggerSpec: ($firing->spec['trigger'] ?? [])) === false) {
 			return false;
@@ -1002,10 +1015,6 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 		$register = $object->getRegister();
 		if (is_string($register) === true && $register !== '') {
 			return 'register:' . $register;
-		}
-
-		if (is_int($register) === true) {
-			return 'register:' . (string)$register;
 		}
 
 		return null;
@@ -1980,7 +1989,7 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 			return (string)($hook['url'] ?? '');
 		}
 
-		$data  = ($firing->object->getObject() ?? []);
+		$data  = $firing->object->getObject();
 		$value = ($data[$field] ?? null);
 		if (is_string($value) === false) {
 			return '';
@@ -2043,7 +2052,7 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 				'uuid' => (string)($firing->object->getUuid() ?? ''),
 				'register' => $firing->object->getRegister(),
 				'schema' => $firing->object->getSchema(),
-				'data' => $firing->object->getObject() ?? [],
+				'data' => $firing->object->getObject(),
 			],
 			'recipients' => $firing->recipients,
 			'context' => $firing->context,
