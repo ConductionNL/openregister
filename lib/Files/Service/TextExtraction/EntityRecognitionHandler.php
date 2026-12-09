@@ -44,7 +44,6 @@ use OCA\OpenRegister\Service\Anonymisation\OfficialsDirectory;
 use OCA\OpenRegister\Service\Anonymisation\PersonRegisterMatcher;
 use OCA\OpenRegister\Service\Anonymisation\PersonRegisterRun;
 use OCA\OpenRegister\Service\Anonymisation\TextDisclosureSource;
-use OCA\OpenRegister\Service\SettingsServiceInterface;
 use OCA\OpenRegister\Service\TextExtraction\EntityRecognitionBackends;
 use OCA\OpenRegister\Files\Service\TextExtraction\PatternSet\JurisdictionPatternSets;
 use OCP\AppFramework\Db\DoesNotExistException;

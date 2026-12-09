@@ -67,6 +67,8 @@ final class DbRegistrar {
 		// the port), the recorder a Core adapter over that interface. The mapper is bound by Compliance.
 		\OCA\OpenRegister\Kernel\Contracts\Core\AuditHistoryInterface::class => AuditTrailMapperInterface::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\AuditRecorderInterface::class => \OCA\OpenRegister\Db\AuditRecording\AuditTrailRecorder::class,
+		// The one-object audit write, the same shared mapper (its Core interface extends the port).
+		\OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditRecorderInterface::class => AuditTrailMapperInterface::class,
 		DelegationGrantMapperInterface::class => DelegationGrantMapper::class,
 		OrganisationScopeResolverInterface::class => MagicOrganizationHandler::class,
 		SchemaRunMapperInterface::class => SchemaRunMapper::class,

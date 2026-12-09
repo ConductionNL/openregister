@@ -121,4 +121,13 @@ interface TenancyInterface {
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
 	 */
 	public function parentChain(string $organisationUuid): array;
+
+	/**
+	 * The name of every organisation by its uuid, in name order, with no access or tenant filter.
+	 *
+	 * @return array<string, string|null>
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function organisationNames(): array;
 }//end interface

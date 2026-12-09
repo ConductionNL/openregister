@@ -113,7 +113,7 @@ final class SharePrincipalRepair {
 	 */
 	private function repairOne(ObjectEntity $object, Closure $write, array &$report): void {
 		$data = $object->getObject();
-		if (is_array($data) === false || $this->isStale(data: $data) === false) {
+		if ($this->isStale(data: $data) === false) {
 			return;
 		}
 

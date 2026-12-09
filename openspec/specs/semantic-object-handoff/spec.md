@@ -145,6 +145,35 @@ source object SHALL remain fully functional standalone in both modes.
 - **WHEN** the only schema implementing the target kind belongs to a disabled app
 - **THEN** the resolver treats it as no provider (per shipped `SemanticTypeResolver` behaviour) and the degradation scenarios above apply
 
+### Requirement: An unattended handoff runs as the app that declared it
+
+An automated intake without a user (an inbound webhook, a connector adapter)
+SHALL be able to complete a declared handoff by running it as the app the
+handoff entry names, through `HandoffService::executeAsApp()`. The run SHALL
+happen only inside `ObjectService::runForOrganisationAsApp($appId, ...)`, which
+no request can open, and only when three explicit opt-ins hold: the handoff
+entry declares `"unattended": {"app": "<appId>"}`, the source schema's `read`
+and `update` rules name `app:<appId>`, and the provider schema's `create` rule
+names `app:<appId>`. The system scope SHALL NOT be used, the organisation filter
+SHALL always apply, a missing provider SHALL answer provider-unavailable (an
+unattended run is never parked) and both handoff audit rows SHALL carry the
+actor `app:<appId>`. Delete is never admitted for an app.
+
+#### Scenario: The declared app completes the handoff
+
+- **WHEN** an intake adapter, acting for organisation X as app `openconnector`, executes `request-to-case` on a request whose entry declares `unattended: {"app": "openconnector"}`, and the request and case schemas name `app:openconnector` in their `read`/`update` and `create` rules
+- **THEN** the case is created, the request gets its `onSuccess` status, and both `handoff.executed` audit rows record the actor `app:openconnector`
+
+#### Scenario: An entry that does not name the app is refused
+
+- **WHEN** the same adapter executes a handoff whose entry has no `unattended` block, or names another app
+- **THEN** the run is refused with a not-authorized error before anything is written
+
+#### Scenario: Outside the app scope nothing runs
+
+- **WHEN** `executeAsApp()` is called outside `ObjectService::runForOrganisationAsApp()`, or inside it for another app
+- **THEN** the run is refused before the source is read
+
 ### Requirement: ADR-041 event emission on handoff execution
 
 The engine SHALL dispatch a typed handoff-executed event (ADR-041 shape:

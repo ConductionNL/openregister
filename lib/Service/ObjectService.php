@@ -35,6 +35,8 @@ use OCA\OpenRegister\Formats\UuidFormat;
 use OCA\OpenRegister\Kernel\Contracts\AdministratorCheck;
 use OCA\OpenRegister\Kernel\Contracts\ObjectMigration;
 use OCA\OpenRegister\Service\Object\PermissionCheckOptions;
+use OCA\OpenRegister\Service\Object\ClientWrite;
+use OCA\OpenRegister\Service\Object\SystemOwnedProperties;
 use OCA\OpenRegister\Service\Rbac\MaskedWrite;
 use OCA\OpenRegister\Service\Rbac\ExplicitReveal;
 use OCA\OpenRegister\Service\Rbac\ExplicitRevealRules;
@@ -1442,7 +1444,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     {
         $data = $object;
         if ($existing !== null) {
-            $data = array_merge(($existing->getObject() ?? []), $object);
+            $data = array_merge($existing->getObject(), $object);
         }
 
         $errors = [];
@@ -2830,6 +2832,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             );
         }
 
+        $this->enforceSystemOwned(object: $object, write: $write);
         $object = $this->applySaveDefaults(object: $object, isCreate: $write['isCreate']);
 
         \OCA\OpenRegister\Service\WritePhaseProbe::mark('prepare+cascade');
@@ -2840,6 +2843,56 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         $this->assertSaveIsValid(object: $object, write: $write);
         return $object;
     }//end prepareObjectForSave()
+
+    /**
+     * Refuse an API client's write that sets or changes a system-owned property, administrators included.
+     *
+     * Only the save the object API marked as the client's own is checked, and
+     * before defaults are filled, so the payload is what the client sent. A
+     * flow, transition, job or cascade writes these properties freely.
+     *
+     * @param array $object The object data as sent.
+     * @param array $write  The `uuid` and `isCreate` of this write.
+     *
+     * @phpstan-param array<array-key, mixed>              $object
+     * @phpstan-param array{uuid: ?string, isCreate: bool} $write
+     * @psalm-param   array<array-key, mixed>              $object
+     * @psalm-param   array{uuid: ?string, isCreate: bool} $write
+     *
+     * @return void
+     *
+     * @throws WriteRuleRefusedException When the client sets or changes a system-owned property.
+     *
+     * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-system-owned-property-is-written-only-by-the-backend
+     *
+     * @SuppressWarnings(PHPMD.StaticAccess) ClientWrite is the request-wide frame the object API opens, like WriteCause.
+     */
+    private function enforceSystemOwned(array $object, array $write): void
+    {
+        if (ClientWrite::claim() === false) {
+            return;
+        }
+
+        $owned = new SystemOwnedProperties();
+        if ($owned->of(schema: $this->currentSchema) === []) {
+            return;
+        }
+
+        $stored = null;
+        if ($write['isCreate'] === false) {
+            $stored = ($this->writeRuleBaseline(object: $object, uuid: $write['uuid']) ?? []);
+        }
+
+        $violations = $owned->violations(schema: $this->currentSchema, payload: array_diff_key($object, ['@self' => true]), stored: $stored);
+        if ($violations === []) {
+            return;
+        }
+
+        throw new WriteRuleRefusedException(
+            message: implode(' ', array_column($violations, 'message')),
+            violations: $violations
+        );
+    }//end enforceSystemOwned()
 
     /**
      * Fills the defaults of the current schema and normalises date values.
@@ -3079,7 +3132,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         }
 
         // Check if an ID is provided in the object data.
-        if ($uuid === null && is_array($object) === true) {
+        if ($uuid === null) {
             $providedId = $object['@self']['id'] ?? $object['id'] ?? null;
             if ($providedId !== null) {
                 $providedIdTrimmed = trim($providedId);
@@ -3677,7 +3730,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         $write = new MaskedWrite(
             schema: $this->currentSchema,
             incoming: $object,
-            stored: ($existing->getObject() ?? [])
+            stored: $existing->getObject()
         );
 
         return ExplicitRevealRules::restoreMasked(write: $write);
@@ -4144,7 +4197,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
 
         return (new ObjectDateValues(dates: $this->dateTimeNormalizer))->normalize(
             object: $object,
-            properties: ($this->currentSchema->getProperties() ?? [])
+            properties: $this->currentSchema->getProperties()
         );
     }//end normalizeDateValues()
 
@@ -5472,7 +5525,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         // measured on 2026-08-16 are owned by the SAME application, so an
         // organisation filter still selects the wrong one. Only the register
         // disambiguates them.
-        $schemaIds = ($register->getSchemas() ?? []);
+        $schemaIds = $register->getSchemas();
         $schema    = $this->schemaMapper->findBySlugInIds(slug: $slug, schemaIds: $schemaIds);
         if ($schema !== null) {
             return $schema;
@@ -6201,7 +6254,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     {
         $schemas = [];
 
-        foreach (($register->getSchemas() ?? []) as $schemaId) {
+        foreach ($register->getSchemas() as $schemaId) {
             try {
                 $schema    = $this->schemaMapper->find(id: (int) $schemaId, _multitenancy: false);
                 $schemas[] = $schema->jsonSerialize();

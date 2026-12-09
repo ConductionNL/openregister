@@ -26,18 +26,21 @@ calendar that declares none SHALL behave exactly as it does today.
 - **WHEN** elapsed working hours are measured from Friday 16:00 to Monday 09:00
 - **THEN** the answer SHALL be 1
 - **AND** the same interval measured in hours SHALL still be 65
+- @e2e exclude {calendar arithmetic over a Friday-to-Monday interval inside the SLA calculator, with no screen that measures elapsed working hours; PHPUnit ElapsedBusinessHoursTest::testAWeekendIsNotWorkingTime}
 
 #### Scenario: Time outside the window is not counted
 
 - **GIVEN** the same calendar
 - **WHEN** elapsed working hours are measured from midnight to 09:00 on a working day
 - **THEN** the answer SHALL be 0
+- @e2e exclude {calendar arithmetic over an interval before the opening time, measured inside the SLA calculator with no screen that shows elapsed working hours; PHPUnit ElapsedBusinessHoursTest::testAnIntervalOutsideTheWindowIsZero}
 
 #### Scenario: A malformed opening time is refused
 
 - **GIVEN** a calendar declaring `dayStartsAt` as `9am`
 - **WHEN** it is built
 - **THEN** the build SHALL be refused with a message naming `dayStartsAt`
+- @e2e exclude {the working calendar edit dialog has no opening-time field, so a dayStartsAt of 9am can only reach the engine through a stored definition; PHPUnit ElapsedBusinessHoursTest::testAMalformedOpeningTimeIsRefused}
 
 ### Requirement: A working calendar says which zone its days are counted in
 
@@ -56,18 +59,21 @@ display zone in its place.
 - **GIVEN** the `nl-national` calendar
 - **WHEN** it is built
 - **THEN** its zone SHALL be `Europe/Amsterdam`
+- @e2e exclude {the zone the engine builds a calendar in is internal to the timer engine, and the settings dialog only echoes the stored field rather than the built calendar; PHPUnit WorkingCalendarZoneTest::testTheSeededDutchCalendarCountsDutchDays}
 
 #### Scenario: A calendar with no zone counts UTC days
 
 - **GIVEN** a calendar declaring no zone, on a server set to another zone
 - **WHEN** it is built
 - **THEN** its zone SHALL be `UTC`
+- @e2e exclude {a calendar with no zone on a server set to another zone needs a server default zone a browser cannot set, and the dialog always submits a zone; PHPUnit WorkingCalendarZoneTest::testTheDefaultIsUtcAndNotTheServers}
 
 #### Scenario: A zone that does not resolve is refused
 
 - **GIVEN** a calendar declaring `CET+1`
 - **WHEN** it is built
 - **THEN** the build SHALL be refused with a message naming `timezone`
+- @e2e exclude {the dialog offers only a picker of real IANA zones, so CET+1 can only reach the engine through a stored definition; PHPUnit WorkingCalendarZoneTest::testAZoneThatDoesNotResolveIsRefused}
 
 ### Requirement: A budget may roll its end date to a working day
 
@@ -800,6 +806,7 @@ the windows that were applied.
 - **WHEN** an identical 6-hour term is computed on each
 - **THEN** the two fire moments differ
 - **AND** each diagnostic names its own calendar
+- @e2e exclude {timer fire moments computed from per-schema service hours are engine internals with no screen showing a term's fire moment or diagnostic; PHPUnit ServiceHoursTest::testTheCounterAndTheBackOfficeCountDifferently and ::testTheDiagnosticNamesTheCalendarAndTheWindows}
 
 #### Scenario: the answer explains itself
 
@@ -885,12 +892,14 @@ term's diagnostic.
 - **GIVEN** one schema naming a counter-hours calendar and another naming none
 - **WHEN** a term is computed on each
 - **THEN** the first uses the counter-hours calendar and the second uses the instance calendar
+- @e2e exclude {which calendar a timer resolves through its schema is decided inside the working calendar service with nothing on screen; PHPUnit WorkingCalendarScopeResolutionTest::testTwoSchemasOnTwoCalendars}
 
 #### Scenario: nothing declared behaves as today
 
 - **GIVEN** an instance where no schema and no unit names a calendar
 - **WHEN** terms are computed
 - **THEN** the instance calendar is used throughout, unchanged from before this change
+- @e2e exclude {the fallback to the instance calendar is a resolution inside the working calendar service with nothing on screen; PHPUnit WorkingCalendarScopeResolutionTest::testNothingDeclaredResolvesAsBefore}
 
 ### Requirement: A person's working pattern is read from the app that owns it (REQ-WCA-006)
 
@@ -905,6 +914,7 @@ and the diagnostic SHALL say which of the two applied.
 - **GIVEN** an app answering with a person's working pattern
 - **WHEN** a term is computed for that person
 - **THEN** the pattern is applied and the diagnostic names it
+- @e2e exclude {a working pattern answered by another app through a PHP provider interface, applied inside term computation with no screen; PHPUnit WorkingCalendarScopeResolutionTest::testAPartTimeHandlersTermRespectsTheirPattern}
 
 #### Scenario: nothing answers, and the calendar decides
 
@@ -926,12 +936,14 @@ declared first week.
 - **GIVEN** a blackout period refusing hearings
 - **WHEN** a hearing is scheduled inside it
 - **THEN** the booking is refused, naming the period
+- @e2e exclude {the blackout refusal is raised by the calendar's bookability check that apps call in PHP, and no OpenRegister screen books a hearing; PHPUnit WorkingCalendarScopeResolutionTest::testABookingInABlackoutIsRefusedWhileTheTermRunsThroughIt and CalendarBlackoutsDirectTest::testRefusingIncludesBothEnds}
 
 #### Scenario: a blackout does not stop the clock
 
 - **GIVEN** the same blackout and a term running through it
 - **WHEN** the term is computed
 - **THEN** the days in the period count as they otherwise would
+- @e2e exclude {calendar arithmetic of a term running through a blackout period, computed in the SLA calculator with no screen; PHPUnit WorkingCalendarScopeResolutionTest::testABookingInABlackoutIsRefusedWhileTheTermRunsThroughIt}
 
 #### Scenario: week one is the organisation's week one
 

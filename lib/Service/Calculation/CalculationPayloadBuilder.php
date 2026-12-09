@@ -87,7 +87,7 @@ class CalculationPayloadBuilder implements CalculationPayloadBuilderInterface {
 	 *   (Requirement: Time-dependent calculated fields re-evaluate without object writes)
 	 */
 	public function build(ObjectEntity $object, Schema $schema): array {
-		$data = (new CalculationPayload())->withSelf(data: ($object->getObject() ?? []), entity: $object);
+		$data = (new CalculationPayload())->withSelf(data: $object->getObject(), entity: $object);
 		$run  = new PayloadBuildRun(object: $object, schema: $schema);
 		$data = $this->withReferences(data: $data, run: $run);
 

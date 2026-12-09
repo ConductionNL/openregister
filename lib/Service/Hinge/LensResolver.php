@@ -207,7 +207,7 @@ class LensResolver {
 			return self::WITHHELD;
 		}
 
-		return $this->readPath(data: ($referenced->getObject() ?? []), path: $target->property);
+		return $this->readPath(data: $referenced->getObject(), path: $target->property);
 	}//end resolveOne()
 
 	/**

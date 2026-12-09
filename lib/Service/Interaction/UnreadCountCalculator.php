@@ -138,9 +138,6 @@ class UnreadCountCalculator implements UnreadCountsInterface {
 	 */
 	private function entriesOf(ObjectEntity $object, SubResourceWindow $window): array {
 		$body = $object->getObject();
-		if (is_array($body) === false) {
-			return [];
-		}
 
 		$entries = ($body[$window->descriptor['property'] ?? ''] ?? null);
 		if (is_array($entries) === false) {
