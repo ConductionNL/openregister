@@ -233,6 +233,28 @@ class QualityStatisticsServiceTest extends TestCase {
 		$this->assertSame(0, $stats['buckets']['poor']);
 	}//end testThresholdDrivenBucketingUsesAnnotationField()
 
+	/**
+	 * A schema scored without a `qualityScore` property carries the score in
+	 * `@self.quality` only; the statistics and the listing must read it there.
+	 */
+	public function testAScoreInTheEnvelopeIsCountedAndListed(): void {
+		$this->stubQualityAnnotation(['thresholds' => ['good' => 0.8, 'fair' => 0.5]]);
+		$envelopeOnly = $this->makeObject('00000000-0000-0000-0000-000000000001', ['name' => 'Alleen naam']);
+		$envelopeOnly->setQuality(['score' => 0.75, 'status' => 'fair']);
+		$this->objectService->method('findAll')->willReturn([$envelopeOnly]);
+		$this->objectService->method('count')->willReturn(1);
+
+		$stats = $this->service->statisticsFor('reg', 'sch');
+
+		$this->assertSame(1, $stats['total']);
+		$this->assertEqualsWithDelta(0.75, $stats['average'], 0.0001);
+		$this->assertSame(1, $stats['buckets']['fair']);
+
+		$listing = $this->service->lowestQuality(new QualityListingRequest('reg', 'sch', null, new QualityListingWindow()));
+		$this->assertSame(0.75, $listing['items'][0]['qualityScore']);
+		$this->assertSame('fair', $listing['items'][0]['qualityStatus']);
+	}//end testAScoreInTheEnvelopeIsCountedAndListed()
+
 	public function testAnObjectWithoutAScoreIsNotCounted(): void {
 		$this->stubQualityAnnotation([]);
 		$this->objectService->method('findAll')->willReturn(

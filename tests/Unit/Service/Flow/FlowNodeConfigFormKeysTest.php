@@ -182,8 +182,9 @@ class FlowNodeConfigFormKeysTest extends TestCase {
 				'runAs' => ['text', true, null],
 				'timezone' => ['text', false, null],
 			]],
-			'manual trigger only says where to go next' => [$nodes . 'TriggerManualNode', [
+			'manual trigger says where to go next and who a case run acts as' => [$nodes . 'TriggerManualNode', [
 				'next' => ['text', false, null],
+				'runAs' => ['text', false, null],
 			]],
 			'end' => [$nodes . 'EndNode', [
 				'error' => ['boolean', false, null],

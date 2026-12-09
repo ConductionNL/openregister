@@ -24,6 +24,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Object\GroupRuleRequest;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
+use OCA\OpenRegister\Service\Object\PermissionCheckOptions;
 
 /**
  * What a caller outside Core asks of the access checks (core.md section 3.2).
@@ -65,8 +66,12 @@ interface ObjectAccessInterface {
 	/**
 	 * Refuse the action on a schema when the caller may not take it.
 	 *
-	 * @param Schema $schema The schema.
-	 * @param string $action The action (read, create, update, delete, ...).
+	 * The options name the user, the object owner, the object and the register
+	 * the question is about; the default asks it of the session user alone.
+	 *
+	 * @param Schema                 $schema  The schema.
+	 * @param string                 $action  The action (read, create, update, delete, ...).
+	 * @param PermissionCheckOptions $options Who asks, and about which object.
 	 *
 	 * @return void
 	 *
@@ -74,7 +79,7 @@ interface ObjectAccessInterface {
 	 *
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
 	 */
-	public function checkPermission(Schema $schema, string $action): void;
+	public function checkPermission(Schema $schema, string $action, PermissionCheckOptions $options=new PermissionCheckOptions()): void;
 
 	/**
 	 * The effective authorization block of a schema, for one object when given.

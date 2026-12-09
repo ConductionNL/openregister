@@ -139,7 +139,7 @@ final class FacetableFieldDiscovery {
 	 * @spec openspec/specs/faceting-configuration/spec.md#requirement-facet-discovery-via-facetable-parameter
 	 */
 	private function summarisableProperties(Schema $schema): Generator {
-		foreach ($schema->getProperties() ?? [] as $propertyKey => $property) {
+		foreach ($schema->getProperties() as $propertyKey => $property) {
 			$visibility = new AggregateVisibility(rbac: $this->propertyRbac, logger: $this->logger);
 			if ($visibility->maySummarise(schema: $schema, property: (string)$propertyKey) === false
 				|| ($property['x-openregister-encrypted'] ?? false) === true

@@ -114,7 +114,7 @@ final class CalendarDefinition {
 	 */
 	private function propertiesDescribing(string $field): array {
 		$described = [];
-		foreach (($this->schema->getProperties() ?? []) as $propName => $propDef) {
+		foreach ($this->schema->getProperties() as $propName => $propDef) {
 			if ($propName === $field || ($propDef['title'] ?? null) === $field) {
 				$described[] = $propDef;
 			}

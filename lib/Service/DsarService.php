@@ -740,7 +740,7 @@ class DsarService implements DsarServiceInterface {
 	 * @return void
 	 */
 	private function applyRectification(ObjectEntity $object, array $changes): void {
-		$current = $object->getObject() ?? [];
+		$current = $object->getObject();
 		$merged = array_merge($current, $changes);
 		$object->setObject($merged);
 
