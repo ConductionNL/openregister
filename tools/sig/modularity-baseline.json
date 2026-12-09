@@ -569,6 +569,7 @@
   "lib/Kernel/Contracts/Core/AuditEntry.php",
   "lib/Kernel/Contracts/Core/AuditEntryWriterInterface.php",
   "lib/Kernel/Contracts/Core/AuditRecordInterface.php",
+  "lib/Kernel/Contracts/Core/AuditRecorderInterface.php",
   "lib/Kernel/Contracts/Core/AuthRateLimitCeilingInterface.php",
   "lib/Kernel/Contracts/Core/BulkRowRefusalsInterface.php",
   "lib/Kernel/Contracts/Core/BundleImport.php",
