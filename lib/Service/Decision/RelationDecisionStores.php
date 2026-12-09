@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Decision;
 
-use OCA\OpenRegister\Files\Db\EntityRelationMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Files\EntityMentionDecisionsInterface;
 use OCP\IDBConnection;
 
 /**
@@ -35,14 +35,14 @@ final class RelationDecisionStores {
 	/**
 	 * Bundle the stores.
 	 *
-	 * @param EntityRelationMapperInterface $relationMapper The relation store and its audited decision write.
-	 * @param DecisionService               $decisions      Records decision objects.
-	 * @param IDBConnection                 $db             One transaction for the write and its decision.
+	 * @param EntityMentionDecisionsInterface $relationMapper The relation store and its audited decision write.
+	 * @param DecisionService                 $decisions      Records decision objects.
+	 * @param IDBConnection                   $db             One transaction for the write and its decision.
 	 *
 	 * @spec openspec/specs/entity-relation-grondslagen/spec.md
 	 */
 	public function __construct(
-		public readonly EntityRelationMapperInterface $relationMapper,
+		public readonly EntityMentionDecisionsInterface $relationMapper,
 		public readonly DecisionService $decisions,
 		public readonly IDBConnection $db,
 	) {

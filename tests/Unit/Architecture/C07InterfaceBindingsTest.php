@@ -95,6 +95,24 @@ final class C07InterfaceBindingsTest extends TestCase {
 	];
 
 	/**
+	 * Class => the background-job files of its own area that name it on purpose.
+	 *
+	 * AuditTrailMapper is Compliance's class; AuditTrailMapperInterface counts to Core.
+	 * The design (functional-areas-depend-in-one-direction, contracts/core.md section 3.2)
+	 * has Compliance's own callers use the mapper directly, so the Compliance job bags
+	 * below name it instead of reaching Core through the interface. Every other
+	 * background job still types against the interface.
+	 *
+	 * @var array<class-string, list<string>>
+	 */
+	private const OWN_AREA_JOB_FILES = [
+		AuditTrailMapper::class => [
+			'BackgroundJob/Support/LogCleanUpTrails.php',
+			'BackgroundJob/Support/ProcessingLogRetentionStores.php',
+		],
+	];
+
+	/**
 	 * Classes no lib file outside lib/Service names any more.
 	 *
 	 * AuditHashService, AuditTrailMapper and SearchTrailMapper are still named by controllers,
@@ -163,12 +181,27 @@ final class C07InterfaceBindingsTest extends TestCase {
 	 */
 	#[DataProvider('classes')]
 	public function testNoBackgroundJobNamesTheClass(string $class, string $contract): void {
+		$allowed = (self::OWN_AREA_JOB_FILES[$class] ?? []);
 		$this->assertSame(
 			[],
-			$this->filesNaming(class: $class, prefix: 'BackgroundJob/'),
+			array_values(array_diff($this->filesNaming(class: $class, prefix: 'BackgroundJob/'), $allowed)),
 			'Type against ' . $contract . ' instead.'
 		);
 	}//end testNoBackgroundJobNamesTheClass()
+
+	/**
+	 * Each own-area exception still names its class, so a stale entry is noticed.
+	 *
+	 * @return void
+	 */
+	public function testEveryOwnAreaJobFileStillNamesItsClass(): void {
+		foreach (self::OWN_AREA_JOB_FILES as $class => $files) {
+			$naming = $this->filesNaming(class: $class, prefix: 'BackgroundJob/');
+			foreach ($files as $file) {
+				$this->assertContains($file, $naming, $file . ' no longer names ' . $class . '; drop it from OWN_AREA_JOB_FILES.');
+			}
+		}
+	}//end testEveryOwnAreaJobFileStillNamesItsClass()
 
 	/**
 	 * No lib file outside lib/Service names a hidden class in code.

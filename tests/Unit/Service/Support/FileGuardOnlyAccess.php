@@ -16,6 +16,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
 use OCA\OpenRegister\Service\Object\FileWriteGuard;
 use OCA\OpenRegister\Service\Object\GroupRuleRequest;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
+use OCA\OpenRegister\Service\Object\PermissionCheckOptions;
 
 /**
  * The object access port as a whole-table delete uses it: only the file write guard, the real one.
@@ -29,11 +30,15 @@ final class FileGuardOnlyAccess implements ObjectAccessInterface {
 		throw new LogicException('Not used by the whole-table delete.');
 	}
 
-	public function checkPermission(Schema $schema, string $action): void {
+	public function checkPermission(Schema $schema, string $action, PermissionCheckOptions $options=new PermissionCheckOptions()): void {
 		throw new LogicException('Not used by the whole-table delete.');
 	}
 
 	public function resolveAuthorization(Schema $schema, ?ObjectEntity $object=null): ?array {
+		throw new LogicException('Not used by the whole-table delete.');
+	}
+
+	public function resolveDeclaredAuthorization(Schema $schema, ?ObjectEntity $object=null): ?array {
 		throw new LogicException('Not used by the whole-table delete.');
 	}
 

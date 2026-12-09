@@ -119,13 +119,7 @@ final class McpCatalogSummaries {
 	 * @return int
 	 */
 	private function propertyCount(Schema $schema): int {
-		$properties = $schema->getProperties();
-		$propertyCount = 0;
-		if (is_array($properties) === true) {
-			$propertyCount = count($properties);
-		}
-
-		return $propertyCount;
+		return count($schema->getProperties());
 	}//end propertyCount()
 
 	/**
@@ -152,9 +146,6 @@ final class McpCatalogSummaries {
 	 */
 	private function registerSchemaSummaries(Register $register, array $schemaIndex): array {
 		$schemaIds = $register->getSchemas();
-		if (is_array($schemaIds) === false) {
-			return [];
-		}
 
 		$summaries = [];
 		foreach ($schemaIds as $schemaId) {

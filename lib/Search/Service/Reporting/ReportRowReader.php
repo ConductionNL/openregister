@@ -93,7 +93,7 @@ class ReportRowReader {
 	public function pair(string $registerRef, string $schemaRef): array {
 		$register = $this->registers->find($registerRef);
 		if ($schemaRef === '') {
-			$schemaIds = array_values(($register->getSchemas() ?? []));
+			$schemaIds = array_values($register->getSchemas());
 			if (count($schemaIds) !== 1) {
 				throw new InvalidArgumentException('Name the `schema`; this register has '.count($schemaIds).' schemas');
 			}

@@ -67,7 +67,7 @@ class ObjectAuditSeal implements ObjectAuditSealInterface {
 		}
 
 		$row = $this->auditTrails->buildEntry(change: new AuditedChange(old: $object, new: $object, action: $action));
-		$row->setChanged(array_merge(($row->getChanged() ?? []), $fields));
+		$row->setChanged(array_merge($row->getChanged(), $fields));
 		$row->setUuid($uuid);
 
 		$this->auditTrails->insertAuditTrails(entries: [$row]);
