@@ -118,7 +118,7 @@ class TranslationProjectionService implements TranslationProjectionServiceInterf
 		$keptKeys = [];
 		if (count($properties) > 0) {
 			$sources = $this->sourceLanguages(object: $object, target: ['schema' => $schema, 'properties' => $properties]);
-			$slots = $this->desiredSlots(data: (array)($object->getObject() ?? []), sources: $sources);
+			$slots = $this->desiredSlots(data: (array)($object->getObject()), sources: $sources);
 			$keptKeys = $this->upsertSlots(uuid: $uuid, plan: ['slots' => $slots, 'sources' => $sources]);
 		}
 
@@ -405,7 +405,7 @@ class TranslationProjectionService implements TranslationProjectionServiceInterf
 	 */
 	public function resolveSourceLanguage(SourceLanguageLookup $lookup): string {
 		$rule = new PropertySourceLanguage(schema: $lookup->schema, registerDefault: $lookup->registerDefault);
-		return $rule->forProperty(body: (array)($lookup->object->getObject() ?? []), property: $lookup->property);
+		return $rule->forProperty(body: (array)($lookup->object->getObject()), property: $lookup->property);
 	}//end resolveSourceLanguage()
 
 	/**

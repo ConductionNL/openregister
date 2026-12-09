@@ -2634,7 +2634,7 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	private function batchLoadNamesFromRegister(MagicNameLoadRun $run, Register $register): bool {
-		foreach ($register->getSchemas() ?? [] as $schemaId) {
+		foreach ($register->getSchemas() as $schemaId) {
 			if (count($run->results) >= count($run->uuidList)) {
 				return true;
 			}

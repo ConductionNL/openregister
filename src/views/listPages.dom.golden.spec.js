@@ -295,6 +295,8 @@ async function open(page) {
 					n: jest.requireMock('@nextcloud/l10n').n,
 				},
 				config: { warnHandler: () => {} },
+				// The filter sidebars go to NcContent through a Teleport; render them in place.
+				stubs: { teleport: true },
 			},
 		},
 	)

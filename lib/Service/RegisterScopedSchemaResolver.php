@@ -186,7 +186,7 @@ class RegisterScopedSchemaResolver implements RegisterScopedSchemaResolverInterf
 	 * @spec openspec/specs/register-scoped-slug-resolution/spec.md
 	 */
 	public function resolveSchemaWithin(Register $register, int|string $schemaRef): Schema {
-		$registerSchemaIds = ($register->getSchemas() ?? []);
+		$registerSchemaIds = $register->getSchemas();
 
 		$scoped = $this->schemaMapper->findInIds(id: $schemaRef, schemaIds: $registerSchemaIds);
 		if ($scoped !== null) {
@@ -273,7 +273,7 @@ class RegisterScopedSchemaResolver implements RegisterScopedSchemaResolverInterf
 			registerId: $register->getId(),
 			registerSlug: $register->getSlug(),
 			candidatesElsewhere: $this->schemaMapper->countBySlug(slug: (string)$schemaRef),
-			registerSchemaCount: count(($register->getSchemas() ?? []))
+			registerSchemaCount: count($register->getSchemas())
 		);
 	}//end notInRegister()
 

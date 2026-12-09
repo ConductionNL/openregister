@@ -24,6 +24,7 @@ use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use OCA\OpenRegister\Db\AuditTrail\AuditTrailMapperServices;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\SearchTrailMapper;
+use OCA\OpenRegister\Service\Audit\AuditTombstoneLedgerInterface;
 use OCP\IDBConnection;
 use OCP\IRequest;
 use OCP\IUserSession;
@@ -91,10 +92,13 @@ final class TrailRetentionWritesGoldenTest extends TestCase {
 		);
 
 		if ($kind === 'audit') {
+			$container = $this->createMock(ContainerInterface::class);
+			$container->method('get')->willReturn($this->createMock(AuditTombstoneLedgerInterface::class));
+
 			return new AuditTrailMapper(
 				$db,
 				new AuditTrailMapperServices(
-					$this->createMock(ContainerInterface::class),
+					$container,
 					$logger,
 					$this->createMock(IUserSession::class),
 					$this->createMock(IRequest::class)
@@ -200,6 +204,8 @@ final class TrailRetentionWritesGoldenTest extends TestCase {
 
 		foreach ($calls as $method => $failure) {
 			$this->errors = [];
+			// The purge reads the rows it tombstones first; serve it one.
+			$this->queuedRows = [[['id' => 1, 'hash' => 'h1']]];
 			$mapper = $this->mapper(kind: $kind, failing: true);
 			try {
 				if ($method === 'setExpiryDate') {

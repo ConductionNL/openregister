@@ -72,7 +72,7 @@ final class ReferenceValidator {
 	 * @spec openspec/specs/reference-existence-validation/spec.md
 	 */
 	public function validate(Schema $schema, ReferencePropertyRun $run): void {
-		foreach (($schema->getProperties() ?? []) as $propertyName => $property) {
+		foreach ($schema->getProperties() as $propertyName => $property) {
 			$run->propertyName = $propertyName;
 			$run->property = $property;
 			$this->validateProperty(run: $run);
