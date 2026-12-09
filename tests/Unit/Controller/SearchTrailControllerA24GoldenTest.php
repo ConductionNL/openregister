@@ -130,7 +130,12 @@ class SearchTrailControllerA24GoldenTest extends TestCase {
 
 		$response = $this->call($this->controller('bob', ['before' => 'garbage']), $action);
 
-		$this->assertOutcome(403, ['error' => 'Forbidden: this search-trail operation is admin-only'], $response);
+		// The instance-wide reads also admit the auditor group (#2001); writes stay admin-only.
+		$reads = ['index', 'show', 'statistics', 'popularTerms', 'activity', 'registerSchemaStats', 'userAgentStats'];
+		$error = in_array($action, $reads, true) === true
+			? 'Forbidden: this search-trail read is for administrators and the auditor group'
+			: 'Forbidden: this search-trail operation is admin-only';
+		$this->assertOutcome(403, ['error' => $error], $response);
 	}
 
 	#[DataProvider('actions')]
