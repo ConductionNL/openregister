@@ -5,7 +5,7 @@
   "or a file naming OCA\\OpenRegister\\AppInfo\\ that is not listed here. Entries that no longer occur are",
   "allowed; a cleanup PR regenerates the file to shrink it. Never add an entry to get a green build."
  ],
- "generated_on": "5fbbd79d1346",
+ "generated_on": "45161045a764",
  "components": "sigrid.components.yaml",
  "scope_excludes": [
   ".*/[.]cache/.*",
@@ -1739,7 +1739,6 @@
   "lib/Service/DsarService.php -> lib/Db/MagicMapperInterface.php",
   "lib/Service/DsarStores.php -> lib/Db/MagicMapperInterface.php",
   "lib/Service/Edepot/AuditRecording.php -> lib/Db/AuditTrailMapperInterface.php",
-  "lib/Service/Edepot/MdtoContainment.php -> lib/Kernel/Contracts/Core/ObjectReaderInterface.php",
   "lib/Service/Edepot/MdtoEventMapper.php -> lib/Db/AuditTrailMapperInterface.php",
   "lib/Service/Edepot/MdtoPreconditions.php -> lib/Service/Configuration/AppSettingsAccess.php",
   "lib/Service/Edepot/TransferAuditLog.php -> lib/Db/AuditTrailMapperInterface.php",
@@ -1990,7 +1989,6 @@
   "lib/Service/Gdpr/Export/ExportDossierSources.php -> lib/Db/AuditTrailMapperInterface.php",
   "lib/Service/Gdpr/PrivacyOfficerRecipientResolver.php -> lib/Notifications/Service/Notification/RecipientResolverInterface.php",
   "lib/Service/Gdpr/Subject/SubjectDeclaredFieldIndex.php -> lib/Db/MagicMapper/MagicObjectSearchInterface.php",
-  "lib/Service/Gdpr/Subject/SubjectObjectLoader.php -> lib/Kernel/Contracts/Core/ObjectReaderInterface.php",
   "lib/Service/GraphQL/ListAggregations.php -> lib/Search/Service/Aggregation/AggregationQuery.php",
   "lib/Service/GraphQL/ListAggregations.php -> lib/Search/Service/Aggregation/TimeseriesRequestValidatorInterface.php",
   "lib/Service/Handoff/HandoffLedger.php -> lib/Db/AuditTrailMapperInterface.php",
