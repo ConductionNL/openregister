@@ -683,9 +683,6 @@ class ChangeGateListener implements IEventListener {
 	 */
 	private static function dataOf(ObjectEntity $object): array {
 		$data = $object->getObject();
-		if (is_array($data) === false) {
-			return [];
-		}
 
 		$own = [];
 		foreach ($data as $field => $value) {

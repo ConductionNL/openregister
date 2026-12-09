@@ -190,9 +190,6 @@ class ScheduledTemplateReport implements ScheduledTemplateReportInterface {
 		}
 
 		$template = $this->objectMapper->find($arg)->getObject();
-		if (is_array($template) === false) {
-			$template = [];
-		}
 
 		$rendered = $this->generator->generate(
 			template: $template,

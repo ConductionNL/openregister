@@ -260,7 +260,7 @@ class ComputedFieldHandler {
 	 */
 	private function expressionsFor(Schema $schema, string $evaluateOn): array {
 		$expressions = [];
-		foreach (($schema->getProperties() ?? []) as $propertyName => $property) {
+		foreach ($schema->getProperties() as $propertyName => $property) {
 			if ($this->isComputedOn(property: $property, evaluateOn: $evaluateOn) === true && empty($property['computed']['expression']) === false) {
 				$expressions[(string)$propertyName] = $property['computed']['expression'];
 			}
@@ -466,7 +466,7 @@ class ComputedFieldHandler {
 	 */
 	private function resolveReferences(array $data, Schema $schema): array {
 		$refs = [];
-		foreach (($schema->getProperties() ?? []) as $propertyName => $property) {
+		foreach ($schema->getProperties() as $propertyName => $property) {
 			if ($this->isReferenceProperty(property: $property) === true) {
 				$refs[$propertyName] = $this->referencedData(propertyName: $propertyName, refValue: $data[$propertyName] ?? null);
 			}
@@ -504,7 +504,7 @@ class ComputedFieldHandler {
 		}
 
 		try {
-			return $this->objectMapper->find(identifier: $refValue, _rbac: false, _multitenancy: false)->getObject() ?? [];
+			return $this->objectMapper->find(identifier: $refValue, _rbac: false, _multitenancy: false)->getObject();
 		} catch (\Exception $e) {
 			$this->logger->debug(
 				message: '[ComputedFieldHandler] Failed to resolve reference',
@@ -554,7 +554,7 @@ class ComputedFieldHandler {
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function hasComputedProperties(Schema $schema): bool {
-		foreach ($schema->getProperties() ?? [] as $property) {
+		foreach ($schema->getProperties() as $property) {
 			if ($this->isComputed(property: $property) === true) {
 				return true;
 			}
@@ -602,7 +602,7 @@ class ComputedFieldHandler {
 	 */
 	public function getComputedPropertyNames(Schema $schema, string $evaluateOn = 'save'): array {
 		$names = [];
-		foreach ($schema->getProperties() ?? [] as $propertyName => $property) {
+		foreach ($schema->getProperties() as $propertyName => $property) {
 			if ($this->isComputedOn(property: $property, evaluateOn: $evaluateOn) === true) {
 				$names[] = $propertyName;
 			}
@@ -637,7 +637,7 @@ class ComputedFieldHandler {
 	 * @spec openspec/changes/retrofit-2026-05-24-computed-fields/tasks.md#task-2
 	 */
 	public function detectCircularDependencies(Schema $schema): array {
-		$properties = $schema->getProperties() ?? [];
+		$properties = $schema->getProperties();
 		$computedNames = $this->computedNames(properties: $properties);
 		if ($computedNames === []) {
 			return [];

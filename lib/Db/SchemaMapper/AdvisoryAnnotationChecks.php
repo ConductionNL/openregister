@@ -147,7 +147,7 @@ final class AdvisoryAnnotationChecks {
 		$this->warn(
 			family: 'hinge',
 			schema: $schema,
-			errors: SchemaAnnotationValidators::hinge()->validate(['properties' => ($schema->getProperties() ?? [])] + $declared),
+			errors: SchemaAnnotationValidators::hinge()->validate(['properties' => ($schema->getProperties())] + $declared),
 			text: 'Hinge annotations on schema "' . ((string)($schema->getSlug() ?? '')) . '" are invalid and were ignored'
 		);
 	}//end checkHinge()

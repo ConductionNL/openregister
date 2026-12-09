@@ -25,6 +25,7 @@ use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use OCA\OpenRegister\Files\Db\ChunkMapper;
 use OCA\OpenRegister\Kernel\Contracts\KeywordChunkSearch;
 use OCP\DB\IResult;
+use OCP\DB\QueryBuilder\ICompositeExpression;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
@@ -308,4 +309,81 @@ class ChunkMapperKeywordSearchTest extends TestCase {
 
 		$this->assertSame([], $results);
 	}//end testFindUnvectorizedFiltersOnVectorizedFalseFifoOrder()
+	/**
+	 * A dictionary-expanded term (#4038) ORs the alternatives of a group and ANDs the groups,
+	 * one plainto_tsquery per alternative, so the word "OR" is never searched.
+	 */
+	public function testRankedSearchOfTermGroupsOrsAlternativesAndAndsGroups(): void {
+		$this->db->method('getDatabasePlatform')->willReturn(new PostgreSQLPlatform());
+		$stmt = $this->createMock(IResult::class);
+		$stmt->method('fetchAll')->willReturn([]);
+		$capturedSql = '';
+		$capturedParams = [];
+		$this->db->expects($this->once())->method('executeQuery')->willReturnCallback(
+			function (string $sql, array $params = []) use (&$capturedSql, &$capturedParams, $stmt) {
+				$capturedSql = $sql;
+				$capturedParams = $params;
+				return $stmt;
+			}
+		);
+
+		$this->mapper->searchByKeyword(
+			search: new KeywordChunkSearch(query: '(fiets OR rijwiel) lamp', limit: 5, termGroups: [['fiets', 'rijwiel'], ['lamp']])
+		);
+
+		$this->assertStringContainsString(
+			"to_tsvector('simple', text_content) @@ ((plainto_tsquery('simple', :term0x0) || plainto_tsquery('simple', :term0x1)) && (plainto_tsquery('simple', :term1x0)))",
+			$capturedSql
+		);
+		$this->assertStringNotContainsString(':query', $capturedSql);
+		$this->assertSame(['term0x0' => 'fiets', 'term0x1' => 'rijwiel', 'term1x0' => 'lamp'], $capturedParams);
+	}//end testRankedSearchOfTermGroupsOrsAlternativesAndAndsGroups()
+
+	/**
+	 * The unranked scan of a dictionary-expanded term asks one alternative of every group (#4038).
+	 */
+	public function testUnrankedSearchOfTermGroupsLikesOneAlternativeOfEveryGroup(): void {
+		$this->db->method('getDatabasePlatform')->willReturn(new MariaDBPlatform());
+		$this->db->method('escapeLikeParameter')->willReturnArgument(0);
+
+		$expr = $this->createMock(IExpressionBuilder::class);
+		$expr->method('iLike')->willReturnCallback(fn (string $col, $val): string => "$col ILIKE $val");
+		$ors = [];
+		$ands = [];
+		$expr->method('orX')->willReturnCallback(function (...$parts) use (&$ors) {
+			$ors[] = $parts;
+			return $this->createMock(ICompositeExpression::class);
+		});
+		$expr->method('andX')->willReturnCallback(function (...$parts) use (&$ands) {
+			$ands[] = $parts;
+			return $this->createMock(ICompositeExpression::class);
+		});
+
+		$stmt = $this->createMock(IResult::class);
+		$stmt->method('fetchAll')->willReturn([]);
+		$where = null;
+		$qb = $this->createMock(IQueryBuilder::class);
+		$qb->method('select')->willReturnSelf();
+		$qb->method('from')->willReturnSelf();
+		$qb->method('where')->willReturnCallback(function ($condition) use (&$where, &$qb) {
+			$where = $condition;
+			return $qb;
+		});
+		$qb->method('orderBy')->willReturnSelf();
+		$qb->method('setMaxResults')->willReturnSelf();
+		$qb->method('expr')->willReturn($expr);
+		$qb->method('createNamedParameter')->willReturnArgument(0);
+		$qb->method('executeQuery')->willReturn($stmt);
+		$this->db->method('getQueryBuilder')->willReturn($qb);
+
+		$this->mapper->searchByKeyword(
+			search: new KeywordChunkSearch(query: '(fiets OR rijwiel) lamp', limit: 5, unrankedFallback: true, termGroups: [['fiets', 'rijwiel'], ['lamp']])
+		);
+
+		$this->assertSame([['text_content ILIKE %fiets%', 'text_content ILIKE %rijwiel%'], ['text_content ILIKE %lamp%']], $ors);
+		$this->assertCount(1, $ands);
+		$this->assertCount(2, $ands[0]);
+		$this->assertInstanceOf(ICompositeExpression::class, $where);
+	}//end testUnrankedSearchOfTermGroupsLikesOneAlternativeOfEveryGroup()
+
 }//end class
