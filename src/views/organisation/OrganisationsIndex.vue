@@ -202,13 +202,23 @@ import { navigationStore, organisationStore } from '../../store/store.js'
 						{{ usageOrganisation.name }}
 					</h3>
 				</div>
-				<NcButton
-					v-if="canEditOrganisation(usageOrganisation)"
-					variant="secondary"
-					data-testid="organisation-change-quota"
-					@click="editOrganisation(usageOrganisation)">
-					{{ t('openregister', 'Change quota') }}
-				</NcButton>
+				<div class="usagePanelActions">
+					<NcButton
+						v-for="action in lifecycleActions"
+						:key="action"
+						variant="secondary"
+						:data-testid="'organisation-lifecycle-' + action"
+						@click="lifecycleAction = action">
+						{{ lifecycleActionLabel(action) }}
+					</NcButton>
+					<NcButton
+						v-if="canEditOrganisation(usageOrganisation)"
+						variant="secondary"
+						data-testid="organisation-change-quota"
+						@click="editOrganisation(usageOrganisation)">
+						{{ t('openregister', 'Change quota') }}
+					</NcButton>
+				</div>
 			</div>
 			<dl v-if="usageRows.length" class="usagePanelLines">
 				<div
@@ -225,6 +235,14 @@ import { navigationStore, organisationStore } from '../../store/store.js'
 			</p>
 		</section>
 
+		<!-- Confirm a lifecycle action from the usage panel -->
+		<OrganisationLifecycleDialog
+			v-if="lifecycleAction && usageOrganisation"
+			:organisation="usageOrganisation"
+			:action="lifecycleAction"
+			@done="onLifecycleDone"
+			@close="lifecycleAction = null" />
+
 		<!-- Organisation Switcher Modal -->
 		<SwitchOrganisationModal
 			:show="showOrganisationSwitcher"
@@ -239,6 +257,7 @@ import { navigationStore, organisationStore } from '../../store/store.js'
 
 <script>
 import { CnIndexPage } from '@conduction/nextcloud-vue'
+import { getCurrentUser } from '@nextcloud/auth'
 import { showError, showSuccess } from '@nextcloud/dialogs'
 import { NcActionButton, NcAppContent, NcButton } from '@nextcloud/vue'
 import AccountMultiplePlus from 'vue-material-design-icons/AccountMultiplePlus.vue'
@@ -249,6 +268,8 @@ import OpenInNew from 'vue-material-design-icons/OpenInNew.vue'
 import SwapHorizontal from 'vue-material-design-icons/SwapHorizontal.vue'
 import ActionMenu from '../../components/shared/ActionMenu.vue'
 import SwitchOrganisationModal from '../../modals/organisation/SwitchOrganisationModal.vue'
+import OrganisationLifecycleDialog from '../../dialogs/organisation/OrganisationLifecycleDialog.vue'
+import { lifecycleActionsFor } from '../../services/organisationLifecycle.js'
 import IndexRowDescription from '../IndexRowDescription.vue'
 import { loadActiveOrganisation, reloadAppData } from '../../services/AppInitializationService.js'
 import { deleteAction, editAction, viewAction } from '../../services/menuActions.js'
@@ -315,6 +336,7 @@ export default {
 		AccountPlus,
 		SwapHorizontal,
 		SwitchOrganisationModal,
+		OrganisationLifecycleDialog,
 	},
 
 	props: {
@@ -336,6 +358,8 @@ export default {
 			isRefreshing: false,
 			// Measured usage per organisation uuid (GET /api/organisations/{uuid}).
 			measuredUsage: {},
+			// The lifecycle action waiting for confirmation, or null.
+			lifecycleAction: null,
 		}
 	},
 
@@ -380,6 +404,18 @@ export default {
 			const uuid = this.selectedOrganisations[0]
 			const organisation = organisationStore.userStats.list.find((item) => item.uuid === uuid)
 			return organisation ? this.withMeasuredUsage(organisation) : null
+		},
+
+		/**
+		 * The lifecycle actions the usage panel offers: administrators only
+		 * (the endpoints are admin-only), per the selected organisation's status.
+		 *
+		 * @spec openspec/specs/tenant-lifecycle/spec.md
+		 * @return {string[]}
+		 */
+		lifecycleActions() {
+			const isAdmin = getCurrentUser()?.isAdmin === true
+			return isAdmin ? lifecycleActionsFor(this.usageOrganisation) : []
 		},
 
 		/**
@@ -754,6 +790,41 @@ export default {
 		},
 
 		/**
+		 * A lifecycle action's button label in the usage panel.
+		 *
+		 * @spec openspec/specs/tenant-lifecycle/spec.md
+		 * @param {string} action 'suspend', 'activate' or 'deprovision'
+		 * @return {string}
+		 */
+		lifecycleActionLabel(action) {
+			return {
+				suspend: t('openregister', 'Suspend'),
+				activate: t('openregister', 'Reactivate'),
+				deprovision: t('openregister', 'Remove organisation'),
+			}[action] ?? action
+		},
+
+		/**
+		 * After a lifecycle action ran: close the dialog, say so and reread
+		 * the list so the Status column and the panel show the new status.
+		 *
+		 * @spec openspec/specs/tenant-lifecycle/spec.md
+		 * @param {object} result The organisation as the server answered it
+		 * @return {Promise<void>}
+		 */
+		async onLifecycleDone(result) {
+			const action = this.lifecycleAction
+			this.lifecycleAction = null
+			const name = result?.name ?? this.usageOrganisation?.name ?? ''
+			showSuccess({
+				suspend: t('openregister', '{organisation} is suspended', { organisation: name }),
+				activate: t('openregister', '{organisation} is active again', { organisation: name }),
+				deprovision: t('openregister', '{organisation} is being removed', { organisation: name }),
+			}[action] ?? '')
+			await organisationStore.refreshOrganisationList()
+		},
+
+		/**
 		 * The tenant lifecycle status of an organisation (active when unset).
 		 *
 		 * @spec openspec/specs/tenant-lifecycle/spec.md
@@ -1109,6 +1180,13 @@ export default {
 	align-items: flex-start;
 	justify-content: space-between;
 	gap: 12px;
+}
+
+.usagePanelActions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	align-items: flex-start;
 }
 
 .usagePanelLabel {
