@@ -56,3 +56,4 @@
 - 2026-12-09T04:16:37Z NOTE (ovf-a4) #2479 part 2 tried after run end: a pcov run of all tests/Unit (82,152 tests, sandbox vendor + phpspreadsheet/uid/graphql/dbal/jwt; CustomSniffs excluded, needs phpcs) stalled at test 118 within 10 min, killed. Part 2 needs the CI coverage leg's risky list (or a laptop run), then the same #[UsesClass] step. No branch pushed, no lease held. [skip ci]
 - 2026-12-09T04:34:23Z OVERFLOW run start (run 11). 2b: LP/NV/DQ held or done. START OVERFLOW OPENREGISTER-FIXES cov-newman-4 NOTE (patchObject lookup ignores _rbac/_multitenancy), lease or-issues-patch-rbac-lookup, branch app-lane/ovf-a4/or-patch-rbac-lookup. [skip ci]
 - 2026-12-09T05:11:33Z MERGED openregister#14220 (Fixes #2281, GitHub App installation tokens) by the coordinator. [skip ci]
+- 2026-12-09T05:13:00Z CLOSED openregister#14227 (superseded: its commits landed inside the merged #14231 squash ab5c5708, per the coordinator's 00:12Z note). [skip ci]
