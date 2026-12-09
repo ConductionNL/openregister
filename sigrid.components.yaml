@@ -2429,6 +2429,8 @@ components:
       - ".*/lib/Service/Import/NocoDbConnection[.]php"
       - ".*/lib/Service/Import/RowImportTarget[.]php"
       - ".*/lib/Service/Import/SchemaMappingCheck[.]php"
+      - ".*/lib/Service/Import/ImportProvenanceLedger[.]php"
+      - ".*/lib/Service/Import/Provenance[.]php"
       - ".*/lib/Service/Import/SourceRowReader[.]php"
       - ".*/lib/Service/Import/SourceRowReaderInterface[.]php"
       - ".*/lib/Service/MigrationPack/[^/]*"

@@ -658,11 +658,38 @@ class ImportPreviewService implements ImportPreviewServiceInterface {
 				$row->setTargetUuid(ImportRowPayload::idOf(object: ($row->getPayload() ?? [])));
 			}
 
+			$this->recordProvenance(preview: $preview, row: $row);
 			$this->store->rowMapper->persist(row: $row);
 		}
 
 		$preview->setApplied(($preview->getApplied() + count($rows)));
 	}//end stampApplied()
+
+	/**
+	 * Remember which object a written migration record became (#4167).
+	 *
+	 * @param ImportPreview    $preview The preview being committed.
+	 * @param ImportPreviewRow $row     The written row.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-a-migration-record-is-matched-on-its-provenance
+	 */
+	private function recordProvenance(ImportPreview $preview, ImportPreviewRow $row): void {
+		$ledger     = $this->matching->provenance;
+		$provenance = Provenance::split(data: ($row->getSource() ?? []))[1];
+		$uuid       = $row->getTargetUuid();
+		if ($ledger === null || $provenance === null || $provenance->matchable === false || $uuid === null) {
+			return;
+		}
+
+		$ledger->record(
+			registerId: (int)$preview->getRegisterId(),
+			schemaId: (int)$preview->getSchemaId(),
+			provenance: $provenance,
+			objectUuid: $uuid
+		);
+	}//end recordProvenance()
 
 	/**
 	 * Decide one row: map it, transform it, validate it, match it, and apply
@@ -676,7 +703,7 @@ class ImportPreviewService implements ImportPreviewServiceInterface {
 	 *
 	 */
 	private function decideRow(array $row, ImportRun $run): array {
-		$data = $row['data'];
+		[$data, $provenance] = Provenance::split(data: $row['data']);
 		$pack = $run->pack;
 
 		if ($pack !== null) {
@@ -689,7 +716,7 @@ class ImportPreviewService implements ImportPreviewServiceInterface {
 			$data = $mapped['data'];
 		}
 
-		return $this->decideMappedRow(data: $data, run: $run);
+		return $this->decideMappedRow(data: $data, run: $run, provenance: $provenance);
 	}//end decideRow()
 
 	/**
@@ -701,7 +728,7 @@ class ImportPreviewService implements ImportPreviewServiceInterface {
 	 * @return array{decision: string, reason: string|null, targetUuid: string|null,
 	 *               candidates: array<int, string>, payload: array<string, mixed>} The decision.
 	 */
-	private function decideMappedRow(array $data, ImportRun $run): array {
+	private function decideMappedRow(array $data, ImportRun $run, ?Provenance $provenance=null): array {
 		$destination = $run->destination;
 		try {
 			$object = $this->matching->importService->transformCsvRow(
@@ -722,7 +749,7 @@ class ImportPreviewService implements ImportPreviewServiceInterface {
 			);
 		}
 
-		return $this->decideValidObject(object: $object, run: $run);
+		return $this->decideValidObject(object: $object, run: $run, provenance: $provenance);
 	}//end decideMappedRow()
 
 	/**
@@ -734,17 +761,11 @@ class ImportPreviewService implements ImportPreviewServiceInterface {
 	 * @return array{decision: string, reason: string|null, targetUuid: string|null,
 	 *               candidates: array<int, string>, payload: array<string, mixed>} The decision.
 	 */
-	private function decideValidObject(array $object, ImportRun $run): array {
+	private function decideValidObject(array $object, ImportRun $run, ?Provenance $provenance=null): array {
 		$preview = $run->preview;
 		$destination = $run->destination;
 		try {
-			$candidates = $this->matching->matchResolver->matchesOf(
-				query: new MatchQuery(
-					object: $object,
-					matchKey: ($preview->getMatchKey() ?? []),
-					table: new RegisterSchema(register: $destination->register, schema: $destination->schema)
-				)
-			);
+			$candidates = $this->candidatesOf(object: $object, run: $run, provenance: $provenance);
 		} catch (MatchLookupFailedException $exception) {
 			return ImportRowPayload::refusal(reason: $exception->getMessage(), payload: $object);
 		}
@@ -759,6 +780,69 @@ class ImportPreviewService implements ImportPreviewServiceInterface {
 			'payload' => ImportRowPayload::withTargetId(object: $object, decision: $decision),
 		];
 	}//end decideValidObject()
+
+	/**
+	 * The objects a row matches: on its provenance under the reserved key, else on the declared key.
+	 *
+	 * A migration record of a kind without a stable key (`matchable: false`)
+	 * matches nothing, so it is only ever created (#4167).
+	 *
+	 * @param array<string, mixed> $object     The transformed, valid object.
+	 * @param ImportRun            $run        The preview and its destination.
+	 * @param Provenance|null      $provenance The migration record's provenance, if the row is one.
+	 *
+	 * @return array<int, string> The matching uuids.
+	 *
+	 * @throws MatchLookupFailedException When the lookup cannot run, or a provenance match has no provenance.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-a-migration-record-is-matched-on-its-provenance
+	 */
+	private function candidatesOf(array $object, ImportRun $run, ?Provenance $provenance): array {
+		$matchKey = ($run->preview->getMatchKey() ?? []);
+		if ($provenance !== null && $provenance->matchable === false) {
+			return [];
+		}
+
+		if ($matchKey === [Provenance::MATCH_KEY]) {
+			return $this->provenanceCandidates(run: $run, provenance: $provenance);
+		}
+
+		return $this->matching->matchResolver->matchesOf(
+			query: new MatchQuery(
+				object: $object,
+				matchKey: $matchKey,
+				table: new RegisterSchema(register: $run->destination->register, schema: $run->destination->schema)
+			)
+		);
+	}//end candidatesOf()
+
+	/**
+	 * The object a migration record already became, from the provenance ledger.
+	 *
+	 * @param ImportRun       $run        The preview and its destination.
+	 * @param Provenance|null $provenance The row's provenance.
+	 *
+	 * @return array<int, string> The uuid, or none.
+	 *
+	 * @throws MatchLookupFailedException When the row carries no provenance or the ledger is unavailable.
+	 */
+	private function provenanceCandidates(ImportRun $run, ?Provenance $provenance): array {
+		$ledger = $this->matching->provenance;
+		if ($provenance === null || $ledger === null) {
+			throw new MatchLookupFailedException('The match key @provenance needs a migration record with a provider and a source identifier.');
+		}
+
+		$uuid = $ledger->objectOf(
+			registerId: (int)$run->preview->getRegisterId(),
+			schemaId: (int)$run->preview->getSchemaId(),
+			provenance: $provenance
+		);
+		if ($uuid === null) {
+			return [];
+		}
+
+		return [$uuid];
+	}//end provenanceCandidates()
 
 	/**
 	 * Decide one row, persist the decision and move the preview's counts.
