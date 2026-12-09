@@ -300,33 +300,55 @@ export default {
 		},
 
 		/**
-		 * Whether claim is offered: a pooled, non-terminal row. The same
-		 * heuristic CnTasksWidget uses; the server still authorizes.
+		 * What the server says this viewer may do with the task, when it says.
+		 *
+		 * The task row carries `can`, worked out for the signed-in user. It is
+		 * the only answer that knows about a group or position assignee: the
+		 * client cannot tell that `group:vergunningen` includes the viewer.
+		 *
+		 * @spec openspec/specs/flow-typed-principals/spec.md#requirement-authorisation-to-answer-is-resolver-backed
+		 * @return {Array<string>|null} The verbs, or null when the row has none.
+		 */
+		allowed() {
+			return Array.isArray(this.task?.can) ? this.task.can : null
+		},
+
+		/**
+		 * Whether claim is offered: what the server allows, else a pooled,
+		 * non-terminal row (the heuristic CnTasksWidget uses).
 		 *
 		 * @spec openspec/specs/flow-task-projections/spec.md#requirement-the-task-surfaces-speak-the-task-vocabulary
 		 * @return {boolean} True when claim is offered.
 		 */
 		canClaim() {
-			return (
-				!!this.task && !this.task.assignee && this.task.isTerminal !== true
-			)
+			if (!this.task || this.task.isTerminal === true) {
+				return false
+			}
+			if (this.allowed !== null) {
+				return this.allowed.includes('claim')
+			}
+			return !this.task.assignee
 		},
 
 		/**
-		 * Whether complete is offered: the viewer's own open row. A watcher
-		 * fails this check and sees the task with no buttons.
+		 * Whether complete is offered: what the server allows, else the
+		 * viewer's own open row. A watcher fails this check and sees the task
+		 * with no buttons.
 		 *
 		 * @spec openspec/specs/flow-task-projections/spec.md#requirement-the-task-surfaces-speak-the-task-vocabulary
 		 * @return {boolean} True when complete is offered.
 		 */
 		canComplete() {
+			if (!this.task || this.task.isTerminal === true) {
+				return false
+			}
+			// A member of the group or position the task is assigned to may
+			// answer it; only the server can tell (flow-typed-principals).
+			if (this.allowed !== null) {
+				return this.allowed.includes('complete')
+			}
 			const uid = getCurrentUser()?.uid || ''
-			return (
-				uid !== ''
-				&& !!this.task
-				&& this.task.assignee === uid
-				&& this.task.isTerminal !== true
-			)
+			return uid !== '' && this.task.assignee === uid
 		},
 
 		/**
