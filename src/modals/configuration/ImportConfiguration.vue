@@ -595,7 +595,7 @@ export default {
 		async verifySavedToken(service) {
 			const has = service === 'github' ? 'hasGithubToken' : 'hasGitlabToken'
 			const refusal = service + 'TokenRefusal'
-			let answer = null
+			let answer
 			try {
 				const response = await axios.post(
 					generateUrl('/apps/openregister/api/v1/settings/api-tokens/test/' + service),
