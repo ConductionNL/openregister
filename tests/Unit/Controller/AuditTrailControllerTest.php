@@ -645,34 +645,12 @@ class AuditTrailControllerTest extends TestCase {
 		$this->assertEquals(200, $result->getStatus());
 	}
 
-	public function testClearAllSuccess(): void {
-		$this->auditTrailMapper->method('clearAllLogs')->willReturn(true);
-
+	public function testClearAllIsRefusedWith405(): void {
+		// #1774: the audit trail is never cleared, like destroy() and destroyMultiple().
 		$result = $this->controller->clearAll();
 
-		$this->assertEquals(200, $result->getStatus());
-		$data = $result->getData();
-		$this->assertTrue($data['success']);
-	}
-
-	public function testClearAllNoExpired(): void {
-		$this->auditTrailMapper->method('clearAllLogs')->willReturn(false);
-
-		$result = $this->controller->clearAll();
-
-		$this->assertEquals(200, $result->getStatus());
-		$data = $result->getData();
-		$this->assertTrue($data['success']);
-	}
-
-	public function testClearAllException(): void {
-		$this->auditTrailMapper->method('clearAllLogs')
-			->willThrowException(new \Exception('Clear failed'));
-
-		$result = $this->controller->clearAll();
-
-		$this->assertEquals(500, $result->getStatus());
-		$this->assertSame(['error' => 'Internal server error'], $result->getData());
+		$this->assertEquals(405, $result->getStatus());
+		$this->assertSame(['error' => 'Audit trail entries cannot be deleted'], $result->getData());
 	}
 
 	public function testDestroyMultipleWithArrayIds(): void {
@@ -754,7 +732,7 @@ class AuditTrailControllerTest extends TestCase {
 		$result = $controller->index();
 
 		$this->assertEquals(403, $result->getStatus());
-		$this->assertStringContainsString('admin-only', $result->getData()['error']);
+		$this->assertStringContainsString('for administrators and the auditor group', $result->getData()['error']);
 	}
 
 	public function testStatisticsReturns401WhenAnonymous(): void {
@@ -870,17 +848,17 @@ class AuditTrailControllerTest extends TestCase {
 	}
 
 	/**
-	 * Wiping the whole audit trail is admin-only: anonymous is 401, a member 403, and nothing is cleared.
+	 * Nobody clears the audit trail: anonymous, a member and an admin all get 405 (#1774).
 	 *
 	 * @return void
 	 */
-	public function testClearAllIsRefusedToAnonymousAndNonAdminWithoutClearing(): void {
+	public function testClearAllIsRefusedToEveryCaller(): void {
 		$bob = $this->createMock(IUser::class);
 		$bob->method('getUID')->willReturn('bob');
-		$this->auditTrailMapper->expects($this->never())->method('clearAllLogs');
 
-		$this->assertSame(401, $this->makeControllerWithUser(null, false)->clearAll()->getStatus());
-		$this->assertSame(403, $this->makeControllerWithUser($bob, false)->clearAll()->getStatus());
+		$this->assertSame(405, $this->makeControllerWithUser(null, false)->clearAll()->getStatus());
+		$this->assertSame(405, $this->makeControllerWithUser($bob, false)->clearAll()->getStatus());
+		$this->assertSame(405, $this->makeControllerWithUser($bob, true)->clearAll()->getStatus());
 	}
 
 	/**

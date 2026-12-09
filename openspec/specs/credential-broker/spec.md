@@ -1023,3 +1023,84 @@ the outside vault for a caller the guards refuse.
 - **WHEN** another app asks the broker to resolve it through `resolveInjectable()`
 - **THEN** the broker refuses the app and makes no request to the vault
 - @e2e exclude {specified only; covered by CredentialBrokerServiceTest in task 2.2}
+
+### Requirement: A multi-field credential is read field by field
+
+A credential's secret store MAY hold several named values for one credential
+(keepiq: a plaintext `url`, an encrypted `login`, the encrypted `key` and the
+members of an encrypted `additionalFields` object that a secret request
+fills). The store SHALL offer a field-aware read, `getFields()`, alongside the
+single-value `get()`, which SHALL keep returning the `key` alone. Every field
+SHALL carry its sensitivity: `url` and `login` are configuration an operator
+may see (`secret: false`); `key` and every additional member are secret
+(`secret: true`). A member named like a column SHALL NOT overwrite that
+column. A read where any encrypted part fails to decrypt SHALL answer nothing
+(fail closed), never a partial set. A single-value store answers only `key`.
+The broker SHALL resolve the fields through `resolveInjectableFields()`
+behind the same access, allowed-app, inject-only, token-set and outside-vault
+rules as `resolveInjectable()` (#4009).
+
+#### Scenario: a ZGW source credential answers its URL, client id and HMAC secret
+
+- **GIVEN** a keepiq secret with url `https://zaken.example.nl`, login `client-42`, key `hmac` and additionalFields `{"mtls-key": "PEM"}`
+- **WHEN** an allowed app resolves it through `resolveInjectableFields()`
+- **THEN** it receives `url` and `login` with `secret: false`, and `key` and `mtls-key` with `secret: true`
+- @e2e exclude {needs keepiq with a filled secret request; covered by DoriathCredentialStoreFieldsTest and CredentialBrokerServiceTest}
+
+#### Scenario: a single-value store answers only the key
+
+- **GIVEN** a credential held in the Nextcloud vault
+- **WHEN** an allowed app resolves its fields
+- **THEN** it receives one field, `key`, with `secret: true`
+- @e2e exclude {unit-level contract; covered by CredentialBrokerServiceTest}
+
+### Requirement: A client-credentials provider exchanges its secret for a token before the call
+
+A catalogue entry MAY declare `kind: "client-credentials"` with a `tokenExchange`
+block: `grantType` (only `client_credentials`), an absolute https `tokenEndpoint`,
+`clientAuth` (`client_secret_basic`, the default, or `client_secret_post`) and
+optional `scope`, `audience` and `resource` values. A credential for such an entry
+stores the OAuth2 client secret as its secret and names its client id in the
+credential's `clientId` metadata (or the `login` field of a multi-field store).
+After every guard has passed, `request()` SHALL post the grant to the catalogue's
+token endpoint, never to one from a request, and inject only the `access_token`
+it answers with through the entry's `authScheme`. The token SHALL be kept in the
+server's local memory cache until `expires_in` minus 60 seconds, under a key that
+carries a hash of the client secret, so a rotated secret starts a new token; an
+answer without `expires_in` is not cached. When the provider answers 401 to a
+cached token, the broker SHALL exchange once more and repeat the call once. A
+refused or failed exchange SHALL surface as an upstream failure that names the
+HTTP status and the OAuth2 `error` code, never the answer body, the secret or the
+token. The client secret SHALL never be resolved app-side, and an outside vault
+cannot hold it. A declared provider cannot carry this kind (#2720).
+
+`@e2e exclude needs a live OAuth2 token endpoint; asserted by ClientCredentialsExchangeTest and CredentialBrokerClientCredentialsTest`
+
+#### Scenario: the exchanged token is injected, the client secret never leaves
+
+- **GIVEN** a credential for a `client-credentials` entry with client id `client-abc` and a stored client secret
+- **WHEN** an allowed app calls a path the allow-rules permit
+- **THEN** the broker posts `grant_type=client_credentials` with the client id and secret to the catalogue's token endpoint
+- **AND** the call carries `Authorization: Bearer <access_token>` and not the client secret
+
+#### Scenario: guards run before the token endpoint is contacted
+
+- **WHEN** the calling app is not allowed, or the method and path match no allow-rule
+- **THEN** the call is denied and no token request is made
+
+#### Scenario: a burst of calls costs one exchange
+
+- **GIVEN** the token endpoint answered with `expires_in: 3600`
+- **WHEN** the same credential makes a second call within the hour
+- **THEN** the cached token is injected and no second exchange is made
+
+#### Scenario: a cached token the provider refuses is replaced once
+
+- **GIVEN** a cached token the provider now answers 401 to
+- **WHEN** a call is made
+- **THEN** the broker exchanges a fresh token and repeats the call once, and a 401 to the fresh token goes back to the caller as it is
+
+#### Scenario: the client secret is never resolved app-side
+
+- **WHEN** an allowed app asks `resolveInjectable()` for a client-credentials credential
+- **THEN** it receives null and no token request is made

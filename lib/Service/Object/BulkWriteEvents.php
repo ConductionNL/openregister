@@ -120,7 +120,7 @@ final class BulkWriteEvents {
 			return [$row, (string)($event->getErrors()['message'] ?? self::denial(run: $run))];
 		}
 
-		$business = array_merge(($entity->getObject() ?? []), $event->getModifiedData());
+		$business = array_merge($entity->getObject(), $event->getModifiedData());
 
 		return [self::withSelf(business: $business, row: $row), null];
 	}//end screen()
