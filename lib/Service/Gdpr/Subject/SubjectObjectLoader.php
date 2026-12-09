@@ -27,8 +27,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Gdpr\Subject;
 
-use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use Psr\Log\LoggerInterface;
 
@@ -42,11 +42,11 @@ class SubjectObjectLoader {
 	/**
 	 * Constructor.
 	 *
-	 * @param MagicMapperInterface $objectMapper Object loader (RBAC/tenant scoped reads).
-	 * @param LoggerInterface      $logger       Logger.
+	 * @param ObjectReaderInterface $objectMapper Object loader (RBAC/tenant scoped reads).
+	 * @param LoggerInterface       $logger       Logger.
 	 */
 	public function __construct(
-		private readonly MagicMapperInterface $objectMapper,
+		private readonly ObjectReaderInterface $objectMapper,
 		private readonly LoggerInterface $logger,
 	) {
 
