@@ -2343,6 +2343,12 @@ personal_queue = [
     req('an anonymous caller cannot plan an item', 'POST', PQ + '/planned-items', pq_anon(), who=None, body={'title': 'x', 'startsAt': '2026-12-10T10:00'}),
 ]
 
+# dossiq#9264: an update of a made-up routing rule or call plan is 404 (it upserted / 500ed before).
+kcc_routing.insert(5, req('updating a routing rule that does not exist is not found', 'PUT', KCC + '/routing-rules/' + MISSING,
+    status(404) + kerr('Routing rule not found'), body=RULE_A))
+kcc_belplan.insert(1, req('updating a call plan that does not exist is not found', 'PUT', BP + '/' + MISSING,
+    status(404) + kerr('Not found'), body={'name': 'ghost'}))
+
 cleanup = [
     req('delete the goal', 'DELETE', '/index.php/apps/openregister/api/objects/dossiq/casePlanGoal/{{flow_goal}}', status(204, 200)),
     req('the case has no goals left', 'GET', C + '/goals',
