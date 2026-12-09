@@ -1,8 +1,8 @@
 name: Release
 
 # ADR-122: a push to main publishes an unstable X.Y.0-dev.<ts> GitHub
-# prerelease. beta, rc and stable are released by hand with workflow_dispatch:
-# beta from main or stableX.Y, rc and stable from stableX.Y only.
+# prerelease. beta, rc and stable start when someone publishes a GitHub
+# release: beta on main or stableX.Y, rc and stable on stableX.Y only.
 #
 # This copy lives on stableX.Y. A push to a stable branch starts nothing (the
 # push trigger names main only); a release from here is always dispatched by
@@ -11,13 +11,8 @@ name: Release
 on:
   push:
     branches: [main]
-  workflow_dispatch:
-    inputs:
-      release-type:
-        description: "beta (main or stableX.Y), rc or stable (stableX.Y only)"
-        required: true
-        type: choice
-        options: [beta, rc, stable]
+  release:
+    types: [published]
 
 jobs:
   unstable:
@@ -40,13 +35,16 @@ jobs:
     secrets: inherit
 
   release:
-    if: github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'release'
     permissions:
       contents: write
       pull-requests: write
     uses: ConductionNL/.github/.github/workflows/release.yml@main
     with:
-      release-type: ${{ inputs.release-type }}
+      release-type: >-
+        ${{ contains(github.event.release.tag_name, '-beta.') && 'beta'
+        || contains(github.event.release.tag_name, '-rc.') && 'rc'
+        || 'stable' }}
       branch-model: main
       app-name: openregister
       verify-vendor-deps: true
