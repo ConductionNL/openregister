@@ -12,6 +12,9 @@ OR = '/index.php/apps/openregister/api/objects/dossiq'
 DQ = '/index.php/apps/dossiq/api/cases'
 C = DQ + '/{{flow_case}}'
 MISSING = '00000000-0000-4000-8000-000000000000'
+# dossiq answer-as-the-holder/addressee fix (cov-newman-4 run 11): a non-admin holder answers a takeover,
+# a non-admin agent routes a call to the plan's specialists, the addressee answers a transfer.
+ANSWER_FIX = bool(os.environ.get('DQ_ANSWER_FIX'))
 
 def save(var, expr):
     return f"pm.collectionVariables.set('{var}', {expr});"
@@ -939,7 +942,10 @@ custody = [
                         "pm.expect(h.sequence).to.eql(1);", "pm.expect(h.reason).to.eql('Registered');",
                         "pm.expect(b.open.sequence).to.eql(1);")),
     req('the holder, a non-admin, is let through to the chain of the case they hold', 'GET', CU + '/custody',
-        status(200) + t('the answer is about this case', "pm.expect(pm.response.json().caseId).to.eql(pm.collectionVariables.get('flow_cust_case'));"),
+        status(200) + t('the holder reads the whole chain of the case', "const b = pm.response.json();",
+                        "pm.expect(b.caseId).to.eql(pm.collectionVariables.get('flow_cust_case'));",
+                        "pm.expect(b.total).to.eql(1);",
+                        "pm.expect(b.holdings[0].handler).to.eql(pm.collectionVariables.get('user_name'));"),
         who=USER),
     req('an anonymous caller cannot read the chain', 'GET', CU + '/custody',
         status(401) + t('no holdings are returned', "pm.expect(pm.response.json()).to.not.have.property('holdings');"), who=None),
@@ -967,6 +973,12 @@ custody = [
                         "pm.expect(b.reason).to.eql('She is on leave this week');",
                         "pm.expect(b.answeredBy).to.eql(null);", save('flow_takeover_1', 'b.id')),
         body={'reason': 'She is on leave this week'}),
+    req('the holder sees the pending request on the case they hold', 'GET', CU + '/takeovers',
+        status(200) + t('one pending request by the admin', "const b = pm.response.json();",
+                        "pm.expect(b.total).to.eql(1);",
+                        "pm.expect(b.requests[0].id).to.eql(pm.collectionVariables.get('flow_takeover_1'));",
+                        "pm.expect(b.requests[0].status).to.eql('pending');",
+                        "pm.expect(b.requests[0].requestedBy).to.eql(pm.collectionVariables.get('admin_user'));"), who=USER),
     req('a refusal without a reason is refused', 'POST', CU + '/takeover/{{flow_takeover_1}}/refuse',
         status(400) + tkcode('takeover-reason-missing'), body={'reason': ''}),
     req('a request that does not exist cannot be refused', 'POST', CU + '/takeover/' + MISSING + '/refuse',
@@ -974,13 +986,13 @@ custody = [
     req('a request cannot be answered through another case', 'POST', '/index.php/apps/dossiq/api/case/{{flow_case}}/takeover/{{flow_takeover_1}}/accept',
         status(422) + tkcode('takeover-unknown')),
     req('an anonymous caller cannot refuse the request', 'POST', CU + '/takeover/{{flow_takeover_1}}/refuse', status(401), who=None, body={'reason': 'x'}),
-    req('refuse the takeover with a reason', 'POST', CU + '/takeover/{{flow_takeover_1}}/refuse',
+    req(('the holder refuses' if ANSWER_FIX else 'refuse') + ' the takeover with a reason', 'POST', CU + '/takeover/{{flow_takeover_1}}/refuse',
         status(200) + t('the request is refused with the reason and who answered', "const b = pm.response.json();",
                         "pm.expect(b.status).to.eql('refused');",
-                        "pm.expect(b.refusalReason).to.eql('She is back on Monday');",
-                        "pm.expect(b.answeredBy).to.eql(pm.collectionVariables.get('admin_user'));",
+                        "pm.expect(b.refusalReason).to.eql('I am back on Monday');",
+                        "pm.expect(b.answeredBy).to.eql(pm.collectionVariables.get('%s'));" % ('user_name' if ANSWER_FIX else 'admin_user'),
                         "pm.expect(b.answeredAt).to.be.a('string').and.not.empty;"),
-        body={'reason': 'She is back on Monday'}),
+        who=USER if ANSWER_FIX else ADMIN, body={'reason': 'I am back on Monday'}),
     req('a refused request cannot be accepted after all', 'POST', CU + '/takeover/{{flow_takeover_1}}/accept',
         status(422) + tkcode('takeover-already-answered')),
     req('a refused request cannot be refused again', 'POST', CU + '/takeover/{{flow_takeover_1}}/refuse',
@@ -993,10 +1005,11 @@ custody = [
                         "pm.expect(b.status).to.eql('pending');", save('flow_takeover_2', 'b.id')),
         body={'reason': 'She is ill after all'}),
     req('an anonymous caller cannot accept the request', 'POST', CU + '/takeover/{{flow_takeover_2}}/accept', status(401), who=None),
-    req('accept the takeover', 'POST', CU + '/takeover/{{flow_takeover_2}}/accept',
+    req(('the holder accepts' if ANSWER_FIX else 'accept') + ' the takeover', 'POST', CU + '/takeover/{{flow_takeover_2}}/accept',
         status(200) + t('the request is accepted by the answering user', "const b = pm.response.json();",
                         "pm.expect(b.status).to.eql('accepted');",
-                        "pm.expect(b.answeredBy).to.eql(pm.collectionVariables.get('admin_user'));")),
+                        "pm.expect(b.answeredBy).to.eql(pm.collectionVariables.get('%s'));" % ('user_name' if ANSWER_FIX else 'admin_user')),
+        who=USER if ANSWER_FIX else ADMIN),
     req('the move closed the old holding and opened the next one', 'GET', CU + '/custody',
         status(200) + t('two holdings, the first closed where the second begins', "const b = pm.response.json();",
                         "pm.expect(b.total).to.eql(2);",
@@ -1108,6 +1121,11 @@ archive = [
                         "pm.expect(b.notice.noticeStatus).to.eql('not-sent');",
                         "pm.expect(b.notice.noticeReasonCode).to.eql('no-channel');"),
         body={'reason': 'Filed after the restore', 'notifyRequester': True}),
+    req('archiving an archived case again is a conflict', 'POST', AR + '/archive',
+        status(409) + arcode('case-already-archived'), body={'reason': 'Filed twice'}),
+    req('the stored case keeps its first archive reason', 'GET', OR + '/case/{{flow_arch_case}}',
+        status(200) + t('the second archive changed nothing', "const b = pm.response.json();",
+                        "pm.expect(b['@self'].archived.reason).to.eql('Filed after the restore');")),
 ]
 
 # ---- part 15 (cov-newman-4 run 6): a case's statutory term, opened, paused, resumed, extended, completed ----
@@ -1257,6 +1275,22 @@ terms = [
                         "pm.expect(b.status).to.eql('completed');", "pm.expect(b.voltooiDatum).to.eql('2026-12-08');",
                         "pm.expect(b.endDateCurrent).to.eql(pm.collectionVariables.get('flow_term_sup'));"),
         body={'voltooiDatum': '2026-12-08'}),
+    req('a completed term cannot be completed again', 'POST', T + '/complete',
+        status(409) + t('the refusal says the term is settled', "pm.expect(pm.response.json().rule).to.eql('term-completed');"),
+        body={'voltooiDatum': '2026-12-09'}),
+    req('a completed term cannot be paused', 'POST', T + '/pause',
+        status(409) + t('the refusal says the term is settled', "pm.expect(pm.response.json().rule).to.eql('term-completed');"),
+        body={'duurDagen': 7, 'rationale': 'After the end'}),
+    req('a completed term cannot be resumed', 'POST', T + '/resume',
+        status(409) + t('the refusal says the term is settled', "pm.expect(pm.response.json().rule).to.eql('term-completed');"), body={}),
+    req('a completed term cannot be extended', 'POST', T + '/extend',
+        status(409) + t('the refusal says the term is settled', "pm.expect(pm.response.json().rule).to.eql('term-completed');"),
+        body={'rationale': 'Too late', 'newEinddatum': '{{flow_term_sup}}', 'supervisorOverride': True}),
+    req('the completed term kept its completion date and end date', 'GET', OR + '/deadlineInstance/{{flow_term}}',
+        status(200) + t('nothing moved after the completion', "const b = pm.response.json();",
+                        "pm.expect(b.status).to.eql('completed');", "pm.expect(b.voltooiDatum).to.eql('2026-12-08');",
+                        "pm.expect(b.countExtensions).to.eql(2);",
+                        "pm.expect(b.endDateCurrent).to.eql(pm.collectionVariables.get('flow_term_sup'));")),
     req('the term\'s history records every step', 'GET', OR + '/termijnGebeurtenis?_limit=50&deadlineInstance={{flow_term}}',
         status(200) + t('start, pause, resume, two extensions and the completion, with their days', "const r = pm.response.json().results;",
                         "const by = (k) => r.filter(e => e.type === k);",
@@ -1265,7 +1299,7 @@ terms = [
                         "pm.expect(by('pause')[0].rationale).to.eql('Waiting for the missing drawings');",
                         "pm.expect(by('hervat')[0].daysImpact).to.eql(-14);",
                         "pm.expect(by('verleng').map(e => e.rationale)).to.include('Expert advice needed');",
-                        "pm.expect(r.map(e => e.type)).to.include('voltooi');")),
+                        "pm.expect(by('voltooi')).to.have.lengthOf(1);")),
 ]
 
 # ---- part 16 (cov-newman-4 run 6): milestones marked and reversed (after dossiq#9219's access check) ----
@@ -1311,7 +1345,10 @@ milestones = [
     req('mark the first milestone as reached', 'POST', MS + '/{{flow_ms_1}}/mark',
         status(200) + t('the record names the caller', "const b = pm.response.json();",
                         "pm.expect(b.id).to.be.a('string').and.not.empty;",
-                        "pm.expect(b.reachedBy).to.eql(pm.collectionVariables.get('admin_user'));"), body={}),
+                        "pm.expect(b.reachedBy).to.eql(pm.collectionVariables.get('admin_user'));", save('flow_ms_rec', 'b.id')), body={}),
+    req('marking it again answers the record already there', 'POST', MS + '/{{flow_ms_1}}/mark',
+        status(200) + t('the same record comes back', "pm.expect(pm.response.json().id).to.eql(pm.collectionVariables.get('flow_ms_rec'));"),
+        body={}),
     req('the case has reached one of two milestones', 'GET', MS + '/progress',
         status(200) + msrow("pm.expect(b.reached).to.eql(1);", "pm.expect(b.percentage).to.eql(50);",
                             "pm.expect(by['newman-flows-intake'].reached).to.eql(true);",
@@ -1496,6 +1533,9 @@ substitution = [
     req('a handler cannot register somebody else\'s absence', 'POST', SUB,
         status(403) + t('only for yourself', "pm.expect(pm.response.json().error).to.eql('You may only register a substitution for yourself');"),
         who=HANDLER, body=sub_body(absentee='{{user_name}}')),
+    req('a user outside dossiq-medewerkers cannot register an absence', 'POST', SUB,
+        status(403) + t('nothing is created', "pm.expect(pm.response.json()).to.not.have.property('id');"),
+        who=USER, body=sub_body()),
     req('an anonymous caller cannot register an absence', 'POST', SUB,
         status(401) + t('nothing is created', "pm.expect(pm.response.json()).to.not.have.property('id');"),
         who=None, body=sub_body()),
@@ -1707,6 +1747,12 @@ kcc_routing = [
                "pm.expect(b.suggestedAgents[0].workload).to.eql(3);",
                "pm.expect(b.suggestedAgents[1].continuity).to.eql(true);"),
         body={'subject': 'Vraag over Newmanflowkw' + RUN, 'channel': 'phone', 'customerRef': '123456789'}),
+    req('a non-admin agent is routed by the same rule', 'POST', KCC + '/routing/evaluate',
+        routed('rule A matches for a caller without a read grant on the rules',
+               "pm.expect(b.matched).to.eql(true);",
+               "pm.expect(b.rule).to.eql('Newman rule A ' + pm.collectionVariables.get('flow_kcc_run'));",
+               "pm.expect(b.assignedTeam).to.eql('newman-team-a-' + pm.collectionVariables.get('flow_kcc_run'));"),
+        who=USER, body={'subject': 'Vraag over Newmanflowkw' + RUN, 'channel': 'phone', 'customerRef': '123456789'}),
     req('the same question at the counter goes to team B, and escalates when nobody there is available', 'POST', KCC + '/routing/evaluate',
         routed('rule B wins on priority and falls back to the escalation team',
                "pm.expect(b.matched).to.eql(true);",
@@ -1765,8 +1811,8 @@ kcc_cleanup = [
 ]
 
 # Part 20 (cov-newman-4 run 8): KCC contact moments and callback requests, as the admin agent.
-# A moment needs a case (the customerContact schema requires one; without it the create is a 500, NOTE),
-# and a non-admin cannot write either (500, NOTE), so the non-admin side asserts the owner scope on reads.
+# A moment needs a case (the customerContact schema requires one; since dossiq#9264 a 400), and a caller
+# outside the KCC groups is refused a write (403 since dossiq#9264); the owner scope is asserted on reads.
 CM = KCC + '/contact-moments'
 CB = KCC + '/callback-requests'
 CUST = 'newman-customer-' + RUN
@@ -1781,6 +1827,13 @@ kcc_contacts = [
         body={'channel': 'phone', 'direction': 'sideways', 'case': '{{flow_case}}'}),
     req('a contact moment with an unknown outcome is refused', 'POST', CM, status(400) + kerr('Invalid outcome'),
         body={'channel': 'phone', 'outcome': 'maybe', 'case': '{{flow_case}}'}),
+    req('a contact moment without its case is refused', 'POST', CM,
+        status(400) + t('the refusal is a message, nothing is stored', "const b = pm.response.json();",
+                        "pm.expect(b.error).to.be.a('string').and.not.empty;", "pm.expect(b).to.not.have.property('id');"),
+        body={'channel': 'phone', 'subject': 'Zonder zaak', 'customerRef': CUST}),
+    req('a user outside the KCC cannot log a contact moment', 'POST', CM,
+        status(403) + t('nothing is stored', "pm.expect(pm.response.json()).to.not.have.property('id');"), who=USER,
+        body={'channel': 'phone', 'case': '{{flow_case}}', 'customerRef': CUST}),
     req('an anonymous caller cannot log a contact moment', 'POST', CM, ANON, who=None,
         body={'channel': 'phone', 'case': '{{flow_case}}'}),
     req('log an inbound phone call of ten minutes on the case', 'POST', CM,
@@ -1842,6 +1895,9 @@ kcc_contacts = [
         body={'reason': 'terugbellen'}),
     req('a callback with an unreadable time is refused', 'POST', CB, status(400) + kerr('Invalid scheduledFor'),
         body={'customerPhone': '0612345678', 'scheduledFor': 'morgen ergens'}),
+    req('a user outside the KCC cannot plan a callback', 'POST', CB,
+        status(403) + t('nothing is stored', "pm.expect(pm.response.json()).to.not.have.property('id');"), who=USER,
+        body={'customerPhone': '0612345678', 'reason': 'x'}),
     req('an anonymous caller cannot plan a callback', 'POST', CB, ANON, who=None, body={'customerPhone': '0612345678'}),
     req('plan a callback for the mail', 'POST', CB,
         status(201) + t('the callback is scheduled for the calling agent', "const b = pm.response.json();",
@@ -1956,6 +2012,15 @@ kcc_belplan = [
         body={'isActive': False}),
     req('a switched-off plan no longer answers the number', 'POST', BP + '/route', status(400) + kerr('No active belplan for number'), body=CALL),
 ]
+if ANSWER_FIX:
+    _at = next(n for n, r in enumerate(kcc_belplan) if r['name'].startswith('a call on a number no plan answers'))
+    kcc_belplan[_at:_at] = [
+        req('a non-admin agent routes the same call the same way', 'POST', BP + '/route',
+        routed_call('the plan answers a caller without a read grant on it',
+                    "pm.expect(b.destinationSpecialistId).to.eql('newman-spec-free-' + pm.collectionVariables.get('flow_kcc_run'));",
+                    "pm.expect(b.vaardigheid).to.eql('newman-skill-' + pm.collectionVariables.get('flow_kcc_run'));"),
+        who=USER, body=CALL),
+    ]
 kcc_belplan_cleanup = [
     req('delete the call plan', 'DELETE', OR + '/belplan/{{flow_belplan}}', status(204, 200)),
     req('delete the busy specialist', 'DELETE', OR + '/specialistBeschikbaarheid/{{flow_spec_1}}', status(204, 200)),
@@ -2109,21 +2174,43 @@ kcc_desk = [
                         "pm.expect(b.id).to.eql(pm.collectionVariables.get('flow_kcc_tr_1'));",
                         "pm.expect(b.acceptanceTime).to.be.a('string').and.not.empty;",
                         "pm.expect(b.rejectedReason ?? null).to.eql(null);")),
+    req('an accepted transfer cannot be accepted again', 'POST', DV + '/{{flow_kcc_tr_1}}/accept',
+        status(400) + kerr('Doorverbinding already answered')),
+    req('an accepted transfer cannot be rejected afterwards', 'POST', DV + '/{{flow_kcc_tr_1}}/reject',
+        status(400) + kerr('Doorverbinding already answered'), body={'reason': 'Toch niet'}),
     req('a rejection needs a reason', 'POST', DV + '/{{flow_kcc_tr_2}}/reject', status(400) + kerr('Rejection reason is required'), body={'reason': ' '}),
     req('an anonymous caller cannot reject a transfer', 'POST', DV + '/{{flow_kcc_tr_2}}/reject', anon_none('id'), who=None, body={'reason': 'x'}),
     req('the queue agent rejects the second transfer', 'POST', DV + '/{{flow_kcc_tr_2}}/reject',
         status(200) + t('the reason is stored, no acceptance time', "const b = pm.response.json();",
                         "pm.expect(b.rejectedReason).to.eql('Geen capaciteit');", "pm.expect(b.acceptanceTime ?? null).to.eql(null);"),
         body={'reason': 'Geen capaciteit'}),
+    req('a rejected transfer cannot be accepted afterwards', 'POST', DV + '/{{flow_kcc_tr_2}}/accept',
+        status(400) + kerr('Doorverbinding already answered')),
     req('the rejection reads back', 'GET', OR + '/doorverbinding/{{flow_kcc_tr_2}}',
         status(200) + t('the stored transfer carries the reason', "pm.expect(pm.response.json().rejectedReason).to.eql('Geen capaciteit');")),
 ]
+if ANSWER_FIX:
+    _at = next(n for n, r in enumerate(kcc_desk) if r['name'].startswith('only the named specialist'))
+    kcc_desk[_at:_at] = [
+        req('a transfer to a colleague without a KCC role', 'POST', QA + '/doorverbinden',
+        status(200) + t('it is addressed to that colleague', "pm.expect(pm.response.json().toEmployeeId).to.eql(pm.collectionVariables.get('user_name'));",
+                        save('flow_kcc_tr_4', 'pm.response.json().id')),
+        body={'interactionId': '{{flow_kcc_cm}}', 'toEmployeeId': '{{user_name}}', 'reason': 'Collega'}),
+        req('the addressee accepts the transfer addressed to them', 'POST', DV + '/{{flow_kcc_tr_4}}/accept',
+        status(200) + t('the acceptance time is stamped', "const b = pm.response.json();",
+                        "pm.expect(b.id).to.eql(pm.collectionVariables.get('flow_kcc_tr_4'));",
+                        "pm.expect(b.acceptanceTime).to.be.a('string').and.not.empty;"), who=USER),
+        req('the addressee cannot answer it twice', 'POST', DV + '/{{flow_kcc_tr_4}}/reject',
+        status(400) + kerr('Doorverbinding already answered'), who=USER, body={'reason': 'Toch niet'}),
+    ]
 kcc_desk_cleanup = [
     req('delete the accepted transfer', 'DELETE', OR + '/doorverbinding/{{flow_kcc_tr_1}}', status(204, 200)),
     req('delete the rejected transfer', 'DELETE', OR + '/doorverbinding/{{flow_kcc_tr_2}}', status(204, 200)),
     req('delete the specialist\'s transfer', 'DELETE', OR + '/doorverbinding/{{flow_kcc_tr_3}}', status(204, 200)),
     req('delete the recorded call', 'DELETE', OR + '/contactmoment/{{flow_kcc_cm}}', status(204, 200)),
 ]
+if ANSWER_FIX:
+    kcc_desk_cleanup.insert(3, req('delete the colleague\'s transfer', 'DELETE', OR + '/doorverbinding/{{flow_kcc_tr_4}}', status(204, 200)))
 
 # Part 23 (cov-newman-4 run 10): the mandate registries (admin settings). Roles, role assignments,
 # mandates and the decision list; the delete guard on a role still referenced by a mandate or by an
@@ -2425,7 +2512,7 @@ if os.environ.get('DQ_WITHOUT_TERMFOLLOW'):
     for i in items:
         if i.get('name') == '98 cleanup':
             i['item'] = [r for r in i['item'] if 'flow_tf_' not in json.dumps(r)]
-variables = read['variable'] + [{'key': k, 'value': ''} for k in ('flow_case_type', 'flow_case', 'flow_case_2', 'flow_goal', 'flow_finding_type', 'flow_finding_case', 'flow_session_type', 'flow_session_case', 'flow_finding', 'flow_far', 'flow_near', 'flow_session', 'flow_session_waived', 'flow_template', 'flow_run', 'flow_link_type', 'flow_link_case', 'flow_link_parent', 'flow_adm_type', 'flow_adm_case', 'flow_ref_role', 'flow_ref_type', 'flow_ref_type_2', 'flow_ref_case', 'flow_ref_case_2', 'flow_formula', 'flow_tender', 'flow_supplier', 'flow_bid_1', 'flow_bid_2', 'flow_bid_3', 'flow_evaluation_1', 'flow_evaluation_2', 'flow_work_case', 'flow_incident', 'flow_life_type', 'flow_life_case', 'flow_acts_case', 'flow_hand_case', 'flow_transfer_1', 'flow_transfer_2', 'flow_cust_case', 'flow_takeover_1', 'flow_takeover_2', 'flow_cust_moved_at', 'flow_arch_case', 'flow_term_slug', 'flow_term_type', 'flow_term_def', 'flow_term_case', 'flow_term_auto', 'flow_term', 'flow_term_end', 'flow_term_far', 'flow_term_ext', 'flow_term_sup', 'flow_ms_type', 'flow_ms_1', 'flow_ms_2', 'flow_ms_other', 'flow_ms_case', 'flow_tf_source', 'flow_tf_first', 'flow_tf_second', 'flow_tf_term_source', 'flow_tf_term_first', 'flow_tf_term_second', 'flow_tf_source_end', 'flow_tf_first_end', 'flow_tf_second_end', 'flow_tf_source_new', 'flow_tf_first_new', 'flow_tf_task_first', 'flow_tf_task_second', 'flow_handler', 'flow_handler_password', 'flow_handler_token', 'flow_sub_start', 'flow_sub_end', 'flow_sub_type', 'flow_sub_case', 'flow_sub', 'flow_sub_scoped', 'flow_sub_again', 'flow_kcc_run', 'flow_kcc_agent_1', 'flow_kcc_agent_2', 'flow_kcc_agent_3', 'flow_kcc_rule_a', 'flow_kcc_rule_b', 'flow_cm_1', 'flow_cm_2', 'flow_cb', 'flow_spec_1', 'flow_spec_2', 'flow_spec_3', 'flow_belplan', 'flow_kcc_cm', 'flow_kcc_new_case', 'flow_kcc_draft', 'flow_kcc_klacht', 'flow_kcc_klacht_deadline', 'flow_kcc_tr_1', 'flow_kcc_tr_2', 'flow_kcc_tr_3', 'flow_mr_decision', 'flow_mr_role_a', 'flow_mr_role_b', 'flow_mr_role_b_gone', 'flow_mr_assign_old', 'flow_mr_assign', 'flow_mr_mandate')]
+variables = read['variable'] + [{'key': k, 'value': ''} for k in ('flow_case_type', 'flow_case', 'flow_case_2', 'flow_goal', 'flow_finding_type', 'flow_finding_case', 'flow_session_type', 'flow_session_case', 'flow_finding', 'flow_far', 'flow_near', 'flow_session', 'flow_session_waived', 'flow_template', 'flow_run', 'flow_link_type', 'flow_link_case', 'flow_link_parent', 'flow_adm_type', 'flow_adm_case', 'flow_ref_role', 'flow_ref_type', 'flow_ref_type_2', 'flow_ref_case', 'flow_ref_case_2', 'flow_formula', 'flow_tender', 'flow_supplier', 'flow_bid_1', 'flow_bid_2', 'flow_bid_3', 'flow_evaluation_1', 'flow_evaluation_2', 'flow_work_case', 'flow_incident', 'flow_life_type', 'flow_life_case', 'flow_acts_case', 'flow_hand_case', 'flow_transfer_1', 'flow_transfer_2', 'flow_cust_case', 'flow_takeover_1', 'flow_takeover_2', 'flow_cust_moved_at', 'flow_arch_case', 'flow_term_slug', 'flow_term_type', 'flow_term_def', 'flow_term_case', 'flow_term_auto', 'flow_term', 'flow_term_end', 'flow_term_far', 'flow_term_ext', 'flow_term_sup', 'flow_ms_type', 'flow_ms_1', 'flow_ms_2', 'flow_ms_other', 'flow_ms_case', 'flow_ms_rec', 'flow_tf_source', 'flow_tf_first', 'flow_tf_second', 'flow_tf_term_source', 'flow_tf_term_first', 'flow_tf_term_second', 'flow_tf_source_end', 'flow_tf_first_end', 'flow_tf_second_end', 'flow_tf_source_new', 'flow_tf_first_new', 'flow_tf_task_first', 'flow_tf_task_second', 'flow_handler', 'flow_handler_password', 'flow_handler_token', 'flow_sub_start', 'flow_sub_end', 'flow_sub_type', 'flow_sub_case', 'flow_sub', 'flow_sub_scoped', 'flow_sub_again', 'flow_kcc_run', 'flow_kcc_agent_1', 'flow_kcc_agent_2', 'flow_kcc_agent_3', 'flow_kcc_rule_a', 'flow_kcc_rule_b', 'flow_cm_1', 'flow_cm_2', 'flow_cb', 'flow_spec_1', 'flow_spec_2', 'flow_spec_3', 'flow_belplan', 'flow_kcc_cm', 'flow_kcc_new_case', 'flow_kcc_draft', 'flow_kcc_klacht', 'flow_kcc_klacht_deadline', 'flow_kcc_tr_1', 'flow_kcc_tr_2', 'flow_kcc_tr_3', 'flow_kcc_tr_4', 'flow_mr_decision', 'flow_mr_role_a', 'flow_mr_role_b', 'flow_mr_role_b_gone', 'flow_mr_assign_old', 'flow_mr_assign', 'flow_mr_mandate')]
 col = {'info': {'name': 'dossiq-api-flows',
                 'description': 'Seeded success paths on dossiq\'s own case routes: seeds a case type and two cases through the OpenRegister objects API, then adds/lists/closes a goal, checks the access purpose, relates/unrelates the cases (both sides), records/approves a finding with the letter refusals, plans/attends/minutes/waives a hearing, submits conforming and failing checklist runs, links and unlinks a declared relation role, judges admissibility and checks the refusal guards, refuses a case to a declared role\'s team and to a destination no role answers, scores admissible bids with the case\'s price-quality formula and reads the ranked evaluation matrix, raises and clears the attention flag, claims and releases a case, records/assigns/settles an incident, suspends/resumes/extends a case up to its limit, holds and releases a case, records incompleteness, drafts and promotes a case, hands a case to a team (refused, then accepted), merges a duplicate case into another, reads a case\'s chain of custody and its holder on a day, asks for a takeover that is refused and then accepted (the chain moves, the seat follows) and reads the unit\'s holdings, archives a finished case, restores it and archives it again, opens a case\'s statutory term (by itself and by hand), pauses, resumes, extends it to its ceiling and past it as a supervisor, completes it and reads its history, marks a milestone, reads the progress and the board and reverses it, offers a moved term to the cases that wait on it (one declines, one accepts), works the KCC desk (voorblad, redacted contact history, audited citizen lookups, a new case, a status answer, a complaint, warm transfers accepted and rejected), keeps the mandate registries (a decision listed, roles created/raised/deleted, assignments that end, a mandate moved between roles, the delete guard on a referenced role), with error paths and non-admin/anonymous refusals on the real objects, removes the goal, finding, hearings, checklist template, organisation role, scoring formula, supplier, bids, evaluations, incident, handovers, takeovers, term instances, term definition and milestones; the cases stay because the case schema is archival (delete refused, asserted), and each run seeds fresh ones. Generated by cov/tools/newman-flows/gen_dq.py on the sig-pipeline/state branch.',
                 'schema': 'https://schema.getpostman.com/json/collection/v2.1.0/collection.json'},
