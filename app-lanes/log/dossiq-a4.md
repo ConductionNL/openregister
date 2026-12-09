@@ -52,3 +52,4 @@
 - 2026-12-09T00:11:52Z MERGED nextcloud-vue#3396 (#3188 part 2 library half) by the coordinator. dossiq#9242 still in the queue; the type-ahead works once dossiq bumps to a -dev carrying #3396. [skip ci]
 - 2026-12-09T00:11:57Z MERGED dossiq#9242 (#3188 part 2) by the coordinator. Queue empty for dossiq-a4. #3188 stays open for part 3 (fold BAG/BRP/KvK slots). [skip ci]
 - 2026-12-09T00:19:40Z START dossiq-a4 (session session-20261209T001934-52f27b8e). START dq-ncvue-bump-9227: dossiq bump to nextcloud-vue 2.312.0-dev.86 (carries #3376 #3377 #3378 #3390 #3391), then re-post #9227 (Save draft). branch app-lane/dossiq-a4/dq-ncvue-bump [skip ci]
+- 2026-12-09T00:31:53Z PR dossiq#9244 (bump nc-vue dev.86 + re-vendored manifest schema). #9227 HOLD lifted: bump merged into its branch @3f03f5a1, re-posted. MERGE PLEASE both (#9244 first). Lease dq-ncvue-bump-9227 RELEASED. [skip ci]
