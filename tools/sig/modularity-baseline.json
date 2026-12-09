@@ -604,6 +604,7 @@
   "lib/Kernel/Contracts/Core/ObjectFilesArchiveInterface.php",
   "lib/Kernel/Contracts/Core/ObjectFolderAccessInterface.php",
   "lib/Kernel/Contracts/Core/ObjectFolderLookupInterface.php",
+  "lib/Kernel/Contracts/Core/ObjectGrantsInterface.php",
   "lib/Kernel/Contracts/Core/ObjectPresenceInterface.php",
   "lib/Kernel/Contracts/Core/ObjectPreviewCacheInterface.php",
   "lib/Kernel/Contracts/Core/ObjectQuotaInterface.php",
@@ -1529,7 +1530,7 @@
  "exposed_loc": {
   "Compliance": 4963,
   "Configuration": 896,
-  "Core": 35090,
+  "Core": 35113,
   "Files": 1311,
   "Integrations": 6923,
   "Kernel": 10620,
@@ -2119,6 +2120,6 @@
   "lib/Support/UnknownFilterKeys.php"
  ],
  "kernel_loc": 12480,
- "total_loc": 543328,
+ "total_loc": 543335,
  "violation_degree": 0.0099
 }
