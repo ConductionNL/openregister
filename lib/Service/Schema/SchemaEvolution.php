@@ -24,6 +24,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaChangelog;
 use OCA\OpenRegister\Db\SchemaRun;
 use OCA\OpenRegister\Kernel\Contracts\Core\SchemaEvolutionInterface;
+use OCA\OpenRegister\Service\SchemaApplicationMigratorInterface;
 
 /**
  * A thin facade over the schema versioning and migration services: each method calls
@@ -36,12 +37,14 @@ final class SchemaEvolution implements SchemaEvolutionInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param SchemaVersioningService         $versioning Classifies, versions and records changes.
-	 * @param SchemaMigrationServiceInterface $migration  Migrates and rolls back objects.
+	 * @param SchemaVersioningService            $versioning   Classifies, versions and records changes.
+	 * @param SchemaMigrationServiceInterface    $migration    Migrates and rolls back objects.
+	 * @param SchemaApplicationMigratorInterface $applications Moves schemas and registers to another application id.
 	 */
 	public function __construct(
 		private readonly SchemaVersioningService $versioning,
 		private readonly SchemaMigrationServiceInterface $migration,
+		private readonly SchemaApplicationMigratorInterface $applications,
 	) {
 	}//end __construct()
 
@@ -128,4 +131,46 @@ final class SchemaEvolution implements SchemaEvolutionInterface {
 	public function rollback(int $runId, ?string $startedBy=null): SchemaRun {
 		return $this->migration->rollback(runId: $runId, startedBy: $startedBy);
 	}//end rollback()
+
+	/**
+	 * How many rows of a schema or register table an application owns.
+	 *
+	 * @param string $table       The table to count in (`openregister_schemas` or `openregister_registers`).
+	 * @param string $application The owning application id.
+	 *
+	 * @return int
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function countOwnedBy(string $table, string $application): int {
+		return $this->applications->countFor(table: $table, application: $application);
+	}//end countOwnedBy()
+
+	/**
+	 * The schema slugs that would collide when an application's schemas move to another application id.
+	 *
+	 * @param string $from The current application id.
+	 * @param string $to   The new application id.
+	 *
+	 * @return string[]
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function collidingSlugsOnRename(string $from, string $to): array {
+		return $this->applications->collidingSlugs(from: $from, to: $to);
+	}//end collidingSlugsOnRename()
+
+	/**
+	 * Move every schema and register of one application id to another, refused on a slug collision.
+	 *
+	 * @param string $from The current application id.
+	 * @param string $to   The new application id.
+	 *
+	 * @return array{ok: bool, reason: string, collisions: string[], schemas: int, registers: int}
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function moveApplication(string $from, string $to): array {
+		return $this->applications->migrate(from: $from, to: $to);
+	}//end moveApplication()
 }//end class
