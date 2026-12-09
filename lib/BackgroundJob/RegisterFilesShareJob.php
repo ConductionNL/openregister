@@ -19,7 +19,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\BackgroundJob;
 
-use OCA\OpenRegister\Db\RegisterMapper;
+use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Service\File\RegisterFilesShare;
 use OCA\OpenRegister\Service\File\RegisterFilesSharePolicy;
 use OCP\AppFramework\Utility\ITimeFactory;
@@ -41,14 +41,14 @@ class RegisterFilesShareJob extends TimedJob {
 	/**
 	 * Constructor.
 	 *
-	 * @param ITimeFactory       $time      The clock.
-	 * @param RegisterMapper     $registers The register mapper.
-	 * @param RegisterFilesShare $share     Reconciles one register's share.
-	 * @param LoggerInterface    $logger    Logs a register that could not be reconciled.
+	 * @param ITimeFactory            $time      The clock.
+	 * @param RegisterMapperInterface $registers The register mapper.
+	 * @param RegisterFilesShare      $share     Reconciles one register's share.
+	 * @param LoggerInterface         $logger    Logs a register that could not be reconciled.
 	 */
 	public function __construct(
 		ITimeFactory $time,
-		private readonly RegisterMapper $registers,
+		private readonly RegisterMapperInterface $registers,
 		private readonly RegisterFilesShare $share,
 		private readonly LoggerInterface $logger,
 	) {

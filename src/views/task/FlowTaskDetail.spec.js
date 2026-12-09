@@ -236,6 +236,24 @@ describe('FlowTaskDetail verbs', () => {
 		expect(wrapper.findAll('[data-testid="task-complete"]').map((b) => b.text())).toEqual(['Complete'])
 	})
 
+	it('follows the server on a task assigned to a group the viewer is in', async () => {
+		getCurrentUser.mockReturnValue({ uid: 'jamal' })
+		const member = await pageWith({ uuid: 'g', assignee: 'group:vergunningen', can: ['complete', 'delegate'] })
+		expect(member.findAll('[data-testid="task-complete"]').map((b) => b.text())).toEqual(['Complete'])
+		expect(member.find('[data-testid="task-claim"]').exists()).toBe(false)
+
+		const outsider = await pageWith({ uuid: 'g', assignee: 'group:vergunningen', can: [] })
+		expect(outsider.find('.taskActions').exists()).toBe(false)
+
+		const pooled = await pageWith({ uuid: 'p', assignee: 'alice', can: ['claim'] })
+		expect(pooled.find('[data-testid="task-claim"]').exists()).toBe(true)
+		expect(pooled.find('[data-testid="task-complete"]').exists()).toBe(false)
+
+		const done = await pageWith({ uuid: 'd', assignee: 'group:vergunningen', can: ['complete'], isTerminal: true })
+		expect(done.find('.taskActions').exists()).toBe(false)
+		getCurrentUser.mockReturnValue({ uid: 'alice' })
+	})
+
 	it('offers nothing to a watcher or on a terminal task', async () => {
 		getCurrentUser.mockReturnValue(null)
 		const watcher = await pageWith(TASK)

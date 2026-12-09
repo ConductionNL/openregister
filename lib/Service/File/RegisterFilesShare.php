@@ -20,7 +20,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\File;
 
 use OCA\OpenRegister\Db\Register;
-use OCA\OpenRegister\Db\SchemaMapper;
+use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCP\Constants;
 use OCP\Files\Folder;
@@ -72,7 +72,7 @@ final class RegisterFilesShare {
 	 * Constructor.
 	 *
 	 * @param FolderManagementHandler $folders      Finds the register folder in the openregister home.
-	 * @param SchemaMapper            $schemas      Loads the register's schemas.
+	 * @param SchemaMapperInterface   $schemas      Loads the register's schemas.
 	 * @param IAppConfig              $appConfig    Holds the multitenancy setting.
 	 * @param IShareManager           $shareManager Nextcloud's share manager.
 	 * @param IGroupManager           $groupManager Checks the group exists.
@@ -80,7 +80,7 @@ final class RegisterFilesShare {
 	 */
 	public function __construct(
 		private readonly FolderManagementHandler $folders,
-		private readonly SchemaMapper $schemas,
+		private readonly SchemaMapperInterface $schemas,
 		private readonly IAppConfig $appConfig,
 		private readonly IShareManager $shareManager,
 		private readonly IGroupManager $groupManager,

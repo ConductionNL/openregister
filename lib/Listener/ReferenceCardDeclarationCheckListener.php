@@ -78,7 +78,7 @@ final class ReferenceCardDeclarationCheckListener implements IEventListener {
 		$annotation->faults()->refuseWith(
 			messages: ReferenceCardDeclaration::faults(
 				block: $annotation->value(),
-				properties: ($schema->getProperties() ?? [])
+				properties: $schema->getProperties()
 			)
 		);
 	}//end checkReferenceCard()

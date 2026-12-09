@@ -1149,7 +1149,7 @@ class ImportHandler {
 	private function withUnionedSchemaIds(Register $register, array $data): array {
 		if (isset($data['schemas']) === true && is_array($data['schemas']) === true) {
 			$existingSchemaIds = $register->getSchemas();
-			if (is_array($existingSchemaIds) === true && $existingSchemaIds !== []) {
+			if ($existingSchemaIds !== []) {
 				$data['schemas'] = $this->unionSchemaIds(
 					currentIds: $existingSchemaIds,
 					incomingIds: $data['schemas']
@@ -1259,9 +1259,6 @@ class ImportHandler {
 		}
 
 		$currentIds = $register->getSchemas();
-		if (is_array($currentIds) === false) {
-			$currentIds = [];
-		}
 
 		$merged = $this->unionSchemaIds(currentIds: $currentIds, incomingIds: $importedSchemaIds);
 
@@ -5309,7 +5306,7 @@ class ImportHandler {
 		$newSlugToId = $this->importedSchemaIdsBySlug(schemas: $details['schemas']);
 
 		$kept = [];
-		foreach ($register->getSchemas() ?? [] as $currentId) {
+		foreach ($register->getSchemas() as $currentId) {
 			$currentId = (int)$currentId;
 			$shadowed = $this->shadowedListing(schemaId: $currentId, newSlugToId: $newSlugToId);
 			if ($shadowed === null) {
@@ -5750,9 +5747,6 @@ class ImportHandler {
 	 */
 	private function withoutSeedMetadataKeys(array $objectData, Schema $schema): array {
 		$declared = $schema->getProperties();
-		if (is_array($declared) === false) {
-			$declared = [];
-		}
 
 		foreach (['uuid', 'slug'] as $metaKey) {
 			if (array_key_exists($metaKey, $declared) === false) {

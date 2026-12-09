@@ -218,7 +218,7 @@ class DestructionListRepository implements DestructionListRepositoryInterface {
 
 			// The list's own uuid, not the certificate's copy: the job builds the
 			// certificate from list data that does not always carry it.
-			$results[] = array_merge(($certificate->getObject() ?? []), ['uuid' => $certificate->getUuid(), 'destructionListUuid' => $list->getUuid()]);
+			$results[] = array_merge($certificate->getObject(), ['uuid' => $certificate->getUuid(), 'destructionListUuid' => $list->getUuid()]);
 		}
 
 		return ['results' => $this->newestFirst(certificates: $results), 'missing' => $missing];
@@ -248,7 +248,7 @@ class DestructionListRepository implements DestructionListRepositoryInterface {
 	 * @return ObjectEntity|null The certificate.
 	 */
 	private function certificateOf(ObjectEntity $list): ?ObjectEntity {
-		$certUuid = (($list->getObject() ?? [])['certificateUuid'] ?? null);
+		$certUuid = ($list->getObject()['certificateUuid'] ?? null);
 		if (is_string($certUuid) === false || $certUuid === '') {
 			return null;
 		}
