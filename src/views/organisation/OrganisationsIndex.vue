@@ -1,5 +1,5 @@
 <script setup>
-import { translate as t } from '@nextcloud/l10n'
+import { translatePlural as n, translate as t } from '@nextcloud/l10n'
 import { navigationStore, organisationStore } from '../../store/store.js'
 </script>
 
@@ -143,18 +143,10 @@ import { navigationStore, organisationStore } from '../../store/store.js'
 							t('openregister', 'Active')
 						}}</span>
 					</div>
-					<IndexRowDescription :text="row.description" />
+					<span class="memberCount" data-testid="organisation-member-count">
+						{{ n('openregister', '{count} member', '{count} members', row.users?.length || 0, { count: row.users?.length || 0 }) }}
+					</span>
 				</div>
-			</template>
-
-			<!-- Custom column: member count -->
-			<template #column-users="{ row }">
-				{{ row.users?.length || 0 }}
-			</template>
-
-			<!-- Custom column: owner -->
-			<template #column-owner="{ row }">
-				{{ row.owner || 'System' }}
 			</template>
 
 			<!-- Custom column: active/inactive status -->
@@ -172,16 +164,6 @@ import { navigationStore, organisationStore } from '../../store/store.js'
 					data-testid="organisation-quota-percent">
 					{{ quotaLabel(row) }}
 				</span>
-			</template>
-
-			<!-- Custom column: created date -->
-			<template #column-created="{ row }">
-				{{ row.created ? formatDate(row.created) : '-' }}
-			</template>
-
-			<!-- Custom column: updated date -->
-			<template #column-updated="{ row }">
-				{{ row.updated ? formatDate(row.updated) : '-' }}
 			</template>
 
 			<!-- Custom row actions for table view -->
@@ -269,7 +251,6 @@ import SwapHorizontal from 'vue-material-design-icons/SwapHorizontal.vue'
 import ActionMenu from '../../components/shared/ActionMenu.vue'
 import OrganisationLifecycleDialog from '../../dialogs/organisation/OrganisationLifecycleDialog.vue'
 import SwitchOrganisationModal from '../../modals/organisation/SwitchOrganisationModal.vue'
-import IndexRowDescription from '../IndexRowDescription.vue'
 import { loadActiveOrganisation, reloadAppData } from '../../services/AppInitializationService.js'
 import { deleteAction, editAction, viewAction } from '../../services/menuActions.js'
 import { lifecycleActionsFor } from '../../services/organisationLifecycle.js'
@@ -280,10 +261,7 @@ import {
 	quotaPercent,
 	usageLines,
 } from '../../services/organisationUsage.js'
-import {
-	BUILTIN_ACTIONS_OFF,
-	timestampColumns,
-} from '../indexPageOptions.js'
+import { BUILTIN_ACTIONS_OFF } from '../indexPageOptions.js'
 
 /**
  * The message for a switch of the active organisation that failed.
@@ -326,7 +304,6 @@ function leaveFailure(error) {
 export default {
 	name: 'OrganisationsIndex',
 	components: {
-		IndexRowDescription,
 		ActionMenu,
 		NcActionButton,
 		NcAppContent,
@@ -373,11 +350,8 @@ export default {
 		tableColumns() {
 			return [
 				{ key: 'name', label: t('openregister', 'Name'), sortable: true },
-				{ key: 'users', label: t('openregister', 'Members') },
-				{ key: 'owner', label: t('openregister', 'Owner') },
 				{ key: 'status', label: t('openregister', 'Status') },
 				{ key: 'quota', label: t('openregister', 'Quota') },
-				...timestampColumns(),
 			]
 		},
 
@@ -1180,6 +1154,11 @@ export default {
 	align-items: flex-start;
 	justify-content: space-between;
 	gap: 12px;
+}
+
+.memberCount {
+	color: var(--color-text-maxcontrast);
+	font-size: 14px;
 }
 
 .usagePanelActions {
