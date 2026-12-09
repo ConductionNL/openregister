@@ -523,14 +523,27 @@ class QualityStatisticsService implements QualityStatisticsServiceInterface {
 	}//end thresholds()
 
 	/**
-	 * Read the materialised score off an object's payload.
+	 * Read the materialised score off an object.
+	 *
+	 * The on-save listener always writes the assessment to `@self.quality`, and
+	 * to a body property only where the schema still declares one. A schema
+	 * scored without a `qualityScore` property therefore carries its score in
+	 * the envelope alone; reading the body only made every such object count
+	 * as unscored, and the data quality page stayed empty.
 	 *
 	 * @param ObjectEntity $object Object entity.
-	 * @param string $field Payload field the score lives at.
+	 * @param string $field Payload field the score lives at when the schema declares it.
 	 *
 	 * @return float|null The score, or null when absent / non-numeric.
+	 *
+	 * @spec openspec/specs/data-quality-scoring/spec.md#requirement-declarative-per-object-data-quality-scoring
 	 */
 	private function scoreOf(ObjectEntity $object, string $field): ?float {
+		$assessment = ($object->getQuality() ?? []);
+		if (is_numeric($assessment['score'] ?? null) === true) {
+			return (float)$assessment['score'];
+		}
+
 		$data = ($object->getObject() ?? []);
 		$value = ($data[$field] ?? null);
 		// Ints, floats and numeric strings: exactly what is_numeric() accepts.
