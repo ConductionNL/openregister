@@ -1127,3 +1127,21 @@ cannot hold it. A declared provider cannot carry this kind (#2720).
 
 - **WHEN** an allowed app asks `resolveInjectable()` for a client-credentials credential
 - **THEN** it receives null and no token request is made
+
+### Requirement: A browser broker call is bound to the app whose page was booted
+
+The session broker endpoint (`POST /api/credentials/{id}/session-request`) SHALL check a per-app session nonce (#2718). On every logged-in full-page render OpenRegister SHALL provide the initial state `openregister/broker-session` = `{appId, nonce}`, where `appId` is the app that renders the page and `nonce` is an HMAC over that app id, the session user and the session id, keyed with the instance secret. Nothing is stored. A call SHALL carry the nonce in the `X-OpenRegister-Broker-Nonce` header or the `appNonce` body field. A call whose nonce was not minted for the `appId` it names SHALL be refused with 403. A call without a nonce SHALL be refused only while the app setting `broker_session_nonce_required` is on; it is off until the shared frontend sends the nonce in every consuming app.
+
+#### Scenario: a nonce minted for another app is refused
+
+- **GIVEN** a user on dossiq's page, which received the nonce for `dossiq`
+- **WHEN** a session broker call names `appId: hermiq` and carries that nonce
+- **THEN** the call is refused with 403 and no upstream request is made
+- @e2e exclude {needs two apps' pages in one session; covered by CredentialControllerTest::testSessionBrokerNonceBindsTheBootedApp}
+
+#### Scenario: a call without a nonce while it is required
+
+- **GIVEN** `broker_session_nonce_required` is on
+- **WHEN** a session broker call carries no nonce
+- **THEN** the call is refused with 403
+- @e2e exclude {app setting without a screen; covered by CredentialControllerTest}
