@@ -1624,7 +1624,7 @@ OC.L10N.register(
     "Extension Template" : "Model da prolungaziun",
     "Extensions" : "Extensiuns",
     "External" : "Extern",
-    "External images and content are blocked to protect your privacy." : "Maletgs e cuntegns externs èn bloccads per proteger tia sfera privata.",
+    "External images and content are blocked to protect your privacy." : "Maletgs e cuntegns externs èn bloccads per proteger Vossa sfera privata.",
     "External register" : "Register extern",
     "Extra query parameters" : "Parameters da dumonda supplementars",
     "Extract in batches on a schedule" : "Extrair en pachets tenor in plan",
