@@ -16,3 +16,4 @@ limit, null when the count fails.
 - **GIVEN** Waterland with `objectQuota: 5000`, `objectQuotaSchema: "case"` and `userQuota: 50`
 - **WHEN** its usage is measured
 - **THEN** `quota.objects` is 5000, `quota.users` is 50 and `usage.objects` counts its live case objects
+- @e2e exclude the object limit and its schema are set over the API only (the edit dialog offers no object quota field) and usage is not rendered; PHPUnit OrganisationTest::testJsonSerializeQuotaCarriesUsersAndObjects and OrganisationUsageServiceTest::testObjectsCountTheObjectsOfTheQuotaSchema
