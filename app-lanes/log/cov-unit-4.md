@@ -58,3 +58,4 @@
 - 2026-12-09T01:50:00Z RUN START cov-unit-4 phpunit pipelinq (same lane holder, lease renewed): continue the tail from PartyOrganisationTreeService down at development 11846b6 [skip ci]
 - 2026-12-09T01:53:04Z MEASURED pipelinq development 11846b6 (pcov phpunit-unit.xml, pcov.directory=lib): 98.55% (68601/69607), 10905 tests, 1 failure (fixed by unmerged #4934). START wave b1-b4 on 1006 lines over 341 files, branches app-lane/cov-unit-4/phpunit-pipelinq-b1..b4 [skip ci]
 - 2026-12-09T02:02:18Z MERGED pipelinq#4937 (b3: ~66/250 batch lines, 12 classes; verified locally 10937 tests, only the pre-existing #4934 failure) [skip ci]
+- 2026-12-09T02:05:07Z MERGED pipelinq#4938 (b4: ~96/249 batch lines, 12 classes to 100%; verified after merging development: 10969 tests, only the #4934 failure) [skip ci]
