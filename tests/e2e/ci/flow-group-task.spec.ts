@@ -17,6 +17,12 @@ import type { APIRequestContext, Browser, Page } from '@playwright/test'
  * @e2e flow-typed-principals::a-group-as-the-direct-assignee-lets-its-members-read-and-complete-the-task
  * @e2e flow-typed-principals::an-empty-resolution-fails-the-step-instead-of-parking-the-run
  * @e2e flow-typed-principals::a-group-that-exists-but-is-empty-is-also-nobody
+ * @e2e flow-tasks::a-resolved-performer-may-answer
+ * @e2e flow-tasks::a-caller-outside-every-resolution-may-not-answer
+ * @e2e flow-tasks::the-recorded-resolution-does-not-authorise-a-former-member
+ *
+ * And a member who LEFT the group after the task was raised can no longer
+ * open or answer it, while the task still records that they were asked.
  *
  * HERMETIC BY CONSTRUCTION. It creates its own users, groups and flows over
  * the OCS and OpenRegister APIs and removes them.
@@ -39,6 +45,7 @@ const APP = '/index.php/apps/openregister'
 const PASS = `Vergunning-${RUN}-e2e!`
 
 const GROUP = `vergunningen${RUN}`
+const JURISTS = `juristen${RUN}`
 const EMPTY = `leeg${RUN}`
 const RITA = `rita${RUN}`
 const JAMAL = `jamal${RUN}`
@@ -138,7 +145,7 @@ test.describe('a task for a group', () => {
 			const made = await admin.post('/ocs/v2.php/cloud/users?format=json', { data: { userid: user, password: PASS } })
 			expect(made.ok(), await made.text()).toBeTruthy()
 		}
-		for (const group of [GROUP, EMPTY]) {
+		for (const group of [GROUP, EMPTY, JURISTS]) {
 			const made = await admin.post('/ocs/v2.php/cloud/groups?format=json', { data: { groupid: group } })
 			expect(made.ok(), await made.text()).toBeTruthy()
 		}
@@ -167,7 +174,7 @@ test.describe('a task for a group', () => {
 		for (const user of [RITA, JAMAL, BRAM]) {
 			await admin.delete(`/ocs/v2.php/cloud/users/${user}?format=json`).catch(() => undefined)
 		}
-		for (const group of [GROUP, EMPTY]) {
+		for (const group of [GROUP, EMPTY, JURISTS]) {
 			await admin.delete(`/ocs/v2.php/cloud/groups/${group}?format=json`).catch(() => undefined)
 		}
 		await admin.dispose()
@@ -228,5 +235,30 @@ test.describe('a task for a group', () => {
 		const failure = page.getByTestId('run-detail-failure')
 		await expect(failure).toContainText(`Exists, but resolved to no users: group:${EMPTY}`)
 		await expect(failure).not.toContainText('No such principal')
+	})
+
+	test('a member who left the group after the task was raised can no longer answer it', async ({ browser }) => {
+		const joined = await admin.post(`/ocs/v2.php/cloud/users/${RITA}/groups?format=json`, { data: { groupid: JURISTS } })
+		expect(joined.ok(), await joined.text()).toBeTruthy()
+		const started = await run(await groupTaskFlow(`Juristen ${RUN}`, JURISTS))
+		expect(started.status).toBe('suspended')
+		const [task] = (await (await admin.get(`${API}/flow-tasks?runUuid=${started.uuid}`)).json()).results
+		const raised = await (await admin.get(`${API}/flow-tasks/${task.uuid}`)).json()
+		expect(raised.metadata.performersAtCreation.users).toContain(RITA)
+
+		// rita leaves the group.
+		const left = await admin.delete(`/ocs/v2.php/cloud/users/${RITA}/groups?format=json`, { data: { groupid: JURISTS } })
+		expect(left.ok(), await left.text()).toBeTruthy()
+
+		const page = await signedIn(browser, RITA)
+		await page.goto(`${APP}/flow-tasks/${task.uuid}`, { waitUntil: 'domcontentloaded' })
+		await expect(page.getByText('No such task')).toBeVisible({ timeout: 30_000 })
+		await expect(page.getByTestId('task-complete')).toHaveCount(0)
+		await page.context().close()
+
+		// Nothing was answered, and the task still shows who was asked.
+		const after = await (await admin.get(`${API}/flow-tasks/${task.uuid}`)).json()
+		expect(after.state).not.toBe('completed')
+		expect(after.metadata.performersAtCreation.users).toContain(RITA)
 	})
 })
