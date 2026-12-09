@@ -62,6 +62,7 @@ final class AnnotationVocabularyUsageTest extends TestCase {
 		'x-openregister-generated'          => 'property: generated identifier',
 		'x-openregister-help'               => 'property: administered help text',
 		'x-openregister-identifier'         => 'property: bsn|kvk|phone identifier match',
+		'x-openregister-personal'           => 'property: personal data an export may leave out (dossiq#5323)',
 		'x-openregister-property-source'    => 'property: where its values come from',
 		'x-openregister-reference-filter'   => 'property: reference picker filter',
 		'x-openregister-relation'           => 'property: named relation',
