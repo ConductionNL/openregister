@@ -110,11 +110,13 @@ import {
 							class="token-warnings">
 							<div v-if="!hasGithubToken" class="token-warning-item">
 								<Github :size="16" />
-								<span>{{ t('openregister', 'GitHub token not configured, search disabled') }}</span>
+								<span v-if="githubTokenRefusal">{{ t('openregister', 'GitHub token test failed: {message}', { message: githubTokenRefusal }) }}</span>
+								<span v-else>{{ t('openregister', 'GitHub token not configured, search disabled') }}</span>
 							</div>
 							<div v-if="!hasGitlabToken" class="token-warning-item">
 								<Gitlab :size="16" />
-								<span>{{ t('openregister', 'GitLab token not configured, search disabled') }}</span>
+								<span v-if="gitlabTokenRefusal">{{ t('openregister', 'GitLab token test failed: {message}', { message: gitlabTokenRefusal }) }}</span>
+								<span v-else>{{ t('openregister', 'GitLab token not configured, search disabled') }}</span>
 							</div>
 						</div>
 
@@ -568,13 +570,48 @@ export default {
 				// The backend returns masked tokens, so we just check if they exist
 				this.hasGithubToken = isSetToken(response.data.github_token)
 				this.hasGitlabToken = isSetToken(response.data.gitlab_token)
-
-				// Debug logging removed for production
 			} catch {
-				// Debug logging removed for production
 				// Assume no tokens if check fails
 				this.hasGithubToken = false
 				this.hasGitlabToken = false
+				return
+			}
+
+			// A saved token can be expired or revoked: ask the forge before offering search
+			await Promise.all([
+				this.hasGithubToken ? this.verifySavedToken('github') : null,
+				this.hasGitlabToken ? this.verifySavedToken('gitlab') : null,
+			])
+		},
+
+		/**
+		 * Test the saved token of one forge; a refused token disables that forge's search.
+		 * Only a refusal (HTTP 400) counts: a test the user may not run or that
+		 * cannot be reached leaves the token as configured.
+		 *
+		 * @param {string} service 'github' or 'gitlab'
+		 * @spec exclude On-mount probe of the saved forge token to toggle UI warnings; modal init plumbing.
+		 */
+		async verifySavedToken(service) {
+			const has = service === 'github' ? 'hasGithubToken' : 'hasGitlabToken'
+			const refusal = service + 'TokenRefusal'
+			let answer
+			try {
+				const response = await axios.post(
+					generateUrl('/apps/openregister/api/v1/settings/api-tokens/test/' + service),
+					{},
+				)
+				answer = response.data
+			} catch (error) {
+				if (error?.response?.status !== 400) {
+					return
+				}
+				answer = error.response.data
+			}
+
+			if (answer?.success === false) {
+				this[has] = false
+				this[refusal] = refusalReason(answer.message)
 			}
 		},
 
@@ -976,6 +1013,18 @@ export default {
  */
 function isSetToken(token) {
 	return !!(token && token.length > 0)
+}
+
+/**
+ * The forge's reason for refusing a token, without the server's own
+ * 'GitHub token test failed: ' prefix (the template adds a translated one).
+ *
+ * @param {string|undefined} message The server message
+ * @return {string} The reason, never empty
+ */
+function refusalReason(message) {
+	const reason = String(message || '').replace(/^Git(Hub|Lab) token test failed:\s*/, '').trim()
+	return reason || '?'
 }
 
 /**

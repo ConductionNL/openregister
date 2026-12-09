@@ -181,7 +181,7 @@ class VectorSearchFacadeTest extends TestCase {
 
 	public function testHybridFiltersTheKeywordArmBeforeFusionAndReportsTheFusedScore(): void {
 		$this->chunks->expects($this->once())->method('searchByKeyword')
-			->with($this->callback(static fn (KeywordChunkSearch $s): bool => $s->limit === 30))
+			->with($this->callback(static fn (KeywordChunkSearch $s): bool => $s->limit === 60))
 			->willReturn(
 				[
 					['entity_type' => 'file', 'entity_id' => '20', 'score' => 3.0],

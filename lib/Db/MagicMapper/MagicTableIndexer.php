@@ -269,7 +269,7 @@ final class MagicTableIndexer {
 	 */
 	public static function compositeIndexColumns(Schema $schema): array {
 		$declared   = (($schema->getConfiguration() ?? [])[Schema::INDEXES_ANNOTATION] ?? []);
-		$properties = ($schema->getProperties() ?? []);
+		$properties = $schema->getProperties();
 		if (is_array($declared) === false) {
 			return [];
 		}
