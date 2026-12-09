@@ -24,8 +24,8 @@ use PHPUnit\Framework\TestCase;
  *
  * - A strict comparison (`===`, a missing field is null) changes what five
  *   rules select: they are named here, so none changes silently.
- * - A type-aware comparison (a field declared `string`, or undeclared, reads
- *   a missing or null value as the empty string) changes nothing.
+ * - A type-aware comparison (the declared type, else the filter value's type;
+ *   a string field reads a missing or null value as '') changes nothing.
  * - Two learniq rules use the scheduled map shape; the created path evaluates
  *   it with the scheduled evaluator (before #12241 task 2.3 they matched nothing).
  *
@@ -175,6 +175,13 @@ final class CreatedFilterCensusReplayTest extends TestCase {
 			return false;
 		}
 
+		// An undeclared field takes its type from the filter value.
+		$type ??= match (true) {
+			is_bool($filter['value'] ?? null) === true    => 'boolean',
+			is_int($filter['value'] ?? null) === true,
+			is_float($filter['value'] ?? null) === true   => 'number',
+			default                                        => 'string',
+		};
 		$read = static function (mixed $value) use ($type): mixed {
 			return match ($type) {
 				'integer', 'number' => is_numeric($value) === true ? (float)$value : null,
