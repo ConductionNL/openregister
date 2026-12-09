@@ -642,6 +642,7 @@
   "lib/Kernel/Contracts/Core/SchemaAccessChangeLogInterface.php",
   "lib/Kernel/Contracts/Core/SchemaChangeReportingControllerInterface.php",
   "lib/Kernel/Contracts/Core/SchemaFormDependentsInterface.php",
+  "lib/Kernel/Contracts/Core/SchemaLookupInterface.php",
   "lib/Kernel/Contracts/Core/SchemaRenameWarningsInterface.php",
   "lib/Kernel/Contracts/Core/SearchTrailRecorderInterface.php",
   "lib/Kernel/Contracts/Core/ServiceUnavailableExceptionInterface.php",
@@ -651,6 +652,7 @@
   "lib/Kernel/Contracts/Core/StoredFileReaderInterface.php",
   "lib/Kernel/Contracts/Core/StoredFileWriterInterface.php",
   "lib/Kernel/Contracts/Core/StoredViewQueriesInterface.php",
+  "lib/Kernel/Contracts/Core/TenancyInterface.php",
   "lib/Kernel/Contracts/Core/TransferredRecordStatesInterface.php",
   "lib/Kernel/Contracts/Core/TranslationRowStatusInterface.php",
   "lib/Kernel/Contracts/Core/TwigFunctionsInstallerInterface.php",
@@ -1532,9 +1534,9 @@
  "exposed_loc": {
   "Compliance": 4997,
   "Configuration": 896,
-  "Core": 35293,
+  "Core": 35324,
   "Files": 1312,
-  "Integrations": 7053,
+  "Integrations": 7079,
   "Kernel": 10718,
   "Notifications": 1839,
   "Platform": 0,
@@ -2127,6 +2129,6 @@
   "lib/Support/UnknownFilterKeys.php"
  ],
  "kernel_loc": 12578,
- "total_loc": 546984,
+ "total_loc": 547183,
  "violation_degree": 0.0099
 }
