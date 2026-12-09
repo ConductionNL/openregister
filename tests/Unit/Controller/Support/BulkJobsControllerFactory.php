@@ -48,7 +48,7 @@ final class BulkJobsControllerFactory {
 					reversal: $reversal,
 					registry: $registry,
 				),
-				platform: new \OCA\OpenRegister\Controller\Support\SessionPrincipal(
+				platform: new \OCA\OpenRegister\Controller\Support\BulkJobsPlatform(
 					userSession: $userSession,
 					groupManager: $groupManager,
 				),
