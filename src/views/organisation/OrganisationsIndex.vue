@@ -1085,13 +1085,26 @@ export default {
 	margin: 12px 0 0;
 }
 
+.usagePanelLine {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+}
+
+.usagePanelLine dt,
+.usagePanelLine dd {
+	margin: 0;
+	padding: 0;
+	text-align: start;
+}
+
 .usagePanelLine dt {
 	color: var(--color-text-maxcontrast);
 	font-size: 12px;
 }
 
 .usagePanelLine dd {
-	margin: 2px 0 0;
+	margin-top: 2px;
 	font-weight: 600;
 	font-variant-numeric: tabular-nums;
 }
