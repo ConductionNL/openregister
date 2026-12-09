@@ -614,10 +614,12 @@
   "lib/Kernel/Contracts/Core/ObjectQuotaRefusal.php",
   "lib/Kernel/Contracts/Core/ObjectReaderInterface.php",
   "lib/Kernel/Contracts/Core/ObjectRenderingInterface.php",
+  "lib/Kernel/Contracts/Core/ObjectTablesInterface.php",
   "lib/Kernel/Contracts/Core/ObjectTimelineLinksInterface.php",
   "lib/Kernel/Contracts/Core/ObjectTrailReaderInterface.php",
   "lib/Kernel/Contracts/Core/ObjectUnreadMarkerInterface.php",
   "lib/Kernel/Contracts/Core/ObjectWatchMarkersInterface.php",
+  "lib/Kernel/Contracts/Core/ObjectWriterInterface.php",
   "lib/Kernel/Contracts/Core/PartyParentInterface.php",
   "lib/Kernel/Contracts/Core/PlacedAuditEntry.php",
   "lib/Kernel/Contracts/Core/PreviewDimensionsInterface.php",
@@ -648,6 +650,7 @@
   "lib/Kernel/Contracts/Core/SchemaAccessChangeLogInterface.php",
   "lib/Kernel/Contracts/Core/SchemaChangeReportingControllerInterface.php",
   "lib/Kernel/Contracts/Core/SchemaFormDependentsInterface.php",
+  "lib/Kernel/Contracts/Core/SchemaLookupInterface.php",
   "lib/Kernel/Contracts/Core/SchemaRenameWarningsInterface.php",
   "lib/Kernel/Contracts/Core/SearchTrailRecorderInterface.php",
   "lib/Kernel/Contracts/Core/ServiceUnavailableExceptionInterface.php",
@@ -657,6 +660,7 @@
   "lib/Kernel/Contracts/Core/StoredFileReaderInterface.php",
   "lib/Kernel/Contracts/Core/StoredFileWriterInterface.php",
   "lib/Kernel/Contracts/Core/StoredViewQueriesInterface.php",
+  "lib/Kernel/Contracts/Core/TenancyInterface.php",
   "lib/Kernel/Contracts/Core/TransferredRecordStatesInterface.php",
   "lib/Kernel/Contracts/Core/TranslationRowStatusInterface.php",
   "lib/Kernel/Contracts/Core/TwigFunctionsInstallerInterface.php",
@@ -1535,8 +1539,8 @@
  ],
  "exposed_loc": {
   "Compliance": 4999,
-  "Configuration": 896,
-  "Core": 32598,
+  "Configuration": 897,
+  "Core": 32675,
   "Files": 1312,
   "Integrations": 7079,
   "Kernel": 10718,
@@ -2131,6 +2135,6 @@
   "lib/Support/UnknownFilterKeys.php"
  ],
  "kernel_loc": 12578,
- "total_loc": 547204,
+ "total_loc": 547211,
  "violation_degree": 0.0099
 }
