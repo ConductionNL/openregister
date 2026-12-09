@@ -12,6 +12,7 @@ use OCA\OpenRegister\Service\File\FileUpload;
 use OCA\OpenRegister\Service\File\FileTarget;
 use OCA\OpenRegister\Service\File\FileBatchRequest;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Exception\FileActionRefusedException;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Exception\ObjectFileAccessDeniedException;
 use OCA\OpenRegister\Exception\ObjectStateWriteException;
@@ -40,6 +41,7 @@ use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\Files\NotFoundException;
 use OCP\Files\SimpleFS\ISimpleFile;
+use OCP\Lock\LockedException as NcLockedException;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserManager;
@@ -167,14 +169,17 @@ class FilesControllerActionsGoldenTest extends TestCase {
 		'legacy frozen' => ['legacy' => true, 'frozen' => true],
 		'no l10n guard' => ['noRestrictions' => true],
 		'work: plain failure' => ['workFails' => 'it broke'],
-		'work: already exists' => ['workFails' => 'file already exists'],
-		'work: invalid characters' => ['workFails' => 'name has invalid characters'],
-		'work: required' => ['workFails' => 'name is required'],
-		'work: locked' => ['workFails' => 'file is locked'],
-		'work: required and locked' => ['workFails' => 'unlock required, file is locked'],
-		'work: not found' => ['workFails' => 'version not found'],
-		'work: lock owner' => ['workFails' => 'Only the lock owner may do this'],
-		'work: administrators' => ['workFails' => 'Only administrators may do this'],
+		'work: already exists' => ['workFails' => 'file already exists', 'failure' => FileActionRefusedException::class, 'status' => 409],
+		'work: invalid characters' => ['workFails' => 'name has invalid characters', 'failure' => FileActionRefusedException::class, 'status' => 400],
+		'work: required' => ['workFails' => 'name is required', 'failure' => FileActionRefusedException::class, 'status' => 400],
+		'work: locked' => ['workFails' => 'file is locked', 'failure' => FileActionRefusedException::class, 'status' => 423],
+		'work: required and locked' => ['workFails' => 'unlock required, file is locked', 'failure' => FileActionRefusedException::class, 'status' => 423],
+		'work: not found' => ['workFails' => 'version not found', 'failure' => FileActionRefusedException::class, 'status' => 404],
+		'work: lock owner' => ['workFails' => 'Only the lock owner may do this', 'failure' => FileActionRefusedException::class, 'status' => 403],
+		'work: administrators' => ['workFails' => 'Only administrators may do this', 'failure' => FileActionRefusedException::class, 'status' => 403],
+		// #14260: the status follows the type, never the wording.
+		'work: worded like a lock' => ['workFails' => 'file is locked, already exists, Only the lock owner, version not found'],
+		'work: Nextcloud lock' => ['workFails' => '/a.txt', 'failure' => NcLockedException::class],
 		'work: gone' => ['workFails' => 'gone', 'failure' => DoesNotExistException::class],
 		'work: folder gone' => ['workFails' => 'folder gone', 'failure' => NotFoundException::class],
 		'work: frozen' => ['workFails' => 'frozen', 'failure' => ObjectStateWriteException::class],
@@ -387,6 +392,10 @@ class FilesControllerActionsGoldenTest extends TestCase {
 		$class = ($this->world['failure'] ?? Exception::class);
 		if ($class === ObjectStateWriteException::class) {
 			return ObjectStateWriteException::frozen($this->object);
+		}
+
+		if ($class === FileActionRefusedException::class) {
+			return new FileActionRefusedException(message: $message, httpStatus: $this->world['status']);
 		}
 
 		return new $class($message);

@@ -1112,6 +1112,7 @@ Exception/EncryptedFieldSortException.php,,Exception,,,,,Core
 Exception/ExplicitRevealQueryException.php,6,Exception,Exception,Exception/ExplicitRevealQueryException.php,0,,Kernel
 Exception/ExportTooLargeException.php,25,Exception,Exception,Exception/ExportTooLargeException.php,0,,Kernel
 Exception/FieldDecryptionException.php,13,Exception,Exception,Exception/FieldDecryptionException.php,0,,Core
+Exception/FileActionRefusedException.php,40,Exception,Exception,Exception/FileActionRefusedException.php,0,,Files
 Exception/FlowRunExpired.php,6,Exception,Exception,Exception/FlowRunExpired.php,0,,Processes
 Exception/FlowRunRefused.php,17,Exception,Exception,Exception/FlowRunRefused.php,0,,Kernel
 Exception/FlowSignalRefused.php,26,Exception,Exception,Exception/FlowSignalRefused.php,23,,Processes

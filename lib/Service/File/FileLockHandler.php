@@ -22,6 +22,7 @@ namespace OCA\OpenRegister\Service\File;
 
 use DateTime;
 use Exception;
+use OCA\OpenRegister\Exception\FileActionRefusedException;
 use OCP\ICache;
 use OCP\ICacheFactory;
 use OCP\IGroupManager;
@@ -196,8 +197,9 @@ class FileLockHandler {
 		// Check for existing lock; the same user refreshes it.
 		$existingLock = $this->getLockInfo(fileId: $fileId);
 		if ($existingLock !== null && $existingLock['lockedBy'] !== $currentUserId) {
-			throw new Exception(
-				'File is locked by ' . $existingLock['lockedBy']
+			throw new FileActionRefusedException(
+				message: 'File is locked by ' . $existingLock['lockedBy'],
+				httpStatus: FileActionRefusedException::LOCKED
 			);
 		}
 
@@ -251,11 +253,11 @@ class FileLockHandler {
 	private function assertMayUnlock(string $lockedBy, bool $force): void {
 		// Allow unlock if: same user, admin with force, or no lock.
 		if ($force === false && $lockedBy !== $this->getCurrentUserId()) {
-			throw new Exception('Only the lock owner or an admin can unlock this file');
+			throw new FileActionRefusedException(message: 'Only the lock owner or an admin can unlock this file', httpStatus: FileActionRefusedException::FORBIDDEN);
 		}
 
 		if ($force === true && $this->isCurrentUserAdmin() === false) {
-			throw new Exception('Only administrators can force-unlock files');
+			throw new FileActionRefusedException(message: 'Only administrators can force-unlock files', httpStatus: FileActionRefusedException::FORBIDDEN);
 		}
 	}//end assertMayUnlock()
 
@@ -368,7 +370,7 @@ class FileLockHandler {
 
 		$currentUserId = $this->getCurrentUserId();
 		if ($lockInfo['lockedBy'] !== $currentUserId) {
-			throw new Exception('File is locked by ' . $lockInfo['lockedBy']);
+			throw new FileActionRefusedException(message: 'File is locked by ' . $lockInfo['lockedBy'], httpStatus: FileActionRefusedException::LOCKED);
 		}
 
 	}//end assertCanModify()
