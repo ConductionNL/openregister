@@ -440,7 +440,7 @@ class ExplicitRevealTest extends TestCase {
 		$service = (new ReflectionClass(McpResourcesService::class))->newInstanceWithoutConstructor();
 		$reflection = new ReflectionClass($service);
 		$catalog = new SchemaCatalog($this->createMock(RegisterMapper::class), $schemas, $this->createMock(MagicMapperInterface::class));
-		foreach (['catalog' => $catalog, 'objectService' => $objects] as $name => $value) {
+		foreach (['catalog' => $catalog, 'objectService' => $objects, 'reveal' => new ExplicitReveal()] as $name => $value) {
 			$property = $reflection->getProperty($name);
 			$property->setValue($service, $value);
 		}
