@@ -602,6 +602,7 @@
   "lib/Kernel/Contracts/Core/ObjectArchivalMetadataInterface.php",
   "lib/Kernel/Contracts/Core/ObjectAuditEntry.php",
   "lib/Kernel/Contracts/Core/ObjectAuditRecorderInterface.php",
+  "lib/Kernel/Contracts/Core/ObjectDestructionInterface.php",
   "lib/Kernel/Contracts/Core/ObjectFileRecordsInterface.php",
   "lib/Kernel/Contracts/Core/ObjectFileRightsInterface.php",
   "lib/Kernel/Contracts/Core/ObjectFilesArchiveInterface.php",
@@ -1144,10 +1145,7 @@
   "lib/Service/Delegation/DelegationRequest.php",
   "lib/Service/Delegation/DelegationService.php",
   "lib/Service/Delegation/DelegationVerdict.php",
-  "lib/Service/Deletion/DestroyRightService.php",
-  "lib/Service/Deletion/DestructionRecorder.php",
   "lib/Service/Deletion/DestructionRefusedException.php",
-  "lib/Service/Deletion/DestructionScopeService.php",
   "lib/Service/Deletion/RecordDestructionCommand.php",
   "lib/Service/Deletion/RetentionClockService.php",
   "lib/Service/DemoDataServiceInterface.php",
@@ -1539,7 +1537,7 @@
  "exposed_loc": {
   "Compliance": 4997,
   "Configuration": 897,
-  "Core": 35219,
+  "Core": 34850,
   "Files": 1312,
   "Integrations": 7079,
   "Kernel": 10718,
@@ -2134,6 +2132,6 @@
   "lib/Support/UnknownFilterKeys.php"
  ],
  "kernel_loc": 12578,
- "total_loc": 547200,
+ "total_loc": 547210,
  "violation_degree": 0.0099
 }
