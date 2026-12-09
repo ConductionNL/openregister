@@ -584,7 +584,7 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 	 *
 	 * @return array<string, string> Property name to its `type`, when it declares one as a string.
 	 *
-	 * @spec openspec/changes/notification-created-filter-type-aware-comparison/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-12-09-notification-created-filter-type-aware-comparison/tasks.md#task-2.1
 	 */
 	private static function propertyTypes(Schema $schema): array {
 		return FilterValueComparison::declaredTypes(properties: (array)$schema->getProperties());

@@ -246,7 +246,7 @@ final class ScheduledFilterEvaluator {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/notification-created-filter-type-aware-comparison/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-12-09-notification-created-filter-type-aware-comparison/tasks.md#task-2.1
 	 */
 	private function equalityMatches(ScheduledFilterClause $clause): bool {
 		$equal = $this->sameValue(actual: $clause->actual, expected: $clause->operand, clause: $clause);
@@ -266,7 +266,7 @@ final class ScheduledFilterEvaluator {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/notification-created-filter-type-aware-comparison/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-12-09-notification-created-filter-type-aware-comparison/tasks.md#task-2.1
 	 */
 	private function sameValue(mixed $actual, mixed $expected, ScheduledFilterClause $clause): bool {
 		if (is_array($actual) === true || is_array($expected) === true) {
@@ -277,7 +277,7 @@ final class ScheduledFilterEvaluator {
 		if ($type === null) {
 			$operand = $clause->operand;
 			if (is_array($operand) === true) {
-				$operand = (reset($operand) === false ? null : reset($operand));
+				$operand = ($operand[array_key_first($operand) ?? 0] ?? null);
 			}
 
 			$type = $this->comparison->typeOf(value: $operand);
