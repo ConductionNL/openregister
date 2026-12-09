@@ -54,6 +54,8 @@ use OCA\OpenRegister\Exception\HandoffException;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
+use OCA\OpenRegister\Service\AppPrincipalContext;
+use OCA\OpenRegister\Service\OrganisationContext;
 use OCA\OpenRegister\Service\Object\PermissionCheckOptions;
 use OCA\OpenRegister\Service\SemanticTypeResolver;
 use OCA\OpenRegister\Service\SystemOperationContext;
@@ -273,6 +275,89 @@ class HandoffService implements HandoffServiceInterface {
 	}//end execute()
 
 	/**
+	 * Execute a declared handoff unattended, as the app that declared it.
+	 *
+	 * For an automated intake (an inbound webhook, a connector adapter) that has
+	 * no user. The caller must already act for an organisation as this app, inside
+	 * `ObjectService::runForOrganisationAsApp($appId, $organisation, ...)`; no
+	 * request can open that scope. Three explicit opt-ins decide, and each is
+	 * audited:
+	 *
+	 * 1. the source schema's handoff entry names the app: `"unattended": {"app": "<appId>"}`;
+	 * 2. the source schema's `read` and `update` rules name `app:<appId>`;
+	 * 3. the provider schema's `create` rule names `app:<appId>`.
+	 *
+	 * Nothing else is widened: the system scope is never used, the organisation
+	 * filter always applies, and a missing provider is never parked (nobody would
+	 * drain it), so `whenUnavailable: queue` answers provider-unavailable here.
+	 * Both audit rows carry the actor `app:<appId>`.
+	 *
+	 * @param string $appId     The declaring app's id.
+	 * @param string $register  The source register slug or id.
+	 * @param string $schema    The source schema slug or id.
+	 * @param string $id        The source object id/uuid.
+	 * @param string $handoffId The declared handoff entry id.
+	 *
+	 * @return array<string, mixed> `{status: executed, target: {...}, correlationId}`.
+	 *
+	 * @throws NotAuthorizedException When the caller does not act as this app for an organisation,
+	 *                                the entry does not name the app, or a rule does not admit it.
+	 * @throws HandoffException       For not-declared / provider-unavailable.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) AppPrincipalContext and OrganisationContext are request-wide static scopes by design.
+	 *
+	 * @spec openspec/specs/semantic-object-handoff/spec.md#requirement-an-unattended-handoff-runs-as-the-app-that-declared-it
+	 */
+	public function executeAsApp(string $appId, string $register, string $schema, string $id, string $handoffId): array {
+		if (AppPrincipalContext::current() !== $appId || OrganisationContext::current() === null) {
+			throw new NotAuthorizedException(
+				message: sprintf('An unattended handoff must run inside ObjectService::runForOrganisationAsApp() as app "%s".', $appId)
+			);
+		}
+
+		$request = new HandoffRequest(
+			source: new HandoffSourceRef(register: $register, schema: $schema, id: $id),
+			handoffId: $handoffId,
+			deferred: false,
+			correlationId: Uuid::v4()->toRfc4122(),
+			appId: $appId
+		);
+
+		return AppPrincipalContext::run(
+			$appId,
+			fn (): array => $this->run(request: $request),
+			['read', 'create', 'update']
+		);
+	}//end executeAsApp()
+
+	/**
+	 * Refuse an unattended run whose handoff entry does not name the acting app.
+	 *
+	 * @param HandoffPlan $plan The plan.
+	 *
+	 * @return void
+	 *
+	 * @throws NotAuthorizedException When the entry does not declare an unattended run for the app.
+	 *
+	 * @spec openspec/specs/semantic-object-handoff/spec.md#requirement-an-unattended-handoff-runs-as-the-app-that-declared-it
+	 */
+	private function assertDeclaredForApp(HandoffPlan $plan): void {
+		$appId = $plan->request->appId;
+		if ($appId === null) {
+			return;
+		}
+
+		$unattended = ($plan->entry['unattended'] ?? null);
+		if (is_array($unattended) === true && ($unattended['app'] ?? null) === $appId) {
+			return;
+		}
+
+		throw new NotAuthorizedException(
+			message: sprintf('Handoff "%s" does not declare an unattended run for app "%s".', $plan->request->handoffId, $appId)
+		);
+	}//end assertDeclaredForApp()
+
+	/**
 	 * Run one handoff request: the flow documented on {@see self::execute()}.
 	 *
 	 * @param HandoffRequest $request The request.
@@ -286,6 +371,7 @@ class HandoffService implements HandoffServiceInterface {
 	private function run(HandoffRequest $request): array {
 		// 1-2. Load the source under the caller's RBAC (read) and read the declared entry.
 		$plan = $this->plan(request: $request);
+		$this->assertDeclaredForApp(plan: $plan);
 
 		// Write permission on the source, as the calling user (never escalate).
 		$this->objects->permissionHandler->checkPermission(
@@ -631,7 +717,7 @@ class HandoffService implements HandoffServiceInterface {
 		$kindUri = $plan->kindUri();
 		$handoffId = $plan->request->handoffId;
 		$mode = (string)($entry['whenUnavailable'] ?? 'hide');
-		if ($mode !== 'queue') {
+		if ($mode !== 'queue' || $plan->request->appId !== null) {
 			throw new HandoffException(
 				errorCode: HandoffException::PROVIDER_UNAVAILABLE,
 				message: sprintf('No installed schema implements "%s"; the source object keeps working standalone.', $kindUri)
@@ -976,6 +1062,9 @@ class HandoffService implements HandoffServiceInterface {
 			'deferred' => $plan->request->deferred,
 			'drainedAt' => null,
 		];
+		if ($plan->request->appId !== null) {
+			$context['actor'] = AppPrincipalContext::PREFIX . $plan->request->appId;
+		}
 		if ($plan->request->deferred === true) {
 			$context['drainedAt'] = (new DateTime())->format('c');
 		}
