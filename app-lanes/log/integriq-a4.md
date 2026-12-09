@@ -68,3 +68,4 @@
 - 2026-12-09T00:55:12Z PR integriq#4607 batch 10 docs links (Refs #365), MERGE PLEASE. NOTE: #2146 and #2119 closable (already done on development). [skip ci]
 - 2026-12-09T00:55:46Z batch 9 read-once checks: NOTE #1024 #1025 #1146 closable; #2148 #1131 #2843 #990 #936 not checkable here. [skip ci]
 - 2026-12-09T00:56:33Z PR integriq#4608 EndpointServiceTest OR-drift fix (test-only), MERGE PLEASE. [skip ci]
+- 2026-12-09T00:57:46Z START Ruben decision #1497 (iBabs createAgendaItem as a flow call node; #1536 DSO adviesverzoek next), lease iq-issues-1497, branch app-lane/integriq-a4/iq-issues-1497. [skip ci]
