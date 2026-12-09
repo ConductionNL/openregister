@@ -14,7 +14,7 @@ C = DQ + '/{{flow_case}}'
 MISSING = '00000000-0000-4000-8000-000000000000'
 # dossiq answer-as-the-holder/addressee fix (cov-newman-4 run 11): a non-admin holder answers a takeover,
 # a non-admin agent routes a call to the plan's specialists, the addressee answers a transfer.
-ANSWER_FIX = bool(os.environ.get('DQ_ANSWER_FIX'))
+ANSWER_FIX = not os.environ.get('DQ_WITHOUT_ANSWER_FIX')
 
 def save(var, expr):
     return f"pm.collectionVariables.set('{var}', {expr});"
@@ -1019,7 +1019,7 @@ custody = [
                         "pm.expect(second.open).to.eql(true);", "pm.expect(second.sequence).to.eql(2);",
                         "pm.expect(second.handler).to.eql(pm.collectionVariables.get('admin_user'));",
                         "pm.expect(second.organisationUnit).to.eql('admin');",
-                        "pm.expect(second.movedBy).to.eql(pm.collectionVariables.get('admin_user'));",
+                        "pm.expect(second.movedBy).to.eql(pm.collectionVariables.get('%s'));" % ('user_name' if ANSWER_FIX else 'admin_user'),
                         "pm.expect(second.reason).to.eql('She is ill after all');",
                         "pm.expect(b.open.sequence).to.eql(2);", save('flow_cust_moved_at', 'second.from'))),
     req('the holder at the moment of the move is the new handler', 'GET', CU + '/custody/holder?on={{flow_cust_moved_at}}',
