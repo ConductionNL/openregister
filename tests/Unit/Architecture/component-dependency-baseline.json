@@ -5,7 +5,7 @@
   "or a file naming OCA\\OpenRegister\\AppInfo\\ that is not listed here. Entries that no longer occur are",
   "allowed; a cleanup PR regenerates the file to shrink it. Never add an entry to get a green build."
  ],
- "generated_on": "118e2002dca3",
+ "generated_on": "28ab06e5321b",
  "components": "sigrid.components.yaml",
  "scope_excludes": [
   ".*/[.]cache/.*",
@@ -635,8 +635,6 @@
   "lib/Controller/Support/OperationsConsoleControllerServices.php -> lib/Controller/Support/ControllerSession.php",
   "lib/Controller/Support/OperationsConsoleControllerServices.php -> lib/Service/OperationsConsoleServiceInterface.php",
   "lib/Controller/Support/PartyObjectAccess.php -> lib/Service/Object/PermissionCheckOptions.php",
-  "lib/Controller/Support/PartyObjectAccess.php -> lib/Service/Object/PermissionHandlerInterface.php",
-  "lib/Controller/Support/PartySearch.php -> lib/Service/Object/PermissionHandlerInterface.php",
   "lib/Controller/Support/ProcessingActivityVisibility.php -> lib/Service/OrganisationServiceInterface.php",
   "lib/Controller/Support/ProcessingPurposeControllerServices.php -> lib/Controller/Support/ControllerSession.php",
   "lib/Controller/Support/ProcessingPurposeControllerServices.php -> lib/Db/AuditTrailMapperInterface.php",
