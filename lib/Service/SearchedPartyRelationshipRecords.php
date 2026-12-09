@@ -84,7 +84,7 @@ final class SearchedPartyRelationshipRecords implements PartyRelationshipRecords
 
 			foreach ($found as $object) {
 				if (($object instanceof ObjectEntity) === true && is_string($object->getUuid()) === true) {
-					$records[$object->getUuid()] = ($object->getObject() ?? []);
+					$records[$object->getUuid()] = $object->getObject();
 				}
 			}
 		}

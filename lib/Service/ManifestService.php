@@ -314,7 +314,7 @@ class ManifestService implements ManifestServiceInterface {
 	 * @return array<string, mixed> The `runtime.user` data block.
 	 */
 	private function buildUserContext(ManifestProfile $found): array {
-		$data = $found->profile->getObject() ?? [];
+		$data = $found->profile->getObject();
 
 		// Resolve the field allowlist BEFORE copying anything from the
 		// profile object. Without an allowlist every stored field — including

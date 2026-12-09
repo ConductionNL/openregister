@@ -427,3 +427,52 @@ failure logs and leaves rows unhashed rather than losing the audit records.
 
 - **WHEN** `verifyChain()` runs over a section of the chain sealed by the batched path
 - **THEN** every recomputed hash matches the stored hash exactly as it would for per-row-sealed entries
+
+### Requirement: A tombstone SHALL be proven by the tombstone ledger @e2e exclude integrity check with no user-facing surface; asserted by unit tests over a forged and a lawful tombstone
+
+`purged_at` is not part of the canonical form, so the audit chain alone cannot
+tell a lawful purge from a `purged_at` written straight into the table (#2328).
+Every purge that tombstones audit rows (the retention purge and the destruction
+of one object's trail) SHALL append one entry per tombstoned row to the
+tombstone ledger (`openregister_audit_tombstones`) in the same transaction as
+the tombstone: the audit row's id, its stored hash, the reason and the time.
+If the entry cannot be written, the tombstone SHALL roll back.
+
+The ledger is a hash chain of its own. Once the audit chain is keyed, each new
+link SHALL be an HMAC under the chain key; an unkeyed entry after a keyed one
+SHALL be a break. The main chain's canonical form and stored hashes SHALL NOT
+change.
+
+The tombstones that existed before the ledger SHALL be taken in once, as
+`pre-ledger` entries (repair step `AdoptAuditTombstoneLedger`, also run on a
+fresh install). After that, `verifyChain()` SHALL report a tombstone without a
+matching ledger entry (missing, or naming another hash) as a break at that row,
+SHALL count pre-ledger tombstones as `unprovenTombstones`, SHALL include the
+ledger's own walk as `tombstoneLedger`, and SHALL return `valid: false` when that
+walk breaks.
+
+#### Scenario: A lawful tombstone still verifies
+
+- **GIVEN** an audit row tombstoned by the retention purge
+- **WHEN** `verifyChain()` runs
+- **THEN** it returns `valid: true`
+- **AND** `purgedTombstones` counts the row
+
+#### Scenario: A forged tombstone breaks the chain
+
+- **GIVEN** an audit row whose `purged_at` was set and payload blanked by a direct UPDATE, not by a purge
+- **WHEN** `verifyChain()` runs
+- **THEN** it returns `valid: false` with `brokenAt` at that row
+
+#### Scenario: Tombstones from before the ledger are counted, not proven
+
+- **GIVEN** tombstones that existed when the ledger was adopted
+- **WHEN** `verifyChain()` runs
+- **THEN** they verify and are counted in `unprovenTombstones`
+- **AND** a tombstone written after adoption without an entry is never adopted
+
+#### Scenario: An edited ledger breaks verification
+
+- **GIVEN** a ledger entry changed after it was written, or an unkeyed entry appended after a keyed one
+- **WHEN** `verifyChain()` runs
+- **THEN** `tombstoneLedger.valid` is false and the report is `valid: false`

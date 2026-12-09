@@ -195,7 +195,7 @@ class DraftExpiry implements DraftExpiryInterface {
 			}
 
 			$policy = new DraftStatusPolicy();
-			foreach (($register->getSchemas() ?? []) as $schemaId) {
+			foreach ($register->getSchemas() as $schemaId) {
 				$schema = $this->schemaOf(schemaId: $schemaId);
 				$days = $this->lifetimeOf(schema: $schema, policy: $policy);
 				if ($days !== null) {

@@ -245,7 +245,7 @@ class AnnotationNotifierTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-delete-is-announced-and-can-notify/specs/notificatie-engine/spec.md
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	public function testRendersTheCanonicalDeleteSubject(): void {
 		$l10n = $this->createMock(originalClassName: IL10N::class);

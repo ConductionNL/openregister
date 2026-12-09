@@ -92,7 +92,7 @@ class DestructionListCreator implements DestructionListCreatorInterface {
 		$saved = $this->store(location: $location, listData: $listData);
 		$this->logCreated(saved: $saved, judged: $judged);
 
-		return ['list' => (($saved->getObject() ?? $listData) + ['uuid' => $saved->getUuid()]), 'refused' => $judged['refused']];
+		return ['list' => ($saved->getObject() + ['uuid' => $saved->getUuid()]), 'refused' => $judged['refused']];
 	}//end createFor()
 
 	/**

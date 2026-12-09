@@ -98,7 +98,7 @@ final class ContentReportRemovalListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-delete-is-announced-and-can-notify/specs/object-events/spec.md
+	 * @spec openspec/specs/object-events/spec.md
 	 */
 	public function testASoftDeleteIsNoRemovalYet(): void {
 		$object = new ObjectEntity();

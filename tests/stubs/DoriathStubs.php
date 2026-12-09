@@ -183,6 +183,9 @@ namespace OCA\OpenRegister\Tests\Fixtures\Doriath {
 			public string $id,
 			public string $name,
 			public string $key,
+			public ?string $url = null,
+			public ?string $login = null,
+			public ?string $additionalFields = null,
 		) {
 		}
 
@@ -192,6 +195,18 @@ namespace OCA\OpenRegister\Tests\Fixtures\Doriath {
 
 		public function getKey(): string {
 			return $this->key;
+		}
+
+		public function getUrl(): ?string {
+			return $this->url;
+		}
+
+		public function getLogin(): ?string {
+			return $this->login;
+		}
+
+		public function getAdditionalFields(): ?string {
+			return $this->additionalFields;
 		}
 	}
 

@@ -32,9 +32,24 @@ use RuntimeException;
 class AppPrincipalContextTest extends TestCase {
 
 	public function testOutsideAContextNoAppActs(): void {
+		$this->assertFalse(AppPrincipalContext::admits(verb: 'create'));
+
 		$this->assertNull(AppPrincipalContext::current());
 		$this->assertNull(AppPrincipalContext::principal());
 	}//end testOutsideAContextNoAppActs()
+
+	public function testAScopeAdmitsCreateUnlessItsOpenerNamesMoreVerbs(): void {
+		$this->assertSame([true, false], AppPrincipalContext::run('portaliq', static fn (): array => [AppPrincipalContext::admits(verb: 'create'), AppPrincipalContext::admits(verb: 'update')]));
+		$this->assertSame(
+			[true, true, false],
+			AppPrincipalContext::run('portaliq', static fn (): array => [AppPrincipalContext::admits(verb: 'read'), AppPrincipalContext::admits(verb: 'update'), AppPrincipalContext::admits(verb: 'delete')], ['read', 'create', 'update'])
+		);
+	}
+
+	public function testAScopeCannotAdmitDelete(): void {
+		$this->expectException(\InvalidArgumentException::class);
+		AppPrincipalContext::run('portaliq', static fn (): bool => true, ['delete']);
+	}
 
 	public function testInsideAContextTheAppAndItsPrincipalAreNamed(): void {
 		$seen = AppPrincipalContext::run(

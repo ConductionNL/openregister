@@ -82,6 +82,8 @@ use OCA\OpenRegister\Service\Audit\AuditEntryWriter;
 use OCA\OpenRegister\Service\Audit\AuditResealInterface;
 use OCA\OpenRegister\Service\Audit\AuditSealBacklogCursor;
 use OCA\OpenRegister\Service\Audit\AuditSealBacklogCursorInterface;
+use OCA\OpenRegister\Service\Audit\AuditTombstoneLedger;
+use OCA\OpenRegister\Service\Audit\AuditTombstoneLedgerInterface;
 use OCA\OpenRegister\Service\Audit\AuditSealBacklogInterface;
 use OCA\OpenRegister\Service\Audit\AuditSealBacklogService;
 use OCA\OpenRegister\Service\Audit\SchemaEditHistory;
@@ -191,6 +193,7 @@ final class ComplianceServiceBindings {
 	 */
 	public const BINDINGS = [
 		ActingAgentContextInterface::class             => ActingAgentContext::class,
+		\OCA\OpenRegister\Kernel\Contracts\AuditorGroupInterface::class => \OCA\OpenRegister\Service\Audit\AuditorGroup::class,
 		AuthRateLimitCeilingInterface::class           => HardeningPolicy::class,
 		CascadeRetentionCheckInterface::class          => ArchivalRetentionGuard::class,
 		DetectorRecordInterface::class                 => DetectorRecord::class,
@@ -280,6 +283,7 @@ final class ComplianceServiceBindings {
 		AuditRechainInterface::class                   => AuditHashService::class,
 		AuditSealWindowInterface::class                => AuditHashService::class,
 		AuditSealBacklogCursorInterface::class         => AuditSealBacklogCursor::class,
+		AuditTombstoneLedgerInterface::class           => AuditTombstoneLedger::class,
 		AuditSealBacklogInterface::class               => AuditSealBacklogService::class,
 		DpiaPatternDetectorInterface::class            => DpiaPatternDetectionService::class,
 		RetentionSweepInterface::class                 => RetentionSweepService::class,

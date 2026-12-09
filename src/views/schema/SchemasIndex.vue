@@ -12,6 +12,7 @@ import {
 	<NcAppContent>
 		<CnIndexPage
 			ref="indexPage"
+			:documentationUrl="documentationUrl"
 			:title="t('openregister', 'Schemas')"
 			:description="
 				t('openregister', 'Manage your data schemas and their properties')
@@ -143,6 +144,17 @@ export default {
 		CnIndexPage,
 		ManagedBadge,
 		RegisterSchemaCard,
+	},
+
+	props: {
+		/**
+		 * Documentation link for the Actions menu, from the manifest page's
+		 * `config.documentationUrl` (CnPageRenderer forwards config as props).
+		 */
+		documentationUrl: {
+			type: String,
+			default: '',
+		},
 	},
 
 	data() {

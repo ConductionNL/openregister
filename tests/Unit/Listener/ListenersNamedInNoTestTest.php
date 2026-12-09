@@ -28,10 +28,12 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Kernel\Contracts\Processes\ObjectWritePushInterface;
+use OCA\OpenRegister\Kernel\Contracts\RegisterFlowWriteThroughInterface;
 use OCA\OpenRegister\Listener\FilesSidebarListener;
 use OCA\OpenRegister\Listener\NotifyPushListener;
 use OCA\OpenRegister\Listener\PlatformListenerBindings;
 use OCA\OpenRegister\Listener\ReferencedCalculationListener;
+use OCA\OpenRegister\Listener\RegisterFlowWriteThroughListener;
 use OCA\OpenRegister\Service\Calculation\ReferencedCalculationRefresherInterface;
 use OCP\EventDispatcher\Event;
 use PHPUnit\Framework\TestCase;
@@ -108,13 +110,21 @@ final class ListenersNamedInNoTestTest extends TestCase {
 	}//end testTheSidebarLoaderIgnoresOtherEvents()
 
 	/**
-	 * The object-write push contract is bound to the notify-push listener,
-	 * which implements it.
+	 * The object-write push contract is bound to the notify-push listener and
+	 * the register-flow write-through contract to its listener, each
+	 * implementing its contract.
 	 *
 	 * @return void
 	 */
 	public function testThePushContractIsBoundToTheNotifyPushListener(): void {
-		$this->assertSame([ObjectWritePushInterface::class => NotifyPushListener::class], PlatformListenerBindings::BINDINGS);
+		$this->assertSame(
+			[
+				ObjectWritePushInterface::class => NotifyPushListener::class,
+				RegisterFlowWriteThroughInterface::class => RegisterFlowWriteThroughListener::class,
+			],
+			PlatformListenerBindings::BINDINGS
+		);
 		$this->assertTrue(is_subclass_of(NotifyPushListener::class, ObjectWritePushInterface::class));
+		$this->assertTrue(is_subclass_of(RegisterFlowWriteThroughListener::class, RegisterFlowWriteThroughInterface::class));
 	}//end testThePushContractIsBoundToTheNotifyPushListener()
 }//end class

@@ -106,7 +106,7 @@ final class RecurrenceOccurrences {
 	 */
 	private static function rules(array $objectData, Schema $schema): array {
 		$rules = [];
-		foreach (($schema->getProperties() ?? []) as $propertyName => $propertyConfig) {
+		foreach ($schema->getProperties() as $propertyName => $propertyConfig) {
 			$value = ($objectData[$propertyName] ?? null);
 			if (($propertyConfig['type'] ?? null) === 'recurrence' && is_string($value) === true && $value !== '') {
 				$rules[$propertyName] = $value;

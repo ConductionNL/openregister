@@ -245,6 +245,28 @@ class ImportHandlerImportFromJsonGoldenTest extends TestCase {
 	}//end testDiscardedAnnotationsReachTheImportResult()
 
 	/**
+	 * A schema declaring `x-property-rbac`, which nothing enforces, is imported with a warning (#4064).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-an-import-warns-about-x-property-rbac-which-is-not-enforced
+	 */
+	public function testAnUnenforcedPropertyRbacReachesTheImportWarnings(): void {
+		$data = self::configuration();
+		$data['components']['schemas']['gamma']['x-property-rbac'] = ['read' => ['anyOf' => [['match' => ['field' => 'learnerId', 'operator' => 'eq', 'value' => '$userId']]]]];
+		$handler = $this->handler(stored: ['kind' => 'none', 'data' => $data]);
+
+		$result = $handler->importFromJson(data: $data, configuration: new Configuration(), owner: 'owner', appId: 'app', version: '1.0.0', force: false);
+
+		$rbac = array_values(array_filter($result['warnings'], static fn (array $warning): bool => $warning['family'] === 'property-rbac'));
+		self::assertCount(1, $rbac);
+		self::assertSame('gamma', $rbac[0]['schema']);
+		self::assertStringContainsString('x-property-rbac on the schema is not enforced', $rbac[0]['messages'][0]);
+		self::assertStringContainsString('every signed-in user', $rbac[0]['messages'][0]);
+		self::assertContains('gamma', array_map(static fn (Schema $schema): string => (string)$schema->getSlug(), $result['schemas']));
+	}//end testAnUnenforcedPropertyRbacReachesTheImportWarnings()
+
+	/**
 	 * Run one case and return what it recorded.
 	 *
 	 * @param array $case [appId, version, force, stored hash kind].

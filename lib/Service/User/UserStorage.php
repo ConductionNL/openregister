@@ -46,6 +46,7 @@ final readonly class UserStorage {
 	 * @param AuditTrailMapperInterface $auditTrailMapper The audit trail mapper.
 	 * @param ISecureRandom             $secureRandom     Secure random generator.
 	 * @param AuditEntryWriterInterface $auditEntries     The audit trail, which seals the API token entries it stores.
+	 * @param OwnedObjectsExport|null   $ownedObjects     The objects a person owns, for the personal data export; none when not wired.
 	 */
 	public function __construct(
 		public IConfig $config,
@@ -53,6 +54,7 @@ final readonly class UserStorage {
 		public AuditTrailMapperInterface $auditTrailMapper,
 		public ISecureRandom $secureRandom,
 		public AuditEntryWriterInterface $auditEntries,
+		public ?OwnedObjectsExport $ownedObjects = null,
 	) {
 	}//end __construct()
 }//end class

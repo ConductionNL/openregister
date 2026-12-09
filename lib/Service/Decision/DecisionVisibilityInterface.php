@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Decision;
 
 use OCA\OpenRegister\Db\EntityRelation;
+use OCA\OpenRegister\Kernel\Contracts\EntityRelationInterface;
 
 /**
  * The methods of DecisionVisibility that callers outside the Service component use.
@@ -48,8 +49,8 @@ interface DecisionVisibilityInterface {
 	/**
 	 * Every relation as the caller may see it.
 	 *
-	 * @param EntityRelation[] $relations The relations.
-	 * @param string           $userId    The caller.
+	 * @param EntityRelationInterface[] $relations The relations, as the relation store hands them out.
+	 * @param string                    $userId    The caller.
 	 *
 	 * @return list<array<string, mixed>>
 	 *

@@ -110,4 +110,14 @@ class DictionaryExpansionTest extends TestCase {
 
 		$this->assertTrue($expansion->isReportable());
 	}//end testKeptFlagAloneMakesItReportable()
+	/**
+	 * The expanded term reads back as one group of alternatives per word (#4038).
+	 */
+	public function testGroupsSplitTheExpandedTermIntoAlternatives(): void {
+		$expansion = DictionaryExpansion::expanded(term: '(fiets OR rijwiel OR stalen ros) lamp', original: 'fiets lamp', added: ['rijwiel', 'stalen ros'], removed: []);
+
+		$this->assertSame([['fiets', 'rijwiel', 'stalen ros'], ['lamp']], $expansion->groups());
+		$this->assertSame([['fiets'], ['lamp']], DictionaryExpansion::unchanged(term: 'fiets lamp')->groups());
+	}//end testGroupsSplitTheExpandedTermIntoAlternatives()
+
 }//end class

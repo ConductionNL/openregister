@@ -317,7 +317,7 @@ class RetentionRowScanner {
 			}
 
 			try {
-				$schemaIds = ($register->getSchemas() ?? []);
+				$schemaIds = $register->getSchemas();
 			} catch (\Throwable) {
 				// The walk below meets this register and handles it as before; the preload only skips it.
 				continue;
@@ -359,7 +359,7 @@ class RetentionRowScanner {
 	 */
 	private function sourcesOfRegister(Register $register): array {
 		$sources = [];
-		foreach (($register->getSchemas() ?? []) as $schemaId) {
+		foreach ($register->getSchemas() as $schemaId) {
 			$source = $this->magicTableSource(register: $register, schemaId: $schemaId);
 			if ($source !== null) {
 				$sources[] = $source;

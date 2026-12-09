@@ -139,7 +139,7 @@ task and the run's suspension unchanged.
 - **WHEN** that user posts a decision to the run's resume endpoint
 - **THEN** the task MUST remain non-terminal
 - **AND** the run MUST remain suspended
-- @e2e a flow-runner who is not the performer cannot answer a user task
+- @e2e exclude {a decision posted to the run resume endpoint is an API call with no screen, and the outcome is an absence of change inside the user-task node; PHPUnit UserTaskNodeTest::testASignalWithADecisionDoesNotAnswerForThePerformer}
 
 #### Scenario: A suspended user task is reachable by the clock
 
@@ -210,12 +210,14 @@ was collected and then discarded.
 - **THEN** the items leaving the step MUST carry `answers.reason` and
   `answers.amount`
 - **AND** a Switch on `answers.reason` MUST be able to route on it
+- @e2e exclude {the answers bag on items leaving a user-task step is engine item data a switch reads, not laid out on any screen; PHPUnit UserTaskNodeTest::testWhatThePerformerFilledInReachesTheFollowingStep}
 
 #### Scenario: A step with no form yields an empty answers set
 
 - **GIVEN** a user-task step declaring no form
 - **WHEN** it is completed
 - **THEN** the bag MUST carry `answers` as an empty set, not omit it
+- @e2e exclude {an empty answers set on items leaving a user-task step is engine item data with nothing to show; PHPUnit UserTaskNodeTest::testAStepWithNoFormStillCarriesAnEmptyAnswersSet}
 
 ### Requirement: A rejecting outcome is a branch, not a failure
 
@@ -407,7 +409,7 @@ Propagation SHALL NEVER reach a task that carries no run uuid.
 - **WHEN** the run is stopped
 - **THEN** both tasks MUST be terminated with a reason naming the run
 - **AND** neither MUST appear as actionable in its assignee's inbox
-- @e2e stopping a run removes its tasks from the assignees' inboxes
+- @e2e exclude {no screen stops a run, and the task termination happens in the run-terminal listener; PHPUnit UserTaskCancellationPropagationTest::testStoppingARunTerminatesItsTasksOnceAcrossTwoObservations}
 
 #### Scenario: A losing parallel branch takes its task with it
 
@@ -468,6 +470,7 @@ the editor SHALL continue to need no change to draw a field the node adds.
 - **GIVEN** a step saved before this change with `candidateGroups: "juristen"`
 - **WHEN** the step is loaded
 - **THEN** its candidates MUST include `{type: 'group', id: 'juristen'}`
+- @e2e exclude {reading a step saved with the legacy candidateGroups field needs a stored pre-change flow and happens in node config reading; PHPUnit UserTaskTypedPerformersTest::testTheLegacyCandidateFieldsAreReadAsTheirOwnTypes}
 
 #### Scenario: The catalog serves the node's form
 
@@ -544,6 +547,7 @@ visibility rule all keep working with no change.
 - **THEN** the task MUST carry the run uuid, the node id, and the case's
   register, schema and uuid
 - **AND** the task MUST appear in the case's subject-anchored task list
+- @e2e exclude {attachTo resolving a run subject role into the task anchor is engine internals that need a run holding a case role; PHPUnit UserTaskAttachToTest::testAttachingPutsTheTaskOnTheDeclaredSubject}
 
 #### Scenario: Attaching to a role the run never recorded fails the step
 
@@ -552,6 +556,7 @@ visibility rule all keep working with no change.
 - **WHEN** the run reaches it
 - **THEN** the step MUST fail naming the role
 - **AND** no task MUST be created
+- @e2e exclude {a user-task step failing on a role the run never recorded is engine internals of a background run, and the missing task has nothing to show; PHPUnit UserTaskAttachToTest::testAnUnheldRoleFailsTheStepAndCreatesNoTask and ::testARunHoldingNothingRefusesToo}
 
 ### Requirement: An agent is a performer of this node, asked with a prompt
 
@@ -583,6 +588,7 @@ was ever asked.
 - **AND** the run MUST suspend until that task is terminal
 - **AND** the outcome MUST reach the following steps in the ordinary outcome
   bag
+- @e2e exclude {an agent performer is asked through a PHP event an agent app listens for, with no agent on a test instance; PHPUnit UserTaskAgentPerformerTest::testAnAgentPerformerIsAskedWithItsPrompt, ::testTheEventCarriesTheTaskTheAgentMustComplete and UserTaskNodeTest::testACompletedTaskContinuesWithTheOutcomeOnEveryItem}
 
 #### Scenario: An unanswered agent task can be given to a person
 
@@ -590,6 +596,7 @@ was ever asked.
 - **WHEN** it is reassigned to `{type: 'user', id: 'alice'}`
 - **THEN** alice MUST be able to answer it
 - **AND** the reassignment MUST be recorded on the task's audit
+- @e2e exclude {the task page has no reassign action and an agent-performed task needs an agent app, so reassignment is an API contract; PHPUnit FlowRunAssigneeTypedTest::testAnAgentTaskReassignedToAPersonIsAnswerableByThatPerson and TaskServiceTest::testAssignAndReassignSetTheHolder}
 
 ### Requirement: A step that names nobody is refused before it can run
 
@@ -612,3 +619,4 @@ would make a flow unauthorable for a reason that has nothing to do with it.
 - **THEN** the save MUST be refused
 - **AND** a step naming an existing but empty group MUST save without
   complaint
+- @e2e exclude {an unknown performer type is refused by save-time node validation that needs a type with no registered resolver; PHPUnit UserTaskTypedPerformersTest::testAnUnknownTypeIsRefusedAtSaveNamingTypeAndId and ::testAKnownTypeThatResolvesToNobodyStillSaves}

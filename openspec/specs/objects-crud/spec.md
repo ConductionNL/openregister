@@ -172,6 +172,15 @@ appended after the submitted keys without reordering existing ones. The read
 serializer MUST return object keys in stored order. Preserving key order MUST
 NOT alter the PUT-semantic carry-forward of unchanged fields.
 
+**Limit on PostgreSQL (#1720, decision 8 Dec 2026).** On PostgreSQL a JSON
+object is stored as `jsonb`, which keeps keys in its own order (shorter keys
+first, then byte order), not the order submitted. OpenRegister does not work
+around this. A property whose order carries meaning (rules, steps, a ranked
+list) MUST be modelled as an array of objects, for example
+`[{"key": "beta", "value": "x"}, {"key": "alpha", "value": "y"}]`; consumers
+MUST NOT rely on object key order. The scenarios below hold for MySQL, MariaDB
+and SQLite, whose JSON columns keep the submitted text.
+
 #### Scenario: Drag-reorder persists across save
 
 - **GIVEN** an object with an object-keyed property `{ "a": 1, "b": 2, "c": 3 }`

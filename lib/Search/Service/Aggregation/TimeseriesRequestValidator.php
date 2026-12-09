@@ -391,7 +391,7 @@ class TimeseriesRequestValidator implements TimeseriesRequestValidatorInterface 
 	 * @return string[] Allow-listed field names.
 	 */
 	private function allowedFields(Schema $schema): array {
-		$properties = ($schema->getProperties() ?? []);
+		$properties = $schema->getProperties();
 		$declared = array_keys($properties);
 		return array_merge($declared, self::METADATA_FIELDS);
 	}//end allowedFields()

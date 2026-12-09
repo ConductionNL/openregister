@@ -118,9 +118,6 @@ class StateFieldRuleResolver implements StateFieldRuleResolverInterface, FieldRu
 	 */
 	public function annotationOf(Schema $schema): ?array {
 		$configuration = ($schema->getConfiguration() ?? []);
-		if (is_array($configuration) === false) {
-			return null;
-		}
 
 		$annotation = ($configuration['x-openregister-lifecycle'] ?? null);
 		if (is_array($annotation) === false || $annotation === []) {

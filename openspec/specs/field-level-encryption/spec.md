@@ -171,3 +171,41 @@ reports counts without writing.
 - **THEN** it reports zero newly-encrypted values — it does not re-encrypt
   already-enveloped values
 
+
+### Requirement: The field encryption key can be rotated
+
+An operator SHALL be able to rotate the key field values are encrypted under,
+without downtime and without losing a value. `occ openregister:encryption:rotate-key
+--new-key` SHALL add a new random key to the key ring (a sensitive app config
+value, `field_encryption_keys`) and make it the active key
+(`field_encryption_active_key`), then re-wrap every encrypted value of every
+schema with encrypted properties under it. New values SHALL be written as
+`openregister:enc:v2:<keyId>:<ciphertext>` under the active key; before any
+rotation they stay `openregister:enc:v1:` envelopes under the instance secret.
+A value SHALL be decrypted with the key its envelope names, so old keys stay in
+the ring and a value not yet re-wrapped still opens. The command SHALL be
+resumable and idempotent: a value already under the active key is skipped, so an
+interrupted run is finished by running it again; `--dry-run` counts without
+writing and adds no key, and `--register` / `--schema` narrow it. A value that
+cannot be re-wrapped SHALL be reported and SHALL fail the run, leaving that value
+as it was. An envelope naming a key the ring does not hold SHALL fail to decrypt
+with an error naming the key, never silently. Multiple simultaneous keys per
+tenant and non-scalar fields stay out of scope. Decision (#2709, 8 Dec 2026):
+field encryption, key rotation only.
+
+#### Scenario: Rotating the key re-wraps the old values
+- **GIVEN** objects whose `bsn` is a v1 envelope under the instance secret
+- **WHEN** an operator runs `occ openregister:encryption:rotate-key --new-key`
+- **THEN** every `bsn` value is a v2 envelope naming the new key and decrypts to the same plaintext
+- @e2e exclude {asserted in tests/Unit/Command/RotateFieldEncryptionKeyCommandTest.php}
+
+#### Scenario: A value not yet re-wrapped still opens
+- **GIVEN** a rotated key ring and a value still under the previous key
+- **WHEN** an authorised reader reads it
+- **THEN** it decrypts with the key its envelope names
+- @e2e exclude {asserted in tests/Unit/Service/FieldEncryptionKeyRotationTest.php}
+
+#### Scenario: Running the rotation again changes nothing
+- **WHEN** the rotation runs again without `--new-key` after a complete run
+- **THEN** it reports zero re-wrapped values
+- @e2e exclude {asserted in tests/Unit/Command/RotateFieldEncryptionKeyCommandTest.php}

@@ -84,6 +84,12 @@
 								:label="versionLabel"
 								variant="info"
 								size="small" />
+							<CnStatusBadge
+								v-if="versionLabel && versionRetired"
+								data-testid="run-detail-version-retired"
+								:label="statusLabel(versionRetired)"
+								variant="warning"
+								size="small" />
 							<span class="runPage__muted">{{
 								formatDateTime(run.created)
 							}}</span>
@@ -464,7 +470,7 @@ import {
 	shortUuid,
 	stepRows,
 } from './flowDetail.js'
-import { flowPageHelpers, flowVersionLabel } from './flowPageHelpers.js'
+import { flowPageHelpers, flowVersionLabel, flowVersionRetiredStatus } from './flowPageHelpers.js'
 import { flowPageMethods } from './flowPageMethods.js'
 
 /**
@@ -607,6 +613,16 @@ export default {
 		 */
 		versionLabel() {
 			return flowVersionLabel(this.versions, this.run?.flowVersion)
+		},
+
+		/**
+		 * The status of the run's pinned version when it no longer backs new
+		 * runs (deprecated, or a draft's test run); "" when it is published.
+		 *
+		 * @spec openspec/specs/flow-definition-versioning/spec.md#requirement-the-editor-states-which-version-it-is-showing-and-why-it-is-read-only
+		 */
+		versionRetired() {
+			return flowVersionRetiredStatus(this.versions, this.run?.flowVersion)
 		},
 
 		/**
