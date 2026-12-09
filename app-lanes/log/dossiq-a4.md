@@ -55,3 +55,4 @@
 - 2026-12-09T00:31:53Z PR dossiq#9244 (bump nc-vue dev.86 + re-vendored manifest schema). #9227 HOLD lifted: bump merged into its branch @3f03f5a1, re-posted. MERGE PLEASE both (#9244 first). Lease dq-ncvue-bump-9227 RELEASED. [skip ci]
 - 2026-12-09T00:32:08Z START dq-repeat-guards-2 (cov-newman-4 NOTEs: archive twice 409, milestone mark twice, completed term acts 409) branch app-lane/dossiq-a4/dq-repeat-guards-2 [skip ci]
 - 2026-12-09T00:42:09Z PR dossiq#9246 (repeat-act guards: archive twice, milestone mark twice, completed term acts). MERGE PLEASE queued. Lease dq-repeat-guards-2 RELEASED. [skip ci]
+- 2026-12-09T00:42:35Z START dq-a4-own-reds: development reds that this lane's merged PRs caused (archive dialogLinks spec after #9197, tab strip specs after #9198, catch allowlist for CaseTypeListColumns/CaseDeclaredFields) branch app-lane/dossiq-a4/dq-a4-own-reds [skip ci]
