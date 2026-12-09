@@ -106,6 +106,14 @@ final class ObjectWritesTest extends TestCase {
 		$this->assertSame($saved, $this->writes->save(data: ['title' => 'a'], options: $options));
 	}
 
+	public function testSaveUnscopedRunsTheSavePathWithoutRbacOrMultitenancy(): void {
+		$options = new ObjectSaveOptions(uuid: "u-1");
+		$saved   = new ObjectEntity();
+		$this->saver->expects($this->once())->method('saveObject')->with(['title' => 'a'], $options, false, false)->willReturn($saved);
+
+		$this->assertSame($saved, $this->writes->saveUnscoped(data: ['title' => 'a'], options: $options));
+	}
+
 	public function testASaveFailureReachesTheCallerUnchanged(): void {
 		$this->saver->method('saveObject')->willThrowException(new RuntimeException('refused'));
 

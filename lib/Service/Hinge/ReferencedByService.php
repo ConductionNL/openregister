@@ -400,7 +400,7 @@ class ReferencedByService implements ReferencedByServiceInterface {
 	 */
 	private function statusOf(ObjectEntity $record, string $statusField): ?string {
 		$data = $record->getObject();
-		if (is_array($data) === true && is_scalar(($data[$statusField] ?? null)) === true) {
+		if (is_scalar(($data[$statusField] ?? null)) === true) {
 			return (string)$data[$statusField];
 		}
 

@@ -287,7 +287,7 @@ class IdentifierSchemeMigrationService {
 	 * @throws InvalidArgumentException When the schema has no such property.
 	 */
 	private function propertyOf(Schema $schema, string $property): array {
-		$definition = (($schema->getProperties() ?? [])[$property] ?? null);
+		$definition = ($schema->getProperties()[$property] ?? null);
 		if (is_array($definition) === false) {
 			throw new InvalidArgumentException(sprintf('Schema %d has no property "%s".', (int)$schema->getId(), $property));
 		}
@@ -398,7 +398,7 @@ class IdentifierSchemeMigrationService {
 	 */
 	private function rewriteOne(IdentifierSchemePass $pass, ObjectEntity $object): string {
 		$property = (string)$pass->run->getProperty();
-		$data = ($object->getObject() ?? []);
+		$data = $object->getObject();
 		$old = (string)($data[$property] ?? '');
 		$parsed = null;
 		if ($old !== '') {
