@@ -43,3 +43,4 @@
 - 2026-12-09T02:13:21Z MERGED openregister#14268 (Fixes #14264, hybrid widening) by the coordinator. [skip ci]
 - 2026-12-09T02:13:44Z MERGED openregister#14269 (Fixes #14261, file locks vs NullCache) by the coordinator. [skip ci]
 - 2026-12-09T02:34:02Z OVERFLOW run start (run 9). 2b: LP/NV/DQ held or done; continuing #1798 split issues (#14260 first). [skip ci]
+- 2026-12-09T03:09:43Z MERGED openregister#14276 (Fixes #14260: FileActionRefusedException carries the HTTP status; FilesController + FileTransfer map by type, not message text; copy of a locked file 400->423). Own merge accepted this run. Files golden 721 + transfer golden 42 + file actions 28 green; Service/File same reds as a clean main worktree (minimal vendor); phpcs/phpmd/phpstan not run (sandbox). Lease or-issues-27-14260 released. [skip ci]
