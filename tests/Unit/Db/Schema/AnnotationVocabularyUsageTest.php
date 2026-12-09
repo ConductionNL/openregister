@@ -68,6 +68,7 @@ final class AnnotationVocabularyUsageTest extends TestCase {
 		'x-openregister-required-when'      => 'property: conditional required',
 		'x-openregister-role'               => 'property: semantic role',
 		'x-openregister-secret'             => 'property / settings declaration: sensitive value; also a webhook header',
+		'x-openregister-system-owned'       => 'property: written only by the backend (SystemOwnedProperties)',
 		// Keys inside an authorization block, kept by PermissionCatalogue::CONTROL_KEYS.
 		'x-openregister-token-grant'        => 'authorization block control key',
 		// HTTP headers a flow webhook never binds.
@@ -86,6 +87,14 @@ final class AnnotationVocabularyUsageTest extends TestCase {
 	 */
 	private const READ_BY_ANOTHER_APP = [
 		'x-openregister-agent-context' => 'hermiq',
+	];
+
+	/**
+	 * Vocabulary keys no engine reads because they are prose for a person
+	 * reading the schema; KEYS keeps them so a save does not drop them.
+	 */
+	private const PROSE_FOR_THE_READER = [
+		'x-openregister-demo-data' => 'why a schema ships no generated demo data (bundled glossary and decision table schemas)',
 	];
 
 	public function testEveryKeyTheCodeNamesIsInTheVocabularyOrNamedAsNotConfiguration(): void {
@@ -113,12 +122,15 @@ final class AnnotationVocabularyUsageTest extends TestCase {
 		$literals = $this->literalsByKey(exclude: 'lib/Db/Schema/AnnotationVocabulary.php');
 		$phantoms = [];
 		foreach (AnnotationVocabulary::KEYS as $key) {
-			if (isset($literals[$key]) === false && array_key_exists($key, self::READ_BY_ANOTHER_APP) === false) {
+			if (isset($literals[$key]) === false
+				&& array_key_exists($key, self::READ_BY_ANOTHER_APP) === false
+				&& array_key_exists($key, self::PROSE_FOR_THE_READER) === false
+			) {
 				$phantoms[] = $key;
 			}
 		}
 
-		self::assertSame([], $phantoms, 'Vocabulary keys nothing in lib/ names and no other app is listed as reading.');
+		self::assertSame([], $phantoms, 'Vocabulary keys nothing in lib/ names, no other app is listed as reading and that are not prose for the reader.');
 	}
 
 	public function testTheNamedExceptionsAreStillNamedAndNotInTheVocabulary(): void {
@@ -128,7 +140,7 @@ final class AnnotationVocabularyUsageTest extends TestCase {
 			self::assertNotContains($key, AnnotationVocabulary::KEYS, $key.' is in the vocabulary: drop it from NOT_SCHEMA_CONFIGURATION.');
 		}
 
-		foreach (array_keys(self::READ_BY_ANOTHER_APP) as $key) {
+		foreach (array_keys(self::READ_BY_ANOTHER_APP + self::PROSE_FOR_THE_READER) as $key) {
 			self::assertContains($key, AnnotationVocabulary::KEYS);
 		}
 	}

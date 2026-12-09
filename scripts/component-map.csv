@@ -430,6 +430,7 @@ Controller/Support/AuditTrailReaders.php,12,Controller,Compliance,Compliance/Con
 Controller/Support/BulkControllerServices.php,10,Controller,Access,Access/Controller/Support/BulkControllerServices.php,0,,Core
 Controller/Support/BulkJobsControllerServices.php,10,Controller,Flows,Flows/Controller/Support/BulkJobsControllerServices.php,0,,Processes
 Controller/Support/BulkJobsDomain.php,16,Controller,Flows,Flows/Controller/Support/BulkJobsDomain.php,0,,Processes
+Controller/Support/BulkJobsPlatform.php,15,Controller,Flows,Flows/Controller/Support/BulkJobsPlatform.php,0,,Processes
 Controller/Support/BulkPlatform.php,14,Controller,Access,Access/Controller/Support/BulkPlatform.php,0,,Core
 Controller/Support/BulkStore.php,16,Controller,Access,Access/Controller/Support/BulkStore.php,0,,Core
 Controller/Support/CalculationsControllerServices.php,16,Controller,Flows,Flows/Controller/Support/CalculationsControllerServices.php,0,,Processes
@@ -1463,6 +1464,7 @@ Listener/ReadStateInvalidationListener.php,42,Listener,Work,Work/Listener/ReadSt
 Listener/ReadStatePruneListener.php,34,Listener,Flows,Flows/Listener/ReadStatePruneListener.php,0,,Processes
 Listener/ReferencedCalculationListener.php,26,Listener,Flows,Flows/Listener/ReferencedCalculationListener.php,0,,Processes
 Listener/RegisterFlowWriteThroughListener.php,149,Listener,Platform,Platform/Listener/RegisterFlowWriteThroughListener.php,0,,Platform
+Listener/RegisterFilesShareListener.php,111,Listener,Service,Service/Listener/RegisterFilesShareListener.php,0,,Core
 Listener/Registrar/AccessListenerRegistrar.php,12,Listener,Access,Access/Listener/Registrar/AccessListenerRegistrar.php,0,,Processes
 Listener/Registrar/ConfigurationListenerRegistrar.php,12,Listener,Configuration,Configuration/Listener/Registrar/ConfigurationListenerRegistrar.php,0,,Configuration
 Listener/Registrar/FlowsListenerRegistrar.php,121,Listener,Flows,Flows/Listener/Registrar/FlowsListenerRegistrar.php,0,,Processes

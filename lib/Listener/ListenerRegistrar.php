@@ -776,6 +776,9 @@ final class ListenerRegistrar {
 		$context->registerEventListener(RegisterUpdatedEvent::class, SystemEntityNotificationListener::class);
 		$context->registerEventListener(SchemaCreatedEvent::class, SystemEntityNotificationListener::class);
 		$context->registerEventListener(SchemaUpdatedEvent::class, SystemEntityNotificationListener::class);
+
+		// A register's share into Files follows its filesShare switch at once (#4473).
+		CoreListenerRegistrar::registerFilesShare(context: $context);
 	}//end registerContentAndNotificationListeners()
 
 	/**
