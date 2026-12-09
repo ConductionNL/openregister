@@ -263,6 +263,14 @@ Export operations MUST respect the same filters, sort orders, and search queries
 - **THEN** only the specified columns (plus the mandatory `id` column) SHALL appear in the export
 - **AND** companion `_propertyName` columns for relation properties among the selected columns SHALL be included
 
+#### Scenario: Export without personal data
+- **GIVEN** schema `zaak` declares `bsn` and `naam` with `x-openregister-personal: true`
+- **AND** the export request includes `_excludePersonal=true`
+- **WHEN** the export is written as CSV, Excel, ODS, PDF, JSON or XML
+- **THEN** the `bsn` and `naam` columns (and their keys in JSON and XML) SHALL NOT appear in the file
+- **AND** without `_excludePersonal` the export SHALL keep them, as before
+- **AND** `_excludePersonal` SHALL NOT be passed to the search as a property filter
+
 ### Requirement: Export MUST resolve relations to human-readable names @e2e exclude backend relation resolver — covered by PHPUnit
 
 When exporting objects with relation properties (UUID references to other objects), the export MUST include companion columns with resolved human-readable names. The resolution SHALL use the two-pass bulk approach in `ExportService::resolveUuidNameMap()` for performance.
