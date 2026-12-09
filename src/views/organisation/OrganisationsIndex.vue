@@ -202,7 +202,14 @@ import { navigationStore, organisationStore } from '../../store/store.js'
 					</NcButton>
 				</div>
 			</div>
-			<dl v-if="usageRows.length" class="usagePanelLines">
+			<dl v-if="usageRows.length || lifecycleLine" class="usagePanelLines">
+				<div
+					v-if="lifecycleLine"
+					class="usagePanelLine"
+					data-testid="organisation-usage-status">
+					<dt>{{ t('openregister', 'Status') }}</dt>
+					<dd>{{ lifecycleLine }}</dd>
+				</div>
 				<div
 					v-for="line in usageRows"
 					:key="line.kind"
@@ -212,7 +219,7 @@ import { navigationStore, organisationStore } from '../../store/store.js'
 					<dd>{{ line.text }}</dd>
 				</div>
 			</dl>
-			<p v-else class="usagePanelEmpty">
+			<p v-if="!usageRows.length" class="usagePanelEmpty">
 				{{ t('openregister', 'No quota set') }}
 			</p>
 		</section>
@@ -241,6 +248,7 @@ import { navigationStore, organisationStore } from '../../store/store.js'
 import { CnIndexPage } from '@conduction/nextcloud-vue'
 import { getCurrentUser } from '@nextcloud/auth'
 import { showError, showSuccess } from '@nextcloud/dialogs'
+import { getCanonicalLocale } from '@nextcloud/l10n'
 import { NcActionButton, NcAppContent, NcButton } from '@nextcloud/vue'
 import AccountMultiplePlus from 'vue-material-design-icons/AccountMultiplePlus.vue'
 import AccountPlus from 'vue-material-design-icons/AccountPlus.vue'
@@ -390,6 +398,29 @@ export default {
 		lifecycleActions() {
 			const isAdmin = getCurrentUser()?.isAdmin === true
 			return isAdmin ? lifecycleActionsFor(this.usageOrganisation) : []
+		},
+
+		/**
+		 * The usage panel's status line for an organisation that is not
+		 * simply active (board OrOrganisations: "opgeschort sinds 2 okt, API
+		 * geblokkeerd"); empty for an active one.
+		 *
+		 * @spec openspec/specs/tenant-lifecycle/spec.md
+		 * @return {string}
+		 */
+		lifecycleLine() {
+			const organisation = this.usageOrganisation
+			const lines = {
+				suspended: ['suspendedAt', (date) => t('openregister', 'Suspended since {date}, API blocked', { date })],
+				deprovisioning: ['deprovisionedAt', (date) => t('openregister', 'Being removed since {date}', { date })],
+				retained: ['retainedAt', (date) => t('openregister', 'Retained since {date}', { date })],
+			}
+			const line = lines[this.lifecycleOf(organisation)]
+			if (!organisation || !line || !organisation[line[0]]) {
+				return ''
+			}
+			const date = new Date(organisation[line[0]]).toLocaleDateString(getCanonicalLocale(), { day: 'numeric', month: 'short' })
+			return line[1](date)
 		},
 
 		/**
