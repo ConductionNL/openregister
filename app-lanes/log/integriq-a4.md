@@ -66,3 +66,4 @@
 - 2026-12-09T00:51:27Z PR integriq#4605 batch 11 Fixes #1507 (EUDI claim event + callback), MERGE PLEASE; NOTE to learniq owner for the registrar class name. [skip ci]
 - 2026-12-09T00:53:47Z PR integriq#4606 batch 10 @spec repoint (Refs #1483), MERGE PLEASE. [skip ci]
 - 2026-12-09T00:55:12Z PR integriq#4607 batch 10 docs links (Refs #365), MERGE PLEASE. NOTE: #2146 and #2119 closable (already done on development). [skip ci]
+- 2026-12-09T00:55:46Z batch 9 read-once checks: NOTE #1024 #1025 #1146 closable; #2148 #1131 #2843 #990 #936 not checkable here. [skip ci]
