@@ -1,2 +1,3 @@
 REPURPOSED coverage playwright (laptop)
 - 2026-12-08T23:23:13Z RUN START cov-pw-local run 1 AXIS=playwright dossiq: leased cov-playwright-dossiq-task-management. gate-19 baseline dossiq development ceac9a50: covered 763 / excluded 2724 / uncovered 3227 of 6714 (task-management 19 uncovered).
+- 2026-12-09T04:53:46Z RESUME after laptop restart: re-leased cov-playwright-dossiq-task-management; stack localhost-1 (:8096) back up with dossiq development a43ac46f and openregister main 118e2002 mounted from own clones, appstore off, occ upgrade running. gate-19 baseline dossiq development: covered 763 / excluded 2727 / uncovered 3227 of 6717.
