@@ -1758,6 +1758,120 @@ kcc_cleanup = [
     req('delete the escalation agent', 'DELETE', OR + '/kccAgent/{{flow_kcc_agent_3}}', status(204, 200)),
 ]
 
+# Part 20 (cov-newman-4 run 8): KCC contact moments and callback requests, as the admin agent.
+# A moment needs a case (the customerContact schema requires one; without it the create is a 500, NOTE),
+# and a non-admin cannot write either (500, NOTE), so the non-admin side asserts the owner scope on reads.
+CM = KCC + '/contact-moments'
+CB = KCC + '/callback-requests'
+CUST = 'newman-customer-' + RUN
+def moment_row(title, *lines):
+    return status(200) + t(title, "const b = pm.response.json();", *lines)
+NOT_FOUND_CM = kerr('Contact moment not found')
+NOT_FOUND_CB = kerr('Callback request not found')
+kcc_contacts = [
+    req('a contact moment on an unknown channel is refused', 'POST', CM, status(400) + kerr('Invalid channel'),
+        body={'channel': 'pigeon', 'case': '{{flow_case}}'}),
+    req('a contact moment with an unknown direction is refused', 'POST', CM, status(400) + kerr('Invalid direction'),
+        body={'channel': 'phone', 'direction': 'sideways', 'case': '{{flow_case}}'}),
+    req('a contact moment with an unknown outcome is refused', 'POST', CM, status(400) + kerr('Invalid outcome'),
+        body={'channel': 'phone', 'outcome': 'maybe', 'case': '{{flow_case}}'}),
+    req('an anonymous caller cannot log a contact moment', 'POST', CM, ANON, who=None,
+        body={'channel': 'phone', 'case': '{{flow_case}}'}),
+    req('log an inbound phone call of ten minutes on the case', 'POST', CM,
+        status(201) + t('the moment is stored for the calling agent, open, with its duration', "const b = pm.response.json();",
+                        "pm.expect(b.channel).to.eql('phone');", "pm.expect(b.direction).to.eql('inbound');",
+                        "pm.expect(b.outcome).to.eql('open');", "pm.expect(b.kccAgentRef).to.eql(pm.collectionVariables.get('admin_user'));",
+                        "pm.expect(b.case).to.eql(pm.collectionVariables.get('flow_case'));",
+                        "pm.expect(b.durationSeconds).to.eql(600);", "pm.expect(b.tags).to.eql(['paspoort']);",
+                        save('flow_cm_1', 'b.id')),
+        body={'channel': 'phone', 'subject': 'Vraag over een aanvraag', 'summary': 'Belt over de status', 'customerRef': CUST,
+              'case': '{{flow_case}}', 'tags': ['paspoort'], 'startedAt': '2026-12-01T09:00:00Z', 'endedAt': '2026-12-01T09:10:00Z'}),
+    req('log an outbound mail to the same customer, a callback is planned', 'POST', CM,
+        status(201) + t('the second moment keeps its direction and outcome', "const b = pm.response.json();",
+                        "pm.expect(b.direction).to.eql('outbound');", "pm.expect(b.outcome).to.eql('callback_scheduled');",
+                        "pm.expect(b).to.not.have.property('durationSeconds');", save('flow_cm_2', 'b.id')),
+        body={'channel': 'email', 'direction': 'outbound', 'outcome': 'callback_scheduled', 'subject': 'Antwoord per mail',
+              'customerRef': CUST, 'case': '{{flow_case}}'}),
+    req('the phone call reads back', 'GET', CM + '/{{flow_cm_1}}',
+        moment_row('the stored moment is returned', "pm.expect(b.id).to.eql(pm.collectionVariables.get('flow_cm_1'));",
+                   "pm.expect(b.subject).to.eql('Vraag over een aanvraag');")),
+    req('a made-up contact moment is not found', 'GET', CM + '/' + MISSING, status(404) + NOT_FOUND_CM),
+    req('another agent cannot read the moment (its existence is not disclosed)', 'GET', CM + '/{{flow_cm_1}}',
+        status(404) + NOT_FOUND_CM, who=USER),
+    req('an anonymous caller cannot read the moment', 'GET', CM + '/{{flow_cm_1}}', ANON, who=None),
+    req('the list filtered on outcome holds the mail and not the call', 'GET', CM + '?outcome=callback_scheduled',
+        status(200) + t('only moments with that outcome are listed', "const r = pm.response.json().results;",
+                        "const ids = r.map(m => m.id);",
+                        "pm.expect(ids).to.include(pm.collectionVariables.get('flow_cm_2'));",
+                        "pm.expect(ids).to.not.include(pm.collectionVariables.get('flow_cm_1'));",
+                        "pm.expect(r.every(m => m.outcome === 'callback_scheduled')).to.be.true;")),
+    req('the list filtered on channel holds the call and not the mail', 'GET', CM + '?channel=phone',
+        status(200) + t('only phone moments are listed', "const r = pm.response.json().results;",
+                        "const ids = r.map(m => m.id);",
+                        "pm.expect(ids).to.include(pm.collectionVariables.get('flow_cm_1'));",
+                        "pm.expect(ids).to.not.include(pm.collectionVariables.get('flow_cm_2'));")),
+    req('another agent\'s list does not show the admin\'s moments', 'GET', CM,
+        status(200) + t('neither moment is listed', "const ids = pm.response.json().results.map(m => m.id);",
+                        "pm.expect(ids).to.not.include(pm.collectionVariables.get('flow_cm_1'));",
+                        "pm.expect(ids).to.not.include(pm.collectionVariables.get('flow_cm_2'));"), who=USER),
+    req('an anonymous caller cannot list moments', 'GET', CM, ANON, who=None),
+    req('the call\'s related moments are the other contacts of the same customer', 'GET', CM + '/{{flow_cm_1}}/related',
+        status(200) + t('the mail is related, the call itself is not', "const ids = pm.response.json().results.map(m => m.id);",
+                        "pm.expect(ids).to.eql([pm.collectionVariables.get('flow_cm_2')]);")),
+    req('related moments of a made-up moment are not found', 'GET', CM + '/' + MISSING + '/related', status(404) + NOT_FOUND_CM),
+    req('another agent cannot read the related moments', 'GET', CM + '/{{flow_cm_1}}/related', status(404) + NOT_FOUND_CM, who=USER),
+    req('an update to an unknown outcome is refused', 'PUT', CM + '/{{flow_cm_1}}', status(400) + kerr('Invalid outcome'),
+        body={'outcome': 'maybe'}),
+    req('another agent cannot update the moment', 'PUT', CM + '/{{flow_cm_1}}', status(400) + NOT_FOUND_CM, who=USER,
+        body={'outcome': 'resolved'}),
+    req('an anonymous caller cannot update the moment', 'PUT', CM + '/{{flow_cm_1}}', ANON, who=None, body={'outcome': 'resolved'}),
+    req('the call is resolved, summarised and ended later', 'PUT', CM + '/{{flow_cm_1}}',
+        moment_row('the new outcome, summary and duration are stored', "pm.expect(b.outcome).to.eql('resolved');",
+                   "pm.expect(b.summary).to.eql('Status doorgegeven');", "pm.expect(b.durationSeconds).to.eql(900);",
+                   "pm.expect(b.channel).to.eql('phone');"),
+        body={'outcome': 'resolved', 'summary': 'Status doorgegeven', 'endedAt': '2026-12-01T09:15:00Z'}),
+    req('the resolved call reads back', 'GET', CM + '/{{flow_cm_1}}',
+        moment_row('the update is kept', "pm.expect(b.outcome).to.eql('resolved');", "pm.expect(b.durationSeconds).to.eql(900);")),
+    req('a callback without a phone number is refused', 'POST', CB, status(400) + kerr('customerPhone is required'),
+        body={'reason': 'terugbellen'}),
+    req('a callback with an unreadable time is refused', 'POST', CB, status(400) + kerr('Invalid scheduledFor'),
+        body={'customerPhone': '0612345678', 'scheduledFor': 'morgen ergens'}),
+    req('an anonymous caller cannot plan a callback', 'POST', CB, ANON, who=None, body={'customerPhone': '0612345678'}),
+    req('plan a callback for the mail', 'POST', CB,
+        status(201) + t('the callback is scheduled for the calling agent', "const b = pm.response.json();",
+                        "pm.expect(b.status).to.eql('scheduled');", "pm.expect(b.attemptCount).to.eql(0);",
+                        "pm.expect(b.preferredAgent).to.eql(pm.collectionVariables.get('admin_user'));",
+                        "pm.expect(b.contactMomentRef).to.eql(pm.collectionVariables.get('flow_cm_2'));",
+                        "pm.expect(new Date(b.scheduledFor).toISOString()).to.eql('2026-12-10T10:00:00.000Z');",
+                        save('flow_cb', 'b.id')),
+        body={'customerPhone': '0612345678', 'reason': 'Klant wil teruggebeld worden', 'scheduledFor': '2026-12-10T10:00:00Z',
+              'contactMomentRef': '{{flow_cm_2}}'}),
+    req('the scheduled callbacks include it', 'GET', CB + '?status=scheduled',
+        status(200) + t('the callback is listed as scheduled', "const r = pm.response.json().results;",
+                        "pm.expect(r.map(c => c.id)).to.include(pm.collectionVariables.get('flow_cb'));",
+                        "pm.expect(r.every(c => c.status === 'scheduled')).to.be.true;")),
+    req('another agent\'s callbacks do not include it', 'GET', CB,
+        status(200) + t('the admin\'s callback is not listed', "pm.expect(pm.response.json().results.map(c => c.id)).to.not.include(pm.collectionVariables.get('flow_cb'));"),
+        who=USER),
+    req('an anonymous caller cannot list callbacks', 'GET', CB, ANON, who=None),
+    req('cancelling a made-up callback is not found', 'POST', CB + '/' + MISSING + '/cancel', status(404) + NOT_FOUND_CB),
+    req('another agent cannot cancel the callback', 'POST', CB + '/{{flow_cb}}/cancel', status(404) + NOT_FOUND_CB, who=USER),
+    req('an anonymous caller cannot cancel the callback', 'POST', CB + '/{{flow_cb}}/cancel', ANON, who=None),
+    req('the agent cancels the callback', 'POST', CB + '/{{flow_cb}}/cancel',
+        status(200) + t('the callback is cancelled', "const b = pm.response.json();", "pm.expect(b.status).to.eql('cancelled');",
+                        "pm.expect(b.id).to.eql(pm.collectionVariables.get('flow_cb'));")),
+    req('the cancelled callback has left the scheduled list', 'GET', CB + '?status=scheduled',
+        status(200) + t('it is no longer scheduled', "pm.expect(pm.response.json().results.map(c => c.id)).to.not.include(pm.collectionVariables.get('flow_cb'));")),
+    req('the cancelled list holds it', 'GET', CB + '?status=cancelled',
+        status(200) + t('it is listed as cancelled', "pm.expect(pm.response.json().results.map(c => c.id)).to.include(pm.collectionVariables.get('flow_cb'));")),
+]
+kcc_contacts_cleanup = [
+    req('delete the callback', 'DELETE', OR + '/callbackRequest/{{flow_cb}}', status(204, 200)),
+    req('delete the phone call', 'DELETE', OR + '/customerContact/{{flow_cm_1}}', status(204, 200)),
+    req('delete the mail', 'DELETE', OR + '/customerContact/{{flow_cm_2}}', status(204, 200)),
+    req('the deleted call is gone', 'GET', CM + '/{{flow_cm_1}}', status(404) + NOT_FOUND_CM),
+]
+
 cleanup = [
     req('delete the goal', 'DELETE', '/index.php/apps/openregister/api/objects/dossiq/casePlanGoal/{{flow_goal}}', status(204, 200)),
     req('the case has no goals left', 'GET', C + '/goals',
@@ -1823,14 +1937,15 @@ items = [setup,
          {'name': '22 seeded: a moved term offered to the cases that wait on it, declined and accepted', 'item': termfollow},
          {'name': '23 seeded: a handler\'s absence covered by a substitute (refusals, substituted work, actions, caseload release, revoke)', 'item': substitution},
          {'name': '24 seeded: KCC routing rules (refusals, priority, escalation, agent ranking, switched off, deleted)', 'item': kcc_routing},
-         {'name': '98 cleanup', 'item': cleanup + sub_cleanup + kcc_cleanup}] + teardown
+         {'name': '25 seeded: KCC contact moments and callbacks (refusals, owner scope, filters, related, update, cancel)', 'item': kcc_contacts},
+         {'name': '98 cleanup', 'item': cleanup + sub_cleanup + kcc_cleanup + kcc_contacts_cleanup}] + teardown
 if os.environ.get('DQ_WITHOUT_TERMFOLLOW'):
     # dossiq#9241 (term-follow decline fix) not on the base yet: leave part 17 out.
     items = [i for i in items if not i.get('name', '').startswith('22 ')]
     for i in items:
         if i.get('name') == '98 cleanup':
             i['item'] = [r for r in i['item'] if 'flow_tf_' not in json.dumps(r)]
-variables = read['variable'] + [{'key': k, 'value': ''} for k in ('flow_case_type', 'flow_case', 'flow_case_2', 'flow_goal', 'flow_finding_type', 'flow_finding_case', 'flow_session_type', 'flow_session_case', 'flow_finding', 'flow_far', 'flow_near', 'flow_session', 'flow_session_waived', 'flow_template', 'flow_run', 'flow_link_type', 'flow_link_case', 'flow_link_parent', 'flow_adm_type', 'flow_adm_case', 'flow_ref_role', 'flow_ref_type', 'flow_ref_type_2', 'flow_ref_case', 'flow_ref_case_2', 'flow_formula', 'flow_tender', 'flow_supplier', 'flow_bid_1', 'flow_bid_2', 'flow_bid_3', 'flow_evaluation_1', 'flow_evaluation_2', 'flow_work_case', 'flow_incident', 'flow_life_type', 'flow_life_case', 'flow_acts_case', 'flow_hand_case', 'flow_transfer_1', 'flow_transfer_2', 'flow_cust_case', 'flow_takeover_1', 'flow_takeover_2', 'flow_cust_moved_at', 'flow_arch_case', 'flow_term_slug', 'flow_term_type', 'flow_term_def', 'flow_term_case', 'flow_term_auto', 'flow_term', 'flow_term_end', 'flow_term_far', 'flow_term_ext', 'flow_term_sup', 'flow_ms_type', 'flow_ms_1', 'flow_ms_2', 'flow_ms_other', 'flow_ms_case', 'flow_tf_source', 'flow_tf_first', 'flow_tf_second', 'flow_tf_term_source', 'flow_tf_term_first', 'flow_tf_term_second', 'flow_tf_source_end', 'flow_tf_first_end', 'flow_tf_second_end', 'flow_tf_source_new', 'flow_tf_first_new', 'flow_tf_task_first', 'flow_tf_task_second', 'flow_handler', 'flow_handler_password', 'flow_handler_token', 'flow_sub_start', 'flow_sub_end', 'flow_sub_type', 'flow_sub_case', 'flow_sub', 'flow_sub_scoped', 'flow_sub_again', 'flow_kcc_run', 'flow_kcc_agent_1', 'flow_kcc_agent_2', 'flow_kcc_agent_3', 'flow_kcc_rule_a', 'flow_kcc_rule_b')]
+variables = read['variable'] + [{'key': k, 'value': ''} for k in ('flow_case_type', 'flow_case', 'flow_case_2', 'flow_goal', 'flow_finding_type', 'flow_finding_case', 'flow_session_type', 'flow_session_case', 'flow_finding', 'flow_far', 'flow_near', 'flow_session', 'flow_session_waived', 'flow_template', 'flow_run', 'flow_link_type', 'flow_link_case', 'flow_link_parent', 'flow_adm_type', 'flow_adm_case', 'flow_ref_role', 'flow_ref_type', 'flow_ref_type_2', 'flow_ref_case', 'flow_ref_case_2', 'flow_formula', 'flow_tender', 'flow_supplier', 'flow_bid_1', 'flow_bid_2', 'flow_bid_3', 'flow_evaluation_1', 'flow_evaluation_2', 'flow_work_case', 'flow_incident', 'flow_life_type', 'flow_life_case', 'flow_acts_case', 'flow_hand_case', 'flow_transfer_1', 'flow_transfer_2', 'flow_cust_case', 'flow_takeover_1', 'flow_takeover_2', 'flow_cust_moved_at', 'flow_arch_case', 'flow_term_slug', 'flow_term_type', 'flow_term_def', 'flow_term_case', 'flow_term_auto', 'flow_term', 'flow_term_end', 'flow_term_far', 'flow_term_ext', 'flow_term_sup', 'flow_ms_type', 'flow_ms_1', 'flow_ms_2', 'flow_ms_other', 'flow_ms_case', 'flow_tf_source', 'flow_tf_first', 'flow_tf_second', 'flow_tf_term_source', 'flow_tf_term_first', 'flow_tf_term_second', 'flow_tf_source_end', 'flow_tf_first_end', 'flow_tf_second_end', 'flow_tf_source_new', 'flow_tf_first_new', 'flow_tf_task_first', 'flow_tf_task_second', 'flow_handler', 'flow_handler_password', 'flow_handler_token', 'flow_sub_start', 'flow_sub_end', 'flow_sub_type', 'flow_sub_case', 'flow_sub', 'flow_sub_scoped', 'flow_sub_again', 'flow_kcc_run', 'flow_kcc_agent_1', 'flow_kcc_agent_2', 'flow_kcc_agent_3', 'flow_kcc_rule_a', 'flow_kcc_rule_b', 'flow_cm_1', 'flow_cm_2', 'flow_cb')]
 col = {'info': {'name': 'dossiq-api-flows',
                 'description': 'Seeded success paths on dossiq\'s own case routes: seeds a case type and two cases through the OpenRegister objects API, then adds/lists/closes a goal, checks the access purpose, relates/unrelates the cases (both sides), records/approves a finding with the letter refusals, plans/attends/minutes/waives a hearing, submits conforming and failing checklist runs, links and unlinks a declared relation role, judges admissibility and checks the refusal guards, refuses a case to a declared role\'s team and to a destination no role answers, scores admissible bids with the case\'s price-quality formula and reads the ranked evaluation matrix, raises and clears the attention flag, claims and releases a case, records/assigns/settles an incident, suspends/resumes/extends a case up to its limit, holds and releases a case, records incompleteness, drafts and promotes a case, hands a case to a team (refused, then accepted), merges a duplicate case into another, reads a case\'s chain of custody and its holder on a day, asks for a takeover that is refused and then accepted (the chain moves, the seat follows) and reads the unit\'s holdings, archives a finished case, restores it and archives it again, opens a case\'s statutory term (by itself and by hand), pauses, resumes, extends it to its ceiling and past it as a supervisor, completes it and reads its history, marks a milestone, reads the progress and the board and reverses it, offers a moved term to the cases that wait on it (one declines, one accepts), with error paths and non-admin/anonymous refusals on the real objects, removes the goal, finding, hearings, checklist template, organisation role, scoring formula, supplier, bids, evaluations, incident, handovers, takeovers, term instances, term definition and milestones; the cases stay because the case schema is archival (delete refused, asserted), and each run seeds fresh ones. Generated by cov/tools/newman-flows/gen_dq.py on the sig-pipeline/state branch.',
                 'schema': 'https://schema.getpostman.com/json/collection/v2.1.0/collection.json'},
