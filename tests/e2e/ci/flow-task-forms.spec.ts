@@ -1,4 +1,4 @@
-import type { APIRequestContext, Page } from '@playwright/test'
+import type { APIRequestContext, Browser, Page } from '@playwright/test'
 
 /*
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -13,7 +13,9 @@ import type { APIRequestContext, Page } from '@playwright/test'
  * disabled row saying why. A mandatory checklist item that is unchecked refuses
  * the completion naming the item. Editing the flow does not change the form of
  * a task that is already open. A form may mix subject fields and answers: the
- * subject field lands on the subject, the answer stays on the task.
+ * subject field lands on the subject, the answer stays on the task. A form of
+ * answers only needs no subject and no write right: a colleague answers it on
+ * the task page and the flow routes on `answers.<field>`.
  *
  * @e2e flow-task-forms::a-step-with-no-form-still-completes
  * @e2e flow-task-forms::a-transition-required-field-renders-as-required
@@ -22,9 +24,11 @@ import type { APIRequestContext, Page } from '@playwright/test'
  * @e2e flow-task-forms::an-unchecked-mandatory-item-refuses-the-completion
  * @e2e flow-task-forms::editing-the-flow-leaves-an-open-tasks-form-alone
  * @e2e flow-task-forms::subject-fields-and-answers-in-one-form
+ * @e2e flow-task-forms::an-answer-field-steers-the-flow-without-touching-the-subject
  *
  * HERMETIC BY CONSTRUCTION. It creates its own register, schema, objects,
- * tasks and flow over the OpenRegister API, and removes the flow afterwards.
+ * tasks, flows and user over the OpenRegister and OCS APIs, and removes the
+ * flows and the user afterwards.
  */
 import { expect, request as pwRequest, test } from '@playwright/test'
 import * as fs from 'fs'
@@ -41,6 +45,8 @@ const ADMIN_PASS = process.env.ADMIN_PASSWORD || process.env.OR_PASS || 'admin'
 const RUN = `${Date.now().toString(36)}${process.pid.toString(36)}`
 const API = '/index.php/apps/openregister/api'
 const APP = '/index.php/apps/openregister'
+const PERFORMER = `pieter${RUN}`
+const PERFORMER_PASS = `Antwoord-${RUN}-e2e!`
 
 let admin: APIRequestContext
 let registerId = 0
@@ -129,6 +135,31 @@ async function shownFields(page: Page): Promise<string[]> {
 	return ids
 }
 
+/**
+ * A browser page signed in as the spec's performer, not the admin.
+ *
+ * @param browser The browser.
+ * @return The page.
+ */
+async function signedInAsPerformer(browser: Browser): Promise<Page> {
+	// Its own credentials, stated outright: the suite's config sends the
+	// admin's Authorization header from every context unless replaced here.
+	const context = await browser.newContext({
+		baseURL: BASE,
+		storageState: { cookies: [], origins: [] },
+		extraHTTPHeaders: {
+			Authorization: `Basic ${Buffer.from(`${PERFORMER}:${PERFORMER_PASS}`).toString('base64')}`,
+			'OCS-APIRequest': 'true',
+		},
+	})
+	const page = await context.newPage()
+	await page.goto('/index.php/apps/dashboard/', { waitUntil: 'domcontentloaded' })
+	await expect(page.locator('#user-menu, header [aria-label="Settings menu"]').first()).toBeVisible({ timeout: 60_000 })
+	const me = await page.evaluate(() => (window as unknown as { OC?: { getCurrentUser?: () => { uid: string } } }).OC?.getCurrentUser?.().uid)
+	expect(me).toBe(PERFORMER)
+	return page
+}
+
 test.describe('a task form filled in on the task page', () => {
 	test.describe.configure({ mode: 'serial', timeout: 120_000 })
 
@@ -168,12 +199,15 @@ test.describe('a task form filled in on the task page', () => {
 			data: { title: `Taakformulier ${RUN}`, slug: `taakformulier-${RUN}`, schemas: [schemaId] },
 		})
 		expect(linked.status(), await linked.text()).toBeLessThan(300)
+		const user = await admin.post('/ocs/v2.php/cloud/users?format=json', { data: { userid: PERFORMER, password: PERFORMER_PASS } })
+		expect(user.ok(), await user.text()).toBeTruthy()
 	})
 
 	test.afterAll(async () => {
 		for (const id of flows) {
 			await admin.delete(`${API}/flows/${id}`).catch(() => undefined)
 		}
+		await admin.delete(`/ocs/v2.php/cloud/users/${PERFORMER}?format=json`).catch(() => undefined)
 		await admin.dispose()
 	})
 
@@ -369,5 +403,88 @@ test.describe('a task form filled in on the task page', () => {
 		expect(object.returnToStep ?? null).toBeNull()
 		const after = await (await admin.get(`${API}/flow-tasks/${uuid}`)).json()
 		expect(after.responses).toMatchObject({ returnToStep: '1' })
+	})
+
+	test('an answer field on a subject-less step steers the flow and writes nothing', async ({ browser, page }) => {
+		const name = `Terugsturen ${RUN}`
+		// A colleague with no right on any object answers a step that has no
+		// subject at all; the switch after it routes on the answer.
+		const created = await admin.post(`${API}/flows`, {
+			data: {
+				name,
+				description: 'Created by the flow-task-forms e2e spec.',
+				trigger: 'manual',
+				enabled: true,
+				nodes: [
+					{ id: 'start', type: 'openregister.trigger-manual', config: {} },
+					{
+						id: 'ask',
+						type: 'openregister.user-task',
+						label: 'Kies vervolgstap',
+						config: {
+							title: `Kies vervolgstap ${RUN}`,
+							assignee: { type: 'user', id: PERFORMER },
+							formKind: 'fields',
+							formSchema: schemaId,
+							formFields: [{ field: 'returnToStep', required: true, answer: true }],
+							advance: 'all',
+						},
+					},
+					{
+						id: 'route',
+						type: 'openregister.switch',
+						label: 'Op antwoord',
+						config: {},
+						exits: [
+							{ id: 'back', condition: { '==': [{ var: 'json.task.answers.returnToStep' }, '1'] } },
+							// An exclusive switch needs an else.
+							{ id: 'onward' },
+						],
+					},
+					{ id: 'back', type: 'openregister.set-fields', label: 'Terug naar stap 1', config: { set: { vervolg: 'terug' } } },
+					{ id: 'onward', type: 'openregister.set-fields', label: 'Door naar besluit', config: { set: { vervolg: 'door' } } },
+					{ id: 'end', type: 'openregister.end', config: {} },
+				],
+				edges: [
+					{ id: 'e1', from: 'start', to: 'ask' },
+					{ id: 'e2', from: 'ask', to: 'route' },
+					{ id: 'e3', from: 'route', fromExit: 'back', to: 'back' },
+					{ id: 'e4', from: 'route', fromExit: 'onward', to: 'onward' },
+					{ id: 'e5', from: 'back', to: 'end' },
+					{ id: 'e6', from: 'onward', to: 'end' },
+				],
+			},
+		})
+		expect(created.status(), await created.text()).toBeLessThan(300)
+		const flowId = String((await created.json()).id)
+		flows.push(flowId)
+		const published = await admin.post(`${API}/flows/${flowId}/publish`, { data: {} })
+		expect(published.status(), await published.text()).toBeLessThan(300)
+		const started = await admin.post(`${API}/flows/${flowId}/run`, { data: { sync: true } })
+		expect(started.status(), await started.text()).toBeLessThan(300)
+		const runUuid = String((await started.json()).uuid)
+		const rows = (await (await admin.get(`${API}/flow-tasks?runUuid=${runUuid}`)).json()).results ?? []
+		expect(rows).toHaveLength(1)
+		const taskUuid = String(rows[0].uuid)
+		expect(rows[0].objectUuid ?? null).toBeNull()
+
+		const performer = await signedInAsPerformer(browser)
+		await openTask(performer, taskUuid, `Kies vervolgstap ${RUN}`)
+		await expect(fieldInput(performer, 'returnToStep')).toHaveAttribute('required', '')
+		await fieldInput(performer, 'returnToStep').fill('1')
+		await performer.getByTestId('task-complete').click()
+		await expect(performer.getByTestId('task-state')).toHaveText('Completed', { timeout: 30_000 })
+		await expect(performer.getByTestId('task-form-refusal')).toHaveCount(0)
+		await performer.context().close()
+
+		// The answer is kept on the task, and the run went the way it said.
+		const after = await (await admin.get(`${API}/flow-tasks/${taskUuid}`)).json()
+		expect(after.responses).toMatchObject({ returnToStep: '1' })
+		await page.goto(`${APP}/flow-runs/${runUuid}`, { waitUntil: 'domcontentloaded' })
+		await expect(page.getByTestId('run-detail-title')).toContainText(name, { timeout: 30_000 })
+		await expect(page.getByTestId('run-detail-status')).toHaveText('Completed', { timeout: 30_000 })
+		const step = (label: string) => page.getByTestId('run-detail-steps').locator('li').filter({ has: page.locator('strong').getByText(label, { exact: true }) })
+		await expect(step('Terug naar stap 1')).not.toContainText('Not reached')
+		await expect(step('Door naar besluit')).toContainText('Not reached')
 	})
 })
