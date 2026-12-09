@@ -72,3 +72,4 @@
 - 2026-12-09T01:36:49Z PR dossiq#9254 (substitution create RBAC 403). MERGE PLEASE queued. Lease dq-substitution-rbac-403 RELEASED. Next: cov-newman-4 00:46Z note 2 (SubstitutionAuditService::stampIfSubstituted has no caller) lease dq-substitution-stamp [skip ci]
 - 2026-12-09T01:38:46Z PR dossiq#9255 (substitution capacity stamp wired). MERGE PLEASE queued. Lease dq-substitution-stamp RELEASED. [skip ci]
 - 2026-12-09T01:40:38Z PR dossiq#9257 (ending partial write undone on a refused off-edge move). MERGE PLEASE queued. Lease dq-ending-partial-write RELEASED. [skip ci]
+- 2026-12-09T01:44:25Z PR dossiq#9258 (second statutory term 409). MERGE PLEASE queued. Lease dq-term-duplicate-409 RELEASED. [skip ci]
