@@ -230,6 +230,7 @@ import { navigationStore, organisationStore } from '../../store/store.js'
 										:title="t('openregister', 'Special rights')">
 										<SpecialRightsTable
 											:selected="selectedSpecialRights"
+											:readonly="!canChangeSpecialRights"
 											:narrowed="narrowedSpecialRights"
 											:groups="filteredAvailableGroups"
 											@update="updateSpecialRight" />
@@ -283,6 +284,7 @@ import { navigationStore, organisationStore } from '../../store/store.js'
 
 <script>
 import { CnDialog } from '@conduction/nextcloud-vue'
+import { getCurrentUser } from '@nextcloud/auth'
 import { showError, showSuccess } from '@nextcloud/dialogs'
 import {
 	NcButton,
@@ -420,6 +422,22 @@ export default {
 	computed: {
 		// A <script setup> binding is not on `this`, and a watch path reads `this`.
 		organisationStore: () => organisationStore,
+
+		/**
+		 * Whether this caller may change who holds a special right: an
+		 * administrator, the organisation's owner, or the creator of a new one.
+		 *
+		 * @spec openspec/specs/organisation-special-rights/spec.md#requirement-only-an-administrator-or-the-owner-changes-special-rights-req-osr-005
+		 * @return {boolean} True when the Special rights tab is editable.
+		 */
+		canChangeSpecialRights() {
+			const user = getCurrentUser()
+			if (!this.organisationStore.organisationItem?.uuid || user?.isAdmin === true) {
+				return true
+			}
+			const owner = this.organisationStore.organisationItem?.owner
+			return Boolean(user?.uid) && owner === user.uid
+		},
 
 		/**
 		 * @spec exclude Names the form item for the quota fields; UI plumbing.
