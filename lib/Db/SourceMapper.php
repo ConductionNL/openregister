@@ -26,7 +26,6 @@ namespace OCA\OpenRegister\Db;
 use DateTime;
 use OCA\OpenRegister\Kernel\Contracts\EntityEventsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
-use OCA\OpenRegister\Service\OrganisationServiceInterface;
 use OCA\OpenRegister\Db\Tenancy\TenancyServices;
 use OCP\AppFramework\Db\Entity;
 use OCP\AppFramework\Db\QBMapper;
@@ -57,14 +56,6 @@ class SourceMapper extends QBMapper implements SourceMapperInterface {
 
 	use ColumnFiltersTrait;
 	use MultiTenancyTrait;
-
-	/**
-	 * Organisation service for multi-tenancy
-	 *
-	 * @var OrganisationServiceInterface
-	 */
-	// REMOVED: Services should not be in mappers.
-	// Private OrganisationService $organisationService.
 
 	/**
 	 * User session for current user (read by MultiTenancyTrait via isset guards)
