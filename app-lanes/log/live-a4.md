@@ -48,3 +48,4 @@
 - 2026-12-09T02:00:26Z MERGED pipelinq#4936 (518bdfba): holiday calendar name must be a slug before it becomes a file path (cov-unit-2/cov-unit-4 NOTEs); new test red->green, Tail2 coverage test no longer uses the traversal, Holiday/Sla/BusinessHours unit OK. Lease xrepo-pipelinq-holiday-calendar-name released. [skip ci]
 - 2026-12-09T02:11:59Z MERGED by the coordinator: openregister#14252 (FlowRunMarkingStoreTest). Still in queue: #14250 (main-red fixes added by another lane). [skip ci]
 - 2026-12-09T02:13:26Z MERGED by the coordinator: nextcloud-vue#3402 (CnFlowDetail names the blocking-findings, unknown-changed-field and runs-in-flight refusals; cov-pw-4 NOTE part 1). Still in queue: openregister#14270 (part 2). [skip ci]
+- 2026-12-09T02:13:40Z MERGED by the coordinator: openregister#14270 (preflight message no longer says 'Refusing the save'), #14252 (FlowRunMarkingStoreTest). Still in queue: #14250 (now carries the main-red fixes, see below). [skip ci]
