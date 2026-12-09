@@ -2827,7 +2827,7 @@ components:
       - ".*/lib/Event/(CredentialRelinkRequiredEvent|DeepLinkRegistrationEvent|HandoffExecutedEvent|HandoffExecutedSource|HandoffExecutedTarget|RegisterLeafProvidersEvent|ToolRegistrationEvent)[.]php"
       - ".*/lib/Exception/(ProviderUnavailableException)[.]php"
       - ".*/lib/Federation/[^/]*"
-      - ".*/lib/Listener/(CalendarObjectChangedListener|CalendarObjectDeletedListener|HandoffDeclarationChecksListener|MailMessageLinksListener|OwnedWebhooksEndWithOwnerListener|SourceFetcherRegistrationListener|WebhookRequestInterceptionListener)[.]php"
+      - ".*/lib/Listener/(BrokerSessionNonceListener|CalendarObjectChangedListener|CalendarObjectDeletedListener|HandoffDeclarationChecksListener|MailMessageLinksListener|OwnedWebhooksEndWithOwnerListener|SourceFetcherRegistrationListener|WebhookRequestInterceptionListener)[.]php"
       - ".*/lib/Mcp/[^/]*"
       - ".*/lib/Mcp/Attribute/[^/]*"
       - ".*/lib/Mcp/BuiltIn/AbstractBuiltInToolProvider[.]php"
