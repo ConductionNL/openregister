@@ -1624,7 +1624,7 @@ OC.L10N.register(
     "Extension Template" : "Pagarinājuma veidne",
     "Extensions" : "Paplašinājumi",
     "External" : "Ārējs",
-    "External images and content are blocked to protect your privacy." : "Ārējie attēli un saturs ir bloķēti, lai aizsargātu jūsu privātumu.",
+    "External images and content are blocked to protect your privacy." : "Ārējie attēli un saturs ir bloķēti, lai aizsargātu tavu privātumu.",
     "External register" : "Ārējais reģistrs",
     "Extra query parameters" : "Papildu vaicājuma parametri",
     "Extract in batches on a schedule" : "Izvilkt partijās pēc grafika",
