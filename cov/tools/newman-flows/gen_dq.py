@@ -61,7 +61,7 @@ goals = [
         status(422) + t('the refusal names the closing state', "pm.expect(pm.response.json().code).to.eql('goal_close_needs_a_closing_state');"),
         body={'state': 'bogus'}),
     req('closing a goal that does not exist is refused', 'POST', C + '/goals/' + MISSING + '/close',
-        status(422) + t('the goal is not found', "pm.expect(pm.response.json().code).to.eql('goal_not_found');"),
+        status(404) + t('the goal is not found', "pm.expect(pm.response.json().code).to.eql('goal_not_found');"),
         body={'state': 'met', 'observation': 'x'}),
     req('a non-admin outsider cannot close the goal', 'POST', C + '/goals/{{flow_goal}}/close',
         status(403), who=USER, body={'state': 'met', 'observation': 'x'}),
@@ -1150,6 +1150,12 @@ terms = [
         body={'caseId': '{{flow_term_case}}'}),
     req('a term for a case type that does not exist is refused', 'POST', TI, status(400) + tmsg('zaaktype could not be resolved'),
         body={'caseId': '{{flow_term_case}}', 'caseType': MISSING}),
+    req('a second statutory term on the case is a conflict', 'POST', TI,
+        status(409) + t('the refusal names the term that already runs', "const b = pm.response.json();",
+                        "pm.expect(b.rule).to.eql('term-already-running');",
+                        "pm.expect(b.id).to.eql(pm.collectionVariables.get('flow_term_auto'));"),
+        body={'caseId': '{{flow_term_case}}', 'caseType': '{{flow_term_type}}'}),
+    req('remove the term the case opened itself', 'DELETE', OR + '/deadlineInstance/{{flow_term_auto}}', status(204, 200)),
     req('a term for a case type without a definition is refused', 'POST', TI,
         status(400) + tmsg('No active TermijnDefinitie configured'),
         body={'caseId': '{{flow_term_case}}', 'caseType': 'newman-flows-no-such-type'}),
@@ -2119,6 +2125,118 @@ kcc_desk_cleanup = [
     req('delete the recorded call', 'DELETE', OR + '/contactmoment/{{flow_kcc_cm}}', status(204, 200)),
 ]
 
+# Part 23 (cov-newman-4 run 10): the mandate registries (admin settings). Roles, role assignments,
+# mandates and the decision list; the delete guard on a role still referenced by a mandate or by an
+# assignment that has not ended. PATCH stores the whole body (a partial body 500s, a made-up id is
+# upserted), validation failures answer 500 and a made-up role delete 500s (NOTE queued), so those are not asserted.
+MR = '/index.php/apps/dossiq/api/mandate'
+ROLE_A, ROLE_B = 'Newman mandaatrol A ' + RUN, 'Newman mandaatrol B ' + RUN
+def role_body(name, level, team):
+    return {'roleName': name, 'roleType': 'ambtelijk', 'mandateLevel': level, 'team': team}
+def assignment_body(role, kind, start, end=None):
+    b = {'userId': 'admin', 'roleId': role, 'allocationType': kind, 'validFrom': start}
+    if end:
+        b['validUntil'] = end
+    return b
+def mandate_body(role):
+    return {'mandateNumber': 'NM-' + RUN, 'mandateDecision': '{{flow_mr_decision}}', 'mandateeRole': role,
+            'competenceType': 'mandate', 'status': 'active', 'validFrom': '2026-01-01'}
+MR_ADMIN = status(403) + t('the refusal names the admin setting', "pm.expect(pm.response.json().message).to.match(/must be an admin/);")
+def listed(var, present=True):
+    neg = '' if present else '.not'
+    return t('the row is ' + ('listed' if present else 'gone from the list'), "const ids = pm.response.json().map(x => x['@self'].id);",
+             f"pm.expect(ids){neg}.to.include(pm.collectionVariables.get('{var}'));")
+def guard(text):
+    return status(409) + t('the refusal names what still references the role',
+                           f"pm.expect(pm.response.json().message).to.eql({json.dumps('This role cannot be deleted while it is still referenced by ' + text)});")
+mandate_reg = [
+    req('a non-admin cannot list the mandate decisions', 'GET', MR + '/besluiten', MR_ADMIN, who=USER),
+    req('an anonymous caller cannot list the mandate decisions', 'GET', MR + '/besluiten', status(401), who=None),
+    req('seed a mandate decision', 'POST', OR + '/mandateDecision',
+        status(201) + t('the decision is stored as determined', "const b = pm.response.json();",
+                        "pm.expect(b.status).to.eql('determined');", save('flow_mr_decision', 'b.id')),
+        body={'decisionNumber': 'NM-B-' + RUN, 'decisionName': 'Newman mandaatbesluit', 'status': 'determined', 'effectiveFrom': '2026-01-01'}),
+    req('the decision is listed among the mandate decisions', 'GET', MR + '/besluiten',
+        status(200) + t('the list is an array', "pm.expect(pm.response.json()).to.be.an('array');") + listed('flow_mr_decision')),
+    req('a non-admin cannot create a role', 'POST', MR + '/rollen', MR_ADMIN, who=USER, body=role_body('x', 1, 'x')),
+    req('an anonymous caller cannot create a role', 'POST', MR + '/rollen', anon_none('id', 'roleName'), who=None, body=role_body('x', 1, 'x')),
+    req('create the first role', 'POST', MR + '/rollen',
+        status(201) + t('the role is stored with its level', "const b = pm.response.json();",
+                        f"pm.expect(b.roleName).to.eql('Newman mandaatrol A ' + pm.collectionVariables.get('flow_kcc_run'));",
+                        "pm.expect(b.mandateLevel).to.eql(2);", "pm.expect(b.roleType).to.eql('ambtelijk');", save('flow_mr_role_a', 'b.id')),
+        body=role_body(ROLE_A, 2, 'Vergunningen')),
+    req('create the second role', 'POST', MR + '/rollen',
+        status(201) + t('the role is stored', "pm.expect(pm.response.json().mandateLevel).to.eql(3);", save('flow_mr_role_b', 'pm.response.json().id')),
+        body=role_body(ROLE_B, 3, 'Handhaving')),
+    req('both roles are listed', 'GET', MR + '/rollen', status(200) + listed('flow_mr_role_a') + listed('flow_mr_role_b')),
+    req('a non-admin cannot list the roles', 'GET', MR + '/rollen', MR_ADMIN, who=USER),
+    req('a non-admin cannot update a role', 'PATCH', MR + '/rollen/{{flow_mr_role_a}}', MR_ADMIN, who=USER, body=role_body('x', 9, 'x')),
+    req('an anonymous caller cannot update a role', 'PATCH', MR + '/rollen/{{flow_mr_role_a}}', anon_none('id', 'roleName'), who=None, body=role_body('x', 9, 'x')),
+    req('raise the first role\'s mandate level', 'PATCH', MR + '/rollen/{{flow_mr_role_a}}',
+        status(200) + t('the new level and team are returned', "const b = pm.response.json();",
+                        "pm.expect(b.id).to.eql(pm.collectionVariables.get('flow_mr_role_a'));",
+                        "pm.expect(b.mandateLevel).to.eql(4);", "pm.expect(b.team).to.eql('Vergunningen en Toezicht');"),
+        body=role_body(ROLE_A, 4, 'Vergunningen en Toezicht')),
+    req('the raised level reads back', 'GET', OR + '/organisatieRol/{{flow_mr_role_a}}',
+        status(200) + t('the stored role carries level 4', "pm.expect(pm.response.json().mandateLevel).to.eql(4);")),
+    req('a non-admin cannot list the role assignments', 'GET', MR + '/toewijzingen', MR_ADMIN, who=USER),
+    req('a non-admin cannot assign a role', 'POST', MR + '/toewijzingen', MR_ADMIN, who=USER, body=assignment_body('{{flow_mr_role_a}}', 'primair', '2026-01-01')),
+    req('an anonymous caller cannot assign a role', 'POST', MR + '/toewijzingen', anon_none('id', 'roleId'), who=None,
+        body=assignment_body('{{flow_mr_role_a}}', 'primair', '2026-01-01')),
+    req('a temporary assignment of the second role that ended in 2025', 'POST', MR + '/toewijzingen',
+        status(201) + t('it is stored with its end date', "const b = pm.response.json();",
+                        "pm.expect(b.roleId).to.eql(pm.collectionVariables.get('flow_mr_role_b'));",
+                        "pm.expect(b.validUntil).to.eql('2025-06-30');", save('flow_mr_assign_old', 'b.id')),
+        body=assignment_body('{{flow_mr_role_b}}', 'tijdelijk', '2025-01-01', '2025-06-30')),
+    req('an assignment that has ended does not keep the second role', 'DELETE', MR + '/rollen/{{flow_mr_role_b}}',
+        status(200) + t('the role without references is deleted', "pm.expect(pm.response.json().message).to.eql('Deleted');"),
+        pre="pm.collectionVariables.set('flow_mr_role_b_gone', pm.collectionVariables.get('flow_mr_role_b'));"),
+    req('the deleted role is gone from the list', 'GET', MR + '/rollen', status(200) + listed('flow_mr_role_b_gone', False)),
+    req('recreate the second role', 'POST', MR + '/rollen',
+        status(201) + t('the role is stored', save('flow_mr_role_b', 'pm.response.json().id')), body=role_body(ROLE_B, 3, 'Handhaving')),
+    req('an open-ended primary assignment', 'POST', MR + '/toewijzingen',
+        status(201) + t('it is stored without an end date', "const b = pm.response.json();",
+                        "pm.expect(b.allocationType).to.eql('primair');", "pm.expect(b.validUntil ?? null).to.eql(null);",
+                        save('flow_mr_assign', 'b.id')),
+        body=assignment_body('{{flow_mr_role_a}}', 'primair', '2026-01-01')),
+    req('both assignments are listed', 'GET', MR + '/toewijzingen', status(200) + listed('flow_mr_assign_old') + listed('flow_mr_assign')),
+    req('a role with a running assignment is not deleted', 'DELETE', MR + '/rollen/{{flow_mr_role_a}}', guard('1 active role assignment(s)')),
+    req('a non-admin cannot delete a role', 'DELETE', MR + '/rollen/{{flow_mr_role_a}}', MR_ADMIN, who=USER),
+    req('an anonymous caller cannot delete a role', 'DELETE', MR + '/rollen/{{flow_mr_role_a}}', status(401), who=None),
+    req('end the assignment in January', 'PATCH', MR + '/toewijzingen/{{flow_mr_assign}}',
+        status(200) + t('the end date is stored', "pm.expect(pm.response.json().validUntil).to.eql('2026-01-31');"),
+        body=assignment_body('{{flow_mr_role_a}}', 'primair', '2026-01-01', '2026-01-31')),
+    req('a non-admin cannot change an assignment', 'PATCH', MR + '/toewijzingen/{{flow_mr_assign}}', MR_ADMIN, who=USER,
+        body=assignment_body('{{flow_mr_role_a}}', 'primair', '2026-01-01')),
+    req('a non-admin cannot create a mandate', 'POST', MR + '/mandaten', MR_ADMIN, who=USER, body=mandate_body('{{flow_mr_role_a}}')),
+    req('an anonymous caller cannot create a mandate', 'POST', MR + '/mandaten', anon_none('id', 'mandateNumber'), who=None, body=mandate_body('{{flow_mr_role_a}}')),
+    req('grant the first role a mandate under the decision', 'POST', MR + '/mandaten',
+        status(201) + t('the mandate names the role and the decision', "const b = pm.response.json();",
+                        "pm.expect(b.mandateeRole).to.eql(pm.collectionVariables.get('flow_mr_role_a'));",
+                        "pm.expect(b.mandateDecision).to.eql(pm.collectionVariables.get('flow_mr_decision'));",
+                        "pm.expect(b.status).to.eql('active');", save('flow_mr_mandate', 'b.id')),
+        body=mandate_body('{{flow_mr_role_a}}')),
+    req('a role holding a mandate is not deleted (the ended assignment no longer counts)', 'DELETE', MR + '/rollen/{{flow_mr_role_a}}', guard('1 mandate(s)')),
+    req('a non-admin cannot move a mandate', 'PATCH', MR + '/mandaten/{{flow_mr_mandate}}', MR_ADMIN, who=USER, body=mandate_body('{{flow_mr_role_b}}')),
+    req('an anonymous caller cannot move a mandate', 'PATCH', MR + '/mandaten/{{flow_mr_mandate}}', anon_none('id', 'mandateeRole'), who=None, body=mandate_body('{{flow_mr_role_b}}')),
+    req('move the mandate to the second role', 'PATCH', MR + '/mandaten/{{flow_mr_mandate}}',
+        status(200) + t('the mandate now names the second role', "pm.expect(pm.response.json().mandateeRole).to.eql(pm.collectionVariables.get('flow_mr_role_b'));"),
+        body=mandate_body('{{flow_mr_role_b}}')),
+    req('the moved mandate reads back', 'GET', OR + '/mandate/{{flow_mr_mandate}}',
+        status(200) + t('the stored mandate names the second role', "pm.expect(pm.response.json().mandateeRole).to.eql(pm.collectionVariables.get('flow_mr_role_b'));")),
+    req('the second role now holds the mandate', 'DELETE', MR + '/rollen/{{flow_mr_role_b}}', guard('1 mandate(s)')),
+    req('the first role, free of references, is deleted', 'DELETE', MR + '/rollen/{{flow_mr_role_a}}',
+        status(200) + t('it is deleted', "pm.expect(pm.response.json().message).to.eql('Deleted');")),
+    req('the first role is gone from the list', 'GET', MR + '/rollen', status(200) + listed('flow_mr_role_a', False) + listed('flow_mr_role_b')),
+]
+mandate_reg_cleanup = [
+    req('delete the mandate', 'DELETE', OR + '/mandate/{{flow_mr_mandate}}', status(204, 200)),
+    req('delete the ended assignment', 'DELETE', OR + '/medewerkerRolToewijzing/{{flow_mr_assign}}', status(204, 200)),
+    req('delete the assignment that ended in 2025', 'DELETE', OR + '/medewerkerRolToewijzing/{{flow_mr_assign_old}}', status(204, 200)),
+    req('delete the second role', 'DELETE', MR + '/rollen/{{flow_mr_role_b}}', status(200)),
+    req('delete the mandate decision', 'DELETE', OR + '/mandateDecision/{{flow_mr_decision}}', status(204, 200)),
+]
+
 cleanup = [
     req('delete the goal', 'DELETE', '/index.php/apps/openregister/api/objects/dossiq/casePlanGoal/{{flow_goal}}', status(204, 200)),
     req('the case has no goals left', 'GET', C + '/goals',
@@ -2143,7 +2261,6 @@ cleanup = [
     req('delete the accepted takeover', 'DELETE', OBJ + '/caseTakeover/{{flow_takeover_2}}', status(204, 200)),
     req('delete the organisation role', 'DELETE', OR + '/organisatieRol/{{flow_ref_role}}', status(204, 200)),
     req('delete the term opened by hand', 'DELETE', OR + '/deadlineInstance/{{flow_term}}', status(204, 200)),
-    req('delete the term the case opened itself', 'DELETE', OR + '/deadlineInstance/{{flow_term_auto}}', status(204, 200)),
     req('delete the awaited case\'s term', 'DELETE', OR + '/deadlineInstance/{{flow_tf_term_source}}', status(204, 200)),
     req('delete the first waiting case\'s term', 'DELETE', OR + '/deadlineInstance/{{flow_tf_term_first}}', status(204, 200)),
     req('delete the second waiting case\'s term', 'DELETE', OR + '/deadlineInstance/{{flow_tf_term_second}}', status(204, 200)),
@@ -2187,16 +2304,17 @@ items = [setup,
          {'name': '25 seeded: KCC contact moments and callbacks (refusals, owner scope, filters, related, update, cancel)', 'item': kcc_contacts},
          {'name': '26 seeded: call plans route a call to a specialist (shortest queue, overflow, switched off) and specialist availability', 'item': kcc_belplan},
          {'name': '27 seeded: the KCC desk (voorblad, contact history, audit of lookups, new case, status, complaint, warm transfers)', 'item': kcc_desk},
-         {'name': '98 cleanup', 'item': cleanup + sub_cleanup + kcc_cleanup + kcc_contacts_cleanup + kcc_belplan_cleanup + kcc_desk_cleanup}] + teardown
+         {'name': '28 seeded: the mandate registries (decisions, roles, assignments, mandates, the delete guard)', 'item': mandate_reg},
+         {'name': '98 cleanup', 'item': cleanup + sub_cleanup + kcc_cleanup + kcc_contacts_cleanup + kcc_belplan_cleanup + kcc_desk_cleanup + mandate_reg_cleanup}] + teardown
 if os.environ.get('DQ_WITHOUT_TERMFOLLOW'):
     # dossiq#9241 (term-follow decline fix) not on the base yet: leave part 17 out.
     items = [i for i in items if not i.get('name', '').startswith('22 ')]
     for i in items:
         if i.get('name') == '98 cleanup':
             i['item'] = [r for r in i['item'] if 'flow_tf_' not in json.dumps(r)]
-variables = read['variable'] + [{'key': k, 'value': ''} for k in ('flow_case_type', 'flow_case', 'flow_case_2', 'flow_goal', 'flow_finding_type', 'flow_finding_case', 'flow_session_type', 'flow_session_case', 'flow_finding', 'flow_far', 'flow_near', 'flow_session', 'flow_session_waived', 'flow_template', 'flow_run', 'flow_link_type', 'flow_link_case', 'flow_link_parent', 'flow_adm_type', 'flow_adm_case', 'flow_ref_role', 'flow_ref_type', 'flow_ref_type_2', 'flow_ref_case', 'flow_ref_case_2', 'flow_formula', 'flow_tender', 'flow_supplier', 'flow_bid_1', 'flow_bid_2', 'flow_bid_3', 'flow_evaluation_1', 'flow_evaluation_2', 'flow_work_case', 'flow_incident', 'flow_life_type', 'flow_life_case', 'flow_acts_case', 'flow_hand_case', 'flow_transfer_1', 'flow_transfer_2', 'flow_cust_case', 'flow_takeover_1', 'flow_takeover_2', 'flow_cust_moved_at', 'flow_arch_case', 'flow_term_slug', 'flow_term_type', 'flow_term_def', 'flow_term_case', 'flow_term_auto', 'flow_term', 'flow_term_end', 'flow_term_far', 'flow_term_ext', 'flow_term_sup', 'flow_ms_type', 'flow_ms_1', 'flow_ms_2', 'flow_ms_other', 'flow_ms_case', 'flow_tf_source', 'flow_tf_first', 'flow_tf_second', 'flow_tf_term_source', 'flow_tf_term_first', 'flow_tf_term_second', 'flow_tf_source_end', 'flow_tf_first_end', 'flow_tf_second_end', 'flow_tf_source_new', 'flow_tf_first_new', 'flow_tf_task_first', 'flow_tf_task_second', 'flow_handler', 'flow_handler_password', 'flow_handler_token', 'flow_sub_start', 'flow_sub_end', 'flow_sub_type', 'flow_sub_case', 'flow_sub', 'flow_sub_scoped', 'flow_sub_again', 'flow_kcc_run', 'flow_kcc_agent_1', 'flow_kcc_agent_2', 'flow_kcc_agent_3', 'flow_kcc_rule_a', 'flow_kcc_rule_b', 'flow_cm_1', 'flow_cm_2', 'flow_cb', 'flow_spec_1', 'flow_spec_2', 'flow_spec_3', 'flow_belplan', 'flow_kcc_cm', 'flow_kcc_new_case', 'flow_kcc_draft', 'flow_kcc_klacht', 'flow_kcc_klacht_deadline', 'flow_kcc_tr_1', 'flow_kcc_tr_2', 'flow_kcc_tr_3')]
+variables = read['variable'] + [{'key': k, 'value': ''} for k in ('flow_case_type', 'flow_case', 'flow_case_2', 'flow_goal', 'flow_finding_type', 'flow_finding_case', 'flow_session_type', 'flow_session_case', 'flow_finding', 'flow_far', 'flow_near', 'flow_session', 'flow_session_waived', 'flow_template', 'flow_run', 'flow_link_type', 'flow_link_case', 'flow_link_parent', 'flow_adm_type', 'flow_adm_case', 'flow_ref_role', 'flow_ref_type', 'flow_ref_type_2', 'flow_ref_case', 'flow_ref_case_2', 'flow_formula', 'flow_tender', 'flow_supplier', 'flow_bid_1', 'flow_bid_2', 'flow_bid_3', 'flow_evaluation_1', 'flow_evaluation_2', 'flow_work_case', 'flow_incident', 'flow_life_type', 'flow_life_case', 'flow_acts_case', 'flow_hand_case', 'flow_transfer_1', 'flow_transfer_2', 'flow_cust_case', 'flow_takeover_1', 'flow_takeover_2', 'flow_cust_moved_at', 'flow_arch_case', 'flow_term_slug', 'flow_term_type', 'flow_term_def', 'flow_term_case', 'flow_term_auto', 'flow_term', 'flow_term_end', 'flow_term_far', 'flow_term_ext', 'flow_term_sup', 'flow_ms_type', 'flow_ms_1', 'flow_ms_2', 'flow_ms_other', 'flow_ms_case', 'flow_tf_source', 'flow_tf_first', 'flow_tf_second', 'flow_tf_term_source', 'flow_tf_term_first', 'flow_tf_term_second', 'flow_tf_source_end', 'flow_tf_first_end', 'flow_tf_second_end', 'flow_tf_source_new', 'flow_tf_first_new', 'flow_tf_task_first', 'flow_tf_task_second', 'flow_handler', 'flow_handler_password', 'flow_handler_token', 'flow_sub_start', 'flow_sub_end', 'flow_sub_type', 'flow_sub_case', 'flow_sub', 'flow_sub_scoped', 'flow_sub_again', 'flow_kcc_run', 'flow_kcc_agent_1', 'flow_kcc_agent_2', 'flow_kcc_agent_3', 'flow_kcc_rule_a', 'flow_kcc_rule_b', 'flow_cm_1', 'flow_cm_2', 'flow_cb', 'flow_spec_1', 'flow_spec_2', 'flow_spec_3', 'flow_belplan', 'flow_kcc_cm', 'flow_kcc_new_case', 'flow_kcc_draft', 'flow_kcc_klacht', 'flow_kcc_klacht_deadline', 'flow_kcc_tr_1', 'flow_kcc_tr_2', 'flow_kcc_tr_3', 'flow_mr_decision', 'flow_mr_role_a', 'flow_mr_role_b', 'flow_mr_role_b_gone', 'flow_mr_assign_old', 'flow_mr_assign', 'flow_mr_mandate')]
 col = {'info': {'name': 'dossiq-api-flows',
-                'description': 'Seeded success paths on dossiq\'s own case routes: seeds a case type and two cases through the OpenRegister objects API, then adds/lists/closes a goal, checks the access purpose, relates/unrelates the cases (both sides), records/approves a finding with the letter refusals, plans/attends/minutes/waives a hearing, submits conforming and failing checklist runs, links and unlinks a declared relation role, judges admissibility and checks the refusal guards, refuses a case to a declared role\'s team and to a destination no role answers, scores admissible bids with the case\'s price-quality formula and reads the ranked evaluation matrix, raises and clears the attention flag, claims and releases a case, records/assigns/settles an incident, suspends/resumes/extends a case up to its limit, holds and releases a case, records incompleteness, drafts and promotes a case, hands a case to a team (refused, then accepted), merges a duplicate case into another, reads a case\'s chain of custody and its holder on a day, asks for a takeover that is refused and then accepted (the chain moves, the seat follows) and reads the unit\'s holdings, archives a finished case, restores it and archives it again, opens a case\'s statutory term (by itself and by hand), pauses, resumes, extends it to its ceiling and past it as a supervisor, completes it and reads its history, marks a milestone, reads the progress and the board and reverses it, offers a moved term to the cases that wait on it (one declines, one accepts), works the KCC desk (voorblad, redacted contact history, audited citizen lookups, a new case, a status answer, a complaint, warm transfers accepted and rejected), with error paths and non-admin/anonymous refusals on the real objects, removes the goal, finding, hearings, checklist template, organisation role, scoring formula, supplier, bids, evaluations, incident, handovers, takeovers, term instances, term definition and milestones; the cases stay because the case schema is archival (delete refused, asserted), and each run seeds fresh ones. Generated by cov/tools/newman-flows/gen_dq.py on the sig-pipeline/state branch.',
+                'description': 'Seeded success paths on dossiq\'s own case routes: seeds a case type and two cases through the OpenRegister objects API, then adds/lists/closes a goal, checks the access purpose, relates/unrelates the cases (both sides), records/approves a finding with the letter refusals, plans/attends/minutes/waives a hearing, submits conforming and failing checklist runs, links and unlinks a declared relation role, judges admissibility and checks the refusal guards, refuses a case to a declared role\'s team and to a destination no role answers, scores admissible bids with the case\'s price-quality formula and reads the ranked evaluation matrix, raises and clears the attention flag, claims and releases a case, records/assigns/settles an incident, suspends/resumes/extends a case up to its limit, holds and releases a case, records incompleteness, drafts and promotes a case, hands a case to a team (refused, then accepted), merges a duplicate case into another, reads a case\'s chain of custody and its holder on a day, asks for a takeover that is refused and then accepted (the chain moves, the seat follows) and reads the unit\'s holdings, archives a finished case, restores it and archives it again, opens a case\'s statutory term (by itself and by hand), pauses, resumes, extends it to its ceiling and past it as a supervisor, completes it and reads its history, marks a milestone, reads the progress and the board and reverses it, offers a moved term to the cases that wait on it (one declines, one accepts), works the KCC desk (voorblad, redacted contact history, audited citizen lookups, a new case, a status answer, a complaint, warm transfers accepted and rejected), keeps the mandate registries (a decision listed, roles created/raised/deleted, assignments that end, a mandate moved between roles, the delete guard on a referenced role), with error paths and non-admin/anonymous refusals on the real objects, removes the goal, finding, hearings, checklist template, organisation role, scoring formula, supplier, bids, evaluations, incident, handovers, takeovers, term instances, term definition and milestones; the cases stay because the case schema is archival (delete refused, asserted), and each run seeds fresh ones. Generated by cov/tools/newman-flows/gen_dq.py on the sig-pipeline/state branch.',
                 'schema': 'https://schema.getpostman.com/json/collection/v2.1.0/collection.json'},
        'item': items, 'variable': variables}
 out = f'{repo}/tests/postman/dossiq-api-flows.postman_collection.json'
