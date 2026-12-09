@@ -23,6 +23,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Import;
 
 use DateTime;
+use OCA\OpenRegister\Db\ImportPreview;
+use OCA\OpenRegister\Db\ImportPreviewRow;
 use OCP\DB\Exception as DbException;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
@@ -133,4 +135,49 @@ class ImportProvenanceLedger {
 
 		return true;
 	}//end record()
+
+	/**
+	 * The objects a migration record matches under the reserved match key: the one it became, or none.
+	 *
+	 * @param ImportPreview   $preview    The preview, naming the destination register and schema.
+	 * @param Provenance|null $provenance The row's provenance.
+	 *
+	 * @return array<int, string> The uuid, or none.
+	 *
+	 * @throws MatchLookupFailedException When the row carries no provenance.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-a-migration-record-is-matched-on-its-provenance
+	 */
+	public function candidatesFor(ImportPreview $preview, ?Provenance $provenance): array {
+		if ($provenance === null) {
+			throw new MatchLookupFailedException('The match key @provenance needs a migration record with a provider and a source identifier.');
+		}
+
+		$uuid = $this->objectOf(registerId: (int)$preview->getRegisterId(), schemaId: (int)$preview->getSchemaId(), provenance: $provenance);
+		if ($uuid === null) {
+			return [];
+		}
+
+		return [$uuid];
+	}//end candidatesFor()
+
+	/**
+	 * Remember which object a written row became, when the row is a matchable migration record.
+	 *
+	 * @param ImportPreview    $preview The preview being committed.
+	 * @param ImportPreviewRow $row     The written row, its target uuid set.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-a-migration-record-is-matched-on-its-provenance
+	 */
+	public function remember(ImportPreview $preview, ImportPreviewRow $row): void {
+		$provenance = Provenance::split(data: ($row->getSource() ?? []))[1];
+		$uuid       = $row->getTargetUuid();
+		if ($provenance === null || $provenance->matchable === false || $uuid === null) {
+			return;
+		}
+
+		$this->record(registerId: (int)$preview->getRegisterId(), schemaId: (int)$preview->getSchemaId(), provenance: $provenance, objectUuid: $uuid);
+	}//end remember()
 }//end class

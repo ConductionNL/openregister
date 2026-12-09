@@ -59,7 +59,7 @@ final class Provenance {
 	public function __construct(
 		public readonly string $provider,
 		public readonly string $sourceIdentifier,
-		public readonly bool $matchable=true,
+		public readonly bool $matchable,
 	) {
 	}//end __construct()
 
@@ -69,6 +69,8 @@ final class Provenance {
 	 * @param array<mixed> $entry The entry.
 	 *
 	 * @return bool True when it carries a data object and a usable provenance.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-a-migration-record-is-matched-on-its-provenance
 	 */
 	public static function isRecord(array $entry): bool {
 		return is_array($entry['data'] ?? null) === true
@@ -82,6 +84,8 @@ final class Provenance {
 	 * @param array<mixed> $entry A MigrationRecord ({@see self::isRecord()}).
 	 *
 	 * @return array<string, mixed> The row data.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-a-migration-record-is-matched-on-its-provenance
 	 */
 	public static function rowData(array $entry): array {
 		$data = $entry['data'];
@@ -100,6 +104,8 @@ final class Provenance {
 	 * @param array<string, mixed> $data The row data.
 	 *
 	 * @return array{0: array<string, mixed>, 1: Provenance|null} The data without the provenance, and the provenance.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-a-migration-record-is-matched-on-its-provenance
 	 */
 	public static function split(array $data): array {
 		$provenance = null;
@@ -118,6 +124,8 @@ final class Provenance {
 	 * @param array<mixed> $value The block.
 	 *
 	 * @return Provenance|null The provenance.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-a-migration-record-is-matched-on-its-provenance
 	 */
 	public static function fromArray(array $value): ?Provenance {
 		$provider   = $value['provider'] ?? null;
