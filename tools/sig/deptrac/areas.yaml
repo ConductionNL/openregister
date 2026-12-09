@@ -6720,6 +6720,8 @@ deptrac:
         - type: directory
           value: 'lib/Notifications/Service/Notification/EmailSenderInterface[.]php$'
         - type: directory
+          value: 'lib/Notifications/Service/Notification/FilterValueComparison[.]php$'
+        - type: directory
           value: 'lib/Notifications/Service/Notification/ForcedChannelPolicy[.]php$'
         - type: directory
           value: 'lib/Notifications/Service/Notification/HeldDeliveryRun[.]php$'

@@ -519,6 +519,9 @@ Vrij en open source onder de EUPL-licentie.
 			<step>OCA\OpenRegister\Repair\ProtectStoredSecrets</step>
 			<!-- A schema stored before saves refused reference loops keeps its loop: name it. -->
 			<step>OCA\OpenRegister\Repair\ReportReferenceLoopSchemas</step>
+			<!-- Rewrites PHP-serialized embeddings as JSON (#14265), two minutes a run,
+			     resuming where it stopped; both formats are read meanwhile. Idempotent. -->
+			<step>OCA\OpenRegister\Search\Db\RewriteLegacyEmbeddings</step>
 			<!-- LAST: the operator's seed directory (config.php
 			     openregister.seed_directory) imports once every register the
 			     app ships exists, so a seed file may use them. -->
