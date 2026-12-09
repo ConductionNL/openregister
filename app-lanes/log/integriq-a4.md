@@ -61,3 +61,4 @@
 - 2026-12-09T00:40:52Z PR integriq#4599 batch 7 part 12 (sms_message + Peppol webhook group fix, stacked on #4591), MERGE PLEASE. KNOWN_OPEN 5 left (api_product, api_product_subscription, event_message, ris_sync_record NOTE). [skip ci]
 - 2026-12-09T00:42:27Z PR integriq#4600 MappingRuntime getFileContents fix (cov-unit-1/cov-unit-4 NOTEs), MERGE PLEASE (own merge refused). [skip ci]
 - 2026-12-09T00:43:52Z PR integriq#4602 batch 7 part 13 (event_message, stacked on #4599), MERGE PLEASE. KNOWN_OPEN 4 left (api_product, api_product_subscription, ris_sync_record NOTE). [skip ci]
+- 2026-12-09T00:45:29Z PR integriq#4603 batch 7 part 14 (api_product_subscription; KNOWN_OPEN 2 left, both with recorded reasons: #2145 judging done once the stack lands), MERGE PLEASE. [skip ci]
