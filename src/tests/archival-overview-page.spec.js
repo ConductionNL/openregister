@@ -75,6 +75,17 @@ describe('the Archival page', () => {
 		])
 	})
 
+	it('hands an approved transfer list to the e-Depot from its row (#4048)', () => {
+		const handover = widgets.transfers.content.rowActions.find((a) => a.endpoint.startsWith('/apps/openregister/api/v1/transfers?'))
+		// POST /api/transfers reads transferListUuid from the request and refuses a list that is not approved.
+		expect(handover).toMatchObject({
+			label: 'Transfer to e-Depot',
+			endpoint: '/apps/openregister/api/v1/transfers?transferListUuid={uuid}',
+			visibleWhen: { field: 'status', value: 'approved' },
+		})
+		expect(handover.method).toBeUndefined()
+	})
+
 	it('translates every label it shows into Dutch, in the frontend catalogue', () => {
 		const strings = [page.title, page.config.description, ...page.config.headerActions.flatMap((a) => [a.label, a.successMessage])]
 		for (const w of page.config.widgets) {
