@@ -64,9 +64,10 @@ class FileLockHandler {
 	private const CACHE_PREFIX = 'openregister:file-lock:';
 
 	/**
-	 * Distributed cache used to persist locks across requests.
+	 * Cache used to persist locks across requests: the distributed cache,
+	 * else the per-server local cache.
 	 *
-	 * Null when no cache backend is configured — callers fall back to an
+	 * Null when neither is configured — callers fall back to an
 	 * in-memory replacement (single-request scope only) so the handler
 	 * still works in test/CI environments without APCu/Redis.
 	 *
@@ -121,23 +122,60 @@ class FileLockHandler {
 	}//end __construct()
 
 	/**
-	 * The distributed lock cache, or null to fall back to the per-instance map.
+	 * The lock cache: the distributed cache, else the per-server local cache,
+	 * else null for the per-instance map.
+	 *
+	 * Nextcloud hands out a NullCache instead of throwing when no cache is
+	 * configured; a NullCache stores nothing, so every lock would vanish the
+	 * moment it was taken (openregister#14261). It counts as no cache here.
 	 *
 	 * @param ICacheFactory $cacheFactory The cache factory.
 	 *
 	 * @return ICache|null The cache.
 	 */
 	private function openCache(ICacheFactory $cacheFactory): ?ICache {
-		try {
-			return $cacheFactory->createDistributed('openregister_file_locks');
-		} catch (\Throwable $e) {
+		$distributed = self::usableCache(open: static fn (): ICache => $cacheFactory->createDistributed('openregister_file_locks'));
+		if ($distributed !== null) {
+			return $distributed;
+		}
+
+		$local = self::usableCache(open: static fn (): ICache => $cacheFactory->createLocal('openregister_file_locks'));
+		if ($local !== null) {
 			$this->logger->warning(
-				message: '[FileLockHandler] Distributed cache unavailable; falling back to per-instance map (volatile).',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage()]
+				message: '[FileLockHandler] No distributed cache; file locks hold per server only. Configure memcache.distributed for a cluster.',
+				context: ['file' => __FILE__, 'line' => __LINE__]
 			);
+			return $local;
+		}
+
+		$this->logger->error(
+			message: '[FileLockHandler] No memory cache configured; file locks last one request only. Configure memcache.local or memcache.distributed.',
+			context: ['file' => __FILE__, 'line' => __LINE__]
+		);
+		return null;
+	}//end openCache()
+
+	/**
+	 * A cache that really stores, or null for none, a NullCache, or a failing factory.
+	 *
+	 * @param callable(): ICache $open Opens the cache.
+	 *
+	 * @return ICache|null The cache.
+	 */
+	private static function usableCache(callable $open): ?ICache {
+		try {
+			$cache = $open();
+		} catch (\Throwable $e) {
 			return null;
 		}
-	}//end openCache()
+
+		// OC\Memcache\NullCache is internal, so it is matched by name.
+		if (str_ends_with(get_class($cache), '\\NullCache') === true) {
+			return null;
+		}
+
+		return $cache;
+	}//end usableCache()
 
 	/**
 	 * Lock a file.

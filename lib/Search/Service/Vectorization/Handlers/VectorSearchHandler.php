@@ -28,6 +28,7 @@ namespace OCA\OpenRegister\Search\Service\Vectorization\Handlers;
 
 use Exception;
 use InvalidArgumentException;
+use OCA\OpenRegister\Search\Service\Vectorization\HybridSearchRequest;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 use Psr\Log\LoggerInterface;
@@ -702,8 +703,8 @@ class VectorSearchHandler {
 	}//end normalisedWeights()
 
 	/**
-	 * The vector side of a hybrid search: twice the limit, and none (logged)
-	 * when the search fails.
+	 * The vector side of a hybrid search: the limit times HybridSearchRequest::CANDIDATE_FACTOR
+	 * (the same widening the keyword half gets), and none (logged) when the search fails.
 	 *
 	 * @param VectorQuery $query Query embedding vector and the hybrid limit.
 	 *
@@ -711,7 +712,7 @@ class VectorSearchHandler {
 	 */
 	private function hybridVectorResults(VectorQuery $query): array {
 		try {
-			return $this->semanticSearch(query: new VectorQuery(embedding: $query->embedding, limit: $query->limit * 2, filters: $query->filters));
+			return $this->semanticSearch(query: new VectorQuery(embedding: $query->embedding, limit: $query->limit * HybridSearchRequest::CANDIDATE_FACTOR, filters: $query->filters));
 		} catch (Exception $e) {
 			$this->logger->warning(
 				message: '[VectorSearchHandler] Vector search failed in hybrid search',
