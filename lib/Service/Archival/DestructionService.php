@@ -694,9 +694,9 @@ class DestructionService implements DestructionServiceInterface {
 	 */
 	private function extendArchiveActionDate(string $uuid, RetentionExtension $extension): void {
 		try {
-			$object = $this->infrastructure->objectMapper->find($uuid);
+			$object = $this->infrastructure->objectReader->findOne(identifier: $uuid);
 			$object->setRetention($this->extendedRetention(retention: ($object->getRetention() ?? []), extension: $extension));
-			$this->infrastructure->objectMapper->update($object);
+			$this->infrastructure->objectWriter->update($object);
 		} catch (\Exception $e) {
 			$this->logger->error(
 				message: '[DestructionService] Failed to extend archiefactiedatum',

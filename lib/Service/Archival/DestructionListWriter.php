@@ -22,8 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Archival;
 
-use OCA\OpenRegister\Db\MagicMapperInterface;
-use OCA\OpenRegister\Service\Object\SaveObjectWriterInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
 
 /**
  * The object reads and the save path a new destruction list goes through.
@@ -34,12 +34,12 @@ final class DestructionListWriter {
 	/**
 	 * Bundle the collaborators.
 	 *
-	 * @param MagicMapperInterface      $objectMapper Loads the named objects.
-	 * @param SaveObjectWriterInterface $saveObject   Stores the list as the sweep does.
+	 * @param ObjectReaderInterface $objectReader Loads the named objects.
+	 * @param ObjectWriterInterface $objectWriter Stores the list as the sweep does.
 	 */
 	public function __construct(
-		public readonly MagicMapperInterface $objectMapper,
-		public readonly SaveObjectWriterInterface $saveObject,
+		public readonly ObjectReaderInterface $objectReader,
+		public readonly ObjectWriterInterface $objectWriter,
 	) {
 	}//end __construct()
 }//end class

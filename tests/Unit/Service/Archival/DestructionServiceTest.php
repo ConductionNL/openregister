@@ -17,7 +17,8 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Archival;
 
 use OCA\OpenRegister\Service\Archival\DestructionInfrastructure;
 use OCA\OpenRegister\BackgroundJob\DestructionExecutionJob;
-use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Archival\ApprovalChoice;
 use OCA\OpenRegister\Service\Archival\ApprovalRequest;
@@ -34,7 +35,9 @@ use Psr\Log\LoggerInterface;
  * Test class for DestructionService
  */
 class DestructionServiceTest extends TestCase {
-	private MagicMapper&MockObject $objectMapper;
+	private ObjectReaderInterface&MockObject $objectMapper;
+
+	private ObjectWriterInterface&MockObject $objectWriter;
 	private IAppConfig&MockObject $appConfig;
 	private IJobList&MockObject $jobList;
 	private IUserSession&MockObject $userSession;
@@ -44,17 +47,15 @@ class DestructionServiceTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->objectMapper = $this->getMockBuilder(MagicMapper::class)
-			->disableOriginalConstructor()
-			->onlyMethods(['update', 'find'])
-			->getMock();
+		$this->objectMapper = $this->createMock(ObjectReaderInterface::class);
+		$this->objectWriter = $this->createMock(ObjectWriterInterface::class);
 		$this->appConfig = $this->createMock(IAppConfig::class);
 		$this->jobList = $this->createMock(IJobList::class);
 		$this->userSession = $this->createMock(IUserSession::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 
 		$this->service = new DestructionService(
-			new DestructionInfrastructure($this->objectMapper, $this->appConfig, $this->jobList),
+			new DestructionInfrastructure($this->objectMapper, $this->objectWriter, $this->appConfig, $this->jobList),
 			$this->userSession,
 			$this->logger
 		);
@@ -140,8 +141,8 @@ class DestructionServiceTest extends TestCase {
 		// Mock finding the excluded object for date extension.
 		$object = new ObjectEntity();
 		$object->setRetention(['archiefactiedatum' => '2025-01-01']);
-		$this->objectMapper->method('find')->willReturn($object);
-		$this->objectMapper->expects($this->once())->method('update')->with($object)->willReturn($object);
+		$this->objectMapper->method('findOne')->willReturn($object);
+		$this->objectWriter->expects($this->once())->method('update')->with($object)->willReturn($object);
 
 		$list = [
 			'status' => DestructionService::STATUS_IN_REVIEW,
@@ -172,8 +173,8 @@ class DestructionServiceTest extends TestCase {
 
 		$object = new ObjectEntity();
 		$object->setRetention(['archiefactiedatum' => '2025-01-01']);
-		$this->objectMapper->method('find')->willReturn($object);
-		$this->objectMapper->expects($this->once())->method('update')->with($object)->willReturn($object);
+		$this->objectMapper->method('findOne')->willReturn($object);
+		$this->objectWriter->expects($this->once())->method('update')->with($object)->willReturn($object);
 
 		$list = [
 			'status' => DestructionService::STATUS_IN_REVIEW,

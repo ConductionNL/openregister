@@ -228,6 +228,10 @@ class RelatedRetentionRecalculationJobTest extends TestCase {
 		$this->objectMapper->method('find')->willReturnCallback(
 			static fn (string $identifier): ObjectEntity => $rows[$identifier]
 		);
+		// The calculator follows the relation through the reader port.
+		$this->objectMapper->method('findOne')->willReturnCallback(
+			static fn (string $identifier): ObjectEntity => $rows[$identifier]
+		);
 		$this->objectMapper->method('findByRelationBatchInSchema')
 			->with([self::CLIENT], 8, 3, 'client', ['client'])
 			->willReturn([$this->slim(row: $first), $this->slim(row: $second), $this->slim(row: $other)]);
@@ -276,6 +280,10 @@ class RelatedRetentionRecalculationJobTest extends TestCase {
 		$this->objectMapper->method('find')->willReturnCallback(
 			static fn (string $identifier): ObjectEntity => $rows[$identifier]
 		);
+		// The calculator follows the relation through the reader port.
+		$this->objectMapper->method('findOne')->willReturnCallback(
+			static fn (string $identifier): ObjectEntity => $rows[$identifier]
+		);
 
 		$scopes = [];
 		$this->objectMapper->method('findByRelationBatchInSchema')->willReturnCallback(
@@ -319,6 +327,10 @@ class RelatedRetentionRecalculationJobTest extends TestCase {
 		$second = $this->contact(uuid: 'k2', client: self::CLIENT);
 		$rows = [self::CLIENT => $client, 'k1' => $first, 'k2' => $second];
 		$this->objectMapper->method('find')->willReturnCallback(
+			static fn (string $identifier): ObjectEntity => $rows[$identifier]
+		);
+		// The calculator follows the relation through the reader port.
+		$this->objectMapper->method('findOne')->willReturnCallback(
 			static fn (string $identifier): ObjectEntity => $rows[$identifier]
 		);
 		$this->objectMapper->method('findByRelationBatchInSchema')

@@ -25,7 +25,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Archival;
 
 use OCA\OpenRegister\Service\Archival\DestructionInfrastructure;
-use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
 use OCA\OpenRegister\Service\Archival\DestructionReviewService;
 use OCA\OpenRegister\Service\Archival\ApprovalChoice;
 use OCA\OpenRegister\Service\Archival\ApprovalRequest;
@@ -51,7 +52,7 @@ class DestructionWithholdingTest extends TestCase {
 		$session->method('getUser')->willReturn($user);
 
 		$this->service = new DestructionService(
-			infrastructure: new DestructionInfrastructure(objectMapper: $this->createMock(MagicMapper::class), appConfig: $this->createMock(IAppConfig::class), jobList: $this->createMock(IJobList::class)),
+			infrastructure: new DestructionInfrastructure(objectReader: $this->createMock(ObjectReaderInterface::class), objectWriter: $this->createMock(ObjectWriterInterface::class), appConfig: $this->createMock(IAppConfig::class), jobList: $this->createMock(IJobList::class)),
 			userSession: $session,
 			logger: $this->createMock(LoggerInterface::class),
 		);

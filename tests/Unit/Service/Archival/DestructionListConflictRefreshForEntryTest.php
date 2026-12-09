@@ -27,8 +27,8 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Archival;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
-use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Service\Archival\DestructionListConflictRefresh;
 use OCA\OpenRegister\Service\Archival\DestructionListLinkConflicts;
 use PHPUnit\Framework\TestCase;
@@ -48,7 +48,7 @@ class DestructionListConflictRefreshForEntryTest extends TestCase {
 	public function testAFoundEntryGetsItsOwnConflicts(): void {
 		$record = new ObjectEntity();
 		$record->setUuid('e-1');
-		$objects = $this->createMock(MagicMapperInterface::class);
+		$objects = $this->createMock(ObjectReaderInterface::class);
 		$objects->expects($this->once())->method('findMultiple')->with(['e-1'])->willReturn(['k' => $record]);
 		$found     = ['conflicts' => [['uuid' => 'other', 'reason' => 'linked']], 'truncated' => false];
 		$conflicts = $this->createMock(DestructionListLinkConflicts::class);
@@ -60,7 +60,7 @@ class DestructionListConflictRefreshForEntryTest extends TestCase {
 	}//end testAFoundEntryGetsItsOwnConflicts()
 
 	public function testAnEntryTheConflictsDoNotNameIsPartial(): void {
-		$objects = $this->createMock(MagicMapperInterface::class);
+		$objects = $this->createMock(ObjectReaderInterface::class);
 		$objects->method('findMultiple')->willReturn([]);
 		$conflicts = $this->createMock(DestructionListLinkConflicts::class);
 		$conflicts->method('forEntries')->willReturn([]);
@@ -71,7 +71,7 @@ class DestructionListConflictRefreshForEntryTest extends TestCase {
 	}//end testAnEntryTheConflictsDoNotNameIsPartial()
 
 	public function testABlankUuidIsPartialWithoutReadingAnything(): void {
-		$objects = $this->createMock(MagicMapperInterface::class);
+		$objects = $this->createMock(ObjectReaderInterface::class);
 		$objects->expects($this->never())->method('findMultiple');
 		$conflicts = $this->createMock(DestructionListLinkConflicts::class);
 		$conflicts->expects($this->never())->method('forEntries');
@@ -82,7 +82,7 @@ class DestructionListConflictRefreshForEntryTest extends TestCase {
 	}//end testABlankUuidIsPartialWithoutReadingAnything()
 
 	public function testUnreadableRecordsArePartialAndLogged(): void {
-		$objects = $this->createMock(MagicMapperInterface::class);
+		$objects = $this->createMock(ObjectReaderInterface::class);
 		$objects->method('findMultiple')->willThrowException(new RuntimeException('table gone'));
 		$conflicts = $this->createMock(DestructionListLinkConflicts::class);
 		$conflicts->expects($this->never())->method('forEntries');

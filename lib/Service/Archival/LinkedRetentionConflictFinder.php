@@ -24,9 +24,11 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Archival;
 
-use OCA\OpenRegister\Db\MagicMapperInterface;
+use OCA\OpenRegister\Db\MagicMapper\RelationBatchLookup;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
+use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 use Throwable;
 
 /**
@@ -70,13 +72,13 @@ class LinkedRetentionConflictFinder {
 	/**
 	 * Constructor.
 	 *
-	 * @param MagicMapperInterface        $objects    Reads linked records, outgoing in one batch, incoming per schema.
+	 * @param ObjectReaderInterface       $objects    Reads linked records, outgoing in one batch, incoming per schema.
 	 * @param SchemaMapperInterface       $schemas    Reads a linked record's archive configuration.
 	 * @param LegalHoldService            $holds      Says whether a retention block carries an active hold.
 	 * @param ArchiveActionDateCalculator $dates      Says which derivation methods follow a relation.
 	 */
 	public function __construct(
-		private readonly MagicMapperInterface $objects,
+		private readonly ObjectReaderInterface $objects,
 		private readonly SchemaMapperInterface $schemas,
 		private readonly LegalHoldService $holds,
 		private readonly ArchiveActionDateCalculator $dates,
@@ -137,12 +139,9 @@ class LinkedRetentionConflictFinder {
 		}
 
 		foreach ($referencing as $source) {
-			$found = $this->objects->findByRelationBatchInSchema(
-				$uuids,
-				(int) $source->schema->getId(),
-				$source->registerId,
-				$source->fieldName,
-				$source->additionalFieldNames
+			$found = $this->objects->findByRelationBatchIn(
+				ref: new RegisterSchemaRef(register: $source->registerId, schema: (int) $source->schema->getId()),
+				lookup: new RelationBatchLookup(uuids: $uuids, fieldName: $source->fieldName, additionalFieldNames: $source->additionalFieldNames)
 			);
 			foreach ($found as $linked) {
 				$this->archives[(string) $source->schema->getId()] = $source->schema->getArchive();
