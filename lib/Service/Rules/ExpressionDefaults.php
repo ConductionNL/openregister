@@ -66,8 +66,8 @@ final class ExpressionDefaults implements ExpressionDefaultsInterface {
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function apply(Schema $schema, array $data): array {
-		$properties = ($schema->getProperties() ?? []);
-		if (is_array($properties) === false || $properties === []) {
+		$properties = $schema->getProperties();
+		if ($properties === []) {
 			return $data;
 		}
 

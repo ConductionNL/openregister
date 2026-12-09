@@ -206,7 +206,7 @@ class TasksControllerA24GoldenTest extends TestCase {
 	}//end testMissingObjectIsRefused()
 
 	/**
-	 * Index: listing, empty on no calendar, 500 on other failures.
+	 * Index: listing, empty on no calendar (flagged since #977), 500 on other failures.
 	 *
 	 * @return void
 	 */
@@ -223,7 +223,7 @@ class TasksControllerA24GoldenTest extends TestCase {
 		$failed = $this->controller()->index('r', 's', 'o');
 
 		$this->assertSame([200, ['results' => [['id' => 'a']], 'total' => 1]], [$ok->getStatus(), $ok->getData()]);
-		$this->assertSame([200, ['results' => [], 'total' => 0]], [$none->getStatus(), $none->getData()]);
+		$this->assertSame([200, ['results' => [], 'total' => 0, 'calendarMissing' => true]], [$none->getStatus(), $none->getData()]);
 		$this->assertSame([500, ['error' => 'boom']], [$failed->getStatus(), $failed->getData()]);
 	}//end testIndex()
 

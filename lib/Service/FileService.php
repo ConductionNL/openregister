@@ -54,6 +54,7 @@ namespace OCA\OpenRegister\Service;
 
 use OCA\OpenRegister\Service\Anonymisation\RedactionReviewGate;
 use Exception;
+use OCA\OpenRegister\Exception\FileActionRefusedException;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
@@ -2011,7 +2012,7 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 
 		$file = $this->readFileHandler->getFile(object: $rename->object, file: $rename->fileId);
 		if ($file === null) {
-			throw new Exception('File not found');
+			throw new FileActionRefusedException(message: 'File not found', httpStatus: FileActionRefusedException::NOT_FOUND);
 		}
 
 		$this->assertValidFileName(name: $rename->newName);
@@ -2040,12 +2041,12 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 	 */
 	private function assertValidFileName(string $name): void {
 		if (empty(trim($name)) === true) {
-			throw new Exception('File name is required');
+			throw new FileActionRefusedException(message: 'File name is required');
 		}
 
 		foreach (['/', '\\', ':', '*', '?', '"', '<', '>', '|'] as $char) {
 			if (str_contains($name, $char) === true) {
-				throw new Exception('File name contains invalid characters');
+				throw new FileActionRefusedException(message: 'File name contains invalid characters');
 			}
 		}
 	}//end assertValidFileName()
@@ -2063,7 +2064,7 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 	private function assertNameIsFree(\OCP\Files\Folder $folder, string $name): void {
 		try {
 			$folder->get($name);
-			throw new Exception('A file with name "' . $name . '" already exists for this object');
+			throw new FileActionRefusedException(message: 'A file with name "' . $name . '" already exists for this object', httpStatus: FileActionRefusedException::CONFLICT);
 		} catch (\OCP\Files\NotFoundException $e) {
 			// Name is available.
 		}
@@ -2114,7 +2115,7 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 
 		$sourceFile = $this->readFileHandler->getFile(object: $transfer->source, file: $transfer->fileId);
 		if ($sourceFile === null) {
-			throw new Exception('Source file not found');
+			throw new FileActionRefusedException(message: 'Source file not found', httpStatus: FileActionRefusedException::NOT_FOUND);
 		}
 
 		$content = $sourceFile->getContent();
