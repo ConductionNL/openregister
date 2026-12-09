@@ -266,6 +266,7 @@
 	],
 	"OCA\\OpenRegister\\Event\\RegisterUpdatedEvent": [
 		"OCA\\OpenRegister\\Notifications\\Listener\\SystemEntityNotificationListener",
+		"OCA\\OpenRegister\\Listener\\RegisterFilesShareListener",
 		"OCA\\OpenRegister\\Listener\\AuthorizationCacheInvalidationListener",
 		"OCA\\OpenRegister\\Listener\\SemanticProviderCacheListener",
 		"OCA\\OpenRegister\\Listener\\WebhookEventListener",
