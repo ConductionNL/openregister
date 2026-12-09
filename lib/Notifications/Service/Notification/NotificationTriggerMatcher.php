@@ -172,15 +172,15 @@ final class NotificationTriggerMatcher {
 			return false;
 		}
 
-		if (array_key_exists('field', $filter) === false && $filter !== []) {
-			$target = new ScheduledFilterTarget(objectData: $data, now: new DateTimeImmutable());
-
-			return (new ScheduledFilterEvaluator())->matchesTarget(filter: $filter, target: $target);
-		}
-
 		$types = ($this->context['_types'] ?? []);
 		if (is_array($types) === false) {
 			$types = [];
+		}
+
+		if (array_key_exists('field', $filter) === false && $filter !== []) {
+			$target = new ScheduledFilterTarget(objectData: $data, now: new DateTimeImmutable(), types: $types);
+
+			return (new ScheduledFilterEvaluator())->matchesTarget(filter: $filter, target: $target);
 		}
 
 		return self::createdFilterMatches(filter: $filter, data: $data, types: $types);

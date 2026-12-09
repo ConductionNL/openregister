@@ -587,14 +587,7 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 	 * @spec openspec/changes/notification-created-filter-type-aware-comparison/tasks.md#task-2.1
 	 */
 	private static function propertyTypes(Schema $schema): array {
-		$types = [];
-		foreach ($schema->getProperties() as $name => $property) {
-			if (is_array($property) === true && is_string($property['type'] ?? null) === true) {
-				$types[(string)$name] = $property['type'];
-			}
-		}
-
-		return $types;
+		return FilterValueComparison::declaredTypes(properties: (array)$schema->getProperties());
 	}//end propertyTypes()
 
 	/**

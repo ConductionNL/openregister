@@ -34,6 +34,26 @@ namespace OCA\OpenRegister\Notifications\Service\Notification;
 final class FilterValueComparison {
 
 	/**
+	 * The declared JSON Schema type of each property in a schema's `properties`.
+	 *
+	 * @param array<mixed> $properties The schema's properties.
+	 *
+	 * @return array<string, string> Property name to its `type`, when it declares one as a string.
+	 *
+	 * @spec openspec/changes/notification-created-filter-type-aware-comparison/tasks.md#task-2.1
+	 */
+	public static function declaredTypes(array $properties): array {
+		$types = [];
+		foreach ($properties as $name => $property) {
+			if (is_array($property) === true && is_string($property['type'] ?? null) === true) {
+				$types[(string)$name] = $property['type'];
+			}
+		}
+
+		return $types;
+	}//end declaredTypes()
+
+	/**
 	 * The JSON Schema type a filter value stands for when the field declares none.
 	 *
 	 * @param mixed $value The filter value.

@@ -116,7 +116,7 @@ final class ScheduledReminders {
 		}
 
 		$stopWhen = $plan->stopWhen();
-		$target   = new ScheduledFilterTarget(objectData: (array)($object->getObject()), now: $fire->nowDt);
+		$target   = new ScheduledFilterTarget(objectData: (array)($object->getObject()), now: $fire->nowDt, types: $fire->types);
 		if ($stopWhen !== null && $this->sources->filterEvaluator->matchesTarget(filter: $stopWhen, target: $target) === true) {
 			$stopped = new ReminderProgress(fingerprint: $progress->fingerprint, sent: $progress->sent, stopped: $plan->stopReason());
 			$this->record(key: $key, fire: $fire, progress: $stopped, dispatched: false);
