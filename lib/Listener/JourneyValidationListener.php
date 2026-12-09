@@ -110,9 +110,6 @@ class JourneyValidationListener implements IEventListener {
 	 */
 	private function writtenData(ObjectEntity $object): array {
 		$data = $object->getObject();
-		if (is_array($data) === false) {
-			return [];
-		}
 
 		return $data;
 	}//end writtenData()

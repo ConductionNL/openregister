@@ -22,12 +22,16 @@ namespace OCA\OpenRegister\Kernel\Contracts\Core;
 
 use OCA\OpenRegister\Db\MagicMapper\LinkedEntityRef;
 use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
+use OCA\OpenRegister\Db\MagicMapper\MagicListRequest;
 use OCA\OpenRegister\Db\MagicMapper\MagicSearchRequest;
+use OCA\OpenRegister\Db\MagicMapper\RelationBatchLookup;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\ObjectReadState;
+use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
+use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 
 /**
  * What a caller outside Core reads of the stored objects (core.md section 3.2).
@@ -155,4 +159,99 @@ interface ObjectReaderInterface {
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
 	 */
 	public function readState(string $userId, string $objectUuid): ?ObjectReadState;
+
+	/**
+	 * One object by id, uuid, slug or uri: the mapper's own timed find().
+	 *
+	 * Without a register and schema it searches every table. `$_rbac` and `$_multitenancy`
+	 * false is a trusted internal read (an export, a sweep), as on the mapper.
+	 *
+	 * @param string|int    $identifier     The id, uuid, slug or uri.
+	 * @param Register|null $register       The register whose table to search, if known.
+	 * @param Schema|null   $schema         The schema whose table to search, if known.
+	 * @param bool          $includeDeleted Whether a soft-deleted object counts.
+	 * @param bool          $_rbac          Whether to apply the RBAC read check.
+	 * @param bool          $_multitenancy  Whether to apply the tenant filter.
+	 *
+	 * @return ObjectEntity
+	 *
+	 * @throws \OCP\AppFramework\Db\DoesNotExistException When no object matches.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The flags mirror the mapper-wide `_rbac` / `_multitenancy` convention.
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function find(string|int $identifier, ?Register $register=null, ?Schema $schema=null, bool $includeDeleted=false, bool $_rbac=true, bool $_multitenancy=true): ObjectEntity; // phpcs:ignore Generic.Files.LineLength.MaxExceeded -- the mapper's own signature, on one line.
+
+	/**
+	 * The objects whose indexed `_relations` column holds this uuid, across every table.
+	 *
+	 * @param string $uuid The uuid referenced.
+	 *
+	 * @return list<ObjectEntity>
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function findByRelationUsingRelationsColumn(string $uuid): array;
+
+	/**
+	 * Find one live object by id, uuid or slug, in its table when given, else across the tables.
+	 *
+	 * With the RBAC and multitenancy filters: the mapper's own timed find().
+	 *
+	 * @param string|int          $identifier The id, uuid or slug.
+	 * @param RegisterSchema|null $table      The register and schema whose table to search, or null to scan.
+	 *
+	 * @return ObjectEntity
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function findOne(string|int $identifier, ?RegisterSchema $table=null): ObjectEntity;
+
+	/**
+	 * The same lookup as findOne() without the RBAC and multitenancy filters, for system work (sweeps, jobs, review outcomes).
+	 *
+	 * @param string|int          $identifier The id, uuid or slug.
+	 * @param RegisterSchema|null $table      The register and schema whose table to search, or null to scan.
+	 *
+	 * @return ObjectEntity
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function findUnscoped(string|int $identifier, ?RegisterSchema $table=null): ObjectEntity;
+
+	/**
+	 * The objects of one register+schema table a listing request selects.
+	 *
+	 * @param MagicListRequest $request The table, the listing and the ids to narrow to.
+	 *
+	 * @return array<int, ObjectEntity>
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function findAllListed(MagicListRequest $request): array;
+
+	/**
+	 * The objects with these uuids, every stored column filled, wherever they live.
+	 *
+	 * @param array<int, string> $uuids          The uuids.
+	 * @param bool               $includeDeleted Whether deleted objects count.
+	 *
+	 * @return array<int, ObjectEntity>
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function findStoredAcrossAllMagicTables(array $uuids, bool $includeDeleted=false): array;
+
+	/**
+	 * The objects of one register+schema table whose relation field points at any of the uuids.
+	 *
+	 * @param RegisterSchemaRef   $ref    The register and schema ids.
+	 * @param RelationBatchLookup $lookup The uuids and the relation field(s) to match.
+	 *
+	 * @return array<int, ObjectEntity>
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function findByRelationBatchIn(RegisterSchemaRef $ref, RelationBatchLookup $lookup): array;
 }//end interface

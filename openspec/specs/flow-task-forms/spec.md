@@ -398,3 +398,4 @@ An inline field entry of a native task form MAY carry `answer: true`. Such a fie
 - GIVEN a form of answers only
 - WHEN the performer submits a key the form did not declare
 - THEN the completion is refused naming that key, and nothing is written
+- @e2e exclude a browser cannot send an undeclared key: the task page posts only the fields the form declares; covered by TaskFormSubjectWriterTest::testAnUndeclaredValueIsRefusedOnAnAnswersForm and TaskFormCompletionTest::testAnUndeclaredKeyIsNamedAsUndeclared

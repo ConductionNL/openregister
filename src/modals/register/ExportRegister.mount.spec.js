@@ -131,7 +131,7 @@ describe('ExportRegister mounted', () => {
 		expect(open().findComponent({ name: 'NcDialog' }).exists()).toBe(false)
 	})
 
-	it('names the schema and register and offers Excel, CSV, TSV, JSON and XML, Excel first', () => {
+	it('names the schema and register and offers Excel, CSV, TSV, JSON, XML and PDF, Excel first', () => {
 		const wrapper = open()
 		// NcDialog's heading is its `name`: a `title` is not shown, and an id
 		// passed as the name is what a user would read as the heading.
@@ -146,6 +146,7 @@ describe('ExportRegister mounted', () => {
 			{ label: 'TSV', value: 'tsv' },
 			{ label: 'JSON', value: 'json' },
 			{ label: 'XML', value: 'xml' },
+			{ label: 'PDF', value: 'pdf' },
 		])
 		expect(select.vm.$attrs.modelValue).toBe('excel')
 		expect(select.vm.$attrs.reduce({ label: 'CSV', value: 'csv' })).toBe('csv')
