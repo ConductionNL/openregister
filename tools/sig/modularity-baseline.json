@@ -598,6 +598,7 @@
   "lib/Kernel/Contracts/Core/LifecycleStatesKeeperInterface.php",
   "lib/Kernel/Contracts/Core/MigrationPackDefinitionsInterface.php",
   "lib/Kernel/Contracts/Core/NodeRightsMapInterface.php",
+  "lib/Kernel/Contracts/Core/ObjectAccessInterface.php",
   "lib/Kernel/Contracts/Core/ObjectArchivalMetadataInterface.php",
   "lib/Kernel/Contracts/Core/ObjectAuditEntry.php",
   "lib/Kernel/Contracts/Core/ObjectFileRecordsInterface.php",
@@ -1531,7 +1532,7 @@
  "exposed_loc": {
   "Compliance": 4997,
   "Configuration": 896,
-  "Core": 35277,
+  "Core": 35293,
   "Files": 1312,
   "Integrations": 7053,
   "Kernel": 10718,
@@ -2126,6 +2127,6 @@
   "lib/Support/UnknownFilterKeys.php"
  ],
  "kernel_loc": 12578,
- "total_loc": 546887,
+ "total_loc": 546984,
  "violation_degree": 0.0099
 }
