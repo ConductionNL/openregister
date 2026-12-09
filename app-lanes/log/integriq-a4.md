@@ -65,3 +65,4 @@
 - 2026-12-09T00:47:46Z PR integriq#4604 batch 7 Fixes #1219 (retired actions + prune repair), MERGE PLEASE. Batch 7 code complete once #4590 #4591 #4599 #4602 #4603 #4604 land (#2145 can then close: KNOWN_OPEN = api_product, ris_sync_record, both with reasons). [skip ci]
 - 2026-12-09T00:51:27Z PR integriq#4605 batch 11 Fixes #1507 (EUDI claim event + callback), MERGE PLEASE; NOTE to learniq owner for the registrar class name. [skip ci]
 - 2026-12-09T00:53:47Z PR integriq#4606 batch 10 @spec repoint (Refs #1483), MERGE PLEASE. [skip ci]
+- 2026-12-09T00:55:12Z PR integriq#4607 batch 10 docs links (Refs #365), MERGE PLEASE. NOTE: #2146 and #2119 closable (already done on development). [skip ci]
