@@ -74,4 +74,5 @@
 - 2026-12-09T01:12:19Z MERGED integriq#4599 (by the coordinator; it carried parts 10+11). Closed my #4590 #4591 as superseded (merging them would revert the peppol-intake fix). #4602 development merged in, ratchet 9/9, MERGE PLEASE; then #4603. [skip ci]
 - 2026-12-09T01:12:36Z MERGED integriq#4600 #4604 (Fixes #1219) #4605 (Fixes #1507) #4606 #4607 #4608 #4609 (Fixes #1497) by the coordinator. Open: #4602 (clean against development) -> #4603 (needs development merged in after #4602 squashes, ratchet list only). [skip ci]
 - 2026-12-09T01:29:22Z MERGED integriq#4602 (coordinator). #4603: development merged in, ratchet 9/9, MERGE PLEASE. [skip ci]
+- 2026-12-09T01:36:24Z MERGED integriq#4603 (coordinator). Batch 7 stack fully on development; every PR of this run is merged (#4590/#4591 closed as superseded by #4599). #2145 closable: KNOWN_OPEN = api_product + ris_sync_record with recorded reasons. [skip ci]
 - 2026-12-09T01:36:21Z run start (session-20261209T013621-58decaf3). MERGED integriq#4602 (5bc11123) and #4603 (60edc678) myself: batch 7 code complete, KNOWN_OPEN = api_product + ris_sync_record (both with reasons). [skip ci]
