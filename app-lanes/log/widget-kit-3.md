@@ -64,3 +64,4 @@
 - 2026-12-09T00:39:40Z run start (acct4, lease app-widget-kit-3)
 - 2026-12-09T00:47:28Z MERGED portaliq#4082 (e971479d, [skip ci]): nc-vue 2.312.0-dev.87 (has #3393), page-grid 3.2 ticked; check:specs, build:admin, build:site green. nc-vue#3397 dirty: development merged in (l10n key-wise), jest pending
 - 2026-12-09T00:48:28Z re-posted MERGE PLEASE nc-vue #3397 #3374 (development 2aa40efe merged in, l10n key-wise, jest green)
+- 2026-12-09T00:53:11Z START lp-issues-5 rest (lease lp-issues-5) branch app-lane/widget-kit-3/container-add-e2e (launchpad add-widgets-into-a-container task 5 e2e + #3480 drag check; written, eslint clean, live pending). buildiq branch app-lane/widget-kit-3/component-blocks-picker-id: the 3 component-blocks reds are buildiq's own data-testid=placement-picker overriding the kit's cn-widget-picker (Vue 3 fallthrough), e2e fixed, live pending. Sandbox NC34 building

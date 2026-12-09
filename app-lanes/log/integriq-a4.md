@@ -63,3 +63,5 @@
 - 2026-12-09T00:43:52Z PR integriq#4602 batch 7 part 13 (event_message, stacked on #4599), MERGE PLEASE. KNOWN_OPEN 4 left (api_product, api_product_subscription, ris_sync_record NOTE). [skip ci]
 - 2026-12-09T00:45:29Z PR integriq#4603 batch 7 part 14 (api_product_subscription; KNOWN_OPEN 2 left, both with recorded reasons: #2145 judging done once the stack lands), MERGE PLEASE. [skip ci]
 - 2026-12-09T00:47:46Z PR integriq#4604 batch 7 Fixes #1219 (retired actions + prune repair), MERGE PLEASE. Batch 7 code complete once #4590 #4591 #4599 #4602 #4603 #4604 land (#2145 can then close: KNOWN_OPEN = api_product, ris_sync_record, both with reasons). [skip ci]
+- 2026-12-09T00:51:27Z PR integriq#4605 batch 11 Fixes #1507 (EUDI claim event + callback), MERGE PLEASE; NOTE to learniq owner for the registrar class name. [skip ci]
+- 2026-12-09T00:53:47Z PR integriq#4606 batch 10 @spec repoint (Refs #1483), MERGE PLEASE. [skip ci]
