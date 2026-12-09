@@ -32,19 +32,62 @@ final class ObjectFileMoveCounts {
 	/**
 	 * The counts of a move tally.
 	 *
-	 * @param array{foldersMoved: int, filesMoved: int, sharesReowned: int, foldersLeft: int} $tally The tally.
+	 * @param array{foldersMoved: int, filesMoved: int, sharesReowned: int, foldersLeft: int, idsChanged?: int} $tally The tally.
 	 *
 	 * @return string The sentence.
 	 *
 	 * @spec exclude reporting plumbing, not a capability of its own
 	 */
 	public function sentence(array $tally): string {
-		return sprintf(
+		$sentence = sprintf(
 			'%d folders moved, %d files moved, %d published links re-owned, %d left where they are',
 			$tally['foldersMoved'],
 			$tally['filesMoved'],
 			$tally['sharesReowned'],
 			$tally['foldersLeft']
 		);
+
+		$idsChanged = ($tally['idsChanged'] ?? 0);
+		if ($idsChanged > 0) {
+			$sentence .= sprintf(', %d moved under a new file id (see the log)', $idsChanged);
+		}
+
+		return $sentence;
 	}//end sentence()
+
+	/**
+	 * The sentence for a dry run.
+	 *
+	 * @param array{homes: int, folders: int, files: int, storages: array<string, int>, encrypted: bool, unreadable: int} $plan The plan.
+	 *
+	 * @return string The sentence.
+	 *
+	 * @spec exclude reporting plumbing, not a capability of its own
+	 */
+	public function planSentence(array $plan): string {
+		$storages = [];
+		foreach ($plan['storages'] as $kind => $homes) {
+			$storages[] = $homes . ' on ' . $kind . ' storage';
+		}
+
+		$where = 'none';
+		if ($storages !== []) {
+			$where = implode(', ', $storages);
+		}
+
+		$encryption = 'off';
+		if ($plan['encrypted'] === true) {
+			$encryption = 'on (files are re-encrypted for the openregister account)';
+		}
+
+		return sprintf(
+			'Dry run, nothing moved: %d homes to move (%s), %d folders and %d files under them, %d homes that cannot be read; server-side encryption %s',
+			$plan['homes'],
+			$where,
+			$plan['folders'],
+			$plan['files'],
+			$plan['unreadable'],
+			$encryption
+		);
+	}//end planSentence()
 }//end class
