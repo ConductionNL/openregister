@@ -1624,7 +1624,7 @@ OC.L10N.register(
     "Extension Template" : "Plantilla d'ampliació",
     "Extensions" : "Extensions",
     "External" : "Externa",
-    "External images and content are blocked to protect your privacy." : "Les imatges i el contingut externs estan blocats per protegir la teva privadesa.",
+    "External images and content are blocked to protect your privacy." : "Les imatges i el contingut externs estan blocats per protegir la vostra privadesa.",
     "External register" : "Registre extern",
     "Extra query parameters" : "Paràmetres de consulta addicionals",
     "Extract in batches on a schedule" : "Extreu per lots segons una planificació",
