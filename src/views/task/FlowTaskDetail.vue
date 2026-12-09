@@ -355,16 +355,22 @@ export default {
 		 * The outcomes to offer on complete: the row's declared list, else
 		 * one entry for the server's default outcome.
 		 *
-		 * @spec exclude UI plumbing — mirrors CnTasksWidget's outcome fallback
+		 * A flow step stores the outcomes it offers in the task's metadata,
+		 * which is also the list the server checks a completion against.
+		 * Reading only a top-level `outcomes` offered "Complete" alone, and
+		 * the server refused that answer as not one the task offers.
+		 *
+		 * @spec openspec/specs/flow-user-task-node/spec.md#scenario-a-downstream-switch-branches-on-the-outcome
 		 * @return {Array<object|string>} The outcome entries.
 		 */
 		completeOutcomes() {
 			if (this.canComplete === false) {
 				return []
 			}
-			const outcomes = this.task?.outcomes
-			if (Array.isArray(outcomes) && outcomes.length > 0) {
-				return outcomes
+			for (const outcomes of [this.task?.outcomes, this.task?.metadata?.outcomes]) {
+				if (Array.isArray(outcomes) && outcomes.length > 0) {
+					return outcomes
+				}
 			}
 			return ['done']
 		},

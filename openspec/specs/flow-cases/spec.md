@@ -33,8 +33,7 @@ what they are about without translation.
 - **THEN** the response MUST contain every plan item with its current state,
   its type and its parent
 - **AND** the response MUST NOT require a flow run uuid to be supplied
-- @e2e covered by the case-plan route scenario in the case-plan Playwright
-  spec
+- @e2e exclude {the case plan has no screen in the app and is read only over the cases API, whose contract belongs to Newman; PHPUnit CasePlanServiceTest::testCreateEntersThePlanAndReadsAreVisibilityGated, CasePlanTreeTest::testStructureReads and CaseControllerTest::testSuccessfulRoutesTranslateTheServiceResult}
 
 #### Scenario: A case plan exists without any flow run
 
@@ -159,8 +158,7 @@ if-part naming no field — SHALL never fire.
 - **WHEN** the milestone is completed
 - **THEN** the human item MUST become actionable without any further call
 - **AND** its audit entry MUST name the sentry that admitted it
-- @e2e covered by the sentry-cascade scenario in the case-plan Playwright
-  spec
+- @e2e exclude {the sentry cascade runs inside the case plan engine and its plan item states and audit have no screen; PHPUnit CasePlanCascadeTest::testAMilestoneSatisfiesAnotherItemsSentryInOneEvaluation and CaseSentryEvaluatorTest::testAPlanItemOnPartReadsCurrentStateAndNamesTheSentry}
 
 #### Scenario: An unevaluable condition blocks rather than admits
 
@@ -223,8 +221,7 @@ realisation SHALL be individually addressable.
 - **THEN** the human item MUST be `terminated` and the milestone MUST be
   `disabled`
 - **AND** each MUST carry an audit entry naming the stage exit as the cause
-- @e2e covered by the stage-termination scenario in the case-plan Playwright
-  spec
+- @e2e exclude {stage termination cascades through plan item states and per-item audit rows that no screen shows; PHPUnit CasePlanStateMachineTest::testTerminatingAStageCascadesWithPerChildAudit}
 
 #### Scenario: An unbounded cascade fails loudly
 
@@ -266,8 +263,7 @@ and the plan item that produced it are mutually resolvable.
 - **THEN** the plan item MUST become `completed`
 - **AND** the plan item's audit entry MUST name the task completion as the
   cause
-- @e2e covered by the task-realisation scenario in the case-plan Playwright
-  spec
+- @e2e exclude {the plan item state and its audited cause live in the case plan engine with no screen, only the task itself is visible; PHPUnit CasePlanServiceTest::testEventEntryPointsAndTheStuckQuery, CaseListenersTest::testATerminalTaskDrivesItsPlan and CasePlanStateMachineTest::testCompletionMirrorsAMilestoneAndClosesARealisationOnlyWhenItDidNotCauseIt}
 
 #### Scenario: Exiting an item terminates its open task
 
@@ -322,7 +318,7 @@ to declare itself unguarded.
   active stage
 - **THEN** the item MUST be created, entered and realised as a task
 - **AND** no flow definition and no definition version MUST change
-- @e2e covered by the ad-hoc-item scenario in the case-plan Playwright spec
+- @e2e exclude {attaching an ad-hoc plan item is a cases API verb with no screen, and the unchanged flow definition is a negative with nothing to show; PHPUnit CasePlanServiceTest::testAttachAdHocDerivesAuthorizationAndEntersAtOnce and CaseRealisationServiceTest::testAHumanItemBecomesATaskThroughTheTrustedPath}
 
 #### Scenario: An unauthorized attach is refused before anything is written
 
@@ -368,7 +364,7 @@ business state already mirrored onto the object.
   consumer that knows nothing about plan items
 - **THEN** the object MUST carry the current business status and the moment
   it was reached
-- @e2e covered by the write-through scenario in the case-plan Playwright spec
+- @e2e exclude {the write-through is a field patch the case engine makes on the anchoring object when a milestone completes, driven only through the cases API; PHPUnit CaseAnchorAndWriterTest::testTheWriterPatchesOnlyMappedFields and CasePlanStateMachineTest::testCompletionMirrorsAMilestoneAndClosesARealisationOnlyWhenItDidNotCauseIt}
 
 #### Scenario: Removing the plan does not rewrite history
 
@@ -560,6 +556,7 @@ because an ensure dispatches no transition event.
 - **GIVEN** a human item with `dueAt` set
 - **WHEN** it becomes active
 - **THEN** a `due` timer with subject type `case-item` and the item's uuid MUST be armed
+- @e2e exclude {arming a due timer when a plan item becomes active is engine internals with no screen listing case item timers; PHPUnit CasePlanItemTimersTest::testArmsDueAndExpiryTimersWhenAnItemBecomesActive}
 
 #### Scenario: A statutory expiry that could not be armed is armed again
 
@@ -567,12 +564,14 @@ because an ensure dispatches no transition event.
 - **WHEN** the re-arm pass runs
 - **THEN** the item's enforcing `expiry` timer with outcome `transition:terminate` MUST be armed and the marker removed
 - **AND** when `expiresAt` has passed meanwhile the item MUST be terminated instead
+- @e2e exclude {the re-arm pass is a background job working on a marker in app config, with nothing on screen; PHPUnit CasePlanTimerRearmTest::testAMarkedActiveItemGetsItsEnforcingTimerAndLosesItsMarker and ::testATermThatPassedMeanwhileTerminatesTheItem}
 
 #### Scenario: An item ensured as active arms its statutory expiry
 
 - **GIVEN** an ensure call creating an `active` item with a future `expiresAt` listed under `statutory`
 - **WHEN** the call runs
 - **THEN** one `expiry` timer with outcome `transition:terminate` MUST be armed, and none for an item that already existed
+- @e2e exclude {ensureItems is an in-process PHP call an app makes to bring a plan over, and the timers it arms have no screen; PHPUnit CasePlanEnsurerTest::testAnItemEnsuredAsActiveArmsItsStatutoryExpiryAndDueTimers and ::testAResumedEnsureMarksAnExistingActiveStatutoryItem}
 
 #### Scenario: Completing an item cancels its timers
 
@@ -607,18 +606,21 @@ refused as unattributed.
 - **GIVEN** an object without a plan
 - **WHEN** app `dossiq` creates a plan for it in-process as the system
 - **THEN** the plan MUST exist and its creation audit MUST name `system:dossiq`
+- @e2e exclude {an app creating a plan in-process as the system is an app-to-app PHP interface with no screen, and the audit actor is not displayed; PHPUnit CasePlanServiceTest::testSystemCallersActAsANamedApp}
 
 #### Scenario: A case flow without a schedule declares its identity on its manual trigger
 
 - **GIVEN** a case-bound flow whose only trigger is a manual trigger with `runAs: dossierbeheer`
 - **WHEN** the cascade realises a stage task bound to it without a caller
 - **THEN** the run MUST be queued acting as `dossierbeheer`, not refused as unattributed and not as the flow's owner
+- @e2e exclude {the identity a cascade-queued run acts as is decided inside the run attribution with no caller and no screen; PHPUnit FlowRunAttributionTest::testACaseRunActsAsTheManualTriggersDeclaredIdentity}
 
 #### Scenario: A schedule trigger's identity still answers first
 
 - **GIVEN** a case-bound flow with a schedule trigger declaring `carol` and a manual trigger declaring `dossierbeheer`
 - **WHEN** a case run is queued without a caller
 - **THEN** it MUST act as `carol`
+- @e2e exclude {the identity a cascade-queued run acts as is decided inside the run attribution with no caller and no screen; PHPUnit FlowRunAttributionTest::testAScheduleTriggersIdentityWinsOverTheManualOneForACaseRun}
 
 #### Scenario: No route reaches a system verb
 
@@ -646,12 +648,14 @@ second time.
 - **WHEN** the call runs
 - **THEN** only `besluit` MUST be created, with its recorded state
 - **AND** `intake` and `beoordeling` MUST keep their states and gain no audit entry
+- @e2e exclude {ensureItems is an in-process PHP call an app makes during migration, and the absence of duplicate rows and audit entries has nothing to show; PHPUnit CasePlanEnsurerTest::testHalfWrittenPlanResumesAndSecondRunChangesNothing}
 
 #### Scenario: A second run appends nothing
 
 - **GIVEN** an ensure call that has already run
 - **WHEN** it runs again with the same items and history
 - **THEN** no row and no audit entry MUST be added
+- @e2e exclude {a repeated ensureItems call adding no rows or audit entries is an in-process PHP call whose result is an absence with nothing on screen; PHPUnit CasePlanEnsurerTest::testHalfWrittenPlanResumesAndSecondRunChangesNothing}
 
 #### Scenario: An illegal recorded state is refused before writing
 

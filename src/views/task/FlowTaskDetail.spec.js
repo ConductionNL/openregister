@@ -231,6 +231,21 @@ describe('FlowTaskDetail verbs', () => {
 		expect(axios.post).toHaveBeenCalledWith('/apps/openregister/api/v1/flow-tasks/task-1/complete', { outcome: 'approve' })
 	})
 
+	it('offers the outcomes a flow step stored in the task metadata', async () => {
+		// A flow step's task carries its offered outcomes in metadata, the
+		// list the server checks a completion against; a lone "Complete"
+		// would post `done`, which the server refuses for such a task.
+		const wrapper = await pageWith({ uuid: 'task-1', assignee: 'alice', metadata: { outcomes: ['approved', 'rejected'] } })
+		axios.post.mockResolvedValue({})
+		const buttons = wrapper.findAll('[data-testid="task-complete"]')
+
+		expect(buttons.map((b) => b.text())).toEqual(['Complete: approved', 'Complete: rejected'])
+		await buttons[1].trigger('click')
+		await flushPromises()
+
+		expect(axios.post).toHaveBeenCalledWith('/apps/openregister/api/v1/flow-tasks/task-1/complete', { outcome: 'rejected' })
+	})
+
 	it('falls back to the default outcome', async () => {
 		const wrapper = await pageWith({ uuid: 'x', assignee: 'alice' })
 		expect(wrapper.findAll('[data-testid="task-complete"]').map((b) => b.text())).toEqual(['Complete'])
