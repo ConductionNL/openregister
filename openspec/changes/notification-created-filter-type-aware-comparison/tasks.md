@@ -5,7 +5,11 @@
 
 ## 2. Converge the comparison
 
-- [ ] 2.1 Type-aware comparison in one place, used by `createdFilterMatches` and `ScheduledFilterEvaluator`; the property type comes from the schema the rule is declared on
-- [ ] 2.2 Replay the scheduled census (`scheduled-filter-census-2026-12-05.json`) against the type-aware comparison and name every scheduled rule whose selection changes; fix those in their own app first
+- [ ] 2.1 Type-aware comparison in one place, used by `createdFilterMatches` and `ScheduledFilterEvaluator`; the property type comes from the schema the rule is declared on, else from the filter value's own JSON type
+- [x] 2.2 Read the scheduled filters against the type-aware comparison and name every scheduled rule whose selection changes; fix those in their own app first
+  - Read 9 Dec 2026 from the same 19 development heads as the created census: 103 scheduled rules with a filter. Only clauses with `equals`/`notEquals`/`in`/`notIn` (or a bare scalar or list) can change.
+  - A field the schema does not declare takes its type from the filter value. With that rule the four `true` clauses on undeclared fields (integriq `job-overdue` `isEnabled`, shillinq `onOverdue` `isOverdue`, `onProfileEndingSoon` `isEndingSoon`, `filingDeadlineApproaching` `deadlineApproaching`) select exactly what `===` selects today.
+  - Changes: decidiq `behandelingApproachingUnscheduled` (`agendaItem equals null`) and `implementationSilent` (`implementationStatusDate equals null`) would also match an object whose field holds `""`, because a string field reads null, missing and `""` as one empty value. Both rules mean "not set yet", so this is the intended reading; decidiq is told before 2.1 lands.
+  - Found: larpinq `event-reminder` declares `{"field": "startDate"}` in the map shape, which reads as a field called `field` equal to `startDate`, so the rule never selects an event. NOTE to the larpinq owner.
 - [ ] 2.3 The `created` path parses the scheduled map shape and `all`/`any` through `ScheduledFilterParser`; tell the learniq owner first that `selfSignedUp` and `signUpRequested` start to fire
 - [ ] 2.4 Unit tests per type (string missing/null/'' , integer vs numeric text, boolean vs '1'/'true')

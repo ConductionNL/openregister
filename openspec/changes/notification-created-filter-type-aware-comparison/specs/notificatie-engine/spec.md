@@ -18,6 +18,6 @@ named and fixed in its own app.
 
 #### Scenario: a type-aware comparison is proposed
 - **GIVEN** the same census
-- **WHEN** a field declared `string`, or not declared, reads a missing or null value as the empty string
+- **WHEN** each side is read as the field's declared type, else as the filter value's type, and a string field reads a missing or null value as the empty string
 - **THEN** the replay SHALL report no rule whose selection changes
 - @e2e exclude {comparison semantics have no screen; covered by CreatedFilterCensusReplayTest}
