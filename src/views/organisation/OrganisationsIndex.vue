@@ -159,12 +159,9 @@ import { navigationStore, organisationStore } from '../../store/store.js'
 
 			<!-- Custom column: active/inactive status -->
 			<template #column-status="{ row }">
-				<span v-if="isActiveOrganisation(row)" class="statusActive">{{
-					t('openregister', 'Active')
-				}}</span>
-				<span v-else class="statusInactive">{{
-					t('openregister', 'Inactive')
-				}}</span>
+				<span
+					:class="'lifecycle lifecycle--' + lifecycleOf(row)"
+					data-testid="organisation-lifecycle">{{ lifecycleLabel(row) }}</span>
 			</template>
 
 			<!-- Custom column: the highest share of a quota in use -->
@@ -757,6 +754,39 @@ export default {
 		},
 
 		/**
+		 * The tenant lifecycle status of an organisation (active when unset).
+		 *
+		 * @spec openspec/specs/tenant-lifecycle/spec.md
+		 * @param {object} organisation - organisation row
+		 * @return {string}
+		 */
+		lifecycleOf(organisation) {
+			return organisation?.status || 'active'
+		},
+
+		/**
+		 * The Status column's text: the organisation's lifecycle status
+		 * (board OrOrganisations), not whether it is the active one, which the
+		 * name column's badge already shows.
+		 *
+		 * @spec openspec/specs/tenant-lifecycle/spec.md
+		 * @param {object} organisation - organisation row
+		 * @return {string}
+		 */
+		lifecycleLabel(organisation) {
+			const labels = {
+				provisioning: t('openregister', 'Provisioning'),
+				active: t('openregister', 'Active'),
+				suspended: t('openregister', 'Suspended'),
+				deprovisioning: t('openregister', 'Being removed'),
+				archived: t('openregister', 'Archived'),
+				retained: t('openregister', 'Retained'),
+			}
+			const status = this.lifecycleOf(organisation)
+			return labels[status] ?? status
+		},
+
+		/**
 		 * The quota column's text: the highest share in use, or a dash.
 		 *
 		 * @spec openspec/specs/organisation-quota/spec.md
@@ -1033,13 +1063,26 @@ export default {
 /* Title with badges layout */
 @include title-with-badges;
 
-.statusActive {
-	color: var(--color-success);
+.lifecycle {
 	font-weight: 600;
 }
 
-.statusInactive {
-	color: var(--color-text-lighter);
+.lifecycle--active {
+	color: var(--color-success-text, var(--color-success));
+}
+
+.lifecycle--suspended,
+.lifecycle--provisioning {
+	color: var(--color-warning-text, var(--color-warning));
+}
+
+.lifecycle--deprovisioning {
+	color: var(--color-error-text, var(--color-error));
+}
+
+.lifecycle--archived,
+.lifecycle--retained {
+	color: var(--color-text-maxcontrast);
 }
 
 .quotaPercent {
