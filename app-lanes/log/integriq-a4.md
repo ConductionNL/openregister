@@ -78,3 +78,4 @@
 - 2026-12-09T01:36:21Z run start (session-20261209T013621-58decaf3). MERGED integriq#4602 (5bc11123) and #4603 (60edc678) myself: batch 7 code complete, KNOWN_OPEN = api_product + ris_sync_record (both with reasons). [skip ci]
 - 2026-12-09T01:41:06Z PR integriq#4611 Fixes #1536 (DSO-SWF adviesverzoek flow node), merge refused by the permission check: MERGE PLEASE. Lease iq-issues-1536 released. [skip ci]
 - 2026-12-09T01:42:26Z PR integriq#4612 RISPollJob source read as the engine (cron polled nothing), MERGE PLEASE (own merge refused earlier this run, not retried). [skip ci]
+- 2026-12-09T01:45:35Z closed #2145 (batch 7 complete). #2848 already done (#4559). PR integriq#4613 Refs #1484 (ssl_key write-only), MERGE PLEASE. DECISION #2167 kept (protect/NoReply need a mail-intake hook). Lease iq-issues-1484 released. [skip ci]
