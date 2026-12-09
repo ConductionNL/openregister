@@ -73,3 +73,4 @@
 - 2026-12-09T01:38:46Z PR dossiq#9255 (substitution capacity stamp wired). MERGE PLEASE queued. Lease dq-substitution-stamp RELEASED. [skip ci]
 - 2026-12-09T01:40:38Z PR dossiq#9257 (ending partial write undone on a refused off-edge move). MERGE PLEASE queued. Lease dq-ending-partial-write RELEASED. [skip ci]
 - 2026-12-09T01:44:25Z PR dossiq#9258 (second statutory term 409). MERGE PLEASE queued. Lease dq-term-duplicate-409 RELEASED. [skip ci]
+- 2026-12-09T01:46:15Z PR dossiq#9259 (custody holding without a unit). MERGE PLEASE queued. Lease dq-custody-unit RELEASED. Left from cov-newman-4 22:13Z: custody/takeover rows read with the caller's RBAC (note 2, an access-scope change: not taken). [skip ci]
