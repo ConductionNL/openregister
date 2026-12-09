@@ -15,6 +15,7 @@ The system SHALL register `ActivityProvider` with id='activity', group='workflow
 
 - **WHEN** the integration registry is enumerated
 - **THEN** the system MUST include a provider with id='activity', group='workflow', requiredApp='activity', and storage='query-time'
+- @e2e exclude the provider registry is server wiring with no screen; covered by LeafProvidersMetadataTest::testGreenfieldProviderContract (activity row: id, group workflow, requiredApp activity, storage query-time)
 
 ### Requirement: Query-Time Storage Strategy
 
@@ -25,6 +26,7 @@ The provider SHALL implement `list()` by querying NC Activity filtered by object
 - **WHEN** `POST /api/objects/{register}/{schema}/{id}/activity` is called
 - **THEN** the system MUST return HTTP 501 Not Implemented
 - **AND** an explanatory message MUST reference NC Activity as the source of truth
+- @e2e exclude an API status with no screen (API contracts are Newman's); covered by ObjectIntegrationsControllerTest::testNotImplementedFromRegisteredProviderReturns501 and QueryTimeContractTest::testHttpStatusForNotImplementedIs501
 
 ### Requirement: Blended Feed
 
@@ -70,6 +72,7 @@ The provider SHALL declare `requiresPermission() === null`; NC Activity's filter
 
 - **WHEN** a user lists an object's activity events
 - **THEN** the system MUST defer per-user visibility to NC Activity's own filtering
+- @e2e exclude visibility is decided by the NC Activity app's own query, not by an OpenRegister screen; covered by ActivityProviderTest::testPublicOnlyReadReturnsNothing and ::testInternalReadKeepsEveryRow
 
 ### Requirement: Every merged feed row carries a visibility and the feed filters on it
 
@@ -147,3 +150,54 @@ separate audit and version tabs.
 - **WHEN** a user opens an object's detail page
 - **THEN** one Activity tab renders the merged feed
 - @e2e exclude {leaf placement is asserted by the manifest parity gate and the consuming app's e2e}
+
+### Requirement: An ActivityProvider MUST be exposed as an OpenRegister integration provider for the NC Activity app
+
+In addition to the NC Activity `IProvider` (which parses raw activity events into rich subjects), OpenRegister MUST expose a second-surface `ActivityProvider` that participates in the OR integration-provider registry. This surface lets OR objects show their related NC Activity rows in the registry tab UI. The class MUST extend `AbstractIntegrationProvider` and use the `MarkerLookupTrait`.
+
+#### Scenario: ActivityProvider declares its integration contract
+- **GIVEN** an instance of `OCA\OpenRegister\Service\Integration\Providers\ActivityProvider`
+- **WHEN** the integration-provider registry queries its contract methods
+- **THEN** the methods SHALL return:
+  - `getId()` = `'activity'`
+  - `getLabel()` = `$l10n->t('Activity')`
+  - `getIcon()` = `'Timeline'` (Material Design icon name)
+  - `getGroup()` = `'workflow'`
+  - `getRequiredApp()` = `'activity'`
+  - `getStorageStrategy()` = `'query-time'`
+  - `isEnabled()` = `$appManager->isInstalled('activity')`
+- @e2e exclude a PHP contract with no screen; covered by LeafProvidersMetadataTest::testGreenfieldProviderContract
+
+### Requirement: ActivityProvider MUST list NC Activity rows linked to an OR object via a `[or:{uuid}]` marker
+
+`ActivityProvider::list($register, $schema, $objectId, $filters = [])` MUST return the NC Activity rows whose `oc_activity.subject` column contains the marker `[or:{objectId}]`. The marker convention is the "link-table-on-upstream" variant of the registry storage strategy — the marker lives in the NC Activity table, not in an OR-owned link table. When the NC Activity app is disabled, the method MUST return `[]` instead of querying the DB.
+
+#### Scenario: Disabled NC Activity app returns empty list
+- **GIVEN** the NC Activity app is not installed
+- **WHEN** `ActivityProvider::list('reg', 'sch', '<uuid>')` is called
+- **THEN** the method SHALL return `[]` without querying the database
+- @e2e exclude a PHP method with no screen (the app cannot be uninstalled from a browser test); covered by ActivityProviderTest::testListEmptyWhenAppMissing
+
+#### Scenario: Marker query returns mapped leaf rows
+- **GIVEN** the NC Activity app is enabled
+- **AND** `oc_activity` contains rows whose `subject` column includes the substring `[or:abc-123]`
+- **WHEN** `ActivityProvider::list('reg', 'sch', 'abc-123')` is called
+- **THEN** the method SHALL invoke `MarkerLookupTrait::findByMarker(db: ..., table: 'activity', markerColumn: 'subject', marker: '[or:abc-123]', extraColumns: ['type', 'affecteduser', 'timestamp', 'object_id'], idColumn: 'activity_id')`
+- **AND** SHALL return one entry per matched row shaped as `{id: <activity_id>, title: <subject>, url: '/index.php/apps/activity/<activity_id>', data: <full row>}`
+- @e2e exclude a PHP query shape with no screen; covered by ActivityProviderTest::testListWidenedPayloadFlattensFields and ::testListHandlesEmptyResult
+
+### Requirement: ActivityProvider::health() MUST report NC Activity app availability
+
+`ActivityProvider::health()` MUST return a registry-health response that reflects whether the upstream NC Activity app is installed. Because no per-user authentication is required to query `oc_activity`, the `authStatus` SHALL always be `'configured'`.
+
+#### Scenario: Health response when NC Activity is installed
+- **GIVEN** the NC Activity app is installed
+- **WHEN** `ActivityProvider::health()` is called
+- **THEN** it SHALL return `['status' => 'ok', 'authStatus' => 'configured', 'message' => null]`
+- @e2e exclude a PHP method with no screen; covered by ActivityProviderTest::testHealthReportsOk
+
+#### Scenario: Health response when NC Activity is missing
+- **GIVEN** the NC Activity app is not installed
+- **WHEN** `ActivityProvider::health()` is called
+- **THEN** it SHALL return `['status' => 'unavailable', 'authStatus' => 'configured', 'message' => 'NC Activity app is not installed']`
+- @e2e exclude a PHP method with no screen (the app cannot be removed from a browser test); covered by ActivityProviderTest::testHealthReportsUnavailable

@@ -126,7 +126,7 @@ final class SchemaRefInRegister {
 		}
 
 		// A register listing no schemas carries none to match: skip the query.
-		$schemaIds = ($entity->getSchemas() ?? []);
+		$schemaIds = $entity->getSchemas();
 		if ($schemaIds === []) {
 			return null;
 		}

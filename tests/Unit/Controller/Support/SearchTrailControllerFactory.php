@@ -24,6 +24,7 @@ final class SearchTrailControllerFactory {
 	 * @param SearchTrailMapperInterface $searchTrailMapper Constructor argument.
 	 * @param IUserSession $userSession Constructor argument.
 	 * @param IGroupManager $groupManager Constructor argument.
+	 * @param ?AuditorGroup $auditorGroup The auditor group (#2001); none when absent.
 	 *
 	 * @return array<int, mixed>
 	 */
@@ -34,6 +35,7 @@ final class SearchTrailControllerFactory {
 		\OCA\OpenRegister\Db\SearchTrailMapperInterface $searchTrailMapper,
 		\OCP\IUserSession $userSession,
 		\OCP\IGroupManager $groupManager,
+		?\OCA\OpenRegister\Service\Audit\AuditorGroup $auditorGroup = null,
 	): array {
 		return [
 			$request,
@@ -41,6 +43,7 @@ final class SearchTrailControllerFactory {
 				searchTrailService: $searchTrailService,
 				searchTrailMapper: $searchTrailMapper,
 				principal: new \OCA\OpenRegister\Controller\Support\SessionPrincipal(userSession: $userSession, groupManager: $groupManager),
+				auditorGroup: $auditorGroup,
 			),
 		];
 	}

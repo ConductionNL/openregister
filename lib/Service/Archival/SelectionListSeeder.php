@@ -470,7 +470,7 @@ class SelectionListSeeder {
 	private function keyedRows(iterable $objects): array {
 		$rows = [];
 		foreach ($objects as $object) {
-			if (($object instanceof ObjectEntity) === true && is_array($object->getObject()) === true) {
+			if (($object instanceof ObjectEntity) === true) {
 				$rows[$this->keyOf(row: $object->getObject())] = $object;
 			}
 		}

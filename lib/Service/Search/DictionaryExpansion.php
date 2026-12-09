@@ -112,6 +112,34 @@ final class DictionaryExpansion implements JsonSerializable {
 	}//end term()
 
 	/**
+	 * The term the search runs as groups of alternatives: one group per kept
+	 * word, holding the word and the synonyms the dictionary added for it.
+	 * A match holds one alternative of every group (#4038: the chunk arm cannot
+	 * read the `(a OR b)` syntax and searches these groups instead).
+	 *
+	 * @return array<int, array<int, string>> The groups, in term order.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 */
+	public function groups(): array {
+		preg_match_all('/\(([^()]*)\)|(\S+)/u', $this->term, $matches, PREG_SET_ORDER);
+		$groups = [];
+		foreach ($matches as $match) {
+			if (($match[2] ?? '') !== '') {
+				$groups[] = [$match[2]];
+				continue;
+			}
+
+			$alternatives = array_values(array_filter(array_map('trim', explode(' OR ', $match[1])), static fn (string $alt): bool => $alt !== ''));
+			if ($alternatives !== []) {
+				$groups[] = $alternatives;
+			}
+		}
+
+		return $groups;
+	}//end groups()
+
+	/**
 	 * Whether the term the search runs differs from the one that was typed.
 	 *
 	 * @return bool True when it does.

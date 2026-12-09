@@ -481,10 +481,7 @@ class PermissionsAuditController extends Controller {
 	 */
 	private function roleDefinitions(Register $register): array {
 		$configuration = $register->getConfiguration();
-		$definitions = [];
-		if (is_array($configuration) === true) {
-			$definitions = ($configuration['roles'] ?? []);
-		}
+		$definitions   = ($configuration['roles'] ?? []);
 
 		if (is_array($definitions) === false) {
 			return [];

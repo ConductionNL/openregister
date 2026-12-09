@@ -48,6 +48,7 @@ final class CredentialControllerFactory {
 		\Psr\Log\LoggerInterface $logger,
 		?\OCP\IL10N $l10n =null,
 		?\OCA\OpenRegister\Service\Credential\DeclaredProviderResolver $declared = null,
+		?\OCA\OpenRegister\Service\Credential\BrokerSessionNonce $nonce = null,
 	): array {
 		return [
 			$request,
@@ -71,6 +72,7 @@ final class CredentialControllerFactory {
 				),
 				platform: new \OCA\OpenRegister\Controller\Support\CredentialPlatform(
 					l10n: $l10n,
+					nonce: $nonce,
 				),
 			),
 		];

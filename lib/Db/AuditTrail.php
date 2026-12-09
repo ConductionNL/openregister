@@ -57,7 +57,6 @@ use OCP\AppFramework\Db\Entity;
  * @method void setSchemaUuid(?string $schemaUuid)
  * @method string|null getAction()
  * @method void setAction(?string $action)
- * @method array|null getChanged()
  * @method void setChanged(?array $changed)
  * @method string|null getUser()
  * @method void setUser(?string $user)
