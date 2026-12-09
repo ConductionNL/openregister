@@ -583,8 +583,7 @@ class SelectielijstImportService implements SelectielijstImportServiceInterface 
 				continue;
 			}
 
-			$data = $object->getObject();
-			$rows[] = $data;
+			$rows[] = $object->getObject();
 		}
 
 		return $rows;

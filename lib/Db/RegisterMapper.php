@@ -967,8 +967,6 @@ class RegisterMapper extends QBMapper implements RegisterMapperInterface {
 	private function roleDefinitionsOf(Register $register): mixed {
 		$configuration = $register->getConfiguration();
 		return ($configuration['roles'] ?? null);
-
-		return null;
 	}//end roleDefinitionsOf()
 
 	/**

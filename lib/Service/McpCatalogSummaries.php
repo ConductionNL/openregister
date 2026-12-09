@@ -119,11 +119,7 @@ final class McpCatalogSummaries {
 	 * @return int
 	 */
 	private function propertyCount(Schema $schema): int {
-		$properties = $schema->getProperties();
-		$propertyCount = 0;
-		$propertyCount = count($properties);
-
-		return $propertyCount;
+		return count($schema->getProperties());
 	}//end propertyCount()
 
 	/**

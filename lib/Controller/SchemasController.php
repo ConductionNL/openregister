@@ -3105,7 +3105,7 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 			return [];
 		}
 
-		if (is_array($configuration) === false) {
+		if (is_array($configuration['roles'] ?? null) === false) {
 			return [];
 		}
 
