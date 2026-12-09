@@ -65,3 +65,4 @@
 - 2026-12-09T01:10:45Z MERGED dossiq#9244 (nc-vue dev.86 bump) by the coordinator; #9227 (Save draft) can merge next. [skip ci]
 - 2026-12-09T01:10:57Z MERGED dossiq#9246 (repeat-act guards) by the coordinator. [skip ci]
 - 2026-12-09T01:11:05Z MERGED dossiq#9247 (specs/allowlist follow this lane's PRs) by the coordinator. [skip ci]
+- 2026-12-09T01:11:15Z MERGED dossiq#9248 (term create 403) and #9249 (term event actor) by the coordinator. Only #9227 (Save draft, after #9244) left in the queue from this run. [skip ci]
