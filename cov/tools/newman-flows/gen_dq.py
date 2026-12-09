@@ -1628,6 +1628,136 @@ sub_cleanup = [
         status(200) + t('the user is deleted', "pm.expect(pm.response.json().ocs.meta.statuscode).to.eql(200);"), who=ADMIN_PW),
 ]
 
+# Part 19 (cov-newman-4 run 8): KCC routing rules. Teams and the keyword carry a per-run suffix, so a
+# run that dies before its cleanup leaves nothing that a later run would match.
+KCC = '/index.php/apps/dossiq/api/kcc'
+RUN = '{{flow_kcc_run}}'
+KW = 'newmanflowkw' + RUN
+TEAM_A, TEAM_B, TEAM_ESC = 'newman-team-a-' + RUN, 'newman-team-b-' + RUN, 'newman-team-esc-' + RUN
+def rule_body(name, priority, conditions, team, **kw):
+    b = {'name': name, 'priority': priority, 'matchConditions': conditions, 'assignedDomain': 'newmandomain',
+         'assignedTeam': team, 'escalationTeam': TEAM_ESC}
+    b.update(kw)
+    return b
+RULE_A = rule_body('Newman rule A ' + RUN, -100, [{'type': 'keyword', 'value': KW}], TEAM_A)
+RULE_B = rule_body('Newman rule B ' + RUN, -200, [{'type': 'keyword', 'value': KW}, {'type': 'channel', 'value': 'in_person'}], TEAM_B)
+def kerr(text):
+    return t('the refusal says why', f"pm.expect(pm.response.json().error).to.eql({json.dumps(text)});")
+ADMIN_ONLY = status(403) + t('the refusal names the admin setting', "pm.expect(pm.response.json().message).to.match(/must be an admin/);")
+ANON = status(401) + t('no rule data is returned', "pm.expect(pm.response.json()).to.not.have.property('results');",
+                        "pm.expect(pm.response.json()).to.not.have.property('id');")
+def routed(title, *lines):
+    return status(200) + t(title, "const b = pm.response.json();", *lines)
+def agent(name, var, user, team, skills, workload, last='', pre=None):
+    return req(name, 'POST', OR + '/kccAgent',
+               status(201) + t('the agent is stored available in its team', "const b = pm.response.json();",
+                               f"pm.expect(b.userRef).to.eql({json.dumps(user)} + pm.collectionVariables.get('flow_kcc_run'));",
+                               "pm.expect(b.currentStatus).to.eql('available');", save(var, 'b.id')),
+               body={'userRef': user + RUN, 'team': team, 'currentStatus': 'available', 'skills': skills,
+                     'currentWorkload': workload, 'lastContactCustomerRef': last}, pre=pre)
+kcc_routing = [
+    agent('seed an available agent with the domain skill and three open cases', 'flow_kcc_agent_1', 'newman-agent-skilled-', TEAM_A, ['newmandomain'], 3,
+          pre="pm.collectionVariables.set('flow_kcc_run', Date.now().toString(36));"),
+    agent('seed an available agent without the skill, one open case, who spoke this customer last', 'flow_kcc_agent_2', 'newman-agent-known-', TEAM_A, [], 1, '123456789'),
+    agent('seed an available agent in the escalation team', 'flow_kcc_agent_3', 'newman-agent-escalation-', TEAM_ESC, [], 0),
+    req('a rule without a name is refused', 'POST', KCC + '/routing-rules', status(400) + kerr('Rule name is required'),
+        body={'name': '  ', 'matchConditions': [{'type': 'keyword', 'value': KW}]}),
+    req('a rule with an unknown condition type is refused', 'POST', KCC + '/routing-rules', status(400) + kerr('Invalid condition type: weather'),
+        body={'name': 'x', 'matchConditions': [{'type': 'weather', 'value': 'rain'}]}),
+    req('a rule whose conditions are not a list is refused', 'POST', KCC + '/routing-rules', status(400) + kerr('matchConditions must be an array'),
+        body={'name': 'x', 'matchConditions': 'keyword'}),
+    req('a non-admin cannot create a rule', 'POST', KCC + '/routing-rules', ADMIN_ONLY, who=USER, body=RULE_A),
+    req('an anonymous caller cannot create a rule', 'POST', KCC + '/routing-rules', ANON, who=None, body=RULE_A),
+    req('create rule A: the keyword sends a contact to team A', 'POST', KCC + '/routing-rules',
+        status(201) + t('the rule is stored as sent, enabled by default', "const b = pm.response.json();",
+                        "pm.expect(b.name).to.eql('Newman rule A ' + pm.collectionVariables.get('flow_kcc_run'));",
+                        "pm.expect(b.priority).to.eql(-100);", "pm.expect(b.enabled).to.eql(true);",
+                        "pm.expect(b.matchConditions).to.have.lengthOf(1);",
+                        "pm.expect(b.assignedTeam).to.eql('newman-team-a-' + pm.collectionVariables.get('flow_kcc_run'));",
+                        save('flow_kcc_rule_a', 'b.id')),
+        body=RULE_A),
+    req('create rule B: the keyword at the counter sends it to team B, ahead of A', 'POST', KCC + '/routing-rules',
+        status(201) + t('the rule is stored with both conditions', "const b = pm.response.json();",
+                        "pm.expect(b.priority).to.eql(-200);",
+                        "pm.expect(b.matchConditions.map(c => c.type)).to.eql(['keyword', 'channel']);",
+                        save('flow_kcc_rule_b', 'b.id')),
+        body=RULE_B),
+    req('both rules are listed', 'GET', KCC + '/routing-rules',
+        status(200) + t('rule A and rule B are in the list', "const ids = pm.response.json().results.map(r => r.id);",
+                        "pm.expect(ids).to.include(pm.collectionVariables.get('flow_kcc_rule_a'));",
+                        "pm.expect(ids).to.include(pm.collectionVariables.get('flow_kcc_rule_b'));")),
+    req('a non-admin may read the rule list', 'GET', KCC + '/routing-rules',
+        status(200) + t('the answer is a list', "pm.expect(pm.response.json().results).to.be.an('array');"), who=USER),
+    req('an anonymous caller cannot read the rules', 'GET', KCC + '/routing-rules', ANON, who=None),
+    req('a phone call about the keyword goes to team A, skilled agent first', 'POST', KCC + '/routing/evaluate',
+        routed("rule A matches and ranks team A's available agents",
+               "pm.expect(b.matched).to.eql(true);",
+               "pm.expect(b.rule).to.eql('Newman rule A ' + pm.collectionVariables.get('flow_kcc_run'));",
+               "pm.expect(b.assignedTeam).to.eql('newman-team-a-' + pm.collectionVariables.get('flow_kcc_run'));",
+               "pm.expect(b.assignedDomain).to.eql('newmandomain');",
+               "pm.expect(b.escalated).to.eql(false);",
+               "pm.expect(b.suggestedAgents.map(a => a.userRef)).to.eql(['newman-agent-skilled-', 'newman-agent-known-'].map(u => u + pm.collectionVariables.get('flow_kcc_run')));",
+               "pm.expect(b.suggestedAgents[0].skillMatch).to.eql(true);",
+               "pm.expect(b.suggestedAgents[0].workload).to.eql(3);",
+               "pm.expect(b.suggestedAgents[1].continuity).to.eql(true);"),
+        body={'subject': 'Vraag over Newmanflowkw' + RUN, 'channel': 'phone', 'customerRef': '123456789'}),
+    req('the same question at the counter goes to team B, and escalates when nobody there is available', 'POST', KCC + '/routing/evaluate',
+        routed('rule B wins on priority and falls back to the escalation team',
+               "pm.expect(b.matched).to.eql(true);",
+               "pm.expect(b.rule).to.eql('Newman rule B ' + pm.collectionVariables.get('flow_kcc_run'));",
+               "pm.expect(b.assignedTeam).to.eql('newman-team-b-' + pm.collectionVariables.get('flow_kcc_run'));",
+               "pm.expect(b.escalated).to.eql(true);",
+               "pm.expect(b.suggestedAgents.map(a => a.userRef)).to.eql(['newman-agent-escalation-' + pm.collectionVariables.get('flow_kcc_run')]);"),
+        body={'subject': 'balie', 'summary': 'iemand vraagt naar ' + KW, 'channel': 'in_person'}),
+    req('a contact without the keyword matches neither rule', 'POST', KCC + '/routing/evaluate',
+        routed('no rule of this run is chosen',
+               "pm.expect(b.rule || '').to.not.match(/^Newman rule/);"),
+        body={'subject': 'een heel andere vraag', 'channel': 'phone'}),
+    req('an anonymous caller cannot evaluate routing', 'POST', KCC + '/routing/evaluate', ANON, who=None,
+        body={'subject': KW, 'channel': 'phone'}),
+    req('an update without a name is refused', 'PUT', KCC + '/routing-rules/{{flow_kcc_rule_b}}', status(400) + kerr('Rule name is required'),
+        body={'priority': 0}),
+    req('a non-admin cannot update a rule', 'PUT', KCC + '/routing-rules/{{flow_kcc_rule_b}}', ADMIN_ONLY, who=USER, body=RULE_B),
+    req('an anonymous caller cannot update a rule', 'PUT', KCC + '/routing-rules/{{flow_kcc_rule_b}}', ANON, who=None, body=RULE_B),
+    req('rule B moves behind rule A', 'PUT', KCC + '/routing-rules/{{flow_kcc_rule_b}}',
+        status(200) + t('the new priority is stored', "const b = pm.response.json();",
+                        "pm.expect(b.id).to.eql(pm.collectionVariables.get('flow_kcc_rule_b'));", "pm.expect(b.priority).to.eql(0);"),
+        body=dict(RULE_B, priority=0)),
+    req('now the counter question goes to team A', 'POST', KCC + '/routing/evaluate',
+        routed('rule A comes first',
+               "pm.expect(b.rule).to.eql('Newman rule A ' + pm.collectionVariables.get('flow_kcc_run'));",
+               "pm.expect(b.escalated).to.eql(false);"),
+        body={'subject': KW, 'channel': 'in_person'}),
+    req('rule A is switched off', 'PUT', KCC + '/routing-rules/{{flow_kcc_rule_a}}',
+        status(200) + t('the rule is stored disabled', "pm.expect(pm.response.json().enabled).to.eql(false);"),
+        body=dict(RULE_A, enabled=False)),
+    req('with A off, the counter question goes to B again', 'POST', KCC + '/routing/evaluate',
+        routed('rule B is the first enabled match',
+               "pm.expect(b.rule).to.eql('Newman rule B ' + pm.collectionVariables.get('flow_kcc_run'));"),
+        body={'subject': KW, 'channel': 'in_person'}),
+    req('with A off, a phone call about the keyword matches no rule of this run', 'POST', KCC + '/routing/evaluate',
+        routed('the disabled rule is skipped', "pm.expect(b.rule || '').to.not.match(/^Newman rule/);"),
+        body={'subject': KW, 'channel': 'phone'}),
+    req('a non-admin cannot delete a rule', 'DELETE', KCC + '/routing-rules/{{flow_kcc_rule_a}}', ADMIN_ONLY, who=USER),
+    req('an anonymous caller cannot delete a rule', 'DELETE', KCC + '/routing-rules/{{flow_kcc_rule_a}}', ANON, who=None),
+    req('delete rule A', 'DELETE', KCC + '/routing-rules/{{flow_kcc_rule_a}}',
+        status(200) + t('the delete is confirmed', "pm.expect(pm.response.json().success).to.eql(true);")),
+    req('delete rule B', 'DELETE', KCC + '/routing-rules/{{flow_kcc_rule_b}}',
+        status(200) + t('the delete is confirmed', "pm.expect(pm.response.json().success).to.eql(true);")),
+    req('neither rule is listed any more', 'GET', KCC + '/routing-rules',
+        status(200) + t('both rules are gone', "const ids = pm.response.json().results.map(r => r.id);",
+                        "pm.expect(ids).to.not.include(pm.collectionVariables.get('flow_kcc_rule_a'));",
+                        "pm.expect(ids).to.not.include(pm.collectionVariables.get('flow_kcc_rule_b'));")),
+    req('with both rules gone, the counter question matches no rule of this run', 'POST', KCC + '/routing/evaluate',
+        routed('nothing of this run is chosen', "pm.expect(b.rule || '').to.not.match(/^Newman rule/);"),
+        body={'subject': KW, 'channel': 'in_person'}),
+]
+kcc_cleanup = [
+    req('delete the skilled agent', 'DELETE', OR + '/kccAgent/{{flow_kcc_agent_1}}', status(204, 200)),
+    req('delete the agent who spoke the customer last', 'DELETE', OR + '/kccAgent/{{flow_kcc_agent_2}}', status(204, 200)),
+    req('delete the escalation agent', 'DELETE', OR + '/kccAgent/{{flow_kcc_agent_3}}', status(204, 200)),
+]
+
 cleanup = [
     req('delete the goal', 'DELETE', '/index.php/apps/openregister/api/objects/dossiq/casePlanGoal/{{flow_goal}}', status(204, 200)),
     req('the case has no goals left', 'GET', C + '/goals',
@@ -1692,14 +1822,15 @@ items = [setup,
          {'name': '21 seeded: milestones marked, read back and reversed', 'item': milestones},
          {'name': '22 seeded: a moved term offered to the cases that wait on it, declined and accepted', 'item': termfollow},
          {'name': '23 seeded: a handler\'s absence covered by a substitute (refusals, substituted work, actions, caseload release, revoke)', 'item': substitution},
-         {'name': '98 cleanup', 'item': cleanup + sub_cleanup}] + teardown
+         {'name': '24 seeded: KCC routing rules (refusals, priority, escalation, agent ranking, switched off, deleted)', 'item': kcc_routing},
+         {'name': '98 cleanup', 'item': cleanup + sub_cleanup + kcc_cleanup}] + teardown
 if os.environ.get('DQ_WITHOUT_TERMFOLLOW'):
     # dossiq#9241 (term-follow decline fix) not on the base yet: leave part 17 out.
     items = [i for i in items if not i.get('name', '').startswith('22 ')]
     for i in items:
         if i.get('name') == '98 cleanup':
             i['item'] = [r for r in i['item'] if 'flow_tf_' not in json.dumps(r)]
-variables = read['variable'] + [{'key': k, 'value': ''} for k in ('flow_case_type', 'flow_case', 'flow_case_2', 'flow_goal', 'flow_finding_type', 'flow_finding_case', 'flow_session_type', 'flow_session_case', 'flow_finding', 'flow_far', 'flow_near', 'flow_session', 'flow_session_waived', 'flow_template', 'flow_run', 'flow_link_type', 'flow_link_case', 'flow_link_parent', 'flow_adm_type', 'flow_adm_case', 'flow_ref_role', 'flow_ref_type', 'flow_ref_type_2', 'flow_ref_case', 'flow_ref_case_2', 'flow_formula', 'flow_tender', 'flow_supplier', 'flow_bid_1', 'flow_bid_2', 'flow_bid_3', 'flow_evaluation_1', 'flow_evaluation_2', 'flow_work_case', 'flow_incident', 'flow_life_type', 'flow_life_case', 'flow_acts_case', 'flow_hand_case', 'flow_transfer_1', 'flow_transfer_2', 'flow_cust_case', 'flow_takeover_1', 'flow_takeover_2', 'flow_cust_moved_at', 'flow_arch_case', 'flow_term_slug', 'flow_term_type', 'flow_term_def', 'flow_term_case', 'flow_term_auto', 'flow_term', 'flow_term_end', 'flow_term_far', 'flow_term_ext', 'flow_term_sup', 'flow_ms_type', 'flow_ms_1', 'flow_ms_2', 'flow_ms_other', 'flow_ms_case', 'flow_tf_source', 'flow_tf_first', 'flow_tf_second', 'flow_tf_term_source', 'flow_tf_term_first', 'flow_tf_term_second', 'flow_tf_source_end', 'flow_tf_first_end', 'flow_tf_second_end', 'flow_tf_source_new', 'flow_tf_first_new', 'flow_tf_task_first', 'flow_tf_task_second', 'flow_handler', 'flow_handler_password', 'flow_handler_token', 'flow_sub_start', 'flow_sub_end', 'flow_sub_type', 'flow_sub_case', 'flow_sub', 'flow_sub_scoped', 'flow_sub_again')]
+variables = read['variable'] + [{'key': k, 'value': ''} for k in ('flow_case_type', 'flow_case', 'flow_case_2', 'flow_goal', 'flow_finding_type', 'flow_finding_case', 'flow_session_type', 'flow_session_case', 'flow_finding', 'flow_far', 'flow_near', 'flow_session', 'flow_session_waived', 'flow_template', 'flow_run', 'flow_link_type', 'flow_link_case', 'flow_link_parent', 'flow_adm_type', 'flow_adm_case', 'flow_ref_role', 'flow_ref_type', 'flow_ref_type_2', 'flow_ref_case', 'flow_ref_case_2', 'flow_formula', 'flow_tender', 'flow_supplier', 'flow_bid_1', 'flow_bid_2', 'flow_bid_3', 'flow_evaluation_1', 'flow_evaluation_2', 'flow_work_case', 'flow_incident', 'flow_life_type', 'flow_life_case', 'flow_acts_case', 'flow_hand_case', 'flow_transfer_1', 'flow_transfer_2', 'flow_cust_case', 'flow_takeover_1', 'flow_takeover_2', 'flow_cust_moved_at', 'flow_arch_case', 'flow_term_slug', 'flow_term_type', 'flow_term_def', 'flow_term_case', 'flow_term_auto', 'flow_term', 'flow_term_end', 'flow_term_far', 'flow_term_ext', 'flow_term_sup', 'flow_ms_type', 'flow_ms_1', 'flow_ms_2', 'flow_ms_other', 'flow_ms_case', 'flow_tf_source', 'flow_tf_first', 'flow_tf_second', 'flow_tf_term_source', 'flow_tf_term_first', 'flow_tf_term_second', 'flow_tf_source_end', 'flow_tf_first_end', 'flow_tf_second_end', 'flow_tf_source_new', 'flow_tf_first_new', 'flow_tf_task_first', 'flow_tf_task_second', 'flow_handler', 'flow_handler_password', 'flow_handler_token', 'flow_sub_start', 'flow_sub_end', 'flow_sub_type', 'flow_sub_case', 'flow_sub', 'flow_sub_scoped', 'flow_sub_again', 'flow_kcc_run', 'flow_kcc_agent_1', 'flow_kcc_agent_2', 'flow_kcc_agent_3', 'flow_kcc_rule_a', 'flow_kcc_rule_b')]
 col = {'info': {'name': 'dossiq-api-flows',
                 'description': 'Seeded success paths on dossiq\'s own case routes: seeds a case type and two cases through the OpenRegister objects API, then adds/lists/closes a goal, checks the access purpose, relates/unrelates the cases (both sides), records/approves a finding with the letter refusals, plans/attends/minutes/waives a hearing, submits conforming and failing checklist runs, links and unlinks a declared relation role, judges admissibility and checks the refusal guards, refuses a case to a declared role\'s team and to a destination no role answers, scores admissible bids with the case\'s price-quality formula and reads the ranked evaluation matrix, raises and clears the attention flag, claims and releases a case, records/assigns/settles an incident, suspends/resumes/extends a case up to its limit, holds and releases a case, records incompleteness, drafts and promotes a case, hands a case to a team (refused, then accepted), merges a duplicate case into another, reads a case\'s chain of custody and its holder on a day, asks for a takeover that is refused and then accepted (the chain moves, the seat follows) and reads the unit\'s holdings, archives a finished case, restores it and archives it again, opens a case\'s statutory term (by itself and by hand), pauses, resumes, extends it to its ceiling and past it as a supervisor, completes it and reads its history, marks a milestone, reads the progress and the board and reverses it, offers a moved term to the cases that wait on it (one declines, one accepts), with error paths and non-admin/anonymous refusals on the real objects, removes the goal, finding, hearings, checklist template, organisation role, scoring formula, supplier, bids, evaluations, incident, handovers, takeovers, term instances, term definition and milestones; the cases stay because the case schema is archival (delete refused, asserted), and each run seeds fresh ones. Generated by cov/tools/newman-flows/gen_dq.py on the sig-pipeline/state branch.',
                 'schema': 'https://schema.getpostman.com/json/collection/v2.1.0/collection.json'},
