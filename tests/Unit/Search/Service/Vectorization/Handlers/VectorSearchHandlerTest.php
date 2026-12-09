@@ -26,6 +26,7 @@ use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Search\Service\Vectorization\Handlers\RankedResults;
 use OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorQuery;
 use OCA\OpenRegister\Search\Service\Vectorization\Handlers\KeywordFusion;
+use OCA\OpenRegister\Search\Service\Vectorization\HybridSearchRequest;
 
 /**
  * Unit tests for VectorSearchHandler.
@@ -442,6 +443,38 @@ class VectorSearchHandlerTest extends TestCase {
 		$this->assertSame(1, $breakdown['keyword_only']);
 		$this->assertSame(0, $breakdown['vector_only']);
 	}//end testHybridSearchSourceBreakdownCategorisesResults()
+
+	/**
+	 * The vector half is fetched CANDIDATE_FACTOR deep, so a keyword hit ranked
+	 * just below the limit on the vector side still counts as found by both
+	 * (openregister#14264).
+	 */
+	public function testHybridSearchWidensTheVectorHalfByTheSharedCandidateFactor(): void {
+		$this->assertSame(2, HybridSearchRequest::CANDIDATE_FACTOR);
+
+		$row = fn (string $id, array $vec): array => [
+			'id' => $id,
+			'entity_type' => 'object',
+			'entity_id' => $id,
+			'embedding' => $this->serialiseEmbedding($vec),
+			'metadata' => null,
+			'chunk_index' => 0,
+			'total_chunks' => 1,
+			'chunk_text' => $id,
+			'embedding_model' => 'test',
+			'embedding_dimensions' => 2,
+		];
+		$qb = $this->buildQueryBuilderMock([$row('nearest', [1.0, 0.0]), $row('second', [0.8, 0.6]), $row('far', [0.0, 1.0])]);
+		$this->db->method('getQueryBuilder')->willReturn($qb);
+
+		$keyword = [['entity_type' => 'object', 'entity_id' => 'second', 'score' => 1.0, 'chunk_index' => 0, 'chunk_text' => null, 'metadata' => []]];
+
+		$result = $this->handler->hybridSearch(new VectorQuery(embedding: [1.0, 0.0], limit: 1), new KeywordFusion(results: $keyword, weights: ['keyword' => 0.5, 'vector' => 0.5]));
+
+		$this->assertSame('second', $result['results'][0]['entity_id']);
+		$this->assertTrue($result['results'][0]['in_vector']);
+		$this->assertTrue($result['results'][0]['in_keyword']);
+	}//end testHybridSearchWidensTheVectorHalfByTheSharedCandidateFactor()
 
 	public function testHybridSearchWithZeroVectorWeightSkipsSemanticSearch(): void {
 		// DB should NOT be queried because vector weight is 0.

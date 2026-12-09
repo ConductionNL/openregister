@@ -169,6 +169,7 @@ final class IntegrationWiring {
 		ToolReachLevels::class => ToolReachResolver::class,
 		WebhookInterceptionCacheInterface::class => WebhookInterceptionCache::class,
 		\OCA\OpenRegister\Kernel\Contracts\SourceHarvesterInterface::class => \OCA\OpenRegister\Service\Sync\SourceHarvester::class,
+		\OCA\OpenRegister\Kernel\Contracts\McpToolCallerInterface::class => McpToolClient::class,
 		RequestMetricsInterface::class => RequestMetricsRecorder::class,
 		\OCA\OpenRegister\Service\AnalyticsLinkServiceInterface::class => \OCA\OpenRegister\Service\AnalyticsLinkService::class,
 		\OCA\OpenRegister\Service\ShareLinkServiceInterface::class => \OCA\OpenRegister\Service\ShareLinkService::class,
@@ -332,6 +333,11 @@ final class IntegrationWiring {
 			\OCA\OpenRegister\Listener\OwnedWebhooksEndWithOwnerListener::class
 		);
 		$context->registerEventListener(\OCP\User\Events\UserChangedEvent::class, \OCA\OpenRegister\Listener\OwnedWebhooksEndWithOwnerListener::class);
+		// The rendering app's session broker nonce (#2718).
+		$context->registerEventListener(
+			\OCP\AppFramework\Http\Events\BeforeTemplateRenderedEvent::class,
+			\OCA\OpenRegister\Listener\BrokerSessionNonceListener::class
+		);
 		// Inbound calendar changes refresh the link rows (calendar-leaf-inbound, REQ-CAL-INB-001).
 		CalendarLinkListenerRegistrar::register(context: $context);
 		// Mail removing, moving or storing a message repoints or removes its email links.

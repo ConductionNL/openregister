@@ -75,7 +75,7 @@ class FlowTriggerFieldsCheck {
 				continue;
 			}
 
-			$properties = array_map('strval', array_keys($schema->getProperties() ?? []));
+			$properties = array_map('strval', array_keys($schema->getProperties()));
 			$unknown = array_values(array_diff(array_map('strval', (array)$config['changedFields']), $properties));
 			if ($unknown !== []) {
 				throw new FlowLifecycleRefused(

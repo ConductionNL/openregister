@@ -732,7 +732,7 @@ class AuditTrailControllerTest extends TestCase {
 		$result = $controller->index();
 
 		$this->assertEquals(403, $result->getStatus());
-		$this->assertStringContainsString('admin-only', $result->getData()['error']);
+		$this->assertStringContainsString('for administrators and the auditor group', $result->getData()['error']);
 	}
 
 	public function testStatisticsReturns401WhenAnonymous(): void {

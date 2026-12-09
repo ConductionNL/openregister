@@ -36,7 +36,7 @@ describe('FilesIndex table header', () => {
 	})
 
 	it('renders the header and sorts from it', async () => {
-		const wrapper = mount(FilesIndex, { global: { config: { warnHandler: () => {} } } })
+		const wrapper = mount(FilesIndex, { global: { config: { warnHandler: () => {} }, stubs: { teleport: true } } })
 		await flushPromises()
 		await wrapper.setData({ filesList: FILES, loading: false })
 		const header = () => wrapper.find('thead').html()

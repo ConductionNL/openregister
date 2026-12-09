@@ -26,7 +26,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller;
 
-use OCA\OpenRegister\Service\OrganisationServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -46,7 +46,7 @@ class CredentialOrganisationController extends Controller {
 	 * @param string $appName The app name.
 	 * @param IRequest $request The request.
 	 * @param IUserSession $userSession The session (the caller).
-	 * @param OrganisationServiceInterface $organisationService Resolves what the caller may manage.
+	 * @param TenancyInterface $organisationService Resolves what the caller may manage.
 	 *
 	 * @return void
 	 */
@@ -54,7 +54,7 @@ class CredentialOrganisationController extends Controller {
 		string $appName,
 		IRequest $request,
 		private readonly IUserSession $userSession,
-		private readonly OrganisationServiceInterface $organisationService,
+		private readonly TenancyInterface $organisationService,
 	) {
 		parent::__construct(appName: $appName, request: $request);
 	}//end __construct()

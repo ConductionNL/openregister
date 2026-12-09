@@ -344,14 +344,8 @@ class TimelineWriteService {
 	 * @return array<string,mixed> The values.
 	 */
 	private function blockVariables(ObjectEntity $object, array $data): array {
-		$objectValues = [];
-		$objectData = $object->getObject();
-		if (is_array($objectData) === true) {
-			$objectValues = $objectData;
-		}
-
 		return array_merge(
-			$objectValues,
+			$object->getObject(),
 			['objectUuid' => (string)$object->getUuid()],
 			$this->arrayOrEmpty(data: $data, key: 'variables')
 		);

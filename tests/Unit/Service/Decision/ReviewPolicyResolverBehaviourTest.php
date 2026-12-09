@@ -188,18 +188,20 @@ class ReviewPolicyResolverBehaviourTest extends TestCase
         $this->assertArrayNotHasKey('lookupFailed', $resolved['subject']);
     }//end testAFileTakesTheRegisterSchemaAndUuidOfItsOwningObject()
 
-    public function testAFileWithoutAnOwningObjectUsesTheInstanceDefault(): void
+    public function testAFileWithoutAnOwningObjectIsClosed(): void
     {
+        // Ruben, 8 Dec 2026 (#4692): no owning object counts as closed, never the open instance default.
         $this->root->method('getFirstNodeById')->willReturn($this->createMock(File::class));
         $this->owners->method('find')->willReturn(null);
         $this->schemas->expects($this->never())->method('find');
-        $this->settings->method('getFileSettingsOnly')->willReturn([]);
+        $this->settings->expects($this->never())->method('getFileSettingsOnly');
 
         $resolved = $this->resolve($this->relation('', 55));
 
-        $this->assertSame(['ownership' => 'open', 'supervisors' => [], 'hideOthers' => false], $resolved['policy']);
+        $this->assertSame(self::CLOSED, $resolved['policy']);
         $this->assertSame('obj-own', $resolved['subject']['objectUuid']);
-    }//end testAFileWithoutAnOwningObjectUsesTheInstanceDefault()
+        $this->assertArrayNotHasKey('lookupFailed', $resolved['subject']);
+    }//end testAFileWithoutAnOwningObjectIsClosed()
 
     public function testAFileThatCannotBeFoundFailsClosedWithoutTheLookupFlag(): void
     {

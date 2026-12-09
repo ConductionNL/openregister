@@ -91,8 +91,8 @@ class SchemaVersioningService {
 	 */
 	public function classify(Schema $existing, IncomingDefinition $incoming): SchemaChangeSet {
 		$old = [
-			'properties' => ($existing->getProperties() ?? []),
-			'required' => ($existing->getRequired() ?? []),
+			'properties' => ($existing->getProperties()),
+			'required' => ($existing->getRequired()),
 		];
 
 		return $this->diffService->diff($old, $incoming->definition, $incoming->renames);

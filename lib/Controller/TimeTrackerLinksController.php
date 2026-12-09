@@ -128,22 +128,24 @@ class TimeTrackerLinksController extends Controller {
 	 *
 	 * Body: `{ entryType: 'client'|'task'|'time', id: string }`.
 	 *
+	 * The object comes from the `{objectId}` route parameter: a JSON body's `id`
+	 * (the entry) overrides a route parameter of the same name, so a `{id}` route
+	 * looked the entry up as the object and answered 404 (#1913).
+	 *
 	 * @param string $register Register slug or id.
-	 * @param string $schema Schema slug or id.
-	 * @param string $id Object id.
+	 * @param string $schema   Schema slug or id.
+	 * @param string $objectId Object id.
 	 *
 	 * @return JSONResponse
 	 *
 	 * @NoAdminRequired
 	 *
-	 * @SuppressWarnings(PHPMD.ShortVariable) $id matches the {id} URL route parameter; renaming breaks route binding.
-	 *
 	 * @spec openspec/specs/generic-integrations/spec.md#requirement-tier-2-integration-leaf-link-controller-contract
 	 */
-	public function link(string $register, string $schema, string $id): JSONResponse {
+	public function link(string $register, string $schema, string $objectId): JSONResponse {
 		$action = (new LinkedSourceActions(request: $this->request))->linkByTexts(params: ['entryType', 'id'], link: $this->linkEntry(...));
 
-		return $this->onWhenInstalled(route: new ObjectLinkRoute(register: $register, schema: $schema, id: $id), action: $action);
+		return $this->onWhenInstalled(route: new ObjectLinkRoute(register: $register, schema: $schema, id: $objectId), action: $action);
 	}//end link()
 
 	/**

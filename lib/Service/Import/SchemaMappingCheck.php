@@ -67,7 +67,7 @@ final class SchemaMappingCheck {
 
 		// A schema carrying no property list makes no claim about what exists,
 		// so nothing can be called unknown against it.
-		if (is_array($properties) === false || $properties === []) {
+		if ($properties === []) {
 			return [];
 		}
 

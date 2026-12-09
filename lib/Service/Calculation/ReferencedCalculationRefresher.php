@@ -205,7 +205,7 @@ class ReferencedCalculationRefresher implements ReferencedCalculationRefresherIn
 	 * @return array<int, string>
 	 */
 	private function fieldsChangedBy(ObjectEntity $updated, ?ObjectEntity $old): array {
-		return $this->changedFields(new: ($updated->getObject() ?? []), old: $old?->getObject());
+		return $this->changedFields(new: $updated->getObject(), old: $old?->getObject());
 	}//end fieldsChangedBy()
 
 	/**
@@ -309,7 +309,7 @@ class ReferencedCalculationRefresher implements ReferencedCalculationRefresherIn
 	 * @spec openspec/specs/computed-fields/spec.md#requirement-a-referenced-change-refreshes-the-materialised-values-that-read-it
 	 */
 	private function registerSchemas(Register $register): array {
-		$ids = array_values((array)($register->getSchemas() ?? []));
+		$ids = array_values((array)($register->getSchemas()));
 		try {
 			$declaring = $this->declaringSchemas();
 		} catch (Throwable) {
@@ -509,7 +509,7 @@ class ReferencedCalculationRefresher implements ReferencedCalculationRefresherIn
 	 */
 	private function materialisedExpressions(Schema $schema): array {
 		$annotation = self::listOrEmpty(value: (($schema->getConfiguration() ?? [])['x-openregister-calculations'] ?? []));
-		$properties = self::listOrEmpty(value: ($schema->getProperties() ?? []));
+		$properties = self::listOrEmpty(value: $schema->getProperties());
 
 		$expressions = [];
 		foreach ((new PropertyCalculations())->merge(annotation: $annotation, properties: $properties) as $spec) {
@@ -675,7 +675,7 @@ class ReferencedCalculationRefresher implements ReferencedCalculationRefresherIn
 		try {
 			// The read decodes JSON held in a `type: string` property; hand it back as stored.
 			$service->saveObject(
-				object: (new SchemaTypeConverter())->restoreStringTypedValues(data: ($row->getObject() ?? []), properties: ($schema->getProperties() ?? [])),
+				object: (new SchemaTypeConverter())->restoreStringTypedValues(data: $row->getObject(), properties: $schema->getProperties()),
 				options: new ObjectSaveOptions(
 					target: new ObjectFindTarget(register: $row->getRegister(), schema: $row->getSchema()),
 					uuid: $row->getUuid()

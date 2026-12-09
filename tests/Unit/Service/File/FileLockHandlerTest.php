@@ -24,11 +24,13 @@ class FileLockHandlerTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		// Stub a cache factory that throws on createDistributed so the handler
+		// Stub a cache factory that throws on createDistributed and createLocal so the handler
 		// falls through to its per-instance map. The cross-request behaviour
 		// is exercised separately under tests/Service/.
 		$this->cacheFactory = $this->createMock(ICacheFactory::class);
 		$this->cacheFactory->method('createDistributed')
+			->willThrowException(new \RuntimeException('no cache backend in unit-test scope'));
+		$this->cacheFactory->method('createLocal')
 			->willThrowException(new \RuntimeException('no cache backend in unit-test scope'));
 		$this->userSession = $this->createMock(IUserSession::class);
 		$this->groupManager = $this->createMock(IGroupManager::class);

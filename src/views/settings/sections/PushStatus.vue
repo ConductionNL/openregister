@@ -16,8 +16,9 @@
 import AlertCircle from 'vue-material-design-icons/AlertCircle.vue'
 import AlertOutline from 'vue-material-design-icons/AlertOutline.vue'
 import CheckCircle from 'vue-material-design-icons/CheckCircle.vue'
+import InformationOutline from 'vue-material-design-icons/InformationOutline.vue'
 
-const ICONS = { error: AlertCircle, warning: AlertOutline, success: CheckCircle }
+const ICONS = { info: InformationOutline, error: AlertCircle, warning: AlertOutline, success: CheckCircle }
 
 /**
  * One push notification status callout: a badge line with the tone's icon and

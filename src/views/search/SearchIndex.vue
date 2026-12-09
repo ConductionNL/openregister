@@ -143,6 +143,17 @@ export default {
 		RecordsTreeView,
 	},
 
+	props: {
+		/**
+		 * Documentation link for the Actions menu, from the manifest page's
+		 * `config.documentationUrl` (CnPageRenderer forwards config as props).
+		 */
+		documentationUrl: {
+			type: String,
+			default: '',
+		},
+	},
+
 	data() {
 		return {
 			objectStore,
@@ -1223,6 +1234,7 @@ export default {
 		<CnIndexPage
 			v-if="presentationType === 'table'"
 			ref="indexPage"
+			:documentationUrl="documentationUrl"
 			:class="{
 				'add-button-disabled': !hasSelectedRegisters || !hasSelectedSchemas,
 			}"

@@ -274,7 +274,7 @@ class AnnotationNotificationListener implements IEventListener {
 		return [
 			'trigger' => 'updated',
 			'oldData' => $oldData,
-			'changes' => UpdatedDataChanges::between(oldData: $oldData, newData: ($newObject->getObject() ?? [])),
+			'changes' => UpdatedDataChanges::between(oldData: $oldData, newData: $newObject->getObject()),
 		];
 	}//end updatedEntry()
 
@@ -290,7 +290,7 @@ class AnnotationNotificationListener implements IEventListener {
 			return null;
 		}
 
-		return ($object->getObject() ?? []);
+		return ($object->getObject());
 	}//end dataOf()
 
 	/**
@@ -310,7 +310,7 @@ class AnnotationNotificationListener implements IEventListener {
 	private function dispatchUpdatedInline(ObjectEntity $newObject, ?ObjectEntity $oldObject): void {
 		$change = [];
 		if ($oldObject !== null) {
-			$change = ['_newData' => ($newObject->getObject() ?? []), '_oldData' => ($oldObject->getObject() ?? [])];
+			$change = ['_newData' => ($newObject->getObject()), '_oldData' => ($oldObject->getObject())];
 		}
 
 		$this->dispatcher->dispatch(object: $newObject, trigger: 'updated', context: $change);

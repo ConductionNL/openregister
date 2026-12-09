@@ -153,11 +153,24 @@ class CredentialBrokerService {
 	private const KIND_OAUTH2_SET = 'oauth2-token-set';
 
 	/**
+	 * The credential kind whose stored secret is an OAuth2 client secret, exchanged for an
+	 * access token (client_credentials grant) before every call that has no valid cached token.
+	 *
+	 * @var string
+	 */
+	private const KIND_CLIENT_CREDENTIALS = 'client-credentials';
+
+	/**
 	 * Credential kind: the login of an outside vault. Never proxied, never resolved app-side.
 	 *
 	 * @var string
 	 */
 	private const KIND_OUTSIDE_VAULT = OutsideCustody::KIND;
+
+	/**
+	 * Credential kind: a GitHub App key that resolves to a one-hour installation token (openregister#2281).
+	 */
+	private const KIND_GITHUB_APP = GitHubAppInstallationTokens::KIND;
 
 	/**
 	 * True only inside {@see requestForBackgroundUser()}: the guards then see no session.
@@ -332,21 +345,43 @@ class CredentialBrokerService {
 		// admitted never causes a token endpoint to be contacted.
 		$secret = $this->callSecret(run: $run);
 
-		$requestHeaders = $this->injectAuth(provider: $run->provider, headers: $run->headers, secret: (string)$secret);
-
 		$started = hrtime(true);
-		$result  = $this->performCall(
-			method: $run->method,
-			url: $url,
-			headers: $requestHeaders,
-			body: $run->body,
-			credentialId: $run->credentialId,
-			secret: (string)$secret
-		);
+		$result  = $this->sendWith(run: $run, url: $url, secret: $secret);
+
+		// A cached exchanged token the provider refuses (revoked early, keys rolled) is
+		// replaced once by a fresh exchange; a fresh token's 401 goes back as it is.
+		if ((int)$result['status'] === 401 && $run->tokenFromCache === true) {
+			$run->freshToken = true;
+			$secret = $this->callSecret(run: $run);
+			$result = $this->sendWith(run: $run, url: $url, secret: $secret);
+		}
+
 		$this->recordUse(run: $run, status: (int)$result['status'], durationMs: (int)((hrtime(true) - $started) / 1000000));
 
 		return $result;
 	}//end dispatchCall()
+
+	/**
+	 * Inject a value into the caller's headers and make the call.
+	 *
+	 * @param BrokerCallRun $run    The admitted call.
+	 * @param string        $url    The resolved, host-locked URL.
+	 * @param string        $secret The value to inject (never logged).
+	 *
+	 * @return array{status: int, headers: array<string, mixed>, body: string} The upstream answer.
+	 *
+	 * @throws CredentialUpstreamException When the outbound call fails at the transport level.
+	 */
+	private function sendWith(BrokerCallRun $run, string $url, #[\SensitiveParameter] string $secret): array {
+		return $this->performCall(
+			method: $run->method,
+			url: $url,
+			headers: $this->injectAuth(provider: $run->provider, headers: $run->headers, secret: $secret),
+			body: $run->body,
+			credentialId: $run->credentialId,
+			secret: $secret
+		);
+	}//end sendWith()
 
 	/**
 	 * Record one completed brokered call, secret-free (#4652).
@@ -391,11 +426,19 @@ class CredentialBrokerService {
 	 *
 	 * @return string The value to inject.
 	 *
-	 * @throws CredentialUpstreamException When a required refresh could not be completed.
+	 * @throws CredentialUpstreamException When a required refresh or exchange could not be completed.
 	 *
 	 * @spec openspec/specs/credential-broker/spec.md#requirement-injection-is-selected-by-kind
 	 */
 	private function callSecret(BrokerCallRun $run): string {
+		// An outside-custody credential falls through to injectionSecret(), which refuses
+		// every kind but `secret` there.
+		if ($this->kindOf(provider: $run->provider) === self::KIND_CLIENT_CREDENTIALS
+			&& OutsideCustody::isOutside(data: $run->data) === false
+		) {
+			return $this->exchangedToken(run: $run);
+		}
+
 		return $this->injectionSecret(
 			data: $run->data,
 			provider: $run->provider,
@@ -404,6 +447,80 @@ class CredentialBrokerService {
 			actingUserId: $run->actingUserId
 		);
 	}//end callSecret()
+
+	/**
+	 * The access token a client-credentials credential's client id and secret are exchanged for.
+	 *
+	 * The client id is the credential's own `clientId` (metadata, not a secret), or the
+	 * `login` field of a multi-field store; the client secret is the stored secret. Both
+	 * stay inside OpenRegister: only the token is injected into the call.
+	 *
+	 * @param BrokerCallRun $run The admitted call; its `freshToken` skips the cache, and it takes whether the token came from it.
+	 *
+	 * @return string The access token.
+	 *
+	 * @throws CredentialAccessDeniedException When the exchange is unavailable or the credential lacks a client id or secret.
+	 * @throws CredentialUpstreamException When the token endpoint fails.
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md#requirement-a-client-credentials-provider-exchanges-its-secret-for-a-token-before-the-call
+	 */
+	private function exchangedToken(BrokerCallRun $run): string {
+		$exchange = $this->outbound->clientCredentials;
+		$block    = ($run->provider['tokenExchange'] ?? null);
+		if ($exchange === null || is_array($block) === false) {
+			$this->deny(reason: 'client-credentials provider has no usable token exchange', credentialId: $run->credentialId);
+		}
+
+		$secret = $this->sources->credentialStore->get($run->credentialId, $run->scope);
+		if ($secret === null || $secret === '') {
+			$this->deny(reason: 'no client secret stored for credential', credentialId: $run->credentialId);
+		}
+
+		$clientId = $this->clientIdOf(run: $run);
+		if ($run->freshToken === true) {
+			$run->tokenFromCache = false;
+			return $exchange->freshAccessToken(
+				exchange: $block,
+				credentialId: $run->credentialId,
+				clientId: $clientId,
+				clientSecret: (string)$secret
+			)['token'];
+		}
+
+		$answer = $exchange->accessToken(
+			exchange: $block,
+			credentialId: $run->credentialId,
+			clientId: $clientId,
+			clientSecret: (string)$secret
+		);
+		$run->tokenFromCache = $answer['cached'];
+
+		return $answer['token'];
+	}//end exchangedToken()
+
+	/**
+	 * The client id of a client-credentials credential.
+	 *
+	 * @param BrokerCallRun $run The admitted call.
+	 *
+	 * @return string The client id.
+	 *
+	 * @throws CredentialAccessDeniedException When the credential names none.
+	 */
+	private function clientIdOf(BrokerCallRun $run): string {
+		$clientId = trim((string)($run->data['clientId'] ?? ''));
+		$store    = $this->sources->credentialStore;
+		if ($clientId === '' && $store instanceof CredentialFieldReader) {
+			$fields   = ($store->getFields($run->credentialId, $run->scope) ?? []);
+			$clientId = trim((string)($fields[CredentialFieldReader::FIELD_LOGIN]['value'] ?? ''));
+		}
+
+		if ($clientId === '') {
+			$this->deny(reason: 'client-credentials credential names no client id', credentialId: $run->credentialId);
+		}
+
+		return $clientId;
+	}//end clientIdOf()
 
 	/**
 	 * Broker a call for a background task's user, judged by the sessionless rules only.
@@ -563,6 +680,86 @@ class CredentialBrokerService {
 	}//end resolveInjectableFor()
 
 	/**
+	 * Resolve every field of an inject-only credential, each with its sensitivity (#4009).
+	 *
+	 * The field-aware sibling of {@see resolveInjectableFor()}, behind the same two guards
+	 * (access, allowed app) and the same inject-only, token-set and outside-vault rules: a
+	 * proxy credential answers null so the caller routes to {@see request()}. A store that
+	 * holds several named values (keepiq: `url`, `login`, `key` and the members of
+	 * `additionalFields` a secret request filled) answers all of them; a single-value store,
+	 * or a credential held in an outside vault, answers the one `key`. Fields with
+	 * `secret: false` (a URL, a login or client id) may be shown to an operator; every
+	 * `secret: true` field follows the same never-render, never-log rule as {@see resolveInjectable()}.
+	 * TRUSTED IN-PROCESS PATH only, exactly as resolveInjectable().
+	 *
+	 * @param InjectableSecretRequest $request The credential, the calling app and the identities a sessionless caller asserts.
+	 *
+	 * @return array<string, array{value: string, secret: bool}>|null The fields by name, or null for a proxy credential.
+	 *
+	 * @throws CredentialAccessDeniedException When Guard 1 or 2 fails, or an inject-only credential has nothing stored.
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md#requirement-a-multi-field-credential-is-read-field-by-field
+	 */
+	public function resolveInjectableFields(InjectableSecretRequest $request): ?array {
+		$credential = $this->loadAdmittedCredential(
+			credentialId: $request->credentialId,
+			actingUserId: $request->actingUserId,
+			actingOrganisationId: $request->actingOrganisationId
+		);
+		$data = $credential->jsonSerialize();
+
+		$this->assertAppAllowed(data: $data, appId: $request->appId, credentialId: $request->credentialId);
+
+		if ($this->answersOneField(data: $data, credentialId: $request->credentialId) === true) {
+			$secret = $this->injectableSecret(data: $data, credentialId: $request->credentialId);
+			if ($secret === null) {
+				return null;
+			}
+
+			return [CredentialFieldReader::FIELD_KEY => ['value' => $secret, 'secret' => true]];
+		}
+
+		// The same routing as injectableSecret(), without reading the single value twice.
+		$provider = $this->resolveProvider(data: $data, credentialId: $request->credentialId);
+		$kind     = $this->kindOf(provider: $provider);
+		if ($kind === self::KIND_OUTSIDE_VAULT) {
+			$this->deny(reason: 'an outside-vault connection is never resolved app-side', credentialId: $request->credentialId);
+		}
+
+		if ($this->secretStaysInside(kind: $kind) === true || $this->isInjectOnly(provider: $provider) === false) {
+			return null;
+		}
+
+		// answersOneField() answered false, so the store reads fields.
+		$store = $this->sources->credentialStore;
+		assert($store instanceof CredentialFieldReader);
+		$fields = $store->getFields($request->credentialId, $this->scopeOf(data: $data));
+		if ($fields === null || $fields === []) {
+			$this->deny(reason: 'no secret stored for inject-only credential', credentialId: $request->credentialId);
+		}
+
+		return $fields;
+	}//end resolveInjectableFields()
+
+	/**
+	 * Whether a credential answers the single `key` field: a single-value store, an outside
+	 * credential, or a GitHub App credential (which answers its minted token, never the key document).
+	 *
+	 * @param array<string, mixed> $data         The admitted credential's data.
+	 * @param string               $credentialId The credential uuid.
+	 *
+	 * @return bool
+	 */
+	private function answersOneField(array $data, string $credentialId): bool {
+		if ($this->sources->credentialStore instanceof CredentialFieldReader === false || OutsideCustody::isOutside(data: $data) === true) {
+			return true;
+		}
+
+		$provider = $this->resolveProvider(data: $data, credentialId: $credentialId);
+		return $this->kindOf(provider: $provider) === self::KIND_GITHUB_APP;
+	}//end answersOneField()
+
+	/**
 	 * The stored secret of an admitted credential, or null when its provider keeps it inside OpenRegister.
 	 *
 	 * @param array<string, mixed> $data         The admitted credential's data.
@@ -586,9 +783,12 @@ class CredentialBrokerService {
 		// accident of how a catalogue entry happens to be written, so a future entry that
 		// set both flags would silently start leaking. Both paths then refuse such an
 		// entry, which is the right answer for a catalogue that contradicts itself.
-		if ($this->kindOf(provider: $provider) === self::KIND_OAUTH2_SET) {
+		// A client secret is the same kind of long-lived custody secret: only the token
+		// it is exchanged for ever leaves the broker, and only inside a proxied call.
+		$kind = $this->kindOf(provider: $provider);
+		if ($this->secretStaysInside(kind: $kind) === true) {
 			$this->outbound->logger->warning(
-				'[CredentialBroker] resolveInjectable refused for the oauth2-token-set kind: ' . $credentialId
+				'[CredentialBroker] resolveInjectable refused for the ' . $kind . ' kind: ' . $credentialId
 			);
 
 			return null;
@@ -604,17 +804,44 @@ class CredentialBrokerService {
 
 		// Both guards ran in resolveInjectableFor() before this point, so an app
 		// they refuse never makes the broker contact an outside vault.
+		$secret = $this->storedSecret(data: $data, credentialId: $credentialId);
+		if ($secret === null) {
+			$this->deny(reason: 'no secret stored for inject-only credential', credentialId: $credentialId);
+		}
+
+		// The stored App key document stays in custody; the caller gets a one-hour installation token.
+		if ($this->kindOf(provider: $provider) === self::KIND_GITHUB_APP) {
+			$minter = $this->outbound->githubAppTokens;
+			if ($minter === null) {
+				$this->deny(reason: 'GitHub App token minting is unavailable', credentialId: $credentialId);
+			}
+
+			return $minter->tokenFor(document: (string)$secret, credentialId: $credentialId);
+		}
+
+		return (string)$secret;
+	}//end injectableSecret()
+
+	/**
+	 * The secret as held: read from the outside vault for an outside credential, else from the custody leaf.
+	 *
+	 * @param array<string, mixed> $data         The admitted credential's data.
+	 * @param string               $credentialId The credential uuid.
+	 *
+	 * @return string|null The secret, or null when nothing is stored.
+	 */
+	private function storedSecret(array $data, string $credentialId): ?string {
 		if (OutsideCustody::isOutside(data: $data) === true) {
 			return $this->outsideSecret(data: $data, credentialId: $credentialId);
 		}
 
 		$secret = $this->sources->credentialStore->get($credentialId, $this->scopeOf(data: $data));
 		if ($secret === null) {
-			$this->deny(reason: 'no secret stored for inject-only credential', credentialId: $credentialId);
+			return null;
 		}
 
 		return (string)$secret;
-	}//end injectableSecret()
+	}//end storedSecret()
 
 	/**
 	 * The secret of an admitted outside credential, read from its vault now.
@@ -1605,7 +1832,7 @@ class CredentialBrokerService {
 	 *
 	 * @param array<string, mixed> $provider The catalogue provider entry.
 	 *
-	 * @return string Either `secret` or `oauth2-token-set`.
+	 * @return string One of `secret`, `oauth2-token-set`, `client-credentials` or the outside-vault kind.
 	 *
 	 * @spec openspec/specs/credential-oauth2-token-set/spec.md#requirement-a-credential-kind-is-declared-by-the-provider-catalogue-never-by-the-credential-object
 	 */
@@ -1620,8 +1847,30 @@ class CredentialBrokerService {
 			return self::KIND_OUTSIDE_VAULT;
 		}
 
+		if ($kind === self::KIND_GITHUB_APP) {
+			return self::KIND_GITHUB_APP;
+		}
+
+		if ($kind === self::KIND_CLIENT_CREDENTIALS) {
+			return self::KIND_CLIENT_CREDENTIALS;
+		}
+
 		return self::KIND_SECRET;
 	}//end kindOf()
+
+	/**
+	 * Whether a kind's stored secret is a long-lived grant that only the broker may use:
+	 * a token set's refresh token, or a client secret. Neither is ever resolved app-side.
+	 *
+	 * @param string $kind The provider's kind.
+	 *
+	 * @return bool True for `oauth2-token-set` and `client-credentials`.
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md#requirement-a-client-credentials-provider-exchanges-its-secret-for-a-token-before-the-call
+	 */
+	private function secretStaysInside(string $kind): bool {
+		return $kind === self::KIND_OAUTH2_SET || $kind === self::KIND_CLIENT_CREDENTIALS;
+	}//end secretStaysInside()
 
 	/**
 	 * Resolve the base URL a call is host-locked to.

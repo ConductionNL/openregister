@@ -118,7 +118,8 @@ class AccessLinkReaderWiringGoldenTest extends TestCase {
 				properties: $this->properties,
 				timeline: $this->timeline
 			),
-			logger: $this->createMock(LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class),
+			masks: new \OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks()
 		);
 	}
 

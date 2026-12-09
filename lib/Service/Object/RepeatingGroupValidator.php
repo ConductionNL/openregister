@@ -112,9 +112,6 @@ class RepeatingGroupValidator {
 	 */
 	private function declaredGroups(Schema $schema): array {
 		$properties = $schema->getProperties();
-		if (is_array($properties) === false) {
-			return [];
-		}
 
 		return array_filter(
 			$properties,

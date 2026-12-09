@@ -67,26 +67,36 @@ class FieldEncryptionHandler implements FieldEncryptionHandlerInterface, FieldEn
 	public const ENVELOPE_PREFIX = 'openregister:enc:v1:';
 
 	/**
+	 * Prefix of a value written under a rotated key: `openregister:enc:v2:<keyId>:<ciphertext>`.
+	 *
+	 * @var string
+	 */
+	public const ENVELOPE_V2_PREFIX = 'openregister:enc:v2:';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ICrypto $crypto Nextcloud crypto service (encrypt/decrypt at rest).
 	 * @param LoggerInterface $logger PSR logger.
+	 * @param FieldEncryptionKeyRing|null $keyRing The rotated keys; null keeps every value under the instance secret.
 	 */
 	public function __construct(
 		private readonly ICrypto $crypto,
 		private readonly LoggerInterface $logger,
+		private readonly ?FieldEncryptionKeyRing $keyRing = null,
 	) {
 	}//end __construct()
 
 	/**
-	 * Whether a value is an OpenRegister v1 encryption envelope.
+	 * Whether a value is an OpenRegister encryption envelope (v1, or v2 under a rotated key).
 	 *
 	 * @param mixed $value The value to inspect.
 	 *
 	 * @return bool True when the value is a string carrying the envelope prefix.
 	 */
 	public function isEnvelope(mixed $value): bool {
-		return is_string($value) === true && str_starts_with($value, self::ENVELOPE_PREFIX) === true;
+		return is_string($value) === true
+			&& (str_starts_with($value, self::ENVELOPE_PREFIX) === true || str_starts_with($value, self::ENVELOPE_V2_PREFIX) === true);
 	}//end isEnvelope()
 
 	/**
@@ -97,8 +107,71 @@ class FieldEncryptionHandler implements FieldEncryptionHandlerInterface, FieldEn
 	 * @return string The envelope-tagged ciphertext.
 	 */
 	public function encryptValue(string $plaintext): string {
-		return self::ENVELOPE_PREFIX . $this->crypto->encrypt($plaintext);
+		$keyId = $this->activeKeyId();
+		if ($keyId === '') {
+			return self::ENVELOPE_PREFIX . $this->crypto->encrypt($plaintext);
+		}
+
+		return self::ENVELOPE_V2_PREFIX . $keyId . ':' . $this->crypto->encrypt($plaintext, (string) $this->keyRing?->secret(keyId: $keyId));
 	}//end encryptValue()
+
+	/**
+	 * The key id a stored envelope was written under; an empty string for the instance secret (v1).
+	 *
+	 * @param string $envelope The envelope.
+	 *
+	 * @return string The key id.
+	 *
+	 * @spec openspec/specs/field-level-encryption/spec.md#requirement-the-field-encryption-key-can-be-rotated
+	 */
+	public function keyIdOf(string $envelope): string {
+		if (str_starts_with($envelope, self::ENVELOPE_V2_PREFIX) === false) {
+			return '';
+		}
+
+		return (string) strstr(substr($envelope, strlen(self::ENVELOPE_V2_PREFIX)), ':', true);
+	}//end keyIdOf()
+
+	/**
+	 * Whether an envelope is under another key than the one new values get, so a rotation re-wraps it.
+	 *
+	 * @param string $envelope The envelope.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/field-level-encryption/spec.md#requirement-the-field-encryption-key-can-be-rotated
+	 */
+	public function needsRewrap(string $envelope): bool {
+		return $this->isEnvelope(value: $envelope) === true && $this->keyIdOf(envelope: $envelope) !== $this->activeKeyId();
+	}//end needsRewrap()
+
+	/**
+	 * Re-encrypt an envelope under the active key.
+	 *
+	 * @param string $envelope The envelope.
+	 *
+	 * @return string The envelope under the active key.
+	 *
+	 * @throws FieldDecryptionException When the old envelope cannot be opened.
+	 *
+	 * @spec openspec/specs/field-level-encryption/spec.md#requirement-the-field-encryption-key-can-be-rotated
+	 */
+	public function rewrap(string $envelope): string {
+		return $this->encryptValue(plaintext: $this->decryptValue(envelope: $envelope));
+	}//end rewrap()
+
+	/**
+	 * The key new values are written under; empty for the instance secret.
+	 *
+	 * @return string
+	 */
+	private function activeKeyId(): string {
+		if ($this->keyRing === null) {
+			return '';
+		}
+
+		return $this->keyRing->activeKeyId();
+	}//end activeKeyId()
 
 	/**
 	 * Decrypt a single envelope value back to plaintext.
@@ -118,12 +191,40 @@ class FieldEncryptionHandler implements FieldEncryptionHandlerInterface, FieldEn
 	public function decryptValue(string $envelope): string {
 		if ($this->isEnvelope(value: $envelope) === false) {
 			throw new FieldDecryptionException(
-				message: 'Value is not an OpenRegister v1 encryption envelope; cannot decrypt.'
+				message: 'Value is not an OpenRegister encryption envelope; cannot decrypt.'
 			);
+		}
+
+		if (str_starts_with($envelope, self::ENVELOPE_V2_PREFIX) === true) {
+			return $this->decryptUnderKey(envelope: $envelope);
 		}
 
 		return $this->decryptCiphertext(ciphertext: substr($envelope, strlen(self::ENVELOPE_PREFIX)));
 	}//end decryptValue()
+
+	/**
+	 * Decrypt a v2 envelope with the key it names.
+	 *
+	 * @param string $envelope The v2 envelope.
+	 *
+	 * @return string The plaintext.
+	 *
+	 * @throws FieldDecryptionException When the ring does not hold the key, or the crypto layer refuses it.
+	 */
+	private function decryptUnderKey(string $envelope): string {
+		$keyId  = $this->keyIdOf(envelope: $envelope);
+		$secret = $this->keyRing?->secret(keyId: $keyId);
+		if ($keyId === '' || $secret === null) {
+			throw new FieldDecryptionException(message: "The field encryption key '$keyId' is not in the key ring; cannot decrypt.");
+		}
+
+		$ciphertext = substr($envelope, strlen(self::ENVELOPE_V2_PREFIX) + strlen($keyId) + 1);
+		try {
+			return $this->crypto->decrypt($ciphertext, $secret);
+		} catch (\Throwable $e) {
+			throw new FieldDecryptionException(message: 'Failed to decrypt field value: ' . $e->getMessage(), previous: $e);
+		}
+	}//end decryptUnderKey()
 
 	/**
 	 * Decrypt the ciphertext of an envelope.

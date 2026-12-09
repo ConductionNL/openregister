@@ -46,6 +46,7 @@ freely — a step may offer a task to one named person and two groups.
 - **WHEN** the step creates its task
 - **THEN** the reference MUST be read as `{type: 'user', id: 'alice'}`
 - **AND** the behaviour MUST be indistinguishable from before
+- @e2e exclude {how a legacy stored value is read: a flow authored before typed references cannot be made in today's editor, and the resulting task looks the same as a typed one; PHPUnit PrincipalReferenceTest::testABareStringIsAUser, UserTaskTypedPerformersTest::testABareStringAssigneeIsUnchanged and ::testAnAssigneeIsReadInBothSpellings}
 
 #### Scenario: One field carries several references of different types
 
@@ -55,6 +56,7 @@ freely — a step may offer a task to one named person and two groups.
 - **THEN** both MUST be recorded
 - **AND** alice MUST be able to claim it, and so MUST any member of
   `juristen`
+- @e2e exclude {the parse of one config field; PHPUnit UserTaskTypedPerformersTest::testOneCandidatesFieldMixesTypes and ::testSeveralTypedReferencesLeaveTheTaskPooled, PrincipalReferenceTest::testAListMixesTypesAndDropsTheUnreadable and FlowRunAssigneeTypedTest::testAListAuthorisesTheUnion}
 
 ---
 
@@ -86,6 +88,7 @@ started.
 - **WHEN** a step names `{type: 'position', id: 'voorzitter'}`
 - **THEN** the reference MUST be accepted
 - **AND** the engine MUST resolve it by calling that resolver
+- @e2e exclude {needs an installed app that registers a principal resolver; none ships with OpenRegister and CI installs OpenRegister alone. PHPUnit PrincipalResolverRegistryTest::testAGroupReResolvesAfterAMembershipChange and FlowRunAssigneeTypedTest::testAPositionAuthorisesWhoeverHoldsItNow (a contributed position resolver)}
 
 #### Scenario: Membership is read when it is asked, not when the task was made
 
@@ -112,6 +115,7 @@ is watching, and the author who could fix it has long since moved on.
 - **WHEN** an author saves a step naming `{type: 'gremium', id: 'raad'}`
 - **THEN** the save MUST be refused
 - **AND** the refusal MUST name both the unknown type and the field it was in
+- @e2e exclude {a native draft keeps the unknown type (an author may save unfinished work); Check names it and publishing is refused, the same path browser-tested for a repeat step in tests/e2e/ci/flow-repeat-step-checks.spec.ts, and a flow stored as a register object is refused on save; the message naming type and id is asserted in PHPUnit UserTaskTypedPerformersTest::testAnUnknownTypeIsRefusedAtSaveNamingTypeAndId and ::testWithoutARegistryNoTypeIsRefused}
 
 ---
 
@@ -173,6 +177,7 @@ all is a `flow-tasks` question and not this capability's to redefine.
 - **AND** a resolver that answers `[bob]` for that position
 - **WHEN** bob completes the task
 - **THEN** the completion MUST be accepted
+- @e2e exclude {needs a contributed position resolver, which no app installed in CI ships; PHPUnit FlowRunAssigneeTypedTest::testAPositionAuthorisesWhoeverHoldsItNow}
 
 #### Scenario: A coincidental name no longer authorises
 
@@ -180,6 +185,7 @@ all is a `flow-tasks` question and not this capability's to redefine.
 - **AND** a group also named `juristen` containing alice
 - **WHEN** alice attempts to answer
 - **THEN** the attempt MUST be refused, because the reference names a user
+- @e2e exclude {a user and a group sharing one name; PHPUnit FlowRunAssigneeTypedTest::testATypedUserIsNotSatisfiedByAGroupOfTheSameName (the group case on screen is browser-tested in tests/e2e/ci/flow-group-task.spec.ts)}
 
 #### Scenario: A group as the direct assignee lets its members read and complete the task
 
@@ -218,6 +224,7 @@ and which of the two reasons applies.
 - **WHEN** the repair runs
 - **THEN** the string MUST be left as it is
 - **AND** the report MUST name it as ambiguous, naming both types
+- @e2e exclude {a repair step run once on upgrade, with no user action; PHPUnit TypePerformerReferencesTest::testAnAmbiguousStringIsReportedRatherThanGuessed and PerformerTypingTest::testAmbiguousAndUnresolvableNamesAreLeftAndReported}
 
 #### Scenario: The repair does not fail an upgrade over a broken flow
 
@@ -225,3 +232,4 @@ and which of the two reasons applies.
 - **WHEN** the repair runs
 - **THEN** it MUST complete
 - **AND** it MUST report all 27, with the flow each belongs to
+- @e2e exclude {a repair step run once on upgrade, with no user action; PHPUnit TypePerformerReferencesTest::testManyBrokenFlowsDoNotFailTheUpgrade, ::testAnUnresolvableStringIsReportedAndLeft and ::testOneUnreadableFlowDoesNotStopTheRest}

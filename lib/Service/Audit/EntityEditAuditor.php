@@ -426,7 +426,7 @@ final class EntityEditAuditor {
 			return [];
 		}
 
-		return array_map('strval', array_keys(($entity->getProperties() ?? [])));
+		return array_map('strval', array_keys($entity->getProperties()));
 	}//end propertyNames()
 
 	/**

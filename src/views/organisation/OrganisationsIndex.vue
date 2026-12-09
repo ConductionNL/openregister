@@ -6,6 +6,7 @@ import { navigationStore, organisationStore } from '../../store/store.js'
 <template>
 	<NcAppContent>
 		<CnIndexPage
+			:documentationUrl="documentationUrl"
 			:title="t('openregister', 'Organisations')"
 			:description="
 				t(
@@ -166,6 +167,16 @@ import { navigationStore, organisationStore } from '../../store/store.js'
 				}}</span>
 			</template>
 
+			<!-- Custom column: the highest share of a quota in use -->
+			<template #column-quota="{ row }">
+				<span
+					class="quotaPercent"
+					:class="{ 'quotaPercent--high': isQuotaHigh(row) }"
+					data-testid="organisation-quota-percent">
+					{{ quotaLabel(row) }}
+				</span>
+			</template>
+
 			<!-- Custom column: created date -->
 			<template #column-created="{ row }">
 				{{ row.created ? formatDate(row.created) : '-' }}
@@ -181,6 +192,41 @@ import { navigationStore, organisationStore } from '../../store/store.js'
 				<ActionMenu :actions="organisationActions(row)" />
 			</template>
 		</CnIndexPage>
+
+		<!-- Usage against quota of the one selected organisation -->
+		<section
+			v-if="usageOrganisation"
+			class="usagePanel"
+			data-testid="organisation-usage-panel">
+			<div class="usagePanelHeader">
+				<div>
+					<span class="usagePanelLabel">{{ t('openregister', 'Quota') }}</span>
+					<h3 class="usagePanelName">
+						{{ usageOrganisation.name }}
+					</h3>
+				</div>
+				<NcButton
+					v-if="canEditOrganisation(usageOrganisation)"
+					variant="secondary"
+					data-testid="organisation-change-quota"
+					@click="editOrganisation(usageOrganisation)">
+					{{ t('openregister', 'Change quota') }}
+				</NcButton>
+			</div>
+			<dl v-if="usageRows.length" class="usagePanelLines">
+				<div
+					v-for="line in usageRows"
+					:key="line.kind"
+					class="usagePanelLine"
+					:data-testid="'organisation-usage-' + line.kind">
+					<dt>{{ line.label }}</dt>
+					<dd>{{ line.text }}</dd>
+				</div>
+			</dl>
+			<p v-else class="usagePanelEmpty">
+				{{ t('openregister', 'No quota set') }}
+			</p>
+		</section>
 
 		<!-- Organisation Switcher Modal -->
 		<SwitchOrganisationModal
@@ -209,6 +255,13 @@ import SwitchOrganisationModal from '../../modals/organisation/SwitchOrganisatio
 import IndexRowDescription from '../IndexRowDescription.vue'
 import { loadActiveOrganisation, reloadAppData } from '../../services/AppInitializationService.js'
 import { deleteAction, editAction, viewAction } from '../../services/menuActions.js'
+import {
+	fetchMeasuredUsage,
+	formatUsageAmount,
+	needsMeasuredUsage,
+	quotaPercent,
+	usageLines,
+} from '../../services/organisationUsage.js'
 import {
 	BUILTIN_ACTIONS_OFF,
 	timestampColumns,
@@ -267,12 +320,25 @@ export default {
 		SwitchOrganisationModal,
 	},
 
+	props: {
+		/**
+		 * Documentation link for the Actions menu, from the manifest page's
+		 * `config.documentationUrl` (CnPageRenderer forwards config as props).
+		 */
+		documentationUrl: {
+			type: String,
+			default: '',
+		},
+	},
+
 	data() {
 		return {
 			builtinActionsOff: BUILTIN_ACTIONS_OFF,
 			selectedOrganisations: [],
 			showOrganisationSwitcher: false,
 			isRefreshing: false,
+			// Measured usage per organisation uuid (GET /api/organisations/{uuid}).
+			measuredUsage: {},
 		}
 	},
 
@@ -289,8 +355,58 @@ export default {
 				{ key: 'users', label: t('openregister', 'Members') },
 				{ key: 'owner', label: t('openregister', 'Owner') },
 				{ key: 'status', label: t('openregister', 'Status') },
+				{ key: 'quota', label: t('openregister', 'Quota') },
 				...timestampColumns(),
 			]
+		},
+
+		/**
+		 * The organisation list as the store holds it.
+		 *
+		 * @spec exclude UI plumbing — store passthrough for a watcher.
+		 * @return {Array<object>}
+		 */
+		organisationList() {
+			return organisationStore.userStats.list
+		},
+
+		/**
+		 * The organisation whose usage panel shows: the one selected row.
+		 *
+		 * @spec openspec/specs/organisation-quota/spec.md
+		 * @return {object|null}
+		 */
+		usageOrganisation() {
+			if (this.selectedOrganisations.length !== 1) {
+				return null
+			}
+			const uuid = this.selectedOrganisations[0]
+			const organisation = organisationStore.userStats.list.find((item) => item.uuid === uuid)
+			return organisation ? this.withMeasuredUsage(organisation) : null
+		},
+
+		/**
+		 * The usage panel's lines: each quota with a limit, as used of limit.
+		 *
+		 * @spec openspec/specs/organisation-quota/spec.md
+		 * @return {Array<{kind: string, label: string, text: string}>}
+		 */
+		usageRows() {
+			const labels = {
+				objects: t('openregister', 'Records'),
+				storage: t('openregister', 'Storage'),
+				users: t('openregister', 'Members'),
+			}
+			return usageLines(this.usageOrganisation).map((line) => ({
+				kind: line.kind,
+				label: labels[line.kind],
+				text: line.used === null
+					? t('openregister', 'Not measured')
+					: t('openregister', '{used} of {limit}', {
+						used: formatUsageAmount(line.kind, line.used),
+						limit: formatUsageAmount(line.kind, line.limit),
+					}),
+			}))
 		},
 
 		/**
@@ -341,6 +457,31 @@ export default {
 	 * @spec exclude UI plumbing — lifecycle hook delegating to the store; tenant contract owned by tenant-lifecycle.
 	 * @return {Promise<void>}
 	 */
+	watch: {
+		/**
+		 * A reloaded list may carry changed quotas: measure again.
+		 *
+		 * @spec openspec/specs/organisation-quota/spec.md
+		 */
+		organisationList() {
+			this.measuredUsage = {}
+			this.loadMeasuredUsage(this.paginatedOrganisations)
+		},
+
+		/**
+		 * Measure the rows of the page that is shown.
+		 *
+		 * @spec openspec/specs/organisation-quota/spec.md
+		 * @param {Array<object>} rows - the rows on the page
+		 */
+		paginatedOrganisations: {
+			immediate: true,
+			handler(rows) {
+				this.loadMeasuredUsage(rows)
+			},
+		},
+	},
+
 	async mounted() {
 		try {
 			// The Nextcloud groups (for the edit modal) and the organisations
@@ -598,6 +739,66 @@ export default {
 		 */
 		onSelect(ids) {
 			this.selectedOrganisations = ids
+			if (ids.length === 1) {
+				this.loadMeasuredUsage(organisationStore.userStats.list.filter((item) => item.uuid === ids[0]))
+			}
+		},
+
+		/**
+		 * The organisation with its measured usage once it has been read.
+		 *
+		 * @spec openspec/specs/organisation-quota/spec.md
+		 * @param {object} organisation - organisation row
+		 * @return {object}
+		 */
+		withMeasuredUsage(organisation) {
+			const measured = this.measuredUsage[organisation.uuid]
+			return measured ? { ...organisation, usage: { ...organisation.usage, ...measured } } : organisation
+		},
+
+		/**
+		 * The quota column's text: the highest share in use, or a dash.
+		 *
+		 * @spec openspec/specs/organisation-quota/spec.md
+		 * @param {object} organisation - organisation row
+		 * @return {string}
+		 */
+		quotaLabel(organisation) {
+			const percent = quotaPercent(this.withMeasuredUsage(organisation))
+			return percent === null ? '-' : `${percent}%`
+		},
+
+		/**
+		 * Whether nine tenths or more of a quota is in use.
+		 *
+		 * @spec openspec/specs/organisation-quota/spec.md
+		 * @param {object} organisation - organisation row
+		 * @return {boolean}
+		 */
+		isQuotaHigh(organisation) {
+			const percent = quotaPercent(this.withMeasuredUsage(organisation))
+			return percent !== null && percent >= 90
+		},
+
+		/**
+		 * Read the measured usage of the organisations that have a record or
+		 * storage quota and were not read yet. Organisations without such a
+		 * quota cost no request.
+		 *
+		 * @spec openspec/specs/organisation-quota/spec.md
+		 * @param {Array<object>} organisations - organisation rows
+		 * @return {Promise<void>}
+		 */
+		async loadMeasuredUsage(organisations) {
+			const pending = (organisations || []).filter((organisation) => organisation?.uuid
+				&& needsMeasuredUsage(organisation)
+				&& !(organisation.uuid in this.measuredUsage))
+			await Promise.all(pending.map(async (organisation) => {
+				const usage = await fetchMeasuredUsage(organisation.uuid)
+				if (usage) {
+					this.measuredUsage = { ...this.measuredUsage, [organisation.uuid]: usage }
+				}
+			}))
 		},
 
 		/**
@@ -839,5 +1040,77 @@ export default {
 
 .statusInactive {
 	color: var(--color-text-lighter);
+}
+
+.quotaPercent {
+	font-variant-numeric: tabular-nums;
+}
+
+.quotaPercent--high {
+	color: var(--color-error-text, var(--color-error));
+	font-weight: 600;
+}
+
+/* Usage panel of the selected organisation (board OrOrganisations). No side
+   accent: the panel is rounded. */
+.usagePanel {
+	margin: 0 16px 16px;
+	padding: 16px;
+	border: 1px solid var(--color-border);
+	border-radius: var(--border-radius-large);
+	background: var(--color-main-background);
+}
+
+.usagePanelHeader {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 12px;
+}
+
+.usagePanelLabel {
+	color: var(--color-text-maxcontrast);
+	font-size: 12px;
+}
+
+.usagePanelName {
+	margin: 2px 0 0;
+	font-size: 16px;
+}
+
+.usagePanelLines {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+	gap: 12px;
+	margin: 12px 0 0;
+}
+
+.usagePanelLine {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+}
+
+.usagePanelLine dt,
+.usagePanelLine dd {
+	margin: 0;
+	padding: 0;
+	text-align: start;
+}
+
+.usagePanelLine dt {
+	color: var(--color-text-maxcontrast);
+	font-size: 12px;
+}
+
+.usagePanelLine dd {
+	margin-top: 2px;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+}
+
+.usagePanelEmpty {
+	margin: 12px 0 0;
+	color: var(--color-text-maxcontrast);
 }
 </style>

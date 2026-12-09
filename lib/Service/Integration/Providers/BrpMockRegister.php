@@ -182,7 +182,7 @@ class BrpMockRegister {
 		foreach (($found['results'] ?? $found) as $entity) {
 			if ($entity instanceof ObjectEntity === true) {
 				$data = $entity->getObject();
-				if (is_array($data) === true && (string)($data['burgerservicenummer'] ?? '') === $bsn) {
+				if ((string)($data['burgerservicenummer'] ?? '') === $bsn) {
 					return $data;
 				}
 			}

@@ -174,7 +174,7 @@ class MdtoSourceReader {
 	 * @spec openspec/specs/edepot-transfer/spec.md#requirement-the-system-must-generate-mdto-compliant-xml-metadata-per-object
 	 */
 	public function name(ObjectEntity $object): string {
-		$data = ($object->getObject() ?? []);
+		$data = $object->getObject();
 		$name = ($this->values->textAt(value: $data, key: 'title')
 			?? $this->values->textAt(value: $data, key: 'naam')
 			?? $this->values->textAt(value: $data, key: 'name')

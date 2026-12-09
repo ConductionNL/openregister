@@ -196,7 +196,7 @@ class FileSearchController extends Controller {
 			// entity type (openregister#4097).
 			$keywordResults = $this->readScope->readableResults(
 				results: $this->chunkMapper->searchByKeyword(
-					search: new KeywordChunkSearch(query: $query, limit: $limit * 2, filters: ['source_type' => 'file'])
+					search: new KeywordChunkSearch(query: $query, limit: $limit * HybridSearchRequest::CANDIDATE_FACTOR, filters: ['source_type' => 'file'])
 				)
 			);
 
