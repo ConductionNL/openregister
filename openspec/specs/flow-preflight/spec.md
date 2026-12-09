@@ -33,24 +33,28 @@ legitimately half-connected, and refusing a draft would make the editor unusable
 - **GIVEN** openregister is enabled and does not provide `openregister.explode`
 - **WHEN** a flow naming that type on an edge is saved
 - **THEN** the save is refused and the message names the type, the edge and the app
+- @e2e exclude {the flow editor's palette offers only registered step types and its step forms write only declared keys, so a browser cannot author this document; the refusal is the save path's. PHPUnit FlowNodePreflightTest::testATypeMissingFromAnEnabledAppIsRefused, ::testAllMissingTypesAreNamedInOneMessage and FlowNodePreflightListenerTest::testCreationIsRefused}
 
 #### Scenario: A type owned by an app that is not installed is allowed
 
 - **GIVEN** openconnector is not enabled
 - **WHEN** a flow naming `openconnector.source-call` is imported
 - **THEN** the object is stored and a warning naming the app is logged
+- @e2e exclude {an import naming another app's step type, with nothing on screen but the stored flow; PHPUnit FlowNodePreflightTest::testATypeFromAnAbsentAppIsWarnedNotRefused and FlowNodePreflightRegressionTest::testAnInstanceWithoutOpenconnectorStillAcceptsTheFlow}
 
 #### Scenario: An unnamespaced type is refused
 
 - **GIVEN** a flow edge whose type is `explode`
 - **WHEN** the flow is saved
 - **THEN** the save is refused, because no app can own an unnamespaced type
+- @e2e exclude {the flow editor's palette offers only registered step types and its step forms write only declared keys, so a browser cannot author this document; the refusal is the save path's. PHPUnit FlowNodePreflightTest::testAnUnnamespacedTypeIsRefused}
 
 #### Scenario: An ordinary object is not treated as a flow
 
 - **GIVEN** an object with no `nodes`/`edges` graph
 - **WHEN** it is saved
 - **THEN** preflight does not run and the save is unaffected
+- @e2e exclude {the absence of a check on an ordinary object save has nothing to show on screen; PHPUnit FlowNodePreflightTest::testOnlyGraphShapedDataIsTreatedAsAFlow and FlowNodePreflightListenerTest::testANonFlowObjectIsUntouched}
 
 ### Requirement: A resolved node must also accept the config it is given (REQ-PF-003)
 
@@ -79,6 +83,7 @@ optional app stays a warning.
 - **GIVEN** an edge of type `openregister.route` whose config declares `routes[]`
 - **WHEN** the flow is saved
 - **THEN** the save is refused, naming the edge and the node's own message
+- @e2e exclude {the flow editor's palette offers only registered step types and its step forms write only declared keys, so a browser cannot author this document; the refusal is the save path's. PHPUnit FlowNodeConfigDialectTest::testTheWrongDialectIsRefusedEvenThoughTheTypeResolves and ::testTheSaveIsRefusedNamingBothEdges}
 
 #### Scenario: The same edge in the correct dialect saves
 
@@ -158,36 +163,42 @@ repository's flow lint, in place of a hand-maintained table per repository.
 - **GIVEN** an edge of type `openregister.stop` whose config declares `status` and `reason`
 - **WHEN** the flow is saved
 - **THEN** the save is refused, naming both keys and the keys the node does read
+- @e2e exclude {the flow editor's palette offers only registered step types and its step forms write only declared keys, so a browser cannot author this document; the refusal is the save path's. PHPUnit FlowNodeConfigVocabularyTest::testAStopStepInTheWrongDialectIsRefused and ::testTheSaveIsRefusedForABogusStopConfig}
 
 #### Scenario: The same step in the node's own dialect saves
 
 - **GIVEN** the same edge declaring `error` and `message`
 - **WHEN** the flow is saved
 - **THEN** nothing blocks and nothing warns
+- @e2e exclude {save-path guard with no screen of its own; PHPUnit FlowNodeConfigVocabularyTest::testTheCorrectStopDialectPasses}
 
 #### Scenario: A stop step with no config at all saves
 
 - **GIVEN** an edge of type `openregister.stop` with no config
 - **WHEN** the flow is saved
 - **THEN** nothing blocks, because both keys are optional
+- @e2e exclude {save-path guard with no screen of its own; PHPUnit FlowNodeConfigVocabularyTest::testAStopStepWithNoConfigPasses}
 
 #### Scenario: Authoring annotations are tolerated
 
 - **GIVEN** an edge whose config carries `$why` and `$comment` beside valid keys
 - **WHEN** the flow is saved
 - **THEN** nothing blocks and nothing warns
+- @e2e exclude {$why/$comment annotations are written in flow documents, not in the editor's forms; PHPUnit FlowNodeConfigVocabularyTest::testAnnotationKeysAreTolerated}
 
 #### Scenario: A node that declares no vocabulary is not checked
 
 - **GIVEN** a registered node that does not implement `IFlowNodeConfigKeys`
 - **WHEN** a flow gives one of its edges arbitrary config keys
 - **THEN** nothing blocks, because OpenRegister cannot know that node's vocabulary
+- @e2e exclude {needs a registered node without IFlowNodeConfigKeys, which no installed app ships; PHPUnit FlowNodeConfigVocabularyTest::testANodeThatDeclaresNoVocabularyIsSkipped}
 
 #### Scenario: A buried non-default onError policy is refused
 
 - **GIVEN** an edge whose config declares `onError: "continue"`
 - **WHEN** the flow is saved
 - **THEN** the save is refused, saying the policy belongs on the edge beside `type`
+- @e2e exclude {the flow editor's palette offers only registered step types and its step forms write only declared keys, so a browser cannot author this document; the refusal is the save path's (the editor sets onError on the edge). PHPUnit FlowNodeConfigVocabularyTest::testABuriedNonDefaultOnErrorPolicyIsRefused}
 
 #### Scenario: A buried default onError policy only warns
 
@@ -216,6 +227,7 @@ when the body does not describe a flow graph at all. It SHALL use the same
 - **GIVEN** a flow naming a type its enabled owner does not provide
 - **WHEN** it is posted to the validate endpoint
 - **THEN** the response is 200 with `valid: false` and the finding listed
+- @e2e exclude {the validate endpoint answers for a document the editor cannot build (an unregistered step type); PHPUnit FlowControllerTest::testValidateReportsBlockingFindings and ::testValidateTreatsAnAbsentAppAsAWarning}
 
 #### Scenario: A body that is not a graph is rejected
 
