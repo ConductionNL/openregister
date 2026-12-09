@@ -86,8 +86,12 @@ final class CreatedFilterCensusReplayTest extends TestCase {
 		$differ = [];
 		foreach (self::census() as $entry) {
 			$type = ($entry['properties'][0]['type'] ?? null);
+			$types = ($type === null) ? [] : [(string)$entry['properties'][0]['field'] => $type];
 			foreach ($this->objects(filter: $entry['filter']) as $object) {
-				if ($this->today(filter: $entry['filter'], object: $object) !== $this->typeAware(filter: $entry['filter'], object: $object, type: $type)) {
+				// The matcher with the declared types is the shipped type-aware comparison.
+				if ($this->today(filter: $entry['filter'], object: $object) !== $this->today(filter: $entry['filter'], object: $object, types: $types)
+					|| $this->today(filter: $entry['filter'], object: $object) !== $this->typeAware(filter: $entry['filter'], object: $object, type: $type)
+				) {
 					$differ[] = $entry['repo'] . ' ' . $entry['rule'] . ' on ' . json_encode($object);
 				}
 			}
@@ -133,9 +137,10 @@ final class CreatedFilterCensusReplayTest extends TestCase {
 	 *
 	 * @param array<string, mixed> $filter The filter.
 	 * @param array<string, mixed> $object The created object's data.
+	 * @param array<string, string> $types Declared property types.
 	 */
-	private function today(array $filter, array $object): bool {
-		$matcher = new NotificationTriggerMatcher(trigger: 'created', context: ['_data' => $object]);
+	private function today(array $filter, array $object, array $types = []): bool {
+		$matcher = new NotificationTriggerMatcher(trigger: 'created', context: ['_data' => $object, '_types' => $types]);
 
 		return $matcher->matches(['type' => 'created', 'filter' => $filter]);
 	}
