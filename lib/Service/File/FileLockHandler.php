@@ -22,6 +22,7 @@ namespace OCA\OpenRegister\Service\File;
 
 use DateTime;
 use Exception;
+use OCA\OpenRegister\Exception\FileActionRefusedException;
 use OCP\ICache;
 use OCP\ICacheFactory;
 use OCP\IGroupManager;
@@ -64,9 +65,10 @@ class FileLockHandler {
 	private const CACHE_PREFIX = 'openregister:file-lock:';
 
 	/**
-	 * Distributed cache used to persist locks across requests.
+	 * Cache used to persist locks across requests: the distributed cache,
+	 * else the per-server local cache.
 	 *
-	 * Null when no cache backend is configured — callers fall back to an
+	 * Null when neither is configured — callers fall back to an
 	 * in-memory replacement (single-request scope only) so the handler
 	 * still works in test/CI environments without APCu/Redis.
 	 *
@@ -121,23 +123,60 @@ class FileLockHandler {
 	}//end __construct()
 
 	/**
-	 * The distributed lock cache, or null to fall back to the per-instance map.
+	 * The lock cache: the distributed cache, else the per-server local cache,
+	 * else null for the per-instance map.
+	 *
+	 * Nextcloud hands out a NullCache instead of throwing when no cache is
+	 * configured; a NullCache stores nothing, so every lock would vanish the
+	 * moment it was taken (openregister#14261). It counts as no cache here.
 	 *
 	 * @param ICacheFactory $cacheFactory The cache factory.
 	 *
 	 * @return ICache|null The cache.
 	 */
 	private function openCache(ICacheFactory $cacheFactory): ?ICache {
-		try {
-			return $cacheFactory->createDistributed('openregister_file_locks');
-		} catch (\Throwable $e) {
+		$distributed = self::usableCache(open: static fn (): ICache => $cacheFactory->createDistributed('openregister_file_locks'));
+		if ($distributed !== null) {
+			return $distributed;
+		}
+
+		$local = self::usableCache(open: static fn (): ICache => $cacheFactory->createLocal('openregister_file_locks'));
+		if ($local !== null) {
 			$this->logger->warning(
-				message: '[FileLockHandler] Distributed cache unavailable; falling back to per-instance map (volatile).',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage()]
+				message: '[FileLockHandler] No distributed cache; file locks hold per server only. Configure memcache.distributed for a cluster.',
+				context: ['file' => __FILE__, 'line' => __LINE__]
 			);
+			return $local;
+		}
+
+		$this->logger->error(
+			message: '[FileLockHandler] No memory cache configured; file locks last one request only. Configure memcache.local or memcache.distributed.',
+			context: ['file' => __FILE__, 'line' => __LINE__]
+		);
+		return null;
+	}//end openCache()
+
+	/**
+	 * A cache that really stores, or null for none, a NullCache, or a failing factory.
+	 *
+	 * @param callable(): ICache $open Opens the cache.
+	 *
+	 * @return ICache|null The cache.
+	 */
+	private static function usableCache(callable $open): ?ICache {
+		try {
+			$cache = $open();
+		} catch (\Throwable $e) {
 			return null;
 		}
-	}//end openCache()
+
+		// OC\Memcache\NullCache is internal, so it is matched by name.
+		if (str_ends_with(get_class($cache), '\\NullCache') === true) {
+			return null;
+		}
+
+		return $cache;
+	}//end usableCache()
 
 	/**
 	 * Lock a file.
@@ -158,8 +197,9 @@ class FileLockHandler {
 		// Check for existing lock; the same user refreshes it.
 		$existingLock = $this->getLockInfo(fileId: $fileId);
 		if ($existingLock !== null && $existingLock['lockedBy'] !== $currentUserId) {
-			throw new Exception(
-				'File is locked by ' . $existingLock['lockedBy']
+			throw new FileActionRefusedException(
+				message: 'File is locked by ' . $existingLock['lockedBy'],
+				httpStatus: FileActionRefusedException::LOCKED
 			);
 		}
 
@@ -213,11 +253,11 @@ class FileLockHandler {
 	private function assertMayUnlock(string $lockedBy, bool $force): void {
 		// Allow unlock if: same user, admin with force, or no lock.
 		if ($force === false && $lockedBy !== $this->getCurrentUserId()) {
-			throw new Exception('Only the lock owner or an admin can unlock this file');
+			throw new FileActionRefusedException(message: 'Only the lock owner or an admin can unlock this file', httpStatus: FileActionRefusedException::FORBIDDEN);
 		}
 
 		if ($force === true && $this->isCurrentUserAdmin() === false) {
-			throw new Exception('Only administrators can force-unlock files');
+			throw new FileActionRefusedException(message: 'Only administrators can force-unlock files', httpStatus: FileActionRefusedException::FORBIDDEN);
 		}
 	}//end assertMayUnlock()
 
@@ -330,7 +370,7 @@ class FileLockHandler {
 
 		$currentUserId = $this->getCurrentUserId();
 		if ($lockInfo['lockedBy'] !== $currentUserId) {
-			throw new Exception('File is locked by ' . $lockInfo['lockedBy']);
+			throw new FileActionRefusedException(message: 'File is locked by ' . $lockInfo['lockedBy'], httpStatus: FileActionRefusedException::LOCKED);
 		}
 
 	}//end assertCanModify()

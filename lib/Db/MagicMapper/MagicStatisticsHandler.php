@@ -1003,7 +1003,7 @@ class MagicStatisticsHandler {
 	 */
 	private function propertyColumnMap(Schema $schema): array {
 		$map = ['columns' => [], 'types' => [], 'formats' => []];
-		foreach ($schema->getProperties() ?? [] as $propertyName => $propertyDef) {
+		foreach ($schema->getProperties() as $propertyName => $propertyDef) {
 			$map['columns'][$this->sanitizeColumnName(name: $propertyName)] = $propertyName;
 			$map['types'][$propertyName] = $propertyDef['type'] ?? 'string';
 			if (isset($propertyDef['format']) === true) {

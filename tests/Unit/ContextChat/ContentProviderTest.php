@@ -27,7 +27,7 @@ use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Mcp\Listener\ContextChatSubmissionListener;
-use OCA\OpenRegister\Service\DeepLinkRegistryService;
+use OCA\OpenRegister\Kernel\Contracts\Core\AppDeepLinksInterface;
 use OCP\IURLGenerator;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -55,7 +55,7 @@ class ContentProviderTest extends TestCase {
 
 	private MagicMapper $magicMapper;
 
-	private DeepLinkRegistryService $deepLinkRegistry;
+	private AppDeepLinksInterface $deepLinkRegistry;
 
 	private IURLGenerator $urlGenerator;
 
@@ -68,7 +68,7 @@ class ContentProviderTest extends TestCase {
 		$this->schemaMapper = $this->createMock(SchemaMapper::class);
 		$this->registerMapper = $this->createMock(RegisterMapper::class);
 		$this->magicMapper = $this->createMock(MagicMapper::class);
-		$this->deepLinkRegistry = $this->createMock(DeepLinkRegistryService::class);
+		$this->deepLinkRegistry = $this->createMock(AppDeepLinksInterface::class);
 		$this->urlGenerator = $this->createMock(IURLGenerator::class);
 
 		$this->provider = new ContentProvider(
