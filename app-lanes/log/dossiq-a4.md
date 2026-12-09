@@ -57,3 +57,4 @@
 - 2026-12-09T00:42:09Z PR dossiq#9246 (repeat-act guards: archive twice, milestone mark twice, completed term acts). MERGE PLEASE queued. Lease dq-repeat-guards-2 RELEASED. [skip ci]
 - 2026-12-09T00:42:35Z START dq-a4-own-reds: development reds that this lane's merged PRs caused (archive dialogLinks spec after #9197, tab strip specs after #9198, catch allowlist for CaseTypeListColumns/CaseDeclaredFields) branch app-lane/dossiq-a4/dq-a4-own-reds [skip ci]
 - 2026-12-09T00:48:27Z PR dossiq#9247 (development reds from this lane's PRs: Calls tab specs, decision link spec, catch allowlist, simple menu note). MERGE PLEASE queued. NOTE for #9172's owner (@item payload). Lease dq-a4-own-reds RELEASED. [skip ci]
+- 2026-12-09T00:48:58Z START dq-term-create-access (cov-newman-4 23:10Z NOTE (2): POST /api/deadlines/instances on a case the caller may not handle answers 403, not 400) branch app-lane/dossiq-a4/dq-term-create-access [skip ci]
