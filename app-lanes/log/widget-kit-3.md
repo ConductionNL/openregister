@@ -97,3 +97,4 @@
 - 2026-12-09T05:13:03Z coordinator merged hydra#834 (kit 2.1 4.1 4.3 5.2 ticked). Open in shared-page-editor-kit: 5.1 only
 - 2026-12-09T05:13:15Z nextcloud-vue#3397 MERGED by coordinator (CnSaveBlockDialog slug field + save icon). Next: after the next -dev publish, bump buildiq and compare BqSaveBlock/BqAddWidget live
 - 2026-12-09T05:12:41Z nextcloud-vue#3406 MERGED by coordinator (CnPageLeaveDialog cancel mode). launchpad#3945 now waits only on the next -dev publish (>dev.90) + bump
+- 2026-12-09T05:14:27Z nextcloud-vue#3408 MERGED by coordinator (countdown gallery sample, baseline 16)
