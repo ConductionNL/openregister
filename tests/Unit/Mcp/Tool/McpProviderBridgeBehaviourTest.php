@@ -181,7 +181,11 @@ class McpProviderBridgeBehaviourTest extends TestCase {
 
 		$result = $this->bridge->executeFunction('decidesk_list', []);
 
-		$this->assertSame(['isError' => true, 'error' => 'internal_error', 'message' => 'boom'], $result);
+		// #14263: the MCP CallToolResult shape, with the code and message kept beside it.
+		$this->assertSame(
+			['content' => [['type' => 'text', 'text' => 'boom']], 'isError' => true, 'error' => 'internal_error', 'message' => 'boom'],
+			$result
+		);
 	}//end testExecuteProviderFailureBecomesInternalError()
 
 	/**
@@ -236,7 +240,7 @@ class McpProviderBridgeBehaviourTest extends TestCase {
 		$this->provider->method('invokeTool')->willReturn(['bad' => "\xB1\x31"]);
 
 		$this->assertSame(
-			'{"isError":true,"error":"encode_failed","message":"Tool result could not be encoded."}',
+			'{"content":[{"type":"text","text":"Tool result could not be encoded."}],"isError":true,"error":"encode_failed","message":"Tool result could not be encoded."}',
 			$this->bridge->decidesk_list()
 		);
 	}//end testMagicCallUnencodableResultYieldsEncodeFailed()

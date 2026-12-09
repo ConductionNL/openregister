@@ -257,6 +257,13 @@ secret SHALL only migrate in a user-session context (its vault row is keyed by t
 session user); a sessionless read of an un-migrated personal secret SHALL fail
 closed. An organisation secret's vault row sits under the reserved system identity,
 so a sessionless read SHALL migrate it like a session read (openregister#4010).
+A background sweep SHALL also move the vault backlog without waiting for a read
+(openregister#4010): it reads each vault row under its stored owner and moves it
+only when the credential object agrees (a personal row under the credential's
+owner, an organisation row under the system identity). It SHALL never overwrite a
+secret Doriath already holds; such a vault row is residue and is cleared. Any other
+doubt (no credential, owners differ, an unreadable Doriath row, a failed write)
+SHALL keep the vault row.
 
 #### Scenario: Read migrates a legacy vault secret
 
@@ -274,6 +281,22 @@ so a sessionless read SHALL migrate it like a session read (openregister#4010).
 
 - **WHEN** a background (no-session) broker call reaches an organisation credential whose secret still lives only in the Nextcloud vault under the system identity
 - **THEN** the secret is stored into Doriath, deleted from the vault, and returned to the caller
+
+#### Scenario: The background sweep moves a never-opened personal secret
+
+- **WHEN** the Doriath leaf is active and the vault holds a personal credential's secret under the user who owns that credential
+- **THEN** the vault backlog sweep stores the secret into Doriath and deletes the vault row, with no user session
+- **AND** a later sessionless broker call for that credential reads it from Doriath
+
+#### Scenario: The background sweep leaves a doubtful vault row alone
+
+- **WHEN** a vault row sits under a user who does not own the credential, or its credential no longer exists, or Doriath holds a row for it that does not decrypt
+- **THEN** the sweep neither writes to Doriath nor deletes the vault row
+
+#### Scenario: The background sweep never overwrites Doriath
+
+- **WHEN** Doriath already holds a readable secret for a credential that still has a vault row
+- **THEN** the sweep deletes the vault row and leaves the Doriath secret unchanged
 
 ### Requirement: OpenRegister self-registration as a Doriath application
 

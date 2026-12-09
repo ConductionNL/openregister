@@ -2267,3 +2267,28 @@ native match rules, and the import warns on `x-property-rbac`.
 - **WHEN** a schema without `x-property-rbac` is imported
 - **THEN** no `property-rbac` warning is added
 - @e2e exclude {asserted in tests/Unit/Service/Configuration/UnenforcedRbacDeclarationsTest.php}
+
+### Requirement: A migration record is matched on its provenance
+
+The import preview SHALL accept a JSON source of integriq `MigrationRecord`s (`kind`, `data`, `provenance` `{provider, sourceIdentifier, readAt}`, `match` `{matchable}`) (openregister#4167). Each record SHALL be read as its `data`; its provenance SHALL travel with the row but SHALL NOT reach the schema. Under the reserved match key `@provenance` the engine SHALL match a record on its provenance through a ledger of which object each record became per destination register and schema, so a target schema needs no extra properties. A committed record SHALL be written to that ledger; the first write wins. A record whose kind has no stable key (`matchable: false`) SHALL match nothing under any match key and is only ever created. A row without provenance under `@provenance` SHALL be refused, never created.
+
+#### Scenario: A first run creates and remembers
+- **WHEN** a preview of MigrationRecords runs with match key `@provenance` and the ledger knows none of them
+- **THEN** every record is decided as a create of its `data`
+- **AND** on commit each written record is stored in the ledger with the object it became
+- @e2e exclude {asserted in tests/Unit/Service/Import/ImportPreviewProvenanceTest.php}
+
+#### Scenario: A second run updates the same objects
+- **WHEN** the same records are previewed again with match key `@provenance`
+- **THEN** each record is decided as an update of the object the ledger names
+- @e2e exclude {asserted in tests/Unit/Service/Import/ImportPreviewProvenanceTest.php}
+
+#### Scenario: A record without a stable key
+- **WHEN** a record carries `match.matchable: false`
+- **THEN** it is decided as a create and is not written to the ledger
+- @e2e exclude {asserted in tests/Unit/Service/Import/ImportPreviewProvenanceTest.php}
+
+#### Scenario: A plain row under the provenance key
+- **WHEN** a row without provenance is previewed with match key `@provenance`
+- **THEN** the row is refused with a reason naming `@provenance`
+- @e2e exclude {asserted in tests/Unit/Service/Import/ImportPreviewProvenanceTest.php}

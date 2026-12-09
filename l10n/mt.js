@@ -82,6 +82,7 @@ OC.L10N.register(
     "A change waits for approval" : "Bidla qed tistenna l-approvazzjoni",
     "A changed retention policy only applies to objects that are created, updated or opened after the change. Existing objects keep their previous retention schedule until they are modified." : "Politika taż-żamma mibdula tapplika biss għal oġġetti li jinħolqu, jiġu aġġornati jew jinfetħu wara l-bidla. L-oġġetti eżistenti jżommu l-iskeda taż-żamma preċedenti tagħhom sakemm jiġu modifikati.",
     "A column to join has no name." : "Kolonna li trid tingħaqad m'għandhiex isem.",
+    "A comment is required to reject or return the task." : "Biex tirrifjuta jew tirritorna l-kompitu, hemm bżonn ta' kumment.",
     "A compact, source-defined code identifying this concept within its scheme (e.g. a TOOI \"c_...\" identifier), distinct from the durable uri. Used by the resolution API's (scheme, notation) lookup." : "Kodiċi kompatt, definit mis-sors, li jidentifika dan il-kunċett fi ħdan l-iskema tiegħu (eż. identifikatur TOOI \"c_...\"), distint mill-uri dejjiema. Użat mit-tfittxija (skema, notazzjoni) tal-API tar-riżoluzzjoni.",
     "A date every year" : "Data kull sena",
     "A deactivation request is pending." : "Talba għad-diżattivazzjoni qiegħda pendenti.",

@@ -4830,6 +4830,10 @@ deptrac:
         - type: directory
           value: 'lib/Service/Import/SchemaMappingCheck[.]php$'
         - type: directory
+          value: 'lib/Service/Import/ImportProvenanceLedger[.]php$'
+        - type: directory
+          value: 'lib/Service/Import/Provenance[.]php$'
+        - type: directory
           value: 'lib/Service/Import/SourceRowReader[.]php$'
         - type: directory
           value: 'lib/Service/Import/SourceRowReaderInterface[.]php$'
@@ -5412,7 +5416,7 @@ deptrac:
         - type: directory
           value: 'lib/AppHost/Store/Source/[^/]*$'
         - type: directory
-          value: 'lib/BackgroundJob/(BackfillEmailLinkMessageIdJob|BagRefreshJob|CalendarLinkBackfillRun|ConnectionSeamReportJob|ContextChatSubmissionJob|HandoffQueueDrainJob|IntegrationsJobHandlesInterface|OAuth2TokenRefreshJob|RequestAlertJob|SyncDataJob|WebhookDeliveryJob|WebhookRetryJob)[.]php$'
+          value: 'lib/BackgroundJob/(BackfillEmailLinkMessageIdJob|BagRefreshJob|CalendarLinkBackfillRun|ConnectionSeamReportJob|ContextChatSubmissionJob|HandoffQueueDrainJob|IntegrationsJobHandlesInterface|OAuth2TokenRefreshJob|RequestAlertJob|SyncDataJob|VaultBacklogMigrationJob|WebhookDeliveryJob|WebhookRetryJob)[.]php$'
         - type: directory
           value: 'lib/BackgroundJob/Support/OAuth2TokenRefreshServices[.]php$'
         - type: directory

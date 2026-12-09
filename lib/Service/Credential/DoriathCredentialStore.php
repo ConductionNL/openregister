@@ -273,6 +273,47 @@ class DoriathCredentialStore implements CredentialStore, CredentialFieldReader, 
 	}//end getFields()
 
 	/**
+	 * Whether Doriath already holds a readable secret for a credential, without migrating.
+	 *
+	 * The vault backlog sweep (#4010) asks this before it moves a vault row, so it
+	 * never overwrites a secret Doriath already holds. A row that exists but does
+	 * not decrypt, and a lookup that throws, answer null: the caller leaves the
+	 * vault row where it is.
+	 *
+	 * @param string $uuid The owning `credential` object's UUID.
+	 *
+	 * @return bool|null True when a decryptable row exists, false when there is none, null when unknown.
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md#requirement-lazy-migration-of-vault-secrets-to-doriath
+	 */
+	public function holds(string $uuid): ?bool {
+		$applicationId = $this->applicationId();
+		if ($applicationId === '') {
+			return null;
+		}
+
+		try {
+			$row = $this->lookupRow(uuid: $uuid, applicationId: $applicationId);
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				'[DoriathCredentialStore] secret lookup failed',
+				['credential' => $uuid, 'error' => $e->getMessage()]
+			);
+			return null;
+		}
+
+		if ($row === null) {
+			return false;
+		}
+
+		if ($this->decryptRow(row: $row, uuid: $uuid) === null) {
+			return null;
+		}
+
+		return true;
+	}//end holds()
+
+	/**
 	 * Read the named fields of one Doriath row; null when any encrypted part fails to decrypt.
 	 *
 	 * @param object $row  The Doriath secret entity (`getKey()`, `getLogin()`, `getUrl()`, `getAdditionalFields()`).

@@ -82,6 +82,7 @@ OC.L10N.register(
     "A change waits for approval" : "Ina midada spetga sin l'approvaziun",
     "A changed retention policy only applies to objects that are created, updated or opened after the change. Existing objects keep their previous retention schedule until they are modified." : "Ina directiva da conservaziun midada vala mo per objects che vegnan creads, actualisads u averts suenter la midada. Objects existents mantegnan lur plan da conservaziun precedent, fin ch'els vegnan modifitgads.",
     "A column to join has no name." : "Ina colonna da cumbinar n'ha nagin num.",
+    "A comment is required to reject or return the task." : "In commentari è necessari per refusar u returnar l'incumbensa.",
     "A compact, source-defined code identifying this concept within its scheme (e.g. a TOOI \"c_...\" identifier), distinct from the durable uri. Used by the resolution API's (scheme, notation) lookup." : "In code cumpact, definì da la funtauna, che identifitgescha quest term aint en ses schema (p. ex. in identificatur TOOI «c_...»), different da l'uri durabel. Duvrà da la tschertga (schema, notaziun) da l'API da dissoluziun.",
     "A date every year" : "Ina data mintga onn",
     "A deactivation request is pending." : "Ina dumonda da deactivaziun è pendenta.",

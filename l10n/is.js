@@ -82,6 +82,7 @@ OC.L10N.register(
     "A change waits for approval" : "Breyting bíður samþykkis",
     "A changed retention policy only applies to objects that are created, updated or opened after the change. Existing objects keep their previous retention schedule until they are modified." : "Breytt varðveislustefna gildir aðeins um hluti sem eru búnir til, uppfærðir eða opnaðir eftir breytinguna. Fyrirliggjandi hlutir halda fyrri varðveisluáætlun þar til þeim er breytt.",
     "A column to join has no name." : "Dálkur sem á að sameina hefur ekkert nafn.",
+    "A comment is required to reject or return the task." : "Athugasemd er nauðsynleg til að hafna verkefninu eða skila því.",
     "A compact, source-defined code identifying this concept within its scheme (e.g. a TOOI \"c_...\" identifier), distinct from the durable uri. Used by the resolution API's (scheme, notation) lookup." : "Stuttur kóði, skilgreindur af heimildinni, sem auðkennir þetta hugtak innan skemans (t.d. TOOI-auðkenni eins og „c_...“), aðgreindur frá varanlega uri. Notaður í uppflettingu (skema, ritháttur) í úrlausnar-API.",
     "A date every year" : "Dagsetning á hverju ári",
     "A deactivation request is pending." : "Beiðni um óvirkjun er í bið.",

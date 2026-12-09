@@ -82,6 +82,7 @@ OC.L10N.register(
     "A change waits for approval" : "A change waits for approval",
     "A changed retention policy only applies to objects that are created, updated or opened after the change. Existing objects keep their previous retention schedule until they are modified." : "A changed retention policy only applies to objects that are created, updated or opened after the change. Existing objects keep their previous retention schedule until they are modified.",
     "A column to join has no name." : "A column to join has no name.",
+    "A comment is required to reject or return the task." : "A comment is required to reject or return the task.",
     "A compact, source-defined code identifying this concept within its scheme (e.g. a TOOI \"c_...\" identifier), distinct from the durable uri. Used by the resolution API's (scheme, notation) lookup." : "A compact, source-defined code identifying this concept within its scheme (e.g. a TOOI \"c_...\" identifier), distinct from the durable uri. Used by the resolution API's (scheme, notation) lookup.",
     "A date every year" : "A date every year",
     "A deactivation request is pending." : "A deactivation request is pending.",
