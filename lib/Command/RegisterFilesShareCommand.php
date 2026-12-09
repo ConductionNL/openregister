@@ -19,7 +19,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Command;
 
-use OCA\OpenRegister\Db\RegisterMapper;
+use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Service\File\RegisterFilesShare;
 use OCA\OpenRegister\Service\File\RegisterFilesSharePolicy;
 use Symfony\Component\Console\Command\Command;
@@ -43,11 +43,11 @@ class RegisterFilesShareCommand extends Command {
 	/**
 	 * Constructor.
 	 *
-	 * @param RegisterMapper     $registers The register mapper.
-	 * @param RegisterFilesShare $share     Reconciles the share.
+	 * @param RegisterMapperInterface $registers The register mapper.
+	 * @param RegisterFilesShare      $share     Reconciles the share.
 	 */
 	public function __construct(
-		private readonly RegisterMapper $registers,
+		private readonly RegisterMapperInterface $registers,
 		private readonly RegisterFilesShare $share,
 	) {
 		parent::__construct();

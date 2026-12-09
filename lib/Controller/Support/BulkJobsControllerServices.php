@@ -32,13 +32,13 @@ final class BulkJobsControllerServices {
 	 * Bundle the services.
 	 *
 	 * @param BulkJobsDomain   $domain   The domain bundle.
-	 * @param AuditTrailPlatform $platform The platform bundle.
+	 * @param SessionPrincipal $platform The session and the group manager.
 	 *
 	 * @spec openspec/specs/bulk-action-jobs/spec.md
 	 */
 	public function __construct(
 		public readonly BulkJobsDomain $domain,
-		public readonly AuditTrailPlatform $platform,
+		public readonly SessionPrincipal $platform,
 	) {
 	}//end __construct()
 }//end class
