@@ -27,9 +27,11 @@ them:
 ## What Changes
 
 - One comparison for both paths, typed by the filtered property's declared
-  JSON Schema type: a `string` (or undeclared) field reads a missing or null
-  value as `''` and a scalar as its text; an `integer`/`number` field compares
-  numbers; a `boolean` field compares booleans.
+  JSON Schema type, else the filter value's own type: a `string` field reads
+  a missing or null value as `''` and a scalar as its text; an
+  `integer`/`number` field compares numbers; a `boolean` field compares
+  booleans. On the scheduled side this changes two decidiq clauses that
+  compare to `null` (they also match `""`); see tasks 2.2.
 - The `created` path accepts the scheduled map shape and combinators, so the
   learniq rules fire as their authors meant. The learniq owner is told before
   that lands, because those two rules start to send.
