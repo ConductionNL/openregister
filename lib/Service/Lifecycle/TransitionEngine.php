@@ -554,7 +554,7 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 
 		return $this->stringTypes->restoreStringTypedValues(
 			data: $objectData,
-			properties: array_diff_key(($schema->getProperties() ?? []), $touched)
+			properties: array_diff_key($schema->getProperties(), $touched)
 		);
 	}//end withStringTypesRestored()
 
@@ -598,7 +598,7 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 		$targetState = (string)($spec['to'] ?? '');
 		$from = (array)($spec['from'] ?? []);
 
-		$objectData = $object->getObject() ?? [];
+		$objectData = $object->getObject();
 		$currentValue = (string)($objectData[$field] ?? '');
 
 		if (in_array($currentValue, $from, true) === false) {
@@ -771,7 +771,7 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 		$request = $run->request;
 		$actingUser = $this->userSession->getUser();
 		$objectId = (string)$request->object->getUuid();
-		$before = ($request->object->getObject() ?? []);
+		$before = $request->object->getObject();
 		$from = $run->currentState();
 
 		try {
@@ -958,7 +958,7 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 			}
 		}
 
-		$data = $object->getObject() ?? [];
+		$data = $object->getObject();
 		$currentValue = (string)($data[$field] ?? '');
 
 		// An edge's label may be a per-language map: publish the reader's text.
@@ -1066,7 +1066,7 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 
 		try {
 			$entries = $provider->availableActions(
-				object: ($object->getObject() ?? []),
+				object: $object->getObject(),
 				userId: $userId
 			);
 		} catch (Throwable $e) {
@@ -1242,7 +1242,7 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 	 */
 	private function graphCandidates(ObjectEntity $object, array $graph, string $field): array {
 		$parentFromKey = (string)($graph['parentFrom'] ?? '');
-		$data = $object->getObject() ?? [];
+		$data = $object->getObject();
 		$parentValue = (string)($data[$parentFromKey] ?? '');
 
 		// No parent reference → nothing to scope the graph to.
@@ -1358,7 +1358,7 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	private function graphMoveCandidate(array $graph, ObjectEntity $sibling, string $field): array {
-		$siblingData = $sibling->getObject() ?? [];
+		$siblingData = $sibling->getObject();
 		$targetFinal = (bool)($siblingData[(string)($graph['finalField'] ?? '')] ?? false);
 		$form = $this->graphMoves->moveForm(graph: $graph, targetFinal: $targetFinal);
 
@@ -1521,8 +1521,8 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 		usort(
 			$entities,
 			function (ObjectEntity $a, ObjectEntity $b) use ($orderField): int {
-				$aOrder = (float)(($a->getObject() ?? [])[$orderField] ?? 0);
-				$bOrder = (float)(($b->getObject() ?? [])[$orderField] ?? 0);
+				$aOrder = (float)($a->getObject()[$orderField] ?? 0);
+				$bOrder = (float)($b->getObject()[$orderField] ?? 0);
 				if ($aOrder === $bOrder) {
 					return strcmp((string)$a->getUuid(), (string)$b->getUuid());
 				}
@@ -1549,7 +1549,7 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 	 */
 	private function buildGraphAction(ObjectEntity $sibling): array {
 		$uuid = (string)$sibling->getUuid();
-		$data = $sibling->getObject() ?? [];
+		$data = $sibling->getObject();
 		$name = $sibling->getName();
 		if ($name === null || trim((string)$name) === '') {
 			$name = (string)($data['name'] ?? ($data['title'] ?? $uuid));
@@ -2027,7 +2027,7 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 		// The form's values and the move are written in ONE save; the
 		// move's own write comes last so it always wins.
 		$accepted = $this->graphMoves->acceptedValues(form: $match['form'], data: $request->data, action: $request->action);
-		$objectData = $request->object->getObject() ?? [];
+		$objectData = $request->object->getObject();
 		$from = (string)($objectData[$field] ?? '');
 		$objectData = array_merge($objectData, $accepted, $match['write']);
 		$targetState = (string)($objectData[$field] ?? '');

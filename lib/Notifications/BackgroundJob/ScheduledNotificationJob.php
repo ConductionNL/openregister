@@ -459,7 +459,7 @@ final class ScheduledNotificationJob extends TimedJob {
 			return;
 		}
 
-		$objectData = (array)($object->getObject() ?? []);
+		$objectData = (array)($object->getObject());
 		$target     = new ScheduledFilterTarget(objectData: $objectData, now: $fire->nowDt);
 		if ($this->sources->filterEvaluator->matchesTarget(filter: $fire->filter, target: $target) === true) {
 			$fire->matched++;
@@ -476,7 +476,7 @@ final class ScheduledNotificationJob extends TimedJob {
 	 * @return void
 	 */
 	private function fireOnMatch(ScheduledFire $fire, ObjectEntity $object): void {
-		$objectData = (array)($object->getObject() ?? []);
+		$objectData = (array)($object->getObject());
 		$fire->objectUuid = (string)$object->getUuid();
 		if ($fire->objectUuid === '') {
 			return;

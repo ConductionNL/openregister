@@ -731,7 +731,7 @@ class HandoffService implements HandoffServiceInterface {
 		}
 
 		return HandoffContractBindingValidator::isCompleteBinding(
-			kind: new HandoffKindBinding(kindUri: $kindUri, fieldMap: ($binding[$kindUri] ?? null), properties: ($schema->getProperties() ?? []))
+			kind: new HandoffKindBinding(kindUri: $kindUri, fieldMap: ($binding[$kindUri] ?? null), properties: $schema->getProperties())
 		);
 	}//end hasCompleteBinding()
 

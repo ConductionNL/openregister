@@ -467,7 +467,7 @@ class CalculationOnSaveListener implements IEventListener {
 		$config = ($schema->getConfiguration() ?? []);
 		$merged = ProcessDeclarationValidators::propertyCalculations()->merge(
 			annotation: $this->arrayOrEmpty(value: ($config['x-openregister-calculations'] ?? [])),
-			properties: $this->arrayOrEmpty(value: ($schema->getProperties() ?? []))
+			properties: $this->arrayOrEmpty(value: $schema->getProperties())
 		);
 		if ($merged === []) {
 			return null;

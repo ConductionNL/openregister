@@ -147,7 +147,7 @@ class MoveObject implements MoveObjectInterface {
 	 * @spec openspec/specs/objects-crud/spec.md#requirement-an-object-can-move-between-registers-and-schemas-without-changing-identity
 	 */
 	public function fits(ObjectEntity $object, Schema $target): array {
-		$data = ($object->getObject() ?? []);
+		$data = $object->getObject();
 
 		try {
 			$result = $this->validator->validateObject(

@@ -388,8 +388,8 @@ class SchemaTool extends AbstractTool {
 			existing: $schema,
 			incoming: new IncomingDefinition(
 				definition: [
-					'properties' => ($properties ?? $schema->getProperties() ?? []),
-					'required' => ($required ?? $schema->getRequired() ?? []),
+					'properties' => ($properties ?? $schema->getProperties()),
+					'required' => ($required ?? $schema->getRequired()),
 				]
 			)
 		);
