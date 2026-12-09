@@ -54,3 +54,4 @@
 - 2026-12-09T00:19:40Z START dossiq-a4 (session session-20261209T001934-52f27b8e). START dq-ncvue-bump-9227: dossiq bump to nextcloud-vue 2.312.0-dev.86 (carries #3376 #3377 #3378 #3390 #3391), then re-post #9227 (Save draft). branch app-lane/dossiq-a4/dq-ncvue-bump [skip ci]
 - 2026-12-09T00:31:53Z PR dossiq#9244 (bump nc-vue dev.86 + re-vendored manifest schema). #9227 HOLD lifted: bump merged into its branch @3f03f5a1, re-posted. MERGE PLEASE both (#9244 first). Lease dq-ncvue-bump-9227 RELEASED. [skip ci]
 - 2026-12-09T00:32:08Z START dq-repeat-guards-2 (cov-newman-4 NOTEs: archive twice 409, milestone mark twice, completed term acts 409) branch app-lane/dossiq-a4/dq-repeat-guards-2 [skip ci]
+- 2026-12-09T00:42:09Z PR dossiq#9246 (repeat-act guards: archive twice, milestone mark twice, completed term acts). MERGE PLEASE queued. Lease dq-repeat-guards-2 RELEASED. [skip ci]
