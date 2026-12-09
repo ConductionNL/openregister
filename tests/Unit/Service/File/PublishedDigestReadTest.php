@@ -53,6 +53,8 @@ use RuntimeException;
 #[UsesClass(PublishedDigestService::class)]
 #[UsesClass(FileDigest::class)]
 #[UsesClass(\OCA\OpenRegister\Service\File\PublishedDigestTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\ObjectAuditSeal::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 class PublishedDigestReadTest extends TestCase {
 
 	private const BYTES = 'the published decision';

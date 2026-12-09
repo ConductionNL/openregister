@@ -29,6 +29,17 @@ namespace OCA\OpenRegister\Search\Service\Vectorization;
  */
 final class HybridSearchRequest {
 	/**
+	 * How many candidates each half of a hybrid search fetches per wanted result.
+	 *
+	 * The vector half is fetched at limit times this factor; callers fetch the
+	 * keyword half they hand in with the same factor, so neither half dominates
+	 * the fused ranking just by contributing more candidates (openregister#14264).
+	 *
+	 * @var integer
+	 */
+	public const CANDIDATE_FACTOR = 2;
+
+	/**
 	 * Describe a hybrid search.
 	 *
 	 * @param string               $query          The query text; its embedding comes from the configured provider.

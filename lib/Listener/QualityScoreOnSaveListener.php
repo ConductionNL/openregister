@@ -132,7 +132,7 @@ class QualityScoreOnSaveListener implements IEventListener {
 	 */
 	private function score(ObjectEntity $object, array $rules): ?float {
 		try {
-			return $this->scorer->score(object: ($object->getObject() ?? []), rules: $rules, now: new DateTimeImmutable());
+			return $this->scorer->score(object: $object->getObject(), rules: $rules, now: new DateTimeImmutable());
 		} catch (Throwable $e) {
 			$this->lookup->logger->warning(
 				sprintf('Quality scoring failed on %s: %s', (string)$object->getUuid(), $e->getMessage())
@@ -202,7 +202,7 @@ class QualityScoreOnSaveListener implements IEventListener {
 	 * @spec openspec/changes/mdm-foundation/tasks.md#task-2
 	 */
 	private function bodyFields(Schema $schema, array $candidates): array {
-		$properties = ($schema->getProperties() ?? []);
+		$properties = $schema->getProperties();
 		$fields = [];
 		foreach ($candidates as $pair) {
 			if ($pair[0] !== '' && array_key_exists($pair[0], $properties) === true) {
@@ -241,7 +241,7 @@ class QualityScoreOnSaveListener implements IEventListener {
 	 * @spec openspec/changes/mdm-foundation/tasks.md#task-2
 	 */
 	private function writeBodyFields(ObjectEntity $object, array $fields): void {
-		$data = ($object->getObject() ?? []);
+		$data = $object->getObject();
 		$changed = false;
 		foreach ($fields as [$field, $value]) {
 			if (($data[$field] ?? null) !== $value) {

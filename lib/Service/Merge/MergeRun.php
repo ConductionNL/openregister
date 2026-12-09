@@ -103,8 +103,8 @@ final class MergeRun {
 		public readonly MergeInstruction $instruction,
 		public readonly MergePair $pair,
 	) {
-		$this->fromData = ($pair->fromObject->getObject() ?? []);
-		$this->intoData = ($pair->intoObject->getObject() ?? []);
+		$this->fromData = $pair->fromObject->getObject();
+		$this->intoData = $pair->intoObject->getObject();
 	}//end __construct()
 
 	/**

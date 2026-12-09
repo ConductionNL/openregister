@@ -44,6 +44,7 @@ final class HandoffRequest {
 	 * @param string           $handoffId     The declared handoff entry id.
 	 * @param bool             $deferred      True when draining a parked queue entry.
 	 * @param string           $correlationId The correlation id of this execution.
+	 * @param string|null      $appId         The declaring app of an unattended run, null when a user acts.
 	 *
 	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 */
@@ -52,6 +53,7 @@ final class HandoffRequest {
 		public readonly string $handoffId,
 		public readonly bool $deferred,
 		public readonly string $correlationId,
+		public readonly ?string $appId=null,
 	) {
 	}//end __construct()
 }//end class

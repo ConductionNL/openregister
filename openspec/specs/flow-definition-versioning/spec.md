@@ -315,7 +315,7 @@ database.
 - **THEN** the canvas MUST NOT accept node or edge edits
 - **AND** a "create draft version" action MUST be offered
 - **AND** the version number and lifecycle status MUST be visible
-- @e2e covered by the flow editor lifecycle e2e spec
+- @e2e tests/e2e/ci/flow-version-lifecycle.spec.ts
 
 #### Scenario: A run shows its pinned version
 
@@ -324,7 +324,7 @@ database.
 - **THEN** version 2 MUST be shown as the run's definition
 - **AND** the run MUST be marked as running a version that is no longer the
   published one
-- @e2e covered by the flow run detail e2e spec
+- @e2e tests/e2e/ci/flow-version-lifecycle.spec.ts
 
 ### Requirement: A run can be migrated to another version, explicitly and validated
 
@@ -389,14 +389,17 @@ SHALL NOT abort the import, and the previous version SHALL keep serving.
 - **THEN** version 2 is published with the new graph
 - **AND** version 1 is deprecated
 - **AND** `enabled` and `owner` are unchanged
+- @e2e exclude {app upgrade re-import, a repair step with no user action; PHPUnit FlowShippedUpdatePublishTest::testAChangedShippedGraphIsPublishedAsTheNextVersion, SchemaFlowImportListenerTest::testAReimportAsksForTheShippedUpdateToBePublished and ::testAReimportDoesNotResurrectEnabledOrOwner}
 
 #### Scenario: An administrator published their own version
 
 - **GIVEN** a shipped flow whose published version names the person who published it
 - **WHEN** the app is upgraded with a changed declaration
 - **THEN** no version is published and the person's version keeps serving
+- @e2e exclude {app upgrade re-import with no user action; PHPUnit FlowShippedUpdatePublishTest::testAVersionAPersonPublishedIsLeftAlone and ::testAnOpenDraftIsLeftAlone}
 
 #### Scenario: Nothing changed
 
 - **WHEN** the app is re-imported with the same declaration
 - **THEN** no version is published
+- @e2e exclude {app re-import with no user action; PHPUnit FlowShippedUpdatePublishTest::testAnUnchangedGraphPublishesNothing and SchemaFlowImportListenerTest::testAnUnchangedGraphReimports}

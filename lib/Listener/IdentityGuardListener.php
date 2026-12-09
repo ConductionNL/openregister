@@ -125,8 +125,8 @@ class IdentityGuardListener implements IEventListener {
 			return null;
 		}
 
-		$before = ($old->getObject() ?? []);
-		$after = ($new->getObject() ?? []);
+		$before = $old->getObject();
+		$after = $new->getObject();
 		foreach ($identity['properties'] as $property) {
 			if ($this->changes(stored: ($before[$property] ?? null), written: ($after[$property] ?? null)) === true) {
 				return ['property' => $property, 'constraint' => $identity['name']];

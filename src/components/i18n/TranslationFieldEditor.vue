@@ -68,6 +68,7 @@ import { isRtlLanguage } from '../../store/modules/translations.js'
 export default {
 	name: 'TranslationFieldEditor',
 	components: { TranslationStatusChip },
+
 	props: {
 		/**
 		 * The current property value, shape `{lang: value, ...}`.
@@ -121,6 +122,12 @@ export default {
 			default: false,
 		},
 	},
+
+	// Declared so a parent's @input listens to this component only. Undeclared,
+	// Vue 3 lets the listener fall through to the root element, where every
+	// row's native input event reaches it and replaces the whole value with an
+	// Event: typing one letter emptied every language of the field.
+	emits: ['input'],
 
 	computed: {
 		/**

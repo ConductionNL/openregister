@@ -34,6 +34,7 @@ use OCA\OpenRegister\Service\IdentifierMatch\IdentifierMatchService;
 use OCA\OpenRegister\Service\IdentifierMatch\IdentifierQuery;
 use OCA\OpenRegister\Service\Rbac\ExplicitRevealInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -46,6 +47,8 @@ use RuntimeException;
  */
 #[CoversClass(IdentifierMatchService::class)]
 #[CoversClass(IdentifierQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 class IdentifierMatchServiceTest extends TestCase {
 
 	private const REQUESTER = 'https://openregister.app/ns#Requester';

@@ -176,6 +176,13 @@ When an object is deleted (soft or hard), the audit trail entry MUST capture the
   - `expires`: 30 days from creation (default)
 - **AND** the full object state MUST be recoverable from the audit trail entry's reference to the old object
 
+#### Scenario: The delete entry keeps the values after the row is purged (#4299)
+- **GIVEN** object `melding-1` with title `Overlast` and status `afgehandeld`, and a bound folder `4711`
+- **WHEN** the object is soft-deleted, as a plain delete, a referential-integrity root delete or a cascade delete
+- **THEN** the entry's `changed` MUST hold every property value the object held as `{"old": <value>, "new": null}` (`title`, `status`, ...), within the same payload cap as an update
+- **AND** for a soft delete of an object with a bound folder, `changed.keptFolder` MUST name the folder id: the folder stays so a restore brings the files back
+- **AND** a destruction whose scope declares `auditContent` MUST tombstone this entry like any other content-bearing row
+
 #### Scenario: Audit trail entry includes cascade context metadata
 - **GIVEN** object `order-1` is deleted as part of a CASCADE operation triggered by deletion of `person-1`
 - **WHEN** `DeleteObject::delete()` is called with `cascadeContext` metadata

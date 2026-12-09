@@ -5,7 +5,8 @@
  *
  * Finds the review policy that governs an entity relation: its schema's
  * `x-openregister-review`, reached through the relation's own object or the
- * object a file belongs to, else the instance default for files.
+ * object a file belongs to, else the instance default. A file with no owning
+ * object, or one whose owner is unknown, gets the closed policy (#4692).
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -103,9 +104,9 @@ class ReviewPolicyResolver implements ReviewPolicySettingsInterface {
 		$schema = (string)($subject['schema'] ?? '');
 
 		if ($lookupFailed === true) {
-			// Fail closed: the file's object could not be found, so the schema
-			// that may hide or restrict the decision is unknown. Never fall
-			// to the instance default, which is open when unset.
+			// Closed: the file belongs to no object, or its object could not be
+			// found, so no schema governs it. Never fall to the instance
+			// default, which is open when unset (Ruben, 8 Dec 2026, #4692).
 			return ['policy' => $this->closedPolicy(), 'subject' => $subject];
 		}
 
@@ -153,9 +154,9 @@ class ReviewPolicyResolver implements ReviewPolicySettingsInterface {
 	 *
 	 * @return array<string, mixed> subjectType, subjectId, fileId, objectId,
 	 *                              register, schema and objectUuid; `lookupFailed`
-	 *                              (true) when the file-to-object lookup threw or
-	 *                              the file itself could not be found. A file that
-	 *                              exists and belongs to no object is not a failure.
+	 *                              (true) when the file-to-object lookup threw, the
+	 *                              file itself could not be found, or the file
+	 *                              belongs to no object (#4692).
 	 */
 	private function subjectOf(EntityRelation $relation): array {
 		$subject = $this->relationSubject(relation: $relation);
@@ -194,7 +195,7 @@ class ReviewPolicyResolver implements ReviewPolicySettingsInterface {
 	 * @param int                  $fileId  The file the relation is on.
 	 *
 	 * @return array<string, mixed> The subject; `lookupFailed` (true) when the file
-	 *                              could not be found or its owner lookup threw.
+	 *                              could not be found, its owner lookup threw or it has no owner.
 	 */
 	private function withFileOwner(array $subject, int $fileId): array {
 		try {
@@ -218,7 +219,7 @@ class ReviewPolicyResolver implements ReviewPolicySettingsInterface {
 	}//end withFileOwner()
 
 	/**
-	 * Mark a subject whose owning object is unknown, so its policy fails closed.
+	 * Mark a subject whose owning object is unknown or absent, so its policy is closed.
 	 *
 	 * @param array<string, mixed> $subject The subject.
 	 *
@@ -232,7 +233,7 @@ class ReviewPolicyResolver implements ReviewPolicySettingsInterface {
 
 	/**
 	 * Take the register, schema and uuid of the object owning the file; a file that belongs to no object
-	 * leaves the subject as it is (that is not a failure).
+	 * is marked for the closed policy, as an unknown owner is (Ruben, 8 Dec 2026, #4692).
 	 *
 	 * @param array<string, mixed> $subject The subject.
 	 * @param ObjectEntity|null    $object  The object owning the file, if any.
@@ -240,11 +241,13 @@ class ReviewPolicyResolver implements ReviewPolicySettingsInterface {
 	 * @return array<string, mixed> The subject.
 	 */
 	private function withOwner(array $subject, ?ObjectEntity $object): array {
-		if ($object !== null) {
-			$subject['register']   = $object->getRegister();
-			$subject['schema']     = $object->getSchema();
-			$subject['objectUuid'] = $object->getUuid();
+		if ($object === null) {
+			return $this->withLookupFailed(subject: $subject);
 		}
+
+		$subject['register']   = $object->getRegister();
+		$subject['schema']     = $object->getSchema();
+		$subject['objectUuid'] = $object->getUuid();
 
 		return $subject;
 	}//end withOwner()
@@ -261,7 +264,7 @@ class ReviewPolicyResolver implements ReviewPolicySettingsInterface {
 	}//end closedPolicy()
 
 	/**
-	 * The instance default, for files that belong to no schema. Unset is open.
+	 * The instance default, for a schema without its own declaration. Unset is open.
 	 *
 	 * @return ReviewPolicy The policy.
 	 *

@@ -34,7 +34,7 @@ use OCP\IUserManager;
 /**
  * Resolves `{type: 'user'}` references.
  */
-class UserPrincipalResolver implements IPrincipalResolver, UserPrincipalResolverInterface {
+class UserPrincipalResolver implements IPrincipalResolver, UserPrincipalResolverInterface, IPrincipalExistence {
 
 	/**
 	 * Constructor.
@@ -79,4 +79,21 @@ class UserPrincipalResolver implements IPrincipalResolver, UserPrincipalResolver
 		return [$uid];
 
 	}//end resolve()
+
+	/**
+	 * Whether the user exists.
+	 *
+	 * @param string $id The uid.
+	 *
+	 * @return bool True when the user exists.
+	 *
+	 * @spec openspec/specs/flow-typed-principals/spec.md#requirement-a-reference-that-resolves-to-nobody-refuses-the-task
+	 */
+	#[\Override]
+	public function exists(string $id): bool {
+		$uid = trim($id);
+
+		return $uid !== '' && $this->users->userExists($uid) === true;
+
+	}//end exists()
 }//end class

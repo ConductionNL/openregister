@@ -295,7 +295,7 @@ class ArchivalController extends Controller {
 	 * @return array The summary row.
 	 */
 	private function listSummary(ObjectEntity $list): array {
-		$listData = ($list->getObject() ?? []);
+		$listData = $list->getObject();
 		$unassigned = $this->reviews->unassignedEntries(listData: $listData);
 
 		return [
@@ -334,7 +334,7 @@ class ArchivalController extends Controller {
 				return $this->listNotFound();
 			}
 
-			$listData = ($list->getObject() ?? []);
+			$listData = $list->getObject();
 			$serialised = $list->jsonSerialize();
 
 			// The entries nobody is accountable for are NAMED, not counted. "3 of
@@ -404,7 +404,7 @@ class ArchivalController extends Controller {
 
 		try {
 			$object = $this->objectMapper->find($id);
-			$destructionList = $object->getObject() ?? [];
+			$destructionList = $object->getObject();
 
 			// Check for dual-approval requirement based on schema config.
 			$requiresDual = false;
@@ -467,7 +467,7 @@ class ArchivalController extends Controller {
 
 		try {
 			$object = $this->objectMapper->find($id);
-			$destructionList = $object->getObject() ?? [];
+			$destructionList = $object->getObject();
 
 			$result = $this->destructionService->rejectList($destructionList, $reason);
 
@@ -806,7 +806,7 @@ class ArchivalController extends Controller {
 		}
 
 		return $this->assignReviewerOn(
-			target: new ArchivalReviewEntry(list: $list, entryId: $entryId, listData: ($list->getObject() ?? [])),
+			target: new ArchivalReviewEntry(list: $list, entryId: $entryId, listData: $list->getObject()),
 			reviewer: $reviewer
 		);
 	}//end assignReviewer()

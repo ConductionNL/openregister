@@ -173,6 +173,46 @@ class QueryHandlerContentSearchTest extends TestCase {
 	}//end testTheSelectionIdsReachTheChunkArm()
 
 	/**
+	 * The chunk arm searches what the metadata arm searched: the dictionary's expansion, as groups,
+	 * and the overlap probe gets the expanded term (#4038).
+	 */
+	public function testTheDictionaryExpansionReachesTheChunkArm(): void {
+		$provider = $this->createMock(\OCA\OpenRegister\Service\Search\SearchDictionaryProvider::class);
+		$provider->method('forLanguage')->willReturn(
+			\OCA\OpenRegister\Service\Search\SearchDictionary::fromDeclarations([['prefLabel' => 'fiets', 'altLabel' => ['rijwiel']]], [])
+		);
+		$provider->method('perGroupCap')->willReturn(5);
+		$provider->method('perQueryCap')->willReturn(10);
+		$handler = new QueryHandler(
+			platform: new QueryPlatform(
+				objectMapper: $this->objectMapper,
+				renderHandler: $this->createMock(RenderObject::class),
+				container: $this->createMock(IAppContainer::class)
+			),
+			handlers: new QueryHandlers(
+				searchQueryHandler: $this->createMock(SearchQueryHandler::class),
+				facetHandler: $this->createMock(FacetHandler::class),
+				performanceHandler: $this->createMock(PerformanceOptimizationHandler::class),
+				contentSearchHandler: $this->contentSearchHandler
+			),
+			refinements: new \OCA\OpenRegister\Service\Object\QueryRefinements(dictionary: $provider)
+		);
+		$seen = null;
+		$this->contentSearchHandler->method('widen')->willReturnCallback(
+			function (ContentSearchWidening $widening) use (&$seen): array {
+				$seen = $widening;
+
+				return ['results' => $this->metadataMatchResults, 'total' => 1];
+			}
+		);
+
+		$handler->searchObjectsPaginatedDatabase(query: ['_search' => 'fiets lamp', '_content_search' => true, '_limit' => 20], _rbac: false, _multitenancy: false);
+
+		$this->assertSame([['fiets', 'rijwiel'], ['lamp']], $seen->termGroups);
+		$this->assertSame('(fiets OR rijwiel) lamp', $seen->query['_search']);
+	}//end testTheDictionaryExpansionReachesTheChunkArm()
+
+	/**
 	 * Regression: HTTP query params arrive as strings; the flag gate must coerce
 	 * so `?_content_search=true` fires the handler. Prior to the fix at
 	 * QueryHandler.php:419 (`filter_var(..., FILTER_VALIDATE_BOOLEAN)`) the

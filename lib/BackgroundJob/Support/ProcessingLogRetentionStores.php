@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\BackgroundJob\Support;
 
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
+use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\ProcessingLogMapperInterface;
 
 /**
@@ -35,13 +35,13 @@ final readonly class ProcessingLogRetentionStores {
 	 * Bundle the services.
 	 *
 	 * @param ProcessingLogMapperInterface $entries    Deletes expired entries.
-	 * @param AuditTrailMapperInterface    $auditTrail Holds the record of each purge.
+	 * @param AuditTrailMapper             $auditTrail Holds the record of each purge.
 	 *
 	 * @spec openspec/specs/avg-verwerkingsregister/spec.md
 	 */
 	public function __construct(
 		public ProcessingLogMapperInterface $entries,
-		public AuditTrailMapperInterface $auditTrail,
+		public AuditTrailMapper $auditTrail,
 	) {
 	}//end __construct()
 }//end class

@@ -2358,6 +2358,7 @@ exports[`list page action menus golden sources 2`] = `
 
 exports[`list page index-page settings golden applications 1`] = `
 [
+  "documentationUrl",
   "title",
   "description",
   "showTitle",
@@ -2416,6 +2417,7 @@ exports[`list page index-page settings golden applications 2`] = `
     },
   ],
   "description": "t:Manage your applications and modules",
+  "documentationUrl": "",
   "objects": [],
   "pagination": {
     "limit": 20,
@@ -2442,6 +2444,7 @@ exports[`list page index-page settings golden applications 2`] = `
 
 exports[`list page index-page settings golden organisations 1`] = `
 [
+  "documentationUrl",
   "title",
   "description",
   "showTitle",
@@ -2498,6 +2501,7 @@ exports[`list page index-page settings golden organisations 2`] = `
     },
   ],
   "description": "t:Manage your organisations and switch between them",
+  "documentationUrl": "",
   "emptyText": "t:Loading organisations...",
   "objects": [],
   "pagination": {
@@ -2525,6 +2529,7 @@ exports[`list page index-page settings golden organisations 2`] = `
 
 exports[`list page index-page settings golden registers 1`] = `
 [
+  "documentationUrl",
   "title",
   "description",
   "showTitle",
@@ -2577,6 +2582,7 @@ exports[`list page index-page settings golden registers 2`] = `
     },
   ],
   "description": "t:Manage your data registers and their configurations",
+  "documentationUrl": "",
   "objects": [],
   "pagination": {
     "limit": 20,
@@ -2650,6 +2656,7 @@ exports[`list page index-page settings golden registers 2`] = `
 
 exports[`list page index-page settings golden schemas 1`] = `
 [
+  "documentationUrl",
   "title",
   "description",
   "showTitle",
@@ -2722,6 +2729,7 @@ exports[`list page index-page settings golden schemas 2`] = `
     },
   ],
   "description": "t:Manage your data schemas and their properties",
+  "documentationUrl": "",
   "emptyText": "t:No schemas found",
   "objects": [],
   "pagination": {
@@ -2751,6 +2759,7 @@ exports[`list page index-page settings golden schemas 2`] = `
 
 exports[`list page index-page settings golden sources 1`] = `
 [
+  "documentationUrl",
   "title",
   "description",
   "showTitle",
@@ -2808,6 +2817,7 @@ exports[`list page index-page settings golden sources 2`] = `
     },
   ],
   "description": "t:Manage your data sources and their configurations",
+  "documentationUrl": "",
   "emptyText": "t:No sources found",
   "objects": [],
   "pagination": {

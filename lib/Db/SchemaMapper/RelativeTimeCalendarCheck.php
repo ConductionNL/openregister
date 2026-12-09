@@ -97,9 +97,6 @@ final class RelativeTimeCalendarCheck {
 	 */
 	private static function nodesOf(Schema $schema): array {
 		$configuration = ($schema->getConfiguration() ?? []);
-		if (is_array($configuration) === false) {
-			return [];
-		}
 
 		$nodes = (new NamedConditionCheck())->conditionNodes(schema: $schema, configuration: $configuration);
 		foreach (NamedConditionScope::libraryFrom(configuration: $configuration) as $name => $entry) {

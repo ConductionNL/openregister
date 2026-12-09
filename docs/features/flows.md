@@ -738,6 +738,26 @@ answering `url` for a sent invitation, so a following
 `openregister.send-email` step can mail the link. An invitation refused by the
 fatigue limit is recorded as blocked rather than sent.
 
+### Calling an MCP tool
+
+`openregister.mcp-client` calls one tool on an external MCP server for every
+item, so any MCP server can act in a flow without a connector of its own.
+
+| Setting | What it does |
+| --- | --- |
+| `serverUrl` | The address of the MCP server. Required. |
+| `toolName` | The tool to call. Required. May use `{{ field }}` from the item. |
+| `arguments` | The tool's arguments as a JSON object. Values may use `{{ field }}` from the item. |
+| `credentialId` | The id of a stored credential that signs in to the server. Empty for a server that needs no sign-in. The flow names the credential, never its value. |
+| `resultKey` | The field on the item that receives the answer. Defaults to `mcp`. |
+| `continueOnToolError` | Keep the item going when the tool itself reports an error. |
+
+The answer lands on the item under `resultKey`: the tool's `content`, its
+`structuredContent`, `isError`, and `text` (the text parts joined). A tool that
+reports an error fails the item unless `continueOnToolError` is set. A server
+that cannot be reached or refuses the call always fails the item, so the step's
+error setting decides what happens next.
+
 ### Steps that need a right
 
 Some steps reach people or remove data, so putting one in a flow is a right of

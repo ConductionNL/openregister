@@ -127,7 +127,7 @@ class ReviewPolicyResolverTest extends TestCase {
 	}//end testAFileReadsTheSchemaOfItsObject()
 
 	/**
-	 * A schema without the declaration, or a file without an object, falls back to the instance default.
+	 * A schema without the declaration falls back to the instance default; a file without an object is closed (#4692).
 	 *
 	 * @return void
 	 */
@@ -139,11 +139,12 @@ class ReviewPolicyResolverTest extends TestCase {
 		$resolver = $this->resolver(schemaConfiguration: [], fileSettings: ['anonymisationReview' => ['ownership' => 'decider', 'hideOthers' => true]]);
 		self::assertTrue($resolver->forRelation(relation: $relation)['policy']->hidesOthers());
 
+		// A file that belongs to no object is closed, even when the instance default is open.
 		$orphan = new EntityRelation();
 		$orphan->setFileId(50);
-		self::assertTrue($resolver->forRelation(relation: $orphan)['policy']->isDeciderOwned());
-
-		self::assertFalse($this->resolver(schemaConfiguration: [])->forRelation(relation: $orphan)['policy']->isDeciderOwned());
+		$closed = $this->resolver(schemaConfiguration: [])->forRelation(relation: $orphan)['policy'];
+		self::assertTrue($closed->isDeciderOwned());
+		self::assertTrue($closed->hidesOthers());
 
 		// A file that cannot be found at all has no known owner: closed, never the open default.
 		$gone = new EntityRelation();

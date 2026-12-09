@@ -20,7 +20,7 @@ final class EntityRelationsControllerFactory {
 	 *
 	 * @param string $appName Ignored: the controller uses Application::APP_ID.
 	 * @param IRequest $request Constructor argument.
-	 * @param EntityRelationMapper $entityRelationMapper Constructor argument.
+	 * @param \OCA\OpenRegister\Kernel\Contracts\Files\EntityMentionDecisionsInterface $entityRelationMapper Constructor argument.
 	 * @param IUserSession $userSession Constructor argument.
 	 * @param IRootFolder $rootFolder Constructor argument.
 	 * @param PermissionHandler $permissionHandler Constructor argument.
@@ -38,7 +38,7 @@ final class EntityRelationsControllerFactory {
 	public static function args(
 		string $appName,
 		\OCP\IRequest $request,
-		\OCA\OpenRegister\Db\EntityRelationMapper $entityRelationMapper,
+		\OCA\OpenRegister\Kernel\Contracts\Files\EntityMentionDecisionsInterface $entityRelationMapper,
 		\OCP\IUserSession $userSession,
 		\OCP\Files\IRootFolder $rootFolder,
 		\OCA\OpenRegister\Service\Object\PermissionHandler $permissionHandler,

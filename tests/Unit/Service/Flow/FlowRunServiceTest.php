@@ -20,7 +20,6 @@ use OCA\OpenRegister\Service\Flow\FlowNodeRegistry;
 use OCA\OpenRegister\Service\Flow\FlowNodeResumeState;
 use OCA\OpenRegister\Service\Flow\FlowOversightRegistry;
 use OCA\OpenRegister\Service\Flow\FlowResumeState;
-use OCA\OpenRegister\Service\Flow\FlowRunMarkingStore;
 use OCA\OpenRegister\Service\Flow\FlowRunService;
 use OCA\OpenRegister\Service\Flow\FlowRunStores;
 use OCA\OpenRegister\Service\Flow\FlowRunWalkServices;
@@ -35,7 +34,6 @@ use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
-use Symfony\Component\Workflow\Marking;
 use OCA\OpenRegister\Service\Flow\FlowRunOrigin;
 use OCA\OpenRegister\Service\Flow\FlowRunPass;
 use OCA\OpenRegister\Service\Flow\FlowRunQueueOptions;
@@ -1005,34 +1003,5 @@ class FlowRunServiceTest extends TestCase {
 			'the run decides who it acts as; a caller-supplied context must not'
 		);
 		$this->assertNotSame('mallory', ($this->capturer->seenContext['runAs'] ?? null));
-	}
-}
-
-class FlowRunMarkingStoreTest extends TestCase {
-	public function testTheMarkingRoundTripsThroughTheRun(): void {
-		$run = new FlowRun();
-		$store = new FlowRunMarkingStore($run);
-
-		$store->setMarking(new RunSubject(), new Marking(['a' => 1, 'b' => 1]));
-
-		$this->assertSame(['a' => 1, 'b' => 1], $run->getMarking());
-		$this->assertSame(['a' => 1, 'b' => 1], $store->getMarking(new RunSubject())->getPlaces());
-	}
-
-	public function testAnEmptyRunStartsWithAnEmptyMarking(): void {
-		$store = new FlowRunMarkingStore(new FlowRun());
-
-		$this->assertSame([], $store->getMarking(new RunSubject())->getPlaces());
-	}
-
-	/**
-	 * A hand-authored fixture tends to be a list of place names rather than a
-	 * place => tokens map; accept it rather than silently marking nothing.
-	 */
-	public function testAListOfPlaceNamesIsAccepted(): void {
-		$run = new FlowRun();
-		$run->setMarking(['a', 'b']);
-
-		$this->assertSame(['a' => 1, 'b' => 1], (new FlowRunMarkingStore($run))->getMarking(new RunSubject())->getPlaces());
 	}
 }

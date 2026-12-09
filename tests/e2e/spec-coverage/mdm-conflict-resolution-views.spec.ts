@@ -115,6 +115,7 @@ test.describe('mdm-conflict-resolution-ui — resolving disagreeing sources', ()
 	 * @e2e mdm-conflict-resolution-ui::only-disagreeing-attributes-are-listed
 	 * @e2e mdm-conflict-resolution-ui::selecting-a-winning-source-enables-save
 	 * @e2e mdm-conflict-resolution-ui::persistent-choice-writes-a-trust-configuration-row
+	 * @e2e mdm-conflict-resolution-ui::persisttrustrule-creates-a-trust-configuration-object
 	 */
 	test('only the disagreeing attribute is listed, and a persistent choice writes a trust rule and refreshes', async ({ page }) => {
 		const seen = await stubMdm(page, {
@@ -158,6 +159,7 @@ test.describe('mdm-conflict-resolution-ui — resolving disagreeing sources', ()
 
 	/**
 	 * @e2e mdm-conflict-resolution-ui::one-off-choice-sets-a-per-object-override
+	 * @e2e mdm-conflict-resolution-ui::setattributeoverride-posts-to-the-override-endpoint
 	 */
 	test('a one-off choice posts an override for this record only and the golden record shows it', async ({ page }) => {
 		const seen = await stubMdm(page, {

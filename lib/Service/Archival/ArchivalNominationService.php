@@ -345,7 +345,7 @@ class ArchivalNominationService implements ArchivalNominationServiceInterface, A
 		// created and nominated under one category.
 		$archive = $run->archive;
 		$declaration = new CategoryDeclaration(archive: $archive);
-		$classification = (new ClassificationOverride())->effective(declaration: $declaration, data: ($run->object->getObject() ?? []));
+		$classification = (new ClassificationOverride())->effective(declaration: $declaration, data: $run->object->getObject());
 		$run->classification = $classification;
 
 		$found = $this->fromSelectionList(classification: $classification);

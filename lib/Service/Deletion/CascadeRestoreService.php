@@ -341,7 +341,7 @@ class CascadeRestoreService {
 			return $this->item(object: $object, class: self::CLASS_CHANGED, reason: 'deleted since', property: $property);
 		}
 
-		$current = (($object->getObject() ?? [])[$property] ?? null);
+		$current = ($object->getObject()[$property] ?? null);
 		$relinkTo = self::relinkValue(action: (string)$row->getAction(), changed: $changed, current: $current);
 		if ($relinkTo === self::NOT_RELINKABLE) {
 			if (self::alreadyLinked(current: $current, previous: $previous) === true) {

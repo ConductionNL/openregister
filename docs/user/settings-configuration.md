@@ -361,6 +361,10 @@ graph TB
 
 **Chunk Overlap**: Portions of text shared between adjacent chunks to maintain context across boundaries (typically 10-20% of chunk size).
 
+## Aggregation fallback row cap
+
+Charts, report widgets and statistics count in the database wherever they can. On the few paths that count in PHP instead, one read loads at most 10 000 objects, and the answer is marked `truncated` when it hits that limit. The limit keeps one request from using unbounded memory. To change it, run `occ config:app:set openregister aggregationFallbackRowCap --value=<number> --type=integer`. Values below 1 count as 1.
+
 ## Separation of Concerns
 
 The settings are organized to maintain clear separation between different feature sets:

@@ -32,6 +32,7 @@ use OCA\OpenRegister\Listener\FlowNodes\ActionFlowNodes;
 use OCA\OpenRegister\Listener\FlowNodes\BoundaryFlowNodes;
 use OCA\OpenRegister\Listener\FlowNodes\CoreFlowNodes;
 use OCA\OpenRegister\Service\Flow\Nodes\CodeNodeInterface;
+use OCA\OpenRegister\Service\Flow\Nodes\McpClientNodeInterface;
 use OCA\OpenRegister\Service\Flow\Nodes\WriteFileNodeInterface;
 use OCA\OpenRegister\Service\Flow\RegisterFlowNodesEvent;
 use OCP\EventDispatcher\Event;
@@ -55,6 +56,7 @@ class FlowNodeRegistrationListener implements IEventListener {
 	 * @param BoundaryFlowNodes      $boundary The case-layer steps and the entry points.
 	 * @param CodeNodeInterface|null $code     The code step, registered last; it hides itself without its runner.
 	 * @param WriteFileNodeInterface|null $writeFile The write-file step (flow-parity-mapping-and-webhooks 6.4).
+	 * @param McpClientNodeInterface|null $mcpClient The step that calls a tool on an external MCP server (REQ-FMCP-002).
 	 */
 	public function __construct(
 		private readonly CoreFlowNodes $core,
@@ -62,6 +64,7 @@ class FlowNodeRegistrationListener implements IEventListener {
 		private readonly BoundaryFlowNodes $boundary,
 		private readonly ?CodeNodeInterface $code=null,
 		private readonly ?WriteFileNodeInterface $writeFile=null,
+		private readonly ?McpClientNodeInterface $mcpClient=null,
 	) {
 
 	}//end __construct()
@@ -87,6 +90,10 @@ class FlowNodeRegistrationListener implements IEventListener {
 
 		if ($this->writeFile !== null) {
 			$nodes[] = $this->writeFile;
+		}
+
+		if ($this->mcpClient !== null) {
+			$nodes[] = $this->mcpClient;
 		}
 		foreach ($nodes as $node) {
 			$event->registerNode(node: $node);

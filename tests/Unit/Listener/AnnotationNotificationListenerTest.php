@@ -190,7 +190,7 @@ class AnnotationNotificationListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-delete-is-announced-and-can-notify/specs/notificatie-engine/spec.md
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	public function testDeletedEventDispatchesInlineWithTheSoftFlag(): void {
 		$this->schemaMapper->method('find')->willReturn($this->schemaWithNotifications());
@@ -209,7 +209,7 @@ class AnnotationNotificationListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-delete-is-announced-and-can-notify/specs/notificatie-engine/spec.md
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	public function testAPermanentDeleteDispatchesNotSoft(): void {
 		$this->schemaMapper->method('find')->willReturn($this->schemaWithNotifications());
@@ -227,7 +227,7 @@ class AnnotationNotificationListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-delete-is-announced-and-can-notify/specs/notificatie-engine/spec.md
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	public function testADeleteOnASchemaWithoutRulesFiresNothing(): void {
 		$plain = new Schema();

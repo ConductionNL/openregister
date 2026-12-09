@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller\Support;
 
 
+use OCA\OpenRegister\Service\Object\ClientWrite;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
@@ -61,7 +62,7 @@ final class ObjectUpdate {
 	 * @spec openspec/specs/objects-crud/spec.md
 	 */
 	public function saved(string $uuid): ObjectEntity {
-		return $this->target->objectService->saveObject(
+		return ClientWrite::run(save: fn (): ObjectEntity => $this->target->objectService->saveObject(
 			object: $this->object,
 			options: new ObjectSaveOptions(
 				target: new ObjectFindTarget(register: $this->target->resolved['register'], schema: $this->target->resolved['schema']),
@@ -70,6 +71,6 @@ final class ObjectUpdate {
 			),
 			_rbac: $this->caller->scoped,
 			_multitenancy: $this->caller->scoped
-		);
+		));
 	}//end saved()
 }//end class

@@ -649,17 +649,6 @@ interface AuditTrailMapperInterface extends ObjectAuditRecorderInterface, AuditH
 	public function tombstoneObjectTrail(string $objectUuid, ActionScope $scope): int;
 
 	/**
-	 * Clear all audit trail logs (not just expired ones)
-	 *
-	 * This method deletes all audit trail logs from the database
-	 *
-	 * @return bool True if any logs were deleted, false otherwise
-	 *
-	 * @throws \Exception If the deletion fails
-	 */
-	public function clearAllLogs(): bool;
-
-	/**
 	 * Set expiry dates for audit trails based on retention period in milliseconds
 	 *
 	 * Updates the expires column for audit trails based on their creation date plus the retention period.

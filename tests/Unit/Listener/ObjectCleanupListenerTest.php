@@ -111,7 +111,7 @@ class ObjectCleanupListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-delete-is-announced-and-can-notify/specs/object-events/spec.md
+	 * @spec openspec/specs/object-events/spec.md
 	 */
 	public function testHandleLeavesASoftDeletedObjectAlone(): void {
 		$this->deferral->method('isDeferralEnabled')->willReturn(false);

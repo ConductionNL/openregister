@@ -136,7 +136,7 @@ class DetectionPatternValidationListener implements ObjectWriteValidatorInterfac
 
 		$problems = ['its schema or register could not be read, so it could not be checked'];
 		if ($isPattern === true) {
-			$problems = (new DetectionPatternValidator())->problemsOf(pattern: (array)($object->getObject() ?? []));
+			$problems = (new DetectionPatternValidator())->problemsOf(pattern: (array)($object->getObject()));
 		}
 
 		if ($problems === []) {
@@ -162,7 +162,7 @@ class DetectionPatternValidationListener implements ObjectWriteValidatorInterfac
 			return;
 		}
 
-		$profile          = (array)($object->getObject() ?? []);
+		$profile          = (array)($object->getObject());
 		$profile['@self'] = ['uuid' => (string)$object->getUuid(), 'slug' => (string)$object->getSlug()];
 		$conflicts        = (new ProfileResolver())->bindingConflicts(profile: $profile, others: $this->profiles->redactionProfileObjects());
 		if ($conflicts === []) {

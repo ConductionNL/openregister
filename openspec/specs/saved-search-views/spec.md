@@ -309,16 +309,19 @@ SHALL NOT be judged again. A refusal SHALL answer 403 with
 - GIVEN a private view shared with group finance
 - WHEN the owner saves an alert naming `user:reader` (in finance) and `user:stranger` (not)
 - THEN the save is refused with 403 naming `user:stranger`
+- @e2e exclude {API authorisation refusal with no screen of its own (the alert editor sends what it is given); asserted in tests/Unit/Service/Rbac/AlertRecipientsGoldenTest.php testTheOwnerMayAddEveryoneTheViewReachesAndNobodyElse and the 403 mapping in tests/Unit/Controller/ViewsControllerWriteGoldenTest.php 'recipients refused'; API checks belong in Newman}
 
 #### Scenario: a write member names somebody else
 - GIVEN a member with write access through group sales
 - WHEN they save an alert naming anyone other than themselves
 - THEN the save is refused with 403 naming those recipients
+- @e2e exclude {API authorisation refusal with no screen of its own; asserted in tests/Unit/Service/Rbac/AlertRecipientsGoldenTest.php testAWriteMemberMayAddOnlyThemselves and tests/Unit/Controller/ViewsControllerWriteGoldenTest.php 'recipients refused'; API checks belong in Newman}
 
 #### Scenario: a write member changes the owner's threshold
 - GIVEN an alert the owner set up for `user:owner` and `finance`
 - WHEN a write member saves it with a new threshold and the same recipients
 - THEN the save succeeds
+- @e2e exclude {API rule: recipients already stored are not re-judged; asserted in tests/Unit/Service/Rbac/AlertRecipientsGoldenTest.php testAWriteMemberMayAddOnlyThemselves (the stored `user:stored` is not refused); API checks belong in Newman}
 
 ### Requirement: Only the owner or an administrator deletes a view
 
