@@ -35,6 +35,7 @@ use OCA\OpenRegister\Service\Schema\SchemaChangeSet;
 use OCA\OpenRegister\Service\Schema\SchemaEvolution;
 use OCA\OpenRegister\Service\Schema\SchemaMigrationServiceInterface;
 use OCA\OpenRegister\Service\Schema\SchemaVersioningService;
+use OCA\OpenRegister\Service\SchemaApplicationMigratorInterface;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -47,12 +48,26 @@ final class SchemaEvolutionTest extends TestCase {
 
 	private SchemaMigrationServiceInterface&MockObject $migration;
 
+	private SchemaApplicationMigratorInterface&MockObject $applications;
+
 	private SchemaEvolution $evolution;
 
 	protected function setUp(): void {
 		$this->versioning = $this->createMock(SchemaVersioningService::class);
 		$this->migration  = $this->createMock(SchemaMigrationServiceInterface::class);
-		$this->evolution  = new SchemaEvolution(versioning: $this->versioning, migration: $this->migration);
+		$this->applications = $this->createMock(SchemaApplicationMigratorInterface::class);
+		$this->evolution    = new SchemaEvolution(versioning: $this->versioning, migration: $this->migration, applications: $this->applications);
+	}
+
+	public function testTheApplicationMoveCallsAreDelegated(): void {
+		$result = ['ok' => true, 'reason' => '', 'collisions' => [], 'schemas' => 2, 'registers' => 1];
+		$this->applications->expects($this->once())->method('countFor')->with('openregister_schemas', 'procest')->willReturn(2);
+		$this->applications->expects($this->once())->method('collidingSlugs')->with('procest', 'dossiq')->willReturn(['case']);
+		$this->applications->expects($this->once())->method('migrate')->with('procest', 'dossiq')->willReturn($result);
+
+		$this->assertSame(2, $this->evolution->countOwnedBy(table: 'openregister_schemas', application: 'procest'));
+		$this->assertSame(['case'], $this->evolution->collidingSlugsOnRename(from: 'procest', to: 'dossiq'));
+		$this->assertSame($result, $this->evolution->moveApplication(from: 'procest', to: 'dossiq'));
 	}
 
 	public function testTheVersioningCallsAreDelegated(): void {
