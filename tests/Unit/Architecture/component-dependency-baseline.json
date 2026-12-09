@@ -5,7 +5,7 @@
   "or a file naming OCA\\OpenRegister\\AppInfo\\ that is not listed here. Entries that no longer occur are",
   "allowed; a cleanup PR regenerates the file to shrink it. Never add an entry to get a green build."
  ],
- "generated_on": "d6f2ba25e8f4",
+ "generated_on": "9039f20c5bc5",
  "components": "sigrid.components.yaml",
  "scope_excludes": [
   ".*/[.]cache/.*",
@@ -2082,13 +2082,11 @@
   "lib/Service/MapLinkService.php -> lib/Service/LinkServiceRuntime.php",
   "lib/Service/MappingService.php -> lib/Service/RegisterMappingFunctionsEvent.php",
   "lib/Service/MassValidationRun.php -> lib/Db/MagicMapperInterface.php",
-  "lib/Service/MassValidationRun.php -> lib/Service/ObjectService.php",
   "lib/Service/Mcp/McpAgentScope.php -> lib/Service/Rbac/OrganisationSpecialRightsInterface.php",
   "lib/Service/McpCatalogSummaries.php -> lib/Db/SchemaCatalogInterface.php",
   "lib/Service/McpDiscoveryService.php -> lib/Db/SchemaCatalogInterface.php",
   "lib/Service/MigrationService.php -> lib/Db/SchemaCatalogInterface.php",
   "lib/Service/MigrationService.php -> lib/Service/MigrationServiceInterface.php",
-  "lib/Service/MigrationService.php -> lib/Service/RegisterScopedSchemaResolver.php",
   "lib/Service/Notification/NotificationsAnnotationInstaller.php -> lib/Db/Webhook.php",
   "lib/Service/Notification/NotificationsAnnotationInstaller.php -> lib/Db/WebhookMapperInterface.php",
   "lib/Service/Notification/ReferenceLookupServices.php -> lib/Service/Object/SaveObject/RelationCascadeHandler.php",
