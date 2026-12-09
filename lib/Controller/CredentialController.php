@@ -1146,10 +1146,10 @@ class CredentialController extends Controller {
 	 * — this method is deliberately NOT `#[NoCSRFRequired]`, the key difference from the
 	 * token endpoint which is CSRF-exempt for server / cross-runtime callers.
 	 *
-	 * The calling app id is taken from the `appId` body field (the manifest app id). Within
-	 * one browser origin that is the caller's declaration, not proof of which app's code
-	 * sent it (#2718): the allowed-app guard on this path narrows mistakes, it does not
-	 * separate apps that run as the same user. The
+	 * The calling app id is taken from the `appId` body field (the manifest app id). A
+	 * call that carries the per-app session nonce (#2718) is admitted only for the app
+	 * whose page the server rendered it for; within one browser origin that still binds
+	 * the booted page, not the code that sends the call. The
 	 * owner IDOR guard still fires because the broker resolves the owner identity from the
 	 * SESSION user (design D-K: session identity wins unconditionally), so a user can never
 	 * use a credential they do not own via this endpoint. No `actingUserId` is ever
@@ -1172,7 +1172,7 @@ class CredentialController extends Controller {
 		}
 
 		$appId = trim((string)$this->request->getParam('appId', ''));
-		if ($appId === '') {
+		if ($appId === '' || $this->appNonceAdmits(appId: $appId) === false) {
 			return new JSONResponse(['message' => 'Request not permitted'], Http::STATUS_FORBIDDEN);
 		}
 
@@ -1187,6 +1187,38 @@ class CredentialController extends Controller {
 			)
 		);
 	}//end sessionBrokerRequest()
+
+	/**
+	 * Whether the call's per-app session nonce admits the app id it names (#2718).
+	 *
+	 * The nonce comes from the `X-OpenRegister-Broker-Nonce` header or the `appNonce`
+	 * body field; the server minted it for the app whose page it rendered. A nonce
+	 * that does not match refuses the call. A call without one is refused only when
+	 * `broker_session_nonce_required` is on.
+	 *
+	 * @param string $appId The app id the body names.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md
+	 */
+	private function appNonceAdmits(string $appId): bool {
+		$nonces = $this->services->platform->nonce;
+		if ($nonces === null) {
+			return true;
+		}
+
+		$nonce = trim($this->request->getHeader('X-OpenRegister-Broker-Nonce'));
+		if ($nonce === '') {
+			$nonce = trim((string)$this->request->getParam('appNonce', ''));
+		}
+
+		if ($nonce === '') {
+			return $nonces->required() === false;
+		}
+
+		return $nonces->verify(appId: $appId, nonce: $nonce);
+	}//end appNonceAdmits()
 
 	/**
 	 * Read the non-secret connection metadata a create request may carry.
