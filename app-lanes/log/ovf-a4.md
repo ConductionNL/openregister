@@ -35,3 +35,4 @@
 - 2026-12-09T01:12:58Z MERGED openregister#14246 (Refs #4472, S3/SSE object-file move + --dry-run) by the coordinator. [skip ci]
 - 2026-12-09T01:13:13Z MERGED openregister#14247 (Refs #1798 part 1, Art 20 export owned objects) by the coordinator; all PRs of run 7 merged. [skip ci]
 - 2026-12-09T01:34:08Z OVERFLOW run start (run 8). First: run tests/Unit/Service/Credential on #14220 @19d93479 (held by coordinator for exactly that), lease or-issues-28-2281. [skip ci]
+- 2026-12-09T01:40:49Z #14220 verified: Credential unit suite 906/906 green on 19d93479, UPDATE MERGE PLEASE queued. Lease or-issues-28-2281 released. [skip ci]
