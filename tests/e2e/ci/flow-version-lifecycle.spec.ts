@@ -1,4 +1,4 @@
-import type { APIRequestContext } from '@playwright/test'
+import type { APIRequestContext, Page } from '@playwright/test'
 
 /*
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -13,6 +13,7 @@ import type { APIRequestContext } from '@playwright/test'
  *
  * @e2e flow-definition-versioning::a-published-flows-canvas-is-read-only
  * @e2e flow-definition-versioning::a-run-shows-its-pinned-version
+ * @e2e flow-semantic-versions::a-run-still-pins-the-ordinal
  *
  * HERMETIC BY CONSTRUCTION. It creates its own flow and removes it. It needs
  * no `occ` and no worker: the run is started with `sync`.
@@ -47,7 +48,7 @@ test.describe('a flow version on screen', () => {
 	 *
 	 * @param page The page.
 	 */
-	async function closeWelcome(page: import('@playwright/test').Page): Promise<void> {
+	async function closeWelcome(page: Page): Promise<void> {
 		const modal = page.locator('[data-testid="cn-modal"]')
 		if ((await modal.count()) > 0) {
 			await modal.first().getByRole('button', { name: 'Close' }).click()
@@ -106,6 +107,10 @@ test.describe('a flow version on screen', () => {
 		pinnedLabel = `v${semver[1] ?? 1}`
 		headLabel = `v${semver[2] ?? 2}`
 		expect(pinnedLabel).not.toBe(headLabel)
+
+		// The run still names the ordinal it was pinned to, not the new head.
+		const pinned = await (await admin.get(`${API}/flow-runs/${runUuid}`)).json()
+		expect(pinned.flowVersion).toBe(1)
 	})
 
 	test.afterAll(async () => {
