@@ -1872,6 +1872,91 @@ kcc_contacts_cleanup = [
     req('the deleted call is gone', 'GET', CM + '/{{flow_cm_1}}', status(404) + NOT_FOUND_CM),
 ]
 
+# Part 21 (cov-newman-4 run 8): belplannen (call plans) and specialist availability. The trigger number,
+# skill and employee ids carry the per-run suffix of part 19. Non-admin routing reads no plans (RBAC, NOTE),
+# so routing is asserted as the admin.
+BP = KCC + '/belplannen'
+SKILL = 'newman-skill-' + RUN
+NUMBER = '+31-newman-' + RUN
+def spec(name, var, emp, status_, queue, dur):
+    return req(name, 'POST', OR + '/specialistBeschikbaarheid',
+               status(201) + t('the availability is stored', "const b = pm.response.json();",
+                               f"pm.expect(b.status).to.eql({json.dumps(status_)});", f"pm.expect(b.currentQueueLength).to.eql({queue});",
+                               save(var, 'b.id')),
+               body={'employeeId': emp + RUN, 'expertises': [SKILL], 'status': status_, 'currentQueueLength': queue,
+                     'averageHandlingDuration': dur})
+def routed_call(title, *lines):
+    return status(200) + t(title, "const b = pm.response.json();", *lines)
+PLAN = {'name': 'Newman belplan ' + RUN, 'triggerNumber': [NUMBER],
+        'routingSteps': [{'type': 'vaardigheid_match', 'zaaktype_to_vaardigheid': {'Paspoort aanvraag': SKILL}},
+                         {'type': 'wachtrij_overflow', 'fallback_rol': 'newman-generalist'}]}
+CALL = {'phoneNumber': NUMBER, 'menuSelection': 'paspoort AANVRAAG'}
+kcc_belplan = [
+    spec('seed a specialist with the skill, three callers waiting', 'flow_spec_1', 'newman-spec-busy-', 'beschikbaar', 3, 120),
+    spec('seed a specialist with the skill, one caller waiting', 'flow_spec_2', 'newman-spec-free-', 'beschikbaar', 1, 200),
+    spec('seed a specialist with the skill who is in a call', 'flow_spec_3', 'newman-spec-away-', 'in_gesprek', 0, 0),
+    req('the skill\'s availability lists the three specialists', 'GET', KCC + '/specialist-beschikbaarheid?vaardigheid=' + SKILL,
+        status(200) + t('exactly the seeded specialists have the skill', "const r = pm.response.json().specialisten;",
+                        "pm.expect(r.map(s => s.employeeId).sort()).to.eql(['newman-spec-away-', 'newman-spec-busy-', 'newman-spec-free-'].map(e => e + pm.collectionVariables.get('flow_kcc_run')));")),
+    req('another skill lists none of them', 'GET', KCC + '/specialist-beschikbaarheid?vaardigheid=newman-other-' + RUN,
+        status(200) + t('nobody is listed', "pm.expect(pm.response.json().specialisten).to.be.an('array').that.is.empty;")),
+    req('an anonymous caller cannot read availability', 'GET', KCC + '/specialist-beschikbaarheid', status(401) +
+        t('no specialists are returned', "pm.expect(pm.response.json()).to.not.have.property('specialisten');"), who=None),
+    req('a call plan without a name is refused', 'POST', BP, status(400) + kerr('naam is required'), body={'name': ' '}),
+    req('a non-admin cannot create a call plan', 'POST', BP, ADMIN_ONLY, who=USER, body=PLAN),
+    req('an anonymous caller cannot create a call plan', 'POST', BP, status(401) +
+        t('no plan is returned', "pm.expect(pm.response.json()).to.not.have.property('id');"), who=None, body=PLAN),
+    req('create a call plan for the number', 'POST', BP,
+        status(200) + t('the plan is stored active with its defaults', "const b = pm.response.json();",
+                        "pm.expect(b.name).to.eql('Newman belplan ' + pm.collectionVariables.get('flow_kcc_run'));",
+                        "pm.expect(b.isActive).to.eql(true);", "pm.expect(b.fallbackAction).to.eql('voicemail');",
+                        "pm.expect(b.routingSteps).to.have.lengthOf(2);", save('flow_belplan', 'b.id')),
+        body=PLAN),
+    req('the plan is listed', 'GET', BP,
+        status(200) + t('the new plan is in the list', "pm.expect(pm.response.json().belplannen.map(p => p.id)).to.include(pm.collectionVariables.get('flow_belplan'));")),
+    req('an anonymous caller cannot list call plans', 'GET', BP, status(401) +
+        t('no plans are returned', "pm.expect(pm.response.json()).to.not.have.property('belplannen');"), who=None),
+    req('a call on the number for a passport goes to the specialist with the shortest queue', 'POST', BP + '/route',
+        routed_call('the free specialist is chosen with the expected wait',
+                    "pm.expect(b.destinationSpecialistId).to.eql('newman-spec-free-' + pm.collectionVariables.get('flow_kcc_run'));",
+                    "pm.expect(b.vaardigheid).to.eql('newman-skill-' + pm.collectionVariables.get('flow_kcc_run'));",
+                    "pm.expect(b.escalatieFlag).to.eql(false);", "pm.expect(b.estimatedWaitTime).to.eql(200);",
+                    "pm.expect(b.fallbackRol).to.eql(null);"),
+        body=CALL),
+    req('a call on a number no plan answers is refused', 'POST', BP + '/route', status(400) + kerr('No active belplan for number'),
+        body={'phoneNumber': '+31-newman-nobody-' + RUN, 'menuSelection': 'x'}),
+    req('an anonymous caller cannot route a call', 'POST', BP + '/route', status(401) +
+        t('no route is returned', "pm.expect(pm.response.json()).to.not.have.property('destinationSpecialistId');"), who=None, body=CALL),
+    req('the free specialist\'s queue grows to nine', 'PATCH', OR + '/specialistBeschikbaarheid/{{flow_spec_2}}',
+        status(200) + t('the queue is stored', "pm.expect(pm.response.json().currentQueueLength).to.eql(9);"), body={'currentQueueLength': 9}),
+    req('now the busy specialist has the shortest queue and takes the call', 'POST', BP + '/route',
+        routed_call('the other specialist is chosen', "pm.expect(b.destinationSpecialistId).to.eql('newman-spec-busy-' + pm.collectionVariables.get('flow_kcc_run'));",
+                    "pm.expect(b.estimatedWaitTime).to.eql(360);", "pm.expect(b.escalatieFlag).to.eql(false);"),
+        body=CALL),
+    req('the busy specialist\'s queue grows to six, past the overflow threshold of five', 'PATCH', OR + '/specialistBeschikbaarheid/{{flow_spec_1}}',
+        status(200) + t('the queue is stored', "pm.expect(pm.response.json().currentQueueLength).to.eql(6);"), body={'currentQueueLength': 6}),
+    req('with every queue too long the call overflows to the plan\'s fallback role', 'POST', BP + '/route',
+        routed_call('nobody is chosen, the call escalates with the average wait',
+                    "pm.expect(b.destinationSpecialistId).to.eql(null);", "pm.expect(b.escalatieFlag).to.eql(true);",
+                    "pm.expect(b.fallbackRol).to.eql('newman-generalist');",
+                    "pm.expect(b.estimatedWaitTime).to.eql((6 + 9 + 0) * Math.floor((120 + 200 + 0) / 3));"),
+        body=CALL),
+    req('a non-admin cannot change the plan', 'PUT', BP + '/{{flow_belplan}}', ADMIN_ONLY, who=USER, body={'isActive': False}),
+    req('an anonymous caller cannot change the plan', 'PUT', BP + '/{{flow_belplan}}', status(401) +
+        t('no plan is returned', "pm.expect(pm.response.json()).to.not.have.property('id');"), who=None, body={'isActive': False}),
+    req('the plan is switched off', 'PUT', BP + '/{{flow_belplan}}',
+        status(200) + t('the plan is stored inactive, its name kept', "const b = pm.response.json();", "pm.expect(b.isActive).to.eql(false);",
+                        "pm.expect(b.name).to.eql('Newman belplan ' + pm.collectionVariables.get('flow_kcc_run'));"),
+        body={'isActive': False}),
+    req('a switched-off plan no longer answers the number', 'POST', BP + '/route', status(400) + kerr('No active belplan for number'), body=CALL),
+]
+kcc_belplan_cleanup = [
+    req('delete the call plan', 'DELETE', OR + '/belplan/{{flow_belplan}}', status(204, 200)),
+    req('delete the busy specialist', 'DELETE', OR + '/specialistBeschikbaarheid/{{flow_spec_1}}', status(204, 200)),
+    req('delete the free specialist', 'DELETE', OR + '/specialistBeschikbaarheid/{{flow_spec_2}}', status(204, 200)),
+    req('delete the specialist in a call', 'DELETE', OR + '/specialistBeschikbaarheid/{{flow_spec_3}}', status(204, 200)),
+]
+
 cleanup = [
     req('delete the goal', 'DELETE', '/index.php/apps/openregister/api/objects/dossiq/casePlanGoal/{{flow_goal}}', status(204, 200)),
     req('the case has no goals left', 'GET', C + '/goals',
@@ -1938,14 +2023,15 @@ items = [setup,
          {'name': '23 seeded: a handler\'s absence covered by a substitute (refusals, substituted work, actions, caseload release, revoke)', 'item': substitution},
          {'name': '24 seeded: KCC routing rules (refusals, priority, escalation, agent ranking, switched off, deleted)', 'item': kcc_routing},
          {'name': '25 seeded: KCC contact moments and callbacks (refusals, owner scope, filters, related, update, cancel)', 'item': kcc_contacts},
-         {'name': '98 cleanup', 'item': cleanup + sub_cleanup + kcc_cleanup + kcc_contacts_cleanup}] + teardown
+         {'name': '26 seeded: call plans route a call to a specialist (shortest queue, overflow, switched off) and specialist availability', 'item': kcc_belplan},
+         {'name': '98 cleanup', 'item': cleanup + sub_cleanup + kcc_cleanup + kcc_contacts_cleanup + kcc_belplan_cleanup}] + teardown
 if os.environ.get('DQ_WITHOUT_TERMFOLLOW'):
     # dossiq#9241 (term-follow decline fix) not on the base yet: leave part 17 out.
     items = [i for i in items if not i.get('name', '').startswith('22 ')]
     for i in items:
         if i.get('name') == '98 cleanup':
             i['item'] = [r for r in i['item'] if 'flow_tf_' not in json.dumps(r)]
-variables = read['variable'] + [{'key': k, 'value': ''} for k in ('flow_case_type', 'flow_case', 'flow_case_2', 'flow_goal', 'flow_finding_type', 'flow_finding_case', 'flow_session_type', 'flow_session_case', 'flow_finding', 'flow_far', 'flow_near', 'flow_session', 'flow_session_waived', 'flow_template', 'flow_run', 'flow_link_type', 'flow_link_case', 'flow_link_parent', 'flow_adm_type', 'flow_adm_case', 'flow_ref_role', 'flow_ref_type', 'flow_ref_type_2', 'flow_ref_case', 'flow_ref_case_2', 'flow_formula', 'flow_tender', 'flow_supplier', 'flow_bid_1', 'flow_bid_2', 'flow_bid_3', 'flow_evaluation_1', 'flow_evaluation_2', 'flow_work_case', 'flow_incident', 'flow_life_type', 'flow_life_case', 'flow_acts_case', 'flow_hand_case', 'flow_transfer_1', 'flow_transfer_2', 'flow_cust_case', 'flow_takeover_1', 'flow_takeover_2', 'flow_cust_moved_at', 'flow_arch_case', 'flow_term_slug', 'flow_term_type', 'flow_term_def', 'flow_term_case', 'flow_term_auto', 'flow_term', 'flow_term_end', 'flow_term_far', 'flow_term_ext', 'flow_term_sup', 'flow_ms_type', 'flow_ms_1', 'flow_ms_2', 'flow_ms_other', 'flow_ms_case', 'flow_tf_source', 'flow_tf_first', 'flow_tf_second', 'flow_tf_term_source', 'flow_tf_term_first', 'flow_tf_term_second', 'flow_tf_source_end', 'flow_tf_first_end', 'flow_tf_second_end', 'flow_tf_source_new', 'flow_tf_first_new', 'flow_tf_task_first', 'flow_tf_task_second', 'flow_handler', 'flow_handler_password', 'flow_handler_token', 'flow_sub_start', 'flow_sub_end', 'flow_sub_type', 'flow_sub_case', 'flow_sub', 'flow_sub_scoped', 'flow_sub_again', 'flow_kcc_run', 'flow_kcc_agent_1', 'flow_kcc_agent_2', 'flow_kcc_agent_3', 'flow_kcc_rule_a', 'flow_kcc_rule_b', 'flow_cm_1', 'flow_cm_2', 'flow_cb')]
+variables = read['variable'] + [{'key': k, 'value': ''} for k in ('flow_case_type', 'flow_case', 'flow_case_2', 'flow_goal', 'flow_finding_type', 'flow_finding_case', 'flow_session_type', 'flow_session_case', 'flow_finding', 'flow_far', 'flow_near', 'flow_session', 'flow_session_waived', 'flow_template', 'flow_run', 'flow_link_type', 'flow_link_case', 'flow_link_parent', 'flow_adm_type', 'flow_adm_case', 'flow_ref_role', 'flow_ref_type', 'flow_ref_type_2', 'flow_ref_case', 'flow_ref_case_2', 'flow_formula', 'flow_tender', 'flow_supplier', 'flow_bid_1', 'flow_bid_2', 'flow_bid_3', 'flow_evaluation_1', 'flow_evaluation_2', 'flow_work_case', 'flow_incident', 'flow_life_type', 'flow_life_case', 'flow_acts_case', 'flow_hand_case', 'flow_transfer_1', 'flow_transfer_2', 'flow_cust_case', 'flow_takeover_1', 'flow_takeover_2', 'flow_cust_moved_at', 'flow_arch_case', 'flow_term_slug', 'flow_term_type', 'flow_term_def', 'flow_term_case', 'flow_term_auto', 'flow_term', 'flow_term_end', 'flow_term_far', 'flow_term_ext', 'flow_term_sup', 'flow_ms_type', 'flow_ms_1', 'flow_ms_2', 'flow_ms_other', 'flow_ms_case', 'flow_tf_source', 'flow_tf_first', 'flow_tf_second', 'flow_tf_term_source', 'flow_tf_term_first', 'flow_tf_term_second', 'flow_tf_source_end', 'flow_tf_first_end', 'flow_tf_second_end', 'flow_tf_source_new', 'flow_tf_first_new', 'flow_tf_task_first', 'flow_tf_task_second', 'flow_handler', 'flow_handler_password', 'flow_handler_token', 'flow_sub_start', 'flow_sub_end', 'flow_sub_type', 'flow_sub_case', 'flow_sub', 'flow_sub_scoped', 'flow_sub_again', 'flow_kcc_run', 'flow_kcc_agent_1', 'flow_kcc_agent_2', 'flow_kcc_agent_3', 'flow_kcc_rule_a', 'flow_kcc_rule_b', 'flow_cm_1', 'flow_cm_2', 'flow_cb', 'flow_spec_1', 'flow_spec_2', 'flow_spec_3', 'flow_belplan')]
 col = {'info': {'name': 'dossiq-api-flows',
                 'description': 'Seeded success paths on dossiq\'s own case routes: seeds a case type and two cases through the OpenRegister objects API, then adds/lists/closes a goal, checks the access purpose, relates/unrelates the cases (both sides), records/approves a finding with the letter refusals, plans/attends/minutes/waives a hearing, submits conforming and failing checklist runs, links and unlinks a declared relation role, judges admissibility and checks the refusal guards, refuses a case to a declared role\'s team and to a destination no role answers, scores admissible bids with the case\'s price-quality formula and reads the ranked evaluation matrix, raises and clears the attention flag, claims and releases a case, records/assigns/settles an incident, suspends/resumes/extends a case up to its limit, holds and releases a case, records incompleteness, drafts and promotes a case, hands a case to a team (refused, then accepted), merges a duplicate case into another, reads a case\'s chain of custody and its holder on a day, asks for a takeover that is refused and then accepted (the chain moves, the seat follows) and reads the unit\'s holdings, archives a finished case, restores it and archives it again, opens a case\'s statutory term (by itself and by hand), pauses, resumes, extends it to its ceiling and past it as a supervisor, completes it and reads its history, marks a milestone, reads the progress and the board and reverses it, offers a moved term to the cases that wait on it (one declines, one accepts), with error paths and non-admin/anonymous refusals on the real objects, removes the goal, finding, hearings, checklist template, organisation role, scoring formula, supplier, bids, evaluations, incident, handovers, takeovers, term instances, term definition and milestones; the cases stay because the case schema is archival (delete refused, asserted), and each run seeds fresh ones. Generated by cov/tools/newman-flows/gen_dq.py on the sig-pipeline/state branch.',
                 'schema': 'https://schema.getpostman.com/json/collection/v2.1.0/collection.json'},
