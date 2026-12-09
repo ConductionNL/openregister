@@ -1661,6 +1661,7 @@ components:
       - ".*/lib/Controller/Support/AuthDenialWarning[.]php"
       - ".*/lib/Controller/Support/BulkJobsControllerServices[.]php"
       - ".*/lib/Controller/Support/BulkJobsDomain[.]php"
+      - ".*/lib/Controller/Support/BulkJobsPlatform[.]php"
       - ".*/lib/Controller/Support/CalculationsControllerServices[.]php"
       - ".*/lib/Controller/Support/CalendarEventsControllerServices[.]php"
       - ".*/lib/Controller/Support/CalendarFeedControllerServices[.]php"

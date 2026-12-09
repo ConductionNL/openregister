@@ -430,6 +430,7 @@ Controller/Support/AuditTrailReaders.php,12,Controller,Compliance,Compliance/Con
 Controller/Support/BulkControllerServices.php,10,Controller,Access,Access/Controller/Support/BulkControllerServices.php,0,,Core
 Controller/Support/BulkJobsControllerServices.php,10,Controller,Flows,Flows/Controller/Support/BulkJobsControllerServices.php,0,,Processes
 Controller/Support/BulkJobsDomain.php,16,Controller,Flows,Flows/Controller/Support/BulkJobsDomain.php,0,,Processes
+Controller/Support/BulkJobsPlatform.php,15,Controller,Flows,Flows/Controller/Support/BulkJobsPlatform.php,0,,Processes
 Controller/Support/BulkPlatform.php,14,Controller,Access,Access/Controller/Support/BulkPlatform.php,0,,Core
 Controller/Support/BulkStore.php,16,Controller,Access,Access/Controller/Support/BulkStore.php,0,,Core
 Controller/Support/CalculationsControllerServices.php,16,Controller,Flows,Flows/Controller/Support/CalculationsControllerServices.php,0,,Processes
