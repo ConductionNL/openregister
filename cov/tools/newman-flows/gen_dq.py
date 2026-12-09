@@ -15,6 +15,8 @@ MISSING = '00000000-0000-4000-8000-000000000000'
 # dossiq answer-as-the-holder/addressee fix (cov-newman-4 run 11): a non-admin holder answers a takeover,
 # a non-admin agent routes a call to the plan's specialists, the addressee answers a transfer.
 ANSWER_FIX = not os.environ.get('DQ_WITHOUT_ANSWER_FIX')
+# dossiq ending-first limit fix (cov-newman-4 run 12): limit=0/1000/many answered a 500 HTML page from the framework's limit range check.
+ENDING_FIRST_FIX = not os.environ.get('DQ_WITHOUT_ENDING_FIRST_FIX')
 
 def save(var, expr):
     return f"pm.collectionVariables.set('{var}', {expr});"
@@ -2525,6 +2527,232 @@ term_defs_cleanup = [
     req('delete the term definition of part 30', 'DELETE', OR + '/deadlineDefinition/{{flow_tdef}}', status(204, 200)),
 ]
 
+# Part 31 (cov-newman-4 run 12): the deadline reports over seeded terms of one fresh case type.
+# Four cases (a new statutory term withdraws the case's running one, so each running term has its own case):
+# A holds a term met in time, one decided late and one running (ends in three days); B one exceeded;
+# C one extended (ends tomorrow); D one paused whose end lies in the past. All start 2021-04-01, so
+# the quarter 2021-Q2 holds exactly these six for the type. A notice of default on B's term has a
+# running penalty (the engine caps it at the Awb ceiling, EUR 1442); a notice on A's late term has a
+# definitive penalty of EUR 500 with one payout on hold (objection) and one paid in 2021.
+REP_KEYS = ('totalCases', 'overrunCount', 'runningCount', 'dueThisWeekCount', 'overdueCount', 'penaltyRunningCount', 'penaltyRunningEuros')
+REP_START = '2021-04-01T09:00:00+00:00'
+NOT_ADMIN_REPORT = status(403) + t('the refusal says the report is for the reporting roles',
+                                   "pm.expect(pm.response.json().message).to.include('controller and beheerder');")
+ANON_REPORT = status(401) + t('no figures are returned', "const b = pm.response.json();",
+                              "pm.expect(b).to.not.have.property('perType');", "pm.expect(b).to.not.have.property('terms');",
+                              "pm.expect(b).to.not.have.property('rows');", "pm.expect(b).to.not.have.property('notices');")
+
+def rep_case(letter):
+    return req(f'seed report case {letter}', 'POST', OR + '/case',
+               status(201) + t('the case is stored on the report type', "const b = pm.response.json();",
+                               "pm.expect(b.caseType).to.eql(pm.collectionVariables.get('flow_rep_type'));",
+                               save(f'flow_rep_case_{letter.lower()}', 'b.id')),
+               body={'title': f'Newman report case {letter}', 'caseType': '{{flow_rep_type}}'})
+
+def rep_term(name, var, letter, **fields):
+    body = {'case': '{{flow_rep_case_%s}}' % letter.lower(), 'kind': 'statutory', 'startDate': REP_START,
+            'endDateCalculated': '2021-05-27', 'endDateCurrent': '2021-05-27', **fields}
+    return req(name, 'POST', OR + '/deadlineInstance',
+               status(201) + t('the term is stored with its status', "const b = pm.response.json();",
+                               f"pm.expect(b.status).to.eql({json.dumps(fields['status'])});", save(var, 'b.id')),
+               body=body)
+
+def kpi_delta(title, **delta):
+    lines = ["const b = pm.response.json();", "const a = JSON.parse(pm.collectionVariables.get('flow_rep_kpi0'));"]
+    lines += [f"pm.expect(b.{k}).to.eql(a.{k} + {v});" for k, v in delta.items()]
+    return t(title, *lines)
+
+def term_index(letter):
+    return f"terms.findIndex(x => x.caseId === pm.collectionVariables.get('flow_rep_case_{letter}'))"
+
+reports = [
+    req('seed a case type for the reports', 'POST', OR + '/caseType',
+        status(201) + t('the case type carries its slug', "const b = pm.response.json();",
+                        "pm.expect(b.identifier).to.eql(pm.collectionVariables.get('flow_rep_slug'));", save('flow_rep_type', 'b.id')),
+        body={'title': '{{flow_rep_title}}', 'identifier': '{{flow_rep_slug}}'},
+        pre="pm.collectionVariables.set('flow_rep_slug', 'newman-flows-report-' + Date.now());\n"
+            "pm.collectionVariables.set('flow_rep_title', 'Newman report type ' + pm.collectionVariables.get('flow_rep_slug'));"),
+    rep_case('A'), rep_case('B'), rep_case('C'), rep_case('D'),
+    req('the type has no term definition, so its cases opened no term', 'GET', OR + '/deadlineInstance?case={{flow_rep_case_a}}',
+        status(200) + t('no term on case A', "pm.expect(pm.response.json().results).to.be.an('array').that.is.empty;")),
+    req('read the dashboard figures before the terms are seeded', 'GET', TD + '/dashboard/kpi',
+        status(200) + t('every figure is a number', "const b = pm.response.json();",
+                        *[f"pm.expect(b.{k}).to.be.a('number');" for k in REP_KEYS],
+                        "pm.collectionVariables.set('flow_rep_kpi0', JSON.stringify(b));"),
+        pre=DAYS_JS + "\nconst today = new Date().toISOString().slice(0, 10);"
+            "\npm.collectionVariables.set('flow_rep_soon1', addDays(today, 1));"
+            "\npm.collectionVariables.set('flow_rep_soon3', addDays(today, 3));"),
+    rep_term('seed a term on A decided within its end', 'flow_rep_met', 'A', status='completed', voltooiDatum='2021-05-20'),
+    rep_term('seed a term on A decided after its end', 'flow_rep_late', 'A', status='completed', voltooiDatum='2021-06-10'),
+    rep_term('seed a term on A that runs and ends in three days', 'flow_rep_run', 'A', status='lopend', endDateCurrent='{{flow_rep_soon3}}'),
+    rep_term('seed an exceeded term on B', 'flow_rep_exceeded', 'B', status='exceeded'),
+    rep_term('seed a term on C extended once, ending tomorrow', 'flow_rep_ext', 'C', status='verlengd', countExtensions=1,
+             endDateCurrent='{{flow_rep_soon1}}'),
+    rep_term('seed a paused term on D whose end has passed', 'flow_rep_paused', 'D', status='paused'),
+    req('seed a notice of default on the exceeded term', 'POST', OR + '/noticeOfDefault',
+        status(201) + t('the notice points at the term', "const b = pm.response.json();",
+                        "pm.expect(b.deadlineInstance).to.eql(pm.collectionVariables.get('flow_rep_exceeded'));", save('flow_rep_notice_1', 'b.id')),
+        body={'deadlineInstance': '{{flow_rep_exceeded}}', 'receiptDate': '2021-06-01', 'notificationChannel': 'email', 'validityStatus': 'valid'}),
+    req('seed the running penalty of that notice', 'POST', OR + '/penaltyPaymentCalculation',
+        status(201) + t('the engine accrues it to the Awb ceiling of EUR 1442', "const b = pm.response.json();",
+                        "pm.expect(b.status).to.eql('lopend');", "pm.expect(b.cumulativeAmount).to.eql(144200);",
+                        save('flow_rep_calc_1', 'b.id')),
+        body={'noticeOfDefault': '{{flow_rep_notice_1}}', 'deadlineInstance': '{{flow_rep_exceeded}}', 'startDate': '2021-06-15', 'status': 'lopend'}),
+    req('seed a notice of default on the term decided late', 'POST', OR + '/noticeOfDefault',
+        status(201) + t('the notice is stored', "pm.expect(pm.response.json().validityStatus).to.eql('valid');",
+                        save('flow_rep_notice_2', 'pm.response.json().id')),
+        body={'deadlineInstance': '{{flow_rep_late}}', 'receiptDate': '2021-06-02', 'notificationChannel': 'post', 'validityStatus': 'valid'}),
+    req('seed its definitive penalty of EUR 500, stopped on 1 July 2021', 'POST', OR + '/penaltyPaymentCalculation',
+        status(201) + t('the definitive amount stays as stored', "const b = pm.response.json();",
+                        "pm.expect(b.definitiveAmount).to.eql(50000);", "pm.expect(b.stoppedOn).to.eql('2021-07-01');",
+                        save('flow_rep_calc_2', 'b.id')),
+        body={'noticeOfDefault': '{{flow_rep_notice_2}}', 'deadlineInstance': '{{flow_rep_late}}', 'startDate': '2021-06-16',
+              'stoppedOn': '2021-07-01', 'definitiveAmount': 50000, 'cumulativeAmount': 50000, 'status': 'completed'}),
+    req('seed a payout of EUR 500 held by an objection', 'POST', OR + '/dwangsomUitbetaling',
+        status(201) + t('the payout is on hold', "pm.expect(pm.response.json().status).to.eql('on-hold-objection');",
+                        save('flow_rep_pay_1', 'pm.response.json().id')),
+        body={'penaltyPaymentCalculation': '{{flow_rep_calc_2}}', 'amount': 50000, 'reference': 'NEWMAN-HELD-{{flow_rep_slug}}',
+              'status': 'on-hold-objection'}),
+    req('seed a payout of EUR 200 paid on 2 August 2021 without a bank reference', 'POST', OR + '/dwangsomUitbetaling',
+        status(201) + t('the payout is paid', "pm.expect(pm.response.json().status).to.eql('paid');",
+                        save('flow_rep_pay_2', 'pm.response.json().id')),
+        body={'penaltyPaymentCalculation': '{{flow_rep_calc_2}}', 'amount': 20000, 'reference': 'NEWMAN-PAID-{{flow_rep_slug}}',
+              'status': 'paid', 'actualPaymentDate': '2021-08-02'}),
+
+    # The quarterly report.
+    req('the quarterly report counts the six terms of the type', 'GET', TD + '/reports/quarterly?periode=2021-Q2',
+        status(200) + t('met 1, missed 2, running 2, suspended 1, one overrun, one extension, a third on time', "const b = pm.response.json();",
+                        "pm.expect(b.from).to.eql('2021-04-01');", "pm.expect(b.until).to.eql('2021-06-30');",
+                        "const r = b.perType[pm.collectionVariables.get('flow_rep_slug')];",
+                        "pm.expect(r.title).to.eql(pm.collectionVariables.get('flow_rep_title'));",
+                        "pm.expect(r.total).to.eql(6);", "pm.expect(r.received).to.eql(6);",
+                        "pm.expect(r.met).to.eql(1);", "pm.expect(r.missed).to.eql(2);",
+                        "pm.expect(r.running).to.eql(2);", "pm.expect(r.suspended).to.eql(1);",
+                        "pm.expect(r.overruns).to.eql(1);", "pm.expect(r.extensions).to.eql(1);",
+                        "pm.expect(r.withinTermPct).to.eql(33.3);", "pm.expect(r.metShare).to.eql(33.3);")
+        + t('both notices of default and both penalties are counted', "const b = pm.response.json();",
+            "const r = b.perType[pm.collectionVariables.get('flow_rep_slug')];",
+            "pm.expect(r.noticesOfDefault).to.eql(2);", "pm.expect(r.penaltyTotalCents).to.eql(194200);",
+            "const row = b.rows.find(x => x.caseType === pm.collectionVariables.get('flow_rep_slug'));",
+            "pm.expect(row.penaltyTotalEuros).to.eql(1942);", "pm.expect(row.caseTypeTitle).to.eql(r.title);",
+            "pm.expect(b.summaryRows[0].decided).to.be.at.least(3);",
+            "pm.expect(b.metadata.unresolvedInstances).to.not.include(pm.collectionVariables.get('flow_rep_met'));")),
+    req('the quarter before holds none of them', 'GET', TD + '/reports/quarterly?periode=2021-Q1',
+        status(200) + t('the type is not in the quarter', "pm.expect(pm.response.json().perType).to.not.have.property(pm.collectionVariables.get('flow_rep_slug'));")),
+    req('a department filter leaves out terms of no department', 'GET', TD + '/reports/quarterly?periode=2021-Q2&department=newman-no-such-department',
+        status(200) + t('the department is echoed and the type is not counted', "const b = pm.response.json();",
+                        "pm.expect(b.department).to.eql('newman-no-such-department');",
+                        "pm.expect(b.perType).to.not.have.property(pm.collectionVariables.get('flow_rep_slug'));")),
+    req('a quarterly report without a period is refused', 'GET', TD + '/reports/quarterly', status(400) + tmsg('periode is required')),
+    req('a fifth quarter is refused', 'GET', TD + '/reports/quarterly?periode=2021-Q5', status(400) + tmsg('Invalid periode')),
+    req('a non-admin outsider cannot read the quarterly report', 'GET', TD + '/reports/quarterly?periode=2021-Q2', NOT_ADMIN_REPORT, who=USER),
+    req('an anonymous caller cannot read the quarterly report', 'GET', TD + '/reports/quarterly?periode=2021-Q2', ANON_REPORT, who=None),
+
+    # The dashboard.
+    req('the dashboard counts the seeded terms on top of what was there', 'GET', TD + '/dashboard/kpi',
+        status(200) + kpi_delta('six more terms, one overrun, three more running, two due this week, one overdue, one running penalty of EUR 1442',
+                                totalCases=6, overrunCount=1, runningCount=3, dueThisWeekCount=2, overdueCount=1,
+                                penaltyRunningCount=1, penaltyRunningEuros=1442)),
+    req('the dashboard over 2021-Q2 shows the type at a third on time', 'GET', TD + '/dashboard/kpi?from=2021-04-01&to=2021-06-30',
+        status(200) + t('the type is a bar at 33.3 percent', "const o = pm.response.json().onTimeByCaseType;",
+                        "const i = o.labels.indexOf(pm.collectionVariables.get('flow_rep_title'));",
+                        "pm.expect(i).to.be.at.least(0);", "pm.expect(o.shares[i]).to.eql(33.3);")),
+    req('the dashboard over 2022 does not show the type', 'GET', TD + '/dashboard/kpi?from=2022-01-01&to=2022-12-31',
+        status(200) + t('no bar for the type', "pm.expect(pm.response.json().onTimeByCaseType.labels).to.not.include(pm.collectionVariables.get('flow_rep_title'));")),
+    req('a non-admin outsider cannot read the dashboard', 'GET', TD + '/dashboard/kpi', NOT_ADMIN_REPORT, who=USER),
+    req('an anonymous caller cannot read the dashboard', 'GET', TD + '/dashboard/kpi',
+        status(401) + t('no figures are returned', "pm.expect(pm.response.json()).to.not.have.property('totalCases');"), who=None),
+
+    # The terms that end first.
+    req('the terms that end first list the running terms, the overdue one first', 'GET', TD + '/ending-first?limit=25',
+        status(200) + t('D (ended), then C (tomorrow), then A (in three days); B and the decided terms are not listed',
+                        "const terms = pm.response.json().terms;",
+                        f"const d = {term_index('d')}, c = {term_index('c')}, a = {term_index('a')}, b = {term_index('b')};",
+                        "pm.expect(d).to.be.at.least(0);", "pm.expect(d).to.be.below(c);", "pm.expect(c).to.be.below(a);",
+                        "pm.expect(b).to.eql(-1);",
+                        "pm.expect(terms[d].endDate).to.eql('2021-05-27');", "pm.expect(terms[d].daysLeft).to.be.below(0);",
+                        "pm.expect(terms[c].endDate).to.eql(pm.collectionVariables.get('flow_rep_soon1'));", "pm.expect(terms[c].daysLeft).to.eql(1);",
+                        "pm.expect(terms[a].endDate).to.eql(pm.collectionVariables.get('flow_rep_soon3'));", "pm.expect(terms[a].daysLeft).to.eql(3);",
+                        "pm.expect(terms[a].caseLabel).to.include('Newman report case A');",
+                        "pm.expect(terms.filter(x => x.caseId === pm.collectionVariables.get('flow_rep_case_a'))).to.have.lengthOf(1);")),
+    req('a limit of one gives the term that ends first', 'GET', TD + '/ending-first?limit=1',
+        status(200) + t('one term, ended no later than D\'s', "const terms = pm.response.json().terms;",
+                        "pm.expect(terms).to.have.lengthOf(1);", "pm.expect(terms[0].endDate <= '2021-05-27').to.eql(true);")),
+    req('a non-admin outsider cannot read the terms that end first', 'GET', TD + '/ending-first', NOT_ADMIN_REPORT, who=USER),
+    req('an anonymous caller cannot read the terms that end first', 'GET', TD + '/ending-first', ANON_REPORT, who=None),
+
+    # The notices of default.
+    req('the notices list both notices with their penalty, newest first', 'GET', TD + '/notices',
+        status(200) + t('B\'s notice runs at EUR 1442, A\'s is definitive at EUR 500 and paid', "const n = pm.response.json().notices;",
+                        "const i1 = n.findIndex(x => x.id === pm.collectionVariables.get('flow_rep_notice_1'));",
+                        "const i2 = n.findIndex(x => x.id === pm.collectionVariables.get('flow_rep_notice_2'));",
+                        "pm.expect(i2).to.be.at.least(0);", "pm.expect(i2).to.be.below(i1);",
+                        "pm.expect(n[i1].caseId).to.eql(pm.collectionVariables.get('flow_rep_case_b'));",
+                        "pm.expect(n[i1].caseLabel).to.include('Newman report case B');",
+                        "pm.expect(n[i1].receiptDate).to.eql('2021-06-01');", "pm.expect(n[i1].validityStatus).to.eql('valid');",
+                        "pm.expect(n[i1].penaltyState).to.eql('running');", "pm.expect(n[i1].penaltyEuros).to.eql(1442);",
+                        "pm.expect(n[i1].financeState).to.eql('amount-open');",
+                        "pm.expect(n[i1].accruingAmountId).to.eql(pm.collectionVariables.get('flow_rep_calc_1'));",
+                        "pm.expect(n[i2].caseId).to.eql(pm.collectionVariables.get('flow_rep_case_a'));",
+                        "pm.expect(n[i2].penaltyState).to.eql('definitive');", "pm.expect(n[i2].penaltyEuros).to.eql(500);",
+                        "pm.expect(n[i2].penaltySince).to.eql('2021-06-16');", "pm.expect(n[i2].financeState).to.eql('paid');")),
+    req('a non-admin outsider cannot read the notices', 'GET', TD + '/notices', NOT_ADMIN_REPORT, who=USER),
+    req('an anonymous caller cannot read the notices', 'GET', TD + '/notices', ANON_REPORT, who=None),
+
+    # The penalty payments and the annual statement.
+    req('the penalty payments of 2021 name both payouts by case', 'GET', TD + '/reports/penalty-payments?year=2021',
+        status(200) + t('EUR 500 on hold and EUR 200 paid, forfeited on 1 July 2021, on case A of the type', "const b = pm.response.json();",
+                        "pm.expect(b.year).to.eql(2021);",
+                        "const held = b.rows.find(x => x.id === pm.collectionVariables.get('flow_rep_pay_1'));",
+                        "const paid = b.rows.find(x => x.id === pm.collectionVariables.get('flow_rep_pay_2'));",
+                        "pm.expect(held.caseId).to.eql(pm.collectionVariables.get('flow_rep_case_a'));",
+                        "pm.expect(held.caseTypeTitle).to.eql(pm.collectionVariables.get('flow_rep_title'));",
+                        "pm.expect(held.forfeitDate).to.eql('2021-07-01');", "pm.expect(held.amountEuros).to.eql(500);",
+                        "pm.expect(held.paymentStatus).to.eql('on-hold-objection');",
+                        "pm.expect(paid.amountEuros).to.eql(200);", "pm.expect(paid.paymentStatus).to.eql('paid');",
+                        "pm.expect(b.summary.disputedCount).to.be.at.least(1);", "pm.expect(b.summary.count).to.be.at.least(2);",
+                        "pm.expect(b.summaryRows[0].year).to.eql(2021);")),
+    req('the penalty payments of 2022 do not hold them', 'GET', TD + '/reports/penalty-payments?year=2022',
+        status(200) + t('neither payout is listed', "const ids = pm.response.json().rows.map(x => x.id);",
+                        "pm.expect(ids).to.not.include(pm.collectionVariables.get('flow_rep_pay_1'));",
+                        "pm.expect(ids).to.not.include(pm.collectionVariables.get('flow_rep_pay_2'));")),
+    req('penalty payments without a year are refused', 'GET', TD + '/reports/penalty-payments', status(400) + tmsg('year is required')),
+    req('penalty payments of 2101 are refused', 'GET', TD + '/reports/penalty-payments?year=2101', status(400) + tmsg('between 2020 and 2100')),
+    req('a non-admin outsider cannot read the penalty payments', 'GET', TD + '/reports/penalty-payments?year=2021', NOT_ADMIN_REPORT, who=USER),
+    req('an anonymous caller cannot read the penalty payments', 'GET', TD + '/reports/penalty-payments?year=2021', ANON_REPORT, who=None),
+    req('the annual statement of 2021 lists the payout paid that year', 'GET', TD + '/reports/annual?jaar=2021',
+        status(200) + t('EUR 200 paid on 2 August 2021, flagged for its missing bank reference; the held payout is not paid', "const b = pm.response.json();",
+                        "const ref = 'NEWMAN-PAID-' + pm.collectionVariables.get('flow_rep_slug');",
+                        "const row = b.rows.find(x => x.reference === ref);",
+                        "pm.expect(row.amountCents).to.eql(20000);", "pm.expect(row.actualPaymentDate).to.eql('2021-08-02');",
+                        "pm.expect(row.status).to.eql('paid');", "pm.expect(row.legalBasis).to.eql('AWB 4:17');",
+                        "pm.expect(b.warnings).to.include('Missing betalingsreferentie for ' + ref);",
+                        "pm.expect(b.rows.map(x => x.reference)).to.not.include('NEWMAN-HELD-' + pm.collectionVariables.get('flow_rep_slug'));")),
+    req('the annual statement of 2022 does not list it', 'GET', TD + '/reports/annual?jaar=2022',
+        status(200) + t('the payout is not in 2022', "pm.expect(pm.response.json().rows.map(x => x.reference)).to.not.include('NEWMAN-PAID-' + pm.collectionVariables.get('flow_rep_slug'));")),
+    req('an annual statement of 1999 is refused', 'GET', TD + '/reports/annual?jaar=1999', status(400) + tmsg('between 2020 and 2100')),
+    req('a non-admin outsider cannot read the annual statement', 'GET', TD + '/reports/annual?jaar=2021', NOT_ADMIN_REPORT, who=USER),
+    req('an anonymous caller cannot read the annual statement', 'GET', TD + '/reports/annual?jaar=2021', ANON_REPORT, who=None),
+]
+if ENDING_FIRST_FIX:
+    reports += [
+        req('a limit of zero is read as one', 'GET', TD + '/ending-first?limit=0',
+            status(200) + t('one term', "pm.expect(pm.response.json().terms).to.have.lengthOf(1);")),
+        req('a limit past the most is read as the most', 'GET', TD + '/ending-first?limit=1000',
+            status(200) + t('at most 25 terms', "pm.expect(pm.response.json().terms.length).to.be.at.most(25);")),
+        req('a limit that is not a number gives the default five', 'GET', TD + '/ending-first?limit=many',
+            status(200) + t('at most five terms', "pm.expect(pm.response.json().terms.length).to.be.at.most(5);")),
+    ]
+reports_cleanup = [
+    req('delete the paid payout of part 31', 'DELETE', OR + '/dwangsomUitbetaling/{{flow_rep_pay_2}}', status(204, 200)),
+    req('delete the held payout of part 31', 'DELETE', OR + '/dwangsomUitbetaling/{{flow_rep_pay_1}}', status(204, 200)),
+    req('delete the definitive penalty of part 31', 'DELETE', OR + '/penaltyPaymentCalculation/{{flow_rep_calc_2}}', status(204, 200)),
+    req('delete the running penalty of part 31', 'DELETE', OR + '/penaltyPaymentCalculation/{{flow_rep_calc_1}}', status(204, 200)),
+    req('delete the second notice of part 31', 'DELETE', OR + '/noticeOfDefault/{{flow_rep_notice_2}}', status(204, 200)),
+    req('delete the first notice of part 31', 'DELETE', OR + '/noticeOfDefault/{{flow_rep_notice_1}}', status(204, 200)),
+] + [req(f'delete the {w} term of part 31', 'DELETE', OR + '/deadlineInstance/{{flow_rep_%s}}' % w, status(204, 200))
+     for w in ('met', 'late', 'run', 'exceeded', 'ext', 'paused')]
+
 items = [setup,
          {'name': '01 seed: a case type and two cases', 'item': seed},
          {'name': '02 seeded: case goals (add, list, close as met)', 'item': goals},
@@ -2556,14 +2784,15 @@ items = [setup,
          {'name': '28 seeded: the mandate registries (decisions, roles, assignments, mandates, the delete guard)', 'item': mandate_reg},
          {'name': '29 seeded: the personal queue (grouping, hidden groups, digest, a case\'s stage, planned-item refusals)', 'item': personal_queue},
          {'name': '30 seeded: term definitions (create, partial change, refusals, calendar)', 'item': term_defs},
-         {'name': '98 cleanup', 'item': cleanup + sub_cleanup + kcc_cleanup + kcc_contacts_cleanup + kcc_belplan_cleanup + kcc_desk_cleanup + mandate_reg_cleanup + term_defs_cleanup}] + teardown
+         {'name': '31 seeded: the deadline reports (quarter per case type, dashboard, terms ending first, notices of default, penalty payments, annual statement)', 'item': reports},
+         {'name': '98 cleanup', 'item': cleanup + sub_cleanup + kcc_cleanup + kcc_contacts_cleanup + kcc_belplan_cleanup + kcc_desk_cleanup + mandate_reg_cleanup + term_defs_cleanup + reports_cleanup}] + teardown
 if os.environ.get('DQ_WITHOUT_TERMFOLLOW'):
     # dossiq#9241 (term-follow decline fix) not on the base yet: leave part 17 out.
     items = [i for i in items if not i.get('name', '').startswith('22 ')]
     for i in items:
         if i.get('name') == '98 cleanup':
             i['item'] = [r for r in i['item'] if 'flow_tf_' not in json.dumps(r)]
-variables = read['variable'] + [{'key': k, 'value': ''} for k in ('flow_case_type', 'flow_case', 'flow_case_2', 'flow_goal', 'flow_finding_type', 'flow_finding_case', 'flow_session_type', 'flow_session_case', 'flow_finding', 'flow_far', 'flow_near', 'flow_session', 'flow_session_waived', 'flow_template', 'flow_run', 'flow_link_type', 'flow_link_case', 'flow_link_parent', 'flow_adm_type', 'flow_adm_case', 'flow_ref_role', 'flow_ref_type', 'flow_ref_type_2', 'flow_ref_case', 'flow_ref_case_2', 'flow_formula', 'flow_tender', 'flow_supplier', 'flow_bid_1', 'flow_bid_2', 'flow_bid_3', 'flow_evaluation_1', 'flow_evaluation_2', 'flow_work_case', 'flow_incident', 'flow_life_type', 'flow_life_case', 'flow_acts_case', 'flow_hand_case', 'flow_transfer_1', 'flow_transfer_2', 'flow_cust_case', 'flow_takeover_1', 'flow_takeover_2', 'flow_cust_moved_at', 'flow_arch_case', 'flow_term_slug', 'flow_term_type', 'flow_term_def', 'flow_term_case', 'flow_term_auto', 'flow_term', 'flow_term_end', 'flow_term_far', 'flow_term_ext', 'flow_term_sup', 'flow_ms_type', 'flow_ms_1', 'flow_ms_2', 'flow_ms_other', 'flow_ms_case', 'flow_ms_rec', 'flow_tf_source', 'flow_tf_first', 'flow_tf_second', 'flow_tf_term_source', 'flow_tf_term_first', 'flow_tf_term_second', 'flow_tf_source_end', 'flow_tf_first_end', 'flow_tf_second_end', 'flow_tf_source_new', 'flow_tf_first_new', 'flow_tf_task_first', 'flow_tf_task_second', 'flow_handler', 'flow_handler_password', 'flow_handler_token', 'flow_sub_start', 'flow_sub_end', 'flow_sub_type', 'flow_sub_case', 'flow_sub', 'flow_sub_scoped', 'flow_sub_again', 'flow_kcc_run', 'flow_kcc_agent_1', 'flow_kcc_agent_2', 'flow_kcc_agent_3', 'flow_kcc_rule_a', 'flow_kcc_rule_b', 'flow_cm_1', 'flow_cm_2', 'flow_cb', 'flow_spec_1', 'flow_spec_2', 'flow_spec_3', 'flow_belplan', 'flow_kcc_cm', 'flow_kcc_new_case', 'flow_kcc_draft', 'flow_kcc_klacht', 'flow_kcc_klacht_deadline', 'flow_kcc_tr_1', 'flow_kcc_tr_2', 'flow_kcc_tr_3', 'flow_kcc_tr_4', 'flow_mr_decision', 'flow_mr_role_a', 'flow_mr_role_b', 'flow_mr_role_b_gone', 'flow_mr_assign_old', 'flow_mr_assign', 'flow_mr_mandate', 'flow_tdef')]
+variables = read['variable'] + [{'key': k, 'value': ''} for k in ('flow_case_type', 'flow_case', 'flow_case_2', 'flow_goal', 'flow_finding_type', 'flow_finding_case', 'flow_session_type', 'flow_session_case', 'flow_finding', 'flow_far', 'flow_near', 'flow_session', 'flow_session_waived', 'flow_template', 'flow_run', 'flow_link_type', 'flow_link_case', 'flow_link_parent', 'flow_adm_type', 'flow_adm_case', 'flow_ref_role', 'flow_ref_type', 'flow_ref_type_2', 'flow_ref_case', 'flow_ref_case_2', 'flow_formula', 'flow_tender', 'flow_supplier', 'flow_bid_1', 'flow_bid_2', 'flow_bid_3', 'flow_evaluation_1', 'flow_evaluation_2', 'flow_work_case', 'flow_incident', 'flow_life_type', 'flow_life_case', 'flow_acts_case', 'flow_hand_case', 'flow_transfer_1', 'flow_transfer_2', 'flow_cust_case', 'flow_takeover_1', 'flow_takeover_2', 'flow_cust_moved_at', 'flow_arch_case', 'flow_term_slug', 'flow_term_type', 'flow_term_def', 'flow_term_case', 'flow_term_auto', 'flow_term', 'flow_term_end', 'flow_term_far', 'flow_term_ext', 'flow_term_sup', 'flow_ms_type', 'flow_ms_1', 'flow_ms_2', 'flow_ms_other', 'flow_ms_case', 'flow_ms_rec', 'flow_tf_source', 'flow_tf_first', 'flow_tf_second', 'flow_tf_term_source', 'flow_tf_term_first', 'flow_tf_term_second', 'flow_tf_source_end', 'flow_tf_first_end', 'flow_tf_second_end', 'flow_tf_source_new', 'flow_tf_first_new', 'flow_tf_task_first', 'flow_tf_task_second', 'flow_handler', 'flow_handler_password', 'flow_handler_token', 'flow_sub_start', 'flow_sub_end', 'flow_sub_type', 'flow_sub_case', 'flow_sub', 'flow_sub_scoped', 'flow_sub_again', 'flow_kcc_run', 'flow_kcc_agent_1', 'flow_kcc_agent_2', 'flow_kcc_agent_3', 'flow_kcc_rule_a', 'flow_kcc_rule_b', 'flow_cm_1', 'flow_cm_2', 'flow_cb', 'flow_spec_1', 'flow_spec_2', 'flow_spec_3', 'flow_belplan', 'flow_kcc_cm', 'flow_kcc_new_case', 'flow_kcc_draft', 'flow_kcc_klacht', 'flow_kcc_klacht_deadline', 'flow_kcc_tr_1', 'flow_kcc_tr_2', 'flow_kcc_tr_3', 'flow_kcc_tr_4', 'flow_mr_decision', 'flow_mr_role_a', 'flow_mr_role_b', 'flow_mr_role_b_gone', 'flow_mr_assign_old', 'flow_mr_assign', 'flow_mr_mandate', 'flow_tdef', 'flow_rep_slug', 'flow_rep_title', 'flow_rep_type', 'flow_rep_case_a', 'flow_rep_case_b', 'flow_rep_case_c', 'flow_rep_case_d', 'flow_rep_kpi0', 'flow_rep_soon1', 'flow_rep_soon3', 'flow_rep_met', 'flow_rep_late', 'flow_rep_run', 'flow_rep_exceeded', 'flow_rep_ext', 'flow_rep_paused', 'flow_rep_notice_1', 'flow_rep_notice_2', 'flow_rep_calc_1', 'flow_rep_calc_2', 'flow_rep_pay_1', 'flow_rep_pay_2')]
 col = {'info': {'name': 'dossiq-api-flows',
                 'description': 'Seeded success paths on dossiq\'s own case routes: seeds a case type and two cases through the OpenRegister objects API, then adds/lists/closes a goal, checks the access purpose, relates/unrelates the cases (both sides), records/approves a finding with the letter refusals, plans/attends/minutes/waives a hearing, submits conforming and failing checklist runs, links and unlinks a declared relation role, judges admissibility and checks the refusal guards, refuses a case to a declared role\'s team and to a destination no role answers, scores admissible bids with the case\'s price-quality formula and reads the ranked evaluation matrix, raises and clears the attention flag, claims and releases a case, records/assigns/settles an incident, suspends/resumes/extends a case up to its limit, holds and releases a case, records incompleteness, drafts and promotes a case, hands a case to a team (refused, then accepted), merges a duplicate case into another, reads a case\'s chain of custody and its holder on a day, asks for a takeover that is refused and then accepted (the chain moves, the seat follows) and reads the unit\'s holdings, archives a finished case, restores it and archives it again, opens a case\'s statutory term (by itself and by hand), pauses, resumes, extends it to its ceiling and past it as a supervisor, completes it and reads its history, marks a milestone, reads the progress and the board and reverses it, offers a moved term to the cases that wait on it (one declines, one accepts), works the KCC desk (voorblad, redacted contact history, audited citizen lookups, a new case, a status answer, a complaint, warm transfers accepted and rejected), keeps the mandate registries (a decision listed, roles created/raised/deleted, assignments that end, a mandate moved between roles, the delete guard on a referenced role), with error paths and non-admin/anonymous refusals on the real objects, removes the goal, finding, hearings, checklist template, organisation role, scoring formula, supplier, bids, evaluations, incident, handovers, takeovers, term instances, term definition and milestones; the cases stay because the case schema is archival (delete refused, asserted), and each run seeds fresh ones. Generated by cov/tools/newman-flows/gen_dq.py on the sig-pipeline/state branch.',
                 'schema': 'https://schema.getpostman.com/json/collection/v2.1.0/collection.json'},
