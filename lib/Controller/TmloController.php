@@ -38,8 +38,7 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Core\ExportGuardInterface;
-use OCA\OpenRegister\Service\RegisterScopedSchemaResolverInterface;
-use OCA\OpenRegister\Service\RegisterScopedSchemaResolvers;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaLookupInterface;
 use OCA\OpenRegister\Service\TmloServiceInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -77,17 +76,16 @@ class TmloController extends Controller {
 	];
 
 	/**
-	 * The shared register-scoped schema resolver.
+	 * The register-scoped schema lookup (the Core schema lookup port).
 	 *
-	 * Built here rather than injected: it is a stateless collaborator over the
-	 * `RegisterMapper` + `SchemaMapper` this class already holds, so constructing
-	 * it directly keeps every existing unit test — all of which mock those two
-	 * mappers — exercising the REAL resolution path instead of a mock of the very
-	 * thing under test.
+	 * The services bag builds it over the register and schema mappers it holds,
+	 * so every existing unit test, all of which mock those two mappers, keeps
+	 * exercising the REAL resolution path instead of a mock of the very thing
+	 * under test.
 	 *
-	 * @var RegisterScopedSchemaResolverInterface
+	 * @var SchemaLookupInterface
 	 */
-	private readonly RegisterScopedSchemaResolverInterface $scopedSchemaResolver;
+	private readonly SchemaLookupInterface $scopedSchemaResolver;
 
 
 	/**
@@ -144,7 +142,7 @@ class TmloController extends Controller {
 		$this->registerMapper = $records->registerMapper;
 		$this->logger = $services->guards->logger;
 		$this->exportGate = $services->guards->exportGate;
-		$this->scopedSchemaResolver = RegisterScopedSchemaResolvers::over(registerMapper: $records->registerMapper, schemaMapper: $records->schemaMapper);
+		$this->scopedSchemaResolver = $records->schemaLookup;
 	}//end __construct()
 
 	/**
