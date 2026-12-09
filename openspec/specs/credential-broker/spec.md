@@ -1077,6 +1077,39 @@ rules as `resolveInjectable()` (#4009).
 - **THEN** it receives one field, `key`, with `secret: true`
 - @e2e exclude {unit-level contract; covered by CredentialBrokerServiceTest}
 
+### Requirement: A GitHub App credential resolves to a short-lived installation token
+
+A catalogue entry of kind `github-app-installation` (provider `github-app`,
+inject-only) SHALL store a JSON document holding a GitHub App's `appId`,
+numeric `installationId`, PEM `privateKey`, a non-empty `repositories` list of
+repository names and a non-empty `permissions` map of name to `read` or
+`write`. `resolveInjectable()` and `resolveInjectableFields()` SHALL NEVER
+return that document. Behind the same access and allowed-app guards, the
+broker SHALL sign an RS256 JWT with the private key (`iss` = `appId`, lifetime
+under ten minutes), exchange it at
+`POST https://api.github.com/app/installations/{installationId}/access_tokens`
+and return only the installation token. Every mint SHALL send `repositories`
+and `permissions` explicitly, because GitHub answers a mint without them with
+the installation's full grant. A document without either, with a malformed
+entry, or asking for the `workflows` permission SHALL be refused (fail
+closed). A minted token MAY be cached until five minutes before its expiry;
+a failed mint SHALL raise an upstream error and return nothing (#2281).
+
+#### Scenario: an allowed app gets a narrowed installation token
+
+- **GIVEN** a `github-app` credential with repositories `["hydra"]` and permissions `{"contents": "write"}`
+- **WHEN** an allowed app resolves it through `resolveInjectable()`
+- **THEN** the broker posts a signed App JWT to the installation's access_tokens endpoint with exactly those repositories and permissions
+- **AND** the app receives the installation token, never the private key
+- @e2e exclude {needs a registered GitHub App; covered by GitHubAppInstallationTokensTest}
+
+#### Scenario: a document that would mint the full installation grant is refused
+
+- **GIVEN** a `github-app` credential whose document has no `repositories`, no `permissions`, or a `workflows` permission
+- **WHEN** an allowed app resolves it
+- **THEN** the broker refuses without calling GitHub
+- @e2e exclude {unit-level contract; covered by GitHubAppInstallationTokensTest}
+
 ### Requirement: A client-credentials provider exchanges its secret for a token before the call
 
 A catalogue entry MAY declare `kind: "client-credentials"` with a `tokenExchange`
@@ -1127,3 +1160,21 @@ cannot hold it. A declared provider cannot carry this kind (#2720).
 
 - **WHEN** an allowed app asks `resolveInjectable()` for a client-credentials credential
 - **THEN** it receives null and no token request is made
+
+### Requirement: A browser broker call is bound to the app whose page was booted
+
+The session broker endpoint (`POST /api/credentials/{id}/session-request`) SHALL check a per-app session nonce (#2718). On every logged-in full-page render OpenRegister SHALL provide the initial state `openregister/broker-session` = `{appId, nonce}`, where `appId` is the app that renders the page and `nonce` is an HMAC over that app id, the session user and the session id, keyed with the instance secret. Nothing is stored. A call SHALL carry the nonce in the `X-OpenRegister-Broker-Nonce` header or the `appNonce` body field. A call whose nonce was not minted for the `appId` it names SHALL be refused with 403. A call without a nonce SHALL be refused only while the app setting `broker_session_nonce_required` is on; it is off until the shared frontend sends the nonce in every consuming app.
+
+#### Scenario: a nonce minted for another app is refused
+
+- **GIVEN** a user on dossiq's page, which received the nonce for `dossiq`
+- **WHEN** a session broker call names `appId: hermiq` and carries that nonce
+- **THEN** the call is refused with 403 and no upstream request is made
+- @e2e exclude {needs two apps' pages in one session; covered by CredentialControllerTest::testSessionBrokerNonceBindsTheBootedApp}
+
+#### Scenario: a call without a nonce while it is required
+
+- **GIVEN** `broker_session_nonce_required` is on
+- **WHEN** a session broker call carries no nonce
+- **THEN** the call is refused with 403
+- @e2e exclude {app setting without a screen; covered by CredentialControllerTest}
