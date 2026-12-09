@@ -5,7 +5,7 @@
   "or a file naming OCA\\OpenRegister\\AppInfo\\ that is not listed here. Entries that no longer occur are",
   "allowed; a cleanup PR regenerates the file to shrink it. Never add an entry to get a green build."
  ],
- "generated_on": "203ab51e3855",
+ "generated_on": "151a9792687e",
  "components": "sigrid.components.yaml",
  "scope_excludes": [
   ".*/[.]cache/.*",
@@ -513,7 +513,6 @@
   "lib/Controller/QualityController.php -> lib/Service/Quality/QualityListingRequest.php",
   "lib/Controller/QualityController.php -> lib/Service/Quality/QualityListingWindow.php",
   "lib/Controller/QualityController.php -> lib/Service/Quality/QualityStatisticsServiceInterface.php",
-  "lib/Controller/RecordTemplatesController.php -> lib/Kernel/Contracts/Core/ViewerReachInterface.php",
   "lib/Controller/RecordTemplatesController.php -> lib/Service/Rbac/ViewerReach.php",
   "lib/Controller/RegisterDescriptorController.php -> lib/Controller/Support/AdministratorOnlyGate.php",
   "lib/Controller/RegisterDescriptorController.php -> lib/Controller/Support/RegisterDescriptorControllerServices.php",
@@ -548,7 +547,6 @@
   "lib/Controller/Settings/LlmSettingsController.php -> lib/Search/Service/VectorizationServiceInterface.php",
   "lib/Controller/Settings/LlmSettingsController.php -> lib/Service/Connection/ConnectionReporterInterface.php",
   "lib/Controller/Settings/SecuritySettingsController.php -> lib/Controller/Support/SecuritySettingsControllerServices.php",
-  "lib/Controller/Settings/SecuritySettingsController.php -> lib/Kernel/Contracts/Core/RequestSecurityInterface.php",
   "lib/Controller/Settings/ValidationSettingsController.php -> lib/Controller/Support/ValidationSettingsControllerServices.php",
   "lib/Controller/SettingsController.php -> lib/Controller/Support/DatabaseServerProfile.php",
   "lib/Controller/SettingsController.php -> lib/Controller/Support/SettingsControllerServices.php",
@@ -631,7 +629,6 @@
   "lib/Controller/Support/ProcessingActivityVisibility.php -> lib/Service/OrganisationServiceInterface.php",
   "lib/Controller/Support/ProcessingPurposeControllerServices.php -> lib/Controller/Support/ControllerSession.php",
   "lib/Controller/Support/ProcessingPurposeControllerServices.php -> lib/Db/AuditTrailMapperInterface.php",
-  "lib/Controller/Support/RecordTemplatesControllerServices.php -> lib/Kernel/Contracts/Core/ViewerReachInterface.php",
   "lib/Controller/Support/RetentionControllerServices.php -> lib/Controller/Support/RetentionPlatform.php",
   "lib/Controller/Support/RetentionDomain.php -> lib/Service/Object/SaveObjectWriterInterface.php",
   "lib/Controller/Support/RetentionMappers.php -> lib/Db/AuditTrailMapperInterface.php",
