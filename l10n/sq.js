@@ -1624,7 +1624,7 @@ OC.L10N.register(
     "Extension Template" : "Shabllon i zgjatjes",
     "Extensions" : "Zgjerime",
     "External" : "E jashtme",
-    "External images and content are blocked to protect your privacy." : "Imazhet dhe përmbajtja e jashtme janë bllokuar për të mbrojtur privatësinë tënde.",
+    "External images and content are blocked to protect your privacy." : "Imazhet dhe përmbajtja e jashtme janë bllokuar për të mbrojtur privatësinë tuaj.",
     "External register" : "Regjistër i jashtëm",
     "Extra query parameters" : "Parametra shtesë pyetjesh",
     "Extract in batches on a schedule" : "Nxirr në grupe sipas një orari",
