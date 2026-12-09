@@ -310,3 +310,52 @@ describe('FlowTaskDetail verbs', () => {
 		expect(wrapper.vm.completeLabel({ id: 'done' })).toBe('Complete')
 	})
 })
+
+describe('FlowTaskDetail comment', () => {
+	it('holds a rejecting outcome until a comment is written, then sends it', async () => {
+		const wrapper = await pageWith({ uuid: 'task-1', assignee: 'alice', metadata: { outcomes: ['approved', 'rejected'] } })
+		axios.post.mockResolvedValue({})
+		const buttons = () => wrapper.findAll('[data-testid="task-complete"]')
+
+		expect(wrapper.find('[data-testid="task-comment"]').exists()).toBe(true)
+		expect(wrapper.vm.commentHint).toBe('A comment is required to reject or return the task.')
+		expect(buttons()[0].attributes('disabled')).toBeUndefined()
+		expect(buttons()[1].attributes('disabled')).toBeDefined()
+
+		wrapper.vm.comment = '  The attachment is missing.  '
+		await flushPromises()
+		expect(buttons()[1].attributes('disabled')).toBeUndefined()
+		await buttons()[1].trigger('click')
+		await flushPromises()
+
+		expect(axios.post).toHaveBeenCalledWith('/apps/openregister/api/v1/flow-tasks/task-1/complete', {
+			outcome: 'rejected',
+			comment: 'The attachment is missing.',
+		})
+	})
+
+	it.each(['Returned', ' declined ', { id: 'denied', label: 'Deny' }])('treats %p as rejecting', async (outcome) => {
+		const wrapper = await pageWith({ uuid: 'x' })
+		expect(wrapper.vm.isRejecting(outcome)).toBe(true)
+		expect(wrapper.vm.needsComment(outcome)).toBe(true)
+		expect(wrapper.vm.needsComment('approved')).toBe(false)
+	})
+
+	it('shows no hint and no field when nothing can be completed', async () => {
+		const plain = await pageWith({ uuid: 'x', assignee: 'alice' })
+		expect(plain.vm.commentHint).toBe('')
+
+		getCurrentUser.mockReturnValue(null)
+		const watcher = await pageWith(TASK)
+		expect(watcher.find('[data-testid="task-comment"]').exists()).toBe(false)
+	})
+
+	it('forgets the comment when the route moves to another task', async () => {
+		const wrapper = await pageWith(TASK)
+		wrapper.vm.comment = 'draft'
+		wrapper.vm.$options.watch['$route.params.uuid'].call(wrapper.vm)
+		await flushPromises()
+
+		expect(wrapper.vm.comment).toBe('')
+	})
+})

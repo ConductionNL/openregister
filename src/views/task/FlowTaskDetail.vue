@@ -106,6 +106,15 @@
 					</table>
 				</section>
 
+				<NcTextArea
+					v-if="canComplete"
+					class="taskComment"
+					data-testid="task-comment"
+					:label="t('openregister', 'Comment')"
+					:helperText="commentHint"
+					:modelValue="comment"
+					@update:modelValue="(value) => (comment = value)" />
+
 				<section v-if="canClaim || canComplete" class="taskActions">
 					<NcButton
 						v-if="canClaim"
@@ -120,7 +129,7 @@
 						:key="outcomeId(outcome)"
 						variant="primary"
 						data-testid="task-complete"
-						:disabled="acting"
+						:disabled="acting || needsComment(outcome)"
 						@click="complete(outcomeId(outcome))">
 						{{ completeLabel(outcome) }}
 					</NcButton>
@@ -168,8 +177,14 @@ import {
 	NcButton,
 	NcEmptyContent,
 	NcLoadingIcon,
+	NcTextArea,
 } from '@nextcloud/vue'
 import ClipboardListOutline from 'vue-material-design-icons/ClipboardListOutline.vue'
+
+/**
+ * Outcomes the server refuses without a comment (TaskInterface::REJECTING_OUTCOMES).
+ */
+const REJECTING_OUTCOMES = ['rejected', 'returned', 'declined', 'denied']
 
 /**
  * A URL of the flow task API.
@@ -190,6 +205,7 @@ export default {
 		NcButton,
 		NcEmptyContent,
 		NcLoadingIcon,
+		NcTextArea,
 	},
 
 	data() {
@@ -199,6 +215,7 @@ export default {
 			notFound: false,
 			acting: false,
 			audit: [],
+			comment: '',
 		}
 	},
 
@@ -374,6 +391,20 @@ export default {
 			}
 			return ['done']
 		},
+
+		/**
+		 * The hint under the comment field, shown while a rejecting outcome
+		 * is on offer: the server refuses one without a comment.
+		 *
+		 * @spec openspec/specs/flow-tasks/spec.md#requirement-every-lifecycle-verb-is-authorized-fail-closed
+		 * @return {string} The hint, or ''.
+		 */
+		commentHint() {
+			const rejecting = this.completeOutcomes.some((outcome) => this.isRejecting(outcome))
+			return rejecting
+				? this.t('openregister', 'A comment is required to reject or return the task.')
+				: ''
+		},
 	},
 
 	watch: {
@@ -384,6 +415,7 @@ export default {
 		 * @spec exclude UI plumbing — param-watch reload, no contract of its own
 		 */
 		'$route.params.uuid': function () {
+			this.comment = ''
 			this.load()
 		},
 	},
@@ -548,7 +580,31 @@ export default {
 		 * @return {Promise<void>} Resolves when the verb settled.
 		 */
 		complete(outcome) {
-			return this.postVerb('complete', { outcome })
+			const comment = this.comment.trim()
+			const body = comment === '' ? { outcome } : { outcome, comment }
+			return this.postVerb('complete', body)
+		},
+
+		/**
+		 * Whether an outcome entry rejects or returns the task.
+		 *
+		 * @spec exclude UI plumbing — mirrors TaskState::isRejectingOutcome
+		 * @param {object|string} outcome The outcome entry.
+		 * @return {boolean} True for a rejecting outcome.
+		 */
+		isRejecting(outcome) {
+			return REJECTING_OUTCOMES.includes(this.outcomeId(outcome).trim().toLowerCase())
+		},
+
+		/**
+		 * Whether an outcome waits for a comment before it can be sent.
+		 *
+		 * @spec exclude UI plumbing — keeps a refused completion from being sent
+		 * @param {object|string} outcome The outcome entry.
+		 * @return {boolean} True while the comment is empty for a rejecting outcome.
+		 */
+		needsComment(outcome) {
+			return this.isRejecting(outcome) && this.comment.trim() === ''
 		},
 
 		/**
@@ -701,6 +757,10 @@ export default {
 
 .taskAuditTable th {
 	font-weight: 600;
+}
+
+.taskComment {
+	margin-top: 24px;
 }
 
 .taskActions {
