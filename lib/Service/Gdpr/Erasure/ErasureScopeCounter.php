@@ -25,7 +25,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Gdpr\Erasure;
 
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Service\Deletion\DestructionScopeService;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectDestructionInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -41,14 +41,14 @@ class ErasureScopeCounter {
 	/**
 	 * Wire the counter.
 	 *
-	 * @param DestructionScopeService $scopeService What goes with an object.
-	 * @param ErasureSchemaResolver   $schemas      Schema resolution for the scope.
-	 * @param LoggerInterface         $logger       PSR logger.
+	 * @param ObjectDestructionInterface $destruction What goes with an object.
+	 * @param ErasureSchemaResolver      $schemas     Schema resolution for the scope.
+	 * @param LoggerInterface            $logger      PSR logger.
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		private readonly DestructionScopeService $scopeService,
+		private readonly ObjectDestructionInterface $destruction,
 		private readonly ErasureSchemaResolver $schemas,
 		private readonly LoggerInterface $logger,
 	) {
@@ -65,7 +65,7 @@ class ErasureScopeCounter {
 	 */
 	public function scopeCounts(ObjectEntity $object): array {
 		try {
-			$scope = $this->scopeService->preview(object: $object, schema: $this->schemas->schemaOf(object: $object));
+			$scope = $this->destruction->previewDestruction(object: $object, schema: $this->schemas->schemaOf(object: $object));
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				message: '[ErasurePreview] Could not read the destruction scope',

@@ -30,10 +30,13 @@ use OCA\OpenRegister\Db\ErasurePreview;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\SchemaMapper;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
+use PHPUnit\Framework\MockObject\MockObject;
 use OCA\OpenRegister\Service\Deletion\DestroyRightService;
 use OCA\OpenRegister\Service\Deletion\DestructionRecorder;
 use OCA\OpenRegister\Service\Deletion\DestructionRefusedException;
 use OCA\OpenRegister\Service\Deletion\DestructionScopeService;
+use OCA\OpenRegister\Service\Deletion\DestructionServices;
 use OCA\OpenRegister\Service\Deletion\RetentionClockService;
 use OCA\OpenRegister\Service\Gdpr\DataSubjectRequestService;
 use OCA\OpenRegister\Service\Gdpr\Erasure\ErasureBucket;
@@ -173,7 +176,8 @@ final class ErasureRunnerTest extends TestCase {
 			}
 		);
 
-		$destroyer = new ErasureDestroyer(new ErasureDestructionSteps(new ErasureSchemaResolver($this->createMock(SchemaMapper::class)), $scopeService, $recorder, $objectMapper), new ErasureDestroyGuard($destroyRight, $clock), new NullLogger());
+		$destruction = new DestructionServices($scopeService, $recorder, $destroyRight, $clock);
+		$destroyer   = new ErasureDestroyer(new ErasureDestructionSteps(new ErasureSchemaResolver($this->createMock(SchemaMapper::class)), $destruction, $this->forwardedDelete($objectMapper)), new ErasureDestroyGuard($destruction), new NullLogger());
 
 		return new ErasureRunner($previewService, $store, $subjects, $destroyer);
 	}//end runner()
@@ -295,4 +299,21 @@ final class ErasureRunnerTest extends TestCase {
 		self::assertSame('zaak-weg', $outcome['failed'][0]['uuid']);
 		self::assertSame([], $this->deleted);
 	}//end testAnItemThatVanishedBetweenPreviewAndRunFails()
+
+	/**
+	 * The writer port, its delete handed to the mapper double.
+	 *
+	 * @param MagicMapper&MockObject $objectMapper The mapper double the test watches.
+	 *
+	 * @return ObjectWriterInterface
+	 */
+	private function forwardedDelete(MagicMapper $objectMapper): ObjectWriterInterface {
+		$objects = $this->createMock(ObjectWriterInterface::class);
+		$objects->method('delete')->willReturnCallback(
+			static function (ObjectEntity $object) use ($objectMapper): void {
+				$objectMapper->delete($object);
+			}
+		);
+		return $objects;
+	}//end forwardedDelete()
 }//end class

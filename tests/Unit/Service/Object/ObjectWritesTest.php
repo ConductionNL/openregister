@@ -91,6 +91,13 @@ final class ObjectWritesTest extends TestCase {
 		$this->assertSame($stored, $this->writes->update(object: $object));
 	}
 
+	public function testDeleteDeletesTheObjectThroughTheMapper(): void {
+		$object = new ObjectEntity();
+		$this->mapper->expects($this->once())->method('delete')->with($object)->willReturn($object);
+
+		$this->writes->delete(object: $object);
+	}
+
 	public function testSaveRunsTheSavePathWithTheSameDataAndOptions(): void {
 		$options = new ObjectSaveOptions(uuid: "u-1");
 		$saved   = new ObjectEntity();

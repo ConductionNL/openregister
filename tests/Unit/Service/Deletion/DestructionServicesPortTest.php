@@ -25,11 +25,13 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Deletion;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Service\Deletion\DestroyRightService;
 use OCA\OpenRegister\Service\Deletion\DestructionRecorder;
 use OCA\OpenRegister\Service\Deletion\DestructionRefusedException;
 use OCA\OpenRegister\Service\Deletion\DestructionScopeService;
 use OCA\OpenRegister\Service\Deletion\DestructionServices;
 use OCA\OpenRegister\Service\Deletion\RecordDestructionCommand;
+use OCA\OpenRegister\Service\Deletion\RetentionClockService;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -59,6 +61,41 @@ final class DestructionServicesPortTest extends TestCase {
 	 */
 	private DestructionServices $services;
 
+	/**
+	 * @var DestroyRightService&MockObject
+	 */
+	private DestroyRightService $right;
+
+	/**
+	 * @var RetentionClockService&MockObject
+	 */
+	private RetentionClockService $clocks;
+
+	public function testRefusalAsksTheDestroyRightFirst(): void {
+		$object  = new ObjectEntity();
+		$refusal = new DestructionRefusedException(rule: 'right', reason: 'no');
+		$this->right->expects($this->once())->method('refusalFor')->with($object, null)->willReturn($refusal);
+		$this->clocks->expects($this->never())->method('refusalFor');
+
+		$this->assertSame($refusal, $this->services->destructionRefusal(object: $object, schema: null));
+	}
+
+	public function testRefusalThenAsksTheRetentionClocks(): void {
+		$object  = new ObjectEntity();
+		$refusal = new DestructionRefusedException(rule: 'clock', reason: 'held');
+		$this->right->method('refusalFor')->willReturn(null);
+		$this->clocks->expects($this->once())->method('refusalFor')->with($object)->willReturn($refusal);
+
+		$this->assertSame($refusal, $this->services->destructionRefusal(object: $object, schema: null));
+	}
+
+	public function testNoRefusalWhenNeitherRefuses(): void {
+		$this->right->method('refusalFor')->willReturn(null);
+		$this->clocks->method('refusalFor')->willReturn(null);
+
+		$this->assertNull($this->services->destructionRefusal(object: new ObjectEntity(), schema: new Schema()));
+	}
+
 	public function testPreviewAsksTheScopeService(): void {
 		$object = new ObjectEntity();
 		$schema = new Schema();
@@ -86,6 +123,8 @@ final class DestructionServicesPortTest extends TestCase {
 	protected function setUp(): void {
 		$this->scope    = $this->createMock(DestructionScopeService::class);
 		$this->recorder = $this->createMock(DestructionRecorder::class);
-		$this->services = new DestructionServices(scope: $this->scope, recorder: $this->recorder);
+		$this->right    = $this->createMock(DestroyRightService::class);
+		$this->clocks   = $this->createMock(RetentionClockService::class);
+		$this->services = new DestructionServices(scope: $this->scope, recorder: $this->recorder, destroyRight: $this->right, clocks: $this->clocks);
 	}
 }
