@@ -66,3 +66,4 @@
 - 2026-12-09T01:10:57Z MERGED dossiq#9246 (repeat-act guards) by the coordinator. [skip ci]
 - 2026-12-09T01:11:05Z MERGED dossiq#9247 (specs/allowlist follow this lane's PRs) by the coordinator. [skip ci]
 - 2026-12-09T01:11:15Z MERGED dossiq#9248 (term create 403) and #9249 (term event actor) by the coordinator. Only #9227 (Save draft, after #9244) left in the queue from this run. [skip ci]
+- 2026-12-09T01:11:21Z MERGED dossiq#9227 (Fixes #5329, Save draft) too. All 7 PRs of this run are in; queue empty for dossiq-a4. Close #5329 by hand (development is not the default branch). [skip ci]
