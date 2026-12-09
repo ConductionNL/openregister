@@ -182,7 +182,7 @@ class ConsentEnvelopeOnSaveListener implements IEventListener {
 	private function contextOf(ObjectCreatingEvent|ObjectUpdatingEvent $event, ObjectEntity $newObject): ?ConsentSaveContext {
 		$consentProperties = $this->consentPropertiesOf(object: $newObject);
 		$incomingData = $newObject->getObject();
-		if ($consentProperties === [] || is_array($incomingData) === false) {
+		if ($consentProperties === []) {
 			return null;
 		}
 
@@ -294,10 +294,7 @@ class ConsentEnvelopeOnSaveListener implements IEventListener {
 	 * @return array<string, array<string, mixed>>
 	 */
 	private function consentProperties(Schema $schema): array {
-		$properties = ($schema->getProperties() ?? []);
-		if (is_array($properties) === false) {
-			return [];
-		}
+		$properties = $schema->getProperties();
 
 		$found = [];
 		foreach ($properties as $name => $definition) {

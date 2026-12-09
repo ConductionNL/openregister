@@ -19,6 +19,7 @@ for a flow without visible runs. `lastRun` SHALL carry only `uuid`, `status`,
 - GIVEN flows A and B, where only A has runs
 - WHEN the summary is read for A and B
 - THEN B is present with `lastRun: null` and `runsSince: 0`
+- @e2e exclude JSON shape of GET /api/flow-runs/summary (lastRun: null, runsSince: 0); OpenRegister's flows index states its columns without the run summary, so no screen here shows it; PHPUnit FlowRunMapperSummaryTest::testEveryRequestedFlowIsAnsweredAndNeverRunReadsAsNull
 
 ### Requirement: The summary is scoped like the run history
 
@@ -31,6 +32,7 @@ SHALL be issued.
 - GIVEN a request without a user session
 - WHEN the summary is read
 - THEN the results are empty and the mapper is not called
+- @e2e exclude a request without a user session cannot come from a signed-in browser, and "the mapper is not called" is only observable on the mapper; PHPUnit FlowRunControllerTest::testTheSummaryReadsNothingWithoutASession and FlowRunSummaryReaderTest::testNoSessionCountsNothing
 
 ### Requirement: The run history narrows to several flows and a start moment
 
@@ -42,6 +44,7 @@ reads rather than ignored.
 - GIVEN `since=not-a-date`
 - WHEN the summary or the history is read
 - THEN the response is 400 naming the parameter
+- @e2e exclude a 400 for a hand-typed since=not-a-date on GET /api/flow-runs/summary and /api/flow-runs; no screen sends a free-text since; PHPUnit FlowRunControllerTest::testAnUnreadableSinceIsRefusedOnTheSummaryAndTheHistory
 
 ### Requirement: The flow list carries the run summary on request
 
@@ -57,7 +60,9 @@ answer SHALL be the plain list with neither key.
 - WHEN the list is read with `runSummarySince` set to today
 - THEN `runSummary.A.runsSince` is 3, `runSummary.B` has `lastRun: null` and `runsSince: 0`
 - AND it equals `GET /api/flow-runs/summary?flowIds=A,B&since=<today>`
+- @e2e exclude equality of two API bodies (GET /api/flows?runSummarySince= and GET /api/flow-runs/summary); OpenRegister's flows index does not render the run summary columns; PHPUnit FlowControllerTest::testIndexCarriesTheRunSummaryOfTheListedFlowsWhenAsked and FlowRunSummaryReaderTest::testAnAdministratorCountsEveryRun
 
 #### Scenario: an unreadable moment changes nothing
 - WHEN the list is read with `runSummarySince=not-a-date`
 - THEN the answer has `results`, `total`, `limit` and `offset` only
+- @e2e exclude the key set of the GET /api/flows JSON body for a malformed runSummarySince no screen sends; PHPUnit FlowControllerTest::testIndexCarriesNoRunSummaryUnlessAReadableMomentIsAsked

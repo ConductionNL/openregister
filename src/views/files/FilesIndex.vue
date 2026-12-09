@@ -1,5 +1,5 @@
 <template>
-	<NcAppContent :showDetails="sidebarOpen" @update:showDetails="toggleSidebar">
+	<NcAppContent>
 		<div class="viewContainer">
 			<!-- Header -->
 			<FilterToggleHeader
@@ -120,16 +120,27 @@
 			:file="sharingFile"
 			@close="sharingFile = null" />
 
-		<!-- Search Sidebar -->
-		<template #details>
-			<FilesSidebar
-				v-model:search="searchQuery"
-				v-model:status="statusFilter"
-				v-model:riskLevel="riskLevelFilter"
-				@update:search="handleSearchUpdate"
-				@update:status="handleStatusUpdate"
-				@update:riskLevel="handleRiskLevelUpdate" />
-		</template>
+		<!--
+			Search sidebar. NcAppContent (@nextcloud/vue 9) draws only its
+			default and list slots, so a #details slot here was dropped and the
+			filters never showed. The sidebar goes to NcContent's own level
+			(#content-vue), where every right-rail sidebar of this app renders.
+		-->
+		<Teleport to="#content-vue">
+			<NcAppSidebar
+				v-if="sidebarOpen"
+				class="files-filter-sidebar"
+				:name="t('openregister', 'Files')"
+				@update:open="sidebarOpen = $event">
+				<FilesSidebar
+					v-model:search="searchQuery"
+					v-model:status="statusFilter"
+					v-model:riskLevel="riskLevelFilter"
+					@update:search="handleSearchUpdate"
+					@update:status="handleStatusUpdate"
+					@update:riskLevel="handleRiskLevelUpdate" />
+			</NcAppSidebar>
+		</Teleport>
 	</NcAppContent>
 </template>
 
@@ -138,7 +149,7 @@ import axios from '@nextcloud/axios'
 import { showError, showSuccess } from '@nextcloud/dialogs'
 import { n, t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
-import { NcAppContent, NcEmptyContent, NcLoadingIcon } from '@nextcloud/vue'
+import { NcAppContent, NcAppSidebar, NcEmptyContent, NcLoadingIcon } from '@nextcloud/vue'
 import { defineAsyncComponent } from 'vue'
 import AlertCircleOutline from 'vue-material-design-icons/AlertCircleOutline.vue'
 import FileDocumentOutline from 'vue-material-design-icons/FileDocumentOutline.vue'
@@ -165,6 +176,7 @@ export default {
 		OffsetPager,
 		FilterToggleHeader,
 		NcAppContent,
+		NcAppSidebar,
 		NcLoadingIcon,
 		NcEmptyContent,
 		FileDocumentOutline,

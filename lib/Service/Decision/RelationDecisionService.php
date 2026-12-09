@@ -29,7 +29,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Decision;
 
 use OCA\OpenRegister\Db\Decision;
-use OCA\OpenRegister\Db\DecisionMetadataEdit;
 use OCA\OpenRegister\Db\EntityRelation;
 use OCA\OpenRegister\Exception\CustomValidationException;
 use OCA\OpenRegister\Exception\DecisionConflictException;
@@ -180,9 +179,12 @@ class RelationDecisionService implements RelationDecisionServiceInterface {
 
 		$this->stores->db->beginTransaction();
 		try {
-			$run->relation = $this->stores->relationMapper->updateDecisionMetadata(
-				edit: new DecisionMetadataEdit(relation: $run->relation, fields: $given->fields, actingUser: $run->actor)
-			);
+			// The relation store's one implementation writes the row it is given and returns the stored row.
+			// Positional: the Files mapper interface names the first parameter `$edit`, the port `$relation`.
+			// phpcs:ignore Squiz.Commenting.InlineComment.DocBlock -- PHPStan only reads @var from a /** */ block.
+			/** @var EntityRelation $updated */
+			$updated       = $this->stores->relationMapper->updateDecisionMetadata($run->relation, $given->fields, $run->actor);
+			$run->relation = $updated;
 			// On a decided relation a change of verdict or grounds is always a new decision.
 			$changed = ($run->current !== null && $before !== [$run->relation->getBases(), $run->relation->getSkipAnonymization()]);
 			if ($changed === false && $this->isNewDecision(current: $run->current, given: $given) === false) {
@@ -194,12 +196,15 @@ class RelationDecisionService implements RelationDecisionServiceInterface {
 			// Compare-and-swap on the link read at the start: two reviewers taking a
 			// first decision at once cannot both link theirs (the second finds
 			// the link taken and is refused).
-			$run->relation = $this->stores->relationMapper->linkDecision(
+			// phpcs:ignore Squiz.Commenting.InlineComment.DocBlock -- PHPStan only reads @var from a /** */ block.
+			/** @var EntityRelation $linked */
+			$linked        = $this->stores->relationMapper->linkDecision(
 				relation: $run->relation,
 				decisionUuid: (string)$decision->getUuid(),
 				expectedUuid: $run->linkedUuid,
 				guarded: true
 			);
+			$run->relation = $linked;
 			$this->stores->db->commit();
 		} catch (DecisionConflictException) {
 			$this->stores->db->rollBack();

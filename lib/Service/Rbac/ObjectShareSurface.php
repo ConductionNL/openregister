@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Rbac;
 
-use OCA\OpenRegister\Service\File\FolderManagementHandler;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFolderLookupInterface;
 use OCP\Share\IManager;
 
 /**
@@ -34,7 +34,7 @@ final class ObjectShareSurface {
 	/**
 	 * Bundle the services.
 	 *
-	 * @param FolderManagementHandler $folders      Resolves an object's NC folder.
+	 * @param ObjectFolderLookupInterface $folders      Resolves an object's NC folder.
 	 * @param IManager                $shareManager Core share manager.
 	 * @param SharerFolderAccess      $sharerAccess Gives the sharer a view of the folder.
 	 * @param ObjectShareReader|null  $shareReader  Reads the shares on the object folder. Null only in legacy fixtures.
@@ -43,7 +43,7 @@ final class ObjectShareSurface {
 	 * @param GrantAcceptance|null    $acceptance   Accepts a new user or group grant for its recipients. Null leaves it to core.
 	 */
 	public function __construct(
-		public readonly FolderManagementHandler $folders,
+		public readonly ObjectFolderLookupInterface $folders,
 		public readonly IManager $shareManager,
 		public readonly SharerFolderAccess $sharerAccess,
 		public readonly ?ObjectShareReader $shareReader = null,

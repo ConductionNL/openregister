@@ -24,7 +24,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Service\File\FolderManagementHandler;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFolderLookupInterface;
 use OCA\OpenRegister\Service\Rbac\HierarchyDescender;
 use OCA\OpenRegister\Service\Rbac\InheritedGrantLister;
 use OCA\OpenRegister\Service\Rbac\ObjectShareReader;
@@ -81,7 +81,7 @@ class ObjectShareReaderTest extends TestCase {
 		$node = $this->createMock(Folder::class);
 		$node->method('getOwner')->willReturn($folder === 'ownerless' ? null : $systemUser);
 
-		$folders = $this->createMock(FolderManagementHandler::class);
+		$folders = $this->createMock(ObjectFolderLookupInterface::class);
 		$folders->method('getObjectFolder')->willReturnCallback(
 			function () use ($node): Folder {
 				$this->created = true;

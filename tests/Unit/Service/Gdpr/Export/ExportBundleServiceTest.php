@@ -18,6 +18,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Gdpr\Export;
 
+use OCA\OpenRegister\Db\AuditRecording\AuditTrailRecorder;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Gdpr\Case\CaseObjectAccessor;
@@ -92,7 +93,7 @@ class ExportBundleServiceTest extends TestCase {
 		$tokenStore = $this->createMock(OneTimeDownloadTokenStore::class);
 		$tokenStore->expects($this->once())->method('mint')->willReturn('THE_ONE_TIME_TOKEN');
 
-		$service = new ExportBundleService(new ExportDossierSources($dsr, $accessor, $this->createMock(AuditTrailMapper::class)), new UnsignedPadesSigner(), $tokenStore, $this->createMock(LoggerInterface::class));
+		$service = new ExportBundleService(new ExportDossierSources($dsr, $accessor, new AuditTrailRecorder($this->createMock(AuditTrailMapper::class))), new UnsignedPadesSigner(), $tokenStore, $this->createMock(LoggerInterface::class));
 
 		$result = $service->generate(caseUuid: '00000000-0000-0000-0000-000000000000');
 
@@ -119,7 +120,7 @@ class ExportBundleServiceTest extends TestCase {
 		// First redeem valid, second replay refused.
 		$tokenStore->method('redeem')->willReturnOnConsecutiveCalls(true, false);
 
-		$service = new ExportBundleService(new ExportDossierSources($dsr, $accessor, $this->createMock(AuditTrailMapper::class)), new UnsignedPadesSigner(), $tokenStore, $this->createMock(LoggerInterface::class));
+		$service = new ExportBundleService(new ExportDossierSources($dsr, $accessor, new AuditTrailRecorder($this->createMock(AuditTrailMapper::class))), new UnsignedPadesSigner(), $tokenStore, $this->createMock(LoggerInterface::class));
 
 		$first = $service->download(caseUuid: 'c1', token: 't1');
 		$this->assertNotNull($first);
@@ -143,7 +144,7 @@ class ExportBundleServiceTest extends TestCase {
 		$audit = $this->createMock(AuditTrailMapper::class);
 		$audit->method('findByObjectUntil')->willReturn([]);
 
-		$service = new ExportBundleService(new ExportDossierSources($this->createMock(DataSubjectRequestService::class), $accessor, $audit), new UnsignedPadesSigner(), $this->createMock(OneTimeDownloadTokenStore::class), $this->createMock(LoggerInterface::class));
+		$service = new ExportBundleService(new ExportDossierSources($this->createMock(DataSubjectRequestService::class), $accessor, new AuditTrailRecorder($audit)), new UnsignedPadesSigner(), $this->createMock(OneTimeDownloadTokenStore::class), $this->createMock(LoggerInterface::class));
 
 		$file = $service->assembleRegulatorDossier(caseUuid: '00000000-0000-0000-0000-000000000000');
 

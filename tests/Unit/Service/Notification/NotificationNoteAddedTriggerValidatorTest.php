@@ -66,7 +66,7 @@ class NotificationNoteAddedTriggerValidatorTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-delete-is-announced-and-can-notify/specs/notificatie-engine/spec.md
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	public function testADeletedTriggerIsValidAndReserved(): void {
 		$this->assertSame(expected: [], actual: $this->errors(trigger: ['type' => 'deleted']));

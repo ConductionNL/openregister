@@ -34,9 +34,7 @@
                 }
             ]
         ],
-        "warnings": [
-            "unserialize(): Error at offset 0 of 14 bytes"
-        ]
+        "warnings": []
     },
     "class blob never woken": {
         "results": [
@@ -581,9 +579,7 @@
                 }
             ]
         ],
-        "warnings": [
-            "unserialize(): Error at offset 0 of 14 bytes"
-        ]
+        "warnings": []
     },
     "ranked": {
         "results": [

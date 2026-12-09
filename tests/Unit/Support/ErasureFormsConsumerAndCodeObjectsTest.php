@@ -23,8 +23,8 @@ use OCA\OpenRegister\Db\Consumer;
 use OCA\OpenRegister\Db\ConsumerMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectDestructionInterface;
 use OCA\OpenRegister\Service\Consumer\ConsumerGrantListing;
-use OCA\OpenRegister\Service\Deletion\DestructionScopeService;
 use OCA\OpenRegister\Service\Flow\CodeRun;
 use OCA\OpenRegister\Service\FormsAppRows;
 use OCA\OpenRegister\Service\Gdpr\Erasure\ErasureBucket;
@@ -52,8 +52,8 @@ final class ErasureFormsConsumerAndCodeObjectsTest extends TestCase {
 
 		$schemas = $this->createStub(ErasureSchemaResolver::class);
 		$schemas->method('schemaOf')->willReturn($schema);
-		$scope = $this->createMock(DestructionScopeService::class);
-		$scope->expects($this->once())->method('preview')->with($object, $schema)
+		$scope = $this->createMock(ObjectDestructionInterface::class);
+		$scope->expects($this->once())->method('previewDestruction')->with($object, $schema)
 			->willReturn(['counts' => ['files' => '3', 'timeline' => 7, 'other' => 9]]);
 
 		$counter = new ErasureScopeCounter($scope, $schemas, $this->createStub(LoggerInterface::class));
@@ -65,8 +65,8 @@ final class ErasureFormsConsumerAndCodeObjectsTest extends TestCase {
 		$object = new ObjectEntity();
 		$object->setUuid('u-1');
 
-		$scope = $this->createStub(DestructionScopeService::class);
-		$scope->method('preview')->willThrowException(new RuntimeException('no files app'));
+		$scope = $this->createStub(ObjectDestructionInterface::class);
+		$scope->method('previewDestruction')->willThrowException(new RuntimeException('no files app'));
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')
 			->with('[ErasurePreview] Could not read the destruction scope', ['uuid' => 'u-1', 'error' => 'no files app']);
@@ -77,8 +77,8 @@ final class ErasureFormsConsumerAndCodeObjectsTest extends TestCase {
 	}//end testScopeCountsAreZeroWhenTheScopeFails()
 
 	public function testScopeCountsWithoutCounts(): void {
-		$scope = $this->createStub(DestructionScopeService::class);
-		$scope->method('preview')->willReturn([]);
+		$scope = $this->createStub(ObjectDestructionInterface::class);
+		$scope->method('previewDestruction')->willReturn([]);
 
 		$counter = new ErasureScopeCounter($scope, $this->createStub(ErasureSchemaResolver::class), $this->createStub(LoggerInterface::class));
 

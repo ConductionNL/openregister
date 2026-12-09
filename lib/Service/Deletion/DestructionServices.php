@@ -27,8 +27,9 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ObjectDestructionInterface;
  * The declared scope a destruction carries out and the record that survives it.
  *
  * The guards that decide whether a destruction may happen (the destroy right
- * and the retention clocks) are not in here: they stay direct members of
- * {@see DeletionServiceBundle} so a reader sees them where they are used.
+ * and the retention clocks) stay direct members of {@see DeletionServiceBundle}
+ * so a reader sees them where they are used; they are here too only to answer
+ * the port's refusal for callers outside Core, in the same order.
  *
  * @category Service
  * @package  OCA\OpenRegister\Service\Deletion
@@ -39,14 +40,18 @@ final class DestructionServices implements ObjectDestructionInterface {
 	/**
 	 * Wire the destruction collaborators.
 	 *
-	 * @param DestructionScopeService $scope Previews and carries out the declared scope.
-	 * @param DestructionRecorder $recorder Writes the record that survives the object.
+	 * @param DestructionScopeService $scope        Previews and carries out the declared scope.
+	 * @param DestructionRecorder     $recorder     Writes the record that survives the object.
+	 * @param DestroyRightService     $destroyRight Whether this caller may destroy.
+	 * @param RetentionClockService   $clocks       Whether the retention clocks allow it.
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		public readonly DestructionScopeService $scope,
 		public readonly DestructionRecorder $recorder,
+		private readonly DestroyRightService $destroyRight,
+		private readonly RetentionClockService $clocks,
 	) {
 	}//end __construct()
 
@@ -94,4 +99,19 @@ final class DestructionServices implements ObjectDestructionInterface {
 	public function recordDestruction(RecordDestructionCommand $command): array {
 		return $this->recorder->recordDestruction(command: $command);
 	}//end recordDestruction()
+
+	/**
+	 * The refusal that stops an object's destruction: the destroy right first, then the retention clocks.
+	 *
+	 * @param ObjectEntity $object The object about to be destroyed.
+	 * @param Schema|null  $schema The object's schema, when it resolves.
+	 *
+	 * @return DestructionRefusedException|null The first refusal, or null when none applies.
+	 *
+	 * @spec openspec/specs/gdpr-data-subject-rights/spec.md
+	 */
+	public function destructionRefusal(ObjectEntity $object, ?Schema $schema): ?DestructionRefusedException {
+		return ($this->destroyRight->refusalFor(object: $object, schema: $schema)
+			?? $this->clocks->refusalFor(object: $object));
+	}//end destructionRefusal()
 }//end class

@@ -24,7 +24,7 @@ namespace OCA\OpenRegister\Listener;
 
 use DateTime;
 use OCA\OpenRegister\Db\AuditTrail;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
+use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Event\SchemaUpdatedEvent;
 use OCA\OpenRegister\Service\Rbac\AuditRowWriter;
@@ -58,12 +58,12 @@ class SchemaAuthorizationAuditListener implements IEventListener {
 	/**
 	 * Constructor.
 	 *
-	 * @param AuditTrailMapperInterface $mapper      The audit trail.
-	 * @param IUserSession              $userSession The session, for the actor.
-	 * @param LoggerInterface           $logger      The logger.
+	 * @param AuditTrailMapper $mapper      The audit trail.
+	 * @param IUserSession     $userSession The session, for the actor.
+	 * @param LoggerInterface  $logger      The logger.
 	 */
 	public function __construct(
-		private readonly AuditTrailMapperInterface $mapper,
+		private readonly AuditTrailMapper $mapper,
 		private readonly IUserSession $userSession,
 		private readonly LoggerInterface $logger,
 	) {

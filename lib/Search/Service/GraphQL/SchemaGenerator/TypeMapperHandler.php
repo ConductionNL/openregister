@@ -419,7 +419,7 @@ class TypeMapperHandler {
 	 * @spec openspec/specs/graphql-api/spec.md
 	 */
 	private function markRequired(array $fields, RegisterSchema $schema): array {
-		$required = $schema->getRequired() ?? [];
+		$required = $schema->getRequired();
 
 		// Mark required fields (sanitize names to match field keys).
 		foreach ($required as $reqField) {
@@ -510,7 +510,7 @@ class TypeMapperHandler {
 	 */
 	private function describedProperties(RegisterSchema $schema): array {
 		$described  = [];
-		$properties = $schema->getProperties() ?? [];
+		$properties = $schema->getProperties();
 		foreach ($properties as $name => $property) {
 			if (is_array(value: $property) === false) {
 				continue;

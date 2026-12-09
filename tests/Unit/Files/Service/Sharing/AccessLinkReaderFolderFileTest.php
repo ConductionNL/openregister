@@ -119,7 +119,8 @@ class AccessLinkReaderFolderFileTest extends TestCase {
 				files: $files
 			),
 			filters: new AccessLinkReaderFilters(schemas: $schemas, properties: $properties, timeline: $timeline),
-			logger: new NullLogger()
+			logger: new NullLogger(),
+			masks: new \OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks()
 		);
 	}//end reader()
 
@@ -235,7 +236,8 @@ class AccessLinkReaderFolderFileTest extends TestCase {
 				properties: $this->createMock(PropertyRbacHandler::class),
 				timeline: $this->createMock(PublicTimeline::class)
 			),
-			logger: new NullLogger()
+			logger: new NullLogger(),
+			masks: new \OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks()
 		);
 		$this->files->method('getFiles')->willThrowException(new RuntimeException('no folder'));
 

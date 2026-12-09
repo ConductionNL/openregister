@@ -34,6 +34,8 @@ use OCA\OpenRegister\Db\SchemaRunEntryMapper;
 use OCA\OpenRegister\Db\SchemaRunMapper;
 use OCA\OpenRegister\Service\Schema\SchemaChangeRecord;
 use OCA\OpenRegister\Service\Schema\SchemaDiffService;
+use OCA\OpenRegister\Service\Schema\SchemaEvolution;
+use OCA\OpenRegister\Service\Schema\SchemaMigrationServiceInterface;
 use OCA\OpenRegister\Service\Schema\SchemaVersioningService;
 use OCA\OpenRegister\Service\SchemaImport\SchemaImportService;
 use OCA\OpenRegister\Mcp\Tool\SchemaTool;
@@ -98,6 +100,17 @@ class SchemaVersioningOtherPathsTest extends TestCase {
 	}//end versioning()
 
 	/**
+	 * The Core schema evolution port over a versioning service, as the agent tool receives it.
+	 *
+	 * @param SchemaVersioningService $versioning The versioning service.
+	 *
+	 * @return SchemaEvolution
+	 */
+	private function evolution(SchemaVersioningService $versioning): SchemaEvolution {
+		return new SchemaEvolution($versioning, $this->createMock(SchemaMigrationServiceInterface::class));
+	}//end evolution()
+
+	/**
 	 * An unacknowledged breaking change from an agent is recorded AND logged, never refused
 	 * (Ruben, 29 Sep 2026: record and log, never refuse).
 	 *
@@ -113,7 +126,7 @@ class SchemaVersioningOtherPathsTest extends TestCase {
 				$this->callback(static fn (array $c): bool => $c['schema_id'] === 12 && $c['origin'] === 'agent tool' && $c['version'] === '2.0.0')
 			);
 
-		$tool = new SchemaTool(new ToolCallTrail($this->userSession, $this->createMock(LoggerInterface::class)), $this->schemaMapper, $this->versioning(logger: $logger));
+		$tool = new SchemaTool(new ToolCallTrail($this->userSession, $this->createMock(LoggerInterface::class)), $this->schemaMapper, $this->evolution(versioning: $this->versioning(logger: $logger)));
 		$result = $tool->updateSchema(new UpdateSchemaCommand(id: '12', properties: ['title' => ['type' => 'string']]));
 
 		$this->assertSame('2.0.0', $result['data']['version']);
@@ -148,7 +161,7 @@ class SchemaVersioningOtherPathsTest extends TestCase {
 			->with($this->callback(static fn (array $e): bool => $e['schemaId'] === 12 && $e['classification'] === 'breaking' && $e['version'] === '2.0.0'))
 			->willReturn(new SchemaChangelog());
 
-		$tool = new SchemaTool(new ToolCallTrail($this->userSession, $this->createMock(LoggerInterface::class)), $this->schemaMapper, $this->versioning());
+		$tool = new SchemaTool(new ToolCallTrail($this->userSession, $this->createMock(LoggerInterface::class)), $this->schemaMapper, $this->evolution(versioning: $this->versioning()));
 		$result = $tool->updateSchema(new UpdateSchemaCommand(id: '12', properties: ['title' => ['type' => 'string']]));
 
 		$this->assertSame('2.0.0', $result['data']['version']);
@@ -162,7 +175,7 @@ class SchemaVersioningOtherPathsTest extends TestCase {
 	public function testATitleEditThroughTheToolRecordsNothing(): void {
 		$this->changelogMapper->expects($this->never())->method('createFromArray');
 
-		$tool = new SchemaTool(new ToolCallTrail($this->userSession, $this->createMock(LoggerInterface::class)), $this->schemaMapper, $this->versioning());
+		$tool = new SchemaTool(new ToolCallTrail($this->userSession, $this->createMock(LoggerInterface::class)), $this->schemaMapper, $this->evolution(versioning: $this->versioning()));
 		$result = $tool->updateSchema(new UpdateSchemaCommand(id: '12', title: 'Case, renamed'));
 
 		$this->assertSame('1.0.0', $result['data']['version']);

@@ -32,6 +32,7 @@ The validator SHALL report a field or fixed value into a property the schema lac
 - **GIVEN** schema `case` with a read-only property `closedAt`
 - **WHEN** a mapping binds a form field to `closedAt`
 - **THEN** the validator returns a finding, property `closedAt`, code `property-read-only`
+- @e2e exclude validator with no screen of its own (a form author's tool calls POST /api/forms/validate); PHPUnit FormDestinationValidatorTest::testAFieldIntoAReadOnlyPropertyIsReported and FormDestinationValidatorDestinationBehaviourTest::testEachMappedFieldIsJudgedAgainstItsProperty
 
 #### Scenario: An unknown property is reported unless the schema allows extras
 
@@ -39,6 +40,7 @@ The validator SHALL report a field or fixed value into a property the schema lac
 - **WHEN** a mapping binds a field to `notes`
 - **THEN** the validator returns `property-unknown` for `notes`
 - **AND** with `additionalProperties: true` in the schema's configuration, it returns no finding for `notes`
+- @e2e exclude validator with no screen of its own; PHPUnit FormDestinationValidatorTest::testAnUnknownPropertyIsReportedUnlessExtrasAreAllowed and FormDestinationValidatorDestinationBehaviourTest::testWithExtrasAllowedOnlyAFieldWithoutAPropertyIsUnknown; Newman openregister-api-timetrackerlinks-analyticslinks ('33 forms / validate')
 
 ### Requirement: The validator MUST report bounds and fixed values the property refuses
 
@@ -50,6 +52,7 @@ The validator SHALL report a field bound looser than the property's, or missing 
 - **WHEN** a mapping binds a text field without a `maxLength`, or with `maxLength: 200`, to it
 - **THEN** the validator returns `constraint-looser` for `title`
 - **AND** a fixed value of 120 characters for `title` is reported as `fixed-value-invalid`
+- @e2e exclude validator with no screen of its own; PHPUnit FormDestinationValidatorTest::testAConstraintLooserThanThePropertyIsReported, FormFieldRulesTest::testLooserConstraints and FormFieldRulesTest::testFixedValueFit (a 120-character fixed value into maxLength 80 is refused)
 
 ### Requirement: The validator MUST judge the destination against the form's audience
 
@@ -61,6 +64,7 @@ A form for a `public` or `authenticated` audience into a schema whose authorizat
 - **WHEN** its mapping is judged for the `portal-system` audience
 - **THEN** no `destination-not-public` finding is returned, while the same mapping for the `public` audience still gets one
 - **AND** a staging destination is still reported as `destination-is-staging`
+- @e2e exclude validator with no screen of its own; PHPUnit FormDestinationValidatorDestinationBehaviourTest::testAPortalSystemBindingMayTargetADestinationClosedToThePublic and ::testAPortalSystemBindingStillMayNotTargetAStagingSchema
 
 ### Requirement: Task forms and form authors MUST be judged by the same validator
 
@@ -71,12 +75,14 @@ A form for a `public` or `authenticated` audience into a schema whose authorizat
 - **GIVEN** a user-task step whose form names a read-only property
 - **WHEN** the step is saved
 - **THEN** the refusal comes from `FormDestinationValidator`, and `TaskFormReader` delegates to it
+- @e2e exclude a delegation between two services, invisible on screen; PHPUnit TaskFormReaderTest::testTheStepSaveRefusalComesFromTheFormDestinationValidator
 
 #### Scenario: An author's check names the findings
 
 - **GIVEN** a mapping that leaves a required property unmapped
 - **WHEN** an author posts it to `POST /api/forms/validate`
 - **THEN** the answer is `accepted: false` with the `required-unmapped` finding
+- @e2e exclude POST /api/forms/validate has no OpenRegister screen; PHPUnit FormsControllerTest::testValidateRefusesAMappingWithFindings and FormDestinationValidatorTest::testARequiredPropertyWithNoSourceIsReported; an API check is Newman's job
 
 ### Requirement: A submit MUST create the destination in one request and return its reference
 
@@ -97,6 +103,7 @@ Without a mapping, the payload minus `_` and `@` keys and minus `id` and `uuid` 
 - **GIVEN** a payload carrying `id` and `@self.id` set to the uuid of an existing object
 - **WHEN** it is submitted without a draft id
 - **THEN** a new object is created under its own uuid and the existing object is unchanged
+- @e2e exclude submit API outcome, no screen; PHPUnit FormSubmitServiceTest::testAPayloadIdNeverPicksTheUuidOfASubmit and FormSubmitServiceAccessGoldenTest::testAPayloadNeverNamesTheObjectItWrites; an API check is Newman's job
 
 ### Requirement: A submit MUST answer with the reference and the confirmation fields
 
@@ -107,6 +114,7 @@ A successful submit SHALL return `reference` (the property marked `x-openregiste
 - **GIVEN** a destination whose `termStartsAt` is set by an `ObjectCreatingEvent` listener and marked `x-openregister.confirmation: true`
 - **WHEN** a valid payload is submitted
 - **THEN** the response is 201 and `confirmation.termStartsAt` holds the listener's value
+- @e2e exclude needs an owning app's ObjectCreatingEvent listener and is a response field; PHPUnit FormSubmitServiceTest::testTheResponseCarriesTheListenerComputedFields
 
 ### Requirement: A refused submit MUST say why with its status
 
@@ -117,6 +125,7 @@ A refused payload SHALL answer 422 `{ message, findings }`; a subject not allowe
 - **GIVEN** a destination whose register cannot be written at the moment
 - **WHEN** a valid payload is submitted
 - **THEN** the response is 503 "try again later" and no object exists for the submit
+- @e2e exclude needs a database that refuses writes mid-request, which a browser cannot cause; PHPUnit FormSubmitServiceTest::testAnOutageIsATryAgainLaterAndLeavesNothing and FormSubmitRefusalsTest::testAnythingElseIsALogged503
 
 ### Requirement: A repeated idempotency key MUST repeat the first answer or be refused
 
@@ -133,18 +142,21 @@ A submit repeated with the same idempotency key by the same subject with the sam
 - **GIVEN** an instance whose locking provider is the no-op one (no memory cache configured for locking)
 - **WHEN** two submits with the same key run at the same time
 - **THEN** the key is not reserved, so both can write; the stored answer still repeats for every retry after the first submit finished, and the store logs once per process that a locking cache (`memcache.locking`) closes this gap
+- @e2e exclude two simultaneous submits and a log line, no screen; PHPUnit FormIdempotencyStoreBehaviourTest::testANoopLockingProviderIsWarnedAboutOncePerProcess and FormIdempotencyStoreTest::testANoopLockingProviderIsSaidOnceInTheLog
 
 #### Scenario: A repeated key from somebody else, or with another payload, is refused
 
 - **GIVEN** a submit with key `k1` that created object 7
 - **WHEN** another subject, or the same subject with another payload, submits key `k1` within 24 hours
 - **THEN** the response is 409, carries nothing of object 7's answer, and no object is created
+- @e2e exclude Idempotency-Key handling is an API outcome, no screen; PHPUnit FormSubmitServiceTest::testAnIdempotencyKeyDoesNotHandTheAnswerToSomebodyElse and FormIdempotencyStoreTest::testAnotherBindingGetsNoAnswerOnlyAConflict; an API check is Newman's job
 
 #### Scenario: A parallel retry with the same key is refused
 
 - **GIVEN** a submit with key `k1` that is still being written
 - **WHEN** the same key arrives again before it finishes
 - **THEN** the second request is answered 409 and only one object is created
+- @e2e exclude needs two requests in flight at once on one key, not a browser flow; PHPUnit FormSubmitServiceTest::testTwoConcurrentSubmitsWithOneKeyCreateOneObject and FormIdempotencyStoreTest::testAReservedKeyRefusesASecondRequestUntilReleased
 
 ### Requirement: A form stored in OpenRegister MUST be submittable over a public route
 
@@ -155,11 +167,13 @@ A submit repeated with the same idempotency key by the same subject with the sam
 - **GIVEN** an unpublished form and a form id that does not exist
 - **WHEN** both are submitted to
 - **THEN** both answer the same 404 and each registers a brute-force attempt
+- @e2e exclude a public submit route's status codes and brute-force attempts, no screen; PHPUnit FormDefinitionResolverTest::testEverythingElseIsTheSame404 and FormsControllerTest::testAnUnknownFormIsA404AndAnAttempt; Newman openregister-api-timetrackerlinks-analyticslinks ('submit: unknown form', 'submit: unpublished object is not a form')
 
 #### Scenario: A filled honeypot stores nothing
 
 - **WHEN** a published public form is submitted with `_hp` filled
 - **THEN** the answer is 202 and no object is created
+- @e2e exclude the honeypot field is hidden from people by design, so only a bot or an API call fills it; PHPUnit FormsControllerTest::testAFilledHoneypotStoresNothing; Newman openregister-api-timetrackerlinks-analyticslinks ('submit: honeypot answers 202 and stores nothing')
 
 ### Requirement: A form stored in OpenRegister MUST be recognised by its body
 
@@ -170,6 +184,7 @@ A form stored in OpenRegister SHALL be any object whose body carries `status: pu
 - **GIVEN** an object with `status: published` and `destination: { register, schema }`
 - **WHEN** a valid payload is submitted to `POST /api/forms/{id}/submit`
 - **THEN** the destination object is created
+- @e2e exclude submit API outcome, no screen; PHPUnit FormDefinitionResolverTest::testAPublishedFormResolves and FormsControllerTest::testASubmitAnswers201; Newman openregister-api-timetrackerlinks-analyticslinks ('submit: success as admin')
 
 ### Requirement: A submit writing several objects MUST commit all or none
 
@@ -200,6 +215,7 @@ A submit SHALL claim tokens by a payload value `{ "uploadToken": "<token>" }` fo
 - **GIVEN** a payload with an upload token and a missing required property
 - **WHEN** it is submitted, refused 422, then corrected and submitted again with the same token
 - **THEN** the second submit is accepted and the file sits on the created object
+- @e2e exclude upload token lifecycle over the API, no screen; PHPUnit FormSubmitServiceTest::testAnUploadTokenIsClaimedOnlyOnSuccess
 
 ### Requirement: A token claimed for a draft MUST keep serving that draft for 24 hours
 
@@ -211,6 +227,7 @@ A token claimed for a draft SHALL leave a record of its form, property and draft
 - **WHEN** a later autosave of the same draft still carries `t1`
 - **THEN** the save is accepted and `attachment` keeps the stored file
 - **AND** another draft carrying `t1` is refused 422
+- @e2e exclude a leaf portal's autosave over the API, no OpenRegister screen; PHPUnit FormSubmitServiceTest::testAnAutosaveWithTheTokenItsDraftAlreadyClaimedIsAccepted and ::testATokenAnotherDraftClaimedIsStillRefused
 
 ### Requirement: Unclaimed upload tokens MUST be purged hourly
 
@@ -221,6 +238,7 @@ Unclaimed tokens SHALL be deleted after 24 hours by an hourly background job tha
 - **GIVEN** one token older than 24 hours and one issued an hour ago, neither claimed
 - **WHEN** the hourly purge runs
 - **THEN** the old token and its bytes are gone, the new one remains, and the log names a count of 1
+- @e2e exclude background job and log line, no screen; PHPUnit FormUploadPurgeJobTest::testItRunsHourlyAndLogsBothCounts and FormUploadStoreTest::testThePurgeCountsExpiredTokens
 
 ### Requirement: Saving a schema MUST re-check the forms that submit into it
 
@@ -231,6 +249,7 @@ When a schema's properties or required list are saved, OpenRegister SHALL dispat
 - **GIVEN** two published forms into `ticket`, one mapping `priority` and one not
 - **WHEN** a save proposes `priority` as required
 - **THEN** the validator runs for both forms and only the second has a `required-unmapped` finding
+- @e2e exclude needs an owning app's forms registered against the schema; PHPUnit FormDependentsCheckBehaviourTest::testOnlyFormsWithFindingsAreAffectedAndTheBreakDefaultsToUnpublish, FormDependentsCheckTest::testAssessAloneChangesNothing and SchemasControllerTest::testUpdateIsRefusedWhenAnOwningAppRefusesTheBreak
 
 ### Requirement: A schema save MUST unpublish the forms it breaks by default
 
@@ -241,6 +260,7 @@ With the owning app's default setting (`formDestinationBreak: unpublish`), after
 - **GIVEN** a published form into `ticket` without `priority`, and the default setting
 - **WHEN** `priority` becomes required
 - **THEN** the form is unpublished, the response names it, and its author is notified
+- @e2e exclude needs an owning app's form and its author notification; PHPUnit FormDependentsCheckTest::testANewRequiredPropertyUnpublishesTheFormThatLacksIt and SchemasControllerTest::testUpdateListsTheFormsItUnpublished
 
 ### Requirement: An owning app MUST be able to refuse a schema save that breaks its forms
 
@@ -251,6 +271,7 @@ An owning app whose setting `formDestinationBreak` is `refuse` SHALL block a sav
 - **GIVEN** a published form into `ticket` without `priority`, owned by an app set to `refuse`
 - **WHEN** `priority` is made required through the schema API
 - **THEN** the save answers 409 naming the form, the schema is unchanged and the form stays published
+- @e2e exclude needs an owning app set to refuse; PHPUnit FormDependentsCheckTest::testAnOwningAppSetToRefuseBlocksTheSave, FormDependentsCheckBehaviourTest::testOneAppThatRefusesRefusesTheWholeSaveAndNothingIsUnpublished and SchemasControllerTest::testUpdateIsRefusedWhenAnOwningAppRefusesTheBreak
 
 ### Requirement: Every writer of a schema MUST re-check the forms that submit into it
 
@@ -261,6 +282,7 @@ A schema written by the configuration importer, the import endpoint or the AI an
 - **GIVEN** a published form into `ticket` without `priority`
 - **WHEN** a configuration import makes `priority` required on `ticket`
 - **THEN** the form is unpublished and its author is notified, as for an edit through the schema API
+- @e2e exclude needs an owning app's form; PHPUnit FormDestinationSchemaListenerTest::testAnImportThatAddsARequiredPropertyUnpublishesTheBrokenForms (unpublish and notify proven in FormDependentsCheckTest)
 
 ### Requirement: A create refusal MUST use the per-property error shape
 
@@ -315,10 +337,12 @@ A draft's owner SHALL be either a Nextcloud user or a scope value `<scope>:<refe
 - **GIVEN** a caller asserting owner `portal:subject-1`
 - **WHEN** it saves a draft, reads it back by id, finds it by destination, and sends it
 - **THEN** the draft is stored with owner `portal:subject-1` and status `draft`, each read answers its data, and the send moves it to `active`
+- @e2e exclude a portal subject is a leaf portal's in-process identity, not an OpenRegister browser login; PHPUnit FormSubmitServiceTest::testAPortalSubjectSavesReadsFindsAndSendsItsOwnDraft
 
 #### Scenario: A malformed scope value is refused
 - **WHEN** an owner is built from an empty reference, a scope with upper case or a colon, or a value longer than 64 characters
 - **THEN** it is refused before anything is read or written
+- @e2e exclude value-object validation with no screen; PHPUnit DraftOwnerTest::testAMalformedScopeValueIsRefused and DraftOwnerScopeTest::testAnyOtherScopeIsRefused
 
 ### Requirement: A scope-owned draft MUST be reachable only by its owner
 
@@ -328,6 +352,7 @@ A draft owned by a scope value SHALL be found, read, saved and sent only by a ca
 - **GIVEN** a draft owned by `portal:subject-1`
 - **WHEN** a caller asserting `portal:subject-2`, or a signed-in user, reads, saves or sends it by id
 - **THEN** each answers 404 and the draft is unchanged
+- @e2e exclude a portal subject is a leaf portal's in-process identity, not a browser login; PHPUnit FormSubmitServiceTest::testAnyoneElseGets404OnAPortalDraft
 
 ### Requirement: The owner assertion MUST authorise a draft's writes, in process only
 
@@ -338,10 +363,12 @@ The owner assertion SHALL be the authorisation for every write of that draft, it
 - **WHEN** an in-process caller asserting owner `portal:subject-1` saves a first draft, and later sends it
 - **THEN** the draft is stored with that owner and the send moves it to `active`
 - **AND** an anonymous submit without a draft into the same destination still answers 403
+- @e2e exclude a portal subject is a leaf portal's in-process identity; PHPUnit FormSubmitServiceTest::testAScopeOwnedDraftStartsWhereThePublicMayNotCreate and ::testWithoutAnOwnedDraftThePublicCreateRuleStillDecides
 
 #### Scenario: A request cannot name the owner
 - **WHEN** a draft save or a submit arrives over HTTP with `_owner` or `@self.owner` in its body
 - **THEN** the service is handed the session user only, and neither key reaches the payload
+- @e2e exclude a property of the controllers' source and request handling, no screen; PHPUnit FormsControllerTest::testARequestCannotNameADraftsOwner and ::testNoControllerAssertsADraftOwner
 
 ### Requirement: A draft MUST be able to be discarded by its owner
 
@@ -351,11 +378,13 @@ The owner of a draft SHALL be able to discard it (decisions 180 and 195). Only a
 - **GIVEN** a draft owned by `portal:subject-1`
 - **WHEN** a caller asserting `portal:subject-1` discards it
 - **THEN** the object is gone, not soft-deleted
+- @e2e exclude a leaf portal's in-process discard, no OpenRegister screen; PHPUnit DraftDiscardTest::testDiscardsTheOwnersDraft
 
 #### Scenario: Anything else is left alone
 - **GIVEN** a draft owned by `portal:subject-2` and an active object owned by `portal:subject-1`
 - **WHEN** a caller asserting `portal:subject-1` discards either
 - **THEN** both answer "not found" and both objects remain
+- @e2e exclude a leaf portal's in-process discard, no OpenRegister screen; PHPUnit DraftDiscardTest::testRefusesEverythingThatIsNotTheOwnersDraft
 
 ### Requirement: A list MUST hide drafts unless asked
 
@@ -365,11 +394,13 @@ An object list or search SHALL leave out objects in status `draft` by default (d
 - **GIVEN** schema `case` with one active object and one draft owned by somebody else
 - **WHEN** an app's service lists `case` with RBAC off, or an administrator lists it
 - **THEN** the list, its total and its facets hold the active object only
+- @e2e exclude list query lens, the OpenRegister object list has no drafts control; PHPUnit DraftListLensTest::testNoParameterHidesDrafts, MagicSearchHandlerDraftLensTest::testTheUnionPathHidesDraftsByDefault and ::testTheSingleTablePathCarriesTheSameLens
 
 #### Scenario: The owner still sees their own drafts
 - **GIVEN** a draft owned by the signed-in caller
 - **WHEN** the caller lists the schema without `_drafts`
 - **THEN** their draft is in the list beside the objects that are not drafts
+- @e2e exclude list query lens, no drafts control on screen; PHPUnit DraftListLensTest::testTheOwnerKeepsTheirOwnDrafts and MagicSearchHandlerDraftLensTest::testTheUnionPathKeepsTheCallersOwnDrafts; Newman openregister-draft-activation ('GET the list as the owner')
 
 #### Scenario: A work list without the caller's own drafts
 @e2e exclude unit; DraftListLensTest covers the lens and its clause, the Newman collection openregister-draft-activation covers it over HTTP
@@ -386,10 +417,12 @@ Following `_archived`: absent or false SHALL be the work list, `_drafts=true` dr
 #### Scenario: The filter shows them
 - **WHEN** the list is asked with `_drafts=true`, with `_drafts=any`, or with `@self[status]=draft`
 - **THEN** it answers drafts alone, drafts beside the rest, and the drafts the status filter names, each within what the caller may read
+- @e2e exclude the _drafts parameter has no control on any OpenRegister screen; PHPUnit DraftListLensTest::testTheParameterPicksTheLens, ::testOnlyAndAny and MagicSearchHandlerDraftLensTest::testTheUnionPathShowsDraftsWhenAsked
 
 #### Scenario: A typo does not widen the list
 - **WHEN** the list is asked with `_drafts=al`
 - **THEN** it answers the work list without drafts
+- @e2e exclude the _drafts parameter has no control on any OpenRegister screen; PHPUnit DraftListLensTest::testTheParameterPicksTheLens (data set 'a typo') and ::testASchemaCanKeepOwnDraftsOutOfItsLists
 
 ### Requirement: The form destination check MUST refuse from the first release
 

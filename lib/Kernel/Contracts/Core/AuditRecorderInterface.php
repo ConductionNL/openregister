@@ -19,6 +19,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Kernel\Contracts\Core;
 
+use OCA\OpenRegister\Db\AuditTrail\HardeningChange;
 use OCA\OpenRegister\Db\AuditTrail\SlugBackfill;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
@@ -55,6 +56,29 @@ interface AuditRecorderInterface {
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md
 	 */
 	public function recordSlugBackfill(SlugBackfill $backfill): void;
+
+	/**
+	 * Record one hardening change, accepted or refused.
+	 *
+	 * @param HardeningChange $change   The control, its states around the change and the refusal.
+	 * @param bool            $accepted Whether the change was made.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/enhanced-audit-trail/spec.md
+	 */
+	public function recordHardeningChange(HardeningChange $change, bool $accepted): void;
+
+	/**
+	 * Every audit entry of one object, oldest first, each as its serialised fields.
+	 *
+	 * @param string $objectUuid The object uuid.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 *
+	 * @spec openspec/specs/enhanced-audit-trail/spec.md
+	 */
+	public function historyOf(string $objectUuid): array;
 
 	/**
 	 * One page of the audit trail, each entry as its serialised fields.

@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Gdpr\Export;
 
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditRecorderInterface;
 use OCA\OpenRegister\Service\Gdpr\Case\CaseObjectAccessor;
 use OCA\OpenRegister\Service\Gdpr\DataSubjectRequestService;
 
@@ -35,14 +35,14 @@ final class ExportDossierSources {
 	/**
 	 * Bundle the collaborators.
 	 *
-	 * @param DataSubjectRequestService $dsrService       Reused access-export assembler (ADR-011).
-	 * @param CaseObjectAccessor        $accessor         RBAC-scoped, audited case load/save.
-	 * @param AuditTrailMapperInterface $auditTrailMapper Immutable trail reader for the dossier history.
+	 * @param DataSubjectRequestService $dsrService    Reused access-export assembler (ADR-011).
+	 * @param CaseObjectAccessor        $accessor      RBAC-scoped, audited case load/save.
+	 * @param AuditRecorderInterface    $auditRecorder Immutable trail reader for the dossier history.
 	 */
 	public function __construct(
 		public readonly DataSubjectRequestService $dsrService,
 		public readonly CaseObjectAccessor $accessor,
-		public readonly AuditTrailMapperInterface $auditTrailMapper,
+		public readonly AuditRecorderInterface $auditRecorder,
 	) {
 	}//end __construct()
 }//end class

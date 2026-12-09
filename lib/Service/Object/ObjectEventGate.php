@@ -164,7 +164,7 @@ class ObjectEventGate implements ObjectEventGateInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-delete-is-announced-and-can-notify/specs/object-events/spec.md
+	 * @spec openspec/specs/object-events/spec.md
 	 */
 	public function softDeleted(ObjectEntity $object): void {
 		if ($object->isDraft() === true) {

@@ -114,7 +114,7 @@ class RelatedRowQueryApplier {
 		}
 
 		$order = (new OrderParameter(order: ($query['_order'] ?? [])))->fields();
-		foreach (array_keys($schema->getProperties() ?? []) as $name) {
+		foreach (array_keys($schema->getProperties()) as $name) {
 			$name = (string)$name;
 			if (array_key_exists($name, $query) === false && array_key_exists($name, $order) === false) {
 				continue;
@@ -615,7 +615,7 @@ class RelatedRowQueryApplier {
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private function shapedForProperty(Schema $schema, RelatedRowFilter $filter): RelatedRowFilter {
-		$config = (($schema->getProperties() ?? [])[$filter->foreignKey] ?? []);
+		$config = ($schema->getProperties()[$filter->foreignKey] ?? []);
 		if (is_array($config) === false) {
 			return $filter;
 		}

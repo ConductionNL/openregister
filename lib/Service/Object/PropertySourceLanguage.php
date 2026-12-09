@@ -57,7 +57,7 @@ final class PropertySourceLanguage {
 		}
 
 		$declared = $this->declared(entry: $meta[$property] ?? null)
-			?? $this->declared(entry: ($this->schema->getProperties() ?? [])[$property] ?? null);
+			?? $this->declared(entry: $this->schema->getProperties()[$property] ?? null);
 		if ($declared !== null) {
 			return $declared;
 		}

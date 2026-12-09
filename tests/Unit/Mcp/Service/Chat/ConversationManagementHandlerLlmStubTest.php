@@ -34,7 +34,7 @@ use OCA\OpenRegister\Mcp\Service\Chat\ConversationManagementHandler;
 use OCA\OpenRegister\Mcp\Service\Chat\ConversationStores;
 use OCA\OpenRegister\Notifications\Db\Message;
 use OCA\OpenRegister\Notifications\Db\MessageMapperInterface;
-use OCA\OpenRegister\Service\SettingsServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\AppSettingsInterface;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -131,7 +131,7 @@ class ConversationManagementHandlerLlmStubTest extends TestCase {
 	 * @return ConversationManagementHandler
 	 */
 	private function handler(array $llm): ConversationManagementHandler {
-		$settings = $this->createMock(SettingsServiceInterface::class);
+		$settings = $this->createMock(AppSettingsInterface::class);
 		$settings->method('getLLMSettingsOnly')->willReturn($llm);
 		$logger = $this->createMock(LoggerInterface::class);
 		foreach (['info', 'warning', 'error'] as $level) {

@@ -31,6 +31,19 @@ refer to.
 - **THEN** the import fails
 - **AND** it does NOT import as a right that can never be granted and never errors
 
+#### Scenario: A declared verb is answered by its own group list, not by read (#4034)
+- **GIVEN** a schema declares `query` under `x-openregister-action`
+- **AND** its authorization block is `{"read": ["admin"], "query": ["brp-beheer"]}`
+- **WHEN** a member of `brp-beheer` who is not an admin asks for `query`, and then for `read`
+- **THEN** `query` is granted and `read` is refused, so "may query this connector" no longer has to widen "may read the row that holds its keys"
+- @e2e exclude {pinned by PermissionHandlerCustomScopeTest; needs no HTTP surface of its own}
+
+#### Scenario: A declared verb on one object's block is answered per object (#4034)
+- **GIVEN** a schema declares `query` and two objects carry `{"query": ["brp-beheer"]}` and `{"query": ["other"]}` in their own authorization blocks
+- **WHEN** a member of `brp-beheer` asks for `query` about each object in process (`PermissionHandler::hasPermission()` with the object, read by the calling service in system context)
+- **THEN** the first object admits the caller and the second refuses it, and the caller never receives the object's stored values to get that answer
+- @e2e exclude {pinned by PermissionHandlerCustomScopeTest}
+
 ### Requirement: Actions raise events
 
 Every action SHALL dispatch an event carrying the register, schema, action,

@@ -109,7 +109,7 @@ final class RuleInventoryService implements RuleInventoryServiceInterface {
 		$declared = new DeclaredRuleDescriptors(slug: $slug);
 
 		$descriptors = array_merge(
-			$declared->calculations(merged: $this->calculationsOf(configuration: $configuration, properties: ($schema->getProperties() ?? []))),
+			$declared->calculations(merged: $this->calculationsOf(configuration: $configuration, properties: $schema->getProperties())),
 			$declared->stateFieldRules(states: ($lifecycle['states'] ?? [])),
 			$declared->lifecycleConditions(transitions: ($lifecycle['transitions'] ?? [])),
 			$this->flows->describe(slug: $slug)

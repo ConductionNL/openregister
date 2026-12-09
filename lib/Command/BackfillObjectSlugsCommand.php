@@ -119,7 +119,7 @@ class BackfillObjectSlugsCommand extends Command {
 			// other apps); resolve it among the register's own schemas first.
 			$schema = null;
 			if (is_numeric($schemaArg) === false) {
-				$schema = $this->schemaMapper->findBySlugInIds(slug: $schemaArg, schemaIds: $register->getSchemas() ?? []);
+				$schema = $this->schemaMapper->findBySlugInIds(slug: $schemaArg, schemaIds: $register->getSchemas());
 			}
 
 			$schema ??= $this->schemaMapper->find($schemaArg, _rbac: false, _multitenancy: false);
@@ -128,7 +128,7 @@ class BackfillObjectSlugsCommand extends Command {
 			return Command::FAILURE;
 		}
 
-		$inRegister = array_map('intval', $register->getSchemas() ?? []);
+		$inRegister = array_map('intval', $register->getSchemas());
 		if (in_array((int)$schema->getId(), $inRegister, true) === false) {
 			$output->writeln(
 				sprintf(

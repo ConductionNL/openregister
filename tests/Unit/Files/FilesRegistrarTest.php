@@ -47,6 +47,8 @@ use OCA\OpenRegister\Files\Service\File\PreviewSize;
 use OCA\OpenRegister\Files\Service\File\ShareUrlBuilder;
 use OCA\OpenRegister\Files\Service\File\ShareUrlBuilderInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\FileAccountInterface;
+use OCA\OpenRegister\Service\FileWriterInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\StoredFileWriterInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFilesArchiveInterface;
 use OCA\OpenRegister\Service\File\ObjectFilesArchive;
 use OCA\OpenRegister\Kernel\Contracts\Core\FileReadRestrictionInterface;
@@ -85,7 +87,7 @@ class FilesRegistrarTest extends TestCase
             $expected[] = ['alias' => $contract, 'target' => $service];
         }
 
-        $this->assertCount(47, $expected);
+        $this->assertCount(48, $expected);
         $this->assertSame(ObjectFileAccess::class, FilesRegistrar::BINDINGS[ObjectFileRightsInterface::class]);
         $this->assertSame($expected, $context->aliases);
     }//end testEveryInterfaceIsBoundToItsImplementation()
@@ -103,6 +105,22 @@ class FilesRegistrarTest extends TestCase
         $this->assertContains(['alias' => FileTagCatalogueInterface::class, 'target' => FileServiceInterface::class], $context->aliases);
         $this->assertTrue(is_subclass_of(FileServiceInterface::class, FileTagCatalogueInterface::class));
     }//end testTheTagCatalogueIsAnsweredByTheFileService()
+
+    /**
+     * The Core stored-file writer port resolves to the file service contract, the same shared file service the
+     * Files-area FileWriterInterface resolves to.
+     *
+     * @return void
+     */
+    public function testTheStoredFileWriterIsAnsweredByTheFileService(): void
+    {
+        $context = new RecordingRegistrationContext();
+        FilesRegistrar::register(context: $context);
+
+        $this->assertContains(['alias' => StoredFileWriterInterface::class, 'target' => FileServiceInterface::class], $context->aliases);
+        $this->assertTrue(is_subclass_of(FileServiceInterface::class, StoredFileWriterInterface::class));
+        $this->assertTrue(is_subclass_of(FileServiceInterface::class, FileWriterInterface::class));
+    }//end testTheStoredFileWriterIsAnsweredByTheFileService()
 
     public function testTheCorePortsTheFileHandlersAskAreAnsweredHere(): void
     {

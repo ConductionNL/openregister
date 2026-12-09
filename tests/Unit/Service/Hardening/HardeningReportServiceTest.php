@@ -22,6 +22,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Hardening;
 
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Db\AuditRecording\AuditTrailRecorder;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Service\Hardening\HardeningAuditWriter;
 use OCA\OpenRegister\Service\Hardening\HardeningSettingsStore;
@@ -91,7 +92,7 @@ class HardeningReportServiceTest extends TestCase {
 		return new HardeningReportService(
 			new HardeningPosture(
 				new HardeningPolicy($appConfig),
-				new HardeningSettingsStore($appConfig, $this->createMock(AuditTrailMapperInterface::class), $this->createMock(LoggerInterface::class)),
+				new HardeningSettingsStore($appConfig, new AuditTrailRecorder($this->createMock(AuditTrailMapperInterface::class)), $this->createMock(LoggerInterface::class)),
 				$this->createMock(HardeningAuditWriter::class),
 				$platform
 			),

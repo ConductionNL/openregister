@@ -28,7 +28,7 @@ use OCA\OpenRegister\Controller\RecordTemplatesController;
 use OCA\OpenRegister\Controller\Support\RecordTemplatesControllerServices;
 use OCA\OpenRegister\Exception\RecordTemplateRefused;
 use OCA\OpenRegister\Service\Rbac\ViewerReach;
-use OCA\OpenRegister\Service\Rbac\ViewerReachResolver;
+use OCA\OpenRegister\Kernel\Contracts\Core\ViewerReachInterface;
 use OCA\OpenRegister\Service\RecordTemplate\RecordTemplateService;
 use OCP\IRequest;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -76,7 +76,7 @@ class RecordTemplatesControllerA24GoldenTest extends TestCase {
 	private function controller(string $userId): RecordTemplatesController {
 		$request = $this->createMock(IRequest::class);
 		$request->method('getParams')->willReturn([]);
-		$viewers = $this->createMock(ViewerReachResolver::class);
+		$viewers = $this->createMock(ViewerReachInterface::class);
 		$viewers->method('currentUid')->willReturn($userId);
 		$viewers->method('reachOf')->willReturnCallback(static fn (string $userId): ViewerReach => new ViewerReach(
 			userId: $userId,

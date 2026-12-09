@@ -35,7 +35,7 @@ use OCA\OpenRegister\Mcp\Db\Conversation;
 use OCA\OpenRegister\Mcp\Db\ConversationMapper;
 use OCA\OpenRegister\Notifications\Db\Message;
 use OCA\OpenRegister\Notifications\Db\MessageMapperInterface;
-use OCA\OpenRegister\Service\SettingsServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\AppSettingsInterface;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\TitleClaim;
 
@@ -84,7 +84,7 @@ class ConversationManagementHandler {
 	 * Constructor
 	 *
 	 * @param ConversationStores       $stores          Conversation and message rows.
-	 * @param SettingsServiceInterface $settingsService Settings service.
+	 * @param AppSettingsInterface $settingsService Settings service.
 	 * @param LoggerInterface          $logger          Logger.
 	 *
 	 * @return void
@@ -93,7 +93,7 @@ class ConversationManagementHandler {
 	 */
 	public function __construct(
 		private readonly ConversationStores $stores,
-		private readonly SettingsServiceInterface $settingsService,
+		private readonly AppSettingsInterface $settingsService,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()

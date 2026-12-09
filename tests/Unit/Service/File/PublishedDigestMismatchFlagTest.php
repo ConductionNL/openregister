@@ -58,6 +58,8 @@ use RuntimeException;
 #[UsesClass(FileDigest::class)]
 #[UsesClass(PublishedFileChangedException::class)]
 #[UsesClass(\OCA\OpenRegister\Service\File\PublishedDigestTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\ObjectAuditSeal::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 class PublishedDigestMismatchFlagTest extends TestCase {
 
 	private const BYTES = 'the published decision';

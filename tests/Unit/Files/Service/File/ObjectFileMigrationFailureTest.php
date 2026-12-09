@@ -201,7 +201,7 @@ class ObjectFileMigrationFailureTest extends TestCase {
 	 * @return array<string,int|bool>
 	 */
 	private static function tally(int $foldersLeft = 0, int $filesMoved = 0, bool $refused = false): array {
-		return ['foldersMoved' => 0, 'filesMoved' => $filesMoved, 'sharesReowned' => 0, 'foldersLeft' => $foldersLeft, 'refused' => $refused];
+		return ['foldersMoved' => 0, 'filesMoved' => $filesMoved, 'sharesReowned' => 0, 'foldersLeft' => $foldersLeft, 'refused' => $refused, 'idsChanged' => 0];
 	}//end tally()
 
 	public function testAHomeThatCannotBeOpenedIsSkippedAndTheRunIsClear(): void {
@@ -214,8 +214,10 @@ class ObjectFileMigrationFailureTest extends TestCase {
 		$this->assertSame([], $this->warnings);
 	}//end testAHomeThatCannotBeOpenedIsSkippedAndTheRunIsClear()
 
-	public function testATreeOnOtherStorageIsLeftAndTheRunIsRefused(): void {
-		$tree = $this->folder(path: '/alice/files/Open Registers', local: false);
+	public function testATreeOnStorageThatCannotBeReadIsLeftAndTheRunIsRefused(): void {
+		$tree = $this->createMock(Folder::class);
+		$tree->method('getPath')->willReturn('/alice/files/Open Registers');
+		$tree->method('getStorage')->willThrowException(new RuntimeException('storage gone'));
 		$tree->expects($this->never())->method('getDirectoryListing');
 		$this->appConfig->expects($this->once())->method('setValueString')
 			->with('openregister', ObjectFileMigration::REFUSAL_KEY, ObjectFileMigration::REFUSAL_MESSAGE);
@@ -225,10 +227,10 @@ class ObjectFileMigrationFailureTest extends TestCase {
 
 		$this->assertSame(self::tally(foldersLeft: 1, refused: true), $result);
 		$this->assertSame(
-			['[ObjectFileMigration] ' . ObjectFileMigration::REFUSAL_MESSAGE . ' Reason: the home of alice is not on local storage'],
+			['[ObjectFileMigration] ' . ObjectFileMigration::REFUSAL_MESSAGE . ' Reason: the storage of the home of alice cannot be read'],
 			$this->warnings
 		);
-	}//end testATreeOnOtherStorageIsLeftAndTheRunIsRefused()
+	}//end testATreeOnStorageThatCannotBeReadIsLeftAndTheRunIsRefused()
 
 	public function testAQuotaThatCannotBeReadIsLoggedAndTheRunGoesOn(): void {
 		$account = $this->createMock(IUser::class);
@@ -243,7 +245,7 @@ class ObjectFileMigrationFailureTest extends TestCase {
 		$this->assertSame(['[ObjectFileMigration] Could not set the openregister quota: config table locked'], $this->warnings);
 	}//end testAQuotaThatCannotBeReadIsLoggedAndTheRunGoesOn()
 
-	public function testAStorageThatCannotSayWhetherItIsLocalRefusesTheRun(): void {
+	public function testAnOpenRegisterHomeWhoseStorageCannotBeReadRefusesTheRun(): void {
 		$home = $this->createMock(Folder::class);
 		$home->method('getStorage')->willThrowException(new RuntimeException('storage gone'));
 		$this->systemHome = $home;
@@ -254,10 +256,10 @@ class ObjectFileMigrationFailureTest extends TestCase {
 
 		$this->assertSame(self::tally(refused: true), $result);
 		$this->assertSame(
-			['[ObjectFileMigration] ' . ObjectFileMigration::REFUSAL_MESSAGE . ' Reason: the openregister home is not on local storage'],
+			['[ObjectFileMigration] ' . ObjectFileMigration::REFUSAL_MESSAGE . ' Reason: the storage of the openregister home cannot be read'],
 			$this->warnings
 		);
-	}//end testAStorageThatCannotSayWhetherItIsLocalRefusesTheRun()
+	}//end testAnOpenRegisterHomeWhoseStorageCannotBeReadRefusesTheRun()
 
 	public function testATreeThatCannotBeListedIsLeftUnderAnUnknownPathAndKept(): void {
 		$tree = $this->createMock(Folder::class);
@@ -287,7 +289,7 @@ class ObjectFileMigrationFailureTest extends TestCase {
 		$free = $this->createMock(File::class);
 		$free->method('getName')->willReturn('free.pdf');
 		$free->method('getId')->willReturn(72);
-		$free->expects($this->once())->method('move')->with('/openregister/files/Open Registers/free.pdf');
+		$free->expects($this->once())->method('move')->with('/openregister/files/Open Registers/free.pdf')->willReturnSelf();
 
 		$sub = $this->folder(path: '/alice/files/Open Registers/Zaken');
 
@@ -324,7 +326,7 @@ class ObjectFileMigrationFailureTest extends TestCase {
 	public function testAnEmptyFolderMovesWholeWithoutReowningShares(): void {
 		$empty = $this->folder(path: '/alice/files/Open Registers/Leeg');
 		$empty->method('getDirectoryListing')->willReturn([]);
-		$empty->expects($this->once())->method('move')->with('/openregister/files/Open Registers/Leeg');
+		$empty->expects($this->once())->method('move')->with('/openregister/files/Open Registers/Leeg')->willReturnSelf();
 
 		$tree = $this->folder(path: '/alice/files/Open Registers');
 		$tree->method('getDirectoryListing')->willReturnOnConsecutiveCalls([$empty], []);
@@ -338,7 +340,7 @@ class ObjectFileMigrationFailureTest extends TestCase {
 
 		$result = $this->migration(aliceHome: fn () => $this->homeWith(tree: $tree))->run();
 
-		$this->assertSame(['foldersMoved' => 1, 'filesMoved' => 0, 'sharesReowned' => 0, 'foldersLeft' => 0, 'refused' => false], $result);
+		$this->assertSame(['foldersMoved' => 1, 'filesMoved' => 0, 'sharesReowned' => 0, 'foldersLeft' => 0, 'refused' => false, 'idsChanged' => 0], $result);
 		$this->assertSame([], $this->warnings);
 	}//end testAnEmptyFolderMovesWholeWithoutReowningShares()
 }//end class

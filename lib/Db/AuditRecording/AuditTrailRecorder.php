@@ -19,6 +19,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db\AuditRecording;
 
+use OCA\OpenRegister\Db\AuditTrail\HardeningChange;
 use OCA\OpenRegister\Db\AuditTrail\SlugBackfill;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -29,8 +30,8 @@ use OCA\OpenRegister\Kernel\Contracts\ListQuery;
  * Answers Core's AuditRecorderInterface over the audit trail mapper.
  *
  * Each method delegates once, with the same arguments and the same failure behaviour; the row the
- * mapper returns is dropped (recordChange, recordSlugBackfill) or serialised (trailOf), so the
- * port's callers never hold an audit row.
+ * mapper returns is dropped (recordChange, recordSlugBackfill, recordHardeningChange) or serialised
+ * (trailOf, historyOf), so the port's callers never hold an audit row.
  *
  * @spec openspec/specs/enhanced-audit-trail/spec.md
  */
@@ -72,6 +73,38 @@ final class AuditTrailRecorder implements AuditRecorderInterface {
 	public function recordSlugBackfill(SlugBackfill $backfill): void {
 		$this->mapper->recordSlugBackfill(backfill: $backfill);
 	}//end recordSlugBackfill()
+
+	/**
+	 * Record one hardening change through the mapper; the written row is dropped.
+	 *
+	 * @param HardeningChange $change   The control, its states around the change and the refusal.
+	 * @param bool            $accepted Whether the change was made.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/enhanced-audit-trail/spec.md
+	 */
+	public function recordHardeningChange(HardeningChange $change, bool $accepted): void {
+		$this->mapper->recordHardeningChange(change: $change, accepted: $accepted);
+	}//end recordHardeningChange()
+
+	/**
+	 * Every audit entry of one object, as the mapper's findByObjectUntil() returns them, serialised.
+	 *
+	 * @param string $objectUuid The object uuid.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 *
+	 * @spec openspec/specs/enhanced-audit-trail/spec.md
+	 */
+	public function historyOf(string $objectUuid): array {
+		$entries = [];
+		foreach ($this->mapper->findByObjectUntil(objectUuid: $objectUuid) as $row) {
+			$entries[] = $row->jsonSerialize();
+		}
+
+		return $entries;
+	}//end historyOf()
 
 	/**
 	 * One page of the audit trail, each entry as its serialised fields.

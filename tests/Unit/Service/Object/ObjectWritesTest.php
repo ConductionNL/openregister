@@ -91,12 +91,27 @@ final class ObjectWritesTest extends TestCase {
 		$this->assertSame($stored, $this->writes->update(object: $object));
 	}
 
+	public function testDeleteDeletesTheObjectThroughTheMapper(): void {
+		$object = new ObjectEntity();
+		$this->mapper->expects($this->once())->method('delete')->with($object)->willReturn($object);
+
+		$this->writes->delete(object: $object);
+	}
+
 	public function testSaveRunsTheSavePathWithTheSameDataAndOptions(): void {
 		$options = new ObjectSaveOptions(uuid: "u-1");
 		$saved   = new ObjectEntity();
 		$this->saver->expects($this->once())->method('saveObject')->with(['title' => 'a'], $options)->willReturn($saved);
 
 		$this->assertSame($saved, $this->writes->save(data: ['title' => 'a'], options: $options));
+	}
+
+	public function testSaveUnscopedRunsTheSavePathWithoutRbacOrMultitenancy(): void {
+		$options = new ObjectSaveOptions(uuid: "u-1");
+		$saved   = new ObjectEntity();
+		$this->saver->expects($this->once())->method('saveObject')->with(['title' => 'a'], $options, false, false)->willReturn($saved);
+
+		$this->assertSame($saved, $this->writes->saveUnscoped(data: ['title' => 'a'], options: $options));
 	}
 
 	public function testASaveFailureReachesTheCallerUnchanged(): void {

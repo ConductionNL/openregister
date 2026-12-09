@@ -11,6 +11,11 @@ exports[`register form at card renders the form and loads the schemas once 1`] =
     </x-nctextarea>
     <x-ncselect inputlabel="t:Schemas" options="[{&quot;id&quot;:7,&quot;label&quot;:&quot;S7&quot;},{&quot;id&quot;:8,&quot;label&quot;:&quot;S8&quot;}]" modelvalue="[{&quot;id&quot;:8,&quot;label&quot;:&quot;S8&quot;},{&quot;id&quot;:99,&quot;label&quot;:&quot;99&quot;}]" multiple="true" keepopen="true" loading="false">
     </x-ncselect>
+    <div class="registerFilesShare">
+      <x-nctextfield label="t:Show files in Files for group" modelvalue="" helpertext="t:Only while every schema already lets this group read every object. Leave empty to stop sharing.">
+      </x-nctextfield>
+      <x-nccheckboxradioswitch type="switch" modelvalue="false" disabled="true">t:Group members can edit the files</x-nccheckboxradioswitch>
+    </div>
   </div>
 </x-cnformdialog>"
 `;
@@ -74,6 +79,11 @@ exports[`register form at detail renders the form and loads the schemas once 1`]
     </x-nctextarea>
     <x-ncselect inputlabel="t:Schemas" options="[{&quot;id&quot;:7,&quot;label&quot;:&quot;S7&quot;},{&quot;id&quot;:8,&quot;label&quot;:&quot;S8&quot;}]" modelvalue="[{&quot;id&quot;:8,&quot;label&quot;:&quot;S8&quot;},{&quot;id&quot;:99,&quot;label&quot;:&quot;99&quot;}]" multiple="true" keepopen="true" loading="false">
     </x-ncselect>
+    <div class="registerFilesShare">
+      <x-nctextfield label="t:Show files in Files for group" modelvalue="" helpertext="t:Only while every schema already lets this group read every object. Leave empty to stop sharing.">
+      </x-nctextfield>
+      <x-nccheckboxradioswitch type="switch" modelvalue="false" disabled="true">t:Group members can edit the files</x-nccheckboxradioswitch>
+    </div>
   </div>
 </x-cnformdialog>"
 `;
@@ -204,6 +214,11 @@ exports[`register form at sidebar renders the form and loads the schemas once 1`
       <p class="register-languages-editor__empty">No languages configured</p>
       <form class="register-languages-editor__add"><input type="text" aria-label="BCP 47 tag (e.g. nl, en, ar-SA)" placeholder="BCP 47 tag (e.g. nl, en, ar-SA)" maxlength="35" class="register-languages-editor__input"><button type="submit" class="register-languages-editor__btn" disabled="">Add</button></form>
     </div>
+    <div class="registerFilesShare">
+      <x-nctextfield label="t:Show files in Files for group" modelvalue="" helpertext="t:Only while every schema already lets this group read every object. Leave empty to stop sharing.">
+      </x-nctextfield>
+      <x-nccheckboxradioswitch type="switch" modelvalue="false" disabled="true">t:Group members can edit the files</x-nccheckboxradioswitch>
+    </div>
   </div>
 </x-cnformdialog>"
 `;
@@ -268,6 +283,11 @@ exports[`register form at source renders the form and loads the schemas once 1`]
     </x-nctextarea>
     <x-ncselect inputlabel="t:Schemas" options="[{&quot;id&quot;:7,&quot;label&quot;:&quot;S7&quot;},{&quot;id&quot;:8,&quot;label&quot;:&quot;S8&quot;}]" modelvalue="[{&quot;id&quot;:8,&quot;label&quot;:&quot;S8&quot;},{&quot;id&quot;:99,&quot;label&quot;:&quot;99&quot;}]" multiple="true" keepopen="true" loading="false">
     </x-ncselect>
+    <div class="registerFilesShare">
+      <x-nctextfield label="t:Show files in Files for group" modelvalue="" helpertext="t:Only while every schema already lets this group read every object. Leave empty to stop sharing.">
+      </x-nctextfield>
+      <x-nccheckboxradioswitch type="switch" modelvalue="false" disabled="true">t:Group members can edit the files</x-nccheckboxradioswitch>
+    </div>
   </div>
 </x-cnformdialog>"
 `;

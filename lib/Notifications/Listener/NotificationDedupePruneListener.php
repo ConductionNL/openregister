@@ -62,7 +62,7 @@ final class NotificationDedupePruneListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-delete-is-announced-and-can-notify/specs/object-events/spec.md
+	 * @spec openspec/specs/object-events/spec.md
 	 *
 	 * @listener-placement inline correctness — the prune lets a re-created object with the same uuid re-
 	 *   arm cleanly; a prune landing after a same-uuid re-create would wipe the freshly armed state.

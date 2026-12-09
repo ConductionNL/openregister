@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Hardening;
 
+use OCA\OpenRegister\Db\AuditRecording\AuditTrailRecorder;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Service\Hardening\ElevationIdentity;
 use OCA\OpenRegister\Service\Hardening\ElevationRequiredException;
@@ -80,7 +81,7 @@ class ElevationServiceSessionTest extends TestCase {
 			time: $time,
 			posture: new HardeningPosture(
 				policy: new HardeningPolicy($appConfig),
-				store: new HardeningSettingsStore($appConfig, $this->createMock(AuditTrailMapperInterface::class), $this->createMock(LoggerInterface::class)),
+				store: new HardeningSettingsStore($appConfig, new AuditTrailRecorder($this->createMock(AuditTrailMapperInterface::class)), $this->createMock(LoggerInterface::class)),
 				audit: $this->audit,
 				platform: $this->createMock(PlatformSecurityReader::class),
 			)

@@ -139,7 +139,7 @@ final class ExpiryDeclaration {
 		}
 
 		$block = self::rawBlock(configuration: $configuration);
-		if ($block === null || self::faults(block: $block, properties: ($schema->getProperties() ?? [])) !== []) {
+		if ($block === null || self::faults(block: $block, properties: $schema->getProperties()) !== []) {
 			return null;
 		}
 

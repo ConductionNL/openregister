@@ -85,7 +85,23 @@ use OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistry;
 use OCA\OpenRegister\Service\ObjectSource\OpenConnectorHttpProvider;
 use OCA\OpenRegister\Service\Sync\RegisterSourceFetchersEvent;
 use OCA\OpenRegister\Service\Sync\SourceFetcherRegistry;
+use OCA\OpenRegister\Service\Outbound\OutboundClientFactory;
+use OCA\OpenRegister\Kernel\Contracts\ConsumerGrantsInterface;
+use OCA\OpenRegister\Kernel\Contracts\ConsumerCredentialCheckInterface;
+use OCA\OpenRegister\Kernel\Contracts\ObjectRoleOccupantsInterface;
+use OCA\OpenRegister\Kernel\Contracts\PartyRelationshipRecordsInterface;
+use OCA\OpenRegister\Service\Consumer\ConsumerGrantListing;
+use OCA\OpenRegister\Service\AuthorizationService;
+use OCA\OpenRegister\Service\ContactLinkRoleOccupants;
+use OCA\OpenRegister\Service\Credential\OAuth2InstanceHost;
+use OCA\OpenRegister\Service\Credential\OAuth2InstanceHostInterface;
+use OCA\OpenRegister\Service\Integration\Providers\CompanySearchFactory;
+use OCA\OpenRegister\Service\Integration\Providers\CompanySearchFactoryInterface;
+use OCA\OpenRegister\Service\SearchedPartyRelationshipRecords;
+use OCA\OpenRegister\Calendar\RegisterCalendarProvider;
+use OCA\OpenRegister\Federation\OpenRegisterCloudFederationProvider;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use OCP\Federation\ICloudFederationProviderManager;
 use Psr\Container\ContainerInterface;
 
 /**
@@ -121,7 +137,10 @@ final class IntegrationWiring {
 	 * Doriath credential services, the app-token service and the provider catalogue,
 	 * and the sync, harvest, handoff, mapping, endpoint, well-known, proxy, BRP,
 	 * analytics, activity filter, case token, federation share, connection
-	 * reporter, calendar event and external router services.
+	 * reporter, calendar event and external router services. So are the OAuth2
+	 * instance host, the consumer grant listing, the contact-link role occupants,
+	 * the searched party relationship records and the company search factory,
+	 * which ContractBindings used to spread from Service/Bindings.
 	 *
 	 * @var array<class-string, class-string>
 	 */
@@ -150,6 +169,7 @@ final class IntegrationWiring {
 		ToolReachLevels::class => ToolReachResolver::class,
 		WebhookInterceptionCacheInterface::class => WebhookInterceptionCache::class,
 		\OCA\OpenRegister\Kernel\Contracts\SourceHarvesterInterface::class => \OCA\OpenRegister\Service\Sync\SourceHarvester::class,
+		\OCA\OpenRegister\Kernel\Contracts\McpToolCallerInterface::class => McpToolClient::class,
 		RequestMetricsInterface::class => RequestMetricsRecorder::class,
 		\OCA\OpenRegister\Service\AnalyticsLinkServiceInterface::class => \OCA\OpenRegister\Service\AnalyticsLinkService::class,
 		\OCA\OpenRegister\Service\ShareLinkServiceInterface::class => \OCA\OpenRegister\Service\ShareLinkService::class,
@@ -201,6 +221,12 @@ final class IntegrationWiring {
 		\OCA\OpenRegister\Service\Sync\SourceFetcherLookupInterface::class => \OCA\OpenRegister\Service\Sync\SourceFetcherRegistry::class,
 		\OCA\OpenRegister\Service\Sync\SyncScheduleInterface::class => \OCA\OpenRegister\Service\Sync\SyncScheduleService::class,
 		\OCA\OpenRegister\Service\Integration\ExternalIntegrationRouterInterface::class => \OCA\OpenRegister\Service\Integration\ExternalIntegrationRouter::class,
+		OAuth2InstanceHostInterface::class => OAuth2InstanceHost::class,
+		ConsumerGrantsInterface::class => ConsumerGrantListing::class,
+		ConsumerCredentialCheckInterface::class => AuthorizationService::class,
+		ObjectRoleOccupantsInterface::class => ContactLinkRoleOccupants::class,
+		PartyRelationshipRecordsInterface::class => SearchedPartyRelationshipRecords::class,
+		CompanySearchFactoryInterface::class => CompanySearchFactory::class,
 	];
 
 	/**
@@ -307,6 +333,11 @@ final class IntegrationWiring {
 			\OCA\OpenRegister\Listener\OwnedWebhooksEndWithOwnerListener::class
 		);
 		$context->registerEventListener(\OCP\User\Events\UserChangedEvent::class, \OCA\OpenRegister\Listener\OwnedWebhooksEndWithOwnerListener::class);
+		// The rendering app's session broker nonce (#2718).
+		$context->registerEventListener(
+			\OCP\AppFramework\Http\Events\BeforeTemplateRenderedEvent::class,
+			\OCA\OpenRegister\Listener\BrokerSessionNonceListener::class
+		);
 		// Inbound calendar changes refresh the link rows (calendar-leaf-inbound, REQ-CAL-INB-001).
 		CalendarLinkListenerRegistrar::register(context: $context);
 		// Mail removing, moving or storing a message repoints or removes its email links.
@@ -317,7 +348,58 @@ final class IntegrationWiring {
 		foreach (self::BINDINGS as $contract => $service) {
 			$context->registerServiceAlias($contract, $service);
 		}
+
+		$context->registerCalendarProvider(RegisterCalendarProvider::class);
 	}//end register()
+
+	/**
+	 * Bind this app's IClientService to the proxy-aware outbound client factory.
+	 *
+	 * Every outbound call this app makes goes through the administered
+	 * proxy (api-as-a-versioned-surface, design D-6). Most gemeenten have
+	 * no direct egress, so a call that bypasses the proxy does not fail
+	 * visibly: it works on a developer's laptop and times out in
+	 * production.
+	 *
+	 * 🔑 BOUND UNDER `IClientService` RATHER THAN MIGRATING CALL SITES.
+	 * This app creates clients from fourteen files across twenty call
+	 * sites. Editing all twenty would leave the guarantee resting on
+	 * nobody ever adding a twenty-first, which is exactly the failure D-6
+	 * names. Overriding the binding means every existing call site is
+	 * untouched and every future one is covered by construction.
+	 *
+	 * The override is scoped to this app's container: nothing resolved
+	 * outside OpenRegister sees it. IntegrationRegistrar::register() calls
+	 * this right after register().
+	 *
+	 * @param IRegistrationContext $context The registration context.
+	 *
+	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) OCP\Server::get is the public accessor for the server's own binding (see the inline note).
+	 *
+	 * @spec openspec/specs/api-surface-governance/spec.md#requirement-the-instance-answers-the-well-known-paths-and-honours-an-administered-proxy-req-avs-004
+	 */
+	public static function registerOutboundClient(IRegistrationContext $context): void {
+		$context->registerService(
+			\OCP\Http\Client\IClientService::class,
+			static function ($container): \OCP\Http\Client\IClientService {
+				// 🔴 The inner client comes from the SERVER container, not from
+				// `$container`. Asking the app container for `IClientService`
+				// here would resolve to this very closure and recurse until the
+				// stack runs out. `OCP\Server::get()` is the public accessor
+				// for the server's own binding, and it is what reaches past
+				// the override we are installing.
+				// phpcs:ignore CustomSniffs.Nextcloud.NoServiceLocator.GlobalContainerLookup -- the server's own binding, see the note above.
+				$serverClients = \OCP\Server::get(\OCP\Http\Client\IClientService::class);
+				return new OutboundClientFactory(
+					clientService: $serverClients,
+					proxy: $container->get(\OCA\OpenRegister\Service\Outbound\ProxySettingsInterface::class),
+					breakers: $container->get(\OCA\OpenRegister\Kernel\Contracts\Integrations\OutboundBreakerInterface::class),
+				);
+			}
+		);
+	}//end registerOutboundClient()
 
 	/**
 	 * Register the shared IntegrationRegistry and the ExternalIntegrationRouter.
@@ -631,4 +713,37 @@ final class IntegrationWiring {
 		}
 
 	}//end bootLeafRegistry()
+
+	/**
+	 * Register OpenRegister's OCM cloud-federation provider so cross-instance
+	 * shares of registers/schemas/objects ride Nextcloud's Open Cloud Mesh
+	 * transport. Guarded: if the federation stack is unavailable, OpenRegister
+	 * still runs (federation simply won't be offered).
+	 *
+	 * @param mixed $server Server container (passed in from boot()).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/federation/spec.md#requirement-an-object-is-shared-with-a-principal-at-another-instance-with-a-two-sided-lifecycle-req-pcf-001
+	 */
+	public static function bootFederation($server): void {
+		try {
+			$manager = $server->get(ICloudFederationProviderManager::class);
+			$manager->addCloudFederationProvider(
+				'openregister',
+				'OpenRegister',
+				function () use ($server) {
+					return $server->get(OpenRegisterCloudFederationProvider::class);
+				}
+			);
+		} catch (\Throwable $e) {
+			try {
+				$server->get(\Psr\Log\LoggerInterface::class)->warning(
+					'[Federation] could not register OCM provider: ' . $e->getMessage()
+				);
+			} catch (\Throwable $inner) {
+				// Logging unavailable — never take the app down over federation.
+			}
+		}
+	}//end bootFederation()
 }//end class

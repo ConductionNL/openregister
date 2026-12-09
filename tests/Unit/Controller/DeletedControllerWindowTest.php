@@ -170,7 +170,7 @@ final class DeletedControllerWindowTest extends TestCase {
 			$this->windows,
 			$this->rights,
 			$this->clocks,
-			new DestructionServices($this->scopes, $this->recorder),
+			new DestructionServices($this->scopes, $this->recorder, $this->createMock(\OCA\OpenRegister\Service\Deletion\DestroyRightService::class), $this->createMock(\OCA\OpenRegister\Service\Deletion\RetentionClockService::class)),
 		);
 
 		$authorizer = new DeletedObjectAuthorizer(

@@ -174,7 +174,7 @@ class ConceptDeleteGuard implements ConceptDeleteGuardInterface {
 	 */
 	private function holdersInSchema(Schema $schema, ConceptHolding $holding): array {
 		$holders = [];
-		$declarations = $this->tables->declarations->fromProperties(properties: ($schema->getProperties() ?? []));
+		$declarations = $this->tables->declarations->fromProperties(properties: $schema->getProperties());
 		foreach ($declarations as $property => $declaration) {
 			$stored = $this->storedValue(declaration: $declaration, holding: $holding);
 			if ($stored === null) {

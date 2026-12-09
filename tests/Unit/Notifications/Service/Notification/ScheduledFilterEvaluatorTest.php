@@ -41,15 +41,56 @@ final class ScheduledFilterEvaluatorTest extends TestCase {
 		$this->assertTrue($this->evaluator->matchesTarget(filter: [], target: new ScheduledFilterTarget(objectData: ['status' => 'open'], now: $this->now)));
 	}
 
-	public function testScalarEqualityMatchesByteForByte(): void {
+	public function testScalarEqualityMatches(): void {
 		$this->assertTrue(
 			$this->evaluator->matchesTarget(filter: ['status' => 'open'], target: new ScheduledFilterTarget(objectData: ['status' => 'open'], now: $this->now))
 		);
 
-		// Strict equality — different types do NOT match (preserves v1 behaviour).
-		$this->assertFalse(
+		// Type-aware (#12241): an undeclared field takes the filter value's type, so '1' reads 1 as text.
+		$this->assertTrue(
 			$this->evaluator->matchesTarget(filter: ['count' => '1'], target: new ScheduledFilterTarget(objectData: ['count' => 1], now: $this->now))
 		);
+		$this->assertFalse(
+			$this->evaluator->matchesTarget(filter: ['count' => '2'], target: new ScheduledFilterTarget(objectData: ['count' => 1], now: $this->now))
+		);
+	}
+
+	/**
+	 * @return array<string, array{0: array<string, mixed>, 1: array<string, mixed>, 2: array<string, string>, 3: bool}>
+	 */
+	public static function typeAwareCases(): array {
+		$nullFilter = ['agendaItem' => ['operator' => 'equals', 'value' => null]];
+		$string = ['agendaItem' => 'string'];
+		return [
+			'string equals null matches a missing field' => [$nullFilter, [], $string, true],
+			'string equals null matches an empty string' => [$nullFilter, ['agendaItem' => ''], $string, true],
+			'string equals null skips a set field' => [$nullFilter, ['agendaItem' => 'ai-1'], $string, false],
+			'string notEquals null selects a set field' => [['agendaItem' => ['operator' => 'notEquals', 'value' => null]], ['agendaItem' => 'ai-1'], $string, true],
+			'string notEquals null skips an empty string' => [['agendaItem' => ['operator' => 'notEquals', 'value' => null]], ['agendaItem' => ''], $string, false],
+			'integer equals numeric text' => [['count' => ['operator' => 'equals', 'value' => 3]], ['count' => '3'], ['count' => 'integer'], true],
+			'number compares numerically' => [['amount' => 2.5], ['amount' => '2.50'], ['amount' => 'number'], true],
+			'declared integer with text filter value' => [['count' => '3'], ['count' => 3], ['count' => 'integer'], true],
+			'boolean true matches "1"' => [['isOverdue' => true], ['isOverdue' => '1'], ['isOverdue' => 'boolean'], true],
+			'boolean true matches "true" undeclared' => [['isOverdue' => true], ['isOverdue' => 'true'], [], true],
+			'boolean true skips false' => [['isOverdue' => true], ['isOverdue' => false], [], false],
+			'boolean true skips a missing field' => [['isOverdue' => true], [], [], false],
+			'in reads the declared type' => [['count' => ['operator' => 'in', 'values' => [1, 2]]], ['count' => '2'], ['count' => 'integer'], true],
+			'notIn [""] skips a missing string field' => [['agendaItem' => ['operator' => 'notIn', 'values' => ['']]], ['agendaItem' => ''], $string, false],
+			'in over a list field is type-aware' => [['tags' => ['operator' => 'in', 'values' => ['7']]], ['tags' => [7, 8]], [], true],
+			'equals a list stays strict' => [['tags' => ['operator' => 'equals', 'value' => 'a']], ['tags' => ['a']], [], false],
+		];
+	}
+
+	/**
+	 * @param array<string, mixed>  $filter The filter.
+	 * @param array<string, mixed>  $data   The object data.
+	 * @param array<string, string> $types  Declared types.
+	 * @param bool                  $expect Whether the object matches.
+	 */
+	#[\PHPUnit\Framework\Attributes\DataProvider('typeAwareCases')]
+	public function testEqualityAndMembershipAreTypeAware(array $filter, array $data, array $types, bool $expect): void {
+		$target = new ScheduledFilterTarget(objectData: $data, now: $this->now, types: $types);
+		$this->assertSame($expect, $this->evaluator->matchesTarget(filter: $filter, target: $target));
 	}
 
 	public function testScalarEqualityFailsOnMismatch(): void {

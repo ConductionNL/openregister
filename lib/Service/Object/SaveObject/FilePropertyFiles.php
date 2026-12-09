@@ -150,7 +150,7 @@ final class FilePropertyFiles {
 	 * @return array<mixed>
 	 */
 	private function storedFileIds(FilePropertyTarget $target): array {
-		$existingFileIds = ($target->objectEntity->getObject() ?? [])[$target->name] ?? null;
+		$existingFileIds = $target->objectEntity->getObject()[$target->name] ?? null;
 		$this->log->info(
 			message: '[FilePropertyHandler] Existing file IDs for deletion',
 			context: ['propertyName' => $target->name, 'existingFileIds' => $existingFileIds]

@@ -52,7 +52,8 @@ namespace OCA\OpenRegister\Service;
 use DateTimeInterface;
 use Exception;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Files\Service\File\FileRestrictionGuardInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\FileAccountInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\FileReadRestrictionInterface;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCA\OpenRegister\Service\Sharing\ObjectShareLookup;
 use OCP\Files\Folder;
@@ -247,7 +248,7 @@ class ShareLinkService implements ShareLinkServiceInterface {
 	 */
 	private function systemUserId(): ?string {
 		try {
-			return $this->shares->lookup(serviceName: 'OCA\\OpenRegister\\Service\\FileService')?->getUser()->getUID();
+			return $this->shares->lookup(serviceName: FileAccountInterface::class)?->getUser()->getUID();
 		} catch (Throwable $e) {
 			return null;
 		}
@@ -672,7 +673,7 @@ class ShareLinkService implements ShareLinkServiceInterface {
 	 * @spec openspec/specs/file-actions/spec.md#requirement-every-openregister-file-path-honours-the-restriction-req-pfrr-003
 	 */
 	private function readableChildren(Folder $folder): array {
-		$guard = $this->shares->lookup(serviceName: FileRestrictionGuardInterface::class);
+		$guard = $this->shares->lookup(serviceName: FileReadRestrictionInterface::class);
 		if ($guard === null) {
 			return [];
 		}
