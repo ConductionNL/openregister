@@ -83,3 +83,4 @@
 - 2026-12-09T02:12:48Z MERGED integriq#4611 (Fixes #1536) by the coordinator. Open: #4612, #4613. [skip ci]
 - 2026-12-09T02:13:00Z MERGED integriq#4612 (RISPollJob engine read) by the coordinator. Open: #4613. [skip ci]
 - 2026-12-09T02:13:16Z MERGED integriq#4613 (Refs #1484) by the coordinator; closed #1484 with evidence. All PRs of this run are on development (#4602 #4603 #4611 #4612 #4613). [skip ci]
+- 2026-12-09T02:29:58Z run start (session-20261209T022948-264fe7de). START INTEGRIQ-FIXES batch 11 #2103 (credentialRef outside authentication; unblocked by openregister#4009 CredentialFieldReader), lease iq-issues-2103, branch app-lane/integriq-a4/iq-issues-2103. [skip ci]
