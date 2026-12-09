@@ -131,7 +131,7 @@ final class BuiltinIntegrationServices {
 	 */
 	public const FACTORIES = [
 		\OCA\OpenRegister\Service\Integration\BuiltinProviders\FilesProvider::class => [
-			'fileService' => \OCA\OpenRegister\Service\FileService::class,
+			'fileService' => \OCA\OpenRegister\Kernel\Contracts\Core\EntityFolderInterface::class,
 			'container'   => self::CONTAINER,
 			'l10n'        => \OCP\IL10N::class,
 		],
