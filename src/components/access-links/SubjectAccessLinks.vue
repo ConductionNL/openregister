@@ -86,21 +86,24 @@
 					<span v-if="link.hasPassword">{{
 						t('openregister', 'Password protected')
 					}}</span>
+					<span v-if="link.createdBy" class="object-access-links__creator">{{ t('openregister', 'Created by') }}: {{ link.createdBy }}</span>
+					<span class="object-access-links__uses">{{ t('openregister', 'Uses') }}: {{ link.useCount ?? 0 }}</span>
 				</div>
 				<div class="object-access-links__actions">
+					<!-- Another person's link comes without its address, and only its minter switches it. -->
 					<NcButton
-						v-if="stateOf(link) !== 'expired'"
+						v-if="isOwn(link) && stateOf(link) !== 'expired'"
 						@click="copy(link.pageUrl || link.url)">
 						{{ t('openregister', 'Copy link') }}
 					</NcButton>
 					<NcButton
-						v-if="stateOf(link) === 'active'"
+						v-if="isOwn(link) && stateOf(link) === 'active'"
 						:disabled="busy"
 						@click="toggle(link, true)">
 						{{ t('openregister', 'Disable') }}
 					</NcButton>
 					<NcButton
-						v-if="stateOf(link) === 'off'"
+						v-if="isOwn(link) && stateOf(link) === 'off'"
 						:disabled="busy"
 						@click="toggle(link, false)">
 						{{ t('openregister', 'Enable') }}
@@ -287,13 +290,34 @@ export default {
 		t,
 		n,
 		/**
+		 * The subject these links are on, as the listing and a revoke name it.
+		 *
+		 * @spec openspec/specs/public-access-links/spec.md#requirement-whoever-may-publish-a-subject-sees-and-revokes-every-link-on-it-req-abl-005
+		 * @return {{subjectType: string, subjectId: string}} The subject.
+		 */
+		subject() {
+			return { subjectType: this.subjectType, subjectId: String(this.subjectId) }
+		},
+
+		/**
+		 * Whether the caller minted the link: only then does it come with its address.
+		 *
+		 * @spec openspec/specs/public-access-links/spec.md#requirement-whoever-may-publish-a-subject-sees-and-revokes-every-link-on-it-req-abl-005
+		 * @param {object} link The link.
+		 * @return {boolean} True for the caller's own link.
+		 */
+		isOwn(link) {
+			return Boolean(link.url || link.pageUrl)
+		},
+
+		/**
 		 * @spec openspec/specs/public-access-links/spec.md
 		 * @return {Promise<void>}
 		 */
 		async load() {
 			this.loading = true
 			try {
-				this.allLinks = await listAccessLinks()
+				this.allLinks = await listAccessLinks(this.subject())
 			} catch {
 				this.error = t('openregister', 'That did not work. Try again later.')
 			} finally {
@@ -365,7 +389,7 @@ export default {
 		 */
 		async revoke(link) {
 			await this.changeLink(async () => {
-				await revokeAccessLink(link.id)
+				await revokeAccessLink(link.id, this.subject())
 				if (this.created && this.created.id === link.id) {
 					this.created = null
 				}

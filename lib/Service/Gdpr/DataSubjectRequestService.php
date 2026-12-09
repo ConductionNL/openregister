@@ -299,7 +299,7 @@ class DataSubjectRequestService implements DataSubjectRequestServiceInterface {
 			return null;
 		}
 
-		$current = ($object->getObject() ?? []);
+		$current = $object->getObject();
 		$object->setObject(array_merge($current, $changes));
 		$this->records->writer->attribute(object: $object);
 
@@ -591,7 +591,7 @@ class DataSubjectRequestService implements DataSubjectRequestServiceInterface {
 		}
 
 		$needles = array_values(array_unique($needles));
-		$payload = ($object->getObject() ?? []);
+		$payload = $object->getObject();
 		$object->setObject($this->scrub(data: $payload, needles: $needles));
 
 	}//end pseudonymise()
@@ -653,7 +653,7 @@ class DataSubjectRequestService implements DataSubjectRequestServiceInterface {
 			return null;
 		}
 
-		$payload = ($object->getObject() ?? []);
+		$payload = $object->getObject();
 		$payload[self::MARKER_KEYS[$marker->op]] = $this->marker(marker: $marker);
 		$object->setObject($payload);
 		$this->records->writer->attribute(object: $object);

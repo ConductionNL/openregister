@@ -24,6 +24,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Object\GroupRuleRequest;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
+use OCA\OpenRegister\Service\Object\PermissionCheckOptions;
 
 /**
  * What a caller outside Core asks of the access checks (core.md section 3.2).
@@ -34,6 +35,22 @@ use OCA\OpenRegister\Service\Object\PermissionAsk;
  * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
  */
 interface ObjectAccessInterface {
+
+	/**
+	 * The authorization-block key that holds a department matrix
+	 * (`DepartmentMatrixCompiler::KEY`, asserted equal by a unit test).
+	 *
+	 * @var string
+	 */
+	public const MATRIX_KEY = 'matrix';
+
+	/**
+	 * The matrix key naming the provider its rows come from
+	 * (`DepartmentMatrixValidator::ROWS_FROM_KEY`, asserted equal by a unit test).
+	 *
+	 * @var string
+	 */
+	public const MATRIX_ROWS_FROM_KEY = 'rowsFrom';
 
 	/**
 	 * Whether the asked action is permitted.
@@ -49,8 +66,12 @@ interface ObjectAccessInterface {
 	/**
 	 * Refuse the action on a schema when the caller may not take it.
 	 *
-	 * @param Schema $schema The schema.
-	 * @param string $action The action (read, create, update, delete, ...).
+	 * The options name the user, the object owner, the object and the register
+	 * the question is about; the default asks it of the session user alone.
+	 *
+	 * @param Schema                 $schema  The schema.
+	 * @param string                 $action  The action (read, create, update, delete, ...).
+	 * @param PermissionCheckOptions $options Who asks, and about which object.
 	 *
 	 * @return void
 	 *
@@ -58,7 +79,7 @@ interface ObjectAccessInterface {
 	 *
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
 	 */
-	public function checkPermission(Schema $schema, string $action): void;
+	public function checkPermission(Schema $schema, string $action, PermissionCheckOptions $options=new PermissionCheckOptions()): void;
 
 	/**
 	 * The effective authorization block of a schema, for one object when given.
@@ -71,6 +92,20 @@ interface ObjectAccessInterface {
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
 	 */
 	public function resolveAuthorization(Schema $schema, ?ObjectEntity $object=null): ?array;
+
+	/**
+	 * The authorization block as declared, before the matrix is compiled, expiries applied or a token narrows it.
+	 *
+	 * @param Schema        $schema The schema.
+	 * @param ?ObjectEntity $object The object, whose own block layers on top.
+	 *
+	 * @return array<string, mixed>|null
+	 *
+	 * @throws \Exception When the register cascade cannot be resolved; callers deny.
+	 *
+	 * @spec openspec/specs/file-actions/spec.md
+	 */
+	public function resolveDeclaredAuthorization(Schema $schema, ?ObjectEntity $object=null): ?array;
 
 	/**
 	 * Whether a group rule lets the caller take an action.

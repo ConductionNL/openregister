@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Hardening;
 
 use InvalidArgumentException;
+use OCA\OpenRegister\Db\AuditRecording\AuditTrailRecorder;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Service\Hardening\HardeningAuditWriter;
 use OCA\OpenRegister\Service\Hardening\HardeningFloorGuard;
@@ -70,7 +71,7 @@ class HardeningSettingsServiceEdgeTest extends TestCase {
 			new HardeningFloorGuard($policy),
 			new HardeningPosture(
 				$policy,
-				new HardeningSettingsStore($this->appConfig, $this->auditTrailMapper, $this->logger),
+				new HardeningSettingsStore($this->appConfig, new AuditTrailRecorder($this->auditTrailMapper), $this->logger),
 				$this->createMock(HardeningAuditWriter::class),
 				$this->createMock(PlatformSecurityReader::class)
 			)
