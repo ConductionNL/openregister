@@ -37,3 +37,4 @@
 - 2026-12-09T01:34:08Z OVERFLOW run start (run 8). First: run tests/Unit/Service/Credential on #14220 @19d93479 (held by coordinator for exactly that), lease or-issues-28-2281. [skip ci]
 - 2026-12-09T01:40:49Z #14220 verified: Credential unit suite 906/906 green on 19d93479, UPDATE MERGE PLEASE queued. Lease or-issues-28-2281 released. [skip ci]
 - 2026-12-09T01:42:12Z #1798 bundle re-walked and CLOSED: fixed items listed on the issue; live items filed as openregister#14260-#14267. START OVERFLOW OPENREGISTER-FIXES #14264 (hybrid search widens both halves), lease or-issues-27-14264, branch app-lane/ovf-a4/or-issues-27-14264. [skip ci]
+- 2026-12-09T01:49:41Z PR OVERFLOW openregister#14268 (Fixes #14264 hybrid widening). Own merge refused -> MERGE PLEASE queued. Lease or-issues-27-14264 released. [skip ci]
