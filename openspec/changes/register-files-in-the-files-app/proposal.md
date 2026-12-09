@@ -23,11 +23,12 @@ already read through OpenRegister.
 - Before it shares, and on every reconcile, it checks that the share widens
   nothing. It refuses (and removes an existing share) unless:
   - every schema of the register lets the group read every object
-    unconditionally (an empty authorization block, `public`, `authenticated`,
-    or a plain entry for the group, with no `match`), and for `edit` the same
-    for `update`;
-  - the register and its schemas are not organisation-scoped (multitenancy
-    off for them), because a share cannot follow organisation scope.
+    unconditionally (`public: true`, or an entry `public`, `authenticated` or
+    the group itself, with no `match`), and for `edit` the same for `update`.
+    A schema without a rule for the verb refuses: its default depends on
+    instance settings, so it proves nothing;
+  - multitenancy is off on the instance, because a share cannot follow
+    organisation scope.
 - An admin switches it with `occ openregister:register:files-share <register>
   --group=<gid> [--edit]`, `--off`, or `--check` (re-run the widening check and
   report). A background job reconciles daily, so a later rule edit that

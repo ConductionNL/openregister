@@ -138,6 +138,7 @@ Vrij en open source onder de EUPL-licentie.
 
 	<background-jobs>
 		<job>OCA\OpenRegister\BackgroundJob\LogCleanUpTask</job>
+		<job>OCA\OpenRegister\BackgroundJob\RegisterFilesShareJob</job>
 		<job>OCA\OpenRegister\BackgroundJob\SearchIndexSyncJob</job>
 		<job>OCA\OpenRegister\BackgroundJob\RequestAlertJob</job>
 		<job>OCA\OpenRegister\BackgroundJob\BackfillCalendarLinksJob</job>
@@ -626,6 +627,7 @@ Vrij en open source onder de EUPL-licentie.
 		<command>OCA\OpenRegister\Command\ResetSchemaToShippedCommand</command>
 		<command>OCA\OpenRegister\Command\ApiConformanceCommand</command>
 		<command>OCA\OpenRegister\Command\DocumentStoreStatusCommand</command>
+		<command>OCA\OpenRegister\Command\RegisterFilesShareCommand</command>
 		<command>OCA\OpenRegister\Command\DocumentStoreMoveCommand</command>
 		<command>OCA\OpenRegister\Command\BackfillSystemOwnerCommand</command>
 		<command>OCA\OpenRegister\Command\AdoptOrganisationlessRowsCommand</command>
