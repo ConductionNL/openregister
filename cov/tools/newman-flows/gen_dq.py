@@ -2250,7 +2250,7 @@ mandate_reg_fix = [
     req('a partial update of an assignment keeps its role', 'PATCH', MR + '/toewijzingen/{{flow_mr_assign_old}}',
         status(200) + t('only the end date moves', "const b = pm.response.json();",
                         "pm.expect(b.validUntil).to.eql('2025-07-31');",
-                        "pm.expect(b.roleId).to.eql(pm.collectionVariables.get('flow_mr_role_b'));",
+                        "pm.expect(b.roleId).to.eql(pm.collectionVariables.get('flow_mr_role_b_gone'));",
                         "pm.expect(b.allocationType).to.eql('tijdelijk');"),
         body={'validUntil': '2025-07-31'}),
     req('a partial update of a mandate keeps its number', 'PATCH', MR + '/mandaten/{{flow_mr_mandate}}',
