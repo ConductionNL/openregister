@@ -614,6 +614,11 @@ class QueryHandler implements QueryHandlerInterface {
 			return $searchResult;
 		}
 
+		if ($run->termGroups !== [] && isset($run->countQuery['_search']) === true) {
+			// The overlap probe asks the metadata arm what it searched: the expanded term (#4038).
+			$query['_search'] = $run->countQuery['_search'];
+		}
+
 		$contentSearchStart = microtime(true);
 		$page               = new MetadataArmPage(
 			results: $searchResult['results'],
