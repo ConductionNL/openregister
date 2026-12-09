@@ -128,7 +128,6 @@
   "lib/Controller/Support/OAuth2StartRequest.php",
   "lib/Controller/Support/OAuth2StartRun.php",
   "lib/Controller/Support/ObjectLinkRoute.php",
-  "lib/Controller/Support/ObjectShareLinkControllerServices.php",
   "lib/Controller/Support/ObjectShareLinkThrottle.php",
   "lib/Controller/Support/ObjectSharingEndpoint.php",
   "lib/Controller/Support/OperationsActingRequest.php",
@@ -142,7 +141,6 @@
   "lib/Controller/Support/RegisterDescriptorControllerServices.php",
   "lib/Controller/Support/RegisterUpdate.php",
   "lib/Controller/Support/RelationTypeLookup.php",
-  "lib/Controller/Support/RelationsObjectLookup.php",
   "lib/Controller/Support/RepositoryCallFailure.php",
   "lib/Controller/Support/RequestListPage.php",
   "lib/Controller/Support/ResultWindow.php",
@@ -597,6 +595,7 @@
   "lib/Kernel/Contracts/Core/LifecycleStatesKeeperInterface.php",
   "lib/Kernel/Contracts/Core/MigrationPackDefinitionsInterface.php",
   "lib/Kernel/Contracts/Core/NodeRightsMapInterface.php",
+  "lib/Kernel/Contracts/Core/ObjectAccessInterface.php",
   "lib/Kernel/Contracts/Core/ObjectArchivalMetadataInterface.php",
   "lib/Kernel/Contracts/Core/ObjectAuditEntry.php",
   "lib/Kernel/Contracts/Core/ObjectFileRecordsInterface.php",
@@ -608,7 +607,6 @@
   "lib/Kernel/Contracts/Core/ObjectPreviewCacheInterface.php",
   "lib/Kernel/Contracts/Core/ObjectQuotaInterface.php",
   "lib/Kernel/Contracts/Core/ObjectQuotaRefusal.php",
-  "lib/Kernel/Contracts/Core/ObjectTablesInterface.php",
   "lib/Kernel/Contracts/Core/ObjectTimelineLinksInterface.php",
   "lib/Kernel/Contracts/Core/ObjectTrailReaderInterface.php",
   "lib/Kernel/Contracts/Core/ObjectUnreadMarkerInterface.php",
@@ -1155,7 +1153,6 @@
   "lib/Service/Export/SpreadsheetCell.php",
   "lib/Service/FailedAttempt.php",
   "lib/Service/Federation/CreatorPropertyFilter.php",
-  "lib/Service/Federation/PlainQueryMatch.php",
   "lib/Service/Federation/ShareCreatorCheck.php",
   "lib/Service/Federation/ShareGrantor.php",
   "lib/Service/Federation/ShareGrantorInterface.php",
@@ -1528,7 +1525,7 @@
  "exposed_loc": {
   "Compliance": 4963,
   "Configuration": 896,
-  "Core": 35298,
+  "Core": 35228,
   "Files": 1311,
   "Integrations": 6923,
   "Kernel": 10620,
@@ -2118,6 +2115,6 @@
   "lib/Support/UnknownFilterKeys.php"
  ],
  "kernel_loc": 12480,
- "total_loc": 543323,
+ "total_loc": 543324,
  "violation_degree": 0.0099
 }

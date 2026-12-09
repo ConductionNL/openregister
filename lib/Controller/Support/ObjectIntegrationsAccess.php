@@ -22,8 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller\Support;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
 use OCA\OpenRegister\Notifications\Service\TimelineVisibilityServiceInterface;
-use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
 
 /**
  * The timeline visibility filter and the object update right the integrations API applies.
@@ -35,13 +35,13 @@ final class ObjectIntegrationsAccess {
 	 * Bundle the services.
 	 *
 	 * @param TimelineVisibilityServiceInterface $visibility  Internal/public filter for the timeline leaves.
-	 * @param PermissionHandlerInterface                  $permissions Answers the object update right for integration writes.
+	 * @param ObjectAccessInterface              $permissions Answers the object update right for integration writes.
 	 *
 	 * @spec openspec/changes/pluggable-integration-registry/tasks.md#task-19
 	 */
 	public function __construct(
 		public readonly TimelineVisibilityServiceInterface $visibility,
-		public readonly PermissionHandlerInterface $permissions,
+		public readonly ObjectAccessInterface $permissions,
 	) {
 	}//end __construct()
 }//end class
