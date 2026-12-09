@@ -26,8 +26,8 @@ use PHPUnit\Framework\TestCase;
  *   rules select: they are named here, so none changes silently.
  * - A type-aware comparison (the declared type, else the filter value's type;
  *   a string field reads a missing or null value as '') changes nothing.
- * - Two learniq rules use the scheduled map shape; today's matcher reads only
- *   `field` and so they select nothing.
+ * - Two learniq rules use the scheduled map shape; the created path evaluates
+ *   it with the scheduled evaluator (before #12241 task 2.3 they matched nothing).
  *
  * @covers \OCA\OpenRegister\Notifications\Service\Notification\NotificationTriggerMatcher
  */
@@ -96,12 +96,13 @@ final class CreatedFilterCensusReplayTest extends TestCase {
 		$this->assertSame([], $differ);
 	}
 
-	public function testTheMapShapedRulesSelectNothingToday(): void {
+	public function testTheMapShapedRulesSelectWhatTheyDeclare(): void {
 		$mapShaped = array_values(array_filter(self::census(), static fn (array $entry): bool => isset($entry['filter']['field']) === false));
 
 		$this->assertSame(['learniq selfSignedUp', 'learniq signUpRequested'], array_map(static fn (array $entry): string => $entry['repo'] . ' ' . $entry['rule'], $mapShaped));
 		foreach ($mapShaped as $entry) {
-			$this->assertFalse($this->today(filter: $entry['filter'], object: $entry['filter']), 'an object equal to the map still does not match');
+			$this->assertTrue($this->today(filter: $entry['filter'], object: $entry['filter']), 'an object equal to the map matches');
+			$this->assertFalse($this->today(filter: $entry['filter'], object: ['source' => 'admin'] + $entry['filter']), 'an object created by someone else does not');
 		}
 	}
 
