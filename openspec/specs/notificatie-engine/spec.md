@@ -766,9 +766,8 @@ trigger types (in addition to `transition`, `scheduled`, and
 A `scheduled` trigger's `filter` MUST be supported as a flat map of object-data field names to conditions, ANDed together.
 Each condition MUST be accepted in four forms:
 
-- **Scalar (v1, unchanged):** `{"status": "open"}` — strict equality
-  against the object's field value, byte-for-byte the existing
-  behaviour.
+- **Scalar (v1):** `{"status": "open"}` — equality against the object's
+  field value, with the comparison below.
 - **Bare list (v1.2):** `{"status": ["open","pending"]}` — shorthand,
   exactly equivalent to `{"status": {"operator": "in", "values":
   ["open","pending"]}}`.
@@ -778,7 +777,7 @@ Each condition MUST be accepted in four forms:
   - `equals` — field value equals `value` (same comparison semantics as
     the scalar form).
   - `notEquals` — field value does not equal `value`. A missing/null
-    field value satisfies `notEquals` for any non-null `value`.
+    field value satisfies `notEquals` for any non-empty `value`.
   - `withinNext` — the field value, parsed as a date or date-time, lies
     in the half-open window `(now, now + value]`, where `value` is an
     ISO-8601 duration (e.g. `PT24H`, `P7D`) and `now` is the evaluating
@@ -801,9 +800,13 @@ Each condition MUST be accepted in four forms:
   bound MUST be reported as invalid rather than evaluated.
 
 Comparison semantics for `equals`, `notEquals`, `in` and `notIn` MUST be
-type-strict, identical to the v1 scalar form. The type-coercing
-comparison used by `created`-trigger filters MUST NOT be applied to
-scheduled filters.
+the type-aware comparison `created`-trigger filters use (#12241): both
+sides are read as the field's declared JSON Schema type on the rule's
+schema, else as the filter value's own type. A string reads a missing,
+null or empty value as one empty value, a number compares numerically,
+a boolean as a boolean (`true`, `"true"`, `"1"`), and a value that cannot
+be read as the type is compared as text. A list on either side of
+`equals`/`notEquals` is compared strictly.
 
 Membership over an array-valued field MUST be defined: when the object's
 field value is itself a list, `in` matches when the intersection with
@@ -867,7 +870,15 @@ or `any` MUST be filtered through a combinator clause
 #### Scenario: Scalar filters keep v1 equality semantics
 - GIVEN a `scheduled` rule with filter `{"status": "open"}` (scalar form)
 - WHEN the scheduled job evaluates the filter
-- THEN matching is strict equality exactly as before this change, with no operator parsing applied
+- THEN no operator parsing is applied and the value is compared with the type-aware comparison
+- AND an object whose `status` is `"open"` matches, one whose `status` is `"done"` does not
+
+#### Scenario: A scheduled equality reads the declared type
+- GIVEN a `scheduled` rule on a schema declaring `agendaItem` as a string, with filter `{"agendaItem": {"operator": "equals", "value": null}}`
+- AND object A without `agendaItem`, object B with `agendaItem: ""`, object C with `agendaItem: "ai-1"`
+- WHEN the scheduled job evaluates the filter
+- THEN A and B match and C does not
+- @e2e exclude {comparison semantics have no screen; covered by ScheduledFilterEvaluatorTest}
 
 #### Scenario: Bare list means set membership
 - GIVEN a `scheduled` rule with filter `{"lifecycle": ["open","in-uitvoering"]}`
@@ -2282,3 +2293,25 @@ SHALL render "Object "{title}" deleted".
 **Nextcloud Core Integration**: The notification engine is natively integrated with Nextcloud's `INotifier` interface (registered during app bootstrap via `appinfo/info.xml` service declaration). This means OpenRegister notifications appear in the standard Nextcloud notification bell. The `notify_push` app (if installed) automatically intercepts `INotificationManager::notify()` calls and pushes them to connected clients via WebSocket, giving OpenRegister real-time push notifications without any additional code. Email delivery via Nextcloud's built-in notification-to-email feature is available when users configure email delivery in their Nextcloud notification settings. The Notifier handles i18n through Nextcloud's `IL10N` translation system via `IFactory::get()`. Webhook delivery runs asynchronously via Nextcloud's `QueuedJob` background job system, ensuring notification processing does not block the originating request. The `INotificationManager` handles the full notification lifecycle: create, mark processed, and dismiss.
 
 **Recommendation**: The in-app notification integration via `INotifier` is the correct and native approach for Nextcloud. Object-lifecycle subjects (`object_created`, `object_updated`, `object_transitioned`) are rendered by `AnnotationNotifier`, which owns those subjects and anything carrying a pre-rendered `_text`; `Notifier` keeps `configuration_update_available` (the two are mutually exclusive by subject). For email notifications, the recommended path is to delegate to n8n workflows via the existing webhook system rather than implementing direct SMTP, which aligns with the project direction. For push notifications, rely on Nextcloud's `notify_push` automatic interception of `INotificationManager::notify()` calls. **No `NotificationRule` or `NotificationPreference`/`NotificationSubscription` tables are introduced**: notification rules live ONLY in the schema annotation `x-openregister-notifications` (evaluated at dispatch from the always-loaded schema), and per-user preferences are override-only Nextcloud user-config values that flip the schema default for a `(schema, notification-key)` pair (absence falls through to the default — zero migration). `NotificationHistory` remains for the audit trail. The existing `WebhookService` and `WebhookEventListener` provide a solid foundation for the webhook channel; the notification engine builds on top of them rather than replacing them.
+
+### Requirement: A created filter's comparison is pinned by a fleet census
+
+Every `created` `trigger.filter` declared in the fleet's register files SHALL
+be kept in a census fixture with the declared type of each filtered field. A
+replay test SHALL run the census through today's matcher and through any
+comparison proposed to replace it, and SHALL name each rule whose selection
+would change. No comparison change SHALL land while a rule it changes is not
+named and fixed in its own app.
+
+#### Scenario: a strict comparison is proposed
+- **GIVEN** the census of 9 Dec 2026 (20 `created` filters in 8 apps)
+- **WHEN** the replay compares today's matcher with a strict (`===`) comparison
+- **THEN** it SHALL name dossiq `caseHandoffIntake` and `termResumedAfterPause`, shillinq `handoffReceived` (Contract, ARInvoice) and filinq `signingRequested`
+- **AND** each SHALL differ only on an object whose filtered field is missing or null
+- @e2e exclude {comparison semantics have no screen; covered by CreatedFilterCensusReplayTest}
+
+#### Scenario: a type-aware comparison is proposed
+- **GIVEN** the same census
+- **WHEN** each side is read as the field's declared type, else as the filter value's type, and a string field reads a missing or null value as the empty string
+- **THEN** the replay SHALL report no rule whose selection changes
+- @e2e exclude {comparison semantics have no screen; covered by CreatedFilterCensusReplayTest}
