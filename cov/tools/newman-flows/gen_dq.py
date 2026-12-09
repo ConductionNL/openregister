@@ -2229,6 +2229,44 @@ mandate_reg = [
         status(200) + t('it is deleted', "pm.expect(pm.response.json().message).to.eql('Deleted');")),
     req('the first role is gone from the list', 'GET', MR + '/rollen', status(200) + listed('flow_mr_role_a', False) + listed('flow_mr_role_b')),
 ]
+# dossiq app-lane/cov-newman-4/dossiq-mandate-registry-writes: PATCH lays the body over the stored row,
+# an unknown id is 404 (update and role delete), a schema refusal is 422. DQ_WITHOUT_REGISTRY_FIX leaves these out.
+def mr_refused(text):
+    return status(422) + t('the refusal names the field', f"pm.expect(pm.response.json().message).to.include({json.dumps(text)});")
+MR_404 = status(404) + t('nothing is found', "pm.expect(pm.response.json().message).to.eql('Not found');")
+mandate_reg_fix = [
+    req('a role without a name is refused', 'POST', MR + '/rollen', mr_refused('roleName'), body={'roleType': 'ambtelijk'}),
+    req('a role of an unknown type is refused', 'POST', MR + '/rollen', mr_refused('roleType'), body={'roleName': 'x', 'roleType': 'bogus'}),
+    req('an assignment without a user is refused', 'POST', MR + '/toewijzingen', mr_refused('userId'),
+        body={'roleId': '{{flow_mr_role_b}}', 'allocationType': 'primair', 'validFrom': '2026-01-01'}),
+    req('a mandate without a role is refused', 'POST', MR + '/mandaten', mr_refused('mandateeRole'),
+        body={'mandateNumber': 'x', 'mandateDecision': '{{flow_mr_decision}}', 'competenceType': 'mandate'}),
+    req('a partial update keeps the fields it leaves out', 'PATCH', MR + '/rollen/{{flow_mr_role_b}}',
+        status(200) + t('the description is added, name, level and team stay', "const b = pm.response.json();",
+                        "pm.expect(b.description).to.eql('Toezicht op vergunningen');",
+                        "pm.expect(b.roleName).to.eql('Newman mandaatrol B ' + pm.collectionVariables.get('flow_kcc_run'));",
+                        "pm.expect(b.mandateLevel).to.eql(3);", "pm.expect(b.team).to.eql('Handhaving');"),
+        body={'description': 'Toezicht op vergunningen'}),
+    req('a partial update of an assignment keeps its role', 'PATCH', MR + '/toewijzingen/{{flow_mr_assign_old}}',
+        status(200) + t('only the end date moves', "const b = pm.response.json();",
+                        "pm.expect(b.validUntil).to.eql('2025-07-31');",
+                        "pm.expect(b.roleId).to.eql(pm.collectionVariables.get('flow_mr_role_b'));",
+                        "pm.expect(b.allocationType).to.eql('tijdelijk');"),
+        body={'validUntil': '2025-07-31'}),
+    req('a partial update of a mandate keeps its number', 'PATCH', MR + '/mandaten/{{flow_mr_mandate}}',
+        status(200) + t('only the description is added', "const b = pm.response.json();",
+                        "pm.expect(b.description).to.eql('Vergunningen tot 100.000 euro');",
+                        "pm.expect(b.mandateNumber).to.eql('NM-' + pm.collectionVariables.get('flow_kcc_run'));",
+                        "pm.expect(b.mandateeRole).to.eql(pm.collectionVariables.get('flow_mr_role_b'));"),
+        body={'description': 'Vergunningen tot 100.000 euro'}),
+    req('updating a role that does not exist is not found', 'PATCH', MR + '/rollen/' + MISSING, MR_404, body=role_body('ghost', 1, 'x')),
+    req('the update did not create that role', 'GET', OR + '/organisatieRol/' + MISSING, status(404)),
+    req('updating an assignment that does not exist is not found', 'PATCH', MR + '/toewijzingen/' + MISSING, MR_404, body={'validUntil': '2026-01-31'}),
+    req('updating a mandate that does not exist is not found', 'PATCH', MR + '/mandaten/' + MISSING, MR_404, body={'status': 'lapsed'}),
+    req('deleting a role that does not exist is not found', 'DELETE', MR + '/rollen/' + MISSING, MR_404),
+]
+if not os.environ.get('DQ_WITHOUT_REGISTRY_FIX'):
+    mandate_reg += mandate_reg_fix
 mandate_reg_cleanup = [
     req('delete the mandate', 'DELETE', OR + '/mandate/{{flow_mr_mandate}}', status(204, 200)),
     req('delete the ended assignment', 'DELETE', OR + '/medewerkerRolToewijzing/{{flow_mr_assign}}', status(204, 200)),
