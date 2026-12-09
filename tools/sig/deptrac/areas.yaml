@@ -4830,6 +4830,10 @@ deptrac:
         - type: directory
           value: 'lib/Service/Import/SchemaMappingCheck[.]php$'
         - type: directory
+          value: 'lib/Service/Import/ImportProvenanceLedger[.]php$'
+        - type: directory
+          value: 'lib/Service/Import/Provenance[.]php$'
+        - type: directory
           value: 'lib/Service/Import/SourceRowReader[.]php$'
         - type: directory
           value: 'lib/Service/Import/SourceRowReaderInterface[.]php$'
