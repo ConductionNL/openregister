@@ -82,6 +82,7 @@ OC.L10N.register(
     "A change waits for approval" : "Bir değişiklik onay bekliyor",
     "A changed retention policy only applies to objects that are created, updated or opened after the change. Existing objects keep their previous retention schedule until they are modified." : "Değiştirilen bir saklama politikası yalnızca değişiklikten sonra oluşturulan, güncellenen veya açılan nesnelere uygulanır. Mevcut nesneler, değiştirilene kadar önceki saklama planlarını korur.",
     "A column to join has no name." : "Birleştirilecek bir sütunun adı yok.",
+    "A comment is required to reject or return the task." : "Görevi reddetmek veya iade etmek için yorum gereklidir.",
     "A compact, source-defined code identifying this concept within its scheme (e.g. a TOOI \"c_...\" identifier), distinct from the durable uri. Used by the resolution API's (scheme, notation) lookup." : "Kaynak tarafından tanımlanan, bu kavramı şeması içinde tanımlayan, kalıcı uri'den ayrı kısa bir kod (örn. \"c_...\" biçiminde bir TOOI tanımlayıcısı). Çözümleme API'sinin (şema, gösterim) aramasında kullanılır.",
     "A date every year" : "Her yıl bir tarih",
     "A deactivation request is pending." : "Bir devre dışı bırakma isteği beklemede.",

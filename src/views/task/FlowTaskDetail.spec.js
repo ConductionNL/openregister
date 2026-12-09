@@ -240,10 +240,10 @@ describe('FlowTaskDetail verbs', () => {
 		const buttons = wrapper.findAll('[data-testid="task-complete"]')
 
 		expect(buttons.map((b) => b.text())).toEqual(['Complete: approved', 'Complete: rejected'])
-		await buttons[1].trigger('click')
+		await buttons[0].trigger('click')
 		await flushPromises()
 
-		expect(axios.post).toHaveBeenCalledWith('/apps/openregister/api/v1/flow-tasks/task-1/complete', { outcome: 'rejected' })
+		expect(axios.post).toHaveBeenCalledWith('/apps/openregister/api/v1/flow-tasks/task-1/complete', { outcome: 'approved' })
 	})
 
 	it('falls back to the default outcome', async () => {

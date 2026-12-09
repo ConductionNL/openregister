@@ -82,6 +82,7 @@ OC.L10N.register(
     "A change waits for approval" : "En ändring väntar på godkännande",
     "A changed retention policy only applies to objects that are created, updated or opened after the change. Existing objects keep their previous retention schedule until they are modified." : "En ändrad lagringsregel gäller bara objekt som skapas, uppdateras eller öppnas efter ändringen. Befintliga objekt behåller sitt tidigare lagringsschema tills de ändras.",
     "A column to join has no name." : "En kolumn att sammanfoga har inget namn.",
+    "A comment is required to reject or return the task." : "En kommentar krävs för att avvisa eller returnera uppgiften.",
     "A compact, source-defined code identifying this concept within its scheme (e.g. a TOOI \"c_...\" identifier), distinct from the durable uri. Used by the resolution API's (scheme, notation) lookup." : "En kompakt, källdefinierad kod som identifierar begreppet inom sitt schema (t.ex. en TOOI-identifierare som \"c_...\"), skild från den varaktiga uri:n. Används av uppslagningen (schema, notation) i lösnings-API:t.",
     "A date every year" : "Ett datum varje år",
     "A deactivation request is pending." : "En avaktiveringsförfrågan väntar.",

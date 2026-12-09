@@ -82,6 +82,7 @@ OC.L10N.register(
     "A change waits for approval" : "Промена чека одобрување",
     "A changed retention policy only applies to objects that are created, updated or opened after the change. Existing objects keep their previous retention schedule until they are modified." : "Изменето правило за чување важи само за објекти што се создадени, ажурирани или отворени по промената. Постојните објекти го задржуваат претходниот распоред за чување додека не се изменат.",
     "A column to join has no name." : "Колона за спојување нема име.",
+    "A comment is required to reject or return the task." : "За одбивање или враќање на задачата е потребен коментар.",
     "A compact, source-defined code identifying this concept within its scheme (e.g. a TOOI \"c_...\" identifier), distinct from the durable uri. Used by the resolution API's (scheme, notation) lookup." : "Збиен код определен од изворот што го означува овој поим во рамките на неговата шема (на пр. идентификатор на TOOI „c_...“), различен од трајниот uri. Го користи пребарувањето (шема, нотација) во API за разрешување.",
     "A date every year" : "Датум секоја година",
     "A deactivation request is pending." : "Барањето за деактивација е на чекање.",

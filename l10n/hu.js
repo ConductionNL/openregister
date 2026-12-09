@@ -82,6 +82,7 @@ OC.L10N.register(
     "A change waits for approval" : "Egy módosítás jóváhagyásra vár",
     "A changed retention policy only applies to objects that are created, updated or opened after the change. Existing objects keep their previous retention schedule until they are modified." : "A módosított megőrzési szabály csak a módosítás után létrehozott, frissített vagy megnyitott objektumokra vonatkozik. A meglévő objektumok megtartják korábbi megőrzési ütemezésüket, amíg nem módosítják őket.",
     "A column to join has no name." : "Egy egyesítendő oszlopnak nincs neve.",
+    "A comment is required to reject or return the task." : "A feladat elutasításához vagy visszaküldéséhez megjegyzés szükséges.",
     "A compact, source-defined code identifying this concept within its scheme (e.g. a TOOI \"c_...\" identifier), distinct from the durable uri. Used by the resolution API's (scheme, notation) lookup." : "A forrás által meghatározott tömör kód, amely a fogalmat a sémáján belül azonosítja (pl. egy „c_...” TOOI-azonosító), és különbözik a tartós uri-tól. A feloldó API (séma, jelölés) szerinti keresése használja.",
     "A date every year" : "Egy dátum minden évben",
     "A deactivation request is pending." : "Egy deaktiválási kérelem függőben van.",
