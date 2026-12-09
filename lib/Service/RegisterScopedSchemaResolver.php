@@ -126,6 +126,21 @@ class RegisterScopedSchemaResolver implements RegisterScopedSchemaResolverInterf
 	}//end resolveRegister()
 
 	/**
+	 * Resolve a schema by its id, uuid or slug on the whole instance, with no access or tenant filter.
+	 *
+	 * @param int|string $schemaRef The schema id, uuid, or slug.
+	 *
+	 * @return Schema The schema.
+	 *
+	 * @throws \OCP\AppFramework\Db\DoesNotExistException When no schema has the reference.
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function resolveSchema(int|string $schemaRef): Schema {
+		return $this->schemaMapper->find(id: $schemaRef, _rbac: false, _multitenancy: false);
+	}//end resolveSchema()
+
+	/**
 	 * The refusal of a register reference that does not resolve.
 	 *
 	 * @param int|string $registerRef The register reference.
@@ -171,7 +186,7 @@ class RegisterScopedSchemaResolver implements RegisterScopedSchemaResolverInterf
 	 * @spec openspec/specs/register-scoped-slug-resolution/spec.md
 	 */
 	public function resolveSchemaWithin(Register $register, int|string $schemaRef): Schema {
-		$registerSchemaIds = ($register->getSchemas() ?? []);
+		$registerSchemaIds = $register->getSchemas();
 
 		$scoped = $this->schemaMapper->findInIds(id: $schemaRef, schemaIds: $registerSchemaIds);
 		if ($scoped !== null) {
@@ -258,7 +273,7 @@ class RegisterScopedSchemaResolver implements RegisterScopedSchemaResolverInterf
 			registerId: $register->getId(),
 			registerSlug: $register->getSlug(),
 			candidatesElsewhere: $this->schemaMapper->countBySlug(slug: (string)$schemaRef),
-			registerSchemaCount: count(($register->getSchemas() ?? []))
+			registerSchemaCount: count($register->getSchemas())
 		);
 	}//end notInRegister()
 

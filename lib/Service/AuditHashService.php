@@ -35,6 +35,7 @@ namespace OCA\OpenRegister\Service;
 use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Service\Audit\AuditResealInterface;
 use OCA\OpenRegister\Service\Audit\AuditSealWindowInterface;
+use OCA\OpenRegister\Service\Audit\AuditTombstoneLedgerInterface;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
@@ -85,6 +86,7 @@ use InvalidArgumentException;
  *     entriesVerified: int,
  *     skippedNullHashes: int,
  *     purgedTombstones: int,
+ *     unprovenTombstones: int,
  *     unkeyedEntries: int,
  *     unsealedAfterCutover: int
  * }
@@ -237,6 +239,7 @@ class AuditHashService implements
 		'entriesVerified' => 0,
 		'skippedNullHashes' => 0,
 		'purgedTombstones' => 0,
+		'unprovenTombstones' => 0,
 		'unkeyedEntries' => 0,
 		'unsealedAfterCutover' => 0,
 	];
@@ -272,6 +275,7 @@ class AuditHashService implements
 	 * @param LoggerInterface $logger Logger for fail-soft lock warnings
 	 * @param IAppConfig $appConfig Records when the seal lock was taken, to detect an abandoned one
 	 * @param AuditChainKey|null $chainKey Keys the chain from its keyed-from row on; without it every link is unkeyed
+	 * @param AuditTombstoneLedgerInterface|null $tombstoneLedger Proves tombstones; without it a tombstone is counted, not proven
 	 */
 	public function __construct(
 		private readonly IDBConnection $db,
@@ -279,6 +283,7 @@ class AuditHashService implements
 		private readonly LoggerInterface $logger,
 		private readonly IAppConfig $appConfig,
 		private readonly ?AuditChainKey $chainKey = null,
+		private readonly ?AuditTombstoneLedgerInterface $tombstoneLedger = null,
 	) {
 	}//end __construct()
 
@@ -1542,17 +1547,14 @@ class AuditHashService implements
 	 * at the row AFTER it, producing exactly the symptom an attacker would
 	 * (or#2265): the audit trail could not tell the two apart.
 	 *
-	 * ⚠️ RESIDUAL LIMITATION, stated plainly: `purgedAt` is deliberately not
-	 * part of the canonical JSON, because adding any key to it would change
-	 * the hash of every row ever written and invalidate the whole existing
-	 * chain. So the flag itself is not hash-protected: an attacker with direct
-	 * table write access could set `purged_at` and blank a row's payload to
-	 * suppress a record without breaking verification. That is strictly
-	 * weaker and strictly more VISIBLE than the previous situation — the row,
-	 * its timestamp and its position all remain, and `purgedTombstones` is
-	 * reported and countable — but it is not cryptographic proof that a
-	 * tombstone was lawful. Binding the flag into the hash requires a chain
-	 * re-seal and is tracked separately.
+	 * `purgedAt` is not part of the canonical JSON: adding any key to it would
+	 * change the hash of every row ever written. The tombstone ledger proves the
+	 * flag instead (#2328): every purge appends an entry naming the row's id and
+	 * stored hash to a hash chain of its own, keyed once the audit chain is. A
+	 * tombstone with no matching entry, such as a `purged_at` set by a direct
+	 * UPDATE, is reported as a break at that row. Tombstones from before the
+	 * ledger existed were taken in once, as `pre-ledger`, and are reported as
+	 * `unprovenTombstones`: counted, not proven.
 	 *
 	 * @param int|null $from Start entry ID (inclusive), null for beginning
 	 * @param int|null $to End entry ID (inclusive), null for end
@@ -1563,11 +1565,13 @@ class AuditHashService implements
 	 *     brokenAt: int|null,
 	 *     skippedNullHashes: int,
 	 *     purgedTombstones: int,
+	 *     unprovenTombstones: int,
 	 *     unkeyedEntries: int,
 	 *     keyedFrom: int|null,
 	 *     keyBoundaryIntact: bool,
 	 *     unsealedAfterCutover: int,
 	 *     sealCutoverId: int|null,
+	 *     tombstoneLedger: array{valid: bool, entriesVerified: int, brokenAt: int|null, unkeyedEntries: int}|null,
 	 *     range?: array{from: int, to: int}
 	 * }
 	 *
@@ -1634,8 +1638,9 @@ class AuditHashService implements
 	 * @spec openspec/specs/audit-hash-chain/spec.md
 	 */
 	private function verifyChainWindow(array $walk, array $rows): array {
+		$ledger = $this->ledgerEntriesFor(rows: $rows);
 		foreach ($rows as $row) {
-			$walk = $this->verifyChainRow(walk: $walk, row: $row);
+			$walk = $this->verifyChainRow(walk: $walk, row: $row, ledger: $ledger);
 			if ($walk['brokenAt'] !== null) {
 				return $walk;
 			}
@@ -1655,12 +1660,13 @@ class AuditHashService implements
 	 *
 	 * @param ChainWalk $walk The walk so far.
 	 * @param array<string, mixed> $row The row.
+	 * @param array<int, array{auditHash: string, reason: string}>|null $ledger The window's ledger entries, or null when tombstones are not proven.
 	 *
 	 * @return ChainWalk
 	 *
 	 * @spec openspec/specs/audit-hash-chain/spec.md
 	 */
-	private function verifyChainRow(array $walk, array $row): array {
+	private function verifyChainRow(array $walk, array $row, ?array $ledger = null): array {
 		$walk['afterId'] = (int)$row['id'];
 		$storedHash = ($row['hash'] ?? null);
 
@@ -1669,13 +1675,74 @@ class AuditHashService implements
 		}
 
 		if (($row['purged_at'] ?? null) !== null) {
-			$walk['purgedTombstones']++;
-			$walk['previousHash'] = $storedHash;
-			return $walk;
+			return $this->verifyTombstone(walk: $walk, row: $row, ledger: $ledger);
 		}
 
 		return $this->verifySealedRow(walk: $walk, row: $row);
 	}//end verifyChainRow()
+
+	/**
+	 * Carry the walk over a tombstone, which the ledger must prove once adopted.
+	 *
+	 * A tombstone whose ledger entry is missing or names another hash was not
+	 * written by a purge: it is a break at that row (#2328).
+	 *
+	 * @param ChainWalk $walk The walk so far.
+	 * @param array<string, mixed> $row The tombstoned row, carrying a non-empty hash.
+	 * @param array<int, array{auditHash: string, reason: string}>|null $ledger The window's ledger entries, or null when tombstones are not proven.
+	 *
+	 * @return ChainWalk
+	 *
+	 * @spec openspec/specs/audit-hash-chain/spec.md#requirement-a-tombstone-shall-be-proven-by-the-tombstone-ledger
+	 */
+	private function verifyTombstone(array $walk, array $row, ?array $ledger): array {
+		$id = (int)$row['id'];
+		if ($ledger !== null) {
+			$entry = ($ledger[$id] ?? null);
+			if ($entry === null || $entry['auditHash'] !== (string)$row['hash']) {
+				$walk['brokenAt'] = $id;
+				return $walk;
+			}
+
+			if ($entry['reason'] === AuditTombstoneLedgerInterface::REASON_PRE_LEDGER) {
+				$walk['unprovenTombstones']++;
+			}
+		}
+
+		$walk['purgedTombstones']++;
+		$walk['previousHash'] = (string)$row['hash'];
+		return $walk;
+	}//end verifyTombstone()
+
+	/**
+	 * The ledger entries of a window's tombstones, or null when tombstones are not proven.
+	 *
+	 * Null without a ledger, or before it adopted the tombstones that predate
+	 * it: until then a missing entry proves nothing, and the walk counts
+	 * tombstones as it always did.
+	 *
+	 * @param array<int, array<string, mixed>> $rows The window's rows.
+	 *
+	 * @return array<int, array{auditHash: string, reason: string}>|null
+	 */
+	private function ledgerEntriesFor(array $rows): ?array {
+		if ($this->tombstoneLedger === null || $this->tombstoneLedger->isAdopted() === false) {
+			return null;
+		}
+
+		$ids = [];
+		foreach ($rows as $row) {
+			if (($row['purged_at'] ?? null) !== null) {
+				$ids[] = (int)$row['id'];
+			}
+		}
+
+		if ($ids === []) {
+			return [];
+		}
+
+		return $this->tombstoneLedger->entriesFor(auditIds: $ids);
+	}//end ledgerEntriesFor()
 
 	/**
 	 * Count a row without a hash: legacy before the cutover marker, a failure after it.
@@ -1823,28 +1890,34 @@ class AuditHashService implements
 	 *     brokenAt: int|null,
 	 *     skippedNullHashes: int,
 	 *     purgedTombstones: int,
+	 *     unprovenTombstones: int,
 	 *     unkeyedEntries: int,
 	 *     keyedFrom: int|null,
 	 *     keyBoundaryIntact: bool,
 	 *     unsealedAfterCutover: int,
 	 *     sealCutoverId: int|null,
+	 *     tombstoneLedger: array{valid: bool, entriesVerified: int, brokenAt: int|null, unkeyedEntries: int}|null,
 	 *     range?: array{from: int|null, to: int|null}
 	 * }
 	 */
 	private function buildChainReport(array $walk): array {
 		$brokenAt = $walk['brokenAt'];
 		$boundaryIntact = ($this->chainKey?->boundaryIntact() ?? true);
+		$ledger = $this->tombstoneLedger?->verify();
+		$ledgerValid = ($ledger === null || $ledger['valid'] === true);
 		$response = [
-			'valid' => ($brokenAt === null && $boundaryIntact === true && $walk['unsealedAfterCutover'] === 0),
+			'valid' => ($brokenAt === null && $boundaryIntact === true && $walk['unsealedAfterCutover'] === 0 && $ledgerValid === true),
 			'entriesVerified' => $walk['entriesVerified'],
 			'brokenAt' => $brokenAt,
 			'skippedNullHashes' => $walk['skippedNullHashes'],
 			'purgedTombstones' => $walk['purgedTombstones'],
+			'unprovenTombstones' => $walk['unprovenTombstones'],
 			'unkeyedEntries' => $walk['unkeyedEntries'],
 			'keyedFrom' => $this->chainKey?->keyedFrom(),
 			'keyBoundaryIntact' => $boundaryIntact,
 			'unsealedAfterCutover' => $walk['unsealedAfterCutover'],
 			'sealCutoverId' => $this->sealCutoverId(),
+			'tombstoneLedger' => $ledger,
 		];
 
 		return self::withRange(response: $response, walk: $walk);

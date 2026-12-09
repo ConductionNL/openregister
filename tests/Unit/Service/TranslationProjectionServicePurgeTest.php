@@ -21,11 +21,9 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Db\RegisterMapper;
-use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Db\TranslationMapper;
 use OCA\OpenRegister\Service\Object\TranslationHandler;
-use OCA\OpenRegister\Service\RegisterSchemaMappers;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaLookupInterface;
 use OCA\OpenRegister\Service\TranslationProjectionService;
 use OCA\OpenRegister\Service\TranslationStores;
 use OCP\IUserSession;
@@ -37,7 +35,6 @@ use RuntimeException;
 /**
  * @covers \OCA\OpenRegister\Service\TranslationProjectionService
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Service\RegisterSchemaMappers
  * @uses   \OCA\OpenRegister\Service\TranslationStores
  */
 final class TranslationProjectionServicePurgeTest extends TestCase {
@@ -69,7 +66,7 @@ final class TranslationProjectionServicePurgeTest extends TestCase {
 		$this->logger            = $this->createMock(LoggerInterface::class);
 		$this->service           = new TranslationProjectionService(
 			new TranslationStores($this->translationMapper, $this->createMock(TranslationHandler::class)),
-			new RegisterSchemaMappers($this->createMock(RegisterMapper::class), $this->createMock(SchemaMapper::class)),
+			$this->createMock(SchemaLookupInterface::class),
 			$this->createMock(IUserSession::class),
 			$this->logger
 		);

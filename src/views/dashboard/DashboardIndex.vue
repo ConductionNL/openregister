@@ -12,6 +12,7 @@ import {
 <template>
 	<NcAppContent>
 		<CnDashboardPage
+			:documentationUrl="documentationUrl"
 			:title="t('openregister', 'Dashboard')"
 			:widgets="widgetDefs"
 			:layout="dashboardLayout"
@@ -220,6 +221,17 @@ export default {
 	// Re-scopes the live subscription when the sidebar filter changes, and
 	// releases it (cancelling a pending debounced refetch) on unmount.
 	mixins: [liveCollectionLifecycle],
+
+	props: {
+		/**
+		 * Documentation link for the Actions menu, from the manifest page's
+		 * `config.documentationUrl` (CnPageRenderer forwards config as props).
+		 */
+		documentationUrl: {
+			type: String,
+			default: '',
+		},
+	},
 
 	data() {
 		return {

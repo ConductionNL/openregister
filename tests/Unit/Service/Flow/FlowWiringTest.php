@@ -92,6 +92,8 @@ use OCA\OpenRegister\Service\Flow\FlowWiring;
 use OCA\OpenRegister\Service\FlowLinkServiceInterface;
 use OCA\OpenRegister\Service\Flow\Nodes\HarvestSourceNode;
 use OCA\OpenRegister\Service\Flow\Nodes\HarvestSourceNodeInterface;
+use OCA\OpenRegister\Service\Flow\Nodes\McpClientNode;
+use OCA\OpenRegister\Service\Flow\Nodes\McpClientNodeInterface;
 use OCA\OpenRegister\Service\Flow\Nodes\AuditTrailNode;
 use OCA\OpenRegister\Service\Flow\Nodes\AuditTrailNodeInterface;
 use OCA\OpenRegister\Service\Flow\Nodes\ExtendInputNode;
@@ -495,6 +497,7 @@ final class FlowWiringTest extends TestCase {
 				FlowRunSignalInterface::class              => FlowRunSignalService::class,
 				LockObjectNodeInterface::class             => LockObjectNode::class,
 				HarvestSourceNodeInterface::class          => HarvestSourceNode::class,
+				McpClientNodeInterface::class              => McpClientNode::class,
 				\OCA\OpenRegister\Kernel\Contracts\StoredFlowWriterInterface::class => \OCA\OpenRegister\Service\Flow\StoredFlowWriter::class,
 				TriggerWebhookNodeInterface::class         => TriggerWebhookNode::class,
 				CodeNodeInterface::class                   => CodeNode::class,

@@ -36,7 +36,7 @@ use OCP\IGroupManager;
 /**
  * Resolves `{type: 'group'}` references.
  */
-class GroupPrincipalResolver implements IPrincipalResolver, GroupPrincipalResolverInterface {
+class GroupPrincipalResolver implements IPrincipalResolver, GroupPrincipalResolverInterface, IPrincipalExistence {
 
 	/**
 	 * The type this resolver answers for.
@@ -73,8 +73,8 @@ class GroupPrincipalResolver implements IPrincipalResolver, GroupPrincipalResolv
 	 * The group's current members.
 	 *
 	 * A group that does not exist and a group with no members both resolve to
-	 * nothing, deliberately: from the caller's side they are the same fact —
-	 * there is nobody to ask — and the caller reports it the same way.
+	 * nothing: either way there is nobody to ask. Which of the two it is, is
+	 * {@see exists()}'s question, so a failing step can name it.
 	 *
 	 * @param string $id The group id.
 	 *
@@ -102,4 +102,21 @@ class GroupPrincipalResolver implements IPrincipalResolver, GroupPrincipalResolv
 		return $uids;
 
 	}//end resolve()
+
+	/**
+	 * Whether the group exists, members or not.
+	 *
+	 * @param string $id The group id.
+	 *
+	 * @return bool True when the group exists.
+	 *
+	 * @spec openspec/specs/flow-typed-principals/spec.md#requirement-a-reference-that-resolves-to-nobody-refuses-the-task
+	 */
+	#[\Override]
+	public function exists(string $id): bool {
+		$gid = trim($id);
+
+		return $gid !== '' && $this->groups->groupExists($gid) === true;
+
+	}//end exists()
 }//end class

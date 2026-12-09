@@ -81,7 +81,7 @@ final class RecordAnnotationRefusals {
 		$annotation->faults()->refuseWith(
 			messages: SearchResultDeclaration::faults(
 				block: $annotation->value(),
-				properties: ($schema->getProperties() ?? [])
+				properties: $schema->getProperties()
 			)
 		);
 	}//end checkSearchResult()
