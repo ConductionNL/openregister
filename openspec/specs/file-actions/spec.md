@@ -1612,7 +1612,7 @@ Every change to an object's files SHALL require update on that object, decided b
 
 ### Requirement: Existing files move into OpenRegister's own account (REQ-OFOA-004)
 
-On upgrade the system SHALL move every managed register and object folder that sits in a person's home into the `openregister` account's home. The move SHALL keep every file id and folder id. Tags, OpenRegister file records, extracted text and published links SHALL keep working on the moved files. A folder the step cannot move SHALL stay where it is, SHALL be logged and SHALL be counted. The step SHALL NOT delete any file. Running the step again SHALL move only what is left. The step SHALL move files on local storage only. On any other storage backend, or with server-side encryption on, it SHALL move nothing there, SHALL leave the files where they are and SHALL tell the admin why. The step SHALL set the `openregister` account's quota to unlimited unless an admin already set one. Until a run of the step leaves no folder behind, the system SHALL treat an `Open Registers` tree in any home as managed; once a run leaves nothing behind and is not refused, the system SHALL treat only the `openregister` account's home as managed, until a later run leaves a folder behind again.
+On upgrade the system SHALL move every managed register and object folder that sits in a person's home into the `openregister` account's home. The move SHALL keep every file id and folder id. Tags, OpenRegister file records, extracted text and published links SHALL keep working on the moved files. A folder the step cannot move SHALL stay where it is, SHALL be logged and SHALL be counted. The step SHALL NOT delete any file. Running the step again SHALL move only what is left. The step SHALL move files on any storage backend, including S3 primary storage and with server-side encryption on, through the Files API so the file id survives. Only when it cannot read the storage that holds a tree SHALL it move nothing there, leave the files where they are and tell the admin why. A file that a move still gives a new id SHALL be counted and logged with its old and new id. `occ openregister:files:move-to-account --dry-run` SHALL report what a run would move, and on which storage, without moving anything. The step SHALL set the `openregister` account's quota to unlimited unless an admin already set one. Until a run of the step leaves no folder behind, the system SHALL treat an `Open Registers` tree in any home as managed; once a run leaves nothing behind and is not refused, the system SHALL treat only the `openregister` account's home as managed, until a later run leaves a folder behind again.
 
 #### Scenario: An intake's attachments migrate
 
@@ -1657,15 +1657,38 @@ On upgrade the system SHALL move every managed register and object folder that s
 - **AND** while any run leaves a folder behind, or is refused, both forms stay managed
 - @e2e exclude {internal path rule; covered by PHPUnit on FolderManagementHandler and the repair step}
 
-#### Scenario: Migration on object storage refuses and explains
+#### Scenario: Migration on S3 primary storage moves the files and keeps their ids
 
 - **GIVEN** an instance whose primary storage is S3
 - **AND** managed folders sit in people's homes
 - **WHEN** the migration step runs
-- **THEN** no folder is moved and no file is changed
-- **AND** the step reports, in `occ` output and in the admin warnings, that only local storage is supported and the files stay where they are
-- @e2e exclude {storage backend detection; covered by PHPUnit on the repair step with a non-local storage double}
+- **THEN** every managed folder moves into the `openregister` account's home
+- **AND** every moved file keeps its file id
+- @e2e exclude {storage backend; covered by PHPUnit on ObjectFileMigration with an object-store double, live check in tasks 2.1}
 
+#### Scenario: Migration with server-side encryption on moves the files
+
+- **GIVEN** an instance with server-side encryption on
+- **AND** managed folders sit in people's homes
+- **WHEN** the migration step runs
+- **THEN** the files move into the `openregister` account's home, re-encrypted for that account, and keep their file ids
+- @e2e exclude {encryption backend; covered by PHPUnit on ObjectFileMigration, live check in tasks 2.1}
+
+#### Scenario: A storage that cannot be read refuses and explains
+
+- **GIVEN** a home whose storage cannot be read
+- **WHEN** the migration step runs
+- **THEN** nothing under that home is moved
+- **AND** the step reports, in `occ` output and in the admin warnings, that it could not read the storage and the files stay where they are
+- @e2e exclude {storage failure; covered by PHPUnit on ObjectFileMigration}
+
+#### Scenario: The dry run shows what would move
+
+- **GIVEN** managed folders sit in people's homes
+- **WHEN** the admin runs `occ openregister:files:move-to-account --dry-run`
+- **THEN** the command prints the homes, folders and files a run would move, the storage kind of each home, the homes it cannot read and whether encryption is on
+- **AND** nothing is moved and no setting is written
+- @e2e exclude {occ surface with no page; covered by PHPUnit on the command}
 ### Requirement: The acting person is the actor of a file action (REQ-OFOA-005)
 
 OpenRegister's audit trail SHALL record the acting person as the actor of every file action on an object, not the `openregister` account. The acting person is the session user, or the identity of an explicit run-as scope.
