@@ -19,6 +19,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Kernel\Contracts\Core;
 
+use OCA\OpenRegister\Db\AuditTrail\PurposeRefusal;
 use OCA\OpenRegister\Db\AuditTrail\SlugBackfill;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
@@ -55,6 +56,17 @@ interface AuditRecorderInterface {
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md
 	 */
 	public function recordSlugBackfill(SlugBackfill $backfill): void;
+
+	/**
+	 * Record a read refused for want of a usable purpose.
+	 *
+	 * @param PurposeRefusal $refusal The rule, the purpose named, and the register and schema read.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/verwerkingsregister-api/spec.md
+	 */
+	public function recordPurposeRefusal(PurposeRefusal $refusal): void;
 
 	/**
 	 * One page of the audit trail, each entry as its serialised fields.

@@ -18,6 +18,8 @@ namespace OCA\OpenRegister\Tests\Unit\Db\AuditRecording;
 
 use OCA\OpenRegister\Db\AuditRecording\AuditTrailRecorder;
 use OCA\OpenRegister\Db\AuditTrail;
+use OCA\OpenRegister\Db\AuditTrail\AuditedObject;
+use OCA\OpenRegister\Db\AuditTrail\PurposeRefusal;
 use OCA\OpenRegister\Db\AuditTrail\SlugBackfill;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -77,6 +79,25 @@ class AuditTrailRecorderTest extends TestCase {
 
 		(new AuditTrailRecorder($mapper))->recordSlugBackfill($backfill);
 	}//end testRecordSlugBackfillPassesTheSameRun()
+
+	public function testRecordPurposeRefusalPassesTheSameRefusal(): void {
+		$refusal = new PurposeRefusal(rule: 'missing', purpose: null, target: new AuditedObject(register: 1, schema: 2));
+		$mapper = $this->createMock(AuditTrailMapperInterface::class);
+		$mapper->expects($this->once())
+			->method('recordPurposeRefusal')
+			->with($this->identicalTo($refusal))
+			->willReturn(new AuditTrail());
+
+		(new AuditTrailRecorder($mapper))->recordPurposeRefusal($refusal);
+	}//end testRecordPurposeRefusalPassesTheSameRefusal()
+
+	public function testAFailedPurposeRefusalWriteReachesTheCaller(): void {
+		$mapper = $this->createMock(AuditTrailMapperInterface::class);
+		$mapper->method('recordPurposeRefusal')->willThrowException(new RuntimeException('trail down'));
+
+		$this->expectException(RuntimeException::class);
+		(new AuditTrailRecorder($mapper))->recordPurposeRefusal(new PurposeRefusal(rule: 'unknown', purpose: 'x', target: new AuditedObject()));
+	}//end testAFailedPurposeRefusalWriteReachesTheCaller()
 
 	public function testTrailOfServesEachRowAsItsSerialisedFieldsInOrder(): void {
 		$query = new ListQuery(limit: 2, offset: 4, filters: ['action' => 'update']);

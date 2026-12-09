@@ -32,7 +32,7 @@ use OCA\OpenRegister\Tests\Unit\Controller\Support\AuditTrailControllerFactory;
 use OCA\OpenRegister\Controller\AuditTrailController;
 use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\AuditTrailMapper;
-use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Audit\AuditTrailPageService;
 use OCA\OpenRegister\Service\Audit\ObjectHistoryForReaders;
@@ -92,8 +92,8 @@ final class ReadableAuditTrailHttpPagingTest extends TestCase {
 		$object->setUuid(self::OBJECT);
 		$object->setRegister('5');
 		$object->setSchema('7');
-		$objects = $this->createMock(MagicMapper::class);
-		$objects->method('findMultipleAcrossAllMagicTables')->willReturn([$object]);
+		$objects = $this->createMock(ObjectReaderInterface::class);
+		$objects->method('findMultiple')->willReturn([$object]);
 
 		$history = $this->createMock(ObjectHistoryForReaders::class);
 		$history->method('readerColumns')->willReturnArgument(0);

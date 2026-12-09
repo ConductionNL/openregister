@@ -27,8 +27,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Audit;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
-use OCA\OpenRegister\Db\AuditTrail;
-use OCA\OpenRegister\Db\AuditTrailMapper;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditRecorderInterface;
 use OCA\OpenRegister\Db\AuditTrail\PurposeRefusal;
 use OCA\OpenRegister\Db\AuditTrail\AuditedObject;
 use OCA\OpenRegister\Db\ProcessingPurpose;
@@ -125,7 +124,7 @@ final class PurposeGuardTest extends TestCase {
 
 	public function testAReadOfAnUnannotatedSchemaIsLeftExactlyAsItWas(): void {
 		$context = $this->context(null);
-		$audit = $this->createMock(AuditTrailMapper::class);
+		$audit = $this->createMock(AuditRecorderInterface::class);
 		$audit->expects(self::never())->method('recordPurposeRefusal');
 
 		$guard = new PurposeGuard($this->registry(true, true), $context, $audit, new NullLogger());
@@ -136,7 +135,7 @@ final class PurposeGuardTest extends TestCase {
 
 	public function testAnAnnotatedSchemaUnderABoundPurposeRunsAndRemembersIt(): void {
 		$context = $this->context('brp-adresonderzoek');
-		$audit = $this->createMock(AuditTrailMapper::class);
+		$audit = $this->createMock(AuditRecorderInterface::class);
 
 		$guard = new PurposeGuard($this->registry(true, true), $context, $audit, new NullLogger());
 
@@ -150,7 +149,7 @@ final class PurposeGuardTest extends TestCase {
 		$guard = new PurposeGuard(
 			$this->registry(true, true),
 			$context,
-			$this->createMock(AuditTrailMapper::class),
+			$this->createMock(AuditRecorderInterface::class),
 			new NullLogger()
 		);
 
@@ -164,7 +163,7 @@ final class PurposeGuardTest extends TestCase {
 		$guard = new PurposeGuard(
 			$this->registry(true, true),
 			$this->context('brp-adresonderzoek'),
-			$this->createMock(AuditTrailMapper::class),
+			$this->createMock(AuditRecorderInterface::class),
 			new NullLogger()
 		);
 
@@ -186,13 +185,12 @@ final class PurposeGuardTest extends TestCase {
 	}//end testTheAnnotationSurvivesBeingSavedOnASchema()
 
 	public function testARefusedReadReachesTheTrailBeforeItIsThrown(): void {
-		$audit = $this->createMock(AuditTrailMapper::class);
+		$audit = $this->createMock(AuditRecorderInterface::class);
 		$audit->expects(self::once())
 			->method('recordPurposeRefusal')
 			->with(
 				self::equalTo(new PurposeRefusal(PurposeRefusedException::RULE_MISSING, null, new AuditedObject(19, 9476)))
-			)
-			->willReturn(new AuditTrail());
+			);
 
 		$guard = new PurposeGuard(
 			$this->registry(true, false),
@@ -206,7 +204,7 @@ final class PurposeGuardTest extends TestCase {
 	}//end testARefusedReadReachesTheTrailBeforeItIsThrown()
 
 	public function testARefusalThatCannotBeRecordedIsStillARefusal(): void {
-		$audit = $this->createMock(AuditTrailMapper::class);
+		$audit = $this->createMock(AuditRecorderInterface::class);
 		$audit->method('recordPurposeRefusal')->willThrowException(new \RuntimeException('trail down'));
 
 		$guard = new PurposeGuard(
@@ -221,13 +219,13 @@ final class PurposeGuardTest extends TestCase {
 	}//end testARefusalThatCannotBeRecordedIsStillARefusal()
 
 	public function testAllowsLetsAnUnannotatedTableThrough(): void {
-		$guard = new PurposeGuard($this->registry(true, false), $this->context(null), $this->createMock(AuditTrailMapper::class), new NullLogger());
+		$guard = new PurposeGuard($this->registry(true, false), $this->context(null), $this->createMock(AuditRecorderInterface::class), new NullLogger());
 
 		self::assertTrue($guard->allows($this->register(null), $this->schema(null)));
 	}//end testAllowsLetsAnUnannotatedTableThrough()
 
 	public function testAllowsRefusesABoundTableWithoutRecordingARefusal(): void {
-		$audit = $this->createMock(AuditTrailMapper::class);
+		$audit = $this->createMock(AuditRecorderInterface::class);
 		$audit->expects(self::never())->method('recordPurposeRefusal');
 		$context = $this->context(null);
 		$guard = new PurposeGuard($this->registry(true, false), $context, $audit, new NullLogger());
@@ -238,7 +236,7 @@ final class PurposeGuardTest extends TestCase {
 
 	public function testAllowsABoundTableUnderADeclaredPurposeAndRemembersIt(): void {
 		$context = $this->context('brp-adresonderzoek');
-		$guard = new PurposeGuard($this->registry(true, true), $context, $this->createMock(AuditTrailMapper::class), new NullLogger());
+		$guard = new PurposeGuard($this->registry(true, true), $context, $this->createMock(AuditRecorderInterface::class), new NullLogger());
 
 		self::assertTrue($guard->allows($this->register(true), $this->schema(null)));
 		self::assertSame('activity-uuid', $context->acceptedActivity()?->getUuid());
@@ -251,7 +249,7 @@ final class PurposeGuardTest extends TestCase {
 		$guard = new PurposeGuard(
 			$this->registry(false, true),
 			$this->context(null),
-			$this->createMock(AuditTrailMapper::class),
+			$this->createMock(AuditRecorderInterface::class),
 			new NullLogger()
 		);
 

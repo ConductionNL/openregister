@@ -32,12 +32,12 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Audit;
 
-use OCA\OpenRegister\Service\Rbac\ExplicitReveal;
 use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Service\Object\RenderObject;
-use OCA\OpenRegister\Service\PropertyRbacHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectRenderingInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\PropertyAccessInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RevealInterface;
 
 /**
  * Removes from history entries what one reader may not see on the object.
@@ -47,10 +47,12 @@ class HistoryEntryRedactor {
 	/**
 	 * Constructor.
 	 *
-	 * @param PropertyRbacHandlerInterface $properties The render path's property read rules.
+	 * @param PropertyAccessInterface $properties The render path's property read rules.
+	 * @param RevealInterface         $reveal     The explicit-reveal masking rules.
 	 */
 	public function __construct(
-		private readonly PropertyRbacHandlerInterface $properties,
+		private readonly PropertyAccessInterface $properties,
+		private readonly RevealInterface $reveal,
 	) {
 	}//end __construct()
 
@@ -63,15 +65,13 @@ class HistoryEntryRedactor {
 	 * @return array<int, array> The entries without the withheld fields and values.
 	 *
 	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-an-objects-history-withholds-from-its-reader-what-the-object-withholds
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) ExplicitReveal's rules are pure functions.
 	 */
 	public function redact(array $rows, ReadableObject $readable): array {
 		$schema = $readable->schema;
 		$hidden = $this->hiddenProperties(readable: $readable, rows: $rows);
 		// Explicit-reveal values read masked in the history, as on the object;
 		// their `@self` copies are withheld like a hidden property's.
-		$masked = array_values(array_diff(ExplicitReveal::explicitProperties(schema: $schema), $hidden));
+		$masked = array_values(array_diff($this->reveal->explicitProperties(schema: $schema), $hidden));
 		$run = new HistoryRedactionRun(schema: $schema, hidden: $hidden, masked: $masked);
 
 		$entries = [];
@@ -179,15 +179,13 @@ class HistoryEntryRedactor {
 	 * @param array               $changed The change set, keyed by property.
 	 *
 	 * @return array The change set the reader is given.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) ExplicitReveal's rules are pure functions.
 	 */
 	private function filterChanged(HistoryRedactionRun $run, array $changed): array {
 		foreach ($run->hidden as $property) {
 			unset($changed[$property]);
 		}
 
-		$changed = ExplicitReveal::maskChanges(schema: $run->schema, changed: $changed);
+		$changed = $this->reveal->maskChanges(schema: $run->schema, changed: $changed);
 
 		$changed = $this->stripNestedWriteOnly(changed: $changed, schema: $run->schema);
 
@@ -364,7 +362,7 @@ class HistoryEntryRedactor {
 	private function withoutWithheldCopies(HistoryRedactionRun $run, array $self): array {
 		$hidden = $run->withheld();
 		$configuration = ($run->schema->getConfiguration() ?? []);
-		foreach (RenderObject::METADATA_COPIES as $configKey => $field) {
+		foreach (ObjectRenderingInterface::METADATA_COPIES as $configKey => $field) {
 			$source = trim((string)($configuration[$configKey] ?? ''));
 			if ($source !== '' && array_key_exists($field, $self) === true
 				&& in_array(explode('.', $source)[0], $hidden, true) === true
