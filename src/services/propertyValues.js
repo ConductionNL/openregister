@@ -57,6 +57,27 @@ export function isValidDate(value) {
 	return date instanceof Date && !isNaN(date)
 }
 
+const ISO_DATE_PREFIX = /^\d{4}-\d{2}-\d{2}(?:$|[T ])/
+
+/**
+ * Whether the record modal shows a value as a date.
+ *
+ * A property with a date or date-time format shows any parseable value as a
+ * date. Without that format only an ISO 8601 date string does: a number (an
+ * id, a count, a relation such as `applicant_id: 1`) or a free-text string
+ * stays as written, instead of turning into a date near the epoch (#2722).
+ *
+ * @param {unknown} value The value to show.
+ * @param {object} [property] The schema property, when the schema has one.
+ * @return {boolean}
+ * @spec exclude client-side display helper for the record modal's property table
+ */
+export function displaysAsDate(value, property) {
+	const format = property?.format
+	if (format === 'date' || format === 'date-time') return isValidDate(value)
+	return typeof value === 'string' && ISO_DATE_PREFIX.test(value) && isValidDate(value)
+}
+
 /**
  * Whether a value passes a string property's format and const.
  *

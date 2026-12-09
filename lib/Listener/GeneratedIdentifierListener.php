@@ -157,7 +157,7 @@ class GeneratedIdentifierListener implements IEventListener {
 		$run = new GeneratedIdentifierIssueRun();
 		$run->event = $event;
 		$run->declarations = $declarations;
-		$run->data = ($object->getObject() ?? []);
+		$run->data = $object->getObject();
 		$run->now = new DateTimeImmutable('now');
 		$issued = $this->issueAll(run: $run);
 		if ($issued !== null && $issued !== []) {
@@ -325,9 +325,9 @@ class GeneratedIdentifierListener implements IEventListener {
 		$new = $event->getNewObject();
 		$run = new GeneratedIdentifierFreezeRun();
 		$run->event = $event;
-		$run->before = ($old->getObject() ?? []);
+		$run->before = $old->getObject();
 		$fields = array_keys($this->declarationsFor(object: $new));
-		$run->after = ($new->getObject() ?? []);
+		$run->after = $new->getObject();
 		$field = $this->changedIdentifier(run: $run, fields: $fields);
 		if ($field !== null) {
 			$this->refuseChange(run: $run, field: $field);
@@ -542,10 +542,7 @@ class GeneratedIdentifierListener implements IEventListener {
 	 *                                       holds no state.
 	 */
 	private function declarationsOf(Schema $schema, int $schemaId): array {
-		$properties = ($schema->getProperties() ?? []);
-		if (is_array($properties) === false) {
-			return [];
-		}
+		$properties = $schema->getProperties();
 
 		$declarations = [];
 		foreach (array_filter($properties, 'is_array') as $name => $property) {

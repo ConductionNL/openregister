@@ -170,7 +170,7 @@ class ExpiredObjectSweeper {
 			return 'held';
 		}
 
-		$data   = ($object->getObject() ?? []);
+		$data   = $object->getObject();
 		$action = $declaration->actionFor(data: $data);
 		if ($dryRun === true && $action === ExpiryDeclaration::ACTION_DELETE) {
 			return 'deleted';
@@ -213,7 +213,7 @@ class ExpiredObjectSweeper {
 			return 'deleted';
 		}
 
-		$this->store->anonymise(register: $register, schema: $schema, object: $object, data: $declaration->anonymised(data: ($object->getObject() ?? [])));
+		$this->store->anonymise(register: $register, schema: $schema, object: $object, data: $declaration->anonymised(data: $object->getObject()));
 		$this->store->audit(object: $object, action: self::AUDIT_ANONYMISED, context: ['expires' => $expires, 'kept' => $declaration->keep]);
 
 		return 'anonymised';

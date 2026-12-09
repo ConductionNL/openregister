@@ -1237,8 +1237,10 @@ class UserService implements UserServiceInterface {
 	/**
 	 * Export personal data for the current user (GDPR Article 20)
 	 *
-	 * Assembles profile data, organisation memberships, and audit trail entries
-	 * into a downloadable JSON structure. Rate limited to once per hour.
+	 * Assembles profile data, organisation memberships, the objects the user
+	 * owns (at most OwnedObjectsExport::LIMIT, read under the user's own read
+	 * rules) and audit trail entries into a downloadable JSON structure. Rate
+	 * limited to once per hour.
 	 *
 	 * @param IUser $user The user requesting data export
 	 *
@@ -1287,7 +1289,7 @@ class UserService implements UserServiceInterface {
 			'exportDate' => date('c'),
 			'profile' => $profile,
 			'organisations' => $profile['organisations'] ?? [],
-			'objects' => [],
+			'objects' => ($this->storage->ownedObjects?->forUser(userId: $userId) ?? []),
 			'auditTrail' => $auditTrail,
 		];
 	}//end exportPersonalData()

@@ -208,7 +208,7 @@ class SubjectDeclaredFieldIndex {
 			array_filter(
 				$found,
 				static fn (mixed $object): bool => $object instanceof ObjectEntity
-					&& self::holds(value: (($object->getObject() ?? [])[$field] ?? null), subjectId: $subjectId)
+					&& self::holds(value: ($object->getObject()[$field] ?? null), subjectId: $subjectId)
 			)
 		);
 
