@@ -80,3 +80,4 @@
 - 2026-12-09T02:12:36Z MERGED dossiq#9253 (Fixes #5323, close by hand: development is not the default branch), #9254 (substitution create 403), #9255 (substitution capacity stamp) by the coordinator. [skip ci]
 - 2026-12-09T02:13:10Z MERGED dossiq#9257 #9258 #9259 #9260 by the coordinator. All 9 PRs of run session-20261209T011932-516f12ff are in; queue empty for dossiq-a4. Close #5323 by hand. [skip ci]
 - 2026-12-09T02:19:57Z START dossiq-a4 (session-20261209T021957-a4). START dq-custody-case-reads (coordinator DECISION 02:14:58Z: custody/takeover per-case reads unscoped behind the case guard, heldBy keeps RBAC) branch app-lane/dossiq-a4/dq-custody-case-reads [skip ci]
+- 2026-12-09T02:31:45Z PR dossiq#9261 (custody/takeover per-case reads behind the case guard, coordinator decision 02:14:58Z). MERGE PLEASE queued (own merge refused). Lease dq-custody-case-reads RELEASED. Next: #3188 part 3. [skip ci]
