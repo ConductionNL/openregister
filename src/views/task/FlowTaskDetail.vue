@@ -106,6 +106,45 @@
 					</table>
 				</section>
 
+				<section
+					v-if="form && task.isTerminal !== true"
+					class="taskForm"
+					data-testid="task-form">
+					<h2>{{ t('openregister', 'Form') }}</h2>
+					<NcNoteCard
+						v-if="formRefusal"
+						type="error"
+						data-testid="task-form-refusal">
+						{{ formRefusal }}
+					</NcNoteCard>
+					<CnTaskFormFields
+						:form="form"
+						:values="formValues"
+						:errors="formErrors"
+						idPrefix="task-form-field"
+						@answer="onAnswer" />
+				</section>
+
+				<section
+					v-if="checklist.length > 0"
+					class="taskChecklist"
+					data-testid="task-checklist">
+					<h2>{{ t('openregister', 'Checklist') }}</h2>
+					<p v-if="task.requireChecklist === true" class="taskChecklistHint">
+						{{ t('openregister', 'Check every item before you complete the task.') }}
+					</p>
+					<NcCheckboxRadioSwitch
+						v-for="item in checklist"
+						:key="item.id"
+						:modelValue="item.checked === true"
+						:disabled="acting || !canComplete"
+						data-testid="task-checklist-item"
+						:data-item-id="item.id"
+						@update:modelValue="(checked) => checkItem(item, checked)">
+						{{ item.label || item.id }}
+					</NcCheckboxRadioSwitch>
+				</section>
+
 				<NcTextArea
 					v-if="canComplete"
 					class="taskComment"
@@ -168,6 +207,7 @@
 </template>
 
 <script>
+import { CnTaskFormFields } from '@conduction/nextcloud-vue'
 import { getCurrentUser } from '@nextcloud/auth'
 import axios from '@nextcloud/axios'
 import { showError } from '@nextcloud/dialogs'
@@ -175,8 +215,10 @@ import { generateUrl } from '@nextcloud/router'
 import {
 	NcAppContent,
 	NcButton,
+	NcCheckboxRadioSwitch,
 	NcEmptyContent,
 	NcLoadingIcon,
+	NcNoteCard,
 	NcTextArea,
 } from '@nextcloud/vue'
 import ClipboardListOutline from 'vue-material-design-icons/ClipboardListOutline.vue'
@@ -201,10 +243,13 @@ export default {
 
 	components: {
 		ClipboardListOutline,
+		CnTaskFormFields,
 		NcAppContent,
 		NcButton,
+		NcCheckboxRadioSwitch,
 		NcEmptyContent,
 		NcLoadingIcon,
+		NcNoteCard,
 		NcTextArea,
 	},
 
@@ -216,10 +261,39 @@ export default {
 			acting: false,
 			audit: [],
 			comment: '',
+			formValues: {},
+			formErrors: {},
+			formRefusal: '',
 		}
 	},
 
 	computed: {
+		/**
+		 * The form the task presents, as the server resolved it on this read
+		 * (null when the step declares none). Derived per read from the
+		 * pinned declaration and the live schema: a field the schema no
+		 * longer offers comes back not renderable and shows as a disabled
+		 * row saying why, never as a missing row.
+		 *
+		 * @spec openspec/specs/flow-task-forms/spec.md#requirement-the-rendered-form-carries-the-declarations-required-flags-and-order
+		 * @return {object|null} The form description.
+		 */
+		form() {
+			const form = this.task?.form
+			return form && typeof form === 'object' && form.kind ? form : null
+		},
+
+		/**
+		 * The task's checklist items, beside the form and never merged into it.
+		 *
+		 * @spec openspec/specs/flow-task-forms/spec.md#requirement-a-checklist-is-presented-beside-the-field-form-never-merged-into-it
+		 * @return {Array<object>} The items.
+		 */
+		checklist() {
+			const items = this.task?.checklist
+			return Array.isArray(items) ? items.filter((item) => item && item.id !== undefined) : []
+		},
+
 		/**
 		 * The lifecycle state, in words. The six CMMN states of
 		 * flow-task-entity; an unknown value renders as itself rather than
@@ -416,6 +490,7 @@ export default {
 		 */
 		'$route.params.uuid': function () {
 			this.comment = ''
+			this.resetForm()
 			this.load()
 		},
 	},
@@ -582,7 +657,86 @@ export default {
 		complete(outcome) {
 			const comment = this.comment.trim()
 			const body = comment === '' ? { outcome } : { outcome, comment }
+			if (this.form && this.form.kind === 'fields') {
+				// The declared field values travel as `data`, the key the
+				// object transition endpoint uses; the server's allowlist
+				// is the only validator.
+				body.data = { ...this.formValues }
+			}
 			return this.postVerb('complete', body)
+		},
+
+		/**
+		 * Keep one typed answer and clear that field's flag.
+		 *
+		 * @spec openspec/specs/flow-task-forms/spec.md#requirement-a-validation-failure-names-its-fields-and-completes-nothing
+		 * @param {{field: string, value: unknown}} answer The answer.
+		 * @return {void}
+		 */
+		onAnswer({ field, value }) {
+			this.formValues = { ...this.formValues, [field]: value }
+			if (this.formErrors[field]) {
+				const { [field]: _, ...rest } = this.formErrors
+				this.formErrors = rest
+			}
+		},
+
+		/**
+		 * Forget the typed answers and their flags (another task, or done).
+		 *
+		 * @spec exclude UI plumbing — resets the form state
+		 * @return {void}
+		 */
+		resetForm() {
+			this.formValues = {}
+			this.formErrors = {}
+			this.formRefusal = ''
+		},
+
+		/**
+		 * Flag the fields a refused completion named, in the server's words,
+		 * and keep what was typed: the form stays open with its values.
+		 *
+		 * @spec openspec/specs/flow-task-forms/spec.md#requirement-a-validation-failure-names-its-fields-and-completes-nothing
+		 * @param {object} error The failure.
+		 * @return {void}
+		 */
+		flagRefusedFields(error) {
+			const data = error?.response?.data
+			const message = typeof data?.error === 'string' ? data.error : ''
+			const fields = Array.isArray(data?.fields) ? data.fields.map(String) : []
+			this.formRefusal = message
+			this.formErrors = Object.fromEntries(fields.map((field) => [field, message]))
+		},
+
+		/**
+		 * Check or uncheck one checklist item through the task's own verb;
+		 * the item is task state, never a form value.
+		 *
+		 * @spec openspec/specs/flow-task-forms/spec.md#requirement-a-checklist-is-presented-beside-the-field-form-never-merged-into-it
+		 * @param {object} item The checklist item.
+		 * @param {boolean} checked The new state.
+		 * @return {Promise<void>} Resolves when the verb settled.
+		 */
+		async checkItem(item, checked) {
+			const uuid = String(this.task?.uuid || '')
+			if (uuid === '') {
+				return
+			}
+			this.acting = true
+			try {
+				const response = await axios.patch(
+					flowTaskUrl(`${uuid}/checklist/${encodeURIComponent(String(item.id))}`),
+					{ checked: checked === true },
+				)
+				if (Array.isArray(response.data?.checklist)) {
+					this.task = { ...this.task, checklist: response.data.checklist }
+				}
+			} catch (error) {
+				this.showRefusal(error)
+			} finally {
+				this.acting = false
+			}
 		},
 
 		/**
@@ -625,8 +779,14 @@ export default {
 			this.acting = true
 			try {
 				await axios.post(flowTaskUrl(`${uuid}/${verb}`), body)
+				if (verb === 'complete') {
+					this.resetForm()
+				}
 			} catch (error) {
 				this.showRefusal(error)
+				if (verb === 'complete') {
+					this.flagRefusedFields(error)
+				}
 			} finally {
 				this.acting = false
 				await this.load()
@@ -761,6 +921,15 @@ export default {
 
 .taskComment {
 	margin-top: 24px;
+}
+
+.taskForm,
+.taskChecklist {
+	margin-top: 24px;
+}
+
+.taskChecklistHint {
+	color: var(--color-text-maxcontrast);
 }
 
 .taskActions {

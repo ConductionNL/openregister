@@ -3384,6 +3384,7 @@ components:
       - ".*/lib/Notifications/Service/Notification/DispatchThrottle[.]php"
       - ".*/lib/Notifications/Service/Notification/EmailSender[.]php"
       - ".*/lib/Notifications/Service/Notification/EmailSenderInterface[.]php"
+      - ".*/lib/Notifications/Service/Notification/FilterValueComparison[.]php"
       - ".*/lib/Notifications/Service/Notification/ForcedChannelPolicy[.]php"
       - ".*/lib/Notifications/Service/Notification/HeldDeliveryRun[.]php"
       - ".*/lib/Notifications/Service/Notification/HoldDecision[.]php"

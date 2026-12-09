@@ -28,6 +28,7 @@ namespace OCA\OpenRegister\Search\Service\Vectorization\Handlers;
 
 use Exception;
 use InvalidArgumentException;
+use OCA\OpenRegister\Search\Service\Vectorization\EmbeddingCodec;
 use OCA\OpenRegister\Search\Service\Vectorization\HybridSearchRequest;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
@@ -376,33 +377,15 @@ class VectorSearchHandler {
 	/**
 	 * The embedding stored in a vector row, or null when it holds none.
 	 *
-	 * PostgreSQL returns BLOB columns as stream resources (live-verified on
-	 * PG16); they are read to a string first, because unserialize() on a
-	 * resource is a TypeError. Objects are never instantiated (SEC-SVC-9):
-	 * embeddings are plain float arrays, and a tampered blob must not inject
-	 * PHP objects.
+	 * The column holds a JSON array; rows from before #14265 a PHP-serialized
+	 * one, still read (without classes, SEC-SVC-9) by EmbeddingCodec.
 	 *
 	 * @param array<string, mixed> $vector Stored vector row.
 	 *
 	 * @return array|null The embedding, or null.
 	 */
 	private function storedEmbedding(array $vector): ?array {
-		$blob = $vector['embedding'];
-		if (is_resource($blob) === true) {
-			$blob = stream_get_contents($blob);
-		}
-
-		if (is_string($blob) === false) {
-			return null;
-		}
-
-		// NOSEMGREP: php.lang.security.unserialize-use.unserialize-use -- Allowed_classes is false, so no object can be created.
-		$storedEmbedding = unserialize($blob, ['allowed_classes' => false]);
-		if (is_array($storedEmbedding) === false) {
-			return null;
-		}
-
-		return $storedEmbedding;
+		return EmbeddingCodec::decode(stored: $vector['embedding']);
 	}//end storedEmbedding()
 
 	/**
