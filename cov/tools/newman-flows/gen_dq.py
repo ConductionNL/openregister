@@ -2275,6 +2275,74 @@ mandate_reg_cleanup = [
     req('delete the mandate decision', 'DELETE', OR + '/mandateDecision/{{flow_mr_decision}}', status(204, 200)),
 ]
 
+# Part 24 (cov-newman-4 run 10): the personal queue's own settings (grouping, hidden groups, digest, a case's
+# stage, planned-item refusals). A stage is stored for any case id and any word, and a planned item lands in the
+# caller's calendar without a delete route (NOTE queued), so neither success is asserted beyond a seeded case.
+PQ = '/index.php/apps/dossiq/api/personal-queue'
+def pq_anon():
+    return status(401) + t('nothing is returned', "pm.expect(pm.response.json().message).to.eql('Current user is not logged in');")
+personal_queue = [
+    req('an anonymous caller has no queue', 'GET', PQ, pq_anon(), who=None),
+    req('the admin\'s queue lists scored items', 'GET', PQ,
+        status(200) + t('every item names its source, subject and score', "const items = pm.response.json().items;",
+                        "pm.expect(items).to.be.an('array');",
+                        "items.forEach(i => { pm.expect(i.source).to.be.a('string').and.not.empty; pm.expect(i.subjectId).to.be.a('string').and.not.empty; pm.expect(i.score).to.be.a('number'); });")),
+    req('group the queue by priority', 'POST', PQ + '/grouping',
+        status(200) + t('the grouping is stored', "pm.expect(pm.response.json().groupBy).to.eql('priority');"), body={'groupBy': 'priority'}),
+    req('the queue is grouped by priority', 'GET', PQ,
+        status(200) + t('the stored grouping is applied', "pm.expect(pm.response.json().groupBy).to.eql('priority');")),
+    req('an unknown grouping falls back to source', 'POST', PQ + '/grouping',
+        status(200) + t('grouped by source', "pm.expect(pm.response.json().groupBy).to.eql('source');"), body={'groupBy': 'case'}),
+    req('the fallback is stored', 'GET', PQ,
+        status(200) + t('the queue is grouped by source', "pm.expect(pm.response.json().groupBy).to.eql('source');")),
+    req('an anonymous caller cannot change the grouping', 'POST', PQ + '/grouping', pq_anon(), who=None, body={'groupBy': 'due'}),
+    req('group the queue by due date', 'POST', PQ + '/grouping',
+        status(200) + t('the grouping is stored', "pm.expect(pm.response.json().groupBy).to.eql('due');"), body={'groupBy': 'due'}),
+    req('another user keeps the default grouping', 'GET', PQ,
+        status(200) + t('grouped by source', "pm.expect(pm.response.json().groupBy).to.eql('source');"), who=USER),
+    req('group the queue by source again', 'POST', PQ + '/grouping',
+        status(200) + t('the grouping is back to source', "pm.expect(pm.response.json().groupBy).to.eql('source');"), body={'groupBy': 'source'}),
+    req('hide a group', 'POST', PQ + '/groups/newman-flows-group/hide',
+        status(200) + t('the group is hidden', "pm.expect(pm.response.json().hiddenGroups).to.include('newman-flows-group');")),
+    req('another user does not see the admin\'s hidden group', 'POST', PQ + '/groups/newman-other-group/hide',
+        status(200) + t('only its own group is hidden', "const h = pm.response.json().hiddenGroups;",
+                        "pm.expect(h).to.include('newman-other-group');", "pm.expect(h).to.not.include('newman-flows-group');"), who=USER),
+    req('an anonymous caller cannot hide a group', 'POST', PQ + '/groups/newman-flows-group/hide', pq_anon(), who=None),
+    req('show the group again', 'POST', PQ + '/groups/newman-flows-group/show',
+        status(200) + t('the group is no longer hidden', "pm.expect(pm.response.json().hiddenGroups).to.not.include('newman-flows-group');")),
+    req('a new user reads the default digest', 'GET', PQ + '/digest',
+        status(200) + t('the schema default: on, at 8', "const b = pm.response.json();",
+                        "pm.expect(b.enabled).to.eql(true);", "pm.expect(b.hour).to.eql(8);", "pm.expect(b.source).to.eql('schema-default');"), who=USER),
+    req('switch the digest off at 6', 'POST', PQ + '/digest',
+        status(200) + t('the override is stored', "const b = pm.response.json();",
+                        "pm.expect(b.enabled).to.eql(false);", "pm.expect(b.hour).to.eql(6);", "pm.expect(b.source).to.eql('user-override');"),
+        body={'enabled': False, 'hour': 6}),
+    req('the digest override reads back', 'GET', PQ + '/digest',
+        status(200) + t('off at 6', "const b = pm.response.json();", "pm.expect(b.enabled).to.eql(false);", "pm.expect(b.hour).to.eql(6);")),
+    req('another user keeps the default digest', 'GET', PQ + '/digest',
+        status(200) + t('still on at 8', "const b = pm.response.json();", "pm.expect(b.enabled).to.eql(true);", "pm.expect(b.hour).to.eql(8);"), who=USER),
+    req('an hour outside the day is not stored', 'POST', PQ + '/digest',
+        status(200) + t('the hour falls back to 8', "const b = pm.response.json();", "pm.expect(b.enabled).to.eql(true);", "pm.expect(b.hour).to.eql(8);"),
+        body={'enabled': True, 'hour': 30}),
+    req('an anonymous caller cannot read the digest', 'GET', PQ + '/digest', pq_anon(), who=None),
+    req('an anonymous caller cannot change the digest', 'POST', PQ + '/digest', pq_anon(), who=None, body={'enabled': False, 'hour': 6}),
+    req('the seeded case has no stage yet', 'GET', PQ + '/stages/{{flow_case}}',
+        status(200) + t('the stage is empty', "pm.expect(pm.response.json().stage).to.eql('');")),
+    req('put the seeded case in the waiting stage', 'POST', PQ + '/stages/{{flow_case}}',
+        status(200) + t('the stage is stored', "pm.expect(pm.response.json().stage).to.eql('waiting');"), body={'stage': 'waiting'}),
+    req('the stage reads back', 'GET', PQ + '/stages/{{flow_case}}',
+        status(200) + t('waiting', "pm.expect(pm.response.json().stage).to.eql('waiting');")),
+    req('another user does not share the admin\'s stage', 'GET', PQ + '/stages/{{flow_case}}',
+        t('no stage is returned for them', "pm.expect(pm.response.json().stage ?? '').to.eql('');"), who=USER),
+    req('an anonymous caller cannot set a stage', 'POST', PQ + '/stages/{{flow_case}}', pq_anon(), who=None, body={'stage': 'done'}),
+    req('a planned item needs a title', 'POST', PQ + '/planned-items',
+        status(400) + t('the refusal says why', "pm.expect(pm.response.json().error).to.eql('A planned item needs a title.');"), body={}),
+    req('a planned item needs a readable moment', 'POST', PQ + '/planned-items',
+        status(400) + t('the refusal says why', "pm.expect(pm.response.json().error).to.eql('That is not a moment this calendar can read.');"),
+        body={'title': 'Newman overleg', 'startsAt': 'garbage'}),
+    req('an anonymous caller cannot plan an item', 'POST', PQ + '/planned-items', pq_anon(), who=None, body={'title': 'x', 'startsAt': '2026-12-10T10:00'}),
+]
+
 cleanup = [
     req('delete the goal', 'DELETE', '/index.php/apps/openregister/api/objects/dossiq/casePlanGoal/{{flow_goal}}', status(204, 200)),
     req('the case has no goals left', 'GET', C + '/goals',
@@ -2343,6 +2411,7 @@ items = [setup,
          {'name': '26 seeded: call plans route a call to a specialist (shortest queue, overflow, switched off) and specialist availability', 'item': kcc_belplan},
          {'name': '27 seeded: the KCC desk (voorblad, contact history, audit of lookups, new case, status, complaint, warm transfers)', 'item': kcc_desk},
          {'name': '28 seeded: the mandate registries (decisions, roles, assignments, mandates, the delete guard)', 'item': mandate_reg},
+         {'name': '29 seeded: the personal queue (grouping, hidden groups, digest, a case\'s stage, planned-item refusals)', 'item': personal_queue},
          {'name': '98 cleanup', 'item': cleanup + sub_cleanup + kcc_cleanup + kcc_contacts_cleanup + kcc_belplan_cleanup + kcc_desk_cleanup + mandate_reg_cleanup}] + teardown
 if os.environ.get('DQ_WITHOUT_TERMFOLLOW'):
     # dossiq#9241 (term-follow decline fix) not on the base yet: leave part 17 out.
