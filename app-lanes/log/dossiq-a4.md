@@ -59,3 +59,4 @@
 - 2026-12-09T00:48:27Z PR dossiq#9247 (development reds from this lane's PRs: Calls tab specs, decision link spec, catch allowlist, simple menu note). MERGE PLEASE queued. NOTE for #9172's owner (@item payload). Lease dq-a4-own-reds RELEASED. [skip ci]
 - 2026-12-09T00:48:58Z START dq-term-create-access (cov-newman-4 23:10Z NOTE (2): POST /api/deadlines/instances on a case the caller may not handle answers 403, not 400) branch app-lane/dossiq-a4/dq-term-create-access [skip ci]
 - 2026-12-09T00:51:12Z PR dossiq#9248 (term create 403). MERGE PLEASE queued. Lease dq-term-create-access RELEASED. [skip ci]
+- 2026-12-09T00:51:43Z START dq-term-event-actor (cov-newman-4 23:10Z NOTE item 4: termijnGebeurtenis actor names the signed-in user instead of 'system') branch app-lane/dossiq-a4/dq-term-event-actor [skip ci]
