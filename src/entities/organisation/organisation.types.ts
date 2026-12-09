@@ -15,6 +15,7 @@ export type TOrganisation = {
 	children?: string[]
 	quota?: TQuota
 	usage?: TUsage
+	status?: string
 	authorization?: {
 		register?: {
 			create?: string[]

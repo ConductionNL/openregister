@@ -501,6 +501,7 @@ exports[`organisation.getActiveOrganisation on an allowed answer 1`] = `
       "users": null,
     },
     "slug": "",
+    "status": "active",
     "updated": "",
     "usage": {
       "bandwidth": 0,
@@ -1763,6 +1764,7 @@ exports[`organisation.setActiveOrganisationById on an allowed answer 1`] = `
       "users": null,
     },
     "slug": "",
+    "status": "active",
     "updated": "",
     "usage": {
       "bandwidth": 0,

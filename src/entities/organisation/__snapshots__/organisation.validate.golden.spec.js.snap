@@ -129,6 +129,7 @@ exports[`Organisation.validate golden mockFull 1`] = `
       "users": null,
     },
     "slug": "",
+    "status": "active",
     "updated": "2026-01-02T03:04:05.000Z",
     "usage": {
       "bandwidth": 0,
@@ -218,6 +219,7 @@ exports[`Organisation.validate golden mockUsers 1`] = `
       "users": null,
     },
     "slug": "",
+    "status": "active",
     "updated": "2026-01-02T03:04:05.000Z",
     "usage": {
       "bandwidth": 0,
@@ -322,6 +324,7 @@ exports[`Organisation.validate golden partial 1`] = `
       "users": null,
     },
     "slug": "",
+    "status": "active",
     "updated": "",
     "usage": {
       "bandwidth": 0,
