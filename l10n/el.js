@@ -82,6 +82,7 @@ OC.L10N.register(
     "A change waits for approval" : "Μια αλλαγή αναμένει έγκριση",
     "A changed retention policy only applies to objects that are created, updated or opened after the change. Existing objects keep their previous retention schedule until they are modified." : "Μια τροποποιημένη πολιτική διατήρησης ισχύει μόνο για αντικείμενα που δημιουργούνται, ενημερώνονται ή ανοίγονται μετά την αλλαγή. Τα υπάρχοντα αντικείμενα διατηρούν το προηγούμενο χρονοδιάγραμμα διατήρησης έως ότου τροποποιηθούν.",
     "A column to join has no name." : "Μια στήλη προς συνένωση δεν έχει όνομα.",
+    "A comment is required to reject or return the task." : "Απαιτείται σχόλιο για την απόρριψη ή την επιστροφή της εργασίας.",
     "A compact, source-defined code identifying this concept within its scheme (e.g. a TOOI \"c_...\" identifier), distinct from the durable uri. Used by the resolution API's (scheme, notation) lookup." : "Συνοπτικός κωδικός, ορισμένος από την πηγή, που προσδιορίζει αυτή την έννοια εντός του σχήματός της (π.χ. ένας αναγνωριστικός κωδικός TOOI «c_...»), ξεχωριστός από το μόνιμο uri. Χρησιμοποιείται από την αναζήτηση (σχήμα, σημειογραφία) του API επίλυσης.",
     "A date every year" : "Μια ημερομηνία κάθε χρόνο",
     "A deactivation request is pending." : "Εκκρεμεί ένα αίτημα απενεργοποίησης.",

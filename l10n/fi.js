@@ -82,6 +82,7 @@ OC.L10N.register(
     "A change waits for approval" : "Muutos odottaa hyväksyntää",
     "A changed retention policy only applies to objects that are created, updated or opened after the change. Existing objects keep their previous retention schedule until they are modified." : "Muutettu säilytyskäytäntö koskee vain objekteja, jotka luodaan, päivitetään tai avataan muutoksen jälkeen. Olemassa olevat objektit säilyttävät aiemman säilytysaikataulunsa, kunnes niitä muokataan.",
     "A column to join has no name." : "Yhdistettävällä sarakkeella ei ole nimeä.",
+    "A comment is required to reject or return the task." : "Tehtävän hylkääminen tai palauttaminen vaatii kommentin.",
     "A compact, source-defined code identifying this concept within its scheme (e.g. a TOOI \"c_...\" identifier), distinct from the durable uri. Used by the resolution API's (scheme, notation) lookup." : "Lähteen määrittelemä tiivis koodi, joka tunnistaa tämän käsitteen skeemansa sisällä (esim. TOOI-tunniste \"c_...\"), erillään pysyvästä uri:sta. Ratkaisu-API:n (skeema, notaatio) -haku käyttää sitä.",
     "A date every year" : "Päivämäärä joka vuosi",
     "A deactivation request is pending." : "Deaktivointipyyntö on odottamassa.",
