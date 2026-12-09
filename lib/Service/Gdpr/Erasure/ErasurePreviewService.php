@@ -345,7 +345,7 @@ class ErasurePreviewService implements ErasurePreviewServiceInterface {
 	 */
 	private function countPartyRecords(SubjectMatch $match, string $subjectId): int {
 		return $this->counters->parties->count(
-			payload: ($match->object->getObject() ?? []),
+			payload: $match->object->getObject(),
 			needles: $this->counters->parties->needles(subjectId: $subjectId, matched: $match->matched)
 		);
 	}//end countPartyRecords()

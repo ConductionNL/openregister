@@ -186,45 +186,21 @@ File-attachment lifecycle events (bulk downloads as ZIP archives, and namespaced
 - File-action audit rows currently set `expires` to `+30 days`. This is shorter than the spec's 10-year retention REQ; either the retention REQ does not apply uniformly to file events, or the 30-day default is incorrect. Flagged as a follow-up clarification, not a retrofit blocker.
 - The bulk-download `size` field is hardcoded to `14` (matching the default in `AuditTrailMapper::createAuditTrail`). This is observed behavior, not a calculated payload size.
 
-### Requirement: Admin-only `DELETE /api/audit-trails/clear-all` MUST wipe the entire audit table (REQ-IMMU-002 — drift from immutability REQ)
+### Requirement: The audit trail has no clear-all (REQ-IMMU-002)
 
-The system exposes an admin-only operational escape hatch at `DELETE /api/audit-trails/clear-all` (route `auditTrail#clearAll`) that calls `AuditTrailMapper::clearAllLogs()` and deletes ALL rows from the `openregister_audit_trails` table — not just expired ones. The endpoint MUST be gated at two layers: (1) framework-level (no `@NoAdminRequired`, so NC's middleware blocks non-admins) and (2) body-level (`AuditTrailController::requireAdmin()` returns 401 for unauthenticated and 403 for non-admin callers as defense-in-depth). The admin UI at `src/modals/logs/ClearAuditTrails.vue` is the documented consumer of this endpoint (POSTing `DELETE /api/audit-trails` with active filters; the broader `clearAll` variant has no filter set).
+`DELETE /api/audit-trails/clear-all` (route `auditTrail#clearAll`) SHALL answer HTTP 405 with `{error: 'Audit trail entries cannot be deleted'}` for every caller, admin included, and SHALL delete nothing, the same as `auditTrail#destroy` and `auditTrail#destroyMultiple`. `AuditTrailMapper` SHALL NOT offer a public method that empties the table. The search trail keeps its own clear-all. Removing audit content is only possible through a destruction scope that declares `auditContent`, which leaves its own evidence row. Decision (#1774, 8 Dec 2026): no clear-all on the audit trail.
 
-**DRIFT**: This requirement contradicts the existing REQ "Audit trail entries MUST NOT be deletable or modifiable". An authenticated admin can destroy the chain of trust required for AVG/GDPR Art 30 reviews. Captured here as observed behavior; resolving the contradiction is a future spec change, not a retrofit.
-
-#### Scenario: Admin clears all audit trails
+#### Scenario: An admin cannot clear the audit trail
 
 - **GIVEN** an authenticated admin user
 - **WHEN** the admin issues `DELETE /api/audit-trails/clear-all`
-- **THEN** `AuditTrailMapper::clearAllLogs()` MUST execute `DELETE FROM openregister_audit_trails` (no WHERE clause)
-- **AND** the response MUST be HTTP 200 with `{success: true, message: 'All audit trails cleared successfully'}`
-- **AND** the response body's `deleted` field MUST be set (true value indicates at least one row was deleted)
+- **THEN** the response MUST be HTTP 405 with `{error: 'Audit trail entries cannot be deleted'}`
+- **AND** no audit row MUST be deleted
 
-#### Scenario: Non-admin caller is rejected at the body-level gate
+#### Scenario: The settings statistics offer no clear action for audit trails
 
-- **GIVEN** an authenticated non-admin user `user-1`
-- **WHEN** the user issues `DELETE /api/audit-trails/clear-all`
-- **THEN** the response MUST be HTTP 403 with `{error: 'Forbidden: this audit-trail operation is admin-only'}`
-- **AND** no rows MUST be deleted
-
-#### Scenario: Unauthenticated caller is rejected at the body-level gate
-
-- **GIVEN** no active user session
-- **WHEN** the request reaches `AuditTrailController::clearAll`
-- **THEN** the response MUST be HTTP 401 with `{error: 'Authentication required'}`
-
-#### Scenario: Admin clears filtered audit trails via the UI
-
-- **GIVEN** the admin opens the `ClearAuditTrails` dialog with active filters in `auditTrailStore.filters`
-- **WHEN** the admin confirms "Clear Entries"
-- **THEN** the UI MUST issue `DELETE /index.php/apps/openregister/api/audit-trails?<filters as query params>`
-- **AND** on success the UI MUST display `{count} audit trails cleared successfully` and auto-close the dialog after 3 seconds
-- **AND** on failure the UI MUST display the error message and keep the dialog open
-
-#### Notes
-
-- The `ClearAuditTrails.vue` dialog defaults to deleting ALL entries when no filters are active and surfaces a warning note-card to that effect; the UI flow tries to dissuade but does not block.
-- The companion routes `auditTrail#destroy` (DELETE `/api/audit-trails/{id}`) and `auditTrail#destroyMultiple` (DELETE `/api/audit-trails`) DO return HTTP 405 per the existing immutability REQ, which makes the `clear-all` carve-out inconsistent. Flagged as part of the drift in D-1 of the proposal.
+- **WHEN** an admin opens the statistics section of the settings page
+- **THEN** the audit trails row MUST NOT offer a clear action, while the search trails row keeps its own
 
 ### Requirement: The audit trail is readable within a caller's own scope
 
@@ -398,10 +374,55 @@ merged activity feed, SHALL read them through this reader path, for every caller
 
 #### Scenario: the instance-wide listings stay admin-only
 
-- **GIVEN** a non-admin user
+- **GIVEN** a non-admin user who is not in the auditor group
 - **WHEN** they request the instance-wide audit trail, one entry by id, the statistics or the export
 - **THEN** the response is 403
 - @e2e exclude {asserted in tests/Unit/Controller/AuditTrailControllerTest.php and by the @NoAdminRequired reflection check in tests/Unit/Controller/AuditTrailObjectHistoryForReadersTest.php}
+
+### Requirement: An administrator can name one auditor group that reads the instance-wide trails
+
+An administrator SHALL be able to name one Nextcloud group, stored as the app
+config key `auditor_group` and set through `PUT /api/settings/auditor-group`
+(`{group}`, an empty string clears it; admin-only, `GET` the same url reads it),
+whose members read the instance-wide audit and search trails without being
+administrators: a privacy officer reviewing the processing register (AVG Art 30)
+or a security analyst reading search patterns. The reads it opens are, on the
+audit trail, `index`, `show`, `statistics`, `integrity`, `verify`,
+`processingActivities` and `subjectAuditTrail`, and on the search trail `index`,
+`show`, `panels`, `statistics`, `popularTerms`, `activity`, `registerSchemaStats`
+and `userAgentStats`. Export, cleanup and every delete SHALL stay admin-only. With
+no group set, which is where every instance starts, these reads SHALL answer as
+before: administrators only, 401 for an anonymous caller, 403 for anyone else.
+A group that does not exist, or the admin group itself, SHALL be refused with 400.
+Decision (#2001, 8 Dec 2026): one admin-set auditor group.
+
+#### Scenario: an auditor reads the instance-wide audit trail
+
+- **GIVEN** an administrator has set the auditor group to `auditors`
+- **AND** a non-admin user in `auditors`
+- **WHEN** they request the instance-wide audit trail, the processing register or the search trail statistics
+- **THEN** the response is 200
+- @e2e exclude {asserted in tests/Unit/Controller/AuditorGroupAccessTest.php}
+
+#### Scenario: an auditor cannot export or delete
+
+- **GIVEN** a member of the auditor group who is not an administrator
+- **WHEN** they request the audit-trail export or the search-trail clear-all
+- **THEN** the response is 403
+- @e2e exclude {asserted in tests/Unit/Controller/AuditorGroupAccessTest.php}
+
+#### Scenario: without an auditor group only administrators read
+
+- **GIVEN** no auditor group is set
+- **WHEN** a non-admin user requests the instance-wide audit trail
+- **THEN** the response is 403
+- @e2e exclude {asserted in tests/Unit/Controller/AuditorGroupAccessTest.php}
+
+#### Scenario: an unknown group cannot be named
+
+- **WHEN** an administrator sets the auditor group to a group that does not exist, or to `admin`
+- **THEN** the response is 400 and the stored group is unchanged
+- @e2e exclude {asserted in tests/Unit/Service/Audit/AuditorGroupTest.php}
 
 ### Requirement: An object's history withholds from its reader what the object withholds
 

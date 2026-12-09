@@ -71,6 +71,6 @@ final class TransitionRun {
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function currentState(): string {
-		return (string)(($this->request->object->getObject() ?? [])[$this->field()] ?? '');
+		return (string)($this->request->object->getObject()[$this->field()] ?? '');
 	}//end currentState()
 }//end class

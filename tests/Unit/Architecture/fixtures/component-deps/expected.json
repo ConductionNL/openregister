@@ -2,6 +2,7 @@
  "edges": [
   "lib/Alpha/Policy.php -> lib/Kernel/Contracts/Clock.php",
   "lib/Alpha/Service.php -> lib/Alpha/Policy.php",
+  "lib/Alpha/Service.php -> lib/Kernel/Contracts/Beta/PolicyPort.php",
   "lib/Alpha/Service.php -> lib/Kernel/Contracts/Clock.php",
   "lib/Kernel/Contracts/Clock.php -> lib/Alpha/Policy.php"
  ],
@@ -11,14 +12,15 @@
  ],
  "exposed": [
   "lib/Alpha/Policy.php",
+  "lib/Kernel/Contracts/Beta/PolicyPort.php",
   "lib/Kernel/Contracts/Clock.php"
  ],
- "exposed_loc": 14,
+ "exposed_loc": 20,
  "lines": {
-  "Alpha -> Beta": 1,
+  "Alpha -> Beta": 2,
   "Alpha -> Kernel": 1,
   "Beta -> Kernel": 1,
   "Kernel -> Beta": 1
  },
- "violation_degree": 0.5
+ "violation_degree": 0.4
 }
