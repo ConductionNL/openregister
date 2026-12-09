@@ -29,8 +29,8 @@ use OCA\OpenRegister\Db\MagicMapper\MagicObjectFinderInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Exception\NotImplementedException;
-use OCA\OpenRegister\Files\Service\File\FileRestrictionGuardInterface;
-use OCA\OpenRegister\Service\FileFolderServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\EntityFolderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\FileReadRestrictionInterface;
 use OCA\OpenRegister\Service\Integration\BuiltinProviders\FilesProvider;
 use OCP\IL10N;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -43,9 +43,9 @@ use RuntimeException;
  */
 class FilesProviderBehaviourTest extends TestCase {
 
-	private FileFolderServiceInterface&MockObject $files;
+	private EntityFolderInterface&MockObject $files;
 
-	private FileRestrictionGuardInterface&MockObject $guard;
+	private FileReadRestrictionInterface&MockObject $guard;
 
 	/**
 	 * Services by id; a Throwable fails the lookup.
@@ -55,9 +55,9 @@ class FilesProviderBehaviourTest extends TestCase {
 	private array $services = [];
 
 	protected function setUp(): void {
-		$this->files = $this->createMock(FileFolderServiceInterface::class);
-		$this->guard = $this->createMock(FileRestrictionGuardInterface::class);
-		$this->services[FileRestrictionGuardInterface::class] = $this->guard;
+		$this->files = $this->createMock(EntityFolderInterface::class);
+		$this->guard = $this->createMock(FileReadRestrictionInterface::class);
+		$this->services[FileReadRestrictionInterface::class] = $this->guard;
 	}//end setUp()
 
 	private function provider(): FilesProvider {

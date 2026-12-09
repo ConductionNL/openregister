@@ -6,7 +6,7 @@ namespace OCA\OpenRegister\Tests\Unit\Controller\Settings;
 
 use OCA\OpenRegister\Controller\Settings\SecuritySettingsController;
 use OCA\OpenRegister\Controller\Support\SecuritySettingsControllerServices;
-use OCA\OpenRegister\Service\SecurityService;
+use OCA\OpenRegister\Kernel\Contracts\Core\RequestSecurityInterface;
 use OCP\IRequest;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -15,14 +15,14 @@ use Psr\Log\LoggerInterface;
 class SecuritySettingsControllerTest extends TestCase {
 	private SecuritySettingsController $controller;
 	private IRequest&MockObject $request;
-	private SecurityService&MockObject $securityService;
+	private RequestSecurityInterface&MockObject $securityService;
 	private LoggerInterface&MockObject $logger;
 
 	protected function setUp(): void {
 		parent::setUp();
 
 		$this->request = $this->createMock(IRequest::class);
-		$this->securityService = $this->createMock(SecurityService::class);
+		$this->securityService = $this->createMock(RequestSecurityInterface::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 
 		$this->controller = new SecuritySettingsController(

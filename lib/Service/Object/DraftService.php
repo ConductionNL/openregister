@@ -498,9 +498,6 @@ class DraftService implements DraftPreviewInterface {
 	 */
 	private static function liveData(ObjectEntity $object): array {
 		$data = $object->getObject();
-		if (is_array($data) === false) {
-			return [];
-		}
 
 		unset($data['@self']);
 		return $data;

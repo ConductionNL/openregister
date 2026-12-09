@@ -259,7 +259,7 @@ class SourceRecordChangeListener implements IEventListener {
 			return;
 		}
 
-		$payloads = [($object->getObject() ?? []), ($oldObject?->getObject() ?? [])];
+		$payloads = [$object->getObject(), ($oldObject?->getObject() ?? [])];
 		$masterUuids = self::masterUuidsOf(referenceFields: $referenceFields, payloads: $payloads);
 		$deferralEnabled = $this->services->deferral->isDeferralEnabled();
 		foreach ($masterUuids as $masterUuid) {

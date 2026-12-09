@@ -28,6 +28,8 @@ namespace OCA\OpenRegister\Search\Service\Vectorization\Handlers;
 
 use Exception;
 use InvalidArgumentException;
+use OCA\OpenRegister\Search\Service\Vectorization\EmbeddingCodec;
+use OCA\OpenRegister\Search\Service\Vectorization\HybridSearchRequest;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 use Psr\Log\LoggerInterface;
@@ -375,33 +377,15 @@ class VectorSearchHandler {
 	/**
 	 * The embedding stored in a vector row, or null when it holds none.
 	 *
-	 * PostgreSQL returns BLOB columns as stream resources (live-verified on
-	 * PG16); they are read to a string first, because unserialize() on a
-	 * resource is a TypeError. Objects are never instantiated (SEC-SVC-9):
-	 * embeddings are plain float arrays, and a tampered blob must not inject
-	 * PHP objects.
+	 * The column holds a JSON array; rows from before #14265 a PHP-serialized
+	 * one, still read (without classes, SEC-SVC-9) by EmbeddingCodec.
 	 *
 	 * @param array<string, mixed> $vector Stored vector row.
 	 *
 	 * @return array|null The embedding, or null.
 	 */
 	private function storedEmbedding(array $vector): ?array {
-		$blob = $vector['embedding'];
-		if (is_resource($blob) === true) {
-			$blob = stream_get_contents($blob);
-		}
-
-		if (is_string($blob) === false) {
-			return null;
-		}
-
-		// NOSEMGREP: php.lang.security.unserialize-use.unserialize-use -- Allowed_classes is false, so no object can be created.
-		$storedEmbedding = unserialize($blob, ['allowed_classes' => false]);
-		if (is_array($storedEmbedding) === false) {
-			return null;
-		}
-
-		return $storedEmbedding;
+		return EmbeddingCodec::decode(stored: $vector['embedding']);
 	}//end storedEmbedding()
 
 	/**
@@ -702,8 +686,8 @@ class VectorSearchHandler {
 	}//end normalisedWeights()
 
 	/**
-	 * The vector side of a hybrid search: twice the limit, and none (logged)
-	 * when the search fails.
+	 * The vector side of a hybrid search: the limit times HybridSearchRequest::CANDIDATE_FACTOR
+	 * (the same widening the keyword half gets), and none (logged) when the search fails.
 	 *
 	 * @param VectorQuery $query Query embedding vector and the hybrid limit.
 	 *
@@ -711,7 +695,7 @@ class VectorSearchHandler {
 	 */
 	private function hybridVectorResults(VectorQuery $query): array {
 		try {
-			return $this->semanticSearch(query: new VectorQuery(embedding: $query->embedding, limit: $query->limit * 2, filters: $query->filters));
+			return $this->semanticSearch(query: new VectorQuery(embedding: $query->embedding, limit: $query->limit * HybridSearchRequest::CANDIDATE_FACTOR, filters: $query->filters));
 		} catch (Exception $e) {
 			$this->logger->warning(
 				message: '[VectorSearchHandler] Vector search failed in hybrid search',

@@ -1044,6 +1044,22 @@ class OrganisationService implements OrganisationServiceInterface, DefaultOrgani
 	}//end parentChain()
 
 	/**
+	 * The name of every organisation by its uuid, in name order (the Core tenancy port).
+	 *
+	 * @return array<string, string|null>
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function organisationNames(): array {
+		$names = [];
+		foreach ($this->organisationMapper->findAllWithUserCount() as $organisation) {
+			$names[$organisation->getUuid()] = $organisation->getName();
+		}
+
+		return $names;
+	}//end organisationNames()
+
+	/**
 	 * Check if current user has access to an organisation
 	 *
 	 * @param string $organisationUuid The organisation UUID to check

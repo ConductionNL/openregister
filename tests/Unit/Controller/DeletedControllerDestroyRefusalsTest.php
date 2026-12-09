@@ -153,7 +153,7 @@ class DeletedControllerDestroyRefusalsTest extends TestCase {
 				$this->createMock(DeletionWindowService::class),
 				$this->destroyRight,
 				$this->clock,
-				new DestructionServices($this->createMock(DestructionScopeService::class), $this->recorder),
+				new DestructionServices($this->createMock(DestructionScopeService::class), $this->recorder, $this->createMock(\OCA\OpenRegister\Service\Deletion\DestroyRightService::class), $this->createMock(\OCA\OpenRegister\Service\Deletion\RetentionClockService::class)),
 			),
 			new DeletedObjectAuthorizer($schemaMapper, new CallerContext($userSession, $groupManager), $this->createMock(PermissionHandler::class)),
 			$this->createMock(RenderObject::class)
