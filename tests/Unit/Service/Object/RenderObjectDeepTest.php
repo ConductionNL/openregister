@@ -859,6 +859,22 @@ class RenderObjectDeepTest extends TestCase {
 		$this->assertNull($result);
 	}
 
+	/**
+	 * A register lookup skips the organisation filter and remembers a miss (openregister#976).
+	 *
+	 * A register whose organisation is not the caller's, or no longer exists, missed
+	 * the filtered lookup on every rendered row and logged an error each time.
+	 */
+	public function testGetRegisterSkipsOrganisationFilterAndRemembersMiss(): void {
+		$this->registerMapper->expects($this->once())
+			->method('find')
+			->with(976, true, false)
+			->willThrowException(new Exception('Not found'));
+
+		$this->assertNull($this->invokePrivateMethod('getRegister', [976]));
+		$this->assertNull($this->invokePrivateMethod('getRegister', [976]));
+	}
+
 	// ── extractInverseConfig tests ──────────────────────────────────────
 
 	/**

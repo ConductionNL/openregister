@@ -62,7 +62,7 @@ final class BooleanFilterValues {
 	 * @spec openspec/specs/aggregation-api/spec.md#requirement-a-boolean-filter-counts-what-the-list-endpoint-counts
 	 */
 	public static function read(array $filter, Schema $schema): array {
-		$properties = ($schema->getProperties() ?? []);
+		$properties = $schema->getProperties();
 		foreach ($filter as $name => $value) {
 			if (self::isBooleanProperty(property: ($properties[$name] ?? null)) === false) {
 				continue;
