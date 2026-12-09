@@ -5566,6 +5566,7 @@ Kernel/Contracts/Core/SchemaLookupInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/SchemaEvolutionInterface.php,,Kernel,,,,,Core
 Service/Schema/SchemaEvolution.php,,Service,,,,,Core
 Db/MagicMapper/MagicNotSuppliedColumn.php,,Db,,,,,Core
+Db/MagicMapper/RelationBatchLookup.php,,Db,,,,,Kernel
 Service/Rbac/PartyRoleSlots.php,,Service,,,,,Core
 Db/RfcMessageIdColumn.php,,Db,,,,,Integrations
 Service/Rbac/ExplicitRevealRules.php,,Service,,,,,Core
