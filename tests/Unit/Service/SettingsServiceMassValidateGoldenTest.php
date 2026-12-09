@@ -95,7 +95,7 @@ class SettingsServiceMassValidateGoldenTest extends TestCase {
 		$container = $this->createMock(IAppContainer::class);
 		$container->method('get')->willReturnCallback(function (string $id) use ($mapper, $objectService) {
 			$this->calls[] = ['container.get', $id];
-			if ($id === ObjectService::class) {
+			if ($id === \OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface::class) {
 				return $objectService;
 			}
 			return $mapper;
