@@ -1,0 +1,4 @@
+lane: ovf-a4
+what: openregister #14260 typed file exceptions -> status codes
+branch: app-lane/ovf-a4/or-issues-27-14260
+since: 2026-12-09T02:34:15Z
