@@ -43,7 +43,6 @@ use OCA\OpenRegister\Listener\FlowTriggerListener;
 use OCA\OpenRegister\Listener\FrozenNodeWriteListener;
 use OCA\OpenRegister\Listener\IntegrationGlobalScriptListener;
 use OCA\OpenRegister\Listener\LeafScriptListener;
-use OCA\OpenRegister\Listener\BrokerSessionNonceListener;
 use OCA\OpenRegister\Listener\MailAppScriptListener;
 use OCA\OpenRegister\Listener\NativeFlowTriggerListener;
 use OCA\OpenRegister\Listener\OcmResourceTypeListener;
@@ -298,9 +297,6 @@ final class FlowsListenerRegistrar {
 		// app's object detail page (e.g. an OpenCatalogi publication) without
 		// that app bootstrapping the registry itself (universal-shared-integration-registry).
 		$context->registerEventListener(\OCP\AppFramework\Http\Events\BeforeTemplateRenderedEvent::class, IntegrationGlobalScriptListener::class);
-
-		// BrokerSessionNonceListener hands the rendering app its session broker nonce (#2718).
-		$context->registerEventListener(\OCP\AppFramework\Http\Events\BeforeTemplateRenderedEvent::class, BrokerSessionNonceListener::class);
 
 		// LeafScriptListener is the OTHER half of that, and without it the
 		// listener above delivers an empty promise for cross-app leaves. It
