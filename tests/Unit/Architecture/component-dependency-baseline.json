@@ -5,7 +5,7 @@
   "or a file naming OCA\\OpenRegister\\AppInfo\\ that is not listed here. Entries that no longer occur are",
   "allowed; a cleanup PR regenerates the file to shrink it. Never add an entry to get a green build."
  ],
- "generated_on": "bc9225335a1a",
+ "generated_on": "2d4e8555fee6",
  "components": "sigrid.components.yaml",
  "scope_excludes": [
   ".*/[.]cache/.*",
@@ -193,10 +193,6 @@
   "lib/BackgroundJob/AvgRetentionJob.php -> lib/BackgroundJob/AbstractRetentionJob.php",
   "lib/BackgroundJob/AvgRetentionJob.php -> lib/BackgroundJob/ConfiguredJobRuntime.php",
   "lib/BackgroundJob/AvgRetentionJob.php -> lib/Service/AvgRetentionPassInterface.php",
-  "lib/BackgroundJob/BackfillCalendarLinksJob.php -> lib/BackgroundJob/CalendarLinkBackfillRun.php",
-  "lib/BackgroundJob/BackfillCalendarLinksJob.php -> lib/BackgroundJob/Support/BackfillCalendarLinksPlatform.php",
-  "lib/BackgroundJob/BackfillCalendarLinksJob.php -> lib/Db/CalendarLink.php",
-  "lib/BackgroundJob/BackfillCalendarLinksJob.php -> lib/Db/CalendarLinkMapperInterface.php",
   "lib/BackgroundJob/BlobMigrationJob.php -> lib/BackgroundJob/BlobGroup.php",
   "lib/BackgroundJob/BlobMigrationJob.php -> lib/BackgroundJob/BlobMigrationRun.php",
   "lib/BackgroundJob/BlobMigrationRun.php -> lib/Db/MagicMapperInterface.php",
@@ -244,7 +240,6 @@
   "lib/BackgroundJob/SourceRecordRecomputeJob.php -> lib/BackgroundJob/Support/ActorForwardingServices.php",
   "lib/BackgroundJob/SourceRecordRecomputeJob.php -> lib/Service/Deferral/DeferredListenerContext.php",
   "lib/BackgroundJob/SubjectExportJob.php -> lib/BackgroundJob/JobRuntime.php",
-  "lib/BackgroundJob/Support/BackfillCalendarLinksSources.php -> lib/Db/CalendarLinkMapperInterface.php",
   "lib/BackgroundJob/Support/LogCleanUpTrails.php -> lib/Db/StateHistoryMapperInterface.php",
   "lib/BackgroundJob/Support/RelatedRetentionLookup.php -> lib/Db/MagicMapperInterface.php",
   "lib/BackgroundJob/Support/RelatedRetentionLookup.php -> lib/Db/SchemaCatalogInterface.php",
