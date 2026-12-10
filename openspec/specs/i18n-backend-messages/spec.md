@@ -26,6 +26,36 @@ Every 4xx JSON response of an OpenRegister controller MUST pass its top-level `m
 - **THEN** it is sent unchanged
 - @e2e exclude response middleware; covered by PHPUnit
 
+#### Scenario: a Dutch user opens a Deck card link that is gone
+- **GIVEN** a user whose language is `nl`
+- **WHEN** the Deck link API refuses with `Deck card not found` (404)
+- **THEN** the response `error` reads `Deck-kaart niet gevonden`; the calendar, mail account, contact, task and note link refusals answer the same way
+- @e2e exclude catalogue check; covered by PHPUnit
+
+#### Scenario: a Dutch user links a Talk room that is already linked
+- **GIVEN** a user whose language is `nl`
+- **WHEN** the Talk link API refuses with `Room already linked to this object` (409)
+- **THEN** the response `error` reads `Gesprek is al aan dit object gekoppeld`; the other "already linked" and "link not found" refusals of the integration links answer the same way
+- @e2e exclude catalogue check; covered by PHPUnit
+
+#### Scenario: a Dutch user links a bookmark without a URL
+- **GIVEN** a user whose language is `nl`
+- **WHEN** the bookmark link API refuses with `URL is required` (400)
+- **THEN** the response `error` reads `URL is verplicht`; the other required-field, share and party refusals of the link APIs answer the same way
+- @e2e exclude catalogue check; covered by PHPUnit
+
+#### Scenario: a Dutch user links a Flow operation without being an administrator
+- **GIVEN** a user whose language is `nl` and who is no administrator
+- **WHEN** the Flow link API refuses with `Only administrators can link Flow operations` (403)
+- **THEN** the response `error` reads `Alleen beheerders kunnen Flow-bewerkingen koppelen`; the Maps, Cospend, Collectives, Bookmarks, Analytics, Photos and OpenProject link refusals answer the same way
+- @e2e exclude catalogue check; covered by PHPUnit
+
+#### Scenario: a Dutch caller without a session asks for an admin list
+- **GIVEN** a request whose language is `nl` and that carries no signed-in user
+- **WHEN** a controller refuses with `Authentication required` (401)
+- **THEN** the response `error` reads `Aanmelden is vereist`; the password, avatar, deactivation, share expiry, party search, time booking and external table refusals answer the same way
+- @e2e exclude catalogue check; covered by PHPUnit
+
 ### Requirement: A refusal with a value in it answers in the caller's language too (REQ-I18N-BE-002)
 
 A refusal thrown as a fixed sentence with one value concatenated in (a uuid, a slug, a right's name) MUST be listed in `ErrorMessageTranslationMiddleware::TEMPLATES` as that sentence with `%s` where the value goes, and that template MUST be a key in `l10n/en.json` and every backend locale, each translation holding exactly one `%s` and no other `%`. A 4xx message that matches a template MUST be answered as the template's translation with the matched value put back in, even when the value itself contains `%`. A message matching no template MUST stay as it was.
