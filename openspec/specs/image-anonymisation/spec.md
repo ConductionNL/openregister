@@ -101,6 +101,13 @@ Detection SHALL hand every installed detector the image of each PDF page that ho
 - **WHEN** detection runs
 - **THEN** no detector is called and the result says the file was not detected and names the missing OCR step
 
+#### Scenario: an image whose colour space is an indirect reference is read
+<!-- @e2e exclude Library behaviour; covered by PHPUnit PdfImageBurnerTest::testAnIndirectIccColourSpaceIsReadThroughItsObject. -->
+
+- **GIVEN** a PDF page image written as `/ColorSpace 7 0 R`, object 7 holding `[/ICCBased 6 0 R]` (as PyMuPDF and many other producers write it)
+- **WHEN** its page images are read and a region on it is burned
+- **THEN** the colour space is read through object 7, the page image reaches the detectors and the region is burned; a reference to a missing object is still refused
+
 #### Scenario: a page with several images is skipped with its reason
 <!-- @e2e exclude Library behaviour; covered by PHPUnit PdfImageBurnerTest::testAPageWithoutAnImageIsSkippedWithItsReason. -->
 
