@@ -86,6 +86,7 @@ use ReflectionProperty;
  * @uses \OCA\OpenRegister\Kernel\Contracts\StructurePreservation
  * @uses \OCA\OpenRegister\Service\Anonymisation\RedactionPdfRouteReader
  * @uses \OCA\OpenRegister\Service\Anonymisation\RedactionRegionCutter
+ * @uses \OCA\OpenRegister\Files\Service\FileExtractionOptions
  *
  * @spec openspec/specs/image-anonymisation/spec.md#requirement-every-redaction-path-reaches-the-seam-req-ais-004
  */
