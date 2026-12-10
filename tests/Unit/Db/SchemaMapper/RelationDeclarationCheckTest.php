@@ -33,6 +33,10 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Service\Relation\RelationTypeResolver
  * @uses   \OCA\OpenRegister\Service\Relation\RelationAnnotationValidator
  * @uses   \OCA\OpenRegister\Service\Relation\RelationPropertyShape
+ * @uses \OCA\OpenRegister\Service\Relation\DeclaredProperty
+ * @uses \OCA\OpenRegister\Service\Relation\DescribeRun
+ * @uses \OCA\OpenRegister\Service\Relation\ExposureDeclaration
+ * @uses \OCA\OpenRegister\Service\Relation\RelationValueReader
  */
 class RelationDeclarationCheckTest extends TestCase {
 

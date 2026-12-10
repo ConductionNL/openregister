@@ -57,6 +57,8 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Service\Search\SearchGrammar
  * @uses   \OCA\OpenRegister\Db\MagicMapper\EncryptedOrderRefusal
  * @uses   \OCA\OpenRegister\Db\Register\RegisterLanguages
+ * @uses   \OCA\OpenRegister\Support\OrderParameter
+ * @uses   \OCA\OpenRegister\Support\QueryLimit
  */
 class MagicSearchHandlerSearchTableTest extends TestCase {
 
