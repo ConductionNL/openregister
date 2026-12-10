@@ -1,5 +1,16 @@
 {
     "translations": {
+        "Unknown verb: %s": "Άγνωστη ενέργεια δικαιωμάτων: %s",
+        "Invalid permissions: %s": "Μη έγκυρα δικαιώματα: %s",
+        "Unknown integration: %s": "Άγνωστη ενσωμάτωση: %s",
+        "Integration not available: %s": "Η ενσωμάτωση δεν είναι διαθέσιμη: %s",
+        "Unknown agent: %s": "Άγνωστος πράκτορας: %s",
+        "Version %s cannot succeed itself.": "Η έκδοση %s δεν μπορεί να διαδεχθεί τον εαυτό της.",
+        "The special right %s is never given to everybody": "Το ειδικό δικαίωμα %s δεν δίνεται ποτέ σε όλους",
+        "Presentation %s must be a list of property names": "Η παρουσίαση %s πρέπει να είναι λίστα ονομάτων ιδιοτήτων",
+        "The deny of \"%s\" must be a list of principals": "Η άρνηση του «%s» πρέπει να είναι λίστα υποκειμένων",
+        "The deny of \"%s\" names a principal that is not a name": "Η άρνηση του «%s» ορίζει υποκείμενο που δεν είναι όνομα",
+        "The base holds two tables named \"%s\".": "Η βάση έχει δύο πίνακες με όνομα «%s».",
         "This object already has a draft with the key \"%s\".": "Αυτό το αντικείμενο έχει ήδη πρόχειρο με το κλειδί «%s».",
         "View is not a kanban view (viewType is \"%s\")": "Η προβολή δεν είναι προβολή kanban (το viewType είναι «%s»)",
         "View is not a calendar view (viewType is \"%s\")": "Η προβολή δεν είναι προβολή ημερολογίου (το viewType είναι «%s»)",

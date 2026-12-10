@@ -1,5 +1,16 @@
 {
     "translations": {
+        "Unknown verb: %s": "Gníomh ceada anaithnid: %s",
+        "Invalid permissions: %s": "Ceadanna neamhbhailí: %s",
+        "Unknown integration: %s": "Comhtháthú anaithnid: %s",
+        "Integration not available: %s": "Níl an comhtháthú ar fáil: %s",
+        "Unknown agent: %s": "Gníomhaire anaithnid: %s",
+        "Version %s cannot succeed itself.": "Ní féidir le leagan %s teacht i ndiaidh é féin.",
+        "The special right %s is never given to everybody": "Ní thugtar an ceart speisialta %s do chách riamh",
+        "Presentation %s must be a list of property names": "Caithfidh an cur i láthair %s a bheith ina liosta d'ainmneacha airíonna",
+        "The deny of \"%s\" must be a list of principals": "Caithfidh diúltú \"%s\" a bheith ina liosta príomhaithe",
+        "The deny of \"%s\" names a principal that is not a name": "Ainmníonn diúltú \"%s\" príomhaí nach ainm é",
+        "The base holds two tables named \"%s\".": "Tá dhá thábla darb ainm \"%s\" sa bhunachar.",
         "This object already has a draft with the key \"%s\".": "Tá dréacht leis an eochair \"%s\" ag an réad seo cheana.",
         "View is not a kanban view (viewType is \"%s\")": "Ní amharc kanban é an t-amharc (is é \"%s\" an viewType)",
         "View is not a calendar view (viewType is \"%s\")": "Ní amharc féilire é an t-amharc (is é \"%s\" an viewType)",

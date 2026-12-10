@@ -1,5 +1,16 @@
 {
     "translations": {
+        "Unknown verb: %s": "Óþekkt réttindaaðgerð: %s",
+        "Invalid permissions: %s": "Ógild réttindi: %s",
+        "Unknown integration: %s": "Óþekkt samþætting: %s",
+        "Integration not available: %s": "Samþætting ekki tiltæk: %s",
+        "Unknown agent: %s": "Óþekktur umboðsmaður: %s",
+        "Version %s cannot succeed itself.": "Útgáfa %s getur ekki tekið við af sjálfri sér.",
+        "The special right %s is never given to everybody": "Sérréttindin %s eru aldrei veitt öllum",
+        "Presentation %s must be a list of property names": "Framsetningin %s verður að vera listi yfir heiti eiginleika",
+        "The deny of \"%s\" must be a list of principals": "Synjun „%s“ verður að vera listi yfir aðila",
+        "The deny of \"%s\" names a principal that is not a name": "Synjun „%s“ nefnir aðila sem er ekki nafn",
+        "The base holds two tables named \"%s\".": "Grunnurinn hefur tvær töflur sem heita „%s“.",
         "This object already has a draft with the key \"%s\".": "Þessi hlutur á þegar drög með lyklinum „%s“.",
         "View is not a kanban view (viewType is \"%s\")": "Sýnin er ekki kanban-sýn (viewType er „%s“)",
         "View is not a calendar view (viewType is \"%s\")": "Sýnin er ekki dagatalssýn (viewType er „%s“)",

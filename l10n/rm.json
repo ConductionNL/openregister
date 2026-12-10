@@ -1,5 +1,16 @@
 {
     "translations": {
+        "Unknown verb: %s": "Acziun da dretg nunenconuschenta: %s",
+        "Invalid permissions: %s": "Permissiuns nunvalaivlas: %s",
+        "Unknown integration: %s": "Integraziun nunenconuschenta: %s",
+        "Integration not available: %s": "Integraziun betg disponibla: %s",
+        "Unknown agent: %s": "Agent nunenconuschent: %s",
+        "Version %s cannot succeed itself.": "La versiun %s na po betg suandar sasezza.",
+        "The special right %s is never given to everybody": "Il dretg spezial %s na vegn mai dà a tuts",
+        "Presentation %s must be a list of property names": "La preschentaziun %s sto esser ina glista da nums da caracteristicas",
+        "The deny of \"%s\" must be a list of principals": "Il refus da «%s» sto esser ina glista da principals",
+        "The deny of \"%s\" names a principal that is not a name": "Il refus da «%s» numna in principal che n’è betg in num",
+        "The base holds two tables named \"%s\".": "La basa ha duas tabellas cun il num «%s».",
         "This object already has a draft with the key \"%s\".": "Quest object ha gia in sboz cun la clav «%s».",
         "View is not a kanban view (viewType is \"%s\")": "La vista n’è nagina vista kanban (viewType è «%s»)",
         "View is not a calendar view (viewType is \"%s\")": "La vista n’è nagina vista da chalender (viewType è «%s»)",

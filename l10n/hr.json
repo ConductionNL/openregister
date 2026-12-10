@@ -1,5 +1,16 @@
 {
     "translations": {
+        "Unknown verb: %s": "Nepoznata radnja prava: %s",
+        "Invalid permissions: %s": "Nevažeća dopuštenja: %s",
+        "Unknown integration: %s": "Nepoznata integracija: %s",
+        "Integration not available: %s": "Integracija nije dostupna: %s",
+        "Unknown agent: %s": "Nepoznat agent: %s",
+        "Version %s cannot succeed itself.": "Verzija %s ne može naslijediti samu sebe.",
+        "The special right %s is never given to everybody": "Posebno pravo %s nikad se ne daje svima",
+        "Presentation %s must be a list of property names": "Prikaz %s mora biti popis naziva svojstava",
+        "The deny of \"%s\" must be a list of principals": "Zabrana za „%s” mora biti popis subjekata",
+        "The deny of \"%s\" names a principal that is not a name": "Zabrana za „%s” imenuje subjekt koji nije naziv",
+        "The base holds two tables named \"%s\".": "Baza ima dvije tablice s nazivom „%s”.",
         "This object already has a draft with the key \"%s\".": "Ovaj objekt već ima nacrt s ključem „%s”.",
         "View is not a kanban view (viewType is \"%s\")": "Prikaz nije kanban prikaz (viewType je „%s”)",
         "View is not a calendar view (viewType is \"%s\")": "Prikaz nije kalendarski prikaz (viewType je „%s”)",

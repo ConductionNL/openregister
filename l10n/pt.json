@@ -1,5 +1,16 @@
 {
     "translations": {
+        "Unknown verb: %s": "Ação de permissão desconhecida: %s",
+        "Invalid permissions: %s": "Permissões inválidas: %s",
+        "Unknown integration: %s": "Integração desconhecida: %s",
+        "Integration not available: %s": "Integração não disponível: %s",
+        "Unknown agent: %s": "Agente desconhecido: %s",
+        "Version %s cannot succeed itself.": "A versão %s não pode suceder a si própria.",
+        "The special right %s is never given to everybody": "O direito especial %s nunca é dado a todos",
+        "Presentation %s must be a list of property names": "A apresentação %s tem de ser uma lista de nomes de propriedades",
+        "The deny of \"%s\" must be a list of principals": "A recusa de \"%s\" tem de ser uma lista de principais",
+        "The deny of \"%s\" names a principal that is not a name": "A recusa de \"%s\" indica um principal que não é um nome",
+        "The base holds two tables named \"%s\".": "A base tem duas tabelas chamadas \"%s\".",
         "This object already has a draft with the key \"%s\".": "Este objeto já tem um rascunho com a chave \"%s\".",
         "View is not a kanban view (viewType is \"%s\")": "A vista não é uma vista kanban (viewType é \"%s\")",
         "View is not a calendar view (viewType is \"%s\")": "A vista não é uma vista de calendário (viewType é \"%s\")",
