@@ -126,6 +126,11 @@ class UndeclaredPropertyConditionsTest extends TestCase {
 		$this->assertTrue($matcher->objectMatchesConditions(object: $record, match: ['owner.gone' => null, 'owner.none' => ['$exists' => false]]));
 		$this->assertFalse($matcher->objectMatchesConditions(object: $record, match: ['owner.none' => ['$ne' => 'x']]));
 
+		// A nested value is the stored JSON, not an unwrapped relation, as on the list.
+		$related = ['owner' => ['manager' => ['id' => 'alice']], '@self' => ['schema' => '7']];
+		$this->assertFalse($matcher->objectMatchesConditions(object: $related, match: ['owner.manager' => 'alice']));
+		$this->assertTrue($matcher->objectMatchesConditions(object: $related, match: ['owner.manager.id' => 'alice']));
+
 		// What the list query cannot compile denies on find too.
 		$this->assertFalse($matcher->objectMatchesConditions(object: $record, match: ['owner.name' => ['$gte' => 'a']]));
 		$this->assertFalse($matcher->objectMatchesConditions(object: $record, match: ['status.x' => null]));

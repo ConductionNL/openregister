@@ -180,9 +180,12 @@ class ConditionMatcher {
 		}
 
 		foreach ($match as $property => $value) {
-			$objectValue = $this->unwrapResolvedRelation(
-				value: $this->getObjectValue(object: $object, property: $property)
-			);
+			$objectValue = $this->getObjectValue(object: $object, property: (string)$property);
+			// A nested path reads the stored JSON as the list query does, never an unwrapped relation.
+			if (NestedMatchPath::isNested(key: (string)$property) === false) {
+				$objectValue = $this->unwrapResolvedRelation(value: $objectValue);
+			}
+
 			if ($this->conditionMet(objectValue: $objectValue, value: $value) === false) {
 				return false;
 			}
