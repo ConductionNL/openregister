@@ -47,6 +47,7 @@ use OCA\OpenRegister\Kernel\Contracts\EmbeddingGeneratorInterface;
  * @uses \OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorChunkPosition
  * @uses \OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorPayload
  * @uses \OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorSubject
+ * @uses \OCA\OpenRegister\Search\Service\Vectorization\ChunkVectorIndex
  */
 class ChunkVectorizationJobGoldenTest extends TestCase
 {

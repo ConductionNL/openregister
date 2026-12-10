@@ -15,6 +15,8 @@ import type { APIRequestContext, Browser, Page } from '@playwright/test'
  * @e2e confidentiality-classification::owner-and-admin-bypass-apply-unchanged
  * @e2e confidentiality-classification::listsearch-pagination-reflects-only-classification-accessible-objects
  * @e2e confidentiality-classification::groundproperty-content-is-opaque-to-openregister
+ * @e2e confidentiality-classification::an-invalid-annotation-denies-read-rather-than-granting-it
+ * @e2e confidentiality-classification::a-schema-with-no-confidentiality-annotation-is-unaffected
  *
  * A `besluit` schema declares `x-openregister-confidentiality` with the tiers
  * public, internal and confidential, clearance only for confidential (group
@@ -27,6 +29,12 @@ import type { APIRequestContext, Browser, Page } from '@playwright/test'
  * own 7, and the list API's total says five; opening 1 or 3 by its link shows
  * nothing of it. Jan is in raadsleden and lists all seven; he opens 1 and
  * reads its ground as typed. The administrator lists all seven too.
+ *
+ * Two more schemas in the same register: `kapot` declares a clearance tier
+ * that is not among its tiers (an invalid block), `open` declares no block at
+ * all. Each holds a record with a tier value and one without. Pieter lists
+ * only the untiered `kapot` record (the invalid block fails closed) and both
+ * `open` records (no block, no change).
  *
  * WHAT THIS PROVES THAT THE UNIT SUITES CANNOT. MagicRbacConfidentialityTest
  * and ConfidentialityRuleTest check the SQL term and the rule on fixtures;
@@ -50,6 +58,8 @@ const JAN = `e2e-jan-${RUN}`
 const RAAD = `e2e-raadsleden-${RUN}`
 const REGISTER = `e2e-raad-${RUN}`
 const SCHEMA = `e2e-besluit-${RUN}`
+const BROKEN = `e2e-kapot-${RUN}`
+const PLAIN = `e2e-open-${RUN}`
 
 test.use({ viewport: { width: 1600, height: 1000 } })
 test.describe.configure({ mode: 'serial', timeout: 240_000 })
@@ -57,6 +67,7 @@ test.describe.configure({ mode: 'serial', timeout: 240_000 })
 let admin: APIRequestContext
 let schemaId = 0
 let registerId = 0
+const schemaIds: Record<string, number> = {}
 const ids: Record<string, string> = {}
 
 /**
@@ -82,8 +93,8 @@ async function apiAs(user: string, password: string): Promise<APIRequestContext>
  * @param as Who creates it.
  * @param data The decision.
  */
-async function decision(as: APIRequestContext, data: Record<string, unknown>): Promise<void> {
-	const answer = await as.post(`${API}/objects/${registerId}/${schemaId}`, { data })
+async function decision(as: APIRequestContext, data: Record<string, unknown>, schema = schemaId): Promise<void> {
+	const answer = await as.post(`${API}/objects/${registerId}/${schema}`, { data })
 	expect(answer.status(), await answer.text()).toBeLessThan(300)
 	ids[String(data.titel)] = String((await answer.json())['@self'].id)
 }
@@ -128,8 +139,8 @@ async function signedIn(browser: Browser, user: string, password: string): Promi
  * @param page The page.
  * @param title The decision whose link is opened.
  */
-async function openDecision(page: Page, title: string): Promise<void> {
-	await page.goto(`/index.php/apps/openregister/objects/${REGISTER}/${SCHEMA}/${ids[title]}`, { waitUntil: 'domcontentloaded' })
+async function openDecision(page: Page, title: string, schema = SCHEMA): Promise<void> {
+	await page.goto(`/index.php/apps/openregister/objects/${REGISTER}/${schema}/${ids[title]}`, { waitUntil: 'domcontentloaded' })
 }
 
 /**
@@ -179,7 +190,20 @@ test.beforeAll(async () => {
 	})
 	expect(schema.status(), await schema.text()).toBeLessThan(300)
 	schemaId = Number((await schema.json()).id)
-	const register = await admin.post(`${API}/registers`, { data: { title: `e2e raad ${RUN}`, slug: REGISTER, schemas: [schemaId] } })
+	const tiered = { titel: { type: 'string' }, confidentialityTier: { type: 'string' } }
+	for (const [slug, block] of [
+		[BROKEN, { tiers: ['public', 'confidential'], tierProperty: 'confidentialityTier', clearance: { geheim: RAAD } }],
+		[PLAIN, null],
+	] as Array<[string, Record<string, unknown> | null]>) {
+		const other = await admin.post(`${API}/schemas`, {
+			data: { title: slug, slug, properties: tiered, ...(block ? { 'x-openregister-confidentiality': block } : {}) },
+		})
+		expect(other.status(), await other.text()).toBeLessThan(300)
+		schemaIds[slug] = Number((await other.json()).id)
+	}
+	const register = await admin.post(`${API}/registers`, {
+		data: { title: `e2e raad ${RUN}`, slug: REGISTER, schemas: [schemaId, schemaIds[BROKEN], schemaIds[PLAIN]] },
+	})
 	expect(register.status(), await register.text()).toBeLessThan(300)
 	registerId = Number((await register.json()).id)
 
@@ -194,11 +218,17 @@ test.beforeAll(async () => {
 	const pieter = await apiAs(PIETER, PASSWORD)
 	await decision(pieter, { titel: 'besluit-7', confidentialityTier: 'confidential' })
 	await pieter.dispose()
+	await decision(admin, { titel: 'kapot-met', confidentialityTier: 'confidential' }, schemaIds[BROKEN])
+	await decision(admin, { titel: 'kapot-zonder' }, schemaIds[BROKEN])
+	await decision(admin, { titel: 'open-met', confidentialityTier: 'confidential' }, schemaIds[PLAIN])
+	await decision(admin, { titel: 'open-zonder' }, schemaIds[PLAIN])
 })
 
 test.afterAll(async () => {
-	if (schemaId > 0) {
-		await admin.delete(`${API}/schemas/${schemaId}?force=true`)
+	for (const id of [schemaId, ...Object.values(schemaIds)]) {
+		if (id > 0) {
+			await admin.delete(`${API}/schemas/${id}?force=true`)
+		}
 	}
 	if (registerId > 0) {
 		await admin.delete(`${API}/registers/${registerId}?force=true`)
@@ -259,5 +289,27 @@ test('the administrator lists every decision regardless of clearance', async ({ 
 	await openDecision(page, 'besluit-3')
 	await expect(page.locator('#content').getByText('"besluit-3"')).toBeVisible({ timeout: 60_000 })
 	expect(await listedTitles(page, 7)).toHaveLength(7)
+	await page.context().close()
+})
+
+test('an invalid block hides every tiered record, and a schema without a block is untouched', async ({ browser }) => {
+	const page = await signedIn(browser, PIETER, PASSWORD)
+
+	// The invalid block fails closed: the tiered record is gone, the untiered one stays.
+	await openDecision(page, 'kapot-zonder', BROKEN)
+	await expect(page.locator('#content').getByText('"kapot-zonder"')).toBeVisible({ timeout: 60_000 })
+	expect(await listedTitles(page, 1)).toEqual(['kapot-zonder'])
+	const answered = page.waitForResponse((response) => {
+		const path = new URL(response.url()).pathname
+		return path.includes('/api/') && path.endsWith(`/${ids['kapot-met']}`)
+	}, { timeout: 60_000 })
+	await openDecision(page, 'kapot-met', BROKEN)
+	expect((await answered).status()).toBe(404)
+	await expect(page.getByText('No object selected')).toBeVisible({ timeout: 60_000 })
+
+	// Without a block a tier value means nothing: both records are listed and open.
+	await openDecision(page, 'open-met', PLAIN)
+	await expect(page.locator('#content').getByText('"open-met"')).toBeVisible({ timeout: 60_000 })
+	expect(await listedTitles(page, 2)).toEqual(['open-met', 'open-zonder'])
 	await page.context().close()
 })
