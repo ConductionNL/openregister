@@ -43,4 +43,35 @@ class ReconcileDeclaredBackgroundJobsNameTest extends TestCase {
 			$step->getName()
 		);
 	}
+
+	/**
+	 * An info.xml that cannot be read yields false, not a parse of an empty string.
+	 */
+	public function testAnUnreadableInfoXmlParsesToFalse(): void {
+		$parse = new \ReflectionMethod(ReconcileDeclaredBackgroundJobs::class, 'parsedInfoXml');
+
+		set_error_handler(static fn (): bool => true);
+		try {
+			$result = $parse->invoke(null, sys_get_temp_dir() . '/cov5-no-such-dir/info.xml');
+		} finally {
+			restore_error_handler();
+		}
+
+		$this->assertFalse($result);
+	}
+
+	/**
+	 * A readable but malformed info.xml also yields false.
+	 */
+	public function testAMalformedInfoXmlParsesToFalse(): void {
+		$path = tempnam(sys_get_temp_dir(), 'cov5');
+		file_put_contents($path, '<info><background-jobs>');
+		$parse = new \ReflectionMethod(ReconcileDeclaredBackgroundJobs::class, 'parsedInfoXml');
+
+		try {
+			$this->assertFalse($parse->invoke(null, $path));
+		} finally {
+			unlink($path);
+		}
+	}
 }
