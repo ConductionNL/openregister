@@ -3887,6 +3887,148 @@ woo_collection_cleanup = [
     req('delete the second document link of part 39', 'DELETE', OR + '/zaakinformatieobject/{{flow_wc_link_2}}', status(204, 200)),
 ]
 
+# Part 40 (cov-newman-5 run 3): assessing a Woo request and deciding it (/api/cases/{id}/woo/assessment,
+# /extend-deadline, /decision, /publish, /withdraw). A per-run type that allows one extension, a statutory term of 28
+# days (Woo 4.4) and a fresh case with two documents. Assessment refusals per document (no classification, a refusal
+# ground missing or not on the settled list) and the outstanding count; a decision is refused while a document is
+# outstanding, then assembled with the summary per classification and the grounds cited. The term is extended once by
+# 14 days (a second time 409). Publishing needs OpenCatalogi, which CI does not install (503, with the deprecation
+# headers); withdrawing a publication that never happened is 422. Assessments, the term and its definition, and the
+# document links are deleted in cleanup; the case and its decision stay.
+WA = DQ + '/{{flow_wa_case}}/woo'
+WA_DOCS = ("pm.collectionVariables.set('flow_wa_doc_1', require('uuid').v4());\n"
+           "pm.collectionVariables.set('flow_wa_doc_2', require('uuid').v4());\n"
+           "pm.collectionVariables.set('flow_wa_slug', 'newman-flows-woo-' + Date.now());\n"
+           "const day = (d) => new Date(Date.now() + d * 86400000).toISOString().slice(0, 10);\n"
+           "pm.collectionVariables.set('flow_wa_due', day(28));\n"
+           "pm.collectionVariables.set('flow_wa_due_ext', day(42));")
+WA_FORBIDDEN = status(403) + t('refused, nothing stored', "pm.expect(pm.response.json()).to.not.have.property('saved');",
+                               "pm.expect(pm.response.json()).to.not.have.property('decisionId');")
+WA_ANON = status(401) + t('refused, nothing stored', "pm.expect(pm.response.json()).to.not.have.property('saved');",
+                          "pm.expect(pm.response.json()).to.not.have.property('decisionId');")
+def wa_assess(*rows):
+    return {'assessments': [dict(documentRef='{{flow_wa_doc_' + str(n) + '}}', **kw) for n, kw in rows]}
+def wa_error(field, text):
+    return status(422) + t('the document is refused: ' + text, "const b = pm.response.json();", "pm.expect(b.saved).to.eql([]);",
+                           "pm.expect(b.errors).to.have.lengthOf(1);",
+                           f"pm.expect(b.errors[0].errors.{field}).to.include({json.dumps(text)});")
+woo_assessment = [
+    req('seed a Woo case type that allows one extension', 'POST', OR + '/caseType',
+        status(201) + t('the type is stored', save('flow_wa_type', 'pm.response.json().id')),
+        body={'title': 'Newman Woo type {{flow_wa_slug}}', 'identifier': '{{flow_wa_slug}}', 'extensionAllowed': True,
+              'extensionPeriod': 'P14D', 'maxExtensions': 1}, pre=WA_DOCS),
+    req('seed its statutory term of 28 days', 'POST', OR + '/deadlineDefinition',
+        status(201) + t('the definition is stored', save('flow_wa_def', 'pm.response.json().id')),
+        body={'caseType': '{{flow_wa_slug}}', 'legalBasis': 'Woo 4.4', 'validFrom': '2020-01-01', 'standardDurationDays': 28,
+              'countingMode': 'calendarDays', 'kind': 'statutory', 'extensionCapacity': 14}),
+    req('seed a Woo request case', 'POST', OR + '/case',
+        status(201) + t('the case is stored', save('flow_wa_case', 'pm.response.json().id')),
+        body={'title': 'Newman Woo request to decide', 'caseType': '{{flow_wa_type}}'}),
+    req('link a first document to it', 'POST', OR + '/zaakinformatieobject',
+        status(201) + t('linked', save('flow_wa_link_1', 'pm.response.json().id')),
+        body={'case': '{{flow_wa_case}}', 'informatieobject': '{{flow_wa_doc_1}}'}),
+    req('link a second document to it', 'POST', OR + '/zaakinformatieobject',
+        status(201) + t('linked', save('flow_wa_link_2', 'pm.response.json().id')),
+        body={'case': '{{flow_wa_case}}', 'informatieobject': '{{flow_wa_doc_2}}'}),
+    req('an empty assessment stores nothing and counts both documents outstanding', 'POST', WA + '/assessment',
+        status(200) + t('two outstanding', "const b = pm.response.json();", "pm.expect(b.saved).to.eql([]);", "pm.expect(b.errors).to.eql([]);",
+                        "pm.expect(b.outstanding.count).to.eql(2);",
+                        "pm.expect(b.outstanding.documents).to.have.members([pm.collectionVariables.get('flow_wa_doc_1'), pm.collectionVariables.get('flow_wa_doc_2')]);"),
+        body={}),
+    req('a decision is refused while documents are outstanding', 'POST', WA + '/decision',
+        status(422) + t('it counts what still needs assessment', "pm.expect(pm.response.json().error).to.include('2 document(s) still need assessment');"),
+        body={}),
+    req('an assessment without a classification is refused', 'POST', WA + '/assessment', wa_error('classification', 'classification is required'),
+        body=wa_assess((1, {}))),
+    req('an unknown classification is refused', 'POST', WA + '/assessment', wa_error('classification', 'Invalid classification'),
+        body=wa_assess((1, {'classification': 'secret'}))),
+    req('partly public needs a refusal ground', 'POST', WA + '/assessment', wa_error('weigeringsgronden', 'At least one weigeringsgrond is required'),
+        body=wa_assess((2, {'classification': 'deels_openbaar'}))),
+    req('a refusal ground that is not on the settled list is refused', 'POST', WA + '/assessment',
+        wa_error('weigeringsgronden', 'Unknown weigeringsgrond: 9.9.9'),
+        body=wa_assess((2, {'classification': 'deels_openbaar', 'weigeringsgronden': ['9.9.9']}))),
+    req('a non-admin outsider cannot assess', 'POST', WA + '/assessment', WA_FORBIDDEN, who=USER,
+        body=wa_assess((1, {'classification': 'openbaar'}))),
+    req('an anonymous caller cannot assess', 'POST', WA + '/assessment', WA_ANON, who=None, body=wa_assess((1, {'classification': 'openbaar'}))),
+    req('assess the first document public', 'POST', WA + '/assessment',
+        status(200) + t('stored against the settled list, one outstanding', "const b = pm.response.json();",
+                        "pm.expect(b.saved).to.have.lengthOf(1);", "const s = b.saved[0];",
+                        "pm.expect(s.documentRef).to.eql(pm.collectionVariables.get('flow_wa_doc_1'));",
+                        "pm.expect(s.classification).to.eql('openbaar');", "pm.expect(s.caseRef).to.eql(pm.collectionVariables.get('flow_wa_case'));",
+                        "pm.expect(s.assessedBy).to.eql(pm.variables.replaceIn('{{admin_user}}'));",
+                        "pm.expect(s.groundsListVersion).to.be.a('string').and.not.empty;",
+                        "pm.expect(b.outstanding).to.eql({count: 1, documents: [pm.collectionVariables.get('flow_wa_doc_2')]});",
+                        save('flow_wa_assess_1', 's.id')),
+        body=wa_assess((1, {'classification': 'openbaar'}))),
+    req('assess the second document partly public on 5.1.2.e', 'POST', WA + '/assessment',
+        status(200) + t('stored with its ground, nothing outstanding', "const b = pm.response.json();",
+                        "pm.expect(b.saved[0].weigeringsgronden).to.eql(['5.1.2.e']);", "pm.expect(b.outstanding.count).to.eql(0);",
+                        save('flow_wa_assess_2', 'b.saved[0].id')),
+        body=wa_assess((2, {'classification': 'deels_openbaar', 'weigeringsgronden': ['5.1.2.e']}))),
+    req('extending the term needs a reason', 'POST', WA + '/extend-deadline',
+        status(422) + t('the refusal is woo-extension-reason-missing', "pm.expect(pm.response.json().error).to.eql('woo-extension-reason-missing');"),
+        body={}),
+    req('a non-admin outsider cannot extend the term', 'POST', WA + '/extend-deadline',
+        status(403) + t('no new deadline', "pm.expect(pm.response.json()).to.not.have.property('deadline');"), who=USER,
+        body={'reason': 'Many documents to assess'}),
+    req('an anonymous caller cannot extend the term', 'POST', WA + '/extend-deadline',
+        status(401) + t('no new deadline', "pm.expect(pm.response.json()).to.not.have.property('deadline');"), who=None,
+        body={'reason': 'Many documents to assess'}),
+    req('extend the term by two weeks', 'POST', WA + '/extend-deadline',
+        status(200) + t('from 28 to 42 days, once, with the reason', "const b = pm.response.json();",
+                        "pm.expect(b.caseId).to.eql(pm.collectionVariables.get('flow_wa_case'));",
+                        "pm.expect(b.previousDeadline).to.eql(pm.collectionVariables.get('flow_wa_due'));",
+                        "pm.expect(b.deadline).to.eql(pm.collectionVariables.get('flow_wa_due_ext'));",
+                        "pm.expect(b.extensionReason).to.eql('Many documents to assess');", "pm.expect(b.extensionCount).to.eql(1);",
+                        "pm.expect(b.noticeStatus).to.eql('not-sent');", save('flow_wa_term', 'b.termInstanceId')),
+        body={'reason': 'Many documents to assess'}),
+    req('the term takes no second extension', 'POST', WA + '/extend-deadline',
+        status(409) + t('the refusal is extension-ceiling-reached', "pm.expect(pm.response.json().error).to.eql('extension-ceiling-reached');"),
+        body={'reason': 'Even more documents'}),
+    req('a case without a running term cannot be extended', 'POST', DQ + '/{{flow_wc_case}}/woo/extend-deadline',
+        status(409) + t('the refusal is no-running-statutory-term', "pm.expect(pm.response.json().error).to.eql('no-running-statutory-term');"),
+        body={'reason': 'Many documents to assess'}),
+    req('a letter that is not a document of the case is refused', 'POST', WA + '/decision',
+        status(422) + t('it says so', "pm.expect(pm.response.json().error).to.eql('The letter is not a document of this case.');"),
+        body={'letter': MISSING}),
+    req('a non-admin outsider cannot decide', 'POST', WA + '/decision', WA_FORBIDDEN, who=USER, body={}),
+    req('an anonymous caller cannot decide', 'POST', WA + '/decision', WA_ANON, who=None, body={}),
+    req('assemble the decision', 'POST', WA + '/decision',
+        status(200) + t('the summary per classification and the grounds cited', "const b = pm.response.json();",
+                        "pm.expect(b.caseId).to.eql(pm.collectionVariables.get('flow_wa_case'));",
+                        "pm.expect(b.decisionId).to.be.a('string').and.not.empty;", "pm.expect(b.decisionRef).to.be.a('string').and.not.empty;",
+                        "pm.expect(b.summary).to.eql({openbaar: 1, deels_openbaar: 1, niet_openbaar: 0});",
+                        "pm.expect(b.weigeringsgronden).to.eql(['5.1.2.e']);", "pm.expect(b.assessmentCount).to.eql(2);",
+                        save('flow_wa_decision', 'b.decisionId')),
+        body={}),
+    req('publishing needs OpenCatalogi, which is not installed', 'POST', WA + '/publish',
+        status(503) + t('it says why', "const b = pm.response.json();", "pm.expect(b.reason).to.eql('opencatalogi_not_installed');",
+                        "pm.expect(b.available).to.eql(false);")
+        + t('the route is marked deprecated and names its successor', "pm.expect(pm.response.headers.get('Deprecation')).to.be.a('string').and.not.empty;",
+            "pm.expect(pm.response.headers.get('X-Dossiq-Successor')).to.eql('x-openregister-action.publish');"),
+        body={'decisionId': '{{flow_wa_decision}}'}),
+    req('a non-admin outsider cannot publish', 'POST', WA + '/publish',
+        status(403) + t('only the handler may publish', "pm.expect(pm.response.json().message).to.eql('Claim this case first: only its handler can do this.');",
+                        "pm.expect(pm.response.json()).to.not.have.property('published');"), who=USER,
+        body={'decisionId': '{{flow_wa_decision}}'}),
+    req('an anonymous caller cannot publish', 'POST', WA + '/publish',
+        status(401) + t('nothing is published', "pm.expect(pm.response.json()).to.not.have.property('published');"), who=None,
+        body={'decisionId': '{{flow_wa_decision}}'}),
+    req('a publication that never happened cannot be withdrawn', 'POST', WA + '/withdraw',
+        status(422) + t('the case is not at that step', "pm.expect(pm.response.json().error).to.eql('not-at-this-step');")
+        + t('the route names its successor', "pm.expect(pm.response.headers.get('X-Dossiq-Successor')).to.eql('x-openregister-action.withdraw-publication');"),
+        body={'decisionId': '{{flow_wa_decision}}'}),
+    req('an anonymous caller cannot withdraw', 'POST', WA + '/withdraw', status(401), who=None, body={'decisionId': '{{flow_wa_decision}}'}),
+]
+woo_assessment_cleanup = [
+    req('delete the first assessment of part 40', 'DELETE', OR + '/wooDocumentAssessment/{{flow_wa_assess_1}}', status(204, 200)),
+    req('delete the second assessment of part 40', 'DELETE', OR + '/wooDocumentAssessment/{{flow_wa_assess_2}}', status(204, 200)),
+    req('delete the term of part 40', 'DELETE', OR + '/deadlineInstance/{{flow_wa_term}}', status(204, 200)),
+    req('delete the term definition of part 40', 'DELETE', OR + '/deadlineDefinition/{{flow_wa_def}}', status(204, 200)),
+    req('delete the first document link of part 40', 'DELETE', OR + '/zaakinformatieobject/{{flow_wa_link_1}}', status(204, 200)),
+    req('delete the second document link of part 40', 'DELETE', OR + '/zaakinformatieobject/{{flow_wa_link_2}}', status(204, 200)),
+]
+
 items = [setup,
          {'name': '01 seed: a case type and two cases', 'item': seed},
          {'name': '02 seeded: case goals (add, list, close as met)', 'item': goals},
@@ -3927,16 +4069,17 @@ items = [setup,
          {'name': '37 seeded: beschikkingen (compose, refusals, change, approve, signing without filinq, signed, audit packet, sent, corrected)', 'item': beschikkingen},
          {'name': '38 seeded: advice asked from a case (refusals, internal, external, the old address, received, reminded) and the next status of a case', 'item': advice_requests + next_status},
          {'name': '39 seeded: collecting the documents of a Woo request (search plan, collection, a document set aside, sources, stored queries)', 'item': woo_collection},
-         {'name': '98 cleanup', 'item': cleanup + sub_cleanup + kcc_cleanup + kcc_contacts_cleanup + kcc_belplan_cleanup + kcc_desk_cleanup + mandate_reg_cleanup + term_defs_cleanup + reports_cleanup + notices_cleanup + info_requests_cleanup + consultations_cleanup + beschikkingen_cleanup + advice_requests_cleanup + woo_collection_cleanup}] + teardown
+         {'name': '40 seeded: assessing and deciding a Woo request (assessment refusals, the term extended once, the decision, publishing without OpenCatalogi)', 'item': woo_assessment},
+         {'name': '98 cleanup', 'item': cleanup + sub_cleanup + kcc_cleanup + kcc_contacts_cleanup + kcc_belplan_cleanup + kcc_desk_cleanup + mandate_reg_cleanup + term_defs_cleanup + reports_cleanup + notices_cleanup + info_requests_cleanup + consultations_cleanup + beschikkingen_cleanup + advice_requests_cleanup + woo_collection_cleanup + woo_assessment_cleanup}] + teardown
 if os.environ.get('DQ_WITHOUT_TERMFOLLOW'):
     # dossiq#9241 (term-follow decline fix) not on the base yet: leave part 17 out.
     items = [i for i in items if not i.get('name', '').startswith('22 ')]
     for i in items:
         if i.get('name') == '98 cleanup':
             i['item'] = [r for r in i['item'] if 'flow_tf_' not in json.dumps(r)]
-variables = read['variable'] + [{'key': k, 'value': ''} for k in ('flow_case_type', 'flow_case', 'flow_case_2', 'flow_goal', 'flow_finding_type', 'flow_finding_case', 'flow_session_type', 'flow_session_case', 'flow_finding', 'flow_far', 'flow_near', 'flow_session', 'flow_session_waived', 'flow_template', 'flow_run', 'flow_link_type', 'flow_link_case', 'flow_link_parent', 'flow_adm_type', 'flow_adm_case', 'flow_ref_role', 'flow_ref_type', 'flow_ref_type_2', 'flow_ref_case', 'flow_ref_case_2', 'flow_formula', 'flow_tender', 'flow_supplier', 'flow_bid_1', 'flow_bid_2', 'flow_bid_3', 'flow_evaluation_1', 'flow_evaluation_2', 'flow_work_case', 'flow_incident', 'flow_life_type', 'flow_life_case', 'flow_acts_case', 'flow_hand_case', 'flow_transfer_1', 'flow_transfer_2', 'flow_cust_case', 'flow_takeover_1', 'flow_takeover_2', 'flow_cust_moved_at', 'flow_arch_case', 'flow_term_slug', 'flow_term_type', 'flow_term_def', 'flow_term_case', 'flow_term_auto', 'flow_term', 'flow_term_end', 'flow_term_far', 'flow_term_ext', 'flow_term_sup', 'flow_ms_type', 'flow_ms_1', 'flow_ms_2', 'flow_ms_other', 'flow_ms_case', 'flow_ms_rec', 'flow_tf_source', 'flow_tf_first', 'flow_tf_second', 'flow_tf_term_source', 'flow_tf_term_first', 'flow_tf_term_second', 'flow_tf_source_end', 'flow_tf_first_end', 'flow_tf_second_end', 'flow_tf_source_new', 'flow_tf_first_new', 'flow_tf_task_first', 'flow_tf_task_second', 'flow_handler', 'flow_handler_password', 'flow_handler_token', 'flow_sub_start', 'flow_sub_end', 'flow_sub_type', 'flow_sub_case', 'flow_sub', 'flow_sub_scoped', 'flow_sub_again', 'flow_kcc_run', 'flow_kcc_agent_1', 'flow_kcc_agent_2', 'flow_kcc_agent_3', 'flow_kcc_rule_a', 'flow_kcc_rule_b', 'flow_cm_1', 'flow_cm_2', 'flow_cb', 'flow_spec_1', 'flow_spec_2', 'flow_spec_3', 'flow_belplan', 'flow_kcc_cm', 'flow_kcc_new_case', 'flow_kcc_draft', 'flow_kcc_klacht', 'flow_kcc_klacht_deadline', 'flow_kcc_tr_1', 'flow_kcc_tr_2', 'flow_kcc_tr_3', 'flow_kcc_tr_4', 'flow_mr_decision', 'flow_mr_role_a', 'flow_mr_role_b', 'flow_mr_role_b_gone', 'flow_mr_assign_old', 'flow_mr_assign', 'flow_mr_mandate', 'flow_tdef', 'flow_rep_slug', 'flow_rep_title', 'flow_rep_type', 'flow_rep_case_a', 'flow_rep_case_b', 'flow_rep_case_c', 'flow_rep_case_d', 'flow_rep_kpi0', 'flow_rep_soon1', 'flow_rep_soon3', 'flow_rep_met', 'flow_rep_late', 'flow_rep_run', 'flow_rep_exceeded', 'flow_rep_ext', 'flow_rep_paused', 'flow_rep_notice_1', 'flow_rep_notice_2', 'flow_rep_calc_1', 'flow_rep_calc_2', 'flow_rep_pay_1', 'flow_rep_pay_2', 'flow_fr_slug', 'flow_fr_org', 'flow_fr_type', 'flow_wl_open0', 'flow_wl_minus10', 'flow_wl_minus4', 'flow_wl_plus2', 'flow_wl_slug', 'flow_wl_type', 'flow_wl_open', 'flow_wl_final', 'flow_wl_type_2', 'flow_wl_final_2', 'flow_nd_run', 'flow_nd_type', 'flow_nd_case_x', 'flow_nd_case_y', 'flow_nd_case_r', 'flow_nd_case_n', 'flow_nd_term_x', 'flow_nd_term_y', 'flow_nd_term_r', 'flow_nd_x', 'flow_nd_x2', 'flow_nd_y', 'flow_nd_aa_x', 'flow_nd_aa_y', 'flow_nd_payout', 'flow_ir_slug', 'flow_ir_type', 'flow_ir_def', 'flow_ir_case', 'flow_ir_plain', 'flow_ir_term', 'flow_ir_end', 'flow_ir_request', 'flow_dz_child_type', 'flow_dz_other_type', 'flow_dz_parent_type', 'flow_dz_parent', 'flow_dz_child', 'flow_cn_run', 'flow_cn_soon', 'flow_cn_past', 'flow_cn_today', 'flow_cn_case', 'flow_cn_body', 'flow_cn_1', 'flow_cn_2', 'flow_cn_3', 'flow_cn_share', 'flow_bs_today', 'flow_bs_objection_end', 'flow_bs_type', 'flow_bs_case', 'flow_bs_1', 'flow_bs_ref', 'flow_bs_m', 'flow_bs_2', 'flow_bs_ref_2', 'flow_av_case', 'flow_av_1', 'flow_av_2', 'flow_av_3', 'flow_ns_type', 'flow_ns_1', 'flow_ns_2', 'flow_ns_3', 'flow_ns_case_1', 'flow_ns_case_2', 'flow_ns_case_3', 'flow_wc_case', 'flow_wc_doc_1', 'flow_wc_doc_2', 'flow_wc_link_1', 'flow_wc_link_2', 'flow_wc_plan', 'flow_wc_exclusion', 'flow_wc_query', 'flow_wc_query_ms')]
+variables = read['variable'] + [{'key': k, 'value': ''} for k in ('flow_case_type', 'flow_case', 'flow_case_2', 'flow_goal', 'flow_finding_type', 'flow_finding_case', 'flow_session_type', 'flow_session_case', 'flow_finding', 'flow_far', 'flow_near', 'flow_session', 'flow_session_waived', 'flow_template', 'flow_run', 'flow_link_type', 'flow_link_case', 'flow_link_parent', 'flow_adm_type', 'flow_adm_case', 'flow_ref_role', 'flow_ref_type', 'flow_ref_type_2', 'flow_ref_case', 'flow_ref_case_2', 'flow_formula', 'flow_tender', 'flow_supplier', 'flow_bid_1', 'flow_bid_2', 'flow_bid_3', 'flow_evaluation_1', 'flow_evaluation_2', 'flow_work_case', 'flow_incident', 'flow_life_type', 'flow_life_case', 'flow_acts_case', 'flow_hand_case', 'flow_transfer_1', 'flow_transfer_2', 'flow_cust_case', 'flow_takeover_1', 'flow_takeover_2', 'flow_cust_moved_at', 'flow_arch_case', 'flow_term_slug', 'flow_term_type', 'flow_term_def', 'flow_term_case', 'flow_term_auto', 'flow_term', 'flow_term_end', 'flow_term_far', 'flow_term_ext', 'flow_term_sup', 'flow_ms_type', 'flow_ms_1', 'flow_ms_2', 'flow_ms_other', 'flow_ms_case', 'flow_ms_rec', 'flow_tf_source', 'flow_tf_first', 'flow_tf_second', 'flow_tf_term_source', 'flow_tf_term_first', 'flow_tf_term_second', 'flow_tf_source_end', 'flow_tf_first_end', 'flow_tf_second_end', 'flow_tf_source_new', 'flow_tf_first_new', 'flow_tf_task_first', 'flow_tf_task_second', 'flow_handler', 'flow_handler_password', 'flow_handler_token', 'flow_sub_start', 'flow_sub_end', 'flow_sub_type', 'flow_sub_case', 'flow_sub', 'flow_sub_scoped', 'flow_sub_again', 'flow_kcc_run', 'flow_kcc_agent_1', 'flow_kcc_agent_2', 'flow_kcc_agent_3', 'flow_kcc_rule_a', 'flow_kcc_rule_b', 'flow_cm_1', 'flow_cm_2', 'flow_cb', 'flow_spec_1', 'flow_spec_2', 'flow_spec_3', 'flow_belplan', 'flow_kcc_cm', 'flow_kcc_new_case', 'flow_kcc_draft', 'flow_kcc_klacht', 'flow_kcc_klacht_deadline', 'flow_kcc_tr_1', 'flow_kcc_tr_2', 'flow_kcc_tr_3', 'flow_kcc_tr_4', 'flow_mr_decision', 'flow_mr_role_a', 'flow_mr_role_b', 'flow_mr_role_b_gone', 'flow_mr_assign_old', 'flow_mr_assign', 'flow_mr_mandate', 'flow_tdef', 'flow_rep_slug', 'flow_rep_title', 'flow_rep_type', 'flow_rep_case_a', 'flow_rep_case_b', 'flow_rep_case_c', 'flow_rep_case_d', 'flow_rep_kpi0', 'flow_rep_soon1', 'flow_rep_soon3', 'flow_rep_met', 'flow_rep_late', 'flow_rep_run', 'flow_rep_exceeded', 'flow_rep_ext', 'flow_rep_paused', 'flow_rep_notice_1', 'flow_rep_notice_2', 'flow_rep_calc_1', 'flow_rep_calc_2', 'flow_rep_pay_1', 'flow_rep_pay_2', 'flow_fr_slug', 'flow_fr_org', 'flow_fr_type', 'flow_wl_open0', 'flow_wl_minus10', 'flow_wl_minus4', 'flow_wl_plus2', 'flow_wl_slug', 'flow_wl_type', 'flow_wl_open', 'flow_wl_final', 'flow_wl_type_2', 'flow_wl_final_2', 'flow_nd_run', 'flow_nd_type', 'flow_nd_case_x', 'flow_nd_case_y', 'flow_nd_case_r', 'flow_nd_case_n', 'flow_nd_term_x', 'flow_nd_term_y', 'flow_nd_term_r', 'flow_nd_x', 'flow_nd_x2', 'flow_nd_y', 'flow_nd_aa_x', 'flow_nd_aa_y', 'flow_nd_payout', 'flow_ir_slug', 'flow_ir_type', 'flow_ir_def', 'flow_ir_case', 'flow_ir_plain', 'flow_ir_term', 'flow_ir_end', 'flow_ir_request', 'flow_dz_child_type', 'flow_dz_other_type', 'flow_dz_parent_type', 'flow_dz_parent', 'flow_dz_child', 'flow_cn_run', 'flow_cn_soon', 'flow_cn_past', 'flow_cn_today', 'flow_cn_case', 'flow_cn_body', 'flow_cn_1', 'flow_cn_2', 'flow_cn_3', 'flow_cn_share', 'flow_bs_today', 'flow_bs_objection_end', 'flow_bs_type', 'flow_bs_case', 'flow_bs_1', 'flow_bs_ref', 'flow_bs_m', 'flow_bs_2', 'flow_bs_ref_2', 'flow_av_case', 'flow_av_1', 'flow_av_2', 'flow_av_3', 'flow_ns_type', 'flow_ns_1', 'flow_ns_2', 'flow_ns_3', 'flow_ns_case_1', 'flow_ns_case_2', 'flow_ns_case_3', 'flow_wc_case', 'flow_wc_doc_1', 'flow_wc_doc_2', 'flow_wc_link_1', 'flow_wc_link_2', 'flow_wc_plan', 'flow_wc_exclusion', 'flow_wc_query', 'flow_wc_query_ms', 'flow_wa_doc_1', 'flow_wa_doc_2', 'flow_wa_slug', 'flow_wa_due', 'flow_wa_due_ext', 'flow_wa_type', 'flow_wa_def', 'flow_wa_case', 'flow_wa_link_1', 'flow_wa_link_2', 'flow_wa_assess_1', 'flow_wa_assess_2', 'flow_wa_term', 'flow_wa_decision')]
 col = {'info': {'name': 'dossiq-api-flows',
-                'description': "Seeded success paths on dossiq's own case routes: seeds a case type and two cases through the OpenRegister objects API, then adds/lists/closes a goal, checks the access purpose, relates/unrelates the cases (both sides), records/approves a finding with the letter refusals, plans/attends/minutes/waives a hearing, submits conforming and failing checklist runs, links and unlinks a declared relation role, judges admissibility and checks the refusal guards, refuses a case to a declared role's team and to a destination no role answers, scores admissible bids with the case's price-quality formula and reads the ranked evaluation matrix, raises and clears the attention flag, claims and releases a case, records/assigns/settles an incident, suspends/resumes/extends a case up to its limit, holds and releases a case, records incompleteness, drafts and promotes a case, hands a case to a team (refused, then accepted), merges a duplicate case into another, reads a case's chain of custody and its holder on a day, asks for a takeover that is refused and then accepted (the chain moves, the seat follows) and reads the unit's holdings, archives a finished case, restores it and archives it again, opens a case's statutory term (by itself and by hand), pauses, resumes, extends it to its ceiling and past it as a supervisor, completes it and reads its history, marks a milestone, reads the progress and the board and reverses it, offers a moved term to the cases that wait on it (one declines, one accepts), works the KCC desk (voorblad, redacted contact history, audited citizen lookups, a new case, a status answer, a complaint, warm transfers accepted and rejected), keeps the mandate registries (a decision listed, roles created/raised/deleted, assignments that end, a mandate moved between roles, the delete guard on a referenced role), reads the deadline reports over six seeded terms of a fresh case type (the quarter per type, the dashboard as deltas, the terms that end first, the notices of default with their penalty, the penalty payments and the annual statement), reads the first-response report per case type and per organisation over seeded outcomes, registers notices of default (refusals, premature, a second notice), lodges and reconsiders an objection on the accruing amount and prepares its payout, settles another amount by the decision, asks an applicant for two documents (the term suspended, a partial and then a full answer, the term resumed, read through the case's terms, its citizen view and its requests), makes, lists, counts and unlinks a sub-case under a parent whose type allows it (refusing a type it does not allow and a grandchild), composes a beschikking, changes, approves and (standing in for filinq) signs it, reads its audit packet, sends it as digital post and corrects it with a wijzigingsbeschikking, asks advice from a case (internal, external, through the old VTH address), receives and reminds it, reads the next status of cases at the first, second and last status, records the search plan of a Woo request, sets a collected document aside, searches and stores queries, asks an advisory body for advice three times (one received, given more time, linked externally, answered with terms and closed; one late; one withdrawn and deleted) and reads what is due soon, overdue, the bottleneck report, the board and the inbox and the age of the open workload per status (a per-run open and final status, cases 10, 4 and 0 days old and one the schema starts today, a closed case left out), with error paths and non-admin/anonymous refusals on the real objects, removes the goal, finding, hearings, checklist template, organisation role, scoring formula, supplier, bids, evaluations, incident, handovers, takeovers, term instances, term definition, milestones, and the report terms, notices, penalties and payouts, and the information request with its term; the cases stay because the case schema is archival (delete refused, asserted), and each run seeds fresh ones. Generated by cov/tools/newman-flows/gen_dq.py on the sig-pipeline/state branch.",
+                'description': "Seeded success paths on dossiq's own case routes: seeds a case type and two cases through the OpenRegister objects API, then adds/lists/closes a goal, checks the access purpose, relates/unrelates the cases (both sides), records/approves a finding with the letter refusals, plans/attends/minutes/waives a hearing, submits conforming and failing checklist runs, links and unlinks a declared relation role, judges admissibility and checks the refusal guards, refuses a case to a declared role's team and to a destination no role answers, scores admissible bids with the case's price-quality formula and reads the ranked evaluation matrix, raises and clears the attention flag, claims and releases a case, records/assigns/settles an incident, suspends/resumes/extends a case up to its limit, holds and releases a case, records incompleteness, drafts and promotes a case, hands a case to a team (refused, then accepted), merges a duplicate case into another, reads a case's chain of custody and its holder on a day, asks for a takeover that is refused and then accepted (the chain moves, the seat follows) and reads the unit's holdings, archives a finished case, restores it and archives it again, opens a case's statutory term (by itself and by hand), pauses, resumes, extends it to its ceiling and past it as a supervisor, completes it and reads its history, marks a milestone, reads the progress and the board and reverses it, offers a moved term to the cases that wait on it (one declines, one accepts), works the KCC desk (voorblad, redacted contact history, audited citizen lookups, a new case, a status answer, a complaint, warm transfers accepted and rejected), keeps the mandate registries (a decision listed, roles created/raised/deleted, assignments that end, a mandate moved between roles, the delete guard on a referenced role), reads the deadline reports over six seeded terms of a fresh case type (the quarter per type, the dashboard as deltas, the terms that end first, the notices of default with their penalty, the penalty payments and the annual statement), reads the first-response report per case type and per organisation over seeded outcomes, registers notices of default (refusals, premature, a second notice), lodges and reconsiders an objection on the accruing amount and prepares its payout, settles another amount by the decision, asks an applicant for two documents (the term suspended, a partial and then a full answer, the term resumed, read through the case's terms, its citizen view and its requests), makes, lists, counts and unlinks a sub-case under a parent whose type allows it (refusing a type it does not allow and a grandchild), composes a beschikking, changes, approves and (standing in for filinq) signs it, reads its audit packet, sends it as digital post and corrects it with a wijzigingsbeschikking, asks advice from a case (internal, external, through the old VTH address), receives and reminds it, reads the next status of cases at the first, second and last status, records the search plan of a Woo request, sets a collected document aside, searches and stores queries, assesses the documents of a Woo request, extends its term once and assembles its decision, asks an advisory body for advice three times (one received, given more time, linked externally, answered with terms and closed; one late; one withdrawn and deleted) and reads what is due soon, overdue, the bottleneck report, the board and the inbox and the age of the open workload per status (a per-run open and final status, cases 10, 4 and 0 days old and one the schema starts today, a closed case left out), with error paths and non-admin/anonymous refusals on the real objects, removes the goal, finding, hearings, checklist template, organisation role, scoring formula, supplier, bids, evaluations, incident, handovers, takeovers, term instances, term definition, milestones, and the report terms, notices, penalties and payouts, and the information request with its term; the cases stay because the case schema is archival (delete refused, asserted), and each run seeds fresh ones. Generated by cov/tools/newman-flows/gen_dq.py on the sig-pipeline/state branch.",
                 'schema': 'https://schema.getpostman.com/json/collection/v2.1.0/collection.json'},
        'item': items, 'variable': variables}
 out = f'{repo}/tests/postman/dossiq-api-flows.postman_collection.json'
