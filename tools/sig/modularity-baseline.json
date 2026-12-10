@@ -38,6 +38,7 @@
   "lib/BackgroundJob/ActorForwardedJob.php",
   "lib/BackgroundJob/BlobGroup.php",
   "lib/BackgroundJob/BlobMigrationRun.php",
+  "lib/BackgroundJob/CalendarLinkBackfillRun.php",
   "lib/BackgroundJob/ConfiguredJobRuntime.php",
   "lib/BackgroundJob/JobRuntime.php",
   "lib/BackgroundJob/ProcessesJobHandlesInterface.php",
@@ -45,6 +46,7 @@
   "lib/BackgroundJob/RecordedQueuedJob.php",
   "lib/BackgroundJob/RecordsItsRuns.php",
   "lib/BackgroundJob/Support/ActorForwardingServices.php",
+  "lib/BackgroundJob/Support/BackfillCalendarLinksPlatform.php",
   "lib/BulkAction/BulkActionInterface.php",
   "lib/BulkAction/BulkActionOutcomeInterface.php",
   "lib/BulkAction/BulkActionRegistrar.php",
@@ -463,8 +465,6 @@
   "lib/Files/Db/TextDisclosureMapper.php",
   "lib/Files/FilesRegistrar.php",
   "lib/Files/Service/File/MaskForm.php",
-  "lib/Files/Service/File/Pdf/Fallback/NcOfficeConverterInterface.php",
-  "lib/Files/Service/File/RegisterFolderProvisionerInterface.php",
   "lib/Files/Service/RiskLevelServiceInterface.php",
   "lib/Files/Service/TextExtraction/ExtractionCeiling.php",
   "lib/Files/Service/TextExtraction/PatternSet/JurisdictionPatternSets.php",
@@ -694,7 +694,9 @@
   "lib/Kernel/Contracts/Files/CallerFileRightsInterface.php",
   "lib/Kernel/Contracts/Files/EntityMentionDecisionsInterface.php",
   "lib/Kernel/Contracts/Files/ManagedFilesInterface.php",
+  "lib/Kernel/Contracts/Files/OfficeDocumentConversionInterface.php",
   "lib/Kernel/Contracts/Files/RedactionSettingsInterface.php",
+  "lib/Kernel/Contracts/Files/RegisterFolderProvisioningInterface.php",
   "lib/Kernel/Contracts/FlowNamingDocumentsInterface.php",
   "lib/Kernel/Contracts/FlowTimerControlInterface.php",
   "lib/Kernel/Contracts/FlowTimerInterface.php",
@@ -1498,11 +1500,11 @@
   "lib/Support/UnknownFilterKeys.php"
  ],
  "exposed_loc": {
-  "Compliance": 4990,
-  "Configuration": 897,
+  "Compliance": 5002,
+  "Configuration": 896,
   "Core": 29191,
-  "Files": 1306,
-  "Integrations": 6521,
+  "Files": 1308,
+  "Integrations": 6528,
   "Kernel": 10757,
   "Notifications": 1839,
   "Platform": 0,
@@ -2097,6 +2099,6 @@
   "lib/Support/UnknownFilterKeys.php"
  ],
  "kernel_loc": 12617,
- "total_loc": 549042,
- "violation_degree": 0.0091
+ "total_loc": 549041,
+ "violation_degree": 0.0096
 }
