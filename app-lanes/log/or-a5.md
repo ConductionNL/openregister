@@ -1,0 +1,1 @@
+- 2026-12-10T09:16:45Z START Ruben's 8 Dec decision #4707 (oversized deferred entries: payload stored aside and delivered), lease or-issues-decisions-4707, branch app-lane/or-a5/or-decision-4707-oversized-deferred [skip ci]
