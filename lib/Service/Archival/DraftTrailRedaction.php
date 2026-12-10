@@ -7,7 +7,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
  * @category Service
- * @package  OCA\OpenRegister\Service\Object
+ * @package  OCA\OpenRegister\Service\Archival
  *
  * @author    Conduction Development Team <dev@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -18,14 +18,10 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Service\Object;
+namespace OCA\OpenRegister\Service\Archival;
 
 use OCA\OpenRegister\Db\AuditTrail\AuditDiffStoreInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Service\Archival\AnonymisationAuthority;
-use OCA\OpenRegister\Service\Archival\AnonymisationPlan;
-use OCA\OpenRegister\Service\Archival\AnonymisedPayload;
-use OCA\OpenRegister\Service\Archival\AuditTrailAnonymisationTarget;
 use OCA\OpenRegister\Service\Audit\AuditResealInterface;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
@@ -77,12 +73,13 @@ class DraftTrailRedaction {
 	 * Redact the removed draft's values from its audit entries.
 	 *
 	 * @param ObjectEntity $draft The draft, read before it was removed.
+	 * @param string|null  $job   The job removing it, or null when a user (or nobody) does.
 	 *
 	 * @return bool True when the trail holds none of its values any more (also when it held none).
 	 *
 	 * @spec openspec/specs/gdpr-data-subject-rights/spec.md#requirement-a-removed-draft-leaves-no-values-in-the-audit-trail
 	 */
-	public function redact(ObjectEntity $draft): bool {
+	public function redact(ObjectEntity $draft, ?string $job = null): bool {
 		$uuid = (string)($draft->getUuid() ?? '');
 		if ($uuid === '') {
 			return true;
@@ -109,7 +106,7 @@ class DraftTrailRedaction {
 			$target = new AuditTrailAnonymisationTarget(
 				store: $this->store,
 				chain: $this->chain,
-				authority: $this->authority(),
+				authority: $this->authority(job: $job),
 				objectId: $draftId
 			);
 			$target->prepare(plan: $plan);
@@ -154,12 +151,13 @@ class DraftTrailRedaction {
 	/**
 	 * Who runs the act: the removing job, else the signed-in user, else the system.
 	 *
+	 * @param string|null $job The removing job.
+	 *
 	 * @return AnonymisationAuthority
 	 */
-	private function authority(): AnonymisationAuthority {
-		$job = DraftRemovalRecord::actingJob();
+	private function authority(?string $job): AnonymisationAuthority {
 		if ($job !== null) {
-			return new AnonymisationAuthority(actorId: DraftRemovalRecord::JOB_ACTOR_PREFIX . $job, actorName: $job, decision: self::PROFILE);
+			return new AnonymisationAuthority(actorId: 'job:' . $job, actorName: $job, decision: self::PROFILE);
 		}
 
 		$user = $this->userSession?->getUser();

@@ -26,6 +26,7 @@ use OCA\OpenRegister\Listener\ObjectCleanupListener;
 use OCA\OpenRegister\Listener\ReadStatePruneListener;
 use OCA\OpenRegister\Listener\TranslationProjectionListener;
 use OCA\OpenRegister\Listener\WatcherPruneListener;
+use OCA\OpenRegister\Listener\DraftTrailRedactionListener;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
@@ -72,6 +73,7 @@ class ObjectEventRuleTest extends TestCase {
 			WatcherPruneListener::class,
 			ReadStatePruneListener::class,
 			NotificationDedupePruneListener::class,
+			DraftTrailRedactionListener::class,
 		],
 	];
 
