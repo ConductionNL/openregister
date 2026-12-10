@@ -132,11 +132,8 @@ test.describe('the Flow tab of an object', () => {
 		await api.dispose()
 	})
 
-	/*
-	 * Not yet coverage of integration-flow::tab-lists-the-linked-flow-automations-only:
-	 * that THEN names the operation type, and CnFlowTab does not render the
-	 * payload's `operationClass` yet (nextcloud-vue fix queued). Add the type
-	 * assertion and the @e2e tag once the app takes that release.
+	/**
+	 * @e2e integration-flow::tab-lists-the-linked-flow-automations-only
 	 */
 	test('an administrator sees one list of the linked automation with its name, entity, trigger and state', async ({ page }) => {
 		const panel = await openFlowTab(page)
@@ -145,6 +142,7 @@ test.describe('the Flow tab of an object', () => {
 		await expect(rows).toHaveCount(1)
 		const row = rows.first()
 		await expect(row).toContainText(RULE)
+		await expect(row).toContainText('Type: BlockVersioningOperation')
 		await expect(row).toContainText('Entity: File')
 		await expect(row).toContainText('1 condition')
 		await expect(row.locator('.cn-flow-tab__chip')).toHaveText(['postCreate'])
