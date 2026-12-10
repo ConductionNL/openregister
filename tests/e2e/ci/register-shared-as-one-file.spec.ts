@@ -199,7 +199,7 @@ test.describe('data-import-export: a register moves as one file', () => {
 		// Import the file.
 		await open(page, 'configurations')
 		await page.getByRole('button', { name: 'Import configuration' }).click()
-		const importDialog = page.getByRole('dialog').filter({ has: page.getByRole('tab', { name: 'Import from file' }) })
+		const importDialog = page.getByRole('dialog', { name: 'Import configuration' })
 		await expect(importDialog).toBeVisible()
 		await importDialog.getByRole('tab', { name: 'Import from file' }).click()
 		await importDialog.locator('input[type=file]').first().setInputFiles(exported)
