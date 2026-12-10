@@ -20,7 +20,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Gdpr\Subject;
 
-use OCA\OpenRegister\Db\MagicMapper\MagicObjectSearchInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
@@ -71,13 +70,13 @@ class SubjectDraftTextIndex {
 	 *
 	 * @param SchemaMapperInterface      $schemas   Every schema, to read the drafts of.
 	 * @param RegisterMapperInterface    $registers The registers each schema lives in.
-	 * @param MagicObjectSearchInterface $objects   The object search, RBAC and tenant scoped.
+	 * @param SubjectDeclaredFieldIndex  $objects   The object search, RBAC and tenant scoped, through the declared-field pass.
 	 * @param LoggerInterface            $logger    Logger.
 	 */
 	public function __construct(
 		private readonly SchemaMapperInterface $schemas,
 		private readonly RegisterMapperInterface $registers,
-		private readonly MagicObjectSearchInterface $objects,
+		private readonly SubjectDeclaredFieldIndex $objects,
 		private readonly LoggerInterface $logger,
 	) {
 
@@ -179,8 +178,8 @@ class SubjectDraftTextIndex {
 		try {
 			$found = $this->objects->searchObjects(
 				query: ['@self' => $table, '_limit' => self::DRAFT_LIMIT, '_drafts' => self::DRAFTS_ONLY],
-				_rbac: $scope[0],
-				_multitenancy: $scope[1]
+				rbac: $scope[0],
+				multitenancy: $scope[1]
 			);
 		} catch (\Throwable $e) {
 			// No subject in the context: the app log is no place for personal data.

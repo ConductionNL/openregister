@@ -23,12 +23,12 @@ namespace OCA\OpenRegister\Tests\Unit\Listener;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\DraftDeletedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
-use OCA\OpenRegister\Listener\DraftTrailRedactionListener;
+use OCA\OpenRegister\Service\Archival\DraftTrailRedactionListener;
 use OCA\OpenRegister\Service\Archival\DraftTrailRedaction;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\OpenRegister\Listener\DraftTrailRedactionListener
+ * @covers \OCA\OpenRegister\Service\Archival\DraftTrailRedactionListener
  * @uses   \OCA\OpenRegister\Event\ObjectDeletedEvent
  * @uses   \OCA\OpenRegister\Event\AbstractObjectEntityEvent
  * @uses \OCA\OpenRegister\Db\ObjectEntity

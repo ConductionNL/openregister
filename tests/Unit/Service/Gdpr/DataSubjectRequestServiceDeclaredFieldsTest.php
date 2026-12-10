@@ -180,6 +180,13 @@ class DataSubjectRequestServiceDeclaredFieldsTest extends TestCase {
 		$archivalSchemas = $this->createMock(SchemaMapper::class);
 		$archivalSchemas->method('find')->willReturn($enrolment);
 
+		$declaredFields = new SubjectDeclaredFieldIndex(
+			schemas: $schemas,
+			registers: $registers,
+			objects: $this->search,
+			reader: new ProcessingAnnotationReader(),
+			logger: $logger
+		);
 		$this->service = new DataSubjectRequestService(
 			records: new SubjectRecords(
 				index: new SubjectEntityIndex(db: $this->db, logger: $logger),
@@ -190,14 +197,8 @@ class DataSubjectRequestServiceDeclaredFieldsTest extends TestCase {
 					userSession: $session,
 					logger: $logger
 				),
-				declaredFields: new SubjectDeclaredFieldIndex(
-					schemas: $schemas,
-					registers: $registers,
-					objects: $this->search,
-					reader: new ProcessingAnnotationReader(),
-					logger: $logger
-				),
-				draftText: $this->withDrafts === true ? new SubjectDraftTextIndex(schemas: $schemas, registers: $registers, objects: $this->search, logger: $logger) : null
+				declaredFields: $declaredFields,
+				draftText: $this->withDrafts === true ? new SubjectDraftTextIndex(schemas: $schemas, registers: $registers, objects: $declaredFields, logger: $logger) : null
 			),
 			retentionGate: new SubjectRetentionGate(
 				retentionService: $this->retentionService,

@@ -7,7 +7,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
  * @category Listener
- * @package  OCA\OpenRegister\Listener
+ * @package  OCA\OpenRegister\Service\Archival
  *
  * @author    Conduction Development Team <dev@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -18,10 +18,9 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Listener;
+namespace OCA\OpenRegister\Service\Archival;
 
 use OCA\OpenRegister\Event\ObjectDeletedEvent;
-use OCA\OpenRegister\Service\Archival\DraftTrailRedaction;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 

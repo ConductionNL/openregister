@@ -22,11 +22,11 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Gdpr\Subject;
 
-use OCA\OpenRegister\Db\MagicMapper\MagicObjectSearchInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Service\Gdpr\Subject\SubjectDeclaredFieldIndex;
 use OCA\OpenRegister\Service\Gdpr\Subject\SubjectDraftTextIndex;
 use OCA\OpenRegister\Service\Gdpr\SubjectQuery;
 use PHPUnit\Framework\TestCase;
@@ -66,10 +66,10 @@ class SubjectDraftTextIndexTest extends TestCase {
 		$schemas->method('findAll')->willReturn([$seven, $eight]);
 		$registers = $this->createMock(RegisterMapperInterface::class);
 		$registers->method('getAllRegisterIdsWithSchema')->willReturnMap([[7, [1, 2]], [8, [3]]]);
-		$objects = $this->createMock(MagicObjectSearchInterface::class);
+		$objects = $this->createMock(SubjectDeclaredFieldIndex::class);
 		$objects->method('searchObjects')->willReturnCallback(
-			function (array $query = [], ?string $_activeOrgUuid = null, bool $_rbac = true, bool $_multitenancy = true) use ($answers) {
-				$this->searches[] = [$query, $_rbac, $_multitenancy];
+			function (array $query, bool $rbac, bool $multitenancy) use ($answers) {
+				$this->searches[] = [$query, $rbac, $multitenancy];
 				$answer = ($answers[$query['@self']['register'] . '/' . $query['@self']['schema']] ?? []);
 				if ($answer instanceof RuntimeException) {
 					throw $answer;

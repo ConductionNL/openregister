@@ -21,7 +21,7 @@ use OCA\OpenRegister\Listener\DetectionPatternValidationListener;
 use OCA\OpenRegister\Listener\RedactionPolicyCacheListener;
 use OCA\OpenRegister\Listener\RegisterFlowWriteThroughListener;
 use OCA\OpenRegister\Listener\ListenerRegistrar;
-use OCA\OpenRegister\Listener\DraftTrailRedactionListener;
+use OCA\OpenRegister\Service\Archival\DraftTrailRedactionListener;
 use OCA\OpenRegister\Service\ContractBindings;
 use OCA\OpenRegister\Service\PlatformServiceRegistrar;
 use OCP\EventDispatcher\IEventListener;

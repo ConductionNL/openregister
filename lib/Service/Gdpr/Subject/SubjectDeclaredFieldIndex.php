@@ -81,6 +81,26 @@ class SubjectDeclaredFieldIndex {
 	}//end __construct()
 
 	/**
+	 * Run one object search, RBAC and tenant scoped as asked.
+	 *
+	 * The other subject passes search through here, so the object search stays
+	 * one reference from this area (ADR-013 Rule 1).
+	 *
+	 * @param array<string, mixed> $query        The search query.
+	 * @param bool                 $rbac         Apply RBAC.
+	 * @param bool                 $multitenancy Apply tenant scoping.
+	 *
+	 * @return mixed What the object search answers.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag)
+	 *
+	 * @spec openspec/specs/gdpr-data-subject-rights/spec.md
+	 */
+	public function searchObjects(array $query, bool $rbac, bool $multitenancy): mixed {
+		return $this->objects->searchObjects(query: $query, _rbac: $rbac, _multitenancy: $multitenancy);
+	}//end searchObjects()
+
+	/**
 	 * The objects whose declared subject id field holds the subject, grouped by object.
 	 *
 	 * With a type, only the fields declared under that type are searched. A
