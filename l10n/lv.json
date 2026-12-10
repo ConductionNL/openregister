@@ -1,5 +1,15 @@
 {
     "translations": {
+        "You do not have the \"%s\" right.": "Tev nav tiesību “%s”.",
+        "Identifier \"%s\" matches more than one object in this register and schema": "Identifikators “%s” atbilst vairāk nekā vienam objektam šajā reģistrā un shēmā",
+        "Manifest not found for app \"%s\".": "Lietotnes “%s” manifests nav atrasts.",
+        "\"%s\" resolves to no account you may ask.": "“%s” neatbilst nevienam kontam, kam drīksti jautāt.",
+        "The schema has no property \"%s\"": "Shēmai nav rekvizīta “%s”",
+        "source \"%s\" is not valid for this channel": "Avots “%s” nav derīgs šim kanālam",
+        "\"%s\" follows no bundle": "“%s” neseko nevienai pakotnei",
+        "No register named \"%s\".": "Nav reģistra ar nosaukumu “%s”.",
+        "Action \"%s\" is not offered on a selection.": "Darbība “%s” atlasei netiek piedāvāta.",
+        "Register \"%s\" not found.": "Reģistrs “%s” nav atrasts.",
         "Only a previewed job can be committed. This one is %s.": "Apstiprināt var tikai priekšskatītu darbu. Šī statuss ir %s.",
         "Only a finished run can be retried; this one is %s.": "Atkārtot var tikai pabeigtu izpildi; šīs statuss ir %s.",
         "No API version \"%s\" is declared on this instance.": "API versija “%s” šajā instancē nav deklarēta.",

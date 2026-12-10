@@ -1,5 +1,15 @@
 {
     "translations": {
+        "You do not have the \"%s\" right.": "Sul pole õigust „%s“.",
+        "Identifier \"%s\" matches more than one object in this register and schema": "Identifikaator „%s“ vastab selles registris ja skeemis rohkem kui ühele objektile",
+        "Manifest not found for app \"%s\".": "Rakenduse „%s“ manifesti ei leitud.",
+        "\"%s\" resolves to no account you may ask.": "„%s“ ei vasta ühelegi kontole, mida tohid küsida.",
+        "The schema has no property \"%s\"": "Skeemil pole omadust „%s“",
+        "source \"%s\" is not valid for this channel": "Allikas „%s“ ei sobi selle kanali jaoks",
+        "\"%s\" follows no bundle": "„%s“ ei järgi ühtegi paketti",
+        "No register named \"%s\".": "Registrit nimega „%s“ pole.",
+        "Action \"%s\" is not offered on a selection.": "Toimingut „%s“ valiku jaoks ei pakuta.",
+        "Register \"%s\" not found.": "Registrit „%s“ ei leitud.",
         "Only a previewed job can be committed. This one is %s.": "Kinnitada saab ainult eelvaadatud tööd. See on olekus %s.",
         "Only a finished run can be retried; this one is %s.": "Uuesti proovida saab ainult lõpetatud käivitust; see on olekus %s.",
         "No API version \"%s\" is declared on this instance.": "API versioon „%s“ pole selles eksemplaris deklareeritud.",

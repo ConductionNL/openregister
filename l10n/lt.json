@@ -1,5 +1,15 @@
 {
     "translations": {
+        "You do not have the \"%s\" right.": "Neturite teisės „%s“.",
+        "Identifier \"%s\" matches more than one object in this register and schema": "Identifikatorius „%s“ atitinka daugiau nei vieną objektą šiame registre ir schemoje",
+        "Manifest not found for app \"%s\".": "Programėlės „%s“ manifestas nerastas.",
+        "\"%s\" resolves to no account you may ask.": "„%s“ neatitinka jokios paskyros, kurios galite klausti.",
+        "The schema has no property \"%s\"": "Schema neturi savybės „%s“",
+        "source \"%s\" is not valid for this channel": "Šaltinis „%s“ netinka šiam kanalui",
+        "\"%s\" follows no bundle": "„%s“ neseka jokio paketo",
+        "No register named \"%s\".": "Registro pavadinimu „%s“ nėra.",
+        "Action \"%s\" is not offered on a selection.": "Veiksmas „%s“ pažymėtiems įrašams nesiūlomas.",
+        "Register \"%s\" not found.": "Registras „%s“ nerastas.",
         "Only a previewed job can be committed. This one is %s.": "Patvirtinti galima tik peržiūrėtą užduotį. Šios būsena: %s.",
         "Only a finished run can be retried; this one is %s.": "Pakartoti galima tik baigtą vykdymą; šio būsena: %s.",
         "No API version \"%s\" is declared on this instance.": "API versija „%s“ šiame egzemplioriuje nedeklaruota.",

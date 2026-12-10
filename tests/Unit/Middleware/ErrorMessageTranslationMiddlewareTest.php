@@ -51,6 +51,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 					'No schema %s' => 'Geen schema %s',
 					'No schema declares this notification' => 'Geen enkel schema declareert deze melding',
 					'Object "%s" is not a party' => 'Object "%s" is geen partij',
+					'"%s" follows no bundle' => '"%s" volgt geen bundel',
 				];
 
 				return vsprintf(($nl[$text] ?? $text), $parameters);
@@ -145,6 +146,20 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		$out    = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => $longer], 400));
 		$this->assertSame($longer, $out->getData()['error']);
 	}//end testTheAreaFifteenTemplatesCarryTheirValue()
+
+	/**
+	 * A template that opens with its value (#1904 area 17) still reads Dutch, and a
+	 * message that merely ends like it is left alone.
+	 *
+	 * @return void
+	 */
+	public function testATemplateThatOpensWithItsValueIsTranslated(): void {
+		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => '"openregister/core" follows no bundle'], 404));
+		$this->assertSame('"openregister/core" volgt geen bundel', $out->getData()['error']);
+
+		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => 'It follows no bundle'], 404));
+		$this->assertSame('It follows no bundle', $out->getData()['error']);
+	}//end testATemplateThatOpensWithItsValueIsTranslated()
 
 	/**
 	 * The fixed sentence that shares the start of the 'No schema %s' template is a key in

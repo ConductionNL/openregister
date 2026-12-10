@@ -1,5 +1,15 @@
 {
     "translations": {
+        "You do not have the \"%s\" right.": "У вас няма права «%s».",
+        "Identifier \"%s\" matches more than one object in this register and schema": "Ідэнтыфікатар «%s» адпавядае больш чым аднаму аб’екту ў гэтым рэестры і схеме",
+        "Manifest not found for app \"%s\".": "Маніфест для праграмы «%s» не знойдзены.",
+        "\"%s\" resolves to no account you may ask.": "«%s» не адпавядае ніводнаму ўліковаму запісу, які вы можаце папрасіць.",
+        "The schema has no property \"%s\"": "У схеме няма ўласцівасці «%s»",
+        "source \"%s\" is not valid for this channel": "Крыніца «%s» не падыходзіць для гэтага канала",
+        "\"%s\" follows no bundle": "«%s» не належыць ніводнаму пакету",
+        "No register named \"%s\".": "Няма рэестра з назвай «%s».",
+        "Action \"%s\" is not offered on a selection.": "Дзеянне «%s» недаступнае для выбару.",
+        "Register \"%s\" not found.": "Рэестр «%s» не знойдзены.",
         "Only a previewed job can be committed. This one is %s.": "Зацвердзіць можна толькі праглядзенае заданне. Гэтае мае стан %s.",
         "Only a finished run can be retried; this one is %s.": "Паўтарыць можна толькі завершаны запуск; гэты мае стан %s.",
         "No API version \"%s\" is declared on this instance.": "Версія API «%s» на гэтым экзэмпляры не аб’яўлена.",

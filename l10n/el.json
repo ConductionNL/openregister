@@ -1,5 +1,15 @@
 {
     "translations": {
+        "You do not have the \"%s\" right.": "Δεν έχετε το δικαίωμα «%s».",
+        "Identifier \"%s\" matches more than one object in this register and schema": "Το αναγνωριστικό «%s» αντιστοιχεί σε περισσότερα από ένα αντικείμενα σε αυτό το μητρώο και σχήμα",
+        "Manifest not found for app \"%s\".": "Δεν βρέθηκε μανιφέστο για την εφαρμογή «%s».",
+        "\"%s\" resolves to no account you may ask.": "Το «%s» δεν αντιστοιχεί σε κανέναν λογαριασμό που μπορείτε να ρωτήσετε.",
+        "The schema has no property \"%s\"": "Το σχήμα δεν έχει ιδιότητα «%s»",
+        "source \"%s\" is not valid for this channel": "Η πηγή «%s» δεν είναι έγκυρη για αυτό το κανάλι",
+        "\"%s\" follows no bundle": "Το «%s» δεν ακολουθεί κανένα πακέτο",
+        "No register named \"%s\".": "Δεν υπάρχει μητρώο με όνομα «%s».",
+        "Action \"%s\" is not offered on a selection.": "Η ενέργεια «%s» δεν προσφέρεται για επιλογή.",
+        "Register \"%s\" not found.": "Το μητρώο «%s» δεν βρέθηκε.",
         "Only a previewed job can be committed. This one is %s.": "Μόνο μια εργασία με προεπισκόπηση μπορεί να επικυρωθεί. Αυτή είναι σε κατάσταση %s.",
         "Only a finished run can be retried; this one is %s.": "Μόνο μια ολοκληρωμένη εκτέλεση μπορεί να επαναληφθεί· αυτή είναι σε κατάσταση %s.",
         "No API version \"%s\" is declared on this instance.": "Η έκδοση API «%s» δεν έχει δηλωθεί σε αυτή την εγκατάσταση.",

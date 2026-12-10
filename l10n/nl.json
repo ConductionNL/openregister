@@ -1,5 +1,15 @@
 {
     "translations": {
+        "You do not have the \"%s\" right.": "Je hebt het recht \"%s\" niet.",
+        "Identifier \"%s\" matches more than one object in this register and schema": "Identificatie \"%s\" past op meer dan één object in dit register en schema",
+        "Manifest not found for app \"%s\".": "Manifest voor app \"%s\" niet gevonden.",
+        "\"%s\" resolves to no account you may ask.": "\"%s\" verwijst naar geen account dat je mag vragen.",
+        "The schema has no property \"%s\"": "Het schema heeft geen eigenschap \"%s\"",
+        "source \"%s\" is not valid for this channel": "Bron \"%s\" is niet geldig voor dit kanaal",
+        "\"%s\" follows no bundle": "\"%s\" volgt geen bundel",
+        "No register named \"%s\".": "Geen register met de naam \"%s\".",
+        "Action \"%s\" is not offered on a selection.": "Actie \"%s\" wordt niet aangeboden voor een selectie.",
+        "Register \"%s\" not found.": "Register \"%s\" niet gevonden.",
         "Only a previewed job can be committed. This one is %s.": "Alleen een taak met een voorbeeld kan worden doorgevoerd. Deze is %s.",
         "Only a finished run can be retried; this one is %s.": "Alleen een afgeronde run kan opnieuw worden geprobeerd; deze is %s.",
         "No API version \"%s\" is declared on this instance.": "API-versie \"%s\" is op deze instantie niet gedeclareerd.",

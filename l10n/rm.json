@@ -1,5 +1,15 @@
 {
     "translations": {
+        "You do not have the \"%s\" right.": "Vus n’avais betg il dretg «%s».",
+        "Identifier \"%s\" matches more than one object in this register and schema": "L’identificatur «%s» correspunda a dapli ch’in object en quest register e schema",
+        "Manifest not found for app \"%s\".": "Il manifest da l’app «%s» n’è betg vegnì chattà.",
+        "\"%s\" resolves to no account you may ask.": "«%s» na correspunda a nagin conto che Vus dastgais dumandar.",
+        "The schema has no property \"%s\"": "Il schema n’ha nagina caracteristica «%s»",
+        "source \"%s\" is not valid for this channel": "La funtauna «%s» n’è betg valaivla per quest chanal",
+        "\"%s\" follows no bundle": "«%s» na suonda nagin pachet",
+        "No register named \"%s\".": "Nagin register cun il num «%s».",
+        "Action \"%s\" is not offered on a selection.": "L’acziun «%s» na vegn betg offrida per ina selecziun.",
+        "Register \"%s\" not found.": "Il register «%s» n’è betg vegnì chattà.",
         "Only a previewed job can be committed. This one is %s.": "Mo ina lavur cun prevista po vegnir confermada. Questa è %s.",
         "Only a finished run can be retried; this one is %s.": "Mo in andament terminà po vegnir repetì; quel è %s.",
         "No API version \"%s\" is declared on this instance.": "La versiun d’API «%s» n’è betg declerada sin questa instanza.",

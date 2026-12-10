@@ -1,5 +1,15 @@
 {
     "translations": {
+        "You do not have the \"%s\" right.": "Nemáte právo „%s“.",
+        "Identifier \"%s\" matches more than one object in this register and schema": "Identifikátor „%s“ odpovídá více než jednomu objektu v tomto registru a schématu",
+        "Manifest not found for app \"%s\".": "Manifest pro aplikaci „%s“ nebyl nalezen.",
+        "\"%s\" resolves to no account you may ask.": "„%s“ neodpovídá žádnému účtu, kterého se můžete zeptat.",
+        "The schema has no property \"%s\"": "Schéma nemá vlastnost „%s“",
+        "source \"%s\" is not valid for this channel": "Zdroj „%s“ není pro tento kanál platný",
+        "\"%s\" follows no bundle": "„%s“ nenásleduje žádný balíček",
+        "No register named \"%s\".": "Žádný registr s názvem „%s“ neexistuje.",
+        "Action \"%s\" is not offered on a selection.": "Akce „%s“ není pro výběr nabízena.",
+        "Register \"%s\" not found.": "Registr „%s“ nebyl nalezen.",
         "Only a previewed job can be committed. This one is %s.": "Potvrdit lze jen úlohu po náhledu. Tato je ve stavu %s.",
         "Only a finished run can be retried; this one is %s.": "Znovu spustit lze jen dokončený běh; tento je ve stavu %s.",
         "No API version \"%s\" is declared on this instance.": "Verze API „%s“ není na této instanci deklarována.",

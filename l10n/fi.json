@@ -1,5 +1,15 @@
 {
     "translations": {
+        "You do not have the \"%s\" right.": "Sinulla ei ole oikeutta \"%s\".",
+        "Identifier \"%s\" matches more than one object in this register and schema": "Tunniste \"%s\" vastaa useampaa kuin yhtä objektia tässä rekisterissä ja skeemassa",
+        "Manifest not found for app \"%s\".": "Sovelluksen \"%s\" manifestia ei löytynyt.",
+        "\"%s\" resolves to no account you may ask.": "\"%s\" ei vastaa mitään tiliä, jolta saat kysyä.",
+        "The schema has no property \"%s\"": "Skeemalla ei ole ominaisuutta \"%s\"",
+        "source \"%s\" is not valid for this channel": "Lähde \"%s\" ei kelpaa tälle kanavalle",
+        "\"%s\" follows no bundle": "\"%s\" ei seuraa mitään pakettia",
+        "No register named \"%s\".": "Rekisteriä nimeltä \"%s\" ei ole.",
+        "Action \"%s\" is not offered on a selection.": "Toimintoa \"%s\" ei tarjota valinnalle.",
+        "Register \"%s\" not found.": "Rekisteriä \"%s\" ei löytynyt.",
         "Only a previewed job can be committed. This one is %s.": "Vain esikatseltu työ voidaan vahvistaa. Tämän tila on %s.",
         "Only a finished run can be retried; this one is %s.": "Vain päättynyt ajo voidaan yrittää uudelleen; tämän tila on %s.",
         "No API version \"%s\" is declared on this instance.": "API-versiota \"%s\" ei ole määritelty tässä instanssissa.",
