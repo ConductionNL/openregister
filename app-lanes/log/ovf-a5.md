@@ -28,3 +28,4 @@
 - 2026-12-10T14:34:22Z OVERFLOW run start (run 6). [skip ci]
 - 2026-12-10T14:34:52Z START OVERFLOW OPENREGISTER-FIXES cov-unit-5 NOTE 14:31:21Z lease ovf-a5-or-cov-unit5-1431 branch app-lane/ovf-a5/or-tokenlocation-drafts-only [skip ci]
 - 2026-12-10T14:40:32Z MERGED openregister#14393 (own merge, 1f565108): cov-unit-5 NOTE 14:31:21Z: fetchDecosToken reads tokenLocation with ?? null (undefined-index warning gone); DraftListLens '_drafts=only' selects drafts alone like true (spec form-destination amended); new tests red on main / green after, 108 OK, phpcs/phpstan clean. Lease ovf-a5-or-cov-unit5-1431 RELEASED. [skip ci]
+- 2026-12-10T14:42:12Z MERGED openregister#14394 (own merge, f2b64c4c): cov-pw-7 NOTE: integration-flow spec amended to the shipped CnFlowTab/FlowLinkService (one list of linked Flow automations; non-admins read-only, link/unlink 403). cov-pw-7 backend l10n parity NOTE: already green on main (#14391), nothing to do. [skip ci]
