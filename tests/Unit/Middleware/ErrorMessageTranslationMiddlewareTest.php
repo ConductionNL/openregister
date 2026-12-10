@@ -202,6 +202,40 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 	}//end testTheIntegrationLinkRefusalsAreInEveryCatalogue()
 
 	/**
+	 * The account, share, party, time-booking and external-table refusals are keys in
+	 * every backend locale, translated everywhere but English (#1904 area 9).
+	 *
+	 * @return void
+	 */
+	public function testTheAccountAndSourceRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'Invalid URL provided',
+			'Invalid email address',
+			'File does not belong to this object',
+			'Current password is incorrect',
+			'Avatar image must be smaller than 5 MB',
+			'Authentication required',
+			'A party query needs a search term',
+			'No pending deactivation request',
+			'Invalid expiration date',
+			'Link a TimeManager client or task to this object before booking time on it',
+			'This external table has no primary key; rows cannot be updated or deleted.',
+			'The update contains no writable columns.',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertNotEmpty($files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheAccountAndSourceRefusalsAreInEveryCatalogue()
+
+	/**
 	 * Every template is a key in every backend locale, and every translation keeps exactly one `%s`.
 	 *
 	 * @return void

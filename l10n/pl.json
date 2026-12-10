@@ -1,5 +1,17 @@
 {
     "translations": {
+        "Invalid URL provided": "Podano nieprawidłowy URL",
+        "Invalid email address": "Nieprawidłowy adres e-mail",
+        "File does not belong to this object": "Plik nie należy do tego obiektu",
+        "Current password is incorrect": "Obecne hasło jest nieprawidłowe",
+        "Avatar image must be smaller than 5 MB": "Zdjęcie profilowe musi mieć mniej niż 5 MB",
+        "Authentication required": "Wymagane uwierzytelnienie",
+        "A party query needs a search term": "Wyszukiwanie stron wymaga wyszukiwanej frazy",
+        "No pending deactivation request": "Brak oczekującej prośby o dezaktywację",
+        "Invalid expiration date": "Nieprawidłowa data wygaśnięcia",
+        "Link a TimeManager client or task to this object before booking time on it": "Zanim zarejestrujesz czas na tym obiekcie, powiąż z nim klienta lub zadanie TimeManager",
+        "This external table has no primary key; rows cannot be updated or deleted.": "Ta tabela zewnętrzna nie ma klucza głównego; wierszy nie można zmieniać ani usuwać.",
+        "The update contains no writable columns.": "Zmiana nie zawiera kolumn do zapisu.",
         "Photo link not found": "Nie znaleziono powiązania ze zdjęciem",
         "Party link not found": "Nie znaleziono powiązania ze stroną",
         "POI already linked to this object": "POI jest już powiązany z tym obiektem",

@@ -1,5 +1,17 @@
 {
     "translations": {
+        "Invalid URL provided": "Annettu URL on virheellinen",
+        "Invalid email address": "Virheellinen sähköpostiosoite",
+        "File does not belong to this object": "Tiedosto ei kuulu tähän objektiin",
+        "Current password is incorrect": "Nykyinen salasana on väärä",
+        "Avatar image must be smaller than 5 MB": "Profiilikuvan on oltava alle 5 Mt",
+        "Authentication required": "Tunnistautuminen vaaditaan",
+        "A party query needs a search term": "Osapuolihaku tarvitsee hakusanan",
+        "No pending deactivation request": "Ei odottavaa poistopyyntöä",
+        "Invalid expiration date": "Virheellinen vanhenemispäivä",
+        "Link a TimeManager client or task to this object before booking time on it": "Linkitä ensin TimeManager-asiakas tai -tehtävä tähän objektiin ennen kuin kirjaat siihen aikaa",
+        "This external table has no primary key; rows cannot be updated or deleted.": "Tällä ulkoisella taululla ei ole perusavainta; rivejä ei voi muuttaa tai poistaa.",
+        "The update contains no writable columns.": "Muutos ei sisällä kirjoitettavia sarakkeita.",
         "Photo link not found": "Kuvalinkkiä ei löytynyt",
         "Party link not found": "Osapuolilinkkiä ei löytynyt",
         "POI already linked to this object": "POI on jo linkitetty tähän objektiin",

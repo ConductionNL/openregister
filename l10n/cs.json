@@ -1,5 +1,17 @@
 {
     "translations": {
+        "Invalid URL provided": "Zadaná URL je neplatná",
+        "Invalid email address": "Neplatná e-mailová adresa",
+        "File does not belong to this object": "Soubor nepatří k tomuto objektu",
+        "Current password is incorrect": "Současné heslo je nesprávné",
+        "Avatar image must be smaller than 5 MB": "Profilový obrázek musí být menší než 5 MB",
+        "Authentication required": "Vyžadováno ověření",
+        "A party query needs a search term": "Hledání stran vyžaduje hledaný výraz",
+        "No pending deactivation request": "Žádná čekající žádost o deaktivaci",
+        "Invalid expiration date": "Neplatné datum vypršení",
+        "Link a TimeManager client or task to this object before booking time on it": "Než na tento objekt zapíšete čas, propojte s ním klienta nebo úkol TimeManager",
+        "This external table has no primary key; rows cannot be updated or deleted.": "Tato externí tabulka nemá primární klíč; řádky nelze měnit ani mazat.",
+        "The update contains no writable columns.": "Změna neobsahuje žádné zapisovatelné sloupce.",
         "Photo link not found": "Propojení s fotkou nenalezeno",
         "Party link not found": "Propojení se stranou nenalezeno",
         "POI already linked to this object": "POI je k tomuto objektu již propojen",

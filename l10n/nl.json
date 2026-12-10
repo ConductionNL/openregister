@@ -1,5 +1,16 @@
 {
     "translations": {
+        "Invalid URL provided": "Ongeldige URL opgegeven",
+        "Invalid email address": "Ongeldig e-mailadres",
+        "File does not belong to this object": "Bestand hoort niet bij dit object",
+        "Current password is incorrect": "Huidig wachtwoord is onjuist",
+        "Avatar image must be smaller than 5 MB": "Profielfoto moet kleiner zijn dan 5 MB",
+        "A party query needs a search term": "Een zoekopdracht naar partijen heeft een zoekterm nodig",
+        "No pending deactivation request": "Geen openstaand verzoek tot deactivering",
+        "Invalid expiration date": "Ongeldige vervaldatum",
+        "Link a TimeManager client or task to this object before booking time on it": "Koppel eerst een TimeManager-klant of -taak aan dit object voordat je er tijd op boekt",
+        "This external table has no primary key; rows cannot be updated or deleted.": "Deze externe tabel heeft geen primaire sleutel; rijen kunnen niet worden gewijzigd of verwijderd.",
+        "The update contains no writable columns.": "De wijziging bevat geen beschrijfbare kolommen.",
         "Photo link not found": "Fotokoppeling niet gevonden",
         "Party link not found": "Partijkoppeling niet gevonden",
         "POI already linked to this object": "POI is al aan dit object gekoppeld",

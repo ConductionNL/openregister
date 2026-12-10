@@ -50,6 +50,12 @@ Every 4xx JSON response of an OpenRegister controller MUST pass its top-level `m
 - **THEN** the response `error` reads `Alleen beheerders kunnen Flow-bewerkingen koppelen`; the Maps, Cospend, Collectives, Bookmarks, Analytics, Photos and OpenProject link refusals answer the same way
 - @e2e exclude catalogue check; covered by PHPUnit
 
+#### Scenario: a Dutch caller without a session asks for an admin list
+- **GIVEN** a request whose language is `nl` and that carries no signed-in user
+- **WHEN** a controller refuses with `Authentication required` (401)
+- **THEN** the response `error` reads `Aanmelden is vereist`; the password, avatar, deactivation, share expiry, party search, time booking and external table refusals answer the same way
+- @e2e exclude catalogue check; covered by PHPUnit
+
 ### Requirement: A refusal with a value in it answers in the caller's language too (REQ-I18N-BE-002)
 
 A refusal thrown as a fixed sentence with one value concatenated in (a uuid, a slug, a right's name) MUST be listed in `ErrorMessageTranslationMiddleware::TEMPLATES` as that sentence with `%s` where the value goes, and that template MUST be a key in `l10n/en.json` and every backend locale, each translation holding exactly one `%s` and no other `%`. A 4xx message that matches a template MUST be answered as the template's translation with the matched value put back in, even when the value itself contains `%`. A message matching no template MUST stay as it was.

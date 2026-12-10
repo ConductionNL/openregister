@@ -1,5 +1,17 @@
 {
     "translations": {
+        "Invalid URL provided": "U dha URL e pavlefshme",
+        "Invalid email address": "Adresë email e pavlefshme",
+        "File does not belong to this object": "Skedari nuk i përket këtij objekti",
+        "Current password is incorrect": "Fjalëkalimi aktual është i pasaktë",
+        "Avatar image must be smaller than 5 MB": "Fotoja e profilit duhet të jetë më e vogël se 5 MB",
+        "Authentication required": "Kërkohet vërtetimi",
+        "A party query needs a search term": "Kërkimi i palëve kërkon një term kërkimi",
+        "No pending deactivation request": "Nuk ka kërkesë çaktivizimi në pritje",
+        "Invalid expiration date": "Datë skadimi e pavlefshme",
+        "Link a TimeManager client or task to this object before booking time on it": "Lidhni fillimisht një klient ose detyrë TimeManager me këtë objekt para se të regjistroni kohë në të",
+        "This external table has no primary key; rows cannot be updated or deleted.": "Kjo tabelë e jashtme nuk ka çelës primar; rreshtat nuk mund të ndryshohen ose fshihen.",
+        "The update contains no writable columns.": "Ndryshimi nuk përmban kolona të shkrueshme.",
         "Photo link not found": "Lidhja me foton nuk u gjet",
         "Party link not found": "Lidhja me palën nuk u gjet",
         "POI already linked to this object": "POI është tashmë i lidhur me këtë objekt",

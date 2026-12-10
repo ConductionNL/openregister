@@ -1,5 +1,17 @@
 {
     "translations": {
+        "Invalid URL provided": "URL furnizat nevalid",
+        "Invalid email address": "Adresă de e-mail nevalidă",
+        "File does not belong to this object": "Fișierul nu aparține acestui obiect",
+        "Current password is incorrect": "Parola actuală este incorectă",
+        "Avatar image must be smaller than 5 MB": "Imaginea de profil trebuie să fie mai mică de 5 MB",
+        "Authentication required": "Autentificare necesară",
+        "A party query needs a search term": "O căutare de părți are nevoie de un termen de căutare",
+        "No pending deactivation request": "Nicio cerere de dezactivare în așteptare",
+        "Invalid expiration date": "Dată de expirare nevalidă",
+        "Link a TimeManager client or task to this object before booking time on it": "Legați mai întâi un client sau o sarcină TimeManager de acest obiect înainte de a înregistra timp pe el",
+        "This external table has no primary key; rows cannot be updated or deleted.": "Acest tabel extern nu are cheie primară; rândurile nu pot fi modificate sau șterse.",
+        "The update contains no writable columns.": "Modificarea nu conține coloane care pot fi scrise.",
         "Photo link not found": "Legătura foto nu a fost găsită",
         "Party link not found": "Legătura părții nu a fost găsită",
         "POI already linked to this object": "POI-ul este deja legat de acest obiect",

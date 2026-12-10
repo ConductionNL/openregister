@@ -1,5 +1,17 @@
 {
     "translations": {
+        "Invalid URL provided": "Пазначаны несапраўдны URL",
+        "Invalid email address": "Несапраўдны адрас электроннай пошты",
+        "File does not belong to this object": "Файл не належыць гэтаму аб'екту",
+        "Current password is incorrect": "Бягучы пароль няправільны",
+        "Avatar image must be smaller than 5 MB": "Відарыс профілю павінен быць меншым за 5 МБ",
+        "Authentication required": "Патрабуецца аўтэнтыфікацыя",
+        "A party query needs a search term": "Для пошуку бакоў патрэбны пошукавы запыт",
+        "No pending deactivation request": "Няма запыту на дэактывацыю, які чакае",
+        "Invalid expiration date": "Несапраўдная дата заканчэння",
+        "Link a TimeManager client or task to this object before booking time on it": "Перш чым улічваць час на гэтым аб'екце, звяжыце з ім кліента або задачу TimeManager",
+        "This external table has no primary key; rows cannot be updated or deleted.": "У гэтай знешняй табліцы няма першаснага ключа; радкі нельга змяняць або выдаляць.",
+        "The update contains no writable columns.": "Змяненне не змяшчае слупкоў, даступных для запісу.",
         "Photo link not found": "Сувязь з фота не знойдзена",
         "Party link not found": "Сувязь з бокам не знойдзена",
         "POI already linked to this object": "POI ужо звязаны з гэтым аб'ектам",

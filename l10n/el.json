@@ -1,5 +1,17 @@
 {
     "translations": {
+        "Invalid URL provided": "Δόθηκε μη έγκυρη διεύθυνση URL",
+        "Invalid email address": "Μη έγκυρη διεύθυνση email",
+        "File does not belong to this object": "Το αρχείο δεν ανήκει σε αυτό το αντικείμενο",
+        "Current password is incorrect": "Ο τρέχων κωδικός πρόσβασης είναι λανθασμένος",
+        "Avatar image must be smaller than 5 MB": "Η εικόνα προφίλ πρέπει να είναι μικρότερη από 5 MB",
+        "Authentication required": "Απαιτείται ταυτοποίηση",
+        "A party query needs a search term": "Μια αναζήτηση μερών χρειάζεται όρο αναζήτησης",
+        "No pending deactivation request": "Δεν υπάρχει εκκρεμές αίτημα απενεργοποίησης",
+        "Invalid expiration date": "Μη έγκυρη ημερομηνία λήξης",
+        "Link a TimeManager client or task to this object before booking time on it": "Συνδέστε πρώτα έναν πελάτη ή μια εργασία TimeManager με αυτό το αντικείμενο πριν καταχωρίσετε χρόνο σε αυτό",
+        "This external table has no primary key; rows cannot be updated or deleted.": "Αυτός ο εξωτερικός πίνακας δεν έχει πρωτεύον κλειδί· οι γραμμές δεν μπορούν να αλλάξουν ή να διαγραφούν.",
+        "The update contains no writable columns.": "Η αλλαγή δεν περιέχει εγγράψιμες στήλες.",
         "Photo link not found": "Ο σύνδεσμος φωτογραφίας δεν βρέθηκε",
         "Party link not found": "Ο σύνδεσμος μέρους δεν βρέθηκε",
         "POI already linked to this object": "Το POI είναι ήδη συνδεδεμένο με αυτό το αντικείμενο",

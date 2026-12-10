@@ -1,5 +1,17 @@
 {
     "translations": {
+        "Invalid URL provided": "URL proporcionat no vàlid",
+        "Invalid email address": "Adreça electrònica no vàlida",
+        "File does not belong to this object": "El fitxer no pertany a aquest objecte",
+        "Current password is incorrect": "La contrasenya actual és incorrecta",
+        "Avatar image must be smaller than 5 MB": "La imatge de perfil ha de ser inferior a 5 MB",
+        "Authentication required": "Cal autenticar-se",
+        "A party query needs a search term": "Una cerca de parts necessita un terme de cerca",
+        "No pending deactivation request": "No hi ha cap sol·licitud de desactivació pendent",
+        "Invalid expiration date": "Data de caducitat no vàlida",
+        "Link a TimeManager client or task to this object before booking time on it": "Enllaceu primer un client o una tasca del TimeManager amb aquest objecte abans d'imputar-hi temps",
+        "This external table has no primary key; rows cannot be updated or deleted.": "Aquesta taula externa no té clau primària; les files no es poden modificar ni suprimir.",
+        "The update contains no writable columns.": "La modificació no conté cap columna editable.",
         "Photo link not found": "Enllaç de foto no trobat",
         "Party link not found": "Enllaç de part no trobat",
         "POI already linked to this object": "El POI ja està enllaçat amb aquest objecte",

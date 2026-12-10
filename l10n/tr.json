@@ -1,5 +1,17 @@
 {
     "translations": {
+        "Invalid URL provided": "Geçersiz URL verildi",
+        "Invalid email address": "Geçersiz e-posta adresi",
+        "File does not belong to this object": "Dosya bu nesneye ait değil",
+        "Current password is incorrect": "Mevcut parola yanlış",
+        "Avatar image must be smaller than 5 MB": "Profil resmi 5 MB'tan küçük olmalı",
+        "Authentication required": "Kimlik doğrulama gerekli",
+        "A party query needs a search term": "Taraf araması bir arama terimi gerektirir",
+        "No pending deactivation request": "Bekleyen devre dışı bırakma isteği yok",
+        "Invalid expiration date": "Geçersiz son kullanma tarihi",
+        "Link a TimeManager client or task to this object before booking time on it": "Bu nesneye zaman kaydetmeden önce ona bir TimeManager müşterisi veya görevi bağlayın",
+        "This external table has no primary key; rows cannot be updated or deleted.": "Bu harici tablonun birincil anahtarı yok; satırlar değiştirilemez veya silinemez.",
+        "The update contains no writable columns.": "Değişiklik yazılabilir sütun içermiyor.",
         "Photo link not found": "Fotoğraf bağlantısı bulunamadı",
         "Party link not found": "Taraf bağlantısı bulunamadı",
         "POI already linked to this object": "POI bu nesneye zaten bağlı",

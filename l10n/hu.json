@@ -1,5 +1,17 @@
 {
     "translations": {
+        "Invalid URL provided": "Érvénytelen URL-t adott meg",
+        "Invalid email address": "Érvénytelen e-mail-cím",
+        "File does not belong to this object": "A fájl nem tartozik ehhez az objektumhoz",
+        "Current password is incorrect": "A jelenlegi jelszó helytelen",
+        "Avatar image must be smaller than 5 MB": "A profilképnek 5 MB-nál kisebbnek kell lennie",
+        "Authentication required": "Hitelesítés szükséges",
+        "A party query needs a search term": "A felek keresése keresőkifejezést igényel",
+        "No pending deactivation request": "Nincs függőben lévő deaktiválási kérelem",
+        "Invalid expiration date": "Érvénytelen lejárati dátum",
+        "Link a TimeManager client or task to this object before booking time on it": "Mielőtt időt könyvelne rá, kapcsoljon ehhez az objektumhoz egy TimeManager-ügyfelet vagy -feladatot",
+        "This external table has no primary key; rows cannot be updated or deleted.": "Ennek a külső táblának nincs elsődleges kulcsa; a sorok nem módosíthatók és nem törölhetők.",
+        "The update contains no writable columns.": "A módosítás nem tartalmaz írható oszlopokat.",
         "Photo link not found": "A fotókapcsolat nem található",
         "Party link not found": "A félkapcsolat nem található",
         "POI already linked to this object": "A POI már hozzá van kapcsolva ehhez az objektumhoz",
