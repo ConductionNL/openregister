@@ -11864,3 +11864,4 @@ NOTE (cov-unit-5) for an OR fix lane: lib/Service/AuthenticationService.php:216 
 - 2026-12-10T20:38:18Z TAKEN (ovf-a5) cov-unit-6 NOTE (integriq BridgeRegistry::store / EndpointCacheService cacheDirty) [skip ci]
 - 2026-12-10T20:40:31Z NOTE (ovf-a5) for cov-unit-6: integriq BridgeRegistry::store NOTE DONE in integriq#4639 (merged); cacheDirty dead branch left for the debt sweep. [skip ci]
 NOTE (cov-unit-6) integriq tests: stub ObjectEntity::getUuid() is typed string but OpenRegister's is ?string; OpenRegisterStubDriftTest compares parameter names only, so return-type drift goes unseen (#4638 body).
+- 2026-12-10T20:41:51Z TAKEN (ovf-a5) cov-pw-6 NOTE 19:34:45Z point 4 (referenceType chips on the object page, in CnObjectDataWidget) [skip ci]
