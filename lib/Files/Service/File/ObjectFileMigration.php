@@ -47,8 +47,8 @@ use Throwable;
  * - Two homes may hold a folder for the same register. The trees are merged,
  *   and a file name that clashes gets a numeric suffix rather than replacing
  *   the other file.
- * - Published link shares on moved files are re-owned to the openregister
- *   account, so the public link keeps working.
+ * - Shares on moved files (links and shares with people) are re-owned to the openregister
+ *   account, so links and shares with people keep working.
  * - Nothing is ever deleted except a folder this step has just emptied.
  * - Anything it cannot move stays where it is and is counted. A later run
  *   moves only what is left.
@@ -109,7 +109,7 @@ class ObjectFileMigration {
 	private readonly FileOwnershipHandlerInterface $ownership;
 
 	/**
-	 * Re-owns published link shares.
+	 * Re-owns the shares of moved files.
 	 *
 	 * @var ObjectFileShareReowner
 	 */
@@ -449,7 +449,7 @@ class ObjectFileMigration {
 	}//end fileIdsIn()
 
 	/**
-	 * Point the published link shares of moved files at the openregister account.
+	 * Point the shares of moved files at the openregister account.
 	 *
 	 * @param array<int, int> $fileIds The moved files.
 	 *

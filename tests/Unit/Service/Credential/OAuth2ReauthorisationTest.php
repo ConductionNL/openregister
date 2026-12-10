@@ -81,6 +81,7 @@ use OCA\OpenRegister\Service\Credential\TokenSetAddress;
  * @uses \OCA\OpenRegister\Service\Credential\TokenResponseOptions
  * @uses \OCA\OpenRegister\Service\Credential\TokenSetAddress
  * @uses \OCA\OpenRegister\Service\Credential\OAuth2InstanceOrigin
+ * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
  */
 class OAuth2ReauthorisationTest extends TestCase {
 	/** @var integer How many brand-new credentials were minted. */

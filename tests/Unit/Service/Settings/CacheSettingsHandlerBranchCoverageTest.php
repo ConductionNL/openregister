@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Settings;
 
 use OCA\OpenRegister\Service\Object\CacheHandler;
+use OCA\OpenRegister\Service\Object\ObjectCacheMaintenanceInterface;
 use OCA\OpenRegister\Service\Schemas\FacetResultCacheClearer;
 use OCA\OpenRegister\Service\Schemas\SchemaCacheHandler;
 use OCA\OpenRegister\Service\Settings\CacheSettingsHandler;
@@ -185,7 +186,7 @@ class CacheSettingsHandlerBranchCoverageTest extends TestCase {
 		);
 
 		$this->container->method('get')
-			->with(CacheHandler::class)
+			->with(ObjectCacheMaintenanceInterface::class)
 			->willReturn($this->objectCacheService);
 
 		$this->objectCacheService->method('getStats')->willReturn([

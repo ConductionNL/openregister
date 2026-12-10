@@ -58,6 +58,16 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Controller\Trait\ObjectLinkActionsTrait
  * @uses \OCA\OpenRegister\Controller\Trait\ObjectLinkActionsTrait
  * @uses \OCA\OpenRegister\Controller\Trait\ObjectLinkActionsTrait
+ * @uses \OCA\OpenRegister\Controller\Trait\ObjectLinkActionsTrait
+ * @uses \OCA\OpenRegister\Contract\BulkBatchDefaults
+ * @uses \OCA\OpenRegister\Contract\BulkSaveOptions
+ * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
+ * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
+ * @uses \OCA\OpenRegister\Contract\ObjectSelection
+ * @uses \OCA\OpenRegister\Contract\SaveActor
+ * @uses \OCA\OpenRegister\Contract\SavePolicy
+ * @uses \OCA\OpenRegister\Contract\SearchOptions
+ * @uses \OCA\OpenRegister\Controller\Trait\ResolvesLinkedObjectTrait
  */
 class MapLinksControllerActionsTest extends TestCase {
 	/**

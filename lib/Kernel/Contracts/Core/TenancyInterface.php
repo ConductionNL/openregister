@@ -43,6 +43,14 @@ interface TenancyInterface {
 	public const STATUS_RETAINED = 'retained';
 
 	/**
+	 * OTAP environments, as literals equal to TenantLifecycleServiceInterface's.
+	 */
+	public const ENV_DEVELOPMENT = 'development';
+	public const ENV_TEST = 'test';
+	public const ENV_ACCEPTANCE = 'acceptance';
+	public const ENV_PRODUCTION = 'production';
+
+	/**
 	 * The organisation the current user works in, or null without a user or membership.
 	 *
 	 * @return OrganisationInterface|null
@@ -93,6 +101,18 @@ interface TenancyInterface {
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
 	 */
 	public function hasAccessToOrganisation(string $organisationUuid): bool;
+
+	/**
+	 * Whether a named user is on an organisation's own member list (no administrator pass).
+	 *
+	 * @param string $organisationUuid The organisation.
+	 * @param string $userId           The user.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function isMemberOfOrganisation(string $organisationUuid, string $userId): bool;
 
 	/**
 	 * The organisation with a uuid.

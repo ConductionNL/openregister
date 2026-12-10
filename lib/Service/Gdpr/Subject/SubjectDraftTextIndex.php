@@ -59,11 +59,14 @@ class SubjectDraftTextIndex {
 	public const CATEGORY = 'draft';
 
 	/**
-	 * The draft lens the search asks for: drafts only (`DraftListLens::ONLY`).
+	 * The `_drafts` value that asks a list for drafts alone (`DraftListLens::ONLY`).
+	 *
+	 * The lens reads `true` as drafts alone; the word `only` is not one it knows,
+	 * so it read as the work list, which for an owner or admin is every row.
 	 *
 	 * @var string
 	 */
-	private const DRAFTS_ONLY = 'only';
+	private const DRAFTS_ONLY = 'true';
 
 	/**
 	 * Constructor.
