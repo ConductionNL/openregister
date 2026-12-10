@@ -53,7 +53,6 @@ use OCA\OpenRegister\Service\ConfigurationDeployment\DeploymentRecords;
 use OCA\OpenRegister\Service\ConfigurationDeployment\DeploymentService;
 use OCA\OpenRegister\Service\ConfigurationDeployment\DeploymentValues;
 use OCA\OpenRegister\Service\ConfigurationService;
-use OCA\OpenRegister\Service\FileService;
 use OCA\OpenRegister\Kernel\Contracts\SchemaConfigurationCheckInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\SchemaEditHistoryInterface;
@@ -101,9 +100,9 @@ final class ConfigurationServiceRegistrar {
 	 * @var array<string, array{0: string, 1: string}>
 	 */
 	private const OPTIONAL_IMPORT_SERVICES = [
-		'setFileService' => [\OCA\OpenRegister\Service\FileService::class, 'FileService'],
+		'setFileService' => [\OCA\OpenRegister\Kernel\Contracts\Core\StoredFileWriterInterface::class, 'FileService'],
 		'setRegisterFolderProvisioner' => [
-			\OCA\OpenRegister\Files\Service\File\RegisterFolderProvisionerInterface::class,
+			\OCA\OpenRegister\Kernel\Contracts\Files\RegisterFolderProvisioningInterface::class,
 			'RegisterFolderProvisioner',
 		],
 		'setNoteService' => [\OCA\OpenRegister\Kernel\Contracts\NoteServiceInterface::class, 'NoteService'],

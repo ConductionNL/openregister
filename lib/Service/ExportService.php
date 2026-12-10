@@ -56,7 +56,7 @@ use OCA\OpenRegister\Exception\OfficeServerRequiredException;
 use OCA\OpenRegister\Service\Export\DocumentStyleReader;
 use OCA\OpenRegister\Service\Export\Odt\OdtHouseStyle;
 use OCA\OpenRegister\Service\Export\Odt\OdtWriter;
-use OCA\OpenRegister\Files\Service\File\Pdf\Fallback\NcOfficeConverterInterface;
+use OCA\OpenRegister\Kernel\Contracts\Files\OfficeDocumentConversionInterface;
 use OCA\OpenRegister\Service\Object\CacheHandlerInterface;
 use OCP\IGroupManager;
 use OCP\IUser;
@@ -165,7 +165,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	 * @param ObjectOperationsInterface $objectService The object service.
 	 * @param CacheHandlerInterface $cacheHandler The cache handler for name resolution.
 	 * @param PropertyRbacHandler $propertyRbacHandler The property RBAC handler.
-	 * @param NcOfficeConverterInterface|null $officeConverter Office server conversion; PDF output needs it.
+	 * @param OfficeDocumentConversionInterface|null $officeConverter Office server conversion; PDF output needs it.
 	 * @param ProcessRevealAuditInterface|null $processAudit Records, once per export, that it revealed audited values.
 	 * @param DocumentStyleReader|null $documentStyle Reads the organisation's house style for PDF output, when thematiq offers one.
 	 *
@@ -177,7 +177,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 		ObjectOperationsInterface $objectService,
 		CacheHandlerInterface $cacheHandler,
 		PropertyRbacHandler $propertyRbacHandler,
-		private readonly ?NcOfficeConverterInterface $officeConverter = null,
+		private readonly ?OfficeDocumentConversionInterface $officeConverter = null,
 		private readonly ?ProcessRevealAuditInterface $processAudit = null,
 		private readonly ?DocumentStyleReader $documentStyle = null,
 	) {

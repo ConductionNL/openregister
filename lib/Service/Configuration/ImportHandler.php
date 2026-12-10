@@ -54,8 +54,8 @@ use OCA\OpenRegister\Exception\HookStoppedException;
 use OCA\OpenRegister\Exception\ValidationException;
 use OCA\OpenRegister\Service\Authorization\GroupProvisioner;
 use OCA\OpenRegister\Service\Authorization\RbacGroupCollector;
-use OCA\OpenRegister\Service\FileService;
-use OCA\OpenRegister\Files\Service\File\RegisterFolderProvisionerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\StoredFileWriterInterface;
+use OCA\OpenRegister\Kernel\Contracts\Files\RegisterFolderProvisioningInterface;
 use OCA\OpenRegister\Kernel\Contracts\NoteServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectCalendarTasksInterface;
 use OCA\OpenRegister\Kernel\Contracts\SchemaConfigurationCheckInterface;
@@ -292,9 +292,9 @@ class ImportHandler {
 	/**
 	 * Optional provisioner that gives every register an app import returns its Files folder.
 	 *
-	 * @var RegisterFolderProvisionerInterface|null
+	 * @var RegisterFolderProvisioningInterface|null
 	 */
-	private ?RegisterFolderProvisionerInterface $folderProvisioner = null;
+	private ?RegisterFolderProvisioningInterface $folderProvisioner = null;
 
 	/**
 	 * Optional user session for tasks/notes that require a logged-in actor.
@@ -548,27 +548,27 @@ class ImportHandler {
 	}//end setSlugHandler()
 
 	/**
-	 * Inject the FileService used by seed-related-items to attach files.
+	 * Inject the file writer seed-related-items attaches files with (FileService implements it).
 	 *
-	 * @param FileService|null $fileService Optional file service.
+	 * @param StoredFileWriterInterface|null $fileService Optional file writer.
 	 *
 	 * @return void
 	 */
-	public function setFileService(?FileService $fileService): void {
+	public function setFileService(?StoredFileWriterInterface $fileService): void {
 		$this->relatedItems->useFileService($fileService);
 	}//end setFileService()
 
 	/**
 	 * Inject the provisioner importFromApp() uses to give imported registers their folder.
 	 *
-	 * @param RegisterFolderProvisionerInterface|null $provisioner Optional provisioner; without it the
-	 *                                                             first upload makes the folder instead.
+	 * @param RegisterFolderProvisioningInterface|null $provisioner Optional provisioner; without it the
+	 *                                                              first upload makes the folder instead.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/file-actions/spec.md#requirement-an-app-imported-register-has-its-files-folder-when-the-import-returns-req-rfai-001
 	 */
-	public function setRegisterFolderProvisioner(?RegisterFolderProvisionerInterface $provisioner): void {
+	public function setRegisterFolderProvisioner(?RegisterFolderProvisioningInterface $provisioner): void {
 		$this->folderProvisioner = $provisioner;
 	}//end setRegisterFolderProvisioner()
 
