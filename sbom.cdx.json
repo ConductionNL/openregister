@@ -4452,8 +4452,8 @@
       "type": "library",
       "name": "nextcloud-vue",
       "group": "@conduction",
-      "version": "2.312.0-dev.66",
-      "bom-ref": "openregister@1.0.0|@conduction/nextcloud-vue@2.312.0-dev.66",
+      "version": "2.312.0-dev.101",
+      "bom-ref": "openregister@1.0.0|@conduction/nextcloud-vue@2.312.0-dev.101",
       "licenses": [
         {
           "license": {
@@ -4461,15 +4461,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40conduction/nextcloud-vue@2.312.0-dev.66",
+      "purl": "pkg:npm/%40conduction/nextcloud-vue@2.312.0-dev.101",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@conduction/nextcloud-vue/-/nextcloud-vue-2.312.0-dev.66.tgz",
+          "url": "https://registry.npmjs.org/@conduction/nextcloud-vue/-/nextcloud-vue-2.312.0-dev.101.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "622dcec37fc2e803b0dd438940a86d5bbecdc8a034573c229ad928c7e5bb0b37078ca181c5a3d99167d6e4f7bff709eac6f7def93ed38d1cf8313c336dd7d2c2"
+              "content": "aff6b804731d68a318d77b7a00048560e13ebb64fca0337bec0970342ae15fad893a97198977014332f03decd70708caf9c604a88f7603c0c98c7e673d66c061"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -4774,6 +4774,10 @@
       ],
       "properties": [
         {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
+        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/aix-ppc64"
         }
@@ -4808,6 +4812,10 @@
         }
       ],
       "properties": [
+        {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/android-arm64"
@@ -4844,6 +4852,10 @@
       ],
       "properties": [
         {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
+        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/android-arm"
         }
@@ -4878,6 +4890,10 @@
         }
       ],
       "properties": [
+        {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/android-x64"
@@ -4914,6 +4930,10 @@
       ],
       "properties": [
         {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
+        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/darwin-arm64"
         }
@@ -4948,6 +4968,10 @@
         }
       ],
       "properties": [
+        {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/darwin-x64"
@@ -4984,6 +5008,10 @@
       ],
       "properties": [
         {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
+        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/freebsd-arm64"
         }
@@ -5018,6 +5046,10 @@
         }
       ],
       "properties": [
+        {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/freebsd-x64"
@@ -5054,6 +5086,10 @@
       ],
       "properties": [
         {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
+        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/linux-arm64"
         }
@@ -5088,6 +5124,10 @@
         }
       ],
       "properties": [
+        {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/linux-arm"
@@ -5124,6 +5164,10 @@
       ],
       "properties": [
         {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
+        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/linux-ia32"
         }
@@ -5158,6 +5202,10 @@
         }
       ],
       "properties": [
+        {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/linux-loong64"
@@ -5194,6 +5242,10 @@
       ],
       "properties": [
         {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
+        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/linux-mips64el"
         }
@@ -5228,6 +5280,10 @@
         }
       ],
       "properties": [
+        {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/linux-ppc64"
@@ -5264,6 +5320,10 @@
       ],
       "properties": [
         {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
+        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/linux-riscv64"
         }
@@ -5298,6 +5358,10 @@
         }
       ],
       "properties": [
+        {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/linux-s390x"
@@ -5334,6 +5398,10 @@
       ],
       "properties": [
         {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
+        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/linux-x64"
         }
@@ -5368,6 +5436,10 @@
         }
       ],
       "properties": [
+        {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/netbsd-arm64"
@@ -5404,6 +5476,10 @@
       ],
       "properties": [
         {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
+        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/netbsd-x64"
         }
@@ -5438,6 +5514,10 @@
         }
       ],
       "properties": [
+        {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/openbsd-arm64"
@@ -5474,6 +5554,10 @@
       ],
       "properties": [
         {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
+        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/openbsd-x64"
         }
@@ -5508,6 +5592,10 @@
         }
       ],
       "properties": [
+        {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/openharmony-arm64"
@@ -5544,6 +5632,10 @@
       ],
       "properties": [
         {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
+        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/sunos-x64"
         }
@@ -5578,6 +5670,10 @@
         }
       ],
       "properties": [
+        {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/win32-arm64"
@@ -5614,6 +5710,10 @@
       ],
       "properties": [
         {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
+        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/win32-ia32"
         }
@@ -5648,6 +5748,10 @@
         }
       ],
       "properties": [
+        {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/win32-x64"
@@ -7484,6 +7588,10 @@
       ],
       "properties": [
         {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
+        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@napi-rs/lzma-linux-x64-gnu"
         }
@@ -8179,8 +8287,8 @@
       "type": "library",
       "name": "vue",
       "group": "@nextcloud",
-      "version": "9.14.1",
-      "bom-ref": "openregister@1.0.0|@nextcloud/vue@9.14.1",
+      "version": "9.15.0",
+      "bom-ref": "openregister@1.0.0|@nextcloud/vue@9.15.0",
       "licenses": [
         {
           "license": {
@@ -8188,15 +8296,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40nextcloud/vue@9.14.1",
+      "purl": "pkg:npm/%40nextcloud/vue@9.15.0",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@nextcloud/vue/-/vue-9.14.1.tgz",
+          "url": "https://registry.npmjs.org/@nextcloud/vue/-/vue-9.15.0.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "a8b098371d1f172d9923ed9eea798db7335f1ec53fbadc0233ebbaee4a8b522fd4935d51ac5c445dbd83c4e270a1d6c5d8afc402bb66ba4de5f4526a609eaffe"
+              "content": "e033f50692fb1d9809f09d66adc8ede366828b263e235681aacfea77adcc6eab19bb86176e1aac0474f37c85cef7bfd774f83c56740701f34389a3a6699b0fb3"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -8213,7 +8321,7 @@
           "type": "library",
           "name": "p-queue",
           "version": "10.0.0",
-          "bom-ref": "openregister@1.0.0|@nextcloud/vue@9.14.1|p-queue@10.0.0",
+          "bom-ref": "openregister@1.0.0|@nextcloud/vue@9.15.0|p-queue@10.0.0",
           "licenses": [
             {
               "license": {
@@ -9430,6 +9538,10 @@
       ],
       "properties": [
         {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
+        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-android-arm-eabi"
         }
@@ -9464,6 +9576,10 @@
         }
       ],
       "properties": [
+        {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-android-arm64"
@@ -9500,6 +9616,10 @@
       ],
       "properties": [
         {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
+        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-darwin-arm64"
         }
@@ -9534,6 +9654,10 @@
         }
       ],
       "properties": [
+        {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-darwin-x64"
@@ -9570,6 +9694,10 @@
       ],
       "properties": [
         {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
+        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-freebsd-arm64"
         }
@@ -9604,6 +9732,10 @@
         }
       ],
       "properties": [
+        {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-freebsd-x64"
@@ -9640,6 +9772,10 @@
       ],
       "properties": [
         {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
+        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-linux-arm-gnueabihf"
         }
@@ -9674,6 +9810,10 @@
         }
       ],
       "properties": [
+        {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-linux-arm-musleabihf"
@@ -9710,6 +9850,10 @@
       ],
       "properties": [
         {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
+        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-linux-arm64-gnu"
         }
@@ -9744,6 +9888,10 @@
         }
       ],
       "properties": [
+        {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-linux-arm64-musl"
@@ -9780,6 +9928,10 @@
       ],
       "properties": [
         {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
+        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-linux-loong64-gnu"
         }
@@ -9814,6 +9966,10 @@
         }
       ],
       "properties": [
+        {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-linux-loong64-musl"
@@ -9850,6 +10006,10 @@
       ],
       "properties": [
         {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
+        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-linux-ppc64-gnu"
         }
@@ -9884,6 +10044,10 @@
         }
       ],
       "properties": [
+        {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-linux-ppc64-musl"
@@ -9920,6 +10084,10 @@
       ],
       "properties": [
         {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
+        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-linux-riscv64-gnu"
         }
@@ -9954,6 +10122,10 @@
         }
       ],
       "properties": [
+        {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-linux-riscv64-musl"
@@ -9990,6 +10162,10 @@
       ],
       "properties": [
         {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
+        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-linux-s390x-gnu"
         }
@@ -10024,6 +10200,10 @@
         }
       ],
       "properties": [
+        {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-linux-x64-gnu"
@@ -10060,6 +10240,10 @@
       ],
       "properties": [
         {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
+        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-linux-x64-musl"
         }
@@ -10094,6 +10278,10 @@
         }
       ],
       "properties": [
+        {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-openbsd-x64"
@@ -10130,6 +10318,10 @@
       ],
       "properties": [
         {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
+        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-openharmony-arm64"
         }
@@ -10164,6 +10356,10 @@
         }
       ],
       "properties": [
+        {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-win32-arm64-msvc"
@@ -10200,6 +10396,10 @@
       ],
       "properties": [
         {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
+        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-win32-ia32-msvc"
         }
@@ -10235,6 +10435,10 @@
       ],
       "properties": [
         {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
+        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-win32-x64-gnu"
         }
@@ -10269,6 +10473,10 @@
         }
       ],
       "properties": [
+        {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-win32-x64-msvc"
@@ -15820,8 +16028,8 @@
     {
       "type": "library",
       "name": "debounce",
-      "version": "3.0.0",
-      "bom-ref": "openregister@1.0.0|debounce@3.0.0",
+      "version": "4.0.0",
+      "bom-ref": "openregister@1.0.0|debounce@4.0.0",
       "licenses": [
         {
           "license": {
@@ -15829,15 +16037,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/debounce@3.0.0",
+      "purl": "pkg:npm/debounce@4.0.0",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/debounce/-/debounce-3.0.0.tgz",
+          "url": "https://registry.npmjs.org/debounce/-/debounce-4.0.0.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "eb86f245b174fc08abc1bb87a81dff669306f7f9dc9036ba640d3277a5276903706db7a608ec2fcf6b0be6c8d72c78591c00f28b02e6d0ce6a32196d514c7e4c"
+              "content": "a3a9cc34546da8b47a991972b746f6d5c8183d228010c645a51388452f59447ea1852256bc612ba9e4822675b28b055060c4b0edffc364b8a51796110f0173ef"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -18006,8 +18214,8 @@
     {
       "type": "library",
       "name": "focus-trap",
-      "version": "8.2.5",
-      "bom-ref": "openregister@1.0.0|focus-trap@8.2.5",
+      "version": "8.2.6",
+      "bom-ref": "openregister@1.0.0|focus-trap@8.2.6",
       "licenses": [
         {
           "license": {
@@ -18015,15 +18223,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/focus-trap@8.2.5",
+      "purl": "pkg:npm/focus-trap@8.2.6",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/focus-trap/-/focus-trap-8.2.5.tgz",
+          "url": "https://registry.npmjs.org/focus-trap/-/focus-trap-8.2.6.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "56ba9fc915da1d9d049215e57f26a5b339a19d237dca37585f09702d246826b0c9d3f7acc18e49e40be3fc771dfcface1c2327b0c870c7bfbbfacd649aff40b2"
+              "content": "e15eee4dfffb031df29df6decba2b7a3c34e7c8cfe828f5ab4a36d154f8a08fe4d5a1caf9f633f424e0763ef643a2f0d5ae8e98254467b4cba1b7aff2f933f3f"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -18196,6 +18404,10 @@
         }
       ],
       "properties": [
+        {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/fsevents"
@@ -22473,8 +22685,8 @@
     {
       "type": "library",
       "name": "muggle-string",
-      "version": "0.4.1",
-      "bom-ref": "openregister@1.0.0|muggle-string@0.4.1",
+      "version": "1.0.6",
+      "bom-ref": "openregister@1.0.0|muggle-string@1.0.6",
       "licenses": [
         {
           "license": {
@@ -22482,15 +22694,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/muggle-string@0.4.1",
+      "purl": "pkg:npm/muggle-string@1.0.6",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/muggle-string/-/muggle-string-0.4.1.tgz",
+          "url": "https://registry.npmjs.org/muggle-string/-/muggle-string-1.0.6.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "54d4eb01a93f2a13b68bc76aaa7aa700739addc601c171197bd87e0f987fd59a854931051dd33ae6547b46822aab7b410586afb0e5d5f383681d76740243f2a9"
+              "content": "901ffe60b0995c93f78a9a50d5cdcd1b7efaa20fd0cfea5fa23c981ca15061ffb66f8dc7270183cbdb446371d07de01caf0aa2b9883f39ed4809078d4af8834f"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -27987,8 +28199,8 @@
     {
       "type": "library",
       "name": "vue-router",
-      "version": "5.5.1",
-      "bom-ref": "openregister@1.0.0|vue-router@5.5.1",
+      "version": "5.6.1",
+      "bom-ref": "openregister@1.0.0|vue-router@5.6.1",
       "licenses": [
         {
           "license": {
@@ -27996,15 +28208,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/vue-router@5.5.1",
+      "purl": "pkg:npm/vue-router@5.6.1",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/vue-router/-/vue-router-5.5.1.tgz",
+          "url": "https://registry.npmjs.org/vue-router/-/vue-router-5.6.1.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "95410d77f40884a7761d60029d7203deeb34196067b8e8b707091353371edbee277ccfdbdec795e6c68d51133dfb0b78f3fa94c6f8a8b69726ef21710b4538a8"
+              "content": "0a073147f5c1baa6832b0bb4427484ce8b233eaee16cb5d5868bf9483f021e69e1e8d6232511ee58539f26166f07a5c273b346625eacb6d1d1c5a8be554277d2"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -28021,7 +28233,7 @@
           "type": "library",
           "name": "chokidar",
           "version": "6.0.0",
-          "bom-ref": "openregister@1.0.0|vue-router@5.5.1|chokidar@6.0.0",
+          "bom-ref": "openregister@1.0.0|vue-router@5.6.1|chokidar@6.0.0",
           "licenses": [
             {
               "license": {
@@ -28054,7 +28266,7 @@
           "type": "library",
           "name": "confbox",
           "version": "0.3.2",
-          "bom-ref": "openregister@1.0.0|vue-router@5.5.1|confbox@0.3.2",
+          "bom-ref": "openregister@1.0.0|vue-router@5.6.1|confbox@0.3.2",
           "licenses": [
             {
               "license": {
@@ -28087,7 +28299,7 @@
           "type": "library",
           "name": "local-pkg",
           "version": "2.0.0",
-          "bom-ref": "openregister@1.0.0|vue-router@5.5.1|local-pkg@2.0.0",
+          "bom-ref": "openregister@1.0.0|vue-router@5.6.1|local-pkg@2.0.0",
           "licenses": [
             {
               "license": {
@@ -28120,7 +28332,7 @@
           "type": "library",
           "name": "magic-string",
           "version": "1.4.5",
-          "bom-ref": "openregister@1.0.0|vue-router@5.5.1|magic-string@1.4.5",
+          "bom-ref": "openregister@1.0.0|vue-router@5.6.1|magic-string@1.4.5",
           "licenses": [
             {
               "license": {
@@ -28153,7 +28365,7 @@
           "type": "library",
           "name": "picomatch",
           "version": "4.0.7",
-          "bom-ref": "openregister@1.0.0|vue-router@5.5.1|picomatch@4.0.7",
+          "bom-ref": "openregister@1.0.0|vue-router@5.6.1|picomatch@4.0.7",
           "licenses": [
             {
               "license": {
@@ -28186,7 +28398,7 @@
           "type": "library",
           "name": "quansync",
           "version": "1.0.0",
-          "bom-ref": "openregister@1.0.0|vue-router@5.5.1|quansync@1.0.0",
+          "bom-ref": "openregister@1.0.0|vue-router@5.6.1|quansync@1.0.0",
           "licenses": [
             {
               "license": {
