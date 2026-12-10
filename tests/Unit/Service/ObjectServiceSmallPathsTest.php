@@ -1,0 +1,129 @@
+<?php
+
+/**
+ * ObjectService small paths: a non-uuid in upper case, a view-scoped search without a view,
+ * a schema without system-owned properties, and the content snippet finder from the container.
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ */
+
+declare(strict_types=1);
+
+namespace OCA\OpenRegister\Tests\Unit\Service;
+
+use Exception;
+use OCA\OpenRegister\Contract\SearchOptions;
+use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Kernel\Contracts\ChunkMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\FileReadRestrictionInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFileRecordsInterface;
+use OCA\OpenRegister\Kernel\Contracts\RedactionVerdictReaderInterface;
+use OCA\OpenRegister\Service\Object\ClientWrite;
+use OCA\OpenRegister\Service\ObjectService;
+use OCA\OpenRegister\Service\Search\ContentSnippetFinder;
+use OCP\AppFramework\IAppContainer;
+use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
+use ReflectionClass;
+use ReflectionMethod;
+
+/**
+ * @covers \OCA\OpenRegister\Service\ObjectService
+ * @uses   \OCA\OpenRegister\Contract\SearchOptions
+ * @uses   \OCA\OpenRegister\Contract\ObjectSelection
+ * @uses   \OCA\OpenRegister\Db\Schema
+ * @uses   \OCA\OpenRegister\Service\Object\ClientWrite
+ * @uses   \OCA\OpenRegister\Service\Object\SystemOwnedProperties
+ * @uses   \OCA\OpenRegister\Service\Search\ContentSnippetFinder
+ * @uses   \OCA\OpenRegister\Service\Search\SnippetBuilder
+ */
+final class ObjectServiceSmallPathsTest extends TestCase {
+
+	/**
+	 * An ObjectService without collaborators; the given properties are set.
+	 *
+	 * @param array<string, mixed> $properties Property values by name
+	 *
+	 * @return ObjectService
+	 */
+	private function service(array $properties=[]): ObjectService {
+		$service = (new ReflectionClass(ObjectService::class))->newInstanceWithoutConstructor();
+		(function (array $properties): void {
+			foreach ($properties as $name => $value) {
+				$this->{$name} = $value;
+			}
+		})->call($service, $properties);
+
+		return $service;
+	}//end service()
+
+	/**
+	 * Invoke a private method.
+	 *
+	 * @param ObjectService $service The service
+	 * @param string        $method  The method
+	 * @param array         $args    The arguments
+	 *
+	 * @return mixed
+	 */
+	private function call(ObjectService $service, string $method, array $args): mixed {
+		return (new ReflectionMethod(ObjectService::class, $method))->invokeArgs($service, $args);
+	}//end call()
+
+	/**
+	 * An upper-case value that is no uuid is not refused as an upper-case uuid.
+	 *
+	 * @return void
+	 */
+	public function testAnUpperCaseNonUuidIsNotRefused(): void {
+		$this->assertNull($this->call($this->service(), 'refuseAnUpperCaseUuidForANewObject', ['ZAAK-2026-001', true]));
+	}//end testAnUpperCaseNonUuidIsNotRefused()
+
+	/**
+	 * A search that must be scoped by a view, naming none, is refused.
+	 *
+	 * @return void
+	 */
+	public function testAViewScopedSearchWithoutAViewIsRefused(): void {
+		$this->expectException(Exception::class);
+		$this->expectExceptionMessage('Refusing a view-scoped search without a view to scope it by.');
+		$this->call($this->service(), 'scopeSearchQuery', [['_search' => 'x'], new SearchOptions(viewScopeRequired: true)]);
+	}//end testAViewScopedSearchWithoutAViewIsRefused()
+
+	/**
+	 * A client save on a schema without system-owned properties has nothing to enforce.
+	 *
+	 * @return void
+	 */
+	public function testASchemaWithoutSystemOwnedPropertiesEnforcesNothing(): void {
+		$schema = new Schema();
+		$schema->setProperties(['title' => ['type' => 'string']]);
+		$service = $this->service(['currentSchema' => $schema]);
+
+		$result = ClientWrite::run(
+			fn (): mixed => $this->call($service, 'enforceSystemOwned', [['title' => 'a'], ['uuid' => null, 'isCreate' => false]])
+		);
+
+		$this->assertNull($result);
+	}//end testASchemaWithoutSystemOwnedPropertiesEnforcesNothing()
+
+	/**
+	 * The content snippet finder the container builds is used.
+	 *
+	 * @return void
+	 */
+	public function testTheContainersSnippetFinderIsUsed(): void {
+		$finder = new ContentSnippetFinder(
+			$this->createMock(ChunkMapperInterface::class),
+			$this->createMock(ObjectFileRecordsInterface::class),
+			$this->createMock(RedactionVerdictReaderInterface::class),
+			$this->createMock(FileReadRestrictionInterface::class),
+			$this->createMock(LoggerInterface::class)
+		);
+		$container = $this->createMock(IAppContainer::class);
+		$container->expects($this->once())->method('get')->with(ContentSnippetFinder::class)->willReturn($finder);
+
+		$this->assertSame($finder, $this->call($this->service(['container' => $container]), 'contentSnippetFinder', []));
+	}//end testTheContainersSnippetFinderIsUsed()
+}//end class
