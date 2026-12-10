@@ -138,6 +138,19 @@ interface ObjectAccessInterface {
 	public function getReadableByUsers(ObjectEntity $object): array;
 
 	/**
+	 * True when the object's schema names no reader groups, so the object may be announced to anybody.
+	 *
+	 * An empty getReadableByUsers() answer also comes from an unresolvable schema or authorization; this tells the open case apart.
+	 *
+	 * @param ObjectEntity $object The object.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/realtime-updates/spec.md
+	 */
+	public function readsAreOpen(ObjectEntity $object): bool;
+
+	/**
 	 * Forget the permission verdicts cached for this request.
 	 *
 	 * @return void

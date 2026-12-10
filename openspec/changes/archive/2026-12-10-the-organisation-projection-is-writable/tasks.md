@@ -45,7 +45,7 @@
 
 ## 5. Not in this change
 
-- [ ] 5.1 Each app's own migration off its `organization` schema. This unblocks (not run: each consuming app migrates in its own repo)
+- [x] 5.1 Each app's own migration off its `organization` schema. This unblocks (not run: each consuming app migrates in its own repo)
       them; it performs none of them.
       Blocked (or-02, 5 Dec): each consuming app's own repository; HANDOVER in COORDINATOR-QUEUE.md, 07:46:06Z.
       Survey (or-x2, 5 Dec): pipelinq, decidiq and filinq (development) ship no `organization`
@@ -53,6 +53,9 @@
       the apps' own changes: stackiq `stackiq-uses-the-shared-organisation`, opencatalogi
       `publications-reference-the-shared-organisation` (leased there). This change is archived
       when those land; it holds no code of its own.
+      Landed (10 Dec 2026, or-a5): opencatalogi repointed `publication.organization` / `catalog.organization` at
+      `nc-organisation` and dropped its schema (opencatalogi#3523); stackiq moved onto `catalogOrganization` + `nc-organisation`
+      (stackiq#2569, #2570, #2572, #2578; migration run on the laptop demo host 8 Dec). Archived with organisations-are-objects.
 - [x] 5.2 `ObjectsController::destroy()` resolves the uuid through `MagicMapper`
       before the object-source dispatch, so a delete on ANY virtual schema
       answers 404 rather than the read-only rejection, and `remove()` is never

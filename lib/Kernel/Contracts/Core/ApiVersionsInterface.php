@@ -35,6 +35,13 @@ use OCP\IRequest;
 interface ApiVersionsInterface {
 
 	/**
+	 * The response header that names the version which answered (ApiVersionNegotiatorInterface's own literal).
+	 *
+	 * @var string
+	 */
+	public const RESPONSE_HEADER = 'API-Version';
+
+	/**
 	 * Every declared version, served or not.
 	 *
 	 * @return array<string, ApiVersionInterface> Versions keyed by identifier.
@@ -71,4 +78,13 @@ interface ApiVersionsInterface {
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
 	 */
 	public function publicCapabilities(): array;
+
+	/**
+	 * The version identifiers a refusal may offer instead.
+	 *
+	 * @return array<int, string> Served identifiers, lowest first.
+	 *
+	 * @spec openspec/specs/openapi-generation/spec.md
+	 */
+	public function acceptableIdentifiers(): array;
 }//end interface
