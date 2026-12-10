@@ -298,7 +298,7 @@ class ExampleSetStoreTest extends TestCase {
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(static fn (string $id): object => match ($id) {
 			\OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface::class          => $objects,
-			LifecycleActionContext::class => $actions,
+			\OCA\OpenRegister\Kernel\Contracts\Processes\DeclaredStateWritesInterface::class => $actions,
 		});
 		$store = new ExampleSetStore(container: $container, logger: $this->createMock(LoggerInterface::class));
 

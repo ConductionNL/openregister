@@ -153,6 +153,8 @@ deptrac:
             - type: directory
               value: 'lib/Service/Object/DenialQuestion[.]php$'
             - type: directory
+              value: 'lib/Service/Object/DraftOwner[.]php$'
+            - type: directory
               value: 'lib/Service/Object/FileWriteGuardInterface[.]php$'
             - type: directory
               value: 'lib/Service/Object/PermissionAsk[.]php$'
@@ -1026,6 +1028,8 @@ deptrac:
         - type: directory
           value: 'lib/Db/MagicMapper/RbacMatchValue[.]php$'
         - type: directory
+          value: 'lib/Db/MagicMapper/RbacNestedPathSql[.]php$'
+        - type: directory
           value: 'lib/Db/MagicMapper/RbacOperatorTerm[.]php$'
         - type: directory
           value: 'lib/Db/MagicMapper/RbacPermissionAsk[.]php$'
@@ -1695,8 +1699,6 @@ deptrac:
           value: 'lib/Service/Object/DraftListLens[.]php$'
         - type: directory
           value: 'lib/Service/Object/DraftListing[.]php$'
-        - type: directory
-          value: 'lib/Service/Object/DraftOwner[.]php$'
         - type: directory
           value: 'lib/Service/Object/DraftPromoter[.]php$'
         - type: directory
@@ -2709,6 +2711,8 @@ deptrac:
           value: 'lib/Service/Rbac/MountRefresh[.]php$'
         - type: directory
           value: 'lib/Service/Rbac/NarrowedAuthorization[.]php$'
+        - type: directory
+          value: 'lib/Service/Rbac/NestedMatchPath[.]php$'
         - type: directory
           value: 'lib/Service/Rbac/ObjectAccessHistory[.]php$'
         - type: directory
@@ -4342,9 +4346,7 @@ deptrac:
         - type: directory
           value: 'lib/Kernel/Contracts/Configuration/.*$'
         - type: directory
-          value: 'lib/BackgroundJob/(BackfillCalendarLinksJob|BlobMigrationJob|CacheClearAndWarmJob|ConfigurationCheckJob|ConfigurationJobHandlesInterface|ConsistencyCheckJob|ExampleSetDailyRefreshJob|ImportPreviewRunner|ImportRunRetentionJob|IndexReconciliationJob|InstanceSetRunner|NameCacheWarmupJob|OneUseJobKeySweepJob|RecordedTimedJob|SeedDirectoryJob|SweepExpiredExportRunsJob|SyncConfigurationsJob)[.]php$'
-        - type: directory
-          value: 'lib/BackgroundJob/Support/BackfillCalendarLinksSources[.]php$'
+          value: 'lib/BackgroundJob/(BlobMigrationJob|CacheClearAndWarmJob|ConfigurationCheckJob|ConfigurationJobHandlesInterface|ConsistencyCheckJob|ExampleSetDailyRefreshJob|ImportPreviewRunner|ImportRunRetentionJob|IndexReconciliationJob|InstanceSetRunner|NameCacheWarmupJob|OneUseJobKeySweepJob|RecordedTimedJob|SeedDirectoryJob|SweepExpiredExportRunsJob|SyncConfigurationsJob)[.]php$'
         - type: directory
           value: 'lib/BackgroundJob/Support/ConfigurationCheckServices[.]php$'
         - type: directory
@@ -4988,8 +4990,6 @@ deptrac:
         - type: directory
           value: 'lib/BackgroundJob/Support/ArchivalRetentionSources[.]php$'
         - type: directory
-          value: 'lib/BackgroundJob/Support/BackfillCalendarLinksPlatform[.]php$'
-        - type: directory
           value: 'lib/BackgroundJob/Support/DestructionCheckRun[.]php$'
         - type: directory
           value: 'lib/BackgroundJob/Support/DsarDpiaDetectionServices[.]php$'
@@ -5016,7 +5016,7 @@ deptrac:
         - type: directory
           value: 'lib/Command/(EvaluateDetectorCommand|ExpirySweepCommand|RechainAuditTrailCommand|RetentionDryRunCommand|SealAuditBacklogCommand)[.]php$'
         - type: directory
-          value: 'lib/Controller/(AnonymisationBackendController|AnonymisationPipelineController|ArchivalController|ArchivalHeldBackController|ArchivalOverviewController|AuditQueryController|AuditReportController|AuditSinkController|AuditTrailController|ContentReportController|CorrectionsController|DataSubjectRequestController|DsarCaseController|DsarController|ErasurePreviewController|HardeningBarController|HardeningController|HardeningHeldGrantController|HardeningStatementController|MergeController|ProcessingLogController|ProcessingPurposeController|QualityAuditController|QualityController|RetentionController|SearchTrailController|SelectielijstController|SelectielijstReferenceController|SubjectExportController|TmloController|TransferController|VerwerkingsactiviteitenController)[.]php$'
+          value: 'lib/Controller/(AnonymisationBackendController|AnonymisationPipelineController|ArchivalController|ArchivalHeldBackController|ArchivalOverviewController|AuditQueryController|AuditReportController|AuditSinkController|AuditTrailController|ContentReportController|CorrectionsController|DataSubjectRequestController|DsarCaseController|DsarCaseDeadlineController|DsarController|ErasurePreviewController|HardeningBarController|HardeningController|HardeningHeldGrantController|HardeningStatementController|MergeController|ProcessingLogController|ProcessingPurposeController|QualityAuditController|QualityController|RetentionController|SearchTrailController|SelectielijstController|SelectielijstReferenceController|SubjectExportController|TmloController|TransferController|VerwerkingsactiviteitenController)[.]php$'
         - type: directory
           value: 'lib/Controller/Support/AnonymisationBackendControllerServices[.]php$'
         - type: directory
@@ -5442,7 +5442,11 @@ deptrac:
         - type: directory
           value: 'lib/AppHost/Store/Source/[^/]*$'
         - type: directory
-          value: 'lib/BackgroundJob/(BackfillEmailLinkMessageIdJob|BagRefreshJob|CalendarLinkBackfillRun|ConnectionSeamReportJob|ContextChatSubmissionJob|HandoffQueueDrainJob|IntegrationsJobHandlesInterface|OAuth2TokenRefreshJob|RequestAlertJob|SyncDataJob|VaultBacklogMigrationJob|WebhookDeliveryJob|WebhookRetryJob)[.]php$'
+          value: 'lib/BackgroundJob/(BackfillCalendarLinksJob|BackfillEmailLinkMessageIdJob|BagRefreshJob|CalendarLinkBackfillRun|ConnectionSeamReportJob|ContextChatSubmissionJob|HandoffQueueDrainJob|IntegrationsJobHandlesInterface|OAuth2TokenRefreshJob|RequestAlertJob|SyncDataJob|VaultBacklogMigrationJob|WebhookDeliveryJob|WebhookRetryJob)[.]php$'
+        - type: directory
+          value: 'lib/BackgroundJob/Support/BackfillCalendarLinksPlatform[.]php$'
+        - type: directory
+          value: 'lib/BackgroundJob/Support/BackfillCalendarLinksSources[.]php$'
         - type: directory
           value: 'lib/BackgroundJob/Support/OAuth2TokenRefreshServices[.]php$'
         - type: directory
@@ -5838,7 +5842,7 @@ deptrac:
         - type: directory
           value: 'lib/BackgroundJob/(OriginalRetentionJob|PublishedDigestVerifyJob|UploadSessionCleanupJob)[.]php$'
         - type: directory
-          value: 'lib/Controller/(ChunkedUploadController|FileDisclosuresController|InboundMessageController|RedactionCustodyController|RedactionReviewMarkController)[.]php$'
+          value: 'lib/Controller/(AnonymiserEntityTypesController|ChunkedUploadController|FileDisclosuresController|InboundMessageController|RedactionCustodyController|RedactionReviewMarkController)[.]php$'
         - type: directory
           value: 'lib/Db/(DecisionMetadataChange|EntityRelationMapper|FileDigest|FileDigestMapper|FilesMapperBindings|FilesMapperRegistrar|OriginalCustody|OriginalCustodyMapper|RedactionReviewMark|RedactionReviewMarkMapper|UploadSession|UploadSessionMapper)[.]php$'
         - type: directory

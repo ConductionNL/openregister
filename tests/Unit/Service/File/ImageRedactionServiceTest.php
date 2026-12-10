@@ -663,6 +663,46 @@ final class ImageRedactionServiceTest extends TestCase {
 		$this->assertSame(['anonymiq' => ['status' => 'ran', 'reason' => null]], $detection->detectors);
 	}//end testAScannedPdfWithOcrWordsAlsoHandsItsPageImage()
 
+	public function testARunRecordsOnlyTheClassesTheDetectorChecked(): void {
+		$this->ocrWords(self::janJansen());
+		$this->relations->method('findEntitiesForFile')->willReturn([]);
+		$this->anonymiq->method('isInstalled')->willReturn(true);
+		$this->anonymiq->expects($this->exactly(2))->method('detect')->willReturnOnConsecutiveCalls(
+			['regions' => [], 'detector' => ['name' => 'anonymiq', 'version' => '0.4.1', 'classes' => ['FACE', 'SIGNATURE']]],
+			['regions' => [], 'detector' => ['name' => 'anonymiq', 'version' => '0.4.1', 'classes' => ['SIGNATURE']]]
+		);
+
+		$page = static fn (int $image): string => '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 100 100] /Resources << /XObject << /Im1 '.$image.' 0 R >> >> /Contents 5 0 R >>';
+		$pdf = PdfImageFixture::pdf(
+			[
+				'<< /Type /Catalog /Pages 2 0 R >>',
+				'<< /Type /Pages /Kids [3 0 R 4 0 R] /Count 2 >>',
+				$page(6),
+				$page(7),
+				PdfImageFixture::stream('/Filter /FlateDecode', (string)gzcompress('q 100 0 0 100 0 0 cm /Im1 Do Q')),
+				PdfImageFixture::jpegImage(),
+				PdfImageFixture::jpegImage(),
+			]
+		);
+		$detection = $this->pdfService()->detectImage($this->file('scan.pdf', 'application/pdf', $pdf));
+
+		$this->assertSame(['anonymiq' => ['status' => 'ran', 'reason' => null, 'classes' => ['SIGNATURE']]], $detection->detectors);
+		$this->assertSame(['SIGNATURE'], $detection->checkedClasses());
+		$this->assertSame(['SIGNATURE'], $detection->toArray()['checkedClasses']);
+	}//end testARunRecordsOnlyTheClassesTheDetectorChecked()
+
+	public function testADetectorThatDoesNotNameItsClassesLeavesThemUnknown(): void {
+		$this->ocrWords(self::janJansen());
+		$this->relations->method('findEntitiesForFile')->willReturn([]);
+		$this->anonymiq->method('isInstalled')->willReturn(true);
+		$this->anonymiq->method('detect')->willReturn(['regions' => [], 'detector' => ['name' => 'anonymiq', 'version' => '0.4.1']]);
+
+		$pdf = PdfImageFixture::onePage(PdfImageFixture::jpegImage());
+		$detection = $this->pdfService()->detectImage($this->file('scan.pdf', 'application/pdf', $pdf));
+
+		$this->assertNull($detection->checkedClasses());
+	}//end testADetectorThatDoesNotNameItsClassesLeavesThemUnknown()
+
 	public function testARegionIsUniformFillAfterBurning(): void {
 		$region = new ImageRegion(null, ['x' => 0.25, 'y' => 0.25, 'w' => 0.5, 'h' => 0.25], 'PERSON', 0.9, 'ocr-text');
 

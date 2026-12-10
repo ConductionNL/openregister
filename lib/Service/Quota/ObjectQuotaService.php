@@ -22,10 +22,10 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Quota;
 
-use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 
 /**
  * Reads a schema's per-organisation object quota and counts an organisation's objects.
@@ -55,13 +55,13 @@ class ObjectQuotaService implements ObjectQuotaServiceInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param MagicMapperInterface    $objects   The object store, for the unrestricted count.
+	 * @param ObjectReaderInterface   $objects   The object store, for the unrestricted count.
 	 * @param RegisterMapperInterface $registers Resolves the register the count runs in.
 	 *
 	 * @spec openspec/specs/tenant-quotas/spec.md
 	 */
 	public function __construct(
-		private readonly MagicMapperInterface $objects,
+		private readonly ObjectReaderInterface $objects,
 		private readonly RegisterMapperInterface $registers,
 	) {
 	}//end __construct()

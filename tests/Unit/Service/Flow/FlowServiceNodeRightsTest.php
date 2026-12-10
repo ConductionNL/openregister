@@ -71,6 +71,8 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Flow\FlowServicePlatform
  * @uses \OCA\OpenRegister\Service\Flow\FlowTriggerValidator
  * @uses \OCA\OpenRegister\Service\Flow\FlowWebhookResponse
+ * @uses \OCA\OpenRegister\Db\Flow\FlowSelection
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
 final class FlowServiceNodeRightsTest extends TestCase {
 
