@@ -183,8 +183,9 @@ class RetentionService implements RetentionServiceInterface {
 	}//end archivalRetention()
 
 	/**
-	 * The schema's category, unless this record names its own through the
-	 * property the schema declares for that (DECISIONS row 48).
+	 * The schema's category, unless an archivist assigned this record its own
+	 * (openregister#2030) or it names its own through the property the schema
+	 * declares for that (DECISIONS row 48).
 	 *
 	 * @param ObjectEntity $object        The record.
 	 * @param array        $archiveConfig The schema's archive block.
@@ -192,9 +193,10 @@ class RetentionService implements RetentionServiceInterface {
 	 * @return string|null
 	 */
 	private static function effectiveCategory(ObjectEntity $object, array $archiveConfig): ?string {
-		return (new ClassificationOverride())->effective(
+		return (new ClassificationOverride())->effectiveForRecord(
 			declaration: new CategoryDeclaration(archive: $archiveConfig),
-			data: $object->getObject()
+			data: $object->getObject(),
+			retention: $object->getRetention()
 		);
 	}//end effectiveCategory()
 
@@ -343,6 +345,11 @@ class RetentionService implements RetentionServiceInterface {
 
 		$data = $object->getObject();
 		$this->guardClassificationOverride(schema: $update->schema, data: $data);
+
+		// An archivist's assignment wins over the property, so changing the property changes nothing.
+		if ((new ClassificationOverride())->assigned(retention: $object->getRetention()) !== null) {
+			return $object;
+		}
 
 		$declaration = new CategoryDeclaration(archive: $update->schema->getArchive(), configuration: ($update->schema->getConfiguration() ?? []));
 		return $this->rederiveCategory(update: $update, effective: (new ClassificationOverride())->effective(declaration: $declaration, data: $data));

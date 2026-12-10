@@ -168,6 +168,9 @@ use OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy;
  * @uses   \OCA\OpenRegister\Db\Schema\SchemaPropertyDocument
  * @uses   \OCA\OpenRegister\Formats\UuidFormat
  * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditedChange
+ * @uses \OCA\OpenRegister\Db\Schema\InlineComposition
+ * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealRules
+ * @uses \OCA\OpenRegister\Support\RouteUrlTemplate
  */
 final class SaveObjectWriteTransactionTest extends TestCase {
 

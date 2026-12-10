@@ -45,6 +45,8 @@ use OCA\OpenRegister\Tests\Unit\Service\Object\Support\ObjectServiceFactory;
  * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectShapingServices
  * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectStorageServices
  * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectWriteServices
+ * @uses \OCA\OpenRegister\Service\Object\ObjectUpdateOptions
+ * @uses \OCA\OpenRegister\Service\SearchPeriod
  */
 class ObjectServiceSaveObjectsGoldenTest extends TestCase {
 

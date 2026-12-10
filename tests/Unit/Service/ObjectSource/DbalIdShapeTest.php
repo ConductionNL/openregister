@@ -19,6 +19,7 @@ use PHPUnit\Framework\TestCase;
  * An id part that is not an integer cannot name a row by an integer column (#2157).
  *
  * @covers \OCA\OpenRegister\Service\ObjectSource\DbalIdShape
+ * @uses \OCA\OpenRegister\Db\Schema
  */
 class DbalIdShapeTest extends TestCase {
 

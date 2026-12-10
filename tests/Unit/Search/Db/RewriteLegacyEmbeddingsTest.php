@@ -42,6 +42,9 @@ class RewriteLegacyEmbeddingsTest extends TestCase {
 	/** @var array<string, string> */
 	private array $config = [];
 
+	/** Whether the select fails. */
+	private bool $failRead = false;
+
 	/**
 	 * Legacy rows are rewritten as JSON; JSON and unreadable rows are left; the cursor ends 'done'.
 	 *
@@ -94,6 +97,67 @@ class RewriteLegacyEmbeddingsTest extends TestCase {
 	}//end testARunResumesAfterTheCursor()
 
 	/**
+	 * The step names itself in the upgrade output.
+	 *
+	 * @return void
+	 */
+	public function testTheStepHasAName(): void {
+		$this->assertSame('Store OpenRegister embeddings as JSON', $this->step()->getName());
+	}//end testTheStepHasAName()
+
+	/**
+	 * A failing read is a warning, and the cursor is left for the next upgrade.
+	 *
+	 * @return void
+	 */
+	public function testAFailedReadWarnsAndKeepsTheCursor(): void {
+		$this->config[RewriteLegacyEmbeddings::CURSOR_KEY] = '4';
+		$this->failRead = true;
+
+		$output = $this->createMock(IOutput::class);
+		$output->expects($this->once())->method('warning')->with(
+			'Embeddings could not be rewritten as JSON now (database gone); the next upgrade retries. Both formats are read.'
+		);
+		$output->expects($this->never())->method('info');
+		$this->step()->run($output);
+
+		$this->assertSame('4', $this->config[RewriteLegacyEmbeddings::CURSOR_KEY]);
+	}//end testAFailedReadWarnsAndKeepsTheCursor()
+
+	/**
+	 * A full batch with the budget spent stops there and reports the table as not done.
+	 *
+	 * @return void
+	 */
+	public function testASpentBudgetStopsAfterAFullBatch(): void {
+		for ($id = 1; $id <= 250; $id++) {
+			$this->table[$id] = serialize([(float)$id]);
+		}
+
+		[$rewritten, $last, $complete] = $this->step()->convert(afterId: 0, budget: 0.0);
+
+		$this->assertSame([200, 200, false], [$rewritten, $last, $complete]);
+		$this->assertSame('[200.0]', $this->table[200]);
+		$this->assertSame(serialize([201.0]), $this->table[201], 'rows after the batch wait for the next run');
+	}//end testASpentBudgetStopsAfterAFullBatch()
+
+	/**
+	 * A stream column is read before it is checked; a legacy-looking value that does not unserialize is left.
+	 *
+	 * @return void
+	 */
+	public function testAStreamIsReadAndAnUnreadableLegacyValueIsLeft(): void {
+		$stream = fopen('php://memory', 'r+');
+		fwrite($stream, serialize([4.0, 2.0]));
+		rewind($stream);
+		$this->table = [1 => $stream, 2 => 'a:2:{broken'];
+
+		$this->assertSame([1, 2, true], $this->step()->convert(afterId: 0, budget: 60.0));
+		$this->assertSame('[4.0,2.0]', $this->table[1]);
+		$this->assertSame('a:2:{broken', $this->table[2]);
+	}//end testAStreamIsReadAndAnUnreadableLegacyValueIsLeft()
+
+	/**
 	 * The step over the fake table and config.
 	 *
 	 * @return RewriteLegacyEmbeddings
@@ -123,7 +187,7 @@ class RewriteLegacyEmbeddingsTest extends TestCase {
 	 * @return IQueryBuilder
 	 */
 	private function queryBuilder(): IQueryBuilder {
-		$state = (object)['params' => [], 'set' => null, 'update' => false];
+		$state = (object)['params' => [], 'set' => null, 'update' => false, 'limit' => null];
 		$qb = $this->createMock(IQueryBuilder::class);
 		$expr = $this->createMock(IExpressionBuilder::class);
 		$expr->method('gt')->willReturn('gt');
@@ -135,7 +199,13 @@ class RewriteLegacyEmbeddingsTest extends TestCase {
 				return ':p' . count($state->params);
 			}
 		);
-		foreach (['select', 'from', 'where', 'orderBy', 'setMaxResults'] as $fluent) {
+		$qb->method('setMaxResults')->willReturnCallback(
+			function (?int $limit) use ($qb, $state): IQueryBuilder {
+				$state->limit = $limit;
+				return $qb;
+			}
+		);
+		foreach (['select', 'from', 'where', 'orderBy'] as $fluent) {
 			$qb->method($fluent)->willReturnSelf();
 		}
 
@@ -153,12 +223,20 @@ class RewriteLegacyEmbeddingsTest extends TestCase {
 		);
 		$qb->method('executeQuery')->willReturnCallback(
 			function () use ($state): IResult {
+				if ($this->failRead === true) {
+					throw new \RuntimeException('database gone');
+				}
+
 				$after = (int)$state->params[0];
 				$rows = [];
 				foreach ($this->table as $id => $embedding) {
 					if ($id > $after) {
 						$rows[] = ['id' => $id, 'embedding' => $embedding];
 					}
+				}
+
+				if ($state->limit !== null) {
+					$rows = array_slice($rows, 0, $state->limit);
 				}
 
 				$result = $this->createMock(IResult::class);

@@ -69,6 +69,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Object\SafeguardBatchRun
  * @uses \OCA\OpenRegister\Service\Object\SafeguardRejection
  * @uses \OCA\OpenRegister\Service\Object\SaveObjects\BulkSaveRun
+ * @uses \OCA\OpenRegister\Service\Object\ObjectUpdateOptions
  */
 class DecisionTableBulkGuardTest extends TestCase {
 

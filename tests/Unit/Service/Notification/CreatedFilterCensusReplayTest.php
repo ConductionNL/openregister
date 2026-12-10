@@ -30,6 +30,14 @@ use PHPUnit\Framework\TestCase;
  *   it with the scheduled evaluator (before #12241 task 2.3 they matched nothing).
  *
  * @covers \OCA\OpenRegister\Notifications\Service\Notification\NotificationTriggerMatcher
+ * @uses \OCA\OpenRegister\Notifications\Service\Notification\FilterValueComparison
+ * @uses \OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterClause
+ * @uses \OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterDates
+ * @uses \OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterEvaluator
+ * @uses \OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterGrammar
+ * @uses \OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterParser
+ * @uses \OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterPosition
+ * @uses \OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterTarget
  */
 final class CreatedFilterCensusReplayTest extends TestCase {
 

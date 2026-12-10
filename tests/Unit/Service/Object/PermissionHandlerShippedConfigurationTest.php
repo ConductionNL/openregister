@@ -73,6 +73,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Service\Rbac\ReadRuleTenancy
  * @uses   \OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation
  * @uses   \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
+ * @uses \OCA\OpenRegister\Service\Rbac\NarrowedAuthorization
  */
 class PermissionHandlerShippedConfigurationTest extends TestCase {
 

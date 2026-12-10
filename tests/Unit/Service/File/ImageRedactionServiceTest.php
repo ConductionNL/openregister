@@ -72,6 +72,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\File\PdfPageBlanker
  * @uses \OCA\OpenRegister\Service\File\PdfScanPage
  * @uses \OCA\OpenRegister\Service\File\PdfTextLayerWords
+ * @uses \OCA\OpenRegister\Files\Service\TextExtraction\EntityCategory
  */
 final class ImageRedactionServiceTest extends TestCase {
 

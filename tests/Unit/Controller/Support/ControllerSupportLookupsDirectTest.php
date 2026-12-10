@@ -50,6 +50,7 @@ use RuntimeException;
  * @covers \OCA\OpenRegister\Controller\Support\ObjectSharingEndpoint
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Kernel\Contracts\ObjectRef
+ * @uses \OCA\OpenRegister\Controller\Support\HiddenObjectAnswer
  */
 class ControllerSupportLookupsDirectTest extends TestCase {
 	public function testOnlyMailTypesAreHandled(): void {

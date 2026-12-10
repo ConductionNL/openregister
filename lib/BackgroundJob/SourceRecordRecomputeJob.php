@@ -75,7 +75,8 @@ class SourceRecordRecomputeJob extends ActorForwardedJob {
 			userSession: $actor->userSession,
 			userManager: $actor->userManager,
 			organisation: $actor->organisation,
-			logger: $actor->logger
+			logger: $actor->logger,
+			entryStore: $actor->entryStore
 		);
 	}//end __construct()
 

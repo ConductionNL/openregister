@@ -176,4 +176,16 @@ class ObjectsProviderIndexNarrowingTest extends TestCase {
 
 		$this->assertSame([5, 6, 7], $this->objectQueries[0]['@self']['schema']);
 	}
+
+	public function testAQueryWithoutATermFilterIsNotNarrowed(): void {
+		$query = $this->createMock(ISearchQuery::class);
+		$query->method('getTerm')->willReturn('kapvergunning');
+		$query->method('getLimit')->willReturn(25);
+		$query->method('getCursor')->willReturn(null);
+		$query->method('getFilter')->willReturn(null);
+
+		$this->provider(candidates: [6])->search($this->createMock(IUser::class), $query);
+
+		$this->assertSame([5, 6, 7], $this->objectQueries[0]['@self']['schema']);
+	}
 }

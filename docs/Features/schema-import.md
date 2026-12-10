@@ -125,7 +125,7 @@ three-way merge that never silently destroys local work:
   and in the source is reported as a **conflict** and is not overwritten
   until confirmed per-property via `resolveConflicts: ["name", ...]`;
 - the apply flows through the standard schema-update path, so the
-  [schema versioning](../../openspec/specs/schema-migration/spec.md)
+  [schema versioning](https://github.com/ConductionNL/openregister/blob/main/openspec/specs/schema-migration/spec.md)
   version bump / changelog / breaking-change gate apply as for any other
   update.
 

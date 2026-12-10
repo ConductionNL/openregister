@@ -25,6 +25,7 @@ use OCA\OpenRegister\Service\RetentionClock;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Exception\ValidationException;
 use OCA\OpenRegister\Service\Archival\Appraisal;
 use OCA\OpenRegister\Service\Archival\ArchivalDeclarationReader;
 use OCA\OpenRegister\Service\Archival\ArchivalNominationService;
@@ -683,5 +684,77 @@ class ArchivalNominationServiceTest extends TestCase {
 		$this->assertSame('2.3', $nomination['selectionListRow']);
 		$this->assertSame('2.3', $object->getRetention()['classification']);
 		$this->assertSame('bewaren', $object->getRetention()['archiefnominatie']);
+	}
+
+	/**
+	 * The selectielijst of the reclassify tests: rows 1.1 and 2.3.
+	 *
+	 * @return void
+	 */
+	private function twoRows(): void {
+		$this->retentionService->method('lookupSelectielijstEntry')->willReturnCallback(
+			static fn (string $category): ?array => [
+				'1.1' => ['categorie' => '1.1', 'archiefnominatie' => 'vernietigen', 'bewaartermijn' => 'P5Y'],
+				'2.3' => ['categorie' => '2.3', 'archiefnominatie' => 'bewaren', 'bewaartermijn' => 'P20Y'],
+			][$category] ?? null
+		);
+		$this->retentionService->method('calculateArchiveActionDate')->willReturn('2046-03-01');
+	}
+
+	public function testAnAssignedCategoryWinsOverTheRecordsPropertyAndTheSchema(): void {
+		$this->twoRows();
+		$object = $this->object();
+		$object->setObject(['selectielijstCategorie' => '1.1']);
+		$schema = $this->schema(['enabled' => true, 'classification' => '1.1', 'classificationProperty' => 'selectielijstCategorie']);
+
+		$nomination = $this->service->reclassify(
+			request: new NominationRecompute(object: $object, schema: $schema, actor: 'els', reason: 'besluit 12'),
+			classification: '2.3'
+		);
+
+		$this->assertSame('reclassify', $nomination['trigger']);
+		$this->assertSame('els', $nomination['actor']);
+		$this->assertSame('besluit 12', $nomination['reason']);
+		$this->assertSame('2.3', $nomination['selectionListRow']);
+		$retention = $object->getRetention();
+		$this->assertSame('bewaren', $retention['archiefnominatie']);
+		$this->assertSame('2.3', $retention['classificationAssignment']['classification']);
+		$this->assertSame('els', $retention['classificationAssignment']['actor']);
+
+		// A later closure nominates under the assigned category too.
+		$this->assertSame('2.3', $this->service->nominate(object: $object, schema: $schema)['selectionListRow']);
+	}
+
+	public function testAnAssignedCategoryThatMatchesNoRowIsRefusedAndChangesNothing(): void {
+		$this->twoRows();
+		$object = $this->object();
+		$object->setRetention(['archiefnominatie' => 'vernietigen']);
+
+		try {
+			$this->service->reclassify(
+				request: new NominationRecompute(object: $object, schema: $this->schema(['enabled' => true, 'classification' => '1.1']), actor: 'els', reason: 'x'),
+				classification: '9.9'
+			);
+			$this->fail('An unknown category was accepted');
+		} catch (ValidationException $e) {
+			$this->assertStringContainsString('"9.9"', $e->getMessage());
+		}
+
+		$this->assertSame(['archiefnominatie' => 'vernietigen'], $object->getRetention());
+	}
+
+	public function testRemovingTheAssignmentFallsBackToTheSchemasCategory(): void {
+		$this->twoRows();
+		$object = $this->object();
+		$object->setRetention(['classificationAssignment' => ['classification' => '2.3']]);
+		$schema = $this->schema(['enabled' => true, 'classification' => '1.1']);
+
+		$nomination = $this->service->reclassify(
+			request: new NominationRecompute(object: $object, schema: $schema, actor: 'els', reason: 'teruggedraaid'),
+			classification: null
+		);
+
+		$this->assertSame('1.1', $nomination['selectionListRow']);
+		$this->assertArrayNotHasKey('classificationAssignment', $object->getRetention());
 	}
 }

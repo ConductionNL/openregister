@@ -69,6 +69,7 @@ use stdClass;
  * @uses \OCA\OpenRegister\Service\Rbac\SchemaManageGate
  * @uses \OCA\OpenRegister\Service\SharedMasterDataService
  * @uses \OCA\OpenRegister\Service\TenantLogRedactor
+ * @uses \OCA\OpenRegister\Db\AuditTrail
  */
 class CollaboratorFactoriesTest extends TestCase {
 

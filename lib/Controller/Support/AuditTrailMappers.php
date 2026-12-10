@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller\Support;
 
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
+use OCA\OpenRegister\Db\AuditTrailMapper;
 
 /**
  * The mappers and repositories of the audit trail API.
@@ -33,12 +33,12 @@ final class AuditTrailMappers {
 	/**
 	 * Bundle the services.
 	 *
-	 * @param AuditTrailMapperInterface $auditTrailMapper The audit trail mapper
+	 * @param AuditTrailMapper $auditTrailMapper The audit trail mapper
 	 *
 	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-audit-trail-must-use-cryptographic-hash-chaining
 	 */
 	public function __construct(
-		public readonly AuditTrailMapperInterface $auditTrailMapper,
+		public readonly AuditTrailMapper $auditTrailMapper,
 	) {
 	}//end __construct()
 }//end class
