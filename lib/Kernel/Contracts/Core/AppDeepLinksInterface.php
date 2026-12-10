@@ -24,8 +24,9 @@ use OCA\OpenRegister\Service\DeepLinkResolverInterface;
 /**
  * What Core asks of the deep link registry to present an object as the app that owns it.
  *
- * Core search builds each result with the owning app's link, icon and label; the
- * registry lives in Integrations and binds its answer in its own wiring.
+ * Core search builds each result with the owning app's link, icon and label, and the
+ * comments catalogue names one collection per claiming app; the registry lives in
+ * Integrations and binds its answer in its own wiring.
  *
  * @spec openspec/specs/deep-link-registry/spec.md#requirement-deep-link-registry-shall-resolve-urls-for-unified-search-results
  */
@@ -55,4 +56,24 @@ interface AppDeepLinksInterface extends DeepLinkResolverInterface {
 	 * @spec openspec/specs/deep-link-registry/spec.md#requirement-a-file-hit-opens-in-the-app-that-registered-a-file-route
 	 */
 	public function resolveFileUrl(int $registerId, int $schemaId, array $fileData): ?string;
+	/**
+	 * Every registration, one per claimed (register, schema) combination.
+	 *
+	 * @return array<int,\OCA\OpenRegister\Dto\DeepLinkRegistration> The registrations, in the order they were added.
+	 *
+	 * @spec openspec/changes/platform-comments-entity/tasks.md#task-1.1
+	 */
+	public function registrations(): array;
+
+	/**
+	 * The app that claimed a register and schema.
+	 *
+	 * @param int $registerId The register's id.
+	 * @param int $schemaId   The schema's id.
+	 *
+	 * @return string|null The claiming app's id, or null when no app claimed the pair.
+	 *
+	 * @spec openspec/changes/platform-comments-entity/tasks.md#task-1.2
+	 */
+	public function resolveAppId(int $registerId, int $schemaId): ?string;
 }//end interface

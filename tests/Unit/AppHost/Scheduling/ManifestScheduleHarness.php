@@ -42,7 +42,6 @@ use OCA\OpenRegister\Db\FlowVersionMapper;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Organisation;
-use OCA\OpenRegister\Db\OrganisationMapper;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
@@ -62,6 +61,7 @@ use OCA\OpenRegister\Service\Flow\FlowService;
 use OCA\OpenRegister\Service\Flow\FlowTenantMembership;
 use OCA\OpenRegister\Service\Flow\FlowTriggerValidator;
 use OCA\OpenRegister\Service\Flow\FlowVersionService;
+use OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IAppConfig;
 use OCP\IUser;
@@ -348,21 +348,21 @@ abstract class ManifestScheduleHarness extends TestCase {
 	}
 
 	/**
-	 * The organisation holding the members.
+	 * The tenancy port answering membership of the organisation holding the members.
 	 *
-	 * @return OrganisationMapper&MockObject The mapper.
+	 * @return TenancyInterface&MockObject The port.
 	 */
-	private function organisations(): OrganisationMapper&MockObject {
-		$mapper = $this->createMock(OrganisationMapper::class);
-		$mapper->method('findByUuid')->willReturnCallback(
-			function (): Organisation {
+	private function organisations(): TenancyInterface&MockObject {
+		$tenancy = $this->createMock(TenancyInterface::class);
+		$tenancy->method('isMemberOfOrganisation')->willReturnCallback(
+			function (string $organisationUuid, string $userId): bool {
 				$organisation = new Organisation();
 				$organisation->setUsers($this->members);
-				return $organisation;
+				return $organisation->hasUser($userId);
 			}
 		);
 
-		return $mapper;
+		return $tenancy;
 	}
 
 	/**

@@ -23,9 +23,9 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Flow\Oversight;
 
 use InvalidArgumentException;
-use OCA\OpenRegister\Db\AuditTrail;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
-use OCA\OpenRegister\Db\OrganisationMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditEntry;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditEntryWriterInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface;
 use OCA\OpenRegister\Service\Flow\Oversight\HaltLookup;
 use OCA\OpenRegister\Service\Flow\Oversight\HaltRequest;
 use OCA\OpenRegister\Service\Flow\Oversight\OrganisationHaltRecords;
@@ -53,9 +53,9 @@ class OrganisationHaltStoreTest extends TestCase {
 	/**
 	 * Where the history goes.
 	 *
-	 * @var AuditTrailMapperInterface&MockObject
+	 * @var AuditEntryWriterInterface&MockObject
 	 */
-	private AuditTrailMapperInterface&MockObject $audit;
+	private AuditEntryWriterInterface&MockObject $audit;
 
 	/**
 	 * Records an unrecorded act.
@@ -78,7 +78,7 @@ class OrganisationHaltStoreTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->audit   = $this->createMock(AuditTrailMapperInterface::class);
+		$this->audit   = $this->createMock(AuditEntryWriterInterface::class);
 		$this->logger  = $this->createMock(LoggerInterface::class);
 		$this->session = $this->createMock(IUserSession::class);
 	}//end setUp()
@@ -104,7 +104,7 @@ class OrganisationHaltStoreTest extends TestCase {
 		return new OrganisationHaltService(
 			records: new OrganisationHaltRecords(appConfig: $config, audit: $this->audit),
 			session: $this->session,
-			organisations: $this->createMock(OrganisationMapperInterface::class),
+			organisations: $this->createMock(TenancyInterface::class),
 			logger: $this->logger
 		);
 	}//end service()
@@ -152,7 +152,7 @@ class OrganisationHaltStoreTest extends TestCase {
 	 */
 	public function testReleasingWithoutASessionIsRefused(): void {
 		$this->session->method('getUser')->willReturn(null);
-		$this->audit->expects($this->never())->method('insertAuditTrails');
+		$this->audit->expects($this->never())->method('writeAuditEntries');
 
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('Releasing a halt needs an actor, and there is no session.');
@@ -169,7 +169,7 @@ class OrganisationHaltStoreTest extends TestCase {
 		$this->signIn();
 		$this->storeHalts([self::halt('h-1', 'app-a', 'app-a.')]);
 		$before = $this->stored;
-		$this->audit->expects($this->never())->method('insertAuditTrails');
+		$this->audit->expects($this->never())->method('writeAuditEntries');
 
 		$this->assertFalse($this->service()->release('h-9'));
 		$this->assertSame($before, $this->stored);
@@ -184,16 +184,15 @@ class OrganisationHaltStoreTest extends TestCase {
 		$this->signIn();
 		$this->storeHalts([self::halt('h-1', 'app-a', 'app-a.'), self::halt('h-2', 'app-b', 'app-b.')]);
 		$this->audit->expects($this->once())
-			->method('insertAuditTrails')
+			->method('writeAuditEntries')
 			->with(
 				$this->callback(
-					static fn (array $rows): bool => $rows[0] instanceof AuditTrail
-						&& $rows[0]->getAction() === OrganisationHaltService::ACTION_RELEASED
-						&& $rows[0]->getChanged()['id'] === 'h-1'
-						&& $rows[0]->getUser() === 'oversight'
+					static fn (array $rows): bool => $rows[0] instanceof AuditEntry
+						&& $rows[0]->action === OrganisationHaltService::ACTION_RELEASED
+						&& $rows[0]->changed['id'] === 'h-1'
+						&& $rows[0]->user === 'oversight'
 				)
-			)
-			->willReturn([]);
+			);
 
 		$service = $this->service();
 
@@ -250,7 +249,7 @@ class OrganisationHaltStoreTest extends TestCase {
 	 */
 	public function testAFailedAuditWriteIsLoggedAndTheHaltStands(): void {
 		$this->signIn();
-		$this->audit->method('insertAuditTrails')->willThrowException(new RuntimeException('db down'));
+		$this->audit->method('writeAuditEntries')->willThrowException(new RuntimeException('db down'));
 		$this->logger->expects($this->once())
 			->method('error')
 			->with('[OrganisationHalt] the act happened but was not recorded: db down');

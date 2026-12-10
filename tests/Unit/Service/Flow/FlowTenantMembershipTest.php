@@ -20,17 +20,15 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
-use OCA\OpenRegister\Db\Organisation;
-use OCA\OpenRegister\Db\OrganisationMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface;
 use OCA\OpenRegister\Service\Flow\FlowTenantMembership;
-use OCP\AppFramework\Db\DoesNotExistException;
+use RuntimeException;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Membership is the organisation's own user list; an unknown organisation has no members.
  *
  * @covers \OCA\OpenRegister\Service\Flow\FlowTenantMembership
- * @uses \OCA\OpenRegister\Db\Organisation
  */
 final class FlowTenantMembershipTest extends TestCase {
 
@@ -40,25 +38,25 @@ final class FlowTenantMembershipTest extends TestCase {
 	 * @return void
 	 */
 	public function testMembershipFollowsTheOrganisationsUsers(): void {
-		$organisation = new Organisation();
-		$organisation->setUsers(['alice']);
-		$mapper = $this->createMock(OrganisationMapperInterface::class);
-		$mapper->method('findByUuid')->with('org-1')->willReturn($organisation);
-		$membership = new FlowTenantMembership(organisations: $mapper);
+		$tenancy = $this->createMock(TenancyInterface::class);
+		$tenancy->method('isMemberOfOrganisation')->willReturnCallback(
+			static fn (string $organisationUuid, string $userId): bool => $organisationUuid === 'org-1' && $userId === 'alice'
+		);
+		$membership = new FlowTenantMembership(tenancy: $tenancy);
 
 		$this->assertTrue($membership->isMember(uid: 'alice', organisation: 'org-1'));
 		$this->assertFalse($membership->isMember(uid: 'mallory', organisation: 'org-1'));
 	}//end testMembershipFollowsTheOrganisationsUsers()
 
 	/**
-	 * An organisation that cannot be found has no members.
+	 * An organisation that cannot be read has no members: the check fails closed.
 	 *
 	 * @return void
 	 */
-	public function testAnUnknownOrganisationHasNoMembers(): void {
-		$mapper = $this->createMock(OrganisationMapperInterface::class);
-		$mapper->method('findByUuid')->willThrowException(new DoesNotExistException('gone'));
+	public function testAnUnreadableOrganisationHasNoMembers(): void {
+		$tenancy = $this->createMock(TenancyInterface::class);
+		$tenancy->method('isMemberOfOrganisation')->willThrowException(new RuntimeException('database gone'));
 
-		$this->assertFalse((new FlowTenantMembership(organisations: $mapper))->isMember(uid: 'alice', organisation: 'org-x'));
+		$this->assertFalse((new FlowTenantMembership(tenancy: $tenancy))->isMember(uid: 'alice', organisation: 'org-x'));
 	}//end testAnUnknownOrganisationHasNoMembers()
 }//end class

@@ -144,7 +144,7 @@ final class FlowServiceNodeRightsTest extends TestCase {
 		$appConfig->method('getValueString')->willReturn('{}');
 
 		$services = [
-			'OCA\OpenRegister\Service\OrganisationServiceInterface' => $this->organisations(),
+			\OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface::class => $this->organisations(),
 			FlowNodeRightsGuardInterface::class => new FlowNodeRightsGuard(nodes: $nodes, access: $access, appConfig: $appConfig),
 			FlowNodePreflight::class => $this->createMock(FlowNodePreflight::class),
 		];

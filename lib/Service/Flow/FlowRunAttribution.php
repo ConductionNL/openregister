@@ -31,6 +31,7 @@ namespace OCA\OpenRegister\Service\Flow;
 
 use OCA\OpenRegister\Db\Flow;
 use OCA\OpenRegister\Db\FlowMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -421,8 +422,8 @@ class FlowRunAttribution {
 	 */
 	private function activeOrganisation(): ?string {
 		try {
-			$organisationService = $this->container->get('OCA\OpenRegister\Service\OrganisationServiceInterface');
-			$uuid = $organisationService->getActiveOrganisation()?->getUuid();
+			$tenancy = $this->container->get(TenancyInterface::class);
+			$uuid = $tenancy->getActiveOrganisation()?->getUuid();
 		} catch (Throwable $e) {
 			$this->logger->debug(
 				message: '[FlowRunAttribution] Could not resolve the active organisation: ' . $e->getMessage(),

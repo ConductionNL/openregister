@@ -20,12 +20,12 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Flow\Oversight;
 
-use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\Organisation;
-use OCA\OpenRegister\Db\OrganisationMapper;
 use OCA\OpenRegister\Service\Flow\Oversight\HaltRequest;
 use OCA\OpenRegister\Service\Flow\Oversight\OrganisationHaltRecords;
 use OCA\OpenRegister\Service\Flow\Oversight\OrganisationHaltService;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditEntryWriterInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface;
 use OCP\IAppConfig;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -39,7 +39,6 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Service\Flow\Oversight\OrganisationHaltRecords
  * @uses   \OCA\OpenRegister\Service\Flow\Oversight\HaltRequest
  * @uses   \OCA\OpenRegister\Db\Organisation
- * @uses   \OCA\OpenRegister\Db\AuditTrail
  */
 final class OrganisationHaltsMatchingDirectTest extends TestCase {
 
@@ -67,8 +66,7 @@ final class OrganisationHaltsMatchingDirectTest extends TestCase {
 			}
 		);
 
-		$audit = $this->createMock(originalClassName: AuditTrailMapper::class);
-		$audit->method('insertAuditTrails')->willReturnArgument(0);
+		$audit = $this->createMock(originalClassName: AuditEntryWriterInterface::class);
 
 		$user = $this->createMock(originalClassName: IUser::class);
 		$user->method('getUID')->willReturn('ops-admin');
@@ -76,8 +74,8 @@ final class OrganisationHaltsMatchingDirectTest extends TestCase {
 		$session = $this->createMock(originalClassName: IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
-		$organisations = $this->createMock(originalClassName: OrganisationMapper::class);
-		$organisations->method('findByUuid')->willReturnCallback(
+		$organisations = $this->createMock(originalClassName: TenancyInterface::class);
+		$organisations->method('organisation')->willReturnCallback(
 			static function (string $uuid): Organisation {
 				$organisation = new Organisation();
 				$organisation->setUuid($uuid);
