@@ -1,5 +1,18 @@
 {
     "translations": {
+        "No such flow: %s": "Deze flow bestaat niet: %s",
+        "No such node: %s": "Dit knooppunt bestaat niet: %s",
+        "No schema %s": "Geen schema %s",
+        "No schema declares this notification": "Geen enkel schema declareert deze melding",
+        "No decision table: %s": "Deze beslistabel bestaat niet: %s",
+        "No engaged halt %s": "Geen actieve stopzetting %s",
+        "Migration pack \"%s\" not found": "Migratiepakket \"%s\" niet gevonden",
+        "Destruction list is not in reviewable status: %s": "De vernietigingslijst wacht niet op beoordeling: %s",
+        "Object \"%s\" is not a party": "Object \"%s\" is geen partij",
+        "Unknown setup action: %s": "Onbekende instelactie: %s",
+        "Unknown translation provider: %s": "Onbekende vertaalaanbieder: %s",
+        "User does not have permission to bulk-write objects on schema %s": "Gebruiker mag geen objecten in bulk schrijven in schema %s",
+        "File upload error: %s": "Fout bij het uploaden van het bestand: %s",
         "name is required": "name is verplicht",
         "groupBy is required": "groupBy is verplicht",
         "operationId is required": "operationId is verplicht",

@@ -1,5 +1,18 @@
 {
     "translations": {
+        "No such flow: %s": "Diesen Flow gibt es nicht: %s",
+        "No such node: %s": "Diesen Knoten gibt es nicht: %s",
+        "No schema %s": "Kein Schema %s",
+        "No schema declares this notification": "Kein Schema deklariert diese Benachrichtigung",
+        "No decision table: %s": "Diese Entscheidungstabelle gibt es nicht: %s",
+        "No engaged halt %s": "Kein aktiver Stopp %s",
+        "Migration pack \"%s\" not found": "Migrationspaket „%s“ nicht gefunden",
+        "Destruction list is not in reviewable status: %s": "Die Vernichtungsliste wartet nicht auf Prüfung: %s",
+        "Object \"%s\" is not a party": "Das Objekt „%s“ ist keine Partei",
+        "Unknown setup action: %s": "Unbekannte Einrichtungsaktion: %s",
+        "Unknown translation provider: %s": "Unbekannter Übersetzungsanbieter: %s",
+        "User does not have permission to bulk-write objects on schema %s": "Der Benutzer darf im Schema %s keine Objekte per Massenschreibvorgang schreiben",
+        "File upload error: %s": "Fehler beim Hochladen der Datei: %s",
         "name is required": "name ist erforderlich",
         "groupBy is required": "groupBy ist erforderlich",
         "operationId is required": "operationId ist erforderlich",

@@ -1,5 +1,18 @@
 {
     "translations": {
+        "No such flow: %s": "Böyle bir akış yok: %s",
+        "No such node: %s": "Böyle bir düğüm yok: %s",
+        "No schema %s": "%s şeması yok",
+        "No schema declares this notification": "Hiçbir şema bu bildirimi bildirmiyor",
+        "No decision table: %s": "Böyle bir karar tablosu yok: %s",
+        "No engaged halt %s": "%s etkin durdurması yok",
+        "Migration pack \"%s\" not found": "\"%s\" taşıma paketi bulunamadı",
+        "Destruction list is not in reviewable status: %s": "İmha listesi incelemeyi beklemiyor: %s",
+        "Object \"%s\" is not a party": "\"%s\" nesnesi bir taraf değil",
+        "Unknown setup action: %s": "Bilinmeyen kurulum eylemi: %s",
+        "Unknown translation provider: %s": "Bilinmeyen çeviri sağlayıcısı: %s",
+        "User does not have permission to bulk-write objects on schema %s": "Kullanıcının %s şemasına toplu nesne yazma izni yok",
+        "File upload error: %s": "Dosya yükleme hatası: %s",
         "name is required": "name gereklidir",
         "groupBy is required": "groupBy gereklidir",
         "operationId is required": "operationId gereklidir",

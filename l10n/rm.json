@@ -1,5 +1,18 @@
 {
     "translations": {
+        "No such flow: %s": "In tal flux n'exista betg: %s",
+        "No such node: %s": "In tal nodi n'exista betg: %s",
+        "No schema %s": "Nagin schema %s",
+        "No schema declares this notification": "Nagin schema na declera questa notificaziun",
+        "No decision table: %s": "Ina tala tabella da decisiun n'exista betg: %s",
+        "No engaged halt %s": "Nagina fermada activa %s",
+        "Migration pack \"%s\" not found": "Il pachet da migraziun «%s» n’è betg vegnì chattà",
+        "Destruction list is not in reviewable status: %s": "La glista da destrucziun na spetga betg sin ina controlla: %s",
+        "Object \"%s\" is not a party": "L’object «%s» n’è nagina partida",
+        "Unknown setup action: %s": "Acziun d’installaziun nunenconuschenta: %s",
+        "Unknown translation provider: %s": "Purschider da translaziun nunenconuschent: %s",
+        "User does not have permission to bulk-write objects on schema %s": "L’utilisader n’ha betg il dretg da scriver objects en massa en il schema %s",
+        "File upload error: %s": "Errur cun chargiar si la datoteca: %s",
         "name is required": "name è obligatori",
         "groupBy is required": "groupBy è obligatori",
         "operationId is required": "operationId è obligatori",

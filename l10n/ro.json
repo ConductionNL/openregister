@@ -1,5 +1,18 @@
 {
     "translations": {
+        "No such flow: %s": "Acest flux nu există: %s",
+        "No such node: %s": "Acest nod nu există: %s",
+        "No schema %s": "Nu există schema %s",
+        "No schema declares this notification": "Nicio schemă nu declară această notificare",
+        "No decision table: %s": "Această tabelă de decizie nu există: %s",
+        "No engaged halt %s": "Nu există nicio oprire activă %s",
+        "Migration pack \"%s\" not found": "Pachetul de migrare „%s” nu a fost găsit",
+        "Destruction list is not in reviewable status: %s": "Lista de distrugere nu așteaptă revizuirea: %s",
+        "Object \"%s\" is not a party": "Obiectul „%s” nu este o parte",
+        "Unknown setup action: %s": "Acțiune de configurare necunoscută: %s",
+        "Unknown translation provider: %s": "Furnizor de traducere necunoscut: %s",
+        "User does not have permission to bulk-write objects on schema %s": "Utilizatorul nu are permisiunea de a scrie obiecte în bloc în schema %s",
+        "File upload error: %s": "Eroare la încărcarea fișierului: %s",
         "name is required": "name este obligatoriu",
         "groupBy is required": "groupBy este obligatoriu",
         "operationId is required": "operationId este obligatoriu",

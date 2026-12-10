@@ -1,5 +1,18 @@
 {
     "translations": {
+        "No such flow: %s": "Takový tok neexistuje: %s",
+        "No such node: %s": "Takový uzel neexistuje: %s",
+        "No schema %s": "Schéma %s neexistuje",
+        "No schema declares this notification": "Žádné schéma toto oznámení nedeklaruje",
+        "No decision table: %s": "Taková rozhodovací tabulka neexistuje: %s",
+        "No engaged halt %s": "Žádné aktivní zastavení %s",
+        "Migration pack \"%s\" not found": "Migrační balíček „%s“ nebyl nalezen",
+        "Destruction list is not in reviewable status: %s": "Seznam ke skartaci nečeká na posouzení: %s",
+        "Object \"%s\" is not a party": "Objekt „%s“ není strana",
+        "Unknown setup action: %s": "Neznámá akce nastavení: %s",
+        "Unknown translation provider: %s": "Neznámý poskytovatel překladu: %s",
+        "User does not have permission to bulk-write objects on schema %s": "Uživatel nemá oprávnění k hromadnému zápisu objektů ve schématu %s",
+        "File upload error: %s": "Chyba při nahrávání souboru: %s",
         "name is required": "name je povinné",
         "groupBy is required": "groupBy je povinné",
         "operationId is required": "operationId je povinné",

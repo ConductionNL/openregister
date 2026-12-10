@@ -1,5 +1,18 @@
 {
     "translations": {
+        "No such flow: %s": "Takega toka ni: %s",
+        "No such node: %s": "Takega vozlišča ni: %s",
+        "No schema %s": "Sheme %s ni",
+        "No schema declares this notification": "Nobena shema ne deklarira tega obvestila",
+        "No decision table: %s": "Take odločitvene tabele ni: %s",
+        "No engaged halt %s": "Aktivne ustavitve %s ni",
+        "Migration pack \"%s\" not found": "Paketa za selitev »%s« ni mogoče najti",
+        "Destruction list is not in reviewable status: %s": "Seznam za uničenje ne čaka na pregled: %s",
+        "Object \"%s\" is not a party": "Objekt »%s« ni stranka",
+        "Unknown setup action: %s": "Neznano dejanje nastavitve: %s",
+        "Unknown translation provider: %s": "Neznan ponudnik prevajanja: %s",
+        "User does not have permission to bulk-write objects on schema %s": "Uporabnik nima dovoljenja za množično pisanje objektov v shemo %s",
+        "File upload error: %s": "Napaka pri nalaganju datoteke: %s",
         "name is required": "name je obvezen",
         "groupBy is required": "groupBy je obvezen",
         "operationId is required": "operationId je obvezen",

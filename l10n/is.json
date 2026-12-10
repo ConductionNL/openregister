@@ -1,5 +1,18 @@
 {
     "translations": {
+        "No such flow: %s": "Ekkert slíkt flæði: %s",
+        "No such node: %s": "Enginn slíkur hnútur: %s",
+        "No schema %s": "Ekkert skema %s",
+        "No schema declares this notification": "Ekkert skema skilgreinir þessa tilkynningu",
+        "No decision table: %s": "Engin slík ákvörðunartafla: %s",
+        "No engaged halt %s": "Engin virk stöðvun %s",
+        "Migration pack \"%s\" not found": "Flutningspakkinn „%s“ fannst ekki",
+        "Destruction list is not in reviewable status: %s": "Eyðingarlistinn bíður ekki yfirferðar: %s",
+        "Object \"%s\" is not a party": "Hluturinn „%s“ er ekki aðili",
+        "Unknown setup action: %s": "Óþekkt uppsetningaraðgerð: %s",
+        "Unknown translation provider: %s": "Óþekkt þýðingaþjónusta: %s",
+        "User does not have permission to bulk-write objects on schema %s": "Notandinn hefur ekki heimild til að fjöldaskrifa hluti í skema %s",
+        "File upload error: %s": "Villa við að hlaða upp skrá: %s",
         "name is required": "name er nauðsynlegt",
         "groupBy is required": "groupBy er nauðsynlegt",
         "operationId is required": "operationId er nauðsynlegt",

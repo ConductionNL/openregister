@@ -1,5 +1,18 @@
 {
     "translations": {
+        "No such flow: %s": "Нема таков тек: %s",
+        "No such node: %s": "Нема таков јазол: %s",
+        "No schema %s": "Нема шема %s",
+        "No schema declares this notification": "Ниедна шема не го декларира ова известување",
+        "No decision table: %s": "Нема таква табела за одлуки: %s",
+        "No engaged halt %s": "Нема активно запирање %s",
+        "Migration pack \"%s\" not found": "Пакетот за миграција „%s“ не е пронајден",
+        "Destruction list is not in reviewable status: %s": "Списокот за уништување не чека преглед: %s",
+        "Object \"%s\" is not a party": "Објектот „%s“ не е страна",
+        "Unknown setup action: %s": "Непознато дејство за поставување: %s",
+        "Unknown translation provider: %s": "Непознат давател на превод: %s",
+        "User does not have permission to bulk-write objects on schema %s": "Корисникот нема дозвола за масовно запишување објекти во шемата %s",
+        "File upload error: %s": "Грешка при подигнување на датотеката: %s",
         "name is required": "name е задолжително",
         "groupBy is required": "groupBy е задолжително",
         "operationId is required": "operationId е задолжително",

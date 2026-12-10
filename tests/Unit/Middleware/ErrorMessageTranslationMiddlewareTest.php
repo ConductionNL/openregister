@@ -47,6 +47,10 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 					'Party "%s" cannot be its own parent' => 'Partij "%s" kan niet haar eigen ouder zijn',
 					'Calendar %s not found for user' => 'Agenda %s niet gevonden voor de gebruiker',
 					'Object with id %s not found' => 'Object met id %s niet gevonden',
+					'No such flow: %s' => 'Deze flow bestaat niet: %s',
+					'No schema %s' => 'Geen schema %s',
+					'No schema declares this notification' => 'Geen enkel schema declareert deze melding',
+					'Object "%s" is not a party' => 'Object "%s" is geen partij',
 				];
 
 				return vsprintf(($nl[$text] ?? $text), $parameters);
@@ -116,6 +120,50 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => 'Object with id 94ca3488-208e-4843-ae57-1d59431ca177 not found'], 404));
 		$this->assertSame('Object met id 94ca3488-208e-4843-ae57-1d59431ca177 niet gevonden', $out->getData()['error']);
 	}//end testATemplatedRefusalIsTranslatedWithItsValue()
+
+	/**
+	 * The flow, schema and party refusals of #1904 area 15 read Dutch with their value; a
+	 * fixed sentence that starts like a template is its own key, and a longer refusal is
+	 * not taken for the shorter template it starts with.
+	 *
+	 * @return void
+	 */
+	public function testTheAreaFifteenTemplatesCarryTheirValue(): void {
+		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => 'No such flow: 7c1d'], 404));
+		$this->assertSame('Deze flow bestaat niet: 7c1d', $out->getData()['error']);
+
+		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => 'No schema 12'], 404));
+		$this->assertSame('Geen schema 12', $out->getData()['error']);
+
+		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => 'No schema declares this notification'], 404));
+		$this->assertSame('Geen enkel schema declareert deze melding', $out->getData()['error']);
+
+		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => 'Object "p-1" is not a party'], 400));
+		$this->assertSame('Object "p-1" is geen partij', $out->getData()['error']);
+
+		$longer = 'Object "p-1" is not a party: its schema declares no party model';
+		$out    = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => $longer], 400));
+		$this->assertSame($longer, $out->getData()['error']);
+	}//end testTheAreaFifteenTemplatesCarryTheirValue()
+
+	/**
+	 * The fixed sentence that shares the start of the 'No schema %s' template is a key in
+	 * every backend locale, so it is never translated through the template.
+	 *
+	 * @return void
+	 */
+	public function testTheNotificationSchemaRefusalIsInEveryCatalogue(): void {
+		$key   = 'No schema declares this notification';
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertNotEmpty($files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			$this->assertArrayHasKey($key, $translations, basename($file));
+			if (basename($file) !== 'en.json') {
+				$this->assertNotSame($key, $translations[$key], basename($file));
+			}
+		}
+	}//end testTheNotificationSchemaRefusalIsInEveryCatalogue()
 
 	/**
 	 * The fixed refusals of the integration links (calendar, Deck, mail, contact, task,

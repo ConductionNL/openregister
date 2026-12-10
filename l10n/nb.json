@@ -1,5 +1,18 @@
 {
     "translations": {
+        "No such flow: %s": "Ingen slik flyt: %s",
+        "No such node: %s": "Ingen slik node: %s",
+        "No schema %s": "Intet skjema %s",
+        "No schema declares this notification": "Ingen skjemaer deklarerer dette varselet",
+        "No decision table: %s": "Ingen slik beslutningstabell: %s",
+        "No engaged halt %s": "Ingen aktiv stans %s",
+        "Migration pack \"%s\" not found": "Fant ikke migreringspakken «%s»",
+        "Destruction list is not in reviewable status: %s": "Destruksjonslisten venter ikke på gjennomgang: %s",
+        "Object \"%s\" is not a party": "Objektet «%s» er ikke en part",
+        "Unknown setup action: %s": "Ukjent oppsettshandling: %s",
+        "Unknown translation provider: %s": "Ukjent oversettelsesleverandør: %s",
+        "User does not have permission to bulk-write objects on schema %s": "Brukeren har ikke tillatelse til å masseskrive objekter i skjemaet %s",
+        "File upload error: %s": "Feil ved opplasting av fil: %s",
         "name is required": "name er påkrevd",
         "groupBy is required": "groupBy er påkrevd",
         "operationId is required": "operationId er påkrevd",

@@ -1,5 +1,18 @@
 {
     "translations": {
+        "No such flow: %s": "No existeix aquest flux: %s",
+        "No such node: %s": "No existeix aquest node: %s",
+        "No schema %s": "No hi ha cap esquema %s",
+        "No schema declares this notification": "Cap esquema no declara aquesta notificació",
+        "No decision table: %s": "No existeix aquesta taula de decisió: %s",
+        "No engaged halt %s": "No hi ha cap aturada activa %s",
+        "Migration pack \"%s\" not found": "No s'ha trobat el paquet de migració «%s»",
+        "Destruction list is not in reviewable status: %s": "La llista de destrucció no està pendent de revisió: %s",
+        "Object \"%s\" is not a party": "L'objecte «%s» no és una part",
+        "Unknown setup action: %s": "Acció de configuració desconeguda: %s",
+        "Unknown translation provider: %s": "Proveïdor de traducció desconegut: %s",
+        "User does not have permission to bulk-write objects on schema %s": "L'usuari no té permís per escriure objectes en bloc a l'esquema %s",
+        "File upload error: %s": "Error en pujar el fitxer: %s",
         "name is required": "name és obligatori",
         "groupBy is required": "groupBy és obligatori",
         "operationId is required": "operationId és obligatori",

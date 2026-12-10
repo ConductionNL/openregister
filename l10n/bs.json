@@ -1,5 +1,18 @@
 {
     "translations": {
+        "No such flow: %s": "Takav tok ne postoji: %s",
+        "No such node: %s": "Takav čvor ne postoji: %s",
+        "No schema %s": "Nema sheme %s",
+        "No schema declares this notification": "Nijedna shema ne deklariše ovo obavještenje",
+        "No decision table: %s": "Takva tabela odluka ne postoji: %s",
+        "No engaged halt %s": "Nema aktivnog zaustavljanja %s",
+        "Migration pack \"%s\" not found": "Paket za migraciju \"%s\" nije pronađen",
+        "Destruction list is not in reviewable status: %s": "Lista za uništavanje ne čeka pregled: %s",
+        "Object \"%s\" is not a party": "Objekat \"%s\" nije strana",
+        "Unknown setup action: %s": "Nepoznata radnja podešavanja: %s",
+        "Unknown translation provider: %s": "Nepoznat pružalac prevoda: %s",
+        "User does not have permission to bulk-write objects on schema %s": "Korisnik nema dozvolu za masovni upis objekata u shemu %s",
+        "File upload error: %s": "Greška pri otpremanju datoteke: %s",
         "name is required": "name je obavezan",
         "groupBy is required": "groupBy je obavezan",
         "operationId is required": "operationId je obavezan",

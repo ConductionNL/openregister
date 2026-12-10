@@ -1,5 +1,18 @@
 {
     "translations": {
+        "No such flow: %s": "Такого потоку немає: %s",
+        "No such node: %s": "Такого вузла немає: %s",
+        "No schema %s": "Схеми %s немає",
+        "No schema declares this notification": "Жодна схема не оголошує це сповіщення",
+        "No decision table: %s": "Такої таблиці рішень немає: %s",
+        "No engaged halt %s": "Активної зупинки %s немає",
+        "Migration pack \"%s\" not found": "Пакет міграції «%s» не знайдено",
+        "Destruction list is not in reviewable status: %s": "Список на знищення не очікує перегляду: %s",
+        "Object \"%s\" is not a party": "Об’єкт «%s» не є стороною",
+        "Unknown setup action: %s": "Невідома дія налаштування: %s",
+        "Unknown translation provider: %s": "Невідомий постачальник перекладу: %s",
+        "User does not have permission to bulk-write objects on schema %s": "Користувач не має права на масовий запис об’єктів у схему %s",
+        "File upload error: %s": "Помилка завантаження файлу: %s",
         "name is required": "name обов'язковий",
         "groupBy is required": "groupBy обов'язковий",
         "operationId is required": "operationId обов'язковий",

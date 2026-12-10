@@ -1,5 +1,18 @@
 {
     "translations": {
+        "No such flow: %s": "M'hemmx fluss bħal dan: %s",
+        "No such node: %s": "M'hemmx nodu bħal dan: %s",
+        "No schema %s": "M'hemmx skema %s",
+        "No schema declares this notification": "L-ebda skema ma tiddikjara din in-notifika",
+        "No decision table: %s": "M'hemmx tabella tad-deċiżjonijiet bħal din: %s",
+        "No engaged halt %s": "M'hemmx waqfien attiv %s",
+        "Migration pack \"%s\" not found": "Il-pakkett tal-migrazzjoni \"%s\" ma nstabx",
+        "Destruction list is not in reviewable status: %s": "Il-lista tal-qerda mhijiex qed tistenna reviżjoni: %s",
+        "Object \"%s\" is not a party": "L-oġġett \"%s\" mhuwiex parti",
+        "Unknown setup action: %s": "Azzjoni ta' konfigurazzjoni mhux magħrufa: %s",
+        "Unknown translation provider: %s": "Fornitur tat-traduzzjoni mhux magħruf: %s",
+        "User does not have permission to bulk-write objects on schema %s": "L-utent m'għandux permess jikteb oġġetti bl-ingrossa fl-iskema %s",
+        "File upload error: %s": "Żball fit-tlugħ tal-fajl: %s",
         "name is required": "name huwa meħtieġ",
         "groupBy is required": "groupBy huwa meħtieġ",
         "operationId is required": "operationId huwa meħtieġ",

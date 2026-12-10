@@ -1,5 +1,18 @@
 {
     "translations": {
+        "No such flow: %s": "Nincs ilyen folyamat: %s",
+        "No such node: %s": "Nincs ilyen csomópont: %s",
+        "No schema %s": "Nincs %s séma",
+        "No schema declares this notification": "Egyik séma sem deklarálja ezt az értesítést",
+        "No decision table: %s": "Nincs ilyen döntési tábla: %s",
+        "No engaged halt %s": "Nincs %s aktív leállítás",
+        "Migration pack \"%s\" not found": "A(z) „%s” migrációs csomag nem található",
+        "Destruction list is not in reviewable status: %s": "A megsemmisítési lista nem vár felülvizsgálatra: %s",
+        "Object \"%s\" is not a party": "A(z) „%s” objektum nem fél",
+        "Unknown setup action: %s": "Ismeretlen beállítási művelet: %s",
+        "Unknown translation provider: %s": "Ismeretlen fordítási szolgáltató: %s",
+        "User does not have permission to bulk-write objects on schema %s": "A felhasználónak nincs joga tömegesen objektumokat írni a(z) %s sémába",
+        "File upload error: %s": "Fájlfeltöltési hiba: %s",
         "name is required": "A(z) name kötelező",
         "groupBy is required": "A(z) groupBy kötelező",
         "operationId is required": "A(z) operationId kötelező",

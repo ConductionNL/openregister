@@ -1,5 +1,18 @@
 {
     "translations": {
+        "No such flow: %s": "Esou e Flow gëtt et net: %s",
+        "No such node: %s": "Esou e Knuet gëtt et net: %s",
+        "No schema %s": "Kee Schema %s",
+        "No schema declares this notification": "Kee Schema deklaréiert dës Notifikatioun",
+        "No decision table: %s": "Esou eng Decisiounstabell gëtt et net: %s",
+        "No engaged halt %s": "Keen aktive Stopp %s",
+        "Migration pack \"%s\" not found": "Migratiounspak „%s“ net fonnt",
+        "Destruction list is not in reviewable status: %s": "D’Vernichtungslëscht waart net op eng Iwwerpréiwung: %s",
+        "Object \"%s\" is not a party": "Den Objet „%s“ ass keng Partei",
+        "Unknown setup action: %s": "Onbekannt Ariichtungsaktioun: %s",
+        "Unknown translation provider: %s": "Onbekannten Iwwersetzungsubidder: %s",
+        "User does not have permission to bulk-write objects on schema %s": "De Benotzer däerf am Schema %s keng Objeten a Mass schreiwen",
+        "File upload error: %s": "Feeler beim Eroplueden vum Fichier: %s",
         "name is required": "name ass erfuerderlech",
         "groupBy is required": "groupBy ass erfuerderlech",
         "operationId is required": "operationId ass erfuerderlech",

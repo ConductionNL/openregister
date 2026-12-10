@@ -1,5 +1,18 @@
 {
     "translations": {
+        "No such flow: %s": "Δεν υπάρχει τέτοια ροή: %s",
+        "No such node: %s": "Δεν υπάρχει τέτοιος κόμβος: %s",
+        "No schema %s": "Δεν υπάρχει σχήμα %s",
+        "No schema declares this notification": "Κανένα σχήμα δεν δηλώνει αυτή την ειδοποίηση",
+        "No decision table: %s": "Δεν υπάρχει τέτοιος πίνακας αποφάσεων: %s",
+        "No engaged halt %s": "Δεν υπάρχει ενεργή διακοπή %s",
+        "Migration pack \"%s\" not found": "Το πακέτο μετάβασης «%s» δεν βρέθηκε",
+        "Destruction list is not in reviewable status: %s": "Η λίστα καταστροφής δεν αναμένει έλεγχο: %s",
+        "Object \"%s\" is not a party": "Το αντικείμενο «%s» δεν είναι μέρος",
+        "Unknown setup action: %s": "Άγνωστη ενέργεια ρύθμισης: %s",
+        "Unknown translation provider: %s": "Άγνωστος πάροχος μετάφρασης: %s",
+        "User does not have permission to bulk-write objects on schema %s": "Ο χρήστης δεν έχει δικαίωμα μαζικής εγγραφής αντικειμένων στο σχήμα %s",
+        "File upload error: %s": "Σφάλμα μεταφόρτωσης αρχείου: %s",
         "name is required": "Το name είναι υποχρεωτικό",
         "groupBy is required": "Το groupBy είναι υποχρεωτικό",
         "operationId is required": "Το operationId είναι υποχρεωτικό",

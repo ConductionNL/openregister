@@ -1,5 +1,18 @@
 {
     "translations": {
+        "No such flow: %s": "Такого потока нет: %s",
+        "No such node: %s": "Такого узла нет: %s",
+        "No schema %s": "Схемы %s нет",
+        "No schema declares this notification": "Ни одна схема не объявляет это уведомление",
+        "No decision table: %s": "Такой таблицы решений нет: %s",
+        "No engaged halt %s": "Активной остановки %s нет",
+        "Migration pack \"%s\" not found": "Пакет миграции «%s» не найден",
+        "Destruction list is not in reviewable status: %s": "Список на уничтожение не ожидает проверки: %s",
+        "Object \"%s\" is not a party": "Объект «%s» не является стороной",
+        "Unknown setup action: %s": "Неизвестное действие настройки: %s",
+        "Unknown translation provider: %s": "Неизвестный поставщик перевода: %s",
+        "User does not have permission to bulk-write objects on schema %s": "У пользователя нет права на массовую запись объектов в схему %s",
+        "File upload error: %s": "Ошибка загрузки файла: %s",
         "name is required": "name обязателен",
         "groupBy is required": "groupBy обязателен",
         "operationId is required": "operationId обязателен",
