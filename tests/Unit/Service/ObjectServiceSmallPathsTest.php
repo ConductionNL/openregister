@@ -14,11 +14,14 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use Exception;
 use OCA\OpenRegister\Contract\SearchOptions;
+use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\ChunkMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\FileReadRestrictionInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFileRecordsInterface;
 use OCA\OpenRegister\Kernel\Contracts\RedactionVerdictReaderInterface;
+use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
+use OCA\OpenRegister\Service\Object\UtilityHandler;
 use OCA\OpenRegister\Service\Object\ClientWrite;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\Search\ContentSnippetFinder;
@@ -37,6 +40,10 @@ use ReflectionMethod;
  * @uses   \OCA\OpenRegister\Service\Object\SystemOwnedProperties
  * @uses   \OCA\OpenRegister\Service\Search\ContentSnippetFinder
  * @uses   \OCA\OpenRegister\Service\Search\SnippetBuilder
+ * @uses   \OCA\OpenRegister\Service\Rbac\ExplicitRevealRules
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
 final class ObjectServiceSmallPathsTest extends TestCase {
 
@@ -126,4 +133,35 @@ final class ObjectServiceSmallPathsTest extends TestCase {
 
 		$this->assertSame($finder, $this->call($this->service(['container' => $container]), 'contentSnippetFinder', []));
 	}//end testTheContainersSnippetFinderIsUsed()
+
+	/**
+	 * When the stored row cannot be read, an explicit-reveal write keeps the incoming data as it is.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableStoredRowKeepsTheIncomingData(): void {
+		$schema = new Schema();
+		$schema->setProperties(['bsn' => ['type' => 'string', 'authorization' => ['reveal' => 'explicit']]]);
+
+		$mapper = $this->createMock(MagicMapperInterface::class);
+		$mapper->expects($this->once())->method('find')->willThrowException(new \RuntimeException('gone'));
+
+		$service = $this->service(['currentSchema' => $schema, 'objectMapper' => $mapper]);
+
+		$this->assertSame(['bsn' => '*****6789'], $this->call($service, 'restoreMaskedReveals', [['bsn' => '*****6789'], 'u-1']));
+	}//end testAnUnreadableStoredRowKeepsTheIncomingData()
+
+	/**
+	 * A migration side whose register or schema does not resolve has no table.
+	 *
+	 * @return void
+	 */
+	public function testAnUnresolvedMigrationSideHasNoTable(): void {
+		$utility = $this->createMock(UtilityHandler::class);
+		$utility->method('normalizeEntity')->willReturn(null);
+
+		$source = $this->call($this->service(['utilityHandler' => $utility]), 'migrationSource', [new RegisterSchemaRef(register: 1, schema: 2)]);
+
+		$this->assertNull($source);
+	}//end testAnUnresolvedMigrationSideHasNoTable()
 }//end class
