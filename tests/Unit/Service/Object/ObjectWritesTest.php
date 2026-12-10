@@ -23,6 +23,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
+use DateTime;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectWriterInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
@@ -139,6 +140,26 @@ final class ObjectWritesTest extends TestCase {
 		$this->runLocks->expects($this->once())->method('releaseRunLocks')->with('run-1')->willReturn(3);
 
 		$this->assertSame(3, $this->writes->releaseRunLocks(runId: 'run-1'));
+	}
+
+	public function testSweepOrphanedRunLocksPassesTheClockAndLimitAndReturnsTheRegistryCount(): void {
+		$now = new DateTime('2026-12-10 12:00:00');
+		$this->runLocks->expects($this->once())->method('sweepOrphaned')->with($now, 25)->willReturn(4);
+
+		$this->assertSame(4, $this->writes->sweepOrphanedRunLocks(now: $now, limit: 25));
+	}
+
+	public function testSweepOrphanedRunLocksKeepsTheRegistryDefaultLimit(): void {
+		$this->runLocks->expects($this->once())->method('sweepOrphaned')->with($this->isInstanceOf(DateTime::class), 100)->willReturn(0);
+
+		$this->assertSame(0, $this->writes->sweepOrphanedRunLocks(now: new DateTime()));
+	}
+
+	public function testASweepFailureReachesTheCallerUnchanged(): void {
+		$this->runLocks->method('sweepOrphaned')->willThrowException(new RuntimeException('lock table locked'));
+
+		$this->expectExceptionMessage('lock table locked');
+		$this->writes->sweepOrphanedRunLocks(now: new DateTime());
 	}
 
 	public function testRecomputeMasterRecomputesThatMaster(): void {

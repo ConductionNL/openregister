@@ -3585,7 +3585,20 @@
         "Sign in to take ownership of a record": "Log in om eigenaar van een record te worden",
         "Only the owner or an administrator may change who owns this record": "Alleen de eigenaar of een beheerder mag wijzigen wie eigenaar is van dit record",
         "Only an administrator may assign a record to somebody else": "Alleen een beheerder mag een record aan iemand anders toewijzen",
-        "Authentication is required for this object action": "Voor deze objectactie moet je ingelogd zijn"
+        "Authentication is required for this object action": "Voor deze objectactie moet je ingelogd zijn",
+        "A reason is required to take emergency access": "Een reden is verplicht om noodtoegang te nemen",
+        "Emergency access is taken by a signed-in user": "Noodtoegang kan alleen door een ingelogde gebruiker worden genomen",
+        "You may not take emergency access on this schema": "Je mag geen noodtoegang nemen op dit schema",
+        "You do not have permission to withdraw entries on this object": "Je hebt geen toestemming om berichten op dit object in te trekken",
+        "You do not have permission to pin entries on this object": "Je hebt geen toestemming om berichten op dit object vast te pinnen",
+        "You do not have permission to close follow-ups on this object": "Je hebt geen toestemming om opvolgacties op dit object af te sluiten",
+        "You do not have permission to close or reopen this record to new entries": "Je hebt geen toestemming om dit record te sluiten of te heropenen voor nieuwe berichten",
+        "A broadcast needs a subject.": "Een mededeling heeft een onderwerp nodig.",
+        "A broadcast cannot end before it starts.": "Een mededeling kan niet eindigen voordat ze begint.",
+        "Email already linked to this object": "Deze e-mail is al aan dit object gekoppeld",
+        "No user logged in": "Geen gebruiker ingelogd",
+        "Mail message not found": "E-mailbericht niet gevonden",
+        "Email link not found": "E-mailkoppeling niet gevonden"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

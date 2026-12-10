@@ -3304,7 +3304,20 @@
         "Sign in to take ownership of a record": "Hyni për të marrë pronësinë e një regjistrimi",
         "Only the owner or an administrator may change who owns this record": "Vetëm pronari ose një administrator mund të ndryshojë se kujt i përket ky regjistrim",
         "Only an administrator may assign a record to somebody else": "Vetëm një administrator mund t'ia caktojë një regjistrim dikujt tjetër",
-        "Authentication is required for this object action": "Ky veprim mbi objektin kërkon vërtetim"
+        "Authentication is required for this object action": "Ky veprim mbi objektin kërkon vërtetim",
+        "A reason is required to take emergency access": "Kërkohet një arsye për të marrë qasje emergjente",
+        "Emergency access is taken by a signed-in user": "Qasjen emergjente mund ta marrë vetëm një përdorues i identifikuar",
+        "You may not take emergency access on this schema": "Nuk mund të merrni qasje emergjente në këtë skemë",
+        "You do not have permission to withdraw entries on this object": "Nuk keni leje të tërhiqni hyrje në këtë objekt",
+        "You do not have permission to pin entries on this object": "Nuk keni leje të fiksoni hyrje në këtë objekt",
+        "You do not have permission to close follow-ups on this object": "Nuk keni leje të mbyllni veprimet pasuese në këtë objekt",
+        "You do not have permission to close or reopen this record to new entries": "Nuk keni leje të mbyllni ose rihapni këtë regjistrim për hyrje të reja",
+        "A broadcast needs a subject.": "Një njoftim ka nevojë për një subjekt.",
+        "A broadcast cannot end before it starts.": "Një njoftim nuk mund të përfundojë para se të fillojë.",
+        "Email already linked to this object": "Ky email është tashmë i lidhur me këtë objekt",
+        "No user logged in": "Asnjë përdorues i identifikuar",
+        "Mail message not found": "Mesazhi email nuk u gjet",
+        "Email link not found": "Lidhja e email-it nuk u gjet"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

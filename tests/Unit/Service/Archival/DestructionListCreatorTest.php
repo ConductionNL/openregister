@@ -94,7 +94,7 @@ class DestructionListCreatorTest extends TestCase {
 		$session->method('getUser')->willReturn($user);
 
 		$retention = new RetentionService(
-			new RetentionStores(new \OCA\OpenRegister\Db\SchemaCatalog(registers: $registerMapper, schemas: $schemaMapper, tables: $objectMapper), $this->createMock(AuditTrailMapper::class)),
+			new RetentionStores(objectMapper: $objectMapper, schemaMapper: $schemaMapper, registerMapper: $registerMapper, auditMapper: $this->createMock(AuditTrailMapper::class)),
 			new RetentionRules(
 				$settings,
 				$this->createMock(RetentionRowScanner::class),

@@ -13,7 +13,6 @@ use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Db\SearchTrail;
 use OCA\OpenRegister\Db\SearchTrailMapper;
 use OCA\OpenRegister\Db\SearchTrailOutcome;
-use OCA\OpenRegister\Service\RegisterSchemaMappers;
 use OCA\OpenRegister\Service\SearchMeasurement;
 use OCA\OpenRegister\Service\SearchPeriod;
 use OCA\OpenRegister\Service\SearchTrailService;
@@ -34,7 +33,8 @@ class SearchTrailServiceTest extends TestCase {
 
 		$this->service = new SearchTrailService(
 			$this->searchTrailMapper,
-			new RegisterSchemaMappers($this->registerMapper, $this->schemaMapper)
+			$this->registerMapper,
+			$this->schemaMapper
 		);
 	}
 
@@ -77,7 +77,8 @@ class SearchTrailServiceTest extends TestCase {
 	public function testCreateSearchTrailWithSelfClearingEnabled(): void {
 		$service = new SearchTrailService(
 			$this->searchTrailMapper,
-			new RegisterSchemaMappers($this->registerMapper, $this->schemaMapper),
+			$this->registerMapper,
+			$this->schemaMapper,
 			365,
 			true
 		);

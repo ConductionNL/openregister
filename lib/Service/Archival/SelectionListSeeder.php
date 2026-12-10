@@ -220,7 +220,7 @@ class SelectionListSeeder {
 	private function saveRow(RegisterSchema $table, RowWrite $write): string {
 		try {
 			$target = new ObjectFindTarget(register: $table->register, schema: $table->schema);
-			$this->storage->writer->saveObject(data: $write->data, options: new ObjectSaveOptions(target: $target, uuid: $write->uuid));
+			$this->storage->writer->save(data: $write->data, options: new ObjectSaveOptions(target: $target, uuid: $write->uuid));
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'[SelectionListSeeder] Could not store category ' . $write->data['categorie'] . ': ' . $e->getMessage()

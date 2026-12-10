@@ -3304,7 +3304,20 @@
         "Sign in to take ownership of a record": "Влезте, за да поемете собствеността върху запис",
         "Only the owner or an administrator may change who owns this record": "Само собственикът или администратор може да променя кой притежава този запис",
         "Only an administrator may assign a record to somebody else": "Само администратор може да възлага запис на някой друг",
-        "Authentication is required for this object action": "Това действие с обекта изисква удостоверяване"
+        "Authentication is required for this object action": "Това действие с обекта изисква удостоверяване",
+        "A reason is required to take emergency access": "За поемане на авариен достъп е необходима причина",
+        "Emergency access is taken by a signed-in user": "Авариен достъп може да поеме само влязъл потребител",
+        "You may not take emergency access on this schema": "Не можете да поемете авариен достъп в тази схема",
+        "You do not have permission to withdraw entries on this object": "Нямате разрешение да оттегляте записи в този обект",
+        "You do not have permission to pin entries on this object": "Нямате разрешение да закачате записи в този обект",
+        "You do not have permission to close follow-ups on this object": "Нямате разрешение да затваряте последващи действия в този обект",
+        "You do not have permission to close or reopen this record to new entries": "Нямате разрешение да затворите или отворите отново този запис за нови записи",
+        "A broadcast needs a subject.": "Съобщението трябва да има тема.",
+        "A broadcast cannot end before it starts.": "Съобщението не може да приключи, преди да е започнало.",
+        "Email already linked to this object": "Този имейл вече е свързан с този обект",
+        "No user logged in": "Няма влязъл потребител",
+        "Mail message not found": "Имейл съобщението не е намерено",
+        "Email link not found": "Връзката с имейл не е намерена"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

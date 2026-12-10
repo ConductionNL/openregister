@@ -3307,7 +3307,20 @@
         "Sign in to take ownership of a record": "Inicie sesión para asumir la propiedad de un registro",
         "Only the owner or an administrator may change who owns this record": "Solo el propietario o un administrador puede cambiar quién es el propietario de este registro",
         "Only an administrator may assign a record to somebody else": "Solo un administrador puede asignar un registro a otra persona",
-        "Authentication is required for this object action": "Esta acción sobre el objeto requiere autenticación"
+        "Authentication is required for this object action": "Esta acción sobre el objeto requiere autenticación",
+        "A reason is required to take emergency access": "Se requiere un motivo para tomar el acceso de emergencia",
+        "Emergency access is taken by a signed-in user": "El acceso de emergencia solo puede tomarlo un usuario con sesión iniciada",
+        "You may not take emergency access on this schema": "No puede tomar acceso de emergencia en este esquema",
+        "You do not have permission to withdraw entries on this object": "No tiene permiso para retirar entradas de este objeto",
+        "You do not have permission to pin entries on this object": "No tiene permiso para fijar entradas de este objeto",
+        "You do not have permission to close follow-ups on this object": "No tiene permiso para cerrar seguimientos de este objeto",
+        "You do not have permission to close or reopen this record to new entries": "No tiene permiso para cerrar o reabrir este registro a nuevas entradas",
+        "A broadcast needs a subject.": "Un aviso necesita un asunto.",
+        "A broadcast cannot end before it starts.": "Un aviso no puede terminar antes de empezar.",
+        "Email already linked to this object": "Este correo ya está vinculado a este objeto",
+        "No user logged in": "Ningún usuario ha iniciado sesión",
+        "Mail message not found": "Mensaje de correo no encontrado",
+        "Email link not found": "Vínculo de correo no encontrado"
     },
     "pluralForm": "nplurals=3; plural=n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2;",
     "plurals": {

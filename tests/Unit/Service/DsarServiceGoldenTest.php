@@ -12,7 +12,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
-use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Verwerkingsactiviteit;
 use OCA\OpenRegister\Db\VerwerkingsactiviteitMapper;
@@ -133,27 +134,28 @@ class DsarServiceGoldenTest extends TestCase {
 		$db->method('escapeLikeParameter')->willReturnCallback(fn (string $p) => addcslashes($p, '\\%_'));
 		$db->method('getQueryBuilder')->willReturnCallback(fn () => $this->queryBuilder($case));
 
-		$objects = $this->createMock(MagicMapper::class);
-		$objects->method('find')->willReturnCallback(
-			function ($identifier, ...$rest) {
-				$this->log[] = ['find', $identifier];
-				if ($identifier === 'gone' || $identifier === 13) {
-					throw new DoesNotExistException('none');
-				}
-
-				if ($identifier === 'broken') {
-					throw new RuntimeException('db down');
-				}
-
-				$object = new ObjectEntity();
-				$object->setUuid(is_string($identifier) === true ? $identifier : 'by-id-' . $identifier);
-				$object->setRegister('1');
-				$object->setSchema('2');
-				$object->setObject(['name' => 'Ann', 'email' => 'a@b.nl']);
-				return $object;
+		// The system read is the same find(): no register or schema, no deleted rows, RBAC and multitenancy off.
+		$find = function ($identifier, ...$rest) {
+			$this->log[] = ['find', $identifier];
+			if ($identifier === 'gone' || $identifier === 13) {
+				throw new DoesNotExistException('none');
 			}
-		);
-		$objects->method('update')->willReturnCallback(
+
+			if ($identifier === 'broken') {
+				throw new RuntimeException('db down');
+			}
+
+			$object = new ObjectEntity();
+			$object->setUuid(is_string($identifier) === true ? $identifier : 'by-id-' . $identifier);
+			$object->setRegister('1');
+			$object->setSchema('2');
+			$object->setObject(['name' => 'Ann', 'email' => 'a@b.nl']);
+			return $object;
+		};
+		$objects = $this->createMock(ObjectReaderInterface::class);
+		$objects->method('findUnscoped')->willReturnCallback(fn ($identifier) => $find($identifier, null, null, false, false, false));
+		$writer = $this->createMock(ObjectWriterInterface::class);
+		$writer->method('update')->willReturnCallback(
 			function (ObjectEntity $entity) {
 				$this->log[] = ['update', $entity->getUuid(), $entity->getDeleted(), $entity->getProcessingActivityId(), $entity->getObject()];
 				if ($entity->getUuid() === 'readonly' || $entity->getUuid() === 'by-id-15') {
@@ -214,7 +216,7 @@ class DsarServiceGoldenTest extends TestCase {
 		}
 
 		return new DsarService(
-			stores: new DsarStores(db: $db, objectMapper: $objects, vrwMapper: $activities, appConfig: $config),
+			stores: new DsarStores(db: $db, objects: $objects, writer: $writer, vrwMapper: $activities, appConfig: $config),
 			guards: new DsarGuards(userSession: $session, groupManager: $groups, archivalGuard: $guard),
 			logger: $logger
 		);
