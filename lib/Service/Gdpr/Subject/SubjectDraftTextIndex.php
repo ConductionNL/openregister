@@ -84,7 +84,7 @@ class SubjectDraftTextIndex {
 	 * @param bool         $rbac         Apply RBAC.
 	 * @param bool         $multitenancy Apply tenant scoping.
 	 *
-	 * @return array<string, array{object_id: int, object_uuid: string, gdprEntities: list<array{type: string, value: string, category: string, detectedAt: string}>}>
+	 * @return array<string, array{object_id: int, object_uuid: string, gdprEntities: list<array<string, string>>}> Per object, the matched values.
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag)
 	 *

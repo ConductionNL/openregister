@@ -102,11 +102,15 @@ class DraftTrailRedaction {
 				saltFingerprint: ''
 			);
 			$draftId = $draft->getId();
+			if ($draftId !== null) {
+				$draftId = (int)$draftId;
+			}
+
 			$target = new AuditTrailAnonymisationTarget(
 				store: $this->store,
 				chain: $this->chain,
 				authority: $this->authority(),
-				objectId: $draftId === null ? null : (int)$draftId
+				objectId: $draftId
 			);
 			$target->prepare(plan: $plan);
 			$target->apply(plan: $plan);
