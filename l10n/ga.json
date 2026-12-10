@@ -1,5 +1,17 @@
 {
     "translations": {
+        "Flow authorization is unavailable.": "Níl údarú an tsreafa ar fáil.",
+        "Second approval must be from a different archivist": "Caithfidh an dara ceadú teacht ó chartlannaí eile",
+        "Rejection reason is required": "Tá cúis diúltaithe ag teastáil",
+        "Destruction list is not in reviewable status": "Níl an liosta scriosta i stádas athbhreithnithe",
+        "Release reason is required": "Tá cúis scaoilte ag teastáil",
+        "Only an administrator can preview a rights matrix": "Ní féidir ach le riarthóir réamhamharc a fháil ar mhaitrís ceart",
+        "This schema was not imported from a standard; nothing to update from.": "Níor iompórtáladh an scéimre seo ó chaighdeán; níl aon fhoinse le nuashonrú uaithi.",
+        "Credential must be reconnected": "Ní mór an dintiúr a athcheangal",
+        "No such delegation request.": "Níl a leithéid d'iarratas tarmligin ann.",
+        "No such delegation.": "Níl a leithéid de tharmligean ann.",
+        "The payload must be a JSON object.": "Caithfidh an pálasta a bheith ina réad JSON.",
+        "Invalid credential request": "Iarratas dintiúir neamhbhailí",
         "Unauthorized": "Gan údarú",
         "Not signed in.": "Gan síniú isteach.",
         "No such flow": "Níl a leithéid de shreabhadh ann",

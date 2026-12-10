@@ -1,5 +1,17 @@
 {
     "translations": {
+        "Flow authorization is unavailable.": "L-awtorizzazzjoni tal-fluss mhix disponibbli.",
+        "Second approval must be from a different archivist": "It-tieni approvazzjoni trid tiġi minn arkivist ieħor",
+        "Rejection reason is required": "Hija meħtieġa raġuni għaċ-ċaħda",
+        "Destruction list is not in reviewable status": "Il-lista tal-qerda mhix fi status ta' reviżjoni",
+        "Release reason is required": "Hija meħtieġa raġuni għar-rilaxx",
+        "Only an administrator can preview a rights matrix": "Amministratur biss jista' jara dehra minn qabel ta' matriċi tad-drittijiet",
+        "This schema was not imported from a standard; nothing to update from.": "Din l-iskema ma ġietx importata minn standard; m'hemm xejn minn fejn taġġorna.",
+        "Credential must be reconnected": "Il-kredenzjali trid terġa' tiġi konnessa",
+        "No such delegation request.": "M'hemmx talba għal delega bħal din.",
+        "No such delegation.": "M'hemmx delega bħal din.",
+        "The payload must be a JSON object.": "Il-kontenut irid ikun oġġett JSON.",
+        "Invalid credential request": "Talba għal kredenzjali invalida",
         "Unauthorized": "Mhux awtorizzat",
         "Not signed in.": "Mhux illoggjat.",
         "No such flow": "M'hemmx fluss bħal dan",

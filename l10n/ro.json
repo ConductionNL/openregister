@@ -1,5 +1,17 @@
 {
     "translations": {
+        "Flow authorization is unavailable.": "Autorizarea fluxului nu este disponibilă.",
+        "Second approval must be from a different archivist": "A doua aprobare trebuie să vină de la alt arhivar",
+        "Rejection reason is required": "Este necesar un motiv de respingere",
+        "Destruction list is not in reviewable status": "Lista de distrugere nu este în stare de revizuire",
+        "Release reason is required": "Este necesar un motiv de eliberare",
+        "Only an administrator can preview a rights matrix": "Doar un administrator poate previzualiza o matrice de drepturi",
+        "This schema was not imported from a standard; nothing to update from.": "Această schemă nu a fost importată dintr-un standard; nu există o sursă de actualizare.",
+        "Credential must be reconnected": "Datele de autentificare trebuie reconectate",
+        "No such delegation request.": "Această cerere de delegare nu există.",
+        "No such delegation.": "Această delegare nu există.",
+        "The payload must be a JSON object.": "Conținutul trebuie să fie un obiect JSON.",
+        "Invalid credential request": "Cerere de date de autentificare nevalidă",
         "Unauthorized": "Neautorizat",
         "Not signed in.": "Neconectat.",
         "No such flow": "Acest flux nu există",

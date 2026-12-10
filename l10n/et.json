@@ -1,5 +1,17 @@
 {
     "translations": {
+        "Flow authorization is unavailable.": "Voo autoriseerimine pole saadaval.",
+        "Second approval must be from a different archivist": "Teine kinnitus peab tulema teiselt arhivaarilt",
+        "Rejection reason is required": "Tagasilükkamise põhjus on nõutud",
+        "Destruction list is not in reviewable status": "Hävitamisnimekiri pole läbivaatamise olekus",
+        "Release reason is required": "Vabastamise põhjus on nõutud",
+        "Only an administrator can preview a rights matrix": "Õiguste maatriksi eelvaadet saab vaadata ainult administraator",
+        "This schema was not imported from a standard; nothing to update from.": "Seda skeemi ei imporditud standardist; pole millestki uuendada.",
+        "Credential must be reconnected": "Mandaat tuleb uuesti ühendada",
+        "No such delegation request.": "Sellist delegeerimistaotlust pole.",
+        "No such delegation.": "Sellist delegeerimist pole.",
+        "The payload must be a JSON object.": "Sisu peab olema JSON-objekt.",
+        "Invalid credential request": "Vigane mandaadi päring",
         "Unauthorized": "Volitamata",
         "Not signed in.": "Pole sisse logitud.",
         "No such flow": "Sellist voogu pole",

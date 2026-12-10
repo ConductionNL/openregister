@@ -270,6 +270,40 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 	}//end testTheGeneralRefusalsAreInEveryCatalogue()
 
 	/**
+	 * The flow, retention, rights-matrix, standard-import, credential and delegation refusals
+	 * are keys in every backend locale, translated everywhere but English (#1904 area 11).
+	 *
+	 * @return void
+	 */
+	public function testTheRetentionCredentialAndDelegationRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'Flow authorization is unavailable.',
+			'Second approval must be from a different archivist',
+			'Rejection reason is required',
+			'Destruction list is not in reviewable status',
+			'Release reason is required',
+			'Only an administrator can preview a rights matrix',
+			'This schema was not imported from a standard; nothing to update from.',
+			'Credential must be reconnected',
+			'No such delegation request.',
+			'No such delegation.',
+			'The payload must be a JSON object.',
+			'Invalid credential request',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertNotEmpty($files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheRetentionCredentialAndDelegationRefusalsAreInEveryCatalogue()
+
+	/**
 	 * Every template is a key in every backend locale, and every translation keeps exactly one `%s`.
 	 *
 	 * @return void

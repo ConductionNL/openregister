@@ -1,5 +1,17 @@
 {
     "translations": {
+        "Flow authorization is unavailable.": "Autorizace toku není dostupná.",
+        "Second approval must be from a different archivist": "Druhé schválení musí udělit jiný archivář",
+        "Rejection reason is required": "Je vyžadován důvod zamítnutí",
+        "Destruction list is not in reviewable status": "Skartační seznam není ve stavu k posouzení",
+        "Release reason is required": "Je vyžadován důvod uvolnění",
+        "Only an administrator can preview a rights matrix": "Matici oprávnění může zobrazit jen správce",
+        "This schema was not imported from a standard; nothing to update from.": "Toto schéma nebylo importováno ze standardu; není z čeho aktualizovat.",
+        "Credential must be reconnected": "Přihlašovací údaje je třeba znovu připojit",
+        "No such delegation request.": "Taková žádost o delegování neexistuje.",
+        "No such delegation.": "Takové delegování neexistuje.",
+        "The payload must be a JSON object.": "Obsah musí být objekt JSON.",
+        "Invalid credential request": "Neplatný požadavek na přihlašovací údaje",
         "Unauthorized": "Neautorizováno",
         "Not signed in.": "Nepřihlášeno.",
         "No such flow": "Takový tok neexistuje",

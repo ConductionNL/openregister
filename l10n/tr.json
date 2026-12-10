@@ -1,5 +1,17 @@
 {
     "translations": {
+        "Flow authorization is unavailable.": "Akış yetkilendirmesi kullanılamıyor.",
+        "Second approval must be from a different archivist": "İkinci onay farklı bir arşivciden gelmelidir",
+        "Rejection reason is required": "Ret gerekçesi gereklidir",
+        "Destruction list is not in reviewable status": "İmha listesi inceleme durumunda değil",
+        "Release reason is required": "Kaldırma gerekçesi gereklidir",
+        "Only an administrator can preview a rights matrix": "Hak matrisini yalnızca bir yönetici önizleyebilir",
+        "This schema was not imported from a standard; nothing to update from.": "Bu şema bir standarttan içe aktarılmadı; güncellenecek kaynak yok.",
+        "Credential must be reconnected": "Kimlik bilgisinin yeniden bağlanması gerekiyor",
+        "No such delegation request.": "Böyle bir yetki devri isteği yok.",
+        "No such delegation.": "Böyle bir yetki devri yok.",
+        "The payload must be a JSON object.": "İçerik bir JSON nesnesi olmalıdır.",
+        "Invalid credential request": "Geçersiz kimlik bilgisi isteği",
         "Unauthorized": "Yetkisiz",
         "Not signed in.": "Oturum açılmadı.",
         "No such flow": "Böyle bir akış yok",

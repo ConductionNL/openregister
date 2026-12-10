@@ -1,5 +1,17 @@
 {
     "translations": {
+        "Flow authorization is unavailable.": "Ауторизација тока није доступна.",
+        "Second approval must be from a different archivist": "Друго одобрење мора дати други архивиста",
+        "Rejection reason is required": "Разлог одбијања је обавезан",
+        "Destruction list is not in reviewable status": "Листа за уништавање није у статусу за преглед",
+        "Release reason is required": "Разлог ослобађања је обавезан",
+        "Only an administrator can preview a rights matrix": "Само администратор може да прегледа матрицу права",
+        "This schema was not imported from a standard; nothing to update from.": "Ова шема није увезена из стандарда; нема извора за ажурирање.",
+        "Credential must be reconnected": "Акредитив треба поново повезати",
+        "No such delegation request.": "Такав захтев за делегирање не постоји.",
+        "No such delegation.": "Такво делегирање не постоји.",
+        "The payload must be a JSON object.": "Садржај мора бити JSON објекат.",
+        "Invalid credential request": "Неважећи захтев за акредитив",
         "Unauthorized": "Неовлашћено",
         "Not signed in.": "Пријава није извршена.",
         "No such flow": "Такав ток не постоји",

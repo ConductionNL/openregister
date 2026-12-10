@@ -1,5 +1,17 @@
 {
     "translations": {
+        "Flow authorization is unavailable.": "Flytautorisering er ikke tilgjengelig.",
+        "Second approval must be from a different archivist": "Den andre godkjenningen må komme fra en annen arkivar",
+        "Rejection reason is required": "En begrunnelse for avvisning er påkrevd",
+        "Destruction list is not in reviewable status": "Destruksjonslisten er ikke klar for gjennomgang",
+        "Release reason is required": "En begrunnelse for frigivelse er påkrevd",
+        "Only an administrator can preview a rights matrix": "Bare en administrator kan forhåndsvise en rettighetsmatrise",
+        "This schema was not imported from a standard; nothing to update from.": "Dette skjemaet er ikke importert fra en standard; det finnes ingenting å oppdatere fra.",
+        "Credential must be reconnected": "Påloggingsinformasjonen må kobles til på nytt",
+        "No such delegation request.": "Ingen slik forespørsel om delegering.",
+        "No such delegation.": "Ingen slik delegering.",
+        "The payload must be a JSON object.": "Innholdet må være et JSON-objekt.",
+        "Invalid credential request": "Ugyldig forespørsel om påloggingsinformasjon",
         "Unauthorized": "Ikke autorisert",
         "Not signed in.": "Ikke logget inn.",
         "No such flow": "Ingen slik flyt",

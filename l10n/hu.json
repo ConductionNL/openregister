@@ -1,5 +1,17 @@
 {
     "translations": {
+        "Flow authorization is unavailable.": "A folyamat-jogosultságkezelés nem érhető el.",
+        "Second approval must be from a different archivist": "A második jóváhagyásnak másik levéltárostól kell származnia",
+        "Rejection reason is required": "Az elutasítás oka kötelező",
+        "Destruction list is not in reviewable status": "A selejtezési lista nincs felülvizsgálható állapotban",
+        "Release reason is required": "A feloldás oka kötelező",
+        "Only an administrator can preview a rights matrix": "Jogosultsági mátrix előnézetét csak rendszergazda láthatja",
+        "This schema was not imported from a standard; nothing to update from.": "Ez a séma nem szabványból lett importálva; nincs miből frissíteni.",
+        "Credential must be reconnected": "A hitelesítő adatot újra össze kell kapcsolni",
+        "No such delegation request.": "Nincs ilyen delegálási kérelem.",
+        "No such delegation.": "Nincs ilyen delegálás.",
+        "The payload must be a JSON object.": "A tartalomnak JSON-objektumnak kell lennie.",
+        "Invalid credential request": "Érvénytelen hitelesítőadat-kérés",
         "Unauthorized": "Nincs jogosultság",
         "Not signed in.": "Nincs bejelentkezve.",
         "No such flow": "Nincs ilyen folyamat",

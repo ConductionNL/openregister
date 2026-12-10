@@ -1,5 +1,17 @@
 {
     "translations": {
+        "Flow authorization is unavailable.": "L'autorisaziun dal flux n'è betg disponibla.",
+        "Second approval must be from a different archivist": "La segunda approvaziun sto vegnir d'in auter archivar",
+        "Rejection reason is required": "In motiv da refusa è necessari",
+        "Destruction list is not in reviewable status": "La glista da destrucziun n'è betg en il status da revisiun",
+        "Release reason is required": "In motiv da liberaziun è necessari",
+        "Only an administrator can preview a rights matrix": "Mo in administratur po prevesair ina matrix da dretgs",
+        "This schema was not imported from a standard; nothing to update from.": "Quest schema n'è betg vegnì importà d'in standard; i na dat nagut da l'actualisar.",
+        "Credential must be reconnected": "Las datas d'annunzia ston vegnir colliadas da nov",
+        "No such delegation request.": "Ina tala dumonda da delegaziun n'exista betg.",
+        "No such delegation.": "Ina tala delegaziun n'exista betg.",
+        "The payload must be a JSON object.": "Il cuntegn sto esser in object JSON.",
+        "Invalid credential request": "Dumonda da datas d'annunzia nunvalida",
         "Unauthorized": "Betg autorisà",
         "Not signed in.": "Betg annunzià.",
         "No such flow": "In tal flux n'exista betg",

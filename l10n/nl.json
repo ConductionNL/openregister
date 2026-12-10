@@ -1,5 +1,17 @@
 {
     "translations": {
+        "Flow authorization is unavailable.": "Flowautorisatie is niet beschikbaar.",
+        "Second approval must be from a different archivist": "De tweede goedkeuring moet van een andere archivaris komen",
+        "Rejection reason is required": "Een reden voor afwijzing is verplicht",
+        "Destruction list is not in reviewable status": "De vernietigingslijst staat niet in een status voor beoordeling",
+        "Release reason is required": "Een reden voor opheffing is verplicht",
+        "Only an administrator can preview a rights matrix": "Alleen een beheerder kan een rechtenmatrix bekijken",
+        "This schema was not imported from a standard; nothing to update from.": "Dit schema is niet uit een standaard geïmporteerd; er is niets om uit bij te werken.",
+        "Credential must be reconnected": "De inloggegevens moeten opnieuw worden gekoppeld",
+        "No such delegation request.": "Dit delegatieverzoek bestaat niet.",
+        "No such delegation.": "Deze delegatie bestaat niet.",
+        "The payload must be a JSON object.": "De inhoud moet een JSON-object zijn.",
+        "Invalid credential request": "Ongeldig verzoek om inloggegevens",
         "Unauthorized": "Niet geautoriseerd",
         "Not signed in.": "Niet aangemeld.",
         "No such flow": "Deze flow bestaat niet",
