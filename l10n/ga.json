@@ -1,5 +1,17 @@
 {
     "translations": {
+        "name is required": "Tá name ag teastáil",
+        "groupBy is required": "Tá groupBy ag teastáil",
+        "operationId is required": "Tá operationId ag teastáil",
+        "calendarUri and eventUid are required": "Tá calendarUri agus eventUid ag teastáil",
+        "objectId and reason are required": "Tá objectId agus reason ag teastáil",
+        "schemaId and reason are required": "Tá schemaId agus reason ag teastáil",
+        "mailAccountId and messageId are required": "Tá mailAccountId agus messageId ag teastáil",
+        "urn parameter is required": "Tá an paraiméadar urn ag teastáil",
+        "url parameter is required": "Tá an paraiméadar url ag teastáil",
+        "urns array is required": "Tá an t-eagar urns ag teastáil",
+        "mailbox query parameter is required": "Tá an paraiméadar iarratais mailbox ag teastáil",
+        "Event summary is required": "Tá achoimre an teagmhais ag teastáil",
         "Object with id %s not found": "Níor aimsíodh réad le haitheantas %s",
         "Object with id %s is deleted": "Tá an réad le haitheantas %s scriosta",
         "You may not change this object, so you cannot change its emails.": "Ní féidir leat an réad seo a athrú, mar sin ní féidir leat a chuid ríomhphost a athrú.",

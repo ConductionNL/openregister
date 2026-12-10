@@ -1,5 +1,17 @@
 {
     "translations": {
+        "name is required": "name е задължително",
+        "groupBy is required": "groupBy е задължително",
+        "operationId is required": "operationId е задължително",
+        "calendarUri and eventUid are required": "calendarUri и eventUid са задължителни",
+        "objectId and reason are required": "objectId и reason са задължителни",
+        "schemaId and reason are required": "schemaId и reason са задължителни",
+        "mailAccountId and messageId are required": "mailAccountId и messageId са задължителни",
+        "urn parameter is required": "Параметърът urn е задължителен",
+        "url parameter is required": "Параметърът url е задължителен",
+        "urns array is required": "Масивът urns е задължителен",
+        "mailbox query parameter is required": "Параметърът на заявката mailbox е задължителен",
+        "Event summary is required": "Резюмето на събитието е задължително",
         "Object with id %s not found": "Обектът с id %s не е намерен",
         "Object with id %s is deleted": "Обектът с id %s е изтрит",
         "You may not change this object, so you cannot change its emails.": "Нямате право да променяте този обект, затова не можете да променяте имейлите му.",

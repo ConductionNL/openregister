@@ -1,5 +1,17 @@
 {
     "translations": {
+        "name is required": "name este obligatoriu",
+        "groupBy is required": "groupBy este obligatoriu",
+        "operationId is required": "operationId este obligatoriu",
+        "calendarUri and eventUid are required": "calendarUri și eventUid sunt obligatorii",
+        "objectId and reason are required": "objectId și reason sunt obligatorii",
+        "schemaId and reason are required": "schemaId și reason sunt obligatorii",
+        "mailAccountId and messageId are required": "mailAccountId și messageId sunt obligatorii",
+        "urn parameter is required": "Parametrul urn este obligatoriu",
+        "url parameter is required": "Parametrul url este obligatoriu",
+        "urns array is required": "Tabloul urns este obligatoriu",
+        "mailbox query parameter is required": "Parametrul de interogare mailbox este obligatoriu",
+        "Event summary is required": "Rezumatul evenimentului este obligatoriu",
         "Object with id %s not found": "Obiectul cu id %s nu a fost găsit",
         "Object with id %s is deleted": "Obiectul cu id %s este șters",
         "You may not change this object, so you cannot change its emails.": "Nu aveți voie să modificați acest obiect, deci nu îi puteți modifica e-mailurile.",

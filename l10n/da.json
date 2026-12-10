@@ -1,5 +1,17 @@
 {
     "translations": {
+        "name is required": "name er påkrævet",
+        "groupBy is required": "groupBy er påkrævet",
+        "operationId is required": "operationId er påkrævet",
+        "calendarUri and eventUid are required": "calendarUri og eventUid er påkrævet",
+        "objectId and reason are required": "objectId og reason er påkrævet",
+        "schemaId and reason are required": "schemaId og reason er påkrævet",
+        "mailAccountId and messageId are required": "mailAccountId og messageId er påkrævet",
+        "urn parameter is required": "Parameteren urn er påkrævet",
+        "url parameter is required": "Parameteren url er påkrævet",
+        "urns array is required": "Arrayet urns er påkrævet",
+        "mailbox query parameter is required": "Forespørgselsparameteren mailbox er påkrævet",
+        "Event summary is required": "Begivenhedens titel er påkrævet",
         "Object with id %s not found": "Objekt med id %s blev ikke fundet",
         "Object with id %s is deleted": "Objekt med id %s er slettet",
         "You may not change this object, so you cannot change its emails.": "Du må ikke ændre dette objekt, så du kan ikke ændre dets e-mails.",

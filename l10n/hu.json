@@ -1,5 +1,17 @@
 {
     "translations": {
+        "name is required": "A(z) name kötelező",
+        "groupBy is required": "A(z) groupBy kötelező",
+        "operationId is required": "A(z) operationId kötelező",
+        "calendarUri and eventUid are required": "A(z) calendarUri és eventUid kötelező",
+        "objectId and reason are required": "A(z) objectId és reason kötelező",
+        "schemaId and reason are required": "A(z) schemaId és reason kötelező",
+        "mailAccountId and messageId are required": "A(z) mailAccountId és messageId kötelező",
+        "urn parameter is required": "A(z) urn paraméter kötelező",
+        "url parameter is required": "A(z) url paraméter kötelező",
+        "urns array is required": "A(z) urns tömb kötelező",
+        "mailbox query parameter is required": "A(z) mailbox lekérdezési paraméter kötelező",
+        "Event summary is required": "Az esemény összefoglalója kötelező",
         "Object with id %s not found": "A(z) %s azonosítójú objektum nem található",
         "Object with id %s is deleted": "A(z) %s azonosítójú objektum törölve van",
         "You may not change this object, so you cannot change its emails.": "Ezt az objektumot nem módosíthatja, ezért az e-mailjeit sem módosíthatja.",

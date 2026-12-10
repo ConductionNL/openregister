@@ -1,5 +1,17 @@
 {
     "translations": {
+        "name is required": "name ass erfuerderlech",
+        "groupBy is required": "groupBy ass erfuerderlech",
+        "operationId is required": "operationId ass erfuerderlech",
+        "calendarUri and eventUid are required": "calendarUri an eventUid sinn erfuerderlech",
+        "objectId and reason are required": "objectId an reason sinn erfuerderlech",
+        "schemaId and reason are required": "schemaId an reason sinn erfuerderlech",
+        "mailAccountId and messageId are required": "mailAccountId an messageId sinn erfuerderlech",
+        "urn parameter is required": "De Parameter urn ass erfuerderlech",
+        "url parameter is required": "De Parameter url ass erfuerderlech",
+        "urns array is required": "D'Array urns ass erfuerderlech",
+        "mailbox query parameter is required": "De Query-Parameter mailbox ass erfuerderlech",
+        "Event summary is required": "D'Resumé vum Evenement ass erfuerderlech",
         "Object with id %s not found": "Objet mat der ID %s net fonnt",
         "Object with id %s is deleted": "Objet mat der ID %s ass geläscht",
         "You may not change this object, so you cannot change its emails.": "Dir däerft dësen Objet net änneren, dofir kënnt Dir seng E-Mailen net änneren.",
