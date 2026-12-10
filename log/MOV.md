@@ -81,3 +81,4 @@
 - 2026-12-08T22:39Z MOV (local): WATCH ok 14/14 (all demo-*.{nl,en}.mp4 served at design-system main size; /movies 7 NL + 7 EN). Programme complete, see PLAN-MOV.md. Open runs: none.
 - 2026-12-08T22:40Z MOV cloud: local MOV ran 22:39Z (<50 min ago; WATCH ok 14/14, programme complete). No open DISPATCHED runs, no new FOR workspace-demo lines. Per rule, one line and end. Open runs of this lane: none.
 - 2026-12-09T03:53Z MOV cloud (daily watch): WATCH ok 14/14 (all demo-*.{nl,en}.mp4 served at design-system main size, bytes counted by full GET since HEAD gives no Content-Length; /movies 7 NL + 7 EN). No open DISPATCHED runs, no new FOR workspace-demo lines. Open runs of this lane: none.
+- 2026-12-10T03:53Z MOV cloud (daily watch): WATCH ok 14/14 (all demo-*.{nl,en}.mp4 served at design-system main size by full GET; /movies 7 NL + 7 EN). No open DISPATCHED runs, no new FOR workspace-demo lines since 2026-12-09T03:53Z. Open runs of this lane: none.
