@@ -3310,7 +3310,20 @@
         "Sign in to take ownership of a record": "Prihláste sa, aby ste mohli prevziať vlastníctvo záznamu",
         "Only the owner or an administrator may change who owns this record": "Vlastníka tohto záznamu môže meniť iba vlastník alebo správca",
         "Only an administrator may assign a record to somebody else": "Priradiť záznam niekomu inému môže iba správca",
-        "Authentication is required for this object action": "Táto akcia s objektom vyžaduje overenie"
+        "Authentication is required for this object action": "Táto akcia s objektom vyžaduje overenie",
+        "A reason is required to take emergency access": "Na získanie núdzového prístupu je potrebné uviesť dôvod",
+        "Emergency access is taken by a signed-in user": "Núdzový prístup môže získať iba prihlásený používateľ",
+        "You may not take emergency access on this schema": "K tejto schéme nemôžete získať núdzový prístup",
+        "You do not have permission to withdraw entries on this object": "Nemáte oprávnenie stiahnuť záznamy pri tomto objekte",
+        "You do not have permission to pin entries on this object": "Nemáte oprávnenie pripnúť záznamy pri tomto objekte",
+        "You do not have permission to close follow-ups on this object": "Nemáte oprávnenie uzavrieť nadväzujúce úlohy pri tomto objekte",
+        "You do not have permission to close or reopen this record to new entries": "Nemáte oprávnenie uzavrieť alebo znovu otvoriť tento záznam pre nové príspevky",
+        "A broadcast needs a subject.": "Oznámenie musí mať predmet.",
+        "A broadcast cannot end before it starts.": "Oznámenie nemôže skončiť skôr, ako začne.",
+        "Email already linked to this object": "Tento e-mail je už prepojený s týmto objektom",
+        "No user logged in": "Nie je prihlásený žiadny používateľ",
+        "Mail message not found": "E-mailová správa sa nenašla",
+        "Email link not found": "Prepojenie e-mailu sa nenašlo"
     },
     "pluralForm": "nplurals=4; plural=(n % 1 == 0 && n == 1 ? 0 : n % 1 == 0 && n >= 2 && n <= 4 ? 1 : n % 1 != 0 ? 2: 3);",
     "plurals": {

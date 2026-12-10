@@ -3307,7 +3307,20 @@
         "Sign in to take ownership of a record": "Prijavite se kako biste preuzeli vlasništvo nad zapisom",
         "Only the owner or an administrator may change who owns this record": "Samo vlasnik ili administrator smije promijeniti tko je vlasnik ovog zapisa",
         "Only an administrator may assign a record to somebody else": "Samo administrator smije dodijeliti zapis nekome drugome",
-        "Authentication is required for this object action": "Ova radnja nad objektom zahtijeva autentifikaciju"
+        "Authentication is required for this object action": "Ova radnja nad objektom zahtijeva autentifikaciju",
+        "A reason is required to take emergency access": "Za preuzimanje hitnog pristupa potreban je razlog",
+        "Emergency access is taken by a signed-in user": "Hitni pristup može preuzeti samo prijavljeni korisnik",
+        "You may not take emergency access on this schema": "Ne smijete preuzeti hitni pristup na ovoj shemi",
+        "You do not have permission to withdraw entries on this object": "Nemate dopuštenje povući unose na ovom objektu",
+        "You do not have permission to pin entries on this object": "Nemate dopuštenje prikvačiti unose na ovom objektu",
+        "You do not have permission to close follow-ups on this object": "Nemate dopuštenje zatvoriti daljnje radnje na ovom objektu",
+        "You do not have permission to close or reopen this record to new entries": "Nemate dopuštenje zatvoriti ili ponovno otvoriti ovaj zapis za nove unose",
+        "A broadcast needs a subject.": "Obavijest mora imati predmet.",
+        "A broadcast cannot end before it starts.": "Obavijest ne može završiti prije nego što počne.",
+        "Email already linked to this object": "Ova e-pošta već je povezana s ovim objektom",
+        "No user logged in": "Nijedan korisnik nije prijavljen",
+        "Mail message not found": "Poruka e-pošte nije pronađena",
+        "Email link not found": "Poveznica e-pošte nije pronađena"
     },
     "pluralForm": "nplurals=3; plural=n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2;",
     "plurals": {

@@ -46,7 +46,7 @@ class TranslationProjectionService implements TranslationProjectionServiceInterf
 	/**
 	 * Constructor.
 	 *
-	 * @param TranslationStores     $stores      The translation mapper and translation handler.
+	 * @param TranslationStores     $stores      The translation mapper and object reader.
 	 * @param SchemaLookupInterface $lookup      Resolves the register and the schema (the Core lookup port).
 	 * @param IUserSession          $userSession The user session.
 	 * @param LoggerInterface       $logger      The logger.
@@ -114,7 +114,7 @@ class TranslationProjectionService implements TranslationProjectionServiceInterf
 
 		// With no translatable properties nothing is desired, so every
 		// row left over from when a property was translatable is removed.
-		$properties = $this->stores->translationHandler->getTranslatableProperties($schema);
+		$properties = $this->stores->objectReader->translatableProperties(schema: $schema);
 		$keptKeys = [];
 		if (count($properties) > 0) {
 			$sources = $this->sourceLanguages(object: $object, target: ['schema' => $schema, 'properties' => $properties]);
