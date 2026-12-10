@@ -116,7 +116,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 	/**
 	 * The fixed refusals of the integration links (calendar, Deck, mail, contact, task,
 	 * note, Talk, xWiki, OpenProject, Polls, Cospend, Analytics, Photos, shares) are keys
-	 * in every backend locale, translated everywhere but English (#1904 areas 5 and 6).
+	 * in every backend locale, translated everywhere but English (#1904 areas 5 to 7).
 	 *
 	 * @return void
 	 */
@@ -149,6 +149,20 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			'Poll not found',
 			'Photos album not found',
 			'Share not found',
+			'Title is required',
+			'Page title is required',
+			'Subject is required',
+			'Space is required',
+			'URL is required',
+			'Report name is required',
+			'Project name is required',
+			'User not found',
+			'Unsupported share type',
+			'Party not found',
+			'You may not change this object, so you cannot share its files.',
+			'This schema does not allow external Talk participants',
+			'Unknown entry type',
+			'TimeManager entry not found',
 		];
 		$files = glob(__DIR__ . '/../../../l10n/*.json');
 		$this->assertNotEmpty($files);
