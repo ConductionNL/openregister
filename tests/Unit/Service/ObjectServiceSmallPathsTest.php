@@ -22,7 +22,10 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFileRecordsInterface;
 use OCA\OpenRegister\Kernel\Contracts\RedactionVerdictReaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 use OCA\OpenRegister\Service\Object\UtilityHandler;
+use OCA\OpenRegister\Exception\ValidationException;
 use OCA\OpenRegister\Service\Object\ClientWrite;
+use OCA\OpenRegister\Service\Object\NotSuppliedHandler;
+use OCA\OpenRegister\Service\Object\RepeatingGroupValidator;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\Search\ContentSnippetFinder;
 use OCP\AppFramework\IAppContainer;
@@ -40,6 +43,8 @@ use ReflectionMethod;
  * @uses   \OCA\OpenRegister\Service\Object\SystemOwnedProperties
  * @uses   \OCA\OpenRegister\Service\Search\ContentSnippetFinder
  * @uses   \OCA\OpenRegister\Service\Search\SnippetBuilder
+ * @uses   \OCA\OpenRegister\Exception\ValidationException
+ * @uses   \OCA\OpenRegister\Service\Geo\GeoJsonGeometryValidator
  * @uses   \OCA\OpenRegister\Service\Rbac\ExplicitRevealRules
  * @uses   \OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef
  * @uses   \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
@@ -164,4 +169,30 @@ final class ObjectServiceSmallPathsTest extends TestCase {
 
 		$this->assertNull($source);
 	}//end testAnUnresolvedMigrationSideHasNoTable()
+
+	/**
+	 * Not-supplied and repeating-group violations are refused together, in that order.
+	 *
+	 * @return void
+	 */
+	public function testDeclaredShapeViolationsAreRefusedTogether(): void {
+		$schema = new Schema();
+		$schema->setId(3);
+
+		$notSupplied = $this->createMock(NotSuppliedHandler::class);
+		$notSupplied->method('validate')->willReturn([['message' => 'Reason missing for "bsn".']]);
+		$groups = $this->createMock(RepeatingGroupValidator::class);
+		$groups->method('validate')->willReturn([['message' => 'Group "adres" needs a street.']]);
+
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('info');
+
+		$service = $this->service(
+			['currentSchema' => $schema, 'notSuppliedHandler' => $notSupplied, 'repeatingGroupValidator' => $groups, 'logger' => $logger]
+		);
+
+		$this->expectException(ValidationException::class);
+		$this->expectExceptionMessage('Reason missing for "bsn". Group "adres" needs a street.');
+		$this->call($service, 'enforceDeclaredShapes', [['title' => 'a']]);
+	}//end testDeclaredShapeViolationsAreRefusedTogether()
 }//end class
