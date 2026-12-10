@@ -39,6 +39,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
  * @uses \OCA\OpenRegister\Search\Service\Quality\UniqueHintAnnotationValidator
  * @uses \OCA\OpenRegister\Search\Service\SearchAnnotationValidators
+ * @uses \OCA\OpenRegister\Exception\UniqueHintException
  */
 final class UniqueHintDeclarationCheckListenerTest extends TestCase {
 

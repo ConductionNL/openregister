@@ -36,6 +36,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Files\Service\File\ObjectFolderBrowser
  * @uses   \OCA\OpenRegister\Files\Service\File\RenameInstruction
  * @uses   \OCA\OpenRegister\Files\Service\File\NodeRename
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
  */
 class ObjectFolderBrowserCoverageTest extends TestCase {
 

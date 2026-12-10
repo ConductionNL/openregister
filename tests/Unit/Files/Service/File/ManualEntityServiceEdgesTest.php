@@ -67,6 +67,11 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Files\Service\TextExtraction\EntityCategory
  * @uses \OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler
  * @uses \OCA\OpenRegister\Files\Db\FileSourceOrder
+ * @uses \OCA\OpenRegister\Db\AuditTrail
+ * @uses \OCA\OpenRegister\Db\EntityRelation
+ * @uses \OCA\OpenRegister\Db\GdprEntity
+ * @uses \OCA\OpenRegister\Service\Decision\ReviewPolicyFileOwners
+ * @uses \OCA\OpenRegister\Exception\ChunkMatcherException
  */
 class ManualEntityServiceEdgesTest extends TestCase {
 

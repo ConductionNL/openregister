@@ -39,6 +39,10 @@ use RuntimeException;
  * @covers \OCA\OpenRegister\Files\Service\File\AnonymisedEmlStructure
  * @covers \OCA\OpenRegister\Files\Service\File\AnonymisedEmlBody
  * @covers \OCA\OpenRegister\Files\Service\File\AnonymisedEmlAttachment
+ * @uses \OCA\OpenRegister\Files\Service\TextExtraction\EmlAttachment
+ * @uses \OCA\OpenRegister\Files\Service\TextExtraction\EmlAttachmentFile
+ * @uses \OCA\OpenRegister\Files\Service\TextExtraction\EmlBody
+ * @uses \OCA\OpenRegister\Files\Service\TextExtraction\EmlStructure
  */
 class EmlRedactorTest extends TestCase {
 
