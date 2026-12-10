@@ -469,6 +469,58 @@ folders.append({'name': '100 registration form: target, draft with findings, pub
     req('DELETE the target schema (OpenRegister)', 'DELETE', ORA + '/schemas/{{form_schema_id}}', status(200, 204)),
 ]})
 
+# Part 5 (cov-newman-5, 10 Dec 2026): a zip export of an own app, queued, run, downloaded and read back.
+XSLUG = 'newman-export-{{run}}'
+XS = P + '/applications/' + XSLUG + '/exports'
+XJ = P + '/exports/{{export_uuid}}'
+XAPP = P + '/applications/{{export_app_uuid}}'
+folders.append({'name': '110 export: queue, run, download a zip of an own app', 'item': [
+    req('POST applications/wizard creates the app to export', 'POST', P + '/applications/wizard', status(201) + t(
+        'the new app has a uuid', "const id = pm.response.json().applicationUuid;", "pm.expect(id).to.match(/^[0-9a-f-]{36}$/);",
+        "pm.collectionVariables.set('export_app_uuid', id);"),
+        pre="if (!pm.collectionVariables.get('run')) { pm.collectionVariables.set('run', String(Date.now() % 100000000)); }",
+        body='{"name": "Newman export {{run}}", "slug": "' + XSLUG + '", "description": "Seeded by buildiq-api-flows", "preset": "dev-staging-prod", "versions": []}'),
+    req('GET exports/server-requirements names what a server bundle needs', 'GET', P + '/exports/server-requirements', status(200) + t(
+        'nextcloud, openregister, php and database', "pm.expect(pm.response.json()).to.include.keys('nextcloud', 'openregister', 'php', 'database');")),
+    req('POST exports without a version is refused', 'POST', XS, status(422) + t(
+        'the version is required', "pm.expect(pm.response.json().error).to.eql('applicationVersion is required.');"), body={'target': 'zip'}),
+    req('POST exports with a version slug is refused', 'POST', XS, status(422) + t(
+        'a semver is asked', "pm.expect(pm.response.json().error).to.include('must be a semver');"), body={'target': 'zip', 'applicationVersion': 'development'}),
+    req('POST exports to an unknown target is refused', 'POST', XS, status(422) + t(
+        'the targets are named', "pm.expect(pm.response.json().error).to.include('zip, server or github');"), body={'target': 'ftp', 'applicationVersion': '1.0.0'}),
+    req('POST exports of an unknown app is refused', 'POST', P + '/applications/newman-missing-app/exports', status(422) + t(
+        'unknown application', "pm.expect(pm.response.json().error).to.include('Unknown application');"), body={'target': 'zip', 'applicationVersion': '1.0.0'}),
+    req('POST exports (non-admin, no role on the app) is refused', 'POST', XS, status(403) + t(
+        'forbidden', "pm.expect(pm.response.json().error).to.eql('Forbidden.');"), who=USER, body={'target': 'zip', 'applicationVersion': '1.0.0'}),
+    req('POST exports (anonymous) is refused', 'POST', XS, REFUSED_ANON, who=None, body={'target': 'zip', 'applicationVersion': '1.0.0'}),
+    req('POST exports queues a zip export', 'POST', XS, status(202) + t(
+        'a job uuid', "const id = pm.response.json().uuid;", "pm.expect(id).to.match(/^[0-9a-f-]{36}$/);",
+        "pm.collectionVariables.set('export_uuid', id);"), body={'target': 'zip', 'applicationVersion': '1.0.0', 'githubPat': 'never-stored'}),
+    req('POST exports/{uuid}/run (non-admin) does not see the job', 'POST', XJ + '/run', status(404) + t(
+        'unknown to them', "pm.expect(pm.response.json().error).to.eql('Unknown export job.');"), who=USER, body={}),
+    req('POST exports/{uuid}/run builds the archive', 'POST', XJ + '/run', status(200) + t(
+        'started', "pm.expect(pm.response.json()).to.eql({started: true});"), body={}),
+    req('POST exports/{uuid}/run again is a conflict', 'POST', XJ + '/run', status(409) + t(
+        'not started twice', "pm.expect(pm.response.json()).to.eql({started: false});"), body={}),
+    req('GET the job (OpenRegister) succeeded and kept no token', 'GET', '/index.php/apps/openregister/api/objects/buildiq/export-job/{{export_uuid}}', status(200) + t(
+        'succeeded for this app and version', "const j = pm.response.json();",
+        "pm.expect(j).to.include({status: 'succeeded', target: 'zip', applicationVersion: '1.0.0', requestedBy: pm.collectionVariables.get('admin_user')});",
+        "pm.expect(j.applicationUuid).to.eql(pm.collectionVariables.get('export_app_uuid'));",
+        "pm.expect(j.downloadUrl).to.include('/api/exports/' + pm.collectionVariables.get('export_uuid') + '/download');",
+        "pm.expect(j.log.join(' ')).to.match(/Exported \\d+ pages/);",
+        "pm.expect(JSON.stringify(j)).to.not.include('never-stored');")),
+    req('GET exports/{uuid}/download is the zip', 'GET', XJ + '/download', status(200) + t(
+        'a zip attachment named after the job', "pm.expect(pm.response.headers.get('Content-Type')).to.include('application/zip');",
+        "pm.expect(pm.response.headers.get('Content-Disposition')).to.include(pm.collectionVariables.get('export_uuid') + '.zip');",
+        "pm.expect(pm.response.stream.slice(0, 2).toString()).to.eql('PK');",
+        "pm.expect(pm.response.responseSize).to.be.above(1000);")),
+    req('GET exports/{uuid}/download (non-admin) does not see the job', 'GET', XJ + '/download', status(404), who=USER),
+    req('GET exports/{uuid}/download (anonymous) is refused', 'GET', XJ + '/download', status(401), who=None),
+    req('DELETE the export job (OpenRegister)', 'DELETE', '/index.php/apps/openregister/api/objects/buildiq/export-job/{{export_uuid}}', status(200, 204)),
+    req('DELETE the exported app with its data', 'DELETE', XAPP + '?deleteData=true', status(200) + t(
+        'deleted', "pm.expect(pm.response.json().deleted).to.eql(true);")),
+]})
+
 coll = {
     'info': {
         'name': 'buildiq-api-flows',
@@ -476,11 +528,11 @@ coll = {
                        'then walks: branch, diff, merge preview and refusals, release, history, connections; insights and health samples; '
                        'record tests that pass, then fail and hold back a release; an automation through create, compile, enable, dry-run, '
                        'disable, rename and delete; a manual automation run on a seeded record (delete while its run is pending is a 409); '
-                       'publish, unpublish and delete of the app; a decision-table rule set authored, evaluated, tested and exported; a per-user override on a hybrid app (allowed, owner-scoped, listed to the admin without its body, cleared); a page layout saved, listed, renamed in place and re-cut refusals; a registration form on a seeded target (target read, every validation refusal, a draft saved with its findings, a refused publish that stores nothing, published as the one default), its one-step journey, the journey designer check/save/rename and the page designer destination check. Every write is read back; non-admin and anonymous refusals on the real objects. '
+                       'publish, unpublish and delete of the app; a decision-table rule set authored, evaluated, tested and exported; a per-user override on a hybrid app (allowed, owner-scoped, listed to the admin without its body, cleared); a page layout saved, listed, renamed in place and re-cut refusals; a registration form on a seeded target (target read, every validation refusal, a draft saved with its findings, a refused publish that stores nothing, published as the one default), its one-step journey, the journey designer check/save/rename and the page designer destination check; a zip export of an own app queued, run once (a second run is a conflict), read back without the token it was sent and downloaded. Every write is read back; non-admin and anonymous refusals on the real objects. '
                        'Setup/teardown as buildiq-api-read. Leaves one disabled manual automation whose flow run waits for cron.',
         'schema': 'https://schema.getpostman.com/json/collection/v2.1.0/collection.json'},
     'item': [SETUP] + folders + [TEARDOWN],
-    'variable': src['variable'] + [{'key': k, 'value': ''} for k in ('run', 'app_uuid', 'development_uuid', 'staging_uuid', 'production_uuid', 'record_test_id', 'automation_uuid', 'manual_uuid', 'message_uuid', 'rule_set_id', 'rule_case_ok', 'rule_case_bad', 'hybrid_uuid', 'user_delta_uuid', 'layout_id', 'form_schema_id', 'form_register_id', 'form_id', 'form_journey_id', 'journey_id')],
+    'variable': src['variable'] + [{'key': k, 'value': ''} for k in ('run', 'app_uuid', 'development_uuid', 'staging_uuid', 'production_uuid', 'record_test_id', 'automation_uuid', 'manual_uuid', 'message_uuid', 'rule_set_id', 'rule_case_ok', 'rule_case_bad', 'hybrid_uuid', 'user_delta_uuid', 'layout_id', 'form_schema_id', 'form_register_id', 'form_id', 'form_journey_id', 'journey_id', 'export_app_uuid', 'export_uuid')],
 }
 out = f'{REPO}/tests/integration/buildiq-api-flows.postman_collection.json'
 json.dump(coll, open(out, 'w'), indent=2, ensure_ascii=False)
