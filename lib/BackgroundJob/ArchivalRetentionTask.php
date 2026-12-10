@@ -57,12 +57,13 @@ use DateTimeInterface;
 use Exception;
 use OCA\OpenRegister\BackgroundJob\Support\ArchivalRetentionPlatform;
 use OCA\OpenRegister\BackgroundJob\Support\ArchivalRetentionSources;
-use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectTablesInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\RetentionServiceInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
@@ -112,11 +113,18 @@ class ArchivalRetentionTask extends TimedJob {
 	private readonly SchemaMapperInterface $schemaMapper;
 
 	/**
-	 * Magic-table resolver used to map registers/schemas to physical tables.
+	 * Whether a register and schema have their magic table.
 	 *
-	 * @var MagicMapperInterface
+	 * @var ObjectTablesInterface
 	 */
-	private readonly MagicMapperInterface $magicMapper;
+	private readonly ObjectTablesInterface $tables;
+
+	/**
+	 * Loads a swept row as an object, to ask about its legal hold.
+	 *
+	 * @var ObjectReaderInterface
+	 */
+	private readonly ObjectReaderInterface $objectReader;
 
 	/**
 	 * Object service used to perform the sweep deletes.
@@ -174,7 +182,8 @@ class ArchivalRetentionTask extends TimedJob {
 		$this->db = $sources->db;
 		$this->registerMapper = $sources->registerMapper;
 		$this->schemaMapper = $sources->schemaMapper;
-		$this->magicMapper = $sources->magicMapper;
+		$this->tables = $sources->tables;
+		$this->objectReader = $sources->objects;
 		$this->objectService = $platform->objectService;
 		$this->retentionService = $platform->retentionService;
 		$this->container = $platform->container;
@@ -328,7 +337,7 @@ class ArchivalRetentionTask extends TimedJob {
 	 */
 	private function tableReady(ArchivalSweep $sweep): bool {
 		try {
-			return $this->magicMapper->tableExistsForRegisterSchema(register: $sweep->register, schema: $sweep->schema);
+			return $this->tables->existsTableForRegisterSchema(register: $sweep->register, schema: $sweep->schema);
 		} catch (Exception $error) {
 			$this->warn(
 				message: sprintf('Cannot check magic-table existence for schema "%s": %s', $sweep->schemaSlug, $error->getMessage())
@@ -511,7 +520,7 @@ class ArchivalRetentionTask extends TimedJob {
 	 */
 	private function loadSweepTarget(ArchivalSweep $sweep, string $uuid): ?ObjectEntity {
 		try {
-			return $this->magicMapper->find($uuid, $sweep->register, $sweep->schema, false, false, false);
+			return $this->objectReader->find($uuid, $sweep->register, $sweep->schema, false, false, false);
 		} catch (\Throwable $error) {
 			$this->warn(
 				message: sprintf(

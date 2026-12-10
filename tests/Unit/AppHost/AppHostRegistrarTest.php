@@ -21,8 +21,6 @@ use OCA\OpenRegister\AppHost\AppContainerLocator;
 use OCA\OpenRegister\AppHost\AppHostRegistrar;
 use OCA\OpenRegister\AppHost\Scheduling\ScheduleManifestLoader;
 use OCA\OpenRegister\AppHost\Scheduling\ScheduleManifestLoaderInterface;
-use OCA\OpenRegister\AppHost\Scheduling\ScheduleRefusalReportInterface;
-use OCA\OpenRegister\AppHost\Scheduling\ScheduleRefusals;
 use OCA\OpenRegister\AppHost\Service\RegisterDocumentLoader;
 use OCA\OpenRegister\AppHost\Service\RegisterDocumentLoaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\AppContainerFinderInterface;
@@ -40,7 +38,7 @@ class AppHostRegistrarTest extends TestCase {
 	public function testRegisterAliasesEveryContractToItsServiceInOrder(): void {
 		$calls = [];
 		$context = $this->createMock(IRegistrationContext::class);
-		$context->expects($this->exactly(count: 6))
+		$context->expects($this->exactly(count: 5))
 			->method('registerServiceAlias')
 			->willReturnCallback(
 				static function (string $alias, string $target) use (&$calls): void {
@@ -54,7 +52,6 @@ class AppHostRegistrarTest extends TestCase {
 		$this->assertSame(
 			[
 				[ScheduleManifestLoaderInterface::class, ScheduleManifestLoader::class],
-				[ScheduleRefusalReportInterface::class, ScheduleRefusals::class],
 				[RegisterDocumentLoaderInterface::class, RegisterDocumentLoader::class],
 				[AppContainerFinderInterface::class, AppContainerLocator::class],
 				[MappingTwigInstallerInterface::class, MappingTwigInstaller::class],

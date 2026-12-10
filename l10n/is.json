@@ -3304,7 +3304,20 @@
         "Sign in to take ownership of a record": "Skráðu þig inn til að taka við eignarhaldi færslu",
         "Only the owner or an administrator may change who owns this record": "Aðeins eigandi eða stjórnandi má breyta því hver á þessa færslu",
         "Only an administrator may assign a record to somebody else": "Aðeins stjórnandi má úthluta færslu til einhvers annars",
-        "Authentication is required for this object action": "Þessi aðgerð á hlut krefst auðkenningar"
+        "Authentication is required for this object action": "Þessi aðgerð á hlut krefst auðkenningar",
+        "A reason is required to take emergency access": "Ástæða er nauðsynleg til að taka neyðaraðgang",
+        "Emergency access is taken by a signed-in user": "Aðeins innskráður notandi getur tekið neyðaraðgang",
+        "You may not take emergency access on this schema": "Þú mátt ekki taka neyðaraðgang á þessu skema",
+        "You do not have permission to withdraw entries on this object": "Þú hefur ekki heimild til að draga til baka færslur á þessum hlut",
+        "You do not have permission to pin entries on this object": "Þú hefur ekki heimild til að festa færslur á þessum hlut",
+        "You do not have permission to close follow-ups on this object": "Þú hefur ekki heimild til að loka eftirfylgni á þessum hlut",
+        "You do not have permission to close or reopen this record to new entries": "Þú hefur ekki heimild til að loka eða opna aftur þessa skráningu fyrir nýjum færslum",
+        "A broadcast needs a subject.": "Tilkynning þarf að hafa efni.",
+        "A broadcast cannot end before it starts.": "Tilkynning getur ekki endað áður en hún hefst.",
+        "Email already linked to this object": "Tölvupósturinn er nú þegar tengdur þessum hlut",
+        "No user logged in": "Enginn notandi skráður inn",
+        "Mail message not found": "Tölvupóstur fannst ekki",
+        "Email link not found": "Tölvupósttenging fannst ekki"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

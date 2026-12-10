@@ -3304,7 +3304,20 @@
         "Sign in to take ownership of a record": "S'annunziai per surpigliar la proprietad d'ina datasa",
         "Only the owner or an administrator may change who owns this record": "Mo il possessur u in administratur dastga midar a tgi che questa datasa tutga",
         "Only an administrator may assign a record to somebody else": "Mo in administratur dastga attribuir ina datasa ad insatgi auter",
-        "Authentication is required for this object action": "Per questa acziun da l'object è ina autentificaziun necessaria"
+        "Authentication is required for this object action": "Per questa acziun da l'object è ina autentificaziun necessaria",
+        "A reason is required to take emergency access": "Per prender in access d’urgenza è ina motivaziun necessaria",
+        "Emergency access is taken by a signed-in user": "Mo in utilisader annunzià po prender in access d’urgenza",
+        "You may not take emergency access on this schema": "Vus na dastgais betg prender in access d’urgenza en quest schema",
+        "You do not have permission to withdraw entries on this object": "Vus n’avais betg il dretg da retrair endataziuns da quest object",
+        "You do not have permission to pin entries on this object": "Vus n’avais betg il dretg da fixar endataziuns da quest object",
+        "You do not have permission to close follow-ups on this object": "Vus n’avais betg il dretg da serrar las acziuns successivas da quest object",
+        "You do not have permission to close or reopen this record to new entries": "Vus n’avais betg il dretg da serrar u da reavrir quest register per novas endataziuns",
+        "A broadcast needs a subject.": "In avis dovra in object.",
+        "A broadcast cannot end before it starts.": "In avis na po betg finir avant ch’el cumenza.",
+        "Email already linked to this object": "Quest e-mail è gia collià cun quest object",
+        "No user logged in": "Nagin utilisader annunzià",
+        "Mail message not found": "Messadi dad e-mail betg chattà",
+        "Email link not found": "Colliaziun dad e-mail betg chattada"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

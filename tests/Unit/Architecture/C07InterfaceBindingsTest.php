@@ -108,7 +108,6 @@ final class C07InterfaceBindingsTest extends TestCase {
 	private const OWN_AREA_JOB_FILES = [
 		AuditTrailMapper::class => [
 			'BackgroundJob/Support/LogCleanUpTrails.php',
-			'BackgroundJob/Support/ProcessingLogRetentionStores.php',
 		],
 	];
 
