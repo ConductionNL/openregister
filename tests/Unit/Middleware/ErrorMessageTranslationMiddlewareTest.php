@@ -114,8 +114,9 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 	}//end testATemplatedRefusalIsTranslatedWithItsValue()
 
 	/**
-	 * The fixed refusals of the calendar, Deck, mail, contact, task and note links
-	 * are keys in every backend locale, translated everywhere but English (#1904 area 5).
+	 * The fixed refusals of the integration links (calendar, Deck, mail, contact, task,
+	 * note, Talk, xWiki, OpenProject, Polls, Cospend, Analytics, Photos, shares) are keys
+	 * in every backend locale, translated everywhere but English (#1904 areas 5 and 6).
 	 *
 	 * @return void
 	 */
@@ -133,6 +134,21 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			'Contact not found',
 			'Contact link not found',
 			'Note not found',
+			'Card already linked to this object',
+			'Page already linked to this object',
+			'Work package already linked to this object',
+			'Room already linked to this object',
+			'Report already linked to this object',
+			'Project already linked to this object',
+			'Poll already linked to this object',
+			'Talk link not found',
+			'xWiki link not found',
+			'Time-tracker link not found',
+			'Poll link not found',
+			'Talk room not found',
+			'Poll not found',
+			'Photos album not found',
+			'Share not found',
 		];
 		$files = glob(__DIR__ . '/../../../l10n/*.json');
 		$this->assertNotEmpty($files);
