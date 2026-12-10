@@ -61,6 +61,12 @@ final class MiddlewareWiring {
 		// sees the final response of every other middleware.
 		$context->registerMiddleware(ProblemDetailsMiddleware::class);
 
+		// Translates a 4xx answer's message into the caller's language through
+		// the backend catalogue (openregister#1904). Right after the problem
+		// renderer, so its afterController runs just before that one copies the
+		// message into `detail`.
+		$context->registerMiddleware(ErrorMessageTranslationMiddleware::class);
+
 		// Register the AddressAllowlistMiddleware (instance-hardening-controls
 		// REQ-IHC-003): a request to the administration surface or the API from
 		// an address outside that surface's administered allowlist is refused

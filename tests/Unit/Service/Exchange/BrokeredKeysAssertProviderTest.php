@@ -31,6 +31,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Exchange\ExportKeyException
  * @uses \OCA\OpenRegister\Service\WriteCause
  * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
  */
 final class BrokeredKeysAssertProviderTest extends TestCase {
 

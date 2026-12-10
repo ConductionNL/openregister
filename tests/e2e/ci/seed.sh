@@ -97,6 +97,21 @@ else
 	echo 'the regex backend could not be measured; anonymisation-disclosure.spec.ts will say so'
 fi
 
+# integriq, which holds the rows of the Connections page (connections-page.spec.ts,
+# app-connections) and the sources the external-register leaf reads. Its
+# repository still carries the old name; the same install as the Newman seed
+# (tests/integration/ci/seed.sh). Skipped when a re-run finds it in place.
+if [ ! -d apps/integriq ]; then
+	git clone --quiet --depth 1 --branch development https://github.com/ConductionNL/openconnector.git apps/integriq
+	composer install --working-dir=apps/integriq --no-dev --no-progress --prefer-dist --no-scripts \
+		--ignore-platform-req=ext-soap --ignore-platform-req=ext-xsl
+fi
+php occ app:enable integriq
+# The external-register spec answers from a plain-http stub on 127.0.0.1;
+# integriq calls only https unless the host is on this list.
+php occ config:app:set integriq egress_allowed_hosts --value='127.0.0.1,localhost'
+echo 'enabled integriq'
+
 echo 'e2e seed complete'
 
 # ── Settle the demo-data decision ────────────────────────────────────────────
