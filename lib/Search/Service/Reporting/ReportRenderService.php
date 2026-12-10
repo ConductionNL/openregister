@@ -41,8 +41,6 @@ use DateTime;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Aggregation\AggregationRunnerInterface;
-use OCA\OpenRegister\Service\Aggregation\NamedAggregationRef;
-use OCA\OpenRegister\Service\Aggregation\NamedAggregationOptions;
 use OCA\OpenRegister\Search\Service\GraphQL\GraphQLService;
 use Psr\Log\LoggerInterface;
 
@@ -62,18 +60,35 @@ class ReportRenderService {
 	/**
 	 * Constructor.
 	 *
-	 * @param AggregationRunnerInterface $aggregationRunner Server-side aggregation runner.
-	 * @param GraphQLService             $graphqlService    GraphQL executor.
-	 * @param ReportWriters              $writers           The spreadsheet, HTML and PDF writers.
-	 * @param LoggerInterface            $logger            Logger.
+	 * @param AggregationRunnerInterface    $aggregationRunner Server-side aggregation runner.
+	 * @param GraphQLService                $graphqlService    GraphQL executor.
+	 * @param ReportWriters                 $writers           The spreadsheet, HTML and PDF writers.
+	 * @param LoggerInterface               $logger            Logger.
+	 * @param ReportStatisticsResolver|null $statistics        The `statistics`-mode widgets' data; without it they stay empty.
 	 */
 	public function __construct(
 		private readonly AggregationRunnerInterface $aggregationRunner,
 		private readonly GraphQLService $graphqlService,
 		private readonly ReportWriters $writers,
 		private readonly LoggerInterface $logger,
+		private readonly ?ReportStatisticsResolver $statistics=null,
 	) {
 	}//end __construct()
+
+	/**
+	 * Where each widget's data comes from, by its data source mode.
+	 *
+	 * @return ReportWidgetData
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md
+	 */
+	private function widgetData(): ReportWidgetData {
+		return new ReportWidgetData(
+			aggregationRunner: $this->aggregationRunner,
+			graphqlService: $this->graphqlService,
+			statistics: $this->statistics
+		);
+	}//end widgetData()
 
 	/**
 	 * Render a dashboard to the chosen format.
@@ -237,78 +252,12 @@ class ReportRenderService {
 
 		$mode = (string)($dataSource['mode'] ?? 'aggregation');
 		try {
-			return $this->fetchWidgetData(dataSource: $dataSource, mode: $mode);
+			return $this->widgetData()->fetch(dataSource: $dataSource, mode: $mode);
 		} catch (\Throwable $e) {
 			$this->logWidgetFailure(widget: $widget, error: $e);
 			return null;
 		}
 	}//end resolveWidgetData()
-
-	/**
-	 * Fetch a data source's data by its mode.
-	 *
-	 * @param array<string, mixed> $dataSource The widget's data source.
-	 * @param string               $mode       Its mode.
-	 *
-	 * @return array<string, mixed>|null
-	 *
-	 * @throws \Throwable When the aggregation or the query fails.
-	 */
-	private function fetchWidgetData(array $dataSource, string $mode): ?array {
-		if ($mode === 'aggregation') {
-			return $this->runAggregation(dataSource: $dataSource);
-		}
-
-		if ($mode === 'graphql') {
-			return $this->runGraphQL(dataSource: $dataSource);
-		}
-
-		// `statistics` mode is only honoured client-side because the
-		// backing endpoint is multi-call; for server-side renders the
-		// operator should declare an explicit aggregation.
-		return null;
-	}//end fetchWidgetData()
-
-	/**
-	 * Run a data source's named aggregation, or null when it names none.
-	 *
-	 * @param array<string, mixed> $dataSource The widget's data source.
-	 *
-	 * @return array<string, mixed>|null
-	 */
-	private function runAggregation(array $dataSource): ?array {
-		$register = (string)($dataSource['register'] ?? '');
-		$schema = (string)($dataSource['schema'] ?? '');
-		$aggregation = (string)($dataSource['aggregation'] ?? '');
-		if ($register === '' || $schema === '' || $aggregation === '') {
-			return null;
-		}
-
-		// BypassRbac: report widgets render for viewers whose
-		// authoritative reason is dashboard-read, not the
-		// schema's `list` permission. The dashboard's own
-		// RBAC gate already filtered the viewer at load time.
-		return $this->aggregationRunner->run(
-			ref: new NamedAggregationRef(register: $register, schema: $schema, name: $aggregation),
-			options: new NamedAggregationOptions(bypassRbac: true)
-		);
-	}//end runAggregation()
-
-	/**
-	 * Run a data source's GraphQL query, or null when it has none.
-	 *
-	 * @param array<string, mixed> $dataSource The widget's data source.
-	 *
-	 * @return array<string, mixed>|null
-	 */
-	private function runGraphQL(array $dataSource): ?array {
-		$query = (string)($dataSource['graphqlQuery'] ?? '');
-		if ($query === '') {
-			return null;
-		}
-
-		return $this->graphqlService->execute(query: $query);
-	}//end runGraphQL()
 
 	/**
 	 * Log a widget whose data could not be resolved.

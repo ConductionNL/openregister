@@ -1,7 +1,7 @@
 {
   "$schema": "https://docs.conduction.nl/openregister/configuration/schema.json",
   "title": "Rapportage Template — Audit-trail samenvatting",
-  "description": "Pre-configured audit-trail summary dashboard. Wider in scope than the AVG-verantwoording report (which is per-processing-activity): this dashboard summarises audit-trail events per register and per schema. Composes the existing AuditTrailMapper endpoints (`getStatistics` / `getActionChartData`) via `dataSource.mode: statistics` widgets, plus aggregation-mode widgets for register-level and schema-level breakdowns. Note: `statistics` mode is honoured by the frontend (live AuditTrailMapper calls), but server-side renders (xlsx / pdf) will degrade those widgets to \"No data available\" because the backing endpoint is multi-call. Aggregation-mode widgets render in every format. Prerequisite: the `report-bundle.json` (reports register + dashboard schema) MUST be imported first.",
+  "description": "Pre-configured audit-trail summary dashboard. Wider in scope than the AVG-verantwoording report (which is per-processing-activity): this dashboard summarises audit-trail events per register and per schema. Composes the existing AuditTrailMapper endpoints (`getStatistics` / `getActionChartData`) via `dataSource.mode: statistics` widgets, plus aggregation-mode widgets for register-level and schema-level breakdowns. The audit-trail statistics are for administrators only: the `statistics` widgets render in the live view and in server-side exports (xlsx / pdf) when an administrator opens or exports the report, and show \"No data available\" for anyone else. Aggregation-mode widgets render in every format. Prerequisite: the `report-bundle.json` (reports register + dashboard schema) MUST be imported first.",
   "version": "1.0.0",
   "components": {
     "objects": [
@@ -12,7 +12,7 @@
           "slug": "audit-trail-samenvatting"
         },
         "titel": "Audit-trail samenvatting",
-        "beschrijving": "Overzicht van audit-trail-activiteit per register / schema. Voor server-side export (xlsx / pdf) tellen alleen de aggregation-mode widgets mee; statistics-mode widgets renderen alleen in de live frontend.",
+        "beschrijving": "Overzicht van audit-trail-activiteit per register / schema. De twee statistiek-widgets zijn alleen voor beheerders, live en in de export (xlsx / pdf); de overige widgets tellen voor iedereen mee.",
         "category": "audit",
         "layout": {
           "cols": 2
