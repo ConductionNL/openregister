@@ -13,6 +13,9 @@ import type { APIRequestContext, Page } from '@playwright/test'
  * @e2e gdpr-data-subject-rights::the-lifecycle-annotation-governs-allowed-status-transitions
  * @e2e gdpr-data-subject-rights::overdue-detection
  * @e2e dsar-policy-pack::a-denial-ground-shows-jurisdiction-wording-from-the-pack
+ * @e2e gdpr-data-subject-rights::a-single-extension-adds-two-months
+ * @e2e gdpr-data-subject-rights::a-handler-extends-a-cases-deadline-once
+ * @e2e dsar-deadline-tracking::extension-moves-the-effective-deadline
  *
  * The GIVEN is a request created through POST /api/v1/gdpr/cases, the door a
  * consuming app (pipelinq) uses; the page has no create button. The request
@@ -156,6 +159,54 @@ test.describe('gdpr-data-subject-rights: a request on the Cases tab', () => {
 		const detail = await openRequest(page, late)
 		await expect(fact(page, 'Days remaining')).toContainText(/Overdue by \d+ day\(s\)/)
 		await expect(detail).toBeVisible()
+	})
+
+	test('a handler extends an overdue request once by two months, and a second extension is refused', async ({ page }) => {
+		const subject = `extended-${RUN}@example.org`
+		const reason = 'Complex request across several systems'
+		// Received 45 days ago: the one-month deadline has passed. Assigned to
+		// the administrator, who may act on it (CaseAccessControl).
+		const receivedAt = new Date(Date.now() - 45 * DAY)
+		const uuid = await createRequest(subject, receivedAt, { handler: ADMIN })
+		const dueAt = new Date(receivedAt)
+		dueAt.setUTCMonth(dueAt.getUTCMonth() + 1)
+		const extendedUntil = new Date(dueAt)
+		extendedUntil.setUTCMonth(extendedUntil.getUTCMonth() + 2)
+
+		await openCases(page)
+		await expect(row(page, subject)).toContainText('Overdue')
+		const detail = await openRequest(page, subject)
+		await expect(fact(page, 'Days remaining')).toContainText(/Overdue by \d+ day\(s\)/)
+
+		// The action stays off until a reason is typed.
+		const extend = detail.getByRole('button', { name: 'Extend deadline by two months' })
+		await expect(extend).toBeDisabled()
+		await detail.getByLabel('Reason for the extension').fill(reason)
+		await expect(extend).toBeEnabled()
+		const extended = page.waitForResponse((r) => r.request().method() === 'POST' && r.url().includes(`/gdpr/cases/${uuid}/extend`))
+		await extend.click()
+		expect((await extended).status()).toBe(200)
+
+		// THEN the effective deadline is exactly two months after the base due date,
+		const shown = await page.evaluate((iso) => new Date(iso).toLocaleString(), extendedUntil.toISOString())
+		await expect(fact(page, 'Effective deadline')).toHaveText(shown)
+		// the reason is on the case, and the request counts against the new date: no longer overdue.
+		await expect(fact(page, 'Extension reason')).toHaveText(reason)
+		await expect(fact(page, 'Days remaining')).toContainText(/^\s*\d+ day\(s\) remaining/)
+		// AND no further extend action is offered.
+		await expect(detail.getByText('The deadline was extended once and cannot be extended again.')).toBeVisible()
+		await expect(extend).toHaveCount(0)
+
+		// The server holds it: a second extension is refused with 409 and changes nothing.
+		const again = await api.post(`${APP}/api/gdpr/cases/${uuid}/extend`, { data: { reason: 'Once more' } })
+		expect(again.status(), await again.text()).toBe(409)
+		await page.reload({ waitUntil: 'domcontentloaded' })
+		await openCases(page)
+		await expect(row(page, subject)).not.toContainText('Overdue')
+		await expect(row(page, subject)).toContainText('day(s) left')
+		await openRequest(page, subject)
+		await expect(fact(page, 'Effective deadline')).toHaveText(shown)
+		await expect(fact(page, 'Extension reason')).toHaveText(reason)
 	})
 
 	test('a denial ground on a case reads its wording and citation from that case\'s jurisdiction pack', async ({ page }) => {
