@@ -253,7 +253,7 @@ class ObjectSlugHandler implements ObjectSlugTargetInterface {
 	 */
 	private function freshSlug(ObjectSlugWrite $write): string|null {
 		$candidate = $this->clientCandidate(clientSlug: $write->clientSlug)
-			?? $this->candidate(objectData: $write->entity->getObject() ?? [], schema: $write->scope->schema);
+			?? $this->candidate(objectData: $write->entity->getObject(), schema: $write->scope->schema);
 		if ($candidate === null) {
 			return null;
 		}

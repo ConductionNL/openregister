@@ -146,6 +146,7 @@ class CredentialControllerTest extends TestCase {
 		?string $secret,
 		bool $clientThrows,
 		array $params,
+		?\OCA\OpenRegister\Service\Credential\BrokerSessionNonce $nonce = null,
 	): CredentialController {
 		// Shared session — feeds BOTH the controller's currentUid() and the broker's owner guard.
 		$session = $this->createMock(IUserSession::class);
@@ -220,7 +221,8 @@ class CredentialControllerTest extends TestCase {
 			$this->createMock(CredentialAppTokenService::class),
 			$this->createMock(OrganisationService::class),
 			new SharePrincipalDeriver(),
-			$this->createMock(\Psr\Log\LoggerInterface::class)
+			$this->createMock(\Psr\Log\LoggerInterface::class),
+			nonce: $nonce
 		);
 	}//end makeController()
 
@@ -934,4 +936,58 @@ class CredentialControllerTest extends TestCase {
 			$this->createMock(\Psr\Log\LoggerInterface::class)
 		);
 	}//end makeAdminController()
+	/**
+	 * A nonce minted for app hermiq in this session, for the #2718 cases.
+	 *
+	 * @param bool $required Whether a call without a nonce is refused.
+	 */
+	private function hermiqNonce(bool $required): \OCA\OpenRegister\Service\Credential\BrokerSessionNonce {
+		$config = $this->createMock(\OCP\IConfig::class);
+		$config->method('getSystemValueString')->willReturn('instance-secret');
+		$phpSession = $this->createMock(\OCP\ISession::class);
+		$phpSession->method('getId')->willReturn('sess-1');
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('alice');
+		$userSession = $this->createMock(IUserSession::class);
+		$userSession->method('getUser')->willReturn($user);
+		$appConfig = $this->createMock(\OCP\IAppConfig::class);
+		$appConfig->method('getValueBool')->willReturn($required);
+
+		return new \OCA\OpenRegister\Service\Credential\BrokerSessionNonce(config: $config, session: $phpSession, userSession: $userSession, appConfig: $appConfig);
+	}//end hermiqNonce()
+
+	/**
+	 * #2718: a nonce minted for the named app admits the call; one minted for another app refuses it.
+	 */
+	public function testSessionBrokerNonceBindsTheBootedApp(): void {
+		$nonces = $this->hermiqNonce(required: true);
+		$good = (string)$nonces->mint(appId: 'hermiq');
+		$other = (string)$nonces->mint(appId: 'dossiq');
+		$cred = ['provider' => 'github', 'allowedApps' => ['hermiq']];
+		$base = ['appId' => 'hermiq', 'method' => 'GET', 'path' => '/repos/Conduction/openregister'];
+
+		$admitted = $this->makeController('alice', 'alice', $cred, $this->githubProvider(), 'SECRET123', false, $base + ['appNonce' => $good], $nonces);
+		$this->assertSame(Http::STATUS_OK, $admitted->sessionBrokerRequest('cred-1')->getStatus());
+
+		$refused = $this->makeController('alice', 'alice', $cred, $this->githubProvider(), 'SECRET123', false, $base + ['appNonce' => $other], $nonces);
+		$this->assertSame(Http::STATUS_FORBIDDEN, $refused->sessionBrokerRequest('cred-1')->getStatus());
+
+		$missing = $this->makeController('alice', 'alice', $cred, $this->githubProvider(), 'SECRET123', false, $base, $nonces);
+		$this->assertSame(Http::STATUS_FORBIDDEN, $missing->sessionBrokerRequest('cred-1')->getStatus());
+	}//end testSessionBrokerNonceBindsTheBootedApp()
+
+	/**
+	 * #2718: while the nonce is not required, a call without one keeps working; a wrong one is still refused.
+	 */
+	public function testSessionBrokerWithoutNonceAdmittedUntilRequired(): void {
+		$nonces = $this->hermiqNonce(required: false);
+		$cred = ['provider' => 'github', 'allowedApps' => ['hermiq']];
+		$base = ['appId' => 'hermiq', 'method' => 'GET', 'path' => '/repos/Conduction/openregister'];
+
+		$missing = $this->makeController('alice', 'alice', $cred, $this->githubProvider(), 'SECRET123', false, $base, $nonces);
+		$this->assertSame(Http::STATUS_OK, $missing->sessionBrokerRequest('cred-1')->getStatus());
+
+		$wrong = $this->makeController('alice', 'alice', $cred, $this->githubProvider(), 'SECRET123', false, $base + ['appNonce' => 'forged'], $nonces);
+		$this->assertSame(Http::STATUS_FORBIDDEN, $wrong->sessionBrokerRequest('cred-1')->getStatus());
+	}//end testSessionBrokerWithoutNonceAdmittedUntilRequired()
 }//end class

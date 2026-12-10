@@ -40,7 +40,7 @@ Open Register drijft apps zoals OpenCatalogi, Procest, Pipelinq en Software Cata
 
 Vrij en open source onder de EUPL-licentie.
     ]]></description>
-    <version>2.2.0-dev.72</version>
+    <version>2.2.0-dev.74</version>
     <licence>EUPL-1.2</licence>
     <author mail="info@conduction.nl" homepage="https://www.conduction.nl/">Conduction</author>
     <namespace>OpenRegister</namespace>
@@ -138,6 +138,7 @@ Vrij en open source onder de EUPL-licentie.
 
 	<background-jobs>
 		<job>OCA\OpenRegister\BackgroundJob\LogCleanUpTask</job>
+		<job>OCA\OpenRegister\BackgroundJob\RegisterFilesShareJob</job>
 		<job>OCA\OpenRegister\BackgroundJob\SearchIndexSyncJob</job>
 		<job>OCA\OpenRegister\BackgroundJob\RequestAlertJob</job>
 		<job>OCA\OpenRegister\BackgroundJob\BackfillCalendarLinksJob</job>
@@ -214,6 +215,7 @@ Vrij en open source onder de EUPL-licentie.
 		<job>OCA\OpenRegister\BackgroundJob\DsarDpiaDetectionJob</job>
 		<job>OCA\OpenRegister\BackgroundJob\DbalIntrospectionJob</job>
 		<job>OCA\OpenRegister\BackgroundJob\OAuth2TokenRefreshJob</job>
+		<job>OCA\OpenRegister\BackgroundJob\VaultBacklogMigrationJob</job>
 		<job>OCA\OpenRegister\Notifications\BackgroundJob\ScheduledReportJob</job>
 		<job>OCA\OpenRegister\BackgroundJob\GroupReconcilerJob</job>
 		<!--
@@ -246,6 +248,9 @@ Vrij en open source onder de EUPL-licentie.
 			     which has neither idx_audit_unsealed nor the cutover marker (see <install>).
 			     Idempotent: the index is created only when missing, a marker never moves. -->
 			<step>OCA\OpenRegister\Repair\PrepareAuditSealing</step>
+			<!-- Takes the audit tombstones from before the tombstone ledger in, once (#2328);
+			     from then on a tombstone without a ledger entry fails verification. -->
+			<step>OCA\OpenRegister\Repair\AdoptAuditTombstoneLedger</step>
 			<!-- Fills the object index the migration created; the background job finishes what one minute does not. -->
 			<step>OCA\OpenRegister\Repair\BackfillObjectIndex</step>
 			<!-- Heals an instance installed fresh since the search extension migrations shipped:
@@ -514,6 +519,9 @@ Vrij en open source onder de EUPL-licentie.
 			<step>OCA\OpenRegister\Repair\ProtectStoredSecrets</step>
 			<!-- A schema stored before saves refused reference loops keeps its loop: name it. -->
 			<step>OCA\OpenRegister\Repair\ReportReferenceLoopSchemas</step>
+			<!-- Rewrites PHP-serialized embeddings as JSON (#14265), two minutes a run,
+			     resuming where it stopped; both formats are read meanwhile. Idempotent. -->
+			<step>OCA\OpenRegister\Search\Db\RewriteLegacyEmbeddings</step>
 			<!-- LAST: the operator's seed directory (config.php
 			     openregister.seed_directory) imports once every register the
 			     app ships exists, so a seed file may use them. -->
@@ -525,6 +533,8 @@ Vrij en open source onder de EUPL-licentie.
 			     idx_audit_unsealed and recording audit_seal_cutover_id. Recorded here,
 			     the cutover is 1 and every row this instance writes must be sealed. -->
 			<step>OCA\OpenRegister\Repair\PrepareAuditSealing</step>
+			<!-- A fresh install has no tombstones: adopting the empty ledger makes every later one need its entry. -->
+			<step>OCA\OpenRegister\Repair\AdoptAuditTombstoneLedger</step>
 			<!-- A fresh install runs the migrations schema-only, which skips the post-schema
 			     steps creating pg_trgm, unaccent and openregister_fold(): without them object
 			     search stays accent-sensitive and no trigram index is built. -->
@@ -626,6 +636,7 @@ Vrij en open source onder de EUPL-licentie.
 		<command>OCA\OpenRegister\Command\ResetSchemaToShippedCommand</command>
 		<command>OCA\OpenRegister\Command\ApiConformanceCommand</command>
 		<command>OCA\OpenRegister\Command\DocumentStoreStatusCommand</command>
+		<command>OCA\OpenRegister\Command\RegisterFilesShareCommand</command>
 		<command>OCA\OpenRegister\Command\DocumentStoreMoveCommand</command>
 		<command>OCA\OpenRegister\Command\BackfillSystemOwnerCommand</command>
 		<command>OCA\OpenRegister\Command\AdoptOrganisationlessRowsCommand</command>

@@ -178,4 +178,23 @@ config.markdown = {
   mermaid: true,
 };
 
+/* redocusaurus defines process.env.DEBUG for webpack, which turns the
+   `process.env.DEBUG = …` in debug's Node build into an invalid
+   assignment once React 19 pulls that build into the server bundle
+   (via @redocly/openapi-core → https-proxy-agent). The browser build of
+   debug has no such assignment. */
+config.plugins = [
+  ...(config.plugins || []),
+  function debugBrowserBuild() {
+    return {
+      name: 'debug-browser-build',
+      configureWebpack(_config, isServer) {
+        return isServer
+          ? { resolve: { alias: { debug$: require.resolve('debug/src/browser.js') } } }
+          : {};
+      },
+    };
+  },
+];
+
 module.exports = config;

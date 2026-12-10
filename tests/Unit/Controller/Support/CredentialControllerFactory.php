@@ -32,6 +32,7 @@ final class CredentialControllerFactory {
 	 * @param ?IL10N $l10n Constructor argument.
 	 * @param ?DeclaredProviderResolver $declared Admission of app-declared providers; null admits none.
 	 * @param ?CredentialReferences $references Who still points at a credential; null checks nothing.
+	 * @param ?BrokerSessionNonce $nonce Checks the per-app session nonce; null admits every call.
 	 *
 	 * @return array<int, mixed>
 	 */
@@ -50,6 +51,7 @@ final class CredentialControllerFactory {
 		?\OCP\IL10N $l10n =null,
 		?\OCA\OpenRegister\Service\Credential\DeclaredProviderResolver $declared = null,
 		?\OCA\OpenRegister\Service\Credential\CredentialReferences $references = null,
+		?\OCA\OpenRegister\Service\Credential\BrokerSessionNonce $nonce = null,
 	): array {
 		return [
 			$request,
@@ -74,6 +76,7 @@ final class CredentialControllerFactory {
 				platform: new \OCA\OpenRegister\Controller\Support\CredentialPlatform(
 					l10n: $l10n,
 					references: $references,
+					nonce: $nonce,
 				),
 			),
 		];

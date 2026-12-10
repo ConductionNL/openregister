@@ -142,6 +142,7 @@ class DeleteObject {
 	 * @param DeleteRowRules|null $rowRules Checks each `cascade: true` child; without it a root with children is refused
 	 * @param IEventDispatcher|null $eventDispatcher Announces a delete, soft or permanent, to the object-event listeners
 	 * @param ActingHumanGuardInterface|null $actingHuman Refuses a machine delete that names no human it may act for
+	 * @param DraftTrailRedaction|null $draftTrail Takes a removed draft's values out of the audit trail
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 *
@@ -160,6 +161,7 @@ class DeleteObject {
 		private readonly ?DeleteRowRules $rowRules = null,
 		private readonly ?IEventDispatcher $eventDispatcher = null,
 		private readonly ?ActingHumanGuardInterface $actingHuman = null,
+		private readonly ?DraftTrailRedaction $draftTrail = null,
 	) {
 		$this->auditTrailMapper = $audit->trail;
 		$this->settingsService = $settingsService;
@@ -330,6 +332,8 @@ class DeleteObject {
 		}
 
 		if ($objectEntity->isDraft() === true) {
+			// First the values its saves left in the trail, then the one entry that stays (openregister#4708).
+			$this->draftTrail?->redact(draft: $objectEntity);
 			(new DraftRemovalRecord(auditTrail: $this->auditTrailMapper, logger: $this->logger))->write(
 				removed: new RemovedDraft(draft: $objectEntity, register: $target->register, schema: $target->schema)
 			);
@@ -1036,7 +1040,7 @@ class DeleteObject {
 		}
 
 		$children = [];
-		foreach (($table->schema->getProperties() ?? []) as $propertyName => $property) {
+		foreach ($table->schema->getProperties() as $propertyName => $property) {
 			if (self::isCascadeProperty(property: $property) === false) {
 				continue;
 			}

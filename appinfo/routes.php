@@ -1160,7 +1160,8 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedAliases
         // @spec openspec/specs/integration-time-tracker/spec.md
         ['name' => 'timeTrackerLinks#captureTime',  'url' => '/api/objects/{register}/{schema}/{id}/time-tracker/time',     'verb' => 'POST',   'requirements' => ['id' => '[^/]+']],
         ['name' => 'timeTrackerLinks#createAndLink','url' => '/api/objects/{register}/{schema}/{id}/time-tracker/new',      'verb' => 'POST',   'requirements' => ['id' => '[^/]+']],
-        ['name' => 'timeTrackerLinks#link',         'url' => '/api/objects/{register}/{schema}/{id}/time-tracker',          'verb' => 'POST',   'requirements' => ['id' => '[^/]+']],
+        // {objectId}, not {id}: the body's `id` names the TimeManager entry, and a JSON body overrides a route parameter of the same name (#1913).
+        ['name' => 'timeTrackerLinks#link',         'url' => '/api/objects/{register}/{schema}/{objectId}/time-tracker',    'verb' => 'POST',   'requirements' => ['objectId' => '[^/]+']],
         ['name' => 'timeTrackerLinks#destroy',      'url' => '/api/objects/{register}/{schema}/{id}/time-tracker/{entryId}', 'verb' => 'DELETE', 'requirements' => ['id' => '[^/]+', 'entryId' => '[^/]+']],
 
         // Analytics (NC Analytics) — Tier-2 link-table API. User-scoped

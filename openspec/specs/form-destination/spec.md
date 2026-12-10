@@ -618,7 +618,7 @@ A draft is not yet a record (decisions 180 and 216): it holds unsent input, noth
 
 The permanent delete of an object in status `draft` SHALL write exactly one entry on OpenRegister's audit trail (decision 226), through the audit trail's own entry point (`AuditTrailMapper::createAuditTrailEntry()`), so it is hash-chained and shows where other audit entries show. The entry SHALL carry the action `draft.removed`, the actor, the moment, the register, the schema and the object's id and uuid. The actor SHALL be the signed-in user, or `job:<name>` when a job removed the draft (`job:DraftExpiryJob` for the cleanup). Beside its columns the entry SHALL say that the object was a draft (`status: draft`, `permanent: true`), the register's and the schema's slug, the job's name, and the draft's owner. The entry SHALL NOT hold any property value or property name of the draft. A permanent delete of an object that is not a draft SHALL NOT write this entry. When the entry cannot be written, the removal stands and the same facts SHALL be logged as an error, without the content.
 
-The entries the draft's own saves wrote before the removal are not changed by this requirement.
+The entries the draft's own saves wrote before the removal lose their values before this entry is written: see gdpr-data-subject-rights, requirement "A removed draft leaves no values in the audit trail" (openregister#4708).
 
 #### Scenario: A user removes a draft
 @e2e exclude unit; DraftRemovalRecordTest drives the real delete handler, DraftRemovalAuditRowTest reads the row back from the migrated audit table

@@ -1444,7 +1444,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     {
         $data = $object;
         if ($existing !== null) {
-            $data = array_merge(($existing->getObject() ?? []), $object);
+            $data = array_merge($existing->getObject(), $object);
         }
 
         $errors = [];
@@ -3132,7 +3132,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         }
 
         // Check if an ID is provided in the object data.
-        if ($uuid === null && is_array($object) === true) {
+        if ($uuid === null) {
             $providedId = $object['@self']['id'] ?? $object['id'] ?? null;
             if ($providedId !== null) {
                 $providedIdTrimmed = trim($providedId);
@@ -3730,7 +3730,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         $write = new MaskedWrite(
             schema: $this->currentSchema,
             incoming: $object,
-            stored: ($existing->getObject() ?? [])
+            stored: $existing->getObject()
         );
 
         return ExplicitRevealRules::restoreMasked(write: $write);
@@ -4197,7 +4197,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
 
         return (new ObjectDateValues(dates: $this->dateTimeNormalizer))->normalize(
             object: $object,
-            properties: ($this->currentSchema->getProperties() ?? [])
+            properties: $this->currentSchema->getProperties()
         );
     }//end normalizeDateValues()
 
@@ -5525,7 +5525,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         // measured on 2026-08-16 are owned by the SAME application, so an
         // organisation filter still selects the wrong one. Only the register
         // disambiguates them.
-        $schemaIds = ($register->getSchemas() ?? []);
+        $schemaIds = $register->getSchemas();
         $schema    = $this->schemaMapper->findBySlugInIds(slug: $slug, schemaIds: $schemaIds);
         if ($schema !== null) {
             return $schema;
@@ -6254,7 +6254,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     {
         $schemas = [];
 
-        foreach (($register->getSchemas() ?? []) as $schemaId) {
+        foreach ($register->getSchemas() as $schemaId) {
             try {
                 $schema    = $this->schemaMapper->find(id: (int) $schemaId, _multitenancy: false);
                 $schemas[] = $schema->jsonSerialize();
@@ -8151,7 +8151,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         // lookup below and the save that follows both see the same one.
         $this->setContextFromParameters(register: $patch->target->register, schema: $patch->target->schema);
 
-        $existing = $this->findPatchTarget(objectId: $patch->objectId, target: $patch->target);
+        $existing = $this->findPatchTarget(objectId: $patch->objectId, target: $patch->target, access: $access);
 
         // Address the save at the object we actually resolved, not at whatever
         // form of the identifier the caller happened to hold.
@@ -8174,14 +8174,19 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * relies on. The identifier is passed through unchanged: casting a uuid to int
      * resolves to an unrelated row.
      *
+     * The lookup runs under the caller's own RBAC and multitenancy flags, the same ones
+     * the save gets: a system caller (`_rbac: false`) must find a row its acting user
+     * may not read, or the patch 404s before the save is ever asked.
+     *
      * @param string                    $objectId The identifier the caller holds.
      * @param PublishedObjectFindTarget $target   The register and schema the call names.
+     * @param AccessFlags               $access   The caller's RBAC and multitenancy flags.
      *
      * @return ObjectEntity The stored object.
      *
      * @spec exclude Private step of patchObject(); the rights are checked by the saveObject() it ends in.
      */
-    private function findPatchTarget(string $objectId, PublishedObjectFindTarget $target): ObjectEntity
+    private function findPatchTarget(string $objectId, PublishedObjectFindTarget $target, AccessFlags $access): ObjectEntity
     {
         $scopedRegister = null;
         $scopedSchema   = null;
@@ -8193,7 +8198,9 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         return $this->objectMapper->find(
             identifier: $objectId,
             register: $scopedRegister,
-            schema: $scopedSchema
+            schema: $scopedSchema,
+            _rbac: $access->rbac,
+            _multitenancy: $access->multitenancy
         );
     }//end findPatchTarget()
 

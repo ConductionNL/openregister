@@ -28,6 +28,7 @@ use DateTime;
 use Exception;
 use InvalidArgumentException;
 use LogicException;
+use OCA\OpenRegister\Db\Schema\AnnotationVocabulary;
 use OCA\OpenRegister\Db\Schema\ConfigurationCheck;
 use OCA\OpenRegister\Db\SchemaMapper\AccessDeclarationChecks;
 use OCA\OpenRegister\Db\SchemaMapper\AdvisoryAnnotationChecks;
@@ -2304,14 +2305,37 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 			return;
 		}
 
-		$message = sprintf(
-			'[OpenRegister.SchemaMapper] Dropped %d unknown x-openregister-* key(s) on schema "%s": %s.',
-			count($dropped),
-			(string)($schema->getSlug() ?? ''),
-			implode(', ', $dropped)
+		// A known key whose value was refused (or, for linkedTypes, only partly
+		// kept) is not a typo; only an undeclared x-openregister-* key is.
+		$vocabulary = new AnnotationVocabulary();
+		$unknown    = array_values(
+			array_filter($dropped, static fn (string $key): bool => $vocabulary->isUnknownAnnotation(key: $key))
 		);
-		$message .= ' Typo? See Schema::ANNOTATION_VOCABULARY for the declared keys.';
-		$this->logger->warning($message);
+		$refused    = array_values(array_diff($dropped, $unknown));
+		$slug       = (string)($schema->getSlug() ?? '');
+
+		if ($unknown !== []) {
+			$message  = sprintf(
+				'[OpenRegister.SchemaMapper] Dropped %d unknown x-openregister-* key(s) on schema "%s": %s.',
+				count($unknown),
+				$slug,
+				implode(', ', $unknown)
+			);
+			$message .= ' Typo? See Schema::ANNOTATION_VOCABULARY for the declared keys.';
+			$this->logger->warning($message);
+		}
+
+		if ($refused !== []) {
+			$this->logger->warning(
+				sprintf(
+					'[OpenRegister.SchemaMapper] Refused the value of %d configuration key(s) on schema "%s": %s.'
+						. ' The key is known; its value was invalid, so it was dropped or only partly kept.',
+					count($refused),
+					$slug,
+					implode(', ', $refused)
+				)
+			);
+		}
 	}//end logDroppedAnnotationKeys()
 
 	/**

@@ -43,6 +43,7 @@ use Psr\Log\AbstractLogger;
  * @uses \OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterParser
  * @uses \OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterPosition
  * @uses \OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterTarget
+ * @uses \OCA\OpenRegister\Notifications\Service\Notification\FilterValueComparison
  */
 final class ScheduledFilterEvaluatorGoldenTest extends TestCase {
 

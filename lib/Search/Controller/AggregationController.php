@@ -147,7 +147,7 @@ class AggregationController extends Controller {
 
 		$normalised = FilterParams::forAggregation(
 			request: new AggregationFilterRequest(bracket: $bracket, params: $params, controlParams: $controlParams),
-			properties: ($resolvedSchema->getProperties() ?? [])
+			properties: $resolvedSchema->getProperties()
 		);
 
 		FilterParams::warnUnknownKeys(

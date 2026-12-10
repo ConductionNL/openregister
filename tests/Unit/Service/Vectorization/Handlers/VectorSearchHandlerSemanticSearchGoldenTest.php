@@ -29,6 +29,7 @@ use OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorQuery;
  *
  * @covers \OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorSearchHandler
  * @uses \OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorQuery
+ * @uses \OCA\OpenRegister\Search\Service\Vectorization\EmbeddingCodec
  */
 class VectorSearchHandlerSemanticSearchGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/vector-semantic-search-golden.json';

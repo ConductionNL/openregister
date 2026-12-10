@@ -2994,7 +2994,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 */
 	private function unionOwnColumns(MagicUnionArm $arm): array {
 		$columns = [];
-		foreach (array_keys($arm->schema->getProperties() ?? []) as $ownProperty) {
+		foreach (array_keys($arm->schema->getProperties()) as $ownProperty) {
 			$ownColumn = $this->sanitizeColumnName(name: $ownProperty);
 			if ($this->columnExistsInTable(tableName: $arm->tableName, columnName: $ownColumn) === true) {
 				$columns[] = $ownColumn;
@@ -3021,7 +3021,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 */
 	private function unionSearchScore(MagicUnionArm $arm): string {
 		$searchTerm = $arm->query['_search'] ?? '';
-		$schemaProps = $arm->schema->getProperties() ?? [];
+		$schemaProps = $arm->schema->getProperties();
 		if (empty($searchTerm) === true || empty($schemaProps) === true) {
 			return '0 AS _search_score';
 		}
@@ -3050,7 +3050,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 */
 	private function unionScorableColumns(MagicUnionArm $arm): array {
 		$columns = [];
-		foreach (($arm->schema->getProperties() ?? []) as $propName => $propDef) {
+		foreach ($arm->schema->getProperties() as $propName => $propDef) {
 			$columnName = $this->sanitizeColumnName(name: $propName);
 			if (in_array($propDef['type'] ?? 'string', ['string', 'text'], true) === true
 				&& $this->columnExistsInTable(tableName: $arm->tableName, columnName: $columnName) === true
@@ -8140,7 +8140,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 
 		$modifiedData = $creatingEvent->getModifiedData();
 		if (empty($modifiedData) === false) {
-			$entity->setObject(array_merge(($entity->getObject() ?? []), $modifiedData));
+			$entity->setObject(array_merge($entity->getObject(), $modifiedData));
 		}
 
 		return null;
@@ -8323,7 +8323,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		// Merge modified data from hooks if any.
 		$modifiedData = $updatingEvent->getModifiedData();
 		if (empty($modifiedData) === false) {
-			$objectData = $entity->getObject() ?? [];
+			$objectData = $entity->getObject();
 			$entity->setObject(array_merge($objectData, $modifiedData));
 		}
 
@@ -10034,7 +10034,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @spec openspec/specs/magic-table-reads/spec.md#requirement-a-property-whose-name-starts-with-an-underscore-is-read-as-a-property-req-mtr-001
 	 */
 	private function schemaColumnToPropertyMap(Schema $schema): array {
-		$properties = ($schema->getProperties() ?? []);
+		$properties = $schema->getProperties();
 		$map = [];
 		foreach ($this->buildTableColumnsFromSchema(schema: $schema) as $propertyName => $columnDef) {
 			if (str_starts_with((string)$propertyName, '_') === false || isset($properties[$propertyName]) === true) {
@@ -12265,14 +12265,6 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			try {
 				$schema = $this->schemaMapper->find((int)$sId, _multitenancy: false, _rbac: false);
 				$properties = $schema->getProperties();
-				if (is_string($properties) === true) {
-					$properties = json_decode($properties, true) ?? [];
-				}
-
-				if (is_array($properties) === false) {
-					continue;
-				}
-
 				foreach ($properties as $propName => $propConfig) {
 					if (isset($facetableFields[$propName]) === false) {
 						$facetableFields[$propName] = $propConfig;
@@ -13160,12 +13152,10 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 					$register = $this->registerMapper->find($regId, _multitenancy: false, _rbac: false);
 					$registers[$register->getId()] = $register;
 					$registersCache[$register->getId()] = $register->jsonSerialize();
-					$registerSchemas = ($register->getSchemas() ?? []);
-					if (is_array($registerSchemas) === true) {
-						foreach ($this->extractSchemaIds(registerSchemas: $registerSchemas) as $sid) {
-							if (isset($schemaToRegisterId[$sid]) === false) {
-								$schemaToRegisterId[$sid] = $register->getId();
-							}
+					$registerSchemas = $register->getSchemas();
+					foreach ($this->extractSchemaIds(registerSchemas: $registerSchemas) as $sid) {
+						if (isset($schemaToRegisterId[$sid]) === false) {
+							$schemaToRegisterId[$sid] = $register->getId();
 						}
 					}
 				} catch (\Exception $e) {

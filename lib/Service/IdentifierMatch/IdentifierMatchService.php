@@ -196,7 +196,7 @@ final class IdentifierMatchService implements IdentifierMatchInterface {
 	 */
 	private static function annotatedProperties(Schema $schema, string $identifier): array {
 		$names = [];
-		foreach (($schema->getProperties() ?? []) as $name => $definition) {
+		foreach ($schema->getProperties() as $name => $definition) {
 			if (is_array($definition) === true && ($definition[self::ANNOTATION] ?? null) === $identifier) {
 				$names[(string) $name] = (($definition['authorization'][ExplicitRevealInterface::KEY] ?? null) === ExplicitRevealInterface::EXPLICIT);
 			}
