@@ -1436,4 +1436,124 @@ class FlowControllerTest extends TestCase {
 
 		return $flow;
 	}//end exportableFlow()
+
+	/**
+	 * A state key that is not a list serves no rows, and a slot holding a bare value shows it as the holder.
+	 *
+	 * @return void
+	 */
+	public function testStateListServesBareHoldersAndNothingForANonList(): void {
+		$state = new \OCA\OpenRegister\Db\FlowState();
+		$state->setFlowId('flow-1');
+		$state->setState(['slots' => ['1' => 'issue-9', '2' => null], 'counter' => 7]);
+
+		$mapper = $this->createMock(\OCA\OpenRegister\Db\FlowStateMapper::class);
+		$mapper->method('findByFlow')->willReturn($state);
+
+		$list = 'slots';
+		$this->request->method('getParam')->willReturnCallback(static function (string $key, $default = null) use (&$list) {
+			return ($key === 'list') ? $list : $default;
+		});
+
+		$controller = FlowControllerFactory::create(
+			'openregister',
+			$this->request,
+			$this->createMock(EventCatalogService::class),
+			$this->nodes,
+			$mapper,
+			$this->preflight,
+			$this->flows,
+			$this->access($this->userSession, $this->groupManager, $this->actionAuth),
+			$this->createMock(\OCA\OpenRegister\Service\Flow\FlowVersionService::class)
+		);
+
+		$data = $controller->state(flowId: 'flow-1')->getData();
+		$this->assertSame([['slot' => 1, 'holder' => 'issue-9'], ['slot' => 2]], $data['results']);
+
+		$list = 'counter';
+		$data = $controller->state(flowId: 'flow-1')->getData();
+		$this->assertSame([[], 0], [$data['results'], $data['total']]);
+	}//end testStateListServesBareHoldersAndNothingForANonList()
+
+	/**
+	 * A flow posted as the whole body, not under `flow`, is validated as that body.
+	 *
+	 * @return void
+	 */
+	public function testValidateReadsTheWholeBodyWhenNoFlowKeyIsSent(): void {
+		$body = ['name' => 'plain', 'nodes' => [], 'edges' => []];
+		$this->request->method('getParam')->willReturn(null);
+		$this->request->method('getParams')->willReturn($body);
+		$this->preflight->expects($this->once())->method('looksLikeFlow')->with($body)->willReturn(true);
+		$this->preflight->method('inspect')->willReturn(['blocking' => [], 'warnings' => []]);
+
+		$data = $this->controller->validate()->getData();
+
+		$this->assertTrue($data['valid']);
+	}//end testValidateReadsTheWholeBodyWhenNoFlowKeyIsSent()
+
+	/**
+	 * `?enabled=` is read as a boolean and forwarded.
+	 *
+	 * @return void
+	 */
+	public function testIndexForwardsTheEnabledFilterAsABoolean(): void {
+		$this->stubParams(['enabled' => 'false']);
+
+		$this->flows->expects($this->once())
+			->method('findAll')
+			->with(null, null, false, 100, 0)
+			->willReturn([]);
+		$this->flows->method('count')->willReturn(0);
+
+		$this->assertSame(200, $this->controller->index()->getStatus());
+	}//end testIndexForwardsTheEnabledFilterAsABoolean()
+
+	/**
+	 * An import without `xml` and without an upload reads the raw body, which is empty here: refused 422, nothing stored.
+	 *
+	 * @return void
+	 */
+	public function testImportBpmnWithoutXmlOrUploadReadsTheEmptyBodyIsRefused(): void {
+		$this->request->method('getParam')->willReturnCallback(
+			static fn (string $key, $default = null) => $default
+		);
+		$this->request->expects($this->once())->method('getUploadedFile')->with('file')->willReturn(null);
+		$this->flows->expects($this->never())->method('save');
+
+		$response = $this->controller->importBpmn();
+
+		$this->assertSame(422, $response->getStatus());
+		$this->assertNotSame('', (string)$response->getData()['error']);
+	}//end testImportBpmnWithoutXmlOrUploadReadsTheEmptyBodyIsRefused()
+
+	/**
+	 * A session that ends between the right check and the restricted-step check is refused as not signed in.
+	 *
+	 * @return void
+	 */
+	public function testCreateRefusesWhenTheSessionEndsBeforeTheStepCheck(): void {
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('admin');
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturnOnConsecutiveCalls($user, null);
+		$this->request->method('getParams')->willReturn(['name' => 'Bezwaar', 'nodes' => [], 'edges' => []]);
+		$this->flows->expects($this->never())->method('save');
+
+		$controller = FlowControllerFactory::create(
+			'openregister',
+			$this->request,
+			$this->eventCatalog,
+			$this->nodes,
+			$this->createMock(\OCA\OpenRegister\Db\FlowStateMapper::class),
+			$this->preflight,
+			$this->flows,
+			$this->access($session, $this->groupManager, $this->actionAuth),
+			$this->createMock(\OCA\OpenRegister\Service\Flow\FlowVersionService::class)
+		);
+
+		$response = $controller->create();
+
+		$this->assertSame([401, ['error' => 'Not signed in.']], [$response->getStatus(), $response->getData()]);
+	}//end testCreateRefusesWhenTheSessionEndsBeforeTheStepCheck()
 }//end class
