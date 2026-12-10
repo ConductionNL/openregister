@@ -15,13 +15,13 @@ use OCA\OpenRegister\Service\Config\BundleCrossingGuard;
 use OCA\OpenRegister\Service\Config\BundleManageGuard;
 use OCA\OpenRegister\Service\Config\Types\RegisterSchemaShareableConfigType;
 use OCA\OpenRegister\Service\ConfigurationService;
-use OCA\OpenRegister\Service\RegisterService;
+use OCA\OpenRegister\Service\RegisterServiceInterface;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use UnexpectedValueException;
 
 class RegisterSchemaShareableConfigTypeTest extends TestCase {
-	private RegisterService&MockObject $registers;
+	private RegisterServiceInterface&MockObject $registers;
 
 	private ConfigurationService&MockObject $config;
 
@@ -34,7 +34,7 @@ class RegisterSchemaShareableConfigTypeTest extends TestCase {
 	protected function setUp(): void {
 		$this->guard = $this->createMock(BundleCrossingGuard::class);
 		$this->manageGuard = $this->createMock(BundleManageGuard::class);
-		$this->registers = $this->createMock(RegisterService::class);
+		$this->registers = $this->createMock(RegisterServiceInterface::class);
 		$this->config = $this->createMock(ConfigurationService::class);
 		$this->type = new RegisterSchemaShareableConfigType($this->registers, $this->config, $this->guard, $this->manageGuard);
 	}
