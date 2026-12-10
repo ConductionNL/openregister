@@ -1,5 +1,18 @@
 {
     "translations": {
+        "Calendar event not found": "Událost kalendáře nenalezena",
+        "Calendar object is not a VEVENT": "Objekt kalendáře není VEVENT",
+        "Calendar object is not a VTODO": "Objekt kalendáře není VTODO",
+        "Deck card not found": "Karta Deck nenalezena",
+        "Deck link not found": "Propojení s Deck nenalezeno",
+        "Deck is not available": "Deck není k dispozici",
+        "Mail account not found": "E-mailový účet nenalezen",
+        "Mail account not accessible to this user": "E-mailový účet není pro tohoto uživatele přístupný",
+        "Task not found": "Úkol nenalezen",
+        "Contact not found": "Kontakt nenalezen",
+        "Contact link not found": "Propojení s kontaktem nenalezeno",
+        "Note not found": "Poznámka nenalezena",
+        "Calendar %s not found for user": "Kalendář %s nebyl pro uživatele nalezen",
         "3": "3",
         "30": "30",
         "Connect a social or analytics account once. OpenRegister keeps the token and refreshes it, so apps never hold it.": "Připojte účet sociální sítě nebo analytiky jednou. OpenRegister uchová token a obnovuje jej, takže jej aplikace nikdy nedrží.",

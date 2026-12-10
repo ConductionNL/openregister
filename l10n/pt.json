@@ -1,5 +1,18 @@
 {
     "translations": {
+        "Calendar event not found": "Evento de calendário não encontrado",
+        "Calendar object is not a VEVENT": "O objeto de calendário não é um VEVENT",
+        "Calendar object is not a VTODO": "O objeto de calendário não é um VTODO",
+        "Deck card not found": "Cartão do Deck não encontrado",
+        "Deck link not found": "Ligação do Deck não encontrada",
+        "Deck is not available": "O Deck não está disponível",
+        "Mail account not found": "Conta de e-mail não encontrada",
+        "Mail account not accessible to this user": "A conta de e-mail não está acessível a este utilizador",
+        "Task not found": "Tarefa não encontrada",
+        "Contact not found": "Contacto não encontrado",
+        "Contact link not found": "Ligação de contacto não encontrada",
+        "Note not found": "Nota não encontrada",
+        "Calendar %s not found for user": "Calendário %s não encontrado para o utilizador",
         "3": "3",
         "30": "30",
         "Connect a social or analytics account once. OpenRegister keeps the token and refreshes it, so apps never hold it.": "Ligue uma conta social ou de análise uma única vez. O OpenRegister guarda o token e renova-o, para que as aplicações nunca o detenham.",

@@ -1,5 +1,18 @@
 {
     "translations": {
+        "Calendar event not found": "Kalendrisündmust ei leitud",
+        "Calendar object is not a VEVENT": "Kalendriobjekt ei ole VEVENT",
+        "Calendar object is not a VTODO": "Kalendriobjekt ei ole VTODO",
+        "Deck card not found": "Decki kaarti ei leitud",
+        "Deck link not found": "Decki linki ei leitud",
+        "Deck is not available": "Deck pole saadaval",
+        "Mail account not found": "E-posti kontot ei leitud",
+        "Mail account not accessible to this user": "E-posti konto pole sellele kasutajale kättesaadav",
+        "Task not found": "Ülesannet ei leitud",
+        "Contact not found": "Kontakti ei leitud",
+        "Contact link not found": "Kontakti linki ei leitud",
+        "Note not found": "Märkmet ei leitud",
+        "Calendar %s not found for user": "Kalendrit %s ei leitud kasutaja jaoks",
         "3": "3",
         "30": "30",
         "Connect a social or analytics account once. OpenRegister keeps the token and refreshes it, so apps never hold it.": "Ühenda sotsiaal- või analüütikakonto ühe korra. OpenRegister hoiab loa alles ja uuendab seda, nii et rakendused ei hoia seda kunagi ise.",

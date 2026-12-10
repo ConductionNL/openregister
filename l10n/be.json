@@ -1,5 +1,18 @@
 {
     "translations": {
+        "Calendar event not found": "Падзея каляндара не знойдзена",
+        "Calendar object is not a VEVENT": "Аб'ект каляндара не з'яўляецца VEVENT",
+        "Calendar object is not a VTODO": "Аб'ект каляндара не з'яўляецца VTODO",
+        "Deck card not found": "Картка Deck не знойдзена",
+        "Deck link not found": "Сувязь з Deck не знойдзена",
+        "Deck is not available": "Deck недаступны",
+        "Mail account not found": "Паштовы ўліковы запіс не знойдзены",
+        "Mail account not accessible to this user": "Паштовы ўліковы запіс недаступны для гэтага карыстальніка",
+        "Task not found": "Задача не знойдзена",
+        "Contact not found": "Кантакт не знойдзены",
+        "Contact link not found": "Сувязь з кантактам не знойдзена",
+        "Note not found": "Нататка не знойдзена",
+        "Calendar %s not found for user": "Каляндар %s не знойдзены для карыстальніка",
         "3": "3",
         "30": "30",
         "Connect a social or analytics account once. OpenRegister keeps the token and refreshes it, so apps never hold it.": "Падлучыце ўліковы запіс сацсеткі або аналітыкі адзін раз. OpenRegister захоўвае токен і абнаўляе яго, таму праграмы ніколі яго не трымаюць.",

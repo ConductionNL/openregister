@@ -1,5 +1,18 @@
 {
     "translations": {
+        "Calendar event not found": "Evenimentul din calendar nu a fost găsit",
+        "Calendar object is not a VEVENT": "Obiectul din calendar nu este un VEVENT",
+        "Calendar object is not a VTODO": "Obiectul din calendar nu este un VTODO",
+        "Deck card not found": "Cardul Deck nu a fost găsit",
+        "Deck link not found": "Legătura Deck nu a fost găsită",
+        "Deck is not available": "Deck nu este disponibil",
+        "Mail account not found": "Contul de e-mail nu a fost găsit",
+        "Mail account not accessible to this user": "Contul de e-mail nu este accesibil acestui utilizator",
+        "Task not found": "Sarcina nu a fost găsită",
+        "Contact not found": "Contactul nu a fost găsit",
+        "Contact link not found": "Legătura de contact nu a fost găsită",
+        "Note not found": "Notița nu a fost găsită",
+        "Calendar %s not found for user": "Calendarul %s nu a fost găsit pentru utilizator",
         "3": "3",
         "30": "30",
         "Connect a social or analytics account once. OpenRegister keeps the token and refreshes it, so apps never hold it.": "Conectează o dată un cont social sau de analiză. OpenRegister păstrează jetonul și îl reînnoiește, astfel încât aplicațiile să nu îl dețină niciodată.",

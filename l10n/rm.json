@@ -1,5 +1,18 @@
 {
     "translations": {
+        "Calendar event not found": "Termin da chalender betg chattà",
+        "Calendar object is not a VEVENT": "L'object da chalender n'è betg in VEVENT",
+        "Calendar object is not a VTODO": "L'object da chalender n'è betg in VTODO",
+        "Deck card not found": "Carta Deck betg chattada",
+        "Deck link not found": "Colliaziun Deck betg chattada",
+        "Deck is not available": "Deck n'è betg disponibel",
+        "Mail account not found": "Conto dad e-mail betg chattà",
+        "Mail account not accessible to this user": "Il conto dad e-mail n'è betg accessibel per quest utilisader",
+        "Task not found": "Incumbensa betg chattada",
+        "Contact not found": "Contact betg chattà",
+        "Contact link not found": "Colliaziun da contact betg chattada",
+        "Note not found": "Notizia betg chattada",
+        "Calendar %s not found for user": "Chalender %s betg chattà per l'utilisader",
         "3": "3",
         "30": "30",
         "Connect a social or analytics account once. OpenRegister keeps the token and refreshes it, so apps never hold it.": "Collia ina giada in conto social u d’analitica. OpenRegister tegna il token ed al renovescha, uschè che las applicaziuns nal tegnan mai.",

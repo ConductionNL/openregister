@@ -1,5 +1,18 @@
 {
     "translations": {
+        "Calendar event not found": "Kalendoriaus įvykis nerastas",
+        "Calendar object is not a VEVENT": "Kalendoriaus objektas nėra VEVENT",
+        "Calendar object is not a VTODO": "Kalendoriaus objektas nėra VTODO",
+        "Deck card not found": "Deck kortelė nerasta",
+        "Deck link not found": "Deck nuoroda nerasta",
+        "Deck is not available": "Deck nepasiekiamas",
+        "Mail account not found": "El. pašto paskyra nerasta",
+        "Mail account not accessible to this user": "El. pašto paskyra šiam naudotojui nepasiekiama",
+        "Task not found": "Užduotis nerasta",
+        "Contact not found": "Kontaktas nerastas",
+        "Contact link not found": "Kontakto nuoroda nerasta",
+        "Note not found": "Pastaba nerasta",
+        "Calendar %s not found for user": "Kalendorius %s naudotojui nerastas",
         "3": "3",
         "30": "30",
         "Connect a social or analytics account once. OpenRegister keeps the token and refreshes it, so apps never hold it.": "Prijunkite socialinio tinklo ar analitikos paskyrą vieną kartą. OpenRegister saugo prieigos raktą ir jį atnaujina, todėl programos jo niekada nelaiko.",

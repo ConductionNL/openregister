@@ -1,5 +1,18 @@
 {
     "translations": {
+        "Calendar event not found": "A naptáresemény nem található",
+        "Calendar object is not a VEVENT": "A naptárobjektum nem VEVENT",
+        "Calendar object is not a VTODO": "A naptárobjektum nem VTODO",
+        "Deck card not found": "A Deck-kártya nem található",
+        "Deck link not found": "A Deck-hivatkozás nem található",
+        "Deck is not available": "A Deck nem érhető el",
+        "Mail account not found": "A levelezőfiók nem található",
+        "Mail account not accessible to this user": "A levelezőfiók nem érhető el ennek a felhasználónak",
+        "Task not found": "A feladat nem található",
+        "Contact not found": "A névjegy nem található",
+        "Contact link not found": "A névjegyhivatkozás nem található",
+        "Note not found": "A jegyzet nem található",
+        "Calendar %s not found for user": "A(z) %s naptár nem található a felhasználónál",
         "3": "3",
         "30": "30",
         "Connect a social or analytics account once. OpenRegister keeps the token and refreshes it, so apps never hold it.": "Csatlakoztass egy közösségi vagy analitikai fiókot egyszer. Az OpenRegister megőrzi és megújítja a tokent, így az alkalmazások soha nem tárolják.",

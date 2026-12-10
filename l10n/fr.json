@@ -1,5 +1,18 @@
 {
     "translations": {
+        "Calendar event not found": "Événement d'agenda introuvable",
+        "Calendar object is not a VEVENT": "L'objet d'agenda n'est pas un VEVENT",
+        "Calendar object is not a VTODO": "L'objet d'agenda n'est pas un VTODO",
+        "Deck card not found": "Carte Deck introuvable",
+        "Deck link not found": "Lien Deck introuvable",
+        "Deck is not available": "Deck n'est pas disponible",
+        "Mail account not found": "Compte de messagerie introuvable",
+        "Mail account not accessible to this user": "Compte de messagerie inaccessible pour cet utilisateur",
+        "Task not found": "Tâche introuvable",
+        "Contact not found": "Contact introuvable",
+        "Contact link not found": "Lien de contact introuvable",
+        "Note not found": "Note introuvable",
+        "Calendar %s not found for user": "Agenda %s introuvable pour l'utilisateur",
         "3": "3",
         "30": "30",
         "Connect a social or analytics account once. OpenRegister keeps the token and refreshes it, so apps never hold it.": "Connectez un compte social ou analytique une seule fois. OpenRegister conserve le jeton et le renouvelle, pour que les applications ne le détiennent jamais.",

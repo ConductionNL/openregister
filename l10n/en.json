@@ -1,5 +1,18 @@
 {
     "translations": {
+        "Calendar event not found": "Calendar event not found",
+        "Calendar object is not a VEVENT": "Calendar object is not a VEVENT",
+        "Calendar object is not a VTODO": "Calendar object is not a VTODO",
+        "Deck card not found": "Deck card not found",
+        "Deck link not found": "Deck link not found",
+        "Deck is not available": "Deck is not available",
+        "Mail account not found": "Mail account not found",
+        "Mail account not accessible to this user": "Mail account not accessible to this user",
+        "Task not found": "Task not found",
+        "Contact not found": "Contact not found",
+        "Contact link not found": "Contact link not found",
+        "Note not found": "Note not found",
+        "Calendar %s not found for user": "Calendar %s not found for user",
         "OpenRegister operations": "OpenRegister operations",
         "Only administrators see the OpenRegister operations figures.": "Only administrators see the OpenRegister operations figures.",
         "Server errors in the last %s minutes": "Server errors in the last %s minutes",

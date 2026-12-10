@@ -1,5 +1,18 @@
 {
     "translations": {
+        "Calendar event not found": "Dogodka v koledarju ni mogoče najti",
+        "Calendar object is not a VEVENT": "Predmet koledarja ni VEVENT",
+        "Calendar object is not a VTODO": "Predmet koledarja ni VTODO",
+        "Deck card not found": "Kartice Deck ni mogoče najti",
+        "Deck link not found": "Povezave z Deck ni mogoče najti",
+        "Deck is not available": "Deck ni na voljo",
+        "Mail account not found": "E-poštnega računa ni mogoče najti",
+        "Mail account not accessible to this user": "E-poštni račun temu uporabniku ni dostopen",
+        "Task not found": "Naloge ni mogoče najti",
+        "Contact not found": "Stika ni mogoče najti",
+        "Contact link not found": "Povezave s stikom ni mogoče najti",
+        "Note not found": "Zapiska ni mogoče najti",
+        "Calendar %s not found for user": "Koledarja %s za uporabnika ni mogoče najti",
         "3": "3",
         "30": "30",
         "Connect a social or analytics account once. OpenRegister keeps the token and refreshes it, so apps never hold it.": "Poveži družbeni ali analitični račun enkrat. OpenRegister hrani žeton in ga obnavlja, tako da ga aplikacije nikoli ne hranijo.",

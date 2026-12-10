@@ -1,5 +1,18 @@
 {
     "translations": {
+        "Calendar event not found": "Agenda-afspraak niet gevonden",
+        "Calendar object is not a VEVENT": "Agenda-object is geen VEVENT",
+        "Calendar object is not a VTODO": "Agenda-object is geen VTODO",
+        "Deck card not found": "Deck-kaart niet gevonden",
+        "Deck link not found": "Deck-koppeling niet gevonden",
+        "Deck is not available": "Deck is niet beschikbaar",
+        "Mail account not found": "E-mailaccount niet gevonden",
+        "Mail account not accessible to this user": "E-mailaccount is niet toegankelijk voor deze gebruiker",
+        "Task not found": "Taak niet gevonden",
+        "Contact not found": "Contact niet gevonden",
+        "Contact link not found": "Contactkoppeling niet gevonden",
+        "Note not found": "Notitie niet gevonden",
+        "Calendar %s not found for user": "Agenda %s niet gevonden voor de gebruiker",
         "Call an MCP tool": "Een MCP-tool aanroepen",
         "Call a tool on an external MCP server for each item and add its answer to the item.": "Roep voor elk item een tool aan op een externe MCP-server en voeg het antwoord toe aan het item.",
         "MCP server address": "Adres van de MCP-server",
