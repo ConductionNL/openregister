@@ -28,7 +28,7 @@ One board for every coordinator and lane on this branch (the laptop coordinator,
 | or-a5, dossiq-a5, integriq-a5, live-a5, ovf-a5 | acct5 | same jobs as the a4 lanes (issue batches first); acct4 paused 9 Dec (tokens) | APP-LANE-START.md / LIVE-PASS.md |
 | widget-kit-4 | acct5 | shared page builder, continues widget-kit-1/2/3's open items | WIDGET-KIT.md |
 | cov-pw-5, cov-unit-5, cov-newman-5 | acct5 | coverage programme | COVERAGE-LANE.md |
-| cov-pw-6 (:03), cov-pw-7 (:42), cov-unit-6 (:06), cov-unit-7 (:22), cov-newman-6 (:24), cov-newman-7 (:57) | acct5 (added 10 Dec, Ruben: speed up coverage) | coverage programme | COVERAGE-LANE.md |
+| cov-pw-6 (:03), cov-pw-7 (:42), cov-pw-8 (:24, was cov-newman-6), cov-pw-9 (:57, was cov-newman-7), cov-unit-6 (:06), cov-unit-7 (:22) | acct5 (added 10 Dec, Ruben: speed up coverage) | coverage programme | COVERAGE-LANE.md |
 | cov-pw-local | laptop | Playwright on the laptop stack :8096 (resumed 10 Dec) | COVERAGE-LANE.md |
 | coordinator-a4 (:09) | acct4 (Juan Claude) | backup cloud coordinator: merge queue incl. nextcloud-vue, releases, decisions | CLOUD-COORDINATOR.md |
 | or-a4, dossiq-a4, integriq-a4, live-a4, ovf-a4 | acct4 | same jobs as the a3 lanes (issue batches first); acct3 silent since 8 Dec ~16:36Z | APP-LANE-START.md / LIVE-PASS.md |
