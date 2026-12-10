@@ -1049,11 +1049,9 @@
   "lib/Service/Anonymisation/TextDisclosureRecorder.php",
   "lib/Service/Anonymisation/TextDisclosureSource.php",
   "lib/Service/ApiVersion/ApiCapabilitiesService.php",
-  "lib/Service/ApiVersion/ApiCapabilitiesServiceInterface.php",
   "lib/Service/ApiVersion/ApiVersionCatalogueInterface.php",
   "lib/Service/ApiVersion/ApiVersionInterface.php",
   "lib/Service/ApiVersion/ApiVersionNegotiationInterface.php",
-  "lib/Service/ApiVersion/ApiVersionNegotiatorInterface.php",
   "lib/Service/AppConfigurationImporterInterface.php",
   "lib/Service/AppPrincipalContext.php",
   "lib/Service/AppRegisterImportRunnerInterface.php",
@@ -1257,7 +1255,6 @@
   "lib/Service/Oas/OasRequestValidator.php",
   "lib/Service/Oas/OasRequestValidatorInterface.php",
   "lib/Service/Oas/ProblemDescription.php",
-  "lib/Service/Oas/ProblemDetailsBuilderInterface.php",
   "lib/Service/Oas/ProblemStatement.php",
   "lib/Service/Object/BatchOperationStatusInterface.php",
   "lib/Service/Object/CacheHandlerInterface.php",
@@ -1508,7 +1505,7 @@
  "exposed_loc": {
   "Compliance": 5002,
   "Configuration": 897,
-  "Core": 29227,
+  "Core": 29208,
   "Files": 1306,
   "Integrations": 6528,
   "Kernel": 10757,
@@ -2105,6 +2102,6 @@
   "lib/Support/UnknownFilterKeys.php"
  ],
  "kernel_loc": 12617,
- "total_loc": 548657,
+ "total_loc": 548663,
  "violation_degree": 0.0096
 }
