@@ -32,6 +32,7 @@ use DateTimeImmutable;
 use DateTimeZone;
 use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Db\OrganisationMapper;
+use OCA\OpenRegister\Kernel\Contracts\OrganisationObjectCountInterface;
 use OCA\OpenRegister\Db\OrganisationMapperInterface;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetAppConfig;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetCatalogue;
@@ -231,6 +232,9 @@ abstract class ExampleSetTestCase extends TestCase {
 	 */
 	protected bool $organisationDeleteFails = false;
 
+	/** @var array<string, int> Live objects outside any example set, by the uuid of the organisation they belong to. */
+	protected array $organisationObjects = [];
+
 	/** @var array<string, array<string, array{name: string, shared: bool, content: string}>> Files by object id, then file id. */
 	protected array $files = [];
 
@@ -373,6 +377,7 @@ abstract class ExampleSetTestCase extends TestCase {
 		$container->method('get')->willReturnCallback(fn (string $id): object => match ($id) {
 			FileService::class        => $this->fileService(),
 			OrganisationMapperInterface::class => $this->organisationMapper(),
+			OrganisationObjectCountInterface::class => $this->organisationObjectCounter(),
 			TaskServiceInterface::class        => $this->taskService(),
 			TaskMapper::class         => $this->taskMapper(),
 			\OCA\OpenRegister\Kernel\Contracts\TaskCalendarCopyRemoverInterface::class => $this->taskProjector(),
@@ -1676,6 +1681,20 @@ abstract class ExampleSetTestCase extends TestCase {
 
 		return $service;
 	}
+
+	/**
+	 * The organisation object counter, counting an organisation's live objects from $organisationObjects.
+	 *
+	 * @return OrganisationObjectCountInterface
+	 */
+	private function organisationObjectCounter(): OrganisationObjectCountInterface {
+		$reader = $this->createMock(OrganisationObjectCountInterface::class);
+		$reader->method('countOrganisationObjects')->willReturnCallback(
+			fn (string $organisationUuid): int => ($this->organisationObjects[$organisationUuid] ?? 0)
+		);
+
+		return $reader;
+	}//end organisationObjectCounter()
 
 	/**
 	 * OpenRegister's organisation mapper over $organisations.

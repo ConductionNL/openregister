@@ -58,6 +58,7 @@ use ReflectionClass;
  * @uses \OCA\OpenRegister\Db\RegisterSchema
  * @uses \OCA\OpenRegister\Db\MagicMapper\UuidBatchLookup
  * @uses \OCA\OpenRegister\Db\CatalogueScope
+ * @uses \OCA\OpenRegister\Db\MagicMapper\SqliteCatalogue
  */
 class MagicMapperStoredRowsTest extends TestCase {
 	use RecordingQueryBuilderTrait;

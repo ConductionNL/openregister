@@ -52,6 +52,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\Schemas\RequiredWhenDeclaration
  * @uses \OCA\OpenRegister\Service\Schemas\ScopedPropertyDeclaration
  * @uses \OCA\OpenRegister\Service\Vocabulary\CodedPropertyDeclarationFactory
+ * @uses \OCA\OpenRegister\Service\JsonLd\AbsoluteIri
  */
 class SemanticReferenceDeclarationTest extends TestCase {
 

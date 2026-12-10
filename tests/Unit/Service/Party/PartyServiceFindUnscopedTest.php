@@ -29,6 +29,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Service\Party\PartyService
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
  */
 class PartyServiceFindUnscopedTest extends TestCase {
 

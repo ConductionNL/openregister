@@ -1,5 +1,5 @@
 <script setup>
-import { translate as t } from '@nextcloud/l10n'
+import { translatePlural as n, translate as t } from '@nextcloud/l10n'
 import { navigationStore, organisationStore } from '../../store/store.js'
 </script>
 
@@ -143,28 +143,17 @@ import { navigationStore, organisationStore } from '../../store/store.js'
 							t('openregister', 'Active')
 						}}</span>
 					</div>
-					<IndexRowDescription :text="row.description" />
+					<span class="memberCount" data-testid="organisation-member-count">
+						{{ n('openregister', '{count} member', '{count} members', row.users?.length || 0, { count: row.users?.length || 0 }) }}
+					</span>
 				</div>
-			</template>
-
-			<!-- Custom column: member count -->
-			<template #column-users="{ row }">
-				{{ row.users?.length || 0 }}
-			</template>
-
-			<!-- Custom column: owner -->
-			<template #column-owner="{ row }">
-				{{ row.owner || 'System' }}
 			</template>
 
 			<!-- Custom column: active/inactive status -->
 			<template #column-status="{ row }">
-				<span v-if="isActiveOrganisation(row)" class="statusActive">{{
-					t('openregister', 'Active')
-				}}</span>
-				<span v-else class="statusInactive">{{
-					t('openregister', 'Inactive')
-				}}</span>
+				<span
+					:class="'lifecycle lifecycle--' + lifecycleOf(row)"
+					data-testid="organisation-lifecycle">{{ lifecycleLabel(row) }}</span>
 			</template>
 
 			<!-- Custom column: the highest share of a quota in use -->
@@ -175,16 +164,6 @@ import { navigationStore, organisationStore } from '../../store/store.js'
 					data-testid="organisation-quota-percent">
 					{{ quotaLabel(row) }}
 				</span>
-			</template>
-
-			<!-- Custom column: created date -->
-			<template #column-created="{ row }">
-				{{ row.created ? formatDate(row.created) : '-' }}
-			</template>
-
-			<!-- Custom column: updated date -->
-			<template #column-updated="{ row }">
-				{{ row.updated ? formatDate(row.updated) : '-' }}
 			</template>
 
 			<!-- Custom row actions for table view -->
@@ -205,15 +184,32 @@ import { navigationStore, organisationStore } from '../../store/store.js'
 						{{ usageOrganisation.name }}
 					</h3>
 				</div>
-				<NcButton
-					v-if="canEditOrganisation(usageOrganisation)"
-					variant="secondary"
-					data-testid="organisation-change-quota"
-					@click="editOrganisation(usageOrganisation)">
-					{{ t('openregister', 'Change quota') }}
-				</NcButton>
+				<div class="usagePanelActions">
+					<NcButton
+						v-for="action in lifecycleActions"
+						:key="action"
+						variant="secondary"
+						:data-testid="'organisation-lifecycle-' + action"
+						@click="lifecycleAction = action">
+						{{ lifecycleActionLabel(action) }}
+					</NcButton>
+					<NcButton
+						v-if="canEditOrganisation(usageOrganisation)"
+						variant="secondary"
+						data-testid="organisation-change-quota"
+						@click="editOrganisation(usageOrganisation)">
+						{{ t('openregister', 'Change quota') }}
+					</NcButton>
+				</div>
 			</div>
-			<dl v-if="usageRows.length" class="usagePanelLines">
+			<dl v-if="usageRows.length || lifecycleLine" class="usagePanelLines">
+				<div
+					v-if="lifecycleLine"
+					class="usagePanelLine"
+					data-testid="organisation-usage-status">
+					<dt>{{ t('openregister', 'Status') }}</dt>
+					<dd>{{ lifecycleLine }}</dd>
+				</div>
 				<div
 					v-for="line in usageRows"
 					:key="line.kind"
@@ -223,10 +219,18 @@ import { navigationStore, organisationStore } from '../../store/store.js'
 					<dd>{{ line.text }}</dd>
 				</div>
 			</dl>
-			<p v-else class="usagePanelEmpty">
+			<p v-if="!usageRows.length" class="usagePanelEmpty">
 				{{ t('openregister', 'No quota set') }}
 			</p>
 		</section>
+
+		<!-- Confirm a lifecycle action from the usage panel -->
+		<OrganisationLifecycleDialog
+			v-if="lifecycleAction && usageOrganisation"
+			:organisation="usageOrganisation"
+			:action="lifecycleAction"
+			@done="onLifecycleDone"
+			@close="lifecycleAction = null" />
 
 		<!-- Organisation Switcher Modal -->
 		<SwitchOrganisationModal
@@ -242,7 +246,9 @@ import { navigationStore, organisationStore } from '../../store/store.js'
 
 <script>
 import { CnIndexPage } from '@conduction/nextcloud-vue'
+import { getCurrentUser } from '@nextcloud/auth'
 import { showError, showSuccess } from '@nextcloud/dialogs'
+import { getCanonicalLocale } from '@nextcloud/l10n'
 import { NcActionButton, NcAppContent, NcButton } from '@nextcloud/vue'
 import AccountMultiplePlus from 'vue-material-design-icons/AccountMultiplePlus.vue'
 import AccountPlus from 'vue-material-design-icons/AccountPlus.vue'
@@ -251,10 +257,11 @@ import OfficeBuilding from 'vue-material-design-icons/OfficeBuilding.vue'
 import OpenInNew from 'vue-material-design-icons/OpenInNew.vue'
 import SwapHorizontal from 'vue-material-design-icons/SwapHorizontal.vue'
 import ActionMenu from '../../components/shared/ActionMenu.vue'
+import OrganisationLifecycleDialog from '../../dialogs/organisation/OrganisationLifecycleDialog.vue'
 import SwitchOrganisationModal from '../../modals/organisation/SwitchOrganisationModal.vue'
-import IndexRowDescription from '../IndexRowDescription.vue'
 import { loadActiveOrganisation, reloadAppData } from '../../services/AppInitializationService.js'
 import { deleteAction, editAction, viewAction } from '../../services/menuActions.js'
+import { lifecycleActionsFor } from '../../services/organisationLifecycle.js'
 import {
 	fetchMeasuredUsage,
 	formatUsageAmount,
@@ -262,10 +269,7 @@ import {
 	quotaPercent,
 	usageLines,
 } from '../../services/organisationUsage.js'
-import {
-	BUILTIN_ACTIONS_OFF,
-	timestampColumns,
-} from '../indexPageOptions.js'
+import { BUILTIN_ACTIONS_OFF } from '../indexPageOptions.js'
 
 /**
  * The message for a switch of the active organisation that failed.
@@ -308,7 +312,6 @@ function leaveFailure(error) {
 export default {
 	name: 'OrganisationsIndex',
 	components: {
-		IndexRowDescription,
 		ActionMenu,
 		NcActionButton,
 		NcAppContent,
@@ -318,6 +321,7 @@ export default {
 		AccountPlus,
 		SwapHorizontal,
 		SwitchOrganisationModal,
+		OrganisationLifecycleDialog,
 	},
 
 	props: {
@@ -339,6 +343,8 @@ export default {
 			isRefreshing: false,
 			// Measured usage per organisation uuid (GET /api/organisations/{uuid}).
 			measuredUsage: {},
+			// The lifecycle action waiting for confirmation, or null.
+			lifecycleAction: null,
 		}
 	},
 
@@ -352,11 +358,8 @@ export default {
 		tableColumns() {
 			return [
 				{ key: 'name', label: t('openregister', 'Name'), sortable: true },
-				{ key: 'users', label: t('openregister', 'Members') },
-				{ key: 'owner', label: t('openregister', 'Owner') },
 				{ key: 'status', label: t('openregister', 'Status') },
 				{ key: 'quota', label: t('openregister', 'Quota') },
-				...timestampColumns(),
 			]
 		},
 
@@ -383,6 +386,41 @@ export default {
 			const uuid = this.selectedOrganisations[0]
 			const organisation = organisationStore.userStats.list.find((item) => item.uuid === uuid)
 			return organisation ? this.withMeasuredUsage(organisation) : null
+		},
+
+		/**
+		 * The lifecycle actions the usage panel offers: administrators only
+		 * (the endpoints are admin-only), per the selected organisation's status.
+		 *
+		 * @spec openspec/specs/tenant-lifecycle/spec.md
+		 * @return {string[]}
+		 */
+		lifecycleActions() {
+			const isAdmin = getCurrentUser()?.isAdmin === true
+			return isAdmin ? lifecycleActionsFor(this.usageOrganisation) : []
+		},
+
+		/**
+		 * The usage panel's status line for an organisation that is not
+		 * simply active (board OrOrganisations: "opgeschort sinds 2 okt, API
+		 * geblokkeerd"); empty for an active one.
+		 *
+		 * @spec openspec/specs/tenant-lifecycle/spec.md
+		 * @return {string}
+		 */
+		lifecycleLine() {
+			const organisation = this.usageOrganisation
+			const lines = {
+				suspended: ['suspendedAt', (date) => t('openregister', 'Suspended since {date}, API blocked', { date })],
+				deprovisioning: ['deprovisionedAt', (date) => t('openregister', 'Being removed since {date}', { date })],
+				retained: ['retainedAt', (date) => t('openregister', 'Retained since {date}', { date })],
+			}
+			const line = lines[this.lifecycleOf(organisation)]
+			if (!organisation || !line || !organisation[line[0]]) {
+				return ''
+			}
+			const date = new Date(organisation[line[0]]).toLocaleDateString(getCanonicalLocale(), { day: 'numeric', month: 'short' })
+			return line[1](date)
 		},
 
 		/**
@@ -624,18 +662,19 @@ export default {
 		},
 
 		/**
-		 * Whether the current user may edit an organisation.
+		 * Whether the current user may edit an organisation: a Nextcloud
+		 * administrator or the organisation's owner, the same rule the server's
+		 * update applies (OrganisationService::isOrganisationAdmin).
 		 *
 		 * @spec exclude UI plumbing — display permission predicate; tenant contract owned by tenant-lifecycle.
 		 * @param {object} organisation - organisation row
 		 * @return {boolean}
 		 */
 		canEditOrganisation(organisation) {
-			// Only the owner can edit the organisation (or system for default org)
-			return (
-				organisation.owner === 'system'
-				|| organisation.owner === this.getCurrentUser()
-			)
+			if (getCurrentUser()?.isAdmin === true) {
+				return true
+			}
+			return organisation.owner === this.getCurrentUser()
 		},
 
 		/**
@@ -754,6 +793,74 @@ export default {
 		withMeasuredUsage(organisation) {
 			const measured = this.measuredUsage[organisation.uuid]
 			return measured ? { ...organisation, usage: { ...organisation.usage, ...measured } } : organisation
+		},
+
+		/**
+		 * A lifecycle action's button label in the usage panel.
+		 *
+		 * @spec openspec/specs/tenant-lifecycle/spec.md
+		 * @param {string} action 'suspend', 'activate' or 'deprovision'
+		 * @return {string}
+		 */
+		lifecycleActionLabel(action) {
+			return {
+				suspend: t('openregister', 'Suspend'),
+				activate: t('openregister', 'Reactivate'),
+				deprovision: t('openregister', 'Remove organisation'),
+			}[action] ?? action
+		},
+
+		/**
+		 * After a lifecycle action ran: close the dialog, say so and reread
+		 * the list so the Status column and the panel show the new status.
+		 *
+		 * @spec openspec/specs/tenant-lifecycle/spec.md
+		 * @param {object} result The organisation as the server answered it
+		 * @return {Promise<void>}
+		 */
+		async onLifecycleDone(result) {
+			const action = this.lifecycleAction
+			this.lifecycleAction = null
+			const name = result?.name ?? this.usageOrganisation?.name ?? ''
+			showSuccess({
+				suspend: t('openregister', '{organisation} is suspended', { organisation: name }),
+				activate: t('openregister', '{organisation} is active again', { organisation: name }),
+				deprovision: t('openregister', '{organisation} is being removed', { organisation: name }),
+			}[action] ?? '')
+			await organisationStore.refreshOrganisationList()
+		},
+
+		/**
+		 * The tenant lifecycle status of an organisation (active when unset).
+		 *
+		 * @spec openspec/specs/tenant-lifecycle/spec.md
+		 * @param {object} organisation - organisation row
+		 * @return {string}
+		 */
+		lifecycleOf(organisation) {
+			return organisation?.status || 'active'
+		},
+
+		/**
+		 * The Status column's text: the organisation's lifecycle status
+		 * (board OrOrganisations), not whether it is the active one, which the
+		 * name column's badge already shows.
+		 *
+		 * @spec openspec/specs/tenant-lifecycle/spec.md
+		 * @param {object} organisation - organisation row
+		 * @return {string}
+		 */
+		lifecycleLabel(organisation) {
+			const labels = {
+				provisioning: t('openregister', 'Provisioning'),
+				active: t('openregister', 'Active'),
+				suspended: t('openregister', 'Suspended'),
+				deprovisioning: t('openregister', 'Being removed'),
+				archived: t('openregister', 'Archived'),
+				retained: t('openregister', 'Retained'),
+			}
+			const status = this.lifecycleOf(organisation)
+			return labels[status] ?? status
 		},
 
 		/**
@@ -1033,13 +1140,26 @@ export default {
 /* Title with badges layout */
 @include title-with-badges;
 
-.statusActive {
-	color: var(--color-success);
+.lifecycle {
 	font-weight: 600;
 }
 
-.statusInactive {
-	color: var(--color-text-lighter);
+.lifecycle--active {
+	color: var(--color-success-text, var(--color-success));
+}
+
+.lifecycle--suspended,
+.lifecycle--provisioning {
+	color: var(--color-warning-text, var(--color-warning));
+}
+
+.lifecycle--deprovisioning {
+	color: var(--color-error-text, var(--color-error));
+}
+
+.lifecycle--archived,
+.lifecycle--retained {
+	color: var(--color-text-maxcontrast);
 }
 
 .quotaPercent {
@@ -1066,6 +1186,18 @@ export default {
 	align-items: flex-start;
 	justify-content: space-between;
 	gap: 12px;
+}
+
+.memberCount {
+	color: var(--color-text-maxcontrast);
+	font-size: 14px;
+}
+
+.usagePanelActions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	align-items: flex-start;
 }
 
 .usagePanelLabel {

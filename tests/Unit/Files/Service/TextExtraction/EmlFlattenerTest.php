@@ -25,6 +25,7 @@ use OCA\OpenRegister\Files\Service\TextExtraction\EmlAttachmentFile;
 use OCA\OpenRegister\Files\Service\TextExtraction\EmlBody;
 use OCA\OpenRegister\Files\Service\TextExtraction\EmlFlattener;
 use OCA\OpenRegister\Files\Service\TextExtraction\EmlStructure;
+use DateTimeImmutable;
 use PHPUnit\Framework\TestCase;
 
 class EmlFlattenerTest extends TestCase {
@@ -73,4 +74,17 @@ class EmlFlattenerTest extends TestCase {
 			$this->flattener()->flatten($structure)
 		);
 	}//end testAttachmentsAreMarkedAndNestedMessagesFlattenedInline()
+
+	public function testParsedDateAndAddressListRenderWithoutACastFailure(): void {
+		$structure = new EmlStructure(
+			['to' => ['x@example.com', 'y@example.com'], 'subject' => 'S', 'date' => new DateTimeImmutable('2026-05-11T14:00:00+02:00')],
+			new EmlBody(null, null),
+			[]
+		);
+
+		$this->assertSame(
+			"To: x@example.com, y@example.com\nSubject: S\nDate: 2026-05-11T14:00:00+02:00",
+			$this->flattener()->flatten($structure)
+		);
+	}//end testParsedDateAndAddressListRenderWithoutACastFailure()
 }//end class

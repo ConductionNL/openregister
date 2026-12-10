@@ -53,6 +53,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\Object\ExactDecimalSchemaParser
  * @uses \OCA\OpenRegister\Service\Object\ExactMultipleOfKeywordParser
  * @uses \OCA\OpenRegister\Service\Object\RefLoopGuardParser
+ * @uses \OCA\OpenRegister\Service\Object\ExactMultipleOfParsers
  */
 class SourceServiceTest extends TestCase {
 

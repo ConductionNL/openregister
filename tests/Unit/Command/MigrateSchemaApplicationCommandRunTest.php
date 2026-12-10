@@ -22,7 +22,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Command;
 
 use OCA\OpenRegister\Command\MigrateSchemaApplicationCommand;
-use OCA\OpenRegister\Service\SchemaApplicationMigratorInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaEvolutionInterface;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Tester\CommandTester;
 
@@ -38,10 +38,10 @@ class MigrateSchemaApplicationCommandRunTest extends TestCase {
 	 * @return array{0: int, 1: string}
 	 */
 	private function migrateFor(array $result): array {
-		$migrator = $this->createMock(SchemaApplicationMigratorInterface::class);
-		$migrator->method('countFor')->willReturn(1);
-		$migrator->expects($this->never())->method('collidingSlugs');
-		$migrator->expects($this->once())->method('migrate')->with('procest', 'dossiq')->willReturn($result);
+		$migrator = $this->createMock(SchemaEvolutionInterface::class);
+		$migrator->method('countOwnedBy')->willReturn(1);
+		$migrator->expects($this->never())->method('collidingSlugsOnRename');
+		$migrator->expects($this->once())->method('moveApplication')->with('procest', 'dossiq')->willReturn($result);
 
 		$tester = new CommandTester(new MigrateSchemaApplicationCommand($migrator));
 		$code   = $tester->execute(['from' => 'procest', 'to' => 'dossiq']);
@@ -87,9 +87,9 @@ class MigrateSchemaApplicationCommandRunTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheIdsMustBothBeGivenAndDiffer(): void {
-		$migrator = $this->createMock(SchemaApplicationMigratorInterface::class);
-		$migrator->expects($this->never())->method('countFor');
-		$migrator->expects($this->never())->method('migrate');
+		$migrator = $this->createMock(SchemaEvolutionInterface::class);
+		$migrator->expects($this->never())->method('countOwnedBy');
+		$migrator->expects($this->never())->method('moveApplication');
 		$tester = new CommandTester(new MigrateSchemaApplicationCommand($migrator));
 
 		foreach ([['from' => '', 'to' => 'dossiq'], ['from' => 'procest', 'to' => ''], ['from' => 'procest', 'to' => 'procest']] as $arguments) {
@@ -104,16 +104,16 @@ class MigrateSchemaApplicationCommandRunTest extends TestCase {
 	 * @return void
 	 */
 	public function testNothingOwnedSaysWhatTheNewIdOwns(): void {
-		$migrator = $this->createMock(SchemaApplicationMigratorInterface::class);
-		$migrator->method('countFor')->willReturnMap(
+		$migrator = $this->createMock(SchemaEvolutionInterface::class);
+		$migrator->method('countOwnedBy')->willReturnMap(
 			[
 				['openregister_schemas', 'procest', 0],
 				['openregister_registers', 'procest', 0],
 				['openregister_schemas', 'dossiq', 4],
 			]
 		);
-		$migrator->expects($this->never())->method('migrate');
-		$migrator->expects($this->never())->method('collidingSlugs');
+		$migrator->expects($this->never())->method('moveApplication');
+		$migrator->expects($this->never())->method('collidingSlugsOnRename');
 		$tester = new CommandTester(new MigrateSchemaApplicationCommand($migrator));
 
 		foreach ([[], ['--dry-run' => true]] as $options) {

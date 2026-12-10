@@ -29,6 +29,12 @@ use RuntimeException;
 
 /**
  * @covers \OCA\OpenRegister\Service\Flow\FlowDefinitions
+ * @uses \OCA\OpenRegister\Db\Flow
+ * @uses \OCA\OpenRegister\Db\Flow\FlowJson
+ * @uses \OCA\OpenRegister\Db\Organisation
+ * @uses \OCA\OpenRegister\Db\TypedFieldsJson
+ * @uses \OCA\OpenRegister\Service\Flow\FlowPublishOptions
+ * @uses \OCA\OpenRegister\Db\FlowVersion
  */
 final class FlowDefinitionsTest extends TestCase {
 

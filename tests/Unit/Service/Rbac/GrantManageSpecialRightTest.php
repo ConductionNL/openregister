@@ -55,7 +55,7 @@ use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
-use OCA\OpenRegister\Service\File\FolderManagementHandler;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFolderLookupInterface;
 use OCA\OpenRegister\Service\Object\PermissionHandler;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\Rbac\GrantChangeAuditor;
@@ -178,7 +178,7 @@ class GrantManageSpecialRightTest extends TestCase {
 			fn (PermissionAsk $ask): bool => in_array($ask->action, $this->rulesGive, true)
 		);
 		$this->sharerAccess = $this->createMock(SharerFolderAccess::class);
-		$folders = $this->createMock(FolderManagementHandler::class);
+		$folders = $this->createMock(ObjectFolderLookupInterface::class);
 		$folders->method('getObjectFolder')->willReturn($folder);
 
 		$this->trail = $this->createMock(AuditTrailMapper::class);

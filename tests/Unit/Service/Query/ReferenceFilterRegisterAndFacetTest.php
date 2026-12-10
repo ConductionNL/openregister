@@ -70,6 +70,10 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Query\RelatedRowField
  * @uses \OCA\OpenRegister\Service\Rbac\ExplicitReveal
  * @uses \OCA\OpenRegister\Service\Schemas\SchemaRefInRegister
+ * @uses \OCA\OpenRegister\Db\MagicMapper\AliasedRows
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses \OCA\OpenRegister\Service\Query\ReferenceRegister
+ * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealRules
  */
 class ReferenceFilterRegisterAndFacetTest extends TestCase {
 

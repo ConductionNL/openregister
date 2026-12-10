@@ -39,6 +39,7 @@ use OCA\OpenRegister\Service\Gdpr\DataSubjectRequestService;
 use OCA\OpenRegister\Service\Gdpr\ErasureRequest;
 use OCA\OpenRegister\Service\Gdpr\ProcessingAnnotationReader;
 use OCA\OpenRegister\Service\Gdpr\Subject\SubjectDeclaredFieldIndex;
+use OCA\OpenRegister\Service\Gdpr\Subject\SubjectDraftTextIndex;
 use OCA\OpenRegister\Service\Gdpr\Subject\SubjectEntityIndex;
 use OCA\OpenRegister\Service\Gdpr\Subject\SubjectObjectLoader;
 use OCA\OpenRegister\Service\Gdpr\Subject\SubjectObjectWriter;
@@ -80,6 +81,9 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Archival\DeletionCandidate
  *
  * @spec openspec/changes/dsar-finds-records-by-declared-subject-id/specs/gdpr-data-subject-rights/spec.md
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Service\Gdpr\Subject\SubjectDraftTextIndex
  */
 class DataSubjectRequestServiceDeclaredFieldsTest extends TestCase {
 
@@ -140,6 +144,13 @@ class DataSubjectRequestServiceDeclaredFieldsTest extends TestCase {
 	private DataSubjectRequestService $service;
 
 	/**
+	 * Whether setUp() wires the draft text pass in.
+	 *
+	 * @var bool
+	 */
+	private bool $withDrafts = false;
+
+	/**
 	 * Build the service over both sources.
 	 *
 	 * @return void
@@ -169,6 +180,13 @@ class DataSubjectRequestServiceDeclaredFieldsTest extends TestCase {
 		$archivalSchemas = $this->createMock(SchemaMapper::class);
 		$archivalSchemas->method('find')->willReturn($enrolment);
 
+		$declaredFields = new SubjectDeclaredFieldIndex(
+			schemas: $schemas,
+			registers: $registers,
+			objects: $this->search,
+			reader: new ProcessingAnnotationReader(),
+			logger: $logger
+		);
 		$this->service = new DataSubjectRequestService(
 			records: new SubjectRecords(
 				index: new SubjectEntityIndex(db: $this->db, logger: $logger),
@@ -179,13 +197,8 @@ class DataSubjectRequestServiceDeclaredFieldsTest extends TestCase {
 					userSession: $session,
 					logger: $logger
 				),
-				declaredFields: new SubjectDeclaredFieldIndex(
-					schemas: $schemas,
-					registers: $registers,
-					objects: $this->search,
-					reader: new ProcessingAnnotationReader(),
-					logger: $logger
-				)
+				declaredFields: $declaredFields,
+				draftText: $this->withDrafts === true ? new SubjectDraftTextIndex(schemas: $schemas, registers: $registers, objects: $declaredFields, logger: $logger) : null
 			),
 			retentionGate: new SubjectRetentionGate(
 				retentionService: $this->retentionService,
@@ -310,6 +323,26 @@ class DataSubjectRequestServiceDeclaredFieldsTest extends TestCase {
 		$this->assertSame([['type' => 'learnerId', 'field' => 'learnerId']], $results[0]['subjectFields']);
 		$this->assertSame([], $results[1]['subjectFields']);
 	}//end testAnObjectFoundByBothSourcesCarriesBothReasons()
+
+	/**
+	 * A draft holding the subject in its text is found by the draft pass and merged with the other reasons.
+	 *
+	 * @return void
+	 */
+	public function testADraftHoldingTheSubjectInItsTextIsFound(): void {
+		$this->withDrafts = true;
+		$this->setUp();
+		$this->entityRows([]);
+		$draft = $this->enrolment('d1');
+		$draft->setObject(['learnerId' => 'someone-else', 'note' => 'Over ' . self::LEARNER . ' gebeld']);
+		$this->objects(found: [$draft], readable: [$draft]);
+
+		$results = $this->service->findSubjectData(new SubjectQuery(subjectId: self::LEARNER));
+
+		$this->assertCount(1, $results);
+		$this->assertSame('Over ' . self::LEARNER . ' gebeld', $results[0]['gdprEntities'][0]['value']);
+		$this->assertSame(SubjectDraftTextIndex::CATEGORY, $results[0]['gdprEntities'][0]['category']);
+	}//end testADraftHoldingTheSubjectInItsTextIsFound()
 
 	/**
 	 * An enrolment the handler may not read is not returned, even when the field search found it.

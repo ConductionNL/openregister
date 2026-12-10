@@ -52,6 +52,9 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Service\Sharing\AccessLinkReaderFilters
  * @uses   \OCA\OpenRegister\Service\Sharing\AccessLinkSubject
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions
+ * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks
+ * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealRules
  */
 class AccessLinkReaderDraftEdgesTest extends TestCase {
 

@@ -30,6 +30,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Credential\OAuth2CredentialObjects
  * @uses \OCA\OpenRegister\Service\Exchange\ExportKeyException
  * @uses \OCA\OpenRegister\Service\WriteCause
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
  */
 final class BrokeredKeysAssertProviderTest extends TestCase {
 

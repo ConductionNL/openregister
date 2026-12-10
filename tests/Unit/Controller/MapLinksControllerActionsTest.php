@@ -55,6 +55,9 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Kernel\Contracts\ObjectRef
  * @uses \OCA\OpenRegister\Service\LinkTarget
  * @uses \OCA\OpenRegister\Service\PoiDraft
+ * @uses \OCA\OpenRegister\Controller\Trait\ObjectLinkActionsTrait
+ * @uses \OCA\OpenRegister\Controller\Trait\ObjectLinkActionsTrait
+ * @uses \OCA\OpenRegister\Controller\Trait\ObjectLinkActionsTrait
  */
 class MapLinksControllerActionsTest extends TestCase {
 	/**

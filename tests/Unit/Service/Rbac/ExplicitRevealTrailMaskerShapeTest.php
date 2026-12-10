@@ -37,6 +37,9 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealChangeMask
  * @uses \OCA\OpenRegister\Db\Schema
  * @uses   \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Db\AuditTrail
+ * @uses \OCA\OpenRegister\Db\AuditTrail\AuditTrailSealedForm
+ * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealRules
  */
 class ExplicitRevealTrailMaskerShapeTest extends TestCase {
 

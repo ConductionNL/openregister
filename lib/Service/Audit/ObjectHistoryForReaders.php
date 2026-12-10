@@ -47,7 +47,7 @@ use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Service\Object\ObjectReadAccessInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReadAccessInterface;
 use Throwable;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 

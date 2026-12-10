@@ -68,6 +68,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Contract\ObjectSelection
  * @uses \OCA\OpenRegister\Contract\SearchOptions
  * @uses \OCA\OpenRegister\Service\Schemas\SchemaRefInRegister
+ * @uses \OCA\OpenRegister\Db\Register\RegisterSchemaIds
  */
 class SchemaScopedProvidersGoldenTest extends TestCase {
 	private const UUID = '550e8400-e29b-41d4-a716-446655440000';

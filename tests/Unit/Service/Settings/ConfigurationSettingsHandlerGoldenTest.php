@@ -43,6 +43,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Settings\SettingsDirectory
  * @uses \OCA\OpenRegister\Service\Audit\ReadEventVisibility
  * @uses   \OCA\OpenRegister\Kernel\Contracts\AdministrativeRetentionPeriod
+ * @uses \OCA\OpenRegister\Kernel\Contracts\AdministrativeRetentionInterval
  */
 class ConfigurationSettingsHandlerGoldenTest extends TestCase {
 

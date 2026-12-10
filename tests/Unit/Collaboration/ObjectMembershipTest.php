@@ -48,6 +48,7 @@ use RuntimeException;
 #[UsesClass(ObjectCollections::class)]
 #[UsesClass(ObjectResourceProvider::class)]
 #[UsesClass(ObjectEntity::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Collaboration\ObjectResourceId::class)]
 class ObjectMembershipTest extends TestCase {
 
 	private const UUID = '5f0c2a6e-1b2c-4d3e-8f9a-0b1c2d3e4f5a';

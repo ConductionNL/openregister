@@ -82,6 +82,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
  * @uses \OCA\OpenRegister\Service\RetentionRules
  * @uses \OCA\OpenRegister\Service\RetentionStores
  * @uses \OCA\OpenRegister\Service\SystemOperationContext
+ * @uses \OCA\OpenRegister\Service\AnonymousEvaluationContext
  */
 class RelatedRetentionRecalculationJobTest extends TestCase {
 

@@ -53,6 +53,7 @@ use stdClass;
  * @uses \OCA\OpenRegister\Service\Rbac\RbacRuleChecks
  * @uses \OCA\OpenRegister\Support\FilterParams
  * @uses \OCA\OpenRegister\Service\Schemas\SchemaRefInRegister
+ * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealRules
  */
 class ViewPresentationServiceGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/view-presentation-golden.json';

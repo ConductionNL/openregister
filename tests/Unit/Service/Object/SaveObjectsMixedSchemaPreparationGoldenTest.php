@@ -67,6 +67,7 @@ use ReflectionMethod;
  * @uses \OCA\OpenRegister\Service\Object\SaveObjects\BulkSchemaAnalysis
  * @uses \OCA\OpenRegister\Db\HydrationKey
  * @uses \OCA\OpenRegister\Service\Rbac\ExplicitReveal
+ * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealRules
  */
 class SaveObjectsMixedSchemaPreparationGoldenTest extends TestCase {
 

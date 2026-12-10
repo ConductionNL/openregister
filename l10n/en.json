@@ -3278,7 +3278,8 @@
         "_Your scheduled report \"%s\" ran and delivered %n row._::_Your scheduled report \"%s\" ran and delivered %n rows._": [
             "Your scheduled report \"%s\" ran and delivered %n row.",
             "Your scheduled report \"%s\" ran and delivered %n rows."
-        ]
+        ],
+        "This credential is still in use. Point these settings at another credential first, or delete with force=true.": "This credential is still in use. Point these settings at another credential first, or delete with force=true."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

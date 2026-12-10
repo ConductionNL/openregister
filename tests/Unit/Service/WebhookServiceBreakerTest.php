@@ -73,6 +73,8 @@ require_once __DIR__ . '/Resilience/FakeMemcache.php';
  * @uses   \OCA\OpenRegister\Service\Resilience\DependencyUnavailableException
  * @uses \OCA\OpenRegister\Service\Http\OutboundUrlGuard
  * @uses   \OCA\OpenRegister\Db\Support\SecretAtRest
+ * @uses \OCA\OpenRegister\Db\Support\SealedSecret
+ * @uses \OCA\OpenRegister\Service\Resilience\BreakerKeys
  */
 class WebhookServiceBreakerTest extends TestCase {
 

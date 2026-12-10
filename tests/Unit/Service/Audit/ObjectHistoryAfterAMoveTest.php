@@ -38,6 +38,7 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
  * @uses \OCA\OpenRegister\Kernel\Contracts\ObjectRef
  * @uses \OCA\OpenRegister\Service\Audit\ObjectHistoryServices
  * @uses \OCA\OpenRegister\Service\Audit\ReadableObject
+ * @uses \OCA\OpenRegister\Db\AuditTrail
  */
 final class ObjectHistoryAfterAMoveTest extends TestCase {
 

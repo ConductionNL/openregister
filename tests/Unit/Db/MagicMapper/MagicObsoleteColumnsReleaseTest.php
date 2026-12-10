@@ -40,6 +40,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicDdlRunner
  * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicNullabilityChange
  * @uses   \OCA\OpenRegister\Db\MagicMapper\TableStructureSync
+ * @uses \OCA\OpenRegister\Db\MagicMapper\SqliteCatalogue
  */
 class MagicObsoleteColumnsReleaseTest extends TestCase {
 	private const ROW = [

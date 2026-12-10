@@ -40,6 +40,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Serializer\RegisterExpansion
  * @uses \OCA\OpenRegister\Service\Serializer\RegisterListExtension
  * @uses \OCA\OpenRegister\Service\Serializer\SchemaObjectCounts
+ * @uses \OCA\OpenRegister\Db\Schema\PropertySourceConfigShape
  */
 class RegisterSerializerStatsCharacterisationTest extends TestCase {
 

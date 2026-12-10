@@ -49,6 +49,7 @@ A draft's first save SHALL dispatch `DraftCreatedEvent`, its later saves and the
 | `WatcherPruneListener` | deleted | Nobody keeps following an object that is gone |
 | `ReadStatePruneListener` | deleted | Read state of an object that is gone |
 | `NotificationDedupePruneListener` | deleted | Notification keys of an object that is gone |
+| `DraftTrailRedactionListener` | deleted | What the draft's saves wrote in the audit trail loses its values (gdpr-data-subject-rights, openregister#4708) |
 
 The listeners that run before a write (`ObjectCreatingEvent`, `ObjectUpdatingEvent`, `ObjectDeletingEvent`: identifiers, calculations, validation, guards, quota) decide what is stored. They are not side effects and SHALL see a draft as before.
 

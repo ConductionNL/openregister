@@ -217,6 +217,7 @@ class EmlParser {
 			'from' => $message->getHeaderValue(name: 'From'),
 			'to' => $this->splitAddressList(raw: $message->getHeaderValue(name: 'To')),
 			'cc' => $this->splitAddressList(raw: $message->getHeaderValue(name: 'Cc')),
+			'replyTo' => $message->getHeaderValue(name: 'Reply-To'),
 			'subject' => $message->getSubject(),
 			'date' => (new EmlHeaderParser())->date(raw: $rawDate),
 			'messageId' => $message->getMessageId(),

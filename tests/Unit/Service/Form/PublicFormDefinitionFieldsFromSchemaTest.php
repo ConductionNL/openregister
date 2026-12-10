@@ -26,6 +26,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Service\Form\PublicFormDefinition::fieldsFromSchema
+ * @uses \OCA\OpenRegister\Service\Form\PublicFormDefinition
  */
 final class PublicFormDefinitionFieldsFromSchemaTest extends TestCase {
 

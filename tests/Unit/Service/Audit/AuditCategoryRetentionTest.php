@@ -50,6 +50,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(AuditTrailMapper::class)]
 #[UsesClass(AuditTrailMapperServices::class)]
 #[UsesClass(AuditCategory::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\AdministrativeRetentionInterval::class)]
 final class AuditCategoryRetentionTest extends TestCase {
 
 	/** @var array<string, string> The stored settings. */

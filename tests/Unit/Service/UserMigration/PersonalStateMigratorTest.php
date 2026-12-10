@@ -48,6 +48,7 @@ use Symfony\Component\Console\Output\BufferedOutput;
  * @uses \OCA\OpenRegister\Notifications\Db\Watcher
  * @uses \OCA\OpenRegister\Db\CalendarFeedToken
  * @uses \OCA\OpenRegister\Service\UserMigration\PersonalStateReader
+ * @uses \OCA\OpenRegister\Service\UserMigration\PreferenceKey
  */
 final class PersonalStateMigratorTest extends TestCase {
 
