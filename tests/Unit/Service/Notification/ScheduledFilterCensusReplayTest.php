@@ -31,6 +31,12 @@ require_once __DIR__ . '/LegacyScheduledFilterEvaluator.php';
  *
  * @covers \OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterParser
  * @covers \OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterEvaluator
+ * @uses \OCA\OpenRegister\Notifications\Service\Notification\FilterValueComparison
+ * @uses \OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterClause
+ * @uses \OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterDates
+ * @uses \OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterGrammar
+ * @uses \OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterPosition
+ * @uses \OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterTarget
  */
 final class ScheduledFilterCensusReplayTest extends TestCase {
 

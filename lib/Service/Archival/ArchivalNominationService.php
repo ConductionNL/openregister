@@ -45,6 +45,7 @@ namespace OCA\OpenRegister\Service\Archival;
 use DateTimeImmutable;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Exception\ValidationException;
 use OCA\OpenRegister\Service\RetentionClock;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\LifecycleFinalStatesInterface;
 use OCA\OpenRegister\Service\RetentionServiceInterface;
@@ -232,6 +233,51 @@ class ArchivalNominationService implements ArchivalNominationServiceInterface, A
 	}//end recompute()
 
 	/**
+	 * Give one record its own selectielijst category, then derive its nomination again.
+	 *
+	 * The category is kept in the retention block under
+	 * ClassificationOverride::ASSIGNMENT_KEY, with who assigned it, when and why,
+	 * and wins over the record's override property and the schema's category. A
+	 * null category removes the assignment. The record is mutated, not persisted.
+	 *
+	 * @param NominationRecompute $request        The record, its schema, who asked and why.
+	 * @param string|null         $classification The category to assign, or null to remove the assignment.
+	 *
+	 * @return array<string, mixed> The nomination block that was written.
+	 *
+	 * @throws ValidationException When the category matches no selectielijst row.
+	 *
+	 * @spec openspec/specs/archival-destruction-workflow/spec.md
+	 */
+	public function reclassify(NominationRecompute $request, ?string $classification): array {
+		if ($classification !== null && $this->entryFor(classification: $classification) === null) {
+			throw new ValidationException(
+				message: 'The selectielijst category "' . $classification . '" matches no selectielijst row.'
+			);
+		}
+
+		$retention = ($request->object->getRetention() ?? []);
+		if (is_array($retention) === false) {
+			$retention = [];
+		}
+
+		unset($retention[ClassificationOverride::ASSIGNMENT_KEY]);
+		if ($classification !== null) {
+			$retention[ClassificationOverride::ASSIGNMENT_KEY] = [
+				'classification' => $classification,
+				'actor' => $request->actor,
+				'reason' => $request->reason,
+				'at' => (new DateTimeImmutable())->format('c'),
+			];
+		}
+
+		$request->object->setRetention($retention);
+
+		$cause = new NominationCause(trigger: 'reclassify', actor: $request->actor, reason: $request->reason);
+		return $this->nominateFor(run: new NominationRun(object: $request->object, schema: $request->schema), cause: $cause);
+	}//end reclassify()
+
+	/**
 	 * Derive this object's archival future and write it down, for one cause.
 	 *
 	 * @param NominationRun   $run   The record and its schema.
@@ -345,7 +391,11 @@ class ArchivalNominationService implements ArchivalNominationServiceInterface, A
 		// created and nominated under one category.
 		$archive = $run->archive;
 		$declaration = new CategoryDeclaration(archive: $archive);
-		$classification = (new ClassificationOverride())->effective(declaration: $declaration, data: $run->object->getObject());
+		$classification = (new ClassificationOverride())->effectiveForRecord(
+			declaration: $declaration,
+			data: $run->object->getObject(),
+			retention: $run->object->getRetention()
+		);
 		$run->classification = $classification;
 
 		$found = $this->fromSelectionList(classification: $classification);

@@ -221,6 +221,7 @@ use ReflectionMethod;
  * still logs each one, and still saves (aggregation-dialect-repair, Fix 4).
  *
  * @spec openspec/specs/annotation-validation-surfacing/spec.md
+ * @uses \OCA\OpenRegister\Service\Relation\RelationPropertyShape
  */
 final class SchemaMapperDiscardedAnnotationsTest extends TestCase {
 

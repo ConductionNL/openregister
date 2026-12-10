@@ -28,6 +28,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * @covers \OCA\OpenRegister\Service\Credential\CredentialBrokerService::connectionMetadata
  * @uses \OCA\OpenRegister\Service\Credential\OAuth2InstanceHost
+ * @uses \OCA\OpenRegister\Service\Credential\OAuth2InstanceOrigin
  */
 final class CredentialBrokerConnectionMetadataTest extends TestCase {
 

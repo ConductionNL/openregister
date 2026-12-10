@@ -43,6 +43,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\TalkLink\TalkLinkFactory
  * @uses \OCA\OpenRegister\Service\TalkLink\TalkRoomFields
  * @uses \OCA\OpenRegister\Service\TalkLink\TalkSession
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class TalkLinkServiceRefreshAndPickerTest extends TestCase {
 

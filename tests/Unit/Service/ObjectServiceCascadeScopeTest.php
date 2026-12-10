@@ -136,6 +136,7 @@ use OCA\OpenRegister\Tests\Unit\Service\Object\Support\ObjectServiceFactory;
  * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectStorageServices
  * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectWriteServices
  * @uses \OCA\OpenRegister\Service\Object\PermissionCheckOptions
+ * @uses \OCA\OpenRegister\Service\Object\ClientWrite
  */
 class ObjectServiceCascadeScopeTest extends TestCase {
 

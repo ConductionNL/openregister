@@ -83,6 +83,9 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Controller\Support\SyncWatermark
  * @uses \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
  * @uses \OCA\OpenRegister\Db\RegisterSchema
+ * @uses \OCA\OpenRegister\Controller\Support\MagicMappedTable
+ * @uses \OCA\OpenRegister\Controller\Support\ObjectsRouteScope
+ * @uses \OCA\OpenRegister\Controller\Support\ObjectsTableRead
  */
 class ObjectsControllerForgedScopeFlagsTest extends TestCase {
 

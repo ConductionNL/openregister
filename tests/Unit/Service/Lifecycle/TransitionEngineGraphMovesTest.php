@@ -47,6 +47,7 @@ use OCA\OpenRegister\Service\Object\PermissionAsk;
 
 /**
  * @coversDefaultClass \OCA\OpenRegister\Service\Lifecycle\TransitionEngine
+ * @covers \OCA\OpenRegister\Service\Lifecycle\TransitionEngine
  * @covers \OCA\OpenRegister\Service\Lifecycle\GraphMoveCatalogue
  * @uses \OCA\OpenRegister\Service\CauseFrame
  * @uses \OCA\OpenRegister\Service\Lifecycle\LifecycleActionContext
@@ -56,7 +57,6 @@ use OCA\OpenRegister\Service\Object\PermissionAsk;
  * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionAnnouncer
  * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionCommand
  * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionDispatch
- * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionEngine
  * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionEventScope
  * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionInputPaths
  * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionMove
@@ -67,6 +67,16 @@ use OCA\OpenRegister\Service\Object\PermissionAsk;
  * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionSubmission
  * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
  * @uses \OCA\OpenRegister\Service\WriteCause
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Db\SchemaCatalog
+ * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Value\MagicMappingOptions
+ * @uses \OCA\OpenRegister\Service\Object\PermissionCheckOptions
+ * @uses \OCA\OpenRegister\Event\ObjectTransitionedEvent
+ * @uses \OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef
+ * @uses \OCA\OpenRegister\Exception\InvalidTransitionInputException
  */
 class TransitionEngineGraphMovesTest extends TestCase {
 	private const PARENT = '00000000-0000-0000-0000-000000000000';

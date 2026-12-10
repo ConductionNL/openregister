@@ -54,6 +54,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Object\DeclaredErrorMessage
  * @uses   \OCA\OpenRegister\Formats\EmailFormat
  * @uses   \OCA\OpenRegister\Formats\IbanFormat
+ * @uses \OCA\OpenRegister\Service\Object\ExactMultipleOfParsers
  */
 class ValidateObjectStatedRequirementsTest extends TestCase {
 

@@ -152,6 +152,8 @@ use ReflectionMethod;
  * @uses \OCA\OpenRegister\Controller\Support\SyncWatermark
  * @uses \OCA\OpenRegister\Service\Federation\ShareCrosses
  * @uses \OCA\OpenRegister\Service\GraphQL\ListAggregations
+ * @uses \OCA\OpenRegister\Search\Service\GraphQL\SchemaGenerator\RegisterQualifiedNames
+ * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealRules
  */
 class AnonymousEnvelopeReadPathsTest extends TestCase {
 

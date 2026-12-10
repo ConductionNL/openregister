@@ -3868,10 +3868,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 */
 	private function applyLostInsertRace(MagicRowWrite $write): string {
 		if ($write->failIfExists === true) {
-			throw new ObjectExistsException(
-				message: sprintf('An object with identifier "%s" already exists.', $write->uuid),
-				uuid: $write->uuid
-			);
+			throw $this->identifierTaken(write: $write);
 		}
 
 		$this->logger->debug(
@@ -3906,10 +3903,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 */
 	private function updateFoundRow(MagicRowWrite $write): string {
 		if ($write->failIfExists === true) {
-			throw new ObjectExistsException(
-				message: sprintf('An object with identifier "%s" already exists.', $write->uuid),
-				uuid: $write->uuid
-			);
+			throw $this->identifierTaken(write: $write);
 		}
 
 		$this->updateExistingObject(write: $write);
@@ -3925,6 +3919,36 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		);
 		return $write->uuid;
 	}//end updateFoundRow()
+
+	/**
+	 * The refusal of a claim on a taken identifier, saying when a soft-deleted object holds it.
+	 *
+	 * The `_uuid` index keeps a tombstone's identifier so the object can be restored;
+	 * the refusal names that instead of an object every read reports absent (#2492).
+	 *
+	 * @param MagicRowWrite $write The write.
+	 *
+	 * @return ObjectExistsException
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-create-that-finds-its-identifier-taken-runs-the-update-guard
+	 */
+	private function identifierTaken(MagicRowWrite $write): ObjectExistsException {
+		try {
+			$stored = $this->findObjectInRegisterSchemaTable(uuid: (string)$write->uuid, tableName: $write->tableName);
+		} catch (\Throwable) {
+			// Only the wording depends on this read; a failed read keeps the plain refusal.
+			$stored = null;
+		}
+
+		if (empty($stored[self::METADATA_PREFIX . 'deleted'] ?? null) === false) {
+			return ObjectExistsException::heldByDeletedObject(uuid: (string)$write->uuid);
+		}
+
+		return new ObjectExistsException(
+			message: sprintf('An object with identifier "%s" already exists.', $write->uuid),
+			uuid: $write->uuid
+		);
+	}//end identifierTaken()
 
 	/**
 	 * Log a failed table write. A taken identifier is an answer for the caller, not a failure, so it is not logged.

@@ -53,6 +53,7 @@ require_once __DIR__ . '/../Resilience/FakeMemcache.php';
  * @uses   \OCA\OpenRegister\Service\Resilience\CircuitBreaker
  * @uses   \OCA\OpenRegister\Service\Resilience\DependencyBreaker
  * @uses   \OCA\OpenRegister\Service\Resilience\DependencyUnavailableException
+ * @uses \OCA\OpenRegister\Service\Resilience\BreakerKeys
  */
 class ResponseGenerationBreakerTest extends TestCase {
 

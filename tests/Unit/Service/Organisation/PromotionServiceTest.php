@@ -51,6 +51,8 @@ use RuntimeException;
 #[UsesClass(PromotionRemap::class)]
 #[UsesClass(PromotionComponent::class)]
 #[UsesClass(PromotionRefusedException::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Organisation::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\AuditEntry::class)]
 final class PromotionServiceTest extends TestCase {
 
 	private const SOURCE = '11111111-1111-4111-8111-111111111111';

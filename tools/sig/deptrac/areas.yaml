@@ -444,8 +444,6 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/ObjectRequestParams[.]php$'
         - type: directory
-          value: 'lib/Controller/Support/ObjectShareLinkControllerServices[.]php$'
-        - type: directory
           value: 'lib/Controller/Support/ObjectShareLinkThrottle[.]php$'
         - type: directory
           value: 'lib/Controller/Support/ObjectSharingControllerServices[.]php$'
@@ -561,8 +559,6 @@ deptrac:
           value: 'lib/Controller/Support/RelationTypeLookup[.]php$'
         - type: directory
           value: 'lib/Controller/Support/RelationUrlStamper[.]php$'
-        - type: directory
-          value: 'lib/Controller/Support/RelationsObjectLookup[.]php$'
         - type: directory
           value: 'lib/Controller/Support/RenderedObjectUuids[.]php$'
         - type: directory
@@ -1379,8 +1375,6 @@ deptrac:
           value: 'lib/Service/ExternalLink/[^/]*$'
         - type: directory
           value: 'lib/Service/Federation/CreatorPropertyFilter[.]php$'
-        - type: directory
-          value: 'lib/Service/Federation/PlainQueryMatch[.]php$'
         - type: directory
           value: 'lib/Service/Federation/ShareCreatorCheck[.]php$'
         - type: directory
@@ -5534,6 +5528,8 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/ObjectIntegrationsDomain[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/ObjectShareLinkControllerServices[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/OpenProjectLinksControllerServices[.]php$'
         - type: directory
           value: 'lib/Controller/Support/OwnMailReverseLookup[.]php$'
@@ -5545,6 +5541,8 @@ deptrac:
           value: 'lib/Controller/Support/RelationsCollaboration[.]php$'
         - type: directory
           value: 'lib/Controller/Support/RelationsControllerServices[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/RelationsObjectLookup[.]php$'
         - type: directory
           value: 'lib/Controller/Support/RelationsPlatform[.]php$'
         - type: directory
@@ -5771,6 +5769,8 @@ deptrac:
           value: 'lib/Service/Credential/[^/]*$'
         - type: directory
           value: 'lib/Service/Federation/OcmShareSender[.]php$'
+        - type: directory
+          value: 'lib/Service/Federation/PlainQueryMatch[.]php$'
         - type: directory
           value: 'lib/Service/Federation/RemoteRecipientGate[.]php$'
         - type: directory
