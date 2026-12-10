@@ -29,6 +29,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Object;
 
+use LogicException;
+use OCA\OpenRegister\Db\DraftVersion;
+use OCA\OpenRegister\Db\DraftVersionMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectDraftsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
@@ -52,13 +55,107 @@ class DraftFinder implements ObjectDraftsInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param ObjectOperationsInterface $objects Reads objects.
+	 * The draft-version collaborators are optional so the callers that build a finder by
+	 * hand for own() and newest() keep doing so; the container always wires them.
+	 *
+	 * @param ObjectOperationsInterface $objects     Reads objects.
+	 * @param DraftService|null         $versions    Creates and merges draft versions.
+	 * @param DraftVersionMapper|null   $versionRows Lists and deletes draft versions.
 	 */
 	public function __construct(
 		private readonly ObjectOperationsInterface $objects,
+		private readonly ?DraftService $versions = null,
+		private readonly ?DraftVersionMapper $versionRows = null,
 	) {
 
 	}//end __construct()
+
+	/**
+	 * Every draft version of one object.
+	 *
+	 * @param string $objectUuid The object's uuid.
+	 *
+	 * @return array<int, DraftVersion> The draft versions, as the mapper lists them.
+	 *
+	 * @spec openspec/specs/content-versioning/spec.md#requirement-objects-must-support-a-draftpublished-lifecycle
+	 */
+	public function draftVersionsOf(string $objectUuid): array {
+		return $this->versionRows()->findForObject(objectUuid: $objectUuid);
+	}//end draftVersionsOf()
+
+	/**
+	 * Store a new draft version of an object, as DraftService::create() does.
+	 *
+	 * @param ObjectEntity         $object  The live object.
+	 * @param string               $key     The draft key, unique per object.
+	 * @param string               $name    The display name; the key when blank.
+	 * @param array<string, mixed> $changes The changed fields.
+	 * @param string               $actor   Who made the draft.
+	 *
+	 * @return DraftVersion The stored draft version.
+	 *
+	 * @spec openspec/specs/content-versioning/spec.md#requirement-objects-must-support-a-draftpublished-lifecycle
+	 */
+	public function createDraftVersion(ObjectEntity $object, string $key, string $name, array $changes, string $actor): DraftVersion {
+		return $this->draftService()->create(object: $object, key: $key, name: $name, changes: $changes, actor: $actor);
+	}//end createDraftVersion()
+
+	/**
+	 * The live data with a draft version's changes on top, as DraftService::merged() does.
+	 *
+	 * @param ObjectEntity $object The live object.
+	 * @param DraftVersion $draft  The draft version.
+	 *
+	 * @return array<string, mixed> The merged data.
+	 *
+	 * @spec openspec/specs/content-versioning/spec.md#requirement-objects-must-support-a-draftpublished-lifecycle
+	 */
+	public function mergedDraftVersion(ObjectEntity $object, DraftVersion $draft): array {
+		return $this->draftService()->merged(object: $object, draft: $draft);
+	}//end mergedDraftVersion()
+
+	/**
+	 * Delete a draft version through its mapper.
+	 *
+	 * @param DraftVersion $draft The draft version.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/content-versioning/spec.md#requirement-objects-must-support-a-draftpublished-lifecycle
+	 */
+	public function deleteDraftVersion(DraftVersion $draft): void {
+		$this->versionRows()->delete($draft);
+	}//end deleteDraftVersion()
+
+	/**
+	 * The draft service, or a refusal when this finder was built without it.
+	 *
+	 * @return DraftService The service.
+	 *
+	 * @throws LogicException When the finder was built by hand without the service.
+	 */
+	private function draftService(): DraftService {
+		if ($this->versions === null) {
+			throw new LogicException('This draft finder was built without the draft service.');
+		}
+
+		return $this->versions;
+	}//end draftService()
+
+	/**
+	 * The draft-version mapper, or a refusal when this finder was built without it.
+	 *
+	 * @return DraftVersionMapper The mapper.
+	 *
+	 * @throws LogicException When the finder was built by hand without the mapper.
+	 */
+	private function versionRows(): DraftVersionMapper {
+		if ($this->versionRows === null) {
+			throw new LogicException('This draft finder was built without the draft-version mapper.');
+		}
+
+		return $this->versionRows;
+	}//end versionRows()
 
 	/**
 	 * The owner's draft with this id, or null when it is unknown, not a draft, or someone else's.
