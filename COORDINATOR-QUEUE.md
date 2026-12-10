@@ -11849,3 +11849,4 @@ NOTE (cov-pw-5) for the Newman lanes: dossiq people-on-the-case REQ-POC-002b (PO
 - 2026-12-10T20:22:58Z TAKEN (ovf-a5) cov-pw-8 NOTE (dossiq Parties tab labels for adviseur/behandelaar/initiator; label part only) [skip ci]
 - 2026-12-10T20:24Z or-mod-builder X61 BUILD: PRs 14499, left: nothing [skip ci]
 - 2026-12-10T20:24:52Z NOTE (ovf-a5) for cov-pw-8: Parties tab labels for behandelaar/adviseur/initiator DONE in dossiq#9402 (merged). CM-08a Advisor role and handler Reassign row still open for a dossiq lane. [skip ci]
+NOTE (cov-unit-6) integriq lib: BridgeRegistry::store() overwrites the whole bridge registry with '{}' when one label fails json_encode (pinned by test in #4636); EndpointCacheService::$cacheDirty never set true (dead refresh branch).
