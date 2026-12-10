@@ -22,6 +22,8 @@ use OCA\OpenRegister\Service\Credential\ClientCredentialsExchange;
 use OCA\OpenRegister\Service\Credential\CredentialAccessDeniedException;
 use OCA\OpenRegister\Service\Credential\CredentialBrokerService;
 use OCA\OpenRegister\Service\Credential\CredentialFieldReader;
+use OCA\OpenRegister\Service\Credential\CredentialMint;
+use OCA\OpenRegister\Service\Credential\CredentialMintOptions;
 use OCA\OpenRegister\Service\Credential\CredentialOutbound;
 use OCA\OpenRegister\Service\Credential\CredentialPrincipals;
 use OCA\OpenRegister\Service\Credential\CredentialSources;
@@ -30,6 +32,8 @@ use OCA\OpenRegister\Service\Credential\InjectableSecretRequest;
 use OCA\OpenRegister\Service\Credential\ProviderCatalogue;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\OrganisationService;
+use OCA\OpenRegister\Service\Rbac\ObjectGrantResolver;
+use OCP\IGroupManager;
 use OCP\Http\Client\IClient;
 use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IResponse;
@@ -51,6 +55,8 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Credential\InjectableSecretRequest
  * @uses \OCA\OpenRegister\Service\Credential\OutsideCustody
  * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
+ * @uses \OCA\OpenRegister\Service\Credential\CredentialMint
+ * @uses \OCA\OpenRegister\Service\Credential\CredentialMintOptions
  */
 class CredentialBrokerGuardEdgesTest extends TestCase {
 	/** @var array<int, string> Every warning the broker logged. */
@@ -61,6 +67,12 @@ class CredentialBrokerGuardEdgesTest extends TestCase {
 
 	/** @var array<int, array<string, string>> Every client-credentials exchange. */
 	private array $exchanges = [];
+
+	/** @var ObjectService The object service the last broker was wired with. */
+	private $objects;
+
+	/** @var OrganisationService The organisation service the last broker was wired with. */
+	private $organisations;
 
 	protected function setUp(): void {
 		$this->warnings  = [];
@@ -85,6 +97,10 @@ class CredentialBrokerGuardEdgesTest extends TestCase {
 		$this->assertSame(200, $answer['status']);
 		$this->assertSame('https://api.example.nl/api/items', $this->calls[0]['url']);
 		$this->assertSame('Bearer STORED-SECRET', $this->calls[0]['options']['headers']['Authorization']);
+
+		// A non-array rule admits nothing on its own.
+		$this->assertDenied(fn () => $broker->request(credentialId: 'cred-1', appId: 'dossiq', method: 'DELETE', path: '/api/items'), 'no allow-rule matches DELETE /api/items');
+		$this->assertCount(1, $this->calls);
 	}
 
 	public function testAnUnsupportedBaseUrlSourceIsRefused(): void {
@@ -163,6 +179,75 @@ class CredentialBrokerGuardEdgesTest extends TestCase {
 		);
 	}
 
+	public function testAnOrganisationCredentialWithoutAnOrganisationIsRefused(): void {
+		$broker = $this->broker(provider: $this->secretProvider(), credData: ['scope' => 'organisation']);
+
+		$this->assertDenied(fn () => $broker->request(credentialId: 'cred-1', appId: 'dossiq', method: 'GET', path: '/api/items'), 'organisation credential has no organisation');
+		$this->assertSame([], $this->calls);
+	}
+
+	public function testAGrantResolverIsNotAskedAboutACredentialWithoutAnId(): void {
+		$grants = $this->createMock(ObjectGrantResolver::class);
+		$grants->expects($this->never())->method('grantCarriesVerb');
+		$broker = $this->broker(provider: $this->secretProvider(), grants: $grants);
+
+		$answer = $broker->request(credentialId: 'cred-1', appId: 'dossiq', method: 'GET', path: '/api/items');
+
+		// Admitted by the personal owner guard instead.
+		$this->assertSame(200, $answer['status']);
+	}
+
+	public function testASessionUserOutsideTheCredentialsOrganisationGetsNoGrant(): void {
+		$grants = $this->createMock(ObjectGrantResolver::class);
+		$grants->expects($this->never())->method('grantCarriesVerb');
+		$broker = $this->broker(provider: $this->secretProvider(), credData: ['organisation' => 'org-x'], grants: $grants, uuid: 'cred-uuid');
+		$this->organisations->expects($this->once())->method('hasAccessToOrganisation')->with('org-x')->willReturn(false);
+
+		$answer = $broker->request(credentialId: 'cred-1', appId: 'dossiq', method: 'GET', path: '/api/items');
+
+		$this->assertSame(200, $answer['status']);
+	}
+
+	public function testASessionlessCallerAssertingNoOrganisationGetsNoGrant(): void {
+		$grants = $this->createMock(ObjectGrantResolver::class);
+		$grants->expects($this->never())->method('grantCarriesVerb');
+		$broker = $this->broker(provider: $this->secretProvider(), credData: ['owner' => 'bob', 'organisation' => 'org-x'], grants: $grants, withSession: false, uuid: 'cred-uuid');
+		$this->organisations->expects($this->never())->method('hasAccessToOrganisation');
+
+		// request() never asserts an acting organisation; bob is admitted as the owner instead.
+		$answer = $broker->request(credentialId: 'cred-1', appId: 'dossiq', method: 'GET', path: '/api/items', actingUserId: 'bob');
+
+		$this->assertSame(200, $answer['status']);
+	}
+
+	public function testAnUnresolvableSessionlessUserHasNoGroups(): void {
+		$groups = $this->createMock(IGroupManager::class);
+		$groups->expects($this->never())->method('getUserGroupIds');
+		$broker = $this->broker(
+			provider: $this->secretProvider(),
+			credData: ['owner' => 'bob', 'sharedWith' => [['type' => 'group', 'id' => 'staff', 'permission' => 'use']]],
+			groups: $groups,
+			withSession: false
+		);
+
+		// The group share admits nobody; bob is admitted as the owner instead.
+		$answer = $broker->request(credentialId: 'cred-1', appId: 'dossiq', method: 'GET', path: '/api/items', actingUserId: 'bob');
+
+		$this->assertSame(200, $answer['status']);
+	}
+
+	public function testAnOutsideCredentialCannotBeMintedWithoutOutsideCustody(): void {
+		$broker = $this->broker(provider: $this->secretProvider());
+		$this->objects->expects($this->never())->method('saveObject');
+
+		$this->expectException(\InvalidArgumentException::class);
+		$this->expectExceptionMessage('Outside vault credentials are not available on this instance');
+		$broker->mintCredential(
+			mint: new CredentialMint(name: 'Vaulted', provider: 'api', owner: 'alice', metadata: ['custody' => 'outside', 'vaultRef' => 'kv/api#token']),
+			options: new CredentialMintOptions(secret: '')
+		);
+	}
+
 	/**
 	 * Run the call and assert it was refused with exactly this logged reason.
 	 *
@@ -218,17 +303,34 @@ class CredentialBrokerGuardEdgesTest extends TestCase {
 	 *
 	 * @return CredentialBrokerService
 	 */
-	private function broker(array $provider, ?string $stored = 'STORED-SECRET', array $credData = [], mixed $body = '{}', ?CredentialStore $store = null): CredentialBrokerService {
+	private function broker(
+		array $provider,
+		?string $stored = 'STORED-SECRET',
+		array $credData = [],
+		mixed $body = '{}',
+		?CredentialStore $store = null,
+		?ObjectGrantResolver $grants = null,
+		?IGroupManager $groups = null,
+		bool $withSession = true,
+		?string $uuid = null,
+	): CredentialBrokerService {
 		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('alice');
 		$session = $this->createMock(IUserSession::class);
-		$session->method('getUser')->willReturn($user);
+		$session->method('getUser')->willReturn($withSession === true ? $user : null);
 
+		$data   = array_merge(['provider' => 'api', 'owner' => 'alice', 'allowedApps' => ['dossiq']], $credData);
 		$entity = new ObjectEntity();
-		$entity->setOwner('alice');
-		$entity->setObject(['provider' => 'api', 'owner' => 'alice', 'allowedApps' => ['dossiq']] + $credData);
+		if ($uuid !== null) {
+			$entity->setUuid($uuid);
+		}
+
+		$entity->setOwner($data['owner']);
+		$entity->setObject($data);
 		$objectService = $this->createMock(ObjectService::class);
 		$objectService->method('find')->willReturn($entity);
+		$this->objects = $objectService;
+		$this->organisations = $this->createMock(OrganisationService::class);
 
 		$catalogue = $this->createMock(ProviderCatalogue::class);
 		$catalogue->method('get')->willReturn($provider);
@@ -269,12 +371,12 @@ class CredentialBrokerGuardEdgesTest extends TestCase {
 			sources: new CredentialSources(objectService: $objectService, credentialStore: $store, catalogue: $catalogue),
 			principals: new CredentialPrincipals(
 				userSession: $session,
-				organisationService: $this->createMock(OrganisationService::class),
-				groupManager: null,
+				organisationService: $this->organisations,
+				groupManager: $groups,
 				userManager: null
 			),
 			outbound: new CredentialOutbound(clientService: $clientService, logger: $logger, clientCredentials: $exchange),
-			objectGrants: null
+			objectGrants: $grants
 		);
 	}
 }
