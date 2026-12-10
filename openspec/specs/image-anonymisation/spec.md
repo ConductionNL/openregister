@@ -101,6 +101,13 @@ Detection SHALL hand every installed detector the image of each PDF page that ho
 - **WHEN** detection runs
 - **THEN** no detector is called and the result says the file was not detected and names the missing OCR step
 
+#### Scenario: an image whose colour space is an indirect reference is read
+<!-- @e2e exclude Library behaviour; covered by PHPUnit PdfImageBurnerTest::testAnIndirectIccColourSpaceIsReadThroughItsObject. -->
+
+- **GIVEN** a PDF page image written as `/ColorSpace 7 0 R`, object 7 holding `[/ICCBased 6 0 R]` (as PyMuPDF and many other producers write it)
+- **WHEN** its page images are read and a region on it is burned
+- **THEN** the colour space is read through object 7, the page image reaches the detectors and the region is burned; a reference to a missing object is still refused
+
 #### Scenario: a page with several images is skipped with its reason
 <!-- @e2e exclude Library behaviour; covered by PHPUnit PdfImageBurnerTest::testAPageWithoutAnImageIsSkippedWithItsReason. -->
 
@@ -118,6 +125,13 @@ For a PDF without stored OCR words, locating the text findings SHALL read the te
 - **GIVEN** a PDF page that is one scanned image with an invisible OCR text layer, holding a BSN decided redact
 - **WHEN** the document is anonymised
 - **THEN** the BSN is replaced in the text layer and the region it covers is burned into the page image
+
+#### Scenario: a word's first glyph outside the layer's box is still burned
+<!-- @e2e exclude Needs Tesseract and filinq; checked live by the live lane and covered by PHPUnit PdfTextLayerWordsTest::testAWordsBoxReachesOneCharacterBeforeWhereTheLayerPutsIt. -->
+
+- **GIVEN** a scan whose OCR layer places a BSN one glyph to the right of where its first digit is drawn (Tesseract does this)
+- **WHEN** the BSN is burned
+- **THEN** the word's box reaches one character width left of the layer's start, so no digit stays readable
 
 #### Scenario: a born-digital page gets no box
 <!-- @e2e exclude Library behaviour; covered by PHPUnit PdfTextLayerWordsTest::testAPageWithoutAnImageIsNotAScan and ::testAnImageThatDoesNotCoverThePageIsNotAScan. -->
