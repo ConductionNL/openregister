@@ -42,6 +42,8 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\Credential\RedeemedConnection
  * @uses \OCA\OpenRegister\Service\Credential\TokenResponseOptions
  * @uses \OCA\OpenRegister\Service\Credential\TokenSetAddress
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Service\Credential\OAuth2InstanceOrigin
  */
 final class OAuth2ConnectionWriterStoreTest extends TestCase {
 

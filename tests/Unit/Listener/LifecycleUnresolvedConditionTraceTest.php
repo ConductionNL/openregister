@@ -49,6 +49,31 @@ use Psr\Log\NullLogger;
 
 /**
  * @covers \OCA\OpenRegister\Listener\LifecycleValidationListener
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Event\AbstractPreWriteObjectEvent
+ * @uses \OCA\OpenRegister\Event\ObjectUpdatingEvent
+ * @uses \OCA\OpenRegister\Listener\LifecycleAttempt
+ * @uses \OCA\OpenRegister\Listener\LifecycleDeclaration
+ * @uses \OCA\OpenRegister\Listener\LifecycleEdit
+ * @uses \OCA\OpenRegister\Listener\LifecycleEditReader
+ * @uses \OCA\OpenRegister\Listener\Support\LifecycleTransitionAccess
+ * @uses \OCA\OpenRegister\Listener\Support\LifecycleTransitionChecks
+ * @uses \OCA\OpenRegister\Service\AnonymousEvaluationContext
+ * @uses \OCA\OpenRegister\Service\Lifecycle\LifecycleActionContext
+ * @uses \OCA\OpenRegister\Service\Lifecycle\LifecycleOffEdgeMarks
+ * @uses \OCA\OpenRegister\Service\Lifecycle\LifecycleTransitionResolver
+ * @uses \OCA\OpenRegister\Service\Lifecycle\LifecycleWrite
+ * @uses \OCA\OpenRegister\Service\Lifecycle\SchemaReading
+ * @uses \OCA\OpenRegister\Service\Lifecycle\StateMove
+ * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionAttempt
+ * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionMove
+ * @uses \OCA\OpenRegister\Service\Rules\ConditionJudgement
+ * @uses \OCA\OpenRegister\Service\Rules\NamedConditionScope
+ * @uses \OCA\OpenRegister\Service\Rules\RuleDescriptor
+ * @uses \OCA\OpenRegister\Service\Rules\RuleRunSubject
+ * @uses \OCA\OpenRegister\Service\Rules\RuleTrace
+ * @uses \OCA\OpenRegister\Service\SystemOperationContext
  */
 class LifecycleUnresolvedConditionTraceTest extends TestCase {
 

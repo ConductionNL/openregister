@@ -28,6 +28,7 @@ use DateTime;
 use Exception;
 use InvalidArgumentException;
 use LogicException;
+use OCA\OpenRegister\Db\Schema\AnnotationVocabulary;
 use OCA\OpenRegister\Db\Schema\ConfigurationCheck;
 use OCA\OpenRegister\Db\SchemaMapper\AccessDeclarationChecks;
 use OCA\OpenRegister\Db\SchemaMapper\AdvisoryAnnotationChecks;
@@ -98,10 +99,7 @@ use Psr\Log\LoggerInterface;
  *
  * @link https://OpenRegister.app
  *
- * @method Schema insert(Entity $entity)
- * @method Schema update(Entity $entity)
  * @method Schema insertOrUpdate(Entity $entity)
- * @method Schema delete(Entity $entity, bool $force=false)
  * @method Schema findEntity(IQueryBuilder $query)
  * @method list<Schema> findEntities(IQueryBuilder $query)
  *
@@ -425,6 +423,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	 *
 	 * @return Schema|null
 	 *
+	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-reading-many-schemas-by-id-loads-them-in-one-query
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-odata-service-and-metadata-documents-read-the-schemas-in-one-query
 	 */
 	private function resolvedForPreload(Schema $schema): ?Schema {
@@ -2306,15 +2305,72 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 			return;
 		}
 
-		$message = sprintf(
-			'[OpenRegister.SchemaMapper] Dropped %d unknown x-openregister-* key(s) on schema "%s": %s.',
-			count($dropped),
-			(string)($schema->getSlug() ?? ''),
-			implode(', ', $dropped)
+		// A known key whose value was refused (or, for linkedTypes, only partly
+		// kept) is not a typo; only an undeclared x-openregister-* key is.
+		$vocabulary = new AnnotationVocabulary();
+		$unknown    = array_values(
+			array_filter($dropped, static fn (string $key): bool => $vocabulary->isUnknownAnnotation(key: $key))
 		);
-		$message .= ' Typo? See Schema::ANNOTATION_VOCABULARY for the declared keys.';
-		$this->logger->warning($message);
+		$refused    = array_values(array_diff($dropped, $unknown));
+		$slug       = (string)($schema->getSlug() ?? '');
+
+		if ($unknown !== []) {
+			$message  = sprintf(
+				'[OpenRegister.SchemaMapper] Dropped %d unknown x-openregister-* key(s) on schema "%s": %s.',
+				count($unknown),
+				$slug,
+				implode(', ', $unknown)
+			);
+			$message .= ' Typo? See Schema::ANNOTATION_VOCABULARY for the declared keys.';
+			$this->logger->warning($message);
+		}
+
+		if ($refused !== []) {
+			$this->logger->warning(
+				sprintf(
+					'[OpenRegister.SchemaMapper] Refused the value of %d configuration key(s) on schema "%s": %s.'
+						. ' The key is known; its value was invalid, so it was dropped or only partly kept.',
+					count($refused),
+					$slug,
+					implode(', ', $refused)
+				)
+			);
+		}
+
+		$this->recordDroppedConfigurationKeys(schema: $schema, unknown: $unknown, refused: $refused);
 	}//end logDroppedAnnotationKeys()
+
+	/**
+	 * Hand the dropped configuration keys to the save's discarded list, so an import names them as warnings.
+	 *
+	 * An import answered 'Import successful' with no warning while a key it sent
+	 * was dropped or only partly kept; only the log said so (openregister#3985).
+	 *
+	 * @param Schema       $schema  Schema being saved.
+	 * @param list<string> $unknown The undeclared x-openregister-* keys that were dropped.
+	 * @param list<string> $refused The known keys whose value was dropped or only partly kept.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/annotation-validation-surfacing/spec.md#requirement-a-dropped-configuration-key-is-named-in-the-warnings-of-a-save-and-an-import
+	 */
+	private function recordDroppedConfigurationKeys(Schema $schema, array $unknown, array $refused): void {
+		foreach ($unknown as $key) {
+			$this->discarded?->record(
+				family: 'configuration',
+				schema: $schema,
+				errors: [['message' => sprintf('The configuration key "%s" is not a declared x-openregister-* key and was dropped.', $key)]]
+			);
+		}
+
+		foreach ($refused as $key) {
+			$this->discarded?->record(
+				family: 'configuration',
+				schema: $schema,
+				errors: [['message' => sprintf('The value of configuration key "%s" was invalid, so it was dropped or only partly kept.', $key)]]
+			);
+		}
+	}//end recordDroppedConfigurationKeys()
 
 	/**
 	 * Creates a schema from an array

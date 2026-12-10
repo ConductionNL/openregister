@@ -49,6 +49,7 @@ A draft's first save SHALL dispatch `DraftCreatedEvent`, its later saves and the
 | `WatcherPruneListener` | deleted | Nobody keeps following an object that is gone |
 | `ReadStatePruneListener` | deleted | Read state of an object that is gone |
 | `NotificationDedupePruneListener` | deleted | Notification keys of an object that is gone |
+| `DraftTrailRedactionListener` | deleted | What the draft's saves wrote in the audit trail loses its values (gdpr-data-subject-rights, openregister#4708) |
 
 The listeners that run before a write (`ObjectCreatingEvent`, `ObjectUpdatingEvent`, `ObjectDeletingEvent`: identifiers, calculations, validation, guards, quota) decide what is stored. They are not side effects and SHALL see a draft as before.
 
@@ -98,3 +99,29 @@ A test SHALL fail when a class other than `ObjectEventGate` creates `ObjectCreat
 
 - **WHEN** a developer registers a new listener on `DraftCreatedEvent` without adding it to the list
 - **THEN** `ObjectEventRuleTest` fails and names the event
+
+### Requirement: A delete MUST be announced, soft or permanent
+
+A delete SHALL dispatch `ObjectDeletedEvent` (or `DraftDeletedEvent` for a
+draft) once, whether the object is only marked deleted or removed for good.
+The event SHALL say which through `isSoft()`. A listener that removes what
+belongs to the object (notes, tasks, links, watchers, read state, dedup state,
+projections) SHALL act on a permanent delete only, so a restored object keeps
+them.
+
+#### Scenario: a normal delete runs the delete listeners
+- **GIVEN** an object with a flow trigger on `object.deleted`
+- **WHEN** a user deletes it through the API without `permanent`
+- **THEN** the row SHALL be marked deleted
+- **AND** `ObjectDeletedEvent` SHALL be dispatched with `isSoft()` true
+- **AND** the flow SHALL run
+
+#### Scenario: a restored object keeps its notes and watchers
+- **GIVEN** an object with notes and watchers
+- **WHEN** it is soft-deleted and then restored
+- **THEN** its notes and watchers SHALL still be there
+
+#### Scenario: a permanent delete prunes
+- **WHEN** an object is deleted permanently
+- **THEN** `ObjectDeletedEvent` SHALL be dispatched with `isSoft()` false
+- **AND** its notes, watchers and read state SHALL be removed

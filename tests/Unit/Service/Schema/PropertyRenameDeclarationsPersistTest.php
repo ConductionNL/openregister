@@ -29,6 +29,8 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Service\Schema\PropertyRenameDeclarations
+ * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Db\SchemaRun
  */
 final class PropertyRenameDeclarationsPersistTest extends TestCase {
 

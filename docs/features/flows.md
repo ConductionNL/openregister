@@ -214,6 +214,24 @@ run. Its graph is fixed: to change the graph, open a new draft
 switching it off is allowed on a published flow. A test run from the editor may
 use the draft.
 
+### Pinning a step's output for a dry run
+
+A dry run performs only side-effect-free steps and describes the rest, so a
+step that fetches or writes passes its input on unchanged. To try the steps
+after it with realistic data, pin example records on the step in the JSON pane:
+
+```json
+{ "id": "fetch", "type": "http", "config": { "url": "https://example.org/api" },
+  "pinnedOutput": [ { "status": "open" }, { "status": "closed" } ] }
+```
+
+In a dry run, a pinned step is neither performed nor described. Its
+configuration is still checked, and its pinned records go on as its output items,
+one item per record. The step's report says it used its pinned output.
+`pinnedOutput` must be a list of records (objects). Anything else fails the dry
+run. A real run ignores pins, so pinned examples never change what a
+published flow does.
+
 ## Triggers
 
 A trigger is the node where a run begins. A flow may carry several. Five
@@ -719,6 +737,26 @@ Wait step does. Keys: `register`, `survey`, `respondent` (required),
 answering `url` for a sent invitation, so a following
 `openregister.send-email` step can mail the link. An invitation refused by the
 fatigue limit is recorded as blocked rather than sent.
+
+### Calling an MCP tool
+
+`openregister.mcp-client` calls one tool on an external MCP server for every
+item, so any MCP server can act in a flow without a connector of its own.
+
+| Setting | What it does |
+| --- | --- |
+| `serverUrl` | The address of the MCP server. Required. |
+| `toolName` | The tool to call. Required. May use `{{ field }}` from the item. |
+| `arguments` | The tool's arguments as a JSON object. Values may use `{{ field }}` from the item. |
+| `credentialId` | The id of a stored credential that signs in to the server. Empty for a server that needs no sign-in. The flow names the credential, never its value. |
+| `resultKey` | The field on the item that receives the answer. Defaults to `mcp`. |
+| `continueOnToolError` | Keep the item going when the tool itself reports an error. |
+
+The answer lands on the item under `resultKey`: the tool's `content`, its
+`structuredContent`, `isError`, and `text` (the text parts joined). A tool that
+reports an error fails the item unless `continueOnToolError` is set. A server
+that cannot be reached or refuses the call always fails the item, so the step's
+error setting decides what happens next.
 
 ### Steps that need a right
 

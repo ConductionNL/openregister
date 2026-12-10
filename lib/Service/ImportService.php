@@ -44,6 +44,7 @@ use OCA\OpenRegister\Service\Configuration\ImportedSchemaLookup;
 use OCA\OpenRegister\Service\Configuration\ImportHandler as ConfigurationImportHandler;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Import\BundleObjectRouting;
+use OCA\OpenRegister\Service\Import\CsvControlBytes;
 use OCA\OpenRegister\Service\Import\DryRunBatch;
 use OCA\OpenRegister\Service\Import\ImportErrorsCsv;
 use OCA\OpenRegister\Kernel\Contracts\Value\ImportRequest;
@@ -452,7 +453,23 @@ class ImportService implements ObjectImporterInterface {
 		$reader->setReadDataOnly(true);
 		$reader->setDelimiter(',');
 		$reader->setEnclosure('"');
-		$sheet = $reader->load($filePath)->getActiveSheet();
+
+		// Control bytes make the reader refuse the whole file; read a cleaned copy instead (#2725).
+		$clean = CsvControlBytes::cleanCopy(filePath: $filePath);
+		try {
+			$sheet = $reader->load($clean['path'] ?? $filePath)->getActiveSheet();
+		} finally {
+			if ($clean !== null) {
+				unlink($clean['path']);
+			}
+		}
+
+		if ($clean !== null) {
+			$this->runtime->logger->info(
+				message: '[ImportService] Removed control bytes from the CSV file before import',
+				context: ['file' => __FILE__, 'line' => __LINE__, 'removed' => $clean['removed']]
+			);
+		}
 
 		$sheetSummary = $this->processCsvSheet(sheet: $sheet, import: $import);
 		$sheetSummary['schema'] = self::schemaSummary(schema: $import['schema']);
@@ -947,7 +964,6 @@ class ImportService implements ObjectImporterInterface {
 
 		foreach ($spreadsheet->getWorksheetIterator() as $worksheet) {
 			$schemaSlug = $worksheet->getTitle();
-			$schema = $this->getSchemaBySlug(slug: $schemaSlug, register: $register);
 
 			// Initialize sheet summary even if no schema found.
 			$summary[$schemaSlug] = [
@@ -1741,7 +1757,7 @@ class ImportService implements ObjectImporterInterface {
 	private function cachedSchemaProperties(Schema $schema): array {
 		$schemaIdKey = (string)$schema->getId();
 		if (isset($this->schemaPropertiesCache[$schemaIdKey]) === false) {
-			$this->schemaPropertiesCache[$schemaIdKey] = $schema->getProperties() ?? [];
+			$this->schemaPropertiesCache[$schemaIdKey] = $schema->getProperties();
 		}
 
 		return $this->schemaPropertiesCache[$schemaIdKey];

@@ -110,6 +110,7 @@ use OCA\OpenRegister\Service\Object\PermissionAsk;
  *
  * @spec openspec/specs/classification-clearance/spec.md#requirement-read-above-a-callers-clearance-is-refused-on-both-layers
  * @uses   \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
+ * @uses \OCA\OpenRegister\Service\Rbac\NarrowedAuthorization
  */
 class PermissionHandlerClassificationTest extends TestCase {
 

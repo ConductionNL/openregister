@@ -35,6 +35,7 @@ use RuntimeException;
  * @covers \OCA\OpenRegister\Service\Edepot\TransferObjectGatherer
  * @uses \OCA\OpenRegister\Service\Edepot\PackagedFileChecksum
  * @uses \OCA\OpenRegister\Service\Edepot\TransferStores
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
  */
 class EdepotTransferServiceFilesTest extends TestCase {
 

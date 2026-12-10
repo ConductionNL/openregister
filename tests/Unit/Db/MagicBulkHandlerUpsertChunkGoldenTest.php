@@ -43,6 +43,7 @@ use ReflectionProperty;
  * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicBulkUpsertSql
  * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicUpsertChunkRun
  * @uses \OCA\OpenRegister\Db\MagicMapper\MagicTableSql
+ * @uses \OCA\OpenRegister\Db\MagicMapper\SqliteCatalogue
  */
 class MagicBulkHandlerUpsertChunkGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/magic-bulk-upsert-chunk-golden.json';

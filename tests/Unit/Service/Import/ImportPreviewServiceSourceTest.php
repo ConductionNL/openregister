@@ -68,6 +68,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Service\Import\MatchResolver
  * @uses \OCA\OpenRegister\Service\Import\RowImportTarget
  * @uses \OCA\OpenRegister\Service\Import\SourceRowReader
+ * @uses \OCA\OpenRegister\Service\Import\Provenance
  */
 class ImportPreviewServiceSourceTest extends TestCase {
 

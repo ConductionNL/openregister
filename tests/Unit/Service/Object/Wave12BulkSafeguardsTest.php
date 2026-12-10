@@ -68,6 +68,7 @@ use ReflectionMethod;
  * @uses \OCA\OpenRegister\Service\Object\SafeguardRejection
  * @uses \OCA\OpenRegister\Service\Rbac\MaskedWrite
  * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
+ * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealRules
  */
 class Wave12BulkSafeguardsTest extends TestCase {
 

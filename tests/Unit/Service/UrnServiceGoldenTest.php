@@ -47,6 +47,7 @@ use Throwable;
  * @uses \OCA\OpenRegister\Db\Schema
  * @uses \OCA\OpenRegister\Db\SchemaCatalog
  * @uses \OCA\OpenRegister\Kernel\Contracts\ObjectRef
+ * @uses \OCA\OpenRegister\Db\AuditTrail\ActionLookupOptions
  */
 class UrnServiceGoldenTest extends TestCase {
 

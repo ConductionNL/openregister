@@ -377,7 +377,7 @@ class DsarDpiaDetectionJob extends TimedJob {
 		foreach ($rows as $row) {
 			// FindAll() hands back ObjectEntity rows; the case is their data and uuid.
 			if ($row instanceof ObjectEntity) {
-				$row = [...($row->getObject() ?? []), '@self' => ['uuid' => (string)$row->getUuid()]];
+				$row = [...$row->getObject(), '@self' => ['uuid' => (string)$row->getUuid()]];
 			}
 
 			if (is_array($row) === false) {

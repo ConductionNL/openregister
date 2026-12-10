@@ -52,6 +52,7 @@ use RuntimeException;
 #[UsesClass(Schema::class)]
 #[UsesClass(RevealRelations::class)]
 #[UsesClass(ExplicitReveal::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitRevealRules::class)]
 final class WithholdRevealValuesFromRelationsTest extends TestCase {
 
 	/**

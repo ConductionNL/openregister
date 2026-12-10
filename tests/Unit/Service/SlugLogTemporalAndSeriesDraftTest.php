@@ -37,6 +37,8 @@ use Psr\Log\AbstractLogger;
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugClash
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugScope
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugWant
+ * @uses \OCA\OpenRegister\Db\Register
+ * @uses \OCA\OpenRegister\Db\Schema
  */
 final class SlugLogTemporalAndSeriesDraftTest extends TestCase {
 

@@ -58,6 +58,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Translation\IdentityTranslationProvider
  * @uses \OCA\OpenRegister\Service\Translation\LanguagePair
  * @uses \OCA\OpenRegister\Service\Translation\TranslationOutcome
+ * @uses \OCA\OpenRegister\Db\Translation
  */
 class BulkTranslationServiceGlossaryTest extends TestCase {
 

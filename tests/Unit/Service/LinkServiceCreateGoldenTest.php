@@ -91,6 +91,7 @@ if (class_exists('OCA\\Maps\\Service\\FavoritesService') === false) {
  * @uses \OCA\OpenRegister\Service\ShareRequest
  * @uses \OCA\OpenRegister\Service\Sharing\ObjectShareLookup
  * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
+ * @uses \OCA\OpenRegister\Db\RfcMessageIdColumn
  */
 class LinkServiceCreateGoldenTest extends TestCase {
 

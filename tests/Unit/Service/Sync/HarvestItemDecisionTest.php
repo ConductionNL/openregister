@@ -75,6 +75,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Dmn\UnaryTestValue
  *
  * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+ * @uses \OCA\OpenRegister\Service\Sync\HarvestSourceRules
  */
 class HarvestItemDecisionTest extends TestCase {
 

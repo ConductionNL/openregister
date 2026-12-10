@@ -40,6 +40,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorChunkPosition
  * @uses \OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorPayload
  * @uses \OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorSubject
+ * @uses \OCA\OpenRegister\Search\Service\Vectorization\EmbeddingCodec
  */
 final class VectorStorageHandlerStoreGoldenTest extends TestCase {
 
@@ -77,7 +78,7 @@ final class VectorStorageHandlerStoreGoldenTest extends TestCase {
 				['param', 4, IQueryBuilder::PARAM_INT],
 				['param', 9, IQueryBuilder::PARAM_INT],
 				['param', 'héllo wörld', IQueryBuilder::PARAM_STR],
-				['param', serialize([0.5, -1.0, 2.25]), IQueryBuilder::PARAM_LOB],
+				['param', '[0.5,-1.0,2.25]', IQueryBuilder::PARAM_LOB],
 				['param', 'nomic', IQueryBuilder::PARAM_STR],
 				['param', 3, IQueryBuilder::PARAM_INT],
 				['param', '{"page":2,"title":"A"}', IQueryBuilder::PARAM_STR],

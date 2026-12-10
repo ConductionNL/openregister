@@ -28,7 +28,6 @@ use OCA\OpenRegister\Kernel\Contracts\AgentMapperInterface;
 use OCA\OpenRegister\Event\AgentCreatedEvent;
 use OCA\OpenRegister\Event\AgentDeletedEvent;
 use OCA\OpenRegister\Event\AgentUpdatedEvent;
-use OCA\OpenRegister\Service\OrganisationServiceInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\Entity;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
@@ -39,7 +38,6 @@ use OCP\IGroupManager;
 use OCP\IUserSession;
 use Symfony\Component\Uid\Uuid;
 use OCA\OpenRegister\Db\MultiTenancyTrait;
-use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Db\OrganisationMapperInterface;
 use OCA\OpenRegister\Db\QueryPage;
 use OCA\OpenRegister\Kernel\Contracts\Value\AgentAudience;
@@ -65,12 +63,6 @@ use OCA\OpenRegister\Kernel\Contracts\Value\AgentAudience;
  */
 class AgentMapper extends QBMapper implements AgentMapperInterface {
 	use MultiTenancyTrait;
-
-	/**
-	 * Organisation service for multi-tenancy
-	 *
-	 * @var OrganisationServiceInterface
-	 */
 
 	/**
 	 * Event dispatcher for dispatching agent events

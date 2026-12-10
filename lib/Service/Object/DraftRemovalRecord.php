@@ -111,6 +111,17 @@ class DraftRemovalRecord {
 	}//end asJob()
 
 	/**
+	 * The job removing drafts in this process right now, or null when none is.
+	 *
+	 * @return string|null The job's name.
+	 *
+	 * @spec openspec/specs/form-destination/spec.md#requirement-removing-a-draft-must-leave-one-audit-trail-entry-without-its-content
+	 */
+	public static function actingJob(): ?string {
+		return self::$actingJob;
+	}//end actingJob()
+
+	/**
 	 * Write the entry for a draft that was just removed.
 	 *
 	 * Called after the row is gone, with the entity that was read before the

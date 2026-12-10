@@ -54,6 +54,10 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Deletion\DeletionRetention
  * @uses \OCA\OpenRegister\Service\Deletion\DeletionWindow
  * @uses \OCA\OpenRegister\Service\Deletion\DeletionWindowQuery
+ * @uses \OCA\OpenRegister\Db\AuditTrail
+ * @uses \OCA\OpenRegister\Db\AuditTrail\ActionLookupOptions
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Db\Schema
  */
 final class CascadeRestoreServiceTest extends TestCase {
 	private const ROOT = 'root-0000-0000-0000-000000000001';

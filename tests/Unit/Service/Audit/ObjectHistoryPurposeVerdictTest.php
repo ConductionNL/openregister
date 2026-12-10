@@ -49,6 +49,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\Audit\PurposeRefusedException
  * @uses \OCA\OpenRegister\Service\Audit\ObjectHistoryServices
  * @uses \OCA\OpenRegister\Service\Audit\ReadableObject
+ * @uses \OCA\OpenRegister\Db\Register\RegisterSchemaIds
  */
 final class ObjectHistoryPurposeVerdictTest extends TestCase {
 

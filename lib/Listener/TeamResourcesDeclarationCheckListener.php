@@ -78,7 +78,7 @@ final class TeamResourcesDeclarationCheckListener implements IEventListener {
 		$annotation->faults()->refuseWith(
 			messages: TeamResourceDeclaration::faults(
 				block: $annotation->value(),
-				properties: ($schema->getProperties() ?? [])
+				properties: $schema->getProperties()
 			)
 		);
 	}//end checkTeamResources()

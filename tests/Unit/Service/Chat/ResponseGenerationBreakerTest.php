@@ -35,7 +35,7 @@ use OCA\OpenRegister\Service\Resilience\BreakerThresholds;
 use OCA\OpenRegister\Service\Resilience\CircuitBreaker;
 use OCA\OpenRegister\Service\Resilience\DependencyBreaker;
 use OCA\OpenRegister\Service\Resilience\DependencyUnavailableException;
-use OCA\OpenRegister\Service\SettingsService;
+use OCA\OpenRegister\Kernel\Contracts\AppSettingsInterface;
 use OCA\OpenRegister\Tests\Unit\Service\Resilience\FakeMemcache;
 use OCP\AppFramework\Utility\ITimeFactory;
 use PHPUnit\Framework\TestCase;
@@ -53,6 +53,7 @@ require_once __DIR__ . '/../Resilience/FakeMemcache.php';
  * @uses   \OCA\OpenRegister\Service\Resilience\CircuitBreaker
  * @uses   \OCA\OpenRegister\Service\Resilience\DependencyBreaker
  * @uses   \OCA\OpenRegister\Service\Resilience\DependencyUnavailableException
+ * @uses \OCA\OpenRegister\Service\Resilience\BreakerKeys
  */
 class ResponseGenerationBreakerTest extends TestCase {
 
@@ -117,7 +118,7 @@ class ResponseGenerationBreakerTest extends TestCase {
 	 * @return ResponseGenerationHandler
 	 */
 	private function handler(string $model = 'llama-test'): ResponseGenerationHandler {
-		$settings = $this->createMock(SettingsService::class);
+		$settings = $this->createMock(AppSettingsInterface::class);
 		$settings->method('getLLMSettingsOnly')->willReturn(['chatProvider' => 'ollama', 'ollamaConfig' => ['url' => self::$base . '/', 'chatModel' => $model]]);
 
 		$tools = $this->createMock(ToolManagementHandler::class);

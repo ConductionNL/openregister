@@ -35,6 +35,8 @@ use OCA\OpenRegister\Formats\UuidFormat;
 use OCA\OpenRegister\Kernel\Contracts\AdministratorCheck;
 use OCA\OpenRegister\Kernel\Contracts\ObjectMigration;
 use OCA\OpenRegister\Service\Object\PermissionCheckOptions;
+use OCA\OpenRegister\Service\Object\ClientWrite;
+use OCA\OpenRegister\Service\Object\SystemOwnedProperties;
 use OCA\OpenRegister\Service\Rbac\MaskedWrite;
 use OCA\OpenRegister\Service\Rbac\ExplicitReveal;
 use OCA\OpenRegister\Service\Rbac\ExplicitRevealRules;
@@ -1442,7 +1444,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     {
         $data = $object;
         if ($existing !== null) {
-            $data = array_merge(($existing->getObject() ?? []), $object);
+            $data = array_merge($existing->getObject(), $object);
         }
 
         $errors = [];
@@ -2186,21 +2188,26 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * @return mixed The filter value, or null when it names nothing.
      *
      * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
+     * @see  https://github.com/ConductionNL/openregister/issues/2426
      */
     private function scalarFilter(array $config, string $key): mixed
     {
-        $value = ($config['filters'][$key] ?? null);
-        if (is_array($value) === true || empty($value) === true) {
-            // Consuming apps scope a findAll() under `@self` (pipelinq's POS
-            // line lookups); without this read it ran unscoped and matched nothing.
-            $value = ($config['filters']['@self'][$key] ?? null);
+        // Where a caller may name the register or schema, most specific first:
+        // `filters`, then `filters.@self` (pipelinq's POS line lookups), then the
+        // top-level key findAll()'s docblock documents. Without the last read a
+        // documented `findAll(['schema' => 7])` ran unscoped and matched nothing.
+        $candidates = [
+            ($config['filters'][$key] ?? null),
+            ($config['filters']['@self'][$key] ?? null),
+            ($config[$key] ?? null),
+        ];
+        foreach ($candidates as $value) {
+            if (is_array($value) === false && empty($value) === false) {
+                return $value;
+            }
         }
 
-        if (is_array($value) === true || empty($value) === true) {
-            return null;
-        }
-
-        return $value;
+        return null;
     }//end scalarFilter()
 
     /**
@@ -2825,6 +2832,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             );
         }
 
+        $this->enforceSystemOwned(object: $object, write: $write);
         $object = $this->applySaveDefaults(object: $object, isCreate: $write['isCreate']);
 
         \OCA\OpenRegister\Service\WritePhaseProbe::mark('prepare+cascade');
@@ -2835,6 +2843,56 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         $this->assertSaveIsValid(object: $object, write: $write);
         return $object;
     }//end prepareObjectForSave()
+
+    /**
+     * Refuse an API client's write that sets or changes a system-owned property, administrators included.
+     *
+     * Only the save the object API marked as the client's own is checked, and
+     * before defaults are filled, so the payload is what the client sent. A
+     * flow, transition, job or cascade writes these properties freely.
+     *
+     * @param array $object The object data as sent.
+     * @param array $write  The `uuid` and `isCreate` of this write.
+     *
+     * @phpstan-param array<array-key, mixed>              $object
+     * @phpstan-param array{uuid: ?string, isCreate: bool} $write
+     * @psalm-param   array<array-key, mixed>              $object
+     * @psalm-param   array{uuid: ?string, isCreate: bool} $write
+     *
+     * @return void
+     *
+     * @throws WriteRuleRefusedException When the client sets or changes a system-owned property.
+     *
+     * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-system-owned-property-is-written-only-by-the-backend
+     *
+     * @SuppressWarnings(PHPMD.StaticAccess) ClientWrite is the request-wide frame the object API opens, like WriteCause.
+     */
+    private function enforceSystemOwned(array $object, array $write): void
+    {
+        if (ClientWrite::claim() === false) {
+            return;
+        }
+
+        $owned = new SystemOwnedProperties();
+        if ($owned->of(schema: $this->currentSchema) === []) {
+            return;
+        }
+
+        $stored = null;
+        if ($write['isCreate'] === false) {
+            $stored = ($this->writeRuleBaseline(object: $object, uuid: $write['uuid']) ?? []);
+        }
+
+        $violations = $owned->violations(schema: $this->currentSchema, payload: array_diff_key($object, ['@self' => true]), stored: $stored);
+        if ($violations === []) {
+            return;
+        }
+
+        throw new WriteRuleRefusedException(
+            message: implode(' ', array_column($violations, 'message')),
+            violations: $violations
+        );
+    }//end enforceSystemOwned()
 
     /**
      * Fills the defaults of the current schema and normalises date values.
@@ -3074,7 +3132,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         }
 
         // Check if an ID is provided in the object data.
-        if ($uuid === null && is_array($object) === true) {
+        if ($uuid === null) {
             $providedId = $object['@self']['id'] ?? $object['id'] ?? null;
             if ($providedId !== null) {
                 $providedIdTrimmed = trim($providedId);
@@ -3672,7 +3730,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         $write = new MaskedWrite(
             schema: $this->currentSchema,
             incoming: $object,
-            stored: ($existing->getObject() ?? [])
+            stored: $existing->getObject()
         );
 
         return ExplicitRevealRules::restoreMasked(write: $write);
@@ -4139,7 +4197,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
 
         return (new ObjectDateValues(dates: $this->dateTimeNormalizer))->normalize(
             object: $object,
-            properties: ($this->currentSchema->getProperties() ?? [])
+            properties: $this->currentSchema->getProperties()
         );
     }//end normalizeDateValues()
 
@@ -5467,7 +5525,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         // measured on 2026-08-16 are owned by the SAME application, so an
         // organisation filter still selects the wrong one. Only the register
         // disambiguates them.
-        $schemaIds = ($register->getSchemas() ?? []);
+        $schemaIds = $register->getSchemas();
         $schema    = $this->schemaMapper->findBySlugInIds(slug: $slug, schemaIds: $schemaIds);
         if ($schema !== null) {
             return $schema;
@@ -6196,7 +6254,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     {
         $schemas = [];
 
-        foreach (($register->getSchemas() ?? []) as $schemaId) {
+        foreach ($register->getSchemas() as $schemaId) {
             try {
                 $schema    = $this->schemaMapper->find(id: (int) $schemaId, _multitenancy: false);
                 $schemas[] = $schema->jsonSerialize();
@@ -8093,7 +8151,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         // lookup below and the save that follows both see the same one.
         $this->setContextFromParameters(register: $patch->target->register, schema: $patch->target->schema);
 
-        $existing = $this->findPatchTarget(objectId: $patch->objectId, target: $patch->target);
+        $existing = $this->findPatchTarget(objectId: $patch->objectId, target: $patch->target, access: $access);
 
         // Address the save at the object we actually resolved, not at whatever
         // form of the identifier the caller happened to hold.
@@ -8116,14 +8174,19 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * relies on. The identifier is passed through unchanged: casting a uuid to int
      * resolves to an unrelated row.
      *
+     * The lookup runs under the caller's own RBAC and multitenancy flags, the same ones
+     * the save gets: a system caller (`_rbac: false`) must find a row its acting user
+     * may not read, or the patch 404s before the save is ever asked.
+     *
      * @param string                    $objectId The identifier the caller holds.
      * @param PublishedObjectFindTarget $target   The register and schema the call names.
+     * @param AccessFlags               $access   The caller's RBAC and multitenancy flags.
      *
      * @return ObjectEntity The stored object.
      *
      * @spec exclude Private step of patchObject(); the rights are checked by the saveObject() it ends in.
      */
-    private function findPatchTarget(string $objectId, PublishedObjectFindTarget $target): ObjectEntity
+    private function findPatchTarget(string $objectId, PublishedObjectFindTarget $target, AccessFlags $access): ObjectEntity
     {
         $scopedRegister = null;
         $scopedSchema   = null;
@@ -8135,7 +8198,9 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         return $this->objectMapper->find(
             identifier: $objectId,
             register: $scopedRegister,
-            schema: $scopedSchema
+            schema: $scopedSchema,
+            _rbac: $access->rbac,
+            _multitenancy: $access->multitenancy
         );
     }//end findPatchTarget()
 
@@ -8344,30 +8409,71 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * Allows external apps to interact with OpenRegister objects through a
      * familiar mapper contract without depending on ObjectService internals.
      *
-     * When $register is a non-numeric string (e.g. the type hint 'objectEntity'
-     * passed by OpenConnector), it is treated as an unscoped request and both
-     * register and schema are set to null so the adapter searches globally.
+     * A register or schema may be named by id, uuid or slug: a non-numeric
+     * string is resolved through its mapper and the adapter is scoped to the
+     * id it names. A register string that resolves to nothing (e.g. the type
+     * hint 'objectEntity' passed by OpenConnector) still gives the unscoped
+     * adapter, so find() searches globally, but it is logged: a mistyped slug
+     * no longer widens every later query in silence.
      *
-     * @param int|string|null $register Register ID, or a type-hint string that is ignored.
-     * @param int|string|null $schema   Schema ID.
+     * @param int|string|null $register Register id, uuid or slug, or a type-hint string.
+     * @param int|string|null $schema   Schema id, uuid or slug.
      *
      * @return ObjectServiceMapperAdapter
      *
      * @spec exclude Factory accessor returning a register/schema-scoped mapper adapter for external callers; no business rule.
+     * @see  https://github.com/ConductionNL/openregister/issues/2434
      */
     public function getMapper(int|string|null $register=null, int|string|null $schema=null): ObjectServiceMapperAdapter
     {
-        // A non-numeric string (e.g. 'objectEntity') is a type-hint from the caller, not a register ID.
-        // Return an unconstrained adapter so find() searches across all registers/schemas.
-        if (is_string($register) === true && is_numeric($register) === false) {
-            $register = null;
-            $schema   = null;
+        $registerId = $this->mapperScopeId(kind: 'register', ref: $register);
+        if ($register !== null && $registerId === null) {
+            // Not a register this instance knows: a type hint such as 'objectEntity'.
+            // Keep today's unconstrained adapter, so find() searches everywhere.
+            return new ObjectServiceMapperAdapter(objectService: $this, register: null, schema: null);
         }
 
         return new ObjectServiceMapperAdapter(
             objectService: $this,
-            register: $register,
-            schema: $schema
+            register: $registerId,
+            // An unresolved schema ref stays as given: the read path resolves it
+            // again and answers 'not found' instead of widening to the register.
+            schema: ($this->mapperScopeId(kind: 'schema', ref: $schema) ?? $schema)
         );
     }//end getMapper()
+
+    /**
+     * The id a getMapper() register or schema argument names.
+     *
+     * Numbers and numeric strings are ids as they are; any other string is
+     * resolved as an id, uuid or slug. A string that resolves to nothing is
+     * logged and gives null.
+     *
+     * @param string          $kind 'register' or 'schema'.
+     * @param int|string|null $ref  The caller's argument.
+     *
+     * @return int|string|null The id, or null when the argument names nothing.
+     *
+     * @spec exclude Private step of getMapper(); see openregister#2434.
+     */
+    private function mapperScopeId(string $kind, int|string|null $ref): int|string|null
+    {
+        if ($ref === null || is_int($ref) === true || is_numeric($ref) === true) {
+            return $ref;
+        }
+
+        try {
+            $entity = match ($kind) {
+                'register' => $this->registerMapper->find(id: $ref, _rbac: false, _multitenancy: false),
+                default => $this->schemaMapper->find(id: $ref, _rbac: false, _multitenancy: false),
+            };
+            return $entity->getId();
+        } catch (OcpDoesNotExistException | \OCP\AppFramework\Db\MultipleObjectsReturnedException $e) {
+            $this->logger->warning(
+                message: '[ObjectService] getMapper(): {kind} "{ref}" names no single {kind}; the adapter is not scoped by it',
+                context: ['kind' => $kind, 'ref' => $ref, 'reason' => $e->getMessage()]
+            );
+            return null;
+        }
+    }//end mapperScopeId()
 }//end class

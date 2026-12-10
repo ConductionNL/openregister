@@ -145,4 +145,41 @@ final class MoveObjectFilesReportGoldenTest extends TestCase {
 			$this->assertSame($expected, $output->fetch());
 		}
 	}//end testCommandReportsTheTally()
+
+	/**
+	 * A move that gave files new ids says how many, after the counts.
+	 *
+	 * @return void
+	 */
+	public function testCommandReportsChangedIds(): void {
+		$output = new BufferedOutput();
+		$command = new MoveObjectFilesCommand($this->migration(tally: self::tally(refused: false) + ['idsChanged' => 2]));
+
+		$this->assertSame(0, $command->run(new ArrayInput([]), $output));
+		$this->assertSame(
+			'2 folders moved, 5 files moved, 1 published links re-owned, 3 left where they are, 2 moved under a new file id (see the log)' . "\n",
+			$output->fetch()
+		);
+	}//end testCommandReportsChangedIds()
+
+	/**
+	 * The dry run prints the plan, moves nothing and exits 0.
+	 *
+	 * @return void
+	 */
+	public function testCommandDryRunPrintsThePlanAndDoesNotMove(): void {
+		$migration = $this->createMock(ObjectFileMigration::class);
+		$migration->expects($this->never())->method('run');
+		$migration->method('plan')->willReturn(
+			['homes' => 3, 'folders' => 7, 'files' => 12, 'storages' => ['local' => 1, 'object store' => 2], 'encrypted' => true, 'unreadable' => 1]
+		);
+		$output = new BufferedOutput();
+
+		$this->assertSame(0, (new MoveObjectFilesCommand($migration))->run(new ArrayInput(['--dry-run' => true]), $output));
+		$this->assertSame(
+			'Dry run, nothing moved: 3 homes to move (1 on local storage, 2 on object store storage), 7 folders and 12 files under them, '
+			. '1 homes that cannot be read; server-side encryption on (files are re-encrypted for the openregister account)' . "\n",
+			$output->fetch()
+		);
+	}//end testCommandDryRunPrintsThePlanAndDoesNotMove()
 }//end class

@@ -53,6 +53,8 @@ use RuntimeException;
 #[UsesClass(SchemaCatalog::class)]
 #[UsesClass(Schema::class)]
 #[UsesClass(Register::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Register\RegisterSchemaIds::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\JsonLd\AbsoluteIri::class)]
 class SemanticProviderCatalogueTest extends TestCase {
 
 	private const ORG = 'https://schema.org/Organization';

@@ -18,6 +18,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db\AuditRecording;
 
 use OCA\OpenRegister\Db\AuditRecording\AuditTrailRecorder;
 use OCA\OpenRegister\Db\AuditTrail;
+use OCA\OpenRegister\Db\AuditTrail\HardeningChange;
 use OCA\OpenRegister\Db\AuditTrail\SlugBackfill;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -77,6 +78,39 @@ class AuditTrailRecorderTest extends TestCase {
 
 		(new AuditTrailRecorder($mapper))->recordSlugBackfill($backfill);
 	}//end testRecordSlugBackfillPassesTheSameRun()
+
+	public function testRecordHardeningChangePassesTheSameChangeAndVerdict(): void {
+		$change = new HardeningChange(control: 'statement.published', before: '1', after: '2', refusal: '');
+		$mapper = $this->createMock(AuditTrailMapperInterface::class);
+		$mapper->expects($this->once())
+			->method('recordHardeningChange')
+			->with($this->identicalTo($change), false)
+			->willReturn(new AuditTrail());
+
+		(new AuditTrailRecorder($mapper))->recordHardeningChange($change, false);
+	}//end testRecordHardeningChangePassesTheSameChangeAndVerdict()
+
+	public function testHistoryOfServesEveryEntryOfTheObjectSerialised(): void {
+		$first = new AuditTrail();
+		$first->setUuid('first');
+		$second = new AuditTrail();
+		$second->setUuid('second');
+		$mapper = $this->createMock(AuditTrailMapperInterface::class);
+		$mapper->expects($this->once())
+			->method('findByObjectUntil')
+			->with('case-1')
+			->willReturn([$first, $second]);
+
+		$this->assertSame([$first->jsonSerialize(), $second->jsonSerialize()], (new AuditTrailRecorder($mapper))->historyOf('case-1'));
+	}//end testHistoryOfServesEveryEntryOfTheObjectSerialised()
+
+	public function testHistoryOfPassesAReadFailureOn(): void {
+		$mapper = $this->createMock(AuditTrailMapperInterface::class);
+		$mapper->method('findByObjectUntil')->willThrowException(new RuntimeException('trail down'));
+
+		$this->expectException(RuntimeException::class);
+		(new AuditTrailRecorder($mapper))->historyOf('case-1');
+	}//end testHistoryOfPassesAReadFailureOn()
 
 	public function testTrailOfServesEachRowAsItsSerialisedFieldsInOrder(): void {
 		$query = new ListQuery(limit: 2, offset: 4, filters: ['action' => 'update']);

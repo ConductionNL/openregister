@@ -73,6 +73,7 @@ use OCA\OpenRegister\Service\Object\PermissionAsk;
  * @uses \OCA\OpenRegister\Contract\ObjectValidationVerdict
  * @uses \OCA\OpenRegister\Controller\Support\FormerSlugSignal
  * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
+ * @uses \OCA\OpenRegister\Exception\RegisterNotFoundException
  */
 class ObjectsControllerValidateSampleTest extends TestCase {
 

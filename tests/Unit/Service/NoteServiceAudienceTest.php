@@ -220,4 +220,45 @@ class NoteServiceAudienceTest extends TestCase {
 			author: new NoteAuthor(type: 'users', id: 'vtrouw')
 		);
 	}
+
+	public function testAReplyWhoseParentVanishesBeforeItsGroupsAreReadHasNoGroups(): void {
+		$parent = $this->comment('5', ['visibility' => 'internal', 'audienceGroups' => ['vertrouwenspersonen']]);
+		$parent->method('getObjectType')->willReturn('openregister');
+		$parent->method('getObjectId')->willReturn('case-1');
+		$calls = 0;
+		$this->comments->method('get')->with('5')->willReturnCallback(
+			function () use ($parent, &$calls): IComment {
+				$calls++;
+				if ($calls > 1) {
+					throw new \OCP\Comments\NotFoundException('deleted meanwhile');
+				}
+
+				return $parent;
+			}
+		);
+		$stored = [];
+		$reply = $this->createMock(IComment::class);
+		$reply->method('getId')->willReturn('6');
+		$reply->method('getCreationDateTime')->willReturn(new \DateTime());
+		$reply->method('setMetaData')->willReturnCallback(function (array $meta) use (&$stored, $reply) {
+			$stored = $meta;
+
+			return $reply;
+		});
+		$reply->method('getMetaData')->willReturnCallback(function () use (&$stored) {
+			return $stored;
+		});
+		$this->comments->method('create')->willReturn($reply);
+		$this->comments->expects($this->once())->method('save')->with($reply);
+
+		$note = $this->service(audience: $this->audienceFor(['vertrouwenspersonen']))->postNote(
+			draft: new NoteDraft(objectUuid: 'case-1', message: 'Antwoord', visibility: 'public', parentId: 5),
+			author: new NoteAuthor(type: 'users', id: 'vtrouw')
+		);
+
+		$this->assertSame(2, $calls);
+		$this->assertArrayNotHasKey('audienceGroups', $stored);
+		$this->assertSame('internal', $stored['visibility']);
+		$this->assertSame([], $note['audienceGroups']);
+	}
 }
