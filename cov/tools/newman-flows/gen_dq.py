@@ -2896,6 +2896,8 @@ def nd_term(letter, **fields):
 def ndmsg(text):
     return t('the answer says: ' + text, "pm.expect(pm.response.json().message).to.include(" + json.dumps(text) + ");")
 NOT_AUTH_AA = t('the refusal names the amount', "pm.expect(pm.response.json().message).to.include('Not authorized');")
+# Since the accruing-amount read fix an outsider is told the amount is not there (404), like a made-up id.
+NOT_FOUND_AA = status(404) + t('it says not found and shows no amount', "pm.expect(pm.response.json().message).to.eql('Not found');", "pm.expect(pm.response.json()).to.not.have.property('plafondCalculated');")
 def aa_row(title, *lines):
     return t(title, "const b = pm.response.json();", "pm.expect(b.id).to.eql(pm.collectionVariables.get('flow_nd_aa_x'));", *lines)
 notices = [
@@ -2974,10 +2976,10 @@ notices = [
                              "pm.expect(b.plafondCalculated).to.eql(144200);", "pm.expect(b.definitiveAmount).to.eql(null);")),
     req('a made-up accruing amount is not found', 'GET', AA + '/' + MISSING,
         status(404) + t('it says so', "pm.expect(pm.response.json().message).to.eql('Not found');")),
-    req('a non-admin outsider cannot read the accruing amount', 'GET', AA + '/{{flow_nd_aa_x}}', status(403) + NOT_AUTH_AA, who=USER),
+    req('a non-admin outsider cannot read the accruing amount', 'GET', AA + '/{{flow_nd_aa_x}}', NOT_FOUND_AA, who=USER),
     req('an anonymous caller cannot read the accruing amount', 'GET', AA + '/{{flow_nd_aa_x}}',
         status(401) + t('no amount data', "pm.expect(pm.response.json()).to.not.have.property('plafondCalculated');"), who=None),
-    req('a non-admin outsider cannot lodge an objection', 'POST', AA + '/{{flow_nd_aa_x}}/objection', status(403) + NOT_AUTH_AA, who=USER, body={}),
+    req('a non-admin outsider cannot lodge an objection', 'POST', AA + '/{{flow_nd_aa_x}}/objection', NOT_FOUND_AA, who=USER, body={}),
     req('lodge an objection against the amount', 'POST', AA + '/{{flow_nd_aa_x}}/objection',
         status(200) + aa_row('the amount is frozen by the objection', "pm.expect(b.status).to.eql('objection-bevroren');"),
         body={'rationale': 'Bezwaar tegen de hoogte'}),
@@ -2985,7 +2987,7 @@ notices = [
         status(400) + ndmsg('newBedragCents required'), body={}),
     req('a reconsideration with a negative amount is refused', 'POST', AA + '/{{flow_nd_aa_x}}/objection/reconsider',
         status(400) + ndmsg('newBedragCents required'), body={'newBedragCents': -5}),
-    req('a non-admin outsider cannot reconsider', 'POST', AA + '/{{flow_nd_aa_x}}/objection/reconsider', status(403) + NOT_AUTH_AA,
+    req('a non-admin outsider cannot reconsider', 'POST', AA + '/{{flow_nd_aa_x}}/objection/reconsider', NOT_FOUND_AA,
         who=USER, body={'newBedragCents': 1}),
     req('reconsider the objection to EUR 300', 'POST', AA + '/{{flow_nd_aa_x}}/objection/reconsider',
         status(200) + aa_row('the amount is definitive at 30000 cents', "pm.expect(b.status).to.eql('completed');",
@@ -3012,7 +3014,7 @@ notices = [
         status(201) + t('it starts an amount', save('flow_nd_y', 'pm.response.json().id'),
                         save('flow_nd_aa_y', 'pm.response.json().penaltyPaymentCalculation.id')),
         body={'caseId': '{{flow_nd_case_y}}', 'receiptDate': '2021-06-01', 'notificationChannel': 'email'}),
-    req('a non-admin outsider cannot settle the amount', 'POST', AA + '/{{flow_nd_aa_y}}/settle', status(403) + NOT_AUTH_AA, who=USER),
+    req('a non-admin outsider cannot settle the amount', 'POST', AA + '/{{flow_nd_aa_y}}/settle', NOT_FOUND_AA, who=USER),
     req('an anonymous caller cannot settle the amount', 'POST', AA + '/{{flow_nd_aa_y}}/settle',
         status(401) + t('nothing is settled', "pm.expect(pm.response.json()).to.not.have.property('stoppedOn');"), who=None),
     req('the decision settles the amount', 'POST', AA + '/{{flow_nd_aa_y}}/settle',
