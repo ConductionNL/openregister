@@ -19,6 +19,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
+use OCA\OpenRegister\Files\Service\FileSettingRules;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\EntityRelationsControllerFactory;
 use OCA\OpenRegister\Controller\EntityRelationsController;
 use OCA\OpenRegister\Db\EmailLinkMapper;
@@ -136,7 +137,7 @@ class EntityRelationsControllerTest extends TestCase {
 			),
 			policies: new ReviewPolicyResolver(
 				schemaMapper: $this->schemaMapper,
-				fileSettings: new FileSettingsHandler(appConfig: $this->createMock(IAppConfig::class)),
+				fileSettings: new FileSettingsHandler(appConfig: $this->createMock(IAppConfig::class), rules: new FileSettingRules()),
 				fileOwners: new ReviewPolicyFileOwners($this->rootFolder, $this->createMock(ManagedFileOwnerLookup::class)),
 				logger: $this->logger
 			)

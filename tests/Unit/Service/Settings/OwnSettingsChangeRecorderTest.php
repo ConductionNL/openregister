@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Settings;
 
+use OCA\OpenRegister\Files\Service\FileSettingRules;
 use OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface;
 use OCA\OpenRegister\Service\Audit\SecuritySettingAnnouncer;
 use OCA\OpenRegister\Service\Audit\SecuritySettingRegistry;
@@ -323,7 +324,7 @@ class OwnSettingsChangeRecorderTest extends TestCase {
 	public function testFileDoorRecordsTheChangedKey(): void {
 		$this->store['fileManagement'] = json_encode(['chunkSize' => 100]);
 
-		$handler = new FileSettingsHandler($this->appConfig, $this->recorder());
+		$handler = new FileSettingsHandler($this->appConfig, $this->recorder(), rules: new FileSettingRules());
 		$handler->updateFileSettingsOnly(['chunkSize' => 200]);
 
 		$this->assertSame([100, 200], $this->lastChange('fileManagement.chunkSize'));

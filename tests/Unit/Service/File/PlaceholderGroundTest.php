@@ -23,6 +23,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\File;
 
+use OCA\OpenRegister\Files\Service\FileSettingRules;
 use OCA\OpenRegister\Db\EntityRelation;
 use OCA\OpenRegister\Db\EntityRelationMapper;
 use OCA\OpenRegister\Files\Service\File\DocumentProcessingHandler;
@@ -172,7 +173,7 @@ class PlaceholderGroundTest extends TestCase {
 			redaction: new DocumentRedactionServices(
 				entityRelationMapper: $mapper,
 				sanitizer: $sanitizer,
-				fileSettings: new FileSettingsHandler($appConfig)
+				fileSettings: new FileSettingsHandler($appConfig, rules: new FileSettingRules())
 			),
 			logger: $this->createMock(LoggerInterface::class)
 		);

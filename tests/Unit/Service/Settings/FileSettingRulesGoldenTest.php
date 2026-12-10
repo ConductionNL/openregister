@@ -23,6 +23,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Settings;
 
+use OCA\OpenRegister\Files\Service\FileSettingRules;
 use OCA\OpenRegister\Service\Settings\EntityPatternSetSetting;
 use OCA\OpenRegister\Service\Settings\FileSettingsHandler;
 use OCP\IAppConfig;
@@ -38,6 +39,7 @@ use Throwable;
  * @uses   \OCA\OpenRegister\Service\Decision\ReviewAnnotationValidator
  * @uses   \OCA\OpenRegister\Service\Anonymisation\OfficialsSource
  * @uses   \OCA\OpenRegister\Service\Anonymisation\PersonRegisterSource
+ * @uses   \OCA\OpenRegister\Files\Service\FileSettingRules
  * @uses   \OCA\OpenRegister\Service\File\ArchiveBounds
  * @uses   \OCA\OpenRegister\Files\Service\File\MaskForm
  * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\PatternSet\JurisdictionPatternSets
@@ -127,7 +129,9 @@ class FileSettingRulesGoldenTest extends TestCase {
 			fn (string $key, string $default = '') => ($key === 'default_phone_region' ? $region : $default)
 		);
 
-		return new FileSettingsHandler($appConfig, null, new EntityPatternSetSetting(config: $config));
+		$rules = new FileSettingRules();
+
+		return new FileSettingsHandler($appConfig, null, new EntityPatternSetSetting(config: $config, rules: $rules), $rules);
 	}
 
 	/**

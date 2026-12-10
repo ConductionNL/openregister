@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Settings;
 
+use OCA\OpenRegister\Files\Service\FileSettingRules;
 use OCA\OpenRegister\Files\Service\TextExtraction\ExtractionCeiling;
 use OCA\OpenRegister\Repair\MigrateTextExtractionCeiling;
 use OCA\OpenRegister\Kernel\Contracts\CapacityPolicy;
@@ -81,7 +82,7 @@ class FileSettingsCeilingTest extends TestCase {
 	public function testTheCeilingIsReturnedAndMigrated(): void {
 		$this->store['fileManagement'] = json_encode(['maxFileSizeMB' => 100, 'maxFileSize' => 100, 'chunkSize' => 700]);
 		$appConfig = $this->appConfig();
-		$handler = new FileSettingsHandler(appConfig: $appConfig);
+		$handler = new FileSettingsHandler(appConfig: $appConfig, rules: new FileSettingRules());
 
 		$read = $handler->getFileSettingsOnly();
 		$this->assertSame(['maxBytes' => 104857600], $read['textExtraction']);
@@ -155,7 +156,7 @@ class FileSettingsCeilingTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheDefaultCeilingIsStated(): void {
-		$read = (new FileSettingsHandler(appConfig: $this->appConfig()))->getFileSettingsOnly();
+		$read = (new FileSettingsHandler(appConfig: $this->appConfig(), rules: new FileSettingRules()))->getFileSettingsOnly();
 
 		$this->assertSame(['maxBytes' => ExtractionCeiling::DEFAULT_BYTES], $read['textExtraction']);
 		$this->assertArrayNotHasKey('maxFileSizeMB', $read);
@@ -169,7 +170,7 @@ class FileSettingsCeilingTest extends TestCase {
 	 * @return void
 	 */
 	public function testASavedCeilingIsStoredInBytes(): void {
-		$handler = new FileSettingsHandler(appConfig: $this->appConfig());
+		$handler = new FileSettingsHandler(appConfig: $this->appConfig(), rules: new FileSettingRules());
 
 		$saved = $handler->updateFileSettingsOnly(['textExtraction' => ['maxBytes' => 5000]]);
 		$this->assertSame(['maxBytes' => 5000], $saved['textExtraction']);

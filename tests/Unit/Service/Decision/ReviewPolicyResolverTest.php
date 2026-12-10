@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Decision;
 
+use OCA\OpenRegister\Files\Service\FileSettingRules;
 use OCA\OpenRegister\Db\EntityRelation;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
@@ -101,7 +102,7 @@ class ReviewPolicyResolverTest extends TestCase {
 
 		return new ReviewPolicyResolver(
 			schemaMapper: $schemas,
-			fileSettings: new FileSettingsHandler(appConfig: $appConfig),
+			fileSettings: new FileSettingsHandler(appConfig: $appConfig, rules: new FileSettingRules()),
 			fileOwners: new ReviewPolicyFileOwners($root, $owners),
 			logger: $this->createMock(LoggerInterface::class)
 		);

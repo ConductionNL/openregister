@@ -27,6 +27,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
+use OCA\OpenRegister\Files\Service\FileSettingRules;
 use DateTime;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Files\Db\PublicShareRequest;
@@ -108,7 +109,7 @@ class OriginalCustodyTest extends TestCase {
 			static fn (string $app, string $key): string => $key === 'fileManagement' ? (string) json_encode(['anonymisation' => $anonymisation]) : ''
 		);
 
-		return new FileSettingsHandler(appConfig: $config);
+		return new FileSettingsHandler(appConfig: $config, rules: new FileSettingRules());
 	}//end settings()
 
 	/**

@@ -15,6 +15,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\File;
 
+use OCA\OpenRegister\Files\Service\FileSettingRules;
 use OCA\OpenRegister\Service\File\MalwareScanRefusal;
 use DateTime;
 use DateTimeImmutable;
@@ -135,7 +136,7 @@ class ChunkedUploadServiceTest extends TestCase {
 		return new ChunkedUploadService(
 			sessions: $this->sessions,
 			appDataFactory: $factory,
-			settings: new FileSettingsHandler(appConfig: $appConfig),
+			settings: new FileSettingsHandler(appConfig: $appConfig, rules: new FileSettingRules()),
 			files: $this->files,
 			clock: $clock,
 			logger: new NullLogger(),

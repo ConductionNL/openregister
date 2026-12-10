@@ -21,6 +21,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Settings;
 
+use OCA\OpenRegister\Files\Service\FileSettingRules;
 use OCA\OpenRegister\Service\Settings\FileSettingsHandler;
 use OCA\OpenRegister\Service\Settings\LlmSettingsHandler;
 use OCA\OpenRegister\Service\Settings\OwnSettingsChangeRecorder;
@@ -159,7 +160,7 @@ class LlmAndFileSettingsGoldenTest extends TestCase {
 		if ($kind === 'llm') {
 			$handler = new LlmSettingsHandler($appConfig, $recorder);
 		} else {
-			$handler = new FileSettingsHandler($appConfig, $recorder);
+			$handler = new FileSettingsHandler($appConfig, $recorder, rules: new FileSettingRules());
 		}
 
 		try {
