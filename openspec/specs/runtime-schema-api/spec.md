@@ -106,18 +106,21 @@ deliberate `?force=true` request can orphan data.
 - **AND** the response body reports `deletedCount: N`, the deleted UUIDs, and
   `tableDropped: true`
 - **AND** no row, no magic table, and no schema record referencing the schema remains
+- @e2e exclude cascade delete has no screen of its own in OpenRegister (the Delete schema dialog refuses until the objects are gone and never offers deleteObjects); asserted by phpunit:SchemasDestroySafetyTest::testCascadeDeletesObjectsAndReportsWhatItRemoved and SchemaDeletionServiceTest::testCascadeDeletesObjectsDropsTableAndDeletesSchema
 
 #### Scenario: Cascade on a schema with zero objects
 - **WHEN** a client DELETEs `/api/schemas/{id}?deleteObjects=true` where 0 objects
   reference the schema
 - **THEN** the schema is removed and its empty magic table is dropped
 - **AND** the response reports `deletedCount: 0` and `tableDropped: true`
+- @e2e exclude cascade delete has no screen of its own in OpenRegister; asserted by phpunit:SchemaDeletionServiceTest::testCascadeOnSchemaWithZeroObjects
 
 #### Scenario: Cascade rolls back when object deletion fails
 - **WHEN** a cascade delete is in progress and any audit write or row deletion fails
 - **THEN** the whole transaction is rolled back
 - **AND** the schema and every one of its objects remain exactly as they were
 - **AND** the response is HTTP 500
+- @e2e exclude a forced audit or row failure inside the cascade transaction, no screen of its own in OpenRegister; asserted by phpunit:SchemaDeletionServiceTest::testPhaseOneFailureRollsEverythingBack
 
 #### Scenario: Cascade succeeds but the table drop fails
 - **GIVEN** the objects and the schema have been deleted and committed
@@ -125,10 +128,12 @@ deliberate `?force=true` request can orphan data.
 - **THEN** the response is still success, reporting `tableDropped: false`
 - **AND** the failure is logged at WARNING level
 - **AND** the leftover table is empty, and no rollback is attempted
+- @e2e exclude a forced DDL failure, no screen of its own in OpenRegister; asserted by phpunit:SchemaDeletionServiceTest::testPhaseTwoDropFailureStillReturnsSuccess and SchemasDestroySafetyTest::testCascadeReportsAFailedTableDrop
 
 #### Scenario: Both dispositions passed at once
 - **WHEN** a client DELETEs `/api/schemas/{id}?deleteObjects=true&force=true`
 - **THEN** the response is HTTP 400 and the schema remains persisted
+- @e2e exclude query flags on the API only, no screen of its own in OpenRegister; asserted by phpunit:SchemasDestroySafetyTest::testBothDispositionFlagsAreRefusedWith400
 
 #### Scenario: Delete a schema with objects and force=true
 - **WHEN** a client DELETEs `/api/schemas/{id}?force=true` where N > 0
@@ -139,6 +144,7 @@ deliberate `?force=true` request can orphan data.
 - **AND** the objects are orphaned and the magic table is left in place
   (unchanged legacy behaviour)
 - **AND** the action is logged at WARNING level with the actor and the orphan count
+- @e2e exclude ?force=true MUST NOT be exposed in any user interface (this requirement); asserted by phpunit:SchemasDestroySafetyTest::testDestroyWithForceTrueDeletesAndInvalidatesCache and the Newman openregister collection request 9
 
 #### Scenario: Delete an unused schema
 - **WHEN** a client DELETEs `/api/schemas/{id}` where 0 objects
@@ -150,11 +156,13 @@ deliberate `?force=true` request can orphan data.
 - **WHEN** `SchemaMapper::delete()` is invoked without the force parameter from any
   caller (including `SchemasToolProvider` and `SchemaTool`)
 - **THEN** a `ValidationException` is thrown and the schema is not deleted
+- @e2e exclude mapper-level guard for non-controller callers, no screen of its own in OpenRegister; asserted by phpunit:SchemaMapperDeleteGuardTest::testDeleteRefusesWhenMagicTableHoldsObjects
 
 #### Scenario: Cascade requires manage permission
 - **WHEN** a client DELETEs `/api/schemas/{id}?deleteObjects=true` and
   `checkSchemaManagePermission()` returns false
 - **THEN** the response is HTTP 403 and neither the schema nor any object is deleted
+- @e2e exclude cascade delete has no screen of its own in OpenRegister; asserted by phpunit:SchemasDestroySafetyTest::testCascadeWithoutManagePermissionIsRefusedWith403
 
 ### Requirement: Same CRUD guarantees apply to /api/registers
 
@@ -173,6 +181,7 @@ have objects, unless `?force=true` is passed.
   schema has objects
 - **THEN** the response is HTTP 409 with body
   `{ "error": "register-has-objects", "objectCount": N }`
+- @e2e exclude the Delete register dialog refuses earlier (while the register holds any schema), so the API 409 has no screen of its own in OpenRegister; asserted by phpunit:RegistersDestroySafetyTest::testDestroyWithoutForceReturns409WhenObjectsExist
 
 #### Scenario: PATCH register schemas[] field
 - **WHEN** a client PATCHes a register to add or remove a schema ID
@@ -196,18 +205,21 @@ SHALL document in its docblock that `@self.register` and
 - **THEN** the method resolves both slugs to numeric IDs and the
   resulting query is identical to
   `searchObjects(['@self.register' => 7, '@self.schema' => 42, 'status' => 'published'])`
+- @e2e exclude PHP service method, no screen of its own in OpenRegister; asserted by phpunit:ObjectServiceSearchBySlugTest::testSearchObjectsBySlugResolvesAndDelegates
 
 #### Scenario: Unknown register slug
 - **WHEN** a caller invokes `searchObjectsBySlug` with a register slug
   that no Register entity uses
 - **THEN** the method throws `DoesNotExistException` with a message
   identifying the unknown slug
+- @e2e exclude PHP service method, no screen of its own in OpenRegister; asserted by phpunit:ObjectServiceSearchBySlugTest::testSearchObjectsBySlugThrowsWhenRegisterSlugUnknown
 
 #### Scenario: Unknown schema slug
 - **WHEN** a caller invokes `searchObjectsBySlug` with a register slug
   that resolves and a schema slug that no Schema entity uses
 - **THEN** the method throws `DoesNotExistException` identifying the
   schema slug
+- @e2e exclude PHP service method, no screen of its own in OpenRegister; asserted by phpunit:ObjectServiceSearchBySlugTest::testSearchObjectsBySlugRefusesSchemaSlugOutsideTheRegister
 
 ### Requirement: importFromApp auto-creates Register from x-openregister.app
 
@@ -227,6 +239,7 @@ Register's `schemas[]` field if not already present.
   `info.title='OpenBuild'`, and 3 schemas
 - **THEN** a new Register row with slug=`openbuild`, title=`OpenBuild`,
   and `schemas` containing the 3 newly-created schema IDs is persisted
+- @e2e exclude ImportHandler::importFromApp runs on app install, no screen of its own in OpenRegister; asserted by phpunit:ImportHandlerApplicationTypeTest::testFirstImportCreatesRegisterWithSchemaIds
 
 #### Scenario: Re-import of the same application config
 - **WHEN** the same import runs a second time against the same
@@ -234,12 +247,14 @@ Register's `schemas[]` field if not already present.
 - **THEN** the existing Register row is found by `(slug=openbuild, org)`,
   its `schemas[]` is reconciled (no duplicates), and no second Register
   row is created
+- @e2e exclude ImportHandler::importFromApp runs on app install, no screen of its own in OpenRegister; asserted by phpunit:ImportHandlerApplicationTypeTest::testReimportIsIdempotentOnSlug
 
 #### Scenario: Import config without application type
 - **WHEN** `ImportHandler::importFromApp` runs against an OAS document
   with no `x-openregister.type` or `x-openregister.type=library`
 - **THEN** no Register row is auto-created; the existing pre-spec
   behaviour is preserved
+- @e2e exclude ImportHandler::importFromApp runs on app install, no screen of its own in OpenRegister; asserted by phpunit:ImportHandlerApplicationTypeTest::testLibraryTypedConfigDoesNotCreateRegister
 
 ### Requirement: REQ-SDRAFT-001 A schema edit can be held as a draft until it is published
 
@@ -551,6 +566,7 @@ so it can be granted without granting the schema.
 - **GIVEN** a user holding the scoped-property action for their team
 - **WHEN** they add a property scoped to that team
 - **THEN** the property is saved and is visible on the team's records
+- @e2e exclude the schema property editor has no scope field, so declaring a scoped property has no screen of its own in OpenRegister; asserted by phpunit:SchemaSaveGovernsScopedPropertiesTest::testAMemberOfTheScopeSavesIt; gap: the property showing on the team's records not asserted
 
 #### Scenario: the field behaves like every other field
 
@@ -585,6 +601,7 @@ stored.
 - **GIVEN** a scope at its administered ceiling
 - **WHEN** another scoped property is added
 - **THEN** it is refused naming the ceiling
+- @e2e exclude the schema property editor has no scope field, no screen of its own in OpenRegister; asserted by phpunit:SchemaSaveGovernsScopedPropertiesTest::testAFullScopeIsRefusedOnSave and ScopedPropertyGovernanceTest::testAScopeAtItsCeilingRefusesAndNamesIt
 
 #### Scenario: an abandoned field is visible as abandoned
 
@@ -599,6 +616,7 @@ stored.
 - **WHEN** it is promoted to a schema property
 - **THEN** the forty values are still readable
 - **AND** the promotion is on the audit trail with its actor
+- @e2e exclude promotion of a scoped property has no screen of its own in OpenRegister; asserted by phpunit:ScopedPropertyGovernanceTest::testPromotionKeepsTheNameAndEverythingElse and ScopedPropertyGovernanceTest::testThePromotionRecordNamesItsActor; gap: the forty stored values staying readable not asserted
 
 ### Requirement: A reference property may narrow its choices with a query over the record (REQ-FUC-003)
 
@@ -724,3 +742,4 @@ object of a register/schema pair **without** deleting the schema itself, exposed
 - **WHEN** a client POSTs to `/api/bulk/{register}/{schema}/delete-objects` for a
   schema with zero objects
 - **THEN** the response is success with `deleted_count: 0` and an empty `deleted_uuids`
+- @e2e exclude the Delete objects dialog offers no confirm on an empty schema, so the empty bulk call has no screen of its own in OpenRegister; asserted by phpunit:SchemaDeletionServiceTest::testBulkDeleteOnSchemaWithNoObjects
