@@ -44,6 +44,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Controller\Support\WebhooksMappers
  * @uses   \OCA\OpenRegister\Controller\Support\TasksPlatform
  * @uses   \OCA\OpenRegister\Db\Webhook
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
 class WebhooksControllerAllowlistTest extends TestCase {
 

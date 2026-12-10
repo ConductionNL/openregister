@@ -55,6 +55,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\File\ManagedFileOwnerLookup
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Files\Db\FileSourceOrder
+ * @uses \OCA\OpenRegister\Files\Service\FileExtractionOptions
  */
 class FileExtractionRowObjectTest extends TestCase {
 

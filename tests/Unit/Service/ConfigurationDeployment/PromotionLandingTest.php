@@ -42,6 +42,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(ConfigurationDraftTarget::class)]
 #[UsesClass(DeploymentRefusedException::class)]
 #[UsesClass(PromotionRefusedException::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\MagicMappingOptions::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ConfigurationDraft::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ConfigurationDraftSet::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Register::class)]
