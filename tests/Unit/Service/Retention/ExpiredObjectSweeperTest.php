@@ -135,6 +135,14 @@ final class ExpiredObjectSweeperTest extends TestCase {
 				$this->writes[] = ['anonymise', $object->getUuid(), $data];
 			}
 
+			public function redactTrail(ObjectEntity $object, array $keep, array $after): void {
+				if ($object->getUuid() === 'unredactable') {
+					throw new \RuntimeException('audit row 7 would still hold 1 removed value(s)');
+				}
+
+				$this->writes[] = ['redactTrail', $object->getUuid(), $keep];
+			}
+
 			public function audit(ObjectEntity $object, string $action, array $context): void {
 				$this->writes[] = ['audit', $object->getUuid(), $action, $context];
 			}
@@ -178,6 +186,7 @@ final class ExpiredObjectSweeperTest extends TestCase {
 				['limit', 500],
 				['delete', 'draft'],
 				['audit', 'draft', 'expiry.deleted', ['expires' => '2026-11-12T00:00:00+00:00']],
+				['redactTrail', 'failed', ['reference']],
 				['anonymise', 'failed', ['id' => self::submission('failed', 'x')->getObject()['id'], 'reference' => 'PT-failed', 'answers' => [], 'retentionMethod' => null]],
 				['audit', 'failed', 'expiry.anonymised', ['expires' => '2026-11-12T00:00:00+00:00', 'kept' => ['reference']]],
 			],
@@ -198,8 +207,25 @@ final class ExpiredObjectSweeperTest extends TestCase {
 		$report = $sweeper->sweep(now: new DateTimeImmutable('2026-11-13'));
 
 		$this->assertSame(2, $report[0]['failed']);
-		$this->assertSame([['limit', 500], ['delete', 'undeletable']], $this->writes);
+		$this->assertSame([['limit', 500], ['redactTrail', 'broken', ['reference']], ['delete', 'undeletable']], $this->writes);
 	}//end testAFailedWriteIsCountedAndNotAudited()
+
+	/**
+	 * REQ-EXP-004: a trail redaction that cannot finish leaves the object as it
+	 * was (not anonymised, not audited) and counts it as failed.
+	 *
+	 * @return void
+	 */
+	public function testAnUnfinishedTrailRedactionLeavesTheObjectAlone(): void {
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('error')->with($this->stringContains('anonymise failed for object unredactable'));
+		$sweeper = $this->sweeper(objects: [self::submission('unredactable', 'anonymise')], logger: $logger);
+
+		$report = $sweeper->sweep(now: new DateTimeImmutable('2026-11-13'));
+
+		$this->assertSame([1, 0], [$report[0]['failed'], $report[0]['anonymised']]);
+		$this->assertSame([['limit', 500]], $this->writes);
+	}//end testAnUnfinishedTrailRedactionLeavesTheObjectAlone()
 
 	/**
 	 * The batch limits one run; the rest is reported as left.

@@ -34,6 +34,7 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Service\ObjectFilesInterface;
 use OCA\OpenRegister\Service\Retention\ExpiredObjectSources;
+use OCA\OpenRegister\Service\Archival\ObjectTrailRedaction;
 use OCA\OpenRegister\Service\Retention\ExpiredObjectStore;
 use OCP\IDBConnection;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -70,6 +71,8 @@ final class ExpiredObjectStoreTest extends TestCase {
 
 	private ObjectFilesInterface&MockObject $files;
 
+	private ObjectTrailRedaction&MockObject $trail;
+
 	private ExpiredObjectStore $store;
 
 	/**
@@ -84,6 +87,7 @@ final class ExpiredObjectStoreTest extends TestCase {
 		$this->audit     = $this->createMock(AuditTrailMapperInterface::class);
 		$this->objects   = $this->createMock(ObjectOperationsInterface::class);
 		$this->files     = $this->createMock(ObjectFilesInterface::class);
+		$this->trail     = $this->createMock(ObjectTrailRedaction::class);
 		$this->store     = new ExpiredObjectStore(
 			sources: new ExpiredObjectSources(
 				registers: $this->registers,
@@ -94,7 +98,8 @@ final class ExpiredObjectStoreTest extends TestCase {
 			),
 			objects: $this->objects,
 			files: $this->files,
-			logger: $this->createMock(LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class),
+			trail: $this->trail
 		);
 	}//end setUp()
 
@@ -113,6 +118,25 @@ final class ExpiredObjectStoreTest extends TestCase {
 		$schema->setConfiguration($expiry === null ? [] : ['x-openregister' => ['expiry' => $expiry]]);
 		return $schema;
 	}//end schema()
+
+	/**
+	 * REQ-EXP-004: the trail redaction keeps the schema's list and the id, and names the sweep.
+	 *
+	 * @return void
+	 */
+	public function testTheTrailRedactionKeepsTheListAndTheId(): void {
+		$object = new ObjectEntity();
+		$object->setUuid('u-1');
+		$this->trail->expects($this->once())->method('redactTrail')->with(
+			$object,
+			'expiry.anonymised',
+			['reference', 'id'],
+			['id' => 'u-1', 'reference' => 'PT-1', 'naam' => null],
+			'expiry-sweep'
+		);
+
+		$this->store->redactTrail(object: $object, keep: ['reference'], after: ['id' => 'u-1', 'reference' => 'PT-1', 'naam' => null]);
+	}//end testTheTrailRedactionKeepsTheListAndTheId()
 
 	/**
 	 * Only opted-in, valid, materialised schemas are returned, across registers.

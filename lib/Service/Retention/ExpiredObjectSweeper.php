@@ -213,7 +213,10 @@ class ExpiredObjectSweeper {
 			return 'deleted';
 		}
 
-		$this->store->anonymise(register: $register, schema: $schema, object: $object, data: $declaration->anonymised(data: $object->getObject()));
+		$anonymised = $declaration->anonymised(data: $object->getObject());
+		// The trail first: a redaction that fails leaves the object as it was, so the next run takes it again.
+		$this->store->redactTrail(object: $object, keep: $declaration->keep, after: $anonymised);
+		$this->store->anonymise(register: $register, schema: $schema, object: $object, data: $anonymised);
 		$this->store->audit(object: $object, action: self::AUDIT_ANONYMISED, context: ['expires' => $expires, 'kept' => $declaration->keep]);
 
 		return 'anonymised';

@@ -86,6 +86,20 @@ interface ExpiredObjectStoreInterface {
 	public function anonymise(Register $register, Schema $schema, ObjectEntity $object, array $data): void;
 
 	/**
+	 * Take the values an anonymisation removes out of the object's earlier audit
+	 * entries, keeping the named properties, and re-seal the hash chain.
+	 *
+	 * @param ObjectEntity         $object The object, read before it is anonymised.
+	 * @param array<int, string>   $keep   Properties whose values stay.
+	 * @param array<string, mixed> $after  The anonymised data.
+	 *
+	 * @return void
+	 *
+	 * @throws \RuntimeException When a removed value would survive; nothing is rewritten then.
+	 */
+	public function redactTrail(ObjectEntity $object, array $keep, array $after): void;
+
+	/**
 	 * Write one audit entry for an object.
 	 *
 	 * @param ObjectEntity         $object  The object.
