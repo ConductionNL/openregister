@@ -14,3 +14,4 @@
 - 2026-12-10T10:10:46Z coordinator merged nextcloud-vue#3412 (video miniature, gallery baseline 15). Open: hydra#835
 - 2026-12-10T10:11:01Z coordinator merged hydra#835: shared-page-editor-kit closed (archived 2026-12-10, specs/shared-page-editor). Left of WIDGET-KIT.md: nc-vue shared-widget-gallery 1.3 (15 types), 4.2 jest port, 6 changelog
 - 2026-12-10T10:12:24Z coordinator merged nextcloud-vue#3412 + #3413; chain #3414-#3417 re-merged with development (conflicts: baseline, CnTabsWidget partial), green, MERGE PLEASE re-posted
+- 2026-12-10T10:39:36Z run start (acct5, lease app-widget-kit-4). Chain nc-vue #3414-#3417 open, clean (blocked = waits review). Next: gallery 1.3 rest
