@@ -29,6 +29,8 @@ use OCA\OpenRegister\Db\Schema;
  *
  * A key is known when it names a column the table is built with: a metadata
  * column, a linked-type column the schema declares, or a declared property.
+ * A dotted key reaches into a declared object property's JSON
+ * ({@see NestedMatchPath}, openregister#1472).
  * Whatever a key holds, {@see columnOf()} answers only lowercase letters, digits
  * and underscores.
  *
@@ -117,7 +119,15 @@ class RuleColumns {
 	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	public function admits(array $match): bool {
-		foreach (array_keys($match) as $key) {
+		foreach ($match as $key => $value) {
+			if (NestedMatchPath::isNested(key: (string)$key) === true) {
+				if ($this->admitsNested(key: (string)$key, value: $value) === false) {
+					return false;
+				}
+
+				continue;
+			}
+
 			if ($this->isKnown(key: (string)$key) === false) {
 				return false;
 			}
@@ -143,6 +153,10 @@ class RuleColumns {
 			return false;
 		}
 
+		if (NestedMatchPath::isNested(key: $key) === true) {
+			return $this->reachesJson(path: NestedMatchPath::parse(key: $key)) === false;
+		}
+
 		if (preg_match(self::PROPERTY_KEY, $key) !== 1) {
 			return true;
 		}
@@ -164,6 +178,35 @@ class RuleColumns {
 
 		return $this->isDeclared(key: $key) && preg_match('/^[a-z0-9]/', $this->columnOf(key: $key)) === 1;
 	}//end isKnown()
+
+	/**
+	 * Whether a nested key and its condition may compile.
+	 *
+	 * @param string $key   The dotted `match` key.
+	 * @param mixed  $value The condition.
+	 *
+	 * @return bool True when the path reaches into an object property and the condition is supported.
+	 */
+	private function admitsNested(string $key, mixed $value): bool {
+		return NestedMatchPath::supports(value: $value) === true
+			&& $this->reachesJson(path: NestedMatchPath::parse(key: $key)) === true;
+	}//end admitsNested()
+
+	/**
+	 * Whether a path's property is a plain object property of this schema, stored as JSON.
+	 *
+	 * Without a schema, as for a register's rules, no path is known.
+	 *
+	 * @param NestedMatchPath|null $path The parsed path, null when malformed.
+	 *
+	 * @return bool True when it is.
+	 */
+	private function reachesJson(?NestedMatchPath $path): bool {
+		return $path !== null
+			&& in_array($path->root, self::NOT_COLUMNS, true) === false
+			&& preg_match('/^[a-z0-9]/', $this->columnOf(key: $path->root)) === 1
+			&& NestedMatchPath::isJsonObject(config: ($this->schema?->getProperties()[$path->root] ?? null)) === true;
+	}//end reachesJson()
 
 	/**
 	 * Whether a key has the form of a metadata key.

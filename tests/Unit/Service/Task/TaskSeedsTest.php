@@ -23,6 +23,7 @@ use OCA\OpenRegister\Service\Flow\FlowRunSeeds;
 use OCA\OpenRegister\Service\Task\TaskImport;
 use OCA\OpenRegister\Service\Task\TaskSeeds;
 use OCA\OpenRegister\Service\Task\TaskServiceInterface;
+use OCA\OpenRegister\Service\Task\TaskState;
 use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -32,6 +33,7 @@ use RuntimeException;
  * @covers \OCA\OpenRegister\Service\Task\TaskSeeds
  * @uses \OCA\OpenRegister\Service\Flow\FlowRunSeeds
  * @uses \OCA\OpenRegister\Service\Task\TaskImport
+ * @uses \OCA\OpenRegister\Service\Task\TaskState
  * @uses \OCA\OpenRegister\Db\Flow\FlowSelection
  * @uses \OCA\OpenRegister\Db\Task
  * @uses \OCA\OpenRegister\Db\TaskAudit
@@ -213,4 +215,40 @@ final class TaskSeedsTest extends TestCase {
 		$this->assertTrue($this->seeds->unseed(uuid: 'gone'));
 		$this->assertFalse($this->seeds->unseed(uuid: 'task-1'));
 	}//end testUnseedReportsGoneAndFailed()
+
+	/**
+	 * The key holder is the first task holding the key, null when none does or the read fails.
+	 *
+	 * @return void
+	 */
+	public function testKeyHolderIsTheFirstHolderOrNull(): void {
+		$this->mapper->method('findByKey')->willReturnCallback(static fn (string $key): array => match ($key) {
+			'held'  => [self::task(terminal: false)],
+			'free'  => [],
+			default => throw new RuntimeException('db'),
+		});
+
+		$this->assertSame('task-1', $this->seeds->keyHolder(key: 'held'));
+		$this->assertNull($this->seeds->keyHolder(key: 'free'));
+		$this->assertNull($this->seeds->keyHolder(key: 'broken'));
+	}//end testKeyHolderIsTheFirstHolderOrNull()
+
+	/**
+	 * A state TaskState maps is accepted; an unmapped one is refused with TaskState's own message.
+	 *
+	 * @return void
+	 */
+	public function testStateRefusalIsTaskStatesOwnAnswer(): void {
+		$this->assertSame('', $this->seeds->stateRefusal(state: Task::STATE_AVAILABLE));
+
+		$expected = '';
+		try {
+			TaskState::normalise(value: 'nonsense');
+		} catch (\Throwable $e) {
+			$expected = $e->getMessage();
+		}
+
+		$this->assertNotSame('', $expected);
+		$this->assertSame($expected, $this->seeds->stateRefusal(state: 'nonsense'));
+	}//end testStateRefusalIsTaskStatesOwnAnswer()
 }//end class
