@@ -1287,7 +1287,6 @@
   "lib/Service/Object/DraftOwner.php",
   "lib/Service/Object/DraftService.php",
   "lib/Service/Object/DraftStatusPolicy.php",
-  "lib/Service/Object/FileWriteGuard.php",
   "lib/Service/Object/FileWriteGuardInterface.php",
   "lib/Service/Object/GroupRuleRequest.php",
   "lib/Service/Object/IntegrityAuditEntry.php",
@@ -1416,7 +1415,6 @@
   "lib/Service/RegisterImportDocument.php",
   "lib/Service/RegisterImportRoute.php",
   "lib/Service/RegisterMappingFunctionsEvent.php",
-  "lib/Service/RegisterSchemaMappers.php",
   "lib/Service/RegisterScopedSchemaResolverInterface.php",
   "lib/Service/RegisterScopedSchemaResolvers.php",
   "lib/Service/RegisterService.php",
@@ -1442,7 +1440,6 @@
   "lib/Service/Schema/SchemaVersioningService.php",
   "lib/Service/SchemaApplicationMigratorInterface.php",
   "lib/Service/SchemaDeletionService.php",
-  "lib/Service/SchemaDeletionStores.php",
   "lib/Service/SchemaProperty.php",
   "lib/Service/SchemaTeardownInterface.php",
   "lib/Service/SchemaTeardownOverride.php",
@@ -1534,9 +1531,9 @@
   "lib/Support/UnknownFilterKeys.php"
  ],
  "exposed_loc": {
-  "Compliance": 5001,
+  "Compliance": 5002,
   "Configuration": 897,
-  "Core": 32091,
+  "Core": 32042,
   "Files": 1306,
   "Integrations": 7077,
   "Kernel": 10747,
@@ -2132,6 +2129,6 @@
   "lib/Support/UnknownFilterKeys.php"
  ],
  "kernel_loc": 12607,
- "total_loc": 548546,
+ "total_loc": 548555,
  "violation_degree": 0.0099
 }
