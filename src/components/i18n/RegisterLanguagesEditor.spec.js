@@ -156,10 +156,35 @@ describe('RegisterLanguagesEditor', () => {
 	})
 
 	describe('remove', () => {
-		it('emits the list with the index removed', () => {
-			const ctx = buildCtx({ value: ['nl', 'en', 'de'] })
+		it('asks for confirmation before it removes a language', () => {
+			const ctx = buildCtx({ value: ['nl', 'en', 'de'], confirming: null })
 			callMethod('remove', ctx, 1)
+			expect(ctx._emitted).toEqual([])
+			expect(ctx.confirming).toBe('en')
+		})
+
+		it('emits the list without the confirmed language', () => {
+			const ctx = buildCtx({ value: ['nl', 'en', 'de'], confirming: null })
+			callMethod('remove', ctx, 1)
+			callMethod('confirmRemove', ctx)
 			expect(ctx._emitted).toEqual([['input', ['nl', 'de']]])
+			expect(ctx.confirming).toBeNull()
+		})
+
+		it('a cancelled removal changes nothing', () => {
+			const ctx = buildCtx({ value: ['nl', 'en'], confirming: null })
+			callMethod('remove', ctx, 1)
+			callMethod('cancelRemove', ctx)
+			callMethod('confirmRemove', ctx)
+			expect(ctx._emitted).toEqual([])
+		})
+
+		it('refuses to remove the default language and says why', () => {
+			const ctx = buildCtx({ value: ['nl', 'en'], confirming: null })
+			callMethod('remove', ctx, 0)
+			expect(ctx._emitted).toEqual([])
+			expect(ctx.confirming).toBeNull()
+			expect(ctx.error).toBe('The default language cannot be removed. Change the default language first.')
 		})
 
 		it('is a no-op when disabled', () => {
