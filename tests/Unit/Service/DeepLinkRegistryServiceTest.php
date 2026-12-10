@@ -244,6 +244,20 @@ class DeepLinkRegistryServiceTest extends TestCase {
 		$this->assertNull($this->service->resolveTaskUrl(1, 11, ['uuid' => 'task-1']));
 	}
 
+	public function testResolveFileUrlUsesTheClaimingAppsFileRoute(): void {
+		$this->service->add(
+			(new DeepLinkRegistration('dossiq', 'cases', 'case-schema', '/apps/dossiq/#/cases/{uuid}'))
+				->withFileUrlTemplate('/apps/dossiq/#/cases/{objectUuid}/files/{fileId}')
+		);
+		$this->knowCasesAndCaseSchema();
+
+		$this->assertSame(
+			'/apps/dossiq/#/cases/case-9/files/42',
+			$this->service->resolveFileUrl(1, 10, ['fileId' => 42, 'objectUuid' => 'case-9'])
+		);
+		$this->assertNull($this->service->resolveFileUrl(1, 11, ['fileId' => 42]));
+	}
+
 	// --- resolveIcon ---
 
 	public function testResolveIconReturnsNullWhenNoRegistration(): void {

@@ -219,4 +219,16 @@ class ObjectActionListTest extends TestCase {
 
 		$this->assertSame(['claim'], array_keys($entries));
 	}//end testASelectionOffersOnlyBulkActions()
+
+	/**
+	 * Selection actions are offered only to a caller who may read the schema.
+	 *
+	 * @return void
+	 */
+	public function testMaySeeSelectionFollowsTheReadRight(): void {
+		$this->assertTrue($this->list()->maySeeSelection(schema: $this->schema()));
+
+		$this->rights['read'] = false;
+		$this->assertFalse($this->list()->maySeeSelection(schema: $this->schema()));
+	}//end testMaySeeSelectionFollowsTheReadRight()
 }//end class

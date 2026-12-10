@@ -17,6 +17,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Archival;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
+use OCA\OpenRegister\Db\MagicMapper\MagicListRequest;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
@@ -160,4 +161,21 @@ final class DestructionListRepositoryTest extends TestCase {
 
 		$this->repository->save(list: $list, listData: ['status' => 'approved']);
 	}//end testSaveWritesTheNewDataThroughTheMapper()
+
+	public function testNoStatusesOrAnEmptySetListsEveryListAndANamedSetFilters(): void {
+		$this->settings->method('getArchivalSettingsOnly')->willReturn(['destructionListRegister' => 3, 'destructionListSchema' => 7]);
+		$filters = [];
+		$this->objects->expects($this->exactly(3))->method('findAllListed')->willReturnCallback(
+			static function (MagicListRequest $request) use (&$filters): array {
+				$filters[] = $request->query->filters;
+
+				return [];
+			}
+		);
+
+		self::assertSame([], $this->repository->findLists());
+		self::assertSame([], $this->repository->findLists(statuses: []));
+		self::assertSame([], $this->repository->findLists(statuses: ['approved']));
+		self::assertSame([[], [], ['status' => ['approved']]], $filters);
+	}//end testNoStatusesOrAnEmptySetListsEveryListAndANamedSetFilters()
 }//end class

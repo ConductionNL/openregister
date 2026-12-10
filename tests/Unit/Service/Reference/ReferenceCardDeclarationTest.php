@@ -115,6 +115,20 @@ final class ReferenceCardDeclarationTest extends TestCase {
 	}//end testTheCardReadsTheObject()
 
 	/**
+	 * A true flag reads as "true", and a list value is left out of the summary.
+	 *
+	 * @return void
+	 */
+	public function testATrueFlagReadsAsTrueAndAListIsLeftOut(): void {
+		$card = ReferenceCardDeclaration::of(schema: $this->schema(['summary' => ['open', 'tags']]));
+
+		$this->assertSame(
+			[['label' => 'Open', 'value' => 'true']],
+			$card?->summaryRows(objectData: ['open' => true, 'tags' => ['a', 'b']])
+		);
+	}//end testATrueFlagReadsAsTrueAndAListIsLeftOut()
+
+	/**
 	 * A title the object does not fill, and a card that names none, read as no title.
 	 *
 	 * @return void

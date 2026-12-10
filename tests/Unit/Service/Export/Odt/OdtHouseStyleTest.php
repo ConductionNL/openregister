@@ -139,4 +139,11 @@ class OdtHouseStyleTest extends TestCase {
 		$this->assertSame($heading, OdtHouseStyle::withLogo($combined, $logo)?->headingFont);
 		$this->assertSame($body, OdtHouseStyle::withLogo($combined, $logo)?->bodyFont);
 	}
+
+	public function testFooterLinesThatAreNotAListAreIgnoredButTheLinksStay(): void {
+		$style = OdtHouseStyle::fromProfile(profile: ['footer' => ['lines' => 'Gemeente Hilversum', 'privacyUrl' => 'https://example.org/privacy']]);
+
+		$this->assertNotNull($style);
+		$this->assertSame(['https://example.org/privacy'], $style->footerLines);
+	}
 }//end class

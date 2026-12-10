@@ -311,4 +311,13 @@ class RetentionClassificationOverrideTest extends TestCase {
 
 		$this->assertSame($before, $after);
 	}
+
+	public function testAnAssignmentIsOnlyReadFromAnArrayBlock(): void {
+		$override = new ClassificationOverride();
+
+		$this->assertNull($override->assigned(retention: 'not-a-block'));
+		$this->assertNull($override->assigned(retention: null));
+		$this->assertNull($override->assigned(retention: [ClassificationOverride::ASSIGNMENT_KEY => 'flat']));
+		$this->assertSame('2.3', $override->assigned(retention: [ClassificationOverride::ASSIGNMENT_KEY => ['classification' => '2.3']]));
+	}
 }
