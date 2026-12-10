@@ -1,5 +1,17 @@
 {
     "translations": {
+        "You may not change this object, so you cannot change its emails.": "Ní féidir leat an réad seo a athrú, mar sin ní féidir leat a chuid ríomhphost a athrú.",
+        "You may not change this object, so you cannot change its events.": "Ní féidir leat an réad seo a athrú, mar sin ní féidir leat a chuid imeachtaí a athrú.",
+        "You are not allowed to package configuration for sharing.": "Níl cead agat cumraíocht a phacáistiú le comhroinnt.",
+        "You are not allowed to install shared configuration.": "Níl cead agat cumraíocht chomhroinnte a shuiteáil.",
+        "You are not allowed to publish configuration.": "Níl cead agat cumraíocht a fhoilsiú.",
+        "You are not allowed to browse shared configuration.": "Níl cead agat cumraíocht chomhroinnte a bhrabhsáil.",
+        "You are not allowed to fetch shared configuration.": "Níl cead agat cumraíocht chomhroinnte a fháil.",
+        "Only an administrator may read the trust configuration.": "Ní féidir ach le riarthóir an chumraíocht iontaoibhe a léamh.",
+        "Only an administrator may change the trust configuration.": "Ní féidir ach le riarthóir an chumraíocht iontaoibhe a athrú.",
+        "Run not found": "Níor aimsíodh an rith",
+        "Object not found.": "Níor aimsíodh an réad.",
+        "This object has no case plan.": "Níl plean cáis ag an réad seo.",
         "Flow authorization is unavailable.": "Níl údarú an tsreafa ar fáil.",
         "Second approval must be from a different archivist": "Caithfidh an dara ceadú teacht ó chartlannaí eile",
         "Rejection reason is required": "Tá cúis diúltaithe ag teastáil",

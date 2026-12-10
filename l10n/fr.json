@@ -1,5 +1,17 @@
 {
     "translations": {
+        "You may not change this object, so you cannot change its emails.": "Vous ne pouvez pas modifier cet objet, vous ne pouvez donc pas modifier ses e-mails.",
+        "You may not change this object, so you cannot change its events.": "Vous ne pouvez pas modifier cet objet, vous ne pouvez donc pas modifier ses événements.",
+        "You are not allowed to package configuration for sharing.": "Vous n'êtes pas autorisé à empaqueter de la configuration pour le partage.",
+        "You are not allowed to install shared configuration.": "Vous n'êtes pas autorisé à installer de la configuration partagée.",
+        "You are not allowed to publish configuration.": "Vous n'êtes pas autorisé à publier de la configuration.",
+        "You are not allowed to browse shared configuration.": "Vous n'êtes pas autorisé à parcourir la configuration partagée.",
+        "You are not allowed to fetch shared configuration.": "Vous n'êtes pas autorisé à récupérer de la configuration partagée.",
+        "Only an administrator may read the trust configuration.": "Seul un administrateur peut lire la configuration de la confiance.",
+        "Only an administrator may change the trust configuration.": "Seul un administrateur peut modifier la configuration de la confiance.",
+        "Run not found": "Exécution introuvable",
+        "Object not found.": "Objet introuvable.",
+        "This object has no case plan.": "Cet objet n'a pas de plan de dossier.",
         "Flow authorization is unavailable.": "L'autorisation du flux est indisponible.",
         "Second approval must be from a different archivist": "La seconde approbation doit venir d'un autre archiviste",
         "Rejection reason is required": "Un motif de rejet est requis",

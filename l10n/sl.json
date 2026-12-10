@@ -1,5 +1,17 @@
 {
     "translations": {
+        "You may not change this object, so you cannot change its emails.": "Tega predmeta ne smete spreminjati, zato ne morete spreminjati njegovih e-poštnih sporočil.",
+        "You may not change this object, so you cannot change its events.": "Tega predmeta ne smete spreminjati, zato ne morete spreminjati njegovih dogodkov.",
+        "You are not allowed to package configuration for sharing.": "Ne smete pakirati konfiguracije za skupno rabo.",
+        "You are not allowed to install shared configuration.": "Ne smete nameščati skupne konfiguracije.",
+        "You are not allowed to publish configuration.": "Ne smete objavljati konfiguracije.",
+        "You are not allowed to browse shared configuration.": "Ne smete brskati po skupni konfiguraciji.",
+        "You are not allowed to fetch shared configuration.": "Ne smete pridobivati skupne konfiguracije.",
+        "Only an administrator may read the trust configuration.": "Konfiguracijo zaupanja lahko bere le skrbnik.",
+        "Only an administrator may change the trust configuration.": "Konfiguracijo zaupanja lahko spremeni le skrbnik.",
+        "Run not found": "Izvajanja ni mogoče najti",
+        "Object not found.": "Predmeta ni mogoče najti.",
+        "This object has no case plan.": "Ta predmet nima načrta zadeve.",
         "Flow authorization is unavailable.": "Avtorizacija toka ni na voljo.",
         "Second approval must be from a different archivist": "Drugo odobritev mora dati drug arhivist",
         "Rejection reason is required": "Razlog za zavrnitev je obvezen",

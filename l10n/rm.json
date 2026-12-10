@@ -1,5 +1,17 @@
 {
     "translations": {
+        "You may not change this object, so you cannot change its emails.": "Vus na dastgais betg modifitgar quest object, perquai na pudais Vus betg modifitgar ses e-mails.",
+        "You may not change this object, so you cannot change its events.": "Vus na dastgais betg modifitgar quest object, perquai na pudais Vus betg modifitgar ses eveniments.",
+        "You are not allowed to package configuration for sharing.": "Vus na dastgais betg pachetar configuraziun per la parter.",
+        "You are not allowed to install shared configuration.": "Vus na dastgais betg installar configuraziun partida.",
+        "You are not allowed to publish configuration.": "Vus na dastgais betg publitgar configuraziun.",
+        "You are not allowed to browse shared configuration.": "Vus na dastgais betg percurrer configuraziun partida.",
+        "You are not allowed to fetch shared configuration.": "Vus na dastgais betg retschaiver configuraziun partida.",
+        "Only an administrator may read the trust configuration.": "Mo in administratur dastga leger la configuraziun da fidanza.",
+        "Only an administrator may change the trust configuration.": "Mo in administratur dastga modifitgar la configuraziun da fidanza.",
+        "Run not found": "Execuziun betg chattada",
+        "Object not found.": "Object betg chattà.",
+        "This object has no case plan.": "Quest object n'ha nagin plan da cas.",
         "Flow authorization is unavailable.": "L'autorisaziun dal flux n'è betg disponibla.",
         "Second approval must be from a different archivist": "La segunda approvaziun sto vegnir d'in auter archivar",
         "Rejection reason is required": "In motiv da refusa è necessari",

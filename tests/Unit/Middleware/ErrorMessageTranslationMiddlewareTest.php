@@ -304,6 +304,41 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 	}//end testTheRetentionCredentialAndDelegationRefusalsAreInEveryCatalogue()
 
 	/**
+	 * The email and event link, shared-configuration, trust-configuration, migration-run,
+	 * survivorship and case-plan refusals are keys in every backend locale, translated
+	 * everywhere but English (#1904 area 12).
+	 *
+	 * @return void
+	 */
+	public function testTheSharedConfigurationAndLinkRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'You may not change this object, so you cannot change its emails.',
+			'You may not change this object, so you cannot change its events.',
+			'You are not allowed to package configuration for sharing.',
+			'You are not allowed to install shared configuration.',
+			'You are not allowed to publish configuration.',
+			'You are not allowed to browse shared configuration.',
+			'You are not allowed to fetch shared configuration.',
+			'Only an administrator may read the trust configuration.',
+			'Only an administrator may change the trust configuration.',
+			'Run not found',
+			'Object not found.',
+			'This object has no case plan.',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertNotEmpty($files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheSharedConfigurationAndLinkRefusalsAreInEveryCatalogue()
+
+	/**
 	 * Every template is a key in every backend locale, and every translation keeps exactly one `%s`.
 	 *
 	 * @return void

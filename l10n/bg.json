@@ -1,5 +1,17 @@
 {
     "translations": {
+        "You may not change this object, so you cannot change its emails.": "Нямате право да променяте този обект, затова не можете да променяте имейлите му.",
+        "You may not change this object, so you cannot change its events.": "Нямате право да променяте този обект, затова не можете да променяте събитията му.",
+        "You are not allowed to package configuration for sharing.": "Нямате право да пакетирате конфигурация за споделяне.",
+        "You are not allowed to install shared configuration.": "Нямате право да инсталирате споделена конфигурация.",
+        "You are not allowed to publish configuration.": "Нямате право да публикувате конфигурация.",
+        "You are not allowed to browse shared configuration.": "Нямате право да разглеждате споделена конфигурация.",
+        "You are not allowed to fetch shared configuration.": "Нямате право да изтегляте споделена конфигурация.",
+        "Only an administrator may read the trust configuration.": "Само администратор може да чете конфигурацията на доверието.",
+        "Only an administrator may change the trust configuration.": "Само администратор може да променя конфигурацията на доверието.",
+        "Run not found": "Изпълнението не е намерено",
+        "Object not found.": "Обектът не е намерен.",
+        "This object has no case plan.": "Този обект няма план на случая.",
         "Flow authorization is unavailable.": "Упълномощаването на потока не е налично.",
         "Second approval must be from a different archivist": "Второто одобрение трябва да е от друг архивист",
         "Rejection reason is required": "Изисква се причина за отхвърляне",

@@ -1,5 +1,17 @@
 {
     "translations": {
+        "You may not change this object, so you cannot change its emails.": "Ma tistax tibdel dan l-oġġett, għalhekk ma tistax tibdel l-emails tiegħu.",
+        "You may not change this object, so you cannot change its events.": "Ma tistax tibdel dan l-oġġett, għalhekk ma tistax tibdel l-avvenimenti tiegħu.",
+        "You are not allowed to package configuration for sharing.": "M'għandekx permess tippakkja konfigurazzjoni għall-qsim.",
+        "You are not allowed to install shared configuration.": "M'għandekx permess tinstalla konfigurazzjoni maqsuma.",
+        "You are not allowed to publish configuration.": "M'għandekx permess tippubblika konfigurazzjoni.",
+        "You are not allowed to browse shared configuration.": "M'għandekx permess tfittex fil-konfigurazzjoni maqsuma.",
+        "You are not allowed to fetch shared configuration.": "M'għandekx permess iġġib konfigurazzjoni maqsuma.",
+        "Only an administrator may read the trust configuration.": "Amministratur biss jista' jaqra l-konfigurazzjoni tal-fiduċja.",
+        "Only an administrator may change the trust configuration.": "Amministratur biss jista' jibdel il-konfigurazzjoni tal-fiduċja.",
+        "Run not found": "It-tħaddim ma nstabx",
+        "Object not found.": "L-oġġett ma nstabx.",
+        "This object has no case plan.": "Dan l-oġġett m'għandux pjan tal-każ.",
         "Flow authorization is unavailable.": "L-awtorizzazzjoni tal-fluss mhix disponibbli.",
         "Second approval must be from a different archivist": "It-tieni approvazzjoni trid tiġi minn arkivist ieħor",
         "Rejection reason is required": "Hija meħtieġa raġuni għaċ-ċaħda",

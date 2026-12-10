@@ -1,5 +1,17 @@
 {
     "translations": {
+        "You may not change this object, so you cannot change its emails.": "Вы не можете изменять этот объект, поэтому не можете изменять его письма.",
+        "You may not change this object, so you cannot change its events.": "Вы не можете изменять этот объект, поэтому не можете изменять его события.",
+        "You are not allowed to package configuration for sharing.": "Вам не разрешено упаковывать конфигурацию для обмена.",
+        "You are not allowed to install shared configuration.": "Вам не разрешено устанавливать общую конфигурацию.",
+        "You are not allowed to publish configuration.": "Вам не разрешено публиковать конфигурацию.",
+        "You are not allowed to browse shared configuration.": "Вам не разрешено просматривать общую конфигурацию.",
+        "You are not allowed to fetch shared configuration.": "Вам не разрешено получать общую конфигурацию.",
+        "Only an administrator may read the trust configuration.": "Только администратор может читать конфигурацию доверия.",
+        "Only an administrator may change the trust configuration.": "Только администратор может изменять конфигурацию доверия.",
+        "Run not found": "Запуск не найден",
+        "Object not found.": "Объект не найден.",
+        "This object has no case plan.": "У этого объекта нет плана дела.",
         "Flow authorization is unavailable.": "Авторизация потока недоступна.",
         "Second approval must be from a different archivist": "Второе утверждение должно исходить от другого архивиста",
         "Rejection reason is required": "Требуется причина отклонения",

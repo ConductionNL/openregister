@@ -1,5 +1,17 @@
 {
     "translations": {
+        "You may not change this object, so you cannot change its emails.": "Je mag dit object niet wijzigen, dus je kunt de e-mails ervan niet wijzigen.",
+        "You may not change this object, so you cannot change its events.": "Je mag dit object niet wijzigen, dus je kunt de afspraken ervan niet wijzigen.",
+        "You are not allowed to package configuration for sharing.": "Je mag geen configuratie verpakken om te delen.",
+        "You are not allowed to install shared configuration.": "Je mag geen gedeelde configuratie installeren.",
+        "You are not allowed to publish configuration.": "Je mag geen configuratie publiceren.",
+        "You are not allowed to browse shared configuration.": "Je mag gedeelde configuratie niet doorzoeken.",
+        "You are not allowed to fetch shared configuration.": "Je mag gedeelde configuratie niet ophalen.",
+        "Only an administrator may read the trust configuration.": "Alleen een beheerder mag de vertrouwensconfiguratie lezen.",
+        "Only an administrator may change the trust configuration.": "Alleen een beheerder mag de vertrouwensconfiguratie wijzigen.",
+        "Run not found": "Uitvoering niet gevonden",
+        "Object not found.": "Object niet gevonden.",
+        "This object has no case plan.": "Dit object heeft geen zaakplan.",
         "Flow authorization is unavailable.": "Flowautorisatie is niet beschikbaar.",
         "Second approval must be from a different archivist": "De tweede goedkeuring moet van een andere archivaris komen",
         "Rejection reason is required": "Een reden voor afwijzing is verplicht",

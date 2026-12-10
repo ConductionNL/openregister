@@ -1,5 +1,17 @@
 {
     "translations": {
+        "You may not change this object, so you cannot change its emails.": "No podeu modificar aquest objecte, així que no podeu modificar-ne els correus.",
+        "You may not change this object, so you cannot change its events.": "No podeu modificar aquest objecte, així que no podeu modificar-ne els esdeveniments.",
+        "You are not allowed to package configuration for sharing.": "No teniu permís per empaquetar configuració per compartir.",
+        "You are not allowed to install shared configuration.": "No teniu permís per instal·lar configuració compartida.",
+        "You are not allowed to publish configuration.": "No teniu permís per publicar configuració.",
+        "You are not allowed to browse shared configuration.": "No teniu permís per explorar configuració compartida.",
+        "You are not allowed to fetch shared configuration.": "No teniu permís per obtenir configuració compartida.",
+        "Only an administrator may read the trust configuration.": "Només un administrador pot llegir la configuració de confiança.",
+        "Only an administrator may change the trust configuration.": "Només un administrador pot canviar la configuració de confiança.",
+        "Run not found": "No s'ha trobat l'execució",
+        "Object not found.": "No s'ha trobat l'objecte.",
+        "This object has no case plan.": "Aquest objecte no té cap pla d'expedient.",
         "Flow authorization is unavailable.": "L'autorització del flux no està disponible.",
         "Second approval must be from a different archivist": "La segona aprovació ha de ser d'un altre arxiver",
         "Rejection reason is required": "Cal un motiu de rebuig",

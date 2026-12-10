@@ -1,5 +1,17 @@
 {
     "translations": {
+        "You may not change this object, so you cannot change its emails.": "Du kan ikke endre dette objektet, så du kan ikke endre e-postene.",
+        "You may not change this object, so you cannot change its events.": "Du kan ikke endre dette objektet, så du kan ikke endre hendelsene.",
+        "You are not allowed to package configuration for sharing.": "Du har ikke lov til å pakke konfigurasjon for deling.",
+        "You are not allowed to install shared configuration.": "Du har ikke lov til å installere delt konfigurasjon.",
+        "You are not allowed to publish configuration.": "Du har ikke lov til å publisere konfigurasjon.",
+        "You are not allowed to browse shared configuration.": "Du har ikke lov til å bla i delt konfigurasjon.",
+        "You are not allowed to fetch shared configuration.": "Du har ikke lov til å hente delt konfigurasjon.",
+        "Only an administrator may read the trust configuration.": "Bare en administrator kan lese tillitskonfigurasjonen.",
+        "Only an administrator may change the trust configuration.": "Bare en administrator kan endre tillitskonfigurasjonen.",
+        "Run not found": "Kjøringen ble ikke funnet",
+        "Object not found.": "Objektet ble ikke funnet.",
+        "This object has no case plan.": "Dette objektet har ingen saksplan.",
         "Flow authorization is unavailable.": "Flytautorisering er ikke tilgjengelig.",
         "Second approval must be from a different archivist": "Den andre godkjenningen må komme fra en annen arkivar",
         "Rejection reason is required": "En begrunnelse for avvisning er påkrevd",

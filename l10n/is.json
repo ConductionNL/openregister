@@ -1,5 +1,17 @@
 {
     "translations": {
+        "You may not change this object, so you cannot change its emails.": "Þú mátt ekki breyta þessum hlut og getur því ekki breytt tölvupósti hans.",
+        "You may not change this object, so you cannot change its events.": "Þú mátt ekki breyta þessum hlut og getur því ekki breytt atburðum hans.",
+        "You are not allowed to package configuration for sharing.": "Þú mátt ekki pakka stillingum til deilingar.",
+        "You are not allowed to install shared configuration.": "Þú mátt ekki setja upp deildar stillingar.",
+        "You are not allowed to publish configuration.": "Þú mátt ekki birta stillingar.",
+        "You are not allowed to browse shared configuration.": "Þú mátt ekki skoða deildar stillingar.",
+        "You are not allowed to fetch shared configuration.": "Þú mátt ekki sækja deildar stillingar.",
+        "Only an administrator may read the trust configuration.": "Aðeins stjórnandi má lesa traustsstillingarnar.",
+        "Only an administrator may change the trust configuration.": "Aðeins stjórnandi má breyta traustsstillingunum.",
+        "Run not found": "Keyrsla fannst ekki",
+        "Object not found.": "Hlutur fannst ekki.",
+        "This object has no case plan.": "Þessi hlutur hefur enga málsáætlun.",
         "Flow authorization is unavailable.": "Heimild flæðis er ekki tiltæk.",
         "Second approval must be from a different archivist": "Annað samþykki verður að koma frá öðrum skjalaverði",
         "Rejection reason is required": "Ástæða höfnunar er nauðsynleg",
