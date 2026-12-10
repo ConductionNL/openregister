@@ -1160,6 +1160,7 @@ with that data as the object, reading no object; a `payload` that is not a JSON 
 - **WHEN** it is tried against an object
 - **THEN** that step has status `failed` and an `error` naming the missing operation
 - **AND** the end `status` is `failed`, as it is in a real run
+- @e2e exclude OpenRegister's flow page draws its editor in the nextcloud look, which has no trial-run screen (the Test dialog is board-look only); covered with the real steps by tests/integration/openregister-flow-dry-run.postman_collection.json and by FlowDryRunServiceTest::testReportsAStepThatRefusesItsConfigurationAsTheRealRunWould
 
 #### Scenario: Example payload
 
@@ -1167,6 +1168,7 @@ with that data as the object, reading no object; a `payload` that is not a JSON 
 - **WHEN** it is tried with the payload `{"amount": 5000}`
 - **THEN** the steps are the switch and the send-email, as for an object with amount 5000
 - **AND** no object is read, no mail is sent and no run is stored
+- @e2e exclude OpenRegister's flow page draws its editor in the nextcloud look, which has no trial-run screen (the Test dialog is board-look only); covered with the real steps by tests/integration/openregister-flow-dry-run.postman_collection.json and by FlowDryRunServiceTest::testWalksAnExamplePayloadAsItWouldAnObject
 
 #### Scenario: Branch and message
 
@@ -1174,6 +1176,7 @@ with that data as the object, reading no object; a `payload` that is not a JSON 
 - **WHEN** it is tried against an object with amount 5000
 - **THEN** the steps are the switch and the send-email, the email's preview names its recipients and subject
 - **AND** no mail is sent and no run is stored
+- @e2e exclude OpenRegister's flow page draws its editor in the nextcloud look, which has no trial-run screen (the Test dialog is board-look only); covered with the real steps by tests/integration/openregister-flow-dry-run.postman_collection.json and by FlowDryRunServiceTest::testTakesTheBranchTheObjectLeadsToAndPerformsNoSideEffect
 
 ### Requirement: A node can say what it would do
 
@@ -1186,6 +1189,7 @@ send-talk-message SHALL preview their composed recipients and text.
 
 - **GIVEN** an object-write step setting `status` to `closed`
 - **THEN** its preview has the change `{field: status, value: closed}` and the object is not written
+- @e2e exclude OpenRegister's flow page draws its editor in the nextcloud look, which has no trial-run screen (the Test dialog is board-look only); covered with the real object-write step by tests/integration/openregister-flow-dry-run.postman_collection.json and by PreviewStepDispatcherTest::testAsksANodeThatPreviewsWhatItWouldDo
 
 ### Requirement: The rule inventory can be asked for the rules of one scope
 

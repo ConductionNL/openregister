@@ -69,6 +69,8 @@ class ErrorMessageTranslationMiddleware extends Middleware {
 		'The agent with UUID %s does not exist',
 		'You do not hold the special right %s in this organisation',
 		'Calendar %s not found for user',
+		'Object with id %s not found',
+		'Object with id %s is deleted',
 	];
 
 	/**
