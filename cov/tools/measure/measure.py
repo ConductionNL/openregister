@@ -1,5 +1,5 @@
 import json,re,os,sys,glob,subprocess,collections
-ROOT=os.path.expanduser('~/sig-lanes/cov-measure'); L=ROOT+'/dotgithub/hydra-gates/scripts/lib'
+ROOT=os.environ.get('COV_MEASURE_ROOT') or os.path.expanduser('~/sig-lanes/cov-measure'); L=ROOT+'/dotgithub/hydra-gates/scripts/lib'
 BR={'openregister':'main','thematiq':'main','launchpad':'main'}
 APPS=sorted(['openregister','thematiq','launchpad','opencatalogi','integriq','filinq','stackiq','larpinq','dossiq','pipelinq','shillinq','learniq','portaliq','decidiq','buildiq','keepiq','hermiq','humaniq','versioniq','planninq'])
 APIRX=re.compile(r'/api(/|$)')
@@ -86,6 +86,7 @@ def newman(d,id_,app):
         for it in its:
             req=it['request']; verb=(req.get('method') or 'GET').upper(); u=urlof(req); reqs['total']+=1
             u=re.sub(r'^\{\{[^}]+\}\}','',u); u=re.sub(r'^https?://[^/]+','',u); u=u.split('?')[0].split('#')[0].replace('/index.php','',1)
+            u=re.sub(r'^/ocs/v[12]\.php(?=/apps/)','',u)  # an #[ApiRoute] is served under /ocs/v2.php/apps/<id>/...
             m=re.match(r'^/apps/'+re.escape(id_)+r'(/.*)?$',u)
             if not m:
                 if re.match(r'^/apps/openregister',u): reqs['to_openregister']+=1
