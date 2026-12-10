@@ -330,6 +330,145 @@ folders.append({'name': '90 page layout: save, list, rename, re-cut refusals', '
     req('GET page-layouts: gone', 'GET', PLQ, status(200) + t('empty again', "pm.expect(pm.response.json().total).to.eql(0);")),
 ]})
 
+# Part 4 (cov-newman-5, 10 Dec 2026): registration forms on a seeded target, the one-step journey of a form,
+# the journey designer and the page designer's destination check.
+ORA = '/index.php/apps/openregister/api'
+RF = P + '/registration-forms'
+FREG, FSCH = 'newman-freg-{{run}}', 'newman-ftarget-{{run}}'
+RFQ = RF + '?register=' + FREG + '&schema=' + FSCH
+FORM = ('{"targetApp": "buildiq", "register": "' + FREG + '", "schema": "' + FSCH + '", "typeProperty": "kind", "typeValue": "permit", '
+        '"channelProperty": "channel", "audience": "client", "channel": "web", "sections": [{"name": "main"}], %s}')
+GOOD_FIELDS = '"fields": [{"name": "title", "section": "main", "type": "string"}]'
+REFUSED = lambda part: status(422) + ERR('refused') + t('the refusal says why', "pm.expect(pm.response.json().message).to.include(%s);" % json.dumps(part))
+ADMIN_ONLY = status(403) + t('an admin setting', "pm.expect(pm.response.json().message).to.include('must be an admin');")
+WRITE = ('{"as": "submission", "register": "' + FREG + '", "schema": "' + FSCH + '", "mapping": {"fields": [{"field": "%s", "property": "%s", "type": "string"}], "fixed": {}}}')
+JOURNEY = '{"journey": {%s"title": "%s", "status": "draft", "access": "authenticated", "steps": [{"id": "s1", "type": "form", "title": "Step", "writes": [%s]}]}}'
+J_OK = JOURNEY % ('', 'Newman journey', WRITE % ('title', 'title'))
+J_BAD = JOURNEY % ('', 'Newman journey', WRITE % ('nope', 'nope'))
+J_RENAMED = JOURNEY % ('"id": "{{journey_id}}", ', 'Newman journey renamed', WRITE % ('title', 'title'))
+DC = P + '/forms/destination-check'
+PAGE = ('{"appSlug": "newman-dc-{{run}}", "manifest": {"pages": [{"id": "apply", "type": "form", "route": "/apply", "title": "Apply", "config": '
+        '{"destination": {"register": "' + FREG + '", "schema": "' + FSCH + '"}, "fields": [{"key": "%s", "name": "%s", "type": "string"}]}}, '
+        '{"id": "home", "type": "index", "config": {}}]}}')
+CODES = lambda *codes: t('the findings name ' + ', '.join(codes), "const codes = pm.response.json().findings.map(f => f.code);",
+                         *["pm.expect(codes).to.include('%s');" % c for c in codes])
+folders.append({'name': '100 registration form: target, draft with findings, publish, one default, journey', 'item': [
+    req('POST a target schema (OpenRegister)', 'POST', ORA + '/schemas', status(200, 201) + t(
+        'stored with an id', "pm.collectionVariables.set('form_schema_id', pm.response.json().id);"),
+        pre="if (!pm.collectionVariables.get('run')) { pm.collectionVariables.set('run', String(Date.now() % 100000000)); }",
+        body='{"title": "Newman form target {{run}}", "slug": "' + FSCH + '", "required": ["title"], "properties": {"title": {"type": "string"}, '
+             '"channel": {"type": "string", "enum": ["web", "counter"]}, "kind": {"type": "string"}, "amount": {"type": "integer", "maximum": 10}}}'),
+    req('POST a target register holding it (OpenRegister)', 'POST', ORA + '/registers', status(200, 201) + t(
+        'stored with the schema', "const r = pm.response.json();", "pm.expect(r.schemas.map(String)).to.include(String(pm.collectionVariables.get('form_schema_id')));",
+        "pm.collectionVariables.set('form_register_id', r.id);"),
+        body='{"title": "Newman form register {{run}}", "slug": "' + FREG + '", "schemas": [{{form_schema_id}}]}'),
+    req('GET registration-forms/target without a scope is refused', 'GET', RF + '/target', status(400) + ERR('missing_scope')),
+    req('GET registration-forms/target (non-admin) is refused', 'GET', RF + '/target?register=' + FREG + '&schema=' + FSCH, ADMIN_ONLY, who=USER),
+    req('GET registration-forms/target (anonymous) is refused', 'GET', RF + '/target?register=' + FREG + '&schema=' + FSCH, REFUSED_ANON, who=None),
+    req('GET registration-forms/target names the properties and the channels', 'GET', RF + '/target?register=' + FREG + '&schema=' + FSCH + '&channelProperty=channel', status(200) + t(
+        'read from the schema', "const b = pm.response.json();",
+        "pm.expect(b.properties).to.have.members(['title', 'channel', 'kind', 'amount']);",
+        "pm.expect(b.channels).to.eql(['web', 'counter']);", "pm.expect(b.note).to.eql(null);")),
+    req('GET registration-forms/target for a schema the register lacks', 'GET', RF + '/target?register=' + FREG + '&schema=newman-missing', status(200) + t(
+        'nothing read, and the note says why', "const b = pm.response.json();",
+        "pm.expect(b.properties).to.eql(null);", "pm.expect(b.channels).to.eql(null);", "pm.expect(b.note).to.include('holds no schema called');")),
+    req('GET registration-forms without a scope is refused', 'GET', RF, status(400) + ERR('missing_scope')),
+    req('GET registration-forms (non-admin) is refused', 'GET', RFQ, ADMIN_ONLY, who=USER),
+    req('GET registration-forms: none for a new target', 'GET', RFQ, status(200) + t(
+        'empty', "pm.expect(pm.response.json()).to.eql({items: [], total: 0});")),
+    req('PUT registration-forms with a list body is refused', 'PUT', RF, status(422) + ERR('invalid_form'), body='[1, 2]'),
+    req('PUT registration-forms without register and schema is refused', 'PUT', RF, REFUSED('which register and schema'), body={'name': 'Nope', 'audience': 'client'}),
+    req('PUT registration-forms without a name is refused', 'PUT', RF, REFUSED('needs a name'), body=FORM % '"status": "draft"'),
+    req('PUT registration-forms for an unknown audience is refused', 'PUT', RF, REFUSED('Unknown audience'),
+        body=(FORM % '"name": "Nope", "status": "draft"').replace('"audience": "client"', '"audience": "martians"')),
+    req('PUT registration-forms with a field in an undeclared section is refused', 'PUT', RF, REFUSED('which it does not declare'),
+        body=FORM % '"name": "Nope", "status": "draft", "fields": [{"name": "title", "section": "elsewhere"}]'),
+    req('PUT registration-forms on a channel the target does not accept is refused', 'PUT', RF, REFUSED('It accepts: web, counter'),
+        body=(FORM % '"name": "Nope", "status": "draft"').replace('"channel": "web"', '"channel": "fax"')),
+    req('PUT registration-forms with a fee but no sign-in level is refused', 'PUT', RF, REFUSED('needs sign-in at level substantial'),
+        body=FORM % '"name": "Nope", "status": "draft", "fee": {"amount": 12.5, "currency": "EUR", "description": "Leges"}'),
+    req('PUT registration-forms open to anyone that asks a sign-in level is refused', 'PUT', RF, REFUSED('choose one of the two'),
+        body=FORM % '"name": "Nope", "status": "draft", "isPublic": true, "minTrust": "high"'),
+    req('PUT registration-forms (non-admin) is refused', 'PUT', RF, ADMIN_ONLY, who=USER, body=FORM % '"name": "Nope", "status": "draft"'),
+    req('PUT registration-forms (anonymous) is refused', 'PUT', RF, REFUSED_ANON, who=None, body=FORM % '"name": "Nope", "status": "draft"'),
+    req('PUT registration-forms saves a draft with its findings and returns its id', 'PUT', RF, status(200) + t(
+        'stored with an id', "const b = pm.response.json();", "pm.expect(b.form.id).to.match(/^[0-9a-f-]{36}$/);",
+        "pm.expect(b.form.status).to.eql('draft');", "pm.collectionVariables.set('form_id', b.form.id);") + t(
+        'the unknown field is a finding on that field', "const f = pm.response.json().findings;",
+        "pm.expect(f.some(x => x.field === 'nosuch' && x.code === 'property-unknown')).to.be.true;"),
+        body=FORM % '"name": "Newman permit", "status": "draft", "fields": [{"name": "title", "section": "main", "type": "string"}, {"name": "nosuch", "section": "main"}]'),
+    req('GET registration-forms lists the draft under that id', 'GET', RFQ, status(200) + t(
+        'one draft', "const b = pm.response.json();", "pm.expect(b.total).to.eql(1);",
+        "pm.expect(b.items[0].id).to.eql(pm.collectionVariables.get('form_id'));", "pm.expect(b.items[0].status).to.eql('draft');")),
+    req('PUT publishing it while the destination refuses it is refused', 'PUT', RF, status(422) + ERR('destination_findings') + CODES('property-unknown', 'required-unmapped'),
+        body=FORM % '"id": "{{form_id}}", "name": "Newman permit", "status": "published", "fields": [{"name": "nosuch", "section": "main"}]'),
+    req('GET registration-forms: the refused publish stored nothing', 'GET', RFQ, status(200) + t(
+        'still the draft', "const b = pm.response.json();", "pm.expect(b.total).to.eql(1);", "pm.expect(b.items[0].status).to.eql('draft');",
+        "pm.expect(b.items[0].fields.map(f => f.name)).to.include('nosuch');")),
+    req('PUT publishing it as the default once it fits', 'PUT', RF, status(200) + t(
+        'same id, no findings', "const b = pm.response.json();", "pm.expect(b.form.id).to.eql(pm.collectionVariables.get('form_id'));",
+        "pm.expect(b.findings).to.eql([]);"),
+        body=FORM % ('"id": "{{form_id}}", "name": "Newman permit", "status": "published", "isDefault": true, ' + GOOD_FIELDS)),
+    req('PUT a second form with the same name is refused', 'PUT', RF, REFUSED('already exists for this type'),
+        body=FORM % ('"name": "Newman permit", "status": "draft", ' + GOOD_FIELDS)),
+    req('PUT a second published default on the same channel is refused', 'PUT', RF, REFUSED('is already the default client form on channel web'),
+        body=FORM % ('"name": "Newman permit two", "status": "published", "isDefault": true, ' + GOOD_FIELDS)),
+    req('GET registration-forms: one published default', 'GET', RFQ, status(200) + t(
+        'published in place', "const b = pm.response.json();", "pm.expect(b.total).to.eql(1);",
+        "pm.expect(b.items[0]).to.include({status: 'published', isDefault: true, name: 'Newman permit'});",
+        "pm.expect(b.items[0].fields.map(f => f.name)).to.eql(['title']);")),
+    req('POST registration-forms/{id}/journey with a destination that is not an object is refused', 'POST', RF + '/{{form_id}}/journey', status(400) + ERR('invalid_destination'), body={'destination': 'elsewhere'}),
+    req('POST registration-forms/{id}/journey for an unknown form is 404', 'POST', RF + '/00000000-0000-4000-8000-000000000000/journey', status(404) + ERR('form_not_found'), body={}),
+    req('POST registration-forms/{id}/journey (non-admin) is refused', 'POST', RF + '/{{form_id}}/journey', ADMIN_ONLY, who=USER, body={}),
+    req('POST registration-forms/{id}/journey (anonymous) is refused', 'POST', RF + '/{{form_id}}/journey', REFUSED_ANON, who=None, body={}),
+    req('POST registration-forms/{id}/journey into a schema the register lacks is refused', 'POST', RF + '/{{form_id}}/journey', status(422) + ERR('journey_refused') + CODES('destination-unchecked'),
+        body='{"destination": {"register": "' + FREG + '", "schema": "newman-missing"}}'),
+    req('POST registration-forms/{id}/journey authors the one-step journey', 'POST', RF + '/{{form_id}}/journey', status(200) + t(
+        'one form step writing the form into its target', "const b = pm.response.json();",
+        "pm.expect(b.journeyRef).to.match(/^[0-9a-f-]{36}$/);", "pm.expect(b.journey.id).to.eql(b.journeyRef);",
+        "pm.expect(b.journey).to.include({title: 'Newman permit', status: 'published', access: 'authenticated', sourceForm: pm.collectionVariables.get('form_id')});",
+        "const step = b.journey.steps[0];", "pm.expect(b.journey.steps).to.have.length(1);",
+        "pm.expect(step.formId).to.eql(pm.collectionVariables.get('form_id'));",
+        "pm.expect(step.writes[0].schema).to.eql('newman-ftarget-' + pm.collectionVariables.get('run'));",
+        "pm.expect(step.writes[0].mapping.fixed).to.eql({kind: 'permit'});",
+        "pm.collectionVariables.set('form_journey_id', b.journeyRef);"), body={}),
+    req('POST registration-forms/{id}/journey again answers the same journey', 'POST', RF + '/{{form_id}}/journey', status(200) + t(
+        'no second journey', "pm.expect(pm.response.json().journeyRef).to.eql(pm.collectionVariables.get('form_journey_id'));"), body={}),
+    req('POST journeys/check without a journey is refused', 'POST', P + '/journeys/check', status(400) + ERR('invalid_journey'), body={'steps': []}),
+    req('POST journeys/check (non-admin) is refused', 'POST', P + '/journeys/check', ADMIN_ONLY, who=USER, body=J_OK),
+    req('POST journeys/check accepts a write that fits', 'POST', P + '/journeys/check', status(200) + t(
+        'accepted', "pm.expect(pm.response.json()).to.eql({accepted: true, findings: []});"), body=J_OK),
+    req('POST journeys/check names what does not fit', 'POST', P + '/journeys/check', status(200) + t(
+        'not accepted', "pm.expect(pm.response.json().accepted).to.eql(false);") + CODES('property-unknown', 'required-unmapped') + t(
+        'each finding names its step and write', "pm.response.json().findings.forEach(f => pm.expect(f).to.include({step: 's1', write: 'submission'}));"), body=J_BAD),
+    req('POST journeys/check: writes that are not a list', 'POST', P + '/journeys/check', status(200) + CODES('writes-invalid'),
+        body={'journey': {'title': 'Newman', 'steps': [{'id': 's1', 'writes': 'none'}]}}),
+    req('POST journeys refuses a journey whose write does not fit', 'POST', P + '/journeys', status(422) + ERR('journey_refused') + CODES('property-unknown'), body=J_BAD),
+    req('POST journeys (non-admin) is refused', 'POST', P + '/journeys', ADMIN_ONLY, who=USER, body=J_OK),
+    req('POST journeys (anonymous) is refused', 'POST', P + '/journeys', REFUSED_ANON, who=None, body=J_OK),
+    req('POST journeys saves a journey and returns its id', 'POST', P + '/journeys', status(200) + t(
+        'stored with an id', "const b = pm.response.json();", "pm.expect(b.id).to.match(/^[0-9a-f-]{36}$/);",
+        "pm.expect(b.journey.title).to.eql('Newman journey');", "pm.collectionVariables.set('journey_id', b.id);"), body=J_OK),
+    req('POST journeys with its id renames it in place', 'POST', P + '/journeys', status(200) + t(
+        'same id', "pm.expect(pm.response.json().id).to.eql(pm.collectionVariables.get('journey_id'));"), body=J_RENAMED),
+    req('GET the journey (OpenRegister) carries the new title', 'GET', '/index.php/apps/openregister/api/objects/buildiq/journey/{{journey_id}}', status(200) + t(
+        'renamed, one step', "const j = pm.response.json();", "pm.expect(j.title).to.eql('Newman journey renamed');", "pm.expect(j.steps).to.have.length(1);")),
+    req('POST forms/destination-check without a manifest is refused', 'POST', DC, status(400) + ERR('invalid_manifest'), body={'appSlug': 'newman-dc', 'manifest': 'none'}),
+    req('POST forms/destination-check (non-admin, not an editor) is refused', 'POST', DC, status(403) + ERR('forbidden'), who=USER, body=PAGE % ('title', 'title')),
+    req('POST forms/destination-check (anonymous) is refused', 'POST', DC, REFUSED_ANON, who=None, body=PAGE % ('title', 'title')),
+    req('POST forms/destination-check accepts a form page that fits', 'POST', DC, status(200) + t(
+        'accepted', "pm.expect(pm.response.json()).to.eql({accepted: true, findings: []});"), body=PAGE % ('title', 'title')),
+    req('POST forms/destination-check marks each finding on its page', 'POST', DC, status(200) + t(
+        'not accepted, on page apply', "const b = pm.response.json();", "pm.expect(b.accepted).to.eql(false);",
+        "b.findings.forEach(f => pm.expect(f).to.include({page: 'apply', pageIndex: 0}));") + CODES('property-unknown', 'required-unmapped'), body=PAGE % ('nope', 'nope')),
+    req('DELETE the saved journey (OpenRegister)', 'DELETE', '/index.php/apps/openregister/api/objects/buildiq/journey/{{journey_id}}', status(200, 204)),
+    req('DELETE the form journey (OpenRegister)', 'DELETE', '/index.php/apps/openregister/api/objects/buildiq/journey/{{form_journey_id}}', status(200, 204)),
+    req('DELETE the form (OpenRegister)', 'DELETE', '/index.php/apps/openregister/api/objects/buildiq/registrationForm/{{form_id}}', status(200, 204)),
+    req('GET registration-forms: gone', 'GET', RFQ, status(200) + t('empty again', "pm.expect(pm.response.json().total).to.eql(0);")),
+    req('DELETE the target register (OpenRegister)', 'DELETE', ORA + '/registers/{{form_register_id}}', status(200, 204)),
+    req('DELETE the target schema (OpenRegister)', 'DELETE', ORA + '/schemas/{{form_schema_id}}', status(200, 204)),
+]})
+
 coll = {
     'info': {
         'name': 'buildiq-api-flows',
@@ -337,11 +476,11 @@ coll = {
                        'then walks: branch, diff, merge preview and refusals, release, history, connections; insights and health samples; '
                        'record tests that pass, then fail and hold back a release; an automation through create, compile, enable, dry-run, '
                        'disable, rename and delete; a manual automation run on a seeded record (delete while its run is pending is a 409); '
-                       'publish, unpublish and delete of the app; a decision-table rule set authored, evaluated, tested and exported; a per-user override on a hybrid app (allowed, owner-scoped, listed to the admin without its body, cleared); a page layout saved, listed, renamed in place and re-cut refusals. Every write is read back; non-admin and anonymous refusals on the real objects. '
+                       'publish, unpublish and delete of the app; a decision-table rule set authored, evaluated, tested and exported; a per-user override on a hybrid app (allowed, owner-scoped, listed to the admin without its body, cleared); a page layout saved, listed, renamed in place and re-cut refusals; a registration form on a seeded target (target read, every validation refusal, a draft saved with its findings, a refused publish that stores nothing, published as the one default), its one-step journey, the journey designer check/save/rename and the page designer destination check. Every write is read back; non-admin and anonymous refusals on the real objects. '
                        'Setup/teardown as buildiq-api-read. Leaves one disabled manual automation whose flow run waits for cron.',
         'schema': 'https://schema.getpostman.com/json/collection/v2.1.0/collection.json'},
     'item': [SETUP] + folders + [TEARDOWN],
-    'variable': src['variable'] + [{'key': k, 'value': ''} for k in ('run', 'app_uuid', 'development_uuid', 'staging_uuid', 'production_uuid', 'record_test_id', 'automation_uuid', 'manual_uuid', 'message_uuid', 'rule_set_id', 'rule_case_ok', 'rule_case_bad', 'hybrid_uuid', 'user_delta_uuid', 'layout_id')],
+    'variable': src['variable'] + [{'key': k, 'value': ''} for k in ('run', 'app_uuid', 'development_uuid', 'staging_uuid', 'production_uuid', 'record_test_id', 'automation_uuid', 'manual_uuid', 'message_uuid', 'rule_set_id', 'rule_case_ok', 'rule_case_bad', 'hybrid_uuid', 'user_delta_uuid', 'layout_id', 'form_schema_id', 'form_register_id', 'form_id', 'form_journey_id', 'journey_id')],
 }
 out = f'{REPO}/tests/integration/buildiq-api-flows.postman_collection.json'
 json.dump(coll, open(out, 'w'), indent=2, ensure_ascii=False)
