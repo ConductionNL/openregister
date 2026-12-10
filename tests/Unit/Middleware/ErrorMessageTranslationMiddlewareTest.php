@@ -45,6 +45,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 				$nl = [
 					'You may not change this object.' => 'Je mag dit object niet wijzigen.',
 					'Party "%s" cannot be its own parent' => 'Partij "%s" kan niet haar eigen ouder zijn',
+					'Calendar %s not found for user' => 'Agenda %s niet gevonden voor de gebruiker',
 				];
 
 				return vsprintf(($nl[$text] ?? $text), $parameters);
@@ -107,7 +108,132 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 
 		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => 'Party "a-1" cannot be its own parent, twice'], 400));
 		$this->assertSame('Party "a-1" cannot be its own parent, twice', $out->getData()['error']);
+
+		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => 'Calendar personal not found for user'], 404));
+		$this->assertSame('Agenda personal niet gevonden voor de gebruiker', $out->getData()['error']);
 	}//end testATemplatedRefusalIsTranslatedWithItsValue()
+
+	/**
+	 * The fixed refusals of the integration links (calendar, Deck, mail, contact, task,
+	 * note, Talk, xWiki, OpenProject, Polls, Cospend, Analytics, Photos, shares) are keys
+	 * in every backend locale, translated everywhere but English (#1904 areas 5 to 8).
+	 *
+	 * @return void
+	 */
+	public function testTheIntegrationLinkRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'Calendar event not found',
+			'Calendar object is not a VEVENT',
+			'Calendar object is not a VTODO',
+			'Deck card not found',
+			'Deck link not found',
+			'Deck is not available',
+			'Mail account not found',
+			'Mail account not accessible to this user',
+			'Task not found',
+			'Contact not found',
+			'Contact link not found',
+			'Note not found',
+			'Card already linked to this object',
+			'Page already linked to this object',
+			'Work package already linked to this object',
+			'Room already linked to this object',
+			'Report already linked to this object',
+			'Project already linked to this object',
+			'Poll already linked to this object',
+			'Talk link not found',
+			'xWiki link not found',
+			'Time-tracker link not found',
+			'Poll link not found',
+			'Talk room not found',
+			'Poll not found',
+			'Photos album not found',
+			'Share not found',
+			'Title is required',
+			'Page title is required',
+			'Subject is required',
+			'Space is required',
+			'URL is required',
+			'Report name is required',
+			'Project name is required',
+			'User not found',
+			'Unsupported share type',
+			'Party not found',
+			'You may not change this object, so you cannot share its files.',
+			'This schema does not allow external Talk participants',
+			'Unknown entry type',
+			'TimeManager entry not found',
+			'Photo link not found',
+			'Party link not found',
+			'POI already linked to this object',
+			'Operation already linked to this object',
+			'OpenProject link not found',
+			'Only administrators can unlink Flow operations',
+			'Only administrators can link Flow operations',
+			'Maps POI not found',
+			'Map link not found',
+			'Flow operation not found',
+			'Flow link not found',
+			'Entry already linked to this object',
+			'Cospend project not found',
+			'Cospend link not found',
+			'Cospend bill not found',
+			'Collectives page not found',
+			'Collective link not found',
+			'Bookmark not found',
+			'Bookmark link not found',
+			'Bookmark already linked to this object',
+			'Bill already linked to this object',
+			'Analytics report not found',
+			'Analytics link not found',
+			'Album already linked to this object',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertNotEmpty($files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheIntegrationLinkRefusalsAreInEveryCatalogue()
+
+	/**
+	 * The account, share, party, time-booking and external-table refusals are keys in
+	 * every backend locale, translated everywhere but English (#1904 area 9).
+	 *
+	 * @return void
+	 */
+	public function testTheAccountAndSourceRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'Invalid URL provided',
+			'Invalid email address',
+			'File does not belong to this object',
+			'Current password is incorrect',
+			'Avatar image must be smaller than 5 MB',
+			'Authentication required',
+			'A party query needs a search term',
+			'No pending deactivation request',
+			'Invalid expiration date',
+			'Link a TimeManager client or task to this object before booking time on it',
+			'This external table has no primary key; rows cannot be updated or deleted.',
+			'The update contains no writable columns.',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertNotEmpty($files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheAccountAndSourceRefusalsAreInEveryCatalogue()
 
 	/**
 	 * Every template is a key in every backend locale, and every translation keeps exactly one `%s`.
