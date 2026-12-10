@@ -10,6 +10,7 @@
                     "a",
                     "b@example.com"
                 ],
+                "replyTo": null,
                 "subject": null,
                 "date": null,
                 "messageId": null,
@@ -33,6 +34,7 @@
                 "cc": [
                     "one@example.com"
                 ],
+                "replyTo": null,
                 "subject": null,
                 "date": null,
                 "messageId": null,
@@ -56,6 +58,7 @@
                     "\"open, quote <q@example.com>\""
                 ],
                 "cc": [],
+                "replyTo": null,
                 "subject": null,
                 "date": null,
                 "messageId": null,
@@ -77,6 +80,7 @@
                 "from": null,
                 "to": [],
                 "cc": [],
+                "replyTo": null,
                 "subject": "alt",
                 "date": null,
                 "messageId": null,
@@ -101,6 +105,7 @@
                 "from": null,
                 "to": [],
                 "cc": [],
+                "replyTo": null,
                 "subject": "mixed",
                 "date": null,
                 "messageId": null,
@@ -240,9 +245,7 @@
         "flat": {
             "returned": "\"To: x@y, z@w\\nSubject: 0\\nDate: yesterday-ish\\n\\ncaf\\u00e9\""
         },
-        "warnings": [
-            "2: Array to string conversion"
-        ],
+        "warnings": [],
         "log": []
     },
     "date-garbage": {
@@ -251,6 +254,7 @@
                 "from": null,
                 "to": [],
                 "cc": [],
+                "replyTo": null,
                 "subject": null,
                 "date": null,
                 "messageId": null,
@@ -275,6 +279,7 @@
                 "from": null,
                 "to": [],
                 "cc": [],
+                "replyTo": null,
                 "subject": null,
                 "date": {
                     "date": "2026-05-11 14:00:00.000000",
@@ -300,6 +305,7 @@
                 "from": null,
                 "to": [],
                 "cc": [],
+                "replyTo": null,
                 "subject": null,
                 "date": {
                     "date": "0026-05-11 14:00:00.000000",
@@ -325,6 +331,7 @@
                 "from": null,
                 "to": [],
                 "cc": [],
+                "replyTo": null,
                 "subject": null,
                 "date": {
                     "date": "2026-05-11 14:00:00.000000",
@@ -350,6 +357,7 @@
                 "from": null,
                 "to": [],
                 "cc": [],
+                "replyTo": null,
                 "subject": null,
                 "date": {
                     "date": "2026-05-11 14:00:00.000000",
@@ -375,6 +383,7 @@
                 "from": null,
                 "to": [],
                 "cc": [],
+                "replyTo": null,
                 "subject": "empty",
                 "date": null,
                 "messageId": null,
@@ -409,6 +418,7 @@
                 "from": null,
                 "to": [],
                 "cc": [],
+                "replyTo": null,
                 "subject": "from file",
                 "date": null,
                 "messageId": null,
@@ -433,6 +443,7 @@
                 "from": "alice@example.com",
                 "to": [],
                 "cc": [],
+                "replyTo": null,
                 "subject": null,
                 "date": null,
                 "messageId": null,
@@ -457,6 +468,7 @@
                 "from": null,
                 "to": [],
                 "cc": [],
+                "replyTo": null,
                 "subject": "Hello",
                 "date": null,
                 "messageId": null,
@@ -483,6 +495,7 @@
                     "bob@example.com"
                 ],
                 "cc": [],
+                "replyTo": null,
                 "subject": null,
                 "date": null,
                 "messageId": null,
@@ -498,9 +511,7 @@
         "flat": {
             "returned": "\"To: bob@example.com\\n\\nBody text.\\r\""
         },
-        "warnings": [
-            "2: Array to string conversion"
-        ],
+        "warnings": [],
         "log": []
     },
     "headers-with-date": {
@@ -509,6 +520,7 @@
                 "from": null,
                 "to": [],
                 "cc": [],
+                "replyTo": null,
                 "subject": "d",
                 "date": {
                     "date": "2026-05-11 14:00:00.000000",
@@ -526,7 +538,7 @@
             "attachments": []
         },
         "flat": {
-            "threw": "Error: Object of class DateTimeImmutable could not be converted to string"
+            "returned": "\"Subject: d\\nDate: 2026-05-11T14:00:00+02:00\\n\\nBody text.\\r\""
         },
         "warnings": [],
         "log": []
@@ -537,6 +549,7 @@
                 "from": null,
                 "to": [],
                 "cc": [],
+                "replyTo": null,
                 "subject": "h",
                 "date": null,
                 "messageId": null,
@@ -561,6 +574,7 @@
                 "from": null,
                 "to": [],
                 "cc": [],
+                "replyTo": null,
                 "subject": "level 1",
                 "date": null,
                 "messageId": null,
@@ -583,6 +597,7 @@
                             "from": "inner@example.com",
                             "to": [],
                             "cc": [],
+                            "replyTo": null,
                             "subject": "level 0",
                             "date": null,
                             "messageId": null,
@@ -610,6 +625,7 @@
                 "from": null,
                 "to": [],
                 "cc": [],
+                "replyTo": null,
                 "subject": "level 5",
                 "date": null,
                 "messageId": null,
@@ -632,6 +648,7 @@
                             "from": null,
                             "to": [],
                             "cc": [],
+                            "replyTo": null,
                             "subject": "level 4",
                             "date": null,
                             "messageId": null,
@@ -654,6 +671,7 @@
                                         "from": null,
                                         "to": [],
                                         "cc": [],
+                                        "replyTo": null,
                                         "subject": "level 3",
                                         "date": null,
                                         "messageId": null,
@@ -676,6 +694,7 @@
                                                     "from": null,
                                                     "to": [],
                                                     "cc": [],
+                                                    "replyTo": null,
                                                     "subject": "level 2",
                                                     "date": null,
                                                     "messageId": null,
@@ -720,6 +739,7 @@
                 "from": null,
                 "to": [],
                 "cc": [],
+                "replyTo": null,
                 "subject": "mixed",
                 "date": null,
                 "messageId": null,
@@ -753,6 +773,7 @@
                 "from": null,
                 "to": [],
                 "cc": [],
+                "replyTo": null,
                 "subject": "level 2",
                 "date": null,
                 "messageId": null,

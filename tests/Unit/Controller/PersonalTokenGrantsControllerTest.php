@@ -64,6 +64,7 @@ use ReflectionMethod;
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\TokenGrantTerms::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Exception\GrantExceedsGranterException::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Rbac\PersonalTokenActor::class)]
 class PersonalTokenGrantsControllerTest extends TestCase {
 	/**
 	 * Stored user values, keyed by "uid/key".

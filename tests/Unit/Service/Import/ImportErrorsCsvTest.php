@@ -25,6 +25,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\OpenRegister\Service\Import\ImportErrorsCsv
  * @uses \OCA\OpenRegister\Service\Export\SpreadsheetCell
+ * @uses \OCA\OpenRegister\Kernel\Contracts\CsvCell
  */
 class ImportErrorsCsvTest extends TestCase {
 

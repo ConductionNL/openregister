@@ -134,6 +134,8 @@ use OCA\OpenRegister\Db\MagicMapper\MagicRbacSupport;
  * @uses \OCA\OpenRegister\Service\Rbac\ClearanceResolver
  * @uses \OCA\OpenRegister\Service\Rbac\TokenGrantNarrower
  * @uses \OCA\OpenRegister\Service\Rbac\UndecidablePosture
+ * @uses \OCA\OpenRegister\Db\MagicMapper\RbacMatchValue
+ * @uses \OCA\OpenRegister\Service\Rbac\NarrowedAuthorization
  */
 class MagicRbacHandlerConditionalRuleTenancyTest extends TestCase {
 

@@ -218,6 +218,11 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
  * @uses \OCA\OpenRegister\Service\Retention\ExpiryDeclaration
  * @uses \OCA\OpenRegister\Service\Schemas\SchemaRefInRegister
  * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditedChange
+ * @uses \OCA\OpenRegister\Db\Schema\ConfigurationCheck
+ * @uses \OCA\OpenRegister\Db\Schema\InlineComposition
+ * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealRules
+ * @uses \OCA\OpenRegister\Support\RouteUrlTemplate
+ * @uses \OCA\OpenRegister\Db\Schema\PropertySourceConfigShape
  */
 class SaveObjectOrphanCleanupTest extends TestCase {
 

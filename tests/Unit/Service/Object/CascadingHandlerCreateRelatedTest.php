@@ -65,6 +65,7 @@ abstract class CascadeSaveHandlerDouble implements SaveObjectInterface {
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SaveActor
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
  * @uses \OCA\OpenRegister\Service\Object\ObjectUpdateOptions
+ * @uses \OCA\OpenRegister\Db\Schema\InlineComposition
  */
 class CascadingHandlerCreateRelatedTest extends TestCase {
 

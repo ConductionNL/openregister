@@ -65,6 +65,9 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Delegation\DelegationVerdict
  * @uses \OCA\OpenRegister\Service\SystemOperationContext
  * @uses \OCA\OpenRegister\Service\Audit\AuditRowAttribution
+ * @uses \OCA\OpenRegister\Db\DelegationGrant
+ * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Db\AuditTrail
  */
 class ActingHumanGuardTest extends TestCase {
 

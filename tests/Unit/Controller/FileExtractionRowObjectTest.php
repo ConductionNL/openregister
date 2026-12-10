@@ -178,4 +178,30 @@ class FileExtractionRowObjectTest extends TestCase {
 			self::assertArrayNotHasKey('objectUuid', $row);
 		}
 	}//end testWithoutAFinderTheRowsAreUnchanged()
+
+	/**
+	 * A file that is gone, or whose lookup fails, names no object and does not break the listing.
+	 *
+	 * @return void
+	 */
+	public function testAMissingOrUnreadableFileNamesNoObject(): void {
+		$this->rootFolder = $this->createMock(IRootFolder::class);
+		$this->rootFolder->expects(self::exactly(2))->method('getFirstNodeById')->willReturnCallback(
+			static function (int $id): ?File {
+				if ($id === 42) {
+					return null;
+				}
+
+				throw new \RuntimeException('storage unavailable');
+			}
+		);
+		$this->objectFinder->expects(self::never())->method('findAcrossAllSources');
+
+		$rows = $this->controller(finder: $this->objectFinder)->index()->getData()['data'];
+
+		self::assertSame([42, 43], array_column($rows, 'id'));
+		foreach ($rows as $row) {
+			self::assertArrayNotHasKey('objectUuid', $row);
+		}
+	}//end testAMissingOrUnreadableFileNamesNoObject()
 }//end class

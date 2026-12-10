@@ -109,6 +109,8 @@ use Throwable;
  * @uses   \OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation
  * @uses   \OCA\OpenRegister\Db\Schema\PropertyAuthorization
  * @uses   \OCA\OpenRegister\Db\Schema\SchemaPropertyDocument
+ * @uses \OCA\OpenRegister\Db\Schema\InlineComposition
+ * @uses \OCA\OpenRegister\Support\RouteUrlTemplate
  */
 class SaveObjectActingHumanGuardTest extends TestCase {
 

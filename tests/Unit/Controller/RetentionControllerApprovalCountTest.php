@@ -53,7 +53,6 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\Archival\DestructionReviewService;
 use OCA\OpenRegister\Service\Archival\DestructionService;
-use OCA\OpenRegister\Service\Object\SaveObject;
 use OCA\OpenRegister\Service\RetentionService;
 use OCA\OpenRegister\Service\Settings\ObjectRetentionHandler;
 use OCP\BackgroundJob\IJobList;
@@ -119,7 +118,6 @@ class RetentionControllerApprovalCountTest extends TestCase {
 			$request,
 			$this->createMock(RetentionService::class),
 			$this->createMock(ObjectRetentionHandler::class),
-			$this->createMock(SaveObject::class),
 			$objectMapper,
 			$this->createMock(SchemaMapper::class),
 			$this->auditMapper,

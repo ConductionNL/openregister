@@ -68,6 +68,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses \OCA\OpenRegister\Service\Credential\OAuth2Tokens
  * @uses \OCA\OpenRegister\Service\Credential\TokenResponseOptions
  * @uses \OCA\OpenRegister\Service\Credential\OutsideCustody
+ * @uses \OCA\OpenRegister\Service\Credential\OAuth2InstanceOrigin
  */
 class CredentialOAuth2MintTest extends TestCase {
 	/** @var array<string, mixed>|null The property bag that reached saveObject(). */

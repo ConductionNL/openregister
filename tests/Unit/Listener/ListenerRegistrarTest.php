@@ -15,11 +15,13 @@ use OCA\OpenRegister\Event\DraftDeletedEvent;
 use OCA\OpenRegister\Kernel\Contracts\Processes\ObjectWriteCacheFollowerInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectWriteValidatorInterface;
 use OCA\OpenRegister\Kernel\Contracts\Processes\ObjectWritePushInterface;
+use OCA\OpenRegister\Kernel\Contracts\RegisterFlowWriteThroughInterface;
 use OCA\OpenRegister\Listener\NotifyPushListener;
 use OCA\OpenRegister\Listener\DetectionPatternValidationListener;
 use OCA\OpenRegister\Listener\RedactionPolicyCacheListener;
+use OCA\OpenRegister\Listener\RegisterFlowWriteThroughListener;
 use OCA\OpenRegister\Listener\ListenerRegistrar;
-use OCA\OpenRegister\Notifications\Listener\NotificationDedupePruneListener;
+use OCA\OpenRegister\Service\Archival\DraftTrailRedactionListener;
 use OCA\OpenRegister\Service\ContractBindings;
 use OCA\OpenRegister\Service\PlatformServiceRegistrar;
 use OCP\EventDispatcher\IEventListener;
@@ -74,6 +76,7 @@ class ListenerRegistrarTest extends TestCase {
 
 		$this->assertSame(
 			[
+				RegisterFlowWriteThroughInterface::class => RegisterFlowWriteThroughListener::class,
 				ObjectWriteValidatorInterface::class => DetectionPatternValidationListener::class,
 				ObjectWriteCacheFollowerInterface::class => RedactionPolicyCacheListener::class,
 				ObjectWritePushInterface::class => NotifyPushListener::class,
@@ -167,7 +170,7 @@ class ListenerRegistrarTest extends TestCase {
 		ListenerRegistrar::register(context: $context);
 
 		$this->assertSame(
-			['event' => DraftDeletedEvent::class, 'listener' => NotificationDedupePruneListener::class],
+			['event' => DraftDeletedEvent::class, 'listener' => DraftTrailRedactionListener::class],
 			end($context->listeners)
 		);
 	}//end testTheDraftListenersComeLast()

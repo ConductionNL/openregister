@@ -52,6 +52,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Formats\IbanFormat
  * @uses   \OCA\OpenRegister\Formats\NlPhoneFormat
  * @uses   \OCA\OpenRegister\Formats\WebsiteFormat
+ * @uses \OCA\OpenRegister\Service\Object\ExactMultipleOfParsers
  */
 class ValidateObjectFormatRefusalTest extends TestCase {
 

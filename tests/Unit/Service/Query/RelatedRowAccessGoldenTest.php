@@ -78,6 +78,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Service\Query\RelatedRowBlockField
  * @uses \OCA\OpenRegister\Service\Query\RelatedRowClauseBatch
  * @uses \OCA\OpenRegister\Service\Query\RelatedRowFilterTarget
+ * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealRules
  */
 class RelatedRowAccessGoldenTest extends TestCase {
 

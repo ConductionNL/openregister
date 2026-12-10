@@ -38,6 +38,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Portal;
 
 use DateTime;
+use OCA\OpenRegister\Kernel\Contracts\Core\StoredFileWriterInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Service\File\FileUpload;
 use OCA\OpenRegister\Service\File\FileTarget;
@@ -46,7 +47,6 @@ use OCA\OpenRegister\Kernel\Contracts\UploadScanUnavailable;
 use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Exception\TaskCompleteViaAppException;
 use OCA\OpenRegister\Exception\TaskValidationException;
-use OCA\OpenRegister\Service\FileWriterInterface;
 use OCA\OpenRegister\Service\Task\TaskAct;
 use OCA\OpenRegister\Service\Task\InboxListing;
 use OCA\OpenRegister\Service\Task\TaskBlockerGuard;
@@ -86,13 +86,13 @@ class PortalTaskService implements PortalTaskServiceInterface {
 	 * Constructor.
 	 *
 	 * @param PortalTaskSources $sources The task service, the task rows, the inbox and the temporal projection.
-	 * @param FileWriterInterface $files Stores uploads onto the case object.
+	 * @param StoredFileWriterInterface $files Stores uploads onto the case object.
 	 * @param LoggerInterface $logger Diagnostics.
 	 * @param UploadMalwareCheckInterface|null $malwareCheck Scans every upload before any is stored; without it uploads are refused.
 	 */
 	public function __construct(
 		private readonly PortalTaskSources $sources,
-		private readonly FileWriterInterface $files,
+		private readonly StoredFileWriterInterface $files,
 		private readonly LoggerInterface $logger,
 		private readonly ?UploadMalwareCheckInterface $malwareCheck = null,
 	) {

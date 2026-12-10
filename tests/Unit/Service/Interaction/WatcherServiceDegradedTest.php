@@ -57,6 +57,7 @@ use OCA\OpenRegister\Service\Object\PermissionAsk;
  * @uses   \OCA\OpenRegister\Db\SoftDeletion
  * @uses   \OCA\OpenRegister\Db\Schema
  * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
  */
 class WatcherServiceDegradedTest extends TestCase {
 

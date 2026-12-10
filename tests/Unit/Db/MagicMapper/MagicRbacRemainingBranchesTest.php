@@ -114,6 +114,11 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Service\SystemOperationContext
  *
  * @spec openspec/specs/rbac-scopes/spec.md
+ * @uses \OCA\OpenRegister\Db\MagicMapper\RbacMatchValue
+ * @uses \OCA\OpenRegister\Service\OrganisationContext
+ * @uses \OCA\OpenRegister\Service\Rbac\NarrowedAuthorization
+ * @uses \OCA\OpenRegister\Service\Rbac\ReadRuleTenancy
+ * @uses \OCA\OpenRegister\Service\Rbac\UndecidablePosture
  */
 final class MagicRbacRemainingBranchesTest extends TestCase {
 

@@ -77,6 +77,23 @@ interface ArchivalNominationServiceInterface {
 	 * @spec openspec/specs/retention-management/spec.md
 	 */
 	public function recompute(NominationRecompute $request): array;
+
+	/**
+	 * Give one record its own selectielijst category, then derive its nomination again.
+	 *
+	 * The trigger written on the block is `reclassify`, with who asked and why.
+	 * A null category removes an earlier assignment.
+	 *
+	 * @param NominationRecompute $request        The record, its schema, who asked and why.
+	 * @param string|null         $classification The category to assign, or null to remove the assignment.
+	 *
+	 * @return array<string, mixed> The nomination block that was written.
+	 *
+	 * @throws \OCA\OpenRegister\Exception\ValidationException When the category matches no selectielijst row.
+	 *
+	 * @spec openspec/specs/archival-destruction-workflow/spec.md
+	 */
+	public function reclassify(NominationRecompute $request, ?string $classification): array;
 	/**
 	 * Whether the lifecycle value the object just reached is one its schema calls an end.
 	 *

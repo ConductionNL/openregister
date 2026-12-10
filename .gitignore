@@ -83,6 +83,10 @@ phpqa_output.log
 **/update*Settings*
 **/rebase*
 **/setup*
+# The scratch output **/setup* exists to catch has no extension. Without this,
+# a real file such as tests/e2e/ci/setup-wizard-dismiss.spec.ts is silently
+# left out of a commit (#14215 had to rename one to get it tracked).
+!**/setup*.*
 # ...and must not match legitimate Vue components either. eslint-plugin-n's
 # `n/no-unpublished-import` reads this file with CASE-INSENSITIVE matching, so
 # `**/clearCache*` swallows `src/dialogs/settings/ClearCacheDialog.vue` even

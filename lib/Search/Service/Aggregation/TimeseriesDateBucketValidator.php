@@ -185,7 +185,7 @@ class TimeseriesDateBucketValidator {
 			return 'date-time';
 		}
 
-		$properties = ($schema->getProperties() ?? []);
+		$properties = $schema->getProperties();
 		$property = ($properties[$field] ?? null);
 		if (is_array($property) === false) {
 			return null;

@@ -48,6 +48,8 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Db\SchemaMapper\SchemaMapperServices
  * @uses   \OCA\OpenRegister\Db\SchemaMapper\SchemaReadTrace
  * @uses   \OCA\OpenRegister\Db\Tenancy\TenancyServices
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaListAnswerCache
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaRowCache
  */
 class SchemaMapperFindAllByIdentifierTest extends TestCase {
 	use RecordingQueryBuilderTrait;

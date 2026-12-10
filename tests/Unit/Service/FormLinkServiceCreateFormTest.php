@@ -48,6 +48,7 @@ use RuntimeException;
  *
  * @runTestsInSeparateProcesses
  * @preserveGlobalState disabled
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class FormLinkServiceCreateFormTest extends TestCase {
 
