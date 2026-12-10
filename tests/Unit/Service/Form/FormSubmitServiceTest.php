@@ -31,6 +31,7 @@ use OCA\OpenRegister\Service\Form\FormSubmission;
 use OCA\OpenRegister\Service\Form\FormSubmitService;
 use OCA\OpenRegister\Service\Form\FormSubmitter;
 use OCA\OpenRegister\Service\Form\FormUploadStore;
+use OCA\OpenRegister\Service\Object\DraftFinder;
 use OCA\OpenRegister\Service\Object\DraftOwner;
 use OCA\OpenRegister\Service\Object\DraftStatusPolicy;
 use OCA\OpenRegister\Service\Object\ValidateObject;
@@ -111,6 +112,14 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
  * @uses \OCA\OpenRegister\Service\Form\FormUploadIntake
  * @uses \OCA\OpenRegister\Service\Form\FormUploadTokenFiles
  * @uses \OCA\OpenRegister\Service\Object\ServerFilledProperty
+ * @uses \OCA\OpenRegister\Contract\ObjectDeletion
+ * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
+ * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
+ * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
+ * @uses \OCA\OpenRegister\Contract\ObjectSelection
+ * @uses \OCA\OpenRegister\Contract\SaveActor
+ * @uses \OCA\OpenRegister\Contract\SavePolicy
+ * @uses \OCA\OpenRegister\Contract\SearchOptions
  */
 class FormSubmitServiceTest extends TestCase {
 
@@ -316,7 +325,8 @@ class FormSubmitServiceTest extends TestCase {
 				logger: $this->createMock(LoggerInterface::class),
 				events: $events,
 				time: $time
-			)
+			),
+			drafts: new DraftFinder(objects: $this->objects, events: $events)
 		);
 	}//end setUp()
 

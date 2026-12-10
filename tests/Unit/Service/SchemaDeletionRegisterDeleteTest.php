@@ -145,10 +145,7 @@ class SchemaDeletionRegisterDeleteTest extends TestCase {
 
 		$this->service = new SchemaDeletionService(
 			$this->db,
-			new SchemaDeletionStores(
-				new \OCA\OpenRegister\Db\SchemaCatalog(registers: $this->createMock(RegisterMapper::class), schemas: $this->schemaMapper, tables: $this->magicMapper),
-				$this->auditTrailMapper
-			),
+			new SchemaDeletionStores(tables: $this->magicMapper, reader: $this->magicMapper, access: new \OCA\OpenRegister\Tests\Unit\Service\Support\FileGuardOnlyAccess(), registerMapper: $this->createMock(RegisterMapper::class), schemaMapper: $this->schemaMapper, auditTrailMapper: $this->auditTrailMapper),
 			$this->createMock(LoggerInterface::class)
 		);
 
@@ -232,8 +229,8 @@ class SchemaDeletionRegisterDeleteTest extends TestCase {
 		// Listed but never materialised: an ordinary state, skipped rather than thrown on.
 		$this->givenSchema(id: 44, uuids: null);
 
-		$this->magicMapper->method('deleteObjectsBySchema')->willReturnCallback(
-			fn (Register $register, Schema $schema, bool $hardDelete): int => count($this->rows[(int)$schema->getId()])
+		$this->magicMapper->method('deleteAllIn')->willReturnCallback(
+			fn (RegisterSchema $table, bool $hardDelete): int => count($this->rows[(int)$table->schema->getId()])
 		);
 		$this->auditTrailMapper->expects($this->exactly(3))->method('recordObjectEvent');
 		$this->db->expects($this->once())->method('beginTransaction');
@@ -261,7 +258,7 @@ class SchemaDeletionRegisterDeleteTest extends TestCase {
 		$this->givenSchema(id: 42, uuids: ['a-1']);
 		$this->givenSchema(id: 43, uuids: ['b-1'], archival: true);
 
-		$this->magicMapper->expects($this->never())->method('deleteObjectsBySchema');
+		$this->magicMapper->expects($this->never())->method('deleteAllIn');
 		$this->auditTrailMapper->expects($this->never())->method('recordObjectEvent');
 		$this->db->expects($this->never())->method('beginTransaction');
 
@@ -285,7 +282,7 @@ class SchemaDeletionRegisterDeleteTest extends TestCase {
 		$this->givenSchema(id: 43, uuids: ['b-1', 'b-2']);
 		$this->rows[43][1]->setFrozen(['by' => 'alice', 'at' => '2026-01-01T00:00:00+00:00', 'reason' => 'kept']);
 
-		$this->magicMapper->expects($this->never())->method('deleteObjectsBySchema');
+		$this->magicMapper->expects($this->never())->method('deleteAllIn');
 		$this->auditTrailMapper->expects($this->never())->method('recordObjectEvent');
 		$this->db->expects($this->never())->method('commit');
 
@@ -307,7 +304,7 @@ class SchemaDeletionRegisterDeleteTest extends TestCase {
 			}
 		);
 
-		$this->magicMapper->expects($this->never())->method('deleteObjectsBySchema');
+		$this->magicMapper->expects($this->never())->method('deleteAllIn');
 		$this->db->expects($this->once())->method('rollBack');
 
 		$this->expectException(ObjectStateWriteException::class);
@@ -324,7 +321,7 @@ class SchemaDeletionRegisterDeleteTest extends TestCase {
 		$this->givenSchema(id: 42, uuids: ['a-1']);
 		$this->rows[42][0]->setArchived(['by' => 'anna', 'at' => '2026-09-12T00:00:00+00:00', 'reason' => 'closed']);
 
-		$this->magicMapper->expects($this->never())->method('deleteObjectsBySchema');
+		$this->magicMapper->expects($this->never())->method('deleteAllIn');
 
 		$this->expectException(ObjectStateWriteException::class);
 
@@ -340,7 +337,7 @@ class SchemaDeletionRegisterDeleteTest extends TestCase {
 		$this->givenSchema(id: 42, uuids: ['a-1']);
 		$this->rows[42][0]->setLocked(['kind' => ObjectEntity::LOCK_KIND_USER, 'user' => 'bob']);
 
-		$this->magicMapper->expects($this->never())->method('deleteObjectsBySchema');
+		$this->magicMapper->expects($this->never())->method('deleteAllIn');
 
 		$this->expectException(LockedException::class);
 
@@ -356,7 +353,7 @@ class SchemaDeletionRegisterDeleteTest extends TestCase {
 		$this->givenSchema(id: 42, uuids: array_map(strval(...), range(1, 501)));
 		$this->rows[42][500]->setFrozen(['by' => 'alice', 'at' => '2026-01-01T00:00:00+00:00', 'reason' => 'kept']);
 
-		$this->magicMapper->expects($this->never())->method('deleteObjectsBySchema');
+		$this->magicMapper->expects($this->never())->method('deleteAllIn');
 
 		$this->expectException(ObjectStateWriteException::class);
 
@@ -372,7 +369,7 @@ class SchemaDeletionRegisterDeleteTest extends TestCase {
 		$this->givenSchema(id: 42, uuids: ['a-1']);
 		$this->rows[42][0]->setFrozen(['by' => 'alice', 'at' => '2026-01-01T00:00:00+00:00', 'reason' => 'kept']);
 
-		$this->magicMapper->expects($this->never())->method('deleteObjectsBySchema');
+		$this->magicMapper->expects($this->never())->method('deleteAllIn');
 		$this->auditTrailMapper->expects($this->never())->method('recordObjectEvent');
 
 		$this->expectException(ObjectStateWriteException::class);
@@ -389,9 +386,11 @@ class SchemaDeletionRegisterDeleteTest extends TestCase {
 		$this->givenSchema(id: 42, uuids: ['a-1']);
 		$this->givenSchema(id: 43, uuids: ['b-1']);
 
-		$this->magicMapper->method('deleteObjectsBySchema')->willReturnCallback(
-			static function (Register $register, Schema $schema, bool $hardDelete): int {
-				if ((int)$schema->getId() === 43) {
+		$this->magicMapper->method('deleteAllIn')->willReturnCallback(
+			static function (RegisterSchema $table, bool $hardDelete): int {
+				$register = $table->register;
+				$schema   = $table->schema;
+if ((int)$schema->getId() === 43) {
 					throw new RuntimeException('disk full');
 				}
 
@@ -417,7 +416,7 @@ class SchemaDeletionRegisterDeleteTest extends TestCase {
 	public function testAnUnresolvableSchemaIdIsSkipped(): void {
 		$this->givenSchema(id: 42, uuids: ['a-1']);
 
-		$this->magicMapper->method('deleteObjectsBySchema')->willReturn(1);
+		$this->magicMapper->method('deleteAllIn')->willReturn(1);
 
 		$result = $this->service->deleteObjectsByRegister(register: $this->register([42, 999]));
 

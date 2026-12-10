@@ -51,7 +51,7 @@ class BulkTranslationService implements BulkTranslationServiceInterface {
 	 * Constructor.
 	 *
 	 * @param TranslationProviderInterface $provider     The translation provider.
-	 * @param TranslationStores            $stores       The translation mapper and translation handler.
+	 * @param TranslationStores            $stores       The translation mapper and object reader.
 	 * @param SchemaMapperInterface        $schemaMapper The schema mapper.
 	 * @param LoggerInterface              $logger       The logger.
 	 */
@@ -104,7 +104,7 @@ class BulkTranslationService implements BulkTranslationServiceInterface {
 			return 'schema-not-resolvable';
 		}
 
-		$translatableProps = $this->stores->translationHandler->getTranslatableProperties($schema);
+		$translatableProps = $this->stores->objectReader->translatableProperties(schema: $schema);
 		if (count($translatableProps) === 0) {
 			return 'no-translatable-properties';
 		}

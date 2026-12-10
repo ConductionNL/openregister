@@ -13,7 +13,7 @@ namespace OCA\OpenRegister\Tests\Unit\BackgroundJob;
 
 use OCA\OpenRegister\BackgroundJob\SharerAccessSweepJob;
 use OCA\OpenRegister\Db\MagicMapper\StatisticsScope;
-use OCA\OpenRegister\Db\MagicMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Service\File\FolderManagementHandler;
@@ -40,13 +40,13 @@ use RuntimeException;
 final class SharerAccessSweepJobTest extends TestCase {
 	private SharerFolderAccess&MockObject $sharerAccess;
 	private FolderManagementHandler&MockObject $folders;
-	private MagicMapperInterface&MockObject $objects;
+	private ObjectReaderInterface&MockObject $objects;
 	private LoggerInterface&MockObject $logger;
 
 	protected function setUp(): void {
 		$this->sharerAccess = $this->createMock(SharerFolderAccess::class);
 		$this->folders = $this->createMock(FolderManagementHandler::class);
-		$this->objects = $this->createMock(MagicMapperInterface::class);
+		$this->objects = $this->createMock(ObjectReaderInterface::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 	}
 
