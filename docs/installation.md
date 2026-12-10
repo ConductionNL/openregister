@@ -475,6 +475,21 @@ Updates are automatic via the Nextcloud update mechanism:
 2. Look for OpenRegister updates
 3. Click **"Update"**
 
+The Update button and `occ app:update openregister` put the new files in place
+and run the update inside the PHP process that still runs the previous release.
+Where that release registered other services than the new one needs, the update
+stops before it migrates anything, with the message *"OpenRegister … cannot
+finish its update in this process … Run `occ upgrade` to finish the update"*
+(#11363). The app is then marked as needing an upgrade. Finish it from the
+command line:
+
+```bash
+php occ upgrade
+```
+
+`occ upgrade` runs the same update in a fresh process. Updating through
+VersionIQ 1.6.7 or newer does that by itself.
+
 ### From GitHub Release
 
 ```bash
