@@ -1,5 +1,17 @@
 {
     "translations": {
+        "This object already has a draft with the key \"%s\".": "Šis objektas jau turi juodraštį su raktu „%s“.",
+        "View is not a kanban view (viewType is \"%s\")": "Rodinys nėra kanban rodinys (viewType yra „%s“)",
+        "View is not a calendar view (viewType is \"%s\")": "Rodinys nėra kalendoriaus rodinys (viewType yra „%s“)",
+        "The filter on %s has an exact value and a range": "Filtras pagal %s turi ir tikslią reikšmę, ir intervalą",
+        "No organisation \"%s\" exists to halt.": "Nėra organizacijos „%s“, kurią būtų galima sustabdyti.",
+        "No backend is called \"%s\".": "Joks posistemis nevadinamas „%s“.",
+        "NocoDB has no base \"%s\" this token can read.": "NocoDB neturi bazės „%s“, kurią galėtų skaityti šis prieigos raktas.",
+        "NocoDB refused the token for base \"%s\".": "NocoDB atmetė bazės „%s“ prieigos raktą.",
+        "The NocoDB base \"%s\" holds no tables.": "NocoDB bazėje „%s“ nėra lentelių.",
+        "NocoDB at %s could not be reached.": "Nepavyko pasiekti NocoDB adresu %s.",
+        "Unknown action: %s": "Nežinomas veiksmas: %s",
+        "Invalid share scope: %s": "Netinkama bendrinimo apimtis: %s",
         "Object %s not found": "Objektas %s nerastas",
         "Register not found: %s": "Registras nerastas: %s",
         "Object \"%s\" has no registry subscription.": "Objektas „%s“ neturi registro prenumeratos.",

@@ -1,5 +1,17 @@
 {
     "translations": {
+        "This object already has a draft with the key \"%s\".": "Dan l-oġġett diġà għandu abbozz biċ-ċavetta \"%s\".",
+        "View is not a kanban view (viewType is \"%s\")": "Il-veduta mhijiex veduta kanban (viewType huwa \"%s\")",
+        "View is not a calendar view (viewType is \"%s\")": "Il-veduta mhijiex veduta tal-kalendarju (viewType huwa \"%s\")",
+        "The filter on %s has an exact value and a range": "Il-filtru fuq %s għandu valur eżatt u firxa",
+        "No organisation \"%s\" exists to halt.": "M'hemmx organizzazzjoni \"%s\" biex titwaqqaf.",
+        "No backend is called \"%s\".": "L-ebda backend ma jismu \"%s\".",
+        "NocoDB has no base \"%s\" this token can read.": "NocoDB m'għandux bażi \"%s\" li dan it-token jista' jaqra.",
+        "NocoDB refused the token for base \"%s\".": "NocoDB irrifjuta t-token għall-bażi \"%s\".",
+        "The NocoDB base \"%s\" holds no tables.": "Il-bażi NocoDB \"%s\" m'għandha l-ebda tabella.",
+        "NocoDB at %s could not be reached.": "NocoDB f'%s ma setax jintlaħaq.",
+        "Unknown action: %s": "Azzjoni mhux magħrufa: %s",
+        "Invalid share scope: %s": "Ambitu ta' qsim mhux validu: %s",
         "Object %s not found": "L-oġġett %s ma nstabx",
         "Register not found: %s": "Ir-reġistru ma nstabx: %s",
         "Object \"%s\" has no registry subscription.": "L-oġġett \"%s\" m'għandux abbonament ta' reġistru.",

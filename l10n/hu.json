@@ -1,5 +1,17 @@
 {
     "translations": {
+        "This object already has a draft with the key \"%s\".": "Ennek az objektumnak már van piszkozata „%s” kulccsal.",
+        "View is not a kanban view (viewType is \"%s\")": "A nézet nem kanban nézet (a viewType értéke „%s”)",
+        "View is not a calendar view (viewType is \"%s\")": "A nézet nem naptárnézet (a viewType értéke „%s”)",
+        "The filter on %s has an exact value and a range": "A(z) %s szűrőjének pontos értéke és tartománya is van",
+        "No organisation \"%s\" exists to halt.": "Nincs leállítható „%s” szervezet.",
+        "No backend is called \"%s\".": "Egyetlen háttérrendszer neve sem „%s”.",
+        "NocoDB has no base \"%s\" this token can read.": "A NocoDB-ben nincs „%s” alap, amelyet ez a token olvashat.",
+        "NocoDB refused the token for base \"%s\".": "A NocoDB elutasította a(z) „%s” alap tokenjét.",
+        "The NocoDB base \"%s\" holds no tables.": "A(z) „%s” NocoDB-alapban nincsenek táblák.",
+        "NocoDB at %s could not be reached.": "A NocoDB nem érhető el itt: %s.",
+        "Unknown action: %s": "Ismeretlen művelet: %s",
+        "Invalid share scope: %s": "Érvénytelen megosztási hatókör: %s",
         "Object %s not found": "A(z) %s objektum nem található",
         "Register not found: %s": "A nyilvántartás nem található: %s",
         "Object \"%s\" has no registry subscription.": "A(z) „%s” objektumnak nincs nyilvántartási előfizetése.",

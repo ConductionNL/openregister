@@ -1,5 +1,17 @@
 {
     "translations": {
+        "This object already has a draft with the key \"%s\".": "Tá dréacht leis an eochair \"%s\" ag an réad seo cheana.",
+        "View is not a kanban view (viewType is \"%s\")": "Ní amharc kanban é an t-amharc (is é \"%s\" an viewType)",
+        "View is not a calendar view (viewType is \"%s\")": "Ní amharc féilire é an t-amharc (is é \"%s\" an viewType)",
+        "The filter on %s has an exact value and a range": "Tá luach beacht agus raon ag an scagaire ar %s",
+        "No organisation \"%s\" exists to halt.": "Níl eagraíocht \"%s\" ann le stopadh.",
+        "No backend is called \"%s\".": "Níl aon inneall cúil darb ainm \"%s\".",
+        "NocoDB has no base \"%s\" this token can read.": "Níl bunachar \"%s\" ag NocoDB is féidir leis an gcomhartha seo a léamh.",
+        "NocoDB refused the token for base \"%s\".": "Dhiúltaigh NocoDB an comhartha don bhunachar \"%s\".",
+        "The NocoDB base \"%s\" holds no tables.": "Níl aon tábla sa bhunachar NocoDB \"%s\".",
+        "NocoDB at %s could not be reached.": "Níorbh fhéidir NocoDB ag %s a bhaint amach.",
+        "Unknown action: %s": "Gníomh anaithnid: %s",
+        "Invalid share scope: %s": "Raon comhroinnte neamhbhailí: %s",
         "Object %s not found": "Níor aimsíodh an réad %s",
         "Register not found: %s": "Níor aimsíodh an clár: %s",
         "Object \"%s\" has no registry subscription.": "Níl síntiús cláir ag an réad \"%s\".",

@@ -1,5 +1,17 @@
 {
     "translations": {
+        "This object already has a draft with the key \"%s\".": "Aquest objecte ja té un esborrany amb la clau «%s».",
+        "View is not a kanban view (viewType is \"%s\")": "La vista no és una vista kanban (viewType és «%s»)",
+        "View is not a calendar view (viewType is \"%s\")": "La vista no és una vista de calendari (viewType és «%s»)",
+        "The filter on %s has an exact value and a range": "El filtre sobre %s té un valor exacte i un interval",
+        "No organisation \"%s\" exists to halt.": "No existeix cap organització «%s» per aturar.",
+        "No backend is called \"%s\".": "Cap backend es diu «%s».",
+        "NocoDB has no base \"%s\" this token can read.": "NocoDB no té cap base «%s» que aquest testimoni pugui llegir.",
+        "NocoDB refused the token for base \"%s\".": "NocoDB ha rebutjat el testimoni per a la base «%s».",
+        "The NocoDB base \"%s\" holds no tables.": "La base de NocoDB «%s» no té taules.",
+        "NocoDB at %s could not be reached.": "No s'ha pogut accedir a NocoDB a %s.",
+        "Unknown action: %s": "Acció desconeguda: %s",
+        "Invalid share scope: %s": "Abast de compartició no vàlid: %s",
         "Object %s not found": "No s'ha trobat l'objecte %s",
         "Register not found: %s": "No s'ha trobat el registre: %s",
         "Object \"%s\" has no registry subscription.": "L'objecte «%s» no té cap subscripció de registre.",

@@ -1,5 +1,17 @@
 {
     "translations": {
+        "This object already has a draft with the key \"%s\".": "Ky objekt ka tashmë një draft me çelësin \"%s\".",
+        "View is not a kanban view (viewType is \"%s\")": "Pamja nuk është pamje kanban (viewType është \"%s\")",
+        "View is not a calendar view (viewType is \"%s\")": "Pamja nuk është pamje kalendari (viewType është \"%s\")",
+        "The filter on %s has an exact value and a range": "Filtri mbi %s ka edhe vlerë të saktë, edhe interval",
+        "No organisation \"%s\" exists to halt.": "Nuk ka organizatë \"%s\" për t'u ndalur.",
+        "No backend is called \"%s\".": "Asnjë backend nuk quhet \"%s\".",
+        "NocoDB has no base \"%s\" this token can read.": "NocoDB nuk ka bazë \"%s\" që ky token mund ta lexojë.",
+        "NocoDB refused the token for base \"%s\".": "NocoDB e refuzoi tokenin për bazën \"%s\".",
+        "The NocoDB base \"%s\" holds no tables.": "Baza NocoDB \"%s\" nuk ka tabela.",
+        "NocoDB at %s could not be reached.": "NocoDB në %s nuk u arrit.",
+        "Unknown action: %s": "Veprim i panjohur: %s",
+        "Invalid share scope: %s": "Fushëveprim ndarjeje i pavlefshëm: %s",
         "Object %s not found": "Objekti %s nuk u gjet",
         "Register not found: %s": "Regjistri nuk u gjet: %s",
         "Object \"%s\" has no registry subscription.": "Objekti \"%s\" nuk ka abonim regjistri.",

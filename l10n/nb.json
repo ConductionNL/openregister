@@ -1,5 +1,17 @@
 {
     "translations": {
+        "This object already has a draft with the key \"%s\".": "Dette objektet har allerede et utkast med nøkkelen «%s».",
+        "View is not a kanban view (viewType is \"%s\")": "Visningen er ikke en kanban-visning (viewType er «%s»)",
+        "View is not a calendar view (viewType is \"%s\")": "Visningen er ikke en kalendervisning (viewType er «%s»)",
+        "The filter on %s has an exact value and a range": "Filteret på %s har både en eksakt verdi og et intervall",
+        "No organisation \"%s\" exists to halt.": "Det finnes ingen organisasjon «%s» å stanse.",
+        "No backend is called \"%s\".": "Ingen bakende heter «%s».",
+        "NocoDB has no base \"%s\" this token can read.": "NocoDB har ingen base «%s» som dette tokenet kan lese.",
+        "NocoDB refused the token for base \"%s\".": "NocoDB avviste tokenet for basen «%s».",
+        "The NocoDB base \"%s\" holds no tables.": "NocoDB-basen «%s» har ingen tabeller.",
+        "NocoDB at %s could not be reached.": "Fikk ikke kontakt med NocoDB på %s.",
+        "Unknown action: %s": "Ukjent handling: %s",
+        "Invalid share scope: %s": "Ugyldig delingsomfang: %s",
         "Object %s not found": "Fant ikke objektet %s",
         "Register not found: %s": "Fant ikke registeret: %s",
         "Object \"%s\" has no registry subscription.": "Objektet «%s» har ikke noe registerabonnement.",

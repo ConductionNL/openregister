@@ -1,5 +1,17 @@
 {
     "translations": {
+        "This object already has a draft with the key \"%s\".": "Αυτό το αντικείμενο έχει ήδη πρόχειρο με το κλειδί «%s».",
+        "View is not a kanban view (viewType is \"%s\")": "Η προβολή δεν είναι προβολή kanban (το viewType είναι «%s»)",
+        "View is not a calendar view (viewType is \"%s\")": "Η προβολή δεν είναι προβολή ημερολογίου (το viewType είναι «%s»)",
+        "The filter on %s has an exact value and a range": "Το φίλτρο στο %s έχει ακριβή τιμή και εύρος",
+        "No organisation \"%s\" exists to halt.": "Δεν υπάρχει οργανισμός «%s» για διακοπή.",
+        "No backend is called \"%s\".": "Κανένα backend δεν ονομάζεται «%s».",
+        "NocoDB has no base \"%s\" this token can read.": "Το NocoDB δεν έχει βάση «%s» που να μπορεί να διαβάσει αυτό το token.",
+        "NocoDB refused the token for base \"%s\".": "Το NocoDB απέρριψε το token για τη βάση «%s».",
+        "The NocoDB base \"%s\" holds no tables.": "Η βάση NocoDB «%s» δεν έχει πίνακες.",
+        "NocoDB at %s could not be reached.": "Το NocoDB στο %s δεν είναι προσβάσιμο.",
+        "Unknown action: %s": "Άγνωστη ενέργεια: %s",
+        "Invalid share scope: %s": "Μη έγκυρο εύρος κοινής χρήσης: %s",
         "Object %s not found": "Το αντικείμενο %s δεν βρέθηκε",
         "Register not found: %s": "Το μητρώο δεν βρέθηκε: %s",
         "Object \"%s\" has no registry subscription.": "Το αντικείμενο «%s» δεν έχει συνδρομή μητρώου.",

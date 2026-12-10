@@ -1,5 +1,17 @@
 {
     "translations": {
+        "This object already has a draft with the key \"%s\".": "Þessi hlutur á þegar drög með lyklinum „%s“.",
+        "View is not a kanban view (viewType is \"%s\")": "Sýnin er ekki kanban-sýn (viewType er „%s“)",
+        "View is not a calendar view (viewType is \"%s\")": "Sýnin er ekki dagatalssýn (viewType er „%s“)",
+        "The filter on %s has an exact value and a range": "Sían á %s hefur bæði nákvæmt gildi og bil",
+        "No organisation \"%s\" exists to halt.": "Engin stofnun „%s“ er til að stöðva.",
+        "No backend is called \"%s\".": "Ekkert bakendakerfi heitir „%s“.",
+        "NocoDB has no base \"%s\" this token can read.": "NocoDB hefur engan grunn „%s“ sem þessi tóki getur lesið.",
+        "NocoDB refused the token for base \"%s\".": "NocoDB hafnaði tókanum fyrir grunninn „%s“.",
+        "The NocoDB base \"%s\" holds no tables.": "NocoDB-grunnurinn „%s“ hefur engar töflur.",
+        "NocoDB at %s could not be reached.": "Ekki náðist í NocoDB á %s.",
+        "Unknown action: %s": "Óþekkt aðgerð: %s",
+        "Invalid share scope: %s": "Ógilt deilingarsvið: %s",
         "Object %s not found": "Hluturinn %s fannst ekki",
         "Register not found: %s": "Skráin fannst ekki: %s",
         "Object \"%s\" has no registry subscription.": "Hluturinn „%s“ hefur enga skráráskrift.",

@@ -1,5 +1,17 @@
 {
     "translations": {
+        "This object already has a draft with the key \"%s\".": "Šim objektam jau ir melnraksts ar atslēgu “%s”.",
+        "View is not a kanban view (viewType is \"%s\")": "Skats nav kanban skats (viewType ir “%s”)",
+        "View is not a calendar view (viewType is \"%s\")": "Skats nav kalendāra skats (viewType ir “%s”)",
+        "The filter on %s has an exact value and a range": "Filtram pēc %s ir gan precīza vērtība, gan diapazons",
+        "No organisation \"%s\" exists to halt.": "Nav organizācijas “%s”, ko apturēt.",
+        "No backend is called \"%s\".": "Neviena aizmugursistēma nesaucas “%s”.",
+        "NocoDB has no base \"%s\" this token can read.": "NocoDB nav bāzes “%s”, ko šis marķieris var lasīt.",
+        "NocoDB refused the token for base \"%s\".": "NocoDB noraidīja bāzes “%s” marķieri.",
+        "The NocoDB base \"%s\" holds no tables.": "NocoDB bāzē “%s” nav tabulu.",
+        "NocoDB at %s could not be reached.": "NocoDB adresē %s nav sasniedzams.",
+        "Unknown action: %s": "Nezināma darbība: %s",
+        "Invalid share scope: %s": "Nederīgs koplietošanas tvērums: %s",
         "Object %s not found": "Objekts %s nav atrasts",
         "Register not found: %s": "Reģistrs nav atrasts: %s",
         "Object \"%s\" has no registry subscription.": "Objektam “%s” nav reģistra abonementa.",

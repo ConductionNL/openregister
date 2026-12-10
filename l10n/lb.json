@@ -1,5 +1,17 @@
 {
     "translations": {
+        "This object already has a draft with the key \"%s\".": "Dësen Objet huet schonn en Entworf mam Schlëssel „%s“.",
+        "View is not a kanban view (viewType is \"%s\")": "D’Usiicht ass keng Kanban-Usiicht (viewType ass „%s“)",
+        "View is not a calendar view (viewType is \"%s\")": "D’Usiicht ass keng Kalenner-Usiicht (viewType ass „%s“)",
+        "The filter on %s has an exact value and a range": "De Filter op %s huet e genee Wäert an e Beräich",
+        "No organisation \"%s\" exists to halt.": "Et gëtt keng Organisatioun „%s“, déi ugehale ka ginn.",
+        "No backend is called \"%s\".": "Kee Backend heescht „%s“.",
+        "NocoDB has no base \"%s\" this token can read.": "NocoDB huet keng Basis „%s“, déi dësen Token liese kann.",
+        "NocoDB refused the token for base \"%s\".": "NocoDB huet den Token fir d’Basis „%s“ refuséiert.",
+        "The NocoDB base \"%s\" holds no tables.": "D’NocoDB-Basis „%s“ huet keng Tabellen.",
+        "NocoDB at %s could not be reached.": "NocoDB op %s ass net z’erreechen.",
+        "Unknown action: %s": "Onbekannt Aktioun: %s",
+        "Invalid share scope: %s": "Ongëltege Beräich fir ze deelen: %s",
         "Object %s not found": "Objet %s net fonnt",
         "Register not found: %s": "Register net fonnt: %s",
         "Object \"%s\" has no registry subscription.": "Den Objet „%s“ huet keen Registerabonnement.",
