@@ -24,7 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Configuration;
 
-use OCA\OpenRegister\Db\AuditTrailMapper;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditRecorderInterface;
 use OCA\OpenRegister\Service\Configuration\AppImportJobRecorder;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -40,9 +40,9 @@ class AppImportJobRecorderTest extends TestCase {
 	/**
 	 * Audit trail mapper double.
 	 *
-	 * @var AuditTrailMapper&MockObject
+	 * @var AuditRecorderInterface&MockObject
 	 */
-	private AuditTrailMapper&MockObject $auditTrailMapper;
+	private AuditRecorderInterface&MockObject $auditTrailMapper;
 
 	/**
 	 * In-memory app config values, key => value, for the openregister app.
@@ -83,7 +83,7 @@ class AppImportJobRecorderTest extends TestCase {
 		$this->config = [];
 		$this->scope = null;
 
-		$this->auditTrailMapper = $this->createMock(AuditTrailMapper::class);
+		$this->auditTrailMapper = $this->createMock(AuditRecorderInterface::class);
 		$this->auditTrailMapper->method('getRequestImportJobId')->willReturnCallback(fn (): ?string => $this->scope);
 		$this->auditTrailMapper->method('setRequestImportJobId')->willReturnCallback(
 			function (?string $importJobId): void {

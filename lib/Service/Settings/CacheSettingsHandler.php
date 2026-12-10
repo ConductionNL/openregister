@@ -25,7 +25,6 @@ namespace OCA\OpenRegister\Service\Settings;
 use DateTime;
 use Exception;
 use InvalidArgumentException;
-use OCA\OpenRegister\Service\Object\CacheHandler;
 use OCA\OpenRegister\Service\Object\ObjectCacheMaintenanceInterface;
 use OCP\AppFramework\IAppContainer;
 use OCP\ICacheFactory;
@@ -829,7 +828,7 @@ class CacheSettingsHandler {
 		$objectCacheService = $this->objectCacheService;
 		if ($objectCacheService === null && $this->container !== null) {
 			try {
-				$objectCacheService = $this->container->get(CacheHandler::class);
+				$objectCacheService = $this->container->get(ObjectCacheMaintenanceInterface::class);
 			} catch (Exception $e) {
 				throw new Exception('CacheHandler not available');
 			}

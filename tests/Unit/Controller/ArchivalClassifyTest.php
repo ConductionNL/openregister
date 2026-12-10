@@ -54,6 +54,20 @@ use Psr\Log\LoggerInterface;
  * Tests for ArchivalController::classify().
  *
  * @covers \OCA\OpenRegister\Controller\ArchivalController
+ * @uses \OCA\OpenRegister\Controller\Support\ArchivalControllerServices
+ * @uses \OCA\OpenRegister\Controller\Support\ArchivalDecisions
+ * @uses \OCA\OpenRegister\Controller\Support\ArchivalMappers
+ * @uses \OCA\OpenRegister\Controller\Support\ArchivalNomination
+ * @uses \OCA\OpenRegister\Controller\Support\ArchivalNominationSubject
+ * @uses \OCA\OpenRegister\Controller\Support\ControllerSession
+ * @uses \OCA\OpenRegister\Db\AuditTrail\NamedActor
+ * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent
+ * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Service\Archival\DestructionReviewService
+ * @uses \OCA\OpenRegister\Service\Archival\NominationRecompute
+ * @uses \OCA\OpenRegister\Exception\ValidationException
  */
 class ArchivalClassifyTest extends TestCase {
 
@@ -256,5 +270,19 @@ class ArchivalClassifyTest extends TestCase {
 			->willReturn(['status' => 'nominated']);
 
 		$this->assertSame(200, $this->controller->classify('o-1')->getStatus());
+	}
+
+	public function testAFailedSaveIs500AndRecordsNothing(): void {
+		$this->signIn('els', true);
+		$this->params = ['classification' => '2.3', 'reason' => 'besluit'];
+		$this->storedRecord();
+		$this->nominations->method('reclassify')->willReturn(['status' => 'nominated']);
+		$this->objectMapper->expects($this->once())->method('update')->willThrowException(new \RuntimeException('disk full'));
+		$this->audit->expects($this->never())->method('recordObjectEvent');
+
+		$response = $this->controller->classify('o-1');
+
+		$this->assertSame(500, $response->getStatus());
+		$this->assertSame(['error' => 'The classification could not be changed'], $response->getData());
 	}
 }

@@ -26,7 +26,7 @@ namespace OCA\OpenRegister\Tests\Unit\Notification;
 
 use OCA\OpenRegister\Notification\AnnotationNotifier;
 use OCA\OpenRegister\Notifications\Service\ObjectDeepLinks;
-use OCA\OpenRegister\Service\DeepLinkResolverInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AppDeepLinksInterface;
 use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\L10N\IFactory;
@@ -135,7 +135,7 @@ class AnnotationNotifierBehaviourTest extends TestCase
             'objectUuid' => 'u-1',
             '_actions'   => ['junk', ['url' => '']],
         ];
-        $deepLinks = $this->createMock(DeepLinkResolverInterface::class);
+        $deepLinks = $this->createMock(AppDeepLinksInterface::class);
         $deepLinks->method('resolveUrl')->willReturn(null);
 
         $this->notifier(deepLinks: $deepLinks)->prepare($this->notification(params: $params), 'en');
@@ -163,7 +163,7 @@ class AnnotationNotifierBehaviourTest extends TestCase
     #[DataProvider('ownedLinks')]
     public function testOwnedLinkIsUsedAndMadeAbsoluteOnlyWhenRelative(string $resolved, string $expected): void
     {
-        $deepLinks = $this->createMock(DeepLinkResolverInterface::class);
+        $deepLinks = $this->createMock(AppDeepLinksInterface::class);
         $deepLinks->expects($this->once())->method('resolveUrl')
             ->with(7, 12, ['uuid' => 'u-1', 'id' => 'u-1'])
             ->willReturn($resolved);
@@ -180,7 +180,7 @@ class AnnotationNotifierBehaviourTest extends TestCase
     /**
      * @param array<string, string> $catalogue English text => the reader's text
      */
-    private function notifier(?DeepLinkResolverInterface $deepLinks, array $catalogue = []): AnnotationNotifier
+    private function notifier(?AppDeepLinksInterface $deepLinks, array $catalogue = []): AnnotationNotifier
     {
         $l10n = $this->createMock(IL10N::class);
         $l10n->method('t')->willReturnCallback(

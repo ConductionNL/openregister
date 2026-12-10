@@ -36,6 +36,7 @@ use RuntimeException;
 #[UsesClass(AuditTrailCriteria::class)]
 #[UsesClass(ObjectEntity::class)]
 #[UsesClass(ObjectFindOptions::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
 final class AuditReportTest extends TestCase {
 
 	/** @var array<int, array{filters: array<string, mixed>, ceiling: int}> */
@@ -200,5 +201,21 @@ final class AuditReportTest extends TestCase {
 
 		$this->assertSame(['', '', '', ''], [$row['timestamp'], $row['objectUuid'], $row['changes'], $row['objectName']]);
 		$this->assertSame([], $this->finds, 'No object, no lookup.');
+	}
+
+	public function testAnEntryWithoutAMomentSortsAfterTheDatedOnes(): void {
+		$undated = new AuditTrail();
+		$undated->setId(50);
+		$undated->setAction('lock');
+
+		$report = $this->report(
+			entries: [
+				$undated,
+				self::entry(id: 1, created: '1970-01-02T00:00:00+00:00', action: 'create', object: 'obj-a'),
+			],
+			names: ['obj-a' => 'Melding 1']
+		)->build(registerId: null, userId: null, from: null, to: null);
+
+		$this->assertSame(['create', 'lock'], array_column($report['entries'], 'action'), 'An entry without a moment counts as the oldest.');
 	}
 }

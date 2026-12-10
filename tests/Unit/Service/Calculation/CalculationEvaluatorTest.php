@@ -185,7 +185,7 @@ class CalculationEvaluatorTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/calc-engine-length-operator/specs/computed-fields/spec.md#requirement-the-length-operator-counts-characters-or-items
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-the-length-operator-counts-characters-or-items
 	 */
 	public function testLengthCountsCharacters(): void {
 		$length = ['length' => [['prop' => 'description']]];
@@ -198,7 +198,7 @@ class CalculationEvaluatorTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/calc-engine-length-operator/specs/computed-fields/spec.md#requirement-the-length-operator-counts-characters-or-items
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-the-length-operator-counts-characters-or-items
 	 */
 	public function testLengthOfAMissingTextIsZero(): void {
 		$length = ['length' => [['prop' => 'description']]];
@@ -213,7 +213,7 @@ class CalculationEvaluatorTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/calc-engine-length-operator/specs/computed-fields/spec.md#requirement-the-length-operator-counts-characters-or-items
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-the-length-operator-counts-characters-or-items
 	 */
 	public function testLengthOfAListANumberAndABoolean(): void {
 		$this->assertSame(expected: 3, actual: $this->eval->evaluate(object: ['tags' => ['a', 'b', 'c']], expression: ['length' => [['prop' => 'tags']]]));

@@ -449,11 +449,11 @@ sudo lsof -i :8080
 
 After installation:
 
-1. **Read the User Guide**: [User Documentation](./user-guide/getting-started.md)
-2. **Explore Features**: [Feature Documentation](./features/)
-3. **Set Up Access Control**: [Access Control Guide](./features/access-control.md)
-4. **Configure Multi-Tenancy**: [Multi-Tenancy Guide](./features/multi-tenancy.md)
-5. **API Documentation**: [API Reference](./api/)
+1. **Read the User Guide**: [User Documentation](./tutorials/user/01-first-launch.md)
+2. **Explore Features**: [Feature Documentation](./Features/index.md)
+3. **Set Up Access Control**: [Access Control Guide](./Features/access-control.md)
+4. **Configure Multi-Tenancy**: [Multi-Tenancy Guide](./Features/multi-tenancy.md)
+5. **API Documentation**: [API Reference](pathname:///api)
 
 ## Upgrading
 

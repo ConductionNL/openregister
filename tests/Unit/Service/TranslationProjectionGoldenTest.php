@@ -22,7 +22,7 @@ use OCA\OpenRegister\Db\TranslationSlot;
 use OCA\OpenRegister\Db\Translation;
 use OCA\OpenRegister\Db\TranslationMapper;
 use OCA\OpenRegister\Kernel\Contracts\Core\SchemaLookupInterface;
-use OCA\OpenRegister\Service\Object\TranslationHandler;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Service\TranslationProjectionService;
 use OCA\OpenRegister\Service\TranslationStores;
 use OCP\IUser;
@@ -130,8 +130,8 @@ class TranslationProjectionGoldenTest extends TestCase {
 			}
 		);
 
-		$handler = $this->createMock(TranslationHandler::class);
-		$handler->method('getTranslatableProperties')->willReturn($case['translatable'] ?? ['title', 'body']);
+		$handler = $this->createMock(ObjectReaderInterface::class);
+		$handler->method('translatableProperties')->willReturn($case['translatable'] ?? ['title', 'body']);
 		$lookup = $this->createMock(SchemaLookupInterface::class);
 		if (($case['schemaMissing'] ?? false) === true) {
 			$lookup->method('resolveSchema')->willThrowException(new \RuntimeException('no schema'));

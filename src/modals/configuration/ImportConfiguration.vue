@@ -11,8 +11,7 @@ import {
 <template>
 	<CnDialog
 		v-if="navigationStore.modal === 'importConfiguration'"
-		name="importConfiguration"
-		:title="t('openregister', 'Import configuration')"
+		:name="t('openregister', 'Import configuration')"
 		size="large"
 		:noClose="loading"
 		@update:open="closeModal">

@@ -39,9 +39,9 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Capabilities;
 
 use OCA\OpenRegister\Dto\DeepLinkRegistration;
+use OCA\OpenRegister\Kernel\Contracts\Core\ApiVersionsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AppDeepLinksInterface;
 use OCA\OpenRegister\Middleware\Support\ApiPathAliases;
-use OCA\OpenRegister\Service\ApiVersion\ApiCapabilitiesServiceInterface;
-use OCA\OpenRegister\Service\DeepLinkRegistryServiceInterface;
 use OCP\App\IAppManager;
 use OCP\Capabilities\IPublicCapability;
 use Psr\Log\LoggerInterface;
@@ -64,14 +64,14 @@ class PlatformCapability implements IPublicCapability {
 	/**
 	 * Constructor.
 	 *
-	 * @param ApiCapabilitiesServiceInterface  $apiCapabilities The versions and limits, shared with the API endpoint.
-	 * @param DeepLinkRegistryServiceInterface $deepLinks       The apps' deep link registrations.
-	 * @param IAppManager                      $appManager      The installed app version.
-	 * @param LoggerInterface                  $logger          Logs a registry that cannot be read.
+	 * @param ApiVersionsInterface  $apiCapabilities The versions and limits, shared with the API endpoint.
+	 * @param AppDeepLinksInterface $deepLinks       The apps' deep link registrations.
+	 * @param IAppManager           $appManager      The installed app version.
+	 * @param LoggerInterface       $logger          Logs a registry that cannot be read.
 	 */
 	public function __construct(
-		private readonly ApiCapabilitiesServiceInterface $apiCapabilities,
-		private readonly DeepLinkRegistryServiceInterface $deepLinks,
+		private readonly ApiVersionsInterface $apiCapabilities,
+		private readonly AppDeepLinksInterface $deepLinks,
 		private readonly IAppManager $appManager,
 		private readonly LoggerInterface $logger,
 	) {

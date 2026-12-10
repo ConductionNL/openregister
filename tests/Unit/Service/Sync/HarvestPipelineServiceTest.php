@@ -76,6 +76,13 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses \OCA\OpenRegister\Service\Dmn\DecisionTableEvaluator
  * @uses \OCA\OpenRegister\Service\Sync\HarvestTombstonePass
  * @uses \OCA\OpenRegister\Service\Sync\HarvestSourceRules
+ * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
+ * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
+ * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
+ * @uses \OCA\OpenRegister\Contract\ObjectSelection
+ * @uses \OCA\OpenRegister\Contract\SaveActor
+ * @uses \OCA\OpenRegister\Contract\SavePolicy
+ * @uses \OCA\OpenRegister\Contract\SearchOptions
  */
 class HarvestPipelineServiceTest extends TestCase {
 
@@ -706,5 +713,25 @@ class HarvestPipelineServiceTest extends TestCase {
 		$this->pipeline->run(new HarvestRun($this->makeSource(), $fetcher, 'exec-la'));
 
 		$this->assertInstanceOf(\DateTime::class, $settled[SyncRecordStatus::IMPORTED]->getLastAppliedAt());
+	}
+	public function testAnUntrackedItemIsNeverEditedLocally(): void {
+		$method = new \ReflectionMethod(HarvestPipelineService::class, 'editedLocally');
+		// Any read of the local object would throw: an untracked item never looks at it.
+		$local = new class {
+			public function __call(string $name, array $args): mixed {
+				throw new \LogicException('read ' . $name);
+			}
+		};
+
+		$this->assertFalse($method->invoke($this->pipeline, null, $local));
+	}
+
+	public function testAClaimingHitWithoutAnIdentityClaimsNothing(): void {
+		$source = $this->makeSource();
+		$source->setIdentityProperty('kvk');
+		$this->objectService->method('searchObjects')->willReturn([['@self' => ['name' => 'no id']]]);
+		$method = new \ReflectionMethod(HarvestPipelineService::class, 'claimingObject');
+
+		$this->assertNull($method->invoke($this->pipeline, $source, 'ext-1'));
 	}
 }//end class

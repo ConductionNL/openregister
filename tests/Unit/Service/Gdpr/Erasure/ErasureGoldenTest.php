@@ -476,7 +476,7 @@ final class ErasureGoldenTest extends TestCase {
 	 */
 	private function runner(array $items, string $digest, ?array &$consumed): ErasureRunner {
 		$previewService = $this->createMock(ErasurePreviewService::class);
-		$previewService->method('preview')->willReturnCallback(
+		$previewService->method('previewFromHits')->willReturnCallback(
 			function (\OCA\OpenRegister\Service\Gdpr\SubjectQuery $subject, string $eraseMode) use ($items, $digest): array {
 				$this->calls[] = 'preview:' . $subject->subjectId . ':' . $subject->type . ':' . $eraseMode;
 
@@ -625,8 +625,9 @@ final class ErasureGoldenTest extends TestCase {
 		$ctx = '{"dataSubjectRequest":"DSR-2026-14","erasurePreview":"preview-1","dataSubject":"jan@example.org","approvedBy":"anja","windowWaived":true}';
 		self::assertSame(
 			[
-				'preview:jan@example.org:email:whole-object',
+				// One discovery serves the staleness check and the run.
 				'discover',
+				'preview:jan@example.org:email:whole-object',
 				'scrub:s1:jan@example.org:3',
 				'scrub:s2:jan@example.org:3',
 				'right:r1:2',
@@ -711,7 +712,7 @@ final class ErasureGoldenTest extends TestCase {
 			);
 		}
 
-		self::assertSame(['preview:jan@example.org:email:whole-object'], $this->calls);
+		self::assertSame(['discover', 'preview:jan@example.org:email:whole-object'], $this->calls);
 		self::assertNull($consumed);
 	}//end testAStalePreviewRefusesBeforeAnyWrite()
 

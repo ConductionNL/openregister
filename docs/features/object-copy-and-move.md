@@ -5,8 +5,8 @@ Two acts that look alike and are not. A **move** keeps who the object is; a
 
 ## Specs
 
-- [objects-crud](../../openspec/specs/objects-crud/spec.md) — change `records-copy-with-links`
-- [identity-survives-a-move](../../openspec/specs/objects-crud/spec.md)
+- [objects-crud](https://github.com/ConductionNL/openregister/blob/main/openspec/specs/objects-crud/spec.md) — change `records-copy-with-links`
+- [identity-survives-a-move](https://github.com/ConductionNL/openregister/blob/main/openspec/specs/objects-crud/spec.md)
 
 ## Move: same object, new place
 
