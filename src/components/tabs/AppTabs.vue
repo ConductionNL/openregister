@@ -189,8 +189,35 @@ export default {
 		 * @return {void}
 		 */
 		unregisterTab(uid) {
+			const index = this.tabs.findIndex((entry) => entry.uid === uid)
+			if (index === -1) {
+				return
+			}
+			const active = this.activeIndex
 			this.tabs = this.tabs.filter((entry) => entry.uid !== uid)
 			this.registrationTick += 1
+			// The active tab is kept by its place in the list: a tab dropped
+			// before it would otherwise hand the selection to its right-hand
+			// neighbour, and one dropped at the end past the last tab.
+			if (index < active) {
+				this.moveActive(active - 1)
+			} else if (active >= this.tabs.length && this.tabs.length > 0) {
+				this.moveActive(this.tabs.length - 1)
+			}
+		},
+
+		/**
+		 * Point the selection at an index after the list changed under it.
+		 *
+		 * @param {number} index The index the active tab now has.
+		 * @return {void}
+		 */
+		moveActive(index) {
+			if (this.modelValue === null) {
+				this.internalIndex = index
+				return
+			}
+			this.$emit('update:modelValue', index)
 		},
 
 		/**

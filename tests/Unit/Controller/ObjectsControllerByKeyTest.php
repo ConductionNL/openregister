@@ -76,6 +76,9 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Controller\Support\ObjectTarget
  * @uses \OCA\OpenRegister\Controller\Support\ObjectUpdate
  * @uses \OCA\OpenRegister\Controller\Support\WriteCaller
+ * @uses \OCA\OpenRegister\Contract\ObjectDeletion
+ * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
+ * @uses \OCA\OpenRegister\Service\Object\PermissionCheckOptions
  */
 class ObjectsControllerByKeyTest extends TestCase {
 	/**

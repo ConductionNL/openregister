@@ -93,8 +93,40 @@ class ErasurePreviewService implements ErasurePreviewServiceInterface {
 	): array {
 		$run = new ErasurePreviewRun(subjectId: trim($subject->subjectId), type: $subject->type, eraseMode: $this->normaliseMode(eraseMode: $eraseMode));
 
-		return $this->assemble(run: $run, items: $this->classifyAll(run: $run));
+		return $this->previewOfHits(run: $run, hits: $this->subjects->findSubjectObjects($run->query()));
 	}//end preview()
+
+	/**
+	 * Preview an erasure over hits the caller already discovered.
+	 *
+	 * The runner discovers once and uses the same hits for the staleness check
+	 * and for acting, instead of scanning every register twice.
+	 *
+	 * @param SubjectQuery                      $subject   Subject identifier value and optional type filter.
+	 * @param string                            $eraseMode `pseudonymise` or `whole-object`.
+	 * @param array<int, array<string, mixed>>  $hits      DataSubjectRequestService::findSubjectObjects() output.
+	 *
+	 * @return array<string, mixed> The preview: counts, items, protected, digest.
+	 *
+	 * @spec openspec/specs/gdpr-data-subject-rights/spec.md
+	 */
+	public function previewFromHits(SubjectQuery $subject, string $eraseMode, array $hits): array {
+		$run = new ErasurePreviewRun(subjectId: trim($subject->subjectId), type: $subject->type, eraseMode: $this->normaliseMode(eraseMode: $eraseMode));
+
+		return $this->previewOfHits(run: $run, hits: $hits);
+	}//end previewFromHits()
+
+	/**
+	 * Classify the hits and assemble the preview.
+	 *
+	 * @param ErasurePreviewRun                $run  The subject, type filter and normalised mode.
+	 * @param array<int, array<string, mixed>> $hits Discovered subject objects.
+	 *
+	 * @return array<string, mixed> The preview.
+	 */
+	private function previewOfHits(ErasurePreviewRun $run, array $hits): array {
+		return $this->assemble(run: $run, items: $this->classifyAll(run: $run, hits: $hits));
+	}//end previewOfHits()
 
 	/**
 	 * The digest of a preview: what was approved, so a stale approval is seen.
@@ -146,13 +178,14 @@ class ErasurePreviewService implements ErasurePreviewServiceInterface {
 	/**
 	 * Classify every object the subject is found on.
 	 *
-	 * @param ErasurePreviewRun $run The subject, type filter and normalised mode.
+	 * @param ErasurePreviewRun                $run  The subject, type filter and normalised mode.
+	 * @param array<int, array<string, mixed>> $hits Discovered subject objects.
 	 *
 	 * @return array<int, array<string, mixed>> The preview items, in discovery order.
 	 */
-	private function classifyAll(ErasurePreviewRun $run): array {
+	private function classifyAll(ErasurePreviewRun $run, array $hits): array {
 		$items = [];
-		foreach ($this->subjects->findSubjectObjects($run->query()) as $hit) {
+		foreach ($hits as $hit) {
 			$items[] = $this->classify(match: new SubjectMatch(object: $hit['object'], matched: $hit['gdprEntities']), run: $run);
 		}
 

@@ -1,0 +1,251 @@
+<?php
+
+/**
+ * Translates the message of an OpenRegister client-error response into the
+ * caller's language.
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ *
+ * @category Middleware
+ * @package  OCA\OpenRegister\Middleware
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @link https://www.OpenRegister.nl
+ *
+ * @spec openspec/specs/i18n-backend-messages/spec.md#requirement-a-refusal-answers-in-the-callers-language-req-i18n-be-001
+ */
+
+declare(strict_types=1);
+
+namespace OCA\OpenRegister\Middleware;
+
+use OCP\AppFramework\Http\JSONResponse;
+use OCP\AppFramework\Http\Response;
+use OCP\AppFramework\Middleware;
+use OCP\IL10N;
+use Throwable;
+
+/**
+ * Services and listeners refuse a request with an English exception message
+ * that a controller hands to the caller as `message` or `error` (openregister#1904).
+ * This middleware passes those members of a 4xx JSON response through the
+ * app's backend catalogue (`l10n/<lang>.json`), so a Dutch caller reads Dutch.
+ *
+ * A message the catalogue does not hold stays as it is, so an untranslated
+ * refusal reads exactly as before. A message with a `%` is never handed to t()
+ * as a key: it was built with sprintf, and t() would run it through vsprintf.
+ * A refusal with a value concatenated in matches one of TEMPLATES and is
+ * translated with that value as the template's `%s`. Registered right after the problem-details renderer, so
+ * (afterController running in reverse order) it acts just before that renderer
+ * copies the message into `detail`.
+ *
+ * @spec openspec/specs/i18n-backend-messages/spec.md#requirement-a-refusal-answers-in-the-callers-language-req-i18n-be-001
+ */
+class ErrorMessageTranslationMiddleware extends Middleware {
+
+	/**
+	 * The response members that carry a sentence for the caller.
+	 *
+	 * @var list<string>
+	 */
+	private const MESSAGE_MEMBERS = ['message', 'error', 'detail'];
+
+	/**
+	 * Refusals thrown with values spliced into a fixed sentence. Each is a
+	 * catalogue key whose `%s` stand where the values were concatenated in, in
+	 * order; a message that matches one is translated with the values it carried.
+	 * A sentence built with `%d` is listed with `%s`, which matches the digits.
+	 *
+	 * @var list<string>
+	 */
+	public const TEMPLATES = [
+		'Schema "%s" does not offer emergency access',
+		'Party "%s" cannot be its own parent',
+		'Object "%s" is not a party: its schema declares no party model',
+		'The conversation with UUID %s does not exist',
+		'The agent with UUID %s does not exist',
+		'You do not hold the special right %s in this organisation',
+		'Calendar %s not found for user',
+		'Object with id %s not found',
+		'Object with id %s is deleted',
+		'No such flow: %s',
+		'No such node: %s',
+		'No schema %s',
+		'No decision table: %s',
+		'No engaged halt %s',
+		'Migration pack "%s" not found',
+		'Destruction list is not in reviewable status: %s',
+		'Object "%s" is not a party',
+		'Unknown setup action: %s',
+		'Unknown translation provider: %s',
+		'User does not have permission to bulk-write objects on schema %s',
+		'File upload error: %s',
+		'Only a previewed job can be committed. This one is %s.',
+		'Only a finished run can be retried; this one is %s.',
+		'No API version "%s" is declared on this instance.',
+		'Malformed counts entry at index %s: register and schema are required scalars and filter must be an object',
+		'Unknown capability: %s',
+		'You do not have the "%s" right.',
+		'Identifier "%s" matches more than one object in this register and schema',
+		'Manifest not found for app "%s".',
+		'"%s" resolves to no account you may ask.',
+		'The schema has no property "%s"',
+		'source "%s" is not valid for this channel',
+		'"%s" follows no bundle',
+		'No register named "%s".',
+		'Action "%s" is not offered on a selection.',
+		'Register "%s" not found.',
+		'API version %s has been withdrawn. Use version %s.',
+		'Preview year must be between %s and %s.',
+		'You may not perform "%s" on this object.',
+		"'%s' does not name a schema to read options from.",
+		'No transition allows moving "%s" from "%s" to "%s".',
+		'You are not authorized to perform transition "%s" on "%s".',
+		'Lifecycle field "%s" must be a non-empty string.',
+		'A new object starts in "%s"; "%s" cannot be set when it is created.',
+		'"%s" is a generated identifier and cannot be changed. It was issued as "%s".',
+		'A change to this record is already waiting for approval (%s).',
+		'Approval chain "%s" declares a change gate that is not usable.',
+		'Object %s not found',
+		'Register not found: %s',
+		'Object "%s" has no registry subscription.',
+		'Status "%s" is not one an object can be given here.',
+		'No external row matches id %s',
+		'Object %s has no case plan.',
+		'Approval chain "%s" is declared but not provisioned.',
+		'Field "%s" cannot be written in state "%s".',
+		'Missing required parameter: %s',
+		'No such user: %s',
+		'No such group: %s',
+		'Tag not found: %s',
+		'Schema not found with ID: %s',
+		'Unknown assignee: %s',
+		'This object already has a draft with the key "%s".',
+		'View is not a kanban view (viewType is "%s")',
+		'View is not a calendar view (viewType is "%s")',
+		'The filter on %s has an exact value and a range',
+		'No organisation "%s" exists to halt.',
+		'No backend is called "%s".',
+		'NocoDB has no base "%s" this token can read.',
+		'NocoDB refused the token for base "%s".',
+		'The NocoDB base "%s" holds no tables.',
+		'NocoDB at %s could not be reached.',
+		'Unknown action: %s',
+		'Invalid share scope: %s',
+		'Unknown verb: %s',
+		'Invalid permissions: %s',
+		'Unknown integration: %s',
+		'Integration not available: %s',
+		'Unknown agent: %s',
+		'Version %s cannot succeed itself.',
+		'The special right %s is never given to everybody',
+		'Presentation %s must be a list of property names',
+		'The deny of "%s" must be a list of principals',
+		'The deny of "%s" names a principal that is not a name',
+		'The base holds two tables named "%s".',
+	];
+
+	/**
+	 * Constructor.
+	 *
+	 * @param IL10N $l10n The app's translator for the current request.
+	 */
+	public function __construct(
+		private readonly IL10N $l10n,
+	) {
+	}//end __construct()
+
+	/**
+	 * Translate the message members of a client-error JSON response.
+	 *
+	 * @param mixed    $controller The controller that ran.
+	 * @param string   $methodName The method that ran.
+	 * @param Response $response   The response.
+	 *
+	 * @return Response The same response, its messages translated where the catalogue knows them.
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The Middleware contract fixes this signature.
+	 *
+	 * @spec openspec/specs/i18n-backend-messages/spec.md#requirement-a-refusal-answers-in-the-callers-language-req-i18n-be-001
+	 */
+	public function afterController($controller, $methodName, Response $response): Response {
+		$status = $response->getStatus();
+		if ($response instanceof JSONResponse === false || $status < 400 || $status >= 500) {
+			return $response;
+		}
+
+		$data = $response->getData();
+		if (is_array($data) === false) {
+			return $response;
+		}
+
+		$changed = false;
+		foreach (self::MESSAGE_MEMBERS as $member) {
+			$value = ($data[$member] ?? null);
+			if (is_string($value) === false) {
+				continue;
+			}
+
+			$translated = $this->translated(message: $value);
+			if ($translated !== $value) {
+				$data[$member] = $translated;
+				$changed       = true;
+			}
+		}
+
+		if ($changed === true) {
+			$response->setData($data);
+		}
+
+		return $response;
+	}//end afterController()
+
+	/**
+	 * One message in the caller's language, or the message itself when it is no catalogue key.
+	 *
+	 * @param string $message The message as thrown.
+	 *
+	 * @return string
+	 */
+	private function translated(string $message): string {
+		if ($message === '') {
+			return $message;
+		}
+
+		try {
+			if (str_contains($message, '%') === false) {
+				$translated = (string)$this->l10n->t($message);
+				if ($translated !== $message) {
+					return $translated;
+				}
+			}
+
+			return $this->fromTemplate(message: $message);
+		} catch (Throwable) {
+			// A translator failure never turns a refusal into a server error.
+			return $message;
+		}
+	}//end translated()
+
+	/**
+	 * A message built from one of TEMPLATES, translated with the values it carries; else the message itself.
+	 *
+	 * @param string $message The message as thrown.
+	 *
+	 * @return string
+	 */
+	private function fromTemplate(string $message): string {
+		foreach (self::TEMPLATES as $template) {
+			$pattern = '/^' . str_replace('%s', '(.+?)', preg_quote($template, '/')) . '$/su';
+			if (preg_match($pattern, $message, $values) === 1) {
+				return (string)$this->l10n->t($template, array_slice($values, 1));
+			}
+		}
+
+		return $message;
+	}//end fromTemplate()
+}//end class

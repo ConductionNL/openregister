@@ -148,6 +148,23 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\SystemOperationContext
  * @uses \OCA\OpenRegister\Service\WritePhaseProbe
  * @uses \OCA\OpenRegister\Support\RouteUrlTemplate
+ * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
+ * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
+ * @uses \OCA\OpenRegister\Contract\SaveActor
+ * @uses \OCA\OpenRegister\Contract\SavePolicy
+ * @uses \OCA\OpenRegister\Db\AuditTrail\AuditedObject
+ * @uses \OCA\OpenRegister\Db\AuditTrail\NamedActor
+ * @uses \OCA\OpenRegister\Db\AuditTrail\SharedMasterDataRefusal
+ * @uses \OCA\OpenRegister\Db\AuditTrail\SharedMasterDataRefusalOptions
+ * @uses \OCA\OpenRegister\Exception\SharedMasterDataWriteException
+ * @uses \OCA\OpenRegister\Service\Flow\FlowRunContext
+ * @uses \OCA\OpenRegister\Service\Object\SaveObject\ComputedPass
+ * @uses \OCA\OpenRegister\Service\Object\SaveObject\SharedWriteAttempt
+ * @uses \OCA\OpenRegister\Service\Rbac\ClassificationLimits
+ * @uses \OCA\OpenRegister\Service\Rbac\ClassificationScale
+ * @uses \OCA\OpenRegister\Service\TenantLogRedactor
+ * @uses \OCA\OpenRegister\Exception\ValidationException
+ * @uses \OCA\OpenRegister\Service\Object\SaveObject\CascadeItem
  */
 final class SaveObjectDefensiveBranchesTest extends TestCase {
 

@@ -23,6 +23,7 @@ use OCA\OpenRegister\Db\WebhookMapperInterface;
 use OCA\OpenRegister\Event\SchemaCreatedEvent;
 use OCA\OpenRegister\Event\SchemaUpdatedEvent;
 use OCA\OpenRegister\Service\Notification\NotificationsAnnotationInstaller;
+use OCA\OpenRegister\Service\WebhookSubscriptions;
 use OCP\EventDispatcher\Event;
 use OCP\IGroupManager;
 use OCP\IUserSession;
@@ -70,7 +71,7 @@ class NotificationsAnnotationInstallerEventsTest extends TestCase {
 	 * @return NotificationsAnnotationInstaller
 	 */
 	private function installer(?LoggerInterface $logger = null): NotificationsAnnotationInstaller {
-		return new NotificationsAnnotationInstaller($this->mapper, $logger ?? $this->createMock(LoggerInterface::class), $this->createMock(IUserSession::class), $this->createMock(IGroupManager::class));
+		return new NotificationsAnnotationInstaller(new WebhookSubscriptions($this->mapper), $logger ?? $this->createMock(LoggerInterface::class), $this->createMock(IUserSession::class), $this->createMock(IGroupManager::class));
 
 	}//end installer()
 

@@ -82,6 +82,11 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses \OCA\OpenRegister\Service\Credential\TokenResponseOptions
  * @uses \OCA\OpenRegister\Service\Credential\TokenSetAddress
  * @uses \OCA\OpenRegister\Service\Credential\OAuth2InstanceOrigin
+ * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
+ * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
+ * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
+ * @uses \OCA\OpenRegister\Contract\SaveActor
+ * @uses \OCA\OpenRegister\Contract\SavePolicy
  */
 class OAuth2RefreshServiceTest extends TestCase {
 	/** @var array<string, string> The fake custody leaf, keyed by credential UUID. */

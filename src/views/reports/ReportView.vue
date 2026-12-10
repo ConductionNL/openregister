@@ -528,7 +528,7 @@ export default {
 			if (ds.mode === 'graphql')
 				return `gql:${(ds.graphqlQuery || '').slice(0, 200)}`
 			if (ds.mode === 'statistics')
-				return `stats:${ds.register || ''}:${ds.schema || ''}`
+				return `stats:${ds.endpoint ? ds.endpoint + ':' : ''}${ds.register || ''}:${ds.schema || ''}`
 			return `unknown:${ds.mode}`
 		},
 

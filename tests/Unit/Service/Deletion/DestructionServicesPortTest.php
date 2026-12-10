@@ -24,7 +24,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Deletion;
 
 use OCA\OpenRegister\Db\ObjectEntity;
+use LogicException;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Service\Deletion\DestroyRightService;
 use OCA\OpenRegister\Service\Deletion\DestructionRecorder;
 use OCA\OpenRegister\Service\Deletion\DestructionRefusedException;
@@ -32,6 +35,10 @@ use OCA\OpenRegister\Service\Deletion\DestructionScopeService;
 use OCA\OpenRegister\Service\Deletion\DestructionServices;
 use OCA\OpenRegister\Service\Deletion\RecordDestructionCommand;
 use OCA\OpenRegister\Service\Deletion\RetentionClockService;
+use OCA\OpenRegister\Service\Object\DeleteObject;
+use OCA\OpenRegister\Service\Object\DeletionRequest;
+use OCA\OpenRegister\Service\Object\RetentionDestruction;
+use OCA\OpenRegister\Service\Object\RetentionDestructionInterface;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -118,6 +125,54 @@ final class DestructionServicesPortTest extends TestCase {
 		$this->recorder->expects($this->once())->method('recordDestruction')->with($command)->willReturn(['id' => 1]);
 
 		$this->assertSame(['id' => 1], $this->services->recordDestruction(command: $command));
+	}
+
+	public function testDeleteRunsTheUnscopedDeleteInsideTheRetentionDestructionFrame(): void {
+		$frames  = 0;
+		$frame   = $this->createMock(RetentionDestructionInterface::class);
+		$frame->expects($this->once())->method('run')->willReturnCallback(
+			function (callable $operation) use (&$frames): mixed {
+				$frames++;
+				return $operation();
+			}
+		);
+		$deleter = $this->createMock(DeleteObject::class);
+		$deleter->expects($this->once())->method('deleteObject')->willReturnCallback(
+			function (DeletionRequest $request, bool $rbac, bool $multitenancy) use (&$frames): bool {
+				$this->assertSame(1, $frames, 'The delete runs inside the frame.');
+				$this->assertSame(['5', '7', 'u-1', true, null], [$request->register, $request->schema, $request->uuid, $request->options->permanent, $request->options->originalObjectId]);
+				$this->assertFalse($rbac);
+				$this->assertFalse($multitenancy);
+				return true;
+			}
+		);
+		$services = new DestructionServices(scope: $this->scope, recorder: $this->recorder, destroyRight: $this->right, clocks: $this->clocks, deleter: $deleter, retentionDestruction: $frame);
+
+		$this->assertTrue($services->delete(new ObjectDeletion(uuid: 'u-1', target: new ObjectFindTarget(register: '5', schema: '7'), permanent: true)));
+	}
+
+	public function testDeletePassesAFailedDeleteOn(): void {
+		$deleter = $this->createMock(DeleteObject::class);
+		$deleter->method('deleteObject')->willThrowException(new \RuntimeException('locked'));
+		$services = new DestructionServices(scope: $this->scope, recorder: $this->recorder, destroyRight: $this->right, clocks: $this->clocks, deleter: $deleter);
+
+		$this->expectExceptionMessage('locked');
+		$services->delete(new ObjectDeletion(uuid: 'u-1'));
+	}
+
+	public function testDeleteWithoutAFrameUsesTheSharedOneAndClosesIt(): void {
+		$shared  = new RetentionDestruction();
+		$deleter = $this->createMock(DeleteObject::class);
+		$deleter->method('deleteObject')->willReturnCallback(fn (): bool => $shared->isRunning());
+		$services = new DestructionServices(scope: $this->scope, recorder: $this->recorder, destroyRight: $this->right, clocks: $this->clocks, deleter: $deleter);
+
+		$this->assertTrue($services->delete(new ObjectDeletion(uuid: 'u-1')));
+		$this->assertFalse($shared->isRunning());
+	}
+
+	public function testDeleteWithoutADeleterIsALogicError(): void {
+		$this->expectException(LogicException::class);
+		$this->services->delete(new ObjectDeletion(uuid: 'u-1'));
 	}
 
 	protected function setUp(): void {
