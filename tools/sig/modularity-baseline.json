@@ -1196,7 +1196,6 @@
   "lib/Service/Object/ObjectValidatorInterface.php",
   "lib/Service/Object/OwnDraftSearch.php",
   "lib/Service/Object/PermissionAsk.php",
-  "lib/Service/Object/PermissionCacheInterface.php",
   "lib/Service/Object/PermissionCheck.php",
   "lib/Service/Object/PermissionCheckInterface.php",
   "lib/Service/Object/PermissionCheckOptions.php",
@@ -1204,7 +1203,6 @@
   "lib/Service/Object/PermissionHandlerInterface.php",
   "lib/Service/Object/PlannedAccountsCheck.php",
   "lib/Service/Object/PropertySourceLanguage.php",
-  "lib/Service/Object/RunLockReleaseInterface.php",
   "lib/Service/Object/SaveObject/ObjectSlugHandler.php",
   "lib/Service/Object/SaveObject/RelationCascadeHandler.php",
   "lib/Service/Object/SaveObject/SlugRequest.php",
@@ -1404,7 +1402,7 @@
  "exposed_loc": {
   "Compliance": 4964,
   "Configuration": 896,
-  "Core": 27045,
+  "Core": 27032,
   "Files": 1308,
   "Integrations": 5200,
   "Kernel": 10757,
@@ -2001,6 +1999,6 @@
   "lib/Support/UnknownFilterKeys.php"
  ],
  "kernel_loc": 12617,
- "total_loc": 549988,
+ "total_loc": 550061,
  "violation_degree": 0.0082
 }
