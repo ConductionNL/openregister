@@ -48,6 +48,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Notifications\Db\Message
  * @uses   \OCA\OpenRegister\Db\Organisation
  * @uses \OCA\OpenRegister\Db\TypedFieldsJson
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
 class ChatControllerFeedbackGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/chat-feedback-golden.json';

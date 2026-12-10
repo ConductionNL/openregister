@@ -61,6 +61,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditedChange
  * @uses   \OCA\OpenRegister\Db\Register
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry
+ * @uses \OCA\OpenRegister\Contract\UnlockRequest
  */
 final class LockHandlerAccessGoldenTest extends TestCase {
 
