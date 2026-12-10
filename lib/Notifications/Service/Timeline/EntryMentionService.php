@@ -319,8 +319,7 @@ class EntryMentionService {
 		return $this->readCheck->permissions->hasPermission(
 			ask: (new PermissionAsk(schema: $schema, action: 'read'))
 				->askedBy(userId: $userId, objectOwner: $object->getOwner())
-				->about(object: $object, register: null),
-			_rbac: true
+				->about(object: $object, register: null)
 		);
 	}//end mayRead()
 
