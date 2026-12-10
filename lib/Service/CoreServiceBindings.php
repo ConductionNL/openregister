@@ -32,6 +32,7 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectMergerInterface;
 use OCA\OpenRegister\Kernel\Contracts\SchemaWriteRightsInterface;
 use OCA\OpenRegister\Kernel\Contracts\DefaultOrganisationInterface;
 use OCA\OpenRegister\Kernel\Contracts\DocumentStoreRootInterface;
+use OCA\OpenRegister\Kernel\Contracts\OrganisationObjectCountInterface;
 use OCA\OpenRegister\Kernel\Contracts\ShellBootReadsInterface;
 use OCA\OpenRegister\Controller\Support\ShellBootReads;
 use OCA\OpenRegister\Kernel\Contracts\ObjectNameCacheInterface;
@@ -534,6 +535,7 @@ final class CoreServiceBindings {
 		DefaultOrganisationInterface::class => OrganisationService::class,
 		ShellBootReadsInterface::class => ShellBootReads::class,
 		OrganisationUsageServiceInterface::class => OrganisationUsageService::class,
+		OrganisationObjectCountInterface::class => OrganisationUsageService::class,
 		PropertyRbacHandlerInterface::class => PropertyRbacHandler::class,
 		\OCA\OpenRegister\Kernel\Contracts\PropertyReadRulesInterface::class => \OCA\OpenRegister\Service\Rbac\PropertyReadRules::class,
 		\OCA\OpenRegister\Kernel\Contracts\SchemaPermissionCheckInterface::class
