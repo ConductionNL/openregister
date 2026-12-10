@@ -288,6 +288,7 @@ const FAILURES = {
 	downloadBundle: { fallback: 'Download failed', serverFirst: true },
 	verifyIdentity: { fallback: 'Identity verification failed', serverFirst: true },
 	escalateRegulator: { fallback: 'Regulator escalation failed', serverFirst: true },
+	extendDeadline: { fallback: 'Extending the deadline failed', serverFirst: true },
 	fetchActivePolicyPack: { fallback: 'Failed to fetch policy pack', serverFirst: true },
 }
 
@@ -786,6 +787,26 @@ export const useAvgStore = defineStore('avg', {
 			return tracked.call(this, 'verifyIdentity', async () => {
 				const response = await axios.post(
 					`${CASE_API_BASE}/${encodeURIComponent(identifier)}/verify-identity`,
+				)
+				return response.data
+			})
+		},
+
+		/**
+		 * Extend a case's legal deadline once by two months (art-12(3)).
+		 * Returns { dueAt, extendedUntil, extensionReason }; a second
+		 * extension is refused by the server (409).
+		 *
+		 * @param {string} identifier The case uuid.
+		 * @param {string} reason Why the deadline is extended.
+		 *
+		 * @spec exclude Thin API passthrough — POST /api/gdpr/cases/{id}/extend; the rule lives in DataSubjectDeadline::extendCase.
+		 */
+		async extendDeadline(identifier, reason) {
+			return tracked.call(this, 'extendDeadline', async () => {
+				const response = await axios.post(
+					`${CASE_API_BASE}/${encodeURIComponent(identifier)}/extend`,
+					{ reason },
 				)
 				return response.data
 			})

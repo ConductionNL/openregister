@@ -37,6 +37,7 @@ use OCA\OpenRegister\AppHost\Observability\Source\ProviderMetricSource;
 use OCA\OpenRegister\AppHost\Observability\Source\TableMetricSource;
 use OCP\ICacheFactory;
 use OCP\IConfig;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -93,10 +94,9 @@ class GroupedMetricsTest extends TestCase {
 	}
 
 	/**
-	 * @dataProvider badZeroLabels
-	 *
 	 * @param array<string, mixed> $source A malformed source block.
 	 */
+	#[DataProvider('badZeroLabels')]
 	public function testAMalformedLabelBlockIsRefused(array $source): void {
 		$this->expectException(ObservabilityValidationException::class);
 		MetricDescriptor::fromArray(['name' => 'm', 'type' => 'gauge', 'source' => $source]);
