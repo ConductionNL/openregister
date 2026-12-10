@@ -1,5 +1,12 @@
 {
     "translations": {
+        "No transition allows moving \"%s\" from \"%s\" to \"%s\".": "Geen overgang staat toe om \"%s\" van \"%s\" naar \"%s\" te zetten.",
+        "You are not authorized to perform transition \"%s\" on \"%s\".": "Je mag de overgang \"%s\" niet uitvoeren op \"%s\".",
+        "Lifecycle field \"%s\" must be a non-empty string.": "Levenscyclusveld \"%s\" moet een niet-lege tekst zijn.",
+        "A new object starts in \"%s\"; \"%s\" cannot be set when it is created.": "Een nieuw object begint in \"%s\"; \"%s\" kan bij het aanmaken niet worden gezet.",
+        "\"%s\" is a generated identifier and cannot be changed. It was issued as \"%s\".": "\"%s\" is een gegenereerde identificatie en kan niet worden gewijzigd. Hij is uitgegeven als \"%s\".",
+        "A change to this record is already waiting for approval (%s).": "Een wijziging van dit record wacht al op goedkeuring (%s).",
+        "Approval chain \"%s\" declares a change gate that is not usable.": "Goedkeuringsketen \"%s\" declareert een wijzigingspoort die niet bruikbaar is.",
         "API version %s has been withdrawn. Use version %s.": "API-versie %s is ingetrokken. Gebruik versie %s.",
         "Preview year must be between %s and %s.": "Het voorbeeldjaar moet tussen %s en %s liggen.",
         "You may not perform \"%s\" on this object.": "Je mag \"%s\" niet uitvoeren op dit object.",

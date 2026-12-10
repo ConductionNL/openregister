@@ -1,5 +1,12 @@
 {
     "translations": {
+        "No transition allows moving \"%s\" from \"%s\" to \"%s\".": "Жоден перехід не дозволяє перевести «%s» з «%s» у «%s».",
+        "You are not authorized to perform transition \"%s\" on \"%s\".": "Ви не маєте права виконувати перехід «%s» для «%s».",
+        "Lifecycle field \"%s\" must be a non-empty string.": "Поле життєвого циклу «%s» має бути непорожнім рядком.",
+        "A new object starts in \"%s\"; \"%s\" cannot be set when it is created.": "Новий об’єкт починається у стані «%s»; «%s» не можна задати під час створення.",
+        "\"%s\" is a generated identifier and cannot be changed. It was issued as \"%s\".": "«%s» — згенерований ідентифікатор, його не можна змінити. Його видано як «%s».",
+        "A change to this record is already waiting for approval (%s).": "Зміна цього запису вже очікує затвердження (%s).",
+        "Approval chain \"%s\" declares a change gate that is not usable.": "Ланцюжок затвердження «%s» оголошує непридатний шлюз змін.",
         "API version %s has been withdrawn. Use version %s.": "Версію API %s відкликано. Використовуйте версію %s.",
         "Preview year must be between %s and %s.": "Рік попереднього перегляду має бути від %s до %s.",
         "You may not perform \"%s\" on this object.": "Ви не можете виконати «%s» з цим об’єктом.",

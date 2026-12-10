@@ -1,5 +1,12 @@
 {
     "translations": {
+        "No transition allows moving \"%s\" from \"%s\" to \"%s\".": "Ní cheadaíonn aon aistriú \"%s\" a bhogadh ó \"%s\" go \"%s\".",
+        "You are not authorized to perform transition \"%s\" on \"%s\".": "Níl údarás agat an t-aistriú \"%s\" a dhéanamh ar \"%s\".",
+        "Lifecycle field \"%s\" must be a non-empty string.": "Caithfidh réimse an tsaolré \"%s\" a bheith ina theaghrán nach bhfuil folamh.",
+        "A new object starts in \"%s\"; \"%s\" cannot be set when it is created.": "Tosaíonn réad nua i \"%s\"; ní féidir \"%s\" a shocrú nuair a chruthaítear é.",
+        "\"%s\" is a generated identifier and cannot be changed. It was issued as \"%s\".": "Is aitheantóir ginte é \"%s\" agus ní féidir é a athrú. Eisíodh é mar \"%s\".",
+        "A change to this record is already waiting for approval (%s).": "Tá athrú ar an taifead seo ag fanacht le ceadú cheana (%s).",
+        "Approval chain \"%s\" declares a change gate that is not usable.": "Fógraíonn an slabhra ceadaithe \"%s\" geata athraithe nach féidir a úsáid.",
         "API version %s has been withdrawn. Use version %s.": "Tarraingíodh siar leagan API %s. Úsáid leagan %s.",
         "Preview year must be between %s and %s.": "Caithfidh an bhliain réamhamhairc a bheith idir %s agus %s.",
         "You may not perform \"%s\" on this object.": "Ní féidir leat \"%s\" a dhéanamh ar an réad seo.",

@@ -1,5 +1,12 @@
 {
     "translations": {
+        "No transition allows moving \"%s\" from \"%s\" to \"%s\".": "Žiadny prechod nedovoľuje presunúť „%s“ z „%s“ do „%s“.",
+        "You are not authorized to perform transition \"%s\" on \"%s\".": "Nemáte oprávnenie vykonať prechod „%s“ na „%s“.",
+        "Lifecycle field \"%s\" must be a non-empty string.": "Pole životného cyklu „%s“ musí byť neprázdny reťazec.",
+        "A new object starts in \"%s\"; \"%s\" cannot be set when it is created.": "Nový objekt začína v stave „%s“; „%s“ nemožno nastaviť pri vytvorení.",
+        "\"%s\" is a generated identifier and cannot be changed. It was issued as \"%s\".": "„%s“ je generovaný identifikátor a nemožno ho zmeniť. Bol vydaný ako „%s“.",
+        "A change to this record is already waiting for approval (%s).": "Zmena tohto záznamu už čaká na schválenie (%s).",
+        "Approval chain \"%s\" declares a change gate that is not usable.": "Schvaľovací reťazec „%s“ deklaruje nepoužiteľnú bránu zmien.",
         "API version %s has been withdrawn. Use version %s.": "Verzia API %s bola stiahnutá. Použite verziu %s.",
         "Preview year must be between %s and %s.": "Rok náhľadu musí byť medzi %s a %s.",
         "You may not perform \"%s\" on this object.": "Na tomto objekte nemôžete vykonať „%s“.",

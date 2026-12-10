@@ -1,5 +1,12 @@
 {
     "translations": {
+        "No transition allows moving \"%s\" from \"%s\" to \"%s\".": "Egyetlen átmenet sem engedi a(z) „%s” áthelyezését a(z) „%s” állapotból a(z) „%s” állapotba.",
+        "You are not authorized to perform transition \"%s\" on \"%s\".": "Nincs jogosultsága a(z) „%s” átmenet végrehajtására a(z) „%s” mezőn.",
+        "Lifecycle field \"%s\" must be a non-empty string.": "A(z) „%s” életciklus-mezőnek nem üres karakterláncnak kell lennie.",
+        "A new object starts in \"%s\"; \"%s\" cannot be set when it is created.": "Az új objektum a(z) „%s” állapotban indul; a(z) „%s” létrehozáskor nem állítható be.",
+        "\"%s\" is a generated identifier and cannot be changed. It was issued as \"%s\".": "A(z) „%s” generált azonosító, nem módosítható. Kiadott értéke: „%s”.",
+        "A change to this record is already waiting for approval (%s).": "A rekord egy módosítása már jóváhagyásra vár (%s).",
+        "Approval chain \"%s\" declares a change gate that is not usable.": "A(z) „%s” jóváhagyási lánc nem használható módosítási kaput deklarál.",
         "API version %s has been withdrawn. Use version %s.": "A(z) %s API-verziót visszavonták. Használja a(z) %s verziót.",
         "Preview year must be between %s and %s.": "Az előnézeti évnek %s és %s között kell lennie.",
         "You may not perform \"%s\" on this object.": "Ezen az objektumon nem hajthatja végre ezt: „%s”.",

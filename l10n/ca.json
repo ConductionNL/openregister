@@ -1,5 +1,12 @@
 {
     "translations": {
+        "No transition allows moving \"%s\" from \"%s\" to \"%s\".": "Cap transició permet moure «%s» de «%s» a «%s».",
+        "You are not authorized to perform transition \"%s\" on \"%s\".": "No teniu autorització per fer la transició «%s» a «%s».",
+        "Lifecycle field \"%s\" must be a non-empty string.": "El camp de cicle de vida «%s» ha de ser una cadena no buida.",
+        "A new object starts in \"%s\"; \"%s\" cannot be set when it is created.": "Un objecte nou comença a «%s»; «%s» no es pot establir en crear-lo.",
+        "\"%s\" is a generated identifier and cannot be changed. It was issued as \"%s\".": "«%s» és un identificador generat i no es pot canviar. Es va emetre com a «%s».",
+        "A change to this record is already waiting for approval (%s).": "Un canvi en aquest registre ja està pendent d'aprovació (%s).",
+        "Approval chain \"%s\" declares a change gate that is not usable.": "La cadena d'aprovació «%s» declara una porta de canvis que no es pot fer servir.",
         "API version %s has been withdrawn. Use version %s.": "La versió d'API %s s'ha retirat. Feu servir la versió %s.",
         "Preview year must be between %s and %s.": "L'any de previsualització ha de ser entre %s i %s.",
         "You may not perform \"%s\" on this object.": "No podeu fer «%s» en aquest objecte.",
