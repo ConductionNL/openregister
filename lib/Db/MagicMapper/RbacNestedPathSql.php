@@ -54,6 +54,8 @@ final class RbacNestedPathSql {
 	 * @param mixed  $value        The condition as written in the rule.
 	 *
 	 * @return string The predicate.
+	 *
+	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	public function condition(string $columnPrefix, string $key, mixed $value): string {
 		$path = NestedMatchPath::parse(key: $key);
@@ -96,7 +98,7 @@ final class RbacNestedPathSql {
 			'$eq', '$ne' => $this->equality(path: $path, column: $column, operator: $operator, operand: $operand),
 			'$in', '$nin' => $this->listMembership(path: $path, column: $column, operator: $operator, operand: $operand),
 			'$contains' => $this->contains(path: $path, column: $column, operand: $operand),
-			'$exists' => $operand === true ? $this->present(path: $path, column: $column) : 'NOT '.$this->present(path: $path, column: $column),
+			'$exists' => $this->exists(path: $path, column: $column, operand: $operand),
 			default => RbacMatchSql::IMPOSSIBLE,
 		};
 	}//end operator()
@@ -140,8 +142,12 @@ final class RbacNestedPathSql {
 	 */
 	private function listMembership(NestedMatchPath $path, string $column, string $operator, mixed $operand): string {
 		$present = $this->present(path: $path, column: $column);
+		if ($operand === [] && $operator === '$in') {
+			return RbacMatchSql::IMPOSSIBLE;
+		}
+
 		if ($operand === []) {
-			return $operator === '$in' ? RbacMatchSql::IMPOSSIBLE : $present;
+			return $present;
 		}
 
 		$string = $this->string(path: $path, column: $column);
@@ -182,6 +188,23 @@ final class RbacNestedPathSql {
 		$parts = array_map(fn (string $val): string => "JSON_CONTAINS({$json}, JSON_QUOTE(".$this->dialect->quote(value: $val).'))', $candidates);
 		return "COALESCE(JSON_TYPE({$json}) = 'ARRAY' AND ".RbacMatchSql::joined(terms: $parts, glue: ' OR ').', FALSE)';
 	}//end contains()
+
+	/**
+	 * `$exists`: the path holds a value other than JSON null, or (false) it does not.
+	 *
+	 * @param NestedMatchPath $path    The path.
+	 * @param string          $column  The qualified, quoted column.
+	 * @param mixed           $operand True for "is set".
+	 *
+	 * @return string The predicate.
+	 */
+	private function exists(NestedMatchPath $path, string $column, mixed $operand): string {
+		if ($operand === true) {
+			return $this->present(path: $path, column: $column);
+		}
+
+		return 'NOT '.$this->present(path: $path, column: $column);
+	}//end exists()
 
 	/**
 	 * Whether the path holds a value other than JSON null; never SQL NULL.

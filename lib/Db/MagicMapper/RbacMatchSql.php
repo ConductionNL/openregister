@@ -182,6 +182,8 @@ final class RbacMatchSql {
 	 * @param mixed  $value        The condition as written in the rule.
 	 *
 	 * @return string The predicate; the impossible one for anything unsupported.
+	 *
+	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	public function nestedCondition(string $columnPrefix, string $key, mixed $value): string {
 		return (new RbacNestedPathSql(matcher: $this->matcher, dialect: $this->dialect))->condition(

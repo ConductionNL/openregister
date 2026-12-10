@@ -73,6 +73,8 @@ final class NestedMatchPath {
 	 * @param string $key The `match` key.
 	 *
 	 * @return bool True when it is, well-formed or not.
+	 *
+	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	public static function isNested(string $key): bool {
 		return str_contains($key, '.') === true
@@ -87,6 +89,8 @@ final class NestedMatchPath {
 	 * @param string $key The `match` key.
 	 *
 	 * @return self|null The path.
+	 *
+	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	public static function parse(string $key): ?self {
 		if (self::isNested(key: $key) === false) {
@@ -113,6 +117,8 @@ final class NestedMatchPath {
 	 * @param mixed $value The condition as written in the rule.
 	 *
 	 * @return bool True for a string, null, or an operator object of supported operators.
+	 *
+	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	public static function supports(mixed $value): bool {
 		if (is_string($value) === true || $value === null) {
@@ -138,6 +144,8 @@ final class NestedMatchPath {
 	 * @param mixed $config The property's schema entry.
 	 *
 	 * @return bool True for a plain object property; a reference is stored as a uuid.
+	 *
+	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	public static function isJsonObject(mixed $config): bool {
 		return is_array($config) === true
@@ -151,6 +159,8 @@ final class NestedMatchPath {
 	 * @param array<string, mixed> $data The object's data.
 	 *
 	 * @return mixed The value.
+	 *
+	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	public function valueIn(array $data): mixed {
 		$value = ($data[$this->root] ?? null);
