@@ -3279,7 +3279,20 @@
         "Partly failed": "Osaliselt nurjunud",
         "Stored": "Salvestatud",
         "Destruction list": "Hävitusnimekiri",
-        "Destruction list of %s": "Hävitusnimekiri: %s"
+        "Destruction list of %s": "Hävitusnimekiri: %s",
+        "You do not have permission to change the state of this object": "Sul pole õigust selle objekti olekut muuta",
+        "Sign in to correct a value.": "Logi sisse, et väärtust parandada.",
+        "Promoting a draft needs the right to change this object.": "Mustandi kinnitamiseks on vaja õigust seda objekti muuta.",
+        "Only an administrator may promote a draft over conflicting changes.": "Ainult administraator võib kinnitada mustandi vastuoluliste muudatuste kiuste.",
+        "Only the draft's creator or a user who may change the object may do this.": "Seda saab teha ainult mustandi looja või kasutaja, kellel on õigus objekti muuta.",
+        "A saved object cannot go back to draft.": "Salvestatud objekt ei saa mustandiks tagasi minna.",
+        "A draft leaves draft through the form submit or its owner's activate action, which check every required field first.": "Mustand väljub mustandi olekust vormi esitamise või omaniku aktiveerimistoimingu kaudu, mis kontrollivad enne iga kohustuslikku välja.",
+        "This object cannot be locked: its update rule cannot be checked.": "Seda objekti ei saa lukustada: selle muutmisreeglit ei saa kontrollida.",
+        "You may not lock this object.": "Sa ei tohi seda objekti lukustada.",
+        "You do not have permission to revert this object": "Sul pole õigust seda objekti taastada",
+        "You may not change this object.": "Sa ei tohi seda objekti muuta.",
+        "An owner cannot be set through a save. Use the ownership endpoint to hand a record over.": "Omanikku ei saa salvestamisel määrata. Kirje üleandmiseks kasuta omandi lõpp-punkti.",
+        "This credential is still in use. Point these settings at another credential first, or delete with force=true.": "See mandaat on veel kasutusel. Suuna need seaded enne teisele mandaadile või kustuta valikuga force=true."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

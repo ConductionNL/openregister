@@ -3282,7 +3282,20 @@
         "Partly failed": "Partiellement échoué",
         "Stored": "Enregistré",
         "Destruction list": "Liste de destruction",
-        "Destruction list of %s": "Liste de destruction du %s"
+        "Destruction list of %s": "Liste de destruction du %s",
+        "You do not have permission to change the state of this object": "Vous n'êtes pas autorisé à modifier l'état de cet objet",
+        "Sign in to correct a value.": "Connectez-vous pour corriger une valeur.",
+        "Promoting a draft needs the right to change this object.": "Pour valider un brouillon, vous devez avoir le droit de modifier cet objet.",
+        "Only an administrator may promote a draft over conflicting changes.": "Seul un administrateur peut valider un brouillon malgré des modifications contradictoires.",
+        "Only the draft's creator or a user who may change the object may do this.": "Seul le créateur du brouillon ou un utilisateur autorisé à modifier l'objet peut faire cela.",
+        "A saved object cannot go back to draft.": "Un objet enregistré ne peut pas redevenir un brouillon.",
+        "A draft leaves draft through the form submit or its owner's activate action, which check every required field first.": "Un brouillon quitte l'état de brouillon par l'envoi du formulaire ou l'action d'activation de son propriétaire, qui vérifient d'abord chaque champ obligatoire.",
+        "This object cannot be locked: its update rule cannot be checked.": "Cet objet ne peut pas être verrouillé : sa règle de modification ne peut pas être vérifiée.",
+        "You may not lock this object.": "Vous ne pouvez pas verrouiller cet objet.",
+        "You do not have permission to revert this object": "Vous n'êtes pas autorisé à rétablir cet objet",
+        "You may not change this object.": "Vous ne pouvez pas modifier cet objet.",
+        "An owner cannot be set through a save. Use the ownership endpoint to hand a record over.": "Un propriétaire ne peut pas être défini lors d'un enregistrement. Utilisez le point d'accès de propriété pour transférer un enregistrement.",
+        "This credential is still in use. Point these settings at another credential first, or delete with force=true.": "Cet identifiant est encore utilisé. Faites d'abord pointer ces paramètres vers un autre identifiant, ou supprimez avec force=true."
     },
     "pluralForm": "nplurals=3; plural=(n == 0 || n == 1) ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2;",
     "plurals": {

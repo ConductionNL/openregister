@@ -3285,7 +3285,20 @@
         "Partly failed": "Čiastočne zlyhalo",
         "Stored": "Uložené",
         "Destruction list": "Vyraďovací zoznam",
-        "Destruction list of %s": "Vyraďovací zoznam z %s"
+        "Destruction list of %s": "Vyraďovací zoznam z %s",
+        "You do not have permission to change the state of this object": "Nemáte oprávnenie zmeniť stav tohto objektu",
+        "Sign in to correct a value.": "Prihláste sa, aby ste mohli opraviť hodnotu.",
+        "Promoting a draft needs the right to change this object.": "Na schválenie konceptu potrebujete právo meniť tento objekt.",
+        "Only an administrator may promote a draft over conflicting changes.": "Koncept napriek konfliktným zmenám môže schváliť iba správca.",
+        "Only the draft's creator or a user who may change the object may do this.": "Toto môže urobiť iba autor konceptu alebo používateľ, ktorý smie objekt meniť.",
+        "A saved object cannot go back to draft.": "Uložený objekt sa nemôže vrátiť do konceptu.",
+        "A draft leaves draft through the form submit or its owner's activate action, which check every required field first.": "Koncept opúšťa stav konceptu odoslaním formulára alebo aktivačnou akciou svojho vlastníka, ktoré najprv skontrolujú každé povinné pole.",
+        "This object cannot be locked: its update rule cannot be checked.": "Tento objekt nemožno uzamknúť: jeho pravidlo zmien nemožno overiť.",
+        "You may not lock this object.": "Tento objekt nesmiete uzamknúť.",
+        "You do not have permission to revert this object": "Nemáte oprávnenie vrátiť tento objekt",
+        "You may not change this object.": "Tento objekt nesmiete meniť.",
+        "An owner cannot be set through a save. Use the ownership endpoint to hand a record over.": "Vlastníka nemožno nastaviť pri uložení. Na odovzdanie záznamu použite koncový bod vlastníctva.",
+        "This credential is still in use. Point these settings at another credential first, or delete with force=true.": "Tieto prihlasovacie údaje sa stále používajú. Najprv nasmerujte tieto nastavenia na iné prihlasovacie údaje, alebo ich odstráňte s force=true."
     },
     "pluralForm": "nplurals=4; plural=(n % 1 == 0 && n == 1 ? 0 : n % 1 == 0 && n >= 2 && n <= 4 ? 1 : n % 1 != 0 ? 2: 3);",
     "plurals": {

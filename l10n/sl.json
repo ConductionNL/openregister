@@ -3285,7 +3285,20 @@
         "Partly failed": "Delno neuspešno",
         "Stored": "Shranjeno",
         "Destruction list": "Seznam za uničenje",
-        "Destruction list of %s": "Seznam za uničenje za %s"
+        "Destruction list of %s": "Seznam za uničenje za %s",
+        "You do not have permission to change the state of this object": "Nimate dovoljenja za spremembo stanja tega predmeta",
+        "Sign in to correct a value.": "Prijavite se, da popravite vrednost.",
+        "Promoting a draft needs the right to change this object.": "Za potrditev osnutka potrebujete pravico do spreminjanja tega predmeta.",
+        "Only an administrator may promote a draft over conflicting changes.": "Samo skrbnik lahko potrdi osnutek kljub nasprotujočim si spremembam.",
+        "Only the draft's creator or a user who may change the object may do this.": "To lahko stori samo ustvarjalec osnutka ali uporabnik, ki sme spreminjati predmet.",
+        "A saved object cannot go back to draft.": "Shranjen predmet se ne more vrniti v osnutek.",
+        "A draft leaves draft through the form submit or its owner's activate action, which check every required field first.": "Osnutek zapusti stanje osnutka z oddajo obrazca ali z aktivacijskim dejanjem lastnika, ki najprej preverita vsako obvezno polje.",
+        "This object cannot be locked: its update rule cannot be checked.": "Tega predmeta ni mogoče zakleniti: njegovega pravila za spremembe ni mogoče preveriti.",
+        "You may not lock this object.": "Tega predmeta ne smete zakleniti.",
+        "You do not have permission to revert this object": "Nimate dovoljenja za povrnitev tega predmeta",
+        "You may not change this object.": "Tega predmeta ne smete spreminjati.",
+        "An owner cannot be set through a save. Use the ownership endpoint to hand a record over.": "Lastnika ni mogoče nastaviti s shranjevanjem. Za predajo zapisa uporabite končno točko lastništva.",
+        "This credential is still in use. Point these settings at another credential first, or delete with force=true.": "Te poverilnice so še v uporabi. Najprej usmerite te nastavitve na druge poverilnice ali izbrišite s force=true."
     },
     "pluralForm": "nplurals=4; plural=(n%100==1 ? 0 : n%100==2 ? 1 : n%100==3 || n%100==4 ? 2 : 3);",
     "plurals": {

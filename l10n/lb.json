@@ -3279,7 +3279,20 @@
         "Partly failed": "Deelweis feelgeschloen",
         "Stored": "Gespäichert",
         "Destruction list": "Vernichtungslëscht",
-        "Destruction list of %s": "Vernichtungslëscht vum %s"
+        "Destruction list of %s": "Vernichtungslëscht vum %s",
+        "You do not have permission to change the state of this object": "Dir hutt net d'Erlaabnis, den Zoustand vun dësem Objet z'änneren",
+        "Sign in to correct a value.": "Mellt Iech un, fir e Wäert ze korrigéieren.",
+        "Promoting a draft needs the right to change this object.": "Fir en Entworf ze bestätegen, braucht Dir d'Recht, dësen Objet z'änneren.",
+        "Only an administrator may promote a draft over conflicting changes.": "Nëmmen en Administrateur däerf en Entworf trotz widderspréchlechen Ännerungen bestätegen.",
+        "Only the draft's creator or a user who may change the object may do this.": "Dat kann nëmmen deen, deen den Entworf erstallt huet, oder e Benotzer, deen den Objet ännere kann.",
+        "A saved object cannot go back to draft.": "E gespäicherten Objet kann net zréck an den Entworf.",
+        "A draft leaves draft through the form submit or its owner's activate action, which check every required field first.": "En Entworf verléisst den Entworfstatus duerch d'Ofschécke vum Formulaire oder d'Aktivéierungsaktioun vu sengem Besëtzer, déi als éischt all Pflichtfeld kontrolléieren.",
+        "This object cannot be locked: its update rule cannot be checked.": "Dësen Objet kann net gespaart ginn: seng Ännerungsregel kann net kontrolléiert ginn.",
+        "You may not lock this object.": "Dir däerft dësen Objet net spären.",
+        "You do not have permission to revert this object": "Dir hutt net d'Erlaabnis, dësen Objet zréckzesetzen",
+        "You may not change this object.": "Dir däerft dësen Objet net änneren.",
+        "An owner cannot be set through a save. Use the ownership endpoint to hand a record over.": "E Besëtzer kann net beim Späicheren agestallt ginn. Benotzt den Eegentums-Endpunkt, fir en Datesaz ofzeginn.",
+        "This credential is still in use. Point these settings at another credential first, or delete with force=true.": "Dës Zougangsdaten ginn nach benotzt. Weist dës Astellungen als éischt op aner Zougangsdaten, oder läscht mat force=true."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

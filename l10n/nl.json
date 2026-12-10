@@ -3561,7 +3561,19 @@
         "Body": "Tekst",
         "What the email says. Placeholders read fields from the item.": "Wat de e-mail zegt. Plaatshouders lezen velden van het item.",
         "Stop receiving these messages: %s": "Deze berichten niet meer ontvangen: %s",
-        "This credential is still in use. Point these settings at another credential first, or delete with force=true.": "Deze credential is nog in gebruik. Laat deze instellingen eerst naar een andere credential verwijzen, of verwijder met force=true."
+        "This credential is still in use. Point these settings at another credential first, or delete with force=true.": "Deze credential is nog in gebruik. Laat deze instellingen eerst naar een andere credential verwijzen, of verwijder met force=true.",
+        "You do not have permission to change the state of this object": "Je hebt geen toestemming om de status van dit object te wijzigen",
+        "Sign in to correct a value.": "Log in om een waarde te corrigeren.",
+        "Promoting a draft needs the right to change this object.": "Voor het definitief maken van een concept heb je het recht nodig om dit object te wijzigen.",
+        "Only an administrator may promote a draft over conflicting changes.": "Alleen een beheerder mag een concept definitief maken over tegenstrijdige wijzigingen heen.",
+        "Only the draft's creator or a user who may change the object may do this.": "Alleen de maker van het concept of een gebruiker die het object mag wijzigen, mag dit doen.",
+        "A saved object cannot go back to draft.": "Een opgeslagen object kan niet terug naar concept.",
+        "A draft leaves draft through the form submit or its owner's activate action, which check every required field first.": "Een concept verlaat de conceptstatus via het indienen van het formulier of de activeeractie van de eigenaar, die eerst elk verplicht veld controleren.",
+        "This object cannot be locked: its update rule cannot be checked.": "Dit object kan niet worden vergrendeld: de wijzigingsregel ervan kan niet worden gecontroleerd.",
+        "You may not lock this object.": "Je mag dit object niet vergrendelen.",
+        "You do not have permission to revert this object": "Je hebt geen toestemming om dit object terug te zetten",
+        "You may not change this object.": "Je mag dit object niet wijzigen.",
+        "An owner cannot be set through a save. Use the ownership endpoint to hand a record over.": "Een eigenaar kan niet via opslaan worden ingesteld. Gebruik het eigendomsendpoint om een record over te dragen."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {
