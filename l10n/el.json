@@ -3279,7 +3279,20 @@
         "Partly failed": "Απέτυχε εν μέρει",
         "Stored": "Αποθηκευμένο",
         "Destruction list": "Λίστα καταστροφής",
-        "Destruction list of %s": "Λίστα καταστροφής της %s"
+        "Destruction list of %s": "Λίστα καταστροφής της %s",
+        "You do not have permission to change the state of this object": "Δεν έχετε άδεια να αλλάξετε την κατάσταση αυτού του αντικειμένου",
+        "Sign in to correct a value.": "Συνδεθείτε για να διορθώσετε μια τιμή.",
+        "Promoting a draft needs the right to change this object.": "Για την επιβεβαίωση ενός προσχεδίου χρειάζεστε το δικαίωμα να αλλάξετε αυτό το αντικείμενο.",
+        "Only an administrator may promote a draft over conflicting changes.": "Μόνο ένας διαχειριστής μπορεί να επιβεβαιώσει ένα προσχέδιο παρά τις αντικρουόμενες αλλαγές.",
+        "Only the draft's creator or a user who may change the object may do this.": "Αυτό μπορεί να το κάνει μόνο ο δημιουργός του προσχεδίου ή ένας χρήστης που μπορεί να αλλάξει το αντικείμενο.",
+        "A saved object cannot go back to draft.": "Ένα αποθηκευμένο αντικείμενο δεν μπορεί να επιστρέψει σε προσχέδιο.",
+        "A draft leaves draft through the form submit or its owner's activate action, which check every required field first.": "Ένα προσχέδιο βγαίνει από την κατάσταση προσχεδίου με την υποβολή της φόρμας ή με την ενέργεια ενεργοποίησης του κατόχου του, που ελέγχουν πρώτα κάθε υποχρεωτικό πεδίο.",
+        "This object cannot be locked: its update rule cannot be checked.": "Αυτό το αντικείμενο δεν μπορεί να κλειδωθεί: ο κανόνας αλλαγής του δεν μπορεί να ελεγχθεί.",
+        "You may not lock this object.": "Δεν μπορείτε να κλειδώσετε αυτό το αντικείμενο.",
+        "You do not have permission to revert this object": "Δεν έχετε άδεια να επαναφέρετε αυτό το αντικείμενο",
+        "You may not change this object.": "Δεν μπορείτε να αλλάξετε αυτό το αντικείμενο.",
+        "An owner cannot be set through a save. Use the ownership endpoint to hand a record over.": "Ο κάτοχος δεν μπορεί να οριστεί κατά την αποθήκευση. Χρησιμοποιήστε το τελικό σημείο ιδιοκτησίας για να παραδώσετε μια εγγραφή.",
+        "This credential is still in use. Point these settings at another credential first, or delete with force=true.": "Αυτά τα διαπιστευτήρια χρησιμοποιούνται ακόμη. Κατευθύνετε πρώτα αυτές τις ρυθμίσεις σε άλλα διαπιστευτήρια ή διαγράψτε με force=true."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

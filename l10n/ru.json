@@ -3285,7 +3285,20 @@
         "Partly failed": "Частично не удалось",
         "Stored": "Сохранённое",
         "Destruction list": "Список на уничтожение",
-        "Destruction list of %s": "Список на уничтожение от %s"
+        "Destruction list of %s": "Список на уничтожение от %s",
+        "You do not have permission to change the state of this object": "У вас нет разрешения изменять состояние этого объекта",
+        "Sign in to correct a value.": "Войдите, чтобы исправить значение.",
+        "Promoting a draft needs the right to change this object.": "Для подтверждения черновика нужно право изменять этот объект.",
+        "Only an administrator may promote a draft over conflicting changes.": "Только администратор может подтвердить черновик, несмотря на конфликтующие изменения.",
+        "Only the draft's creator or a user who may change the object may do this.": "Это может сделать только создатель черновика или пользователь, которому разрешено изменять объект.",
+        "A saved object cannot go back to draft.": "Сохранённый объект не может вернуться в черновик.",
+        "A draft leaves draft through the form submit or its owner's activate action, which check every required field first.": "Черновик выходит из состояния черновика при отправке формы или действием активации его владельца, которые сначала проверяют каждое обязательное поле.",
+        "This object cannot be locked: its update rule cannot be checked.": "Этот объект нельзя заблокировать: его правило изменения не удаётся проверить.",
+        "You may not lock this object.": "Вам нельзя блокировать этот объект.",
+        "You do not have permission to revert this object": "У вас нет разрешения откатить этот объект",
+        "You may not change this object.": "Вам нельзя изменять этот объект.",
+        "An owner cannot be set through a save. Use the ownership endpoint to hand a record over.": "Владельца нельзя задать при сохранении. Чтобы передать запись, используйте конечную точку владения.",
+        "This credential is still in use. Point these settings at another credential first, or delete with force=true.": "Эти учётные данные всё ещё используются. Сначала укажите в этих настройках другие учётные данные или удалите с force=true."
     },
     "pluralForm": "nplurals=4; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : n%10==0 || (n%10>=5 && n%10<=9) || (n%100>=11 && n%100<=14)? 2 : 3);",
     "plurals": {

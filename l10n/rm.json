@@ -3279,7 +3279,20 @@
         "Partly failed": "Parzialmain betg reussì",
         "Stored": "Memorisà",
         "Destruction list": "Glista da destrucziun",
-        "Destruction list of %s": "Glista da destrucziun dals %s"
+        "Destruction list of %s": "Glista da destrucziun dals %s",
+        "You do not have permission to change the state of this object": "Vus n'avais betg il dretg da midar il stadi da quest object",
+        "Sign in to correct a value.": "S'annunziai per curreger ina valur.",
+        "Promoting a draft needs the right to change this object.": "Per confermar in sboz duvrais Vus il dretg da modifitgar quest object.",
+        "Only an administrator may promote a draft over conflicting changes.": "Mo in administratur dastga confermar in sboz malgrà midadas en conflict.",
+        "Only the draft's creator or a user who may change the object may do this.": "Mo il creader dal sboz u in utilisader che dastga modifitgar l'object po far quai.",
+        "A saved object cannot go back to draft.": "In object memorisà na po betg turnar en sboz.",
+        "A draft leaves draft through the form submit or its owner's activate action, which check every required field first.": "In sboz banduna il stadi da sboz tras la tramessa dal formular u l'acziun d'activaziun da ses possessur, che controllan l'emprim mintga champ obligatoric.",
+        "This object cannot be locked: its update rule cannot be checked.": "Quest object na po betg vegnir bloccà: sia regla da modificaziun na po betg vegnir controllada.",
+        "You may not lock this object.": "Vus na dastgais betg bloccar quest object.",
+        "You do not have permission to revert this object": "Vus n'avais betg il dretg da restituir quest object",
+        "You may not change this object.": "Vus na dastgais betg modifitgar quest object.",
+        "An owner cannot be set through a save. Use the ownership endpoint to hand a record over.": "In possessur na po betg vegnir fixà cun memorisar. Utilisai il punct d'access da proprietad per surdar ina datasa.",
+        "This credential is still in use. Point these settings at another credential first, or delete with force=true.": "Questas datas d'access vegnan anc duvradas. Drizzai l'emprim questas configuraziuns sin autras datas d'access, u stizzai cun force=true."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

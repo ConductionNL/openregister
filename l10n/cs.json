@@ -3285,7 +3285,20 @@
         "Partly failed": "Částečně se nezdařilo",
         "Stored": "Uloženo",
         "Destruction list": "Skartační seznam",
-        "Destruction list of %s": "Skartační seznam z %s"
+        "Destruction list of %s": "Skartační seznam z %s",
+        "You do not have permission to change the state of this object": "Nemáte oprávnění změnit stav tohoto objektu",
+        "Sign in to correct a value.": "Přihlaste se, abyste mohli opravit hodnotu.",
+        "Promoting a draft needs the right to change this object.": "Ke schválení konceptu potřebujete právo měnit tento objekt.",
+        "Only an administrator may promote a draft over conflicting changes.": "Koncept navzdory konfliktním změnám smí schválit pouze správce.",
+        "Only the draft's creator or a user who may change the object may do this.": "To může udělat pouze autor konceptu nebo uživatel, který smí objekt měnit.",
+        "A saved object cannot go back to draft.": "Uložený objekt se nemůže vrátit do konceptu.",
+        "A draft leaves draft through the form submit or its owner's activate action, which check every required field first.": "Koncept opouští stav konceptu odesláním formuláře nebo aktivační akcí svého vlastníka, které nejprve zkontrolují každé povinné pole.",
+        "This object cannot be locked: its update rule cannot be checked.": "Tento objekt nelze zamknout: jeho pravidlo změn nelze ověřit.",
+        "You may not lock this object.": "Tento objekt nesmíte zamknout.",
+        "You do not have permission to revert this object": "Nemáte oprávnění vrátit tento objekt",
+        "You may not change this object.": "Tento objekt nesmíte měnit.",
+        "An owner cannot be set through a save. Use the ownership endpoint to hand a record over.": "Vlastníka nelze nastavit při uložení. K předání záznamu použijte koncový bod vlastnictví.",
+        "This credential is still in use. Point these settings at another credential first, or delete with force=true.": "Tyto přihlašovací údaje se stále používají. Nejprve nasměrujte tato nastavení na jiné přihlašovací údaje, nebo smažte s force=true."
     },
     "pluralForm": "nplurals=4; plural=(n == 1 && n % 1 == 0) ? 0 : (n >= 2 && n <= 4 && n % 1 == 0) ? 1: (n % 1 != 0 ) ? 2 : 3;",
     "plurals": {

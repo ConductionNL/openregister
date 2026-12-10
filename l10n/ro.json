@@ -3282,7 +3282,20 @@
         "Partly failed": "Eșuat parțial",
         "Stored": "Stocat",
         "Destruction list": "Listă de distrugere",
-        "Destruction list of %s": "Lista de distrugere pentru %s"
+        "Destruction list of %s": "Lista de distrugere pentru %s",
+        "You do not have permission to change the state of this object": "Nu aveți permisiunea de a schimba starea acestui obiect",
+        "Sign in to correct a value.": "Autentificați-vă pentru a corecta o valoare.",
+        "Promoting a draft needs the right to change this object.": "Pentru a confirma o ciornă aveți nevoie de dreptul de a modifica acest obiect.",
+        "Only an administrator may promote a draft over conflicting changes.": "Doar un administrator poate confirma o ciornă peste modificări conflictuale.",
+        "Only the draft's creator or a user who may change the object may do this.": "Doar creatorul ciornei sau un utilizator care poate modifica obiectul poate face acest lucru.",
+        "A saved object cannot go back to draft.": "Un obiect salvat nu poate reveni la ciornă.",
+        "A draft leaves draft through the form submit or its owner's activate action, which check every required field first.": "O ciornă iese din starea de ciornă prin trimiterea formularului sau prin acțiunea de activare a proprietarului, care verifică mai întâi fiecare câmp obligatoriu.",
+        "This object cannot be locked: its update rule cannot be checked.": "Acest obiect nu poate fi blocat: regula sa de modificare nu poate fi verificată.",
+        "You may not lock this object.": "Nu aveți voie să blocați acest obiect.",
+        "You do not have permission to revert this object": "Nu aveți permisiunea de a readuce acest obiect la o versiune anterioară",
+        "You may not change this object.": "Nu aveți voie să modificați acest obiect.",
+        "An owner cannot be set through a save. Use the ownership endpoint to hand a record over.": "Un proprietar nu poate fi setat la salvare. Folosiți endpointul de proprietate pentru a preda o înregistrare.",
+        "This credential is still in use. Point these settings at another credential first, or delete with force=true.": "Această credențială este încă folosită. Îndreptați mai întâi aceste setări spre o altă credențială sau ștergeți cu force=true."
     },
     "pluralForm": "nplurals=3; plural=(n==1?0:(((n%100>19)||((n%100==0)&&(n!=0)))?2:1));",
     "plurals": {

@@ -3279,7 +3279,20 @@
         "Partly failed": "Falhou parcialmente",
         "Stored": "Armazenado",
         "Destruction list": "Lista de destruição",
-        "Destruction list of %s": "Lista de destruição de %s"
+        "Destruction list of %s": "Lista de destruição de %s",
+        "You do not have permission to change the state of this object": "Não tem permissão para alterar o estado deste objeto",
+        "Sign in to correct a value.": "Inicie sessão para corrigir um valor.",
+        "Promoting a draft needs the right to change this object.": "Para confirmar um rascunho precisa do direito de alterar este objeto.",
+        "Only an administrator may promote a draft over conflicting changes.": "Só um administrador pode confirmar um rascunho sobre alterações em conflito.",
+        "Only the draft's creator or a user who may change the object may do this.": "Só o criador do rascunho ou um utilizador que possa alterar o objeto pode fazer isto.",
+        "A saved object cannot go back to draft.": "Um objeto guardado não pode voltar a rascunho.",
+        "A draft leaves draft through the form submit or its owner's activate action, which check every required field first.": "Um rascunho deixa de o ser através do envio do formulário ou da ação de ativação do seu proprietário, que verificam primeiro cada campo obrigatório.",
+        "This object cannot be locked: its update rule cannot be checked.": "Este objeto não pode ser bloqueado: a sua regra de alteração não pode ser verificada.",
+        "You may not lock this object.": "Não pode bloquear este objeto.",
+        "You do not have permission to revert this object": "Não tem permissão para reverter este objeto",
+        "You may not change this object.": "Não pode alterar este objeto.",
+        "An owner cannot be set through a save. Use the ownership endpoint to hand a record over.": "Não é possível definir um proprietário ao guardar. Use o endpoint de propriedade para transferir um registo.",
+        "This credential is still in use. Point these settings at another credential first, or delete with force=true.": "Esta credencial ainda está em uso. Aponte primeiro estas definições para outra credencial, ou elimine com force=true."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

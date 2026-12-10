@@ -3282,7 +3282,20 @@
         "Partly failed": "Parzialmente non riuscito",
         "Stored": "Memorizzato",
         "Destruction list": "Elenco di distruzione",
-        "Destruction list of %s": "Elenco di distruzione del %s"
+        "Destruction list of %s": "Elenco di distruzione del %s",
+        "You do not have permission to change the state of this object": "Non hai il permesso di cambiare lo stato di questo oggetto",
+        "Sign in to correct a value.": "Accedi per correggere un valore.",
+        "Promoting a draft needs the right to change this object.": "Per confermare una bozza serve il diritto di modificare questo oggetto.",
+        "Only an administrator may promote a draft over conflicting changes.": "Solo un amministratore può confermare una bozza nonostante modifiche in conflitto.",
+        "Only the draft's creator or a user who may change the object may do this.": "Solo l'autore della bozza o un utente che può modificare l'oggetto può farlo.",
+        "A saved object cannot go back to draft.": "Un oggetto salvato non può tornare a bozza.",
+        "A draft leaves draft through the form submit or its owner's activate action, which check every required field first.": "Una bozza esce dallo stato di bozza tramite l'invio del modulo o l'azione di attivazione del suo proprietario, che controllano prima ogni campo obbligatorio.",
+        "This object cannot be locked: its update rule cannot be checked.": "Questo oggetto non può essere bloccato: la sua regola di modifica non può essere verificata.",
+        "You may not lock this object.": "Non puoi bloccare questo oggetto.",
+        "You do not have permission to revert this object": "Non hai il permesso di ripristinare questo oggetto",
+        "You may not change this object.": "Non puoi modificare questo oggetto.",
+        "An owner cannot be set through a save. Use the ownership endpoint to hand a record over.": "Un proprietario non può essere impostato con un salvataggio. Usa l'endpoint di proprietà per cedere un record.",
+        "This credential is still in use. Point these settings at another credential first, or delete with force=true.": "Questa credenziale è ancora in uso. Fai prima puntare queste impostazioni a un'altra credenziale, oppure elimina con force=true."
     },
     "pluralForm": "nplurals=3; plural=n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2;",
     "plurals": {

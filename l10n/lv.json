@@ -3282,7 +3282,20 @@
         "Partly failed": "Daļēji neizdevās",
         "Stored": "Saglabāts",
         "Destruction list": "Iznīcināšanas saraksts",
-        "Destruction list of %s": "%s iznīcināšanas saraksts"
+        "Destruction list of %s": "%s iznīcināšanas saraksts",
+        "You do not have permission to change the state of this object": "Tev nav atļaujas mainīt šī objekta stāvokli",
+        "Sign in to correct a value.": "Pieslēdzies, lai labotu vērtību.",
+        "Promoting a draft needs the right to change this object.": "Lai apstiprinātu melnrakstu, tev vajadzīgas tiesības mainīt šo objektu.",
+        "Only an administrator may promote a draft over conflicting changes.": "Tikai administrators drīkst apstiprināt melnrakstu, neskatoties uz pretrunīgām izmaiņām.",
+        "Only the draft's creator or a user who may change the object may do this.": "To var darīt tikai melnraksta izveidotājs vai lietotājs, kurš drīkst mainīt objektu.",
+        "A saved object cannot go back to draft.": "Saglabāts objekts nevar atgriezties melnrakstā.",
+        "A draft leaves draft through the form submit or its owner's activate action, which check every required field first.": "Melnraksts iziet no melnraksta stāvokļa, iesniedzot veidlapu vai ar īpašnieka aktivizēšanas darbību, kas vispirms pārbauda katru obligāto lauku.",
+        "This object cannot be locked: its update rule cannot be checked.": "Šo objektu nevar bloķēt: tā izmaiņu noteikumu nevar pārbaudīt.",
+        "You may not lock this object.": "Tu nedrīksti bloķēt šo objektu.",
+        "You do not have permission to revert this object": "Tev nav atļaujas atjaunot šo objektu",
+        "You may not change this object.": "Tu nedrīksti mainīt šo objektu.",
+        "An owner cannot be set through a save. Use the ownership endpoint to hand a record over.": "Īpašnieku nevar iestatīt saglabāšanas laikā. Lai nodotu ierakstu, izmanto īpašumtiesību galapunktu.",
+        "This credential is still in use. Point these settings at another credential first, or delete with force=true.": "Šie akreditācijas dati joprojām tiek izmantoti. Vispirms novirzi šos iestatījumus uz citiem akreditācijas datiem vai dzēs ar force=true."
     },
     "pluralForm": "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n != 0 ? 1 : 2);",
     "plurals": {

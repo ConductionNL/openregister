@@ -3279,7 +3279,20 @@
         "Partly failed": "Частично неуспешно",
         "Stored": "Съхранено",
         "Destruction list": "Списък за унищожаване",
-        "Destruction list of %s": "Списък за унищожаване от %s"
+        "Destruction list of %s": "Списък за унищожаване от %s",
+        "You do not have permission to change the state of this object": "Нямате разрешение да променяте състоянието на този обект",
+        "Sign in to correct a value.": "Влезте, за да коригирате стойност.",
+        "Promoting a draft needs the right to change this object.": "За потвърждаване на чернова е необходимо право да променяте този обект.",
+        "Only an administrator may promote a draft over conflicting changes.": "Само администратор може да потвърди чернова въпреки противоречащи промени.",
+        "Only the draft's creator or a user who may change the object may do this.": "Това може да направи само създателят на черновата или потребител, който има право да променя обекта.",
+        "A saved object cannot go back to draft.": "Записан обект не може да се върне в чернова.",
+        "A draft leaves draft through the form submit or its owner's activate action, which check every required field first.": "Черновата излиза от състоянието на чернова чрез изпращане на формуляра или чрез действието за активиране на собственика ѝ, които първо проверяват всяко задължително поле.",
+        "This object cannot be locked: its update rule cannot be checked.": "Този обект не може да бъде заключен: правилото му за промяна не може да бъде проверено.",
+        "You may not lock this object.": "Нямате право да заключвате този обект.",
+        "You do not have permission to revert this object": "Нямате разрешение да възстановите този обект",
+        "You may not change this object.": "Нямате право да променяте този обект.",
+        "An owner cannot be set through a save. Use the ownership endpoint to hand a record over.": "Собственик не може да бъде зададен при запис. Използвайте крайната точка за собственост, за да предадете запис.",
+        "This credential is still in use. Point these settings at another credential first, or delete with force=true.": "Тези идентификационни данни все още се използват. Първо насочете тези настройки към други идентификационни данни или изтрийте с force=true."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

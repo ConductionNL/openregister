@@ -3279,7 +3279,20 @@
         "Partly failed": "Kısmen başarısız",
         "Stored": "Depolandı",
         "Destruction list": "İmha listesi",
-        "Destruction list of %s": "%s imha listesi"
+        "Destruction list of %s": "%s imha listesi",
+        "You do not have permission to change the state of this object": "Bu nesnenin durumunu değiştirme izniniz yok",
+        "Sign in to correct a value.": "Bir değeri düzeltmek için oturum açın.",
+        "Promoting a draft needs the right to change this object.": "Bir taslağı onaylamak için bu nesneyi değiştirme hakkınız olmalıdır.",
+        "Only an administrator may promote a draft over conflicting changes.": "Çakışan değişikliklere rağmen bir taslağı yalnızca bir yönetici onaylayabilir.",
+        "Only the draft's creator or a user who may change the object may do this.": "Bunu yalnızca taslağı oluşturan kişi veya nesneyi değiştirebilen bir kullanıcı yapabilir.",
+        "A saved object cannot go back to draft.": "Kaydedilmiş bir nesne taslağa geri dönemez.",
+        "A draft leaves draft through the form submit or its owner's activate action, which check every required field first.": "Bir taslak, önce her zorunlu alanı denetleyen form gönderimi veya sahibinin etkinleştirme eylemiyle taslak durumundan çıkar.",
+        "This object cannot be locked: its update rule cannot be checked.": "Bu nesne kilitlenemez: değiştirme kuralı denetlenemiyor.",
+        "You may not lock this object.": "Bu nesneyi kilitleyemezsiniz.",
+        "You do not have permission to revert this object": "Bu nesneyi geri alma izniniz yok",
+        "You may not change this object.": "Bu nesneyi değiştiremezsiniz.",
+        "An owner cannot be set through a save. Use the ownership endpoint to hand a record over.": "Sahip, kaydetme yoluyla ayarlanamaz. Bir kaydı devretmek için sahiplik uç noktasını kullanın.",
+        "This credential is still in use. Point these settings at another credential first, or delete with force=true.": "Bu kimlik bilgisi hâlâ kullanılıyor. Önce bu ayarları başka bir kimlik bilgisine yönlendirin veya force=true ile silin."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {
