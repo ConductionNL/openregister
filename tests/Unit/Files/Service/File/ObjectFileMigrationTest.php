@@ -70,6 +70,8 @@ class ObjectFileMigrationTest extends TestCase {
 
 	private bool $newIdsOnMove = false;
 
+	private bool $listingFails = false;
+
 	private string $quota = 'default';
 
 	/**
@@ -143,6 +145,10 @@ class ObjectFileMigrationTest extends TestCase {
 		if ($entry['dir'] === true) {
 			$mock->method('getDirectoryListing')->willReturnCallback(
 				function () use ($path): array {
+					if ($this->listingFails === true) {
+						throw new \RuntimeException('listing failed');
+					}
+
 					$children = [];
 					foreach (array_keys($this->tree) as $p) {
 						if (dirname($p) === $path) {
@@ -372,6 +378,33 @@ class ObjectFileMigrationTest extends TestCase {
 
 		$this->assertSame(['homes' => 0, 'folders' => 0, 'files' => 0, 'storages' => [], 'encrypted' => false, 'unreadable' => 1], $plan);
 	}//end testTheDryRunCountsAHomeItCannotRead()
+
+	public function testTheDryRunCountsAHomeWhoseTreeCannotBeListed(): void {
+		$this->listingFails = true;
+		$this->aliceReport();
+
+		$plan = $this->migration()->plan();
+
+		$this->assertSame(['homes' => 0, 'folders' => 0, 'files' => 0, 'storages' => [], 'encrypted' => false, 'unreadable' => 1], $plan);
+	}//end testTheDryRunCountsAHomeWhoseTreeCannotBeListed()
+
+	public function testAClashWithEveryNumberedNameGetsARandomSuffix(): void {
+		$file = $this->aliceReport();
+		$this->add('/openregister/files/Open Registers', true);
+		$this->add('/openregister/files/Open Registers/zaken', true);
+		$this->add('/openregister/files/Open Registers/zaken/o1', true);
+		$this->add('/openregister/files/Open Registers/zaken/o1/report.pdf', false);
+		for ($i = 1; $i < 1000; $i++) {
+			$this->add('/openregister/files/Open Registers/zaken/o1/report (' . $i . ').pdf', false);
+		}
+
+		$tally = $this->migration()->run();
+
+		$moved = array_keys(array_filter($this->tree, static fn (array $entry): bool => $entry['id'] === $file));
+		$this->assertCount(1, $moved);
+		$this->assertMatchesRegularExpression('#^/openregister/files/Open Registers/zaken/o1/report \([0-9a-f]{8}\)\.pdf$#', $moved[0]);
+		$this->assertFalse($tally['refused']);
+	}//end testAClashWithEveryNumberedNameGetsARandomSuffix()
 
 	public function testTheAccountGetsAnUnlimitedQuotaUnlessAnAdminSetOne(): void {
 		$this->migration()->run();

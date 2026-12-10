@@ -42,6 +42,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Mcp\BuiltIn\ToolAuditTarget
  * @uses \OCA\OpenRegister\Mcp\BuiltIn\ToolInvocationDigest
  * @uses \OCA\OpenRegister\Mcp\BuiltIn\ToolInvocationOutcome
+ * @uses \OCA\OpenRegister\Db\AuditTrail
  */
 class ToolInvocationAuditCharacterisationTest extends TestCase
 {

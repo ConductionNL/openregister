@@ -44,6 +44,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Notifications\Service\Notification\NotificationRunTally
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
  * @uses   \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Formats\UuidFormat
  */
 final class RuleMessageRendererCatalogueFallbackTest extends TestCase {
 

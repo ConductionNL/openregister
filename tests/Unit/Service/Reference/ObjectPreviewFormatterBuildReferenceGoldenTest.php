@@ -54,6 +54,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Reference\ObjectPreviewSources
  * @uses \OCA\OpenRegister\Service\WriteCause
  * @uses   \OCA\OpenRegister\Service\Reference\ReferenceCardDeclaration
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
  */
 class ObjectPreviewFormatterBuildReferenceGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/object-preview-build-reference-golden.json';

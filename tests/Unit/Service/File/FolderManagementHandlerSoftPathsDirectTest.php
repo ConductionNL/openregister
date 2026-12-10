@@ -53,6 +53,12 @@ use ReflectionMethod;
 
 /**
  * @covers \OCA\OpenRegister\Service\File\FolderManagementHandler
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Event\FolderAccessDeniedEvent
+ * @uses \OCA\OpenRegister\Exception\FolderAccessDeniedException
+ * @uses \OCA\OpenRegister\Service\File\FolderAccessDenial
+ * @uses \OCA\OpenRegister\Service\File\FolderBindRun
+ * @uses \OCA\OpenRegister\Service\File\ObjectFolderOptions
  */
 final class FolderManagementHandlerSoftPathsDirectTest extends TestCase {
 

@@ -1023,6 +1023,8 @@ final class ListenerRegistrar {
 		$context->registerEventListener($removed, WatcherPruneListener::class);
 		$context->registerEventListener($removed, ReadStatePruneListener::class);
 		$context->registerEventListener($removed, NotificationDedupePruneListener::class);
+		// What its saves wrote in the audit trail loses its values (openregister#4708).
+		ComplianceListenerRegistrar::draftTrailRedaction(context: $context, draftRemoved: $removed);
 	}//end registerDraftListeners()
 
 	/**

@@ -28,7 +28,7 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Notifications\Service\TimelineVisibilityServiceInterface;
 use OCA\OpenRegister\Service\Integration\IntegrationCatalogueInterface;
 use OCA\OpenRegister\Service\Integration\IntegrationCreateIdempotency;
-use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\IGroupManager;
 use OCP\IRequest;
@@ -73,7 +73,7 @@ final class IntegrationControllersWiringTest extends TestCase {
 			ObjectOperationsInterface::class => ObjectOperationsInterface::class,
 			SchemaMapperInterface::class => SchemaMapperInterface::class,
 			TimelineVisibilityServiceInterface::class => TimelineVisibilityServiceInterface::class,
-			PermissionHandlerInterface::class => PermissionHandlerInterface::class,
+			ObjectAccessInterface::class => ObjectAccessInterface::class,
 			IntegrationCreateIdempotency::class => IntegrationCreateIdempotency::class,
 		];
 	}//end served()
@@ -151,7 +151,7 @@ final class IntegrationControllersWiringTest extends TestCase {
 				ObjectOperationsInterface::class,
 				SchemaMapperInterface::class,
 				TimelineVisibilityServiceInterface::class,
-				PermissionHandlerInterface::class,
+				ObjectAccessInterface::class,
 				'Psr\Log\LoggerInterface',
 				IntegrationCreateIdempotency::class,
 			],

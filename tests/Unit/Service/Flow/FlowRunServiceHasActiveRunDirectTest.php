@@ -38,6 +38,7 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\OpenRegister\Service\Flow\FlowRunService
  * @uses   \OCA\OpenRegister\Service\Flow\FlowRunStores
  * @uses   \OCA\OpenRegister\Service\Flow\FlowRunWalkServices
+ * @uses \OCA\OpenRegister\Service\Flow\FlowRunStreamStores
  */
 final class FlowRunServiceHasActiveRunDirectTest extends TestCase {
 

@@ -65,6 +65,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks
  * @uses \OCA\OpenRegister\Db\MagicMapper\MagicReadTable
  * @uses \OCA\OpenRegister\Db\CatalogueScope
+ * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealRules
  */
 class MagicFacetHandlerTableTermsTest extends TestCase {
 	use RecordingQueryBuilderTrait;

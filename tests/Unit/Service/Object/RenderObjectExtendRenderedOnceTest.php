@@ -97,6 +97,8 @@ use OCP\AppFramework\Db\DoesNotExistException;
  * @uses \OCA\OpenRegister\Service\Object\PermissionCheckOptions
  * @uses \OCA\OpenRegister\Service\Schemas\SchemaDeclarationValidators
  * @uses \OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator
+ * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealRules
+ * @uses \OCA\OpenRegister\Service\Relation\RelationPropertyShape
  */
 class RenderObjectExtendRenderedOnceTest extends TestCase {
 	private const STATUS = '22222222-2222-4222-8222-222222222222';

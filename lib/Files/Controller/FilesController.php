@@ -885,6 +885,7 @@ class FilesController extends Controller {
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	#[AnonRateLimit(limit: 120, period: 60)]
+	#[UserRateLimit(limit: 600, period: 60)]
 	public function index(string $register, string $schema, string $id): JSONResponse {
 		// Note: $register and $schema are route parameters for API consistency.
 		try {
@@ -1061,6 +1062,7 @@ class FilesController extends Controller {
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-2/tasks.md#task-12
 	 */
 	#[AnonRateLimit(limit: 120, period: 60)]
+	#[UserRateLimit(limit: 600, period: 60)]
 	public function show(string $register, string $schema, string $id, int $fileId): JSONResponse|StreamResponse {
 		// Set the schema and register to the object service (forces a check if they are valid).
 		$this->setObjectContext(register: $register, schema: $schema);
@@ -1960,6 +1962,7 @@ class FilesController extends Controller {
 	 * @PublicPage
 	 */
 	#[AnonRateLimit(limit: 30, period: 60)]
+	#[UserRateLimit(limit: 300, period: 60)]
 	public function update(string $register, string $schema, string $id, int $fileId): JSONResponse {
 		// Set the schema and register to the object service (forces a check if the are valid).
 		$this->setObjectContext(register: $register, schema: $schema);
@@ -2030,6 +2033,7 @@ class FilesController extends Controller {
 	 * @PublicPage
 	 */
 	#[AnonRateLimit(limit: 30, period: 60)]
+	#[UserRateLimit(limit: 300, period: 60)]
 	public function delete(string $register, string $schema, string $id, int $fileId): JSONResponse {
 		// Set the schema and register to the object service (forces a check if the are valid).
 		$this->setObjectContext(register: $register, schema: $schema);
@@ -2075,6 +2079,7 @@ class FilesController extends Controller {
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-2/tasks.md#task-12
 	 */
 	#[AnonRateLimit(limit: 120, period: 60)]
+	#[UserRateLimit(limit: 600, period: 60)]
 	public function downloadById(int $fileId): JSONResponse|\OCP\AppFramework\Http\StreamResponse {
 		// SECURITY (C1): gate anonymous callers on the file being published.
 		// Authenticated callers go on to the object rule for managed files.
@@ -2119,6 +2124,7 @@ class FilesController extends Controller {
 	#[NoCSRFRequired]
 	#[PublicPage]
 	#[AnonRateLimit(limit: 30, period: 60)]
+	#[UserRateLimit(limit: 300, period: 60)]
 	public function verifyDigest(int $fileId): JSONResponse {
 		if ($this->callerMayFetch(fileId: $fileId) === false) {
 			return new JSONResponse(
@@ -2407,6 +2413,7 @@ class FilesController extends Controller {
 	 * @PublicPage
 	 */
 	#[AnonRateLimit(limit: 30, period: 60)]
+	#[UserRateLimit(limit: 300, period: 60)]
 	public function rename(string $register, string $schema, string $id, int $fileId): JSONResponse {
 		$this->setObjectContext(register: $register, schema: $schema);
 
@@ -2490,6 +2497,7 @@ class FilesController extends Controller {
 	 * @PublicPage
 	 */
 	#[AnonRateLimit(limit: 30, period: 60)]
+	#[UserRateLimit(limit: 300, period: 60)]
 	public function copy(string $register, string $schema, string $id, int $fileId): JSONResponse {
 		$transfer = new FileTransfer(route: new FileObjectRoute(register: $register, schema: $schema, id: $id), fileId: $fileId);
 		$this->setObjectContext(register: $register, schema: $schema);
@@ -2525,6 +2533,7 @@ class FilesController extends Controller {
 	 * @PublicPage
 	 */
 	#[AnonRateLimit(limit: 30, period: 60)]
+	#[UserRateLimit(limit: 300, period: 60)]
 	public function move(string $register, string $schema, string $id, int $fileId): JSONResponse {
 		$transfer = (new FileTransfer(route: new FileObjectRoute(register: $register, schema: $schema, id: $id), fileId: $fileId))->asMove();
 		$this->setObjectContext(register: $register, schema: $schema);
@@ -2718,6 +2727,7 @@ class FilesController extends Controller {
 	 * @PublicPage
 	 */
 	#[AnonRateLimit(limit: 120, period: 60)]
+	#[UserRateLimit(limit: 600, period: 60)]
 	public function listVersions(string $register, string $schema, string $id, int $fileId): JSONResponse {
 		$this->setObjectContext(register: $register, schema: $schema);
 
@@ -2753,6 +2763,7 @@ class FilesController extends Controller {
 	 * @PublicPage
 	 */
 	#[AnonRateLimit(limit: 30, period: 60)]
+	#[UserRateLimit(limit: 300, period: 60)]
 	public function restoreVersion(string $register, string $schema, string $id, int $fileId, string $versionId): JSONResponse {
 		$this->setObjectContext(register: $register, schema: $schema);
 
@@ -2821,6 +2832,7 @@ class FilesController extends Controller {
 	 * @PublicPage
 	 */
 	#[AnonRateLimit(limit: 30, period: 60)]
+	#[UserRateLimit(limit: 300, period: 60)]
 	public function lock(string $register, string $schema, string $id, int $fileId): JSONResponse {
 		$this->setObjectContext(register: $register, schema: $schema);
 
@@ -2879,6 +2891,7 @@ class FilesController extends Controller {
 	 * @PublicPage
 	 */
 	#[AnonRateLimit(limit: 30, period: 60)]
+	#[UserRateLimit(limit: 300, period: 60)]
 	public function unlock(string $register, string $schema, string $id, int $fileId): JSONResponse {
 		$this->setObjectContext(register: $register, schema: $schema);
 
@@ -2958,6 +2971,7 @@ class FilesController extends Controller {
 	 * @PublicPage
 	 */
 	#[AnonRateLimit(limit: 30, period: 60)]
+	#[UserRateLimit(limit: 300, period: 60)]
 	public function batch(string $register, string $schema, string $id): JSONResponse {
 		$this->setObjectContext(register: $register, schema: $schema);
 
@@ -3020,6 +3034,7 @@ class FilesController extends Controller {
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	#[AnonRateLimit(limit: 120, period: 60)]
+	#[UserRateLimit(limit: 600, period: 60)]
 	public function preview(string $register, string $schema, string $id, int $fileId): JSONResponse|StreamResponse {
 		try {
 			// Inside the try: an unknown register or schema slug throws
@@ -3093,6 +3108,7 @@ class FilesController extends Controller {
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	#[AnonRateLimit(limit: 30, period: 60)]
+	#[UserRateLimit(limit: 300, period: 60)]
 	public function updateMetadata(string $register, string $schema, string $id, int $fileId): JSONResponse {
 		$this->setObjectContext(register: $register, schema: $schema);
 
@@ -3182,6 +3198,7 @@ class FilesController extends Controller {
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md
 	 */
 	#[AnonRateLimit(limit: 30, period: 60)]
+	#[UserRateLimit(limit: 300, period: 60)]
 	public function saveMetadataForm(string $register, string $schema, string $id): JSONResponse {
 		$this->setObjectContext(register: $register, schema: $schema);
 
@@ -3232,6 +3249,7 @@ class FilesController extends Controller {
 	 * @PublicPage
 	 */
 	#[AnonRateLimit(limit: 30, period: 60)]
+	#[UserRateLimit(limit: 300, period: 60)]
 	public function updateLabels(string $register, string $schema, string $id, int $fileId): JSONResponse {
 		$this->setObjectContext(register: $register, schema: $schema);
 

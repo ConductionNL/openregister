@@ -91,6 +91,19 @@ class TenantQuotaMiddleware extends Middleware {
 	];
 
 	/**
+	 * The way out of an organisation nobody may work in: the page shells, the
+	 * organisation list and reads, switching to another organisation, and
+	 * reactivating it. Without them a user whose active organisation is
+	 * suspended cannot leave it, and an administrator cannot reactivate it
+	 * (tenant-lifecycle: a suspended organisation can be reactivated).
+	 * Every other request stays refused; each of these keeps its own guard.
+	 */
+	private const STATUS_EXEMPT = [
+		'UiController' => null,
+		'OrganisationController' => ['index', 'getActive', 'show', 'setActive', 'activate'],
+	];
+
+	/**
 	 * Check quotas and organisation status before controller execution.
 	 *
 	 * @param string $controller Controller class name
@@ -118,9 +131,37 @@ class TenantQuotaMiddleware extends Middleware {
 			return;
 		}
 
-		$this->assertStatusAllows(organisation: $organisation, user: $user);
+		if ($this->isStatusExempt(controller: $controller, methodName: $methodName) === false) {
+			$this->assertStatusAllows(organisation: $organisation, user: $user);
+		}
+
 		$this->checkRequestQuota(organisation: $organisation);
 	}//end beforeController()
+
+	/**
+	 * Whether the request is part of the way out of a refused organisation.
+	 *
+	 * @param string|Controller $controller The controller (class name or instance)
+	 * @param string            $methodName The method name
+	 *
+	 * @return bool True when the status check is skipped
+	 *
+	 * @spec openspec/specs/tenant-lifecycle/spec.md
+	 */
+	private function isStatusExempt(string|Controller $controller, string $methodName): bool {
+		$class = $controller;
+		if (is_string($controller) === false) {
+			$class = $controller::class;
+		}
+
+		$short = substr(string: $class, offset: (int) strrpos(haystack: '\\' . $class, needle: '\\'));
+		if (array_key_exists($short, self::STATUS_EXEMPT) === false) {
+			return false;
+		}
+
+		$methods = self::STATUS_EXEMPT[$short];
+		return $methods === null || in_array($methodName, $methods, true) === true;
+	}//end isStatusExempt()
 
 	/**
 	 * Track bandwidth after controller execution.

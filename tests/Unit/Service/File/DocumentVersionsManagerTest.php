@@ -28,6 +28,7 @@ use RuntimeException;
  * with a version manager that answers, refuses or is missing.
  *
  * @covers \OCA\OpenRegister\Service\File\DocumentVersions
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class DocumentVersionsManagerTest extends TestCase {
 

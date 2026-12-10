@@ -58,6 +58,7 @@ use ReflectionProperty;
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions
  * @uses \OCA\OpenRegister\Service\Object\ObjectFindRequest
  * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectReadServices
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
  */
 class ObjectServiceScopeContextGoldenTest extends TestCase
 {

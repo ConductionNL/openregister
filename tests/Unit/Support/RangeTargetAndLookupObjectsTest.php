@@ -47,6 +47,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\ObjectTranslationRequest
  * @uses \OCA\OpenRegister\Service\Resolver\Exception\ResolverConfigKey
  * @uses \OCA\OpenRegister\Service\Translation\LanguagePair
+ * @uses \OCA\OpenRegister\Service\Party\PartyLinkTarget
  */
 final class RangeTargetAndLookupObjectsTest extends TestCase {
 

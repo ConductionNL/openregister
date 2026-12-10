@@ -62,6 +62,7 @@ use ReflectionMethod;
  * @uses \OCA\OpenRegister\Db\SchemaCatalog
  *
  * @spec openspec/changes/archive/2026-12-05-platform-provided-capabilities/tasks.md#2.5
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ScheduledReportMailLanguageTest extends TestCase {
 

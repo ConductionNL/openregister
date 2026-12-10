@@ -123,6 +123,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * @uses \OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallInput
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetActingAs
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetBackgroundRun
+ * @uses \OCA\OpenRegister\Search\Service\ExampleSet\ExampleSetViewOwner
  */
 class ExampleSetViewsTest extends ExampleSetTestCase {
 	protected function setUp(): void {
