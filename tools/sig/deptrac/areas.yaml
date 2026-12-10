@@ -1356,6 +1356,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Deferral/DeferredEntryObjectResolver[.]php$'
         - type: directory
+          value: 'lib/Service/Deferral/DeferredEntryStore[.]php$'
+        - type: directory
           value: 'lib/Service/Deferral/DeferredListenerContext[.]php$'
         - type: directory
           value: 'lib/Service/Deferral/JobArgumentBudget[.]php$'
@@ -1951,6 +1953,8 @@ deptrac:
           value: 'lib/Service/Object/OrphanDeletionGuard[.]php$'
         - type: directory
           value: 'lib/Service/Object/OwnDraftSearch[.]php$'
+        - type: directory
+          value: 'lib/Service/Object/OwnDrafts[.]php$'
         - type: directory
           value: 'lib/Service/Object/PageRender[.]php$'
         - type: directory
@@ -5628,7 +5632,7 @@ deptrac:
         - type: directory
           value: 'lib/Db/WebhookLog/[^/]*$'
         - type: directory
-          value: 'lib/Event/(CredentialRelinkRequiredEvent|DeepLinkRegistrationEvent|HandoffExecutedEvent|HandoffExecutedSource|HandoffExecutedTarget|RegisterLeafProvidersEvent|ToolRegistrationEvent)[.]php$'
+          value: 'lib/Event/(CredentialReferencesEvent|CredentialRelinkRequiredEvent|DeepLinkRegistrationEvent|HandoffExecutedEvent|HandoffExecutedSource|HandoffExecutedTarget|RegisterLeafProvidersEvent|ToolRegistrationEvent)[.]php$'
         - type: directory
           value: 'lib/Exception/(ProviderUnavailableException)[.]php$'
         - type: directory

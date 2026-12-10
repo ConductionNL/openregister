@@ -55,6 +55,7 @@ use OCA\OpenRegister\Service\Form\FormSubmitKeeping;
 use OCA\OpenRegister\Service\Form\FormSubmitPlatform;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
+use OCA\OpenRegister\Service\Object\OwnDrafts;
 
 /**
  * The submit contract against real stores, a real opis validator and a fake creating listener.
@@ -316,7 +317,8 @@ class FormSubmitServiceTest extends TestCase {
 				logger: $this->createMock(LoggerInterface::class),
 				events: $events,
 				time: $time
-			)
+			),
+			drafts: new OwnDrafts(objects: $this->objects, events: $events)
 		);
 	}//end setUp()
 

@@ -5,7 +5,7 @@
   "or a file naming OCA\\OpenRegister\\AppInfo\\ that is not listed here. Entries that no longer occur are",
   "allowed; a cleanup PR regenerates the file to shrink it. Never add an entry to get a green build."
  ],
- "generated_on": "a6341b9a68d8",
+ "generated_on": "0cc7f86085b9",
  "components": "sigrid.components.yaml",
  "scope_excludes": [
   ".*/[.]cache/.*",
@@ -1937,10 +1937,7 @@
   "lib/Service/Form/FormSubmitKeeping.php -> lib/Service/Form/FormPayloadFindings.php",
   "lib/Service/Form/FormSubmitRefusals.php -> lib/Service/Form/FormPayloadFindings.php",
   "lib/Service/Form/FormSubmitService.php -> lib/Service/Object/DraftAddress.php",
-  "lib/Service/Form/FormSubmitService.php -> lib/Service/Object/DraftFinder.php",
   "lib/Service/Form/FormSubmitService.php -> lib/Service/Object/DraftOwner.php",
-  "lib/Service/Form/FormSubmitService.php -> lib/Service/Object/DraftStatusPolicy.php",
-  "lib/Service/Form/FormSubmitService.php -> lib/Service/Object/ObjectEventGate.php",
   "lib/Service/Form/FormSubmitService.php -> lib/Service/Object/OwnDraftSearch.php",
   "lib/Service/Form/FormSubmitter.php -> lib/Service/Object/DraftOwner.php",
   "lib/Service/Form/FormWriteContext.php -> lib/Service/Object/DraftOwner.php",
