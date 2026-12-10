@@ -1,0 +1,1 @@
+- 2026-12-10T09:30:38Z run start (integriq-a5-20261210T093032-87fe09a4). INTEGRIQ-FIXES batches 1-10 on development (integriq-a4 DONE); still open: #1966 (bbrands02 #2718 open), #1968 (#1969 open), #1485 deferred, #2727 handed off, #2046, #1510, #3866. START #3866 (shillinq catalogue items), lease iq-issues-3866, branch app-lane/integriq-a5/iq-issues-3866. [skip ci]
