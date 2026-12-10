@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Settings;
 
-use OCA\OpenRegister\Db\OrganisationMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface;
 use OCP\IGroupManager;
 use OCP\IUserManager;
 
@@ -35,16 +35,16 @@ final class SettingsDirectory {
 	/**
 	 * Bundle the directory sources.
 	 *
-	 * @param IGroupManager               $groupManager       Group manager.
-	 * @param IUserManager                $userManager        User manager.
-	 * @param OrganisationMapperInterface $organisationMapper Organisation mapper.
+	 * @param IGroupManager    $groupManager Group manager.
+	 * @param IUserManager     $userManager  User manager.
+	 * @param TenancyInterface $tenancy      The organisations, through the Core tenancy port.
 	 *
 	 * @spec openspec/specs/settings-management/spec.md
 	 */
 	public function __construct(
 		public readonly IGroupManager $groupManager,
 		public readonly IUserManager $userManager,
-		public readonly OrganisationMapperInterface $organisationMapper,
+		public readonly TenancyInterface $tenancy,
 	) {
 	}//end __construct()
 }//end class

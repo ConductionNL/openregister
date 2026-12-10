@@ -548,7 +548,7 @@ Controller/Support/ObjectRelationsGraph.php,16,Controller,Service,Service/Contro
 Controller/Support/ObjectRelationsGuards.php,14,Controller,Service,Service/Controller/Support/ObjectRelationsGuards.php,0,,Core
 Controller/Support/ObjectRelationsMappers.php,10,Controller,Service,Service/Controller/Support/ObjectRelationsMappers.php,0,,Core
 Controller/Support/ObjectRequestParams.php,105,Controller,Service,Service/Controller/Support/ObjectRequestParams.php,0,,Core
-Controller/Support/ObjectShareLinkControllerServices.php,16,Controller,Integrations,Integrations/Controller/Support/ObjectShareLinkControllerServices.php,0,,Core
+Controller/Support/ObjectShareLinkControllerServices.php,16,Controller,Integrations,Integrations/Controller/Support/ObjectShareLinkControllerServices.php,0,,Integrations
 Controller/Support/ObjectSharingControllerServices.php,16,Controller,Access,Access/Controller/Support/ObjectSharingControllerServices.php,0,,Core
 Controller/Support/ObjectStore.php,16,Controller,Service,Service/Controller/Support/ObjectStore.php,0,,Core
 Controller/Support/ObjectTransfer.php,16,Controller,Service,Service/Controller/Support/ObjectTransfer.php,0,,Core
@@ -5630,6 +5630,8 @@ Files/Service/TextExtraction/EntityCategory.php,,Files,,,,,Files
 Service/Merge/RoundTripDates.php,,Service,,,,,Core
 Db/ContentReportCopyHash.php,,Db,,,,,Compliance
 Repair/DescriptorVersion.php,53,Repair,Platform,Platform/Repair/DescriptorVersion.php,0,,Platform
+Service/Federation/PlainQueryMatch.php,,Service,,,,,Integrations
+Controller/Support/RelationsObjectLookup.php,,Controller,,,,,Integrations
 Service/Audit/AuditorGroup.php,,Service,,,,,Compliance
 Controller/Support/AuditorOrAdminGate.php,,Controller,,,,,Compliance
 Event/MdtoInformatieobjectSupplementEvent.php,,Event,,,,,Compliance
@@ -5638,3 +5640,4 @@ Service/Audit/AuditTombstoneLedger.php,,Service,,,,,Compliance
 Service/Audit/AuditTombstoneLedgerInterface.php,,Service,,,,,Compliance
 Repair/AdoptAuditTombstoneLedger.php,,Repair,,,,,Compliance
 Listener/BrokerSessionNonceListener.php,,Listener,,,,,Integrations
+Service/Deferral/DeferredEntryStore.php,,Service,,,,,Core
