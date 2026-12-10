@@ -1316,7 +1316,6 @@
   "lib/Service/Object/SchemaTypeConverter.php",
   "lib/Service/Object/ServerFilledProperty.php",
   "lib/Service/Object/TransitionGate.php",
-  "lib/Service/Object/TranslationHandler.php",
   "lib/Service/Object/TranslationHandlerInterface.php",
   "lib/Service/Object/ValidateObject.php",
   "lib/Service/Object/ValidateObjectInterface.php",
