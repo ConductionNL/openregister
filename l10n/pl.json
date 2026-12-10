@@ -1,5 +1,15 @@
 {
     "translations": {
+        "You do not have the \"%s\" right.": "Nie masz uprawnienia „%s”.",
+        "Identifier \"%s\" matches more than one object in this register and schema": "Identyfikator „%s” pasuje do więcej niż jednego obiektu w tym rejestrze i schemacie",
+        "Manifest not found for app \"%s\".": "Nie znaleziono manifestu aplikacji „%s”.",
+        "\"%s\" resolves to no account you may ask.": "„%s” nie wskazuje żadnego konta, o które możesz poprosić.",
+        "The schema has no property \"%s\"": "Schemat nie ma właściwości „%s”",
+        "source \"%s\" is not valid for this channel": "Źródło „%s” nie jest prawidłowe dla tego kanału",
+        "\"%s\" follows no bundle": "„%s” nie należy do żadnego pakietu",
+        "No register named \"%s\".": "Nie ma rejestru o nazwie „%s”.",
+        "Action \"%s\" is not offered on a selection.": "Działanie „%s” nie jest dostępne dla zaznaczenia.",
+        "Register \"%s\" not found.": "Nie znaleziono rejestru „%s”.",
         "Only a previewed job can be committed. This one is %s.": "Zatwierdzić można tylko zadanie po podglądzie. To ma stan %s.",
         "Only a finished run can be retried; this one is %s.": "Ponowić można tylko zakończone uruchomienie; to ma stan %s.",
         "No API version \"%s\" is declared on this instance.": "Wersja API „%s” nie jest zadeklarowana w tej instancji.",

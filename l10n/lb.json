@@ -1,5 +1,15 @@
 {
     "translations": {
+        "You do not have the \"%s\" right.": "Dir hutt d’Recht „%s“ net.",
+        "Identifier \"%s\" matches more than one object in this register and schema": "D’Kennung „%s“ passt op méi wéi een Objet an dësem Register a Schema",
+        "Manifest not found for app \"%s\".": "Manifest fir d’App „%s“ net fonnt.",
+        "\"%s\" resolves to no account you may ask.": "„%s“ verweist op kee Kont, deen Dir froe dierft.",
+        "The schema has no property \"%s\"": "D’Schema huet keng Eegenschaft „%s“",
+        "source \"%s\" is not valid for this channel": "D’Quell „%s“ ass fir dëse Kanal net gëlteg",
+        "\"%s\" follows no bundle": "„%s“ follegt kengem Pak",
+        "No register named \"%s\".": "Kee Register mam Numm „%s“.",
+        "Action \"%s\" is not offered on a selection.": "D’Aktioun „%s“ gëtt fir eng Auswiel net ugebueden.",
+        "Register \"%s\" not found.": "Register „%s“ net fonnt.",
         "Only a previewed job can be committed. This one is %s.": "Nëmmen eng Aarbecht mat Virschau kann iwwerholl ginn. Dës ass %s.",
         "Only a finished run can be retried; this one is %s.": "Nëmmen e fäerdege Laf kann nach eng Kéier probéiert ginn; dësen ass %s.",
         "No API version \"%s\" is declared on this instance.": "D’API-Versioun „%s“ ass op dëser Instanz net deklaréiert.",

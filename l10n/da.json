@@ -1,5 +1,15 @@
 {
     "translations": {
+        "You do not have the \"%s\" right.": "Du har ikke rettigheden \"%s\".",
+        "Identifier \"%s\" matches more than one object in this register and schema": "Identifikatoren \"%s\" matcher mere end ét objekt i dette register og skema",
+        "Manifest not found for app \"%s\".": "Manifest for appen \"%s\" blev ikke fundet.",
+        "\"%s\" resolves to no account you may ask.": "\"%s\" svarer ikke til nogen konto, du må spørge.",
+        "The schema has no property \"%s\"": "Skemaet har ingen egenskab \"%s\"",
+        "source \"%s\" is not valid for this channel": "Kilden \"%s\" er ikke gyldig for denne kanal",
+        "\"%s\" follows no bundle": "\"%s\" følger ingen pakke",
+        "No register named \"%s\".": "Intet register med navnet \"%s\".",
+        "Action \"%s\" is not offered on a selection.": "Handlingen \"%s\" tilbydes ikke for et udvalg.",
+        "Register \"%s\" not found.": "Registeret \"%s\" blev ikke fundet.",
         "Only a previewed job can be committed. This one is %s.": "Kun et forhåndsvist job kan bekræftes. Dette er %s.",
         "Only a finished run can be retried; this one is %s.": "Kun en afsluttet kørsel kan prøves igen; denne er %s.",
         "No API version \"%s\" is declared on this instance.": "API-versionen \"%s\" er ikke erklæret på denne instans.",
