@@ -5,7 +5,7 @@
   "or a file naming OCA\\OpenRegister\\AppInfo\\ that is not listed here. Entries that no longer occur are",
   "allowed; a cleanup PR regenerates the file to shrink it. Never add an entry to get a green build."
  ],
- "generated_on": "deebf6923677",
+ "generated_on": "683cce089f93",
  "components": "sigrid.components.yaml",
  "scope_excludes": [
   ".*/[.]cache/.*",
@@ -1031,7 +1031,6 @@
   "lib/Listener/NotifyPushListener.php -> lib/Listener/Support/NotifyPushPlatform.php",
   "lib/Listener/NotifyPushListener.php -> lib/Listener/Support/PushSlugResolver.php",
   "lib/Listener/NotifyPushListener.php -> lib/Push/PushChannels.php",
-  "lib/Listener/NotifyPushListener.php -> lib/Service/Object/ObjectReadersInterface.php",
   "lib/Listener/ObjectQuotaListener.php -> lib/Listener/Support/EventSchemaLookup.php",
   "lib/Listener/PartyMergeListener.php -> lib/Db/ContactLink.php",
   "lib/Listener/PartyMergeListener.php -> lib/Db/ContactLinkMapperInterface.php",
@@ -1130,7 +1129,6 @@
   "lib/Mcp/Tool/SchemaTool.php -> lib/Service/Schema/IncomingDefinition.php",
   "lib/Mcp/Tool/SchemaTool.php -> lib/Service/Schema/SchemaChangeRecord.php",
   "lib/Mcp/Tool/SchemaTool.php -> lib/Service/Schema/SchemaChangeSet.php",
-  "lib/Middleware/AnonymousEnvelopeMiddleware.php -> lib/Service/Rbac/AnonymousEnvelopeInterface.php",
   "lib/Middleware/ApiVersionMiddleware.php -> lib/Service/ApiVersion/ApiVersionInterface.php",
   "lib/Middleware/ApiVersionMiddleware.php -> lib/Service/ApiVersion/ApiVersionNegotiationInterface.php",
   "lib/Middleware/ChatCompatMiddleware.php -> lib/Controller/Support/ChatFamilyControllerInterface.php",
