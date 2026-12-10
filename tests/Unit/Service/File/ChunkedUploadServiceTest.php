@@ -425,6 +425,47 @@ class ChunkedUploadServiceTest extends TestCase {
 	}//end testAChecksumMismatchCreatesNoFile()
 
 	/**
+	 * A part that changed length in the store after it was accepted: 409 naming both sizes, no file.
+	 *
+	 * @return void
+	 */
+	public function testASizeMismatchCreatesNoFile(): void {
+		$session = $this->session(size: 20, partSize: 10, sha256: hash('sha256', 'aaaaaaaaaabbbbbbbbbb'));
+		$service = $this->service();
+		$service->storePart(session: $session, n: 1, bytes: 'aaaaaaaaaa');
+		$service->storePart(session: $session, n: 2, bytes: 'bbbbbbbbbb');
+		$folder = 'uploads/0f6c2b6e-1d2a-4c3b-9e8f-7a6b5c4d3e2f';
+		foreach (array_keys($this->store[$folder]) as $name) {
+			$this->store[$folder][$name] .= 'x';
+		}
+
+		$this->files->expects($this->never())->method('addFile');
+
+		try {
+			$service->complete(session: $session, object: $this->object());
+			$this->fail('A mis-sized upload was completed');
+		} catch (FileActionRefusal $e) {
+			$this->assertSame([409, 'Size mismatch: declared 20 bytes, assembled 22'], [$e->getCode(), $e->getMessage()]);
+		}
+	}//end testASizeMismatchCreatesNoFile()
+
+	/**
+	 * A size declared as a digit string is read as that number.
+	 *
+	 * @return void
+	 */
+	public function testASizeGivenAsDigitsIsANumber(): void {
+		$plan = $this->service()->open(
+			object: $this->object(),
+			userId: 'user-a',
+			declared: ['name' => 'scan.pdf', 'size' => '25', 'sha256' => str_repeat('a', 64)]
+		);
+
+		$this->assertSame(1, $plan['partCount']);
+		$this->assertSame(['n' => 1, 'start' => 0, 'end' => 24], $plan['parts'][0]);
+	}//end testASizeGivenAsDigitsIsANumber()
+
+	/**
 	 * Completing with parts outstanding names them, and creates nothing.
 	 *
 	 * @return void
