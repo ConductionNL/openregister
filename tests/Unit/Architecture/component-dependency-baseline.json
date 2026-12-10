@@ -5,7 +5,7 @@
   "or a file naming OCA\\OpenRegister\\AppInfo\\ that is not listed here. Entries that no longer occur are",
   "allowed; a cleanup PR regenerates the file to shrink it. Never add an entry to get a green build."
  ],
- "generated_on": "a6341b9a68d8",
+ "generated_on": "78d7694359c3",
  "components": "sigrid.components.yaml",
  "scope_excludes": [
   ".*/[.]cache/.*",
@@ -232,8 +232,6 @@
   "lib/BackgroundJob/DestructionListRun.php -> lib/Service/Object/RetentionDestructionInterface.php",
   "lib/BackgroundJob/DestructionListRun.php -> lib/Service/Object/SaveObjectWriterInterface.php",
   "lib/BackgroundJob/DsarDpiaDetectionJob.php -> lib/BackgroundJob/ConfiguredJobRuntime.php",
-  "lib/BackgroundJob/DsarDpiaDetectionJob.php -> lib/Db/AuditTrail/ObjectAuditEvent.php",
-  "lib/BackgroundJob/DsarDpiaDetectionJob.php -> lib/Db/AuditTrailMapperInterface.php",
   "lib/BackgroundJob/DsarDpiaDetectionJob.php -> lib/Service/WriteCause.php",
   "lib/BackgroundJob/DsarRetentionSweepJob.php -> lib/BackgroundJob/AbstractRetentionJob.php",
   "lib/BackgroundJob/DsarRetentionSweepJob.php -> lib/BackgroundJob/ConfiguredJobRuntime.php",
@@ -252,7 +250,6 @@
   "lib/BackgroundJob/OAuth2TokenRefreshJob.php -> lib/BackgroundJob/JobRuntime.php",
   "lib/BackgroundJob/ObjectTextExtractionJob.php -> lib/BackgroundJob/AbstractTextExtractionJob.php",
   "lib/BackgroundJob/ProcessingLogRetentionJob.php -> lib/BackgroundJob/ConfiguredJobRuntime.php",
-  "lib/BackgroundJob/ProcessingLogRetentionJob.php -> lib/Db/AuditTrailMapperInterface.php",
   "lib/BackgroundJob/RecomputeTimersForCalendarJob.php -> lib/BackgroundJob/JobRuntime.php",
   "lib/BackgroundJob/RecordedTimedJob.php -> lib/BackgroundJob/RecordedJobRuntime.php",
   "lib/BackgroundJob/RecordedTimedJob.php -> lib/BackgroundJob/RecordsItsRuns.php",
@@ -270,7 +267,6 @@
   "lib/BackgroundJob/Support/ArchivalRetentionSources.php -> lib/Db/MagicMapperInterface.php",
   "lib/BackgroundJob/Support/ArchivalRetentionSources.php -> lib/Db/SchemaCatalogInterface.php",
   "lib/BackgroundJob/Support/BackfillCalendarLinksSources.php -> lib/Db/CalendarLinkMapperInterface.php",
-  "lib/BackgroundJob/Support/DsarDpiaDetectionServices.php -> lib/Db/AuditTrailMapperInterface.php",
   "lib/BackgroundJob/Support/LogCleanUpTrails.php -> lib/Db/StateHistoryMapperInterface.php",
   "lib/BackgroundJob/Support/RelatedRetentionLookup.php -> lib/Db/MagicMapperInterface.php",
   "lib/BackgroundJob/Support/RelatedRetentionLookup.php -> lib/Db/SchemaCatalogInterface.php",
