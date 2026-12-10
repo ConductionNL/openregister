@@ -46,7 +46,7 @@ final class PlatformIntegrations {
 		'collaboration-resources' => null,
 		'comments-entity' => null,
 		'reference-provider' => \OCA\OpenRegister\Reference\ObjectReferenceProvider::class,
-		'search-provider' => \OCA\OpenRegister\Search\ObjectsProvider::class,
+		'search-provider' => \OCA\OpenRegister\Search\SearchProviderRegistrar::PROVIDER,
 		'share-provider' => null,
 		'team-resource-provider' => null,
 		'user-migrator' => null,

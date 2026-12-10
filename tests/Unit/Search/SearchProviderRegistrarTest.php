@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Search;
 
+use OCA\OpenRegister\Capabilities\PlatformIntegrations;
 use OCA\OpenRegister\Search\SearchProviderRegistrar;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use PHPUnit\Framework\TestCase;
@@ -41,4 +42,14 @@ class SearchProviderRegistrarTest extends TestCase {
 			$registered
 		);
 	}//end testRegistersTheObjectsProvider()
+
+	/**
+	 * PROVIDER names the objects provider, and the platform integration catalogue reads it from here.
+	 *
+	 * @return void
+	 */
+	public function testProviderNamesTheObjectsProviderTheCatalogueAdvertises(): void {
+		$this->assertSame('OCA\OpenRegister\Search\ObjectsProvider', SearchProviderRegistrar::PROVIDER);
+		$this->assertSame(SearchProviderRegistrar::PROVIDER, PlatformIntegrations::IMPLEMENTATIONS['search-provider']);
+	}//end testProviderNamesTheObjectsProviderTheCatalogueAdvertises()
 }//end class
