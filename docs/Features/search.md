@@ -16,7 +16,7 @@ Open Register provides powerful search capabilities that allow filtering objects
 
 OpenRegister provides a comprehensive faceting system that enables dynamic filtering based on object properties and metadata. The system supports multiple facet types and automatic field discovery.
 
-For detailed information about faceting capabilities, see the **[Comprehensive Faceting Documentation](../Features/faceting.md)**.
+For detailed information about faceting capabilities, see the **[Comprehensive Faceting Documentation](./faceting.md)**.
 
 ### Key Faceting Features
 
