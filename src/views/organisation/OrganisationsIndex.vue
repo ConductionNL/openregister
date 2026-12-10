@@ -662,18 +662,19 @@ export default {
 		},
 
 		/**
-		 * Whether the current user may edit an organisation.
+		 * Whether the current user may edit an organisation: a Nextcloud
+		 * administrator or the organisation's owner, the same rule the server's
+		 * update applies (OrganisationService::isOrganisationAdmin).
 		 *
 		 * @spec exclude UI plumbing — display permission predicate; tenant contract owned by tenant-lifecycle.
 		 * @param {object} organisation - organisation row
 		 * @return {boolean}
 		 */
 		canEditOrganisation(organisation) {
-			// Only the owner can edit the organisation (or system for default org)
-			return (
-				organisation.owner === 'system'
-				|| organisation.owner === this.getCurrentUser()
-			)
+			if (getCurrentUser()?.isAdmin === true) {
+				return true
+			}
+			return organisation.owner === this.getCurrentUser()
 		},
 
 		/**
