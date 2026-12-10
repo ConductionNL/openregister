@@ -21,7 +21,9 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\BackgroundJob;
 
 use OCA\OpenRegister\BackgroundJob\BulkLegalHoldJob;
-use OCA\OpenRegister\Db\MagicMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
+use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\HoldOrder;
 use OCA\OpenRegister\Service\RetentionServiceInterface;
@@ -134,7 +136,7 @@ class BulkLegalHoldJobBehaviourTest extends TestCase {
 		$container->method('get')->willReturnCallback(
 			function (string $id) use ($logger, $retention, $failure, &$requested) {
 				$requested[] = $id;
-				if ($id === MagicMapperInterface::class) {
+				if ($id === ObjectReaderInterface::class) {
 					throw $failure;
 				}
 
@@ -150,7 +152,7 @@ class BulkLegalHoldJobBehaviourTest extends TestCase {
 		$this->runJob($job, ['schemaId' => 'zaken']);
 
 		$this->assertSame(
-			[LoggerInterface::class, RetentionServiceInterface::class, MagicMapperInterface::class],
+			[LoggerInterface::class, RetentionServiceInterface::class, ObjectReaderInterface::class],
 			$requested
 		);
 	}
@@ -162,9 +164,10 @@ class BulkLegalHoldJobBehaviourTest extends TestCase {
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->never())->method('error');
 
-		$mapper = $this->createMock(MagicMapperInterface::class);
-		$mapper->expects($this->once())->method('findBySchema')->with(42)->willReturn([$first, $second]);
-		$mapper->expects($this->exactly(2))->method('update');
+		$mapper = $this->createMock(ObjectReaderInterface::class);
+		$mapper->expects($this->once())->method('findBySchemaListed')->with(42, new ListQuery(limit: ListQuery::UNBOUNDED))->willReturn([$first, $second]);
+		$writer = $this->createMock(ObjectWriterInterface::class);
+		$writer->expects($this->exactly(2))->method('update');
 
 		$retention = $this->createMock(RetentionServiceInterface::class);
 		$retention->expects($this->exactly(2))->method('placeHold')
@@ -173,7 +176,8 @@ class BulkLegalHoldJobBehaviourTest extends TestCase {
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			fn (string $id): object => match ($id) {
-				MagicMapperInterface::class => $mapper,
+				ObjectReaderInterface::class => $mapper,
+				ObjectWriterInterface::class => $writer,
 				RetentionServiceInterface::class => $retention,
 				default => $logger,
 			}
