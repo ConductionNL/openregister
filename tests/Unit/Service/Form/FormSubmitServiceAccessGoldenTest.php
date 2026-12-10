@@ -38,6 +38,7 @@ use OCA\OpenRegister\Service\Form\FormSubmission;
 use OCA\OpenRegister\Service\Form\FormSubmitService;
 use OCA\OpenRegister\Service\Form\FormSubmitter;
 use OCA\OpenRegister\Service\Form\FormUploadStore;
+use OCA\OpenRegister\Service\Object\DraftFinder;
 use OCA\OpenRegister\Service\Object\DraftOwner;
 use OCA\OpenRegister\Service\Object\DraftStatusPolicy;
 use OCA\OpenRegister\Service\Object\ValidateObjectInterface;
@@ -158,6 +159,7 @@ class FormSubmitServiceAccessGoldenTest extends TestCase {
 		$temp = $this->createMock(ITempManager::class);
 		$storage = new FormFileStorage(appData: new MemoryAppData(), time: $time);
 
+		$events = $this->createMock(IEventDispatcher::class);
 		$this->service = new FormSubmitService(
 			destinations: new FormSubmitDestinations(registers: $registers, schemas: $schemas, validator: $validator, objects: $objects),
 			keeping: new FormSubmitKeeping(
@@ -168,9 +170,10 @@ class FormSubmitServiceAccessGoldenTest extends TestCase {
 			platform: new FormSubmitPlatform(
 				l10n: $l10n,
 				logger: $this->createMock(LoggerInterface::class),
-				events: $this->createMock(IEventDispatcher::class),
+				events: $events,
 				time: $time
-			)
+			),
+			drafts: new DraftFinder(objects: $objects, events: $events)
 		);
 	}//end setUp()
 
