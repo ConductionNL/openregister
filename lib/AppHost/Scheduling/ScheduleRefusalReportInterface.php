@@ -24,7 +24,7 @@ namespace OCA\OpenRegister\AppHost\Scheduling;
 
 /**
  * What the schedule refusal middleware needs of ScheduleRefusals.
- * Bound to ScheduleRefusals in AppHostRegistrar, so it resolves to the same shared instance.
+ * Bound to ScheduleRefusals in FlowRegistrar, so it resolves to the same shared instance.
  */
 interface ScheduleRefusalReportInterface {
 
