@@ -1,0 +1,268 @@
+<?php
+
+/**
+ * SubjectDraftTextIndex — finds a data subject in drafts by their text.
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ *
+ * @category Service
+ * @package  OCA\OpenRegister\Service\Gdpr\Subject
+ *
+ * @author    Conduction Development Team <dev@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @link https://OpenRegister.app
+ */
+
+declare(strict_types=1);
+
+namespace OCA\OpenRegister\Service\Gdpr\Subject;
+
+use OCA\OpenRegister\Db\MagicMapper\MagicObjectSearchInterface;
+use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Db\RegisterMapperInterface;
+use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Service\Gdpr\SubjectQuery;
+use OCA\OpenRegister\Service\Object\DraftListLens;
+use Psr\Log\LoggerInterface;
+
+/**
+ * The third discovery source, for drafts only.
+ *
+ * The entity index is filled by the detector when an object is created or
+ * updated, and a draft holds those listeners until it leaves draft: a name or
+ * an e-mail address typed into a half-filled form is never indexed. This pass
+ * reads the drafts of every schema table, scoped like any list, and keeps the
+ * ones holding the subject in a text value (openregister#4708).
+ *
+ * The match is decided here, not by the database: `exact` asks for the subject
+ * as a whole word in a value, `ilike` for any substring, both case-insensitive.
+ * The values that hold the subject are handed back as the hit's matched
+ * values, so an erasure scrubs exactly those.
+ *
+ * @spec openspec/specs/gdpr-data-subject-rights/spec.md#requirement-a-data-subject-request-also-finds-the-subject-in-drafts
+ */
+class SubjectDraftTextIndex {
+
+	/**
+	 * How many drafts one schema table reads.
+	 *
+	 * @var int
+	 */
+	private const DRAFT_LIMIT = 1000;
+
+	/**
+	 * The category the matched values carry, so a reader can tell them from detector hits.
+	 *
+	 * @var string
+	 */
+	public const CATEGORY = 'draft';
+
+	/**
+	 * Constructor.
+	 *
+	 * @param SchemaMapperInterface      $schemas   Every schema, to read the drafts of.
+	 * @param RegisterMapperInterface    $registers The registers each schema lives in.
+	 * @param MagicObjectSearchInterface $objects   The object search, RBAC and tenant scoped.
+	 * @param LoggerInterface            $logger    Logger.
+	 */
+	public function __construct(
+		private readonly SchemaMapperInterface $schemas,
+		private readonly RegisterMapperInterface $registers,
+		private readonly MagicObjectSearchInterface $objects,
+		private readonly LoggerInterface $logger,
+	) {
+
+	}//end __construct()
+
+	/**
+	 * The drafts holding the subject in a text value, grouped by object.
+	 *
+	 * @param SubjectQuery $query        The subject value and match mode.
+	 * @param bool         $rbac         Apply RBAC.
+	 * @param bool         $multitenancy Apply tenant scoping.
+	 *
+	 * @return array<string, array{object_id: int, object_uuid: string, gdprEntities: list<array<string, string>>}> Per object, the matched values.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag)
+	 *
+	 * @spec openspec/specs/gdpr-data-subject-rights/spec.md#requirement-a-data-subject-request-also-finds-the-subject-in-drafts
+	 */
+	public function discover(SubjectQuery $query, bool $rbac = true, bool $multitenancy = true): array {
+		$subject = mb_strtolower(trim($query->subjectId));
+		if ($subject === '') {
+			return [];
+		}
+
+		$grouped = [];
+		foreach ($this->tables() as $table) {
+			foreach ($this->drafts(table: $table, scope: [$rbac, $multitenancy]) as $object) {
+				$key = self::groupKey(object: $object);
+				$values = self::matchedValues(data: (array)$object->getObject(), subject: $subject, wholeWord: $query->mode !== 'ilike');
+				if ($key === null || $values === []) {
+					continue;
+				}
+
+				$grouped[$key] = [
+					'object_id' => (int)($object->getId() ?? 0),
+					'object_uuid' => (string)($object->getUuid() ?? ''),
+					'gdprEntities' => array_map(
+						static fn (string $value): array => [
+							'type' => (string)($query->type ?? 'text'),
+							'value' => $value,
+							'category' => self::CATEGORY,
+							'detectedAt' => '',
+						],
+						$values
+					),
+				];
+			}
+		}
+
+		return $grouped;
+
+	}//end discover()
+
+	/**
+	 * Every register and schema pair; none when they cannot be read.
+	 *
+	 * @return list<array{register: int, schema: int}>
+	 */
+	private function tables(): array {
+		try {
+			$schemas = $this->schemas->findAll(_rbac: false, _multitenancy: false);
+		} catch (\Throwable $e) {
+			$this->logger->warning(message: '[DSR] Schemas for the draft pass could not be read', context: ['error' => $e::class]);
+			return [];
+		}
+
+		$tables = [];
+		foreach ($schemas as $schema) {
+			$schemaId = (int)($schema->getId() ?? 0);
+			if ($schemaId <= 0) {
+				continue;
+			}
+
+			try {
+				$registerIds = $this->registers->getAllRegisterIdsWithSchema(schemaId: $schemaId);
+			} catch (\Throwable $e) {
+				$this->logger->warning(message: '[DSR] Registers of a schema could not be read', context: ['schema' => $schemaId, 'error' => $e::class]);
+				continue;
+			}
+
+			foreach ($registerIds as $registerId) {
+				$tables[] = ['register' => (int)$registerId, 'schema' => $schemaId];
+			}
+		}
+
+		return $tables;
+
+	}//end tables()
+
+	/**
+	 * The drafts in one register and schema the caller may read; none on failure.
+	 *
+	 * @param array{register: int, schema: int} $table The register and schema.
+	 * @param array{0: bool, 1: bool}           $scope RBAC and tenant scoping.
+	 *
+	 * @return list<ObjectEntity>
+	 */
+	private function drafts(array $table, array $scope): array {
+		try {
+			$found = $this->objects->searchObjects(
+				query: ['@self' => $table, '_limit' => self::DRAFT_LIMIT, DraftListLens::PARAMETER => DraftListLens::ONLY],
+				_rbac: $scope[0],
+				_multitenancy: $scope[1]
+			);
+		} catch (\Throwable $e) {
+			// No subject in the context: the app log is no place for personal data.
+			$this->logger->warning(
+				message: '[DSR] Draft search failed',
+				context: ['schema' => $table['schema'], 'register' => $table['register'], 'error' => $e::class]
+			);
+			return [];
+		}
+
+		if (is_array($found) === false) {
+			return [];
+		}
+
+		return array_values(array_filter($found, static fn ($object): bool => $object instanceof ObjectEntity));
+
+	}//end drafts()
+
+	/**
+	 * The text values of a payload that hold the subject, each once.
+	 *
+	 * @param array<mixed> $data      The payload (or a part of it).
+	 * @param string       $subject   The lower-cased subject.
+	 * @param bool         $wholeWord Whether the subject must stand as a whole word.
+	 *
+	 * @return list<string>
+	 */
+	private static function matchedValues(array $data, string $subject, bool $wholeWord): array {
+		$values = [];
+		array_walk_recursive(
+			$data,
+			static function ($value) use (&$values, $subject, $wholeWord): void {
+				if (is_string($value) === true && self::holds(value: $value, subject: $subject, wholeWord: $wholeWord) === true) {
+					$values[] = $value;
+				}
+			}
+		);
+
+		return array_values(array_unique($values));
+
+	}//end matchedValues()
+
+	/**
+	 * Whether a text value holds the subject.
+	 *
+	 * A whole word is the subject with no letter or digit right before or after
+	 * it, so `jan` does not match `Janssen` but `jan@example.nl` matches the
+	 * address in `Bel jan@example.nl terug`.
+	 *
+	 * @param string $value     The text value.
+	 * @param string $subject   The lower-cased subject.
+	 * @param bool   $wholeWord Whether the subject must stand as a whole word.
+	 *
+	 * @return bool
+	 */
+	private static function holds(string $value, string $subject, bool $wholeWord): bool {
+		$lower = mb_strtolower($value);
+		if (str_contains($lower, $subject) === false) {
+			return false;
+		}
+
+		if ($wholeWord === false) {
+			return true;
+		}
+
+		return preg_match('/(?<![\p{L}\p{N}])' . preg_quote($subject, '/') . '(?![\p{L}\p{N}])/u', $lower) === 1;
+
+	}//end holds()
+
+	/**
+	 * The grouping key of an object: its uuid, else its id, else none.
+	 *
+	 * @param ObjectEntity $object The object.
+	 *
+	 * @return string|null `uuid:<uuid>`, `id:<id>`, or null.
+	 */
+	private static function groupKey(ObjectEntity $object): ?string {
+		$uuid = (string)($object->getUuid() ?? '');
+		if ($uuid !== '') {
+			return 'uuid:' . $uuid;
+		}
+
+		$id = (int)($object->getId() ?? 0);
+		if ($id > 0) {
+			return 'id:' . $id;
+		}
+
+		return null;
+
+	}//end groupKey()
+}//end class
