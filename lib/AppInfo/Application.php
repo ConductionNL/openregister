@@ -46,7 +46,6 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Listener\ListenerBootstrap;
 use OCA\OpenRegister\Middleware\MiddlewareRegistrar;
-use OCA\OpenRegister\Notification\NotifierRegistrar;
 use OCA\OpenRegister\Search\SearchProviderRegistrar;
 use OCA\OpenRegister\Service\Configuration\ConfigurationServiceRegistrar;
 use OCA\OpenRegister\Files\FilesRegistrar;
@@ -191,8 +190,6 @@ class Application extends App implements IBootstrap {
 		ObjectSourceRegistrar::register(context: $context);
 		ListenerBootstrap::register(context: $context);
 		ObservabilityRegistrar::register(context: $context, appId: self::APP_ID);
-
-		NotifierRegistrar::register(context: $context);
 
 		// ADR-019 Phase E (Option B): single umbrella widget hosted on
 		// the Nextcloud user-dashboard. Iterates the integration
