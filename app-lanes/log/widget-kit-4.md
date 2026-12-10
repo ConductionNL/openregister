@@ -21,3 +21,4 @@
 - 2026-12-10T11:02:26Z PR nextcloud-vue#3423 (files, baseline 4, stacked on #3422) MERGE PLEASE queued
 - 2026-12-10T11:04:18Z PR nextcloud-vue#3424 (data, baseline 3, stacked on #3423) MERGE PLEASE queued
 - 2026-12-10T11:05:38Z PR nextcloud-vue#3425 (nc-widget, baseline 2, stacked on #3424) MERGE PLEASE queued
+- 2026-12-10T11:08:22Z PR nextcloud-vue#3426 (map + object-geo, baseline 0, gallery 1.3 ticked, stacked on #3425) MERGE PLEASE queued
