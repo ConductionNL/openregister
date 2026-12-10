@@ -2824,7 +2824,7 @@ components:
       - ".*/lib/Db/Support/SecretAtRest[.]php"
       - ".*/lib/Db/Webhook/[^/]*"
       - ".*/lib/Db/WebhookLog/[^/]*"
-      - ".*/lib/Event/(CredentialRelinkRequiredEvent|DeepLinkRegistrationEvent|HandoffExecutedEvent|HandoffExecutedSource|HandoffExecutedTarget|RegisterLeafProvidersEvent|ToolRegistrationEvent)[.]php"
+      - ".*/lib/Event/(CredentialReferencesEvent|CredentialRelinkRequiredEvent|DeepLinkRegistrationEvent|HandoffExecutedEvent|HandoffExecutedSource|HandoffExecutedTarget|RegisterLeafProvidersEvent|ToolRegistrationEvent)[.]php"
       - ".*/lib/Exception/(ProviderUnavailableException)[.]php"
       - ".*/lib/Federation/[^/]*"
       - ".*/lib/Listener/(BrokerSessionNonceListener|CalendarObjectChangedListener|CalendarObjectDeletedListener|HandoffDeclarationChecksListener|MailMessageLinksListener|OwnedWebhooksEndWithOwnerListener|SourceFetcherRegistrationListener|WebhookRequestInterceptionListener)[.]php"
