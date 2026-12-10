@@ -247,3 +247,6 @@ All lanes share one token (5,000 core calls an hour). If `gh` returns 'API rate 
 design-system `.github/workflows/identity-worker.yml` (#1450-#1452) stages the site, runs `wrangler versions upload` and deploy with the repo's Cloudflare secrets, then checks for a 200. It runs on every push to main and on workflow_dispatch.
 - **A merge with [skip ci] does NOT trigger it.** After a [skip ci] design-system merge, run `gh workflow run identity-worker.yml -R ConductionNL/design-system --ref main`. This replaces the older advice to dispatch `pages`, which publishes GitHub Pages, not identity.
 - **Never run a plain `wrangler deploy` with that token:** it may not edit the zone route. No local wrangler is needed any more.
+
+## Other people's issues are never closed by us (Ruben, 10 Dec 2026)
+Never close an issue opened by someone other than rubenvdlinde. For those issues, write `Refs #n` in commits and PRs, never `Fixes`/`Closes`/`Resolves` (they auto-close on merge). Comment on the issue when the fix lands and let its author close it. If you closed one, reopen it with a one-line comment. Same rule as LANES.md rule 7 on openregister sig-pipeline/state.
