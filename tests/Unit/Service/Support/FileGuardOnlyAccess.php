@@ -50,6 +50,10 @@ final class FileGuardOnlyAccess implements ObjectAccessInterface {
 		throw new LogicException('Not used by the whole-table delete.');
 	}
 
+	public function readsAreOpen(ObjectEntity $object): bool {
+		throw new LogicException('Not used by the whole-table delete.');
+	}
+
 	public function clearPermissionCache(): void {
 		throw new LogicException('Not used by the whole-table delete.');
 	}

@@ -920,6 +920,22 @@ Example: a record that carries its own reader groups, so each row has its own gr
 
 A member of a group in the record's `viewers` list reads it; a caller in none of those groups gets it neither from the list nor from the single-object read. Several list fields (owners, editors, viewers) are several rules.
 
+The lists may also sit inside one object property. A dotted key reaches into it, for a record that keeps `permissions: { owners, editors, viewers }`:
+
+```json
+{
+  "authorization": {
+    "read": [
+      { "group": "authenticated", "match": { "permissions.owners": { "$contains": "$user.groups" } } },
+      { "group": "authenticated", "match": { "permissions.editors": { "$contains": "$user.groups" } } },
+      { "group": "authenticated", "match": { "permissions.viewers": { "$contains": "$user.groups" } } }
+    ]
+  }
+}
+```
+
+A dotted key works on a property of type `object` that is not a reference (`$ref`), up to eight segments deep, each made of letters, digits, `_` and `-`. The keys inside the object are written as stored (`permissions.viewerGroups`). Only these conditions are supported on a dotted key: a string or `null`, `$eq`, `$ne`, `$in` and `$nin` over strings, `$contains` and `$exists`. Values compare as JSON strings, so the number `5` does not equal `"5"`. A malformed path, or a path into a property that is not a plain object, is refused when the schema is saved. Any other condition on a dotted key matches no row, on the list and on the single-object read alike.
+
 Example: a field's value decides who may read the row, for instance a note with confidentiality tiers (#2714). A mentor reads the two shared tiers, the author reads every tier of their own notes, and nobody else reads any.
 
 ```json

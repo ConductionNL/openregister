@@ -188,6 +188,30 @@ final class SchemaChangeNoticeServiceTest extends TestCase {
 		$this->assertSame([], $this->service()->routePrefixes($schema));
 	}//end testASchemaWithoutASlugHasNoAttributableRoutes()
 
+	public function testARegisterThatCannotBeReadIsSkippedAndABlankSlugAddsNothing(): void {
+		$registers = $this->createMock(RegisterMapperInterface::class);
+		$registers->method('getAllRegisterIdsWithSchema')->willReturn([3, 4, 5]);
+		$blank = new Register();
+		$blank->setSlug('  ');
+		$zaken = new Register();
+		$zaken->setSlug('zaken');
+		$registers->method('find')->willReturnCallback(
+			static function (int $id) use ($blank, $zaken): Register {
+				if ($id === 3) {
+					throw new \RuntimeException('gone');
+				}
+
+				return ($id === 4) ? $blank : $zaken;
+			}
+		);
+		$this->registers = $registers;
+
+		$this->assertSame(
+			['/apps/openregister/api/objects/{id}/melding', '/apps/openregister/api/objects/zaken/melding', '/apps/openregister/api/v1/objects/{id}/melding', '/apps/openregister/api/v1/objects/zaken/melding'],
+			$this->service()->routePrefixes(self::melding())
+		);
+	}//end testARegisterThatCannotBeReadIsSkippedAndABlankSlugAddsNothing()
+
 	public function testRecipientsAreToldOnceAndOnlyWhenTheyExistAndMayRead(): void {
 		$this->callers->method('findCallersOfRoutes')->willReturn(
 			[['principal' => 'jan', 'calls' => 9, 'lastSeen' => null], ['principal' => '', 'calls' => 4, 'lastSeen' => null], ['principal' => 'ghost', 'calls' => 2, 'lastSeen' => null], ['principal' => 'kees', 'calls' => 1, 'lastSeen' => null]]

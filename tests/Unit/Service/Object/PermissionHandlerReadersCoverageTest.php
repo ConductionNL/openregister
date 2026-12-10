@@ -54,6 +54,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Service\Object\BulkCaller
  * @uses   \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
  * @uses   \OCA\OpenRegister\Service\OrganisationContext
+ * @uses   \OCA\OpenRegister\Service\Rbac\GrantLookup
  */
 class PermissionHandlerReadersCoverageTest extends TestCase {
 
@@ -104,10 +105,21 @@ class PermissionHandlerReadersCoverageTest extends TestCase {
 			$registers->method('find')->willThrowException(new RuntimeException('register store down'));
 		}
 
+		if (($world['registerFlaky'] ?? false) === true) {
+			$register = new \OCA\OpenRegister\Db\Register();
+			$register->setId(7);
+			$registers->method('getFirstRegisterWithSchema')->willReturn(7);
+			$registers->method('find')->willReturnOnConsecutiveCalls($register, $this->throwException(new RuntimeException('register store down')));
+		}
+
 		$organisations = $this->createStub(OrganisationService::class);
 		$container     = $this->createStub(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
-			static fn (string $id): object => ($id === RegisterMapperInterface::class ? $registers : $organisations)
+			static fn (string $id): object => match (true) {
+				$id === RegisterMapperInterface::class => $registers,
+				$id === \OCA\OpenRegister\Service\Rbac\ObjectGrantResolver::class && isset($world['grants']) === true => $world['grants'],
+				default => $organisations,
+			}
 		);
 
 		$session = $this->createStub(IUserSession::class);
@@ -180,4 +192,56 @@ class PermissionHandlerReadersCoverageTest extends TestCase {
 
 		$this->assertSame(['loose'], $handler->filterUuidsForPermissions(uuids: ['loose', 'orphan'], _rbac: true, _multitenancy: false));
 	}//end testABulkDeleteKeepsAnObjectWithoutSchemaAndDropsOneWhoseSchemaIsGone()
+
+	public function testRoleDefinitionsOfARegisterThatCannotBeReadAreNone(): void {
+		$messages = [];
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->method('error')->willReturnCallback(static function (string $message) use (&$messages): void {
+			$messages[] = $message;
+		});
+		$schema = new Schema();
+		$schema->setId(5);
+		$schema->setAuthorization(['read' => ['editors'], 'roles' => ['reviewer' => ['alice']]]);
+
+		$resolved = $this->handler(null, ['registerFlaky' => true], $logger)->resolveAuthorization($schema);
+
+		$this->assertSame(['editors'], $resolved['read']);
+		$this->assertContains('[PermissionHandler] Failed to resolve register authorization; denying access (fail-closed)', $messages);
+	}//end testRoleDefinitionsOfARegisterThatCannotBeReadAreNone()
+
+	public function testAReadOfAnObjectWithoutAGrantResolverIsRefusedByTheRules(): void {
+		$object = $this->object();
+		$object->setOwner('carol');
+
+		$allowed = $this->handler(['read' => ['managers']])->hasPermission(
+			ask: (new \OCA\OpenRegister\Service\Object\PermissionAsk(schema: $this->schemaWith(['read' => ['managers']]), action: 'read'))
+				->askedBy(userId: 'alice', objectOwner: 'carol')
+				->about(object: $object, register: null)
+		);
+
+		$this->assertFalse($allowed);
+	}//end testAReadOfAnObjectWithoutAGrantResolverIsRefusedByTheRules()
+
+	public function testAReadGrantFromTheContainersResolverAdmitsTheCaller(): void {
+		$object = $this->object();
+		$grants = $this->createMock(\OCA\OpenRegister\Service\Rbac\ObjectGrantResolver::class);
+		$grants->expects($this->atLeastOnce())->method('isGranted')
+			->with($this->callback(static fn ($lookup): bool => $lookup->objectUuid === 'r-1'), 'read')
+			->willReturn(true);
+
+		$allowed = $this->handler(['read' => ['managers']], ['grants' => $grants])->hasPermission(
+			ask: (new \OCA\OpenRegister\Service\Object\PermissionAsk(schema: $this->schemaWith(['read' => ['managers']]), action: 'read'))
+				->askedBy(userId: 'alice', objectOwner: 'carol')
+				->about(object: $object, register: null)
+		);
+
+		$this->assertTrue($allowed);
+	}//end testAReadGrantFromTheContainersResolverAdmitsTheCaller()
+
+	private function schemaWith(array $block): Schema {
+		$schema = new Schema();
+		$schema->setId(5);
+		$schema->setAuthorization($block);
+		return $schema;
+	}//end schemaWith()
 }//end class
