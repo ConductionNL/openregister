@@ -46,6 +46,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 					'You may not change this object.' => 'Je mag dit object niet wijzigen.',
 					'Party "%s" cannot be its own parent' => 'Partij "%s" kan niet haar eigen ouder zijn',
 					'Calendar %s not found for user' => 'Agenda %s niet gevonden voor de gebruiker',
+					'Object with id %s not found' => 'Object met id %s niet gevonden',
 				];
 
 				return vsprintf(($nl[$text] ?? $text), $parameters);
@@ -111,6 +112,9 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 
 		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => 'Calendar personal not found for user'], 404));
 		$this->assertSame('Agenda personal niet gevonden voor de gebruiker', $out->getData()['error']);
+
+		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => 'Object with id 94ca3488-208e-4843-ae57-1d59431ca177 not found'], 404));
+		$this->assertSame('Object met id 94ca3488-208e-4843-ae57-1d59431ca177 niet gevonden', $out->getData()['error']);
 	}//end testATemplatedRefusalIsTranslatedWithItsValue()
 
 	/**

@@ -1,5 +1,7 @@
 {
     "translations": {
+        "Object with id %s not found": "A(z) %s azonosítójú objektum nem található",
+        "Object with id %s is deleted": "A(z) %s azonosítójú objektum törölve van",
         "You may not change this object, so you cannot change its emails.": "Ezt az objektumot nem módosíthatja, ezért az e-mailjeit sem módosíthatja.",
         "You may not change this object, so you cannot change its events.": "Ezt az objektumot nem módosíthatja, ezért az eseményeit sem módosíthatja.",
         "You are not allowed to package configuration for sharing.": "Nem csomagolhat konfigurációt megosztásra.",

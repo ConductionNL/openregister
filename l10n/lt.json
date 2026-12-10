@@ -1,5 +1,7 @@
 {
     "translations": {
+        "Object with id %s not found": "Objektas su id %s nerastas",
+        "Object with id %s is deleted": "Objektas su id %s ištrintas",
         "You may not change this object, so you cannot change its emails.": "Jums neleidžiama keisti šio objekto, todėl negalite keisti jo el. laiškų.",
         "You may not change this object, so you cannot change its events.": "Jums neleidžiama keisti šio objekto, todėl negalite keisti jo įvykių.",
         "You are not allowed to package configuration for sharing.": "Jums neleidžiama pakuoti konfigūracijos bendrinimui.",
