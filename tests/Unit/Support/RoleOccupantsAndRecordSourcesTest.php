@@ -42,6 +42,8 @@ use Psr\Container\ContainerInterface;
  * @covers \OCA\OpenRegister\Service\Rbac\RbacRuleChecks
  * @uses \OCA\OpenRegister\Db\ContactLink
  * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Service\Rbac\AggregateVisibility
+ * @uses \OCA\OpenRegister\Service\Rbac\DefinitionWriteRights
  */
 final class RoleOccupantsAndRecordSourcesTest extends TestCase {
 

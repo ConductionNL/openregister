@@ -22,7 +22,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Audit;
 
-use OCA\OpenRegister\Db\AuditTrailMapper;
 
 /**
  * The readable audit-trail page the audit trail endpoints list.
@@ -59,7 +58,7 @@ interface ReadableAuditTrailListerInterface {
 	/**
 	 * The query a page is walked under.
 	 *
-	 * @param array       $filters Column filters, as `AuditTrailMapper::findAll()` takes them.
+	 * @param array       $filters Column filters, as `AuditTrailMapperInterface::findAll()` takes them.
 	 * @param string|null $search  Optional free-text term.
 	 *
 	 * @return AuditTrailQuery The query, to hand to {@see page()}.

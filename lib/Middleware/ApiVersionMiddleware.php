@@ -55,9 +55,9 @@ namespace OCA\OpenRegister\Middleware;
 
 use Exception;
 use OCA\OpenRegister\Middleware\Exception\ApiVersionRefusedException;
+use OCA\OpenRegister\Kernel\Contracts\Core\ApiVersionsInterface;
 use OCA\OpenRegister\Service\ApiVersion\ApiVersionInterface;
 use OCA\OpenRegister\Service\ApiVersion\ApiVersionNegotiationInterface;
-use OCA\OpenRegister\Service\ApiVersion\ApiVersionNegotiatorInterface;
 use OCP\AppFramework\Http\Response;
 use OCP\AppFramework\Middleware;
 use OCP\IRequest;
@@ -98,14 +98,14 @@ class ApiVersionMiddleware extends Middleware {
 	/**
 	 * Constructor.
 	 *
-	 * @param IRequest $request The incoming request.
-	 * @param ApiVersionNegotiatorInterface $negotiator Resolves the version a request speaks.
+	 * @param IRequest             $request    The incoming request.
+	 * @param ApiVersionsInterface $negotiator Resolves the version a request speaks.
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		private readonly IRequest $request,
-		private readonly ApiVersionNegotiatorInterface $negotiator,
+		private readonly ApiVersionsInterface $negotiator,
 	) {
 
 	}//end __construct()
@@ -239,7 +239,7 @@ class ApiVersionMiddleware extends Middleware {
 			return $response;
 		}
 
-		$response->addHeader(ApiVersionNegotiatorInterface::RESPONSE_HEADER, $version->identifier());
+		$response->addHeader(ApiVersionsInterface::RESPONSE_HEADER, $version->identifier());
 
 		if ($version->isDeprecated() === false) {
 			return $response;

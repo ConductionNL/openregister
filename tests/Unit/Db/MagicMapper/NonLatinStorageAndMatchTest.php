@@ -22,6 +22,11 @@ use Psr\Log\LoggerInterface;
 /**
  * @covers \OCA\OpenRegister\Db\MagicMapper\MagicPropertyColumns
  * @covers \OCA\OpenRegister\Service\ObjectSource\OrganisationObjectSourceProvider
+ * @uses \OCA\OpenRegister\Db\MagicMapper\MagicMetadataColumn
+ * @uses \OCA\OpenRegister\Db\MagicMapper\MagicPropertyDate
+ * @uses \OCA\OpenRegister\Db\MagicMapper\MagicUnprocessedUploads
+ * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Db\Organisation
  */
 class NonLatinStorageAndMatchTest extends TestCase {
 

@@ -204,7 +204,7 @@ class WorkingCalendarChangedListener implements IEventListener {
 	 * @return string The slug, or an empty string.
 	 */
 	private function slugOf(ObjectEntity $object): string {
-		$data = ($object->getObject() ?? []);
+		$data = $object->getObject();
 
 		return trim((string)($data['slug'] ?? ''));
 	}//end slugOf()

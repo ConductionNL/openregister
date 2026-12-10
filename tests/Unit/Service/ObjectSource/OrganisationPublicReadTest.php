@@ -56,6 +56,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Service\ObjectSource\OrganisationActingUser
  * @uses   \OCA\OpenRegister\Service\ObjectSource\SourcedObjectBinding
  * @uses   \OCA\OpenRegister\Service\ObjectSource\SourcedTable
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
  */
 final class OrganisationPublicReadTest extends TestCase {
 

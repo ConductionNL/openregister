@@ -610,4 +610,23 @@ final class BulkJobsControllerTest extends TestCase {
 
 		$this->assertSame([400, ['error' => 'A reversal needs a finished job.']], [$response->getStatus(), $response->getData()]);
 	}
+
+	public function testAMemberTheCommitAddedIsMarkedInTheOutcomeFile(): void {
+		$this->signIn('coordinator');
+		$this->jobMapper->method('find')->willReturn($this->job());
+		$grown = $this->member('zaak-3', BulkJobMember::OUTCOME_APPLIED, null);
+		$grown->setAddedAtCommit(true);
+		$this->service->method('members')->willReturn([$grown]);
+
+		$csv = $this->controller()->download(5)->render();
+
+		$this->assertMatchesRegularExpression('/"zaak-3","applied".*"yes"/', $csv);
+	}
+
+	public function testAJobRouteWithoutASessionIs401(): void {
+		$this->signIn(null);
+		$this->jobMapper->expects($this->never())->method('find');
+
+		$this->assertSame(401, $this->controller()->download(5)->getStatus());
+	}
 }

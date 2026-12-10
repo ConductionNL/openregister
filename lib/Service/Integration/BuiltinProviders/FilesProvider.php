@@ -35,9 +35,9 @@ namespace OCA\OpenRegister\Service\Integration\BuiltinProviders;
 
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectFinderInterface;
 use OCA\OpenRegister\Exception\NotImplementedException;
-use OCA\OpenRegister\Files\Service\File\FileRestrictionGuardInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\EntityFolderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\FileReadRestrictionInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
-use OCA\OpenRegister\Service\FileFolderServiceInterface;
 use OCA\OpenRegister\Service\Integration\CoreIntegrationProvider;
 use OCP\IL10N;
 use Psr\Container\ContainerInterface;
@@ -50,7 +50,7 @@ class FilesProvider extends CoreIntegrationProvider {
 	/**
 	 * Constructor.
 	 *
-	 * @param FileFolderServiceInterface $fileService File service.
+	 * @param EntityFolderInterface $fileService Lists an object's files.
 	 * @param ContainerInterface $container DI container — used to
 	 *                                      resolve an ObjectEntity-
 	 *                                      producing mapper at call
@@ -63,7 +63,7 @@ class FilesProvider extends CoreIntegrationProvider {
 	 * @return void
 	 */
 	public function __construct(
-		private FileFolderServiceInterface $fileService,
+		private EntityFolderInterface $fileService,
 		private ContainerInterface $container,
 		private IL10N $l10n,
 	) {
@@ -135,7 +135,7 @@ class FilesProvider extends CoreIntegrationProvider {
 			}
 
 			$nodes = $this->fileService->getFilesForEntity(entity: $object, sharedFilesOnly: false);
-			$nodes = $this->container->get(FileRestrictionGuardInterface::class)->readableNodes(nodes: $nodes);
+			$nodes = $this->container->get(FileReadRestrictionInterface::class)->readableNodes(nodes: $nodes);
 
 			return $this->normalize(nodes: $nodes);
 		} catch (\Throwable $e) {

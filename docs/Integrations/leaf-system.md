@@ -39,30 +39,30 @@ All of this for one provider class and one registry descriptor per leaf.
 ## The 18 leaves Open Register ships
 
 <LeafGrid columns={3}>
-  <LeafCard id="files" label="Files" icon="Paperclip" group="core" requiredApp={null} storage="magic-column" status="built-in" href="../features/files" description="Files attached to an object. Always available." />
-  <LeafCard id="notes" label="Notes" icon="CommentTextOutline" group="core" requiredApp={null} storage="link-table" status="built-in" href="./notes" description="Free-form notes on an object. Always available." />
-  <LeafCard id="tags" label="Tags" icon="TagOutline" group="core" requiredApp={null} storage="link-table" status="built-in" href="./tags" description="System tags on an object. Always available." />
-  <LeafCard id="tasks" label="Tasks" icon="CheckboxMarkedOutline" group="core" requiredApp={null} storage="link-table" status="built-in" href="./tasks" description="To-do items on an object. Always available." />
-  <LeafCard id="audit-trail" label="Audit trail" icon="History" group="core" requiredApp={null} storage="query-time" status="built-in" href="./audit-trail" description="Every change to an object. Read-only, always available." />
-  <LeafCard id="shares" label="Shares" icon="Share" group="core" requiredApp={null} storage="query-time" status="backend-ready" href="./shares" description="NC Share Manager-backed share visibility per object." />
-  <LeafCard id="calendar" label="Meetings" icon="Calendar" group="comms" requiredApp="calendar" storage="link-table" status="backend-ready" href="./calendar" description="CalDAV meetings linked to an object." />
-  <LeafCard id="contacts" label="Contacts" icon="AccountBox" group="comms" requiredApp="contacts" storage="link-table" status="backend-ready" href="./contacts" description="vCard contacts linked to an object, with role." />
-  <LeafCard id="email" label="Emails" icon="Email" group="comms" requiredApp="mail" storage="link-table" status="backend-ready" href="./email" description="Link existing NC Mail messages to an object." />
-  <LeafCard id="talk" label="Chat" icon="ChatOutline" group="comms" requiredApp="spreed" storage="link-table" status="stub" href="./talk" description="Talk conversations linked to an object. Provider stub." />
-  <LeafCard id="bookmarks" label="Bookmarks" icon="Bookmark" group="docs" requiredApp="bookmarks" storage="link-table" status="stub" href="./bookmarks" description="NC Bookmarks linked to an object. Provider stub." />
-  <LeafCard id="collectives" label="Knowledge" icon="BookOpenPageVariant" group="docs" requiredApp="collectives" storage="link-table" status="stub" href="./collectives" description="Collectives pages linked to an object. Provider stub." />
-  <LeafCard id="maps" label="Location" icon="MapMarker" group="docs" requiredApp="maps" storage="link-table" status="stub" href="./maps" description="NC Maps locations linked to an object. Provider stub." />
-  <LeafCard id="photos" label="Photos" icon="Image" group="docs" requiredApp="photos" storage="link-table" status="stub" href="./photos" description="NC Photos linked to an object with EXIF metadata. Provider stub." />
-  <LeafCard id="activity" label="Activity" icon="Timeline" group="workflow" requiredApp="activity" storage="query-time" status="stub" href="./activity" description="NC Activity events relevant to an object. Read-only stub." />
-  <LeafCard id="analytics" label="Analytics" icon="ChartBar" group="workflow" requiredApp="analytics" storage="link-table" status="stub" href="./analytics" description="NC Analytics reports linked to an object. Provider stub." />
-  <LeafCard id="cospend" label="Costs" icon="CurrencyEur" group="workflow" requiredApp="cospend" storage="link-table" status="stub" href="./cospend" description="NC Cospend projects/bills linked to an object. Provider stub." />
-  <LeafCard id="deck" label="Cards" icon="ViewColumnOutline" group="workflow" requiredApp="deck" storage="link-table" status="backend-ready" href="./deck" description="NC Deck cards linked to or created from an object." />
-  <LeafCard id="flow" label="Automation" icon="RobotOutline" group="workflow" requiredApp="workflowengine" storage="link-table" status="stub" href="./flow" description="NC Flow rules scoped to a schema/object. Provider stub." />
-  <LeafCard id="forms" label="Forms" icon="ClipboardText" group="workflow" requiredApp="forms" storage="link-table" status="stub" href="./forms" description="NC Forms responses linked to an object. Provider stub." />
-  <LeafCard id="polls" label="Polls" icon="Poll" group="workflow" requiredApp="polls" storage="link-table" status="stub" href="./polls" description="NC Polls linked to an object. Provider stub." />
-  <LeafCard id="time-tracker" label="Time" icon="Clock" group="workflow" requiredApp="timemanager" storage="link-table" status="stub" href="./time-tracker" description="NC time tracking entries linked to an object. Provider stub." />
-  <LeafCard id="xwiki" label="Articles" icon="FileDocumentMultiple" group="external" requiredApp="openconnector" storage="external" status="external" href="./xwiki" description="XWiki pages linked to an object. Routed through OpenConnector." />
-  <LeafCard id="openproject" label="Projects" icon="Briefcase" group="external" requiredApp="openconnector" storage="external" status="external" href="./openproject" description="OpenProject work packages. Routed through OpenConnector." />
+  <LeafCard id="files" label="Files" icon="Paperclip" group="core" requiredApp={null} storage="magic-column" status="built-in" href="../../Features/files" description="Files attached to an object. Always available." />
+  <LeafCard id="notes" label="Notes" icon="CommentTextOutline" group="core" requiredApp={null} storage="link-table" status="built-in" description="Free-form notes on an object. Always available." />
+  <LeafCard id="tags" label="Tags" icon="TagOutline" group="core" requiredApp={null} storage="link-table" status="built-in" description="System tags on an object. Always available." />
+  <LeafCard id="tasks" label="Tasks" icon="CheckboxMarkedOutline" group="core" requiredApp={null} storage="link-table" status="built-in" description="To-do items on an object. Always available." />
+  <LeafCard id="audit-trail" label="Audit trail" icon="History" group="core" requiredApp={null} storage="query-time" status="built-in" href="../../features/versioning-and-audit" description="Every change to an object. Read-only, always available." />
+  <LeafCard id="shares" label="Shares" icon="Share" group="core" requiredApp={null} storage="query-time" status="backend-ready" href="../shares" description="NC Share Manager-backed share visibility per object." />
+  <LeafCard id="calendar" label="Meetings" icon="Calendar" group="comms" requiredApp="calendar" storage="link-table" status="backend-ready" href="../calendar" description="CalDAV meetings linked to an object." />
+  <LeafCard id="contacts" label="Contacts" icon="AccountBox" group="comms" requiredApp="contacts" storage="link-table" status="backend-ready" href="../contacts" description="vCard contacts linked to an object, with role." />
+  <LeafCard id="email" label="Emails" icon="Email" group="comms" requiredApp="mail" storage="link-table" status="backend-ready" href="../email" description="Link existing NC Mail messages to an object." />
+  <LeafCard id="talk" label="Chat" icon="ChatOutline" group="comms" requiredApp="spreed" storage="link-table" status="stub" href="../talk" description="Talk conversations linked to an object. Provider stub." />
+  <LeafCard id="bookmarks" label="Bookmarks" icon="Bookmark" group="docs" requiredApp="bookmarks" storage="link-table" status="stub" href="../bookmarks" description="NC Bookmarks linked to an object. Provider stub." />
+  <LeafCard id="collectives" label="Knowledge" icon="BookOpenPageVariant" group="docs" requiredApp="collectives" storage="link-table" status="stub" href="../collectives" description="Collectives pages linked to an object. Provider stub." />
+  <LeafCard id="maps" label="Location" icon="MapMarker" group="docs" requiredApp="maps" storage="link-table" status="stub" href="../maps" description="NC Maps locations linked to an object. Provider stub." />
+  <LeafCard id="photos" label="Photos" icon="Image" group="docs" requiredApp="photos" storage="link-table" status="stub" href="../photos" description="NC Photos linked to an object with EXIF metadata. Provider stub." />
+  <LeafCard id="activity" label="Activity" icon="Timeline" group="workflow" requiredApp="activity" storage="query-time" status="stub" href="../activity" description="NC Activity events relevant to an object. Read-only stub." />
+  <LeafCard id="analytics" label="Analytics" icon="ChartBar" group="workflow" requiredApp="analytics" storage="link-table" status="stub" href="../analytics" description="NC Analytics reports linked to an object. Provider stub." />
+  <LeafCard id="cospend" label="Costs" icon="CurrencyEur" group="workflow" requiredApp="cospend" storage="link-table" status="stub" href="../cospend" description="NC Cospend projects/bills linked to an object. Provider stub." />
+  <LeafCard id="deck" label="Cards" icon="ViewColumnOutline" group="workflow" requiredApp="deck" storage="link-table" status="backend-ready" href="../deck" description="NC Deck cards linked to or created from an object." />
+  <LeafCard id="flow" label="Automation" icon="RobotOutline" group="workflow" requiredApp="workflowengine" storage="link-table" status="stub" href="../flow" description="NC Flow rules scoped to a schema/object. Provider stub." />
+  <LeafCard id="forms" label="Forms" icon="ClipboardText" group="workflow" requiredApp="forms" storage="link-table" status="stub" href="../forms" description="NC Forms responses linked to an object. Provider stub." />
+  <LeafCard id="polls" label="Polls" icon="Poll" group="workflow" requiredApp="polls" storage="link-table" status="stub" href="../polls" description="NC Polls linked to an object. Provider stub." />
+  <LeafCard id="time-tracker" label="Time" icon="Clock" group="workflow" requiredApp="timemanager" storage="link-table" status="stub" href="../time-tracker" description="NC time tracking entries linked to an object. Provider stub." />
+  <LeafCard id="xwiki" label="Articles" icon="FileDocumentMultiple" group="external" requiredApp="openconnector" storage="external" status="external" href="../xwiki" description="XWiki pages linked to an object. Routed through OpenConnector." />
+  <LeafCard id="openproject" label="Projects" icon="Briefcase" group="external" requiredApp="openconnector" storage="external" status="external" href="../openproject" description="OpenProject work packages. Routed through OpenConnector." />
 </LeafGrid>
 
 ## How a leaf is wired

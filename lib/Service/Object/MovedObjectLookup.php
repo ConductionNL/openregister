@@ -24,9 +24,9 @@ namespace OCA\OpenRegister\Service\Object;
 
 use DateTimeImmutable;
 use OCA\OpenRegister\Db\AuditTrail\ActionLookupOptions;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditHistoryInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use Throwable;
 use DateInterval;
@@ -59,12 +59,12 @@ final class MovedObjectLookup implements MovedObjectLookupInterface {
 	 * Constructor.
 	 *
 	 * @param MagicMapperInterface      $objects The object tables, searched across every source.
-	 * @param AuditTrailMapperInterface $trail   The object's `moved` entries.
+	 * @param AuditHistoryInterface     $trail   The object's `moved` entries.
 	 * @param ITimeFactory              $time    Now, for the one-year window.
 	 */
 	public function __construct(
 		private readonly MagicMapperInterface $objects,
-		private readonly AuditTrailMapperInterface $trail,
+		private readonly AuditHistoryInterface $trail,
 		private readonly ITimeFactory $time,
 	) {
 	}//end __construct()

@@ -722,6 +722,55 @@ class OrganisationControllerTest extends TestCase {
 		$this->assertSame(3000, $org->getRequestQuota());
 	}
 
+	public function testUpdateSavesTheNestedQuotaTheEditDialogSends(): void {
+		$org = $this->createRealOrganisation();
+		$org->setRequestQuota(500);
+		$org->setObjectQuotaSchema('case');
+
+		$this->organisationService->method('hasAccessToOrganisation')->willReturn(true);
+		$this->organisationMapper->method('findByUuid')->willReturn($org);
+		$this->request->method('getParams')->willReturn([
+			'quota' => [
+				'storage' => 10485760,
+				'bandwidth' => 0,
+				'requests' => 0,
+				'users' => '50',
+				'objects' => 5000,
+				'objectsSchema' => ' ',
+				'groups' => 3,
+			],
+		]);
+		$this->organisationMapper->method('save')->willReturn($org);
+
+		$result = $this->controller->update('uuid-1');
+
+		$this->assertSame(Http::STATUS_OK, $result->getStatus());
+		$this->assertSame(10485760, $org->getStorageQuota());
+		$this->assertNull($org->getBandwidthQuota(), '0 is unlimited, stored as null');
+		$this->assertNull($org->getRequestQuota(), '0 clears a limit instead of blocking every request');
+		$this->assertSame(50, $org->getUserQuota());
+		$this->assertSame(5000, $org->getObjectQuota());
+		$this->assertNull($org->getObjectQuotaSchema(), 'an empty schema counts every schema');
+	}
+
+	public function testUpdatePrefersAFlatQuotaKeyOverTheNestedOne(): void {
+		$org = $this->createRealOrganisation();
+
+		$this->organisationService->method('hasAccessToOrganisation')->willReturn(true);
+		$this->organisationMapper->method('findByUuid')->willReturn($org);
+		$this->request->method('getParams')->willReturn([
+			'requestQuota' => 3000,
+			'quota' => ['requests' => 10, 'users' => 'many', 'objectsSchema' => 'case'],
+		]);
+		$this->organisationMapper->method('save')->willReturn($org);
+
+		$this->controller->update('uuid-1');
+
+		$this->assertSame(3000, $org->getRequestQuota());
+		$this->assertNull($org->getUserQuota(), 'a non-numeric limit is skipped');
+		$this->assertSame('case', $org->getObjectQuotaSchema());
+	}
+
 	public function testUpdateSetsTheIdentityFacet(): void {
 		$org = $this->createRealOrganisation();
 		$org->setKvk('12345678');

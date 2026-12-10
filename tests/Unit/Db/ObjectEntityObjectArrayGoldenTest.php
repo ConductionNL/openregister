@@ -361,7 +361,7 @@ final class ObjectEntityObjectArrayGoldenTest extends TestCase {
 	}//end testFieldTypesAreRegisteredInOrder()
 
 	/**
-	 * A fresh entity: name falls back to the uuid, description to the id, no transient keys.
+	 * A fresh entity: name falls back to the uuid, description stays null, no transient keys.
 	 *
 	 * @return void
 	 */

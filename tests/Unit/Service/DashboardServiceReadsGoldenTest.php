@@ -62,6 +62,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Db\SchemaCatalog
  * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  * @uses \OCA\OpenRegister\Search\Service\DashboardMappers
+ * @uses \OCA\OpenRegister\Db\Schema\PropertySourceConfigShape
  */
 class DashboardServiceReadsGoldenTest extends TestCase {
 

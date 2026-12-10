@@ -110,7 +110,7 @@ delete, `16` share. A read-only grant admits reads and nothing else.
 An action outside those five — a custom verb like ZGW's `besluit_nemen` — has no
 bit, so a grant cannot carry it and the caller is refused. RBAC grants
 visibility; an extension verb is enforced by the endpoint that performs it. See
-[ADR-010](../../openspec/architecture/adr-010-permission-verb-extensions.md).
+[ADR-010](https://github.com/ConductionNL/openregister/blob/main/openspec/architecture/adr-010-permission-verb-extensions.md).
 
 ### The ceiling rule — a grant cannot widen
 
@@ -161,7 +161,7 @@ validity, revocation, expiry and password.
 
 **Creating a link does not publish the object.** The RBAC verdict for every
 logged-in principal is unchanged; only the token-holder gains anything. This is
-what reconciles links with [ADR-006](../../openspec/architecture/adr-006-publish-is-rbac-scope.md),
+what reconciles links with [ADR-006](https://github.com/ConductionNL/openregister/blob/main/openspec/architecture/adr-006-publish-is-rbac-scope.md),
 which says publication is a schema-level RBAC change and not a per-object flag.
 It is enforced by a test, not just asserted.
 

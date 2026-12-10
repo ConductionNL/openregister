@@ -204,6 +204,12 @@ Opening OpenRegister SHALL show a dashboard at the app's root route. It SHALL sh
 - **THEN** the dashboard shows 120 objects across 2 registers, the register and schema counts and the activity chart
 - @e2e exclude {task 2.2 adds tests/e2e/ci/dashboard.spec.ts}
 
+#### Scenario: A count not read yet is not shown as zero
+- **GIVEN** the System Totals read is still running and the charts already answered
+- **WHEN** the dashboard renders
+- **THEN** the Objects and Events cards show a loading icon, not `0`, until the totals arrive (openregister#10010)
+- @e2e exclude covered by the DashboardIndex mount spec
+
 #### Scenario: The user changes the date range
 - **GIVEN** the dashboard open
 - **WHEN** the user picks the last 30 days

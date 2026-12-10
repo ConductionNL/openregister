@@ -17,7 +17,6 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\Archival\DestructionService;
-use OCA\OpenRegister\Service\Object\SaveObject;
 use OCA\OpenRegister\Service\RetentionService;
 use OCA\OpenRegister\Service\Settings\ObjectRetentionHandler;
 use OCP\BackgroundJob\IJobList;
@@ -119,7 +118,6 @@ class RetentionControllerDestructionListGoldenTest extends TestCase {
 			$this->request($case),
 			$this->retentionService($case),
 			$this->createMock(ObjectRetentionHandler::class),
-			$this->createMock(SaveObject::class),
 			$this->objectMapper($case),
 			$this->schemaMapper($case),
 			$this->auditMapper(),

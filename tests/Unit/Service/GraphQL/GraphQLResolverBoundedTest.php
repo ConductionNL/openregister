@@ -62,8 +62,13 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Object\PermissionCheckOptions
  * @uses \OCA\OpenRegister\Service\Object\TranslationScope
  * @uses \OCA\OpenRegister\Service\Rbac\ExplicitReveal
+ * @uses \OCA\OpenRegister\Db\Register\RegisterSchemaIds
+ * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealRules
  *
  * @spec openspec/specs/admin-query-console/spec.md
+ * @uses \OCA\OpenRegister\Contract\ObjectSelection
+ * @uses \OCA\OpenRegister\Contract\SearchOptions
+ * @uses \OCA\OpenRegister\Service\Object\ReadScope
  */
 class GraphQLResolverBoundedTest extends TestCase {
 
@@ -111,7 +116,7 @@ class GraphQLResolverBoundedTest extends TestCase {
 
 		return new GraphQLResolver(
 			new GraphQLResolverObjects($this->createMock(GetObject::class), $this->objects, $this->createMock(RelationHandler::class), $registers),
-			new GraphQLResolverRights($this->createMock(PermissionHandler::class), $rbac),
+			new GraphQLResolverRights($this->createMock(PermissionHandler::class), $rbac, new \OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks()),
 			new GraphQLResolverShaping($translations, new ListAggregations(runner: $this->createMock(AggregationRunner::class), validator: new TimeseriesRequestValidator())),
 			$this->createMock(LoggerInterface::class)
 		);

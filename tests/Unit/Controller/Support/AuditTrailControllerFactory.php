@@ -30,6 +30,7 @@ final class AuditTrailControllerFactory {
 	 * @param ObjectHistoryForReaders $historyForReaders Constructor argument.
 	 * @param ?ExplicitRevealTrailMasker $revealMasker Constructor argument.
 	 * @param ?LoggerInterface $logger Constructor argument; a NullLogger when absent.
+	 * @param ?AuditorGroup $auditorGroup The auditor group (#2001); none when absent.
 	 *
 	 * @return array<int, mixed>
 	 */
@@ -46,6 +47,7 @@ final class AuditTrailControllerFactory {
 		\OCA\OpenRegister\Service\Audit\ObjectHistoryForReaders $historyForReaders,
 		?\OCA\OpenRegister\Service\Rbac\ExplicitRevealTrailMasker $revealMasker = null,
 		?\Psr\Log\LoggerInterface $logger = null,
+		?\OCA\OpenRegister\Service\Audit\AuditorGroup $auditorGroup = null,
 	): array {
 		return [
 			$request,
@@ -67,6 +69,7 @@ final class AuditTrailControllerFactory {
 				platform: new \OCA\OpenRegister\Controller\Support\AuditTrailPlatform(
 					userSession: $userSession,
 					groupManager: $groupManager,
+					auditorGroup: $auditorGroup,
 				),
 			),
 		];

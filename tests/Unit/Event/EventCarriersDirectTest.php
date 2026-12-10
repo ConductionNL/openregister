@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Event;
 
 use OCA\OpenRegister\Db\Register;
+use OCA\OpenRegister\Event\CredentialReferencesEvent;
 use OCA\OpenRegister\Event\RegisterCreatedEvent;
 use OCA\OpenRegister\Event\RegisterDeletedEvent;
 use OCA\OpenRegister\Event\RegisterLeafProvidersEvent;
@@ -67,4 +68,17 @@ final class EventCarriersDirectTest extends TestCase {
 			$event->getLeaves()
 		);
 	}//end testRegisteredLeavesAreListedInOrderWithTheirProvider()
+
+	/**
+	 * The credential-references event keeps the credential id and collects the references listeners add.
+	 *
+	 * @return void
+	 */
+	public function testCredentialReferencesEventKeepsIdAndCollectsReferences(): void {
+		$event = new CredentialReferencesEvent('cred-1');
+		$event->addReference('openconnector', 'source 4', 'Zaken API');
+
+		$this->assertSame('cred-1', $event->getCredentialId());
+		$this->assertSame([['app' => 'openconnector', 'location' => 'source 4', 'label' => 'Zaken API']], $event->getReferences());
+	}
 }//end class

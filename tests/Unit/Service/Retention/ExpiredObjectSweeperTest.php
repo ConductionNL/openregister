@@ -27,6 +27,7 @@ use DateTimeImmutable;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Service\Archival\ObjectTrailRedaction;
 use OCA\OpenRegister\Service\Retention\ExpiredObjectStoreInterface;
 use OCA\OpenRegister\Service\Retention\ExpiredObjectSweeper;
 use OCA\OpenRegister\Service\RetentionServiceInterface;
@@ -135,6 +136,14 @@ final class ExpiredObjectSweeperTest extends TestCase {
 				$this->writes[] = ['anonymise', $object->getUuid(), $data];
 			}
 
+			public function archive(Register $register, Schema $schema, ObjectEntity $object, string $reason): void {
+				$this->writes[] = ['archive', $object->getUuid(), $reason];
+			}
+
+			public function keep(Register $register, Schema $schema, ObjectEntity $object): void {
+				$this->writes[] = ['keep', $object->getUuid()];
+			}
+
 			public function audit(ObjectEntity $object, string $action, array $context): void {
 				$this->writes[] = ['audit', $object->getUuid(), $action, $context];
 			}
@@ -147,7 +156,18 @@ final class ExpiredObjectSweeperTest extends TestCase {
 		$appConfig->method('getValueInt')->with('openregister', 'expiry_sweep_batch', 500)->willReturn($config[0] ?? 500);
 		$appConfig->method('getValueBool')->with('openregister', 'expiry_sweep_enabled', true)->willReturn($config[1] ?? true);
 
-		return new ExpiredObjectSweeper(store: $store, retention: $retention, appConfig: $appConfig, logger: ($logger ?? $this->createMock(LoggerInterface::class)));
+		$trail = $this->createMock(ObjectTrailRedaction::class);
+		$trail->method('redactTrail')->willReturnCallback(
+			function (ObjectEntity $object, string $profile, array $keep, array $after, ?string $job) use (&$writes): void {
+				if ($object->getUuid() === 'unredactable') {
+					throw new \RuntimeException('audit row 7 would still hold 1 removed value(s)');
+				}
+
+				$writes[] = ['redactTrail', $object->getUuid(), $profile, $keep, $job];
+			}
+		);
+
+		return new ExpiredObjectSweeper(store: $store, retention: $retention, appConfig: $appConfig, logger: ($logger ?? $this->createMock(LoggerInterface::class)), trail: $trail);
 	}//end sweeper()
 
 	/**
@@ -158,7 +178,7 @@ final class ExpiredObjectSweeperTest extends TestCase {
 	public function testEachObjectGetsItsAction(): void {
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('info')->with(
-			'[ExpiredObjectSweep] portal/portalIntakeSubmission deleted=1 anonymised=1 held=1 failed=0 left=0',
+			'[ExpiredObjectSweep] portal/portalIntakeSubmission deleted=1 anonymised=1 archived=0 kept=0 held=1 failed=0 left=0',
 			$this->arrayHasKey('deleted')
 		);
 		$sweeper = $this->sweeper(
@@ -170,7 +190,7 @@ final class ExpiredObjectSweeperTest extends TestCase {
 		$report = $sweeper->sweep(now: new DateTimeImmutable('2026-11-13T00:00:00+00:00'));
 
 		$this->assertSame(
-			[['register' => 'portal', 'schema' => 'portalIntakeSubmission', 'deleted' => 1, 'anonymised' => 1, 'held' => 1, 'failed' => 0, 'left' => 0]],
+			[['register' => 'portal', 'schema' => 'portalIntakeSubmission', 'deleted' => 1, 'anonymised' => 1, 'archived' => 0, 'kept' => 0, 'held' => 1, 'failed' => 0, 'left' => 0]],
 			$report
 		);
 		$this->assertSame(
@@ -178,12 +198,62 @@ final class ExpiredObjectSweeperTest extends TestCase {
 				['limit', 500],
 				['delete', 'draft'],
 				['audit', 'draft', 'expiry.deleted', ['expires' => '2026-11-12T00:00:00+00:00']],
+				['redactTrail', 'failed', 'expiry.anonymised', ['reference', 'id'], 'expiry-sweep'],
 				['anonymise', 'failed', ['id' => self::submission('failed', 'x')->getObject()['id'], 'reference' => 'PT-failed', 'answers' => [], 'retentionMethod' => null]],
 				['audit', 'failed', 'expiry.anonymised', ['expires' => '2026-11-12T00:00:00+00:00', 'kept' => ['reference']]],
 			],
 			$this->writes
 		);
 	}//end testEachObjectGetsItsAction()
+
+	/**
+	 * openregister#2743: an object whose disposition is archive goes to the
+	 * archive, one marked keep_indefinite keeps its data and loses its expiry,
+	 * a rule register's `destroy` deletes; each is audited.
+	 *
+	 * @return void
+	 */
+	public function testArchiveKeepAndDestroyDispositions(): void {
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('info')->with(
+			'[ExpiredObjectSweep] portal/portalIntakeSubmission deleted=1 anonymised=0 archived=1 kept=1 held=0 failed=0 left=0',
+			$this->arrayHasKey('archived')
+		);
+		$sweeper = $this->sweeper(
+			objects: [self::submission('journal', 'archive'), self::submission('statement', 'keep_indefinite'), self::submission('hours', 'destroy')],
+			logger: $logger
+		);
+
+		$report = $sweeper->sweep(now: new DateTimeImmutable('2026-11-13'));
+
+		$this->assertSame([1, 1, 1, 0], [$report[0]['archived'], $report[0]['kept'], $report[0]['deleted'], $report[0]['anonymised']]);
+		$this->assertSame(
+			[
+				['limit', 500],
+				['archive', 'journal', ExpiredObjectSweeper::ARCHIVE_REASON],
+				['audit', 'journal', 'expiry.archived', ['expires' => '2026-11-12T00:00:00+00:00']],
+				['keep', 'statement'],
+				['audit', 'statement', 'expiry.kept', ['expires' => '2026-11-12T00:00:00+00:00']],
+				['delete', 'hours'],
+				['audit', 'hours', 'expiry.deleted', ['expires' => '2026-11-12T00:00:00+00:00']],
+			],
+			$this->writes
+		);
+	}//end testArchiveKeepAndDestroyDispositions()
+
+	/**
+	 * A dry run counts archive and keep dispositions under their own keys.
+	 *
+	 * @return void
+	 */
+	public function testADryRunCountsArchiveAndKeep(): void {
+		$sweeper = $this->sweeper(objects: [self::submission('journal', 'archive'), self::submission('statement', 'keep_indefinite')]);
+
+		$report = $sweeper->sweep(now: new DateTimeImmutable('2026-11-13'), dryRun: true);
+
+		$this->assertSame([1, 1], [$report[0]['archived'], $report[0]['kept']]);
+		$this->assertSame([['limit', 500]], $this->writes);
+	}//end testADryRunCountsArchiveAndKeep()
 
 	/**
 	 * A failed write is counted and logged, never audited, and the run goes on.
@@ -198,8 +268,25 @@ final class ExpiredObjectSweeperTest extends TestCase {
 		$report = $sweeper->sweep(now: new DateTimeImmutable('2026-11-13'));
 
 		$this->assertSame(2, $report[0]['failed']);
-		$this->assertSame([['limit', 500], ['delete', 'undeletable']], $this->writes);
+		$this->assertSame([['limit', 500], ['redactTrail', 'broken', 'expiry.anonymised', ['reference', 'id'], 'expiry-sweep'], ['delete', 'undeletable']], $this->writes);
 	}//end testAFailedWriteIsCountedAndNotAudited()
+
+	/**
+	 * REQ-EXP-004: a trail redaction that cannot finish leaves the object as it
+	 * was (not anonymised, not audited) and counts it as failed.
+	 *
+	 * @return void
+	 */
+	public function testAnUnfinishedTrailRedactionLeavesTheObjectAlone(): void {
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('error')->with($this->stringContains('anonymise failed for object unredactable'));
+		$sweeper = $this->sweeper(objects: [self::submission('unredactable', 'anonymise')], logger: $logger);
+
+		$report = $sweeper->sweep(now: new DateTimeImmutable('2026-11-13'));
+
+		$this->assertSame([1, 0], [$report[0]['failed'], $report[0]['anonymised']]);
+		$this->assertSame([['limit', 500]], $this->writes);
+	}//end testAnUnfinishedTrailRedactionLeavesTheObjectAlone()
 
 	/**
 	 * The batch limits one run; the rest is reported as left.
