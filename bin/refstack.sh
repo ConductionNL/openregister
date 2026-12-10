@@ -92,6 +92,8 @@ if ! sudo -u www-data php occ status 2>/dev/null | grep -q 'installed: true'; th
   sudo -u www-data php occ config:system:set overwrite.cli.url --value=http://localhost:8081
   sudo -u www-data php occ config:system:set htaccess.RewriteBase --value=/
   sudo -u www-data php occ app:disable firstrunwizard || true
+  # FINISH-ORDER DECISIONS 28 Nov: every deployment skips core's unsupported-browser check (-60..-190 ms per page)
+  sudo -u www-data php occ config:system:set no_unsupported_browser_warning --value=true --type=boolean
   sudo -u www-data php occ background:cron
   pkill -x php-fpm8.4; sleep 1; php-fpm$PHPV -D
 fi
