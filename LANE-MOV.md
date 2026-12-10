@@ -34,6 +34,7 @@ It records and prepares. identity.conduction.nl is published by design-system's 
 
 - Merge `chore/feedback-pins` into `feat/frankendesk-movie` before a Frankendesk dispatch; keep the Frankendesk pins.
 - Never rebase a pushed branch. Never force-push.
+- Never close an issue opened by someone other than rubenvdlinde (Ruben, 10 Dec 2026). For other people's issues write 'Refs #n' (never Fixes/Closes/Resolves, which auto-close on merge), comment on the issue when the fix lands, and let the author close it. If you closed one, reopen it with a one-line comment.
 - Use `timeout` on every git/gh network call.
 - If nothing is new and nothing is open: write one line and stop within the first minute.
 
