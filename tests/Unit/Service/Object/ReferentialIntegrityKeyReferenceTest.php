@@ -415,4 +415,92 @@ class ReferentialIntegrityKeyReferenceTest extends TestCase {
 		self::assertSame('itemKey', $read->invoke($service, ['items' => ['referenceSchema' => 'itemKey']]));
 		self::assertNull($read->invoke($service, ['items' => 'string']));
 	}
+
+	/**
+	 * A citing table without the `_status` column is read again without the draft condition.
+	 *
+	 * @return void
+	 */
+	public function testATableWithoutStatusIsReadWithoutTheDraftCondition(): void {
+		$this->schemas(labelsProperty: ['type' => 'string', 'referenceSchema' => 'label', 'referenceKey' => 'code', 'onDelete' => 'RESTRICT']);
+		$statement = $this->createMock(IPreparedStatement::class);
+		$params = [];
+		$statement->expects(self::once())->method('execute')->willReturnCallback(
+			function (?array $bound = null) use (&$params) {
+				$params = (array)$bound;
+				return $this->createMock(\OCP\DB\IResult::class);
+			}
+		);
+		$statement->expects(self::once())->method('fetchAll')->willReturn([['_uuid' => 'note-9', '_register' => '7', '_schema' => '2', '_deleted' => null, '_prop' => 'A1']]);
+		$sqls = [];
+		$this->db->method('prepare')->willReturnCallback(
+			function (string $sql) use ($statement, &$sqls) {
+				$sqls[] = $sql;
+				if (str_contains($sql, '_status') === true) {
+					throw new RuntimeException('column _status does not exist');
+				}
+
+				return $statement;
+			}
+		);
+
+		$analysis = $this->service->canDelete($this->label(code: 'A1'));
+
+		self::assertFalse($analysis->deletable);
+		self::assertSame('note-9', $analysis->blockers[0]['objectUuid']);
+		self::assertSame(['A1'], $params);
+		self::assertCount(2, $sqls);
+		self::assertStringNotContainsString('_status', $sqls[1]);
+	}//end testATableWithoutStatusIsReadWithoutTheDraftCondition()
+
+	/**
+	 * Rows without any update stamp have no newest stamp.
+	 *
+	 * @return void
+	 */
+	public function testNoStampsMeansNoNewestStamp(): void {
+		$newest = new \ReflectionMethod(ReferentialIntegrityService::class, 'newestStamp');
+
+		self::assertNull($newest->invoke(null, []));
+		self::assertNull($newest->invoke(null, [['id' => 1, 'updated' => null], ['id' => 2, 'updated' => '']]));
+		self::assertFalse($newest->invoke(null, [['updated' => 'not a date']]));
+		self::assertSame(strtotime('2026-01-02 03:04:05'), $newest->invoke(null, [['updated' => '2026-01-01 00:00:00'], ['updated' => '2026-01-02 03:04:05']]));
+	}//end testNoStampsMeansNoNewestStamp()
+
+	/**
+	 * Schemas that cannot be loaded leave the detail cache empty and read no tables.
+	 *
+	 * @return void
+	 */
+	public function testUnloadableSchemasLeaveTheDetailCacheEmpty(): void {
+		$this->schemaMapper->method('findAll')->willThrowException(new RuntimeException('db down'));
+		$this->db->expects(self::never())->method('prepare');
+		$register = new Register();
+		$register->setId(7);
+		$schema = new Schema();
+		$schema->setId(2);
+
+		$table = $this->service->cascadePropertyTable(['$ref' => 'label'], new \OCA\OpenRegister\Db\RegisterSchema(register: $register, schema: $schema));
+
+		self::assertNull($table);
+		$cache = new \ReflectionProperty(ReferentialIntegrityService::class, 'schemaCache');
+		self::assertSame([], $cache->getValue($this->service));
+	}//end testUnloadableSchemasLeaveTheDetailCacheEmpty()
+
+	/**
+	 * An object without a schema is cited by no relation.
+	 *
+	 * @return void
+	 */
+	public function testAnObjectWithoutSchemaIsCitedByNothing(): void {
+		$this->setProperty(name: 'relationIndex', value: ['' => [['sourceSchemaId' => '2', 'property' => 'labels']]]);
+		$citing = new \ReflectionMethod(ReferentialIntegrityService::class, 'relationsCiting');
+		$object = new ObjectEntity();
+		$object->setUuid('orphan');
+
+		self::assertSame([], $citing->invoke($this->service, $object));
+
+		$object->setSchema('');
+		self::assertCount(1, $citing->invoke($this->service, $object));
+	}//end testAnObjectWithoutSchemaIsCitedByNothing()
 }//end class
