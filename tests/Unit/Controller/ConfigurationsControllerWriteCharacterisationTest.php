@@ -244,6 +244,17 @@ class ConfigurationsControllerWriteCharacterisationTest extends TestCase {
 		$this->assertSame(['error' => 'Failed to update configuration: nope'], $response->getData());
 	}
 
+	public function testDestroyRefusesANonAdmin(): void {
+		$controller = $this->controller(false);
+		$this->mapper->expects($this->never())->method('find');
+		$this->mapper->expects($this->never())->method('delete');
+
+		$response = $controller->destroy(7);
+
+		$this->assertSame(403, $response->getStatus());
+		$this->assertSame(['error' => 'Admin privileges required'], $response->getData());
+	}
+
 	public function testImportRefusesANonAdmin(): void {
 		$controller = $this->controller(false);
 		$this->service->expects($this->never())->method('getUploadedJson');

@@ -64,4 +64,16 @@ class AdoptTransitionEventSlugContractTest extends TestCase {
 
 		(new AdoptTransitionEventSlugContract($config))->run($output);
 	}//end testAChosenValueIsKept()
+
+	/**
+	 * The step is named for the `occ upgrade` output.
+	 *
+	 * @return void
+	 */
+	public function testTheStepIsNamedForTheUpgradeOutput(): void {
+		$this->assertSame(
+			'Record the slug contract of ObjectTransitionedEvent',
+			(new AdoptTransitionEventSlugContract($this->createMock(IAppConfig::class)))->getName()
+		);
+	}//end testTheStepIsNamedForTheUpgradeOutput()
 }//end class
