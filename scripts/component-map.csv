@@ -548,7 +548,7 @@ Controller/Support/ObjectRelationsGraph.php,16,Controller,Service,Service/Contro
 Controller/Support/ObjectRelationsGuards.php,14,Controller,Service,Service/Controller/Support/ObjectRelationsGuards.php,0,,Core
 Controller/Support/ObjectRelationsMappers.php,10,Controller,Service,Service/Controller/Support/ObjectRelationsMappers.php,0,,Core
 Controller/Support/ObjectRequestParams.php,105,Controller,Service,Service/Controller/Support/ObjectRequestParams.php,0,,Core
-Controller/Support/ObjectShareLinkControllerServices.php,16,Controller,Integrations,Integrations/Controller/Support/ObjectShareLinkControllerServices.php,0,,Core
+Controller/Support/ObjectShareLinkControllerServices.php,16,Controller,Integrations,Integrations/Controller/Support/ObjectShareLinkControllerServices.php,0,,Integrations
 Controller/Support/ObjectSharingControllerServices.php,16,Controller,Access,Access/Controller/Support/ObjectSharingControllerServices.php,0,,Core
 Controller/Support/ObjectStore.php,16,Controller,Service,Service/Controller/Support/ObjectStore.php,0,,Core
 Controller/Support/ObjectTransfer.php,16,Controller,Service,Service/Controller/Support/ObjectTransfer.php,0,,Core
@@ -2259,6 +2259,7 @@ Service/Credential/CredentialUpdateRequest.php,67,Service,Integrations,Integrati
 Service/Credential/CredentialUpstreamException.php,6,Service,Integrations,Integrations/Service/Credential/CredentialUpstreamException.php,11,,Integrations
 Service/Credential/DoriathApplicationRegistrar.php,111,Service,Platform,Platform/Service/Credential/DoriathApplicationRegistrar.php,2,,Integrations
 Service/Credential/DoriathCredentialStore.php,156,Service,Integrations,Integrations/Service/Credential/DoriathCredentialStore.php,0,,Integrations
+Service/Credential/GitHubAppInstallationTokens.php,367,Service,Integrations,Integrations/Service/Credential/GitHubAppInstallationTokens.php,0,,Integrations
 Service/Credential/NextcloudVaultCredentialStore.php,47,Service,Integrations,Integrations/Service/Credential/NextcloudVaultCredentialStore.php,0,,Integrations
 Service/Credential/VaultBacklogMigrator.php,110,Service,Integrations,Integrations/Service/Credential/VaultBacklogMigrator.php,0,,Integrations
 Service/Credential/OAuth2AccountIdentity.php,68,Service,Integrations,Integrations/Service/Credential/OAuth2AccountIdentity.php,0,,Integrations
@@ -5629,6 +5630,8 @@ Files/Service/TextExtraction/EntityCategory.php,,Files,,,,,Files
 Service/Merge/RoundTripDates.php,,Service,,,,,Core
 Db/ContentReportCopyHash.php,,Db,,,,,Compliance
 Repair/DescriptorVersion.php,53,Repair,Platform,Platform/Repair/DescriptorVersion.php,0,,Platform
+Service/Federation/PlainQueryMatch.php,,Service,,,,,Integrations
+Controller/Support/RelationsObjectLookup.php,,Controller,,,,,Integrations
 Service/Audit/AuditorGroup.php,,Service,,,,,Compliance
 Controller/Support/AuditorOrAdminGate.php,,Controller,,,,,Compliance
 Event/MdtoInformatieobjectSupplementEvent.php,,Event,,,,,Compliance
@@ -5636,3 +5639,5 @@ Repair/AdoptTransitionEventSlugContract.php,,Repair,,,,,Processes
 Service/Audit/AuditTombstoneLedger.php,,Service,,,,,Compliance
 Service/Audit/AuditTombstoneLedgerInterface.php,,Service,,,,,Compliance
 Repair/AdoptAuditTombstoneLedger.php,,Repair,,,,,Compliance
+Listener/BrokerSessionNonceListener.php,,Listener,,,,,Integrations
+Service/Deferral/DeferredEntryStore.php,,Service,,,,,Core

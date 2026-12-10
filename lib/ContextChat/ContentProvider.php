@@ -36,7 +36,7 @@ use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaCatalogInterface;
 use OCA\OpenRegister\ContextChat\Listener\ContextChatSubmissionListenerInterface;
-use OCA\OpenRegister\Service\DeepLinkResolverInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AppDeepLinksInterface;
 use OCP\ContextChat\IContentProvider;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -101,7 +101,7 @@ class ContentProvider implements IContentProvider, ContentProviderInterface {
 	/**
 	 * Resolve the absolute URL a user would reach this content item at.
 	 *
-	 * Resolves via {@see DeepLinkResolverInterface::resolveUrl()} — the same
+	 * Resolves via {@see AppDeepLinksInterface::resolveUrl()} — the same
 	 * mechanism `ObjectsProvider` already uses for unified-search result
 	 * URLs — and falls back to the `openregister.objects.show` route when no
 	 * app has claimed a deep link for the object's (register, schema) pair.

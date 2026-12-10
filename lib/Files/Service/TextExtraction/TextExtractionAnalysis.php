@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Files\Service\TextExtraction;
 
 use OCA\OpenRegister\Files\Service\RiskLevelService;
-use OCA\OpenRegister\Service\SettingsServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\AppSettingsInterface;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -34,13 +34,13 @@ final class TextExtractionAnalysis {
 	 * Bundle the services.
 	 *
 	 * @param EntityRecognitionHandler $entityHandler    Handler for entity recognition
-	 * @param SettingsServiceInterface $settingsService  Settings service
+	 * @param AppSettingsInterface     $settingsService  Settings service
 	 * @param RiskLevelService         $riskLevelService Risk level computation service
 	 * @param LoggerInterface          $logger           Logger
 	 */
 	public function __construct(
 		public readonly EntityRecognitionHandler $entityHandler,
-		public readonly SettingsServiceInterface $settingsService,
+		public readonly AppSettingsInterface $settingsService,
 		public readonly RiskLevelService $riskLevelService,
 		public readonly LoggerInterface $logger,
 	) {

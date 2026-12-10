@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 use DateTime;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Service\File\FolderManagementHandler;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFolderLookupInterface;
 use OCA\OpenRegister\Service\Rbac\GrantChangeAuditor;
 use OCA\OpenRegister\Service\Rbac\GrantManageGuard;
 use OCA\OpenRegister\Service\Rbac\GrantRequest;
@@ -77,7 +77,7 @@ final class ObjectSharingServiceListAndRevokeTest extends TestCase {
 	 */
 	private const UUID = '710d44a4-0000-4000-8000-000000000009';
 
-	private FolderManagementHandler&MockObject $folders;
+	private ObjectFolderLookupInterface&MockObject $folders;
 
 	private IManager&MockObject $shareManager;
 
@@ -106,7 +106,7 @@ final class ObjectSharingServiceListAndRevokeTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		$this->warnings = [];
-		$this->folders = $this->createMock(FolderManagementHandler::class);
+		$this->folders = $this->createMock(ObjectFolderLookupInterface::class);
 		$this->shareManager = $this->createMock(IManager::class);
 		$this->reader = $this->createMock(ObjectShareReader::class);
 		$this->resolver = $this->createMock(ObjectGrantResolver::class);
