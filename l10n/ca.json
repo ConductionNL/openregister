@@ -3292,7 +3292,19 @@
         "You do not have permission to revert this object": "No teniu permís per revertir aquest objecte",
         "You may not change this object.": "No podeu modificar aquest objecte.",
         "An owner cannot be set through a save. Use the ownership endpoint to hand a record over.": "No es pot assignar un propietari en desar. Feu servir el punt d'accés de propietat per traspassar un registre.",
-        "This credential is still in use. Point these settings at another credential first, or delete with force=true.": "Aquesta credencial encara està en ús. Feu que aquests paràmetres apuntin primer a una altra credencial, o suprimiu-la amb force=true."
+        "This credential is still in use. Point these settings at another credential first, or delete with force=true.": "Aquesta credencial encara està en ús. Feu que aquests paràmetres apuntin primer a una altra credencial, o suprimiu-la amb force=true.",
+        "Only the person who started this draft can change it.": "Només la persona que ha començat aquest esborrany el pot modificar.",
+        "You may not delete this object.": "No podeu suprimir aquest objecte.",
+        "You do not have permission to read this object.": "No teniu permís per llegir aquest objecte.",
+        "You do not have permission to update this object.": "No teniu permís per actualitzar aquest objecte.",
+        "Watching an object requires a signed-in user": "Per seguir un objecte cal haver iniciat la sessió",
+        "Only the owner or an administrator may change who follows this object": "Només el propietari o un administrador pot canviar qui segueix aquest objecte",
+        "A share cannot carry more than you may do with this object": "Una compartició no pot permetre més del que podeu fer amb aquest objecte",
+        "Only the owner or an administrator may change sharing on this object": "Només el propietari o un administrador pot canviar la compartició d'aquest objecte",
+        "Sign in to take ownership of a record": "Inicieu la sessió per esdevenir propietari d'un registre",
+        "Only the owner or an administrator may change who owns this record": "Només el propietari o un administrador pot canviar qui és el propietari d'aquest registre",
+        "Only an administrator may assign a record to somebody else": "Només un administrador pot assignar un registre a una altra persona",
+        "Authentication is required for this object action": "Aquesta acció sobre l'objecte requereix autenticació"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

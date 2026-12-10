@@ -3295,7 +3295,19 @@
         "You do not have permission to revert this object": "Tev nav atļaujas atjaunot šo objektu",
         "You may not change this object.": "Tu nedrīksti mainīt šo objektu.",
         "An owner cannot be set through a save. Use the ownership endpoint to hand a record over.": "Īpašnieku nevar iestatīt saglabāšanas laikā. Lai nodotu ierakstu, izmanto īpašumtiesību galapunktu.",
-        "This credential is still in use. Point these settings at another credential first, or delete with force=true.": "Šie akreditācijas dati joprojām tiek izmantoti. Vispirms novirzi šos iestatījumus uz citiem akreditācijas datiem vai dzēs ar force=true."
+        "This credential is still in use. Point these settings at another credential first, or delete with force=true.": "Šie akreditācijas dati joprojām tiek izmantoti. Vispirms novirzi šos iestatījumus uz citiem akreditācijas datiem vai dzēs ar force=true.",
+        "Only the person who started this draft can change it.": "Šo melnrakstu var mainīt tikai persona, kas to sāka.",
+        "You may not delete this object.": "Tu nedrīksti dzēst šo objektu.",
+        "You do not have permission to read this object.": "Tev nav atļaujas lasīt šo objektu.",
+        "You do not have permission to update this object.": "Tev nav atļaujas atjaunināt šo objektu.",
+        "Watching an object requires a signed-in user": "Lai sekotu objektam, tev jābūt pieslēgušamies",
+        "Only the owner or an administrator may change who follows this object": "Tikai īpašnieks vai administrators drīkst mainīt, kas seko šim objektam",
+        "A share cannot carry more than you may do with this object": "Koplietojums nevar atļaut vairāk, nekā tu drīksti darīt ar šo objektu",
+        "Only the owner or an administrator may change sharing on this object": "Tikai īpašnieks vai administrators drīkst mainīt šī objekta koplietošanu",
+        "Sign in to take ownership of a record": "Pieslēdzies, lai pārņemtu ieraksta īpašumtiesības",
+        "Only the owner or an administrator may change who owns this record": "Tikai īpašnieks vai administrators drīkst mainīt, kam pieder šis ieraksts",
+        "Only an administrator may assign a record to somebody else": "Tikai administrators drīkst piešķirt ierakstu kādam citam",
+        "Authentication is required for this object action": "Šai objekta darbībai nepieciešama autentifikācija"
     },
     "pluralForm": "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n != 0 ? 1 : 2);",
     "plurals": {

@@ -3292,7 +3292,19 @@
         "You do not have permission to revert this object": "Nuk keni leje ta riktheni këtë objekt",
         "You may not change this object.": "Nuk ju lejohet ta ndryshoni këtë objekt.",
         "An owner cannot be set through a save. Use the ownership endpoint to hand a record over.": "Pronari nuk mund të caktohet përmes ruajtjes. Përdorni pikën fundore të pronësisë për të dorëzuar një regjistrim.",
-        "This credential is still in use. Point these settings at another credential first, or delete with force=true.": "Këto kredenciale janë ende në përdorim. Fillimisht drejtojini këto cilësime te kredenciale të tjera, ose fshijini me force=true."
+        "This credential is still in use. Point these settings at another credential first, or delete with force=true.": "Këto kredenciale janë ende në përdorim. Fillimisht drejtojini këto cilësime te kredenciale të tjera, ose fshijini me force=true.",
+        "Only the person who started this draft can change it.": "Vetëm personi që e nisi këtë draft mund ta ndryshojë.",
+        "You may not delete this object.": "Nuk ju lejohet ta fshini këtë objekt.",
+        "You do not have permission to read this object.": "Nuk keni leje ta lexoni këtë objekt.",
+        "You do not have permission to update this object.": "Nuk keni leje ta përditësoni këtë objekt.",
+        "Watching an object requires a signed-in user": "Për të ndjekur një objekt duhet të jeni të identifikuar",
+        "Only the owner or an administrator may change who follows this object": "Vetëm pronari ose një administrator mund të ndryshojë se kush e ndjek këtë objekt",
+        "A share cannot carry more than you may do with this object": "Një ndarje nuk mund të lejojë më shumë sesa mund të bëni ju me këtë objekt",
+        "Only the owner or an administrator may change sharing on this object": "Vetëm pronari ose një administrator mund të ndryshojë ndarjen e këtij objekti",
+        "Sign in to take ownership of a record": "Hyni për të marrë pronësinë e një regjistrimi",
+        "Only the owner or an administrator may change who owns this record": "Vetëm pronari ose një administrator mund të ndryshojë se kujt i përket ky regjistrim",
+        "Only an administrator may assign a record to somebody else": "Vetëm një administrator mund t'ia caktojë një regjistrim dikujt tjetër",
+        "Authentication is required for this object action": "Ky veprim mbi objektin kërkon vërtetim"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

@@ -3298,7 +3298,19 @@
         "You do not have permission to revert this object": "Nimate dovoljenja za povrnitev tega predmeta",
         "You may not change this object.": "Tega predmeta ne smete spreminjati.",
         "An owner cannot be set through a save. Use the ownership endpoint to hand a record over.": "Lastnika ni mogoče nastaviti s shranjevanjem. Za predajo zapisa uporabite končno točko lastništva.",
-        "This credential is still in use. Point these settings at another credential first, or delete with force=true.": "Te poverilnice so še v uporabi. Najprej usmerite te nastavitve na druge poverilnice ali izbrišite s force=true."
+        "This credential is still in use. Point these settings at another credential first, or delete with force=true.": "Te poverilnice so še v uporabi. Najprej usmerite te nastavitve na druge poverilnice ali izbrišite s force=true.",
+        "Only the person who started this draft can change it.": "Ta osnutek lahko spremeni samo oseba, ki ga je začela.",
+        "You may not delete this object.": "Tega predmeta ne smete izbrisati.",
+        "You do not have permission to read this object.": "Nimate dovoljenja za branje tega predmeta.",
+        "You do not have permission to update this object.": "Nimate dovoljenja za posodobitev tega predmeta.",
+        "Watching an object requires a signed-in user": "Za spremljanje predmeta morate biti prijavljeni",
+        "Only the owner or an administrator may change who follows this object": "Samo lastnik ali skrbnik lahko spremeni, kdo spremlja ta predmet",
+        "A share cannot carry more than you may do with this object": "Deljenje ne more dovoliti več, kot smete s tem predmetom početi sami",
+        "Only the owner or an administrator may change sharing on this object": "Samo lastnik ali skrbnik lahko spremeni deljenje tega predmeta",
+        "Sign in to take ownership of a record": "Prijavite se, da prevzamete lastništvo zapisa",
+        "Only the owner or an administrator may change who owns this record": "Samo lastnik ali skrbnik lahko spremeni, kdo je lastnik tega zapisa",
+        "Only an administrator may assign a record to somebody else": "Samo skrbnik lahko dodeli zapis nekomu drugemu",
+        "Authentication is required for this object action": "To dejanje na predmetu zahteva overitev"
     },
     "pluralForm": "nplurals=4; plural=(n%100==1 ? 0 : n%100==2 ? 1 : n%100==3 || n%100==4 ? 2 : 3);",
     "plurals": {
