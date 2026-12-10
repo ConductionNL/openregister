@@ -16,3 +16,4 @@
 - 2026-12-10T10:12:24Z coordinator merged nextcloud-vue#3412 + #3413; chain #3414-#3417 re-merged with development (conflicts: baseline, CnTabsWidget partial), green, MERGE PLEASE re-posted
 - 2026-12-10T10:39:36Z run start (acct5, lease app-widget-kit-4). Chain nc-vue #3414-#3417 open, clean (blocked = waits review). Next: gallery 1.3 rest
 - 2026-12-10T10:55:02Z PR nextcloud-vue#3419 (gallery 1.3 chart, baseline 7, stacked on #3417) MERGE PLEASE queued
+- 2026-12-10T10:56:52Z PR nextcloud-vue#3420 (gallery 4.2: drag/Add at… spec ported from launchpad, task ticked) MERGE PLEASE queued
