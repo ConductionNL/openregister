@@ -74,3 +74,4 @@
 - 2026-12-10T23:28:10Z MERGED dossiq#9451 (own merge, 3a0888b3): simpleCasePage statusRole golden follows #9446 (coalesce to empty). Full vitest now green. [skip ci]
 - 2026-12-10T23:29:29Z MERGED dossiq#9453 (own merge, 082d3b9e, spec): CM-08a amended to board DqCaseParties (handler seat beside the team, changed in place; roles labelled incl. Advisor via #9402; Add party). Closes my carry-over CM-08a. [skip ci]
 - 2026-12-10T23:29:39Z START dq-dashboard-spec-reconcile (cov-unit-7 NOTE 22:38Z point 3) branch app-lane/dossiq-a5/dq-dashboard-spec-reconcile [skip ci]
+- 2026-12-10T23:30:46Z MERGED dossiq#9454 (own merge, 86938a1d, spec): dashboard DASH-004 overdue panel + DASH-006 activity feed marked superseded with where they ship; refresh REQ-DASH-010 renumbered REQ-DASH-032 (id clash). Left: DASH-008/009/011-015 need live checks. Lease RELEASED. [skip ci]
