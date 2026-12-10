@@ -20,7 +20,10 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
+use Doctrine\DBAL\Platforms\MySQL80Platform;
 use OCA\OpenRegister\Db\MagicMapper\ConditionGroup;
+use OCA\OpenRegister\Db\MagicMapper\ConditionLeaf;
+use OCA\OpenRegister\Db\MagicMapper\ObjectFilterRun;
 use OCA\OpenRegister\Db\MagicMapper\ConditionSqlRun;
 use OCA\OpenRegister\Db\MagicMapper\LifecycleColumns;
 use OCA\OpenRegister\Db\MagicMapper\DraftListRequest;
@@ -42,6 +45,8 @@ use OCA\OpenRegister\Kernel\Contracts\PropertySearchProfileInterface;
 use OCA\OpenRegister\Service\DateTimeNormalizer;
 use OCA\OpenRegister\Service\Object\SchemaTypeConverter;
 use OCA\OpenRegister\Service\Query\RelatedRowQueryApplier;
+use OCP\DB\QueryBuilder\ICompositeExpression;
+use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -52,6 +57,9 @@ use ReflectionMethod;
 /**
  * @covers \OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler
  * @uses   \OCA\OpenRegister\Db\MagicMapper\ConditionGroup
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\ConditionLeaf
+ * @uses   \OCA\OpenRegister\Support\NullFilter
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\ObjectFilterRun
  * @uses   \OCA\OpenRegister\Db\MagicMapper\ConditionSqlRun
  * @uses   \OCA\OpenRegister\Db\MagicMapper\DraftListRequest
  * @uses   \OCA\OpenRegister\Db\MagicMapper\LifecycleColumns
@@ -60,6 +68,8 @@ use ReflectionMethod;
  * @uses   \OCA\OpenRegister\Db\MagicMapper\NestedPathFilter
  * @uses   \OCA\OpenRegister\Db\MagicMapper\NestedPathTarget
  * @uses   \OCA\OpenRegister\Db\MagicMapper\QuotedSqlColumn
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\RelationFieldMatch
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\RegistryLens
  * @uses   \OCA\OpenRegister\Db\MagicMapper\SearchFolding
  * @uses   \OCA\OpenRegister\Db\MagicMapper\SearchLeaf
  * @uses   \OCA\OpenRegister\Db\MagicMapper\SearchLeafRun
@@ -84,8 +94,10 @@ final class MagicSearchHandlerBranchTailsTest extends TestCase {
 	protected function setUp(): void {
 		$logger            = $this->createMock(LoggerInterface::class);
 		$this->relatedRows = $this->createMock(RelatedRowQueryApplier::class);
+		$db                = $this->createMock(IDBConnection::class);
+		$db->method('getDatabasePlatform')->willReturn($this->createMock(MySQL80Platform::class));
 		$this->handler     = new MagicSearchHandler(
-			db: $this->createMock(IDBConnection::class),
+			db: $db,
 			logger: $logger,
 			rbacHandler: $this->createMock(MagicRbacHandler::class),
 			organizationHandler: $this->createMock(MagicOrganizationHandler::class),
@@ -244,6 +256,140 @@ final class MagicSearchHandlerBranchTailsTest extends TestCase {
 
 		$this->assertSame(['1=0'], $this->call('nestedPathConditionsSql', $this->conditionRun(), ['root' => 'address', 'path' => [], 'value' => 'x']));
 	}//end testANestedFilterWhosePathHasNoExpressionMatchesNothing()
+
+	public function testALeafOnAnUndeclaredPropertyMatchesNothing(): void {
+		$fields = $this->objectFilterRun(qb: $this->createMock(IQueryBuilder::class));
+
+		$this->assertSame('1 = 0', $this->call('conditionLeafExpression', $fields, new ConditionLeaf(field: 'nope', operator: 'eq', value: 'x', path: '_where.0')));
+	}//end testALeafOnAnUndeclaredPropertyMatchesNothing()
+
+	public function testALeafOnAReadableNestedPathComparesItsText(): void {
+		$this->relatedRows->method('mayReadProperty')->willReturn(true);
+		$qb = $this->createMock(IQueryBuilder::class);
+		$qb->method('createNamedParameter')->willReturn(':city');
+
+		$condition = $this->call('conditionLeafExpression', $this->objectFilterRun(qb: $qb), new ConditionLeaf(field: 'address.city', operator: 'eq', value: 'Utrecht', path: '_where.0'));
+
+		$this->assertSame("(t.address #>> '{city}') = :city", (string)$condition);
+	}//end testALeafOnAReadableNestedPathComparesItsText()
+
+	public function testALeafWithSeveralConditionsAndsThem(): void {
+		$this->relatedRows->method('mayReadProperty')->willReturn(true);
+		$composite = $this->createMock(ICompositeExpression::class);
+		$expr      = $this->createMock(IExpressionBuilder::class);
+		$expr->expects($this->once())->method('andX')
+			->with("(t.address #>> '{city}') >= :v", "(t.address #>> '{city}') <= :v")
+			->willReturn($composite);
+		$qb = $this->createMock(IQueryBuilder::class);
+		$qb->method('expr')->willReturn($expr);
+		$qb->method('createNamedParameter')->willReturn(':v');
+
+		$condition = $this->call('conditionLeafExpression', $this->objectFilterRun(qb: $qb), new ConditionLeaf(field: 'address.city', operator: 'eq', value: ['gte' => 'a', 'lte' => 'm'], path: '_where.0'));
+
+		$this->assertSame($composite, $condition);
+	}//end testALeafWithSeveralConditionsAndsThem()
+
+	public function testALeafThatAddsNoConditionAlwaysHolds(): void {
+		$this->relatedRows->method('mayReadProperty')->willReturn(true);
+		$qb = $this->createMock(IQueryBuilder::class);
+
+		$condition = $this->call('conditionLeafExpression', $this->objectFilterRun(qb: $qb), new ConditionLeaf(field: 'address.city', operator: 'gte', value: null, path: '_where.0'));
+
+		$this->assertSame('1 = 1', $condition);
+	}//end testALeafThatAddsNoConditionAlwaysHolds()
+
+	public function testContentFiltersApplyTheMetadataBagAndTheIds(): void {
+		[$qb, $where] = $this->capturingQueryBuilder();
+
+		$this->call('applyContentFilters', new TableFilterRun(qb: $qb, query: ['@self' => ['owner' => 'alice'], '_ids' => ['a', 'b']], table: new MagicReadTable(schema: $this->schema())));
+
+		$this->assertContains('eq(t._owner,alice)', $where);
+		$this->assertContains('or[in(t._uuid,a|b),in(t._slug,a|b)]', $where);
+	}//end testContentFiltersApplyTheMetadataBagAndTheIds()
+
+	public function testARelationFieldFilterMatchesItsValueUnderTheField(): void {
+		[$qb, $where] = $this->capturingQueryBuilder();
+
+		$this->call('applyLensAndSearchFilters', new TableFilterRun(qb: $qb, query: ['_relations.owner' => 'u-1'], table: new MagicReadTable(schema: $this->schema())));
+
+		$this->assertCount(1, $where);
+		$this->assertStringContainsString('u-1', $where[0]);
+		$this->assertStringContainsString('owner', $where[0]);
+	}//end testARelationFieldFilterMatchesItsValueUnderTheField()
+
+	/**
+	 * A query builder whose predicates render as text, with the WHERE fragments it was given.
+	 *
+	 * @return array{0: IQueryBuilder, 1: \ArrayObject<int, string>}
+	 */
+	private function capturingQueryBuilder(): array {
+		$where = new \ArrayObject();
+		$expr  = $this->createMock(IExpressionBuilder::class);
+		foreach (['eq', 'neq', 'lt', 'lte', 'gt', 'gte', 'in', 'notIn', 'like', 'iLike'] as $operator) {
+			$expr->method($operator)->willReturnCallback(
+				static function (mixed $column, mixed $value) use ($operator): string {
+					if (is_array($value) === true) {
+						$value = implode('|', $value);
+					}
+
+					return "{$operator}({$column},{$value})";
+				}
+			);
+		}
+
+		$expr->method('orX')->willReturnCallback(static fn (): ICompositeExpression => new class implements ICompositeExpression {
+			private array $parts = [];
+
+			public function addMultiple(array $parts = []): ICompositeExpression {
+				foreach ($parts as $part) {
+					$this->add($part);
+				}
+
+				return $this;
+			}//end addMultiple()
+
+			public function add($part): ICompositeExpression {
+				$this->parts[] = (string)$part;
+				return $this;
+			}//end add()
+
+			public function count(): int {
+				return count($this->parts);
+			}//end count()
+
+			public function getType(): string {
+				return 'OR';
+			}//end getType()
+
+			public function __toString(): string {
+				return 'or[' . implode(',', $this->parts) . ']';
+			}//end __toString()
+		});
+
+		$qb = $this->createMock(IQueryBuilder::class);
+		$qb->method('expr')->willReturn($expr);
+		$qb->method('createNamedParameter')->willReturnCallback(static fn ($value) => $value);
+		$qb->method('createFunction')->willReturnCallback(static fn ($sql) => $sql);
+		$qb->method('andWhere')->willReturnCallback(static function (...$predicates) use ($qb, $where) {
+			foreach ($predicates as $predicate) {
+				$where[] = (string)$predicate;
+			}
+
+			return $qb;
+		});
+
+		return [$qb, $where];
+	}//end capturingQueryBuilder()
+
+	private function objectFilterRun(IQueryBuilder $qb): ObjectFilterRun {
+		$properties = ['address' => ['type' => 'object']];
+
+		return new ObjectFilterRun(
+			table: new TableFilterRun(qb: $qb, query: [], table: new MagicReadTable(schema: $this->schema($properties))),
+			properties: $properties,
+			isPostgres: true
+		);
+	}//end objectFilterRun()
 
 	private function conditionRun(): ConditionSqlRun {
 		return new ConditionSqlRun(
