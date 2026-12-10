@@ -4970,6 +4970,7 @@ OC.L10N.register(
     "Transform \"{type}\" (kept as stored)" : "Трансформација \"{type}\" (задржана како што е зачувана)",
     "Transform for row {number}" : "Трансформација за редот {number}",
     "Transform of row {number}:" : "Трансформација на редот {number}:",
+    "Translatable" : "Преводливо",
     "Translate" : "Преведи",
     "Translate record fields with the provider Nextcloud's Task Processing offers. Nothing is sent until you choose it and confirm." : "Преведувајте ги полињата на записите со давателот што го нуди Task Processing на Nextcloud. Ништо не се испраќа додека не го изберете и не потврдите.",
     "Translation" : "Превод",
