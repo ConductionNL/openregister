@@ -28,13 +28,15 @@ namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 
 use DateTime;
 use OCA\OpenRegister\Db\Flow;
+use OCA\OpenRegister\Db\FlowMapperInterface;
 use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Db\FlowRunMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Processes\FlowRunSeedInterface;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetFlowRuns;
+use OCA\OpenRegister\Service\Flow\FlowRunSeeds;
 use OCP\AppFramework\Db\Entity;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
-use OCA\OpenRegister\Service\ExampleSet\ExampleSetRunSlot;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetRunsWrite;
 
 /**
@@ -60,11 +62,19 @@ class ExampleSetFlowRunsGoldenTest extends TestCase {
 	private array $updated = [];
 
 	/**
-	 * How often the container handed out the mapper.
+	 * How often a run was read (the fixture's `gets`: before the run seed port, how often the container handed out
+	 * the mapper, once per read).
 	 *
 	 * @var int
 	 */
 	private int $gets = 0;
+
+	/**
+	 * The stored flows the run seed port finds by uuid.
+	 *
+	 * @var array<string, Flow>
+	 */
+	private array $flows = [];
 
 	public function testFlowRunsMatchGolden(): void {
 		$actual = [
@@ -88,6 +98,17 @@ class ExampleSetFlowRunsGoldenTest extends TestCase {
 	}
 
 	private function runs(): ExampleSetFlowRuns {
+		$seeds     = $this->seeds();
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->with(FlowRunSeedInterface::class)->willReturn($seeds);
+
+		return new ExampleSetFlowRuns(container: $container);
+	}
+
+	/**
+	 * The Processes run seeds over a recording run mapper and the test's flows.
+	 */
+	private function seeds(): FlowRunSeeds {
 		$mapper = $this->createMock(FlowRunMapperInterface::class);
 		$mapper->method('insert')->willReturnCallback(function (Entity $entity): Entity {
 			assert($entity instanceof FlowRun);
@@ -100,6 +121,7 @@ class ExampleSetFlowRunsGoldenTest extends TestCase {
 			return $entity;
 		});
 		$mapper->method('findByUuid')->willReturnCallback(function (string $uuid): FlowRun {
+			$this->gets++;
 			$run = new FlowRun();
 			$run->setUuid($uuid);
 			$run->setUpdated(new DateTime('2020-01-01T00:00:00Z'));
@@ -111,13 +133,27 @@ class ExampleSetFlowRunsGoldenTest extends TestCase {
 			$run->setContext($context);
 			return $run;
 		});
-		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->willReturnCallback(function () use ($mapper): FlowRunMapperInterface {
-			$this->gets++;
-			return $mapper;
-		});
+		$flows = $this->createMock(FlowMapperInterface::class);
+		$flows->method('findByUuid')->willReturnCallback(fn (string $uuid): Flow => $this->flows[$uuid]);
 
-		return new ExampleSetFlowRuns(container: $container);
+		return new FlowRunSeeds(runs: $mapper, flows: $flows);
+	}
+
+	/**
+	 * The outcome with every run uuid the port minted renamed `uuid-<n>` in the order the runs were stored, as the
+	 * uuid source of the write minted them before.
+	 *
+	 * @param array<string, mixed> $outcome The entry and the inserted runs.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function numbered(array $outcome): array {
+		$names = [];
+		foreach ($this->inserted as $n => $run) {
+			$names[(string) $run->getUuid()] = 'uuid-'.($n + 1);
+		}
+
+		return json_decode(strtr((string) json_encode($outcome), $names), true);
 	}
 
 	/**
@@ -226,6 +262,7 @@ class ExampleSetFlowRunsGoldenTest extends TestCase {
 		$flow->setOrganisation('org-1');
 		$bare = new Flow();
 		$bare->setUuid('bare');
+		$this->flows = ['flow-uuid' => $flow, 'bare' => $bare];
 		$runs = [
 			['key' => 'done', 'status' => 'completed', 'subject' => 's1', 'subjectRegister' => 'r', 'subjectSchema' => 'sc', 'trigger' => 'manual',
 				'triggeredBy' => 'admin', 'error' => null, 'created' => '2024-01-01T10:00:00+02:00', 'updated' => '2024-01-01T11:00:00Z'],
@@ -239,12 +276,9 @@ class ExampleSetFlowRunsGoldenTest extends TestCase {
 			'none' => [$flow, 1, []],
 		];
 		foreach ($cases as $name => $case) {
-			$count          = 0;
 			$this->inserted = [];
-			$entry          = $this->runs()->write(write: new ExampleSetRunsWrite(flow: $case[0], version: $case[1], runs: $case[2], newUuid: function () use (&$count): string {
-				return 'uuid-'.++$count;
-			}));
-			$outcomes[$name] = ['entry' => $entry, 'inserted' => array_map(static fn (FlowRun $run): array => $run->jsonSerialize(), $this->inserted)];
+			$entry          = $this->runs()->write(write: new ExampleSetRunsWrite(flowUuid: (string) $case[0]->getUuid(), version: $case[1], runs: $case[2]));
+			$outcomes[$name] = $this->numbered(outcome: ['entry' => $entry, 'inserted' => array_map(static fn (FlowRun $run): array => $run->jsonSerialize(), $this->inserted)]);
 		}
 
 		return $outcomes;
@@ -259,7 +293,8 @@ class ExampleSetFlowRunsGoldenTest extends TestCase {
 		foreach ($cases as $name => $case) {
 			$this->updated = [];
 			$this->gets    = 0;
-			$this->runs()->fill(slot: new ExampleSetRunSlot(runUuid: $case[0], nodeId: $case[1], taskUuid: $case[2]));
+			// The slot fill moved into the Processes run seeds (TaskSeedInterface::seed holds the task in its run).
+			$this->seeds()->holdTask(slot: ['run' => $case[0], 'node' => $case[1], 'task' => $case[2]]);
 			$outcomes[$name] = ['gets' => $this->gets, 'updated' => array_map(fn (FlowRun $run): array => $this->filled(run: $run), $this->updated)];
 		}
 

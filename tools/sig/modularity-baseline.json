@@ -721,6 +721,7 @@
   "lib/Kernel/Contracts/PrivateViewCreatorInterface.php",
   "lib/Kernel/Contracts/Processes/CasePlanSeedInterface.php",
   "lib/Kernel/Contracts/Processes/DeclaredStateWritesInterface.php",
+  "lib/Kernel/Contracts/Processes/FlowRunSeedInterface.php",
   "lib/Kernel/Contracts/Processes/ObjectWriteCacheFollowerInterface.php",
   "lib/Kernel/Contracts/Processes/ObjectWritePushInterface.php",
   "lib/Kernel/Contracts/Processes/PartyLinkSeedInterface.php",
@@ -1118,9 +1119,7 @@
   "lib/Service/Flow/FlowCaller.php",
   "lib/Service/Flow/FlowNodeRightsGuardInterface.php",
   "lib/Service/Flow/FlowRegistrar.php",
-  "lib/Service/Flow/FlowResumeState.php",
   "lib/Service/Flow/FlowService.php",
-  "lib/Service/Flow/FlowTaskBridge.php",
   "lib/Service/Flow/FlowVersionService.php",
   "lib/Service/Flow/Principal/PrincipalKindsInterface.php",
   "lib/Service/FlowLinkPlatform.php",
@@ -1404,7 +1403,7 @@
   "Kernel": 10757,
   "Notifications": 1375,
   "Platform": 0,
-  "Processes": 4257,
+  "Processes": 3976,
   "Search": 1401
  },
  "kernel_files": [
@@ -1995,6 +1994,6 @@
   "lib/Support/UnknownFilterKeys.php"
  ],
  "kernel_loc": 12617,
- "total_loc": 550113,
+ "total_loc": 550040,
  "violation_degree": 0.0082
 }

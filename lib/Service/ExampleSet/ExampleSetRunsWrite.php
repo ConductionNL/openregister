@@ -22,11 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\ExampleSet;
 
-use Closure;
-use OCA\OpenRegister\Db\Flow;
-
 /**
- * One flow's runs to write: the stored flow, its version, the declared runs and where their uuids come from.
+ * One flow's runs to write: the stored flow's uuid, its version and the declared runs.
  *
  * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-flow-may-carry-finished-runs
  */
@@ -34,16 +31,14 @@ final class ExampleSetRunsWrite {
 	/**
 	 * Constructor.
 	 *
-	 * @param Flow $flow The stored flow the runs belong to.
-	 * @param int|null $version The flow version the runs ran, if any.
-	 * @param array<int, array<string, mixed>> $runs The declared runs.
-	 * @param Closure $newUuid Mints a uuid for each run: fn (): string.
+	 * @param string                           $flowUuid The uuid of the stored flow the runs belong to.
+	 * @param int|null                         $version  The flow version the runs ran, if any.
+	 * @param array<int, array<string, mixed>> $runs     The declared runs.
 	 */
 	public function __construct(
-		public readonly Flow $flow,
+		public readonly string $flowUuid,
 		public readonly ?int $version,
 		public readonly array $runs,
-		public readonly Closure $newUuid,
 	) {
 	}//end __construct()
 }//end class
