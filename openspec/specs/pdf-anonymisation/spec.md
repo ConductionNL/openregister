@@ -19,6 +19,7 @@ The dispatch in `anonymizeDocument` MUST route inputs with `application/pdf` MIM
 - **WHEN** `DocumentProcessingHandler::anonymizeDocument` is invoked
 - **THEN** the output is a valid PDF (passes `pdfinfo` / opens in a standard reader without errors)
 - **AND** the output's text layer no longer contains any of the entity values from the substitution map (validated via re-extraction — see the validation-gate Requirement)
+- @e2e exclude {no screen: the outcome is a property of the anonymised PDF file and its bytes, which no OpenRegister page drives or shows (no src/ component calls the anonymise endpoint); asserted by DocumentProcessingHandlerPdfTest::testPdfIsAnonymisedAndMetadataSanitised and PdfTextReplacerTest::testReplaceInPdfHappyPath}
 
 #### Scenario: Pre-change PDF behaviour (str_ireplace corruption) is eliminated
 
@@ -26,6 +27,7 @@ The dispatch in `anonymizeDocument` MUST route inputs with `application/pdf` MIM
 - **WHEN** the same input is processed on the post-change code path
 - **THEN** the output is a valid, openable PDF
 - **AND** the substitution map's entries are absent from the output text layer
+- @e2e exclude {no screen: the outcome is which internal replacement route a PDF takes and the validity of the bytes it writes, which no page shows; asserted by DocumentProcessingHandlerReplaceDocumentTest::testWordAndPdfNeverTakeTheTextRoute and DocumentProcessingHandlerPdfTest::testPdfIsAnonymisedAndMetadataSanitised}
 
 ### Requirement: Image-only PDFs MUST defer to the `ocr-document-scanning` capability
 
@@ -37,6 +39,7 @@ Before invoking the byte-replace pipeline, the implementation MUST probe the inp
 - **WHEN** `anonymizeDocument` dispatches the PDF branch
 - **THEN** the implementation defers to `ocr-document-scanning` and does not attempt byte-replace
 - **AND** the response surface to the caller is the OCR capability's response (not a pdf-anonymisation success or failure)
+- @e2e exclude {no screen: the deferral is an exception reason passed back to the API caller, and no OpenRegister page calls the anonymise endpoint; asserted by DocumentProcessingHandlerPdfTest::testBlankTextLayerDefersToOcr and FileTextControllerTest::testAPdfAnonymisationReasonDecidesTheStatus}
 
 ### Requirement: The output MUST NOT contain any original entity text in any PDF layer
 
@@ -57,6 +60,7 @@ Visual-overlay-only approaches (paint a black rectangle over the text) are expli
 - **WHEN** `anonymizeDocument` completes successfully
 - **THEN** re-extracting the output PDF via `smalot/pdfparser` returns text that contains NONE of the three variants
 - **AND** the extracted text DOES contain `[PERSON: 1]`
+- @e2e exclude {no screen: the outcome is the text layer re-extracted from the produced PDF, which no page shows; asserted by PdfTextReplacerTest::testReplaceInPdfHappyPath and PdfTextReplacerTest::testReplaceInTesseractOcrTextLayer}
 
 ### Requirement: Replacement output MUST use identifiable placeholders, not pure redaction
 
@@ -70,6 +74,7 @@ Both `<TYPE>` and `<id>` are whatever the upstream substitution map carries for 
 - **WHEN** `anonymizeDocument` replaces this entity in a PDF
 - **THEN** every replacement instance in the output text reads `[PERSON: 1]` (case-sensitive, with a space after the colon)
 - **AND** the replacer MUST emit exactly the id from the map — it MUST NOT substitute the global entity id
+- @e2e exclude {no screen: the outcome is the placeholder text written into the produced PDF, which no page shows; asserted by PdfTextReplacerTest::testReplaceInPdfHappyPath and DocumentProcessingHandlerPdfTest::testPdfIsAnonymisedAndMetadataSanitised}
 
 #### Scenario: Variants of one entity share one placeholder
 
@@ -77,6 +82,7 @@ Both `<TYPE>` and `<id>` are whatever the upstream substitution map carries for 
 - **WHEN** `anonymizeDocument` replaces these in a PDF containing all three
 - **THEN** every replacement (regardless of which variant matched) reads `[PERSON: 1]`
 - **AND** adjacent identical placeholders separated only by whitespace / dashes / underscores ARE collapsed to a single placeholder
+- @e2e exclude {no screen: the outcome is the numbering of the substitution map and the placeholder text inside the produced PDF, which no page shows; asserted by PlaceholderIdTranslatorTest::testTranslationKeyedOnEntityIdVariantsShareNumber and PdfTextReplacerTest::testCollapseAdjacentDuplicatesHandlesVariedSeparators}
 
 ### Requirement: Replacement injection MUST preserve original layout
 
@@ -117,6 +123,7 @@ The implementation MUST decode content streams encoded with any of `/FlateDecode
 - **WHEN** `anonymizeDocument` is invoked
 - **THEN** `PdfAnonymisationException` is raised with `reason: 'encrypted_pdf'`
 - **AND** the controller MUST surface a structured 422 with `{"error": "pdf_anonymisation_failed", "reason": "encrypted_pdf"}`
+- @e2e exclude {no screen: the refusal is an exception reason and a 422 API answer, and no OpenRegister page calls the anonymise endpoint; asserted by DocumentProcessingHandlerPdfTest::testEncryptedTrailerIsRejected and FileTextControllerTest::testAPdfAnonymisationReasonDecidesTheStatus}
 
 ### Requirement: Font encoding resolution MUST cover WinAnsi / MacRoman / Standard / Differences / Identity-H/V (with ToUnicode CMap)
 
@@ -131,6 +138,7 @@ For each font referenced in any page's `/Resources → /Font`, the implementatio
 - **GIVEN** an input PDF where `"Jan Jansen"` is in a font using `WinAnsiEncoding`
 - **WHEN** the substitution-map encoding resolver runs
 - **THEN** the per-font byte sequence for `"Jan Jansen"` is `0x4A 0x61 0x6E 0x20 0x4A 0x61 0x6E 0x73 0x65 0x6E` (literal ASCII)
+- @e2e exclude {no screen: the outcome is how the replacer matches bytes in a WinAnsi font inside the PDF content stream, which no page shows; asserted by DocumentProcessingHandlerPdfTest::testPdfIsAnonymisedAndMetadataSanitised and PdfTextReplacerTest::testReplaceInWordStyleFixture}
 
 #### Scenario: Identity-H composite font is decoded via ToUnicode
 
@@ -138,6 +146,7 @@ For each font referenced in any page's `/Resources → /Font`, the implementatio
 - **WHEN** the resolver builds the reverse table
 - **THEN** each Unicode character maps to its 2-byte glyph ID per the CMap's `beginbfchar` / `beginbfrange` entries
 - **AND** the substitution map's per-font byte sequence concatenates the 2-byte IDs in order
+- @e2e exclude {no screen: the outcome is how the replacer maps text to glyph IDs of an Identity-H font inside the PDF, which no page shows; asserted by PdfTextReplacerTest::testReplaceInTesseractOcrTextLayer}
 
 ### Requirement: Per-character TJ kerning arrays MUST be flattened before matching
 
@@ -185,6 +194,7 @@ The validation pass remains the key safety surface — it catches every silent-f
 - **AND** the residual needle is returned to the caller (no exception)
 - **AND** the controller surface is HTTP 200 with `success: true`, `complete: false`, and the residual list
 - **AND** the log line is PII-free (count + counters only)
+- @e2e exclude {no screen: the residual list is returned in the anonymise API answer and the log, and no OpenRegister page calls the anonymise endpoint; asserted by DocumentProcessingHandlerPdfTest::testStrictRunWithResidualStillWrites and FileTextControllerAnonymizeEdgesTest::testResidualEntitiesMakeTheAnswerIncomplete and PdfTextReplacerTest::testValidateOutputLogsWarningOnResidualWithoutThrowing}
 
 #### Scenario: Validation passes when the output is clean
 
@@ -192,6 +202,7 @@ The validation pass remains the key safety surface — it catches every silent-f
 - **WHEN** the validation pass runs
 - **THEN** the output is returned as the anonymisation result with `complete: true` and an empty residual list
 - **AND** a sanitisation report is persisted (counter of bytes replaced, fonts touched, filters decoded)
+- @e2e exclude {no screen: the outcome is the residual list the validation pass returns for the produced PDF, which no page shows; asserted by PdfTextReplacerTest::testValidateOutputPassesWhenClean and PdfTextReplacerValidateGoldenTest::testCleanOutputLogsNothing}
 
 #### Scenario: A strict run refuses an output that cannot be re-read
 
@@ -201,6 +212,7 @@ The validation pass remains the key safety surface — it catches every silent-f
 - **AND** no output file is written and an existing `_anonymized` output is left alone
 - **AND** the refusal and the log line carry counts and structural counters only, never document text
 - **AND** a lenient run (ad-hoc replace) still returns the unchecked output with a PII-free warning
+- @e2e exclude {no screen: the refusal is an exception reason and a log line inside the service, which no page shows; asserted by PdfTextReplacerTest::testValidateOutputRefusesUnreadableOutputWhenStrict and PdfTextReplacerTest::testValidateOutputSkipsUnreadableOutputWhenLenient}
 
 ### Requirement: NO new HTTP endpoints
 
@@ -224,12 +236,14 @@ The dispatch in `anonymizeDocument` for DOCX, ODT, and plain-text inputs MUST be
 - **WHEN** the same DOCX file is processed on the post-change code path with identical inputs
 - **THEN** the output is byte-identical (or at minimum, semantically identical — same replacements at same positions, same audit-trail entries)
 - **AND** no DOCX-branch code paths in `DocumentProcessingHandler` are modified by this change
+- @e2e exclude {no screen: the outcome is the content of the produced DOCX package, which no page shows; asserted by DocumentProcessingHandlerDocxTest::testReplacesInEveryTextPart and DocumentProcessingHandlerDocxTest::testUntouchedPartsAreByteIdentical}
 
 #### Scenario: ODT anonymisation is unaffected
 
 - **GIVEN** an ODT file processed via `anonymizeDocument` on the pre-change code path
 - **WHEN** the same ODT is processed on the post-change code path
 - **THEN** the output is semantically identical to the pre-change output
+- @e2e exclude {no screen: the outcome is the content of the produced ODT package, which no page shows; asserted by DocumentProcessingHandlerOfficeContainerTest::testTheOdtContainersTextPartsGetTheSameReplacementsAsTheText}
 
 ### Requirement: Composer dependency on `ConductionNL/sapp` MUST be explicit and tracked
 
