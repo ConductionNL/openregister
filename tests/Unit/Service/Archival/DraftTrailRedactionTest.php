@@ -20,7 +20,7 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Tests\Unit\Service\Object;
+namespace OCA\OpenRegister\Tests\Unit\Service\Archival;
 
 use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\AuditTrail\AuditDiffStoreInterface;
@@ -28,8 +28,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Archival\AuditDiffRedactionTarget;
 use OCA\OpenRegister\Service\Archival\AuditTrailAnonymisationTarget;
 use OCA\OpenRegister\Service\Audit\AuditResealInterface;
-use OCA\OpenRegister\Service\Object\DraftRemovalRecord;
-use OCA\OpenRegister\Service\Object\DraftTrailRedaction;
+use OCA\OpenRegister\Service\Archival\DraftTrailRedaction;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
@@ -39,8 +38,7 @@ use RuntimeException;
 /**
  * Tests for DraftTrailRedaction.
  *
- * @covers \OCA\OpenRegister\Service\Object\DraftTrailRedaction
- * @covers \OCA\OpenRegister\Service\Object\DraftRemovalRecord::actingJob
+ * @covers \OCA\OpenRegister\Service\Archival\DraftTrailRedaction
  */
 class DraftTrailRedactionTest extends TestCase {
 
@@ -139,10 +137,9 @@ class DraftTrailRedactionTest extends TestCase {
 			return $entry;
 		});
 
-		DraftRemovalRecord::asJob('draft-expiry', fn () => (new DraftTrailRedaction($store, $this->chain(resealFrom: 3), $this->createMock(LoggerInterface::class)))->redact(draft: $this->draft()));
+		(new DraftTrailRedaction($store, $this->chain(resealFrom: 3), $this->createMock(LoggerInterface::class)))->redact(draft: $this->draft(), job: 'draft-expiry');
 
-		$this->assertSame(DraftRemovalRecord::JOB_ACTOR_PREFIX . 'draft-expiry', $act->getUser());
-		$this->assertNull(DraftRemovalRecord::actingJob());
+		$this->assertSame('job:draft-expiry', $act->getUser());
 	}//end testARemovingJobIsNamed()
 
 	/**
