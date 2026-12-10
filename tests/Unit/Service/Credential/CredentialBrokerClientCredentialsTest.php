@@ -59,6 +59,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Credential\CredentialSources
  * @uses \OCA\OpenRegister\Service\Credential\InjectableSecretRequest
  * @uses \OCA\OpenRegister\Service\Credential\OutsideCustody
+ * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
  */
 class CredentialBrokerClientCredentialsTest extends TestCase {
 	/** @var array<int, array{method: string, url: string, options: array<string, mixed>}> Every proxied call. */

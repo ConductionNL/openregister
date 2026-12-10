@@ -46,6 +46,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Formats\UuidFormat
  * @uses \OCA\OpenRegister\Service\Rbac\ShareGrantAttributes
  * @uses \OCA\OpenRegister\Service\Rbac\StoredFolderShares
+ * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
  */
 class RemoteGrantObjectReaderTest extends TestCase {
 

@@ -55,6 +55,19 @@ use Psr\Log\NullLogger;
 final class RetentionEvaluator implements RetentionEvaluatorInterface {
 
 	/**
+	 * Where a retention term starts counting (`retention.countFrom`, #3552 item 3).
+	 *
+	 * `created` counts from the row's creation moment (the default, as before).
+	 * The period ends count from the first moment after the period the row was
+	 * created in: a Dutch selectielijst term runs from 1 January following the
+	 * year of afhandeling, which `yearEnd` expresses.
+	 *
+	 * @var list<string>
+	 */
+	public const COUNT_FROM = ['created', 'monthEnd', 'quarterEnd', 'yearEnd'];
+
+
+	/**
 	 * Condition DSL evaluator used to match rules against a row.
 	 *
 	 * @var RetentionConditionEvaluator
@@ -134,7 +147,8 @@ final class RetentionEvaluator implements RetentionEvaluatorInterface {
 			$effectiveDur = $matched['retention'];
 		}
 
-		$expiresAt = $this->addDuration(createdAt: $createdAt, duration: $effectiveDur)->format(DateTimeInterface::ATOM);
+		$start     = $this->countStart(from: $createdAt, countFrom: ($retention['countFrom'] ?? 'created'));
+		$expiresAt = $this->addDuration(createdAt: $start, duration: $effectiveDur)->format(DateTimeInterface::ATOM);
 		if (array_key_exists('dateProperty', $retention) === true) {
 			$expiresAt = $this->declaredExpiry(property: $retention['dateProperty'], row: $row);
 		}
@@ -425,6 +439,29 @@ final class RetentionEvaluator implements RetentionEvaluatorInterface {
 			return null;
 		}
 	}//end declaredExpiry()
+
+	/**
+	 * The moment a term starts counting: the row's creation, or the first moment after its month, quarter or year.
+	 *
+	 * @param DateTimeInterface $from      The row's creation moment.
+	 * @param mixed             $countFrom One of {@see self::COUNT_FROM}; anything else counts from creation.
+	 *
+	 * @return DateTimeInterface
+	 *
+	 * @spec openspec/specs/archival-annotation-vocabulary/spec.md#requirement-a-retention-term-can-count-from-the-end-of-a-period-req-arc-cf-001
+	 */
+	private function countStart(DateTimeInterface $from, mixed $countFrom): DateTimeInterface {
+		$at    = DateTimeImmutable::createFromInterface($from);
+		$year  = (int)$at->format('Y');
+		$month = (int)$at->format('n');
+
+		return match ($countFrom) {
+			'yearEnd' => $at->setDate($year + 1, 1, 1)->setTime(0, 0),
+			'quarterEnd' => $at->setDate($year, (intdiv($month - 1, 3) + 1) * 3 + 1, 1)->setTime(0, 0),
+			'monthEnd' => $at->setDate($year, $month + 1, 1)->setTime(0, 0),
+			default => $at,
+		};
+	}//end countStart()
 
 	/**
 	 * Add an ISO-8601 duration to a datetime, returning a new immutable instance.

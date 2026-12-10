@@ -79,6 +79,8 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
  * @uses   \OCA\OpenRegister\Db\AuditTrail\NamedActor
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
 class DestructionReviewConflictTest extends TestCase {
 

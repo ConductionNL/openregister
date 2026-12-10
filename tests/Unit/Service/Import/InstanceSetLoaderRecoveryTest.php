@@ -54,6 +54,10 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Db\SoftDeletion
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget
+ * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
+ * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
+ * @uses \OCA\OpenRegister\Contract\SaveActor
+ * @uses \OCA\OpenRegister\Contract\SavePolicy
  */
 final class InstanceSetLoaderRecoveryTest extends TestCase {
 

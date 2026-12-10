@@ -408,6 +408,8 @@ class LeafProvidersMetadataTest extends TestCase {
 		$this->assertSame('comms', $provider->getGroup());
 		$this->assertSame('contacts', $provider->getRequiredApp());
 		$this->assertSame('link-table', $provider->getStorageStrategy());
+		// No extra permission: access inherits from object RBAC and the address books' own permissions.
+		$this->assertNull(actual: $provider->requiresPermission());
 	}//end testContactsProviderMetadata()
 
 	public function testContactsProviderListReturnsResultsArray(): void {
@@ -596,6 +598,10 @@ class LeafProvidersMetadataTest extends TestCase {
 		$this->assertSame($requiredApp, $provider->getRequiredApp());
 		$this->assertSame($storage, $provider->getStorageStrategy());
 		$this->assertNull($provider->getOpenConnectorSource());
+		// No provider-specific permission: the object's own RBAC (and for
+		// link-table leaves such as Photos, the linked item's own sharing)
+		// governs access (integration-photos, Permission Inheritance).
+		$this->assertNull($provider->requiresPermission());
 		$this->assertTrue($provider->isEnabled());
 		// Stubs return an empty list; mutation methods inherit
 		// NotImplementedException from AbstractIntegrationProvider.

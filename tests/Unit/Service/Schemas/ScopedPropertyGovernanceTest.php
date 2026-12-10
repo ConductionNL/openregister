@@ -152,6 +152,19 @@ class ScopedPropertyGovernanceTest extends TestCase {
 	}//end testAUserOutsideTheScopeIsRefused()
 
 	/**
+	 * A member's assertion passes silently; an outsider's names the path and scope.
+	 *
+	 * @return void
+	 */
+	public function testTheAssertionAdmitsAMemberAndNamesTheRefusedPath(): void {
+		$this->governanceFor('alice', ['team-a'])->assertMayAddAtScope(scope: 'team-a', path: 'salary');
+
+		$this->expectException(ScopedPropertyException::class);
+		$this->expectExceptionMessage("Adding 'salary' at scope 'team-a' is for members of that scope.");
+		$this->governanceFor('bob', ['team-b'])->assertMayAddAtScope(scope: 'team-a', path: 'salary');
+	}//end testTheAssertionAdmitsAMemberAndNamesTheRefusedPath()
+
+	/**
 	 * An anonymous caller is refused.
 	 *
 	 * @return void

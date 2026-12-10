@@ -69,6 +69,8 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Service\Import\ImportValueCaster
  * @uses   \OCA\OpenRegister\Service\Import\MappedSheet
  * @uses   \OCA\OpenRegister\Service\Import\RowImportTarget
+ * @uses \OCA\OpenRegister\Contract\BulkBatchDefaults
+ * @uses \OCA\OpenRegister\Contract\BulkSaveOptions
  */
 class ImportServiceCsvHygieneTest extends TestCase {
 

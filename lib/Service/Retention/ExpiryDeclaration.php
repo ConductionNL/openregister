@@ -56,9 +56,24 @@ final class ExpiryDeclaration {
 	public const ACTION_ANONYMISE = 'anonymise';
 
 	/**
+	 * Put the object in the archive: read-only, out of the working views, still readable and searchable.
+	 */
+	public const ACTION_ARCHIVE = 'archive';
+
+	/**
+	 * Keep the object for good: the sweep clears its expiry and never takes it again.
+	 */
+	public const ACTION_KEEP = 'keep_indefinite';
+
+	/**
 	 * The actions an expiry block may name.
 	 */
-	public const ACTIONS = [self::ACTION_DELETE, self::ACTION_ANONYMISE];
+	public const ACTIONS = [self::ACTION_DELETE, self::ACTION_ANONYMISE, self::ACTION_ARCHIVE, self::ACTION_KEEP];
+
+	/**
+	 * Other names an object's action field may carry, as a retention rule register writes them (openregister#2743).
+	 */
+	public const ACTION_ALIASES = ['destroy' => self::ACTION_DELETE];
 
 	/**
 	 * Keys that identify an object rather than answer anything; an anonymisation never empties them.
@@ -156,11 +171,11 @@ final class ExpiryDeclaration {
 	}//end of()
 
 	/**
-	 * The action for one object: its action field's value when that is a known action, else the default.
+	 * The action for one object: its action field's value when that is a known action (or alias), else the default.
 	 *
 	 * @param array<string, mixed> $data The object's data.
 	 *
-	 * @return string delete or anonymise.
+	 * @return string One of {@see self::ACTIONS}.
 	 *
 	 * @spec openspec/specs/expired-object-sweep/spec.md
 	 */
@@ -170,6 +185,10 @@ final class ExpiryDeclaration {
 		}
 
 		$value = ($data[$this->actionField] ?? null);
+		if (is_string($value) === true && isset(self::ACTION_ALIASES[$value]) === true) {
+			return self::ACTION_ALIASES[$value];
+		}
+
 		if (is_string($value) === true && in_array($value, self::ACTIONS, true) === true) {
 			return $value;
 		}

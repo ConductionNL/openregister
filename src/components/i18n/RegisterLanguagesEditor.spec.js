@@ -1,4 +1,4 @@
-import RegisterLanguagesEditor from './RegisterLanguagesEditor.vue'
+import RegisterLanguagesEditor, { nativeLanguageName } from './RegisterLanguagesEditor.vue'
 
 /**
  * See TranslationStatusChip.spec.js for why we exercise the component
@@ -251,5 +251,27 @@ describe('RegisterLanguagesEditor emits', () => {
 		// Undeclared, Vue 3 falls the parent's @input through to the root element;
 		// typing in the add field then replaced the language list with an Event.
 		expect(RegisterLanguagesEditor.emits).toContain('input')
+	})
+})
+
+describe('RegisterLanguagesEditor native names', () => {
+	it('names a language in itself', () => {
+		expect(nativeLanguageName('nl')).toBe('Nederlands')
+		expect(nativeLanguageName('en')).toBe('English')
+		expect(nativeLanguageName('de')).toBe('Deutsch')
+	})
+
+	it('gives nothing for a tag the browser cannot name', () => {
+		expect(nativeLanguageName('zz-not-a-tag-at-all')).toBe('')
+		expect(nativeLanguageName('')).toBe('')
+	})
+
+	it('suggests every ISO 639-1 language not yet listed, as "native name (code)"', () => {
+		const suggestions = callComputed('suggestions', { value: ['nl', 'en'] })
+		const codes = suggestions.map((option) => option.code)
+		expect(codes).toHaveLength(181)
+		expect(codes).not.toContain('nl')
+		expect(codes).not.toContain('en')
+		expect(suggestions).toContainEqual({ code: 'de', label: 'Deutsch (de)' })
 	})
 })

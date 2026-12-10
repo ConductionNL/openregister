@@ -96,11 +96,35 @@ class RefuseInProcessUpdateTest extends TestCase
         self::assertFalse(is_a(InProcessUpdateRefused::class, \Exception::class, true));
     }
 
+    public function testAnUnreadableInfoXmlRecordsAnEmptyVersion(): void
+    {
+        RegisteredRelease::record(sys_get_temp_dir().'/no-such-info-'.uniqid().'.xml');
+        self::assertSame('', RegisteredRelease::version());
+    }
+
     public function testTheVersionIsReadFromTheRealInfoXml(): void
     {
         $info = dirname(__DIR__, 3).'/appinfo/info.xml';
         RegisteredRelease::record($info);
         self::assertMatchesRegularExpression('#^\d+\.\d+\.\d+#', (string) RegisteredRelease::version());
         self::assertStringContainsString('<version>'.RegisteredRelease::version().'</version>', (string) file_get_contents($info));
+    }
+
+    public function testTheStepIsNamedForTheUpgradeOutput(): void
+    {
+        self::assertSame(
+            'Check that OpenRegister updates in a process that registered this release',
+            (new RefuseInProcessUpdate($this->createMock(IAppManager::class)))->getName()
+        );
+    }
+
+    public function testTheApplicationCountsAsLoadedOnlyOnceItsClassIs(): void
+    {
+        $method = new \ReflectionMethod(RefuseInProcessUpdate::class, 'applicationIsLoaded');
+
+        self::assertSame(
+            class_exists(\OCA\OpenRegister\AppInfo\Application::class, false),
+            $method->invoke(new RefuseInProcessUpdate($this->createMock(IAppManager::class)))
+        );
     }
 }

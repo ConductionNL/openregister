@@ -71,6 +71,7 @@ use RuntimeException;
 #[UsesClass(SaveActor::class)]
 #[UsesClass(SavePolicy::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
 class ObjectFileAccessFailClosedTest extends TestCase {
 
 	/** @var ObjectOperationsInterface&MockObject */

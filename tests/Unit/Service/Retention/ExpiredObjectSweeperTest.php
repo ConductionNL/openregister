@@ -136,6 +136,14 @@ final class ExpiredObjectSweeperTest extends TestCase {
 				$this->writes[] = ['anonymise', $object->getUuid(), $data];
 			}
 
+			public function archive(Register $register, Schema $schema, ObjectEntity $object, string $reason): void {
+				$this->writes[] = ['archive', $object->getUuid(), $reason];
+			}
+
+			public function keep(Register $register, Schema $schema, ObjectEntity $object): void {
+				$this->writes[] = ['keep', $object->getUuid()];
+			}
+
 			public function audit(ObjectEntity $object, string $action, array $context): void {
 				$this->writes[] = ['audit', $object->getUuid(), $action, $context];
 			}
@@ -170,7 +178,7 @@ final class ExpiredObjectSweeperTest extends TestCase {
 	public function testEachObjectGetsItsAction(): void {
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('info')->with(
-			'[ExpiredObjectSweep] portal/portalIntakeSubmission deleted=1 anonymised=1 held=1 failed=0 left=0',
+			'[ExpiredObjectSweep] portal/portalIntakeSubmission deleted=1 anonymised=1 archived=0 kept=0 held=1 failed=0 left=0',
 			$this->arrayHasKey('deleted')
 		);
 		$sweeper = $this->sweeper(
@@ -182,7 +190,7 @@ final class ExpiredObjectSweeperTest extends TestCase {
 		$report = $sweeper->sweep(now: new DateTimeImmutable('2026-11-13T00:00:00+00:00'));
 
 		$this->assertSame(
-			[['register' => 'portal', 'schema' => 'portalIntakeSubmission', 'deleted' => 1, 'anonymised' => 1, 'held' => 1, 'failed' => 0, 'left' => 0]],
+			[['register' => 'portal', 'schema' => 'portalIntakeSubmission', 'deleted' => 1, 'anonymised' => 1, 'archived' => 0, 'kept' => 0, 'held' => 1, 'failed' => 0, 'left' => 0]],
 			$report
 		);
 		$this->assertSame(
@@ -197,6 +205,55 @@ final class ExpiredObjectSweeperTest extends TestCase {
 			$this->writes
 		);
 	}//end testEachObjectGetsItsAction()
+
+	/**
+	 * openregister#2743: an object whose disposition is archive goes to the
+	 * archive, one marked keep_indefinite keeps its data and loses its expiry,
+	 * a rule register's `destroy` deletes; each is audited.
+	 *
+	 * @return void
+	 */
+	public function testArchiveKeepAndDestroyDispositions(): void {
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('info')->with(
+			'[ExpiredObjectSweep] portal/portalIntakeSubmission deleted=1 anonymised=0 archived=1 kept=1 held=0 failed=0 left=0',
+			$this->arrayHasKey('archived')
+		);
+		$sweeper = $this->sweeper(
+			objects: [self::submission('journal', 'archive'), self::submission('statement', 'keep_indefinite'), self::submission('hours', 'destroy')],
+			logger: $logger
+		);
+
+		$report = $sweeper->sweep(now: new DateTimeImmutable('2026-11-13'));
+
+		$this->assertSame([1, 1, 1, 0], [$report[0]['archived'], $report[0]['kept'], $report[0]['deleted'], $report[0]['anonymised']]);
+		$this->assertSame(
+			[
+				['limit', 500],
+				['archive', 'journal', ExpiredObjectSweeper::ARCHIVE_REASON],
+				['audit', 'journal', 'expiry.archived', ['expires' => '2026-11-12T00:00:00+00:00']],
+				['keep', 'statement'],
+				['audit', 'statement', 'expiry.kept', ['expires' => '2026-11-12T00:00:00+00:00']],
+				['delete', 'hours'],
+				['audit', 'hours', 'expiry.deleted', ['expires' => '2026-11-12T00:00:00+00:00']],
+			],
+			$this->writes
+		);
+	}//end testArchiveKeepAndDestroyDispositions()
+
+	/**
+	 * A dry run counts archive and keep dispositions under their own keys.
+	 *
+	 * @return void
+	 */
+	public function testADryRunCountsArchiveAndKeep(): void {
+		$sweeper = $this->sweeper(objects: [self::submission('journal', 'archive'), self::submission('statement', 'keep_indefinite')]);
+
+		$report = $sweeper->sweep(now: new DateTimeImmutable('2026-11-13'), dryRun: true);
+
+		$this->assertSame([1, 1], [$report[0]['archived'], $report[0]['kept']]);
+		$this->assertSame([['limit', 500]], $this->writes);
+	}//end testADryRunCountsArchiveAndKeep()
 
 	/**
 	 * A failed write is counted and logged, never audited, and the run goes on.

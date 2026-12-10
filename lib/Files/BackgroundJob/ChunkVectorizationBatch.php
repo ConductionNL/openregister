@@ -26,8 +26,7 @@ use DateTime;
 use Exception;
 use OCA\OpenRegister\Files\Db\Chunk;
 use OCA\OpenRegister\Files\Db\ChunkStoreInterface;
-use OCA\OpenRegister\Search\Service\Vectorization\Handlers\ChunkVectorFactoryInterface;
-use OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorStorageHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Search\VectorIndexInterface;
 use OCA\OpenRegister\Kernel\Contracts\EmbeddingGeneratorInterface;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -60,18 +59,11 @@ final class ChunkVectorizationBatch {
 	private readonly EmbeddingGeneratorInterface $embeddings;
 
 	/**
-	 * Vector storage handler
+	 * Builds and stores the vector row of a chunk
 	 *
-	 * @var VectorStorageHandlerInterface
+	 * @var VectorIndexInterface
 	 */
-	private readonly VectorStorageHandlerInterface $storageHandler;
-
-	/**
-	 * Builds the vector row of a chunk
-	 *
-	 * @var ChunkVectorFactoryInterface
-	 */
-	private readonly ChunkVectorFactoryInterface $vectors;
+	private readonly VectorIndexInterface $index;
 
 	/**
 	 * Logger
@@ -97,8 +89,7 @@ final class ChunkVectorizationBatch {
 	public function __construct(ContainerInterface $container) {
 		$this->chunkMapper    = $container->get(ChunkStoreInterface::class);
 		$this->embeddings     = $container->get(EmbeddingGeneratorInterface::class);
-		$this->storageHandler = $container->get(VectorStorageHandlerInterface::class);
-		$this->vectors        = $container->get(ChunkVectorFactoryInterface::class);
+		$this->index          = $container->get(VectorIndexInterface::class);
 		$this->logger         = $container->get(LoggerInterface::class);
 	}//end __construct()
 
@@ -191,11 +182,9 @@ final class ChunkVectorizationBatch {
 	 * @throws Exception When the vector cannot be stored
 	 */
 	private function storeVector(Chunk $chunk, array $embeddingData): void {
-		$this->storageHandler->storeVector(
-			vector: $this->vectors->forChunk(
-				source: new ChunkAsVectorSource(chunk: $chunk, totalChunks: $this->totalChunksOf(chunk: $chunk)),
-				embeddingData: $embeddingData
-			)
+		$this->index->storeChunk(
+			chunk: new ChunkAsVectorSource(chunk: $chunk, totalChunks: $this->totalChunksOf(chunk: $chunk)),
+			embedding: $embeddingData
 		);
 	}//end storeVector()
 
