@@ -58,7 +58,7 @@ Every 4xx JSON response of an OpenRegister controller MUST pass its top-level `m
 
 ### Requirement: A refusal with a value in it answers in the caller's language too (REQ-I18N-BE-002)
 
-A refusal thrown as a fixed sentence with one value concatenated in (a uuid, a slug, a right's name) MUST be listed in `ErrorMessageTranslationMiddleware::TEMPLATES` as that sentence with `%s` where the value goes, and that template MUST be a key in `l10n/en.json` and every backend locale, each translation holding exactly one `%s` and no other `%`. A 4xx message that matches a template MUST be answered as the template's translation with the matched value put back in, even when the value itself contains `%`. A message matching no template MUST stay as it was.
+A refusal thrown as a fixed sentence with values concatenated in (a uuid, a slug, a right's name, a version) MUST be listed in `ErrorMessageTranslationMiddleware::TEMPLATES` as that sentence with `%s` where each value goes, and that template MUST be a key in `l10n/en.json` and every backend locale, each translation holding as many `%s` as the template, in the same order, and no other `%`. A 4xx message that matches a template MUST be answered as the template's translation with the matched values put back in, even when a value itself contains `%`. A message matching no template MUST stay as it was.
 
 #### Scenario: a Dutch caller adds a party as its own parent
 - **GIVEN** a user whose language is `nl`
@@ -66,7 +66,13 @@ A refusal thrown as a fixed sentence with one value concatenated in (a uuid, a s
 - **THEN** the response `error` reads `Partij "a-1" kan niet haar eigen ouder zijn`
 - @e2e exclude response middleware; covered by PHPUnit
 
+#### Scenario: a Dutch caller asks for a withdrawn API version
+- **GIVEN** a user whose language is `nl`
+- **WHEN** the API surface refuses with `API version 1 has been withdrawn. Use version 2.` (410)
+- **THEN** the response `error` reads `API-versie 1 is ingetrokken. Gebruik versie 2.`
+- @e2e exclude response middleware; covered by PHPUnit
+
 #### Scenario: every template is in every catalogue
 - **WHEN** the backend catalogues are read
-- **THEN** each template is a key in each of them with exactly one `%s` in its translation
+- **THEN** each template is a key in each of them with as many `%s` in its translation as in the template
 - @e2e exclude catalogue check; covered by PHPUnit

@@ -4970,6 +4970,7 @@ OC.L10N.register(
     "Transform \"{type}\" (kept as stored)" : "Konvertavimas \"{type}\" (paliekamas toks, koks įrašytas)",
     "Transform for row {number}" : "Konvertavimas eilutei {number}",
     "Transform of row {number}:" : "Eilutės {number} konvertavimas:",
+    "Translatable" : "Verčiamas",
     "Translate" : "Versti",
     "Translate record fields with the provider Nextcloud's Task Processing offers. Nothing is sent until you choose it and confirm." : "Verskite įrašų laukus su teikėju, kurį siūlo Nextcloud Task Processing. Niekas nesiunčiama, kol jo nepasirinksite ir nepatvirtinsite.",
     "Translation" : "Vertimas",

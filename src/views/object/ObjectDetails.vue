@@ -741,7 +741,7 @@ import { integrationInclude, linkedTypeShown, schemaLinkedTypes } from './linked
 import { objectDataJson } from './objectDataJson.js'
 import { flowRunsOf } from './objectFlowRuns.js'
 import { handoffsPath, offeredHandoffs } from './objectHandoffs.js'
-import { canTranslate, registerLanguages, sameRecord, translatableProperties, withTranslations } from './objectTranslation.js'
+import { canTranslate, registerLanguages, sameRecord, translatableProperties, withAllLanguages, withTranslations } from './objectTranslation.js'
 import {
 	fetchRecordCan,
 	followProps,
@@ -1431,8 +1431,14 @@ export default {
 		 */
 		async saveTranslations(result) {
 			const target = this.liveTarget()
-			const updated = withTranslations(objectStore.objectItem, result)
-			if (!target || !updated) {
+			if (!target || !withTranslations(objectStore.objectItem, result)) {
+				return
+			}
+			// Build on every language of the record, not the page's negotiated strings.
+			const base = withAllLanguages(objectStore.objectItem, await this.allLanguagesOf(target), this.translation.translatable)
+			const updated = base === null ? null : withTranslations(base, result)
+			if (!updated) {
+				showError(t('openregister', 'The translations could not be saved on the object.'))
 				return
 			}
 			registerLiveType(target)
@@ -1442,6 +1448,23 @@ export default {
 				return
 			}
 			showError(t('openregister', 'The translations could not be saved on the object.'))
+		},
+
+		/**
+		 * The record read again with every language of its translatable fields.
+		 *
+		 * @param {{ctx: {register: string|number, schema: string|number}, uuid: string}} target The record.
+		 * @return {Promise<object|null>} The record, or null when it could not be read.
+		 * @spec openspec/specs/register-i18n/spec.md
+		 */
+		async allLanguagesOf(target) {
+			try {
+				const url = generateUrl(`/apps/openregister/api/objects/${encodeURIComponent(target.ctx.register)}/${encodeURIComponent(target.ctx.schema)}/${encodeURIComponent(target.uuid)}`)
+				const response = await axios.get(url, { params: { _translations: 'all' } })
+				return response?.data ?? null
+			} catch {
+				return null
+			}
 		},
 
 		/**

@@ -824,6 +824,7 @@ exports[`EditSchemaProperty initializeSchemaItem loads: calculation without type
   "behavior": "",
   "required": false,
   "deprecated": false,
+  "translatable": false,
   "visible": true,
   "hideOnCollection": false,
   "facetable": false,
@@ -1059,6 +1060,7 @@ exports[`EditSchemaProperty initializeSchemaItem loads: calculation, facetable t
   "behavior": "",
   "required": false,
   "deprecated": false,
+  "translatable": false,
   "visible": true,
   "hideOnCollection": false,
   "facetable": true,
@@ -1314,6 +1316,7 @@ exports[`EditSchemaProperty initializeSchemaItem loads: facet config with date o
   "behavior": "",
   "required": false,
   "deprecated": false,
+  "translatable": false,
   "visible": true,
   "hideOnCollection": false,
   "facetable": {
@@ -1568,6 +1571,7 @@ exports[`EditSchemaProperty initializeSchemaItem loads: facet config with option
   "behavior": "",
   "required": false,
   "deprecated": false,
+  "translatable": false,
   "visible": true,
   "hideOnCollection": false,
   "facetable": {
@@ -1802,6 +1806,7 @@ exports[`EditSchemaProperty initializeSchemaItem loads: facet config without opt
   "behavior": "",
   "required": false,
   "deprecated": false,
+  "translatable": false,
   "visible": true,
   "hideOnCollection": false,
   "facetable": {
@@ -2034,6 +2039,7 @@ exports[`EditSchemaProperty initializeSchemaItem loads: no property key 1`] = `
   "behavior": "",
   "required": false,
   "deprecated": false,
+  "translatable": false,
   "visible": true,
   "hideOnCollection": false,
   "facetable": true,

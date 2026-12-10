@@ -54,6 +54,7 @@ The system SHALL render the standard four surfaces; the detail-page surface MUST
 
 - **WHEN** the Activity widget renders on the detail-page surface
 - **THEN** the system MUST mirror the tab feed
+- @e2e tests/e2e/ci/integration-activity-tab.spec.ts
 
 ### Requirement: Reference-Property (Niche)
 
