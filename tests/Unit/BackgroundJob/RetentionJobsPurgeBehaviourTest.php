@@ -32,6 +32,7 @@ use OCA\OpenRegister\BackgroundJob\ProcessingLogRetentionJob;
 use OCA\OpenRegister\BackgroundJob\RuleRunRetentionJob;
 use OCA\OpenRegister\BackgroundJob\Support\ProcessingLogRetentionStores;
 use OCA\OpenRegister\Db\AuditTrailMapper;
+use OCA\OpenRegister\Service\Audit\AuditEntryWriter;
 use OCA\OpenRegister\Db\ProcessingLogMapperInterface;
 use OCA\OpenRegister\Db\RuleRunMapperInterface;
 use OCA\OpenRegister\Service\Rules\RuleRunRecorderInterface;
@@ -61,7 +62,7 @@ class RetentionJobsPurgeBehaviourTest extends TestCase {
 		$entries->method('deleteCreatedBefore')->willReturn($deleted);
 		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturn('P1Y');
-		return new ProcessingLogRetentionJob(new ConfiguredJobRuntime($this->time(), $config, $logger), new ProcessingLogRetentionStores($entries, $audit));
+		return new ProcessingLogRetentionJob(new ConfiguredJobRuntime($this->time(), $config, $logger), new ProcessingLogRetentionStores($entries, new AuditEntryWriter($audit)));
 	}
 
 	public function testAPurgeThatCannotBeRecordedIsLoggedWithItsFigures(): void {
