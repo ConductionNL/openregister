@@ -57,7 +57,7 @@ final class C10InterfaceBindingsTest extends TestCase {
 	 * @var array<class-string, array{class-string, class-string}>
 	 */
 	private const CLASSES = [
-		AuthenticationService::class => [AuthenticationTokenFetcherInterface::class, ContractBindings::class],
+		AuthenticationService::class => [AuthenticationTokenFetcherInterface::class, IntegrationWiring::class],
 		DoriathApplicationRegistrar::class => [DoriathApplicationRegistrarInterface::class, IntegrationWiring::class],
 		ObjectPreviewFormatter::class => [ObjectPreviewFormatterInterface::class, ContractBindings::class],
 		TaskMetricsProvider::class => [TaskMetricsProviderInterface::class, ProcessesServiceBindings::class],

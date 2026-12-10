@@ -165,6 +165,7 @@ final class BindingsInOneMapTest extends TestCase {
 	 */
 	public function testTheOtherIntegrationServicesAreBoundByIntegrations(): void {
 		$moved = [
+			\OCA\OpenRegister\Service\AuthenticationTokenFetcherInterface::class            => \OCA\OpenRegister\Service\AuthenticationService::class,
 			\OCA\OpenRegister\Kernel\Contracts\ObjectCalendarEventsInterface::class          => \OCA\OpenRegister\Service\CalendarEventService::class,
 			\OCA\OpenRegister\Service\Handoff\HandoffServiceInterface::class                 => \OCA\OpenRegister\Service\Handoff\HandoffService::class,
 			\OCA\OpenRegister\Service\Integration\ExternalIntegrationRouterInterface::class  => \OCA\OpenRegister\Service\Integration\ExternalIntegrationRouter::class,
@@ -186,7 +187,6 @@ final class BindingsInOneMapTest extends TestCase {
 	 */
 	public function testTheBindingsOfCoreContractsStayInContractBindings(): void {
 		$kept = [
-			\OCA\OpenRegister\Service\AuthenticationTokenFetcherInterface::class   => \OCA\OpenRegister\Service\AuthenticationService::class,
 			\OCA\OpenRegister\Service\DeepLinkRegistryServiceInterface::class      => \OCA\OpenRegister\Service\DeepLinkRegistryService::class,
 			\OCA\OpenRegister\Service\DeepLinkResolverInterface::class             => \OCA\OpenRegister\Service\DeepLinkRegistryService::class,
 			\OCA\OpenRegister\Service\ObjectRelationCleanupServiceInterface::class => \OCA\OpenRegister\Service\ObjectRelationCleanupService::class,
