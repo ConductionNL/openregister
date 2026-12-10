@@ -93,4 +93,22 @@ final class AdministrativeRetentionIntervalTest extends TestCase {
 		$this->expectException(InvalidArgumentException::class);
 		AdministrativeRetention::interval(period: 'forever');
 	}//end testOldEntryPointsDelegate()
+
+	/**
+	 * A period the pattern accepts but DateInterval cannot hold is refused with
+	 * the same message, the parser's own error kept as the previous exception.
+	 *
+	 * @return void
+	 */
+	public function testAnOverflowingDurationIsRefusedWithTheParserErrorKept(): void {
+		$period = 'P99999999999999999999Y';
+
+		try {
+			AdministrativeRetentionInterval::of(period: $period);
+			$this->fail('An overflowing duration must be refused.');
+		} catch (InvalidArgumentException $e) {
+			$this->assertStringContainsString('must be an ISO 8601 duration such as P10Y, got "' . $period . '"', $e->getMessage());
+			$this->assertNotNull($e->getPrevious());
+		}
+	}//end testAnOverflowingDurationIsRefusedWithTheParserErrorKept()
 }//end class
