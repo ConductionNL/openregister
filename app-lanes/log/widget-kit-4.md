@@ -60,3 +60,4 @@
 - 2026-12-10T15:17:03Z coordinator merged nextcloud-vue#3437 at 15:10Z before the Label/Name commit; that commit is now nextcloud-vue#3438 (MERGE PLEASE). NEXT RUN: after #3437 + #3438 are in a -dev: bump launchpad, comment #3484 and #3488 for the author
 - 2026-12-10T15:39:40Z run start (acct5, lease app-widget-kit-4). nc-vue dev.99 out; check #3438, then bump launchpad for #3484/#3488
 - 2026-12-10T15:52:18Z MERGED launchpad#3978 (8f2b29e8, [skip ci]): nc-vue 2.312.0-dev.99 (has #3437); vitest views/modals/components 330/3034, build green; not live. Comments on #3484 (done) and #3488 (rest = nc-vue#3438, still open, mergeable). Next: OVERFLOW
+- 2026-12-10T15:54:17Z OVERFLOW START lp-issues-recheck-9dec (lease lp-issues-recheck-9dec) branch app-lane/widget-kit-4/lp-recheck-9dec: SudoThijn's 9 Dec rechecks with open 'Still to do': #3482 #3481 #3731 #3840 #3862 #3860 #3492 #3491 #3490 #3478 #3489
