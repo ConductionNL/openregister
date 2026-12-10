@@ -34,10 +34,9 @@ use ReflectionProperty;
 use OCA\OpenRegister\Service\File\FileTransfer;
 
 /**
- * @covers \OCA\OpenRegister\Service\FileService::moveFile
+ * @covers \OCA\OpenRegister\Service\FileService
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Service\File\FileTransfer
- * @uses \OCA\OpenRegister\Service\FileService
  */
 class FileServiceMoveFileTest extends TestCase {
 
@@ -105,4 +104,30 @@ class FileServiceMoveFileTest extends TestCase {
 
 		$this->assertSame($copy, $service->moveAttachedFile(transfer: new FileTransfer(source: new ObjectEntity(), fileId: 7, target: new ObjectEntity())));
 	}//end testADeletedSourceIsAMove()
+
+	/**
+	 * A copy that cannot be taken back is logged, and the move is still refused.
+	 *
+	 * @return void
+	 */
+	public function testACopyThatCannotBeTakenBackIsLogged(): void {
+		$copy = $this->createMock(File::class);
+		$service = $this->service();
+		$service->method('copyAttachedFile')->willReturn($copy);
+		$service->method('deleteFile')->willReturnCallback(
+			static function ($file) use ($copy): bool {
+				if ($file === $copy) {
+					throw new Exception('locked');
+				}
+
+				return false;
+			}
+		);
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with($this->stringContains('Could not take back the copy of file 7 after the source could not be deleted: locked'));
+		(new ReflectionProperty(FileService::class, 'logger'))->setValue($service, $logger);
+
+		$this->expectExceptionMessage('The file could not be moved: it could not be removed from the source object');
+		$service->moveFile(new ObjectEntity(), 7, new ObjectEntity());
+	}//end testACopyThatCannotBeTakenBackIsLogged()
 }//end class
