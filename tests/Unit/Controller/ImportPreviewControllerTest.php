@@ -410,4 +410,33 @@ final class ImportPreviewControllerTest extends TestCase {
 		$this->assertSame('committed', $response->getData()['state']);
 		$this->assertSame(3, $response->getData()['applied']);
 	}
+
+	public function testCreatingAPreviewNeedsASession(): void {
+		$this->signIn(null);
+		$this->service->expects($this->never())->method($this->anything());
+
+		$this->assertSame(401, $this->controller()->create()->getStatus());
+	}
+
+	public function testTheRowsAndTheCommitOfSomeoneElsesPreviewAreNotFound(): void {
+		$this->signIn('bob');
+		$preview = new ImportPreview();
+		$preview->setId(7);
+		$preview->setCreatedBy('alice');
+		$this->previewMapper->method('find')->willReturn($preview);
+		$this->rowMapper->expects($this->never())->method($this->anything());
+		$this->service->expects($this->never())->method($this->anything());
+
+		$this->assertSame(404, $this->controller()->rows(7)->getStatus());
+		$this->assertSame(['error' => 'Import preview not found'], $this->controller()->commit(7)->getData());
+	}
+
+	public function testConfirmingABaseWithoutTheBaseImportIs503(): void {
+		$this->signIn('root', admin: true);
+
+		$response = $this->controller()->confirmBase();
+
+		$this->assertSame(503, $response->getStatus());
+		$this->assertSame(['error' => 'Importing a whole base is not available'], $response->getData());
+	}
 }
