@@ -278,6 +278,44 @@ class QueryHandlerContentSearchTest extends TestCase {
 	}//end testASearchSyntaxTermIsNotExpanded()
 
 	/**
+	 * Owners found only in attachment text are counted in the facets too, per chunk-only group.
+	 */
+	public function testChunkOnlyGroupsAreAddedToTheFacets(): void {
+		$facets = $this->createMock(FacetHandler::class);
+		$facets->expects($this->exactly(2))->method('getFacetsForObjects')->willReturnOnConsecutiveCalls(
+			['facets' => ['status' => ['buckets' => [['key' => 'open', 'results' => 1]]]]],
+			['facets' => ['status' => ['buckets' => [['key' => 'open', 'results' => 2]]]]]
+		);
+		$this->contentSearchHandler->method('widen')->willReturn(
+			['results' => $this->metadataMatchResults, 'total' => 1, 'chunkOnlyGroups' => [['fiets']]]
+		);
+		$this->contentSearchHandler->expects($this->once())->method('chunkArmFacetQuery')
+			->with($this->isType('array'), ['fiets'])
+			->willReturn(['_facets' => ['status' => ['type' => 'terms']]]);
+		$handler = new QueryHandler(
+			platform: new QueryPlatform(
+				objectMapper: $this->objectMapper,
+				renderHandler: $this->createMock(RenderObject::class),
+				container: $this->createMock(IAppContainer::class)
+			),
+			handlers: new QueryHandlers(
+				searchQueryHandler: $this->createMock(SearchQueryHandler::class),
+				facetHandler: $facets,
+				performanceHandler: $this->createMock(PerformanceOptimizationHandler::class),
+				contentSearchHandler: $this->contentSearchHandler
+			)
+		);
+
+		$result = $handler->searchObjectsPaginatedDatabase(
+			query: ['_search' => 'fiets', '_content_search' => true, '_facets' => ['status' => ['type' => 'terms']]],
+			_rbac: false,
+			_multitenancy: false
+		);
+
+		$this->assertSame(3, $result['facets']['status']['buckets'][0]['results']);
+	}//end testChunkOnlyGroupsAreAddedToTheFacets()
+
+	/**
 	 * Regression: HTTP query params arrive as strings; the flag gate must coerce
 	 * so `?_content_search=true` fires the handler. Prior to the fix at
 	 * QueryHandler.php:419 (`filter_var(..., FILTER_VALIDATE_BOOLEAN)`) the
