@@ -2336,7 +2336,41 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 				)
 			);
 		}
+
+		$this->recordDroppedConfigurationKeys(schema: $schema, unknown: $unknown, refused: $refused);
 	}//end logDroppedAnnotationKeys()
+
+	/**
+	 * Hand the dropped configuration keys to the save's discarded list, so an import names them as warnings.
+	 *
+	 * An import answered 'Import successful' with no warning while a key it sent
+	 * was dropped or only partly kept; only the log said so (openregister#3985).
+	 *
+	 * @param Schema       $schema  Schema being saved.
+	 * @param list<string> $unknown The undeclared x-openregister-* keys that were dropped.
+	 * @param list<string> $refused The known keys whose value was dropped or only partly kept.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/annotation-validation-surfacing/spec.md#requirement-a-dropped-configuration-key-is-named-in-the-warnings-of-a-save-and-an-import
+	 */
+	private function recordDroppedConfigurationKeys(Schema $schema, array $unknown, array $refused): void {
+		foreach ($unknown as $key) {
+			$this->discarded?->record(
+				family: 'configuration',
+				schema: $schema,
+				errors: [['message' => sprintf('Configuration key "%s" is not a declared x-openregister-* key and was dropped.', $key)]]
+			);
+		}
+
+		foreach ($refused as $key) {
+			$this->discarded?->record(
+				family: 'configuration',
+				schema: $schema,
+				errors: [['message' => sprintf('The value of configuration key "%s" was invalid, so it was dropped or only partly kept.', $key)]]
+			);
+		}
+	}//end recordDroppedConfigurationKeys()
 
 	/**
 	 * Creates a schema from an array
