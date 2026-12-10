@@ -1,5 +1,7 @@
 {
     "translations": {
+        "\"%s\" cannot be \"%s\" while \"%s\" is \"%s\". Allowed: %s.": "\"%s\" nemůže být \"%s\", dokud je \"%s\" \"%s\". Povoleno: %s.",
+        "Required when %s": "Povinné, když %s",
         "Unknown verb: %s": "Neznámá akce oprávnění: %s",
         "Invalid permissions: %s": "Neplatná oprávnění: %s",
         "Unknown integration: %s": "Neznámá integrace: %s",
