@@ -366,8 +366,26 @@ class DeckLinkServiceAppPresentTest extends TestCase {
 	public function testGetStacksForBoardTagsEachStackWithItsBoard(): void {
 		$this->stackService->result = [new DeckEntityDouble(['id' => 4, 'title' => 'Todo'])];
 
-		$this->assertSame([['id' => 4, 'title' => 'Todo', 'boardId' => 7]], $this->service->getStacksForBoard(7));
+		$this->assertSame([['id' => 4, 'title' => 'Todo', 'boardId' => 7, 'cards' => []]], $this->service->getStacksForBoard(7));
 		$this->assertSame([[7]], $this->stackService->calls);
+	}
+
+	public function testGetStacksForBoardCarriesEachStacksCards(): void {
+		$this->stackService->result = [
+			new DeckEntityDouble(['id' => 4, 'title' => 'Todo', 'cards' => [
+				new DeckEntityDouble(['id' => 21, 'title' => 'Lantaarnpaal']),
+				new DeckEntityDouble(['id' => 0, 'title' => 'no id']),
+			]]),
+			new DeckEntityDouble(['id' => 5, 'title' => 'Done', 'cards' => null]),
+		];
+
+		$this->assertSame(
+			[
+				['id' => 4, 'title' => 'Todo', 'boardId' => 7, 'cards' => [['id' => 21, 'title' => 'Lantaarnpaal']]],
+				['id' => 5, 'title' => 'Done', 'boardId' => 7, 'cards' => []],
+			],
+			$this->service->getStacksForBoard(7)
+		);
 	}
 
 	public function testGetStacksForBoardReturnsEmptyAndLogsWhenListingFails(): void {

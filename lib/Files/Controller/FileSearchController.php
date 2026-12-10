@@ -29,7 +29,7 @@ use OCA\OpenRegister\Files\Service\File\FileReadScope;
 use OCA\OpenRegister\Files\Service\TextExtraction\TextSearchedMarker;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\KeywordChunkSearch;
-use OCA\OpenRegister\Search\Service\VectorizationServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Search\VectorSearchInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
@@ -55,9 +55,9 @@ class FileSearchController extends Controller {
 	/**
 	 * Vectorization service.
 	 *
-	 * @var VectorizationServiceInterface
+	 * @var VectorSearchInterface
 	 */
-	private readonly VectorizationServiceInterface $vectorService;
+	private readonly VectorSearchInterface $vectorService;
 
 	/**
 	 * Chunk mapper (ranked keyword arm).

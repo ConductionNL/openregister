@@ -3304,7 +3304,20 @@
         "Sign in to take ownership of a record": "Logi sisse, et kirje omandiõigus üle võtta",
         "Only the owner or an administrator may change who owns this record": "Ainult omanik või administraator võib muuta, kellele see kirje kuulub",
         "Only an administrator may assign a record to somebody else": "Ainult administraator võib määrata kirje kellelegi teisele",
-        "Authentication is required for this object action": "See objektitoiming nõuab autentimist"
+        "Authentication is required for this object action": "See objektitoiming nõuab autentimist",
+        "A reason is required to take emergency access": "Hädajuurdepääsu võtmiseks on vaja põhjust",
+        "Emergency access is taken by a signed-in user": "Hädajuurdepääsu saab võtta ainult sisselogitud kasutaja",
+        "You may not take emergency access on this schema": "Sa ei tohi selles skeemis hädajuurdepääsu võtta",
+        "You do not have permission to withdraw entries on this object": "Sul pole õigust selle objekti kirjeid tagasi võtta",
+        "You do not have permission to pin entries on this object": "Sul pole õigust selle objekti kirjeid kinnitada",
+        "You do not have permission to close follow-ups on this object": "Sul pole õigust selle objekti järeltegevusi sulgeda",
+        "You do not have permission to close or reopen this record to new entries": "Sul pole õigust seda kirjet uutele kannetele sulgeda ega uuesti avada",
+        "A broadcast needs a subject.": "Teadaandel peab olema teema.",
+        "A broadcast cannot end before it starts.": "Teadaanne ei saa lõppeda enne, kui see algab.",
+        "Email already linked to this object": "See e-kiri on juba selle objektiga seotud",
+        "No user logged in": "Ükski kasutaja pole sisse logitud",
+        "Mail message not found": "E-kirja ei leitud",
+        "Email link not found": "E-kirja seost ei leitud"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

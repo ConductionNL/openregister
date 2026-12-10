@@ -86,6 +86,13 @@ final class TenancyAndSchemaPortsBindingTest extends TestCase {
 		$this->assertSame(TenantLifecycleServiceInterface::STATUS_RETAINED, TenancyInterface::STATUS_RETAINED);
 	}
 
+	public function testTheOtapEnvironmentsAreTodaysLiterals(): void {
+		$this->assertSame(TenantLifecycleServiceInterface::ENV_DEVELOPMENT, TenancyInterface::ENV_DEVELOPMENT);
+		$this->assertSame(TenantLifecycleServiceInterface::ENV_TEST, TenancyInterface::ENV_TEST);
+		$this->assertSame(TenantLifecycleServiceInterface::ENV_ACCEPTANCE, TenancyInterface::ENV_ACCEPTANCE);
+		$this->assertSame(TenantLifecycleServiceInterface::ENV_PRODUCTION, TenancyInterface::ENV_PRODUCTION);
+	}
+
 	public function testTheOrganisationLookupsAskTheMapper(): void {
 		$byUuid = new Organisation();
 		$bySlug = new Organisation();
