@@ -2876,6 +2876,158 @@ workload = [
         status(401) + t('no figures are returned', "pm.expect(pm.response.json()).to.not.have.property('perStatus');"), who=None),
 ]
 
+# Part 33 (cov-newman-5 run 1): a notice of default registered through dossiq, the accruing amount it starts, an
+# objection reconsidered to a definitive amount and its payout prepared; a second amount settled by the decision.
+# Terms are seeded through the objects API like part 31 (exceeded, ended 2021-05-27; one running into 2027).
+# Not asserted (NOTE queued): reconsider without a lodged objection succeeds, settle overwrites a reconsidered
+# definitive amount with 0, an objection on a settled amount reopens it.
+ND = '/index.php/apps/dossiq/api/notices-of-default'
+AA = '/index.php/apps/dossiq/api/accruing-amounts'
+def nd_case(letter):
+    return req(f'seed notice case {letter}', 'POST', OR + '/case',
+               status(201) + t('the case is stored', save(f'flow_nd_case_{letter.lower()}', 'pm.response.json().id')),
+               body={'title': f'Newman notice case {letter}', 'caseType': '{{flow_nd_type}}'})
+def nd_term(letter, **fields):
+    body = {'case': '{{flow_nd_case_%s}}' % letter.lower(), 'kind': 'statutory', 'startDate': REP_START,
+            'endDateCalculated': '2021-05-27', 'endDateCurrent': '2021-05-27', 'status': 'exceeded', **fields}
+    return req(f'seed the statutory term of case {letter}', 'POST', OR + '/deadlineInstance',
+               status(201) + t('the term is stored', save(f'flow_nd_term_{letter.lower()}', 'pm.response.json().id')), body=body)
+def ndmsg(text):
+    return t('the answer says: ' + text, "pm.expect(pm.response.json().message).to.include(" + json.dumps(text) + ");")
+NOT_AUTH_AA = t('the refusal names the amount', "pm.expect(pm.response.json().message).to.include('Not authorized');")
+def aa_row(title, *lines):
+    return t(title, "const b = pm.response.json();", "pm.expect(b.id).to.eql(pm.collectionVariables.get('flow_nd_aa_x'));", *lines)
+notices = [
+    req('seed a case type for notices of default', 'POST', OR + '/caseType',
+        status(201) + t('the type is stored', save('flow_nd_type', 'pm.response.json().id')),
+        body={'title': 'Newman notice type', 'identifier': 'newman-flows-notice-{{flow_nd_run}}'},
+        pre="pm.collectionVariables.set('flow_nd_run', String(Date.now()));"),
+    nd_case('X'), nd_case('Y'), nd_case('R'), nd_case('N'),
+    nd_term('X'), nd_term('Y'),
+    nd_term('R', startDate='2026-12-01T09:00:00+00:00', endDateCalculated='2027-01-27', endDateCurrent='2027-01-27', status='lopend'),
+    req('a notice without a channel is refused', 'POST', ND,
+        status(400) + ndmsg('receiptDate and notificationChannel are required'),
+        body={'caseId': '{{flow_nd_case_x}}', 'receiptDate': '2021-06-01'}),
+    req('a notice without a case or term is refused', 'POST', ND,
+        status(400) + ndmsg('caseId or termijnInstanceId'), body={'receiptDate': '2021-06-01', 'notificationChannel': 'email'}),
+    req('a notice with an unreadable receipt date is refused', 'POST', ND,
+        status(400) + ndmsg('receiptDate is not a date'),
+        body={'caseId': '{{flow_nd_case_x}}', 'receiptDate': 'yesterday-ish', 'notificationChannel': 'email'}),
+    req('a notice on a case without a decision term is not found', 'POST', ND,
+        status(404) + ndmsg('no decision term'),
+        body={'caseId': '{{flow_nd_case_n}}', 'receiptDate': '2021-06-01', 'notificationChannel': 'email'}),
+    req('a notice while the term still runs is premature', 'POST', ND,
+        status(409) + t('the refusal is term-running and names the end', "const b = pm.response.json();",
+                        "pm.expect(b.refusal).to.eql('term-running');", "pm.expect(b.termEnds).to.eql('2027-01-27');",
+                        "pm.expect(b.message).to.include('Awb 4:17');"),
+        body={'caseId': '{{flow_nd_case_r}}', 'receiptDate': '2026-12-10', 'notificationChannel': 'email'}),
+    req('a non-admin outsider cannot give notice on the case', 'POST', ND,
+        status(404) + t('no notice is stored', "pm.expect(pm.response.json()).to.not.have.property('id');"), who=USER,
+        body={'caseId': '{{flow_nd_case_x}}', 'receiptDate': '2021-06-01', 'notificationChannel': 'email'}),
+    req('an anonymous caller cannot give notice', 'POST', ND,
+        status(401, 403) + t('no notice is stored', "pm.expect(pm.response.json()).to.not.have.property('id');"), who=None,
+        body={'caseId': '{{flow_nd_case_x}}', 'receiptDate': '2021-06-01', 'notificationChannel': 'email'}),
+    req('give notice of default on case X after its term passed', 'POST', ND,
+        status(201) + t('the notice is valid and starts the accruing amount two weeks after receipt', "const b = pm.response.json();",
+                        "pm.expect(b.validityStatus).to.eql('valid');", "pm.expect(b.gevalideerd).to.eql(true);",
+                        "pm.expect(b.deadlineInstance).to.eql(pm.collectionVariables.get('flow_nd_term_x'));",
+                        "pm.expect(b.sender).to.eql('Jan Fictief');",
+                        "const a = b.penaltyPaymentCalculation;", "pm.expect(a.status).to.eql('lopend');",
+                        "pm.expect(a.startDate).to.eql('2021-06-15');", "pm.expect(a.plafondCalculated).to.eql(144200);",
+                        "pm.expect(a.regime).to.eql('awb-default');", "pm.expect(a.noticeOfDefault).to.eql(b.id);",
+                        save('flow_nd_x', 'b.id'), save('flow_nd_aa_x', 'a.id')),
+        body={'caseId': '{{flow_nd_case_x}}', 'receiptDate': '2021-06-01', 'notificationChannel': 'email', 'sender': 'Jan Fictief'}),
+    req('a second notice on the same term, by term id, starts no second amount', 'POST', ND,
+        status(201) + t('the notice is valid and the first stays the basis', "const b = pm.response.json();",
+                        "pm.expect(b.validityStatus).to.eql('valid');", "pm.expect(b).to.not.have.property('penaltyPaymentCalculation');",
+                        save('flow_nd_x2', 'b.id')),
+        body={'termijnInstanceId': '{{flow_nd_term_x}}', 'receiptDate': '2021-06-05', 'notificationChannel': 'post'}),
+    req('read the first notice back', 'GET', ND + '/{{flow_nd_x}}',
+        status(200) + t('as registered', "const b = pm.response.json();", "pm.expect(b.id).to.eql(pm.collectionVariables.get('flow_nd_x'));",
+                        "pm.expect(b.receiptDate).to.eql('2021-06-01');", "pm.expect(b.notificationChannel).to.eql('email');",
+                        "pm.expect(b.validityStatus).to.eql('valid');")),
+    req('a made-up notice is not found', 'GET', ND + '/' + MISSING, status(404)),
+    req('a non-admin outsider cannot read the notice', 'GET', ND + '/{{flow_nd_x}}',
+        status(404) + t('no notice data', "pm.expect(pm.response.json()).to.not.have.property('receiptDate');"), who=USER),
+    req('an anonymous caller cannot read the notice', 'GET', ND + '/{{flow_nd_x}}',
+        status(401) + t('no notice data', "pm.expect(pm.response.json()).to.not.have.property('receiptDate');"), who=None),
+    req('the case lists both notices, the newest receipt first', 'GET', DQ + '/{{flow_nd_case_x}}/notices-of-default',
+        status(200) + t('the second notice has no penalty; the first runs one', "const n = pm.response.json().notices;",
+                        "pm.expect(n).to.have.lengthOf(2);",
+                        "pm.expect(n[0].id).to.eql(pm.collectionVariables.get('flow_nd_x2'));", "pm.expect(n[0].penaltyState).to.eql('none');",
+                        "pm.expect(n[1].id).to.eql(pm.collectionVariables.get('flow_nd_x'));", "pm.expect(n[1].penaltyState).to.eql('running');",
+                        "pm.expect(n[1].penaltySince).to.eql('2021-06-15');",
+                        "pm.expect(n[1].accruingAmountId).to.eql(pm.collectionVariables.get('flow_nd_aa_x'));",
+                        "pm.expect(n[1].caseLabel).to.include('Newman notice case X');")),
+    req('a case without notices lists none', 'GET', DQ + '/{{flow_nd_case_n}}/notices-of-default',
+        status(200) + t('no notices', "pm.expect(pm.response.json().notices).to.be.an('array').that.is.empty;")),
+    req('a non-admin outsider cannot list the case\'s notices', 'GET', DQ + '/{{flow_nd_case_x}}/notices-of-default',
+        status(404) + t('no notices are returned', "pm.expect(pm.response.json()).to.not.have.property('notices');"), who=USER),
+    req('an anonymous caller cannot list the case\'s notices', 'GET', DQ + '/{{flow_nd_case_x}}/notices-of-default',
+        status(401) + t('no notices are returned', "pm.expect(pm.response.json()).to.not.have.property('notices');"), who=None),
+
+    # The accruing amount of X: read, objection, reconsidered to a definitive amount, payout.
+    req('read the accruing amount', 'GET', AA + '/{{flow_nd_aa_x}}',
+        status(200) + aa_row('it runs from 2021-06-15 up to the Awb ceiling', "pm.expect(b.status).to.eql('lopend');",
+                             "pm.expect(b.noticeOfDefault).to.eql(pm.collectionVariables.get('flow_nd_x'));",
+                             "pm.expect(b.plafondCalculated).to.eql(144200);", "pm.expect(b.definitiveAmount).to.eql(null);")),
+    req('a made-up accruing amount is refused', 'GET', AA + '/' + MISSING, status(403) + NOT_AUTH_AA),
+    req('a non-admin outsider cannot read the accruing amount', 'GET', AA + '/{{flow_nd_aa_x}}', status(403) + NOT_AUTH_AA, who=USER),
+    req('an anonymous caller cannot read the accruing amount', 'GET', AA + '/{{flow_nd_aa_x}}',
+        status(401) + t('no amount data', "pm.expect(pm.response.json()).to.not.have.property('plafondCalculated');"), who=None),
+    req('a non-admin outsider cannot lodge an objection', 'POST', AA + '/{{flow_nd_aa_x}}/objection', status(403) + NOT_AUTH_AA, who=USER, body={}),
+    req('lodge an objection against the amount', 'POST', AA + '/{{flow_nd_aa_x}}/objection',
+        status(200) + aa_row('the amount is frozen by the objection', "pm.expect(b.status).to.eql('objection-bevroren');"),
+        body={'rationale': 'Bezwaar tegen de hoogte'}),
+    req('a reconsideration without a new amount is refused', 'POST', AA + '/{{flow_nd_aa_x}}/objection/reconsider',
+        status(400) + ndmsg('newBedragCents required'), body={}),
+    req('a reconsideration with a negative amount is refused', 'POST', AA + '/{{flow_nd_aa_x}}/objection/reconsider',
+        status(400) + ndmsg('newBedragCents required'), body={'newBedragCents': -5}),
+    req('a non-admin outsider cannot reconsider', 'POST', AA + '/{{flow_nd_aa_x}}/objection/reconsider', status(403) + NOT_AUTH_AA,
+        who=USER, body={'newBedragCents': 1}),
+    req('reconsider the objection to EUR 300', 'POST', AA + '/{{flow_nd_aa_x}}/objection/reconsider',
+        status(200) + aa_row('the amount is definitive at 30000 cents', "pm.expect(b.status).to.eql('completed');",
+                             "pm.expect(b.definitiveAmount).to.eql(30000);"),
+        body={'newBedragCents': 30000}),
+    req('a payout to an invalid IBAN is refused', 'POST', AA + '/{{flow_nd_aa_x}}/payout',
+        status(400) + ndmsg('Invalid IBAN'), body={'accountHolderName': 'Jan Fictief', 'iban': 'NL00BOGUS'}),
+    req('a non-admin outsider cannot prepare the payout', 'POST', AA + '/{{flow_nd_aa_x}}/payout',
+        status(403) + NOT_AUTH_AA, who=USER, body={'accountHolderName': 'Jan Fictief', 'iban': 'NL91 ABNA 0417 1643 00'}),
+    req('an anonymous caller cannot prepare the payout', 'POST', AA + '/{{flow_nd_aa_x}}/payout',
+        status(401, 403) + t('no payout is prepared', "pm.expect(pm.response.json()).to.not.have.property('reference');"),
+        who=None, body={'accountHolderName': 'Jan Fictief', 'iban': 'NL91 ABNA 0417 1643 00'}),
+    req('prepare the payout of the definitive amount', 'POST', AA + '/{{flow_nd_aa_x}}/payout',
+        status(201) + t('EUR 300 to the normalised IBAN, prepared under Awb 4:17', "const b = pm.response.json();",
+                        "pm.expect(b.penaltyPaymentCalculation).to.eql(pm.collectionVariables.get('flow_nd_aa_x'));",
+                        "pm.expect(b.amount).to.eql(30000);", "pm.expect(b.iban).to.eql('NL91ABNA0417164300');",
+                        "pm.expect(b.accountHolderName).to.eql('Jan Fictief');", "pm.expect(b.legalBasis).to.eql('AWB 4:17');",
+                        "pm.expect(b.status).to.eql('voorbereid');", "pm.expect(b.reference).to.match(/^PROC-DWS-/);",
+                        "pm.expect(b.paymentDateLatest).to.match(/^\\d{4}-\\d{2}-\\d{2}$/);", save('flow_nd_payout', 'b.id')),
+        body={'accountHolderName': 'Jan Fictief', 'iban': 'NL91 ABNA 0417 1643 00'}),
+
+    # The accruing amount of Y: settled by the decision, then nothing to pay.
+    req('give notice of default on case Y', 'POST', ND,
+        status(201) + t('it starts an amount', save('flow_nd_y', 'pm.response.json().id'),
+                        save('flow_nd_aa_y', 'pm.response.json().penaltyPaymentCalculation.id')),
+        body={'caseId': '{{flow_nd_case_y}}', 'receiptDate': '2021-06-01', 'notificationChannel': 'email'}),
+    req('a non-admin outsider cannot settle the amount', 'POST', AA + '/{{flow_nd_aa_y}}/settle', status(403) + NOT_AUTH_AA, who=USER),
+    req('an anonymous caller cannot settle the amount', 'POST', AA + '/{{flow_nd_aa_y}}/settle',
+        status(401) + t('nothing is settled', "pm.expect(pm.response.json()).to.not.have.property('stoppedOn');"), who=None),
+    req('the decision settles the amount', 'POST', AA + '/{{flow_nd_aa_y}}/settle',
+        status(200) + t('it stopped today at nothing payable', "const b = pm.response.json();",
+                        "pm.expect(b.id).to.eql(pm.collectionVariables.get('flow_nd_aa_y'));",
+                        "pm.expect(b.status).to.eql('gestopt-wegens-decision');", "pm.expect(b.definitiveAmount).to.eql(0);",
+                        "pm.expect(b.stoppedOn).to.eql(new Date().toISOString().slice(0, 10));")),
+    req('a settled amount of nothing has no payout', 'POST', AA + '/{{flow_nd_aa_y}}/payout',
+        status(400) + ndmsg('no payable amount'), body={'accountHolderName': 'Jan Fictief', 'iban': 'NL91 ABNA 0417 1643 00'}),
+]
+notices_cleanup = [
+    req('delete the payout of part 33', 'DELETE', OR + '/dwangsomUitbetaling/{{flow_nd_payout}}', status(204, 200)),
+    req('delete the amount of case X of part 33', 'DELETE', OR + '/penaltyPaymentCalculation/{{flow_nd_aa_x}}', status(204, 200)),
+    req('delete the amount of case Y of part 33', 'DELETE', OR + '/penaltyPaymentCalculation/{{flow_nd_aa_y}}', status(204, 200)),
+] + [req(f'delete notice {w} of part 33', 'DELETE', OR + '/noticeOfDefault/{{flow_nd_%s}}' % w, status(204, 200)) for w in ('x', 'x2', 'y')] \
+  + [req(f'delete the term of case {w.upper()} of part 33', 'DELETE', OR + '/deadlineInstance/{{flow_nd_term_%s}}' % w, status(204, 200)) for w in ('x', 'y', 'r')]
+
 items = [setup,
          {'name': '01 seed: a case type and two cases', 'item': seed},
          {'name': '02 seeded: case goals (add, list, close as met)', 'item': goals},
@@ -2909,16 +3061,17 @@ items = [setup,
          {'name': '30 seeded: term definitions (create, partial change, refusals, calendar)', 'item': term_defs},
          {'name': '31 seeded: the deadline reports (quarter per case type, dashboard, terms ending first, notices of default, penalty payments, annual statement)', 'item': reports},
          {'name': '32 seeded: the first-response report (per type, per organisation) and the age of the open workload per status', 'item': first_response + workload},
-         {'name': '98 cleanup', 'item': cleanup + sub_cleanup + kcc_cleanup + kcc_contacts_cleanup + kcc_belplan_cleanup + kcc_desk_cleanup + mandate_reg_cleanup + term_defs_cleanup + reports_cleanup}] + teardown
+         {'name': '33 seeded: a notice of default, its accruing amount, an objection reconsidered, the payout; an amount settled by the decision', 'item': notices},
+         {'name': '98 cleanup', 'item': cleanup + sub_cleanup + kcc_cleanup + kcc_contacts_cleanup + kcc_belplan_cleanup + kcc_desk_cleanup + mandate_reg_cleanup + term_defs_cleanup + reports_cleanup + notices_cleanup}] + teardown
 if os.environ.get('DQ_WITHOUT_TERMFOLLOW'):
     # dossiq#9241 (term-follow decline fix) not on the base yet: leave part 17 out.
     items = [i for i in items if not i.get('name', '').startswith('22 ')]
     for i in items:
         if i.get('name') == '98 cleanup':
             i['item'] = [r for r in i['item'] if 'flow_tf_' not in json.dumps(r)]
-variables = read['variable'] + [{'key': k, 'value': ''} for k in ('flow_case_type', 'flow_case', 'flow_case_2', 'flow_goal', 'flow_finding_type', 'flow_finding_case', 'flow_session_type', 'flow_session_case', 'flow_finding', 'flow_far', 'flow_near', 'flow_session', 'flow_session_waived', 'flow_template', 'flow_run', 'flow_link_type', 'flow_link_case', 'flow_link_parent', 'flow_adm_type', 'flow_adm_case', 'flow_ref_role', 'flow_ref_type', 'flow_ref_type_2', 'flow_ref_case', 'flow_ref_case_2', 'flow_formula', 'flow_tender', 'flow_supplier', 'flow_bid_1', 'flow_bid_2', 'flow_bid_3', 'flow_evaluation_1', 'flow_evaluation_2', 'flow_work_case', 'flow_incident', 'flow_life_type', 'flow_life_case', 'flow_acts_case', 'flow_hand_case', 'flow_transfer_1', 'flow_transfer_2', 'flow_cust_case', 'flow_takeover_1', 'flow_takeover_2', 'flow_cust_moved_at', 'flow_arch_case', 'flow_term_slug', 'flow_term_type', 'flow_term_def', 'flow_term_case', 'flow_term_auto', 'flow_term', 'flow_term_end', 'flow_term_far', 'flow_term_ext', 'flow_term_sup', 'flow_ms_type', 'flow_ms_1', 'flow_ms_2', 'flow_ms_other', 'flow_ms_case', 'flow_ms_rec', 'flow_tf_source', 'flow_tf_first', 'flow_tf_second', 'flow_tf_term_source', 'flow_tf_term_first', 'flow_tf_term_second', 'flow_tf_source_end', 'flow_tf_first_end', 'flow_tf_second_end', 'flow_tf_source_new', 'flow_tf_first_new', 'flow_tf_task_first', 'flow_tf_task_second', 'flow_handler', 'flow_handler_password', 'flow_handler_token', 'flow_sub_start', 'flow_sub_end', 'flow_sub_type', 'flow_sub_case', 'flow_sub', 'flow_sub_scoped', 'flow_sub_again', 'flow_kcc_run', 'flow_kcc_agent_1', 'flow_kcc_agent_2', 'flow_kcc_agent_3', 'flow_kcc_rule_a', 'flow_kcc_rule_b', 'flow_cm_1', 'flow_cm_2', 'flow_cb', 'flow_spec_1', 'flow_spec_2', 'flow_spec_3', 'flow_belplan', 'flow_kcc_cm', 'flow_kcc_new_case', 'flow_kcc_draft', 'flow_kcc_klacht', 'flow_kcc_klacht_deadline', 'flow_kcc_tr_1', 'flow_kcc_tr_2', 'flow_kcc_tr_3', 'flow_kcc_tr_4', 'flow_mr_decision', 'flow_mr_role_a', 'flow_mr_role_b', 'flow_mr_role_b_gone', 'flow_mr_assign_old', 'flow_mr_assign', 'flow_mr_mandate', 'flow_tdef', 'flow_rep_slug', 'flow_rep_title', 'flow_rep_type', 'flow_rep_case_a', 'flow_rep_case_b', 'flow_rep_case_c', 'flow_rep_case_d', 'flow_rep_kpi0', 'flow_rep_soon1', 'flow_rep_soon3', 'flow_rep_met', 'flow_rep_late', 'flow_rep_run', 'flow_rep_exceeded', 'flow_rep_ext', 'flow_rep_paused', 'flow_rep_notice_1', 'flow_rep_notice_2', 'flow_rep_calc_1', 'flow_rep_calc_2', 'flow_rep_pay_1', 'flow_rep_pay_2', 'flow_fr_slug', 'flow_fr_org', 'flow_fr_type', 'flow_wl_open0', 'flow_wl_minus10', 'flow_wl_minus4', 'flow_wl_plus2', 'flow_wl_slug', 'flow_wl_type', 'flow_wl_open', 'flow_wl_final', 'flow_wl_type_2', 'flow_wl_final_2')]
+variables = read['variable'] + [{'key': k, 'value': ''} for k in ('flow_case_type', 'flow_case', 'flow_case_2', 'flow_goal', 'flow_finding_type', 'flow_finding_case', 'flow_session_type', 'flow_session_case', 'flow_finding', 'flow_far', 'flow_near', 'flow_session', 'flow_session_waived', 'flow_template', 'flow_run', 'flow_link_type', 'flow_link_case', 'flow_link_parent', 'flow_adm_type', 'flow_adm_case', 'flow_ref_role', 'flow_ref_type', 'flow_ref_type_2', 'flow_ref_case', 'flow_ref_case_2', 'flow_formula', 'flow_tender', 'flow_supplier', 'flow_bid_1', 'flow_bid_2', 'flow_bid_3', 'flow_evaluation_1', 'flow_evaluation_2', 'flow_work_case', 'flow_incident', 'flow_life_type', 'flow_life_case', 'flow_acts_case', 'flow_hand_case', 'flow_transfer_1', 'flow_transfer_2', 'flow_cust_case', 'flow_takeover_1', 'flow_takeover_2', 'flow_cust_moved_at', 'flow_arch_case', 'flow_term_slug', 'flow_term_type', 'flow_term_def', 'flow_term_case', 'flow_term_auto', 'flow_term', 'flow_term_end', 'flow_term_far', 'flow_term_ext', 'flow_term_sup', 'flow_ms_type', 'flow_ms_1', 'flow_ms_2', 'flow_ms_other', 'flow_ms_case', 'flow_ms_rec', 'flow_tf_source', 'flow_tf_first', 'flow_tf_second', 'flow_tf_term_source', 'flow_tf_term_first', 'flow_tf_term_second', 'flow_tf_source_end', 'flow_tf_first_end', 'flow_tf_second_end', 'flow_tf_source_new', 'flow_tf_first_new', 'flow_tf_task_first', 'flow_tf_task_second', 'flow_handler', 'flow_handler_password', 'flow_handler_token', 'flow_sub_start', 'flow_sub_end', 'flow_sub_type', 'flow_sub_case', 'flow_sub', 'flow_sub_scoped', 'flow_sub_again', 'flow_kcc_run', 'flow_kcc_agent_1', 'flow_kcc_agent_2', 'flow_kcc_agent_3', 'flow_kcc_rule_a', 'flow_kcc_rule_b', 'flow_cm_1', 'flow_cm_2', 'flow_cb', 'flow_spec_1', 'flow_spec_2', 'flow_spec_3', 'flow_belplan', 'flow_kcc_cm', 'flow_kcc_new_case', 'flow_kcc_draft', 'flow_kcc_klacht', 'flow_kcc_klacht_deadline', 'flow_kcc_tr_1', 'flow_kcc_tr_2', 'flow_kcc_tr_3', 'flow_kcc_tr_4', 'flow_mr_decision', 'flow_mr_role_a', 'flow_mr_role_b', 'flow_mr_role_b_gone', 'flow_mr_assign_old', 'flow_mr_assign', 'flow_mr_mandate', 'flow_tdef', 'flow_rep_slug', 'flow_rep_title', 'flow_rep_type', 'flow_rep_case_a', 'flow_rep_case_b', 'flow_rep_case_c', 'flow_rep_case_d', 'flow_rep_kpi0', 'flow_rep_soon1', 'flow_rep_soon3', 'flow_rep_met', 'flow_rep_late', 'flow_rep_run', 'flow_rep_exceeded', 'flow_rep_ext', 'flow_rep_paused', 'flow_rep_notice_1', 'flow_rep_notice_2', 'flow_rep_calc_1', 'flow_rep_calc_2', 'flow_rep_pay_1', 'flow_rep_pay_2', 'flow_fr_slug', 'flow_fr_org', 'flow_fr_type', 'flow_wl_open0', 'flow_wl_minus10', 'flow_wl_minus4', 'flow_wl_plus2', 'flow_wl_slug', 'flow_wl_type', 'flow_wl_open', 'flow_wl_final', 'flow_wl_type_2', 'flow_wl_final_2', 'flow_nd_run', 'flow_nd_type', 'flow_nd_case_x', 'flow_nd_case_y', 'flow_nd_case_r', 'flow_nd_case_n', 'flow_nd_term_x', 'flow_nd_term_y', 'flow_nd_term_r', 'flow_nd_x', 'flow_nd_x2', 'flow_nd_y', 'flow_nd_aa_x', 'flow_nd_aa_y', 'flow_nd_payout')]
 col = {'info': {'name': 'dossiq-api-flows',
-                'description': "Seeded success paths on dossiq's own case routes: seeds a case type and two cases through the OpenRegister objects API, then adds/lists/closes a goal, checks the access purpose, relates/unrelates the cases (both sides), records/approves a finding with the letter refusals, plans/attends/minutes/waives a hearing, submits conforming and failing checklist runs, links and unlinks a declared relation role, judges admissibility and checks the refusal guards, refuses a case to a declared role's team and to a destination no role answers, scores admissible bids with the case's price-quality formula and reads the ranked evaluation matrix, raises and clears the attention flag, claims and releases a case, records/assigns/settles an incident, suspends/resumes/extends a case up to its limit, holds and releases a case, records incompleteness, drafts and promotes a case, hands a case to a team (refused, then accepted), merges a duplicate case into another, reads a case's chain of custody and its holder on a day, asks for a takeover that is refused and then accepted (the chain moves, the seat follows) and reads the unit's holdings, archives a finished case, restores it and archives it again, opens a case's statutory term (by itself and by hand), pauses, resumes, extends it to its ceiling and past it as a supervisor, completes it and reads its history, marks a milestone, reads the progress and the board and reverses it, offers a moved term to the cases that wait on it (one declines, one accepts), works the KCC desk (voorblad, redacted contact history, audited citizen lookups, a new case, a status answer, a complaint, warm transfers accepted and rejected), keeps the mandate registries (a decision listed, roles created/raised/deleted, assignments that end, a mandate moved between roles, the delete guard on a referenced role), reads the deadline reports over six seeded terms of a fresh case type (the quarter per type, the dashboard as deltas, the terms that end first, the notices of default with their penalty, the penalty payments and the annual statement), reads the first-response report per case type and per organisation over seeded outcomes and the age of the open workload per status (a per-run open and final status, cases 10, 4 and 0 days old and one the schema starts today, a closed case left out), with error paths and non-admin/anonymous refusals on the real objects, removes the goal, finding, hearings, checklist template, organisation role, scoring formula, supplier, bids, evaluations, incident, handovers, takeovers, term instances, term definition, milestones, and the report terms, notices, penalties and payouts; the cases stay because the case schema is archival (delete refused, asserted), and each run seeds fresh ones. Generated by cov/tools/newman-flows/gen_dq.py on the sig-pipeline/state branch.",
+                'description': "Seeded success paths on dossiq's own case routes: seeds a case type and two cases through the OpenRegister objects API, then adds/lists/closes a goal, checks the access purpose, relates/unrelates the cases (both sides), records/approves a finding with the letter refusals, plans/attends/minutes/waives a hearing, submits conforming and failing checklist runs, links and unlinks a declared relation role, judges admissibility and checks the refusal guards, refuses a case to a declared role's team and to a destination no role answers, scores admissible bids with the case's price-quality formula and reads the ranked evaluation matrix, raises and clears the attention flag, claims and releases a case, records/assigns/settles an incident, suspends/resumes/extends a case up to its limit, holds and releases a case, records incompleteness, drafts and promotes a case, hands a case to a team (refused, then accepted), merges a duplicate case into another, reads a case's chain of custody and its holder on a day, asks for a takeover that is refused and then accepted (the chain moves, the seat follows) and reads the unit's holdings, archives a finished case, restores it and archives it again, opens a case's statutory term (by itself and by hand), pauses, resumes, extends it to its ceiling and past it as a supervisor, completes it and reads its history, marks a milestone, reads the progress and the board and reverses it, offers a moved term to the cases that wait on it (one declines, one accepts), works the KCC desk (voorblad, redacted contact history, audited citizen lookups, a new case, a status answer, a complaint, warm transfers accepted and rejected), keeps the mandate registries (a decision listed, roles created/raised/deleted, assignments that end, a mandate moved between roles, the delete guard on a referenced role), reads the deadline reports over six seeded terms of a fresh case type (the quarter per type, the dashboard as deltas, the terms that end first, the notices of default with their penalty, the penalty payments and the annual statement), reads the first-response report per case type and per organisation over seeded outcomes, registers notices of default (refusals, premature, a second notice), lodges and reconsiders an objection on the accruing amount and prepares its payout, settles another amount by the decision and the age of the open workload per status (a per-run open and final status, cases 10, 4 and 0 days old and one the schema starts today, a closed case left out), with error paths and non-admin/anonymous refusals on the real objects, removes the goal, finding, hearings, checklist template, organisation role, scoring formula, supplier, bids, evaluations, incident, handovers, takeovers, term instances, term definition, milestones, and the report terms, notices, penalties and payouts; the cases stay because the case schema is archival (delete refused, asserted), and each run seeds fresh ones. Generated by cov/tools/newman-flows/gen_dq.py on the sig-pipeline/state branch.",
                 'schema': 'https://schema.getpostman.com/json/collection/v2.1.0/collection.json'},
        'item': items, 'variable': variables}
 out = f'{repo}/tests/postman/dossiq-api-flows.postman_collection.json'
