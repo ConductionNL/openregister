@@ -29,3 +29,4 @@
 - 2026-12-10T11:15:01Z coordinator merged #3415 too; chain #3416-#3426 re-merged with development 1c025503 (baseline + tasks.md), all mergeable, MERGE PLEASE re-posted
 - 2026-12-10T11:39:43Z run start (acct5, lease app-widget-kit-4). Chain nc-vue #3416-#3426 open, clean (blocked = waits review); nothing to re-post
 - 2026-12-10T11:45:31Z START lp-issues-5 rest (lease lp-issues-5) branch app-lane/widget-kit-4/container-refuses-drops: #3480 AC3 (reopened 9 Dec): Container inner grid acceptWidgets false; PR launchpad#3965 open, vitest 839 green, live pending
+- 2026-12-10T11:58:15Z MERGED launchpad#3965 (70716102, [skip ci]): #3480 AC3, Container inner grid acceptWidgets false (tile dropped on a container stays on the dashboard); live NC34 sqlite container-add-child 4/4, new test red before / green after; comment on #3480 for the author. PR nextcloud-vue#3429 (CnWidgetPicker resume, for #3500) MERGE PLEASE queued
