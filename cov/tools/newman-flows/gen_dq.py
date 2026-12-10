@@ -3622,6 +3622,134 @@ beschikkingen_cleanup = [
         status(200) + t('the setting is removed', "pm.expect(pm.response.json().ocs.meta.status).to.eql('ok');"), who=ADMIN_PW),
 ]
 
+# Part 38 (cov-newman-5 run 3): advice requests asked from a case (/api/cases/{id}/advice-requests and the old
+# /api/vth/... address), their transitions and reminders (/api/advice/{id}/transition|remind), and the next status a
+# case moves to (/api/cases/{id}/next-status). Each advice request raises an advice Decision in decidiq (CI installs it).
+# A request without an advisor answered a 500 and left a half-made row on the case until this part (now 400, refused
+# before anything is stored). Next status: a per-run type with three status types (created out of order; the third has
+# a name per language), cases started at the first, the second and the last status through the type's initialStatus.
+# Not asserted (NOTE queued): the internal advisor named on a request cannot move or read it ('not accessible').
+AV = DQ + '/{{flow_av_case}}/advice-requests'
+AVL = '/index.php/apps/dossiq/api/vth/cases/{{flow_av_case}}/advice-requests'
+ADV = '/index.php/apps/dossiq/api/advice'
+def averr(code, text):
+    return status(code) + t('the refusal says: ' + text, "pm.expect(pm.response.json().error).to.eql(" + json.dumps(text) + ");")
+AV_NONE = t('no advice request is returned', "pm.expect(pm.response.json()).to.not.have.property('advisor');")
+AV_IDS = "const ids = pm.response.json().map((r) => r.id || r['@self'].id);"
+def av_listed(title, present):
+    return t(title, AV_IDS, *[f"pm.expect(ids).to.include(pm.collectionVariables.get('{v}'));" for v in present],
+             f"pm.expect(ids).to.have.lengthOf({len(present)});")
+def ns_is(title, expected):
+    return t(title, f"pm.expect(pm.response.json()).to.eql({expected});")
+advice_requests = [
+    req('seed a case to ask advice on', 'POST', OR + '/case',
+        status(201) + t('the case is stored', save('flow_av_case', 'pm.response.json().id')),
+        body={'title': 'Newman advice on a case', 'caseType': '{{flow_case_type}}'}),
+    req('the case has no advice requests yet', 'GET', AV, status(200) + t('none', "pm.expect(pm.response.json()).to.eql([]);")),
+    req('a request without an advisor is refused', 'POST', AV, averr(400, 'advisor is required') + AV_NONE,
+        body={'subject': 'Fire safety', 'question': 'Is it safe?'}),
+    req('a deadline that is not a date is refused', 'POST', AV,
+        status(400) + t('it names the deadline', "pm.expect(pm.response.json().error).to.include('deadline is not a date');"),
+        body={'advisor': '{{user_name}}', 'deadline': '31-01-2028'}),
+    req('the refused requests left nothing on the case', 'GET', AV, status(200) + t('none', "pm.expect(pm.response.json()).to.eql([]);")),
+    req('a non-admin outsider cannot ask for advice on the case', 'POST', AV, averr(403, 'Not authorized') + AV_NONE, who=USER,
+        body={'advisor': '{{user_name}}'}),
+    req('an anonymous caller cannot ask for advice', 'POST', AV, status(401) + AV_NONE, who=None, body={'advisor': '{{user_name}}'}),
+    req('ask an internal advisor', 'POST', AV,
+        status(201) + t('an internal request, requested by the admin', "const b = pm.response.json();",
+                        "pm.expect(b.case).to.eql(pm.collectionVariables.get('flow_av_case'));", "pm.expect(b.type).to.eql('intern');",
+                        "pm.expect(b.status).to.eql('requested');", "pm.expect(b.advisor).to.eql(pm.variables.replaceIn('{{user_name}}'));",
+                        "pm.expect(b.requestedBy).to.eql(pm.variables.replaceIn('{{admin_user}}'));",
+                        "pm.expect(b.subject).to.eql('Fire safety');", "pm.expect(b.questions).to.eql('Is the escape route wide enough?');",
+                        "pm.expect(b.deadline).to.eql('2099-01-15');", save('flow_av_1', 'b.id')),
+        body={'advisor': '{{user_name}}', 'subject': 'Fire safety', 'question': 'Is the escape route wide enough?',
+              'deadline': '2099-01-15', 'status': 'received', 'requestedBy': 'mallory'}),
+    req('ask an external advisor', 'POST', AV,
+        status(201) + t('an external request', "const b = pm.response.json();", "pm.expect(b.type).to.eql('extern');",
+                        "pm.expect(b.advisor).to.eql('Newman aesthetics committee');", save('flow_av_2', 'b.id')),
+        body={'advisor': 'Newman aesthetics committee', 'kind': 'external', 'subject': 'Aesthetics', 'deadline': '2099-02-01'}),
+    req('ask through the old VTH address', 'POST', AVL,
+        status(201) + t('an internal request on the case', "const b = pm.response.json();",
+                        "pm.expect(b.case).to.eql(pm.collectionVariables.get('flow_av_case'));", save('flow_av_3', 'b.id')),
+        body={'advisor': '{{user_name}}', 'subject': 'Noise'}),
+    req('the case lists the three requests', 'GET', AV, status(200) + av_listed('all three', ['flow_av_1', 'flow_av_2', 'flow_av_3'])),
+    req('the old VTH address lists the same three', 'GET', AVL, status(200) + av_listed('all three', ['flow_av_1', 'flow_av_2', 'flow_av_3'])),
+    req('a non-admin outsider cannot list them', 'GET', AV, averr(403, 'Not authorized'), who=USER),
+    req('an anonymous caller cannot list them', 'GET', AV,
+        status(401) + t('no requests', "pm.expect(pm.response.json()).to.not.be.an('array');"), who=None),
+    req('a transition without a target status is refused', 'POST', ADV + '/{{flow_av_1}}/transition', averr(400, 'to status is required'), body={}),
+    req('an unknown advice status is refused', 'POST', ADV + '/{{flow_av_1}}/transition', averr(400, 'Invalid advice status'), body={'to': 'bogus'}),
+    req('a non-admin outsider cannot move the request', 'POST', ADV + '/{{flow_av_1}}/transition',
+        averr(400, 'Advice request not accessible') + AV_NONE, who=USER, body={'to': 'received'}),
+    req('an anonymous caller cannot move the request', 'POST', ADV + '/{{flow_av_1}}/transition', status(401) + AV_NONE, who=None,
+        body={'to': 'received'}),
+    req('a made-up request cannot be moved', 'POST', ADV + '/' + MISSING + '/transition', averr(400, 'Advice request not accessible'),
+        body={'to': 'received'}),
+    req('remind the external advisor', 'POST', ADV + '/{{flow_av_2}}/remind',
+        status(200) + t('reminded', "pm.expect(pm.response.json()).to.eql({status: 'reminded'});")),
+    req('a non-admin outsider cannot send a reminder', 'POST', ADV + '/{{flow_av_2}}/remind', averr(403, 'Advice request not accessible'), who=USER),
+    req('an anonymous caller cannot send a reminder', 'POST', ADV + '/{{flow_av_2}}/remind',
+        status(401) + t('nothing is sent', "pm.expect(pm.response.json()).to.not.have.property('status', 'reminded');"), who=None),
+    req('a made-up request gets no reminder', 'POST', ADV + '/' + MISSING + '/remind', averr(403, 'Advice request not accessible')),
+    req('the advice is received', 'POST', ADV + '/{{flow_av_1}}/transition',
+        status(200) + t('received with the text and the moment', "const b = pm.response.json();",
+                        "pm.expect(b.id).to.eql(pm.collectionVariables.get('flow_av_1'));", "pm.expect(b.status).to.eql('received');",
+                        "pm.expect(b.adviceText).to.eql('The route is wide enough.');",
+                        "pm.expect(b.receivedAt).to.be.a('string').and.not.empty;",
+                        "pm.expect(b.decisionRef).to.be.a('string').and.not.empty;"),
+        body={'to': 'received', 'adviceText': 'The route is wide enough.'}),
+    req('received advice does not go back to requested', 'POST', ADV + '/{{flow_av_1}}/transition',
+        averr(400, 'Could not update advice request'), body={'to': 'requested'}),
+    req('the case lists the received advice', 'GET', AV,
+        status(200) + t('the first one is received', "const r = pm.response.json().find((x) => (x.id || x['@self'].id) === pm.collectionVariables.get('flow_av_1'));",
+                        "pm.expect(r.status).to.eql('received');", "pm.expect(r.adviceText).to.eql('The route is wide enough.');")),
+]
+advice_requests_cleanup = [
+    req('delete the internal advice request of part 38', 'DELETE', OR + '/adviesAanvraag/{{flow_av_1}}', status(204, 200)),
+    req('delete the external advice request of part 38', 'DELETE', OR + '/adviesAanvraag/{{flow_av_2}}', status(204, 200)),
+    req('delete the advice request asked through the VTH address in part 38', 'DELETE', OR + '/adviesAanvraag/{{flow_av_3}}', status(204, 200)),
+]
+NSP = '/next-status'
+next_status = [
+    req('seed a case type for the next status', 'POST', OR + '/caseType',
+        status(201) + t('the type is stored', save('flow_ns_type', 'pm.response.json().id')), body={'title': 'Newman next status type'}),
+    req('seed its second status first', 'POST', OR + '/statusType',
+        status(201) + t('stored', save('flow_ns_2', 'pm.response.json().id')),
+        body={'name': 'Newman in review', 'caseType': '{{flow_ns_type}}', 'order': 2}),
+    req('seed its first status', 'POST', OR + '/statusType',
+        status(201) + t('stored', save('flow_ns_1', 'pm.response.json().id')),
+        body={'name': 'Newman received', 'caseType': '{{flow_ns_type}}', 'order': 1}),
+    req('seed its last status, named per language', 'POST', OR + '/statusType',
+        status(201) + t('stored', save('flow_ns_3', 'pm.response.json().id')),
+        body={'name': {'nl': 'Newman besloten', 'en': 'Newman decided'}, 'caseType': '{{flow_ns_type}}', 'order': 3}),
+    req('new cases start at the first status', 'PATCH', OR + '/caseType/{{flow_ns_type}}',
+        status(200) + t('the initial status', "pm.expect(pm.response.json().initialStatus).to.eql(pm.collectionVariables.get('flow_ns_1'));"),
+        body={'initialStatus': '{{flow_ns_1}}'}),
+    req('seed a case at the first status', 'POST', OR + '/case',
+        status(201) + t('at the first status', "pm.expect(pm.response.json().status).to.eql(pm.collectionVariables.get('flow_ns_1'));",
+                        save('flow_ns_case_1', 'pm.response.json().id')),
+        body={'title': 'Newman next status, first', 'caseType': '{{flow_ns_type}}'}),
+    req('new cases start at the second status', 'PATCH', OR + '/caseType/{{flow_ns_type}}', status(200), body={'initialStatus': '{{flow_ns_2}}'}),
+    req('seed a case at the second status', 'POST', OR + '/case',
+        status(201) + t('stored', save('flow_ns_case_2', 'pm.response.json().id')),
+        body={'title': 'Newman next status, second', 'caseType': '{{flow_ns_type}}'}),
+    req('new cases start at the last status', 'PATCH', OR + '/caseType/{{flow_ns_type}}', status(200), body={'initialStatus': '{{flow_ns_3}}'}),
+    req('seed a case at the last status', 'POST', OR + '/case',
+        status(201) + t('stored', save('flow_ns_case_3', 'pm.response.json().id')),
+        body={'title': 'Newman next status, last', 'caseType': '{{flow_ns_type}}'}),
+    req('from the first status the next is the second, by order', 'GET', DQ + '/{{flow_ns_case_1}}' + NSP,
+        status(200) + ns_is('the second status, number 2', "{name: 'Newman in review', number: 2}")),
+    req('from the second status the next is the last, in the reader\'s language', 'GET', DQ + '/{{flow_ns_case_2}}' + NSP,
+        status(200) + ns_is('the last status, number 3', "{name: 'Newman decided', number: 3}")),
+    req('from the last status there is no next', 'GET', DQ + '/{{flow_ns_case_3}}' + NSP, status(200) + ns_is('nothing', '{}')),
+    req('a case whose type has no statuses has no next', 'GET', C + NSP, status(200) + ns_is('nothing', '{}')),
+    req('a made-up case is not found', 'GET', DQ + '/' + MISSING + NSP, averr(404, 'Case not found')),
+    req('a non-admin outsider does not find the case', 'GET', DQ + '/{{flow_ns_case_1}}' + NSP,
+        averr(404, 'Case not found') + t('no status', "pm.expect(pm.response.json()).to.not.have.property('name');"), who=USER),
+    req('an anonymous caller cannot read the next status', 'GET', DQ + '/{{flow_ns_case_1}}' + NSP,
+        status(401) + t('no status', "pm.expect(pm.response.json()).to.not.have.property('name');"), who=None),
+]
+
 items = [setup,
          {'name': '01 seed: a case type and two cases', 'item': seed},
          {'name': '02 seeded: case goals (add, list, close as met)', 'item': goals},
@@ -3660,16 +3788,17 @@ items = [setup,
          {'name': '35 seeded: sub-cases (check, make, list, count, read the parent, no grandchildren, unlink)', 'item': subcases},
          {'name': '36 seeded: advice requests (ask, refusals, received, extension, external link, answered with terms, closed, withdrawn, deleted; due soon, overdue, bottlenecks, board, inbox)', 'item': consultations},
          {'name': '37 seeded: beschikkingen (compose, refusals, change, approve, signing without filinq, signed, audit packet, sent, corrected)', 'item': beschikkingen},
-         {'name': '98 cleanup', 'item': cleanup + sub_cleanup + kcc_cleanup + kcc_contacts_cleanup + kcc_belplan_cleanup + kcc_desk_cleanup + mandate_reg_cleanup + term_defs_cleanup + reports_cleanup + notices_cleanup + info_requests_cleanup + consultations_cleanup + beschikkingen_cleanup}] + teardown
+         {'name': '38 seeded: advice asked from a case (refusals, internal, external, the old address, received, reminded) and the next status of a case', 'item': advice_requests + next_status},
+         {'name': '98 cleanup', 'item': cleanup + sub_cleanup + kcc_cleanup + kcc_contacts_cleanup + kcc_belplan_cleanup + kcc_desk_cleanup + mandate_reg_cleanup + term_defs_cleanup + reports_cleanup + notices_cleanup + info_requests_cleanup + consultations_cleanup + beschikkingen_cleanup + advice_requests_cleanup}] + teardown
 if os.environ.get('DQ_WITHOUT_TERMFOLLOW'):
     # dossiq#9241 (term-follow decline fix) not on the base yet: leave part 17 out.
     items = [i for i in items if not i.get('name', '').startswith('22 ')]
     for i in items:
         if i.get('name') == '98 cleanup':
             i['item'] = [r for r in i['item'] if 'flow_tf_' not in json.dumps(r)]
-variables = read['variable'] + [{'key': k, 'value': ''} for k in ('flow_case_type', 'flow_case', 'flow_case_2', 'flow_goal', 'flow_finding_type', 'flow_finding_case', 'flow_session_type', 'flow_session_case', 'flow_finding', 'flow_far', 'flow_near', 'flow_session', 'flow_session_waived', 'flow_template', 'flow_run', 'flow_link_type', 'flow_link_case', 'flow_link_parent', 'flow_adm_type', 'flow_adm_case', 'flow_ref_role', 'flow_ref_type', 'flow_ref_type_2', 'flow_ref_case', 'flow_ref_case_2', 'flow_formula', 'flow_tender', 'flow_supplier', 'flow_bid_1', 'flow_bid_2', 'flow_bid_3', 'flow_evaluation_1', 'flow_evaluation_2', 'flow_work_case', 'flow_incident', 'flow_life_type', 'flow_life_case', 'flow_acts_case', 'flow_hand_case', 'flow_transfer_1', 'flow_transfer_2', 'flow_cust_case', 'flow_takeover_1', 'flow_takeover_2', 'flow_cust_moved_at', 'flow_arch_case', 'flow_term_slug', 'flow_term_type', 'flow_term_def', 'flow_term_case', 'flow_term_auto', 'flow_term', 'flow_term_end', 'flow_term_far', 'flow_term_ext', 'flow_term_sup', 'flow_ms_type', 'flow_ms_1', 'flow_ms_2', 'flow_ms_other', 'flow_ms_case', 'flow_ms_rec', 'flow_tf_source', 'flow_tf_first', 'flow_tf_second', 'flow_tf_term_source', 'flow_tf_term_first', 'flow_tf_term_second', 'flow_tf_source_end', 'flow_tf_first_end', 'flow_tf_second_end', 'flow_tf_source_new', 'flow_tf_first_new', 'flow_tf_task_first', 'flow_tf_task_second', 'flow_handler', 'flow_handler_password', 'flow_handler_token', 'flow_sub_start', 'flow_sub_end', 'flow_sub_type', 'flow_sub_case', 'flow_sub', 'flow_sub_scoped', 'flow_sub_again', 'flow_kcc_run', 'flow_kcc_agent_1', 'flow_kcc_agent_2', 'flow_kcc_agent_3', 'flow_kcc_rule_a', 'flow_kcc_rule_b', 'flow_cm_1', 'flow_cm_2', 'flow_cb', 'flow_spec_1', 'flow_spec_2', 'flow_spec_3', 'flow_belplan', 'flow_kcc_cm', 'flow_kcc_new_case', 'flow_kcc_draft', 'flow_kcc_klacht', 'flow_kcc_klacht_deadline', 'flow_kcc_tr_1', 'flow_kcc_tr_2', 'flow_kcc_tr_3', 'flow_kcc_tr_4', 'flow_mr_decision', 'flow_mr_role_a', 'flow_mr_role_b', 'flow_mr_role_b_gone', 'flow_mr_assign_old', 'flow_mr_assign', 'flow_mr_mandate', 'flow_tdef', 'flow_rep_slug', 'flow_rep_title', 'flow_rep_type', 'flow_rep_case_a', 'flow_rep_case_b', 'flow_rep_case_c', 'flow_rep_case_d', 'flow_rep_kpi0', 'flow_rep_soon1', 'flow_rep_soon3', 'flow_rep_met', 'flow_rep_late', 'flow_rep_run', 'flow_rep_exceeded', 'flow_rep_ext', 'flow_rep_paused', 'flow_rep_notice_1', 'flow_rep_notice_2', 'flow_rep_calc_1', 'flow_rep_calc_2', 'flow_rep_pay_1', 'flow_rep_pay_2', 'flow_fr_slug', 'flow_fr_org', 'flow_fr_type', 'flow_wl_open0', 'flow_wl_minus10', 'flow_wl_minus4', 'flow_wl_plus2', 'flow_wl_slug', 'flow_wl_type', 'flow_wl_open', 'flow_wl_final', 'flow_wl_type_2', 'flow_wl_final_2', 'flow_nd_run', 'flow_nd_type', 'flow_nd_case_x', 'flow_nd_case_y', 'flow_nd_case_r', 'flow_nd_case_n', 'flow_nd_term_x', 'flow_nd_term_y', 'flow_nd_term_r', 'flow_nd_x', 'flow_nd_x2', 'flow_nd_y', 'flow_nd_aa_x', 'flow_nd_aa_y', 'flow_nd_payout', 'flow_ir_slug', 'flow_ir_type', 'flow_ir_def', 'flow_ir_case', 'flow_ir_plain', 'flow_ir_term', 'flow_ir_end', 'flow_ir_request', 'flow_dz_child_type', 'flow_dz_other_type', 'flow_dz_parent_type', 'flow_dz_parent', 'flow_dz_child', 'flow_cn_run', 'flow_cn_soon', 'flow_cn_past', 'flow_cn_today', 'flow_cn_case', 'flow_cn_body', 'flow_cn_1', 'flow_cn_2', 'flow_cn_3', 'flow_cn_share', 'flow_bs_today', 'flow_bs_objection_end', 'flow_bs_type', 'flow_bs_case', 'flow_bs_1', 'flow_bs_ref', 'flow_bs_m', 'flow_bs_2', 'flow_bs_ref_2')]
+variables = read['variable'] + [{'key': k, 'value': ''} for k in ('flow_case_type', 'flow_case', 'flow_case_2', 'flow_goal', 'flow_finding_type', 'flow_finding_case', 'flow_session_type', 'flow_session_case', 'flow_finding', 'flow_far', 'flow_near', 'flow_session', 'flow_session_waived', 'flow_template', 'flow_run', 'flow_link_type', 'flow_link_case', 'flow_link_parent', 'flow_adm_type', 'flow_adm_case', 'flow_ref_role', 'flow_ref_type', 'flow_ref_type_2', 'flow_ref_case', 'flow_ref_case_2', 'flow_formula', 'flow_tender', 'flow_supplier', 'flow_bid_1', 'flow_bid_2', 'flow_bid_3', 'flow_evaluation_1', 'flow_evaluation_2', 'flow_work_case', 'flow_incident', 'flow_life_type', 'flow_life_case', 'flow_acts_case', 'flow_hand_case', 'flow_transfer_1', 'flow_transfer_2', 'flow_cust_case', 'flow_takeover_1', 'flow_takeover_2', 'flow_cust_moved_at', 'flow_arch_case', 'flow_term_slug', 'flow_term_type', 'flow_term_def', 'flow_term_case', 'flow_term_auto', 'flow_term', 'flow_term_end', 'flow_term_far', 'flow_term_ext', 'flow_term_sup', 'flow_ms_type', 'flow_ms_1', 'flow_ms_2', 'flow_ms_other', 'flow_ms_case', 'flow_ms_rec', 'flow_tf_source', 'flow_tf_first', 'flow_tf_second', 'flow_tf_term_source', 'flow_tf_term_first', 'flow_tf_term_second', 'flow_tf_source_end', 'flow_tf_first_end', 'flow_tf_second_end', 'flow_tf_source_new', 'flow_tf_first_new', 'flow_tf_task_first', 'flow_tf_task_second', 'flow_handler', 'flow_handler_password', 'flow_handler_token', 'flow_sub_start', 'flow_sub_end', 'flow_sub_type', 'flow_sub_case', 'flow_sub', 'flow_sub_scoped', 'flow_sub_again', 'flow_kcc_run', 'flow_kcc_agent_1', 'flow_kcc_agent_2', 'flow_kcc_agent_3', 'flow_kcc_rule_a', 'flow_kcc_rule_b', 'flow_cm_1', 'flow_cm_2', 'flow_cb', 'flow_spec_1', 'flow_spec_2', 'flow_spec_3', 'flow_belplan', 'flow_kcc_cm', 'flow_kcc_new_case', 'flow_kcc_draft', 'flow_kcc_klacht', 'flow_kcc_klacht_deadline', 'flow_kcc_tr_1', 'flow_kcc_tr_2', 'flow_kcc_tr_3', 'flow_kcc_tr_4', 'flow_mr_decision', 'flow_mr_role_a', 'flow_mr_role_b', 'flow_mr_role_b_gone', 'flow_mr_assign_old', 'flow_mr_assign', 'flow_mr_mandate', 'flow_tdef', 'flow_rep_slug', 'flow_rep_title', 'flow_rep_type', 'flow_rep_case_a', 'flow_rep_case_b', 'flow_rep_case_c', 'flow_rep_case_d', 'flow_rep_kpi0', 'flow_rep_soon1', 'flow_rep_soon3', 'flow_rep_met', 'flow_rep_late', 'flow_rep_run', 'flow_rep_exceeded', 'flow_rep_ext', 'flow_rep_paused', 'flow_rep_notice_1', 'flow_rep_notice_2', 'flow_rep_calc_1', 'flow_rep_calc_2', 'flow_rep_pay_1', 'flow_rep_pay_2', 'flow_fr_slug', 'flow_fr_org', 'flow_fr_type', 'flow_wl_open0', 'flow_wl_minus10', 'flow_wl_minus4', 'flow_wl_plus2', 'flow_wl_slug', 'flow_wl_type', 'flow_wl_open', 'flow_wl_final', 'flow_wl_type_2', 'flow_wl_final_2', 'flow_nd_run', 'flow_nd_type', 'flow_nd_case_x', 'flow_nd_case_y', 'flow_nd_case_r', 'flow_nd_case_n', 'flow_nd_term_x', 'flow_nd_term_y', 'flow_nd_term_r', 'flow_nd_x', 'flow_nd_x2', 'flow_nd_y', 'flow_nd_aa_x', 'flow_nd_aa_y', 'flow_nd_payout', 'flow_ir_slug', 'flow_ir_type', 'flow_ir_def', 'flow_ir_case', 'flow_ir_plain', 'flow_ir_term', 'flow_ir_end', 'flow_ir_request', 'flow_dz_child_type', 'flow_dz_other_type', 'flow_dz_parent_type', 'flow_dz_parent', 'flow_dz_child', 'flow_cn_run', 'flow_cn_soon', 'flow_cn_past', 'flow_cn_today', 'flow_cn_case', 'flow_cn_body', 'flow_cn_1', 'flow_cn_2', 'flow_cn_3', 'flow_cn_share', 'flow_bs_today', 'flow_bs_objection_end', 'flow_bs_type', 'flow_bs_case', 'flow_bs_1', 'flow_bs_ref', 'flow_bs_m', 'flow_bs_2', 'flow_bs_ref_2', 'flow_av_case', 'flow_av_1', 'flow_av_2', 'flow_av_3', 'flow_ns_type', 'flow_ns_1', 'flow_ns_2', 'flow_ns_3', 'flow_ns_case_1', 'flow_ns_case_2', 'flow_ns_case_3')]
 col = {'info': {'name': 'dossiq-api-flows',
-                'description': "Seeded success paths on dossiq's own case routes: seeds a case type and two cases through the OpenRegister objects API, then adds/lists/closes a goal, checks the access purpose, relates/unrelates the cases (both sides), records/approves a finding with the letter refusals, plans/attends/minutes/waives a hearing, submits conforming and failing checklist runs, links and unlinks a declared relation role, judges admissibility and checks the refusal guards, refuses a case to a declared role's team and to a destination no role answers, scores admissible bids with the case's price-quality formula and reads the ranked evaluation matrix, raises and clears the attention flag, claims and releases a case, records/assigns/settles an incident, suspends/resumes/extends a case up to its limit, holds and releases a case, records incompleteness, drafts and promotes a case, hands a case to a team (refused, then accepted), merges a duplicate case into another, reads a case's chain of custody and its holder on a day, asks for a takeover that is refused and then accepted (the chain moves, the seat follows) and reads the unit's holdings, archives a finished case, restores it and archives it again, opens a case's statutory term (by itself and by hand), pauses, resumes, extends it to its ceiling and past it as a supervisor, completes it and reads its history, marks a milestone, reads the progress and the board and reverses it, offers a moved term to the cases that wait on it (one declines, one accepts), works the KCC desk (voorblad, redacted contact history, audited citizen lookups, a new case, a status answer, a complaint, warm transfers accepted and rejected), keeps the mandate registries (a decision listed, roles created/raised/deleted, assignments that end, a mandate moved between roles, the delete guard on a referenced role), reads the deadline reports over six seeded terms of a fresh case type (the quarter per type, the dashboard as deltas, the terms that end first, the notices of default with their penalty, the penalty payments and the annual statement), reads the first-response report per case type and per organisation over seeded outcomes, registers notices of default (refusals, premature, a second notice), lodges and reconsiders an objection on the accruing amount and prepares its payout, settles another amount by the decision, asks an applicant for two documents (the term suspended, a partial and then a full answer, the term resumed, read through the case's terms, its citizen view and its requests), makes, lists, counts and unlinks a sub-case under a parent whose type allows it (refusing a type it does not allow and a grandchild), composes a beschikking, changes, approves and (standing in for filinq) signs it, reads its audit packet, sends it as digital post and corrects it with a wijzigingsbeschikking, asks an advisory body for advice three times (one received, given more time, linked externally, answered with terms and closed; one late; one withdrawn and deleted) and reads what is due soon, overdue, the bottleneck report, the board and the inbox and the age of the open workload per status (a per-run open and final status, cases 10, 4 and 0 days old and one the schema starts today, a closed case left out), with error paths and non-admin/anonymous refusals on the real objects, removes the goal, finding, hearings, checklist template, organisation role, scoring formula, supplier, bids, evaluations, incident, handovers, takeovers, term instances, term definition, milestones, and the report terms, notices, penalties and payouts, and the information request with its term; the cases stay because the case schema is archival (delete refused, asserted), and each run seeds fresh ones. Generated by cov/tools/newman-flows/gen_dq.py on the sig-pipeline/state branch.",
+                'description': "Seeded success paths on dossiq's own case routes: seeds a case type and two cases through the OpenRegister objects API, then adds/lists/closes a goal, checks the access purpose, relates/unrelates the cases (both sides), records/approves a finding with the letter refusals, plans/attends/minutes/waives a hearing, submits conforming and failing checklist runs, links and unlinks a declared relation role, judges admissibility and checks the refusal guards, refuses a case to a declared role's team and to a destination no role answers, scores admissible bids with the case's price-quality formula and reads the ranked evaluation matrix, raises and clears the attention flag, claims and releases a case, records/assigns/settles an incident, suspends/resumes/extends a case up to its limit, holds and releases a case, records incompleteness, drafts and promotes a case, hands a case to a team (refused, then accepted), merges a duplicate case into another, reads a case's chain of custody and its holder on a day, asks for a takeover that is refused and then accepted (the chain moves, the seat follows) and reads the unit's holdings, archives a finished case, restores it and archives it again, opens a case's statutory term (by itself and by hand), pauses, resumes, extends it to its ceiling and past it as a supervisor, completes it and reads its history, marks a milestone, reads the progress and the board and reverses it, offers a moved term to the cases that wait on it (one declines, one accepts), works the KCC desk (voorblad, redacted contact history, audited citizen lookups, a new case, a status answer, a complaint, warm transfers accepted and rejected), keeps the mandate registries (a decision listed, roles created/raised/deleted, assignments that end, a mandate moved between roles, the delete guard on a referenced role), reads the deadline reports over six seeded terms of a fresh case type (the quarter per type, the dashboard as deltas, the terms that end first, the notices of default with their penalty, the penalty payments and the annual statement), reads the first-response report per case type and per organisation over seeded outcomes, registers notices of default (refusals, premature, a second notice), lodges and reconsiders an objection on the accruing amount and prepares its payout, settles another amount by the decision, asks an applicant for two documents (the term suspended, a partial and then a full answer, the term resumed, read through the case's terms, its citizen view and its requests), makes, lists, counts and unlinks a sub-case under a parent whose type allows it (refusing a type it does not allow and a grandchild), composes a beschikking, changes, approves and (standing in for filinq) signs it, reads its audit packet, sends it as digital post and corrects it with a wijzigingsbeschikking, asks advice from a case (internal, external, through the old VTH address), receives and reminds it, reads the next status of cases at the first, second and last status, asks an advisory body for advice three times (one received, given more time, linked externally, answered with terms and closed; one late; one withdrawn and deleted) and reads what is due soon, overdue, the bottleneck report, the board and the inbox and the age of the open workload per status (a per-run open and final status, cases 10, 4 and 0 days old and one the schema starts today, a closed case left out), with error paths and non-admin/anonymous refusals on the real objects, removes the goal, finding, hearings, checklist template, organisation role, scoring formula, supplier, bids, evaluations, incident, handovers, takeovers, term instances, term definition, milestones, and the report terms, notices, penalties and payouts, and the information request with its term; the cases stay because the case schema is archival (delete refused, asserted), and each run seeds fresh ones. Generated by cov/tools/newman-flows/gen_dq.py on the sig-pipeline/state branch.",
                 'schema': 'https://schema.getpostman.com/json/collection/v2.1.0/collection.json'},
        'item': items, 'variable': variables}
 out = f'{repo}/tests/postman/dossiq-api-flows.postman_collection.json'
