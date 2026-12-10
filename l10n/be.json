@@ -3310,7 +3310,20 @@
         "Sign in to take ownership of a record": "Увайдзіце, каб стаць уладальнікам запісу",
         "Only the owner or an administrator may change who owns this record": "Толькі ўладальнік або адміністратар можа змяняць уладальніка гэтага запісу",
         "Only an administrator may assign a record to somebody else": "Толькі адміністратар можа прызначыць запіс камусьці іншаму",
-        "Authentication is required for this object action": "Для гэтага дзеяння з аб'ектам патрэбна аўтэнтыфікацыя"
+        "Authentication is required for this object action": "Для гэтага дзеяння з аб'ектам патрэбна аўтэнтыфікацыя",
+        "A reason is required to take emergency access": "Для атрымання экстранага доступу патрэбна прычына",
+        "Emergency access is taken by a signed-in user": "Экстраны доступ можа атрымаць толькі карыстальнік, які ўвайшоў",
+        "You may not take emergency access on this schema": "Вам нельга атрымліваць экстраны доступ у гэтай схеме",
+        "You do not have permission to withdraw entries on this object": "У вас няма дазволу адклікаць запісы гэтага аб’екта",
+        "You do not have permission to pin entries on this object": "У вас няма дазволу замацоўваць запісы гэтага аб’екта",
+        "You do not have permission to close follow-ups on this object": "У вас няма дазволу закрываць наступныя дзеянні гэтага аб’екта",
+        "You do not have permission to close or reopen this record to new entries": "У вас няма дазволу закрываць ці паўторна адкрываць гэты запіс для новых запісаў",
+        "A broadcast needs a subject.": "Аб’яве патрэбна тэма.",
+        "A broadcast cannot end before it starts.": "Аб’ява не можа скончыцца раней, чым пачнецца.",
+        "Email already linked to this object": "Гэты ліст ужо звязаны з гэтым аб’ектам",
+        "No user logged in": "Ніводны карыстальнік не ўвайшоў",
+        "Mail message not found": "Ліст не знойдзены",
+        "Email link not found": "Сувязь з лістом не знойдзена"
     },
     "pluralForm": "nplurals=4; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : n%10==0 || (n%10>=5 && n%10<=9) || (n%100>=11 && n%100<=14)? 2 : 3);",
     "plurals": {

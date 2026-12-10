@@ -3304,7 +3304,20 @@
         "Sign in to take ownership of a record": "Logg inn for å overta eierskapet til en post",
         "Only the owner or an administrator may change who owns this record": "Bare eieren eller en administrator kan endre hvem som eier denne posten",
         "Only an administrator may assign a record to somebody else": "Bare en administrator kan tildele en post til noen andre",
-        "Authentication is required for this object action": "Denne objekthandlingen krever autentisering"
+        "Authentication is required for this object action": "Denne objekthandlingen krever autentisering",
+        "A reason is required to take emergency access": "En begrunnelse kreves for å ta nødtilgang",
+        "Emergency access is taken by a signed-in user": "Nødtilgang kan bare tas av en innlogget bruker",
+        "You may not take emergency access on this schema": "Du kan ikke ta nødtilgang på dette skjemaet",
+        "You do not have permission to withdraw entries on this object": "Du har ikke tillatelse til å trekke tilbake innlegg på dette objektet",
+        "You do not have permission to pin entries on this object": "Du har ikke tillatelse til å feste innlegg på dette objektet",
+        "You do not have permission to close follow-ups on this object": "Du har ikke tillatelse til å lukke oppfølginger på dette objektet",
+        "You do not have permission to close or reopen this record to new entries": "Du har ikke tillatelse til å lukke eller gjenåpne denne posten for nye innlegg",
+        "A broadcast needs a subject.": "En kunngjøring trenger et emne.",
+        "A broadcast cannot end before it starts.": "En kunngjøring kan ikke slutte før den begynner.",
+        "Email already linked to this object": "E-posten er allerede knyttet til dette objektet",
+        "No user logged in": "Ingen bruker logget inn",
+        "Mail message not found": "E-postmelding ikke funnet",
+        "Email link not found": "E-posttilknytning ikke funnet"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

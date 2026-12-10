@@ -3304,7 +3304,20 @@
         "Sign in to take ownership of a record": "Mellt Iech un, fir d'Besëtzerschaft vun engem Datesaz z'iwwerhuelen",
         "Only the owner or an administrator may change who owns this record": "Nëmmen de Besëtzer oder en Administrateur däerf änneren, wiem dësen Datesaz gehéiert",
         "Only an administrator may assign a record to somebody else": "Nëmmen en Administrateur däerf en Datesaz engem aneren zouweisen",
-        "Authentication is required for this object action": "Fir dës Objetaktioun ass eng Authentifizéierung néideg"
+        "Authentication is required for this object action": "Fir dës Objetaktioun ass eng Authentifizéierung néideg",
+        "A reason is required to take emergency access": "Fir en Noutzougang ze huelen ass e Grond néideg",
+        "Emergency access is taken by a signed-in user": "En Noutzougang kann nëmmen en ageloggte Benotzer huelen",
+        "You may not take emergency access on this schema": "Dir däerft op dësem Schema keen Noutzougang huelen",
+        "You do not have permission to withdraw entries on this object": "Dir hutt keng Berechtegung, Entréeë vun dësem Objet zréckzezéien",
+        "You do not have permission to pin entries on this object": "Dir hutt keng Berechtegung, Entréeë vun dësem Objet unzepinnen",
+        "You do not have permission to close follow-ups on this object": "Dir hutt keng Berechtegung, Suiviaufgabe vun dësem Objet ofzeschléissen",
+        "You do not have permission to close or reopen this record to new entries": "Dir hutt keng Berechtegung, dësen Datesaz fir nei Entréeën zouzemaachen oder nees opzemaachen",
+        "A broadcast needs a subject.": "Eng Matdeelung brauch e Sujet.",
+        "A broadcast cannot end before it starts.": "Eng Matdeelung kann net ophalen, ier se ufänkt.",
+        "Email already linked to this object": "Dës E-Mail ass schonn mat dësem Objet verbonnen",
+        "No user logged in": "Kee Benotzer ageloggt",
+        "Mail message not found": "E-Mail-Message net fonnt",
+        "Email link not found": "E-Mail-Verbindung net fonnt"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {
