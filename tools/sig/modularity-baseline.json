@@ -603,6 +603,7 @@
   "lib/Kernel/Contracts/Core/ObjectAuditEntry.php",
   "lib/Kernel/Contracts/Core/ObjectAuditRecorderInterface.php",
   "lib/Kernel/Contracts/Core/ObjectDestructionInterface.php",
+  "lib/Kernel/Contracts/Core/ObjectDraftsInterface.php",
   "lib/Kernel/Contracts/Core/ObjectFileRecordsInterface.php",
   "lib/Kernel/Contracts/Core/ObjectFileRightsInterface.php",
   "lib/Kernel/Contracts/Core/ObjectFilesArchiveInterface.php",
@@ -1282,15 +1283,12 @@
   "lib/Service/Object/DeletionOptions.php",
   "lib/Service/Object/DenialQuestion.php",
   "lib/Service/Object/DraftAddress.php",
-  "lib/Service/Object/DraftFinder.php",
   "lib/Service/Object/DraftOwner.php",
   "lib/Service/Object/DraftService.php",
-  "lib/Service/Object/DraftStatusPolicy.php",
   "lib/Service/Object/FileWriteGuardInterface.php",
   "lib/Service/Object/GroupRuleRequest.php",
   "lib/Service/Object/IntegrityAuditEntry.php",
   "lib/Service/Object/ObjectCacheMaintenanceInterface.php",
-  "lib/Service/Object/ObjectEventGate.php",
   "lib/Service/Object/ObjectReadersInterface.php",
   "lib/Service/Object/ObjectValidatorInterface.php",
   "lib/Service/Object/OwnDraftSearch.php",
@@ -1527,7 +1525,7 @@
  "exposed_loc": {
   "Compliance": 5002,
   "Configuration": 897,
-  "Core": 29547,
+  "Core": 29240,
   "Files": 1306,
   "Integrations": 7077,
   "Kernel": 10747,
@@ -2123,6 +2121,6 @@
   "lib/Support/UnknownFilterKeys.php"
  ],
  "kernel_loc": 12607,
- "total_loc": 548613,
+ "total_loc": 548645,
  "violation_degree": 0.0099
 }
