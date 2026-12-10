@@ -38,6 +38,7 @@
   "lib/BackgroundJob/ActorForwardedJob.php",
   "lib/BackgroundJob/BlobGroup.php",
   "lib/BackgroundJob/BlobMigrationRun.php",
+  "lib/BackgroundJob/CalendarLinkBackfillRun.php",
   "lib/BackgroundJob/ConfiguredJobRuntime.php",
   "lib/BackgroundJob/JobRuntime.php",
   "lib/BackgroundJob/ProcessesJobHandlesInterface.php",
@@ -45,6 +46,7 @@
   "lib/BackgroundJob/RecordedQueuedJob.php",
   "lib/BackgroundJob/RecordsItsRuns.php",
   "lib/BackgroundJob/Support/ActorForwardingServices.php",
+  "lib/BackgroundJob/Support/BackfillCalendarLinksPlatform.php",
   "lib/BulkAction/BulkActionInterface.php",
   "lib/BulkAction/BulkActionOutcomeInterface.php",
   "lib/BulkAction/BulkActionRegistrar.php",
@@ -214,7 +216,6 @@
   "lib/Db/EmailLink.php",
   "lib/Db/EmailLinkMapperInterface.php",
   "lib/Db/EmptyJsonHydration.php",
-  "lib/Db/EmptyPropertyClaim.php",
   "lib/Db/EntityRelation.php",
   "lib/Db/FilesMapperRegistrar.php",
   "lib/Db/Flow.php",
@@ -1499,11 +1500,11 @@
   "lib/Support/UnknownFilterKeys.php"
  ],
  "exposed_loc": {
-  "Compliance": 4990,
+  "Compliance": 5002,
   "Configuration": 897,
-  "Core": 29203,
+  "Core": 29191,
   "Files": 1306,
-  "Integrations": 6521,
+  "Integrations": 6528,
   "Kernel": 10757,
   "Notifications": 1839,
   "Platform": 0,
@@ -2098,6 +2099,6 @@
   "lib/Support/UnknownFilterKeys.php"
  ],
  "kernel_loc": 12617,
- "total_loc": 549031,
- "violation_degree": 0.0091
+ "total_loc": 549042,
+ "violation_degree": 0.0096
 }
