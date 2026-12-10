@@ -26,7 +26,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Listener;
 
-use OCA\OpenRegister\Db\MagicMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Service\CommentsCollectionCatalog;
 use OCP\Comments\CommentsEntityEvent;
 use OCP\EventDispatcher\Event;
@@ -54,9 +54,9 @@ class CommentsEntityListener implements IEventListener {
 	/**
 	 * Object entity mapper for validating object existence.
 	 *
-	 * @var MagicMapperInterface
+	 * @var ObjectReaderInterface
 	 */
-	private readonly MagicMapperInterface $objectEntityMapper;
+	private readonly ObjectReaderInterface $objectEntityMapper;
 
 	/**
 	 * Logger for error reporting.
@@ -68,7 +68,7 @@ class CommentsEntityListener implements IEventListener {
 	/**
 	 * Constructor.
 	 *
-	 * @param MagicMapperInterface $objectEntityMapper Mapper for object validation
+	 * @param ObjectReaderInterface $objectEntityMapper Mapper for object validation
 	 * @param LoggerInterface $logger Logger for error reporting
 	 * @param CommentsCollectionCatalog $collections The collections and the pairs each accepts
 	 *
@@ -77,7 +77,7 @@ class CommentsEntityListener implements IEventListener {
 	 * @spec openspec/specs/event-driven-architecture/spec.md
 	 */
 	public function __construct(
-		MagicMapperInterface $objectEntityMapper,
+		ObjectReaderInterface $objectEntityMapper,
 		LoggerInterface $logger,
 		private readonly CommentsCollectionCatalog $collections,
 	) {

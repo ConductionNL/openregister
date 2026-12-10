@@ -137,4 +137,15 @@ interface ObjectAccessInterface {
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
 	 */
 	public function clearPermissionCache(): void;
+
+	/**
+	 * Forget the inherit-from-public verdicts cached for one schema, or for every schema when null.
+	 *
+	 * @param int|null $schemaId The schema whose verdicts are forgotten; null for all.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function clearInheritFromPublicCache(?int $schemaId=null): void;
 }//end interface

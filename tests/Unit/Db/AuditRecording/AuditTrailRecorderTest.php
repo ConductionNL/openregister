@@ -48,6 +48,18 @@ class AuditTrailRecorderTest extends TestCase {
 		(new AuditTrailRecorder($mapper))->recordChange($old, $new);
 	}//end testRecordChangeWritesTheChangeWithTheDefaultActionAndNoCascade()
 
+	public function testRecordChangeWritesTheNamedActionWhenOneIsGiven(): void {
+		$old = new ObjectEntity();
+		$new = new ObjectEntity();
+		$mapper = $this->createMock(AuditTrailMapperInterface::class);
+		$mapper->expects($this->once())
+			->method('createAuditTrail')
+			->with($this->identicalTo($old), $this->identicalTo($new), 'freeze', null)
+			->willReturn(new AuditTrail());
+
+		(new AuditTrailRecorder($mapper))->recordChange($old, $new, 'freeze');
+	}//end testRecordChangeWritesTheNamedActionWhenOneIsGiven()
+
 	public function testRecordChangeAcceptsACreateAndADelete(): void {
 		$object = new ObjectEntity();
 		$seen = [];

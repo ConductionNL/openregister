@@ -51,14 +51,15 @@ final class AuditTrailRecorder implements AuditRecorderInterface {
 	 * Record the change from one state of an object to another.
 	 *
 	 * @param ObjectEntity|null $old The object before the change (null on create).
-	 * @param ObjectEntity|null $new The object after the change (null on delete).
+	 * @param ObjectEntity|null $new    The object after the change (null on delete).
+	 * @param string|null       $action The action recorded; null derives it from old and new.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md
 	 */
-	public function recordChange(?ObjectEntity $old, ?ObjectEntity $new): void {
-		$this->mapper->createAuditTrail(old: $old, new: $new);
+	public function recordChange(?ObjectEntity $old, ?ObjectEntity $new, ?string $action=null): void {
+		$this->mapper->createAuditTrail(old: $old, new: $new, action: $action);
 	}//end recordChange()
 
 	/**

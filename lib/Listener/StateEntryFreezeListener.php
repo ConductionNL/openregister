@@ -34,10 +34,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Listener;
 
 use DateTime;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Event\ObjectTransitionedEvent;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditRecorderInterface;
 use OCA\OpenRegister\Listener\Support\EventSchemaLookup;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
@@ -66,13 +66,13 @@ class StateEntryFreezeListener implements IEventListener {
 	 * Constructor.
 	 *
 	 * @param EventSchemaLookup         $lookup     The schema, register and object tables, and the logger.
-	 * @param AuditTrailMapperInterface $auditTrail Where the freeze is recorded.
+	 * @param AuditRecorderInterface    $auditTrail Where the freeze is recorded.
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
 	 */
 	public function __construct(
 		private readonly EventSchemaLookup $lookup,
-		private readonly AuditTrailMapperInterface $auditTrail,
+		private readonly AuditRecorderInterface $auditTrail,
 	) {
 	}//end __construct()
 
@@ -173,6 +173,6 @@ class StateEntryFreezeListener implements IEventListener {
 			oldEntity: $before
 		);
 
-		$this->auditTrail->createAuditTrail(old: $before, new: $saved, action: 'freeze');
+		$this->auditTrail->recordChange(old: $before, new: $saved, action: 'freeze');
 	}//end freeze()
 }//end class
