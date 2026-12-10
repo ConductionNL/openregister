@@ -158,6 +158,7 @@ use OCA\OpenRegister\Service\Object\ObjectEventGateInterface;
 use OCA\OpenRegister\Service\Object\ObjectNameWriterInterface;
 use OCA\OpenRegister\Service\Object\ObjectReadAccess;
 use OCA\OpenRegister\Service\Object\ObjectReadAccessInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReadAccessInterface as CoreObjectReadAccessInterface;
 use OCA\OpenRegister\Service\Object\ObjectUpdateRights;
 use OCA\OpenRegister\Service\Object\ObjectReadersInterface;
 use OCA\OpenRegister\Service\Object\ObjectSlugBackfillService;
@@ -242,6 +243,7 @@ use OCA\OpenRegister\Service\Rbac\ObjectAccessReport;
 use OCA\OpenRegister\Service\Rbac\ObjectAccessReportInterface;
 use OCA\OpenRegister\Service\Rbac\ObjectGrantResolver;
 use OCA\OpenRegister\Service\Rbac\ObjectGrantResolverInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectGrantResolverInterface as CoreObjectGrantResolverInterface;
 use OCA\OpenRegister\Service\Rbac\ObjectGrantsReport;
 use OCA\OpenRegister\Service\Rbac\ObjectGrantsReportInterface;
 use OCA\OpenRegister\Service\Rbac\ObjectOwnershipService;
@@ -494,6 +496,7 @@ final class CoreServiceBindings {
 		ObjectEventGateInterface::class => ObjectEventGate::class,
 		ObjectNameWriterInterface::class => CacheHandler::class,
 		ObjectReadAccessInterface::class => ObjectReadAccess::class,
+		CoreObjectReadAccessInterface::class => ObjectReadAccess::class,
 		ObjectReadCheckInterface::class => ObjectReadAccess::class,
 		ObjectUpdateRightsInterface::class => ObjectUpdateRights::class,
 		CalculationRecomputeQueueInterface::class => CalculationRecomputeQueue::class,
@@ -565,6 +568,7 @@ final class CoreServiceBindings {
 		MatrixRowKeys::class => MatrixRowWhere::class,
 		ObjectAccessReportInterface::class => ObjectAccessReport::class,
 		ObjectGrantResolverInterface::class => ObjectGrantResolver::class,
+		CoreObjectGrantResolverInterface::class => ObjectGrantResolver::class,
 		ObjectGrantsReportInterface::class => ObjectGrantsReport::class,
 		ObjectOwnershipServiceInterface::class => ObjectOwnershipService::class,
 		ObjectScopeResolverInterface::class => ObjectScopeResolver::class,

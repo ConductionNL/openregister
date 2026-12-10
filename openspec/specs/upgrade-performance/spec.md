@@ -209,12 +209,14 @@ is valid on PostgreSQL as well as on MariaDB and MySQL.
 
 A plain text search across more than one magic table (a query whose keys are
 only `@self`, `_search`, `_limit`, `_offset`, `_page`, `_rbac`,
-`_multitenancy`, `_multitenancy_explicit` and `_snippet`) SHALL find out in one
-statement per 50 tables which of its tables hold at least one row, and SHALL
-build search and count arms only for those tables and for tables this request
-does not know to exist. Its page and its total SHALL be the same as when every
-table has an arm. A query with any other key SHALL keep an arm for every table.
-A failed probe SHALL keep an arm for every table.
+`_multitenancy`, `_multitenancy_explicit`, `_snippet`, `_order`, `_fields`,
+`_unset`, `_extend` and `_content_search`) SHALL find out in one statement per
+50 tables which of its tables hold at least one row, and SHALL build search
+and count arms only for those tables and for tables this request does not know
+to exist. Its page and its total SHALL be the same as when every table has an
+arm. A query with any other key SHALL keep an arm for every table. A failed
+probe SHALL keep an arm for every table. An order on an encrypted property
+SHALL be refused whether or not that property's table holds rows.
 
 #### Scenario: a text search where most tables are empty
 - **GIVEN** 43 magic tables a caller may read, 12 of which hold rows
@@ -224,9 +226,16 @@ A failed probe SHALL keep an arm for every table.
 - **AND** the results and the total SHALL be byte-identical to a search with 43 arms
 - @e2e exclude {arm count has no screen of its own; covered by MagicMapperUnionRowProbeTest and the live byte-identical comparison}
 
+#### Scenario: an ordered search where most tables are empty
+- **GIVEN** the same tables
+- **WHEN** the caller searches `GET /api/objects?_search=e&_order[title]=asc&_fields=title`
+- **THEN** the probe SHALL run and the search SHALL have an arm for each of the 12 tables only
+- **AND** the results and the total SHALL be byte-identical to a search with 43 arms
+- @e2e exclude {arm count has no screen of its own; covered by MagicMapperUnionRowProbeTest and the live byte-identical comparison}
+
 #### Scenario: a search that filters on a property
 - **GIVEN** the same tables
-- **WHEN** the caller searches with `_search=e` and a property filter or `_order`
+- **WHEN** the caller searches with `_search=e` and a property filter or `_where`
 - **THEN** every table SHALL keep its arm and no probe SHALL run
 - @e2e exclude {covered by MagicMapperUnionRowProbeTest}
 
@@ -314,3 +323,40 @@ Nextcloud's own updater (`occ app:update`, the Update button on the Apps page) r
 - **WHEN** the admin runs `occ upgrade`
 - **THEN** the update SHALL finish and `installed_version` SHALL name the new release
 - @e2e exclude {an app update has no screen of its own; verified on the NC34 + PostgreSQL 16 rig in the PR}
+
+### Requirement: A search across many tables reads only its page in full
+
+A text search across several magic tables SHALL pick its page with UNION arms
+that project the metadata columns, the property columns the search is ordered
+on and the search score, not the whole property superset of the searched
+schemas. The WHERE and the score of each arm SHALL be the same as before. The
+rows of the page SHALL then be read from their own tables, narrowed to the
+page's ids, and returned with the same columns, in the same order and with the
+same values as a union projecting the whole superset would return them. The
+column catalogue SHALL be read only for the tables that get an arm; whether
+the other tables exist SHALL come from one read of the table list. A
+search over several batches SHALL take its total from the first statement of
+each batch and SHALL NOT run a separate count across the tables, unless a
+batch's first statement cannot tell its total.
+
+#### Scenario: a search page over 228 tables
+- **GIVEN** a fleet install with 228 magic tables a caller may read
+- **WHEN** the caller searches `GET /api/objects?_search=aan&_limit=20`
+- **THEN** no UNION arm SHALL project a property column the search is not ordered on
+- **AND** the page's rows SHALL be read again only from the tables that hold them
+- **AND** the answer SHALL be identical to the answer of a union projecting every column
+- @e2e exclude {statement shape has no screen of its own; covered by MagicMapperUnionBatchGoldenTest}
+
+#### Scenario: an ordered search over several batches
+- **GIVEN** a search ordered on `title` across more than 50 tables
+- **WHEN** the caller searches `GET /api/objects?_search=e&_order[title]=asc`
+- **THEN** the arms SHALL project `title` and no other property column
+- **AND** the total SHALL be the sum of each batch's window count
+- **AND** no count statement SHALL run
+- @e2e exclude {statement count is unit-level; covered by MagicMapperUnionBatchGoldenTest}
+
+#### Scenario: a row removed between picking and reading the page
+- **GIVEN** a row on the picked page that is deleted before the page is read
+- **WHEN** the page is read in full
+- **THEN** that row SHALL be left out of the page
+- @e2e exclude {a race between two statements cannot be staged in a browser; covered by MagicMapperUnionBatchGoldenTest}

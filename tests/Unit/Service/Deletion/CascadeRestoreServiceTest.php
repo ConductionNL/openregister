@@ -58,6 +58,8 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Db\AuditTrail\ActionLookupOptions
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
+ * @uses \OCA\OpenRegister\Contract\ObjectPatch
  */
 final class CascadeRestoreServiceTest extends TestCase {
 	private const ROOT = 'root-0000-0000-0000-000000000001';

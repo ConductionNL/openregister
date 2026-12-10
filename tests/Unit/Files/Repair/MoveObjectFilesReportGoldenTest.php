@@ -99,7 +99,7 @@ final class MoveObjectFilesReportGoldenTest extends TestCase {
 	 * @return void
 	 */
 	public function testRepairReportsTheTally(): void {
-		$counts = 'Object files: 2 folders moved, 5 files moved, 1 published links re-owned, 3 left where they are';
+		$counts = 'Object files: 2 folders moved, 5 files moved, 1 shares re-owned, 3 left where they are';
 
 		$this->assertSame(['info: ' . $counts], $this->repairLines(tally: self::tally(refused: false)));
 		$this->assertSame(
@@ -131,7 +131,7 @@ final class MoveObjectFilesReportGoldenTest extends TestCase {
 	 * @return void
 	 */
 	public function testCommandReportsTheTally(): void {
-		$counts = '2 folders moved, 5 files moved, 1 published links re-owned, 3 left where they are';
+		$counts = '2 folders moved, 5 files moved, 1 shares re-owned, 3 left where they are';
 		foreach ([false => 0, true => 1] as $refused => $exit) {
 			$output = new BufferedOutput();
 			$command = new MoveObjectFilesCommand($this->migration(tally: self::tally(refused: (bool) $refused)));
@@ -157,7 +157,7 @@ final class MoveObjectFilesReportGoldenTest extends TestCase {
 
 		$this->assertSame(0, $command->run(new ArrayInput([]), $output));
 		$this->assertSame(
-			'2 folders moved, 5 files moved, 1 published links re-owned, 3 left where they are, 2 moved under a new file id (see the log)' . "\n",
+			'2 folders moved, 5 files moved, 1 shares re-owned, 3 left where they are, 2 moved under a new file id (see the log)' . "\n",
 			$output->fetch()
 		);
 	}//end testCommandReportsChangedIds()
