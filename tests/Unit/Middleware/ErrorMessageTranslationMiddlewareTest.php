@@ -343,6 +343,46 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 	}//end testTheSharedConfigurationAndLinkRefusalsAreInEveryCatalogue()
 
 	/**
+	 * The required-parameter refusals are keys in every backend locale, translated
+	 * everywhere but English with each parameter name kept verbatim (#1904 area 14).
+	 *
+	 * @return void
+	 */
+	public function testTheRequiredParameterRefusalsKeepTheirParameterNames(): void {
+		$keys  = [
+			'name is required',
+			'groupBy is required',
+			'operationId is required',
+			'calendarUri and eventUid are required',
+			'objectId and reason are required',
+			'schemaId and reason are required',
+			'mailAccountId and messageId are required',
+			'urn parameter is required',
+			'url parameter is required',
+			'urns array is required',
+			'mailbox query parameter is required',
+			'Event summary is required',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertNotEmpty($files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) === 'en.json') {
+					continue;
+				}
+
+				$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				preg_match_all('/\\b[a-z]+[A-Z][A-Za-z]*\\b/', $key, $names);
+				foreach ($names[0] as $name) {
+					$this->assertStringContainsString($name, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheRequiredParameterRefusalsKeepTheirParameterNames()
+
+	/**
 	 * Every template is a key in every backend locale, and every translation keeps exactly one `%s`.
 	 *
 	 * @return void

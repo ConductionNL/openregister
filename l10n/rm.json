@@ -1,5 +1,17 @@
 {
     "translations": {
+        "name is required": "name è obligatori",
+        "groupBy is required": "groupBy è obligatori",
+        "operationId is required": "operationId è obligatori",
+        "calendarUri and eventUid are required": "calendarUri ed eventUid èn obligatoris",
+        "objectId and reason are required": "objectId ed reason èn obligatoris",
+        "schemaId and reason are required": "schemaId ed reason èn obligatoris",
+        "mailAccountId and messageId are required": "mailAccountId ed messageId èn obligatoris",
+        "urn parameter is required": "Il parameter urn è obligatori",
+        "url parameter is required": "Il parameter url è obligatori",
+        "urns array is required": "L'array urns è obligatori",
+        "mailbox query parameter is required": "Il parameter da dumonda mailbox è obligatori",
+        "Event summary is required": "La resumaziun da l'eveniment è obligatorica",
         "Object with id %s not found": "Object cun id %s betg chattà",
         "Object with id %s is deleted": "L'object cun id %s è stizzà",
         "You may not change this object, so you cannot change its emails.": "Vus na dastgais betg modifitgar quest object, perquai na pudais Vus betg modifitgar ses e-mails.",

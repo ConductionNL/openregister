@@ -1,5 +1,17 @@
 {
     "translations": {
+        "name is required": "Το name είναι υποχρεωτικό",
+        "groupBy is required": "Το groupBy είναι υποχρεωτικό",
+        "operationId is required": "Το operationId είναι υποχρεωτικό",
+        "calendarUri and eventUid are required": "Τα calendarUri και eventUid είναι υποχρεωτικά",
+        "objectId and reason are required": "Τα objectId και reason είναι υποχρεωτικά",
+        "schemaId and reason are required": "Τα schemaId και reason είναι υποχρεωτικά",
+        "mailAccountId and messageId are required": "Τα mailAccountId και messageId είναι υποχρεωτικά",
+        "urn parameter is required": "Η παράμετρος urn είναι υποχρεωτική",
+        "url parameter is required": "Η παράμετρος url είναι υποχρεωτική",
+        "urns array is required": "Ο πίνακας urns είναι υποχρεωτικός",
+        "mailbox query parameter is required": "Η παράμετρος ερωτήματος mailbox είναι υποχρεωτική",
+        "Event summary is required": "Η περίληψη του συμβάντος είναι υποχρεωτική",
         "Object with id %s not found": "Το αντικείμενο με id %s δεν βρέθηκε",
         "Object with id %s is deleted": "Το αντικείμενο με id %s έχει διαγραφεί",
         "You may not change this object, so you cannot change its emails.": "Δεν μπορείτε να αλλάξετε αυτό το αντικείμενο, οπότε δεν μπορείτε να αλλάξετε τα email του.",

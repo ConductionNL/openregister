@@ -1,5 +1,17 @@
 {
     "translations": {
+        "name is required": "name е задолжително",
+        "groupBy is required": "groupBy е задолжително",
+        "operationId is required": "operationId е задолжително",
+        "calendarUri and eventUid are required": "calendarUri и eventUid се задолжителни",
+        "objectId and reason are required": "objectId и reason се задолжителни",
+        "schemaId and reason are required": "schemaId и reason се задолжителни",
+        "mailAccountId and messageId are required": "mailAccountId и messageId се задолжителни",
+        "urn parameter is required": "Параметарот urn е задолжителен",
+        "url parameter is required": "Параметарот url е задолжителен",
+        "urns array is required": "Низата urns е задолжителна",
+        "mailbox query parameter is required": "Параметарот на барањето mailbox е задолжителен",
+        "Event summary is required": "Резимето на настанот е задолжително",
         "Object with id %s not found": "Објектот со id %s не е пронајден",
         "Object with id %s is deleted": "Објектот со id %s е избришан",
         "You may not change this object, so you cannot change its emails.": "Не смеете да го менувате овој објект, па не можете да ги менувате неговите е-пораки.",

@@ -1,5 +1,17 @@
 {
     "translations": {
+        "name is required": "name je povinné",
+        "groupBy is required": "groupBy je povinné",
+        "operationId is required": "operationId je povinné",
+        "calendarUri and eventUid are required": "calendarUri a eventUid jsou povinné",
+        "objectId and reason are required": "objectId a reason jsou povinné",
+        "schemaId and reason are required": "schemaId a reason jsou povinné",
+        "mailAccountId and messageId are required": "mailAccountId a messageId jsou povinné",
+        "urn parameter is required": "Parametr urn je povinný",
+        "url parameter is required": "Parametr url je povinný",
+        "urns array is required": "Pole urns je povinné",
+        "mailbox query parameter is required": "Parametr dotazu mailbox je povinný",
+        "Event summary is required": "Shrnutí události je povinné",
         "Object with id %s not found": "Objekt s id %s nenalezen",
         "Object with id %s is deleted": "Objekt s id %s je smazán",
         "You may not change this object, so you cannot change its emails.": "Tento objekt nesmíte měnit, takže nemůžete měnit jeho e-maily.",

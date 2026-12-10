@@ -1,5 +1,17 @@
 {
     "translations": {
+        "name is required": "name es obligatorio",
+        "groupBy is required": "groupBy es obligatorio",
+        "operationId is required": "operationId es obligatorio",
+        "calendarUri and eventUid are required": "calendarUri y eventUid son obligatorios",
+        "objectId and reason are required": "objectId y reason son obligatorios",
+        "schemaId and reason are required": "schemaId y reason son obligatorios",
+        "mailAccountId and messageId are required": "mailAccountId y messageId son obligatorios",
+        "urn parameter is required": "El parámetro urn es obligatorio",
+        "url parameter is required": "El parámetro url es obligatorio",
+        "urns array is required": "El array urns es obligatorio",
+        "mailbox query parameter is required": "El parámetro de consulta mailbox es obligatorio",
+        "Event summary is required": "El resumen del evento es obligatorio",
         "Object with id %s not found": "Objeto con id %s no encontrado",
         "Object with id %s is deleted": "El objeto con id %s está eliminado",
         "You may not change this object, so you cannot change its emails.": "No puede modificar este objeto, así que no puede modificar sus correos.",
