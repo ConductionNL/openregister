@@ -1,5 +1,7 @@
 {
     "translations": {
+        "Object with id %s not found": "Objekat s id-om %s nije pronađen",
+        "Object with id %s is deleted": "Objekat s id-om %s je obrisan",
         "You may not change this object, so you cannot change its emails.": "Ne smijete mijenjati ovaj objekat pa ne možete mijenjati njegove e-poruke.",
         "You may not change this object, so you cannot change its events.": "Ne smijete mijenjati ovaj objekat pa ne možete mijenjati njegove događaje.",
         "You are not allowed to package configuration for sharing.": "Ne smijete pakovati konfiguraciju za dijeljenje.",

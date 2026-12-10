@@ -1,5 +1,7 @@
 {
     "translations": {
+        "Object with id %s not found": "Hlutur með auðkenni %s fannst ekki",
+        "Object with id %s is deleted": "Hlut með auðkenni %s hefur verið eytt",
         "You may not change this object, so you cannot change its emails.": "Þú mátt ekki breyta þessum hlut og getur því ekki breytt tölvupósti hans.",
         "You may not change this object, so you cannot change its events.": "Þú mátt ekki breyta þessum hlut og getur því ekki breytt atburðum hans.",
         "You are not allowed to package configuration for sharing.": "Þú mátt ekki pakka stillingum til deilingar.",

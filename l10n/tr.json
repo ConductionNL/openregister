@@ -1,5 +1,7 @@
 {
     "translations": {
+        "Object with id %s not found": "%s kimlikli nesne bulunamadı",
+        "Object with id %s is deleted": "%s kimlikli nesne silinmiş",
         "You may not change this object, so you cannot change its emails.": "Bu nesneyi değiştiremezsiniz, bu yüzden e-postalarını değiştiremezsiniz.",
         "You may not change this object, so you cannot change its events.": "Bu nesneyi değiştiremezsiniz, bu yüzden etkinliklerini değiştiremezsiniz.",
         "You are not allowed to package configuration for sharing.": "Yapılandırmayı paylaşım için paketleme izniniz yok.",

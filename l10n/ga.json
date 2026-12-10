@@ -1,5 +1,7 @@
 {
     "translations": {
+        "Object with id %s not found": "Níor aimsíodh réad le haitheantas %s",
+        "Object with id %s is deleted": "Tá an réad le haitheantas %s scriosta",
         "You may not change this object, so you cannot change its emails.": "Ní féidir leat an réad seo a athrú, mar sin ní féidir leat a chuid ríomhphost a athrú.",
         "You may not change this object, so you cannot change its events.": "Ní féidir leat an réad seo a athrú, mar sin ní féidir leat a chuid imeachtaí a athrú.",
         "You are not allowed to package configuration for sharing.": "Níl cead agat cumraíocht a phacáistiú le comhroinnt.",

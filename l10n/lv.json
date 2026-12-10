@@ -1,5 +1,7 @@
 {
     "translations": {
+        "Object with id %s not found": "Objekts ar id %s nav atrasts",
+        "Object with id %s is deleted": "Objekts ar id %s ir dzēsts",
         "You may not change this object, so you cannot change its emails.": "Tu nedrīksti mainīt šo objektu, tāpēc nevari mainīt tā e-pastus.",
         "You may not change this object, so you cannot change its events.": "Tu nedrīksti mainīt šo objektu, tāpēc nevari mainīt tā notikumus.",
         "You are not allowed to package configuration for sharing.": "Tev nav atļauts iepakot konfigurāciju kopīgošanai.",

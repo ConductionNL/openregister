@@ -1,5 +1,7 @@
 {
     "translations": {
+        "Object with id %s not found": "Object cun id %s betg chattà",
+        "Object with id %s is deleted": "L'object cun id %s è stizzà",
         "You may not change this object, so you cannot change its emails.": "Vus na dastgais betg modifitgar quest object, perquai na pudais Vus betg modifitgar ses e-mails.",
         "You may not change this object, so you cannot change its events.": "Vus na dastgais betg modifitgar quest object, perquai na pudais Vus betg modifitgar ses eveniments.",
         "You are not allowed to package configuration for sharing.": "Vus na dastgais betg pachetar configuraziun per la parter.",

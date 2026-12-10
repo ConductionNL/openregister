@@ -1,5 +1,7 @@
 {
     "translations": {
+        "Object with id %s not found": "Objekt s id %s nenalezen",
+        "Object with id %s is deleted": "Objekt s id %s je smazán",
         "You may not change this object, so you cannot change its emails.": "Tento objekt nesmíte měnit, takže nemůžete měnit jeho e-maily.",
         "You may not change this object, so you cannot change its events.": "Tento objekt nesmíte měnit, takže nemůžete měnit jeho události.",
         "You are not allowed to package configuration for sharing.": "Nemáte oprávnění balit konfiguraci ke sdílení.",

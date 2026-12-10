@@ -1,5 +1,7 @@
 {
     "translations": {
+        "Object with id %s not found": "L-oġġett b'id %s ma nstabx",
+        "Object with id %s is deleted": "L-oġġett b'id %s tħassar",
         "You may not change this object, so you cannot change its emails.": "Ma tistax tibdel dan l-oġġett, għalhekk ma tistax tibdel l-emails tiegħu.",
         "You may not change this object, so you cannot change its events.": "Ma tistax tibdel dan l-oġġett, għalhekk ma tistax tibdel l-avvenimenti tiegħu.",
         "You are not allowed to package configuration for sharing.": "M'għandekx permess tippakkja konfigurazzjoni għall-qsim.",

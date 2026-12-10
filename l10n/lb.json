@@ -1,5 +1,7 @@
 {
     "translations": {
+        "Object with id %s not found": "Objet mat der ID %s net fonnt",
+        "Object with id %s is deleted": "Objet mat der ID %s ass geläscht",
         "You may not change this object, so you cannot change its emails.": "Dir däerft dësen Objet net änneren, dofir kënnt Dir seng E-Mailen net änneren.",
         "You may not change this object, so you cannot change its events.": "Dir däerft dësen Objet net änneren, dofir kënnt Dir seng Evenementer net änneren.",
         "You are not allowed to package configuration for sharing.": "Dir däerft keng Konfiguratioun fir ze deele paken.",

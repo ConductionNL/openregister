@@ -1,5 +1,7 @@
 {
     "translations": {
+        "Object with id %s not found": "Object with id %s not found",
+        "Object with id %s is deleted": "Object with id %s is deleted",
         "You may not change this object, so you cannot change its emails.": "You may not change this object, so you cannot change its emails.",
         "You may not change this object, so you cannot change its events.": "You may not change this object, so you cannot change its events.",
         "You are not allowed to package configuration for sharing.": "You are not allowed to package configuration for sharing.",

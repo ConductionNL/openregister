@@ -1,5 +1,7 @@
 {
     "translations": {
+        "Object with id %s not found": "Obiectul cu id %s nu a fost găsit",
+        "Object with id %s is deleted": "Obiectul cu id %s este șters",
         "You may not change this object, so you cannot change its emails.": "Nu aveți voie să modificați acest obiect, deci nu îi puteți modifica e-mailurile.",
         "You may not change this object, so you cannot change its events.": "Nu aveți voie să modificați acest obiect, deci nu îi puteți modifica evenimentele.",
         "You are not allowed to package configuration for sharing.": "Nu aveți voie să împachetați configurația pentru partajare.",

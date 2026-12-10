@@ -1,5 +1,7 @@
 {
     "translations": {
+        "Object with id %s not found": "Objekti id-ga %s ei leitud",
+        "Object with id %s is deleted": "Objekt id-ga %s on kustutatud",
         "You may not change this object, so you cannot change its emails.": "Sa ei tohi seda objekti muuta, seega ei saa sa selle e-kirju muuta.",
         "You may not change this object, so you cannot change its events.": "Sa ei tohi seda objekti muuta, seega ei saa sa selle sündmusi muuta.",
         "You are not allowed to package configuration for sharing.": "Sul pole lubatud seadistust jagamiseks pakendada.",

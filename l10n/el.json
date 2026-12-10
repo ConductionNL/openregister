@@ -1,5 +1,7 @@
 {
     "translations": {
+        "Object with id %s not found": "Το αντικείμενο με id %s δεν βρέθηκε",
+        "Object with id %s is deleted": "Το αντικείμενο με id %s έχει διαγραφεί",
         "You may not change this object, so you cannot change its emails.": "Δεν μπορείτε να αλλάξετε αυτό το αντικείμενο, οπότε δεν μπορείτε να αλλάξετε τα email του.",
         "You may not change this object, so you cannot change its events.": "Δεν μπορείτε να αλλάξετε αυτό το αντικείμενο, οπότε δεν μπορείτε να αλλάξετε τα συμβάντα του.",
         "You are not allowed to package configuration for sharing.": "Δεν επιτρέπεται να πακετάρετε ρυθμίσεις για κοινή χρήση.",

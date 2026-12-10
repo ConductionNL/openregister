@@ -1,5 +1,7 @@
 {
     "translations": {
+        "Object with id %s not found": "Objektia tunnisteella %s ei löytynyt",
+        "Object with id %s is deleted": "Objekti tunnisteella %s on poistettu",
         "You may not change this object, so you cannot change its emails.": "Et voi muuttaa tätä objektia, joten et voi muuttaa sen sähköposteja.",
         "You may not change this object, so you cannot change its events.": "Et voi muuttaa tätä objektia, joten et voi muuttaa sen tapahtumia.",
         "You are not allowed to package configuration for sharing.": "Sinulla ei ole oikeutta paketoida asetuksia jaettavaksi.",
