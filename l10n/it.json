@@ -1,5 +1,9 @@
 {
     "translations": {
+        "API version %s has been withdrawn. Use version %s.": "La versione API %s è stata ritirata. Usa la versione %s.",
+        "Preview year must be between %s and %s.": "L'anno di anteprima deve essere compreso tra %s e %s.",
+        "You may not perform \"%s\" on this object.": "Non puoi eseguire \"%s\" su questo oggetto.",
+        "'%s' does not name a schema to read options from.": "\"%s\" non indica uno schema da cui leggere le opzioni.",
         "You do not have the \"%s\" right.": "Non hai il diritto \"%s\".",
         "Identifier \"%s\" matches more than one object in this register and schema": "L'identificatore \"%s\" corrisponde a più di un oggetto in questo registro e schema",
         "Manifest not found for app \"%s\".": "Manifesto non trovato per l'app \"%s\".",

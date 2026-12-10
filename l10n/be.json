@@ -1,5 +1,9 @@
 {
     "translations": {
+        "API version %s has been withdrawn. Use version %s.": "Версія API %s адклікана. Выкарыстоўвайце версію %s.",
+        "Preview year must be between %s and %s.": "Год прагляду павінен быць ад %s да %s.",
+        "You may not perform \"%s\" on this object.": "Вы не можаце выканаць «%s» з гэтым аб’ектам.",
+        "'%s' does not name a schema to read options from.": "«%s» не называе схему, з якой можна прачытаць варыянты.",
         "You do not have the \"%s\" right.": "У вас няма права «%s».",
         "Identifier \"%s\" matches more than one object in this register and schema": "Ідэнтыфікатар «%s» адпавядае больш чым аднаму аб’екту ў гэтым рэестры і схеме",
         "Manifest not found for app \"%s\".": "Маніфест для праграмы «%s» не знойдзены.",

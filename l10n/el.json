@@ -1,5 +1,9 @@
 {
     "translations": {
+        "API version %s has been withdrawn. Use version %s.": "Η έκδοση API %s έχει αποσυρθεί. Χρησιμοποιήστε την έκδοση %s.",
+        "Preview year must be between %s and %s.": "Το έτος προεπισκόπησης πρέπει να είναι μεταξύ %s και %s.",
+        "You may not perform \"%s\" on this object.": "Δεν μπορείτε να εκτελέσετε «%s» σε αυτό το αντικείμενο.",
+        "'%s' does not name a schema to read options from.": "Το «%s» δεν ορίζει σχήμα από το οποίο διαβάζονται οι επιλογές.",
         "You do not have the \"%s\" right.": "Δεν έχετε το δικαίωμα «%s».",
         "Identifier \"%s\" matches more than one object in this register and schema": "Το αναγνωριστικό «%s» αντιστοιχεί σε περισσότερα από ένα αντικείμενα σε αυτό το μητρώο και σχήμα",
         "Manifest not found for app \"%s\".": "Δεν βρέθηκε μανιφέστο για την εφαρμογή «%s».",

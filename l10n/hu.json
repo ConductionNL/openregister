@@ -1,5 +1,9 @@
 {
     "translations": {
+        "API version %s has been withdrawn. Use version %s.": "A(z) %s API-verziót visszavonták. Használja a(z) %s verziót.",
+        "Preview year must be between %s and %s.": "Az előnézeti évnek %s és %s között kell lennie.",
+        "You may not perform \"%s\" on this object.": "Ezen az objektumon nem hajthatja végre ezt: „%s”.",
+        "'%s' does not name a schema to read options from.": "A(z) „%s” nem nevez meg sémát, amelyből a beállítások olvashatók.",
         "You do not have the \"%s\" right.": "Nincs „%s” jogosultsága.",
         "Identifier \"%s\" matches more than one object in this register and schema": "A(z) „%s” azonosító több objektumra is illeszkedik ebben a nyilvántartásban és sémában",
         "Manifest not found for app \"%s\".": "Nem található manifeszt a(z) „%s” alkalmazáshoz.",

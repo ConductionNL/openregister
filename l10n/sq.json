@@ -1,5 +1,9 @@
 {
     "translations": {
+        "API version %s has been withdrawn. Use version %s.": "Versioni i API-t %s është tërhequr. Përdorni versionin %s.",
+        "Preview year must be between %s and %s.": "Viti i parashikimit duhet të jetë ndërmjet %s dhe %s.",
+        "You may not perform \"%s\" on this object.": "Nuk mund të kryeni \"%s\" mbi këtë objekt.",
+        "'%s' does not name a schema to read options from.": "\"%s\" nuk emërton skemë nga e cila lexohen opsionet.",
         "You do not have the \"%s\" right.": "Nuk e keni të drejtën \"%s\".",
         "Identifier \"%s\" matches more than one object in this register and schema": "Identifikuesi \"%s\" përputhet me më shumë se një objekt në këtë regjistër dhe skemë",
         "Manifest not found for app \"%s\".": "Manifesti për aplikacionin \"%s\" nuk u gjet.",

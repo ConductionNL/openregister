@@ -1,5 +1,9 @@
 {
     "translations": {
+        "API version %s has been withdrawn. Use version %s.": "Версия %s на API е оттеглена. Използвайте версия %s.",
+        "Preview year must be between %s and %s.": "Годината за преглед трябва да е между %s и %s.",
+        "You may not perform \"%s\" on this object.": "Не можете да изпълните „%s“ върху този обект.",
+        "'%s' does not name a schema to read options from.": "„%s“ не посочва схема, от която да се прочетат опциите.",
         "You do not have the \"%s\" right.": "Нямате правото „%s“.",
         "Identifier \"%s\" matches more than one object in this register and schema": "Идентификаторът „%s“ съвпада с повече от един обект в този регистър и схема",
         "Manifest not found for app \"%s\".": "Не е намерен манифест за приложението „%s“.",

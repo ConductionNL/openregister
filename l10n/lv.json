@@ -1,5 +1,9 @@
 {
     "translations": {
+        "API version %s has been withdrawn. Use version %s.": "API versija %s ir atsaukta. Izmanto versiju %s.",
+        "Preview year must be between %s and %s.": "Priekšskatījuma gadam jābūt no %s līdz %s.",
+        "You may not perform \"%s\" on this object.": "Tu nedrīksti veikt “%s” šim objektam.",
+        "'%s' does not name a schema to read options from.": "“%s” nenorāda shēmu, no kuras nolasīt opcijas.",
         "You do not have the \"%s\" right.": "Tev nav tiesību “%s”.",
         "Identifier \"%s\" matches more than one object in this register and schema": "Identifikators “%s” atbilst vairāk nekā vienam objektam šajā reģistrā un shēmā",
         "Manifest not found for app \"%s\".": "Lietotnes “%s” manifests nav atrasts.",

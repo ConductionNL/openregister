@@ -1,5 +1,9 @@
 {
     "translations": {
+        "API version %s has been withdrawn. Use version %s.": "Tarraingíodh siar leagan API %s. Úsáid leagan %s.",
+        "Preview year must be between %s and %s.": "Caithfidh an bhliain réamhamhairc a bheith idir %s agus %s.",
+        "You may not perform \"%s\" on this object.": "Ní féidir leat \"%s\" a dhéanamh ar an réad seo.",
+        "'%s' does not name a schema to read options from.": "Ní ainmníonn \"%s\" scéimre ónar féidir na roghanna a léamh.",
         "You do not have the \"%s\" right.": "Níl an ceart \"%s\" agat.",
         "Identifier \"%s\" matches more than one object in this register and schema": "Meaitseálann an t-aitheantóir \"%s\" níos mó ná réad amháin sa chlár agus sa scéimre seo",
         "Manifest not found for app \"%s\".": "Níor aimsíodh léiriú don aip \"%s\".",

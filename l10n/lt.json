@@ -1,5 +1,9 @@
 {
     "translations": {
+        "API version %s has been withdrawn. Use version %s.": "API versija %s atšaukta. Naudokite versiją %s.",
+        "Preview year must be between %s and %s.": "Peržiūros metai turi būti nuo %s iki %s.",
+        "You may not perform \"%s\" on this object.": "Negalite atlikti „%s“ šiam objektui.",
+        "'%s' does not name a schema to read options from.": "„%s“ nenurodo schemos, iš kurios skaitomos parinktys.",
         "You do not have the \"%s\" right.": "Neturite teisės „%s“.",
         "Identifier \"%s\" matches more than one object in this register and schema": "Identifikatorius „%s“ atitinka daugiau nei vieną objektą šiame registre ir schemoje",
         "Manifest not found for app \"%s\".": "Programėlės „%s“ manifestas nerastas.",

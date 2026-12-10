@@ -55,9 +55,10 @@ class ErrorMessageTranslationMiddleware extends Middleware {
 	private const MESSAGE_MEMBERS = ['message', 'error', 'detail'];
 
 	/**
-	 * Refusals thrown with a value spliced into a fixed sentence. Each is a
-	 * catalogue key whose `%s` stands where the value was concatenated in; a
-	 * message that matches one is translated with the values it carried.
+	 * Refusals thrown with values spliced into a fixed sentence. Each is a
+	 * catalogue key whose `%s` stand where the values were concatenated in, in
+	 * order; a message that matches one is translated with the values it carried.
+	 * A sentence built with `%d` is listed with `%s`, which matches the digits.
 	 *
 	 * @var list<string>
 	 */
@@ -98,6 +99,10 @@ class ErrorMessageTranslationMiddleware extends Middleware {
 		'No register named "%s".',
 		'Action "%s" is not offered on a selection.',
 		'Register "%s" not found.',
+		'API version %s has been withdrawn. Use version %s.',
+		'Preview year must be between %s and %s.',
+		'You may not perform "%s" on this object.',
+		"'%s' does not name a schema to read options from.",
 	];
 
 	/**
