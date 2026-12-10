@@ -23,9 +23,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Middleware;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\ProblemDetailsInterface;
 use OCA\OpenRegister\Middleware\Support\StandardProtocolPaths;
 use OCA\OpenRegister\Service\Oas\ProblemDescription;
-use OCA\OpenRegister\Service\Oas\ProblemDetailsBuilderInterface;
 use OCA\OpenRegister\Service\Oas\ProblemStatement;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http\Response;
@@ -95,13 +95,13 @@ class ProblemDetailsMiddleware extends Middleware {
 	 * Constructor.
 	 *
 	 * @param IRequest                       $request  The incoming request.
-	 * @param ProblemDetailsBuilderInterface $problems Builds the problem document.
+	 * @param ProblemDetailsInterface $problems Builds the problem document.
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		private readonly IRequest $request,
-		private readonly ProblemDetailsBuilderInterface $problems,
+		private readonly ProblemDetailsInterface $problems,
 	) {
 	}//end __construct()
 
@@ -129,7 +129,7 @@ class ProblemDetailsMiddleware extends Middleware {
 		}
 
 		$response->setData($problem);
-		$response->addHeader('Content-Type', ProblemDetailsBuilderInterface::CONTENT_TYPE . '; charset=utf-8');
+		$response->addHeader('Content-Type', ProblemDetailsInterface::CONTENT_TYPE . '; charset=utf-8');
 
 		return $response;
 	}//end afterController()

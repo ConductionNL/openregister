@@ -28,6 +28,7 @@ namespace OCA\OpenRegister\Mcp\Service;
 
 use DateTime;
 use OCA\OpenRegister\Kernel\Contracts\ChatServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectGrantsInterface;
 use Exception;
 use OCA\OpenRegister\Mcp\Db\Agent;
 use OCA\OpenRegister\Mcp\Db\AgentMapper;
@@ -46,7 +47,6 @@ use OCA\OpenRegister\Mcp\Service\Chat\ResponseGenerationHandler;
 use OCA\OpenRegister\Kernel\Contracts\ChatStreamChannelInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\TitleClaim;
 use OCA\OpenRegister\Mcp\Service\Chat\ToolManagementHandler;
-use OCA\OpenRegister\Service\Rbac\OrganisationSpecialRightsInterface;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ChatMessageRequest;
 
@@ -79,10 +79,10 @@ class ChatService implements ChatServiceInterface {
 	/**
 	 * Constructor
 	 *
-	 * @param ChatServiceStores   $stores   Conversation, message and agent rows.
-	 * @param ChatServiceHandlers $handlers The handlers a chat turn is delegated to.
-	 * @param LoggerInterface     $logger   Logger.
-	 * @param OrganisationSpecialRightsInterface $specialRights Reads agent_use and llm_use.
+	 * @param ChatServiceStores     $stores        Conversation, message and agent rows.
+	 * @param ChatServiceHandlers   $handlers      The handlers a chat turn is delegated to.
+	 * @param LoggerInterface       $logger        Logger.
+	 * @param ObjectGrantsInterface $specialRights Reads agent_use and llm_use.
 	 *
 	 * @return void
 	 */
@@ -90,7 +90,7 @@ class ChatService implements ChatServiceInterface {
 		private readonly ChatServiceStores $stores,
 		private readonly ChatServiceHandlers $handlers,
 		private readonly LoggerInterface $logger,
-		private readonly OrganisationSpecialRightsInterface $specialRights,
+		private readonly ObjectGrantsInterface $specialRights,
 	) {
 	}//end __construct()
 
@@ -226,7 +226,7 @@ class ChatService implements ChatServiceInterface {
 	 * `llm_use` is read from the conversation's organisation: every message
 	 * calls a language model on the caller's behalf. `agent_use` is read from
 	 * the agent's organisation when the conversation runs an agent.
-	 * {@see OrganisationSpecialRightsInterface::mayUse()} for administrators, a missing
+	 * {@see ObjectGrantsInterface::mayUse()} for administrators, a missing
 	 * organisation and a missing key.
 	 *
 	 * @param Conversation $conversation The conversation.
@@ -239,22 +239,22 @@ class ChatService implements ChatServiceInterface {
 	 */
 	private function missingRight(Conversation $conversation, ?Agent $agent, string $userId): ?string {
 		if ($this->specialRights->mayUse(
-			right: OrganisationSpecialRightsInterface::LLM_USE,
+			right: ObjectGrantsInterface::LLM_USE,
 			userId: $userId,
 			organisationUuid: $conversation->getOrganisation()
 		) === false
 		) {
-			return OrganisationSpecialRightsInterface::LLM_USE;
+			return ObjectGrantsInterface::LLM_USE;
 		}
 
 		if ($agent !== null
 			&& $this->specialRights->mayUse(
-				right: OrganisationSpecialRightsInterface::AGENT_USE,
+				right: ObjectGrantsInterface::AGENT_USE,
 				userId: $userId,
 				organisationUuid: $agent->getOrganisation()
 			) === false
 		) {
-			return OrganisationSpecialRightsInterface::AGENT_USE;
+			return ObjectGrantsInterface::AGENT_USE;
 		}
 
 		return null;

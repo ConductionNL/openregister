@@ -44,6 +44,9 @@ use RuntimeException;
 /**
  * @covers \OCA\OpenRegister\Service\Retention\ExpiredObjectStore
  * @uses   \OCA\OpenRegister\Service\Retention\ExpiredObjectSources
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Db\Register
+ * @uses \OCA\OpenRegister\Db\Schema
  */
 class ExpiredObjectStoreQueryTest extends TestCase {
 	use RecordingQueryBuilderTrait;

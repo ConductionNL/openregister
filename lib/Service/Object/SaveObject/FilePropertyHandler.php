@@ -293,7 +293,7 @@ class FilePropertyHandler {
 	 * @spec openspec/specs/content-versioning/spec.md
 	 */
 	public function isFileInSchema(Schema $schema, string $propertyName): bool {
-		$propertyConfig = ($schema->getProperties() ?? [])[$propertyName] ?? null;
+		$propertyConfig = $schema->getProperties()[$propertyName] ?? null;
 		if ($propertyConfig === null) {
 			return false;
 		}
@@ -478,7 +478,7 @@ class FilePropertyHandler {
 		$target = new FilePropertyTarget(
 			objectEntity: $write->entity,
 			name: $propertyName,
-			isArray: (($schema->getProperties() ?? [])[$propertyName]['type'] ?? '') === 'array',
+			isArray: ($schema->getProperties()[$propertyName]['type'] ?? '') === 'array',
 			fileConfig: $this->parts->configs->fileConfigOf(schema: $schema, propertyName: $propertyName)
 		);
 

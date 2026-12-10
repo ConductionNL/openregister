@@ -121,7 +121,7 @@ class RelatedRetentionRecalculationListener implements IEventListener {
 	 * @return array<int, string> The changed ones.
 	 */
 	private static function changedOf(array $watched, ObjectUpdatedEvent $event): array {
-		$newData = ($event->getNewObject()->getObject() ?? []);
+		$newData = $event->getNewObject()->getObject();
 		$oldData = ($event->getOldObject()?->getObject() ?? []);
 		return array_filter(
 			$watched,

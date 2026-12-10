@@ -337,4 +337,40 @@ final class RetentionEvaluatorTest extends TestCase {
 
 		self::assertSame('2027-01-01T00:00:00+00:00', $result['expiresAt']);
 	}//end testWithoutADatePropertyTheExpiryIsCreatedPlusTheDuration()
+
+	/**
+	 * #3552 item 3: a term counts from the creation moment, or from the first
+	 * moment after the month, quarter or year the row was created in.
+	 *
+	 * @return void
+	 */
+	public function testATermCanCountFromTheEndOfAPeriod(): void {
+		$created  = new DateTimeImmutable('2026-05-14T10:30:00+00:00');
+		$expected = [
+			'created' => '2036-05-14T10:30:00+00:00',
+			'monthEnd' => '2036-06-01T00:00:00+00:00',
+			'quarterEnd' => '2036-07-01T00:00:00+00:00',
+			'yearEnd' => '2037-01-01T00:00:00+00:00',
+		];
+		foreach ($expected as $countFrom => $expiresAt) {
+			$result = $this->makeEvaluator()->evaluate(
+				subject: new AnnotatedRow(annotation: ['retention' => ['default' => 'P10Y', 'countFrom' => $countFrom]], row: [], createdAt: $created)
+			);
+			self::assertSame($expiresAt, $result['expiresAt'], $countFrom);
+		}
+
+		$december = $this->makeEvaluator()->evaluate(
+			subject: new AnnotatedRow(
+				annotation: ['retention' => ['default' => 'P1Y', 'countFrom' => 'quarterEnd']],
+				row: [],
+				createdAt: new DateTimeImmutable('2026-12-31T23:59:00+00:00')
+			)
+		);
+		self::assertSame('2028-01-01T00:00:00+00:00', $december['expiresAt']);
+
+		$plain = $this->makeEvaluator()->evaluate(
+			subject: new AnnotatedRow(annotation: ['retention' => ['default' => 'P10Y']], row: [], createdAt: $created)
+		);
+		self::assertSame('2036-05-14T10:30:00+00:00', $plain['expiresAt']);
+	}//end testATermCanCountFromTheEndOfAPeriod()
 }//end class

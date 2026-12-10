@@ -41,6 +41,7 @@ class MiddlewareRegistrarTest extends TestCase {
 		$this->assertSame(
 			[
 				'OCA\OpenRegister\Middleware\ProblemDetailsMiddleware',
+				'OCA\OpenRegister\Middleware\ErrorMessageTranslationMiddleware',
 				'OCA\OpenRegister\Middleware\AddressAllowlistMiddleware',
 				'OCA\OpenRegister\Middleware\ConsumerCredentialMiddleware',
 				'OCA\OpenRegister\Middleware\PrincipalBarMiddleware',

@@ -411,6 +411,8 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedAliases
         ['name' => 'anonymisationBackend#getBackendState', 'url' => '/api/admin/anonymisation/backend-state', 'verb' => 'GET'],
         ['name' => 'anonymisationBackend#testConnection', 'url' => '/api/admin/anonymisation/test-connection', 'verb' => 'POST'],
         ['name' => 'anonymisationPipeline#index', 'url' => '/api/admin/anonymisation/pipeline', 'verb' => 'GET'],
+        // OpenAnonymiser's supported entity types, passed through for an app's settings (filinq propose-grondslag 7.2).
+        ['name' => 'anonymiserEntityTypes#index', 'url' => '/api/admin/anonymisation/entity-types', 'verb' => 'GET'],
 
         ['name' => 'Settings\ConfigurationSettings#getObjectSettings', 'url' => '/api/settings/objects/vectorize', 'verb' => 'GET', 'postfix' => 'vectorize'],
         ['name' => 'Settings\ConfigurationSettings#getObjectSettings', 'url' => '/api/settings/objects', 'verb' => 'GET'],
@@ -457,6 +459,10 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedAliases
         ['name' => 'Settings\AuditSettings#getAggregationSettings', 'url' => '/api/settings/audit-aggregation', 'verb' => 'GET'],
         ['name' => 'Settings\AuditSettings#updateAggregationSettings', 'url' => '/api/settings/audit-aggregation', 'verb' => 'PATCH'],
         ['name' => 'Settings\AuditSettings#updateAggregationSettings', 'url' => '/api/settings/audit-aggregation', 'verb' => 'PUT', 'postfix' => 'put'],
+        // The one group, besides administrators, that reads the instance-wide
+        // audit and search trails (#2001). Reading it is admin-only like setting it.
+        ['name' => 'Settings\AuditSettings#getAuditorGroup', 'url' => '/api/settings/auditor-group', 'verb' => 'GET'],
+        ['name' => 'Settings\AuditSettings#updateAuditorGroup', 'url' => '/api/settings/auditor-group', 'verb' => 'PUT'],
         // The load shedding thresholds and the database-pressure switch (administrator only).
         ['name' => 'Settings\LoadSheddingSettings#index', 'url' => '/api/settings/load-shedding', 'verb' => 'GET'],
         ['name' => 'Settings\LoadSheddingSettings#update', 'url' => '/api/settings/load-shedding', 'verb' => 'PUT'],
@@ -710,6 +716,7 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedAliases
         // fail-closed identity-verify + regulator-escalate call-outs.
         ['name' => 'dsarCase#identityVerify', 'url' => '/api/gdpr/cases/{id}/verify-identity',   'verb' => 'POST', 'requirements' => ['id' => '[^/]+']],
         ['name' => 'dsarCase#escalate',       'url' => '/api/gdpr/cases/{id}/escalate',          'verb' => 'POST', 'requirements' => ['id' => '[^/]+']],
+        ['name' => 'dsarCaseDeadline#extend',  'url' => '/api/gdpr/cases/{id}/extend',            'verb' => 'POST', 'requirements' => ['id' => '[^/]+']],
         // AVG / GDPR per-access processing log (verwerkingenlogging) — read-only,
         // admin-default + FG-delegated, append-only by surface (no write routes).
         ['name' => 'processingLog#index',      'url' => '/api/avg/verwerkingen',            'verb' => 'GET'],
@@ -818,6 +825,8 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedAliases
         ['name' => 'contacts#match', 'url' => '/api/contacts/match', 'verb' => 'GET'],
         // Contacts leaf: name search over the user's readable address books.
         ['name' => 'contactSearch#search', 'url' => '/api/integrations/contacts/search', 'verb' => 'GET'],
+        // The address CnContactPicker searches ({apiBase}/contacts/search): same action, same rows.
+        ['name' => 'contactSearch#search', 'url' => '/api/contacts/search', 'verb' => 'GET'],
         ['name' => 'contacts#cases', 'url' => '/api/integrations/contacts/{contactUid}/cases', 'verb' => 'GET', 'requirements' => ['contactUid' => '[^/]+']],
 
         // Mail sidebar — reverse lookup of OR objects linked to an email.
@@ -1156,7 +1165,8 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedAliases
         // @spec openspec/specs/integration-time-tracker/spec.md
         ['name' => 'timeTrackerLinks#captureTime',  'url' => '/api/objects/{register}/{schema}/{id}/time-tracker/time',     'verb' => 'POST',   'requirements' => ['id' => '[^/]+']],
         ['name' => 'timeTrackerLinks#createAndLink','url' => '/api/objects/{register}/{schema}/{id}/time-tracker/new',      'verb' => 'POST',   'requirements' => ['id' => '[^/]+']],
-        ['name' => 'timeTrackerLinks#link',         'url' => '/api/objects/{register}/{schema}/{id}/time-tracker',          'verb' => 'POST',   'requirements' => ['id' => '[^/]+']],
+        // {objectId}, not {id}: the body's `id` names the TimeManager entry, and a JSON body overrides a route parameter of the same name (#1913).
+        ['name' => 'timeTrackerLinks#link',         'url' => '/api/objects/{register}/{schema}/{objectId}/time-tracker',    'verb' => 'POST',   'requirements' => ['objectId' => '[^/]+']],
         ['name' => 'timeTrackerLinks#destroy',      'url' => '/api/objects/{register}/{schema}/{id}/time-tracker/{entryId}', 'verb' => 'DELETE', 'requirements' => ['id' => '[^/]+', 'entryId' => '[^/]+']],
 
         // Analytics (NC Analytics) — Tier-2 link-table API. User-scoped
@@ -2417,6 +2427,8 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedAliases
 
 		// MCP Standard Protocol — JSON-RPC 2.0 Streamable HTTP endpoint.
 		['name' => 'mcpServer#handle', 'url' => '/api/mcp', 'verb' => 'POST'],
+		// RFC 9728 protected-resource metadata: where an OAuth 2.1 MCP client gets a token (#4374).
+		['name' => 'mcpServer#protectedResource', 'url' => '/api/mcp/oauth-protected-resource', 'verb' => 'GET'],
 
 		// GraphQL API.
 		['name' => 'graphQL#execute', 'url' => '/api/graphql', 'verb' => 'POST'],
@@ -2463,6 +2475,7 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedAliases
 		['name' => 'archival#decideEntry', 'url' => '/api/archival/destruction-lists/{id}/entries/{entryId}/decision', 'verb' => 'POST', 'requirements' => ['id' => '[^/]+', 'entryId' => '[^/]+']],
 		['name' => 'archival#myPendingReviews', 'url' => '/api/archival/reviews/pending', 'verb' => 'GET'],
 		['name' => 'archival#recomputeNomination', 'url' => '/api/archival/objects/{id}/nomination/recompute', 'verb' => 'POST', 'requirements' => ['id' => '[^/]+']],
+		['name' => 'archival#classify', 'url' => '/api/archival/objects/{id}/classification', 'verb' => 'PUT', 'requirements' => ['id' => '[^/]+']],
 		['name' => 'archivalOverview#overview', 'url' => '/api/archival/overview', 'verb' => 'GET'],
 		// appraisal-inherited-from-a-parent (REQ-AIP-003): what the next destruction run holds back.
 		['name' => 'archivalHeldBack#index', 'url' => '/api/archival/held-back', 'verb' => 'GET'],

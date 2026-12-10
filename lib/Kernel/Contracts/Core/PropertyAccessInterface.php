@@ -45,6 +45,18 @@ interface PropertyAccessInterface {
 	public function filterReadableProperties(Schema $schema, array $object): array;
 
 	/**
+	 * The properties of a write the caller may not make: hidden by the object's state, or refused by the property rules.
+	 *
+	 * @param Schema        $schema The schema the object belongs to.
+	 * @param PropertyWrite $write  The stored object, the create flag and the incoming data.
+	 *
+	 * @return array<int, string> The refused property names.
+	 *
+	 * @spec openspec/specs/row-field-level-security/spec.md#field-level-security
+	 */
+	public function unauthorizedWrites(Schema $schema, PropertyWrite $write): array;
+
+	/**
 	 * The object with the write-only properties removed.
 	 *
 	 * @param Schema $schema The schema.

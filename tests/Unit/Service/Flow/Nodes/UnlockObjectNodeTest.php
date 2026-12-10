@@ -42,6 +42,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\UnlockRequest;
  * @uses \OCA\OpenRegister\Service\Flow\FlowNodeCall
  * @uses \OCA\OpenRegister\Service\Flow\Nodes\LockStepContext
  * @uses \OCA\OpenRegister\Service\Flow\Nodes\UnlockActor
+ * @uses \OCA\OpenRegister\Contract\UnlockRequest
  */
 final class UnlockObjectNodeTest extends TestCase {
 

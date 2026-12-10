@@ -23,8 +23,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Sharing;
 
 use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\PropertyAccessInterface;
 use OCA\OpenRegister\Notifications\Service\Timeline\PublicTimelineInterface;
-use OCA\OpenRegister\Service\PropertyRbacHandlerInterface;
 
 /**
  * The rules an access link reader applies: schema resolution, property RBAC and the public timeline.
@@ -35,15 +35,15 @@ final class AccessLinkReaderFilters {
 	/**
 	 * Bundle the collaborators.
 	 *
-	 * @param SchemaMapperInterface        $schemas    Resolves the schema whose rules apply.
-	 * @param PropertyRbacHandlerInterface $properties Strips write-only and unreadable properties.
-	 * @param PublicTimelineInterface      $timeline   Reads and projects the public half of the timeline.
+	 * @param SchemaMapperInterface   $schemas    Resolves the schema whose rules apply.
+	 * @param PropertyAccessInterface $properties Strips the properties the reader may not see.
+	 * @param PublicTimelineInterface $timeline   Reads and projects the public half of the timeline.
 	 *
 	 * @spec openspec/specs/public-access-links/spec.md
 	 */
 	public function __construct(
 		public readonly SchemaMapperInterface $schemas,
-		public readonly PropertyRbacHandlerInterface $properties,
+		public readonly PropertyAccessInterface $properties,
 		public readonly PublicTimelineInterface $timeline,
 	) {
 	}//end __construct()

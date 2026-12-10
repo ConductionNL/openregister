@@ -39,7 +39,7 @@ use OCA\OpenRegister\Files\Service\TextExtraction\PdfExtractor;
 use OCA\OpenRegister\Files\Service\TextExtraction\SpreadsheetExtractor;
 use OCA\OpenRegister\Files\Service\TextExtraction\WordExtractor;
 use OCA\OpenRegister\Files\Service\TextExtractionService;
-use OCA\OpenRegister\Service\SettingsServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\AppSettingsInterface;
 use OCA\OpenRegister\Tests\Unit\Service\Support\TextExtractionServiceFactory;
 use OCP\Files\IRootFolder;
 use OCP\Files\NotFoundException;
@@ -71,12 +71,12 @@ final class TextExtractionReextractFileTest extends TestCase {
 
 	private ChunkMapper&MockObject $chunkMapper;
 
-	private SettingsServiceInterface&MockObject $settings;
+	private AppSettingsInterface&MockObject $settings;
 
 	protected function setUp(): void {
 		$this->fileMapper = $this->createMock(FileMapperInterface::class);
 		$this->chunkMapper = $this->createMock(ChunkMapper::class);
-		$this->settings = $this->createMock(SettingsServiceInterface::class);
+		$this->settings = $this->createMock(AppSettingsInterface::class);
 	}
 
 	private function service(): TextExtractionService {

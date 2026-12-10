@@ -177,6 +177,37 @@ class DoriathCredentialStoreTest extends TestCase {
 	}
 
 	/**
+	 * #4010: holds() says yes for a decryptable row and never touches the vault.
+	 */
+	public function testHoldsAnswersTrueForAReadableRowWithoutMigrating(): void {
+		$this->secretService->rows[] = new FakeSecretRow('row-0', self::UUID, 'fake-cipher:' . base64_encode(self::SECRET));
+		$this->vaultStore->expects($this->never())->method('get');
+
+		$this->assertTrue($this->makeStore(session: false)->holds(self::UUID));
+	}
+
+	/**
+	 * #4010: holds() says no on a miss and does not migrate from the vault.
+	 */
+	public function testHoldsAnswersFalseOnAMissWithoutMigrating(): void {
+		$this->vaultStore->expects($this->never())->method('get');
+
+		$this->assertFalse($this->makeStore(session: true)->holds(self::UUID));
+		$this->assertSame([], $this->secretService->createCalls);
+	}
+
+	/**
+	 * #4010: a row that does not decrypt is unknown, not absent.
+	 */
+	public function testHoldsAnswersNullForARowThatDoesNotDecrypt(): void {
+		$credentialsManager = $this->createMock(ICredentialsManager::class);
+		$credentialsManager->method('retrieve')->willReturn(null);
+		$this->secretService->rows[] = new FakeSecretRow('row-0', self::UUID, 'fake-cipher:' . base64_encode(self::SECRET));
+
+		$this->assertNull($this->makeStore(session: false, credentialsManager: $credentialsManager)->holds(self::UUID));
+	}
+
+	/**
 	 * Happy path: delete() removes the Doriath row AND clears the residual vault row.
 	 */
 	public function testDeleteRemovesDoriathRowAndResidualVaultRow(): void {

@@ -43,6 +43,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Service\Flow\FlowVersionRows
  * @uses   \OCA\OpenRegister\Service\Flow\FlowSemanticVersion
  * @uses   \OCA\OpenRegister\Db\FlowVersion
+ * @uses \OCA\OpenRegister\Service\Flow\FlowGraphDiff
  */
 final class FlowVersionReadsDirectTest extends TestCase {
 

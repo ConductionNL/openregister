@@ -15,8 +15,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Settings;
 
 use Exception;
-use OCA\OpenRegister\Db\Organisation;
-use OCA\OpenRegister\Db\OrganisationMapper;
+use OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface;
 use OCA\OpenRegister\Service\Settings\ConfigurationSettingsHandler;
 use OCA\OpenRegister\Service\Settings\SettingsDirectory;
 use OCA\OpenRegister\Service\Settings\ConfigurationSettingsSupport;
@@ -54,8 +53,8 @@ class ConfigurationSettingsHandlerTest extends TestCase {
 	/** @var IUserManager&MockObject */
 	private IUserManager $userManager;
 
-	/** @var OrganisationMapper&MockObject */
-	private OrganisationMapper $organisationMapper;
+	/** @var TenancyInterface&MockObject */
+	private TenancyInterface $organisationMapper;
 
 	/** @var LoggerInterface&MockObject */
 	private LoggerInterface $logger;
@@ -74,14 +73,14 @@ class ConfigurationSettingsHandlerTest extends TestCase {
 		$this->appConfig = $this->createMock(IAppConfig::class);
 		$this->groupManager = $this->createMock(IGroupManager::class);
 		$this->userManager = $this->createMock(IUserManager::class);
-		$this->organisationMapper = $this->createMock(OrganisationMapper::class);
+		$this->organisationMapper = $this->createMock(TenancyInterface::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->appManager = $this->createMock(IAppManager::class);
 
 		// Default: no groups, no users, no organisations.
 		$this->groupManager->method('search')->willReturn([]);
 		$this->userManager->method('search')->willReturn([]);
-		$this->organisationMapper->method('findAllWithUserCount')->willReturn([]);
+		$this->organisationMapper->method('organisationNames')->willReturn([]);
 
 		$this->handler = new ConfigurationSettingsHandler(
 			$this->appConfig,
@@ -130,16 +129,8 @@ class ConfigurationSettingsHandlerTest extends TestCase {
 
 		$userManager->method('search')->willReturn($userMocks);
 
-		$orgMapper = $this->createMock(OrganisationMapper::class);
-		$orgMocks = [];
-		foreach ($orgs as $uuid => $name) {
-			$org = new Organisation();
-			$org->setUuid($uuid);
-			$org->setName($name);
-			$orgMocks[] = $org;
-		}
-
-		$orgMapper->method('findAllWithUserCount')->willReturn($orgMocks);
+		$orgMapper = $this->createMock(TenancyInterface::class);
+		$orgMapper->method('organisationNames')->willReturn($orgs);
 
 		return new ConfigurationSettingsHandler(
 			$this->appConfig,
@@ -510,8 +501,8 @@ class ConfigurationSettingsHandlerTest extends TestCase {
 	 * @return void
 	 */
 	public function testGetSettingsOrganisationMapperExceptionReturnsEmptyTenants(): void {
-		$orgMapper = $this->createMock(OrganisationMapper::class);
-		$orgMapper->method('findAllWithUserCount')
+		$orgMapper = $this->createMock(TenancyInterface::class);
+		$orgMapper->method('organisationNames')
 			->willThrowException(new Exception('DB error'));
 
 		$handler = new ConfigurationSettingsHandler(
