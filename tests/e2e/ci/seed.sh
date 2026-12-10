@@ -131,6 +131,15 @@ fi
 php occ app:enable contacts
 echo 'enabled contacts'
 
+# The Deck app, the deck integration's required app (integration-deck,
+# integration-deck-link-card.spec.ts): without it a record has no Deck tab and
+# the picker has no boards to walk. Pinned the same way as Calendar.
+if [ ! -d apps/deck ]; then
+	curl -sSfL --max-time 300 https://github.com/nextcloud-releases/deck/releases/download/v1.18.7/deck-v1.18.7.tar.gz | tar xz -C apps
+fi
+php occ app:enable deck
+echo 'enabled deck'
+
 echo 'e2e seed complete'
 
 # ── Settle the demo-data decision ────────────────────────────────────────────
