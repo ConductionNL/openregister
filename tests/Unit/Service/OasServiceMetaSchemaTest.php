@@ -66,6 +66,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Oas\OasMetaSchemaCheck
  * @uses \OCA\OpenRegister\Service\Oas\OasExtendedTypes
  * @uses \OCA\OpenRegister\Service\Schemas\SchemaCatalogue
+ * @uses \OCA\OpenRegister\Service\Oas\OasIssueLog
  */
 class OasServiceMetaSchemaTest extends TestCase {
 

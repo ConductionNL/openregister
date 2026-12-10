@@ -964,7 +964,6 @@ class ImportService implements ObjectImporterInterface {
 
 		foreach ($spreadsheet->getWorksheetIterator() as $worksheet) {
 			$schemaSlug = $worksheet->getTitle();
-			$schema = $this->getSchemaBySlug(slug: $schemaSlug, register: $register);
 
 			// Initialize sheet summary even if no schema found.
 			$summary[$schemaSlug] = [

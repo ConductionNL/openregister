@@ -877,7 +877,7 @@ locale map unchanged.
 
 ### Requirement: A deferred listener chunk fits the job argument limit
 
-The listener deferral service SHALL enqueue a buffered chunk as one or more background jobs whose JSON-encoded argument each stays within the running Nextcloud's job argument limit (4,000 characters on Nextcloud 32 and 33, 32,000 from 34; read from the server when it names the limit, 4,000 otherwise), keeping every entry once and in order. An entry that alone exceeds the limit SHALL be enqueued without its `oldData` and the reduction logged, naming that conditioned `updated` rules and `calculatedChange` rules are skipped for that object (they fail closed without the previous data); an entry that still exceeds it SHALL be left out and logged with its job class and uuid. The other entries of its chunk SHALL still be enqueued.
+The listener deferral service SHALL enqueue a buffered chunk as one or more background jobs whose JSON-encoded argument each stays within the running Nextcloud's job argument limit (4,000 characters on Nextcloud 32 and 33, 32,000 from 34; read from the server when it names the limit, 4,000 otherwise), keeping every entry once and in order. An entry that alone exceeds the limit SHALL be enqueued without its `oldData` and the reduction logged, naming that conditioned `updated` rules and `calculatedChange` rules are skipped for that object (they fail closed without the previous data); an entry that still exceeds it SHALL be stored aside whole (previous data included) in the app's data folder and enqueued, in its place, as a reference carrying its uuid; the job SHALL put the stored entry back before it runs and remove it from the store, so the entry is delivered once (openregister#4707). Only an entry that cannot be stored aside SHALL be left out and logged with its job class and uuid; a job whose stored entry can no longer be read SHALL skip and log that entry. The other entries of its chunk SHALL still be enqueued and run.
 
 #### Scenario: Twenty-five updates of large cases
 - GIVEN a schema that declares update notifications and 25 updates of cases of about 2,000 characters each in one request
@@ -894,8 +894,15 @@ The listener deferral service SHALL enqueue a buffered chunk as one or more back
 #### Scenario: One entry too large for any job
 - GIVEN three updates of which the middle one is larger than a job may carry
 - WHEN the buffer is flushed
+- THEN all three are enqueued in order, the middle one as a reference to the whole entry stored aside
+- AND the job that runs them gets the whole middle entry back, and the store no longer holds it
+- @e2e exclude pinned by `DeferredChunksFitTheJobLimitTest::testAnEntryTooLargeForAnyJobIsNamedAndTheRestGo` and `ActorForwardedJobTest::testAnEntryStoredAsideIsPutBackInItsPlace`
+
+#### Scenario: An entry that cannot be stored aside
+- GIVEN three updates of which the middle one is larger than a job may carry, and the app's data folder refuses the write
+- WHEN the buffer is flushed
 - THEN the other two are enqueued and the log names the uuid of the one left out
-- @e2e exclude pinned by `DeferredChunksFitTheJobLimitTest::testAnEntryTooLargeForAnyJobIsNamedAndTheRestGo`
+- @e2e exclude pinned by `DeferredChunksFitTheJobLimitTest::testAnEntryThatCannotBeStoredAsideIsNamedAndTheRestGo`
 
 ### Requirement: Object text extraction in background mode is deferred in chunks
 

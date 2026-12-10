@@ -32,6 +32,14 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Service\Registers\EntityEventPublisher
+ * @uses \OCA\OpenRegister\Db\Organisation
+ * @uses \OCA\OpenRegister\Event\AbstractOrganisationEvent
+ * @uses \OCA\OpenRegister\Event\FlowRunTerminalEvent
+ * @uses \OCA\OpenRegister\Event\OrganisationUpdatedEvent
+ * @uses \OCA\OpenRegister\Db\Register
+ * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Event\AbstractRegisterEvent
+ * @uses \OCA\OpenRegister\Event\RegisterUpdatedEvent
  */
 final class EntityEventPublisherDirectTest extends TestCase {
 

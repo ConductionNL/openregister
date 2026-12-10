@@ -59,6 +59,8 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Export\ExportRunContent
  * @uses \OCA\OpenRegister\Service\Export\ExportRunFile
  * @uses \OCA\OpenRegister\Service\Export\ExportRunOrigin
+ * @uses \OCA\OpenRegister\Db\RegisterSchema
+ * @uses \OCA\OpenRegister\Service\Audit\PurposeRefusedException
  */
 class ObjectExportControllerFailClosedTest extends TestCase {
 

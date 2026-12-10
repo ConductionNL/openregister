@@ -36,6 +36,18 @@ use Stringable;
 
 /**
  * @covers \OCA\OpenRegister\Service\Archival\SelectionListSeeder
+ * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Db\SchemaCatalog
+ * @uses \OCA\OpenRegister\Service\Archival\SelectielijstStorage
+ * @uses \OCA\OpenRegister\Db\MagicMapper\MagicListRequest
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Db\Register
+ * @uses \OCA\OpenRegister\Db\RegisterSchema
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses \OCA\OpenRegister\Service\Archival\ArchivalText
+ * @uses \OCA\OpenRegister\Service\Archival\RowWrite
+ * @uses \OCA\OpenRegister\Service\Archival\SeedRun
+ * @uses \OCA\OpenRegister\Service\Archival\SeededRow
  */
 class SelectionListSeederReadFailuresTest extends TestCase {
 

@@ -1,0 +1,276 @@
+<?php
+
+/**
+ * MergeService's guard helpers: reads that fail, absent configuration and best-effort audit.
+ *
+ * @category Test
+ * @package  OCA\OpenRegister\Tests\Unit\Service\Merge
+ *
+ * @license EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ *
+ * @spec openspec/specs/mdm-merge/spec.md
+ */
+
+declare(strict_types=1);
+
+namespace OCA\OpenRegister\Tests\Unit\Service\Merge;
+
+use OCA\OpenRegister\Db\AuditTrailMapper;
+use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Db\SchemaMapper;
+use OCA\OpenRegister\Kernel\Contracts\MergeInstruction;
+use OCA\OpenRegister\Service\Merge\MergePair;
+use OCA\OpenRegister\Service\Merge\MergeReportingServices;
+use OCA\OpenRegister\Service\Merge\MergeRun;
+use OCA\OpenRegister\Service\Merge\MergeService;
+use OCA\OpenRegister\Service\Merge\MergeSurvivorshipServices;
+use OCA\OpenRegister\Service\Merge\ReferenceRelinkPlan;
+use OCA\OpenRegister\Service\ObjectService;
+use OCA\OpenRegister\Service\PropertyRbacHandler;
+use OCA\OpenRegister\Service\Survivorship\SourceRecordResolver;
+use OCA\OpenRegister\Service\Survivorship\SurvivorshipResolver;
+use OCA\OpenRegister\Service\Survivorship\TrustTierResolver;
+use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
+use ReflectionMethod;
+use RuntimeException;
+
+/**
+ * @covers \OCA\OpenRegister\Service\Merge\MergeService
+ * @uses   \OCA\OpenRegister\Db\ObjectEntity
+ * @uses   \OCA\OpenRegister\Db\Schema
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\MergeInstruction
+ * @uses   \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent
+ * @uses   \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions
+ * @uses   \OCA\OpenRegister\Db\AuditTrail\NamedActor
+ * @uses   \OCA\OpenRegister\Contract\ObjectFindOptions
+ * @uses   \OCA\OpenRegister\Service\SchemaProperty
+ * @uses   \OCA\OpenRegister\Service\PropertyAccessRequest
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions
+ * @uses   \OCA\OpenRegister\Service\CauseFrame
+ * @uses   \OCA\OpenRegister\Service\Merge\MergePair
+ * @uses   \OCA\OpenRegister\Service\Merge\MergeReportingServices
+ * @uses   \OCA\OpenRegister\Service\Merge\MergeRun
+ * @uses   \OCA\OpenRegister\Service\Merge\MergeSurvivorshipServices
+ * @uses   \OCA\OpenRegister\Service\Merge\ReferenceRelinkPlan
+ * @uses   \OCA\OpenRegister\Service\Merge\ReferenceRelinker
+ * @uses   \OCA\OpenRegister\Service\Survivorship\SourceRecordResolver
+ * @uses   \OCA\OpenRegister\Service\WriteCause
+ */
+final class MergeServiceHelpersTest extends TestCase {
+
+	private ObjectService&MockObject $objectService;
+
+	private AuditTrailMapper&MockObject $auditTrail;
+
+	private PropertyRbacHandler&MockObject $propertyRbac;
+
+	private MergeService $service;
+
+	/** @var array<int, string> */
+	private array $warnings = [];
+
+	/**
+	 * Build the service without a reference relinker.
+	 *
+	 * @return void
+	 */
+	protected function setUp(): void {
+		$this->objectService = $this->createMock(ObjectService::class);
+		$this->auditTrail    = $this->createMock(AuditTrailMapper::class);
+		$this->propertyRbac  = $this->createMock(PropertyRbacHandler::class);
+		$schemaMapper        = $this->createMock(SchemaMapper::class);
+		$logger              = $this->createMock(LoggerInterface::class);
+		$logger->method('warning')->willReturnCallback(
+			function (string|\Stringable $message): void {
+				$this->warnings[] = (string)$message;
+			}
+		);
+
+		$this->service = new MergeService(
+			$this->objectService,
+			$this->propertyRbac,
+			new MergeSurvivorshipServices($schemaMapper, new SurvivorshipResolver(), new TrustTierResolver(), new SourceRecordResolver($this->objectService, $schemaMapper, $logger)),
+			new MergeReportingServices($this->createMock(IEventDispatcher::class), $this->auditTrail, $logger)
+		);
+	}//end setUp()
+
+	/**
+	 * Invoke a private method.
+	 *
+	 * @param string $method The method name
+	 * @param array  $args   Named arguments
+	 *
+	 * @return mixed The return value.
+	 */
+	private function call(string $method, array $args) {
+		return (new ReflectionMethod(MergeService::class, $method))->invokeArgs($this->service, $args);
+	}//end call()
+
+	/**
+	 * An object with a uuid and payload.
+	 *
+	 * @param string               $uuid The uuid
+	 * @param array<string, mixed> $data The payload
+	 *
+	 * @return ObjectEntity The object.
+	 */
+	private function object(string $uuid, array $data): ObjectEntity {
+		$object = new ObjectEntity();
+		$object->setUuid($uuid);
+		$object->setObject($data);
+		return $object;
+	}//end object()
+
+	/**
+	 * Without a relinker the reference plan is empty at the default cap.
+	 *
+	 * @return void
+	 */
+	public function testWithoutARelinkerTheReferencePlanIsEmpty(): void {
+		$plan = $this->call('referencePlan', ['from' => 'a', 'into' => 'b']);
+
+		$this->assertInstanceOf(ReferenceRelinkPlan::class, $plan);
+		$this->assertSame([], $plan->moves);
+		$this->assertSame(\OCA\OpenRegister\Service\Merge\ReferenceRelinker::DEFAULT_CAP, $plan->cap);
+		$this->assertFalse($plan->exceedsCap);
+	}//end testWithoutARelinkerTheReferencePlanIsEmpty()
+
+	/**
+	 * A schema without a reverse-FK survivorship block relinks nothing.
+	 *
+	 * @return void
+	 */
+	public function testWithoutAReverseFkDescriptorNothingIsRelinked(): void {
+		$this->objectService->expects($this->never())->method('findAll');
+		$run = new MergeRun(
+			new MergeInstruction(from: 'a', into: 'b', reason: 'dup', mergedBy: 'admin'),
+			new MergePair($this->object('a', []), $this->object('b', []), null, [])
+		);
+
+		$this->assertSame([], $this->call('relinkReverseFk', ['run' => $run]));
+	}//end testWithoutAReverseFkDescriptorNothingIsRelinked()
+
+	/**
+	 * An object whose unrendered read returns nothing has no unreadable properties.
+	 *
+	 * @return void
+	 */
+	public function testAnObjectThatCannotBeReadUnrenderedHasNoUnreadableProperties(): void {
+		$this->objectService->method('find')->willReturn(null);
+		$this->propertyRbac->expects($this->never())->method('canReadProperty');
+
+		$this->assertSame([], $this->call('unreadablePropertiesOf', ['object' => $this->object('a', ['x' => 1]), 'schema' => new Schema()]));
+	}//end testAnObjectThatCannotBeReadUnrenderedHasNoUnreadableProperties()
+
+	/**
+	 * A failing unrendered read is logged and treated as nothing read.
+	 *
+	 * @return void
+	 */
+	public function testAFailingUnrenderedReadIsLoggedAndReturnsNull(): void {
+		$this->objectService->method('find')->willThrowException(new RuntimeException('db down'));
+
+		$this->assertNull($this->call('loadUnrendered', ['uuid' => 'a']));
+		$this->assertSame(['[MergeService] unrendered read failed: db down'], $this->warnings);
+	}//end testAFailingUnrenderedReadIsLoggedAndReturnsNull()
+
+	/**
+	 * Non-string (list) keys in the payload are skipped; string keys the caller may not read are named.
+	 *
+	 * @return void
+	 */
+	public function testListKeysAreSkippedAndUnreadablePropertiesNamed(): void {
+		$this->objectService->method('find')->willReturn($this->object('a', ['first', 'secret' => 's', 'open' => 'o']));
+		$asked = [];
+		$this->propertyRbac->method('canReadProperty')->willReturnCallback(
+			static function ($property) use (&$asked): bool {
+				$asked[] = $property->name;
+				return $property->name !== 'secret';
+			}
+		);
+
+		$this->assertSame(
+			['secret'],
+			$this->call('unreadablePropertiesOf', ['object' => $this->object('a', []), 'schema' => new Schema()])
+		);
+		$this->assertNotContains(0, $asked, 'a list key is never asked about');
+		$this->assertContains('open', $asked);
+	}//end testListKeysAreSkippedAndUnreadablePropertiesNamed()
+
+	/**
+	 * A failing audit write for a refused merge is logged per object and does not throw.
+	 *
+	 * @return void
+	 */
+	public function testAFailingRefusalAuditIsLoggedNotThrown(): void {
+		$this->auditTrail->expects($this->exactly(2))->method('recordObjectEvent')
+			->willThrowException(new RuntimeException('audit down'));
+		$pair = new MergePair($this->object('a', []), $this->object('b', []), null, []);
+
+		$this->call('auditAttemptedMerge', ['pair' => $pair, 'properties' => ['secret']]);
+
+		$this->assertSame(
+			['[MergeService] attempted-merge audit failed: audit down', '[MergeService] attempted-merge audit failed: audit down'],
+			$this->warnings
+		);
+	}//end testAFailingRefusalAuditIsLoggedNotThrown()
+
+	/**
+	 * A value the resolver computed is proposed over the survivor's own.
+	 *
+	 * @return void
+	 */
+	public function testTheResolversValueIsProposedOverTheSurvivors(): void {
+		$pair = new MergePair($this->object('a', ['name' => 'A']), $this->object('b', ['name' => 'B']), null, []);
+
+		$this->assertSame(
+			['name' => ['from' => 'A', 'into' => 'B', 'proposed' => 'Resolved', 'proposedFrom' => 'resolver']],
+			$this->call('fieldChoices', ['pair' => $pair, 'goldenRecord' => ['name' => 'Resolved']])
+		);
+	}//end testTheResolversValueIsProposedOverTheSurvivors()
+
+	/**
+	 * An object whose read throws is reported as not readable.
+	 *
+	 * @return void
+	 */
+	public function testAnObjectWhoseReadThrowsIsNotReadable(): void {
+		$this->objectService->method('find')->willThrowException(new RuntimeException('forbidden'));
+
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('Object "a" is not readable: forbidden');
+		$this->call('loadReadable', ['uuid' => 'a']);
+	}//end testAnObjectWhoseReadThrowsIsNotReadable()
+
+	/**
+	 * An object the read does not find is reported as not found.
+	 *
+	 * @return void
+	 */
+	public function testAnObjectTheReadDoesNotFindIsReported(): void {
+		$this->objectService->method('find')->willReturn(null);
+
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('Object "a" was not found.');
+		$this->call('loadReadable', ['uuid' => 'a']);
+	}//end testAnObjectTheReadDoesNotFindIsReported()
+
+	/**
+	 * No schema means no survivorship configuration; no entity type means no trust rows.
+	 *
+	 * @return void
+	 */
+	public function testNoSchemaAndNoEntityTypeYieldNothing(): void {
+		$this->objectService->expects($this->never())->method('findAll');
+
+		$this->assertSame([], $this->call('getSurvivorshipConfig', ['schema' => null]));
+		$this->assertSame([], $this->call('loadTrustRows', ['entityType' => '']));
+	}//end testNoSchemaAndNoEntityTypeYieldNothing()
+}//end class

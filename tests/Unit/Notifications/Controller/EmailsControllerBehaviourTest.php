@@ -60,6 +60,7 @@ use OCA\OpenRegister\Notifications\Service\EmailLinkRequest;
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ObjectRef::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\EmailLinkRequest::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\PermissionAsk::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheckOptions::class)]
 class EmailsControllerBehaviourTest extends TestCase {
 
 	private EmailService&MockObject $emails;

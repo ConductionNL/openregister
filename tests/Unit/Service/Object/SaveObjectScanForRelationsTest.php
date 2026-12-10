@@ -105,6 +105,7 @@ use OCA\OpenRegister\Kernel\Contracts\CreateCandidate;
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectTenancy
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectValueHandlers
  * @uses \OCA\OpenRegister\Db\Schema\SchemaPropertyDocument
+ * @uses \OCA\OpenRegister\Db\Schema\InlineComposition
  */
 final class SaveObjectScanForRelationsTest extends TestCase {
 

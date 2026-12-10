@@ -31,6 +31,8 @@ use Psr\Container\ContainerInterface;
 
 /**
  * @covers \OCA\OpenRegister\Service\SearchedPartyRelationshipRecords
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Db\ContactLink
  */
 final class SearchedPartyRelationshipRecordsTest extends TestCase {
 

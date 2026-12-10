@@ -41,6 +41,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\Lifecycle\StateDeclarationScope
  *
  * @spec openspec/changes/lifecycle-guards-see-the-stored-object/specs/object-lifecycle/spec.md
+ * @uses \OCA\OpenRegister\Db\Schema\PropertySourceConfigShape
  */
 class SchemaLifecycleCreateStatesRoundTripTest extends TestCase {
 

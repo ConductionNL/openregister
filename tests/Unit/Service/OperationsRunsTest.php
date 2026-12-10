@@ -30,6 +30,12 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Service\OperationsRuns
  * @uses \OCA\OpenRegister\Service\OperationsConsoleJobs
  * @uses \OCA\OpenRegister\Service\OperationsConsoleRules
+ * @uses \OCA\OpenRegister\Db\BulkJob
+ * @uses \OCA\OpenRegister\Db\BulkJob\BulkJobJson
+ * @uses \OCA\OpenRegister\Db\TypedFieldsJson
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses \OCA\OpenRegister\Db\RuleRun
+ * @uses \OCA\OpenRegister\Db\RuleRunSummary
  */
 final class OperationsRunsTest extends TestCase {
 

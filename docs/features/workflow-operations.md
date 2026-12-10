@@ -40,23 +40,23 @@ Existing registered workflow-related routes:
 | Verb   | URL                                    | Controller            |
 |--------|----------------------------------------|-----------------------|
 | GET    | /api/webhooks                          | webhooks#index        |
-| GET    | /api/webhooks/{id}                     | webhooks#show         |
+| GET    | `/api/webhooks/{id}`                     | webhooks#show         |
 | POST   | /api/webhooks                          | webhooks#create       |
-| PUT    | /api/webhooks/{id}                     | webhooks#update       |
-| DELETE | /api/webhooks/{id}                     | webhooks#destroy      |
-| POST   | /api/webhooks/{id}/test                | webhooks#test         |
+| PUT    | `/api/webhooks/{id}`                     | webhooks#update       |
+| DELETE | `/api/webhooks/{id}`                     | webhooks#destroy      |
+| POST   | `/api/webhooks/{id}/test`                | webhooks#test         |
 | GET    | /api/webhooks/events                   | webhooks#events       |
-| GET    | /api/webhooks/{id}/logs                | webhooks#logs         |
-| GET    | /api/webhooks/{id}/logs/stats          | webhooks#logStats     |
+| GET    | `/api/webhooks/{id}/logs`                | webhooks#logs         |
+| GET    | `/api/webhooks/{id}/logs/stats`          | webhooks#logStats     |
 | GET    | /api/webhooks/logs                     | webhooks#allLogs      |
-| POST   | /api/webhooks/logs/{logId}/retry       | webhooks#retry        |
+| POST   | `/api/webhooks/logs/{logId}/retry`       | webhooks#retry        |
 | GET    | /api/engines/available                 | workflowEngine#available |
 | GET    | /api/engines                           | workflowEngine#index  |
 | POST   | /api/engines                           | workflowEngine#create |
-| GET    | /api/engines/{id}                      | workflowEngine#show   |
-| PUT    | /api/engines/{id}                      | workflowEngine#update |
-| DELETE | /api/engines/{id}                      | workflowEngine#destroy |
-| POST   | /api/engines/{id}/health               | workflowEngine#health |
+| GET    | `/api/engines/{id}`                      | workflowEngine#show   |
+| PUT    | `/api/engines/{id}`                      | workflowEngine#update |
+| DELETE | `/api/engines/{id}`                      | workflowEngine#destroy |
+| POST   | `/api/engines/{id}/health`               | workflowEngine#health |
 
 ## Vue Components (9)
 

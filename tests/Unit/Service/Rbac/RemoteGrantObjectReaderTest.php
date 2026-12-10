@@ -41,6 +41,11 @@ use Psr\Log\LoggerInterface;
 
 /**
  * @covers \OCA\OpenRegister\Service\Rbac\RemoteGrantObjectReader
+ * @uses \OCA\OpenRegister\Db\LockTerms
+ * @uses \OCA\OpenRegister\Db\SoftDeletion
+ * @uses \OCA\OpenRegister\Formats\UuidFormat
+ * @uses \OCA\OpenRegister\Service\Rbac\ShareGrantAttributes
+ * @uses \OCA\OpenRegister\Service\Rbac\StoredFolderShares
  */
 class RemoteGrantObjectReaderTest extends TestCase {
 

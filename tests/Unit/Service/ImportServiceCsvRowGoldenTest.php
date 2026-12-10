@@ -56,6 +56,8 @@ use Throwable;
  * @uses \OCA\OpenRegister\Service\Import\ImportTarget
  * @uses \OCA\OpenRegister\Service\Import\RowImportTarget
  * @uses \OCA\OpenRegister\Service\MigrationPack\MappingTransformer
+ * @uses \OCA\OpenRegister\Listener\CollectionHint
+ * @uses \OCA\OpenRegister\Listener\NotifyPushBatch
  */
 class ImportServiceCsvRowGoldenTest extends TestCase {
 	use PassThroughL10nTrait;

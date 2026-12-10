@@ -1,3 +1,4 @@
+import { getCurrentUser } from '@nextcloud/auth'
 import OrganisationsIndex from './OrganisationsIndex.vue'
 import { loadActiveOrganisation } from '../../services/AppInitializationService.js'
 import { navigationStore, organisationStore } from '../../store/store.js'
@@ -10,6 +11,7 @@ import { navigationStore, organisationStore } from '../../store/store.js'
  */
 
 jest.mock('@conduction/nextcloud-vue', () => ({ __esModule: true, CnIndexPage: {} }))
+jest.mock('@nextcloud/auth', () => ({ __esModule: true, getCurrentUser: jest.fn(() => null) }))
 jest.mock('@nextcloud/dialogs', () => ({ __esModule: true, showError: jest.fn(), showSuccess: jest.fn() }))
 jest.mock('@nextcloud/l10n', () => ({ __esModule: true, translate: (app, text) => `t:${text}`, getCanonicalLocale: () => 'en-US' }))
 jest.mock('@nextcloud/vue', () => ({ __esModule: true }))
@@ -95,8 +97,8 @@ describe('OrganisationsIndex paging', () => {
 		expect(page().emptyContentName).toBe('t:Loading organisations...')
 	})
 
-	it('starts its columns with name, members, owner and status', () => {
-		expect(page().tableColumns.slice(0, 4).map((column) => column.key)).toEqual(['name', 'users', 'owner', 'status'])
+	it('shows the board columns: name (members below it), status and quota', () => {
+		expect(page().tableColumns.map((column) => column.key)).toEqual(['name', 'status', 'quota'])
 		expect(page().tableColumns[0].sortable).toBe(true)
 	})
 
@@ -135,10 +137,15 @@ describe('OrganisationsIndex rows and rights', () => {
 
 	it.each([
 		[{ owner: 'alice' }, true],
-		[{ owner: 'system' }, true],
+		[{ owner: 'system' }, false],
 		[{ owner: 'bob' }, false],
 	])('lets the user edit %j: %s', (organisation, allowed) => {
 		expect(page().canEditOrganisation(organisation)).toBe(allowed)
+	})
+
+	it('lets a Nextcloud administrator edit an organisation someone else owns', () => {
+		getCurrentUser.mockReturnValueOnce({ uid: 'admin', isAdmin: true })
+		expect(page().canEditOrganisation({ owner: 'bob' })).toBe(true)
 	})
 
 	it.each([
@@ -322,5 +329,17 @@ describe('OrganisationsIndex quota column and usage panel', () => {
 		])
 		state.selectedOrganisations = ['o-1', 'p-1']
 		expect(state.usageOrganisation).toBeNull()
+	})
+})
+
+describe('OrganisationsIndex lifecycle status column', () => {
+	it('names the lifecycle status, active when unset, and keeps an unknown one as is', () => {
+		const state = page({ measuredUsage: {}, selectedOrganisations: [] })
+		expect(state.lifecycleLabel({})).toBe('t:Active')
+		expect(state.lifecycleLabel({ status: 'suspended' })).toBe('t:Suspended')
+		expect(state.lifecycleLabel({ status: 'deprovisioning' })).toBe('t:Being removed')
+		expect(state.lifecycleLabel({ status: 'retained' })).toBe('t:Retained')
+		expect(state.lifecycleLabel({ status: 'odd' })).toBe('odd')
+		expect(state.lifecycleOf({ status: 'archived' })).toBe('archived')
 	})
 })

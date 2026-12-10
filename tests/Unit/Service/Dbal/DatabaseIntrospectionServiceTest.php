@@ -227,6 +227,9 @@ class DatabaseIntrospectionServiceTest extends TestCase {
 		$this->assertSame('array', $inverse['type']);
 		$this->assertSame('permits', $inverse['items']['$ref']);
 		$this->assertSame('applicant_id', $inverse['items']['inversedBy']);
+		// A derived back-reference, kept off the Data card and the form (#2181).
+		$this->assertTrue($inverse['x-openregister-inverse']);
+		$this->assertArrayNotHasKey('x-openregister-inverse', $byTitle['permits']['properties']['applicant_id']);
 	}//end testForeignKeysMapToRelationDialect()
 
 	/**
