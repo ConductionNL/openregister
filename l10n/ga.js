@@ -4970,6 +4970,7 @@ OC.L10N.register(
     "Transform \"{type}\" (kept as stored)" : "Claochlú \"{type}\" (coinnithe mar atá stóráilte)",
     "Transform for row {number}" : "Claochlú do ró {number}",
     "Transform of row {number}:" : "Claochlú ró {number}:",
+    "Translatable" : "Inaistrithe",
     "Translate" : "Aistrigh",
     "Translate record fields with the provider Nextcloud's Task Processing offers. Nothing is sent until you choose it and confirm." : "Aistrigh réimsí taifid leis an soláthraí a thairgeann Task Processing Nextcloud. Ní sheoltar aon rud go dtí go roghnaíonn tú é agus go ndeimhníonn tú.",
     "Translation" : "Aistriúchán",

@@ -90,6 +90,9 @@ final class DeletedControllerCascadeRestoreTest extends TestCase {
 	 */
 	private array $recorded = [];
 
+	/** Whether the audit trail refuses every event. */
+	private bool $auditFails = false;
+
 	protected function setUp(): void {
 		parent::setUp();
 		$this->request     = $this->createMock(IRequest::class);
@@ -108,6 +111,10 @@ final class DeletedControllerCascadeRestoreTest extends TestCase {
 		);
 		$this->auditTrails->method('recordObjectEvent')->willReturnCallback(
 			function (ObjectAuditEvent $event): AuditTrail {
+				if ($this->auditFails === true) {
+					throw new \RuntimeException('audit trail down');
+				}
+
 				$this->recorded[] = $event;
 
 				return new AuditTrail();
@@ -308,4 +315,18 @@ final class DeletedControllerCascadeRestoreTest extends TestCase {
 		self::assertSame(2, $data['restored']);
 		self::assertSame([['lead-a', true], ['lead-b', true]], $roots);
 	}//end testABulkRestoreRestoresEachRootWithItsCascade()
+
+	public function testARestoreTheAuditTrailCannotRecordStillStands(): void {
+		$this->mayUpdate(may: true);
+		$this->auditFails = true;
+		$this->cascade->expects($this->once())->method('restore')
+			->willReturn(new CascadeRestoreResult(dependants: [self::deleted(uuid: 'act-1')], relinked: 0, plan: self::plan()));
+
+		$response = $this->controller()->restore(self::ROOT);
+
+		self::assertSame(200, $response->getStatus());
+		self::assertTrue($response->getData()['success']);
+		self::assertSame(2, $response->getData()['restored']);
+		self::assertSame([], $this->recorded);
+	}//end testARestoreTheAuditTrailCannotRecordStillStands()
 }//end class

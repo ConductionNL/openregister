@@ -26,6 +26,7 @@ use PHPUnit\Framework\TestCase;
  * The unscoped read asks find() for the identifier across every table, no deleted rows, RBAC and multitenancy off.
  *
  * @covers \OCA\OpenRegister\Db\MagicMapper::findUnscoped
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
  */
 class MagicMapperFindUnscopedTest extends TestCase {
 

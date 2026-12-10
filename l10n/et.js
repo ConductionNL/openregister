@@ -4970,6 +4970,7 @@ OC.L10N.register(
     "Transform \"{type}\" (kept as stored)" : "Teisendus „{type}“ (säilitatud salvestatud kujul)",
     "Transform for row {number}" : "Teisendus reale {number}",
     "Transform of row {number}:" : "Rea {number} teisendus:",
+    "Translatable" : "Tõlgitav",
     "Translate" : "Tõlgi",
     "Translate record fields with the provider Nextcloud's Task Processing offers. Nothing is sent until you choose it and confirm." : "Tõlgi kirje väljad teenusepakkujaga, mida pakub Nextcloudi Task Processing. Midagi ei saadeta enne, kui sa selle valid ja kinnitad.",
     "Translation" : "Tõlge",
