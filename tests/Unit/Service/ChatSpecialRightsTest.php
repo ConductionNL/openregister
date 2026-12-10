@@ -87,6 +87,8 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\OpenRegister\Mcp\Service\Chat\ChatServiceHandlers
  * @uses   \OCA\OpenRegister\Mcp\Service\Chat\ChatServiceStores
  * @uses   \OCA\OpenRegister\Mcp\Service\Chat\ReplyGrounding
+ * @uses   \OCA\OpenRegister\Service\Rbac\GrantServices
+ * @uses   \OCA\OpenRegister\Service\Rbac\ObjectGrants
  */
 class ChatSpecialRightsTest extends TestCase {
 
