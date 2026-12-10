@@ -23,8 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Exchange;
 
 use InvalidArgumentException;
-use OCA\OpenRegister\Db\AuditTrail\ExportOutcome;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditRecorderInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -59,12 +58,12 @@ class ExportKeyService {
 	 * Constructor.
 	 *
 	 * @param BrokeredKeys              $keys             Stores, reads and removes the keys in the broker.
-	 * @param AuditTrailMapperInterface $auditTrailMapper Writes the audit rows.
+	 * @param AuditRecorderInterface    $auditTrailMapper Writes the audit rows.
 	 * @param LoggerInterface           $logger           Records an audit row that could not be written.
 	 */
 	public function __construct(
 		private readonly BrokeredKeys $keys,
-		private readonly AuditTrailMapperInterface $auditTrailMapper,
+		private readonly AuditRecorderInterface $auditTrailMapper,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
@@ -264,9 +263,7 @@ class ExportKeyService {
 	 */
 	private function audit(string $outcome, array $summary, ?string $actorId): void {
 		try {
-			$this->auditTrailMapper->recordExport(
-				export: new ExportOutcome(outcome: $outcome, summary: $summary, actorId: $actorId)
-			);
+			$this->auditTrailMapper->recordExport(outcome: $outcome, summary: $summary, actorId: $actorId);
 		} catch (Throwable $e) {
 			$this->logger->error(
 				'[ExportKeyService] the audit row could not be written',

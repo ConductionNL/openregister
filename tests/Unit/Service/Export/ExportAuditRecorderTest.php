@@ -58,7 +58,7 @@ final class ExportAuditRecorderTest extends TestCase {
 			)
 			->willReturn(new AuditTrail());
 
-		(new ExportAuditRecorder($mapper, new NullLogger()))->recordCompleted(
+		(new ExportAuditRecorder(new \OCA\OpenRegister\Db\AuditRecording\AuditTrailRecorder($mapper), new NullLogger()))->recordCompleted(
 			'Maandelijkse aanlevering',
 			412,
 			'csv',
@@ -82,7 +82,7 @@ final class ExportAuditRecorderTest extends TestCase {
 				}
 			);
 
-		(new ExportAuditRecorder($mapper, new NullLogger()))->recordRefused(
+		(new ExportAuditRecorder(new \OCA\OpenRegister\Db\AuditRecording\AuditTrailRecorder($mapper), new NullLogger()))->recordRefused(
 			'Maandelijkse aanlevering',
 			'export-right-missing',
 			'User behandelaar-1 does not hold the export right on schema zaken.',
@@ -106,7 +106,7 @@ final class ExportAuditRecorderTest extends TestCase {
 			->with('[ExportAudit] Could not record the export', self::callback(static fn (array $context): bool => $context['error'] === 'chain busy'));
 
 		// A hash-chain hiccup must not turn a delivered aanlevering into a failure.
-		(new ExportAuditRecorder($mapper, $logger))->recordCompleted('p', 1, 'csv');
+		(new ExportAuditRecorder(new \OCA\OpenRegister\Db\AuditRecording\AuditTrailRecorder($mapper), $logger))->recordCompleted('p', 1, 'csv');
 	}//end testALedgerThatThrowsDoesNotFailTheExport()
 
 	/**
@@ -124,7 +124,7 @@ final class ExportAuditRecorderTest extends TestCase {
 				return new AuditTrail();
 			}
 		);
-		$recorder = new ExportAuditRecorder($mapper, new NullLogger());
+		$recorder = new ExportAuditRecorder(new \OCA\OpenRegister\Db\AuditRecording\AuditTrailRecorder($mapper), new NullLogger());
 		$refusal  = new ExportRefusal(profile: 'planninq-project-export', rule: 'export-right-missing', reason: 'Read but not export.');
 
 		$recorder->recordRefusal($refusal, new ExportScope(register: 3, schema: 7, actorId: null, object: '33333333-3333-4333-8333-333333333333'));

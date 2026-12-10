@@ -56,7 +56,7 @@ class ImportExportDirectCallsTest extends TestCase
             }
         );
 
-        return new ExportAuditRecorder($mapper, $logger ?? $this->createMock(LoggerInterface::class));
+        return new ExportAuditRecorder(new \OCA\OpenRegister\Db\AuditRecording\AuditTrailRecorder($mapper), $logger ?? $this->createMock(LoggerInterface::class));
     }
 
     public function testACompletionRecordsItsSummaryAgainstTheScope(): void
@@ -112,7 +112,7 @@ class ImportExportDirectCallsTest extends TestCase
             )
         );
 
-        (new ExportAuditRecorder($mapper, $logger))->recordRefusal(
+        (new ExportAuditRecorder(new \OCA\OpenRegister\Db\AuditRecording\AuditTrailRecorder($mapper), $logger))->recordRefusal(
             refusal: new ExportRefusal(profile: 'p', rule: 'r', reason: 'x'),
             scope: new ExportScope(register: 1, schema: null, actorId: null)
         );

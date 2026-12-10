@@ -400,6 +400,7 @@ abstract class ExampleSetTestCase extends TestCase {
 			ExampleSetTalkStore::class => $this->talkStore(),
 			TalkLinkMapperInterface::class => $this->talkLinkMapper(),
 			AuditTrailMapperInterface::class => $this->auditTrailMapper(),
+			\OCA\OpenRegister\Kernel\Contracts\Core\AuditRecorderInterface::class => new \OCA\OpenRegister\Db\AuditRecording\AuditTrailRecorder($this->auditTrailMapper()),
 			TimelineEntryMapper::class => $this->timelineEntryMapper(),
 			TimelineKindService::class => $this->timelineKindService(),
 			DeckLinkMapperInterface::class => $this->deckLinkMapper(),

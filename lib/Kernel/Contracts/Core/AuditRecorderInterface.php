@@ -113,4 +113,30 @@ interface AuditRecorderInterface {
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
 	 */
 	public function objectUuidsOfImportJob(string $importJobId, ?string $action='create'): array;
+
+	/**
+	 * The distinct uuids of the objects an import job created, oldest first.
+	 *
+	 * @param string $importJobId The import job uuid.
+	 *
+	 * @return array<int, string> The object uuids.
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function objectUuidsByImportJobId(string $importJobId): array;
+
+	/**
+	 * Record an export event (completed, refused, or a key event) as a hash-chained audit entry.
+	 *
+	 * @param string               $outcome  The event, as `completed`, `refused` or a key event.
+	 * @param array<string, mixed> $summary  What the entry records (profile, format, rows, reason or key fingerprint).
+	 * @param int|null             $register The register exported from, when there is one.
+	 * @param int|null             $schema   The schema exported from, when there is one.
+	 * @param string|null          $actorId  The principal it ran as, or null for the session user.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function recordExport(string $outcome, array $summary, ?int $register=null, ?int $schema=null, ?string $actorId=null): void;
 }//end interface

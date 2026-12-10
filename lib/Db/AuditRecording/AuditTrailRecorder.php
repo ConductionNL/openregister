@@ -19,6 +19,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db\AuditRecording;
 
+use OCA\OpenRegister\Db\AuditTrail\AuditedObject;
+use OCA\OpenRegister\Db\AuditTrail\ExportOutcome;
 use OCA\OpenRegister\Db\AuditTrail\HardeningChange;
 use OCA\OpenRegister\Db\AuditTrail\SlugBackfill;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
@@ -155,4 +157,41 @@ final class AuditTrailRecorder implements AuditRecorderInterface {
 
 		return $uuids;
 	}//end objectUuidsOfImportJob()
+
+	/**
+	 * The distinct uuids of the objects an import job created, oldest first.
+	 *
+	 * @param string $importJobId The import job uuid.
+	 *
+	 * @return array<int, string> The object uuids.
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function objectUuidsByImportJobId(string $importJobId): array {
+		return $this->mapper->objectUuidsByImportJobId(importJobId: $importJobId);
+	}//end objectUuidsByImportJobId()
+
+	/**
+	 * Record an export event (completed, refused, or a key event) as a hash-chained audit entry.
+	 *
+	 * @param string               $outcome  The event, as `completed`, `refused` or a key event.
+	 * @param array<string, mixed> $summary  What the entry records (profile, format, rows, reason or key fingerprint).
+	 * @param int|null             $register The register exported from, when there is one.
+	 * @param int|null             $schema   The schema exported from, when there is one.
+	 * @param string|null          $actorId  The principal it ran as, or null for the session user.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function recordExport(string $outcome, array $summary, ?int $register=null, ?int $schema=null, ?string $actorId=null): void {
+		$this->mapper->recordExport(
+			export: new ExportOutcome(
+				outcome: $outcome,
+				summary: $summary,
+				target: new AuditedObject(register: $register, schema: $schema),
+				actorId: $actorId
+			)
+		);
+	}//end recordExport()
 }//end class

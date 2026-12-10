@@ -18,6 +18,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db\AuditRecording;
 
 use OCA\OpenRegister\Db\AuditRecording\AuditTrailRecorder;
 use OCA\OpenRegister\Db\AuditTrail;
+use OCA\OpenRegister\Db\AuditTrail\ExportOutcome;
 use OCA\OpenRegister\Db\AuditTrail\HardeningChange;
 use OCA\OpenRegister\Db\AuditTrail\SlugBackfill;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
@@ -175,6 +176,51 @@ class AuditTrailRecorderTest extends TestCase {
 
 		$this->assertSame([], (new AuditTrailRecorder($mapper))->objectUuidsOfImportJob('job-7', null));
 	}//end testObjectUuidsOfImportJobPassesTheActionFilterOn()
+
+	public function testObjectUuidsByImportJobIdServesTheMappersDistinctCreates(): void {
+		$mapper = $this->createMock(AuditTrailMapperInterface::class);
+		$mapper->expects($this->once())->method('objectUuidsByImportJobId')->with('job-7')->willReturn(['u-1', 'u-2']);
+
+		$this->assertSame(['u-1', 'u-2'], (new AuditTrailRecorder($mapper))->objectUuidsByImportJobId('job-7'));
+	}//end testObjectUuidsByImportJobIdServesTheMappersDistinctCreates()
+
+	public function testRecordExportWritesOneOutcomeWithItsTargetAndPrincipal(): void {
+		$seen   = [];
+		$mapper = $this->createMock(AuditTrailMapperInterface::class);
+		$mapper->expects($this->once())->method('recordExport')->willReturnCallback(
+			static function (ExportOutcome $export) use (&$seen): AuditTrail {
+				$seen[] = $export;
+				return new AuditTrail();
+			}
+		);
+
+		(new AuditTrailRecorder($mapper))->recordExport(outcome: 'refused', summary: ['rule' => 'r'], register: 5, schema: 9, actorId: 'alice');
+
+		$this->assertCount(1, $seen);
+		$this->assertSame('refused', $seen[0]->outcome);
+		$this->assertSame(['rule' => 'r'], $seen[0]->summary);
+		$this->assertSame(5, $seen[0]->target->register);
+		$this->assertSame(9, $seen[0]->target->schema);
+		$this->assertNull($seen[0]->target->object);
+		$this->assertSame('alice', $seen[0]->actorId);
+	}//end testRecordExportWritesOneOutcomeWithItsTargetAndPrincipal()
+
+	public function testRecordExportOfAKeyEventHasNoTarget(): void {
+		$seen   = [];
+		$mapper = $this->createMock(AuditTrailMapperInterface::class);
+		$mapper->method('recordExport')->willReturnCallback(
+			static function (ExportOutcome $export) use (&$seen): AuditTrail {
+				$seen[] = $export;
+				return new AuditTrail();
+			}
+		);
+
+		(new AuditTrailRecorder($mapper))->recordExport(outcome: 'key-created', summary: ['fingerprint' => 'f']);
+
+		$this->assertNull($seen[0]->target->register);
+		$this->assertNull($seen[0]->target->schema);
+		$this->assertNull($seen[0]->actorId);
+	}//end testRecordExportOfAKeyEventHasNoTarget()
 
 	public function testAFailedWriteReachesTheCaller(): void {
 		$mapper = $this->createMock(AuditTrailMapperInterface::class);
