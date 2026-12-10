@@ -1203,7 +1203,6 @@
   "lib/Service/Handoff/HandoffService.php",
   "lib/Service/Handoff/HandoffServiceInterface.php",
   "lib/Service/Hardening/AllowedOriginsInterface.php",
-  "lib/Service/Hardening/ThrottledSurfacesInterface.php",
   "lib/Service/HoldOrder.php",
   "lib/Service/Import/MatchLookupFailedException.php",
   "lib/Service/Import/MatchQuery.php",
@@ -1490,7 +1489,7 @@
   "lib/Support/UnknownFilterKeys.php"
  ],
  "exposed_loc": {
-  "Compliance": 4993,
+  "Compliance": 4965,
   "Configuration": 896,
   "Core": 28841,
   "Files": 1308,
@@ -2089,6 +2088,6 @@
   "lib/Support/UnknownFilterKeys.php"
  ],
  "kernel_loc": 12617,
- "total_loc": 549790,
+ "total_loc": 549785,
  "violation_degree": 0.0092
 }
