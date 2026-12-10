@@ -232,6 +232,13 @@ Vrij en open source onder de EUPL-licentie.
 
 	<repair-steps>
 		<pre-migration>
+			<!-- FIRST. Stops `occ app:update` and the Apps page's Update button
+			     before any migration when they run this release inside the
+			     process that registered the previous one (#11363): the new steps
+			     would be built from the old registrations and die halfway.
+			     Points the admin at `occ upgrade`, which finishes the update in
+			     a fresh process. Passes in that process and on install. -->
+			<step>OCA\OpenRegister\Repair\RefuseInProcessUpdate</step>
 			<!-- BEFORE the migrations, because it is the migrations it speeds up.
 			     On MariaDB every schema read Nextcloud makes rescans all tables
 			     once per LONGTEXT column, and a magic table created as JSON holds
