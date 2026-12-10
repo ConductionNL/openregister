@@ -5,7 +5,7 @@
   "or a file naming OCA\\OpenRegister\\AppInfo\\ that is not listed here. Entries that no longer occur are",
   "allowed; a cleanup PR regenerates the file to shrink it. Never add an entry to get a green build."
  ],
- "generated_on": "39d3a8f7fc3a",
+ "generated_on": "0dff5158ef41",
  "components": "sigrid.components.yaml",
  "scope_excludes": [
   ".*/[.]cache/.*",
@@ -2003,7 +2003,6 @@
   "lib/Service/Reference/ObjectPreviewFormatter.php -> lib/Service/MdiIconRenderer.php",
   "lib/Service/Reference/ObjectPreviewFormatter.php -> lib/Service/Reference/ReferenceCardDeclaration.php",
   "lib/Service/Reference/ObjectPreviewFormatter.php -> lib/Service/WriteCause.php",
-  "lib/Service/Reference/ObjectPreviewSources.php -> lib/Service/DeepLinkRegistryService.php",
   "lib/Service/RegisterDescriptorService.php -> lib/Service/AppConfigurationImporterInterface.php",
   "lib/Service/RegisterDescriptorService.php -> lib/Service/RegisterDescriptorServiceInterface.php",
   "lib/Service/RegisterDescriptorService.php -> lib/Service/RegisterImportCall.php",
