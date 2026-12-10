@@ -208,4 +208,61 @@ final class NocoDbConnectionTest extends TestCase {
 
 		$this->assertSame([], $this->asked);
 	}
+
+	public function testABaseWhoseTablesCarryNoIdHoldsNoTables(): void {
+		$answers = [
+			'/api/v2/meta/bases/pbase1' => [200, ['title' => 'Leeg']],
+			'/api/v2/meta/bases/pbase1/tables' => [200, ['list' => [['title' => 'Zonder id'], ['id' => '']]]],
+		];
+
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('The NocoDB base "pbase1" holds no tables.');
+		$this->connection(answers: $answers)->export(address: 'https://noco.example.org', baseId: 'pbase1', token: 't');
+	}
+
+	public function testAnUnreachableServerIsNamed(): void {
+		$client = $this->createMock(IClient::class);
+		$client->expects($this->once())->method('get')->willThrowException(new \RuntimeException('connection refused'));
+		$clients = $this->createMock(IClientService::class);
+		$clients->method('newClient')->willReturn($client);
+
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('NocoDB at https://noco.example.org could not be reached.');
+		(new NocoDbConnection(clients: $clients))->export(address: 'https://noco.example.org', baseId: 'pbase1', token: 't');
+	}
+
+	public function testAServerErrorIsNamedWithItsStatus(): void {
+		$answers = ['/api/v2/meta/bases/pbase1' => [500, ['msg' => 'boom']]];
+
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('NocoDB answered 500 while the base "pbase1" was read.');
+		$this->connection(answers: $answers)->export(address: 'https://noco.example.org', baseId: 'pbase1', token: 't');
+	}
+
+	public function testABaseOverTheRowLimitIsRefused(): void {
+		$answers = $this->base();
+		$answers['/api/v2/tables/mwijk/records?limit=1000&offset=0'] = [200, [
+			'list' => array_fill(0, (NocoDbConnection::MAX_ROWS + 1), ['Id' => 1]),
+			'pageInfo' => ['isLastPage' => true],
+		]];
+
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('The NocoDB base "pbase1" holds more than 100000 rows; import it from its export instead.');
+		$this->connection(answers: $answers)->export(address: 'https://noco.example.org', baseId: 'pbase1', token: 't');
+	}
+
+	public function testALinkPageAnsweringOneRecordOnItsOwnIsWrapped(): void {
+		$answers = $this->base();
+		$answers['/api/v2/tables/mmeld/links/d3/records/2?limit=1000&offset=0'] = [200, ['list' => ['Id' => 2, 'Naam' => 'Noordhoek'], 'pageInfo' => ['isLastPage' => true]]];
+
+		$path = $this->connection(answers: $answers)->export(address: 'https://noco.example.org', baseId: 'pbase1', token: 't');
+		try {
+			$document = json_decode((string) file_get_contents($path), true);
+		} finally {
+			unlink($path);
+		}
+
+		$this->assertSame([['Id' => 2]], $document['tables'][1]['records'][1]['Wijk']);
+		$this->assertSame([['Id' => 1]], $document['tables'][1]['records'][0]['Wijk']);
+	}
 }
