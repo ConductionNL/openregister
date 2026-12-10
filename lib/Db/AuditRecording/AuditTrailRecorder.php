@@ -123,4 +123,41 @@ final class AuditTrailRecorder implements AuditRecorderInterface {
 
 		return $entries;
 	}//end trailOf()
+	/**
+	 * Stamp every audit row written from now on with an import job, or stop stamping (null).
+	 *
+	 * @param string|null $importJobId The import job uuid, or null to clear.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-job-id-of-an-app-import-that-created-objects-must-be-recorded-per-app
+	 */
+	public function setRequestImportJobId(?string $importJobId): void {
+		$this->mapper->setRequestImportJobId(importJobId: $importJobId);
+	}//end setRequestImportJobId()
+
+	/**
+	 * The import job audit rows are stamped with now, or null when no import is in flight.
+	 *
+	 * @return string|null
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-job-id-of-an-app-import-that-created-objects-must-be-recorded-per-app
+	 */
+	public function getRequestImportJobId(): ?string {
+		return $this->mapper->getRequestImportJobId();
+	}//end getRequestImportJobId()
+
+	/**
+	 * How many audit rows carry an import job, for one action or (null) every action.
+	 *
+	 * @param string      $importJobId The import job uuid.
+	 * @param string|null $action      The action, or null for every action.
+	 *
+	 * @return int
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-job-id-of-an-app-import-that-created-objects-must-be-recorded-per-app
+	 */
+	public function countByImportJobId(string $importJobId, ?string $action='create'): int {
+		return $this->mapper->countByImportJobId(importJobId: $importJobId, action: $action);
+	}//end countByImportJobId()
 }//end class

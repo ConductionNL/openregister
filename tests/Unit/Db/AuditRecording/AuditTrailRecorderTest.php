@@ -32,6 +32,9 @@ use RuntimeException;
  */
 class AuditTrailRecorderTest extends TestCase {
 
+	/** @var list<string|null> The stamps the mapper was given. */
+	private array $stamps = [];
+
 	public function testItIsTheAuditRecorderPort(): void {
 		$this->assertInstanceOf(AuditRecorderInterface::class, new AuditTrailRecorder($this->createMock(AuditTrailMapperInterface::class)));
 	}//end testItIsTheAuditRecorderPort()
@@ -158,4 +161,38 @@ class AuditTrailRecorderTest extends TestCase {
 
 		(new AuditTrailRecorder($mapper))->trailOf(new ListQuery());
 	}//end testAFailedReadReachesTheCaller()
+
+	public function testTheImportJobStampIsSetAndReadOnTheMapper(): void {
+		$mapper = $this->createMock(AuditTrailMapperInterface::class);
+		$mapper->expects($this->exactly(2))->method('setRequestImportJobId')->willReturnCallback(
+			function (?string $importJobId): void {
+				$this->stamps[] = $importJobId;
+			}
+		);
+		$mapper->method('getRequestImportJobId')->willReturn('job-1');
+
+		$recorder = new AuditTrailRecorder($mapper);
+		$recorder->setRequestImportJobId('job-1');
+		$this->assertSame('job-1', $recorder->getRequestImportJobId());
+		$recorder->setRequestImportJobId(null);
+
+		$this->assertSame(['job-1', null], $this->stamps);
+	}//end testTheImportJobStampIsSetAndReadOnTheMapper()
+
+	public function testCountByImportJobIdPassesTheActionAndItsDefault(): void {
+		$mapper = $this->createMock(AuditTrailMapperInterface::class);
+		$mapper->expects($this->exactly(3))->method('countByImportJobId')->willReturnCallback(
+			fn (string $importJobId, ?string $action): int => match ($action) {
+				'create' => 3,
+				'update' => 2,
+				null => 7,
+			}
+		);
+
+		$recorder = new AuditTrailRecorder($mapper);
+
+		$this->assertSame(3, $recorder->countByImportJobId('job-1'));
+		$this->assertSame(2, $recorder->countByImportJobId('job-1', 'update'));
+		$this->assertSame(7, $recorder->countByImportJobId('job-1', null));
+	}//end testCountByImportJobIdPassesTheActionAndItsDefault()
 }//end class

@@ -45,7 +45,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\ConfigurationDeployment;
 
 use OCA\OpenRegister\Db\ConfigurationDraftSet;
-use OCA\OpenRegister\Service\SettingsServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\AppSettingsInterface;
 use Throwable;
 
 /**
@@ -87,13 +87,13 @@ class ConfigurationSeedService {
 	 *
 	 * @param ConfigurationDraftsInterface $drafts   The draft half of the lifecycle.
 	 * @param ConfigurationValueStore      $store    The live values.
-	 * @param SettingsServiceInterface     $settings The settings facade, read for its defaults.
+	 * @param AppSettingsInterface         $settings The settings facade, read for its defaults.
 	 * @param SeedActionProviderRegistry|null $providers The leaf apps' seed providers; none without it.
 	 */
 	public function __construct(
 		private readonly ConfigurationDraftsInterface $drafts,
 		private readonly ConfigurationValueStore $store,
-		private readonly SettingsServiceInterface $settings,
+		private readonly AppSettingsInterface $settings,
 		private readonly ?SeedActionProviderRegistry $providers=null
 	) {
 
