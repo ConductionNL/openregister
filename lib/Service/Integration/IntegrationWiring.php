@@ -152,6 +152,7 @@ final class IntegrationWiring {
 		ConnectionStatusReporterInterface::class => ConnectionReporter::class,
 		\OCA\OpenRegister\Kernel\Contracts\ConnectionStatusReportInterface::class => ConnectionReporter::class,
 		CredentialSecretReaderInterface::class => CredentialStore::class,
+		\OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialBrokerInterface::class => \OCA\OpenRegister\Service\Credential\CredentialBrokerService::class,
 		EmailServiceInterface::class => EmailService::class,
 		OutboundMailLinkRecorderInterface::class => OutboundMailLinkWriter::class,
 		IntegrationCatalogueInterface::class => IntegrationRegistry::class,
