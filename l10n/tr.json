@@ -1,5 +1,15 @@
 {
     "translations": {
+        "You do not have the \"%s\" right.": "\"%s\" hakkına sahip değilsiniz.",
+        "Identifier \"%s\" matches more than one object in this register and schema": "\"%s\" tanımlayıcısı bu kayıt ve şemada birden fazla nesneyle eşleşiyor",
+        "Manifest not found for app \"%s\".": "\"%s\" uygulaması için bildirim dosyası bulunamadı.",
+        "\"%s\" resolves to no account you may ask.": "\"%s\" sorabileceğiniz hiçbir hesaba karşılık gelmiyor.",
+        "The schema has no property \"%s\"": "Şemada \"%s\" özelliği yok",
+        "source \"%s\" is not valid for this channel": "\"%s\" kaynağı bu kanal için geçerli değil",
+        "\"%s\" follows no bundle": "\"%s\" hiçbir paketi izlemiyor",
+        "No register named \"%s\".": "\"%s\" adlı bir kayıt yok.",
+        "Action \"%s\" is not offered on a selection.": "\"%s\" eylemi bir seçim için sunulmuyor.",
+        "Register \"%s\" not found.": "\"%s\" kaydı bulunamadı.",
         "Only a previewed job can be committed. This one is %s.": "Yalnızca önizlenmiş bir iş onaylanabilir. Bu iş %s durumunda.",
         "Only a finished run can be retried; this one is %s.": "Yalnızca tamamlanmış bir çalıştırma yeniden denenebilir; bu çalıştırma %s durumunda.",
         "No API version \"%s\" is declared on this instance.": "\"%s\" API sürümü bu örnekte bildirilmemiş.",

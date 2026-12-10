@@ -1,5 +1,15 @@
 {
     "translations": {
+        "You do not have the \"%s\" right.": "Nu aveți dreptul „%s”.",
+        "Identifier \"%s\" matches more than one object in this register and schema": "Identificatorul „%s” corespunde mai multor obiecte din acest registru și această schemă",
+        "Manifest not found for app \"%s\".": "Manifestul pentru aplicația „%s” nu a fost găsit.",
+        "\"%s\" resolves to no account you may ask.": "„%s” nu corespunde niciunui cont pe care îl puteți întreba.",
+        "The schema has no property \"%s\"": "Schema nu are proprietatea „%s”",
+        "source \"%s\" is not valid for this channel": "Sursa „%s” nu este validă pentru acest canal",
+        "\"%s\" follows no bundle": "„%s” nu urmează niciun pachet",
+        "No register named \"%s\".": "Nu există niciun registru numit „%s”.",
+        "Action \"%s\" is not offered on a selection.": "Acțiunea „%s” nu este oferită pentru o selecție.",
+        "Register \"%s\" not found.": "Registrul „%s” nu a fost găsit.",
         "Only a previewed job can be committed. This one is %s.": "Doar o lucrare previzualizată poate fi confirmată. Aceasta este în starea %s.",
         "Only a finished run can be retried; this one is %s.": "Doar o execuție încheiată poate fi reîncercată; aceasta este în starea %s.",
         "No API version \"%s\" is declared on this instance.": "Versiunea de API „%s” nu este declarată pe această instanță.",

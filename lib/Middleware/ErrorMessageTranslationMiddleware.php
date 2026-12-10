@@ -88,6 +88,16 @@ class ErrorMessageTranslationMiddleware extends Middleware {
 		'No API version "%s" is declared on this instance.',
 		'Malformed counts entry at index %s: register and schema are required scalars and filter must be an object',
 		'Unknown capability: %s',
+		'You do not have the "%s" right.',
+		'Identifier "%s" matches more than one object in this register and schema',
+		'Manifest not found for app "%s".',
+		'"%s" resolves to no account you may ask.',
+		'The schema has no property "%s"',
+		'source "%s" is not valid for this channel',
+		'"%s" follows no bundle',
+		'No register named "%s".',
+		'Action "%s" is not offered on a selection.',
+		'Register "%s" not found.',
 	];
 
 	/**
