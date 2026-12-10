@@ -54,6 +54,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Service\Object\BulkCaller
  * @uses   \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
  * @uses   \OCA\OpenRegister\Service\OrganisationContext
+ * @uses   \OCA\OpenRegister\Service\Rbac\GrantLookup
  */
 class PermissionHandlerReadersCoverageTest extends TestCase {
 
@@ -114,7 +115,11 @@ class PermissionHandlerReadersCoverageTest extends TestCase {
 		$organisations = $this->createStub(OrganisationService::class);
 		$container     = $this->createStub(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
-			static fn (string $id): object => ($id === RegisterMapperInterface::class ? $registers : $organisations)
+			static fn (string $id): object => match (true) {
+				$id === RegisterMapperInterface::class => $registers,
+				$id === \OCA\OpenRegister\Service\Rbac\ObjectGrantResolver::class && isset($world['grants']) === true => $world['grants'],
+				default => $organisations,
+			}
 		);
 
 		$session = $this->createStub(IUserSession::class);
@@ -216,6 +221,22 @@ class PermissionHandlerReadersCoverageTest extends TestCase {
 
 		$this->assertFalse($allowed);
 	}//end testAReadOfAnObjectWithoutAGrantResolverIsRefusedByTheRules()
+
+	public function testAReadGrantFromTheContainersResolverAdmitsTheCaller(): void {
+		$object = $this->object();
+		$grants = $this->createMock(\OCA\OpenRegister\Service\Rbac\ObjectGrantResolver::class);
+		$grants->expects($this->atLeastOnce())->method('isGranted')
+			->with($this->callback(static fn ($lookup): bool => $lookup->objectUuid === 'r-1'), 'read')
+			->willReturn(true);
+
+		$allowed = $this->handler(['read' => ['managers']], ['grants' => $grants])->hasPermission(
+			ask: (new \OCA\OpenRegister\Service\Object\PermissionAsk(schema: $this->schemaWith(['read' => ['managers']]), action: 'read'))
+				->askedBy(userId: 'alice', objectOwner: 'carol')
+				->about(object: $object, register: null)
+		);
+
+		$this->assertTrue($allowed);
+	}//end testAReadGrantFromTheContainersResolverAdmitsTheCaller()
 
 	private function schemaWith(array $block): Schema {
 		$schema = new Schema();
