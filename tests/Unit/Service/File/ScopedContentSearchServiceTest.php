@@ -84,6 +84,10 @@ class ScopedContentSearchServiceTest extends TestCase {
 		$folder = $this->createMock(Folder::class);
 		$folder->method('getFirstNodeById')->willReturnCallback(
 			function (int $fileId): ?Node {
+				if ($fileId === 987654) {
+					throw new NotPermittedException('storage unavailable');
+				}
+
 				if (isset($this->nodes[$fileId]) === false) {
 					return null;
 				}
@@ -236,4 +240,36 @@ class ScopedContentSearchServiceTest extends TestCase {
 	public function testTheIdListKeepsPositiveIntegersOnce(): void {
 		self::assertSame([3, 7], FileChunkSearch::fileIdList(fileIds: ['3', 7, 'x', -1, 0, 3, 2.5, null, '07']));
 	}//end testTheIdListKeepsPositiveIntegersOnce()
+	/**
+	 * A better chunk seen first is not replaced by a weaker one of the same file.
+	 *
+	 * @return void
+	 */
+	public function testAWeakerLaterChunkDoesNotReplaceTheBestOne(): void {
+		$this->rows = [
+			['fileId' => 11, 'rank' => 0.9, 'text' => 'Bezwaar tegen de heffing'],
+			['fileId' => 11, 'rank' => 0.2, 'text' => 'Een heffing, terloops genoemd'],
+		];
+
+		$answer = $this->service()->searchFiles(words: 'heffing', fileIds: [11], userId: 'alice');
+
+		self::assertCount(1, $answer['results']);
+		self::assertSame(0.9, $answer['results'][0]['rank']);
+		self::assertSame('Bezwaar tegen de <mark>heffing</mark>', $answer['results'][0]['snippet']);
+	}//end testAWeakerLaterChunkDoesNotReplaceTheBestOne()
+
+	/**
+	 * A file whose node cannot be looked up is treated as unreadable and never searched.
+	 *
+	 * @return void
+	 */
+	public function testAFileWhoseLookupFailsIsNotSearched(): void {
+		$this->withChunks = [11, 987654];
+		$this->rows = [['fileId' => 987654, 'rank' => 0.9, 'text' => 'geheim']];
+
+		$answer = $this->service()->searchFiles(words: 'geheim', fileIds: [11, 987654], userId: 'alice');
+
+		self::assertSame([], $answer['results']);
+		self::assertSame([[11]], $this->searched);
+	}//end testAFileWhoseLookupFailsIsNotSearched()
 }//end class
