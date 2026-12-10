@@ -62,6 +62,26 @@ The system SHALL render Prometheus text-format 0.0.4 from `observability.metrics
 
 ---
 
+### Requirement: Grouped metrics keep their label names and their zero series (REQ-AHO-GRP-001)
+
+An `objectCount` or `objectSum` descriptor SHALL accept `labelMap` (group-by field => published label name) and `labelDefaults` (field => value for an empty group value), as `tableCount` does, so a descriptor moved from `tableCount` to `objectCount` keeps its Prometheus label names. A grouped descriptor of any of these three kinds MAY declare `zeroLabels`, a list of label sets under their published names; every declared set the count did not produce MUST be emitted with value `0`. `zeroLabels` without a `groupBy`, or with an empty or malformed set, MUST be refused at validation. A `provider` descriptor MUST receive only the provider's family whose name equals the descriptor's name when there is one, and every family otherwise; the engine MUST render each metric family once, dropping a family a previous descriptor already rendered (openregister#2308).
+
+#### Scenario: an objectCount label is renamed
+- **GIVEN** an `objectCount` descriptor grouped by `statusCode` with `labelMap: {"statusCode": "status"}`
+- **WHEN** objects with `statusCode` 200 are counted
+- **THEN** the series reads `{app}_calls_total{status="200"}`
+- @e2e exclude metrics engine; covered by PHPUnit
+
+#### Scenario: an empty instance still shows the declared series
+- **GIVEN** a grouped descriptor with `zeroLabels: [{"status": "200"}]` and no rows
+- **THEN** the output holds `{app}_calls_total{status="200"} 0`
+- @e2e exclude metrics engine; covered by PHPUnit
+
+#### Scenario: three provider descriptors render each family once
+- **GIVEN** an app with three `provider` descriptors whose provider reports `circuit_breaker_state`
+- **THEN** the exposition holds one `# HELP {app}_circuit_breaker_state` line
+- @e2e exclude metrics engine; covered by PHPUnit
+
 ### Requirement: A leaf app's provider MUST be resolved from that app's OWN container
 
 Nextcloud app containers are ISOLATED. An alias a leaf app registers —
