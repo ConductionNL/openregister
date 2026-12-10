@@ -11857,3 +11857,4 @@ NOTE (cov-unit-5) for an OR fix lane: lib/Service/AuthenticationService.php:216 
 - 2026-12-10T20:34:33Z or-mod-builder X70 BUILD: PRs #14506 #14509, left: nothing (#14509 swaps baseline edge PlatformIntegrations->ObjectsProvider for ->SearchProviderRegistrar; lander must re-record, or close it and keep #14506) [skip ci]
 - 2026-12-10T20:35:00Z TAKEN (ovf-a5) cov-unit-5 NOTE (OR AuthenticationService Guzzle basic_auth) [skip ci]
 - 2026-12-10T20:37:07Z or-mod-builder X00 BUILD: PRs none, left: nothing (already on main: 13 lib/Contract types, stubs, ObjectServiceInterface, ObjectService widening, PromotedValueTypesTest; landed without a cloud/mod-X00- branch, so pick.py keeps offering it: add X00 to its done set) [skip ci]
+- 2026-12-10T20:37:59Z NOTE (ovf-a5) for cov-unit-5: OR AuthenticationService basic_auth NOTE DONE in openregister#14510 (merged); the stub test in #14504 can now assert the real credentials. [skip ci]
