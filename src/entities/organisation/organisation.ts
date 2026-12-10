@@ -20,6 +20,7 @@ const FALLBACKS = {
 	children: [],
 	quota: NO_QUOTA,
 	usage: NO_USAGE,
+	status: 'active',
 	authorization: {
 		register: { create: [], read: [], update: [], delete: [] },
 		schema: { create: [], read: [], update: [], delete: [] },
@@ -53,6 +54,7 @@ const ORGANISATION_SCHEMA = z.object({
 	isDefault: z.boolean().optional(),
 	active: z.boolean().optional(),
 	owner: z.string().optional(),
+	status: z.string().optional(),
 	quota: z
 		.object({
 			storage: z.number().nullable().optional(),
@@ -103,6 +105,8 @@ export class Organisation implements TOrganisation {
 	public children?: string[]
 	public quota?: TQuota
 	public usage?: TUsage
+	/** The tenant lifecycle status (active, suspended, deprovisioning, ...). */
+	public status?: string
 
 	public authorization?: TOrganisation['authorization']
 	public created?: string

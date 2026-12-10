@@ -324,3 +324,15 @@ describe('OrganisationsIndex quota column and usage panel', () => {
 		expect(state.usageOrganisation).toBeNull()
 	})
 })
+
+describe('OrganisationsIndex lifecycle status column', () => {
+	it('names the lifecycle status, active when unset, and keeps an unknown one as is', () => {
+		const state = page({ measuredUsage: {}, selectedOrganisations: [] })
+		expect(state.lifecycleLabel({})).toBe('t:Active')
+		expect(state.lifecycleLabel({ status: 'suspended' })).toBe('t:Suspended')
+		expect(state.lifecycleLabel({ status: 'deprovisioning' })).toBe('t:Being removed')
+		expect(state.lifecycleLabel({ status: 'retained' })).toBe('t:Retained')
+		expect(state.lifecycleLabel({ status: 'odd' })).toBe('odd')
+		expect(state.lifecycleOf({ status: 'archived' })).toBe('archived')
+	})
+})

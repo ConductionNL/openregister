@@ -365,8 +365,10 @@ class ListenerDeferralService implements ListenerDeferralInterface {
 	 * that alone exceeds it goes without its `oldData`, which keeps the entry
 	 * but means the conditioned `updated` rules and the `calculatedChange`
 	 * rules, which fail closed without the previous data, are skipped for that
-	 * object (the log names it); only an entry that is still too large after
-	 * that is dropped, and it is named in the log.
+	 * object (the log names it). An entry that is still too large after that
+	 * is stored aside whole and the job carries a reference to it
+	 * (openregister#4707); only when storing fails is it dropped, and it is
+	 * named in the log.
 	 *
 	 * @param string $jobClass FQCN of the job to enqueue.
 	 *
@@ -486,8 +488,9 @@ class ListenerDeferralService implements ListenerDeferralInterface {
 	}//end chunksUnderLimit()
 
 	/**
-	 * An entry with its encoded length, reduced if it must be, or null when it
-	 * cannot fit a job at all (logged as an error; the entry is not enqueued).
+	 * An entry with its encoded length, reduced or stored aside if it must be,
+	 * or null when it cannot fit a job and cannot be stored aside (logged as an
+	 * error; the entry is not enqueued).
 	 *
 	 * @param array<string, mixed> $entry  The entry.
 	 * @param JobArgumentBudget    $budget The job class (for the log) and the room an entry may take in a job.
@@ -500,9 +503,61 @@ class ListenerDeferralService implements ListenerDeferralInterface {
 			return $fitted;
 		}
 
+		$aside = $this->storedAside(entry: $entry, budget: $budget);
+		if ($aside !== null) {
+			return $aside;
+		}
+
 		$this->logOversizedEntry(fitted: $fitted, budget: $budget);
 		return null;
 	}//end fitEntry()
+
+	/**
+	 * The stub of an entry stored aside whole, or null when there is no store or it fails.
+	 *
+	 * The whole entry is kept, previous data included, so the job runs it
+	 * exactly as it would have run a small one (openregister#4707).
+	 *
+	 * @param array<string, mixed> $entry  The entry as it was deferred.
+	 * @param JobArgumentBudget    $budget The job class (for the log) and the room an entry may take in a job.
+	 *
+	 * @return array{entry: array<string, mixed>, length: int}|null
+	 */
+	private function storedAside(array $entry, JobArgumentBudget $budget): ?array {
+		if ($this->queue->aside === null) {
+			return null;
+		}
+
+		try {
+			$stub = $this->queue->aside->put(entry: $entry);
+		} catch (\Throwable $e) {
+			$this->queue->logger->error(
+				message: '[ListenerDeferralService] A deferred listener entry too large for a background job could not be stored aside',
+				context: [
+					'file' => __FILE__,
+					'line' => __LINE__,
+					'jobClass' => $budget->jobClass,
+					'uuid' => (string)($entry['uuid'] ?? ''),
+					'error' => $e->getMessage(),
+				]
+			);
+			return null;
+		}
+
+		$this->queue->logger->info(
+			message: '[ListenerDeferralService] A deferred listener entry was too large for a background job; '
+				. 'it was stored aside and the job carries a reference',
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'jobClass' => $budget->jobClass,
+				'uuid' => $stub['uuid'],
+				'length' => $this->jobArgumentLength(entry: $entry),
+			]
+		);
+
+		return ['entry' => $stub, 'length' => $this->jobArgumentLength(entry: $stub)];
+	}//end storedAside()
 
 	/**
 	 * Log an entry that does not fit a background job's arguments even without its old data.

@@ -96,6 +96,7 @@ exports[`organisationStore.updateOrganisation (golden) matches the recorded beha
           "users": null,
         },
         "slug": "saved",
+        "status": "active",
         "updated": "",
         "usage": {
           "bandwidth": 0,
@@ -211,6 +212,7 @@ exports[`organisationStore.updateOrganisation (golden) matches the recorded beha
         "users": null,
       },
       "slug": "saved",
+      "status": "active",
       "updated": "",
       "usage": {
         "bandwidth": 0,
@@ -297,6 +299,7 @@ exports[`organisationStore.updateOrganisation (golden) matches the recorded beha
           "users": null,
         },
         "slug": "saved",
+        "status": "active",
         "updated": "",
         "usage": {
           "bandwidth": 0,
@@ -412,6 +415,7 @@ exports[`organisationStore.updateOrganisation (golden) matches the recorded beha
         "users": null,
       },
       "slug": "saved",
+      "status": "active",
       "updated": "",
       "usage": {
         "bandwidth": 0,
@@ -498,6 +502,7 @@ exports[`organisationStore.updateOrganisation (golden) matches the recorded beha
           "users": null,
         },
         "slug": "saved",
+        "status": "active",
         "updated": "",
         "usage": {
           "bandwidth": 0,
@@ -615,6 +620,7 @@ exports[`organisationStore.updateOrganisation (golden) matches the recorded beha
           "users": null,
         },
         "slug": "saved",
+        "status": "active",
         "updated": "",
         "usage": {
           "bandwidth": 0,
@@ -733,6 +739,7 @@ exports[`organisationStore.updateOrganisation (golden) matches the recorded beha
         "users": null,
       },
       "slug": "saved",
+      "status": "active",
       "updated": "",
       "usage": {
         "bandwidth": 0,
