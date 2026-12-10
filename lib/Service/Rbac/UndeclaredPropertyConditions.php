@@ -44,7 +44,7 @@ class UndeclaredPropertyConditions {
 	/**
 	 * Declared property names per schema id; null when the schema could not be read.
 	 *
-	 * @var array<string, array<string, true>|null>
+	 * @var array<string, array<string, mixed>|null>
 	 */
 	private array $declared = [];
 
@@ -79,6 +79,15 @@ class UndeclaredPropertyConditions {
 	 */
 	public function refuses(array $match, array $object): bool {
 		$schemaId = $this->schemaOf(object: $object);
+		foreach ($match as $key => $value) {
+			if (NestedMatchPath::isNested(key: (string)$key) === true
+				&& $this->refusesNested(schemaId: $schemaId, key: (string)$key, value: $value) === true
+			) {
+				$this->logOnce(schemaId: $schemaId, key: (string)$key);
+				return true;
+			}
+		}
+
 		if ($schemaId === '') {
 			return false;
 		}
@@ -102,6 +111,34 @@ class UndeclaredPropertyConditions {
 
 		return false;
 	}//end refuses()
+
+	/**
+	 * Whether a nested key's condition must fail closed (openregister#1472).
+	 *
+	 * A malformed path or an unsupported condition is refused outright; with a
+	 * known schema the path's property must be a plain object property, as the
+	 * list query requires ({@see RuleColumns::admits()}).
+	 *
+	 * @param string $schemaId The record's schema, '' when unknown.
+	 * @param string $key      The dotted `match` key.
+	 * @param mixed  $value    The condition.
+	 *
+	 * @return bool True when the condition matches no record.
+	 */
+	private function refusesNested(string $schemaId, string $key, mixed $value): bool {
+		$path = NestedMatchPath::parse(key: $key);
+		if ($path === null || NestedMatchPath::supports(value: $value) === false) {
+			return true;
+		}
+
+		if ($schemaId === '') {
+			return false;
+		}
+
+		$declared = $this->declaredProperties(schemaId: $schemaId);
+
+		return $declared === null || NestedMatchPath::isJsonObject(config: ($declared[$path->root] ?? null)) === false;
+	}//end refusesNested()
 
 	/**
 	 * Whether a key is a plain body key the record does not carry.
@@ -133,7 +170,8 @@ class UndeclaredPropertyConditions {
 
 		try {
 			$schema = $this->container->get(SchemaMapperInterface::class)->find($schemaId, [], false, false);
-			$this->declared[$schemaId] = array_fill_keys(array_map('strval', array_keys($schema->getProperties() ?? [])), true);
+			$properties = ($schema->getProperties() ?? []);
+			$this->declared[$schemaId] = array_combine(array_map('strval', array_keys($properties)), array_values($properties));
 		} catch (Throwable $e) {
 			$this->declared[$schemaId] = null;
 		}

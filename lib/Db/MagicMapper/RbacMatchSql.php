@@ -19,6 +19,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Db\MagicMapper;
 
 use OCA\OpenRegister\Service\ConditionMatcher;
+use OCA\OpenRegister\Service\Rbac\NestedMatchPath;
 use OCA\OpenRegister\Service\Rbac\RuleColumns;
 
 /**
@@ -174,6 +175,23 @@ final class RbacMatchSql {
 	}//end contains()
 
 	/**
+	 * Compile a condition on a nested key such as `permissions.viewers` (openregister#1472).
+	 *
+	 * @param string $columnPrefix A table alias with its dot, or ''.
+	 * @param string $key          The nested `match` key.
+	 * @param mixed  $value        The condition as written in the rule.
+	 *
+	 * @return string The predicate; the impossible one for anything unsupported.
+	 */
+	public function nestedCondition(string $columnPrefix, string $key, mixed $value): string {
+		return (new RbacNestedPathSql(matcher: $this->matcher, dialect: $this->dialect))->condition(
+			columnPrefix: $columnPrefix,
+			key: $key,
+			value: $value
+		);
+	}//end nestedCondition()
+
+	/**
 	 * Log that a scalar comparison was given an array operand.
 	 *
 	 * @param string $operator The operator.
@@ -202,6 +220,11 @@ final class RbacMatchSql {
 	private function propertyConditions(array $block, string $columnPrefix): array {
 		$conditions = [];
 		foreach ($block as $property => $value) {
+			if (NestedMatchPath::isNested(key: (string)$property) === true) {
+				$conditions[] = $this->nestedCondition(columnPrefix: $columnPrefix, key: (string)$property, value: $value);
+				continue;
+			}
+
 			$column = $columnPrefix . $this->dialect->quotedColumn(columnName: (new RuleColumns())->columnOf(key: $property));
 			$conditions[] = $this->valueCondition(column: $column, value: $value);
 		}

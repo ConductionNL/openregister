@@ -1,0 +1,187 @@
+<?php
+
+/**
+ * A rule's `match` key that reaches into an object property.
+ *
+ * @category Service
+ * @package  OCA\OpenRegister\Service\Rbac
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * @link https://conduction.nl
+ *
+ * @spec openspec/specs/row-field-level-security/spec.md
+ */
+
+declare(strict_types=1);
+
+namespace OCA\OpenRegister\Service\Rbac;
+
+/**
+ * A dotted `match` key such as `permissions.viewers` (openregister#1472).
+ *
+ * The first segment names an object-typed property, the rest walk into its
+ * JSON. Only string comparisons, `$in`/`$nin` over strings, `$contains` and
+ * `$exists` are supported, because the list query compares extracted JSON as
+ * text; any other condition on a nested key denies, on list and on find.
+ *
+ * @spec openspec/specs/row-field-level-security/spec.md
+ */
+final class NestedMatchPath {
+
+	/**
+	 * What one segment has to look like; it is inlined in a JSON path literal.
+	 *
+	 * @var string
+	 */
+	private const SEGMENT = '/^[A-Za-z0-9][A-Za-z0-9_-]*$/D';
+
+	/**
+	 * The deepest path accepted, the property included.
+	 *
+	 * @var int
+	 */
+	private const MAX_SEGMENTS = 8;
+
+	/**
+	 * The operators a nested key supports.
+	 *
+	 * @var array<int, string>
+	 */
+	private const OPERATORS = ['$eq', '$ne', '$in', '$nin', '$contains', '$exists'];
+
+	/**
+	 * Constructor.
+	 *
+	 * @param string             $root     The object-typed property.
+	 * @param array<int, string> $segments The keys inside it, outermost first.
+	 */
+	private function __construct(
+		public readonly string $root,
+		public readonly array $segments,
+	) {
+	}//end __construct()
+
+	/**
+	 * Whether a key is written as a nested path: dotted, and not record metadata.
+	 *
+	 * @param string $key The `match` key.
+	 *
+	 * @return bool True when it is, well-formed or not.
+	 */
+	public static function isNested(string $key): bool {
+		return str_contains($key, '.') === true
+			&& str_starts_with($key, '_') === false
+			&& str_starts_with($key, '@') === false
+			&& str_starts_with($key, '$') === false;
+	}//end isNested()
+
+	/**
+	 * The path a nested key names, or null when it is not one or is malformed.
+	 *
+	 * @param string $key The `match` key.
+	 *
+	 * @return self|null The path.
+	 */
+	public static function parse(string $key): ?self {
+		if (self::isNested(key: $key) === false) {
+			return null;
+		}
+
+		$parts = explode('.', $key);
+		if (count($parts) > self::MAX_SEGMENTS) {
+			return null;
+		}
+
+		foreach ($parts as $part) {
+			if (preg_match(self::SEGMENT, $part) !== 1) {
+				return null;
+			}
+		}
+
+		return new self(root: (string)array_shift($parts), segments: $parts);
+	}//end parse()
+
+	/**
+	 * Whether a condition on a nested key can be evaluated the same on list and find.
+	 *
+	 * @param mixed $value The condition as written in the rule.
+	 *
+	 * @return bool True for a string, or an operator object of supported operators.
+	 */
+	public static function supports(mixed $value): bool {
+		if (is_string($value) === true) {
+			return true;
+		}
+
+		if (is_array($value) === false || $value === [] || array_is_list($value) === true) {
+			return false;
+		}
+
+		foreach ($value as $operator => $operand) {
+			if (self::supportsOperator(operator: (string)$operator, operand: $operand) === false) {
+				return false;
+			}
+		}
+
+		return true;
+	}//end supports()
+
+	/**
+	 * Whether a property's schema entry is stored as JSON a nested key can reach into.
+	 *
+	 * @param mixed $config The property's schema entry.
+	 *
+	 * @return bool True for a plain object property; a reference is stored as a uuid.
+	 */
+	public static function isJsonObject(mixed $config): bool {
+		return is_array($config) === true
+			&& ($config['type'] ?? null) === 'object'
+			&& isset($config['$ref']) === false;
+	}//end isJsonObject()
+
+	/**
+	 * The value this path holds in an object's data, or null when any step is missing.
+	 *
+	 * @param array<string, mixed> $data The object's data.
+	 *
+	 * @return mixed The value.
+	 */
+	public function valueIn(array $data): mixed {
+		$value = ($data[$this->root] ?? null);
+		foreach ($this->segments as $segment) {
+			if (is_array($value) === false || array_key_exists($segment, $value) === false) {
+				return null;
+			}
+
+			$value = $value[$segment];
+		}
+
+		return $value;
+	}//end valueIn()
+
+	/**
+	 * Whether one operator and its operand are supported.
+	 *
+	 * @param string $operator The operator.
+	 * @param mixed  $operand  Its operand as written.
+	 *
+	 * @return bool True when supported.
+	 */
+	private static function supportsOperator(string $operator, mixed $operand): bool {
+		if (in_array($operator, self::OPERATORS, true) === false) {
+			return false;
+		}
+
+		return match ($operator) {
+			'$exists' => is_bool($operand),
+			'$in', '$nin' => is_array($operand) && array_is_list($operand) && $operand === array_filter($operand, 'is_string'),
+			default => is_string($operand),
+		};
+	}//end supportsOperator()
+}//end class

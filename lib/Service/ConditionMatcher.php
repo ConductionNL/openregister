@@ -30,6 +30,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service;
 
 use OCA\OpenRegister\Service\Rbac\MemberOfResolver;
+use OCA\OpenRegister\Service\Rbac\NestedMatchPath;
 use OCA\OpenRegister\Service\Rbac\RecordMetadataConditions;
 use OCA\OpenRegister\Service\Rbac\UndeclaredPropertyConditions;
 use OCP\IGroupManager;
@@ -328,7 +329,8 @@ class ConditionMatcher {
 	}//end unwrapResolvedRelation()
 
 	/**
-	 * Get a value from the object: `@self` for an underscore-prefixed property, else the body
+	 * Get a value from the object: `@self` for an underscore-prefixed property, a nested
+	 * path walked into an object property (openregister#1472), else the body
 	 *
 	 * See {@see RecordMetadataConditions::valueIn()}. A key that names no record
 	 * metadata never reaches this: {@see objectMatchesConditions()} refuses it first.
@@ -339,6 +341,11 @@ class ConditionMatcher {
 	 * @return mixed Property value or null
 	 */
 	private function getObjectValue(array $object, string $property): mixed {
+		$path = NestedMatchPath::parse(key: $property);
+		if ($path !== null) {
+			return $path->valueIn(data: $object);
+		}
+
 		return $this->metadataConditions->valueIn(object: $object, property: $property);
 	}//end getObjectValue()
 
