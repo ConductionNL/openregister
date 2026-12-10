@@ -134,6 +134,63 @@ class ReportingNode implements IFlowNode {
  * The uncovered FlowRunService branches.
  *
  * @covers \OCA\OpenRegister\Service\Flow\FlowRunService
+ * @uses \OCA\OpenRegister\Db\FlowDefinition
+ * @uses \OCA\OpenRegister\Db\FlowRun
+ * @uses \OCA\OpenRegister\Db\FlowVersion
+ * @uses \OCA\OpenRegister\Kernel\Compat\ImplementationForm
+ * @uses \OCA\OpenRegister\Service\Flow\DelegatedRun
+ * @uses \OCA\OpenRegister\Service\Flow\FlowCredentialIdentity
+ * @uses \OCA\OpenRegister\Service\Flow\FlowDefinitionPin
+ * @uses \OCA\OpenRegister\Service\Flow\FlowDelegationCheck
+ * @uses \OCA\OpenRegister\Service\Flow\FlowEngine
+ * @uses \OCA\OpenRegister\Service\Flow\FlowEngineServices
+ * @uses \OCA\OpenRegister\Service\Flow\FlowHopRouting
+ * @uses \OCA\OpenRegister\Service\Flow\FlowItemOptions
+ * @uses \OCA\OpenRegister\Service\Flow\FlowItemShape
+ * @uses \OCA\OpenRegister\Service\Flow\FlowItems
+ * @uses \OCA\OpenRegister\Service\Flow\FlowNodeCall
+ * @uses \OCA\OpenRegister\Service\Flow\FlowNodeCallRun
+ * @uses \OCA\OpenRegister\Service\Flow\FlowNodeHop
+ * @uses \OCA\OpenRegister\Service\Flow\FlowNodeInvoker
+ * @uses \OCA\OpenRegister\Service\Flow\FlowNodeRegistry
+ * @uses \OCA\OpenRegister\Service\Flow\FlowNodeResumeState
+ * @uses \OCA\OpenRegister\Service\Flow\FlowNodeTaxonomyResolver
+ * @uses \OCA\OpenRegister\Service\Flow\FlowPublishedGraph
+ * @uses \OCA\OpenRegister\Service\Flow\FlowResumeState
+ * @uses \OCA\OpenRegister\Service\Flow\FlowRunAttribution
+ * @uses \OCA\OpenRegister\Service\Flow\FlowRunGuard
+ * @uses \OCA\OpenRegister\Service\Flow\FlowRunGuardClock
+ * @uses \OCA\OpenRegister\Service\Flow\FlowRunMarkingStore
+ * @uses \OCA\OpenRegister\Service\Flow\FlowRunOrigin
+ * @uses \OCA\OpenRegister\Service\Flow\FlowRunPass
+ * @uses \OCA\OpenRegister\Service\Flow\FlowRunQueueOptions
+ * @uses \OCA\OpenRegister\Service\Flow\FlowRunRow
+ * @uses \OCA\OpenRegister\Service\Flow\FlowRunStart
+ * @uses \OCA\OpenRegister\Service\Flow\FlowRunStores
+ * @uses \OCA\OpenRegister\Service\Flow\FlowRunStreamStores
+ * @uses \OCA\OpenRegister\Service\Flow\FlowRunVersionPin
+ * @uses \OCA\OpenRegister\Service\Flow\FlowRunWalkServices
+ * @uses \OCA\OpenRegister\Service\Flow\FlowStateBinding
+ * @uses \OCA\OpenRegister\Service\Flow\FlowStateHandle
+ * @uses \OCA\OpenRegister\Service\Flow\FlowStepHistory
+ * @uses \OCA\OpenRegister\Service\Flow\FlowStepReport
+ * @uses \OCA\OpenRegister\Service\Flow\FlowStreamAdvance
+ * @uses \OCA\OpenRegister\Service\Flow\FlowSubjectItems
+ * @uses \OCA\OpenRegister\Service\Flow\FlowToken
+ * @uses \OCA\OpenRegister\Service\Flow\FlowTokenRouter
+ * @uses \OCA\OpenRegister\Service\Flow\RegisterFlowNodesEvent
+ * @uses \OCA\OpenRegister\Service\Flow\RegistryStepDispatcher
+ * @uses \OCA\OpenRegister\Service\Flow\RunAttributionQuery
+ * @uses \OCA\OpenRegister\Service\Flow\StepDispatch
+ * @uses \OCA\OpenRegister\Service\ObjectAction\ObjectActionSecrets
+ * @uses \OCA\OpenRegister\Service\ObjectAction\SecretCopies
+ * @uses \OCA\OpenRegister\Service\Flow\FlowPlaceClaims
+ * @uses \OCA\OpenRegister\Service\Flow\FlowRunEnding
+ * @uses \OCA\OpenRegister\Service\Flow\FlowStreamEntries
+ * @uses \OCA\OpenRegister\Service\Flow\FlowStreamVisits
+ * @uses \OCA\OpenRegister\Service\Flow\FlowStreamWalk
+ * @uses \OCA\OpenRegister\Service\Flow\FlowStreamWalkLimits
+ * @uses \OCA\OpenRegister\Service\Flow\FlowStreamWalkParts
  */
 class FlowRunServiceUncoveredBranchesTest extends TestCase {
 	use PublishedVersionDouble;
