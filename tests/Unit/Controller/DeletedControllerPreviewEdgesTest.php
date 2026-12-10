@@ -66,6 +66,9 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Controller\Support\DeletedAccess
  * @uses \OCA\OpenRegister\Controller\Support\DeletedStore
  * @uses \OCA\OpenRegister\Db\AuditTrail\ActionLookupOptions
+ * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses \OCA\OpenRegister\Service\Object\PermissionCheckOptions
  */
 class DeletedControllerPreviewEdgesTest extends TestCase {
 
