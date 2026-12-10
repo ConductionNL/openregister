@@ -62,6 +62,8 @@ final class RotateFieldEncryptionKeyCommandTest extends TestCase {
 	 */
 	private array $config = [];
 
+	private bool $failWrites = false;
+
 	private function ring(): FieldEncryptionKeyRing {
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(fn (string $app, string $key, string $default = ''): string => $this->config[$key] ?? $default);
@@ -119,6 +121,10 @@ final class RotateFieldEncryptionKeyCommandTest extends TestCase {
 		);
 		$qb->method('executeStatement')->willReturnCallback(
 			function () use (&$ctx): int {
+				if ($this->failWrites === true) {
+					throw new \RuntimeException('write refused');
+				}
+
 				$this->rows[$ctx['id']] = array_replace($this->rows[$ctx['id']], $ctx['set']);
 				return 1;
 			}
@@ -198,4 +204,28 @@ final class RotateFieldEncryptionKeyCommandTest extends TestCase {
 		self::assertSame('', $this->ring()->activeKeyId());
 		self::assertSame($before, $this->rows);
 	}//end testADryRunAddsNoKeyAndWritesNothing()
+
+	public function testADryRunCountsTheValuesItWouldReWrapWithoutWriting(): void {
+		$this->ring()->rotate();
+		$before = $this->rows;
+		$tester = new CommandTester($this->command());
+
+		self::assertSame(0, $tester->execute(['--dry-run' => true]));
+		self::assertStringContainsString('rewrapped=2', $tester->getDisplay());
+		self::assertStringContainsString('(dry run — no writes performed)', $tester->getDisplay());
+		self::assertSame($before, $this->rows);
+	}//end testADryRunCountsTheValuesItWouldReWrapWithoutWriting()
+
+	public function testAFailedWriteIsReportedAndFailsTheRun(): void {
+		$this->failWrites = true;
+		$before = $this->rows;
+		$tester = new CommandTester($this->command());
+
+		self::assertSame(1, $tester->execute(['--new-key' => true]));
+		$display = $tester->getDisplay();
+		self::assertStringContainsString('row id=1: could not re-wrap: write refused', $display);
+		self::assertStringContainsString('failed=2', $display);
+		self::assertStringContainsString('Some values could not be re-wrapped', $display);
+		self::assertSame($before, $this->rows);
+	}//end testAFailedWriteIsReportedAndFailsTheRun()
 }//end class

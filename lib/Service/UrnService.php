@@ -28,11 +28,11 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service;
 
 use OCA\OpenRegister\Db\AuditTrail\ActionLookupOptions;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaCatalogInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditHistoryInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Service\Object\MoveObject;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -88,14 +88,14 @@ class UrnService implements UrnServiceInterface {
 	 * @param IURLGenerator $urlGenerator The URL generator.
 	 * @param IAppConfig $appConfig The app configuration.
 	 * @param LoggerInterface $logger The logger.
-	 * @param AuditTrailMapperInterface $trail The objects' `moved` entries, which a URN follows after a move.
+	 * @param AuditHistoryInterface     $trail The objects' `moved` entries, which a URN follows after a move.
 	 */
 	public function __construct(
 		private readonly SchemaCatalogInterface $catalog,
 		private readonly IURLGenerator $urlGenerator,
 		private readonly IAppConfig $appConfig,
 		private readonly LoggerInterface $logger,
-		private readonly AuditTrailMapperInterface $trail,
+		private readonly AuditHistoryInterface $trail,
 	) {
 	}//end __construct()
 

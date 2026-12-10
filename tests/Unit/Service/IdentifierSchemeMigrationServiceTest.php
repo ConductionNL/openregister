@@ -364,6 +364,99 @@ class IdentifierSchemeMigrationServiceTest extends TestCase {
 	}//end testThePreviousIssuerFallsBackWithoutAnInstanceId()
 
 	/**
+	 * A previous format the declaration reader refuses is named as unusable.
+	 *
+	 * @return void
+	 */
+	public function testAPreviousFormatTheReaderRefusesIsUnusable(): void {
+		$this->jobList->expects($this->never())->method('add');
+
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('The previous format is not usable: ');
+		$this->service->start(registerId: 3, schemaId: 9, property: 'identifier', previousFormat: 'no-sequence-here');
+	}//end testAPreviousFormatTheReaderRefusesIsUnusable()
+
+	/**
+	 * A population that cannot be counted starts the run at zero.
+	 *
+	 * @return void
+	 */
+	public function testAnUncountablePopulationStartsAtZero(): void {
+		$this->objects->method('count')->willThrowException(new RuntimeException('index down'));
+
+		$run = $this->service->start(registerId: 3, schemaId: 9, property: 'identifier', previousFormat: self::PREVIOUS);
+
+		$this->assertSame(0, $run->getTotal());
+		$this->assertSame(IdentifierSchemeRun::STATE_RUNNING, $run->getState());
+	}//end testAnUncountablePopulationStartsAtZero()
+
+	/**
+	 * A database failure other than the unique index is passed on unchanged.
+	 *
+	 * @return void
+	 */
+	public function testAnotherDatabaseFailureIsPassedOn(): void {
+		$failure    = new DbException('disk full');
+		$this->runs = $this->memoryRuns(insertFailure: $failure);
+		$service    = $this->serviceWith(schema: self::schema(annotation: ['sequence' => 'case', 'format' => 'Z-{seq:5}']));
+		$this->jobList->expects($this->never())->method('add');
+
+		try {
+			$service->start(registerId: 3, schemaId: 9, property: 'identifier', previousFormat: 'C-{seq}');
+			$this->fail('The failure was swallowed.');
+		} catch (DbException $e) {
+			$this->assertSame($failure, $e);
+		}
+	}//end testAnotherDatabaseFailureIsPassedOn()
+
+	/**
+	 * A value already in the new form is skipped; one without a year takes the object's creation year.
+	 *
+	 * @return void
+	 */
+	public function testAnUnchangedValueIsSkippedAndAYearlessOneTakesTheCreationYear(): void {
+		$run = $this->service->start(registerId: 3, schemaId: 9, property: 'identifier', previousFormat: 'Z-{year}-{seq}');
+		$this->objects->method('findAll')->willReturn([self::object(uuid: 'u-1', identifier: 'Z-2025-12345')]);
+		$this->objects->expects($this->never())->method('saveObject');
+
+		$this->assertTrue($this->service->processBatch(run: $run));
+		$this->assertSame(1, $run->getSkipped());
+		$this->assertSame(0, $run->getRewritten());
+
+		$this->service->fail(run: $run, error: 'done');
+		$objects = $this->createMock(ObjectOperationsInterface::class);
+		$saved = [];
+		$service = $this->serviceWithObjects(objects: $objects);
+		$yearless = $service->start(registerId: 3, schemaId: 9, property: 'identifier', previousFormat: 'C-{seq}');
+		$objects->method('findAll')->willReturn([self::object(uuid: 'u-2', identifier: 'C-7')]);
+		$objects->expects($this->once())->method('saveObject')->willReturnCallback(
+			static function (array $object) use (&$saved): ObjectEntity {
+				$saved[] = $object['identifier'];
+				return new ObjectEntity();
+			}
+		);
+
+		$this->assertTrue($service->processBatch(run: $yearless));
+		$this->assertSame(['Z-2025-00007'], $saved);
+	}//end testAnUnchangedValueIsSkippedAndAYearlessOneTakesTheCreationYear()
+
+	/**
+	 * The service over a never-resetting schema and another object store.
+	 *
+	 * @param ObjectOperationsInterface $objects The object store.
+	 *
+	 * @return IdentifierSchemeMigrationService
+	 */
+	private function serviceWithObjects(ObjectOperationsInterface $objects): IdentifierSchemeMigrationService {
+		$schemas = $this->createMock(SchemaMapperInterface::class);
+		$schemas->method('find')->willReturn(self::schema(annotation: ['sequence' => 'case', 'format' => 'Z-{year}-{seq:5}']));
+		$config = $this->createMock(IConfig::class);
+		$config->method('getSystemValueString')->willReturnMap([['instanceid', '', 'oc-test']]);
+
+		return new IdentifierSchemeMigrationService($this->runs, $schemas, $objects, $this->foreignIds, $this->sequences, $this->jobList, $config);
+	}//end serviceWithObjects()
+
+	/**
 	 * The service over a schema.
 	 *
 	 * @param Schema $schema The schema found for every id.

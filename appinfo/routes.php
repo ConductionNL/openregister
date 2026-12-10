@@ -2422,6 +2422,8 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedAliases
 
 		// MCP Standard Protocol — JSON-RPC 2.0 Streamable HTTP endpoint.
 		['name' => 'mcpServer#handle', 'url' => '/api/mcp', 'verb' => 'POST'],
+		// RFC 9728 protected-resource metadata: where an OAuth 2.1 MCP client gets a token (#4374).
+		['name' => 'mcpServer#protectedResource', 'url' => '/api/mcp/oauth-protected-resource', 'verb' => 'GET'],
 
 		// GraphQL API.
 		['name' => 'graphQL#execute', 'url' => '/api/graphql', 'verb' => 'POST'],
