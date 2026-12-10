@@ -3304,7 +3304,20 @@
         "Sign in to take ownership of a record": "Bir kaydın sahipliğini almak için oturum açın",
         "Only the owner or an administrator may change who owns this record": "Bu kaydın sahibini yalnızca sahibi veya bir yönetici değiştirebilir",
         "Only an administrator may assign a record to somebody else": "Bir kaydı başka birine yalnızca bir yönetici atayabilir",
-        "Authentication is required for this object action": "Bu nesne eylemi için kimlik doğrulaması gerekir"
+        "Authentication is required for this object action": "Bu nesne eylemi için kimlik doğrulaması gerekir",
+        "A reason is required to take emergency access": "Acil erişim almak için bir gerekçe gerekir",
+        "Emergency access is taken by a signed-in user": "Acil erişimi yalnızca oturum açmış bir kullanıcı alabilir",
+        "You may not take emergency access on this schema": "Bu şemada acil erişim alamazsınız",
+        "You do not have permission to withdraw entries on this object": "Bu nesnedeki girdileri geri çekme izniniz yok",
+        "You do not have permission to pin entries on this object": "Bu nesnedeki girdileri sabitleme izniniz yok",
+        "You do not have permission to close follow-ups on this object": "Bu nesnedeki takip işlerini kapatma izniniz yok",
+        "You do not have permission to close or reopen this record to new entries": "Bu kaydı yeni girdilere kapatma veya yeniden açma izniniz yok",
+        "A broadcast needs a subject.": "Bir duyurunun konusu olmalıdır.",
+        "A broadcast cannot end before it starts.": "Bir duyuru başlamadan bitemez.",
+        "Email already linked to this object": "Bu e-posta zaten bu nesneye bağlı",
+        "No user logged in": "Oturum açmış kullanıcı yok",
+        "Mail message not found": "E-posta iletisi bulunamadı",
+        "Email link not found": "E-posta bağlantısı bulunamadı"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {
