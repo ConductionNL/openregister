@@ -21,7 +21,7 @@ use OCA\OpenRegister\Middleware\AuthRateLimitExceededException;
 use OCA\OpenRegister\Middleware\InboundCall;
 use OCA\OpenRegister\Middleware\RateLimitMiddleware;
 use OCA\OpenRegister\Service\FailedAttempt;
-use OCA\OpenRegister\Service\InboundAuthRateLimitInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RequestSecurityInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Response;
 use OCP\AppFramework\Utility\IControllerMethodReflector;
@@ -42,7 +42,7 @@ use RuntimeException;
  */
 class RateLimitMiddlewareBehaviourTest extends TestCase {
 
-	private InboundAuthRateLimitInterface&MockObject $security;
+	private RequestSecurityInterface&MockObject $security;
 
 	private LoggerInterface&MockObject $logger;
 
@@ -51,7 +51,7 @@ class RateLimitMiddlewareBehaviourTest extends TestCase {
 	private RateLimitProbeReflector&MockObject $reflector;
 
 	protected function setUp(): void {
-		$this->security = $this->createMock(InboundAuthRateLimitInterface::class);
+		$this->security = $this->createMock(RequestSecurityInterface::class);
 		$this->security->method('getTrustedClientIpAddress')->willReturn('10.0.0.1');
 		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->session = $this->createMock(IUserSession::class);

@@ -43,6 +43,14 @@ interface TenancyInterface {
 	public const STATUS_RETAINED = 'retained';
 
 	/**
+	 * OTAP environments, as literals equal to TenantLifecycleServiceInterface's.
+	 */
+	public const ENV_DEVELOPMENT = 'development';
+	public const ENV_TEST = 'test';
+	public const ENV_ACCEPTANCE = 'acceptance';
+	public const ENV_PRODUCTION = 'production';
+
+	/**
 	 * The organisation the current user works in, or null without a user or membership.
 	 *
 	 * @return OrganisationInterface|null
