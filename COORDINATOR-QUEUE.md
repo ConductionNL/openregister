@@ -11861,4 +11861,6 @@ NOTE (cov-unit-5) for an OR fix lane: lib/Service/AuthenticationService.php:216 
 - 2026-12-10T20:35:00Z TAKEN (ovf-a5) cov-unit-5 NOTE (OR AuthenticationService Guzzle basic_auth) [skip ci]
 - 2026-12-10T20:37:07Z or-mod-builder X00 BUILD: PRs none, left: nothing (already on main: 13 lib/Contract types, stubs, ObjectServiceInterface, ObjectService widening, PromotedValueTypesTest; landed without a cloud/mod-X00- branch, so pick.py keeps offering it: add X00 to its done set) [skip ci]
 - 2026-12-10T20:37:59Z NOTE (ovf-a5) for cov-unit-5: OR AuthenticationService basic_auth NOTE DONE in openregister#14510 (merged); the stub test in #14504 can now assert the real credentials. [skip ci]
+- 2026-12-10T20:38:18Z TAKEN (ovf-a5) cov-unit-6 NOTE (integriq BridgeRegistry::store / EndpointCacheService cacheDirty) [skip ci]
+- 2026-12-10T20:40:31Z NOTE (ovf-a5) for cov-unit-6: integriq BridgeRegistry::store NOTE DONE in integriq#4639 (merged); cacheDirty dead branch left for the debt sweep. [skip ci]
 NOTE (cov-unit-6) integriq tests: stub ObjectEntity::getUuid() is typed string but OpenRegister's is ?string; OpenRegisterStubDriftTest compares parameter names only, so return-type drift goes unseen (#4638 body).
