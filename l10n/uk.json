@@ -3323,7 +3323,13 @@
         "Email already linked to this object": "Цей лист уже пов’язаний із цим об’єктом",
         "No user logged in": "Жоден користувач не увійшов",
         "Mail message not found": "Лист не знайдено",
-        "Email link not found": "Зв’язок із листом не знайдено"
+        "Email link not found": "Зв’язок із листом не знайдено",
+        "Schema \"%s\" does not offer emergency access": "Схема «%s» не надає екстреного доступу",
+        "Party \"%s\" cannot be its own parent": "Сторона «%s» не може бути власним батьківським елементом",
+        "Object \"%s\" is not a party: its schema declares no party model": "Об’єкт «%s» не є стороною: його схема не оголошує модель сторони",
+        "The conversation with UUID %s does not exist": "Розмова з UUID %s не існує",
+        "The agent with UUID %s does not exist": "Агент з UUID %s не існує",
+        "You do not hold the special right %s in this organisation": "У вас немає особливого права %s у цій організації"
     },
     "pluralForm": "nplurals=4; plural=(n % 1 == 0 && n % 10 == 1 && n % 100 != 11 ? 0 : n % 1 == 0 && n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 1 : n % 1 == 0 && (n % 10 ==0 || (n % 10 >=5 && n % 10 <=9) || (n % 100 >=11 && n % 100 <=14 )) ? 2: 3);",
     "plurals": {

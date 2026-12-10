@@ -3317,7 +3317,13 @@
         "Email already linked to this object": "Bu e-posta zaten bu nesneye bağlı",
         "No user logged in": "Oturum açmış kullanıcı yok",
         "Mail message not found": "E-posta iletisi bulunamadı",
-        "Email link not found": "E-posta bağlantısı bulunamadı"
+        "Email link not found": "E-posta bağlantısı bulunamadı",
+        "Schema \"%s\" does not offer emergency access": "\"%s\" şeması acil erişim sunmuyor",
+        "Party \"%s\" cannot be its own parent": "\"%s\" tarafı kendi üst öğesi olamaz",
+        "Object \"%s\" is not a party: its schema declares no party model": "\"%s\" nesnesi bir taraf değil: şeması bir taraf modeli bildirmiyor",
+        "The conversation with UUID %s does not exist": "UUID'si %s olan konuşma mevcut değil",
+        "The agent with UUID %s does not exist": "UUID'si %s olan ajan mevcut değil",
+        "You do not hold the special right %s in this organisation": "Bu kuruluşta %s özel hakkına sahip değilsiniz"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

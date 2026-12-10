@@ -3323,7 +3323,13 @@
         "Email already linked to this object": "Din l-email diġà marbuta ma' dan l-oġġett",
         "No user logged in": "L-ebda utent ma huwa illoggjat",
         "Mail message not found": "Il-messaġġ tal-email ma nstabx",
-        "Email link not found": "Il-link tal-email ma nstabx"
+        "Email link not found": "Il-link tal-email ma nstabx",
+        "Schema \"%s\" does not offer emergency access": "L-iskema \"%s\" ma toffrix aċċess ta' emerġenza",
+        "Party \"%s\" cannot be its own parent": "Il-parti \"%s\" ma tistax tkun il-ġenitur tagħha nfisha",
+        "Object \"%s\" is not a party: its schema declares no party model": "L-oġġett \"%s\" mhuwiex parti: l-iskema tiegħu ma tiddikjara l-ebda mudell ta' parti",
+        "The conversation with UUID %s does not exist": "Il-konversazzjoni bl-UUID %s ma teżistix",
+        "The agent with UUID %s does not exist": "L-aġent bl-UUID %s ma jeżistix",
+        "You do not hold the special right %s in this organisation": "M'għandekx id-dritt speċjali %s f'din l-organizzazzjoni"
     },
     "pluralForm": "nplurals=4; plural=(n==1 ? 0 : n==0 || ( n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20 ) ? 2 : 3);",
     "plurals": {

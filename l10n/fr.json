@@ -3320,7 +3320,13 @@
         "Email already linked to this object": "Cet e-mail est déjà lié à cet objet",
         "No user logged in": "Aucun utilisateur connecté",
         "Mail message not found": "Message e-mail introuvable",
-        "Email link not found": "Lien e-mail introuvable"
+        "Email link not found": "Lien e-mail introuvable",
+        "Schema \"%s\" does not offer emergency access": "Le schéma « %s » n'offre pas d'accès d'urgence",
+        "Party \"%s\" cannot be its own parent": "La partie « %s » ne peut pas être son propre parent",
+        "Object \"%s\" is not a party: its schema declares no party model": "L'objet « %s » n'est pas une partie : son schéma ne déclare aucun modèle de partie",
+        "The conversation with UUID %s does not exist": "La conversation avec l'UUID %s n'existe pas",
+        "The agent with UUID %s does not exist": "L'agent avec l'UUID %s n'existe pas",
+        "You do not hold the special right %s in this organisation": "Vous ne détenez pas le droit spécial %s dans cette organisation"
     },
     "pluralForm": "nplurals=3; plural=(n == 0 || n == 1) ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2;",
     "plurals": {
