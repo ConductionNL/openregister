@@ -1,5 +1,17 @@
 {
     "translations": {
+        "You may not change this object, so you cannot change its emails.": "Nie możesz zmieniać tego obiektu, więc nie możesz zmieniać jego e-maili.",
+        "You may not change this object, so you cannot change its events.": "Nie możesz zmieniać tego obiektu, więc nie możesz zmieniać jego wydarzeń.",
+        "You are not allowed to package configuration for sharing.": "Nie masz uprawnień do pakowania konfiguracji do udostępnienia.",
+        "You are not allowed to install shared configuration.": "Nie masz uprawnień do instalowania udostępnionej konfiguracji.",
+        "You are not allowed to publish configuration.": "Nie masz uprawnień do publikowania konfiguracji.",
+        "You are not allowed to browse shared configuration.": "Nie masz uprawnień do przeglądania udostępnionej konfiguracji.",
+        "You are not allowed to fetch shared configuration.": "Nie masz uprawnień do pobierania udostępnionej konfiguracji.",
+        "Only an administrator may read the trust configuration.": "Tylko administrator może odczytać konfigurację zaufania.",
+        "Only an administrator may change the trust configuration.": "Tylko administrator może zmienić konfigurację zaufania.",
+        "Run not found": "Nie znaleziono przebiegu",
+        "Object not found.": "Nie znaleziono obiektu.",
+        "This object has no case plan.": "Ten obiekt nie ma planu sprawy.",
         "Flow authorization is unavailable.": "Autoryzacja przepływu jest niedostępna.",
         "Second approval must be from a different archivist": "Drugie zatwierdzenie musi pochodzić od innego archiwisty",
         "Rejection reason is required": "Wymagany jest powód odrzucenia",

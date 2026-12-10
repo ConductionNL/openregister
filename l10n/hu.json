@@ -1,5 +1,17 @@
 {
     "translations": {
+        "You may not change this object, so you cannot change its emails.": "Ezt az objektumot nem módosíthatja, ezért az e-mailjeit sem módosíthatja.",
+        "You may not change this object, so you cannot change its events.": "Ezt az objektumot nem módosíthatja, ezért az eseményeit sem módosíthatja.",
+        "You are not allowed to package configuration for sharing.": "Nem csomagolhat konfigurációt megosztásra.",
+        "You are not allowed to install shared configuration.": "Nem telepíthet megosztott konfigurációt.",
+        "You are not allowed to publish configuration.": "Nem tehet közzé konfigurációt.",
+        "You are not allowed to browse shared configuration.": "Nem böngészhet megosztott konfigurációt.",
+        "You are not allowed to fetch shared configuration.": "Nem kérhet le megosztott konfigurációt.",
+        "Only an administrator may read the trust configuration.": "A bizalmi konfigurációt csak rendszergazda olvashatja.",
+        "Only an administrator may change the trust configuration.": "A bizalmi konfigurációt csak rendszergazda módosíthatja.",
+        "Run not found": "A futtatás nem található",
+        "Object not found.": "Az objektum nem található.",
+        "This object has no case plan.": "Ennek az objektumnak nincs ügyterve.",
         "Flow authorization is unavailable.": "A folyamat-jogosultságkezelés nem érhető el.",
         "Second approval must be from a different archivist": "A második jóváhagyásnak másik levéltárostól kell származnia",
         "Rejection reason is required": "Az elutasítás oka kötelező",

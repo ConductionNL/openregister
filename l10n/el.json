@@ -1,5 +1,17 @@
 {
     "translations": {
+        "You may not change this object, so you cannot change its emails.": "Δεν μπορείτε να αλλάξετε αυτό το αντικείμενο, οπότε δεν μπορείτε να αλλάξετε τα email του.",
+        "You may not change this object, so you cannot change its events.": "Δεν μπορείτε να αλλάξετε αυτό το αντικείμενο, οπότε δεν μπορείτε να αλλάξετε τα συμβάντα του.",
+        "You are not allowed to package configuration for sharing.": "Δεν επιτρέπεται να πακετάρετε ρυθμίσεις για κοινή χρήση.",
+        "You are not allowed to install shared configuration.": "Δεν επιτρέπεται να εγκαταστήσετε κοινόχρηστες ρυθμίσεις.",
+        "You are not allowed to publish configuration.": "Δεν επιτρέπεται να δημοσιεύσετε ρυθμίσεις.",
+        "You are not allowed to browse shared configuration.": "Δεν επιτρέπεται να περιηγηθείτε σε κοινόχρηστες ρυθμίσεις.",
+        "You are not allowed to fetch shared configuration.": "Δεν επιτρέπεται να ανακτήσετε κοινόχρηστες ρυθμίσεις.",
+        "Only an administrator may read the trust configuration.": "Μόνο ένας διαχειριστής μπορεί να διαβάσει τις ρυθμίσεις εμπιστοσύνης.",
+        "Only an administrator may change the trust configuration.": "Μόνο ένας διαχειριστής μπορεί να αλλάξει τις ρυθμίσεις εμπιστοσύνης.",
+        "Run not found": "Η εκτέλεση δεν βρέθηκε",
+        "Object not found.": "Το αντικείμενο δεν βρέθηκε.",
+        "This object has no case plan.": "Αυτό το αντικείμενο δεν έχει σχέδιο υπόθεσης.",
         "Flow authorization is unavailable.": "Η εξουσιοδότηση ροής δεν είναι διαθέσιμη.",
         "Second approval must be from a different archivist": "Η δεύτερη έγκριση πρέπει να είναι από διαφορετικό αρχειονόμο",
         "Rejection reason is required": "Απαιτείται αιτία απόρριψης",

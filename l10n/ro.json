@@ -1,5 +1,17 @@
 {
     "translations": {
+        "You may not change this object, so you cannot change its emails.": "Nu aveți voie să modificați acest obiect, deci nu îi puteți modifica e-mailurile.",
+        "You may not change this object, so you cannot change its events.": "Nu aveți voie să modificați acest obiect, deci nu îi puteți modifica evenimentele.",
+        "You are not allowed to package configuration for sharing.": "Nu aveți voie să împachetați configurația pentru partajare.",
+        "You are not allowed to install shared configuration.": "Nu aveți voie să instalați configurație partajată.",
+        "You are not allowed to publish configuration.": "Nu aveți voie să publicați configurație.",
+        "You are not allowed to browse shared configuration.": "Nu aveți voie să răsfoiți configurația partajată.",
+        "You are not allowed to fetch shared configuration.": "Nu aveți voie să preluați configurație partajată.",
+        "Only an administrator may read the trust configuration.": "Doar un administrator poate citi configurația de încredere.",
+        "Only an administrator may change the trust configuration.": "Doar un administrator poate modifica configurația de încredere.",
+        "Run not found": "Rularea nu a fost găsită",
+        "Object not found.": "Obiectul nu a fost găsit.",
+        "This object has no case plan.": "Acest obiect nu are un plan de caz.",
         "Flow authorization is unavailable.": "Autorizarea fluxului nu este disponibilă.",
         "Second approval must be from a different archivist": "A doua aprobare trebuie să vină de la alt arhivar",
         "Rejection reason is required": "Este necesar un motiv de respingere",

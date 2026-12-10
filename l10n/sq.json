@@ -1,5 +1,17 @@
 {
     "translations": {
+        "You may not change this object, so you cannot change its emails.": "Nuk ju lejohet ta ndryshoni këtë objekt, prandaj nuk mund t'i ndryshoni email-et e tij.",
+        "You may not change this object, so you cannot change its events.": "Nuk ju lejohet ta ndryshoni këtë objekt, prandaj nuk mund t'i ndryshoni ngjarjet e tij.",
+        "You are not allowed to package configuration for sharing.": "Nuk ju lejohet të paketoni konfigurim për ndarje.",
+        "You are not allowed to install shared configuration.": "Nuk ju lejohet të instaloni konfigurim të ndarë.",
+        "You are not allowed to publish configuration.": "Nuk ju lejohet të publikoni konfigurim.",
+        "You are not allowed to browse shared configuration.": "Nuk ju lejohet të shfletoni konfigurim të ndarë.",
+        "You are not allowed to fetch shared configuration.": "Nuk ju lejohet të merrni konfigurim të ndarë.",
+        "Only an administrator may read the trust configuration.": "Vetëm një administrator mund ta lexojë konfigurimin e besimit.",
+        "Only an administrator may change the trust configuration.": "Vetëm një administrator mund ta ndryshojë konfigurimin e besimit.",
+        "Run not found": "Ekzekutimi nuk u gjet",
+        "Object not found.": "Objekti nuk u gjet.",
+        "This object has no case plan.": "Ky objekt nuk ka plan çështjeje.",
         "Flow authorization is unavailable.": "Autorizimi i rrjedhës nuk është i disponueshëm.",
         "Second approval must be from a different archivist": "Miratimi i dytë duhet të vijë nga një arkivist tjetër",
         "Rejection reason is required": "Kërkohet një arsye refuzimi",

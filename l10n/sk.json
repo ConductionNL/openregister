@@ -1,5 +1,17 @@
 {
     "translations": {
+        "You may not change this object, so you cannot change its emails.": "Tento objekt nesmiete meniť, takže nemôžete meniť jeho e-maily.",
+        "You may not change this object, so you cannot change its events.": "Tento objekt nesmiete meniť, takže nemôžete meniť jeho udalosti.",
+        "You are not allowed to package configuration for sharing.": "Nemáte povolenie balíčkovať konfiguráciu na zdieľanie.",
+        "You are not allowed to install shared configuration.": "Nemáte povolenie inštalovať zdieľanú konfiguráciu.",
+        "You are not allowed to publish configuration.": "Nemáte povolenie publikovať konfiguráciu.",
+        "You are not allowed to browse shared configuration.": "Nemáte povolenie prehliadať zdieľanú konfiguráciu.",
+        "You are not allowed to fetch shared configuration.": "Nemáte povolenie načítať zdieľanú konfiguráciu.",
+        "Only an administrator may read the trust configuration.": "Konfiguráciu dôvery môže čítať len správca.",
+        "Only an administrator may change the trust configuration.": "Konfiguráciu dôvery môže meniť len správca.",
+        "Run not found": "Beh sa nenašiel",
+        "Object not found.": "Objekt sa nenašiel.",
+        "This object has no case plan.": "Tento objekt nemá plán prípadu.",
         "Flow authorization is unavailable.": "Autorizácia toku nie je dostupná.",
         "Second approval must be from a different archivist": "Druhé schválenie musí udeliť iný archivár",
         "Rejection reason is required": "Vyžaduje sa dôvod zamietnutia",

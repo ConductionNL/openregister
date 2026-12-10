@@ -1,5 +1,17 @@
 {
     "translations": {
+        "You may not change this object, so you cannot change its emails.": "Sa ei tohi seda objekti muuta, seega ei saa sa selle e-kirju muuta.",
+        "You may not change this object, so you cannot change its events.": "Sa ei tohi seda objekti muuta, seega ei saa sa selle sündmusi muuta.",
+        "You are not allowed to package configuration for sharing.": "Sul pole lubatud seadistust jagamiseks pakendada.",
+        "You are not allowed to install shared configuration.": "Sul pole lubatud jagatud seadistust paigaldada.",
+        "You are not allowed to publish configuration.": "Sul pole lubatud seadistust avaldada.",
+        "You are not allowed to browse shared configuration.": "Sul pole lubatud jagatud seadistust sirvida.",
+        "You are not allowed to fetch shared configuration.": "Sul pole lubatud jagatud seadistust tuua.",
+        "Only an administrator may read the trust configuration.": "Usalduse seadistust saab lugeda ainult administraator.",
+        "Only an administrator may change the trust configuration.": "Usalduse seadistust saab muuta ainult administraator.",
+        "Run not found": "Käivitust ei leitud",
+        "Object not found.": "Objekti ei leitud.",
+        "This object has no case plan.": "Sellel objektil pole juhtumi plaani.",
         "Flow authorization is unavailable.": "Voo autoriseerimine pole saadaval.",
         "Second approval must be from a different archivist": "Teine kinnitus peab tulema teiselt arhivaarilt",
         "Rejection reason is required": "Tagasilükkamise põhjus on nõutud",

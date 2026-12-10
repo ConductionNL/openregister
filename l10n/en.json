@@ -1,5 +1,17 @@
 {
     "translations": {
+        "You may not change this object, so you cannot change its emails.": "You may not change this object, so you cannot change its emails.",
+        "You may not change this object, so you cannot change its events.": "You may not change this object, so you cannot change its events.",
+        "You are not allowed to package configuration for sharing.": "You are not allowed to package configuration for sharing.",
+        "You are not allowed to install shared configuration.": "You are not allowed to install shared configuration.",
+        "You are not allowed to publish configuration.": "You are not allowed to publish configuration.",
+        "You are not allowed to browse shared configuration.": "You are not allowed to browse shared configuration.",
+        "You are not allowed to fetch shared configuration.": "You are not allowed to fetch shared configuration.",
+        "Only an administrator may read the trust configuration.": "Only an administrator may read the trust configuration.",
+        "Only an administrator may change the trust configuration.": "Only an administrator may change the trust configuration.",
+        "Run not found": "Run not found",
+        "Object not found.": "Object not found.",
+        "This object has no case plan.": "This object has no case plan.",
         "Flow authorization is unavailable.": "Flow authorization is unavailable.",
         "Second approval must be from a different archivist": "Second approval must be from a different archivist",
         "Rejection reason is required": "Rejection reason is required",
