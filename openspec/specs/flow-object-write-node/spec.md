@@ -656,6 +656,10 @@ or, worse, resolves to an unrelated row.
 `_rbac` and `_multitenancy` and forwards neither, so a caller's intent is
 silently discarded — a parameter that is read by nobody is worse than no
 parameter, because the call site reads as if it did something.
+The lookup that resolves the target SHALL run under the same `_rbac` and
+`_multitenancy` flags as the save: a system caller (`_rbac: false`) acting for
+a user who may not read the row SHALL find it, instead of failing with "object
+not found" before the save is asked.
 
 **Validation and side effects.** The merged result SHALL go through the same
 schema validation, audit trail and event dispatch as `saveObject()`. A patch is
@@ -688,6 +692,13 @@ case that they use.
 - **WHEN** `patchObject()` is called with `{"contact": {"email": "b@example.org"}}`
 - **THEN** the stored `contact.name` is still `"Alpha"`
 - **AND** `contact.email` is `"b@example.org"`
+
+#### Scenario: A system patch finds a row its acting user cannot read
+
+- **GIVEN** a stored object the acting user may not read under RBAC
+- **WHEN** `patchObject()` is called with `_rbac: false` and that user as `currentUser`
+- **THEN** the object is found and patched
+- **AND** the lookup and the save both received `_rbac: false`
 
 #### Scenario: Arrays are replaced wholesale
 

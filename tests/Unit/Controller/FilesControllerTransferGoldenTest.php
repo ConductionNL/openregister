@@ -8,6 +8,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use Exception;
+use OCA\OpenRegister\Exception\FileActionRefusedException;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Exception\ObjectFileAccessDeniedException;
@@ -63,6 +64,7 @@ use OCA\OpenRegister\Service\File\FileTransfer;
  * @uses \OCA\OpenRegister\Service\CauseFrame
  * @uses \OCA\OpenRegister\Service\File\FileTransfer
  * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
+ * @uses \OCA\OpenRegister\Exception\FileActionRefusedException
  */
 class FilesControllerTransferGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/files-transfer-golden.json';
@@ -97,8 +99,10 @@ class FilesControllerTransferGoldenTest extends TestCase {
 			'source frozen' => ['frozen' => 'source-uuid', 'params' => ['targetObjectId' => 'target-uuid']],
 			'source object missing' => ['objects' => [null], 'params' => ['targetObjectId' => 'target-uuid']],
 			'target object missing' => ['objects' => ['source', null], 'params' => ['targetObjectId' => 'target-uuid']],
-			'service says not found' => ['throws' => 'File 42 not found', 'params' => ['targetObjectId' => 'target-uuid']],
-			'service says locked' => ['throws' => 'File is locked by user-2', 'params' => ['targetObjectId' => 'target-uuid']],
+			'service says not found' => ['throws' => 'File 42 not found', 'status' => 404, 'params' => ['targetObjectId' => 'target-uuid']],
+			'service says locked' => ['throws' => 'File is locked by user-2', 'status' => 423, 'params' => ['targetObjectId' => 'target-uuid']],
+			// #14260: a plain failure worded like a refusal is still 400.
+			'service words it like a refusal' => ['throws' => 'File 42 not found, File is locked by user-2', 'params' => ['targetObjectId' => 'target-uuid']],
 			'service fails otherwise' => ['throws' => 'disk full', 'params' => ['targetObjectId' => 'target-uuid']],
 			'service refuses the state' => ['stateThrows' => true, 'params' => ['targetObjectId' => 'target-uuid']],
 			'service refuses access' => ['authThrows' => true, 'params' => ['targetObjectId' => 'target-uuid']],
@@ -253,6 +257,10 @@ class FilesControllerTransferGoldenTest extends TestCase {
 		$transfer = function (string $method, array $args) use ($case): File {
 			$this->calls[] = ['fileService.' . $method => [$args[0]->getUuid(), $args[1], $args[2]->getUuid()]];
 			if (isset($case['throws']) === true) {
+				if (isset($case['status']) === true) {
+					throw new FileActionRefusedException(message: $case['throws'], httpStatus: $case['status']);
+				}
+
 				throw new Exception($case['throws']);
 			}
 

@@ -2482,3 +2482,25 @@ A schema or register MUST store a body key only under its exact property name, s
 - **`auth-system`** -- Defines the authentication flow (JWT, Basic Auth, API key, OAuth2, SSO) that resolves identities before RBAC evaluation; the scope model depends on authenticated identity
 - **`rbac-zaaktype`** -- Implements schema-level RBAC per zaaktype/objecttype; uses `PermissionHandler` and `MagicRbacHandler` defined here
 - **`row-field-level-security`** -- Extends the authorization model with row-level (conditional matching) and field-level (PropertyRbacHandler) security; scopes capture the group requirements but not the runtime conditions
+
+### Requirement: An operator can close reads on schemas without rules
+
+`enforce_default_closed` closes writes only. A separate app config flag, `enforce_default_closed_reads` (boolean, default `false`), SHALL close `read` and `list` on a schema whose resolved authorization declares no rules: with the flag set, such a schema's objects SHALL be readable and listable only by their owner and by administrators, in the permission check and in the SQL filter of list queries alike, and live-update push SHALL target only the owner. A schema that opts in with `public: true`, or declares any rule, is not affected. With the flag unset, which is where every instance starts, reads SHALL behave as before. The flag is published as `enforceDefaultClosedReads` beside `enforceDefaultClosed` in the API capabilities. Decision (#2432, 8 Dec 2026): read/list get a separate opt-in flag to close them.
+
+#### Scenario: Reads stay open without the flag
+- **GIVEN** a schema without an authorization block and `enforce_default_closed_reads` unset
+- **WHEN** a signed-in non-owner of the same organisation reads or lists its objects
+- **THEN** the read MUST succeed and the list MUST include the non-private objects
+- @e2e exclude {asserted in tests/Unit/Service/Object/DefaultClosedReadsTest.php}
+
+#### Scenario: The flag closes reads to non-owners
+- **GIVEN** a schema without an authorization block and `enforce_default_closed_reads` set to true
+- **WHEN** a signed-in caller who does not own an object reads it or lists the schema
+- **THEN** the read MUST be refused and the list MUST hold only the caller's own objects
+- @e2e exclude {asserted in tests/Unit/Service/Object/DefaultClosedReadsTest.php and tests/Unit/Db/MagicMapper/DefaultClosedReadsSqlTest.php}
+
+#### Scenario: An explicit public opt-in stays readable
+- **GIVEN** a schema with `public: true` and `enforce_default_closed_reads` set to true
+- **WHEN** a signed-in caller reads one of its objects
+- **THEN** the read MUST succeed
+- @e2e exclude {asserted in tests/Unit/Service/Object/DefaultClosedReadsTest.php}

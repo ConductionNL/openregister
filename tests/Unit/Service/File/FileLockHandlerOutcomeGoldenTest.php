@@ -40,6 +40,7 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\OpenRegister\Service\File\FileLockHandler
  * @uses \OCA\OpenRegister\Service\File\FileSession
  * @uses   \OCA\OpenRegister\Service\File\FileSession
+ * @uses \OCA\OpenRegister\Exception\FileActionRefusedException
  */
 class FileLockHandlerOutcomeGoldenTest extends TestCase
 {

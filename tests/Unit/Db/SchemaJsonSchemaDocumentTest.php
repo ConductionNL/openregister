@@ -48,6 +48,8 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Object\ValidateObject
  * @uses \OCA\OpenRegister\Service\Object\ValidationLookups
  * @uses \OCA\OpenRegister\Service\Object\ValidationSchemaSource
+ * @uses \OCA\OpenRegister\Db\Schema\InlineComposition
+ * @uses \OCA\OpenRegister\Service\Object\ExactMultipleOfParsers
  */
 class SchemaJsonSchemaDocumentTest extends TestCase {
 

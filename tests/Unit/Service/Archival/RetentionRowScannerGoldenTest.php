@@ -53,6 +53,13 @@ class RetentionRowScannerGoldenTest extends TestCase {
 	private array $broken = [];
 
 	/**
+	 * Filtered schema preloads asked of the schema mapper.
+	 *
+	 * @var array<int, array<int, int>>
+	 */
+	private array $preloaded = [];
+
+	/**
 	 * A scanner over $this->rows.
 	 *
 	 * @param array<int, mixed>|null $registers The registers findAll returns, or null to throw.
@@ -71,6 +78,9 @@ class RetentionRowScannerGoldenTest extends TestCase {
 		}
 
 		$schemaMapper = $this->createMock(SchemaMapperInterface::class);
+		$schemaMapper->method('preloadFiltered')->willReturnCallback(function (array $ids): void {
+			$this->preloaded[] = $ids;
+		});
 		$schemaMapper->method('find')->willReturnCallback(
 			static function ($id): Schema {
 				if ((int)$id === 99) {
@@ -178,6 +188,33 @@ class RetentionRowScannerGoldenTest extends TestCase {
 	private function magicRows(int $count): array {
 		return array_map(static fn (int $id): array => ['_id' => $id], range(1, $count));
 	}//end magicRows()
+
+	/**
+	 * Every register schema is preloaded once, before the tables are located.
+	 *
+	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-reading-many-schemas-by-id-loads-them-in-one-query
+	 *
+	 * @return void
+	 */
+	public function testTheRegisterSchemasArePreloadedOnceBeforeTheWalk(): void {
+		$this->scanner($this->registers())->scan(static fn (ObjectEntity $object): bool => true, 10);
+
+		$this->assertCount(1, $this->preloaded);
+		$expected = [];
+		foreach ($this->registers() as $register) {
+			try {
+				foreach (($register->getSchemas() ?? []) as $id) {
+					if (is_numeric($id) === true) {
+						$expected[(int)$id] = (int)$id;
+					}
+				}
+			} catch (\Throwable) {
+				continue;
+			}
+		}
+
+		$this->assertSame(array_values($expected), $this->preloaded[0]);
+	}
 
 	public function testItReadsEveryTableOnceAndPagesThroughThem(): void {
 		$this->rows['openregister_objects'] = [['id' => 1, 'uuid' => 'legacy-1', 'retention' => '{"a":1}'], ['id' => 2, 'uuid' => 'legacy-2']];

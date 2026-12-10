@@ -48,6 +48,11 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\PermissionCatalogue::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\RoleActionMap::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\RuleOrigin::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\JsonArrayColumn::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Register\RegisterSchemaIds::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Authorization\PermissionMatrixCsv::class)]
 class PermissionMatrixExporterTest extends TestCase {
 
 	/**

@@ -457,6 +457,10 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedAliases
         ['name' => 'Settings\AuditSettings#getAggregationSettings', 'url' => '/api/settings/audit-aggregation', 'verb' => 'GET'],
         ['name' => 'Settings\AuditSettings#updateAggregationSettings', 'url' => '/api/settings/audit-aggregation', 'verb' => 'PATCH'],
         ['name' => 'Settings\AuditSettings#updateAggregationSettings', 'url' => '/api/settings/audit-aggregation', 'verb' => 'PUT', 'postfix' => 'put'],
+        // The one group, besides administrators, that reads the instance-wide
+        // audit and search trails (#2001). Reading it is admin-only like setting it.
+        ['name' => 'Settings\AuditSettings#getAuditorGroup', 'url' => '/api/settings/auditor-group', 'verb' => 'GET'],
+        ['name' => 'Settings\AuditSettings#updateAuditorGroup', 'url' => '/api/settings/auditor-group', 'verb' => 'PUT'],
         // The load shedding thresholds and the database-pressure switch (administrator only).
         ['name' => 'Settings\LoadSheddingSettings#index', 'url' => '/api/settings/load-shedding', 'verb' => 'GET'],
         ['name' => 'Settings\LoadSheddingSettings#update', 'url' => '/api/settings/load-shedding', 'verb' => 'PUT'],
@@ -873,6 +877,7 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedAliases
         ['name' => 'calendarEvents#destroy',   'url' => '/api/objects/{register}/{schema}/{id}/events/{eventId}',       'verb' => 'DELETE', 'requirements' => ['id' => '[^/]+', 'eventId' => '[^/]+']],
         // Calendar integration — picker source endpoints (per-user CalDAV scope).
         ['name' => 'taskLists#index',                   'url' => '/api/integrations/tasks/lists',                                    'verb' => 'GET'],
+        ['name' => 'taskLists#create',                  'url' => '/api/integrations/tasks/lists',                                    'verb' => 'POST'],
         ['name' => 'calendarEvents#listCalendars',      'url' => '/api/integrations/calendar/calendars',                              'verb' => 'GET'],
         ['name' => 'calendarEvents#listCalendarEvents', 'url' => '/api/integrations/calendar/calendars/{calendarUri}/events',         'verb' => 'GET',    'requirements' => ['calendarUri' => '[^/]+']],
 
@@ -1155,7 +1160,8 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedAliases
         // @spec openspec/specs/integration-time-tracker/spec.md
         ['name' => 'timeTrackerLinks#captureTime',  'url' => '/api/objects/{register}/{schema}/{id}/time-tracker/time',     'verb' => 'POST',   'requirements' => ['id' => '[^/]+']],
         ['name' => 'timeTrackerLinks#createAndLink','url' => '/api/objects/{register}/{schema}/{id}/time-tracker/new',      'verb' => 'POST',   'requirements' => ['id' => '[^/]+']],
-        ['name' => 'timeTrackerLinks#link',         'url' => '/api/objects/{register}/{schema}/{id}/time-tracker',          'verb' => 'POST',   'requirements' => ['id' => '[^/]+']],
+        // {objectId}, not {id}: the body's `id` names the TimeManager entry, and a JSON body overrides a route parameter of the same name (#1913).
+        ['name' => 'timeTrackerLinks#link',         'url' => '/api/objects/{register}/{schema}/{objectId}/time-tracker',    'verb' => 'POST',   'requirements' => ['objectId' => '[^/]+']],
         ['name' => 'timeTrackerLinks#destroy',      'url' => '/api/objects/{register}/{schema}/{id}/time-tracker/{entryId}', 'verb' => 'DELETE', 'requirements' => ['id' => '[^/]+', 'entryId' => '[^/]+']],
 
         // Analytics (NC Analytics) — Tier-2 link-table API. User-scoped
@@ -2462,6 +2468,7 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedAliases
 		['name' => 'archival#decideEntry', 'url' => '/api/archival/destruction-lists/{id}/entries/{entryId}/decision', 'verb' => 'POST', 'requirements' => ['id' => '[^/]+', 'entryId' => '[^/]+']],
 		['name' => 'archival#myPendingReviews', 'url' => '/api/archival/reviews/pending', 'verb' => 'GET'],
 		['name' => 'archival#recomputeNomination', 'url' => '/api/archival/objects/{id}/nomination/recompute', 'verb' => 'POST', 'requirements' => ['id' => '[^/]+']],
+		['name' => 'archival#classify', 'url' => '/api/archival/objects/{id}/classification', 'verb' => 'PUT', 'requirements' => ['id' => '[^/]+']],
 		['name' => 'archivalOverview#overview', 'url' => '/api/archival/overview', 'verb' => 'GET'],
 		// appraisal-inherited-from-a-parent (REQ-AIP-003): what the next destruction run holds back.
 		['name' => 'archivalHeldBack#index', 'url' => '/api/archival/held-back', 'verb' => 'GET'],

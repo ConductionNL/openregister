@@ -67,6 +67,10 @@ final class FixedRowsSource {
  * @covers \OCA\OpenRegister\Service\ObjectSource\ReadsRowsById
  * @uses   \OCA\OpenRegister\Service\ObjectSource\SourcedTable
  * @uses   \OCA\OpenRegister\Service\ObjectSource\SourcedObjectBinding
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Db\Register
+ * @uses \OCA\OpenRegister\Db\RegisterSchema
+ * @uses \OCA\OpenRegister\Db\Schema
  */
 class ReadsRowsByIdTest extends TestCase {
 

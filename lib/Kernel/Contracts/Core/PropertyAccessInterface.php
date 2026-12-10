@@ -1,0 +1,70 @@
+<?php
+
+/**
+ * Core port: which properties of an object a caller may read or write.
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ *
+ * @category Kernel
+ * @package  OCA\OpenRegister\Kernel\Contracts\Core
+ *
+ * @author    Conduction Development Team <dev@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @link https://OpenRegister.app
+ */
+
+declare(strict_types=1);
+
+namespace OCA\OpenRegister\Kernel\Contracts\Core;
+
+use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Service\Lifecycle\StateFieldRulesInterface;
+
+/**
+ * What a caller outside Core asks of the property rules (core.md section 3.2).
+ *
+ * Implemented by Service/PropertyRbacHandler with its own methods.
+ *
+ * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+ */
+interface PropertyAccessInterface {
+
+	/**
+	 * The object with the properties the caller may not read removed.
+	 *
+	 * @param Schema $schema The schema.
+	 * @param array  $object The object data.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function filterReadableProperties(Schema $schema, array $object): array;
+
+	/**
+	 * The object with the write-only properties removed.
+	 *
+	 * @param Schema $schema The schema.
+	 * @param array  $object The object data.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function stripWriteOnlyProperties(Schema $schema, array $object): array;
+
+	/**
+	 * The field rules of the lifecycle state the object is in.
+	 *
+	 * @param Schema $schema The schema.
+	 * @param array  $object The object data.
+	 *
+	 * @return StateFieldRulesInterface
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function stateFieldRulesFor(Schema $schema, array $object): StateFieldRulesInterface;
+}//end interface

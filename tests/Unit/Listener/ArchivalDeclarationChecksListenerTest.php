@@ -47,6 +47,8 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
  * @uses \OCA\OpenRegister\Service\Retention\ExpiryDeclaration
+ * @uses \OCA\OpenRegister\Service\Archival\ArchivalAnnotationValidator
+ * @uses \OCA\OpenRegister\Service\Schemas\ArchivalDeclarationValidators
  */
 class ArchivalDeclarationChecksListenerTest extends TestCase {
 

@@ -461,6 +461,11 @@ class QueryHandler implements QueryHandlerInterface {
 
 		$run->scope      = ['rbac' => $_rbac, 'multitenancy' => $_multitenancy, 'ids' => $selection->ids, 'uses' => $selection->uses] + $window;
 		$run->countQuery = $queries['count'];
+		if ($expansion !== null && $expansion->changed() === true) {
+			// The chunk arm searches what the metadata arm searches (#4038).
+			$run->termGroups = $expansion->groups();
+		}
+
 		$this->narrowByHistory(run: $run, predicate: $historyPredicate);
 
 		$searchResult = $this->searchDatabase(run: $run, searchQuery: $queries['search']);
@@ -609,6 +614,11 @@ class QueryHandler implements QueryHandlerInterface {
 			return $searchResult;
 		}
 
+		if ($run->termGroups !== [] && isset($run->countQuery['_search']) === true) {
+			// The overlap probe asks the metadata arm what it searched: the expanded term (#4038).
+			$query['_search'] = $run->countQuery['_search'];
+		}
+
 		$contentSearchStart = microtime(true);
 		$page               = new MetadataArmPage(
 			results: $searchResult['results'],
@@ -617,12 +627,19 @@ class QueryHandler implements QueryHandlerInterface {
 			offset: $scope['offset']
 		);
 		$augmented          = $this->contentSearchHandler->widen(
-			widening: new ContentSearchWidening(query: $query, page: $page, activeOrgUuid: $scope['activeOrgUuid'], ids: self::widenedIds(scope: $scope)),
+			widening: new ContentSearchWidening(
+				query: $query,
+				page: $page,
+				activeOrgUuid: $scope['activeOrgUuid'],
+				ids: self::widenedIds(scope: $scope),
+				termGroups: $run->termGroups
+			),
 			_rbac: $scope['rbac'],
 			_multitenancy: $scope['multitenancy']
 		);
 		$searchResult['results']   = $augmented['results'];
 		$searchResult['total']     = $augmented['total'];
+		$run->chunkArmGroups       = ($augmented['chunkOnlyGroups'] ?? []);
 		$run->metrics['content_search'] = round((microtime(true) - $contentSearchStart) * 1000, 2);
 
 		return $searchResult;
@@ -769,6 +786,16 @@ class QueryHandler implements QueryHandlerInterface {
 		$countQuery = array_merge($run->countQuery, ['_rbac' => $run->scope['rbac'], '_multitenancy' => $run->scope['multitenancy']]);
 		if (empty($query['_facets']) === false) {
 			$response['facets'] = $this->facetResults(countQuery: $countQuery, metrics: $run->metrics);
+			// A `_content_search` hit only in attachment text is not in the
+			// metadata arm the facets above describe; count those owners too.
+			// The two sets are disjoint, so their buckets add up (#4039).
+			$sum = new FacetBucketSum();
+			foreach ($run->chunkArmGroups as $group) {
+				$response['facets'] = $sum->sum(
+					facets: $response['facets'],
+					more: $this->facetResults(countQuery: $this->contentSearchHandler->chunkArmFacetQuery(countQuery: $countQuery, group: $group), metrics: $run->metrics)
+				);
+			}
 		}
 
 		if (($query['_facetable'] ?? false) === true || ($query['_facetable'] ?? false) === 'true') {

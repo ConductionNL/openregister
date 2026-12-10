@@ -54,8 +54,10 @@ class MailThreadEndpointTest extends TestCase {
 	 * @param array<int, string>                $names    The file names in the folder, by file id.
 	 * @param array<int, array<string, mixed>>  $headers  The parsed headers of each file, by file id.
 	 * @param int[]                             $readable The file ids the caller may read.
+	 * @param bool                              $threads  Whether the mail thread service is wired.
+	 * @param LoggerInterface|null              $logger   The logger, or a silent mock.
 	 */
-	private function controller(array $names, array $headers, array $readable): FileSidebarController {
+	private function controller(array $names, array $headers, array $readable, bool $threads = true, ?LoggerInterface $logger = null): FileSidebarController {
 		$nodes = [];
 		$folder = $this->createMock(Folder::class);
 		foreach ($names as $id => $name) {
@@ -79,6 +81,10 @@ class MailThreadEndpointTest extends TestCase {
 		$rows = $this->createMock(MailHeaderMapper::class);
 		$rows->method('findByFileIds')->willReturnCallback(
 			static function (array $fileIds) use ($headers): array {
+				if (isset($headers['fail']) === true) {
+					throw new \RuntimeException('mail_headers table missing');
+				}
+
 				$found = [];
 				foreach ($fileIds as $id) {
 					if (isset($headers[$id]) === true) {
@@ -101,8 +107,8 @@ class MailThreadEndpointTest extends TestCase {
 				fileSidebarService: $this->createMock(FileSidebarService::class),
 				rootFolder: $root,
 				userSession: $session,
-				logger: $this->createMock(LoggerInterface::class),
-				mailThreads: new MailThreadService(headers: $rows, rootFolder: $root, assembler: new MailThreadAssembler())
+				logger: ($logger ?? $this->createMock(LoggerInterface::class)),
+				mailThreads: $threads ? new MailThreadService(headers: $rows, rootFolder: $root, assembler: new MailThreadAssembler()) : null
 			)
 		);
 	}
@@ -159,5 +165,23 @@ class MailThreadEndpointTest extends TestCase {
 		$response = $this->controller(names: [20 => 'losse.eml'], headers: [], readable: [20])->getThread(fileId: 20);
 
 		$this->assertSame(['thread' => [], 'position' => null], $response->getData());
+	}
+
+	public function testWithoutTheThreadServiceTheEndpointIsNotImplemented(): void {
+		$response = $this->controller(names: [11 => 'verzoek.eml'], headers: [], readable: [11], threads: false)->getThread(fileId: 11);
+
+		$this->assertSame(501, $response->getStatus());
+		$this->assertSame(['success' => false, 'error' => 'Mail threads are not available'], $response->getData());
+	}
+
+	public function testAFailingThreadLookupIs500AndLogged(): void {
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('error')
+			->with($this->stringContains('Error assembling the thread of file 11: mail_headers table missing'));
+
+		$response = $this->controller(names: [11 => 'verzoek.eml'], headers: ['fail' => []], readable: [11], logger: $logger)->getThread(fileId: 11);
+
+		$this->assertSame(500, $response->getStatus());
+		$this->assertSame(['success' => false, 'error' => 'Failed to assemble the mail thread.'], $response->getData());
 	}
 }

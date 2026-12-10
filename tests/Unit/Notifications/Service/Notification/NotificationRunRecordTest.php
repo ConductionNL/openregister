@@ -91,6 +91,8 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Notifications\Service\Notification\TalkSender
  * @uses   \OCA\OpenRegister\Notifications\Service\Notification\TaskActionLinks
  * @uses \OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRun
+ * @uses \OCA\OpenRegister\Notifications\Service\Notification\FilterValueComparison
+ * @uses \OCA\OpenRegister\Service\AutomationRecordDraft
  */
 final class NotificationRunRecordTest extends TestCase {
 

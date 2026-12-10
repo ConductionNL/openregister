@@ -33,6 +33,18 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Service\Calculation\CalculationRematerialiser
  * @uses   \OCA\OpenRegister\Service\Calculation\RecomputeSelection
  * @uses   \OCA\OpenRegister\Service\Calculation\RecomputeResult
+ * @uses \OCA\OpenRegister\Command\RematerialiseRun
+ * @uses \OCA\OpenRegister\Command\Support\RematerialiseEvaluation
+ * @uses \OCA\OpenRegister\Command\Support\RematerialiseStorage
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Db\Register
+ * @uses \OCA\OpenRegister\Db\RegisterSchema
+ * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Db\SchemaCatalog
+ * @uses \OCA\OpenRegister\Service\Calculation\CalculationPayload
+ * @uses \OCA\OpenRegister\Service\Object\SchemaTypeConverter
+ * @uses \OCA\OpenRegister\Service\Schemas\SchemaRefInRegister
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
 final class CalculationRematerialiserRecomputeQueuedDirectTest extends TestCase {
 

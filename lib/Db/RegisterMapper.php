@@ -67,11 +67,7 @@ use RuntimeException;
  *
  * @link https://OpenRegister.app
  *
- * @method Register insert(Entity $entity)
- * @method Register update(Entity $entity)
  * @method Register insertOrUpdate(Entity $entity)
- * @method Register delete(Entity $entity)
- * @method Register find(int|string $id, bool $_rbac=true, bool $_multitenancy=true)
  * @method Register findEntity(IQueryBuilder $query)
  * @method list<Register> findEntities(IQueryBuilder $query)
  *
@@ -854,7 +850,7 @@ class RegisterMapper extends QBMapper implements RegisterMapperInterface {
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-with-a-restricted-step-is-saved-only-by-someone-who-holds-its-right
 	 */
 	private function assertActionStepAuthors(Register $register, ?Register $stored): void {
-		$configuration = ($register->getConfiguration() ?? []);
+		$configuration = $register->getConfiguration();
 		$before        = ($stored?->getConfiguration() ?? []);
 		try {
 			$rights = $this->container->get(NodeRightsMapInterface::class);
@@ -970,11 +966,7 @@ class RegisterMapper extends QBMapper implements RegisterMapperInterface {
 	 */
 	private function roleDefinitionsOf(Register $register): mixed {
 		$configuration = $register->getConfiguration();
-		if (is_array($configuration) === true) {
-			return ($configuration['roles'] ?? null);
-		}
-
-		return null;
+		return ($configuration['roles'] ?? null);
 	}//end roleDefinitionsOf()
 
 	/**

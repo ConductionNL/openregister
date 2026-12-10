@@ -273,8 +273,11 @@ class RetentionRowScanner {
 	 * @return array<int, array<string, mixed>> Source descriptors, possibly empty.
 	 */
 	private function magicTableSources(): array {
-		$sources = [];
-		foreach ($this->registers() as $register) {
+		$sources   = [];
+		$registers = $this->registers();
+		// One read for every schema magicTableSource() finds below.
+		$this->schemaMapper->preloadFiltered(ids: self::schemaIdsOf(registers: $registers));
+		foreach ($registers as $register) {
 			if (($register instanceof Register) === false) {
 				continue;
 			}
@@ -287,6 +290,39 @@ class RetentionRowScanner {
 
 		return array_values($sources);
 	}//end magicTableSources()
+
+	/**
+	 * The schema ids the registers name, each once.
+	 *
+	 * @param array<int, mixed> $registers The registers.
+	 *
+	 * @return array<int, int> The ids.
+	 *
+	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-reading-many-schemas-by-id-loads-them-in-one-query
+	 */
+	private static function schemaIdsOf(array $registers): array {
+		$ids = [];
+		foreach ($registers as $register) {
+			if (($register instanceof Register) === false) {
+				continue;
+			}
+
+			try {
+				$schemaIds = $register->getSchemas();
+			} catch (\Throwable) {
+				// The walk below meets this register and handles it as before; the preload only skips it.
+				continue;
+			}
+
+			foreach ($schemaIds as $schemaId) {
+				if (is_numeric($schemaId) === true) {
+					$ids[(int)$schemaId] = (int)$schemaId;
+				}
+			}
+		}
+
+		return array_values($ids);
+	}//end schemaIdsOf()
 
 	/**
 	 * Every register, unscoped; none when they cannot be enumerated.
@@ -314,7 +350,7 @@ class RetentionRowScanner {
 	 */
 	private function sourcesOfRegister(Register $register): array {
 		$sources = [];
-		foreach (($register->getSchemas() ?? []) as $schemaId) {
+		foreach ($register->getSchemas() as $schemaId) {
 			$source = $this->magicTableSource(register: $register, schemaId: $schemaId);
 			if ($source !== null) {
 				$sources[] = $source;

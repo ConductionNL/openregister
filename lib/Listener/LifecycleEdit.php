@@ -77,7 +77,7 @@ final class LifecycleEdit {
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function getOldData(): array {
-		return ($this->stored->getObject() ?? []);
+		return ($this->stored->getObject());
 	}//end getOldData()
 
 	/**
@@ -88,7 +88,7 @@ final class LifecycleEdit {
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function getNewData(): array {
-		return ($this->object()->getObject() ?? []);
+		return ($this->object()->getObject());
 	}//end getNewData()
 
 	/**

@@ -41,6 +41,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Translation\LanguagePair
  * @uses \OCA\OpenRegister\Service\Translation\TranslationOutcome
  * @uses \OCA\OpenRegister\Service\Translation\GlossaryService
+ * @uses \OCA\OpenRegister\Service\Translation\GlossaryMatch
  */
 class TaskProcessingTranslationProviderTest extends TestCase {
 

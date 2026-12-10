@@ -116,6 +116,20 @@ final class SharerAccessSweepJobTest extends TestCase {
 		self::assertSame(0, $this->job()->sweep());
 	}
 
+	/**
+	 * Golden: the sweep's UID is the owner of the resolved home folder, never the account alone. When the folder
+	 * cannot be resolved, no view is read, although the account exists; the account's getUser() alone would sweep.
+	 *
+	 * @return void
+	 */
+	public function testAFolderThatCannotBeResolvedReadsNoViews(): void {
+		$this->folders->method('getOpenRegisterUserFolder')->willThrowException(new RuntimeException('Cannot access OpenRegister user folder'));
+		$this->sharerAccess->expects(self::never())->method('allViews');
+
+		$this->expectException(RuntimeException::class);
+		$this->job()->sweep();
+	}
+
 	public function testARunLogsHowManyViewsItEnded(): void {
 		$this->ownedBy('openregister');
 		$this->sharerAccess->method('allViews')->willReturn([$this->view('object-1')]);

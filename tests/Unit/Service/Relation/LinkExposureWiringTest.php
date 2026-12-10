@@ -74,6 +74,8 @@ use ReflectionMethod;
  * @uses \OCA\OpenRegister\Service\Schemas\SchemaDeclarationValidators
  * @uses \OCA\OpenRegister\Service\Relation\DeclaredProperty
  * @uses \OCA\OpenRegister\Service\Relation\RelationDeclarationException
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation
+ * @uses \OCA\OpenRegister\Service\Relation\RelationPropertyShape
  */
 final class LinkExposureWiringTest extends TestCase {
 

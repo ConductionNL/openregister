@@ -103,6 +103,7 @@ use ReflectionNamedType;
  * @uses   \OCA\OpenRegister\Service\Flow\Nodes\UserTaskServices
  *
  * @spec openspec/specs/flow-engine/spec.md#requirement-a-node-type-declares-its-own-form-and-its-own-run-log-actions
+ * @uses \OCA\OpenRegister\Service\Flow\Nodes\McpClientNode
  */
 class FlowNodeConfigFormKeysTest extends TestCase {
 
@@ -182,8 +183,9 @@ class FlowNodeConfigFormKeysTest extends TestCase {
 				'runAs' => ['text', true, null],
 				'timezone' => ['text', false, null],
 			]],
-			'manual trigger only says where to go next' => [$nodes . 'TriggerManualNode', [
+			'manual trigger says where to go next and who a case run acts as' => [$nodes . 'TriggerManualNode', [
 				'next' => ['text', false, null],
+				'runAs' => ['text', false, null],
 			]],
 			'end' => [$nodes . 'EndNode', [
 				'error' => ['boolean', false, null],

@@ -152,6 +152,13 @@ class ImportHandler {
 	private array $discardedAnnotations = [];
 
 	/**
+	 * Per schema slug, the warning for an `x-property-rbac` declaration nothing enforces (#4064).
+	 *
+	 * @var array<string, array{family: string, schema: string, messages: list<string>}>
+	 */
+	private array $unenforcedRbac = [];
+
+	/**
 	 * Per schema id, the uuid of every seed object this seed pass stored or found, by its slug.
 	 *
 	 * Keys are int when the id or slug is numeric: PHP turns a numeric-string key into an int.
@@ -1142,7 +1149,7 @@ class ImportHandler {
 	private function withUnionedSchemaIds(Register $register, array $data): array {
 		if (isset($data['schemas']) === true && is_array($data['schemas']) === true) {
 			$existingSchemaIds = $register->getSchemas();
-			if (is_array($existingSchemaIds) === true && $existingSchemaIds !== []) {
+			if ($existingSchemaIds !== []) {
 				$data['schemas'] = $this->unionSchemaIds(
 					currentIds: $existingSchemaIds,
 					incomingIds: $data['schemas']
@@ -1252,9 +1259,6 @@ class ImportHandler {
 		}
 
 		$currentIds = $register->getSchemas();
-		if (is_array($currentIds) === false) {
-			$currentIds = [];
-		}
 
 		$merged = $this->unionSchemaIds(currentIds: $currentIds, incomingIds: $importedSchemaIds);
 
@@ -1680,6 +1684,7 @@ class ImportHandler {
 		$options = $definition->options;
 		$this->schemaShape->assertShape(data: $data);
 		$this->schemaShape->assertSlug(data: $data);
+		$this->noteUnenforcedRbac(data: $data);
 
 		try {
 			unset($data['id'], $data['uuid'], $data['organisation']);
@@ -2097,8 +2102,9 @@ class ImportHandler {
 		$id = $update->existing->getId();
 		$eventsBefore = $this->schemaMapper->updateEventCount(schemaId: (int)$id);
 		$schema = $this->schemaMapper->updateFromArray(id: $id, object: $update->data);
+		$fromData = $this->schemaMapper->discardedAnnotations();
 		$schema = $this->schemaMapper->update($this->withImportOwnership(schema: $schema, options: $options));
-		$this->noteDiscardedAnnotations(schema: $schema);
+		$this->noteDiscardedAnnotations(schema: $schema, fromData: $fromData);
 		$this->installWhenNoEventFired(schema: $schema, eventsBefore: $eventsBefore);
 
 		return $schema;
@@ -2181,27 +2187,68 @@ class ImportHandler {
 	 */
 	private function createImportedSchema(array $data, SchemaImportOptions $options): Schema {
 		$schema = $this->schemaMapper->createFromArray($data);
+		$fromData = $this->schemaMapper->discardedAnnotations();
 		$this->shippedBaseline->recordCreated(data: $data, options: $options);
 
 		$schema = $this->schemaMapper->update($this->withImportOwnership(schema: $schema, options: $options));
-		$this->noteDiscardedAnnotations(schema: $schema);
+		$this->noteDiscardedAnnotations(schema: $schema, fromData: $fromData);
 		$this->firstPass->remember(schemaId: $schema->getId(), definition: $data);
 
 		return $schema;
 	}//end createImportedSchema()
 
 	/**
-	 * Keep what the schema's last save ignored; a later save of the same schema replaces it.
+	 * Keep what the schema's saves ignored; a later import of the same schema replaces it.
 	 *
-	 * @param Schema $schema The schema just saved.
+	 * The import saves a schema twice: from its data, then with its ownership. A key
+	 * the first save dropped is gone before the second, so only the first names it
+	 * (openregister#3985); both lists are kept, each entry once.
+	 *
+	 * @param Schema $schema   The schema just saved.
+	 * @param array  $fromData What the save from the imported data ignored.
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/annotation-validation-surfacing/spec.md
+	 * @spec openspec/specs/annotation-validation-surfacing/spec.md#requirement-a-dropped-configuration-key-is-named-in-the-warnings-of-a-save-and-an-import
 	 */
-	private function noteDiscardedAnnotations(Schema $schema): void {
-		$this->discardedAnnotations[(string)$schema->getSlug()] = $this->schemaMapper->discardedAnnotations();
+	private function noteDiscardedAnnotations(Schema $schema, array $fromData=[]): void {
+		$slug    = (string)$schema->getSlug();
+		$entries = [];
+		foreach ($this->schemaMapper->discardedAnnotations() as $entry) {
+			$entries[json_encode($entry)] = $entry;
+		}
+
+		// Only what the first save said about this schema: never another schema's list.
+		foreach ($fromData as $entry) {
+			if (($entry['schema'] ?? null) === $slug) {
+				$entries[json_encode($entry)] ??= $entry;
+			}
+		}
+
+		$this->discardedAnnotations[$slug] = array_values($entries);
 	}//end noteDiscardedAnnotations()
+
+	/**
+	 * Warn about an `x-property-rbac` declaration, which OpenRegister does not enforce.
+	 *
+	 * @param array<string, mixed> $data The schema definition as imported.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-an-import-warns-about-x-property-rbac-which-is-not-enforced
+	 */
+	private function noteUnenforcedRbac(array $data): void {
+		$warning = (new UnenforcedRbacDeclarations())->warning(data: $data);
+		if ($warning === null) {
+			return;
+		}
+
+		$this->unenforcedRbac[$warning['schema']] = $warning;
+		$this->logger->warning(
+			message: '[ImportHandler] ' . implode(' ', $warning['messages']),
+			context: ['file' => __FILE__, 'line' => __LINE__, 'schema' => $warning['schema']]
+		);
+	}//end noteUnenforcedRbac()
 
 	/**
 	 * Set the import's owner and application on a schema, where given.
@@ -2565,7 +2612,7 @@ class ImportHandler {
 		$this->importComponents(run: $run);
 		$this->finishImport(run: $run);
 		$this->reconcileGroups();
-		$run->result['warnings'] = array_merge([], ...array_values($this->discardedAnnotations));
+		$run->result['warnings'] = array_merge(array_merge([], ...array_values($this->discardedAnnotations)), array_values($this->unenforcedRbac));
 
 		return $run->result;
 	}//end runImport()
@@ -2662,6 +2709,7 @@ class ImportHandler {
 		$this->schemasMap = [];
 		$run->result = self::EMPTY_IMPORT_RESULT;
 		$this->discardedAnnotations = [];
+		$this->unenforcedRbac = [];
 
 		// PER-REGISTER SLUG-UNIQUENESS (openspec/changes/per-register-schema-slug-uniqueness):
 		// computed ONCE, from the RAW (pre-mutation) `components.registers.*.schemas` slug
@@ -5278,7 +5326,7 @@ class ImportHandler {
 		$newSlugToId = $this->importedSchemaIdsBySlug(schemas: $details['schemas']);
 
 		$kept = [];
-		foreach ($register->getSchemas() ?? [] as $currentId) {
+		foreach ($register->getSchemas() as $currentId) {
 			$currentId = (int)$currentId;
 			$shadowed = $this->shadowedListing(schemaId: $currentId, newSlugToId: $newSlugToId);
 			if ($shadowed === null) {
@@ -5719,9 +5767,6 @@ class ImportHandler {
 	 */
 	private function withoutSeedMetadataKeys(array $objectData, Schema $schema): array {
 		$declared = $schema->getProperties();
-		if (is_array($declared) === false) {
-			$declared = [];
-		}
 
 		foreach (['uuid', 'slug'] as $metaKey) {
 			if (array_key_exists($metaKey, $declared) === false) {

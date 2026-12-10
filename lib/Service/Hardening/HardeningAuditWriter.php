@@ -34,7 +34,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Hardening;
 
 use OCA\OpenRegister\Db\AuditTrail\HardeningChange as HardeningAuditChange;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditRecorderInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -49,13 +49,13 @@ class HardeningAuditWriter {
 	/**
 	 * Constructor.
 	 *
-	 * @param AuditTrailMapperInterface $auditTrailMapper The hash-chained trail.
-	 * @param LoggerInterface  $logger           Records a row that could not be written.
+	 * @param AuditRecorderInterface $auditRecorder The hash-chained trail.
+	 * @param LoggerInterface        $logger        Records a row that could not be written.
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		private readonly AuditTrailMapperInterface $auditTrailMapper,
+		private readonly AuditRecorderInterface $auditRecorder,
 		private readonly LoggerInterface $logger,
 	) {
 
@@ -98,7 +98,7 @@ class HardeningAuditWriter {
 	 */
 	private function write(HardeningFact $change, ?string $refusal): void {
 		try {
-			$this->auditTrailMapper->recordHardeningChange(
+			$this->auditRecorder->recordHardeningChange(
 				change: new HardeningAuditChange(control: $change->fact, before: $change->before, after: $change->after, refusal: ($refusal ?? '')),
 				accepted: $refusal === null
 			);

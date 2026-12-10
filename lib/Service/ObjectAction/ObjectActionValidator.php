@@ -165,7 +165,7 @@ class ObjectActionValidator implements ObjectActionValidatorInterface {
 	 * @spec openspec/specs/declared-actions/spec.md
 	 */
 	private function selfAssignFieldRefusals(Schema $schema): array {
-		$properties = ($schema->getProperties() ?? []);
+		$properties = $schema->getProperties();
 		$refusals = [];
 		foreach (ObjectActionDefinition::parse(configuration: ($schema->getConfiguration() ?? [])) as $key => $definition) {
 			$field = $definition->selfAssignField();

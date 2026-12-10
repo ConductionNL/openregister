@@ -35,6 +35,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Notifications\Service\EmailLinkMessageIdBackfill
  * @uses   \OCA\OpenRegister\Db\EmailLink
  * @uses   \OCA\OpenRegister\Service\MailTableQueries
+ * @uses \OCA\OpenRegister\Db\RfcMessageIdColumn
  */
 class EmailLinkMessageIdBackfillTest extends TestCase {
 

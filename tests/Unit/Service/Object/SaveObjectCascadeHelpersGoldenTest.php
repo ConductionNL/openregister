@@ -84,6 +84,8 @@ use OCA\OpenRegister\Tests\Unit\Service\Object\Support\SaveObjectArgs;
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\InverseWriteBack
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\NestedObjectTarget
  * @uses \OCA\OpenRegister\Service\Schemas\SchemaRefInRegister
+ * @uses \OCA\OpenRegister\Db\Schema\InlineComposition
+ * @uses \OCA\OpenRegister\Db\Schema\PropertySourceConfigShape
  */
 class SaveObjectCascadeHelpersGoldenTest extends TestCase {
 

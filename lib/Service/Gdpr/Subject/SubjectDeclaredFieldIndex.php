@@ -50,6 +50,18 @@ class SubjectDeclaredFieldIndex {
 	private const SEARCH_LIMIT = 1000;
 
 	/**
+	 * The draft lens every search asks for: drafts too (`DraftListLens::ANY`).
+	 *
+	 * A draft holds half-filled form input and its creation listeners are held
+	 * until it leaves draft, so the entity index never sees it; a list leaves
+	 * other people's drafts out by default. A data-subject request must still
+	 * find it (openregister#4708). RBAC and tenant scoping apply unchanged.
+	 *
+	 * @var string
+	 */
+	private const DRAFTS_TOO = 'any';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param SchemaMapperInterface      $schemas   The schemas, read for their declared subject id fields.
@@ -67,6 +79,26 @@ class SubjectDeclaredFieldIndex {
 	) {
 
 	}//end __construct()
+
+	/**
+	 * Run one object search, RBAC and tenant scoped as asked.
+	 *
+	 * The other subject passes search through here, so the object search stays
+	 * one reference from this area (ADR-013 Rule 1).
+	 *
+	 * @param array<string, mixed> $query        The search query.
+	 * @param bool                 $rbac         Apply RBAC.
+	 * @param bool                 $multitenancy Apply tenant scoping.
+	 *
+	 * @return mixed What the object search answers.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag)
+	 *
+	 * @spec openspec/specs/gdpr-data-subject-rights/spec.md
+	 */
+	public function searchObjects(array $query, bool $rbac, bool $multitenancy): mixed {
+		return $this->objects->searchObjects(query: $query, _rbac: $rbac, _multitenancy: $multitenancy);
+	}//end searchObjects()
 
 	/**
 	 * The objects whose declared subject id field holds the subject, grouped by object.
@@ -187,7 +219,7 @@ class SubjectDeclaredFieldIndex {
 	private function search(array $table, string $field, string $subjectId, array $scope): array {
 		try {
 			$found = $this->objects->searchObjects(
-				query: ['@self' => $table, $field => $subjectId, '_limit' => self::SEARCH_LIMIT],
+				query: ['@self' => $table, $field => $subjectId, '_limit' => self::SEARCH_LIMIT, '_drafts' => self::DRAFTS_TOO],
 				_rbac: $scope[0],
 				_multitenancy: $scope[1]
 			);
@@ -208,7 +240,7 @@ class SubjectDeclaredFieldIndex {
 			array_filter(
 				$found,
 				static fn (mixed $object): bool => $object instanceof ObjectEntity
-					&& self::holds(value: (($object->getObject() ?? [])[$field] ?? null), subjectId: $subjectId)
+					&& self::holds(value: ($object->getObject()[$field] ?? null), subjectId: $subjectId)
 			)
 		);
 
