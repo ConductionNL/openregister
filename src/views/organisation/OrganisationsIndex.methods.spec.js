@@ -95,8 +95,8 @@ describe('OrganisationsIndex paging', () => {
 		expect(page().emptyContentName).toBe('t:Loading organisations...')
 	})
 
-	it('starts its columns with name, members, owner and status', () => {
-		expect(page().tableColumns.slice(0, 4).map((column) => column.key)).toEqual(['name', 'users', 'owner', 'status'])
+	it('shows the board columns: name (members below it), status and quota', () => {
+		expect(page().tableColumns.map((column) => column.key)).toEqual(['name', 'status', 'quota'])
 		expect(page().tableColumns[0].sortable).toBe(true)
 	})
 

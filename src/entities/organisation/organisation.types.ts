@@ -16,6 +16,9 @@ export type TOrganisation = {
 	quota?: TQuota
 	usage?: TUsage
 	status?: string
+	suspendedAt?: string | null
+	deprovisionedAt?: string | null
+	retainedAt?: string | null
 	authorization?: {
 		register?: {
 			create?: string[]
