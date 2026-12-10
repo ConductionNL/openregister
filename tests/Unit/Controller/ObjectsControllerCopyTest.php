@@ -268,6 +268,34 @@ class ObjectsControllerCopyTest extends TestCase {
 	}//end testAnAnonymousCallerIsRefused()
 
 	/**
+	 * Overrides that are not a map are ignored: the copy is the source as it stands.
+	 *
+	 * @return void
+	 */
+	public function testNonMapOverridesAreIgnored(): void {
+		$response = $this->controller(params: ['overrides' => 'naam=B'], rights: ['create'])->copy('1', '10', 'u-1', $this->objectService);
+
+		$this->assertSame(201, $response->getStatus());
+		$this->assertSame([['naam' => 'Zaaksysteem A', 'leverancier' => 'Conduction']], $this->saved);
+	}//end testNonMapOverridesAreIgnored()
+
+	/**
+	 * A copy with links that cannot be read back after the create rolls back and links nothing.
+	 *
+	 * @return void
+	 */
+	public function testACopyThatCannotBeReadBackRollsBack(): void {
+		$controller = $this->controller(params: ['include' => ['relationRows']], rights: ['create'], readBack: false);
+		$this->copyObject->expects($this->never())->method('links');
+
+		$response = $controller->copy('1', '10', 'u-1', $this->objectService);
+
+		$this->assertSame(500, $response->getStatus());
+		$this->assertSame(['error' => 'The copy could not be made; nothing was written.'], $response->getData());
+		$this->assertSame(['begin', 'rollBack'], $this->transaction);
+	}//end testACopyThatCannotBeReadBackRollsBack()
+
+	/**
 	 * The object service of the controller under test.
 	 *
 	 * @var ObjectService&MockObject
@@ -302,7 +330,7 @@ class ObjectsControllerCopyTest extends TestCase {
 	 *
 	 * @return ObjectsController
 	 */
-	private function controller(array $params, array $rights, bool $readable = true, bool $saveFails = false, bool $signedIn = true, array $links = ['relationRows' => [], 'incoming' => []]): ObjectsController {
+	private function controller(array $params, array $rights, bool $readable = true, bool $saveFails = false, bool $signedIn = true, array $links = ['relationRows' => [], 'incoming' => []], bool $readBack = true): ObjectsController {
 		$source = new ObjectEntity();
 		$source->setUuid('u-1');
 		$source->setOwner('anna');
@@ -317,9 +345,13 @@ class ObjectsControllerCopyTest extends TestCase {
 		$this->objectService = $this->createMock(ObjectService::class);
 		if ($readable === true) {
 			$this->objectService->method('find')->willReturnCallback(
-				function (int|string $id) use ($source): ?ObjectEntity {
+				function (int|string $id) use ($source, $readBack): ?ObjectEntity {
 					if ($id !== 'u-2') {
 						return $source;
+					}
+
+					if ($readBack === false) {
+						return null;
 					}
 
 					$copy = new ObjectEntity();
