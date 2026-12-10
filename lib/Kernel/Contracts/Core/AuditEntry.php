@@ -31,14 +31,17 @@ final class AuditEntry {
 	/**
 	 * Constructor.
 	 *
-	 * @param string               $uuid       The entry's own uuid.
-	 * @param string               $action     What happened, for example 'organisation.status'.
-	 * @param string               $user       The acting user's uid, or 'system'.
-	 * @param string               $userName   The acting user's display name.
-	 * @param array<string, mixed> $changed    What changed.
-	 * @param DateTimeImmutable    $created    When it happened.
+	 * @param string               $uuid           The entry's own uuid.
+	 * @param string               $action         What happened, for example 'organisation.status'.
+	 * @param string               $user           The acting user's uid, or 'system'.
+	 * @param string               $userName       The acting user's display name.
+	 * @param array<string, mixed> $changed        What changed.
+	 * @param DateTimeImmutable    $created        When it happened.
 	 * @param string|null          $objectUuid     The uuid of what it happened to, when there is one.
 	 * @param string|null          $organisationId The active organisation it happened in, when one is recorded.
+	 * @param string|null          $flowRun        The flow run it happened in, when a flow did it.
+	 * @param string|null          $flowNode       The node of that run, when a flow did it.
+	 * @param int|null             $flowStep       The step of that run, when a flow did it.
 	 */
 	public function __construct(
 		public readonly string $uuid,
@@ -49,6 +52,9 @@ final class AuditEntry {
 		public readonly DateTimeImmutable $created,
 		public readonly ?string $objectUuid = null,
 		public readonly ?string $organisationId = null,
+		public readonly ?string $flowRun = null,
+		public readonly ?string $flowNode = null,
+		public readonly ?int $flowStep = null,
 	) {
 	}//end __construct()
 }//end class
