@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Notifications;
 
+use OCA\OpenRegister\Notification\NotifierRegistrar;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 
 /**
@@ -51,5 +52,8 @@ final class NotificationsRegistrar {
 	 */
 	public static function register(IRegistrationContext $context): void {
 		NotificationsWiring::register(context: $context);
+
+		// The notifiers that render this component's notifications, in their own order.
+		NotifierRegistrar::register(context: $context);
 	}//end register()
 }//end class
