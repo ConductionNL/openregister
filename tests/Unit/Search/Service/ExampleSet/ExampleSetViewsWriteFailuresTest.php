@@ -34,6 +34,12 @@ use Psr\Container\ContainerInterface;
  * @spec openspec/specs/example-sets/spec.md#requirement-a-seeded-view-keeps-its-uuid
  */
 #[CoversClass(ExampleSetViews::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Db\View::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\ExampleSet\ExampleSetViewIds::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\ExampleSet\ExampleSetViewOwner::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\ViewAudience::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\ViewDefinition::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\ViewEdit::class)]
 final class ExampleSetViewsWriteFailuresTest extends TestCase {
 
 	private ViewService&MockObject $service;

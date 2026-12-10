@@ -60,6 +60,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Files\Controller\Support\FileTextMappers
  * @uses   \OCA\OpenRegister\Files\Controller\Support\FileTextDomain
  * @uses   \OCA\OpenRegister\Files\Controller\Support\FileTextPlatform
+ * @uses \OCA\OpenRegister\Files\Service\FileExtractionOptions
  */
 class RedactionGuaranteeContractTest extends TestCase {
 

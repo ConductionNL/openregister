@@ -28,6 +28,9 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Notifications\Service\Notification\DeliveryHold
+ * @uses \OCA\OpenRegister\Notifications\Db\QueuedNotification
+ * @uses \OCA\OpenRegister\Notifications\Service\Notification\RuleFiring
+ * @uses \OCA\OpenRegister\Notifications\Service\Notification\HoldDecision
  */
 final class DeliveryHoldEdgesTest extends TestCase {
 

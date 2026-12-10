@@ -34,6 +34,7 @@ use RuntimeException;
 /**
  * @covers \OCA\OpenRegister\Mcp\Tool\McpProviderBridge
  * @uses \OCA\OpenRegister\Mcp\Tool\ToolCall
+ * @uses \OCA\OpenRegister\Mcp\Tool\McpToolErrorEnvelope
  */
 class McpProviderBridgeBehaviourTest extends TestCase {
 
