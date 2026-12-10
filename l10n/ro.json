@@ -1,5 +1,12 @@
 {
     "translations": {
+        "No transition allows moving \"%s\" from \"%s\" to \"%s\".": "Nicio tranziție nu permite mutarea „%s” din „%s” în „%s”.",
+        "You are not authorized to perform transition \"%s\" on \"%s\".": "Nu aveți autorizarea de a efectua tranziția „%s” pe „%s”.",
+        "Lifecycle field \"%s\" must be a non-empty string.": "Câmpul de ciclu de viață „%s” trebuie să fie un șir nevid.",
+        "A new object starts in \"%s\"; \"%s\" cannot be set when it is created.": "Un obiect nou începe în „%s”; „%s” nu poate fi setat la creare.",
+        "\"%s\" is a generated identifier and cannot be changed. It was issued as \"%s\".": "„%s” este un identificator generat și nu poate fi modificat. A fost emis ca „%s”.",
+        "A change to this record is already waiting for approval (%s).": "O modificare a acestei înregistrări așteaptă deja aprobarea (%s).",
+        "Approval chain \"%s\" declares a change gate that is not usable.": "Lanțul de aprobare „%s” declară o poartă de modificări care nu poate fi folosită.",
         "API version %s has been withdrawn. Use version %s.": "Versiunea de API %s a fost retrasă. Folosiți versiunea %s.",
         "Preview year must be between %s and %s.": "Anul de previzualizare trebuie să fie între %s și %s.",
         "You may not perform \"%s\" on this object.": "Nu puteți efectua „%s” asupra acestui obiect.",

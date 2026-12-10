@@ -1,5 +1,12 @@
 {
     "translations": {
+        "No transition allows moving \"%s\" from \"%s\" to \"%s\".": "Nagina transiziun na permetta da spustar «%s» da «%s» a «%s».",
+        "You are not authorized to perform transition \"%s\" on \"%s\".": "Vus n’essas betg autorisà dad exequir la transiziun «%s» sin «%s».",
+        "Lifecycle field \"%s\" must be a non-empty string.": "Il champ dal ciclus da vita «%s» sto esser ina cadena betg vida.",
+        "A new object starts in \"%s\"; \"%s\" cannot be set when it is created.": "In object nov cumenza en «%s»; «%s» na po betg vegnir fixà cur ch’el vegn creà.",
+        "\"%s\" is a generated identifier and cannot be changed. It was issued as \"%s\".": "«%s» è in identificatur generà e na po betg vegnir midà. El è vegnì emess sco «%s».",
+        "A change to this record is already waiting for approval (%s).": "Ina midada da quest register spetga gia ina approvaziun (%s).",
+        "Approval chain \"%s\" declares a change gate that is not usable.": "La chadaina d’approvaziun «%s» declera ina porta da midadas che na po betg vegnir duvrada.",
         "API version %s has been withdrawn. Use version %s.": "La versiun d’API %s è vegnida retratga. Utilisai la versiun %s.",
         "Preview year must be between %s and %s.": "L’onn da prevista sto esser tranter %s e %s.",
         "You may not perform \"%s\" on this object.": "Vus na dastgais betg exequir «%s» sin quest object.",

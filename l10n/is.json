@@ -1,5 +1,12 @@
 {
     "translations": {
+        "No transition allows moving \"%s\" from \"%s\" to \"%s\".": "Engin umskipti leyfa að færa „%s“ úr „%s“ í „%s“.",
+        "You are not authorized to perform transition \"%s\" on \"%s\".": "Þú hefur ekki heimild til að framkvæma umskiptin „%s“ á „%s“.",
+        "Lifecycle field \"%s\" must be a non-empty string.": "Lífsferilsreiturinn „%s“ verður að vera strengur sem er ekki tómur.",
+        "A new object starts in \"%s\"; \"%s\" cannot be set when it is created.": "Nýr hlutur byrjar í „%s“; ekki er hægt að stilla „%s“ þegar hann er búinn til.",
+        "\"%s\" is a generated identifier and cannot be changed. It was issued as \"%s\".": "„%s“ er myndað auðkenni og því er ekki hægt að breyta. Það var gefið út sem „%s“.",
+        "A change to this record is already waiting for approval (%s).": "Breyting á þessari færslu bíður þegar samþykkis (%s).",
+        "Approval chain \"%s\" declares a change gate that is not usable.": "Samþykktarkeðjan „%s“ skilgreinir breytingahlið sem ekki er nothæft.",
         "API version %s has been withdrawn. Use version %s.": "API-útgáfa %s hefur verið afturkölluð. Notaðu útgáfu %s.",
         "Preview year must be between %s and %s.": "Forskoðunarár verður að vera á milli %s og %s.",
         "You may not perform \"%s\" on this object.": "Þú mátt ekki framkvæma „%s“ á þessum hlut.",

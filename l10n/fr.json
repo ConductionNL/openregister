@@ -1,5 +1,12 @@
 {
     "translations": {
+        "No transition allows moving \"%s\" from \"%s\" to \"%s\".": "Aucune transition ne permet de passer « %s » de « %s » à « %s ».",
+        "You are not authorized to perform transition \"%s\" on \"%s\".": "Vous n'êtes pas autorisé à effectuer la transition « %s » sur « %s ».",
+        "Lifecycle field \"%s\" must be a non-empty string.": "Le champ de cycle de vie « %s » doit être une chaîne non vide.",
+        "A new object starts in \"%s\"; \"%s\" cannot be set when it is created.": "Un nouvel objet commence à « %s » ; « %s » ne peut pas être défini à la création.",
+        "\"%s\" is a generated identifier and cannot be changed. It was issued as \"%s\".": "« %s » est un identifiant généré et ne peut pas être modifié. Il a été attribué comme « %s ».",
+        "A change to this record is already waiting for approval (%s).": "Une modification de cet enregistrement attend déjà une approbation (%s).",
+        "Approval chain \"%s\" declares a change gate that is not usable.": "La chaîne d'approbation « %s » déclare une porte de modification inutilisable.",
         "API version %s has been withdrawn. Use version %s.": "La version d'API %s a été retirée. Utilisez la version %s.",
         "Preview year must be between %s and %s.": "L'année d'aperçu doit être comprise entre %s et %s.",
         "You may not perform \"%s\" on this object.": "Vous ne pouvez pas effectuer « %s » sur cet objet.",

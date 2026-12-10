@@ -1,5 +1,12 @@
 {
     "translations": {
+        "No transition allows moving \"%s\" from \"%s\" to \"%s\".": "Ingen overgang tillater å flytte «%s» fra «%s» til «%s».",
+        "You are not authorized to perform transition \"%s\" on \"%s\".": "Du har ikke tillatelse til å utføre overgangen «%s» på «%s».",
+        "Lifecycle field \"%s\" must be a non-empty string.": "Livssyklusfeltet «%s» må være en ikke-tom streng.",
+        "A new object starts in \"%s\"; \"%s\" cannot be set when it is created.": "Et nytt objekt starter i «%s»; «%s» kan ikke settes når det opprettes.",
+        "\"%s\" is a generated identifier and cannot be changed. It was issued as \"%s\".": "«%s» er en generert identifikator og kan ikke endres. Den ble utstedt som «%s».",
+        "A change to this record is already waiting for approval (%s).": "En endring av denne posten venter allerede på godkjenning (%s).",
+        "Approval chain \"%s\" declares a change gate that is not usable.": "Godkjenningskjeden «%s» deklarerer en endringsport som ikke kan brukes.",
         "API version %s has been withdrawn. Use version %s.": "API-versjon %s er trukket tilbake. Bruk versjon %s.",
         "Preview year must be between %s and %s.": "Forhåndsvisningsåret må være mellom %s og %s.",
         "You may not perform \"%s\" on this object.": "Du kan ikke utføre «%s» på dette objektet.",

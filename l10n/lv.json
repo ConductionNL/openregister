@@ -1,5 +1,12 @@
 {
     "translations": {
+        "No transition allows moving \"%s\" from \"%s\" to \"%s\".": "Neviena pāreja neļauj pārvietot “%s” no “%s” uz “%s”.",
+        "You are not authorized to perform transition \"%s\" on \"%s\".": "Tev nav atļaujas veikt pāreju “%s” laukam “%s”.",
+        "Lifecycle field \"%s\" must be a non-empty string.": "Dzīves cikla laukam “%s” jābūt netukšai virknei.",
+        "A new object starts in \"%s\"; \"%s\" cannot be set when it is created.": "Jauns objekts sākas stāvoklī “%s”; “%s” nevar iestatīt izveides laikā.",
+        "\"%s\" is a generated identifier and cannot be changed. It was issued as \"%s\".": "“%s” ir ģenerēts identifikators, un to nevar mainīt. Tas tika izsniegts kā “%s”.",
+        "A change to this record is already waiting for approval (%s).": "Šī ieraksta izmaiņas jau gaida apstiprinājumu (%s).",
+        "Approval chain \"%s\" declares a change gate that is not usable.": "Apstiprināšanas ķēde “%s” deklarē izmaiņu vārtus, kurus nevar izmantot.",
         "API version %s has been withdrawn. Use version %s.": "API versija %s ir atsaukta. Izmanto versiju %s.",
         "Preview year must be between %s and %s.": "Priekšskatījuma gadam jābūt no %s līdz %s.",
         "You may not perform \"%s\" on this object.": "Tu nedrīksti veikt “%s” šim objektam.",

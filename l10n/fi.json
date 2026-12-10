@@ -1,5 +1,12 @@
 {
     "translations": {
+        "No transition allows moving \"%s\" from \"%s\" to \"%s\".": "Mikään siirtymä ei salli kohteen \"%s\" siirtämistä tilasta \"%s\" tilaan \"%s\".",
+        "You are not authorized to perform transition \"%s\" on \"%s\".": "Sinulla ei ole oikeutta suorittaa siirtymää \"%s\" kohteelle \"%s\".",
+        "Lifecycle field \"%s\" must be a non-empty string.": "Elinkaarikentän \"%s\" on oltava ei-tyhjä merkkijono.",
+        "A new object starts in \"%s\"; \"%s\" cannot be set when it is created.": "Uusi objekti alkaa tilasta \"%s\"; tilaa \"%s\" ei voi asettaa luotaessa.",
+        "\"%s\" is a generated identifier and cannot be changed. It was issued as \"%s\".": "\"%s\" on luotu tunniste, eikä sitä voi muuttaa. Se annettiin muodossa \"%s\".",
+        "A change to this record is already waiting for approval (%s).": "Tämän tietueen muutos odottaa jo hyväksyntää (%s).",
+        "Approval chain \"%s\" declares a change gate that is not usable.": "Hyväksyntäketju \"%s\" määrittelee muutosportin, jota ei voi käyttää.",
         "API version %s has been withdrawn. Use version %s.": "API-versio %s on poistettu käytöstä. Käytä versiota %s.",
         "Preview year must be between %s and %s.": "Esikatseluvuoden on oltava välillä %s–%s.",
         "You may not perform \"%s\" on this object.": "Et voi suorittaa toimintoa \"%s\" tälle objektille.",

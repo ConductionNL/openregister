@@ -1,5 +1,12 @@
 {
     "translations": {
+        "No transition allows moving \"%s\" from \"%s\" to \"%s\".": "Καμία μετάβαση δεν επιτρέπει τη μετακίνηση του «%s» από «%s» σε «%s».",
+        "You are not authorized to perform transition \"%s\" on \"%s\".": "Δεν έχετε εξουσιοδότηση να εκτελέσετε τη μετάβαση «%s» στο «%s».",
+        "Lifecycle field \"%s\" must be a non-empty string.": "Το πεδίο κύκλου ζωής «%s» πρέπει να είναι μη κενή συμβολοσειρά.",
+        "A new object starts in \"%s\"; \"%s\" cannot be set when it is created.": "Ένα νέο αντικείμενο ξεκινά στο «%s»· το «%s» δεν μπορεί να οριστεί κατά τη δημιουργία.",
+        "\"%s\" is a generated identifier and cannot be changed. It was issued as \"%s\".": "Το «%s» είναι παραγόμενο αναγνωριστικό και δεν μπορεί να αλλάξει. Εκδόθηκε ως «%s».",
+        "A change to this record is already waiting for approval (%s).": "Μια αλλαγή σε αυτή την εγγραφή αναμένει ήδη έγκριση (%s).",
+        "Approval chain \"%s\" declares a change gate that is not usable.": "Η αλυσίδα έγκρισης «%s» δηλώνει πύλη αλλαγών που δεν μπορεί να χρησιμοποιηθεί.",
         "API version %s has been withdrawn. Use version %s.": "Η έκδοση API %s έχει αποσυρθεί. Χρησιμοποιήστε την έκδοση %s.",
         "Preview year must be between %s and %s.": "Το έτος προεπισκόπησης πρέπει να είναι μεταξύ %s και %s.",
         "You may not perform \"%s\" on this object.": "Δεν μπορείτε να εκτελέσετε «%s» σε αυτό το αντικείμενο.",

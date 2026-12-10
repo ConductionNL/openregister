@@ -1,5 +1,12 @@
 {
     "translations": {
+        "No transition allows moving \"%s\" from \"%s\" to \"%s\".": "Keen Iwwergang erlaabt et, „%s“ vun „%s“ op „%s“ ze réckelen.",
+        "You are not authorized to perform transition \"%s\" on \"%s\".": "Dir sidd net berechtegt, den Iwwergang „%s“ op „%s“ auszeféieren.",
+        "Lifecycle field \"%s\" must be a non-empty string.": "D’Liewenszyklusfeld „%s“ muss eng net eidel Zeechekette sinn.",
+        "A new object starts in \"%s\"; \"%s\" cannot be set when it is created.": "En neien Objet fänkt an „%s“ un; „%s“ kann beim Uleeën net gesat ginn.",
+        "\"%s\" is a generated identifier and cannot be changed. It was issued as \"%s\".": "„%s“ ass eng generéiert Kennung a kann net geännert ginn. Si gouf als „%s“ vergi.",
+        "A change to this record is already waiting for approval (%s).": "Eng Ännerung un dësem Enregistrement waart schonn op eng Geneemegung (%s).",
+        "Approval chain \"%s\" declares a change gate that is not usable.": "D’Geneemegungskette „%s“ deklaréiert eng Ännerungsdier, déi net benotzbar ass.",
         "API version %s has been withdrawn. Use version %s.": "D’API-Versioun %s gouf zréckgezunn. Benotzt d’Versioun %s.",
         "Preview year must be between %s and %s.": "D’Virschauer Joer muss tëscht %s an %s leien.",
         "You may not perform \"%s\" on this object.": "Dir däerft „%s“ op dësem Objet net ausféieren.",

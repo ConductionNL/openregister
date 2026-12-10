@@ -1,5 +1,12 @@
 {
     "translations": {
+        "No transition allows moving \"%s\" from \"%s\" to \"%s\".": "Joks perėjimas neleidžia perkelti „%s“ iš „%s“ į „%s“.",
+        "You are not authorized to perform transition \"%s\" on \"%s\".": "Neturite teisės atlikti perėjimo „%s“ laukui „%s“.",
+        "Lifecycle field \"%s\" must be a non-empty string.": "Gyvavimo ciklo laukas „%s“ turi būti netuščia eilutė.",
+        "A new object starts in \"%s\"; \"%s\" cannot be set when it is created.": "Naujas objektas pradedamas būsenoje „%s“; „%s“ negalima nustatyti kuriant.",
+        "\"%s\" is a generated identifier and cannot be changed. It was issued as \"%s\".": "„%s“ yra sugeneruotas identifikatorius ir jo keisti negalima. Jis išduotas kaip „%s“.",
+        "A change to this record is already waiting for approval (%s).": "Šio įrašo pakeitimas jau laukia patvirtinimo (%s).",
+        "Approval chain \"%s\" declares a change gate that is not usable.": "Patvirtinimo grandinė „%s“ deklaruoja netinkamus naudoti pakeitimų vartus.",
         "API version %s has been withdrawn. Use version %s.": "API versija %s atšaukta. Naudokite versiją %s.",
         "Preview year must be between %s and %s.": "Peržiūros metai turi būti nuo %s iki %s.",
         "You may not perform \"%s\" on this object.": "Negalite atlikti „%s“ šiam objektui.",

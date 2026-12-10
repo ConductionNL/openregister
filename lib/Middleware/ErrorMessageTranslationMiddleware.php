@@ -103,6 +103,13 @@ class ErrorMessageTranslationMiddleware extends Middleware {
 		'Preview year must be between %s and %s.',
 		'You may not perform "%s" on this object.',
 		"'%s' does not name a schema to read options from.",
+		'No transition allows moving "%s" from "%s" to "%s".',
+		'You are not authorized to perform transition "%s" on "%s".',
+		'Lifecycle field "%s" must be a non-empty string.',
+		'A new object starts in "%s"; "%s" cannot be set when it is created.',
+		'"%s" is a generated identifier and cannot be changed. It was issued as "%s".',
+		'A change to this record is already waiting for approval (%s).',
+		'Approval chain "%s" declares a change gate that is not usable.',
 	];
 
 	/**

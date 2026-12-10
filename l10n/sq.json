@@ -1,5 +1,12 @@
 {
     "translations": {
+        "No transition allows moving \"%s\" from \"%s\" to \"%s\".": "Asnjë kalim nuk lejon zhvendosjen e \"%s\" nga \"%s\" në \"%s\".",
+        "You are not authorized to perform transition \"%s\" on \"%s\".": "Nuk jeni i autorizuar të kryeni kalimin \"%s\" mbi \"%s\".",
+        "Lifecycle field \"%s\" must be a non-empty string.": "Fusha e ciklit jetësor \"%s\" duhet të jetë varg jo bosh.",
+        "A new object starts in \"%s\"; \"%s\" cannot be set when it is created.": "Një objekt i ri fillon në \"%s\"; \"%s\" nuk mund të caktohet kur krijohet.",
+        "\"%s\" is a generated identifier and cannot be changed. It was issued as \"%s\".": "\"%s\" është identifikues i gjeneruar dhe nuk mund të ndryshohet. U lëshua si \"%s\".",
+        "A change to this record is already waiting for approval (%s).": "Një ndryshim në këtë regjistrim tashmë pret miratim (%s).",
+        "Approval chain \"%s\" declares a change gate that is not usable.": "Zinxhiri i miratimit \"%s\" deklaron një portë ndryshimesh që nuk mund të përdoret.",
         "API version %s has been withdrawn. Use version %s.": "Versioni i API-t %s është tërhequr. Përdorni versionin %s.",
         "Preview year must be between %s and %s.": "Viti i parashikimit duhet të jetë ndërmjet %s dhe %s.",
         "You may not perform \"%s\" on this object.": "Nuk mund të kryeni \"%s\" mbi këtë objekt.",

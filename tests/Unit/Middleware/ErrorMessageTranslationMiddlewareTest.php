@@ -53,6 +53,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 					'Object "%s" is not a party' => 'Object "%s" is geen partij',
 					'"%s" follows no bundle' => '"%s" volgt geen bundel',
 					'API version %s has been withdrawn. Use version %s.' => 'API-versie %s is ingetrokken. Gebruik versie %s.',
+					'No transition allows moving "%s" from "%s" to "%s".' => 'Geen overgang staat toe om "%s" van "%s" naar "%s" te zetten.',
 				];
 
 				return vsprintf(($nl[$text] ?? $text), $parameters);
@@ -171,6 +172,18 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => 'API version 1 has been withdrawn. Use version 2.'], 410));
 		$this->assertSame('API-versie 1 is ingetrokken. Gebruik versie 2.', $out->getData()['error']);
 	}//end testATemplateWithTwoValuesCarriesBoth()
+
+	/**
+	 * A lifecycle refusal that a write hook raises (#1904 area 19) carries its three
+	 * values, in order, into the caller's language.
+	 *
+	 * @return void
+	 */
+	public function testALifecycleRefusalCarriesItsThreeValues(): void {
+		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => 'No transition allows moving "status" from "open" to "closed".', 'errors' => ['code' => 'lifecycle-invalid-transition']], 422));
+		$this->assertSame('Geen overgang staat toe om "status" van "open" naar "closed" te zetten.', $out->getData()['error']);
+		$this->assertSame(['code' => 'lifecycle-invalid-transition'], $out->getData()['errors']);
+	}//end testALifecycleRefusalCarriesItsThreeValues()
 
 	/**
 	 * The fixed sentence that shares the start of the 'No schema %s' template is a key in

@@ -1,5 +1,12 @@
 {
     "translations": {
+        "No transition allows moving \"%s\" from \"%s\" to \"%s\".": "Ükski üleminek ei luba „%s“ viia olekust „%s“ olekusse „%s“.",
+        "You are not authorized to perform transition \"%s\" on \"%s\".": "Sul pole õigust teha üleminekut „%s“ väljal „%s“.",
+        "Lifecycle field \"%s\" must be a non-empty string.": "Elutsükli väli „%s“ peab olema mittetühi string.",
+        "A new object starts in \"%s\"; \"%s\" cannot be set when it is created.": "Uus objekt algab olekus „%s“; „%s“ ei saa loomisel määrata.",
+        "\"%s\" is a generated identifier and cannot be changed. It was issued as \"%s\".": "„%s“ on genereeritud identifikaator ja seda ei saa muuta. See väljastati kui „%s“.",
+        "A change to this record is already waiting for approval (%s).": "Selle kirje muudatus ootab juba kinnitamist (%s).",
+        "Approval chain \"%s\" declares a change gate that is not usable.": "Kinnitusahel „%s“ deklareerib muudatusvärava, mida ei saa kasutada.",
         "API version %s has been withdrawn. Use version %s.": "API versioon %s on tagasi võetud. Kasuta versiooni %s.",
         "Preview year must be between %s and %s.": "Eelvaate aasta peab olema vahemikus %s kuni %s.",
         "You may not perform \"%s\" on this object.": "Sa ei tohi selle objektiga toimingut „%s“ teha.",

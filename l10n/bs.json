@@ -1,5 +1,12 @@
 {
     "translations": {
+        "No transition allows moving \"%s\" from \"%s\" to \"%s\".": "Nijedan prelaz ne dozvoljava premještanje \"%s\" iz \"%s\" u \"%s\".",
+        "You are not authorized to perform transition \"%s\" on \"%s\".": "Nemate ovlaštenje za izvršavanje prelaza \"%s\" na \"%s\".",
+        "Lifecycle field \"%s\" must be a non-empty string.": "Polje životnog ciklusa \"%s\" mora biti neprazan niz.",
+        "A new object starts in \"%s\"; \"%s\" cannot be set when it is created.": "Novi objekat počinje u \"%s\"; \"%s\" se ne može postaviti pri kreiranju.",
+        "\"%s\" is a generated identifier and cannot be changed. It was issued as \"%s\".": "\"%s\" je generisani identifikator i ne može se mijenjati. Izdat je kao \"%s\".",
+        "A change to this record is already waiting for approval (%s).": "Izmjena ovog zapisa već čeka odobrenje (%s).",
+        "Approval chain \"%s\" declares a change gate that is not usable.": "Lanac odobravanja \"%s\" deklariše kapiju za izmjene koja nije upotrebljiva.",
         "API version %s has been withdrawn. Use version %s.": "API verzija %s je povučena. Koristite verziju %s.",
         "Preview year must be between %s and %s.": "Godina pregleda mora biti između %s i %s.",
         "You may not perform \"%s\" on this object.": "Ne možete izvršiti \"%s\" nad ovim objektom.",

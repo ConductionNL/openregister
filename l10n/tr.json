@@ -1,5 +1,12 @@
 {
     "translations": {
+        "No transition allows moving \"%s\" from \"%s\" to \"%s\".": "Hiçbir geçiş \"%s\" alanını \"%s\" durumundan \"%s\" durumuna taşımaya izin vermiyor.",
+        "You are not authorized to perform transition \"%s\" on \"%s\".": "\"%s\" geçişini \"%s\" üzerinde yapmaya yetkiniz yok.",
+        "Lifecycle field \"%s\" must be a non-empty string.": "\"%s\" yaşam döngüsü alanı boş olmayan bir metin olmalıdır.",
+        "A new object starts in \"%s\"; \"%s\" cannot be set when it is created.": "Yeni bir nesne \"%s\" durumunda başlar; \"%s\" oluşturma sırasında ayarlanamaz.",
+        "\"%s\" is a generated identifier and cannot be changed. It was issued as \"%s\".": "\"%s\" üretilmiş bir tanımlayıcıdır ve değiştirilemez. \"%s\" olarak verilmiştir.",
+        "A change to this record is already waiting for approval (%s).": "Bu kaydın bir değişikliği zaten onay bekliyor (%s).",
+        "Approval chain \"%s\" declares a change gate that is not usable.": "\"%s\" onay zinciri kullanılamayan bir değişiklik kapısı bildiriyor.",
         "API version %s has been withdrawn. Use version %s.": "%s API sürümü geri çekildi. %s sürümünü kullanın.",
         "Preview year must be between %s and %s.": "Önizleme yılı %s ile %s arasında olmalıdır.",
         "You may not perform \"%s\" on this object.": "Bu nesne üzerinde \"%s\" işlemini yapamazsınız.",

@@ -1,5 +1,12 @@
 {
     "translations": {
+        "No transition allows moving \"%s\" from \"%s\" to \"%s\".": "L-ebda tranżizzjoni ma tippermetti li \"%s\" jiġi mċaqlaq minn \"%s\" għal \"%s\".",
+        "You are not authorized to perform transition \"%s\" on \"%s\".": "M'intix awtorizzat twettaq it-tranżizzjoni \"%s\" fuq \"%s\".",
+        "Lifecycle field \"%s\" must be a non-empty string.": "Il-qasam taċ-ċiklu tal-ħajja \"%s\" għandu jkun string mhux vojt.",
+        "A new object starts in \"%s\"; \"%s\" cannot be set when it is created.": "Oġġett ġdid jibda f'\"%s\"; \"%s\" ma jistax jiġi ssettjat meta jinħoloq.",
+        "\"%s\" is a generated identifier and cannot be changed. It was issued as \"%s\".": "\"%s\" huwa identifikatur iġġenerat u ma jistax jinbidel. Inħareġ bħala \"%s\".",
+        "A change to this record is already waiting for approval (%s).": "Bidla f'dan ir-rekord diġà qed tistenna l-approvazzjoni (%s).",
+        "Approval chain \"%s\" declares a change gate that is not usable.": "Il-katina tal-approvazzjoni \"%s\" tiddikjara bieb tal-bidliet li ma jistax jintuża.",
         "API version %s has been withdrawn. Use version %s.": "Il-verżjoni tal-API %s ġiet irtirata. Uża l-verżjoni %s.",
         "Preview year must be between %s and %s.": "Is-sena tal-previżjoni għandha tkun bejn %s u %s.",
         "You may not perform \"%s\" on this object.": "Ma tistax twettaq \"%s\" fuq dan l-oġġett.",
