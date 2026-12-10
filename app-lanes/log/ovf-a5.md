@@ -14,3 +14,4 @@
 - 2026-12-10T11:51:09Z MERGED openregister#14331 (own merge, 9198e24c): OrganisationsIndex Edit now shows to a Nextcloud admin or the owner, as the server's update allows (was owner or 'system' for everyone); cov-pw-4's pending NOTE (REQ-OSR-005) resolved as it proposed; jest red on main / green after. [skip ci]
 - 2026-12-10T11:51:09Z OVERFLOW run end (run 3). Merged openregister#14328 (EmlFlattener Date header), #14330 (main green: listener goldens after #14322 + DraftTrailRedactionListener test), #14331 (organisation Edit visibility). No leases held. NEXT: remaining open OR NOTEs, else OVERFLOW step 3 (openspec changes, dossiq first). [skip ci]
 - 2026-12-10T12:34:13Z OVERFLOW run start (run 4). [skip ci]
+- 2026-12-10T12:34:30Z START OVERFLOW OPENREGISTER-FIXES cov-unit-5 NOTE 12:10Z (ImportService getSchemaBySlug outside try; GetObject hydrateFiles dead loop) lease ovf-a5-or-import-schema-catch branch app-lane/ovf-a5/or-import-schema-catch [skip ci]
