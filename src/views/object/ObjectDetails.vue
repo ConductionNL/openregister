@@ -1459,11 +1459,7 @@ export default {
 		 */
 		async allLanguagesOf(target) {
 			try {
-				const url = generateUrl('/apps/openregister/api/objects/{register}/{schema}/{id}', {
-					register: target.ctx.register,
-					schema: target.ctx.schema,
-					id: target.uuid,
-				})
+				const url = generateUrl(`/apps/openregister/api/objects/${encodeURIComponent(target.ctx.register)}/${encodeURIComponent(target.ctx.schema)}/${encodeURIComponent(target.uuid)}`)
 				const response = await axios.get(url, { params: { _translations: 'all' } })
 				return response?.data ?? null
 			} catch {
