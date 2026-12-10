@@ -106,10 +106,7 @@ class DestructionCertificateContentTest extends TestCase {
 		);
 
 		$this->retentionService = new RetentionService(
-			new RetentionStores(
-				new \OCA\OpenRegister\Db\SchemaCatalog(registers: $this->createMock(RegisterMapper::class), schemas: $this->createMock(SchemaMapper::class), tables: $objectMapper),
-				$this->createMock(AuditTrailMapper::class)
-			),
+			new RetentionStores(objectMapper: $objectMapper, schemaMapper: $this->createMock(SchemaMapper::class), registerMapper: $this->createMock(RegisterMapper::class), auditMapper: $this->createMock(AuditTrailMapper::class)),
 			new RetentionRules(
 				$this->createMock(ObjectRetentionHandler::class),
 				$this->createMock(RetentionRowScanner::class),
