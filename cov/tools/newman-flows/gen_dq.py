@@ -855,7 +855,8 @@ handover = [
     req('the team refuses the handover', 'POST', HO + '/{{flow_transfer_1}}/refuse',
         transfer('rejected with the reason and settled', "pm.expect(b.status).to.eql('rejected');",
                  "pm.expect(b.rejectionReason).to.eql('No capacity this week');", "pm.expect(b.completedAt).to.be.a('string').and.not.empty;",
-                 "pm.expect(b.custodyAuditTrail.map(e => e.event)).to.eql(['initiated', 'rejected']);"),
+                 "pm.expect(b.custodyAuditTrail.map(e => e.event)).to.eql(['initiated', 'rejected']);",
+                 "pm.expect(b.rejectedBy).to.eql(pm.collectionVariables.get('admin_user'));", "pm.expect(b.acceptedBy || '').to.eql('');"),
         body={'reason': 'No capacity this week'}),
     req('a refused handover cannot be accepted', 'POST', HO + '/{{flow_transfer_1}}/accept', status(409) + code('handover_already_settled'), body={}),
     req('hand the case over again', 'POST', HO,
@@ -2971,7 +2972,8 @@ notices = [
         status(200) + aa_row('it runs from 2021-06-15 up to the Awb ceiling', "pm.expect(b.status).to.eql('lopend');",
                              "pm.expect(b.noticeOfDefault).to.eql(pm.collectionVariables.get('flow_nd_x'));",
                              "pm.expect(b.plafondCalculated).to.eql(144200);", "pm.expect(b.definitiveAmount).to.eql(null);")),
-    req('a made-up accruing amount is refused', 'GET', AA + '/' + MISSING, status(403) + NOT_AUTH_AA),
+    req('a made-up accruing amount is not found', 'GET', AA + '/' + MISSING,
+        status(404) + t('it says so', "pm.expect(pm.response.json().message).to.eql('Not found');")),
     req('a non-admin outsider cannot read the accruing amount', 'GET', AA + '/{{flow_nd_aa_x}}', status(403) + NOT_AUTH_AA, who=USER),
     req('an anonymous caller cannot read the accruing amount', 'GET', AA + '/{{flow_nd_aa_x}}',
         status(401) + t('no amount data', "pm.expect(pm.response.json()).to.not.have.property('plafondCalculated');"), who=None),
@@ -3028,6 +3030,177 @@ notices_cleanup = [
 ] + [req(f'delete notice {w} of part 33', 'DELETE', OR + '/noticeOfDefault/{{flow_nd_%s}}' % w, status(204, 200)) for w in ('x', 'x2', 'y')] \
   + [req(f'delete the term of case {w.upper()} of part 33', 'DELETE', OR + '/deadlineInstance/{{flow_nd_term_%s}}' % w, status(204, 200)) for w in ('x', 'y', 'r')]
 
+# Part 34 (cov-newman-5 run 2): a request for information (Awb 4:5) on a case with a running statutory term: the
+# letter goes out, the term is suspended and the request is recorded in one act; a partial answer keeps it open, the
+# full answer closes it and resumes the term. Read through /terms, /terms/citizen and /aanvullingsverzoeken.
+# The letter needs a channel that can succeed on a clean instance: the requester is a person with a BSN, so it goes as
+# digital post, and the collection switches dossiq's Berichtenbox adapter to its simulating mock for this part
+# (dossiq app config `berichtenbox_adapter`, set through the provisioning API, removed again in cleanup). Without it the
+# send is refused (no adapter, no mail sender address in CI), and the ask answers 503 aanvullingsverzoek-not-sent.
+IRC = DQ + '/{{flow_ir_case}}'
+# The provisioning API asks for a password confirmation, which an app password cannot give: these two calls sign in
+# with the account password.
+ADMIN_PW = ('{{admin_user}}', '{{admin_password}}')
+BBOX = '/ocs/v2.php/apps/provisioning_api/api/v1/config/apps/dossiq/berichtenbox_adapter?format=json'
+def irerr(e):
+    return t('the refusal says ' + e, "pm.expect(pm.response.json().error).to.eql('" + e + "');")
+def ir_term(title, *lines):
+    return t(title, "const b = pm.response.json();", "pm.expect(b.case).to.eql(pm.collectionVariables.get('flow_ir_case'));",
+             "pm.expect(b.terms).to.have.lengthOf(1);", "const s = b.terms[0];",
+             "pm.expect(s.id).to.eql(pm.collectionVariables.get('flow_ir_term'));", "pm.expect(s.kind).to.eql('statutory');", *lines)
+def ir_list(title, *lines):
+    return t(title, "const b = pm.response.json();", "pm.expect(b.caseId).to.eql(pm.collectionVariables.get('flow_ir_case'));", *lines)
+def ir_row(title, *lines):
+    return t(title, "const b = pm.response.json();", "pm.expect(b.case).to.eql(pm.collectionVariables.get('flow_ir_case'));",
+             "pm.expect(b.deadlineInstance).to.eql(pm.collectionVariables.get('flow_ir_term'));", *lines)
+NO_REQUEST = t('no request is made', "pm.expect(pm.response.json()).to.not.have.property('request');")
+ASK = {'items': ['bouwtekening', 'situatieschets'], 'durationDays': 14, 'rationale': 'Tekeningen ontbreken'}
+info_requests = [
+    req('switch digital post to the simulating Berichtenbox adapter', 'POST', BBOX,
+        status(200) + t('the setting is stored', "pm.expect(pm.response.json().ocs.meta.status).to.eql('ok');"),
+        body={'value': 'mock'}, who=ADMIN_PW),
+    req('seed a case type that allows a suspension', 'POST', OR + '/caseType',
+        status(201) + t('the type carries its slug and allows a suspension', "const b = pm.response.json();",
+                        "pm.expect(b.identifier).to.eql(pm.collectionVariables.get('flow_ir_slug'));",
+                        "pm.expect(b.suspensionAllowed).to.eql(true);", save('flow_ir_type', 'b.id')),
+        body={'title': 'Newman information request type', 'identifier': '{{flow_ir_slug}}', 'suspensionAllowed': True},
+        pre="pm.collectionVariables.set('flow_ir_slug', 'newman-flows-ir-' + Date.now());"),
+    req('seed a statutory term of 56 calendar days for it', 'POST', OR + '/deadlineDefinition',
+        status(201) + t('the definition is stored', save('flow_ir_def', 'pm.response.json().id')),
+        body={'caseType': '{{flow_ir_slug}}', 'legalBasis': 'Awb 4:13', 'validFrom': '2020-01-01', 'standardDurationDays': 56,
+              'countingMode': 'calendarDays', 'kind': 'statutory'}),
+    req('seed a case of a person with a BSN', 'POST', OR + '/case',
+        status(201) + t('the case is stored', save('flow_ir_case', 'pm.response.json().id')),
+        body={'title': 'Newman information request case', 'caseType': '{{flow_ir_type}}', 'assignee': '{{admin_user}}',
+              'initiatorType': 'person', 'initiatorSourceId': '999993653'}),
+    req('seed a case without a statutory term', 'POST', OR + '/case',
+        status(201) + t('the case is stored', save('flow_ir_plain', 'pm.response.json().id')),
+        body={'title': 'Newman information request case without a term', 'caseType': '{{flow_case_type}}',
+              'initiatorType': 'person', 'initiatorSourceId': '999993653'}),
+
+    # The clocks on the case, before anything is asked.
+    req('the case shows its running statutory term', 'GET', IRC + '/terms',
+        status(200) + t('one running term of 56 days', "const b = pm.response.json();",
+                        "pm.expect(b.case).to.eql(pm.collectionVariables.get('flow_ir_case'));",
+                        "pm.expect(b.terms).to.have.lengthOf(1);", "const s = b.terms[0];",
+                        "pm.expect(s.kind).to.eql('statutory');", "pm.expect(s.status).to.eql('lopend');",
+                        "pm.expect(s.daysLeft).to.eql(56);", "pm.expect(s.overdue).to.eql(false);",
+                        "pm.expect(s.citizenVisible).to.eql(true);",
+                        "pm.expect(b.rule.deadline).to.eql(s.endDate);", "pm.expect(b.progress.statutoryOverdue).to.eql(false);",
+                        save('flow_ir_term', 's.id'), save('flow_ir_end', 's.endDate'))),
+    req('the citizen view shows the same statutory term', 'GET', IRC + '/terms/citizen',
+        status(200) + ir_term('the statutory term only, ending on the same day', "pm.expect(s.status).to.eql('lopend');",
+                              "pm.expect(s.endDate).to.eql(pm.collectionVariables.get('flow_ir_end'));",
+                              "pm.expect(b).to.not.have.property('progress');")),
+    req('a case without a term shows no terms', 'GET', DQ + '/{{flow_ir_plain}}/terms',
+        status(200) + t('no terms and no deadline', "const b = pm.response.json();", "pm.expect(b.terms).to.be.an('array').that.is.empty;",
+                        "pm.expect(b.rule.deadline).to.eql('');")),
+    req('a non-admin outsider cannot read the terms', 'GET', IRC + '/terms',
+        status(403) + irerr('case-read-refused') + t('no terms are returned', "pm.expect(pm.response.json()).to.not.have.property('terms');"),
+        who=USER),
+    req('an anonymous caller cannot read the terms', 'GET', IRC + '/terms',
+        status(401) + t('no terms are returned', "pm.expect(pm.response.json()).to.not.have.property('terms');"), who=None),
+    req('a non-admin outsider cannot read the citizen view', 'GET', IRC + '/terms/citizen',
+        status(403) + irerr('case-read-refused') + t('no terms are returned', "pm.expect(pm.response.json()).to.not.have.property('terms');"),
+        who=USER),
+    req('an anonymous caller cannot read the citizen view', 'GET', IRC + '/terms/citizen',
+        status(401) + t('no terms are returned', "pm.expect(pm.response.json()).to.not.have.property('terms');"), who=None),
+    req('nothing has been asked yet', 'GET', IRC + '/aanvullingsverzoeken',
+        status(200) + ir_list('not waiting, no requests', "pm.expect(b.waiting).to.eql(false);", "pm.expect(b.open).to.eql(0);",
+                              "pm.expect(b.requests).to.be.an('array').that.is.empty;")),
+
+    # Refusals before the ask.
+    req('a request that names nothing is refused', 'POST', IRC + '/information-request',
+        status(422) + irerr('information-request-names-nothing') + NO_REQUEST, body={'items': []}),
+    req('a request on a case without a running term is refused', 'POST', DQ + '/{{flow_ir_plain}}/information-request',
+        status(422) + irerr('no-running-term-to-suspend') + NO_REQUEST, body={'items': ['bouwtekening']}),
+    req('an answer while nothing is asked is a conflict', 'POST', IRC + '/information-request/received',
+        status(409) + irerr('aanvullingsverzoek-none-open'), body={'items': ['bouwtekening']}),
+    req('a non-admin outsider cannot ask the applicant', 'POST', IRC + '/information-request',
+        status(403) + irerr('case-change-refused') + NO_REQUEST, who=USER, body=ASK),
+    req('an anonymous caller cannot ask the applicant', 'POST', IRC + '/information-request',
+        status(401) + NO_REQUEST, who=None, body=ASK),
+
+    # The ask: one act sends the letter, suspends the term and records the request.
+    req('ask the applicant for two documents', 'POST', IRC + '/information-request',
+        status(200) + t('sent, suspended and recorded as open with both items missing', "const b = pm.response.json();",
+                        "pm.expect(b.sent).to.eql(true);", "pm.expect(b.suspended).to.eql(true);", "const r = b.request;",
+                        "pm.expect(r.case).to.eql(pm.collectionVariables.get('flow_ir_case'));",
+                        "pm.expect(r.deadlineInstance).to.eql(pm.collectionVariables.get('flow_ir_term'));",
+                        "pm.expect(r.state).to.eql('open');", "pm.expect(r.kind).to.eql('aanvulling');",
+                        "pm.expect(r.requestedBy).to.eql(pm.collectionVariables.get('admin_user'));",
+                        "pm.expect(r.rationale).to.eql('Tekeningen ontbreken');", "pm.expect(r.pauseDays).to.eql(14);",
+                        "pm.expect(r.summary).to.eql('bouwtekening and 1 more');",
+                        "pm.expect(r.missingItems).to.eql([{item: 'bouwtekening', received: false}, {item: 'situatieschets', received: false}]);",
+                        "const due = new Date(Date.now() + 14 * 864e5).toISOString().slice(0, 10);",
+                        "pm.expect(r.hersteltermijn >= due).to.eql(true);",
+                        save('flow_ir_request', 'r.id')),
+        body=ASK),
+    req('a second request while one is open is a conflict', 'POST', IRC + '/information-request',
+        status(409) + irerr('aanvullingsverzoek-already-open') + NO_REQUEST, body={'items': ['bouwtekening']}),
+    req('the case now waits on the applicant', 'GET', IRC + '/aanvullingsverzoeken',
+        status(200) + ir_list('one open request, waiting since today', "pm.expect(b.waiting).to.eql(true);", "pm.expect(b.open).to.eql(1);",
+                              "pm.expect(b.requests).to.have.lengthOf(1);", "const r = b.requests[0];",
+                              "pm.expect(r.state).to.eql('open');", "pm.expect(r.daysOpen).to.eql(0);",
+                              "pm.expect(r.deadlineInstance).to.eql(pm.collectionVariables.get('flow_ir_term'));",
+                              "pm.expect(r.missingItems.map(m => m.received)).to.eql([false, false]);")),
+    req('a non-admin outsider sees no requests on the case', 'GET', IRC + '/aanvullingsverzoeken',
+        status(200) + t('nothing is listed', "const b = pm.response.json();", "pm.expect(b.waiting).to.eql(false);",
+                        "pm.expect(b.requests).to.be.an('array').that.is.empty;"), who=USER),
+    req('an anonymous caller cannot list the requests', 'GET', IRC + '/aanvullingsverzoeken',
+        status(401) + t('no requests are returned', "pm.expect(pm.response.json()).to.not.have.property('requests');"), who=None),
+    req('the term is suspended and its end moved by the 14 days', 'GET', IRC + '/terms',
+        status(200) + ir_term('paused, ending 14 days later', "pm.expect(s.status).to.eql('paused');",
+                              "const before = new Date(pm.collectionVariables.get('flow_ir_end') + 'T00:00:00Z');",
+                              "pm.expect((new Date(s.endDate + 'T00:00:00Z') - before) / 864e5).to.eql(14);",
+                              "pm.expect(s.daysLeft).to.eql(70);")),
+
+    # The answer: part of it first, then the rest.
+    req('a non-admin outsider cannot record the answer', 'POST', IRC + '/information-request/received',
+        status(403) + irerr('case-change-refused'), who=USER, body={'items': ['bouwtekening']}),
+    req('an anonymous caller cannot record the answer', 'POST', IRC + '/information-request/received',
+        status(401) + t('nothing is recorded', "pm.expect(pm.response.json()).to.not.have.property('missingItems');"),
+        who=None, body={'items': ['bouwtekening']}),
+    req('record one of the two documents as received', 'POST', IRC + '/information-request/received',
+        status(200) + ir_row('still open, one item received', "pm.expect(b.state).to.eql('open');",
+                             "pm.expect(b.answeredAt).to.eql(null);",
+                             "pm.expect(b.missingItems.map(m => [m.item, m.received])).to.eql([['bouwtekening', true], ['situatieschets', false]]);",
+                             "pm.expect(b.missingItems[0].receivedAt).to.be.a('string').and.not.empty;"),
+        body={'items': ['bouwtekening'], 'complete': False}),
+    req('the request stays open after a partial answer', 'GET', IRC + '/aanvullingsverzoeken',
+        status(200) + ir_list('still waiting', "pm.expect(b.waiting).to.eql(true);", "pm.expect(b.open).to.eql(1);",
+                              "pm.expect(b.requests[0].missingItems.map(m => m.received)).to.eql([true, false]);")),
+    req('the rest arrives: the request is answered', 'POST', IRC + '/information-request/received',
+        status(200) + ir_row('answered by the handler with both items in', "pm.expect(b.state).to.eql('answered');",
+                             "pm.expect(b.answeredBy).to.eql(pm.collectionVariables.get('admin_user'));",
+                             "pm.expect(b.answeredAt).to.be.a('string').and.not.empty;",
+                             "pm.expect(b.missingItems.map(m => m.received)).to.eql([true, true]);"),
+        body={'items': ['situatieschets']}),
+    req('the case no longer waits', 'GET', IRC + '/aanvullingsverzoeken',
+        status(200) + ir_list('one answered request, none open', "pm.expect(b.waiting).to.eql(false);", "pm.expect(b.open).to.eql(0);",
+                              "pm.expect(b.requests).to.have.lengthOf(1);", "pm.expect(b.requests[0].state).to.eql('answered');",
+                              "pm.expect(b.requests[0].daysOpen).to.eql(0);")),
+    req('a second answer is a conflict', 'POST', IRC + '/information-request/received',
+        status(409) + irerr('aanvullingsverzoek-none-open'), body={'items': ['situatieschets']}),
+    req('the term runs again to its old end: it was suspended for no days', 'GET', IRC + '/terms',
+        status(200) + ir_term('running, the end back where it was', "pm.expect(s.status).to.eql('lopend');",
+                              "pm.expect(s.endDate).to.eql(pm.collectionVariables.get('flow_ir_end'));",
+                              "pm.expect(s.daysLeft).to.eql(56);")),
+    req('the term history records the request and the answer', 'GET',
+        OR + '/termijnGebeurtenis?_limit=50&deadlineInstance={{flow_ir_term}}',
+        status(200) + t('start, pause, requested, resumed, received, in that order', "const r = pm.response.json().results;",
+                        "pm.expect(r.map(e => e.type)).to.eql(['start', 'pause', 'information-requested', 'hervat', 'information-received']);",
+                        "pm.expect(r[2].basis).to.eql('Awb 4:5');", "pm.expect(r[2].daysImpact).to.eql(14);",
+                        "pm.expect(r[4].basis).to.eql('Awb 4:15');")),
+]
+info_requests_cleanup = [
+    req('delete the request of part 34', 'DELETE', OR + '/aanvullingsverzoek/{{flow_ir_request}}', status(204, 200)),
+    req('delete the term of part 34', 'DELETE', OR + '/deadlineInstance/{{flow_ir_term}}', status(204, 200)),
+    req('delete the term definition of part 34', 'DELETE', OR + '/deadlineDefinition/{{flow_ir_def}}', status(204, 200)),
+    req('put the Berichtenbox adapter back to its default after part 34', 'DELETE', BBOX,
+        status(200) + t('the setting is removed', "pm.expect(pm.response.json().ocs.meta.status).to.eql('ok');"), who=ADMIN_PW),
+]
+
 items = [setup,
          {'name': '01 seed: a case type and two cases', 'item': seed},
          {'name': '02 seeded: case goals (add, list, close as met)', 'item': goals},
@@ -3062,16 +3235,17 @@ items = [setup,
          {'name': '31 seeded: the deadline reports (quarter per case type, dashboard, terms ending first, notices of default, penalty payments, annual statement)', 'item': reports},
          {'name': '32 seeded: the first-response report (per type, per organisation) and the age of the open workload per status', 'item': first_response + workload},
          {'name': '33 seeded: a notice of default, its accruing amount, an objection reconsidered, the payout; an amount settled by the decision', 'item': notices},
-         {'name': '98 cleanup', 'item': cleanup + sub_cleanup + kcc_cleanup + kcc_contacts_cleanup + kcc_belplan_cleanup + kcc_desk_cleanup + mandate_reg_cleanup + term_defs_cleanup + reports_cleanup + notices_cleanup}] + teardown
+         {'name': '34 seeded: a request for information suspends the term; a partial answer keeps it open, the full answer resumes it', 'item': info_requests},
+         {'name': '98 cleanup', 'item': cleanup + sub_cleanup + kcc_cleanup + kcc_contacts_cleanup + kcc_belplan_cleanup + kcc_desk_cleanup + mandate_reg_cleanup + term_defs_cleanup + reports_cleanup + notices_cleanup + info_requests_cleanup}] + teardown
 if os.environ.get('DQ_WITHOUT_TERMFOLLOW'):
     # dossiq#9241 (term-follow decline fix) not on the base yet: leave part 17 out.
     items = [i for i in items if not i.get('name', '').startswith('22 ')]
     for i in items:
         if i.get('name') == '98 cleanup':
             i['item'] = [r for r in i['item'] if 'flow_tf_' not in json.dumps(r)]
-variables = read['variable'] + [{'key': k, 'value': ''} for k in ('flow_case_type', 'flow_case', 'flow_case_2', 'flow_goal', 'flow_finding_type', 'flow_finding_case', 'flow_session_type', 'flow_session_case', 'flow_finding', 'flow_far', 'flow_near', 'flow_session', 'flow_session_waived', 'flow_template', 'flow_run', 'flow_link_type', 'flow_link_case', 'flow_link_parent', 'flow_adm_type', 'flow_adm_case', 'flow_ref_role', 'flow_ref_type', 'flow_ref_type_2', 'flow_ref_case', 'flow_ref_case_2', 'flow_formula', 'flow_tender', 'flow_supplier', 'flow_bid_1', 'flow_bid_2', 'flow_bid_3', 'flow_evaluation_1', 'flow_evaluation_2', 'flow_work_case', 'flow_incident', 'flow_life_type', 'flow_life_case', 'flow_acts_case', 'flow_hand_case', 'flow_transfer_1', 'flow_transfer_2', 'flow_cust_case', 'flow_takeover_1', 'flow_takeover_2', 'flow_cust_moved_at', 'flow_arch_case', 'flow_term_slug', 'flow_term_type', 'flow_term_def', 'flow_term_case', 'flow_term_auto', 'flow_term', 'flow_term_end', 'flow_term_far', 'flow_term_ext', 'flow_term_sup', 'flow_ms_type', 'flow_ms_1', 'flow_ms_2', 'flow_ms_other', 'flow_ms_case', 'flow_ms_rec', 'flow_tf_source', 'flow_tf_first', 'flow_tf_second', 'flow_tf_term_source', 'flow_tf_term_first', 'flow_tf_term_second', 'flow_tf_source_end', 'flow_tf_first_end', 'flow_tf_second_end', 'flow_tf_source_new', 'flow_tf_first_new', 'flow_tf_task_first', 'flow_tf_task_second', 'flow_handler', 'flow_handler_password', 'flow_handler_token', 'flow_sub_start', 'flow_sub_end', 'flow_sub_type', 'flow_sub_case', 'flow_sub', 'flow_sub_scoped', 'flow_sub_again', 'flow_kcc_run', 'flow_kcc_agent_1', 'flow_kcc_agent_2', 'flow_kcc_agent_3', 'flow_kcc_rule_a', 'flow_kcc_rule_b', 'flow_cm_1', 'flow_cm_2', 'flow_cb', 'flow_spec_1', 'flow_spec_2', 'flow_spec_3', 'flow_belplan', 'flow_kcc_cm', 'flow_kcc_new_case', 'flow_kcc_draft', 'flow_kcc_klacht', 'flow_kcc_klacht_deadline', 'flow_kcc_tr_1', 'flow_kcc_tr_2', 'flow_kcc_tr_3', 'flow_kcc_tr_4', 'flow_mr_decision', 'flow_mr_role_a', 'flow_mr_role_b', 'flow_mr_role_b_gone', 'flow_mr_assign_old', 'flow_mr_assign', 'flow_mr_mandate', 'flow_tdef', 'flow_rep_slug', 'flow_rep_title', 'flow_rep_type', 'flow_rep_case_a', 'flow_rep_case_b', 'flow_rep_case_c', 'flow_rep_case_d', 'flow_rep_kpi0', 'flow_rep_soon1', 'flow_rep_soon3', 'flow_rep_met', 'flow_rep_late', 'flow_rep_run', 'flow_rep_exceeded', 'flow_rep_ext', 'flow_rep_paused', 'flow_rep_notice_1', 'flow_rep_notice_2', 'flow_rep_calc_1', 'flow_rep_calc_2', 'flow_rep_pay_1', 'flow_rep_pay_2', 'flow_fr_slug', 'flow_fr_org', 'flow_fr_type', 'flow_wl_open0', 'flow_wl_minus10', 'flow_wl_minus4', 'flow_wl_plus2', 'flow_wl_slug', 'flow_wl_type', 'flow_wl_open', 'flow_wl_final', 'flow_wl_type_2', 'flow_wl_final_2', 'flow_nd_run', 'flow_nd_type', 'flow_nd_case_x', 'flow_nd_case_y', 'flow_nd_case_r', 'flow_nd_case_n', 'flow_nd_term_x', 'flow_nd_term_y', 'flow_nd_term_r', 'flow_nd_x', 'flow_nd_x2', 'flow_nd_y', 'flow_nd_aa_x', 'flow_nd_aa_y', 'flow_nd_payout')]
+variables = read['variable'] + [{'key': k, 'value': ''} for k in ('flow_case_type', 'flow_case', 'flow_case_2', 'flow_goal', 'flow_finding_type', 'flow_finding_case', 'flow_session_type', 'flow_session_case', 'flow_finding', 'flow_far', 'flow_near', 'flow_session', 'flow_session_waived', 'flow_template', 'flow_run', 'flow_link_type', 'flow_link_case', 'flow_link_parent', 'flow_adm_type', 'flow_adm_case', 'flow_ref_role', 'flow_ref_type', 'flow_ref_type_2', 'flow_ref_case', 'flow_ref_case_2', 'flow_formula', 'flow_tender', 'flow_supplier', 'flow_bid_1', 'flow_bid_2', 'flow_bid_3', 'flow_evaluation_1', 'flow_evaluation_2', 'flow_work_case', 'flow_incident', 'flow_life_type', 'flow_life_case', 'flow_acts_case', 'flow_hand_case', 'flow_transfer_1', 'flow_transfer_2', 'flow_cust_case', 'flow_takeover_1', 'flow_takeover_2', 'flow_cust_moved_at', 'flow_arch_case', 'flow_term_slug', 'flow_term_type', 'flow_term_def', 'flow_term_case', 'flow_term_auto', 'flow_term', 'flow_term_end', 'flow_term_far', 'flow_term_ext', 'flow_term_sup', 'flow_ms_type', 'flow_ms_1', 'flow_ms_2', 'flow_ms_other', 'flow_ms_case', 'flow_ms_rec', 'flow_tf_source', 'flow_tf_first', 'flow_tf_second', 'flow_tf_term_source', 'flow_tf_term_first', 'flow_tf_term_second', 'flow_tf_source_end', 'flow_tf_first_end', 'flow_tf_second_end', 'flow_tf_source_new', 'flow_tf_first_new', 'flow_tf_task_first', 'flow_tf_task_second', 'flow_handler', 'flow_handler_password', 'flow_handler_token', 'flow_sub_start', 'flow_sub_end', 'flow_sub_type', 'flow_sub_case', 'flow_sub', 'flow_sub_scoped', 'flow_sub_again', 'flow_kcc_run', 'flow_kcc_agent_1', 'flow_kcc_agent_2', 'flow_kcc_agent_3', 'flow_kcc_rule_a', 'flow_kcc_rule_b', 'flow_cm_1', 'flow_cm_2', 'flow_cb', 'flow_spec_1', 'flow_spec_2', 'flow_spec_3', 'flow_belplan', 'flow_kcc_cm', 'flow_kcc_new_case', 'flow_kcc_draft', 'flow_kcc_klacht', 'flow_kcc_klacht_deadline', 'flow_kcc_tr_1', 'flow_kcc_tr_2', 'flow_kcc_tr_3', 'flow_kcc_tr_4', 'flow_mr_decision', 'flow_mr_role_a', 'flow_mr_role_b', 'flow_mr_role_b_gone', 'flow_mr_assign_old', 'flow_mr_assign', 'flow_mr_mandate', 'flow_tdef', 'flow_rep_slug', 'flow_rep_title', 'flow_rep_type', 'flow_rep_case_a', 'flow_rep_case_b', 'flow_rep_case_c', 'flow_rep_case_d', 'flow_rep_kpi0', 'flow_rep_soon1', 'flow_rep_soon3', 'flow_rep_met', 'flow_rep_late', 'flow_rep_run', 'flow_rep_exceeded', 'flow_rep_ext', 'flow_rep_paused', 'flow_rep_notice_1', 'flow_rep_notice_2', 'flow_rep_calc_1', 'flow_rep_calc_2', 'flow_rep_pay_1', 'flow_rep_pay_2', 'flow_fr_slug', 'flow_fr_org', 'flow_fr_type', 'flow_wl_open0', 'flow_wl_minus10', 'flow_wl_minus4', 'flow_wl_plus2', 'flow_wl_slug', 'flow_wl_type', 'flow_wl_open', 'flow_wl_final', 'flow_wl_type_2', 'flow_wl_final_2', 'flow_nd_run', 'flow_nd_type', 'flow_nd_case_x', 'flow_nd_case_y', 'flow_nd_case_r', 'flow_nd_case_n', 'flow_nd_term_x', 'flow_nd_term_y', 'flow_nd_term_r', 'flow_nd_x', 'flow_nd_x2', 'flow_nd_y', 'flow_nd_aa_x', 'flow_nd_aa_y', 'flow_nd_payout', 'flow_ir_slug', 'flow_ir_type', 'flow_ir_def', 'flow_ir_case', 'flow_ir_plain', 'flow_ir_term', 'flow_ir_end', 'flow_ir_request')]
 col = {'info': {'name': 'dossiq-api-flows',
-                'description': "Seeded success paths on dossiq's own case routes: seeds a case type and two cases through the OpenRegister objects API, then adds/lists/closes a goal, checks the access purpose, relates/unrelates the cases (both sides), records/approves a finding with the letter refusals, plans/attends/minutes/waives a hearing, submits conforming and failing checklist runs, links and unlinks a declared relation role, judges admissibility and checks the refusal guards, refuses a case to a declared role's team and to a destination no role answers, scores admissible bids with the case's price-quality formula and reads the ranked evaluation matrix, raises and clears the attention flag, claims and releases a case, records/assigns/settles an incident, suspends/resumes/extends a case up to its limit, holds and releases a case, records incompleteness, drafts and promotes a case, hands a case to a team (refused, then accepted), merges a duplicate case into another, reads a case's chain of custody and its holder on a day, asks for a takeover that is refused and then accepted (the chain moves, the seat follows) and reads the unit's holdings, archives a finished case, restores it and archives it again, opens a case's statutory term (by itself and by hand), pauses, resumes, extends it to its ceiling and past it as a supervisor, completes it and reads its history, marks a milestone, reads the progress and the board and reverses it, offers a moved term to the cases that wait on it (one declines, one accepts), works the KCC desk (voorblad, redacted contact history, audited citizen lookups, a new case, a status answer, a complaint, warm transfers accepted and rejected), keeps the mandate registries (a decision listed, roles created/raised/deleted, assignments that end, a mandate moved between roles, the delete guard on a referenced role), reads the deadline reports over six seeded terms of a fresh case type (the quarter per type, the dashboard as deltas, the terms that end first, the notices of default with their penalty, the penalty payments and the annual statement), reads the first-response report per case type and per organisation over seeded outcomes, registers notices of default (refusals, premature, a second notice), lodges and reconsiders an objection on the accruing amount and prepares its payout, settles another amount by the decision and the age of the open workload per status (a per-run open and final status, cases 10, 4 and 0 days old and one the schema starts today, a closed case left out), with error paths and non-admin/anonymous refusals on the real objects, removes the goal, finding, hearings, checklist template, organisation role, scoring formula, supplier, bids, evaluations, incident, handovers, takeovers, term instances, term definition, milestones, and the report terms, notices, penalties and payouts; the cases stay because the case schema is archival (delete refused, asserted), and each run seeds fresh ones. Generated by cov/tools/newman-flows/gen_dq.py on the sig-pipeline/state branch.",
+                'description': "Seeded success paths on dossiq's own case routes: seeds a case type and two cases through the OpenRegister objects API, then adds/lists/closes a goal, checks the access purpose, relates/unrelates the cases (both sides), records/approves a finding with the letter refusals, plans/attends/minutes/waives a hearing, submits conforming and failing checklist runs, links and unlinks a declared relation role, judges admissibility and checks the refusal guards, refuses a case to a declared role's team and to a destination no role answers, scores admissible bids with the case's price-quality formula and reads the ranked evaluation matrix, raises and clears the attention flag, claims and releases a case, records/assigns/settles an incident, suspends/resumes/extends a case up to its limit, holds and releases a case, records incompleteness, drafts and promotes a case, hands a case to a team (refused, then accepted), merges a duplicate case into another, reads a case's chain of custody and its holder on a day, asks for a takeover that is refused and then accepted (the chain moves, the seat follows) and reads the unit's holdings, archives a finished case, restores it and archives it again, opens a case's statutory term (by itself and by hand), pauses, resumes, extends it to its ceiling and past it as a supervisor, completes it and reads its history, marks a milestone, reads the progress and the board and reverses it, offers a moved term to the cases that wait on it (one declines, one accepts), works the KCC desk (voorblad, redacted contact history, audited citizen lookups, a new case, a status answer, a complaint, warm transfers accepted and rejected), keeps the mandate registries (a decision listed, roles created/raised/deleted, assignments that end, a mandate moved between roles, the delete guard on a referenced role), reads the deadline reports over six seeded terms of a fresh case type (the quarter per type, the dashboard as deltas, the terms that end first, the notices of default with their penalty, the penalty payments and the annual statement), reads the first-response report per case type and per organisation over seeded outcomes, registers notices of default (refusals, premature, a second notice), lodges and reconsiders an objection on the accruing amount and prepares its payout, settles another amount by the decision, asks an applicant for two documents (the term suspended, a partial and then a full answer, the term resumed, read through the case's terms, its citizen view and its requests) and the age of the open workload per status (a per-run open and final status, cases 10, 4 and 0 days old and one the schema starts today, a closed case left out), with error paths and non-admin/anonymous refusals on the real objects, removes the goal, finding, hearings, checklist template, organisation role, scoring formula, supplier, bids, evaluations, incident, handovers, takeovers, term instances, term definition, milestones, and the report terms, notices, penalties and payouts, and the information request with its term; the cases stay because the case schema is archival (delete refused, asserted), and each run seeds fresh ones. Generated by cov/tools/newman-flows/gen_dq.py on the sig-pipeline/state branch.",
                 'schema': 'https://schema.getpostman.com/json/collection/v2.1.0/collection.json'},
        'item': items, 'variable': variables}
 out = f'{repo}/tests/postman/dossiq-api-flows.postman_collection.json'
