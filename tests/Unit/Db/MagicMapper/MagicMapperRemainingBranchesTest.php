@@ -23,7 +23,9 @@ use Doctrine\DBAL\Platforms\MariaDBPlatform;
 use Doctrine\DBAL\Platforms\SqlitePlatform;
 use Exception;
 use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Db\MagicMapper\MagicMetadataColumnHealer;
+use OCA\OpenRegister\Db\MagicMapper\MultiSchemaSearch;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableHandler;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
@@ -61,6 +63,16 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Db\Schema
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
  * @uses   \OCA\OpenRegister\Service\WritePhase
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\MultiSchemaSearch
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicTableIndexCatalogue
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicColumnSql
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicPgTrgmProbe
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicTableCreator
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicTableDdl
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicTableIdentityIndex
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicTableIndexRun
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicTableIndexer
  */
 class MagicMapperRemainingBranchesTest extends TestCase {
 
@@ -461,4 +473,140 @@ class MagicMapperRemainingBranchesTest extends TestCase {
 		$this->assertTrue($mapper->rebuildTableForRegisterSchema($register, $schema));
 		$this->assertSame(['added' => 1], $mapper->syncTableForRegisterSchema($register, $schema));
 	}//end testRebuildAndSyncDelegateToTheTableHandler()
+
+	/**
+	 * Creating a table runs the DDL, records the version and fills both caches for the pair.
+	 *
+	 * @return void
+	 */
+	public function testCreateTableForRegisterSchemaRunsTheDdlAndFillsTheCaches(): void {
+		[$register, $schema] = self::pair(5, 6);
+		$executed = [];
+		$db = $this->createMock(IDBConnection::class);
+		$db->method('getDatabasePlatform')->willReturn(new MariaDBPlatform());
+		$db->method('executeStatement')->willReturnCallback(
+			static function (string $sql) use (&$executed): int {
+				$executed[] = $sql;
+				return 0;
+			}
+		);
+		$mapper = $this->mapper(
+			$db,
+			['getTableNameForRegisterSchema', 'buildTableColumnsFromSchema', 'storeRegisterSchemaVersion', 'invalidateTableMemos']
+		);
+		$mapper->method('getTableNameForRegisterSchema')->willReturn('openregister_table_5_6');
+		$mapper->method('buildTableColumnsFromSchema')->with($schema)->willReturn(
+			[['name' => '_id', 'type' => 'bigint', 'nullable' => false, 'autoincrement' => true, 'primary' => true]]
+		);
+		$mapper->expects($this->once())->method('invalidateTableMemos');
+		$mapper->expects($this->once())->method('storeRegisterSchemaVersion')->with($register, $schema);
+		$cacheKey = $mapper->getCacheKey(5, 6);
+
+		try {
+			$this->assertTrue($mapper->createTableForRegisterSchema($register, $schema));
+			$this->assertStringContainsString('CREATE TABLE', $executed[0]);
+			$this->assertStringContainsString('oc_openregister_table_5_6', $executed[0]);
+			$this->assertSame('openregister_table_5_6', (new ReflectionProperty(MagicMapper::class, 'regSchemaTableCache'))->getValue()[$cacheKey]);
+			$this->assertIsInt((new ReflectionProperty(MagicMapper::class, 'tableExistsCache'))->getValue()[$cacheKey]);
+			$this->assertSame('[MagicMapper] Creating new register+schema table', $this->logs[0][1]);
+			$last = end($this->logs);
+			$this->assertSame(['[MagicMapper] Successfully created register+schema table', 1], [$last[1], $last[2]['columnCount']]);
+		} finally {
+			$mapper->invalidateTableCache($cacheKey);
+		}
+	}//end testCreateTableForRegisterSchemaRunsTheDdlAndFillsTheCaches()
+
+	/**
+	 * findAcrossAllSources hands its arguments to findAcross as one identifier find.
+	 *
+	 * @return void
+	 */
+	public function testFindAcrossAllSourcesBuildsTheIdentifierFind(): void {
+		$mapper = $this->mapper($this->db(new MariaDBPlatform()), ['findAcross']);
+		$answer = ['object' => new ObjectEntity(), 'register' => null, 'schema' => null];
+		$mapper->expects($this->once())->method('findAcross')->with(
+			$this->callback(
+				static fn (MagicIdentifierFind $find): bool => $find->identifier === 'abc'
+					&& $find->includeDeleted === true
+					&& $find->registerIdScope === 4
+			),
+			false,
+			true
+		)->willReturn($answer);
+
+		$this->assertSame($answer, $mapper->findAcrossAllSources('abc', true, false, true, 4));
+	}//end testFindAcrossAllSourcesBuildsTheIdentifierFind()
+
+	/**
+	 * An unreadable index catalogue drops nothing and warns.
+	 *
+	 * @return void
+	 */
+	public function testUnreadableIndexCatalogueDropsNothing(): void {
+		[, $schema] = self::pair(1, 2);
+		$db = $this->createMock(IDBConnection::class);
+		$db->method('getDatabasePlatform')->willReturn(new MariaDBPlatform());
+		$db->method('executeQuery')->willThrowException(new Exception('no statistics'));
+		$db->expects($this->never())->method('executeStatement');
+		$mapper = $this->mapper($db);
+
+		$this->call($mapper, 'dropUnaskedIndexes', ['tableName' => 'openregister_table_1_2', 'schema' => $schema]);
+
+		$this->assertSame(
+			['warning', '[MagicMapper] Could not read the table indexes; none dropped', ['tableName' => 'openregister_table_1_2', 'error' => 'no statistics']],
+			$this->logs[0]
+		);
+	}//end testUnreadableIndexCatalogueDropsNothing()
+
+	/**
+	 * A deleted row whose register and schema resolve is converted through them.
+	 *
+	 * @return void
+	 */
+	public function testDeletedRowWithContextConvertsThroughTheSchema(): void {
+		[$register, $schema] = self::pair(1, 2);
+		$entity = new ObjectEntity();
+		$mapper = $this->mapper($this->db(new MariaDBPlatform()), ['convertRowToObjectEntity']);
+		$mapper->expects($this->once())->method('convertRowToObjectEntity')->with(['_uuid' => 'u'], $register, $schema)->willReturn($entity);
+
+		$this->assertSame($entity, $this->call($mapper, 'deletedRowEntity', ['row' => ['_uuid' => 'u'], 'context' => new RegisterSchema($register, $schema)]));
+	}//end testDeletedRowWithContextConvertsThroughTheSchema()
+
+	/**
+	 * On SQLite every magic table is listed from sqlite_master, without the prefix.
+	 *
+	 * @return void
+	 */
+	public function testAllMagicMapperTablesOnSqlite(): void {
+		$rows = [['table_name' => 'oc_openregister_table_1_2'], ['table_name' => 'oc_openregister_table_3_4']];
+		$mapper = $this->mapper($this->db(new SqlitePlatform(), $rows));
+
+		$this->assertSame(['openregister_table_1_2', 'openregister_table_3_4'], $this->call($mapper, 'getAllMagicMapperTables'));
+	}//end testAllMagicMapperTablesOnSqlite()
+
+	/**
+	 * A schema whose count fails is left out of the multi-schema total with a warning.
+	 *
+	 * @return void
+	 */
+	public function testMultiSchemaCountSkipsAFailingSchema(): void {
+		[$register, $schemaA] = self::pair(1, 2);
+		[, $schemaB] = self::pair(1, 3);
+		$search = new MultiSchemaSearch(searchQuery: [], countQuery: ['q' => 'x'], registerIds: [1], schemaIds: [2, 3]);
+		$search->pairs = [['register' => $register, 'schema' => $schemaA], ['register' => $register, 'schema' => $schemaB]];
+		$mapper = $this->mapper($this->db(new MariaDBPlatform()), ['countObjectsInRegisterSchemaTable']);
+		$mapper->method('countObjectsInRegisterSchemaTable')->willReturnCallback(
+			static function (array $query, Register $r, Schema $s): int {
+				if ($s->getId() === 3) {
+					throw new Exception('count failed');
+				}
+
+				return ($query['@self']['schema'] === 2 && $query['q'] === 'x') ? 7 : 0;
+			}
+		);
+
+		$this->assertSame(7, $this->call($mapper, 'countMultiSchemaTables', ['search' => $search]));
+		$this->assertSame(['warning', '[MagicMapper] Failed to count a schema of a multi-schema search'], [$this->logs[0][0], $this->logs[0][1]]);
+		$this->assertSame([3, 'count failed'], [$this->logs[0][2]['schemaId'], $this->logs[0][2]['error']]);
+	}//end testMultiSchemaCountSkipsAFailingSchema()
 }//end class
