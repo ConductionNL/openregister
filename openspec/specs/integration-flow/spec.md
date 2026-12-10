@@ -5,7 +5,7 @@ status: done
 # integration-flow Specification
 
 ## Purpose
-Links Nextcloud Flow (workflowengine) rules to OpenRegister objects, defaulting to schema scope so all objects of a schema trigger the linked rule. The sidebar tab separates NC Flow rules from OR workflow rules and shows recent fire events within a configurable window (default 7 days). Because Flow is admin-gated, the tab and its endpoints are visible only to admins.
+Links Nextcloud Flow (workflowengine) rules to OpenRegister objects, defaulting to schema scope so all objects of a schema trigger the linked rule. The sidebar tab lists the Nextcloud Flow automations linked to the object; OpenRegister's own flows live on the Flows page, not in this tab. Because Flow operations are configured only by administrators, linking and unlinking are admin-only; every user who can read the object sees the linked automations as a read-only list.
 ## Requirements
 ### Requirement: Flow Provider Registration
 
@@ -27,12 +27,13 @@ Default link scope SHALL be schema (all objects of the schema trigger the linked
 
 ### Requirement: Coexistence with OR Workflow Engine
 
-Tab SHALL show two clearly-labelled sections: "NC Flow rules" and "OR workflow rules".
+The Flow tab SHALL list only the Nextcloud Flow automations linked to the object, one row per linked operation (name, operation type, trigger events, enabled state). OpenRegister's own flows SHALL NOT appear in this tab; they are listed and edited on the Flows page. (Amended 10 Dec 2026 to the shipped CnFlowTab: an earlier draft asked for two sections, "NC Flow rules" and "OR workflow rules", which was never built.)
 
-#### Scenario: Tab separates NC Flow and OR workflow rules
+#### Scenario: Tab lists the linked Flow automations only
 
-- **WHEN** the Flow tab renders
-- **THEN** the system MUST show two clearly-labelled sections: "NC Flow rules" and "OR workflow rules"
+- **WHEN** the Flow tab renders for an object with linked Flow operations
+- **THEN** the system MUST show one list of the linked automations, each with its name, operation type, trigger events and enabled state
+- **AND** the tab MUST NOT show OpenRegister workflow rules or a separate "OR workflow rules" section
 
 ### Requirement: Recent Events Panel
 
@@ -63,12 +64,18 @@ Tab SHALL display recent fire events for linked rules within a configurable wind
 
 ### Requirement: Permission Inheritance
 
-`FlowProvider::requiresPermission()` SHALL return `'admin'` — only admins see flow rules (NC Flow admin-gated).
+Linking and unlinking a Flow operation SHALL be admin-only (NC Flow operations are configured only by administrators). A non-admin who can read the object SHALL see the Flow tab as a read-only list of its linked automations, with the deep link to the Workflow settings, and SHALL NOT see the link or unlink controls. The picker source SHALL be empty for a non-admin. (Amended 10 Dec 2026 to the shipped FlowLinkService and CnFlowTab: an earlier draft hid the tab from non-admins entirely.)
 
-#### Scenario: Non-admin user does not see Flow tab
+#### Scenario: Non-admin user sees a read-only Flow tab
 
-- **GIVEN** a non-admin user viewing an object
-- **WHEN** `CnObjectSidebar` renders
-- **THEN** no Flow tab MUST appear
-- **AND** `/api/integrations/flow` MUST return HTTP 403 for the user
+- **GIVEN** a non-admin user viewing an object with a linked Flow operation
+- **WHEN** `CnObjectSidebar` renders the Flow tab
+- **THEN** the linked automation MUST be listed
+- **AND** no "Link existing automation" button and no "Unlink automation" action MUST appear
+
+#### Scenario: Non-admin cannot link or unlink
+
+- **GIVEN** a non-admin user
+- **WHEN** the user asks to link or unlink a Flow operation on an object
+- **THEN** the system MUST answer HTTP 403
 

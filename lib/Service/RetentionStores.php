@@ -23,52 +23,33 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service;
 
 use OCA\OpenRegister\Db\AuditTrailMapper;
-use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
-use OCA\OpenRegister\Db\SchemaCatalogInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 
 /**
  * The object, schema, register and audit trail mappers retention reads and writes through.
+ *
+ * Objects are listed through Core's object reader port; the audit trail is Compliance's own mapper.
  *
  * @spec openspec/specs/retention-management/spec.md
  */
 final class RetentionStores {
 	/**
-	 * Object mapper.
-	 *
-	 * @var MagicMapperInterface
-	 */
-	public readonly MagicMapperInterface $objectMapper;
-
-	/**
-	 * Schema mapper.
-	 *
-	 * @var SchemaMapperInterface
-	 */
-	public readonly SchemaMapperInterface $schemaMapper;
-
-	/**
-	 * Register mapper.
-	 *
-	 * @var RegisterMapperInterface
-	 */
-	public readonly RegisterMapperInterface $registerMapper;
-
-	/**
 	 * Bundle the collaborators.
 	 *
-	 * @param SchemaCatalogInterface    $catalog     Register, schema and magic-table mappers.
-	 * @param AuditTrailMapper          $auditMapper Audit trail mapper.
+	 * @param ObjectReaderInterface   $objectMapper   Lists the objects of a magic table.
+	 * @param SchemaMapperInterface   $schemaMapper   Schema mapper.
+	 * @param RegisterMapperInterface $registerMapper Register mapper.
+	 * @param AuditTrailMapper        $auditMapper    Audit trail mapper.
 	 *
 	 * @spec openspec/specs/retention-management/spec.md
 	 */
 	public function __construct(
-		SchemaCatalogInterface $catalog,
+		public readonly ObjectReaderInterface $objectMapper,
+		public readonly SchemaMapperInterface $schemaMapper,
+		public readonly RegisterMapperInterface $registerMapper,
 		public readonly AuditTrailMapper $auditMapper,
 	) {
-		$this->objectMapper   = $catalog->tables();
-		$this->schemaMapper   = $catalog->schemas();
-		$this->registerMapper = $catalog->registers();
 	}//end __construct()
 }//end class
