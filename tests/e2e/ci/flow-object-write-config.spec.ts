@@ -70,7 +70,7 @@ async function quietDialogs(page: Page): Promise<void> {
 async function writeEntryInPicker(page: Page): Promise<{ entry: ReturnType<Page['locator']>, row: Record<string, unknown> | undefined }> {
 	await quietDialogs(page)
 	const catalogue = page.waitForResponse(
-		(response) => /\/apps\/openregister\/api\/flow\/node-catalog/.test(new URL(response.url()).pathname) && response.status() === 200,
+		(response) => /\/apps\/openregister\/api(\/v1)?\/flow\/node-catalog$/.test(new URL(response.url()).pathname) && response.status() === 200,
 		{ timeout: 60_000 },
 	)
 	await page.goto(`${APP}/flows`, { waitUntil: 'domcontentloaded' })
@@ -264,7 +264,7 @@ async function expectRefused(page: Page, refusal: Refusal): Promise<void> {
 	await confirm.getByTestId('flow-publish-confirm').click()
 	const refused = await publish
 	expect(refused.status(), `publishing ${refusal.scenario} was not refused`).toBe(409)
-	expect(await refused.text()).toMatch(refusal.names)
+	expect(String((await refused.json()).detail ?? ''), 'the refusal does not name the fault').toMatch(refusal.names)
 	await expect(page.locator('.cn-flow-canvas-messages__text', { hasText: /refused|cannot be published/ }).first()).toBeVisible()
 	await expect(page.getByTestId('flow-lifecycle').first()).toHaveText('Draft')
 
