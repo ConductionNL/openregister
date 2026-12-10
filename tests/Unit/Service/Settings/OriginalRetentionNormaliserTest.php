@@ -52,6 +52,17 @@ final class OriginalRetentionNormaliserTest extends TestCase {
 	}//end testKeepsADurationAndOtherwiseKeepsTheOriginal()
 
 	/**
+	 * A well-shaped duration DateInterval cannot read (an overflowing count) keeps the original.
+	 *
+	 * @return void
+	 */
+	public function testAnOverflowingDurationKeepsTheOriginal(): void {
+		foreach (['P99999999999999999999Y', 'PT99999999999999999999S'] as $overflow) {
+			$this->assertSame(FileSettingsHandler::ORIGINAL_RETENTION_KEEP, AnonymisationSettingsNormaliser::normaliseRetention(value: $overflow));
+		}
+	}//end testAnOverflowingDurationKeepsTheOriginal()
+
+	/**
 	 * FileSettingsHandler::normaliseRetention delegates, so old callers get the same value.
 	 *
 	 * @return void

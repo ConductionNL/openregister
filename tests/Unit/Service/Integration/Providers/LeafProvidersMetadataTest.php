@@ -598,6 +598,10 @@ class LeafProvidersMetadataTest extends TestCase {
 		$this->assertSame($requiredApp, $provider->getRequiredApp());
 		$this->assertSame($storage, $provider->getStorageStrategy());
 		$this->assertNull($provider->getOpenConnectorSource());
+		// No provider-specific permission: the object's own RBAC (and for
+		// link-table leaves such as Photos, the linked item's own sharing)
+		// governs access (integration-photos, Permission Inheritance).
+		$this->assertNull($provider->requiresPermission());
 		$this->assertTrue($provider->isEnabled());
 		// Stubs return an empty list; mutation methods inherit
 		// NotImplementedException from AbstractIntegrationProvider.

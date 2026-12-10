@@ -4970,6 +4970,7 @@ OC.L10N.register(
     "Transform \"{type}\" (kept as stored)" : "Umbreyting \"{type}\" (geymd eins og hún var vistuð)",
     "Transform for row {number}" : "Umbreyting fyrir röð {number}",
     "Transform of row {number}:" : "Umbreyting raðar {number}:",
+    "Translatable" : "Þýðanlegt",
     "Translate" : "Þýða",
     "Translate record fields with the provider Nextcloud's Task Processing offers. Nothing is sent until you choose it and confirm." : "Þýddu reiti færslna með veitandanum sem Task Processing í Nextcloud býður. Ekkert er sent fyrr en þú velur það og staðfestir.",
     "Translation" : "Þýðing",
