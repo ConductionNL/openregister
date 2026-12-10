@@ -77,6 +77,21 @@ interface HandoffServiceInterface {
 	): array;
 
 	/**
+	 * Execute a declared handoff unattended, as the app that declared it.
+	 *
+	 * @param string $appId     The declaring app's id.
+	 * @param string $register  The source register slug or id.
+	 * @param string $schema    The source schema slug or id.
+	 * @param string $id        The source object id/uuid.
+	 * @param string $handoffId The declared handoff entry id.
+	 *
+	 * @return array<string, mixed> The executed result.
+	 *
+	 * @spec openspec/specs/semantic-object-handoff/spec.md#requirement-an-unattended-handoff-runs-as-the-app-that-declared-it
+	 */
+	public function executeAsApp(string $appId, string $register, string $schema, string $id, string $handoffId): array;
+
+	/**
 	 * Drain parked queue entries whose kind now resolves to a provider.
 	 *
 	 * @param string|null $kindUri Drain only entries parked for this kind (null = all parked kinds).

@@ -170,6 +170,7 @@ class GoldenWalkLogger extends AbstractLogger {
  * @uses \OCA\OpenRegister\Service\Flow\FlowExpressionOperators
  * @uses \OCA\OpenRegister\Service\Flow\FlowStepFailure
  * @uses \OCA\OpenRegister\Service\Flow\FlowStepRetry
+ * @uses \OCA\OpenRegister\Service\Flow\FlowRunValues
  */
 class FlowEngineWalkGoldenTest extends TestCase {
 

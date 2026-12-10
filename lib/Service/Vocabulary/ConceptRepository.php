@@ -490,10 +490,7 @@ class ConceptRepository implements ConceptRepositoryInterface {
 			return null;
 		}
 
-		$data = ($entity->getObject() ?? []);
-		if (is_array($data) === false) {
-			return null;
-		}
+		$data = $entity->getObject();
 
 		$data['@uuid'] = (string)$entity->getUuid();
 		return $data;

@@ -68,4 +68,22 @@ interface FieldEncryptionHandlerInterface {
 	 * @spec openspec/specs/field-level-encryption/spec.md#requirement-flagged-properties-are-encrypted-on-save
 	 */
 	public function encryptProperties(array $data, Schema $schema): array;
+
+	/**
+	 * Whether an envelope is under another key than the one new values get.
+	 *
+	 * @param string $envelope The envelope.
+	 *
+	 * @return bool
+	 */
+	public function needsRewrap(string $envelope): bool;
+
+	/**
+	 * Re-encrypt an envelope under the active key.
+	 *
+	 * @param string $envelope The envelope.
+	 *
+	 * @return string The envelope under the active key.
+	 */
+	public function rewrap(string $envelope): string;
 }//end interface

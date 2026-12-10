@@ -131,7 +131,7 @@ of the last five-minute window judged by `RequestAlertJob`. Other users do not s
 
 ## Audit logging
 
-Object writes are recorded in `oc_openregister_audit_trails` (with full before/after diffs) and surface via the standard `oc_activity` stream. See [Versioning and Audit](versioning-and-audit.md) for the audit-trail data shape and `Activity Provider` for the activity-stream integration.
+Object writes are recorded in `oc_openregister_audit_trails` (with full before/after diffs) and surface via the standard `oc_activity` stream. See [Versioning and Audit](../features/versioning-and-audit.md) for the audit-trail data shape and `Activity Provider` for the activity-stream integration.
 
 ## Test coverage
 

@@ -64,6 +64,9 @@ final class ExpiryDeclarationTest extends TestCase {
 		$this->assertSame('delete', $declaration->actionFor(data: ['retentionMethod' => 'delete']));
 		$this->assertSame('anonymise', $declaration->actionFor(data: ['retentionMethod' => 'shred']));
 		$this->assertSame('anonymise', $declaration->actionFor(data: []));
+		$this->assertSame('archive', $declaration->actionFor(data: ['retentionMethod' => 'archive']));
+		$this->assertSame('keep_indefinite', $declaration->actionFor(data: ['retentionMethod' => 'keep_indefinite']));
+		$this->assertSame('delete', $declaration->actionFor(data: ['retentionMethod' => 'destroy']));
 
 		$noField = ExpiryDeclaration::of(schema: self::schema(['action' => 'delete']));
 		$this->assertSame('delete', $noField?->actionFor(data: ['retentionMethod' => 'anonymise']));

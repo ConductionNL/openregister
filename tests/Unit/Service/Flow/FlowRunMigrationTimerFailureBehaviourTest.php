@@ -50,6 +50,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Kernel\Contracts\TimerAnchorMove
  * @uses \OCA\OpenRegister\Kernel\Contracts\TimerChange
  * @uses \OCA\OpenRegister\Service\Flow\FlowRunMigrationRun
+ * @uses \OCA\OpenRegister\Service\Flow\FlowRunValues
  */
 class FlowRunMigrationTimerFailureBehaviourTest extends TestCase {
 

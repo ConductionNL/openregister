@@ -188,7 +188,7 @@ class RelatedRetentionRecalculationJob extends QueuedJob {
 	 * @return bool True when it got a new destruction date
 	 */
 	private function recalculateOne(ObjectEntity $object, RetentionDependantPlace $place): bool {
-		$reference = $this->rules->calculator->referenceOf(value: (($object->getObject() ?? [])[$place->relation] ?? null));
+		$reference = $this->rules->calculator->referenceOf(value: ($object->getObject()[$place->relation] ?? null));
 		if ($reference === null || str_ends_with($reference, $place->sourceUuid) === false) {
 			return false;
 		}

@@ -43,6 +43,7 @@ use UnexpectedValueException;
  * @uses \OCA\OpenRegister\Service\Flow\FlowConnectivity
  * @uses \OCA\OpenRegister\Service\Flow\FlowGraph
  * @uses \OCA\OpenRegister\Service\Flow\FlowPreflightStep
+ * @uses \OCA\OpenRegister\Service\Flow\FlowEdgeConditions
  */
 class FlowNodePreflightTest extends TestCase {
 	use FiltersFlowLevelFindings;

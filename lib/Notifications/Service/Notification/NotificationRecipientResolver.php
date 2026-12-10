@@ -35,7 +35,7 @@ namespace OCA\OpenRegister\Notifications\Service\Notification;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectWatchersInterface;
-use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
 use OCP\IGroup;
 use OCP\IGroupManager;
 use OCP\IServerContainer;
@@ -520,7 +520,7 @@ class NotificationRecipientResolver implements NotificationRecipientResolverInte
 			return [];
 		}
 
-		$readable = $this->serverContainer->get(PermissionHandlerInterface::class)
+		$readable = $this->serverContainer->get(ObjectAccessInterface::class)
 			->getReadableByUsers(object: $object);
 		if ($readable === []) {
 			return $uids;

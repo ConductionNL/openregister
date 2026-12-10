@@ -29,6 +29,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Decision;
 
+use OCA\OpenRegister\Kernel\Contracts\Processes\ProcessSettingKeysInterface;
 use OCA\OpenRegister\Kernel\Contracts\ReviewPolicyInterface;
 
 /**
@@ -41,12 +42,12 @@ final class ReviewPolicy implements ReviewPolicyInterface {
 	/**
 	 * The schema configuration key.
 	 */
-	public const ANNOTATION = 'x-openregister-review';
+	public const ANNOTATION = ProcessSettingKeysInterface::REVIEW_POLICY_ANNOTATION;
 
 	/**
 	 * The instance default's key in the file settings, for files that belong to no schema.
 	 */
-	public const SETTINGS_KEY = 'anonymisationReview';
+	public const SETTINGS_KEY = ProcessSettingKeysInterface::REVIEW_POLICY_SETTINGS_KEY;
 
 	/**
 	 * Anyone who may write the subject may change its decision.

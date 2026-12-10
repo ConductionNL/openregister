@@ -57,6 +57,8 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Audit\AuditTrailCollaborators
  * @uses \OCA\OpenRegister\Db\AuditProcessContext
  * @uses \OCA\OpenRegister\Service\Lifecycle\LifecycleActionContext
+ * @uses \OCA\OpenRegister\Service\Audit\ActingAgentAttribution
+ * @uses \OCA\OpenRegister\Service\Audit\ActingAgentContext
  */
 final class AuditTrailReopenKindTest extends TestCase {
 

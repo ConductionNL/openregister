@@ -25,12 +25,16 @@ namespace OCA\OpenRegister\Service;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectArchivalMetadataInterface;
 
 /**
  * The methods of TmloService that callers outside its component use.
  * Callers depend on this interface, not on the class.
+ *
+ * What the save path asks comes from the Core port ObjectArchivalMetadataInterface,
+ * so the object write (Core) types against that port and not against this interface.
  */
-interface TmloServiceInterface {
+interface TmloServiceInterface extends ObjectArchivalMetadataInterface {
 
 	/**
 	 * Valid values for archiefstatus field.

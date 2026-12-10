@@ -302,11 +302,11 @@
             ],
             [
                 "getAppValue",
-                "notif_grp_pref/g1/global/meldingen/created"
+                "notif_grp_pref/g2/schema:s/meldingen/created"
             ],
             [
                 "getAppValue",
-                "notif_grp_pref/g2/schema:s/meldingen/created"
+                "notif_grp_pref/g1/global/meldingen/created"
             ],
             [
                 "getAppValue",

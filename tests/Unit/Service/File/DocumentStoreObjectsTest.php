@@ -41,6 +41,8 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(ObjectEntity::class)]
 #[UsesClass(Register::class)]
 #[UsesClass(Schema::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Register\RegisterSchemaIds::class)]
 class DocumentStoreObjectsTest extends TestCase {
 
 	private static function object(string $uuid, ?string $folder, array $data): ObjectEntity {

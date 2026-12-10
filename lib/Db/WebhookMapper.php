@@ -57,13 +57,8 @@ use Symfony\Component\Uid\Uuid;
  *
  * @link https://www.OpenRegister.app
  *
- * @method Webhook insert(Entity $entity)
- * @method Webhook update(Entity $entity)
  * @method Webhook insertOrUpdate(Entity $entity)
- * @method Webhook delete(Entity $entity)
- * @method Webhook find(int $id)
  * @method Webhook findEntity(IQueryBuilder $query)
- * @method Webhook[] findAll(int|null $limit=null, int|null $offset=null, array|null $filters=[])
  * @method list<Webhook> findEntities(IQueryBuilder $query)
  *
  * @template-extends QBMapper<Webhook>

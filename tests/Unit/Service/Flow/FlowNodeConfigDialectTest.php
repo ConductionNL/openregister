@@ -74,6 +74,7 @@ use UnexpectedValueException;
  * @uses \OCA\OpenRegister\Service\Flow\FlowExpressionDataOptions
  * @uses \OCA\OpenRegister\Service\Flow\FlowPreflightStep
  * @uses \OCA\OpenRegister\Service\Flow\Nodes\LogicNodeBase
+ * @uses \OCA\OpenRegister\Service\Flow\FlowEdgeConditions
  */
 class FlowNodeConfigDialectTest extends TestCase {
 	use FiltersFlowLevelFindings;

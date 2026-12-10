@@ -212,3 +212,21 @@ The real re-import SHALL report registers and schemas as created, updated and un
 - **WHEN** the re-import takes `portalAccount`'s authorization from the file over a local change
 - **THEN** the output counts 1 replaced block and names `portalAccount: authorization`
 - **AND** the panel's outcome note shows the count and `portalAccount: authorization` as a warning, after the administrator confirmed the re-import
+
+### Requirement: A flow authored in the flows register reaches the flow table when it is written (REQ-RDA-013)
+
+A flow saved as an object in register `flows`, schema `flow`, SHALL be copied into the flow table (`openregister_flows`) when it is created or updated, with the same uuid, so it can be listed, run and bundled like a flow saved through `/api/flows`. A new copy SHALL take the object's owner and organisation and SHALL arrive disabled. An update SHALL refresh the copied definition fields (name, description, trigger, trigger register and schema, cron, execution mode, nodes, edges, limits, annotations) and SHALL NOT change the copy's enabled flag, owner or organisation. An object that is not a flow definition (no nodes, no edges and no trigger) SHALL NOT be copied. A copy that cannot be made SHALL NOT fail the register write; the upgrade's migration step retries it.
+
+#### Scenario: A register-authored flow can be bundled
+
+- **GIVEN** an administrator saves a flow with a manual trigger and an end step as an object in register `flows`
+- **WHEN** they bundle its uuid with `POST /api/federated-config/bundle` (type `openregister.flows`)
+- **THEN** the bundle holds 1 flow with that name
+- **AND** `GET /api/flows` lists the uuid, disabled
+
+#### Scenario: An edit in the register keeps the flow switched on
+
+- **GIVEN** the table copy of a register-authored flow is enabled
+- **WHEN** the register object's name and description are edited
+- **THEN** the table copy carries the new name and description
+- **AND** it is still enabled

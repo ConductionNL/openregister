@@ -33,13 +33,14 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Relation;
 
 use Exception;
+use OCA\OpenRegister\Kernel\Contracts\Core\DeclarationRefusalInterface;
 
 /**
  * Raised when a relation declaration is refused at schema save time.
  *
  * @spec openspec/specs/referential-integrity/spec.md
  */
-final class RelationDeclarationException extends Exception {
+final class RelationDeclarationException extends Exception implements DeclarationRefusalInterface {
 	/**
 	 * Constructor.
 	 *

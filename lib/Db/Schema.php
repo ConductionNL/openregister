@@ -28,6 +28,7 @@ use Exception;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\Schema\InversedByNormaliser;
 use OCA\OpenRegister\Db\Schema\SchemaPropertyDocument;
+use OCA\OpenRegister\Db\Schema\InlineComposition;
 use JsonSerializable;
 use OCA\OpenRegister\Db\Schema\AnnotationVocabulary;
 use OCA\OpenRegister\Db\Schema\PropertyAuthorization;
@@ -58,7 +59,6 @@ use OCA\OpenRegister\Db\Schema\TopLevelAnnotationFold;
  * @method string|null getUri()
  * @method void setUri(?string $uri)
  * @method string|null getSlug()
- * @method void setSlug(?string $slug)
  * @method string|null getTitle()
  * @method void setTitle(?string $title)
  * @method string|null getDescription()
@@ -67,14 +67,8 @@ use OCA\OpenRegister\Db\Schema\TopLevelAnnotationFold;
  * @method void setVersion(?string $version)
  * @method string|null getSummary()
  * @method void setSummary(?string $summary)
- * @method array|null getRequired()
- * @method void setRequired(array|string|null $required)
- * @method array|null getProperties()
  * @method void setProperties(?array $properties)
- * @method array|null getArchive()
  * @method void setArchive(?array $archive)
- * @method array<string, mixed>|null getFacets()
- * @method void setFacets(?array $facets)
  * @method string|null getSource()
  * @method void setSource(?string $source)
  * @method bool getHardValidation()
@@ -103,8 +97,6 @@ use OCA\OpenRegister\Db\Schema\TopLevelAnnotationFold;
  * @method void setSharedWith(?array $sharedWith)
  * @method DateTime|null getDeleted()
  * @method void setDeleted(?DateTime $deleted)
- * @method array|null getConfiguration()
- * @method void setConfiguration(?array $configuration)
  * @method array|null getHooks()
  * @method void setHooks(?array $hooks)
  * @method array|null getMail()
@@ -1014,6 +1006,30 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	}//end hasEncryptedProperties()
 
 	/**
+	 * The names of the properties declared personal data (`x-openregister-personal: true`).
+	 *
+	 * An export asked to leave personal data out drops these columns and keys
+	 * (dossiq#5323).
+	 *
+	 * @return array<int, string> The personal property names, in schema order.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-export-must-support-filtering-and-column-selection
+	 */
+	public function getPersonalProperties(): array {
+		$result = [];
+
+		foreach (($this->properties ?? []) as $propertyName => $propertyConfig) {
+			if (is_array($propertyConfig) === true
+				&& ($propertyConfig['x-openregister-personal'] ?? null) === true
+			) {
+				$result[] = (string)$propertyName;
+			}
+		}
+
+		return $result;
+	}//end getPersonalProperties()
+
+	/**
 	 * Get the names of all properties declared encrypted (`x-openregister-encrypted: true`).
 	 *
 	 * @return array<int, string> List of encrypted property names
@@ -1500,11 +1516,15 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	/**
 	 * Converts schema to an object representation
 	 *
-	 * Creates a standard object representation of the schema for API use
+	 * Creates a standard object representation of the schema for API use. The `allOf`, `oneOf`
+	 * and `anyOf` subschemas declared inline are carried along, so the validator enforces them;
+	 * entries that name another schema are resolved by SchemaComposition instead.
 	 *
 	 * @param IURLGenerator $urlGenerator The URL generator for URLs in the schema
 	 *
 	 * @return stdClass A standard object representation of the schema
+	 *
+	 * @spec openspec/specs/object-validation/spec.md#requirement-a-schemas-inline-composition-subschemas-are-enforced
 	 */
 	public function getSchemaObject(IURLGenerator $urlGenerator): stdClass {
 		$schema = new stdClass();
@@ -1516,6 +1536,10 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 		$schema->{'$schema'} = 'https://json-schema.org/draft/2020-12/schema';
 		$schema->{'$id'} = $urlGenerator->getBaseUrl() . '/apps/openregister/api/v1/schemas/' . $this->uuid;
 		$schema->properties = (new SchemaPropertyDocument())->render(properties: ($this->properties ?? []));
+		$composition = (new InlineComposition())->keywords(allOf: $this->allOf, oneOf: $this->oneOf, anyOf: $this->anyOf);
+		foreach ($composition as $keyword => $subschemas) {
+			$schema->{$keyword} = $subschemas;
+		}
 
 		return $schema;
 	}//end getSchemaObject()

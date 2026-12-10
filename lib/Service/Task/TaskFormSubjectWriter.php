@@ -95,13 +95,19 @@ final class TaskFormSubjectWriter {
 			return [];
 		}
 
-		// A field form needs a subject, whichever path writes it.
-		$objectUuid = self::subjectOf(task: $submission->task);
+		// A field form that can write the subject needs one, whichever path
+		// writes it. A form of answers only writes nothing to the subject,
+		// so a subject-less flow task may carry one.
 		$action = self::actionOf(form: $form);
 		if ($action !== null) {
+			$objectUuid = self::subjectOf(task: $submission->task);
 			$this->transition(target: new TaskSubjectTransition(objectUuid: $objectUuid, action: $action), data: $submission->data);
 
 			return [];
+		}
+
+		if (self::answersOnly(form: $form) === false) {
+			self::subjectOf(task: $submission->task);
 		}
 
 		return $this->writeInline(submission: $submission, form: $form);
@@ -178,6 +184,19 @@ final class TaskFormSubjectWriter {
 
 		return $answers;
 	}//end writeInline()
+
+	/**
+	 * Whether every inline field is an answer, so the form never writes the subject.
+	 *
+	 * @param array<string, mixed> $form The resolved form description.
+	 *
+	 * @return bool True when the form declares fields and all of them are answers.
+	 */
+	private static function answersOnly(array $form): bool {
+		$fields = (array)($form['fields'] ?? []);
+
+		return $fields !== [] && count(self::answerFields(form: $form)) === count($fields);
+	}//end answersOnly()
 
 	/**
 	 * The inline fields the step keeps on the task instead of the subject.

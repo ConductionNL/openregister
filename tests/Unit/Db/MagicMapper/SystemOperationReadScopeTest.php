@@ -85,6 +85,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicRbacSupport;
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\ClassificationListTerm::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\ClearanceResolver::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\TokenGrantNarrower::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Rbac\NarrowedAuthorization::class)]
 class SystemOperationReadScopeTest extends TestCase {
 
 	/**

@@ -20,6 +20,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Object;
 
+use DateTime;
+use OCA\OpenRegister\Db\EmptyPropertyClaim;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectWriterInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
@@ -76,6 +78,19 @@ final class ObjectWrites implements ObjectWriterInterface {
 	}//end update()
 
 	/**
+	 * Delete an object row through the mapper, as the mapper's own delete().
+	 *
+	 * @param ObjectEntity $object The object.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function delete(ObjectEntity $object): void {
+		$this->mapper->delete(entity: $object);
+	}//end delete()
+
+	/**
 	 * Save an object through the full save path.
 	 *
 	 * @param array<string, mixed> $data    The object data.
@@ -88,6 +103,20 @@ final class ObjectWrites implements ObjectWriterInterface {
 	public function save(array $data, ObjectSaveOptions $options): ObjectEntity {
 		return $this->saver->saveObject(data: $data, options: $options);
 	}//end save()
+
+	/**
+	 * Save an object through the full save path with `_rbac: false, _multitenancy: false`.
+	 *
+	 * @param array<string, mixed> $data    The object data.
+	 * @param ObjectSaveOptions    $options Register, schema, uuid and save flags.
+	 *
+	 * @return ObjectEntity The saved object.
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function saveUnscoped(array $data, ObjectSaveOptions $options): ObjectEntity {
+		return $this->saver->saveObject(data: $data, options: $options, _rbac: false, _multitenancy: false);
+	}//end saveUnscoped()
 
 	/**
 	 * Validate object data against a schema.
@@ -117,6 +146,20 @@ final class ObjectWrites implements ObjectWriterInterface {
 	}//end releaseRunLocks()
 
 	/**
+	 * Release the object locks whose holding run is terminal, gone or expired.
+	 *
+	 * @param DateTime $now   The sweep's clock.
+	 * @param int      $limit The batch ceiling.
+	 *
+	 * @return int The number of locks released.
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function sweepOrphanedRunLocks(DateTime $now, int $limit=100): int {
+		return $this->runLocks->sweepOrphaned(now: $now, limit: $limit);
+	}//end sweepOrphanedRunLocks()
+
+	/**
 	 * Recompute a master record from its source records.
 	 *
 	 * @param string $objectUuid The master record's uuid.
@@ -128,4 +171,27 @@ final class ObjectWrites implements ObjectWriterInterface {
 	public function recomputeMaster(string $objectUuid): void {
 		$this->masters->recompute(masterUuid: $objectUuid);
 	}//end recomputeMaster()
+
+	/**
+	 * Run a write that fills one property only while it is still empty, by the mapper's request-scoped claim.
+	 *
+	 * @param string   $uuid     The object's uuid.
+	 * @param string   $property The property the write fills.
+	 * @param callable $write    The write.
+	 *
+	 * @return mixed What the write returned.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) EmptyPropertyClaim is the request-scoped claim the mapper reads.
+	 *
+	 * @spec openspec/specs/declared-actions/spec.md
+	 */
+	#[\Override]
+	public function fillWhileEmpty(string $uuid, string $property, callable $write): mixed {
+		EmptyPropertyClaim::hold(uuid: $uuid, property: $property);
+		try {
+			return $write();
+		} finally {
+			EmptyPropertyClaim::consume(uuid: $uuid);
+		}
+	}//end fillWhileEmpty()
 }//end class

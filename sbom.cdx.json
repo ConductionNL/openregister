@@ -7,7 +7,7 @@
     "tools": [
       {
         "name": "composer",
-        "version": "2.10.2"
+        "version": "2.8.12"
       },
       {
         "vendor": "cyclonedx",
@@ -339,23 +339,28 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://api.github.com/repos/ConductionNL/sapp/zipball/610eaf69967b1c53fac49d00355115dd7e052f6b",
-          "comment": "dist reference: 610eaf69967b1c53fac49d00355115dd7e052f6b"
+          "url": "https://api.github.com/repos/ConductionNL/sapp/zipball/305d78a1f5fa29e48d5ad568a420e8922f4387a9",
+          "comment": "dist reference: 305d78a1f5fa29e48d5ad568a420e8922f4387a9"
         },
         {
           "type": "vcs",
           "url": "https://github.com/ConductionNL/sapp.git",
-          "comment": "source reference: 610eaf69967b1c53fac49d00355115dd7e052f6b"
+          "comment": "source reference: 305d78a1f5fa29e48d5ad568a420e8922f4387a9"
+        },
+        {
+          "type": "vcs",
+          "url": "https://github.com/ConductionNL/sapp/tree/feat/chained-filter-text-replace",
+          "comment": "as detected from Composer manifest 'support.source'"
         }
       ],
       "properties": [
         {
           "name": "cdx:composer:package:distReference",
-          "value": "610eaf69967b1c53fac49d00355115dd7e052f6b"
+          "value": "305d78a1f5fa29e48d5ad568a420e8922f4387a9"
         },
         {
           "name": "cdx:composer:package:sourceReference",
-          "value": "610eaf69967b1c53fac49d00355115dd7e052f6b"
+          "value": "305d78a1f5fa29e48d5ad568a420e8922f4387a9"
         },
         {
           "name": "cdx:composer:package:type",
@@ -409,110 +414,6 @@
         {
           "name": "cdx:composer:package:sourceReference",
           "value": "4189372ffeff09bf14f731f67a9de90c7b413ebe"
-        },
-        {
-          "name": "cdx:composer:package:type",
-          "value": "library"
-        }
-      ]
-    },
-    {
-      "bom-ref": "elastic/transport-9.0.1.0",
-      "type": "library",
-      "name": "transport",
-      "version": "v9.0.1",
-      "group": "elastic",
-      "description": "HTTP transport PHP library for Elastic products",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "purl": "pkg:composer/elastic/transport@v9.0.1",
-      "externalReferences": [
-        {
-          "type": "distribution",
-          "url": "https://api.github.com/repos/elastic/elastic-transport-php/zipball/3488b9d070e220f2a1ebdb500e6c588069f1897f",
-          "comment": "dist reference: 3488b9d070e220f2a1ebdb500e6c588069f1897f"
-        },
-        {
-          "type": "vcs",
-          "url": "https://github.com/elastic/elastic-transport-php.git",
-          "comment": "source reference: 3488b9d070e220f2a1ebdb500e6c588069f1897f"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/elastic/elastic-transport-php/issues",
-          "comment": "as detected from Composer manifest 'support.issues'"
-        },
-        {
-          "type": "vcs",
-          "url": "https://github.com/elastic/elastic-transport-php/tree/v9.0.1",
-          "comment": "as detected from Composer manifest 'support.source'"
-        }
-      ],
-      "properties": [
-        {
-          "name": "cdx:composer:package:distReference",
-          "value": "3488b9d070e220f2a1ebdb500e6c588069f1897f"
-        },
-        {
-          "name": "cdx:composer:package:sourceReference",
-          "value": "3488b9d070e220f2a1ebdb500e6c588069f1897f"
-        },
-        {
-          "name": "cdx:composer:package:type",
-          "value": "library"
-        }
-      ]
-    },
-    {
-      "bom-ref": "elasticsearch/elasticsearch-9.5.0.0",
-      "type": "library",
-      "name": "elasticsearch",
-      "version": "v9.5.0",
-      "group": "elasticsearch",
-      "description": "PHP Client for Elasticsearch",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "purl": "pkg:composer/elasticsearch/elasticsearch@v9.5.0",
-      "externalReferences": [
-        {
-          "type": "distribution",
-          "url": "https://api.github.com/repos/elastic/elasticsearch-php/zipball/6fe5f99ea3a8b697f8c098399cc84d2339a9508d",
-          "comment": "dist reference: 6fe5f99ea3a8b697f8c098399cc84d2339a9508d"
-        },
-        {
-          "type": "vcs",
-          "url": "https://github.com/elastic/elasticsearch-php.git",
-          "comment": "source reference: 6fe5f99ea3a8b697f8c098399cc84d2339a9508d"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/elastic/elasticsearch-php/issues",
-          "comment": "as detected from Composer manifest 'support.issues'"
-        },
-        {
-          "type": "vcs",
-          "url": "https://github.com/elastic/elasticsearch-php/tree/v9.5.0",
-          "comment": "as detected from Composer manifest 'support.source'"
-        }
-      ],
-      "properties": [
-        {
-          "name": "cdx:composer:package:distReference",
-          "value": "6fe5f99ea3a8b697f8c098399cc84d2339a9508d"
-        },
-        {
-          "name": "cdx:composer:package:sourceReference",
-          "value": "6fe5f99ea3a8b697f8c098399cc84d2339a9508d"
         },
         {
           "name": "cdx:composer:package:type",
@@ -1005,190 +906,6 @@
         {
           "name": "cdx:composer:package:sourceReference",
           "value": "f8410afb73486ab895bb4792b879bdca62025b47"
-        },
-        {
-          "name": "cdx:composer:package:type",
-          "value": "library"
-        }
-      ]
-    },
-    {
-      "bom-ref": "nyholm/psr7-1.8.2.0",
-      "type": "library",
-      "name": "psr7",
-      "version": "1.8.2",
-      "group": "nyholm",
-      "description": "A fast PHP7 implementation of PSR-7",
-      "author": "Tobias Nyholm, Martijn van der Ven",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "purl": "pkg:composer/nyholm/psr7@1.8.2",
-      "externalReferences": [
-        {
-          "type": "distribution",
-          "url": "https://api.github.com/repos/Nyholm/psr7/zipball/a71f2b11690f4b24d099d6b16690a90ae14fc6f3",
-          "comment": "dist reference: a71f2b11690f4b24d099d6b16690a90ae14fc6f3"
-        },
-        {
-          "type": "vcs",
-          "url": "https://github.com/Nyholm/psr7.git",
-          "comment": "source reference: a71f2b11690f4b24d099d6b16690a90ae14fc6f3"
-        },
-        {
-          "type": "website",
-          "url": "https://tnyholm.se",
-          "comment": "as detected from Composer manifest 'homepage'"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/Nyholm/psr7/issues",
-          "comment": "as detected from Composer manifest 'support.issues'"
-        },
-        {
-          "type": "vcs",
-          "url": "https://github.com/Nyholm/psr7/tree/1.8.2",
-          "comment": "as detected from Composer manifest 'support.source'"
-        }
-      ],
-      "properties": [
-        {
-          "name": "cdx:composer:package:distReference",
-          "value": "a71f2b11690f4b24d099d6b16690a90ae14fc6f3"
-        },
-        {
-          "name": "cdx:composer:package:sourceReference",
-          "value": "a71f2b11690f4b24d099d6b16690a90ae14fc6f3"
-        },
-        {
-          "name": "cdx:composer:package:type",
-          "value": "library"
-        }
-      ]
-    },
-    {
-      "bom-ref": "open-telemetry/api-1.10.0.0",
-      "type": "library",
-      "name": "api",
-      "version": "1.10.0",
-      "group": "open-telemetry",
-      "description": "API for OpenTelemetry PHP.",
-      "author": "opentelemetry-php contributors",
-      "licenses": [
-        {
-          "license": {
-            "id": "Apache-2.0"
-          }
-        }
-      ],
-      "purl": "pkg:composer/open-telemetry/api@1.10.0",
-      "externalReferences": [
-        {
-          "type": "distribution",
-          "url": "https://api.github.com/repos/opentelemetry-php/api/zipball/7c029c4a6fd457094a20569bf98f93d95e9a7559",
-          "comment": "dist reference: 7c029c4a6fd457094a20569bf98f93d95e9a7559"
-        },
-        {
-          "type": "vcs",
-          "url": "https://github.com/opentelemetry-php/api.git",
-          "comment": "source reference: 7c029c4a6fd457094a20569bf98f93d95e9a7559"
-        },
-        {
-          "type": "chat",
-          "url": "https://app.slack.com/client/T08PSQ7BQ/C01NFPCV44V",
-          "comment": "as detected from Composer manifest 'support.chat'"
-        },
-        {
-          "type": "documentation",
-          "url": "https://opentelemetry.io/docs/languages/php",
-          "comment": "as detected from Composer manifest 'support.docs'"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/open-telemetry/opentelemetry-php/issues",
-          "comment": "as detected from Composer manifest 'support.issues'"
-        },
-        {
-          "type": "vcs",
-          "url": "https://github.com/open-telemetry/opentelemetry-php",
-          "comment": "as detected from Composer manifest 'support.source'"
-        }
-      ],
-      "properties": [
-        {
-          "name": "cdx:composer:package:distReference",
-          "value": "7c029c4a6fd457094a20569bf98f93d95e9a7559"
-        },
-        {
-          "name": "cdx:composer:package:sourceReference",
-          "value": "7c029c4a6fd457094a20569bf98f93d95e9a7559"
-        },
-        {
-          "name": "cdx:composer:package:type",
-          "value": "library"
-        }
-      ]
-    },
-    {
-      "bom-ref": "open-telemetry/context-1.5.0.0",
-      "type": "library",
-      "name": "context",
-      "version": "1.5.0",
-      "group": "open-telemetry",
-      "description": "Context implementation for OpenTelemetry PHP.",
-      "author": "opentelemetry-php contributors",
-      "licenses": [
-        {
-          "license": {
-            "id": "Apache-2.0"
-          }
-        }
-      ],
-      "purl": "pkg:composer/open-telemetry/context@1.5.0",
-      "externalReferences": [
-        {
-          "type": "distribution",
-          "url": "https://api.github.com/repos/opentelemetry-php/context/zipball/3c414b246e0dabb7d6145404e6a5e4536ca18d07",
-          "comment": "dist reference: 3c414b246e0dabb7d6145404e6a5e4536ca18d07"
-        },
-        {
-          "type": "vcs",
-          "url": "https://github.com/opentelemetry-php/context.git",
-          "comment": "source reference: 3c414b246e0dabb7d6145404e6a5e4536ca18d07"
-        },
-        {
-          "type": "chat",
-          "url": "https://app.slack.com/client/T08PSQ7BQ/C01NFPCV44V",
-          "comment": "as detected from Composer manifest 'support.chat'"
-        },
-        {
-          "type": "documentation",
-          "url": "https://opentelemetry.io/docs/languages/php",
-          "comment": "as detected from Composer manifest 'support.docs'"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/open-telemetry/opentelemetry-php/issues",
-          "comment": "as detected from Composer manifest 'support.issues'"
-        },
-        {
-          "type": "vcs",
-          "url": "https://github.com/open-telemetry/opentelemetry-php",
-          "comment": "as detected from Composer manifest 'support.source'"
-        }
-      ],
-      "properties": [
-        {
-          "name": "cdx:composer:package:distReference",
-          "value": "3c414b246e0dabb7d6145404e6a5e4536ca18d07"
-        },
-        {
-          "name": "cdx:composer:package:sourceReference",
-          "value": "3c414b246e0dabb7d6145404e6a5e4536ca18d07"
         },
         {
           "name": "cdx:composer:package:type",
@@ -5057,10 +4774,6 @@
       ],
       "properties": [
         {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/aix-ppc64"
         }
@@ -5095,10 +4808,6 @@
         }
       ],
       "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/android-arm64"
@@ -5135,10 +4844,6 @@
       ],
       "properties": [
         {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/android-arm"
         }
@@ -5173,10 +4878,6 @@
         }
       ],
       "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/android-x64"
@@ -5213,10 +4914,6 @@
       ],
       "properties": [
         {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/darwin-arm64"
         }
@@ -5251,10 +4948,6 @@
         }
       ],
       "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/darwin-x64"
@@ -5291,10 +4984,6 @@
       ],
       "properties": [
         {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/freebsd-arm64"
         }
@@ -5329,10 +5018,6 @@
         }
       ],
       "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/freebsd-x64"
@@ -5369,10 +5054,6 @@
       ],
       "properties": [
         {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/linux-arm64"
         }
@@ -5407,10 +5088,6 @@
         }
       ],
       "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/linux-arm"
@@ -5447,10 +5124,6 @@
       ],
       "properties": [
         {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/linux-ia32"
         }
@@ -5485,10 +5158,6 @@
         }
       ],
       "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/linux-loong64"
@@ -5525,10 +5194,6 @@
       ],
       "properties": [
         {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/linux-mips64el"
         }
@@ -5563,10 +5228,6 @@
         }
       ],
       "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/linux-ppc64"
@@ -5603,10 +5264,6 @@
       ],
       "properties": [
         {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/linux-riscv64"
         }
@@ -5641,10 +5298,6 @@
         }
       ],
       "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/linux-s390x"
@@ -5681,10 +5334,6 @@
       ],
       "properties": [
         {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/linux-x64"
         }
@@ -5719,10 +5368,6 @@
         }
       ],
       "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/netbsd-arm64"
@@ -5759,10 +5404,6 @@
       ],
       "properties": [
         {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/netbsd-x64"
         }
@@ -5797,10 +5438,6 @@
         }
       ],
       "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/openbsd-arm64"
@@ -5837,10 +5474,6 @@
       ],
       "properties": [
         {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/openbsd-x64"
         }
@@ -5875,10 +5508,6 @@
         }
       ],
       "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/openharmony-arm64"
@@ -5915,10 +5544,6 @@
       ],
       "properties": [
         {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/sunos-x64"
         }
@@ -5953,10 +5578,6 @@
         }
       ],
       "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/win32-arm64"
@@ -5993,10 +5614,6 @@
       ],
       "properties": [
         {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/win32-ia32"
         }
@@ -6031,10 +5648,6 @@
         }
       ],
       "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/win32-x64"
@@ -7870,10 +7483,6 @@
         }
       ],
       "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@napi-rs/lzma-linux-x64-gnu"
@@ -9821,10 +9430,6 @@
       ],
       "properties": [
         {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-android-arm-eabi"
         }
@@ -9859,10 +9464,6 @@
         }
       ],
       "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-android-arm64"
@@ -9899,10 +9500,6 @@
       ],
       "properties": [
         {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-darwin-arm64"
         }
@@ -9937,10 +9534,6 @@
         }
       ],
       "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-darwin-x64"
@@ -9977,10 +9570,6 @@
       ],
       "properties": [
         {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-freebsd-arm64"
         }
@@ -10015,10 +9604,6 @@
         }
       ],
       "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-freebsd-x64"
@@ -10055,10 +9640,6 @@
       ],
       "properties": [
         {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-linux-arm-gnueabihf"
         }
@@ -10093,10 +9674,6 @@
         }
       ],
       "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-linux-arm-musleabihf"
@@ -10133,10 +9710,6 @@
       ],
       "properties": [
         {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-linux-arm64-gnu"
         }
@@ -10171,10 +9744,6 @@
         }
       ],
       "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-linux-arm64-musl"
@@ -10211,10 +9780,6 @@
       ],
       "properties": [
         {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-linux-loong64-gnu"
         }
@@ -10249,10 +9814,6 @@
         }
       ],
       "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-linux-loong64-musl"
@@ -10289,10 +9850,6 @@
       ],
       "properties": [
         {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-linux-ppc64-gnu"
         }
@@ -10327,10 +9884,6 @@
         }
       ],
       "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-linux-ppc64-musl"
@@ -10367,10 +9920,6 @@
       ],
       "properties": [
         {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-linux-riscv64-gnu"
         }
@@ -10405,10 +9954,6 @@
         }
       ],
       "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-linux-riscv64-musl"
@@ -10445,10 +9990,6 @@
       ],
       "properties": [
         {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-linux-s390x-gnu"
         }
@@ -10483,10 +10024,6 @@
         }
       ],
       "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-linux-x64-gnu"
@@ -10523,10 +10060,6 @@
       ],
       "properties": [
         {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-linux-x64-musl"
         }
@@ -10561,10 +10094,6 @@
         }
       ],
       "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-openbsd-x64"
@@ -10601,10 +10130,6 @@
       ],
       "properties": [
         {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-openharmony-arm64"
         }
@@ -10639,10 +10164,6 @@
         }
       ],
       "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-win32-arm64-msvc"
@@ -10679,10 +10200,6 @@
       ],
       "properties": [
         {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-win32-ia32-msvc"
         }
@@ -10718,10 +10235,6 @@
       ],
       "properties": [
         {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-win32-x64-gnu"
         }
@@ -10756,10 +10269,6 @@
         }
       ],
       "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-win32-x64-msvc"
@@ -18687,10 +18196,6 @@
         }
       ],
       "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/fsevents"
@@ -29569,27 +29074,6 @@
       "ref": "dragonmantank/cron-expression-3.6.1.0"
     },
     {
-      "ref": "elastic/transport-9.0.1.0",
-      "dependsOn": [
-        "nyholm/psr7-1.8.2.0",
-        "open-telemetry/api-1.10.0.0",
-        "php-http/httplug-2.4.1.0",
-        "psr/http-client-1.0.3.0",
-        "psr/http-factory-1.1.0.0",
-        "psr/http-message-2.0.0.0",
-        "psr/log-3.0.2.0"
-      ]
-    },
-    {
-      "ref": "elasticsearch/elasticsearch-9.5.0.0",
-      "dependsOn": [
-        "elastic/transport-9.0.1.0",
-        "psr/http-client-1.0.3.0",
-        "psr/http-message-2.0.0.0",
-        "psr/log-3.0.2.0"
-      ]
-    },
-    {
       "ref": "guzzlehttp/guzzle-7.17.0.0",
       "dependsOn": [
         "guzzlehttp/promises-2.6.2.0",
@@ -29641,27 +29125,6 @@
         "spomky-labs/base64url-2.0.4.0",
         "symfony/polyfill-php83-1.43.0.0",
         "web-token/jwt-library-4.3.1.0"
-      ]
-    },
-    {
-      "ref": "nyholm/psr7-1.8.2.0",
-      "dependsOn": [
-        "psr/http-factory-1.1.0.0",
-        "psr/http-message-2.0.0.0"
-      ]
-    },
-    {
-      "ref": "open-telemetry/api-1.10.0.0",
-      "dependsOn": [
-        "open-telemetry/context-1.5.0.0",
-        "psr/log-3.0.2.0",
-        "symfony/polyfill-php82-1.43.0.0"
-      ]
-    },
-    {
-      "ref": "open-telemetry/context-1.5.0.0",
-      "dependsOn": [
-        "symfony/polyfill-php82-1.43.0.0"
       ]
     },
     {
@@ -29935,7 +29398,6 @@
         "adbario/php-dot-notation-3.6.0.0",
         "ddn/sapp-dev-feat/chained-filter-text-replace",
         "dragonmantank/cron-expression-3.6.1.0",
-        "elasticsearch/elasticsearch-9.5.0.0",
         "guzzlehttp/guzzle-7.17.0.0",
         "jwadhams/json-logic-php-1.5.1.0",
         "minishlink/web-push-11.0.0.0",

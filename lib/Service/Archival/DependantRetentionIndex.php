@@ -128,7 +128,7 @@ class DependantRetentionIndex implements DependantRetentionIndexInterface {
 	 * @return array{schema: Schema, relation: string, property: string, target: string|null}|null The entry.
 	 */
 	private function entryFor(Schema $schema): array|null {
-		$archive = ($schema->getArchive() ?? []);
+		$archive = $schema->getArchive();
 		if ($this->followsARelation(archive: $archive) === false) {
 			return null;
 		}
@@ -174,7 +174,7 @@ class DependantRetentionIndex implements DependantRetentionIndexInterface {
 	 * @return string|null The referenced schema's id, uuid or slug, as written
 	 */
 	private function targetOf(Schema $schema, string $relation): ?string {
-		$definition = (($schema->getProperties() ?? [])[$relation] ?? []);
+		$definition = ($schema->getProperties()[$relation] ?? []);
 		if (is_array($definition) === false) {
 			return null;
 		}

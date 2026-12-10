@@ -1093,14 +1093,66 @@ class ImportServiceTest extends TestCase {
 
 		$register = $this->createRegister(1);
 
-		// Register provided but no schema - triggers processMultiSchemaSpreadsheetAsync.
-		// getSchemaBySlug is called before the try block, so the exception propagates.
+		// Register provided but no schema: the sheet title names no schema, so the
+		// sheet is reported in the summary instead of aborting the import.
 		$this->schemaMapper->method('find')
 			->willThrowException(new \OCP\AppFramework\Db\DoesNotExistException('Not found'));
+		$this->objectService->expects($this->never())->method('saveObjects');
 
 		try {
-			$this->expectException(\OCP\AppFramework\Db\DoesNotExistException::class);
-			$this->service->importFromExcel(request: new ImportRequest(filePath: $tmpFile, scope: new ImportScope(register: $register)));
+			$result = $this->service->importFromExcel(request: new ImportRequest(filePath: $tmpFile, scope: new ImportScope(register: $register)));
+			$sheet = reset($result);
+			$this->assertNull($sheet['schema']);
+			$this->assertSame(0, $sheet['found']);
+			$this->assertSame('SchemaNotFoundException', $sheet['errors'][0]['type']);
+		} finally {
+			@unlink($tmpFile);
+		}
+	}
+
+	/**
+	 * A sheet naming no schema is skipped with an error; the next sheet still imports.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md
+	 */
+	public function testImportFromExcelMultiSchemaSkipsSheetWithoutSchemaAndContinues(): void {
+		$tmpFile = $this->createMultiSheetExcel([
+			'orders' => [
+				'headers' => ['name'],
+				'rows' => [['Lost']],
+			],
+			'test-schema' => [
+				'headers' => ['name'],
+				'rows' => [['John']],
+			],
+		]);
+
+		$register = $this->createRegister(1);
+		$schema = $this->createSchema(2, ['name' => ['type' => 'string']]);
+
+		$this->schemaMapper->method('find')
+			->willReturnCallback(function ($ref) use ($schema) {
+				if ($ref === 'test-schema') {
+					return $schema;
+				}
+				throw new \OCP\AppFramework\Db\DoesNotExistException('Not found');
+			});
+		$this->objectService->expects($this->once())
+			->method('saveObjects')
+			->willReturn([
+				'saved' => [['@self' => ['id' => 'uuid-1']]],
+				'updated' => [],
+				'unchanged' => [],
+			]);
+
+		try {
+			$result = $this->service->importFromExcel(request: new ImportRequest(filePath: $tmpFile, scope: new ImportScope(register: $register)));
+			$this->assertArrayHasKey('orders', $result);
+			$this->assertSame('SchemaNotFoundException', $result['orders']['errors'][0]['type']);
+			$this->assertSame('No matching schema found for sheet: orders', $result['orders']['errors'][0]['error']);
+			$this->assertNull($result['orders']['schema']);
+			$this->assertSame(2, $result['test-schema']['schema']['id']);
+			$this->assertSame(1, $result['test-schema']['found']);
 		} finally {
 			@unlink($tmpFile);
 		}

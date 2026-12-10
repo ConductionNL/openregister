@@ -20,7 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Gdpr\Subject;
 
-use OCA\OpenRegister\Db\MagicMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Gdpr\Subject\SubjectObjectLoader;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -37,7 +37,7 @@ use RuntimeException;
  */
 final class SubjectObjectLoaderScopeTest extends TestCase {
 
-	private MagicMapperInterface&MockObject $mapper;
+	private ObjectReaderInterface&MockObject $mapper;
 
 	private LoggerInterface&MockObject $logger;
 
@@ -50,7 +50,7 @@ final class SubjectObjectLoaderScopeTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->mapper = $this->createMock(MagicMapperInterface::class);
+		$this->mapper = $this->createMock(ObjectReaderInterface::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->loader = new SubjectObjectLoader(objectMapper: $this->mapper, logger: $this->logger);
 	}//end setUp()

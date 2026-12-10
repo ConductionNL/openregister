@@ -57,6 +57,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\ObjectAction\ObjectActionDeclarations
  * @uses \OCA\OpenRegister\Service\ObjectAction\ObjectActionRequest
  * @uses \OCA\OpenRegister\Service\ObjectAction\ObjectActionSelection
+ * @uses \OCA\OpenRegister\Service\Object\ClientWrite
  */
 class ObjectCreateAndActionsSelectionTest extends TestCase {
 	private function controls(array $params, WriteCaller $caller): ObjectCreateControls {

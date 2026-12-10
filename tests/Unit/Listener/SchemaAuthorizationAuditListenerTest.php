@@ -14,7 +14,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Listener;
 
 use OCA\OpenRegister\Db\AuditTrail;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
+use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Event\SchemaDeletedEvent;
 use OCA\OpenRegister\Event\SchemaUpdatedEvent;
@@ -68,7 +68,7 @@ final class SchemaAuthorizationAuditListenerTest extends TestCase {
 	 * @return SchemaAuthorizationAuditListener
 	 */
 	private function listener(bool $failing = false): SchemaAuthorizationAuditListener {
-		$mapper = $this->createMock(AuditTrailMapperInterface::class);
+		$mapper = $this->createMock(AuditTrailMapper::class);
 		$mapper->method('insertAuditTrails')->willReturnCallback(
 			function (array $entries) use ($failing): int {
 				if ($failing === true) {

@@ -30,16 +30,10 @@ use OCP\Files\Node;
  * Gives openregister's own account and moves files and folders into it.
  *
  * The account and the file move are the Core port FileAccountInterface, which the file handlers
- * ask; this interface adds the folder move and the optional sharing handler.
+ * ask; this interface adds the folder move and the optional sharing handler. The account's user
+ * name, APP_USER, is inherited from the port.
  */
 interface FileOwnershipHandlerInterface extends FileAccountInterface {
-
-	/**
-	 * Application user name: the account openregister owns its files under.
-	 *
-	 * @var string
-	 */
-	public const APP_USER = 'openregister';
 
 	/**
 	 * Transfer file ownership to OpenRegister user and share with current user.

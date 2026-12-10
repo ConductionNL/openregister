@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller\Support;
 
-use OCA\OpenRegister\Files\Db\EntityRelationMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Files\EntityMentionDecisionsInterface;
 use OCA\OpenRegister\Db\GdprEntityMapperInterface;
 
 /**
@@ -34,14 +34,14 @@ final class GdprEntitiesMappers {
 	/**
 	 * Bundle the services.
 	 *
-	 * @param GdprEntityMapperInterface     $entityMapper         GDPR entity mapper
-	 * @param EntityRelationMapperInterface $entityRelationMapper Entity relation mapper
+	 * @param GdprEntityMapperInterface       $entityMapper         GDPR entity mapper
+	 * @param EntityMentionDecisionsInterface $entityRelationMapper Entity relation mapper
 	 *
 	 * @spec openspec/specs/avg-verwerkingsregister/spec.md
 	 */
 	public function __construct(
 		public readonly GdprEntityMapperInterface $entityMapper,
-		public readonly EntityRelationMapperInterface $entityRelationMapper,
+		public readonly EntityMentionDecisionsInterface $entityRelationMapper,
 	) {
 	}//end __construct()
 }//end class

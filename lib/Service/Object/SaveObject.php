@@ -108,7 +108,7 @@ use OCA\OpenRegister\Service\Object\SaveObject\SaveHelperMemo;
 use OCA\OpenRegister\Service\Object\SaveObject\SaveCascadeState;
 use OCA\OpenRegister\Service\Object\SaveObject\SaveLookups;
 use OCA\OpenRegister\Service\Object\SaveObject\SaveObjectServices;
-use OCA\OpenRegister\Service\File\FolderManagementHandler;
+use OCA\OpenRegister\Kernel\Contracts\Core\FolderBindingCheckInterface;
 use OCA\OpenRegister\Service\Object\SaveObject\LifecycleSeed;
 use OCA\OpenRegister\Service\Object\SaveObject\SharedWriteAttempt;
 use OCA\OpenRegister\Service\Object\SaveObject\ObjectSourceChange;
@@ -152,6 +152,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ExpressionDefaultsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
+use OCA\OpenRegister\Support\RouteUrlTemplate;
 use LogicException;
 
 /**
@@ -420,7 +421,7 @@ class SaveObject implements SaveObjectInterface {
 	 * @param SaveObjectServices         $services                Mappers, records, runtime, handlers, platform and tenancy.
 	 * @param PropertyRbacHandler        $propertyRbacHandler     Property-level RBAC handler.
 	 * @param PermissionHandlerInterface $permissionHandler       Checks the caller's create rights for each nested object a cascade creates.
-	 * @param FolderManagementHandler    $folderManagementHandler Folder access-control gateway.
+	 * @param FolderBindingCheckInterface $folderManagementHandler Checks a folder the caller supplies before the object is bound to it.
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 * @spec openspec/specs/field-level-encryption/spec.md#requirement-flagged-properties-are-encrypted-on-save
@@ -429,7 +430,7 @@ class SaveObject implements SaveObjectInterface {
 		SaveObjectServices $services,
 		private readonly PropertyRbacHandler $propertyRbacHandler,
 		private readonly PermissionHandlerInterface $permissionHandler,
-		private readonly FolderManagementHandler $folderManagementHandler,
+		private readonly FolderBindingCheckInterface $folderManagementHandler,
 	) {
 		$mappers = $services->persistence->mappers;
 		$this->records = $services->persistence->records;
@@ -2258,7 +2259,7 @@ class SaveObject implements SaveObjectInterface {
 			return false;
 		}
 
-		foreach (($call->schema->getProperties() ?? []) as $name => $definition) {
+		foreach ($call->schema->getProperties() as $name => $definition) {
 			if (array_key_exists((string)$name, $call->data) === true && self::isCascadingDefinition(definition: $definition) === true) {
 				return true;
 			}
@@ -2331,7 +2332,7 @@ class SaveObject implements SaveObjectInterface {
 		$healed[$key] = true;
 		$this->objectEntityMapper->ensureTableForRegisterSchema(register: $register, schema: $schema);
 
-		foreach (($schema->getProperties() ?? []) as $definition) {
+		foreach ($schema->getProperties() as $definition) {
 			if (self::isCascadingDefinition(definition: $definition) === false) {
 				continue;
 			}
@@ -3416,7 +3417,7 @@ class SaveObject implements SaveObjectInterface {
 		$retentionService = $this->resolveRetentionService();
 		if ($retentionService !== null) {
 			$preparedObject = $retentionService->applyClassification(
-				update: new RecordUpdate(object: $preparedObject, schema: $call->schema, previousData: ($oldObjectData ?? []))
+				update: new RecordUpdate(object: $preparedObject, schema: $call->schema, previousData: $oldObjectData)
 			);
 		}
 
@@ -3685,7 +3686,7 @@ class SaveObject implements SaveObjectInterface {
 
 		$retentionService->guardClassificationOverride(
 			schema: $schema,
-			data: ($preparedObject->getObject() ?? [])
+			data: $preparedObject->getObject()
 		);
 
 		try {
@@ -3775,7 +3776,9 @@ class SaveObject implements SaveObjectInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) CascadeRun is a stateless helper over its arguments; there is nothing to inject.
 	 * ReferencePropertyRun is a stateless helper over its arguments; there is nothing to inject. ExpiryDeclaration is a stateless helper
-	 * over its arguments; there is nothing to inject.
+	 * over its arguments; there is nothing to inject. RouteUrlTemplate is a stateless helper over its arguments; there is nothing to inject.
+	 *
+	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-save-builds-the-objects-uri-without-loading-the-route-table
 	 */
 	private function prepareObjectForCreation(
 		ObjectEntity $objectEntity,
@@ -3802,11 +3805,14 @@ class SaveObject implements SaveObjectInterface {
 			$objectEntity->setUuid(Uuid::v4()->toRfc4122());
 		}
 
+		// A new uuid misses the router's URL cache, which would load the whole
+		// route table for it on every create: build it from a cached template.
 		$objectEntity->setUri(
 			$this->urlGenerator->getAbsoluteURL(
-				$this->urlGenerator->linkToRoute(
-					self::URL_PATH_IDENTIFIER,
-					[
+				RouteUrlTemplate::link(
+					urls: $this->urlGenerator,
+					route: self::URL_PATH_IDENTIFIER,
+					params: [
 						'register' => $objectEntity->getRegister(),
 						'schema' => $objectEntity->getSchema(),
 						'id' => $objectEntity->getUuid(),
@@ -4973,13 +4979,13 @@ class SaveObject implements SaveObjectInterface {
 		}
 
 		// An image is stored in its object form, whichever form it was sent in.
-		$data = (new ImageObjectForm())->apply(data: $data, properties: ($schema->getProperties() ?? []));
+		$data = (new ImageObjectForm())->apply(data: $data, properties: $schema->getProperties());
 
 		// Removed references are only cleaned up when the schema opts in. Read before
 		// the pre-cache below overwrites the entity's data with the incoming data.
 		$run->data = $data;
 		if (($schema->getConfiguration()['orphanCleanup'] ?? false) === true) {
-			$run->stored = ($objectEntity->getObject() ?? []);
+			$run->stored = $objectEntity->getObject();
 		}
 
 		// Pre-populate the name cache with the parent object's name before cascading.

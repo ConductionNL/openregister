@@ -466,7 +466,7 @@ class DeleteObjectTest extends TestCase {
 	/**
 	 * A soft delete is announced as a delete too, marked soft (#4299).
 	 *
-	 * @spec openspec/changes/a-delete-is-announced-and-can-notify/specs/object-events/spec.md
+	 * @spec openspec/specs/object-events/spec.md
 	 */
 	public function testASoftDeleteAnnouncesASoftDeletion(): void {
 		$object = $this->createObjectEntity('uuid-soft-event', '2', '5');
@@ -673,6 +673,60 @@ class DeleteObjectTest extends TestCase {
 			->with(AuditChangeCalls::matching([$object, null, 'delete']));
 
 		$this->handler->delete($object);
+	}
+
+	/**
+	 * A soft delete keeps the bound folder and its audit entry names it (#4299).
+	 */
+	public function testSoftDeleteAuditEntryNamesTheKeptFolder(): void {
+		$object = $this->createObjectEntity('uuid-6b');
+		$object->setFolder('4711');
+		$context = $this->makeContext($object);
+
+		$this->objectMapper->method('findAcrossAllSources')->willReturn($context);
+		$this->objectMapper->method('update')->willReturn($object);
+
+		$this->withNoUser();
+		$this->withAuditTrailsEnabled(true);
+
+		$marks = null;
+		$this->auditTrailMapper
+			->expects($this->once())
+			->method('recordChange')
+			->willReturnCallback(function (\OCA\OpenRegister\Db\AuditTrail\AuditedChange $change) use (&$marks) {
+				$marks = $change->marks;
+				return new \OCA\OpenRegister\Db\AuditTrail();
+			});
+
+		$this->handler->delete($object);
+
+		$this->assertSame(['keptFolder' => '4711'], $marks);
+	}
+
+	/**
+	 * A soft delete of an object without a folder adds no folder mark.
+	 */
+	public function testSoftDeleteWithoutFolderAddsNoMark(): void {
+		$object = $this->createObjectEntity('uuid-6c');
+		$context = $this->makeContext($object);
+
+		$this->objectMapper->method('findAcrossAllSources')->willReturn($context);
+		$this->objectMapper->method('update')->willReturn($object);
+
+		$this->withNoUser();
+		$this->withAuditTrailsEnabled(true);
+
+		$marks = null;
+		$this->auditTrailMapper
+			->method('recordChange')
+			->willReturnCallback(function (\OCA\OpenRegister\Db\AuditTrail\AuditedChange $change) use (&$marks) {
+				$marks = $change->marks;
+				return new \OCA\OpenRegister\Db\AuditTrail();
+			});
+
+		$this->handler->delete($object);
+
+		$this->assertSame([], $marks);
 	}
 
 	/**

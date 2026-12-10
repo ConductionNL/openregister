@@ -187,7 +187,7 @@ class ContentReportService implements ContentReportServiceInterface {
 			'version' => $object->getVersion(),
 			'name' => $object->getName(),
 			'owner' => $object->getOwner(),
-			'object' => ($object->getObject() ?? []),
+			'object' => ($object->getObject()),
 			'takenAt' => (new DateTime())->format('c'),
 		];
 	}//end snapshot()

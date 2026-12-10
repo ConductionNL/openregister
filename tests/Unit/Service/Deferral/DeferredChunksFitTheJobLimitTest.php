@@ -37,9 +37,11 @@ use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Listener\AnnotationNotificationListener;
 use OCA\OpenRegister\Service\Deferral\DeferralQueueServices;
+use OCA\OpenRegister\Service\Deferral\DeferredEntryStore;
 use OCA\OpenRegister\Service\Deferral\ListenerDeferralService;
 use OCA\OpenRegister\Notifications\Service\Notification\AnnotationNotificationDispatcher;
 use OCA\OpenRegister\Service\OrganisationService;
+use OCA\OpenRegister\Tests\Support\InMemoryDeferredEntryStore;
 use OCA\OpenRegister\Tests\Support\ShutdownFunctionSpy;
 use OCP\BackgroundJob\IJobList;
 use OCP\IAppConfig;
@@ -107,7 +109,7 @@ class DeferredChunksFitTheJobLimitTest extends TestCase {
 	 *
 	 * @return ListenerDeferralService
 	 */
-	private function deferral(int $limit = self::NC34_LIMIT): ListenerDeferralService {
+	private function deferral(int $limit = self::NC34_LIMIT, ?DeferredEntryStore $aside = null): ListenerDeferralService {
 		$jobList = $this->createMock(IJobList::class);
 		$jobList->method('add')->willReturnCallback(
 			function (string $job, mixed $argument) use ($limit): void {
@@ -138,7 +140,8 @@ class DeferredChunksFitTheJobLimitTest extends TestCase {
 			queue: new DeferralQueueServices(
 				jobList: $jobList,
 				appConfig: $this->createMock(IAppConfig::class),
-				logger: $logger
+				logger: $logger,
+				aside: $aside
 			),
 			argumentLimit: $limit,
 		);
@@ -297,7 +300,35 @@ class DeferredChunksFitTheJobLimitTest extends TestCase {
 	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-a-deferred-listener-chunk-fits-the-job-argument-limit
 	 */
 	public function testAnEntryTooLargeForAnyJobIsNamedAndTheRestGo(): void {
-		$deferral = $this->deferral();
+		$aside = new InMemoryDeferredEntryStore(test: $this);
+		$deferral = $this->deferral(aside: $aside->store);
+		$huge = ['uuid' => 'huge', 'trigger' => 'updated', 'payload' => str_repeat('x', 40000)];
+		$deferral->defer(jobClass: AnnotationNotificationDispatchJob::class, entry: ['uuid' => 'small-1', 'trigger' => 'updated']);
+		$deferral->defer(jobClass: AnnotationNotificationDispatchJob::class, entry: $huge);
+		$deferral->defer(jobClass: AnnotationNotificationDispatchJob::class, entry: ['uuid' => 'small-2', 'trigger' => 'updated']);
+
+		$deferral->flushAll();
+
+		// The large entry is delivered too, in its place, as a reference to the entry stored aside.
+		self::assertSame(['small-1', 'huge', 'small-2'], $this->enqueuedUuids());
+		self::assertSame([], $this->errors);
+		$stub = $this->enqueued[0]['entries'][1];
+		self::assertTrue(DeferredEntryStore::isStub(entry: $stub));
+		self::assertSame($huge, $aside->store->take(stub: $stub), 'the job gets the whole entry back');
+		self::assertSame([], $aside->files, 'a taken entry is removed');
+	}//end testAnEntryTooLargeForAnyJobIsNamedAndTheRestGo()
+
+	/**
+	 * When the entry cannot be stored aside it is left out and named, and the rest still go.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-a-deferred-listener-chunk-fits-the-job-argument-limit
+	 */
+	public function testAnEntryThatCannotBeStoredAsideIsNamedAndTheRestGo(): void {
+		$aside = new InMemoryDeferredEntryStore(test: $this);
+		$aside->failWrites = true;
+		$deferral = $this->deferral(aside: $aside->store);
 		$deferral->defer(jobClass: AnnotationNotificationDispatchJob::class, entry: ['uuid' => 'small-1', 'trigger' => 'updated']);
 		$deferral->defer(jobClass: AnnotationNotificationDispatchJob::class, entry: ['uuid' => 'huge', 'trigger' => 'updated', 'payload' => str_repeat('x', 40000)]);
 		$deferral->defer(jobClass: AnnotationNotificationDispatchJob::class, entry: ['uuid' => 'small-2', 'trigger' => 'updated']);
@@ -305,9 +336,9 @@ class DeferredChunksFitTheJobLimitTest extends TestCase {
 		$deferral->flushAll();
 
 		self::assertSame(['small-1', 'small-2'], $this->enqueuedUuids());
-		self::assertCount(1, $this->errors);
-		self::assertSame('huge', $this->errors[0][1]['uuid']);
-	}//end testAnEntryTooLargeForAnyJobIsNamedAndTheRestGo()
+		self::assertCount(2, $this->errors, 'the failed write and the left-out entry');
+		self::assertSame('huge', $this->errors[1][1]['uuid']);
+	}//end testAnEntryThatCannotBeStoredAsideIsNamedAndTheRestGo()
 
 	/**
 	 * Without an injected limit the service reads the running server's, and falls back to 4,000.

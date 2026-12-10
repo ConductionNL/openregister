@@ -113,6 +113,8 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Service\SystemOperationContext
  *
  * @spec openspec/specs/rbac-scopes/spec.md
+ * @uses \OCA\OpenRegister\Db\MagicMapper\RbacMatchValue
+ * @uses \OCA\OpenRegister\Service\Rbac\NarrowedAuthorization
  */
 final class MagicRbacFailClosedBranchesTest extends TestCase {
 	use RecordingQueryBuilderTrait;
