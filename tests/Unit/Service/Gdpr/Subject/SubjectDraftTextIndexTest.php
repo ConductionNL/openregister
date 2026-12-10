@@ -29,6 +29,7 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\Gdpr\Subject\SubjectDeclaredFieldIndex;
 use OCA\OpenRegister\Service\Gdpr\Subject\SubjectDraftTextIndex;
 use OCA\OpenRegister\Service\Gdpr\SubjectQuery;
+use OCA\OpenRegister\Service\Object\DraftListLens;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -115,7 +116,7 @@ class SubjectDraftTextIndexTest extends TestCase {
 		$this->assertSame([SubjectDraftTextIndex::CATEGORY], array_values(array_unique(array_column($found['uuid:d-1']['gdprEntities'], 'category'))));
 		$this->assertCount(3, $this->searches);
 		foreach ($this->searches as [$query, $rbac, $multitenancy]) {
-			$this->assertSame('only', $query['_drafts']);
+			$this->assertSame('true', $query['_drafts']);
 			$this->assertSame(1000, $query['_limit']);
 			$this->assertFalse($rbac);
 			$this->assertTrue($multitenancy);
@@ -148,4 +149,22 @@ class SubjectDraftTextIndexTest extends TestCase {
 
 		$this->assertSame(['uuid:d-3'], array_keys($found));
 	}//end testAnEmptySubjectSearchesNothingAndAFailingTableIsSkipped()
+
+	/**
+	 * The draft pass asks the list lens for drafts alone.
+	 *
+	 * `_drafts=only` is not a value the lens knows, so it read as the work list:
+	 * for an owner or an admin every published row, which the pass then
+	 * text-scanned and reported as the subject's (cov-newman-5, 10 Dec).
+	 *
+	 * @return void
+	 */
+	public function testTheSearchAsksTheLensForDraftsAlone(): void {
+		$this->index([])->discover(query: new SubjectQuery(subjectId: 'jan@example.nl'));
+
+		$this->assertNotSame([], $this->searches);
+		foreach ($this->searches as [$query]) {
+			$this->assertSame(DraftListLens::ONLY, (new DraftListLens())->modeFor(query: $query));
+		}
+	}//end testTheSearchAsksTheLensForDraftsAlone()
 }//end class

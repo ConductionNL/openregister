@@ -100,10 +100,12 @@ class ErasureRunner implements ErasureRunnerInterface {
 	public function run(ErasurePreview $record): array {
 		$run = new ApprovedErasureRun(record: $record);
 		$subject = new SubjectQuery(subjectId: $run->subject(), type: $record->getSubjectType());
-		$fresh = $this->previewService->preview(subject: $subject, eraseMode: $run->mode());
+		// One discovery serves the staleness check and the run: it scans every register.
+		$hits = $this->subjects->findSubjectObjects($subject);
+		$fresh = $this->previewService->previewFromHits(subject: $subject, eraseMode: $run->mode(), hits: $hits);
 		$this->refuseIfStale(record: $record, freshDigest: $fresh['digest']);
 
-		$run->hits = $this->hitsByUuid(subject: $subject);
+		$run->hits = $this->hitsByUuid(hits: $hits);
 		$run->outcome = $this->emptyOutcome(run: $run);
 		foreach ($fresh['items'] as $item) {
 			$this->runOne(run: $run, item: $item);
@@ -144,17 +146,17 @@ class ErasureRunner implements ErasureRunnerInterface {
 	/**
 	 * The subject's discovery hits, indexed by object uuid.
 	 *
-	 * @param SubjectQuery $subject The subject value and optional GdprEntity type filter, exact match.
+	 * @param array<int, array<string, mixed>> $hits DataSubjectRequestService::findSubjectObjects() output.
 	 *
 	 * @return array<string, array> The hits.
 	 */
-	private function hitsByUuid(SubjectQuery $subject): array {
-		$hits = [];
-		foreach ($this->subjects->findSubjectObjects($subject) as $hit) {
-			$hits[(string)($hit['object']->getUuid() ?? '')] = $hit;
+	private function hitsByUuid(array $hits): array {
+		$byUuid = [];
+		foreach ($hits as $hit) {
+			$byUuid[(string)($hit['object']->getUuid() ?? '')] = $hit;
 		}
 
-		return $hits;
+		return $byUuid;
 	}//end hitsByUuid()
 
 	/**
