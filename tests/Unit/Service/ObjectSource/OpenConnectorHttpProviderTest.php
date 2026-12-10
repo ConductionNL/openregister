@@ -291,4 +291,12 @@ final class OpenConnectorHttpProviderTest extends TestCase {
 		$this->assertFalse($lookup['configured']);
 		$this->assertNull($lookup['record']);
 	}
+
+	public function testTheConfiguredUpstreamIsAlwaysEnabledAndExternal(): void {
+		$upstream = new \OCA\OpenRegister\Service\ObjectSource\ConfiguredSourceUpstream(sourceId: 'src-1');
+
+		$this->assertTrue($upstream->isEnabled());
+		$this->assertSame('external', $upstream->getStorageStrategy());
+		$this->assertSame('src-1', $upstream->getOpenConnectorSource());
+	}
 }

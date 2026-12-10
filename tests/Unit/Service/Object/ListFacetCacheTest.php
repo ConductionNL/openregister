@@ -187,6 +187,29 @@ class ListFacetCacheTest extends TestCase {
 	}//end testAWriteToTheScopeMakesTheNextReadCompute()
 
 	/**
+	 * An anonymous caller is keyed with no groups, and no group lookup is made.
+	 *
+	 * @return void
+	 */
+	public function testAnAnonymousCallerIsKeyedWithNoGroups(): void {
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn(null);
+		$groupManager = $this->createMock(IGroupManager::class);
+		$groupManager->expects($this->never())->method('getUserGroupIds');
+		$responses = $this->createMock(FacetResponseCache::class);
+		$responses->expects($this->once())->method('keyFor')
+			->with(
+				['_facets' => ['status'], '_listFacetCaller' => ['groups' => [], 'organisation' => null]],
+				['_facets' => ['status']]
+			)
+			->willReturn('anon-key');
+
+		$cache = new ListFacetCache(responses: $responses, userSession: $session, groupManager: $groupManager);
+
+		$this->assertSame('anon-key', $cache->keyFor(query: ['_facets' => ['status'], '_limit' => 5], organisation: null));
+	}//end testAnAnonymousCallerIsKeyedWithNoGroups()
+
+	/**
 	 * Another group set or another active organisation is another question: property read rules and multitenancy depend on them.
 	 *
 	 * @return void
