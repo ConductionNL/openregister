@@ -4970,6 +4970,7 @@ OC.L10N.register(
     "Transform \"{type}\" (kept as stored)" : "Transformering \"{type}\" (behålls som lagrad)",
     "Transform for row {number}" : "Transformering för rad {number}",
     "Transform of row {number}:" : "Transformering för rad {number}:",
+    "Translatable" : "Översättningsbar",
     "Translate" : "Översätt",
     "Translate record fields with the provider Nextcloud's Task Processing offers. Nothing is sent until you choose it and confirm." : "Översätt postfält med leverantören som Nextclouds Task Processing erbjuder. Inget skickas förrän du väljer det och bekräftar.",
     "Translation" : "Översättning",
