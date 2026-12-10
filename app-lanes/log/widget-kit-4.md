@@ -26,3 +26,4 @@
 - 2026-12-10T11:11:41Z coordinator merged nextcloud-vue#3420 (gallery 4.2 drag/Add at… spec). Open: chain #3414-#3426, #3427
 - 2026-12-10T11:11:51Z coordinator merged nextcloud-vue#3427 (changelog). Open: chain #3414-#3426
 - 2026-12-10T11:11:49Z coordinator merged nextcloud-vue#3414; chain #3415-#3417 re-merged with development (baseline), green, MERGE PLEASE re-posted
+- 2026-12-10T11:15:01Z coordinator merged #3415 too; chain #3416-#3426 re-merged with development 1c025503 (baseline + tasks.md), all mergeable, MERGE PLEASE re-posted
