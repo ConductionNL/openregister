@@ -3304,7 +3304,20 @@
         "Sign in to take ownership of a record": "Συνδεθείτε για να αναλάβετε την κυριότητα μιας εγγραφής",
         "Only the owner or an administrator may change who owns this record": "Μόνο ο κάτοχος ή ένας διαχειριστής μπορεί να αλλάξει ποιος κατέχει αυτή την εγγραφή",
         "Only an administrator may assign a record to somebody else": "Μόνο ένας διαχειριστής μπορεί να αναθέσει μια εγγραφή σε κάποιον άλλον",
-        "Authentication is required for this object action": "Αυτή η ενέργεια στο αντικείμενο απαιτεί ταυτοποίηση"
+        "Authentication is required for this object action": "Αυτή η ενέργεια στο αντικείμενο απαιτεί ταυτοποίηση",
+        "A reason is required to take emergency access": "Απαιτείται αιτιολογία για τη λήψη πρόσβασης έκτακτης ανάγκης",
+        "Emergency access is taken by a signed-in user": "Πρόσβαση έκτακτης ανάγκης μπορεί να λάβει μόνο συνδεδεμένος χρήστης",
+        "You may not take emergency access on this schema": "Δεν επιτρέπεται να λάβετε πρόσβαση έκτακτης ανάγκης σε αυτό το σχήμα",
+        "You do not have permission to withdraw entries on this object": "Δεν έχετε δικαίωμα να ανακαλέσετε καταχωρίσεις σε αυτό το αντικείμενο",
+        "You do not have permission to pin entries on this object": "Δεν έχετε δικαίωμα να καρφιτσώσετε καταχωρίσεις σε αυτό το αντικείμενο",
+        "You do not have permission to close follow-ups on this object": "Δεν έχετε δικαίωμα να κλείσετε ενέργειες παρακολούθησης σε αυτό το αντικείμενο",
+        "You do not have permission to close or reopen this record to new entries": "Δεν έχετε δικαίωμα να κλείσετε ή να ανοίξετε ξανά αυτή την εγγραφή σε νέες καταχωρίσεις",
+        "A broadcast needs a subject.": "Μια ανακοίνωση χρειάζεται θέμα.",
+        "A broadcast cannot end before it starts.": "Μια ανακοίνωση δεν μπορεί να λήξει πριν αρχίσει.",
+        "Email already linked to this object": "Αυτό το email είναι ήδη συνδεδεμένο με αυτό το αντικείμενο",
+        "No user logged in": "Κανένας χρήστης δεν έχει συνδεθεί",
+        "Mail message not found": "Το μήνυμα email δεν βρέθηκε",
+        "Email link not found": "Η σύνδεση email δεν βρέθηκε"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {
