@@ -44,6 +44,21 @@ OpenRegister MUST run a daily job that, for every opted-in schema, deletes or an
 - **THEN** the sweep does not touch it
 - @e2e exclude background job; covered by PHPUnit
 
+### Requirement: Anonymisation takes the removed values out of the audit trail (REQ-EXP-004)
+
+When the sweep anonymises an object, the values it empties MUST also leave the object's earlier audit entries (openregister#2743). Every property of every earlier diff of the object outside the kept list and `id` MUST be replaced by the redaction marker `[anonymised]` through the archival anonymisation primitive, one `archival.anonymise` entry MUST record the act (profile `expiry.anonymised`, actor `job:expiry-sweep`, the redacted entry ids and the chain verdict before the redaction), and the hash chain MUST be re-sealed from the first rewritten entry so `verifyChain()` stays valid. The redaction MUST run before the object is changed: when it cannot clear every removed value, nothing is rewritten, the object counts as failed and stays as it was for the next run.
+
+#### Scenario: a name and a citizen service number leave the trail
+- **GIVEN** a schema with `"expiry": {"action": "anonymise", "keep": ["reference"]}` and an object created and updated with `naam` "Jan Jansen" and `bsn` "123456782"
+- **WHEN** the sweep anonymises it
+- **THEN** the object keeps only `reference`, its earlier create and update entries hold `[anonymised]` where the name and number were and still name the properties, an `archival.anonymise` entry is written, and `GET /api/audit-trails/verify` reports `valid: true`
+- @e2e exclude background job; covered by PHPUnit
+
+#### Scenario: a redaction that cannot finish leaves the object alone
+- **WHEN** a removed value would survive in an earlier entry under a property the redaction does not reach
+- **THEN** no entry is rewritten, the object is not anonymised, the sweep counts it as failed and the next run takes it again
+- @e2e exclude background job; covered by PHPUnit
+
 ### Requirement: An administrator can see what the next sweep would do (REQ-EXP-003)
 
 OpenRegister MUST offer a dry run that reports, per opted-in schema, how many objects the next sweep would delete, anonymise and skip for a hold, without changing anything.
