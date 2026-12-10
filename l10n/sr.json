@@ -1,5 +1,15 @@
 {
     "translations": {
+        "You do not have the \"%s\" right.": "Немате право „%s”.",
+        "Identifier \"%s\" matches more than one object in this register and schema": "Идентификатор „%s” одговара више од једног објекта у овом регистру и шеми",
+        "Manifest not found for app \"%s\".": "Манифест за апликацију „%s” није пронађен.",
+        "\"%s\" resolves to no account you may ask.": "„%s” не одговара ниједном налогу који смете да питате.",
+        "The schema has no property \"%s\"": "Шема нема својство „%s”",
+        "source \"%s\" is not valid for this channel": "Извор „%s” није важећи за овај канал",
+        "\"%s\" follows no bundle": "„%s” не прати ниједан пакет",
+        "No register named \"%s\".": "Нема регистра са називом „%s”.",
+        "Action \"%s\" is not offered on a selection.": "Радња „%s” није понуђена за избор.",
+        "Register \"%s\" not found.": "Регистар „%s” није пронађен.",
         "Only a previewed job can be committed. This one is %s.": "Потврдити се може само прегледани посао. Овај је у стању %s.",
         "Only a finished run can be retried; this one is %s.": "Поновити се може само завршено извршавање; ово је у стању %s.",
         "No API version \"%s\" is declared on this instance.": "API верзија „%s” није декларисана на овој инстанци.",

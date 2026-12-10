@@ -1,5 +1,15 @@
 {
     "translations": {
+        "You do not have the \"%s\" right.": "Nuk e keni të drejtën \"%s\".",
+        "Identifier \"%s\" matches more than one object in this register and schema": "Identifikuesi \"%s\" përputhet me më shumë se një objekt në këtë regjistër dhe skemë",
+        "Manifest not found for app \"%s\".": "Manifesti për aplikacionin \"%s\" nuk u gjet.",
+        "\"%s\" resolves to no account you may ask.": "\"%s\" nuk përputhet me asnjë llogari që mund të pyesni.",
+        "The schema has no property \"%s\"": "Skema nuk ka vetinë \"%s\"",
+        "source \"%s\" is not valid for this channel": "Burimi \"%s\" nuk është i vlefshëm për këtë kanal",
+        "\"%s\" follows no bundle": "\"%s\" nuk ndjek asnjë paketë",
+        "No register named \"%s\".": "Nuk ka regjistër me emrin \"%s\".",
+        "Action \"%s\" is not offered on a selection.": "Veprimi \"%s\" nuk ofrohet për një përzgjedhje.",
+        "Register \"%s\" not found.": "Regjistri \"%s\" nuk u gjet.",
         "Only a previewed job can be committed. This one is %s.": "Vetëm një punë e parashikuar mund të konfirmohet. Kjo është %s.",
         "Only a finished run can be retried; this one is %s.": "Vetëm një ekzekutim i përfunduar mund të riprovohet; ky është %s.",
         "No API version \"%s\" is declared on this instance.": "Versioni i API-t \"%s\" nuk është deklaruar në këtë instancë.",

@@ -1,5 +1,15 @@
 {
     "translations": {
+        "You do not have the \"%s\" right.": "Nincs „%s” jogosultsága.",
+        "Identifier \"%s\" matches more than one object in this register and schema": "A(z) „%s” azonosító több objektumra is illeszkedik ebben a nyilvántartásban és sémában",
+        "Manifest not found for app \"%s\".": "Nem található manifeszt a(z) „%s” alkalmazáshoz.",
+        "\"%s\" resolves to no account you may ask.": "A(z) „%s” egyetlen olyan fiókra sem utal, amelyet megkérdezhet.",
+        "The schema has no property \"%s\"": "A sémának nincs „%s” tulajdonsága",
+        "source \"%s\" is not valid for this channel": "A(z) „%s” forrás nem érvényes ehhez a csatornához",
+        "\"%s\" follows no bundle": "A(z) „%s” egyetlen csomagot sem követ",
+        "No register named \"%s\".": "Nincs „%s” nevű nyilvántartás.",
+        "Action \"%s\" is not offered on a selection.": "A(z) „%s” művelet nem érhető el kijelöléshez.",
+        "Register \"%s\" not found.": "A(z) „%s” nyilvántartás nem található.",
         "Only a previewed job can be committed. This one is %s.": "Csak előnézett feladat véglegesíthető. Ennek állapota: %s.",
         "Only a finished run can be retried; this one is %s.": "Csak befejezett futás ismételhető meg; ennek állapota: %s.",
         "No API version \"%s\" is declared on this instance.": "A(z) „%s” API-verzió nincs deklarálva ezen a példányon.",
