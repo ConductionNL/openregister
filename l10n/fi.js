@@ -4970,6 +4970,7 @@ OC.L10N.register(
     "Transform \"{type}\" (kept as stored)" : "Muunnos \"{type}\" (säilytetty tallennetussa muodossa)",
     "Transform for row {number}" : "Muunnos riville {number}",
     "Transform of row {number}:" : "Rivin {number} muunnos:",
+    "Translatable" : "Käännettävä",
     "Translate" : "Käännä",
     "Translate record fields with the provider Nextcloud's Task Processing offers. Nothing is sent until you choose it and confirm." : "Käännä tietueen kentät Nextcloudin Task Processingin tarjoamalla palveluntarjoajalla. Mitään ei lähetetä ennen kuin valitset sen ja vahvistat.",
     "Translation" : "Käännös",

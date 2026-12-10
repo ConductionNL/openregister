@@ -4970,6 +4970,7 @@ OC.L10N.register(
     "Transform \"{type}\" (kept as stored)" : "\"{type}\" dönüşümü (kaydedildiği gibi korunur)",
     "Transform for row {number}" : "{number}. satır için dönüşüm",
     "Transform of row {number}:" : "{number}. satırın dönüşümü:",
+    "Translatable" : "Çevrilebilir",
     "Translate" : "Çevir",
     "Translate record fields with the provider Nextcloud's Task Processing offers. Nothing is sent until you choose it and confirm." : "Kayıt alanlarını Nextcloud Task Processing'in sunduğu sağlayıcıyla çevirin. Siz seçip onaylayana kadar hiçbir şey gönderilmez.",
     "Translation" : "Çeviri",

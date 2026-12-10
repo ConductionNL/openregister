@@ -4970,6 +4970,7 @@ OC.L10N.register(
     "Transform \"{type}\" (kept as stored)" : "Transformació \"{type}\" (es conserva tal com està desada)",
     "Transform for row {number}" : "Transformació per a la fila {number}",
     "Transform of row {number}:" : "Transformació de la fila {number}:",
+    "Translatable" : "Traduïble",
     "Translate" : "Tradueix",
     "Translate record fields with the provider Nextcloud's Task Processing offers. Nothing is sent until you choose it and confirm." : "Traduïu els camps dels registres amb el proveïdor que ofereix el Task Processing de Nextcloud. No s'envia res fins que no el trieu i ho confirmeu.",
     "Translation" : "Traducció",

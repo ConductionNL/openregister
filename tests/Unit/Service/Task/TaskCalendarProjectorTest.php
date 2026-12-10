@@ -217,8 +217,26 @@ class TaskCalendarProjectorTest extends TestCase {
 		$this->assertArrayNotHasKey(self::POOLED_UUID, $this->stateRows);
 	}
 
-	public function testAnAssigneeWithoutACalendarIsSkippedAndLoggedNamingTheTask(): void {
+	public function testAnAssigneeWithoutATaskCalendarGetsATaskList(): void {
+		// Nextcloud 34's `personal` calendar takes events only: the person gets a list.
 		$this->calendars->method('forUser')->willThrowException(new NoVtodoCalendarException('nocal'));
+		$this->calendars->expects($this->once())->method('ensureForUser')
+			->with('nocal', 'Tasks')
+			->willReturn(['id' => 31, 'uri' => 'tasks', 'created' => true]);
+		$this->backend->expects($this->once())->method('createCalendarObject')
+			->with(31, 'openregister-task-' . self::PROJECTED_UUID . '.ics', $this->stringContains('BEGIN:VTODO'))
+			->willReturn('etag');
+
+		$task = self::assignedTask();
+		$task->setAssignee('nocal');
+
+		$this->projector()->project($task, null);
+		$this->assertArrayHasKey(self::PROJECTED_UUID, $this->stateRows);
+	}
+
+	public function testAnAssigneeWhoseListCannotBeMadeIsSkippedAndLoggedNamingTheTask(): void {
+		$this->calendars->method('forUser')->willThrowException(new NoVtodoCalendarException('nocal'));
+		$this->calendars->method('ensureForUser')->willThrowException(new \RuntimeException('calendar backend down'));
 		$this->backend->expects($this->never())->method('createCalendarObject');
 		$this->logger->expects($this->once())->method('info')
 			->with(
