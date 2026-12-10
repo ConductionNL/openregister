@@ -139,7 +139,7 @@ class SubjectDeclaredFieldIndexTest extends TestCase {
 		$this->objects->method('searchObjects')->willReturnCallback(
 			function (array $query = [], ?string $_activeOrgUuid = null, bool $_rbac = true, bool $_multitenancy = true) use ($answers) {
 				$this->searches[] = [$query, $_rbac, $_multitenancy];
-				$fields = array_diff(array_keys($query), ['@self', '_limit']);
+				$fields = array_diff(array_keys($query), ['@self', '_limit', '_drafts']);
 				$key = $query['@self']['register'] . '/' . $query['@self']['schema'] . '/' . reset($fields);
 				return ($answers[$key] ?? []);
 			}
@@ -193,8 +193,8 @@ class SubjectDeclaredFieldIndexTest extends TestCase {
 		);
 		$this->assertSame(
 			[
-				[['@self' => ['register' => 1, 'schema' => 7], 'learnerId' => self::LEARNER, '_limit' => 1000], true, true],
-				[['@self' => ['register' => 2, 'schema' => 7], 'learnerId' => self::LEARNER, '_limit' => 1000], true, true],
+				[['@self' => ['register' => 1, 'schema' => 7], 'learnerId' => self::LEARNER, '_limit' => 1000, '_drafts' => 'any'], true, true],
+				[['@self' => ['register' => 2, 'schema' => 7], 'learnerId' => self::LEARNER, '_limit' => 1000, '_drafts' => 'any'], true, true],
 			],
 			$this->searches
 		);
