@@ -1,5 +1,7 @@
 {
     "translations": {
+        "\"%s\" cannot be \"%s\" while \"%s\" is \"%s\". Allowed: %s.": "\"%s\" nu poate fi \"%s\" cât timp \"%s\" este \"%s\". Permis: %s.",
+        "Required when %s": "Obligatoriu când %s",
         "Unknown verb: %s": "Acțiune de permisiune necunoscută: %s",
         "Invalid permissions: %s": "Permisiuni nevalide: %s",
         "Unknown integration: %s": "Integrare necunoscută: %s",

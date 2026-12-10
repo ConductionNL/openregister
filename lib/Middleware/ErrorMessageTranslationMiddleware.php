@@ -147,6 +147,8 @@ class ErrorMessageTranslationMiddleware extends Middleware {
 		'The deny of "%s" must be a list of principals',
 		'The deny of "%s" names a principal that is not a name',
 		'The base holds two tables named "%s".',
+		'"%s" cannot be "%s" while "%s" is "%s". Allowed: %s.',
+		'Required when %s',
 	];
 
 	/**
@@ -197,12 +199,77 @@ class ErrorMessageTranslationMiddleware extends Middleware {
 			}
 		}
 
+		if (is_array($data['errors'] ?? null) === true) {
+			$errors = $this->translatedFindings(errors: $data['errors']);
+			if ($errors !== $data['errors']) {
+				$data['errors'] = $errors;
+				$changed        = true;
+			}
+		}
+
 		if ($changed === true) {
 			$response->setData($data);
 		}
 
 		return $response;
 	}//end afterController()
+
+	/**
+	 * The `errors` member with its findings' sentences in the caller's language, one level deep.
+	 *
+	 * A finding (`{property, code, message}`) has its message members translated.
+	 * A plain string under any other key than a message member (a guard's
+	 * `property => sentence` map) is translated only when it matches one of
+	 * TEMPLATES, so a property name, code or uuid is never looked up as a key.
+	 *
+	 * @param array<mixed> $errors The errors member.
+	 *
+	 * @return array<mixed> The errors, their sentences translated where the catalogue knows them.
+	 *
+	 * @spec openspec/specs/i18n-backend-messages/spec.md#requirement-a-finding-inside-errors-answers-in-the-callers-language-too-req-i18n-be-003
+	 */
+	private function translatedFindings(array $errors): array {
+		foreach ($errors as $key => $entry) {
+			if (is_array($entry) === true) {
+				foreach (self::MESSAGE_MEMBERS as $member) {
+					if (is_string($entry[$member] ?? null) === true) {
+						$entry[$member] = $this->translated(message: $entry[$member]);
+					}
+				}
+
+				$errors[$key] = $entry;
+				continue;
+			}
+
+			if (is_string($entry) === false) {
+				continue;
+			}
+
+			if (in_array($key, self::MESSAGE_MEMBERS, true) === true) {
+				$errors[$key] = $this->translated(message: $entry);
+				continue;
+			}
+
+			$errors[$key] = $this->fromTemplateSafely(message: $entry);
+		}//end foreach
+
+		return $errors;
+	}//end translatedFindings()
+
+	/**
+	 * A message built from one of TEMPLATES, translated; the message itself when none matches or the translator fails.
+	 *
+	 * @param string $message The message as built.
+	 *
+	 * @return string
+	 */
+	private function fromTemplateSafely(string $message): string {
+		try {
+			return $this->fromTemplate(message: $message);
+		} catch (Throwable) {
+			return $message;
+		}
+	}//end fromTemplateSafely()
 
 	/**
 	 * One message in the caller's language, or the message itself when it is no catalogue key.
