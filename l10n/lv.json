@@ -1,5 +1,18 @@
 {
     "translations": {
+        "Calendar event not found": "Kalendāra notikums nav atrasts",
+        "Calendar object is not a VEVENT": "Kalendāra objekts nav VEVENT",
+        "Calendar object is not a VTODO": "Kalendāra objekts nav VTODO",
+        "Deck card not found": "Deck kartīte nav atrasta",
+        "Deck link not found": "Deck saite nav atrasta",
+        "Deck is not available": "Deck nav pieejams",
+        "Mail account not found": "E-pasta konts nav atrasts",
+        "Mail account not accessible to this user": "E-pasta konts šim lietotājam nav pieejams",
+        "Task not found": "Uzdevums nav atrasts",
+        "Contact not found": "Kontakts nav atrasts",
+        "Contact link not found": "Kontakta saite nav atrasta",
+        "Note not found": "Piezīme nav atrasta",
+        "Calendar %s not found for user": "Kalendārs %s lietotājam nav atrasts",
         "3": "3",
         "30": "30",
         "Connect a social or analytics account once. OpenRegister keeps the token and refreshes it, so apps never hold it.": "Pievieno sociālo vai analītikas kontu vienu reizi. OpenRegister glabā pilnvaru un to atjauno, tāpēc lietotnes to nekad netur.",

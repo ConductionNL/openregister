@@ -1,5 +1,18 @@
 {
     "translations": {
+        "Calendar event not found": "L-avveniment tal-kalendarju ma nstabx",
+        "Calendar object is not a VEVENT": "L-oġġett tal-kalendarju mhuwiex VEVENT",
+        "Calendar object is not a VTODO": "L-oġġett tal-kalendarju mhuwiex VTODO",
+        "Deck card not found": "Il-karta ta' Deck ma nstabitx",
+        "Deck link not found": "Ir-rabta ma' Deck ma nstabitx",
+        "Deck is not available": "Deck mhuwiex disponibbli",
+        "Mail account not found": "Il-kont tal-email ma nstabx",
+        "Mail account not accessible to this user": "Il-kont tal-email mhuwiex aċċessibbli għal dan l-utent",
+        "Task not found": "Il-kompitu ma nstabx",
+        "Contact not found": "Il-kuntatt ma nstabx",
+        "Contact link not found": "Ir-rabta mal-kuntatt ma nstabitx",
+        "Note not found": "In-nota ma nstabitx",
+        "Calendar %s not found for user": "Il-kalendarju %s ma nstabx għall-utent",
         "3": "3",
         "30": "30",
         "Connect a social or analytics account once. OpenRegister keeps the token and refreshes it, so apps never hold it.": "Qabbad kont soċjali jew ta’ analitika darba. OpenRegister iżomm it-token u jġeddu, biex l-applikazzjonijiet qatt ma jżommuh.",

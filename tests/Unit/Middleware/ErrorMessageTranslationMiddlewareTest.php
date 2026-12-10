@@ -45,6 +45,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 				$nl = [
 					'You may not change this object.' => 'Je mag dit object niet wijzigen.',
 					'Party "%s" cannot be its own parent' => 'Partij "%s" kan niet haar eigen ouder zijn',
+					'Calendar %s not found for user' => 'Agenda %s niet gevonden voor de gebruiker',
 				];
 
 				return vsprintf(($nl[$text] ?? $text), $parameters);
@@ -107,7 +108,44 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 
 		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => 'Party "a-1" cannot be its own parent, twice'], 400));
 		$this->assertSame('Party "a-1" cannot be its own parent, twice', $out->getData()['error']);
+
+		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => 'Calendar personal not found for user'], 404));
+		$this->assertSame('Agenda personal niet gevonden voor de gebruiker', $out->getData()['error']);
 	}//end testATemplatedRefusalIsTranslatedWithItsValue()
+
+	/**
+	 * The fixed refusals of the calendar, Deck, mail, contact, task and note links
+	 * are keys in every backend locale, translated everywhere but English (#1904 area 5).
+	 *
+	 * @return void
+	 */
+	public function testTheIntegrationLinkRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'Calendar event not found',
+			'Calendar object is not a VEVENT',
+			'Calendar object is not a VTODO',
+			'Deck card not found',
+			'Deck link not found',
+			'Deck is not available',
+			'Mail account not found',
+			'Mail account not accessible to this user',
+			'Task not found',
+			'Contact not found',
+			'Contact link not found',
+			'Note not found',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertNotEmpty($files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheIntegrationLinkRefusalsAreInEveryCatalogue()
 
 	/**
 	 * Every template is a key in every backend locale, and every translation keeps exactly one `%s`.

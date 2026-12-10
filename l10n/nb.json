@@ -1,5 +1,18 @@
 {
     "translations": {
+        "Calendar event not found": "Kalenderhendelse ikke funnet",
+        "Calendar object is not a VEVENT": "Kalenderobjektet er ikke en VEVENT",
+        "Calendar object is not a VTODO": "Kalenderobjektet er ikke en VTODO",
+        "Deck card not found": "Deck-kort ikke funnet",
+        "Deck link not found": "Deck-lenke ikke funnet",
+        "Deck is not available": "Deck er ikke tilgjengelig",
+        "Mail account not found": "E-postkonto ikke funnet",
+        "Mail account not accessible to this user": "E-postkontoen er ikke tilgjengelig for denne brukeren",
+        "Task not found": "Oppgave ikke funnet",
+        "Contact not found": "Kontakt ikke funnet",
+        "Contact link not found": "Kontaktlenke ikke funnet",
+        "Note not found": "Notat ikke funnet",
+        "Calendar %s not found for user": "Kalender %s ikke funnet for brukeren",
         "3": "3",
         "30": "30",
         "Connect a social or analytics account once. OpenRegister keeps the token and refreshes it, so apps never hold it.": "Koble til en sosial konto eller analysekonto én gang. OpenRegister tar vare på tokenet og fornyer det, slik at apper aldri holder det selv.",

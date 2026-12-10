@@ -26,6 +26,12 @@ Every 4xx JSON response of an OpenRegister controller MUST pass its top-level `m
 - **THEN** it is sent unchanged
 - @e2e exclude response middleware; covered by PHPUnit
 
+#### Scenario: a Dutch user opens a Deck card link that is gone
+- **GIVEN** a user whose language is `nl`
+- **WHEN** the Deck link API refuses with `Deck card not found` (404)
+- **THEN** the response `error` reads `Deck-kaart niet gevonden`; the calendar, mail account, contact, task and note link refusals answer the same way
+- @e2e exclude catalogue check; covered by PHPUnit
+
 ### Requirement: A refusal with a value in it answers in the caller's language too (REQ-I18N-BE-002)
 
 A refusal thrown as a fixed sentence with one value concatenated in (a uuid, a slug, a right's name) MUST be listed in `ErrorMessageTranslationMiddleware::TEMPLATES` as that sentence with `%s` where the value goes, and that template MUST be a key in `l10n/en.json` and every backend locale, each translation holding exactly one `%s` and no other `%`. A 4xx message that matches a template MUST be answered as the template's translation with the matched value put back in, even when the value itself contains `%`. A message matching no template MUST stay as it was.

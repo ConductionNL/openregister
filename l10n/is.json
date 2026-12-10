@@ -1,5 +1,18 @@
 {
     "translations": {
+        "Calendar event not found": "Dagatalsviðburður fannst ekki",
+        "Calendar object is not a VEVENT": "Dagatalshluturinn er ekki VEVENT",
+        "Calendar object is not a VTODO": "Dagatalshluturinn er ekki VTODO",
+        "Deck card not found": "Deck-spjald fannst ekki",
+        "Deck link not found": "Deck-tenging fannst ekki",
+        "Deck is not available": "Deck er ekki tiltækt",
+        "Mail account not found": "Tölvupóstreikningur fannst ekki",
+        "Mail account not accessible to this user": "Þessi notandi hefur ekki aðgang að tölvupóstreikningnum",
+        "Task not found": "Verkefni fannst ekki",
+        "Contact not found": "Tengiliður fannst ekki",
+        "Contact link not found": "Tenging við tengilið fannst ekki",
+        "Note not found": "Minnispunktur fannst ekki",
+        "Calendar %s not found for user": "Dagatal %s fannst ekki fyrir notandann",
         "3": "3",
         "30": "30",
         "Connect a social or analytics account once. OpenRegister keeps the token and refreshes it, so apps never hold it.": "Tengdu samfélags- eða greiningarreikning einu sinni. OpenRegister geymir teiknið og endurnýjar það, svo forrit haldi því aldrei sjálf.",

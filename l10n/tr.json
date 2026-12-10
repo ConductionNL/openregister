@@ -1,5 +1,18 @@
 {
     "translations": {
+        "Calendar event not found": "Takvim etkinliği bulunamadı",
+        "Calendar object is not a VEVENT": "Takvim nesnesi bir VEVENT değil",
+        "Calendar object is not a VTODO": "Takvim nesnesi bir VTODO değil",
+        "Deck card not found": "Deck kartı bulunamadı",
+        "Deck link not found": "Deck bağlantısı bulunamadı",
+        "Deck is not available": "Deck kullanılamıyor",
+        "Mail account not found": "E-posta hesabı bulunamadı",
+        "Mail account not accessible to this user": "Bu kullanıcı e-posta hesabına erişemiyor",
+        "Task not found": "Görev bulunamadı",
+        "Contact not found": "Kişi bulunamadı",
+        "Contact link not found": "Kişi bağlantısı bulunamadı",
+        "Note not found": "Not bulunamadı",
+        "Calendar %s not found for user": "%s takvimi kullanıcı için bulunamadı",
         "3": "3",
         "30": "30",
         "Connect a social or analytics account once. OpenRegister keeps the token and refreshes it, so apps never hold it.": "Bir sosyal veya analitik hesabı bir kez bağlayın. OpenRegister belirteci saklar ve yeniler, böylece uygulamalar onu asla tutmaz.",

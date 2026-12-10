@@ -1,5 +1,18 @@
 {
     "translations": {
+        "Calendar event not found": "Níor aimsíodh an teagmhas féilire",
+        "Calendar object is not a VEVENT": "Ní VEVENT é an réad féilire",
+        "Calendar object is not a VTODO": "Ní VTODO é an réad féilire",
+        "Deck card not found": "Níor aimsíodh an cárta Deck",
+        "Deck link not found": "Níor aimsíodh an nasc Deck",
+        "Deck is not available": "Níl Deck ar fáil",
+        "Mail account not found": "Níor aimsíodh an cuntas ríomhphoist",
+        "Mail account not accessible to this user": "Níl rochtain ag an úsáideoir seo ar an gcuntas ríomhphoist",
+        "Task not found": "Níor aimsíodh an tasc",
+        "Contact not found": "Níor aimsíodh an teagmhálaí",
+        "Contact link not found": "Níor aimsíodh an nasc teagmhálaí",
+        "Note not found": "Níor aimsíodh an nóta",
+        "Calendar %s not found for user": "Níor aimsíodh an féilire %s don úsáideoir",
         "3": "3",
         "30": "30",
         "Connect a social or analytics account once. OpenRegister keeps the token and refreshes it, so apps never hold it.": "Ceangail cuntas sóisialta nó anailíse uair amháin. Coinníonn OpenRegister an ceadchomhartha agus athnuann é, sa chaoi nach mbíonn sé ag na feidhmchláir riamh.",

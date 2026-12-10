@@ -1,5 +1,18 @@
 {
     "translations": {
+        "Calendar event not found": "Событие календаря не найдено",
+        "Calendar object is not a VEVENT": "Объект календаря не является VEVENT",
+        "Calendar object is not a VTODO": "Объект календаря не является VTODO",
+        "Deck card not found": "Карточка Deck не найдена",
+        "Deck link not found": "Связь с Deck не найдена",
+        "Deck is not available": "Deck недоступен",
+        "Mail account not found": "Почтовый аккаунт не найден",
+        "Mail account not accessible to this user": "Почтовый аккаунт недоступен этому пользователю",
+        "Task not found": "Задача не найдена",
+        "Contact not found": "Контакт не найден",
+        "Contact link not found": "Связь с контактом не найдена",
+        "Note not found": "Заметка не найдена",
+        "Calendar %s not found for user": "Календарь %s не найден для пользователя",
         "3": "3",
         "30": "30",
         "Connect a social or analytics account once. OpenRegister keeps the token and refreshes it, so apps never hold it.": "Подключите аккаунт соцсети или аналитики один раз. OpenRegister хранит токен и обновляет его, поэтому приложения никогда его не держат.",

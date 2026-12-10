@@ -1,5 +1,18 @@
 {
     "translations": {
+        "Calendar event not found": "Kalennerrendez-vous net fonnt",
+        "Calendar object is not a VEVENT": "Kalennerobjet ass keen VEVENT",
+        "Calendar object is not a VTODO": "Kalennerobjet ass keen VTODO",
+        "Deck card not found": "Deck-Kaart net fonnt",
+        "Deck link not found": "Deck-Link net fonnt",
+        "Deck is not available": "Deck ass net disponibel",
+        "Mail account not found": "E-Mail-Kont net fonnt",
+        "Mail account not accessible to this user": "E-Mail-Kont ass fir dëse Benotzer net accessibel",
+        "Task not found": "Aufgab net fonnt",
+        "Contact not found": "Kontakt net fonnt",
+        "Contact link not found": "Kontaktlink net fonnt",
+        "Note not found": "Notiz net fonnt",
+        "Calendar %s not found for user": "Kalenner %s fir de Benotzer net fonnt",
         "3": "3",
         "30": "30",
         "Connect a social or analytics account once. OpenRegister keeps the token and refreshes it, so apps never hold it.": "Verbann eemol e soziale Kont oder en Analytics-Kont. OpenRegister behält den Token a verlängert en, sou datt d’Apps en ni selwer halen.",

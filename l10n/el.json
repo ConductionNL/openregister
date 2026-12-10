@@ -1,5 +1,18 @@
 {
     "translations": {
+        "Calendar event not found": "Το συμβάν ημερολογίου δεν βρέθηκε",
+        "Calendar object is not a VEVENT": "Το αντικείμενο ημερολογίου δεν είναι VEVENT",
+        "Calendar object is not a VTODO": "Το αντικείμενο ημερολογίου δεν είναι VTODO",
+        "Deck card not found": "Η κάρτα Deck δεν βρέθηκε",
+        "Deck link not found": "Ο σύνδεσμος Deck δεν βρέθηκε",
+        "Deck is not available": "Το Deck δεν είναι διαθέσιμο",
+        "Mail account not found": "Ο λογαριασμός email δεν βρέθηκε",
+        "Mail account not accessible to this user": "Ο λογαριασμός email δεν είναι προσβάσιμος σε αυτόν τον χρήστη",
+        "Task not found": "Η εργασία δεν βρέθηκε",
+        "Contact not found": "Η επαφή δεν βρέθηκε",
+        "Contact link not found": "Ο σύνδεσμος επαφής δεν βρέθηκε",
+        "Note not found": "Η σημείωση δεν βρέθηκε",
+        "Calendar %s not found for user": "Το ημερολόγιο %s δεν βρέθηκε για τον χρήστη",
         "3": "3",
         "30": "30",
         "Connect a social or analytics account once. OpenRegister keeps the token and refreshes it, so apps never hold it.": "Συνδέστε έναν λογαριασμό κοινωνικού δικτύου ή αναλυτικών μία φορά. Το OpenRegister κρατά το διακριτικό και το ανανεώνει, ώστε οι εφαρμογές να μην το κρατούν ποτέ.",
