@@ -5838,7 +5838,7 @@ deptrac:
         - type: directory
           value: 'lib/BackgroundJob/(OriginalRetentionJob|PublishedDigestVerifyJob|UploadSessionCleanupJob)[.]php$'
         - type: directory
-          value: 'lib/Controller/(ChunkedUploadController|FileDisclosuresController|InboundMessageController|RedactionCustodyController|RedactionReviewMarkController)[.]php$'
+          value: 'lib/Controller/(AnonymiserEntityTypesController|ChunkedUploadController|FileDisclosuresController|InboundMessageController|RedactionCustodyController|RedactionReviewMarkController)[.]php$'
         - type: directory
           value: 'lib/Db/(DecisionMetadataChange|EntityRelationMapper|FileDigest|FileDigestMapper|FilesMapperBindings|FilesMapperRegistrar|OriginalCustody|OriginalCustodyMapper|RedactionReviewMark|RedactionReviewMarkMapper|UploadSession|UploadSessionMapper)[.]php$'
         - type: directory

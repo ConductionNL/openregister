@@ -41,6 +41,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Service\Gdpr\SubjectQuery
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Service\Object\DraftListLens
  */
 class SubjectDraftTextIndexTest extends TestCase {
 

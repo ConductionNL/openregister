@@ -92,6 +92,14 @@ final class ObjectWritesTest extends TestCase {
 		$this->assertSame($stored, $this->writes->update(object: $object));
 	}
 
+	public function testUpdateRefusesAMapperResultThatIsNotAnObject(): void {
+		$this->mapper->method('update')->willReturn($this->createMock(\OCP\AppFramework\Db\Entity::class));
+
+		$this->expectException(\UnexpectedValueException::class);
+		$this->expectExceptionMessage('The object mapper stored something other than an object.');
+		$this->writes->update(object: new ObjectEntity());
+	}
+
 	public function testDeleteDeletesTheObjectThroughTheMapper(): void {
 		$object = new ObjectEntity();
 		$this->mapper->expects($this->once())->method('delete')->with($object)->willReturn($object);

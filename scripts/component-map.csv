@@ -238,6 +238,7 @@ Controller/AgentsController.php,301,Controller,Platform,Platform/Controller/Agen
 Controller/AnalyticsLinksController.php,106,Controller,Integrations,Integrations/Controller/AnalyticsLinksController.php,0,,Integrations
 Controller/AnalyticsSeriesController.php,54,Controller,Integrations,Integrations/Controller/AnalyticsSeriesController.php,0,,Integrations
 Controller/AnonymisationBackendController.php,53,Controller,Compliance,Compliance/Controller/AnonymisationBackendController.php,0,,Compliance
+Controller/AnonymiserEntityTypesController.php,,Controller,,,,,Files
 Controller/ApiCallersController.php,174,Controller,Integrations,Integrations/Controller/ApiCallersController.php,0,,Integrations
 Controller/ApiSurfaceController.php,98,Controller,Service,Service/Controller/ApiSurfaceController.php,0,,Core
 Controller/ApplicationsController.php,198,Controller,Configuration,Configuration/Controller/ApplicationsController.php,0,,Configuration
