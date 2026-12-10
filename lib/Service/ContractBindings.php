@@ -40,8 +40,6 @@ use OCA\OpenRegister\Notifications\Service\ExampleSet\ExampleSetTimelineEntries;
 use OCA\OpenRegister\Notifications\Service\ExampleSet\ExampleSetTimelineRowsInterface;
 use OCA\OpenRegister\Search\Service\ExampleSet\ExampleSetViewRowsInterface;
 use OCA\OpenRegister\Search\Service\ExampleSet\ExampleSetViews;
-use OCA\OpenRegister\Service\Bindings\AccessBindings;
-use OCA\OpenRegister\Service\Bindings\FeatureBindings;
 use OCA\OpenRegister\Service\Config\FederatedConfigAccess;
 use OCA\OpenRegister\Service\Config\FederatedConfigAccessInterface;
 use OCA\OpenRegister\Service\Config\FederatedConfigService;
@@ -89,10 +87,6 @@ use OCA\OpenRegister\Service\Import\ImportPreviewService;
 use OCA\OpenRegister\Service\Import\ImportPreviewServiceInterface;
 use OCA\OpenRegister\Service\Import\SourceRowReader;
 use OCA\OpenRegister\Service\Import\SourceRowReaderInterface;
-use OCA\OpenRegister\Service\Interaction\FavouriteService;
-use OCA\OpenRegister\Service\Interaction\FavouriteServiceInterface;
-use OCA\OpenRegister\Service\Interaction\WatcherService;
-use OCA\OpenRegister\Service\Interaction\WatcherServiceInterface;
 use OCA\OpenRegister\Service\Notification\NotificationsAnnotationInstaller;
 use OCA\OpenRegister\Service\Notification\NotificationsAnnotationInstallerInterface;
 use OCA\OpenRegister\Service\Notification\NotificationTemplateRegistry;
@@ -214,7 +208,6 @@ final class ContractBindings {
 		ExportGuardInterface::class => ExportGate::class,
 		ExportProfileServiceInterface::class => ExportProfileService::class,
 		ExportProfileWriterInterface::class => ExportProfileWriter::class,
-		FavouriteServiceInterface::class => FavouriteService::class,
 		FederatedConfigServiceInterface::class => FederatedConfigService::class,
 		FederatedConfigAccessInterface::class => FederatedConfigAccess::class,
 		RegisterBundleBindingInterface::class => RegisterBundleBinding::class,
@@ -227,8 +220,6 @@ final class ContractBindings {
 		\OCA\OpenRegister\Kernel\Contracts\Core\ObjectFolderAccessInterface::class => FileService::class,
 		FileServiceInterface::class => FileService::class,
 		FileWriterInterface::class => FileService::class,
-		\OCA\OpenRegister\Notifications\Service\Notification\ScheduledMessageStoreInterface::class
-			=> \OCA\OpenRegister\Notifications\Service\Notification\ScheduledMessageStore::class,
 		GitHubClientInterface::class => GitHubHandler::class,
 		\OCA\OpenRegister\Service\Configuration\GitHubGuardsInterface::class
 			=> \OCA\OpenRegister\Service\Configuration\GitHubGuards::class,
@@ -275,7 +266,6 @@ final class ContractBindings {
 		SupportBundleServiceInterface::class => SupportBundleService::class,
 		TablePdfRendererInterface::class => ExportService::class,
 		VocabularyImporterInterface::class => VocabularyImportService::class,
-		WatcherServiceInterface::class => WatcherService::class,
 		SettingsServiceInterface::class => SettingsService::class,
 		\OCA\OpenRegister\Service\ExampleSet\ExampleSetDailyRefreshInterface::class => \OCA\OpenRegister\Service\ExampleSet\ExampleSetDailyRefresh::class,
 		\OCA\OpenRegister\Service\ExampleSet\ExampleSetCatalogueInterface::class => \OCA\OpenRegister\Service\ExampleSet\ExampleSetCatalogue::class,
@@ -291,12 +281,7 @@ final class ContractBindings {
 		ConfigSetShareableConfigTypeInterface::class => ConfigSetShareableConfigType::class,
 		FlowShareableConfigTypeInterface::class => FlowShareableConfigType::class,
 		RegisterSchemaShareableConfigTypeInterface::class => RegisterSchemaShareableConfigType::class,
-		// The area maps below are spread one per entry, never two in a row: PHPStan
-		// skips the item after a spread in an array this size, so two adjacent
-		// spreads end the analysis with an internal error.
 		NotificationsAnnotationInstallerInterface::class => NotificationsAnnotationInstaller::class,
-		...AccessBindings::BINDINGS,
-		...FeatureBindings::BINDINGS,
 		\OCA\OpenRegister\Service\RedactionPolicy\TermRuleSourceInterface::class => \OCA\OpenRegister\Service\RedactionPolicy\ObjectTermRuleSource::class,
 		DetectionPatternSourceInterface::class => \OCA\OpenRegister\Service\RedactionPolicy\ObjectTermRuleSource::class,
 		\OCA\OpenRegister\Kernel\Contracts\DetectionPolicyInterface::class => \OCA\OpenRegister\Service\RedactionPolicy\DetectionPolicy::class,

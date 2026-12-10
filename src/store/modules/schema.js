@@ -11,7 +11,7 @@ import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
 import { defineStore } from 'pinia'
 import { Schema } from '../../entities/index.js'
-import { getJson, objectAnswer, okJson, sendJson } from '../../services/listPage.js'
+import { getJson, objectAnswer, okJson, readInFlight, sendJson, shareInFlight } from '../../services/listPage.js'
 import { withRequestToken } from '../../services/requestToken.js'
 import { listStateActions, listStateFields } from './listState.js'
 
@@ -348,20 +348,34 @@ export const useSchemaStore = defineStore('schema', {
 		 * @return {Promise} Promise with schema data
 		 * @spec exclude API passthrough to GET /api/schemas/{id}
 		 */
-		async getSchema(id, options = { setItem: false }) {
-			const endpoint = `/index.php/apps/openregister/api/v1/schemas/${id}`
-			try {
-				const data = await getJson(endpoint)
-				// Convert properties array to object if needed (backend sometimes returns array when empty)
-				if (data && Array.isArray(data.properties)) {
-					data.properties = {}
+		getSchema(id, options = { setItem: false }) {
+			// Shared while in flight (per setItem, so a read that sets the
+			// active item is never answered by one that does not).
+			return shareInFlight(`schema:${id}:${Boolean(options.setItem)}`, async () => {
+				const endpoint = `/index.php/apps/openregister/api/v1/schemas/${id}`
+				try {
+					const data = await getJson(endpoint)
+					// Convert properties array to object if needed (backend sometimes returns array when empty)
+					if (data && Array.isArray(data.properties)) {
+						data.properties = {}
+					}
+					options.setItem && this.setSchemaItem(data)
+					return data
+				} catch (err) {
+					console.error(err)
+					throw err
 				}
-				options.setItem && this.setSchemaItem(data)
-				return data
-			} catch (err) {
-				console.error(err)
-				throw err
-			}
+			})
+		},
+		/**
+		 * The getSchema() read of this schema that is in flight, or null.
+		 *
+		 * @param {number|string} id The schema id, as getSchema() was called.
+		 * @return {Promise<object>|null} The read.
+		 * @spec openspec/changes/object-page-shares-its-context-reads/tasks.md
+		 */
+		schemaRead(id) {
+			return readInFlight(`schema:${id}:true`, `schema:${id}:false`)
 		},
 		/**
 		 * Get schema statistics.

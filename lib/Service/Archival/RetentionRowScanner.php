@@ -35,7 +35,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Archival;
 
-use Closure;
 use Exception;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -200,7 +199,7 @@ class RetentionRowScanner {
 		$run = ['objects' => [], 'scanned' => 0, 'truncated' => false];
 
 		foreach ($this->retentionSources() as $source) {
-			$criteria = new RetentionScanCriteria(accept: Closure::fromCallable($accept), remaining: ($cap - count($run['objects'])));
+			$criteria = new RetentionScanCriteria(accept: $accept(...), remaining: ($cap - count($run['objects'])));
 			$outcome = $this->scanRetentionSource(scan: new SourceScan(source: $source, criteria: $criteria));
 
 			if ($this->absorb(run: $run, outcome: $outcome) === true) {
@@ -394,7 +393,7 @@ class RetentionRowScanner {
 			}
 
 			try {
-				$schemaIds = ($register->getSchemas() ?? []);
+				$schemaIds = $register->getSchemas();
 			} catch (\Throwable) {
 				// The walk below meets this register and handles it as before; the preload only skips it.
 				continue;
@@ -436,7 +435,7 @@ class RetentionRowScanner {
 	 */
 	private function sourcesOfRegister(Register $register): array {
 		$sources = [];
-		foreach (($register->getSchemas() ?? []) as $schemaId) {
+		foreach ($register->getSchemas() as $schemaId) {
 			$source = $this->magicTableSource(register: $register, schemaId: $schemaId);
 			if ($source !== null) {
 				$sources[] = $source;

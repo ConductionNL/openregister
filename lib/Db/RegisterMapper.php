@@ -47,6 +47,7 @@ use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Uid\Uuid;
 use OCP\AppFramework\Db\DoesNotExistException;
+use RuntimeException;
 
 /**
  * RegisterMapper handles database operations for Register entities
@@ -66,11 +67,7 @@ use OCP\AppFramework\Db\DoesNotExistException;
  *
  * @link https://OpenRegister.app
  *
- * @method Register insert(Entity $entity)
- * @method Register update(Entity $entity)
  * @method Register insertOrUpdate(Entity $entity)
- * @method Register delete(Entity $entity)
- * @method Register find(int|string $id, bool $_rbac=true, bool $_multitenancy=true)
  * @method Register findEntity(IQueryBuilder $query)
  * @method list<Register> findEntities(IQueryBuilder $query)
  *
@@ -853,7 +850,7 @@ class RegisterMapper extends QBMapper implements RegisterMapperInterface {
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-with-a-restricted-step-is-saved-only-by-someone-who-holds-its-right
 	 */
 	private function assertActionStepAuthors(Register $register, ?Register $stored): void {
-		$configuration = ($register->getConfiguration() ?? []);
+		$configuration = $register->getConfiguration();
 		$before        = ($stored?->getConfiguration() ?? []);
 		try {
 			$rights = $this->container->get(NodeRightsMapInterface::class);
@@ -868,7 +865,7 @@ class RegisterMapper extends QBMapper implements RegisterMapperInterface {
 
 		$key = 'x-openregister-action';
 		if (PHP_SAPI !== 'cli' && ($configuration[$key] ?? null) !== ($before[$key] ?? null)) {
-			throw new \RuntimeException('The declared actions cannot be checked against the node rights; refusing to save them.');
+			throw new RuntimeException('The declared actions cannot be checked against the node rights; refusing to save them.');
 		}
 	}//end assertActionStepAuthors()
 
@@ -969,11 +966,7 @@ class RegisterMapper extends QBMapper implements RegisterMapperInterface {
 	 */
 	private function roleDefinitionsOf(Register $register): mixed {
 		$configuration = $register->getConfiguration();
-		if (is_array($configuration) === true) {
-			return ($configuration['roles'] ?? null);
-		}
-
-		return null;
+		return ($configuration['roles'] ?? null);
 	}//end roleDefinitionsOf()
 
 	/**

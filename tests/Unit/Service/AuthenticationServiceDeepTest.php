@@ -89,8 +89,8 @@ class AuthenticationServiceDeepTest extends TestCase {
 
 		$result = $method->invoke($this->service, $config);
 
-		$this->assertEquals('myid', $result['auth']['username']);
-		$this->assertEquals('mysecret', $result['auth']['password']);
+		$this->assertEquals('myid', $result['auth'][0]);
+		$this->assertEquals('mysecret', $result['auth'][1]);
 	}
 
 	public function testCreatePasswordConfigMissingParams(): void {
@@ -136,7 +136,7 @@ class AuthenticationServiceDeepTest extends TestCase {
 
 		$result = $method->invoke($this->service, $config);
 
-		$this->assertEquals('user', $result['auth']['username']);
+		$this->assertEquals('user', $result['auth'][0]);
 	}
 
 	public function testFetchJWTTokenMissingParams(): void {

@@ -26,9 +26,9 @@ The admin settings page MUST include a section titled "Push notifications" that 
 #### Scenario: notify_push not installed — shows installation guidance
 - **GIVEN** the notify_push Nextcloud app is NOT installed
 - **WHEN** an administrator views the OpenRegister admin settings page
-- **THEN** the "Push notifications" section MUST display: "Realtime push not available — the notify_push app is not installed"
+- **THEN** the "Push notifications" section MUST display: "Realtime push not available: the notify_push app is not installed"
 - **AND** a link to the Nextcloud App Store notify_push listing MUST be shown
-- **AND** no error state MUST be displayed (not installed is a valid configuration)
+- **AND** no error state MUST be displayed (not installed is a valid configuration): the status is shown in an information tone
 
 #### Scenario: notify_push installed but not yet confirmed active — shows setup guidance
 - **GIVEN** the notify_push app IS installed
@@ -87,14 +87,12 @@ open.
 - **WHEN** they open `/settings/admin/openregister#access`
 - **THEN** the Access tab is open and shows RBAC, the permission matrix and API tokens
 - **AND** the sections of the other tabs are not mounted
-- @e2e exclude {specified only; task 2.1 adds tests/e2e/ci/admin-settings-tabs.spec.ts}
 
 #### Scenario: picking a tab changes the address
 
 - **GIVEN** the admin page open on General
 - **WHEN** the administrator picks Retention and logs
 - **THEN** the address ends in `#retention`
-- @e2e exclude {specified only; task 2.1 covers it}
 
 ### Requirement: An older section link opens the tab that holds the section
 
@@ -108,7 +106,6 @@ tab has drawn. A fragment that names a tab, nothing, or an element no section dr
 - **GIVEN** the connections page, whose LLM row links to `/settings/admin/openregister#section-llm`
 - **WHEN** the administrator follows that link
 - **THEN** the Search and text tab is open, the address ends in `#search`, and the LLM configuration is in view
-- @e2e exclude {specified only; task 2.1 covers it}
 
 ### Requirement: The integration registry is a tab of the page, not a second admin form
 
@@ -121,4 +118,3 @@ OpenRegister SHALL register one admin form under its settings section.
 - **WHEN** they open the Integrations tab
 - **THEN** they see every registered integration provider with its status
 - **AND** no second OpenRegister form is drawn below the page
-- @e2e exclude {specified only; task 2.1 covers it}

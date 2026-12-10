@@ -7,6 +7,7 @@ import { applicationStore, navigationStore } from '../../store/store.js'
 <template>
 	<NcAppContent>
 		<CnIndexPage
+			:documentationUrl="documentationUrl"
 			:title="t('openregister', 'Applications')"
 			:description="t('openregister', 'Manage your applications and modules')"
 			:showTitle="true"
@@ -153,6 +154,17 @@ export default {
 		NcAppContent,
 		CnIndexPage,
 		ApplicationOutline,
+	},
+
+	props: {
+		/**
+		 * Documentation link for the Actions menu, from the manifest page's
+		 * `config.documentationUrl` (CnPageRenderer forwards config as props).
+		 */
+		documentationUrl: {
+			type: String,
+			default: '',
+		},
 	},
 
 	data() {

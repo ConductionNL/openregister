@@ -47,6 +47,7 @@ use ZipArchive;
  * @uses   \OCA\OpenRegister\Files\Service\File\SanitizationStructureCounts
  * @uses \OCA\OpenRegister\Files\Service\File\Sanitizer\MetadataMask
  * @uses \OCA\OpenRegister\Exception\SanitizationException
+ * @uses \OCA\OpenRegister\Files\Service\File\Sanitizer\OoxmlPartNames
  */
 class XlsxSanitizerTest extends TestCase {
 

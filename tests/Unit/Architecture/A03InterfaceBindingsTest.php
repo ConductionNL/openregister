@@ -38,6 +38,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicTableLocatorInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableMaintenanceInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableRowReaderInterface;
 use OCA\OpenRegister\Db\MagicMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
@@ -91,7 +92,7 @@ final class A03InterfaceBindingsTest extends TestCase {
 		'Files/Service/TextExtraction/ObjectHandler.php' => MagicObjectFinderInterface::class,
 		'Listener/UniqueConstraintListener.php' => MagicObjectSearchInterface::class,
 		'Notifications/BackgroundJob/ScheduledNotificationJob.php' => MagicObjectFinderInterface::class,
-		'Notifications/Service/EmailService.php' => MagicRelationReaderInterface::class,
+		'Notifications/Service/EmailService.php' => ObjectReaderInterface::class,
 		'Search/BackgroundJob/ReportRenderJob.php' => MagicTableRowReaderInterface::class,
 		'Search/Controller/ReportsController.php' => MagicObjectFinderInterface::class,
 		'Service/Calculation/TemporalCalculationSweepService.php' => MagicTableRowReaderInterface::class,

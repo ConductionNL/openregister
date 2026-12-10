@@ -36,7 +36,7 @@ use OCA\OpenRegister\Listener\CollectionHint;
 use OCA\OpenRegister\Listener\Support\NotifyPushPlatform;
 use OCA\OpenRegister\Listener\Support\PushSlugResolver;
 use OCA\OpenRegister\Listener\RecentlyActiveUsers;
-use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
@@ -136,7 +136,7 @@ class NotifyPushOpenCollectionHintTest extends TestCase {
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturn($queue);
 
-		$permissions = $this->createMock(PermissionHandlerInterface::class);
+		$permissions = $this->createMock(ObjectAccessInterface::class);
 		$permissions->method('getReadableByUsers')->willReturn($readers);
 		$permissions->method('readsAreOpen')->willReturn($open);
 

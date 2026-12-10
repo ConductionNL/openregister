@@ -135,10 +135,7 @@ class ObjectArchivalAnnotation {
 				return [];
 			}
 
-			$row = ($object->getObject() ?? []);
-			if (is_array($row) === false) {
-				$row = [];
-			}
+			$row = $object->getObject();
 
 			return $this->evaluator->evaluate(
 				subject: new AnnotatedRow(

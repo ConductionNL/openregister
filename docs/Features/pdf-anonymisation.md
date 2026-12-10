@@ -157,7 +157,7 @@ When the strict-mode gate fails:
 1. The output PDF is **discarded** — never persisted, never returned. The original file is untouched.
 2. A PII-redacted warning log line is emitted with the structural counters (`residual_count`, `streams_scanned`, `streams_modified`, `tj_arrays_modified`, `subset_font_fallbacks_used`, `font_encoding_misses`, `cid_split_mismatch`, `encoding_dict_unhandled`, `contents_array_pages`, `rejected_substitutions`).
 3. The controller returns HTTP 500 with `{ "error": "pdf_anonymisation_failed", "reason": "validation_failed", "details": { ... PII-free counters ... } }`.
-4. Operator escalates: the diagnostic counters tell ops which SAPP stage missed (font encoding, CID split, unhandled encoding dict, contents array page count, rejected substitution count). The follow-up `pdf-anonymisation-odt-fallback` (Path B) will slot in here once Path A's fall-through rate is measurable from real Woo PDFs.
+4. Operator escalates: the diagnostic counters tell ops which SAPP stage missed (font encoding, CID split, unhandled encoding dict, contents array page count, rejected substitution count).
 
 ## Cross-app coordination
 
@@ -177,4 +177,4 @@ The upstream-PR series tracking the fork→upstream transition lives at [`Conduc
 - `openspec/changes/pdf-anonymisation/proposal.md` — what changes.
 - `openspec/changes/pdf-anonymisation/design.md` — decisions (PoC scope, validation gate semantics, failure handling, XMP handling, upstream contribution policy).
 - `openspec/changes/pdf-anonymisation-discovery/discovery.md` — eight-approach evaluation matrix.
-- `openspec/changes/pdf-anonymisation-odt-fallback/` (follow-up, scaffolded) — Path B (NC Office ODT round-trip) reserved for once Path A's fall-through rate is measured.
+- `openspec/changes/archive/2026-12-08-remove-pdf-odt-fallback/`: the ODT round-trip fallback (Path B) was built, never reachable, and removed (#2339).

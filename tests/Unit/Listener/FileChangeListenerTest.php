@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Listener;
 
 use OCA\OpenRegister\BackgroundJob\FileTextExtractionJob;
+use OCA\OpenRegister\Kernel\Contracts\DocumentStoreRootInterface;
+use OCA\OpenRegister\Kernel\Contracts\Files\ManagedFilesInterface;
 use OCA\OpenRegister\Listener\FileChangeListener;
 use OCA\OpenRegister\Service\File\DocumentStore;
 use OCA\OpenRegister\Service\SettingsService;
@@ -166,9 +168,9 @@ class FileChangeListenerTest extends TestCase {
 		$this->listener->handle($event);
 	}
 	public function testAFileUnderTheConfiguredDocumentRootIsManaged(): void {
-		// With a document store the root is read from it, so an instance that
+		// With the managed-files port the root is read from it, so an instance that
 		// renamed its document folder still has its files extracted.
-		$documentStore = $this->createMock(DocumentStore::class);
+		$documentStore = $this->createMock(ManagedFilesInterface::class);
 		$documentStore->method('root')->willReturn('Dossierstukken');
 		$listener = new FileChangeListener(
 			$this->settingsService,
@@ -190,5 +192,35 @@ class FileChangeListenerTest extends TestCase {
 			->with(FileTextExtractionJob::class, ['file_id' => 43]);
 
 		$listener->handle($event);
+	}
+
+	public function testTheRootOfAListenerWithoutTheStoreIsTheStoresDefault(): void {
+		$this->assertSame(DocumentStoreRootInterface::DEFAULT_ROOT, DocumentStore::DEFAULT_ROOT);
+
+		$file = $this->createMock(File::class);
+		$file->method('getPath')->willReturn('/admin/files/' . DocumentStore::DEFAULT_ROOT . '/root.pdf');
+		$file->method('getId')->willReturn(44);
+		$file->method('getName')->willReturn('root.pdf');
+
+		$event = $this->createMock(NodeCreatedEvent::class);
+		$event->method('getNode')->willReturn($file);
+
+		$this->settingsService->method('getFileSettingsOnly')
+			->willReturn(['extractionScope' => 'objects', 'extractionMode' => 'background']);
+
+		$this->jobList->expects($this->once())
+			->method('add')
+			->with(FileTextExtractionJob::class, ['file_id' => 44]);
+
+		$this->listener->handle($event);
+	}
+
+	public function testTheListenerAsksTheManagedFilesPort(): void {
+		$parameter = (new \ReflectionMethod(FileChangeListener::class, '__construct'))->getParameters()[3];
+
+		$this->assertSame(ManagedFilesInterface::class, (string)$parameter->getType()?->getName());
+		$this->assertTrue($parameter->allowsNull());
+		$this->assertTrue($parameter->isDefaultValueAvailable());
+		$this->assertNull($parameter->getDefaultValue());
 	}
 }

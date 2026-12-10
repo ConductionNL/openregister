@@ -134,7 +134,7 @@ class CodedValueGuard implements CodedValueGuardInterface {
 	 * @return array<string,CodedPropertyDeclaration> The declarations.
 	 */
 	private function declarationsOf(Schema $schema): array {
-		return $this->declarationFactory->fromProperties(properties: ($schema->getProperties() ?? []));
+		return $this->declarationFactory->fromProperties(properties: $schema->getProperties());
 	}//end declarationsOf()
 
 	/**

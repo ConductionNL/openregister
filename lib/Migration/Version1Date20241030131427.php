@@ -69,8 +69,8 @@ class Version1Date20241030131427 extends SimpleMigrationStep {
 
 		if ($table->hasColumn('archive') === false) {
 			$options = ['notnull' => false];
-			$table->addColumn(name: 'archive', typeName: Types::JSON, options: $options)
-				->setDefault(default: '{}');
+			// No default: MySQL refuses a literal default on a JSON column (#2727, #4311); the entity defaults it in PHP.
+			$table->addColumn(name: 'archive', typeName: Types::JSON, options: $options);
 		}
 
 		if ($table->hasColumn('source') === false) {

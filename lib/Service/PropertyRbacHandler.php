@@ -45,6 +45,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\PropertyAccessInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\PropertyWrite;
 use OCA\OpenRegister\Db\Schema\PropertyAuthorization;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\AdministratorCheck;
@@ -69,7 +71,7 @@ use Psr\Log\LoggerInterface;
  *
  * @SuppressWarnings(PHPMD.BooleanArgumentFlag)
  */
-class PropertyRbacHandler implements PropertyRbacHandlerInterface {
+class PropertyRbacHandler implements PropertyRbacHandlerInterface, PropertyAccessInterface {
 
 	/**
 	 * Walks one declared write-only dot-path through a body.
@@ -712,6 +714,26 @@ class PropertyRbacHandler implements PropertyRbacHandlerInterface {
 	}//end getUnauthorizedProperties()
 
 	/**
+	 * The port's form of getUnauthorizedProperties(): the same check for a write described by the Core port value.
+	 *
+	 * @param Schema        $schema The schema the object belongs to.
+	 * @param PropertyWrite $write  The stored object, the create flag and the incoming data.
+	 *
+	 * @return array<int, string> The refused property names.
+	 *
+	 * @spec openspec/specs/row-field-level-security/spec.md#field-level-security
+	 */
+	public function unauthorizedWrites(Schema $schema, PropertyWrite $write): array {
+		return $this->getUnauthorizedProperties(
+			write: new PropertyWriteCheck(
+				schema: $schema,
+				request: new PropertyAccessRequest(object: $write->stored, isCreate: $write->isCreate),
+				incoming: $write->incoming
+			)
+		);
+	}//end unauthorizedWrites()
+
+	/**
 	 * The submitted governed properties the user may not write.
 	 *
 	 * @param PropertyWriteCheck $write The schema, the stored object with the create flag, and the incoming data.
@@ -745,7 +767,9 @@ class PropertyRbacHandler implements PropertyRbacHandlerInterface {
 
 		// Skip authorization check if the value hasn't actually changed.
 		// This allows PATCH operations to include unchanged protected fields
-		// without triggering authorization errors.
+		// without triggering authorization errors. Kept by decision (#1795, 8 Dec
+		// 2026): resubmitting the stored value is no write, so it is neither
+		// refused nor audited (auth-system, unchanged protected values).
 		if ($request->isCreate === false
 			&& array_key_exists($property, $request->object) === true
 			&& $write->incoming[$property] === $request->object[$property]

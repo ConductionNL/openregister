@@ -37,6 +37,7 @@ use OCA\OpenRegister\Service\Anonymisation\RedactionOutputMode;
 use OCA\OpenRegister\Service\Anonymisation\RedactionVerdictStore;
 use OCA\OpenRegister\Service\File\ImageRedactionService;
 use OCA\OpenRegister\Service\File\ImageRegionNotBurnableException;
+use OCA\OpenRegister\Files\Service\TextExtraction\EmlAttachment;
 use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler;
 use OCA\OpenRegister\Files\Service\TextExtraction\PdfExtractor;
 use OCP\Files\File;
@@ -303,6 +304,12 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function replaceDocument(DocumentReplacement $job): File {
+		// Raw-byte replacement never reaches an e-mail message's base64 or
+		// quoted-printable parts, so it would report success and leak them (openregister#2730).
+		if (self::isEmlNode(node: $job->node) === true) {
+			throw new Exception('An e-mail message is anonymised on its decoded content through anonymizeEmlStructured(), not by text replacement.');
+		}
+
 		$fileExtension = strtolower(pathinfo($job->node->getName(), PATHINFO_EXTENSION));
 		if (in_array($fileExtension, ['doc', 'docx'], true) === true) {
 			return $this->replaceWordsInWordDocument(job: $job);
@@ -462,6 +469,135 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 
 		return $anonymizedFile;
 	}//end anonymize()
+
+	/**
+	 * Anonymise an e-mail message (`message/rfc822`) into a redacted structure.
+	 *
+	 * The message is parsed and redacted on its DECODED content: the body
+	 * parts, the display headers and every attachment share one
+	 * value-to-placeholder map, built exactly as {@see anonymize()} builds it
+	 * (skipped relations, stored rows, document or dossier numbering). A Word
+	 * or PDF attachment is materialised beside the message, run through the
+	 * existing redactor and removed again; a format without a redactor is
+	 * flagged and its content dropped. OpenRegister writes no PDF: the
+	 * consumer assembles the result.
+	 *
+	 * @param DocumentAnonymisationRequest $request The message node, the detected entities and the options.
+	 *
+	 * @throws Exception When the node is not a file or no parser is available.
+	 *
+	 * @return AnonymisedEmlStructure The redacted message.
+	 *
+	 * @spec openspec/specs/eml-anonymisation/spec.md#requirement-the-redacted-result-must-be-exposed-as-an-anonymisedemlstructure-cross-app-contract
+	 */
+	public function anonymizeEmlStructured(DocumentAnonymisationRequest $request): AnonymisedEmlStructure {
+		$file = $this->requireFile(node: $request->node);
+		$parser = $this->redaction->emlParser;
+		if ($parser === null) {
+			throw new Exception('E-mail anonymisation needs the e-mail parser, which is not available.');
+		}
+
+		$this->resetRunState();
+		$fileId = $this->sourceFileId(node: $file);
+		$this->runProfile = $request->options->profile;
+		$replacements = $this->replacementsForRequest(request: $request, fileId: $fileId);
+
+		$redactor = new EmlRedactor(
+			replacements: $replacements,
+			documents: fn (EmlAttachment $attachment, int $index): ?string => $this->redactAttachmentBytes(
+				message: $file,
+				attachment: $attachment,
+				replacements: $replacements,
+				index: $index
+			),
+			logger: $this->logger
+		);
+		$result = $redactor->redact(structure: $parser->parse(file: $file));
+		$this->markStepRan(step: PipelineSteps::ANONYMISER);
+
+		if ($fileId > 0 && empty($replacements) === false) {
+			$this->markAnonymized(fileId: $fileId);
+		}
+
+		$this->persistAnonymisationLog(node: $file, replacements: count($replacements));
+
+		return $result;
+	}//end anonymizeEmlStructured()
+
+	/**
+	 * Run one Word or PDF attachment through the existing redactor and hand back its bytes.
+	 *
+	 * The decoded bytes are written beside the message under a unique name,
+	 * redacted to a second file, read and both files removed, whatever happens.
+	 *
+	 * @param File                  $message      The message the attachment came from.
+	 * @param EmlAttachment         $attachment   The attachment.
+	 * @param array<string, string> $replacements The message's map.
+	 * @param int                   $index        The attachment's position.
+	 *
+	 * @return string|null The redacted bytes, or null when there are none.
+	 *
+	 * @spec openspec/specs/eml-anonymisation/spec.md#requirement-each-attachment-must-be-redacted-by-the-matching-existing-per-format-redactor-on-its-decoded-bytes
+	 */
+	private function redactAttachmentBytes(File $message, EmlAttachment $attachment, array $replacements, int $index): ?string {
+		$extension = strtolower(pathinfo($attachment->filename, PATHINFO_EXTENSION));
+		if ($extension === '') {
+			$extension = 'pdf';
+			if (str_contains(strtolower($attachment->mimeType), 'word') === true) {
+				$extension = 'docx';
+			}
+		}
+
+		$stem = '.eml-attachment-' . $message->getId() . '-' . $index . '-' . bin2hex(random_bytes(4));
+		$folder = $message->getParent();
+		$source = null;
+		$output = null;
+		try {
+			$source = $folder->newFile($stem . '.' . $extension, $attachment->content);
+			$output = $this->replaceDocument(
+				job: (new DocumentReplacement(node: $source, replacements: $replacements, outputName: $stem . '_anonymized.' . $extension))
+					->withPdfOptions(strict: true, preserveStructure: null)
+			);
+			$content = $output->getContent();
+			if (is_string($content) === false) {
+				return null;
+			}
+
+			return $content;
+		} finally {
+			foreach ([$output, $source] as $temporary) {
+				try {
+					$temporary?->delete();
+				} catch (Throwable $e) {
+					$this->logger->warning(
+						message: '[DocumentProcessingHandler] A temporary attachment file could not be removed',
+						context: ['index' => $index, 'error' => $e::class]
+					);
+				}
+			}
+		}
+	}//end redactAttachmentBytes()
+
+	/**
+	 * Whether a node is an e-mail message: its MIME type, else its `.eml` extension.
+	 *
+	 * @param Node $node The node.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/eml-anonymisation/spec.md#requirement-message-rfc822-inputs-must-not-be-redacted-via-the-raw-text-fallback
+	 */
+	public static function isEmlNode(Node $node): bool {
+		try {
+			if (strtolower((string)$node->getMimeType()) === 'message/rfc822') {
+				return true;
+			}
+		} catch (Throwable $e) {
+			// The extension decides then.
+		}
+
+		return strtolower(pathinfo($node->getName(), PATHINFO_EXTENSION)) === 'eml';
+	}//end isEmlNode()
 
 	/**
 	 * The value-to-placeholder map for an anonymisation request.

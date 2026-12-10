@@ -84,6 +84,12 @@ final class ArchivalRowExpiry {
 			return null;
 		}
 
+		// A schema that reads its destruction date from a property, on a row
+		// that leaves it empty, is NOT DUE: never swept now (#3552).
+		if (($result['expiresAt'] ?? null) === null) {
+			return null;
+		}
+
 		return new DateTimeImmutable($result['expiresAt']);
 	}//end expiryOf()
 

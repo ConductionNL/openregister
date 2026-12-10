@@ -48,7 +48,7 @@ exports[`ImportConfiguration form (golden) checks the tokens with no tokens 1`] 
 }
 `;
 
-exports[`ImportConfiguration form (golden) resets every field of the form 1`] = `"{"activeTab":"dirty","loading":false,"success":false,"successMessage":"","error":null,"hasGithubToken":"dirty","hasGitlabToken":"dirty","searchQuery":"","searchSource":"dirty","searchLoading":"dirty","searchResults":[],"searchError":null,"hasSearched":false,"repoSource":"dirty","repoOwner":"","repoNamespace":"","repoName":"","branches":[],"selectedBranch":null,"configFiles":[],"selectedFile":null,"importUrl":"","urlError":null,"selectedUploadFile":null,"isDragging":false,"fileError":null,"syncEnabled":true,"syncInterval":24}"`;
+exports[`ImportConfiguration form (golden) resets every field of the form 1`] = `"{"activeTab":"dirty","loading":false,"success":false,"successMessage":"","error":null,"hasGithubToken":"dirty","hasGitlabToken":"dirty","githubTokenRefusal":"dirty","gitlabTokenRefusal":"dirty","searchQuery":"","searchSource":"dirty","searchLoading":"dirty","searchResults":[],"searchError":null,"hasSearched":false,"repoSource":"dirty","repoOwner":"","repoNamespace":"","repoName":"","branches":[],"selectedBranch":null,"configFiles":[],"selectedFile":null,"importUrl":"","urlError":null,"selectedUploadFile":null,"isDragging":false,"fileError":null,"syncEnabled":true,"syncInterval":24}"`;
 
 exports[`ImportConfiguration form (golden) searches and finds configurations 1`] = `
 {

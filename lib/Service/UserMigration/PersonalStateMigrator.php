@@ -616,7 +616,7 @@ class PersonalStateMigrator implements IMigrator {
 		$key = self::reference(value: ($data['key'] ?? ''));
 		$value = self::arrayOrNull(value: ($data['value'] ?? null));
 		$what = 'notification preference "' . $key . '"';
-		if (PersonalStateReader::isPreferenceKey(key: $key) === false || $value === null) {
+		if (PreferenceKey::matches(key: $key) === false || $value === null) {
 			$report->skipped(what: $what, reason: 'it is not a notification preference this instance reads');
 			return;
 		}

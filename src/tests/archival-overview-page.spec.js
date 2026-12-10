@@ -75,6 +75,29 @@ describe('the Archival page', () => {
 		])
 	})
 
+	it('hands an approved transfer list to the e-Depot from its row (#4048)', () => {
+		const handover = widgets.transfers.content.rowActions.find((a) => a.endpoint.startsWith('/apps/openregister/api/v1/transfers?'))
+		// POST /api/transfers reads transferListUuid from the request and refuses a list that is not approved.
+		expect(handover).toMatchObject({
+			label: 'Transfer to e-Depot',
+			endpoint: '/apps/openregister/api/v1/transfers?transferListUuid={uuid}',
+			visibleWhen: { field: 'status', value: 'approved' },
+		})
+		expect(handover.method).toBeUndefined()
+	})
+
+	it('releases a legal hold from its row, asking the reason the release requires (#4048)', () => {
+		const release = widgets['legal-holds'].content.rowActions.find((a) => a.target === 'CnActionDialog')
+		expect(release).toMatchObject({ label: 'Release legal hold', type: 'open-modal' })
+		const config = release.props.config
+		// The dialog takes the list row as its record (nextcloud-vue CnActionDialog `row`), so @objectId is the held record.
+		expect(config.confirm.request).toEqual({ method: 'DELETE', url: '/apps/openregister/api/v1/archival/legal-holds/@objectId' })
+		expect(config.reason.required).not.toBe(false)
+		for (const s of [config.title, config.confirm.label, config.reason.label, config.doneText]) {
+			expect([s, nl[s]]).toEqual([s, expect.any(String)])
+		}
+	})
+
 	it('translates every label it shows into Dutch, in the frontend catalogue', () => {
 		const strings = [page.title, page.config.description, ...page.config.headerActions.flatMap((a) => [a.label, a.successMessage])]
 		for (const w of page.config.widgets) {

@@ -700,7 +700,7 @@ class SchemaDerivedToolProvider implements IMcpToolProvider {
 		);
 
 		$object = $this->objectService->saveObject(
-			object: array_merge(($existing->getObject() ?? []), $data),
+			object: array_merge($existing->getObject(), $data),
 			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $schema), uuid: $id)
 		);
 
@@ -869,7 +869,7 @@ class SchemaDerivedToolProvider implements IMcpToolProvider {
 			'create' => $this->createInputSchema(tool: $tool),
 			'update' => $this->updateInputSchema(tool: $tool),
 			'delete' => self::ID_INPUT_SCHEMA,
-			default => ['type' => 'object', 'properties' => []],
+			default => ['type' => 'object', 'properties' => new \stdClass()],
 		};
 	}//end buildInputSchema()
 
@@ -881,9 +881,16 @@ class SchemaDerivedToolProvider implements IMcpToolProvider {
 	 * @return array<string, mixed>
 	 */
 	private function searchInputSchema(DerivedToolDefinition $tool): array {
+		// An empty `properties` must serialise as `{}`, not `[]`: clients reject a tool
+		// whose schema carries a JSON array there (#4479).
+		$properties = $this->filterProperties(properties: $tool->schema->getProperties(), verbConfig: $tool->verbConfig);
+		if ($properties === []) {
+			$properties = new \stdClass();
+		}
+
 		$filters = [
 			'type' => 'object',
-			'properties' => $this->filterProperties(properties: ($tool->schema->getProperties() ?? []), verbConfig: $tool->verbConfig),
+			'properties' => $properties,
 			'additionalProperties' => false,
 		];
 
@@ -923,8 +930,8 @@ class SchemaDerivedToolProvider implements IMcpToolProvider {
 	private function createInputSchema(DerivedToolDefinition $tool): array {
 		return [
 			'type' => 'object',
-			'properties' => $this->jsonSchemaSafeMap(properties: ($tool->schema->getProperties() ?? [])),
-			'required' => ($tool->schema->getRequired() ?? []),
+			'properties' => $this->jsonSchemaSafeMap(properties: $tool->schema->getProperties()),
+			'required' => ($tool->schema->getRequired()),
 		];
 	}//end createInputSchema()
 
@@ -940,7 +947,7 @@ class SchemaDerivedToolProvider implements IMcpToolProvider {
 			'type' => 'object',
 			'properties' => array_merge(
 				['id' => self::ID_INPUT_PROPERTY],
-				$this->jsonSchemaSafeMap(properties: ($tool->schema->getProperties() ?? []))
+				$this->jsonSchemaSafeMap(properties: $tool->schema->getProperties())
 			),
 			'required' => ['id'],
 		];

@@ -1,5 +1,5 @@
 {
-	"_note": "archival-overview-page (board openregister/OrArchivering). The archiving work on one page: destruction lists with their approval, the records under a legal hold, the e-Depot transfers and the selection list in force. Every widget reads GET /api/archival/overview, except the held-back table (appraisal-inherited-from-a-parent REQ-AIP-003), which reads GET /api/archival/held-back, the same dry run as occ openregister:retention:dry-run; approve, reject and draw-up call the archival endpoints. Not drawn: the board's Download button (no export of the overview exists) and Import on the selection list card (an import takes a file and has no dialog yet).",
+	"_note": "archival-overview-page (board openregister/OrArchivering). The archiving work on one page: destruction lists with their approval, the records under a legal hold, the e-Depot transfers and the selection list in force. Every widget reads GET /api/archival/overview, except the held-back table (appraisal-inherited-from-a-parent REQ-AIP-003), which reads GET /api/archival/held-back, the same dry run as occ openregister:retention:dry-run; approve, reject and draw-up call the archival endpoints; an approved transfer list is handed to the e-Depot from its row (POST /api/transfers, which refuses any list that is not approved), and a legal hold is released from its row through CnActionDialog, which asks the reason DELETE /api/archival/legal-holds/{id} requires. Not drawn: the board's Download button (no export of the overview exists) and Import on the selection list card (an import takes a file and has no dialog yet).",
 	"pages": [
 		{
 			"id": "archival",
@@ -106,6 +106,22 @@
 								{ "label": "Placed by", "value": "{placedByName}" },
 								{ "label": "Since", "value": "{placedDate|date}" }
 							],
+							"rowActions": [
+								{
+									"label": "Release legal hold",
+									"type": "open-modal",
+									"target": "CnActionDialog",
+									"props": {
+										"config": {
+											"title": "Release legal hold",
+											"summary": { "title": "{title}", "meta": "{reason}" },
+											"reason": { "label": "Reason" },
+											"confirm": { "label": "Release legal hold", "request": { "method": "DELETE", "url": "/apps/openregister/api/v1/archival/legal-holds/@objectId" } },
+											"doneText": "The legal hold is released."
+										}
+									}
+								}
+							],
 							"emptyText": "No record is under a legal hold",
 							"errorText": "The legal holds could not be read"
 						}
@@ -126,7 +142,8 @@
 							"rowActionsLabel": "Actions for this transfer",
 							"rowActions": [
 								{ "label": "Approve", "endpoint": "/apps/openregister/api/v1/transfers/{uuid}/approve", "visibleWhen": { "field": "status", "value": "in_review" } },
-								{ "label": "Reject", "endpoint": "/apps/openregister/api/v1/transfers/{uuid}/reject", "visibleWhen": { "field": "status", "value": "in_review" } }
+								{ "label": "Reject", "endpoint": "/apps/openregister/api/v1/transfers/{uuid}/reject", "visibleWhen": { "field": "status", "value": "in_review" } },
+								{ "label": "Transfer to e-Depot", "endpoint": "/apps/openregister/api/v1/transfers?transferListUuid={uuid}", "visibleWhen": { "field": "status", "value": "approved" } }
 							],
 							"emptyText": "Nothing has been transferred to the e-Depot yet",
 							"errorText": "The transfers could not be read"

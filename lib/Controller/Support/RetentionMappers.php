@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller\Support;
 
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
+use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 
@@ -35,16 +35,16 @@ final class RetentionMappers {
 	/**
 	 * Bundle the services.
 	 *
-	 * @param MagicMapperInterface $objectMapper Object mapper
-	 * @param SchemaMapperInterface     $schemaMapper Schema mapper
-	 * @param AuditTrailMapperInterface $auditMapper  Audit trail mapper
+	 * @param MagicMapperInterface  $objectMapper Object mapper
+	 * @param SchemaMapperInterface $schemaMapper Schema mapper
+	 * @param AuditTrailMapper      $auditMapper  Audit trail mapper (Compliance's own mapper)
 	 *
 	 * @spec openspec/specs/retention-management/spec.md
 	 */
 	public function __construct(
 		public readonly MagicMapperInterface $objectMapper,
 		public readonly SchemaMapperInterface $schemaMapper,
-		public readonly AuditTrailMapperInterface $auditMapper,
+		public readonly AuditTrailMapper $auditMapper,
 	) {
 	}//end __construct()
 }//end class

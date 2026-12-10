@@ -31,10 +31,13 @@ use OCA\OpenRegister\Exception\PdfAnonymisationException;
 use OCA\OpenRegister\Files\Service\File\DocumentProcessingHandler;
 use OCA\OpenRegister\Files\Service\File\DocumentProcessingPlatform;
 use OCA\OpenRegister\Files\Service\File\DocumentRedactionServices;
+use OCA\OpenRegister\Files\Service\File\DocumentReplacement;
 use OCA\OpenRegister\Files\Service\File\OfficeDocumentSanitizer;
 use OCA\OpenRegister\Files\Service\File\Pdf\PdfTextReplacer;
 use OCA\OpenRegister\Files\Service\File\PlaceholderIdTranslator;
 use OCA\OpenRegister\Files\Service\File\Sanitizer\MetadataMask;
+use OCA\OpenRegister\Files\Service\TextExtraction\EmlAttachment;
+use OCA\OpenRegister\Files\Service\TextExtraction\EmlAttachmentFile;
 use OCA\OpenRegister\Service\Anonymisation\PipelineSteps;
 use OCP\Files\File;
 use OCP\Files\Folder;
@@ -260,4 +263,61 @@ class DocumentProcessingHandlerUnrunBranchesTest extends TestCase {
 			$this->handler->getLastSanitizationReport()->jsonSerialize()['unmaskableFields']
 		);
 	}//end testUnmaskableMetadataFieldsAreNamedInTheReport()
+
+	/**
+	 * A sanitised source that cannot be copied stops the Word run before any edit.
+	 */
+	public function testAWordRunWhoseSanitisedSourceCannotBeCopiedFails(): void {
+		$node = $this->createMock(File::class);
+		$node->method('getName')->willReturn('brief.docx');
+		$node->expects($this->never())->method('getParent');
+		$job = (new DocumentReplacement(node: $node, replacements: ['Jan' => '[PERSON: 1]'], outputName: 'brief_anonymized.docx'))
+			->withSanitizedSource(sys_get_temp_dir() . '/cov5-missing-' . bin2hex(random_bytes(4)) . '/clean.docx');
+
+		set_error_handler(static fn (): bool => true);
+		try {
+			$this->expectException(Exception::class);
+			$this->expectExceptionMessage('Failed to copy sanitised source for processing');
+			$this->call('replaceWordsInWordDocument', [$job]);
+		} finally {
+			restore_error_handler();
+		}
+	}//end testAWordRunWhoseSanitisedSourceCannotBeCopiedFails()
+
+	/**
+	 * A redacted attachment whose output has no string content yields no bytes; both temporaries are removed.
+	 */
+	public function testARedactedAttachmentWithoutReadableOutputYieldsNothing(): void {
+		$folder = $this->createMock(Folder::class);
+		$source = $this->createMock(File::class);
+		$source->method('getName')->willReturn('notes.txt');
+		$source->method('getContent')->willReturn('Jan woont hier');
+		$source->method('getParent')->willReturn($folder);
+		$source->expects($this->once())->method('delete');
+		$output = $this->createMock(File::class);
+		$output->method('getContent')->willReturn(null);
+		$output->expects($this->once())->method('delete');
+		$folder->method('nodeExists')->willReturn(false);
+		$folder->expects($this->exactly(2))->method('newFile')
+			->willReturnCallback(static function (string $path, $content) use ($source, $output): File {
+				if (str_ends_with($path, '_anonymized.txt') === true) {
+					TestCase::assertSame('[PERSON: 1] woont hier', $content);
+					return $output;
+				}
+
+				TestCase::assertSame('Jan woont hier', $content);
+				return $source;
+			});
+		$message = $this->createMock(File::class);
+		$message->method('getId')->willReturn(12);
+		$message->method('getParent')->willReturn($folder);
+		$attachment = new EmlAttachment(
+			file: new EmlAttachmentFile(filename: 'notes.txt', mimeType: 'text/plain', content: 'Jan woont hier'),
+			isInline: false,
+			contentId: null,
+			nestedEml: null
+		);
+
+		$this->assertNull($this->call('redactAttachmentBytes', [$message, $attachment, ['Jan' => '[PERSON: 1]'], 0]));
+	}//end testARedactedAttachmentWithoutReadableOutputYieldsNothing()
 }//end class

@@ -217,7 +217,7 @@ describe('ObjectDetails — live subscription bookkeeping', () => {
 
 		await methodCall('subscribeLive', ctx, target)
 
-		expect(objectStore.registerObjectType).toHaveBeenCalledWith('r1-s1', 's1', 'r1')
+		expect(objectStore.registerObjectType).toHaveBeenCalledWith('r1-s1', 's1', 'r1', {})
 		expect(objectStore.subscribe).toHaveBeenCalledWith('r1-s1', 'u1')
 		expect(ctx).toMatchObject({ liveHandle: 'handle-1', liveKey: 'r1-s1::u1', livePendingKey: '' })
 		expect(ctx.bridgeLiveObject).toHaveBeenCalledWith(target)

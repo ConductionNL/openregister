@@ -49,6 +49,7 @@ use OCA\OpenRegister\Service\Consumer\DecodedJwt;
  * @uses \OCA\OpenRegister\Service\Consumer\ClaimValidationRun
  * @uses \OCA\OpenRegister\Service\Consumer\DecodedJwt
  * @uses \OCA\OpenRegister\Service\Consumer\JwsKey
+ * @uses \OCA\OpenRegister\Service\Consumer\HmacJwsVerifier
  */
 class JwtValidatorBehaviourTest extends TestCase
 {

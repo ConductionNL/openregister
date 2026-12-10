@@ -57,6 +57,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\LockRequest;
  * @uses \OCA\OpenRegister\Service\Flow\Nodes\LockHold
  * @uses \OCA\OpenRegister\Service\Flow\Nodes\LockStepContext
  * @uses \OCA\OpenRegister\Service\Flow\Nodes\LockStepRun
+ * @uses \OCA\OpenRegister\Contract\LockRequest
+ * @uses \OCA\OpenRegister\Contract\LockRunStep
  */
 final class LockObjectNodeTest extends TestCase {
 

@@ -57,7 +57,7 @@ class ObjectPropertyFields {
 		$fields = [];
 		$withheld = 0;
 
-		foreach (($schema->getProperties() ?? []) as $name => $property) {
+		foreach ($schema->getProperties() as $name => $property) {
 			if (is_array(value: $property) === false) {
 				continue;
 			}

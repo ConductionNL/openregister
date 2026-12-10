@@ -1,4 +1,5 @@
 import { shallowMount } from '@vue/test-utils'
+import { isReactive, reactive } from 'vue'
 import DetailChartGrid from './DetailChartGrid.vue'
 
 jest.mock('vue3-apexcharts', () => ({
@@ -65,5 +66,26 @@ describe('DetailChartGrid', () => {
 		expect(audit.series).toEqual([])
 		expect(size.series).toEqual([{ name: 'Objects', data: [] }])
 		expect(wrapper.findAll('.chartPending')).toHaveLength(1)
+	})
+
+	it('hands the line chart a plain copy of the store\'s series, so drawing it fires no second series update', () => {
+		const store = reactive({ auditTrailActions: { series: [{ name: 'create', data: [1, 2] }] } })
+		const wrapper = mountGrid(store)
+		const [audit] = chartProps(wrapper)
+
+		expect(audit.series).toEqual([{ name: 'create', data: [1, 2] }])
+		expect(isReactive(audit.series)).toBe(false)
+		audit.series[0].data.push(3)
+		expect(store.auditTrailActions.series[0].data).toEqual([1, 2])
+	})
+
+	it('copies the line series again when the store gets new chart data', async () => {
+		const store = reactive({ auditTrailActions: { series: [{ name: 'create', data: [1] }] } })
+		const wrapper = mountGrid(store)
+
+		store.auditTrailActions = { series: [{ name: 'update', data: [5] }] }
+		await wrapper.vm.$nextTick()
+
+		expect(chartProps(wrapper)[0].series).toEqual([{ name: 'update', data: [5] }])
 	})
 })

@@ -97,13 +97,28 @@ describe('object store adapter', () => {
 		store.setFilters({ status: 'open' })
 		store.setFilters({ owner: 'me' })
 		const answer = await store.refreshObjectList({ limit: 10, page: 3, search: null })
-		expect(store.registerObjectType).toHaveBeenCalledWith('27-116', 116, 27)
+		expect(store.registerObjectType).toHaveBeenCalledWith('27-116', 116, 27, {})
 		expect(store.fetchCollection).toHaveBeenCalledWith('27-116', { status: 'open', owner: 'me', _limit: 10, _page: 3 })
 		expect(store.getPagination).toHaveBeenCalledWith('27-116')
 		expect(answer).toEqual({
 			response: {},
 			data: { results: [{ id: 'o1' }], total: 41, page: 3, pages: 5, limit: 10, offset: 20 },
 		})
+	})
+
+	it('🔴 refreshObjectList hands the stores\' slugs to the type, so a live subscription does not read register and schema again', async () => {
+		useRegisterStore().registerItem = { id: 27, slug: 'zaken' }
+		useSchemaStore().schemaItem = { id: 116, slug: 'meldingen' }
+		const store = useObjectStore()
+		store.registerObjectType = jest.fn()
+		store.fetchCollection = jest.fn(async () => [])
+		store.getPagination = jest.fn(() => ({ total: 0, page: 1, pages: 1, limit: 20 }))
+		await store.refreshObjectList()
+		expect(store.registerObjectType).toHaveBeenCalledWith('27-116', 116, 27, { registerSlug: 'zaken', schemaSlug: 'meldingen' })
+
+		store.registerObjectType.mockClear()
+		await store.refreshObjectList({ register: 8, schema: 116 })
+		expect(store.registerObjectType).toHaveBeenCalledWith('8-116', 116, 8, { schemaSlug: 'meldingen' })
 	})
 
 	it('refreshObjectList prefers the option ids and skips registering a known type', async () => {

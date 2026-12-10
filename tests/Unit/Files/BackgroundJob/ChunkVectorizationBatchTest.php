@@ -22,13 +22,15 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Files\BackgroundJob;
 
+use OCA\OpenRegister\Kernel\Contracts\Search\VectorIndexInterface;
+use OCA\OpenRegister\Search\Service\Vectorization\ChunkVectorIndex;
+use OCA\OpenRegister\Search\Service\VectorizationServiceInterface;
 use Exception;
 use OCA\OpenRegister\Files\BackgroundJob\ChunkVectorizationBatch;
 use OCA\OpenRegister\Files\Db\Chunk;
 use OCA\OpenRegister\Files\Db\ChunkStoreInterface;
 use OCA\OpenRegister\Kernel\Contracts\EmbeddingGeneratorInterface;
 use OCA\OpenRegister\Search\Service\Vectorization\Handlers\ChunkVectorFactory;
-use OCA\OpenRegister\Search\Service\Vectorization\Handlers\ChunkVectorFactoryInterface;
 use OCA\OpenRegister\Search\Service\Vectorization\Handlers\StoredVector;
 use OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorStorageHandlerInterface;
 use PHPUnit\Framework\TestCase;
@@ -125,8 +127,11 @@ class ChunkVectorizationBatchTest extends TestCase {
 		$services = [
 			ChunkStoreInterface::class           => $store,
 			EmbeddingGeneratorInterface::class   => $embeddings,
-			VectorStorageHandlerInterface::class => $storage,
-			ChunkVectorFactoryInterface::class   => new ChunkVectorFactory(),
+			VectorIndexInterface::class          => new ChunkVectorIndex(
+				vectorization: $this->createMock(originalClassName: VectorizationServiceInterface::class),
+				vectors: new ChunkVectorFactory(),
+				storage: $storage
+			),
 			LoggerInterface::class               => $logger,
 		];
 		$container = new class($services) implements ContainerInterface {

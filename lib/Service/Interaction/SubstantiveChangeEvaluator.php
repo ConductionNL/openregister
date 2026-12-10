@@ -271,14 +271,7 @@ class SubstantiveChangeEvaluator implements SubstantiveChangeEvaluatorInterface 
 	 * @return array<string, mixed> The body, or an empty array.
 	 */
 	private function body(ObjectEntity $object): array {
-		$body = $object->getObject();
-
-		if (is_array($body) === true) {
-			return $body;
-		}
-
-		return [];
-
+		return $object->getObject();
 	}//end body()
 
 	/**

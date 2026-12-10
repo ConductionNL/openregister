@@ -20,7 +20,7 @@ namespace OCA\OpenRegister\Tests\Unit\BackgroundJob;
 use DateTimeInterface;
 use OCA\OpenRegister\BackgroundJob\LogCleanUpTask;
 use OCA\OpenRegister\BackgroundJob\Support\LogCleanUpTrails;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
+use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\SearchTrailCleanupInterface;
 use OCA\OpenRegister\Db\StateHistoryMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RetentionSettingsInterface;
@@ -34,7 +34,7 @@ use Psr\Log\LoggerInterface;
  */
 class LogCleanUpTaskBehaviourTest extends TestCase {
 
-	private AuditTrailMapperInterface&MockObject $audit;
+	private AuditTrailMapper&MockObject $audit;
 
 	private StateHistoryMapperInterface&MockObject $history;
 
@@ -43,7 +43,7 @@ class LogCleanUpTaskBehaviourTest extends TestCase {
 
 	protected function setUp(): void {
 		parent::setUp();
-		$this->audit = $this->createMock(AuditTrailMapperInterface::class);
+		$this->audit = $this->createMock(AuditTrailMapper::class);
 		$this->history = $this->createMock(StateHistoryMapperInterface::class);
 		$this->logged = [];
 	}

@@ -78,6 +78,7 @@ use OCA\OpenRegister\Service\RegisterScopedSchemaResolverInterface;
 use OCA\OpenRegister\Service\RegisterScopedSchemaResolvers;
 use OCA\OpenRegister\Service\Schema\IncomingDefinition;
 use OCA\OpenRegister\Service\Schema\SchemaChangeNoticeService;
+use OCA\OpenRegister\Service\Schema\SchemaChangeNote;
 use OCA\OpenRegister\Service\Schema\SchemaChangeRecord;
 use OCA\OpenRegister\Service\Schema\SchemaChangeSet;
 use OCA\OpenRegister\Service\Schema\SchemaVersioningService;
@@ -1101,7 +1102,7 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 			return $annotations;
 		}
 
-		$properties = ($schema->getProperties() ?? []);
+		$properties = $schema->getProperties();
 		$language   = $this->negotiatedLanguage();
 		$annotations['roles'] = $this->semanticRoles->roles(properties: $properties);
 		$annotations['help']  = $this->semanticRoles->helpTexts(properties: $properties, language: $language);
@@ -2118,7 +2119,7 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 		$update['acknowledged'] = ($this->request->getParam('acknowledgeBreaking') === true
 			|| $this->request->getParam('acknowledgeBreaking') === 'true');
 		try {
-			$update['changeNotice'] = SchemaChangeNoticeService::note(note: $this->request->getParam('changeNotice'));
+			$update['changeNotice'] = SchemaChangeNote::of(note: $this->request->getParam('changeNotice'));
 		} catch (InvalidArgumentException $e) {
 			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: 400);
 		}
@@ -2137,8 +2138,8 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 			existing: $existing,
 			incoming: new IncomingDefinition(
 				definition: [
-					'properties' => ($data['properties'] ?? $existing->getProperties() ?? []),
-					'required' => ($data['required'] ?? $existing->getRequired() ?? []),
+					'properties' => ($data['properties'] ?? $existing->getProperties()),
+					'required' => ($data['required'] ?? $existing->getRequired()),
 				],
 				renames: $renames
 			)
@@ -3104,7 +3105,7 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 			return [];
 		}
 
-		if (is_array($configuration) === false || is_array($configuration['roles'] ?? null) === false) {
+		if (is_array($configuration['roles'] ?? null) === false) {
 			return [];
 		}
 
@@ -3338,7 +3339,7 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	private function outgoingSchemas(int|string $id): array {
 		// Stays global: /api/schemas/{id}/related names no register, and a schema is not owned by one.
 		$targetSchema = $this->schemaMapper->find($id, _multitenancy: false);
-		$properties = $targetSchema->getProperties() ?? [];
+		$properties = $targetSchema->getProperties();
 
 		return array_values($this->schemasReferencedBy(target: $targetSchema, properties: $properties));
 	}//end outgoingSchemas()

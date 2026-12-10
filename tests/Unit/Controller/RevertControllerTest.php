@@ -92,6 +92,46 @@ class RevertControllerTest extends TestCase {
 		$this->assertStringContainsString('datetime', $data['error']);
 	}
 
+	/**
+	 * A blank datetime names no point in time, so it is not read as "now".
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/datetime-input-handling/spec.md
+	 */
+	public function testBlankDatetimeNamesNoRevertPoint(): void {
+		$this->request->method('getParams')->willReturn(['datetime' => '  ']);
+		$this->revertService->expects($this->never())->method('revert');
+
+		$result = $this->controller->revert('reg', 'schema', 'uuid-123');
+
+		$this->assertSame(expected: 400, actual: $result->getStatus());
+	}
+
+	/**
+	 * A blank datetime gives way to the version the request also names.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/datetime-input-handling/spec.md
+	 */
+	public function testBlankDatetimeGivesWayToTheVersion(): void {
+		$this->request->method('getParams')->willReturn(['datetime' => '', 'version' => '1.0.0']);
+		$this->revertService->expects($this->once())
+			->method('revert')
+			->with(
+				$this->anything(),
+				$this->anything(),
+				$this->anything(),
+				$this->callback(callback: static fn ($point): bool => $point->until === '1.0.0')
+			)
+			->willReturn(new ObjectEntity());
+
+		$result = $this->controller->revert('reg', 'schema', 'uuid-123');
+
+		$this->assertSame(expected: 200, actual: $result->getStatus());
+	}
+
 	public function testRevertReturns404WhenObjectNotFound(): void {
 		$this->request->method('getParams')->willReturn([
 			'datetime' => '2024-01-01T00:00:00',

@@ -33,6 +33,7 @@ use RuntimeException;
 /**
  * @covers \OCA\OpenRegister\Service\Observability\OpenRegisterHealthChecks
  * @uses   \OCA\OpenRegister\Service\Observability\DatabaseHealthMetricsProvider
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
 final class OpenRegisterHealthChecksTest extends TestCase {
 
