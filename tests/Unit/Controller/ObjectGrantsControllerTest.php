@@ -46,6 +46,7 @@ use OCA\OpenRegister\Tests\Unit\Controller\Support\ObjectGrantsControllerFactory
  * @uses \OCA\OpenRegister\Kernel\Contracts\ObjectRef
  * @uses \OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef
  * @uses \OCA\OpenRegister\Service\Rbac\GrantRowsQuery
+ * @uses \OCA\OpenRegister\Controller\Support\HiddenObjectAnswer
  */
 class ObjectGrantsControllerTest extends TestCase {
 

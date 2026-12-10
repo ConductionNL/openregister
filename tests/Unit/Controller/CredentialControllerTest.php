@@ -90,6 +90,9 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
  * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
  * @uses \OCA\OpenRegister\Contract\SaveActor
  * @uses \OCA\OpenRegister\Contract\SavePolicy
+ * @uses \OCA\OpenRegister\Event\CredentialReferencesEvent
+ * @uses \OCA\OpenRegister\Service\Credential\BrokerSessionNonce
+ * @uses \OCA\OpenRegister\Service\Credential\CredentialReferences
  */
 class CredentialControllerTest extends TestCase {
 
