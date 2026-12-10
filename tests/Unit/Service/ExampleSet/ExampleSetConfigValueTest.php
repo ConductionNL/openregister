@@ -45,4 +45,16 @@ class ExampleSetConfigValueTest extends TestCase {
 
 		$this->assertSame(['8', 'int', 'floor'], [$value->value, $value->type, $value->kind]);
 	}
+
+	/**
+	 * Generating wins over a floor; a floor wins over the exact default.
+	 *
+	 * @return void
+	 */
+	public function testKindOfReadsGenerateThenAtLeastThenExact(): void {
+		$this->assertSame(ExampleSetConfigValue::KIND_GENERATED, ExampleSetConfigValue::kindOf(['generate' => true, 'atLeast' => true]));
+		$this->assertSame(ExampleSetConfigValue::KIND_FLOOR, ExampleSetConfigValue::kindOf(['atLeast' => true]));
+		$this->assertSame(ExampleSetConfigValue::KIND_EXACT, ExampleSetConfigValue::kindOf(['generate' => 'yes']));
+		$this->assertSame(ExampleSetConfigValue::KIND_EXACT, ExampleSetConfigValue::kindOf([]));
+	}//end testKindOfReadsGenerateThenAtLeastThenExact()
 }//end class
