@@ -49,6 +49,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Support\FleetAppId
  * @uses   \OCA\OpenRegister\Support\FleetApp\FleetAppProbe
  * @uses   \OCA\OpenRegister\Support\FleetApp\FleetAppCatalogue
+ * @uses   \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class DoriathCredentialStoreHoldsTest extends TestCase {
 
