@@ -31,10 +31,11 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\ExampleSet;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\StoredFileReaderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\StoredFileWriterInterface;
 use OCA\OpenRegister\Service\FileService;
 use OCA\OpenRegister\Service\File\FileUpload;
 use OCA\OpenRegister\Service\File\FileTarget;
-use OCA\OpenRegister\Service\ObjectFilesInterface;
 use OCP\Files\IRootFolder;
 use OCP\Files\ISetupManager;
 use Psr\Container\ContainerInterface;
@@ -227,7 +228,7 @@ class ExampleSetFiles {
 	 */
 	public function names(string $objectId): array {
 		try {
-			$files = $this->fileService()->getFiles(object: $objectId);
+			$files = $this->fileReader()->getFiles(object: $objectId);
 		} catch (Throwable) {
 			return [];
 		}
@@ -262,7 +263,7 @@ class ExampleSetFiles {
 		}
 
 		try {
-			return $this->fileService()->getFileById(fileId: (int) ($file['id'] ?? 0)) !== null;
+			return $this->fileReader()->getFileById(fileId: (int) ($file['id'] ?? 0)) !== null;
 		} catch (Throwable) {
 			return false;
 		}
@@ -285,12 +286,12 @@ class ExampleSetFiles {
 	 */
 	public function deleteAttached(AttachedFile $file, string $objectId): string {
 		try {
-			$found = $this->fileService()->getFileById(fileId: (int) $file->id);
+			$found = $this->fileReader()->getFileById(fileId: (int) $file->id);
 			if ($found === null) {
 				return $this->missingRefusal(file: $file, objectId: $objectId);
 			}
 
-			if ($this->fileService()->deleteFile(file: $found) === false) {
+			if ($this->fileWriter()->deleteFile(file: $found) === false) {
 				return 'OpenRegister did not delete it (see the Nextcloud log)';
 			}
 		} catch (Throwable $e) {
@@ -327,7 +328,7 @@ class ExampleSetFiles {
 	 */
 	private function add(FileAttachRun $run, LocalFile $file): array {
 		$content = (string) file_get_contents($file->path);
-		$added   = $this->fileService()->addFile(
+		$added   = $this->fileWriter()->addFile(
 			target: new FileTarget(object: $run->objectId),
 			upload: new FileUpload(fileName: basename($file->path), content: $content, share: $file->share, tags: $file->tags)
 		);
@@ -358,7 +359,7 @@ class ExampleSetFiles {
 	 */
 	private function assertKept(AttachedFile $added, string $objectId, int $size): void {
 		try {
-			$stored = $this->fileService()->getFileById(fileId: (int) $added->id);
+			$stored = $this->fileReader()->getFileById(fileId: (int) $added->id);
 		} catch (Throwable) {
 			return;
 		}
@@ -411,11 +412,20 @@ class ExampleSetFiles {
 	}//end readableFile()
 
 	/**
-	 * OpenRegister's FileService.
+	 * OpenRegister's FileService, as the Core port that reads an object's stored files.
 	 *
-	 * @return ObjectFilesInterface
+	 * @return StoredFileReaderInterface
 	 */
-	private function fileService(): ObjectFilesInterface {
+	private function fileReader(): StoredFileReaderInterface {
 		return $this->container->get(FileService::class);
-	}//end fileService()
+	}//end fileReader()
+
+	/**
+	 * OpenRegister's FileService, as the Core port that adds and deletes an object's stored files.
+	 *
+	 * @return StoredFileWriterInterface
+	 */
+	private function fileWriter(): StoredFileWriterInterface {
+		return $this->container->get(FileService::class);
+	}//end fileWriter()
 }//end class
