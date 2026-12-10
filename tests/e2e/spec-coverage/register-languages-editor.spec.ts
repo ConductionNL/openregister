@@ -138,7 +138,7 @@ test.describe('register language list', () => {
 
 		const dialog = await openEdit(page, id)
 		expect(await rows(dialog)).toEqual(['NL', 'EN'])
-		await dialog.getByRole('textbox', { name: 'BCP 47 tag (e.g. nl, en, ar-SA)' }).fill('de')
+		await dialog.getByRole('combobox', { name: 'BCP 47 tag (e.g. nl, en, ar-SA)' }).fill('de')
 		await dialog.getByRole('button', { name: 'Add', exact: true }).click()
 		expect(await rows(dialog)).toEqual(['NL', 'EN', 'DE'])
 		await dialog.getByRole('button', { name: 'Save' }).click()
@@ -228,7 +228,7 @@ test.describe('register language list', () => {
 		const rowsNative = dialog.locator('.register-languages-editor__row .register-languages-editor__native')
 		await expect(rowsNative).toHaveText(['Nederlands', 'English'])
 
-		const input = dialog.getByRole('textbox', { name: 'BCP 47 tag (e.g. nl, en, ar-SA)' })
+		const input = dialog.getByRole('combobox', { name: 'BCP 47 tag (e.g. nl, en, ar-SA)' })
 		const listId = await input.getAttribute('list')
 		expect(listId).toBeTruthy()
 		const options = page.locator(`datalist[id="${listId}"] option`)
