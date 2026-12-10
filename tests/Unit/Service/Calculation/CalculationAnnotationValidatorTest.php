@@ -150,7 +150,7 @@ class CalculationAnnotationValidatorTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/calc-engine-length-operator/specs/computed-fields/spec.md#requirement-the-length-operator-counts-characters-or-items
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-the-length-operator-counts-characters-or-items
 	 */
 	public function testLengthOpAccepted(): void {
 		$errors = $this->v->validate(schema: [
