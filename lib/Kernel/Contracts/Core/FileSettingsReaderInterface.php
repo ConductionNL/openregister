@@ -37,4 +37,15 @@ interface FileSettingsReaderInterface {
 	 * @spec openspec/changes/retrofit-2026-05-25-bw-svc-mid1/tasks.md#task-1
 	 */
 	public function getFileSettingsOnly(): array;
+
+	/**
+	 * The stored OpenAnonymiser password, for an outgoing request to the external endpoint only.
+	 *
+	 * Never return it from a settings endpoint and never log it.
+	 *
+	 * @return string The password, or an empty string when none is set.
+	 *
+	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-region-detectors-plug-into-the-seam-and-an-absent-one-is-never-read-as-run-req-ais-002
+	 */
+	public function getOpenAnonymiserPassword(): string;
 }//end interface
