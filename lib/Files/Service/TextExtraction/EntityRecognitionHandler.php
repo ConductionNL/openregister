@@ -1300,6 +1300,97 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 	}//end runOpenAnonymiser()
 
 	/**
+	 * The entity types the configured OpenAnonymiser can report, in our names.
+	 *
+	 * Asks anonymiq's read-only `GET /api/v1/entity-types` over the same transport
+	 * as an analyze call (the ExApp, else the configured external endpoint with its
+	 * credentials). No document text is sent, so no disclosure is recorded. Each
+	 * name is mapped the way detections are (PHONE_NUMBER to PHONE, DATE_TIME to
+	 * DATE), so an app can key its own configuration on the types it will see.
+	 *
+	 * @return list<string>|null The types, or null when OpenAnonymiser cannot be reached or answers no list.
+	 *
+	 * @throws Exception When the stored credentials cannot be read.
+	 *
+	 * @spec openspec/specs/app-connections/spec.md
+	 */
+	public function listOpenAnonymiserEntityTypes(): ?array {
+		$transport = $this->openAnonymiserTransport(
+			fileSettings: $this->backends->settingsService->getFileSettingsOnly()
+		);
+
+		$data = null;
+		if ($transport->useExternal === false) {
+			try {
+				$data = $this->backends->anonymiser->requestOpenAnonymiser(
+					call: new AnonymiserCall(route: '/api/v1/entity-types', params: [], method: 'GET')
+				);
+			} catch (AnalyzeRequestRejectedException $e) {
+				// An ExApp without the route (an older anonymiq) refuses it: no list.
+				$data = null;
+			}
+		}
+
+		if ($data === null && $transport->endpoint !== '') {
+			$data = $this->getOpenAnonymiserJson(
+				url: $transport->endpoint.'/api/v1/entity-types',
+				extraHeaders: $transport->authHeaders
+			);
+		}
+
+		$types = $data['entity_types'] ?? null;
+		if (is_array($types) === false) {
+			return null;
+		}
+
+		$ours = [];
+		foreach ($types as $type) {
+			if (is_string($type) === true && $type !== '') {
+				$ours[] = $this->mapFromPresidioEntityType(presidioType: $type);
+			}
+		}
+
+		return array_values(array_unique($ours));
+	}//end listOpenAnonymiserEntityTypes()
+
+	/**
+	 * GET a JSON document from an external OpenAnonymiser; null on any failure.
+	 *
+	 * @param string            $url          The full URL.
+	 * @param array<int, string> $extraHeaders `Name: value` header lines (credentials).
+	 *
+	 * @return array<string, mixed>|null The decoded body on a 2xx JSON answer, else null.
+	 */
+	private function getOpenAnonymiserJson(string $url, array $extraHeaders): ?array {
+		$clientService = $this->backends->clientService;
+		if ($clientService === null) {
+			return null;
+		}
+
+		$call = new AnalyzeCall(url: $url, requestBody: [], serviceName: 'OpenAnonymiser', extraHeaders: $extraHeaders);
+		try {
+			$response = $clientService->newClient()->get(
+				$url,
+				['headers' => $this->analyzeHeaders(call: $call), 'timeout' => 10, 'http_errors' => false]
+			);
+		} catch (Exception $e) {
+			$this->logConnectionError(serviceName: 'OpenAnonymiser', error: $e->getMessage());
+			return null;
+		}
+
+		if ($response->getStatusCode() < 200 || $response->getStatusCode() >= 300) {
+			return null;
+		}
+
+		$decoded = json_decode((string)$response->getBody(), true);
+		if (is_array($decoded) === true) {
+			return $decoded;
+		}
+
+		return null;
+	}//end getOpenAnonymiserJson()
+
+	/**
 	 * The analyze request for OpenAnonymiser: Dutch, anonymiq's entity names, 0.85 for a missing score.
 	 *
 	 * @param EntityDetectionQuery $query Text, entity filter and minimum confidence.
