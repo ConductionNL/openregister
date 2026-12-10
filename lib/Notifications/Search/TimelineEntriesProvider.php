@@ -42,7 +42,6 @@ namespace OCA\OpenRegister\Notifications\Search;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Notifications\Db\TimelineEntry;
 use OCA\OpenRegister\Notifications\Service\ObjectDeepLinks;
-use OCA\OpenRegister\Service\DeepLinkResolverInterface;
 use OCA\OpenRegister\Notifications\Service\Timeline\EntrySearch;
 use OCA\OpenRegister\Notifications\Service\Timeline\TimelineEntrySearchService;
 use OCP\IL10N;

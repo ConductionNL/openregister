@@ -84,6 +84,9 @@ use ReflectionMethod;
  * @uses   \OCA\OpenRegister\Service\Object\DraftListLens
  * @uses   \OCA\OpenRegister\Service\Object\SchemaTypeConverter
  * @uses   \OCA\OpenRegister\Service\Search\SearchGrammar
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicUnaccentProbe
+ * @uses   \OCA\OpenRegister\Service\Search\SearchTermNode
+ * @uses   \OCA\OpenRegister\Service\Search\SearchTermParser
  */
 final class MagicSearchHandlerBranchTailsTest extends TestCase {
 

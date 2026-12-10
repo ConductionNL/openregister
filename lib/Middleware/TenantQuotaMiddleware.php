@@ -29,8 +29,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Middleware;
 
 use DateTime;
-use OCA\OpenRegister\Service\OrganisationServiceInterface;
-use OCA\OpenRegister\Service\TenantLifecycleServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http\Response;
@@ -52,10 +51,10 @@ class TenantQuotaMiddleware extends Middleware {
 	 * Environment-based request quota multipliers.
 	 */
 	private const ENV_REQUEST_MULTIPLIER = [
-		TenantLifecycleServiceInterface::ENV_DEVELOPMENT => 10,
-		TenantLifecycleServiceInterface::ENV_TEST => 5,
-		TenantLifecycleServiceInterface::ENV_ACCEPTANCE => 2,
-		TenantLifecycleServiceInterface::ENV_PRODUCTION => 1,
+		TenancyInterface::ENV_DEVELOPMENT => 10,
+		TenancyInterface::ENV_TEST => 5,
+		TenancyInterface::ENV_ACCEPTANCE => 2,
+		TenancyInterface::ENV_PRODUCTION => 1,
 	];
 
 	/**
@@ -69,12 +68,12 @@ class TenantQuotaMiddleware extends Middleware {
 	/**
 	 * Constructor
 	 *
-	 * @param OrganisationServiceInterface $organisationService Organisation service (the tenancy scope)
-	 * @param InboundCall                  $call                The session and the logger
-	 * @param IGroupManager                $groupManager        Group manager
+	 * @param TenancyInterface $organisationService Organisation service (the tenancy scope)
+	 * @param InboundCall      $call                The session and the logger
+	 * @param IGroupManager    $groupManager        Group manager
 	 */
 	public function __construct(
-		private readonly OrganisationServiceInterface $organisationService,
+		private readonly TenancyInterface $organisationService,
 		private readonly InboundCall $call,
 		private readonly IGroupManager $groupManager,
 	) {
@@ -84,10 +83,10 @@ class TenantQuotaMiddleware extends Middleware {
 	 * The refusal message for each organisation status nobody may work in.
 	 */
 	private const REFUSED_STATUSES = [
-		TenantLifecycleServiceInterface::STATUS_SUSPENDED => 'Organisation is suspended',
-		TenantLifecycleServiceInterface::STATUS_DEPROVISIONING => 'Organisation is being deprovisioned',
+		TenancyInterface::STATUS_SUSPENDED => 'Organisation is suspended',
+		TenancyInterface::STATUS_DEPROVISIONING => 'Organisation is being deprovisioned',
 		// Retained: the tenancy ended and the data is kept, so nobody works in it.
-		TenantLifecycleServiceInterface::STATUS_RETAINED => 'Organisation access has ended and its data is retained',
+		TenancyInterface::STATUS_RETAINED => 'Organisation access has ended and its data is retained',
 	];
 
 	/**
@@ -261,7 +260,7 @@ class TenantQuotaMiddleware extends Middleware {
 	 *
 	 * @param string $where Where the load happens, for the log line.
 	 *
-	 * @return \OCA\OpenRegister\Db\Organisation|null The active organisation
+	 * @return \OCA\OpenRegister\Kernel\Contracts\OrganisationInterface|null The active organisation
 	 *
 	 * @spec openspec/specs/tenant-quotas/spec.md
 	 */
@@ -277,7 +276,7 @@ class TenantQuotaMiddleware extends Middleware {
 	/**
 	 * Refuse an organisation whose status lets nobody (or only an admin) work in it.
 	 *
-	 * @param \OCA\OpenRegister\Db\Organisation $organisation The active organisation
+	 * @param \OCA\OpenRegister\Kernel\Contracts\OrganisationInterface $organisation The active organisation
 	 * @param IUser $user The signed-in user
 	 *
 	 * @return void
@@ -287,9 +286,9 @@ class TenantQuotaMiddleware extends Middleware {
 	 * @spec openspec/specs/tenant-lifecycle/spec.md#requirement-a-terminated-organisation-must-be-able-to-keep-its-data-in-the-retained-state
 	 */
 	private function assertStatusAllows(object $organisation, IUser $user): void {
-		$status = $organisation->getStatus() ?? TenantLifecycleServiceInterface::STATUS_ACTIVE;
+		$status = $organisation->getStatus() ?? TenancyInterface::STATUS_ACTIVE;
 		$message = self::REFUSED_STATUSES[$status] ?? null;
-		if ($status === TenantLifecycleServiceInterface::STATUS_PROVISIONING
+		if ($status === TenancyInterface::STATUS_PROVISIONING
 			&& $this->groupManager->isAdmin($user->getUID()) === false
 		) {
 			$message = 'Organisation is being provisioned';
@@ -303,7 +302,7 @@ class TenantQuotaMiddleware extends Middleware {
 	/**
 	 * Check request quota using APCu counters.
 	 *
-	 * @param \OCA\OpenRegister\Db\Organisation $organisation The active organisation
+	 * @param \OCA\OpenRegister\Kernel\Contracts\OrganisationInterface $organisation The active organisation
 	 *
 	 * @return void
 	 *
@@ -329,7 +328,7 @@ class TenantQuotaMiddleware extends Middleware {
 	/**
 	 * The organisation's request quota with its environment multiplier applied.
 	 *
-	 * @param \OCA\OpenRegister\Db\Organisation $organisation The active organisation
+	 * @param \OCA\OpenRegister\Kernel\Contracts\OrganisationInterface $organisation The active organisation
 	 *
 	 * @return int|null The effective quota, or null when unlimited
 	 *
@@ -341,7 +340,7 @@ class TenantQuotaMiddleware extends Middleware {
 			return null;
 		}
 
-		$environment = $organisation->getEnvironment() ?? TenantLifecycleServiceInterface::ENV_PRODUCTION;
+		$environment = $organisation->getEnvironment() ?? TenancyInterface::ENV_PRODUCTION;
 		return $requestQuota * (self::ENV_REQUEST_MULTIPLIER[$environment] ?? 1);
 	}//end effectiveRequestQuota()
 

@@ -95,6 +95,13 @@ class GitHubAppInstallationTokensTest extends TestCase {
 	private ?array $answer = ['token' => self::TOKEN, 'expires_at' => '2026-12-09T00:00:00Z'];
 
 	/**
+	 * A raw response body that replaces the encoded answer, when set.
+	 *
+	 * @var string|null
+	 */
+	private ?string $rawBody = null;
+
+	/**
 	 * A fresh RSA key pair (2048 bits).
 	 *
 	 * @return array{0: string, 1: string}
@@ -151,7 +158,7 @@ class GitHubAppInstallationTokensTest extends TestCase {
 				}
 
 				$response = $this->createMock(IResponse::class);
-				$response->method('getBody')->willReturn((string)json_encode($this->answer));
+				$response->method('getBody')->willReturn($this->rawBody ?? (string)json_encode($this->answer));
 				return $response;
 			}
 		);
@@ -318,6 +325,34 @@ class GitHubAppInstallationTokensTest extends TestCase {
 		$this->expectException(CredentialUpstreamException::class);
 		$this->minter()->tokenFor(document: $this->document(), credentialId: 'cred-1');
 	}//end testAFailedMintIsAnUpstreamError()
+
+	/**
+	 * A token answered without an expiry is kept for an hour from now.
+	 *
+	 * @return void
+	 */
+	public function testATokenWithoutExpiryIsKeptForAnHour(): void {
+		$this->answer = ['token' => self::TOKEN];
+
+		$this->assertSame(self::TOKEN, $this->minter()->tokenFor(document: $this->document(), credentialId: 'cred-1'));
+		$this->assertSame([['token' => self::TOKEN, 'expires' => self::NOW + 3600]], array_values($this->cached));
+	}//end testATokenWithoutExpiryIsKeptForAnHour()
+
+	/**
+	 * An answer that is no JSON object carries no token: an upstream error, nothing cached.
+	 *
+	 * @return void
+	 */
+	public function testAnAnswerThatIsNoObjectIsAnUpstreamError(): void {
+		$this->rawBody = '"ghs_not-in-an-object"';
+
+		try {
+			$this->minter()->tokenFor(document: $this->document(), credentialId: 'cred-1');
+			$this->fail('expected an upstream error');
+		} catch (CredentialUpstreamException) {
+			$this->assertSame([], $this->cached);
+		}
+	}//end testAnAnswerThatIsNoObjectIsAnUpstreamError()
 
 	/**
 	 * The broker over one github-app credential owned by alice and allowed for hermiq.

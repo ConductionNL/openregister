@@ -26,8 +26,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\User;
 
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\AuditEntryWriterInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditHistoryInterface;
 use OCP\IConfig;
 use OCP\IDBConnection;
 use OCP\Security\ISecureRandom;
@@ -43,7 +43,7 @@ final readonly class UserStorage {
 	 *
 	 * @param IConfig                   $config           The configuration service.
 	 * @param IDBConnection             $db               Database connection for direct queries.
-	 * @param AuditTrailMapperInterface $auditTrailMapper The audit trail mapper.
+	 * @param AuditHistoryInterface     $auditTrailMapper The user's own audit trail.
 	 * @param ISecureRandom             $secureRandom     Secure random generator.
 	 * @param AuditEntryWriterInterface $auditEntries     The audit trail, which seals the API token entries it stores.
 	 * @param OwnedObjectsExport|null   $ownedObjects     The objects a person owns, for the personal data export; none when not wired.
@@ -51,7 +51,7 @@ final readonly class UserStorage {
 	public function __construct(
 		public IConfig $config,
 		public IDBConnection $db,
-		public AuditTrailMapperInterface $auditTrailMapper,
+		public AuditHistoryInterface $auditTrailMapper,
 		public ISecureRandom $secureRandom,
 		public AuditEntryWriterInterface $auditEntries,
 		public ?OwnedObjectsExport $ownedObjects = null,

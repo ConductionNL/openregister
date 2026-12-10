@@ -411,6 +411,8 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedAliases
         ['name' => 'anonymisationBackend#getBackendState', 'url' => '/api/admin/anonymisation/backend-state', 'verb' => 'GET'],
         ['name' => 'anonymisationBackend#testConnection', 'url' => '/api/admin/anonymisation/test-connection', 'verb' => 'POST'],
         ['name' => 'anonymisationPipeline#index', 'url' => '/api/admin/anonymisation/pipeline', 'verb' => 'GET'],
+        // OpenAnonymiser's supported entity types, passed through for an app's settings (filinq propose-grondslag 7.2).
+        ['name' => 'anonymiserEntityTypes#index', 'url' => '/api/admin/anonymisation/entity-types', 'verb' => 'GET'],
 
         ['name' => 'Settings\ConfigurationSettings#getObjectSettings', 'url' => '/api/settings/objects/vectorize', 'verb' => 'GET', 'postfix' => 'vectorize'],
         ['name' => 'Settings\ConfigurationSettings#getObjectSettings', 'url' => '/api/settings/objects', 'verb' => 'GET'],
@@ -2422,6 +2424,8 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedAliases
 
 		// MCP Standard Protocol — JSON-RPC 2.0 Streamable HTTP endpoint.
 		['name' => 'mcpServer#handle', 'url' => '/api/mcp', 'verb' => 'POST'],
+		// RFC 9728 protected-resource metadata: where an OAuth 2.1 MCP client gets a token (#4374).
+		['name' => 'mcpServer#protectedResource', 'url' => '/api/mcp/oauth-protected-resource', 'verb' => 'GET'],
 
 		// GraphQL API.
 		['name' => 'graphQL#execute', 'url' => '/api/graphql', 'verb' => 'POST'],

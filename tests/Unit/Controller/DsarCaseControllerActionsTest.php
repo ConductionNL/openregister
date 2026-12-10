@@ -231,6 +231,47 @@ final class DsarCaseControllerActionsTest extends TestCase {
 	}
 
 	/**
+	 * A case created with a receivedAt and no dueAt is saved with dueAt = receivedAt + one month.
+	 *
+	 * @return void
+	 */
+	public function testCreateStampsTheBaseDeadlineOneMonthAfterReceipt(): void {
+		$this->objects->expects($this->once())
+			->method('saveObject')
+			->with(['subjectId' => 'p@example.org', 'type' => 'access', 'receivedAt' => '2026-01-15T09:00:00+00:00', 'dueAt' => '2026-02-15T09:00:00+00:00'])
+			->willReturn($this->savedEntity(['uuid' => 'case-new']));
+
+		$response = $this->controller(['subjectId' => 'p@example.org', 'type' => 'access', 'receivedAt' => '2026-01-15T09:00:00+00:00'])->create();
+
+		$this->assertSame(Http::STATUS_CREATED, $response->getStatus());
+	}
+
+	/**
+	 * A dueAt the caller sent is kept, and a payload without receivedAt gets no dueAt.
+	 *
+	 * @return void
+	 */
+	public function testCreateKeepsAGivenDeadlineAndInventsNoneWithoutReceipt(): void {
+		$saved = [];
+		$this->objects->expects($this->exactly(3))
+			->method('saveObject')
+			->willReturnCallback(
+				function (array $object) use (&$saved): ObjectEntity {
+					$saved[] = $object;
+					return $this->savedEntity(['uuid' => 'case-new']);
+				}
+			);
+
+		$this->controller(['receivedAt' => '2026-01-01T00:00:00+00:00', 'dueAt' => '2026-05-05T00:00:00+00:00'])->create();
+		$this->controller(['subjectId' => 'p@example.org'])->create();
+		$this->controller(['receivedAt' => 'not a date'])->create();
+
+		$this->assertSame('2026-05-05T00:00:00+00:00', $saved[0]['dueAt']);
+		$this->assertArrayNotHasKey('dueAt', $saved[1]);
+		$this->assertArrayNotHasKey('dueAt', $saved[2]);
+	}
+
+	/**
 	 * A failing save answers 400 with the failure's message.
 	 *
 	 * @return void

@@ -1044,6 +1044,17 @@ class OrganisationService implements OrganisationServiceInterface, DefaultOrgani
 	}//end parentChain()
 
 	/**
+	 * The uuid of the active organisation, read as getActiveOrganisation() reads it (the Core tenancy port).
+	 *
+	 * @return string|null
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function activeOrganisationUuid(): ?string {
+		return $this->getActiveOrganisation()?->getUuid();
+	}//end activeOrganisationUuid()
+
+	/**
 	 * The name of every organisation by its uuid, in name order (the Core tenancy port).
 	 *
 	 * @return array<string, string|null>

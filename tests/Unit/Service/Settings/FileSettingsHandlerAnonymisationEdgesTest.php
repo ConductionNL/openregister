@@ -1,0 +1,103 @@
+<?php
+
+/**
+ * FileSettingsHandler: review flags read as booleans, a refused pattern set, and the stored pattern sets kept.
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ */
+
+declare(strict_types=1);
+
+namespace OCA\OpenRegister\Tests\Unit\Service\Settings;
+
+use OCA\OpenRegister\Exception\UnknownPatternSetException;
+use OCA\OpenRegister\Service\Settings\EntityPatternSetSetting;
+use OCA\OpenRegister\Service\Settings\FileSettingsHandler;
+use OCP\IAppConfig;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * @covers \OCA\OpenRegister\Service\Settings\FileSettingsHandler
+ * @uses   \OCA\OpenRegister\Service\Settings\EntityPatternSetSetting
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\CapacityPolicy
+ * @uses   \OCA\OpenRegister\Service\Anonymisation\OfficialsSource
+ * @uses   \OCA\OpenRegister\Service\Anonymisation\PersonRegisterSource
+ * @uses   \OCA\OpenRegister\Service\Settings\AnonymisationSettingsNormaliser
+ * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\ExtractionCeiling
+ * @uses   \OCA\OpenRegister\Service\File\ArchiveBounds
+ * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\PatternSet\JurisdictionPatternSets
+ */
+final class FileSettingsHandlerAnonymisationEdgesTest extends TestCase {
+
+	/**
+	 * Invoke a private method.
+	 *
+	 * @param FileSettingsHandler $handler The handler
+	 * @param string              $method  The method
+	 * @param array               $args    The arguments
+	 *
+	 * @return mixed
+	 */
+	private function call(FileSettingsHandler $handler, string $method, array $args): mixed {
+		return (new \ReflectionMethod(FileSettingsHandler::class, $method))->invokeArgs($handler, $args);
+	}//end call()
+
+	/**
+	 * Stored review and four-eyes flags read as strict booleans, the retention normalised.
+	 *
+	 * @return void
+	 */
+	public function testStoredFlagsReadAsBooleans(): void {
+		$settings = $this->call(
+			new FileSettingsHandler($this->createMock(IAppConfig::class)),
+			'readableAnonymisation',
+			[[FileSettingsHandler::REQUIRE_REVIEW_KEY => 'yes', 'fourEyes' => true, 'originalRetention' => 'forever-ish']]
+		);
+
+		$this->assertFalse($settings[FileSettingsHandler::REQUIRE_REVIEW_KEY]);
+		$this->assertTrue($settings['fourEyes']);
+		$this->assertSame(FileSettingsHandler::normaliseRetention('forever-ish'), $settings['originalRetention']);
+	}//end testStoredFlagsReadAsBooleans()
+
+	/**
+	 * A save without pattern sets keeps the stored list.
+	 *
+	 * @return void
+	 */
+	public function testAStoredPatternSetListIsKept(): void {
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturn(json_encode([EntityPatternSetSetting::SETTINGS_KEY => ['nl']]));
+
+		$this->assertSame(['nl'], $this->call(new FileSettingsHandler($appConfig), 'submittedPatternSets', [[]]));
+	}//end testAStoredPatternSetListIsKept()
+
+	/**
+	 * A submitted pattern set list is part of the settings to store.
+	 *
+	 * @return void
+	 */
+	public function testASubmittedPatternSetListIsStored(): void {
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturn('');
+
+		$config = $this->call(new FileSettingsHandler($appConfig), 'submittedFileSettings', [[EntityPatternSetSetting::SETTINGS_KEY => [' NL ']]]);
+
+		$this->assertSame(['nl'], $config[EntityPatternSetSetting::SETTINGS_KEY]);
+	}//end testASubmittedPatternSetListIsStored()
+
+	/**
+	 * A pattern set list that is no list is refused as such, not wrapped as a storage failure.
+	 *
+	 * @return void
+	 */
+	public function testARefusedPatternSetIsRethrown(): void {
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturn('');
+		$appConfig->expects($this->never())->method('setValueString');
+
+		$this->expectException(UnknownPatternSetException::class);
+		$this->expectExceptionMessage(EntityPatternSetSetting::SETTINGS_KEY . ' must be a list of pattern set codes.');
+		(new FileSettingsHandler($appConfig))->updateFileSettingsOnly([EntityPatternSetSetting::SETTINGS_KEY => 'nl']);
+	}//end testARefusedPatternSetIsRethrown()
+}//end class

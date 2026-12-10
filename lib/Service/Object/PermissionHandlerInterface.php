@@ -22,11 +22,14 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Object;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
+
 /**
  * Every public method of PermissionHandler, as the union of its role interfaces.
  *
  * Callers that need one role type against that role; callers that need several, or pass
- * the handler on, keep depending on this interface.
+ * the handler on, keep depending on this interface. It includes the Core object access
+ * port, so a caller handed this interface can hold it as the port.
  */
 interface PermissionHandlerInterface extends
 	AuthorizationResolutionInterface,
@@ -36,6 +39,7 @@ interface PermissionHandlerInterface extends
 	PermissionEnforcementInterface,
 	PermissionExplanationInterface,
 	PermissionScopeInterface,
-	TransitionAuthorizationInterface
+	TransitionAuthorizationInterface,
+	ObjectAccessInterface
 {
 }//end interface

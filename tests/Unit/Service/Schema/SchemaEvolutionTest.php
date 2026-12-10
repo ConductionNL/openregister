@@ -88,6 +88,13 @@ final class SchemaEvolutionTest extends TestCase {
 		$this->evolution->gateChange(schemaId: 7, record: $record);
 	}
 
+	public function testTheLatestBreakingChangeIsAskedOfTheVersioning(): void {
+		$since = new \DateTime('-30 days');
+		$entry = new SchemaChangelog();
+		$this->versioning->expects($this->once())->method('latestBreakingSince')->with(12, $since)->willReturn($entry);
+		$this->assertSame($entry, $this->evolution->latestBreakingSince(schemaId: 12, since: $since));
+	}
+
 	public function testABreakingChangeRefusalPassesThrough(): void {
 		$record = new SchemaChangeRecord(changeSet: new SchemaChangeSet([], 'breaking', 'major'), acknowledged: false);
 		$this->versioning->method('gateChange')->willThrowException(new BreakingSchemaChangeException(changes: [], invalidCount: 0));
