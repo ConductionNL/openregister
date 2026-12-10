@@ -47,6 +47,9 @@ final class BaseImportFilesTest extends TestCase {
 	/** @var list<string> */
 	private array $fetched = [];
 
+	/** @var string|null What every fetch answers instead of 'bytes of <url>'. */
+	private ?string $fetchAnswer = null;
+
 	/** @var list<array{0: int, 1: array<string, mixed>}> */
 	private array $recorded = [];
 
@@ -130,6 +133,49 @@ final class BaseImportFilesTest extends TestCase {
 		$this->assertSame([['uuid' => 'uuid-2', 'name' => 'b.pdf', 'content' => 'bytes of https://dl.example.org/b.pdf']], $this->written);
 	}
 
+	public function testATableWithoutAFileColumnOrWithoutRowsAttachesNothingAndReadsNoExport(): void {
+		$plain = new BaseTable(name: 'Projecten', columns: [new BaseColumn(name: 'Naam', type: BaseColumn::TYPE_STRING, primary: true)], rows: ['1' => ['Naam' => 'x']]);
+		$empty = ['files' => 0, 'bytes' => 0, 'skipped' => []];
+
+		$this->assertSame($empty, $this->files()->attach(table: $plain, uuids: ['1' => 'uuid-1'], exportPath: '/nonexistent'));
+		$this->assertSame($empty, $this->files()->attach(table: $this->table([['name' => 'a.pdf', 'size' => 0, 'mime' => '', 'url' => 'https://dl.example.org/a.pdf', 'entry' => '']]), uuids: [], exportPath: '/nonexistent'));
+		$this->assertSame([], $this->fetched);
+	}
+
+	public function testAFileThatTurnsOutLargerThanTheCeilingIsSkippedUnscannedAndUnwritten(): void {
+		$this->fetchAnswer = str_repeat('x', BaseImportFiles::MAX_BYTES + 1);
+		$table             = $this->table([['name' => 'groot.bin', 'size' => 0, 'mime' => '', 'url' => 'https://dl.example.org/groot.bin', 'entry' => '']]);
+
+		$outcome = $this->files()->attach(table: $table, uuids: ['1' => 'uuid-1'], exportPath: '');
+
+		$this->assertSame(['row' => '1', 'file' => 'groot.bin', 'reason' => BaseImportFiles::TOO_LARGE, 'message' => 'The file is larger than '.BaseImportFiles::MAX_BYTES.' bytes.'], $outcome['skipped'][0]);
+		$this->assertSame([], $this->written);
+		$this->assertSame([], $this->recorded);
+	}
+
+	public function testAnArchiveEntryThatIsNotThereFallsBackToTheAddress(): void {
+		$archive = $this->archive(['export/files/other.pdf' => 'other']);
+		$table   = $this->table([['name' => 'plan.pdf', 'size' => 0, 'mime' => '', 'url' => 'https://dl.example.org/plan.pdf', 'entry' => 'Zx81_plan.pdf']]);
+
+		$outcome = $this->files()->attach(table: $table, uuids: ['1' => 'uuid-1'], exportPath: $archive);
+
+		$this->assertSame(1, $outcome['files']);
+		$this->assertSame(['https://dl.example.org/plan.pdf'], $this->fetched);
+	}
+
+	public function testAFileWithNeitherACopyNorAnAddressIsSkippedNamingWhy(): void {
+		$archive = $this->archive([]);
+		$table   = $this->table([['name' => 'weg.pdf', 'size' => 0, 'mime' => '', 'url' => '', 'entry' => 'Zx81_weg.pdf']]);
+
+		$outcome = $this->files()->attach(table: $table, uuids: ['1' => 'uuid-1'], exportPath: $archive);
+
+		$this->assertSame(
+			['row' => '1', 'file' => 'weg.pdf', 'reason' => BaseImportFiles::NOT_WRITTEN, 'message' => 'The export holds no copy of this file and names no address to fetch it from.'],
+			$outcome['skipped'][0]
+		);
+		$this->assertSame([], $this->fetched);
+	}
+
 	public function testTheDeclaredAttachmentsAreCountedAndSummed(): void {
 		$table = $this->table(
 			[
@@ -186,7 +232,7 @@ final class BaseImportFilesTest extends TestCase {
 		$fetcher->method('fetch')->willReturnCallback(
 			function (string $url): string {
 				$this->fetched[] = $url;
-				return 'bytes of '.$url;
+				return $this->fetchAnswer ?? 'bytes of '.$url;
 			}
 		);
 

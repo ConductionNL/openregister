@@ -65,6 +65,9 @@ final class BaseImportRunTest extends TestCase {
 
 	private bool $transferFails = false;
 
+	/** @var 'all'|'no-register'|'no-schemas' What the configuration import answers it wrote. */
+	private string $transferWrites = 'all';
+
 	protected function setUp(): void {
 		$this->records = new InMemoryRunRecords();
 	}
@@ -89,6 +92,10 @@ final class BaseImportRunTest extends TestCase {
 				}
 
 				$this->document = $data;
+				if ($this->transferWrites === 'no-register') {
+					return ['registers' => [], 'schemas' => []];
+				}
+
 				$register = new Register();
 				$register->setId(3);
 				$schemas = [];
@@ -97,6 +104,10 @@ final class BaseImportRunTest extends TestCase {
 					$schema->setId(10 + $index);
 					$schema->setSlug($slug);
 					$schemas[] = $schema;
+				}
+
+				if ($this->transferWrites === 'no-schemas') {
+					$schemas = array_slice($schemas, 0, 1);
 				}
 
 				return ['registers' => [$register], 'schemas' => $schemas];
@@ -324,6 +335,59 @@ final class BaseImportRunTest extends TestCase {
 		$this->assertFileDoesNotExist($job['selection']['path']);
 		$this->assertSame([], $this->previews);
 		$this->assertNull($run->runnable($job['id']));
+	}
+
+	public function testARunWhoseStagedExportIsGoneFailsTheJobWithoutWritingAnything(): void {
+		$outside = (string) tempnam(sys_get_temp_dir(), 'not-staged');
+		$job     = $this->records->open([
+			'action'    => BaseImportRun::ACTION,
+			'state'     => RunRecordsInterface::STATE_RUNNING,
+			'selection' => ['path' => $outside],
+		]);
+
+		$done = $this->baseRun()->run($job, null);
+
+		$this->assertSame(RunRecordsInterface::STATE_FAILED, $done['state']);
+		$this->assertSame('The staged base export is gone.', $done['report']['error']);
+		$this->assertNull($this->document);
+		$this->assertFileExists($outside, 'a path outside the staged exports is never removed');
+		unlink($outside);
+	}
+
+	public function testAnImportThatWritesNoRegisterFailsTheJobAndPreviewsNothing(): void {
+		$this->transferWrites = 'no-register';
+
+		$done = $this->queueAndRun();
+
+		$this->assertSame(RunRecordsInterface::STATE_FAILED, $done['state']);
+		$this->assertSame('The register "projectbeheer" could not be created.', $done['report']['error']);
+		$this->assertSame([], $this->previews);
+	}
+
+	public function testAnImportThatMissesOneSchemaFailsTheJobAndNamesSchemaAndTable(): void {
+		$this->transferWrites = 'no-schemas';
+
+		$done = $this->queueAndRun();
+
+		$this->assertSame(RunRecordsInterface::STATE_FAILED, $done['state']);
+		$this->assertSame('The schema "taken" for table "Taken" could not be created.', $done['report']['error']);
+		$this->assertSame([], $this->previews);
+	}
+
+	public function testAMultipleLinkFollowsTheSchemaItPointsAtWhenThatIsRenamed(): void {
+		$base = json_decode((string) file_get_contents(self::FIXTURE), true);
+		$base[0]['tables'][1]['fields'][] = ['id' => 205, 'type' => 'link_row', 'name' => 'Ook voor', 'primary' => false, 'link_row_table_id' => 10, 'link_row_multiple_relationships' => true];
+		$upload = (string) tempnam(sys_get_temp_dir(), 'upload');
+		file_put_contents($upload, json_encode($base));
+		$run = $this->baseRun();
+		$job = $run->queue('beheer', 'baserow', $upload, ['schemas' => ['Projecten' => ['slug' => 'project']]], null, false, false);
+		unlink($upload);
+
+		$run->run($job, null);
+
+		$properties = $this->document['components']['schemas']['taken']['properties'];
+		$this->assertSame('project', $properties['project']['$ref']);
+		$this->assertSame('project', $properties['ook_voor']['items']['$ref']);
 	}
 
 	public function testASelfLinkIsWrittenByASecondPass(): void {

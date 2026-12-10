@@ -104,6 +104,20 @@ class DeclaredProviderLoaderAndPromptDirectTest extends TestCase
         $this->assertNull($loader->get('anders:x'));
     }
 
+    public function testAnAppManagerThatCannotListAppsDeclaresNothingAndIsWarnedAbout(): void
+    {
+        $apps = $this->createMock(IAppManager::class);
+        $apps->method('getInstalledApps')->willThrowException(new \RuntimeException('app store down'));
+        $apps->expects($this->never())->method('getAppPath');
+        $logger = $this->createMock(\Psr\Log\LoggerInterface::class);
+        $logger->expects($this->once())->method('warning')->with('[DeclaredProviderLoader] installed apps could not be listed');
+
+        $loader = new DeclaredProviderLoader($apps, $this->createMock(ProviderCatalogue::class), $this->createMock(DeclarationValidator::class), $logger);
+
+        $this->assertSame([], $loader->all());
+        $this->assertNull($loader->get('dossiq:kvk'));
+    }
+
     public function testOneInvalidEntryMakesTheFileAdmitNothing(): void
     {
         $all = $this->loader()->all();
