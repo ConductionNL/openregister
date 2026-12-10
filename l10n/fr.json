@@ -1,5 +1,10 @@
 {
     "translations": {
+        "Only a previewed job can be committed. This one is %s.": "Seule une tâche prévisualisée peut être validée. Celle-ci est à l'état %s.",
+        "Only a finished run can be retried; this one is %s.": "Seule une exécution terminée peut être relancée ; celle-ci est à l'état %s.",
+        "No API version \"%s\" is declared on this instance.": "La version d'API « %s » n'est pas déclarée sur cette instance.",
+        "Malformed counts entry at index %s: register and schema are required scalars and filter must be an object": "Entrée counts mal formée à l'index %s : register et schema doivent être des valeurs scalaires et filter doit être un objet",
+        "Unknown capability: %s": "Capacité inconnue : %s",
         "No such flow: %s": "Ce flux n'existe pas : %s",
         "No such node: %s": "Ce nœud n'existe pas : %s",
         "No schema %s": "Aucun schéma %s",

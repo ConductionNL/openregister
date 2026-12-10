@@ -1,5 +1,10 @@
 {
     "translations": {
+        "Only a previewed job can be committed. This one is %s.": "Vetëm një punë e parashikuar mund të konfirmohet. Kjo është %s.",
+        "Only a finished run can be retried; this one is %s.": "Vetëm një ekzekutim i përfunduar mund të riprovohet; ky është %s.",
+        "No API version \"%s\" is declared on this instance.": "Versioni i API-t \"%s\" nuk është deklaruar në këtë instancë.",
+        "Malformed counts entry at index %s: register and schema are required scalars and filter must be an object": "Hyrje counts e pasaktë në indeksin %s: register dhe schema duhet të jenë vlera skalare dhe filter duhet të jetë objekt",
+        "Unknown capability: %s": "Aftësi e panjohur: %s",
         "No such flow: %s": "Nuk ekziston një rrjedhë e tillë: %s",
         "No such node: %s": "Nuk ekziston një nyje e tillë: %s",
         "No schema %s": "Nuk ka skemë %s",

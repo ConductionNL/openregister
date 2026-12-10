@@ -1,5 +1,10 @@
 {
     "translations": {
+        "Only a previewed job can be committed. This one is %s.": "Mo ina lavur cun prevista po vegnir confermada. Questa è %s.",
+        "Only a finished run can be retried; this one is %s.": "Mo in andament terminà po vegnir repetì; quel è %s.",
+        "No API version \"%s\" is declared on this instance.": "La versiun d’API «%s» n’è betg declerada sin questa instanza.",
+        "Malformed counts entry at index %s: register and schema are required scalars and filter must be an object": "Endataziun counts nunvalaivla a l’index %s: register e schema ston esser valurs scalaras e filter sto esser in object",
+        "Unknown capability: %s": "Capacitad nunenconuschenta: %s",
         "No such flow: %s": "In tal flux n'exista betg: %s",
         "No such node: %s": "In tal nodi n'exista betg: %s",
         "No schema %s": "Nagin schema %s",

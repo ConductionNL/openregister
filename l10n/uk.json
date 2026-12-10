@@ -1,5 +1,10 @@
 {
     "translations": {
+        "Only a previewed job can be committed. This one is %s.": "Підтвердити можна лише завдання після попереднього перегляду. Це завдання у стані %s.",
+        "Only a finished run can be retried; this one is %s.": "Повторити можна лише завершений запуск; цей у стані %s.",
+        "No API version \"%s\" is declared on this instance.": "Версію API «%s» на цьому екземплярі не оголошено.",
+        "Malformed counts entry at index %s: register and schema are required scalars and filter must be an object": "Некоректний запис counts з індексом %s: register і schema мають бути скалярними значеннями, а filter має бути об’єктом",
+        "Unknown capability: %s": "Невідома можливість: %s",
         "No such flow: %s": "Такого потоку немає: %s",
         "No such node: %s": "Такого вузла немає: %s",
         "No schema %s": "Схеми %s немає",

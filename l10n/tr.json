@@ -1,5 +1,10 @@
 {
     "translations": {
+        "Only a previewed job can be committed. This one is %s.": "Yalnızca önizlenmiş bir iş onaylanabilir. Bu iş %s durumunda.",
+        "Only a finished run can be retried; this one is %s.": "Yalnızca tamamlanmış bir çalıştırma yeniden denenebilir; bu çalıştırma %s durumunda.",
+        "No API version \"%s\" is declared on this instance.": "\"%s\" API sürümü bu örnekte bildirilmemiş.",
+        "Malformed counts entry at index %s: register and schema are required scalars and filter must be an object": "%s dizinindeki counts girdisi hatalı: register ve schema skaler değer, filter ise nesne olmalıdır",
+        "Unknown capability: %s": "Bilinmeyen yetenek: %s",
         "No such flow: %s": "Böyle bir akış yok: %s",
         "No such node: %s": "Böyle bir düğüm yok: %s",
         "No schema %s": "%s şeması yok",

@@ -1,5 +1,10 @@
 {
     "translations": {
+        "Only a previewed job can be committed. This one is %s.": "Nëmmen eng Aarbecht mat Virschau kann iwwerholl ginn. Dës ass %s.",
+        "Only a finished run can be retried; this one is %s.": "Nëmmen e fäerdege Laf kann nach eng Kéier probéiert ginn; dësen ass %s.",
+        "No API version \"%s\" is declared on this instance.": "D’API-Versioun „%s“ ass op dëser Instanz net deklaréiert.",
+        "Malformed counts entry at index %s: register and schema are required scalars and filter must be an object": "Ongëltegen counts-Antrag um Index %s: register a schema mussen skalar Wäerter sinn a filter muss en Objet sinn",
+        "Unknown capability: %s": "Onbekannt Fäegkeet: %s",
         "No such flow: %s": "Esou e Flow gëtt et net: %s",
         "No such node: %s": "Esou e Knuet gëtt et net: %s",
         "No schema %s": "Kee Schema %s",

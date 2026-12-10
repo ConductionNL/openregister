@@ -1,5 +1,10 @@
 {
     "translations": {
+        "Only a previewed job can be committed. This one is %s.": "Bare en forhåndsvist jobb kan bekreftes. Denne er %s.",
+        "Only a finished run can be retried; this one is %s.": "Bare en fullført kjøring kan prøves på nytt; denne er %s.",
+        "No API version \"%s\" is declared on this instance.": "API-versjonen «%s» er ikke deklarert på denne instansen.",
+        "Malformed counts entry at index %s: register and schema are required scalars and filter must be an object": "Ugyldig counts-oppføring på indeks %s: register og schema må være skalarverdier, og filter må være et objekt",
+        "Unknown capability: %s": "Ukjent funksjon: %s",
         "No such flow: %s": "Ingen slik flyt: %s",
         "No such node: %s": "Ingen slik node: %s",
         "No schema %s": "Intet skjema %s",

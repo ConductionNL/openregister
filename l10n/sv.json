@@ -1,5 +1,10 @@
 {
     "translations": {
+        "Only a previewed job can be committed. This one is %s.": "Bara ett förhandsgranskat jobb kan genomföras. Det här är %s.",
+        "Only a finished run can be retried; this one is %s.": "Bara en avslutad körning kan försökas igen; den här är %s.",
+        "No API version \"%s\" is declared on this instance.": "API-versionen \"%s\" är inte deklarerad på den här instansen.",
+        "Malformed counts entry at index %s: register and schema are required scalars and filter must be an object": "Felaktig counts-post vid index %s: register och schema måste vara skalära värden och filter måste vara ett objekt",
+        "Unknown capability: %s": "Okänd förmåga: %s",
         "No such flow: %s": "Inget sådant flöde: %s",
         "No such node: %s": "Ingen sådan nod: %s",
         "No schema %s": "Inget schema %s",

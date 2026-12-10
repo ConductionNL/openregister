@@ -1,5 +1,10 @@
 {
     "translations": {
+        "Only a previewed job can be committed. This one is %s.": "Només es pot confirmar una tasca prèviament revisada. Aquesta està en estat %s.",
+        "Only a finished run can be retried; this one is %s.": "Només es pot tornar a provar una execució acabada; aquesta està en estat %s.",
+        "No API version \"%s\" is declared on this instance.": "La versió d'API «%s» no està declarada en aquesta instància.",
+        "Malformed counts entry at index %s: register and schema are required scalars and filter must be an object": "Entrada de counts mal formada a l'índex %s: register i schema han de ser valors escalars i filter ha de ser un objecte",
+        "Unknown capability: %s": "Capacitat desconeguda: %s",
         "No such flow: %s": "No existeix aquest flux: %s",
         "No such node: %s": "No existeix aquest node: %s",
         "No schema %s": "No hi ha cap esquema %s",

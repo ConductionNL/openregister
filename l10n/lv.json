@@ -1,5 +1,10 @@
 {
     "translations": {
+        "Only a previewed job can be committed. This one is %s.": "Apstiprināt var tikai priekšskatītu darbu. Šī statuss ir %s.",
+        "Only a finished run can be retried; this one is %s.": "Atkārtot var tikai pabeigtu izpildi; šīs statuss ir %s.",
+        "No API version \"%s\" is declared on this instance.": "API versija “%s” šajā instancē nav deklarēta.",
+        "Malformed counts entry at index %s: register and schema are required scalars and filter must be an object": "Nepareizs counts ieraksts indeksā %s: register un schema jābūt skalārām vērtībām, un filter jābūt objektam",
+        "Unknown capability: %s": "Nezināma spēja: %s",
         "No such flow: %s": "Šāda plūsma nepastāv: %s",
         "No such node: %s": "Šāds mezgls nepastāv: %s",
         "No schema %s": "Shēmas %s nav",

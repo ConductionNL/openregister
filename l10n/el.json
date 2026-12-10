@@ -1,5 +1,10 @@
 {
     "translations": {
+        "Only a previewed job can be committed. This one is %s.": "Μόνο μια εργασία με προεπισκόπηση μπορεί να επικυρωθεί. Αυτή είναι σε κατάσταση %s.",
+        "Only a finished run can be retried; this one is %s.": "Μόνο μια ολοκληρωμένη εκτέλεση μπορεί να επαναληφθεί· αυτή είναι σε κατάσταση %s.",
+        "No API version \"%s\" is declared on this instance.": "Η έκδοση API «%s» δεν έχει δηλωθεί σε αυτή την εγκατάσταση.",
+        "Malformed counts entry at index %s: register and schema are required scalars and filter must be an object": "Λανθασμένη εγγραφή counts στη θέση %s: τα register και schema πρέπει να είναι βαθμωτές τιμές και το filter πρέπει να είναι αντικείμενο",
+        "Unknown capability: %s": "Άγνωστη δυνατότητα: %s",
         "No such flow: %s": "Δεν υπάρχει τέτοια ροή: %s",
         "No such node: %s": "Δεν υπάρχει τέτοιος κόμβος: %s",
         "No schema %s": "Δεν υπάρχει σχήμα %s",

@@ -1,5 +1,10 @@
 {
     "translations": {
+        "Only a previewed job can be committed. This one is %s.": "Može se potvrditi samo pregledani posao. Ovaj je u stanju %s.",
+        "Only a finished run can be retried; this one is %s.": "Može se ponoviti samo završeno izvršavanje; ovo je u stanju %s.",
+        "No API version \"%s\" is declared on this instance.": "API verzija \"%s\" nije deklarisana na ovoj instanci.",
+        "Malformed counts entry at index %s: register and schema are required scalars and filter must be an object": "Neispravan unos u counts na indeksu %s: register i schema moraju biti skalarne vrijednosti, a filter mora biti objekat",
+        "Unknown capability: %s": "Nepoznata mogućnost: %s",
         "No such flow: %s": "Takav tok ne postoji: %s",
         "No such node: %s": "Takav čvor ne postoji: %s",
         "No schema %s": "Nema sheme %s",

@@ -1,5 +1,10 @@
 {
     "translations": {
+        "Only a previewed job can be committed. This one is %s.": "Doar o lucrare previzualizată poate fi confirmată. Aceasta este în starea %s.",
+        "Only a finished run can be retried; this one is %s.": "Doar o execuție încheiată poate fi reîncercată; aceasta este în starea %s.",
+        "No API version \"%s\" is declared on this instance.": "Versiunea de API „%s” nu este declarată pe această instanță.",
+        "Malformed counts entry at index %s: register and schema are required scalars and filter must be an object": "Intrare counts incorectă la indexul %s: register și schema trebuie să fie valori scalare, iar filter trebuie să fie un obiect",
+        "Unknown capability: %s": "Capabilitate necunoscută: %s",
         "No such flow: %s": "Acest flux nu există: %s",
         "No such node: %s": "Acest nod nu există: %s",
         "No schema %s": "Nu există schema %s",

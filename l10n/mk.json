@@ -1,5 +1,10 @@
 {
     "translations": {
+        "Only a previewed job can be committed. This one is %s.": "Може да се потврди само прегледана задача. Оваа е во состојба %s.",
+        "Only a finished run can be retried; this one is %s.": "Може да се повтори само завршено извршување; ова е во состојба %s.",
+        "No API version \"%s\" is declared on this instance.": "API верзијата „%s“ не е декларирана на оваа инстанца.",
+        "Malformed counts entry at index %s: register and schema are required scalars and filter must be an object": "Неисправен запис во counts на индекс %s: register и schema мора да бидат скаларни вредности, а filter мора да биде објект",
+        "Unknown capability: %s": "Непозната можност: %s",
         "No such flow: %s": "Нема таков тек: %s",
         "No such node: %s": "Нема таков јазол: %s",
         "No schema %s": "Нема шема %s",

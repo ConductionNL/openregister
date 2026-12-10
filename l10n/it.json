@@ -1,5 +1,10 @@
 {
     "translations": {
+        "Only a previewed job can be committed. This one is %s.": "Si può confermare solo un lavoro in anteprima. Questo è in stato %s.",
+        "Only a finished run can be retried; this one is %s.": "Si può riprovare solo un'esecuzione terminata; questa è in stato %s.",
+        "No API version \"%s\" is declared on this instance.": "La versione API \"%s\" non è dichiarata su questa istanza.",
+        "Malformed counts entry at index %s: register and schema are required scalars and filter must be an object": "Voce counts non valida all'indice %s: register e schema devono essere valori scalari e filter deve essere un oggetto",
+        "Unknown capability: %s": "Capacità sconosciuta: %s",
         "No such flow: %s": "Questo flusso non esiste: %s",
         "No such node: %s": "Questo nodo non esiste: %s",
         "No schema %s": "Nessuno schema %s",

@@ -1,5 +1,10 @@
 {
     "translations": {
+        "Only a previewed job can be committed. This one is %s.": "Xogħol li ġie previst biss jista' jiġi kkonfermat. Dan huwa %s.",
+        "Only a finished run can be retried; this one is %s.": "Eżekuzzjoni li spiċċat biss tista' terġa' tiġi ppruvata; din hija %s.",
+        "No API version \"%s\" is declared on this instance.": "Il-verżjoni tal-API \"%s\" mhijiex iddikjarata fuq din l-istanza.",
+        "Malformed counts entry at index %s: register and schema are required scalars and filter must be an object": "Daħla counts ħażina fl-indiċi %s: register u schema għandhom ikunu valuri skalari u filter għandu jkun oġġett",
+        "Unknown capability: %s": "Kapaċità mhux magħrufa: %s",
         "No such flow: %s": "M'hemmx fluss bħal dan: %s",
         "No such node: %s": "M'hemmx nodu bħal dan: %s",
         "No schema %s": "M'hemmx skema %s",

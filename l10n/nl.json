@@ -1,5 +1,10 @@
 {
     "translations": {
+        "Only a previewed job can be committed. This one is %s.": "Alleen een taak met een voorbeeld kan worden doorgevoerd. Deze is %s.",
+        "Only a finished run can be retried; this one is %s.": "Alleen een afgeronde run kan opnieuw worden geprobeerd; deze is %s.",
+        "No API version \"%s\" is declared on this instance.": "API-versie \"%s\" is op deze instantie niet gedeclareerd.",
+        "Malformed counts entry at index %s: register and schema are required scalars and filter must be an object": "Ongeldige counts-regel op index %s: register en schema moeten scalaire waarden zijn en filter moet een object zijn",
+        "Unknown capability: %s": "Onbekende mogelijkheid: %s",
         "No such flow: %s": "Deze flow bestaat niet: %s",
         "No such node: %s": "Dit knooppunt bestaat niet: %s",
         "No schema %s": "Geen schema %s",

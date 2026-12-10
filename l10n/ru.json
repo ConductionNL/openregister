@@ -1,5 +1,10 @@
 {
     "translations": {
+        "Only a previewed job can be committed. This one is %s.": "Подтвердить можно только задание после предпросмотра. Это задание в состоянии %s.",
+        "Only a finished run can be retried; this one is %s.": "Повторить можно только завершённый запуск; этот в состоянии %s.",
+        "No API version \"%s\" is declared on this instance.": "Версия API «%s» не объявлена на этом экземпляре.",
+        "Malformed counts entry at index %s: register and schema are required scalars and filter must be an object": "Некорректная запись counts с индексом %s: register и schema должны быть скалярными значениями, а filter должен быть объектом",
+        "Unknown capability: %s": "Неизвестная возможность: %s",
         "No such flow: %s": "Такого потока нет: %s",
         "No such node: %s": "Такого узла нет: %s",
         "No schema %s": "Схемы %s нет",

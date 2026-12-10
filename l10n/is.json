@@ -1,5 +1,10 @@
 {
     "translations": {
+        "Only a previewed job can be committed. This one is %s.": "Aðeins er hægt að staðfesta verk sem hefur verið forskoðað. Þetta er í stöðunni %s.",
+        "Only a finished run can be retried; this one is %s.": "Aðeins er hægt að endurreyna keyrslu sem er lokið; þessi er í stöðunni %s.",
+        "No API version \"%s\" is declared on this instance.": "API-útgáfa „%s“ er ekki skilgreind á þessu tilviki.",
+        "Malformed counts entry at index %s: register and schema are required scalars and filter must be an object": "Ógild counts-færsla í vísi %s: register og schema verða að vera einföld gildi og filter verður að vera hlutur",
+        "Unknown capability: %s": "Óþekkt geta: %s",
         "No such flow: %s": "Ekkert slíkt flæði: %s",
         "No such node: %s": "Enginn slíkur hnútur: %s",
         "No schema %s": "Ekkert skema %s",

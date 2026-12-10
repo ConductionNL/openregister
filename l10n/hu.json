@@ -1,5 +1,10 @@
 {
     "translations": {
+        "Only a previewed job can be committed. This one is %s.": "Csak előnézett feladat véglegesíthető. Ennek állapota: %s.",
+        "Only a finished run can be retried; this one is %s.": "Csak befejezett futás ismételhető meg; ennek állapota: %s.",
+        "No API version \"%s\" is declared on this instance.": "A(z) „%s” API-verzió nincs deklarálva ezen a példányon.",
+        "Malformed counts entry at index %s: register and schema are required scalars and filter must be an object": "Hibás counts-bejegyzés a(z) %s. indexen: a register és a schema skaláris érték kell legyen, a filter pedig objektum",
+        "Unknown capability: %s": "Ismeretlen képesség: %s",
         "No such flow: %s": "Nincs ilyen folyamat: %s",
         "No such node: %s": "Nincs ilyen csomópont: %s",
         "No schema %s": "Nincs %s séma",

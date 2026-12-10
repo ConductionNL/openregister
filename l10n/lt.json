@@ -1,5 +1,10 @@
 {
     "translations": {
+        "Only a previewed job can be committed. This one is %s.": "Patvirtinti galima tik peržiūrėtą užduotį. Šios būsena: %s.",
+        "Only a finished run can be retried; this one is %s.": "Pakartoti galima tik baigtą vykdymą; šio būsena: %s.",
+        "No API version \"%s\" is declared on this instance.": "API versija „%s“ šiame egzemplioriuje nedeklaruota.",
+        "Malformed counts entry at index %s: register and schema are required scalars and filter must be an object": "Netinkamas counts įrašas ties indeksu %s: register ir schema turi būti skaliarinės reikšmės, o filter turi būti objektas",
+        "Unknown capability: %s": "Nežinoma galimybė: %s",
         "No such flow: %s": "Tokio srauto nėra: %s",
         "No such node: %s": "Tokio mazgo nėra: %s",
         "No schema %s": "Schemos %s nėra",

@@ -1,5 +1,10 @@
 {
     "translations": {
+        "Only a previewed job can be committed. This one is %s.": "Kinnitada saab ainult eelvaadatud tööd. See on olekus %s.",
+        "Only a finished run can be retried; this one is %s.": "Uuesti proovida saab ainult lõpetatud käivitust; see on olekus %s.",
+        "No API version \"%s\" is declared on this instance.": "API versioon „%s“ pole selles eksemplaris deklareeritud.",
+        "Malformed counts entry at index %s: register and schema are required scalars and filter must be an object": "Vigane counts-kirje indeksil %s: register ja schema peavad olema skalaarväärtused ja filter peab olema objekt",
+        "Unknown capability: %s": "Tundmatu võimekus: %s",
         "No such flow: %s": "Sellist voogu pole: %s",
         "No such node: %s": "Sellist sõlme pole: %s",
         "No schema %s": "Skeemi %s pole",

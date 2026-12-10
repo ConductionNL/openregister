@@ -1,5 +1,10 @@
 {
     "translations": {
+        "Only a previewed job can be committed. This one is %s.": "Potvrdit lze jen úlohu po náhledu. Tato je ve stavu %s.",
+        "Only a finished run can be retried; this one is %s.": "Znovu spustit lze jen dokončený běh; tento je ve stavu %s.",
+        "No API version \"%s\" is declared on this instance.": "Verze API „%s“ není na této instanci deklarována.",
+        "Malformed counts entry at index %s: register and schema are required scalars and filter must be an object": "Chybná položka counts na indexu %s: register a schema musí být skalární hodnoty a filter musí být objekt",
+        "Unknown capability: %s": "Neznámá schopnost: %s",
         "No such flow: %s": "Takový tok neexistuje: %s",
         "No such node: %s": "Takový uzel neexistuje: %s",
         "No schema %s": "Schéma %s neexistuje",
