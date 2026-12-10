@@ -159,6 +159,35 @@ final class DraftKeysOnListTest extends TestCase {
 		self::assertSame([], $out[1]['@self']['drafts']);
 	}
 
+	public function testAnObjectTheLoaderDoesNotFindHidesOtherPeoplesDrafts(): void {
+		$this->mapper->method('findForObjects')->willReturn([self::draft(object: 'uuid-b', key: 'van-piet', creator: 'piet')]);
+		$this->permissions->expects(self::never())->method('hasPermission');
+
+		$out = DraftKeysOnList::annotate(
+			results: self::rows(),
+			drafts: $this->drafts,
+			schema: $this->schema,
+			caller: 'kees',
+			load: static fn (string $uuid): ?ObjectEntity => null
+		);
+
+		self::assertSame([], $out[1]['@self']['drafts']);
+	}
+
+	public function testANonArraySelfIsReplacedByTheDraftKeys(): void {
+		$this->mapper->method('findForObjects')->willReturn([self::draft(object: 'uuid-y', key: 'eigen', creator: 'kees')]);
+
+		$out = DraftKeysOnList::annotate(
+			results: [['id' => 'uuid-y', '@self' => 'legacy']],
+			drafts: $this->drafts,
+			schema: $this->schema,
+			caller: 'kees',
+			load: static fn (string $uuid): ?ObjectEntity => null
+		);
+
+		self::assertSame([['id' => 'uuid-y', '@self' => ['drafts' => ['eigen']]]], $out);
+	}
+
 	public function testAnAnonymousCallerSeesNoKeysAndNothingIsRead(): void {
 		$this->mapper->expects(self::never())->method('findForObjects');
 
