@@ -73,8 +73,8 @@ class PdfTextLayerWordsTest extends TestCase {
 
 		$this->assertSame(['BSN', '123456782'], array_column($words, 'text'));
 		$this->assertSame([1, 1], array_column($words, 'page'));
-		$this->assertEqualsWithDelta(['x' => 0.10, 'y' => 0.40, 'w' => 0.25, 'h' => 0.135], $words[0]['box'], 1e-9, 'Up to the next word, from one font size above the baseline to a third below it.');
-		$this->assertEqualsWithDelta(0.35, $words[1]['box']['x'], 1e-9);
+		$this->assertEqualsWithDelta(['x' => 0.03, 'y' => 0.40, 'w' => 0.32, 'h' => 0.135], $words[0]['box'], 1e-9, 'One character before the word up to the next; one font size above the baseline to a third below.');
+		$this->assertEqualsWithDelta(0.28, $words[1]['box']['x'], 1e-9, 'One character (0.7 of the font size) before where the layer puts it.');
 		$this->assertGreaterThan(0.25, $words[1]['box']['w'], 'The last word of a line is estimated wide rather than narrow.');
 		$this->assertSame($words, OcrWords::normalise($words), 'The words are valid OCR words.');
 	}//end testAScannedPagesWordsCarryTheirPlaceOnTheImage()
@@ -86,8 +86,24 @@ class PdfTextLayerWordsTest extends TestCase {
 
 		$this->assertCount(1, $places);
 		$this->assertSame(1, $places[0]['page']);
-		$this->assertEqualsWithDelta(0.35, $places[0]['box']['x'], 1e-9);
+		$this->assertEqualsWithDelta(0.28, $places[0]['box']['x'], 1e-9);
 	}//end testTheWordsLocateAFindingTheWayOcrWordsDo()
+
+	/**
+	 * Tesseract can place a word at its second glyph: live, a BSN's leading 1 sat
+	 * left of its word box and stayed readable after the burn.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-a-scans-ocr-text-layer-places-its-findings-on-the-page-image-req-ais-006
+	 */
+	public function testAWordsBoxReachesOneCharacterBeforeWhereTheLayerPutsIt(): void {
+		$words = (new PdfTextLayerWords())->words(self::page(self::ocrLayer()));
+		$layerX = 0.35;
+
+		$this->assertLessThanOrEqual($layerX - 0.07 + 1e-9, $words[1]['box']['x'], 'A glyph up to one character left of the layer\'s start is covered.');
+		$this->assertEqualsWithDelta($layerX, ($words[0]['box']['x'] + $words[0]['box']['w']), 1e-9, 'The word before ends where this one starts.');
+	}//end testAWordsBoxReachesOneCharacterBeforeWhereTheLayerPutsIt()
 
 	public function testALineWrittenAsOneRunIsSplitIntoWords(): void {
 		$content = "q 100 0 0 100 0 0 cm /Im1 Do Q\nBT\n/F1 10 Tf\n1 0 0 1 10 50 Tm\n(BSN 123456782) Tj\nET\n";
