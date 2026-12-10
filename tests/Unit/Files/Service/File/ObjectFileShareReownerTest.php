@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Handing the public links of an object's files to their new owner.
+ * Handing the shares of an object's files to their new owner.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -21,13 +21,14 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Files\Service\File;
 
 use OCA\OpenRegister\Files\Service\File\ObjectFileShareReowner;
+use OCP\DB\QueryBuilder\ICompositeExpression;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Only public-link shares (type 3) of the given files that someone else owns are re-owned,
+ * Every share of the given files that someone else owns, and that is not made with the new owner itself, is re-owned,
  * in chunks of 500, and the re-owned count is summed.
  *
  * @covers \OCA\OpenRegister\Files\Service\File\ObjectFileShareReowner
@@ -57,6 +58,31 @@ final class ObjectFileShareReownerTest extends TestCase {
 			$expr->method('in')->willReturnCallback(static fn ($column, $value): string => $column . ' IN ' . $value);
 			$expr->method('eq')->willReturnCallback(static fn ($column, $value): string => $column . ' = ' . $value);
 			$expr->method('neq')->willReturnCallback(static fn ($column, $value): string => $column . ' <> ' . $value);
+			$expr->method('isNull')->willReturnCallback(static fn ($column): string => $column . ' IS NULL');
+			$expr->method('orX')->willReturnCallback(static fn (...$parts): ICompositeExpression => new class('(' . implode(' OR ', $parts) . ')') implements ICompositeExpression {
+				public function __construct(private string $sql) {
+				}
+
+				public function addMultiple(array $parts = []): ICompositeExpression {
+					return $this;
+				}
+
+				public function add($part): ICompositeExpression {
+					return $this;
+				}
+
+				public function count(): int {
+					return 2;
+				}
+
+				public function getType(): string {
+					return 'OR';
+				}
+
+				public function __toString(): string {
+					return $this->sql;
+				}
+			});
 
 			$qb = $this->createMock(IQueryBuilder::class);
 			$qb->method('expr')->willReturn($expr);
@@ -93,19 +119,21 @@ final class ObjectFileShareReownerTest extends TestCase {
 	 *
 	 * @return void
 	 */
-	public function testPublicLinksOfTheFilesAreReowned(): void {
+	public function testEveryShareOfTheFilesIsReowned(): void {
 		$count = (new ObjectFileShareReowner(db: $this->connection(affected: [2])))->reown(fileIds: [11, 12], owner: 'bob');
 
 		$this->assertSame(2, $count);
 		$this->assertCount(1, $this->queries);
 		$this->assertSame('share', $this->queries[0]['table']);
-		$this->assertSame(['uid_owner = :p0'], $this->queries[0]['set']);
-		$this->assertSame(['file_source IN :p1', 'share_type = :p2', 'uid_owner <> :p3'], $this->queries[0]['where']);
+		// The initiator moves too: Nextcloud hides a link whose initiator cannot reach the file (live: 404).
+		$this->assertSame(['uid_owner = :p0', 'uid_initiator = :p1'], $this->queries[0]['set']);
+		// No share_type filter: a colleague's share breaks like a link does (live: 503 'File by id not found').
+		$this->assertSame(['file_source IN :p2', 'uid_owner <> :p3', '(share_with IS NULL OR share_with <> :p4)'], $this->queries[0]['where']);
 		$this->assertSame(
-			[['bob', IQueryBuilder::PARAM_STR], [[11, 12], IQueryBuilder::PARAM_INT_ARRAY], [3, IQueryBuilder::PARAM_INT], ['bob', IQueryBuilder::PARAM_STR]],
+			[['bob', IQueryBuilder::PARAM_STR], ['bob', IQueryBuilder::PARAM_STR], [[11, 12], IQueryBuilder::PARAM_INT_ARRAY], ['bob', IQueryBuilder::PARAM_STR], ['bob', IQueryBuilder::PARAM_STR]],
 			$this->queries[0]['params']
 		);
-	}//end testPublicLinksOfTheFilesAreReowned()
+	}//end testEveryShareOfTheFilesIsReowned()
 
 	/**
 	 * More than 500 files are re-owned in chunks of 500, and the counts are summed.
@@ -117,8 +145,8 @@ final class ObjectFileShareReownerTest extends TestCase {
 
 		$this->assertSame(401, $count);
 		$this->assertCount(2, $this->queries);
-		$this->assertCount(500, $this->queries[0]['params'][1][0]);
-		$this->assertSame([501], $this->queries[1]['params'][1][0]);
+		$this->assertCount(500, $this->queries[0]['params'][2][0]);
+		$this->assertSame([501], $this->queries[1]['params'][2][0]);
 	}//end testManyFilesAreReownedInChunksOf500()
 
 	/**
