@@ -79,6 +79,8 @@ final class AnonymiqRegionDetectorTest extends TestCase {
 			'version not a string' => [['regions' => [], 'detector' => ['name' => 'anonymiq', 'version' => 1]], 'anonymiq answered without detector.name and detector.version.'],
 			'no regions' => [['detector' => $detector], 'anonymiq answered without a regions list.'],
 			'regions an object' => [['detector' => $detector, 'regions' => ['a' => []]], 'anonymiq answered without a regions list.'],
+			'classes not a list' => [['detector' => $detector + ['classes' => 'SIGNATURE'], 'regions' => []], 'anonymiq answered detector.classes that is not a list of class names.'],
+			'classes not names' => [['detector' => $detector + ['classes' => ['SIGNATURE', 3]], 'regions' => []], 'anonymiq answered detector.classes that is not a list of class names.'],
 			'box outside' => [['detector' => $detector, 'regions' => [['box' => ['x' => 0.9, 'y' => 0, 'w' => 0.5, 'h' => 0.1], 'entityType' => 'FACE', 'confidence' => 0.5]]], 'anonymiq region 0 is malformed: region.box reaches outside the image.'],
 		];
 	}//end malformed()
@@ -92,6 +94,16 @@ final class AnonymiqRegionDetectorTest extends TestCase {
 
 		$this->detector()->detect('x', null);
 	}//end testAMalformedResponseIsRecordedAsFailed()
+
+	public function testTheClassesAnonymiqOfferedArePassedOn(): void {
+		$this->requester->method('request')->willReturn(
+			['regions' => [], 'detector' => ['name' => 'anonymiq-image-regions', 'version' => '0.1.0', 'classes' => ['SIGNATURE']]]
+		);
+
+		$answer = $this->detector()->detect('x', 1);
+
+		$this->assertSame(['name' => 'anonymiq-image-regions', 'version' => '0.1.0', 'classes' => ['SIGNATURE']], $answer['detector']);
+	}//end testTheClassesAnonymiqOfferedArePassedOn()
 
 	public function testItIsInstalledOnlyWithAppApiAndAnonymiqEnabled(): void {
 		$enabled = ['app_api' => true, 'anonymiq' => false];
