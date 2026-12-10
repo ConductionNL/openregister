@@ -3317,7 +3317,13 @@
         "Email already linked to this object": "See e-kiri on juba selle objektiga seotud",
         "No user logged in": "Ükski kasutaja pole sisse logitud",
         "Mail message not found": "E-kirja ei leitud",
-        "Email link not found": "E-kirja seost ei leitud"
+        "Email link not found": "E-kirja seost ei leitud",
+        "Schema \"%s\" does not offer emergency access": "Skeem „%s“ ei paku hädajuurdepääsu",
+        "Party \"%s\" cannot be its own parent": "Osapool „%s“ ei saa olla iseenda vanem",
+        "Object \"%s\" is not a party: its schema declares no party model": "Objekt „%s“ ei ole osapool: selle skeem ei deklareeri osapoole mudelit",
+        "The conversation with UUID %s does not exist": "Vestlust UUID-ga %s ei ole olemas",
+        "The agent with UUID %s does not exist": "Agenti UUID-ga %s ei ole olemas",
+        "You do not hold the special right %s in this organisation": "Sul pole selles organisatsioonis eriõigust %s"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

@@ -3317,7 +3317,13 @@
         "Email already linked to this object": "Този имейл вече е свързан с този обект",
         "No user logged in": "Няма влязъл потребител",
         "Mail message not found": "Имейл съобщението не е намерено",
-        "Email link not found": "Връзката с имейл не е намерена"
+        "Email link not found": "Връзката с имейл не е намерена",
+        "Schema \"%s\" does not offer emergency access": "Схемата „%s“ не предлага авариен достъп",
+        "Party \"%s\" cannot be its own parent": "Страната „%s“ не може да бъде собствен родител",
+        "Object \"%s\" is not a party: its schema declares no party model": "Обектът „%s“ не е страна: схемата му не декларира модел на страна",
+        "The conversation with UUID %s does not exist": "Разговорът с UUID %s не съществува",
+        "The agent with UUID %s does not exist": "Агентът с UUID %s не съществува",
+        "You do not hold the special right %s in this organisation": "Нямате специалното право %s в тази организация"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

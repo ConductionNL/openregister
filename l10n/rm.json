@@ -3317,7 +3317,13 @@
         "Email already linked to this object": "Quest e-mail è gia collià cun quest object",
         "No user logged in": "Nagin utilisader annunzià",
         "Mail message not found": "Messadi dad e-mail betg chattà",
-        "Email link not found": "Colliaziun dad e-mail betg chattada"
+        "Email link not found": "Colliaziun dad e-mail betg chattada",
+        "Schema \"%s\" does not offer emergency access": "Il schema «%s» na porscha nagin access d’urgenza",
+        "Party \"%s\" cannot be its own parent": "La partida «%s» na po betg esser ses agen genitur",
+        "Object \"%s\" is not a party: its schema declares no party model": "L’object «%s» n’è nagina partida: ses schema na declera nagin model da partida",
+        "The conversation with UUID %s does not exist": "Il discurs cun UUID %s n’exista betg",
+        "The agent with UUID %s does not exist": "L’agent cun UUID %s n’exista betg",
+        "You do not hold the special right %s in this organisation": "Vus n’avais betg il dretg spezial %s en questa organisaziun"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

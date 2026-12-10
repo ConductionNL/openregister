@@ -36,9 +36,10 @@ use Throwable;
  * app's backend catalogue (`l10n/<lang>.json`), so a Dutch caller reads Dutch.
  *
  * A message the catalogue does not hold stays as it is, so an untranslated
- * refusal reads exactly as before. A message with a `%` is left alone: it was
- * built with sprintf and is no catalogue key, and handing it to t() would run
- * it through vsprintf. Registered right after the problem-details renderer, so
+ * refusal reads exactly as before. A message with a `%` is never handed to t()
+ * as a key: it was built with sprintf, and t() would run it through vsprintf.
+ * A refusal with a value concatenated in matches one of TEMPLATES and is
+ * translated with that value as the template's `%s`. Registered right after the problem-details renderer, so
  * (afterController running in reverse order) it acts just before that renderer
  * copies the message into `detail`.
  *
@@ -52,6 +53,22 @@ class ErrorMessageTranslationMiddleware extends Middleware {
 	 * @var list<string>
 	 */
 	private const MESSAGE_MEMBERS = ['message', 'error', 'detail'];
+
+	/**
+	 * Refusals thrown with a value spliced into a fixed sentence. Each is a
+	 * catalogue key whose `%s` stands where the value was concatenated in; a
+	 * message that matches one is translated with the values it carried.
+	 *
+	 * @var list<string>
+	 */
+	public const TEMPLATES = [
+		'Schema "%s" does not offer emergency access',
+		'Party "%s" cannot be its own parent',
+		'Object "%s" is not a party: its schema declares no party model',
+		'The conversation with UUID %s does not exist',
+		'The agent with UUID %s does not exist',
+		'You do not hold the special right %s in this organisation',
+	];
 
 	/**
 	 * Constructor.
@@ -116,15 +133,40 @@ class ErrorMessageTranslationMiddleware extends Middleware {
 	 * @return string
 	 */
 	private function translated(string $message): string {
-		if ($message === '' || str_contains($message, '%') === true) {
+		if ($message === '') {
 			return $message;
 		}
 
 		try {
-			return (string)$this->l10n->t($message);
+			if (str_contains($message, '%') === false) {
+				$translated = (string)$this->l10n->t($message);
+				if ($translated !== $message) {
+					return $translated;
+				}
+			}
+
+			return $this->fromTemplate(message: $message);
 		} catch (Throwable) {
 			// A translator failure never turns a refusal into a server error.
 			return $message;
 		}
 	}//end translated()
+
+	/**
+	 * A message built from one of TEMPLATES, translated with the values it carries; else the message itself.
+	 *
+	 * @param string $message The message as thrown.
+	 *
+	 * @return string
+	 */
+	private function fromTemplate(string $message): string {
+		foreach (self::TEMPLATES as $template) {
+			$pattern = '/^' . str_replace('%s', '(.+?)', preg_quote($template, '/')) . '$/su';
+			if (preg_match($pattern, $message, $values) === 1) {
+				return (string)$this->l10n->t($template, array_slice($values, 1));
+			}
+		}
+
+		return $message;
+	}//end fromTemplate()
 }//end class

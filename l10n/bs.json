@@ -3320,7 +3320,13 @@
         "Email already linked to this object": "Ovaj e-mail je već povezan s ovim objektom",
         "No user logged in": "Nijedan korisnik nije prijavljen",
         "Mail message not found": "E-mail poruka nije pronađena",
-        "Email link not found": "Veza e-maila nije pronađena"
+        "Email link not found": "Veza e-maila nije pronađena",
+        "Schema \"%s\" does not offer emergency access": "Shema \"%s\" ne nudi hitni pristup",
+        "Party \"%s\" cannot be its own parent": "Strana \"%s\" ne može biti sama sebi nadređena",
+        "Object \"%s\" is not a party: its schema declares no party model": "Objekat \"%s\" nije strana: njegova shema ne deklariše model strane",
+        "The conversation with UUID %s does not exist": "Razgovor s UUID-om %s ne postoji",
+        "The agent with UUID %s does not exist": "Agent s UUID-om %s ne postoji",
+        "You do not hold the special right %s in this organisation": "Nemate posebno pravo %s u ovoj organizaciji"
     },
     "pluralForm": "nplurals=3; plural=n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2;",
     "plurals": {

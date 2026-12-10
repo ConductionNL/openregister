@@ -3323,7 +3323,13 @@
         "Email already linked to this object": "Ten e-mail jest już powiązany z tym obiektem",
         "No user logged in": "Brak zalogowanego użytkownika",
         "Mail message not found": "Nie znaleziono wiadomości e-mail",
-        "Email link not found": "Nie znaleziono powiązania e-mail"
+        "Email link not found": "Nie znaleziono powiązania e-mail",
+        "Schema \"%s\" does not offer emergency access": "Schemat „%s” nie oferuje dostępu awaryjnego",
+        "Party \"%s\" cannot be its own parent": "Strona „%s” nie może być swoim własnym rodzicem",
+        "Object \"%s\" is not a party: its schema declares no party model": "Obiekt „%s” nie jest stroną: jego schemat nie deklaruje modelu strony",
+        "The conversation with UUID %s does not exist": "Rozmowa o UUID %s nie istnieje",
+        "The agent with UUID %s does not exist": "Agent o UUID %s nie istnieje",
+        "You do not hold the special right %s in this organisation": "Nie masz specjalnego uprawnienia %s w tej organizacji"
     },
     "pluralForm": "nplurals=4; plural=(n==1 ? 0 : (n%10>=2 && n%10<=4) && (n%100<12 || n%100>14) ? 1 : n!=1 && (n%10>=0 && n%10<=1) || (n%10>=5 && n%10<=9) || (n%100>=12 && n%100<=14) ? 2 : 3);",
     "plurals": {
