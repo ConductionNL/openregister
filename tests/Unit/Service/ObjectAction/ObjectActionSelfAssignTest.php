@@ -21,8 +21,8 @@ use OCA\OpenRegister\Db\EmptyPropertyClaim;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\OrganisationMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Db\AuditTrail;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditRecorderInterface;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
@@ -296,11 +296,11 @@ class ObjectActionSelfAssignTest extends TestCase {
 		);
 		// The real ObjectActionAudit writes the entry, so the acting user is
 		// the one its gate reads: record() no longer takes a userId argument.
-		$trail = $this->createMock(AuditTrailMapperInterface::class);
-		$trail->method('createAuditTrailEntry')->willReturnCallback(
-			function (ObjectEntity $object, string $action, array $context, ?string $actorId): AuditTrail {
+		$trail = $this->createMock(ObjectAuditRecorderInterface::class);
+		$trail->method('writeObjectEvent')->willReturnCallback(
+			function (ObjectAuditEntry $entry): void {
+				[$object, $context, $actorId] = [$entry->object, $entry->context, $entry->actorId];
 				$this->audited[] = [$object, $context['declaredAction'], $context['kind'], $context['run'], $context['inputsDigest'], $context['changes'], $context['outcome'], $actorId];
-				return new AuditTrail();
 			}
 		);
 

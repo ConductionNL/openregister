@@ -22,7 +22,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Lifecycle;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\Lifecycle\SchemaReading;
 use OCA\OpenRegister\Exception\HookStoppedException;
-use OCA\OpenRegister\Service\Deferral\ListenerDeferralService;
+use OCA\OpenRegister\Kernel\Contracts\Core\ListenerDeferralInterface;
 use OCA\OpenRegister\Service\Lifecycle\AutoTransitionCandidate;
 use OCA\OpenRegister\Service\Lifecycle\AutoTransitionDecider;
 use OCA\OpenRegister\Service\Lifecycle\AutoTransitionDecision;
@@ -54,9 +54,9 @@ class AutoTransitionRunnerRefusalCodeTest extends TestCase {
 	/**
 	 * The deferral service, mocked.
 	 *
-	 * @var ListenerDeferralService&MockObject
+	 * @var ListenerDeferralInterface&MockObject
 	 */
-	private ListenerDeferralService&MockObject $deferral;
+	private ListenerDeferralInterface&MockObject $deferral;
 
 	/**
 	 * A runner whose engine throws the given error.
@@ -74,7 +74,7 @@ class AutoTransitionRunnerRefusalCodeTest extends TestCase {
 
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->with(TransitionEngine::class)->willReturn($engine);
-		$this->deferral = $this->createMock(ListenerDeferralService::class);
+		$this->deferral = $this->createMock(ListenerDeferralInterface::class);
 
 		return new AutoTransitionRunner(
 			new AutoTransitionDecider($container, new SchemaReading($this->createMock(SchemaMapperInterface::class), $logger), $this->createMock(AutoTransitionSelector::class)),

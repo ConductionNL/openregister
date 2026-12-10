@@ -32,8 +32,10 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Exception\HookStoppedException;
-use OCA\OpenRegister\Service\Deferral\DeferredEntryObjectResolver;
-use OCA\OpenRegister\Service\Deferral\ListenerDeferralService;
+use OCA\OpenRegister\Service\Deferral\DeferredEntryObjectResolverInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ListenerDeferralInterface;
+use OCA\OpenRegister\Service\Deferral\DeferralOptions;
+use OCA\OpenRegister\Service\Deferral\DeferredEntry;
 use OCA\OpenRegister\Service\Lifecycle\AutoTransitionCandidate;
 use OCA\OpenRegister\Service\Lifecycle\AutoTransitionDecider;
 use OCA\OpenRegister\Service\Lifecycle\AutoTransitionDecision;
@@ -87,9 +89,9 @@ class AutoTransitionRunnerTest extends TestCase {
 
 	private SchemaMapper&MockObject $schemaMapper;
 
-	private ListenerDeferralService&MockObject $deferral;
+	private ListenerDeferralInterface&MockObject $deferral;
 
-	private DeferredEntryObjectResolver&MockObject $resolver;
+	private DeferredEntryObjectResolverInterface&MockObject $resolver;
 
 	private TransitionEngine&MockObject $engine;
 
@@ -103,14 +105,14 @@ class AutoTransitionRunnerTest extends TestCase {
 	protected function setUp(): void {
 		$this->container = $this->createMock(ContainerInterface::class);
 		$this->schemaMapper = $this->createMock(SchemaMapper::class);
-		$this->deferral = $this->createMock(ListenerDeferralService::class);
-		$this->resolver = $this->createMock(DeferredEntryObjectResolver::class);
+		$this->deferral = $this->createMock(ListenerDeferralInterface::class);
+		$this->resolver = $this->createMock(DeferredEntryObjectResolverInterface::class);
 		$this->engine = $this->createMock(TransitionEngine::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 
 		$this->container->method('get')->willReturnCallback(
 			function (string $id): object {
-				if ($id === DeferredEntryObjectResolver::class) {
+				if ($id === DeferredEntryObjectResolverInterface::class) {
 					return $this->resolver;
 				}
 
@@ -266,7 +268,7 @@ class AutoTransitionRunnerTest extends TestCase {
 			->method('transition')
 			->with(objectId: 'obj-1', action: 'beslissen')
 			->willReturn($moved);
-		$this->deferral->expects($this->never())->method('defer');
+		$this->deferral->expects($this->never())->method('deferEntry');
 
 		$this->assertSame(
 			$moved,
@@ -317,24 +319,25 @@ class AutoTransitionRunnerTest extends TestCase {
 		$this->engine->expects($this->never())->method('transition');
 
 		$this->deferral->expects($this->once())
-			->method('defer')
+			->method('deferEntry')
 			->with(
-				jobClass: AutoTransitionJob::class,
-				entry: [
-					'uuid' => 'obj-1',
-					'register' => '1',
-					'schema' => '2',
-					'action' => 'beslissen',
-					'to' => 'besloten',
-					'version' => '3',
-					'updated' => '2026-09-11T09:00:00+00:00',
-					'moves' => 2,
-					'visited' => ['open', 'besloten'],
-				],
-				chunkSize: AutoTransitionQueue::CHUNK_SIZE,
+				new DeferredEntry(
+					jobClass: AutoTransitionJob::class,
+					entry: [
+						'uuid' => 'obj-1',
+						'register' => '1',
+						'schema' => '2',
+						'action' => 'beslissen',
+						'to' => 'besloten',
+						'version' => '3',
+						'updated' => '2026-09-11T09:00:00+00:00',
+						'moves' => 2,
+						'visited' => ['open', 'besloten'],
+					]
+				),
 				// uuid PLUS version: deduping on the uuid alone would keep a
 				// stale decision and drop the current one.
-				dedupeKey: 'obj-1|3'
+				new DeferralOptions(chunkSize: AutoTransitionQueue::CHUNK_SIZE, dedupeKey: 'obj-1|3')
 			);
 
 		$this->assertNull(
@@ -350,7 +353,7 @@ class AutoTransitionRunnerTest extends TestCase {
 	 */
 	public function testTheKillSwitchAppliesAnAsyncMoveInline(): void {
 		$this->deferral->method('isDeferralEnabled')->willReturn(false);
-		$this->deferral->expects($this->never())->method('defer');
+		$this->deferral->expects($this->never())->method('deferEntry');
 
 		$moved = new ObjectEntity();
 		$this->engine->expects($this->once())->method('transition')->willReturn($moved);
@@ -368,7 +371,7 @@ class AutoTransitionRunnerTest extends TestCase {
 		// There is no point after a bulk save's write and before a response at
 		// which a sync move could run, so the declared mode does not apply.
 		$this->engine->expects($this->never())->method('transition');
-		$this->deferral->expects($this->once())->method('defer');
+		$this->deferral->expects($this->once())->method('deferEntry');
 
 		$this->runner->queueOutsideBoundary(decision: $this->decision(mode: 'sync'), lineage: []);
 	}//end testAMoveDecidedOutsideABoundaryIsQueuedEvenWhenSync()
@@ -379,7 +382,7 @@ class AutoTransitionRunnerTest extends TestCase {
 	public function testTheKillSwitchDoesNotPullAnOutsideMoveInline(): void {
 		$this->deferral->method('isDeferralEnabled')->willReturn(false);
 		$this->engine->expects($this->never())->method('transition');
-		$this->deferral->expects($this->once())->method('defer');
+		$this->deferral->expects($this->once())->method('deferEntry');
 
 		$this->runner->queueOutsideBoundary(decision: $this->decision(mode: 'async'), lineage: []);
 	}//end testTheKillSwitchDoesNotPullAnOutsideMoveInline()

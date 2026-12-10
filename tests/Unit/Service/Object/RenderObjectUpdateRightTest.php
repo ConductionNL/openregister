@@ -312,7 +312,19 @@ class RenderObjectUpdateRightTest extends TestCase {
 			new \OCA\OpenRegister\Service\Interaction\WatcherStore($mapper, $this->createMock(\OCA\OpenRegister\Db\SchemaMapperInterface::class), new NullLogger()),
 			new \OCA\OpenRegister\Service\Interaction\WatcherCaller($session, $groupManager),
 			$this->createMock(\OCA\OpenRegister\Service\Object\PermissionCheckInterface::class),
-			new ObjectScopeResolver()
+			// The Core access port answers "admitted unconditionally" with the shared scope resolver.
+			\OCA\OpenRegister\Tests\Unit\Service\Object\Support\PermissionHandlerFactory::create(
+				userSession: $session,
+				userManager: $this->createMock(\OCP\IUserManager::class),
+				groupManager: $groupManager,
+				schemaMapper: $this->createMock(\OCA\OpenRegister\Db\SchemaMapperInterface::class),
+				objectEntityMapper: $this->createMock(MagicMapper::class),
+				conditionMatcher: $this->createMock(ConditionMatcher::class),
+				appConfig: $this->createMock(IAppConfig::class),
+				logger: new NullLogger(),
+				container: $this->createMock(\Psr\Container\ContainerInterface::class),
+				objectScopeResolver: new ObjectScopeResolver()
+			)
 		);
 		$object = new ObjectEntity();
 		$object->setUuid('5b0c1f0e-0000-4000-8000-000000000001');

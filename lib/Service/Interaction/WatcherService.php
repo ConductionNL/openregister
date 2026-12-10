@@ -24,7 +24,7 @@
  *    is enforced HERE, at the endpoint that performs the action, per ADR-010
  *    Rule 4. Its meaning is the one this codebase already uses for per-object
  *    administration: the object's owner, or an administrator, resolved through
- *    the same ObjectScopeResolver the read side uses so the two cannot drift.
+ *    the same scope resolver the read side uses (through the Core access port) so the two cannot drift.
  *
  * A watcher may always remove themselves, whatever the posture above says.
  *
@@ -52,6 +52,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Interaction;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWatchMarkersInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Notifications\Db\Watcher;
@@ -59,7 +60,6 @@ use OCA\OpenRegister\Notifications\Db\WatcherMapperInterface;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCA\OpenRegister\Service\Object\PermissionCheckInterface;
-use OCA\OpenRegister\Service\Rbac\ObjectScopeResolver;
 
 /**
  * The one subscription primitive: watch, unwatch, list, and heal.
@@ -116,13 +116,13 @@ class WatcherService implements WatcherServiceInterface, ObjectWatchMarkersInter
 	 * @param WatcherStore $store The watcher rows, the schema lookups and the log.
 	 * @param WatcherCaller $caller The signed-in user and their groups.
 	 * @param PermissionCheckInterface $permissions The one RBAC evaluator.
-	 * @param ObjectScopeResolver $scopeResolver The one definition of "admitted unconditionally".
+	 * @param ObjectAccessInterface $scopeResolver The one definition of "admitted unconditionally".
 	 */
 	public function __construct(
 		private readonly WatcherStore $store,
 		private readonly WatcherCaller $caller,
 		private readonly PermissionCheckInterface $permissions,
-		private readonly ObjectScopeResolver $scopeResolver,
+		private readonly ObjectAccessInterface $scopeResolver,
 	) {
 	}//end __construct()
 

@@ -26,7 +26,9 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Lifecycle;
 
 use OCA\OpenRegister\BackgroundJob\ProcessesJobHandlesInterface;
-use OCA\OpenRegister\Service\Deferral\ListenerDeferralService;
+use OCA\OpenRegister\Kernel\Contracts\Core\ListenerDeferralInterface;
+use OCA\OpenRegister\Service\Deferral\DeferralOptions;
+use OCA\OpenRegister\Service\Deferral\DeferredEntry;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -56,13 +58,13 @@ class AutoTransitionQueue {
 	/**
 	 * Constructor.
 	 *
-	 * @param ListenerDeferralService $deferral Queues an async move under the triggering identity.
+	 * @param ListenerDeferralInterface $deferral Queues an async move under the triggering identity.
 	 * @param LoggerInterface $logger Records that a move was queued rather than applied.
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function __construct(
-		private readonly ListenerDeferralService $deferral,
+		private readonly ListenerDeferralInterface $deferral,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
@@ -109,11 +111,10 @@ class AutoTransitionQueue {
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function queue(AutoTransitionDecision $decision, array $lineage): void {
-		$this->deferral->defer(
-			jobClass: ProcessesJobHandlesInterface::AUTO_TRANSITION,
-			entry: self::entryFor(decision: $decision, lineage: $lineage),
-			chunkSize: self::CHUNK_SIZE,
-			dedupeKey: $decision->uuid . '|' . ((string)$decision->version)
+		$entry = self::entryFor(decision: $decision, lineage: $lineage);
+		$this->deferral->deferEntry(
+			deferred: new DeferredEntry(jobClass: ProcessesJobHandlesInterface::AUTO_TRANSITION, entry: $entry),
+			options: new DeferralOptions(chunkSize: self::CHUNK_SIZE, dedupeKey: $decision->uuid . '|' . ((string)$decision->version))
 		);
 
 		$this->logger->debug(

@@ -2717,6 +2717,43 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	}//end clearPermissionCache()
 
 	/**
+	 * A schema's declared department matrix with the rows its providing apps contribute.
+	 *
+	 * @param Schema               $schema The schema whose matrix this is.
+	 * @param array<string, mixed> $matrix The declared matrix.
+	 *
+	 * @return array<string, mixed> The matrix as the checks compile it.
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	#[\Override]
+	public function matrixWithAppRows(Schema $schema, array $matrix): array {
+		return $this->matrixRowsFromApps()->withAppRows(schema: $schema, matrix: $matrix);
+	}//end matrixWithAppRows()
+
+	/**
+	 * Whether a caller is admitted to an object without any rule, by the one shared scope resolver.
+	 *
+	 * @param string|null               $userId        The caller, or null when anonymous.
+	 * @param array<int, string>        $userGroups    The caller's group ids.
+	 * @param string|null               $objectOwner   The object's owner.
+	 * @param array<string, mixed>|null $authorization The object's authorization block.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	#[\Override]
+	public function admitsUnconditionally(?string $userId, array $userGroups, ?string $objectOwner, ?array $authorization=null): bool {
+		return $this->objectScope()->admitsUnconditionally(
+			userId: $userId,
+			userGroups: $userGroups,
+			objectOwner: $objectOwner,
+			authorization: $authorization
+		);
+	}//end admitsUnconditionally()
+
+	/**
 	 * Clear the per-request inheritFromPublic resolution cache.
 	 *
 	 * The cache keys purely on schema id, which is collision-free only while

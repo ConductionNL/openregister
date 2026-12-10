@@ -61,4 +61,13 @@ interface ListenerDeferralInterface {
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
 	 */
 	public function deferEntry(DeferredEntry $deferred, DeferralOptions $options=new DeferralOptions()): void;
+
+	/**
+	 * Flush every remaining buffer to the job list now, instead of at request shutdown.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function flushAll(): void;
 }//end interface

@@ -21,7 +21,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Service\Lifecycle\TransitionEngine;
 use OCA\OpenRegister\Service\Oas\OasRequestValidator;
-use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
 use OCA\OpenRegister\Service\ObjectAction\ObjectActionCatalogue;
 use OCA\OpenRegister\Service\ObjectAction\ObjectActionDefinitions;
 use OCA\OpenRegister\Service\ObjectAction\ObjectActionElevationEntries;
@@ -64,7 +64,7 @@ class ObjectActionListGoldenTest extends TestCase {
 	 * @return ObjectActionList The list.
 	 */
 	private function list(): ObjectActionList {
-		$permissions = $this->createMock(PermissionHandlerInterface::class);
+		$permissions = $this->createMock(ObjectAccessInterface::class);
 		$permissions->method('hasPermission')->willReturnCallback(PermissionAskArgs::spread(
 			fn ($schema, string $action): bool => ($this->rights[$action] ?? true)
 		));

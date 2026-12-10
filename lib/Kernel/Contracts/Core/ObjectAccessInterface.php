@@ -53,6 +53,14 @@ interface ObjectAccessInterface {
 	public const MATRIX_ROWS_FROM_KEY = 'rowsFrom';
 
 	/**
+	 * The authorization-block key that names an object's owning group
+	 * (`ObjectScopeResolverInterface::OWNER_GROUP_KEY`, asserted equal by a unit test).
+	 *
+	 * @var string
+	 */
+	public const OWNER_GROUP_KEY = 'ownerGroup';
+
+	/**
 	 * Whether the asked action is permitted.
 	 *
 	 * @param PermissionAsk $ask The schema, action and subject asked about.
@@ -137,4 +145,30 @@ interface ObjectAccessInterface {
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
 	 */
 	public function clearPermissionCache(): void;
+
+	/**
+	 * A schema's declared department matrix with the rows its providing apps contribute.
+	 *
+	 * @param Schema               $schema The schema whose matrix this is.
+	 * @param array<string, mixed> $matrix The declared matrix.
+	 *
+	 * @return array<string, mixed> The matrix as the checks compile it.
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function matrixWithAppRows(Schema $schema, array $matrix): array;
+
+	/**
+	 * Whether a caller is admitted to an object without any rule: its owner, its owning group, or an administrator.
+	 *
+	 * @param string|null               $userId        The caller, or null when anonymous.
+	 * @param array<int, string>        $userGroups    The caller's group ids.
+	 * @param string|null               $objectOwner   The object's owner.
+	 * @param array<string, mixed>|null $authorization The object's authorization block.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function admitsUnconditionally(?string $userId, array $userGroups, ?string $objectOwner, ?array $authorization=null): bool;
 }//end interface

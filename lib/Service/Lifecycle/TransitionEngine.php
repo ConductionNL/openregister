@@ -36,7 +36,6 @@ use OCA\OpenRegister\Exception\InvalidTransitionInputException;
 use OCA\OpenRegister\Exception\LifecycleProviderException;
 use OCA\OpenRegister\Exception\LifecycleSubjectNotFoundException;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
-use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\WriteCause;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -52,6 +51,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\SaveActor;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\LifecycleTransitionInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
 use OCA\OpenRegister\Kernel\Contracts\LifecycleActionsInterface;
 use OCA\OpenRegister\Kernel\Contracts\StringTypedValuesRestorerInterface;
 
@@ -184,7 +184,7 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 	 * @param TransitionSubjects                      $subjects          The object service and the schema catalog.
 	 * @param TransitionDispatch                      $dispatch          The event dispatcher, the write boundary and the action providers.
 	 * @param TransitionPlatform                      $platform          The caller's session, the app config and the logger.
-	 * @param PermissionHandlerInterface              $permissionHandler The access guard every transition passes.
+	 * @param ObjectAccessInterface                   $permissionHandler The access guard every transition passes.
 	 * @param StringTypedValuesRestorerInterface|null $stringTypes       Puts decoded string-typed values back as text before the save.
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
@@ -193,7 +193,7 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 		TransitionSubjects $subjects,
 		TransitionDispatch $dispatch,
 		TransitionPlatform $platform,
-		private readonly PermissionHandlerInterface $permissionHandler,
+		private readonly ObjectAccessInterface $permissionHandler,
 		private readonly ?StringTypedValuesRestorerInterface $stringTypes=null,
 	) {
 		$this->objectService = $subjects->objectService;
@@ -406,8 +406,7 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 			$allowed = $this->permissionHandler->hasPermission(
 				ask: (new PermissionAsk(schema: $schema, action: 'update'))
 					->askedBy(userId: $this->userSession->getUser()?->getUID(), objectOwner: $object->getOwner())
-					->about(object: $object, register: null),
-				_rbac: true
+					->about(object: $object, register: null)
 			);
 		}
 
@@ -920,8 +919,7 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 		$allowed = $this->permissionHandler->hasPermission(
 			ask: (new PermissionAsk(schema: $schema, action: 'read'))
 				->askedBy(userId: $callerId, objectOwner: $object->getOwner())
-				->about(object: $object, register: null),
-			_rbac: true
+				->about(object: $object, register: null)
 		);
 		if ($allowed === false) {
 			throw new NotAuthorizedException(
@@ -1396,8 +1394,7 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 		$allowed = $this->permissionHandler->hasPermission(
 			ask: (new PermissionAsk(schema: $schema, action: $reopen['requires']))
 				->askedBy(userId: $this->userSession->getUser()?->getUID(), objectOwner: $object->getOwner())
-				->about(object: $object, register: null),
-			_rbac: true
+				->about(object: $object, register: null)
 		);
 		if ($allowed === false) {
 			return [];

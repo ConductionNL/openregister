@@ -26,7 +26,7 @@ use OCA\OpenRegister\Service\Interaction\ProcessingListRead;
 use OCA\OpenRegister\Service\Interaction\ReadHistoryService;
 use OCA\OpenRegister\Service\ProcessingLogService;
 use OCA\OpenRegister\Service\ProcessingRead;
-use OCA\OpenRegister\Service\SettingsServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\AppSettingsInterface;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -76,7 +76,7 @@ class ReadHistoryServiceListReadTest extends TestCase {
 	private function service(): ReadHistoryService {
 		return new ReadHistoryService(
 			$this->createMock(AuditTrailMapperInterface::class),
-			$this->createMock(SettingsServiceInterface::class),
+			$this->createMock(AppSettingsInterface::class),
 			$this->container,
 			$this->logger
 		);

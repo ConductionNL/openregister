@@ -53,9 +53,9 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Core\ProcessingReadsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ReadHistoryInterface;
 use OCA\OpenRegister\Kernel\Contracts\ReadRuleResolverInterface;
+use OCA\OpenRegister\Kernel\Contracts\AppSettingsInterface;
 use OCA\OpenRegister\Service\ProcessingLogService;
 use OCA\OpenRegister\Service\ProcessingRead;
-use OCA\OpenRegister\Service\SettingsServiceInterface;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
@@ -108,14 +108,14 @@ class ReadHistoryService implements ReadHistoryInterface, ProcessingReadsInterfa
 	 * Constructor.
 	 *
 	 * @param AuditTrailMapperInterface   $auditTrails The audit trail, which holds the read rows.
-	 * @param SettingsServiceInterface    $settings    Reads `retention.auditTrailsEnabled`.
+	 * @param AppSettingsInterface        $settings    Reads `retention.auditTrailsEnabled`.
 	 * @param ContainerInterface $container   Resolves the processing log lazily.
 	 * @param LoggerInterface    $logger      Logger.
 	 * @param ReadRuleResolverInterface|null $readRules Names the read rule that granted a read; null names none.
 	 */
 	public function __construct(
 		private readonly AuditTrailMapperInterface $auditTrails,
-		private readonly SettingsServiceInterface $settings,
+		private readonly AppSettingsInterface $settings,
 		private readonly ContainerInterface $container,
 		private readonly LoggerInterface $logger,
 		private readonly ?ReadRuleResolverInterface $readRules = null,

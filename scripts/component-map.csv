@@ -5293,6 +5293,8 @@ Kernel/Contracts/AccessLinkNamesInterface.php,,Kernel,,,,,Kernel
 Kernel/Contracts/ObjectReadRightsInterface.php,,Kernel,,,,,Kernel
 Kernel/Contracts/ReferringObjectsInterface.php,,Kernel,,,,,Kernel
 Service/Deferral/DeferredEntryObjectResolverInterface.php,,Service,,,,,Kernel
+Service/Deferral/DeferralOptions.php,,Service,,,,,Kernel
+Service/Deferral/DeferredEntry.php,,Service,,,,,Kernel
 Service/Object/ObjectReadRights.php,,Service,,,,,Core
 Service/Object/ReferringObjects.php,,Service,,,,,Core
 Service/Sharing/AccessLinkNames.php,,Service,,,,,Core

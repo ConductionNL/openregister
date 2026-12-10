@@ -27,7 +27,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Interaction\ProcessingListRead;
 use OCA\OpenRegister\Service\Interaction\ReadHistoryService;
 use OCA\OpenRegister\Service\ProcessingLogService;
-use OCA\OpenRegister\Service\SettingsServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\AppSettingsInterface;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -70,7 +70,7 @@ class ReadHistoryServiceAttributionTest extends TestCase {
 
 		$service = new ReadHistoryService(
 			$this->createMock(AuditTrailMapperInterface::class),
-			$this->createMock(SettingsServiceInterface::class),
+			$this->createMock(AppSettingsInterface::class),
 			$container,
 			$logger
 		);
@@ -129,7 +129,7 @@ class ReadHistoryServiceAttributionTest extends TestCase {
 		$trails->expects($this->never())->method('findLatestReadsByUser');
 		$service = new ReadHistoryService(
 			$trails,
-			$this->createMock(SettingsServiceInterface::class),
+			$this->createMock(AppSettingsInterface::class),
 			$this->createMock(ContainerInterface::class),
 			$this->createMock(LoggerInterface::class)
 		);

@@ -30,6 +30,7 @@ use OCA\OpenRegister\Service\Interaction\WatcherService;
 use OCA\OpenRegister\Service\Interaction\WatcherCaller;
 use OCA\OpenRegister\Service\Interaction\WatcherStore;
 use OCA\OpenRegister\Service\Object\PermissionHandler;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
 use OCA\OpenRegister\Service\Rbac\ObjectScopeResolver;
 use OCP\IGroupManager;
 use OCP\IUser;
@@ -118,7 +119,7 @@ class WatcherServiceTest extends TestCase {
 			new WatcherStore($this->mapper, $schemaMapper, $this->createMock(LoggerInterface::class)),
 			new WatcherCaller($session, $groupManager),
 			$this->permissions,
-			new ObjectScopeResolver()
+			$this->scopeAccess()
 		);
 	}//end makeService()
 
@@ -404,4 +405,24 @@ class WatcherServiceTest extends TestCase {
 		$follow->setSchema($schema);
 		return $follow;
 	}//end follow()
+
+	/**
+	 * The Core access port, answering "admitted unconditionally" with the real scope resolver.
+	 *
+	 * @return ObjectAccessInterface
+	 */
+	private function scopeAccess(): ObjectAccessInterface {
+		$resolver = new ObjectScopeResolver();
+		$access   = $this->createMock(ObjectAccessInterface::class);
+		$access->method('admitsUnconditionally')->willReturnCallback(
+			static fn (?string $userId, array $userGroups, ?string $objectOwner, ?array $authorization = null): bool => $resolver->admitsUnconditionally(
+				userId: $userId,
+				userGroups: $userGroups,
+				objectOwner: $objectOwner,
+				authorization: $authorization
+			)
+		);
+
+		return $access;
+	}//end scopeAccess()
 }//end class
