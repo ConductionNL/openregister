@@ -1,5 +1,17 @@
 {
     "translations": {
+        "This object already has a draft with the key \"%s\".": "Cet objet a déjà un brouillon avec la clé « %s ».",
+        "View is not a kanban view (viewType is \"%s\")": "La vue n'est pas une vue kanban (viewType vaut « %s »)",
+        "View is not a calendar view (viewType is \"%s\")": "La vue n'est pas une vue calendrier (viewType vaut « %s »)",
+        "The filter on %s has an exact value and a range": "Le filtre sur %s a une valeur exacte et une plage",
+        "No organisation \"%s\" exists to halt.": "Aucune organisation « %s » à arrêter.",
+        "No backend is called \"%s\".": "Aucun backend ne s'appelle « %s ».",
+        "NocoDB has no base \"%s\" this token can read.": "NocoDB n'a aucune base « %s » que ce jeton peut lire.",
+        "NocoDB refused the token for base \"%s\".": "NocoDB a refusé le jeton pour la base « %s ».",
+        "The NocoDB base \"%s\" holds no tables.": "La base NocoDB « %s » ne contient aucune table.",
+        "NocoDB at %s could not be reached.": "NocoDB à l'adresse %s est injoignable.",
+        "Unknown action: %s": "Action inconnue : %s",
+        "Invalid share scope: %s": "Portée de partage non valide : %s",
         "Object %s not found": "Objet %s introuvable",
         "Register not found: %s": "Registre introuvable : %s",
         "Object \"%s\" has no registry subscription.": "L'objet « %s » n'a pas d'abonnement à un registre.",

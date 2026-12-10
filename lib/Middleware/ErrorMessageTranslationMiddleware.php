@@ -124,6 +124,18 @@ class ErrorMessageTranslationMiddleware extends Middleware {
 		'Tag not found: %s',
 		'Schema not found with ID: %s',
 		'Unknown assignee: %s',
+		'This object already has a draft with the key "%s".',
+		'View is not a kanban view (viewType is "%s")',
+		'View is not a calendar view (viewType is "%s")',
+		'The filter on %s has an exact value and a range',
+		'No organisation "%s" exists to halt.',
+		'No backend is called "%s".',
+		'NocoDB has no base "%s" this token can read.',
+		'NocoDB refused the token for base "%s".',
+		'The NocoDB base "%s" holds no tables.',
+		'NocoDB at %s could not be reached.',
+		'Unknown action: %s',
+		'Invalid share scope: %s',
 	];
 
 	/**

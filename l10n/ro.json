@@ -1,5 +1,17 @@
 {
     "translations": {
+        "This object already has a draft with the key \"%s\".": "Acest obiect are deja o ciornă cu cheia „%s”.",
+        "View is not a kanban view (viewType is \"%s\")": "Vizualizarea nu este o vizualizare kanban (viewType este „%s”)",
+        "View is not a calendar view (viewType is \"%s\")": "Vizualizarea nu este o vizualizare de calendar (viewType este „%s”)",
+        "The filter on %s has an exact value and a range": "Filtrul pe %s are și o valoare exactă, și un interval",
+        "No organisation \"%s\" exists to halt.": "Nu există nicio organizație „%s” de oprit.",
+        "No backend is called \"%s\".": "Niciun backend nu se numește „%s”.",
+        "NocoDB has no base \"%s\" this token can read.": "NocoDB nu are nicio bază „%s” pe care acest token o poate citi.",
+        "NocoDB refused the token for base \"%s\".": "NocoDB a refuzat tokenul pentru baza „%s”.",
+        "The NocoDB base \"%s\" holds no tables.": "Baza NocoDB „%s” nu conține tabele.",
+        "NocoDB at %s could not be reached.": "NocoDB de la %s nu a putut fi accesat.",
+        "Unknown action: %s": "Acțiune necunoscută: %s",
+        "Invalid share scope: %s": "Domeniu de partajare nevalid: %s",
         "Object %s not found": "Obiectul %s nu a fost găsit",
         "Register not found: %s": "Registrul nu a fost găsit: %s",
         "Object \"%s\" has no registry subscription.": "Obiectul „%s” nu are abonament la registru.",

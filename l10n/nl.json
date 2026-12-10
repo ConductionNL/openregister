@@ -1,5 +1,17 @@
 {
     "translations": {
+        "This object already has a draft with the key \"%s\".": "Dit object heeft al een concept met de sleutel \"%s\".",
+        "View is not a kanban view (viewType is \"%s\")": "De weergave is geen kanbanweergave (viewType is \"%s\")",
+        "View is not a calendar view (viewType is \"%s\")": "De weergave is geen agendaweergave (viewType is \"%s\")",
+        "The filter on %s has an exact value and a range": "Het filter op %s heeft een exacte waarde en een bereik",
+        "No organisation \"%s\" exists to halt.": "Er is geen organisatie \"%s\" om stil te zetten.",
+        "No backend is called \"%s\".": "Geen backend heet \"%s\".",
+        "NocoDB has no base \"%s\" this token can read.": "NocoDB heeft geen base \"%s\" die dit token kan lezen.",
+        "NocoDB refused the token for base \"%s\".": "NocoDB weigerde het token voor base \"%s\".",
+        "The NocoDB base \"%s\" holds no tables.": "NocoDB-base \"%s\" bevat geen tabellen.",
+        "NocoDB at %s could not be reached.": "NocoDB op %s is niet bereikbaar.",
+        "Unknown action: %s": "Onbekende actie: %s",
+        "Invalid share scope: %s": "Ongeldig deelbereik: %s",
         "Object %s not found": "Object %s niet gevonden",
         "Register not found: %s": "Register niet gevonden: %s",
         "Object \"%s\" has no registry subscription.": "Object \"%s\" heeft geen registerabonnement.",

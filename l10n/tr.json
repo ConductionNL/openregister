@@ -1,5 +1,17 @@
 {
     "translations": {
+        "This object already has a draft with the key \"%s\".": "Bu nesnenin \"%s\" anahtarlı bir taslağı zaten var.",
+        "View is not a kanban view (viewType is \"%s\")": "Görünüm bir kanban görünümü değil (viewType \"%s\")",
+        "View is not a calendar view (viewType is \"%s\")": "Görünüm bir takvim görünümü değil (viewType \"%s\")",
+        "The filter on %s has an exact value and a range": "%s üzerindeki filtrede hem kesin değer hem aralık var",
+        "No organisation \"%s\" exists to halt.": "Durdurulacak \"%s\" adlı bir kuruluş yok.",
+        "No backend is called \"%s\".": "\"%s\" adlı bir arka uç yok.",
+        "NocoDB has no base \"%s\" this token can read.": "NocoDB'de bu belirtecin okuyabileceği \"%s\" adlı bir taban yok.",
+        "NocoDB refused the token for base \"%s\".": "NocoDB \"%s\" tabanı için belirteci reddetti.",
+        "The NocoDB base \"%s\" holds no tables.": "\"%s\" NocoDB tabanında tablo yok.",
+        "NocoDB at %s could not be reached.": "%s adresindeki NocoDB'ye ulaşılamadı.",
+        "Unknown action: %s": "Bilinmeyen eylem: %s",
+        "Invalid share scope: %s": "Geçersiz paylaşım kapsamı: %s",
         "Object %s not found": "%s nesnesi bulunamadı",
         "Register not found: %s": "Kayıt bulunamadı: %s",
         "Object \"%s\" has no registry subscription.": "\"%s\" nesnesinin kayıt aboneliği yok.",

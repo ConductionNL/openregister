@@ -1,5 +1,17 @@
 {
     "translations": {
+        "This object already has a draft with the key \"%s\".": "This object already has a draft with the key \"%s\".",
+        "View is not a kanban view (viewType is \"%s\")": "View is not a kanban view (viewType is \"%s\")",
+        "View is not a calendar view (viewType is \"%s\")": "View is not a calendar view (viewType is \"%s\")",
+        "The filter on %s has an exact value and a range": "The filter on %s has an exact value and a range",
+        "No organisation \"%s\" exists to halt.": "No organisation \"%s\" exists to halt.",
+        "No backend is called \"%s\".": "No backend is called \"%s\".",
+        "NocoDB has no base \"%s\" this token can read.": "NocoDB has no base \"%s\" this token can read.",
+        "NocoDB refused the token for base \"%s\".": "NocoDB refused the token for base \"%s\".",
+        "The NocoDB base \"%s\" holds no tables.": "The NocoDB base \"%s\" holds no tables.",
+        "NocoDB at %s could not be reached.": "NocoDB at %s could not be reached.",
+        "Unknown action: %s": "Unknown action: %s",
+        "Invalid share scope: %s": "Invalid share scope: %s",
         "Object %s not found": "Object %s not found",
         "Register not found: %s": "Register not found: %s",
         "Object \"%s\" has no registry subscription.": "Object \"%s\" has no registry subscription.",

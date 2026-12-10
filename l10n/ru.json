@@ -1,5 +1,17 @@
 {
     "translations": {
+        "This object already has a draft with the key \"%s\".": "У этого объекта уже есть черновик с ключом «%s».",
+        "View is not a kanban view (viewType is \"%s\")": "Представление не является канбан-представлением (viewType — «%s»)",
+        "View is not a calendar view (viewType is \"%s\")": "Представление не является календарным представлением (viewType — «%s»)",
+        "The filter on %s has an exact value and a range": "Фильтр по %s содержит и точное значение, и диапазон",
+        "No organisation \"%s\" exists to halt.": "Организации «%s», которую можно остановить, нет.",
+        "No backend is called \"%s\".": "Нет бэкенда с именем «%s».",
+        "NocoDB has no base \"%s\" this token can read.": "В NocoDB нет базы «%s», которую может прочитать этот токен.",
+        "NocoDB refused the token for base \"%s\".": "NocoDB отклонил токен для базы «%s».",
+        "The NocoDB base \"%s\" holds no tables.": "В базе NocoDB «%s» нет таблиц.",
+        "NocoDB at %s could not be reached.": "NocoDB по адресу %s недоступен.",
+        "Unknown action: %s": "Неизвестное действие: %s",
+        "Invalid share scope: %s": "Недопустимая область общего доступа: %s",
         "Object %s not found": "Объект %s не найден",
         "Register not found: %s": "Реестр не найден: %s",
         "Object \"%s\" has no registry subscription.": "У объекта «%s» нет подписки на реестр.",

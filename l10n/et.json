@@ -1,5 +1,17 @@
 {
     "translations": {
+        "This object already has a draft with the key \"%s\".": "Sellel objektil on juba mustand võtmega „%s“.",
+        "View is not a kanban view (viewType is \"%s\")": "Vaade pole kanban-vaade (viewType on „%s“)",
+        "View is not a calendar view (viewType is \"%s\")": "Vaade pole kalendrivaade (viewType on „%s“)",
+        "The filter on %s has an exact value and a range": "Filtril väljale %s on nii täpne väärtus kui vahemik",
+        "No organisation \"%s\" exists to halt.": "Peatamiseks pole organisatsiooni „%s“.",
+        "No backend is called \"%s\".": "Ühtegi taustaprogrammi nimega „%s“ pole.",
+        "NocoDB has no base \"%s\" this token can read.": "NocoDB-l pole baasi „%s“, mida see tõend saaks lugeda.",
+        "NocoDB refused the token for base \"%s\".": "NocoDB lükkas baasi „%s“ tõendi tagasi.",
+        "The NocoDB base \"%s\" holds no tables.": "NocoDB baasis „%s“ pole tabeleid.",
+        "NocoDB at %s could not be reached.": "NocoDB-d aadressil %s ei õnnestunud kätte saada.",
+        "Unknown action: %s": "Tundmatu toiming: %s",
+        "Invalid share scope: %s": "Vigane jagamise ulatus: %s",
         "Object %s not found": "Objekti %s ei leitud",
         "Register not found: %s": "Registrit ei leitud: %s",
         "Object \"%s\" has no registry subscription.": "Objektil „%s“ pole registritellimust.",

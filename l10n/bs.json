@@ -1,5 +1,17 @@
 {
     "translations": {
+        "This object already has a draft with the key \"%s\".": "Ovaj objekat već ima nacrt s ključem \"%s\".",
+        "View is not a kanban view (viewType is \"%s\")": "Prikaz nije kanban prikaz (viewType je \"%s\")",
+        "View is not a calendar view (viewType is \"%s\")": "Prikaz nije kalendarski prikaz (viewType je \"%s\")",
+        "The filter on %s has an exact value and a range": "Filter po %s ima i tačnu vrijednost i raspon",
+        "No organisation \"%s\" exists to halt.": "Ne postoji organizacija \"%s\" koju treba zaustaviti.",
+        "No backend is called \"%s\".": "Nijedan backend se ne zove \"%s\".",
+        "NocoDB has no base \"%s\" this token can read.": "NocoDB nema bazu \"%s\" koju ovaj token može čitati.",
+        "NocoDB refused the token for base \"%s\".": "NocoDB je odbio token za bazu \"%s\".",
+        "The NocoDB base \"%s\" holds no tables.": "NocoDB baza \"%s\" nema tabela.",
+        "NocoDB at %s could not be reached.": "NocoDB na %s nije dostupan.",
+        "Unknown action: %s": "Nepoznata radnja: %s",
+        "Invalid share scope: %s": "Nevažeći opseg dijeljenja: %s",
         "Object %s not found": "Objekat %s nije pronađen",
         "Register not found: %s": "Registar nije pronađen: %s",
         "Object \"%s\" has no registry subscription.": "Objekat \"%s\" nema pretplatu na registar.",

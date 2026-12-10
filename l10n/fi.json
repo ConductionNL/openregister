@@ -1,5 +1,17 @@
 {
     "translations": {
+        "This object already has a draft with the key \"%s\".": "Tällä objektilla on jo luonnos avaimella \"%s\".",
+        "View is not a kanban view (viewType is \"%s\")": "Näkymä ei ole kanban-näkymä (viewType on \"%s\")",
+        "View is not a calendar view (viewType is \"%s\")": "Näkymä ei ole kalenterinäkymä (viewType on \"%s\")",
+        "The filter on %s has an exact value and a range": "Kentän %s suodattimella on sekä tarkka arvo että väli",
+        "No organisation \"%s\" exists to halt.": "Pysäytettävää organisaatiota \"%s\" ei ole.",
+        "No backend is called \"%s\".": "Mikään taustajärjestelmä ei ole nimeltään \"%s\".",
+        "NocoDB has no base \"%s\" this token can read.": "NocoDB:ssä ei ole kantaa \"%s\", jota tämä tunniste voi lukea.",
+        "NocoDB refused the token for base \"%s\".": "NocoDB hylkäsi kannan \"%s\" tunnisteen.",
+        "The NocoDB base \"%s\" holds no tables.": "NocoDB-kannassa \"%s\" ei ole tauluja.",
+        "NocoDB at %s could not be reached.": "NocoDB:hen osoitteessa %s ei saatu yhteyttä.",
+        "Unknown action: %s": "Tuntematon toiminto: %s",
+        "Invalid share scope: %s": "Virheellinen jakamisen laajuus: %s",
         "Object %s not found": "Objektia %s ei löytynyt",
         "Register not found: %s": "Rekisteriä ei löytynyt: %s",
         "Object \"%s\" has no registry subscription.": "Objektilla \"%s\" ei ole rekisteritilausta.",

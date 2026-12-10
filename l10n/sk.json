@@ -1,5 +1,17 @@
 {
     "translations": {
+        "This object already has a draft with the key \"%s\".": "Tento objekt už má koncept s kľúčom „%s“.",
+        "View is not a kanban view (viewType is \"%s\")": "Zobrazenie nie je kanbanové zobrazenie (viewType je „%s“)",
+        "View is not a calendar view (viewType is \"%s\")": "Zobrazenie nie je kalendárové zobrazenie (viewType je „%s“)",
+        "The filter on %s has an exact value and a range": "Filter podľa %s má presnú hodnotu aj rozsah",
+        "No organisation \"%s\" exists to halt.": "Organizácia „%s“, ktorú by bolo možné zastaviť, neexistuje.",
+        "No backend is called \"%s\".": "Žiadny backend sa nevolá „%s“.",
+        "NocoDB has no base \"%s\" this token can read.": "NocoDB nemá bázu „%s“, ktorú môže tento token čítať.",
+        "NocoDB refused the token for base \"%s\".": "NocoDB odmietlo token pre bázu „%s“.",
+        "The NocoDB base \"%s\" holds no tables.": "Báza NocoDB „%s“ nemá žiadne tabuľky.",
+        "NocoDB at %s could not be reached.": "NocoDB na %s nie je dostupné.",
+        "Unknown action: %s": "Neznáma akcia: %s",
+        "Invalid share scope: %s": "Neplatný rozsah zdieľania: %s",
         "Object %s not found": "Objekt %s sa nenašiel",
         "Register not found: %s": "Register sa nenašiel: %s",
         "Object \"%s\" has no registry subscription.": "Objekt „%s“ nemá odber registra.",

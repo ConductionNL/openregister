@@ -1,5 +1,17 @@
 {
     "translations": {
+        "This object already has a draft with the key \"%s\".": "Quest object ha gia in sboz cun la clav «%s».",
+        "View is not a kanban view (viewType is \"%s\")": "La vista n’è nagina vista kanban (viewType è «%s»)",
+        "View is not a calendar view (viewType is \"%s\")": "La vista n’è nagina vista da chalender (viewType è «%s»)",
+        "The filter on %s has an exact value and a range": "Il filter sin %s ha ina valur exacta ed in interval",
+        "No organisation \"%s\" exists to halt.": "I n’exista nagina organisaziun «%s» da fermar.",
+        "No backend is called \"%s\".": "Nagin backend na sa numna «%s».",
+        "NocoDB has no base \"%s\" this token can read.": "NocoDB n’ha nagina basa «%s» che quest token po leger.",
+        "NocoDB refused the token for base \"%s\".": "NocoDB ha refusà il token per la basa «%s».",
+        "The NocoDB base \"%s\" holds no tables.": "La basa NocoDB «%s» n’ha naginas tabellas.",
+        "NocoDB at %s could not be reached.": "NocoDB sut %s n’è betg cuntanschibel.",
+        "Unknown action: %s": "Acziun nunenconuschenta: %s",
+        "Invalid share scope: %s": "Sfera da cundivisiun nunvalaivla: %s",
         "Object %s not found": "L’object %s n’è betg vegnì chattà",
         "Register not found: %s": "Il register n’è betg vegnì chattà: %s",
         "Object \"%s\" has no registry subscription.": "L’object «%s» n’ha nagin abunament da register.",
