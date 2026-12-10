@@ -385,7 +385,7 @@ class AuthenticationService implements AuthenticationTokenFetcherInterface {
 	 */
 	public function fetchDecosToken(array $configuration): string {
 		$url = $configuration['tokenUrl'];
-		$tokenLocation = $configuration['tokenLocation'];
+		$tokenLocation = ($configuration['tokenLocation'] ?? null);
 		unset($configuration['tokenUrl']);
 
 		$callConfig = [];

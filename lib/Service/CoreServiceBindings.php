@@ -158,6 +158,7 @@ use OCA\OpenRegister\Service\Object\ObjectEventGateInterface;
 use OCA\OpenRegister\Service\Object\ObjectNameWriterInterface;
 use OCA\OpenRegister\Service\Object\ObjectReadAccess;
 use OCA\OpenRegister\Service\Object\ObjectReadAccessInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReadAccessInterface as CoreObjectReadAccessInterface;
 use OCA\OpenRegister\Service\Object\ObjectUpdateRights;
 use OCA\OpenRegister\Service\Object\ObjectReadersInterface;
 use OCA\OpenRegister\Service\Object\ObjectSlugBackfillService;
@@ -242,6 +243,7 @@ use OCA\OpenRegister\Service\Rbac\ObjectAccessReport;
 use OCA\OpenRegister\Service\Rbac\ObjectAccessReportInterface;
 use OCA\OpenRegister\Service\Rbac\ObjectGrantResolver;
 use OCA\OpenRegister\Service\Rbac\ObjectGrantResolverInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectGrantResolverInterface as CoreObjectGrantResolverInterface;
 use OCA\OpenRegister\Service\Rbac\ObjectGrantsReport;
 use OCA\OpenRegister\Service\Rbac\ObjectGrantsReportInterface;
 use OCA\OpenRegister\Service\Rbac\ObjectOwnershipService;
@@ -309,6 +311,7 @@ use OCA\OpenRegister\Service\Schemas\ExtendingFormDeclarationInterface;
 use OCA\OpenRegister\Service\Schemas\ExtendingFormValidatorInterface;
 use OCA\OpenRegister\Service\Schemas\FacetResultCacheClearer;
 use OCA\OpenRegister\Service\Schemas\FacetResultCacheClearerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\FacetResultCacheClearerInterface as CoreFacetResultCacheClearerInterface;
 use OCA\OpenRegister\Service\Schemas\PropertyValidatorHandler;
 use OCA\OpenRegister\Service\Schemas\PropertyValidatorHandlerInterface;
 use OCA\OpenRegister\Service\Schemas\PropertyVocabulary;
@@ -317,6 +320,7 @@ use OCA\OpenRegister\Service\Schemas\ReferenceOptionsReader;
 use OCA\OpenRegister\Service\Schemas\ReferenceOptionsReaderInterface;
 use OCA\OpenRegister\Service\Schemas\SchemaCacheHandler;
 use OCA\OpenRegister\Service\Schemas\SchemaCacheHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaCacheHandlerInterface as CoreSchemaCacheHandlerInterface;
 use OCA\OpenRegister\Service\Schemas\SemanticRoleHandler;
 use OCA\OpenRegister\Service\Schemas\SemanticRoleHandlerInterface;
 use OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator;
@@ -492,6 +496,7 @@ final class CoreServiceBindings {
 		ObjectEventGateInterface::class => ObjectEventGate::class,
 		ObjectNameWriterInterface::class => CacheHandler::class,
 		ObjectReadAccessInterface::class => ObjectReadAccess::class,
+		CoreObjectReadAccessInterface::class => ObjectReadAccess::class,
 		ObjectReadCheckInterface::class => ObjectReadAccess::class,
 		ObjectUpdateRightsInterface::class => ObjectUpdateRights::class,
 		CalculationRecomputeQueueInterface::class => CalculationRecomputeQueue::class,
@@ -563,6 +568,7 @@ final class CoreServiceBindings {
 		MatrixRowKeys::class => MatrixRowWhere::class,
 		ObjectAccessReportInterface::class => ObjectAccessReport::class,
 		ObjectGrantResolverInterface::class => ObjectGrantResolver::class,
+		CoreObjectGrantResolverInterface::class => ObjectGrantResolver::class,
 		ObjectGrantsReportInterface::class => ObjectGrantsReport::class,
 		ObjectOwnershipServiceInterface::class => ObjectOwnershipService::class,
 		ObjectScopeResolverInterface::class => ObjectScopeResolver::class,
@@ -601,10 +607,12 @@ final class CoreServiceBindings {
 		ExtendingFormDeclarationInterface::class => ExtendingFormDeclaration::class,
 		ExtendingFormValidatorInterface::class => ExtendingFormDeclaration::class,
 		FacetResultCacheClearerInterface::class => FacetResultCacheClearer::class,
+		CoreFacetResultCacheClearerInterface::class => FacetResultCacheClearer::class,
 		PropertyValidatorHandlerInterface::class => PropertyValidatorHandler::class,
 		PropertyVocabularyInterface::class => PropertyVocabulary::class,
 		ReferenceOptionsReaderInterface::class => ReferenceOptionsReader::class,
 		SchemaCacheHandlerInterface::class => SchemaCacheHandler::class,
+		CoreSchemaCacheHandlerInterface::class => SchemaCacheHandler::class,
 		SemanticRoleHandlerInterface::class => SemanticRoleHandler::class,
 		UniqueConstraintEvaluatorInterface::class => UniqueConstraintEvaluator::class,
 		ObjectSearchResultFormatterInterface::class => ObjectSearchResultFormatter::class,

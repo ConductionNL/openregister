@@ -21,7 +21,14 @@ namespace OCA\OpenRegister\Service\Deletion;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
+use LogicException;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectDestructionInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
+use OCA\OpenRegister\Service\Object\DeleteObject;
+use OCA\OpenRegister\Service\Object\DeletionOptions;
+use OCA\OpenRegister\Service\Object\DeletionRequest;
+use OCA\OpenRegister\Service\Object\RetentionDestruction;
+use OCA\OpenRegister\Service\Object\RetentionDestructionInterface;
 
 /**
  * The declared scope a destruction carries out and the record that survives it.
@@ -44,6 +51,10 @@ final class DestructionServices implements ObjectDestructionInterface {
 	 * @param DestructionRecorder     $recorder     Writes the record that survives the object.
 	 * @param DestroyRightService     $destroyRight Whether this caller may destroy.
 	 * @param RetentionClockService   $clocks       Whether the retention clocks allow it.
+	 * @param DeleteObject|null       $deleter      Deletes an object for an approved destruction; the container always
+	 *                                              resolves it, null only where a test never deletes.
+	 * @param RetentionDestructionInterface|null $retentionDestruction The scope the guards read as an approved
+	 *                                              destruction; null uses the shared one.
 	 *
 	 * @return void
 	 */
@@ -52,6 +63,8 @@ final class DestructionServices implements ObjectDestructionInterface {
 		public readonly DestructionRecorder $recorder,
 		private readonly DestroyRightService $destroyRight,
 		private readonly RetentionClockService $clocks,
+		private readonly ?DeleteObject $deleter=null,
+		private readonly ?RetentionDestructionInterface $retentionDestruction=null,
 	) {
 	}//end __construct()
 
@@ -114,4 +127,29 @@ final class DestructionServices implements ObjectDestructionInterface {
 		return ($this->destroyRight->refusalFor(object: $object, schema: $schema)
 			?? $this->clocks->refusalFor(object: $object));
 	}//end destructionRefusal()
+
+	/**
+	 * Delete an object as an approved retention destruction, as the system and inside the retention-destruction scope.
+	 *
+	 * @param ObjectDeletion $deletion The object's uuid, its register and schema, and whether the delete is permanent.
+	 *
+	 * @return bool Whether the object was deleted.
+	 *
+	 * @throws LogicException When no object deleter is wired.
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	#[\Override]
+	public function delete(ObjectDeletion $deletion): bool {
+		$deleter = $this->deleter ?? throw new LogicException('No object deleter is wired for an approved destruction.');
+		$request = new DeletionRequest(
+			register: $deletion->target->register,
+			schema: $deletion->target->schema,
+			uuid: $deletion->uuid,
+			options: new DeletionOptions(permanent: $deletion->permanent)
+		);
+		$scope   = $this->retentionDestruction ?? new RetentionDestruction();
+
+		return (bool)$scope->run(fn (): bool => $deleter->deleteObject($request, false, false));
+	}//end delete()
 }//end class

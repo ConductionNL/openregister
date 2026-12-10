@@ -6,7 +6,7 @@ use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Middleware\InboundCall;
 use OCA\OpenRegister\Middleware\TenantQuotaMiddleware;
 use OCA\OpenRegister\Middleware\TenantStatusException;
-use OCA\OpenRegister\Service\OrganisationService;
+use OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http\Response;
 use OCP\AppFramework\Utility\IControllerMethodReflector;
@@ -19,8 +19,8 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 class TenantQuotaMiddlewareTest extends TestCase {
-	/** @var OrganisationService&MockObject */
-	private OrganisationService $organisationService;
+	/** @var TenancyInterface&MockObject */
+	private TenancyInterface $organisationService;
 
 	/** @var IUserSession&MockObject */
 	private IUserSession $userSession;
@@ -34,7 +34,7 @@ class TenantQuotaMiddlewareTest extends TestCase {
 	private TenantQuotaMiddleware $middleware;
 
 	protected function setUp(): void {
-		$this->organisationService = $this->createMock(OrganisationService::class);
+		$this->organisationService = $this->createMock(TenancyInterface::class);
 		$this->userSession = $this->createMock(IUserSession::class);
 		$this->groupManager = $this->createMock(IGroupManager::class);
 		$this->logger = $this->createMock(LoggerInterface::class);

@@ -75,7 +75,8 @@ class DsarDpiaDetectionJobFailureTest extends TestCase {
 		$this->appConfig        = $this->createMock(IAppConfig::class);
 		$this->objectService    = $this->createMock(ObjectService::class);
 		$this->packResolver     = $this->createMock(DsarPolicyPackResolver::class);
-		$this->auditTrailMapper = $this->createMock(AuditTrailMapper::class);
+		// A real writeObjectEvent() over a mocked recordObjectEvent(): the port call reaches the trail as before.
+		$this->auditTrailMapper = $this->getMockBuilder(AuditTrailMapper::class)->disableOriginalConstructor()->onlyMethods(['recordObjectEvent'])->getMock();
 		$this->logger           = $this->createMock(LoggerInterface::class);
 
 		$this->appConfig->method('getValueString')->willReturnCallback(
@@ -88,7 +89,7 @@ class DsarDpiaDetectionJobFailureTest extends TestCase {
 				objectService: $this->objectService,
 				packResolver: $this->packResolver,
 				detectionService: new DpiaPatternDetectionService(),
-				auditTrailMapper: $this->auditTrailMapper
+				auditRecorder: $this->auditTrailMapper
 			)
 		);
 	}//end setUp()

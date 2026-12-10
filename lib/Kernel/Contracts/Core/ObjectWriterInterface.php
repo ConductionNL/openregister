@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Kernel\Contracts\Core;
 
+use DateTime;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
@@ -104,6 +105,18 @@ interface ObjectWriterInterface {
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
 	 */
 	public function releaseRunLocks(string $runId): int;
+
+	/**
+	 * Release the object locks whose holding run is terminal, gone or expired.
+	 *
+	 * @param DateTime $now   The sweep's clock.
+	 * @param int      $limit The batch ceiling.
+	 *
+	 * @return int The number of locks released.
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function sweepOrphanedRunLocks(DateTime $now, int $limit=100): int;
 
 	/**
 	 * Recompute a master record from its source records.

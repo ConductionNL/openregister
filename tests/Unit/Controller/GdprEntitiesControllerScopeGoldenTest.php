@@ -139,6 +139,7 @@ class GdprEntitiesControllerScopeGoldenTest extends TestCase {
 
 			return $this->organisation($map[$uid]);
 		});
+		$orgService->method('activeOrganisationUuid')->willReturnCallback(fn (): ?string => $orgService->getActiveOrganisation()?->getUuid());
 
 		$db = $this->createMock(IDBConnection::class);
 		$db->method('getQueryBuilder')->willReturnCallback(fn () => $this->queryBuilder($case));

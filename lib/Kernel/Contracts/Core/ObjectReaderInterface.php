@@ -115,6 +115,18 @@ interface ObjectReaderInterface {
 	public function findAllInRegisterSchemaTable(RegisterSchema $table, ListQuery $listing=new ListQuery(limit: ListQuery::UNBOUNDED)): array;
 
 	/**
+	 * How many objects of one table match a query, 0 when the count fails.
+	 *
+	 * @param RegisterSchema       $table The table.
+	 * @param array<string, mixed> $query The filters, without pagination.
+	 *
+	 * @return int
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function countIn(RegisterSchema $table, array $query): int;
+
+	/**
 	 * A search over the tables the query names; a count when the query asks for one.
 	 *
 	 * @param MagicSearchRequest $search The query, ids and uses filter.
