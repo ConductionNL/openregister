@@ -107,7 +107,7 @@ class ExampleSetAppointmentsBehaviourTest extends TestCase {
 			[
 				[PartyService::class, $this->parties],
 				[TaskMapper::class, $this->tasks],
-				[CalendarLinkMapperInterface::class, $this->links],
+				[\OCA\OpenRegister\Kernel\Contracts\Integrations\ObjectLinkSeedsInterface::class, new \OCA\OpenRegister\Service\ObjectLinkSeeds($this->createMock(\OCA\OpenRegister\Db\EmailLinkMapperInterface::class), $this->createMock(\OCA\OpenRegister\Db\DeckLinkMapperInterface::class), $this->createMock(\OCA\OpenRegister\Db\TalkLinkMapperInterface::class), $this->links)],
 				[IUserManager::class, $this->users],
 				['OCA\\DAV\\CalDAV\\CalDavBackend', $this->caldav],
 			]

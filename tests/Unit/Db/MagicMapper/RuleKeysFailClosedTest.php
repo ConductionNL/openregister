@@ -91,6 +91,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicRbacSupport;
  * @uses \OCA\OpenRegister\Service\Rbac\UndecidablePosture
  * @uses \OCA\OpenRegister\Db\MagicMapper\RbacMatchValue
  * @uses \OCA\OpenRegister\Service\Rbac\NarrowedAuthorization
+ * @uses \OCA\OpenRegister\Service\Rbac\NestedMatchPath
  */
 class RuleKeysFailClosedTest extends TestCase {
 

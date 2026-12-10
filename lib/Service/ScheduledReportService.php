@@ -1633,9 +1633,15 @@ class ScheduledReportService implements ScheduledReportsInterface {
 		}
 
 		try {
-			$this->mailer->send($this->composeEmail(run: $run, recipients: $recipients));
+			// Nextcloud's mailer does not throw when the mail server refuses or
+			// cannot be reached: it logs and returns the recipients it failed.
+			$failed = $this->mailer->send($this->composeEmail(run: $run, recipients: $recipients));
 		} catch (\Throwable $e) {
 			return 'Email delivery failed: ' . $e->getMessage();
+		}
+
+		if (is_array($failed) === true && $failed !== []) {
+			return 'Email delivery failed for ' . implode(', ', array_map('strval', $failed)) . '.';
 		}
 
 		return null;
