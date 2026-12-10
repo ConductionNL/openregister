@@ -1,5 +1,7 @@
 {
     "translations": {
+        "\"%s\" cannot be \"%s\" while \"%s\" is \"%s\". Allowed: %s.": "\"%s\" nem lehet \"%s\", amíg \"%s\" értéke \"%s\". Engedélyezett: %s.",
+        "Required when %s": "Kötelező, ha %s",
         "Unknown verb: %s": "Ismeretlen jogosultsági művelet: %s",
         "Invalid permissions: %s": "Érvénytelen jogosultságok: %s",
         "Unknown integration: %s": "Ismeretlen integráció: %s",
