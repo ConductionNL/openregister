@@ -9,6 +9,7 @@ One board for every coordinator and lane on this branch (the laptop coordinator,
 4. **Hand-offs are explicit**: `HANDOFF <from> -> <to> <what>` in COORDINATOR-QUEUE.md, and the receiver writes `TAKEN <what>`.
 5. **Silent for 60 minutes** = the lease is free (stale-lease rule). Silent for 3 hours = the coordinator may repurpose the lane (app-lanes/REPURPOSE.md).
 6. **GitHub API quota is shared** (APP-LANE.md "GitHub API quota"): read with git, merge in batches, never poll.
+7. **Never close an issue someone else opened** (Ruben, 10 Dec): only rubenvdlinde's issues may be closed; for others write `Refs #n`, comment when fixed, let the author close it (APP-LANE.md).
 
 ## Lanes (7 Dec 2026, about 16:30Z)
 

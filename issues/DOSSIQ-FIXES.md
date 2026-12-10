@@ -1,5 +1,8 @@
 # Dossiq fix work list
 
+> **Rule (Ruben, 10 Dec): `Fixes #n` only for issues opened by rubenvdlinde. For anyone else's issue write `Refs #n` and comment when the fix lands; the author closes it. See APP-LANE.md.**
+
+
 Lane work list from the triage in dossiq-triage.md (205 FIX/FIX? issues). One batch = one PR on `development`, most harmful first. Each line: issue, harm, approach, size. Run the diff check while building; `check:strict` once before push.
 
 Skip anything marked DECISION until Ruben answers (#829 subsidy guards, #6410 delete guard, #6025 checklist case type, and the rest in the triage file).
