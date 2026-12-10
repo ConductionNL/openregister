@@ -9,3 +9,4 @@
 - 2026-12-10T11:28:15Z run start (integriq-a5-20261210T112815). Checking #1510/#1966/#1968 blockers. [skip ci]
 - 2026-12-10T11:32:24Z Built the grid-side visibleWhen gate myself (no owner had taken the 10:32Z NOTE): nextcloud-vue#3428, branch app-lane/integriq-a5/grid-visiblewhen, MERGE PLEASE queued. #1966 (#2718 open) and #1968 (openregister#1969 open) still blocked. One slip: used git stash for a few seconds for the negative check, popped at once, nothing lost.
 - 2026-12-10T11:32:24Z run end. Lease iq-issues-1510 released. NEXT RUN: if nc-vue#3428 merged and released, bump nextcloud-vue in integriq, run manifest-migrate on src/manifest.json, live parity on SourceDetail/EndpointDetail, PR Fixes #1510; else OVERFLOW.md. [skip ci]
+- 2026-12-10T12:12:10Z MERGED nextcloud-vue#3428 (by coordinator). #1510 now waits only on a nextcloud-vue release carrying it + the integriq bump, then manifest-migrate + live parity. [skip ci]
