@@ -37,12 +37,17 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 	private function middleware(bool $broken=false): ErrorMessageTranslationMiddleware {
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(
-			static function (string $text) use ($broken): string {
+			static function (string $text, array $parameters=[]) use ($broken): string {
 				if ($broken === true) {
 					throw new RuntimeException('catalogue unreadable');
 				}
 
-				return ['You may not change this object.' => 'Je mag dit object niet wijzigen.'][$text] ?? $text;
+				$nl = [
+					'You may not change this object.' => 'Je mag dit object niet wijzigen.',
+					'Party "%s" cannot be its own parent' => 'Partij "%s" kan niet haar eigen ouder zijn',
+				];
+
+				return vsprintf(($nl[$text] ?? $text), $parameters);
 			}
 		);
 
@@ -87,6 +92,40 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		$plain = new DataResponse(['message' => 'You may not change this object.'], 403);
 		$this->assertSame(['message' => 'You may not change this object.'], $this->middleware()->afterController(null, 'x', $plain)->getData());
 	}//end testEverythingElseIsLeftAlone()
+
+	/**
+	 * A refusal with a value spliced in reads Dutch with the value kept, even a value holding a `%`.
+	 *
+	 * @return void
+	 */
+	public function testATemplatedRefusalIsTranslatedWithItsValue(): void {
+		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => 'Party "a-1" cannot be its own parent'], 400));
+		$this->assertSame('Partij "a-1" kan niet haar eigen ouder zijn', $out->getData()['error']);
+
+		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => 'Party "50%" cannot be its own parent'], 400));
+		$this->assertSame('Partij "50%" kan niet haar eigen ouder zijn', $out->getData()['error']);
+
+		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => 'Party "a-1" cannot be its own parent, twice'], 400));
+		$this->assertSame('Party "a-1" cannot be its own parent, twice', $out->getData()['error']);
+	}//end testATemplatedRefusalIsTranslatedWithItsValue()
+
+	/**
+	 * Every template is a key in every backend locale, and every translation keeps exactly one `%s`.
+	 *
+	 * @return void
+	 */
+	public function testEveryTemplateIsInEveryCatalogueWithItsPlaceholder(): void {
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertNotEmpty($files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach (ErrorMessageTranslationMiddleware::TEMPLATES as $template) {
+				$this->assertArrayHasKey($template, $translations, basename($file));
+				$this->assertSame(1, substr_count($translations[$template], '%s'), basename($file) . ': ' . $template);
+				$this->assertSame(1, substr_count($translations[$template], '%'), basename($file) . ': ' . $template);
+			}
+		}
+	}//end testEveryTemplateIsInEveryCatalogueWithItsPlaceholder()
 
 	/**
 	 * A translator failure keeps the refusal as it was.

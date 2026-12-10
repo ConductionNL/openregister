@@ -3317,7 +3317,13 @@
         "Email already linked to this object": "Tölvupósturinn er nú þegar tengdur þessum hlut",
         "No user logged in": "Enginn notandi skráður inn",
         "Mail message not found": "Tölvupóstur fannst ekki",
-        "Email link not found": "Tölvupósttenging fannst ekki"
+        "Email link not found": "Tölvupósttenging fannst ekki",
+        "Schema \"%s\" does not offer emergency access": "Skemað „%s“ býður ekki upp á neyðaraðgang",
+        "Party \"%s\" cannot be its own parent": "Aðilinn „%s“ getur ekki verið eigið foreldri",
+        "Object \"%s\" is not a party: its schema declares no party model": "Hluturinn „%s“ er ekki aðili: skema hans skilgreinir ekkert aðilalíkan",
+        "The conversation with UUID %s does not exist": "Samtalið með UUID %s er ekki til",
+        "The agent with UUID %s does not exist": "Umboðsmaðurinn með UUID %s er ekki til",
+        "You do not hold the special right %s in this organisation": "Þú hefur ekki sérréttindin %s í þessari stofnun"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

@@ -3317,7 +3317,13 @@
         "Email already linked to this object": "E-postmeddelandet är redan kopplat till det här objektet",
         "No user logged in": "Ingen användare inloggad",
         "Mail message not found": "E-postmeddelandet hittades inte",
-        "Email link not found": "E-postkopplingen hittades inte"
+        "Email link not found": "E-postkopplingen hittades inte",
+        "Schema \"%s\" does not offer emergency access": "Schemat \"%s\" erbjuder ingen nödåtkomst",
+        "Party \"%s\" cannot be its own parent": "Parten \"%s\" kan inte vara sin egen förälder",
+        "Object \"%s\" is not a party: its schema declares no party model": "Objektet \"%s\" är ingen part: dess schema deklarerar ingen partsmodell",
+        "The conversation with UUID %s does not exist": "Konversationen med UUID %s finns inte",
+        "The agent with UUID %s does not exist": "Agenten med UUID %s finns inte",
+        "You do not hold the special right %s in this organisation": "Du har inte specialrättigheten %s i den här organisationen"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

@@ -3326,7 +3326,13 @@
         "Email already linked to this object": "Tá an ríomhphost seo nasctha leis an réad seo cheana",
         "No user logged in": "Níl aon úsáideoir logáilte isteach",
         "Mail message not found": "Níor aimsíodh an teachtaireacht ríomhphoist",
-        "Email link not found": "Níor aimsíodh an nasc ríomhphoist"
+        "Email link not found": "Níor aimsíodh an nasc ríomhphoist",
+        "Schema \"%s\" does not offer emergency access": "Ní thairgeann an scéimre \"%s\" rochtain éigeandála",
+        "Party \"%s\" cannot be its own parent": "Ní féidir leis an bpáirtí \"%s\" a bheith ina thuismitheoir dó féin",
+        "Object \"%s\" is not a party: its schema declares no party model": "Ní páirtí é an réad \"%s\": ní fhógraíonn a scéimre aon mhúnla páirtí",
+        "The conversation with UUID %s does not exist": "Níl an comhrá le UUID %s ann",
+        "The agent with UUID %s does not exist": "Níl an gníomhaire le UUID %s ann",
+        "You do not hold the special right %s in this organisation": "Níl an ceart speisialta %s agat san eagraíocht seo"
     },
     "pluralForm": "nplurals=5; plural=(n==1 ? 0 : n==2 ? 1 : n<7 ? 2 : n<11 ? 3 : 4);",
     "plurals": {

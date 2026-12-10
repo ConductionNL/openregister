@@ -3316,7 +3316,13 @@
         "Email already linked to this object": "Email already linked to this object",
         "No user logged in": "No user logged in",
         "Mail message not found": "Mail message not found",
-        "Email link not found": "Email link not found"
+        "Email link not found": "Email link not found",
+        "Schema \"%s\" does not offer emergency access": "Schema \"%s\" does not offer emergency access",
+        "Party \"%s\" cannot be its own parent": "Party \"%s\" cannot be its own parent",
+        "Object \"%s\" is not a party: its schema declares no party model": "Object \"%s\" is not a party: its schema declares no party model",
+        "The conversation with UUID %s does not exist": "The conversation with UUID %s does not exist",
+        "The agent with UUID %s does not exist": "The agent with UUID %s does not exist",
+        "You do not hold the special right %s in this organisation": "You do not hold the special right %s in this organisation"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

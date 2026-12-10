@@ -186,4 +186,36 @@ class ViewAlertTest extends TestCase {
 		$this->assertFalse($this->alert()->isDue(lastEvaluated: ($now - 100), now: $now));
 		$this->assertTrue($this->alert()->isDue(lastEvaluated: ($now - 900), now: $now));
 	}//end testAViewInsideItsIntervalIsNotDue()
+	/**
+	 * An alert declared as something other than an object is refused.
+	 *
+	 * @return void
+	 */
+	public function testAnAlertThatIsNotAnObjectIsRefused(): void {
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('alert: an alert is an object with an operator and a threshold.');
+
+		ViewAlert::declaredIn(['alert' => 'gte 20']);
+	}//end testAnAlertThatIsNotAnObjectIsRefused()
+
+	/**
+	 * A stored alert that is not an object does not parse.
+	 *
+	 * @return void
+	 */
+	public function testAStoredAlertThatIsNotAnObjectDoesNotParse(): void {
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('alert: an alert is an object with an operator and a threshold.');
+
+		ViewAlert::parse('gte 20');
+	}//end testAStoredAlertThatIsNotAnObjectDoesNotParse()
+
+	/**
+	 * A single recipient written as text reads as a list of one.
+	 *
+	 * @return void
+	 */
+	public function testASingleRecipientAsTextIsAListOfOne(): void {
+		$this->assertSame(['teamlead'], $this->alert(['recipients' => 'teamlead'])->recipients);
+	}//end testASingleRecipientAsTextIsAListOfOne()
 }//end class

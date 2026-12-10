@@ -33,6 +33,7 @@ use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Exception\HookStoppedException;
 use OCA\OpenRegister\Service\Object\CacheHandler;
 use OCA\OpenRegister\Service\Object\DeleteObject;
 use OCA\OpenRegister\Service\Object\DeletionRequest;
@@ -324,6 +325,62 @@ class DeleteObjectScopedTest extends TestCase {
 		$this->assertTrue($result);
 
 	}//end testScopedDeleteSucceedsWhenInScope()
+
+	/**
+	 * A caller that already resolved the entity is not looked up again.
+	 *
+	 * @return void
+	 */
+	public function testAPreResolvedEntityIsUsedWithoutALookup(): void {
+		$register = $this->makeRegister(1);
+		$schema = $this->makeSchema(10);
+		$entity = $this->makeEntity('abc-123', '1', '10');
+
+		$this->objectMapper->expects($this->never())->method('find');
+		$this->objectMapper->method('findAcrossAllSources')->willReturn(['object' => $entity, 'register' => $register, 'schema' => $schema]);
+		$this->integrityService->method('hasIncomingOnDeleteReferences')->willReturn(false);
+		$this->objectMapper->expects($this->once())->method('update')->willReturn($entity);
+		$this->userSession->method('getUser')->willReturn(null);
+		$this->settingsService->method('getRetentionSettingsOnly')->willReturn(['auditTrailsEnabled' => false]);
+
+		$result = $this->handler->deleteObject(
+			new DeletionRequest(register: $register, schema: $schema, uuid: 'abc-123', options: new DeletionOptions(scoped: true, preResolved: $entity)),
+			_rbac: true,
+			_multitenancy: true
+		);
+
+		$this->assertTrue($result);
+	}//end testAPreResolvedEntityIsUsedWithoutALookup()
+
+	/**
+	 * A guard's refusal during the write reaches the caller unchanged.
+	 *
+	 * @return void
+	 */
+	public function testAGuardRefusalDuringTheWriteIsPassedOn(): void {
+		$register = $this->makeRegister(1);
+		$schema = $this->makeSchema(10);
+		$entity = $this->makeEntity('abc-123', '1', '10');
+		$refusal = new HookStoppedException('Closed cases cannot be deleted');
+
+		$this->objectMapper->method('findAcrossAllSources')->willReturn(['object' => $entity, 'register' => $register, 'schema' => $schema]);
+		$this->integrityService->method('hasIncomingOnDeleteReferences')->willReturn(false);
+		$this->objectMapper->method('update')->willThrowException($refusal);
+		$this->userSession->method('getUser')->willReturn(null);
+		$this->settingsService->method('getRetentionSettingsOnly')->willReturn(['auditTrailsEnabled' => false]);
+		$this->logger->expects($this->never())->method('warning');
+
+		try {
+			$this->handler->deleteObject(
+				new DeletionRequest(register: $register, schema: $schema, uuid: 'abc-123', options: new DeletionOptions(scoped: true, preResolved: $entity)),
+				_rbac: true,
+				_multitenancy: true
+			);
+			$this->fail('The refusal was swallowed.');
+		} catch (HookStoppedException $e) {
+			$this->assertSame($refusal, $e);
+		}
+	}//end testAGuardRefusalDuringTheWriteIsPassedOn()
 
 	/**
 	 * Cross-magic-table UUID collision: only the matching-scope row is touched.

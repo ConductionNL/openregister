@@ -3317,7 +3317,13 @@
         "Email already linked to this object": "Sähköposti on jo linkitetty tähän objektiin",
         "No user logged in": "Yksikään käyttäjä ei ole kirjautunut",
         "Mail message not found": "Sähköpostiviestiä ei löytynyt",
-        "Email link not found": "Sähköpostilinkkiä ei löytynyt"
+        "Email link not found": "Sähköpostilinkkiä ei löytynyt",
+        "Schema \"%s\" does not offer emergency access": "Skeema \"%s\" ei tarjoa hätäkäyttöä",
+        "Party \"%s\" cannot be its own parent": "Osapuoli \"%s\" ei voi olla oma vanhempansa",
+        "Object \"%s\" is not a party: its schema declares no party model": "Objekti \"%s\" ei ole osapuoli: sen skeema ei määrittele osapuolimallia",
+        "The conversation with UUID %s does not exist": "Keskustelua UUID:llä %s ei ole olemassa",
+        "The agent with UUID %s does not exist": "Agenttia UUID:llä %s ei ole olemassa",
+        "You do not hold the special right %s in this organisation": "Sinulla ei ole erityisoikeutta %s tässä organisaatiossa"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

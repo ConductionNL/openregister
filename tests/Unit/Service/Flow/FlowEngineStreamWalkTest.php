@@ -42,7 +42,9 @@ use OCA\OpenRegister\Service\Flow\FlowItems;
 use OCA\OpenRegister\Service\Flow\FlowOversightRegistry;
 use OCA\OpenRegister\Service\Flow\FlowRunMarkingStore;
 use OCA\OpenRegister\Service\Flow\FlowRunStart;
+use OCA\OpenRegister\Service\Flow\FlowResumeState;
 use OCA\OpenRegister\Service\Flow\FlowStepDispatcher;
+use OCA\OpenRegister\Service\Flow\FlowStepFailure;
 use OCA\OpenRegister\Service\Flow\FlowStreamHalt;
 use OCA\OpenRegister\Service\Flow\FlowStreamWalk;
 use OCA\OpenRegister\Service\Flow\FlowSuspension;
@@ -405,6 +407,38 @@ class FlowEngineStreamWalkTest extends TestCase {
 		$this->assertCount(1, $this->seen['ended']);
 		$this->assertSame(FlowRun::STATUS_FAILED, $this->seen['ended'][0][1]);
 	}//end testATerminalStepFailureEndsTheStreamAndTheRun()
+
+	public function testAStepWithTriesLeftParksItsStreamUntilTheRetry(): void {
+		$flow = $this->splitFlow();
+		$flow['nodes'][2]['retry'] = ['attempts' => 2, 'delaySeconds' => 60, 'backoff' => 'fixed'];
+		$dispatcher = new StreamWalkDispatcher(failOn: 'hearing');
+
+		$result = $this->walk($flow, $dispatcher, $this->fakeWalk(), [FlowResumeState::CONTEXT_KEY => FlowResumeState::fromArray(stored: [])]);
+
+		$retrying = array_values(array_filter($result['log'], static fn (array $e): bool => ($e['outcome'] ?? '') === FlowStepFailure::RETRYING));
+		$this->assertCount(1, $retrying);
+		$this->assertSame(1, $retrying[0]['attempt']);
+		$this->assertArrayHasKey('streamId', $retrying[0]);
+		$this->assertNotContains('hearing-done', $dispatcher->dispatched);
+		$this->assertCount(1, $this->seen['parked'], 'only the retrying stream parks');
+		$this->assertSame([], $this->seen['ended']);
+		$this->assertSame(FlowEngine::STATUS_SUSPENDED, $result['status']);
+	}//end testAStepWithTriesLeftParksItsStreamUntilTheRetry()
+
+	public function testABranchingStepSendsItsFailedItemsDownTheErrorOutputOnItsStream(): void {
+		$flow = $this->splitFlow();
+		$flow['nodes'][2]['onError'] = 'branch';
+		$flow['nodes'][] = ['id' => 'hearing-failed', 'type' => 'passthrough'];
+		$flow['edges'][] = ['id' => 'e4', 'from' => 'hearing', 'fromExit' => 'error', 'to' => 'hearing-failed'];
+		$dispatcher = new StreamWalkDispatcher(failOn: 'hearing');
+
+		$result = $this->walk($flow, $dispatcher, $this->fakeWalk());
+
+		$branched = array_values(array_filter($result['log'], static fn (array $e): bool => ($e['outcome'] ?? '') === FlowStepFailure::BRANCHED));
+		$this->assertCount(1, $branched);
+		$this->assertContains('hearing-failed', $dispatcher->dispatched);
+		$this->assertNotSame(FlowEngine::STATUS_FAILED, $result['status']);
+	}//end testABranchingStepSendsItsFailedItemsDownTheErrorOutputOnItsStream()
 
 	public function testASingleStreamFlowWalksExactlyAsTheLegacyWalk(): void {
 		$flow = [
