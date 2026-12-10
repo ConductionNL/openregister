@@ -186,6 +186,10 @@ class ConditionMatcher {
 				$objectValue = $this->unwrapResolvedRelation(value: $objectValue);
 			}
 
+			if (NestedMatchPath::isNested(key: (string)$property) === true) {
+				$objectValue = NestedMatchPath::containable(value: $objectValue, condition: $value);
+			}
+
 			if ($this->conditionMet(objectValue: $objectValue, value: $value) === false) {
 				return false;
 			}
