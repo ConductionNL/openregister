@@ -16,6 +16,8 @@ The system SHALL register `FlowProvider` with id='flow', group='workflow', requi
 - **WHEN** `IntegrationRegistry::getEnabled()` is called with workflowengine installed
 - **THEN** the result MUST include the provider with `id='flow'`, `group='workflow'`, `storageStrategy='link-table'`
 
+`@e2e exclude registry contract (provider id, group, storageStrategy) read from IntegrationRegistry, no screen shows these fields; asserted by LeafProvidersMetadataTest and FlowProviderBehaviourTest. The Flow tab it enables is covered by integration-flow-tab.spec.ts`
+
 ### Requirement: Schema-Scoped Linking (Default)
 
 Default link scope SHALL be schema (all objects of the schema trigger the linked rule). Per-object linking SHALL be supported but discouraged in UI.
@@ -78,4 +80,6 @@ Linking and unlinking a Flow operation SHALL be admin-only (NC Flow operations a
 - **GIVEN** a non-admin user
 - **WHEN** the user asks to link or unlink a Flow operation on an object
 - **THEN** the system MUST answer HTTP 403
+
+`@e2e exclude HTTP status of a direct API call: the UI gives a non-admin no link or unlink control to press (asserted in the browser by non-admin-user-sees-a-read-only-flow-tab); the 403 is an API check, Newman's job, and FlowLinkServiceTest asserts the refusal`
 

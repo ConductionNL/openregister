@@ -209,6 +209,13 @@ class FormSubmitServiceTest extends TestCase {
 	 */
 	private bool $saveSkipsStatusPolicy = false;
 
+	/**
+	 * Whether the fake save leaves the creation moment unset.
+	 *
+	 * @var bool
+	 */
+	private bool $savesUndated = false;
+
 	protected function setUp(): void {
 		DraftStatusPolicy::resetPromotions();
 		$this->schemaBySlug = [
@@ -368,6 +375,10 @@ class FormSubmitServiceTest extends TestCase {
 	 */
 	private function opisValidate(array $object, Schema|int|string|null $schema = null, object $schemaObject = new \stdClass(), array $notSupplied = []): ValidationResult {
 		$this->assertInstanceOf(Schema::class, $schema);
+		if (($object['title'] ?? null) === 'Gereserveerd') {
+			throw new CustomValidationException('Not allowed', ['title' => 'This title is reserved.']);
+		}
+
 		$properties = [];
 		foreach ($schema->getProperties() as $name => $property) {
 			$property = array_diff_key($property, ['x-openregister' => true]);
@@ -463,11 +474,90 @@ class FormSubmitServiceTest extends TestCase {
 		$entity->setObject($data);
 		$entity->setStatus($status);
 		$entity->setOwner(($this->stored[(string)$uuid] ?? null)?->getOwner() ?? $_owner ?? $currentUser?->getUID());
-		$entity->setCreated(new DateTime('2026-10-10T14:03:11+02:00'));
+		if ($this->savesUndated === false) {
+			$entity->setCreated(new DateTime('2026-10-10T14:03:11+02:00'));
+		}
+
 		$this->stored[$entity->getUuid()] = $entity;
 
 		return $entity;
 	}//end fakeSave()
+
+	/**
+	 * A stored object without a creation moment answers no receipt moment.
+	 */
+	public function testAnUndatedObjectHasNoReceiptMoment(): void {
+		$this->savesUndated = true;
+
+		$answer = $this->service->submit(submission: new FormSubmission(writes: [array_merge(['register' => 'dossiq', 'schema' => 'case'], ['mapping' => ['fields' => [['field' => 'onderwerp', 'property' => 'title']], 'fixed' => ['caseType' => 'ct-1']]])], payload: ['onderwerp' => 'Kapvergunning'], submitter: new FormSubmitter()));
+
+		$this->assertSame('uuid-case-1', $answer['id']);
+		$this->assertNull($answer['receivedAt']);
+	}//end testAnUndatedObjectHasNoReceiptMoment()
+
+	/**
+	 * A custom validation refusal becomes the findings of the refused form.
+	 */
+	public function testACustomValidationRefusalIsAFinding(): void {
+		try {
+			$this->service->submit(submission: new FormSubmission(writes: [array_merge(['register' => 'dossiq', 'schema' => 'case'], ['mapping' => ['fields' => [['field' => 'onderwerp', 'property' => 'title']], 'fixed' => ['caseType' => 'ct-1']]])], payload: ['onderwerp' => 'Gereserveerd'], submitter: new FormSubmitter()));
+			$this->fail('The reserved title was accepted.');
+		} catch (FormSubmitRefusedException $refused) {
+			$this->assertSame(422, $refused->getStatus());
+			$this->assertSame('title', $refused->getFindings()[0]['property']);
+			$this->assertSame('This title is reserved.', $refused->getFindings()[0]['message']);
+		}
+
+		$this->assertSame([], $this->saves);
+	}//end testACustomValidationRefusalIsAFinding()
+
+	/**
+	 * A field the schema does not declare lands as an entry of its extending array.
+	 */
+	public function testAnExtendingSchemaFoldsUndeclaredFieldsIntoItsArray(): void {
+		$this->schemaBySlug['product'] = $this->schema(
+			id: 4,
+			slug: 'product',
+			required: ['name'],
+			properties: [
+				'name' => ['type' => 'string'],
+				'attributes' => [
+					'type' => 'array',
+					'items' => ['type' => 'object', 'properties' => ['name' => ['type' => 'string'], 'value' => ['type' => 'string']]],
+					'x-openregister-extends-form' => ['values' => ['mode' => 'array', 'arrayKey' => 'attributes', 'nameKey' => 'name', 'valueKey' => 'value']],
+				],
+			]
+		);
+
+		$this->service->submit(submission: new FormSubmission(writes: [['register' => 'shop', 'schema' => 'product', 'mapping' => null]], payload: ['name' => 'Fiets', 'kleur' => 'rood'], submitter: new FormSubmitter()));
+
+		$this->assertSame('Fiets', $this->saves[0]['object']['name']);
+		$this->assertArrayNotHasKey('kleur', $this->saves[0]['object']);
+		$this->assertContains('rood', array_column($this->saves[0]['object']['attributes'], 'value'));
+	}//end testAnExtendingSchemaFoldsUndeclaredFieldsIntoItsArray()
+
+	/**
+	 * Without a draft id, or for an unknown destination, nobody owns a draft.
+	 */
+	public function testNoDraftIdOrNoDestinationOwnsNoDraft(): void {
+		$alice = new FormSubmitter(subject: $this->user(uid: 'alice'));
+		$draft = $this->service->saveDraft(submission: new FormSubmission(writes: [['register' => 'dossiq', 'schema' => 'case', 'mapping' => null]], payload: ['title' => 'Concept'], submitter: $alice));
+
+		$this->assertFalse($this->service->isOwnerOfDraft(destination: ['register' => 'dossiq', 'schema' => 'case'], submitter: $alice));
+		$this->assertFalse($this->service->isOwnerOfDraft(destination: ['register' => 'dossiq', 'schema' => 'nope'], submitter: new FormSubmitter(subject: $this->user(uid: 'alice'), draftId: $draft['id'])));
+	}//end testNoDraftIdOrNoDestinationOwnsNoDraft()
+
+	/**
+	 * A destination given as its register and schema entities is used as given.
+	 */
+	public function testADestinationGivenAsEntitiesIsUsedAsGiven(): void {
+		$draft = $this->service->saveDraft(submission: new FormSubmission(writes: [['register' => 'dossiq', 'schema' => 'case', 'mapping' => null]], payload: ['title' => 'Concept'], submitter: new FormSubmitter(subject: $this->user(uid: 'alice'))));
+		$register = new Register();
+		$register->setId(10);
+		$register->setSlug('dossiq');
+
+		$this->assertTrue($this->service->isOwnerOfDraft(destination: ['register' => $register, 'schema' => $this->schemaBySlug['case']], submitter: new FormSubmitter(subject: $this->user(uid: 'alice'), draftId: $draft['id'])));
+	}//end testADestinationGivenAsEntitiesIsUsedAsGiven()
 
 	/**
 	 * Spec scenario: the response carries the listener-computed fields, and only marked ones.

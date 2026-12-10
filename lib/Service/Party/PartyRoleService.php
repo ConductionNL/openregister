@@ -31,12 +31,12 @@ namespace OCA\OpenRegister\Service\Party;
 
 use DateTime;
 use Exception;
-use OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent;
 use OCA\OpenRegister\Db\ContactLink;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Db\Schema\VocabularyEntries;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry;
 use OCA\OpenRegister\Service\PersonLinkEvents;
 use Throwable;
 
@@ -306,7 +306,7 @@ class PartyRoleService implements PartyRoleServiceInterface {
 
 		// The party as the caller named it, exactly as before the link was stored.
 		$context = array_replace(self::replacement(previous: $previous, link: $link), ['to' => $partyUuid]);
-		$this->records->audit->recordObjectEvent(event: new ObjectAuditEvent(object: $object, action: self::PRIMARY_REPLACED_ACTION, context: $context));
+		$this->records->audit->writeObjectEvent(entry: new ObjectAuditEntry(object: $object, action: self::PRIMARY_REPLACED_ACTION, context: $context));
 
 		return $link;
 	}//end replacePrimaryParty()

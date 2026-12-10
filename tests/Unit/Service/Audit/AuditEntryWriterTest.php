@@ -82,6 +82,32 @@ class AuditEntryWriterTest extends TestCase {
 	}//end testEachEntryBecomesARow()
 
 	/**
+	 * A flow's run, node and step are filed on the row only when the entry names them.
+	 *
+	 * @return void
+	 */
+	public function testAFlowAttributionIsFiledOnlyWhenGiven(): void {
+		$rows   = [];
+		$mapper = $this->createMock(AuditTrailMapperInterface::class);
+		$mapper->method('insertAuditTrails')->willReturnCallback(
+			static function (array $entries) use (&$rows): array {
+				$rows = $entries;
+				return $entries;
+			}
+		);
+
+		(new AuditEntryWriter(mapper: $mapper))->writeAuditEntries(
+			entries: [
+				new AuditEntry(uuid: 'u-1', action: 'flow.hop', user: 'alice', userName: 'alice', changed: [], created: new DateTimeImmutable(), flowRun: 'run-1', flowNode: 'node-a', flowStep: 3),
+				new AuditEntry(uuid: 'u-2', action: 'a', user: 'system', userName: 'System', changed: [], created: new DateTimeImmutable()),
+			]
+		);
+
+		$this->assertSame(['run-1', 'node-a', 3], [$rows[0]->getFlowRun(), $rows[0]->getFlowNode(), $rows[0]->getFlowStep()]);
+		$this->assertSame([null, null, null], [$rows[1]->getFlowRun(), $rows[1]->getFlowNode(), $rows[1]->getFlowStep()]);
+	}//end testAFlowAttributionIsFiledOnlyWhenGiven()
+
+	/**
 	 * A database failure reaches the caller.
 	 *
 	 * @return void

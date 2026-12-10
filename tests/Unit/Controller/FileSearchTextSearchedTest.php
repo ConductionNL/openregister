@@ -200,5 +200,9 @@ class FileSearchTextSearchedTest extends TestCase {
 		$this->assertSame(52428800, TextSearchedMarker::skippedCeiling(chunks: [$metadata]));
 		$this->assertNull(TextSearchedMarker::skippedCeiling(chunks: [$read]));
 		$this->assertNull(TextSearchedMarker::skippedCeiling(chunks: []));
+
+		$empty = new Chunk();
+		$empty->setChunkIndex(-1);
+		$this->assertNull(TextSearchedMarker::skippedCeiling(chunks: [$empty, $metadata]), 'a metadata chunk without text records no ceiling');
 	}//end testTheSkippedCeilingComesFromTheMetadataChunk()
 }//end class
