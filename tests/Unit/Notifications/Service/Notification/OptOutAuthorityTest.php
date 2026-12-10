@@ -31,6 +31,7 @@ use OCA\OpenRegister\Notifications\Service\Notification\OptOutAuthority;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
+use OCP\IL10N;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -223,5 +224,19 @@ class OptOutAuthorityTest extends TestCase {
 
 		$this->assertSame("Hello\n\nStop receiving these messages: https://nc.example/u/x", $authority->withLink("Hello\n", ['url' => 'https://nc.example/u/x']));
 		$this->assertSame('Hello', $authority->withLink('Hello', null));
+	}
+	public function testTheLinkLineIsTranslatedWhenAnL10nIsGiven(): void {
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->expects($this->once())->method('t')
+			->with('Stop receiving these messages: %s', ['https://nc.example/u/x'])
+			->willReturn('Afmelden: https://nc.example/u/x');
+		$authority = new OptOutAuthority(
+			eventDispatcher: $this->createMock(IEventDispatcher::class),
+			appConfig: $this->createMock(IAppConfig::class),
+			logger: $this->createMock(LoggerInterface::class),
+			l10n: $l10n
+		);
+
+		$this->assertSame("Hello\n\nAfmelden: https://nc.example/u/x", $authority->withLink('Hello', ['url' => ' https://nc.example/u/x ']));
 	}
 }

@@ -56,7 +56,12 @@ const ADMIN_HEADERS = basic(ADMIN, process.env.OR_PASS || 'admin')
 const TASKS = '/index.php/apps/openregister/api/flow-tasks'
 const AGGREGATE = '/index.php/apps/openregister/api/tasks'
 const OPEN = '/index.php/apps/openregister/flow-tasks'
-const CALENDAR = `/remote.php/dav/calendars/${ADMIN}/personal`
+const CALENDARS = `/remote.php/dav/calendars/${ADMIN}`
+// Where the projection landed: `personal` where that calendar takes tasks,
+// else the `tasks` list the projector makes (Nextcloud 34's `personal` is
+// events only). Set by readVtodo.
+let calendarName = 'personal'
+const CALENDAR = (): string => `${CALENDARS}/${calendarName}`
 
 test.use({ storageState: NO_SESSION, extraHTTPHeaders: ADMIN_HEADERS })
 
@@ -96,9 +101,16 @@ async function createTask(
  * @param uuid The task uuid.
  */
 async function readVtodo(request: APIRequestContext, uuid: string) {
-	const response = await request.get(`${CALENDAR}/openregister-task-${uuid}.ics`, {
-		headers: { Accept: 'text/calendar' },
-	})
+	let response = null
+	for (const name of ['personal', 'tasks']) {
+		response = await request.get(`${CALENDARS}/${name}/openregister-task-${uuid}.ics`, {
+			headers: { Accept: 'text/calendar' },
+		})
+		if (response.status() === 200) {
+			calendarName = name
+			break
+		}
+	}
 	return response
 }
 
@@ -199,7 +211,7 @@ test.describe('flow-task-projections: the calendar projection', () => {
 
 			// The assignee ticks it off in a calendar client: a PUT of the document.
 			const put = await request.put(
-				`${CALENDAR}/openregister-task-${task.uuid}.ics`,
+				`${CALENDAR()}/openregister-task-${task.uuid}.ics`,
 				{
 					headers: { 'Content-Type': 'text/calendar; charset=utf-8' },
 					data: ticked,
@@ -269,7 +281,7 @@ test.describe('flow-task-projections: the calendar projection', () => {
 
 			// Share the calendar read-write with the stranger: the single most
 			// likely real-world unauthorized path.
-			const share = await request.post(CALENDAR, {
+			const share = await request.post(CALENDAR(), {
 				headers: { 'Content-Type': 'application/xml; charset=utf-8' },
 				data: `<?xml version="1.0" encoding="utf-8" ?>
 <o:share xmlns:d="DAV:" xmlns:o="http://owncloud.org/ns">
@@ -289,7 +301,7 @@ test.describe('flow-task-projections: the calendar projection', () => {
 				'STATUS:COMPLETED',
 			)
 			const strangerPut = await stranger.put(
-				`/remote.php/dav/calendars/${STRANGER}/personal_shared_by_${ADMIN}/openregister-task-${task.uuid}.ics`,
+				`/remote.php/dav/calendars/${STRANGER}/${calendarName}_shared_by_${ADMIN}/openregister-task-${task.uuid}.ics`,
 				{
 					headers: { 'Content-Type': 'text/calendar; charset=utf-8' },
 					data: ticked,
