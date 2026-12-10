@@ -2753,6 +2753,129 @@ reports_cleanup = [
 ] + [req(f'delete the {w} term of part 31', 'DELETE', OR + '/deadlineInstance/{{flow_rep_%s}}' % w, status(204, 200))
      for w in ('met', 'late', 'run', 'exceeded', 'ext', 'paused')]
 
+# Part 32 (cov-newman-5 run 1): the first-response report and the age of the open workload.
+# firstResponseStatus/-OverrunDays are readOnly on the case schema but the objects API stores them on create, which
+# stands in for the act that writes them (a mail to the requester, POST /api/email/{caseId}/send, needs a mail backend).
+# The report reads cases by caseType and competentAuthority (organisation); the type and the organisation carry a
+# per-run suffix. The workload age groups OPEN cases (isFinalStatus false) by status; a per-run statusType set as the
+# type's initialStatus makes the row exact. A case created without a startDate is started today by the schema.
+# Its figures are global, so the open count is asserted as a delta.
+FR = TD + '/reports/first-response'
+WL = TD + '/reports/open-workload-age'
+def fr_case(letter, **props):
+    body = {'title': 'Newman first response case ' + letter + ' {{flow_fr_slug}}', 'caseType': '{{flow_fr_type}}'}
+    body.update(props)
+    return req(f'seed first-response case {letter}', 'POST', OR + '/case',
+               status(201) + t('the case is stored with its first-response outcome', "const b = pm.response.json();",
+                               "pm.expect(b.caseType).to.eql(pm.collectionVariables.get('flow_fr_type'));",
+                               *([f"pm.expect(b.firstResponseStatus).to.eql({json.dumps(props['firstResponseStatus'])});"]
+                                 if 'firstResponseStatus' in props else [])),
+               body=body)
+def fr_figures(title, missed, met, avg):
+    return status(200) + t(title, "const b = pm.response.json();", f"pm.expect(b.missed).to.eql({missed});",
+                           f"pm.expect(b.met).to.eql({met});", f"pm.expect(b.averageOverrunDays).to.eql({avg});")
+def wl_case(name, start, var=None):
+    body = {'title': 'Newman workload case ' + name + ' {{flow_wl_slug}}', 'caseType': '{{flow_wl_type}}'}
+    if start:
+        body['startDate'] = '{{%s}}' % start
+    extra = [] if start else [t('the case is started today', "pm.expect(pm.response.json().startDate).to.eql(new Date().toISOString().slice(0, 10));")]
+    return req(f'seed workload case {name}', 'POST', OR + '/case',
+               status(201) + t('the case starts in the type\'s open status', "const b = pm.response.json();",
+                               "pm.expect(b.status).to.eql(pm.collectionVariables.get('flow_wl_open'));",
+                               "pm.expect(b.isFinalStatus).to.eql(false);") + ''.join(extra),
+               body=body)
+WL_ROW = "const row = pm.response.json().perStatus.find(x => x.status === pm.collectionVariables.get('flow_wl_open'));"
+first_response = [
+    req('seed a case type for the first-response report', 'POST', OR + '/caseType',
+        status(201) + t('the type carries its slug', "const b = pm.response.json();",
+                        "pm.expect(b.identifier).to.eql(pm.collectionVariables.get('flow_fr_slug'));", save('flow_fr_type', 'b.id')),
+        body={'title': 'Newman first response type {{flow_fr_slug}}', 'identifier': '{{flow_fr_slug}}'},
+        pre="pm.collectionVariables.set('flow_fr_slug', 'newman-flows-first-response-' + Date.now());\n"
+            "pm.collectionVariables.set('flow_fr_org', 'newman-fr-org-' + Date.now());"),
+    req('a type with no cases has no first-response figures', 'GET', FR + '?caseType={{flow_fr_type}}',
+        fr_figures('nothing met, nothing missed, no overrun', 0, 0, 0)),
+    fr_case('A', firstResponseStatus='met', firstResponseOverrunDays=0, competentAuthority='{{flow_fr_org}}'),
+    fr_case('B', firstResponseStatus='missed', firstResponseOverrunDays=3, competentAuthority='{{flow_fr_org}}'),
+    fr_case('C', firstResponseStatus='missed', firstResponseOverrunDays=6),
+    fr_case('D', firstResponseStatus='pending'),
+    fr_case('E'),
+    req('the report per case type counts met and missed and averages the overrun of the missed', 'GET', FR + '?caseType={{flow_fr_type}}',
+        fr_figures('one met, two missed (3 and 6 days), 4.5 days on average; pending and no outcome are not counted', 2, 1, 4.5)),
+    req('the report per organisation counts only its cases', 'GET', FR + '?organisation={{flow_fr_org}}',
+        fr_figures('A met and B missed by 3 days', 1, 1, 3)),
+    req('both filters together narrow to the same two cases', 'GET', FR + '?caseType={{flow_fr_type}}&organisation={{flow_fr_org}}',
+        fr_figures('A and B', 1, 1, 3)),
+    req('an organisation with no cases has no figures', 'GET', FR + '?organisation=newman-no-such-organisation',
+        fr_figures('nothing met or missed', 0, 0, 0)),
+    req('a made-up case type has no figures', 'GET', FR + '?caseType=' + MISSING,
+        fr_figures('nothing met or missed', 0, 0, 0)),
+    req('the report over every case counts at least the seeded ones', 'GET', FR,
+        status(200) + t('two missed and one met at least', "const b = pm.response.json();",
+                        "pm.expect(b.missed).to.be.at.least(2);", "pm.expect(b.met).to.be.at.least(1);",
+                        "pm.expect(b.averageOverrunDays).to.be.a('number');")),
+    req('a non-admin outsider cannot read the first-response report', 'GET', FR + '?caseType={{flow_fr_type}}', NOT_ADMIN_REPORT, who=USER),
+    req('an anonymous caller cannot read the first-response report', 'GET', FR + '?caseType={{flow_fr_type}}',
+        status(401) + t('no figures are returned', "pm.expect(pm.response.json()).to.not.have.property('missed');"), who=None),
+]
+workload = [
+    req('read the open workload before the cases are seeded', 'GET', WL,
+        status(200) + t('the report is dated today and counts open cases', "const b = pm.response.json();",
+                        "pm.expect(b.generatedAt).to.eql(new Date().toISOString().slice(0, 10));",
+                        "pm.expect(b.openCases).to.be.a('number');", "pm.expect(b.truncated).to.eql(false);",
+                        "pm.expect(b.perStatus).to.be.an('array');",
+                        "pm.collectionVariables.set('flow_wl_open0', b.openCases);"),
+        pre=DAYS_JS + "\nconst today = new Date().toISOString().slice(0, 10);"
+            "\npm.collectionVariables.set('flow_wl_minus10', addDays(today, -10));"
+            "\npm.collectionVariables.set('flow_wl_minus4', addDays(today, -4));"
+            "\npm.collectionVariables.set('flow_wl_plus2', addDays(today, 2));"
+            "\npm.collectionVariables.set('flow_wl_slug', 'newman-flows-workload-' + Date.now());"),
+    req('seed a case type for the workload', 'POST', OR + '/caseType',
+        status(201) + t('the type is stored', "pm.expect(pm.response.json().identifier).to.eql(pm.collectionVariables.get('flow_wl_slug'));",
+                        save('flow_wl_type', 'pm.response.json().id')),
+        body={'title': 'Newman workload type {{flow_wl_slug}}', 'identifier': '{{flow_wl_slug}}'}),
+    req('seed its open status', 'POST', OR + '/statusType',
+        status(201) + t('the status is not final', "pm.expect(pm.response.json().isFinal).to.eql(false);", save('flow_wl_open', 'pm.response.json().id')),
+        body={'name': 'Newman in behandeling {{flow_wl_slug}}', 'caseType': '{{flow_wl_type}}', 'order': 1, 'isFinal': False}),
+    req('seed its final status', 'POST', OR + '/statusType',
+        status(201) + t('the status is final', "pm.expect(pm.response.json().isFinal).to.eql(true);", save('flow_wl_final', 'pm.response.json().id')),
+        body={'name': 'Newman afgehandeld {{flow_wl_slug}}', 'caseType': '{{flow_wl_type}}', 'order': 2, 'isFinal': True}),
+    req('new cases of the type start in the open status', 'PATCH', OR + '/caseType/{{flow_wl_type}}',
+        status(200) + t('the initial status is the open one', "pm.expect(pm.response.json().initialStatus).to.eql(pm.collectionVariables.get('flow_wl_open'));"),
+        body={'initialStatus': '{{flow_wl_open}}'}),
+    wl_case('started ten days ago', 'flow_wl_minus10'),
+    wl_case('started four days ago', 'flow_wl_minus4'),
+    wl_case('starting in two days', 'flow_wl_plus2'),
+    wl_case('without a start date (the schema starts it today)', None),
+    req('seed a second type whose cases start final', 'POST', OR + '/caseType',
+        status(201) + t('the type is stored', save('flow_wl_type_2', 'pm.response.json().id')),
+        body={'title': 'Newman workload closed type {{flow_wl_slug}}', 'identifier': '{{flow_wl_slug}}-closed'}),
+    req('seed its final status', 'POST', OR + '/statusType',
+        status(201) + t('the status is final', save('flow_wl_final_2', 'pm.response.json().id')),
+        body={'name': 'Newman gesloten {{flow_wl_slug}}', 'caseType': '{{flow_wl_type_2}}', 'order': 1, 'isFinal': True}),
+    req('its new cases start in the final status', 'PATCH', OR + '/caseType/{{flow_wl_type_2}}',
+        status(200) + t('the initial status is final', "pm.expect(pm.response.json().initialStatus).to.eql(pm.collectionVariables.get('flow_wl_final_2'));"),
+        body={'initialStatus': '{{flow_wl_final_2}}'}),
+    req('seed a closed case started long ago', 'POST', OR + '/case',
+        status(201) + t('the case is at a final status', "pm.expect(pm.response.json().isFinalStatus).to.eql(true);"),
+        body={'title': 'Newman workload closed case {{flow_wl_slug}}', 'caseType': '{{flow_wl_type_2}}', 'startDate': '2020-01-01'}),
+    req('the workload counts the four open cases and not the closed one', 'GET', WL,
+        status(200) + t('four more open cases', "const b = pm.response.json();",
+                        "pm.expect(b.openCases).to.eql(Number(pm.collectionVariables.get('flow_wl_open0')) + 4);")
+        + t('the open status is one row of the four cases: 10, 4, 0 (starts later) and 0 (today) days old', WL_ROW,
+            "pm.expect(row.cases).to.eql(4);", "pm.expect(row.averageDays).to.eql(4);",
+            "pm.expect(row.medianDays).to.eql(2);", "pm.expect(row.oldestDays).to.eql(10);")
+        + t('the closed type\'s status is not listed, and the rows run oldest first', "const r = pm.response.json().perStatus;",
+            "pm.expect(r.map(x => x.status)).to.not.include(pm.collectionVariables.get('flow_wl_final_2'));",
+            "pm.expect(r.map(x => x.status)).to.not.include(pm.collectionVariables.get('flow_wl_final'));",
+            "for (let i = 1; i < r.length; i++) { pm.expect(r[i - 1].oldestDays).to.be.at.least(r[i].oldestDays); }")),
+    req('a non-admin outsider sees only the cases it may read', 'GET', WL,
+        status(200) + t('the seeded status is not in the outsider\'s figures', "const b = pm.response.json();",
+                        "pm.expect(b.perStatus.map(x => x.status)).to.not.include(pm.collectionVariables.get('flow_wl_open'));"),
+        who=USER),
+    req('an anonymous caller cannot read the workload age', 'GET', WL,
+        status(401) + t('no figures are returned', "pm.expect(pm.response.json()).to.not.have.property('perStatus');"), who=None),
+]
+
 items = [setup,
          {'name': '01 seed: a case type and two cases', 'item': seed},
          {'name': '02 seeded: case goals (add, list, close as met)', 'item': goals},
@@ -2785,6 +2908,7 @@ items = [setup,
          {'name': '29 seeded: the personal queue (grouping, hidden groups, digest, a case\'s stage, planned-item refusals)', 'item': personal_queue},
          {'name': '30 seeded: term definitions (create, partial change, refusals, calendar)', 'item': term_defs},
          {'name': '31 seeded: the deadline reports (quarter per case type, dashboard, terms ending first, notices of default, penalty payments, annual statement)', 'item': reports},
+         {'name': '32 seeded: the first-response report (per type, per organisation) and the age of the open workload per status', 'item': first_response + workload},
          {'name': '98 cleanup', 'item': cleanup + sub_cleanup + kcc_cleanup + kcc_contacts_cleanup + kcc_belplan_cleanup + kcc_desk_cleanup + mandate_reg_cleanup + term_defs_cleanup + reports_cleanup}] + teardown
 if os.environ.get('DQ_WITHOUT_TERMFOLLOW'):
     # dossiq#9241 (term-follow decline fix) not on the base yet: leave part 17 out.
@@ -2792,9 +2916,9 @@ if os.environ.get('DQ_WITHOUT_TERMFOLLOW'):
     for i in items:
         if i.get('name') == '98 cleanup':
             i['item'] = [r for r in i['item'] if 'flow_tf_' not in json.dumps(r)]
-variables = read['variable'] + [{'key': k, 'value': ''} for k in ('flow_case_type', 'flow_case', 'flow_case_2', 'flow_goal', 'flow_finding_type', 'flow_finding_case', 'flow_session_type', 'flow_session_case', 'flow_finding', 'flow_far', 'flow_near', 'flow_session', 'flow_session_waived', 'flow_template', 'flow_run', 'flow_link_type', 'flow_link_case', 'flow_link_parent', 'flow_adm_type', 'flow_adm_case', 'flow_ref_role', 'flow_ref_type', 'flow_ref_type_2', 'flow_ref_case', 'flow_ref_case_2', 'flow_formula', 'flow_tender', 'flow_supplier', 'flow_bid_1', 'flow_bid_2', 'flow_bid_3', 'flow_evaluation_1', 'flow_evaluation_2', 'flow_work_case', 'flow_incident', 'flow_life_type', 'flow_life_case', 'flow_acts_case', 'flow_hand_case', 'flow_transfer_1', 'flow_transfer_2', 'flow_cust_case', 'flow_takeover_1', 'flow_takeover_2', 'flow_cust_moved_at', 'flow_arch_case', 'flow_term_slug', 'flow_term_type', 'flow_term_def', 'flow_term_case', 'flow_term_auto', 'flow_term', 'flow_term_end', 'flow_term_far', 'flow_term_ext', 'flow_term_sup', 'flow_ms_type', 'flow_ms_1', 'flow_ms_2', 'flow_ms_other', 'flow_ms_case', 'flow_ms_rec', 'flow_tf_source', 'flow_tf_first', 'flow_tf_second', 'flow_tf_term_source', 'flow_tf_term_first', 'flow_tf_term_second', 'flow_tf_source_end', 'flow_tf_first_end', 'flow_tf_second_end', 'flow_tf_source_new', 'flow_tf_first_new', 'flow_tf_task_first', 'flow_tf_task_second', 'flow_handler', 'flow_handler_password', 'flow_handler_token', 'flow_sub_start', 'flow_sub_end', 'flow_sub_type', 'flow_sub_case', 'flow_sub', 'flow_sub_scoped', 'flow_sub_again', 'flow_kcc_run', 'flow_kcc_agent_1', 'flow_kcc_agent_2', 'flow_kcc_agent_3', 'flow_kcc_rule_a', 'flow_kcc_rule_b', 'flow_cm_1', 'flow_cm_2', 'flow_cb', 'flow_spec_1', 'flow_spec_2', 'flow_spec_3', 'flow_belplan', 'flow_kcc_cm', 'flow_kcc_new_case', 'flow_kcc_draft', 'flow_kcc_klacht', 'flow_kcc_klacht_deadline', 'flow_kcc_tr_1', 'flow_kcc_tr_2', 'flow_kcc_tr_3', 'flow_kcc_tr_4', 'flow_mr_decision', 'flow_mr_role_a', 'flow_mr_role_b', 'flow_mr_role_b_gone', 'flow_mr_assign_old', 'flow_mr_assign', 'flow_mr_mandate', 'flow_tdef', 'flow_rep_slug', 'flow_rep_title', 'flow_rep_type', 'flow_rep_case_a', 'flow_rep_case_b', 'flow_rep_case_c', 'flow_rep_case_d', 'flow_rep_kpi0', 'flow_rep_soon1', 'flow_rep_soon3', 'flow_rep_met', 'flow_rep_late', 'flow_rep_run', 'flow_rep_exceeded', 'flow_rep_ext', 'flow_rep_paused', 'flow_rep_notice_1', 'flow_rep_notice_2', 'flow_rep_calc_1', 'flow_rep_calc_2', 'flow_rep_pay_1', 'flow_rep_pay_2')]
+variables = read['variable'] + [{'key': k, 'value': ''} for k in ('flow_case_type', 'flow_case', 'flow_case_2', 'flow_goal', 'flow_finding_type', 'flow_finding_case', 'flow_session_type', 'flow_session_case', 'flow_finding', 'flow_far', 'flow_near', 'flow_session', 'flow_session_waived', 'flow_template', 'flow_run', 'flow_link_type', 'flow_link_case', 'flow_link_parent', 'flow_adm_type', 'flow_adm_case', 'flow_ref_role', 'flow_ref_type', 'flow_ref_type_2', 'flow_ref_case', 'flow_ref_case_2', 'flow_formula', 'flow_tender', 'flow_supplier', 'flow_bid_1', 'flow_bid_2', 'flow_bid_3', 'flow_evaluation_1', 'flow_evaluation_2', 'flow_work_case', 'flow_incident', 'flow_life_type', 'flow_life_case', 'flow_acts_case', 'flow_hand_case', 'flow_transfer_1', 'flow_transfer_2', 'flow_cust_case', 'flow_takeover_1', 'flow_takeover_2', 'flow_cust_moved_at', 'flow_arch_case', 'flow_term_slug', 'flow_term_type', 'flow_term_def', 'flow_term_case', 'flow_term_auto', 'flow_term', 'flow_term_end', 'flow_term_far', 'flow_term_ext', 'flow_term_sup', 'flow_ms_type', 'flow_ms_1', 'flow_ms_2', 'flow_ms_other', 'flow_ms_case', 'flow_ms_rec', 'flow_tf_source', 'flow_tf_first', 'flow_tf_second', 'flow_tf_term_source', 'flow_tf_term_first', 'flow_tf_term_second', 'flow_tf_source_end', 'flow_tf_first_end', 'flow_tf_second_end', 'flow_tf_source_new', 'flow_tf_first_new', 'flow_tf_task_first', 'flow_tf_task_second', 'flow_handler', 'flow_handler_password', 'flow_handler_token', 'flow_sub_start', 'flow_sub_end', 'flow_sub_type', 'flow_sub_case', 'flow_sub', 'flow_sub_scoped', 'flow_sub_again', 'flow_kcc_run', 'flow_kcc_agent_1', 'flow_kcc_agent_2', 'flow_kcc_agent_3', 'flow_kcc_rule_a', 'flow_kcc_rule_b', 'flow_cm_1', 'flow_cm_2', 'flow_cb', 'flow_spec_1', 'flow_spec_2', 'flow_spec_3', 'flow_belplan', 'flow_kcc_cm', 'flow_kcc_new_case', 'flow_kcc_draft', 'flow_kcc_klacht', 'flow_kcc_klacht_deadline', 'flow_kcc_tr_1', 'flow_kcc_tr_2', 'flow_kcc_tr_3', 'flow_kcc_tr_4', 'flow_mr_decision', 'flow_mr_role_a', 'flow_mr_role_b', 'flow_mr_role_b_gone', 'flow_mr_assign_old', 'flow_mr_assign', 'flow_mr_mandate', 'flow_tdef', 'flow_rep_slug', 'flow_rep_title', 'flow_rep_type', 'flow_rep_case_a', 'flow_rep_case_b', 'flow_rep_case_c', 'flow_rep_case_d', 'flow_rep_kpi0', 'flow_rep_soon1', 'flow_rep_soon3', 'flow_rep_met', 'flow_rep_late', 'flow_rep_run', 'flow_rep_exceeded', 'flow_rep_ext', 'flow_rep_paused', 'flow_rep_notice_1', 'flow_rep_notice_2', 'flow_rep_calc_1', 'flow_rep_calc_2', 'flow_rep_pay_1', 'flow_rep_pay_2', 'flow_fr_slug', 'flow_fr_org', 'flow_fr_type', 'flow_wl_open0', 'flow_wl_minus10', 'flow_wl_minus4', 'flow_wl_plus2', 'flow_wl_slug', 'flow_wl_type', 'flow_wl_open', 'flow_wl_final', 'flow_wl_type_2', 'flow_wl_final_2')]
 col = {'info': {'name': 'dossiq-api-flows',
-                'description': 'Seeded success paths on dossiq\'s own case routes: seeds a case type and two cases through the OpenRegister objects API, then adds/lists/closes a goal, checks the access purpose, relates/unrelates the cases (both sides), records/approves a finding with the letter refusals, plans/attends/minutes/waives a hearing, submits conforming and failing checklist runs, links and unlinks a declared relation role, judges admissibility and checks the refusal guards, refuses a case to a declared role\'s team and to a destination no role answers, scores admissible bids with the case\'s price-quality formula and reads the ranked evaluation matrix, raises and clears the attention flag, claims and releases a case, records/assigns/settles an incident, suspends/resumes/extends a case up to its limit, holds and releases a case, records incompleteness, drafts and promotes a case, hands a case to a team (refused, then accepted), merges a duplicate case into another, reads a case\'s chain of custody and its holder on a day, asks for a takeover that is refused and then accepted (the chain moves, the seat follows) and reads the unit\'s holdings, archives a finished case, restores it and archives it again, opens a case\'s statutory term (by itself and by hand), pauses, resumes, extends it to its ceiling and past it as a supervisor, completes it and reads its history, marks a milestone, reads the progress and the board and reverses it, offers a moved term to the cases that wait on it (one declines, one accepts), works the KCC desk (voorblad, redacted contact history, audited citizen lookups, a new case, a status answer, a complaint, warm transfers accepted and rejected), keeps the mandate registries (a decision listed, roles created/raised/deleted, assignments that end, a mandate moved between roles, the delete guard on a referenced role), with error paths and non-admin/anonymous refusals on the real objects, removes the goal, finding, hearings, checklist template, organisation role, scoring formula, supplier, bids, evaluations, incident, handovers, takeovers, term instances, term definition and milestones; the cases stay because the case schema is archival (delete refused, asserted), and each run seeds fresh ones. Generated by cov/tools/newman-flows/gen_dq.py on the sig-pipeline/state branch.',
+                'description': "Seeded success paths on dossiq's own case routes: seeds a case type and two cases through the OpenRegister objects API, then adds/lists/closes a goal, checks the access purpose, relates/unrelates the cases (both sides), records/approves a finding with the letter refusals, plans/attends/minutes/waives a hearing, submits conforming and failing checklist runs, links and unlinks a declared relation role, judges admissibility and checks the refusal guards, refuses a case to a declared role's team and to a destination no role answers, scores admissible bids with the case's price-quality formula and reads the ranked evaluation matrix, raises and clears the attention flag, claims and releases a case, records/assigns/settles an incident, suspends/resumes/extends a case up to its limit, holds and releases a case, records incompleteness, drafts and promotes a case, hands a case to a team (refused, then accepted), merges a duplicate case into another, reads a case's chain of custody and its holder on a day, asks for a takeover that is refused and then accepted (the chain moves, the seat follows) and reads the unit's holdings, archives a finished case, restores it and archives it again, opens a case's statutory term (by itself and by hand), pauses, resumes, extends it to its ceiling and past it as a supervisor, completes it and reads its history, marks a milestone, reads the progress and the board and reverses it, offers a moved term to the cases that wait on it (one declines, one accepts), works the KCC desk (voorblad, redacted contact history, audited citizen lookups, a new case, a status answer, a complaint, warm transfers accepted and rejected), keeps the mandate registries (a decision listed, roles created/raised/deleted, assignments that end, a mandate moved between roles, the delete guard on a referenced role), reads the deadline reports over six seeded terms of a fresh case type (the quarter per type, the dashboard as deltas, the terms that end first, the notices of default with their penalty, the penalty payments and the annual statement), reads the first-response report per case type and per organisation over seeded outcomes and the age of the open workload per status (a per-run open and final status, cases 10, 4 and 0 days old and one the schema starts today, a closed case left out), with error paths and non-admin/anonymous refusals on the real objects, removes the goal, finding, hearings, checklist template, organisation role, scoring formula, supplier, bids, evaluations, incident, handovers, takeovers, term instances, term definition, milestones, and the report terms, notices, penalties and payouts; the cases stay because the case schema is archival (delete refused, asserted), and each run seeds fresh ones. Generated by cov/tools/newman-flows/gen_dq.py on the sig-pipeline/state branch.",
                 'schema': 'https://schema.getpostman.com/json/collection/v2.1.0/collection.json'},
        'item': items, 'variable': variables}
 out = f'{repo}/tests/postman/dossiq-api-flows.postman_collection.json'
