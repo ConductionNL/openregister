@@ -112,7 +112,8 @@ final class GraphQLAggregationFilterTest extends TestCase {
 			),
 			new GraphQLResolverRights(
 				$permissionHandler,
-				$this->createMock(PropertyRbacHandler::class)
+				$this->createMock(PropertyRbacHandler::class),
+				new \OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks()
 			),
 			new GraphQLResolverShaping(
 				$this->createMock(TranslationHandler::class),
