@@ -23,7 +23,7 @@ namespace OCA\OpenRegister\AppInfo;
  *
  * Nextcloud's own updater replaces the app's files and runs the new release's
  * migrations and repair steps in the process that already registered the old
- * release (#11363). {@see \OCA\OpenRegister\Repair\RefuseInProcessUpdate} compares
+ * release (#11363). {@see RefuseInProcessUpdate} compares
  * this version with the one now on disk to tell that case apart.
  *
  * Keep record() and version() as they are: in the updater's process the class

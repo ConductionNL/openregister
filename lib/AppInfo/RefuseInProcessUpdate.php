@@ -3,8 +3,8 @@
 /**
  * Repair step that stops an app update running inside the process of the previous release.
  *
- * @category Repair
- * @package  OCA\OpenRegister\Repair
+ * @category AppInfo
+ * @package  OCA\OpenRegister\AppInfo
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -16,10 +16,8 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Repair;
+namespace OCA\OpenRegister\AppInfo;
 
-use OCA\OpenRegister\AppInfo\Application;
-use OCA\OpenRegister\AppInfo\RegisteredRelease;
 use OCP\App\IAppManager;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;

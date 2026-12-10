@@ -3,8 +3,8 @@
 /**
  * The error RefuseInProcessUpdate throws to stop an in-process update.
  *
- * @category Repair
- * @package  OCA\OpenRegister\Repair
+ * @category AppInfo
+ * @package  OCA\OpenRegister\AppInfo
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -16,7 +16,7 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Repair;
+namespace OCA\OpenRegister\AppInfo;
 
 use Error;
 

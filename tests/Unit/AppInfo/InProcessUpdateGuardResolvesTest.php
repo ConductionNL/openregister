@@ -30,7 +30,7 @@ namespace OCA\OpenRegister\Tests\Unit\AppInfo;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- PHPUnit arrange/act/assert conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
-use OCA\OpenRegister\Repair\RefuseInProcessUpdate;
+use OCA\OpenRegister\AppInfo\RefuseInProcessUpdate;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;

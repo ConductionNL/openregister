@@ -12,14 +12,14 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Tests\Unit\Repair;
+namespace OCA\OpenRegister\Tests\Unit\AppInfo;
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- PHPUnit arrange/act/assert conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\AppInfo\RegisteredRelease;
-use OCA\OpenRegister\Repair\InProcessUpdateRefused;
-use OCA\OpenRegister\Repair\RefuseInProcessUpdate;
+use OCA\OpenRegister\AppInfo\InProcessUpdateRefused;
+use OCA\OpenRegister\AppInfo\RefuseInProcessUpdate;
 use OCP\App\IAppManager;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\TestCase;
