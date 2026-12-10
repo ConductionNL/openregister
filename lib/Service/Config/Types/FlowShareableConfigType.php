@@ -29,15 +29,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Config\Types;
 
-use DateTime;
-use OCA\OpenRegister\Db\Flow;
-use OCA\OpenRegister\Db\FlowMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Processes\FlowDefinitionsInterface;
 use OCA\OpenRegister\Service\Config\IShareableConfigType;
-use OCA\OpenRegister\Service\Flow\FlowCaller;
-use OCA\OpenRegister\Service\Flow\FlowService;
-use OCP\AppFramework\Db\DoesNotExistException;
 use Symfony\Component\Uid\Uuid;
-use Throwable;
 
 /**
  * Serialises and installs flows through the federated-config engine.
@@ -70,14 +64,11 @@ class FlowShareableConfigType implements IShareableConfigType, FlowShareableConf
 	 * `FlowMapper::findByUuid()` applies no organisation scoping — the engine
 	 * needs that (a queue worker has no session), a request does not.
 	 *
-	 * @param FlowMapperInterface $mapper Writes flow definitions on install.
-	 * @param FlowService $flows Reads flows the CALLER is allowed to see.
-	 * @param FlowCaller $caller Who is installing, and which organisation they write into.
+	 * @param FlowDefinitionsInterface $definitions The Processes flow definitions: reads a flow the CALLER is allowed
+	 *                                              to see, and installs one owned by the caller.
 	 */
 	public function __construct(
-		private readonly FlowMapperInterface $mapper,
-		private readonly FlowService $flows,
-		private readonly FlowCaller $caller,
+		private readonly FlowDefinitionsInterface $definitions,
 	) {
 
 	}//end __construct()
@@ -130,13 +121,13 @@ class FlowShareableConfigType implements IShareableConfigType, FlowShareableConf
 	public function serialise(array $selection): array {
 		$flows = [];
 		foreach ((array)($selection['flowIds'] ?? []) as $flowId) {
-			try {
-				$flow = $this->flows->find(uuid: (string)$flowId);
-			} catch (Throwable $e) {
+			// The read is scoped to the caller, as a flow read is; one the caller cannot see is skipped.
+			$flow = $this->definitions->find(uuid: (string)$flowId);
+			if ($flow === null) {
 				continue;
 			}
 
-			$flows[] = $this->portable(data: $flow->jsonSerialize());
+			$flows[] = $this->portable(data: $flow);
 		}
 
 		return [
@@ -165,61 +156,27 @@ class FlowShareableConfigType implements IShareableConfigType, FlowShareableConf
 
 			$portable = $this->portable(data: $incoming);
 
-			$flow = new Flow();
-			$flow->setUuid($this->newUuid());
-			$flow->setApp('openregister');
-			$flow->setCreated(new DateTime());
-			$flow->setUpdated(new DateTime());
-
-			$flow->setName((string)($portable['name'] ?? 'Imported flow'));
-			$flow->setDescription(($portable['description'] ?? null));
-			$flow->setTrigger(($portable['trigger'] ?? null));
-			$flow->setTriggerRegister(($portable['triggerRegister'] ?? null));
-			$flow->setTriggerSchema(($portable['triggerSchema'] ?? null));
-			$flow->setCron(($portable['cron'] ?? null));
-			$flow->setNodes((array)($portable['nodes'] ?? []));
-			$flow->setEdges((array)($portable['edges'] ?? []));
-			$flow->setLimits((array)($portable['limits'] ?? []));
-
-			// A step that needs a right (send-email) is installed only by someone
-			// who holds it, as on every other flow save; an install group member
-			// may not ship one.
-			$this->flows->assertCallerMayAuthor(document: ['nodes' => $flow->getNodes(), 'edges' => $flow->getEdges()]);
-
-			// An imported flow lands DISABLED, whatever the bundle said, so a
-			// bundle can never arrive and start executing against the receiving
-			// tenant's data before a local person switches it on. `enabled`
-			// alone carries that property.
-			$flow->setEnabled(false);
-
-			// 🔴 OWNED BY THE INSTALLER, NOT BY NOBODY.
-			//
-			// This used to set owner and organisation to null, on the correct
-			// reasoning that the SENDER's identity means nothing here. But null
-			// is not the absence of the sender's identity — it is the absence of
-			// any, and `FlowMapper` scopes every read with
-			// `eq('organisation', …)`, which `NULL` can never satisfy. The row
-			// inserted, `install` returned its uuid, and the flow was invisible
-			// to index(), to find(), and to the run path, with no adopt route to
-			// rescue it. Five permanent orphans on one dev instance.
-			//
-			// `FlowService::flowToSave()` already refuses this exact write, in a
-			// comment describing this exact outcome — the rule was fixed on the
-			// create path and never reached this one. Both now read the same
-			// method, so there is one place that decides ownership.
-			['owner' => $owner, 'organisation' => $organisation] = $this->caller->ownership();
-			if ($owner === null || $organisation === null) {
-				throw new DoesNotExistException(
-					'Installing a flow needs a signed-in owner and an active organisation; '
-					. 'refusing to store one that belongs to nobody — it could never be seen again.'
-				);
-			}
-
-			$flow->setOwner($owner);
-			$flow->setOrganisation($organisation);
-
-			$stored = $this->mapper->insert($flow);
-			$installed[] = (string)$stored->getUuid();
+			// An imported flow lands DISABLED, whatever the bundle said, so a bundle can never arrive and start
+			// executing against the receiving tenant's data before a local person switches it on. It is owned by the
+			// installer and their active organisation, never by nobody (FlowMapper scopes every read by organisation,
+			// so an ownerless row could never be seen again), and a step that needs a right (send-email) is installed
+			// only by someone who holds it: FlowDefinitionsInterface::install with `byCaller` does all three.
+			$installed[] = $this->definitions->install(
+				definition: [
+					'uuid'            => $this->newUuid(),
+					'name'            => (string)($portable['name'] ?? 'Imported flow'),
+					'description'     => ($portable['description'] ?? null),
+					'trigger'         => ($portable['trigger'] ?? null),
+					'triggerRegister' => ($portable['triggerRegister'] ?? null),
+					'triggerSchema'   => ($portable['triggerSchema'] ?? null),
+					'cron'            => ($portable['cron'] ?? null),
+					'nodes'           => (array)($portable['nodes'] ?? []),
+					'edges'           => (array)($portable['edges'] ?? []),
+					'limits'          => (array)($portable['limits'] ?? []),
+					'byCaller'        => true,
+				],
+				owner: 'openregister'
+			);
 		}//end foreach
 
 		return ['installed' => $installed];

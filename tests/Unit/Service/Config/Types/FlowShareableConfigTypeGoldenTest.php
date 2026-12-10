@@ -8,7 +8,8 @@
  * row of an import (disabled, owned by the installer, app openregister), the
  * order of the authoring check, the ownership read and the insert, and both
  * refusals. It was recorded before the type moved onto the Processes
- * FlowDefinitionsInterface, and the fixture is unchanged by that move.
+ * FlowDefinitionsInterface, and the fixture is unchanged by that move: the
+ * type now runs over the real FlowDefinitions on the same mocks.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -33,7 +34,12 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Config\Types;
 use OCA\OpenRegister\Db\Flow;
 use OCA\OpenRegister\Db\FlowMapper;
 use OCA\OpenRegister\Service\Config\Types\FlowShareableConfigType;
+use OCA\OpenRegister\Db\FlowVersionMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\ActiveOrganisationReaderInterface;
+use OCA\OpenRegister\Kernel\Contracts\DefaultOrganisationInterface;
 use OCA\OpenRegister\Service\Flow\FlowCaller;
+use OCA\OpenRegister\Service\Flow\FlowDefinitions;
+use OCA\OpenRegister\Service\Flow\FlowVersionServiceInterface;
 use OCA\OpenRegister\Service\Flow\FlowNodeRightRefused;
 use OCA\OpenRegister\Service\Flow\FlowService;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -43,6 +49,7 @@ use Throwable;
 /**
  * @covers \OCA\OpenRegister\Service\Config\Types\FlowShareableConfigType
  * @uses   \OCA\OpenRegister\Db\Flow
+ * @uses   \OCA\OpenRegister\Service\Flow\FlowDefinitions
  */
 class FlowShareableConfigTypeGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__.'/fixtures/flow-shareable-config-golden.json';
@@ -104,7 +111,17 @@ class FlowShareableConfigTypeGoldenTest extends TestCase {
 			return $ownership;
 		});
 
-		return new FlowShareableConfigType($mapper, $flows, $caller);
+		$definitions = new FlowDefinitions(
+			mapper: $mapper,
+			flows: $flows,
+			versions: $this->createMock(FlowVersionServiceInterface::class),
+			published: $this->createMock(FlowVersionMapperInterface::class),
+			caller: $caller,
+			active: $this->createMock(ActiveOrganisationReaderInterface::class),
+			defaults: $this->createMock(DefaultOrganisationInterface::class)
+		);
+
+		return new FlowShareableConfigType(definitions: $definitions);
 	}
 
 	private static function stored(): Flow {
