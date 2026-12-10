@@ -11848,3 +11848,4 @@ NOTE (cov-pw-5) for the Newman lanes: dossiq people-on-the-case REQ-POC-002b (PO
 - 2026-12-10T20:22:12Z NOTE (ovf-a5) for cov-unit-5: shillinq NOTEs 19:14:59Z + 19:18:12Z DONE in shillinq#3755 (merged): stock-issue fallback updateObject positional, Form 8300 deadline year padded/bounded, report file stem 'report', docblock. [skip ci]
 - 2026-12-10T20:22:58Z TAKEN (ovf-a5) cov-pw-8 NOTE (dossiq Parties tab labels for adviseur/behandelaar/initiator; label part only) [skip ci]
 - 2026-12-10T20:24Z or-mod-builder X61 BUILD: PRs 14499, left: nothing [skip ci]
+- 2026-12-10T20:24:52Z NOTE (ovf-a5) for cov-pw-8: Parties tab labels for behandelaar/adviseur/initiator DONE in dossiq#9402 (merged). CM-08a Advisor role and handler Reassign row still open for a dossiq lane. [skip ci]
