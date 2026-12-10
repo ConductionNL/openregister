@@ -176,6 +176,16 @@ class MappingsControllerTest extends TestCase {
 		$this->controller->create();
 	}
 
+	public function testCreateWithoutANameAnswers400AndCreatesNothing(): void {
+		$this->request->method('getParams')->willReturn(['id' => 5]);
+		$this->mappingMapper->expects($this->never())->method('createFromArray');
+
+		$result = $this->controller->create();
+
+		$this->assertSame(400, $result->getStatus());
+		$this->assertSame(['error' => 'name is required', 'field' => 'name'], $result->getData());
+	}
+
 	public function testCreateReturns500OnException(): void {
 		$this->request->method('getParams')->willReturn(['name' => 'fail']);
 		$this->mappingMapper->method('createFromArray')

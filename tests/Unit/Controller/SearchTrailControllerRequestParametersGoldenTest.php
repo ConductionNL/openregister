@@ -30,6 +30,7 @@ use OCA\OpenRegister\Tests\Unit\Controller\Support\SearchTrailControllerFactory;
  * @covers \OCA\OpenRegister\Controller\SearchTrailController
  * @uses \OCA\OpenRegister\Controller\Support\SearchTrailControllerServices
  * @uses \OCA\OpenRegister\Controller\Support\SessionPrincipal
+ * @uses \OCA\OpenRegister\Service\SearchPeriod
  */
 class SearchTrailControllerRequestParametersGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/search-trail-request-parameters-golden.json';

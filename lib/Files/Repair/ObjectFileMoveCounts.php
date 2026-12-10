@@ -40,7 +40,7 @@ final class ObjectFileMoveCounts {
 	 */
 	public function sentence(array $tally): string {
 		$sentence = sprintf(
-			'%d folders moved, %d files moved, %d published links re-owned, %d left where they are',
+			'%d folders moved, %d files moved, %d shares re-owned, %d left where they are',
 			$tally['foldersMoved'],
 			$tally['filesMoved'],
 			$tally['sharesReowned'],

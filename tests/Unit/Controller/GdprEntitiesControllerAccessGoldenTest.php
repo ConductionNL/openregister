@@ -387,6 +387,7 @@ class GdprEntitiesControllerAccessGoldenTest extends TestCase {
 		$organisationService = $this->createMock(OrganisationService::class);
 		$organisationService->method('getUserOrganisations')->willReturn($orgs);
 		$organisationService->method('getActiveOrganisation')->willReturn($orgs[0] ?? null);
+		$organisationService->method('activeOrganisationUuid')->willReturnCallback(fn (): ?string => $organisationService->getActiveOrganisation()?->getUuid());
 
 		$visibility = $this->createMock(DecisionVisibility::class);
 		$visibility->method('presentAll')->willReturnCallback(

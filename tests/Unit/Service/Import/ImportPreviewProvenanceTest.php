@@ -155,6 +155,13 @@ final class ImportPreviewProvenanceTest extends TestCase {
 	 */
 	private array $files = [];
 
+	/**
+	 * The preview store the service writes to.
+	 *
+	 * @var ImportPreviewStore
+	 */
+	private ImportPreviewStore $store;
+
 	protected function setUp(): void {
 		parent::setUp();
 
@@ -236,8 +243,9 @@ final class ImportPreviewProvenanceTest extends TestCase {
 		$this->packService = $this->createMock(MigrationPackService::class);
 		$this->ledger = $this->getMockBuilder(ImportProvenanceLedger::class)->disableOriginalConstructor()->onlyMethods(['objectOf', 'record'])->getMock();
 
+		$this->store = new ImportPreviewStore($previewMapper, $rowMapper, new SourceRowReader(), new NullLogger());
 		$this->service = new ImportPreviewService(
-			new ImportPreviewStore($previewMapper, $rowMapper, new SourceRowReader(), new NullLogger()),
+			$this->store,
 			new ImportPreviewMatching($this->matchResolver, $this->mappingEngine, $this->packService, $this->importService, $this->ledger),
 			new ImportPreviewTargets(
 				new SchemaCatalog($this->registerMapper, $this->schemaMapper, $this->createMock(MagicMapperInterface::class)),
@@ -388,6 +396,26 @@ final class ImportPreviewProvenanceTest extends TestCase {
 
 		$this->assertSame(ImportPreviewRow::DECISION_REFUSE, $this->rows[0]->getDecision());
 		$this->assertStringContainsString('@provenance', (string)$this->rows[0]->getReason());
+	}
+
+	public function testAProvenanceMatchWithoutALedgerIsRefused(): void {
+		$path = $this->records([self::record('7')]);
+		$this->transformAsIs();
+		$this->valid();
+		$service = new ImportPreviewService(
+			$this->store,
+			new ImportPreviewMatching($this->matchResolver, $this->mappingEngine, $this->packService, $this->importService, null),
+			new ImportPreviewTargets(
+				new SchemaCatalog($this->registerMapper, $this->schemaMapper, $this->createMock(MagicMapperInterface::class)),
+				$this->validateObject,
+				$this->objectService
+			)
+		);
+
+		$service->preview($this->params($path, ['matchKey' => '@provenance', 'sourceName' => 'redmine.json']));
+
+		$this->assertSame(ImportPreviewRow::DECISION_REFUSE, $this->rows[0]->getDecision());
+		$this->assertStringContainsString('The provenance ledger is not available.', (string)$this->rows[0]->getReason());
 	}
 
 	public function testACommittedRecordIsRememberedInTheLedger(): void {

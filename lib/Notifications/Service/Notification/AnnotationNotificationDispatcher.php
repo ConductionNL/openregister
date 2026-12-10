@@ -121,9 +121,9 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 	/**
 	 * Canonical per-app deeplink resolver (from the rendering set).
 	 *
-	 * @var \OCA\OpenRegister\Service\DeepLinkResolverInterface|null
+	 * @var \OCA\OpenRegister\Kernel\Contracts\Core\AppDeepLinksInterface|null
 	 */
-	private readonly ?\OCA\OpenRegister\Service\DeepLinkResolverInterface $deepLinkRegistry;
+	private readonly ?\OCA\OpenRegister\Kernel\Contracts\Core\AppDeepLinksInterface $deepLinkRegistry;
 
 	/**
 	 * The resolver of declared actions — lazily built.

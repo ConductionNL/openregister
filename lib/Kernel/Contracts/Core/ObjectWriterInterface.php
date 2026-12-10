@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Kernel\Contracts\Core;
 
+use DateTime;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
@@ -106,6 +107,18 @@ interface ObjectWriterInterface {
 	public function releaseRunLocks(string $runId): int;
 
 	/**
+	 * Release the object locks whose holding run is terminal, gone or expired.
+	 *
+	 * @param DateTime $now   The sweep's clock.
+	 * @param int      $limit The batch ceiling.
+	 *
+	 * @return int The number of locks released.
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function sweepOrphanedRunLocks(DateTime $now, int $limit=100): int;
+
+	/**
 	 * Recompute a master record from its source records.
 	 *
 	 * @param string $objectUuid The master record's uuid.
@@ -115,4 +128,20 @@ interface ObjectWriterInterface {
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
 	 */
 	public function recomputeMaster(string $objectUuid): void;
+
+	/**
+	 * Run a write that fills one property of an object only while that property is still empty.
+	 *
+	 * The claim is released afterwards, also when the write throws; a caller that filled
+	 * the property first makes the write refuse.
+	 *
+	 * @param string   $uuid     The object's uuid.
+	 * @param string   $property The property the write fills.
+	 * @param callable $write    The write.
+	 *
+	 * @return mixed What the write returned.
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function fillWhileEmpty(string $uuid, string $property, callable $write): mixed;
 }//end interface
