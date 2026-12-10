@@ -47,6 +47,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Files\Service\NoteLockService
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\NoteDraft
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\NoteAuthor
+ * @uses \OCA\OpenRegister\Files\Service\NoteReplies
  */
 class NoteServiceEdgesTest extends TestCase {
 

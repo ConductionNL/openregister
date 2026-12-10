@@ -62,6 +62,7 @@ use OCA\OpenRegister\Db\RegisterMapperInterface;
  * @uses \OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterTarget
  * @uses \OCA\OpenRegister\Notifications\Db\DedupeSighting
  * @uses \OCA\OpenRegister\Notifications\Db\NotificationDedupeKey
+ * @uses \OCA\OpenRegister\Notifications\Service\Notification\FilterValueComparison
  */
 class ScheduledNotificationJobGoldenTest extends TestCase
 {
