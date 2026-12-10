@@ -81,8 +81,8 @@ After the anonymise call:
 
 ## Spec references
 
-- Capability: [`openspec/changes/entity-relation-grondslagen/specs/entity-relation-grondslagen/spec.md`](../../openspec/changes/entity-relation-grondslagen/specs/entity-relation-grondslagen/spec.md)
-- Design (anonymise flow, audit, authz, two-column migration): [`openspec/changes/entity-relation-grondslagen/design.md`](../../openspec/changes/entity-relation-grondslagen/design.md)
+- Capability: [`openspec/changes/entity-relation-grondslagen/specs/entity-relation-grondslagen/spec.md`](https://github.com/ConductionNL/openregister/blob/main/openspec/specs/entity-relation-grondslagen/spec.md)
+- Design (anonymise flow, audit, authz, two-column migration): [`openspec/changes/entity-relation-grondslagen/design.md`](https://github.com/ConductionNL/openregister/blob/main/openspec/changes/archive/2026-06-14-entity-relation-grondslagen/design.md)
 - ADR-022 (audit-trail for OR-owned mutations).
 - ADR-005 (no PII in logs; UID not display name in audit payloads).
 - ADR-023 (action-level authorization — opt-in; not introduced here).
