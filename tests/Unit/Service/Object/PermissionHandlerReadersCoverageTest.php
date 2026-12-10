@@ -1,0 +1,183 @@
+<?php
+
+/**
+ * PermissionHandler's reader list: closed-by-default reads, a schema that cannot be read,
+ * a group that is gone and a register cascade that cannot be resolved.
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ */
+
+declare(strict_types=1);
+
+namespace OCA\OpenRegister\Tests\Unit\Service\Object;
+
+use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Db\RegisterMapper;
+use OCA\OpenRegister\Db\RegisterMapperInterface;
+use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Db\SchemaMapper;
+use OCA\OpenRegister\Service\ConditionMatcher;
+use OCA\OpenRegister\Service\Object\PermissionHandler;
+use OCA\OpenRegister\Service\OrganisationService;
+use OCA\OpenRegister\Tests\Unit\Service\Object\Support\PermissionHandlerFactory;
+use OCP\AppFramework\Db\DoesNotExistException;
+use OCP\IAppConfig;
+use OCP\IGroup;
+use OCP\IGroupManager;
+use OCP\IUser;
+use OCP\IUserManager;
+use OCP\IUserSession;
+use PHPUnit\Framework\TestCase;
+use Psr\Container\ContainerInterface;
+use Psr\Log\LoggerInterface;
+use RuntimeException;
+
+/**
+ * @covers \OCA\OpenRegister\Service\Object\PermissionHandler
+ * @uses   \OCA\OpenRegister\Db\ObjectEntity
+ * @uses   \OCA\OpenRegister\Db\Schema
+ * @uses   \OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation
+ * @uses   \OCA\OpenRegister\Service\Authorization\AuthorizationBlock
+ * @uses   \OCA\OpenRegister\Service\Object\Permission\PermissionCallerServices
+ * @uses   \OCA\OpenRegister\Service\Object\Permission\PermissionDataServices
+ * @uses   \OCA\OpenRegister\Service\Object\Permission\PermissionDenyServices
+ * @uses   \OCA\OpenRegister\Service\Object\Permission\PermissionDerivedGrantServices
+ * @uses   \OCA\OpenRegister\Service\Object\Permission\PermissionGrantServices
+ * @uses   \OCA\OpenRegister\Service\Object\Permission\PermissionRuleServices
+ * @uses   \OCA\OpenRegister\Service\ObjectAction\ObjectActionWriteElevation
+ * @uses   \OCA\OpenRegister\Service\Rbac\NarrowedAuthorization
+ * @uses   \OCA\OpenRegister\Service\Rbac\TokenGrantNarrower
+ * @uses   \OCA\OpenRegister\Service\Rbac\McpScope
+ * @uses   \OCA\OpenRegister\Service\Rbac\PartyRoleSlots
+ * @uses   \OCA\OpenRegister\Service\Object\BulkCaller
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
+ * @uses   \OCA\OpenRegister\Service\OrganisationContext
+ */
+class PermissionHandlerReadersCoverageTest extends TestCase {
+
+	/**
+	 * A handler whose one schema carries $block.
+	 *
+	 * @param array|null           $block       The schema's authorization block.
+	 * @param array<string, mixed> $world       closedReads, schemaDown, brokenRegisters.
+	 * @param LoggerInterface|null $logger      The logger.
+	 *
+	 * @return PermissionHandler
+	 */
+	private function handler(?array $block, array $world = [], ?LoggerInterface $logger = null): PermissionHandler {
+		$alice = $this->createStub(IUser::class);
+		$alice->method('getUID')->willReturn('alice');
+		$editors = $this->createStub(IGroup::class);
+		$editors->method('getUsers')->willReturn([$alice]);
+		$groups = $this->createStub(IGroupManager::class);
+		$groups->method('get')->willReturnCallback(static fn (string $gid): ?IGroup => ($gid === 'editors' ? $editors : null));
+
+		$schemas = $this->createStub(SchemaMapper::class);
+		$schemas->method('find')->willReturnCallback(
+			static function ($id) use ($block, $world): Schema {
+				if (($world['schemaDown'] ?? false) === true) {
+					throw new RuntimeException('schema store down');
+				}
+
+				if ((string) $id === '404') {
+					throw new DoesNotExistException('gone');
+				}
+
+				$schema = new Schema();
+				$schema->setId((int) $id);
+				$schema->setAuthorization($block);
+				return $schema;
+			}
+		);
+
+		$appConfig = $this->createStub(IAppConfig::class);
+		$appConfig->method('getValueBool')->willReturnCallback(
+			static fn (string $app, string $key, bool $default = false): bool => (($world['closedReads'] ?? false) === true && str_contains($key, 'closed')) || $default
+		);
+		$appConfig->method('getValueString')->willReturnCallback(static fn (string $app, string $key, string $default = ''): string => $default);
+
+		$registers = $this->createStub(RegisterMapper::class);
+		if (($world['brokenRegisters'] ?? false) === true) {
+			$registers->method('getFirstRegisterWithSchema')->willReturn(7);
+			$registers->method('find')->willThrowException(new RuntimeException('register store down'));
+		}
+
+		$organisations = $this->createStub(OrganisationService::class);
+		$container     = $this->createStub(ContainerInterface::class);
+		$container->method('get')->willReturnCallback(
+			static fn (string $id): object => ($id === RegisterMapperInterface::class ? $registers : $organisations)
+		);
+
+		$session = $this->createStub(IUserSession::class);
+		$session->method('getUser')->willReturn(($world['session'] ?? null) === 'alice' ? $alice : null);
+		$groups->method('getUserGroupIds')->willReturn(['editors']);
+		$mapper = $this->createStub(MagicMapper::class);
+		$mapper->method('findMultipleAcrossAllMagicTables')->willReturn(($world['objects'] ?? []));
+
+		return PermissionHandlerFactory::create(
+			userSession: $session,
+			userManager: $this->createStub(IUserManager::class),
+			groupManager: $groups,
+			schemaMapper: $schemas,
+			objectEntityMapper: $mapper,
+			conditionMatcher: $this->createStub(ConditionMatcher::class),
+			appConfig: $appConfig,
+			logger: ($logger ?? $this->createStub(LoggerInterface::class)),
+			container: $container
+		);
+	}//end handler()
+
+	private function object(): ObjectEntity {
+		$object = new ObjectEntity();
+		$object->setUuid('r-1');
+		$object->setSchema('5');
+		$object->setOwner('carol');
+		return $object;
+	}//end object()
+
+	public function testClosedByDefaultReadsTargetTheOwnerAloneAndAreNotOpen(): void {
+		$this->assertSame(['carol'], $this->handler(null, ['closedReads' => true])->getReadableByUsers($this->object()));
+		$this->assertFalse($this->handler(null, ['closedReads' => true])->readsAreOpen($this->object()));
+		$this->assertSame([], $this->handler(null)->getReadableByUsers($this->object()), 'control: without the setting no rules is a broadcast');
+		$this->assertTrue($this->handler(null)->readsAreOpen($this->object()));
+	}//end testClosedByDefaultReadsTargetTheOwnerAloneAndAreNotOpen()
+
+	public function testASchemaThatCannotBeReadGivesNoTargetedListAndWarns(): void {
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with(
+			'[PermissionHandler] getReadableByUsers: schema lookup failed',
+			$this->callback(static fn (array $context): bool => $context['schemaId'] === '5' && $context['error'] === 'schema store down')
+		);
+
+		$this->assertSame([], $this->handler(['read' => ['editors']], ['schemaDown' => true], $logger)->getReadableByUsers($this->object()));
+	}//end testASchemaThatCannotBeReadGivesNoTargetedListAndWarns()
+
+	public function testAGroupThatIsGoneAddsNoReaders(): void {
+		$this->assertSame(['alice', 'carol'], $this->handler(['read' => ['ghosts', 'editors']])->getReadableByUsers($this->object()));
+	}//end testAGroupThatIsGoneAddsNoReaders()
+
+	public function testAnUnresolvableCascadeTargetsNobodyAndLogsAnError(): void {
+		$logger = $this->createMock(LoggerInterface::class);
+		$messages = [];
+		$logger->method('error')->willReturnCallback(static function (string $message) use (&$messages): void {
+			$messages[] = $message;
+		});
+
+		$this->assertSame([], $this->handler(null, ['brokenRegisters' => true], $logger)->getReadableByUsers($this->object()));
+		$this->assertContains('[PermissionHandler] Authorization unresolvable; no readable users resolved (fail-closed)', $messages);
+	}//end testAnUnresolvableCascadeTargetsNobodyAndLogsAnError()
+
+	public function testABulkDeleteKeepsAnObjectWithoutSchemaAndDropsOneWhoseSchemaIsGone(): void {
+		$noSchema = new ObjectEntity();
+		$noSchema->setUuid('loose');
+		$gone = new ObjectEntity();
+		$gone->setUuid('orphan');
+		$gone->setSchema('404');
+
+		$handler = $this->handler(['delete' => ['editors']], ['session' => 'alice', 'objects' => [$noSchema, $gone]]);
+
+		$this->assertSame(['loose'], $handler->filterUuidsForPermissions(uuids: ['loose', 'orphan'], _rbac: true, _multitenancy: false));
+	}//end testABulkDeleteKeepsAnObjectWithoutSchemaAndDropsOneWhoseSchemaIsGone()
+}//end class
