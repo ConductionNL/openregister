@@ -561,6 +561,12 @@ class GeneratedIdentifierListener implements IEventListener {
 	/**
 	 * Resolve the object's schema, or null when it cannot be read.
 	 *
+	 * Read WITHOUT the writer's RBAC and multitenancy. The write itself was
+	 * already authorised; the schema is only consulted for its declarations.
+	 * Read as the writer, a user whose organisation does not own the schema
+	 * (a case made from a mail by a municipal adviser) got no declarations,
+	 * so the object was stored without the number it declares.
+	 *
 	 * @param ObjectEntity $object The object being written.
 	 *
 	 * @return Schema|null The schema, or null.
@@ -572,7 +578,7 @@ class GeneratedIdentifierListener implements IEventListener {
 		}
 
 		try {
-			return $this->schemaMapper->find($schemaId);
+			return $this->schemaMapper->find(id: $schemaId, _rbac: false, _multitenancy: false);
 		} catch (Throwable $failure) {
 			$this->logger->debug(
 				sprintf('[GeneratedIdentifierListener] schema %d not readable: %s', $schemaId, $failure->getMessage())
