@@ -43,6 +43,7 @@ be deterministic and unit-testable without a database or Nextcloud runtime.
 - **GIVEN** a request received on a given date
 - **WHEN** the due date is computed
 - **THEN** the due date MUST be exactly one month after the received date
+- @e2e exclude service behaviour with no screen of its own (deadline maths, subject discovery, erasure and audit chain run in PHP and over the API); asserted by DataSubjectDeadlineTest::testComputeDueAtAddsOneMonth (the Cases tab shows the stamped deadline: gdpr-dsr-cases-deadline.spec.ts)
 
 #### Scenario: A single extension adds two months
 - **GIVEN** a request with a computed base due date and an extension reason
@@ -72,12 +73,14 @@ processing-activity so the immutable audit trail records them.
 - **WHEN** `findSubjectData()` is called for that subject with RBAC scoping enabled
 - **THEN** it MUST return the subject's objects from both registers that the caller is authorised to read
 - **AND** objects the caller is not authorised to read MUST NOT be returned
+- @e2e exclude service behaviour with no screen of its own (deadline maths, subject discovery, erasure and audit chain run in PHP and over the API); asserted by DataSubjectRequestServiceTest::testFindSubjectDataIsRbacScopedAcrossRegisters
 
 #### Scenario: An access export assembles the subject's data into a portable bundle
 - **GIVEN** a data subject with indexed objects
 - **WHEN** `assembleAccessExport()` is called for that subject (art-15 / art-20)
 - **THEN** it MUST return a bundle containing the subject's discovered objects in a portable, serialisable shape
 - **AND** the bundle MUST record which PII attributes triggered each object's inclusion
+- @e2e exclude service behaviour with no screen of its own (deadline maths, subject discovery, erasure and audit chain run in PHP and over the API); asserted by DataSubjectRequestServiceTest::testAssembleAccessExportBuildsBundle
 
 ### Requirement: Erasure honours legal hold and is mode-parameterised
 The service's `erase()` operation (art-17) SHALL accept an erasure **mode**
@@ -96,6 +99,7 @@ reports what would be erased and what is held without mutating anything.
 - **THEN** the object without a hold MUST be erased
 - **AND** the object under legal hold MUST NOT be erased
 - **AND** the held object MUST be reported in the result as `held` (withheld due to retention), not as `erased`
+- @e2e exclude service behaviour with no screen of its own (deadline maths, subject discovery, erasure and audit chain run in PHP and over the API); asserted by DataSubjectRequestServiceTest::testEraseRespectsLegalHold
 
 #### Scenario: Erase mode is selectable
 - **GIVEN** a subject with a matching object
@@ -103,6 +107,7 @@ reports what would be erased and what is held without mutating anything.
 - **THEN** the object MUST be soft-deleted (its `deleted` metadata set)
 - **AND WHEN** `erase()` is called with mode `pseudonymise`
 - **THEN** the subject's matching field values MUST be pseudonymised in place rather than the whole object soft-deleted
+- @e2e exclude service behaviour with no screen of its own (deadline maths, subject discovery, erasure and audit chain run in PHP and over the API); asserted by DataSubjectRequestServiceTest::testEraseModesBehaveDifferently
 
 ### Requirement: Immutable audit of request fulfilment
 OpenRegister SHALL capture all fulfilment writes performed by
@@ -116,6 +121,7 @@ data-subject request is independently verifiable after the fact.
 - **GIVEN** the DSAR processing activity is configured
 - **WHEN** the service rectifies or erases an object for a subject
 - **THEN** the object write MUST carry the DSAR processing-activity attribution so the audit trail records it under that activity
+- @e2e exclude service behaviour with no screen of its own (deadline maths, subject discovery, erasure and audit chain run in PHP and over the API); asserted by DataSubjectRequestServiceTest::testRectifyAttributesDsarProcessingActivity
 
 ### Requirement: An erasure is previewed with counts before it runs (REQ-DSR-001)
 
@@ -216,12 +222,14 @@ audit entry SHALL be altered.
 - **GIVEN** a record whose audit diffs held the anonymised values
 - **WHEN** it is anonymised and the chain is verified
 - **THEN** the verification passes
+- @e2e exclude service behaviour with no screen of its own (deadline maths, subject discovery, erasure and audit chain run in PHP and over the API); asserted by AuditTrailAnonymisationTargetTest::testTheChainVerifiesAfterTheResealAndTheActIsOnIt
 
 #### Scenario: the removal is itself on the record
 
 - **GIVEN** the same record
 - **WHEN** its audit trail is read
 - **THEN** an entry names the anonymisation, its authorisation and the properties affected
+- @e2e exclude service behaviour with no screen of its own (deadline maths, subject discovery, erasure and audit chain run in PHP and over the API); asserted by AuditTrailAnonymisationTargetTest::testTheChainVerifiesAfterTheResealAndTheActIsOnIt (the act entry, its actor and object)
 
 #### Scenario: unrelated entries are untouched
 
