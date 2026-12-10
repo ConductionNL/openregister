@@ -5,7 +5,7 @@
   "or a file naming OCA\\OpenRegister\\AppInfo\\ that is not listed here. Entries that no longer occur are",
   "allowed; a cleanup PR regenerates the file to shrink it. Never add an entry to get a green build."
  ],
- "generated_on": "39ba7f5a8098",
+ "generated_on": "0b1f5d31bb7b",
  "components": "sigrid.components.yaml",
  "scope_excludes": [
   ".*/[.]cache/.*",
