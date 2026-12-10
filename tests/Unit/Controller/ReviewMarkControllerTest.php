@@ -64,7 +64,7 @@ class ReviewMarkControllerTest extends TestCase {
 	/**
 	 * The controller, the caller signed in as $uid (null: no session), reading file 42 when $readable.
 	 */
-	private function controller(?string $uid, ?string $appPassword = null, bool $readable = true): RedactionReviewMarkController {
+	private function controller(?string $uid, ?string $appPassword = null, bool $readable = true, bool $sessionFails = false): RedactionReviewMarkController {
 		$user = null;
 		if ($uid !== null) {
 			$user = $this->createMock(IUser::class);
@@ -74,7 +74,11 @@ class ReviewMarkControllerTest extends TestCase {
 		$userSession = $this->createMock(IUserSession::class);
 		$userSession->method('getUser')->willReturn($user);
 		$session = $this->createMock(ISession::class);
-		$session->method('get')->with('app_password')->willReturn($appPassword);
+		if ($sessionFails === true) {
+			$session->method('get')->with('app_password')->willThrowException(new \RuntimeException('session store down'));
+		} else {
+			$session->method('get')->with('app_password')->willReturn($appPassword);
+		}
 
 		$folder = $this->createMock(Folder::class);
 		$folder->method('getById')->with(42)->willReturn($readable === true ? [$this->createMock(Node::class)] : []);
@@ -122,6 +126,14 @@ class ReviewMarkControllerTest extends TestCase {
 
 		$this->assertSame([], $this->inserted);
 	}//end testASystemOrTokenCallerCannotSetAMark()
+
+	public function testAnUnreadableSessionCountsAsATokenLogin(): void {
+		$response = $this->controller(uid: 'j.devries', sessionFails: true)->create(fileId: 42);
+
+		$this->assertSame(403, $response->getStatus());
+		$this->assertSame('person-required', $response->getData()['error']);
+		$this->assertSame([], $this->inserted);
+	}//end testAnUnreadableSessionCountsAsATokenLogin()
 
 	public function testAFileTheCallerCannotReadIsNotFound(): void {
 		$response = $this->controller(uid: 'j.devries', readable: false)->create(fileId: 42);
