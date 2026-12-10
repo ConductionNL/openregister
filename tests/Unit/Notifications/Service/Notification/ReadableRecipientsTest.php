@@ -21,6 +21,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Notifications\Service\Notification\ReadableRecipients;
 use OCA\OpenRegister\Service\Object\ObjectReadRights;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
+use OCA\OpenRegister\Service\Object\PermissionCheckOptions;
 use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -33,6 +34,7 @@ use RuntimeException;
 #[UsesClass(Schema::class)]
 #[UsesClass(ObjectReadRights::class)]
 #[UsesClass(PermissionAsk::class)]
+#[UsesClass(PermissionCheckOptions::class)]
 class ReadableRecipientsTest extends TestCase {
 
 	private function object(): ObjectEntity {
