@@ -2,6 +2,18 @@
 
 Ruben, 5 December 2026: "build all remaining features on all our apps, one lane per app, without respinning containers; a single run per phase; get everything done today." The coordinator decides everything else; you decide everything inside your lane. Nothing waits for Ruben.
 
+## Never close another person's issue (Ruben, 10 Dec 2026)
+
+Only issues opened by rubenvdlinde may be closed by a lane or coordinator. This overrides every `Fixes #n` in your prompt, in issues/*-FIXES.md and in a batch.
+
+- Before closing an issue, or writing `Fixes`/`Closes`/`Resolves #n` in a PR body or commit, check its author: `gh issue view <n> -R ConductionNL/<repo> --json author -q .author.login`.
+- Author is NOT rubenvdlinde (Thijn, Wilco, Remko, any other person): write `Refs #n` instead (it does not auto-close), and when your fix lands post ONE comment on the issue naming the PR and what changed. The author closes it.
+- Bots (github-actions, dependabot) follow the earlier rules.
+- If you closed another person's issue, reopen it with a one-line comment saying why.
+- Never close or merge another developer's PR either (8 Dec rule).
+
+On 10 Dec the laptop reopened 93 issues by other people that fleet runs had closed on 8-10 Dec.
+
 ## Your scope
 
 Your routine prompt names your lane id (for example `or-03`, `keepiq`) and your repo. Your changes:

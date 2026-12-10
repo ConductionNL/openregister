@@ -1,5 +1,8 @@
 # integriq fix batches (lane work list)
 
+> **Rule (Ruben, 10 Dec): `Fixes #n` only for issues opened by rubenvdlinde. For anyone else's issue write `Refs #n` and comment when the fix lands; the author closes it. See APP-LANE.md.**
+
+
 Source: integriq-triage.md (256 issues against development f4fff1366, 2026-12-08). Each batch is one PR into `development`, cut from a fresh `development`. Security and data loss come first. Sizes: S < half a day, M about a day, L needs its own openspec change.
 
 Before starting, land or wait for these first: or-mod's port/4446-* and port/beta-* branches. They touch EndpointService, UserController, the job runner, the source form and the sync contract. We never merge other developers' PRs. bbrands02's #2719 (hyphen-folded auth header), #2720 (default connectors behind the setup wizard) and #2718 (ContractSweepNode end node) stay theirs, and no batch below duplicates them.

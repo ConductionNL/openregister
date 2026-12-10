@@ -1,5 +1,8 @@
 # nextcloud-vue: lane work list (from triage of 2026-12-08, development @7c960647)
 
+> **Rule (Ruben, 10 Dec): `Fixes #n` only for issues opened by rubenvdlinde. For anyone else's issue write `Refs #n` and comment when the fix lands; the author closes it. See APP-LANE.md.**
+
+
 Source rows with file:line evidence: `issues/nextcloud-vue-triage.md`. Every PR goes through the coordinator merge queue, `--base development`. One batch = one PR. No other developer has an open PR on any of these issues.
 Not in this list: 7 DECISION issues (wait for Ruben), 70 FIXED and 8 OTHER (close after Ruben's nod), #2810 (duplicate of #2635).
 

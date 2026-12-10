@@ -1,5 +1,8 @@
 # Launchpad issue fixes (Ruben, 8 Dec 2026)
 
+> **Rule (Ruben, 10 Dec): `Fixes #n` only for issues opened by rubenvdlinde. For anyone else's issue write `Refs #n` and comment when the fix lands; the author closes it. See APP-LANE.md.**
+
+
 Ruben asked to check launchpad's open issues and fix what needs fixing. Triage of every open issue against development 98e7ad5: `issues/launchpad-triage.md` (FIX table has file, approach and size per issue). 78 issues are already closed (fixed, duplicate, bot). This file is the work list.
 
 Rules: one batch = one PR into launchpad development, [skip ci], merged by the lane after local checks (APP-LANE.md). Reference the issues in the PR body as `Fixes #n` so they close on merge. Lease the batch first: `leases/lp-issues-<batch>.lease`. Do not touch thematiq (Thijn's open PRs cover it).

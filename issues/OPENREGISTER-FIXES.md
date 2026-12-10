@@ -1,5 +1,8 @@
 # OpenRegister fixes: lane work list
 
+> **Rule (Ruben, 10 Dec): `Fixes #n` only for issues opened by rubenvdlinde. For anyone else's issue write `Refs #n` and comment when the fix lands; the author closes it. See APP-LANE.md.**
+
+
 From the triage of 669 open issues (see openregister-triage.md). Each batch below is one PR-sized unit for a lane, base `main`. Security first, then data loss, then bugs, chores and features. Rows marked FIX? need the live check in their approach column before any code is written.
 
 Not planned here: #4241 is fixed in WilcoLouwerse's PR #9974, #11364 in bbrands02's PRs #11110/#11109 (we do not merge other developers' PRs and build nothing competing). #1955 is in Ruben's own PR #11461. DECISION rows wait for Ruben and are listed in the triage file.
