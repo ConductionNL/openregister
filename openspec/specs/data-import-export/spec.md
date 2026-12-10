@@ -1642,6 +1642,14 @@ another instance MUST create the register with the same schemas.
 - **WHEN** an administrator exports it with its records and imports the file on another instance
 - **THEN** that instance has a register `meldingen` with the schemas `melding` and `melder` and 40 records
 
+#### Scenario: A register's own Import takes an export of several of its schemas
+- **GIVEN** the register `meldingen` with the schemas `melding` and `melder`, and an export of it with records of both
+- **WHEN** an administrator imports that JSON file from the register's own Import, without choosing a schema
+- **THEN** each record is saved into the register's schema its `@self.schema` names, matched among that register's schemas only
+- **AND** a record naming a schema the register lacks is reported as unassigned and saved nowhere
+- **AND** a file naming none of the register's schemas is refused with "JSON import requires a specific schema"
+- @e2e exclude covered by PHPUnit ImportServiceImportFromJsonGoldenTest ('register, configuration export ...' cases); the dialog's file step is covered by the register import specs
+
 ### Requirement: A configuration package is published to a GitLab repository
 
 An administrator SHALL be able to publish a configuration package to a GitLab repository, as
