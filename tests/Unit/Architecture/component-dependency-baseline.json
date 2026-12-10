@@ -5,7 +5,7 @@
   "or a file naming OCA\\OpenRegister\\AppInfo\\ that is not listed here. Entries that no longer occur are",
   "allowed; a cleanup PR regenerates the file to shrink it. Never add an entry to get a green build."
  ],
- "generated_on": "d3faf959275d",
+ "generated_on": "0696bc464a30",
  "components": "sigrid.components.yaml",
  "scope_excludes": [
   ".*/[.]cache/.*",
@@ -1344,10 +1344,6 @@
   "lib/Service/Config/BundleCrossingGuard.php -> lib/Service/Rbac/CrossOrganisationMarkerChange.php",
   "lib/Service/Config/SchemaShareableConfigScanner.php -> lib/Db/SchemaCatalogInterface.php",
   "lib/Service/Config/ShareableConfigCatalogue.php -> lib/AppHost/Store/DeclaredShareableType.php",
-  "lib/Service/Config/Types/FlowShareableConfigType.php -> lib/Db/Flow.php",
-  "lib/Service/Config/Types/FlowShareableConfigType.php -> lib/Db/FlowMapperInterface.php",
-  "lib/Service/Config/Types/FlowShareableConfigType.php -> lib/Service/Flow/FlowCaller.php",
-  "lib/Service/Config/Types/FlowShareableConfigType.php -> lib/Service/Flow/FlowService.php",
   "lib/Service/Configuration/ConfigurationImportRecords.php -> lib/Db/MappingMapperInterface.php",
   "lib/Service/Configuration/ConfigurationServiceRegistrar.php -> lib/Db/AuditTrailMapperInterface.php",
   "lib/Service/Configuration/ConfigurationServiceRegistrar.php -> lib/Db/MagicMapperInterface.php",
