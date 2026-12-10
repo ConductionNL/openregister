@@ -98,6 +98,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
  * @uses \OCA\OpenRegister\Contract\BulkSaveOptions
  * @uses \OCA\OpenRegister\Contract\ObjectSelection
  * @uses \OCA\OpenRegister\Contract\SearchOptions
+ * @uses \OCA\OpenRegister\Controller\Support\CredentialCaller
  */
 class CredentialControllerTest extends TestCase {
 

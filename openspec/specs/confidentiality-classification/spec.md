@@ -21,17 +21,20 @@ least restrictive tier, when absent, requires none.
   "confidentialityTier", "clearance": {"confidential": "raadsleden"}}`
 - **WHEN** the schema is saved
 - **THEN** the annotation MUST be accepted with no validation error
+- @e2e exclude the schema editor has no confidentiality field, the block is schema JSON saved over the API; asserted by phpunit:ConfidentialityAnnotationValidatorTest::testAValidAnnotationIsAccepted and ConfidentialitySaveCheckTest::testAValidBlockLogsNothing
 
 #### Scenario: tierProperty must reference a declared property
 - **GIVEN** a schema whose `x-openregister-confidentiality.tierProperty` names a property not
   present in the schema's `properties`
 - **WHEN** the schema is saved
 - **THEN** the annotation MUST be rejected with an error naming the undeclared property
+- @e2e exclude the schema editor has no confidentiality field, the block is schema JSON saved over the API; asserted by phpunit:ConfidentialityAnnotationValidatorTest::testAnUndeclaredTierPropertyIsNamed; gap: the save is not refused; a faulty block is logged at error and fails closed (ConfidentialitySaveCheckTest::testAFaultyBlockIsLoggedAtErrorNamingSchemaAndFaultAndStillSaves)
 
 #### Scenario: clearance tier must be a member of tiers
 - **GIVEN** a schema whose `clearance` map contains a key not present in `tiers`
 - **WHEN** the schema is saved
 - **THEN** the annotation MUST be rejected with an error naming the unknown tier
+- @e2e exclude the schema editor has no confidentiality field, the block is schema JSON saved over the API; asserted by phpunit:ConfidentialityAnnotationValidatorTest::testAClearanceTierOutsideTiersIsNamed; gap: the save is not refused; a faulty block is logged at error and fails closed (ConfidentialitySaveCheckTest::testAFaultyBlockIsLoggedAtErrorNamingSchemaAndFaultAndStillSaves)
 
 #### Scenario: A tier absent from clearance inherits the next-less-restrictive requirement
 - **GIVEN** `tiers: ["public", "internal", "confidential"]` and `clearance: {"confidential":
@@ -59,6 +62,7 @@ date-time`.
   type `string` with no `date-time` format
 - **WHEN** the schema is saved
 - **THEN** the annotation MUST be rejected with an error naming the property and the required format
+- @e2e exclude the schema editor has no confidentiality field, the block is schema JSON saved over the API; asserted by phpunit:ConfidentialityAnnotationValidatorTest::testAReleasePropertyMustBeADateTime; gap: the save is not refused; a faulty block is logged at error and fails closed (ConfidentialitySaveCheckTest::testAFaultyBlockIsLoggedAtErrorNamingSchemaAndFaultAndStillSaves)
 
 ### Requirement: Read access to a classified object MUST require tier clearance or a met release condition
 For a schema declaring `x-openregister-confidentiality`, a read of an object MUST be denied unless
@@ -152,8 +156,10 @@ object-level read gate.
 - **WHEN** user `jan` (group `raadsleden`) reads `besluit-1`
 - **THEN** the rendered response MUST include `@self.confidentiality: {"tier": "confidential",
   "ground": "Gemeentewet art. 25", "releaseAt": null, "released": false}`
+- @e2e exclude no OpenRegister screen shows @self.confidentiality (the Metadata tab lists identity, location, ownership and lifecycle only); asserted by phpunit:RecordAnnotationsConfidentialityTest::testAnUnreleasedObjectMirrorsItsTierAndGround
 
 #### Scenario: Render mirror reflects a released object
 - **GIVEN** object `besluit-2` (tier `confidential`, `releaseAtProperty` in the past)
 - **WHEN** any caller with read access renders `besluit-2`
 - **THEN** `@self.confidentiality.released` MUST be `true`
+- @e2e exclude no OpenRegister screen shows @self.confidentiality (the Metadata tab lists identity, location, ownership and lifecycle only); asserted by phpunit:RecordAnnotationsConfidentialityTest::testTheReleaseFlagFollowsTheReleaseDate

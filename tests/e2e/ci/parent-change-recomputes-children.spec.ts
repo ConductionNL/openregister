@@ -25,6 +25,7 @@ import { execSync } from 'child_process'
 import { randomBytes } from 'crypto'
 import * as path from 'path'
 import { resolveBaseUrl } from '../base-url.ts'
+import { occPrefix } from '../occ-prefix.ts'
 
 const BASE = resolveBaseUrl()
 const STORAGE_STATE = path.resolve(__dirname, '..', '.auth', 'admin.json')
@@ -46,8 +47,7 @@ const NEW_NAME = `Omgevingsvergunning kappen ${RUN}`
  * @return The command output, or null when no occ is available.
  */
 function occ(args: string): string | null {
-	const prefix = process.env.OR_OCC
-		?? (process.env.NC_CONTAINER ? `docker exec -u www-data ${process.env.NC_CONTAINER} php occ` : null)
+	const prefix = occPrefix()
 	if (prefix === null) {
 		return null
 	}
