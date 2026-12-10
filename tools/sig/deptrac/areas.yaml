@@ -1026,6 +1026,8 @@ deptrac:
         - type: directory
           value: 'lib/Db/MagicMapper/RbacMatchValue[.]php$'
         - type: directory
+          value: 'lib/Db/MagicMapper/RbacNestedPathSql[.]php$'
+        - type: directory
           value: 'lib/Db/MagicMapper/RbacOperatorTerm[.]php$'
         - type: directory
           value: 'lib/Db/MagicMapper/RbacPermissionAsk[.]php$'
@@ -2707,6 +2709,8 @@ deptrac:
           value: 'lib/Service/Rbac/MetadataConditionFindingsInterface[.]php$'
         - type: directory
           value: 'lib/Service/Rbac/MountRefresh[.]php$'
+        - type: directory
+          value: 'lib/Service/Rbac/NestedMatchPath[.]php$'
         - type: directory
           value: 'lib/Service/Rbac/NarrowedAuthorization[.]php$'
         - type: directory
