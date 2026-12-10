@@ -3598,7 +3598,13 @@
         "Email already linked to this object": "Deze e-mail is al aan dit object gekoppeld",
         "No user logged in": "Geen gebruiker ingelogd",
         "Mail message not found": "E-mailbericht niet gevonden",
-        "Email link not found": "E-mailkoppeling niet gevonden"
+        "Email link not found": "E-mailkoppeling niet gevonden",
+        "Schema \"%s\" does not offer emergency access": "Schema \"%s\" biedt geen noodtoegang",
+        "Party \"%s\" cannot be its own parent": "Partij \"%s\" kan niet haar eigen ouder zijn",
+        "Object \"%s\" is not a party: its schema declares no party model": "Object \"%s\" is geen partij: het schema declareert geen partijmodel",
+        "The conversation with UUID %s does not exist": "Het gesprek met UUID %s bestaat niet",
+        "The agent with UUID %s does not exist": "De agent met UUID %s bestaat niet",
+        "You do not hold the special right %s in this organisation": "Je hebt het bijzondere recht %s niet in deze organisatie"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

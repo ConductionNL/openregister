@@ -3323,7 +3323,13 @@
         "Email already linked to this object": "To e-poštno sporočilo je že povezano s tem objektom",
         "No user logged in": "Noben uporabnik ni prijavljen",
         "Mail message not found": "E-poštnega sporočila ni mogoče najti",
-        "Email link not found": "Povezave e-pošte ni mogoče najti"
+        "Email link not found": "Povezave e-pošte ni mogoče najti",
+        "Schema \"%s\" does not offer emergency access": "Shema »%s« ne ponuja nujnega dostopa",
+        "Party \"%s\" cannot be its own parent": "Stranka »%s« ne more biti sama sebi nadrejena",
+        "Object \"%s\" is not a party: its schema declares no party model": "Objekt »%s« ni stranka: njegova shema ne deklarira modela stranke",
+        "The conversation with UUID %s does not exist": "Pogovor z UUID %s ne obstaja",
+        "The agent with UUID %s does not exist": "Agent z UUID %s ne obstaja",
+        "You do not hold the special right %s in this organisation": "V tej organizaciji nimate posebne pravice %s"
     },
     "pluralForm": "nplurals=4; plural=(n%100==1 ? 0 : n%100==2 ? 1 : n%100==3 || n%100==4 ? 2 : 3);",
     "plurals": {
