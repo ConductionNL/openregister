@@ -167,9 +167,9 @@ test.describe('unlink a Deck card, and the sticky default board and stack', () =
 		const card = tab.locator('.cn-deck-tab__card', { has: page.locator('.cn-deck-tab__card-title', { hasText: CARD }) })
 		await expect(card).toBeVisible({ timeout: 20_000 })
 
-		await card.locator('.cn-deck-tab__card-actions').getByRole('button').click()
+		// The card's only action, so NcActions draws it inline as an icon button.
 		const unlinked = page.waitForResponse((r) => r.request().method() === 'DELETE' && new URL(r.url()).pathname.endsWith(`/${uuids[0]}/deck/${cardId}`))
-		await page.getByRole('menuitem', { name: 'Unlink card' }).click()
+		await card.getByRole('button', { name: 'Unlink card' }).click()
 		expect((await unlinked).ok(), 'the unlink DELETE was refused').toBeTruthy()
 
 		// Gone from the tab, and from the record's link read.
