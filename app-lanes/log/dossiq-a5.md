@@ -1,0 +1,1 @@
+- 2026-12-10T09:21:37Z START dossiq-a5 (session-20261210T092126-0e160f3e). DOSSIQ-FIXES all built or live/external (per dossiq-a4 log); TASK-TRIAGE dossiq CLOUD row 7.2 is L1's. START dq-accruing-amount-guards (cov-newman-5 NOTE 09:17Z) branch app-lane/dossiq-a5/dq-accruing-amount-guards; lease dq-deadline-reporting (cov-newman-4 NOTE 05:38Z 9 Dec) [skip ci]
