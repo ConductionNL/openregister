@@ -140,6 +140,15 @@ fi
 php occ app:enable deck
 echo 'enabled deck'
 
+# An app that ships a credential-provider declaration (fixtures/e2ecredentials:
+# an info.xml and lib/Settings/credential-providers.json, no code). Copied in
+# and left DISABLED: only declared-credential-providers.spec.ts enables it, for
+# its own tests, so no other spec sees its declarations.
+if [ ! -d apps/e2ecredentials ]; then
+	cp -r "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/fixtures/e2ecredentials" apps/e2ecredentials
+fi
+echo 'placed the e2ecredentials stand-in (disabled)'
+
 # A stand-in for the OpenAnonymiser light ExApp (fixtures/openanonymiser_light:
 # an info.xml, no code). OpenRegister detects the ExApp by asking the app
 # manager whether that app id is enabled. Copied in and left DISABLED: only
