@@ -6,7 +6,7 @@
  * The objects an example set says one of its accounts has opened, and when,
  * such as the cases a handler looked at this morning. A read state lives in
  * OpenRegister's read-state table, keyed by user and object, not in a
- * register, so the set writes it through the read-state mapper and records
+ * register, so the set writes it through the Core object reader port and records
  * the pair. The reader is one of the set's own accounts. Remove puts the
  * objects back to unread for that account.
  *
@@ -31,8 +31,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\ExampleSet;
 
-use OCA\OpenRegister\Db\ObjectReadState;
-use OCA\OpenRegister\Db\ObjectReadStateMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use Psr\Container\ContainerInterface;
 
 /**
@@ -61,7 +60,7 @@ class ExampleSetReadStates extends ExampleSetEngineRows {
 	/**
 	 * Constructor.
 	 *
-	 * @param ContainerInterface $container Hands out the read-state mapper on first use.
+	 * @param ContainerInterface $container Hands out the Core object reader port on first use.
 	 *
 	 * @return void
 	 */
@@ -127,27 +126,16 @@ class ExampleSetReadStates extends ExampleSetEngineRows {
 	public function write(ExampleSetRow $row): array {
 		$data = $row->data;
 		return $this->userObjectWrite(
-			write: fn () => $this->mapper()->markSeen(sighting: $this->sighting(data: $data)),
+			write: fn () => $this->mapper()->markSeen(
+				userId: (string) $data['user'],
+				objectUuid: (string) $data['objectUuid'],
+				register: $this->textOrNull(value: ($data['register'] ?? null)),
+				schema: $this->textOrNull(value: ($data['schema'] ?? null)),
+				seenAt: ExampleSetDateValue::moment(value: ($data['seenAt'] ?? null))
+			),
 			data: $data
 		);
 	}//end write()
-
-	/**
-	 * The sighting a fragment row records: the account, the object, its scope and when.
-	 *
-	 * @param array<string, mixed> $data The row's filled fields.
-	 *
-	 * @return ObjectReadState The unsaved sighting.
-	 */
-	private function sighting(array $data): ObjectReadState {
-		$sighting = new ObjectReadState();
-		$sighting->setUserId((string) $data['user']);
-		$sighting->setObjectUuid((string) $data['objectUuid']);
-		$sighting->setRegister($this->textOrNull(value: ($data['register'] ?? null)));
-		$sighting->setSchema($this->textOrNull(value: ($data['schema'] ?? null)));
-		$sighting->setLastSeenAt(ExampleSetDateValue::moment(value: ($data['seenAt'] ?? null)));
-		return $sighting;
-	}//end sighting()
 
 	/**
 	 * Whether a written read state is no longer there.
@@ -160,7 +148,7 @@ class ExampleSetReadStates extends ExampleSetEngineRows {
 	 */
 	public function lost(array $entry): bool {
 		return $this->userObjectLost(
-			find: fn () => $this->mapper()->findOne(userId: (string) $entry['user'], objectUuid: (string) $entry['objectUuid'])
+			find: fn () => $this->mapper()->readState(userId: (string) $entry['user'], objectUuid: (string) $entry['objectUuid'])
 		);
 	}//end lost()
 
@@ -180,11 +168,11 @@ class ExampleSetReadStates extends ExampleSetEngineRows {
 	}//end revert()
 
 	/**
-	 * The read-state mapper.
+	 * The Core object reader port, which keeps the read states.
 	 *
-	 * @return ObjectReadStateMapperInterface
+	 * @return ObjectReaderInterface
 	 */
-	private function mapper(): ObjectReadStateMapperInterface {
-		return $this->container->get(ObjectReadStateMapperInterface::class);
+	private function mapper(): ObjectReaderInterface {
+		return $this->container->get(ObjectReaderInterface::class);
 	}//end mapper()
 }//end class

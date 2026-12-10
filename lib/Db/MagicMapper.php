@@ -10907,6 +10907,43 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	}//end readState()
 
 	/**
+	 * Record that a user saw an object, at $seenAt or now; an existing read state is refreshed.
+	 *
+	 * @param string        $userId     The user.
+	 * @param string        $objectUuid The object.
+	 * @param string|null   $register   The object's register, when known.
+	 * @param string|null   $schema     The object's schema, when known.
+	 * @param DateTime|null $seenAt     When it was seen, or null for now.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function markSeen(string $userId, string $objectUuid, ?string $register=null, ?string $schema=null, ?DateTime $seenAt=null): void {
+		$sighting = new ObjectReadState();
+		$sighting->setUserId($userId);
+		$sighting->setObjectUuid($objectUuid);
+		$sighting->setRegister($register);
+		$sighting->setSchema($schema);
+		$sighting->setLastSeenAt($seenAt);
+		$this->container->get(ObjectReadStateMapperInterface::class)->markSeen(sighting: $sighting);
+	}//end markSeen()
+
+	/**
+	 * Put an object back to unread for a user.
+	 *
+	 * @param string $userId     The user.
+	 * @param string $objectUuid The object.
+	 *
+	 * @return bool Whether a read state was removed.
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function markUnread(string $userId, string $objectUuid): bool {
+		return $this->container->get(ObjectReadStateMapperInterface::class)->markUnread(userId: $userId, objectUuid: $objectUuid);
+	}//end markUnread()
+
+	/**
 	 * Which of these UUIDs, all living in one register+schema table, may the caller read?
 	 *
 	 * The answer comes from the same access-control filter the single-object read

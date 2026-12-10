@@ -24,7 +24,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 
 use OCA\OpenRegister\Db\ObjectReadState;
-use OCA\OpenRegister\Db\ObjectReadStateMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetReadStates;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetRow;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -44,9 +44,9 @@ class ExampleSetReadStatesBehaviourTest extends TestCase {
 	/**
 	 * The read-state mapper.
 	 *
-	 * @var ObjectReadStateMapperInterface&MockObject
+	 * @var ObjectReaderInterface&MockObject
 	 */
-	private ObjectReadStateMapperInterface&MockObject $mapper;
+	private ObjectReaderInterface&MockObject $mapper;
 
 	/**
 	 * The class under test.
@@ -61,9 +61,9 @@ class ExampleSetReadStatesBehaviourTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->mapper = $this->createMock(ObjectReadStateMapperInterface::class);
+		$this->mapper = $this->createMock(ObjectReaderInterface::class);
 		$container    = $this->createMock(ContainerInterface::class);
-		$container->method('get')->with(ObjectReadStateMapperInterface::class)->willReturn($this->mapper);
+		$container->method('get')->with(ObjectReaderInterface::class)->willReturn($this->mapper);
 		$this->subject = new ExampleSetReadStates(container: $container);
 	}//end setUp()
 
@@ -98,14 +98,12 @@ class ExampleSetReadStatesBehaviourTest extends TestCase {
 	 */
 	public function testAWriteMarksTheSighting(): void {
 		$this->mapper->expects($this->once())->method('markSeen')->with(
-			$this->callback(
-				fn (ObjectReadState $s): bool => $s->getUserId() === 'anna'
-					&& $s->getObjectUuid() === 'o-1'
-					&& $s->getRegister() === '5'
-					&& $s->getSchema() === null
-					&& $s->getLastSeenAt()?->format('Y-m-d') === '2026-01-02'
-			)
-		)->willReturnArgument(0);
+			'anna',
+			'o-1',
+			'5',
+			null,
+			$this->callback(fn (?\DateTime $seenAt): bool => $seenAt?->format('Y-m-d') === '2026-01-02')
+		);
 
 		$result = $this->subject->write(row: new ExampleSetRow(app: 'alpha', key: 'r', data: ['user' => 'anna', 'objectUuid' => 'o-1', 'register' => 5, 'seenAt' => '2026-01-02T10:00:00Z']));
 
@@ -119,13 +117,12 @@ class ExampleSetReadStatesBehaviourTest extends TestCase {
 	 */
 	public function testAWriteWithoutAMomentAndAFailedWrite(): void {
 		$this->mapper->method('markSeen')->willReturnCallback(
-			function (ObjectReadState $s): ObjectReadState {
-				if ($s->getObjectUuid() === 'broken') {
+			function (string $userId, string $objectUuid, ?string $register = null, ?string $schema = null, ?\DateTime $seenAt = null): void {
+				if ($objectUuid === 'broken') {
 					throw new RuntimeException('duplicate');
 				}
 
-				$this->assertNull($s->getLastSeenAt());
-				return $s;
+				$this->assertNull($seenAt);
 			}
 		);
 
@@ -145,7 +142,7 @@ class ExampleSetReadStatesBehaviourTest extends TestCase {
 	 * @return void
 	 */
 	public function testAReadStateIsLostWhenNotFound(): void {
-		$this->mapper->expects($this->exactly(3))->method('findOne')->with('anna', 'o-1')
+		$this->mapper->expects($this->exactly(3))->method('readState')->with('anna', 'o-1')
 			->willReturnOnConsecutiveCalls(new ObjectReadState(), null, $this->throwException(new RuntimeException('db')));
 		$entry = ['user' => 'anna', 'objectUuid' => 'o-1'];
 

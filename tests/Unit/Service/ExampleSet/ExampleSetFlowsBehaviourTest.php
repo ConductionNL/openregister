@@ -70,6 +70,7 @@ class ExampleSetFlowsBehaviourTest extends TestCase {
 				[FlowVersionService::class, $this->versions],
 				[FlowService::class, $this->flowService],
 				[OrganisationServiceInterface::class, $this->organisations],
+				[\OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface::class, $this->organisations],
 			]
 		);
 		return new ExampleSetFlows($container);

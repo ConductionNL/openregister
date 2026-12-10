@@ -103,6 +103,7 @@ class ExampleSetFlowsGoldenTest extends TestCase {
 			FlowVersionService::class => $this->versions(),
 			FlowService::class        => $this->flowService(),
 			OrganisationServiceInterface::class => $this->createMock(OrganisationServiceInterface::class),
+			\OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface::class => $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface::class),
 		];
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(static fn (string $id): object => $services[$id]);

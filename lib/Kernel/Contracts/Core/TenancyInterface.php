@@ -142,4 +142,13 @@ interface TenancyInterface {
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
 	 */
 	public function organisationNames(): array;
+
+	/**
+	 * The organisation uuid a new entity is assigned to: the active organisation, else the default one.
+	 *
+	 * @return string|null
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function getOrganisationForNewEntity(): ?string;
 }//end interface

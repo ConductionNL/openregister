@@ -27,7 +27,6 @@ namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 
 use DateTime;
 use OCA\OpenRegister\Db\ObjectReadState;
-use OCA\OpenRegister\Db\ObjectReadStateMapper;
 use OCA\OpenRegister\Notifications\Db\Watcher;
 use OCA\OpenRegister\Notifications\Db\WatcherMapperInterface;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetNotes;
@@ -173,21 +172,21 @@ class ExampleSetUserObjectRowsGoldenTest extends TestCase {
 	 * @return void
 	 */
 	public function testReadStateWrite(): void {
-		$mapper = $this->createMock(ObjectReadStateMapper::class);
+		$mapper = $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface::class);
 		$mapper->expects($this->exactly(2))->method('markSeen')->willReturnCallback(
-			function (ObjectReadState $sighting) {
+			function (string $userId, string $objectUuid, ?string $register = null, ?string $schema = null, ?DateTime $seenAt = null): void {
 				static $call = 0;
 				$call++;
-				$args = [$sighting->getUserId(), $sighting->getObjectUuid(), $sighting->getRegister(), $sighting->getSchema(), $sighting->getSubSeen()];
+				$args = [$userId, $objectUuid, $register, $schema];
 				if ($call === 1) {
-					$this->assertSame(['alice', 'o-1', 'r', 's', null], $args);
-					$this->assertInstanceOf(DateTime::class, $sighting->getLastSeenAt());
-					$this->assertSame('2025-03-04T05:06:07+00:00', $sighting->getLastSeenAt()->format('c'));
-					return new ObjectReadState();
+					$this->assertSame(['alice', 'o-1', 'r', 's'], $args);
+					$this->assertInstanceOf(DateTime::class, $seenAt);
+					$this->assertSame('2025-03-04T05:06:07+00:00', $seenAt->format('c'));
+					return;
 				}
 
-				$this->assertSame(['bob', 'o-2', null, null, null], $args);
-				$this->assertNull($sighting->getLastSeenAt());
+				$this->assertSame(['bob', 'o-2', null, null], $args);
+				$this->assertNull($seenAt);
 				throw new RuntimeException('db down');
 			}
 		);
@@ -312,8 +311,8 @@ class ExampleSetUserObjectRowsGoldenTest extends TestCase {
 	 */
 	public function testLostAndRevert(): void {
 		$entry  = ['user' => 'alice', 'objectUuid' => 'o-1'];
-		$states = $this->createMock(ObjectReadStateMapper::class);
-		$states->method('findOne')->willReturnOnConsecutiveCalls(
+		$states = $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface::class);
+		$states->method('readState')->willReturnOnConsecutiveCalls(
 			new ObjectReadState(),
 			null,
 			$this->throwException(new RuntimeException('x'))
