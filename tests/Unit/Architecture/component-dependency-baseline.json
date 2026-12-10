@@ -5,7 +5,7 @@
   "or a file naming OCA\\OpenRegister\\AppInfo\\ that is not listed here. Entries that no longer occur are",
   "allowed; a cleanup PR regenerates the file to shrink it. Never add an entry to get a green build."
  ],
- "generated_on": "962d8e3bed34",
+ "generated_on": "e115bc455f24",
  "components": "sigrid.components.yaml",
  "scope_excludes": [
   ".*/[.]cache/.*",
@@ -1902,7 +1902,6 @@
   "lib/Service/Object/CorrectionService.php -> lib/Db/AuditTrail/ObjectAuditEventOptions.php",
   "lib/Service/Object/CorrectionService.php -> lib/Service/Object/CorrectionTarget.php",
   "lib/Service/Object/CorrectionServiceInterface.php -> lib/Service/Object/CorrectionTarget.php",
-  "lib/Service/Object/SaveObject.php -> lib/Db/AuditTrail.php",
   "lib/Service/ObjectAction/ObjectActionAudit.php -> lib/Db/AuditTrailMapperInterface.php",
   "lib/Service/ObjectAction/ObjectActionElevationAttribution.php -> lib/Db/AuditTrail.php",
   "lib/Service/ObjectAction/ObjectActionGate.php -> lib/Service/Object/PermissionHandlerInterface.php",
