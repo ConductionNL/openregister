@@ -408,6 +408,8 @@ class LeafProvidersMetadataTest extends TestCase {
 		$this->assertSame('comms', $provider->getGroup());
 		$this->assertSame('contacts', $provider->getRequiredApp());
 		$this->assertSame('link-table', $provider->getStorageStrategy());
+		// No extra permission: access inherits from object RBAC and the address books' own permissions.
+		$this->assertNull(actual: $provider->requiresPermission());
 	}//end testContactsProviderMetadata()
 
 	public function testContactsProviderListReturnsResultsArray(): void {
