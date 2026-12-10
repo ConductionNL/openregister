@@ -253,6 +253,22 @@ class MagicSearchHandlerMetadataOperatorTest extends TestCase {
 	}//end testAScalarStillMeansEquality()
 
 	/**
+	 * A `ne` on `uuid` leaves one object out, beside a criterion on another field.
+	 *
+	 * This is the `@self` bag the unique-field check sends on an update: the
+	 * organisation boundary plus "not the object being updated". A count that
+	 * cannot read its filters answers 0, which that check reads as "unique",
+	 * so the `ne` has to reach SQL and not be dropped.
+	 *
+	 * @return void
+	 */
+	public function testAUuidIsLeftOutBesideAnOrganisationCriterion(): void {
+		$captured = $this->invokeApply(['organisation' => ['isnull' => true], 'uuid' => ['ne' => 'abc']]);
+
+		$this->assertSame(['isNull(t._organisation)', 'neq(t._uuid,abc)'], $captured);
+	}//end testAUuidIsLeftOutBesideAnOrganisationCriterion()
+
+	/**
 	 * A null check must not ALSO emit an equality against the sentinel string.
 	 *
 	 * The branch had no `continue`, so `IS NOT NULL` produced

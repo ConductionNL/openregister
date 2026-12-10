@@ -3640,7 +3640,8 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         }
 
         $draftPolicy = new DraftStatusPolicy();
-        $isDraft     = $draftPolicy->isDraftWrite(object: $object, existing: $this->existingForDraftCheck(object: $object, uuid: $uuid));
+        $existing    = $this->existingForDraftCheck(object: $object, uuid: $uuid);
+        $isDraft     = $draftPolicy->isDraftWrite(object: $object, existing: $existing);
 
         if ($this->currentSchema->getHardValidation() !== true && $isDraft === false) {
             return;
@@ -3658,7 +3659,8 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         $result = $this->validateHandler->validateObject(
             object: $this->notSupplied()->stripForValidation(object: $object),
             schema: $this->currentSchema,
-            notSupplied: $notSupplied
+            notSupplied: $notSupplied,
+            uuid: $this->updatedUuidForUniqueCheck(uuid: $uuid, stored: $existing)
         );
 
         if ($result->isValid() === false) {
@@ -3666,6 +3668,46 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             throw new ValidationException(message: $meaningfulMessage, errors: $result->error());
         }
     }//end validateObjectIfRequired()
+
+    /**
+     * The uuid the unique-field check leaves out of its count: that of the stored object this write updates.
+     *
+     * Null unless a stored object of the current register and schema carries
+     * exactly this uuid. A create under a caller-chosen uuid updates nothing,
+     * so it leaves nothing out, and neither does the uuid of an object in
+     * another register: the count spans every register of the schema and has
+     * to keep finding that object. Only asked when the schema names a unique
+     * field, so no other save pays for the lookup.
+     *
+     * @param string|null       $uuid   The uuid the write names, null on a create.
+     * @param ObjectEntity|null $stored The stored object when this save already looked it up.
+     *
+     * @return string|null The uuid of the stored object, or null when there is none to leave out.
+     */
+    private function updatedUuidForUniqueCheck(?string $uuid, ?ObjectEntity $stored): ?string
+    {
+        if ($uuid === null || empty($this->currentSchema?->getConfiguration()['unique'] ?? null) === true) {
+            return null;
+        }
+
+        try {
+            $stored ??= $this->objectMapper->find(
+                $uuid,
+                register: $this->currentRegister,
+                schema: $this->currentSchema,
+                _rbac: false,
+                _multitenancy: false
+            );
+        } catch (\Throwable) {
+            return null;
+        }
+
+        if ($stored->getUuid() !== $uuid) {
+            return null;
+        }
+
+        return $uuid;
+    }//end updatedUuidForUniqueCheck()
 
     /**
      * The stored object, for deciding whether an update keeps a draft; null when the payload says.
