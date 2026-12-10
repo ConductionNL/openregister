@@ -1,5 +1,9 @@
 {
     "translations": {
+        "API version %s has been withdrawn. Use version %s.": "Verze API %s byla stažena. Použijte verzi %s.",
+        "Preview year must be between %s and %s.": "Rok náhledu musí být mezi %s a %s.",
+        "You may not perform \"%s\" on this object.": "Na tomto objektu nemůžete provést „%s“.",
+        "'%s' does not name a schema to read options from.": "„%s“ neuvádí schéma, ze kterého se čtou možnosti.",
         "You do not have the \"%s\" right.": "Nemáte právo „%s“.",
         "Identifier \"%s\" matches more than one object in this register and schema": "Identifikátor „%s“ odpovídá více než jednomu objektu v tomto registru a schématu",
         "Manifest not found for app \"%s\".": "Manifest pro aplikaci „%s“ nebyl nalezen.",

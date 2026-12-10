@@ -1,5 +1,9 @@
 {
     "translations": {
+        "API version %s has been withdrawn. Use version %s.": "API verzija %s je povučena. Koristite verziju %s.",
+        "Preview year must be between %s and %s.": "Godina pregleda mora biti između %s i %s.",
+        "You may not perform \"%s\" on this object.": "Ne možete izvršiti \"%s\" nad ovim objektom.",
+        "'%s' does not name a schema to read options from.": "\"%s\" ne imenuje shemu iz koje se čitaju opcije.",
         "You do not have the \"%s\" right.": "Nemate pravo \"%s\".",
         "Identifier \"%s\" matches more than one object in this register and schema": "Identifikator \"%s\" odgovara više od jednog objekta u ovom registru i shemi",
         "Manifest not found for app \"%s\".": "Manifest za aplikaciju \"%s\" nije pronađen.",

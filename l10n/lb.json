@@ -1,5 +1,9 @@
 {
     "translations": {
+        "API version %s has been withdrawn. Use version %s.": "D’API-Versioun %s gouf zréckgezunn. Benotzt d’Versioun %s.",
+        "Preview year must be between %s and %s.": "D’Virschauer Joer muss tëscht %s an %s leien.",
+        "You may not perform \"%s\" on this object.": "Dir däerft „%s“ op dësem Objet net ausféieren.",
+        "'%s' does not name a schema to read options from.": "„%s“ nennt kee Schema, aus deem Optioune gelies ginn.",
         "You do not have the \"%s\" right.": "Dir hutt d’Recht „%s“ net.",
         "Identifier \"%s\" matches more than one object in this register and schema": "D’Kennung „%s“ passt op méi wéi een Objet an dësem Register a Schema",
         "Manifest not found for app \"%s\".": "Manifest fir d’App „%s“ net fonnt.",

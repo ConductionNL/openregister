@@ -52,6 +52,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 					'No schema declares this notification' => 'Geen enkel schema declareert deze melding',
 					'Object "%s" is not a party' => 'Object "%s" is geen partij',
 					'"%s" follows no bundle' => '"%s" volgt geen bundel',
+					'API version %s has been withdrawn. Use version %s.' => 'API-versie %s is ingetrokken. Gebruik versie %s.',
 				];
 
 				return vsprintf(($nl[$text] ?? $text), $parameters);
@@ -160,6 +161,16 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => 'It follows no bundle'], 404));
 		$this->assertSame('It follows no bundle', $out->getData()['error']);
 	}//end testATemplateThatOpensWithItsValueIsTranslated()
+
+	/**
+	 * A template with two values carries both, in order (#1904 area 18).
+	 *
+	 * @return void
+	 */
+	public function testATemplateWithTwoValuesCarriesBoth(): void {
+		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => 'API version 1 has been withdrawn. Use version 2.'], 410));
+		$this->assertSame('API-versie 1 is ingetrokken. Gebruik versie 2.', $out->getData()['error']);
+	}//end testATemplateWithTwoValuesCarriesBoth()
 
 	/**
 	 * The fixed sentence that shares the start of the 'No schema %s' template is a key in
@@ -446,7 +457,8 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 	}//end testTheRequiredParameterRefusalsKeepTheirParameterNames()
 
 	/**
-	 * Every template is a key in every backend locale, and every translation keeps exactly one `%s`.
+	 * Every template is a key in every backend locale, and every translation keeps as many
+	 * `%s` as its template and no other `%`.
 	 *
 	 * @return void
 	 */
@@ -456,9 +468,11 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		foreach ($files as $file) {
 			$translations = json_decode((string)file_get_contents($file), true)['translations'];
 			foreach (ErrorMessageTranslationMiddleware::TEMPLATES as $template) {
+				$values = substr_count($template, '%s');
+				$this->assertSame($values, substr_count($template, '%'), 'template ' . $template);
 				$this->assertArrayHasKey($template, $translations, basename($file));
-				$this->assertSame(1, substr_count($translations[$template], '%s'), basename($file) . ': ' . $template);
-				$this->assertSame(1, substr_count($translations[$template], '%'), basename($file) . ': ' . $template);
+				$this->assertSame($values, substr_count($translations[$template], '%s'), basename($file) . ': ' . $template);
+				$this->assertSame($values, substr_count($translations[$template], '%'), basename($file) . ': ' . $template);
 			}
 		}
 	}//end testEveryTemplateIsInEveryCatalogueWithItsPlaceholder()

@@ -1,5 +1,9 @@
 {
     "translations": {
+        "API version %s has been withdrawn. Use version %s.": "Versiunea de API %s a fost retrasă. Folosiți versiunea %s.",
+        "Preview year must be between %s and %s.": "Anul de previzualizare trebuie să fie între %s și %s.",
+        "You may not perform \"%s\" on this object.": "Nu puteți efectua „%s” asupra acestui obiect.",
+        "'%s' does not name a schema to read options from.": "„%s” nu numește o schemă din care să se citească opțiunile.",
         "You do not have the \"%s\" right.": "Nu aveți dreptul „%s”.",
         "Identifier \"%s\" matches more than one object in this register and schema": "Identificatorul „%s” corespunde mai multor obiecte din acest registru și această schemă",
         "Manifest not found for app \"%s\".": "Manifestul pentru aplicația „%s” nu a fost găsit.",

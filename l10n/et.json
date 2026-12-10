@@ -1,5 +1,9 @@
 {
     "translations": {
+        "API version %s has been withdrawn. Use version %s.": "API versioon %s on tagasi võetud. Kasuta versiooni %s.",
+        "Preview year must be between %s and %s.": "Eelvaate aasta peab olema vahemikus %s kuni %s.",
+        "You may not perform \"%s\" on this object.": "Sa ei tohi selle objektiga toimingut „%s“ teha.",
+        "'%s' does not name a schema to read options from.": "„%s“ ei nimeta skeemi, millest valikuid lugeda.",
         "You do not have the \"%s\" right.": "Sul pole õigust „%s“.",
         "Identifier \"%s\" matches more than one object in this register and schema": "Identifikaator „%s“ vastab selles registris ja skeemis rohkem kui ühele objektile",
         "Manifest not found for app \"%s\".": "Rakenduse „%s“ manifesti ei leitud.",
