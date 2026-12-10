@@ -5,7 +5,7 @@
   "or a file naming OCA\\OpenRegister\\AppInfo\\ that is not listed here. Entries that no longer occur are",
   "allowed; a cleanup PR regenerates the file to shrink it. Never add an entry to get a green build."
  ],
- "generated_on": "33e128cab734",
+ "generated_on": "da18be423be0",
  "components": "sigrid.components.yaml",
  "scope_excludes": [
   ".*/[.]cache/.*",
@@ -1021,7 +1021,6 @@
   "lib/Files/Service/TextExtraction/EntityRecognitionHandler.php -> lib/Service/Anonymisation/TextDisclosureSource.php",
   "lib/Files/Service/TextExtraction/EntityRecognitionStores.php -> lib/Db/GdprEntityMapperInterface.php",
   "lib/Files/Service/TextExtraction/TextExtractionObjects.php -> lib/Db/MagicMapperInterface.php",
-  "lib/Files/Service/TextExtraction/TextExtractionObjects.php -> lib/Db/SchemaCatalogInterface.php",
   "lib/Files/Service/TextExtraction/TextExtractionStorage.php -> lib/Service/Quality/TextSignatureStore.php",
   "lib/Files/Service/TextExtractionService.php -> lib/Db/EntityRelation.php",
   "lib/Files/Service/TextExtractionService.php -> lib/Service/File/OcrWords.php",
@@ -2202,7 +2201,6 @@
   "lib/Service/ShareLinkService.php -> lib/Service/Sharing/ObjectShareLookup.php",
   "lib/Service/SharedSchemaDedupeService.php -> lib/Service/SharedSchemaDedupeServiceInterface.php",
   "lib/Service/Sharing/AccessLinkReaderFilters.php -> lib/Notifications/Service/Timeline/PublicTimelineInterface.php",
-  "lib/Service/Sharing/AccessLinkReaderFilters.php -> lib/Service/PropertyRbacHandlerInterface.php",
   "lib/Service/ShippedBaseline/ShippedConfigurationGuard.php -> lib/Db/AuditTrail.php",
   "lib/Service/ShippedBaseline/ShippedConfigurationGuard.php -> lib/Db/AuditTrailMapperInterface.php",
   "lib/Service/Survey/SurveyRecords.php -> lib/Db/SchemaCatalogInterface.php",
