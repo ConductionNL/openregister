@@ -35,7 +35,7 @@ import {
 			<!-- Objects KPI -->
 			<template #widget-count-objects>
 				<DashboardKpiCard
-					:loading="waiting"
+					:loading="waiting || totalsPending"
 					:label="t('openregister', 'Objects')"
 					:value="totalObjects"
 					:sub="objectsSub">
@@ -88,7 +88,7 @@ import {
 			<!-- Events KPI (range-driven) -->
 			<template #widget-count-events>
 				<DashboardKpiCard
-					:loading="waiting"
+					:loading="waiting || totalsPending"
 					:label="t('openregister', 'Events')"
 					:value="totalEventsInRange">
 					<template #icon>
@@ -269,6 +269,19 @@ export default {
 		 */
 		waiting() {
 			return this.isLoading && !this.hasData
+		},
+
+		/**
+		 * Whether the System Totals are still being read for the first time.
+		 * The Objects and Events cards read them; until they arrive the cards
+		 * show a loading icon, also when the charts already answered, instead
+		 * of a 0 that reads as "no objects" (openregister#10010).
+		 *
+		 * @spec openspec/specs/built-in-dashboards/spec.md#requirement-the-app-opens-on-a-dashboard-of-registers-counts-and-activity-req-ads-002
+		 * @return {boolean}
+		 */
+		totalsPending() {
+			return dashboardStore.loading === true && !dashboardStore.getSystemTotals
 		},
 
 		isLoading() {

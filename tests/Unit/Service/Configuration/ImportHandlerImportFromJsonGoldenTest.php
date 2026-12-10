@@ -85,6 +85,12 @@ use ReflectionMethod;
  * @uses \OCA\OpenRegister\Service\Configuration\ShippedRegisterBaseline
  * @uses \OCA\OpenRegister\Service\Configuration\TraceArguments
  * @uses \OCA\OpenRegister\Service\Configuration\UnenforcedRbacDeclarations
+ * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
+ * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
+ * @uses \OCA\OpenRegister\Contract\ObjectSelection
+ * @uses \OCA\OpenRegister\Contract\SaveActor
+ * @uses \OCA\OpenRegister\Contract\SavePolicy
+ * @uses \OCA\OpenRegister\Contract\SearchOptions
  */
 class ImportHandlerImportFromJsonGoldenTest extends TestCase {
 

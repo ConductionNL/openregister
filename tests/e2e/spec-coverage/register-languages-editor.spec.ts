@@ -9,6 +9,13 @@
  *    the register's objects are untouched.
  * 2. Reordering: moving `en` above `nl` and saving stores `["en", "nl"]`, and
  *    `en` carries the default badge when the dialog opens again.
+ * 3. Removing: removing `de` asks first, with the warning that its
+ *    translations stay; once confirmed and saved the register holds
+ *    `["nl", "en"]` and the object still carries its German text.
+ * 4. The default language cannot be removed: the attempt is refused with the
+ *    reason and the list is unchanged.
+ * 5. Native names: each listed language carries its own name (NL Nederlands),
+ *    and the add field offers every ISO 639-1 language as "Deutsch (de)".
  *
  * Hermetic: it seeds its own register (and one object) over the API and
  * removes them afterwards.
@@ -95,7 +102,14 @@ test.describe('register language list', () => {
 			},
 		})
 		const schema = await api.post(`${API}/schemas`, {
-			data: { title: `Talen ${RUN}`, slug: `talen-${RUN}`, properties: { title: { type: 'string', order: 1 } } },
+			data: {
+				title: `Talen ${RUN}`,
+				slug: `talen-${RUN}`,
+				properties: {
+					title: { type: 'string', order: 1 },
+					omschrijving: { type: 'string', translatable: true, order: 2 },
+				},
+			},
 		})
 		expect(schema.status(), await schema.text()).toBe(201)
 		schemas.push(String((await schema.json()).id))
@@ -124,7 +138,7 @@ test.describe('register language list', () => {
 
 		const dialog = await openEdit(page, id)
 		expect(await rows(dialog)).toEqual(['NL', 'EN'])
-		await dialog.getByRole('textbox', { name: 'BCP 47 tag (e.g. nl, en, ar-SA)' }).fill('de')
+		await dialog.getByRole('combobox', { name: 'BCP 47 tag (e.g. nl, en, ar-SA)' }).fill('de')
 		await dialog.getByRole('button', { name: 'Add', exact: true }).click()
 		expect(await rows(dialog)).toEqual(['NL', 'EN', 'DE'])
 		await dialog.getByRole('button', { name: 'Save' }).click()
@@ -153,5 +167,81 @@ test.describe('register language list', () => {
 		const first = dialog.locator('.register-languages-editor__row').first()
 		await expect(first).toContainText('EN')
 		await expect(first.locator('.register-languages-editor__default')).toHaveText('default')
+	})
+
+	/**
+	 * @e2e register-i18n::remove-a-language-from-a-register
+	 */
+	test('removing de warns first, stores nl, en and keeps the German text', async ({ page }) => {
+		const id = await seedRegister(['nl', 'en', 'de'], [Number(schemas[0])])
+		const created = await api.post(`${API}/objects/${id}/${schemas[0]}`, {
+			data: { title: `Bankje ${RUN}`, omschrijving: { nl: 'Een bank in het park', de: 'Eine Bank im Park' } },
+		})
+		expect(created.status(), await created.text()).toBe(201)
+		const objectId = (await created.json())['@self'].id
+
+		const dialog = await openEdit(page, id)
+		expect(await rows(dialog)).toEqual(['NL', 'EN', 'DE'])
+		await dialog.locator('.register-languages-editor__row').nth(2).getByRole('button', { name: 'Remove' }).click()
+
+		// Nothing is removed until the admin confirms the warning.
+		const confirm = dialog.getByRole('alertdialog')
+		await expect(confirm).toContainText('DE')
+		await expect(confirm).toContainText('Removing a language does not delete existing translations. They will be hidden but preserved.')
+		expect(await rows(dialog)).toEqual(['NL', 'EN', 'DE'])
+		await confirm.getByRole('button', { name: 'Remove' }).click()
+		await expect(confirm).toBeHidden()
+		expect(await rows(dialog)).toEqual(['NL', 'EN'])
+		await dialog.getByRole('button', { name: 'Save' }).click()
+
+		await expect.poll(() => languagesOf(id), { timeout: 30_000 }).toEqual(['nl', 'en'])
+		const stored = await api.get(`${API}/objects/${id}/${schemas[0]}/${objectId}?_translations=all`)
+		expect(stored.status(), await stored.text()).toBe(200)
+		expect((await stored.json()).omschrijving).toMatchObject({ nl: 'Een bank in het park', de: 'Eine Bank im Park' })
+	})
+
+	/**
+	 * @e2e register-i18n::cannot-remove-the-default-language
+	 */
+	test('removing the default language is refused with the reason', async ({ page }) => {
+		const id = await seedRegister(['nl', 'en'])
+
+		const dialog = await openEdit(page, id)
+		await dialog.locator('.register-languages-editor__row').first().getByRole('button', { name: 'Remove' }).click()
+		await expect(dialog.locator('.register-languages-editor__error')).toHaveText(
+			'The default language cannot be removed. Change the default language first.',
+		)
+		await expect(dialog.getByRole('alertdialog')).toHaveCount(0)
+		expect(await rows(dialog)).toEqual(['NL', 'EN'])
+
+		await dialog.getByRole('button', { name: 'Save' }).click()
+		await expect.poll(() => languagesOf(id), { timeout: 30_000 }).toEqual(['nl', 'en'])
+	})
+
+	/**
+	 * @e2e register-i18n::language-selector-shows-native-names
+	 */
+	test('languages are named in themselves, and the add field offers every ISO 639-1 language', async ({ page }) => {
+		const id = await seedRegister(['nl', 'en'])
+
+		const dialog = await openEdit(page, id)
+		const rowsNative = dialog.locator('.register-languages-editor__row .register-languages-editor__native')
+		await expect(rowsNative).toHaveText(['Nederlands', 'English'])
+
+		const input = dialog.getByRole('combobox', { name: 'BCP 47 tag (e.g. nl, en, ar-SA)' })
+		const listId = await input.getAttribute('list')
+		expect(listId).toBeTruthy()
+		const options = page.locator(`datalist[id="${listId}"] option`)
+		// 183 ISO 639-1 languages, less the two the register already has.
+		await expect(options).toHaveCount(181)
+		const labels = await options.evaluateAll((nodes) => nodes.map((node) => (node as HTMLOptionElement).label))
+		expect(labels).toEqual(expect.arrayContaining(['Deutsch (de)', 'français (fr)', 'español (es)']))
+		expect(labels).not.toContain('Nederlands (nl)')
+
+		// Picking a suggestion adds its code.
+		await input.fill('de')
+		await dialog.getByRole('button', { name: 'Add', exact: true }).click()
+		expect(await rows(dialog)).toEqual(['NL', 'EN', 'DE'])
+		await expect(rowsNative.nth(2)).toHaveText('Deutsch')
 	})
 })

@@ -5643,3 +5643,4 @@ Repair/AdoptAuditTombstoneLedger.php,,Repair,,,,,Compliance
 Listener/BrokerSessionNonceListener.php,,Listener,,,,,Integrations
 Service/Deferral/DeferredEntryStore.php,,Service,,,,,Core
 Kernel/Contracts/Core/ObjectReadAccessInterface.php,,Kernel,,,,,Core
+Kernel/Contracts/Core/ObjectGrantResolverInterface.php,,Kernel,,,,,Core

@@ -293,7 +293,7 @@ A draft holds half-filled form input, and its creation listeners are held until 
 
 ### Requirement: A data-subject request also finds the subject in drafts
 
-The entity index is filled by the detector when an object is created or updated, and a draft holds those listeners until it leaves draft, so a name or an e-mail address typed into a half-filled form is never indexed. Discovery SHALL therefore also read the drafts of every register and schema (`_drafts: only`, RBAC and tenant scoping as for every other source) and keep each draft that holds the subject in a text value at any depth. Under the `exact` match mode the subject SHALL stand as a whole word (no letter or digit right before or after it, case-insensitive); under `ilike` any case-insensitive substring SHALL match. The text values that hold the subject SHALL be returned as the hit's matched values with category `draft`, so an erasure scrubs exactly those (openregister#4708).
+The entity index is filled by the detector when an object is created or updated, and a draft holds those listeners until it leaves draft, so a name or an e-mail address typed into a half-filled form is never indexed. Discovery SHALL therefore also read the drafts of every register and schema, and only the drafts (`_drafts: true`, the list lens's drafts-alone value; RBAC and tenant scoping as for every other source) and keep each draft that holds the subject in a text value at any depth. Under the `exact` match mode the subject SHALL stand as a whole word (no letter or digit right before or after it, case-insensitive); under `ilike` any case-insensitive substring SHALL match. The text values that hold the subject SHALL be returned as the hit's matched values with category `draft`, so an erasure scrubs exactly those (openregister#4708).
 
 #### Scenario: an address typed into a draft note is found
 
@@ -308,6 +308,13 @@ The entity index is filled by the detector when an object is created or updated,
 - **WHEN** the handler requests `jan` in `exact` mode
 - **THEN** only `Jan de Vries` is returned; in `ilike` mode both are
 - @e2e exclude {service consumed by apps; pinned by SubjectDraftTextIndexTest::testExactIsAWholeWordAndIlikeASubstring}
+
+#### Scenario: a published record that mentions the subject is not a draft hit
+
+- **GIVEN** a published object whose free-text `note` mentions the subject, and no index entry for it
+- **WHEN** the handler previews an erasure for that subject
+- **THEN** the draft pass does not read that object and it is not among the hits, so a whole-object erasure does not destroy it
+- @e2e exclude {service consumed by apps; pinned by SubjectDraftTextIndexTest::testTheSearchAsksTheLensForDraftsAlone}
 
 ### Requirement: A removed draft leaves no values in the audit trail
 
