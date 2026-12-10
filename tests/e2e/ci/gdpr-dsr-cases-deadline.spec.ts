@@ -12,6 +12,7 @@ import type { APIRequestContext, Page } from '@playwright/test'
  * @e2e gdpr-data-subject-rights::a-new-data-subject-request-starts-in-the-received-state
  * @e2e gdpr-data-subject-rights::the-lifecycle-annotation-governs-allowed-status-transitions
  * @e2e gdpr-data-subject-rights::overdue-detection
+ * @e2e dsar-policy-pack::a-denial-ground-shows-jurisdiction-wording-from-the-pack
  *
  * The GIVEN is a request created through POST /api/v1/gdpr/cases, the door a
  * consuming app (pipelinq) uses; the page has no create button. The request
@@ -155,5 +156,41 @@ test.describe('gdpr-data-subject-rights: a request on the Cases tab', () => {
 		const detail = await openRequest(page, late)
 		await expect(fact(page, 'Days remaining')).toContainText(/Overdue by \d+ day\(s\)/)
 		await expect(detail).toBeVisible()
+	})
+
+	test('a denial ground on a case reads its wording and citation from that case\'s jurisdiction pack', async ({ page }) => {
+		// The seeded nl-example pack maps manifestly-unfounded to Dutch wording;
+		// the default pack maps the same key to English. The case names its
+		// jurisdiction, so only the Dutch label and citation may appear.
+		const subject = `denial-${RUN}@example.org`
+		await createRequest(subject, new Date(Date.now() - DAY), { handler: ADMIN, jurisdiction: 'nl-example' })
+
+		await openCases(page)
+		const detail = await openRequest(page, subject)
+		await detail.locator('.caseActionsRow').getByRole('button', { name: 'Start Verifying', exact: true }).click()
+		await expect(detail.locator('.caseDetailHeader .badge')).toHaveText('Verifying')
+
+		await detail.getByRole('button', { name: 'Compose denial' }).click()
+		const dialog = page.getByRole('dialog', { name: 'Compose denial' })
+		await dialog.getByRole('combobox', { name: 'Denial ground' }).click()
+		const options = page.getByRole('option')
+		await expect(options).toHaveText(['Kennelijk ongegrond of buitensporig verzoek'])
+		await options.first().click()
+		await expect(dialog.locator('.denialCitation')).toContainText('AVG art. 12 lid 5 (illustratief)')
+		await expect(dialog).not.toContainText('GDPR Art 12(5)')
+
+		await dialog.getByRole('button', { name: 'Draft denial' }).click()
+		await expect(dialog).toHaveCount(0)
+		await expect(detail.locator('.caseDetailHeader .badge')).toHaveText('Denial drafted')
+		await expect(fact(page, 'Recorded ground')).toHaveText('Kennelijk ongegrond of buitensporig verzoek')
+
+		// The same one-field write records the regulator reference (it was a
+		// whole-object PUT, refused as missing subjectId/type/receivedAt), and
+		// only then may the denial be finalised.
+		await detail.getByRole('textbox', { name: 'Record a regulator reference' }).fill(`AP-${RUN}`)
+		await detail.getByRole('button', { name: 'Save reference' }).click()
+		await expect(fact(page, 'Regulator reference')).toHaveText(`AP-${RUN}`)
+		await detail.locator('.caseActionsRow').getByRole('button', { name: 'Finalise Denial', exact: true }).click()
+		await expect(detail.locator('.caseDetailHeader .badge')).toHaveText('Refused')
 	})
 })

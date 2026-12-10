@@ -11,7 +11,7 @@ import { useAvgStore } from './avg.js'
 
 jest.mock('@nextcloud/axios', () => ({
 	__esModule: true,
-	default: { get: jest.fn(), post: jest.fn(), put: jest.fn(), delete: jest.fn() },
+	default: { get: jest.fn(), post: jest.fn(), put: jest.fn(), patch: jest.fn(), delete: jest.fn() },
 }))
 jest.mock('@nextcloud/router', () => ({ __esModule: true, generateUrl: jest.fn((path) => `/index.php${path}`) }))
 
@@ -64,7 +64,7 @@ describe.each(Object.keys(ACTIONS))('avg.%s', (action) => {
 
 	it.each(Object.keys(REFUSALS))('on a %s refusal', async (refusal) => {
 		const seen = []
-		for (const verb of ['get', 'post', 'put', 'delete']) {
+		for (const verb of ['get', 'post', 'put', 'patch', 'delete']) {
 			axios[verb].mockImplementation(() => {
 				seen.push([verb, store.loading, store.error])
 				return Promise.reject(REFUSALS[refusal])
@@ -87,7 +87,7 @@ describe.each(Object.keys(ACTIONS))('avg.%s', (action) => {
 
 	it('clears the loading flag after an answer', async () => {
 		const seen = []
-		for (const verb of ['get', 'post', 'put', 'delete']) {
+		for (const verb of ['get', 'post', 'put', 'patch', 'delete']) {
 			axios[verb].mockImplementation(() => {
 				seen.push([verb, store.loading, store.error])
 				return Promise.resolve({ data: { results: [], packs: [], jurisdiction: 'nl' } })

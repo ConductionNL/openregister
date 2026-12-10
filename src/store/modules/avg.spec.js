@@ -15,6 +15,7 @@ jest.mock('@nextcloud/axios', () => ({
 		get: jest.fn(),
 		post: jest.fn(),
 		put: jest.fn(),
+		patch: jest.fn(),
 	},
 }))
 
@@ -157,7 +158,7 @@ describe('AVG store — DSAR case management', () => {
 
 	describe('draftDenial', () => {
 		it('records the ground then posts the draftDenial transition', async () => {
-			axios.put.mockResolvedValueOnce({
+			axios.patch.mockResolvedValueOnce({
 				data: { uuid: 'c1', denialGround: 'third-party-rights' },
 			})
 			axios.post.mockResolvedValueOnce({
@@ -165,7 +166,7 @@ describe('AVG store — DSAR case management', () => {
 			})
 			const store = useAvgStore()
 			await store.draftDenial('c1', 'third-party-rights')
-			expect(axios.put).toHaveBeenCalledWith(
+			expect(axios.patch).toHaveBeenCalledWith(
 				expect.stringContaining(
 					'/api/v1/objects/data-subject-requests/dataSubjectRequest/c1',
 				),
