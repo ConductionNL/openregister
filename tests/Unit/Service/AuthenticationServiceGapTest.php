@@ -206,4 +206,29 @@ class AuthenticationServiceGapTest extends TestCase {
 		$this->assertEquals('my-app-id', $decodedPayload['sub']);
 		$this->assertEquals('my-app-id', $decodedPayload['iss']);
 	}
+
+	/**
+	 * A DeCOS configuration without tokenLocation is read without an undefined-index warning.
+	 *
+	 * The request itself goes to a closed local port, so it fails; what matters is that the
+	 * configuration was read cleanly before the call.
+	 */
+	public function testFetchDecosTokenWithoutTokenLocationRaisesNoWarning(): void {
+		$warnings = [];
+		set_error_handler(static function (int $errno, string $errstr) use (&$warnings): bool {
+			$warnings[] = $errstr;
+			return true;
+		});
+
+		try {
+			$this->service->fetchDecosToken(['tokenUrl' => 'http://127.0.0.1:1/token', 'user' => 'u']);
+			$this->fail('A closed port cannot answer.');
+		} catch (\GuzzleHttp\Exception\GuzzleException $e) {
+			// Expected: nothing listens there.
+		} finally {
+			restore_error_handler();
+		}
+
+		$this->assertSame([], $warnings);
+	}
 }

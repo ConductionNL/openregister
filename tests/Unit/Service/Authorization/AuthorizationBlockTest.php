@@ -146,6 +146,7 @@ class AuthorizationBlockTest extends TestCase {
 			'an array value' => [['field' => 'afdeling', 'operator' => 'equals', 'value' => ['$in' => ['a']]]],
 			'a native variable as literal' => [['field' => 'afdeling', 'operator' => 'equals', 'value' => '$userId']],
 			'not an object' => ['afdeling=a'],
+			'a list holding no object' => [['afdeling=a']],
 		];
 	}
 
@@ -161,6 +162,20 @@ class AuthorizationBlockTest extends TestCase {
 		$this->assertSame(
 			['read' => []],
 			(new AuthorizationBlock())->normalise(authorization: ['read' => [], 'conditions' => ['read' => $condition]])
+		);
+	}
+
+	/**
+	 * A condition on an action whose rules are not a list starts that action's list afresh.
+	 *
+	 * @return void
+	 */
+	public function testAConditionReplacesRulesThatAreNotAList(): void {
+		$this->assertSame(
+			['read' => [['group' => 'authenticated', 'match' => ['afdeling' => 'a']]]],
+			(new AuthorizationBlock())->normalise(
+				authorization: ['read' => 'public', 'conditions' => ['read' => ['field' => 'afdeling', 'operator' => 'equals', 'value' => 'a']]]
+			)
 		);
 	}
 

@@ -34,11 +34,11 @@ use OCA\OpenRegister\Service\Credential\CredentialBrokerService;
 use OCA\OpenRegister\Service\Credential\CredentialMint;
 use OCA\OpenRegister\Service\Credential\CredentialMintOptions;
 use OCA\OpenRegister\Service\Credential\CredentialStore;
-use OCA\OpenRegister\Service\Credential\OAuth2CredentialObjects;
 use OCA\OpenRegister\Service\Exchange\BrokeredKeys;
 use OCA\OpenRegister\Service\Exchange\ExportKeyException;
 use OCA\OpenRegister\Service\Exchange\OneUseJobKey;
 use PHPUnit\Framework\MockObject\MockObject;
+use OCA\OpenRegister\Tests\Unit\Support\BrokerOverCredentialObjects;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
@@ -58,8 +58,14 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions
  * @uses   \OCA\OpenRegister\Service\WriteCause
  * @uses   \OCA\OpenRegister\Service\CauseFrame
+ * @uses \OCA\OpenRegister\Contract\ObjectDeletion
+ * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
+ * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
+ * @uses \OCA\OpenRegister\Db\LockTerms
+ * @uses \OCA\OpenRegister\Db\SoftDeletion
  */
 class OneUseJobKeyTest extends TestCase {
+	use BrokerOverCredentialObjects;
 
 	private const ORG = 'org-a';
 
@@ -84,9 +90,9 @@ class OneUseJobKeyTest extends TestCase {
 	private OneUseJobKey $jobKey;
 
 	protected function setUp(): void {
-		$this->broker  = $this->createMock(CredentialBrokerService::class);
 		$this->objects = $this->createMock(ObjectOperationsInterface::class);
 		$this->store   = $this->createMock(CredentialStore::class);
+		$this->broker  = $this->brokerOver(objects: $this->objects, store: $this->store);
 
 		$this->broker->method('mintCredential')->willReturnCallback(
 			function (CredentialMint $mint, CredentialMintOptions $options): ObjectEntity {
@@ -120,7 +126,7 @@ class OneUseJobKeyTest extends TestCase {
 		$this->objects->method('setRegister')->willReturnSelf();
 		$this->objects->method('setSchema')->willReturnSelf();
 
-		$keys         = new BrokeredKeys($this->broker, new OAuth2CredentialObjects($this->objects), $this->store, new NullLogger());
+		$keys         = new BrokeredKeys($this->broker, new NullLogger());
 		$this->jobKey = new OneUseJobKey($keys, $this->objects);
 	}//end setUp()
 
@@ -243,7 +249,7 @@ class OneUseJobKeyTest extends TestCase {
 			self::entity(uuid: 'stale', provider: 'openregister-job-key', createdAt: '2026-11-01T00:00:00+00:00'),
 		]);
 		$jobKey = new OneUseJobKey(
-			new BrokeredKeys($this->broker, new OAuth2CredentialObjects($this->objects), $store, new NullLogger()),
+			new BrokeredKeys($this->brokerOver(objects: $this->objects, store: $store), new NullLogger()),
 			$this->objects
 		);
 

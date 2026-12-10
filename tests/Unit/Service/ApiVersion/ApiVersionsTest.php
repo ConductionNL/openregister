@@ -23,6 +23,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\ApiVersion;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\ApiVersionsInterface;
 use OCA\OpenRegister\Service\ApiVersion\ApiCapabilitiesServiceInterface;
 use OCA\OpenRegister\Service\ApiVersion\ApiVersion;
 use OCA\OpenRegister\Service\ApiVersion\ApiVersionCatalogueInterface;
@@ -48,6 +49,7 @@ final class ApiVersionsTest extends TestCase {
 
 		$negotiator = $this->createMock(ApiVersionNegotiatorInterface::class);
 		$negotiator->expects($this->once())->method('negotiate')->with($request)->willReturn($negotiation);
+		$negotiator->expects($this->once())->method('acceptableIdentifiers')->willReturn(['1', '2']);
 
 		$capabilities = $this->createMock(ApiCapabilitiesServiceInterface::class);
 		$capabilities->expects($this->once())->method('publicCapabilities')->willReturn(['versions' => ['1']]);
@@ -58,5 +60,10 @@ final class ApiVersionsTest extends TestCase {
 		$this->assertSame($version, $versions->current());
 		$this->assertSame($negotiation, $versions->negotiate(request: $request));
 		$this->assertSame(['versions' => ['1']], $versions->publicCapabilities());
+		$this->assertSame(['1', '2'], $versions->acceptableIdentifiers());
+	}
+
+	public function testThePortsResponseHeaderIsTheNegotiatorsLiteral(): void {
+		$this->assertSame(ApiVersionNegotiatorInterface::RESPONSE_HEADER, ApiVersionsInterface::RESPONSE_HEADER);
 	}
 }

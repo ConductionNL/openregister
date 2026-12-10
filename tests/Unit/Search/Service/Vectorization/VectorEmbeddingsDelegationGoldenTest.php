@@ -49,6 +49,7 @@ use OCA\OpenRegister\Search\Service\Vectorization\HybridSearchRequest;
  * @uses \OCA\OpenRegister\Search\Service\Vectorization\Handlers\KeywordFusion
  * @uses \OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorQuery
  * @uses \OCA\OpenRegister\Search\Service\Vectorization\HybridSearchRequest
+ * @uses \OCA\OpenRegister\Search\Service\Vectorization\SemanticSearchRequest
  */
 final class VectorEmbeddingsDelegationGoldenTest extends TestCase {
 

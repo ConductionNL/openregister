@@ -133,6 +133,11 @@ use OCA\OpenRegister\Db\MagicMapper\MagicRbacSupport;
  * @uses \OCA\OpenRegister\Service\Rbac\TokenGrantNarrower
  * @uses \OCA\OpenRegister\Service\Rbac\UndecidablePosture
  * @uses \OCA\OpenRegister\Db\MagicMapper\RegistryLens
+ * @uses \OCA\OpenRegister\Db\MagicMapper\RbacMatchValue
+ * @uses \OCA\OpenRegister\Service\Rbac\NarrowedAuthorization
+ * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses \OCA\OpenRegister\Service\Rbac\NestedMatchPath
  */
 class MagicSearchHandlerPublicReadBranchTest extends TestCase {
 

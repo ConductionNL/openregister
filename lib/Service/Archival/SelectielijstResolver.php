@@ -314,9 +314,6 @@ class SelectielijstResolver {
 	 */
 	private function publishedVersionOf(ObjectEntity $entry): ?string {
 		$data = $entry->getObject();
-		if (is_array($data) === false) {
-			return null;
-		}
 
 		return ArchivalText::fromStringOrInt(value: ($data['versie'] ?? ($data['version'] ?? null)));
 	}//end publishedVersionOf()

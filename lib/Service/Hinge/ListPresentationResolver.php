@@ -77,7 +77,7 @@ class ListPresentationResolver implements ListPresentationResolverInterface {
 	 */
 	public function resolve(Schema $schema): array {
 		$declaration = $schema->getListPresentation();
-		$properties = ($schema->getProperties() ?? []);
+		$properties = $schema->getProperties();
 
 		if ($declaration['columns'] === [] && $declaration['searchFields'] === []) {
 			return self::UNDECLARED;

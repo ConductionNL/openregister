@@ -43,6 +43,8 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\OpenRegister\Service\PropertyRbacRules
  * @uses   \OCA\OpenRegister\Service\Lifecycle\StateFieldLists
  * @uses   \OCA\OpenRegister\Service\Lifecycle\StateFieldRules
+ * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Service\Rbac\WriteOnlyPathWalker
  */
 final class PropertyRbacHandlerStateFieldRulesDirectTest extends TestCase {
 

@@ -33,7 +33,7 @@ The seam that finds and burns regions in page images, standalone images and imag
 
 ### Requirement: Region detectors plug into the seam and an absent one is never read as run (REQ-AIS-002)
 
-A detector SHALL implement `IImageRegionDetector::detect(string $imageBytes, ?int $page): array{regions: list<array>, detector: array{name: string, version: string}}` and be registered with the seam. The anonymiq ExApp SHALL be reached through an adapter that calls its route `POST /api/v1/image/regions` with `{image: <base64>, page}` and expects the same return keys. Every detection run SHALL record per registered detector `ran`, `not-installed` or `failed` with the reason. When no detector ran, the run SHALL record `objectDetection: not-run`.
+A detector SHALL implement `IImageRegionDetector::detect(string $imageBytes, ?int $page): array{regions: list<array>, detector: array{name: string, version: string}}` and be registered with the seam. The anonymiq ExApp SHALL be reached through an adapter that calls its route `POST /api/v1/image/regions` with `{image: <base64>, page}` and expects the same return keys. When the file settings choose the external OpenAnonymiser endpoint, or the ExApp is not enabled and an endpoint is set, the adapter SHALL call the same route on that endpoint with the configured HTTP Basic credentials; a non-2xx answer SHALL be a failed run. Every detection run SHALL record per registered detector `ran`, `not-installed` or `failed` with the reason. When no detector ran, the run SHALL record `objectDetection: not-run`. A detector MAY name the classes it looked for (`detector.classes`, anonymiq offers a class only when its model reaches the recall floor); the run SHALL record them per detector, intersected over the pages, and expose `checkedClasses`, which SHALL be null (unknown) when a detector that ran did not name its classes, so a class nobody looked for is never read as checked.
 
 #### Scenario: anonymiq finds a signature
 <!-- @e2e exclude Needs the anonymiq ExApp; covered by PHPUnit AnonymiqRegionDetectorTest::testRegionsFromTheExAppBecomeEntityRelations with a recorded response, and by anonymiq's own contract test. -->
@@ -41,6 +41,13 @@ A detector SHALL implement `IImageRegionDetector::detect(string $imageBytes, ?in
 - **GIVEN** the anonymiq ExApp installed and returning one SIGNATURE region for page 2
 - **WHEN** detection runs on the PDF
 - **THEN** an `EntityRelation` of type SIGNATURE is stored for page 2 with the returned box and `source` naming anonymiq and its version
+
+#### Scenario: a class anonymiq does not offer is not read as checked
+<!-- @e2e exclude Needs the anonymiq ExApp; covered by PHPUnit ImageRedactionServiceTest::testARunRecordsOnlyTheClassesTheDetectorChecked and AnonymiqRegionDetectorTest::testTheClassesAnonymiqOfferedArePassedOn. -->
+
+- **GIVEN** anonymiq answering `detector.classes: [SIGNATURE]` (FACE has no model past its recall floor)
+- **WHEN** detection runs on a scanned PDF and finds nothing
+- **THEN** the run records `checkedClasses: [SIGNATURE]`, so the absence of faces is not read as a page without faces
 
 #### Scenario: no detector installed
 <!-- @e2e exclude Absent-app path; covered by PHPUnit ImageRedactionServiceTest::testAnAbsentDetectorIsRecordedAsNotRun. -->
@@ -94,6 +101,13 @@ Detection SHALL hand every installed detector the image of each PDF page that ho
 - **WHEN** detection runs
 - **THEN** no detector is called and the result says the file was not detected and names the missing OCR step
 
+#### Scenario: an image whose colour space is an indirect reference is read
+<!-- @e2e exclude Library behaviour; covered by PHPUnit PdfImageBurnerTest::testAnIndirectIccColourSpaceIsReadThroughItsObject. -->
+
+- **GIVEN** a PDF page image written as `/ColorSpace 7 0 R`, object 7 holding `[/ICCBased 6 0 R]` (as PyMuPDF and many other producers write it)
+- **WHEN** its page images are read and a region on it is burned
+- **THEN** the colour space is read through object 7, the page image reaches the detectors and the region is burned; a reference to a missing object is still refused
+
 #### Scenario: a page with several images is skipped with its reason
 <!-- @e2e exclude Library behaviour; covered by PHPUnit PdfImageBurnerTest::testAPageWithoutAnImageIsSkippedWithItsReason. -->
 
@@ -111,6 +125,13 @@ For a PDF without stored OCR words, locating the text findings SHALL read the te
 - **GIVEN** a PDF page that is one scanned image with an invisible OCR text layer, holding a BSN decided redact
 - **WHEN** the document is anonymised
 - **THEN** the BSN is replaced in the text layer and the region it covers is burned into the page image
+
+#### Scenario: a word's first glyph outside the layer's box is still burned
+<!-- @e2e exclude Needs Tesseract and filinq; checked live by the live lane and covered by PHPUnit PdfTextLayerWordsTest::testAWordsBoxReachesOneCharacterBeforeWhereTheLayerPutsIt. -->
+
+- **GIVEN** a scan whose OCR layer places a BSN one glyph to the right of where its first digit is drawn (Tesseract does this)
+- **WHEN** the BSN is burned
+- **THEN** the word's box reaches one character width left of the layer's start, so no digit stays readable
 
 #### Scenario: a born-digital page gets no box
 <!-- @e2e exclude Library behaviour; covered by PHPUnit PdfTextLayerWordsTest::testAPageWithoutAnImageIsNotAScan and ::testAnImageThatDoesNotCoverThePageIsNotAScan. -->

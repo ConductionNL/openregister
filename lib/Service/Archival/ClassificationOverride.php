@@ -40,6 +40,14 @@ use OCA\OpenRegister\Exception\ValidationException;
 class ClassificationOverride {
 
 	/**
+	 * The retention key an archivist's per-record category is kept under.
+	 *
+	 * Set through PUT /api/archival/objects/{id}/classification (openregister#2030);
+	 * it wins over the record's own override property and the schema's category.
+	 */
+	public const ASSIGNMENT_KEY = 'classificationAssignment';
+
+	/**
 	 * The object property a schema lets a record override its category with.
 	 *
 	 * `archive.classificationProperty` in the archive block, or
@@ -111,6 +119,43 @@ class ClassificationOverride {
 		$requested = $this->requested(property: $property, data: $data);
 		return $this->requestedOrDeclared(requested: $requested, archive: $declaration->archive);
 	}//end effective()
+
+	/**
+	 * The category that applies to a stored record: an archivist's assignment, else effective().
+	 *
+	 * @param CategoryDeclaration  $declaration The schema's archive block and configuration.
+	 * @param array<string, mixed> $data        The record's data.
+	 * @param mixed                $retention   The record's retention block, as stored.
+	 *
+	 * @return string|null The effective category, or null when nothing declares one.
+	 *
+	 * @spec openspec/specs/archival-destruction-workflow/spec.md
+	 */
+	public function effectiveForRecord(CategoryDeclaration $declaration, array $data, mixed $retention): ?string {
+		return ($this->assigned(retention: $retention) ?? $this->effective(declaration: $declaration, data: $data));
+	}//end effectiveForRecord()
+
+	/**
+	 * The category an archivist assigned to this record, if one did.
+	 *
+	 * @param mixed $retention The record's retention block, as stored.
+	 *
+	 * @return string|null The assigned category, or null when none is assigned.
+	 *
+	 * @spec openspec/specs/archival-destruction-workflow/spec.md
+	 */
+	public function assigned(mixed $retention): ?string {
+		if (is_array($retention) === false) {
+			return null;
+		}
+
+		$assignment = ($retention[self::ASSIGNMENT_KEY] ?? null);
+		if (is_array($assignment) === false) {
+			return null;
+		}
+
+		return $this->text(value: ($assignment['classification'] ?? null));
+	}//end assigned()
 
 	/**
 	 * The requested category when it is text, else the schema's own.

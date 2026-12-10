@@ -33,6 +33,7 @@ use ReflectionClass;
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
  * @uses \OCA\OpenRegister\Db\Schema\AnnotationVocabulary
+ * @uses \OCA\OpenRegister\Db\Schema\ConfigurationCheck
  */
 class SchemaRelationVocabularyTest extends TestCase {
 	/**

@@ -40,7 +40,7 @@ use OCA\OpenRegister\Service\Edepot\Transport\OpenConnectorTransport;
 use OCA\OpenRegister\Service\Edepot\Transport\RestApiTransport;
 use OCA\OpenRegister\Service\Edepot\Transport\SftpTransport;
 use OCA\OpenRegister\Service\SettingsService;
-use OCA\OpenRegister\Search\Service\VectorizationService;
+use OCA\OpenRegister\Kernel\Contracts\Search\EmbeddingAdministrationInterface;
 use OCP\Http\Client\IClient;
 use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IResponse;
@@ -149,7 +149,7 @@ class SettingsConnectionReportTest extends TestCase {
 			db: $this->createMock(IDBConnection::class),
 			container: $this->createMock(ContainerInterface::class),
 			settingsService: $settings,
-			vectorizationService: $this->createMock(VectorizationService::class),
+			vectorizationService: $this->createMock(EmbeddingAdministrationInterface::class),
 			logger: $this->createMock(LoggerInterface::class),
 			connectionReporter: $this->reporter
 		);

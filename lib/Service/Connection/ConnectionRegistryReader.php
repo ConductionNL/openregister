@@ -78,7 +78,7 @@ class ConnectionRegistryReader {
 	 */
 	public function rows(string $schemaSlug, int $limit, array $sort = []): array {
 		$register = $this->register();
-		$schema = $this->schemas->findBySlugInIds(slug: $schemaSlug, schemaIds: (array)($register->getSchemas() ?? []));
+		$schema = $this->schemas->findBySlugInIds(slug: $schemaSlug, schemaIds: (array)($register->getSchemas()));
 		if ($schema === null) {
 			return [];
 		}

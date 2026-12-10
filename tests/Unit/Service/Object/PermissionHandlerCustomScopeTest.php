@@ -28,6 +28,7 @@ use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
+use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Event\CustomScopeEvaluatedEvent;
@@ -245,6 +246,68 @@ class PermissionHandlerCustomScopeTest extends TestCase {
 		);
 		$this->assertInstanceOf(CustomScopeEvaluatingEvent::class, $dispatched[0]);
 	}//end testNoListenerVoteFallsThroughToStandardChain()
+
+	/**
+	 * #4034: a verb the schema declares is answered by its own group list, without widening `read`.
+	 *
+	 * integriq's case: "may this account query this connector?" is a different
+	 * question from "may it read the row that holds the connector's keys".
+	 */
+	public function testSchemaDeclaredVerbIsAnsweredByItsOwnGroupList(): void {
+		$schema = $this->createSchema(id: 1, authorization: ['read' => ['admin'], 'query' => ['behandelaar']]);
+		$schema->setConfiguration(['x-openregister-action' => ['query' => ['name' => 'Query', 'description' => 'Query this connector']]]);
+		$this->eventDispatcher->method('dispatchTyped')->willReturnCallback(static function ($event): void {
+		});
+
+		$ask = static fn (string $action): PermissionAsk => (new PermissionAsk(schema: $schema, action: $action))
+			->askedBy(userId: 'behandelaar-1', objectOwner: 'someone-else');
+
+		$this->assertTrue($this->handler->hasPermission(ask: $ask('query')), 'the declared verb grants its group');
+		$this->handler->clearPermissionCache();
+		$this->assertFalse($this->handler->hasPermission(ask: $ask('read')), 'granting query does not grant read');
+	}//end testSchemaDeclaredVerbIsAnsweredByItsOwnGroupList()
+
+	/**
+	 * #4034: a declared verb whose group list leaves the caller out is refused.
+	 */
+	public function testSchemaDeclaredVerbRefusesAGroupItDoesNotName(): void {
+		$schema = $this->createSchema(id: 1, authorization: ['read' => ['admin'], 'query' => ['brp-beheer']]);
+		$schema->setConfiguration(['x-openregister-action' => ['query' => ['name' => 'Query', 'description' => 'Query this connector']]]);
+		$this->eventDispatcher->method('dispatchTyped')->willReturnCallback(static function ($event): void {
+		});
+
+		$verdict = $this->handler->hasPermission(
+			ask: (new PermissionAsk(schema: $schema, action: 'query'))
+				->askedBy(userId: 'behandelaar-1', objectOwner: 'someone-else')
+		);
+
+		$this->assertFalse($verdict, 'a group the verb does not name is refused');
+	}//end testSchemaDeclaredVerbRefusesAGroupItDoesNotName()
+
+	/**
+	 * #4034: the verb can sit on one object's own block, so the answer is per object.
+	 */
+	public function testSchemaDeclaredVerbOnAnObjectBlockIsAnsweredPerObject(): void {
+		$schema = $this->createSchema(id: 1, authorization: ['read' => ['admin']]);
+		$schema->setConfiguration(['x-openregister-action' => ['query' => ['name' => 'Query', 'description' => 'Query this connector']]]);
+		$this->eventDispatcher->method('dispatchTyped')->willReturnCallback(static function ($event): void {
+		});
+
+		$granted = new ObjectEntity();
+		$granted->setUuid('00000000-0000-0000-0000-0000000000a1');
+		$granted->setAuthorization(['query' => ['behandelaar']]);
+		$other = new ObjectEntity();
+		$other->setUuid('00000000-0000-0000-0000-0000000000a2');
+		$other->setAuthorization(['query' => ['brp-beheer']]);
+
+		$ask = static fn (ObjectEntity $object): PermissionAsk => (new PermissionAsk(schema: $schema, action: 'query'))
+			->askedBy(userId: 'behandelaar-1', objectOwner: 'someone-else')
+			->about(object: $object, register: null);
+
+		$this->assertTrue($this->handler->hasPermission(ask: $ask($granted)), 'the object naming the group admits it');
+		$this->handler->clearPermissionCache();
+		$this->assertFalse($this->handler->hasPermission(ask: $ask($other)), 'the object naming another group refuses it');
+	}//end testSchemaDeclaredVerbOnAnObjectBlockIsAnsweredPerObject()
 
 	public function testCanonicalActionsSkipEventDispatch(): void {
 		$schema = $this->createSchema(id: 1, authorization: null);

@@ -53,6 +53,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Dto\DeepLinkRegistration
  * @uses \OCA\OpenRegister\Service\Reference\ObjectPreviewSources
  * @uses \OCA\OpenRegister\Service\Search\ObjectSearchHit
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
  */
 class ObjectSearchResultFormatterTest extends TestCase {
 

@@ -412,4 +412,23 @@ final class ArchivalAnnotationValidatorTest extends TestCase {
 		);
 		self::assertSame(['archival-retention-date-property-malformed'], $codes);
 	}//end testDatePropertyIsAcceptedAndMustNameAProperty()
+
+	/**
+	 * #3552 item 3: `retention.countFrom` is a known key with four values.
+	 *
+	 * @return void
+	 */
+	public function testCountFromIsAcceptedWithAKnownValue(): void {
+		$validator = new ArchivalAnnotationValidator();
+
+		foreach (['created', 'monthEnd', 'quarterEnd', 'yearEnd'] as $value) {
+			self::assertSame([], $validator->validate(schema: ['x-openregister-archival' => ['retention' => ['default' => 'P10Y', 'countFrom' => $value]]]));
+		}
+
+		$codes = array_column(
+			$validator->validate(schema: ['x-openregister-archival' => ['retention' => ['default' => 'P10Y', 'countFrom' => 'yearend']]]),
+			'code'
+		);
+		self::assertSame(['archival-retention-count-from-unknown'], $codes);
+	}//end testCountFromIsAcceptedWithAKnownValue()
 }//end class

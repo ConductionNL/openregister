@@ -59,6 +59,20 @@ use Psr\Log\LoggerInterface;
 /**
  * @covers \OCA\OpenRegister\Service\Flow\FlowService
  * @covers \OCA\OpenRegister\Service\Flow\FlowNodeRightsGuard
+ * @uses \OCA\OpenRegister\Db\Flow
+ * @uses \OCA\OpenRegister\Db\Flow\FlowViewer
+ * @uses \OCA\OpenRegister\Service\Flow\FlowCaller
+ * @uses \OCA\OpenRegister\Service\Flow\FlowDefinitionStore
+ * @uses \OCA\OpenRegister\Service\Flow\FlowDeletionSweep
+ * @uses \OCA\OpenRegister\Service\Flow\FlowLifecycleGuard
+ * @uses \OCA\OpenRegister\Service\Flow\FlowNodeRightRefused
+ * @uses \OCA\OpenRegister\Service\Flow\FlowRunAuthorization
+ * @uses \OCA\OpenRegister\Service\Flow\FlowRunDispatch
+ * @uses \OCA\OpenRegister\Service\Flow\FlowServicePlatform
+ * @uses \OCA\OpenRegister\Service\Flow\FlowTriggerValidator
+ * @uses \OCA\OpenRegister\Service\Flow\FlowWebhookResponse
+ * @uses \OCA\OpenRegister\Db\Flow\FlowSelection
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
 final class FlowServiceNodeRightsTest extends TestCase {
 

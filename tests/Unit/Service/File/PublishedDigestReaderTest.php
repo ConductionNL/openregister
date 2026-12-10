@@ -47,6 +47,10 @@ use RuntimeException;
 #[CoversClass(PublishedDigestReader::class)]
 #[UsesClass(\OCA\OpenRegister\Service\File\PublishedDigestService::class)]
 #[UsesClass(\OCA\OpenRegister\Service\File\PublishedDigestTrail::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\AuditTrail\ObjectAuditSeal::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\FileDigest::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 class PublishedDigestReaderTest extends TestCase {
 
 	private const BYTES = 'the published decision';
@@ -212,4 +216,13 @@ class PublishedDigestReaderTest extends TestCase {
 
 		return $file;
 	}//end file()
-}//end class
+
+	public function testAListingWhoseDigestCannotBeReadShowsNoSeal(): void {
+		$digests = $this->createMock(FileDigestMapper::class);
+		$digests->expects($this->once())->method('findOpenForFile')->with(42)->willThrowException(new RuntimeException('table missing'));
+		$service = $this->createMock(PublishedDigestService::class);
+		$service->expects($this->never())->method('sealOf');
+
+		$this->assertNull((new PublishedDigestReader($digests, $service))->publishedOf(42));
+	}
+}

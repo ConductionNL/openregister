@@ -18,6 +18,9 @@ namespace OCA\OpenRegister\Tests\Unit\Db\AuditRecording;
 
 use OCA\OpenRegister\Db\AuditRecording\AuditTrailRecorder;
 use OCA\OpenRegister\Db\AuditTrail;
+use OCA\OpenRegister\Db\AuditTrail\AuditedObject;
+use OCA\OpenRegister\Db\AuditTrail\HardeningChange;
+use OCA\OpenRegister\Db\AuditTrail\PurposeRefusal;
 use OCA\OpenRegister\Db\AuditTrail\SlugBackfill;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -30,6 +33,9 @@ use RuntimeException;
  * Each port method delegates once to the mapper, with the same arguments and failures.
  */
 class AuditTrailRecorderTest extends TestCase {
+
+	/** @var list<string|null> The stamps the mapper was given. */
+	private array $stamps = [];
 
 	public function testItIsTheAuditRecorderPort(): void {
 		$this->assertInstanceOf(AuditRecorderInterface::class, new AuditTrailRecorder($this->createMock(AuditTrailMapperInterface::class)));
@@ -78,6 +84,58 @@ class AuditTrailRecorderTest extends TestCase {
 		(new AuditTrailRecorder($mapper))->recordSlugBackfill($backfill);
 	}//end testRecordSlugBackfillPassesTheSameRun()
 
+	public function testRecordPurposeRefusalPassesTheSameRefusal(): void {
+		$refusal = new PurposeRefusal(rule: 'missing', purpose: null, target: new AuditedObject(register: 1, schema: 2));
+		$mapper = $this->createMock(AuditTrailMapperInterface::class);
+		$mapper->expects($this->once())
+			->method('recordPurposeRefusal')
+			->with($this->identicalTo($refusal))
+			->willReturn(new AuditTrail());
+
+		(new AuditTrailRecorder($mapper))->recordPurposeRefusal($refusal);
+	}//end testRecordPurposeRefusalPassesTheSameRefusal()
+
+	public function testAFailedPurposeRefusalWriteReachesTheCaller(): void {
+		$mapper = $this->createMock(AuditTrailMapperInterface::class);
+		$mapper->method('recordPurposeRefusal')->willThrowException(new RuntimeException('trail down'));
+
+		$this->expectException(RuntimeException::class);
+		(new AuditTrailRecorder($mapper))->recordPurposeRefusal(new PurposeRefusal(rule: 'unknown', purpose: 'x', target: new AuditedObject()));
+	}//end testAFailedPurposeRefusalWriteReachesTheCaller()
+
+	public function testRecordHardeningChangePassesTheSameChangeAndVerdict(): void {
+		$change = new HardeningChange(control: 'statement.published', before: '1', after: '2', refusal: '');
+		$mapper = $this->createMock(AuditTrailMapperInterface::class);
+		$mapper->expects($this->once())
+			->method('recordHardeningChange')
+			->with($this->identicalTo($change), false)
+			->willReturn(new AuditTrail());
+
+		(new AuditTrailRecorder($mapper))->recordHardeningChange($change, false);
+	}//end testRecordHardeningChangePassesTheSameChangeAndVerdict()
+
+	public function testHistoryOfServesEveryEntryOfTheObjectSerialised(): void {
+		$first = new AuditTrail();
+		$first->setUuid('first');
+		$second = new AuditTrail();
+		$second->setUuid('second');
+		$mapper = $this->createMock(AuditTrailMapperInterface::class);
+		$mapper->expects($this->once())
+			->method('findByObjectUntil')
+			->with('case-1')
+			->willReturn([$first, $second]);
+
+		$this->assertSame([$first->jsonSerialize(), $second->jsonSerialize()], (new AuditTrailRecorder($mapper))->historyOf('case-1'));
+	}//end testHistoryOfServesEveryEntryOfTheObjectSerialised()
+
+	public function testHistoryOfPassesAReadFailureOn(): void {
+		$mapper = $this->createMock(AuditTrailMapperInterface::class);
+		$mapper->method('findByObjectUntil')->willThrowException(new RuntimeException('trail down'));
+
+		$this->expectException(RuntimeException::class);
+		(new AuditTrailRecorder($mapper))->historyOf('case-1');
+	}//end testHistoryOfPassesAReadFailureOn()
+
 	public function testTrailOfServesEachRowAsItsSerialisedFieldsInOrder(): void {
 		$query = new ListQuery(limit: 2, offset: 4, filters: ['action' => 'update']);
 		$first = new AuditTrail();
@@ -124,4 +182,38 @@ class AuditTrailRecorderTest extends TestCase {
 
 		(new AuditTrailRecorder($mapper))->trailOf(new ListQuery());
 	}//end testAFailedReadReachesTheCaller()
+
+	public function testTheImportJobStampIsSetAndReadOnTheMapper(): void {
+		$mapper = $this->createMock(AuditTrailMapperInterface::class);
+		$mapper->expects($this->exactly(2))->method('setRequestImportJobId')->willReturnCallback(
+			function (?string $importJobId): void {
+				$this->stamps[] = $importJobId;
+			}
+		);
+		$mapper->method('getRequestImportJobId')->willReturn('job-1');
+
+		$recorder = new AuditTrailRecorder($mapper);
+		$recorder->setRequestImportJobId('job-1');
+		$this->assertSame('job-1', $recorder->getRequestImportJobId());
+		$recorder->setRequestImportJobId(null);
+
+		$this->assertSame(['job-1', null], $this->stamps);
+	}//end testTheImportJobStampIsSetAndReadOnTheMapper()
+
+	public function testCountByImportJobIdPassesTheActionAndItsDefault(): void {
+		$mapper = $this->createMock(AuditTrailMapperInterface::class);
+		$mapper->expects($this->exactly(3))->method('countByImportJobId')->willReturnCallback(
+			fn (string $importJobId, ?string $action): int => match ($action) {
+				'create' => 3,
+				'update' => 2,
+				null => 7,
+			}
+		);
+
+		$recorder = new AuditTrailRecorder($mapper);
+
+		$this->assertSame(3, $recorder->countByImportJobId('job-1'));
+		$this->assertSame(2, $recorder->countByImportJobId('job-1', 'update'));
+		$this->assertSame(7, $recorder->countByImportJobId('job-1', null));
+	}//end testCountByImportJobIdPassesTheActionAndItsDefault()
 }//end class

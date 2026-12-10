@@ -119,6 +119,7 @@ class TableMetricSource implements MetricSourceInterface {
 			$samples = $this->countedSamples(appId: $appId, descriptor: $descriptor);
 		}
 
+		$samples = GroupedLabels::withZeroes(samples: $samples, source: $descriptor->source);
 		return [new MetricSample(name: $descriptor->name, type: $descriptor->type, help: $help, samples: $samples)];
 	}//end collect()
 

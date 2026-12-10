@@ -90,14 +90,14 @@ class MigrateRegisterFlowsToTable implements IRepairStep {
 	 *
 	 * @var string
 	 */
-	private const FLOW_REGISTER = 'flows';
+	public const FLOW_REGISTER = 'flows';
 
 	/**
 	 * The schema slug within it.
 	 *
 	 * @var string
 	 */
-	private const FLOW_SCHEMA = 'flow';
+	public const FLOW_SCHEMA = 'flow';
 
 	/**
 	 * Fields copied verbatim from the register object onto the Flow entity.
@@ -233,6 +233,74 @@ class MigrateRegisterFlowsToTable implements IRepairStep {
 			return null;
 		}
 	}//end readRegisterFlows()
+
+	/**
+	 * Copy one register object written just now into the table (openregister#2905).
+	 *
+	 * The repair step runs at install and upgrade only, so a flow authored in the
+	 * `flows` register AFTER that never reached the table: measured on main, a
+	 * register-authored flow bundled 0 flows and was absent from /api/flows,
+	 * while the same definition through POST /api/flows bundled 1.
+	 * `RegisterFlowWriteThroughListener` calls this after every create and
+	 * update in that register, so the register keeps being a place a flow can be
+	 * authored and the table stays the one store every subsystem reads.
+	 *
+	 * A flow not in the table yet is inserted exactly as the upgrade does it
+	 * (same uuid, the object's owner and organisation, disabled). One already
+	 * there gets the COPIED fields refreshed from the register object; its
+	 * enabled flag, owner and organisation stay as they are, so an edit in the
+	 * register never switches a flow on or moves it to another tenant.
+	 *
+	 * @param ObjectEntity $object The register object just written.
+	 *
+	 * @return MigrateRegisterFlowsRun What happened: moved, already (refreshed), notFlows or failed.
+	 *
+	 * @spec openspec/specs/register-descriptor-admin/spec.md
+	 */
+	public function copyOne(ObjectEntity $object): MigrateRegisterFlowsRun {
+		$tally = new MigrateRegisterFlowsRun();
+		$row   = $this->normalise(row: $object);
+		if ($this->acceptsAsFlow(row: $row, tally: $tally) === false) {
+			return $tally;
+		}
+
+		try {
+			$existing = $this->flowMapper->findByUuid($row['uuid']);
+		} catch (DoesNotExistException $e) {
+			$this->insertFlow(row: $row, tally: $tally);
+			return $tally;
+		} catch (Throwable $e) {
+			$this->logger->warning('[MigrateRegisterFlowsToTable] lookup failed for ' . $row['uuid'] . ': ' . $e->getMessage());
+			$tally->failed++;
+			return $tally;
+		}
+
+		$this->refreshFlow(flow: $existing, row: $row, tally: $tally);
+		return $tally;
+	}//end copyOne()
+
+	/**
+	 * Refresh the COPIED fields of a flow already in the table from its register object.
+	 *
+	 * @param Flow                                                                                  $flow  The table row.
+	 * @param array{uuid: string, data: array<string, mixed>, owner: ?string, organisation: ?string} $row   The normalised row.
+	 * @param MigrateRegisterFlowsRun                                                               $tally The counts.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/register-descriptor-admin/spec.md
+	 */
+	private function refreshFlow(Flow $flow, array $row, MigrateRegisterFlowsRun $tally): void {
+		try {
+			$this->copyFields(flow: $flow, object: $row['data']);
+			$flow->setUpdated(new DateTime());
+			$this->flowMapper->update($flow);
+			$tally->already++;
+		} catch (Throwable $e) {
+			$this->logger->warning('[MigrateRegisterFlowsToTable] could not refresh ' . $row['uuid'] . ': ' . $e->getMessage());
+			$tally->failed++;
+		}
+	}//end refreshFlow()
 
 	/**
 	 * Move one register object into the table, counting what happened to it.

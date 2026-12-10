@@ -60,6 +60,8 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Service\Rules\ConditionRefusedException::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rules\RelativeTimeMoment::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rules\RelativeTimeCheck::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
 class RelativeTimeSweepTest extends TestCase {
 
 	/**
