@@ -3419,6 +3419,20 @@ and the row SHALL stay as stored. A caller that asked to fail SHALL get
 - **THEN** it throws `ObjectExistsException` and only `ObjectCreatingEvent` was dispatched
 - @e2e exclude {covered by `MagicMapperInsertRaceGuardTest::testAnInsertThatMustNotUpdateStillRefuses`}
 
+#### Scenario: a claim on an identifier a soft-deleted object holds says so
+
+A soft-deleted object keeps its identifier so it can be restored, so every read
+reports it absent while a claim on that identifier is refused. The refusal SHALL
+say that a deleted object holds the identifier and how to free it (restore it,
+destroy it from the trash, or delete a claim with `permanent: true`), and
+`ObjectExistsException::isHeldByDeletedObject()` SHALL be true. A live holder keeps
+the plain `already exists` refusal (openregister#2492).
+
+- **GIVEN** an object with a given uuid that was soft-deleted
+- **WHEN** a create that asked to fail claims that uuid
+- **THEN** it throws `ObjectExistsException` with status 409, naming the deleted holder and `permanent: true`
+- @e2e exclude {covered by `MagicMapperClaimOverTombstoneTest::testATombstoneHolderIsNamedWithTheWayToFreeTheIdentifier`}
+
 ### Requirement: A save over a soft-deleted object is judged against the stored object
 
 When a save with RBAC on names the uuid of a soft-deleted object, the system
