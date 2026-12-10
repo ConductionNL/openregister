@@ -39,7 +39,7 @@ final class ObjectFileMoveCountsCoverageTest extends TestCase {
 		);
 
 		self::assertSame(
-			'3 folders moved, 7 files moved, 1 published links re-owned, 2 left where they are, 4 moved under a new file id (see the log)',
+			'3 folders moved, 7 files moved, 1 shares re-owned, 2 left where they are, 4 moved under a new file id (see the log)',
 			$sentence
 		);
 	}//end testSentenceMentionsChangedIds()
@@ -51,7 +51,7 @@ final class ObjectFileMoveCountsCoverageTest extends TestCase {
 	 */
 	public function testSentenceOmitsZeroChangedIds(): void {
 		$counts = new ObjectFileMoveCounts();
-		$expect = '1 folders moved, 2 files moved, 0 published links re-owned, 0 left where they are';
+		$expect = '1 folders moved, 2 files moved, 0 shares re-owned, 0 left where they are';
 
 		self::assertSame($expect, $counts->sentence(tally: ['foldersMoved' => 1, 'filesMoved' => 2, 'sharesReowned' => 0, 'foldersLeft' => 0]));
 		self::assertSame($expect, $counts->sentence(tally: ['foldersMoved' => 1, 'filesMoved' => 2, 'sharesReowned' => 0, 'foldersLeft' => 0, 'idsChanged' => 0]));

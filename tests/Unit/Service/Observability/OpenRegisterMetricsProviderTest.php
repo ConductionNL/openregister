@@ -52,6 +52,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Service\Observability\HistogramPoints
  * @uses   \OCA\OpenRegister\Service\Observability\DatabaseHealthMetricsProvider
  * @uses   \OCA\OpenRegister\AppHost\Observability\MetricSample
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
 final class OpenRegisterMetricsProviderTest extends TestCase {
 

@@ -28,10 +28,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service;
 
 use OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectTablesInterface;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
-use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\Register;
+use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
@@ -511,7 +511,7 @@ class SchemaDeletionService implements SchemaTeardownInterface {
 
 		try {
 			$query = ['_rbac' => false, '_multitenancy' => false, '_includeDeleted' => true];
-			return $this->stores->magicMapper->countObjectsInRegisterSchemaTable(query: $query, register: $entry['register'], schema: $schema);
+			return $this->stores->reader->countIn(table: new RegisterSchema(register: $entry['register'], schema: $schema), query: $query);
 		} catch (Throwable $e) {
 			// An unreadable table cannot be counted. Treat it as non-empty so
 			// the guard errs towards keeping data.
@@ -637,7 +637,8 @@ class SchemaDeletionService implements SchemaTeardownInterface {
 	 * @return SchemaTeardownGuard
 	 */
 	private function teardownGuard(): SchemaTeardownGuard {
-		return new SchemaTeardownGuard(mapper: $this->stores->magicMapper, db: $this->db, audit: $this->stores->auditTrailMapper);
+		$rows = new WholeTableRows(reader: $this->stores->reader, tables: $this->stores->tables, access: $this->stores->access, db: $this->db);
+		return new SchemaTeardownGuard(rows: $rows, db: $this->db, audit: $this->stores->auditTrailMapper);
 	}//end teardownGuard()
 
 	/**
@@ -704,14 +705,14 @@ class SchemaDeletionService implements SchemaTeardownInterface {
 	private function deleteObjectsOfPair(TableDeletionRun $run, Schema $schema): array {
 		$register = $run->register;
 
-		if ($this->stores->magicMapper->tableExistsForRegisterSchema(register: $register, schema: $schema) === false) {
+		if ($this->stores->tables->tableExistsForRegisterSchema(register: $register, schema: $schema) === false) {
 			return ['deleted_count' => 0, 'deleted_uuids' => []];
 		}
 
 		// Snapshot BEFORE deleting: the mapper primitive returns only a count, so the
 		// pre-deletion state has to be captured here or it is unrecoverable.
 		$deletedUuids = $this->auditObjectsBeforeDeletion(run: $run, schema: $schema);
-		$deletedCount = $this->stores->magicMapper->deleteObjectsBySchema(register: $register, schema: $schema, hardDelete: $run->hardDelete);
+		$deletedCount = $this->stores->tables->deleteAllIn(table: new RegisterSchema(register: $register, schema: $schema), hardDelete: $run->hardDelete);
 
 		return ['deleted_count' => $deletedCount, 'deleted_uuids' => $deletedUuids];
 	}//end deleteObjectsOfPair()
@@ -786,14 +787,14 @@ class SchemaDeletionService implements SchemaTeardownInterface {
 		$schemaId = (int)$schema->getId();
 		$tables = [];
 
-		foreach ($this->stores->magicMapper->getAllRegisterSchemaPairs() as $pair) {
+		foreach ($this->stores->tables->getAllRegisterSchemaPairs() as $pair) {
 			if ((int)$pair['schemaId'] !== $schemaId) {
 				continue;
 			}
 
 			$registerId = (int)$pair['registerId'];
 			$register = $this->registerOfTable(registerId: $registerId, schemaId: $schemaId);
-			$tableName = MagicMapperInterface::TABLE_PREFIX . $registerId . '_' . $schemaId;
+			$tableName = ObjectTablesInterface::TABLE_PREFIX . $registerId . '_' . $schemaId;
 			$tables[] = ['registerId' => $registerId, 'register' => $register, 'tableName' => $tableName];
 		}
 
@@ -849,7 +850,7 @@ class SchemaDeletionService implements SchemaTeardownInterface {
 	 */
 	private function dropTable(string $tableName, int $schemaId): bool {
 		try {
-			$this->stores->magicMapper->dropTable(tableName: $tableName);
+			$this->stores->tables->dropTable(tableName: $tableName);
 			return true;
 		} catch (Throwable $e) {
 			// The objects and the schema are already gone and committed. Failing the

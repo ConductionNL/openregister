@@ -40,6 +40,8 @@ use JsonSerializable;
  * @method string|null getType()
  * @method DateTime|null getCreated()
  * @method DateTime|null getUpdated()
+ * @method int|null getRequestQuota()
+ * @method string|null getEnvironment()
  */
 interface OrganisationInterface extends JsonSerializable {
 }//end interface

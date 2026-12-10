@@ -29,7 +29,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 // phpcs:disable Squiz.Commenting.VariableComment.Missing -- typed mock fixtures; the declaration IS the description.
 
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
-use OCA\OpenRegister\Db\MagicMapperInterface;
+use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterSchema;
@@ -55,14 +55,14 @@ use PHPUnit\Framework\TestCase;
  */
 class WholeTableRowsPagingTest extends TestCase {
 
-	private MagicMapperInterface&MockObject $mapper;
+	private MagicMapper&MockObject $mapper;
 	private IDBConnection&MockObject $db;
 	private Register $register;
 	private Schema $schema;
 
 	protected function setUp(): void {
 		parent::setUp();
-		$this->mapper = $this->createMock(MagicMapperInterface::class);
+		$this->mapper = $this->createMock(MagicMapper::class);
 		$this->db = $this->createMock(IDBConnection::class);
 		$this->db->method('getDatabaseProvider')->willReturn(IDBConnection::PLATFORM_SQLITE);
 		$this->register = new Register();
@@ -70,7 +70,7 @@ class WholeTableRowsPagingTest extends TestCase {
 	}
 
 	private function rows(): WholeTableRows {
-		return new WholeTableRows($this->mapper, $this->db);
+		return new WholeTableRows(reader: $this->mapper, tables: $this->mapper, access: new \OCA\OpenRegister\Tests\Unit\Service\Support\FileGuardOnlyAccess(), db: $this->db);
 	}
 
 	/**
