@@ -1443,10 +1443,10 @@ Listener/FrozenObjectDeleteGuardListener.php,73,Listener,Flows,Flows/Listener/Fr
 Listener/GeneratedIdentifierListener.php,191,Listener,Service,Service/Listener/GeneratedIdentifierListener.php,0,125,Core
 Listener/GrantableRightsInvalidationListener.php,29,Listener,Access,Access/Listener/GrantableRightsInvalidationListener.php,0,450,Core
 Listener/HandoffLifecycleListener.php,62,Listener,Flows,Flows/Listener/HandoffLifecycleListener.php,0,,Processes
-Listener/HandoffQueueDrainListener.php,39,Listener,Flows,Flows/Listener/HandoffQueueDrainListener.php,0,,Processes
+Listener/HandoffQueueDrainListener.php,39,Listener,Flows,Flows/Listener/HandoffQueueDrainListener.php,0,,Integrations
 Listener/IdentityClaimsLoginListener.php,57,Listener,Access,Access/Listener/IdentityClaimsLoginListener.php,0,,Core
 Listener/IntegrationGlobalScriptListener.php,15,Listener,Flows,Flows/Listener/IntegrationGlobalScriptListener.php,0,,Processes
-Listener/LeafScriptListener.php,108,Listener,Flows,Flows/Listener/LeafScriptListener.php,0,,Processes
+Listener/LeafScriptListener.php,108,Listener,Flows,Flows/Listener/LeafScriptListener.php,0,,Integrations
 Listener/LifecycleActionListener.php,92,Listener,Flows,Flows/Listener/LifecycleActionListener.php,0,,Processes
 Listener/LifecycleInitialStateListener.php,196,Listener,Flows,Flows/Listener/LifecycleInitialStateListener.php,0,,Processes
 Listener/LifecycleValidationListener.php,270,Listener,Flows,Flows/Listener/LifecycleValidationListener.php,0,,Processes
@@ -1498,7 +1498,7 @@ Listener/UniqueConstraintListener.php,149,Listener,Service,Service/Listener/Uniq
 Listener/UserTaskTerminalListener.php,34,Listener,Flows,Flows/Listener/UserTaskTerminalListener.php,0,,Processes
 Listener/ViewAlertCrossedListener.php,151,Listener,Flows,Flows/Listener/ViewAlertCrossedListener.php,0,,Processes
 Listener/WatcherPruneListener.php,31,Listener,Flows,Flows/Listener/WatcherPruneListener.php,0,,Processes
-Listener/WebhookEventListener.php,175,Listener,Flows,Flows/Listener/WebhookEventListener.php,0,,Processes
+Listener/WebhookEventListener.php,175,Listener,Flows,Flows/Listener/WebhookEventListener.php,0,,Integrations
 Listener/WorkingCalendarChangedListener.php,57,Listener,Work,Work/Listener/WorkingCalendarChangedListener.php,0,354,Processes
 Listener/WorkingCalendarDeleteGuardListener.php,56,Listener,Flows,Flows/Listener/WorkingCalendarDeleteGuardListener.php,0,,Processes
 Listener/WorkingCalendarValidationListener.php,72,Listener,Flows,Flows/Listener/WorkingCalendarValidationListener.php,0,,Processes
@@ -5656,3 +5656,4 @@ Kernel/Contracts/Core/FacetResultCacheClearerInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/SchemaCacheHandlerInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/ObjectReadAccessInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/ObjectGrantResolverInterface.php,,Kernel,,,,,Core
+Listener/Registrar/IntegrationsListenerRegistrar.php,,Listener,,,,,Integrations

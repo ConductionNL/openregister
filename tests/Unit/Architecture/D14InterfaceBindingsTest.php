@@ -81,14 +81,15 @@ final class D14InterfaceBindingsTest extends TestCase {
 	/**
 	 * Outside files still allowed to name the class, and why.
 	 *
-	 * ListenerRegistrar registers ContextChatSubmissionListener as the listener of the
-	 * object created, updated and deleted events. Moving those three lines would change
-	 * the order listeners run in, so the registration is kept as it is.
+	 * IntegrationsListenerRegistrar registers ContextChatSubmissionListener as the listener
+	 * of the object created, updated and deleted events, in the slot ListenerRegistrar calls
+	 * where those three lines stood. Moving them anywhere else would change the order
+	 * listeners run in, so the registration is kept at its position.
 	 *
 	 * @var array<class-string, list<string>>
 	 */
 	private const KEPT_CALLERS = [
-		ContextChatSubmissionListener::class => ['Listener/ListenerRegistrar.php'],
+		ContextChatSubmissionListener::class => ['Listener/Registrar/IntegrationsListenerRegistrar.php'],
 	];
 
 	/**
