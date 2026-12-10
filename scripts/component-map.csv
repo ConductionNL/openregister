@@ -3613,7 +3613,7 @@ Service/TmloService.php,208,Service,Compliance,Compliance/Service/TmloService.ph
 Service/Translation/IdentityTranslationProvider.php,11,Service,Access,Access/Service/Translation/IdentityTranslationProvider.php,0,,Configuration
 Service/Translation/TranslationCsvCodec.php,90,Service,Configuration,Configuration/Service/Translation/TranslationCsvCodec.php,0,,Configuration
 Service/Translation/TranslationProviderInterface.php,7,Service,Configuration,Configuration/Service/Translation/TranslationProviderInterface.php,0,,Configuration
-Service/TranslationProjectionService.php,183,Service,Configuration,Configuration/Service/TranslationProjectionService.php,0,114,Configuration
+Service/TranslationProjectionService.php,183,Service,Configuration,Configuration/Service/TranslationProjectionService.php,0,114,Core
 Service/TranslationStatusService.php,143,Service,Configuration,Configuration/Service/TranslationStatusService.php,0,200,Core
 Service/UrnService.php,214,Service,Service,Service/UrnService.php,0,106,Core
 Service/UserLinkWriter.php,50,Service,Integrations,Integrations/Service/UserLinkWriter.php,0,,Integrations
@@ -4449,7 +4449,7 @@ Service/TenantLogRedactorInterface.php,,Service,,,,,Core
 Service/TextExtraction/EntityRecognitionBackends.php,,Service,,,,,Files
 Service/TimeTrackerLinkServiceInterface.php,,Service,,,,,Integrations
 Service/TmloServiceInterface.php,,Service,,,,,Core
-Service/TranslationProjectionServiceInterface.php,,Service,,,,,Configuration
+Service/TranslationProjectionServiceInterface.php,,Service,,,,,Core
 Service/TranslationSearch.php,,Service,,,,,Core
 Service/TranslationStatusServiceInterface.php,,Service,,,,,Core
 Service/TranslationStores.php,,Service,,,,,Configuration

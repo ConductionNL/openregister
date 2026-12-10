@@ -30,6 +30,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service;
 
+use OCA\OpenRegister\Db\TranslationMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\SchemaLookupInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\SourceLanguagesInterface;
 use OCA\OpenRegister\Db\TranslationSlot;
@@ -46,13 +48,15 @@ class TranslationProjectionService implements TranslationProjectionServiceInterf
 	/**
 	 * Constructor.
 	 *
-	 * @param TranslationStores     $stores      The translation mapper and object reader.
-	 * @param SchemaLookupInterface $lookup      Resolves the register and the schema (the Core lookup port).
-	 * @param IUserSession          $userSession The user session.
-	 * @param LoggerInterface       $logger      The logger.
+	 * @param TranslationMapperInterface $translationMapper Translation row mapper.
+	 * @param ObjectReaderInterface      $objectReader      Names a schema's translatable properties.
+	 * @param SchemaLookupInterface      $lookup            Resolves the register and the schema (the Core lookup port).
+	 * @param IUserSession               $userSession       The user session.
+	 * @param LoggerInterface            $logger            The logger.
 	 */
 	public function __construct(
-		private readonly TranslationStores $stores,
+		private readonly TranslationMapperInterface $translationMapper,
+		private readonly ObjectReaderInterface $objectReader,
 		private readonly SchemaLookupInterface $lookup,
 		private readonly IUserSession $userSession,
 		private readonly LoggerInterface $logger,
@@ -114,7 +118,7 @@ class TranslationProjectionService implements TranslationProjectionServiceInterf
 
 		// With no translatable properties nothing is desired, so every
 		// row left over from when a property was translatable is removed.
-		$properties = $this->stores->objectReader->translatableProperties(schema: $schema);
+		$properties = $this->objectReader->translatableProperties(schema: $schema);
 		$keptKeys = [];
 		if (count($properties) > 0) {
 			$sources = $this->sourceLanguages(object: $object, target: ['schema' => $schema, 'properties' => $properties]);
@@ -265,7 +269,7 @@ class TranslationProjectionService implements TranslationProjectionServiceInterf
 	 */
 	private function upsertProperty(array $slot, array $byLanguage): void {
 		foreach ($byLanguage as $language => $stringValue) {
-			$this->stores->translationMapper->upsert(
+			$this->translationMapper->upsert(
 				slot: new TranslationSlot(objectUuid: $slot['uuid'], property: $slot['property'], language: $language),
 				edit: new TranslationEdit(value: $stringValue, status: null, translator: $slot['translator'], sourceLanguage: $slot['sourceLanguage'])
 			);
@@ -283,7 +287,7 @@ class TranslationProjectionService implements TranslationProjectionServiceInterf
 	 * @spec openspec/specs/register-i18n/spec.md
 	 */
 	private function deleteRowsNotIn(string $uuid, array $keptKeys): void {
-		foreach ($this->stores->translationMapper->findByObject($uuid) as $row) {
+		foreach ($this->translationMapper->findByObject($uuid) as $row) {
 			if (in_array($row->getProperty() . '|' . $row->getLanguage(), $keptKeys, true) === true) {
 				continue;
 			}
@@ -302,7 +306,7 @@ class TranslationProjectionService implements TranslationProjectionServiceInterf
 	 */
 	private function deleteStaleRow(object $row, string $uuid): void {
 		try {
-			$this->stores->translationMapper->delete($row);
+			$this->translationMapper->delete($row);
 		} catch (\Throwable $e) {
 			// Best effort: the row is retried on the next projection of this object.
 			$this->logger->warning(
@@ -331,7 +335,7 @@ class TranslationProjectionService implements TranslationProjectionServiceInterf
 		}
 
 		try {
-			$this->stores->translationMapper->deleteByObject($uuid);
+			$this->translationMapper->deleteByObject($uuid);
 		} catch (\Throwable $e) {
 			$this->logger->warning(
 				sprintf('[TranslationProjection] purge failed for object %s: %s', $uuid, $e->getMessage())

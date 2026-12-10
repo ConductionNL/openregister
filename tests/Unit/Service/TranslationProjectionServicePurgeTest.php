@@ -25,7 +25,6 @@ use OCA\OpenRegister\Db\TranslationMapper;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\SchemaLookupInterface;
 use OCA\OpenRegister\Service\TranslationProjectionService;
-use OCA\OpenRegister\Service\TranslationStores;
 use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -35,7 +34,6 @@ use RuntimeException;
 /**
  * @covers \OCA\OpenRegister\Service\TranslationProjectionService
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Service\TranslationStores
  */
 final class TranslationProjectionServicePurgeTest extends TestCase {
 
@@ -65,7 +63,8 @@ final class TranslationProjectionServicePurgeTest extends TestCase {
 		$this->translationMapper = $this->createMock(TranslationMapper::class);
 		$this->logger            = $this->createMock(LoggerInterface::class);
 		$this->service           = new TranslationProjectionService(
-			new TranslationStores($this->translationMapper, $this->createMock(ObjectReaderInterface::class)),
+			$this->translationMapper,
+			$this->createMock(ObjectReaderInterface::class),
 			$this->createMock(SchemaLookupInterface::class),
 			$this->createMock(IUserSession::class),
 			$this->logger

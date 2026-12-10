@@ -22,12 +22,13 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service;
 
-use OCA\OpenRegister\Kernel\Contracts\Processes\TranslationProjectionInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\TranslationProjectionInterface;
 
 /**
  * The methods of TranslationProjectionService that callers outside its component use.
  * Callers depend on this interface, not on the class. project() and purge()
- * are the Processes port TranslationProjectionInterface.
+ * are the Core port TranslationProjectionInterface, which callers in other
+ * areas type.
  */
 interface TranslationProjectionServiceInterface extends TranslationProjectionInterface {
 }//end interface

@@ -7,7 +7,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
  * @category Contract
- * @package  OCA\OpenRegister\Kernel\Contracts\Processes
+ * @package  OCA\OpenRegister\Kernel\Contracts\Core
  *
  * @author    Conduction Development Team <dev@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -20,7 +20,7 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Kernel\Contracts\Processes;
+namespace OCA\OpenRegister\Kernel\Contracts\Core;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 
@@ -28,7 +28,8 @@ use OCA\OpenRegister\Db\ObjectEntity;
  * The projection the translation listener and its background job run.
  *
  * Processes runs the projection on object events (inline or deferred);
- * Configuration keeps the sidecar and binds its projection in its own wiring.
+ * Core keeps the sidecar with the rest of the translation store and binds
+ * its projection in its own map.
  *
  * @spec openspec/specs/register-i18n/spec.md
  */
