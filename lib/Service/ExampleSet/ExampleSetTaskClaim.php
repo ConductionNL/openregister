@@ -32,9 +32,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\ExampleSet;
 
 use DateTime;
-use OCA\OpenRegister\Db\Task;
-use OCA\OpenRegister\Db\TaskAudit;
-use OCA\OpenRegister\Db\TaskAuditMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Processes\TaskSeedInterface;
+use OCA\OpenRegister\Kernel\Contracts\TaskInterface;
 use Psr\Container\ContainerInterface;
 
 /**
@@ -112,26 +111,22 @@ class ExampleSetTaskClaim {
 	/**
 	 * Append the task's claim to its audit, when it declares one.
 	 *
-	 * @param Task                 $task The written task.
+	 * @param TaskInterface        $task The written task.
 	 * @param array<string, mixed> $data The filled task fields; `claimedAt` dates the claim, now when absent.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/example-sets/spec.md
 	 */
-	public function write(Task $task, array $data): void {
+	public function write(TaskInterface $task, array $data): void {
 		if ((string) ($data['claimedBy'] ?? '') === '') {
 			return;
 		}
 
-		$entry = new TaskAudit();
-		$entry->setTaskId((int) $task->getId());
-		$entry->setAction('claim');
-		$entry->setStateAfter($task->getState());
-		$entry->setActor((string) $data['claimedBy']);
-		$entry->setPerformerType($task->getPerformerType());
-		$entry->setAuthorized(true);
-		$entry->setCreated((ExampleSetTaskDates::moment(value: ($data['claimedAt'] ?? null)) ?? new DateTime()));
-		$this->container->get(TaskAuditMapperInterface::class)->insert($entry);
+		$this->container->get(TaskSeedInterface::class)->recordClaim(
+			taskUuid: (string) $task->getUuid(),
+			actor: (string) $data['claimedBy'],
+			claimedAt: ExampleSetTaskDates::moment(value: ($data['claimedAt'] ?? null))
+		);
 	}//end write()
 }//end class

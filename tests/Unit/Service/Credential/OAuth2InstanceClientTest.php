@@ -58,6 +58,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\CauseFrame
  * @uses \OCA\OpenRegister\Service\Credential\OAuth2CredentialObjects
  * @uses \OCA\OpenRegister\Service\Credential\OAuth2InstanceOrigin
+ * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
  */
 class OAuth2InstanceClientTest extends TestCase {
 	/** @var array<int, string> Every URL the service POSTed to. */

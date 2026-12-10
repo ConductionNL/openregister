@@ -42,7 +42,7 @@ use OCA\OpenRegister\Kernel\Contracts\ChatServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\ConversationMapperInterface;
 use OCA\OpenRegister\Mcp\Db\Conversation;
 use OCA\OpenRegister\Notifications\Db\MessageMapperInterface;
-use OCA\OpenRegister\Service\OrganisationServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\Entity;
 use OCP\AppFramework\Http\JSONResponse;
@@ -135,9 +135,9 @@ class ChatController extends Controller implements ChatFamilyControllerInterface
 	 *
 	 * Handles organisation-related operations and permissions.
 	 *
-	 * @var OrganisationServiceInterface Organisation service instance
+	 * @var TenancyInterface Organisation service instance
 	 */
-	private readonly OrganisationServiceInterface $organisationService;
+	private readonly TenancyInterface $organisationService;
 
 	/**
 	 * Logger

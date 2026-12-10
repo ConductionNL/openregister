@@ -47,6 +47,8 @@ use OCA\OpenRegister\Tests\Unit\Service\Object\Support\ObjectServiceFactory;
  * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectWriteServices
  * @uses \OCA\OpenRegister\Service\Object\ObjectUpdateOptions
  * @uses \OCA\OpenRegister\Service\SearchPeriod
+ * @uses \OCA\OpenRegister\Contract\BulkBatchDefaults
+ * @uses \OCA\OpenRegister\Contract\BulkSaveOptions
  */
 class ObjectServiceSaveObjectsGoldenTest extends TestCase {
 

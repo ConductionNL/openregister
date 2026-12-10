@@ -27,7 +27,7 @@ use OCA\OpenRegister\Service\Audit\ObjectHistoryForReaders;
 use OCA\OpenRegister\Service\Audit\ObjectHistoryServices;
 use OCA\OpenRegister\Service\Audit\PurposeGuard;
 use OCA\OpenRegister\Service\Audit\ReadEventVisibility;
-use OCA\OpenRegister\Service\Object\ObjectReadAccess;
+use OCA\OpenRegister\Service\Object\ObjectReadAccessInterface;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -49,7 +49,7 @@ final class AuditReaderAndAgentAttributionDirectTest extends TestCase {
 		$readEvents = $this->createMock(ReadEventVisibility::class);
 
 		$history = new ObjectHistoryForReaders(
-			access: $this->createMock(ObjectReadAccess::class),
+			access: $this->createMock(ObjectReadAccessInterface::class),
 			services: new ObjectHistoryServices(
 				auditTrailMapper: $this->createMock(AuditTrailMapperInterface::class),
 				redactor: $this->createMock(HistoryEntryRedactor::class),

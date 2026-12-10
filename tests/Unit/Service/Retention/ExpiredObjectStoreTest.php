@@ -55,6 +55,8 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion
  * @uses \OCA\OpenRegister\Db\Register\RegisterSchemaIds
+ * @uses \OCA\OpenRegister\Contract\ObjectDeletion
+ * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
  */
 final class ExpiredObjectStoreTest extends TestCase {
 
@@ -203,6 +205,56 @@ final class ExpiredObjectStoreTest extends TestCase {
 		$this->assertSame([[$fileA, true], [$fileB, true]], $deleted);
 		$this->assertNull($object->getExpires());
 	}//end testAnAnonymisationRemovesFilesAndClearsTheExpiry()
+
+	/**
+	 * openregister#2743: an archive keeps the data and files, sets the system's
+	 * archive marker (so writes are refused) and clears the expiry.
+	 *
+	 * @return void
+	 */
+	public function testAnArchiveSetsTheMarkerAndClearsTheExpiry(): void {
+		$register = new Register();
+		$schema   = self::schema(1, ['action' => 'archive']);
+		$object   = new ObjectEntity();
+		$object->setUuid('u-3');
+		$object->setExpires(new DateTime('2026-01-01'));
+		$object->setObject(['reference' => 'R', 'amount' => 12]);
+
+		$this->files->expects($this->never())->method('deleteFile');
+		$this->magic->expects($this->once())->method('update')->with(
+			$this->callback(static fn (ObjectEntity $e): bool => $e->getExpires() === null && $e->isArchived() === true && $e->getObject()['amount'] === 12),
+			$register,
+			$schema,
+			$this->callback(static fn (ObjectEntity $old): bool => $old->getExpires() !== null && $old->isArchived() === false)
+		)->willReturnArgument(0);
+
+		$this->store->archive(register: $register, schema: $schema, object: $object, reason: 'retention ended');
+
+		$this->assertSame(['system', 'retention ended'], [$object->getArchived()['by'], $object->getArchived()['reason']]);
+	}//end testAnArchiveSetsTheMarkerAndClearsTheExpiry()
+
+	/**
+	 * openregister#2743: keep_indefinite only clears the expiry.
+	 *
+	 * @return void
+	 */
+	public function testAKeepOnlyClearsTheExpiry(): void {
+		$register = new Register();
+		$schema   = self::schema(1, ['action' => 'keep_indefinite']);
+		$object   = new ObjectEntity();
+		$object->setUuid('u-4');
+		$object->setExpires(new DateTime('2026-01-01'));
+		$object->setObject(['reference' => 'R']);
+
+		$this->magic->expects($this->once())->method('update')->with(
+			$this->callback(static fn (ObjectEntity $e): bool => $e->getExpires() === null && $e->isArchived() === false && $e->getObject()['reference'] === 'R'),
+			$register,
+			$schema,
+			$this->anything()
+		)->willReturnArgument(0);
+
+		$this->store->keep(register: $register, schema: $schema, object: $object);
+	}//end testAKeepOnlyClearsTheExpiry()
 
 	/**
 	 * Audit entries are written as the system.

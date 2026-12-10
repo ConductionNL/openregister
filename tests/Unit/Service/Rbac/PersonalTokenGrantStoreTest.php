@@ -210,4 +210,20 @@ final class PersonalTokenGrantStoreTest extends TestCase {
 		);
 	}//end testAStoredRenewalHistoryThatIsNotAListStartsAgainFromTheNewRenewal()
 
-}//end class
+	public function testARewriteWithoutALabelKeepsTheStoredLabel(): void {
+		$store = $this->store();
+		$now   = new DateTimeImmutable('2026-12-01T10:00:00+00:00');
+		$store->write('alice', '7', ['expiresAt' => '2027-01-01'], 'alice', $now, 'CI pipeline');
+
+		$record = $store->write('alice', '7', ['expiresAt' => '2027-02-01'], 'alice', $now);
+
+		$this->assertSame('CI pipeline', $record['label']);
+		$this->assertSame('CI pipeline', $store->read('alice', '7')['label']);
+	}
+
+	public function testAnEmptyLabelIsNotStored(): void {
+		$record = $this->store()->write('alice', '8', ['expiresAt' => '2027-01-01'], 'alice', new DateTimeImmutable('2026-12-01'), '');
+
+		$this->assertArrayNotHasKey('label', $record);
+	}
+}

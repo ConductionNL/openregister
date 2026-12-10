@@ -288,6 +288,7 @@ const FAILURES = {
 	downloadBundle: { fallback: 'Download failed', serverFirst: true },
 	verifyIdentity: { fallback: 'Identity verification failed', serverFirst: true },
 	escalateRegulator: { fallback: 'Regulator escalation failed', serverFirst: true },
+	extendDeadline: { fallback: 'Extending the deadline failed', serverFirst: true },
 	fetchActivePolicyPack: { fallback: 'Failed to fetch policy pack', serverFirst: true },
 }
 
@@ -640,11 +641,15 @@ export const useAvgStore = defineStore('avg', {
 		 * @param {string} identifier The case uuid.
 		 * @param {object} patch      The partial fields to write.
 		 *
-		 * @spec exclude Thin API passthrough — PUT /api/objects/{caseRegister}/{caseSchema}/{id}; observable contract owned by dsar-case-engine.
+		 * PATCH, not PUT: a PUT replaces the whole object, so a one-field
+		 * write was refused as missing subjectId/type/receivedAt (400) and
+		 * neither Draft denial nor Save reference ever reached the server.
+		 *
+		 * @spec exclude Thin API passthrough — PATCH /api/objects/{caseRegister}/{caseSchema}/{id}; observable contract owned by dsar-case-engine.
 		 */
 		async updateCase(identifier, patch) {
 			return tracked.call(this, 'updateCase', async () => {
-				const response = await axios.put(
+				const response = await axios.patch(
 					`${OBJECTS_API_BASE}/${encodeURIComponent(CASE_REGISTER_SLUG)}/${encodeURIComponent(CASE_SCHEMA_SLUG)}/${encodeURIComponent(identifier)}`,
 					patch,
 				)
@@ -782,6 +787,26 @@ export const useAvgStore = defineStore('avg', {
 			return tracked.call(this, 'verifyIdentity', async () => {
 				const response = await axios.post(
 					`${CASE_API_BASE}/${encodeURIComponent(identifier)}/verify-identity`,
+				)
+				return response.data
+			})
+		},
+
+		/**
+		 * Extend a case's legal deadline once by two months (art-12(3)).
+		 * Returns { dueAt, extendedUntil, extensionReason }; a second
+		 * extension is refused by the server (409).
+		 *
+		 * @param {string} identifier The case uuid.
+		 * @param {string} reason Why the deadline is extended.
+		 *
+		 * @spec exclude Thin API passthrough — POST /api/gdpr/cases/{id}/extend; the rule lives in DataSubjectDeadline::extendCase.
+		 */
+		async extendDeadline(identifier, reason) {
+			return tracked.call(this, 'extendDeadline', async () => {
+				const response = await axios.post(
+					`${CASE_API_BASE}/${encodeURIComponent(identifier)}/extend`,
+					{ reason },
 				)
 				return response.data
 			})

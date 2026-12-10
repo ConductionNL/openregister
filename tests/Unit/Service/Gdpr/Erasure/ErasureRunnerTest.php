@@ -122,7 +122,7 @@ final class ErasureRunnerTest extends TestCase {
 		?DestructionRefusedException $rightRefusal = null,
 	): ErasureRunner {
 		$previewService = $this->createMock(ErasurePreviewService::class);
-		$previewService->method('preview')->willReturn(['items' => $items, 'digest' => $digest]);
+		$previewService->method('previewFromHits')->willReturn(['items' => $items, 'digest' => $digest]);
 
 		$store = $this->createMock(ErasurePreviewStore::class);
 		$store->method('consume')->willReturnArgument(0);

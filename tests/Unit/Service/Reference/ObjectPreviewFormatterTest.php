@@ -61,6 +61,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Reference\ObjectPreviewSources
  * @uses   \OCA\OpenRegister\Service\Reference\ReferenceCardDeclaration
  * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
  */
 class ObjectPreviewFormatterTest extends TestCase {
 

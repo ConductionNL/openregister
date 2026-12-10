@@ -658,12 +658,14 @@
             {
                 "id": 5,
                 "title": "Todo",
-                "boardId": 11
+                "boardId": 11,
+                "cards": []
             },
             {
                 "id": 6,
                 "title": "",
-                "boardId": 11
+                "boardId": 11,
+                "cards": []
             }
         ],
         "calls": [
@@ -671,8 +673,10 @@
             "StackService.findAll([11])",
             "s1.getId([])",
             "s1.getTitle([])",
+            "s1.getCards([])",
             "s2.getId([])",
             "s2.getTitle([])",
+            "s2.getCards([])",
             "s3.getId([])",
             "s4.getId([])",
             "s4.getTitle([])"

@@ -31,8 +31,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Audit;
 
 use OCA\OpenRegister\Db\AuditTrail\PurposeRefusal;
 use OCA\OpenRegister\Db\AuditTrail\AuditedObject;
-use OCA\OpenRegister\Db\AuditTrail;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditRecorderInterface;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Audit\PurposeContext;
@@ -57,9 +56,9 @@ final class PurposeGuardMutationTest extends TestCase {
 	/**
 	 * Test double or fixture for audit.
 	 *
-	 * @var AuditTrailMapperInterface&MockObject
+	 * @var AuditRecorderInterface&MockObject
 	 */
-	private AuditTrailMapperInterface&MockObject $audit;
+	private AuditRecorderInterface&MockObject $audit;
 
 	/**
 	 * Test double or fixture for logger.
@@ -70,7 +69,7 @@ final class PurposeGuardMutationTest extends TestCase {
 
 	protected function setUp(): void {
 		$this->registry = $this->createMock(PurposeRegistry::class);
-		$this->audit    = $this->createMock(AuditTrailMapperInterface::class);
+		$this->audit    = $this->createMock(AuditRecorderInterface::class);
 		$this->logger   = $this->createMock(LoggerInterface::class);
 	}//end setUp()
 
@@ -146,8 +145,7 @@ final class PurposeGuardMutationTest extends TestCase {
 		$this->refusing();
 		$this->audit->expects($this->once())
 			->method('recordPurposeRefusal')
-			->with(new PurposeRefusal(PurposeRefusedException::RULE_MISSING, null, new AuditedObject(null, 41)))
-			->willReturn(new AuditTrail());
+			->with(new PurposeRefusal(PurposeRefusedException::RULE_MISSING, null, new AuditedObject(null, 41)));
 		$this->logger->expects($this->never())->method('error');
 
 		$this->expectException(PurposeRefusedException::class);
@@ -158,8 +156,7 @@ final class PurposeGuardMutationTest extends TestCase {
 		$this->refusing();
 		$this->audit->expects($this->once())
 			->method('recordPurposeRefusal')
-			->with(new PurposeRefusal(PurposeRefusedException::RULE_MISSING, null, new AuditedObject(7, null)))
-			->willReturn(new AuditTrail());
+			->with(new PurposeRefusal(PurposeRefusedException::RULE_MISSING, null, new AuditedObject(7, null)));
 		$this->logger->expects($this->never())->method('error');
 
 		$this->expectException(PurposeRefusedException::class);

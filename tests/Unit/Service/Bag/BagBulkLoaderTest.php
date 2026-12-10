@@ -44,6 +44,8 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(AuditEntryWriter::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\AuditEntry::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Bag\BagAddressRecord::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\BulkBatchDefaults::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\BulkSaveOptions::class)]
 final class BagBulkLoaderTest extends TestCase {
 
 	private const SAMPLE = __DIR__ . '/../../../fixtures/bag/nummeraanduiding-sample-10000.csv';
