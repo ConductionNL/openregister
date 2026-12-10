@@ -171,4 +171,17 @@ interface ObjectAccessInterface {
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
 	 */
 	public function admitsUnconditionally(?string $userId, array $userGroups, ?string $objectOwner, ?array $authorization=null): bool;
+
+	/**
+	 * Refuse a file write on an archived or frozen object.
+	 *
+	 * @param ObjectEntity $object The object that owns the files.
+	 *
+	 * @return void
+	 *
+	 * @throws \OCA\OpenRegister\Exception\ObjectStateWriteException When the object is archived or frozen.
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function assertFileWritable(ObjectEntity $object): void;
 }//end interface

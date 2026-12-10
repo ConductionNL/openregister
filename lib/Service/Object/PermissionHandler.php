@@ -2754,6 +2754,21 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	}//end admitsUnconditionally()
 
 	/**
+	 * Refuse a file write on an archived or frozen object, through the one guard both file doors use.
+	 *
+	 * @param ObjectEntity $object The object that owns the files.
+	 *
+	 * @return void
+	 *
+	 * @throws \OCA\OpenRegister\Exception\ObjectStateWriteException When the object is archived or frozen.
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md#requirement-file-writes-honour-the-frozen-and-archived-marker-req-oas-007
+	 */
+	public function assertFileWritable(ObjectEntity $object): void {
+		(new FileWriteGuard())->assertWritable(object: $object);
+	}//end assertFileWritable()
+
+	/**
 	 * Clear the per-request inheritFromPublic resolution cache.
 	 *
 	 * The cache keys purely on schema id, which is collision-free only while

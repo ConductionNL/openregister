@@ -3307,7 +3307,20 @@
         "Sign in to take ownership of a record": "Prisijunkite, kad perimtumėte įrašo nuosavybę",
         "Only the owner or an administrator may change who owns this record": "Tik savininkas arba administratorius gali keisti, kam priklauso šis įrašas",
         "Only an administrator may assign a record to somebody else": "Tik administratorius gali priskirti įrašą kitam asmeniui",
-        "Authentication is required for this object action": "Šiam objekto veiksmui reikalingas tapatybės nustatymas"
+        "Authentication is required for this object action": "Šiam objekto veiksmui reikalingas tapatybės nustatymas",
+        "A reason is required to take emergency access": "Norint gauti avarinę prieigą, reikia nurodyti priežastį",
+        "Emergency access is taken by a signed-in user": "Avarinę prieigą gali gauti tik prisijungęs naudotojas",
+        "You may not take emergency access on this schema": "Jūs negalite gauti avarinės prieigos šioje schemoje",
+        "You do not have permission to withdraw entries on this object": "Neturite leidimo atšaukti šio objekto įrašų",
+        "You do not have permission to pin entries on this object": "Neturite leidimo prisegti šio objekto įrašų",
+        "You do not have permission to close follow-ups on this object": "Neturite leidimo uždaryti šio objekto tolesnių veiksmų",
+        "You do not have permission to close or reopen this record to new entries": "Neturite leidimo uždaryti arba vėl atidaryti šio įrašo naujiems įrašams",
+        "A broadcast needs a subject.": "Pranešimui reikia temos.",
+        "A broadcast cannot end before it starts.": "Pranešimas negali baigtis anksčiau nei prasideda.",
+        "Email already linked to this object": "Šis el. laiškas jau susietas su šiuo objektu",
+        "No user logged in": "Nėra prisijungusio naudotojo",
+        "Mail message not found": "El. laiškas nerastas",
+        "Email link not found": "El. laiško saitas nerastas"
     },
     "pluralForm": "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);",
     "plurals": {

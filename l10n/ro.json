@@ -3307,7 +3307,20 @@
         "Sign in to take ownership of a record": "Autentificați-vă pentru a prelua proprietatea unei înregistrări",
         "Only the owner or an administrator may change who owns this record": "Doar proprietarul sau un administrator poate schimba proprietarul acestei înregistrări",
         "Only an administrator may assign a record to somebody else": "Doar un administrator poate atribui o înregistrare altcuiva",
-        "Authentication is required for this object action": "Această acțiune asupra obiectului necesită autentificare"
+        "Authentication is required for this object action": "Această acțiune asupra obiectului necesită autentificare",
+        "A reason is required to take emergency access": "Este necesar un motiv pentru a prelua accesul de urgență",
+        "Emergency access is taken by a signed-in user": "Accesul de urgență poate fi preluat doar de un utilizator autentificat",
+        "You may not take emergency access on this schema": "Nu puteți prelua acces de urgență pe această schemă",
+        "You do not have permission to withdraw entries on this object": "Nu aveți permisiunea de a retrage înregistrări pe acest obiect",
+        "You do not have permission to pin entries on this object": "Nu aveți permisiunea de a fixa înregistrări pe acest obiect",
+        "You do not have permission to close follow-ups on this object": "Nu aveți permisiunea de a închide acțiunile ulterioare pe acest obiect",
+        "You do not have permission to close or reopen this record to new entries": "Nu aveți permisiunea de a închide sau redeschide această înregistrare pentru intrări noi",
+        "A broadcast needs a subject.": "Un anunț are nevoie de un subiect.",
+        "A broadcast cannot end before it starts.": "Un anunț nu se poate încheia înainte să înceapă.",
+        "Email already linked to this object": "Acest e-mail este deja legat de acest obiect",
+        "No user logged in": "Niciun utilizator autentificat",
+        "Mail message not found": "Mesajul e-mail nu a fost găsit",
+        "Email link not found": "Legătura e-mail nu a fost găsită"
     },
     "pluralForm": "nplurals=3; plural=(n==1?0:(((n%100>19)||((n%100==0)&&(n!=0)))?2:1));",
     "plurals": {

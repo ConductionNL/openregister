@@ -25,8 +25,9 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
-use OCA\OpenRegister\Db\MagicMapperInterface;
+use OCA\OpenRegister\Db\AuditTrailMapper;
+use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Service\WholeTableRows;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\ValidationException;
 use OCA\OpenRegister\Service\SchemaDeletionService;
@@ -48,8 +49,8 @@ final class SchemaTeardownGuardDirectTest extends TestCase {
 	/** @var IDBConnection&MockObject */
 	private IDBConnection $db;
 
-	/** @var AuditTrailMapperInterface&MockObject */
-	private AuditTrailMapperInterface $audit;
+	/** @var AuditTrailMapper&MockObject */
+	private AuditTrailMapper $audit;
 
 	private SchemaTeardownGuard $guard;
 
@@ -75,12 +76,16 @@ final class SchemaTeardownGuardDirectTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		$this->db    = $this->createMock(IDBConnection::class);
-		$this->audit = $this->createMock(AuditTrailMapperInterface::class);
+		$this->audit = $this->createMock(AuditTrailMapper::class);
 
 		$this->db->method('tableExists')->willReturnCallback(fn (string $table): bool => array_key_exists($table, $this->tables));
 		$this->db->method('getQueryBuilder')->willReturnCallback(fn (): IQueryBuilder => $this->countingBuilder());
 
-		$this->guard = new SchemaTeardownGuard($this->createMock(MagicMapperInterface::class), $this->db, $this->audit);
+		$this->guard = new SchemaTeardownGuard(
+			rows: new WholeTableRows(reader: $mapper = $this->createMock(MagicMapper::class), tables: $mapper, access: new \OCA\OpenRegister\Tests\Unit\Service\Support\FileGuardOnlyAccess(), db: $this->db),
+			db: $this->db,
+			audit: $this->audit
+		);
 	}//end setUp()
 
 	/**
