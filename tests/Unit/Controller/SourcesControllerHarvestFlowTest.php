@@ -69,6 +69,9 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\OpenRegister\Db\FlowRun
  * @uses   \OCA\OpenRegister\Service\Flow\StoredFlowWriter
  * @uses   \OCA\OpenRegister\Service\Sync\SourceRefused
+ * @uses   \OCA\OpenRegister\Db\Flow\FlowSelection
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses   \OCA\OpenRegister\Service\Flow\FlowPublishOptions
  */
 class SourcesControllerHarvestFlowTest extends TestCase {
 

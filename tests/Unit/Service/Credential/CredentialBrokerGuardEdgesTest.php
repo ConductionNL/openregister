@@ -57,6 +57,9 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
  * @uses \OCA\OpenRegister\Service\Credential\CredentialMint
  * @uses \OCA\OpenRegister\Service\Credential\CredentialMintOptions
+ * @uses \OCA\OpenRegister\Service\Sharing\ShareGrantee
+ * @uses \OCA\OpenRegister\Service\Sharing\ShareListCheck
+ * @uses \OCA\OpenRegister\Service\Sharing\SharePrincipalDeriver
  */
 class CredentialBrokerGuardEdgesTest extends TestCase {
 	/** @var array<int, string> Every warning the broker logged. */

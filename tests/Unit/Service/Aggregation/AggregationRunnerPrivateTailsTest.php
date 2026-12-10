@@ -68,6 +68,12 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Search\Service\Search\PlaceholderResolver
  * @uses   \OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery
  * @uses   \OCA\OpenRegister\Search\Service\Aggregation\AggregationQueryShape
+ * @uses   \OCA\OpenRegister\Service\Aggregation\MetricExpressionEvaluator
+ * @uses   \OCA\OpenRegister\Service\RegisterScopedSchemaResolver
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\MagicMappingOptions
+ * @uses   \OCA\OpenRegister\Service\Object\PermissionCheckOptions
  */
 class AggregationRunnerPrivateTailsTest extends TestCase {
 

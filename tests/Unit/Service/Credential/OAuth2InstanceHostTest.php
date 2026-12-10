@@ -89,4 +89,16 @@ class OAuth2InstanceHostTest extends TestCase {
 			'a .internal domain' => ['https://api.internal'],
 		];
 	}
+
+	/**
+	 * An https URL that carries no host at all is refused by name.
+	 *
+	 * @return void
+	 */
+	public function testAnHttpsUrlWithoutAHostIsRefused(): void {
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('instance base URL carries no host');
+
+		OAuth2InstanceOrigin::normalise(candidate: 'https:');
+	}
 }

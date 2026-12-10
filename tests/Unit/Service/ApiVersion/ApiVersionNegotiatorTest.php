@@ -198,4 +198,17 @@ class ApiVersionNegotiatorTest extends TestCase {
 		$this->assertFalse($outcome->version->isServed());
 		$this->assertSame(['2'], $negotiator->acceptableIdentifiers());
 	}//end testAWithdrawnVersionResolvesSoTheRefusalCanNameItsSuccessor()
+
+	/**
+	 * The negotiation reports the identifier the caller named, and null when it named none.
+	 *
+	 * @return void
+	 */
+	public function testTheRequestedIdentifierIsReportedAsNamed(): void {
+		$named = new ApiVersionNegotiation('9', null, ApiVersionNegotiation::SOURCE_HEADER);
+		$none  = new ApiVersionNegotiation(null, null, ApiVersionNegotiation::SOURCE_DEFAULT);
+
+		$this->assertSame('9', $named->requestedIdentifier());
+		$this->assertNull($none->requestedIdentifier());
+	}//end testTheRequestedIdentifierIsReportedAsNamed()
 }//end class

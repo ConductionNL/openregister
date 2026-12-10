@@ -66,12 +66,14 @@ class ReportRenderService {
 	 * @param GraphQLService             $graphqlService    GraphQL executor.
 	 * @param ReportWriters              $writers           The spreadsheet, HTML and PDF writers.
 	 * @param LoggerInterface            $logger            Logger.
+	 * @param ReportStatisticsResolver|null $statistics     Server-side reads of `statistics` widgets (#1372).
 	 */
 	public function __construct(
 		private readonly AggregationRunnerInterface $aggregationRunner,
 		private readonly GraphQLService $graphqlService,
 		private readonly ReportWriters $writers,
 		private readonly LoggerInterface $logger,
+		private readonly ?ReportStatisticsResolver $statistics = null,
 	) {
 	}//end __construct()
 
@@ -263,9 +265,10 @@ class ReportRenderService {
 			return $this->runGraphQL(dataSource: $dataSource);
 		}
 
-		// `statistics` mode is only honoured client-side because the
-		// backing endpoint is multi-call; for server-side renders the
-		// operator should declare an explicit aggregation.
+		if ($mode === 'statistics') {
+			return $this->statistics?->resolve(dataSource: $dataSource);
+		}
+
 		return null;
 	}//end fetchWidgetData()
 

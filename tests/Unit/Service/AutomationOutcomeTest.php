@@ -168,4 +168,11 @@ final class AutomationOutcomeTest extends TestCase {
 		$this->assertSame('', $filter->kind);
 		$this->assertSame('', AutomationRecordFilter::fromOutcomeParams(params: ['kind' => ['lifecycle']])->kind);
 	}
+
+	public function testAChannelEntryThatIsNotACountBlockIsSkipped(): void {
+		$record = $this->record(kind: AutomationRecord::KIND_NOTIFICATION, outcome: 'sent');
+		$record->setChannels('{"email":{"sent":1,"failed":0},"legacy":7}');
+
+		$this->assertSame(1, AutomationOutcome::fromRecord(record: $record)['recipients']);
+	}
 }
