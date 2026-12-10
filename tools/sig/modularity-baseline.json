@@ -460,10 +460,8 @@
   "lib/Files/Db/TextDisclosure.php",
   "lib/Files/Db/TextDisclosureMapper.php",
   "lib/Files/FilesRegistrar.php",
-  "lib/Files/Service/File/MaskForm.php",
   "lib/Files/Service/RiskLevelServiceInterface.php",
   "lib/Files/Service/TextExtraction/ExtractionCeiling.php",
-  "lib/Files/Service/TextExtraction/PatternSet/JurisdictionPatternSets.php",
   "lib/Formats/EmailFormat.php",
   "lib/Formats/ExtendedFieldTypeValidatorInterface.php",
   "lib/Formats/FormatFactory.php",
@@ -689,6 +687,7 @@
   "lib/Kernel/Contracts/FileOwnerLookupInterface.php",
   "lib/Kernel/Contracts/Files/CallerFileRightsInterface.php",
   "lib/Kernel/Contracts/Files/EntityMentionDecisionsInterface.php",
+  "lib/Kernel/Contracts/Files/FileSettingRulesInterface.php",
   "lib/Kernel/Contracts/Files/ManagedFilesInterface.php",
   "lib/Kernel/Contracts/Files/OfficeDocumentConversionInterface.php",
   "lib/Kernel/Contracts/Files/RedactionSettingsInterface.php",
@@ -1158,7 +1157,6 @@
   "lib/Service/Federation/ShareGrantor.php",
   "lib/Service/Federation/ShareGrantorInterface.php",
   "lib/Service/Federation/ShareLifetime.php",
-  "lib/Service/File/ArchiveBounds.php",
   "lib/Service/File/DangerousFileExtensions.php",
   "lib/Service/File/DocumentStore.php",
   "lib/Service/File/DocumentStoreMoveGuard.php",
@@ -1497,8 +1495,8 @@
  "exposed_loc": {
   "Compliance": 4993,
   "Configuration": 896,
-  "Core": 28840,
-  "Files": 1308,
+  "Core": 28841,
+  "Files": 1083,
   "Integrations": 6521,
   "Kernel": 10757,
   "Notifications": 1839,
@@ -2094,6 +2092,6 @@
   "lib/Support/UnknownFilterKeys.php"
  ],
  "kernel_loc": 12617,
- "total_loc": 549141,
+ "total_loc": 549723,
  "violation_degree": 0.0091
 }
