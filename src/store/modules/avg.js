@@ -640,11 +640,15 @@ export const useAvgStore = defineStore('avg', {
 		 * @param {string} identifier The case uuid.
 		 * @param {object} patch      The partial fields to write.
 		 *
-		 * @spec exclude Thin API passthrough — PUT /api/objects/{caseRegister}/{caseSchema}/{id}; observable contract owned by dsar-case-engine.
+		 * PATCH, not PUT: a PUT replaces the whole object, so a one-field
+		 * write was refused as missing subjectId/type/receivedAt (400) and
+		 * neither Draft denial nor Save reference ever reached the server.
+		 *
+		 * @spec exclude Thin API passthrough — PATCH /api/objects/{caseRegister}/{caseSchema}/{id}; observable contract owned by dsar-case-engine.
 		 */
 		async updateCase(identifier, patch) {
 			return tracked.call(this, 'updateCase', async () => {
-				const response = await axios.put(
+				const response = await axios.patch(
 					`${OBJECTS_API_BASE}/${encodeURIComponent(CASE_REGISTER_SLUG)}/${encodeURIComponent(CASE_SCHEMA_SLUG)}/${encodeURIComponent(identifier)}`,
 					patch,
 				)

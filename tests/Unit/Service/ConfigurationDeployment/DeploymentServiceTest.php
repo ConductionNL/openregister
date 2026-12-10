@@ -475,4 +475,21 @@ final class DeploymentServiceTest extends TestCase {
 			$this->assertSame('no deployment "dep-missing"', $refusal->getMessage());
 		}
 	}//end testLoadingAnUnknownDeploymentIsRefusedAsNotFound()
+
+	/**
+	 * history() hands the limit to the append-only store and returns its rows.
+	 *
+	 * @spec openspec/specs/configuration-deployment/spec.md
+	 *
+	 * @return void
+	 */
+	public function testHistoryAsksTheStoreForTheLimitAndReturnsItsRows(): void {
+		$row    = new ConfigurationDeployment();
+		$mapper = $this->createMock(ConfigurationDeploymentMapper::class);
+		$mapper->expects($this->once())->method('findHistory')->with(7)->willReturn([$row]);
+
+		[$service] = $this->service($this->set(), ['changes' => [], 'refusals' => []], false, null, $mapper);
+
+		$this->assertSame([$row], $service->history(7));
+	}//end testHistoryAsksTheStoreForTheLimitAndReturnsItsRows()
 }//end class

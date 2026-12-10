@@ -138,7 +138,7 @@ exports[`register form at detail saves schema ids and refreshes what the place s
 `;
 
 exports[`register form at index renders the form and loads the schemas once 1`] = `
-"<x-cnindexpage title="t:Registers" description="t:Manage your data registers and their configurations" showtitle="true" objects="[]" columns="[{&quot;key&quot;:&quot;title&quot;,&quot;label&quot;:&quot;t:Title&quot;,&quot;sortable&quot;:true},{&quot;key&quot;:&quot;schemas&quot;,&quot;label&quot;:&quot;t:Schemas&quot;},{&quot;key&quot;:&quot;created&quot;,&quot;label&quot;:&quot;t:Created&quot;,&quot;sortable&quot;:true},{&quot;key&quot;:&quot;updated&quot;,&quot;label&quot;:&quot;t:Updated&quot;,&quot;sortable&quot;:true}]" sortkey="null" sortorder="asc" activefilters="{}" pagination="{&quot;pages&quot;:null,&quot;total&quot;:0}" selectable="true" selectedids="[]" schema="{&quot;title&quot;:&quot;t:Register&quot;,&quot;properties&quot;:{&quot;title&quot;:{&quot;type&quot;:&quot;string&quot;,&quot;title&quot;:&quot;t:Title&quot;,&quot;required&quot;:true,&quot;minLength&quot;:1,&quot;order&quot;:1},&quot;slug&quot;:{&quot;type&quot;:&quot;string&quot;,&quot;title&quot;:&quot;t:Slug&quot;,&quot;required&quot;:true,&quot;minLength&quot;:1,&quot;order&quot;:2},&quot;description&quot;:{&quot;type&quot;:&quot;string&quot;,&quot;title&quot;:&quot;t:Description&quot;,&quot;order&quot;:3},&quot;schemas&quot;:{&quot;type&quot;:&quot;array&quot;,&quot;title&quot;:&quot;t:Schemas&quot;,&quot;order&quot;:4},&quot;created&quot;:{&quot;type&quot;:&quot;string&quot;,&quot;format&quot;:&quot;date-time&quot;,&quot;title&quot;:&quot;t:Created&quot;,&quot;readOnly&quot;:true},&quot;updated&quot;:{&quot;type&quot;:&quot;string&quot;,&quot;format&quot;:&quot;date-time&quot;,&quot;title&quot;:&quot;t:Updated&quot;,&quot;readOnly&quot;:true}},&quot;required&quot;:[&quot;title&quot;,&quot;slug&quot;]}" showeditaction="false" showcopyaction="false" showdeleteaction="false" showmassimport="false" showmassexport="false" showmasscopy="false" showmassdelete="false" showviewtoggle="" addlabel="t:Add register" rowkey="id" refreshing="false">
+"<x-cnindexpage documentationurl="" title="t:Registers" description="t:Manage your data registers and their configurations" showtitle="true" objects="[]" columns="[{&quot;key&quot;:&quot;title&quot;,&quot;label&quot;:&quot;t:Title&quot;,&quot;sortable&quot;:true},{&quot;key&quot;:&quot;schemas&quot;,&quot;label&quot;:&quot;t:Schemas&quot;},{&quot;key&quot;:&quot;created&quot;,&quot;label&quot;:&quot;t:Created&quot;,&quot;sortable&quot;:true},{&quot;key&quot;:&quot;updated&quot;,&quot;label&quot;:&quot;t:Updated&quot;,&quot;sortable&quot;:true}]" sortkey="null" sortorder="asc" activefilters="{}" pagination="{&quot;pages&quot;:null,&quot;total&quot;:0}" selectable="true" selectedids="[]" schema="{&quot;title&quot;:&quot;t:Register&quot;,&quot;properties&quot;:{&quot;title&quot;:{&quot;type&quot;:&quot;string&quot;,&quot;title&quot;:&quot;t:Title&quot;,&quot;required&quot;:true,&quot;minLength&quot;:1,&quot;order&quot;:1},&quot;slug&quot;:{&quot;type&quot;:&quot;string&quot;,&quot;title&quot;:&quot;t:Slug&quot;,&quot;required&quot;:true,&quot;minLength&quot;:1,&quot;order&quot;:2},&quot;description&quot;:{&quot;type&quot;:&quot;string&quot;,&quot;title&quot;:&quot;t:Description&quot;,&quot;order&quot;:3},&quot;schemas&quot;:{&quot;type&quot;:&quot;array&quot;,&quot;title&quot;:&quot;t:Schemas&quot;,&quot;order&quot;:4},&quot;created&quot;:{&quot;type&quot;:&quot;string&quot;,&quot;format&quot;:&quot;date-time&quot;,&quot;title&quot;:&quot;t:Created&quot;,&quot;readOnly&quot;:true},&quot;updated&quot;:{&quot;type&quot;:&quot;string&quot;,&quot;format&quot;:&quot;date-time&quot;,&quot;title&quot;:&quot;t:Updated&quot;,&quot;readOnly&quot;:true}},&quot;required&quot;:[&quot;title&quot;,&quot;slug&quot;]}" showeditaction="false" showcopyaction="false" showdeleteaction="false" showmassimport="false" showmassexport="false" showmasscopy="false" showmassdelete="false" showviewtoggle="" addlabel="t:Add register" rowkey="id" refreshing="false">
   <div class="formContainer">
     <x-nctextfield label="t:Title *" modelvalue="Reg" error="true" helpertext="bad title">
     </x-nctextfield>
@@ -212,7 +212,191 @@ exports[`register form at sidebar renders the form and loads the schemas once 1`
     <div class="register-languages-editor"><label class="register-languages-editor__label">t:Languages</label>
       <p class="register-languages-editor__help">t:Ordered BCP 47 language tags. The first language is the register default and drives Accept-Language fallback for translatable properties.</p>
       <p class="register-languages-editor__empty">No languages configured</p>
-      <form class="register-languages-editor__add"><input type="text" aria-label="BCP 47 tag (e.g. nl, en, ar-SA)" placeholder="BCP 47 tag (e.g. nl, en, ar-SA)" maxlength="35" class="register-languages-editor__input"><button type="submit" class="register-languages-editor__btn" disabled="">Add</button></form>
+      <form class="register-languages-editor__add"><input type="text" aria-label="BCP 47 tag (e.g. nl, en, ar-SA)" placeholder="BCP 47 tag (e.g. nl, en, ar-SA)" maxlength="35" class="register-languages-editor__input" list="register-languages-editor-suggestions-1"><datalist id="register-languages-editor-suggestions-1" class="register-languages-editor__suggestions">
+          <option label="Afar (aa)" value="aa">Afar (aa)</option>
+          <option label="Abkhazian (ab)" value="ab">Abkhazian (ab)</option>
+          <option label="Avestan (ae)" value="ae">Avestan (ae)</option>
+          <option label="Afrikaans (af)" value="af">Afrikaans (af)</option>
+          <option label="Akan (ak)" value="ak">Akan (ak)</option>
+          <option label="አማርኛ (am)" value="am">አማርኛ (am)</option>
+          <option label="Aragonese (an)" value="an">Aragonese (an)</option>
+          <option label="العربية (ar)" value="ar">العربية (ar)</option>
+          <option label="অসমীয়া (as)" value="as">অসমীয়া (as)</option>
+          <option label="Avaric (av)" value="av">Avaric (av)</option>
+          <option label="Aymara (ay)" value="ay">Aymara (ay)</option>
+          <option label="azərbaycan (az)" value="az">azərbaycan (az)</option>
+          <option label="башҡорт (ba)" value="ba">башҡорт (ba)</option>
+          <option label="беларуская (be)" value="be">беларуская (be)</option>
+          <option label="български (bg)" value="bg">български (bg)</option>
+          <option label="Bislama (bi)" value="bi">Bislama (bi)</option>
+          <option label="bamanakan (bm)" value="bm">bamanakan (bm)</option>
+          <option label="বাংলা (bn)" value="bn">বাংলা (bn)</option>
+          <option label="བོད་སྐད་ (bo)" value="bo">བོད་སྐད་ (bo)</option>
+          <option label="brezhoneg (br)" value="br">brezhoneg (br)</option>
+          <option label="bosanski (bs)" value="bs">bosanski (bs)</option>
+          <option label="català (ca)" value="ca">català (ca)</option>
+          <option label="нохчийн (ce)" value="ce">нохчийн (ce)</option>
+          <option label="Chamorro (ch)" value="ch">Chamorro (ch)</option>
+          <option label="Corsican (co)" value="co">Corsican (co)</option>
+          <option label="Cree (cr)" value="cr">Cree (cr)</option>
+          <option label="čeština (cs)" value="cs">čeština (cs)</option>
+          <option label="Church Slavic (cu)" value="cu">Church Slavic (cu)</option>
+          <option label="чӑваш чӗлхи (cv)" value="cv">чӑваш чӗлхи (cv)</option>
+          <option label="Cymraeg (cy)" value="cy">Cymraeg (cy)</option>
+          <option label="dansk (da)" value="da">dansk (da)</option>
+          <option label="Deutsch (de)" value="de">Deutsch (de)</option>
+          <option label="Divehi (dv)" value="dv">Divehi (dv)</option>
+          <option label="རྫོང་ཁ (dz)" value="dz">རྫོང་ཁ (dz)</option>
+          <option label="eʋegbe (ee)" value="ee">eʋegbe (ee)</option>
+          <option label="Ελληνικά (el)" value="el">Ελληνικά (el)</option>
+          <option label="English (en)" value="en">English (en)</option>
+          <option label="Esperanto (eo)" value="eo">Esperanto (eo)</option>
+          <option label="español (es)" value="es">español (es)</option>
+          <option label="eesti (et)" value="et">eesti (et)</option>
+          <option label="euskara (eu)" value="eu">euskara (eu)</option>
+          <option label="فارسی (fa)" value="fa">فارسی (fa)</option>
+          <option label="Pulaar (ff)" value="ff">Pulaar (ff)</option>
+          <option label="suomi (fi)" value="fi">suomi (fi)</option>
+          <option label="Fijian (fj)" value="fj">Fijian (fj)</option>
+          <option label="føroyskt (fo)" value="fo">føroyskt (fo)</option>
+          <option label="français (fr)" value="fr">français (fr)</option>
+          <option label="Frysk (fy)" value="fy">Frysk (fy)</option>
+          <option label="Gaeilge (ga)" value="ga">Gaeilge (ga)</option>
+          <option label="Gàidhlig (gd)" value="gd">Gàidhlig (gd)</option>
+          <option label="galego (gl)" value="gl">galego (gl)</option>
+          <option label="Guarani (gn)" value="gn">Guarani (gn)</option>
+          <option label="ગુજરાતી (gu)" value="gu">ગુજરાતી (gu)</option>
+          <option label="Gaelg (gv)" value="gv">Gaelg (gv)</option>
+          <option label="Hausa (ha)" value="ha">Hausa (ha)</option>
+          <option label="עברית (he)" value="he">עברית (he)</option>
+          <option label="हिन्दी (hi)" value="hi">हिन्दी (hi)</option>
+          <option label="Hiri Motu (ho)" value="ho">Hiri Motu (ho)</option>
+          <option label="hrvatski (hr)" value="hr">hrvatski (hr)</option>
+          <option label="Haitian Creole (ht)" value="ht">Haitian Creole (ht)</option>
+          <option label="magyar (hu)" value="hu">magyar (hu)</option>
+          <option label="հայերեն (hy)" value="hy">հայերեն (hy)</option>
+          <option label="Herero (hz)" value="hz">Herero (hz)</option>
+          <option label="interlingua (ia)" value="ia">interlingua (ia)</option>
+          <option label="Indonesia (id)" value="id">Indonesia (id)</option>
+          <option label="Interlingue (ie)" value="ie">Interlingue (ie)</option>
+          <option label="Igbo (ig)" value="ig">Igbo (ig)</option>
+          <option label="ꆈꌠꉙ (ii)" value="ii">ꆈꌠꉙ (ii)</option>
+          <option label="Inupiaq (ik)" value="ik">Inupiaq (ik)</option>
+          <option label="Ido (io)" value="io">Ido (io)</option>
+          <option label="íslenska (is)" value="is">íslenska (is)</option>
+          <option label="italiano (it)" value="it">italiano (it)</option>
+          <option label="Inuktitut (iu)" value="iu">Inuktitut (iu)</option>
+          <option label="日本語 (ja)" value="ja">日本語 (ja)</option>
+          <option label="Jawa (jv)" value="jv">Jawa (jv)</option>
+          <option label="ქართული (ka)" value="ka">ქართული (ka)</option>
+          <option label="Kongo (kg)" value="kg">Kongo (kg)</option>
+          <option label="Gikuyu (ki)" value="ki">Gikuyu (ki)</option>
+          <option label="Kuanyama (kj)" value="kj">Kuanyama (kj)</option>
+          <option label="қазақ тілі (kk)" value="kk">қазақ тілі (kk)</option>
+          <option label="kalaallisut (kl)" value="kl">kalaallisut (kl)</option>
+          <option label="ខ្មែរ (km)" value="km">ខ្មែរ (km)</option>
+          <option label="ಕನ್ನಡ (kn)" value="kn">ಕನ್ನಡ (kn)</option>
+          <option label="한국어 (ko)" value="ko">한국어 (ko)</option>
+          <option label="Kanuri (kr)" value="kr">Kanuri (kr)</option>
+          <option label="کٲشُر (ks)" value="ks">کٲشُر (ks)</option>
+          <option label="kurdî (kurmancî) (ku)" value="ku">kurdî (kurmancî) (ku)</option>
+          <option label="Komi (kv)" value="kv">Komi (kv)</option>
+          <option label="kernewek (kw)" value="kw">kernewek (kw)</option>
+          <option label="кыргызча (ky)" value="ky">кыргызча (ky)</option>
+          <option label="Latin (la)" value="la">Latin (la)</option>
+          <option label="Lëtzebuergesch (lb)" value="lb">Lëtzebuergesch (lb)</option>
+          <option label="Luganda (lg)" value="lg">Luganda (lg)</option>
+          <option label="Limburgish (li)" value="li">Limburgish (li)</option>
+          <option label="lingála (ln)" value="ln">lingála (ln)</option>
+          <option label="ລາວ (lo)" value="lo">ລາວ (lo)</option>
+          <option label="lietuvių (lt)" value="lt">lietuvių (lt)</option>
+          <option label="Tshiluba (lu)" value="lu">Tshiluba (lu)</option>
+          <option label="latviešu (lv)" value="lv">latviešu (lv)</option>
+          <option label="Malagasy (mg)" value="mg">Malagasy (mg)</option>
+          <option label="Marshallese (mh)" value="mh">Marshallese (mh)</option>
+          <option label="Māori (mi)" value="mi">Māori (mi)</option>
+          <option label="македонски (mk)" value="mk">македонски (mk)</option>
+          <option label="മലയാളം (ml)" value="ml">മലയാളം (ml)</option>
+          <option label="монгол (mn)" value="mn">монгол (mn)</option>
+          <option label="मराठी (mr)" value="mr">मराठी (mr)</option>
+          <option label="Melayu (ms)" value="ms">Melayu (ms)</option>
+          <option label="Malti (mt)" value="mt">Malti (mt)</option>
+          <option label="မြန်မာ (my)" value="my">မြန်မာ (my)</option>
+          <option label="Nauru (na)" value="na">Nauru (na)</option>
+          <option label="norsk bokmål (nb)" value="nb">norsk bokmål (nb)</option>
+          <option label="isiNdebele (nd)" value="nd">isiNdebele (nd)</option>
+          <option label="नेपाली (ne)" value="ne">नेपाली (ne)</option>
+          <option label="Ndonga (ng)" value="ng">Ndonga (ng)</option>
+          <option label="Nederlands (nl)" value="nl">Nederlands (nl)</option>
+          <option label="norsk nynorsk (nn)" value="nn">norsk nynorsk (nn)</option>
+          <option label="norsk (no)" value="no">norsk (no)</option>
+          <option label="South Ndebele (nr)" value="nr">South Ndebele (nr)</option>
+          <option label="Navajo (nv)" value="nv">Navajo (nv)</option>
+          <option label="Nyanja (ny)" value="ny">Nyanja (ny)</option>
+          <option label="occitan (oc)" value="oc">occitan (oc)</option>
+          <option label="Ojibwa (oj)" value="oj">Ojibwa (oj)</option>
+          <option label="Oromoo (om)" value="om">Oromoo (om)</option>
+          <option label="ଓଡ଼ିଆ (or)" value="or">ଓଡ଼ିଆ (or)</option>
+          <option label="ирон (os)" value="os">ирон (os)</option>
+          <option label="ਪੰਜਾਬੀ (pa)" value="pa">ਪੰਜਾਬੀ (pa)</option>
+          <option label="Pali (pi)" value="pi">Pali (pi)</option>
+          <option label="polski (pl)" value="pl">polski (pl)</option>
+          <option label="پښتو (ps)" value="ps">پښتو (ps)</option>
+          <option label="português (pt)" value="pt">português (pt)</option>
+          <option label="Runasimi (qu)" value="qu">Runasimi (qu)</option>
+          <option label="rumantsch (rm)" value="rm">rumantsch (rm)</option>
+          <option label="Ikirundi (rn)" value="rn">Ikirundi (rn)</option>
+          <option label="română (ro)" value="ro">română (ro)</option>
+          <option label="русский (ru)" value="ru">русский (ru)</option>
+          <option label="Ikinyarwanda (rw)" value="rw">Ikinyarwanda (rw)</option>
+          <option label="संस्कृत भाषा (sa)" value="sa">संस्कृत भाषा (sa)</option>
+          <option label="sardu (sc)" value="sc">sardu (sc)</option>
+          <option label="سنڌي (sd)" value="sd">سنڌي (sd)</option>
+          <option label="davvisámegiella (se)" value="se">davvisámegiella (se)</option>
+          <option label="Sängö (sg)" value="sg">Sängö (sg)</option>
+          <option label="සිංහල (si)" value="si">සිංහල (si)</option>
+          <option label="slovenčina (sk)" value="sk">slovenčina (sk)</option>
+          <option label="slovenščina (sl)" value="sl">slovenščina (sl)</option>
+          <option label="Samoan (sm)" value="sm">Samoan (sm)</option>
+          <option label="chiShona (sn)" value="sn">chiShona (sn)</option>
+          <option label="Soomaali (so)" value="so">Soomaali (so)</option>
+          <option label="shqip (sq)" value="sq">shqip (sq)</option>
+          <option label="српски (sr)" value="sr">српски (sr)</option>
+          <option label="Swati (ss)" value="ss">Swati (ss)</option>
+          <option label="Sesotho (st)" value="st">Sesotho (st)</option>
+          <option label="Basa Sunda (su)" value="su">Basa Sunda (su)</option>
+          <option label="svenska (sv)" value="sv">svenska (sv)</option>
+          <option label="Kiswahili (sw)" value="sw">Kiswahili (sw)</option>
+          <option label="தமிழ் (ta)" value="ta">தமிழ் (ta)</option>
+          <option label="తెలుగు (te)" value="te">తెలుగు (te)</option>
+          <option label="тоҷикӣ (tg)" value="tg">тоҷикӣ (tg)</option>
+          <option label="ไทย (th)" value="th">ไทย (th)</option>
+          <option label="ትግርኛ (ti)" value="ti">ትግርኛ (ti)</option>
+          <option label="türkmen dili (tk)" value="tk">türkmen dili (tk)</option>
+          <option label="Filipino (tl)" value="tl">Filipino (tl)</option>
+          <option label="Setswana (tn)" value="tn">Setswana (tn)</option>
+          <option label="lea fakatonga (to)" value="to">lea fakatonga (to)</option>
+          <option label="Türkçe (tr)" value="tr">Türkçe (tr)</option>
+          <option label="Tsonga (ts)" value="ts">Tsonga (ts)</option>
+          <option label="татар (tt)" value="tt">татар (tt)</option>
+          <option label="Akan (tw)" value="tw">Akan (tw)</option>
+          <option label="Tahitian (ty)" value="ty">Tahitian (ty)</option>
+          <option label="ئۇيغۇرچە (ug)" value="ug">ئۇيغۇرچە (ug)</option>
+          <option label="українська (uk)" value="uk">українська (uk)</option>
+          <option label="اردو (ur)" value="ur">اردو (ur)</option>
+          <option label="o‘zbek (uz)" value="uz">o‘zbek (uz)</option>
+          <option label="Venda (ve)" value="ve">Venda (ve)</option>
+          <option label="Tiếng Việt (vi)" value="vi">Tiếng Việt (vi)</option>
+          <option label="Volapük (vo)" value="vo">Volapük (vo)</option>
+          <option label="Walloon (wa)" value="wa">Walloon (wa)</option>
+          <option label="Wolof (wo)" value="wo">Wolof (wo)</option>
+          <option label="IsiXhosa (xh)" value="xh">IsiXhosa (xh)</option>
+          <option label="ייִדיש (yi)" value="yi">ייִדיש (yi)</option>
+          <option label="Èdè Yorùbá (yo)" value="yo">Èdè Yorùbá (yo)</option>
+          <option label="Vahcuengh (za)" value="za">Vahcuengh (za)</option>
+          <option label="中文 (zh)" value="zh">中文 (zh)</option>
+          <option label="isiZulu (zu)" value="zu">isiZulu (zu)</option>
+        </datalist><button type="submit" class="register-languages-editor__btn" disabled="">Add</button></form>
     </div>
     <div class="registerFilesShare">
       <x-nctextfield label="t:Show files in Files for group" modelvalue="" helpertext="t:Only while every schema already lets this group read every object. Leave empty to stop sharing.">

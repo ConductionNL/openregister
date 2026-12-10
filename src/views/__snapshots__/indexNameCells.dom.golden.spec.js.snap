@@ -16,7 +16,7 @@ exports[`index name cells OrganisationsIndex 1`] = `
 <div class="titleContent">
   <div class="titleWithBadges"><strong>Named</strong><span class="defaultBadge">t:Default</span>
     <!--v-if-->
-  </div><span class="textDescription textEllipsis">Says what it is</span>
+  </div><span class="memberCount" data-testid="organisation-member-count">n:{count} members</span>
 </div>
 </p>
 <p class="column-name">
@@ -24,8 +24,7 @@ exports[`index name cells OrganisationsIndex 1`] = `
   <div class="titleWithBadges"><strong>Bare</strong>
     <!--v-if-->
     <!--v-if-->
-  </div>
-  <!--v-if-->
+  </div><span class="memberCount" data-testid="organisation-member-count">n:{count} members</span>
 </div>
 </p>"
 `;
