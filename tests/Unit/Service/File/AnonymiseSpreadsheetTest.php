@@ -56,6 +56,8 @@ use ZipArchive;
  * @uses   \OCA\OpenRegister\Files\Service\File\Sanitizer\OdtSanitizer
  * @uses   \OCA\OpenRegister\Files\Service\File\Sanitizer\PptxSanitizer
  * @uses   \OCA\OpenRegister\Files\Service\File\Sanitizer\OoxmlPackage
+ * @uses   \OCA\OpenRegister\Files\Service\File\Sanitizer\OoxmlPackageReader
+ * @uses   \OCA\OpenRegister\Files\Service\File\Sanitizer\OoxmlPartNames
  * @uses   \OCA\OpenRegister\Files\Service\File\Sanitizer\OoxmlCommonParts
  * @uses   \OCA\OpenRegister\Files\Service\File\Sanitizer\OfficePartSurgery
  * @uses   \OCA\OpenRegister\Files\Service\File\Sanitizer\MetadataMask
