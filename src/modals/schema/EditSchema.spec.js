@@ -415,12 +415,12 @@ describe('EditSchema', () => {
 			expect(formProps(wrapper).objectCount).toBe(5)
 		})
 
-		it('treats a schema whose count fails as empty and says why', async () => {
+		it('treats a schema whose count fails as empty and marks the failure', async () => {
 			schemaStore.getSchemaStats = jest.fn().mockRejectedValue(new Error('down'))
 			Object.assign(schemaStore, { schemaItem: { id: 7 } })
 			const wrapper = await mountModal()
 			expect(formProps(wrapper).objectCount).toBe(0)
-			expect(errorSpy).toHaveBeenCalledWith('EditSchema could not count the schema objects:', expect.any(Error))
+			expect(wrapper.vm.countFailed).toBe(true)
 		})
 	})
 })

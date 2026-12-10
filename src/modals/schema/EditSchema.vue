@@ -275,14 +275,12 @@ export default {
 
 	methods: {
 		/**
-		 * Report a failed object count; the buttons then treat the schema as empty.
+		 * A failed object count needs nothing more here: the mixin marks it in
+		 * countFailed, and the server still refuses to delete a populated schema.
 		 *
-		 * @param {Error} err The failure
-		 * @spec exclude Modal data-load plumbing — logs a failed object count.
+		 * @spec exclude Modal data-load plumbing — the mixin's failure hook.
 		 */
-		logCountFailure(err) {
-			console.error('EditSchema could not count the schema objects:', err)
-		},
+		logCountFailure() {},
 
 		/**
 		 * @spec exclude form-state loader for registers and schemas
