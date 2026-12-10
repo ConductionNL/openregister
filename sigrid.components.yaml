@@ -683,6 +683,7 @@ components:
       - ".*/lib/Service/Deferral/DeferredChunkPacking[.]php"
       - ".*/lib/Service/Deferral/DeferredEntry[.]php"
       - ".*/lib/Service/Deferral/DeferredEntryObjectResolver[.]php"
+      - ".*/lib/Service/Deferral/DeferredEntryStore[.]php"
       - ".*/lib/Service/Deferral/DeferredListenerContext[.]php"
       - ".*/lib/Service/Deferral/JobArgumentBudget[.]php"
       - ".*/lib/Service/Deferral/ListenerDeferralInterface[.]php"
