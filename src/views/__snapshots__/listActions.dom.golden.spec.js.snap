@@ -1122,13 +1122,6 @@ exports[`list page action menus golden organisations 1`] = `
 </slot-icon>
 </x-ncactionbutton>
 <x-ncactionbutton closeafterclick="">
-<slot-default> Edit</slot-default>
-<slot-icon>
-<x-pencil size="20">
-</x-pencil>
-</slot-icon>
-</x-ncactionbutton>
-<x-ncactionbutton closeafterclick="">
 <slot-default> t:Add user</slot-default>
 <slot-icon>
 <x-accountmultipleplus size="20">
@@ -1160,13 +1153,6 @@ exports[`list page action menus golden organisations 1`] = `
 <slot-icon>
 <x-eye size="20">
 </x-eye>
-</slot-icon>
-</x-ncactionbutton>
-<x-ncactionbutton closeafterclick="">
-<slot-default> Edit</slot-default>
-<slot-icon>
-<x-pencil size="20">
-</x-pencil>
 </slot-icon>
 </x-ncactionbutton>
 <x-ncactionbutton closeafterclick="">
@@ -1371,17 +1357,6 @@ exports[`list page action menus golden organisations 2`] = `
     ],
   ],
   [
-    "Edit",
-    [
-      "organisationStore.setOrganisationItem",
-      2,
-    ],
-    [
-      "navigationStore.setModal",
-      "editOrganisation",
-    ],
-  ],
-  [
     "t:Add user",
     [
       "navigationStore.setTransferData",
@@ -1399,17 +1374,6 @@ exports[`list page action menus golden organisations 2`] = `
     [
       "open",
       "https://www.softwarecatalogus.nl/publicatie/2",
-    ],
-  ],
-  [
-    "Edit",
-    [
-      "organisationStore.setOrganisationItem",
-      2,
-    ],
-    [
-      "navigationStore.setModal",
-      "editOrganisation",
     ],
   ],
   [
@@ -2478,26 +2442,12 @@ exports[`list page index-page settings golden organisations 2`] = `
       "sortable": true,
     },
     {
-      "key": "users",
-      "label": "t:Members",
-    },
-    {
-      "key": "owner",
-      "label": "t:Owner",
-    },
-    {
       "key": "status",
       "label": "t:Status",
     },
     {
-      "key": "created",
-      "label": "t:Created",
-      "sortable": true,
-    },
-    {
-      "key": "updated",
-      "label": "t:Updated",
-      "sortable": true,
+      "key": "quota",
+      "label": "t:Quota",
     },
   ],
   "description": "t:Manage your organisations and switch between them",
