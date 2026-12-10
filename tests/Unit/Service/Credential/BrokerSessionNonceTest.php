@@ -70,4 +70,19 @@ final class BrokerSessionNonceTest extends TestCase {
 		$this->assertFalse($this->nonces()->required());
 		$this->assertTrue($this->nonces(required: true)->required());
 	}
+
+	public function testASessionWithoutAnIdMintsNoNonce(): void {
+		$config = $this->createMock(IConfig::class);
+		$config->method('getSystemValueString')->willReturn('instance-secret');
+		$session = $this->createMock(ISession::class);
+		$session->expects($this->once())->method('getId')->willThrowException(new \RuntimeException('session not started'));
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('alice');
+		$userSession = $this->createMock(IUserSession::class);
+		$userSession->method('getUser')->willReturn($user);
+
+		$nonces = new BrokerSessionNonce(config: $config, session: $session, userSession: $userSession, appConfig: $this->createMock(IAppConfig::class));
+
+		$this->assertNull($nonces->mint('integriq'));
+	}
 }

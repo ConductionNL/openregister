@@ -275,4 +275,44 @@ class SchemaCacheHandlerBranchCoverageTest extends TestCase {
 	// cacheSchemaConfiguration + cacheSchemaProperties
 	// =========================================================================
 
+	// =========================================================================
+	// getSchema — a cached row that cannot be rebuilt falls back to the mapper
+	// =========================================================================
+
+	public function testACachedRowWithAnUnreadableDateIsLoggedAndReadFromTheMapper(): void {
+		$cached = [
+			'id' => 5, 'uuid' => 'uuid-5', 'title' => 'Cached', 'version' => '1.0', 'description' => null, 'summary' => null,
+			'required' => [], 'properties' => [], 'archive' => [], 'configuration' => [], 'source' => null,
+			'organisation' => null, 'owner' => null, 'created' => 'not a date',
+		];
+		$qb = $this->createMockQueryBuilder();
+		$result = $this->createMock(\OCP\DB\IResult::class);
+		$result->method('fetch')->willReturn(['cache_data' => json_encode($cached), 'expires' => null]);
+		$qb->method('executeQuery')->willReturn($result);
+		$this->db->method('getQueryBuilder')->willReturn($qb);
+		$fresh = $this->createTestSchema(5);
+		$this->schemaMapper->expects($this->once())->method('find')->with(5)->willReturn($fresh);
+		$this->logger->expects($this->once())->method('error')->with(
+			'[SchemaCacheHandler] Failed to reconstruct schema from cache',
+			$this->callback(static fn (array $context): bool => $context['schemaId'] === 5)
+		);
+
+		$this->assertSame($fresh, $this->handler->getSchema(5));
+	}
+
+	// =========================================================================
+	// invalidate — drops the caches and the mapper's find cache
+	// =========================================================================
+
+	public function testInvalidateAlsoClearsTheMappersFindCache(): void {
+		$ref = new ReflectionClass(SchemaCacheHandler::class);
+		$prop = $ref->getProperty('memoryCache');
+		$prop->setValue(null, ['schema_7_schema_object' => 'cached', 'schema_8_schema_object' => 'other']);
+		$this->db->method('getQueryBuilder')->willReturn($this->createMockQueryBuilder());
+		$this->schemaMapper->expects($this->once())->method('clearFindCache')->with(7);
+
+		$this->handler->invalidate(7);
+
+		$this->assertSame(['schema_8_schema_object' => 'other'], $prop->getValue());
+	}
 }

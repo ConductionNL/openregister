@@ -793,6 +793,7 @@ though it had been answered, when what happened is that nobody answered.
 - **WHEN** the worker passes
 - **THEN** the run MUST be failed with a reason naming the missing signal
 - **AND** its flow MUST become schedulable again
+- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:FlowRunWorkerPassTrailTest::testOnePassTrail; gap: flow becoming schedulable again not asserted
 
 ### Requirement: A flow may declare the virtual-app it belongs to, and be listed by it
 
@@ -826,6 +827,7 @@ or clear it.
 - **WHEN** it is read via `GET /apps/openregister/api/flows/{id}` or listed
   via `GET /apps/openregister/api/flows` with no `applicationSlug` filter
 - **THEN** it is returned exactly as before, with `applicationSlug: null`
+- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:FlowApplicationSlugRoundTripTest::testAFlowWithNoApplicationSlugStaysNull; gap: GET/list endpoints not exercised
 
 #### Scenario: Filtering narrows to exactly the matching virtual-app's flows
 
@@ -833,6 +835,7 @@ or clear it.
   and one flow with no `applicationSlug` at all
 - **WHEN** `GET /apps/openregister/api/flows?applicationSlug=hydra` is called
 - **THEN** only the flow(s) with `applicationSlug: "hydra"` are returned
+- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:FlowMapperApplicationSlugTest::testFindAllFlowsAppliesTheApplicationSlugPredicateWhenGiven; gap: SQL predicate only, not the returned rows
 
 #### Scenario: An absent or empty filter returns every flow, matching current behaviour
 
@@ -841,6 +844,7 @@ or clear it.
   `applicationSlug` parameter
 - **THEN** every flow visible to the caller is returned, unaffected by
   whether it carries an `applicationSlug`
+- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:FlowMapperApplicationSlugTest::testFindAllFlowsAppliesNoApplicationSlugPredicateWhenAbsent; gap: SQL predicate only, not the returned rows
 
 #### Scenario: The app and applicationSlug filters compose
 
@@ -850,18 +854,21 @@ or clear it.
   is called
 - **THEN** only flows with `app: "hermiq"` AND `applicationSlug: "hydra"`
   are returned
+- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:FlowMapperApplicationSlugTest::testFindAllFlowsComposesTheAppAndApplicationSlugPredicates; gap: SQL predicates only, not the returned rows
 
 #### Scenario: A partial update that omits applicationSlug leaves it unchanged
 
 - **GIVEN** a stored flow with `applicationSlug: "hydra"`
 - **WHEN** it is updated with a payload that omits the `applicationSlug` key
 - **THEN** the stored `applicationSlug` remains `"hydra"`
+- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:FlowApplicationSlugRoundTripTest::testAPartialUpdateDoesNotClearTheStoredApplicationSlug
 
 #### Scenario: An explicit null clears applicationSlug
 
 - **GIVEN** a stored flow with `applicationSlug: "hydra"`
 - **WHEN** it is updated with `applicationSlug: null`
 - **THEN** the stored `applicationSlug` becomes null
+- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:FlowApplicationSlugRoundTripTest::testAnExplicitNullClearsTheApplicationSlug
 
 ### Requirement: A condition reads an allowlisted value source through integriq
 
@@ -878,6 +885,7 @@ value) SHALL refuse a `source` node, because its result is stored.
 - **GIVEN** integriq resolves `env:INTAKE_REGION` to `north`
 - **WHEN** a condition `{"eq": [{"prop": "object.region"}, {"source": "env:INTAKE_REGION"}]}` is evaluated for an object whose region is `north`
 - **THEN** the condition MUST hold
+- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:ExpressionValueSourcesTest::testAnAstTransitionConditionReadsAnAllowlistedVariable
 
 #### Scenario: a refused reference fails closed
 
@@ -885,17 +893,20 @@ value) SHALL refuse a `source` node, because its result is stored.
 - **WHEN** a condition reading `{"source": "env:NOT_LISTED"}` is evaluated
 - **THEN** the condition MUST NOT hold
 - **AND** the log MUST name `env:NOT_LISTED` and MUST NOT contain a value
+- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:ExpressionValueSourcesTest::testARefusedReferenceFailsClosedAndLogsNoValue
 
 #### Scenario: without integriq nothing resolves
 
 - **GIVEN** integriq is not installed
 - **WHEN** a condition reading `{"source": "env:INTAKE_REGION"}` is evaluated
 - **THEN** the condition MUST NOT hold
+- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:ExpressionValueSourcesTest::testWithoutIntegriqNothingResolves
 
 #### Scenario: a calculation cannot read a value source
 
 - **WHEN** a calculation containing `{"source": "env:INTAKE_REGION"}` is evaluated
 - **THEN** the evaluation MUST be refused with a message naming the reference
+- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:ExpressionValueSourcesTest::testACalculationRefusesAValueSource
 
 ### Requirement: Trigger matching speaks slugs on both sides
 
@@ -979,12 +990,14 @@ attribution-requiring node will later reject one step at a time.
 - **WHEN** a node performs a read or a write
 - **THEN** the access decision answers for `runAs`
 - **AND** changing `triggeredBy` does not change what the node may read or write
+- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:RegistryStepDispatcherRunAsTest::testAContributedNodesWorkExecutesAsTheRunOwner; gap: triggeredBy is never varied to show it has no effect
 
 #### Scenario: An unattributable dispatch is refused at the queue, not at the node
 - **GIVEN** a dispatch path that cannot resolve an acting identity
 - **WHEN** it attempts to queue a run
 - **THEN** the queue is refused with a reason naming the missing identity
 - **AND** no run row is created
+- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:FlowRunQueueAccessGoldenTest::testAnUnattributedRunIsRefusedAndRecorded; gap: refusal wording naming the missing identity is only in FlowUnattributedMessageTest
 
 ### Requirement: A run's acting identity comes from its trigger, never from the flow
 
@@ -1024,6 +1037,7 @@ MUST yield a run scoped to the flow's tenant rather than to none.
 - **WHEN** the schedule fires
 - **THEN** the run's `runAs` is C
 - **AND** it is not A
+- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:FlowRunAttributionTest::testAScheduledRunActsAsItsTriggersDeclaredIdentity
 
 #### Scenario: Identity and tenancy resolve independently
 - **GIVEN** a resolvable acting identity whose active organisation cannot be
@@ -1031,6 +1045,7 @@ MUST yield a run scoped to the flow's tenant rather than to none.
 - **WHEN** a run is queued
 - **THEN** the run's acting identity is the caller
 - **AND** its organisation is the flow's organisation
+- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:FlowRunAttributionOutcomesGoldenTest::testEveryAttributionOutcome
 
 ### Requirement: A schedule trigger MUST declare a resolvable acting identity or fail to save
 
@@ -1076,6 +1091,7 @@ writing anything.
 - **THEN** the firing MUST be refused
 - **AND** passing validation at save time MUST NOT be treated as standing
   authorization
+- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:RegistryStepDispatcherRunAsTest::testADisabledIdentityRefusesLoudly; gap: refusal at node dispatch, not at the schedule firing
 
 ### Requirement: A resumed run MUST re-resolve its acting identity before it continues
 
@@ -1236,6 +1252,7 @@ On resume the identity and the grant MUST both be re-resolved, per
 - **WHEN** the grant is granted
 - **THEN** the run becomes resumable
 - **AND** on resume it re-resolves both the identity and the grant
+- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:FlowConsentParkingTest::testAGrantedDelegationReleasesTheRun; gap: re-resolution of identity on resume not asserted
 
 ### Requirement: Every rule that can act on a schema is listed in evaluation order (REQ-REO-001)
 
@@ -1723,12 +1740,14 @@ and synchronising joins.
 - **WHEN** the run reaches `fetch`
 - **THEN** the dispatcher is called with that NODE's `type` and `config`
 - **AND** the transition is named for the node
+- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:FlowEngineTest::testAStepCarriesItsOwnNodeConfigToTheDispatcher; gap: transition naming covered separately by FlowDefinitionBuilderTest::testEachNodeBecomesOneTransitionCarryingItsOwnStep
 
 #### Scenario: A node with several outgoing edges is a parallel split
 
 - **GIVEN** a node `start` with edges to `a` and to `b`
 - **WHEN** `start` fires
 - **THEN** both `a` and `b` hold a token, and both branches run
+- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:FlowEngineTest::testAParallelSplitRunsBothBranchesAndTheJoinWaitsForBoth
 
 #### Scenario: Converging edges are a merge, not a join
 
@@ -1736,6 +1755,7 @@ and synchronising joins.
 - **WHEN** exactly one of those three fires
 - **THEN** `done` runs
 - **AND** it does NOT wait for the other two
+- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:FlowDefinitionBuilderTest::testConvergingEdgesAreAMergeSoTheNodeFiresAfterOnePredecessor; gap: two predecessors, not three
 
 #### Scenario: A declared join synchronises
 
@@ -1743,6 +1763,7 @@ and synchronising joins.
 - **WHEN** only `a` has fired
 - **THEN** `done` is not enabled
 - **AND** when `b` has also fired, `done` is enabled
+- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:FlowDefinitionBuilderTest::testADeclaredJoinWaitsForEveryIncomingEdge
 
 ### Requirement: A flow document is validated before it runs (REQ-FE-003)
 
@@ -1763,6 +1784,7 @@ reports success without doing the work.
   where no node `nowhere` is declared
 - **WHEN** the definition is built
 - **THEN** it fails with a message naming edge `ghost` and node `nowhere`
+- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:FlowDefinitionBuilderTest::testAnEdgeToAnUnknownNodeIsRejectedByNameRatherThanFailingLater
 
 #### Scenario: A node with no step type is refused
 
@@ -1770,6 +1792,7 @@ reports success without doing the work.
 - **WHEN** the definition is built
 - **THEN** it fails naming `gap`
 - **AND** the run does not start
+- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:FlowDefinitionBuilderTest::testANodeWithoutAStepTypeIsRefusedByName; gap: run-does-not-start not asserted
 
 ### Requirement: Initial places are explicit or inferred (REQ-FE-005)
 
@@ -1786,6 +1809,7 @@ coincided then and do not now.
 - **GIVEN** a flow whose every node has an incoming edge
 - **WHEN** the definition is built
 - **THEN** the run starts on the first declared node
+- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:FlowDefinitionBuilderTest::testAFullyCyclicFlowStartsOnItsFirstNodeRatherThanRefusingToBuild
 
 ### Requirement: There is exactly one authoring model (REQ-FE-009)
 
@@ -1810,6 +1834,7 @@ reintroduced as a data-dependent bug instead of a loud one.
 - **THEN** it fails naming the first such edge
 - **AND** the message identifies the document as pre-inversion and names the migration
 - **AND** no run is created
+- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:FlowDefinitionBuilderTest::testAnEdgeCarryingAStepIsRefusedAsPreInversionRatherThanReinterpreted; gap: migration name and no-run-created not asserted
 
 #### Scenario: A migrated document builds
 
@@ -1817,6 +1842,7 @@ reintroduced as a data-dependent bug instead of a loud one.
 - **WHEN** it is built
 - **THEN** the definition builds
 - **AND** the transitions carry the same step types, in the same order, as before migration
+- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:FlowDefinitionBuilderTest::testTheSameFlowBuildsOnceTheStepMovesOntoTheNode; gap: same step types in the same order not compared
 
 ### Requirement: A failed step can retry itself before it counts as failed
 
@@ -1881,6 +1907,7 @@ rules use each named condition.
 - **GIVEN** a named condition `spoedeisend` referenced by twenty rules
 - **WHEN** the named condition is corrected
 - **THEN** all twenty evaluate with the corrected expression
+- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:NamedConditionTest::testOneCorrectionReachesEveryRuleThatNamesIt
 
 #### Scenario: a cycle is refused at save
 
@@ -1895,6 +1922,7 @@ rules use each named condition.
 - **WHEN** the rule is evaluated
 - **THEN** the verdict is a refusal
 - **AND** the run log names the condition that could not be resolved
+- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:NamedConditionTest::testAnUnresolvableReferenceRefusesRatherThanPasses
 
 #### Scenario: the inventory says who uses it
 
@@ -1917,12 +1945,14 @@ operands decided the verdict.
 - **GIVEN** a rule whose condition is that `status` moved from anything to `afgehandeld`
 - **WHEN** the object is saved into `afgehandeld` and then saved twice more while in it
 - **THEN** the rule fires on the first save only
+- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:NamedConditionTest::testEnteringAStatusIsDistinguishableFromBeingInIt
 
 #### Scenario: being in a status fires every time
 
 - **GIVEN** a rule whose condition reads only the value after the write
 - **WHEN** the same three saves happen
 - **THEN** the rule fires on all three
+- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:NamedConditionTest::testEnteringAStatusIsDistinguishableFromBeingInIt; gap: two saves, not three
 
 #### Scenario: a rule that needs a before value cannot be attached to a create
 
@@ -1946,6 +1976,7 @@ objects rather than evaluated per object.
 - **GIVEN** a rule whose condition is that `createdAt` is more than 3 working hours ago, against a calendar working 09:00 to 17:00
 - **WHEN** an object created on Friday at 16:30 is evaluated on Monday at 09:30
 - **THEN** the condition holds
+- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:RelativeTimeConditionTest::testEscalateAfterThreeWorkingHours
 
 #### Scenario: the weekend does not count
 
@@ -2178,6 +2209,7 @@ an engine change.
   configuration (including `type` and `configRef`) plus the step's input items,
   and threads the returned items on to the next step
 - **AND** the engine itself makes no assumption about what the step does
+- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:FlowEngineTest::testAStepCarriesItsOwnNodeConfigToTheDispatcher; gap: item threading in testItemsAreThreadedFromEachStepIntoTheNext
 
 ### Requirement: The run lifecycle governs failures (REQ-FE-006)
 
@@ -2193,6 +2225,9 @@ openconnector's `FlowRunnerService`:
   `dead_letter`.
 - `stop` SHALL be the default, and an **unrecognised** policy SHALL stop —
   a typo must fail safe rather than silently mean `continue`.
+- A run that a failed step ends under `stop` SHALL end `failed`, with the
+  step's error on the run; `stopped` is reserved for a deliberate end (a Stop
+  node or an oversight check), so a broken step never reads as a clean stop.
 - Where `onError: continue`, the marking SHALL still advance past the failed
   step, otherwise the engine would retry that transition forever.
 
@@ -2200,7 +2235,8 @@ openconnector's `FlowRunnerService`:
 
 - **GIVEN** a step with `onError: 'carry-on-regardless'`
 - **WHEN** that step throws
-- **THEN** the run ends `stopped`
+- **THEN** the run stops at that step and ends `failed`, as under `stop`
+- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:FlowEngineTest::testAnUnknownErrorPolicyFailsSafeByEndingTheRun
 
 #### Scenario: continue advances past a failed step
 
@@ -2208,6 +2244,7 @@ openconnector's `FlowRunnerService`:
 - **WHEN** the flow runs
 - **THEN** both steps are dispatched and the run ends `completed`
 - **AND** the run log records the first step as `failed` with its error
+- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:FlowEngineTest::testOnErrorContinueCarriesOnPastAFailedStep; gap: run log entry failed-with-error not asserted
 
 ### Requirement: The data channel between steps is an item list (REQ-FE-008)
 
@@ -2239,6 +2276,7 @@ first question asked of any failed run.
 - **GIVEN** a two-step flow
 - **WHEN** the first step returns items it has tagged
 - **THEN** the second step receives exactly those items, not the run's seed
+- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:FlowEngineTest::testItemsAreThreadedFromEachStepIntoTheNext
 
 #### Scenario: A fan-out hands every item to the next step
 
@@ -2246,6 +2284,7 @@ first question asked of any failed run.
 - **WHEN** the flow runs
 - **THEN** the second step receives all three
 - **AND** each output item's `pairedItem` still names the input item it came from
+- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:FlowEngineTest::testAStepThatFansOutIsFollowedByOneCallPerItem
 
 #### Scenario: A step returning no items ends that branch's data
 
@@ -2253,12 +2292,14 @@ first question asked of any failed run.
 - **WHEN** the flow runs
 - **THEN** the second step receives an empty item list
 - **AND** the run's final items are empty
+- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:FlowEngineTest::testAStepReturningNothingEndsThatBranchesData
 
 #### Scenario: A run with no seed starts from one item built from the subject
 
 - **GIVEN** a run started without explicit items
 - **WHEN** the first step is dispatched
 - **THEN** it receives exactly one well-formed item
+- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:FlowEngineTest::testARunSeedsExactlyOneItemFromTheSubject
 
 ### Requirement: A run cannot loop forever (REQ-FE-007)
 

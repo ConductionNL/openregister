@@ -116,4 +116,18 @@ class LogExportFormatterSettingsTest extends TestCase {
 		$this->assertArrayNotHasKey('setting', $rows[0]);
 		$this->assertArrayNotHasKey('diff', $rows[0]);
 	}
-}//end class
+
+	public function testChangesWrittenAsTextAreExportedAsTheyAre(): void {
+		$rows = (new LogExportFormatter())->rows([['id' => 2, 'action' => 'update', 'changed' => 'title renamed']], []);
+
+		$this->assertSame('title renamed', $rows[0]['changes']);
+		$this->assertArrayNotHasKey('setting', $rows[0]);
+	}
+
+	public function testAnEntryThatIsNoRecordGivesAnEmptyRowAndNoSettingColumns(): void {
+		$rows = (new LogExportFormatter())->rows(['not a record'], ['includeChanges' => false]);
+
+		$this->assertSame([''], array_values(array_unique($rows[0])));
+		$this->assertArrayNotHasKey('setting', $rows[0]);
+	}
+}

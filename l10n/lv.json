@@ -3320,7 +3320,13 @@
         "Email already linked to this object": "Šis e-pasts jau ir saistīts ar šo objektu",
         "No user logged in": "Neviens lietotājs nav pieteicies",
         "Mail message not found": "E-pasta ziņojums nav atrasts",
-        "Email link not found": "E-pasta saite nav atrasta"
+        "Email link not found": "E-pasta saite nav atrasta",
+        "Schema \"%s\" does not offer emergency access": "Shēma “%s” nepiedāvā ārkārtas piekļuvi",
+        "Party \"%s\" cannot be its own parent": "Puse “%s” nevar būt pati savs vecāks",
+        "Object \"%s\" is not a party: its schema declares no party model": "Objekts “%s” nav puse: tā shēma nedeklarē puses modeli",
+        "The conversation with UUID %s does not exist": "Saruna ar UUID %s neeksistē",
+        "The agent with UUID %s does not exist": "Aģents ar UUID %s neeksistē",
+        "You do not hold the special right %s in this organisation": "Tev nav īpašo tiesību %s šajā organizācijā"
     },
     "pluralForm": "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n != 0 ? 1 : 2);",
     "plurals": {

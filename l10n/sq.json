@@ -3317,7 +3317,13 @@
         "Email already linked to this object": "Ky email është tashmë i lidhur me këtë objekt",
         "No user logged in": "Asnjë përdorues i identifikuar",
         "Mail message not found": "Mesazhi email nuk u gjet",
-        "Email link not found": "Lidhja e email-it nuk u gjet"
+        "Email link not found": "Lidhja e email-it nuk u gjet",
+        "Schema \"%s\" does not offer emergency access": "Skema \"%s\" nuk ofron qasje emergjente",
+        "Party \"%s\" cannot be its own parent": "Pala \"%s\" nuk mund të jetë prindi i vetes",
+        "Object \"%s\" is not a party: its schema declares no party model": "Objekti \"%s\" nuk është palë: skema e tij nuk deklaron model pale",
+        "The conversation with UUID %s does not exist": "Biseda me UUID %s nuk ekziston",
+        "The agent with UUID %s does not exist": "Agjenti me UUID %s nuk ekziston",
+        "You do not hold the special right %s in this organisation": "Nuk keni të drejtën e veçantë %s në këtë organizatë"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

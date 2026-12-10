@@ -3317,7 +3317,13 @@
         "Email already linked to this object": "Αυτό το email είναι ήδη συνδεδεμένο με αυτό το αντικείμενο",
         "No user logged in": "Κανένας χρήστης δεν έχει συνδεθεί",
         "Mail message not found": "Το μήνυμα email δεν βρέθηκε",
-        "Email link not found": "Η σύνδεση email δεν βρέθηκε"
+        "Email link not found": "Η σύνδεση email δεν βρέθηκε",
+        "Schema \"%s\" does not offer emergency access": "Το σχήμα «%s» δεν προσφέρει πρόσβαση έκτακτης ανάγκης",
+        "Party \"%s\" cannot be its own parent": "Το μέρος «%s» δεν μπορεί να είναι γονέας του εαυτού του",
+        "Object \"%s\" is not a party: its schema declares no party model": "Το αντικείμενο «%s» δεν είναι μέρος: το σχήμα του δεν δηλώνει μοντέλο μέρους",
+        "The conversation with UUID %s does not exist": "Η συνομιλία με UUID %s δεν υπάρχει",
+        "The agent with UUID %s does not exist": "Ο πράκτορας με UUID %s δεν υπάρχει",
+        "You do not hold the special right %s in this organisation": "Δεν έχετε το ειδικό δικαίωμα %s σε αυτόν τον οργανισμό"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {
