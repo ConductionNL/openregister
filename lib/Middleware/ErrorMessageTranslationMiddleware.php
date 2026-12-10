@@ -71,6 +71,23 @@ class ErrorMessageTranslationMiddleware extends Middleware {
 		'Calendar %s not found for user',
 		'Object with id %s not found',
 		'Object with id %s is deleted',
+		'No such flow: %s',
+		'No such node: %s',
+		'No schema %s',
+		'No decision table: %s',
+		'No engaged halt %s',
+		'Migration pack "%s" not found',
+		'Destruction list is not in reviewable status: %s',
+		'Object "%s" is not a party',
+		'Unknown setup action: %s',
+		'Unknown translation provider: %s',
+		'User does not have permission to bulk-write objects on schema %s',
+		'File upload error: %s',
+		'Only a previewed job can be committed. This one is %s.',
+		'Only a finished run can be retried; this one is %s.',
+		'No API version "%s" is declared on this instance.',
+		'Malformed counts entry at index %s: register and schema are required scalars and filter must be an object',
+		'Unknown capability: %s',
 	];
 
 	/**
