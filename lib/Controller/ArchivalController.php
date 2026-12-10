@@ -45,6 +45,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 use OCA\OpenRegister\Service\HoldOrder;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Exception\ValidationException;
 use OCA\OpenRegister\Service\Archival\ApprovalRequest;
 use OCA\OpenRegister\Service\Archival\ArchivalNominationServiceInterface;
 use OCA\OpenRegister\Service\Archival\DestructionListConflictRefresh;
@@ -295,7 +296,7 @@ class ArchivalController extends Controller {
 	 * @return array The summary row.
 	 */
 	private function listSummary(ObjectEntity $list): array {
-		$listData = ($list->getObject() ?? []);
+		$listData = $list->getObject();
 		$unassigned = $this->reviews->unassignedEntries(listData: $listData);
 
 		return [
@@ -334,7 +335,7 @@ class ArchivalController extends Controller {
 				return $this->listNotFound();
 			}
 
-			$listData = ($list->getObject() ?? []);
+			$listData = $list->getObject();
 			$serialised = $list->jsonSerialize();
 
 			// The entries nobody is accountable for are NAMED, not counted. "3 of
@@ -404,7 +405,7 @@ class ArchivalController extends Controller {
 
 		try {
 			$object = $this->objectMapper->find($id);
-			$destructionList = $object->getObject() ?? [];
+			$destructionList = $object->getObject();
 
 			// Check for dual-approval requirement based on schema config.
 			$requiresDual = false;
@@ -467,7 +468,7 @@ class ArchivalController extends Controller {
 
 		try {
 			$object = $this->objectMapper->find($id);
-			$destructionList = $object->getObject() ?? [];
+			$destructionList = $object->getObject();
 
 			$result = $this->destructionService->rejectList($destructionList, $reason);
 
@@ -806,7 +807,7 @@ class ArchivalController extends Controller {
 		}
 
 		return $this->assignReviewerOn(
-			target: new ArchivalReviewEntry(list: $list, entryId: $entryId, listData: ($list->getObject() ?? [])),
+			target: new ArchivalReviewEntry(list: $list, entryId: $entryId, listData: $list->getObject()),
 			reviewer: $reviewer
 		);
 	}//end assignReviewer()
@@ -1215,6 +1216,126 @@ class ArchivalController extends Controller {
 
 		return $this->recompute(subject: $subject, reason: $reason);
 	}//end recomputeNomination()
+
+	/**
+	 * Give one record its own selectielijst category and derive its nomination again.
+	 *
+	 * PUT /api/archival/objects/{id}/classification with `classification` (the
+	 * selectielijst category, or null to remove an earlier assignment) and a
+	 * required `reason`. Archivists and admins only. The category must match a
+	 * selectielijst row; it wins over the record's own override property and the
+	 * schema's category, and the act is written to the audit trail
+	 * (openregister#2030).
+	 *
+	 * @param string $id The record uuid.
+	 *
+	 * @return JSONResponse 200 with the classification and nomination; 400, 403, 404 or 409 otherwise.
+	 *
+	 * @spec openspec/specs/archival-destruction-workflow/spec.md
+	 */
+	#[NoAdminRequired]
+	public function classify(string $id): JSONResponse {
+		$refusal = $this->requireArchivistWithReason(
+			reason: $this->textParam(name: 'reason'),
+			missing: 'Changing a record\'s classification is recorded, so a reason is required'
+		);
+		if ($refusal !== null) {
+			return $refusal;
+		}
+
+		$classification = $this->request->getParam('classification');
+		if ($classification !== null && is_string($classification) === false) {
+			return new JSONResponse(
+				data: ['error' => 'The classification must be a selectielijst category (text) or null'],
+				statusCode: Http::STATUS_BAD_REQUEST
+			);
+		}
+
+		$subject = $this->nominationSubject(id: $id);
+		if ($subject === null) {
+			return new JSONResponse(data: ['error' => 'Record not found'], statusCode: Http::STATUS_NOT_FOUND);
+		}
+
+		$category = null;
+		if ($classification !== null && trim($classification) !== '') {
+			$category = trim($classification);
+		}
+
+		return $this->reclassify(subject: $subject, category: $category, reason: trim((string) $this->textParam(name: 'reason')));
+	}//end classify()
+
+	/**
+	 * A request parameter as text, or null when it is absent or not text.
+	 *
+	 * @param string $name The parameter.
+	 *
+	 * @return string|null The value.
+	 */
+	private function textParam(string $name): ?string {
+		$value = $this->request->getParam($name);
+		if (is_string($value) === false) {
+			return null;
+		}
+
+		return $value;
+	}//end textParam()
+
+	/**
+	 * Assign the category, persist the record and record the act.
+	 *
+	 * @param ArchivalNominationSubject $subject  The record and its schema.
+	 * @param string|null               $category The category, or null to remove the assignment.
+	 * @param string                    $reason   Why it changes.
+	 *
+	 * @return JSONResponse 200 with the classification and nomination, 400 for an unknown category, 409 for a schema that does not archive.
+	 */
+	private function reclassify(ArchivalNominationSubject $subject, ?string $category, string $reason): JSONResponse {
+		$object = $subject->object;
+		$before = $object->getRetention();
+		$request = new NominationRecompute(object: $object, schema: $subject->schema, actor: $this->currentUserId(), reason: $reason);
+
+		try {
+			$nomination = $this->nominations->reclassify(request: $request, classification: $category);
+		} catch (ValidationException $e) {
+			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: Http::STATUS_BAD_REQUEST);
+		}
+
+		if (($nomination['status'] ?? null) === ArchivalNominationServiceInterface::STATUS_NOT_APPLICABLE) {
+			$object->setRetention($before);
+			return new JSONResponse(
+				data: ['error' => 'This schema declares no archiving, so the record has no classification to set'],
+				statusCode: Http::STATUS_CONFLICT
+			);
+		}
+
+		try {
+			$this->objectMapper->update($object);
+		} catch (Throwable $e) {
+			$this->logger->error('[ArchivalController] Could not change the classification of ' . $subject->id . ': ' . $e->getMessage());
+			return new JSONResponse(
+				data: ['error' => 'The classification could not be changed'],
+				statusCode: Http::STATUS_INTERNAL_SERVER_ERROR
+			);
+		}
+
+		$this->auditMapper->recordObjectEvent(
+			event: new ObjectAuditEvent(
+				object: $object,
+				action: 'archival.classification_changed',
+				context: [
+					'classification' => $category,
+					'status' => ($nomination['status'] ?? null),
+					'rule' => ($nomination['rule'] ?? null),
+					'reason' => $reason,
+				]
+			)
+		);
+
+		return new JSONResponse(
+			data: ['classification' => $category, 'nomination' => $nomination],
+			statusCode: Http::STATUS_OK
+		);
+	}//end reclassify()
 
 	/**
 	 * Load the record and its schema, bypassing RBAC as the recompute always has.

@@ -471,5 +471,5 @@ deletion on demand.
 
 - [Registers & Schemas](registers-and-schemas.md) — facet configuration lives on schema properties
 - [Object Storage & Lifecycle](object-storage.md) — objects being searched
-- [Access Control (RBAC)](access-control.md) — RBAC filters are applied transparently to all searches
+- [Access Control (RBAC)](../Features/access-control.md) — RBAC filters are applied transparently to all searches
 - [OpenAPI & GraphQL APIs](api-generation.md) — GraphQL queries support equivalent filtering

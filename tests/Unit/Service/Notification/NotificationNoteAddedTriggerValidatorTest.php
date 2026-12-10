@@ -18,6 +18,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * @covers \OCA\OpenRegister\Notifications\Service\Notification\NotificationTriggerValidator
  * @covers \OCA\OpenRegister\Notifications\Service\Notification\NoteAddedTriggerValidator
+ * @uses \OCA\OpenRegister\Notifications\Service\Notification\DeclaredTrigger
  */
 class NotificationNoteAddedTriggerValidatorTest extends TestCase {
 

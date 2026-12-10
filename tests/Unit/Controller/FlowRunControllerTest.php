@@ -152,7 +152,7 @@ class FlowRunControllerTest extends TestCase {
 	}//end setUp()
 
 	/**
-	 * Make getActiveOrganisation() answer with an organisation of this uuid.
+	 * Make getActiveOrganisation() and activeOrganisationUuid() answer with an organisation of this uuid.
 	 *
 	 * @param string|null $uuid The organisation uuid, or null for "no active organisation".
 	 *
@@ -161,12 +161,14 @@ class FlowRunControllerTest extends TestCase {
 	private function activeOrganisation(?string $uuid): void {
 		if ($uuid === null) {
 			$this->organisations->method('getActiveOrganisation')->willReturn(null);
+			$this->organisations->method('activeOrganisationUuid')->willReturn(null);
 			return;
 		}
 
 		$organisation = new Organisation();
 		$organisation->setUuid($uuid);
 		$this->organisations->method('getActiveOrganisation')->willReturn($organisation);
+		$this->organisations->method('activeOrganisationUuid')->willReturn($uuid);
 	}//end activeOrganisation()
 
 	/**

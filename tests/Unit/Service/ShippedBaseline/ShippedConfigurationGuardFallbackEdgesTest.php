@@ -50,6 +50,16 @@ use RuntimeException;
 
 /**
  * @covers \OCA\OpenRegister\Service\ShippedBaseline\ShippedConfigurationGuard
+ * @uses \OCA\OpenRegister\Db\AuditTrail
+ * @uses \OCA\OpenRegister\Service\ShippedBaseline\AuthorizationBlocks
+ * @uses \OCA\OpenRegister\Service\ShippedBaseline\DivergenceComparator
+ * @uses \OCA\OpenRegister\Service\ShippedBaseline\GuardedDescriptorMerge
+ * @uses \OCA\OpenRegister\Service\ShippedBaseline\PartReset
+ * @uses \OCA\OpenRegister\Service\ShippedBaseline\SchemaUpgrade
+ * @uses \OCA\OpenRegister\Service\ShippedBaseline\SchemaUpgradeOptions
+ * @uses \OCA\OpenRegister\Service\ShippedBaseline\SchemaUpgradeRun
+ * @uses \OCA\OpenRegister\Service\ShippedBaseline\ShippedDefinition
+ * @uses \OCA\OpenRegister\Service\ShippedBaseline\ResetRequest
  */
 class ShippedConfigurationGuardFallbackEdgesTest extends TestCase {
 

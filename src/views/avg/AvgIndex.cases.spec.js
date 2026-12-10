@@ -166,11 +166,12 @@ function view(state = {}) {
 		cases: [],
 		caseFilters: { status: '', handler: '', overdue: false },
 		regulatorReferenceDraft: '',
+		extensionReasonDraft: '',
 		denialDialogOpen: false,
 		redactionDialogOpen: false,
 		...state,
 	}
-	for (const name of ['caseId', 'reloadSelectedCase', 'openDenialDialog', 'openRedactionDialog', 'onTransition', 'recordRegulatorReference']) {
+	for (const name of ['caseId', 'reloadSelectedCase', 'openDenialDialog', 'openRedactionDialog', 'onTransition', 'recordRegulatorReference', 'runExtendDeadline']) {
 		ctx[name] = AvgIndex.methods[name].bind(ctx)
 	}
 	return ctx
@@ -184,6 +185,7 @@ beforeEach(() => {
 		fetchCase: jest.fn().mockResolvedValue(),
 		transitionCase: jest.fn().mockResolvedValue(),
 		updateCase: jest.fn().mockResolvedValue(),
+		extendDeadline: jest.fn().mockResolvedValue(),
 	})
 })
 
@@ -267,6 +269,27 @@ describe('AvgIndex — acting on the case', () => {
 		const ctx = view({ regulatorReferenceDraft: 'AP-1' })
 		await ctx.recordRegulatorReference()
 		expect(ctx.regulatorReferenceDraft).toBe('AP-1')
+	})
+
+	it('extends the deadline with the trimmed reason, clears the draft and reloads', async () => {
+		const ctx = view({ extensionReasonDraft: '  Complex request  ' })
+
+		await ctx.runExtendDeadline()
+
+		expect(mockStore.extendDeadline).toHaveBeenCalledWith('c-2', 'Complex request')
+		expect(ctx.extensionReasonDraft).toBe('')
+		expect(mockStore.fetchCase).toHaveBeenCalledWith('c-2')
+	})
+
+	it('extends nothing without a reason, and keeps the reason when the server refuses', async () => {
+		await view({ extensionReasonDraft: '   ' }).runExtendDeadline()
+		expect(mockStore.extendDeadline).not.toHaveBeenCalled()
+
+		mockStore.extendDeadline.mockRejectedValue(new Error('409'))
+		const ctx = view({ extensionReasonDraft: 'again' })
+		await ctx.runExtendDeadline()
+		expect(ctx.extensionReasonDraft).toBe('again')
+		expect(mockStore.fetchCase).not.toHaveBeenCalled()
 	})
 
 	it('reloads only with a selected case, and survives a failing reload', async () => {

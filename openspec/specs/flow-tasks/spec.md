@@ -374,7 +374,7 @@ enforced in the query, not by filtering a wider result afterwards.
 - **THEN** the response MUST contain four rows
 - **AND** each row MUST carry its subject object's register, schema, uuid
   and display title
-- @e2e the inbox route returns tasks with subject context
+- @e2e exclude {the register, schema and uuid on each inbox row are an API contract for Newman, and the inbox page shows only the subject title; PHPUnit TaskInboxServiceTest::testSubjectContextIsBatchedForThePage}
 
 #### Scenario: A pooled task is visible to the pool and to nobody else
 
@@ -546,12 +546,14 @@ A task that names no object SHALL be created exactly as before.
 - **WHEN** it posts a task naming that case as `objectUuid`
 - **THEN** the create SHALL be refused with 404 and the object endpoint's
   wording, and no task row, audit entry or candidate row SHALL be written
+- @e2e exclude {posting a task against an object the caller cannot read is a flow-tasks API contract for Newman, as no screen offers task creation on an unreadable object; PHPUnit TaskSubjectAccessGuardTest::testAnAccountThatCannotReadTheObjectCannotPutATaskOnIt and TaskControllerTest::testACreateOnAnUnreadableSubjectIs404}
 
 #### Scenario: An entitled account still creates its task
 
 - **GIVEN** an account that may read the case object
 - **WHEN** it posts a task naming that case as `objectUuid`
 - **THEN** the task SHALL be created as before, anchored to that object
+- @e2e exclude {the subject access guard letting an entitled create through is a flow-tasks API contract for Newman; PHPUnit TaskSubjectAccessGuardTest::testAnAccountThatCanReadTheObjectStillCreatesItsTask}
 
 #### Scenario: A relation is checked like the anchor
 
@@ -559,6 +561,7 @@ A task that names no object SHALL be created exactly as before.
   may not read the object it names in a relation
 - **WHEN** it posts the task
 - **THEN** the create SHALL be refused, naming the relation's object
+- @e2e exclude {task relations are only set through the flow-tasks API body, which no screen offers; PHPUnit TaskSubjectAccessGuardTest::testARelationIsCheckedLikeTheAnchor}
 
 #### Scenario: A standalone task is unaffected
 
@@ -566,6 +569,7 @@ A task that names no object SHALL be created exactly as before.
 - **WHEN** it posts the task
 - **THEN** the task SHALL be created, because there is no object to be
   entitled to
+- @e2e exclude {creating a task with no object is a flow-tasks API call no screen offers, since the tasks panel always anchors to its record; PHPUnit TaskSubjectAccessGuardTest::testAStandaloneTaskIsUnaffected}
 
 ### Requirement: A task says what sort of work it is, and the inbox can be asked for one sort
 
@@ -588,6 +592,7 @@ which this capability already declares carried and never interpreted.
 - **GIVEN** a caller creating a task with `kind: reminder`
 - **WHEN** the task is read back
 - **THEN** the row SHALL carry `kind` as `reminder`
+- @e2e exclude {kind is set only in the flow-tasks API body and no screen displays it, so the round trip is an API contract for Newman; PHPUnit TaskKindTest::testTheBuilderCarriesTheKindAndDefaultsItToNull and ::testTheSerialisedRowCarriesTheKind}
 
 #### Scenario: The inbox answers one kind
 
@@ -617,12 +622,14 @@ in the same transaction.
 - **GIVEN** a task assigned to alice
 - **WHEN** alice sends `{ "dueAt": "2026-10-28", "priority": "high" }`
 - **THEN** the task has that due date and priority, and its trail has an `edit` entry naming both fields
+- @e2e exclude {the task page and tasks panel offer no edit of due date or priority, so the PATCH and its edit audit entry are an API contract for Newman; PHPUnit TaskEditTest::testAnEditIsWrittenAndAudited and TaskControllerTest::testEditPassesTheBodyAsTheChanges}
 
 #### Scenario: A stranger is refused
 
 - **GIVEN** a task assigned to alice in the pool `reviewers`
 - **WHEN** mallory, in neither, sends `{ "title": "Mine now" }`
 - **THEN** nothing is written and the denial is audited
+- @e2e exclude {a stranger's edit refused with an audited denial is a flow-tasks API contract with no edit screen to drive; PHPUnit TaskEditTest::testARefusedEditLeavesTheTaskUnchanged and ::testTheRequesterAWatcherAndAStrangerMayNotEdit}
 
 ### Requirement: Tasks can be found by their external key
 
@@ -762,23 +769,27 @@ list.
 - **GIVEN** purchase order `po-040` whose team lead step Karin decided on behalf of Jan under the mandate "Absence of the team lead, mandate 2026-07"
 - **WHEN** the app asks `tasksOnObject("po-040")`
 - **THEN** the record of that step has `decidedBy` karin, `onBehalfOf` jan and that mandate, and the facility manager step decided directly by Pieter has no `onBehalfOf`
+- @e2e exclude {tasksOnObject is an app-to-app PHP interface another app calls, with no screen; PHPUnit ObjectTaskReaderTest::testDecidedStepsCarryTheirDeciderAndDelegation}
 
 #### Scenario: An open step has no decision yet
 
 - **GIVEN** an open step held by Lars
 - **THEN** its record is not terminal, names Lars as assignee and has no `decidedBy`, `decidedAt` or outcome
+- @e2e exclude {tasksOnObject is an app-to-app PHP interface another app calls, with no screen; PHPUnit ObjectTaskReaderTest::testAnOpenStepHasNoDecisionYet}
 
 #### Scenario: An app picks out one kind of work
 
 - **GIVEN** a case with an advice task due 20 November and an unkinded task
 - **WHEN** the app asks `tasksOnObject` for the case
 - **THEN** the advice task's record has `kind` advice and `dueAt` 20 November, and the other has neither
+- @e2e exclude {tasksOnObject is an app-to-app PHP interface another app calls, with no screen; PHPUnit ObjectTaskReaderTest::testATaskCarriesItsKindAndDueDate}
 
 #### Scenario: An app finds its own record again
 
 - **GIVEN** an advice task whose creator stored `legacyRef` `adviesAanvraag/a-1` and `externalParty` Welstandscommissie, and a task created without metadata
 - **WHEN** the app asks `tasksOnObject` for the case
 - **THEN** the advice task's record carries that metadata as stored, and the other carries an empty list
+- @e2e exclude {tasksOnObject is an app-to-app PHP interface another app calls, and the creator metadata is not displayed; PHPUnit ObjectTaskReaderTest::testATaskHandsBackItsCreatorsMetadata}
 
 ### Requirement: The task subject context carries the subject's identifier
 
@@ -790,6 +801,7 @@ non-empty string or number, and null otherwise. It SHALL be read in the same bat
 - **GIVEN** a task on a case whose `identifier` is "2026-0074"
 - **WHEN** the inbox lists the task
 - **THEN** its `subject.identifier` is "2026-0074"
+- @e2e exclude {subject.identifier is a field of the inbox API row that the inbox page does not display, so it is an API contract for Newman; PHPUnit TaskInboxServiceTest::testSubjectContextCarriesTheSubjectsIdentifier}
 
 ### Requirement: A single task read carries its subject context
 
@@ -801,6 +813,7 @@ inbox row.
 - **GIVEN** a task on case 2026-0074
 - **WHEN** the task page reads `GET /api/flow-tasks/{uuid}`
 - **THEN** the response's `subject.identifier` is "2026-0074"
+- @e2e exclude {the task page renders the subject title but not subject.identifier, so the field is an API contract for Newman; PHPUnit TaskControllerTest::testShowCarriesTheSubjectContext}
 
 ### Requirement: The inbox can list open tasks before finished ones
 
@@ -861,7 +874,7 @@ records the other performer types.
   on that case
 - **WHEN** the caseworker requests the tasks anchored to that object
 - **THEN** the external task MUST appear with its delivery state
-- @e2e the case detail lists the outstanding portal task for the caseworker
+- @e2e exclude {the record tasks panel lists anchored tasks but renders no delivery state, so the delivery block is an API contract for Newman; PHPUnit TaskInboxDeliveryStateTest::testTheExternalRowCarriesTheSummarisedDeliveryState and TaskMapperExternalTest::testEveryInboxShapeButTheAnchoredReadExcludesExternalTasks}
 
 #### Scenario: The audit names the external performer
 

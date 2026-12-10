@@ -479,7 +479,7 @@ class FormsController extends Controller {
 	 */
 	private function schemaProperties(array $write): array {
 		try {
-			return ($this->schemas->find((string)($write['schema'] ?? ''), _multitenancy: false)->getProperties() ?? []);
+			return ($this->schemas->find((string)($write['schema'] ?? ''), _multitenancy: false)->getProperties());
 		} catch (Throwable) {
 			return [];
 		}

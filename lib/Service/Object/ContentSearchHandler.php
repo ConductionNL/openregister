@@ -212,7 +212,7 @@ class ContentSearchHandler {
 			return $page->unchanged();
 		}
 
-		$candidates = $this->resolveCandidates(term: $term, _rbac: $_rbac, _multitenancy: $_multitenancy);
+		$candidates = $this->resolveCandidates(term: $term, groups: $widening->termGroups, _rbac: $_rbac, _multitenancy: $_multitenancy);
 		if (empty($candidates) === true) {
 			return $page->unchanged();
 		}
@@ -622,7 +622,8 @@ class ContentSearchHandler {
 	 * the caller's metadata arm and the caller's register/schema scope are
 	 * NOT applied here: they differ per call and stay in the caller.
 	 *
-	 * @param string $term The search term.
+	 * @param string                         $term   The search term.
+	 * @param array<int, array<int, string>> $groups The term as the dictionary expanded it (#4038), or [].
 	 * @param bool $_rbac Whether to apply RBAC checks when resolving.
 	 * @param bool $_multitenancy Whether to apply multitenancy filtering when resolving.
 	 *
@@ -631,14 +632,14 @@ class ContentSearchHandler {
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) RBAC/multitenancy flags mirror the
 	 *   established QueryHandler/MagicMapper API pattern.
 	 */
-	private function resolveCandidates(string $term, bool $_rbac, bool $_multitenancy): array {
-		$key = json_encode([$term, $_rbac, $_multitenancy]);
+	private function resolveCandidates(string $term, array $groups, bool $_rbac, bool $_multitenancy): array {
+		$key = json_encode([$term, $groups, $_rbac, $_multitenancy]);
 		if (is_string($key) === true && array_key_exists($key, $this->candidateCache) === true) {
 			return $this->candidateCache[$key];
 		}
 
 		$chunkHits = $this->chunkMapper->searchByKeyword(
-			search: new KeywordChunkSearch(query: $term, limit: self::CHUNK_CANDIDATE_LIMIT, unrankedFallback: true)
+			search: new KeywordChunkSearch(query: $term, limit: self::CHUNK_CANDIDATE_LIMIT, unrankedFallback: true, termGroups: $groups)
 		);
 
 		$owners = [];

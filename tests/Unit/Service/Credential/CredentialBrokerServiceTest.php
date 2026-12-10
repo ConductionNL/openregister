@@ -28,6 +28,8 @@ use OCA\OpenRegister\Service\Credential\CredentialOutbound;
 use OCA\OpenRegister\Service\Credential\CredentialPrincipals;
 use OCA\OpenRegister\Service\Credential\CredentialSources;
 use OCA\OpenRegister\Service\Credential\CredentialStore;
+use OCA\OpenRegister\Service\Credential\CredentialFieldReader;
+use OCA\OpenRegister\Service\Credential\InjectableSecretRequest;
 use OCA\OpenRegister\Service\Credential\CredentialUpstreamException;
 use OCA\OpenRegister\Service\Credential\ProviderCatalogue;
 use OCA\OpenRegister\Service\ObjectService;
@@ -51,6 +53,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Credential\CredentialSources
  * @uses \OCA\OpenRegister\Service\Credential\InjectableSecretRequest
  * @uses \OCA\OpenRegister\Service\Credential\OutsideCustody
+ * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
  */
 class CredentialBrokerServiceTest extends TestCase {
 	/** @var array<string, mixed>|null Captured client->request() options. */
@@ -84,6 +87,7 @@ class CredentialBrokerServiceTest extends TestCase {
 		array $credData,
 		?array $provider,
 		?string $secret,
+		?array $fields = null,
 	): CredentialBrokerService {
 		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn($sessionUid);
@@ -103,6 +107,11 @@ class CredentialBrokerServiceTest extends TestCase {
 		$catalogue->method('get')->willReturn($provider);
 
 		$store = $this->createMock(CredentialStore::class);
+		if ($fields !== null) {
+			$store = $this->createMockForIntersectionOfInterfaces([CredentialStore::class, CredentialFieldReader::class]);
+			$store->method('getFields')->willReturn($fields === [] ? null : $fields);
+		}
+
 		$store->method('get')->willReturn($secret);
 
 		$response = $this->createMock(IResponse::class);
@@ -425,6 +434,79 @@ class CredentialBrokerServiceTest extends TestCase {
 
 		$this->expectException(CredentialAccessDeniedException::class);
 		$service->resolveInjectable('cred-1', 'openconnector');
+	}
+
+	public function testResolveInjectableFieldsReturnsEveryFieldOfAFieldStore(): void {
+		$fields = [
+			'url' => ['value' => 'https://zaken.example.nl', 'secret' => false],
+			'key' => ['value' => 'HMAC', 'secret' => true],
+		];
+		$service = $this->makeService(
+			'alice',
+			'alice',
+			['provider' => 'generic-apikey', 'allowedApps' => ['openconnector']],
+			$this->genericProvider(),
+			'HMAC',
+			$fields
+		);
+
+		$this->assertSame($fields, $service->resolveInjectableFields(new InjectableSecretRequest('cred-1', 'openconnector')));
+	}
+
+	public function testResolveInjectableFieldsFallsBackToTheKeyOfASingleValueStore(): void {
+		$service = $this->makeService(
+			'alice',
+			'alice',
+			['provider' => 'generic-apikey', 'allowedApps' => ['openconnector']],
+			$this->genericProvider(),
+			'VAULT-KEY-XYZ'
+		);
+
+		$this->assertSame(
+			['key' => ['value' => 'VAULT-KEY-XYZ', 'secret' => true]],
+			$service->resolveInjectableFields(new InjectableSecretRequest('cred-1', 'openconnector'))
+		);
+	}
+
+	public function testResolveInjectableFieldsReturnsNullForProxyCredential(): void {
+		$service = $this->makeService(
+			'alice',
+			'alice',
+			['provider' => 'github', 'allowedApps' => ['openconnector']],
+			$this->githubProvider(),
+			'SECRET123',
+			['key' => ['value' => 'SECRET123', 'secret' => true]]
+		);
+
+		$this->assertNull($service->resolveInjectableFields(new InjectableSecretRequest('cred-1', 'openconnector')));
+	}
+
+	public function testResolveInjectableFieldsEnforcesAllowedAppsGuard(): void {
+		$service = $this->makeService(
+			'alice',
+			'alice',
+			['provider' => 'generic-apikey', 'allowedApps' => ['someoneelse']],
+			$this->genericProvider(),
+			'X',
+			['key' => ['value' => 'X', 'secret' => true]]
+		);
+
+		$this->expectException(CredentialAccessDeniedException::class);
+		$service->resolveInjectableFields(new InjectableSecretRequest('cred-1', 'openconnector'));
+	}
+
+	public function testResolveInjectableFieldsDeniesWhenNothingStored(): void {
+		$service = $this->makeService(
+			'alice',
+			'alice',
+			['provider' => 'generic-apikey', 'allowedApps' => ['openconnector']],
+			$this->genericProvider(),
+			null,
+			[]
+		);
+
+		$this->expectException(CredentialAccessDeniedException::class);
+		$service->resolveInjectableFields(new InjectableSecretRequest('cred-1', 'openconnector'));
 	}
 
 	public function testRequestRefusesToProxyAnInjectOnlyProvider(): void {

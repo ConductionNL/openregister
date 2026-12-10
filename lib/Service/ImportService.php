@@ -44,6 +44,7 @@ use OCA\OpenRegister\Service\Configuration\ImportedSchemaLookup;
 use OCA\OpenRegister\Service\Configuration\ImportHandler as ConfigurationImportHandler;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Import\BundleObjectRouting;
+use OCA\OpenRegister\Service\Import\CsvControlBytes;
 use OCA\OpenRegister\Service\Import\DryRunBatch;
 use OCA\OpenRegister\Service\Import\ImportErrorsCsv;
 use OCA\OpenRegister\Kernel\Contracts\Value\ImportRequest;
@@ -452,7 +453,23 @@ class ImportService implements ObjectImporterInterface {
 		$reader->setReadDataOnly(true);
 		$reader->setDelimiter(',');
 		$reader->setEnclosure('"');
-		$sheet = $reader->load($filePath)->getActiveSheet();
+
+		// Control bytes make the reader refuse the whole file; read a cleaned copy instead (#2725).
+		$clean = CsvControlBytes::cleanCopy(filePath: $filePath);
+		try {
+			$sheet = $reader->load($clean['path'] ?? $filePath)->getActiveSheet();
+		} finally {
+			if ($clean !== null) {
+				unlink($clean['path']);
+			}
+		}
+
+		if ($clean !== null) {
+			$this->runtime->logger->info(
+				message: '[ImportService] Removed control bytes from the CSV file before import',
+				context: ['file' => __FILE__, 'line' => __LINE__, 'removed' => $clean['removed']]
+			);
+		}
 
 		$sheetSummary = $this->processCsvSheet(sheet: $sheet, import: $import);
 		$sheetSummary['schema'] = self::schemaSummary(schema: $import['schema']);
@@ -544,6 +561,11 @@ class ImportService implements ObjectImporterInterface {
 				decoded: $decoded,
 				target: ['schema' => $job['schema'], 'registerSlug' => $job['registerSlug']]
 			);
+		} else if ($job['schema'] === null && $this->isRegisterBundle(decoded: $decoded) === true) {
+			$job['bundleSchemas'] = $this->bundleSchemasInRegister(decoded: $decoded, register: $job['register']);
+			if (count($job['bundleSchemas']) === 1) {
+				$job['schema'] = array_values($job['bundleSchemas'])[0];
+			}
 		}
 
 		if ($job['schema'] === null && count($job['bundleSchemas']) < 2) {
@@ -700,6 +722,69 @@ class ImportService implements ObjectImporterInterface {
 
 		return $this->autoCreateRegisterFromBundle(bundle: $decoded, schemaHint: $target['schema']);
 	}//end registerFromBundle()
+
+	/**
+	 * The schemas of the register imported into that a register bundle names, by slug.
+	 *
+	 * A configuration export imported from a register's own Import names its
+	 * schemas by slug (in `components.schemas` and each object's
+	 * `@self.schema`); each is matched among that register's schemas only,
+	 * never created and never taken from another register. Objects naming a
+	 * slug the register lacks are reported as unassigned by the bundle run.
+	 *
+	 * @param array<mixed> $decoded  The decoded bundle.
+	 * @param mixed        $register The register imported into.
+	 *
+	 * @return array<string, Schema> The register's schemas the bundle names, by slug.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-a-register-groups-record-types-and-moves-as-one-unit
+	 */
+	private function bundleSchemasInRegister(array $decoded, mixed $register): array {
+		$lookup = new SchemaRefInRegister(schemas: $this->stores->schemaMapper);
+		$found  = [];
+		foreach (self::bundleSchemaSlugs(decoded: $decoded) as $slug) {
+			$schema = $lookup->findInRegister(schemaRef: $slug, register: $register);
+			if ($schema !== null) {
+				$found[$slug] = $schema;
+			}
+		}
+
+		return $found;
+	}//end bundleSchemasInRegister()
+
+	/**
+	 * The schema slugs a register bundle names: its schema entries and its objects' `@self.schema`.
+	 *
+	 * @param array<mixed> $decoded The decoded bundle.
+	 *
+	 * @return list<string> The distinct slugs.
+	 */
+	private static function bundleSchemaSlugs(array $decoded): array {
+		$slugs = [];
+		foreach (($decoded['components']['schemas'] ?? []) as $key => $schema) {
+			$slug = $key;
+			if (is_array($schema) === true && isset($schema['slug']) === true) {
+				$slug = $schema['slug'];
+			}
+
+			if (is_string($slug) === true && $slug !== '') {
+				$slugs[$slug] = true;
+			}
+		}
+
+		foreach (($decoded['components']['objects'] ?? []) as $object) {
+			$named = null;
+			if (is_array($object) === true) {
+				$named = ($object['@self']['schema'] ?? null);
+			}
+
+			if (is_string($named) === true && $named !== '') {
+				$slugs[$named] = true;
+			}
+		}
+
+		return array_keys($slugs);
+	}//end bundleSchemaSlugs()
 
 	/**
 	 * Whether a decoded JSON document is a register bundle: an object (not a
@@ -947,7 +1032,6 @@ class ImportService implements ObjectImporterInterface {
 
 		foreach ($spreadsheet->getWorksheetIterator() as $worksheet) {
 			$schemaSlug = $worksheet->getTitle();
-			$schema = $this->getSchemaBySlug(slug: $schemaSlug, register: $register);
 
 			// Initialize sheet summary even if no schema found.
 			$summary[$schemaSlug] = [
@@ -1741,7 +1825,7 @@ class ImportService implements ObjectImporterInterface {
 	private function cachedSchemaProperties(Schema $schema): array {
 		$schemaIdKey = (string)$schema->getId();
 		if (isset($this->schemaPropertiesCache[$schemaIdKey]) === false) {
-			$this->schemaPropertiesCache[$schemaIdKey] = $schema->getProperties() ?? [];
+			$this->schemaPropertiesCache[$schemaIdKey] = $schema->getProperties();
 		}
 
 		return $this->schemaPropertiesCache[$schemaIdKey];

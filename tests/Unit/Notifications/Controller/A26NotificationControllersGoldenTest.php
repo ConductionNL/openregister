@@ -94,6 +94,8 @@ use OCA\OpenRegister\Notifications\Db\SubscriptionKey;
  * @uses \OCA\OpenRegister\Notifications\Db\BroadcastWindow
  * @uses \OCA\OpenRegister\Notifications\Db\SubscriptionKey
  * @uses \OCA\OpenRegister\Notifications\Controller\Support\GroupAdministration
+ * @uses \OCA\OpenRegister\Notifications\Db\NotificationBroadcast
+ * @uses \OCA\OpenRegister\Notifications\Db\NotificationSubscription
  */
 class A26NotificationControllersGoldenTest extends TestCase {
 

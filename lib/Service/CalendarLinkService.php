@@ -467,8 +467,43 @@ class CalendarLinkService implements CalendarLinkServiceInterface {
 			$merged->addXorEvent(event: $event, calendarUri: $calendarMap[(int)($event['calendarId'] ?? 0)] ?? '');
 		}
 
-		return $merged->rows();
+		if ($userId === null) {
+			return $merged->rows();
+		}
+
+		return $this->visibleToUser(rows: $merged->rows(), calendarMap: $calendarMap);
 	}//end getLinkedEvents()
+
+	/**
+	 * Leave out the link-table rows on a calendar the user cannot see.
+	 *
+	 * The link table is shared by every user of the object, the calendars are
+	 * not: a meeting in someone else's own calendar is theirs (integration-calendar,
+	 * permission inheritance). The X-OR-* scan already reads only the user's own
+	 * and shared calendars, so `xor-only` and `both` rows are visible by
+	 * construction. A row without a calendar id cannot be judged and stays.
+	 *
+	 * @param array<int,array<string,mixed>> $rows        Merged rows.
+	 * @param array<int,string>              $calendarMap The user's calendars, id => uri.
+	 *
+	 * @return array<int,array<string,mixed>>
+	 */
+	private function visibleToUser(array $rows, array $calendarMap): array {
+		$visible = [];
+		foreach ($rows as $row) {
+			$calendarId = $row['calendarId'] ?? null;
+			if (($row['source'] ?? '') === 'link-table'
+				&& $calendarId !== null && $calendarId !== ''
+				&& isset($calendarMap[(int)$calendarId]) === false
+			) {
+				continue;
+			}
+
+			$visible[] = $row;
+		}
+
+		return $visible;
+	}//end visibleToUser()
 
 	/**
 	 * The legacy X-OR-* tagged events of an object; none when the scan fails.

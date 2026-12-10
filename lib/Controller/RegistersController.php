@@ -1027,7 +1027,7 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 	 * @return array<int, Schema> The schemas.
 	 */
 	private function schemasOf(Register $register): array {
-		$ids = array_values(array_filter(($register->getSchemas() ?? []), static fn (mixed $id): bool => is_int($id) === true || is_string($id) === true));
+		$ids = array_values(array_filter($register->getSchemas(), static fn (mixed $id): bool => is_int($id) === true || is_string($id) === true));
 		if ($ids === []) {
 			return [];
 		}
@@ -2239,7 +2239,7 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 		}
 
 		$register = $this->registerService->find($id);
-		$mergedSchemaArray = array_merge($register->getSchemas() ?? [], $createdSchemas);
+		$mergedSchemaArray = array_merge($register->getSchemas(), $createdSchemas);
 		$register->setSchemas(array_keys(array_flip($mergedSchemaArray)));
 		$this->registerService->updateFromArray(id: $id, data: $register->jsonSerialize());
 	}//end addCreatedSchemasToRegister()
@@ -2434,7 +2434,7 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 					'objects' => $objects,
 					'logs' => $this->auditLogStats(registerId: (int)$register->getId()),
 					'files' => ['total' => 0, 'size' => 0],
-					'schemas' => count($register->getSchemas() ?? []),
+					'schemas' => count($register->getSchemas()),
 				]
 			);
 		} catch (DoesNotExistException $e) {

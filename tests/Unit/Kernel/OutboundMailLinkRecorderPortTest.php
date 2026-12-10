@@ -40,6 +40,7 @@ use ReflectionNamedType;
  * @covers \OCA\OpenRegister\Notifications\Service\OutboundMailLinkWriter
  * @uses   \OCA\OpenRegister\Kernel\Contracts\MailObjectBinding
  * @uses   \OCA\OpenRegister\Db\EmailLink
+ * @uses \OCA\OpenRegister\Db\RfcMessageIdColumn
  */
 final class OutboundMailLinkRecorderPortTest extends TestCase {
 

@@ -47,6 +47,7 @@ use OCA\OpenRegister\Service\Calculation\TemporalSweep\SweepTarget;
 use OCA\OpenRegister\Service\Calculation\TemporalSweep\TemporalObjectRefresher;
 use OCA\OpenRegister\Service\Calculation\TemporalSweep\TemporalSchemaSweeper;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -56,6 +57,25 @@ use RuntimeException;
  */
 #[CoversClass(TemporalObjectRefresher::class)]
 #[CoversClass(TemporalSchemaSweeper::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\BulkBatchDefaults::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\BulkSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Calculation\TemporalSweep\CalculationRecomputer::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Calculation\TemporalSweep\LifecycleTerminals::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Calculation\TemporalSweep\RecomputeRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Calculation\TemporalSweep\SweepTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleDeclarationForms::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SchemaTypeConverter::class)]
 final class TemporalSweepDirectTest extends TestCase {
 
 	/** @var ObjectOperationsInterface&\PHPUnit\Framework\MockObject\MockObject */

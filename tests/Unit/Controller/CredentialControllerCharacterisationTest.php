@@ -276,6 +276,7 @@ class CredentialControllerCharacterisationTest extends TestCase {
 				['identifier' => 'gh', 'title' => 'GitHub'],
 				['identifier' => 'nc', 'kind' => ' oauth2-token-set ', 'baseUrlFrom' => 'instance', 'preview' => true],
 				['identifier' => 'x', 'kind' => 'other', 'baseUrlFrom' => '  ', 'preview' => 'yes'],
+				['identifier' => 'brp', 'kind' => 'client-credentials'],
 			]
 		);
 
@@ -285,6 +286,7 @@ class CredentialControllerCharacterisationTest extends TestCase {
 					['identifier' => 'gh', 'title' => 'GitHub', 'kind' => 'secret', 'requiresInstanceBaseUrl' => false, 'preview' => false, 'origin' => 'catalogue', 'status' => 'admitted'],
 					['identifier' => 'nc', 'title' => 'nc', 'kind' => 'oauth2-token-set', 'requiresInstanceBaseUrl' => true, 'preview' => true, 'origin' => 'catalogue', 'status' => 'admitted'],
 					['identifier' => 'x', 'title' => 'x', 'kind' => 'secret', 'requiresInstanceBaseUrl' => false, 'preview' => false, 'origin' => 'catalogue', 'status' => 'admitted'],
+					['identifier' => 'brp', 'title' => 'brp', 'kind' => 'client-credentials', 'requiresInstanceBaseUrl' => false, 'preview' => false, 'origin' => 'catalogue', 'status' => 'admitted'],
 				],
 			],
 			$this->controller()->providers()->getData()

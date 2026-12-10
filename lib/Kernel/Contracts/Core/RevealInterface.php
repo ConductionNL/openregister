@@ -25,7 +25,7 @@ use OCA\OpenRegister\Db\Schema;
 /**
  * What a caller outside Core asks of explicit reveal (core.md section 3.2).
  *
- * Implemented by Service/Rbac/ExplicitReveal. maskAll() and explicitProperties()
+ * Implemented by Service/Rbac/ExplicitReveal. maskAll(), explicitProperties() and maskChanges()
  * are static there, as callers use them today; through the port they are called
  * on the bound instance.
  *
@@ -55,6 +55,18 @@ interface RevealInterface {
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
 	 */
 	public static function explicitProperties(?Schema $schema): array;
+
+	/**
+	 * A history entry's change set with every explicit-reveal value masked.
+	 *
+	 * @param ?Schema $schema  The object's schema.
+	 * @param array   $changed The change set: `{prop: {old, new}}` or `{prop: value}`.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public static function maskChanges(?Schema $schema, array $changed): array;
 
 	/**
 	 * Whether every object was revealed for the property in this request.

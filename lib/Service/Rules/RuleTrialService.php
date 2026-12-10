@@ -164,7 +164,7 @@ final class RuleTrialService implements RuleTrialServiceInterface {
 	 */
 	private function payloadOf(RuleDescriptor $rule, ObjectEntity $object, Schema $schema): array {
 		if ($rule->getKind() !== RuleVocabulary::KIND_CALCULATION) {
-			return ($object->getObject() ?? []);
+			return ($object->getObject());
 		}
 
 		return $this->engine->payloads->build(object: $object, schema: $schema);

@@ -198,6 +198,7 @@ OpenRegister MUST ship a core register `decision-tables` with a schema `decision
 - **GIVEN** an instance upgraded to this version
 - **WHEN** the repair steps have run
 - **THEN** the register `decision-tables` with schema `decision-table` MUST exist
+- @e2e exclude a repair step run at upgrade has no screen; covered by ImportDecisionTableRegisterTest::testTheShippedDescriptorIsImported and RegisterImportStepsGoldenTest
 
 ### Requirement: A stored table the evaluator cannot run is refused at save (REQ-SDT-02)
 
@@ -207,21 +208,25 @@ Saving a `decision-table` object MUST be refused with error code `decision-table
 - **GIVEN** a table whose rule has fewer input entries than the table has inputs
 - **WHEN** it is saved
 - **THEN** the save MUST be refused naming the problem
+- @e2e exclude OpenRegister has no decision-table editor screen (src/ holds none; tables are saved over the objects API or DMN import), so the refusal is an API contract: covered by DecisionTableValidationListenerTest::testATableTheEngineCannotRunIsRefused
 
 #### Scenario: A duplicate key
 - **GIVEN** a stored table with key `parcel-carrier`
 - **WHEN** a second table with key `parcel-carrier` is saved
 - **THEN** the save MUST be refused naming the first table
+- @e2e exclude no decision-table editor screen exists (tables are saved over the objects API); covered by DecisionTableValidationListenerTest::testASecondTableUnderTheSameKeyIsRefused
 
 #### Scenario: A duplicate key in a bulk save
 - **GIVEN** a stored table with key `parcel-carrier`
 - **WHEN** a bulk save carries a second table with key `parcel-carrier`
 - **THEN** that row MUST be reported invalid at its position and not written
+- @e2e exclude a bulk save is an API call with no screen; covered by DecisionTableBulkGuardTest::testAKeyAnotherStoredTableCarriesRefusesTheRow and ::testSaveObjectsRefusesAClashingTableBeforeWriting
 
 #### Scenario: A key that cannot be checked
 - **GIVEN** a search for tables with the key that fails
 - **WHEN** a table is saved
 - **THEN** the save MUST be refused with `decision-table-invalid`, saying the key could not be checked
+- @e2e exclude a failing key search cannot be provoked from a browser; covered by DecisionTableValidationListenerTest::testAKeyThatCannotBeCheckedRefusesTheSave
 
 ### Requirement: A table is resolved by key or id (REQ-SDT-03)
 
@@ -230,6 +235,7 @@ Saving a `decision-table` object MUST be refused with error code `decision-table
 #### Scenario: Unknown reference
 - **WHEN** `find('nope')` is called and no table carries `nope`
 - **THEN** it MUST raise an error naming `nope`
+- @e2e exclude a PHP service call with no screen; covered by DecisionTableStoreTest::testAnUnknownReferenceIsRefusedNotAnsweredEmpty (the flow-side refusal is browser-tested by flow-decision-table-stored)
 
 ### Requirement: The flow step uses a stored table by reference (REQ-SDT-04)
 

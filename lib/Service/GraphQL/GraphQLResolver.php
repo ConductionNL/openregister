@@ -575,7 +575,7 @@ class GraphQLResolver {
 	 * @return array<string, mixed> The array representation
 	 */
 	private function objectToArray(ObjectEntity $object): array {
-		$data = $object->getObject() ?? [];
+		$data = $object->getObject();
 
 		// Add metadata fields.
 		$data['_uuid'] = $object->getUuid();
