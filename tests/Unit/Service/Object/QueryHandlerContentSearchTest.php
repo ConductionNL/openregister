@@ -213,6 +213,71 @@ class QueryHandlerContentSearchTest extends TestCase {
 	}//end testTheDictionaryExpansionReachesTheChunkArm()
 
 	/**
+	 * The handler over a dictionary provider.
+	 *
+	 * @param \OCA\OpenRegister\Service\Search\SearchDictionaryProvider $provider The provider.
+	 *
+	 * @return QueryHandler
+	 */
+	private function handlerWithDictionary(\OCA\OpenRegister\Service\Search\SearchDictionaryProvider $provider): QueryHandler {
+		return new QueryHandler(
+			platform: new QueryPlatform(
+				objectMapper: $this->objectMapper,
+				renderHandler: $this->createMock(RenderObject::class),
+				container: $this->createMock(IAppContainer::class)
+			),
+			handlers: new QueryHandlers(
+				searchQueryHandler: $this->createMock(SearchQueryHandler::class),
+				facetHandler: $this->createMock(FacetHandler::class),
+				performanceHandler: $this->createMock(PerformanceOptimizationHandler::class),
+				contentSearchHandler: $this->contentSearchHandler
+			),
+			refinements: new \OCA\OpenRegister\Service\Object\QueryRefinements(dictionary: $provider)
+		);
+	}//end handlerWithDictionary()
+
+	/**
+	 * An empty dictionary leaves the term as typed.
+	 */
+	public function testAnEmptyDictionaryLeavesTheTermAsTyped(): void {
+		$provider = $this->createMock(\OCA\OpenRegister\Service\Search\SearchDictionaryProvider::class);
+		$provider->expects($this->once())->method('forLanguage')->willReturn(\OCA\OpenRegister\Service\Search\SearchDictionary::fromDeclarations([], []));
+		$provider->expects($this->never())->method('perGroupCap');
+		$seen = null;
+		$this->contentSearchHandler->method('widen')->willReturnCallback(
+			function (ContentSearchWidening $widening) use (&$seen): array {
+				$seen = $widening;
+
+				return ['results' => $this->metadataMatchResults, 'total' => 1];
+			}
+		);
+
+		$this->handlerWithDictionary($provider)->searchObjectsPaginatedDatabase(query: ['_search' => 'fiets lamp', '_content_search' => true], _rbac: false, _multitenancy: false);
+
+		$this->assertSame('fiets lamp', $seen->query['_search']);
+	}//end testAnEmptyDictionaryLeavesTheTermAsTyped()
+
+	/**
+	 * A term written in search syntax is not expanded: the dictionary is not even read.
+	 */
+	public function testASearchSyntaxTermIsNotExpanded(): void {
+		$provider = $this->createMock(\OCA\OpenRegister\Service\Search\SearchDictionaryProvider::class);
+		$provider->expects($this->never())->method('forLanguage');
+		$seen = null;
+		$this->contentSearchHandler->method('widen')->willReturnCallback(
+			function (ContentSearchWidening $widening) use (&$seen): array {
+				$seen = $widening;
+
+				return ['results' => $this->metadataMatchResults, 'total' => 1];
+			}
+		);
+
+		$this->handlerWithDictionary($provider)->searchObjectsPaginatedDatabase(query: ['_search' => '"fiets lamp"', '_content_search' => true], _rbac: false, _multitenancy: false);
+
+		$this->assertSame('"fiets lamp"', $seen->query['_search']);
+	}//end testASearchSyntaxTermIsNotExpanded()
+
+	/**
 	 * Regression: HTTP query params arrive as strings; the flag gate must coerce
 	 * so `?_content_search=true` fires the handler. Prior to the fix at
 	 * QueryHandler.php:419 (`filter_var(..., FILTER_VALIDATE_BOOLEAN)`) the
