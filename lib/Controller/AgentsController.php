@@ -36,7 +36,7 @@ use OCA\OpenRegister\Controller\Support\ChatFamilyControllerInterface;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Mcp\Db\Agent;
 use OCA\OpenRegister\Kernel\Contracts\AgentMapperInterface;
-use OCA\OpenRegister\Service\OrganisationServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface;
 use OCA\OpenRegister\Mcp\Service\ToolRegistryInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -96,9 +96,9 @@ class AgentsController extends Controller implements ChatFamilyControllerInterfa
 	 *
 	 * Used to get active organisation for multi-tenancy filtering.
 	 *
-	 * @var OrganisationServiceInterface Organisation service instance
+	 * @var TenancyInterface Organisation service instance
 	 */
-	private readonly OrganisationServiceInterface $organisationService;
+	private readonly TenancyInterface $organisationService;
 
 	/**
 	 * Tool registry

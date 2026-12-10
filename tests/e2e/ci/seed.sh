@@ -97,6 +97,31 @@ else
 	echo 'the regex backend could not be measured; anonymisation-disclosure.spec.ts will say so'
 fi
 
+# integriq, which holds the rows of the Connections page (connections-page.spec.ts,
+# app-connections) and the sources the external-register leaf reads. Its
+# repository still carries the old name; the same install as the Newman seed
+# (tests/integration/ci/seed.sh). Skipped when a re-run finds it in place.
+if [ ! -d apps/integriq ]; then
+	git clone --quiet --depth 1 --branch development https://github.com/ConductionNL/openconnector.git apps/integriq
+	composer install --working-dir=apps/integriq --no-dev --no-progress --prefer-dist --no-scripts \
+		--ignore-platform-req=ext-soap --ignore-platform-req=ext-xsl
+fi
+php occ app:enable integriq
+# The external-register spec answers from a plain-http stub on 127.0.0.1;
+# integriq calls only https unless the host is on this list.
+php occ config:app:set integriq egress_allowed_hosts --value='127.0.0.1,localhost'
+echo 'enabled integriq'
+
+# The Calendar app, which the Meetings integration needs (integration-calendar,
+# integration-calendar-meetings.spec.ts) and platform-caldav.spec.ts opens. It
+# is not in the server tarball; the app store's release for Nextcloud 34,
+# pinned. Skipped when a re-run finds it in place.
+if [ ! -d apps/calendar ]; then
+	curl -sSfL --max-time 300 https://github.com/nextcloud-releases/calendar/releases/download/v6.7.1/calendar-v6.7.1.tar.gz | tar xz -C apps
+fi
+php occ app:enable calendar
+echo 'enabled calendar'
+
 echo 'e2e seed complete'
 
 # ── Settle the demo-data decision ────────────────────────────────────────────

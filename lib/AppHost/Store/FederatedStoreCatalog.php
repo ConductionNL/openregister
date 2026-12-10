@@ -48,6 +48,13 @@ use Throwable;
  */
 class FederatedStoreCatalog {
 	/**
+	 * The component status of an install whose type listed nothing it wrote.
+	 *
+	 * @var string
+	 */
+	public const STATUS_NOTHING_INSTALLED = 'nothing-installed';
+
+	/**
 	 * Where a published repository carries its bundle.
 	 *
 	 * Discovery returns repositories, and a repository is not a bundle, so
@@ -464,6 +471,17 @@ class FederatedStoreCatalog {
 				'schema' => $this->componentName(entry: $entry, fallback: $typeId),
 				'status' => 'installed',
 				'message' => '',
+			];
+		}
+
+		// A type that lists an empty `installed` wrote nothing: say so rather than
+		// report the type itself as installed (integriq-a5, 10 Dec). A result
+		// without a readable list keeps naming the type, as its shape tells nothing.
+		if ($components === [] && ($result['installed'] ?? null) === []) {
+			$components[] = [
+				'schema' => $typeId,
+				'status' => self::STATUS_NOTHING_INSTALLED,
+				'message' => 'The install ran, but the bundle wrote nothing.',
 			];
 		}
 

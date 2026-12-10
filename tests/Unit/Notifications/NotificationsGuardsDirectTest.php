@@ -40,7 +40,7 @@ use OCA\OpenRegister\Notifications\Service\Timeline\TimelineEntryRecords;
 use OCA\OpenRegister\Notifications\Service\Timeline\TimelineEntryService;
 use OCA\OpenRegister\Notifications\Service\TimelineVisibilityService;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
-use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
@@ -209,10 +209,11 @@ class NotificationsGuardsDirectTest extends TestCase
         $object->setOwner('owner-1');
 
         $asked = null;
-        $permissions = $this->createMock(PermissionHandlerInterface::class);
+        $permissions = $this->createMock(ObjectAccessInterface::class);
         $permissions->expects(self::once())->method('hasPermission')
-            ->willReturnCallback(static function (PermissionAsk $ask, bool $_rbac) use (&$asked): bool {
-                $asked = [$ask, $_rbac];
+            ->willReturnCallback(static function (PermissionAsk $ask) use (&$asked): bool {
+                // The port asks with RBAC on: it has no flag to switch it off.
+                $asked = [$ask];
                 return true;
             });
 
@@ -222,7 +223,6 @@ class NotificationsGuardsDirectTest extends TestCase
         self::assertSame('sanne', $asked[0]->userId);
         self::assertSame('owner-1', $asked[0]->objectOwner);
         self::assertSame($object, $asked[0]->object);
-        self::assertTrue($asked[1]);
     }//end testMayReadAsksReadPermission()
 
     /**
@@ -237,13 +237,13 @@ class NotificationsGuardsDirectTest extends TestCase
 
         $schemas = $this->createMock(SchemaMapperInterface::class);
         $schemas->method('find')->willReturn(new Schema());
-        $denies = $this->createMock(PermissionHandlerInterface::class);
+        $denies = $this->createMock(ObjectAccessInterface::class);
         $denies->method('hasPermission')->willReturn(false);
         self::assertFalse($this->mentions($schemas, $denies)->mayRead($object, 'sanne'));
 
         $missing = $this->createMock(SchemaMapperInterface::class);
         $missing->method('find')->willThrowException(new RuntimeException('gone'));
-        $never = $this->createMock(PermissionHandlerInterface::class);
+        $never = $this->createMock(ObjectAccessInterface::class);
         $never->expects(self::never())->method('hasPermission');
         self::assertFalse($this->mentions($missing, $never)->mayRead($object, 'sanne'));
     }//end testMayReadRefuses()
@@ -270,11 +270,11 @@ class NotificationsGuardsDirectTest extends TestCase
      * A mention service over the given schema mapper and permission handler.
      *
      * @param SchemaMapperInterface      $schemas     Schemas.
-     * @param PermissionHandlerInterface $permissions Permissions.
+     * @param ObjectAccessInterface $permissions Permissions.
      *
      * @return EntryMentionService
      */
-    private function mentions(SchemaMapperInterface $schemas, PermissionHandlerInterface $permissions): EntryMentionService
+    private function mentions(SchemaMapperInterface $schemas, ObjectAccessInterface $permissions): EntryMentionService
     {
         return new EntryMentionService(
             (new \ReflectionClass(MentionPrincipals::class))->newInstanceWithoutConstructor(),

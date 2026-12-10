@@ -20,7 +20,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Kernel\Contracts\Core;
 
+use DateTimeImmutable;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Object\DraftAddress;
 use OCA\OpenRegister\Service\Object\DraftOwner;
 use OCA\OpenRegister\Service\Object\OwnDraftSearch;
@@ -28,7 +30,8 @@ use OCA\OpenRegister\Service\Object\OwnDraftSearch;
 /**
  * What a caller outside Core asks about draft objects (core.md section 3.2).
  *
- * Implemented by Service/Object/DraftFinder, the class that does this work today.
+ * Implemented by Service/Object/DraftFinder, the class that does this work today; the promotion,
+ * the excusals and the announcement delegate to DraftStatusPolicy and ObjectEventGate unchanged.
  *
  * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
  */
@@ -56,4 +59,65 @@ interface ObjectDraftsInterface {
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
 	 */
 	public function newest(OwnDraftSearch $search): ?ObjectEntity;
+
+	/**
+	 * A draft as callers get it: id, status, data and when it last changed.
+	 *
+	 * @param ObjectEntity $draft The draft.
+	 *
+	 * @return array{id: string, status: string, data: array<string, mixed>, updatedAt: string}
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function draftAnswer(ObjectEntity $draft): array;
+
+	/**
+	 * A draft's stored data, without its id and metadata.
+	 *
+	 * @param ObjectEntity $draft The draft.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function draftData(ObjectEntity $draft): array;
+
+	/**
+	 * Run a write with the one promotion of this draft to active allowed.
+	 *
+	 * The allowance is reset afterwards, also when the write throws.
+	 *
+	 * @param string   $uuid  The draft's uuid.
+	 * @param callable $write The write; it must not return null.
+	 *
+	 * @return mixed What the write returned, or null when it did not use the allowance (another request promoted the draft first).
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function promoteOnce(string $uuid, callable $write): mixed;
+
+	/**
+	 * The properties a validation excuses as not supplied: filled by the server, and for a draft also `required`.
+	 *
+	 * @param Schema               $schema The destination schema.
+	 * @param array<string, mixed> $object The object as validated.
+	 * @param bool                 $draft  Whether it is validated as a draft.
+	 *
+	 * @return array<string, string> Property => why it is excused.
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function excusals(Schema $schema, array $object, bool $draft): array;
+
+	/**
+	 * Announce that an object left draft: its held creation, then its activation, once.
+	 *
+	 * @param ObjectEntity      $object     The object, now active.
+	 * @param DateTimeImmutable $receivedAt The moment it left draft.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function leftDraft(ObjectEntity $object, DateTimeImmutable $receivedAt): void;
 }//end interface

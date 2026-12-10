@@ -29,10 +29,10 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Notifications\Db\Watcher;
 use OCA\OpenRegister\Notifications\Service\Timeline\EntryMentionService;
-use OCA\OpenRegister\Service\DeepLinkRegistryServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AppDeepLinksInterface;
 use OCA\OpenRegister\Service\Interaction\AddressedObject;
 use OCA\OpenRegister\Service\Interaction\WatcherServiceInterface;
-use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
 use OCA\OpenRegister\Tests\Unit\Service\Object\PermissionAskArgs;
 use OCP\IURLGenerator;
 use OCP\IUser;
@@ -129,7 +129,7 @@ class EntryMentionGoldenTest extends TestCase {
 			}
 		);
 
-		$permissions = $this->createMock(PermissionHandlerInterface::class);
+		$permissions = $this->createMock(ObjectAccessInterface::class);
 		$permissions->method('hasPermission')->willReturnCallback(PermissionAskArgs::spread(
 			function (Schema $schema, string $action, ?string $userId = null, ?string $objectOwner = null, bool $_rbac = true, ?ObjectEntity $object = null): bool {
 				$this->calls[] = 'read? ' . $userId . ' ' . $action . ' ' . json_encode([$objectOwner, $_rbac, $object?->getUuid()]);
@@ -175,7 +175,7 @@ class EntryMentionGoldenTest extends TestCase {
 			}
 		);
 
-		$deepLinks = $this->createMock(DeepLinkRegistryServiceInterface::class);
+		$deepLinks = $this->createMock(AppDeepLinksInterface::class);
 		$deepLinks->method('resolveUrl')->willReturn(null);
 		$urls = $this->createMock(IURLGenerator::class);
 		$urls->method('linkToRouteAbsolute')->willReturnCallback(
@@ -194,10 +194,10 @@ class EntryMentionGoldenTest extends TestCase {
 			IUserManager::class => $users,
 			IUserSession::class => $session,
 			SchemaMapperInterface::class => $schemas,
-			PermissionHandlerInterface::class => $permissions,
+			ObjectAccessInterface::class => $permissions,
 			INotificationManager::class => $notifications,
 			LoggerInterface::class => $logger,
-			DeepLinkRegistryServiceInterface::class => $deepLinks,
+			AppDeepLinksInterface::class => $deepLinks,
 			IURLGenerator::class => $urls,
 		];
 

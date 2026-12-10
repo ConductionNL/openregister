@@ -46,7 +46,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\BackgroundJob;
 
 use OCA\OpenRegister\Service\Deferral\DeferredListenerContext;
-use OCA\OpenRegister\Service\Merge\MasterRecomputeInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCA\OpenRegister\BackgroundJob\Support\ActorForwardingServices;
 
@@ -61,14 +61,14 @@ class SourceRecordRecomputeJob extends ActorForwardedJob {
 	 *
 	 * @param ITimeFactory $time Time factory for the parent job class.
 	 * @param ActorForwardingServices $actor The identity plumbing the parent job runs the work as.
-	 * @param MasterRecomputeInterface $recompute Shared golden-record recompute.
+	 * @param ObjectWriterInterface $recompute The Core object writes, for the shared golden-record recompute.
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		ITimeFactory $time,
 		ActorForwardingServices $actor,
-		private readonly MasterRecomputeInterface $recompute,
+		private readonly ObjectWriterInterface $recompute,
 	) {
 		parent::__construct(
 			time: $time,
@@ -99,7 +99,7 @@ class SourceRecordRecomputeJob extends ActorForwardedJob {
 				continue;
 			}
 
-			$this->recompute->recompute(masterUuid: $masterUuid);
+			$this->recompute->recomputeMaster(objectUuid: $masterUuid);
 		}//end foreach
 	}//end runDeferred()
 }//end class
