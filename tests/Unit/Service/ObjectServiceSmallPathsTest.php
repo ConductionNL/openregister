@@ -46,6 +46,8 @@ use ReflectionMethod;
  * @uses   \OCA\OpenRegister\Service\Object\SystemOwnedProperties
  * @uses   \OCA\OpenRegister\Service\Search\ContentSnippetFinder
  * @uses   \OCA\OpenRegister\Service\Search\SnippetBuilder
+ * @uses   \OCA\OpenRegister\Service\Object\SampleValidationErrors
+ * @uses   \OCA\OpenRegister\Contract\ObjectValidationVerdict
  * @uses   \OCA\OpenRegister\Dto\DeletionAnalysis
  * @uses   \OCA\OpenRegister\Dto\DeletionEffects
  * @uses   \OCA\OpenRegister\Service\Object\DeletionGraph\ReadableDeletionAnalysis
@@ -234,4 +236,19 @@ final class ObjectServiceSmallPathsTest extends TestCase {
 			new ObjectMigration(source: new RegisterSchemaRef(register: 1, schema: 2), target: new RegisterSchemaRef(register: 1, schema: 3), objectIds: ['u-1'], mapping: [])
 		);
 	}//end testAMigrationBetweenUnresolvedTablesIsRefused()
+
+	/**
+	 * A sample that cannot be prepared without a schema is an invalid verdict, not an exception.
+	 *
+	 * @return void
+	 */
+	public function testASampleWithoutASchemaIsAnInvalidVerdict(): void {
+		$verdict = $this->call($this->service(), 'sampleVerdict', [['title' => 'a'], null]);
+
+		$this->assertFalse($verdict->isValid());
+		$this->assertSame(
+			[['property' => null, 'message' => 'Schema could not be resolved for this object; provide a valid register/schema.', 'rule' => 'write-rule']],
+			$verdict->errors
+		);
+	}//end testASampleWithoutASchemaIsAnInvalidVerdict()
 }//end class
