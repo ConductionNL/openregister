@@ -42,6 +42,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorChunkPosition
  * @uses   \OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorPayload
  * @uses   \OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorSubject
+ * @uses   \OCA\OpenRegister\Search\Service\Vectorization\EmbeddingCodec
  * @uses \OCA\OpenRegister\Search\Service\Vectorization\EmbeddingCodec
  */
 class VectorStorageHandlerStoreBehaviourTest extends TestCase
