@@ -45,6 +45,7 @@ use DateTimeZone;
 use Exception;
 use InvalidArgumentException;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\AuditEventsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\AuditProcessContextInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Service\Audit\AdministrativeRetention;
@@ -104,7 +105,7 @@ use Throwable;
  * @SuppressWarnings(PHPMD.ExcessivePublicCount) Same reason: the slug backfill's run entry
  *   (recordSlugBackfill) is one more entry point that must seal into the hash chain here.
  */
-class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
+class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, AuditEventsInterface {
 
 	// The audit trail is never cleared wholesale (#1774): the trait's clear-all stays private here.
 	use TrailRetentionTrait {
@@ -1952,6 +1953,28 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 
 		return parent::insert(entity: $this->stampCategory(auditTrail: $entity));
 	}//end insert()
+
+	/**
+	 * Store a row a caller built itself, through the same path as insert().
+	 *
+	 * The typed form of insert() for the areas above the trail, which write
+	 * through AuditEventsInterface: the category and retention are stamped
+	 * exactly as insert() stamps them.
+	 *
+	 * @param AuditTrail $row The row.
+	 *
+	 * @return AuditTrail The stored row.
+	 *
+	 * @throws \OCP\DB\Exception If a database error occurs during insert
+	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-one-trail-separates-administrative-from-domain-history-req-hsa-011
+	 */
+	#[\Override]
+	public function insertRow(AuditTrail $row): AuditTrail {
+		$this->insert(entity: $row);
+
+		return $row;
+	}//end insertRow()
 
 	/**
 	 * Give a row its category, from its action unless a writer set one, and

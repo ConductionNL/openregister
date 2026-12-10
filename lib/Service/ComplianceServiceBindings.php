@@ -112,6 +112,10 @@ use OCA\OpenRegister\Service\Audit\ReadableAuditTrailListerInterface;
 use OCA\OpenRegister\Service\Audit\TokenAttribution;
 use OCA\OpenRegister\Service\Audit\TokenAttributionInterface;
 use OCA\OpenRegister\Service\Audit\TokenContext;
+use OCA\OpenRegister\Service\Audit\AuditSettings;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\AuditSettingsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\ProcessingReadsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\TokenAttributionContextInterface;
 use OCA\OpenRegister\Service\Edepot\EdepotTransferAttemptInterface;
 use OCA\OpenRegister\Service\Edepot\EdepotTransferService;
 use OCA\OpenRegister\Service\Edepot\EdepotTransferServiceInterface;
@@ -274,6 +278,9 @@ final class ComplianceServiceBindings {
 		PurposeAttributionInterface::class             => PurposeAttribution::class,
 		TokenAttributionInterface::class               => TokenAttribution::class,
 		\OCA\OpenRegister\Kernel\Contracts\CallingTokenInterface::class => TokenContext::class,
+		TokenAttributionContextInterface::class        => TokenContext::class,
+		ProcessingReadsInterface::class                => ProcessingLogService::class,
+		AuditSettingsInterface::class                  => AuditSettings::class,
 		AuditRetentionResolverInterface::class         => AuditRetentionResolver::class,
 		SearchTrailServiceInterface::class             => SearchTrailService::class,
 		RetentionServiceInterface::class               => RetentionService::class,

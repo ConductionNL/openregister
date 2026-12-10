@@ -5192,7 +5192,7 @@ Controller/Support/ProcessingLogControllerServices.php,,Controller,,,,,Complianc
 Db/AuditTrail/AuditedChange.php,,Db,,,,,Core
 Db/AuditTrail/HardeningChange.php,,Db,,,,,Core
 Db/AuditTrail/RegisterAuditEvent.php,,Db,,,,,Core
-Db/AuditTrail/AuditedObject.php,,Db,,,,,Core
+Db/AuditTrail/AuditedObject.php,,Db,,,,,Kernel
 Db/AuditTrail/SlugBackfill.php,,Db,,,,,Core
 Search/Service/ExampleSet/ExampleSetViewRowsInterface.php,,Search,,,,,Configuration
 Service/Capability/ToolGrantCoordinates.php,,Service,,,0,,Integrations
@@ -5602,11 +5602,11 @@ Controller/InboundMessageController.php,,Controller,,,,,Files
 Files/Service/InboundMessage/InboundMessageView.php,,Files,,,,,Files
 Files/Service/InboundMessage/RemoteContentConsent.php,,Files,,,,,Files
 Files/Service/InboundMessage/RemoteReferenceHold.php,,Files,,,,,Files
-Db/AuditTrail/ExportOutcome.php,,Db,,,,,Core
+Db/AuditTrail/ExportOutcome.php,,Db,,,,,Kernel
 Db/AuditTrail/PurposeRefusal.php,,Db,,,,,Core
 Db/AuditTrail/SharedMasterDataRefusal.php,,Db,,,,,Core
 Db/AuditTrail/SharedMasterDataRefusalOptions.php,,Db,,,,,Core
-Db/AuditTrail/ToolInvocation.php,,Db,,,,,Core
+Db/AuditTrail/ToolInvocation.php,,Db,,,,,Kernel
 Service/Calculation/CalculationPayload.php,,Service,,,,,Core
 Controller/RemoteObjectGrantController.php,,Controller,,,,,Core
 Service/Rbac/RemoteGrantObjectReader.php,,Service,,,,,Core
@@ -5642,3 +5642,4 @@ Service/Audit/AuditTombstoneLedgerInterface.php,,Service,,,,,Compliance
 Repair/AdoptAuditTombstoneLedger.php,,Repair,,,,,Compliance
 Listener/BrokerSessionNonceListener.php,,Listener,,,,,Integrations
 Service/Deferral/DeferredEntryStore.php,,Service,,,,,Core
+Service/Audit/AuditSettings.php,,Service,,,,,Compliance

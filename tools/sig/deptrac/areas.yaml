@@ -29,6 +29,12 @@ deptrac:
             - type: directory
               value: 'lib/Db/(AfterCommitQueue|ColumnFiltersTrait|EmptyJsonHydration|FreezeTerms|HydrationKey|JsonArrayColumn|JsonFieldsTrait|LinkedItemsTrait|LockTerms|ManagedByConfigurationTrait|ObjectEntity|Register|RegisterMapperInterface|RegisterSchema|Schema|SchemaMapperInterface|SoftDeletion|SourceMapperInterface)[.]php$'
             - type: directory
+              value: 'lib/Db/AuditTrail/AuditedObject[.]php$'
+            - type: directory
+              value: 'lib/Db/AuditTrail/ExportOutcome[.]php$'
+            - type: directory
+              value: 'lib/Db/AuditTrail/ToolInvocation[.]php$'
+            - type: directory
               value: 'lib/Db/MagicMapper/MagicListRequest[.]php$'
             - type: directory
               value: 'lib/Db/MagicMapper/MagicObjectFinderInterface[.]php$'
@@ -710,10 +716,6 @@ deptrac:
         - type: directory
           value: 'lib/Db/AuditTrail/AuditedChange[.]php$'
         - type: directory
-          value: 'lib/Db/AuditTrail/AuditedObject[.]php$'
-        - type: directory
-          value: 'lib/Db/AuditTrail/ExportOutcome[.]php$'
-        - type: directory
           value: 'lib/Db/AuditTrail/HardeningChange[.]php$'
         - type: directory
           value: 'lib/Db/AuditTrail/NamedActor[.]php$'
@@ -735,8 +737,6 @@ deptrac:
           value: 'lib/Db/AuditTrail/SharedMasterDataRefusalOptions[.]php$'
         - type: directory
           value: 'lib/Db/AuditTrail/SlugBackfill[.]php$'
-        - type: directory
-          value: 'lib/Db/AuditTrail/ToolInvocation[.]php$'
         - type: directory
           value: 'lib/Db/EntityRelation/[^/]*$'
         - type: directory
@@ -1355,6 +1355,8 @@ deptrac:
           value: 'lib/Service/Deferral/DeferredEntry[.]php$'
         - type: directory
           value: 'lib/Service/Deferral/DeferredEntryObjectResolver[.]php$'
+        - type: directory
+          value: 'lib/Service/Deferral/DeferredEntryStore[.]php$'
         - type: directory
           value: 'lib/Service/Deferral/DeferredListenerContext[.]php$'
         - type: directory
@@ -5208,6 +5210,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Audit/AuditSealWindowInterface[.]php$'
         - type: directory
+          value: 'lib/Service/Audit/AuditSettings[.]php$'
+        - type: directory
           value: 'lib/Service/Audit/AuditSink[.]php$'
         - type: directory
           value: 'lib/Service/Audit/AuditSinkInterface[.]php$'
@@ -5628,7 +5632,7 @@ deptrac:
         - type: directory
           value: 'lib/Db/WebhookLog/[^/]*$'
         - type: directory
-          value: 'lib/Event/(CredentialRelinkRequiredEvent|DeepLinkRegistrationEvent|HandoffExecutedEvent|HandoffExecutedSource|HandoffExecutedTarget|RegisterLeafProvidersEvent|ToolRegistrationEvent)[.]php$'
+          value: 'lib/Event/(CredentialReferencesEvent|CredentialRelinkRequiredEvent|DeepLinkRegistrationEvent|HandoffExecutedEvent|HandoffExecutedSource|HandoffExecutedTarget|RegisterLeafProvidersEvent|ToolRegistrationEvent)[.]php$'
         - type: directory
           value: 'lib/Exception/(ProviderUnavailableException)[.]php$'
         - type: directory
