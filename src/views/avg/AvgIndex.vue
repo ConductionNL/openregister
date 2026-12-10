@@ -1922,7 +1922,7 @@ export default {
 				await avgStore.extendDeadline(this.selectedCaseId, reason)
 				this.extensionReasonDraft = ''
 				await this.reloadSelectedCase()
-			} catch (e) {
+			} catch {
 				// surfaced via store error
 			}
 		},
