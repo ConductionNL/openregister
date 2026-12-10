@@ -437,3 +437,20 @@ without `dateProperty` SHALL behave exactly as before.
 - **AND** the archival sweep MUST NOT delete the row
 
 @e2e exclude backend retention evaluation — covered by RetentionEvaluatorTest and ArchivalRowExpiryTest
+
+### Requirement: A retention term can count from the end of a period (REQ-ARC-CF-001)
+
+`x-openregister-archival.retention` MAY carry `countFrom`: `created` (the default, the row's `_created` as before), `monthEnd`, `quarterEnd` or `yearEnd`. With a period end, `RetentionEvaluator` SHALL add the duration to the first moment after the month, quarter or year the row was created in, so a Dutch selectielijst term (counted from 1 January following the year of afhandeling) is expressed as `{default: "P10Y", countFrom: "yearEnd"}` instead of destroying up to 364 days early (#3552 item 3). `dateProperty` still wins when set. `ArchivalAnnotationValidator` SHALL accept the key and refuse any other value (`archival-retention-count-from-unknown`). A schema without `countFrom` SHALL behave exactly as before.
+
+#### Scenario: A ten-year term from the end of the year
+
+- **GIVEN** a schema whose annotation has `retention: {default: "P10Y", countFrom: "yearEnd"}`
+- **WHEN** a row created on 2026-05-14 is evaluated
+- **THEN** `expiresAt` MUST be `2037-01-01T00:00:00+00:00`
+
+#### Scenario: A misspelt period is refused
+
+- **WHEN** a schema is saved with `countFrom: "yearend"`
+- **THEN** the save is refused with `archival-retention-count-from-unknown`
+
+@e2e exclude backend retention evaluation — covered by RetentionEvaluatorTest and ArchivalAnnotationValidatorTest
