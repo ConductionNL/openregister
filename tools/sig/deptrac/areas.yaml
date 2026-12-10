@@ -29,6 +29,8 @@ deptrac:
             - type: directory
               value: 'lib/Db/(AfterCommitQueue|ColumnFiltersTrait|EmptyJsonHydration|FreezeTerms|HydrationKey|JsonArrayColumn|JsonFieldsTrait|LinkedItemsTrait|LockTerms|ManagedByConfigurationTrait|ObjectEntity|Register|RegisterMapperInterface|RegisterSchema|Schema|SchemaMapperInterface|SoftDeletion|SourceMapperInterface)[.]php$'
             - type: directory
+              value: 'lib/Db/MagicMapper/LinkedEntityRef[.]php$'
+            - type: directory
               value: 'lib/Db/MagicMapper/MagicListRequest[.]php$'
             - type: directory
               value: 'lib/Db/MagicMapper/MagicObjectFinderInterface[.]php$'
@@ -795,8 +797,6 @@ deptrac:
           value: 'lib/Db/MagicMapper/JsonArrayContainment[.]php$'
         - type: directory
           value: 'lib/Db/MagicMapper/LifecycleColumns[.]php$'
-        - type: directory
-          value: 'lib/Db/MagicMapper/LinkedEntityRef[.]php$'
         - type: directory
           value: 'lib/Db/MagicMapper/MagicAccessPredicateInterface[.]php$'
         - type: directory

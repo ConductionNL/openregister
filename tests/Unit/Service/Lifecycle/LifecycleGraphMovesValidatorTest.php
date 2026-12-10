@@ -116,6 +116,22 @@ class LifecycleGraphMovesValidatorTest extends TestCase {
 		$this->assertSame($expected, self::codes($graph));
 	}//end testAnInvalidDeclarationIsRefused()
 
+	public function testASideMoveThatIsNotAnObjectIsNamed(): void {
+		$errors = (new LifecycleGraphMovesValidator())->validate(graph: ['sideMoves' => ['suspend' => 'yes']], schema: self::SCHEMA, field: 'status');
+
+		$this->assertSame(
+			[['code' => 'lifecycle-graph-sidemove-invalid', 'message' => 'x-openregister-lifecycle.graph.sideMoves "suspend" must be an object.']],
+			$errors
+		);
+	}//end testASideMoveThatIsNotAnObjectIsNamed()
+
+	public function testAFormPropertyThatIsNotAStringIsShownByItsType(): void {
+		$errors = (new LifecycleGraphMovesValidator())->validate(graph: ['form' => ['properties' => [42]]], schema: self::SCHEMA, field: 'status');
+
+		$this->assertSame('lifecycle-graph-form-invalid', $errors[0]['code']);
+		$this->assertStringContainsString('property "integer" is not declared', $errors[0]['message']);
+	}//end testAFormPropertyThatIsNotAStringIsShownByItsType()
+
 	public function testTheGraphValidatorReportsTheExtras(): void {
 		$annotation = [
 			'field' => 'status',
