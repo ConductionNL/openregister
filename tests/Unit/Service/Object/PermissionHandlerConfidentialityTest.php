@@ -111,6 +111,7 @@ use Psr\Log\NullLogger;
  * @spec openspec/specs/confidentiality-classification/spec.md#requirement-read-access-to-a-classified-object-must-require-tier-clearance-or-a-met-release-condition
  * @uses   \OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation
  * @uses   \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
+ * @uses \OCA\OpenRegister\Service\Rbac\NarrowedAuthorization
  */
 class PermissionHandlerConfidentialityTest extends TestCase {
 

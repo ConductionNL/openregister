@@ -43,6 +43,7 @@ use Throwable;
  * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionGrantServices
  * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionRuleServices
  * @uses \OCA\OpenRegister\Service\Rbac\McpScope
+ * @uses \OCA\OpenRegister\Service\Rbac\NarrowedAuthorization
  */
 class PermissionHandlerGroupRulesGoldenTest extends TestCase {
 

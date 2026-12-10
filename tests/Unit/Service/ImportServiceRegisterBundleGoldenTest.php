@@ -45,6 +45,8 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Import\ImportServiceCodecs
  * @uses \OCA\OpenRegister\Service\Import\ImportServiceRuntime
  * @uses \OCA\OpenRegister\Service\Import\ImportServiceStores
+ * @uses \OCA\OpenRegister\Listener\CollectionHint
+ * @uses \OCA\OpenRegister\Listener\NotifyPushBatch
  */
 class ImportServiceRegisterBundleGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/import-register-bundle-golden.json';

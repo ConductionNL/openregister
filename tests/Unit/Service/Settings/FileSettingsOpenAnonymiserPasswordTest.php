@@ -39,6 +39,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\Settings\AnonymisationSettingsNormaliser
  * @uses \OCA\OpenRegister\Service\Settings\EntityPatternSetSetting
  * @uses \OCA\OpenRegister\Files\Service\TextExtraction\ExtractionCeiling
+ * @uses \OCA\OpenRegister\Kernel\Contracts\CapacityPolicy
  */
 class FileSettingsOpenAnonymiserPasswordTest extends TestCase {
 

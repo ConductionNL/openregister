@@ -55,6 +55,8 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(ConsistencyCheckService::class)]
 #[CoversClass(ConsistencyRepairService::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Operations\OperatorAct::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Exception\ConsistencyCheckWouldWriteException::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Exception\RepairRefusedException::class)]
 final class IndexReconciliationTest extends TestCase {
 
 	/** @var array<int, list<string>> The calls each built query received, in order. */

@@ -41,6 +41,16 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\OpenRegister\Service\Configuration\ImportHandler
  * @uses   \OCA\OpenRegister\Service\Configuration\LocalConfigurationFile
  * @uses   \OCA\OpenRegister\Service\Configuration\ConfigurationFileImport
+ * @uses \OCA\OpenRegister\Db\SchemaCatalog
+ * @uses \OCA\OpenRegister\Service\Configuration\AppConfigurationRecord
+ * @uses \OCA\OpenRegister\Service\Configuration\ConfigurationImportRecords
+ * @uses \OCA\OpenRegister\Service\Configuration\ImportDuplicates
+ * @uses \OCA\OpenRegister\Service\Configuration\ImportedSchemaShape
+ * @uses \OCA\OpenRegister\Service\Configuration\RejectedSchemaReport
+ * @uses \OCA\OpenRegister\Service\Configuration\SchemaImportSteps
+ * @uses \OCA\OpenRegister\Service\Configuration\SeedRelatedItems
+ * @uses \OCA\OpenRegister\Service\Configuration\ShippedRegisterBaseline
+ * @uses \OCA\OpenRegister\Service\Configuration\ShippedSchemaBaseline
  */
 final class ImportFileDirectTest extends TestCase {
 

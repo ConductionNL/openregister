@@ -84,6 +84,20 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
  * @uses   \OCA\OpenRegister\Db\Register
  * @uses \OCA\OpenRegister\Files\Db\File
+ * @uses \OCA\OpenRegister\Kernel\Contracts\StructurePreservation
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Value\DocumentAnonymisationOptions
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Value\DocumentAnonymisationRequest
+ * @uses \OCA\OpenRegister\Service\File\DocumentAnonymization
+ * @uses \OCA\OpenRegister\Service\File\FileListOptions
+ * @uses \OCA\OpenRegister\Service\File\FileMetadataChange
+ * @uses \OCA\OpenRegister\Service\File\FileTarget
+ * @uses \OCA\OpenRegister\Service\File\FileUpload
+ * @uses \OCA\OpenRegister\Service\File\ObjectFolderOptions
+ * @uses \OCA\OpenRegister\Service\File\ShareLinkRequest
+ * @uses \OCA\OpenRegister\Support\ContentDisposition
+ * @uses \OCA\OpenRegister\Exception\FolderAccessDeniedException
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Value\WordReplacementRequest
+ * @uses \OCA\OpenRegister\Service\File\FileOverwrite
  */
 final class FileServiceFacadeTest extends TestCase {
 

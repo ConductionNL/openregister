@@ -52,6 +52,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Repair\AppRegisterDescriptor
  * @uses   \OCA\OpenRegister\Service\SystemOperationContext
  * @uses \OCA\OpenRegister\Service\AnonymousEvaluationContext
+ * @uses \OCA\OpenRegister\Repair\DescriptorVersion
  */
 final class SearchDictionarySchemeSeedTest extends TestCase {
 
