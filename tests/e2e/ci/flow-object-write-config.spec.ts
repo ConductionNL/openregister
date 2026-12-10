@@ -99,8 +99,9 @@ async function writeEntryInPicker(page: Page): Promise<{ entry: ReturnType<Page[
  * Assert the picker entry an author sees, and the catalogue row behind it.
  *
  * @param page The page.
+ * @return The icon the catalogue gave the step, and how many such steps the canvas holds after picking it.
  */
-async function expectWriteStepOffered(page: Page): Promise<void> {
+async function expectWriteStepOffered(page: Page): Promise<{ icon: string, onCanvas: number }> {
 	const { entry, row } = await writeEntryInPicker(page)
 	await expect(entry, 'the picker does not offer the object-write step').toHaveCount(1)
 	await expect(entry.locator('.cn-step-picker__name')).toHaveText('Write an object')
@@ -114,6 +115,8 @@ async function expectWriteStepOffered(page: Page): Promise<void> {
 	await expect(page.locator('[data-testid="flow-step-picker"]')).toBeHidden()
 	await page.getByRole('button', { name: 'Fit the whole flow in view' }).click()
 	await expect(page.locator('.cn-flow-node', { hasText: 'Write an object' })).toHaveCount(1)
+
+	return { icon: String(row?.icon ?? ''), onCanvas: await page.locator('.cn-flow-node', { hasText: 'Write an object' }).count() }
 }
 
 /**
@@ -213,8 +216,9 @@ const REFUSALS: Refusal[] = [
  *
  * @param page The page, signed in as the admin.
  * @param refusal The configuration and the words the refusal must name.
+ * @return The publish answer's status and detail, the flow's lifecycle and its published versions afterwards.
  */
-async function expectRefused(page: Page, refusal: Refusal): Promise<void> {
+async function expectRefused(page: Page, refusal: Refusal): Promise<{ status: number, detail: string, lifecycle: string, published: unknown[] }> {
 	const id = await draftWithWriteStep(`Schrijfstap ${refusal.scenario} ${RUN}`)
 	await quietDialogs(page)
 	await page.goto(`${APP}/flows/${id}`, { waitUntil: 'domcontentloaded' })
@@ -271,7 +275,10 @@ async function expectRefused(page: Page, refusal: Refusal): Promise<void> {
 	const head = await (await admin.get(`${API}/flows/${id}`)).json()
 	expect(head.lifecycleStatus).toBe('draft')
 	const versions = await (await admin.get(`${API}/flows/${id}/versions`)).json()
-	expect((versions.results ?? []).filter((row: { status: string }) => row.status === 'published'), 'a refused flow was published anyway').toEqual([])
+	const published = (versions.results ?? []).filter((row: { status: string }) => row.status === 'published')
+	expect(published, 'a refused flow was published anyway').toEqual([])
+
+	return { status: refused.status(), detail: String((await refused.json()).detail ?? ''), lifecycle: String(head.lifecycleStatus), published }
 }
 
 test.describe('flow-object-write-node: the write step in the editor', () => {
@@ -299,7 +306,9 @@ test.describe('flow-object-write-node: the write step in the editor', () => {
 
 	// @e2e flow-object-write-node::the-node-appears-in-the-palette
 	test('the step picker offers "Write an object" with its description and icon', async ({ page }) => {
-		await expectWriteStepOffered(page)
+		const offered = await expectWriteStepOffered(page)
+		expect(offered.icon, 'the object-write step has no icon').toMatch(/\.svg$|^icon-|^data:image/)
+		expect(offered.onCanvas, 'picking the step did not place it').toBe(1)
 	})
 
 	// @e2e flow-object-write-node::the-node-is-offered-in-the-user-scope
@@ -307,37 +316,62 @@ test.describe('flow-object-write-node: the write step in the editor', () => {
 		const page = await signedInAsAuthor(browser)
 		const me = await page.evaluate(() => (window as unknown as { OC?: { isUserAdmin?: () => boolean } }).OC?.isUserAdmin?.())
 		expect(me, 'the author must not be an administrator').toBe(false)
-		await expectWriteStepOffered(page)
+		const offered = await expectWriteStepOffered(page)
+		expect(offered.onCanvas, 'picking the step did not place it').toBe(1)
 		await page.context().close()
 	})
 
 	// @e2e flow-object-write-node::a-step-with-no-schema-is-refused
 	test('a step with no schema is named by Check and cannot be published', async ({ page }) => {
-		await expectRefused(page, REFUSALS[0])
+		const outcome = await expectRefused(page, REFUSALS[0])
+		expect(outcome.status).toBe(409)
+		expect(outcome.detail).toMatch(REFUSALS[0].names)
+		expect(outcome.lifecycle).toBe('draft')
+		expect(outcome.published).toEqual([])
 	})
 
 	// @e2e flow-object-write-node::an-upsert-with-no-match-key-is-refused
 	test('an upsert with no match is named by Check and cannot be published', async ({ page }) => {
-		await expectRefused(page, REFUSALS[1])
+		const outcome = await expectRefused(page, REFUSALS[1])
+		expect(outcome.status).toBe(409)
+		expect(outcome.detail).toMatch(REFUSALS[1].names)
+		expect(outcome.lifecycle).toBe('draft')
+		expect(outcome.published).toEqual([])
 	})
 
 	// @e2e flow-object-write-node::an-unknown-operation-is-refused
 	test('an unknown operation is named by Check and cannot be published', async ({ page }) => {
-		await expectRefused(page, REFUSALS[2])
+		const outcome = await expectRefused(page, REFUSALS[2])
+		expect(outcome.status).toBe(409)
+		expect(outcome.detail).toMatch(REFUSALS[2].names)
+		expect(outcome.lifecycle).toBe('draft')
+		expect(outcome.published).toEqual([])
 	})
 
 	// @e2e flow-object-write-node::a-delete-with-no-match-block-cannot-be-saved
 	test('a delete with no match is named by Check and cannot be published', async ({ page }) => {
-		await expectRefused(page, REFUSALS[3])
+		const outcome = await expectRefused(page, REFUSALS[3])
+		expect(outcome.status).toBe(409)
+		expect(outcome.detail).toMatch(REFUSALS[3].names)
+		expect(outcome.lifecycle).toBe('draft')
+		expect(outcome.published).toEqual([])
 	})
 
 	// @e2e flow-object-write-node::delete-without-the-acknowledgement-is-refused-at-save-time
 	test('a delete without confirmDelete is named by Check and cannot be published', async ({ page }) => {
-		await expectRefused(page, REFUSALS[4])
+		const outcome = await expectRefused(page, REFUSALS[4])
+		expect(outcome.status).toBe(409)
+		expect(outcome.detail).toMatch(REFUSALS[4].names)
+		expect(outcome.lifecycle).toBe('draft')
+		expect(outcome.published).toEqual([])
 	})
 
 	// @e2e flow-object-write-node::a-non-boolean-acknowledgement-does-not-count
 	test('a delete acknowledged with the text "true" is named by Check and cannot be published', async ({ page }) => {
-		await expectRefused(page, REFUSALS[5])
+		const outcome = await expectRefused(page, REFUSALS[5])
+		expect(outcome.status).toBe(409)
+		expect(outcome.detail).toMatch(REFUSALS[5].names)
+		expect(outcome.lifecycle).toBe('draft')
+		expect(outcome.published).toEqual([])
 	})
 })
