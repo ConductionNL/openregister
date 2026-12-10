@@ -2359,7 +2359,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 			$this->discarded?->record(
 				family: 'configuration',
 				schema: $schema,
-				errors: [['message' => sprintf('Configuration key "%s" is not a declared x-openregister-* key and was dropped.', $key)]]
+				errors: [['message' => sprintf('The configuration key "%s" is not a declared x-openregister-* key and was dropped.', $key)]]
 			);
 		}
 
