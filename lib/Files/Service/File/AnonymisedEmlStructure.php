@@ -19,14 +19,14 @@
  * @category Service
  * @package  OCA\OpenRegister\Service\File
  *
- * @author    Conduction Development Team <dev@conduction.nl>
+ * @author	Conduction Development Team <dev@conduction.nl>
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/anonymise-eml-structured/specs/eml-anonymisation/spec.md
- *       "The result MUST be an AnonymisedEmlStructure matching contract.md"
+ * @spec openspec/specs/eml-anonymisation/spec.md
+ *	   "The result MUST be an AnonymisedEmlStructure matching contract.md"
  */
 
 declare(strict_types=1);
@@ -40,42 +40,42 @@ use JsonSerializable;
  */
 final class AnonymisedEmlStructure implements JsonSerializable
 {
-    /**
-     * Constructor.
-     *
-     * @param array<string, mixed>                $headers      Redacted display-header subset (from, to[], cc[], replyTo, subject, date).
-     * @param AnonymisedEmlBody                   $body         Redacted body (plain and/or html, each nullable).
-     * @param array<int, AnonymisedEmlAttachment> $attachments  Redacted attachments in multipart-document order.
-     * @param array<string, string>               $inlineImages Map of contentId => decoded redacted bytes, for `cid:` resolution.
-     */
-    public function __construct(
-        public readonly array $headers,
-        public readonly AnonymisedEmlBody $body,
-        public readonly array $attachments,
-        public readonly array $inlineImages,
-    ) {
+	/**
+	 * Constructor.
+	 *
+	 * @param array<string, mixed>				$headers	  Redacted display-header subset (from, to[], cc[], replyTo, subject, date).
+	 * @param AnonymisedEmlBody				   $body		 Redacted body (plain and/or html, each nullable).
+	 * @param array<int, AnonymisedEmlAttachment> $attachments  Redacted attachments in multipart-document order.
+	 * @param array<string, string>			   $inlineImages Map of contentId => decoded redacted bytes, for `cid:` resolution.
+	 */
+	public function __construct(
+		public readonly array $headers,
+		public readonly AnonymisedEmlBody $body,
+		public readonly array $attachments,
+		public readonly array $inlineImages,
+	) {
 
-    }//end __construct()
+	}//end __construct()
 
-    /**
-     * JSON serialisation. Inline-image byte values are base64-encoded so the
-     * JSON form is safe to print (attachments base64-encode their own bytes).
-     *
-     * @return array<string, mixed>
-     */
-    public function jsonSerialize(): array
-    {
-        $inlineImages = [];
-        foreach ($this->inlineImages as $contentId => $bytes) {
-            $inlineImages[$contentId] = base64_encode($bytes);
-        }
+	/**
+	 * JSON serialisation. Inline-image byte values are base64-encoded so the
+	 * JSON form is safe to print (attachments base64-encode their own bytes).
+	 *
+	 * @return array<string, mixed>
+	 */
+	public function jsonSerialize(): array
+	{
+		$inlineImages = [];
+		foreach ($this->inlineImages as $contentId => $bytes) {
+			$inlineImages[$contentId] = base64_encode($bytes);
+		}
 
-        return [
-            'headers'      => $this->headers,
-            'body'         => $this->body,
-            'attachments'  => $this->attachments,
-            'inlineImages' => $inlineImages,
-        ];
+		return [
+			'headers'	  => $this->headers,
+			'body'		 => $this->body,
+			'attachments'  => $this->attachments,
+			'inlineImages' => $inlineImages,
+		];
 
-    }//end jsonSerialize()
+	}//end jsonSerialize()
 }//end class
