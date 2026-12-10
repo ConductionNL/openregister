@@ -39,6 +39,7 @@ use RuntimeException;
  * Tests for DraftTrailRedaction.
  *
  * @covers \OCA\OpenRegister\Service\Archival\DraftTrailRedaction
+ * @covers \OCA\OpenRegister\Service\Archival\ObjectTrailRedaction
  * @uses \OCA\OpenRegister\Db\AuditTrail
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Service\Archival\AnonymisationAuthority

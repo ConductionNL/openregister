@@ -35,7 +35,7 @@ use OCA\OpenRegister\Db\TranslationEdit;
 use OCA\OpenRegister\Db\TranslationMapper;
 use OCA\OpenRegister\Db\TranslationSlot;
 use OCA\OpenRegister\Service\BulkTranslationService;
-use OCA\OpenRegister\Service\Object\TranslationHandler;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Service\ObjectTranslationRequest;
 use OCA\OpenRegister\Service\Translation\DetailedTranslationProviderInterface;
 use OCA\OpenRegister\Service\Translation\IdentityTranslationProvider;
@@ -88,8 +88,8 @@ class BulkTranslationServiceGlossaryTest extends TestCase {
 			}
 		);
 
-		$handler = $this->createMock(TranslationHandler::class);
-		$handler->method('getTranslatableProperties')->willReturn(['omschrijving', 'toelichting', 'naam']);
+		$handler = $this->createMock(ObjectReaderInterface::class);
+		$handler->method('translatableProperties')->willReturn(['omschrijving', 'toelichting', 'naam']);
 
 		$schema = new Schema();
 		$schema->setProperties(

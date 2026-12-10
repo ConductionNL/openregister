@@ -271,7 +271,7 @@ class FilesUncoveredMethodsTest extends TestCase {
 	 */
 	public function testMoveCountsReadAsASentence(): void {
 		$this->assertSame(
-			'2 folders moved, 5 files moved, 1 published links re-owned, 3 left where they are',
+			'2 folders moved, 5 files moved, 1 shares re-owned, 3 left where they are',
 			(new ObjectFileMoveCounts())->sentence(['foldersLeft' => 3, 'sharesReowned' => 1, 'filesMoved' => 5, 'foldersMoved' => 2])
 		);
 	}//end testMoveCountsReadAsASentence()
