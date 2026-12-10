@@ -43,6 +43,7 @@ use RuntimeException;
  * @covers \OCA\OpenRegister\Service\Flow\FlowStreamEntries
  * @uses \OCA\OpenRegister\Service\Flow\FlowRunValues
  * @uses \OCA\OpenRegister\Service\Flow\FlowStreamRef
+ * @uses \OCA\OpenRegister\Db\FlowStream
  * @uses \OCA\OpenRegister\Notifications\Db\TimelineEntry
  * @uses \OCA\OpenRegister\Notifications\Service\Timeline\TimelineValidationException
  */
