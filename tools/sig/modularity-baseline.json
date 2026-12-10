@@ -1280,9 +1280,7 @@
   "lib/Service/Object/CacheHandlerInterface.php",
   "lib/Service/Object/CorrectionTarget.php",
   "lib/Service/Object/CorrectionTargetsInterface.php",
-  "lib/Service/Object/DeleteObject.php",
   "lib/Service/Object/DeletionOptions.php",
-  "lib/Service/Object/DeletionRequest.php",
   "lib/Service/Object/DenialQuestion.php",
   "lib/Service/Object/DraftAddress.php",
   "lib/Service/Object/DraftFinder.php",
@@ -1306,7 +1304,6 @@
   "lib/Service/Object/PermissionHandlerInterface.php",
   "lib/Service/Object/PlannedAccountsCheck.php",
   "lib/Service/Object/PropertySourceLanguage.php",
-  "lib/Service/Object/RetentionDestructionInterface.php",
   "lib/Service/Object/RunLockReleaseInterface.php",
   "lib/Service/Object/SaveObject/ObjectSlugHandler.php",
   "lib/Service/Object/SaveObject/RelationCascadeHandler.php",
@@ -1532,7 +1529,7 @@
  "exposed_loc": {
   "Compliance": 5002,
   "Configuration": 897,
-  "Core": 30391,
+  "Core": 29739,
   "Files": 1306,
   "Integrations": 7077,
   "Kernel": 10747,
@@ -2128,6 +2125,6 @@
   "lib/Support/UnknownFilterKeys.php"
  ],
  "kernel_loc": 12607,
- "total_loc": 548582,
+ "total_loc": 548596,
  "violation_degree": 0.0099
 }
