@@ -59,6 +59,7 @@ use Psr\Container\ContainerInterface;
  * @uses \OCA\OpenRegister\Db\CatalogueScope
  * @uses \OCA\OpenRegister\Db\MagicMapper\ReferenceFacetConfig
  * @uses \OCA\OpenRegister\Db\Register
+ * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealRules
  */
 class MagicFacetHandlerTermsUnionTest extends TestCase {
 

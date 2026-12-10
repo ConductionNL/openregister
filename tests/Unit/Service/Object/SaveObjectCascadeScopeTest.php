@@ -151,6 +151,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
  * @uses \OCA\OpenRegister\Service\Retention\ExpiryDeclaration
  * @uses \OCA\OpenRegister\Service\Schemas\SchemaRefInRegister
  * @uses   \OCA\OpenRegister\Formats\UuidFormat
+ * @uses \OCA\OpenRegister\Db\Schema\InlineComposition
+ * @uses \OCA\OpenRegister\Support\RouteUrlTemplate
  */
 class SaveObjectCascadeScopeTest extends TestCase {
 

@@ -24,6 +24,7 @@ use PHPUnit\Framework\TestCase;
  * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#3.2
  */
 #[CoversClass(MergeService::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Merge\RoundTripDates::class)]
 final class MergeServiceRoundTripDatesTest extends TestCase {
 
 	public function testAStoredDateTimeGoesBackAsIsoInUtc(): void {

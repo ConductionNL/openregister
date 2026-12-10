@@ -70,6 +70,9 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Service\Query\RelatedRowField
  * @uses   \OCA\OpenRegister\Service\Rbac\ExplicitReveal
  * @uses   \OCA\OpenRegister\Service\Schemas\SchemaRefInRegister
+ * @uses \OCA\OpenRegister\Db\Register\RegisterSchemaIds
+ * @uses \OCA\OpenRegister\Service\Query\ReferenceRegister
+ * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealRules
  */
 class ReferenceFilterApplyTest extends TestCase {
 

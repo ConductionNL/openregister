@@ -47,6 +47,10 @@ use RuntimeException;
 #[CoversClass(PublishedDigestReader::class)]
 #[UsesClass(\OCA\OpenRegister\Service\File\PublishedDigestService::class)]
 #[UsesClass(\OCA\OpenRegister\Service\File\PublishedDigestTrail::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\AuditTrail\ObjectAuditSeal::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\FileDigest::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 class PublishedDigestReaderTest extends TestCase {
 
 	private const BYTES = 'the published decision';

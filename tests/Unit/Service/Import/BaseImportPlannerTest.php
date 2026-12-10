@@ -50,6 +50,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Service\Import\BaserowBaseReader::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Import\BaserowCells::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Import\NocoDbBaseReader::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Import\BaseViewNames::class)]
 class BaseImportPlannerTest extends TestCase {
 
 	private const FIXTURE = __DIR__.'/../../../Fixtures/import/baserow-projecten-taken.json';

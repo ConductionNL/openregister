@@ -36,6 +36,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(MockImportTarget::class)]
 #[UsesClass(Register::class)]
 #[UsesClass(Schema::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Register\RegisterSchemaIds::class)]
 class MockImportTargetTest extends TestCase {
 
 	private Register $register;

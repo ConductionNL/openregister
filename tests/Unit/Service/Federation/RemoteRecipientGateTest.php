@@ -74,6 +74,10 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Rbac\ObjectScopeResolver
  * @uses \OCA\OpenRegister\Service\Rbac\UndecidablePosture
  * @uses \OCA\OpenRegister\Service\Rbac\StagedDenial
+ * @uses \OCA\OpenRegister\Db\FederatedShare
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Db\Register
+ * @uses \OCA\OpenRegister\Db\Schema
  */
 class RemoteRecipientGateTest extends TestCase {
 

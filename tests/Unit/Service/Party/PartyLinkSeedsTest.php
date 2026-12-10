@@ -21,6 +21,8 @@ use PHPUnit\Framework\TestCase;
 /**
  * @covers \OCA\OpenRegister\Service\Party\PartyLinkSeeds
  * @uses \OCA\OpenRegister\Service\Party\PartyHolding
+ * @uses \OCA\OpenRegister\Db\ContactLink
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
  */
 final class PartyLinkSeedsTest extends TestCase {
 

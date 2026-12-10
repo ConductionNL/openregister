@@ -118,6 +118,7 @@ use ReflectionClass;
  * @uses   \OCA\OpenRegister\Db\HydrationKey
  * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
  * @uses \OCA\OpenRegister\Service\Object\SaveObjects\BulkSaveRun
+ * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealRules
  */
 class BulkWriteEventsTest extends TestCase {
 

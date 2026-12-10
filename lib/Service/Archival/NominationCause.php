@@ -33,7 +33,7 @@ final class NominationCause {
 	/**
 	 * Hold the cause.
 	 *
-	 * @param string      $trigger What caused this: `closure` or `recompute`.
+	 * @param string      $trigger What caused this: `closure`, `recompute` or `reclassify`.
 	 * @param string|null $actor   Who asked, for a recomputation.
 	 * @param string|null $reason  Why they asked, for a recomputation.
 	 *

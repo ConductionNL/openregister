@@ -54,6 +54,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Credential\DeclarationNarrowing
  *
  * @spec openspec/specs/app-declared-credential-providers/spec.md#requirement-approval-decisions-are-recorded-in-the-audit-trail-with-the-deciding-user
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
  */
 class DeclaredProviderDecisionsTest extends TestCase {
 

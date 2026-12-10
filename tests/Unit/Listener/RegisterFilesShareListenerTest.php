@@ -38,6 +38,8 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(RegisterUpdatedEvent::class)]
 #[UsesClass(Register::class)]
 #[UsesClass(Schema::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\JsonArrayColumn::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Register\RegisterSchemaIds::class)]
 class RegisterFilesShareListenerTest extends TestCase {
 
 	/**
@@ -55,13 +57,35 @@ class RegisterFilesShareListenerTest extends TestCase {
 	private ?IUser $sessionUser = null;
 
 	/**
+	 * When set, finding the register folder throws this.
+	 *
+	 * @var \Throwable|null
+	 */
+	private ?\Throwable $folderFailure = null;
+
+	/**
+	 * The logger handed to the listener.
+	 *
+	 * @var LoggerInterface|null
+	 */
+	private ?LoggerInterface $listenerLogger = null;
+
+	/**
 	 * The listener over a real RegisterFilesShare with doubles behind it.
 	 *
 	 * @return RegisterFilesShareListener
 	 */
 	private function listener(): RegisterFilesShareListener {
 		$folders = $this->createMock(FolderManagementHandler::class);
-		$folders->method('getRegisterFolderById')->willReturn($this->createMock(Folder::class));
+		$folders->method('getRegisterFolderById')->willReturnCallback(
+			function (): Folder {
+				if ($this->folderFailure !== null) {
+					throw $this->folderFailure;
+				}
+
+				return $this->createMock(Folder::class);
+			}
+		);
 
 		$schema = new Schema();
 		$schema->setSlug('cases');
@@ -102,7 +126,7 @@ class RegisterFilesShareListenerTest extends TestCase {
 			logger: $this->createMock(LoggerInterface::class)
 		);
 
-		return new RegisterFilesShareListener(share: $share, userSession: $session, logger: $this->createMock(LoggerInterface::class));
+		return new RegisterFilesShareListener(share: $share, userSession: $session, logger: ($this->listenerLogger ?? $this->createMock(LoggerInterface::class)));
 	}//end listener()
 
 	/**
@@ -154,6 +178,29 @@ class RegisterFilesShareListenerTest extends TestCase {
 
 		self::assertSame([], $this->userAtCreate);
 	}//end testAnUnchangedSettingDoesNothing()
+
+	/**
+	 * A failing reconcile is logged as a warning and the session user is still restored.
+	 *
+	 * @return void
+	 */
+	public function testAFailingReconcileIsLoggedAndTheSessionUserRestored(): void {
+		$admin                = $this->createMock(IUser::class);
+		$this->sessionUser    = $admin;
+		$this->folderFailure  = new \RuntimeException('disk gone');
+		$this->listenerLogger = $this->createMock(LoggerInterface::class);
+		$this->listenerLogger->expects($this->once())->method('warning')->with(
+			'[RegisterFilesShareListener] reconcile failed',
+			['register' => 7, 'exception' => 'disk gone']
+		);
+
+		$register = $this->register(setting: ['group' => 'team']);
+		$register->setId(7);
+		$this->listener()->handle(new RegisterUpdatedEvent(newRegister: $register, oldRegister: $this->register(setting: null)));
+
+		self::assertSame([], $this->userAtCreate);
+		self::assertSame($admin, $this->sessionUser);
+	}//end testAFailingReconcileIsLoggedAndTheSessionUserRestored()
 
 	/**
 	 * Any other event is ignored.

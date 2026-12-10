@@ -144,6 +144,9 @@ class Application extends App implements IBootstrap {
 		include_once __DIR__ . '/../../vendor/autoload.php';
 		\OCA\OpenRegister\Service\WritePhase::stamp('or.register.in');
 
+		// Which release registered: RefuseInProcessUpdate stops an update that runs on another release's registrations (#11363).
+		RegisteredRelease::record(infoXml: __DIR__ . '/../../appinfo/info.xml');
+
 		// Old names of classes that moved to a component directory.
 		ClassAliasMap::fromFile()->apply(context: $context);
 

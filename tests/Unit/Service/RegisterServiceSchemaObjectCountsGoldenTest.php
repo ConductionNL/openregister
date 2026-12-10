@@ -37,6 +37,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\RegisterServiceHelpers
  * @uses \OCA\OpenRegister\Service\RegisterServiceStorage
  * @uses \OCA\OpenRegister\Service\SchemaObjectTally
+ * @uses \OCA\OpenRegister\Db\CatalogueScope
  */
 class RegisterServiceSchemaObjectCountsGoldenTest extends TestCase {
 

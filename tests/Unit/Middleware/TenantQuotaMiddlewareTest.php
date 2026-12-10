@@ -76,6 +76,27 @@ class TenantQuotaMiddlewareTest extends TestCase {
 		$this->middleware->beforeController('TestController', 'index');
 	}
 
+	/**
+	 * The way out of a suspended organisation stays open: switching away,
+	 * reading the list and reactivating it; every other request is refused.
+	 */
+	public function testSuspendedOrganisationLeavesTheWayOutOpen(): void {
+		$user = $this->createMock(IUser::class);
+		$this->userSession->method('getUser')->willReturn($user);
+
+		$org = new Organisation();
+		$org->setStatus('suspended');
+		$this->organisationService->method('getActiveOrganisation')->willReturn($org);
+
+		$this->middleware->beforeController('OCA\\OpenRegister\\Controller\\OrganisationController', 'setActive');
+		$this->middleware->beforeController('OCA\\OpenRegister\\Controller\\OrganisationController', 'activate');
+		$this->middleware->beforeController('OCA\\OpenRegister\\Controller\\OrganisationController', 'index');
+		$this->middleware->beforeController('OCA\\OpenRegister\\Controller\\UiController', 'organisation');
+
+		$this->expectException(TenantStatusException::class);
+		$this->middleware->beforeController('OCA\\OpenRegister\\Controller\\OrganisationController', 'update');
+	}
+
 	public function testBlocksDeprovisioningOrganisation(): void {
 		$user = $this->createMock(IUser::class);
 		$this->userSession->method('getUser')->willReturn($user);
