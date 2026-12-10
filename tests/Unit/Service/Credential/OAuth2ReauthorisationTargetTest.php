@@ -31,6 +31,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Credential\OAuth2FlowClaims
  * @uses \OCA\OpenRegister\Service\WriteCause
  * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
  */
 final class OAuth2ReauthorisationTargetTest extends TestCase {
 

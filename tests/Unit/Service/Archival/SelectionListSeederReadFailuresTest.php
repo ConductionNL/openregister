@@ -24,9 +24,9 @@ use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaCatalog;
 use OCA\OpenRegister\Db\SchemaMapper;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
 use OCA\OpenRegister\Service\Archival\SelectielijstStorage;
 use OCA\OpenRegister\Service\Archival\SelectionListSeeder;
-use OCA\OpenRegister\Service\Object\SaveObject;
 use OCA\OpenRegister\Service\Settings\ObjectRetentionHandler;
 use OCA\OpenRegister\Tests\Unit\Service\Object\Support\SaveObjectArgs;
 use PHPUnit\Framework\TestCase;
@@ -48,6 +48,11 @@ use Stringable;
  * @uses \OCA\OpenRegister\Service\Archival\RowWrite
  * @uses \OCA\OpenRegister\Service\Archival\SeedRun
  * @uses \OCA\OpenRegister\Service\Archival\SeededRow
+ * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
+ * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
+ * @uses \OCA\OpenRegister\Contract\SaveActor
+ * @uses \OCA\OpenRegister\Contract\SavePolicy
+ * @uses \OCA\OpenRegister\Service\Object\ObjectUpdateOptions
  */
 class SelectionListSeederReadFailuresTest extends TestCase {
 
@@ -79,8 +84,8 @@ class SelectionListSeederReadFailuresTest extends TestCase {
 		$schemas = $this->createMock(SchemaMapper::class);
 		$schemas->method('find')->willReturn(new Schema());
 
-		$writer = $this->createMock(SaveObject::class);
-		$writer->method('saveObject')->willReturnCallback(
+		$writer = $this->createMock(ObjectWriterInterface::class);
+		$writer->method('save')->willReturnCallback(
 			SaveObjectArgs::callback(callback: function ($register, $schema, array $data, ?string $uuid = null): ObjectEntity {
 				$this->writes++;
 				$row = new ObjectEntity();

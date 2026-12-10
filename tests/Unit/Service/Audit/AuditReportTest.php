@@ -36,6 +36,7 @@ use RuntimeException;
 #[UsesClass(AuditTrailCriteria::class)]
 #[UsesClass(ObjectEntity::class)]
 #[UsesClass(ObjectFindOptions::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
 final class AuditReportTest extends TestCase {
 
 	/** @var array<int, array{filters: array<string, mixed>, ceiling: int}> */
