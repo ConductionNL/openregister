@@ -77,7 +77,7 @@ class OpenAnonymiserEntityTypeListTest extends TestCase {
 	 *
 	 * @return EntityRecognitionHandler
 	 */
-	private function handler(array $fileSettings, ?IClientService $clientService=null): EntityRecognitionHandler {
+	private function handler(array $fileSettings, ?IClientService $clientService=null, ?LoggerInterface $logger=null): EntityRecognitionHandler {
 		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getFileSettingsOnly')->willReturn($fileSettings);
 
@@ -93,7 +93,7 @@ class OpenAnonymiserEntityTypeListTest extends TestCase {
 				anonymiser: $this->backend,
 				clientService: $clientService
 			),
-			logger: $this->createMock(LoggerInterface::class)
+			logger: ($logger ?? $this->createMock(LoggerInterface::class))
 		);
 	}//end handler()
 
@@ -206,4 +206,26 @@ class OpenAnonymiserEntityTypeListTest extends TestCase {
 		);
 		$this->assertNull($this->handler(fileSettings: $settings)->listOpenAnonymiserEntityTypes());
 	}//end testNoUsableAnswerGivesNoList()
+	/**
+	 * An endpoint that cannot be reached is logged as a connection error and gives no list.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreachableEndpointIsLoggedAndGivesNoList(): void {
+		$client = $this->createMock(IClient::class);
+		$client->method('get')->willThrowException(new \RuntimeException('connection refused'));
+		$service = $this->createMock(IClientService::class);
+		$service->method('newClient')->willReturn($client);
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('error')
+			->with($this->stringContains('OpenAnonymiser connection error: connection refused'), $this->anything());
+
+		$types = $this->handler(
+			fileSettings: ['openAnonymiserSource' => 'external', 'openAnonymiserApiEndpoint' => 'https://anonymiq.example'],
+			clientService: $service,
+			logger: $logger
+		)->listOpenAnonymiserEntityTypes();
+
+		$this->assertNull($types);
+	}//end testAnUnreachableEndpointIsLoggedAndGivesNoList()
 }//end class
