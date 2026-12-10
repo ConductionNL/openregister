@@ -110,6 +110,20 @@ class ErrorMessageTranslationMiddleware extends Middleware {
 		'"%s" is a generated identifier and cannot be changed. It was issued as "%s".',
 		'A change to this record is already waiting for approval (%s).',
 		'Approval chain "%s" declares a change gate that is not usable.',
+		'Object %s not found',
+		'Register not found: %s',
+		'Object "%s" has no registry subscription.',
+		'Status "%s" is not one an object can be given here.',
+		'No external row matches id %s',
+		'Object %s has no case plan.',
+		'Approval chain "%s" is declared but not provisioned.',
+		'Field "%s" cannot be written in state "%s".',
+		'Missing required parameter: %s',
+		'No such user: %s',
+		'No such group: %s',
+		'Tag not found: %s',
+		'Schema not found with ID: %s',
+		'Unknown assignee: %s',
 	];
 
 	/**

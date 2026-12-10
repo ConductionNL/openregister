@@ -54,6 +54,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 					'"%s" follows no bundle' => '"%s" volgt geen bundel',
 					'API version %s has been withdrawn. Use version %s.' => 'API-versie %s is ingetrokken. Gebruik versie %s.',
 					'No transition allows moving "%s" from "%s" to "%s".' => 'Geen overgang staat toe om "%s" van "%s" naar "%s" te zetten.',
+					'Object %s not found' => 'Object %s niet gevonden',
 				];
 
 				return vsprintf(($nl[$text] ?? $text), $parameters);
@@ -184,6 +185,20 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		$this->assertSame('Geen overgang staat toe om "status" van "open" naar "closed" te zetten.', $out->getData()['error']);
 		$this->assertSame(['code' => 'lifecycle-invalid-transition'], $out->getData()['errors']);
 	}//end testALifecycleRefusalCarriesItsThreeValues()
+
+	/**
+	 * The shorter 'Object %s not found' (#1904 area 20) does not take the message the
+	 * earlier 'Object with id %s not found' template answers: the first match wins.
+	 *
+	 * @return void
+	 */
+	public function testTheEarlierTemplateWinsOverAShorterOne(): void {
+		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => 'Object 7c1d not found'], 404));
+		$this->assertSame('Object 7c1d niet gevonden', $out->getData()['error']);
+
+		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => 'Object with id 7c1d not found'], 404));
+		$this->assertSame('Object met id 7c1d niet gevonden', $out->getData()['error']);
+	}//end testTheEarlierTemplateWinsOverAShorterOne()
 
 	/**
 	 * The fixed sentence that shares the start of the 'No schema %s' template is a key in
