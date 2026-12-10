@@ -46,6 +46,15 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 					'You may not change this object.' => 'Je mag dit object niet wijzigen.',
 					'Party "%s" cannot be its own parent' => 'Partij "%s" kan niet haar eigen ouder zijn',
 					'Calendar %s not found for user' => 'Agenda %s niet gevonden voor de gebruiker',
+					'Object with id %s not found' => 'Object met id %s niet gevonden',
+					'No such flow: %s' => 'Deze flow bestaat niet: %s',
+					'No schema %s' => 'Geen schema %s',
+					'No schema declares this notification' => 'Geen enkel schema declareert deze melding',
+					'Object "%s" is not a party' => 'Object "%s" is geen partij',
+					'"%s" follows no bundle' => '"%s" volgt geen bundel',
+					'API version %s has been withdrawn. Use version %s.' => 'API-versie %s is ingetrokken. Gebruik versie %s.',
+					'No transition allows moving "%s" from "%s" to "%s".' => 'Geen overgang staat toe om "%s" van "%s" naar "%s" te zetten.',
+					'Object %s not found' => 'Object %s niet gevonden',
 				];
 
 				return vsprintf(($nl[$text] ?? $text), $parameters);
@@ -111,7 +120,104 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 
 		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => 'Calendar personal not found for user'], 404));
 		$this->assertSame('Agenda personal niet gevonden voor de gebruiker', $out->getData()['error']);
+
+		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => 'Object with id 94ca3488-208e-4843-ae57-1d59431ca177 not found'], 404));
+		$this->assertSame('Object met id 94ca3488-208e-4843-ae57-1d59431ca177 niet gevonden', $out->getData()['error']);
 	}//end testATemplatedRefusalIsTranslatedWithItsValue()
+
+	/**
+	 * The flow, schema and party refusals of #1904 area 15 read Dutch with their value; a
+	 * fixed sentence that starts like a template is its own key, and a longer refusal is
+	 * not taken for the shorter template it starts with.
+	 *
+	 * @return void
+	 */
+	public function testTheAreaFifteenTemplatesCarryTheirValue(): void {
+		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => 'No such flow: 7c1d'], 404));
+		$this->assertSame('Deze flow bestaat niet: 7c1d', $out->getData()['error']);
+
+		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => 'No schema 12'], 404));
+		$this->assertSame('Geen schema 12', $out->getData()['error']);
+
+		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => 'No schema declares this notification'], 404));
+		$this->assertSame('Geen enkel schema declareert deze melding', $out->getData()['error']);
+
+		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => 'Object "p-1" is not a party'], 400));
+		$this->assertSame('Object "p-1" is geen partij', $out->getData()['error']);
+
+		$longer = 'Object "p-1" is not a party: its schema declares no party model';
+		$out    = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => $longer], 400));
+		$this->assertSame($longer, $out->getData()['error']);
+	}//end testTheAreaFifteenTemplatesCarryTheirValue()
+
+	/**
+	 * A template that opens with its value (#1904 area 17) still reads Dutch, and a
+	 * message that merely ends like it is left alone.
+	 *
+	 * @return void
+	 */
+	public function testATemplateThatOpensWithItsValueIsTranslated(): void {
+		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => '"openregister/core" follows no bundle'], 404));
+		$this->assertSame('"openregister/core" volgt geen bundel', $out->getData()['error']);
+
+		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => 'It follows no bundle'], 404));
+		$this->assertSame('It follows no bundle', $out->getData()['error']);
+	}//end testATemplateThatOpensWithItsValueIsTranslated()
+
+	/**
+	 * A template with two values carries both, in order (#1904 area 18).
+	 *
+	 * @return void
+	 */
+	public function testATemplateWithTwoValuesCarriesBoth(): void {
+		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => 'API version 1 has been withdrawn. Use version 2.'], 410));
+		$this->assertSame('API-versie 1 is ingetrokken. Gebruik versie 2.', $out->getData()['error']);
+	}//end testATemplateWithTwoValuesCarriesBoth()
+
+	/**
+	 * A lifecycle refusal that a write hook raises (#1904 area 19) carries its three
+	 * values, in order, into the caller's language.
+	 *
+	 * @return void
+	 */
+	public function testALifecycleRefusalCarriesItsThreeValues(): void {
+		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => 'No transition allows moving "status" from "open" to "closed".', 'errors' => ['code' => 'lifecycle-invalid-transition']], 422));
+		$this->assertSame('Geen overgang staat toe om "status" van "open" naar "closed" te zetten.', $out->getData()['error']);
+		$this->assertSame(['code' => 'lifecycle-invalid-transition'], $out->getData()['errors']);
+	}//end testALifecycleRefusalCarriesItsThreeValues()
+
+	/**
+	 * The shorter 'Object %s not found' (#1904 area 20) does not take the message the
+	 * earlier 'Object with id %s not found' template answers: the first match wins.
+	 *
+	 * @return void
+	 */
+	public function testTheEarlierTemplateWinsOverAShorterOne(): void {
+		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => 'Object 7c1d not found'], 404));
+		$this->assertSame('Object 7c1d niet gevonden', $out->getData()['error']);
+
+		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => 'Object with id 7c1d not found'], 404));
+		$this->assertSame('Object met id 7c1d niet gevonden', $out->getData()['error']);
+	}//end testTheEarlierTemplateWinsOverAShorterOne()
+
+	/**
+	 * The fixed sentence that shares the start of the 'No schema %s' template is a key in
+	 * every backend locale, so it is never translated through the template.
+	 *
+	 * @return void
+	 */
+	public function testTheNotificationSchemaRefusalIsInEveryCatalogue(): void {
+		$key   = 'No schema declares this notification';
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertNotEmpty($files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			$this->assertArrayHasKey($key, $translations, basename($file));
+			if (basename($file) !== 'en.json') {
+				$this->assertNotSame($key, $translations[$key], basename($file));
+			}
+		}
+	}//end testTheNotificationSchemaRefusalIsInEveryCatalogue()
 
 	/**
 	 * The fixed refusals of the integration links (calendar, Deck, mail, contact, task,
@@ -270,7 +376,117 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 	}//end testTheGeneralRefusalsAreInEveryCatalogue()
 
 	/**
-	 * Every template is a key in every backend locale, and every translation keeps exactly one `%s`.
+	 * The flow, retention, rights-matrix, standard-import, credential and delegation refusals
+	 * are keys in every backend locale, translated everywhere but English (#1904 area 11).
+	 *
+	 * @return void
+	 */
+	public function testTheRetentionCredentialAndDelegationRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'Flow authorization is unavailable.',
+			'Second approval must be from a different archivist',
+			'Rejection reason is required',
+			'Destruction list is not in reviewable status',
+			'Release reason is required',
+			'Only an administrator can preview a rights matrix',
+			'This schema was not imported from a standard; nothing to update from.',
+			'Credential must be reconnected',
+			'No such delegation request.',
+			'No such delegation.',
+			'The payload must be a JSON object.',
+			'Invalid credential request',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertNotEmpty($files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheRetentionCredentialAndDelegationRefusalsAreInEveryCatalogue()
+
+	/**
+	 * The email and event link, shared-configuration, trust-configuration, migration-run,
+	 * survivorship and case-plan refusals are keys in every backend locale, translated
+	 * everywhere but English (#1904 area 12).
+	 *
+	 * @return void
+	 */
+	public function testTheSharedConfigurationAndLinkRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'You may not change this object, so you cannot change its emails.',
+			'You may not change this object, so you cannot change its events.',
+			'You are not allowed to package configuration for sharing.',
+			'You are not allowed to install shared configuration.',
+			'You are not allowed to publish configuration.',
+			'You are not allowed to browse shared configuration.',
+			'You are not allowed to fetch shared configuration.',
+			'Only an administrator may read the trust configuration.',
+			'Only an administrator may change the trust configuration.',
+			'Run not found',
+			'Object not found.',
+			'This object has no case plan.',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertNotEmpty($files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheSharedConfigurationAndLinkRefusalsAreInEveryCatalogue()
+
+	/**
+	 * The required-parameter refusals are keys in every backend locale, translated
+	 * everywhere but English with each parameter name kept verbatim (#1904 area 14).
+	 *
+	 * @return void
+	 */
+	public function testTheRequiredParameterRefusalsKeepTheirParameterNames(): void {
+		$keys  = [
+			'name is required',
+			'groupBy is required',
+			'operationId is required',
+			'calendarUri and eventUid are required',
+			'objectId and reason are required',
+			'schemaId and reason are required',
+			'mailAccountId and messageId are required',
+			'urn parameter is required',
+			'url parameter is required',
+			'urns array is required',
+			'mailbox query parameter is required',
+			'Event summary is required',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertNotEmpty($files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) === 'en.json') {
+					continue;
+				}
+
+				$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				preg_match_all('/\\b[a-z]+[A-Z][A-Za-z]*\\b/', $key, $names);
+				foreach ($names[0] as $name) {
+					$this->assertStringContainsString($name, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheRequiredParameterRefusalsKeepTheirParameterNames()
+
+	/**
+	 * Every template is a key in every backend locale, and every translation keeps as many
+	 * `%s` as its template and no other `%`.
 	 *
 	 * @return void
 	 */
@@ -280,9 +496,11 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		foreach ($files as $file) {
 			$translations = json_decode((string)file_get_contents($file), true)['translations'];
 			foreach (ErrorMessageTranslationMiddleware::TEMPLATES as $template) {
+				$values = substr_count($template, '%s');
+				$this->assertSame($values, substr_count($template, '%'), 'template ' . $template);
 				$this->assertArrayHasKey($template, $translations, basename($file));
-				$this->assertSame(1, substr_count($translations[$template], '%s'), basename($file) . ': ' . $template);
-				$this->assertSame(1, substr_count($translations[$template], '%'), basename($file) . ': ' . $template);
+				$this->assertSame($values, substr_count($translations[$template], '%s'), basename($file) . ': ' . $template);
+				$this->assertSame($values, substr_count($translations[$template], '%'), basename($file) . ': ' . $template);
 			}
 		}
 	}//end testEveryTemplateIsInEveryCatalogueWithItsPlaceholder()

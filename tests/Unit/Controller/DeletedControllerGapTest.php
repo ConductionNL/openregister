@@ -488,4 +488,24 @@ class DeletedControllerGapTest extends TestCase {
 
 		return $slim;
 	}
+
+	/**
+	 * A row that disappears between the bulk lookup and its full read counts as failed, and nothing is deleted.
+	 */
+	public function testDestroyMultipleCountsARowThatVanishedBeforeItsFullReadAsFailed(): void {
+		$this->stubAdminUser();
+		$slim = new ObjectEntity();
+		$slim->setDeleted(['deleted' => '2024-01-01']);
+		$slim->setUuid('uuid-1');
+
+		$this->request->method('getParam')->willReturnMap([['ids', [], ['uuid-1']]]);
+		$this->objectMapper->method('findMultipleAcrossAllMagicTables')->willReturn([$slim]);
+		$this->objectMapper->method('find')->willThrowException(new \OCP\AppFramework\Db\DoesNotExistException('gone'));
+		$this->objectMapper->expects($this->never())->method('delete');
+
+		$data = $this->controller->destroyMultiple()->getData();
+
+		$this->assertSame([0, 1, 0], [$data['deleted'], $data['failed'], $data['notFound']]);
+	}
 }
+

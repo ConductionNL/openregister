@@ -43,6 +43,7 @@ use RuntimeException;
  * @covers \OCA\OpenRegister\Service\Federation\OcmShareSender
  * @uses   \OCA\OpenRegister\Db\FederatedShare
  * @uses   \OCA\OpenRegister\Service\Federation\ShareCrosses
+ * @uses \OCA\OpenRegister\Db\HydrationKey
  */
 final class OcmShareSenderCloudIdFailuresTest extends TestCase {
 

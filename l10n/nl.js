@@ -4970,6 +4970,7 @@ OC.L10N.register(
     "Transform \"{type}\" (kept as stored)" : "Omzetting \"{type}\" (bewaard zoals opgeslagen)",
     "Transform for row {number}" : "Omzetting voor rij {number}",
     "Transform of row {number}:" : "Omzetting van rij {number}:",
+    "Translatable" : "Vertaalbaar",
     "Translate" : "Vertalen",
     "Translate record fields with the provider Nextcloud's Task Processing offers. Nothing is sent until you choose it and confirm." : "Vertaal velden van records met de aanbieder die Nextcloud Task Processing biedt. Er wordt niets verstuurd tot u die kiest en bevestigt.",
     "Translation" : "Vertaling",

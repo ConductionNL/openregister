@@ -2319,3 +2319,50 @@ truncation would report success for a flow that never finished.
 - **THEN** the run ends `failed` with an error mentioning an unbounded loop
 
 @e2e exclude engine execution is backend-only — covered by PHPUnit, not browser UI; the authoring surface is covered by CnGraphCanvas and its consumers
+
+### Requirement: Any step can be gated per item by a condition
+
+A step SHALL accept, beside its `onError` and outside its `config`, a
+`condition` (a flow expression, checked per item) and a `conditionMode` that
+the author MUST choose: `skip` (an item the condition does not hold for passes
+through unchanged, and the node's own action does not run for it) or `drop`
+(such an item is removed, as an inline filter). The engine SHALL apply it for
+every node type, so no node needs a bespoke gate. The node SHALL receive only
+the items the condition holds for, and SHALL NOT be called when the step
+received items and none of them matched. Output provenance (`pairedItem`)
+SHALL name the step's own input index.
+
+Because a gate in a step's settings changes the item count without a box of
+its own on the canvas, the step's own run-log entry SHALL always report the
+accounting in both modes, also when nothing was gated out: a `condition`
+report (`mode`, `in`, `matched`, `out`, and `unactioned` or `dropped`) and a
+line such as "8 in, 8 out, 3 unactioned" or "8 in, 5 out, 3 dropped".
+
+A step whose condition cannot be applied (a mode without a condition, a
+condition without a mode or with another mode, a fixed value, an invalid
+expression) SHALL be refused by the preflight when the flow is saved, and
+SHALL fail the step rather than run the node on every item when it reaches a
+run anyway. Source: integriq#1969.
+
+#### Scenario: Skip mode runs the node on the matching items only
+
+- **GIVEN** a step with `condition` "status is new" and `conditionMode: skip`
+- **WHEN** it receives 4 items of which 2 are new
+- **THEN** the node runs on the 2 new items, the 2 others pass through
+  unchanged, the step returns 4 items
+- **AND** the step's log entry reads "4 in, 4 out, 2 unactioned"
+
+#### Scenario: Drop mode removes the other items inline
+
+- **GIVEN** the same step with `conditionMode: drop`
+- **WHEN** it receives the same 4 items
+- **THEN** the step returns the node's output for the 2 new items only
+- **AND** the step's log entry reads "4 in, 2 out, 2 dropped"
+
+#### Scenario: A condition without a mode is refused at save
+
+- **GIVEN** a flow whose step has a `condition` and no `conditionMode`
+- **WHEN** the flow is saved
+- **THEN** the preflight refuses it with reason `step-condition-invalid`
+
+@e2e exclude engine behaviour with no screen of its own; asserted by phpunit:RegistryStepDispatcherStepConditionTest and FlowNodePreflightStepConditionTest
