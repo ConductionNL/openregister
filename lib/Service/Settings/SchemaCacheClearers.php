@@ -20,8 +20,8 @@
 
 namespace OCA\OpenRegister\Service\Settings;
 
-use OCA\OpenRegister\Service\Schemas\FacetResultCacheClearerInterface;
-use OCA\OpenRegister\Service\Schemas\SchemaCacheHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\FacetResultCacheClearerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaCacheHandlerInterface;
 
 /**
  * The two schema-level caches the cache settings clear: the schema cache and

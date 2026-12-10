@@ -5,7 +5,7 @@
   "or a file naming OCA\\OpenRegister\\AppInfo\\ that is not listed here. Entries that no longer occur are",
   "allowed; a cleanup PR regenerates the file to shrink it. Never add an entry to get a green build."
  ],
- "generated_on": "a6341b9a68d8",
+ "generated_on": "eab45466beb1",
  "components": "sigrid.components.yaml",
  "scope_excludes": [
   ".*/[.]cache/.*",
@@ -2212,8 +2212,6 @@
   "lib/Service/Settings/FileSettingsHandler.php -> lib/Service/File/ArchiveBounds.php",
   "lib/Service/Settings/ObjectRetentionHandler.php -> lib/Service/Settings/ArchivalSettingsReaderInterface.php",
   "lib/Service/Settings/OwnSettingsChangeRecorder.php -> lib/Service/Rbac/SettingsChangeAuditor.php",
-  "lib/Service/Settings/SchemaCacheClearers.php -> lib/Service/Schemas/FacetResultCacheClearerInterface.php",
-  "lib/Service/Settings/SchemaCacheClearers.php -> lib/Service/Schemas/SchemaCacheHandlerInterface.php",
   "lib/Service/Settings/SearchBackendHandler.php -> lib/Db/MagicMapper/AccentFoldingSetting.php",
   "lib/Service/Settings/SearchBackendHandler.php -> lib/Db/MagicMapper/MagicUnaccentProbe.php",
   "lib/Service/Settings/SettingsAuditTrail.php -> lib/Service/Audit/SecuritySettingAnnouncer.php",
