@@ -836,10 +836,13 @@
   "lib/Kernel/Contracts/SchemaReadCheckInterface.php",
   "lib/Kernel/Contracts/SchemaReadRightInterface.php",
   "lib/Kernel/Contracts/SchemaWriteRightsInterface.php",
+  "lib/Kernel/Contracts/Search/EmbeddingAdministrationInterface.php",
   "lib/Kernel/Contracts/Search/FileScopeInterface.php",
   "lib/Kernel/Contracts/Search/HtmlPdfConverterInterface.php",
   "lib/Kernel/Contracts/Search/PageWidgetDeclarationInterface.php",
   "lib/Kernel/Contracts/Search/SearchBackendSettingsInterface.php",
+  "lib/Kernel/Contracts/Search/VectorIndexInterface.php",
+  "lib/Kernel/Contracts/Search/VectorSearchInterface.php",
   "lib/Kernel/Contracts/Search/WebhookLogStatisticsInterface.php",
   "lib/Kernel/Contracts/SearchSchemaNarrowingInterface.php",
   "lib/Kernel/Contracts/SemanticProvidersInterface.php",
@@ -1038,13 +1041,9 @@
   "lib/Search/Service/Search/PlaceholderResolverInterface.php",
   "lib/Search/Service/Search/PlaceholderResolvers.php",
   "lib/Search/Service/Vectorization/EmbeddingProbe.php",
-  "lib/Search/Service/Vectorization/Handlers/ChunkVectorFactoryInterface.php",
   "lib/Search/Service/Vectorization/Handlers/ChunkVectorSourceInterface.php",
-  "lib/Search/Service/Vectorization/Handlers/VectorStorageHandlerInterface.php",
   "lib/Search/Service/Vectorization/HybridSearchRequest.php",
   "lib/Search/Service/Vectorization/SemanticSearchRequest.php",
-  "lib/Search/Service/Vectorization/VectorEmbeddingsInterface.php",
-  "lib/Search/Service/VectorizationServiceInterface.php",
   "lib/Search/Service/ViewAudience.php",
   "lib/Search/Service/ViewDefinition.php",
   "lib/Search/Service/ViewEdit.php",
@@ -1535,7 +1534,7 @@
   "Notifications": 1839,
   "Platform": 0,
   "Processes": 5314,
-  "Search": 1501
+  "Search": 1482
  },
  "kernel_files": [
   "lib/BulkAction/BulkActionInterface.php",
@@ -2124,6 +2123,6 @@
   "lib/Support/UnknownFilterKeys.php"
  ],
  "kernel_loc": 12607,
- "total_loc": 548618,
+ "total_loc": 548613,
  "violation_degree": 0.0099
 }
