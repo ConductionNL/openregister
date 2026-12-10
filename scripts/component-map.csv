@@ -815,6 +815,7 @@ Db/MagicMapper/DeletedFilter.php,54,Db,Service,Service/Db/MagicMapper/DeletedFil
 Db/MagicMapper/SqliteCatalogue.php,,Db,,,,,Core
 Db/MagicMapper/DeletedMarkerTally.php,,Db,,,,,Core
 Db/MagicMapper/DeletionMoment.php,,Db,,,,,Core
+Db/MagicMapper/LinkedEntityRef.php,,Db,,,,,Kernel
 Db/MagicMapper/DeletedLens.php,33,Db,Service,Service/Db/MagicMapper/DeletedLens.php,0,,Core
 Db/MagicMapper/FacetLabelLookup.php,31,Db,Service,Service/Db/MagicMapper/FacetLabelLookup.php,0,,Core
 Db/MagicMapper/MagicBulkHandler.php,457,Db,Service,Service/Db/MagicMapper/MagicBulkHandler.php,0,,Core
@@ -4399,7 +4400,7 @@ Service/ScheduledReportOwnerServices.php,,Service,,,,,Configuration
 Service/ScheduledReportStores.php,,Service,,,,,Configuration
 Service/SchemaApplicationMigratorInterface.php,,Service,,,,,Core
 Service/SchemaCascade.php,,Service,,,,,Compliance
-Service/SchemaDeletionStores.php,,Service,,,,,Core
+Service/SchemaDeletionStores.php,,Service,,,,,Compliance
 Service/SchemaObjectTally.php,,Service,,,,,Core
 Service/SchemaProperty.php,,Service,,,,,Core
 Service/SchemaSplitRun.php,,Service,,,,,Configuration
@@ -5642,5 +5643,7 @@ Service/Audit/AuditTombstoneLedgerInterface.php,,Service,,,,,Compliance
 Repair/AdoptAuditTombstoneLedger.php,,Repair,,,,,Compliance
 Listener/BrokerSessionNonceListener.php,,Listener,,,,,Integrations
 Service/Deferral/DeferredEntryStore.php,,Service,,,,,Core
+Kernel/Contracts/Core/FacetResultCacheClearerInterface.php,,Kernel,,,,,Core
+Kernel/Contracts/Core/SchemaCacheHandlerInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/ObjectReadAccessInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/ObjectGrantResolverInterface.php,,Kernel,,,,,Core

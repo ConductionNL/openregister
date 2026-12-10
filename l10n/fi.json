@@ -3304,7 +3304,20 @@
         "Sign in to take ownership of a record": "Kirjaudu sisään ottaaksesi tietueen omistukseesi",
         "Only the owner or an administrator may change who owns this record": "Vain omistaja tai ylläpitäjä voi muuttaa tämän tietueen omistajaa",
         "Only an administrator may assign a record to somebody else": "Vain ylläpitäjä voi osoittaa tietueen jollekulle toiselle",
-        "Authentication is required for this object action": "Tämä objektitoiminto edellyttää tunnistautumista"
+        "Authentication is required for this object action": "Tämä objektitoiminto edellyttää tunnistautumista",
+        "A reason is required to take emergency access": "Hätäkäytön ottamiseen tarvitaan syy",
+        "Emergency access is taken by a signed-in user": "Hätäkäytön voi ottaa vain kirjautunut käyttäjä",
+        "You may not take emergency access on this schema": "Et saa ottaa hätäkäyttöä tässä skeemassa",
+        "You do not have permission to withdraw entries on this object": "Sinulla ei ole oikeutta perua tämän objektin merkintöjä",
+        "You do not have permission to pin entries on this object": "Sinulla ei ole oikeutta kiinnittää tämän objektin merkintöjä",
+        "You do not have permission to close follow-ups on this object": "Sinulla ei ole oikeutta sulkea tämän objektin jatkotoimia",
+        "You do not have permission to close or reopen this record to new entries": "Sinulla ei ole oikeutta sulkea tai avata uudelleen tätä tietuetta uusille merkinnöille",
+        "A broadcast needs a subject.": "Tiedotteella on oltava aihe.",
+        "A broadcast cannot end before it starts.": "Tiedote ei voi päättyä ennen kuin se alkaa.",
+        "Email already linked to this object": "Sähköposti on jo linkitetty tähän objektiin",
+        "No user logged in": "Yksikään käyttäjä ei ole kirjautunut",
+        "Mail message not found": "Sähköpostiviestiä ei löytynyt",
+        "Email link not found": "Sähköpostilinkkiä ei löytynyt"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

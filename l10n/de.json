@@ -3304,7 +3304,20 @@
         "Sign in to take ownership of a record": "Melden Sie sich an, um die Eigentümerschaft eines Datensatzes zu übernehmen",
         "Only the owner or an administrator may change who owns this record": "Nur der Eigentümer oder ein Administrator darf ändern, wem dieser Datensatz gehört",
         "Only an administrator may assign a record to somebody else": "Nur ein Administrator darf einen Datensatz jemand anderem zuweisen",
-        "Authentication is required for this object action": "Für diese Objektaktion ist eine Anmeldung erforderlich"
+        "Authentication is required for this object action": "Für diese Objektaktion ist eine Anmeldung erforderlich",
+        "A reason is required to take emergency access": "Für einen Notfallzugriff ist eine Begründung erforderlich",
+        "Emergency access is taken by a signed-in user": "Ein Notfallzugriff kann nur von einem angemeldeten Benutzer genommen werden",
+        "You may not take emergency access on this schema": "Sie dürfen auf diesem Schema keinen Notfallzugriff nehmen",
+        "You do not have permission to withdraw entries on this object": "Sie haben keine Berechtigung, Einträge zu diesem Objekt zurückzuziehen",
+        "You do not have permission to pin entries on this object": "Sie haben keine Berechtigung, Einträge zu diesem Objekt anzuheften",
+        "You do not have permission to close follow-ups on this object": "Sie haben keine Berechtigung, Folgeaufgaben zu diesem Objekt abzuschließen",
+        "You do not have permission to close or reopen this record to new entries": "Sie haben keine Berechtigung, diesen Datensatz für neue Einträge zu schließen oder wieder zu öffnen",
+        "A broadcast needs a subject.": "Eine Rundmeldung braucht einen Betreff.",
+        "A broadcast cannot end before it starts.": "Eine Rundmeldung kann nicht enden, bevor sie beginnt.",
+        "Email already linked to this object": "Diese E-Mail ist bereits mit diesem Objekt verknüpft",
+        "No user logged in": "Kein Benutzer angemeldet",
+        "Mail message not found": "E-Mail-Nachricht nicht gefunden",
+        "Email link not found": "E-Mail-Verknüpfung nicht gefunden"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

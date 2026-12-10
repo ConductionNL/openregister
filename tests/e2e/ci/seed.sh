@@ -112,6 +112,16 @@ php occ app:enable integriq
 php occ config:app:set integriq egress_allowed_hosts --value='127.0.0.1,localhost'
 echo 'enabled integriq'
 
+# The Calendar app, which the Meetings integration needs (integration-calendar,
+# integration-calendar-meetings.spec.ts) and platform-caldav.spec.ts opens. It
+# is not in the server tarball; the app store's release for Nextcloud 34,
+# pinned. Skipped when a re-run finds it in place.
+if [ ! -d apps/calendar ]; then
+	curl -sSfL --max-time 300 https://github.com/nextcloud-releases/calendar/releases/download/v6.7.1/calendar-v6.7.1.tar.gz | tar xz -C apps
+fi
+php occ app:enable calendar
+echo 'enabled calendar'
+
 echo 'e2e seed complete'
 
 # ── Settle the demo-data decision ────────────────────────────────────────────
