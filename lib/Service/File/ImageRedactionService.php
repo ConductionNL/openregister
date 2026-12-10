@@ -128,6 +128,9 @@ class ImageRedactionService {
 		foreach ($this->detectors->all() as $name => $detector) {
 			$run = $this->runDetector(detector: $detector, pages: $pages);
 			$statuses[$name] = ['status' => $run['status'], 'reason' => $run['reason']];
+			if ($run['classes'] !== null) {
+				$statuses[$name]['classes'] = $run['classes'];
+			}
 			foreach ($run['regions'] as $region) {
 				$regions[] = $this->storeDetectorRegion(
 					region: $region,
@@ -216,6 +219,7 @@ class ImageRedactionService {
 			'objectDetection' => $outcome['objectDetection'],
 			'objectDetectionReason' => $outcome['objectDetectionReason'],
 			'detectors' => $outcome['detectors'],
+			'checkedClasses' => $outcome['checkedClasses'],
 			'regions' => count($outcome['regions']),
 		];
 		$run = new AnonymisationLog();
@@ -488,13 +492,13 @@ class ImageRedactionService {
 	 * @param IImageRegionDetector                                                $detector The detector.
 	 * @param array{images?: array<int, string>, standalone?: string, reason?: string} $pages    The images, from pagesOf().
 	 *
-	 * @return array{status: string, reason: ?string, regions: list<ImageRegion>} The run.
+	 * @return array{status: string, reason: ?string, regions: list<ImageRegion>, classes: list<string>|null} The run; `classes` are the classes every page was checked for, null when the detector did not say.
 	 *
 	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-a-born-digital-pdfs-embedded-images-reach-the-detectors-req-ais-005
 	 */
 	private function runDetector(IImageRegionDetector $detector, array $pages): array {
 		if ($detector->isInstalled() === false) {
-			return ['status' => ImageDetection::DETECTOR_NOT_INSTALLED, 'reason' => 'not-installed', 'regions' => []];
+			return ['status' => ImageDetection::DETECTOR_NOT_INSTALLED, 'reason' => 'not-installed', 'regions' => [], 'classes' => null];
 		}
 
 		$images = ($pages['images'] ?? []);
@@ -503,10 +507,13 @@ class ImageRedactionService {
 		}
 
 		if ($images === []) {
-			return ['status' => ImageDetection::DETECTOR_FAILED, 'reason' => ($pages['reason'] ?? 'nothing to detect'), 'regions' => []];
+			return ['status' => ImageDetection::DETECTOR_FAILED, 'reason' => ($pages['reason'] ?? 'nothing to detect'), 'regions' => [], 'classes' => null];
 		}
 
 		$regions = [];
+		// Classes checked on every page: the intersection; unknown as soon as one page does not say.
+		$classes = null;
+		$classesKnown = true;
 		try {
 			foreach ($images as $page => $bytes) {
 				$onPage = null;
@@ -516,6 +523,13 @@ class ImageRedactionService {
 
 				$answer = $detector->detect(imageBytes: $bytes, page: $onPage);
 				$source = $answer['detector']['name'] . ' ' . $answer['detector']['version'];
+				if (isset($answer['detector']['classes']) === false) {
+					$classesKnown = false;
+				} else if ($classes === null) {
+					$classes = $answer['detector']['classes'];
+				} else {
+					$classes = array_values(array_intersect($classes, $answer['detector']['classes']));
+				}
 				foreach ($answer['regions'] as $region) {
 					$found = ImageRegion::fromDetector(region: $region, source: $source);
 					if ($onPage !== null) {
@@ -532,10 +546,14 @@ class ImageRedactionService {
 				}
 			}
 		} catch (Throwable $e) {
-			return ['status' => ImageDetection::DETECTOR_FAILED, 'reason' => $e->getMessage(), 'regions' => []];
+			return ['status' => ImageDetection::DETECTOR_FAILED, 'reason' => $e->getMessage(), 'regions' => [], 'classes' => null];
 		}
 
-		return ['status' => ImageDetection::DETECTOR_RAN, 'reason' => null, 'regions' => $regions];
+		if ($classesKnown === false) {
+			$classes = null;
+		}
+
+		return ['status' => ImageDetection::DETECTOR_RAN, 'reason' => null, 'regions' => $regions, 'classes' => $classes];
 	}//end runDetector()
 
 	/**
