@@ -36,6 +36,7 @@ use OCP\DB\IPreparedStatement;
 use OCP\DB\IResult;
 use OCP\IConfig;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -104,9 +105,7 @@ class MagicBulkHandlerSizingAndPrepareTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider packetTiers
-	 */
+	#[DataProvider('packetTiers')]
 	public function testTheBufferFollowsThePacketSizeTier(string $packet, float $buffer): void {
 		$this->mysqlWithPacket($packet);
 		$handler = $this->makeHandler();

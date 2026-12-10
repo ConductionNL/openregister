@@ -30,7 +30,7 @@ use OCA\OpenRegister\Files\Controller\Support\FileExtractionPlatform;
 use OCA\OpenRegister\Files\Db\ChunkMapper;
 use OCA\OpenRegister\Files\Service\RiskLevelService;
 use OCA\OpenRegister\Files\Service\TextExtractionService;
-use OCA\OpenRegister\Search\Service\VectorizationService;
+use OCA\OpenRegister\Kernel\Contracts\Search\VectorIndexInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\Files\File;
 use OCP\Files\Folder;
@@ -142,7 +142,7 @@ class FileExtractionRowObjectTest extends TestCase {
 				),
 				domain: new FileExtractionDomain(
 					textExtractor: $this->createMock(TextExtractionService::class),
-					vectorizationService: $this->createMock(VectorizationService::class),
+					vectorizationService: $this->createMock(VectorIndexInterface::class),
 					riskLevelService: $this->createMock(RiskLevelService::class)
 				),
 				platform: new FileExtractionPlatform(rootFolder: $this->rootFolder, userSession: $session, groupManager: $groups)

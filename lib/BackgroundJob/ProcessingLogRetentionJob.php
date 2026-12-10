@@ -24,9 +24,10 @@ namespace OCA\OpenRegister\BackgroundJob;
 
 use DateInterval;
 use DateTime;
+use DateTimeImmutable;
 use Exception;
-use OCA\OpenRegister\Db\AuditTrail;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditEntry;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditEntryWriterInterface;
 use OCA\OpenRegister\Db\ProcessingLogMapperInterface;
 use OCP\BackgroundJob\TimedJob;
 use OCP\IAppConfig;
@@ -79,9 +80,9 @@ class ProcessingLogRetentionJob extends TimedJob {
 	/**
 	 * Holds the record of each purge.
 	 *
-	 * @var AuditTrailMapperInterface
+	 * @var AuditEntryWriterInterface
 	 */
-	private readonly AuditTrailMapperInterface $auditTrail;
+	private readonly AuditEntryWriterInterface $auditTrail;
 
 	/**
 	 * Config, taken from the ConfiguredJobRuntime.
@@ -215,7 +216,7 @@ class ProcessingLogRetentionJob extends TimedJob {
 		$row = $this->purgeRow(prune: $prune);
 
 		try {
-			$this->auditTrail->insertAuditTrails(entries: [$row]);
+			$this->auditTrail->writeAuditEntries(entries: [$row]);
 		} catch (Throwable $e) {
 			$this->logger->error(
 				message: '[ProcessingLogRetention] Entries were pruned but the purge was not recorded: ' . $e->getMessage(),
@@ -225,20 +226,20 @@ class ProcessingLogRetentionJob extends TimedJob {
 	}//end recordPurge()
 
 	/**
-	 * The audit-trail row that records a prune.
+	 * The audit-trail entry that records a prune, by the system, dated now.
 	 *
 	 * @param ProcessingLogPrune $prune The prune.
 	 *
-	 * @return AuditTrail
+	 * @return AuditEntry
 	 */
-	private function purgeRow(ProcessingLogPrune $prune): AuditTrail {
-		$row = new AuditTrail();
-		$row->setUuid(Uuid::v4()->toRfc4122());
-		$row->setAction(self::ACTION_PRUNED);
-		$row->setUser('system');
-		$row->setUserName('System');
-		$row->setChanged($prune->recorded());
-		$row->setCreated($this->time->getDateTime());
-		return $row;
+	private function purgeRow(ProcessingLogPrune $prune): AuditEntry {
+		return new AuditEntry(
+			uuid: Uuid::v4()->toRfc4122(),
+			action: self::ACTION_PRUNED,
+			user: 'system',
+			userName: 'System',
+			changed: $prune->recorded(),
+			created: DateTimeImmutable::createFromInterface($this->time->getDateTime())
+		);
 	}//end purgeRow()
 }//end class
