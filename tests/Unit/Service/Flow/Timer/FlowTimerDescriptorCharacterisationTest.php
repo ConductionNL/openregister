@@ -26,6 +26,7 @@ use Stringable;
 
 /**
  * @covers \OCA\OpenRegister\Service\Flow\Timer\FlowTimerDefinitionStore
+ * @uses \OCA\OpenRegister\Contract\RegisterSchemaSlugs
  */
 final class FlowTimerDescriptorCharacterisationTest extends TestCase {
 
