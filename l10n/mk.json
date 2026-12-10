@@ -1,5 +1,17 @@
 {
     "translations": {
+        "Unauthorized": "Неовластено",
+        "Not signed in.": "Нема најава.",
+        "No such flow": "Нема таков тек",
+        "Admin privileges required": "Потребни се администраторски привилегии",
+        "Schema not found": "Шемата не е пронајдена",
+        "Not found": "Не е пронајдено",
+        "Request not permitted": "Барањето не е дозволено",
+        "Entry not found": "Записот не е пронајден",
+        "Event not found": "Настанот не е пронајден",
+        "Register or schema not found": "Регистарот или шемата не се пронајдени",
+        "Not authenticated": "Не е автентицирано",
+        "Access forbidden": "Пристапот е забранет",
         "Invalid URL provided": "Наведен е неважечки URL",
         "Invalid email address": "Неважечка адреса за е-пошта",
         "File does not belong to this object": "Датотеката не припаѓа на овој објект",

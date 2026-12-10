@@ -1,5 +1,17 @@
 {
     "translations": {
+        "Unauthorized": "Ei valtuutettu",
+        "Not signed in.": "Ei kirjautunut sisään.",
+        "No such flow": "Tällaista työnkulkua ei ole",
+        "Admin privileges required": "Vaatii ylläpitäjän oikeudet",
+        "Schema not found": "Skeemaa ei löytynyt",
+        "Not found": "Ei löytynyt",
+        "Request not permitted": "Pyyntö ei ole sallittu",
+        "Entry not found": "Merkintää ei löytynyt",
+        "Event not found": "Tapahtumaa ei löytynyt",
+        "Register or schema not found": "Rekisteriä tai skeemaa ei löytynyt",
+        "Not authenticated": "Ei todennettu",
+        "Access forbidden": "Pääsy kielletty",
         "Invalid URL provided": "Annettu URL on virheellinen",
         "Invalid email address": "Virheellinen sähköpostiosoite",
         "File does not belong to this object": "Tiedosto ei kuulu tähän objektiin",

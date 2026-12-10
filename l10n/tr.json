@@ -1,5 +1,17 @@
 {
     "translations": {
+        "Unauthorized": "Yetkisiz",
+        "Not signed in.": "Oturum açılmadı.",
+        "No such flow": "Böyle bir akış yok",
+        "Admin privileges required": "Yönetici yetkisi gerekli",
+        "Schema not found": "Şema bulunamadı",
+        "Not found": "Bulunamadı",
+        "Request not permitted": "İsteğe izin verilmiyor",
+        "Entry not found": "Kayıt bulunamadı",
+        "Event not found": "Etkinlik bulunamadı",
+        "Register or schema not found": "Kayıt defteri veya şema bulunamadı",
+        "Not authenticated": "Kimlik doğrulanmadı",
+        "Access forbidden": "Erişim yasak",
         "Invalid URL provided": "Geçersiz URL verildi",
         "Invalid email address": "Geçersiz e-posta adresi",
         "File does not belong to this object": "Dosya bu nesneye ait değil",

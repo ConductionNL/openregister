@@ -1,5 +1,17 @@
 {
     "translations": {
+        "Unauthorized": "Gan údarú",
+        "Not signed in.": "Gan síniú isteach.",
+        "No such flow": "Níl a leithéid de shreabhadh ann",
+        "Admin privileges required": "Tá pribhléidí riarthóra ag teastáil",
+        "Schema not found": "Níor aimsíodh an scéimre",
+        "Not found": "Níor aimsíodh é",
+        "Request not permitted": "Ní cheadaítear an iarratas",
+        "Entry not found": "Níor aimsíodh an iontráil",
+        "Event not found": "Níor aimsíodh an teagmhas",
+        "Register or schema not found": "Níor aimsíodh an clár ná an scéimre",
+        "Not authenticated": "Gan fíordheimhniú",
+        "Access forbidden": "Rochtain toirmiscthe",
         "Invalid URL provided": "Tugadh URL neamhbhailí",
         "Invalid email address": "Seoladh ríomhphoist neamhbhailí",
         "File does not belong to this object": "Ní bhaineann an comhad leis an réad seo",

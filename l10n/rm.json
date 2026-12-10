@@ -1,5 +1,17 @@
 {
     "translations": {
+        "Unauthorized": "Betg autorisà",
+        "Not signed in.": "Betg annunzià.",
+        "No such flow": "In tal flux n'exista betg",
+        "Admin privileges required": "Dretgs d'administratur necessaris",
+        "Schema not found": "Schema betg chattà",
+        "Not found": "Betg chattà",
+        "Request not permitted": "Dumonda betg permessa",
+        "Entry not found": "Endataziun betg chattada",
+        "Event not found": "Eveniment betg chattà",
+        "Register or schema not found": "Register u schema betg chattà",
+        "Not authenticated": "Betg autentifitgà",
+        "Access forbidden": "Access scumandà",
         "Invalid URL provided": "URL inditgada nunvalida",
         "Invalid email address": "Adressa dad e-mail nunvalida",
         "File does not belong to this object": "La datoteca na tutga betg tar quest object",

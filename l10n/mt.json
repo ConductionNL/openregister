@@ -1,5 +1,17 @@
 {
     "translations": {
+        "Unauthorized": "Mhux awtorizzat",
+        "Not signed in.": "Mhux illoggjat.",
+        "No such flow": "M'hemmx fluss bħal dan",
+        "Admin privileges required": "Huma meħtieġa privileġġi ta' amministratur",
+        "Schema not found": "L-iskema ma nstabitx",
+        "Not found": "Ma nstabx",
+        "Request not permitted": "It-talba mhix permessa",
+        "Entry not found": "L-entrata ma nstabitx",
+        "Event not found": "L-avveniment ma nstabx",
+        "Register or schema not found": "Ir-reġistru jew l-iskema ma nstabux",
+        "Not authenticated": "Mhux awtentikat",
+        "Access forbidden": "Aċċess ipprojbit",
         "Invalid URL provided": "URL ipprovdut mhux validu",
         "Invalid email address": "Indirizz tal-email mhux validu",
         "File does not belong to this object": "Il-fajl ma jappartjenix lil dan l-oġġett",

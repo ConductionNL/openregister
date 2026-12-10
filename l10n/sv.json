@@ -1,5 +1,17 @@
 {
     "translations": {
+        "Unauthorized": "Inte behörig",
+        "Not signed in.": "Inte inloggad.",
+        "No such flow": "Inget sådant flöde",
+        "Admin privileges required": "Administratörsbehörighet krävs",
+        "Schema not found": "Schemat hittades inte",
+        "Not found": "Hittades inte",
+        "Request not permitted": "Begäran är inte tillåten",
+        "Entry not found": "Posten hittades inte",
+        "Event not found": "Händelsen hittades inte",
+        "Register or schema not found": "Registret eller schemat hittades inte",
+        "Not authenticated": "Inte autentiserad",
+        "Access forbidden": "Åtkomst nekad",
         "Invalid URL provided": "Ogiltig URL angiven",
         "Invalid email address": "Ogiltig e-postadress",
         "File does not belong to this object": "Filen hör inte till det här objektet",
