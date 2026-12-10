@@ -95,3 +95,4 @@
 - 2026-12-10T23:45:19Z nextcloud-vue#3298 rescued (development merged in, 7130dcc6, mergeable), MERGE PLEASE queued
 - 2026-12-10T23:48:59Z rescued + MERGE PLEASE nextcloud-vue#3309 (dq-issues-15), #3327 (dq-issues-13, useNamedSource composed with #3326), #3328 (nv-issues-16); next #3291 (dq-issues-6, 13 conflicts)
 - 2026-12-10T23:49:56Z nextcloud-vue#3291 superseded by #3314 + #3376 (all ten fixes on development): NOTE to coordinator to close; lease dq-issues-6 released
+- 2026-12-10T23:50:19Z START nv-issues-8 #2843 (lease nv-issues-8): schema helpers prefer titles[<lang>]; branch app-lane/widget-kit-4/nv-issues-8-titles
