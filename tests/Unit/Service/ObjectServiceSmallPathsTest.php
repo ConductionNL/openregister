@@ -26,7 +26,12 @@ use OCA\OpenRegister\Kernel\Contracts\RedactionVerdictReaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 use OCA\OpenRegister\Service\Object\UtilityHandler;
 use OCA\OpenRegister\Exception\ValidationException;
+use OCA\OpenRegister\Service\Object\CascadingHandler;
 use OCA\OpenRegister\Service\Object\ClientWrite;
+use OCA\OpenRegister\Service\Object\DeleteObject;
+use OCA\OpenRegister\Service\Object\MergeHandler;
+use OCA\OpenRegister\Service\Object\MigrationHandler;
+use OCA\OpenRegister\Service\Object\Collaborators\ObjectRemovalServices;
 use OCA\OpenRegister\Service\Object\NotSuppliedHandler;
 use OCA\OpenRegister\Service\Object\RepeatingGroupValidator;
 use OCA\OpenRegister\Service\ObjectService;
@@ -46,6 +51,7 @@ use ReflectionMethod;
  * @uses   \OCA\OpenRegister\Service\Object\SystemOwnedProperties
  * @uses   \OCA\OpenRegister\Service\Search\ContentSnippetFinder
  * @uses   \OCA\OpenRegister\Service\Search\SnippetBuilder
+ * @uses   \OCA\OpenRegister\Service\Object\Collaborators\ObjectRemovalServices
  * @uses   \OCA\OpenRegister\Service\Object\SampleValidationErrors
  * @uses   \OCA\OpenRegister\Contract\ObjectValidationVerdict
  * @uses   \OCA\OpenRegister\Dto\DeletionAnalysis
@@ -251,4 +257,30 @@ final class ObjectServiceSmallPathsTest extends TestCase {
 			$verdict->errors
 		);
 	}//end testASampleWithoutASchemaIsAnInvalidVerdict()
+
+	/**
+	 * A bulk-deleted row without a schema is counted, with its cascade, but names no table pair.
+	 *
+	 * @return void
+	 */
+	public function testABulkDeletedRowWithoutSchemaNamesNoPair(): void {
+		$delete = $this->createMock(DeleteObject::class);
+		$delete->method('getLastCascadeCount')->willReturn(2);
+
+		$service = $this->service(
+			[
+				'removal' => new ObjectRemovalServices(
+					$delete,
+					$this->createMock(CascadingHandler::class),
+					$this->createMock(MergeHandler::class),
+					$this->createMock(MigrationHandler::class)
+				),
+			]
+		);
+
+		$run = ['deleted' => [], 'cascadeCount' => 1, 'pairs' => []];
+		(new ReflectionMethod(ObjectService::class, 'recordBulkDeleted'))->invokeArgs($service, [['uuid' => 'u-1', 'schemaId' => '', 'registerId' => '3'], &$run]);
+
+		$this->assertSame(['deleted' => ['u-1'], 'cascadeCount' => 3, 'pairs' => []], $run);
+	}//end testABulkDeletedRowWithoutSchemaNamesNoPair()
 }//end class
