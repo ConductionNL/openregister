@@ -61,7 +61,11 @@ class MagicTableHandlerRetypeAndCacheTest extends TestCase {
 	 */
 	private function handler(MagicMapperInterface $mapper): MagicTableHandler {
 		return new MagicTableHandler(
-			sql: new MagicTableSql(db: $this->createMock(IDBConnection::class), config: $this->createMock(IConfig::class), logger: $this->createMock(LoggerInterface::class)),
+			sql: new MagicTableSql(
+				db: $this->createMock(IDBConnection::class),
+				config: $this->createMock(IConfig::class),
+				logger: $this->createMock(LoggerInterface::class)
+			),
 			appConfig: $this->createMock(IAppConfig::class),
 			magicMapper: $mapper
 		);
