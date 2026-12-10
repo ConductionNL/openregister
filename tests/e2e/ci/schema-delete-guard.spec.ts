@@ -170,7 +170,9 @@ test('the schema editor\'s Delete objects empties the schema and keeps the schem
 	const dialog = page.getByRole('dialog', { name: 'Delete objects' })
 	await expect(dialog).toBeVisible({ timeout: 30_000 })
 	await expect(dialog).toContainText(`Are you sure you want to delete all objects in the schema ${SCHEMA_TITLE}?`)
-	await expect(dialog).toContainText('Soft delete mode')
+	await expect(dialog).toContainText('Objects will be soft-deleted (marked as deleted but kept in database).')
+	await expect(dialog.getByRole('heading', { name: 'Objects to be deleted' })).toBeVisible()
+	await expect(dialog).toContainText('Total:3')
 
 	const answered = page.waitForResponse(
 		(response) => response.request().method() === 'POST'
