@@ -23,8 +23,11 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\File;
 
 use InvalidArgumentException;
+use OCA\OpenRegister\Kernel\Contracts\Core\FileSettingsReaderInterface;
 use OCP\App\IAppManager;
+use OCP\Http\Client\IClientService;
 use RuntimeException;
+use Throwable;
 
 /**
  * Calls anonymiq's `POST /api/v1/image/regions` with `{image: <base64>, page}`.
@@ -32,7 +35,12 @@ use RuntimeException;
  * The answer must be `{regions: [{page, box: {x, y, w, h}, entityType,
  * confidence}], detector: {name, version, classes?}}`; anything else is
  * refused, so a malformed answer is recorded as a failed run and never as "no
- * regions". `detector.classes` (the classes anonymiq offered for this call,
+ * regions". anonymiq runs as an AppAPI ExApp or as its own container: when
+ * the operator chose the external OpenAnonymiser endpoint in the file
+ * settings (`openAnonymiserSource: external`), or the ExApp is not enabled and
+ * an endpoint is set, the same route is called on that endpoint with the
+ * configured HTTP Basic credentials, as the text path does.
+ * `detector.classes` (the classes anonymiq offered for this call,
  * e.g. only SIGNATURE while FACE has no model past its recall floor) is passed
  * on, so a run is never read as having checked a class it did not.
  *
@@ -51,16 +59,25 @@ class AnonymiqRegionDetector implements IImageRegionDetector {
 	public const ROUTE = '/api/v1/image/regions';
 
 	/**
+	 * Seconds one external call may take (anonymiq's own per-page timeout is 30).
+	 */
+	public const EXTERNAL_TIMEOUT = 60;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param IAppManager        $apps      Whether AppAPI and anonymiq are enabled.
-	 * @param ExAppJsonRequester $requester The signed request.
+	 * @param IAppManager              $apps         Whether AppAPI and anonymiq are enabled.
+	 * @param ExAppJsonRequester       $requester    The signed request.
+	 * @param FileSettingsReaderInterface|null $fileSettings The OpenAnonymiser source, endpoint and credentials.
+	 * @param IClientService|null      $http         The client for the external endpoint.
 	 *
 	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-region-detectors-plug-into-the-seam-and-an-absent-one-is-never-read-as-run-req-ais-002
 	 */
 	public function __construct(
 		private readonly IAppManager $apps,
 		private readonly ExAppJsonRequester $requester,
+		private readonly ?FileSettingsReaderInterface $fileSettings=null,
+		private readonly ?IClientService $http=null,
 	) {
 	}//end __construct()
 
@@ -76,15 +93,103 @@ class AnonymiqRegionDetector implements IImageRegionDetector {
 	}//end name()
 
 	/**
-	 * Whether AppAPI and the anonymiq ExApp are both enabled.
+	 * Whether anonymiq can be called: the ExApp is enabled, or an external endpoint is configured.
 	 *
 	 * @return bool True when it can be called.
 	 *
 	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-region-detectors-plug-into-the-seam-and-an-absent-one-is-never-read-as-run-req-ais-002
 	 */
 	public function isInstalled(): bool {
-		return $this->apps->isEnabledForUser('app_api') === true && $this->apps->isEnabledForUser(self::APP_ID) === true;
+		return $this->externalEndpoint() !== null || $this->exAppEnabled() === true;
 	}//end isInstalled()
+
+	/**
+	 * Whether AppAPI and the anonymiq ExApp are both enabled.
+	 *
+	 * @return bool True when the ExApp can be called.
+	 */
+	private function exAppEnabled(): bool {
+		return $this->apps->isEnabledForUser('app_api') === true && $this->apps->isEnabledForUser(self::APP_ID) === true;
+	}//end exAppEnabled()
+
+	/**
+	 * The external endpoint to call, or null when the ExApp is to be used.
+	 *
+	 * External when the operator chose it, or when the ExApp is not enabled and an endpoint is set.
+	 *
+	 * @return array{url: string, headers: array<string, string>}|null The URL and headers, or null.
+	 */
+	private function externalEndpoint(): ?array {
+		if ($this->fileSettings === null || $this->http === null) {
+			return null;
+		}
+
+		try {
+			$settings = $this->fileSettings->getFileSettingsOnly();
+		} catch (Throwable $e) {
+			return null;
+		}
+
+		$endpoint = rtrim(trim((string)($settings['openAnonymiserApiEndpoint'] ?? '')), '/');
+		if ($endpoint === '') {
+			return null;
+		}
+
+		$chosen = (($settings['openAnonymiserSource'] ?? 'internal') === 'external');
+		if ($chosen === false && $this->exAppEnabled() === true) {
+			return null;
+		}
+
+		$headers  = ['Content-Type' => 'application/json', 'Accept' => 'application/json'];
+		$username = trim((string)($settings['openAnonymiserUsername'] ?? ''));
+		if ($username !== '') {
+			$headers['Authorization'] = 'Basic '.base64_encode($username.':'.$this->fileSettings->getOpenAnonymiserPassword());
+		}
+
+		return ['url' => $endpoint.self::ROUTE, 'headers' => $headers];
+	}//end externalEndpoint()
+
+	/**
+	 * Call the route on the external endpoint and decode its JSON object.
+	 *
+	 * @param array{url: string, headers: array<string, string>} $external The endpoint.
+	 * @param array<string, mixed>                               $params   The request body.
+	 *
+	 * @return array<string, mixed> The answer.
+	 *
+	 * @throws RuntimeException When the call fails, answers non-2xx or no JSON object.
+	 */
+	private function requestExternal(array $external, array $params): array {
+		try {
+			$response = $this->http?->newClient()->post(
+				$external['url'],
+				[
+					'headers'     => $external['headers'],
+					'body'        => json_encode($params, JSON_THROW_ON_ERROR),
+					'timeout'     => self::EXTERNAL_TIMEOUT,
+					'http_errors' => false,
+				]
+			);
+		} catch (Throwable $e) {
+			throw new RuntimeException('anonymiq could not be reached: '.$e->getMessage(), 0, $e);
+		}
+
+		if ($response === null) {
+			throw new RuntimeException('anonymiq gave no response.');
+		}
+
+		$status = $response->getStatusCode();
+		if ($status < 200 || $status > 299) {
+			throw new RuntimeException('anonymiq answered HTTP '.$status.'.');
+		}
+
+		$data = json_decode((string)$response->getBody(), true);
+		if (is_array($data) === false || array_is_list($data) === true) {
+			throw new RuntimeException('anonymiq answered no JSON object.');
+		}
+
+		return $data;
+	}//end requestExternal()
 
 	/**
 	 * Ask anonymiq for the regions of one image.
@@ -99,11 +204,13 @@ class AnonymiqRegionDetector implements IImageRegionDetector {
 	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-region-detectors-plug-into-the-seam-and-an-absent-one-is-never-read-as-run-req-ais-002
 	 */
 	public function detect(string $imageBytes, ?int $page): array {
-		$answer = $this->requester->request(
-			appId: self::APP_ID,
-			route: self::ROUTE,
-			params: ['image' => base64_encode($imageBytes), 'page' => $page]
-		);
+		$params   = ['image' => base64_encode($imageBytes), 'page' => $page];
+		$external = $this->externalEndpoint();
+		if ($external !== null) {
+			$answer = $this->requestExternal(external: $external, params: $params);
+		} else {
+			$answer = $this->requester->request(appId: self::APP_ID, route: self::ROUTE, params: $params);
+		}
 
 		$detector = ($answer['detector'] ?? null);
 		if (is_array($detector) === false
