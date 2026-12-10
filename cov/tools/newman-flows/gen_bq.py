@@ -557,11 +557,53 @@ folders.append({'name': '120 setup wizard: status, dataset choice, template seed
         "pm.collectionVariables.set('template_total', String(total));"), body={}),
     req('POST setup/action/seed-templates again skips them all', 'POST', SU + '/action/seed-templates', status(200) + t(
         'nothing new', "const d = pm.response.json().detail;", "pm.expect(d.seeded).to.eql(0);", "pm.expect(d.updated).to.eql(0);",
-        "pm.expect(d.skipped).to.eql(Number(pm.collectionVariables.get('template_total')));"), body={}),
+        "pm.expect(d.skipped).to.eql(Number(pm.collectionVariables.get('template_total', 'versions_app_uuid')));"), body={}),
     req('GET setup/status: the templates are seeded', 'GET', SU + '/status', status(200) + t(
         'seeded', "pm.expect(pm.response.json().templatesSeeded).to.eql(true);")),
     req('POST setup/action/skip-demo-data', 'POST', SU + '/action/skip-demo-data', status(200) + t(
         'skipped', "pm.expect(pm.response.json()).to.eql({success: true, message: 'No example data was loaded.'});"), body={}),
+]})
+
+# Part 7 (cov-newman-5, 10 Dec 2026): a version created and deleted by slug on an own app (buildiq#2319: a slug
+# the app already has is 409 slug_taken; before it a second version with the same slug was stored).
+VSLUG = 'newman-versions-{{run}}'
+VS = P + '/applications/' + VSLUG + '/versions'
+VMAN = {'version': '1.0.0', 'menu': [{'id': 'dashboard', 'label': 'Dashboard', 'route': 'Dashboard', 'order': 10}],
+        'pages': [{'id': 'Dashboard', 'route': '/', 'type': 'index', 'title': 'Dashboard', 'config': {}}]}
+folders.append({'name': '130 versions: create and delete a version by slug', 'item': [
+    req('POST applications/wizard creates the app', 'POST', P + '/applications/wizard', status(201) + t(
+        'the new app has a uuid', "const id = pm.response.json().applicationUuid;", "pm.expect(id).to.match(/^[0-9a-f-]{36}$/);",
+        "pm.collectionVariables.set('versions_app_uuid', id);"),
+        pre="if (!pm.collectionVariables.get('run')) { pm.collectionVariables.set('run', String(Date.now() % 100000000)); }",
+        body='{"name": "Newman versions {{run}}", "slug": "' + VSLUG + '", "description": "Seeded by buildiq-api-flows", "preset": "dev-staging-prod", "versions": []}'),
+    req('POST versions of an unknown app is 404', 'POST', P + '/applications/newman-missing-app/versions', status(404) + ERR('not_found'), body={'slug': 'hotfix', 'manifest': VMAN}),
+    req('POST versions (non-admin, no role on the app) is refused', 'POST', VS, NOT_OWNER, who=USER, body={'name': 'Hotfix', 'slug': 'hotfix', 'manifest': VMAN}),
+    req('POST versions (anonymous) is refused', 'POST', VS, REFUSED_ANON, who=None, body={'name': 'Hotfix', 'slug': 'hotfix', 'manifest': VMAN}),
+    req('POST versions without a manifest is refused', 'POST', VS, status(422) + ERR('create_failed') + t(
+        'the missing property is named', "pm.expect(pm.response.json().detail).to.include('manifest');"), body={'name': 'Hotfix', 'slug': 'hotfix'}),
+    req('POST versions with a slug the app already has is refused', 'POST', VS, status(409) + ERR('slug_taken') + t(
+        'the slug is named', "pm.expect(pm.response.json().detail).to.include('already has a version called staging');"),
+        body={'name': 'Second staging', 'slug': 'staging', 'manifest': VMAN}),
+    req('POST versions creates hotfix on the production register', 'POST', VS, status(201) + t(
+        'a draft of this app', "const v = pm.response.json();", "pm.expect(v).to.include({slug: 'hotfix', name: 'Hotfix', status: 'draft'});",
+        "pm.expect(v.application).to.eql(pm.collectionVariables.get('versions_app_uuid'));",
+        "pm.expect(v.register).to.eql('openbuild-newman-versions-' + pm.collectionVariables.get('run') + '-production');",
+        "pm.expect(v.manifest.pages[0].id).to.eql('Dashboard');"), body={'name': 'Hotfix', 'slug': 'hotfix', 'manifest': VMAN}),
+    req('POST versions with the same slug again is refused', 'POST', VS, status(409) + ERR('slug_taken'), body={'name': 'Hotfix', 'slug': 'hotfix', 'manifest': VMAN}),
+    req('GET versions lists hotfix once', 'GET', VS, status(200) + t(
+        'four versions, one hotfix', "const s = pm.response.json().map(v => v.slug);",
+        "pm.expect(s.filter(x => x === 'hotfix')).to.have.length(1);", "pm.expect(s).to.have.members(['development', 'staging', 'production', 'hotfix']);")),
+    req('DELETE a version without a strategy is refused', 'DELETE', VS + '/hotfix', status(400) + ERR('missing_strategy')),
+    req('DELETE a version with an unknown strategy is refused', 'DELETE', VS + '/hotfix?strategy=newman-missing', status(400) + ERR('invalid_strategy')),
+    req('DELETE a version (non-admin) is refused', 'DELETE', VS + '/hotfix?strategy=delete-now', NOT_OWNER, who=USER),
+    req('DELETE the production version is refused', 'DELETE', VS + '/production?strategy=delete-now', status(422) + ERR('delete_failed') + t(
+        'it is production', "pm.expect(pm.response.json().detail).to.include('it is the production version');")),
+    req('DELETE hotfix', 'DELETE', VS + '/hotfix?strategy=delete-now', status(204)),
+    req('DELETE hotfix again is 404', 'DELETE', VS + '/hotfix?strategy=delete-now', status(404) + ERR('not_found')),
+    req('GET versions: hotfix is gone', 'GET', VS, status(200) + t(
+        'the three of the preset', "pm.expect(pm.response.json().map(v => v.slug)).to.have.members(['development', 'staging', 'production']);")),
+    req('DELETE the app with its data', 'DELETE', P + '/applications/{{versions_app_uuid}}?deleteData=true', status(200) + t(
+        'deleted', "pm.expect(pm.response.json().deleted).to.eql(true);")),
 ]})
 
 coll = {
@@ -571,11 +613,11 @@ coll = {
                        'then walks: branch, diff, merge preview and refusals, release, history, connections; insights and health samples; '
                        'record tests that pass, then fail and hold back a release; an automation through create, compile, enable, dry-run, '
                        'disable, rename and delete; a manual automation run on a seeded record (delete while its run is pending is a 409); '
-                       'publish, unpublish and delete of the app; a decision-table rule set authored, evaluated, tested and exported; a per-user override on a hybrid app (allowed, owner-scoped, listed to the admin without its body, cleared); a page layout saved, listed, renamed in place and re-cut refusals; a registration form on a seeded target (target read, every validation refusal, a draft saved with its findings, a refused publish that stores nothing, published as the one default), its one-step journey, the journey designer check/save/rename and the page designer destination check; a zip export of an own app queued, run once (a second run is a conflict), read back without the token it was sent and downloaded; the setup wizard (status, dataset none, template seeding twice, skip demo data). Every write is read back; non-admin and anonymous refusals on the real objects. '
+                       'publish, unpublish and delete of the app; a decision-table rule set authored, evaluated, tested and exported; a per-user override on a hybrid app (allowed, owner-scoped, listed to the admin without its body, cleared); a page layout saved, listed, renamed in place and re-cut refusals; a registration form on a seeded target (target read, every validation refusal, a draft saved with its findings, a refused publish that stores nothing, published as the one default), its one-step journey, the journey designer check/save/rename and the page designer destination check; a zip export of an own app queued, run once (a second run is a conflict), read back without the token it was sent and downloaded; the setup wizard (status, dataset none, template seeding twice, skip demo data); a version created and deleted by slug (a taken slug is 409). Every write is read back; non-admin and anonymous refusals on the real objects. '
                        'Setup/teardown as buildiq-api-read. Leaves one disabled manual automation whose flow run waits for cron.',
         'schema': 'https://schema.getpostman.com/json/collection/v2.1.0/collection.json'},
     'item': [SETUP] + folders + [TEARDOWN],
-    'variable': src['variable'] + [{'key': k, 'value': ''} for k in ('run', 'app_uuid', 'development_uuid', 'staging_uuid', 'production_uuid', 'record_test_id', 'automation_uuid', 'manual_uuid', 'message_uuid', 'rule_set_id', 'rule_case_ok', 'rule_case_bad', 'hybrid_uuid', 'user_delta_uuid', 'layout_id', 'form_schema_id', 'form_register_id', 'form_id', 'form_journey_id', 'journey_id', 'export_app_uuid', 'export_uuid', 'template_total')],
+    'variable': src['variable'] + [{'key': k, 'value': ''} for k in ('run', 'app_uuid', 'development_uuid', 'staging_uuid', 'production_uuid', 'record_test_id', 'automation_uuid', 'manual_uuid', 'message_uuid', 'rule_set_id', 'rule_case_ok', 'rule_case_bad', 'hybrid_uuid', 'user_delta_uuid', 'layout_id', 'form_schema_id', 'form_register_id', 'form_id', 'form_journey_id', 'journey_id', 'export_app_uuid', 'export_uuid', 'template_total', 'versions_app_uuid')],
 }
 out = f'{REPO}/tests/integration/buildiq-api-flows.postman_collection.json'
 json.dump(coll, open(out, 'w'), indent=2, ensure_ascii=False)
