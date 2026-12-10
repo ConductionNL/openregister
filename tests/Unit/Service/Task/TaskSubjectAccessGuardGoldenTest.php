@@ -46,6 +46,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Exception\TaskSubjectNotFoundException
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions
+ * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
  */
 final class TaskSubjectAccessGuardGoldenTest extends TestCase {
 
