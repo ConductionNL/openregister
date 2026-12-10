@@ -62,6 +62,8 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Service\Configuration\SchemaImportSteps::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Configuration\ShippedRegisterBaseline::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Schemas\SchemaRefInRegister::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
 class ImportHandlerSeedReferenceGoldenTest extends TestCase {
 
 	/**

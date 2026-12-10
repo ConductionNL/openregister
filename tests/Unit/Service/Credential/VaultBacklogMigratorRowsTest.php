@@ -48,6 +48,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Service\WriteCause
  * @uses   \OCA\OpenRegister\Service\CauseFrame
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions
+ * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
  */
 class VaultBacklogMigratorRowsTest extends TestCase {
 	use ResultRowReaderTrait;

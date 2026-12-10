@@ -54,6 +54,20 @@ use Psr\Log\LoggerInterface;
  * Tests for ArchivalController::classify().
  *
  * @covers \OCA\OpenRegister\Controller\ArchivalController
+ * @uses \OCA\OpenRegister\Controller\Support\ArchivalControllerServices
+ * @uses \OCA\OpenRegister\Controller\Support\ArchivalDecisions
+ * @uses \OCA\OpenRegister\Controller\Support\ArchivalMappers
+ * @uses \OCA\OpenRegister\Controller\Support\ArchivalNomination
+ * @uses \OCA\OpenRegister\Controller\Support\ArchivalNominationSubject
+ * @uses \OCA\OpenRegister\Controller\Support\ControllerSession
+ * @uses \OCA\OpenRegister\Db\AuditTrail\NamedActor
+ * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent
+ * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Service\Archival\DestructionReviewService
+ * @uses \OCA\OpenRegister\Service\Archival\NominationRecompute
+ * @uses \OCA\OpenRegister\Exception\ValidationException
  */
 class ArchivalClassifyTest extends TestCase {
 

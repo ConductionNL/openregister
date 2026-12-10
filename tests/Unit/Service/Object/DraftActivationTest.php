@@ -80,6 +80,11 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses \OCA\OpenRegister\Service\Object\DraftPromotion
  * @uses \OCA\OpenRegister\Service\Object\UserDraftActivation
  * @uses \OCA\OpenRegister\Service\Object\ServerFilledProperty
+ * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
+ * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
+ * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
+ * @uses \OCA\OpenRegister\Contract\SaveActor
+ * @uses \OCA\OpenRegister\Contract\SavePolicy
  */
 class DraftActivationTest extends TestCase {
 
