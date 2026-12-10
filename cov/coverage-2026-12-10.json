@@ -1,0 +1,2068 @@
+{
+ "measured_on": "2026-12-10",
+ "method": "shallow clones; measure.py at scratchpad/covtool; gate-19 check_e2e_coverage.py --mode report (full tree); check_newman_reach.py --mode report; 10 Dec: measure.py rewritten (cov-measure/measure.py, lost scratchpad tool): phpunit = committed .coverage-baseline (no pcov run), lib/tests file counts and test-reference scan; newman routes via routes2.php with /api/v1 aliases folded into /api and deduplicated, API route = url with an /api segment (so /portal/api counts), reach.py matching; playwright = gate-19 report on fresh shallow clones. spec_shape not re-measured. Comparable to 7 Dec except versioniq routes (105 deduplicated, 210 on 7 Dec).",
+ "fleet": {
+  "phpunit": {
+   "lib": 29363,
+   "unref": 2638,
+   "nodd": 14225,
+   "tests": 29297,
+   "baseline_weighted": 92.6
+  },
+  "newman": {
+   "api": 6201,
+   "any": 5892,
+   "ci": 5892
+  },
+  "newman_excl_openregister": {
+   "routes_api": 4993,
+   "api_routes_hit_any_collection": 4742,
+   "api_routes_hit_ci_run_collection": 4742
+  },
+  "playwright": {
+   "scenarios": 56739,
+   "covered": 7553,
+   "excluded": 32197,
+   "uncovered": 16989,
+   "covered_thinly": 134
+  }
+ },
+ "apps": [
+  {
+   "app": "buildiq",
+   "id": "buildiq",
+   "phpunit": {
+    "coverage_baseline_line_pct": 98.23,
+    "lib_php_files": 503,
+    "test_classes": 662,
+    "lib_unreferenced_by_any_test": 44,
+    "lib_without_dedicated_XTest": 188,
+    "unreferenced_top_dirs": [
+     [
+      "Kernel",
+      36
+     ],
+     [
+      "Service",
+      3
+     ],
+     [
+      "Resources",
+      3
+     ],
+     [
+      "Controller",
+      1
+     ],
+     [
+      "Lifecycle",
+      1
+     ]
+    ],
+    "lib_loc": 108008,
+    "est_uncovered_loc": 1912
+   },
+   "newman": {
+    "routes_total": 124,
+    "routes_api": 110,
+    "api_routes_hit_any_collection": 110,
+    "api_routes_hit_ci_run_collection": 110,
+    "all_routes_hit_any": 112,
+    "requests": {
+     "total": 768,
+     "to_own_app": 652,
+     "to_openregister": 70,
+     "non_app (status.php, ocs, dav, other)": 37,
+     "own_app_unmatched_route": 64,
+     "to_other_app": 9
+    },
+    "newman_enabled": true,
+    "collection_path": "tests/integration",
+    "collections": 25,
+    "collections_run_in_ci": 23,
+    "requests_in_ci_run_collections": 766,
+    "scaffold_only_collections": 1,
+    "top_uncovered_api_controllers": []
+   },
+   "playwright": {
+    "scenarios": 1713,
+    "covered": 162,
+    "excluded": 773,
+    "uncovered": 778,
+    "covered_thinly": 1,
+    "pct_of_all": 9.5,
+    "pct_of_non_excluded_tool": 17.2,
+    "pct_strong_tool": 17.1,
+    "spec_files": 123,
+    "top_uncovered_specs": [
+     [
+      "automation-designer",
+      52
+     ],
+     [
+      "business-rules-engine",
+      44
+     ],
+     [
+      "github-app-repo-format",
+      33
+     ],
+     [
+      "openbuild-runtime",
+      28
+     ],
+     [
+      "app-channel-application",
+      24
+     ]
+    ]
+   },
+   "branch": "development",
+   "sha": "6b617e3"
+  },
+  {
+   "app": "decidiq",
+   "id": "decidiq",
+   "phpunit": {
+    "coverage_baseline_line_pct": 99.28,
+    "lib_php_files": 855,
+    "test_classes": 963,
+    "lib_unreferenced_by_any_test": 78,
+    "lib_without_dedicated_XTest": 296,
+    "unreferenced_top_dirs": [
+     [
+      "Kernel",
+      70
+     ],
+     [
+      "Service",
+      3
+     ],
+     [
+      "BackgroundJob",
+      1
+     ],
+     [
+      "Controller",
+      1
+     ],
+     [
+      "Listener",
+      1
+     ]
+    ],
+    "lib_loc": 162950,
+    "est_uncovered_loc": 1173
+   },
+   "newman": {
+    "routes_total": 265,
+    "routes_api": 260,
+    "api_routes_hit_any_collection": 248,
+    "api_routes_hit_ci_run_collection": 248,
+    "all_routes_hit_any": 249,
+    "requests": {
+     "total": 1313,
+     "to_openregister": 305,
+     "non_app (status.php, ocs, dav, other)": 65,
+     "to_own_app": 943
+    },
+    "newman_enabled": true,
+    "collection_path": "tests/integration",
+    "collections": 30,
+    "collections_run_in_ci": 30,
+    "requests_in_ci_run_collections": 1313,
+    "scaffold_only_collections": 0,
+    "top_uncovered_api_controllers": [
+     [
+      "integration",
+      3
+     ],
+     [
+      "api",
+      2
+     ],
+     [
+      "annotation",
+      2
+     ],
+     [
+      "health",
+      1
+     ],
+     [
+      "decisionTypes",
+      1
+     ],
+     [
+      "notificationPreference",
+      1
+     ]
+    ]
+   },
+   "playwright": {
+    "scenarios": 2720,
+    "covered": 587,
+    "excluded": 702,
+    "uncovered": 1431,
+    "covered_thinly": 18,
+    "pct_of_all": 21.6,
+    "pct_of_non_excluded_tool": 29.1,
+    "pct_strong_tool": 28.2,
+    "spec_files": 176,
+    "top_uncovered_specs": [
+     [
+      "p4-integration",
+      68
+     ],
+     [
+      "p3-citizen-participation",
+      66
+     ],
+     [
+      "p4-collaboration",
+      55
+     ],
+     [
+      "p2-meeting-management",
+      54
+     ],
+     [
+      "p2-minutes-and-decisions",
+      48
+     ]
+    ]
+   },
+   "branch": "development",
+   "sha": "9553c33"
+  },
+  {
+   "app": "dossiq",
+   "id": "dossiq",
+   "phpunit": {
+    "coverage_baseline_line_pct": 98.62,
+    "lib_php_files": 3208,
+    "test_classes": 3763,
+    "lib_unreferenced_by_any_test": 258,
+    "lib_without_dedicated_XTest": 1217,
+    "unreferenced_top_dirs": [
+     [
+      "Kernel",
+      213
+     ],
+     [
+      "Service",
+      25
+     ],
+     [
+      "Controller",
+      10
+     ],
+     [
+      "Repair",
+      3
+     ],
+     [
+      "AppInfo",
+      2
+     ]
+    ],
+    "lib_loc": 532479,
+    "est_uncovered_loc": 7348
+   },
+   "newman": {
+    "routes_total": 703,
+    "routes_api": 697,
+    "api_routes_hit_any_collection": 690,
+    "api_routes_hit_ci_run_collection": 690,
+    "all_routes_hit_any": 690,
+    "requests": {
+     "total": 4070,
+     "non_app (status.php, ocs, dav, other)": 962,
+     "to_openregister": 611,
+     "to_own_app": 2496,
+     "to_other_app": 1
+    },
+    "newman_enabled": true,
+    "collection_path": "tests/postman",
+    "collections": 25,
+    "collections_run_in_ci": 3,
+    "requests_in_ci_run_collections": 2783,
+    "scaffold_only_collections": 0,
+    "top_uncovered_api_controllers": [
+     [
+      "partyOwnership",
+      1
+     ],
+     [
+      "contractDecision",
+      1
+     ],
+     [
+      "locationBagCheck",
+      1
+     ],
+     [
+      "violationFacts",
+      1
+     ],
+     [
+      "myComplaints",
+      1
+     ],
+     [
+      "retentionReport",
+      1
+     ]
+    ]
+   },
+   "playwright": {
+    "scenarios": 6722,
+    "covered": 829,
+    "excluded": 2741,
+    "uncovered": 3152,
+    "covered_thinly": 11,
+    "pct_of_all": 12.3,
+    "pct_of_non_excluded_tool": 20.8,
+    "pct_strong_tool": 20.5,
+    "spec_files": 417,
+    "top_uncovered_specs": [
+     [
+      "case-management",
+      267
+     ],
+     [
+      "case-types",
+      157
+     ],
+     [
+      "portal-contribution",
+      91
+     ],
+     [
+      "dashboard",
+      75
+     ],
+     [
+      "dso-omgevingsloket",
+      61
+     ]
+    ]
+   },
+   "branch": "development",
+   "sha": "7d9f8d8e"
+  },
+  {
+   "app": "filinq",
+   "id": "filinq",
+   "phpunit": {
+    "coverage_baseline_line_pct": 98.94,
+    "lib_php_files": 1237,
+    "test_classes": 1245,
+    "lib_unreferenced_by_any_test": 105,
+    "lib_without_dedicated_XTest": 476,
+    "unreferenced_top_dirs": [
+     [
+      "Kernel",
+      74
+     ],
+     [
+      "Service",
+      28
+     ],
+     [
+      "Exception",
+      2
+     ],
+     [
+      "Controller",
+      1
+     ]
+    ],
+    "lib_loc": 214775,
+    "est_uncovered_loc": 2277
+   },
+   "newman": {
+    "routes_total": 355,
+    "routes_api": 351,
+    "api_routes_hit_any_collection": 323,
+    "api_routes_hit_ci_run_collection": 323,
+    "all_routes_hit_any": 324,
+    "requests": {
+     "total": 1191,
+     "non_app (status.php, ocs, dav, other)": 90,
+     "to_own_app": 1086,
+     "to_openregister": 15,
+     "own_app_unmatched_route": 70
+    },
+    "newman_enabled": true,
+    "collection_path": "tests/integration",
+    "collections": 12,
+    "collections_run_in_ci": 12,
+    "requests_in_ci_run_collections": 1191,
+    "scaffold_only_collections": 0,
+    "top_uncovered_api_controllers": [
+     [
+      "store",
+      3
+     ],
+     [
+      "accessibilityConformance",
+      3
+     ],
+     [
+      "documentReview",
+      3
+     ],
+     [
+      "scopeRedaction",
+      3
+     ],
+     [
+      "classification",
+      3
+     ],
+     [
+      "conformance",
+      2
+     ]
+    ]
+   },
+   "playwright": {
+    "scenarios": 2442,
+    "covered": 265,
+    "excluded": 1540,
+    "uncovered": 637,
+    "covered_thinly": 0,
+    "pct_of_all": 10.9,
+    "pct_of_non_excluded_tool": 29.4,
+    "pct_strong_tool": 29.4,
+    "spec_files": 141,
+    "top_uncovered_specs": [
+     [
+      "anonymization",
+      80
+     ],
+     [
+      "pdf-conversion",
+      40
+     ],
+     [
+      "template-management",
+      35
+     ],
+     [
+      "consent-management",
+      31
+     ],
+     [
+      "filinq-mcp-surface",
+      25
+     ]
+    ]
+   },
+   "branch": "development",
+   "sha": "aef27be"
+  },
+  {
+   "app": "hermiq",
+   "id": "hermiq",
+   "phpunit": {
+    "coverage_baseline_line_pct": 99.01,
+    "lib_php_files": 1074,
+    "test_classes": 1080,
+    "lib_unreferenced_by_any_test": 113,
+    "lib_without_dedicated_XTest": 469,
+    "unreferenced_top_dirs": [
+     [
+      "Kernel",
+      49
+     ],
+     [
+      "Service",
+      46
+     ],
+     [
+      "Repair",
+      12
+     ],
+     [
+      "Controller",
+      2
+     ],
+     [
+      "Mcp",
+      1
+     ]
+    ],
+    "lib_loc": 211800,
+    "est_uncovered_loc": 2097
+   },
+   "newman": {
+    "routes_total": 320,
+    "routes_api": 317,
+    "api_routes_hit_any_collection": 310,
+    "api_routes_hit_ci_run_collection": 310,
+    "all_routes_hit_any": 311,
+    "requests": {
+     "total": 1085,
+     "non_app (status.php, ocs, dav, other)": 31,
+     "to_own_app": 987,
+     "own_app_unmatched_route": 4,
+     "to_openregister": 67
+    },
+    "newman_enabled": true,
+    "collection_path": "tests/integration",
+    "collections": 4,
+    "collections_run_in_ci": 4,
+    "requests_in_ci_run_collections": 1085,
+    "scaffold_only_collections": 0,
+    "top_uncovered_api_controllers": [
+     [
+      "session",
+      6
+     ],
+     [
+      "assistantPrompt",
+      1
+     ]
+    ]
+   },
+   "playwright": {
+    "scenarios": 1758,
+    "covered": 132,
+    "excluded": 595,
+    "uncovered": 1031,
+    "covered_thinly": 1,
+    "pct_of_all": 7.5,
+    "pct_of_non_excluded_tool": 11.3,
+    "pct_strong_tool": 11.3,
+    "spec_files": 126,
+    "top_uncovered_specs": [
+     [
+      "agent-workspace-git-tools",
+      38
+     ],
+     [
+      "skill-self-improvement",
+      31
+     ],
+     [
+      "agent-tool-governance",
+      29
+     ],
+     [
+      "agent-management-ui",
+      25
+     ],
+     [
+      "message-translation",
+      24
+     ]
+    ]
+   },
+   "branch": "development",
+   "sha": "4261def"
+  },
+  {
+   "app": "humaniq",
+   "id": "humaniq",
+   "phpunit": {
+    "coverage_baseline_line_pct": 99.14,
+    "lib_php_files": 862,
+    "test_classes": 704,
+    "lib_unreferenced_by_any_test": 161,
+    "lib_without_dedicated_XTest": 401,
+    "unreferenced_top_dirs": [
+     [
+      "Kernel",
+      74
+     ],
+     [
+      "Service",
+      61
+     ],
+     [
+      "Payroll",
+      10
+     ],
+     [
+      "Listener",
+      4
+     ],
+     [
+      "Command",
+      4
+     ]
+    ],
+    "lib_loc": 141065,
+    "est_uncovered_loc": 1213
+   },
+   "newman": {
+    "routes_total": 119,
+    "routes_api": 115,
+    "api_routes_hit_any_collection": 115,
+    "api_routes_hit_ci_run_collection": 115,
+    "all_routes_hit_any": 117,
+    "requests": {
+     "total": 371,
+     "non_app (status.php, ocs, dav, other)": 15,
+     "to_own_app": 346,
+     "to_openregister": 10
+    },
+    "newman_enabled": true,
+    "collection_path": "tests/postman",
+    "collections": 3,
+    "collections_run_in_ci": 3,
+    "requests_in_ci_run_collections": 371,
+    "scaffold_only_collections": 0,
+    "top_uncovered_api_controllers": []
+   },
+   "playwright": {
+    "scenarios": 1675,
+    "covered": 44,
+    "excluded": 833,
+    "uncovered": 798,
+    "covered_thinly": 1,
+    "pct_of_all": 2.6,
+    "pct_of_non_excluded_tool": 5.2,
+    "pct_strong_tool": 5.1,
+    "spec_files": 151,
+    "top_uncovered_specs": [
+     [
+      "hours-leaf",
+      43
+     ],
+     [
+      "asset-management",
+      24
+     ],
+     [
+      "jurisdiction-packs",
+      24
+     ],
+     [
+      "payroll-sepa-netpay-shillinq",
+      22
+     ],
+     [
+      "avg-dsr",
+      21
+     ]
+    ]
+   },
+   "branch": "development",
+   "sha": "76b3c99"
+  },
+  {
+   "app": "integriq",
+   "id": "integriq",
+   "phpunit": {
+    "coverage_baseline_line_pct": 99.08,
+    "lib_php_files": 2051,
+    "test_classes": 1922,
+    "lib_unreferenced_by_any_test": 208,
+    "lib_without_dedicated_XTest": 1018,
+    "unreferenced_top_dirs": [
+     [
+      "Service",
+      106
+     ],
+     [
+      "Flow",
+      18
+     ],
+     [
+      "Outbound",
+      14
+     ],
+     [
+      "Controller",
+      12
+     ],
+     [
+      "Adapters",
+      6
+     ]
+    ],
+    "lib_loc": 364795,
+    "est_uncovered_loc": 3356
+   },
+   "newman": {
+    "routes_total": 416,
+    "routes_api": 376,
+    "api_routes_hit_any_collection": 363,
+    "api_routes_hit_ci_run_collection": 363,
+    "all_routes_hit_any": 371,
+    "requests": {
+     "total": 1616,
+     "to_openregister": 107,
+     "to_own_app": 1109,
+     "non_app (status.php, ocs, dav, other)": 397,
+     "own_app_unmatched_route": 12,
+     "to_other_app": 3
+    },
+    "newman_enabled": true,
+    "collection_path": "tests/postman",
+    "collections": 21,
+    "collections_run_in_ci": 19,
+    "requests_in_ci_run_collections": 1540,
+    "scaffold_only_collections": 0,
+    "top_uncovered_api_controllers": [
+     [
+      "scim",
+      3
+     ],
+     [
+      "idpBroker",
+      3
+     ],
+     [
+      "endpoints",
+      3
+     ],
+     [
+      "officeIntake",
+      1
+     ],
+     [
+      "smsStatus",
+      1
+     ],
+     [
+      "pdok",
+      1
+     ]
+    ]
+   },
+   "playwright": {
+    "scenarios": 3111,
+    "covered": 187,
+    "excluded": 2602,
+    "uncovered": 322,
+    "covered_thinly": 16,
+    "pct_of_all": 6.0,
+    "pct_of_non_excluded_tool": 36.7,
+    "pct_strong_tool": 33.6,
+    "spec_files": 166,
+    "top_uncovered_specs": [
+     [
+      "exchange-jobs",
+      31
+     ],
+     [
+      "outbound-sender-identity",
+      19
+     ],
+     [
+      "synchronization-files",
+      17
+     ],
+     [
+      "synchronization-engine",
+      15
+     ],
+     [
+      "flow-orchestration",
+      14
+     ]
+    ]
+   },
+   "branch": "development",
+   "sha": "1c8192a"
+  },
+  {
+   "app": "keepiq",
+   "id": "keepiq",
+   "phpunit": {
+    "coverage_baseline_line_pct": 99.36,
+    "lib_php_files": 773,
+    "test_classes": 740,
+    "lib_unreferenced_by_any_test": 99,
+    "lib_without_dedicated_XTest": 389,
+    "unreferenced_top_dirs": [
+     [
+      "Kernel",
+      73
+     ],
+     [
+      "Migration",
+      16
+     ],
+     [
+      "Service",
+      6
+     ],
+     [
+      "Controller",
+      3
+     ],
+     [
+      "Exception",
+      1
+     ]
+    ],
+    "lib_loc": 131126,
+    "est_uncovered_loc": 839
+   },
+   "newman": {
+    "routes_total": 308,
+    "routes_api": 302,
+    "api_routes_hit_any_collection": 302,
+    "api_routes_hit_ci_run_collection": 302,
+    "all_routes_hit_any": 306,
+    "requests": {
+     "total": 1075,
+     "non_app (status.php, ocs, dav, other)": 23,
+     "to_other_app": 1,
+     "to_own_app": 1051,
+     "own_app_unmatched_route": 1
+    },
+    "newman_enabled": true,
+    "collection_path": "tests/integration",
+    "collections": 6,
+    "collections_run_in_ci": 6,
+    "requests_in_ci_run_collections": 1075,
+    "scaffold_only_collections": 0,
+    "top_uncovered_api_controllers": []
+   },
+   "playwright": {
+    "scenarios": 1406,
+    "covered": 81,
+    "excluded": 772,
+    "uncovered": 553,
+    "covered_thinly": 1,
+    "pct_of_all": 5.8,
+    "pct_of_non_excluded_tool": 12.8,
+    "pct_strong_tool": 12.6,
+    "spec_files": 119,
+    "top_uncovered_specs": [
+     [
+      "federated-sharing",
+      69
+     ],
+     [
+      "login-one-time-codes",
+      49
+     ],
+     [
+      "offline-edit-queue",
+      19
+     ],
+     [
+      "organisation-account-recovery",
+      14
+     ],
+     [
+      "vault-custom-fields",
+      13
+     ]
+    ]
+   },
+   "branch": "development",
+   "sha": "ac01484"
+  },
+  {
+   "app": "larpinq",
+   "id": "larpinq",
+   "phpunit": {
+    "coverage_baseline_line_pct": 99.29,
+    "lib_php_files": 196,
+    "test_classes": 229,
+    "lib_unreferenced_by_any_test": 29,
+    "lib_without_dedicated_XTest": 62,
+    "unreferenced_top_dirs": [
+     [
+      "Kernel",
+      23
+     ],
+     [
+      "Service",
+      3
+     ],
+     [
+      "Migration",
+      2
+     ],
+     [
+      "Controller",
+      1
+     ]
+    ],
+    "lib_loc": 32183,
+    "est_uncovered_loc": 228
+   },
+   "newman": {
+    "routes_total": 62,
+    "routes_api": 58,
+    "api_routes_hit_any_collection": 53,
+    "api_routes_hit_ci_run_collection": 53,
+    "all_routes_hit_any": 55,
+    "requests": {
+     "total": 240,
+     "non_app (status.php, ocs, dav, other)": 18,
+     "to_own_app": 182,
+     "to_openregister": 40
+    },
+    "newman_enabled": true,
+    "collection_path": "tests/integration",
+    "collections": 4,
+    "collections_run_in_ci": 4,
+    "requests_in_ci_run_collections": 240,
+    "scaffold_only_collections": 0,
+    "top_uncovered_api_controllers": [
+     [
+      "store",
+      3
+     ],
+     [
+      "metrics",
+      1
+     ],
+     [
+      "health",
+      1
+     ]
+    ]
+   },
+   "playwright": {
+    "scenarios": 714,
+    "covered": 197,
+    "excluded": 347,
+    "uncovered": 170,
+    "covered_thinly": 22,
+    "pct_of_all": 27.6,
+    "pct_of_non_excluded_tool": 53.7,
+    "pct_strong_tool": 47.7,
+    "spec_files": 63,
+    "top_uncovered_specs": [
+     [
+      "larpinq-adopt-or-abstractions",
+      18
+     ],
+     [
+      "skill-requirement-enforcement",
+      16
+     ],
+     [
+      "character-management",
+      9
+     ],
+     [
+      "hermiq-ai-tooling",
+      9
+     ],
+     [
+      "larpinq-mcp-adoption",
+      8
+     ]
+    ]
+   },
+   "branch": "development",
+   "sha": "740727d"
+  },
+  {
+   "app": "launchpad",
+   "id": "launchpad",
+   "phpunit": {
+    "coverage_baseline_line_pct": 99.05,
+    "lib_php_files": 949,
+    "test_classes": 857,
+    "lib_unreferenced_by_any_test": 97,
+    "lib_without_dedicated_XTest": 431,
+    "unreferenced_top_dirs": [
+     [
+      "Migration",
+      58
+     ],
+     [
+      "Kernel",
+      18
+     ],
+     [
+      "Service",
+      18
+     ],
+     [
+      "Controller",
+      3
+     ]
+    ],
+    "lib_loc": 172237,
+    "est_uncovered_loc": 1636
+   },
+   "newman": {
+    "routes_total": 318,
+    "routes_api": 303,
+    "api_routes_hit_any_collection": 265,
+    "api_routes_hit_ci_run_collection": 265,
+    "all_routes_hit_any": 277,
+    "requests": {
+     "total": 1363,
+     "non_app (status.php, ocs, dav, other)": 25,
+     "to_own_app": 1334,
+     "own_app_unmatched_route": 185,
+     "to_other_app": 2,
+     "to_openregister": 2
+    },
+    "newman_enabled": true,
+    "collection_path": "tests/integration",
+    "collections": 4,
+    "collections_run_in_ci": 4,
+    "requests_in_ci_run_collections": 1363,
+    "scaffold_only_collections": 0,
+    "top_uncovered_api_controllers": [
+     [
+      "announcement",
+      8
+     ],
+     [
+      "personalLayerApi",
+      3
+     ],
+     [
+      "announcementRead",
+      3
+     ],
+     [
+      "filesWidget",
+      3
+     ],
+     [
+      "metadataAdmin",
+      3
+     ],
+     [
+      "weatherSettings",
+      2
+     ]
+    ]
+   },
+   "playwright": {
+    "scenarios": 4176,
+    "covered": 2638,
+    "excluded": 806,
+    "uncovered": 732,
+    "covered_thinly": 6,
+    "pct_of_all": 63.2,
+    "pct_of_non_excluded_tool": 78.3,
+    "pct_strong_tool": 78.1,
+    "spec_files": 135,
+    "top_uncovered_specs": [
+     [
+      "demo-data-showcases",
+      103
+     ],
+     [
+      "embedded-analytics",
+      68
+     ],
+     [
+      "dashboard-title-widget",
+      39
+     ],
+     [
+      "widgets",
+      33
+     ],
+     [
+      "announcements",
+      32
+     ]
+    ]
+   },
+   "branch": "main",
+   "sha": "2e74a74"
+  },
+  {
+   "app": "learniq",
+   "id": "learniq",
+   "phpunit": {
+    "coverage_baseline_line_pct": 99.24,
+    "lib_php_files": 1290,
+    "test_classes": 1173,
+    "lib_unreferenced_by_any_test": 225,
+    "lib_without_dedicated_XTest": 498,
+    "unreferenced_top_dirs": [
+     [
+      "Kernel",
+      167
+     ],
+     [
+      "Service",
+      18
+     ],
+     [
+      "Portal",
+      11
+     ],
+     [
+      "Controller",
+      8
+     ],
+     [
+      "Listener",
+      8
+     ]
+    ],
+    "lib_loc": 217261,
+    "est_uncovered_loc": 1651
+   },
+   "newman": {
+    "routes_total": 246,
+    "routes_api": 241,
+    "api_routes_hit_any_collection": 241,
+    "api_routes_hit_ci_run_collection": 241,
+    "all_routes_hit_any": 243,
+    "requests": {
+     "total": 671,
+     "non_app (status.php, ocs, dav, other)": 12,
+     "to_openregister": 48,
+     "to_own_app": 611,
+     "own_app_unmatched_route": 25
+    },
+    "newman_enabled": true,
+    "collection_path": "tests/postman",
+    "collections": 4,
+    "collections_run_in_ci": 2,
+    "requests_in_ci_run_collections": 581,
+    "scaffold_only_collections": 0,
+    "top_uncovered_api_controllers": []
+   },
+   "playwright": {
+    "scenarios": 2216,
+    "covered": 112,
+    "excluded": 1524,
+    "uncovered": 580,
+    "covered_thinly": 3,
+    "pct_of_all": 5.1,
+    "pct_of_non_excluded_tool": 16.2,
+    "pct_strong_tool": 15.8,
+    "spec_files": 78,
+    "top_uncovered_specs": [
+     [
+      "example-sets",
+      89
+     ],
+     [
+      "bpv",
+      43
+     ],
+     [
+      "nextcloud-app",
+      42
+     ],
+     [
+      "portal-contribution",
+      42
+     ],
+     [
+      "dashboard",
+      34
+     ]
+    ]
+   },
+   "branch": "development",
+   "sha": "5a8d335"
+  },
+  {
+   "app": "opencatalogi",
+   "id": "opencatalogi",
+   "phpunit": {
+    "coverage_baseline_line_pct": 98.65,
+    "lib_php_files": 752,
+    "test_classes": 749,
+    "lib_unreferenced_by_any_test": 46,
+    "lib_without_dedicated_XTest": 348,
+    "unreferenced_top_dirs": [
+     [
+      "Contract",
+      30
+     ],
+     [
+      "Controller",
+      5
+     ],
+     [
+      "Harvest",
+      5
+     ],
+     [
+      "Service",
+      4
+     ],
+     [
+      "Tool",
+      1
+     ]
+    ],
+    "lib_loc": 142925,
+    "est_uncovered_loc": 1929
+   },
+   "newman": {
+    "routes_total": 297,
+    "routes_api": 285,
+    "api_routes_hit_any_collection": 285,
+    "api_routes_hit_ci_run_collection": 285,
+    "all_routes_hit_any": 286,
+    "requests": {
+     "total": 946,
+     "to_own_app": 842,
+     "non_app (status.php, ocs, dav, other)": 52,
+     "to_openregister": 52,
+     "own_app_unmatched_route": 5
+    },
+    "newman_enabled": true,
+    "collection_path": "tests/integration",
+    "collections": 16,
+    "collections_run_in_ci": 13,
+    "requests_in_ci_run_collections": 855,
+    "scaffold_only_collections": 0,
+    "top_uncovered_api_controllers": []
+   },
+   "playwright": {
+    "scenarios": 1440,
+    "covered": 49,
+    "excluded": 1191,
+    "uncovered": 200,
+    "covered_thinly": 0,
+    "pct_of_all": 3.4,
+    "pct_of_non_excluded_tool": 19.7,
+    "pct_strong_tool": 19.7,
+    "spec_files": 85,
+    "top_uncovered_specs": [
+     [
+      "ooapi-catalog-publication",
+      19
+     ],
+     [
+      "first-time-onboarding",
+      18
+     ],
+     [
+      "citizen-collections",
+      16
+     ],
+     [
+      "saved-searches",
+      14
+     ],
+     [
+      "publication-inspection-and-the-national-indexes",
+      12
+     ]
+    ]
+   },
+   "branch": "development",
+   "sha": "9504d9b"
+  },
+  {
+   "app": "openregister",
+   "id": "openregister",
+   "phpunit": {
+    "coverage_baseline_line_pct": 79.05,
+    "lib_php_files": 9247,
+    "test_classes": 8788,
+    "lib_unreferenced_by_any_test": 247,
+    "lib_without_dedicated_XTest": 5868,
+    "unreferenced_top_dirs": [
+     [
+      "Migration",
+      201
+     ],
+     [
+      "Kernel",
+      27
+     ],
+     [
+      "Db",
+      13
+     ],
+     [
+      "Notifications",
+      2
+     ],
+     [
+      "AppHost",
+      2
+     ]
+    ],
+    "lib_loc": 1423896,
+    "est_uncovered_loc": 298306
+   },
+   "newman": {
+    "routes_total": 1252,
+    "routes_api": 1208,
+    "api_routes_hit_any_collection": 1150,
+    "api_routes_hit_ci_run_collection": 1150,
+    "all_routes_hit_any": 1192,
+    "requests": {
+     "total": 6779,
+     "non_app (status.php, ocs, dav, other)": 267,
+     "to_other_app": 41,
+     "to_own_app": 6471,
+     "own_app_unmatched_route": 1157
+    },
+    "newman_enabled": true,
+    "collection_path": "tests/integration",
+    "collections": 130,
+    "collections_run_in_ci": 110,
+    "requests_in_ci_run_collections": 6463,
+    "scaffold_only_collections": 0,
+    "top_uncovered_api_controllers": [
+     [
+      "files",
+      9
+     ],
+     [
+      "schemaMigration",
+      7
+     ],
+     [
+      "webhooks",
+      6
+     ],
+     [
+      "credentialProviderApproval",
+      3
+     ],
+     [
+      "remoteObjectGrant",
+      3
+     ],
+     [
+      "chunkedUpload",
+      3
+     ]
+    ]
+   },
+   "playwright": {
+    "scenarios": 11119,
+    "covered": 443,
+    "excluded": 8592,
+    "uncovered": 2084,
+    "covered_thinly": 4,
+    "pct_of_all": 4.0,
+    "pct_of_non_excluded_tool": 17.5,
+    "pct_strong_tool": 17.4,
+    "spec_files": 392,
+    "top_uncovered_specs": [
+     [
+      "example-sets",
+      224
+     ],
+     [
+      "credential-broker",
+      99
+     ],
+     [
+      "entity-relation-grondslagen",
+      85
+     ],
+     [
+      "flow-object-write-node",
+      73
+     ],
+     [
+      "flow-engine",
+      66
+     ]
+    ]
+   },
+   "branch": "main",
+   "sha": "78d76943"
+  },
+  {
+   "app": "pipelinq",
+   "id": "pipelinq",
+   "phpunit": {
+    "coverage_baseline_line_pct": 99.19,
+    "lib_php_files": 1671,
+    "test_classes": 1645,
+    "lib_unreferenced_by_any_test": 227,
+    "lib_without_dedicated_XTest": 648,
+    "unreferenced_top_dirs": [
+     [
+      "Kernel",
+      175
+     ],
+     [
+      "Service",
+      45
+     ],
+     [
+      "Repair",
+      3
+     ],
+     [
+      "BackgroundJob",
+      1
+     ],
+     [
+      "Controller",
+      1
+     ]
+    ],
+    "lib_loc": 295308,
+    "est_uncovered_loc": 2392
+   },
+   "newman": {
+    "routes_total": 519,
+    "routes_api": 504,
+    "api_routes_hit_any_collection": 487,
+    "api_routes_hit_ci_run_collection": 487,
+    "all_routes_hit_any": 488,
+    "requests": {
+     "total": 1407,
+     "to_own_app": 1361,
+     "to_openregister": 29,
+     "non_app (status.php, ocs, dav, other)": 17,
+     "own_app_unmatched_route": 3
+    },
+    "newman_enabled": true,
+    "collection_path": "tests/newman",
+    "collections": 8,
+    "collections_run_in_ci": 5,
+    "requests_in_ci_run_collections": 1336,
+    "scaffold_only_collections": 0,
+    "top_uncovered_api_controllers": [
+     [
+      "clientCustomField",
+      5
+     ],
+     [
+      "estimationScale",
+      3
+     ],
+     [
+      "webChat",
+      3
+     ],
+     [
+      "leadScoreCriteria",
+      2
+     ],
+     [
+      "noteTemplate",
+      1
+     ],
+     [
+      "holidayCalendar",
+      1
+     ]
+    ]
+   },
+   "playwright": {
+    "scenarios": 4619,
+    "covered": 352,
+    "excluded": 2951,
+    "uncovered": 1316,
+    "covered_thinly": 22,
+    "pct_of_all": 7.6,
+    "pct_of_non_excluded_tool": 21.1,
+    "pct_strong_tool": 19.8,
+    "spec_files": 231,
+    "top_uncovered_specs": [
+     [
+      "lead-management",
+      79
+     ],
+     [
+      "pipeline",
+      69
+     ],
+     [
+      "product-catalog-quoting",
+      63
+     ],
+     [
+      "forecast-roll-up-and-categories",
+      58
+     ],
+     [
+      "pos-refund-return",
+      41
+     ]
+    ]
+   },
+   "branch": "development",
+   "sha": "688427f"
+  },
+  {
+   "app": "planninq",
+   "id": "planninq",
+   "phpunit": {
+    "coverage_baseline_line_pct": 98.95,
+    "lib_php_files": 212,
+    "test_classes": 247,
+    "lib_unreferenced_by_any_test": 4,
+    "lib_without_dedicated_XTest": 53,
+    "unreferenced_top_dirs": [
+     [
+      "Listener",
+      2
+     ],
+     [
+      "Service",
+      1
+     ],
+     [
+      "Migration",
+      1
+     ]
+    ],
+    "lib_loc": 44473,
+    "est_uncovered_loc": 467
+   },
+   "newman": {
+    "routes_total": 59,
+    "routes_api": 56,
+    "api_routes_hit_any_collection": 56,
+    "api_routes_hit_ci_run_collection": 56,
+    "all_routes_hit_any": 57,
+    "requests": {
+     "total": 302,
+     "non_app (status.php, ocs, dav, other)": 30,
+     "to_openregister": 82,
+     "to_own_app": 190
+    },
+    "newman_enabled": true,
+    "collection_path": "tests/integration",
+    "collections": 3,
+    "collections_run_in_ci": 3,
+    "requests_in_ci_run_collections": 302,
+    "scaffold_only_collections": 0,
+    "top_uncovered_api_controllers": []
+   },
+   "playwright": {
+    "scenarios": 707,
+    "covered": 287,
+    "excluded": 143,
+    "uncovered": 277,
+    "covered_thinly": 1,
+    "pct_of_all": 40.6,
+    "pct_of_non_excluded_tool": 50.9,
+    "pct_strong_tool": 50.7,
+    "spec_files": 88,
+    "top_uncovered_specs": [
+     [
+      "kanban-board",
+      34
+     ],
+     [
+      "projects",
+      32
+     ],
+     [
+      "portal-contribution",
+      20
+     ],
+     [
+      "platform-baseline",
+      16
+     ],
+     [
+      "admin-user-settings",
+      14
+     ]
+    ]
+   },
+   "branch": "development",
+   "sha": "164eb32"
+  },
+  {
+   "app": "portaliq",
+   "id": "portaliq",
+   "phpunit": {
+    "coverage_baseline_line_pct": 98.42,
+    "lib_php_files": 1280,
+    "test_classes": 1103,
+    "lib_unreferenced_by_any_test": 262,
+    "lib_without_dedicated_XTest": 506,
+    "unreferenced_top_dirs": [
+     [
+      "Kernel",
+      218
+     ],
+     [
+      "Service",
+      21
+     ],
+     [
+      "Controller",
+      12
+     ],
+     [
+      "Contribution",
+      8
+     ],
+     [
+      "Listener",
+      2
+     ]
+    ],
+    "lib_loc": 217682,
+    "est_uncovered_loc": 3439
+   },
+   "newman": {
+    "routes_total": 344,
+    "routes_api": 332,
+    "api_routes_hit_any_collection": 326,
+    "api_routes_hit_ci_run_collection": 326,
+    "all_routes_hit_any": 326,
+    "requests": {
+     "total": 803,
+     "non_app (status.php, ocs, dav, other)": 15,
+     "to_own_app": 781,
+     "to_openregister": 7
+    },
+    "newman_enabled": true,
+    "collection_path": "tests/integration",
+    "collections": 3,
+    "collections_run_in_ci": 3,
+    "requests_in_ci_run_collections": 803,
+    "scaffold_only_collections": 0,
+    "top_uncovered_api_controllers": [
+     [
+      "portalJourneyRun",
+      4
+     ],
+     [
+      "cmsPreview",
+      2
+     ]
+    ]
+   },
+   "playwright": {
+    "scenarios": 2893,
+    "covered": 332,
+    "excluded": 1353,
+    "uncovered": 1208,
+    "covered_thinly": 4,
+    "pct_of_all": 11.5,
+    "pct_of_non_excluded_tool": 21.6,
+    "pct_strong_tool": 21.3,
+    "spec_files": 134,
+    "top_uncovered_specs": [
+     [
+      "portal-contribution-contract",
+      204
+     ],
+     [
+      "portaliq-cms",
+      128
+     ],
+     [
+      "site-portal-parity",
+      60
+     ],
+     [
+      "portal-federated-search",
+      50
+     ],
+     [
+      "portal-intake-form",
+      44
+     ]
+    ]
+   },
+   "branch": "development",
+   "sha": "1c519bb"
+  },
+  {
+   "app": "shillinq",
+   "id": "shillinq",
+   "phpunit": {
+    "coverage_baseline_line_pct": 98.95,
+    "lib_php_files": 1878,
+    "test_classes": 1939,
+    "lib_unreferenced_by_any_test": 323,
+    "lib_without_dedicated_XTest": 759,
+    "unreferenced_top_dirs": [
+     [
+      "Kernel",
+      185
+     ],
+     [
+      "Service",
+      73
+     ],
+     [
+      "Controller",
+      38
+     ],
+     [
+      "Lifecycle",
+      11
+     ],
+     [
+      "BackgroundJob",
+      6
+     ]
+    ],
+    "lib_loc": 396783,
+    "est_uncovered_loc": 4166
+   },
+   "newman": {
+    "routes_total": 385,
+    "routes_api": 383,
+    "api_routes_hit_any_collection": 370,
+    "api_routes_hit_ci_run_collection": 370,
+    "all_routes_hit_any": 370,
+    "requests": {
+     "total": 1091,
+     "to_openregister": 15,
+     "to_own_app": 1064,
+     "non_app (status.php, ocs, dav, other)": 12
+    },
+    "newman_enabled": true,
+    "collection_path": "tests/integration",
+    "collections": 6,
+    "collections_run_in_ci": 6,
+    "requests_in_ci_run_collections": 1091,
+    "scaffold_only_collections": 0,
+    "top_uncovered_api_controllers": [
+     [
+      "settings",
+      4
+     ],
+     [
+      "store",
+      3
+     ],
+     [
+      "preferences",
+      2
+     ],
+     [
+      "metrics",
+      1
+     ],
+     [
+      "health",
+      1
+     ],
+     [
+      "journeyPaymentStep",
+      1
+     ]
+    ]
+   },
+   "playwright": {
+    "scenarios": 3168,
+    "covered": 111,
+    "excluded": 2517,
+    "uncovered": 540,
+    "covered_thinly": 1,
+    "pct_of_all": 3.5,
+    "pct_of_non_excluded_tool": 17.1,
+    "pct_strong_tool": 16.9,
+    "spec_files": 203,
+    "top_uncovered_specs": [
+     [
+      "contract-lifecycle-management",
+      23
+     ],
+     [
+      "bookkeeping-consolidation-commercial",
+      22
+     ],
+     [
+      "bookkeeping-einvoicing-ubl-peppol",
+      22
+     ],
+     [
+      "recurring-revenue-recognition",
+      22
+     ],
+     [
+      "bookkeeping-verplichtingenadministratie",
+      21
+     ]
+    ]
+   },
+   "branch": "development",
+   "sha": "d250569"
+  },
+  {
+   "app": "stackiq",
+   "id": "stackiq",
+   "phpunit": {
+    "coverage_baseline_line_pct": 98.51,
+    "lib_php_files": 452,
+    "test_classes": 745,
+    "lib_unreferenced_by_any_test": 55,
+    "lib_without_dedicated_XTest": 189,
+    "unreferenced_top_dirs": [
+     [
+      "Kernel",
+      26
+     ],
+     [
+      "Service",
+      19
+     ],
+     [
+      "Controller",
+      9
+     ],
+     [
+      "Repair",
+      1
+     ]
+    ],
+    "lib_loc": 121386,
+    "est_uncovered_loc": 1809
+   },
+   "newman": {
+    "routes_total": 180,
+    "routes_api": 178,
+    "api_routes_hit_any_collection": 178,
+    "api_routes_hit_ci_run_collection": 178,
+    "all_routes_hit_any": 178,
+    "requests": {
+     "total": 574,
+     "non_app (status.php, ocs, dav, other)": 15,
+     "to_openregister": 36,
+     "to_own_app": 523
+    },
+    "newman_enabled": true,
+    "collection_path": "tests/postman",
+    "collections": 4,
+    "collections_run_in_ci": 2,
+    "requests_in_ci_run_collections": 511,
+    "scaffold_only_collections": 0,
+    "top_uncovered_api_controllers": []
+   },
+   "playwright": {
+    "scenarios": 1329,
+    "covered": 217,
+    "excluded": 686,
+    "uncovered": 426,
+    "covered_thinly": 3,
+    "pct_of_all": 16.3,
+    "pct_of_non_excluded_tool": 33.7,
+    "pct_strong_tool": 33.3,
+    "spec_files": 123,
+    "top_uncovered_specs": [
+     [
+      "deelnames-gebruik",
+      39
+     ],
+     [
+      "view-enrichment-api",
+      36
+     ],
+     [
+      "module-overlay-rendering",
+      35
+     ],
+     [
+      "vendor-visibility-rbac",
+      28
+     ],
+     [
+      "gemma-faceted-search",
+      21
+     ]
+    ]
+   },
+   "branch": "development",
+   "sha": "e3fc09e"
+  },
+  {
+   "app": "thematiq",
+   "id": "thematiq",
+   "phpunit": {
+    "coverage_baseline_line_pct": 98.56,
+    "lib_php_files": 445,
+    "test_classes": 365,
+    "lib_unreferenced_by_any_test": 39,
+    "lib_without_dedicated_XTest": 246,
+    "unreferenced_top_dirs": [
+     [
+      "Service",
+      29
+     ],
+     [
+      "Command",
+      5
+     ],
+     [
+      "Mail",
+      3
+     ],
+     [
+      "CapabilityTokenSet.php",
+      1
+     ],
+     [
+      "Migration",
+      1
+     ]
+    ],
+    "lib_loc": 76739,
+    "est_uncovered_loc": 1105
+   },
+   "newman": {
+    "routes_total": 131,
+    "routes_api": 20,
+    "api_routes_hit_any_collection": 20,
+    "api_routes_hit_ci_run_collection": 20,
+    "all_routes_hit_any": 130,
+    "requests": {
+     "total": 479,
+     "non_app (status.php, ocs, dav, other)": 16,
+     "to_own_app": 463
+    },
+    "newman_enabled": true,
+    "collection_path": "tests/integration",
+    "collections": 4,
+    "collections_run_in_ci": 4,
+    "requests_in_ci_run_collections": 479,
+    "scaffold_only_collections": 0,
+    "top_uncovered_api_controllers": []
+   },
+   "playwright": {
+    "scenarios": 2301,
+    "covered": 494,
+    "excluded": 1376,
+    "uncovered": 431,
+    "covered_thinly": 19,
+    "pct_of_all": 21.5,
+    "pct_of_non_excluded_tool": 53.4,
+    "pct_strong_tool": 51.4,
+    "spec_files": 143,
+    "top_uncovered_specs": [
+     [
+      "workplace-layout",
+      45
+     ],
+     [
+      "frankendesk-token-set",
+      30
+     ],
+     [
+      "component-tokens",
+      23
+     ],
+     [
+      "token-editor-ui",
+      23
+     ],
+     [
+      "first-time-setup",
+      19
+     ]
+    ]
+   },
+   "branch": "main",
+   "sha": "306cb39"
+  },
+  {
+   "app": "versioniq",
+   "id": "versioniq",
+   "phpunit": {
+    "coverage_baseline_line_pct": 98.14,
+    "lib_php_files": 428,
+    "test_classes": 378,
+    "lib_unreferenced_by_any_test": 18,
+    "lib_without_dedicated_XTest": 163,
+    "unreferenced_top_dirs": [
+     [
+      "Service",
+      10
+     ],
+     [
+      "Migration",
+      6
+     ],
+     [
+      "Http",
+      2
+     ]
+    ],
+    "lib_loc": 55138,
+    "est_uncovered_loc": 1026
+   },
+   "newman": {
+    "routes_total": 106,
+    "routes_api": 105,
+    "api_routes_hit_any_collection": 0,
+    "api_routes_hit_ci_run_collection": 0,
+    "all_routes_hit_any": 1,
+    "requests": {
+     "total": 649,
+     "non_app (status.php, ocs, dav, other)": 646,
+     "to_own_app": 3
+    },
+    "newman_enabled": true,
+    "collection_path": "tests/postman",
+    "collections": 3,
+    "collections_run_in_ci": 3,
+    "requests_in_ci_run_collections": 649,
+    "scaffold_only_collections": 0,
+    "top_uncovered_api_controllers": [
+     [
+      "api",
+      43
+     ],
+     [
+      "instance",
+      9
+     ],
+     [
+      "alert",
+      9
+     ],
+     [
+      "lifecycle",
+      6
+     ],
+     [
+      "channel",
+      5
+     ],
+     [
+      "snapshot",
+      5
+     ]
+    ]
+   },
+   "playwright": {
+    "scenarios": 510,
+    "covered": 34,
+    "excluded": 153,
+    "uncovered": 323,
+    "covered_thinly": 0,
+    "pct_of_all": 6.7,
+    "pct_of_non_excluded_tool": 9.5,
+    "pct_strong_tool": 9.5,
+    "spec_files": 30,
+    "top_uncovered_specs": [
+     [
+      "version-management",
+      52
+     ],
+     [
+      "external-sources",
+      38
+     ],
+     [
+      "auto-update-policies",
+      36
+     ],
+     [
+      "pat-management",
+      27
+     ],
+     [
+      "audit-trail",
+      22
+     ]
+    ]
+   },
+   "branch": "development",
+   "sha": "845ac40"
+  }
+ ]
+}
