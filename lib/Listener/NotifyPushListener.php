@@ -52,10 +52,10 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
 use OCA\OpenRegister\Kernel\Contracts\Processes\ObjectWritePushInterface;
 use OCA\OpenRegister\Listener\Support\PushSlugResolver;
 use OCA\OpenRegister\Push\PushChannels;
-use OCA\OpenRegister\Service\Object\ObjectReadersInterface;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCA\OpenRegister\Listener\Support\NotifyPushPlatform;
@@ -122,7 +122,7 @@ class NotifyPushListener implements IEventListener, PresencePushInterface, Objec
 	 * Constructor.
 	 *
 	 * @param NotifyPushPlatform $platform Logger, container and app config.
-	 * @param ObjectReadersInterface $permissionHandler RBAC handler for reader-list resolution.
+	 * @param ObjectAccessInterface $permissionHandler RBAC handler for reader-list resolution.
 	 * @param PushSlugResolver $slugs Resolves register and schema slugs as the system.
 	 * @param CollectionHint $hint Sends the collection hints that name no reader groups.
 	 *
@@ -130,7 +130,7 @@ class NotifyPushListener implements IEventListener, PresencePushInterface, Objec
 	 */
 	public function __construct(
 		private readonly NotifyPushPlatform $platform,
-		private readonly ObjectReadersInterface $permissionHandler,
+		private readonly ObjectAccessInterface $permissionHandler,
 		private readonly PushSlugResolver $slugs,
 		private readonly CollectionHint $hint=new CollectionHint(),
 	) {
