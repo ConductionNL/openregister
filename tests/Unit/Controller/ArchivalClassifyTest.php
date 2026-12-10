@@ -67,6 +67,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Db\Schema
  * @uses \OCA\OpenRegister\Service\Archival\DestructionReviewService
  * @uses \OCA\OpenRegister\Service\Archival\NominationRecompute
+ * @uses \OCA\OpenRegister\Exception\ValidationException
  */
 class ArchivalClassifyTest extends TestCase {
 

@@ -163,6 +163,8 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Rbac\ClassificationLimits
  * @uses \OCA\OpenRegister\Service\Rbac\ClassificationScale
  * @uses \OCA\OpenRegister\Service\TenantLogRedactor
+ * @uses \OCA\OpenRegister\Exception\ValidationException
+ * @uses \OCA\OpenRegister\Service\Object\SaveObject\CascadeItem
  */
 final class SaveObjectDefensiveBranchesTest extends TestCase {
 

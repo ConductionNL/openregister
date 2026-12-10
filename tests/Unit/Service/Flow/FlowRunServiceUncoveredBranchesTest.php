@@ -184,6 +184,13 @@ class ReportingNode implements IFlowNode {
  * @uses \OCA\OpenRegister\Service\Flow\StepDispatch
  * @uses \OCA\OpenRegister\Service\ObjectAction\ObjectActionSecrets
  * @uses \OCA\OpenRegister\Service\ObjectAction\SecretCopies
+ * @uses \OCA\OpenRegister\Service\Flow\FlowPlaceClaims
+ * @uses \OCA\OpenRegister\Service\Flow\FlowRunEnding
+ * @uses \OCA\OpenRegister\Service\Flow\FlowStreamEntries
+ * @uses \OCA\OpenRegister\Service\Flow\FlowStreamVisits
+ * @uses \OCA\OpenRegister\Service\Flow\FlowStreamWalk
+ * @uses \OCA\OpenRegister\Service\Flow\FlowStreamWalkLimits
+ * @uses \OCA\OpenRegister\Service\Flow\FlowStreamWalkParts
  */
 class FlowRunServiceUncoveredBranchesTest extends TestCase {
 	use PublishedVersionDouble;

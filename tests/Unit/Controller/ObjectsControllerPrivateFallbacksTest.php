@@ -61,6 +61,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Db\Schema
  * @uses \OCA\OpenRegister\Contract\ObjectSelection
  * @uses \OCA\OpenRegister\Contract\SearchOptions
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Value\MagicMappingOptions
  */
 class ObjectsControllerPrivateFallbacksTest extends TestCase {
 	private ObjectsController $controller;

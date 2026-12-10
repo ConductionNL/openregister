@@ -102,6 +102,7 @@ use ReflectionProperty;
  * @uses \OCA\OpenRegister\Db\RegisterSchema
  * @uses \OCA\OpenRegister\Db\Register
  * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
  */
 class MagicMapperDelegationAndGuardTest extends TestCase {
 

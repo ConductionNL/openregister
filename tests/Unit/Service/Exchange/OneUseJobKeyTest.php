@@ -61,6 +61,8 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Contract\ObjectDeletion
  * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
  * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
+ * @uses \OCA\OpenRegister\Db\LockTerms
+ * @uses \OCA\OpenRegister\Db\SoftDeletion
  */
 class OneUseJobKeyTest extends TestCase {
 

@@ -61,6 +61,11 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Service\Object\ReadScope
  * @uses \OCA\OpenRegister\Contract\ObjectSelection
  * @uses \OCA\OpenRegister\Contract\SearchOptions
+ * @uses \OCA\OpenRegister\Contract\BulkBatchDefaults
+ * @uses \OCA\OpenRegister\Contract\BulkSaveOptions
+ * @uses \OCA\OpenRegister\Service\Object\PermissionCheckOptions
+ * @uses \OCA\OpenRegister\Service\SearchPeriod
+ * @uses \OCA\OpenRegister\Service\Object\ObjectUpdateOptions
  */
 final class SearchSnippetWiringTest extends TestCase {
 

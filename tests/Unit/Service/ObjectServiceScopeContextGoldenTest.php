@@ -62,6 +62,7 @@ use ReflectionProperty;
  * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
  * @uses \OCA\OpenRegister\Contract\RegisterSchemaSlugs
  * @uses \OCA\OpenRegister\Contract\SearchOptions
+ * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
  */
 class ObjectServiceScopeContextGoldenTest extends TestCase
 {

@@ -38,6 +38,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Object\OwnDraftSearch
  * @uses \OCA\OpenRegister\Contract\ObjectSelection
  * @uses \OCA\OpenRegister\Contract\SearchOptions
+ * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
  */
 class DraftFinderTest extends TestCase {
 
