@@ -61,11 +61,7 @@ def newman(d,id_,app):
             n=m.group(1); return '(?P<%s>%s)'%(n,req.get(n,'[^/]+'))
         try: return re.compile('^'+re.sub(r'\{(\w+)\}',rep,r['url'].rstrip('/') or '/')+'/?$')
         except re.error: return re.compile('^'+re.sub(r'\{(\w+)\}','[^/]+',re.escape(r['url']).replace('\\{','{').replace('\\}','}'))+'$')
-    for r in routes:
-        r['_rx']=rx(r)
-        # /api/v1 aliases are folded on the request side below, so fold the route too (routes2.php keeps them as written)
-        if re.search(r'/api/v1(/|$)',r['url']):
-            r2=dict(r); r2['url']=re.sub(r'/api/v1(/|$)',r'/api\1',r['url']); r['_rx2']=rx(r2)
+    for r in routes: r['_rx']=rx(r)
     k=lambda r:r['name']+' '+r['verb']+' '+r['url']
     hit_any=set(); hit_ci=set()
     cp=None
@@ -100,15 +96,14 @@ def newman(d,id_,app):
                 continue
             reqs['to_own_app']+=1
             p=m.group(1) or '/'
-            p=re.sub(r'/api/v1(/|$)',r'/api\1',p); p=re.sub(r':(\w+)','x1',p)
+            p=re.sub(r':(\w+)','x1',p)
+            # a request to /api/v1/X matches a route declared as /api/v1/X, or the /api/X route it is an alias of
             # a {{var}} with a declared value is that value (the reach collections' made-up uuid must not
             # count for a \d+ route the router never sends it to); one filled at run time (empty value,
             # set by a setup step) may be any id, so try a word and a number
-            cands=[re.sub(r'\{\{([^}]+)\}\}',lambda m:cvars.get(m.group(1)) or f,p) for f in ('x1','1')]
-            found=None
-            for r in routes:
-                if r['verb'].upper()!=verb: continue
-                if any(rr.match(q.rstrip('/') or '/') for q in cands for rr in (r['_rx'],r.get('_rx2')) if rr): found=r;break
+            variants=[[re.sub(r'\{\{([^}]+)\}\}',lambda m:cvars.get(m.group(1)) or f,pp) for f in ('x1','1')] for pp in dict.fromkeys([p,re.sub(r'/api/v1(/|$)',r'/api\1',p)])]
+            # the raw path first (a route declared under /api/v1), then its alias; within one, routes in router order
+            found=next((r for cands in variants for r in routes if r['verb'].upper()==verb and any(r['_rx'].match(q.rstrip('/') or '/') for q in cands)),None)
             if not found: reqs['own_app_unmatched_route']+=1; continue
             hit_any.add(k(found))
             if ci_run: hit_ci.add(k(found))
