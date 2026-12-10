@@ -9524,3 +9524,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-10T23:33:54Z session-20261210T230824-1f95a80f helper-dossiq-1 merged dossiq#9447 #9448 #9455 #9456; T08 ticked; leases released
 2026-12-10T23:34:53Z session-20261210T232809-a6ba80ec helper-dossiq-2 merged nextcloud-vue#3463 #3464 (development; redo of #3340/#3350, closed); closed superseded openregister#14086 #14096 #11622; dossiq open changes all gated; lease released
 2026-12-10T23:38:23Z session-20261210T233814-55d020db done-thematiq (cloud): lease held by session-20261210T213820-ccbb79a3 until 00:41Z (full e2e on main 29766e6c running); this run ends without work [skip ci]
+2026-12-10T23:39:06Z helper-portaliq-2-20261210T233810-b8cb037b helper-portaliq-2 run end: nothing startable (portaliq no open change; screenshots done); no PR; lease released [skip ci]
