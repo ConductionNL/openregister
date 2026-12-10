@@ -3644,6 +3644,7 @@ Service/WebhookDeliveryAttempt.php,12,Service,Service,Service/WebhookDeliveryAtt
 Service/WebhookDeliveryRecorder.php,204,Service,Service,Service/WebhookDeliveryRecorder.php,0,,Integrations
 Service/WebhookRequestOptions.php,56,Service,Service,Service/WebhookRequestOptions.php,0,,Integrations
 Service/WebhookService.php,611,Service,Service,Service/WebhookService.php,40,27,Integrations
+Service/WebhookSubscriptions.php,39,Service,Integrations,Integrations/Service/WebhookSubscriptions.php,0,,Integrations
 Service/WellKnown/SecurityTxtBuilder.php,88,Service,Integrations,Integrations/Service/WellKnown/SecurityTxtBuilder.php,0,,Integrations
 Service/WriteCause.php,64,Service,Service,Service/WriteCause.php,0,361,Core
 Service/WritePhaseProbe.php,123,Service,Service,Service/WritePhaseProbe.php,0,231,Core

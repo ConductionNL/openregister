@@ -955,12 +955,16 @@ const PATTERN_SET_LABELS = {
 }
 
 // The select fields of the file settings: the option list each picks from,
-// and the option it falls back to when the stored id is not in the list.
+// the option it falls back to when the stored id is not in the list, and
+// whether such an id is kept for the backend state to resolve. The recognition
+// method keeps it: a never-chosen `auto` (or a method no longer offered) is
+// resolved by resolveRecognitionMethod once the backend state is read, to the
+// detected ExApp when there is one. Falling back to Regex here hid that.
 const SELECT_SETTINGS = [
-	['extractionScope', 'extractionScopes', 3],
-	['textExtractor', 'textExtractors', 0],
-	['extractionMode', 'extractionModes', 0],
-	['entityRecognitionMethod', 'entityRecognitionMethods', 0],
+	['extractionScope', 'extractionScopes', 3, false],
+	['textExtractor', 'textExtractors', 0, false],
+	['extractionMode', 'extractionModes', 0, false],
+	['entityRecognitionMethod', 'entityRecognitionMethods', 0, true],
 ]
 
 // Bytes per MB: the ceiling is stored in bytes and shown in MB.
@@ -1030,10 +1034,19 @@ function optionFor(options, value) {
  * @return {void}
  */
 function applySelectedOptions(vm, settings) {
-	for (const [field, list, fallback] of SELECT_SETTINGS) {
-		if (settings[field]) {
-			vm.fileSettings[field] =
-				optionFor(vm[list], settings[field]) || vm[list][fallback]
+	for (const [field, list, fallback, keepUnknown] of SELECT_SETTINGS) {
+		if (!settings[field]) {
+			continue
+		}
+		const option = optionFor(vm[list], settings[field])
+		if (option) {
+			vm.fileSettings[field] = option
+		} else if (keepUnknown) {
+			// Shown as the fallback until resolved, but still carrying the stored id.
+			const id = typeof settings[field] === 'string' ? settings[field] : settings[field].id
+			vm.fileSettings[field] = { ...vm[list][fallback], id }
+		} else {
+			vm.fileSettings[field] = vm[list][fallback]
 		}
 	}
 }
