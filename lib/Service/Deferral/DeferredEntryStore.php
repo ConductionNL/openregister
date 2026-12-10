@@ -83,6 +83,8 @@ class DeferredEntryStore {
 	 * @return array<string, string> The stub.
 	 *
 	 * @throws \Throwable When the entry cannot be written.
+	 *
+	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-a-deferred-listener-chunk-fits-the-job-argument-limit
 	 */
 	public function put(array $entry): array {
 		$id = bin2hex(random_bytes(16));
@@ -100,6 +102,8 @@ class DeferredEntryStore {
 	 * @param array<string, mixed> $entry The entry as the job received it.
 	 *
 	 * @return bool
+	 *
+	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-a-deferred-listener-chunk-fits-the-job-argument-limit
 	 */
 	public static function isStub(array $entry): bool {
 		return is_string($entry[self::ASIDE_KEY] ?? null) === true;
@@ -111,6 +115,8 @@ class DeferredEntryStore {
 	 * @param array<string, mixed> $stub The stub the job carried.
 	 *
 	 * @return array<string, mixed>|null
+	 *
+	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-a-deferred-listener-chunk-fits-the-job-argument-limit
 	 */
 	public function take(array $stub): ?array {
 		$id = (string)($stub[self::ASIDE_KEY] ?? '');

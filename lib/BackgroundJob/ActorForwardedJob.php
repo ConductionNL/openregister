@@ -69,6 +69,7 @@ abstract class ActorForwardedJob extends QueuedJob {
 	 * @param IUserManager $userManager Resolver for the captured user id.
 	 * @param OrganisationServiceInterface $organisation Active-organisation resolver (drift detection).
 	 * @param LoggerInterface $logger PSR logger (shared with subclasses).
+	 * @param DeferredEntryStore|null $entryStore Store of entries too large for a job's arguments (openregister#4707).
 	 *
 	 * @return void
 	 */
@@ -78,6 +79,7 @@ abstract class ActorForwardedJob extends QueuedJob {
 		private readonly IUserManager $userManager,
 		private readonly OrganisationServiceInterface $organisation,
 		protected readonly LoggerInterface $logger,
+		private readonly ?DeferredEntryStore $entryStore = null,
 	) {
 		parent::__construct(time: $time);
 	}//end __construct()
@@ -131,7 +133,7 @@ abstract class ActorForwardedJob extends QueuedJob {
 				continue;
 			}
 
-			$full = $store->take(stub: $entry);
+			$full = $store?->take(stub: $entry);
 			if ($full === null) {
 				$this->logger->error(
 					message: '[ActorForwardedJob] A deferred entry stored aside could not be read; it is skipped',
@@ -147,14 +149,12 @@ abstract class ActorForwardedJob extends QueuedJob {
 	}//end withEntriesStoredAside()
 
 	/**
-	 * The store oversized entries are kept in.
+	 * The store oversized entries are kept in, null when the job was built without one.
 	 *
-	 * Resolved only when a job carries a stub, so the subclasses' constructors stay as they are.
-	 *
-	 * @return DeferredEntryStore
+	 * @return DeferredEntryStore|null
 	 */
-	protected function deferredEntryStore(): DeferredEntryStore {
-		return \OCP\Server::get(DeferredEntryStore::class);
+	protected function deferredEntryStore(): ?DeferredEntryStore {
+		return $this->entryStore;
 	}//end deferredEntryStore()
 
 	/**

@@ -533,14 +533,27 @@ class ListenerDeferralService implements ListenerDeferralInterface {
 		} catch (\Throwable $e) {
 			$this->queue->logger->error(
 				message: '[ListenerDeferralService] A deferred listener entry too large for a background job could not be stored aside',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'jobClass' => $budget->jobClass, 'uuid' => (string)($entry['uuid'] ?? ''), 'error' => $e->getMessage()]
+				context: [
+					'file' => __FILE__,
+					'line' => __LINE__,
+					'jobClass' => $budget->jobClass,
+					'uuid' => (string)($entry['uuid'] ?? ''),
+					'error' => $e->getMessage(),
+				]
 			);
 			return null;
 		}
 
 		$this->queue->logger->info(
-			message: '[ListenerDeferralService] A deferred listener entry was too large for a background job; it was stored aside and the job carries a reference',
-			context: ['file' => __FILE__, 'line' => __LINE__, 'jobClass' => $budget->jobClass, 'uuid' => $stub['uuid'], 'length' => $this->jobArgumentLength(entry: $entry)]
+			message: '[ListenerDeferralService] A deferred listener entry was too large for a background job; '
+				. 'it was stored aside and the job carries a reference',
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'jobClass' => $budget->jobClass,
+				'uuid' => $stub['uuid'],
+				'length' => $this->jobArgumentLength(entry: $entry),
+			]
 		);
 
 		return ['entry' => $stub, 'length' => $this->jobArgumentLength(entry: $stub)];
