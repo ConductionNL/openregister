@@ -2212,12 +2212,20 @@ class ImportHandler {
 	 * @spec openspec/specs/annotation-validation-surfacing/spec.md#requirement-a-dropped-configuration-key-is-named-in-the-warnings-of-a-save-and-an-import
 	 */
 	private function noteDiscardedAnnotations(Schema $schema, array $fromData=[]): void {
+		$slug    = (string)$schema->getSlug();
 		$entries = [];
-		foreach ([...$fromData, ...$this->schemaMapper->discardedAnnotations()] as $entry) {
+		foreach ($this->schemaMapper->discardedAnnotations() as $entry) {
 			$entries[json_encode($entry)] = $entry;
 		}
 
-		$this->discardedAnnotations[(string)$schema->getSlug()] = array_values($entries);
+		// Only what the first save said about this schema: never another schema's list.
+		foreach ($fromData as $entry) {
+			if (($entry['schema'] ?? null) === $slug) {
+				$entries[json_encode($entry)] ??= $entry;
+			}
+		}
+
+		$this->discardedAnnotations[$slug] = array_values($entries);
 	}//end noteDiscardedAnnotations()
 
 	/**
