@@ -422,6 +422,12 @@ abstract class ExampleSetTestCase extends TestCase {
 			CalDavBackend::class      => $this->caldav(),
 			\OCA\OpenRegister\Kernel\Contracts\VtodoCalendarCheckInterface::class => new \OCA\OpenRegister\Service\Task\VtodoCalendarLocator($this->caldav()),
 			CalendarLinkMapperInterface::class => $this->calendarLinkMapper(),
+			\OCA\OpenRegister\Kernel\Contracts\Integrations\ObjectLinkSeedsInterface::class => new \OCA\OpenRegister\Service\ObjectLinkSeeds(
+				emails: $this->emailLinkMapper(),
+				decks: $this->deckLinkMapper(),
+				talks: $this->talkLinkMapper(),
+				calendars: $this->calendarLinkMapper()
+			),
 			CasePlanService::class    => $this->casePlans(),
 			CaseItemMapperInterface::class => $this->caseItemMapper(),
 			IUserManager::class       => $this->createMock(IUserManager::class),
