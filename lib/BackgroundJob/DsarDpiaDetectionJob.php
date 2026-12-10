@@ -47,8 +47,8 @@ namespace OCA\OpenRegister\BackgroundJob;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use DateTimeImmutable;
-use OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditRecorderInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\Gdpr\Case\CaseObjectAccessorInterface;
 use OCA\OpenRegister\Service\Gdpr\DpiaDetectionRequest;
@@ -129,9 +129,9 @@ class DsarDpiaDetectionJob extends TimedJob {
 	/**
 	 * Immutable detection audit rows.
 	 *
-	 * @var AuditTrailMapperInterface
+	 * @var ObjectAuditRecorderInterface
 	 */
-	private readonly AuditTrailMapperInterface $auditTrailMapper;
+	private readonly ObjectAuditRecorderInterface $auditRecorder;
 
 	/**
 	 * AppConfig, taken from the ConfiguredJobRuntime.
@@ -162,7 +162,7 @@ class DsarDpiaDetectionJob extends TimedJob {
 		$this->objectService = $services->objectService;
 		$this->packResolver = $services->packResolver;
 		$this->detectionService = $services->detectionService;
-		$this->auditTrailMapper = $services->auditTrailMapper;
+		$this->auditRecorder = $services->auditRecorder;
 		parent::__construct(time: $runtime->time);
 		$this->setInterval(seconds: self::RUN_INTERVAL_SECONDS);
 
@@ -320,8 +320,8 @@ class DsarDpiaDetectionJob extends TimedJob {
 					_multitenancy: false
 				);
 
-				$this->auditTrailMapper->recordObjectEvent(
-					event: new ObjectAuditEvent(
+				$this->auditRecorder->writeObjectEvent(
+					new ObjectAuditEntry(
 						object: $saved,
 						action: self::AUDIT_ACTION,
 						context: [

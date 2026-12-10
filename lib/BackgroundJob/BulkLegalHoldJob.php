@@ -26,7 +26,9 @@ namespace OCA\OpenRegister\BackgroundJob;
 
 use Exception;
 use OCA\OpenRegister\Service\HoldOrder;
-use OCA\OpenRegister\Db\MagicMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
+use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Service\RetentionServiceInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\QueuedJob;
@@ -88,14 +90,15 @@ class BulkLegalHoldJob extends QueuedJob {
 	 */
 	private function placeHolds(int $schemaId, mixed $reason): int {
 		$retentionService = $this->container->get(RetentionServiceInterface::class);
-		$objectMapper     = $this->container->get(MagicMapperInterface::class);
+		$objectReader     = $this->container->get(ObjectReaderInterface::class);
+		$objectWriter     = $this->container->get(ObjectWriterInterface::class);
 
-		$objects = $objectMapper->findBySchema(schemaId: $schemaId);
+		$objects = $objectReader->findBySchemaListed(schemaId: $schemaId, listing: new ListQuery(limit: ListQuery::UNBOUNDED));
 
 		$count = 0;
 		foreach ($objects as $object) {
 			$retentionService->placeHold($object, new HoldOrder(reason: $reason));
-			$objectMapper->update($object);
+			$objectWriter->update($object);
 			$count++;
 		}
 

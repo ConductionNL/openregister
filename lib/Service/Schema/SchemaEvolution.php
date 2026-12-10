@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Schema;
 
+use DateTime;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaChangelog;
 use OCA\OpenRegister\Db\SchemaRun;
@@ -103,6 +104,20 @@ final class SchemaEvolution implements SchemaEvolutionInterface {
 	public function recordChange(int $schemaId, SchemaChangeRecord $record): ?SchemaChangelog {
 		return $this->versioning->recordChange(schemaId: $schemaId, record: $record);
 	}//end recordChange()
+
+	/**
+	 * The newest breaking change recorded on a schema since a moment, or null when there is none.
+	 *
+	 * @param int      $schemaId The schema.
+	 * @param DateTime $since    The earliest moment that counts.
+	 *
+	 * @return SchemaChangelog|null
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function latestBreakingSince(int $schemaId, DateTime $since): ?SchemaChangelog {
+		return $this->versioning->latestBreakingSince(schemaId: $schemaId, since: $since);
+	}//end latestBreakingSince()
 
 	/**
 	 * Start migrating a schema's objects by a plan.

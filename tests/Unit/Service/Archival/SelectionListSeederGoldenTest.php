@@ -24,7 +24,7 @@ use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\SchemaMapper;
-use OCA\OpenRegister\Service\Object\SaveObject;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
 use OCA\OpenRegister\Service\Settings\ObjectRetentionHandler;
 use Psr\Log\NullLogger;
 use RuntimeException;
@@ -51,8 +51,8 @@ class SelectionListSeederGoldenTest extends TestCase {
 	private function seeder(array $settings = ['selectielijstRegister' => 4, 'selectielijstSchema' => 6]): SelectionListSeeder {
 		$objectMapper = $this->getMockBuilder(MagicMapper::class)->disableOriginalConstructor()->onlyMethods(['findAllListed'])->getMock();
 		$objectMapper->method('findAllListed')->willReturnCallback(fn (): array => array_values($this->rows));
-		$saveObject = $this->createMock(SaveObject::class);
-		$saveObject->method('saveObject')->willReturnCallback(
+		$saveObject = $this->createMock(ObjectWriterInterface::class);
+		$saveObject->method('save')->willReturnCallback(
 			SaveObjectArgs::callback(callback: function ($register, $schema, array $data, ?string $uuid = null): ObjectEntity {
 				if (($data['categorie'] ?? null) === 'boom') {
 					throw new RuntimeException('disk full');

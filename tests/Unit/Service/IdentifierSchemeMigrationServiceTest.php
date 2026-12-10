@@ -72,6 +72,10 @@ use RuntimeException;
 #[UsesClass(ObjectFindTarget::class)]
 #[UsesClass(ObjectSaveOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Schemas\RandomSequenceCode::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectSaveOptions::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
 class IdentifierSchemeMigrationServiceTest extends TestCase {
 
 	/**
