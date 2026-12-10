@@ -25,6 +25,8 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Gdpr;
 
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectSearchInterface;
+use OCA\OpenRegister\Db\MagicMapper\MagicSearchRequest;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
@@ -116,6 +118,13 @@ class DataSubjectRequestServiceDeclaredFieldsTest extends TestCase {
 	private $search;
 
 	/**
+	 * The Core reader port the draft text index searches through.
+	 *
+	 * @var ObjectReaderInterface&MockObject
+	 */
+	private ObjectReaderInterface&MockObject $draftReader;
+
+	/**
 	 * The audited write path.
 	 *
 	 * @var ObjectService&MockObject
@@ -160,6 +169,7 @@ class DataSubjectRequestServiceDeclaredFieldsTest extends TestCase {
 		$this->db = $this->createMock(IDBConnection::class);
 		$this->objectMapper = $this->createMock(MagicMapper::class);
 		$this->search = $this->createMock(MagicObjectSearchInterface::class);
+		$this->draftReader = $this->createMock(ObjectReaderInterface::class);
 		$this->objectService = $this->createMock(ObjectService::class);
 		$this->retentionService = $this->createMock(RetentionService::class);
 		$this->retentionService->method('validateNotImmutable')->willReturn(null);
@@ -197,7 +207,7 @@ class DataSubjectRequestServiceDeclaredFieldsTest extends TestCase {
 					reader: new ProcessingAnnotationReader(),
 					logger: $logger
 				),
-				draftText: $this->withDrafts === true ? new SubjectDraftTextIndex(schemas: $schemas, registers: $registers, objects: $this->search, logger: $logger) : null
+				draftText: $this->withDrafts === true ? new SubjectDraftTextIndex(schemas: $schemas, registers: $registers, objects: $this->draftReader, logger: $logger) : null
 			),
 			retentionGate: new SubjectRetentionGate(
 				retentionService: $this->retentionService,
@@ -242,6 +252,12 @@ class DataSubjectRequestServiceDeclaredFieldsTest extends TestCase {
 	private function objects(array $found, array $readable): void {
 		$this->search->method('searchObjects')->willReturnCallback(
 			function (array $query = [], ?string $_activeOrgUuid = null, bool $_rbac = true, bool $_multitenancy = true) use ($found): array {
+				$this->searchScopes[] = [$_rbac, $_multitenancy];
+				return $found;
+			}
+		);
+		$this->draftReader->method('searchBy')->willReturnCallback(
+			function (MagicSearchRequest $search, bool $_rbac = true, bool $_multitenancy = true) use ($found): array {
 				$this->searchScopes[] = [$_rbac, $_multitenancy];
 				return $found;
 			}

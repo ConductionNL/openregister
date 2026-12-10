@@ -117,13 +117,15 @@ interface ObjectReaderInterface {
 	/**
 	 * A search over the tables the query names; a count when the query asks for one.
 	 *
-	 * @param MagicSearchRequest $search The query, ids and uses filter.
+	 * @param MagicSearchRequest $search        The query, ids and uses filter.
+	 * @param bool               $_rbac         Whether the caller's read rights apply.
+	 * @param bool               $_multitenancy Whether the caller's organisation scope applies.
 	 *
 	 * @return array<int, ObjectEntity>|int
 	 *
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
 	 */
-	public function searchBy(MagicSearchRequest $search): array|int;
+	public function searchBy(MagicSearchRequest $search, bool $_rbac=true, bool $_multitenancy=true): array|int;
 
 	/**
 	 * The objects of a schema whose link column holds an entity id.

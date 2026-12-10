@@ -20,7 +20,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Gdpr\Subject;
 
-use OCA\OpenRegister\Db\MagicMapper\MagicObjectSearchInterface;
+use OCA\OpenRegister\Db\MagicMapper\MagicSearchRequest;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
@@ -71,13 +72,13 @@ class SubjectDraftTextIndex {
 	 *
 	 * @param SchemaMapperInterface      $schemas   Every schema, to read the drafts of.
 	 * @param RegisterMapperInterface    $registers The registers each schema lives in.
-	 * @param MagicObjectSearchInterface $objects   The object search, RBAC and tenant scoped.
+	 * @param ObjectReaderInterface      $objects   The object search, RBAC and tenant scoped.
 	 * @param LoggerInterface            $logger    Logger.
 	 */
 	public function __construct(
 		private readonly SchemaMapperInterface $schemas,
 		private readonly RegisterMapperInterface $registers,
-		private readonly MagicObjectSearchInterface $objects,
+		private readonly ObjectReaderInterface $objects,
 		private readonly LoggerInterface $logger,
 	) {
 
@@ -177,8 +178,8 @@ class SubjectDraftTextIndex {
 	 */
 	private function drafts(array $table, array $scope): array {
 		try {
-			$found = $this->objects->searchObjects(
-				query: ['@self' => $table, '_limit' => self::DRAFT_LIMIT, '_drafts' => self::DRAFTS_ONLY],
+			$found = $this->objects->searchBy(
+				search: new MagicSearchRequest(query: ['@self' => $table, '_limit' => self::DRAFT_LIMIT, '_drafts' => self::DRAFTS_ONLY]),
 				_rbac: $scope[0],
 				_multitenancy: $scope[1]
 			);

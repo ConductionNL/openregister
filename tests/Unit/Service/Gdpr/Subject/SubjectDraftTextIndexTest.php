@@ -22,7 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Gdpr\Subject;
 
-use OCA\OpenRegister\Db\MagicMapper\MagicObjectSearchInterface;
+use OCA\OpenRegister\Db\MagicMapper\MagicSearchRequest;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
@@ -66,9 +67,10 @@ class SubjectDraftTextIndexTest extends TestCase {
 		$schemas->method('findAll')->willReturn([$seven, $eight]);
 		$registers = $this->createMock(RegisterMapperInterface::class);
 		$registers->method('getAllRegisterIdsWithSchema')->willReturnMap([[7, [1, 2]], [8, [3]]]);
-		$objects = $this->createMock(MagicObjectSearchInterface::class);
-		$objects->method('searchObjects')->willReturnCallback(
-			function (array $query = [], ?string $_activeOrgUuid = null, bool $_rbac = true, bool $_multitenancy = true) use ($answers) {
+		$objects = $this->createMock(ObjectReaderInterface::class);
+		$objects->method('searchBy')->willReturnCallback(
+			function (MagicSearchRequest $search, bool $_rbac = true, bool $_multitenancy = true) use ($answers) {
+				$query = $search->query;
 				$this->searches[] = [$query, $_rbac, $_multitenancy];
 				$answer = ($answers[$query['@self']['register'] . '/' . $query['@self']['schema']] ?? []);
 				if ($answer instanceof RuntimeException) {

@@ -33,6 +33,8 @@ deptrac:
             - type: directory
               value: 'lib/Db/MagicMapper/MagicObjectFinderInterface[.]php$'
             - type: directory
+              value: 'lib/Db/MagicMapper/MagicSearchRequest[.]php$'
+            - type: directory
               value: 'lib/Db/MagicMapper/MagicTableRowReaderInterface[.]php$'
             - type: directory
               value: 'lib/Db/ObjectEntity/[^/]*$'
@@ -930,8 +932,6 @@ deptrac:
         - type: directory
           value: 'lib/Db/MagicMapper/MagicSearchHandler[.]php$'
         - type: directory
-          value: 'lib/Db/MagicMapper/MagicSearchRequest[.]php$'
-        - type: directory
           value: 'lib/Db/MagicMapper/MagicSequentialOrder[.]php$'
         - type: directory
           value: 'lib/Db/MagicMapper/MagicSharePrincipals[.]php$'
@@ -1355,6 +1355,8 @@ deptrac:
           value: 'lib/Service/Deferral/DeferredEntry[.]php$'
         - type: directory
           value: 'lib/Service/Deferral/DeferredEntryObjectResolver[.]php$'
+        - type: directory
+          value: 'lib/Service/Deferral/DeferredEntryStore[.]php$'
         - type: directory
           value: 'lib/Service/Deferral/DeferredListenerContext[.]php$'
         - type: directory
@@ -5116,7 +5118,7 @@ deptrac:
         - type: directory
           value: 'lib/Files/Db/TextDisclosureMapper[.]php$'
         - type: directory
-          value: 'lib/Listener/(ArchivalDeclarationChecksListener|ArchivalNominationListener|ContentReportRemovalListener|EntityEditAuditListener|FolderAccessDeniedAuditListener|QualityScoreOnSaveListener|RelatedRetentionRecalculationListener|SchemaAuthorizationAuditListener)[.]php$'
+          value: 'lib/Listener/(ArchivalDeclarationChecksListener|ArchivalNominationListener|ContentReportRemovalListener|DraftTrailRedactionListener|EntityEditAuditListener|FolderAccessDeniedAuditListener|QualityScoreOnSaveListener|RelatedRetentionRecalculationListener|SchemaAuthorizationAuditListener)[.]php$'
         - type: directory
           value: 'lib/Listener/Registrar/ComplianceListenerRegistrar[.]php$'
         - type: directory
@@ -5628,7 +5630,7 @@ deptrac:
         - type: directory
           value: 'lib/Db/WebhookLog/[^/]*$'
         - type: directory
-          value: 'lib/Event/(CredentialRelinkRequiredEvent|DeepLinkRegistrationEvent|HandoffExecutedEvent|HandoffExecutedSource|HandoffExecutedTarget|RegisterLeafProvidersEvent|ToolRegistrationEvent)[.]php$'
+          value: 'lib/Event/(CredentialReferencesEvent|CredentialRelinkRequiredEvent|DeepLinkRegistrationEvent|HandoffExecutedEvent|HandoffExecutedSource|HandoffExecutedTarget|RegisterLeafProvidersEvent|ToolRegistrationEvent)[.]php$'
         - type: directory
           value: 'lib/Exception/(ProviderUnavailableException)[.]php$'
         - type: directory
