@@ -25,7 +25,6 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\Gdpr\SubjectQuery;
-use OCA\OpenRegister\Service\Object\DraftListLens;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -59,6 +58,13 @@ class SubjectDraftTextIndex {
 	 * @var string
 	 */
 	public const CATEGORY = 'draft';
+
+	/**
+	 * The draft lens the search asks for: drafts only (`DraftListLens::ONLY`).
+	 *
+	 * @var string
+	 */
+	private const DRAFTS_ONLY = 'only';
 
 	/**
 	 * Constructor.
@@ -172,7 +178,7 @@ class SubjectDraftTextIndex {
 	private function drafts(array $table, array $scope): array {
 		try {
 			$found = $this->objects->searchObjects(
-				query: ['@self' => $table, '_limit' => self::DRAFT_LIMIT, DraftListLens::PARAMETER => DraftListLens::ONLY],
+				query: ['@self' => $table, '_limit' => self::DRAFT_LIMIT, '_drafts' => self::DRAFTS_ONLY],
 				_rbac: $scope[0],
 				_multitenancy: $scope[1]
 			);

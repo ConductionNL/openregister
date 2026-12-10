@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Files\Service\File;
 
 use OCA\OpenRegister\Files\Db\AnonymisationLogMapper;
 use OCA\OpenRegister\Files\Db\EntityRelationMapperInterface;
+use OCA\OpenRegister\Files\Service\TextExtraction\EmlParser;
 use OCA\OpenRegister\Kernel\Contracts\DetectorRecordInterface;
 use OCA\OpenRegister\Kernel\Contracts\Files\RedactionSettingsInterface;
 use OCA\OpenRegister\Service\File\ImageRedactionService;
@@ -49,6 +50,8 @@ final class DocumentRedactionServices {
 	 *                                                                null verifies without keeping the verdict on the file.
 	 * @param DetectorRecordInterface|null    $detectors              The detector version record each run stores;
 	 *                                                                null stores none.
+	 * @param EmlParser|null                  $emlParser              Parses an e-mail message for the decoded-content redaction;
+	 *                                                                null refuses e-mail messages.
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-every-redaction-path-reaches-the-seam-req-ais-004
@@ -62,6 +65,7 @@ final class DocumentRedactionServices {
 		public readonly ?ImageRedactionService $images = null,
 		public readonly ?RedactionVerdictStore $verdicts = null,
 		public readonly ?DetectorRecordInterface $detectors = null,
+		public readonly ?EmlParser $emlParser = null,
 	) {
 	}//end __construct()
 }//end class

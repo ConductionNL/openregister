@@ -16,10 +16,16 @@ use OCA\OpenRegister\Search\Db\View;
 use OCA\OpenRegister\Search\Db\ViewMapperInterface;
 use OCA\OpenRegister\Search\Service\ExampleSet\ExampleSetViewIds;
 use OCA\OpenRegister\Search\Service\ExampleSet\ExampleSetViews;
+use OCA\OpenRegister\Search\Service\ExampleSet\ExampleSetViewOwner;
+use OCA\OpenRegister\Search\Service\ViewAudience;
+use OCA\OpenRegister\Search\Service\ViewDefinition;
+use OCA\OpenRegister\Search\Service\ViewEdit;
 use OCA\OpenRegister\Search\Service\ViewService;
+use OCA\OpenRegister\Service\ExampleSet\ExampleSetBackgroundRun;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetRow;
 use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetActingAs;
@@ -34,6 +40,15 @@ use Psr\Container\ContainerInterface;
  * @spec openspec/specs/example-sets/spec.md#requirement-a-seeded-view-keeps-its-uuid
  */
 #[CoversClass(ExampleSetViews::class)]
+#[UsesClass(View::class)]
+#[UsesClass(ExampleSetViewIds::class)]
+#[UsesClass(ExampleSetViewOwner::class)]
+#[UsesClass(ViewAudience::class)]
+#[UsesClass(ViewDefinition::class)]
+#[UsesClass(ViewEdit::class)]
+#[UsesClass(ExampleSetActingAs::class)]
+#[UsesClass(ExampleSetBackgroundRun::class)]
+#[UsesClass(ExampleSetRow::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Db\View::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\ExampleSet\ExampleSetViewIds::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\ExampleSet\ExampleSetViewOwner::class)]
