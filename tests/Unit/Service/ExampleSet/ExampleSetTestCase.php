@@ -395,6 +395,14 @@ abstract class ExampleSetTestCase extends TestCase {
 			FlowService::class        => $this->flowService(),
 			FlowRunMapperInterface::class      => $this->flowRunMapper(),
 			TaskAuditMapperInterface::class => $this->taskAuditMapper(),
+			\OCA\OpenRegister\Kernel\Contracts\Processes\TaskSeedInterface::class => new \OCA\OpenRegister\Service\Task\TaskSeeds(
+				tasks: $this->taskService(),
+				mapper: $this->taskMapper(),
+				audit: $this->taskAuditMapper(),
+				calendar: $this->taskProjector(),
+				runs: new \OCA\OpenRegister\Service\Flow\FlowRunSeeds(runs: $this->flowRunMapper(), flows: $this->flowMapper())
+			),
+			\OCA\OpenRegister\Kernel\Contracts\Processes\PartyLinkSeedInterface::class => new \OCA\OpenRegister\Service\Party\PartyLinkSeeds(roles: $this->partyRoles()),
 			ExampleSetDeckStore::class => $this->deckStore(),
 			ExampleSetCollectivesStore::class => $this->collectivesStore(),
 			ExampleSetTalkStore::class => $this->talkStore(),

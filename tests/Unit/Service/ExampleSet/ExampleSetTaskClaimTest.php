@@ -22,6 +22,12 @@ use DateTime;
 use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Db\TaskAudit;
 use OCA\OpenRegister\Db\TaskAuditMapperInterface;
+use OCA\OpenRegister\Db\TaskMapper;
+use OCA\OpenRegister\Kernel\Contracts\Processes\TaskSeedInterface;
+use OCA\OpenRegister\Kernel\Contracts\TaskCalendarCopyRemoverInterface;
+use OCA\OpenRegister\Service\Flow\FlowRunSeeds;
+use OCA\OpenRegister\Service\Task\TaskSeeds;
+use OCA\OpenRegister\Service\Task\TaskServiceInterface;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetTaskClaim;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -30,21 +36,32 @@ use Psr\Container\ContainerInterface;
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetTaskClaim
  * @uses   \OCA\OpenRegister\Db\Task
  * @uses   \OCA\OpenRegister\Db\TaskAudit
+ * @uses   \OCA\OpenRegister\Service\Task\TaskSeeds
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetDateValue
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetTaskDates
  */
 class ExampleSetTaskClaimTest extends TestCase {
 
 	/**
-	 * A claim object over a container holding the given audit mapper.
+	 * A claim object over a container holding the Processes task seeds, over the given audit mapper and task.
 	 *
 	 * @param TaskAuditMapperInterface $mapper The audit mapper.
+	 * @param Task                     $task   The task the engine finds by uuid.
 	 *
 	 * @return ExampleSetTaskClaim
 	 */
-	private function claim(TaskAuditMapperInterface $mapper): ExampleSetTaskClaim {
+	private function claim(TaskAuditMapperInterface $mapper, Task $task = new Task()): ExampleSetTaskClaim {
+		$tasks = $this->createMock(TaskMapper::class);
+		$tasks->method('findByUuid')->willReturn($task);
+		$seeds = new TaskSeeds(
+			tasks: $this->createMock(TaskServiceInterface::class),
+			mapper: $tasks,
+			audit: $mapper,
+			calendar: $this->createMock(TaskCalendarCopyRemoverInterface::class),
+			runs: $this->createMock(FlowRunSeeds::class)
+		);
 		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->with(TaskAuditMapperInterface::class)->willReturn($mapper);
+		$container->method('get')->with(TaskSeedInterface::class)->willReturn($seeds);
 		return new ExampleSetTaskClaim($container);
 	}
 
@@ -114,7 +131,7 @@ class ExampleSetTaskClaimTest extends TestCase {
 			}
 		);
 
-		$this->claim($mapper)->write($task, ['claimedBy' => 'alice', 'claimedAt' => '2020-01-02T03:04:05+00:00']);
+		$this->claim($mapper, $task)->write($task, ['claimedBy' => 'alice', 'claimedAt' => '2020-01-02T03:04:05+00:00']);
 
 		$this->assertSame(
 			[42, 'claim', 'claimed', 'alice', 'internal', true, '2020-01-02T03:04:05+00:00'],

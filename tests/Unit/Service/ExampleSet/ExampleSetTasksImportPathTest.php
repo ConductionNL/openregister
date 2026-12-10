@@ -26,6 +26,10 @@ use OCA\OpenRegister\Db\FlowRunMapperInterface;
 use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Db\TaskAudit;
 use OCA\OpenRegister\Db\TaskAuditMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Processes\TaskSeedInterface;
+use OCA\OpenRegister\Kernel\Contracts\TaskCalendarCopyRemoverInterface;
+use OCA\OpenRegister\Service\Flow\FlowRunSeeds;
+use OCA\OpenRegister\Service\Task\TaskSeeds;
 use OCA\OpenRegister\Db\TaskMapper;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetRow;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetTasks;
@@ -53,6 +57,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Service\Task\TaskState
  * @uses   \OCA\OpenRegister\Db\Task
  * @uses   \OCA\OpenRegister\Db\TaskAudit
+ * @uses   \OCA\OpenRegister\Service\Task\TaskSeeds
  * @uses   \OCA\OpenRegister\Db\FlowRun
  * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetTaskCalendar
@@ -111,6 +116,16 @@ class ExampleSetTasksImportPathTest extends TestCase {
 				[TaskServiceInterface::class, $this->service],
 				[FlowRunMapperInterface::class, $this->runs],
 				[TaskAuditMapperInterface::class, $this->audits],
+				[
+					TaskSeedInterface::class,
+					new TaskSeeds(
+						tasks: $this->service,
+						mapper: $this->mapper,
+						audit: $this->audits,
+						calendar: $this->createMock(TaskCalendarCopyRemoverInterface::class),
+						runs: $this->createMock(FlowRunSeeds::class)
+					),
+				],
 			]
 		);
 		$this->tasks = new ExampleSetTasks($container);
@@ -234,6 +249,7 @@ class ExampleSetTasksImportPathTest extends TestCase {
 		$run->setContext(['resumeState' => ['other' => ['taskUuid' => 'x']], 'keep' => 1]);
 
 		$this->mapper->method('findByKey')->willReturn([]);
+		$this->mapper->method('findByUuid')->with('new-task')->willReturn($task);
 		$this->service->expects($this->once())->method('importTask')
 			->with($this->callback(static fn (TaskImport $i): bool => $i->actor === 'carol'
 				&& $i->data['key'] === 'example-set:procest/done' && $i->data['appId'] === 'procest'
