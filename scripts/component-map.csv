@@ -81,7 +81,7 @@ BackgroundJob/AuditSealJob.php,61,BackgroundJob,Compliance,Compliance/Background
 BackgroundJob/AuditTrailExportJob.php,77,BackgroundJob,Compliance,Compliance/BackgroundJob/AuditTrailExportJob.php,0,,Compliance
 BackgroundJob/AutoTransitionJob.php,104,BackgroundJob,Flows,Flows/BackgroundJob/AutoTransitionJob.php,0,,Processes
 BackgroundJob/AvgRetentionJob.php,72,BackgroundJob,Compliance,Compliance/BackgroundJob/AvgRetentionJob.php,0,,Compliance
-BackgroundJob/BackfillCalendarLinksJob.php,125,BackgroundJob,Configuration,Configuration/BackgroundJob/BackfillCalendarLinksJob.php,0,,Configuration
+BackgroundJob/BackfillCalendarLinksJob.php,125,BackgroundJob,Configuration,Configuration/BackgroundJob/BackfillCalendarLinksJob.php,0,,Integrations
 BackgroundJob/BagRefreshJob.php,42,BackgroundJob,Integrations,Integrations/BackgroundJob/BagRefreshJob.php,0,,Integrations
 BackgroundJob/BlobGroup.php,15,BackgroundJob,Compliance,Compliance/BackgroundJob/BlobGroup.php,0,,Compliance
 BackgroundJob/BlobMigrationJob.php,203,BackgroundJob,Configuration,Configuration/BackgroundJob/BlobMigrationJob.php,0,,Configuration
@@ -5147,7 +5147,8 @@ Notifications/Service/ExampleSet/ExampleSetTimelineRowsInterface.php,,Notificati
 Service/Schemas/HandoffDeclarationValidators.php,,Service,,,,,Integrations
 Db/SchemaMapper/HandoffDeclarationRefusals.php,,Db,,,,,Integrations
 Listener/HandoffDeclarationChecksListener.php,,Listener,,,,,Integrations
-BackgroundJob/Support/BackfillCalendarLinksSources.php,,BackgroundJob,,,,,Configuration
+BackgroundJob/Support/BackfillCalendarLinksPlatform.php,,BackgroundJob,,,,,Integrations
+BackgroundJob/Support/BackfillCalendarLinksSources.php,,BackgroundJob,,,,,Integrations
 BackgroundJob/Support/OAuth2TokenRefreshServices.php,,BackgroundJob,,,,,Integrations
 BackgroundJob/Support/SyncDataServices.php,,BackgroundJob,,,,,Integrations
 BackgroundJob/Support/WebhookDeliveryStores.php,,BackgroundJob,,,,,Integrations
