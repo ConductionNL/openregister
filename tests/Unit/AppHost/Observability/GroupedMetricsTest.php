@@ -47,6 +47,9 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\OpenRegister\AppHost\Observability\Source\ProviderMetricSource
  * @covers \OCA\OpenRegister\AppHost\Observability\MetricsEngine
  * @covers \OCA\OpenRegister\AppHost\Observability\MetricDescriptor
+ * @uses \OCA\OpenRegister\AppHost\Observability\AppProviderResolver
+ * @uses \OCA\OpenRegister\AppHost\Observability\DescriptorValue
+ * @uses \OCA\OpenRegister\AppHost\Observability\MetricSample
  */
 class GroupedMetricsTest extends TestCase {
 	public function testAnObjectFieldIsPublishedUnderItsMappedLabel(): void {

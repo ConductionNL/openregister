@@ -28,6 +28,9 @@ use Psr\Log\LoggerInterface;
  *
  * @covers \OCA\OpenRegister\Search\Service\Reporting\ReportStatisticsResolver
  * @covers \OCA\OpenRegister\Search\Service\Reporting\ReportRenderService
+ * @uses \OCA\OpenRegister\Search\Service\DashboardScope
+ * @uses \OCA\OpenRegister\Search\Service\Reporting\ReportContent
+ * @uses \OCA\OpenRegister\Search\Service\Reporting\ReportWriters
  */
 class ReportStatisticsResolverTest extends TestCase {
 	private DashboardAuditReads&MockObject $reads;

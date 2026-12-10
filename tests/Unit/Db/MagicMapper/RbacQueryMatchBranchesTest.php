@@ -48,6 +48,7 @@ use stdClass;
  * @uses   \OCA\OpenRegister\Service\Rbac\RuleColumns
  * @uses   \OCA\OpenRegister\Service\Rbac\RecordMetadataConditions
  * @uses \OCA\OpenRegister\Db\MagicMapper\RbacMatchValue
+ * @uses \OCA\OpenRegister\Service\Rbac\NestedMatchPath
  */
 class RbacQueryMatchBranchesTest extends TestCase {
 	use RecordingQueryBuilderTrait;
