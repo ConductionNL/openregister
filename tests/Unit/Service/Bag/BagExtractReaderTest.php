@@ -152,4 +152,15 @@ final class BagExtractReaderTest extends TestCase {
 		$this->assertCount(10000, array_unique(array_column($rows, 'identificatie')));
 		$this->assertSame('Lindelaan', $rows[0]['openbareRuimteNaam']);
 	}
+	public function testAnEmptyFileHasNoRows(): void {
+		$this->assertSame([], $this->read(''));
+	}
+
+	public function testASingleJsonObjectIsOneRecord(): void {
+		$this->assertSame([['identificatie' => '0599200000000009', 'huisnummer' => 3]], $this->read('{"identificatie":"0599200000000009","huisnummer":3}'));
+	}
+
+	public function testListEntriesThatAreNoObjectsAreSkipped(): void {
+		$this->assertSame([['identificatie' => '0599200000000010']], $this->read('["skip me", 7, {"identificatie":"0599200000000010"}]'));
+	}
 }
