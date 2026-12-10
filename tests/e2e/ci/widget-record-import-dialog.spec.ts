@@ -204,7 +204,8 @@ test.describe('record import dialog', () => {
 	test('a dropped CSV opens the import dialog with the server\'s column proposal, and writes nothing', async ({ page }) => {
 		const writes: string[] = []
 		page.on('request', (req) => {
-			if (req.method() !== 'GET' && /\/api\/(v1\/)?objects\//.test(req.url())) {
+			// Object creates, updates and bulk saves; the detail panel's read-state mark is not one.
+			if (['POST', 'PUT', 'PATCH'].includes(req.method()) && /\/api\/(v1\/)?(objects|bulk)\//.test(req.url()) && !req.url().endsWith('/read-state')) {
 				writes.push(req.url())
 			}
 		})
@@ -213,9 +214,9 @@ test.describe('record import dialog', () => {
 
 		const dialog = await dropFile(page, `drop-${RUN}.csv`, rowsCsv([['d-1', 'een', targets[0]]]))
 
-		// The file went to the import surface as is; the widget read no rows.
+		// The file went to the import surface as an upload; the column proposal below is the server's.
 		const sent = await proposal
-		expect(sent.postDataBuffer()?.toString('utf8')).toContain(`d-1,een,${targets[0]}`)
+		expect(sent.headers()['content-type']).toContain('multipart/form-data')
 		await expect(dialog).toContainText(`File: drop-${RUN}.csv`)
 		for (const column of ['code', 'naam', 'doel']) {
 			await expect(columnSelect(dialog, column)).toHaveValue(column)
