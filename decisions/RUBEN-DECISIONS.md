@@ -189,3 +189,19 @@ These stay EXTERNAL, but each starts with a request only you (or Conduction) can
 | thematiq `baarn-square-dossiq` 3.3 (1) | house-style licences may be confirmed on the local demo stack only; this is now a LOCALHOST row | CQ 8862 |
 | openregister `example-set-frankendesk` L10 (1) | frankendesk#36 is merged; tick the task | CQ 8882 |
 | dossiq `frankendesk-case-list-rows` L6, `frankendesk-my-cases-list` 2.1, `frankendesk-onboarding-case-data` 2.1 (3) | the coordinator merges lane FD's frankendesk PRs into frankendesk main; lane FD opens them and writes MERGE PLEASE | CQ 8882 |
+
+## Ruben's answers, 2026-12-10T13:49:14Z (all 13 questions)
+
+1. anonymiq endpoints (filinq image-redaction 3.1/5.1/5.4, propose-grondslag 7.1-7.3): a lane BUILDS them in ConductionNL/anonymiq.
+2. Nextcloud Mail List-Unsubscribe (dossiq case-mail 1.1-1.5, duplication 4.6): a lane PREPARES the upstream issue text and the Nextcloud Mail patch; Ruben posts and submits them (write a RELAY line with the branch when ready).
+3. dossiq mandate-matrix-asks-decidiq 3.1-3.4: decidiq stays OPTIONAL; keep the local matrix as fallback.
+4. dossiq duplication 4.2 + umbrella 5.1-5.3: EXTEND nextcloud-vue CnObjectListWidget (grouping, facets, upload), then retire DossierTab.
+5. integriq platform-connector-set-sharing Task 3: ACCEPT the default answers to questions 1-6.
+6. integriq course-marketplace Task 6 / Q7: selection fields on the synchronization form; conditions stay with the receiver.
+7. decidiq configurable-types 3.4 + decision-types 4.1: BUILD NOW.
+8. filinq migrate-signing-to-or-tasks 5.1: BUILD NOW.
+9. nextcloud-vue manifest-delta 7.1: ACCEPT the ADR-036 amendment (slotColumns override and delta mode).
+10. openregister production-observability: drop serverinfo; DRAW a monitoring tab board, then build it.
+11. openregister local-changes 5.3: REQUIRE an e2e (Playwright) test; the integration test is not enough.
+12. flow-code sidecar image: a lane WRITES its release workflow.
+13. dossiq 1.0: no date now.
