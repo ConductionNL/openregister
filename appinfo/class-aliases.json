@@ -1056,6 +1056,11 @@
 			"eager": false,
 			"service": true
 		},
+		"OCA\\OpenRegister\\Controller\\GeoController": {
+			"class": "OCA\\OpenRegister\\Search\\Controller\\GeoController",
+			"eager": false,
+			"service": true
+		},
 		"OCA\\OpenRegister\\Controller\\MapsOverviewController": {
 			"class": "OCA\\OpenRegister\\Search\\Controller\\MapsOverviewController",
 			"eager": false,

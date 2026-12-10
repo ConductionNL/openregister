@@ -646,6 +646,9 @@ final class CoreServiceBindings {
 		PlaceholderResolverInterface::class => PlaceholderResolver::class,
 		FilterPlaceholdersInterface::class => PlaceholderResolver::class,
 		PropertySearchProfileInterface::class => PropertySearchProfile::class,
+		// The object listing the Search geo endpoints reshape (X10, search.md S4c).
+		\OCA\OpenRegister\Kernel\Contracts\Core\ObjectListingInterface::class
+			=> \OCA\OpenRegister\Controller\ObjectsController::class,
 		\OCA\OpenRegister\Kernel\Contracts\SemanticProvidersInterface::class => SemanticProviderCatalogue::class,
 		\OCA\OpenRegister\Contract\IdentifierMatchInterface::class
 			=> \OCA\OpenRegister\Service\IdentifierMatch\IdentifierMatchService::class,

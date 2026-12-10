@@ -184,7 +184,6 @@ final class RoutePostureTest extends TestCase {
 		'Controller\\ObjectsController::create' => self::OBJECT_RULE,
 		'Controller\\ObjectsController::destroy' => self::OBJECT_RULE,
 		'Controller\\ObjectsController::destroyByKey' => self::OBJECT_RULE,
-		'Controller\\ObjectsController::geoSearch' => self::OBJECT_RULE,
 		'Controller\\ObjectsController::index' => self::OBJECT_RULE,
 		'Controller\\ObjectsController::objects' => self::OBJECT_RULE,
 		'Controller\\ObjectsController::patch' => self::OBJECT_RULE,
@@ -238,6 +237,7 @@ final class RoutePostureTest extends TestCase {
 		'Files\\Controller\\FilesController::verifyDigest' => self::PUBLISHED_FILE,
 		'Notifications\\Controller\\WebPushController::hexBadge' => self::PUBLIC_DOCUMENT,
 		'Notifications\\Controller\\WebPushController::hexIcon' => self::PUBLIC_DOCUMENT,
+		'Search\\Controller\\GeoController::geoSearch' => self::OBJECT_RULE,
 		'Search\\Controller\\GraphQLController::execute' => self::OBJECT_RULE,
 	];
 

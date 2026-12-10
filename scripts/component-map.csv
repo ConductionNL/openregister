@@ -5646,3 +5646,5 @@ Kernel/Contracts/Core/FacetResultCacheClearerInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/SchemaCacheHandlerInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/ObjectReadAccessInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/ObjectGrantResolverInterface.php,,Kernel,,,,,Core
+Kernel/Contracts/Core/ObjectListingInterface.php,,Kernel,,,,,Core
+Search/Controller/GeoController.php,,Search,,,,,Search

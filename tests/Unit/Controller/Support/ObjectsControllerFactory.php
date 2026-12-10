@@ -37,7 +37,7 @@ final class ObjectsControllerFactory {
 	 * @param ?GeoFilterApplier $geoFilterApplier Constructor argument.
 	 * @param ?JsonLdSerializer $jsonLdSerializer Constructor argument.
 	 * @param ?JsonLdContextService $jsonLdContextService Constructor argument.
-	 * @param ?GeoFeatureCollectionBuilder $geoFeatureBuilder Constructor argument.
+	 * @param ?GeoFeatureCollectionBuilder $geoFeatureBuilder Unused since the GeoJSON and WFS endpoints moved to GeoController; kept so positional callers keep their order.
 	 * @param ?PdokGeocoder $pdokGeocoder Constructor argument.
 	 * @param ?DeepLinkRegistryService $deepLinkRegistry Constructor argument.
 	 * @param ?IURLGenerator $relationUrlGenerator Constructor argument.
@@ -109,7 +109,6 @@ final class ObjectsControllerFactory {
 				extensions: new \OCA\OpenRegister\Controller\Support\ObjectsExtensions(
 					geo: new \OCA\OpenRegister\Controller\Support\GeoServices(
 						spatialFilter: ($geoFilterParser !== null && $geoFilterApplier !== null) ? new \OCA\OpenRegister\Search\Service\Geo\SpatialFilter(parser: $geoFilterParser, applier: $geoFilterApplier) : null,
-						geoFeatureBuilder: $geoFeatureBuilder,
 						pdokGeocoder: $pdokGeocoder,
 					),
 					linkedData: new \OCA\OpenRegister\Controller\Support\LinkedDataServices(
