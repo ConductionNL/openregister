@@ -15,6 +15,9 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 use Exception;
 use OCA\OpenRegister\Contract\SearchOptions;
 use OCA\OpenRegister\Db\MagicMapperInterface;
+use OCA\OpenRegister\Dto\DeletionAnalysis;
+use OCA\OpenRegister\Kernel\Contracts\ObjectMigration;
+use OCP\AppFramework\Db\DoesNotExistException;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\ChunkMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\FileReadRestrictionInterface;
@@ -43,6 +46,10 @@ use ReflectionMethod;
  * @uses   \OCA\OpenRegister\Service\Object\SystemOwnedProperties
  * @uses   \OCA\OpenRegister\Service\Search\ContentSnippetFinder
  * @uses   \OCA\OpenRegister\Service\Search\SnippetBuilder
+ * @uses   \OCA\OpenRegister\Dto\DeletionAnalysis
+ * @uses   \OCA\OpenRegister\Dto\DeletionEffects
+ * @uses   \OCA\OpenRegister\Service\Object\DeletionGraph\ReadableDeletionAnalysis
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\ObjectMigration
  * @uses   \OCA\OpenRegister\Exception\ValidationException
  * @uses   \OCA\OpenRegister\Service\Geo\GeoJsonGeometryValidator
  * @uses   \OCA\OpenRegister\Service\Rbac\ExplicitRevealRules
@@ -195,4 +202,36 @@ final class ObjectServiceSmallPathsTest extends TestCase {
 		$this->expectExceptionMessage('Reason missing for "bsn". Group "adres" needs a street.');
 		$this->call($service, 'enforceDeclaredShapes', [['title' => 'a']]);
 	}//end testDeclaredShapeViolationsAreRefusedTogether()
+
+	/**
+	 * A deletion analysis without entries reads back as the same verdict, with nothing to redact.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyDeletionAnalysisStaysDeletable(): void {
+		$mapper = $this->createMock(MagicMapperInterface::class);
+		$mapper->expects($this->never())->method('find');
+
+		$readable = $this->service(['objectMapper' => $mapper])->readableDeletionAnalysis(new DeletionAnalysis(deletable: true));
+
+		$this->assertTrue($readable->deletable);
+		$this->assertSame([], $readable->blockers);
+		$this->assertSame([], $readable->cascadeTargets);
+	}//end testAnEmptyDeletionAnalysisStaysDeletable()
+
+	/**
+	 * A migration whose register or schema does not resolve is refused as not found.
+	 *
+	 * @return void
+	 */
+	public function testAMigrationBetweenUnresolvedTablesIsRefused(): void {
+		$utility = $this->createMock(UtilityHandler::class);
+		$utility->method('normalizeEntity')->willReturn(null);
+
+		$this->expectException(DoesNotExistException::class);
+		$this->expectExceptionMessage('One or more registers/schemas not found');
+		$this->service(['utilityHandler' => $utility])->migrate(
+			new ObjectMigration(source: new RegisterSchemaRef(register: 1, schema: 2), target: new RegisterSchemaRef(register: 1, schema: 3), objectIds: ['u-1'], mapping: [])
+		);
+	}//end testAMigrationBetweenUnresolvedTablesIsRefused()
 }//end class
