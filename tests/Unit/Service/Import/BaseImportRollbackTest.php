@@ -121,6 +121,7 @@ final class BaseImportRollbackTest extends TestCase {
 		$this->assertNull($rollback->until(['action' => $base, 'state' => RunRecordsInterface::STATE_FAILED, 'report' => $finished]));
 		$this->assertNull($rollback->until(['action' => 'delete', 'state' => $done, 'report' => $finished]));
 		$this->assertNull($rollback->until(['action' => $base, 'state' => $done, 'report' => []]));
+		$this->assertNull($rollback->until(['action' => $base, 'state' => $done, 'report' => ['finishedAt' => 'not a moment']]), 'an unreadable end is no window');
 		$until = $rollback->until(['action' => $base, 'state' => $done, 'report' => $finished]);
 		$this->assertSame('2026-12-08T10:00:00+00:00', $until->format(DATE_ATOM));
 

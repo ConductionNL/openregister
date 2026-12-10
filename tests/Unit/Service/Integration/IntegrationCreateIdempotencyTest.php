@@ -173,6 +173,17 @@ class IntegrationCreateIdempotencyTest extends TestCase {
 		$this->assertSame([], $this->reserved);
 	}//end testAnotherUserUnderATakenKeyIsAConflict()
 
+	public function testAnAnonymousCreateIsBoundToTheAnonymousMarkerNotToAUser(): void {
+		$anonymous = new IntegrationCreateIdempotency(new IdempotentAnswerStore($this->store()));
+		$anonymous->run('k-1', 'time-tracker', $this->object(), ['minutes' => 30], fn (): array => ['id' => 'a']);
+
+		$replay = $anonymous->run('k-1', 'time-tracker', $this->object(), ['minutes' => 30], fn (): array => ['id' => 'b']);
+		$this->assertSame(['answer' => ['id' => 'a'], 'replayed' => true], $replay);
+
+		$this->expectException(IdempotencyConflictException::class);
+		$this->service()->run('k-1', 'time-tracker', $this->object(), ['minutes' => 30], fn (): array => ['id' => 'c']);
+	}//end testAnAnonymousCreateIsBoundToTheAnonymousMarkerNotToAUser()
+
 	public function testAKeyStillRunningIsAConflict(): void {
 		$service = $this->service();
 		$this->expectException(IdempotencyConflictException::class);

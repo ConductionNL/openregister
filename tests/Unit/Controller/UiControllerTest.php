@@ -217,4 +217,20 @@ class UiControllerTest extends TestCase {
 			'endpointLogs' => ['endpointLogs'],
 		];
 	}
-}
+
+	/**
+	 * A boot read that fails serves the error page with status 500 and the reason.
+	 *
+	 * @return void
+	 */
+	public function testAFailingBootReadServesTheErrorPage(): void {
+		$reads = $this->createMock(\OCA\OpenRegister\Kernel\Contracts\ShellBootReadsInterface::class);
+		$reads->expects($this->once())->method('provide')->willThrowException(new \Exception('initial state unavailable'));
+
+		$response = (new UiController('openregister', $this->request, $reads))->registers();
+
+		$this->assertSame('error', $response->getTemplateName());
+		$this->assertSame(500, $response->getStatus());
+		$this->assertSame(['error' => 'initial state unavailable'], $response->getParams());
+	}//end testAFailingBootReadServesTheErrorPage()
+}//end class

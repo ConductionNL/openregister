@@ -57,6 +57,8 @@ use OCA\OpenRegister\Service\Object\TranslationHandler;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\PropertyRbacHandler;
 use OCA\OpenRegister\Service\Rbac\AnonymousEnvelope;
+use OCA\OpenRegister\Service\Rbac\CallerContext;
+use OCA\OpenRegister\Service\Rbac\ViewerReachResolver;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\DataDownloadResponse;
@@ -77,6 +79,8 @@ use ReflectionMethod;
 
 /**
  * @covers \OCA\OpenRegister\Middleware\AnonymousEnvelopeMiddleware
+ * @uses \OCA\OpenRegister\Service\Rbac\ViewerReachResolver
+ * @uses \OCA\OpenRegister\Service\Rbac\CallerContext
  * @uses \OCA\OpenRegister\Controller\Support\ObjectReadOptions
  * @uses \OCA\OpenRegister\Controller\Support\ObjectShow
  * @uses \OCA\OpenRegister\Controller\Support\ShowServices
@@ -329,7 +333,7 @@ class AnonymousEnvelopeReadPathsTest extends TestCase {
 	 * @return string The rendered answer.
 	 */
 	private function received(string $path, bool $signedIn): string {
-		$middleware = new AnonymousEnvelopeMiddleware($this->session(signedIn: $signedIn), new AnonymousEnvelope());
+		$middleware = new AnonymousEnvelopeMiddleware($this->session(signedIn: $signedIn), $this->anonymousReach());
 
 		return (string)$middleware->afterController(
 			$this->createMock(Controller::class),
@@ -499,7 +503,7 @@ class AnonymousEnvelopeReadPathsTest extends TestCase {
 		$record = $this->record();
 		$before = $record->getMatchEnvelope();
 
-		$middleware = new AnonymousEnvelopeMiddleware($this->session(signedIn: false), new AnonymousEnvelope());
+		$middleware = new AnonymousEnvelopeMiddleware($this->session(signedIn: false), $this->anonymousReach());
 		$answer     = $middleware->afterController(
 			$this->createMock(Controller::class),
 			'show',
@@ -518,7 +522,7 @@ class AnonymousEnvelopeReadPathsTest extends TestCase {
 	 * @return void
 	 */
 	public function testOnlyDataAnswersAreRedacted(): void {
-		$middleware = new AnonymousEnvelopeMiddleware($this->session(signedIn: false), new AnonymousEnvelope());
+		$middleware = new AnonymousEnvelopeMiddleware($this->session(signedIn: false), $this->anonymousReach());
 		$controller = $this->createMock(Controller::class);
 
 		$ocs = $middleware->afterController($controller, 'x', new DataResponse(['@self' => ['owner' => self::USER_ID]]));
@@ -534,7 +538,7 @@ class AnonymousEnvelopeReadPathsTest extends TestCase {
 	 * @return void
 	 */
 	public function testASignedInAnswerIsNotRewritten(): void {
-		$middleware = new AnonymousEnvelopeMiddleware($this->session(signedIn: true), new AnonymousEnvelope());
+		$middleware = new AnonymousEnvelopeMiddleware($this->session(signedIn: true), $this->anonymousReach());
 		$record     = $this->record();
 		$answer     = new JSONResponse(['results' => [$record]]);
 
@@ -592,4 +596,15 @@ class AnonymousEnvelopeReadPathsTest extends TestCase {
 			'mcp capability' => [McpController::class, 'discoverCapability'],
 		];
 	}//end signedInOnlyRoutes()
+
+	/**
+	 * Core's viewer-reach port as the container binds it, redacting through the real envelope.
+	 *
+	 * @return ViewerReachResolver
+	 */
+	private function anonymousReach(): ViewerReachResolver {
+		$caller = new CallerContext($this->createMock(\OCP\IUserSession::class), $this->createMock(\OCP\IGroupManager::class));
+
+		return new ViewerReachResolver(caller: $caller, logger: new \Psr\Log\NullLogger(), userManager: null, envelope: new AnonymousEnvelope());
+	}//end anonymousReach()
 }//end class
