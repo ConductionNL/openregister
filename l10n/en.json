@@ -1,5 +1,17 @@
 {
     "translations": {
+        "Invalid URL provided": "Invalid URL provided",
+        "Invalid email address": "Invalid email address",
+        "File does not belong to this object": "File does not belong to this object",
+        "Current password is incorrect": "Current password is incorrect",
+        "Avatar image must be smaller than 5 MB": "Avatar image must be smaller than 5 MB",
+        "Authentication required": "Authentication required",
+        "A party query needs a search term": "A party query needs a search term",
+        "No pending deactivation request": "No pending deactivation request",
+        "Invalid expiration date": "Invalid expiration date",
+        "Link a TimeManager client or task to this object before booking time on it": "Link a TimeManager client or task to this object before booking time on it",
+        "This external table has no primary key; rows cannot be updated or deleted.": "This external table has no primary key; rows cannot be updated or deleted.",
+        "The update contains no writable columns.": "The update contains no writable columns.",
         "Photo link not found": "Photo link not found",
         "Party link not found": "Party link not found",
         "POI already linked to this object": "POI already linked to this object",

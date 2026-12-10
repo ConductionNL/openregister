@@ -1,5 +1,17 @@
 {
     "translations": {
+        "Invalid URL provided": "URL inditgada nunvalida",
+        "Invalid email address": "Adressa dad e-mail nunvalida",
+        "File does not belong to this object": "La datoteca na tutga betg tar quest object",
+        "Current password is incorrect": "Il pled-clav actual è fauss",
+        "Avatar image must be smaller than 5 MB": "Il maletg da profil sto esser pli pitschen che 5 MB",
+        "Authentication required": "Annunzia necessaria",
+        "A party query needs a search term": "Ina tschertga da partidas dovra in term da tschertga",
+        "No pending deactivation request": "Nagina dumonda da deactivaziun pendenta",
+        "Invalid expiration date": "Data da scadenza nunvalida",
+        "Link a TimeManager client or task to this object before booking time on it": "Colliai l'emprim in client u ina incumbensa TimeManager cun quest object avant che registrar temp sin el",
+        "This external table has no primary key; rows cannot be updated or deleted.": "Questa tabella externa n'ha nagina clav primara; las lingias na pon betg vegnir modifitgadas u stizzadas.",
+        "The update contains no writable columns.": "La midada na cuntegna naginas colonnas modifitgablas.",
         "Photo link not found": "Colliaziun da fotografia betg chattada",
         "Party link not found": "Colliaziun da la partida betg chattada",
         "POI already linked to this object": "Il POI è gia collià cun quest object",

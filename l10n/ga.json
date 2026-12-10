@@ -1,5 +1,17 @@
 {
     "translations": {
+        "Invalid URL provided": "Tugadh URL neamhbhailí",
+        "Invalid email address": "Seoladh ríomhphoist neamhbhailí",
+        "File does not belong to this object": "Ní bhaineann an comhad leis an réad seo",
+        "Current password is incorrect": "Tá an pasfhocal reatha mícheart",
+        "Avatar image must be smaller than 5 MB": "Caithfidh an pictiúr próifíle a bheith níos lú ná 5 MB",
+        "Authentication required": "Tá fíordheimhniú riachtanach",
+        "A party query needs a search term": "Teastaíonn téarma cuardaigh ó chuardach páirtithe",
+        "No pending deactivation request": "Níl aon iarratas díghníomhachtaithe ar feitheamh",
+        "Invalid expiration date": "Dáta éaga neamhbhailí",
+        "Link a TimeManager client or task to this object before booking time on it": "Nasc cliant nó tasc TimeManager leis an réad seo sula gcláraíonn tú am air",
+        "This external table has no primary key; rows cannot be updated or deleted.": "Níl eochair phríomhúil ag an tábla seachtrach seo; ní féidir sraitheanna a athrú ná a scriosadh.",
+        "The update contains no writable columns.": "Níl aon cholún inscríofa san athrú.",
         "Photo link not found": "Níor aimsíodh an nasc grianghraif",
         "Party link not found": "Níor aimsíodh an nasc páirtí",
         "POI already linked to this object": "Tá an POI nasctha leis an réad seo cheana",

@@ -1,5 +1,17 @@
 {
     "translations": {
+        "Invalid URL provided": "Pateiktas netinkamas URL",
+        "Invalid email address": "Netinkamas el. pašto adresas",
+        "File does not belong to this object": "Failas nepriklauso šiam objektui",
+        "Current password is incorrect": "Dabartinis slaptažodis neteisingas",
+        "Avatar image must be smaller than 5 MB": "Profilio paveikslėlis turi būti mažesnis nei 5 MB",
+        "Authentication required": "Reikia nustatyti tapatybę",
+        "A party query needs a search term": "Šalių paieškai reikia paieškos žodžio",
+        "No pending deactivation request": "Nėra laukiančios išjungimo užklausos",
+        "Invalid expiration date": "Netinkama galiojimo pabaigos data",
+        "Link a TimeManager client or task to this object before booking time on it": "Prieš registruodami laiką šiam objektui, susiekite su juo TimeManager klientą arba užduotį",
+        "This external table has no primary key; rows cannot be updated or deleted.": "Ši išorinė lentelė neturi pirminio rakto; eilučių negalima keisti ar trinti.",
+        "The update contains no writable columns.": "Pakeitime nėra rašomų stulpelių.",
         "Photo link not found": "Nuotraukos nuoroda nerasta",
         "Party link not found": "Šalies nuoroda nerasta",
         "POI already linked to this object": "POI jau susietas su šiuo objektu",

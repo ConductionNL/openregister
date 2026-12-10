@@ -1,5 +1,17 @@
 {
     "translations": {
+        "Invalid URL provided": "Ongëlteg URL uginn",
+        "Invalid email address": "Ongëlteg E-Mail-Adress",
+        "File does not belong to this object": "D'Datei gehéiert net zu dësem Objet",
+        "Current password is incorrect": "Aktuellt Passwuert ass falsch",
+        "Avatar image must be smaller than 5 MB": "D'Profilbild muss méi kleng wéi 5 MB sinn",
+        "Authentication required": "Umeldung erfuerderlech",
+        "A party query needs a search term": "Eng Parteisich brauch e Sichbegrëff",
+        "No pending deactivation request": "Keng oppe Deaktivéierungsufro",
+        "Invalid expiration date": "Ongëltegen Oflafdatum",
+        "Link a TimeManager client or task to this object before booking time on it": "Verlinkt fir d'éischt en TimeManager-Client oder eng -Aufgab mat dësem Objet, ier Dir Zäit drop bucht",
+        "This external table has no primary key; rows cannot be updated or deleted.": "Dës extern Tabell huet kee Primärschlëssel; Zeile kënnen net geännert oder geläscht ginn.",
+        "The update contains no writable columns.": "D'Ännerung enthält keng beschreiwbar Kolonnen.",
         "Photo link not found": "Fotolink net fonnt",
         "Party link not found": "Parteilink net fonnt",
         "POI already linked to this object": "De POI ass schonn mat dësem Objet verlinkt",

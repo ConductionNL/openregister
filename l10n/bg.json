@@ -1,5 +1,17 @@
 {
     "translations": {
+        "Invalid URL provided": "Посочен е невалиден URL адрес",
+        "Invalid email address": "Невалиден имейл адрес",
+        "File does not belong to this object": "Файлът не принадлежи на този обект",
+        "Current password is incorrect": "Текущата парола е грешна",
+        "Avatar image must be smaller than 5 MB": "Профилната снимка трябва да е по-малка от 5 MB",
+        "Authentication required": "Изисква се удостоверяване",
+        "A party query needs a search term": "Търсенето на страни изисква термин за търсене",
+        "No pending deactivation request": "Няма чакаща заявка за деактивиране",
+        "Invalid expiration date": "Невалидна дата на изтичане",
+        "Link a TimeManager client or task to this object before booking time on it": "Преди да отчитате време, свържете клиент или задача от TimeManager с този обект",
+        "This external table has no primary key; rows cannot be updated or deleted.": "Тази външна таблица няма първичен ключ; редовете не могат да се променят или изтриват.",
+        "The update contains no writable columns.": "Промяната не съдържа колони, в които може да се пише.",
         "Photo link not found": "Връзката със снимката не е намерена",
         "Party link not found": "Връзката със страната не е намерена",
         "POI already linked to this object": "POI вече е свързан с този обект",

@@ -1,5 +1,17 @@
 {
     "translations": {
+        "Invalid URL provided": "Esitatud URL on vigane",
+        "Invalid email address": "Vigane e-posti aadress",
+        "File does not belong to this object": "Fail ei kuulu sellele objektile",
+        "Current password is incorrect": "Praegune parool on vale",
+        "Avatar image must be smaller than 5 MB": "Profiilipilt peab olema väiksem kui 5 MB",
+        "Authentication required": "Autentimine on nõutud",
+        "A party query needs a search term": "Osapoolte otsing vajab otsingusõna",
+        "No pending deactivation request": "Ootel deaktiveerimistaotlust pole",
+        "Invalid expiration date": "Vigane aegumiskuupäev",
+        "Link a TimeManager client or task to this object before booking time on it": "Seo enne aja broneerimist selle objektiga TimeManageri klient või ülesanne",
+        "This external table has no primary key; rows cannot be updated or deleted.": "Sellel välisel tabelil pole primaarvõtit; ridu ei saa muuta ega kustutada.",
+        "The update contains no writable columns.": "Muudatus ei sisalda kirjutatavaid veerge.",
         "Photo link not found": "Fotolinki ei leitud",
         "Party link not found": "Osapoole linki ei leitud",
         "POI already linked to this object": "POI on selle objektiga juba seotud",

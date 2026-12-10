@@ -1,5 +1,17 @@
 {
     "translations": {
+        "Invalid URL provided": "URL ipprovdut mhux validu",
+        "Invalid email address": "Indirizz tal-email mhux validu",
+        "File does not belong to this object": "Il-fajl ma jappartjenix lil dan l-oġġett",
+        "Current password is incorrect": "Il-password attwali mhix korretta",
+        "Avatar image must be smaller than 5 MB": "L-istampa tal-profil trid tkun iżgħar minn 5 MB",
+        "Authentication required": "Meħtieġa l-awtentikazzjoni",
+        "A party query needs a search term": "Tfittxija ta' partijiet teħtieġ terminu ta' tfittxija",
+        "No pending deactivation request": "L-ebda talba ta' diżattivazzjoni pendenti",
+        "Invalid expiration date": "Data ta' skadenza mhux valida",
+        "Link a TimeManager client or task to this object before booking time on it": "Orbot l-ewwel klijent jew kompitu ta' TimeManager ma' dan l-oġġett qabel ma tirreġistra ħin fuqu",
+        "This external table has no primary key; rows cannot be updated or deleted.": "Din it-tabella esterna m'għandhiex ċavetta primarja; ir-ringieli ma jistgħux jinbidlu jew jitħassru.",
+        "The update contains no writable columns.": "Il-bidla ma fiha l-ebda kolonna li tista' tinkiteb.",
         "Photo link not found": "Ir-rabta mar-ritratt ma nstabitx",
         "Party link not found": "Ir-rabta mal-parti ma nstabitx",
         "POI already linked to this object": "Il-POI diġà marbut ma' dan l-oġġett",

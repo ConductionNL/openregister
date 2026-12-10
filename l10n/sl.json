@@ -1,5 +1,17 @@
 {
     "translations": {
+        "Invalid URL provided": "Podan URL ni veljaven",
+        "Invalid email address": "Neveljaven e-poštni naslov",
+        "File does not belong to this object": "Datoteka ne pripada temu predmetu",
+        "Current password is incorrect": "Trenutno geslo je napačno",
+        "Avatar image must be smaller than 5 MB": "Profilna slika mora biti manjša od 5 MB",
+        "Authentication required": "Zahtevana je overitev",
+        "A party query needs a search term": "Iskanje strank potrebuje iskalni niz",
+        "No pending deactivation request": "Ni čakajoče zahteve za deaktivacijo",
+        "Invalid expiration date": "Neveljaven datum poteka",
+        "Link a TimeManager client or task to this object before booking time on it": "Preden na ta predmet vpišete čas, z njim povežite stranko ali nalogo TimeManager",
+        "This external table has no primary key; rows cannot be updated or deleted.": "Ta zunanja tabela nima primarnega ključa; vrstic ni mogoče spreminjati ali brisati.",
+        "The update contains no writable columns.": "Sprememba ne vsebuje stolpcev, v katere je mogoče pisati.",
         "Photo link not found": "Povezave s fotografijo ni mogoče najti",
         "Party link not found": "Povezave s stranko ni mogoče najti",
         "POI already linked to this object": "POI je s tem predmetom že povezan",

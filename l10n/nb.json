@@ -1,5 +1,17 @@
 {
     "translations": {
+        "Invalid URL provided": "Ugyldig URL oppgitt",
+        "Invalid email address": "Ugyldig e-postadresse",
+        "File does not belong to this object": "Filen hører ikke til dette objektet",
+        "Current password is incorrect": "Nåværende passord er feil",
+        "Avatar image must be smaller than 5 MB": "Profilbildet må være mindre enn 5 MB",
+        "Authentication required": "Autentisering kreves",
+        "A party query needs a search term": "Et partssøk trenger et søkeord",
+        "No pending deactivation request": "Ingen ventende forespørsel om deaktivering",
+        "Invalid expiration date": "Ugyldig utløpsdato",
+        "Link a TimeManager client or task to this object before booking time on it": "Koble først en TimeManager-kunde eller -oppgave til dette objektet før du fører tid på det",
+        "This external table has no primary key; rows cannot be updated or deleted.": "Denne eksterne tabellen har ingen primærnøkkel; rader kan ikke endres eller slettes.",
+        "The update contains no writable columns.": "Endringen inneholder ingen skrivbare kolonner.",
         "Photo link not found": "Bildelenke ikke funnet",
         "Party link not found": "Partslenke ikke funnet",
         "POI already linked to this object": "POI-en er allerede koblet til dette objektet",

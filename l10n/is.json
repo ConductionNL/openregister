@@ -1,5 +1,17 @@
 {
     "translations": {
+        "Invalid URL provided": "Ógild vefslóð gefin",
+        "Invalid email address": "Ógilt netfang",
+        "File does not belong to this object": "Skráin tilheyrir ekki þessum hlut",
+        "Current password is incorrect": "Núverandi lykilorð er rangt",
+        "Avatar image must be smaller than 5 MB": "Notandamynd verður að vera minni en 5 MB",
+        "Authentication required": "Auðkenningar krafist",
+        "A party query needs a search term": "Leit að aðilum þarf leitarorð",
+        "No pending deactivation request": "Engin beiðni um óvirkjun í bið",
+        "Invalid expiration date": "Ógild gildislokadagsetning",
+        "Link a TimeManager client or task to this object before booking time on it": "Tengdu fyrst TimeManager-viðskiptavin eða -verkefni við þennan hlut áður en þú skráir tíma á hann",
+        "This external table has no primary key; rows cannot be updated or deleted.": "Þessi ytri tafla hefur engan aðallykil; ekki er hægt að breyta eða eyða línum.",
+        "The update contains no writable columns.": "Breytingin inniheldur enga skrifanlega dálka.",
         "Photo link not found": "Myndatenging fannst ekki",
         "Party link not found": "Aðilatenging fannst ekki",
         "POI already linked to this object": "POI er þegar tengt þessum hlut",

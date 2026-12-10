@@ -1,5 +1,17 @@
 {
     "translations": {
+        "Invalid URL provided": "Norādīts nederīgs URL",
+        "Invalid email address": "Nederīga e-pasta adrese",
+        "File does not belong to this object": "Fails nepieder šim objektam",
+        "Current password is incorrect": "Pašreizējā parole ir nepareiza",
+        "Avatar image must be smaller than 5 MB": "Profila attēlam jābūt mazākam par 5 MB",
+        "Authentication required": "Nepieciešama autentifikācija",
+        "A party query needs a search term": "Pušu meklēšanai vajag meklēšanas vārdu",
+        "No pending deactivation request": "Nav gaidoša deaktivizēšanas pieprasījuma",
+        "Invalid expiration date": "Nederīgs derīguma beigu datums",
+        "Link a TimeManager client or task to this object before booking time on it": "Pirms uzskaiti laiku šim objektam, piesaisti tam TimeManager klientu vai uzdevumu",
+        "This external table has no primary key; rows cannot be updated or deleted.": "Šai ārējai tabulai nav primārās atslēgas; rindas nevar mainīt vai dzēst.",
+        "The update contains no writable columns.": "Izmaiņās nav rakstāmu kolonnu.",
         "Photo link not found": "Fotoattēla saite nav atrasta",
         "Party link not found": "Puses saite nav atrasta",
         "POI already linked to this object": "POI jau ir saistīts ar šo objektu",
