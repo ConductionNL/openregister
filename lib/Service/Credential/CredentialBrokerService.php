@@ -72,7 +72,7 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\Rbac\GrantLookup;
-use OCA\OpenRegister\Service\Rbac\ObjectGrantResolver;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectGrantResolverInterface;
 use OCA\OpenRegister\Service\Sharing\ShareGrantee;
 use OCA\OpenRegister\Service\Sharing\ShareListCheck;
 use OCA\OpenRegister\Service\Sharing\SharePrincipalDeriver;
@@ -182,10 +182,10 @@ class CredentialBrokerService {
 	/**
 	 * Constructor.
 	 *
-	 * @param CredentialSources        $sources      The credential metadata, secret store and provider catalogue.
-	 * @param CredentialPrincipals     $principals   The session, organisation, group and user lookups the guards use.
-	 * @param CredentialOutbound       $outbound     The HTTP client, OAuth2 refresh and logger.
-	 * @param ObjectGrantResolver|null $objectGrants Per-object grant resolver for Guard 1d.
+	 * @param CredentialSources                 $sources      The credential metadata, secret store and provider catalogue.
+	 * @param CredentialPrincipals              $principals   The session, organisation, group and user lookups the guards use.
+	 * @param CredentialOutbound                $outbound     The HTTP client, OAuth2 refresh and logger.
+	 * @param ObjectGrantResolverInterface|null $objectGrants Per-object grant resolver for Guard 1d.
 	 *
 	 * @return void
 	 */
@@ -193,7 +193,7 @@ class CredentialBrokerService {
 		private readonly CredentialSources $sources,
 		private readonly CredentialPrincipals $principals,
 		private readonly CredentialOutbound $outbound,
-		private readonly ?ObjectGrantResolver $objectGrants = null,
+		private readonly ?ObjectGrantResolverInterface $objectGrants = null,
 	) {
 	}//end __construct()
 

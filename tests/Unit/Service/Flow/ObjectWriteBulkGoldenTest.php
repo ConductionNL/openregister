@@ -87,6 +87,14 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
  * @uses \OCA\OpenRegister\Service\Flow\Nodes\ObjectWritePlatform
  * @uses \OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteStores
  * @uses \OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteTypes
+ * @uses \OCA\OpenRegister\Contract\BulkBatchDefaults
+ * @uses \OCA\OpenRegister\Contract\BulkSaveOptions
+ * @uses \OCA\OpenRegister\Contract\ObjectDeletion
+ * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
+ * @uses \OCA\OpenRegister\Contract\ObjectPatch
+ * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
+ * @uses \OCA\OpenRegister\Contract\SaveActor
+ * @uses \OCA\OpenRegister\Contract\SavePolicy
  */
 final class ObjectWriteBulkGoldenTest extends TestCase {
 

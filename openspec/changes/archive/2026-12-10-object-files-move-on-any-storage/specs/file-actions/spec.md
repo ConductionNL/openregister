@@ -2,7 +2,7 @@
 
 ### Requirement: Existing files move into OpenRegister's own account (REQ-OFOA-004)
 
-On upgrade the system SHALL move every managed register and object folder that sits in a person's home into the `openregister` account's home. The move SHALL keep every file id and folder id. Tags, OpenRegister file records, extracted text and published links SHALL keep working on the moved files. A folder the step cannot move SHALL stay where it is, SHALL be logged and SHALL be counted. The step SHALL NOT delete any file. Running the step again SHALL move only what is left. The step SHALL move files on any storage backend, including S3 primary storage and with server-side encryption on, through the Files API so the file id survives. Only when it cannot read the storage that holds a tree SHALL it move nothing there, leave the files where they are and tell the admin why. A file that a move still gives a new id SHALL be counted and logged with its old and new id. `occ openregister:files:move-to-account --dry-run` SHALL report what a run would move, and on which storage, without moving anything. The step SHALL set the `openregister` account's quota to unlimited unless an admin already set one. Until a run of the step leaves no folder behind, the system SHALL treat an `Open Registers` tree in any home as managed; once a run leaves nothing behind and is not refused, the system SHALL treat only the `openregister` account's home as managed, until a later run leaves a folder behind again.
+On upgrade the system SHALL move every managed register and object folder that sits in a person's home into the `openregister` account's home. The move SHALL keep every file id and folder id. Tags, OpenRegister file records, extracted text, published links and shares with people SHALL keep working on the moved files: every share of a moved file SHALL name the `openregister` account as its owner and initiator, except a share made with that account itself. A folder the step cannot move SHALL stay where it is, SHALL be logged and SHALL be counted. The step SHALL NOT delete any file. Running the step again SHALL move only what is left. The step SHALL move files on any storage backend, including S3 primary storage and with server-side encryption on, through the Files API so the file id survives. Only when it cannot read the storage that holds a tree SHALL it move nothing there, leave the files where they are and tell the admin why. A file that a move still gives a new id SHALL be counted and logged with its old and new id. `occ openregister:files:move-to-account --dry-run` SHALL report what a run would move, and on which storage, without moving anything. The step SHALL set the `openregister` account's quota to unlimited unless an admin already set one. Until a run of the step leaves no folder behind, the system SHALL treat an `Open Registers` tree in any home as managed; once a run leaves nothing behind and is not refused, the system SHALL treat only the `openregister` account's home as managed, until a later run leaves a folder behind again.
 
 #### Scenario: An intake's attachments migrate
 
@@ -18,8 +18,16 @@ On upgrade the system SHALL move every managed register and object folder that s
 - **GIVEN** a published attachment with a public link token
 - **WHEN** the migration step moves its folder
 - **THEN** the public link returns the same file
-- **AND** the share's owner is the `openregister` account
+- **AND** the share's owner and initiator are the `openregister` account
 - @e2e exclude {public share after migration; covered by a repair-step integration test}
+
+#### Scenario: A colleague's share keeps working after the move
+
+- **GIVEN** `dave` shared a file in his `Open Registers` tree with `admin`
+- **WHEN** the migration step moves the file
+- **THEN** `admin` still opens the file through the share
+- **AND** the share's owner and initiator are the `openregister` account
+- @e2e exclude {share after migration; proven live on NC34 + PostgreSQL 16 (S3 primary and server-side encryption), unit-tested on the re-owner}
 
 #### Scenario: Two homes hold folders for the same register
 

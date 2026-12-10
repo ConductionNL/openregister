@@ -21,7 +21,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\BackgroundJob\AuditExportSource;
-use OCA\OpenRegister\Service\Rbac\CallerContext;
 use OCA\OpenRegister\Tests\Support\AuditTrailListing;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\AuditTrailControllerFactory;
 use OCA\OpenRegister\Controller\AuditTrailController;
@@ -144,11 +143,11 @@ class AuditTrailObjectHistoryForReadersTest extends TestCase {
 				$this->readAccess,
 				new ObjectHistoryServices(
 					$this->auditTrailMapper,
-					new HistoryEntryRedactor($properties),
+					new HistoryEntryRedactor($properties, new \OCA\OpenRegister\Service\Rbac\ExplicitReveal()),
 					$this->registerMapper
 				),
 				$this->purposeGuard,
-				new ReadEventVisibility($appConfig, new CallerContext($this->userSession, $this->groupManager))
+				new ReadEventVisibility($appConfig, $this->userSession, $this->groupManager)
 			)
 		);
 	}
