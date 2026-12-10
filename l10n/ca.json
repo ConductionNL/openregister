@@ -1,5 +1,16 @@
 {
     "translations": {
+        "Unknown verb: %s": "Acció de permís desconeguda: %s",
+        "Invalid permissions: %s": "Permisos no vàlids: %s",
+        "Unknown integration: %s": "Integració desconeguda: %s",
+        "Integration not available: %s": "Integració no disponible: %s",
+        "Unknown agent: %s": "Agent desconegut: %s",
+        "Version %s cannot succeed itself.": "La versió %s no pot succeir-se a si mateixa.",
+        "The special right %s is never given to everybody": "El dret especial %s mai no es dona a tothom",
+        "Presentation %s must be a list of property names": "La presentació %s ha de ser una llista de noms de propietats",
+        "The deny of \"%s\" must be a list of principals": "La denegació de «%s» ha de ser una llista de principals",
+        "The deny of \"%s\" names a principal that is not a name": "La denegació de «%s» indica un principal que no és un nom",
+        "The base holds two tables named \"%s\".": "La base té dues taules anomenades «%s».",
         "This object already has a draft with the key \"%s\".": "Aquest objecte ja té un esborrany amb la clau «%s».",
         "View is not a kanban view (viewType is \"%s\")": "La vista no és una vista kanban (viewType és «%s»)",
         "View is not a calendar view (viewType is \"%s\")": "La vista no és una vista de calendari (viewType és «%s»)",

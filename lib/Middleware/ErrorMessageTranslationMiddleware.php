@@ -136,6 +136,17 @@ class ErrorMessageTranslationMiddleware extends Middleware {
 		'NocoDB at %s could not be reached.',
 		'Unknown action: %s',
 		'Invalid share scope: %s',
+		'Unknown verb: %s',
+		'Invalid permissions: %s',
+		'Unknown integration: %s',
+		'Integration not available: %s',
+		'Unknown agent: %s',
+		'Version %s cannot succeed itself.',
+		'The special right %s is never given to everybody',
+		'Presentation %s must be a list of property names',
+		'The deny of "%s" must be a list of principals',
+		'The deny of "%s" names a principal that is not a name',
+		'The base holds two tables named "%s".',
 	];
 
 	/**

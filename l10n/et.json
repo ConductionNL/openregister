@@ -1,5 +1,16 @@
 {
     "translations": {
+        "Unknown verb: %s": "Tundmatu õiguste toiming: %s",
+        "Invalid permissions: %s": "Vigased õigused: %s",
+        "Unknown integration: %s": "Tundmatu integratsioon: %s",
+        "Integration not available: %s": "Integratsioon pole saadaval: %s",
+        "Unknown agent: %s": "Tundmatu agent: %s",
+        "Version %s cannot succeed itself.": "Versioon %s ei saa iseennast järgida.",
+        "The special right %s is never given to everybody": "Eriõigust %s ei anta kunagi kõigile",
+        "Presentation %s must be a list of property names": "Esitlus %s peab olema omaduste nimede loend",
+        "The deny of \"%s\" must be a list of principals": "Keeld „%s“ peab olema subjektide loend",
+        "The deny of \"%s\" names a principal that is not a name": "Keeld „%s“ nimetab subjekti, mis pole nimi",
+        "The base holds two tables named \"%s\".": "Baasis on kaks tabelit nimega „%s“.",
         "This object already has a draft with the key \"%s\".": "Sellel objektil on juba mustand võtmega „%s“.",
         "View is not a kanban view (viewType is \"%s\")": "Vaade pole kanban-vaade (viewType on „%s“)",
         "View is not a calendar view (viewType is \"%s\")": "Vaade pole kalendrivaade (viewType on „%s“)",

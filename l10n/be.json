@@ -1,5 +1,16 @@
 {
     "translations": {
+        "Unknown verb: %s": "Невядомае дзеянне правоў: %s",
+        "Invalid permissions: %s": "Няправільныя правы: %s",
+        "Unknown integration: %s": "Невядомая інтэграцыя: %s",
+        "Integration not available: %s": "Інтэграцыя недаступная: %s",
+        "Unknown agent: %s": "Невядомы агент: %s",
+        "Version %s cannot succeed itself.": "Версія %s не можа змяняць сама сябе.",
+        "The special right %s is never given to everybody": "Асаблівае права %s ніколі не даецца ўсім",
+        "Presentation %s must be a list of property names": "Прадстаўленне %s павінна быць спісам назваў уласцівасцей",
+        "The deny of \"%s\" must be a list of principals": "Забарона «%s» павінна быць спісам суб’ектаў",
+        "The deny of \"%s\" names a principal that is not a name": "Забарона «%s» называе суб’ект, які не з’яўляецца імем",
+        "The base holds two tables named \"%s\".": "База мае дзве табліцы з назвай «%s».",
         "This object already has a draft with the key \"%s\".": "У гэтага аб’екта ўжо ёсць чарнавік з ключом «%s».",
         "View is not a kanban view (viewType is \"%s\")": "Выгляд не з’яўляецца выглядам канбан (viewType — «%s»)",
         "View is not a calendar view (viewType is \"%s\")": "Выгляд не з’яўляецца выглядам календара (viewType — «%s»)",

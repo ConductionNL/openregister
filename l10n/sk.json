@@ -1,5 +1,16 @@
 {
     "translations": {
+        "Unknown verb: %s": "Neznáma akcia oprávnení: %s",
+        "Invalid permissions: %s": "Neplatné oprávnenia: %s",
+        "Unknown integration: %s": "Neznáma integrácia: %s",
+        "Integration not available: %s": "Integrácia nie je dostupná: %s",
+        "Unknown agent: %s": "Neznámy agent: %s",
+        "Version %s cannot succeed itself.": "Verzia %s nemôže nasledovať sama seba.",
+        "The special right %s is never given to everybody": "Osobitné právo %s sa nikdy nedáva všetkým",
+        "Presentation %s must be a list of property names": "Prezentácia %s musí byť zoznam názvov vlastností",
+        "The deny of \"%s\" must be a list of principals": "Zákaz „%s“ musí byť zoznam subjektov",
+        "The deny of \"%s\" names a principal that is not a name": "Zákaz „%s“ uvádza subjekt, ktorý nie je menom",
+        "The base holds two tables named \"%s\".": "Báza obsahuje dve tabuľky s názvom „%s“.",
         "This object already has a draft with the key \"%s\".": "Tento objekt už má koncept s kľúčom „%s“.",
         "View is not a kanban view (viewType is \"%s\")": "Zobrazenie nie je kanbanové zobrazenie (viewType je „%s“)",
         "View is not a calendar view (viewType is \"%s\")": "Zobrazenie nie je kalendárové zobrazenie (viewType je „%s“)",

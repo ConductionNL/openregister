@@ -1,5 +1,16 @@
 {
     "translations": {
+        "Unknown verb: %s": "Veprim të drejtash i panjohur: %s",
+        "Invalid permissions: %s": "Leje të pavlefshme: %s",
+        "Unknown integration: %s": "Integrim i panjohur: %s",
+        "Integration not available: %s": "Integrimi nuk është i disponueshëm: %s",
+        "Unknown agent: %s": "Agjent i panjohur: %s",
+        "Version %s cannot succeed itself.": "Versioni %s nuk mund të pasojë veten.",
+        "The special right %s is never given to everybody": "E drejta e veçantë %s nuk u jepet kurrë të gjithëve",
+        "Presentation %s must be a list of property names": "Paraqitja %s duhet të jetë listë emrash vetish",
+        "The deny of \"%s\" must be a list of principals": "Mohimi i \"%s\" duhet të jetë listë subjektesh",
+        "The deny of \"%s\" names a principal that is not a name": "Mohimi i \"%s\" emërton një subjekt që nuk është emër",
+        "The base holds two tables named \"%s\".": "Baza ka dy tabela me emrin \"%s\".",
         "This object already has a draft with the key \"%s\".": "Ky objekt ka tashmë një draft me çelësin \"%s\".",
         "View is not a kanban view (viewType is \"%s\")": "Pamja nuk është pamje kanban (viewType është \"%s\")",
         "View is not a calendar view (viewType is \"%s\")": "Pamja nuk është pamje kalendari (viewType është \"%s\")",
