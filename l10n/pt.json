@@ -3292,7 +3292,19 @@
         "You do not have permission to revert this object": "Não tem permissão para reverter este objeto",
         "You may not change this object.": "Não pode alterar este objeto.",
         "An owner cannot be set through a save. Use the ownership endpoint to hand a record over.": "Não é possível definir um proprietário ao guardar. Use o endpoint de propriedade para transferir um registo.",
-        "This credential is still in use. Point these settings at another credential first, or delete with force=true.": "Esta credencial ainda está em uso. Aponte primeiro estas definições para outra credencial, ou elimine com force=true."
+        "This credential is still in use. Point these settings at another credential first, or delete with force=true.": "Esta credencial ainda está em uso. Aponte primeiro estas definições para outra credencial, ou elimine com force=true.",
+        "Only the person who started this draft can change it.": "Só a pessoa que iniciou este rascunho o pode alterar.",
+        "You may not delete this object.": "Não pode eliminar este objeto.",
+        "You do not have permission to read this object.": "Não tem permissão para ler este objeto.",
+        "You do not have permission to update this object.": "Não tem permissão para atualizar este objeto.",
+        "Watching an object requires a signed-in user": "Para seguir um objeto tem de ter sessão iniciada",
+        "Only the owner or an administrator may change who follows this object": "Só o proprietário ou um administrador pode alterar quem segue este objeto",
+        "A share cannot carry more than you may do with this object": "Uma partilha não pode permitir mais do que pode fazer com este objeto",
+        "Only the owner or an administrator may change sharing on this object": "Só o proprietário ou um administrador pode alterar a partilha deste objeto",
+        "Sign in to take ownership of a record": "Inicie sessão para assumir a propriedade de um registo",
+        "Only the owner or an administrator may change who owns this record": "Só o proprietário ou um administrador pode alterar quem é o proprietário deste registo",
+        "Only an administrator may assign a record to somebody else": "Só um administrador pode atribuir um registo a outra pessoa",
+        "Authentication is required for this object action": "Esta ação sobre o objeto requer autenticação"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

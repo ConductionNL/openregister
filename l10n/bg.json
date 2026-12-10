@@ -3292,7 +3292,19 @@
         "You do not have permission to revert this object": "Нямате разрешение да възстановите този обект",
         "You may not change this object.": "Нямате право да променяте този обект.",
         "An owner cannot be set through a save. Use the ownership endpoint to hand a record over.": "Собственик не може да бъде зададен при запис. Използвайте крайната точка за собственост, за да предадете запис.",
-        "This credential is still in use. Point these settings at another credential first, or delete with force=true.": "Тези идентификационни данни все още се използват. Първо насочете тези настройки към други идентификационни данни или изтрийте с force=true."
+        "This credential is still in use. Point these settings at another credential first, or delete with force=true.": "Тези идентификационни данни все още се използват. Първо насочете тези настройки към други идентификационни данни или изтрийте с force=true.",
+        "Only the person who started this draft can change it.": "Само човекът, който е започнал тази чернова, може да я променя.",
+        "You may not delete this object.": "Нямате право да изтривате този обект.",
+        "You do not have permission to read this object.": "Нямате разрешение да четете този обект.",
+        "You do not have permission to update this object.": "Нямате разрешение да актуализирате този обект.",
+        "Watching an object requires a signed-in user": "За да следите обект, трябва да сте влезли",
+        "Only the owner or an administrator may change who follows this object": "Само собственикът или администратор може да променя кой следи този обект",
+        "A share cannot carry more than you may do with this object": "Споделянето не може да позволява повече, отколкото вие можете да правите с този обект",
+        "Only the owner or an administrator may change sharing on this object": "Само собственикът или администратор може да променя споделянето на този обект",
+        "Sign in to take ownership of a record": "Влезте, за да поемете собствеността върху запис",
+        "Only the owner or an administrator may change who owns this record": "Само собственикът или администратор може да променя кой притежава този запис",
+        "Only an administrator may assign a record to somebody else": "Само администратор може да възлага запис на някой друг",
+        "Authentication is required for this object action": "Това действие с обекта изисква удостоверяване"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

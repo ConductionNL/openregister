@@ -3292,7 +3292,19 @@
         "You do not have permission to revert this object": "Dir hutt net d'Erlaabnis, dësen Objet zréckzesetzen",
         "You may not change this object.": "Dir däerft dësen Objet net änneren.",
         "An owner cannot be set through a save. Use the ownership endpoint to hand a record over.": "E Besëtzer kann net beim Späicheren agestallt ginn. Benotzt den Eegentums-Endpunkt, fir en Datesaz ofzeginn.",
-        "This credential is still in use. Point these settings at another credential first, or delete with force=true.": "Dës Zougangsdaten ginn nach benotzt. Weist dës Astellungen als éischt op aner Zougangsdaten, oder läscht mat force=true."
+        "This credential is still in use. Point these settings at another credential first, or delete with force=true.": "Dës Zougangsdaten ginn nach benotzt. Weist dës Astellungen als éischt op aner Zougangsdaten, oder läscht mat force=true.",
+        "Only the person who started this draft can change it.": "Nëmmen déi Persoun, déi dësen Entworf ugefaangen huet, kann en änneren.",
+        "You may not delete this object.": "Dir däerft dësen Objet net läschen.",
+        "You do not have permission to read this object.": "Dir hutt net d'Erlaabnis, dësen Objet ze liesen.",
+        "You do not have permission to update this object.": "Dir hutt net d'Erlaabnis, dësen Objet ze aktualiséieren.",
+        "Watching an object requires a signed-in user": "Fir engem Objet ze verfollegen, musst Dir ugemellt sinn",
+        "Only the owner or an administrator may change who follows this object": "Nëmmen de Besëtzer oder en Administrateur däerf änneren, wien dësem Objet nogeet",
+        "A share cannot carry more than you may do with this object": "Eng Deelung kann net méi erlaben, wéi Dir selwer mat dësem Objet maache däerft",
+        "Only the owner or an administrator may change sharing on this object": "Nëmmen de Besëtzer oder en Administrateur däerf d'Deelung vun dësem Objet änneren",
+        "Sign in to take ownership of a record": "Mellt Iech un, fir d'Besëtzerschaft vun engem Datesaz z'iwwerhuelen",
+        "Only the owner or an administrator may change who owns this record": "Nëmmen de Besëtzer oder en Administrateur däerf änneren, wiem dësen Datesaz gehéiert",
+        "Only an administrator may assign a record to somebody else": "Nëmmen en Administrateur däerf en Datesaz engem aneren zouweisen",
+        "Authentication is required for this object action": "Fir dës Objetaktioun ass eng Authentifizéierung néideg"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

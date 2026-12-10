@@ -3292,7 +3292,19 @@
         "You do not have permission to revert this object": "Sinulla ei ole oikeutta palauttaa tätä objektia",
         "You may not change this object.": "Et saa muuttaa tätä objektia.",
         "An owner cannot be set through a save. Use the ownership endpoint to hand a record over.": "Omistajaa ei voi asettaa tallennuksen yhteydessä. Siirrä tietue omistajuuden päätepisteen kautta.",
-        "This credential is still in use. Point these settings at another credential first, or delete with force=true.": "Tämä tunnistetieto on yhä käytössä. Ohjaa nämä asetukset ensin toiseen tunnistetietoon tai poista käyttäen force=true."
+        "This credential is still in use. Point these settings at another credential first, or delete with force=true.": "Tämä tunnistetieto on yhä käytössä. Ohjaa nämä asetukset ensin toiseen tunnistetietoon tai poista käyttäen force=true.",
+        "Only the person who started this draft can change it.": "Vain luonnoksen aloittanut henkilö voi muuttaa sitä.",
+        "You may not delete this object.": "Et saa poistaa tätä objektia.",
+        "You do not have permission to read this object.": "Sinulla ei ole oikeutta lukea tätä objektia.",
+        "You do not have permission to update this object.": "Sinulla ei ole oikeutta päivittää tätä objektia.",
+        "Watching an object requires a signed-in user": "Objektin seuraaminen edellyttää sisäänkirjautumista",
+        "Only the owner or an administrator may change who follows this object": "Vain omistaja tai ylläpitäjä voi muuttaa sitä, kuka seuraa tätä objektia",
+        "A share cannot carry more than you may do with this object": "Jako ei voi sallia enempää kuin mitä itse saat tehdä tällä objektilla",
+        "Only the owner or an administrator may change sharing on this object": "Vain omistaja tai ylläpitäjä voi muuttaa tämän objektin jakamista",
+        "Sign in to take ownership of a record": "Kirjaudu sisään ottaaksesi tietueen omistukseesi",
+        "Only the owner or an administrator may change who owns this record": "Vain omistaja tai ylläpitäjä voi muuttaa tämän tietueen omistajaa",
+        "Only an administrator may assign a record to somebody else": "Vain ylläpitäjä voi osoittaa tietueen jollekulle toiselle",
+        "Authentication is required for this object action": "Tämä objektitoiminto edellyttää tunnistautumista"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

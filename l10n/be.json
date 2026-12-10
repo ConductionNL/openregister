@@ -3298,7 +3298,19 @@
         "You do not have permission to revert this object": "У Вас няма дазволу вярнуць гэты аб'ект",
         "You may not change this object.": "Вам нельга змяняць гэты аб'ект.",
         "An owner cannot be set through a save. Use the ownership endpoint to hand a record over.": "Уладальніка нельга задаць пры захаванні. Каб перадаць запіс, выкарыстоўвайце канечны пункт уласнасці.",
-        "This credential is still in use. Point these settings at another credential first, or delete with force=true.": "Гэтыя ўліковыя даныя яшчэ выкарыстоўваюцца. Спачатку ўкажыце ў гэтых наладах іншыя ўліковыя даныя або выдаліце з force=true."
+        "This credential is still in use. Point these settings at another credential first, or delete with force=true.": "Гэтыя ўліковыя даныя яшчэ выкарыстоўваюцца. Спачатку ўкажыце ў гэтых наладах іншыя ўліковыя даныя або выдаліце з force=true.",
+        "Only the person who started this draft can change it.": "Змяніць гэты чарнавік можа толькі той, хто яго пачаў.",
+        "You may not delete this object.": "Вам нельга выдаляць гэты аб'ект.",
+        "You do not have permission to read this object.": "У Вас няма дазволу чытаць гэты аб'ект.",
+        "You do not have permission to update this object.": "У Вас няма дазволу абнаўляць гэты аб'ект.",
+        "Watching an object requires a signed-in user": "Каб сачыць за аб'ектам, трэба ўвайсці",
+        "Only the owner or an administrator may change who follows this object": "Толькі ўладальнік або адміністратар можа змяняць, хто сочыць за гэтым аб'ектам",
+        "A share cannot carry more than you may do with this object": "Абагульванне не можа дазваляць больш, чым Вы самі можаце рабіць з гэтым аб'ектам",
+        "Only the owner or an administrator may change sharing on this object": "Толькі ўладальнік або адміністратар можа змяняць абагульванне гэтага аб'екта",
+        "Sign in to take ownership of a record": "Увайдзіце, каб стаць уладальнікам запісу",
+        "Only the owner or an administrator may change who owns this record": "Толькі ўладальнік або адміністратар можа змяняць уладальніка гэтага запісу",
+        "Only an administrator may assign a record to somebody else": "Толькі адміністратар можа прызначыць запіс камусьці іншаму",
+        "Authentication is required for this object action": "Для гэтага дзеяння з аб'ектам патрэбна аўтэнтыфікацыя"
     },
     "pluralForm": "nplurals=4; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : n%10==0 || (n%10>=5 && n%10<=9) || (n%100>=11 && n%100<=14)? 2 : 3);",
     "plurals": {

@@ -3291,7 +3291,19 @@
         "You may not lock this object.": "You may not lock this object.",
         "You do not have permission to revert this object": "You do not have permission to revert this object",
         "You may not change this object.": "You may not change this object.",
-        "An owner cannot be set through a save. Use the ownership endpoint to hand a record over.": "An owner cannot be set through a save. Use the ownership endpoint to hand a record over."
+        "An owner cannot be set through a save. Use the ownership endpoint to hand a record over.": "An owner cannot be set through a save. Use the ownership endpoint to hand a record over.",
+        "Only the person who started this draft can change it.": "Only the person who started this draft can change it.",
+        "You may not delete this object.": "You may not delete this object.",
+        "You do not have permission to read this object.": "You do not have permission to read this object.",
+        "You do not have permission to update this object.": "You do not have permission to update this object.",
+        "Watching an object requires a signed-in user": "Watching an object requires a signed-in user",
+        "Only the owner or an administrator may change who follows this object": "Only the owner or an administrator may change who follows this object",
+        "A share cannot carry more than you may do with this object": "A share cannot carry more than you may do with this object",
+        "Only the owner or an administrator may change sharing on this object": "Only the owner or an administrator may change sharing on this object",
+        "Sign in to take ownership of a record": "Sign in to take ownership of a record",
+        "Only the owner or an administrator may change who owns this record": "Only the owner or an administrator may change who owns this record",
+        "Only an administrator may assign a record to somebody else": "Only an administrator may assign a record to somebody else",
+        "Authentication is required for this object action": "Authentication is required for this object action"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

@@ -3295,7 +3295,19 @@
         "You do not have permission to revert this object": "Nu aveți permisiunea de a readuce acest obiect la o versiune anterioară",
         "You may not change this object.": "Nu aveți voie să modificați acest obiect.",
         "An owner cannot be set through a save. Use the ownership endpoint to hand a record over.": "Un proprietar nu poate fi setat la salvare. Folosiți endpointul de proprietate pentru a preda o înregistrare.",
-        "This credential is still in use. Point these settings at another credential first, or delete with force=true.": "Această credențială este încă folosită. Îndreptați mai întâi aceste setări spre o altă credențială sau ștergeți cu force=true."
+        "This credential is still in use. Point these settings at another credential first, or delete with force=true.": "Această credențială este încă folosită. Îndreptați mai întâi aceste setări spre o altă credențială sau ștergeți cu force=true.",
+        "Only the person who started this draft can change it.": "Doar persoana care a început această ciornă o poate modifica.",
+        "You may not delete this object.": "Nu aveți voie să ștergeți acest obiect.",
+        "You do not have permission to read this object.": "Nu aveți permisiunea de a citi acest obiect.",
+        "You do not have permission to update this object.": "Nu aveți permisiunea de a actualiza acest obiect.",
+        "Watching an object requires a signed-in user": "Pentru a urmări un obiect trebuie să fiți autentificat",
+        "Only the owner or an administrator may change who follows this object": "Doar proprietarul sau un administrator poate schimba cine urmărește acest obiect",
+        "A share cannot carry more than you may do with this object": "O partajare nu poate permite mai mult decât puteți face cu acest obiect",
+        "Only the owner or an administrator may change sharing on this object": "Doar proprietarul sau un administrator poate schimba partajarea acestui obiect",
+        "Sign in to take ownership of a record": "Autentificați-vă pentru a prelua proprietatea unei înregistrări",
+        "Only the owner or an administrator may change who owns this record": "Doar proprietarul sau un administrator poate schimba proprietarul acestei înregistrări",
+        "Only an administrator may assign a record to somebody else": "Doar un administrator poate atribui o înregistrare altcuiva",
+        "Authentication is required for this object action": "Această acțiune asupra obiectului necesită autentificare"
     },
     "pluralForm": "nplurals=3; plural=(n==1?0:(((n%100>19)||((n%100==0)&&(n!=0)))?2:1));",
     "plurals": {

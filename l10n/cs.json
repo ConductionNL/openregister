@@ -3298,7 +3298,19 @@
         "You do not have permission to revert this object": "Nemáte oprávnění vrátit tento objekt",
         "You may not change this object.": "Tento objekt nesmíte měnit.",
         "An owner cannot be set through a save. Use the ownership endpoint to hand a record over.": "Vlastníka nelze nastavit při uložení. K předání záznamu použijte koncový bod vlastnictví.",
-        "This credential is still in use. Point these settings at another credential first, or delete with force=true.": "Tyto přihlašovací údaje se stále používají. Nejprve nasměrujte tato nastavení na jiné přihlašovací údaje, nebo smažte s force=true."
+        "This credential is still in use. Point these settings at another credential first, or delete with force=true.": "Tyto přihlašovací údaje se stále používají. Nejprve nasměrujte tato nastavení na jiné přihlašovací údaje, nebo smažte s force=true.",
+        "Only the person who started this draft can change it.": "Tento koncept může změnit pouze osoba, která ho začala.",
+        "You may not delete this object.": "Tento objekt nesmíte smazat.",
+        "You do not have permission to read this object.": "Nemáte oprávnění číst tento objekt.",
+        "You do not have permission to update this object.": "Nemáte oprávnění aktualizovat tento objekt.",
+        "Watching an object requires a signed-in user": "Ke sledování objektu musíte být přihlášeni",
+        "Only the owner or an administrator may change who follows this object": "Kdo sleduje tento objekt, smí měnit pouze vlastník nebo správce",
+        "A share cannot carry more than you may do with this object": "Sdílení nemůže povolit více, než sami smíte s tímto objektem dělat",
+        "Only the owner or an administrator may change sharing on this object": "Sdílení tohoto objektu smí měnit pouze vlastník nebo správce",
+        "Sign in to take ownership of a record": "Přihlaste se, abyste mohli převzít vlastnictví záznamu",
+        "Only the owner or an administrator may change who owns this record": "Vlastníka tohoto záznamu smí měnit pouze vlastník nebo správce",
+        "Only an administrator may assign a record to somebody else": "Přiřadit záznam někomu jinému smí pouze správce",
+        "Authentication is required for this object action": "Tato akce s objektem vyžaduje ověření"
     },
     "pluralForm": "nplurals=4; plural=(n == 1 && n % 1 == 0) ? 0 : (n >= 2 && n <= 4 && n % 1 == 0) ? 1: (n % 1 != 0 ) ? 2 : 3;",
     "plurals": {
