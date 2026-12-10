@@ -1,0 +1,1 @@
+"use strict";(Array.isArray(globalThis.webpackChunkopenregister_docs)?globalThis.webpackChunkopenregister_docs:globalThis.webpackChunkopenregister_docs=[]).push([[3363],{73254(e){e.exports=JSON.parse('{"name":"docusaurus-plugin-redoc","id":"open-register"}')}}]);

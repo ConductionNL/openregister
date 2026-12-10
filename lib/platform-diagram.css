@@ -105,7 +105,7 @@ platform-diagram .box-wrap:hover { z-index: 20; }
 
 /* ---- List-box ---- */
 platform-diagram .box {
-  background: white;
+  background: var(--conduction-color-surface-card);
   border: 1px solid var(--c-cobalt-200);
   border-radius: var(--radius-md);
   padding: 18px 20px;
@@ -127,7 +127,7 @@ platform-diagram .row {
   margin: 0;
   box-sizing: border-box;
   padding: 6px 0;
-  font-size: 13px; color: var(--c-cobalt-700);
+  font-size: 13px; color: var(--conduction-color-text-body);
   cursor: default;
   flex-wrap: nowrap;
   position: relative;
@@ -161,10 +161,10 @@ platform-diagram .row .name { font-weight: 500; transition: color 140ms ease; }
 platform-diagram .row .meta {
   margin-left: auto;
   font-family: var(--conduction-typography-font-family-code);
-  font-size: 10px; color: var(--c-cobalt-400);
+  font-size: 10px; color: var(--conduction-color-text-muted);
   letter-spacing: 0.06em; text-transform: uppercase;
 }
-platform-diagram .row:hover .name { color: var(--c-blue-cobalt); }
+platform-diagram .row:hover .name { color: var(--conduction-color-text-default); }
 
 /* App description: absolute-positioned tooltip below the row, so hover
    doesn't change the box's height (keeps neighbouring components still). */
@@ -415,12 +415,12 @@ platform-diagram .box-wrap.app-builder {
    set the cluster styles like every other list — OpenBuild is a real app. */
 platform-diagram .box-wrap.app-builder.has-badge .box {
   border-style: dashed;
-  background: var(--c-cobalt-50);
+  background: var(--conduction-color-surface-subtle);
   opacity: 0.92;
 }
-platform-diagram .box-wrap.app-builder.has-badge .row { color: var(--c-cobalt-400); font-style: italic; }
+platform-diagram .box-wrap.app-builder.has-badge .row { color: var(--conduction-color-text-muted); font-style: italic; }
 platform-diagram .box-wrap.app-builder.has-badge .row .desc { font-style: normal; }
-platform-diagram .box-wrap.app-builder.has-badge .row:hover .name { color: var(--c-cobalt-700); }
+platform-diagram .box-wrap.app-builder.has-badge .row:hover .name { color: var(--conduction-color-text-body); }
 
 /* Badge (e.g. COMING SOON) — generic, attaches to any .box-wrap */
 platform-diagram .box-wrap .badge {
@@ -472,3 +472,38 @@ platform-diagram .flow-overlay .flow-line {
    `--pd-hex-progress`, `--pd-list-progress`, `--pd-flow-progress` custom
    properties. JS writes them on every scroll (rAF-throttled) so scrolling
    up reverses the entrance. There is no discrete state machine. */
+
+
+/* ============================================================
+   Narrow viewports.
+
+   The diagram is a fixed three-column composition (1fr 360px 1fr
+   with 64px gutters) whose hexes are corner-anchored with absolute
+   positioning and transforms. It cannot reflow into one column
+   without losing the spatial relationships that are the whole
+   point of it, so below the breakpoint it keeps its geometry and
+   becomes a scrollable region instead, the same treatment a wide
+   table gets.
+
+   Before this, the columns resolved to 820px inside a 342px page
+   and `overflow-x: clip` on the body swallowed the difference:
+   every app link in the left column sat 20px off the left edge of
+   the screen, unreachable and partly cut off.
+   ============================================================ */
+@media (max-width: 900px) {
+  platform-diagram {
+    display: block;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    /* Bleed to the full page width so the scrollable area starts at
+       the screen edge rather than inside the section's gutter. */
+    margin-left: -24px;
+    margin-right: -24px;
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+
+  platform-diagram .diagram-grid {
+    min-width: 820px;
+  }
+}

@@ -1,0 +1,1 @@
+"use strict";(Array.isArray(globalThis.webpackChunkopenregister_docs)?globalThis.webpackChunkopenregister_docs:globalThis.webpackChunkopenregister_docs=[]).push([[7636],{57636(e,r,s){s.d(r,{createCynefinServices:()=>a.t});var a=s(93279);s(4954)}}]);

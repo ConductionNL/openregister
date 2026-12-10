@@ -1,0 +1,1 @@
+"use strict";(Array.isArray(globalThis.webpackChunkopenregister_docs)?globalThis.webpackChunkopenregister_docs:globalThis.webpackChunkopenregister_docs=[]).push([[3327],{13327(e,r,s){s.d(r,{createPacketServices:()=>a.$});var a=s(73263);s(4954)}}]);
