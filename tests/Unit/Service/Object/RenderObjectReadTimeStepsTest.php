@@ -14,6 +14,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\TranslationCompletenessInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\TranslationRowStatusInterface;
 use OCA\OpenRegister\Kernel\Contracts\RenderSelection;
 use OCA\OpenRegister\Service\Calculation\CalculationEvaluator;
+use OCA\OpenRegister\Service\Lifecycle\StateFieldLists;
 use OCA\OpenRegister\Service\Lifecycle\StateFieldRules;
 use OCA\OpenRegister\Service\Object\LinkedEntityEnricher;
 use OCA\OpenRegister\Service\Object\RenderContext;
@@ -154,6 +155,19 @@ final class RenderObjectReadTimeStepsTest extends TestCase {
 		$this->call($this->renderer(['propertyRbacHandler' => $rbac]), 'attachFieldRules', $this->renderRun($entity, $schema, []), ['price' => 2]);
 
 		$this->assertSame($before, $entity->getFieldRules());
+	}
+
+	public function testNonEmptyFieldRulesAreAttachedToTheEntity(): void {
+		$schema = $this->schema();
+		$rules = new StateFieldRules('closed', new StateFieldLists(readOnly: ['price']));
+		$rbac = $this->createMock(PropertyRbacHandler::class);
+		$rbac->method('stateFieldRulesFor')->willReturn($rules);
+		$entity = new ObjectEntity();
+
+		$this->call($this->renderer(['propertyRbacHandler' => $rbac]), 'attachFieldRules', $this->renderRun($entity, $schema, []), ['price' => 2]);
+
+		$this->assertSame($rules->jsonSerialize(), $entity->getFieldRules());
+		$this->assertNotNull($entity->getFieldRules());
 	}
 
 	public function testInverseIsUnreadableWhenItsSchemaIsUnknown(): void {
