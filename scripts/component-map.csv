@@ -289,6 +289,7 @@ Controller/DelegationController.php,179,Controller,Access,Access/Controller/Dele
 Controller/DeletedController.php,585,Controller,Service,Service/Controller/DeletedController.php,0,,Core
 Controller/DerivedGrantsController.php,31,Controller,Access,Access/Controller/DerivedGrantsController.php,0,,Core
 Controller/DsarCaseController.php,288,Controller,Compliance,Compliance/Controller/DsarCaseController.php,0,,Compliance
+Controller/DsarCaseDeadlineController.php,134,Controller,Compliance,Compliance/Controller/DsarCaseDeadlineController.php,0,,Compliance
 Controller/DsarController.php,163,Controller,Compliance,Compliance/Controller/DsarController.php,0,,Compliance
 Controller/EmailLinksController.php,127,Controller,Integrations,Integrations/Controller/EmailLinksController.php,0,,Integrations
 Controller/EndpointsController.php,222,Controller,Integrations,Integrations/Controller/EndpointsController.php,0,,Integrations
