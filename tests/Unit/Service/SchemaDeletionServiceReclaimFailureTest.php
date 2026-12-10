@@ -15,7 +15,6 @@ use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\SchemaCatalog;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\SchemaDeletionService;
 use OCA\OpenRegister\Service\SchemaDeletionStores;
@@ -29,7 +28,6 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
  * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
  * @uses   \OCA\OpenRegister\Service\SchemaDeletionStores
- * @uses   \OCA\OpenRegister\Db\SchemaCatalog
  * @uses   \OCA\OpenRegister\Db\Schema
  */
 class SchemaDeletionServiceReclaimFailureTest extends TestCase {
@@ -56,12 +54,12 @@ class SchemaDeletionServiceReclaimFailureTest extends TestCase {
 		$service = new SchemaDeletionService(
 			$db,
 			new SchemaDeletionStores(
-				new SchemaCatalog(
-					registers: $this->createMock(RegisterMapper::class),
-					schemas: $this->createMock(SchemaMapper::class),
-					tables: $magic
-				),
-				$this->createMock(AuditTrailMapper::class)
+				tables: $magic,
+				reader: $magic,
+				access: new \OCA\OpenRegister\Tests\Unit\Service\Support\FileGuardOnlyAccess(),
+				registerMapper: $this->createMock(RegisterMapper::class),
+				schemaMapper: $this->createMock(SchemaMapper::class),
+				auditTrailMapper: $this->createMock(AuditTrailMapper::class)
 			),
 			$logger
 		);
