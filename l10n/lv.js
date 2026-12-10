@@ -4970,6 +4970,7 @@ OC.L10N.register(
     "Transform \"{type}\" (kept as stored)" : "Pārveidojums \"{type}\" (paturēts, kā saglabāts)",
     "Transform for row {number}" : "Pārveidojums rindai {number}",
     "Transform of row {number}:" : "Rindas {number} pārveidojums:",
+    "Translatable" : "Tulkojams",
     "Translate" : "Tulkot",
     "Translate record fields with the provider Nextcloud's Task Processing offers. Nothing is sent until you choose it and confirm." : "Tulko ieraksta laukus ar nodrošinātāju, ko piedāvā Nextcloud Task Processing. Nekas netiek nosūtīts, kamēr to neizvēlies un neapstiprini.",
     "Translation" : "Tulkošana",
