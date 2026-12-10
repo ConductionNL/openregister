@@ -1387,7 +1387,6 @@
   "lib/Service/RegisterMappingFunctionsEvent.php",
   "lib/Service/RegisterScopedSchemaResolverInterface.php",
   "lib/Service/RegisterScopedSchemaResolvers.php",
-  "lib/Service/RegisterService.php",
   "lib/Service/RegisterServiceInterface.php",
   "lib/Service/Registers/RegisterCacheHandlerInterface.php",
   "lib/Service/Resilience/Sheddable.php",
@@ -1500,7 +1499,7 @@
  "exposed_loc": {
   "Compliance": 4990,
   "Configuration": 896,
-  "Core": 29194,
+  "Core": 28837,
   "Files": 1308,
   "Integrations": 6521,
   "Kernel": 10757,
