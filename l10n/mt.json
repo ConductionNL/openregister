@@ -3310,7 +3310,20 @@
         "Sign in to take ownership of a record": "Idħol biex tieħu s-sjieda ta' rekord",
         "Only the owner or an administrator may change who owns this record": "Is-sid jew amministratur biss jista' jbiddel min hu s-sid ta' dan ir-rekord",
         "Only an administrator may assign a record to somebody else": "Amministratur biss jista' jassenja rekord lil xi ħadd ieħor",
-        "Authentication is required for this object action": "Din l-azzjoni fuq l-oġġett teħtieġ awtentikazzjoni"
+        "Authentication is required for this object action": "Din l-azzjoni fuq l-oġġett teħtieġ awtentikazzjoni",
+        "A reason is required to take emergency access": "Hija meħtieġa raġuni biex tieħu aċċess ta' emerġenza",
+        "Emergency access is taken by a signed-in user": "Aċċess ta' emerġenza jista' jittieħed biss minn utent illoggjat",
+        "You may not take emergency access on this schema": "Ma tistax tieħu aċċess ta' emerġenza fuq din l-iskema",
+        "You do not have permission to withdraw entries on this object": "M'għandekx permess tirtira daħliet fuq dan l-oġġett",
+        "You do not have permission to pin entries on this object": "M'għandekx permess teħel daħliet fuq dan l-oġġett",
+        "You do not have permission to close follow-ups on this object": "M'għandekx permess tagħlaq azzjonijiet ta' segwitu fuq dan l-oġġett",
+        "You do not have permission to close or reopen this record to new entries": "M'għandekx permess tagħlaq jew terġa' tiftaħ dan ir-rekord għal daħliet ġodda",
+        "A broadcast needs a subject.": "Avviż jeħtieġ suġġett.",
+        "A broadcast cannot end before it starts.": "Avviż ma jistax jintemm qabel ma jibda.",
+        "Email already linked to this object": "Din l-email diġà marbuta ma' dan l-oġġett",
+        "No user logged in": "L-ebda utent ma huwa illoggjat",
+        "Mail message not found": "Il-messaġġ tal-email ma nstabx",
+        "Email link not found": "Il-link tal-email ma nstabx"
     },
     "pluralForm": "nplurals=4; plural=(n==1 ? 0 : n==0 || ( n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20 ) ? 2 : 3);",
     "plurals": {

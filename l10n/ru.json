@@ -3310,7 +3310,20 @@
         "Sign in to take ownership of a record": "Войдите, чтобы стать владельцем записи",
         "Only the owner or an administrator may change who owns this record": "Только владелец или администратор может менять владельца этой записи",
         "Only an administrator may assign a record to somebody else": "Только администратор может назначить запись другому человеку",
-        "Authentication is required for this object action": "Для этого действия с объектом требуется аутентификация"
+        "Authentication is required for this object action": "Для этого действия с объектом требуется аутентификация",
+        "A reason is required to take emergency access": "Для получения экстренного доступа требуется причина",
+        "Emergency access is taken by a signed-in user": "Экстренный доступ может получить только вошедший пользователь",
+        "You may not take emergency access on this schema": "Вам нельзя получать экстренный доступ в этой схеме",
+        "You do not have permission to withdraw entries on this object": "У вас нет прав отзывать записи этого объекта",
+        "You do not have permission to pin entries on this object": "У вас нет прав закреплять записи этого объекта",
+        "You do not have permission to close follow-ups on this object": "У вас нет прав закрывать последующие действия этого объекта",
+        "You do not have permission to close or reopen this record to new entries": "У вас нет прав закрывать или повторно открывать эту запись для новых записей",
+        "A broadcast needs a subject.": "Объявлению нужна тема.",
+        "A broadcast cannot end before it starts.": "Объявление не может закончиться раньше, чем начнётся.",
+        "Email already linked to this object": "Это письмо уже связано с этим объектом",
+        "No user logged in": "Нет вошедшего пользователя",
+        "Mail message not found": "Письмо не найдено",
+        "Email link not found": "Связь с письмом не найдена"
     },
     "pluralForm": "nplurals=4; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : n%10==0 || (n%10>=5 && n%10<=9) || (n%100>=11 && n%100<=14)? 2 : 3);",
     "plurals": {

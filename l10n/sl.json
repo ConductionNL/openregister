@@ -3310,7 +3310,20 @@
         "Sign in to take ownership of a record": "Prijavite se, da prevzamete lastništvo zapisa",
         "Only the owner or an administrator may change who owns this record": "Samo lastnik ali skrbnik lahko spremeni, kdo je lastnik tega zapisa",
         "Only an administrator may assign a record to somebody else": "Samo skrbnik lahko dodeli zapis nekomu drugemu",
-        "Authentication is required for this object action": "To dejanje na predmetu zahteva overitev"
+        "Authentication is required for this object action": "To dejanje na predmetu zahteva overitev",
+        "A reason is required to take emergency access": "Za prevzem nujnega dostopa je potreben razlog",
+        "Emergency access is taken by a signed-in user": "Nujni dostop lahko prevzame samo prijavljen uporabnik",
+        "You may not take emergency access on this schema": "Na tej shemi ne smete prevzeti nujnega dostopa",
+        "You do not have permission to withdraw entries on this object": "Nimate dovoljenja za umik vnosov pri tem objektu",
+        "You do not have permission to pin entries on this object": "Nimate dovoljenja za pripenjanje vnosov pri tem objektu",
+        "You do not have permission to close follow-ups on this object": "Nimate dovoljenja za zapiranje nadaljnjih ukrepov pri tem objektu",
+        "You do not have permission to close or reopen this record to new entries": "Nimate dovoljenja za zaprtje ali ponovno odprtje tega zapisa za nove vnose",
+        "A broadcast needs a subject.": "Obvestilo potrebuje zadevo.",
+        "A broadcast cannot end before it starts.": "Obvestilo se ne more končati, preden se začne.",
+        "Email already linked to this object": "To e-poštno sporočilo je že povezano s tem objektom",
+        "No user logged in": "Noben uporabnik ni prijavljen",
+        "Mail message not found": "E-poštnega sporočila ni mogoče najti",
+        "Email link not found": "Povezave e-pošte ni mogoče najti"
     },
     "pluralForm": "nplurals=4; plural=(n%100==1 ? 0 : n%100==2 ? 1 : n%100==3 || n%100==4 ? 2 : 3);",
     "plurals": {

@@ -3304,7 +3304,20 @@
         "Sign in to take ownership of a record": "Inicieu la sessió per esdevenir propietari d'un registre",
         "Only the owner or an administrator may change who owns this record": "Només el propietari o un administrador pot canviar qui és el propietari d'aquest registre",
         "Only an administrator may assign a record to somebody else": "Només un administrador pot assignar un registre a una altra persona",
-        "Authentication is required for this object action": "Aquesta acció sobre l'objecte requereix autenticació"
+        "Authentication is required for this object action": "Aquesta acció sobre l'objecte requereix autenticació",
+        "A reason is required to take emergency access": "Cal un motiu per prendre l'accés d'emergència",
+        "Emergency access is taken by a signed-in user": "Només un usuari amb la sessió iniciada pot prendre l'accés d'emergència",
+        "You may not take emergency access on this schema": "No podeu prendre accés d'emergència en aquest esquema",
+        "You do not have permission to withdraw entries on this object": "No teniu permís per retirar entrades d'aquest objecte",
+        "You do not have permission to pin entries on this object": "No teniu permís per fixar entrades d'aquest objecte",
+        "You do not have permission to close follow-ups on this object": "No teniu permís per tancar seguiments d'aquest objecte",
+        "You do not have permission to close or reopen this record to new entries": "No teniu permís per tancar o reobrir aquest registre a noves entrades",
+        "A broadcast needs a subject.": "Un avís necessita un assumpte.",
+        "A broadcast cannot end before it starts.": "Un avís no pot acabar abans de començar.",
+        "Email already linked to this object": "Aquest correu ja està vinculat a aquest objecte",
+        "No user logged in": "Cap usuari ha iniciat la sessió",
+        "Mail message not found": "No s'ha trobat el missatge de correu",
+        "Email link not found": "No s'ha trobat el vincle de correu"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {
