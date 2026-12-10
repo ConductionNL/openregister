@@ -26,7 +26,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\RuleRefusedException;
 use OCA\OpenRegister\Service\Export\ExportRefusedException;
 use OCA\OpenRegister\Service\Export\ExportRightService;
-use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
 use OCP\IGroupManager;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -50,7 +50,7 @@ final class ExportRightServiceAnonymousTest extends TestCase {
 	 * @return ExportRightService
 	 */
 	private function service(?array $authorization, bool $throws = false): ExportRightService {
-		$permissions = $this->createMock(PermissionHandlerInterface::class);
+		$permissions = $this->createMock(ObjectAccessInterface::class);
 		if ($throws === true) {
 			$permissions->method('resolveAuthorization')->willThrowException(new RuntimeException('broken'));
 		} else {

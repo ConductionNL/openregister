@@ -90,4 +90,27 @@ interface AuditRecorderInterface {
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md
 	 */
 	public function trailOf(ListQuery $query): array;
+
+	/**
+	 * Tag every audit entry written in this request with an import job, or stop tagging (null).
+	 *
+	 * @param string|null $importJobId The import job uuid, or null to clear.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function setRequestImportJobId(?string $importJobId): void;
+
+	/**
+	 * The object uuid of every audit entry an import job tagged, for one action.
+	 *
+	 * @param string      $importJobId The import job uuid.
+	 * @param string|null $action      The action ('create' by default), or null for every action.
+	 *
+	 * @return list<string|null> One object uuid per entry, in entry order (null where the entry has none).
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function objectUuidsOfImportJob(string $importJobId, ?string $action='create'): array;
 }//end interface

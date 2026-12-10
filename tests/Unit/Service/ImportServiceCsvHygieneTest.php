@@ -26,7 +26,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
-use OCA\OpenRegister\Db\AuditTrailMapper;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditRecorderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
@@ -38,7 +39,6 @@ use OCA\OpenRegister\Service\Import\ImportServiceRuntime;
 use OCA\OpenRegister\Service\Import\ImportServiceStores;
 use OCA\OpenRegister\Service\ImportService;
 use OCA\OpenRegister\Service\MigrationPack\MappingEngine;
-use OCA\OpenRegister\Service\Object\ValidateObject;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\Translation\TranslationCsvCodec;
 use OCP\IGroupManager;
@@ -126,7 +126,7 @@ class ImportServiceCsvHygieneTest extends TestCase {
 		});
 
 		$service = new ImportService(
-			new ImportServiceStores($this->createMock(SchemaMapper::class), $objectService, $this->createMock(AuditTrailMapper::class), $this->createMock(ValidateObject::class)),
+			new ImportServiceStores($this->createMock(SchemaMapper::class), $objectService, $this->createMock(AuditRecorderInterface::class), $this->createMock(ObjectWriterInterface::class)),
 			new ImportServiceCodecs($codec, $this->createMock(MappingEngine::class)),
 			new ImportServiceRuntime($this->createMock(ContainerInterface::class), new NotifyPushBatch(), $logger),
 			$this->createMock(IGroupManager::class)

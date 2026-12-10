@@ -20,7 +20,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
-use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
@@ -29,7 +28,6 @@ use OCA\OpenRegister\Service\Import\ImportTarget;
 use OCA\OpenRegister\Service\Import\RowImportTarget;
 use OCA\OpenRegister\Service\ImportService;
 use OCA\OpenRegister\Service\MigrationPack\MappingEngine;
-use OCA\OpenRegister\Service\Object\ValidateObject;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\Translation\TranslationCsvCodec;
 use OCA\OpenRegister\Tests\Unit\Service\MigrationPack\PassThroughL10nTrait;
@@ -103,7 +101,7 @@ class ImportServiceCsvRowGoldenTest extends TestCase {
 		$codec = $this->createMock(TranslationCsvCodec::class);
 		$codec->method('unflattenFromCsv')->willReturnCallback(static fn (array $row) => $row);
 		$service = new ImportService(
-			new \OCA\OpenRegister\Service\Import\ImportServiceStores($this->createMock(SchemaMapper::class), $this->createMock(ObjectService::class), $this->createMock(AuditTrailMapper::class), $this->createMock(ValidateObject::class)),
+			new \OCA\OpenRegister\Service\Import\ImportServiceStores($this->createMock(SchemaMapper::class), $this->createMock(ObjectService::class), $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\AuditRecorderInterface::class), $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface::class)),
 			new \OCA\OpenRegister\Service\Import\ImportServiceCodecs($codec, new MappingEngine($this->passThroughL10n())),
 			new \OCA\OpenRegister\Service\Import\ImportServiceRuntime($this->createMock(ContainerInterface::class), new \OCA\OpenRegister\Listener\NotifyPushBatch(), $this->createMock(LoggerInterface::class)),
 			$groups

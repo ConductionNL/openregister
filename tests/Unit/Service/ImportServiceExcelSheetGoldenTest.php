@@ -8,14 +8,12 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use Exception;
-use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Listener\NotifyPushListener;
 use OCA\OpenRegister\Service\ImportService;
 use OCA\OpenRegister\Service\MigrationPack\MappingEngine;
-use OCA\OpenRegister\Service\Object\ValidateObject;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\Translation\TranslationCsvCodec;
 use OCP\IGroupManager;
@@ -184,7 +182,7 @@ class ImportServiceExcelSheetGoldenTest extends TestCase {
 			return $case['save'] ?? [];
 		});
 
-		$audit = $this->createMock(AuditTrailMapper::class);
+		$audit = $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\AuditRecorderInterface::class);
 		$audit->method('setRequestImportJobId')->willReturnCallback(function () {
 			$this->record(method: 'audit.setRequestImportJobId', args: func_get_args());
 		});
@@ -203,8 +201,8 @@ class ImportServiceExcelSheetGoldenTest extends TestCase {
 			return ['data' => ['title' => 'mapped-' . ($sourceRow['title'] ?? '?'), 'status' => 'open'], 'errors' => []];
 		});
 
-		$validator = $this->createMock(ValidateObject::class);
-		$validator->method('validateObject')->willReturnCallback(function (array $object) {
+		$validator = $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface::class);
+		$validator->method('validate')->willReturnCallback(function (array $object) {
 			$this->record(method: 'validator.validateObject', args: [$object]);
 			$result = $this->createMock(ValidationResult::class);
 			$result->method('isValid')->willReturn(($object['title'] ?? '') !== 'Two');

@@ -36,7 +36,6 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\ImportService;
 use OCA\OpenRegister\Service\MigrationPack\MappingEngine;
-use OCA\OpenRegister\Service\Object\ValidateObject;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\IGroupManager;
 use Opis\JsonSchema\ValidationResult;
@@ -58,8 +57,8 @@ class ImportServiceMigrationPackTest extends TestCase {
 	/** @var ObjectService&MockObject */
 	private ObjectService $objectService;
 
-	/** @var ValidateObject&MockObject */
-	private ValidateObject $validateObjectHandler;
+	/** @var \OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface&MockObject */
+	private \OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface $validateObjectHandler;
 
 	private ImportService $service;
 
@@ -74,10 +73,10 @@ class ImportServiceMigrationPackTest extends TestCase {
 		$translationCsvCodec = $this->createMock(\OCA\OpenRegister\Service\Translation\TranslationCsvCodec::class);
 		$translationCsvCodec->method('unflattenFromCsv')->willReturnCallback(static fn (array $row) => $row);
 
-		$this->validateObjectHandler = $this->createMock(ValidateObject::class);
+		$this->validateObjectHandler = $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface::class);
 
 		$this->service = new ImportService(
-			new \OCA\OpenRegister\Service\Import\ImportServiceStores($this->schemaMapper, $this->objectService, $this->createMock(\OCA\OpenRegister\Db\AuditTrailMapper::class), $this->validateObjectHandler),
+			new \OCA\OpenRegister\Service\Import\ImportServiceStores($this->schemaMapper, $this->objectService, $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\AuditRecorderInterface::class), $this->validateObjectHandler),
 			new \OCA\OpenRegister\Service\Import\ImportServiceCodecs($translationCsvCodec, new MappingEngine($this->passThroughL10n())),
 			new \OCA\OpenRegister\Service\Import\ImportServiceRuntime($this->createMock(\Psr\Container\ContainerInterface::class), new \OCA\OpenRegister\Listener\NotifyPushBatch(), $logger),
 			$groupManager
@@ -277,7 +276,7 @@ class ImportServiceMigrationPackTest extends TestCase {
 
 		$validResult = $this->createMock(ValidationResult::class);
 		$validResult->method('isValid')->willReturn(true);
-		$this->validateObjectHandler->method('validateObject')->willReturn($validResult);
+		$this->validateObjectHandler->method('validate')->willReturn($validResult);
 
 		try {
 			$result = $this->service->importFromCsv(
@@ -309,7 +308,7 @@ class ImportServiceMigrationPackTest extends TestCase {
 
 		$invalidResult = $this->createMock(ValidationResult::class);
 		$invalidResult->method('isValid')->willReturn(false);
-		$this->validateObjectHandler->method('validateObject')->willReturn($invalidResult);
+		$this->validateObjectHandler->method('validate')->willReturn($invalidResult);
 		$this->validateObjectHandler->method('generateErrorMessage')->willReturn('title is too short');
 
 		$this->objectService->expects($this->never())->method('saveObjects');
@@ -459,7 +458,7 @@ class ImportServiceMigrationPackTest extends TestCase {
 
 		$validResult = $this->createMock(ValidationResult::class);
 		$validResult->method('isValid')->willReturn(true);
-		$this->validateObjectHandler->method('validateObject')->willReturn($validResult);
+		$this->validateObjectHandler->method('validate')->willReturn($validResult);
 
 		$this->objectService->expects($this->never())->method('saveObject');
 		$this->objectService->expects($this->never())->method('saveObjects');

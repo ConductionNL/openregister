@@ -714,7 +714,7 @@ class ImportPreviewService implements ImportPreviewServiceInterface {
 			return ImportRowPayload::refusal(reason: 'The row could not be mapped onto the schema: '.$exception->getMessage());
 		}
 
-		$validation = $this->targets->validateObject->validateObject(object: $object, schema: $destination->schema);
+		$validation = $this->targets->validateObject->validate(object: $object, schema: $destination->schema);
 
 		if ($validation->isValid() === false) {
 			return ImportRowPayload::refusal(
@@ -887,7 +887,7 @@ class ImportPreviewService implements ImportPreviewServiceInterface {
 		}
 
 		try {
-			return $this->targets->catalog->registers()->find($value);
+			return $this->targets->registers->find($value);
 		} catch (DoesNotExistException $exception) {
 			throw new InvalidArgumentException('Register "'.(string)$value.'" was not found.', 0, $exception);
 		}
@@ -912,7 +912,7 @@ class ImportPreviewService implements ImportPreviewServiceInterface {
 		}
 
 		try {
-			return $this->targets->catalog->schemas()->find($value);
+			return $this->targets->schemas->find($value);
 		} catch (DoesNotExistException $exception) {
 			throw new InvalidArgumentException('Schema "'.(string)$value.'" was not found.', 0, $exception);
 		}

@@ -155,4 +155,17 @@ final class ObjectWrites implements ObjectWriterInterface {
 	public function recomputeMaster(string $objectUuid): void {
 		$this->masters->recompute(masterUuid: $objectUuid);
 	}//end recomputeMaster()
+
+	/**
+	 * A readable message for a failed validation result of {@see validate()}.
+	 *
+	 * @param ValidationResult $result The validation result.
+	 *
+	 * @return string The message.
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function generateErrorMessage(ValidationResult $result): string {
+		return $this->validator->generateErrorMessage(result: $result);
+	}//end generateErrorMessage()
 }//end class

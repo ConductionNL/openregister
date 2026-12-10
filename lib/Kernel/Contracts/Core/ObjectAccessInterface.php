@@ -22,6 +22,7 @@ namespace OCA\OpenRegister\Kernel\Contracts\Core;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Service\Object\DenialQuestion;
 use OCA\OpenRegister\Service\Object\GroupRuleRequest;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCA\OpenRegister\Service\Object\PermissionCheckOptions;
@@ -137,4 +138,29 @@ interface ObjectAccessInterface {
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
 	 */
 	public function clearPermissionCache(): void;
+
+	/**
+	 * The enforced denial that decides a verb for a caller, or null when none reaches them.
+	 *
+	 * @param DenialQuestion       $question The cascaded authorization block, the verb and the row, when there is one.
+	 * @param string|null          $userId   The caller, or null to resolve from the session.
+	 * @param array<string, mixed> $context  Where this happened, for the staging record.
+	 *
+	 * @return array{rule: mixed, principal: string, action: string, conditional: bool}|null
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function enforcedDenialFor(DenialQuestion $question, ?string $userId = null, array $context = []): ?array;
+
+	/**
+	 * The group entries an authorization block grants an action to; empty means every group.
+	 *
+	 * @param array<string, mixed>|null $authorization The schema's authorization block.
+	 * @param string                    $action        The action.
+	 *
+	 * @return array<int, mixed>
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function getAuthorizedGroups(?array $authorization, string $action): array;
 }//end interface

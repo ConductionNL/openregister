@@ -128,6 +128,13 @@ final class ObjectWritesTest extends TestCase {
 		$this->assertSame($result, $this->writes->validate(object: ['a' => 1], schema: 7));
 	}
 
+	public function testGenerateErrorMessageAsksTheValidatorForTheSameResult(): void {
+		$result = new ValidationResult(null);
+		$this->validator->expects($this->once())->method('generateErrorMessage')->with($this->identicalTo($result))->willReturn('title is required');
+
+		$this->assertSame('title is required', $this->writes->generateErrorMessage($result));
+	}
+
 	public function testReleaseRunLocksReturnsTheRegistryCount(): void {
 		$this->runLocks->expects($this->once())->method('releaseRunLocks')->with('run-1')->willReturn(3);
 
