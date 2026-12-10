@@ -31,6 +31,8 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Listener\DraftTrailRedactionListener
  * @uses   \OCA\OpenRegister\Event\ObjectDeletedEvent
  * @uses   \OCA\OpenRegister\Event\AbstractObjectEntityEvent
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Event\ObjectUpdatedEvent
  */
 class DraftTrailRedactionListenerTest extends TestCase {
 
