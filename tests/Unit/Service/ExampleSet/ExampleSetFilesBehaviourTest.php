@@ -66,7 +66,10 @@ class ExampleSetFilesBehaviourTest extends TestCase {
 
 	private function files(): ExampleSetFiles {
 		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->with(FileService::class)->willReturn($this->fileService);
+		$container->method('get')->with($this->logicalOr(
+			\OCA\OpenRegister\Kernel\Contracts\Core\StoredFileReaderInterface::class,
+			\OCA\OpenRegister\Kernel\Contracts\Core\StoredFileWriterInterface::class
+		))->willReturn($this->fileService);
 		return new ExampleSetFiles($container);
 	}//end files()
 
@@ -312,7 +315,7 @@ class ExampleSetFilesBehaviourTest extends TestCase {
 		$setup->expects($this->once())->method('setupForUser')->with($account);
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnMap([
-			[FileService::class, $service],
+			[\OCA\OpenRegister\Kernel\Contracts\Core\FileAccountInterface::class, $service],
 			[\OCP\Files\ISetupManager::class, $setup],
 		]);
 

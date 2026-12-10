@@ -97,6 +97,20 @@ class FederationControllerCreateIdentityTest extends TestCase {
 	private ?string $landsIn = null;
 
 	/**
+	 * Whether the mocked delete fails.
+	 *
+	 * @var boolean
+	 */
+	private bool $deleteFails = false;
+
+	/**
+	 * The controller's logger.
+	 *
+	 * @var LoggerInterface&\PHPUnit\Framework\MockObject\MockObject
+	 */
+	private LoggerInterface $logger;
+
+	/**
 	 * The uuid the controller handed to deleteObject.
 	 *
 	 * @var string|null
@@ -134,6 +148,7 @@ class FederationControllerCreateIdentityTest extends TestCase {
 
 		$request = $this->createMock(IRequest::class);
 		$request->method('getParams')->willReturn($params);
+		$this->logger = $this->createMock(LoggerInterface::class);
 
 		$this->objectService = $this->createMock(ObjectService::class);
 		$this->objectService->method('saveObject')->willReturnCallback(
@@ -154,6 +169,10 @@ class FederationControllerCreateIdentityTest extends TestCase {
 			function (ObjectDeletion $deletion, bool $_rbac = true, bool $_multitenancy = true, bool $_retentionSweep = false): bool {
 				$args = [$deletion->uuid, $deletion->target->register, $deletion->target->schema, $_rbac, $_multitenancy, $_retentionSweep, $deletion->currentUser, $deletion->permanent];
 				$this->deleted = (string)($args[0] ?? '');
+				if ($this->deleteFails === true) {
+					throw new \RuntimeException('delete refused');
+				}
+
 				return true;
 			}
 		);
@@ -170,7 +189,7 @@ class FederationControllerCreateIdentityTest extends TestCase {
 			$this->objectService,
 			$this->createMock(FederationShareService::class),
 			$this->createMock(IThrottler::class),
-			$this->createMock(LoggerInterface::class)
+			$this->logger
 		);
 	}//end controller()
 
@@ -280,6 +299,30 @@ class FederationControllerCreateIdentityTest extends TestCase {
 		$this->assertSame(['error' => 'Could not create object'], $response->getData());
 		$this->assertSame('created-1', $this->deleted);
 	}//end testACreateThatLandsElsewhereIsRefusedAndRemoved()
+
+	/**
+	 * A misplaced create whose removal fails is logged and still refused.
+	 *
+	 * @return void
+	 */
+	public function testAMisplacedCreateWhoseRemovalFailsIsLoggedAndRefused(): void {
+		$controller = $this->controller(['title' => 'Federated addition']);
+		$this->landsIn = 'org-default';
+		$this->deleteFails = true;
+		$errors = [];
+		$this->logger->expects($this->exactly(2))->method('error')->willReturnCallback(
+			static function (string $message) use (&$errors): void {
+				$errors[] = $message;
+			}
+		);
+
+		$response = $controller->createObject(shareToken: 'tok');
+
+		$this->assertSame(500, $response->getStatus());
+		$this->assertSame(['error' => 'Could not create object'], $response->getData());
+		$this->assertSame('created-1', $this->deleted);
+		$this->assertSame('[Federation] could not remove a misplaced object: delete refused', $errors[1]);
+	}//end testAMisplacedCreateWhoseRemovalFailsIsLoggedAndRefused()
 
 	/**
 	 * A stored object of the given organisation and confidentiality.

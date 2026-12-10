@@ -27,6 +27,7 @@ use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\EntityRelation;
 use OCA\OpenRegister\Db\EntityRelationMapper;
 use OCA\OpenRegister\Db\GdprEntityMapper;
+use OCA\OpenRegister\Exception\ChunkMatcherException;
 use OCA\OpenRegister\Exception\ManualEntityException;
 use OCA\OpenRegister\Files\Db\Chunk;
 use OCA\OpenRegister\Files\Db\ChunkMapper;
@@ -234,7 +235,9 @@ class ManualEntityServiceEdgesTest extends TestCase {
 	}//end testTheResolverDecidesTheEntitysOrganisation()
 
 	/**
-	 * A value longer than the chunks' overlap is refused before any write, as a regex compile failure.
+	 * A value longer than the chunks' overlap is refused before any write. The service reports the matcher's
+	 * value_too_long as regex_compile_failure (the controller does not tell them apart); the wrapped matcher
+	 * exception proves which path refused it.
 	 *
 	 * @return void
 	 */
@@ -248,7 +251,9 @@ class ManualEntityServiceEdgesTest extends TestCase {
 			$this->fail('A value longer than the overlap must be refused.');
 		} catch (ManualEntityException $e) {
 			$this->assertSame(ManualEntityException::REASON_REGEX_COMPILE_FAILURE, $e->getReason());
-			$this->assertNotNull($e->getPrevious());
+			$previous = $e->getPrevious();
+			$this->assertInstanceOf(ChunkMatcherException::class, $previous);
+			$this->assertSame(ChunkMatcherException::REASON_VALUE_TOO_LONG, $previous->getReason());
 		}
 	}//end testAValueLongerThanTheOverlapIsRefusedBeforeAnyWrite()
 
