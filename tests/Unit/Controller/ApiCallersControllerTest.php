@@ -130,6 +130,33 @@ class ApiCallersControllerTest extends TestCase {
 		return $record;
 	}//end record()
 
+	public function testAnUnreadableStoredDeclarationReadsAsNotAdministered(): void {
+		$catalogueConfig = $this->createMock(IAppConfig::class);
+		$catalogueConfig->method('getValueString')->willReturn('');
+		$unreadable = $this->createMock(IAppConfig::class);
+		$unreadable->method('getValueString')->willThrowException(new \RuntimeException('config table locked'));
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('beheerder');
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn($user);
+		$groups = $this->createMock(IGroupManager::class);
+		$groups->method('isAdmin')->willReturn(true);
+
+		$controller = ApiCallersControllerFactory::create(
+			'openregister',
+			$this->createMock(IRequest::class),
+			$this->createMock(ApiCallRecordMapper::class),
+			new ApiVersionCatalogue($catalogueConfig, $this->createMock(LoggerInterface::class)),
+			$unreadable,
+			new \OCA\OpenRegister\Controller\Support\ControllerSession($session, $groups, $this->createMock(LoggerInterface::class)),
+		);
+
+		$response = $controller->readDeclaration();
+
+		$this->assertSame(200, $response->getStatus());
+		$this->assertFalse($response->getData()['administered']);
+	}
+
 	public function testADeprecationBecomesAConversation(): void {
 		[$controller] = $this->build(
 			rows: [self::record('leverancier-a', 4821), self::record('leverancier-b', 17)]

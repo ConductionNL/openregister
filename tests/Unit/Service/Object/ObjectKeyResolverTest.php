@@ -107,6 +107,12 @@ final class ObjectKeyResolverTest extends TestCase {
 		$this->assertSame(['uuid-1', 'uuid-2'], $this->resolver()->resolve(register: $this->register, schema: $this->schema, values: ['gemeentecode' => '0363', 'zaaknummer' => 'Z-1']));
 	}//end testTwoMatchesAreBothReturned()
 
+	public function testEntriesWithoutAUsableUuidAreLeftOut(): void {
+		$this->objects->method('findAll')->willReturn(['a string', ['uuid' => ['nested']], ['id' => 'uuid-3']]);
+
+		$this->assertSame(['uuid-3'], $this->resolver()->resolve(register: $this->register, schema: $this->schema, values: ['gemeentecode' => '0363', 'zaaknummer' => 'Z-1']));
+	}
+
 	public function testAMissingValueIsNamedAndLooksNothingUp(): void {
 		$this->objects->expects($this->never())->method('findAll');
 		$resolver = $this->resolver();
