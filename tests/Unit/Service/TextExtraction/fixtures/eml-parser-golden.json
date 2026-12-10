@@ -245,9 +245,7 @@
         "flat": {
             "returned": "\"To: x@y, z@w\\nSubject: 0\\nDate: yesterday-ish\\n\\ncaf\\u00e9\""
         },
-        "warnings": [
-            "2: Array to string conversion"
-        ],
+        "warnings": [],
         "log": []
     },
     "date-garbage": {
@@ -513,9 +511,7 @@
         "flat": {
             "returned": "\"To: bob@example.com\\n\\nBody text.\\r\""
         },
-        "warnings": [
-            "2: Array to string conversion"
-        ],
+        "warnings": [],
         "log": []
     },
     "headers-with-date": {
@@ -542,7 +538,7 @@
             "attachments": []
         },
         "flat": {
-            "threw": "Error: Object of class DateTimeImmutable could not be converted to string"
+            "returned": "\"Subject: d\\nDate: 2026-05-11T14:00:00+02:00\\n\\nBody text.\\r\""
         },
         "warnings": [],
         "log": []
