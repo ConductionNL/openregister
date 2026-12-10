@@ -5,7 +5,7 @@
   "or a file naming OCA\\OpenRegister\\AppInfo\\ that is not listed here. Entries that no longer occur are",
   "allowed; a cleanup PR regenerates the file to shrink it. Never add an entry to get a green build."
  ],
- "generated_on": "1dc05fa7acb5",
+ "generated_on": "e53e1c742907",
  "components": "sigrid.components.yaml",
  "scope_excludes": [
   ".*/[.]cache/.*",
@@ -891,8 +891,6 @@
   "lib/Listener/ArchivalNominationListener.php -> lib/Listener/Support/EventSchemaLookup.php",
   "lib/Listener/AssigneeFollowListener.php -> lib/Service/Interaction/AddressedObject.php",
   "lib/Listener/ChangeGateListener.php -> lib/Db/DraftVersion.php",
-  "lib/Listener/ChangeGateListener.php -> lib/Db/DraftVersionMapper.php",
-  "lib/Listener/ChangeGateListener.php -> lib/Service/Object/DraftService.php",
   "lib/Listener/ConsentEnvelopeOnSaveListener.php -> lib/Service/Consent/ConsentEnvelopeEvaluatorInterface.php",
   "lib/Listener/ConsentEnvelopeOnSaveListener.php -> lib/Service/Consent/ConsentEnvelopeEvaluators.php",
   "lib/Listener/ConsentEnvelopeOnSaveListener.php -> lib/Service/Consent/ConsentEvidenceSource.php",
