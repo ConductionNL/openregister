@@ -1,6 +1,15 @@
 <template>
+	<!--
+		cn-app-root--nav-blur: blur only the see-through navigation, not the
+		whole content area (the coordinator's 6 Dec 2026 nav-only blur for
+		every default-look shell). CnAppRoot sets that class itself only
+		without a #menu override; OpenRegister's override below is a CnAppNav
+		too (MainMenu marks it cn-app-root__nav), so the same picture holds and
+		the software compositor stops blurring ~2 megapixels every frame.
+	-->
 	<CnAppRoot
 		ref="appRoot"
+		class="cn-app-root--nav-blur"
 		appId="openregister"
 		appDisplayName="Open Register"
 		:aiCompanion="true"
