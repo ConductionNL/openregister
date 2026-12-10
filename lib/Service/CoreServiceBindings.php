@@ -242,6 +242,7 @@ use OCA\OpenRegister\Service\Rbac\ObjectAccessReport;
 use OCA\OpenRegister\Service\Rbac\ObjectAccessReportInterface;
 use OCA\OpenRegister\Service\Rbac\ObjectGrantResolver;
 use OCA\OpenRegister\Service\Rbac\ObjectGrantResolverInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectGrantResolverInterface as CoreObjectGrantResolverInterface;
 use OCA\OpenRegister\Service\Rbac\ObjectGrantsReport;
 use OCA\OpenRegister\Service\Rbac\ObjectGrantsReportInterface;
 use OCA\OpenRegister\Service\Rbac\ObjectOwnershipService;
@@ -563,6 +564,7 @@ final class CoreServiceBindings {
 		MatrixRowKeys::class => MatrixRowWhere::class,
 		ObjectAccessReportInterface::class => ObjectAccessReport::class,
 		ObjectGrantResolverInterface::class => ObjectGrantResolver::class,
+		CoreObjectGrantResolverInterface::class => ObjectGrantResolver::class,
 		ObjectGrantsReportInterface::class => ObjectGrantsReport::class,
 		ObjectOwnershipServiceInterface::class => ObjectOwnershipService::class,
 		ObjectScopeResolverInterface::class => ObjectScopeResolver::class,
