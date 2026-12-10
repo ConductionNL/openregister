@@ -31,6 +31,14 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\OpenRegister\Notifications\Service\Notification\NotificationTriggerMatcher
  * @covers \OCA\OpenRegister\Notifications\Service\Notification\ThresholdOperators
+ * @uses \OCA\OpenRegister\Notifications\Service\Notification\FilterValueComparison
+ * @uses \OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterClause
+ * @uses \OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterDates
+ * @uses \OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterEvaluator
+ * @uses \OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterGrammar
+ * @uses \OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterParser
+ * @uses \OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterPosition
+ * @uses \OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterTarget
  */
 final class AnnotationNotificationDispatcherMatchesGoldenTest extends TestCase {
 

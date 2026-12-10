@@ -32,6 +32,7 @@ use Psr\Log\LoggerInterface;
  *
  * @covers \OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorStorageHandler
  * @uses   \OCA\OpenRegister\Search\Service\Vectorization\EmbeddingCodec
+ * @uses \OCA\OpenRegister\Search\Service\Vectorization\EmbeddingCodec
  */
 final class VectorStorageHandlerBackfillGoldenTest extends TestCase {
 

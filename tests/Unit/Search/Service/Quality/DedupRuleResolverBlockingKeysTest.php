@@ -36,6 +36,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Search\Service\Quality\ObjectTextSimilarity
  * @uses   \OCA\OpenRegister\Db\Schema
  * @uses   \OCA\OpenRegister\Db\Register
+ * @uses \OCA\OpenRegister\Search\Service\Quality\ObjectTextSimilarity
  */
 class DedupRuleResolverBlockingKeysTest extends TestCase {
 

@@ -49,6 +49,12 @@ use Psr\Container\ContainerInterface;
 #[UsesClass(ExampleSetActingAs::class)]
 #[UsesClass(ExampleSetBackgroundRun::class)]
 #[UsesClass(ExampleSetRow::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Db\View::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\ExampleSet\ExampleSetViewIds::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\ExampleSet\ExampleSetViewOwner::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\ViewAudience::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\ViewDefinition::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\ViewEdit::class)]
 final class ExampleSetViewsWriteFailuresTest extends TestCase {
 
 	private ViewService&MockObject $service;
