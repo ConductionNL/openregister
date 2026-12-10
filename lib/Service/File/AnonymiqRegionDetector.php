@@ -30,8 +30,11 @@ use RuntimeException;
  * Calls anonymiq's `POST /api/v1/image/regions` with `{image: <base64>, page}`.
  *
  * The answer must be `{regions: [{page, box: {x, y, w, h}, entityType,
- * confidence}], detector: {name, version}}`; anything else is refused, so a
- * malformed answer is recorded as a failed run and never as "no regions".
+ * confidence}], detector: {name, version, classes?}}`; anything else is
+ * refused, so a malformed answer is recorded as a failed run and never as "no
+ * regions". `detector.classes` (the classes anonymiq offered for this call,
+ * e.g. only SIGNATURE while FACE has no model past its recall floor) is passed
+ * on, so a run is never read as having checked a class it did not.
  *
  * @spec openspec/specs/image-anonymisation/spec.md#requirement-region-detectors-plug-into-the-seam-and-an-absent-one-is-never-read-as-run-req-ais-002
  */
@@ -89,7 +92,7 @@ class AnonymiqRegionDetector implements IImageRegionDetector {
 	 * @param string   $imageBytes The image.
 	 * @param int|null $page       Its page, null for a standalone image.
 	 *
-	 * @return array{regions: list<array<string, mixed>>, detector: array{name: string, version: string}} The regions and the detector.
+	 * @return array{regions: list<array<string, mixed>>, detector: array{name: string, version: string, classes?: list<string>}} Regions, finder.
 	 *
 	 * @throws RuntimeException When the call fails or the answer is malformed.
 	 *
@@ -125,6 +128,18 @@ class AnonymiqRegionDetector implements IImageRegionDetector {
 			}
 		}
 
-		return ['regions' => $out, 'detector' => ['name' => $detector['name'], 'version' => $detector['version']]];
+		$about = ['name' => $detector['name'], 'version' => $detector['version']];
+		if (array_key_exists('classes', $detector) === true) {
+			$classes = $detector['classes'];
+			if (is_array($classes) === false || array_is_list($classes) === false
+				|| count(array_filter($classes, static fn ($class): bool => is_string($class) === false)) > 0
+			) {
+				throw new RuntimeException('anonymiq answered detector.classes that is not a list of class names.');
+			}
+
+			$about['classes'] = $classes;
+		}
+
+		return ['regions' => $out, 'detector' => $about];
 	}//end detect()
 }//end class

@@ -141,7 +141,9 @@ class FlowDryRunController extends Controller {
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-can-be-tried-against-an-object-without-effect
 	 */
 	private function payloadAnswer(string $flowId, mixed $payload): JSONResponse {
-		if (is_array($payload) === false) {
+		// A JSON array decodes to a PHP list: it is not an object, so it is refused too.
+		// An empty `{}` decodes to [] as well and stays a (blank) object.
+		if (is_array($payload) === false || ($payload !== [] && array_is_list($payload) === true)) {
 			return new JSONResponse(['error' => 'The payload must be a JSON object.'], Http::STATUS_BAD_REQUEST);
 		}
 
