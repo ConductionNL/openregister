@@ -59,6 +59,7 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\IUserSession;
 use DateTimeImmutable;
+use DomainException;
 use Throwable;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
@@ -556,6 +557,50 @@ class DsarCaseController extends Controller {
 
 		return new JSONResponse(data: $result->toArray());
 	}//end escalate()
+
+	/**
+	 * POST /api/gdpr/cases/{id}/extend — extend the legal deadline once (art-12(3)).
+	 *
+	 * Takes a `reason`; records `extendedUntil` = dueAt + two months and the
+	 * reason on the case. A second extension is refused 409, a missing reason
+	 * or due date 400. Case-scoped + object-RBAC gated like every action.
+	 *
+	 * @param string $id The case uuid.
+	 *
+	 * @return JSONResponse The case's deadline fields, or the refusal.
+	 *
+	 * @NoAdminRequired
+	 *
+	 * @spec openspec/specs/gdpr-data-subject-rights/spec.md#scenario-a-single-extension-adds-two-months
+	 */
+	public function extendDeadline(string $id): JSONResponse {
+		$case = $this->actionableCase(caseUuid: $id);
+		if ($case instanceof JSONResponse) {
+			return $case;
+		}
+
+		try {
+			$data = (new DataSubjectDeadline())->extendCase(
+				case: $case->getObject(),
+				reason: (string)($this->request->getParam(key: 'reason') ?? '')
+			);
+		} catch (DomainException $e) {
+			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: $e->getCode());
+		}
+
+		$failure = $this->saveFailure(case: $case, data: $data);
+		if ($failure !== null) {
+			return $this->badRequest(message: $failure);
+		}
+
+		return new JSONResponse(
+			data: [
+				'dueAt'           => $data['dueAt'],
+				'extendedUntil'   => $data['extendedUntil'],
+				'extensionReason' => $data['extensionReason'],
+			]
+		);
+	}//end extendDeadline()
 
 	/**
 	 * The case data with the escalation outcome recorded.

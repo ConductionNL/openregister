@@ -476,4 +476,85 @@ final class DsarCaseControllerActionsTest extends TestCase {
 
 		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
 	}
+
+	/**
+	 * Extend records the single extension on the case and answers the deadline fields.
+	 *
+	 * @return void
+	 */
+	public function testExtendDeadlineSavesTwoMonthsAfterTheDueDate(): void {
+		$case = new ObjectEntity();
+		$case->setObject(['handler' => 'handler1', 'dueAt' => '2026-06-20T12:00:00+00:00']);
+		$this->accessor->method('load')->willReturn($case);
+		$this->access->method('mayAct')->willReturn(true);
+
+		$saved = null;
+		$this->accessor->expects($this->once())->method('save')->willReturnCallback(
+			function (ObjectEntity $entity, array $data) use (&$saved): ObjectEntity {
+				$saved = $data;
+				return $entity;
+			}
+		);
+
+		$response = $this->controller(['reason' => 'Complex request'])->extendDeadline('case-1');
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame('2026-08-20T12:00:00+00:00', $saved['extendedUntil']);
+		$this->assertSame('Complex request', $saved['extensionReason']);
+		$this->assertSame(
+			['dueAt' => '2026-06-20T12:00:00+00:00', 'extendedUntil' => '2026-08-20T12:00:00+00:00', 'extensionReason' => 'Complex request'],
+			$response->getData()
+		);
+	}
+
+	/**
+	 * A case already extended is refused 409 and nothing is saved.
+	 *
+	 * @return void
+	 */
+	public function testASecondExtensionIs409(): void {
+		$case = new ObjectEntity();
+		$case->setObject(['handler' => 'handler1', 'dueAt' => '2026-06-20T12:00:00+00:00', 'extendedUntil' => '2026-08-20T12:00:00+00:00']);
+		$this->accessor->method('load')->willReturn($case);
+		$this->access->method('mayAct')->willReturn(true);
+		$this->accessor->expects($this->never())->method('save');
+
+		$response = $this->controller(['reason' => 'again'])->extendDeadline('case-1');
+
+		$this->assertSame(Http::STATUS_CONFLICT, $response->getStatus());
+	}
+
+	/**
+	 * Extend without a reason is 400; a caller who may not act is not extended.
+	 *
+	 * @return void
+	 */
+	public function testExtendNeedsAReasonAndIsGuarded(): void {
+		$this->caseLoaded(mayAct: false);
+		$this->accessor->expects($this->never())->method('save');
+
+		$denied = $this->controller(['reason' => 'x'])->extendDeadline('case-1');
+		$this->assertNotSame(Http::STATUS_OK, $denied->getStatus());
+
+		$anonymous = $this->controller(['reason' => 'x'], anonymous: true)->extendDeadline('case-1');
+		$this->assertSame(Http::STATUS_UNAUTHORIZED, $anonymous->getStatus());
+	}
+
+	/**
+	 * Extend without a reason is 400 and saves nothing.
+	 *
+	 * @return void
+	 */
+	public function testExtendWithoutAReasonIs400(): void {
+		$case = new ObjectEntity();
+		$case->setObject(['handler' => 'handler1', 'dueAt' => '2026-06-20T12:00:00+00:00']);
+		$this->accessor->method('load')->willReturn($case);
+		$this->access->method('mayAct')->willReturn(true);
+		$this->accessor->expects($this->never())->method('save');
+
+		$response = $this->controller([])->extendDeadline('case-1');
+
+		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
+		$this->assertSame(['error' => 'A reason for the extension is required.'], $response->getData());
+	}
 }

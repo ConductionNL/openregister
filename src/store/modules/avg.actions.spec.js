@@ -483,6 +483,21 @@ describe('AVG store — processing activities and DSAR actions', () => {
 			expect(store.loading).toBe(false)
 		})
 
+		it('extendDeadline POSTs the reason and reports the server refusal', async () => {
+			axios.post.mockResolvedValueOnce({ data: { extendedUntil: '2026-08-20T12:00:00+00:00' } })
+			expect(await store.extendDeadline('c', 'Complex request')).toEqual({ extendedUntil: '2026-08-20T12:00:00+00:00' })
+			expect(axios.post).toHaveBeenLastCalledWith(`${CASES}/c/extend`, { reason: 'Complex request' })
+
+			axios.post.mockRejectedValueOnce(failure({ message: 'm', serverError: 'The deadline has already been extended once.' }))
+			await expect(store.extendDeadline('c', 'again')).rejects.toBeDefined()
+			expect(store.error).toBe('The deadline has already been extended once.')
+
+			axios.post.mockRejectedValueOnce(failure())
+			await expect(store.extendDeadline('c', 'again')).rejects.toBeDefined()
+			expect(store.error).toBe('Extending the deadline failed')
+			expect(store.loading).toBe(false)
+		})
+
 		it('applyRedaction POSTs the redaction payload', async () => {
 			axios.post.mockResolvedValueOnce({ data: { redacted: 'name' } })
 			const payload = { field: 'name', after: '***', ground: 'g' }

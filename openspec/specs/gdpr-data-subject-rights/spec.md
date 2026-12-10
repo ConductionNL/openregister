@@ -51,6 +51,13 @@ be deterministic and unit-testable without a database or Nextcloud runtime.
 - **THEN** the extended deadline MUST be exactly two months after the base due date
 - **AND** a second extension attempt MUST be rejected (the deadline may be extended only once)
 
+#### Scenario: A handler extends a case's deadline once
+- **GIVEN** a data-subject-request case with a `dueAt` and no `extendedUntil`, and a handler who may act on it
+- **WHEN** the handler sends `POST /api/gdpr/cases/{id}/extend` with a `reason` (the Cases tab's "Extend deadline by two months" action)
+- **THEN** the case MUST record `extendedUntil` = `dueAt` + two months and `extensionReason` = the reason
+- **AND** a request without a reason, or on a case without a readable `dueAt`, MUST be refused with 400 and change nothing
+- **AND** a second extension MUST be refused with 409, and the Cases tab MUST show the extension reason and no further extend action
+
 #### Scenario: Overdue detection
 - **GIVEN** a request whose due date is in the past relative to a reference time
 - **WHEN** overdue status is evaluated
