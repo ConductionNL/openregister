@@ -41,7 +41,8 @@ final class ImageDetection {
 	 *
 	 * @param bool                                                    $detected  Whether the file could be looked at.
 	 * @param list<ImageRegion>                                       $regions   The regions found.
-	 * @param array<string, array{status: string, reason: ?string, classes?: list<string>}> $detectors Per detector: ran, not-installed or failed, with the reason, and the classes it checked when it said.
+	 * @param array<string, array{status: string, reason: ?string, classes?: list<string>}> $detectors Per detector: status and reason,
+	 *   and the classes it checked when it said.
 	 * @param string|null                                             $reason    Why the file was not detected.
 	 *
 	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-region-detectors-plug-into-the-seam-and-an-absent-one-is-never-read-as-run-req-ais-002

@@ -492,7 +492,8 @@ class ImageRedactionService {
 	 * @param IImageRegionDetector                                                $detector The detector.
 	 * @param array{images?: array<int, string>, standalone?: string, reason?: string} $pages    The images, from pagesOf().
 	 *
-	 * @return array{status: string, reason: ?string, regions: list<ImageRegion>, classes: list<string>|null} The run; `classes` are the classes every page was checked for, null when the detector did not say.
+	 * @return array{status: string, reason: ?string, regions: list<ImageRegion>, classes: list<string>|null} The run.
+	 *   `classes`: checked on every page; null when unsaid.
 	 *
 	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-a-born-digital-pdfs-embedded-images-reach-the-detectors-req-ais-005
 	 */

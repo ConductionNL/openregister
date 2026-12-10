@@ -92,7 +92,7 @@ class AnonymiqRegionDetector implements IImageRegionDetector {
 	 * @param string   $imageBytes The image.
 	 * @param int|null $page       Its page, null for a standalone image.
 	 *
-	 * @return array{regions: list<array<string, mixed>>, detector: array{name: string, version: string, classes?: list<string>}} The regions and the detector.
+	 * @return array{regions: list<array<string, mixed>>, detector: array{name: string, version: string, classes?: list<string>}} Regions, finder.
 	 *
 	 * @throws RuntimeException When the call fails or the answer is malformed.
 	 *
@@ -137,7 +137,7 @@ class AnonymiqRegionDetector implements IImageRegionDetector {
 				throw new RuntimeException('anonymiq answered detector.classes that is not a list of class names.');
 			}
 
-			$about['classes'] = array_values($classes);
+			$about['classes'] = $classes;
 		}
 
 		return ['regions' => $out, 'detector' => $about];
