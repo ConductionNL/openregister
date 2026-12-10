@@ -75,6 +75,7 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
 #[UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitRevealRules::class)]
 class AccessLinkReaderEdgeTest extends TestCase {
 
 	/** @var ObjectService&MockObject */

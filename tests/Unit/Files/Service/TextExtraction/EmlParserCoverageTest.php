@@ -39,6 +39,12 @@ use ZBateson\MailMimeParser\Message\IMessagePart;
 
 /**
  * @covers \OCA\OpenRegister\Files\Service\TextExtraction\EmlParser
+ * @uses \OCA\OpenRegister\Files\Service\TextExtraction\EmlAttachment
+ * @uses \OCA\OpenRegister\Files\Service\TextExtraction\EmlAttachmentFile
+ * @uses \OCA\OpenRegister\Files\Service\TextExtraction\EmlAttachmentPart
+ * @uses \OCA\OpenRegister\Files\Service\TextExtraction\EmlBody
+ * @uses \OCA\OpenRegister\Files\Service\TextExtraction\EmlHeaderParser
+ * @uses \OCA\OpenRegister\Files\Service\TextExtraction\EmlStructure
  */
 class EmlParserCoverageTest extends TestCase {
 

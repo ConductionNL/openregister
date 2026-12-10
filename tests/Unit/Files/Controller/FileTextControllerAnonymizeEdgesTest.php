@@ -65,6 +65,11 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Files\Controller\Support\ProvidedTextBody
  * @uses \OCA\OpenRegister\Files\Service\File\CallerFileAccess
  * @uses \OCA\OpenRegister\Files\Service\ProvidedTextRequest
+ * @uses \OCA\OpenRegister\Controller\Support\ControllerSession
+ * @uses \OCA\OpenRegister\Service\Decision\ReviewPolicyFileOwners
+ * @uses \OCA\OpenRegister\Service\File\DocumentAnonymization
+ * @uses \OCA\OpenRegister\Service\RedactionPolicy\ProfileApplier
+ * @uses \OCA\OpenRegister\Service\RedactionPolicy\ProfileResolver
  */
 class FileTextControllerAnonymizeEdgesTest extends TestCase {
 
