@@ -51,6 +51,35 @@
 		<p v-else class="register-languages-editor__empty">
 			{{ emptyLabel }}
 		</p>
+		<div
+			v-if="confirming"
+			role="alertdialog"
+			:aria-label="removeLabel"
+			class="register-languages-editor__confirm">
+			<p class="register-languages-editor__confirm-text">
+				<strong>{{ confirming.toUpperCase() }}</strong>:
+				{{
+					t(
+						'openregister',
+						'Removing a language does not delete existing translations. They will be hidden but preserved.',
+					)
+				}}
+			</p>
+			<div class="register-languages-editor__row-actions">
+				<button
+					type="button"
+					class="register-languages-editor__btn register-languages-editor__btn--danger"
+					@click="confirmRemove">
+					{{ t('openregister', 'Remove') }}
+				</button>
+				<button
+					type="button"
+					class="register-languages-editor__btn"
+					@click="cancelRemove">
+					{{ t('openregister', 'Cancel') }}
+				</button>
+			</div>
+		</div>
 
 		<form class="register-languages-editor__add" @submit.prevent="addCurrent">
 			<input
@@ -76,6 +105,8 @@
 </template>
 
 <script>
+import { translate as t } from '@nextcloud/l10n'
+
 const BCP_47_RE = /^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$/
 
 /**
@@ -176,6 +207,8 @@ export default {
 		return {
 			draft: '',
 			error: null,
+			// The tag whose removal waits for the admin's confirmation.
+			confirming: null,
 		}
 	},
 
@@ -200,6 +233,8 @@ export default {
 	},
 
 	methods: {
+		t,
+
 		/**
 		 * @param {string} candidate
 		 * @spec exclude client-side BCP-47/duplicate validation helper, UI plumbing
@@ -244,9 +279,38 @@ export default {
 		 */
 		remove(idx) {
 			if (this.disabled) return
-			const next = [...(this.value || [])]
-			next.splice(idx, 1)
-			this.$emit('input', next)
+			// The first language is the register default: removing it would
+			// silently promote another one, so the admin changes the default first.
+			if (idx === 0) {
+				this.confirming = null
+				this.error = t(
+					'openregister',
+					'The default language cannot be removed. Change the default language first.',
+				)
+				return
+			}
+			this.error = null
+			this.confirming = (this.value || [])[idx] ?? null
+		},
+
+		/**
+		 * Remove the language waiting for confirmation. Its translations stay in
+		 * the objects; only the register's list changes.
+		 *
+		 * @spec openspec/specs/register-i18n/spec.md#remove-a-language-from-a-register
+		 */
+		confirmRemove() {
+			const tag = this.confirming
+			this.confirming = null
+			if (this.disabled || tag === null) return
+			this.$emit('input', (this.value || []).filter((lang) => lang !== tag))
+		},
+
+		/**
+		 * @spec exclude closes the remove confirmation without a change, UI plumbing
+		 */
+		cancelRemove() {
+			this.confirming = null
 		},
 
 		/**
@@ -362,6 +426,20 @@ export default {
 
 .register-languages-editor__btn--danger {
 	color: var(--color-error, #c0392b);
+}
+
+.register-languages-editor__confirm {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	padding: 8px 10px;
+	border: 1px solid var(--color-warning, #c28800);
+	border-radius: 4px;
+}
+
+.register-languages-editor__confirm-text {
+	font-size: 0.8rem;
+	margin: 0;
 }
 
 .register-languages-editor__error {
