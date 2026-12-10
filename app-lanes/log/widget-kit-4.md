@@ -92,3 +92,4 @@
 - 2026-12-10T23:39:40Z run start (acct5, lease app-widget-kit-4). widget-kit items done; OVERFLOW 2b: scan NCVUE-FIXES/DOSSIQ-FIXES for first unleased batch + new SudoThijn 'Still to do' rechecks
 - 2026-12-10T23:41:26Z START nv-issues-10 (lease nv-issues-10): rescue nextcloud-vue#3301 (or-a3, dirty since 8 Dec 12:03Z, acct3 silent): merge development in, retest, re-post MERGE PLEASE
 - 2026-12-10T23:43:38Z nextcloud-vue#3301 rescued (development merged in, d93868d5, mergeable), MERGE PLEASE queued
+- 2026-12-10T23:45:19Z nextcloud-vue#3298 rescued (development merged in, 7130dcc6, mergeable), MERGE PLEASE queued
