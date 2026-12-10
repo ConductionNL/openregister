@@ -31,7 +31,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\ExampleSet;
 
-use OCA\OpenRegister\Service\FileService;
+use OCA\OpenRegister\Kernel\Contracts\Core\FileAccountInterface;
 use OCA\OpenRegister\Service\File\FileUpload;
 use OCA\OpenRegister\Service\File\FileTarget;
 use OCA\OpenRegister\Service\ObjectFilesInterface;
@@ -60,7 +60,7 @@ class ExampleSetFiles {
 	/**
 	 * Constructor.
 	 *
-	 * @param ContainerInterface $container Hands out FileService on first use.
+	 * @param ContainerInterface $container Hands out the object files and the file account ports on first use.
 	 *
 	 * @return void
 	 */
@@ -89,7 +89,7 @@ class ExampleSetFiles {
 	 */
 	public function setUpOwnAccountFirst(): void {
 		try {
-			$account = $this->container->get(FileService::class)->getUser();
+			$account = $this->container->get(FileAccountInterface::class)->getUser();
 			if (interface_exists(ISetupManager::class) === true) {
 				$this->container->get(ISetupManager::class)->setupForUser($account);
 				return;
@@ -416,6 +416,6 @@ class ExampleSetFiles {
 	 * @return ObjectFilesInterface
 	 */
 	private function fileService(): ObjectFilesInterface {
-		return $this->container->get(FileService::class);
+		return $this->container->get(ObjectFilesInterface::class);
 	}//end fileService()
 }//end class
