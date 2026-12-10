@@ -1,5 +1,17 @@
 {
     "translations": {
+        "Flow authorization is unavailable.": "Plūsmas autorizācija nav pieejama.",
+        "Second approval must be from a different archivist": "Otrajam apstiprinājumam jābūt no cita arhivāra",
+        "Rejection reason is required": "Nepieciešams noraidīšanas iemesls",
+        "Destruction list is not in reviewable status": "Iznīcināšanas saraksts nav pārskatīšanas statusā",
+        "Release reason is required": "Nepieciešams atbrīvošanas iemesls",
+        "Only an administrator can preview a rights matrix": "Tiesību matricas priekšskatījumu var redzēt tikai administrators",
+        "This schema was not imported from a standard; nothing to update from.": "Šī shēma netika importēta no standarta; nav no kā atjaunināt.",
+        "Credential must be reconnected": "Akreditācijas dati jāpievieno no jauna",
+        "No such delegation request.": "Šāda deleģēšanas pieprasījuma nav.",
+        "No such delegation.": "Šādas deleģēšanas nav.",
+        "The payload must be a JSON object.": "Saturam jābūt JSON objektam.",
+        "Invalid credential request": "Nederīgs akreditācijas datu pieprasījums",
         "Unauthorized": "Nav autorizēts",
         "Not signed in.": "Pieteikšanās nav veikta.",
         "No such flow": "Šāda plūsma nepastāv",

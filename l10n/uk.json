@@ -1,5 +1,17 @@
 {
     "translations": {
+        "Flow authorization is unavailable.": "Авторизація потоку недоступна.",
+        "Second approval must be from a different archivist": "Друге затвердження має надати інший архівіст",
+        "Rejection reason is required": "Потрібна причина відхилення",
+        "Destruction list is not in reviewable status": "Список знищення не перебуває в статусі розгляду",
+        "Release reason is required": "Потрібна причина зняття",
+        "Only an administrator can preview a rights matrix": "Лише адміністратор може переглядати матрицю прав",
+        "This schema was not imported from a standard; nothing to update from.": "Цю схему не імпортовано зі стандарту; нема з чого оновлювати.",
+        "Credential must be reconnected": "Облікові дані потрібно підключити знову",
+        "No such delegation request.": "Такого запиту на делегування немає.",
+        "No such delegation.": "Такого делегування немає.",
+        "The payload must be a JSON object.": "Вміст має бути об'єктом JSON.",
+        "Invalid credential request": "Недійсний запит облікових даних",
         "Unauthorized": "Не авторизовано",
         "Not signed in.": "Вхід не виконано.",
         "No such flow": "Такого потоку немає",

@@ -1,5 +1,17 @@
 {
     "translations": {
+        "Flow authorization is unavailable.": "Heimild flæðis er ekki tiltæk.",
+        "Second approval must be from a different archivist": "Annað samþykki verður að koma frá öðrum skjalaverði",
+        "Rejection reason is required": "Ástæða höfnunar er nauðsynleg",
+        "Destruction list is not in reviewable status": "Eyðingarlistinn er ekki í yfirferðarstöðu",
+        "Release reason is required": "Ástæða losunar er nauðsynleg",
+        "Only an administrator can preview a rights matrix": "Aðeins stjórnandi getur forskoðað réttindatöflu",
+        "This schema was not imported from a standard; nothing to update from.": "Þetta skema var ekki flutt inn úr staðli; ekkert til að uppfæra úr.",
+        "Credential must be reconnected": "Það þarf að tengja auðkennið aftur",
+        "No such delegation request.": "Engin slík beiðni um framsal.",
+        "No such delegation.": "Ekkert slíkt framsal.",
+        "The payload must be a JSON object.": "Innihaldið verður að vera JSON-hlutur.",
+        "Invalid credential request": "Ógild beiðni um auðkenni",
         "Unauthorized": "Óheimilt",
         "Not signed in.": "Ekki skráð inn.",
         "No such flow": "Ekkert slíkt flæði",

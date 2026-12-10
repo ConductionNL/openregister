@@ -1,5 +1,17 @@
 {
     "translations": {
+        "Flow authorization is unavailable.": "Työnkulun valtuutus ei ole käytettävissä.",
+        "Second approval must be from a different archivist": "Toisen hyväksynnän on tultava eri arkistonhoitajalta",
+        "Rejection reason is required": "Hylkäyksen syy vaaditaan",
+        "Destruction list is not in reviewable status": "Hävitysluettelo ei ole tarkastettavassa tilassa",
+        "Release reason is required": "Vapautuksen syy vaaditaan",
+        "Only an administrator can preview a rights matrix": "Vain ylläpitäjä voi esikatsella oikeusmatriisia",
+        "This schema was not imported from a standard; nothing to update from.": "Tätä skeemaa ei tuotu standardista; päivityslähdettä ei ole.",
+        "Credential must be reconnected": "Tunnistetiedot on yhdistettävä uudelleen",
+        "No such delegation request.": "Tällaista delegointipyyntöä ei ole.",
+        "No such delegation.": "Tällaista delegointia ei ole.",
+        "The payload must be a JSON object.": "Sisällön on oltava JSON-objekti.",
+        "Invalid credential request": "Virheellinen tunnistetietopyyntö",
         "Unauthorized": "Ei valtuutettu",
         "Not signed in.": "Ei kirjautunut sisään.",
         "No such flow": "Tällaista työnkulkua ei ole",

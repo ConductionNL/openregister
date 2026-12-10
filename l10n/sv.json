@@ -1,5 +1,17 @@
 {
     "translations": {
+        "Flow authorization is unavailable.": "Flödesbehörighet är inte tillgänglig.",
+        "Second approval must be from a different archivist": "Det andra godkännandet måste komma från en annan arkivarie",
+        "Rejection reason is required": "En anledning till avslag krävs",
+        "Destruction list is not in reviewable status": "Gallringslistan har inte status för granskning",
+        "Release reason is required": "En anledning till frisläppande krävs",
+        "Only an administrator can preview a rights matrix": "Bara en administratör kan förhandsgranska en behörighetsmatris",
+        "This schema was not imported from a standard; nothing to update from.": "Det här schemat importerades inte från en standard; det finns inget att uppdatera från.",
+        "Credential must be reconnected": "Inloggningsuppgiften måste anslutas igen",
+        "No such delegation request.": "Ingen sådan begäran om delegering.",
+        "No such delegation.": "Ingen sådan delegering.",
+        "The payload must be a JSON object.": "Innehållet måste vara ett JSON-objekt.",
+        "Invalid credential request": "Ogiltig begäran om inloggningsuppgifter",
         "Unauthorized": "Inte behörig",
         "Not signed in.": "Inte inloggad.",
         "No such flow": "Inget sådant flöde",

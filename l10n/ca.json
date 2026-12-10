@@ -1,5 +1,17 @@
 {
     "translations": {
+        "Flow authorization is unavailable.": "L'autorització del flux no està disponible.",
+        "Second approval must be from a different archivist": "La segona aprovació ha de ser d'un altre arxiver",
+        "Rejection reason is required": "Cal un motiu de rebuig",
+        "Destruction list is not in reviewable status": "La llista de destrucció no està en estat de revisió",
+        "Release reason is required": "Cal un motiu d'alliberament",
+        "Only an administrator can preview a rights matrix": "Només un administrador pot previsualitzar una matriu de drets",
+        "This schema was not imported from a standard; nothing to update from.": "Aquest esquema no s'ha importat d'un estàndard; no hi ha res des d'on actualitzar.",
+        "Credential must be reconnected": "Cal tornar a connectar la credencial",
+        "No such delegation request.": "No existeix aquesta sol·licitud de delegació.",
+        "No such delegation.": "No existeix aquesta delegació.",
+        "The payload must be a JSON object.": "La càrrega útil ha de ser un objecte JSON.",
+        "Invalid credential request": "Sol·licitud de credencial no vàlida",
         "Unauthorized": "No autoritzat",
         "Not signed in.": "Sessió no iniciada.",
         "No such flow": "No existeix aquest flux",

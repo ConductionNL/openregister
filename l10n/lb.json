@@ -1,5 +1,17 @@
 {
     "translations": {
+        "Flow authorization is unavailable.": "D'Flow-Autorisatioun ass net disponibel.",
+        "Second approval must be from a different archivist": "Déi zweet Fräigab muss vun engem aneren Archivar kommen",
+        "Rejection reason is required": "E Grond fir d'Oflehnung ass erfuerderlech",
+        "Destruction list is not in reviewable status": "D'Vernichtungslëscht ass net am Status fir d'Iwwerpréiwung",
+        "Release reason is required": "E Grond fir d'Ophiewung ass erfuerderlech",
+        "Only an administrator can preview a rights matrix": "Nëmmen en Administrateur kann eng Rechtermatrix virschauen",
+        "This schema was not imported from a standard; nothing to update from.": "Dëst Schema gouf net aus engem Standard importéiert; et gëtt näischt, vun deem aktualiséiert ka ginn.",
+        "Credential must be reconnected": "D'Umeldungsdate mussen nei verbonne ginn",
+        "No such delegation request.": "Esou eng Delegatiounsufro gëtt et net.",
+        "No such delegation.": "Esou eng Delegatioun gëtt et net.",
+        "The payload must be a JSON object.": "D'Notzdate mussen en JSON-Objet sinn.",
+        "Invalid credential request": "Ongëlteg Ufro fir Umeldungsdaten",
         "Unauthorized": "Net autoriséiert",
         "Not signed in.": "Net ageloggt.",
         "No such flow": "Esou e Flow gëtt et net",

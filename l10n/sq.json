@@ -1,5 +1,17 @@
 {
     "translations": {
+        "Flow authorization is unavailable.": "Autorizimi i rrjedhës nuk është i disponueshëm.",
+        "Second approval must be from a different archivist": "Miratimi i dytë duhet të vijë nga një arkivist tjetër",
+        "Rejection reason is required": "Kërkohet një arsye refuzimi",
+        "Destruction list is not in reviewable status": "Lista e asgjësimit nuk është në gjendje rishikimi",
+        "Release reason is required": "Kërkohet një arsye lirimi",
+        "Only an administrator can preview a rights matrix": "Vetëm një administrator mund të shohë paraprakisht një matricë të drejtash",
+        "This schema was not imported from a standard; nothing to update from.": "Kjo skemë nuk u importua nga një standard; nuk ka nga se të përditësohet.",
+        "Credential must be reconnected": "Kredenciali duhet rilidhur",
+        "No such delegation request.": "Nuk ekziston një kërkesë e tillë për delegim.",
+        "No such delegation.": "Nuk ekziston një delegim i tillë.",
+        "The payload must be a JSON object.": "Përmbajtja duhet të jetë objekt JSON.",
+        "Invalid credential request": "Kërkesë e pavlefshme për kredencial",
         "Unauthorized": "I paautorizuar",
         "Not signed in.": "Pa hyrje në llogari.",
         "No such flow": "Nuk ekziston një rrjedhë e tillë",

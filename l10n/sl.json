@@ -1,5 +1,17 @@
 {
     "translations": {
+        "Flow authorization is unavailable.": "Avtorizacija toka ni na voljo.",
+        "Second approval must be from a different archivist": "Drugo odobritev mora dati drug arhivist",
+        "Rejection reason is required": "Razlog za zavrnitev je obvezen",
+        "Destruction list is not in reviewable status": "Seznam za uničenje ni v stanju za pregled",
+        "Release reason is required": "Razlog za sprostitev je obvezen",
+        "Only an administrator can preview a rights matrix": "Matriko pravic lahko predogleda le skrbnik",
+        "This schema was not imported from a standard; nothing to update from.": "Ta shema ni bila uvožena iz standarda; ni vira za posodobitev.",
+        "Credential must be reconnected": "Poverilnico je treba znova povezati",
+        "No such delegation request.": "Takšne zahteve za prenos pooblastil ni.",
+        "No such delegation.": "Takšnega prenosa pooblastil ni.",
+        "The payload must be a JSON object.": "Vsebina mora biti objekt JSON.",
+        "Invalid credential request": "Neveljavna zahteva za poverilnico",
         "Unauthorized": "Nepooblaščeno",
         "Not signed in.": "Prijava ni izvedena.",
         "No such flow": "Takega toka ni",

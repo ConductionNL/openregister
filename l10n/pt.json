@@ -1,5 +1,17 @@
 {
     "translations": {
+        "Flow authorization is unavailable.": "A autorização do fluxo não está disponível.",
+        "Second approval must be from a different archivist": "A segunda aprovação tem de vir de outro arquivista",
+        "Rejection reason is required": "É necessário um motivo de rejeição",
+        "Destruction list is not in reviewable status": "A lista de destruição não está em estado de revisão",
+        "Release reason is required": "É necessário um motivo de levantamento",
+        "Only an administrator can preview a rights matrix": "Só um administrador pode pré-visualizar uma matriz de direitos",
+        "This schema was not imported from a standard; nothing to update from.": "Este esquema não foi importado de uma norma; não há nada a partir do qual atualizar.",
+        "Credential must be reconnected": "A credencial tem de ser novamente ligada",
+        "No such delegation request.": "Este pedido de delegação não existe.",
+        "No such delegation.": "Esta delegação não existe.",
+        "The payload must be a JSON object.": "O conteúdo tem de ser um objeto JSON.",
+        "Invalid credential request": "Pedido de credencial inválido",
         "Unauthorized": "Não autorizado",
         "Not signed in.": "Sessão não iniciada.",
         "No such flow": "Este fluxo não existe",

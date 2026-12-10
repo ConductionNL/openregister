@@ -1,5 +1,17 @@
 {
     "translations": {
+        "Flow authorization is unavailable.": "Srauto autorizacija nepasiekiama.",
+        "Second approval must be from a different archivist": "Antrąjį patvirtinimą turi suteikti kitas archyvaras",
+        "Rejection reason is required": "Būtina nurodyti atmetimo priežastį",
+        "Destruction list is not in reviewable status": "Naikinimo sąrašas nėra peržiūros būsenos",
+        "Release reason is required": "Būtina nurodyti atleidimo priežastį",
+        "Only an administrator can preview a rights matrix": "Teisių matricos peržiūrą gali matyti tik administratorius",
+        "This schema was not imported from a standard; nothing to update from.": "Ši schema nebuvo importuota iš standarto; nėra iš ko atnaujinti.",
+        "Credential must be reconnected": "Prisijungimo duomenis reikia prijungti iš naujo",
+        "No such delegation request.": "Tokios delegavimo užklausos nėra.",
+        "No such delegation.": "Tokio delegavimo nėra.",
+        "The payload must be a JSON object.": "Turinys turi būti JSON objektas.",
+        "Invalid credential request": "Neteisinga prisijungimo duomenų užklausa",
         "Unauthorized": "Neautorizuota",
         "Not signed in.": "Neprisijungta.",
         "No such flow": "Tokio srauto nėra",
