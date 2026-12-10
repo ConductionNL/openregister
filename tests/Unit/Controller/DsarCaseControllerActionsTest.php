@@ -73,6 +73,10 @@ use RuntimeException;
 #[UsesClass(LockTerms::class)]
 #[UsesClass(SoftDeletion::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectSaveOptions::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
 final class DsarCaseControllerActionsTest extends TestCase {
 	/** @var ObjectService&MockObject */
 	private ObjectService $objects;

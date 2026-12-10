@@ -179,6 +179,43 @@ class ExpiredObjectStore implements ExpiredObjectStoreInterface {
 	}//end anonymise()
 
 	/**
+	 * Put one object in the archive as the system and clear its expiry, without validation.
+	 *
+	 * @param Register     $register The register.
+	 * @param Schema       $schema   The schema.
+	 * @param ObjectEntity $object   The object.
+	 * @param string       $reason   Why it was archived.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/expired-object-sweep/spec.md#requirement-the-sweep-can-archive-an-expired-object-or-keep-it-for-good-req-exp-005
+	 */
+	public function archive(Register $register, Schema $schema, ObjectEntity $object, string $reason): void {
+		$old = clone $object;
+		// The same marker a person's archive writes (ObjectEntity::archive()), with the system as archiver.
+		$object->setArchived(['by' => self::ACTOR, 'at' => (new DateTimeImmutable())->format('c'), 'reason' => $reason]);
+		$object->setExpires(null);
+		$this->sources->magic->update($object, $register, $schema, $old);
+	}//end archive()
+
+	/**
+	 * Clear one object's expiry so no later sweep takes it.
+	 *
+	 * @param Register     $register The register.
+	 * @param Schema       $schema   The schema.
+	 * @param ObjectEntity $object   The object.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/expired-object-sweep/spec.md#requirement-the-sweep-can-archive-an-expired-object-or-keep-it-for-good-req-exp-005
+	 */
+	public function keep(Register $register, Schema $schema, ObjectEntity $object): void {
+		$old = clone $object;
+		$object->setExpires(null);
+		$this->sources->magic->update($object, $register, $schema, $old);
+	}//end keep()
+
+	/**
 	 * Write one audit entry for an object, as the system.
 	 *
 	 * @param ObjectEntity         $object  The object.

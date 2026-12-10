@@ -5,7 +5,7 @@
   "or a file naming OCA\\OpenRegister\\AppInfo\\ that is not listed here. Entries that no longer occur are",
   "allowed; a cleanup PR regenerates the file to shrink it. Never add an entry to get a green build."
  ],
- "generated_on": "d3dcc635ef8a",
+ "generated_on": "32bbc82b73bd",
  "components": "sigrid.components.yaml",
  "scope_excludes": [
   ".*/[.]cache/.*",
@@ -1189,6 +1189,7 @@
   "lib/Mcp/Service/Chat/ContextRetrievalHandler.php -> lib/Search/Service/Vectorization/HybridSearchRequest.php",
   "lib/Mcp/Service/Chat/ContextRetrievalHandler.php -> lib/Search/Service/Vectorization/SemanticSearchRequest.php",
   "lib/Mcp/Service/Chat/ContextRetrievalHandler.php -> lib/Search/Service/Vectorization/VectorEmbeddingsInterface.php",
+  "lib/Mcp/Service/ChatService.php -> lib/Service/Rbac/OrganisationSpecialRightsInterface.php",
   "lib/Mcp/Service/Mcp/McpResourcesService.php -> lib/Db/SchemaCatalogInterface.php",
   "lib/Mcp/Service/Mcp/McpResourcesService.php -> lib/Service/WriteCause.php",
   "lib/Mcp/Tool/ObjectsTool.php -> lib/Service/WriteCause.php",
