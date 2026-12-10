@@ -7,12 +7,12 @@
  * Schema properties may declare `referenceSemanticType: <absolute-IRI>` to
  * indicate they reference a cross-app object by canonical semantic type
  * (e.g. `https://schema.org/Organization`), resolved across all installed
- * schemas by {@see \OCA\OpenRegister\Service\SemanticTypeResolver}. An
+ * schemas by {@see \OCA\OpenRegister\Service\SemanticTypeResolverInterface}. An
  * optional `referenceSemanticApp` string is a provider hint only.
  *
  * This validator enforces the write-time contract:
  *   - `referenceSemanticType`, when present, is a non-empty absolute IRI
- *     (reusing {@see JsonLdContextService::isAbsoluteIri()});
+ *     (reusing {@see JsonLdContextServiceInterface::isAbsoluteIri()});
  *   - `referenceSemanticApp`, when present, is a string.
  *
  * It is independent of `referenceType` (an integration id) and of `$ref`
@@ -48,7 +48,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Integration;
 
 use InvalidArgumentException;
-use OCA\OpenRegister\Service\JsonLd\JsonLdContextService;
+use OCA\OpenRegister\Service\JsonLd\JsonLdContextServiceInterface;
 
 /**
  * Validate the optional `referenceSemanticType` marker on schema properties.
@@ -61,12 +61,12 @@ class PropertySemanticReferenceValidator {
 	/**
 	 * Constructor.
 	 *
-	 * @param JsonLdContextService $jsonLd IRI validation helper (isAbsoluteIri).
+	 * @param JsonLdContextServiceInterface $jsonLd IRI validation helper (isAbsoluteIri).
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		private readonly JsonLdContextService $jsonLd,
+		private readonly JsonLdContextServiceInterface $jsonLd,
 	) {
 	}//end __construct()
 
