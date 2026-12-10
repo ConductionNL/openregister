@@ -1,0 +1,2 @@
+# ovf-a5 log
+- 2026-12-10T09:34:48Z OVERFLOW run start (first run, lane acct5). 2b: LP/NV/DQ/IQ batches built or held; OR batches mostly done. TAKEOVER stale lease or-issues-patch-rbac-lookup from ovf-a4 (silent since 2026-12-09T05:13Z, acct4 paused; its branch was never pushed). START OVERFLOW OPENREGISTER-FIXES cov-newman-4 NOTE (patchObject lookup ignores _rbac/_multitenancy) branch app-lane/ovf-a5/or-patch-rbac-lookup [skip ci]
