@@ -55,6 +55,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Flow\FlowRunDispatch
  * @uses \OCA\OpenRegister\Service\Flow\FlowServicePlatform
  * @uses \OCA\OpenRegister\Service\Flow\FlowTriggerValidator
+ * @uses \OCA\OpenRegister\Service\Flow\FlowWebhookResponse
  */
 final class FlowServiceCoverageTest extends TestCase {
 
