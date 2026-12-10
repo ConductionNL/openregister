@@ -4,7 +4,7 @@
  * OpenRegister Example Set Grants
  *
  * The grants an example set gives on its objects: checked, made through
- * ObjectSharingService::grant() while the declared account is the active
+ * the Core ObjectGrantsInterface::grant() while the declared account is the active
  * user, so the sharing guard decides as it would for that account's own
  * click, proved and deleted.
  *
@@ -30,9 +30,9 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\ExampleSet;
 
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectGrantsInterface;
 use OCA\OpenRegister\Service\Rbac\GrantRequest;
 use OCA\OpenRegister\Service\Rbac\GrantTerms;
-use OCA\OpenRegister\Service\Rbac\ObjectSharingService;
 use OCP\Share\IManager;
 use OCP\Share\IShare;
 use Psr\Container\ContainerInterface;
@@ -52,7 +52,7 @@ class ExampleSetGrants extends ExampleSetEngineRows {
 	/**
 	 * Constructor.
 	 *
-	 * @param ContainerInterface $container Hands out the sharing service, the share manager and the acting scope on first use.
+	 * @param ContainerInterface $container Hands out the Core grants port, the share manager and the acting scope on first use.
 	 *
 	 * @return void
 	 */
@@ -249,7 +249,7 @@ class ExampleSetGrants extends ExampleSetEngineRows {
 	}//end write()
 
 	/**
-	 * Share the object's folder through the sharing service, which holds the guard; run as the declared account.
+	 * Share the object's folder through the Core grants port, whose sharing service holds the guard; run as the declared account.
 	 *
 	 * @param ObjectEntity         $object The object.
 	 * @param array<string, mixed> $data   The filled grant fields.
@@ -257,7 +257,7 @@ class ExampleSetGrants extends ExampleSetEngineRows {
 	 * @return array<string, mixed> The share the service made.
 	 */
 	private function grant(ObjectEntity $object, array $data): array {
-		return $this->sharing()->grantWithTerms(
+		return $this->sharing()->grant(
 			object: $object,
 			request: new GrantRequest(
 				type: (string) $data['type'],
@@ -356,12 +356,12 @@ class ExampleSetGrants extends ExampleSetEngineRows {
 	}//end deleteShare()
 
 	/**
-	 * The object sharing service, which holds the guard.
+	 * The Core grants port; its sharing service holds the guard.
 	 *
-	 * @return ObjectSharingService
+	 * @return ObjectGrantsInterface
 	 */
-	private function sharing(): ObjectSharingService {
-		return $this->container->get(ObjectSharingService::class);
+	private function sharing(): ObjectGrantsInterface {
+		return $this->container->get(ObjectGrantsInterface::class);
 	}//end sharing()
 
 	/**
