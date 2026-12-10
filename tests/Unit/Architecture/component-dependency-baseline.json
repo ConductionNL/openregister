@@ -5,7 +5,7 @@
   "or a file naming OCA\\OpenRegister\\AppInfo\\ that is not listed here. Entries that no longer occur are",
   "allowed; a cleanup PR regenerates the file to shrink it. Never add an entry to get a green build."
  ],
- "generated_on": "03787d31dac6",
+ "generated_on": "e0d8bc30e140",
  "components": "sigrid.components.yaml",
  "scope_excludes": [
   ".*/[.]cache/.*",
@@ -1899,8 +1899,6 @@
   "lib/Service/McpDiscoveryService.php -> lib/Db/SchemaCatalogInterface.php",
   "lib/Service/MigrationService.php -> lib/Db/SchemaCatalogInterface.php",
   "lib/Service/MigrationService.php -> lib/Service/MigrationServiceInterface.php",
-  "lib/Service/Notification/NotificationsAnnotationInstaller.php -> lib/Db/Webhook.php",
-  "lib/Service/Notification/NotificationsAnnotationInstaller.php -> lib/Db/WebhookMapperInterface.php",
   "lib/Service/Notification/ReferenceLookupServices.php -> lib/Service/Object/SaveObject/RelationCascadeHandler.php",
   "lib/Service/Notification/ReferencedAddressNotifier.php -> lib/Service/Object/SaveObject/RelationCascadeHandler.php",
   "lib/Service/NotificationsServiceRegistrar.php -> lib/Db/DbRegistrar.php",
