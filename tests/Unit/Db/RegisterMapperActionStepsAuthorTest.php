@@ -71,6 +71,8 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\ObjectAction\ObjectActionDeclarationReader
  * @uses \OCA\OpenRegister\Service\ObjectAction\ObjectActionDefinition
  * @uses \OCA\OpenRegister\Search\Db\ViewMapper
+ * @uses \OCA\OpenRegister\Db\Tenancy\OrganisationWriteGuardTrait
+ * @uses \OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait
  */
 final class RegisterMapperActionStepsAuthorTest extends TestCase {
 

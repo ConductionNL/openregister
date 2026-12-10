@@ -46,6 +46,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions
  * @uses   \OCA\OpenRegister\Service\Object\PermissionAsk
  * @uses   \OCA\OpenRegister\Service\Object\ProvenanceRequest
+ * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
  */
 final class MandateEvidenceProvenanceTest extends TestCase {
 
