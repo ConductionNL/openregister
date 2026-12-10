@@ -633,6 +633,7 @@ the referenced schema declares.
 - **GIVEN** a case holding an organisation, and a `contactPerson` reference filtered on the contact's organisation matching it
 - **WHEN** the options are read for that case
 - **THEN** only contacts of that organisation are returned
+- @e2e exclude no OpenRegister screen reads the reference-options endpoint (the object form's pickers do not call it); asserted by phpunit:ReferenceOptionsReaderTest::testAResolvedOperandYieldsTheFilter and ReferenceOptionsReaderTest::testTheQueryCarriesTheFilterAndThePaging; gap: the filtered search on real rows not asserted
 
 #### Scenario: a client that ignores the filter is refused
 
@@ -659,6 +660,7 @@ NOT return the unfiltered set.
 - **WHEN** the options are read
 - **THEN** no options are returned
 - **AND** the response names the organisation property as the one it needs
+- @e2e exclude no OpenRegister screen reads the reference-options endpoint (the object form's pickers do not call it); asserted by phpunit:ReferenceOptionsReaderTest::testAnUnresolvedOperandYieldsNoOptionsAndNamesIt
 
 #### Scenario: no options is not every option
 
