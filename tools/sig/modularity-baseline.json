@@ -216,7 +216,6 @@
   "lib/Db/EmailLink.php",
   "lib/Db/EmailLinkMapperInterface.php",
   "lib/Db/EmptyJsonHydration.php",
-  "lib/Db/EmptyPropertyClaim.php",
   "lib/Db/EntityRelation.php",
   "lib/Db/FilesMapperRegistrar.php",
   "lib/Db/Flow.php",
@@ -1503,7 +1502,7 @@
  "exposed_loc": {
   "Compliance": 5002,
   "Configuration": 897,
-  "Core": 29203,
+  "Core": 29191,
   "Files": 1306,
   "Integrations": 6528,
   "Kernel": 10757,
@@ -2100,6 +2099,6 @@
   "lib/Support/UnknownFilterKeys.php"
  ],
  "kernel_loc": 12617,
- "total_loc": 548673,
+ "total_loc": 549042,
  "violation_degree": 0.0096
 }
