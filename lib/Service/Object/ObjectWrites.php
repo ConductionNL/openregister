@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Object;
 
+use OCA\OpenRegister\Db\EmptyPropertyClaim;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectWriterInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
@@ -155,4 +156,27 @@ final class ObjectWrites implements ObjectWriterInterface {
 	public function recomputeMaster(string $objectUuid): void {
 		$this->masters->recompute(masterUuid: $objectUuid);
 	}//end recomputeMaster()
+
+	/**
+	 * Run a write that fills one property only while it is still empty, by the mapper's request-scoped claim.
+	 *
+	 * @param string   $uuid     The object's uuid.
+	 * @param string   $property The property the write fills.
+	 * @param callable $write    The write.
+	 *
+	 * @return mixed What the write returned.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) EmptyPropertyClaim is the request-scoped claim the mapper reads.
+	 *
+	 * @spec openspec/specs/declared-actions/spec.md
+	 */
+	#[\Override]
+	public function fillWhileEmpty(string $uuid, string $property, callable $write): mixed {
+		EmptyPropertyClaim::hold(uuid: $uuid, property: $property);
+		try {
+			return $write();
+		} finally {
+			EmptyPropertyClaim::consume(uuid: $uuid);
+		}
+	}//end fillWhileEmpty()
 }//end class

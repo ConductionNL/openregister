@@ -115,4 +115,20 @@ interface ObjectWriterInterface {
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
 	 */
 	public function recomputeMaster(string $objectUuid): void;
+
+	/**
+	 * Run a write that fills one property of an object only while that property is still empty.
+	 *
+	 * The claim is released afterwards, also when the write throws; a caller that filled
+	 * the property first makes the write refuse.
+	 *
+	 * @param string   $uuid     The object's uuid.
+	 * @param string   $property The property the write fills.
+	 * @param callable $write    The write.
+	 *
+	 * @return mixed What the write returned.
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function fillWhileEmpty(string $uuid, string $property, callable $write): mixed;
 }//end interface
