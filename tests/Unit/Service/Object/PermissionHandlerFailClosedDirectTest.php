@@ -66,6 +66,18 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Event\CustomScopeEvaluatedEvent
  * @uses \OCA\OpenRegister\Service\Object\PermissionCheck
+ * @uses \OCA\OpenRegister\Service\Object\GroupRuleRequest
+ * @uses \OCA\OpenRegister\Service\Rbac\PartyRoleSlots
+ * @uses \OCA\OpenRegister\Service\Rbac\TokenGrant
+ * @uses \OCA\OpenRegister\Service\Rbac\TokenGrantNarrower
+ * @uses \OCA\OpenRegister\Service\Rbac\TokenGrantReach
+ * @uses \OCA\OpenRegister\Service\Rbac\TokenGrantTarget
+ * @uses \OCA\OpenRegister\Service\Rbac\TokenGrantTerms
+ * @uses \OCA\OpenRegister\Service\Rbac\TokenGrantUse
+ * @uses \OCA\OpenRegister\Service\Rbac\TokenNarrowing
+ * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses \OCA\OpenRegister\Service\Rbac\BreakGlassDeclaration
  */
 final class PermissionHandlerFailClosedDirectTest extends TestCase {
 
