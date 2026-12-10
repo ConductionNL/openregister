@@ -4970,6 +4970,7 @@ OC.L10N.register(
     "Transform \"{type}\" (kept as stored)" : "\"{type}\" átalakítás (a tárolt formájában megtartva)",
     "Transform for row {number}" : "Átalakítás a(z) {number}. sorhoz",
     "Transform of row {number}:" : "A(z) {number}. sor átalakítása:",
+    "Translatable" : "Fordítható",
     "Translate" : "Fordítás",
     "Translate record fields with the provider Nextcloud's Task Processing offers. Nothing is sent until you choose it and confirm." : "Fordítsd le a rekord mezőit a Nextcloud Task Processing által kínált szolgáltatóval. Semmit sem küldünk el, amíg ki nem választod és meg nem erősíted.",
     "Translation" : "Fordítás",
