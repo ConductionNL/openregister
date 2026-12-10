@@ -271,4 +271,18 @@ class ArchivalClassifyTest extends TestCase {
 
 		$this->assertSame(200, $this->controller->classify('o-1')->getStatus());
 	}
+
+	public function testAFailedSaveIs500AndRecordsNothing(): void {
+		$this->signIn('els', true);
+		$this->params = ['classification' => '2.3', 'reason' => 'besluit'];
+		$this->storedRecord();
+		$this->nominations->method('reclassify')->willReturn(['status' => 'nominated']);
+		$this->objectMapper->expects($this->once())->method('update')->willThrowException(new \RuntimeException('disk full'));
+		$this->audit->expects($this->never())->method('recordObjectEvent');
+
+		$response = $this->controller->classify('o-1');
+
+		$this->assertSame(500, $response->getStatus());
+		$this->assertSame(['error' => 'The classification could not be changed'], $response->getData());
+	}
 }

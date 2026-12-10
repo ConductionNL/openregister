@@ -1,7 +1,7 @@
 <?php
 
 /**
- * SchemaCacheHandlerInterface: what callers outside the Service component ask of SchemaCacheHandler.
+ * SchemaCacheHandlerInterface: the old name of Core's schema cache handler port.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -22,41 +22,10 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Schemas;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaCacheHandlerInterface as CoreSchemaCacheHandlerInterface;
+
 /**
- * Schema cache invalidation, as the schemas controller uses it. Only the
- * methods that caller calls.
+ * Kept for the callers inside Core that still use this name; every method is declared on the port.
  */
-interface SchemaCacheHandlerInterface {
-
-	/**
-	 * Drop every cached entry of one schema.
-	 *
-	 * @param integer $schemaId The schema ID to invalidate.
-	 *
-	 * @return void
-	 *
-	 * @throws \OCP\DB\Exception If a database error occurs.
-	 */
-	public function invalidate(int $schemaId): void;
-
-	/**
-	 * Invalidate a schema's cache after it was created, updated or deleted.
-	 *
-	 * @param integer $schemaId  The schema ID to invalidate.
-	 * @param string  $operation The operation performed (create/update/delete).
-	 *
-	 * @return void
-	 *
-	 * @throws \OCP\DB\Exception If a database error occurs.
-	 */
-	public function invalidateForSchemaChange(int $schemaId, string $operation = 'update'): void;
-
-	/**
-	 * Remove one schema from the cache.
-	 *
-	 * @param integer $schemaId The schema ID to remove from cache.
-	 *
-	 * @return void
-	 */
-	public function clearSchemaCache(int $schemaId): void;
+interface SchemaCacheHandlerInterface extends CoreSchemaCacheHandlerInterface {
 }//end interface

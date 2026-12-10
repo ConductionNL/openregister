@@ -43,6 +43,14 @@ interface TenancyInterface {
 	public const STATUS_RETAINED = 'retained';
 
 	/**
+	 * OTAP environments, as literals equal to TenantLifecycleServiceInterface's.
+	 */
+	public const ENV_DEVELOPMENT = 'development';
+	public const ENV_TEST = 'test';
+	public const ENV_ACCEPTANCE = 'acceptance';
+	public const ENV_PRODUCTION = 'production';
+
+	/**
 	 * The organisation the current user works in, or null without a user or membership.
 	 *
 	 * @return OrganisationInterface|null
@@ -50,6 +58,15 @@ interface TenancyInterface {
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
 	 */
 	public function getActiveOrganisation(): ?OrganisationInterface;
+
+	/**
+	 * The uuid of the organisation the current user works in, or null without a user or membership.
+	 *
+	 * @return string|null
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function activeOrganisationUuid(): ?string;
 
 	/**
 	 * Whether a user (the current one when null) administers an organisation.

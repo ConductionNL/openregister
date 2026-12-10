@@ -56,10 +56,11 @@ interface AppDeepLinksInterface extends DeepLinkResolverInterface {
 	 * @spec openspec/specs/deep-link-registry/spec.md#requirement-a-file-hit-opens-in-the-app-that-registered-a-file-route
 	 */
 	public function resolveFileUrl(int $registerId, int $schemaId, array $fileData): ?string;
+
 	/**
-	 * Every registration, one per claimed (register, schema) combination.
+	 * What the apps have claimed so far, for a caller that lists them (the platform capability).
 	 *
-	 * @return array<int,\OCA\OpenRegister\Dto\DeepLinkRegistration> The registrations, in the order they were added.
+	 * @return array<int,\OCA\OpenRegister\Dto\DeepLinkRegistration> One entry per claimed register/schema pair, oldest first.
 	 *
 	 * @spec openspec/changes/platform-comments-entity/tasks.md#task-1.1
 	 */

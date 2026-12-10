@@ -102,6 +102,10 @@ class DraftVersionReadTest extends TestCase {
 			$read->stamped(rendered: ['title' => 'New title', '@self' => ['id' => 'obj-1']])
 		);
 		self::assertSame(['key' => 'update-1', 'name' => 'Price update', 'base' => '1.0.3'], $read->stamped(rendered: [])['@self']['_version']);
+		self::assertSame(
+			['@self' => ['_version' => ['key' => 'update-1', 'name' => 'Price update', 'base' => '1.0.3']]],
+			$read->stamped(rendered: ['@self' => 'not an object'])
+		);
 	}//end testTheRenderedObjectIsStampedWithItsVersion()
 
 	/**

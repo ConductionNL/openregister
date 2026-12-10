@@ -96,10 +96,7 @@ class RetentionClassificationOverrideTest extends TestCase {
 		);
 
 		$this->service = new RetentionService(
-			new RetentionStores(
-				new \OCA\OpenRegister\Db\SchemaCatalog(registers: $this->createMock(RegisterMapper::class), schemas: $this->createMock(SchemaMapper::class), tables: $objectMapper),
-				$this->createMock(AuditTrailMapper::class)
-			),
+			new RetentionStores(objectMapper: $objectMapper, schemaMapper: $this->createMock(SchemaMapper::class), registerMapper: $this->createMock(RegisterMapper::class), auditMapper: $this->createMock(AuditTrailMapper::class)),
 			new RetentionRules(
 				$settings,
 				$this->createMock(RetentionRowScanner::class),
@@ -313,5 +310,14 @@ class RetentionClassificationOverrideTest extends TestCase {
 		$after  = $this->service->applyClassification(update: new RecordUpdate(object: $object, schema: $schema, previousData: ['titel' => 'oud']))->getRetention();
 
 		$this->assertSame($before, $after);
+	}
+
+	public function testAnAssignmentIsOnlyReadFromAnArrayBlock(): void {
+		$override = new ClassificationOverride();
+
+		$this->assertNull($override->assigned(retention: 'not-a-block'));
+		$this->assertNull($override->assigned(retention: null));
+		$this->assertNull($override->assigned(retention: [ClassificationOverride::ASSIGNMENT_KEY => 'flat']));
+		$this->assertSame('2.3', $override->assigned(retention: [ClassificationOverride::ASSIGNMENT_KEY => ['classification' => '2.3']]));
 	}
 }

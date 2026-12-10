@@ -194,4 +194,21 @@ class ContentSnippetFinderTest extends TestCase {
 
 		$this->assertNull($this->finder()->find(search: 'vergunning', row: $this->row()));
 	}
+	public function testAnObjectWithoutFilesNeverFetchesRecords(): void {
+		$files = $this->createMock(ObjectFileRecordsInterface::class);
+		$files->method('getFileIdsForObjects')->willReturn([self::UUID => []]);
+		$files->expects($this->never())->method('getFilesByIds');
+		$chunks = $this->createMock(ChunkMapperInterface::class);
+		$chunks->expects($this->never())->method('findBySource');
+
+		$finder = new ContentSnippetFinder(
+			chunks: $chunks,
+			files: $files,
+			verdicts: $this->createMock(RedactionVerdictReaderInterface::class),
+			restrictions: $this->createMock(FileReadRestrictionInterface::class),
+			logger: $this->createMock(LoggerInterface::class)
+		);
+
+		$this->assertNull($finder->find(search: 'vergunning', row: $this->row()));
+	}
 }
