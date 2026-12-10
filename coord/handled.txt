@@ -4539,3 +4539,5 @@ nextcloud-vue#3406 handled 2026-12-09T05:13:26Z
 nextcloud-vue#3408 handled 2026-12-09T05:13:26Z
 nextcloud-vue#3397 handled 2026-12-09T05:13:26Z
 hydra#834 handled 2026-12-09T05:13:26Z
+nextcloud-vue#3410 handled 2026-12-10T09:12:36Z
+thematiq#3229 handled 2026-12-10T09:12:36Z
