@@ -19,3 +19,5 @@
 - 2026-12-10T10:56:52Z PR nextcloud-vue#3420 (gallery 4.2: drag/Add at… spec ported from launchpad, task ticked) MERGE PLEASE queued
 - 2026-12-10T11:01:06Z PRs nextcloud-vue#3421 (related, baseline 6) and #3422 (audit-trail, baseline 5), both stacked on #3419, MERGE PLEASE queued
 - 2026-12-10T11:02:26Z PR nextcloud-vue#3423 (files, baseline 4, stacked on #3422) MERGE PLEASE queued
+- 2026-12-10T11:04:18Z PR nextcloud-vue#3424 (data, baseline 3, stacked on #3423) MERGE PLEASE queued
+- 2026-12-10T11:05:38Z PR nextcloud-vue#3425 (nc-widget, baseline 2, stacked on #3424) MERGE PLEASE queued
