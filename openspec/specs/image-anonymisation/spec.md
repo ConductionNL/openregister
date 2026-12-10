@@ -126,6 +126,13 @@ For a PDF without stored OCR words, locating the text findings SHALL read the te
 - **WHEN** the document is anonymised
 - **THEN** the BSN is replaced in the text layer and the region it covers is burned into the page image
 
+#### Scenario: a word's first glyph outside the layer's box is still burned
+<!-- @e2e exclude Needs Tesseract and filinq; checked live by the live lane and covered by PHPUnit PdfTextLayerWordsTest::testAWordsBoxReachesOneCharacterBeforeWhereTheLayerPutsIt. -->
+
+- **GIVEN** a scan whose OCR layer places a BSN one glyph to the right of where its first digit is drawn (Tesseract does this)
+- **WHEN** the BSN is burned
+- **THEN** the word's box reaches one character width left of the layer's start, so no digit stays readable
+
 #### Scenario: a born-digital page gets no box
 <!-- @e2e exclude Library behaviour; covered by PHPUnit PdfTextLayerWordsTest::testAPageWithoutAnImageIsNotAScan and ::testAnImageThatDoesNotCoverThePageIsNotAScan. -->
 

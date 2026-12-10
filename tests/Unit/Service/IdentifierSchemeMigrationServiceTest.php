@@ -72,6 +72,8 @@ use RuntimeException;
 #[UsesClass(ObjectFindTarget::class)]
 #[UsesClass(ObjectSaveOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Schemas\RandomSequenceCode::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\GeneratedIdentifierException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\PropertyVocabularyException::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectSaveOptions::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]

@@ -86,4 +86,25 @@ interface TaskSeedInterface {
 	 * @spec openspec/specs/example-sets/spec.md#requirement-remove-deletes-the-tasks-a-set-wrote
 	 */
 	public function unseed(string $uuid): bool;
+	/**
+	 * The uuid of a task that already holds this engine key, null when none does or the read fails.
+	 *
+	 * @param string $key The engine task key.
+	 *
+	 * @return string|null
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-put-tasks-on-its-objects
+	 */
+	public function keyHolder(string $key): ?string;
+
+	/**
+	 * Why the engine refuses this task state, '' when it maps onto one of the engine's states.
+	 *
+	 * @param string $state The state as a row writes it.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-put-tasks-on-its-objects
+	 */
+	public function stateRefusal(string $state): string;
 }//end interface

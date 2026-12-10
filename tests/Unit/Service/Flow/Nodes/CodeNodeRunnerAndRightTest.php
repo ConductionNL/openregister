@@ -58,6 +58,7 @@ use UnexpectedValueException;
  * @uses \OCA\OpenRegister\Service\Flow\CodeRunFailedException
  * @uses \OCA\OpenRegister\Service\Flow\FlowNodeRightRefused
  * @uses \OCA\OpenRegister\Service\Flow\FlowEdgeConditions
+ * @uses \OCA\OpenRegister\Service\Flow\FlowStepCondition
  */
 final class CodeNodeRunnerAndRightTest extends TestCase {
 
