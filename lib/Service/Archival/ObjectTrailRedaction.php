@@ -87,7 +87,12 @@ class ObjectTrailRedaction {
 		$plan     = new AnonymisationPlan(
 			objectUuid: $uuid,
 			profileName: $profile,
-			payload: new AnonymisedPayload(before: (array)$object->getObject(), after: $after, changedProperties: $properties, keptProperties: array_values($keep)),
+			payload: new AnonymisedPayload(
+				before: (array)$object->getObject(),
+				after: $after,
+				changedProperties: $properties,
+				keptProperties: array_values($keep)
+			),
 			saltFingerprint: ''
 		);
 		$objectId = $object->getId();
