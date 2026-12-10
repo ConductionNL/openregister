@@ -26,6 +26,9 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Import;
 use InvalidArgumentException;
 use OCA\OpenRegister\BackgroundJob\ConfigurationJobHandlesInterface;
 use OCA\OpenRegister\Kernel\Contracts\RunRecordsInterface;
+use OCA\OpenRegister\Service\Exchange\EncryptedSetException;
+use OCA\OpenRegister\Service\Exchange\EncryptedSetHeader;
+use OCA\OpenRegister\Service\Exchange\InstanceSetEncryption;
 use OCA\OpenRegister\Service\Import\InstanceSetJobs;
 use OCA\OpenRegister\Service\Import\InstanceSetLoader;
 use OCA\OpenRegister\Service\Import\InstanceSetSerialiser;
@@ -182,5 +185,89 @@ final class InstanceSetJobsTest extends TestCase {
 
 		$this->expectException(InvalidArgumentException::class);
 		$this->service()->setFileOf($job['id']);
+	}
+
+	public function testAnUploadThatCannotBeStagedIsRefused(): void {
+		$this->jobList->expects($this->never())->method('add');
+
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('The instance set could not be staged for loading.');
+		$this->service()->queueLoad('admin', '/nonexistent/upload.json');
+	}
+
+	public function testAnEncryptedUploadWithAKeyThatDoesNotOpenItIsRefused(): void {
+		$upload = tempnam(sys_get_temp_dir(), 'upload');
+		file_put_contents($upload, 'ciphertext');
+		$this->cleanup[] = $upload;
+		$encryption = $this->createMock(InstanceSetEncryption::class);
+		$encryption->method('isEncrypted')->willReturn(true);
+		$encryption->method('headerOf')->willReturn(EncryptedSetHeader::forKey(str_repeat('k', SODIUM_CRYPTO_SECRETBOX_KEYBYTES)));
+		$encryption->expects($this->once())->method('forJob')->willThrowException(new EncryptedSetException());
+		$this->jobList->expects($this->never())->method('add');
+
+		try {
+			(new InstanceSetJobs($this->records, $this->jobList, $this->serialiser, $this->loader, $encryption))
+				->queueLoad('admin', $upload, ['passphrase' => 'wrong']);
+			$this->fail('The load was queued.');
+		} catch (InvalidArgumentException $e) {
+			$this->assertSame('This instance set is encrypted: give its passphrase or export key.', $e->getMessage());
+		}
+	}
+
+	public function testAnEncryptionBlockWithoutEncryptionSupportIsRefused(): void {
+		$this->jobList->expects($this->never())->method('add');
+
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('Encrypted instance sets are not available here.');
+		$this->service()->queueSerialise('admin', ['mode' => 'key', 'keyId' => 'cred-1']);
+	}
+
+	public function testFailMarksTheJobFailedWithTheReason(): void {
+		$service = $this->service();
+		$job = $service->queueSerialise('admin');
+
+		$service->fail($job['id'], 'the worker died');
+
+		$this->assertNull($service->runnable($job['id']));
+		$stored = $this->records->find($job['id']);
+		$this->assertSame(RunRecordsInterface::STATE_FAILED, $stored['state']);
+		$this->assertSame(['error' => 'the worker died'], $stored['report']);
+	}
+
+	public function testALoadWhoseStagedFileIsGoneFails(): void {
+		$service = $this->service();
+		$job = $service->queueSerialise('admin');
+		$job['action'] = InstanceSetJobs::ACTION_LOAD;
+		$job['selection'] = ['path' => '/tmp/not-a-staged-set.json'];
+		$this->loader->expects($this->never())->method('load');
+
+		$done = $service->run($job);
+
+		$this->assertSame(RunRecordsInterface::STATE_FAILED, $done['state']);
+		$this->assertSame('The staged instance set is gone.', $done['report']['error']);
+	}
+
+	public function testTheLoadersProgressIsSavedOnTheJob(): void {
+		$upload = tempnam(sys_get_temp_dir(), 'upload');
+		file_put_contents($upload, '{"format":"x"}');
+		$this->cleanup[] = $upload;
+		$seen = [];
+		$records = $this->records;
+		$this->loader->method('load')->willReturnCallback(
+			static function (array $set, callable $progress) use (&$seen, $records): array {
+				$rows = [['kind' => 'register', 'item' => 'school', 'status' => 'loaded']];
+				$progress($rows);
+				$seen[] = $records->find(1);
+				return $rows;
+			}
+		);
+		$service = $this->service();
+
+		$done = $service->run($service->queueLoad('admin', $upload));
+
+		$this->assertSame(RunRecordsInterface::STATE_COMPLETED, $done['state']);
+		$this->assertSame(RunRecordsInterface::STATE_RUNNING, $seen[0]['state']);
+		$this->assertSame(1, $seen[0]['total']);
+		$this->assertSame(1, $seen[0]['applied']);
 	}
 }
