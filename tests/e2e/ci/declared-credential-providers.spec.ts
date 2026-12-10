@@ -155,7 +155,7 @@ test.describe('declared credential providers, reviewed by the administrator', ()
 
 		const rows = await approvals(CODEBERG)
 		expect(rows).toHaveLength(1)
-		expect(rows[0].status).toBe('admitted')
+		expect(rows[0].status).toBe('approved')
 		expect(rows[0].decidedBy).toBe(ADMIN)
 		expect(rows[0].declaringApp).toBe(APP)
 		const decidedAt = Date.parse(rows[0].decidedAt)
