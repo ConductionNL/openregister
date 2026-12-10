@@ -36,7 +36,7 @@ use OCA\OpenRegister\Notifications\Controller\Support\EmailsObjectAccess;
 use OCA\OpenRegister\Notifications\Controller\Support\EmailsPlatform;
 use OCA\OpenRegister\Notifications\Service\EmailService;
 use OCA\OpenRegister\Service\EmailLinkServiceInterface;
-use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -69,7 +69,7 @@ class EmailsControllerBehaviourTest extends TestCase {
 
 	private ObjectOperationsInterface&MockObject $objects;
 
-	private PermissionHandlerInterface&MockObject $permissions;
+	private ObjectAccessInterface&MockObject $permissions;
 
 	private ObjectEntity $object;
 
@@ -77,7 +77,7 @@ class EmailsControllerBehaviourTest extends TestCase {
 		$this->emails = $this->createMock(EmailService::class);
 		$this->links = $this->createMock(EmailLinkServiceInterface::class);
 		$this->objects = $this->createMock(ObjectOperationsInterface::class);
-		$this->permissions = $this->createMock(PermissionHandlerInterface::class);
+		$this->permissions = $this->createMock(ObjectAccessInterface::class);
 		$this->object = new ObjectEntity();
 		$this->object->setUuid('uuid-1');
 		$this->object->setRegister('3');

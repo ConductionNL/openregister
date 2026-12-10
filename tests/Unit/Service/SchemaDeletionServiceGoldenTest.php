@@ -26,9 +26,9 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 use OCA\OpenRegister\Service\TableDeletionOptions;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 use OCA\OpenRegister\Db\AuditTrail;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
+use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
-use OCA\OpenRegister\Db\MagicMapperInterface;
+use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
@@ -161,7 +161,7 @@ final class SchemaDeletionServiceGoldenTest extends TestCase {
 		$db->method('tableExists')->willReturnCallback(fn (string $t): bool => isset($this->rawCounts[$t]));
 		$db->method('getQueryBuilder')->willReturnCallback(fn () => $this->countQuery());
 
-		$magic = $this->createMock(MagicMapperInterface::class);
+		$magic = $this->createMock(MagicMapper::class);
 		$magic->method('getAllRegisterSchemaPairs')->willReturnCallback(fn () => $this->pairs);
 		$magic->method('tableExistsForRegisterSchema')->willReturnCallback(
 			fn (Register $r, Schema $s): bool => isset($this->rows[$r->getId() . '_' . $s->getId()])
@@ -171,13 +171,17 @@ final class SchemaDeletionServiceGoldenTest extends TestCase {
 			$this->trace[] = 'findAll ' . $register->getId() . '_' . $schema->getId() . ' ' . $offset . ' ' . json_encode($filters);
 			return ($offset === 0 ? ($this->rows[$register->getId() . '_' . $schema->getId()] ?? []) : []);
 		});
-		$magic->method('deleteObjectsBySchema')->willReturnCallback(function (Register $register, Schema $schema, bool $hardDelete): int {
-			$key = $register->getId() . '_' . $schema->getId();
+		$magic->method('deleteAllIn')->willReturnCallback(function (RegisterSchema $table, bool $hardDelete): int {
+			$register = $table->register;
+			$schema   = $table->schema;
+$key = $register->getId() . '_' . $schema->getId();
 			$this->trace[] = 'deleteObjects ' . $key . ' ' . ($hardDelete ? 'hard' : 'soft');
 			return count($this->rows[$key] ?? []);
 		});
-		$magic->method('countObjectsInRegisterSchemaTable')->willReturnCallback(function (array $query, Register $register, Schema $schema): int {
-			$key = $register->getId() . '_' . $schema->getId();
+		$magic->method('countIn')->willReturnCallback(function (RegisterSchema $table, array $query): int {
+			$register = $table->register;
+			$schema   = $table->schema;
+$key = $register->getId() . '_' . $schema->getId();
 			$this->trace[] = 'count ' . $key . ' ' . json_encode($query);
 			if (in_array($key, $this->uncountable, true) === true) {
 				throw new RuntimeException('unreadable');
@@ -215,7 +219,7 @@ final class SchemaDeletionServiceGoldenTest extends TestCase {
 			return $entity;
 		});
 
-		$audit = $this->createMock(AuditTrailMapperInterface::class);
+		$audit = $this->createMock(AuditTrailMapper::class);
 		$audit->method('recordObjectEvent')->willReturnCallback(AuditTrailEvents::positional(function ($object, $action, $context = []) {
 			$this->trace[] = 'audit ' . $action . ' ' . $object->getUuid();
 			unset($context['snapshot']);
@@ -231,7 +235,7 @@ final class SchemaDeletionServiceGoldenTest extends TestCase {
 			});
 		}
 
-		return new SchemaDeletionService($db, new SchemaDeletionStores(new \OCA\OpenRegister\Db\SchemaCatalog(registers: $registers, schemas: $schemas, tables: $magic), $audit), $logger);
+		return new SchemaDeletionService($db, new SchemaDeletionStores(tables: $magic, reader: $magic, access: new \OCA\OpenRegister\Tests\Unit\Service\Support\FileGuardOnlyAccess(), registerMapper: $registers, schemaMapper: $schemas, auditTrailMapper: $audit), $logger);
 	}//end service()
 
 	/**

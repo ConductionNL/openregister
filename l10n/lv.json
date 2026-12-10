@@ -3307,7 +3307,20 @@
         "Sign in to take ownership of a record": "Pieslēdzies, lai pārņemtu ieraksta īpašumtiesības",
         "Only the owner or an administrator may change who owns this record": "Tikai īpašnieks vai administrators drīkst mainīt, kam pieder šis ieraksts",
         "Only an administrator may assign a record to somebody else": "Tikai administrators drīkst piešķirt ierakstu kādam citam",
-        "Authentication is required for this object action": "Šai objekta darbībai nepieciešama autentifikācija"
+        "Authentication is required for this object action": "Šai objekta darbībai nepieciešama autentifikācija",
+        "A reason is required to take emergency access": "Lai iegūtu ārkārtas piekļuvi, ir nepieciešams iemesls",
+        "Emergency access is taken by a signed-in user": "Ārkārtas piekļuvi var iegūt tikai pieteicies lietotājs",
+        "You may not take emergency access on this schema": "Tu nedrīksti iegūt ārkārtas piekļuvi šajā shēmā",
+        "You do not have permission to withdraw entries on this object": "Tev nav atļaujas atsaukt ierakstus šajā objektā",
+        "You do not have permission to pin entries on this object": "Tev nav atļaujas piespraust ierakstus šajā objektā",
+        "You do not have permission to close follow-ups on this object": "Tev nav atļaujas slēgt turpmākās darbības šajā objektā",
+        "You do not have permission to close or reopen this record to new entries": "Tev nav atļaujas slēgt vai atkārtoti atvērt šo ierakstu jauniem ierakstiem",
+        "A broadcast needs a subject.": "Paziņojumam ir nepieciešams temats.",
+        "A broadcast cannot end before it starts.": "Paziņojums nevar beigties pirms tā sākuma.",
+        "Email already linked to this object": "Šis e-pasts jau ir saistīts ar šo objektu",
+        "No user logged in": "Neviens lietotājs nav pieteicies",
+        "Mail message not found": "E-pasta ziņojums nav atrasts",
+        "Email link not found": "E-pasta saite nav atrasta"
     },
     "pluralForm": "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n != 0 ? 1 : 2);",
     "plurals": {

@@ -3307,7 +3307,20 @@
         "Sign in to take ownership of a record": "Connectez-vous pour devenir propriétaire d'un enregistrement",
         "Only the owner or an administrator may change who owns this record": "Seul le propriétaire ou un administrateur peut modifier le propriétaire de cet enregistrement",
         "Only an administrator may assign a record to somebody else": "Seul un administrateur peut attribuer un enregistrement à quelqu'un d'autre",
-        "Authentication is required for this object action": "Une authentification est requise pour cette action sur l'objet"
+        "Authentication is required for this object action": "Une authentification est requise pour cette action sur l'objet",
+        "A reason is required to take emergency access": "Une raison est requise pour prendre un accès d'urgence",
+        "Emergency access is taken by a signed-in user": "L'accès d'urgence ne peut être pris que par un utilisateur connecté",
+        "You may not take emergency access on this schema": "Vous ne pouvez pas prendre d'accès d'urgence sur ce schéma",
+        "You do not have permission to withdraw entries on this object": "Vous n'avez pas la permission de retirer des entrées sur cet objet",
+        "You do not have permission to pin entries on this object": "Vous n'avez pas la permission d'épingler des entrées sur cet objet",
+        "You do not have permission to close follow-ups on this object": "Vous n'avez pas la permission de clôturer des suivis sur cet objet",
+        "You do not have permission to close or reopen this record to new entries": "Vous n'avez pas la permission de fermer ou de rouvrir cet enregistrement aux nouvelles entrées",
+        "A broadcast needs a subject.": "Une annonce a besoin d'un sujet.",
+        "A broadcast cannot end before it starts.": "Une annonce ne peut pas se terminer avant de commencer.",
+        "Email already linked to this object": "Cet e-mail est déjà lié à cet objet",
+        "No user logged in": "Aucun utilisateur connecté",
+        "Mail message not found": "Message e-mail introuvable",
+        "Email link not found": "Lien e-mail introuvable"
     },
     "pluralForm": "nplurals=3; plural=(n == 0 || n == 1) ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2;",
     "plurals": {

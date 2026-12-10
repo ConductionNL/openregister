@@ -3313,7 +3313,20 @@
         "Sign in to take ownership of a record": "Sínigh isteach chun úinéireacht taifid a ghlacadh",
         "Only the owner or an administrator may change who owns this record": "Ní féidir ach leis an úinéir nó le riarthóir a athrú cé leis an taifead seo",
         "Only an administrator may assign a record to somebody else": "Ní féidir ach le riarthóir taifead a shannadh do dhuine eile",
-        "Authentication is required for this object action": "Tá fíordheimhniú ag teastáil don ghníomh seo ar an réad"
+        "Authentication is required for this object action": "Tá fíordheimhniú ag teastáil don ghníomh seo ar an réad",
+        "A reason is required to take emergency access": "Tá cúis ag teastáil chun rochtain éigeandála a ghlacadh",
+        "Emergency access is taken by a signed-in user": "Ní féidir ach le húsáideoir sínithe isteach rochtain éigeandála a ghlacadh",
+        "You may not take emergency access on this schema": "Ní cheadaítear duit rochtain éigeandála a ghlacadh ar an scéimre seo",
+        "You do not have permission to withdraw entries on this object": "Níl cead agat iontrálacha a tharraingt siar ar an réad seo",
+        "You do not have permission to pin entries on this object": "Níl cead agat iontrálacha a phionnáil ar an réad seo",
+        "You do not have permission to close follow-ups on this object": "Níl cead agat obair leantach a dhúnadh ar an réad seo",
+        "You do not have permission to close or reopen this record to new entries": "Níl cead agat an taifead seo a dhúnadh nó a athoscailt d’iontrálacha nua",
+        "A broadcast needs a subject.": "Teastaíonn ábhar ó fhógra.",
+        "A broadcast cannot end before it starts.": "Ní féidir le fógra críochnú sula dtosaíonn sé.",
+        "Email already linked to this object": "Tá an ríomhphost seo nasctha leis an réad seo cheana",
+        "No user logged in": "Níl aon úsáideoir logáilte isteach",
+        "Mail message not found": "Níor aimsíodh an teachtaireacht ríomhphoist",
+        "Email link not found": "Níor aimsíodh an nasc ríomhphoist"
     },
     "pluralForm": "nplurals=5; plural=(n==1 ? 0 : n==2 ? 1 : n<7 ? 2 : n<11 ? 3 : 4);",
     "plurals": {
