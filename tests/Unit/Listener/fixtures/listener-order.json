@@ -42,7 +42,8 @@
 		"OCA\\OpenRegister\\Listener\\ObjectCleanupListener",
 		"OCA\\OpenRegister\\Listener\\WatcherPruneListener",
 		"OCA\\OpenRegister\\Listener\\ReadStatePruneListener",
-		"OCA\\OpenRegister\\Notifications\\Listener\\NotificationDedupePruneListener"
+		"OCA\\OpenRegister\\Notifications\\Listener\\NotificationDedupePruneListener",
+		"OCA\\OpenRegister\\Listener\\DraftTrailRedactionListener"
 	],
 	"OCA\\OpenRegister\\Event\\DraftUpdatedEvent": [
 		"OCA\\OpenRegister\\Listener\\AggregationCacheInvalidationListener",
