@@ -103,7 +103,7 @@ class UndeclaredPropertyConditions {
 				return false;
 			}
 
-			if (isset($declared[$root]) === false) {
+			if (array_key_exists($root, $declared) === false) {
 				$this->logOnce(schemaId: $schemaId, key: (string)$key);
 				return true;
 			}
