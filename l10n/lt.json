@@ -3320,7 +3320,13 @@
         "Email already linked to this object": "Šis el. laiškas jau susietas su šiuo objektu",
         "No user logged in": "Nėra prisijungusio naudotojo",
         "Mail message not found": "El. laiškas nerastas",
-        "Email link not found": "El. laiško saitas nerastas"
+        "Email link not found": "El. laiško saitas nerastas",
+        "Schema \"%s\" does not offer emergency access": "Schema „%s“ nesiūlo avarinės prieigos",
+        "Party \"%s\" cannot be its own parent": "Šalis „%s“ negali būti savo pačios tėvinė",
+        "Object \"%s\" is not a party: its schema declares no party model": "Objektas „%s“ nėra šalis: jo schema nedeklaruoja šalies modelio",
+        "The conversation with UUID %s does not exist": "Pokalbis su UUID %s neegzistuoja",
+        "The agent with UUID %s does not exist": "Agentas su UUID %s neegzistuoja",
+        "You do not hold the special right %s in this organisation": "Neturite specialiosios teisės %s šioje organizacijoje"
     },
     "pluralForm": "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);",
     "plurals": {

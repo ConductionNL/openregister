@@ -3320,7 +3320,13 @@
         "Email already linked to this object": "Acest e-mail este deja legat de acest obiect",
         "No user logged in": "Niciun utilizator autentificat",
         "Mail message not found": "Mesajul e-mail nu a fost găsit",
-        "Email link not found": "Legătura e-mail nu a fost găsită"
+        "Email link not found": "Legătura e-mail nu a fost găsită",
+        "Schema \"%s\" does not offer emergency access": "Schema „%s” nu oferă acces de urgență",
+        "Party \"%s\" cannot be its own parent": "Partea „%s” nu poate fi propriul părinte",
+        "Object \"%s\" is not a party: its schema declares no party model": "Obiectul „%s” nu este o parte: schema sa nu declară niciun model de parte",
+        "The conversation with UUID %s does not exist": "Conversația cu UUID %s nu există",
+        "The agent with UUID %s does not exist": "Agentul cu UUID %s nu există",
+        "You do not hold the special right %s in this organisation": "Nu dețineți dreptul special %s în această organizație"
     },
     "pluralForm": "nplurals=3; plural=(n==1?0:(((n%100>19)||((n%100==0)&&(n!=0)))?2:1));",
     "plurals": {

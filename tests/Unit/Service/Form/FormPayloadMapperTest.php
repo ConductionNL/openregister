@@ -48,6 +48,22 @@ class FormPayloadMapperTest extends TestCase {
 		$this->assertSame([['name' => 'Ada', 'kind' => 'request'], [], []], $mapped);
 	}//end testAMappingTakesOnlyMappedFieldsAddsFixedValuesAndDropsAnId()
 
+	public function testFixedValuesThatAreNoMapAreIgnored(): void {
+		$mapping = ['fields' => [['field' => 'fullName', 'property' => 'name']], 'fixed' => 'kind=request'];
+
+		$mapped = (new FormPayloadMapper(uploads: $this->createMock(FormUploadStore::class)))->mapPayload($mapping, new FormSubmission(writes: [], payload: ['fullName' => 'Ada']));
+
+		$this->assertSame([['name' => 'Ada'], [], []], $mapped);
+	}//end testFixedValuesThatAreNoMapAreIgnored()
+
+	public function testAFixedSelfBlockKeepsEverythingButItsId(): void {
+		$mapping = ['fields' => [['field' => 'fullName', 'property' => 'name']], 'fixed' => ['@self' => ['id' => 'chosen', 'status' => 'draft']]];
+
+		$mapped = (new FormPayloadMapper(uploads: $this->createMock(FormUploadStore::class)))->mapPayload($mapping, new FormSubmission(writes: [], payload: ['fullName' => 'Ada']));
+
+		$this->assertSame([['name' => 'Ada', '@self' => ['status' => 'draft']], [], []], $mapped);
+	}//end testAFixedSelfBlockKeepsEverythingButItsId()
+
 	public function testAnUploadTokenIsRedeemedForTheFormAndDraft(): void {
 		$file    = ['name' => 'a.pdf'];
 		$uploads = $this->createMock(FormUploadStore::class);

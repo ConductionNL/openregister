@@ -3317,7 +3317,13 @@
         "Email already linked to this object": "Ez az e-mail már kapcsolva van ehhez az objektumhoz",
         "No user logged in": "Nincs bejelentkezett felhasználó",
         "Mail message not found": "Az e-mail üzenet nem található",
-        "Email link not found": "Az e-mail kapcsolat nem található"
+        "Email link not found": "Az e-mail kapcsolat nem található",
+        "Schema \"%s\" does not offer emergency access": "A(z) „%s” séma nem kínál vészhelyzeti hozzáférést",
+        "Party \"%s\" cannot be its own parent": "A(z) „%s” fél nem lehet a saját szülője",
+        "Object \"%s\" is not a party: its schema declares no party model": "A(z) „%s” objektum nem fél: a sémája nem deklarál félmodellt",
+        "The conversation with UUID %s does not exist": "A(z) %s UUID-jű beszélgetés nem létezik",
+        "The agent with UUID %s does not exist": "A(z) %s UUID-jű ügynök nem létezik",
+        "You do not hold the special right %s in this organisation": "Nem rendelkezik a(z) %s különleges joggal ebben a szervezetben"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

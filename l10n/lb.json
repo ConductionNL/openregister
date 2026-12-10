@@ -3317,7 +3317,13 @@
         "Email already linked to this object": "Dës E-Mail ass schonn mat dësem Objet verbonnen",
         "No user logged in": "Kee Benotzer ageloggt",
         "Mail message not found": "E-Mail-Message net fonnt",
-        "Email link not found": "E-Mail-Verbindung net fonnt"
+        "Email link not found": "E-Mail-Verbindung net fonnt",
+        "Schema \"%s\" does not offer emergency access": "De Schema „%s“ bitt keen Noutzougang",
+        "Party \"%s\" cannot be its own parent": "D'Partei „%s“ kann net hiren eegenen Elterendeel sinn",
+        "Object \"%s\" is not a party: its schema declares no party model": "Den Objet „%s“ ass keng Partei: säi Schema deklaréiert kee Parteimodell",
+        "The conversation with UUID %s does not exist": "D'Gespréich mat der UUID %s gëtt et net",
+        "The agent with UUID %s does not exist": "Den Agent mat der UUID %s gëtt et net",
+        "You do not hold the special right %s in this organisation": "Dir hutt d'Spezialrecht %s an dëser Organisatioun net"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

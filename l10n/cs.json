@@ -3323,7 +3323,13 @@
         "Email already linked to this object": "Tento e-mail je již propojen s tímto objektem",
         "No user logged in": "Není přihlášen žádný uživatel",
         "Mail message not found": "E-mailová zpráva nebyla nalezena",
-        "Email link not found": "Propojení e-mailu nebylo nalezeno"
+        "Email link not found": "Propojení e-mailu nebylo nalezeno",
+        "Schema \"%s\" does not offer emergency access": "Schéma „%s“ nenabízí nouzový přístup",
+        "Party \"%s\" cannot be its own parent": "Strana „%s“ nemůže být svým vlastním rodičem",
+        "Object \"%s\" is not a party: its schema declares no party model": "Objekt „%s“ není strana: jeho schéma nedeklaruje žádný model strany",
+        "The conversation with UUID %s does not exist": "Konverzace s UUID %s neexistuje",
+        "The agent with UUID %s does not exist": "Agent s UUID %s neexistuje",
+        "You do not hold the special right %s in this organisation": "V této organizaci nemáte zvláštní právo %s"
     },
     "pluralForm": "nplurals=4; plural=(n == 1 && n % 1 == 0) ? 0 : (n >= 2 && n <= 4 && n % 1 == 0) ? 1: (n % 1 != 0 ) ? 2 : 3;",
     "plurals": {

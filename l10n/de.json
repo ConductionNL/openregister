@@ -3317,7 +3317,13 @@
         "Email already linked to this object": "Diese E-Mail ist bereits mit diesem Objekt verknüpft",
         "No user logged in": "Kein Benutzer angemeldet",
         "Mail message not found": "E-Mail-Nachricht nicht gefunden",
-        "Email link not found": "E-Mail-Verknüpfung nicht gefunden"
+        "Email link not found": "E-Mail-Verknüpfung nicht gefunden",
+        "Schema \"%s\" does not offer emergency access": "Das Schema „%s“ bietet keinen Notfallzugriff",
+        "Party \"%s\" cannot be its own parent": "Die Partei „%s“ kann nicht ihr eigenes übergeordnetes Element sein",
+        "Object \"%s\" is not a party: its schema declares no party model": "Das Objekt „%s“ ist keine Partei: Sein Schema deklariert kein Parteimodell",
+        "The conversation with UUID %s does not exist": "Die Unterhaltung mit der UUID %s existiert nicht",
+        "The agent with UUID %s does not exist": "Der Agent mit der UUID %s existiert nicht",
+        "You do not hold the special right %s in this organisation": "Sie besitzen das Sonderrecht %s in dieser Organisation nicht"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

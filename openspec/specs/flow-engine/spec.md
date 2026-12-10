@@ -2225,6 +2225,9 @@ openconnector's `FlowRunnerService`:
   `dead_letter`.
 - `stop` SHALL be the default, and an **unrecognised** policy SHALL stop —
   a typo must fail safe rather than silently mean `continue`.
+- A run that a failed step ends under `stop` SHALL end `failed`, with the
+  step's error on the run; `stopped` is reserved for a deliberate end (a Stop
+  node or an oversight check), so a broken step never reads as a clean stop.
 - Where `onError: continue`, the marking SHALL still advance past the failed
   step, otherwise the engine would retry that transition forever.
 
@@ -2232,7 +2235,8 @@ openconnector's `FlowRunnerService`:
 
 - **GIVEN** a step with `onError: 'carry-on-regardless'`
 - **WHEN** that step throws
-- **THEN** the run ends `stopped`
+- **THEN** the run stops at that step and ends `failed`, as under `stop`
+- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:FlowEngineTest::testAnUnknownErrorPolicyFailsSafeByEndingTheRun
 
 #### Scenario: continue advances past a failed step
 
