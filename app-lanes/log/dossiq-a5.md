@@ -73,3 +73,4 @@
 - 2026-12-10T23:28:10Z MERGED dossiq#9450 (own merge, b1f636de): REQ-CM-50 split banner in the full profile too (untitled first section of case-related-panel; sections widget hides it on a case never split). check:manifest PASS, l10n OK, vitest green but for #9451's. Not live-verified. [skip ci]
 - 2026-12-10T23:28:10Z MERGED dossiq#9451 (own merge, 3a0888b3): simpleCasePage statusRole golden follows #9446 (coalesce to empty). Full vitest now green. [skip ci]
 - 2026-12-10T23:29:29Z MERGED dossiq#9453 (own merge, 082d3b9e, spec): CM-08a amended to board DqCaseParties (handler seat beside the team, changed in place; roles labelled incl. Advisor via #9402; Add party). Closes my carry-over CM-08a. [skip ci]
+- 2026-12-10T23:29:39Z START dq-dashboard-spec-reconcile (cov-unit-7 NOTE 22:38Z point 3) branch app-lane/dossiq-a5/dq-dashboard-spec-reconcile [skip ci]
