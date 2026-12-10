@@ -51,3 +51,6 @@
 - 2026-12-10T14:11:44Z coordinator merged nextcloud-vue#3426 (carried #3414-#3425; development baseline [], all 7 preview specs present). Closed #3419 #3421-#3425 as superseded. shared-widget-gallery: all tasks ticked except 6's bump/publish (release window). NEXT RUN: after the next -dev publish, archive nextcloud-vue openspec/changes/shared-widget-gallery (docs-only PR, MERGE PLEASE), then log DONE and follow OVERFLOW.md
 - 2026-12-10T14:12:14Z NEXT RUN: once a -dev after dev.97 is out (has #3434): bump launchpad, comment AC5 on #3499 for the author; after the stable release with CnWidgetPicker (RELEASE PLEASE queued): tick shared-widget-gallery 6, archive it, log DONE, then OVERFLOW.md
 - 2026-12-10T14:39:34Z run start (acct5, lease app-widget-kit-4). nc-vue dev.98 out 14:29Z (after #3434): bump launchpad, AC5 on #3499
+- 2026-12-10T14:50:04Z MERGED launchpad#3975 (00a29d73, [skip ci]): nc-vue 2.312.0-dev.98 (has #3434); vitest views/modals/components 330 files/3034 green, build green; AC5 comment on #3499 for the author
+- 2026-12-10T14:50:04Z DONE WIDGET-KIT.md. Only shared-widget-gallery task 6 (stable nc-vue release with CnWidgetPicker) stays open: parked with Ruben by the coordinator (14:07Z); archive the change after that release
+- 2026-12-10T14:50:04Z OVERFLOW run start
