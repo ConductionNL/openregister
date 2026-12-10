@@ -51,7 +51,7 @@ OpenRegister implements or supports the following GEMMA (Gemeentelijke Model Arc
 | Nextcloud Tables as Virtual Registers | [tables-virtual-register.md](tables-virtual-register.md) | Core | Implemented | Nextcloud Tables, JSON Schema, Common Ground (data at the source) |
 | Object Storage & Lifecycle | [object-storage.md](object-storage.md) | Core | Implemented | UUID, soft delete, versioning |
 | Search, Filtering & Faceting | [search-and-faceting.md](search-and-faceting.md) | Core | Implemented | NL API Design Rules, PostgreSQL, Solr, Elasticsearch |
-| Access Control (RBAC) | [access-control.md](access-control.md) | Security | Implemented | OAuth2 scopes, ZGW Autorisaties, BIO |
+| Access Control (RBAC) | [access-control.md](../Features/access-control.md) | Security | Implemented | OAuth2 scopes, ZGW Autorisaties, BIO |
 | Content Versioning & Audit Trail | [versioning-and-audit.md](versioning-and-audit.md) | Compliance | Implemented | Archiefwet, BIO, AVG |
 | Draft Versions | [draft-versions.md](draft-versions.md) | Core | Implemented | Named drafts beside the published record, promotion with conflict check, expiring site preview |
 | Breaking Schema Change Notice | [schema-change-notice.md](schema-change-notice.md) | Core | Implemented | Nextcloud notifications, HTTP Link header |
@@ -77,7 +77,7 @@ OpenRegister implements or supports the following GEMMA (Gemeentelijke Model Arc
 | AI & MCP Integration | [ai-and-mcp.md](ai-and-mcp.md) | AI | Implemented | MCP, JSON-RPC 2.0, SSE |
 | Object Interactions | [object-interactions.md](object-interactions.md) | Collaboration | Implemented | CalDAV, RFC 5545, Nextcloud Comments |
 | Real-Time Updates | [realtime-updates.md](realtime-updates.md) | Integration | Implemented | SSE, WebSocket, notify_push |
-| Multi-Tenancy & SaaS | [multi-tenancy.md](multi-tenancy.md) | Platform | Implemented | Organisation scoping, quota management |
+| Multi-Tenancy & SaaS | [multi-tenancy.md](../Features/multi-tenancy.md) | Platform | Implemented | Organisation scoping, quota management |
 | Deep Link Registry | [deep-link-registry.md](deep-link-registry.md) | Integration | Implemented | Nextcloud app interoperability |
 | Schema-Scoped Reference Providers | [schema-scoped-reference-providers.md](schema-scoped-reference-providers.md) | Platform | Implemented | Nextcloud Smart Picker, unified search |
 | Computed Fields | [computed-fields.md](computed-fields.md) | Core | Implemented | Twig expressions, server-side evaluation |
@@ -97,7 +97,7 @@ The foundational layer for defining, storing, and querying structured data.
 ### Security & Access Control
 Fine-grained authorization at every level of the data hierarchy.
 
-- [Access Control (RBAC)](access-control.md) — Register, schema, row, and property level permissions; OAuth2 scopes
+- [Access Control (RBAC)](../Features/access-control.md) — Register, schema, row, and property level permissions; OAuth2 scopes
 
 ### Compliance & Audit
 Meeting Dutch government regulatory requirements.
@@ -145,7 +145,7 @@ Infrastructure for multi-tenancy and app interoperability.
 
 - [Instance Hardening](instance-hardening.md): one page of security controls with the floor beside each one, and a refusal for a change that crosses it
 
-- [Multi-Tenancy & SaaS](multi-tenancy.md) — Organisation isolation, quota enforcement, tenant lifecycle
+- [Multi-Tenancy & SaaS](../Features/multi-tenancy.md) — Organisation isolation, quota enforcement, tenant lifecycle
 - [Deep Link Registry](deep-link-registry.md) — Boot-time URL routing from consuming Nextcloud apps
 - [Schema-Scoped Reference Providers](schema-scoped-reference-providers.md) — Reusable base classes letting a consuming app expose one schema as its own Smart Picker entry
 - [Workflow progress](flow-progress.md): how the work in one workflow is going, per step
