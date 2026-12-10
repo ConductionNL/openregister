@@ -159,3 +159,16 @@ describe('reports dashboard failures golden', () => {
 		}).toMatchSnapshot()
 	})
 })
+
+describe('reports statistics endpoints (#1372)', () => {
+	it.each([
+		['audit-trail/statistics', '/index.php/apps/openregister/api/v1/dashboard/statistics/audit-trail'],
+		['audit-trail/action-chart-data', '/index.php/apps/openregister/api/v1/dashboard/charts/audit-trail-actions'],
+		['audit-trail/action-distribution', '/index.php/apps/openregister/api/v1/dashboard/statistics/audit-trail-distribution'],
+	])('a statistics widget naming %s reads that dashboard endpoint', async (endpoint, url) => {
+		const store = useReportsStore()
+		await store.fetchWidgetData({ dataSource: { mode: 'statistics', endpoint, register: '3', hours: 48 } })
+		expect(axios.get).toHaveBeenCalledWith(url, { params: { registerId: '3', hours: 48 } })
+		expect(Object.keys(store.widgetData)).toEqual([`stats:${endpoint}:3:`])
+	})
+})
