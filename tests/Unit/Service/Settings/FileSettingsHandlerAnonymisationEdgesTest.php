@@ -12,6 +12,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Settings;
 
 use OCA\OpenRegister\Exception\UnknownPatternSetException;
+use OCA\OpenRegister\Files\Service\FileSettingRules;
 use OCA\OpenRegister\Service\Settings\EntityPatternSetSetting;
 use OCA\OpenRegister\Service\Settings\FileSettingsHandler;
 use OCP\IAppConfig;
@@ -50,7 +51,7 @@ final class FileSettingsHandlerAnonymisationEdgesTest extends TestCase {
 	 */
 	public function testStoredFlagsReadAsBooleans(): void {
 		$settings = $this->call(
-			new FileSettingsHandler($this->createMock(IAppConfig::class)),
+			new FileSettingsHandler($this->createMock(IAppConfig::class), rules: new FileSettingRules()),
 			'readableAnonymisation',
 			[[FileSettingsHandler::REQUIRE_REVIEW_KEY => 'yes', 'fourEyes' => true, 'originalRetention' => 'forever-ish']]
 		);
@@ -69,7 +70,7 @@ final class FileSettingsHandlerAnonymisationEdgesTest extends TestCase {
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn(json_encode([EntityPatternSetSetting::SETTINGS_KEY => ['nl']]));
 
-		$this->assertSame(['nl'], $this->call(new FileSettingsHandler($appConfig), 'submittedPatternSets', [[]]));
+		$this->assertSame(['nl'], $this->call(new FileSettingsHandler($appConfig, rules: new FileSettingRules()), 'submittedPatternSets', [[]]));
 	}//end testAStoredPatternSetListIsKept()
 
 	/**
@@ -81,7 +82,7 @@ final class FileSettingsHandlerAnonymisationEdgesTest extends TestCase {
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn('');
 
-		$config = $this->call(new FileSettingsHandler($appConfig), 'submittedFileSettings', [[EntityPatternSetSetting::SETTINGS_KEY => [' NL ']]]);
+		$config = $this->call(new FileSettingsHandler($appConfig, rules: new FileSettingRules()), 'submittedFileSettings', [[EntityPatternSetSetting::SETTINGS_KEY => [' NL ']]]);
 
 		$this->assertSame(['nl'], $config[EntityPatternSetSetting::SETTINGS_KEY]);
 	}//end testASubmittedPatternSetListIsStored()
@@ -98,6 +99,6 @@ final class FileSettingsHandlerAnonymisationEdgesTest extends TestCase {
 
 		$this->expectException(UnknownPatternSetException::class);
 		$this->expectExceptionMessage(EntityPatternSetSetting::SETTINGS_KEY . ' must be a list of pattern set codes.');
-		(new FileSettingsHandler($appConfig))->updateFileSettingsOnly([EntityPatternSetSetting::SETTINGS_KEY => 'nl']);
+		(new FileSettingsHandler($appConfig, rules: new FileSettingRules()))->updateFileSettingsOnly([EntityPatternSetSetting::SETTINGS_KEY => 'nl']);
 	}//end testARefusedPatternSetIsRethrown()
 }//end class
