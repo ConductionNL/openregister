@@ -31,13 +31,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\ExampleSet;
 
-use OCA\OpenRegister\Db\CaseItem;
-use OCA\OpenRegister\Db\CaseItemMapperInterface;
-use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Db\TaskMapper;
-use OCA\OpenRegister\Service\Case\CasePlanService;
-use OCA\OpenRegister\Service\Party\PartyService;
-use OCP\AppFramework\Db\DoesNotExistException;
+use OCA\OpenRegister\Kernel\Contracts\Processes\CasePlanSeedInterface;
 use Psr\Container\ContainerInterface;
 use Throwable;
 
@@ -168,43 +162,21 @@ class ExampleSetCasePlans extends ExampleSetEngineRows {
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-put-a-case-plan-on-its-objects
 	 */
 	public function write(ExampleSetRow $row): array {
-		$data = $row->data;
+		$data       = $row->data;
 		$objectUuid = (string) $data['object'];
-		$object     = $this->container->get(PartyService::class)->findUnscoped(uuid: $objectUuid);
-		if ($object === null) {
-			return ['error' => 'no object "'.$objectUuid.'" to put the plan on', 'entry' => null];
-		}
-
+		// The port reads the object unscoped and refuses one that is not there ("no object ... to put the plan on").
 		try {
-			$created = $this->ensureItems(row: $row, object: $object);
+			$created = $this->seeds()->realise(
+				caseUuid: $objectUuid,
+				definition: array_merge((array) $data['definition'], ['history' => (array) ($data['history'] ?? [])]),
+				app: $row->app
+			);
 		} catch (Throwable $e) {
 			return ['error' => $e->getMessage(), 'entry' => null];
 		}
 
-		return ['error' => '', 'entry' => ['object' => $objectUuid, 'created' => $created]];
+		return ['error' => '', 'entry' => ['object' => $objectUuid, 'created' => array_map('strval', array_keys($created))]];
 	}//end write()
-
-	/**
-	 * Put the plan's items on the object, through the case plan service.
-	 *
-	 * @param ExampleSetRow $row    The plan row: the app that ships the fragment and the filled plan fields.
-	 * @param ObjectEntity  $object The object.
-	 *
-	 * @return array<int, string> The ids of the items the service created.
-	 */
-	private function ensureItems(ExampleSetRow $row, ObjectEntity $object): array {
-		$data   = $row->data;
-		$result = $this->container->get(CasePlanService::class)->ensureItems(
-			objectUuid: (string) $data['object'],
-			registerId: (int) $object->getRegister(),
-			schemaId: (int) $object->getSchema(),
-			definition: (array) $data['definition'],
-			history: (array) ($data['history'] ?? []),
-			app: $row->app
-		);
-
-		return array_values(array_map('strval', $result['created']));
-	}//end ensureItems()
 
 	/**
 	 * Whether none of the items the set created are there any more.
@@ -216,15 +188,16 @@ class ExampleSetCasePlans extends ExampleSetEngineRows {
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-put-a-case-plan-on-its-objects
 	 */
 	public function lost(array $entry): bool {
+		$keys = array_map('strval', (array) ($entry['created'] ?? []));
 		try {
-			return $this->createdItems(entry: $entry) === [] && (array) ($entry['created'] ?? []) !== [];
+			return $this->seeds()->realisedKeys(caseUuid: (string) $entry['object'], itemKeys: $keys) === [] && $keys !== [];
 		} catch (Throwable) {
 			return true;
 		}
 	}//end lost()
 
 	/**
-	 * Delete the items the set created, and the tasks they were realised by;
+	 * Delete the items the set created, children before their parents, and the tasks they were realised by;
 	 * items the plan held before stay. A task an item became when a cascade
 	 * activated it goes with the item, so a refresh that puts the item back to
 	 * `available` leaves no task of it in the case's list.
@@ -237,11 +210,7 @@ class ExampleSetCasePlans extends ExampleSetEngineRows {
 	 */
 	public function revert(array $entry): string {
 		try {
-			$mapper = $this->container->get(CaseItemMapperInterface::class);
-			foreach ($this->createdItems(entry: $entry) as $item) {
-				$this->deleteRealisationTask(item: $item);
-				$mapper->delete($item);
-			}
+			$this->seeds()->unrealise(caseUuid: (string) $entry['object'], itemKeys: array_map('strval', (array) ($entry['created'] ?? [])));
 		} catch (Throwable) {
 			return 'failed';
 		}
@@ -250,42 +219,11 @@ class ExampleSetCasePlans extends ExampleSetEngineRows {
 	}//end revert()
 
 	/**
-	 * Delete the task an item was realised by, when it is one and still there.
+	 * The Processes port that realises a case plan on an object and removes what it realised.
 	 *
-	 * @param CaseItem $item The plan item.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-put-a-case-plan-on-its-objects
+	 * @return CasePlanSeedInterface
 	 */
-	private function deleteRealisationTask(CaseItem $item): void {
-		$uuid = trim((string) $item->getRealisationUuid());
-		if ($item->getRealisationKind() !== CaseItem::REALISATION_TASK || $uuid === '') {
-			return;
-		}
-
-		$tasks = $this->container->get(TaskMapper::class);
-		try {
-			$tasks->delete($tasks->findByUuid(uuid: $uuid));
-		} catch (DoesNotExistException) {
-			return;
-		}
-	}//end deleteRealisationTask()
-
-	/**
-	 * The object's plan items the set created, children before their parents.
-	 *
-	 * @param array<string, mixed> $entry A record entry from write().
-	 *
-	 * @return array<int, CaseItem>
-	 */
-	private function createdItems(array $entry): array {
-		$keys  = array_map('strval', (array) ($entry['created'] ?? []));
-		$items = array_filter(
-			$this->container->get(CaseItemMapperInterface::class)->findByObject(objectUuid: (string) $entry['object']),
-			static fn (CaseItem $item): bool => in_array((string) $item->getItemKey(), $keys, true)
-		);
-
-		return array_reverse(array_values($items));
-	}//end createdItems()
+	private function seeds(): CasePlanSeedInterface {
+		return $this->container->get(CasePlanSeedInterface::class);
+	}//end seeds()
 }//end class

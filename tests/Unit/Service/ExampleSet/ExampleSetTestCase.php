@@ -402,6 +402,12 @@ abstract class ExampleSetTestCase extends TestCase {
 				calendar: $this->taskProjector(),
 				runs: new \OCA\OpenRegister\Service\Flow\FlowRunSeeds(runs: $this->flowRunMapper(), flows: $this->flowMapper())
 			),
+			\OCA\OpenRegister\Kernel\Contracts\Processes\CasePlanSeedInterface::class => new \OCA\OpenRegister\Service\Case\CasePlanSeeds(
+				plans: $this->casePlans(),
+				items: $this->caseItemMapper(),
+				objects: $this->partyService(),
+				tasks: $this->taskMapper()
+			),
 			\OCA\OpenRegister\Kernel\Contracts\Processes\PartyLinkSeedInterface::class => new \OCA\OpenRegister\Service\Party\PartyLinkSeeds(roles: $this->partyRoles()),
 			ExampleSetDeckStore::class => $this->deckStore(),
 			ExampleSetCollectivesStore::class => $this->collectivesStore(),

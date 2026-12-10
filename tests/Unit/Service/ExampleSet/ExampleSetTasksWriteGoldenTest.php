@@ -92,6 +92,13 @@ class ExampleSetTasksWriteGoldenTest extends TestCase {
 		$container->method('get')->willReturnCallback(fn (string $id): object => match ($id) {
 			TaskServiceInterface::class => $service,
 			TaskMapper::class           => $mapper,
+			\OCA\OpenRegister\Kernel\Contracts\Processes\TaskSeedInterface::class => new \OCA\OpenRegister\Service\Task\TaskSeeds(
+				tasks: $service,
+				mapper: $mapper,
+				audit: $this->createMock(\OCA\OpenRegister\Db\TaskAuditMapperInterface::class),
+				calendar: $this->createMock(\OCA\OpenRegister\Kernel\Contracts\TaskCalendarCopyRemoverInterface::class),
+				runs: new \OCA\OpenRegister\Service\Flow\FlowRunSeeds(runs: $this->createMock(\OCA\OpenRegister\Db\FlowRunMapperInterface::class), flows: $this->createMock(\OCA\OpenRegister\Db\FlowMapperInterface::class))
+			),
 		});
 		return new ExampleSetTasks(container: $container);
 	}//end tasks()
