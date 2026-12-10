@@ -14,6 +14,8 @@
  *    `["nl", "en"]` and the object still carries its German text.
  * 4. The default language cannot be removed: the attempt is refused with the
  *    reason and the list is unchanged.
+ * 5. Native names: each listed language carries its own name (NL Nederlands),
+ *    and the add field offers every ISO 639-1 language as "Deutsch (de)".
  *
  * Hermetic: it seeds its own register (and one object) over the API and
  * removes them afterwards.
@@ -136,7 +138,7 @@ test.describe('register language list', () => {
 
 		const dialog = await openEdit(page, id)
 		expect(await rows(dialog)).toEqual(['NL', 'EN'])
-		await dialog.getByRole('textbox', { name: 'BCP 47 tag (e.g. nl, en, ar-SA)' }).fill('de')
+		await dialog.getByRole('combobox', { name: 'BCP 47 tag (e.g. nl, en, ar-SA)' }).fill('de')
 		await dialog.getByRole('button', { name: 'Add', exact: true }).click()
 		expect(await rows(dialog)).toEqual(['NL', 'EN', 'DE'])
 		await dialog.getByRole('button', { name: 'Save' }).click()
@@ -214,5 +216,32 @@ test.describe('register language list', () => {
 
 		await dialog.getByRole('button', { name: 'Save' }).click()
 		await expect.poll(() => languagesOf(id), { timeout: 30_000 }).toEqual(['nl', 'en'])
+	})
+
+	/**
+	 * @e2e register-i18n::language-selector-shows-native-names
+	 */
+	test('languages are named in themselves, and the add field offers every ISO 639-1 language', async ({ page }) => {
+		const id = await seedRegister(['nl', 'en'])
+
+		const dialog = await openEdit(page, id)
+		const rowsNative = dialog.locator('.register-languages-editor__row .register-languages-editor__native')
+		await expect(rowsNative).toHaveText(['Nederlands', 'English'])
+
+		const input = dialog.getByRole('combobox', { name: 'BCP 47 tag (e.g. nl, en, ar-SA)' })
+		const listId = await input.getAttribute('list')
+		expect(listId).toBeTruthy()
+		const options = page.locator(`datalist[id="${listId}"] option`)
+		// 183 ISO 639-1 languages, less the two the register already has.
+		await expect(options).toHaveCount(181)
+		const labels = await options.evaluateAll((nodes) => nodes.map((node) => (node as HTMLOptionElement).label))
+		expect(labels).toEqual(expect.arrayContaining(['Deutsch (de)', 'français (fr)', 'español (es)']))
+		expect(labels).not.toContain('Nederlands (nl)')
+
+		// Picking a suggestion adds its code.
+		await input.fill('de')
+		await dialog.getByRole('button', { name: 'Add', exact: true }).click()
+		expect(await rows(dialog)).toEqual(['NL', 'EN', 'DE'])
+		await expect(rowsNative.nth(2)).toHaveText('Deutsch')
 	})
 })
