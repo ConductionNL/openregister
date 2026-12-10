@@ -46,6 +46,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 					'You may not change this object.' => 'Je mag dit object niet wijzigen.',
 					'Party "%s" cannot be its own parent' => 'Partij "%s" kan niet haar eigen ouder zijn',
 					'Calendar %s not found for user' => 'Agenda %s niet gevonden voor de gebruiker',
+					'Object with id %s not found' => 'Object met id %s niet gevonden',
 				];
 
 				return vsprintf(($nl[$text] ?? $text), $parameters);
@@ -111,6 +112,9 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 
 		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => 'Calendar personal not found for user'], 404));
 		$this->assertSame('Agenda personal niet gevonden voor de gebruiker', $out->getData()['error']);
+
+		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => 'Object with id 94ca3488-208e-4843-ae57-1d59431ca177 not found'], 404));
+		$this->assertSame('Object met id 94ca3488-208e-4843-ae57-1d59431ca177 niet gevonden', $out->getData()['error']);
 	}//end testATemplatedRefusalIsTranslatedWithItsValue()
 
 	/**
@@ -234,6 +238,149 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			}
 		}
 	}//end testTheAccountAndSourceRefusalsAreInEveryCatalogue()
+
+	/**
+	 * The general sign-in, admin-right and not-found refusals are keys in every backend
+	 * locale, translated everywhere but English (#1904 area 10).
+	 *
+	 * @return void
+	 */
+	public function testTheGeneralRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'Unauthorized',
+			'Not signed in.',
+			'No such flow',
+			'Admin privileges required',
+			'Schema not found',
+			'Not found',
+			'Request not permitted',
+			'Entry not found',
+			'Event not found',
+			'Register or schema not found',
+			'Not authenticated',
+			'Access forbidden',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertNotEmpty($files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheGeneralRefusalsAreInEveryCatalogue()
+
+	/**
+	 * The flow, retention, rights-matrix, standard-import, credential and delegation refusals
+	 * are keys in every backend locale, translated everywhere but English (#1904 area 11).
+	 *
+	 * @return void
+	 */
+	public function testTheRetentionCredentialAndDelegationRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'Flow authorization is unavailable.',
+			'Second approval must be from a different archivist',
+			'Rejection reason is required',
+			'Destruction list is not in reviewable status',
+			'Release reason is required',
+			'Only an administrator can preview a rights matrix',
+			'This schema was not imported from a standard; nothing to update from.',
+			'Credential must be reconnected',
+			'No such delegation request.',
+			'No such delegation.',
+			'The payload must be a JSON object.',
+			'Invalid credential request',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertNotEmpty($files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheRetentionCredentialAndDelegationRefusalsAreInEveryCatalogue()
+
+	/**
+	 * The email and event link, shared-configuration, trust-configuration, migration-run,
+	 * survivorship and case-plan refusals are keys in every backend locale, translated
+	 * everywhere but English (#1904 area 12).
+	 *
+	 * @return void
+	 */
+	public function testTheSharedConfigurationAndLinkRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'You may not change this object, so you cannot change its emails.',
+			'You may not change this object, so you cannot change its events.',
+			'You are not allowed to package configuration for sharing.',
+			'You are not allowed to install shared configuration.',
+			'You are not allowed to publish configuration.',
+			'You are not allowed to browse shared configuration.',
+			'You are not allowed to fetch shared configuration.',
+			'Only an administrator may read the trust configuration.',
+			'Only an administrator may change the trust configuration.',
+			'Run not found',
+			'Object not found.',
+			'This object has no case plan.',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertNotEmpty($files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheSharedConfigurationAndLinkRefusalsAreInEveryCatalogue()
+
+	/**
+	 * The required-parameter refusals are keys in every backend locale, translated
+	 * everywhere but English with each parameter name kept verbatim (#1904 area 14).
+	 *
+	 * @return void
+	 */
+	public function testTheRequiredParameterRefusalsKeepTheirParameterNames(): void {
+		$keys  = [
+			'name is required',
+			'groupBy is required',
+			'operationId is required',
+			'calendarUri and eventUid are required',
+			'objectId and reason are required',
+			'schemaId and reason are required',
+			'mailAccountId and messageId are required',
+			'urn parameter is required',
+			'url parameter is required',
+			'urns array is required',
+			'mailbox query parameter is required',
+			'Event summary is required',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertNotEmpty($files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) === 'en.json') {
+					continue;
+				}
+
+				$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				preg_match_all('/\\b[a-z]+[A-Z][A-Za-z]*\\b/', $key, $names);
+				foreach ($names[0] as $name) {
+					$this->assertStringContainsString($name, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheRequiredParameterRefusalsKeepTheirParameterNames()
 
 	/**
 	 * Every template is a key in every backend locale, and every translation keeps exactly one `%s`.

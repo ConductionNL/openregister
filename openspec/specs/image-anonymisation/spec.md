@@ -33,7 +33,7 @@ The seam that finds and burns regions in page images, standalone images and imag
 
 ### Requirement: Region detectors plug into the seam and an absent one is never read as run (REQ-AIS-002)
 
-A detector SHALL implement `IImageRegionDetector::detect(string $imageBytes, ?int $page): array{regions: list<array>, detector: array{name: string, version: string}}` and be registered with the seam. The anonymiq ExApp SHALL be reached through an adapter that calls its route `POST /api/v1/image/regions` with `{image: <base64>, page}` and expects the same return keys. Every detection run SHALL record per registered detector `ran`, `not-installed` or `failed` with the reason. When no detector ran, the run SHALL record `objectDetection: not-run`.
+A detector SHALL implement `IImageRegionDetector::detect(string $imageBytes, ?int $page): array{regions: list<array>, detector: array{name: string, version: string}}` and be registered with the seam. The anonymiq ExApp SHALL be reached through an adapter that calls its route `POST /api/v1/image/regions` with `{image: <base64>, page}` and expects the same return keys. Every detection run SHALL record per registered detector `ran`, `not-installed` or `failed` with the reason. When no detector ran, the run SHALL record `objectDetection: not-run`. A detector MAY name the classes it looked for (`detector.classes`, anonymiq offers a class only when its model reaches the recall floor); the run SHALL record them per detector, intersected over the pages, and expose `checkedClasses`, which SHALL be null (unknown) when a detector that ran did not name its classes, so a class nobody looked for is never read as checked.
 
 #### Scenario: anonymiq finds a signature
 <!-- @e2e exclude Needs the anonymiq ExApp; covered by PHPUnit AnonymiqRegionDetectorTest::testRegionsFromTheExAppBecomeEntityRelations with a recorded response, and by anonymiq's own contract test. -->
@@ -41,6 +41,13 @@ A detector SHALL implement `IImageRegionDetector::detect(string $imageBytes, ?in
 - **GIVEN** the anonymiq ExApp installed and returning one SIGNATURE region for page 2
 - **WHEN** detection runs on the PDF
 - **THEN** an `EntityRelation` of type SIGNATURE is stored for page 2 with the returned box and `source` naming anonymiq and its version
+
+#### Scenario: a class anonymiq does not offer is not read as checked
+<!-- @e2e exclude Needs the anonymiq ExApp; covered by PHPUnit ImageRedactionServiceTest::testARunRecordsOnlyTheClassesTheDetectorChecked and AnonymiqRegionDetectorTest::testTheClassesAnonymiqOfferedArePassedOn. -->
+
+- **GIVEN** anonymiq answering `detector.classes: [SIGNATURE]` (FACE has no model past its recall floor)
+- **WHEN** detection runs on a scanned PDF and finds nothing
+- **THEN** the run records `checkedClasses: [SIGNATURE]`, so the absence of faces is not read as a page without faces
 
 #### Scenario: no detector installed
 <!-- @e2e exclude Absent-app path; covered by PHPUnit ImageRedactionServiceTest::testAnAbsentDetectorIsRecordedAsNotRun. -->
