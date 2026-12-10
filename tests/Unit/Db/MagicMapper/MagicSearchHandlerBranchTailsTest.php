@@ -317,6 +317,16 @@ final class MagicSearchHandlerBranchTailsTest extends TestCase {
 		$this->assertStringContainsString('owner', $where[0]);
 	}//end testARelationFieldFilterMatchesItsValueUnderTheField()
 
+	public function testASearchTermNarrowsByTheMetadataColumns(): void {
+		[$qb, $where] = $this->capturingQueryBuilder();
+
+		$this->call('applyLensAndSearchFilters', new TableFilterRun(qb: $qb, query: ['_search' => '  Kees  '], table: new MagicReadTable(schema: $this->schema())));
+
+		$this->assertCount(1, $where);
+		$this->assertStringStartsWith('or[', $where[0]);
+		$this->assertStringContainsString('%kees%', $where[0]);
+	}//end testASearchTermNarrowsByTheMetadataColumns()
+
 	/**
 	 * A query builder whose predicates render as text, with the WHERE fragments it was given.
 	 *
