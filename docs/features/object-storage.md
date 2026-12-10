@@ -126,7 +126,7 @@ POST   /api/objects/{register}/{schema}/bulk          Bulk create/update
 - [Registers & Schemas](registers-and-schemas.md) — schema validation and configuration
 - [Search, Filtering & Faceting](search-and-faceting.md) — querying objects
 - [Content Versioning & Audit Trail](versioning-and-audit.md) — version history and compliance
-- [Access Control (RBAC)](access-control.md) — who can read, create, update, delete
+- [Access Control (RBAC)](../Features/access-control.md) — who can read, create, update, delete
 - [Object Interactions](object-interactions.md) — notes, tasks, tags on objects
 - [Archiving & Records Management](archiving.md) — retention and destruction lifecycle
 - [Event-Driven Architecture](event-driven-architecture.md) — object lifecycle events

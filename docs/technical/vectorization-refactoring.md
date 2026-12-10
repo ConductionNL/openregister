@@ -198,7 +198,7 @@ composer phpqa
 
 ## Related Documentation
 
-- [Vectorization Architecture](./vectorization-architecture.md)
+- [Vectorization Architecture](../Technical/vectorization-architecture.md)
 - [Vectorization Technical Guide](./vectorization.md)
 - [Services Architecture](../development/services-architecture.md)
 

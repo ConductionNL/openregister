@@ -309,5 +309,5 @@ GET    /api/archival/certificates/{id}      Download destruction certificate
 
 - [Object Storage & Lifecycle](object-storage.md) — archival metadata lives on objects; soft delete underpins destruction
 - [Content Versioning & Audit Trail](versioning-and-audit.md) — audit trail required for destruction evidence
-- [Access Control (RBAC)](access-control.md) — archivists and managers have specific roles in workflows
+- [Access Control (RBAC)](../Features/access-control.md) — archivists and managers have specific roles in workflows
 - [Workflow Automation](workflow-automation.md) — destruction approval workflows run via n8n
