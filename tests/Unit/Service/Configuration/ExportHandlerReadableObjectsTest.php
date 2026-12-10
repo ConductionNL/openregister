@@ -30,7 +30,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\Configuration\ExportHandler;
 use OCA\OpenRegister\Service\Configuration\ReadableExportObjects;
-use OCA\OpenRegister\Service\PropertyRbacHandler;
+use OCA\OpenRegister\Kernel\Contracts\Core\PropertyAccessInterface;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -93,7 +93,7 @@ class ExportHandlerReadableObjectsTest extends TestCase {
 		$session->method('getUser')->willReturn($user);
 		$groups = $this->createMock(IGroupManager::class);
 		$groups->method('isAdmin')->willReturn($isAdmin);
-		$properties = $this->createMock(PropertyRbacHandler::class);
+		$properties = $this->createMock(PropertyAccessInterface::class);
 		$properties->method('filterReadableProperties')->willReturnCallback(
 			static function (Schema $schema, array $object): array {
 				unset($object['salary'], $object['apiToken']);
@@ -108,7 +108,7 @@ class ExportHandlerReadableObjectsTest extends TestCase {
 			configurationMapper: $this->createMock(ConfigurationMapper::class),
 			mappingMapper: $this->createMock(MappingMapper::class),
 			logger: new NullLogger(),
-			readableObjects: new ReadableExportObjects(properties: $properties, userSession: $session, groupManager: $groups)
+			readableObjects: new ReadableExportObjects(properties: $properties, userSession: $session, groupManager: $groups, reveal: new MaskingReveal())
 		);
 
 		return $handler->exportConfig(input: $register, includeObjects: true)['components']['objects'];
