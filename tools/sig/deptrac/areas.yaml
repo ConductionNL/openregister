@@ -29,6 +29,8 @@ deptrac:
             - type: directory
               value: 'lib/Db/(AfterCommitQueue|ColumnFiltersTrait|EmptyJsonHydration|FreezeTerms|HydrationKey|JsonArrayColumn|JsonFieldsTrait|LinkedItemsTrait|LockTerms|ManagedByConfigurationTrait|ObjectEntity|Register|RegisterMapperInterface|RegisterSchema|Schema|SchemaMapperInterface|SoftDeletion|SourceMapperInterface)[.]php$'
             - type: directory
+              value: 'lib/Db/MagicMapper/LinkedEntityRef[.]php$'
+            - type: directory
               value: 'lib/Db/MagicMapper/MagicListRequest[.]php$'
             - type: directory
               value: 'lib/Db/MagicMapper/MagicObjectFinderInterface[.]php$'
@@ -796,8 +798,6 @@ deptrac:
         - type: directory
           value: 'lib/Db/MagicMapper/LifecycleColumns[.]php$'
         - type: directory
-          value: 'lib/Db/MagicMapper/LinkedEntityRef[.]php$'
-        - type: directory
           value: 'lib/Db/MagicMapper/MagicAccessPredicateInterface[.]php$'
         - type: directory
           value: 'lib/Db/MagicMapper/MagicBulkHandler[.]php$'
@@ -1355,6 +1355,8 @@ deptrac:
           value: 'lib/Service/Deferral/DeferredEntry[.]php$'
         - type: directory
           value: 'lib/Service/Deferral/DeferredEntryObjectResolver[.]php$'
+        - type: directory
+          value: 'lib/Service/Deferral/DeferredEntryStore[.]php$'
         - type: directory
           value: 'lib/Service/Deferral/DeferredListenerContext[.]php$'
         - type: directory
@@ -5628,7 +5630,7 @@ deptrac:
         - type: directory
           value: 'lib/Db/WebhookLog/[^/]*$'
         - type: directory
-          value: 'lib/Event/(CredentialRelinkRequiredEvent|DeepLinkRegistrationEvent|HandoffExecutedEvent|HandoffExecutedSource|HandoffExecutedTarget|RegisterLeafProvidersEvent|ToolRegistrationEvent)[.]php$'
+          value: 'lib/Event/(CredentialReferencesEvent|CredentialRelinkRequiredEvent|DeepLinkRegistrationEvent|HandoffExecutedEvent|HandoffExecutedSource|HandoffExecutedTarget|RegisterLeafProvidersEvent|ToolRegistrationEvent)[.]php$'
         - type: directory
           value: 'lib/Exception/(ProviderUnavailableException)[.]php$'
         - type: directory
