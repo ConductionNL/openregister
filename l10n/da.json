@@ -3304,7 +3304,20 @@
         "Sign in to take ownership of a record": "Log ind for at overtage ejerskabet af en post",
         "Only the owner or an administrator may change who owns this record": "Kun ejeren eller en administrator må ændre, hvem der ejer denne post",
         "Only an administrator may assign a record to somebody else": "Kun en administrator må tildele en post til en anden",
-        "Authentication is required for this object action": "Denne objekthandling kræver godkendelse"
+        "Authentication is required for this object action": "Denne objekthandling kræver godkendelse",
+        "A reason is required to take emergency access": "En begrundelse er påkrævet for at tage nødadgang",
+        "Emergency access is taken by a signed-in user": "Nødadgang kan kun tages af en logget ind bruger",
+        "You may not take emergency access on this schema": "Du må ikke tage nødadgang på dette skema",
+        "You do not have permission to withdraw entries on this object": "Du har ikke tilladelse til at trække indlæg tilbage på dette objekt",
+        "You do not have permission to pin entries on this object": "Du har ikke tilladelse til at fastgøre indlæg på dette objekt",
+        "You do not have permission to close follow-ups on this object": "Du har ikke tilladelse til at lukke opfølgninger på dette objekt",
+        "You do not have permission to close or reopen this record to new entries": "Du har ikke tilladelse til at lukke eller genåbne denne post for nye indlæg",
+        "A broadcast needs a subject.": "En meddelelse skal have et emne.",
+        "A broadcast cannot end before it starts.": "En meddelelse kan ikke slutte, før den begynder.",
+        "Email already linked to this object": "E-mailen er allerede knyttet til dette objekt",
+        "No user logged in": "Ingen bruger logget ind",
+        "Mail message not found": "E-mailbesked ikke fundet",
+        "Email link not found": "E-mailtilknytning ikke fundet"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

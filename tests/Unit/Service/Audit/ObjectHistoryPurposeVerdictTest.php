@@ -37,7 +37,7 @@ use OCA\OpenRegister\Service\Audit\ObjectHistoryServices;
 use OCA\OpenRegister\Service\Audit\PurposeGuard;
 use OCA\OpenRegister\Service\Audit\PurposeRefusedException;
 use OCA\OpenRegister\Service\Audit\ReadEventVisibility;
-use OCA\OpenRegister\Service\Object\ObjectReadAccess;
+use OCA\OpenRegister\Service\Object\ObjectReadAccessInterface;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -98,7 +98,7 @@ final class ObjectHistoryPurposeVerdictTest extends TestCase {
 			$byUuid[$object->getUuid()] = $object;
 		}
 
-		$access = $this->createMock(ObjectReadAccess::class);
+		$access = $this->createMock(ObjectReadAccessInterface::class);
 		$access->method('readableUnlogged')->willReturnCallback(
 			static fn (string $register, string $schema, string $id): ?ObjectEntity => ($byUuid[$id] ?? null)
 		);

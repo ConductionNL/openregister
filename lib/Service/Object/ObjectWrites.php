@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Object;
 
+use DateTime;
 use OCA\OpenRegister\Db\EmptyPropertyClaim;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectWriterInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -143,6 +144,20 @@ final class ObjectWrites implements ObjectWriterInterface {
 	public function releaseRunLocks(string $runId): int {
 		return $this->runLocks->releaseRunLocks(runUuid: $runId);
 	}//end releaseRunLocks()
+
+	/**
+	 * Release the object locks whose holding run is terminal, gone or expired.
+	 *
+	 * @param DateTime $now   The sweep's clock.
+	 * @param int      $limit The batch ceiling.
+	 *
+	 * @return int The number of locks released.
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function sweepOrphanedRunLocks(DateTime $now, int $limit=100): int {
+		return $this->runLocks->sweepOrphaned(now: $now, limit: $limit);
+	}//end sweepOrphanedRunLocks()
 
 	/**
 	 * Recompute a master record from its source records.
