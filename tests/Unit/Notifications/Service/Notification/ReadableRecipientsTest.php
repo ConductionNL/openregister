@@ -84,4 +84,13 @@ class ReadableRecipientsTest extends TestCase {
 	public function testWithoutAPermissionHandlerNobodyPasses(): void {
 		$this->assertSame([], (new ReadableRecipients(logger: new NullLogger()))->filter(['a'], $this->object(), new Schema()));
 	}
+
+	public function testNoRecipientsAskNothing(): void {
+		$permissions = $this->createMock(PermissionHandlerInterface::class);
+		$permissions->expects($this->never())->method($this->anything());
+
+		$readable = new ReadableRecipients(logger: new NullLogger(), permissions: new ObjectReadRights($permissions));
+
+		$this->assertSame([], $readable->filter([], $this->object(), new Schema()));
+	}
 }//end class
