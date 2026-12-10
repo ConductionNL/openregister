@@ -32,7 +32,6 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\ObjectFilesInterface;
 use OCA\OpenRegister\Service\Retention\ExpiredObjectSources;
-use OCA\OpenRegister\Service\Archival\ObjectTrailRedaction;
 use OCA\OpenRegister\Service\Retention\ExpiredObjectStore;
 use OCA\OpenRegister\Tests\Unit\Db\RecordingQueryBuilderTrait;
 use OCP\DB\QueryBuilder\IQueryBuilder;
@@ -111,8 +110,7 @@ class ExpiredObjectStoreQueryTest extends TestCase {
 			),
 			objects: $this->createMock(ObjectOperationsInterface::class),
 			files: $this->createMock(ObjectFilesInterface::class),
-			logger: $this->logger,
-			trail: $this->createMock(ObjectTrailRedaction::class)
+			logger: $this->logger
 		);
 	}
 

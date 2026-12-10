@@ -28,7 +28,6 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
-use OCA\OpenRegister\Service\Archival\ObjectTrailRedaction;
 use OCA\OpenRegister\Service\ObjectFilesInterface;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use Psr\Log\LoggerInterface;
@@ -46,30 +45,18 @@ class ExpiredObjectStore implements ExpiredObjectStoreInterface {
 	private const ACTOR = 'system';
 
 	/**
-	 * The profile and decision a trail redaction's act entry names.
-	 */
-	public const TRAIL_PROFILE = 'expiry.anonymised';
-
-	/**
-	 * The job a trail redaction's act entry names.
-	 */
-	public const TRAIL_JOB = 'expiry-sweep';
-
-	/**
 	 * Constructor.
 	 *
 	 * @param ExpiredObjectSources      $sources The mappers and the connection.
 	 * @param ObjectOperationsInterface $objects The object service.
 	 * @param ObjectFilesInterface      $files   The file service.
 	 * @param LoggerInterface           $logger  The logger.
-	 * @param ObjectTrailRedaction      $trail   Redacts removed values from the audit trail.
 	 */
 	public function __construct(
 		private readonly ExpiredObjectSources $sources,
 		private readonly ObjectOperationsInterface $objects,
 		private readonly ObjectFilesInterface $files,
 		private readonly LoggerInterface $logger,
-		private readonly ObjectTrailRedaction $trail,
 	) {
 	}//end __construct()
 
@@ -190,30 +177,6 @@ class ExpiredObjectStore implements ExpiredObjectStoreInterface {
 		$object->setExpires(null);
 		$this->sources->magic->update($object, $register, $schema, $old);
 	}//end anonymise()
-
-	/**
-	 * Redact the object's earlier audit values outside the kept properties.
-	 *
-	 * The object's own identity (`id`) is always kept; the act entry names
-	 * the expiry sweep as the job.
-	 *
-	 * @param ObjectEntity         $object The object, read before it is anonymised.
-	 * @param array<int, string>   $keep   Properties whose values stay.
-	 * @param array<string, mixed> $after  The anonymised data.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/expired-object-sweep/spec.md#requirement-anonymisation-takes-the-removed-values-out-of-the-audit-trail-req-exp-004
-	 */
-	public function redactTrail(ObjectEntity $object, array $keep, array $after): void {
-		$this->trail->redactTrail(
-			object: $object,
-			profile: self::TRAIL_PROFILE,
-			keep: array_values(array_unique(array_merge($keep, ['id']))),
-			after: $after,
-			job: self::TRAIL_JOB
-		);
-	}//end redactTrail()
 
 	/**
 	 * Write one audit entry for an object, as the system.
