@@ -74,6 +74,9 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\SaveActor
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
  * @uses   \OCA\OpenRegister\Service\CauseFrame
+ * @uses \OCA\OpenRegister\Contract\ObjectDeletion
+ * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
+ * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
  */
 class ExportKeyServiceTest extends TestCase {
 

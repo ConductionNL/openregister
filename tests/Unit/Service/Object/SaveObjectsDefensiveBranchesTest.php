@@ -48,6 +48,8 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Service\Object\SaveObjects\BulkChunkRun
  * @uses   \OCA\OpenRegister\Service\Object\SaveObjects\BulkSaveTimings
  * @uses   \OCA\OpenRegister\Service\SystemOperationContext
+ * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Service\AnonymousEvaluationContext
  */
 final class SaveObjectsDefensiveBranchesTest extends TestCase {
 

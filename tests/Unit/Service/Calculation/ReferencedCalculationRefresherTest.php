@@ -48,6 +48,10 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
  * @uses \OCA\OpenRegister\Service\Calculation\ReferencePointer
  * @uses \OCA\OpenRegister\Service\Calculation\ReferencedChange
+ * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
+ * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
+ * @uses \OCA\OpenRegister\Contract\SaveActor
+ * @uses \OCA\OpenRegister\Contract\SavePolicy
  */
 class ReferencedCalculationRefresherTest extends TestCase {
 

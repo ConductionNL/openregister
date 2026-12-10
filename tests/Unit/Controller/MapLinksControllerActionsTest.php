@@ -58,6 +58,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Controller\Trait\ObjectLinkActionsTrait
  * @uses \OCA\OpenRegister\Controller\Trait\ObjectLinkActionsTrait
  * @uses \OCA\OpenRegister\Controller\Trait\ObjectLinkActionsTrait
+ * @uses \OCA\OpenRegister\Controller\Trait\ObjectLinkActionsTrait
  */
 class MapLinksControllerActionsTest extends TestCase {
 	/**

@@ -111,6 +111,10 @@ use Throwable;
  * @uses   \OCA\OpenRegister\Db\Schema\SchemaPropertyDocument
  * @uses \OCA\OpenRegister\Db\Schema\InlineComposition
  * @uses \OCA\OpenRegister\Support\RouteUrlTemplate
+ * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
+ * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
+ * @uses \OCA\OpenRegister\Contract\SaveActor
+ * @uses \OCA\OpenRegister\Contract\SavePolicy
  */
 class SaveObjectActingHumanGuardTest extends TestCase {
 

@@ -93,6 +93,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
  * @uses \OCA\OpenRegister\Event\CredentialReferencesEvent
  * @uses \OCA\OpenRegister\Service\Credential\BrokerSessionNonce
  * @uses \OCA\OpenRegister\Service\Credential\CredentialReferences
+ * @uses \OCA\OpenRegister\Contract\ObjectDeletion
  */
 class CredentialControllerTest extends TestCase {
 

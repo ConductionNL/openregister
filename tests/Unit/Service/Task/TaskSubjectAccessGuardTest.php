@@ -68,6 +68,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Service\Task\TaskAct
  * @uses \OCA\OpenRegister\Service\Task\TaskImport
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions
+ * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
  */
 class TaskSubjectAccessGuardTest extends TestCase {
 

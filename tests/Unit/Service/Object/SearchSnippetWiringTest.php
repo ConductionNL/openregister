@@ -59,6 +59,8 @@ use RuntimeException;
  *
  * @spec openspec/specs/zoeken-filteren/spec.md#requirement-a-result-shows-the-passage-that-matched-only-from-what-the-reader-may-see-req-sdl-002
  * @uses   \OCA\OpenRegister\Service\Object\ReadScope
+ * @uses \OCA\OpenRegister\Contract\ObjectSelection
+ * @uses \OCA\OpenRegister\Contract\SearchOptions
  */
 final class SearchSnippetWiringTest extends TestCase {
 

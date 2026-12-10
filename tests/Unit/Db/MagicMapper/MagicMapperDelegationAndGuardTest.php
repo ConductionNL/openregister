@@ -101,6 +101,7 @@ use ReflectionProperty;
  * @uses \OCA\OpenRegister\Db\MagicMapper\UuidBatchLookup
  * @uses \OCA\OpenRegister\Db\RegisterSchema
  * @uses \OCA\OpenRegister\Db\Register
+ * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
  */
 class MagicMapperDelegationAndGuardTest extends TestCase {
 

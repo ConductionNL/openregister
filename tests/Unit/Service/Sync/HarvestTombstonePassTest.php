@@ -38,6 +38,8 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Db\Source
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget
+ * @uses \OCA\OpenRegister\Contract\ObjectDeletion
+ * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
  */
 class HarvestTombstonePassTest extends TestCase {
 

@@ -43,6 +43,7 @@ use RuntimeException;
 #[UsesClass(ObjectGraphTransferRefusal::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
 class ObjectTransferControllerTest extends TestCase {
 
 	/**
