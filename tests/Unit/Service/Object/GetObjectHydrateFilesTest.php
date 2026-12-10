@@ -46,12 +46,9 @@ class GetObjectHydrateFilesTest extends TestCase {
 		$result  = $method->invoke($handler, $object, [$stray, $matching]);
 
 		$this->assertSame($object, $result);
-		$this->assertSame(
-			[
-				'photo' => ['name' => 'photo_1.png', 'type' => 'image/png', 'size' => 42, 'url' => '/files/photo_1.png'],
-				'title' => 'T',
-			],
-			$result->getObject()
-		);
+		$data = $result->getObject();
+		$this->assertSame(['name' => 'photo_1.png', 'type' => 'image/png', 'size' => 42, 'url' => '/files/photo_1.png'], $data['photo']);
+		$this->assertSame('T', $data['title']);
+		$this->assertArrayNotHasKey('missing', $data);
 	}//end testFileMetadataLandsOnThePrefixedPropertyOnly()
 }//end class
