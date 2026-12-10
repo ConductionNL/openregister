@@ -557,7 +557,7 @@ folders.append({'name': '120 setup wizard: status, dataset choice, template seed
         "pm.collectionVariables.set('template_total', String(total));"), body={}),
     req('POST setup/action/seed-templates again skips them all', 'POST', SU + '/action/seed-templates', status(200) + t(
         'nothing new', "const d = pm.response.json().detail;", "pm.expect(d.seeded).to.eql(0);", "pm.expect(d.updated).to.eql(0);",
-        "pm.expect(d.skipped).to.eql(Number(pm.collectionVariables.get('template_total', 'versions_app_uuid')));"), body={}),
+        "pm.expect(d.skipped).to.eql(Number(pm.collectionVariables.get('template_total', 'versions_app_uuid', 'base_layout_id', 'override_layout_id')));"), body={}),
     req('GET setup/status: the templates are seeded', 'GET', SU + '/status', status(200) + t(
         'seeded', "pm.expect(pm.response.json().templatesSeeded).to.eql(true);")),
     req('POST setup/action/skip-demo-data', 'POST', SU + '/action/skip-demo-data', status(200) + t(
@@ -586,7 +586,7 @@ folders.append({'name': '130 versions: create and delete a version by slug', 'it
         body={'name': 'Second staging', 'slug': 'staging', 'manifest': VMAN}),
     req('POST versions creates hotfix on the production register', 'POST', VS, status(201) + t(
         'a draft of this app', "const v = pm.response.json();", "pm.expect(v).to.include({slug: 'hotfix', name: 'Hotfix', status: 'draft'});",
-        "pm.expect(v.application).to.eql(pm.collectionVariables.get('versions_app_uuid'));",
+        "pm.expect(v.application).to.eql(pm.collectionVariables.get('versions_app_uuid', 'base_layout_id', 'override_layout_id'));",
         "pm.expect(v.register).to.eql('openbuild-newman-versions-' + pm.collectionVariables.get('run') + '-production');",
         "pm.expect(v.manifest.pages[0].id).to.eql('Dashboard');"), body={'name': 'Hotfix', 'slug': 'hotfix', 'manifest': VMAN}),
     req('POST versions with the same slug again is refused', 'POST', VS, status(409) + ERR('slug_taken'), body={'name': 'Hotfix', 'slug': 'hotfix', 'manifest': VMAN}),
@@ -606,6 +606,47 @@ folders.append({'name': '130 versions: create and delete a version by slug', 'it
         'deleted', "pm.expect(pm.response.json().deleted).to.eql(true);")),
 ]})
 
+# Part 8 (cov-newman-5, 10 Dec 2026): a screen override on a published base, its orphaned paths, and the re-cut.
+OSC = '"targetApp": "buildiq", "register": "newman-ov-reg-{{run}}", "schema": "newman-ov-schema-{{run}}", "status": "published"'
+OLQ = PL + '?register=newman-ov-reg-{{run}}&schema=newman-ov-schema-{{run}}'
+OVR = '{' + OSC + ', "name": "Newman override", "audience": %s, "layoutDelta": {"tabs": {"newman-tab": {"label": "Mine"}}}}'
+folders.append({'name': '140 page layout override: orphaned paths, re-cut', 'item': [
+    req('PUT page-layouts publishes a whole base layout', 'PUT', PL, status(200) + t(
+        'stored with an id', "const b = pm.response.json();", "pm.expect(b.layout.id).to.match(/^[0-9a-f-]{36}$/);",
+        "pm.collectionVariables.set('base_layout_id', b.layout.id);"),
+        pre="if (!pm.collectionVariables.get('run')) { pm.collectionVariables.set('run', String(Date.now() % 100000000)); }",
+        body='{' + OSC + ', "name": "Newman base"}'),
+    req('PUT an override for an unknown audience kind is refused', 'PUT', PL, status(422) + ERR('refused') + t(
+        'the kinds are named', "pm.expect(pm.response.json().message).to.include('Unknown audience kind');"), body=OVR % '{"kind": "martians"}'),
+    req('PUT an override for a group without saying which is refused', 'PUT', PL, status(422) + ERR('refused') + t(
+        'a ref is asked', "pm.expect(pm.response.json().message).to.include('has to say which one');"), body=OVR % '{"kind": "group"}'),
+    req('PUT a second whole layout for everyone is refused', 'PUT', PL, status(422) + ERR('refused') + t(
+        'the base already covers it', "pm.expect(pm.response.json().message).to.include('already covers this');"), body='{' + OSC + ', "name": "Newman second base"}'),
+    req('PUT an override for the admin group pins it to the base', 'PUT', PL, status(200) + t(
+        'cut against the base', "const l = pm.response.json().layout;", "pm.expect(l.id).to.match(/^[0-9a-f-]{36}$/);",
+        "pm.expect(l.baseFingerprint).to.match(/^[0-9a-f]{64}$/);", "pm.expect(l.baseCutAt).to.match(/^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\dZ$/);",
+        "pm.expect(l.maintainer).to.eql(pm.collectionVariables.get('admin_user'));",
+        "pm.collectionVariables.set('override_layout_id', l.id);"), body=OVR % '{"kind": "group", "ref": "admin"}'),
+    req('GET page-layouts marks the path the base does not have', 'GET', OLQ, status(200) + t(
+        'the override names its orphaned path', "const b = pm.response.json();", "pm.expect(b.total).to.eql(2);",
+        "const o = b.items.find(x => x.id === pm.collectionVariables.get('override_layout_id'));",
+        "pm.expect(o.orphanedPaths).to.eql(['tabs.newman-tab']);", "pm.expect(o.drifted).to.eql(false);")),
+    req('POST recut (non-admin) is refused', 'POST', PL + '/{{override_layout_id}}/recut', status(403), who=USER, body={}),
+    req('POST recut (anonymous) is refused', 'POST', PL + '/{{override_layout_id}}/recut', REFUSED_ANON, who=None, body={}),
+    req('POST recut drops the orphaned path', 'POST', PL + '/{{override_layout_id}}/recut', status(200) + t(
+        'dropped and re-pinned', "const b = pm.response.json();", "pm.expect(b.dropped).to.eql(['tabs.newman-tab']);",
+        "pm.expect(b.layout.id).to.eql(pm.collectionVariables.get('override_layout_id'));",
+        "pm.expect(b.layout.status).to.eql('published');", "pm.expect(b.layout.layoutDelta).to.be.empty;"), body={}),
+    req('GET page-layouts: nothing orphaned any more', 'GET', OLQ, status(200) + t(
+        'clean', "const o = pm.response.json().items.find(x => x.id === pm.collectionVariables.get('override_layout_id'));",
+        "pm.expect(o.orphanedPaths).to.eql([]);")),
+    req('POST recut again: nothing left to re-cut', 'POST', PL + '/{{override_layout_id}}/recut', status(422) + ERR('refused') + t(
+        'not an override now', "pm.expect(pm.response.json().message).to.include('not an override');"), body={}),
+    req('DELETE the override (OpenRegister)', 'DELETE', '/index.php/apps/openregister/api/objects/buildiq/pageLayout/{{override_layout_id}}', status(200, 204)),
+    req('DELETE the base (OpenRegister)', 'DELETE', '/index.php/apps/openregister/api/objects/buildiq/pageLayout/{{base_layout_id}}', status(200, 204)),
+    req('GET page-layouts: gone', 'GET', OLQ, status(200) + t('empty again', "pm.expect(pm.response.json().total).to.eql(0);")),
+]})
+
 coll = {
     'info': {
         'name': 'buildiq-api-flows',
@@ -613,11 +654,11 @@ coll = {
                        'then walks: branch, diff, merge preview and refusals, release, history, connections; insights and health samples; '
                        'record tests that pass, then fail and hold back a release; an automation through create, compile, enable, dry-run, '
                        'disable, rename and delete; a manual automation run on a seeded record (delete while its run is pending is a 409); '
-                       'publish, unpublish and delete of the app; a decision-table rule set authored, evaluated, tested and exported; a per-user override on a hybrid app (allowed, owner-scoped, listed to the admin without its body, cleared); a page layout saved, listed, renamed in place and re-cut refusals; a registration form on a seeded target (target read, every validation refusal, a draft saved with its findings, a refused publish that stores nothing, published as the one default), its one-step journey, the journey designer check/save/rename and the page designer destination check; a zip export of an own app queued, run once (a second run is a conflict), read back without the token it was sent and downloaded; the setup wizard (status, dataset none, template seeding twice, skip demo data); a version created and deleted by slug (a taken slug is 409). Every write is read back; non-admin and anonymous refusals on the real objects. '
+                       'publish, unpublish and delete of the app; a decision-table rule set authored, evaluated, tested and exported; a per-user override on a hybrid app (allowed, owner-scoped, listed to the admin without its body, cleared); a page layout saved, listed, renamed in place and re-cut refusals; a registration form on a seeded target (target read, every validation refusal, a draft saved with its findings, a refused publish that stores nothing, published as the one default), its one-step journey, the journey designer check/save/rename and the page designer destination check; a zip export of an own app queued, run once (a second run is a conflict), read back without the token it was sent and downloaded; the setup wizard (status, dataset none, template seeding twice, skip demo data); a version created and deleted by slug (a taken slug is 409); a screen override on a published base, its orphaned path and the re-cut that drops it. Every write is read back; non-admin and anonymous refusals on the real objects. '
                        'Setup/teardown as buildiq-api-read. Leaves one disabled manual automation whose flow run waits for cron.',
         'schema': 'https://schema.getpostman.com/json/collection/v2.1.0/collection.json'},
     'item': [SETUP] + folders + [TEARDOWN],
-    'variable': src['variable'] + [{'key': k, 'value': ''} for k in ('run', 'app_uuid', 'development_uuid', 'staging_uuid', 'production_uuid', 'record_test_id', 'automation_uuid', 'manual_uuid', 'message_uuid', 'rule_set_id', 'rule_case_ok', 'rule_case_bad', 'hybrid_uuid', 'user_delta_uuid', 'layout_id', 'form_schema_id', 'form_register_id', 'form_id', 'form_journey_id', 'journey_id', 'export_app_uuid', 'export_uuid', 'template_total', 'versions_app_uuid')],
+    'variable': src['variable'] + [{'key': k, 'value': ''} for k in ('run', 'app_uuid', 'development_uuid', 'staging_uuid', 'production_uuid', 'record_test_id', 'automation_uuid', 'manual_uuid', 'message_uuid', 'rule_set_id', 'rule_case_ok', 'rule_case_bad', 'hybrid_uuid', 'user_delta_uuid', 'layout_id', 'form_schema_id', 'form_register_id', 'form_id', 'form_journey_id', 'journey_id', 'export_app_uuid', 'export_uuid', 'template_total', 'versions_app_uuid', 'base_layout_id', 'override_layout_id')],
 }
 out = f'{REPO}/tests/integration/buildiq-api-flows.postman_collection.json'
 json.dump(coll, open(out, 'w'), indent=2, ensure_ascii=False)
