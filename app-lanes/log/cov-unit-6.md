@@ -1,0 +1,1 @@
+- 2026-12-10T14:07:44Z RUN START cov-unit-6 phpunit stackiq (holder session-20261210T140729-ff64d30f): first run of this lane; every app in the phpunit order is at 99%+ or leased (openregister specs by cov-unit-5, shillinq by cov-unit-5); stackiq first in order, last measured 7 Dec 99.03%, no lease; leased cov-phpunit-stackiq. development e3fc09e [skip ci]
