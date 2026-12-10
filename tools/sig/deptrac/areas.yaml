@@ -1954,8 +1954,6 @@ deptrac:
         - type: directory
           value: 'lib/Service/Object/OwnDraftSearch[.]php$'
         - type: directory
-          value: 'lib/Service/Object/OwnDrafts[.]php$'
-        - type: directory
           value: 'lib/Service/Object/PageRender[.]php$'
         - type: directory
           value: 'lib/Service/Object/PaginationLinks[.]php$'

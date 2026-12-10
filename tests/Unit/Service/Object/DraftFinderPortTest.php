@@ -1,7 +1,7 @@
 <?php
 
 /**
- * The drafts port answers by the classes that do the draft work.
+ * DraftFinder answers the drafts port by the classes that do the draft work.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -32,7 +32,6 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ObjectDraftsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Object\DraftFinder;
 use OCA\OpenRegister\Service\Object\DraftStatusPolicy;
-use OCA\OpenRegister\Service\Object\OwnDrafts;
 use OCP\EventDispatcher\IEventDispatcher;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -42,15 +41,15 @@ use RuntimeException;
  *
  * @spec openspec/specs/form-destination/spec.md#requirement-a-draft-must-be-able-to-be-owned-by-a-scope-value
  */
-class OwnDraftsTest extends TestCase {
+class DraftFinderPortTest extends TestCase {
 
 	protected function tearDown(): void {
 		DraftStatusPolicy::resetPromotions();
 		DraftStatusPolicy::consumeLeaving(uuid: 'u-1');
 	}
 
-	private function drafts(?IEventDispatcher $events = null): OwnDrafts {
-		return new OwnDrafts(objects: $this->createMock(ObjectOperationsInterface::class), events: ($events ?? $this->createMock(IEventDispatcher::class)));
+	private function drafts(?IEventDispatcher $events = null): DraftFinder {
+		return new DraftFinder(objects: $this->createMock(ObjectOperationsInterface::class), events: ($events ?? $this->createMock(IEventDispatcher::class)));
 	}
 
 	private static function draft(): ObjectEntity {
@@ -70,8 +69,8 @@ class OwnDraftsTest extends TestCase {
 	public function testTheAnswerAndTheDataAreTheFindersOwn(): void {
 		$draft = self::draft();
 
-		$this->assertSame(DraftFinder::answer(draft: $draft), $this->drafts()->answer(draft: $draft));
-		$this->assertSame(['name' => 'Ann', 'age' => 3], $this->drafts()->dataOf(draft: $draft));
+		$this->assertSame(DraftFinder::answer(draft: $draft), $this->drafts()->draftAnswer(draft: $draft));
+		$this->assertSame(['name' => 'Ann', 'age' => 3], $this->drafts()->draftData(draft: $draft));
 	}
 
 	public function testAPromotionTheWriteUsedReturnsWhatItWroteAndResetsTheAllowance(): void {
@@ -117,6 +116,11 @@ class OwnDraftsTest extends TestCase {
 			array_merge($policy->requiredExcusals(schema: $schema), $policy->serverFilledExcusals(schema: $schema, object: $object)),
 			$this->drafts()->excusals(schema: $schema, object: $object, draft: true)
 		);
+	}
+
+	public function testAFinderBuiltBareRefusesToAnnounce(): void {
+		$this->expectException(\LogicException::class);
+		(new DraftFinder(objects: $this->createMock(ObjectOperationsInterface::class)))->leftDraft(object: self::draft(), receivedAt: new DateTimeImmutable());
 	}
 
 	public function testLeavingDraftAnnouncesTheCreationThenTheActivation(): void {

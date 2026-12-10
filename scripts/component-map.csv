@@ -2989,7 +2989,6 @@ Service/Object/DraftExpiry.php,225,Service,Service,Service/Object/DraftExpiry.ph
 Service/Object/DraftFinder.php,97,Service,Service,Service/Object/DraftFinder.php,0,284,Core
 Service/Object/DraftListLens.php,59,Service,Service,Service/Object/DraftListLens.php,0,,Core
 Service/Object/DraftOwner.php,53,Service,Service,Service/Object/DraftOwner.php,2,388,Core
-Service/Object/OwnDrafts.php,,Service,,,,,Core
 Service/Object/DraftRemovalRecord.php,63,Service,Service,Service/Object/DraftRemovalRecord.php,0,,Core
 Service/Object/DraftStatusPolicy.php,126,Service,Service,Service/Object/DraftStatusPolicy.php,0,239,Core
 Service/Object/FileWriteGuardInterface.php,,Service,,,,,Kernel

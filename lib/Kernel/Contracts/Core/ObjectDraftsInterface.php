@@ -30,8 +30,8 @@ use OCA\OpenRegister\Service\Object\OwnDraftSearch;
 /**
  * What a caller outside Core asks about draft objects (core.md section 3.2).
  *
- * Implemented by Service/Object/OwnDrafts, which delegates to the classes that do this work
- * today (DraftFinder, DraftStatusPolicy, ObjectEventGate) without changing their order.
+ * Implemented by Service/Object/DraftFinder, the class that does this work today; the promotion,
+ * the excusals and the announcement delegate to DraftStatusPolicy and ObjectEventGate unchanged.
  *
  * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
  */
@@ -69,7 +69,7 @@ interface ObjectDraftsInterface {
 	 *
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
 	 */
-	public function answer(ObjectEntity $draft): array;
+	public function draftAnswer(ObjectEntity $draft): array;
 
 	/**
 	 * A draft's stored data, without its id and metadata.
@@ -80,7 +80,7 @@ interface ObjectDraftsInterface {
 	 *
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
 	 */
-	public function dataOf(ObjectEntity $draft): array;
+	public function draftData(ObjectEntity $draft): array;
 
 	/**
 	 * Run a write with the one promotion of this draft to active allowed.

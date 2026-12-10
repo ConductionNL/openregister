@@ -38,9 +38,9 @@ use OCA\OpenRegister\Service\Form\FormSubmission;
 use OCA\OpenRegister\Service\Form\FormSubmitService;
 use OCA\OpenRegister\Service\Form\FormSubmitter;
 use OCA\OpenRegister\Service\Form\FormUploadStore;
+use OCA\OpenRegister\Service\Object\DraftFinder;
 use OCA\OpenRegister\Service\Object\DraftOwner;
 use OCA\OpenRegister\Service\Object\DraftStatusPolicy;
-use OCA\OpenRegister\Service\Object\OwnDrafts;
 use OCA\OpenRegister\Service\Object\ValidateObjectInterface;
 use OCA\OpenRegister\Tests\Unit\Service\Form\Fakes\MemoryAppData;
 use OCA\OpenRegister\Tests\Unit\Service\Form\Fakes\MemoryLockingProvider;
@@ -173,7 +173,7 @@ class FormSubmitServiceAccessGoldenTest extends TestCase {
 				events: $events,
 				time: $time
 			),
-			drafts: new OwnDrafts(objects: $objects, events: $events)
+			drafts: new DraftFinder(objects: $objects, events: $events)
 		);
 	}//end setUp()
 

@@ -982,7 +982,6 @@ components:
       - ".*/lib/Service/Object/ObjectWrites[.]php"
       - ".*/lib/Service/Object/OrphanDeletionGuard[.]php"
       - ".*/lib/Service/Object/OwnDraftSearch[.]php"
-      - ".*/lib/Service/Object/OwnDrafts[.]php"
       - ".*/lib/Service/Object/PageRender[.]php"
       - ".*/lib/Service/Object/PaginationLinks[.]php"
       - ".*/lib/Service/Object/PatchDataMerge[.]php"

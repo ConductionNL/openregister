@@ -31,6 +31,7 @@ use OCA\OpenRegister\Service\Form\FormSubmission;
 use OCA\OpenRegister\Service\Form\FormSubmitService;
 use OCA\OpenRegister\Service\Form\FormSubmitter;
 use OCA\OpenRegister\Service\Form\FormUploadStore;
+use OCA\OpenRegister\Service\Object\DraftFinder;
 use OCA\OpenRegister\Service\Object\DraftOwner;
 use OCA\OpenRegister\Service\Object\DraftStatusPolicy;
 use OCA\OpenRegister\Service\Object\ValidateObject;
@@ -55,7 +56,6 @@ use OCA\OpenRegister\Service\Form\FormSubmitKeeping;
 use OCA\OpenRegister\Service\Form\FormSubmitPlatform;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
-use OCA\OpenRegister\Service\Object\OwnDrafts;
 
 /**
  * The submit contract against real stores, a real opis validator and a fake creating listener.
@@ -318,7 +318,7 @@ class FormSubmitServiceTest extends TestCase {
 				events: $events,
 				time: $time
 			),
-			drafts: new OwnDrafts(objects: $this->objects, events: $events)
+			drafts: new DraftFinder(objects: $this->objects, events: $events)
 		);
 	}//end setUp()
 

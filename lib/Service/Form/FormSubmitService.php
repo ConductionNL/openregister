@@ -418,7 +418,7 @@ class FormSubmitService implements FormSubmitServiceInterface {
 			throw $this->refusals->draftGone();
 		}
 
-		return $this->drafts->dataOf(draft: $stored);
+		return $this->drafts->draftData(draft: $stored);
 	}//end draftData()
 
 	/**
@@ -448,7 +448,7 @@ class FormSubmitService implements FormSubmitServiceInterface {
 			throw $this->refusals->draftGone();
 		}
 
-		return $this->drafts->answer(draft: $draft);
+		return $this->drafts->draftAnswer(draft: $draft);
 	}//end readDraft()
 
 	/**
@@ -490,7 +490,7 @@ class FormSubmitService implements FormSubmitServiceInterface {
 			return null;
 		}
 
-		return $this->drafts->answer(draft: $draft);
+		return $this->drafts->draftAnswer(draft: $draft);
 	}//end answerOf()
 
 	/**

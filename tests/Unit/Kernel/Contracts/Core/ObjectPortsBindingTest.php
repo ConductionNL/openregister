@@ -38,7 +38,7 @@ use OCA\OpenRegister\Service\Deferral\DeferralOptions;
 use OCA\OpenRegister\Service\Deferral\ListenerDeferralInterface as ServiceDeferralInterface;
 use OCA\OpenRegister\Service\Deferral\ListenerDeferralService;
 use OCA\OpenRegister\Service\Deletion\DestructionServices;
-use OCA\OpenRegister\Service\Object\OwnDrafts;
+use OCA\OpenRegister\Service\Object\DraftFinder;
 use OCA\OpenRegister\Service\Object\ObjectWrites;
 use OCA\OpenRegister\Service\Object\RenderObject;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -60,7 +60,7 @@ final class ObjectPortsBindingTest extends TestCase {
 			'reader'      => [ObjectReaderInterface::class, MagicMapper::class, DbRegistrar::BINDINGS],
 			'tables'      => [ObjectTablesInterface::class, MagicMapper::class, DbRegistrar::BINDINGS],
 			'writer'      => [ObjectWriterInterface::class, ObjectWrites::class, CoreServiceBindings::BINDINGS],
-			'drafts'      => [ObjectDraftsInterface::class, OwnDrafts::class, CoreServiceBindings::BINDINGS],
+			'drafts'      => [ObjectDraftsInterface::class, DraftFinder::class, CoreServiceBindings::BINDINGS],
 			'destruction' => [ObjectDestructionInterface::class, DestructionServices::class, CoreServiceBindings::BINDINGS],
 			'rendering'   => [ObjectRenderingInterface::class, RenderObject::class, CoreServiceBindings::BINDINGS],
 			'deferral'    => [ListenerDeferralInterface::class, ListenerDeferralService::class, CoreServiceBindings::BINDINGS],
