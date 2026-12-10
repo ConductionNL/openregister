@@ -39,9 +39,10 @@ import type { AddressInfo, Server, Socket } from 'net'
  */
 import { expect, request as pwRequest, test } from '@playwright/test'
 import { exec, execSync } from 'child_process'
-import { promisify } from 'util'
 import { createServer } from 'net'
+import { promisify } from 'util'
 import { resolveBaseUrl } from '../base-url.ts'
+import { occPrefix } from '../occ-prefix.ts'
 
 const BASE = resolveBaseUrl()
 const API = '/index.php/apps/openregister/api'
@@ -60,7 +61,7 @@ const MAIL_KEYS = ['mail_smtpmode', 'mail_smtphost', 'mail_smtpport', 'mail_smtp
  * @return The output, or null
  */
 function occ(args: string): string | null {
-	const prefix = process.env.OR_OCC ?? null
+	const prefix = occPrefix({ container: false })
 	if (prefix === null) {
 		return null
 	}
@@ -89,7 +90,7 @@ function systemValue(key: string): string | null {
  * @return The output
  */
 async function occAsync(args: string): Promise<string> {
-	const { stdout } = await promisify(exec)(`${process.env.OR_OCC} ${args}`, { encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 })
+	const { stdout } = await promisify(exec)(`${occPrefix({ container: false })} ${args}`, { encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 })
 	return stdout
 }
 
@@ -204,7 +205,7 @@ test.describe('scheduled report delivery, as the owner sees it', () => {
 	let savedEmail: string | null = null
 
 	test.beforeAll(async () => {
-		test.skip(occ('status') === null, 'no occ: set OR_OCC to run the queued report job and the mail settings')
+		test.skip(occ('status') === null, 'no occ: set OR_OCC (CI finds the server occ itself) to run the queued report job and the mail settings')
 
 		api = await pwRequest.newContext({
 			baseURL: BASE,
