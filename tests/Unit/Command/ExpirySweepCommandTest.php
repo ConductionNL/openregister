@@ -110,7 +110,7 @@ final class ExpirySweepCommandTest extends TestCase {
 
 		$this->assertSame(0, $tester->execute(['--dry-run' => true]));
 		$this->assertSame(
-			"  portal / portalIntakeSubmission: 1 deleted, 1 anonymised, 0 kept for a legal hold, 0 failed, 1 left for the next run\nDry run: nothing was changed.\n",
+			"  portal / portalIntakeSubmission: 1 deleted, 1 anonymised, 0 archived, 0 kept for good, 0 kept for a legal hold, 0 failed, 1 left for the next run\nDry run: nothing was changed.\n",
 			$tester->getDisplay()
 		);
 	}//end testADryRunWritesNothing()

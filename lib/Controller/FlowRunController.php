@@ -43,6 +43,7 @@ use OCA\OpenRegister\Db\FlowRunSubjectScope;
 use OCA\OpenRegister\Db\FlowRunViewer;
 use OCA\OpenRegister\Exception\FlowSignalRefused;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
+use OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface;
 use OCA\OpenRegister\Service\Flow\FlowCaller;
 use OCA\OpenRegister\Service\Flow\FlowDeadEndInterface;
 use OCA\OpenRegister\Service\Flow\FlowLifecycleRefusedInterface;
@@ -53,7 +54,6 @@ use OCA\OpenRegister\Service\Flow\FlowRunSignalInterface;
 use OCA\OpenRegister\Service\Flow\FlowRunSignals;
 use OCA\OpenRegister\Service\Flow\FlowUnattributedInterface;
 use OCA\OpenRegister\Service\Flow\RunSignal;
-use OCA\OpenRegister\Service\OrganisationServiceInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
@@ -131,9 +131,9 @@ class FlowRunController extends Controller {
 	/**
 	 * Scopes the active-runs list to the caller's tenant.
 	 *
-	 * @var OrganisationServiceInterface
+	 * @var TenancyInterface
 	 */
-	private readonly OrganisationServiceInterface $organisationService;
+	private readonly TenancyInterface $organisationService;
 
 	/**
 	 * Whether the caller may run the flow a run belongs to.
@@ -684,7 +684,7 @@ class FlowRunController extends Controller {
 	 * @spec openspec/specs/flow-active-runs/spec.md
 	 */
 	private function activeOrganisation(): ?string {
-		$uuid = $this->organisationService->getActiveOrganisation()?->getUuid();
+		$uuid = $this->organisationService->activeOrganisationUuid();
 		if ($uuid === null || $uuid === '') {
 			return null;
 		}

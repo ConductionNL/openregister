@@ -48,12 +48,10 @@ use OCA\OpenRegister\Exception\CustomValidationException;
 use OCA\OpenRegister\Exception\DraftAlreadyLeftException;
 use OCA\OpenRegister\Exception\FormSubmitRefusedException;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectDraftsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\Object\DraftAddress;
-use OCA\OpenRegister\Service\Object\DraftFinder;
 use OCA\OpenRegister\Service\Object\DraftOwner;
-use OCA\OpenRegister\Service\Object\DraftStatusPolicy;
-use OCA\OpenRegister\Service\Object\ObjectEventGate;
 use OCA\OpenRegister\Service\Object\OwnDraftSearch;
 use Throwable;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
@@ -73,7 +71,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\SaveActor;
  * write, compensate, answer, idempotency, uploads); the steps are the contract, not incidental helpers.
  * @SuppressWarnings(PHPMD.StaticAccess) FormDestinationValidator::marker() and
  * markedProperties() are pure reads of a schema property's `x-openregister` block;
- * DraftStatusPolicy's promotion allowance is request-scoped state shared with the save path.
+ * DraftOwner::resolve() builds a value.
  *
  * @spec openspec/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
  */
@@ -99,13 +97,6 @@ class FormSubmitService implements FormSubmitServiceInterface {
 	 * @var string
 	 */
 	private const MODE_DRAFT = 'draft';
-
-	/**
-	 * Finds an owner's drafts.
-	 *
-	 * @var DraftFinder
-	 */
-	private readonly DraftFinder $drafts;
 
 	/**
 	 * Maps a payload onto the object a write stores.
@@ -141,13 +132,14 @@ class FormSubmitService implements FormSubmitServiceInterface {
 	 * @param FormSubmitDestinations $destinations The register and schema lookups, the validator and the object write path.
 	 * @param FormSubmitKeeping $keeping The refusal findings, the idempotency keys and the upload tokens.
 	 * @param FormSubmitPlatform $platform Translations, the log, the receipt event and the clock.
+	 * @param ObjectDraftsInterface $drafts Finds, reads and promotes an owner's draft, and announces it left draft.
 	 */
 	public function __construct(
 		private readonly FormSubmitDestinations $destinations,
 		private readonly FormSubmitKeeping $keeping,
 		private readonly FormSubmitPlatform $platform,
+		private readonly ObjectDraftsInterface $drafts,
 	) {
-		$this->drafts       = new DraftFinder(objects: $destinations->objects);
 		$this->payloads     = new FormPayloadMapper(uploads: $keeping->uploads);
 		$this->references   = new FormWriteReferences(l10n: $platform->l10n);
 		$this->compensation = new FormWriteCompensation(objects: $destinations->objects, logger: $platform->logger);
@@ -330,7 +322,7 @@ class FormSubmitService implements FormSubmitServiceInterface {
 
 		$receivedAt = DateTimeImmutable::createFromMutable($this->platform->time->getDateTime());
 		// Creation side effects run now, once (decision 227): the created event, then the receipt.
-		(new ObjectEventGate(events: $this->platform->events))->leftDraft(object: $created[0]['object'], receivedAt: $receivedAt);
+		$this->drafts->leftDraft(object: $created[0]['object'], receivedAt: $receivedAt);
 
 		return [$created, $receivedAt];
 	}//end promoteDraft()
@@ -352,14 +344,9 @@ class FormSubmitService implements FormSubmitServiceInterface {
 	private function writePromotion(array $plans, OwnedDraft $draft): array {
 		$owner   = $draft->owner;
 		$context = new FormWriteContext(subject: $owner?->user(), status: ObjectEntity::STATUS_ACTIVE, uuid: $draft->draftId, owner: $owner);
-		DraftStatusPolicy::allowPromotion(uuid: $draft->draftId);
-		try {
-			$created = $this->writeAll(plans: $plans, context: $context);
-			if (DraftStatusPolicy::promotionWasUsed(uuid: $draft->draftId) === false) {
-				throw $this->refusals->draftGone();
-			}
-		} finally {
-			DraftStatusPolicy::resetPromotions();
+		$created = $this->drafts->promoteOnce(uuid: $draft->draftId, write: fn (): array => $this->writeAll(plans: $plans, context: $context));
+		if ($created === null) {
+			throw $this->refusals->draftGone();
 		}
 
 		return $created;
@@ -431,7 +418,7 @@ class FormSubmitService implements FormSubmitServiceInterface {
 			throw $this->refusals->draftGone();
 		}
 
-		return DraftFinder::dataOf(object: $stored);
+		return $this->drafts->draftData(draft: $stored);
 	}//end draftData()
 
 	/**
@@ -461,7 +448,7 @@ class FormSubmitService implements FormSubmitServiceInterface {
 			throw $this->refusals->draftGone();
 		}
 
-		return DraftFinder::answer(draft: $draft);
+		return $this->drafts->draftAnswer(draft: $draft);
 	}//end readDraft()
 
 	/**
@@ -503,7 +490,7 @@ class FormSubmitService implements FormSubmitServiceInterface {
 			return null;
 		}
 
-		return DraftFinder::answer(draft: $draft);
+		return $this->drafts->draftAnswer(draft: $draft);
 	}//end answerOf()
 
 	/**
@@ -682,11 +669,7 @@ class FormSubmitService implements FormSubmitServiceInterface {
 	 * @return array<string, string> Property => why it is excused.
 	 */
 	private function excusalsOf(array $plan, string $mode): array {
-		$policy = new DraftStatusPolicy();
-		$excused = $policy->serverFilledExcusals(schema: $plan['schema'], object: $plan['object']);
-		if ($mode === self::MODE_DRAFT) {
-			$excused = array_merge($policy->requiredExcusals(schema: $plan['schema']), $excused);
-		}
+		$excused = $this->drafts->excusals(schema: $plan['schema'], object: $plan['object'], draft: $mode === self::MODE_DRAFT);
 
 		foreach (array_keys($plan['files']) as $uploaded) {
 			$excused[(string)$uploaded] = 'uploaded';

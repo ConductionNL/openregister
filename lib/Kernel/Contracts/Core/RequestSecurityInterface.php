@@ -67,6 +67,18 @@ interface RequestSecurityInterface {
 	public function recordFailedAuthAttempt(FailedAttempt $attempt): void;
 
 	/**
+	 * Clear the authentication rate-limit counters of an identity from an address, after it authenticated.
+	 *
+	 * @param string $identity  The identity that authenticated.
+	 * @param string $ipAddress The client address.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function recordSuccessfulAuth(string $identity, string $ipAddress): void;
+
+	/**
 	 * Lift the rate limits of a user.
 	 *
 	 * @param string $username The user.
