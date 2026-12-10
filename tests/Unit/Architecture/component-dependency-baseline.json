@@ -5,7 +5,7 @@
   "or a file naming OCA\\OpenRegister\\AppInfo\\ that is not listed here. Entries that no longer occur are",
   "allowed; a cleanup PR regenerates the file to shrink it. Never add an entry to get a green build."
  ],
- "generated_on": "da18be423be0",
+ "generated_on": "dc2cca688549",
  "components": "sigrid.components.yaml",
  "scope_excludes": [
   ".*/[.]cache/.*",
@@ -2177,7 +2177,6 @@
   "lib/Service/SchemaTeardownGuard.php -> lib/Db/AuditTrail/ObjectAuditEventOptions.php",
   "lib/Service/Search/VectorSearchFacade.php -> lib/Service/SettingsServiceInterface.php",
   "lib/Service/SearchTrailService.php -> lib/Service/SearchMeasurement.php",
-  "lib/Service/Settings/CacheSettingsHandler.php -> lib/Service/Object/CacheHandler.php",
   "lib/Service/Settings/CacheSettingsHandler.php -> lib/Service/Object/ObjectCacheMaintenanceInterface.php",
   "lib/Service/Settings/ConfigurationSettingsHandler.php -> lib/Service/Audit/ReadEventVisibility.php",
   "lib/Service/Settings/ConfigurationSettingsHandler.php -> lib/Service/Party/PartySearchService.php",
@@ -2189,8 +2188,6 @@
   "lib/Service/Settings/FileSettingsHandler.php -> lib/Service/File/ArchiveBounds.php",
   "lib/Service/Settings/ObjectRetentionHandler.php -> lib/Service/Settings/ArchivalSettingsReaderInterface.php",
   "lib/Service/Settings/OwnSettingsChangeRecorder.php -> lib/Service/Rbac/SettingsChangeAuditor.php",
-  "lib/Service/Settings/SchemaCacheClearers.php -> lib/Service/Schemas/FacetResultCacheClearer.php",
-  "lib/Service/Settings/SchemaCacheClearers.php -> lib/Service/Schemas/SchemaCacheHandler.php",
   "lib/Service/Settings/SearchBackendHandler.php -> lib/Db/MagicMapper/AccentFoldingSetting.php",
   "lib/Service/Settings/SearchBackendHandler.php -> lib/Db/MagicMapper/MagicUnaccentProbe.php",
   "lib/Service/Settings/SettingsAuditTrail.php -> lib/Service/Audit/SecuritySettingAnnouncer.php",

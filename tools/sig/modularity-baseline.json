@@ -582,6 +582,7 @@
   "lib/Kernel/Contracts/Core/ExpressionDefaultRefusalInterface.php",
   "lib/Kernel/Contracts/Core/ExpressionDefaultsInterface.php",
   "lib/Kernel/Contracts/Core/ExpressionEvaluatorInterface.php",
+  "lib/Kernel/Contracts/Core/FacetResultCacheClearerInterface.php",
   "lib/Kernel/Contracts/Core/FederatedShareInterface.php",
   "lib/Kernel/Contracts/Core/FieldRulesSourceInterface.php",
   "lib/Kernel/Contracts/Core/FileAccountInterface.php",
@@ -650,6 +651,7 @@
   "lib/Kernel/Contracts/Core/RunningNumbersInterface.php",
   "lib/Kernel/Contracts/Core/SaveBoundaryInterface.php",
   "lib/Kernel/Contracts/Core/SchemaAccessChangeLogInterface.php",
+  "lib/Kernel/Contracts/Core/SchemaCacheHandlerInterface.php",
   "lib/Kernel/Contracts/Core/SchemaChangeReportingControllerInterface.php",
   "lib/Kernel/Contracts/Core/SchemaEvolutionInterface.php",
   "lib/Kernel/Contracts/Core/SchemaFormDependentsInterface.php",
@@ -1274,7 +1276,6 @@
   "lib/Service/Oas/ProblemDetailsBuilderInterface.php",
   "lib/Service/Oas/ProblemStatement.php",
   "lib/Service/Object/BatchOperationStatusInterface.php",
-  "lib/Service/Object/CacheHandler.php",
   "lib/Service/Object/CacheHandlerInterface.php",
   "lib/Service/Object/CorrectionTarget.php",
   "lib/Service/Object/CorrectionTargetsInterface.php",
@@ -1445,11 +1446,9 @@
   "lib/Service/SchemaTeardownOverride.php",
   "lib/Service/Schemas/ApprovalChainDeclarations.php",
   "lib/Service/Schemas/ExtendingFormDeclarationInterface.php",
-  "lib/Service/Schemas/FacetResultCacheClearer.php",
   "lib/Service/Schemas/PropertyValidatorHandlerInterface.php",
   "lib/Service/Schemas/RequiredWhenDeclaration.php",
   "lib/Service/Schemas/RetentionAnnotationValidator.php",
-  "lib/Service/Schemas/SchemaCacheHandler.php",
   "lib/Service/Schemas/SchemaRefInRegister.php",
   "lib/Service/Schemas/SemanticRoleHandlerInterface.php",
   "lib/Service/Search/ObjectSearchResultFormatterInterface.php",
@@ -1533,7 +1532,7 @@
  "exposed_loc": {
   "Compliance": 5002,
   "Configuration": 897,
-  "Core": 32042,
+  "Core": 30400,
   "Files": 1306,
   "Integrations": 7077,
   "Kernel": 10747,
@@ -2129,6 +2128,6 @@
   "lib/Support/UnknownFilterKeys.php"
  ],
  "kernel_loc": 12607,
- "total_loc": 548552,
+ "total_loc": 548569,
  "violation_degree": 0.0099
 }
