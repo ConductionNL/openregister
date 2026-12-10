@@ -40,6 +40,7 @@ use OCA\OpenRegister\Service\File\ImageRegionDetectorRegistry;
 use OCA\OpenRegister\Service\File\ImageRegionNotBurnableException;
 use OCA\OpenRegister\Service\File\OcrWordLocator;
 use OCA\OpenRegister\Service\File\OfficeMediaBurner;
+use OCA\OpenRegister\Kernel\Contracts\PdfPageImagesInterface;
 use OCA\OpenRegister\Service\File\PdfImageBurner;
 use OCA\OpenRegister\Service\File\PdfTextLayerWords;
 use OCA\OpenRegister\Service\File\TiffCodec;
@@ -933,6 +934,65 @@ final class ImageRedactionServiceTest extends TestCase {
 			$regions[0]->toArray()
 		);
 	}//end testDecidedRegionsLeaveOutSkippedAndTextOnlyRelations()
+
+	public function testARelationWhoseEntityCannotBeReadIsDecidedWithoutAType(): void {
+		$boxed = new EntityRelation();
+		$boxed->setId(4);
+		$boxed->setEntityId(11);
+		$boxed->setPage(1);
+		$boxed->setBox(['x' => 0.1, 'y' => 0.1, 'w' => 0.2, 'h' => 0.2]);
+		$this->relations->method('findByFileId')->willReturn([$boxed]);
+		$this->entities->expects($this->once())->method('find')->with(11)->willThrowException(new RuntimeException('gone'));
+
+		$regions = $this->service()->decidedRegions($this->file('a.png', 'image/png'));
+
+		$this->assertCount(1, $regions);
+		$this->assertSame('', $regions[0]->toArray()['entityType']);
+	}//end testARelationWhoseEntityCannotBeReadIsDecidedWithoutAType()
+
+	public function testWithoutARunLogTheDetectionIsAnsweredUnrecorded(): void {
+		$this->ocrWords(null);
+		$this->runs->expects($this->never())->method('insert');
+		$service = new ImageRedactionService(
+			$this->chunks,
+			$this->relations,
+			$this->entities,
+			new ImageRegionDetectorRegistry($this->anonymiq),
+			new OcrWordLocator(),
+			new ImageBurner()
+		);
+
+		$detection = $service->detectImage($this->file('photo.png', 'image/png'));
+
+		$this->assertFalse($detection->detected);
+		$this->assertSame(ImageRedactionService::NO_OCR, $detection->reason);
+	}//end testWithoutARunLogTheDetectionIsAnsweredUnrecorded()
+
+	public function testAPdfWhosePageImagesCannotBeReadFailsTheDetectorWithTheReason(): void {
+		$this->ocrWords(self::janJansen());
+		$this->relations->method('findEntitiesForFile')->willReturn([]);
+		$this->anonymiq->method('isInstalled')->willReturn(true);
+		$this->anonymiq->expects($this->never())->method('detect');
+		$pages = $this->createMock(PdfPageImagesInterface::class);
+		$pages->expects($this->once())->method('pageImages')->willThrowException(new RuntimeException('the PDF is corrupt or encrypted.'));
+		$service = new ImageRedactionService(
+			$this->chunks,
+			$this->relations,
+			$this->entities,
+			new ImageRegionDetectorRegistry($this->anonymiq),
+			new OcrWordLocator(),
+			new ImageBurner(),
+			$this->runs,
+			null,
+			null,
+			$pages
+		);
+
+		$detection = $service->detectImage($this->file('scan.pdf', 'application/pdf'));
+
+		$this->assertSame('failed', $detection->detectors['anonymiq']['status']);
+		$this->assertSame('the PDF is corrupt or encrypted.', $detection->detectors['anonymiq']['reason']);
+	}//end testAPdfWhosePageImagesCannotBeReadFailsTheDetectorWithTheReason()
 
 	/**
 	 * The seam detects exactly the image types the anonymisation pipeline names, with today's values.

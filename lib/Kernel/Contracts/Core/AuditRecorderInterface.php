@@ -20,6 +20,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Kernel\Contracts\Core;
 
 use OCA\OpenRegister\Db\AuditTrail\HardeningChange;
+use OCA\OpenRegister\Db\AuditTrail\PurposeRefusal;
 use OCA\OpenRegister\Db\AuditTrail\SlugBackfill;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
@@ -30,7 +31,8 @@ use OCA\OpenRegister\Kernel\Contracts\ListQuery;
  * Compliance class.
  *
  * Writing plain AuditEntry values, one or many, is AuditEntryWriterInterface; one action on one
- * object is ObjectAuditRecorderInterface. This port does not repeat them.
+ * object is ObjectAuditRecorderInterface. This port does not repeat them. An import stamps the rows
+ * it causes with its job id, and counts them afterwards, through the last three methods.
  */
 interface AuditRecorderInterface {
 
@@ -56,6 +58,17 @@ interface AuditRecorderInterface {
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md
 	 */
 	public function recordSlugBackfill(SlugBackfill $backfill): void;
+
+	/**
+	 * Record a read refused for want of a usable purpose.
+	 *
+	 * @param PurposeRefusal $refusal The rule, the purpose named, and the register and schema read.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/verwerkingsregister-api/spec.md
+	 */
+	public function recordPurposeRefusal(PurposeRefusal $refusal): void;
 
 	/**
 	 * Record one hardening change, accepted or refused.
@@ -90,4 +103,35 @@ interface AuditRecorderInterface {
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md
 	 */
 	public function trailOf(ListQuery $query): array;
+	/**
+	 * Stamp every audit row written from now on with an import job, or stop stamping (null).
+	 *
+	 * @param string|null $importJobId The import job uuid, or null to clear.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-job-id-of-an-app-import-that-created-objects-must-be-recorded-per-app
+	 */
+	public function setRequestImportJobId(?string $importJobId): void;
+
+	/**
+	 * The import job audit rows are stamped with now, or null when no import is in flight.
+	 *
+	 * @return string|null
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-job-id-of-an-app-import-that-created-objects-must-be-recorded-per-app
+	 */
+	public function getRequestImportJobId(): ?string;
+
+	/**
+	 * How many audit rows carry an import job, for one action or (null) every action.
+	 *
+	 * @param string      $importJobId The import job uuid.
+	 * @param string|null $action      The action, or null for every action.
+	 *
+	 * @return int
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-job-id-of-an-app-import-that-created-objects-must-be-recorded-per-app
+	 */
+	public function countByImportJobId(string $importJobId, ?string $action='create'): int;
 }//end interface

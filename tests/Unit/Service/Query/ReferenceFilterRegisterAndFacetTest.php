@@ -555,6 +555,33 @@ class ReferenceFilterRegisterAndFacetTest extends TestCase {
 	}//end testAnOrderOnAReferencedSchemaWithoutATableNarrowsNothing()
 
 	/**
+	 * An order through a property whose register cannot be found is refused naming the order key, and joins nothing.
+	 *
+	 * @return void
+	 */
+	public function testAnOrderIntoAMissingRegisterIsRefused(): void {
+		$log = [];
+		try {
+			$this->loggingApplier(log: $log, bySlug: ['person' => [$this->person()]], tables: [], byId: $this->person(), registers: [])->joinReferenceForOrder(
+				target: $this->target(log: $log),
+				schema: $this->requestWithRegister(register: 'weg'),
+				property: 'aanvrager',
+				field: 'naam',
+				alias: 'ro1'
+			);
+			$this->fail('An order into a missing register was joined.');
+		} catch (RelatedRowFilterNotSupportedException $e) {
+			$this->assertSame(
+				"_order[aanvrager.naam] cannot be ordered on: The register 'weg' that property 'aanvrager' references cannot be found.",
+				$e->getMessage()
+			);
+			$this->assertInstanceOf(InvalidArgumentException::class, $e->getPrevious());
+		}
+
+		$this->assertSame([], array_values(array_filter($log, static fn (string $line): bool => str_contains($line, 'Join'))));
+	}//end testAnOrderIntoAMissingRegisterIsRefused()
+
+	/**
 	 * An order it cannot follow is refused naming the order key, never skipped (#3676).
 	 *
 	 * @return void

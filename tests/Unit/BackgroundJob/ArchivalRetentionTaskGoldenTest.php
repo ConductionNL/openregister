@@ -8,12 +8,12 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\BackgroundJob;
 
 use OCA\OpenRegister\BackgroundJob\ArchivalRetentionTask;
-use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\SchemaCatalog;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectTablesInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\RetentionServiceInterface;
@@ -56,7 +56,6 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
  * @uses \OCA\OpenRegister\BackgroundJob\Support\ArchivalRetentionPlatform
  * @uses \OCA\OpenRegister\BackgroundJob\Support\ArchivalRetentionSources
  * @uses \OCA\OpenRegister\Db\Register\RegisterSchemaIds
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion
@@ -121,9 +120,10 @@ class ArchivalRetentionTaskGoldenTest extends TestCase
     #[DataProvider('cases')]
     public function testRunMatchesGolden(array $case): void
     {
-        $task = new ArchivalRetentionTask(
+        $magic = $this->magic($case);
+        $task  = new ArchivalRetentionTask(
             $this->createMock(ITimeFactory::class),
-            new ArchivalRetentionSources($this->db($case), new SchemaCatalog($this->registers($case), $this->schemas($case), $this->magic($case))),
+            new ArchivalRetentionSources($this->db($case), $this->registers($case), $this->schemas($case), $magic, $magic),
             new ArchivalRetentionPlatform($this->objects(), $this->holds(), $this->container($case), $this->logger())
         );
         $run = new ReflectionMethod($task, 'run');
@@ -238,11 +238,11 @@ class ArchivalRetentionTaskGoldenTest extends TestCase
         return $mapper;
     }//end schemas()
 
-    private function magic(array $case): MagicMapperInterface
+    private function magic(array $case): ObjectTablesInterface&ObjectReaderInterface
     {
-        $mapper = $this->createMock(MagicMapperInterface::class);
+        $mapper = $this->createMockForIntersectionOfInterfaces([ObjectTablesInterface::class, ObjectReaderInterface::class]);
         $table = ($case['table'] ?? true);
-        $mapper->method('tableExistsForRegisterSchema')->willReturnCallback(
+        $mapper->method('existsTableForRegisterSchema')->willReturnCallback(
             function (Register $register, Schema $schema) use ($table): bool {
                 $this->record('tableExists', [$register->getId(), $schema->getId()]);
                 if ($table === 'throw') {

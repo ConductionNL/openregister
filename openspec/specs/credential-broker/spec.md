@@ -40,6 +40,7 @@ written, and removed immediately after use.
 - **WHEN** the service loads an RSA signing key
 - **THEN** the key is never present in a file readable by other users
 - **AND** any temporary file used is `0600` and deleted after use
+- @e2e exclude broker behaviour with no screen of its own (service, API or catalogue file only); asserted by AuthenticationServiceTest::testGetRsJwkWritesNoKeyFile
 
 ### Requirement: Broker capability tokens are bound to the specific request
 
@@ -53,11 +54,13 @@ SHALL be rejected, even within its TTL.
 - **WHEN** a token is issued for `GET /repos/x`
 - **AND** it is replayed against `PUT /repos/x/contents/y` within its TTL
 - **THEN** the broker rejects the call with HTTP 403 (digest mismatch)
+- @e2e exclude broker behaviour with no screen of its own (service, API or catalogue file only); asserted by CredentialAppTokenBindingTest::testBoundTokenRejectsDifferentMethod
 
 #### Scenario: Matching call is authorised
 
 - **WHEN** a token bound to `GET /repos/x` is used for exactly that call
 - **THEN** the broker authorises it (subject to the four allow-rule guards)
+- @e2e exclude broker behaviour with no screen of its own (service, API or catalogue file only); asserted by CredentialAppTokenBindingTest::testBoundTokenVerifiesWithMatchingMethodAndPath
 
 ### Requirement: Upstream transport failures carry a secret-free real reason
 
@@ -82,6 +85,7 @@ trust boundary.
   value redacted
 - **AND** the log line the broker writes for this failure contains the same
   redacted reason, never the raw secret
+- @e2e exclude broker behaviour with no screen of its own (service, API or catalogue file only); asserted by CredentialBrokerServiceTest::testUpstreamFailureExceptionCarriesRedactedRealReason
 
 #### Scenario: The HTTP response stays generic regardless of the improved diagnosis
 
@@ -90,6 +94,7 @@ trust boundary.
 - **THEN** the JSON response is the static `{"message": "Upstream request
   failed"}` body with HTTP 502, unchanged by how much diagnostic detail the
   exception object itself now carries
+- @e2e exclude broker behaviour with no screen of its own (service, API or catalogue file only); asserted by CredentialControllerTest::testUpstreamFailureMapsTo502
 
 ### Requirement: Every brokered call is recorded
 
@@ -107,6 +112,7 @@ query value. Refused calls and transport failures keep their own lines
 - **WHEN** `hermiq` brokers `GET /repos/o/r/issues?state=open&token=abc` and the provider answers 200
 - **THEN** one `brokered call` entry is logged with credential `cred-1`, app `hermiq`, the acting user, provider `github`, method `GET`, path `/repos/o/r/issues` and status 200
 - **AND** neither `SECRET123` nor `token=abc` appears in it
+- @e2e exclude broker behaviour with no screen of its own (service, API or catalogue file only); asserted by CredentialBrokerServiceTest::testASuccessfulCallIsRecordedOnceWithoutSecretOrQuery
 
 ### Requirement: A credential secret is trimmed of surrounding whitespace before storage
 
@@ -123,6 +129,7 @@ to an empty string SHALL be treated as no secret supplied.
 - **THEN** the value stored in the vault has the trailing newline removed
 - **AND** a subsequent brokered call injects the trimmed value into the
   outbound header, which is a valid header value
+- @e2e exclude broker behaviour with no screen of its own (service, API or catalogue file only); asserted by CredentialControllerTest::testUpdateTrimsTrailingWhitespaceFromARotatedSecret; gap: later injection not asserted
 
 ### Requirement: Credential metadata schema
 
@@ -141,6 +148,7 @@ property.
 - **WHEN** the `credential-broker` register descriptor (`lib/Settings/credential_broker_register.json`) is read
 - **THEN** it declares the `credential` schema with properties `name`, `provider`, `owner`, `allowedApps`, `createdAt`
 - **AND** the schema declares no property that stores a secret/token value
+- @e2e exclude broker behaviour with no screen of its own (service, API or catalogue file only); asserted by OAuth2NoTokenLeakTest::testTheCredentialSchemaDeclaresNoPlaceATokenCouldBeStored
 
 #### Scenario: Metadata never carries a secret
 
@@ -153,6 +161,7 @@ property.
 - **WHEN** a credential's secret is stored or rotated
 - **THEN** it is written only through the resolved `CredentialStore` leaf, keyed by the credential UUID
 - **AND** no OR object, log line, export, or API response ever contains the secret value
+- @e2e exclude broker behaviour with no screen of its own (service, API or catalogue file only); asserted by CredentialBrokerMintTest::testMintPersistsMetadataAndStoresSecretPersonally
 
 ### Requirement: Provider catalogue as a runtime-immutable lib file
 
@@ -173,12 +182,14 @@ entries, each host-locked with allow-rules scoped to the minimum methods and pat
 - **THEN** it reads `lib/Settings/credential-providers.json` from disk, with each entry declaring
   `identifier`, `title`, `baseUrl`, `authScheme`, and `allowRules`
 - **AND** no API exists to create, update, or delete a catalogue provider or allow-rule
+- @e2e exclude broker behaviour with no screen of its own (service, API or catalogue file only); asserted by ProviderCatalogueFileTest::testProvidersAreReadOnceAndLookedUpById; gap: absence of a write API is not asserted
 
 #### Scenario: Provider declares host-lock and auth scheme
 
 - **WHEN** a catalogue entry is read
 - **THEN** its `baseUrl` defines the single host the broker is permitted to call
 - **AND** its `authScheme.template` contains a `{secret}` placeholder for secret injection
+- @e2e exclude broker behaviour with no screen of its own (service, API or catalogue file only); asserted by ProviderCatalogueTest::testFleetProviderIsBrokerable
 
 #### Scenario: GitHub entry present
 
@@ -186,12 +197,14 @@ entries, each host-locked with allow-rules scoped to the minimum methods and pat
 - **THEN** a `github` entry with `baseUrl` `https://api.github.com` and an
   `Authorization: token {secret}` auth scheme exists
 - **AND** its `allowRules` permit `PUT /repos/*/contents/*` and `GET /repos/*`
+- @e2e exclude broker behaviour with no screen of its own (service, API or catalogue file only); asserted by GithubShopRulesTest::testTheCatalogueCarriesEachShopRuleOnce; gap: PUT /repos/*/contents/* rule not asserted
 
 #### Scenario: GitLab entry present
 
 - **WHEN** the catalogue is loaded
 - **THEN** a `gitlab` entry with `baseUrl` `https://gitlab.com/api/v4` and a `Bearer {secret}`
   auth scheme exists
+- @e2e exclude broker behaviour with no screen of its own (service, API or catalogue file only); asserted by ProviderCatalogueTest::testLoadsGitlabEntry
 
 ### Requirement: Seeded secret-less example credentials
 
@@ -240,12 +253,14 @@ DI (replacing the static alias), with zero call-site changes.
 
 - **WHEN** the `doriath` app is enabled, its service classes and application-scoped methods exist, and OpenRegister is registered as a Doriath application
 - **THEN** the resolver yields the Doriath-backed `CredentialStore` leaf
+- @e2e exclude broker behaviour with no screen of its own (service, API or catalogue file only); asserted by CredentialStoreResolverTest::testEligibleSelectsDoriathStore
 
 #### Scenario: Doriath absent falls back to the vault store
 
 - **WHEN** the `doriath` app is not installed, is disabled, or lacks the required classes/methods
 - **THEN** the resolver yields the Nextcloud-vault `CredentialStore` leaf
 - **AND** all broker and credential CRUD behaviour continues unchanged
+- @e2e exclude broker behaviour with no screen of its own (service, API or catalogue file only); asserted by CredentialStoreResolverTest::testDisabledAppFallsBackToVault
 
 ### Requirement: Lazy migration of vault secrets to Doriath
 
@@ -270,33 +285,39 @@ SHALL keep the vault row.
 - **WHEN** the Doriath leaf is active and `get(<credential-uuid>)` misses in Doriath but hits in the Nextcloud vault
 - **THEN** the secret is stored into Doriath, deleted from the vault, and returned to the caller
 - **AND** a subsequent `get` is served from Doriath alone
+- @e2e exclude broker behaviour with no screen of its own (service, API or catalogue file only); asserted by DoriathCredentialStoreTest::testLazyMigrationMovesVaultSecretExactlyOnce
 
 #### Scenario: Sessionless read of an un-migrated secret fails closed
 
 - **WHEN** a background (no-session) broker call reaches a credential whose secret still lives only in the per-user Nextcloud vault
 - **THEN** the read misses in both stores and the broker denies with the static 403
 - **AND** no partial migration occurs
+- @e2e exclude broker behaviour with no screen of its own (service, API or catalogue file only); asserted by DoriathCredentialStoreTest::testSessionlessReadOfUnmigratedSecretFailsClosed
 
 #### Scenario: Sessionless read migrates an organisation secret
 
 - **WHEN** a background (no-session) broker call reaches an organisation credential whose secret still lives only in the Nextcloud vault under the system identity
 - **THEN** the secret is stored into Doriath, deleted from the vault, and returned to the caller
+- @e2e exclude broker behaviour with no screen of its own (service, API or catalogue file only); asserted by DoriathCredentialStoreTest::testSessionlessReadMigratesAnOrganisationSecret
 
 #### Scenario: The background sweep moves a never-opened personal secret
 
 - **WHEN** the Doriath leaf is active and the vault holds a personal credential's secret under the user who owns that credential
 - **THEN** the vault backlog sweep stores the secret into Doriath and deletes the vault row, with no user session
 - **AND** a later sessionless broker call for that credential reads it from Doriath
+- @e2e exclude broker behaviour with no screen of its own (service, API or catalogue file only); asserted by VaultBacklogMigratorTest::testANeverOpenedPersonalSecretMovesUnderItsOwner
 
 #### Scenario: The background sweep leaves a doubtful vault row alone
 
 - **WHEN** a vault row sits under a user who does not own the credential, or its credential no longer exists, or Doriath holds a row for it that does not decrypt
 - **THEN** the sweep neither writes to Doriath nor deletes the vault row
+- @e2e exclude broker behaviour with no screen of its own (service, API or catalogue file only); asserted by VaultBacklogMigratorTest::testARowUnderAnotherUserStays
 
 #### Scenario: The background sweep never overwrites Doriath
 
 - **WHEN** Doriath already holds a readable secret for a credential that still has a vault row
 - **THEN** the sweep deletes the vault row and leaves the Doriath secret unchanged
+- @e2e exclude broker behaviour with no screen of its own (service, API or catalogue file only); asserted by VaultBacklogMigratorTest::testDoriathIsNeverOverwrittenAndTheResidueIsCleared
 
 ### Requirement: OpenRegister self-registration as a Doriath application
 
@@ -316,17 +337,20 @@ when Doriath is unavailable.
 - **WHEN** the repair step runs on an instance with an eligible Doriath and no prior registration
 - **THEN** an RSA-4096 keypair is generated, the private key is stored system-scoped in `ICredentialsManager`, and Doriath registers an active `openregister` application with an EncryptionSuite provisioned from the CSR
 - **AND** the Doriath-assigned application UUID and the public key PEM are persisted in `IAppConfig`
+- @e2e exclude broker behaviour with no screen of its own (service, API or catalogue file only); asserted by RegisterOpenRegisterWithDoriathTest::testFirstRunRegistersAndPersists
 
 #### Scenario: Re-run is a no-op
 
 - **WHEN** the repair step runs again after a successful registration
 - **THEN** it detects the existing registration and makes no new keypair, CSR, registration call, or suite
+- @e2e exclude broker behaviour with no screen of its own (service, API or catalogue file only); asserted by RegisterOpenRegisterWithDoriathTest::testSkipsWhenAlreadyRegisteredWithLiveRow
 
 #### Scenario: Doriath unavailable degrades
 
 - **WHEN** the repair step runs while Doriath is absent or disabled
 - **THEN** it logs/outputs a warning and completes without error
 - **AND** the credential broker keeps operating on the Nextcloud-vault leaf
+- @e2e exclude broker behaviour with no screen of its own (service, API or catalogue file only); asserted by RegisterOpenRegisterWithDoriathTest::testDegradesWhenDoriathUnavailable
 
 ### Requirement: Doriath-backed secret custody
 
@@ -352,23 +376,27 @@ Doriath's database mappers.
 - **WHEN** `put(<credential-uuid>, <secret>)` runs on the Doriath leaf
 - **THEN** the stored Doriath secret is application-owned, named `<credential-uuid>`, in the root folder, and its key material is the `rsa-oaep-sha256-chunked-v1` ciphertext of the secret under OpenRegister's public certificate
 - **AND** a repeated `put` for the same UUID rotates the same row instead of creating a duplicate
+- @e2e exclude broker behaviour with no screen of its own (service, API or catalogue file only); asserted by DoriathCredentialStoreTest::testPutCreatesCiphertextRowNamedByCredentialUuid
 
 #### Scenario: Get round-trips the secret
 
 - **WHEN** `get(<credential-uuid>)` runs on the Doriath leaf for a stored secret
 - **THEN** the in-process read returns the ciphertext and decryption with OpenRegister's private key yields the original secret
 - **AND** the plaintext appears in no log line, error, or API response
+- @e2e exclude broker behaviour with no screen of its own (service, API or catalogue file only); asserted by DoriathCredentialStoreTest::testGetRoundTripsSecret
 
 #### Scenario: Delete is idempotent and complete
 
 - **WHEN** `delete(<credential-uuid>)` runs on the Doriath leaf
 - **THEN** the application-owned Doriath secret is removed via `deleteByApplication` and any residual Nextcloud-vault row is cleared
 - **AND** deleting an absent secret is a no-op
+- @e2e exclude broker behaviour with no screen of its own (service, API or catalogue file only); asserted by DoriathCredentialStoreTest::testDeleteRemovesDoriathRowAndResidualVaultRow
 
 #### Scenario: Per-user isolation enforced at the broker layer
 
 - **WHEN** an authenticated user attempts to broker a call with another user's credential id while custody lives in the shared application vault
 - **THEN** the owner guard (guard 1) denies with the static 403 before any store read occurs
+- @e2e exclude broker behaviour with no screen of its own (service, API or catalogue file only); asserted by CredentialBrokerActingUserTest::testUserBCannotBrokerUserAsCredentialOnDoriathPath
 
 ### Requirement: Manifest-driven credential app onboarding
 
@@ -388,17 +416,20 @@ field).
 - **WHEN** an AppHost leaf whose manifest declares `credentials[]` initialises for the first time
 - **THEN** the app is registered with the broker without any admin action
 - **AND** a subsequent initialisation run detects the existing registration and does not rotate the signing secret
+- @e2e exclude broker behaviour with no screen of its own (service, API or catalogue file only); asserted by GenericInitializeSettingsCredentialTest::testRegistersManifestCredentialConsumerOnce
 
 #### Scenario: In-process consumer calls without a token
 
 - **WHEN** an in-process server-side consumer invokes `CredentialBrokerService::request` with its own `appId` and no HMAC token
 - **THEN** the four ordered guards run unchanged against that `appId` (including `allowedApps[]`)
 - **AND** the call succeeds or fails solely on the guards
+- @e2e exclude broker behaviour with no screen of its own (service, API or catalogue file only); asserted by CredentialBrokerServiceTest::testDisallowedAppRejected
 
 #### Scenario: HTTP path still requires the signed token
 
 - **WHEN** an HTTP caller posts to the broker endpoint without a valid `X-Credential-Token`
 - **THEN** the request is denied with the static 403 exactly as before this change
+- @e2e exclude broker behaviour with no screen of its own (service, API or catalogue file only); asserted by CredentialControllerCharacterisationTest::testTheTokenEndpointMapsEveryRefusal
 
 ### Requirement: Background acting-user resolution
 
@@ -421,11 +452,13 @@ the fail-closed behaviour SHALL be unchanged.
 - **WHEN** the vault store is asked for a `personal` credential's secret with no user session
 - **THEN** it refuses with an explicit "no signed-in user" denial
 - **AND** it does not read or write the organisation (system) namespace
+- @e2e exclude broker behaviour with no screen of its own (service, API or catalogue file only); asserted by NextcloudVaultCredentialStoreTest::testPersonalScopeWithoutASessionFailsClosed
 
 #### Scenario: Background job acts for its configuring user
 
 - **WHEN** a background job (no user session) invokes the broker in-process with `actingUserId` set to the credential owner's id
 - **THEN** the owner guard evaluates against `actingUserId` and the call proceeds through the remaining guards
+- @e2e exclude broker behaviour with no screen of its own (service, API or catalogue file only); asserted by CredentialBrokerActingUserTest::testSessionlessActingUserIsHonored
 
 #### Scenario: Background task acts for a member of the credential's organisation
 
@@ -434,12 +467,14 @@ the fail-closed behaviour SHALL be unchanged.
 - **WHEN** a background task (no user session) invokes `request()` in-process with `actingUserId` U
 - **THEN** the organisation guard admits the call
 - **AND** the secret is read from the organisation vault and injected by the broker
+- @e2e exclude broker behaviour with no screen of its own (service, API or catalogue file only); asserted by CredentialBrokerActsForOrganisationMemberTest::testSessionlessActingMemberIsAdmittedAndTheOrgSecretIsInjected
 
 #### Scenario: Background task for a non-member is refused
 
 - **GIVEN** an `organisation` credential for organisation O
 - **WHEN** a background task invokes `request()` with an `actingUserId` that is not a member of O, does not exist, or is disabled
 - **THEN** the broker denies the call before any secret is read
+- @e2e exclude broker behaviour with no screen of its own (service, API or catalogue file only); asserted by CredentialBrokerActsForOrganisationMemberTest::testSessionlessActingNonMemberIsDenied
 
 #### Scenario: A background task for an administrator outside the organisation is refused
 
@@ -448,6 +483,7 @@ the fail-closed behaviour SHALL be unchanged.
 - **WHEN** a background task invokes `request()` with `actingUserId` A and no session
 - **THEN** the broker denies the call before any secret is read
 - **AND** A, signed in, may still use the credential through the session path
+- @e2e exclude broker behaviour with no screen of its own (service, API or catalogue file only); asserted by CredentialBrokerActsForOrganisationMemberTest::testSessionlessActingAdminWhoIsNotAMemberIsDenied
 
 #### Scenario: A background call inside a user switch is still judged as background
 
@@ -456,23 +492,27 @@ the fail-closed behaviour SHALL be unchanged.
 - **THEN** every guard ignores the session and only the sessionless rules apply
 - **AND** an administrator switched in by `runAs()` who is not a member of the credential's organisation is refused
 - **AND** a call naming no user is refused
+- @e2e exclude broker behaviour with no screen of its own (service, API or catalogue file only); asserted by CredentialBrokerActsForOrganisationMemberTest::testBackgroundRequestIgnoresAnAdministratorSession
 
 #### Scenario: A personal credential serves only its owner in the background
 
 - **GIVEN** a `personal` credential owned by user A
 - **WHEN** a background task invokes `request()` with `actingUserId` B
 - **THEN** the broker denies the call before any secret is read
+- @e2e exclude broker behaviour with no screen of its own (service, API or catalogue file only); asserted by CredentialBrokerActsForOrganisationMemberTest::testPersonalCredentialForAnotherActingUserIsDenied
 
 #### Scenario: Session identity cannot be overridden
 
 - **WHEN** a caller with an active user session passes an `actingUserId` differing from the session user
 - **THEN** the owner and organisation guards evaluate against the session user, ignoring `actingUserId`
+- @e2e exclude broker behaviour with no screen of its own (service, API or catalogue file only); asserted by CredentialBrokerActingUserTest::testSessionIdentityWinsOverActingUserId
 
 #### Scenario: HTTP callers cannot supply an acting user
 
 - **WHEN** an HTTP request to the broker endpoint carries any acting-user parameter
 - **THEN** the controller ignores it entirely and the guards use only the session identity
 - **AND** a request without a session is refused before the broker is called
+- @e2e exclude broker behaviour with no screen of its own (service, API or catalogue file only); asserted by CredentialBrokerActingUserTest::testHttpControllerNeverForwardsActingUser
 
 ### Requirement: The catalogue may describe an OAuth2 provider
 
@@ -540,6 +580,7 @@ mutable only through a reviewed release like every other catalogue entry.
   `https://betaapi.doffin.no/public/v2`
 - **AND** any brokered call for a `doffin` credential resolves only to the
   `betaapi.doffin.no` host (host-lock guard)
+- @e2e exclude broker behaviour with no screen of its own (service, API or catalogue file only); asserted by DoffinProviderTest::testCatalogueContainsDoffinEntryHostLockedAndGetOnly
 
 #### Scenario: Subscription-key header injected
 
@@ -549,12 +590,14 @@ mutable only through a reviewed release like every other catalogue entry.
   `Ocp-Apim-Subscription-Key: YOUR_API_KEY_HERE`
 - **AND** any caller-supplied `Ocp-Apim-Subscription-Key` header is discarded
   before injection
+- @e2e exclude broker behaviour with no screen of its own (service, API or catalogue file only); asserted by DoffinProviderTest::testBrokerAllowsNoticeSearchAndInjectsSubscriptionKey
 
 #### Scenario: Notice search allowed with query parameters
 
 - **WHEN** a brokered call requests `GET /notices?cpvCodes=48000000&pageNumber=1&pageSize=25`
 - **THEN** the query string is stripped for rule matching and the `GET /notices`
   allow-rule matches, so the call proceeds
+- @e2e exclude broker behaviour with no screen of its own (service, API or catalogue file only); asserted by DoffinProviderTest::testBrokerAllowsNoticeSearchAndInjectsSubscriptionKey
 
 #### Scenario: Non-GET and unlisted paths are denied
 
@@ -562,6 +605,7 @@ mutable only through a reviewed release like every other catalogue entry.
   than `/notices`
 - **THEN** no `doffin` allow-rule matches and the broker denies the call with the
   static 403, failing closed
+- @e2e exclude broker behaviour with no screen of its own (service, API or catalogue file only); asserted by DoffinProviderTest::testBrokerDeniesPostNotices
 
 ### Requirement: Per-app Doriath application registration
 
@@ -593,29 +637,34 @@ throw); the app's OR app-key onboarding and the broker SHALL continue unchanged.
 - **WHEN** an app whose manifest declares a non-empty `credentials[]` onboards to the broker on an instance with an eligible Doriath
 - **THEN** OpenRegister registers a Doriath `Application` named after the consuming appId, description from the manifest, type `internal`, with no CSR
 - **AND** the app appears in Doriath's Applications list with its own identity, separate from OpenRegister's own application
+- @e2e exclude broker behaviour with no screen of its own (service, API or catalogue file only); asserted by DoriathApplicationRegistrarTest::testRegistersPendingIdentityOnlyApplicationOnFirstOnboarding
 
 #### Scenario: Per-app registration is pending until an admin approves
 
 - **WHEN** the per-app Doriath `Application` is registered via the non-admin path
 - **THEN** it is created with status `pending` and an admin-approval notification is dispatched
 - **AND** the app becomes active only after an administrator approves it in Doriath
+- @e2e exclude broker behaviour with no screen of its own (service, API or catalogue file only); asserted by DoriathApplicationRegistrarTest::testRegistersPendingIdentityOnlyApplicationOnFirstOnboarding; gap: notification and admin activation live in Doriath
 
 #### Scenario: Registration is idempotent
 
 - **WHEN** the onboarding hook runs again after a successful per-app registration and the persisted application UUID still matches a live Doriath row
 - **THEN** OpenRegister makes no new registration call and does not rotate or mutate the existing application
+- @e2e exclude broker behaviour with no screen of its own (service, API or catalogue file only); asserted by DoriathApplicationRegistrarTest::testIdempotentWhenLiveRow
 
 #### Scenario: Custody is unchanged
 
 - **WHEN** a per-app Doriath `Application` is registered
 - **THEN** no brokered secret is moved, re-keyed, or re-encrypted
 - **AND** brokered secret custody remains under OpenRegister's single self-registered Doriath application vault
+- @e2e exclude broker behaviour with no screen of its own (service, API or catalogue file only); asserted by DoriathApplicationRegistrarTest::testRegistersPendingIdentityOnlyApplicationOnFirstOnboarding
 
 #### Scenario: Doriath unavailable degrades
 
 - **WHEN** the onboarding hook runs while Doriath is absent, disabled, or its `ApplicationService` is unloadable
 - **THEN** it logs/outputs a warning and completes without error
 - **AND** the app's OpenRegister app-key onboarding and the credential broker continue to operate unchanged
+- @e2e exclude broker behaviour with no screen of its own (service, API or catalogue file only); asserted by DoriathApplicationRegistrarTest::testDegradesWhenServiceUnavailable
 
 ### Requirement: The catalogue registers anthropic-cli as an inject-only provider
 
@@ -634,12 +683,14 @@ Terms-of-Service constraint.
 - **WHEN** the catalogue is read
 - **THEN** `anthropic-cli` carries `inject_only: true`
 - **AND** it declares no `baseUrl` and no `allowRules`
+- @e2e exclude broker behaviour with no screen of its own (service, API or catalogue file only); asserted by ProviderCatalogueTest::testInjectOnlyProvidersCarryNoProxyAffordance; gap: does not pin anthropic-cli by name as inject_only
 
 #### Scenario: the existing anthropic proxy providers are untouched
 
 - **WHEN** `anthropic-cli` is added
 - **THEN** the host-locked `anthropic` and `anthropic-oauth` entries are unchanged
 - **AND** both keep their `baseUrl` and `allowRules`, so the zero-knowledge proxy path is unaffected
+- @e2e exclude broker behaviour with no screen of its own (service, API or catalogue file only); asserted by ProviderCatalogueTest::testEveryProxyProviderIsHostLockedOverHttps; gap: not pinned by name
 
 ### Requirement: An inject-only credential is never proxied
 
@@ -652,21 +703,25 @@ release its secret only through the app-side resolution path after both guards p
 - **WHEN** a caller invokes the broker's proxy path with an `anthropic-cli` credential
 - **THEN** the broker denies the call and makes no outbound request
 - **AND** the denial reason directs the caller to the app-side resolution path
+- @e2e exclude broker behaviour with no screen of its own (service, API or catalogue file only); asserted by CredentialBrokerServiceTest::testRequestRefusesToProxyAnInjectOnlyProvider
 
 #### Scenario: the secret is released app-side only after both guards pass
 
 - **WHEN** the owning user's `anthropic-cli` credential grants the calling app and app-side resolution is requested
 - **THEN** the raw secret is returned only after the owner/IDOR guard and the `allowedApps` guard have both passed
+- @e2e exclude broker behaviour with no screen of its own (service, API or catalogue file only); asserted by CredentialBrokerServiceTest::testResolveInjectableReturnsSecretForOwnerAndAllowedApp
 
 #### Scenario: a non-owner is refused
 
 - **WHEN** app-side resolution is requested for a credential owned by another user, or by an app the credential does not grant
 - **THEN** the broker denies and returns no secret
+- @e2e exclude broker behaviour with no screen of its own (service, API or catalogue file only); asserted by CredentialBrokerServiceTest::testResolveInjectableEnforcesOwnerGuard
 
 #### Scenario: proxy providers remain zero-knowledge
 
 - **WHEN** app-side resolution is requested for the host-locked `anthropic-oauth` credential
 - **THEN** it returns nothing, because a proxy credential's secret never leaves OpenRegister
+- @e2e exclude broker behaviour with no screen of its own (service, API or catalogue file only); asserted by CredentialBrokerServiceTest::testResolveInjectableReturnsNullForProxyCredential
 
 ### Requirement: A subscription credential is personal-scope only
 
@@ -708,6 +763,7 @@ of `/search/code`. The per-file read stays covered by the existing
 - **AND** the outbound URL is
   `https://api.github.com/search/code?q=filename%3Apubliccode.yml+path%3A%2F&per_page=100&page=3`
   with the broker-injected `Authorization` header
+- @e2e exclude broker behaviour with no screen of its own (service, API or catalogue file only); asserted by GithubCodeSearchRuleTest::testHarvestCallIsAllowedAndHostLocked
 
 #### Scenario: The per-file contents read stays allowed
 
@@ -715,6 +771,7 @@ of `/search/code`. The per-file read stays covered by the existing
   `GET /repos/ConductionNL/opencatalogi/contents/publiccode.yml?ref=main`
 - **THEN** the existing `GET /repos/*` rule matches and the call proceeds
   host-locked to `api.github.com`
+- @e2e exclude broker behaviour with no screen of its own (service, API or catalogue file only); asserted by GithubCodeSearchRuleTest::testHarvestCallIsAllowedAndHostLocked
 
 #### Scenario: Writes and other searches stay refused
 
@@ -726,6 +783,7 @@ of `/search/code`. The per-file read stays covered by the existing
 
 - **THEN** the broker refuses it with the static 403 (`Request not permitted`;
   the reason is logged, never returned) and makes no outbound call
+- @e2e exclude broker behaviour with no screen of its own (service, API or catalogue file only); asserted by GithubCodeSearchRuleTest::testOtherSearchCallsAreRefusedBeforeAnyOutboundCall
 
 ### Requirement: Provider titles are plain words in the reader's language
 
@@ -741,6 +799,7 @@ a title is reworded.
 - **GIVEN** the shipped `lib/Settings/credential-providers.json`
 - **WHEN** the catalogue is loaded
 - **THEN** no entry's `title` contains an em-dash or an en-dash
+- @e2e exclude broker behaviour with no screen of its own (service, API or catalogue file only); asserted by CredentialProviderLabelsTest::testEveryCatalogueTitleIsFreeOfDashes
 
 #### Scenario: The picker receives dash-free titles with unchanged identifiers
 
@@ -772,18 +831,21 @@ client sent, defaulting to the caller's active organisation when none is named.
 - **GIVEN** an administrator whose active organisation is O
 - **WHEN** they request `GET /api/credentials/organisations`
 - **THEN** every organisation is listed, and only O is flagged active
+- @e2e exclude broker behaviour with no screen of its own (service, API or catalogue file only); asserted by CredentialControllerOrganisationTest::testOrganisationsListsWhatTheCallerMayManageWithTheActiveOneFlagged
 
 #### Scenario: Another organisation's credentials are listed on request
 
 - **GIVEN** a caller with access to organisation P
 - **WHEN** they request `GET /api/credentials?scope=organisation&organisation=P`
 - **THEN** only P's organisation credentials are returned
+- @e2e exclude broker behaviour with no screen of its own (service, API or catalogue file only); asserted by CredentialControllerOrganisationTest::testIndexOrganisationListsTheChosenOrganisation
 
 #### Scenario: A foreign organisation is never trusted from the client
 
 - **GIVEN** a caller without access to organisation Q
 - **WHEN** they list `scope=organisation&organisation=Q`, or create a credential naming Q
 - **THEN** the server answers 403 and stores nothing
+- @e2e exclude broker behaviour with no screen of its own (service, API or catalogue file only); asserted by CredentialControllerOrganisationTest::testIndexOrganisationRefusesAnOrganisationTheCallerCannotSee; gap: create-naming-Q half not asserted here
 
 ### Requirement: Credential scope
 
@@ -794,12 +856,14 @@ A `credential` object SHALL carry a `scope` property whose value is `personal` o
 - **WHEN** a `credential` object is read with no `scope` property
 - **THEN** it is treated as `scope = personal`
 - **AND** its access control and secret storage behave exactly as the pre-existing personal credential
+- @e2e exclude broker behaviour with no screen of its own (service, API or catalogue file only); asserted by CredentialBrokerOrganisationScopeTest::testPersonalCredentialNeverEntersOrganisationBranch
 
 #### Scenario: Organisation credential requires an organisation
 
 - **WHEN** a credential is created with `scope = organisation`
 - **THEN** an `organisation` UUID MUST be supplied (defaulting to the caller's active organisation when omitted)
 - **AND** the object records the provisioning admin in `owner` for attribution only, never as the access-control key
+- @e2e exclude broker behaviour with no screen of its own (service, API or catalogue file only); asserted by CredentialControllerOrganisationTest::testOrganisationDefaultsToActiveOrganisation
 
 ### Requirement: Organisation secret storage
 
@@ -811,12 +875,14 @@ An organisation credential's secret SHALL be stored in the Nextcloud vault under
 - **THEN** its secret is written to `ICredentialsManager` under the system identity keyed by the credential UUID
 - **AND** no `credential` object property holds the secret value
 - **AND** a personal credential's secret continues to be stored under its owning user, unchanged
+- @e2e exclude broker behaviour with no screen of its own (service, API or catalogue file only); asserted by NextcloudVaultCredentialStoreTest::testOrganisationScopePutStoresUnderSystemIdentity
 
 #### Scenario: Vault owner is selected from scope at read and write
 
 - **WHEN** the broker resolves, or the controller writes/rotates, a credential's secret
 - **THEN** the vault owner is derived from the credential's `scope` by a single shared selector (system identity for organisation, owner uid for personal)
 - **AND** the vault key is used only after the access guards have admitted the caller
+- @e2e exclude broker behaviour with no screen of its own (service, API or catalogue file only); asserted by CredentialScopeIsNotAnAccessScopeTest::testOnlyOrganisationReachesTheSharedIdentity
 
 ### Requirement: Organisation broker guard
 
@@ -829,32 +895,38 @@ When a user session exists it is AUTHORITATIVE for the organisation branch: memb
 - **WHEN** an authenticated member of the credential's organisation triggers a broker call for an app listed in `allowedApps`
 - **THEN** the call is admitted and the secret is injected server-side from the system vault
 - **AND** the personal owner-equality branch is not evaluated for this credential
+- @e2e exclude broker behaviour with no screen of its own (service, API or catalogue file only); asserted by CredentialBrokerOrganisationScopeTest::testOrganisationMemberDrivesCredential
 
 #### Scenario: Non-member is denied an organisation credential
 
 - **WHEN** a user who is not a member of the credential's organisation triggers a broker call against it
 - **THEN** the broker denies the call before any provider call is made
+- @e2e exclude broker behaviour with no screen of its own (service, API or catalogue file only); asserted by CredentialBrokerOrganisationScopeTest::testNonMemberIsDenied
 
 #### Scenario: Routed organisation call still requires a session
 
 - **WHEN** an HTTP-routed broker call for an organisation credential has no authenticated user session
 - **THEN** the broker denies it (the routed path asserts no acting organisation, and the sessionless `actingUserId` fallback applies to personal credentials only)
+- @e2e exclude broker behaviour with no screen of its own (service, API or catalogue file only); asserted by CredentialBrokerOrganisationScopeTest::testOrganisationCallRequiresSession
 
 #### Scenario: Sessionless in-process caller resolves an organisation credential by matching assertion
 
 - **WHEN** a trusted in-process caller with no user session resolves an organisation-scoped inject-only credential and asserts an `actingOrganisationId`
 - **THEN** the credential is admitted and its organisation-scoped secret is returned only when the asserted organisation equals the credential's `organisation`
 - **AND** it is denied when the assertion is absent, empty, or does not match
+- @e2e exclude broker behaviour with no screen of its own (service, API or catalogue file only); asserted by CredentialBrokerSessionlessOrganisationTest::testSessionlessMatchingActingOrganisationResolvesSecret
 
 #### Scenario: A session ignores an asserted acting organisation
 
 - **WHEN** a broker call for an organisation credential has an authenticated user session AND also carries an `actingOrganisationId`
 - **THEN** membership is resolved against the session user and the asserted organisation is ignored, so a session member is admitted despite a wrong assertion and a session non-member is denied despite a matching one
+- @e2e exclude broker behaviour with no screen of its own (service, API or catalogue file only); asserted by CredentialBrokerSessionlessOrganisationTest::testSessionMemberIgnoresWrongActingOrganisation
 
 #### Scenario: Personal guard is unchanged
 
 - **WHEN** a broker call resolves a personal (or scope-absent) credential
 - **THEN** it is admitted only when the acting user equals the credential `owner`, identical to the behaviour before organisation scope existed
+- @e2e exclude broker behaviour with no screen of its own (service, API or catalogue file only); asserted by CredentialBrokerServiceTest::testOwnerGuardRejectsNonOwner
 
 ### Requirement: Organisation credential administration
 
@@ -865,17 +937,20 @@ Creating, updating, or deleting an `organisation` credential SHALL require the c
 - **WHEN** a non-admin member POSTs a credential with `scope = organisation`
 - **THEN** the request is denied
 - **AND** an administrator of that organisation (or a Nextcloud admin) performing the same POST succeeds
+- @e2e exclude broker behaviour with no screen of its own (service, API or catalogue file only); asserted by CredentialControllerOrganisationTest::testNonAdminMemberCannotCreateOrganisationCredential
 
 #### Scenario: Members list organisation credentials without secrets
 
 - **WHEN** a member requests `GET /api/credentials?scope=organisation`
 - **THEN** the response lists the active organisation's credential metadata
 - **AND** no secret value is present in any listed credential
+- @e2e exclude broker behaviour with no screen of its own (service, API or catalogue file only); asserted by CredentialControllerOrganisationTest::testIndexOrganisationListsActiveOrgMetadataWithoutSecrets
 
 #### Scenario: Personal API is unchanged
 
 - **WHEN** a client calls `GET /api/credentials` with no scope, or `POST` with no `scope` field
 - **THEN** the personal credential path is used with identical behaviour to before this change
+- @e2e exclude broker behaviour with no screen of its own (service, API or catalogue file only); asserted by CredentialControllerOrganisationTest::testPersonalCreateIsUnchanged
 
 ### Requirement: Provider resolution consults the shipped catalogue first, then an admitted declaration
 
@@ -889,17 +964,20 @@ resolve, and the shipped catalogue MUST remain unwritable at runtime.
 
 - **WHEN** a credential names `mollie`
 - **THEN** the shipped catalogue entry is used and no declaration is consulted
+- @e2e exclude broker behaviour with no screen of its own (service, API or catalogue file only); asserted by CredentialBrokerDeclaredProviderTest::testTheReviewedCatalogueWinsWithoutConsultingDeclarations
 
 #### Scenario: An admitted declaration resolves
 
 - **WHEN** a credential names `alpha:codeberg` and that declaration is admitted
 - **THEN** the declared entry is used
+- @e2e exclude broker behaviour with no screen of its own (service, API or catalogue file only); asserted by CredentialBrokerDeclaredProviderTest::testAnAdmittedDeclarationIsCalledHostLockedWithTheBrokerAuthHeader
 
 #### Scenario: An unknown or non-admitted provider denies
 
 - **WHEN** a credential names a provider that is neither in the catalogue nor an
   admitted declaration
 - **THEN** the broker denies with HTTP 403 and a secret-free reason
+- @e2e exclude broker behaviour with no screen of its own (service, API or catalogue file only); asserted by CredentialBrokerDeclaredProviderTest::testADeclarationThatIsNotAdmittedDenies
 
 ### Requirement: A declared provider is guarded by the same four guards as a reviewed provider
 
@@ -920,12 +998,14 @@ provider.
 - **WHEN** a caller requests a method and path not matched by any declared
   allow-rule
 - **THEN** the allow-rule guard denies with HTTP 403
+- @e2e exclude broker behaviour with no screen of its own (service, API or catalogue file only); asserted by CredentialBrokerDeclaredProviderTest::testTheAllowRuleGuardStillAppliesToAnAdmittedDeclaration
 
 #### Scenario: Denials remain secret-free
 
 - **WHEN** any guard denies a declared-provider call
 - **THEN** the logged reason carries only the credential UUID and a static reason
   and never any part of the secret
+- @e2e exclude broker behaviour with no screen of its own (service, API or catalogue file only); asserted by CredentialBrokerDeclaredDenyPathsTest::testAPendingDeclarationDenies
 
 ### Requirement: Minting against a declared provider validates admission and forces app scope
 
@@ -938,18 +1018,21 @@ pending, rejected, revoked, or unknown declaration MUST be refused.
 
 - **WHEN** a user creates a credential for a declared provider awaiting approval
 - **THEN** the request is refused and no vault secret is written
+- @e2e exclude broker behaviour with no screen of its own (service, API or catalogue file only); asserted by CredentialControllerDeclaredProviderTest::testADeclaredProviderThatIsNotAdmittedMintsNothing
 
 #### Scenario: Minting forces the declaring app as the only allowed app
 
 - **WHEN** a user creates a credential for the admitted provider `alpha:codeberg`
   and supplies `allowedApps: ["alpha", "beta"]`
 - **THEN** the stored credential has `allowedApps` equal to `["alpha"]`
+- @e2e exclude broker behaviour with no screen of its own (service, API or catalogue file only); asserted by CredentialControllerDeclaredProviderTest::testAnAdmittedDeclaredProviderMintsScopedToTheDeclaringAppOnly
 
 #### Scenario: Reviewed providers keep their existing mint behaviour
 
 - **WHEN** a user creates a credential for `github`
 - **THEN** provider validation and `allowedApps` handling are exactly as before
   this change
+- @e2e exclude broker behaviour with no screen of its own (service, API or catalogue file only); asserted by CredentialControllerDeclaredProviderTest::testAReviewedProviderKeepsTheRequestedAppsAndNeverAsksTheDeclarationLayer
 
 ### Requirement: GitHub shop allow-rules
 
@@ -962,6 +1045,7 @@ The provider catalogue's `github` entry SHALL add exactly six allow-rules: `GET 
 - **THEN** the query string is stripped for rule matching and the
   `GET /search/repositories` allow-rule matches, so the call proceeds host-locked to
   `api.github.com`
+- @e2e exclude broker behaviour with no screen of its own (service, API or catalogue file only); asserted by GithubShopRulesTest::testAShopCallIsAllowedAndHostLocked
 
 #### Scenario: Token identity lookup allowed and distinct from user-repos
 
@@ -970,6 +1054,7 @@ The provider catalogue's `github` entry SHALL add exactly six allow-rules: `GET 
 - **AND** the already-shipped `GET /user/repos` rule is unaffected (a call to
   `GET /user/repos` still matches its own rule, and `GET /user` does not match
   `/user/repos`)
+- @e2e exclude broker behaviour with no screen of its own (service, API or catalogue file only); asserted by GithubShopRulesTest::testAShopCallIsAllowedAndHostLocked
 
 #### Scenario: Repository creation under the user and an organisation
 
@@ -978,6 +1063,7 @@ The provider catalogue's `github` entry SHALL add exactly six allow-rules: `GET 
   `POST /orgs/*/repos`) matches and the call proceeds host-locked to `api.github.com`
 - **AND** a `GET` on `/user/repos` still matches only its own read rule, never the
   create rule (method + path are matched together)
+- @e2e exclude broker behaviour with no screen of its own (service, API or catalogue file only); asserted by GithubShopRulesTest::testAShopCallIsAllowedAndHostLocked
 
 #### Scenario: Existing repo reads and writes remain covered
 
@@ -986,6 +1072,7 @@ The provider catalogue's `github` entry SHALL add exactly six allow-rules: `GET 
   `POST /repos/owner/repo/git/blobs`
 - **THEN** each is permitted by the pre-existing `github` rules (the `GET /repos/*`
   glob spans path separators), so no additional GET contents/git rule is added
+- @e2e exclude broker behaviour with no screen of its own (service, API or catalogue file only); asserted by GithubShopRulesTest::testAShopCallIsAllowedAndHostLocked; gap: PUT contents and POST git/blobs not exercised
 
 #### Scenario: Branch ref update allowed, repo-settings PATCH denied
 
@@ -995,6 +1082,7 @@ The provider catalogue's `github` entry SHALL add exactly six allow-rules: `GET 
   host-locked to `api.github.com`
 - **AND** a `PATCH /repos/owner/repo` call (repository settings) matches no rule and
   the broker denies it with the static 403
+- @e2e exclude broker behaviour with no screen of its own (service, API or catalogue file only); asserted by GithubShopRulesTest::testAShopCallIsAllowedAndHostLocked
 
 #### Scenario: Discovery-topic write allowed
 
@@ -1002,6 +1090,7 @@ The provider catalogue's `github` entry SHALL add exactly six allow-rules: `GET 
   `openbuild-app` discovery topic on a freshly published repository)
 - **THEN** the `PUT /repos/*/topics` allow-rule matches and the call proceeds
   host-locked to `api.github.com`
+- @e2e exclude broker behaviour with no screen of its own (service, API or catalogue file only); asserted by GithubShopRulesTest::testAShopCallIsAllowedAndHostLocked
 
 #### Scenario: Out-of-scope GitHub calls stay denied
 
@@ -1010,6 +1099,7 @@ The provider catalogue's `github` entry SHALL add exactly six allow-rules: `GET 
   any other path not in the `github` rule set
 - **THEN** no `github` allow-rule matches and the broker denies the call with the
   static 403, failing closed
+- @e2e exclude broker behaviour with no screen of its own (service, API or catalogue file only); asserted by GithubShopRulesTest::testACallOutsideTheRulesIsRefusedBeforeAnyOutboundCall
 
 ### Requirement: A credential can reference a secret held in an outside vault
 

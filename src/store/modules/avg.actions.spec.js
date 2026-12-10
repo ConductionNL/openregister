@@ -8,6 +8,7 @@ jest.mock('@nextcloud/axios', () => ({
 		get: jest.fn(),
 		post: jest.fn(),
 		put: jest.fn(),
+		patch: jest.fn(),
 		delete: jest.fn(),
 	},
 }))
@@ -414,18 +415,19 @@ describe('AVG store — processing activities and DSAR actions', () => {
 			expect(store.error).toBe('Failed to fetch case')
 		})
 
-		it('updateCase PUTs the patch and keeps the previous case on an empty body', async () => {
+		it('updateCase PATCHes the patch (a PUT would replace the case) and keeps the previous case on an empty body', async () => {
 			store.activeCase = { id: 'c', v: 1 }
-			axios.put.mockResolvedValueOnce({})
+			axios.patch.mockResolvedValueOnce({})
 			expect(await store.updateCase('c', { a: 1 })).toEqual({ id: 'c', v: 1 })
-			expect(axios.put).toHaveBeenCalledWith(`${CASE_URL}/c`, { a: 1 })
-			axios.put.mockResolvedValueOnce({ data: { id: 'c', v: 2 } })
+			expect(axios.patch).toHaveBeenCalledWith(`${CASE_URL}/c`, { a: 1 })
+			expect(axios.put).not.toHaveBeenCalled()
+			axios.patch.mockResolvedValueOnce({ data: { id: 'c', v: 2 } })
 			await store.updateCase('c', {})
 			expect(store.activeCase).toEqual({ id: 'c', v: 2 })
 		})
 
 		it('updateCase records errors', async () => {
-			axios.put.mockRejectedValueOnce(failure())
+			axios.patch.mockRejectedValueOnce(failure())
 			await expect(store.updateCase('c', {})).rejects.toBeDefined()
 			expect(store.error).toBe('Failed to update case')
 		})

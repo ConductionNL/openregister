@@ -9,20 +9,29 @@ namespace OCA\OpenRegister\Tests\Unit\BackgroundJob;
 
 use OCA\OpenRegister\Service\ExecutedDestruction;
 use OCA\OpenRegister\BackgroundJob\DestructionExecutionJob;
-use OCA\OpenRegister\Db\AuditTrail;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
-use OCA\OpenRegister\Db\MagicMapperInterface;
+use OCA\OpenRegister\Db\MagicMapper\MagicObjectWriterInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditRecorderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectDestructionInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
+use OCA\OpenRegister\Service\Deletion\DestroyRightService;
+use OCA\OpenRegister\Service\Deletion\DestructionRecorder;
+use OCA\OpenRegister\Service\Deletion\DestructionScopeService;
+use OCA\OpenRegister\Service\Deletion\DestructionServices;
+use OCA\OpenRegister\Service\Deletion\RetentionClockService;
+use OCA\OpenRegister\Service\Merge\MasterRecomputeInterface;
 use OCA\OpenRegister\Service\Object\DeleteObject;
 use OCA\OpenRegister\Service\Object\DeletionRequest;
+use OCA\OpenRegister\Service\Object\ObjectValidatorInterface;
+use OCA\OpenRegister\Service\Object\ObjectWrites;
 use OCA\OpenRegister\Service\Object\RetentionDestruction;
-use OCA\OpenRegister\Service\Object\RetentionDestructionInterface;
+use OCA\OpenRegister\Service\Object\RunLockReleaseInterface;
 use OCA\OpenRegister\Service\Object\SaveObject;
-use OCA\OpenRegister\Service\Object\SaveObjectWriterInterface;
 use OCA\OpenRegister\Service\RetentionServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\ArchivalSettingsInterface;
 use OCA\OpenRegister\Service\Settings\ObjectRetentionHandler;
-use OCA\OpenRegister\Tests\Support\AuditTrailEvents;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IGroup;
@@ -155,11 +164,23 @@ class DestructionExecutionJobGoldenTest extends TestCase
             LoggerInterface::class           => $this->logger(),
             RetentionServiceInterface::class => $this->retention(),
             ArchivalSettingsInterface::class => $this->settings($case),
-            MagicMapperInterface::class      => $this->mapper($case),
-            AuditTrailMapperInterface::class => $this->audit(),
-            DeleteObject::class              => $this->deleter(),
-            RetentionDestructionInterface::class => new RetentionDestruction(),
-            SaveObjectWriterInterface::class => $this->saver($case),
+            ObjectReaderInterface::class     => $this->mapper($case),
+            ObjectAuditRecorderInterface::class => $this->audit(),
+            ObjectDestructionInterface::class   => new DestructionServices(
+                scope: $this->createMock(DestructionScopeService::class),
+                recorder: $this->createMock(DestructionRecorder::class),
+                destroyRight: $this->createMock(DestroyRightService::class),
+                clocks: $this->createMock(RetentionClockService::class),
+                deleter: $this->deleter(),
+                retentionDestruction: new RetentionDestruction()
+            ),
+            ObjectWriterInterface::class     => new ObjectWrites(
+                mapper: $this->updater(),
+                saver: $this->saver($case),
+                validator: $this->createMock(ObjectValidatorInterface::class),
+                runLocks: $this->createMock(RunLockReleaseInterface::class),
+                masters: $this->createMock(MasterRecomputeInterface::class)
+            ),
             INotificationManager::class      => $this->notifications(),
             IGroupManager::class             => $this->groupManager($case),
         ];
@@ -225,7 +246,7 @@ class DestructionExecutionJobGoldenTest extends TestCase
         return $handler;
     }//end settings()
 
-    private function mapper(array $case): MagicMapperInterface
+    private function mapper(array $case): ObjectReaderInterface
     {
         $list = new ObjectEntity();
         $list->setUuid('list-1');
@@ -239,13 +260,19 @@ class DestructionExecutionJobGoldenTest extends TestCase
             $list->setObject($listData);
         }
 
-        $mapper = $this->createMock(MagicMapperInterface::class);
+        $mapper = $this->createMock(ObjectReaderInterface::class);
         $mapper->method('find')->willReturnCallback(
             function ($uuid, ...$rest) use ($case, $list): ObjectEntity {
                 $this->record('find', [$uuid, ...array_slice($rest, 0, 5)]);
                 return $this->found($uuid, $case, $list);
             }
         );
+        return $mapper;
+    }//end mapper()
+
+    private function updater(): MagicObjectWriterInterface
+    {
+        $mapper = $this->createMock(MagicObjectWriterInterface::class);
         $mapper->method('update')->willReturnCallback(
             function (ObjectEntity $entity): ObjectEntity {
                 $this->record('update', [$entity->getUuid(), self::mask($entity->getObject())]);
@@ -253,7 +280,7 @@ class DestructionExecutionJobGoldenTest extends TestCase
             }
         );
         return $mapper;
-    }//end mapper()
+    }//end updater()
 
     private function found(string $uuid, array $case, ObjectEntity $list): ObjectEntity
     {
@@ -281,16 +308,15 @@ class DestructionExecutionJobGoldenTest extends TestCase
         return $object;
     }//end found()
 
-    private function audit(): AuditTrailMapperInterface
+    private function audit(): ObjectAuditRecorderInterface
     {
-        $mapper = $this->createMock(AuditTrailMapperInterface::class);
-        $mapper->method('recordObjectEvent')->willReturnCallback(AuditTrailEvents::positional(
-            function (ObjectEntity $object, string $action, array $context=[]): AuditTrail {
-                $this->record('audit', [$object->getUuid(), $object->getRetention(), $action, $context]);
-                return new AuditTrail();
+        $recorder = $this->createMock(ObjectAuditRecorderInterface::class);
+        $recorder->method('writeObjectEvent')->willReturnCallback(
+            function (ObjectAuditEntry $entry): void {
+                $this->record('audit', [$entry->object->getUuid(), $entry->object->getRetention(), $entry->action, $entry->context]);
             }
-        ));
-        return $mapper;
+        );
+        return $recorder;
     }//end audit()
 
     private function deleter(): DeleteObject
