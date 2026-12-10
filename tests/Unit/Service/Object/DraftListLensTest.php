@@ -64,6 +64,8 @@ class DraftListLensTest extends TestCase {
 			'the digit' => ['1', DraftListLens::ONLY],
 			'any' => ['any', DraftListLens::ANY],
 			'ANY' => [' ANY ', DraftListLens::ANY],
+			'only, the mode named' => ['only', DraftListLens::ONLY],
+			'ONLY, any case' => [' Only ', DraftListLens::ONLY],
 			'none' => ['none', DraftListLens::NONE],
 			'none, any case' => [' None ', DraftListLens::NONE],
 			'explicit false' => ['false', DraftListLens::EXCLUDE],
