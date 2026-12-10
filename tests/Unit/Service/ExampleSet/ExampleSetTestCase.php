@@ -408,6 +408,7 @@ abstract class ExampleSetTestCase extends TestCase {
 				objects: $this->partyService(),
 				tasks: $this->taskMapper()
 			),
+			\OCA\OpenRegister\Kernel\Contracts\Processes\FlowDefinitionsInterface::class => $this->flowDefinitions(),
 			\OCA\OpenRegister\Kernel\Contracts\Processes\FlowRunSeedInterface::class => new \OCA\OpenRegister\Service\Flow\FlowRunSeeds(runs: $this->flowRunMapper(), flows: $this->flowMapper()),
 			\OCA\OpenRegister\Kernel\Contracts\Processes\PartyLinkSeedInterface::class => new \OCA\OpenRegister\Service\Party\PartyLinkSeeds(roles: $this->partyRoles()),
 			ExampleSetDeckStore::class => $this->deckStore(),
@@ -832,6 +833,27 @@ abstract class ExampleSetTestCase extends TestCase {
 		});
 
 		return $mapper;
+	}
+
+	/**
+	 * The Processes flow definitions over the flow mapper, versions and service fakes; a new flow lands in the
+	 * organisation the organisation service gives a new entity.
+	 *
+	 * @return \OCA\OpenRegister\Service\Flow\FlowDefinitions
+	 */
+	private function flowDefinitions(): \OCA\OpenRegister\Service\Flow\FlowDefinitions {
+		$active = $this->createMock(\OCA\OpenRegister\Kernel\Contracts\ActiveOrganisationReaderInterface::class);
+		$active->method('activeOrganisationUuid')->willReturnCallback(fn (): ?string => $this->organisationService()->getOrganisationForNewEntity());
+
+		return new \OCA\OpenRegister\Service\Flow\FlowDefinitions(
+			mapper: $this->flowMapper(),
+			flows: $this->flowService(),
+			versions: $this->flowVersions(),
+			published: $this->createMock(\OCA\OpenRegister\Db\FlowVersionMapperInterface::class),
+			caller: $this->createMock(\OCA\OpenRegister\Service\Flow\FlowCaller::class),
+			active: $active,
+			defaults: $this->createMock(\OCA\OpenRegister\Kernel\Contracts\DefaultOrganisationInterface::class)
+		);
 	}
 
 	/**

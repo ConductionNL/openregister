@@ -66,13 +66,13 @@ interface FlowDefinitionsInterface {
 	 * @param string               $uuid       The flow uuid.
 	 * @param array<string, mixed> $definition The declared fields to set.
 	 *
-	 * @return void
+	 * @return bool Whether anything changed (and was written).
 	 *
 	 * @throws \OCP\AppFramework\Db\DoesNotExistException When there is no such flow.
 	 *
 	 * @spec openspec/specs/example-sets/spec.md
 	 */
-	public function update(string $uuid, array $definition): void;
+	public function update(string $uuid, array $definition): bool;
 
 	/**
 	 * Publish a flow's head: as its first version, or as a shipped update of the one published.
@@ -80,13 +80,26 @@ interface FlowDefinitionsInterface {
 	 * @param string $uuid          The flow uuid.
 	 * @param bool   $shippedUpdate Whether the head goes out as the next version of an already published flow.
 	 *
-	 * @return void
+	 * @return int|null The version number published; null when a shipped update found no published version to follow.
 	 *
 	 * @throws \OCP\AppFramework\Db\DoesNotExistException When there is no such flow.
 	 *
 	 * @spec openspec/specs/example-sets/spec.md
 	 */
-	public function publish(string $uuid, bool $shippedUpdate): void;
+	public function publish(string $uuid, bool $shippedUpdate): ?int;
+
+	/**
+	 * Whether a flow with this uuid is stored, whoever's it is: unlike find(), not scoped to the caller.
+	 *
+	 * @param string $uuid The flow uuid.
+	 *
+	 * @return bool
+	 *
+	 * @throws \Throwable When the read fails for another reason than that the flow is not there.
+	 *
+	 * @spec openspec/specs/example-sets/spec.md
+	 */
+	public function isStored(string $uuid): bool;
 
 	/**
 	 * Delete a stored flow with its trigger rows.

@@ -235,8 +235,8 @@ final class FlowDefinitionsTest extends TestCase {
 		$this->mapper->method('findByUuid')->willReturn($flow);
 		$this->mapper->expects($this->once())->method('update')->with($flow)->willReturn($flow);
 
-		$this->definitions->update(uuid: 'flow-1', definition: ['name' => 'Intake']);
-		$this->definitions->update(uuid: 'flow-1', definition: ['name' => 'Intake v2', 'enabled' => true]);
+		$this->assertFalse($this->definitions->update(uuid: 'flow-1', definition: ['name' => 'Intake']));
+		$this->assertTrue($this->definitions->update(uuid: 'flow-1', definition: ['name' => 'Intake v2', 'enabled' => true]));
 
 		$this->assertSame('Intake v2', $flow->getName());
 		$this->assertTrue($flow->getEnabled());
@@ -250,12 +250,47 @@ final class FlowDefinitionsTest extends TestCase {
 	public function testPublishChoosesTheVersionPath(): void {
 		$flow = new Flow();
 		$this->mapper->method('findByUuid')->willReturn($flow);
-		$this->versions->expects($this->once())->method('publish')->with($flow)->willReturn(new FlowVersion());
+		$version = new FlowVersion();
+		$version->setVersion(4);
+		$this->versions->expects($this->once())->method('publish')->with($flow)->willReturn($version);
 		$this->versions->expects($this->once())->method('publishShippedUpdate')->with($flow)->willReturn(null);
 
-		$this->definitions->publish(uuid: 'flow-1', shippedUpdate: false);
-		$this->definitions->publish(uuid: 'flow-1', shippedUpdate: true);
+		$this->assertSame(4, $this->definitions->publish(uuid: 'flow-1', shippedUpdate: false));
+		$this->assertNull($this->definitions->publish(uuid: 'flow-1', shippedUpdate: true));
 	}//end testPublishChoosesTheVersionPath()
+
+	/**
+	 * A shipped update answers the version it published.
+	 *
+	 * @return void
+	 */
+	public function testAShippedUpdateAnswersItsVersion(): void {
+		$version = new FlowVersion();
+		$version->setVersion(2);
+		$this->mapper->method('findByUuid')->willReturn(new Flow());
+		$this->versions->method('publishShippedUpdate')->willReturn($version);
+
+		$this->assertSame(2, $this->definitions->publish(uuid: 'flow-1', shippedUpdate: true));
+	}//end testAShippedUpdateAnswersItsVersion()
+
+	/**
+	 * Whether a flow is stored is read unscoped: not there is false, any other failure is thrown.
+	 *
+	 * @return void
+	 */
+	public function testIsStoredReadsUnscopedAndThrowsOtherFailures(): void {
+		$this->mapper->method('findByUuid')->willReturnCallback(static fn (string $uuid): Flow => match ($uuid) {
+			'flow-1' => new Flow(),
+			'gone'   => throw new DoesNotExistException('gone'),
+			default  => throw new RuntimeException('database is gone'),
+		});
+		$this->flows->expects($this->never())->method('find');
+
+		$this->assertTrue($this->definitions->isStored(uuid: 'flow-1'));
+		$this->assertFalse($this->definitions->isStored(uuid: 'gone'));
+		$this->expectException(RuntimeException::class);
+		$this->definitions->isStored(uuid: 'down');
+	}//end testIsStoredReadsUnscopedAndThrowsOtherFailures()
 
 	/**
 	 * Remove counts a missing flow as gone and reports a failed delete.
