@@ -93,3 +93,4 @@
 - 2026-12-10T23:41:26Z START nv-issues-10 (lease nv-issues-10): rescue nextcloud-vue#3301 (or-a3, dirty since 8 Dec 12:03Z, acct3 silent): merge development in, retest, re-post MERGE PLEASE
 - 2026-12-10T23:43:38Z nextcloud-vue#3301 rescued (development merged in, d93868d5, mergeable), MERGE PLEASE queued
 - 2026-12-10T23:45:19Z nextcloud-vue#3298 rescued (development merged in, 7130dcc6, mergeable), MERGE PLEASE queued
+- 2026-12-10T23:48:59Z rescued + MERGE PLEASE nextcloud-vue#3309 (dq-issues-15), #3327 (dq-issues-13, useNamedSource composed with #3326), #3328 (nv-issues-16); next #3291 (dq-issues-6, 13 conflicts)
