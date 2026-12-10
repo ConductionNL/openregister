@@ -1,5 +1,17 @@
 {
     "translations": {
+        "Unauthorized": "Volitamata",
+        "Not signed in.": "Pole sisse logitud.",
+        "No such flow": "Sellist voogu pole",
+        "Admin privileges required": "Vaja on administraatori õigusi",
+        "Schema not found": "Skeemi ei leitud",
+        "Not found": "Ei leitud",
+        "Request not permitted": "Päring pole lubatud",
+        "Entry not found": "Kirjet ei leitud",
+        "Event not found": "Sündmust ei leitud",
+        "Register or schema not found": "Registrit või skeemi ei leitud",
+        "Not authenticated": "Autentimata",
+        "Access forbidden": "Juurdepääs keelatud",
         "Invalid URL provided": "Esitatud URL on vigane",
         "Invalid email address": "Vigane e-posti aadress",
         "File does not belong to this object": "Fail ei kuulu sellele objektile",

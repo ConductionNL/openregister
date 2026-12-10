@@ -1,5 +1,17 @@
 {
     "translations": {
+        "Unauthorized": "Не авторизовано",
+        "Not signed in.": "Вхід не виконано.",
+        "No such flow": "Такого потоку немає",
+        "Admin privileges required": "Потрібні права адміністратора",
+        "Schema not found": "Схему не знайдено",
+        "Not found": "Не знайдено",
+        "Request not permitted": "Запит не дозволено",
+        "Entry not found": "Запис не знайдено",
+        "Event not found": "Подію не знайдено",
+        "Register or schema not found": "Реєстр або схему не знайдено",
+        "Not authenticated": "Не автентифіковано",
+        "Access forbidden": "Доступ заборонено",
         "Invalid URL provided": "Вказано недійсний URL",
         "Invalid email address": "Недійсна адреса електронної пошти",
         "File does not belong to this object": "Файл не належить цьому об'єкту",

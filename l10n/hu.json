@@ -1,5 +1,17 @@
 {
     "translations": {
+        "Unauthorized": "Nincs jogosultság",
+        "Not signed in.": "Nincs bejelentkezve.",
+        "No such flow": "Nincs ilyen folyamat",
+        "Admin privileges required": "Rendszergazdai jogosultság szükséges",
+        "Schema not found": "A séma nem található",
+        "Not found": "Nem található",
+        "Request not permitted": "A kérés nem engedélyezett",
+        "Entry not found": "A bejegyzés nem található",
+        "Event not found": "Az esemény nem található",
+        "Register or schema not found": "A nyilvántartás vagy a séma nem található",
+        "Not authenticated": "Nincs hitelesítve",
+        "Access forbidden": "Hozzáférés megtagadva",
         "Invalid URL provided": "Érvénytelen URL-t adott meg",
         "Invalid email address": "Érvénytelen e-mail-cím",
         "File does not belong to this object": "A fájl nem tartozik ehhez az objektumhoz",

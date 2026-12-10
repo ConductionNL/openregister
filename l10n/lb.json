@@ -1,5 +1,17 @@
 {
     "translations": {
+        "Unauthorized": "Net autoriséiert",
+        "Not signed in.": "Net ageloggt.",
+        "No such flow": "Esou e Flow gëtt et net",
+        "Admin privileges required": "Administrateursrechter erfuerderlech",
+        "Schema not found": "Schema net fonnt",
+        "Not found": "Net fonnt",
+        "Request not permitted": "Ufro net erlaabt",
+        "Entry not found": "Androg net fonnt",
+        "Event not found": "Evenement net fonnt",
+        "Register or schema not found": "Register oder Schema net fonnt",
+        "Not authenticated": "Net authentifizéiert",
+        "Access forbidden": "Zougrëff verbueden",
         "Invalid URL provided": "Ongëlteg URL uginn",
         "Invalid email address": "Ongëlteg E-Mail-Adress",
         "File does not belong to this object": "D'Datei gehéiert net zu dësem Objet",

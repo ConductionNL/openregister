@@ -1,5 +1,17 @@
 {
     "translations": {
+        "Unauthorized": "Neautorizat",
+        "Not signed in.": "Neconectat.",
+        "No such flow": "Acest flux nu există",
+        "Admin privileges required": "Sunt necesare privilegii de administrator",
+        "Schema not found": "Schema nu a fost găsită",
+        "Not found": "Nu a fost găsit",
+        "Request not permitted": "Cerere nepermisă",
+        "Entry not found": "Intrarea nu a fost găsită",
+        "Event not found": "Evenimentul nu a fost găsit",
+        "Register or schema not found": "Registrul sau schema nu a fost găsită",
+        "Not authenticated": "Neautentificat",
+        "Access forbidden": "Acces interzis",
         "Invalid URL provided": "URL furnizat nevalid",
         "Invalid email address": "Adresă de e-mail nevalidă",
         "File does not belong to this object": "Fișierul nu aparține acestui obiect",

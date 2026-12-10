@@ -1,5 +1,17 @@
 {
     "translations": {
+        "Unauthorized": "Ikke autoriseret",
+        "Not signed in.": "Ikke logget ind.",
+        "No such flow": "Flowet findes ikke",
+        "Admin privileges required": "Administratorrettigheder kræves",
+        "Schema not found": "Skema ikke fundet",
+        "Not found": "Ikke fundet",
+        "Request not permitted": "Anmodningen er ikke tilladt",
+        "Entry not found": "Post ikke fundet",
+        "Event not found": "Begivenhed ikke fundet",
+        "Register or schema not found": "Register eller skema ikke fundet",
+        "Not authenticated": "Ikke godkendt",
+        "Access forbidden": "Adgang nægtet",
         "Invalid URL provided": "Ugyldig URL angivet",
         "Invalid email address": "Ugyldig e-mailadresse",
         "File does not belong to this object": "Filen hører ikke til dette objekt",

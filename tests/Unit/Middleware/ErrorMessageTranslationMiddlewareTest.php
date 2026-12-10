@@ -236,6 +236,40 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 	}//end testTheAccountAndSourceRefusalsAreInEveryCatalogue()
 
 	/**
+	 * The general sign-in, admin-right and not-found refusals are keys in every backend
+	 * locale, translated everywhere but English (#1904 area 10).
+	 *
+	 * @return void
+	 */
+	public function testTheGeneralRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'Unauthorized',
+			'Not signed in.',
+			'No such flow',
+			'Admin privileges required',
+			'Schema not found',
+			'Not found',
+			'Request not permitted',
+			'Entry not found',
+			'Event not found',
+			'Register or schema not found',
+			'Not authenticated',
+			'Access forbidden',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertNotEmpty($files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheGeneralRefusalsAreInEveryCatalogue()
+
+	/**
 	 * Every template is a key in every backend locale, and every translation keeps exactly one `%s`.
 	 *
 	 * @return void

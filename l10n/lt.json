@@ -1,5 +1,17 @@
 {
     "translations": {
+        "Unauthorized": "Neautorizuota",
+        "Not signed in.": "Neprisijungta.",
+        "No such flow": "Tokio srauto nėra",
+        "Admin privileges required": "Reikia administratoriaus teisių",
+        "Schema not found": "Schema nerasta",
+        "Not found": "Nerasta",
+        "Request not permitted": "Užklausa neleidžiama",
+        "Entry not found": "Įrašas nerastas",
+        "Event not found": "Įvykis nerastas",
+        "Register or schema not found": "Registras arba schema nerasti",
+        "Not authenticated": "Neautentifikuota",
+        "Access forbidden": "Prieiga uždrausta",
         "Invalid URL provided": "Pateiktas netinkamas URL",
         "Invalid email address": "Netinkamas el. pašto adresas",
         "File does not belong to this object": "Failas nepriklauso šiam objektui",

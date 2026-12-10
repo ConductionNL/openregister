@@ -1,5 +1,17 @@
 {
     "translations": {
+        "Unauthorized": "Neautorizováno",
+        "Not signed in.": "Nepřihlášeno.",
+        "No such flow": "Takový tok neexistuje",
+        "Admin privileges required": "Vyžadována oprávnění správce",
+        "Schema not found": "Schéma nenalezeno",
+        "Not found": "Nenalezeno",
+        "Request not permitted": "Požadavek není povolen",
+        "Entry not found": "Záznam nenalezen",
+        "Event not found": "Událost nenalezena",
+        "Register or schema not found": "Registr nebo schéma nenalezeno",
+        "Not authenticated": "Neověřeno",
+        "Access forbidden": "Přístup zakázán",
         "Invalid URL provided": "Zadaná URL je neplatná",
         "Invalid email address": "Neplatná e-mailová adresa",
         "File does not belong to this object": "Soubor nepatří k tomuto objektu",

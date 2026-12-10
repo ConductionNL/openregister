@@ -1,5 +1,17 @@
 {
     "translations": {
+        "Unauthorized": "Óheimilt",
+        "Not signed in.": "Ekki skráð inn.",
+        "No such flow": "Ekkert slíkt flæði",
+        "Admin privileges required": "Stjórnandaréttindi nauðsynleg",
+        "Schema not found": "Skema fannst ekki",
+        "Not found": "Fannst ekki",
+        "Request not permitted": "Beiðni ekki leyfð",
+        "Entry not found": "Færsla fannst ekki",
+        "Event not found": "Atburður fannst ekki",
+        "Register or schema not found": "Skrá eða skema fannst ekki",
+        "Not authenticated": "Ekki auðkennt",
+        "Access forbidden": "Aðgangur bannaður",
         "Invalid URL provided": "Ógild vefslóð gefin",
         "Invalid email address": "Ógilt netfang",
         "File does not belong to this object": "Skráin tilheyrir ekki þessum hlut",

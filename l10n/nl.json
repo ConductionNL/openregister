@@ -1,5 +1,17 @@
 {
     "translations": {
+        "Unauthorized": "Niet geautoriseerd",
+        "Not signed in.": "Niet aangemeld.",
+        "No such flow": "Deze flow bestaat niet",
+        "Admin privileges required": "Beheerdersrechten vereist",
+        "Schema not found": "Schema niet gevonden",
+        "Not found": "Niet gevonden",
+        "Request not permitted": "Verzoek niet toegestaan",
+        "Entry not found": "Item niet gevonden",
+        "Event not found": "Afspraak niet gevonden",
+        "Register or schema not found": "Register of schema niet gevonden",
+        "Not authenticated": "Niet geauthenticeerd",
+        "Access forbidden": "Toegang geweigerd",
         "Invalid URL provided": "Ongeldige URL opgegeven",
         "Invalid email address": "Ongeldig e-mailadres",
         "File does not belong to this object": "Bestand hoort niet bij dit object",

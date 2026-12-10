@@ -1,5 +1,17 @@
 {
     "translations": {
+        "Unauthorized": "Μη εξουσιοδοτημένο",
+        "Not signed in.": "Δεν έχει γίνει σύνδεση.",
+        "No such flow": "Δεν υπάρχει τέτοια ροή",
+        "Admin privileges required": "Απαιτούνται δικαιώματα διαχειριστή",
+        "Schema not found": "Το σχήμα δεν βρέθηκε",
+        "Not found": "Δεν βρέθηκε",
+        "Request not permitted": "Το αίτημα δεν επιτρέπεται",
+        "Entry not found": "Η εγγραφή δεν βρέθηκε",
+        "Event not found": "Το συμβάν δεν βρέθηκε",
+        "Register or schema not found": "Το μητρώο ή το σχήμα δεν βρέθηκε",
+        "Not authenticated": "Δεν έχει γίνει ταυτοποίηση",
+        "Access forbidden": "Η πρόσβαση απαγορεύεται",
         "Invalid URL provided": "Δόθηκε μη έγκυρη διεύθυνση URL",
         "Invalid email address": "Μη έγκυρη διεύθυνση email",
         "File does not belong to this object": "Το αρχείο δεν ανήκει σε αυτό το αντικείμενο",

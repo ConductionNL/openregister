@@ -1,5 +1,17 @@
 {
     "translations": {
+        "Unauthorized": "Non autorisé",
+        "Not signed in.": "Non connecté.",
+        "No such flow": "Ce flux n'existe pas",
+        "Admin privileges required": "Droits d'administrateur requis",
+        "Schema not found": "Schéma introuvable",
+        "Not found": "Introuvable",
+        "Request not permitted": "Requête non autorisée",
+        "Entry not found": "Entrée introuvable",
+        "Event not found": "Événement introuvable",
+        "Register or schema not found": "Registre ou schéma introuvable",
+        "Not authenticated": "Non authentifié",
+        "Access forbidden": "Accès interdit",
         "Invalid URL provided": "URL fournie non valide",
         "Invalid email address": "Adresse e-mail non valide",
         "File does not belong to this object": "Le fichier n'appartient pas à cet objet",

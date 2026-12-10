@@ -1,5 +1,17 @@
 {
     "translations": {
+        "Unauthorized": "I paautorizuar",
+        "Not signed in.": "Pa hyrje në llogari.",
+        "No such flow": "Nuk ekziston një rrjedhë e tillë",
+        "Admin privileges required": "Kërkohen privilegje administratori",
+        "Schema not found": "Skema nuk u gjet",
+        "Not found": "Nuk u gjet",
+        "Request not permitted": "Kërkesa nuk lejohet",
+        "Entry not found": "Zëri nuk u gjet",
+        "Event not found": "Ngjarja nuk u gjet",
+        "Register or schema not found": "Regjistri ose skema nuk u gjet",
+        "Not authenticated": "I paautentikuar",
+        "Access forbidden": "Qasja e ndaluar",
         "Invalid URL provided": "U dha URL e pavlefshme",
         "Invalid email address": "Adresë email e pavlefshme",
         "File does not belong to this object": "Skedari nuk i përket këtij objekti",

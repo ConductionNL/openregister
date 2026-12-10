@@ -1,5 +1,17 @@
 {
     "translations": {
+        "Unauthorized": "Nav autorizēts",
+        "Not signed in.": "Pieteikšanās nav veikta.",
+        "No such flow": "Šāda plūsma nepastāv",
+        "Admin privileges required": "Nepieciešamas administratora tiesības",
+        "Schema not found": "Shēma nav atrasta",
+        "Not found": "Nav atrasts",
+        "Request not permitted": "Pieprasījums nav atļauts",
+        "Entry not found": "Ieraksts nav atrasts",
+        "Event not found": "Notikums nav atrasts",
+        "Register or schema not found": "Reģistrs vai shēma nav atrasta",
+        "Not authenticated": "Nav autentificēts",
+        "Access forbidden": "Piekļuve aizliegta",
         "Invalid URL provided": "Norādīts nederīgs URL",
         "Invalid email address": "Nederīga e-pasta adrese",
         "File does not belong to this object": "Fails nepieder šim objektam",

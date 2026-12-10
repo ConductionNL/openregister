@@ -1,5 +1,17 @@
 {
     "translations": {
+        "Unauthorized": "Neovlašteno",
+        "Not signed in.": "Prijava nije izvršena.",
+        "No such flow": "Takav tok ne postoji",
+        "Admin privileges required": "Potrebne su administratorske ovlasti",
+        "Schema not found": "Shema nije pronađena",
+        "Not found": "Nije pronađeno",
+        "Request not permitted": "Zahtjev nije dopušten",
+        "Entry not found": "Unos nije pronađen",
+        "Event not found": "Događaj nije pronađen",
+        "Register or schema not found": "Registar ili shema nisu pronađeni",
+        "Not authenticated": "Nije autentificirano",
+        "Access forbidden": "Pristup zabranjen",
         "Invalid URL provided": "Naveden je nevažeći URL",
         "Invalid email address": "Nevažeća adresa e-pošte",
         "File does not belong to this object": "Datoteka ne pripada ovom objektu",

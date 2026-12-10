@@ -1,5 +1,17 @@
 {
     "translations": {
+        "Unauthorized": "No autoritzat",
+        "Not signed in.": "Sessió no iniciada.",
+        "No such flow": "No existeix aquest flux",
+        "Admin privileges required": "Calen privilegis d'administrador",
+        "Schema not found": "No s'ha trobat l'esquema",
+        "Not found": "No s'ha trobat",
+        "Request not permitted": "Sol·licitud no permesa",
+        "Entry not found": "No s'ha trobat l'entrada",
+        "Event not found": "No s'ha trobat l'esdeveniment",
+        "Register or schema not found": "No s'ha trobat el registre o l'esquema",
+        "Not authenticated": "No autenticat",
+        "Access forbidden": "Accés prohibit",
         "Invalid URL provided": "URL proporcionat no vàlid",
         "Invalid email address": "Adreça electrònica no vàlida",
         "File does not belong to this object": "El fitxer no pertany a aquest objecte",
