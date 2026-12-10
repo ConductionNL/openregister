@@ -30,6 +30,7 @@ use RuntimeException;
  * An edges-mode move list carries each edge guard's verdict for the reader.
  *
  * @covers \OCA\OpenRegister\Service\Lifecycle\LifecycleEdgeVerdicts
+ * @uses \OCA\OpenRegister\Lifecycle\GuardResult
  */
 class LifecycleEdgeVerdictsTest extends TestCase {
 

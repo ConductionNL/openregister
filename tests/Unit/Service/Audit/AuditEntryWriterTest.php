@@ -33,6 +33,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Service\Audit\AuditEntryWriter
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\AuditEntry
  * @uses   \OCA\OpenRegister\Db\AuditTrail
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Core\PlacedAuditEntry
  */
 class AuditEntryWriterTest extends TestCase {
 

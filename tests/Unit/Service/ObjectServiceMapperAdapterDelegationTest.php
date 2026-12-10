@@ -36,6 +36,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\SaveActor
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
  */
 final class ObjectServiceMapperAdapterDelegationTest extends TestCase {
 

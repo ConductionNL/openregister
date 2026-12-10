@@ -43,6 +43,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Exchange\EncryptedSetReader
  * @uses \OCA\OpenRegister\Service\Exchange\EncryptedSetWriter
  * @uses \OCA\OpenRegister\Service\Exchange\ExportKeyException
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
  */
 class ExportKeySealersTest extends TestCase {
 

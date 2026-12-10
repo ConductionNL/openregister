@@ -70,6 +70,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses \OCA\OpenRegister\Service\Sync\SyncConflictResolver
  * @uses \OCA\OpenRegister\Service\WriteCause
  * @uses \OCA\OpenRegister\Service\Dmn\DecisionTableEvaluator
+ * @uses \OCA\OpenRegister\Service\Sync\HarvestSourceRules
  */
 class HarvestPipelineImportGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/harvest-pipeline-import-golden.json';

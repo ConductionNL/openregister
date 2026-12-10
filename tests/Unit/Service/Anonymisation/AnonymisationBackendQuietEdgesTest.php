@@ -43,6 +43,18 @@ use RuntimeException;
 /**
  * @covers \OCA\OpenRegister\Service\Anonymisation\AnonymisationBackendService
  * @uses \OCA\OpenRegister\Files\Service\TextExtraction\PatternSet\PatternSetVersion
+ * @uses \OCA\OpenRegister\Service\Anonymisation\AnonymisationBackendCollaborators
+ * @uses \OCA\OpenRegister\Service\Anonymisation\AnonymisationBackendPlatform
+ * @uses \OCA\OpenRegister\Service\Anonymisation\DetectorVersionHistory
+ * @uses \OCA\OpenRegister\Service\Anonymisation\DetectorVersionReader
+ * @uses \OCA\OpenRegister\Service\Anonymisation\ProbeResult
+ * @uses \OCA\OpenRegister\Service\Anonymisation\ProbeResultCache
+ * @uses \OCA\OpenRegister\Kernel\Contracts\BackendStatement
+ * @uses \OCA\OpenRegister\Service\Anonymisation\BackendInfo
+ * @uses \OCA\OpenRegister\Service\Anonymisation\BackendState
+ * @uses \OCA\OpenRegister\Service\Anonymisation\DetectorEvaluation
+ * @uses \OCA\OpenRegister\Service\Anonymisation\DetectorEvaluationStore
+ * @uses \OCA\OpenRegister\Service\Anonymisation\DetectorVersion
  */
 class AnonymisationBackendQuietEdgesTest extends TestCase {
 

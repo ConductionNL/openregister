@@ -37,6 +37,7 @@ use OCA\OpenRegister\Service\File\FileTransfer;
  * @covers \OCA\OpenRegister\Service\FileService::moveFile
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Service\File\FileTransfer
+ * @uses \OCA\OpenRegister\Service\FileService
  */
 class FileServiceMoveFileTest extends TestCase {
 

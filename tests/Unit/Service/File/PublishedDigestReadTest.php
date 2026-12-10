@@ -55,6 +55,8 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\File\PublishedDigestTrail::class)]
 #[UsesClass(\OCA\OpenRegister\Db\AuditTrail\ObjectAuditSeal::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditedChange::class)]
 class PublishedDigestReadTest extends TestCase {
 
 	private const BYTES = 'the published decision';

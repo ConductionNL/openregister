@@ -53,6 +53,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Hardening\HardeningPosture
  * @uses \OCA\OpenRegister\Service\Hardening\HardeningSettingsStore
  * @uses \OCA\OpenRegister\Service\Hardening\AddressAllowlist
+ * @uses \OCA\OpenRegister\Db\AuditRecording\AuditTrailRecorder
  */
 class HardeningSettingsServiceTest extends TestCase {
 

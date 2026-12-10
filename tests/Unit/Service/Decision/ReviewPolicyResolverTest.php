@@ -44,6 +44,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\File\ArchiveBounds
  * @uses \OCA\OpenRegister\Service\Settings\EntityPatternSetSetting
  * @uses \OCA\OpenRegister\Files\Service\TextExtraction\ExtractionCeiling
+ * @uses \OCA\OpenRegister\Kernel\Contracts\CapacityPolicy
  */
 class ReviewPolicyResolverTest extends TestCase {
 

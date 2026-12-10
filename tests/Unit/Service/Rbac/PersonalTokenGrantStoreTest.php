@@ -41,6 +41,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(TokenGrant::class)]
 #[UsesClass(TokenGrantReach::class)]
 #[UsesClass(TokenGrantTerms::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Rbac\PersonalTokenActor::class)]
 final class PersonalTokenGrantStoreTest extends TestCase {
 	/**
 	 * The user values the fake config holds, keyed by "uid/app/key".

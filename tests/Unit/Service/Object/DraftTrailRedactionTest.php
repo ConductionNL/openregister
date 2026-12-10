@@ -41,6 +41,14 @@ use RuntimeException;
  *
  * @covers \OCA\OpenRegister\Service\Object\DraftTrailRedaction
  * @covers \OCA\OpenRegister\Service\Object\DraftRemovalRecord::actingJob
+ * @uses \OCA\OpenRegister\Db\AuditTrail
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Service\Archival\AnonymisationAuthority
+ * @uses \OCA\OpenRegister\Service\Archival\AnonymisationPlan
+ * @uses \OCA\OpenRegister\Service\Archival\AnonymisedPayload
+ * @uses \OCA\OpenRegister\Service\Archival\AuditDiffRedactionTarget
+ * @uses \OCA\OpenRegister\Service\Archival\AuditTrailAnonymisationTarget
+ * @uses \OCA\OpenRegister\Service\Object\DraftRemovalRecord
  */
 class DraftTrailRedactionTest extends TestCase {
 

@@ -81,6 +81,9 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Archival\DeletionCandidate
  *
  * @spec openspec/changes/dsar-finds-records-by-declared-subject-id/specs/gdpr-data-subject-rights/spec.md
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Service\Gdpr\Subject\SubjectDraftTextIndex
  */
 class DataSubjectRequestServiceDeclaredFieldsTest extends TestCase {
 

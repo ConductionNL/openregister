@@ -42,6 +42,7 @@ use ReflectionNamedType;
  *
  * @covers \OCA\OpenRegister\Service\NotificationService
  * @uses \OCA\OpenRegister\Service\ConfigurationUpdateNotice
+ * @uses \OCA\OpenRegister\Db\Configuration
  */
 final class NotificationServiceConfigurationContractTest extends TestCase {
 

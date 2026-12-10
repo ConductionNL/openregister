@@ -44,6 +44,8 @@ use ReflectionProperty;
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
  * @uses \OCA\OpenRegister\Db\Schema\PresentationAnnotations
  * @uses \OCA\OpenRegister\Db\Schema\TopLevelAnnotationFold
+ * @uses \OCA\OpenRegister\Service\Object\ClientWrite
+ * @uses \OCA\OpenRegister\Service\Object\ObjectUpdateOptions
  */
 class ObjectServiceSaveGuardWiringTest extends TestCase {
 

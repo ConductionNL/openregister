@@ -45,6 +45,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Hardening\HardeningPolicy
  * @uses \OCA\OpenRegister\Service\Hardening\HardeningPosture
  * @uses \OCA\OpenRegister\Service\Hardening\HardeningSettingsStore
+ * @uses \OCA\OpenRegister\Db\AuditRecording\AuditTrailRecorder
  */
 class HardeningSettingsServiceEdgeTest extends TestCase {
 

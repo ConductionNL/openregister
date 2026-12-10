@@ -33,6 +33,8 @@ use PHPUnit\Framework\TestCase;
  * including key order, so a refactor cannot move a column or a fallback.
  *
  * @covers \OCA\OpenRegister\Service\Translation\TranslationCsvCodec
+ * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
 class TranslationCsvCodecGoldenTest extends TestCase {
 

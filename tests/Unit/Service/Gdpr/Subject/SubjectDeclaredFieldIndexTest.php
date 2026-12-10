@@ -41,6 +41,8 @@ use RuntimeException;
  * @covers \OCA\OpenRegister\Service\Gdpr\Subject\SubjectDeclaredFieldIndex
  * @uses   \OCA\OpenRegister\Service\Gdpr\ProcessingAnnotationReader
  * @uses   \OCA\OpenRegister\Service\Gdpr\SubjectQuery
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Db\Schema
  */
 class SubjectDeclaredFieldIndexTest extends TestCase {
 

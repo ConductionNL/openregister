@@ -38,6 +38,8 @@ use RuntimeException;
  *
  * @covers \OCA\OpenRegister\Service\Gdpr\Subject\SubjectDraftTextIndex
  * @uses   \OCA\OpenRegister\Service\Gdpr\SubjectQuery
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Db\Schema
  */
 class SubjectDraftTextIndexTest extends TestCase {
 

@@ -42,6 +42,10 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(ConfigurationDraftTarget::class)]
 #[UsesClass(DeploymentRefusedException::class)]
 #[UsesClass(PromotionRefusedException::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ConfigurationDraft::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ConfigurationDraftSet::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
 final class PromotionLandingTest extends TestCase {
 
 	private ConfigurationTransferInterface&MockObject $export;
