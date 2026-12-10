@@ -281,4 +281,26 @@ class MagicMapperDelegationAndGuardTest extends TestCase {
 		self::assertNull($this->invokePrivate($mapper, 'soleIdentifier', [['nested']]));
 		self::assertNull($this->invokePrivate($mapper, 'soleIdentifier', ['a', 'b']));
 	}
+
+	public function testPropertyColumnSupersetSkipsNonArrayPropertyConfigs(): void {
+		$schema = new Schema();
+		$schema->setProperties(['title' => ['type' => 'string'], 'broken' => 'string']);
+
+		$columns = $this->invokePrivate($this->makeMapper(), 'collectAllPropertyColumns', [['register' => null, 'schema' => $schema]]);
+
+		self::assertSame(['title' => 'title'], $columns);
+	}
+
+	public function testASequentialCountSkipsAPairWithoutRegisterOrSchema(): void {
+		$this->db->expects($this->never())->method('getQueryBuilder');
+
+		self::assertSame(0, $this->makeMapper()->countAcrossMultipleTables([], [['register' => null, 'schema' => null]]));
+	}
+
+	public function testGetQueryBuilderHandsOutTheConnectionsBuilder(): void {
+		$qb = $this->createMock(\OCP\DB\QueryBuilder\IQueryBuilder::class);
+		$this->db->expects($this->once())->method('getQueryBuilder')->willReturn($qb);
+
+		self::assertSame($qb, $this->makeMapper()->getQueryBuilder());
+	}
 }
