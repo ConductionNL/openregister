@@ -33,6 +33,8 @@ use Psr\Container\ContainerInterface;
  * @covers \OCA\OpenRegister\Service\SearchedPartyRelationshipRecords
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Db\ContactLink
+ * @uses \OCA\OpenRegister\Contract\ObjectSelection
+ * @uses \OCA\OpenRegister\Contract\SearchOptions
  */
 final class SearchedPartyRelationshipRecordsTest extends TestCase {
 

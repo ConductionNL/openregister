@@ -484,7 +484,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * `_unset` and `_extend` shape the rendering; `_content_search` widens the
 	 * page afterwards, outside the union. None of them is in an arm's WHERE.
 	 *
-	 * @spec openspec/changes/an-ordered-search-leaves-out-empty-tables/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-12-10-an-ordered-search-leaves-out-empty-tables/tasks.md#task-1.1
 	 *
 	 * @var array<int, string>
 	 */
@@ -2198,7 +2198,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @spec openspec/specs/unified-search-provider/spec.md
 	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-plain-text-search-across-many-tables-leaves-out-the-tables-without-rows
-	 * @spec openspec/changes/a-search-reads-only-its-page-in-full/tasks.md#task-1.3
+	 * @spec openspec/changes/archive/2026-12-10-a-search-reads-only-its-page-in-full/tasks.md#task-1.3
 	 */
 	private function searchAcrossMultipleTablesWithUnion(array $query, array $registerSchemaPairs): array {
 		// Which tables exist is all the row probe needs; their columns are read
@@ -2289,7 +2289,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @spec openspec/specs/object-interactions/spec.md#requirement-cross-table-searches-honour-the-recent-lens-like-one-schema
 	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-ordering-on-a-string-property-ignores-letter-case-on-every-supported-database-req-cio-001
 	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-global-text-search-counts-its-total-in-one-statement
-	 * @spec openspec/changes/a-search-reads-only-its-page-in-full/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-12-10-a-search-reads-only-its-page-in-full/tasks.md#task-1.2
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The total is asked for by the single-statement path only; the search paths pick their page on keys
 	 */
@@ -2414,7 +2414,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @return array Raw result rows.
 	 *
 	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-multi-schema-search-orders-the-same-on-every-path
-	 * @spec openspec/changes/a-search-reads-only-its-page-in-full/tasks.md#task-1.4
+	 * @spec openspec/changes/archive/2026-12-10-a-search-reads-only-its-page-in-full/tasks.md#task-1.4
 	 */
 	private function unionBatchRows(array $query, array $registerSchemaPairs, array $textColumns = []): array {
 		$rows = [];
@@ -2446,7 +2446,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @return int|null The total so far.
 	 *
-	 * @spec openspec/changes/a-search-reads-only-its-page-in-full/tasks.md#task-1.4
+	 * @spec openspec/changes/archive/2026-12-10-a-search-reads-only-its-page-in-full/tasks.md#task-1.4
 	 */
 	private function unionBatchTotal(?int $sum, ?int $batchTotal): ?int {
 		if ($sum === null || $batchTotal === null) {
@@ -2465,7 +2465,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @return array<string, true> Column name => true.
 	 *
-	 * @spec openspec/changes/a-search-reads-only-its-page-in-full/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-12-10-a-search-reads-only-its-page-in-full/tasks.md#task-1.2
 	 */
 	private function unionOrderColumns(array $query, array $textColumns, array $columns): array {
 		$ordered = [];
@@ -2496,7 +2496,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @return array The page in full.
 	 *
-	 * @spec openspec/changes/a-search-reads-only-its-page-in-full/tasks.md#task-1.3
+	 * @spec openspec/changes/archive/2026-12-10-a-search-reads-only-its-page-in-full/tasks.md#task-1.3
 	 */
 	private function unionPageInFull(array $rows, array $batches, array $query): array {
 		$pairs   = [];
@@ -2574,7 +2574,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @return array<string, array<string, array>> Pair key => id => row.
 	 *
-	 * @spec openspec/changes/a-search-reads-only-its-page-in-full/tasks.md#task-1.3
+	 * @spec openspec/changes/archive/2026-12-10-a-search-reads-only-its-page-in-full/tasks.md#task-1.3
 	 */
 	private function unionRowsById(array $pairs, array $idsByPair, array $columns, array $query): array {
 		$tables = [];
@@ -2966,7 +2966,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @return array<string, bool> Column name => true.
 	 *
-	 * @spec openspec/changes/a-search-reads-only-its-page-in-full/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-12-10-a-search-reads-only-its-page-in-full/tasks.md#task-1.1
 	 */
 	private function tableColumnSet(string $tableName): array {
 		try {
@@ -10249,7 +10249,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-search-reads-only-its-page-in-full/tasks.md#task-1.5
+	 * @spec openspec/changes/archive/2026-12-10-a-search-reads-only-its-page-in-full/tasks.md#task-1.5
 	 */
 	private function primeTableExistenceForPairs(array $registerSchemaPairs): void {
 		$prefix = $this->getTablePrefix();

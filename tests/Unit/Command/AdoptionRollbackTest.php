@@ -37,6 +37,7 @@ use Symfony\Component\Console\Tester\CommandTester;
  * @covers \OCA\OpenRegister\Command\AdoptionRollback
  * @covers \OCA\OpenRegister\Command\AdoptLeafOrganisationsCommand
  * @uses \OCA\OpenRegister\Db\Organisation
+ * @uses \OCA\OpenRegister\Contract\RegisterSchemaSlugs
  */
 class AdoptionRollbackTest extends TestCase {
 
