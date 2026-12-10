@@ -97,3 +97,4 @@
 - 2026-12-10T23:49:56Z nextcloud-vue#3291 superseded by #3314 + #3376 (all ten fixes on development): NOTE to coordinator to close; lease dq-issues-6 released
 - 2026-12-10T23:50:19Z START nv-issues-8 #2843 (lease nv-issues-8): schema helpers prefer titles[<lang>]; branch app-lane/widget-kit-4/nv-issues-8-titles
 - 2026-12-10T23:51:34Z PR nextcloud-vue#3466 (#2843 options.language) MERGE PLEASE. #2310 already answered by @config tokens (rubenvdlinde comment 24 Nov); #1190 left (decision: wizard records step completion separately, needs server side)
+- 2026-12-10T23:53:39Z dq-issues-18: #5297 already fixed by nc-vue#3324, rest dossiq-side; lease released. Superseded-PR NOTE for 9 stale nc-vue archive PRs; header-figure-value-font task 5 added to BLOCKED-EXTERNAL (kvk licence). #1190 left: needs a per-app setup step endpoint (openspec change)
