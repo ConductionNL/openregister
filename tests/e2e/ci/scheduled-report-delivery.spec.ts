@@ -38,7 +38,8 @@ import type { AddressInfo, Server, Socket } from 'net'
  * Hermetic: its own register, schema, reports and folders, removed at the end.
  */
 import { expect, request as pwRequest, test } from '@playwright/test'
-import { execSync } from 'child_process'
+import { exec, execSync } from 'child_process'
+import { promisify } from 'util'
 import { createServer } from 'net'
 import { resolveBaseUrl } from '../base-url.ts'
 
@@ -78,6 +79,18 @@ function systemValue(key: string): string | null {
 	} catch {
 		return null
 	}
+}
+
+/**
+ * Run an occ command without blocking this process, so the SMTP sink below
+ * keeps answering while the command sends mail to it.
+ *
+ * @param args The occ arguments
+ * @return The output
+ */
+async function occAsync(args: string): Promise<string> {
+	const { stdout } = await promisify(exec)(`${process.env.OR_OCC} ${args}`, { encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 })
+	return stdout
 }
 
 interface SunkMail {
@@ -273,11 +286,15 @@ test.describe('scheduled report delivery, as the owner sees it', () => {
 		const queued = await api.post(`${API}/scheduled-reports/${id}/run-now`)
 		expect(queued.status(), 'run-now queues the run').toBe(202)
 		const listed = occ('background-job:list --output=json --limit=500 --class="OCA\\\\OpenRegister\\\\Notifications\\\\BackgroundJob\\\\ScheduledReportRunNowJob"')
-		const jobs = (JSON.parse(String(listed)) as Array<{ id: number | string, argument?: { scheduledReportId?: number | string } | null }>)
-			.filter((job) => Number(job.argument?.scheduledReportId) === id)
+		// occ prints the argument as a JSON string; older releases as an object.
+		const jobs = (JSON.parse(String(listed)) as Array<{ id: number | string, argument?: unknown }>)
+			.filter((job) => {
+				const argument = typeof job.argument === 'string' ? JSON.parse(job.argument) : job.argument
+				return Number((argument as { scheduledReportId?: unknown } | null)?.scheduledReportId) === id
+			})
 		expect(jobs.length, 'the run is queued as a background job').toBeGreaterThan(0)
 		for (const job of jobs) {
-			occ(`background-job:execute ${job.id} --force-execute`)
+			await occAsync(`background-job:execute ${job.id} --force-execute`)
 		}
 
 		return (await (await api.get(`${API}/scheduled-reports/${id}`)).json())
@@ -337,7 +354,7 @@ test.describe('scheduled report delivery, as the owner sees it', () => {
 		expect(report.lastStatus, `the run record: ${report.lastError}`).toBe('success')
 
 		const sent = mails.slice(before).filter((mail) => mail.to.includes(RECIPIENT))
-		expect(sent.length, 'one mail reached the recipient').toBe(1)
+		expect(sent.length, `one mail reached the recipient; the sink holds ${JSON.stringify(mails.map((m) => m.to))}`).toBe(1)
 		expect(sent[0].data, 'the export is attached').toMatch(new RegExp(`filename="?${file.replace(/\./g, '\\.')}`))
 
 		const notification = await notificationFor(page, `Scheduled report "${name}" delivered`)
