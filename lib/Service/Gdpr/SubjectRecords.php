@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Gdpr;
 
 use OCA\OpenRegister\Service\Gdpr\Subject\SubjectDeclaredFieldIndex;
+use OCA\OpenRegister\Service\Gdpr\Subject\SubjectDraftTextIndex;
 use OCA\OpenRegister\Service\Gdpr\Subject\SubjectEntityIndex;
 use OCA\OpenRegister\Service\Gdpr\Subject\SubjectObjectLoader;
 use OCA\OpenRegister\Service\Gdpr\Subject\SubjectObjectWriter;
@@ -41,6 +42,8 @@ final class SubjectRecords {
 	 * @param SubjectObjectWriter $writer DSAR-attributed, audited, scoped writes.
 	 * @param SubjectDeclaredFieldIndex|null $declaredFields Discovery through schema-declared subject id fields;
 	 *                                                       null searches the entity index only.
+	 * @param SubjectDraftTextIndex|null     $draftText      Discovery of the subject in the text of drafts, which the
+	 *                                                       entity index never sees; null skips drafts.
 	 *
 	 * @spec openspec/changes/dsar-finds-records-by-declared-subject-id/specs/gdpr-data-subject-rights/spec.md#requirement-discovery-also-finds-records-through-schema-declared-subject-id-fields
 	 */
@@ -49,6 +52,7 @@ final class SubjectRecords {
 		public readonly SubjectObjectLoader $loader,
 		public readonly SubjectObjectWriter $writer,
 		public readonly ?SubjectDeclaredFieldIndex $declaredFields = null,
+		public readonly ?SubjectDraftTextIndex $draftText = null,
 	) {
 	}//end __construct()
 }//end class
