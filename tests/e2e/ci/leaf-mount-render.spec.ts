@@ -337,4 +337,69 @@ test.describe('mount-mode leaves on the object page', () => {
 		await openTab(surface, 'Plain probe')
 		await expect(surface.getByTestId('probe-plain')).toHaveText(`Plain leaf for ${objects[1]}`)
 	})
+
+	/**
+	 * @e2e leaf-mount-render::a-leaf-registers-a-mount-pair
+	 * @e2e leaf-mount-render::a-half-mount-pair-is-rejected
+	 */
+	test('a complete mount pair becomes a tab; a leaf with only a mount is refused and the other tabs stay', async ({ page }) => {
+		const surface = await openObject(page, objects[0])
+		await expect(surface.getByRole('tab', { name: 'Plain probe', exact: true })).toBeVisible()
+		const before = await surface.getByRole('tab').allInnerTexts()
+
+		const result = await page.evaluate((run) => {
+			const registry = (window as any).OCA.OpenRegister.integrations
+			let thrown = ''
+			let returned: unknown
+			try {
+				returned = registry.register({
+					id: `probe-half-${run}`,
+					label: 'Half probe',
+					icon: 'Puzzle',
+					group: 'data',
+					renderMode: 'mount',
+					mount(el: Element) { el.textContent = 'should never show' },
+				})
+			} catch (e) {
+				thrown = String((e as Error).message)
+			}
+			return { thrown, returned: returned ?? null, registered: registry.has(`probe-half-${run}`), plain: registry.has(`probe-plain-${run}`) }
+		}, RUN)
+
+		// Refused (a warning in a production build, a throw in a dev build), never registered.
+		expect(result.registered).toBe(false)
+		expect(result.returned).toBeNull()
+		expect(result.plain).toBe(true)
+		await expect(surface.getByRole('tab', { name: 'Half probe', exact: true })).toHaveCount(0)
+		expect(await surface.getByRole('tab').allInnerTexts()).toEqual(before)
+
+		// The registry still works for the complete leaf next to it.
+		await openTab(surface, 'Plain probe')
+		await expect(surface.getByTestId('probe-plain')).toHaveText(`Plain leaf for ${objects[0]}`)
+		await expect(page.getByText('should never show')).toHaveCount(0)
+	})
+
+	/**
+	 * @e2e leaf-mount-render::switching-objects-re-mounts-the-leaf
+	 */
+	test('moving to another object with the leaf open unmounts it for the old object and mounts it for the new one', async ({ page }) => {
+		const surface = await openObject(page, objects[0])
+		await openTab(surface, 'Vue 2 probe')
+		await expect(surface.getByTestId('probe-vue2')).toContainText(`Object ${objects[0]}`)
+
+		// Pick the other object in the list next to the page.
+		await page.getByText(objects[1].slice(0, 12)).first().click()
+		await expect(page.getByRole('heading', { name: objects[1] })).toBeVisible({ timeout: 30_000 })
+		const leaf = page.getByTestId('probe-vue2')
+		await expect(leaf).toContainText(`Object ${objects[1]}`)
+		await expect(leaf).toHaveCount(1)
+
+		const vue2 = (await calls(page)).filter((c) => c.leaf === 'vue2')
+		expect(vue2.map((c) => [c.phase, c.objectId])).toEqual([
+			['mount', objects[0]],
+			['unmount', null],
+			['mount', objects[1]],
+		])
+		expect(vue2[1].connected).toBe(true)
+	})
 })
