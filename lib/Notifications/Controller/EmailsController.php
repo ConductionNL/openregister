@@ -25,15 +25,16 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Notifications\Controller;
 
 use Exception;
-use OCA\OpenRegister\Controller\Trait\ChecksObjectUpdateRight;
+use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
 use OCA\OpenRegister\Notifications\Controller\Support\EmailsControllerServices;
 use OCA\OpenRegister\Notifications\Service\EmailService;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Notifications\Service\ReplyThreadService;
 use OCA\OpenRegister\Service\EmailLinkServiceInterface;
-use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
+use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http\JSONResponse;
@@ -48,8 +49,6 @@ use OCA\OpenRegister\Notifications\Service\EmailLinkRequest;
  * @package  OCA\OpenRegister\Controller
  */
 class EmailsController extends Controller {
-	use ChecksObjectUpdateRight;
-
 
 	/**
 	 * Email service.
@@ -82,9 +81,9 @@ class EmailsController extends Controller {
 	/**
 	 * Answers the object update right.
 	 *
-	 * @var PermissionHandlerInterface
+	 * @var ObjectAccessInterface
 	 */
-	private readonly PermissionHandlerInterface $permissions;
+	private readonly ObjectAccessInterface $permissions;
 
 	/**
 	 * Resolves reply headers onto objects, when available.
@@ -542,4 +541,21 @@ class EmailsController extends Controller {
 			return new JSONResponse(['error' => 'Internal server error'], 500);
 		}
 	}//end bySender()
+
+	/**
+	 * Whether the caller holds the `update` right editing the object requires.
+	 *
+	 * @param ObjectEntity $object The object.
+	 *
+	 * @return bool True when they do; false too when the schema cannot be read.
+	 */
+	private function mayUpdate(ObjectEntity $object): bool {
+		$schema = $this->objectService->getCurrentSchemaEntity();
+		if ($schema === null) {
+			return false;
+		}
+
+		$ask = (new PermissionAsk(schema: $schema, action: 'update'))->askedBy(userId: null, objectOwner: $object->getOwner());
+		return $this->permissions->hasPermission(ask: $ask->about(object: $object, register: null));
+	}//end mayUpdate()
 }//end class

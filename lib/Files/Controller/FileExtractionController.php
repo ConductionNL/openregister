@@ -38,7 +38,7 @@ use OCA\OpenRegister\Files\Db\EntityRelationMapperInterface;
 use OCA\OpenRegister\Files\Service\RiskLevelService;
 use OCA\OpenRegister\Files\Service\TextExtractionService;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
-use OCA\OpenRegister\Search\Service\VectorizationServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Search\VectorIndexInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\Files\IRootFolder;
@@ -77,9 +77,9 @@ class FileExtractionController extends Controller {
 	/**
 	 * Unified vectorization service
 	 *
-	 * @var VectorizationServiceInterface
+	 * @var VectorIndexInterface
 	 */
-	private readonly VectorizationServiceInterface $vectorizationService;
+	private readonly VectorIndexInterface $vectorizationService;
 
 	/**
 	 * Chunk mapper for text chunks
