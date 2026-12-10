@@ -23,6 +23,10 @@ One board for every coordinator and lane on this branch (the laptop coordinator,
 | PG | prive (kvk-demo coordinator, session apps-extra-74) | picker adoption in launchpad and portaliq, portaliq public widgets in the registry, portaliq Mijn pages | LANE-PG.md on kvk-demo/state |
 | cov-newman-1/2, cov-pw-1/2, cov-unit-1/2 | prive | coverage programme | COVERAGE-LANE.md |
 | localhost-1 | laptop | LOCALHOST rows on the laptop stacks (:8096 and helpers) | TASK-TRIAGE.md group 2 |
+| coordinator-a5 (:09) | acct5 (Bob de Bouwer, since 10 Dec) | backup cloud coordinator: merge queue incl. nextcloud-vue, releases, decisions | CLOUD-COORDINATOR.md |
+| or-a5, dossiq-a5, integriq-a5, live-a5, ovf-a5 | acct5 | same jobs as the a4 lanes (issue batches first); acct4 paused 9 Dec (tokens) | APP-LANE-START.md / LIVE-PASS.md |
+| widget-kit-4 | acct5 | shared page builder, continues widget-kit-1/2/3's open items | WIDGET-KIT.md |
+| cov-pw-5, cov-unit-5, cov-newman-5 | acct5 | coverage programme | COVERAGE-LANE.md |
 | coordinator-a4 (:09) | acct4 (Juan Claude) | backup cloud coordinator: merge queue incl. nextcloud-vue, releases, decisions | CLOUD-COORDINATOR.md |
 | or-a4, dossiq-a4, integriq-a4, live-a4, ovf-a4 | acct4 | same jobs as the a3 lanes (issue batches first); acct3 silent since 8 Dec ~16:36Z | APP-LANE-START.md / LIVE-PASS.md |
 | widget-kit-3 | acct4 | shared page builder, continues widget-kit-1/2's open items | WIDGET-KIT.md |
