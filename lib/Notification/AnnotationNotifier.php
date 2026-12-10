@@ -42,6 +42,7 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Notifications\Service\ObjectDeepLinks;
 use OCP\IL10N;
 use OCP\L10N\IFactory;
+use OCP\Notification\IAction;
 use OCP\Notification\INotification;
 use OCP\Notification\INotifier;
 use OCP\Notification\UnknownNotificationException;
@@ -598,7 +599,7 @@ class AnnotationNotifier implements INotifier {
 		$action->setLabel('view')
 			->setParsedLabel($run->l->t('View'))
 			->setPrimary(true)
-			->setLink($link, 'GET');
+			->setLink($link, IAction::TYPE_WEB);
 		$run->notification->addParsedAction($action);
 	}//end addViewAction()
 }//end class
