@@ -3303,7 +3303,20 @@
         "Sign in to take ownership of a record": "Sign in to take ownership of a record",
         "Only the owner or an administrator may change who owns this record": "Only the owner or an administrator may change who owns this record",
         "Only an administrator may assign a record to somebody else": "Only an administrator may assign a record to somebody else",
-        "Authentication is required for this object action": "Authentication is required for this object action"
+        "Authentication is required for this object action": "Authentication is required for this object action",
+        "A reason is required to take emergency access": "A reason is required to take emergency access",
+        "Emergency access is taken by a signed-in user": "Emergency access is taken by a signed-in user",
+        "You may not take emergency access on this schema": "You may not take emergency access on this schema",
+        "You do not have permission to withdraw entries on this object": "You do not have permission to withdraw entries on this object",
+        "You do not have permission to pin entries on this object": "You do not have permission to pin entries on this object",
+        "You do not have permission to close follow-ups on this object": "You do not have permission to close follow-ups on this object",
+        "You do not have permission to close or reopen this record to new entries": "You do not have permission to close or reopen this record to new entries",
+        "A broadcast needs a subject.": "A broadcast needs a subject.",
+        "A broadcast cannot end before it starts.": "A broadcast cannot end before it starts.",
+        "Email already linked to this object": "Email already linked to this object",
+        "No user logged in": "No user logged in",
+        "Mail message not found": "Mail message not found",
+        "Email link not found": "Email link not found"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

@@ -22,6 +22,7 @@ namespace OCA\OpenRegister\Db\AuditRecording;
 use OCA\OpenRegister\Db\AuditTrail\AuditedObject;
 use OCA\OpenRegister\Db\AuditTrail\ExportOutcome;
 use OCA\OpenRegister\Db\AuditTrail\HardeningChange;
+use OCA\OpenRegister\Db\AuditTrail\PurposeRefusal;
 use OCA\OpenRegister\Db\AuditTrail\SlugBackfill;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -32,8 +33,8 @@ use OCA\OpenRegister\Kernel\Contracts\ListQuery;
  * Answers Core's AuditRecorderInterface over the audit trail mapper.
  *
  * Each method delegates once, with the same arguments and the same failure behaviour; the row the
- * mapper returns is dropped (recordChange, recordSlugBackfill, recordHardeningChange) or serialised
- * (trailOf, historyOf), so the port's callers never hold an audit row.
+ * mapper returns is dropped (recordChange, recordSlugBackfill, recordPurposeRefusal, recordHardeningChange)
+ * or serialised (trailOf, historyOf), so the port's callers never hold an audit row.
  *
  * @spec openspec/specs/enhanced-audit-trail/spec.md
  */
@@ -75,6 +76,19 @@ final class AuditTrailRecorder implements AuditRecorderInterface {
 	public function recordSlugBackfill(SlugBackfill $backfill): void {
 		$this->mapper->recordSlugBackfill(backfill: $backfill);
 	}//end recordSlugBackfill()
+
+	/**
+	 * Record a read refused for want of a usable purpose.
+	 *
+	 * @param PurposeRefusal $refusal The rule, the purpose named, and the register and schema read.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/verwerkingsregister-api/spec.md
+	 */
+	public function recordPurposeRefusal(PurposeRefusal $refusal): void {
+		$this->mapper->recordPurposeRefusal(refusal: $refusal);
+	}//end recordPurposeRefusal()
 
 	/**
 	 * Record one hardening change through the mapper; the written row is dropped.

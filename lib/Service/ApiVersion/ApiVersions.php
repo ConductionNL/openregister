@@ -90,4 +90,15 @@ final class ApiVersions implements ApiVersionsInterface {
 	public function publicCapabilities(): array {
 		return $this->capabilities->publicCapabilities();
 	}//end publicCapabilities()
+
+	/**
+	 * The version identifiers a refusal may offer instead, as the negotiator lists them.
+	 *
+	 * @return array<int, string> Served identifiers, lowest first.
+	 *
+	 * @spec openspec/specs/openapi-generation/spec.md
+	 */
+	public function acceptableIdentifiers(): array {
+		return $this->negotiator->acceptableIdentifiers();
+	}//end acceptableIdentifiers()
 }//end class

@@ -3310,7 +3310,20 @@
         "Sign in to take ownership of a record": "Увійдіть, щоб стати власником запису",
         "Only the owner or an administrator may change who owns this record": "Лише власник або адміністратор може змінювати власника цього запису",
         "Only an administrator may assign a record to somebody else": "Лише адміністратор може призначити запис комусь іншому",
-        "Authentication is required for this object action": "Для цієї дії з об'єктом потрібна автентифікація"
+        "Authentication is required for this object action": "Для цієї дії з об'єктом потрібна автентифікація",
+        "A reason is required to take emergency access": "Для отримання екстреного доступу потрібна причина",
+        "Emergency access is taken by a signed-in user": "Екстрений доступ може отримати лише користувач, який увійшов",
+        "You may not take emergency access on this schema": "Вам не можна отримувати екстрений доступ у цій схемі",
+        "You do not have permission to withdraw entries on this object": "У вас немає дозволу відкликати записи цього об’єкта",
+        "You do not have permission to pin entries on this object": "У вас немає дозволу закріплювати записи цього об’єкта",
+        "You do not have permission to close follow-ups on this object": "У вас немає дозволу закривати подальші дії цього об’єкта",
+        "You do not have permission to close or reopen this record to new entries": "У вас немає дозволу закривати чи повторно відкривати цей запис для нових записів",
+        "A broadcast needs a subject.": "Оголошенню потрібна тема.",
+        "A broadcast cannot end before it starts.": "Оголошення не може закінчитися раніше, ніж почнеться.",
+        "Email already linked to this object": "Цей лист уже пов’язаний із цим об’єктом",
+        "No user logged in": "Жоден користувач не увійшов",
+        "Mail message not found": "Лист не знайдено",
+        "Email link not found": "Зв’язок із листом не знайдено"
     },
     "pluralForm": "nplurals=4; plural=(n % 1 == 0 && n % 10 == 1 && n % 100 != 11 ? 0 : n % 1 == 0 && n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 1 : n % 1 == 0 && (n % 10 ==0 || (n % 10 >=5 && n % 10 <=9) || (n % 100 >=11 && n % 100 <=14 )) ? 2: 3);",
     "plurals": {

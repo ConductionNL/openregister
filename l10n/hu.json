@@ -3304,7 +3304,20 @@
         "Sign in to take ownership of a record": "Jelentkezzen be egy rekord tulajdonjogának átvételéhez",
         "Only the owner or an administrator may change who owns this record": "Csak a tulajdonos vagy egy rendszergazda módosíthatja, kié ez a rekord",
         "Only an administrator may assign a record to somebody else": "Csak rendszergazda rendelhet hozzá rekordot valaki máshoz",
-        "Authentication is required for this object action": "Ehhez az objektumművelethez hitelesítés szükséges"
+        "Authentication is required for this object action": "Ehhez az objektumművelethez hitelesítés szükséges",
+        "A reason is required to take emergency access": "A vészhelyzeti hozzáféréshez indoklás szükséges",
+        "Emergency access is taken by a signed-in user": "Vészhelyzeti hozzáférést csak bejelentkezett felhasználó vehet igénybe",
+        "You may not take emergency access on this schema": "Ebben a sémában nem vehet igénybe vészhelyzeti hozzáférést",
+        "You do not have permission to withdraw entries on this object": "Nincs jogosultsága bejegyzéseket visszavonni ezen az objektumon",
+        "You do not have permission to pin entries on this object": "Nincs jogosultsága bejegyzéseket kitűzni ezen az objektumon",
+        "You do not have permission to close follow-ups on this object": "Nincs jogosultsága lezárni a nyomon követéseket ezen az objektumon",
+        "You do not have permission to close or reopen this record to new entries": "Nincs jogosultsága lezárni vagy újranyitni ezt a rekordot új bejegyzések számára",
+        "A broadcast needs a subject.": "Egy közleményhez tárgy szükséges.",
+        "A broadcast cannot end before it starts.": "Egy közlemény nem érhet véget a kezdete előtt.",
+        "Email already linked to this object": "Ez az e-mail már kapcsolva van ehhez az objektumhoz",
+        "No user logged in": "Nincs bejelentkezett felhasználó",
+        "Mail message not found": "Az e-mail üzenet nem található",
+        "Email link not found": "Az e-mail kapcsolat nem található"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

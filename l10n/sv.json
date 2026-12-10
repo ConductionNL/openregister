@@ -3304,7 +3304,20 @@
         "Sign in to take ownership of a record": "Logga in för att ta över ägarskapet för en post",
         "Only the owner or an administrator may change who owns this record": "Endast ägaren eller en administratör får ändra vem som äger den här posten",
         "Only an administrator may assign a record to somebody else": "Endast en administratör får tilldela en post till någon annan",
-        "Authentication is required for this object action": "Den här objektåtgärden kräver autentisering"
+        "Authentication is required for this object action": "Den här objektåtgärden kräver autentisering",
+        "A reason is required to take emergency access": "Ett skäl krävs för att ta nödåtkomst",
+        "Emergency access is taken by a signed-in user": "Nödåtkomst kan bara tas av en inloggad användare",
+        "You may not take emergency access on this schema": "Du får inte ta nödåtkomst på det här schemat",
+        "You do not have permission to withdraw entries on this object": "Du har inte behörighet att dra tillbaka poster på det här objektet",
+        "You do not have permission to pin entries on this object": "Du har inte behörighet att fästa poster på det här objektet",
+        "You do not have permission to close follow-ups on this object": "Du har inte behörighet att stänga uppföljningar på det här objektet",
+        "You do not have permission to close or reopen this record to new entries": "Du har inte behörighet att stänga eller öppna den här posten igen för nya inlägg",
+        "A broadcast needs a subject.": "Ett meddelande behöver ett ämne.",
+        "A broadcast cannot end before it starts.": "Ett meddelande kan inte sluta innan det börjar.",
+        "Email already linked to this object": "E-postmeddelandet är redan kopplat till det här objektet",
+        "No user logged in": "Ingen användare inloggad",
+        "Mail message not found": "E-postmeddelandet hittades inte",
+        "Email link not found": "E-postkopplingen hittades inte"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {
