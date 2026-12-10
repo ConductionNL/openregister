@@ -3298,7 +3298,19 @@
         "You do not have permission to revert this object": "У вас немає дозволу повернути цей об'єкт",
         "You may not change this object.": "Вам не дозволено змінювати цей об'єкт.",
         "An owner cannot be set through a save. Use the ownership endpoint to hand a record over.": "Власника не можна встановити під час збереження. Щоб передати запис, скористайтеся кінцевою точкою власності.",
-        "This credential is still in use. Point these settings at another credential first, or delete with force=true.": "Ці облікові дані ще використовуються. Спершу вкажіть у цих налаштуваннях інші облікові дані або видаліть із force=true."
+        "This credential is still in use. Point these settings at another credential first, or delete with force=true.": "Ці облікові дані ще використовуються. Спершу вкажіть у цих налаштуваннях інші облікові дані або видаліть із force=true.",
+        "Only the person who started this draft can change it.": "Змінити цю чернетку може лише той, хто її почав.",
+        "You may not delete this object.": "Вам не дозволено видаляти цей об'єкт.",
+        "You do not have permission to read this object.": "У вас немає дозволу читати цей об'єкт.",
+        "You do not have permission to update this object.": "У вас немає дозволу оновлювати цей об'єкт.",
+        "Watching an object requires a signed-in user": "Щоб стежити за об'єктом, потрібно увійти",
+        "Only the owner or an administrator may change who follows this object": "Лише власник або адміністратор може змінювати, хто стежить за цим об'єктом",
+        "A share cannot carry more than you may do with this object": "Спільний доступ не може дозволяти більше, ніж ви самі можете робити з цим об'єктом",
+        "Only the owner or an administrator may change sharing on this object": "Лише власник або адміністратор може змінювати спільний доступ до цього об'єкта",
+        "Sign in to take ownership of a record": "Увійдіть, щоб стати власником запису",
+        "Only the owner or an administrator may change who owns this record": "Лише власник або адміністратор може змінювати власника цього запису",
+        "Only an administrator may assign a record to somebody else": "Лише адміністратор може призначити запис комусь іншому",
+        "Authentication is required for this object action": "Для цієї дії з об'єктом потрібна автентифікація"
     },
     "pluralForm": "nplurals=4; plural=(n % 1 == 0 && n % 10 == 1 && n % 100 != 11 ? 0 : n % 1 == 0 && n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 1 : n % 1 == 0 && (n % 10 ==0 || (n % 10 >=5 && n % 10 <=9) || (n % 100 >=11 && n % 100 <=14 )) ? 2: 3);",
     "plurals": {

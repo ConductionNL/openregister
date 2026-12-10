@@ -3573,7 +3573,19 @@
         "You may not lock this object.": "Je mag dit object niet vergrendelen.",
         "You do not have permission to revert this object": "Je hebt geen toestemming om dit object terug te zetten",
         "You may not change this object.": "Je mag dit object niet wijzigen.",
-        "An owner cannot be set through a save. Use the ownership endpoint to hand a record over.": "Een eigenaar kan niet via opslaan worden ingesteld. Gebruik het eigendomsendpoint om een record over te dragen."
+        "An owner cannot be set through a save. Use the ownership endpoint to hand a record over.": "Een eigenaar kan niet via opslaan worden ingesteld. Gebruik het eigendomsendpoint om een record over te dragen.",
+        "Only the person who started this draft can change it.": "Alleen de persoon die dit concept is begonnen, kan het wijzigen.",
+        "You may not delete this object.": "Je mag dit object niet verwijderen.",
+        "You do not have permission to read this object.": "Je hebt geen toestemming om dit object te lezen.",
+        "You do not have permission to update this object.": "Je hebt geen toestemming om dit object bij te werken.",
+        "Watching an object requires a signed-in user": "Om een object te volgen moet je ingelogd zijn",
+        "Only the owner or an administrator may change who follows this object": "Alleen de eigenaar of een beheerder mag wijzigen wie dit object volgt",
+        "A share cannot carry more than you may do with this object": "Een deling kan niet meer toestaan dan jij met dit object mag doen",
+        "Only the owner or an administrator may change sharing on this object": "Alleen de eigenaar of een beheerder mag het delen van dit object wijzigen",
+        "Sign in to take ownership of a record": "Log in om eigenaar van een record te worden",
+        "Only the owner or an administrator may change who owns this record": "Alleen de eigenaar of een beheerder mag wijzigen wie eigenaar is van dit record",
+        "Only an administrator may assign a record to somebody else": "Alleen een beheerder mag een record aan iemand anders toewijzen",
+        "Authentication is required for this object action": "Voor deze objectactie moet je ingelogd zijn"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

@@ -3292,7 +3292,19 @@
         "You do not have permission to revert this object": "Nincs jogosultsága visszaállítani ezt az objektumot",
         "You may not change this object.": "Ezt az objektumot nem módosíthatja.",
         "An owner cannot be set through a save. Use the ownership endpoint to hand a record over.": "Tulajdonos nem állítható be mentéssel. Rekord átadásához használja a tulajdonjog végpontot.",
-        "This credential is still in use. Point these settings at another credential first, or delete with force=true.": "Ez a hitelesítő adat még használatban van. Előbb irányítsa ezeket a beállításokat egy másik hitelesítő adatra, vagy törölje force=true használatával."
+        "This credential is still in use. Point these settings at another credential first, or delete with force=true.": "Ez a hitelesítő adat még használatban van. Előbb irányítsa ezeket a beállításokat egy másik hitelesítő adatra, vagy törölje force=true használatával.",
+        "Only the person who started this draft can change it.": "Ezt a piszkozatot csak az módosíthatja, aki elkezdte.",
+        "You may not delete this object.": "Ezt az objektumot nem törölheti.",
+        "You do not have permission to read this object.": "Nincs jogosultsága olvasni ezt az objektumot.",
+        "You do not have permission to update this object.": "Nincs jogosultsága frissíteni ezt az objektumot.",
+        "Watching an object requires a signed-in user": "Objektum követéséhez be kell jelentkeznie",
+        "Only the owner or an administrator may change who follows this object": "Csak a tulajdonos vagy egy rendszergazda módosíthatja, ki követi ezt az objektumot",
+        "A share cannot carry more than you may do with this object": "Egy megosztás nem engedhet többet, mint amit Ön tehet ezzel az objektummal",
+        "Only the owner or an administrator may change sharing on this object": "Csak a tulajdonos vagy egy rendszergazda módosíthatja ennek az objektumnak a megosztását",
+        "Sign in to take ownership of a record": "Jelentkezzen be egy rekord tulajdonjogának átvételéhez",
+        "Only the owner or an administrator may change who owns this record": "Csak a tulajdonos vagy egy rendszergazda módosíthatja, kié ez a rekord",
+        "Only an administrator may assign a record to somebody else": "Csak rendszergazda rendelhet hozzá rekordot valaki máshoz",
+        "Authentication is required for this object action": "Ehhez az objektumművelethez hitelesítés szükséges"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {
