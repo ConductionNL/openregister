@@ -42,10 +42,10 @@ use OCA\OpenRegister\Service\ApiCaller\CallerRateLimiter;
 use OCA\OpenRegister\Service\ApiVersion\ApiVersion;
 use OCA\OpenRegister\Service\ApiVersion\ApiVersionLifecycle;
 use OCA\OpenRegister\Service\ApiVersion\ApiVersionNegotiation;
-use OCA\OpenRegister\Service\ApiVersion\ApiVersionNegotiator;
+use OCA\OpenRegister\Kernel\Contracts\Core\ApiVersionsInterface;
 use OCA\OpenRegister\Service\FailedAttempt;
 use OCA\OpenRegister\Service\Hardening\HardeningPolicy;
-use OCA\OpenRegister\Service\OrganisationServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface;
 use OCA\OpenRegister\Service\SecurityService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\JSONResponse;
@@ -78,7 +78,7 @@ final class AccessMiddlewareGoldenTest extends TestCase {
 	 * @return TenantQuotaMiddleware
 	 */
 	private function tenant(?IUser $user, ?Organisation $org, bool $admin=false, ?LoggerInterface $logger=null): TenantQuotaMiddleware {
-		$orgs = $this->createMock(OrganisationServiceInterface::class);
+		$orgs = $this->createMock(TenancyInterface::class);
 		$orgs->method('getActiveOrganisation')->willReturn($org);
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
@@ -184,7 +184,7 @@ final class AccessMiddlewareGoldenTest extends TestCase {
 	}
 
 	public function testTenantLetsARequestThroughWhenTheOrganisationCannotLoad(): void {
-		$orgs = $this->createMock(OrganisationServiceInterface::class);
+		$orgs = $this->createMock(TenancyInterface::class);
 		$orgs->method('getActiveOrganisation')->willThrowException(new RuntimeException('db gone'));
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($this->user());
@@ -476,7 +476,7 @@ final class AccessMiddlewareGoldenTest extends TestCase {
 		$request->method('getRemoteAddress')->willReturn('10.0.0.9');
 		$request->method('getMethod')->willReturn('GET');
 		$recorder->method('principal')->willReturn('caller-1');
-		$negotiator = $this->createMock(ApiVersionNegotiator::class);
+		$negotiator = $this->createMock(ApiVersionsInterface::class);
 		$served = null;
 		if ($version !== null) {
 			$served = new ApiVersion(id: $version, lifecycle: new ApiVersionLifecycle(status: ApiVersion::STATUS_SUPPORTED));

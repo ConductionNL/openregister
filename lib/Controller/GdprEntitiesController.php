@@ -28,13 +28,13 @@ namespace OCA\OpenRegister\Controller;
 
 use DateTime;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
+use OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface;
 use OCA\OpenRegister\Controller\Support\GdprEntitiesControllerServices;
 use OCA\OpenRegister\Controller\Support\OrganisationScopeFilter;
 use OCA\OpenRegister\Kernel\Contracts\Files\EntityMentionDecisionsInterface;
 use OCA\OpenRegister\Db\GdprEntity;
 use OCA\OpenRegister\Db\GdprEntityMapperInterface;
 use OCA\OpenRegister\Service\Decision\DecisionVisibilityInterface;
-use OCA\OpenRegister\Service\OrganisationServiceInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
@@ -113,9 +113,9 @@ class GdprEntitiesController extends Controller {
 	/**
 	 * Org-scoping helper
 	 *
-	 * @var OrganisationServiceInterface
+	 * @var TenancyInterface
 	 */
-	private readonly OrganisationServiceInterface $organisationService;
+	private readonly TenancyInterface $organisationService;
 
 	/**
 	 * Masks another reviewer's hidden decision
@@ -951,7 +951,7 @@ class GdprEntitiesController extends Controller {
 	 * @return array<int, string> Accessible organisation UUIDs.
 	 */
 	private function accessibleOrganisationUuids(): array {
-		$uuid = (string)$this->organisationService->getActiveOrganisation()?->getUuid();
+		$uuid = (string)$this->organisationService->activeOrganisationUuid();
 		if ($uuid === '') {
 			return [];
 		}

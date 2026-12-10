@@ -29,7 +29,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Notifications\Db\Watcher;
 use OCA\OpenRegister\Notifications\Service\Timeline\EntryMentionService;
-use OCA\OpenRegister\Service\DeepLinkRegistryServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AppDeepLinksInterface;
 use OCA\OpenRegister\Service\Interaction\AddressedObject;
 use OCA\OpenRegister\Service\Interaction\WatcherServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
@@ -175,7 +175,7 @@ class EntryMentionGoldenTest extends TestCase {
 			}
 		);
 
-		$deepLinks = $this->createMock(DeepLinkRegistryServiceInterface::class);
+		$deepLinks = $this->createMock(AppDeepLinksInterface::class);
 		$deepLinks->method('resolveUrl')->willReturn(null);
 		$urls = $this->createMock(IURLGenerator::class);
 		$urls->method('linkToRouteAbsolute')->willReturnCallback(
@@ -197,7 +197,7 @@ class EntryMentionGoldenTest extends TestCase {
 			ObjectAccessInterface::class => $permissions,
 			INotificationManager::class => $notifications,
 			LoggerInterface::class => $logger,
-			DeepLinkRegistryServiceInterface::class => $deepLinks,
+			AppDeepLinksInterface::class => $deepLinks,
 			IURLGenerator::class => $urls,
 		];
 
