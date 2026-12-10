@@ -8,3 +8,4 @@
 - 2026-12-10T09:43:24Z run start (acct5, lease app-widget-kit-4). #3412 open (clean, waits review); hydra#835 open. PR nextcloud-vue#3413 (gallery 1.3 stats-block sample, stacked on #3412) MERGE PLEASE queued
 - 2026-12-10T09:45:43Z PR nextcloud-vue#3414 (gallery 1.3 stages sample + CnTimelineStages autoScroll, stacked on #3413) MERGE PLEASE queued
 - 2026-12-10T09:46:33Z PR nextcloud-vue#3415 (gallery set skips legacy aliases, baseline 11) MERGE PLEASE queued
+- 2026-12-10T09:48:24Z PR nextcloud-vue#3416 (gallery 1.3 tabs strip, baseline 10) MERGE PLEASE queued
