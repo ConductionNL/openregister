@@ -132,4 +132,11 @@ class SchemaVersioningServiceTest extends TestCase {
 		$cs = new SchemaChangeSet([['property' => 'x', 'kind' => 'added']], SchemaChangeSet::CLASS_COMPATIBLE, 'minor');
 		$this->assertSame('1.3.0', $this->service->nextVersion($existing, $cs));
 	}
+
+	public function testTheLatestBreakingChangeIsAskedOfTheChangelog(): void {
+		$since = new \DateTime('-30 days');
+		$entry = new \OCA\OpenRegister\Db\SchemaChangelog();
+		$this->changelogMapper->expects($this->once())->method('findLatestBreakingSince')->with(12, $since)->willReturn($entry);
+		$this->assertSame($entry, $this->service->latestBreakingSince(schemaId: 12, since: $since));
+	}
 }
