@@ -176,6 +176,29 @@ final class NestedMatchPath {
 	}//end valueIn()
 
 	/**
+	 * The value a nested condition compares, with a JSON object hidden from `$contains`.
+	 *
+	 * The list query's `$contains` holds only for a JSON array, so a JSON object
+	 * at the path reads as missing whenever the condition uses `$contains`.
+	 *
+	 * @param mixed $value     The value at the path.
+	 * @param mixed $condition The condition as written in the rule.
+	 *
+	 * @return mixed The value, or null for an object under `$contains`.
+	 *
+	 * @spec openspec/specs/row-field-level-security/spec.md
+	 */
+	public static function containable(mixed $value, mixed $condition): mixed {
+		if (is_array($value) === true && array_is_list($value) === false
+			&& is_array($condition) === true && array_key_exists('$contains', $condition) === true
+		) {
+			return null;
+		}
+
+		return $value;
+	}//end containable()
+
+	/**
 	 * Whether one operator and its operand are supported.
 	 *
 	 * @param string $operator The operator.

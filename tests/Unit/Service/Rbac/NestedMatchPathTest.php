@@ -124,4 +124,16 @@ class NestedMatchPathTest extends TestCase {
 		$this->assertNull($path->valueIn(['permissions.viewers' => ['g1']]));
 		$this->assertNull($path->valueIn([]));
 	}//end testValueIn()
+
+	/**
+	 * A JSON object at the path never satisfies `$contains`, as on the list query.
+	 *
+	 * @return void
+	 */
+	public function testContainableHidesAnObjectFromContains(): void {
+		$this->assertNull(NestedMatchPath::containable(value: ['x' => 'alice'], condition: ['$contains' => 'alice']));
+		$this->assertSame(['alice'], NestedMatchPath::containable(value: ['alice'], condition: ['$contains' => 'alice']));
+		$this->assertSame(['x' => 'alice'], NestedMatchPath::containable(value: ['x' => 'alice'], condition: ['$exists' => true]));
+		$this->assertSame('alice', NestedMatchPath::containable(value: 'alice', condition: ['$contains' => 'alice']));
+	}//end testContainableHidesAnObjectFromContains()
 }//end class
