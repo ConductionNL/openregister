@@ -246,4 +246,125 @@ test.describe('register-i18n — a translatable field in the record form', () =>
 			await setLanguage(original)
 		}
 	})
+	/**
+	 * Each language row edits its own translation: the user changes the NL
+	 * row, fills the empty EN row and changes the non-translatable `code`
+	 * beside them in the same form. Saved, the record holds both languages
+	 * and the new code; opened again, each row shows its own language's text.
+	 *
+	 * @e2e register-i18n::edit-translations-via-language-tabs
+	 */
+	test('each language row edits its own translation, the other fields stay editable', async ({ page }) => {
+		const item = await seed(['nl', 'en'])
+		const dialog = await openEditDialog(page, item)
+		const editor = await openTranslationEditor(dialog)
+
+		await expect(editor.locator('.translation-field-editor__lang-badge')).toHaveText(['NL', 'EN'])
+		await inputFor(editor, 'nl').fill('Een groene bank in het park')
+		await inputFor(editor, 'en').fill('A green bench in the park')
+
+		// The non-translatable code stays editable next to the language rows.
+		const codeRow = dialog.locator('tr').filter({ has: page.locator('span[title="Property: code"]') })
+		await codeRow.click()
+		const code = codeRow.locator('input:visible').first()
+		await code.fill('B-groen')
+		await code.press('Tab')
+
+		await dialog.getByRole('button', { name: 'Save', exact: true }).click()
+		await expect.poll(async () => {
+			const res = await api.get(`${API}/objects/${item.registerId}/${schemaId}/${item.uuid}?_translations=all`)
+			const body = await res.json()
+			return { omschrijving: body.omschrijving, code: body.code }
+		}, { timeout: 30_000 }).toEqual({
+			omschrijving: { nl: 'Een groene bank in het park', en: 'A green bench in the park' },
+			code: 'B-groen',
+		})
+
+		// Opened again, each row reads its own language.
+		await page.keyboard.press('Escape')
+		const again = await openTranslationEditor(await openEditDialog(page, item))
+		await expect(inputFor(again, 'nl')).toHaveValue('Een groene bank in het park')
+		await expect(inputFor(again, 'en')).toHaveValue('A green bench in the park')
+	})
+
+	/**
+	 * A new record's form opens with the register's default language (nl)
+	 * as the first row, empty; the user fills the EN row as well before the
+	 * first save, and the record is created with both translations.
+	 *
+	 * @e2e register-i18n::create-object-defaults-to-default-language-tab
+	 */
+	test('a new record starts on the default language and takes other languages before its first save', async ({ page }) => {
+		const item = await seed(['nl', 'en'])
+		await page.goto(`/index.php/apps/openregister/objects/${item.registerId}/${schemaId}/${item.uuid}`)
+		await page.getByRole('button', { name: 'Actions' }).first().click()
+		await page.getByRole('menuitem', { name: 'Add Object' }).click()
+		const form = page.getByRole('dialog', { name: 'Add Object' })
+		await expect(form.locator('span[title="Property: omschrijving"]')).toBeVisible({ timeout: 30_000 })
+
+		const title = `Nieuw bankje ${RUN}`
+		const titelRow = form.locator('tr').filter({ has: page.locator('span[title="Property: titel"]') })
+		await titelRow.click()
+		const titel = titelRow.locator('input:visible').first()
+		await titel.fill(title)
+		await titel.press('Tab')
+
+		const editor = await openTranslationEditor(form)
+		await expect(editor.locator('.translation-field-editor__lang-badge').first()).toHaveText('NL')
+		await expect(editor.locator('.translation-field-editor__input').first()).toHaveAttribute('lang', 'nl')
+		await expect(inputFor(editor, 'nl')).toHaveValue('')
+		await inputFor(editor, 'nl').fill('Een nieuwe bank')
+		await inputFor(editor, 'en').fill('A new bench')
+
+		const created = page.waitForResponse((res) => res.request().method() === 'POST'
+			&& res.url().includes(`/objects/${item.registerId}/${schemaId}`))
+		await form.getByRole('button', { name: 'Create' }).click()
+		const response = await created
+		expect(response.status(), await response.text()).toBeLessThan(300)
+		const body = await response.json()
+		const uuid = String(body['@self']?.id ?? body.id)
+		seeded.push({ registerId: item.registerId, uuid, title })
+
+		const stored = await api.get(`${API}/objects/${item.registerId}/${schemaId}/${uuid}?_translations=all`)
+		expect(stored.status(), await stored.text()).toBe(200)
+		expect((await stored.json()).omschrijving).toEqual({ nl: 'Een nieuwe bank', en: 'A new bench' })
+	})
+	/**
+	 * The schema's property form offers a Translatable switch for a string
+	 * property; switched on, the property is stored with `translatable: true`.
+	 * A number property gets no switch.
+	 *
+	 * @e2e register-i18n::translatable-flag-in-schema-ui-editor
+	 */
+	test('the property form marks a string property translatable', async ({ page }) => {
+		await page.goto(`/index.php/apps/openregister/schemas/${schemaId}`, { waitUntil: 'domcontentloaded' })
+		const add = page.locator('[data-testid="add-schema-property"]').first()
+		if (!(await add.isVisible().catch(() => false))) {
+			await page.getByRole('button', { name: /actions/i }).first().click()
+		}
+		await add.click()
+		const dialog = page.getByRole('dialog', { name: /Add Property to/ })
+		await expect(dialog.locator('[data-testid="property-titles"]')).toBeVisible({ timeout: 30_000 })
+		const pickType = async (type: string) => {
+			await dialog.locator('.ASP-selectContainer').first().locator('.v-select').first().click()
+			await page.getByRole('option', { name: type, exact: true }).click()
+		}
+		const translatable = dialog.getByText('Translatable', { exact: true })
+
+		// CONTROL: a number cannot be translated, so it gets no switch.
+		await pickType('number')
+		await expect(translatable).toHaveCount(0)
+
+		await dialog.getByLabel('Title*').fill('samenvatting')
+		await pickType('string')
+		await expect(translatable).toBeVisible()
+		await translatable.click()
+		await dialog.getByRole('button', { name: 'Add', exact: true }).click()
+		await expect(dialog.getByText('Property successfully added')).toBeVisible({ timeout: 30_000 })
+
+		const stored = await (await api.get(`${API}/schemas/${schemaId}`)).json()
+		expect(stored.properties.samenvatting).toMatchObject({ type: 'string', translatable: true })
+		// The property that was already translatable keeps its flag.
+		expect(stored.properties.omschrijving.translatable).toBe(true)
+	})
 })
