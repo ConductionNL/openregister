@@ -42,7 +42,6 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Contract\SearchOptions;
-use OCA\OpenRegister\Search\Db\ViewMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\ObjectDateEventsSourceInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCP\IDateTimeZone;
@@ -307,10 +306,10 @@ class ObjectCalendarFeedService implements ObjectDateEventsSourceInterface {
 	 * @return array{name: string, schemaId: null, viewId: string} The scope.
 	 */
 	private function viewScope(string $viewId): array {
-		$view = $this->sources->views->find($viewId);
+		$view = $this->sources->views->find(viewId: $viewId);
 
 		return [
-			'name' => $this->displayName(candidate: (string)$view->getName()),
+			'name' => $this->displayName(candidate: (string)$view->name),
 			'schemaId' => null,
 			'viewId' => $viewId,
 		];

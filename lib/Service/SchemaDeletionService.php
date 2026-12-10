@@ -89,13 +89,6 @@ class SchemaDeletionService implements SchemaTeardownInterface {
 	public const ACTION_CASCADE_DELETE = 'schema.cascade_delete';
 
 	/**
-	 * Audit action recorded once for a teardown an operator forced.
-	 *
-	 * @var string
-	 */
-	public const ACTION_FORCED_TEARDOWN = 'schema.teardown_forced';
-
-	/**
 	 * Trigger context for objects removed because their schema is being deleted.
 	 *
 	 * @var string

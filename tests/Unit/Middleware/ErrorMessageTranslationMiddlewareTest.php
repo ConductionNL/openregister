@@ -55,6 +55,10 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 					'API version %s has been withdrawn. Use version %s.' => 'API-versie %s is ingetrokken. Gebruik versie %s.',
 					'No transition allows moving "%s" from "%s" to "%s".' => 'Geen overgang staat toe om "%s" van "%s" naar "%s" te zetten.',
 					'Object %s not found' => 'Object %s niet gevonden',
+					'"%s" cannot be "%s" while "%s" is "%s". Allowed: %s.' => '"%s" kan niet "%s" zijn zolang "%s" "%s" is. Toegestaan: %s.',
+					'Required when %s' => 'Verplicht als %s',
+					'Validation failed' => 'Validatie mislukt',
+					'title' => 'titel',
 				];
 
 				return vsprintf(($nl[$text] ?? $text), $parameters);
@@ -517,4 +521,82 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 
 		$this->assertSame([403, 'You may not change this object.'], [$out->getStatus(), $out->getData()['message']]);
 	}//end testATranslatorFailureKeepsTheRefusal()
+
+	/**
+	 * REQ-I18N-BE-003: the findings in `errors` read Dutch; property names and codes stay.
+	 *
+	 * @return void
+	 */
+	public function testFindingsInsideErrorsAreTranslated(): void {
+		$response = new JSONResponse(
+			[
+				'message' => 'Validation failed',
+				'errors' => [
+					['property' => 'title', 'code' => 'required-when', 'message' => 'Required when requestType eq Klacht'],
+					['property' => 'title', 'code' => 'title', 'error' => 'You may not change this object.'],
+				],
+			],
+			422
+		);
+
+		$out = $this->middleware()->afterController(null, 'create', $response);
+
+		$this->assertSame(
+			[
+				'message' => 'Validatie mislukt',
+				'errors' => [
+					['property' => 'title', 'code' => 'required-when', 'message' => 'Verplicht als requestType eq Klacht'],
+					['property' => 'title', 'code' => 'title', 'error' => 'Je mag dit object niet wijzigen.'],
+				],
+			],
+			$out->getData()
+		);
+	}//end testFindingsInsideErrorsAreTranslated()
+
+	/**
+	 * A guard's `property => sentence` map: a sentence matching a template reads Dutch,
+	 * a code or identifier that happens to be a catalogue key is never looked up.
+	 *
+	 * @return void
+	 */
+	public function testAPropertyMapTranslatesTemplatesOnly(): void {
+		$response = new JSONResponse(
+			[
+				'error' => '"subtype" cannot be "x" while "type" is "a". Allowed: b, c.',
+				'errors' => [
+					'code' => 'title',
+					'message' => '"subtype" cannot be "x" while "type" is "a". Allowed: b, c.',
+					'subtype' => '"subtype" cannot be "x" while "type" is "a". Allowed: b, c.',
+					'object' => 'title',
+					'status' => 422,
+				],
+			],
+			422
+		);
+
+		$out = $this->middleware()->afterController(null, 'update', $response);
+
+		$dutch = '"subtype" kan niet "x" zijn zolang "type" "a" is. Toegestaan: b, c.';
+		$this->assertSame(
+			[
+				'error' => $dutch,
+				'errors' => ['code' => 'title', 'message' => $dutch, 'subtype' => $dutch, 'object' => 'title', 'status' => 422],
+			],
+			$out->getData()
+		);
+	}//end testAPropertyMapTranslatesTemplatesOnly()
+
+	/**
+	 * A 2xx answer's errors are left alone, and a broken translator keeps the findings.
+	 *
+	 * @return void
+	 */
+	public function testFindingsOutsideARefusalOrWithABrokenTranslatorStay(): void {
+		$findings = ['errors' => [['property' => 'title', 'message' => 'Required when a eq b'], 'title' => 'Required when a eq b']];
+
+		$ok = $this->middleware()->afterController(null, 'x', new JSONResponse($findings, 200));
+		$broken = $this->middleware(broken: true)->afterController(null, 'x', new JSONResponse($findings, 400));
+
+		$this->assertSame([$findings, $findings], [$ok->getData(), $broken->getData()]);
+	}//end testFindingsOutsideARefusalOrWithABrokenTranslatorStay()
 }//end class
