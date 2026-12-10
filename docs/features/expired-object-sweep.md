@@ -24,13 +24,16 @@ configuration:
 }
 ```
 
-- **`action`** is `delete` or `anonymise`, the default for every object.
+- **`action`** is `delete`, `anonymise`, `archive` or `keep_indefinite`, the
+  default for every object.
 - **`keep`** names the properties an anonymisation leaves as they are.
-- **`actionField`** (optional) names a property whose value, `delete` or
-  `anonymise`, overrides the action for that object. Any other value falls
-  back to `action`. Portaliq uses it so each form binding can choose.
+- **`actionField`** (optional) names a property whose value, one of the
+  actions, overrides the action for that object. `destroy` is read as
+  `delete`, the word a retention rule register (shillinq's) uses. Any other
+  value falls back to `action`. Portaliq uses it so each form binding can
+  choose.
 
-A schema save is refused when the action is not `delete` or `anonymise`, or
+A schema save is refused when the action is not one of the four, or
 when `keep` or `actionField` names a property the schema does not have. The
 message names what is wrong and, for the action, the allowed values.
 
@@ -61,9 +64,16 @@ oldest first, up to the batch size, and for each one:
    are removed, its expiry is cleared, and the audit trail gets an
    `expiry.anonymised` entry naming the kept properties. Validation does not
    run for this write, because required answers become empty.
+4. **Archive:** the object gets the archive marker with the system as
+   archiver, its expiry is cleared, and the audit trail gets an
+   `expiry.archived` entry. Its data and files stay. An archived object
+   refuses writes, leaves the working lists and stays readable by id and
+   through the archived list (`_archived=only`).
+5. **Keep indefinitely:** the object stays as it is, its expiry is cleared so
+   no later run takes it, and the audit trail gets an `expiry.kept` entry.
 
 Each run logs one line per schema: how many objects were deleted, anonymised,
-held, failed, and left for the next run.
+archived, kept, held, failed, and left for the next run.
 
 | App config key | Default | Meaning |
 | --- | --- | --- |

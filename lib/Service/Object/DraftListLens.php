@@ -143,7 +143,7 @@ class DraftListLens {
 	 */
 	private function asked(mixed $raw): ?string {
 		$word = self::wordOf(raw: $raw);
-		if (in_array($word, [self::ANY, self::NONE], true) === true) {
+		if (in_array($word, [self::ANY, self::NONE, self::ONLY], true) === true) {
 			return $word;
 		}
 

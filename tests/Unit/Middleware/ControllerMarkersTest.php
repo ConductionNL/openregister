@@ -24,7 +24,7 @@ use OCA\OpenRegister\Controller\RegistersController;
 use OCA\OpenRegister\Controller\SchemasController;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaChangelog;
-use OCA\OpenRegister\Db\SchemaChangelogMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaEvolutionInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\EnvelopedDefinitionControllerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\SchemaChangeReportingControllerInterface;
@@ -115,8 +115,8 @@ final class ControllerMarkersTest extends TestCase {
 		$entry->setSchemaId(12);
 		$entry->setVersion('2.0.0');
 		$entry->setCreated(new DateTime('2026-11-12T09:30:00+00:00'));
-		$changelog = $this->createMock(SchemaChangelogMapperInterface::class);
-		$changelog->method('findLatestBreakingSince')->willReturn($entry);
+		$changelog = $this->createMock(SchemaEvolutionInterface::class);
+		$changelog->method('latestBreakingSince')->willReturn($entry);
 
 		$response = (new SchemaChangeHeaderMiddleware($request, $schemas, $changelog))
 			->afterController($controller, $method, new JSONResponse([]));

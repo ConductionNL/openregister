@@ -28,6 +28,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Integration;
 use OCA\OpenRegister\Kernel\Contracts\McpToolCallRefused;
 use OCA\OpenRegister\Service\Credential\CredentialAccessDeniedException;
 use OCA\OpenRegister\Service\Credential\CredentialBrokerService;
+use OCA\OpenRegister\Service\Credential\CredentialUpstreamException;
 use OCA\OpenRegister\Service\Integration\McpToolClient;
 use OCP\Http\Client\IClient;
 use OCP\Http\Client\IClientService;
@@ -273,4 +274,75 @@ class McpToolClientTest extends TestCase {
 		$this->expectExceptionMessage('gave no answer');
 		$this->mcp->callTool('https://mcp.example.org/mcp', 'lookup', []);
 	}//end testAnAnswerWithoutTheCallsIdIsRefused()
+	public function testABrokeredServerWithoutAPathIsPostedToTheRoot(): void {
+		$this->broker->method('resolveInjectable')->willReturn(null);
+		$paths   = [];
+		$answers = [
+			['status' => 200, 'headers' => [], 'body' => self::initialized()],
+			['status' => 202, 'headers' => [], 'body' => ''],
+			['status' => 200, 'headers' => [], 'body' => '{"jsonrpc":"2.0","id":2,"result":{"content":"not a list"}}'],
+		];
+		$this->broker->method('request')->willReturnCallback(
+			function (string $credentialId, string $appId, string $method, string $path) use (&$answers, &$paths): array {
+				$paths[] = $path;
+				return array_shift($answers);
+			}
+		);
+
+		$result = $this->mcp->callTool('https://mcp.example.org', 'lookup', [], 'cred-3');
+
+		$this->assertSame(['/', '/', '/'], $paths);
+		$this->assertSame(['content' => [], 'structuredContent' => null, 'isError' => false], $result, 'a content that is not a list reads as none');
+	}//end testABrokeredServerWithoutAPathIsPostedToTheRoot()
+
+	public function testABrokerThatDeniesTheCredentialIsRefused(): void {
+		$this->broker->method('resolveInjectable')->willReturn(null);
+		$this->broker->expects($this->once())->method('request')->willThrowException(new CredentialAccessDeniedException('no'));
+
+		$this->expectException(McpToolCallRefused::class);
+		$this->expectExceptionMessage('The credential for the MCP server may not be used by this flow.');
+		$this->mcp->callTool('https://mcp.example.org/mcp', 'lookup', [], 'cred-4');
+	}//end testABrokerThatDeniesTheCredentialIsRefused()
+
+	public function testABrokerThatCannotReachTheServerIsRefused(): void {
+		$this->broker->method('resolveInjectable')->willReturn(null);
+		$this->broker->expects($this->once())->method('request')->willThrowException(new CredentialUpstreamException('502'));
+
+		$this->expectException(McpToolCallRefused::class);
+		$this->expectExceptionMessage('The MCP server could not be reached.');
+		$this->mcp->callTool('https://mcp.example.org/mcp', 'lookup', [], 'cred-5');
+	}//end testABrokerThatCannotReachTheServerIsRefused()
+
+	public function testAStreamedBodyAndABatchAnswerAreRead(): void {
+		$stream = fopen('php://memory', 'r+');
+		fwrite($stream, self::initialized());
+		rewind($stream);
+		$first = $this->createMock(IResponse::class);
+		$first->method('getStatusCode')->willReturn(200);
+		$first->method('getBody')->willReturn($stream);
+		$first->method('getHeaders')->willReturn([]);
+		$responses = [$first, $this->response(202, ''), $this->response(200, '[{"jsonrpc":"2.0","id":9,"result":{}},"noise",{"jsonrpc":"2.0","id":2,"result":{"content":[{"type":"text","text":"b"}],"isError":true}}]')];
+		$client  = $this->createMock(IClient::class);
+		$client->method('post')->willReturnCallback(static function () use (&$responses): IResponse {
+			return array_shift($responses);
+		});
+		$clients = $this->createMock(IClientService::class);
+		$clients->method('newClient')->willReturn($client);
+
+		$result = (new McpToolClient($clients, $this->broker))->callTool('https://mcp.example.org/mcp', 'lookup', []);
+
+		$this->assertSame(['content' => [['type' => 'text', 'text' => 'b']], 'structuredContent' => null, 'isError' => true], $result);
+	}//end testAStreamedBodyAndABatchAnswerAreRead()
+
+	public function testAJsonRpcErrorWithoutAMessageSaysSo(): void {
+		$this->answer([
+			$this->response(200, self::initialized()),
+			$this->response(202, ''),
+			$this->response(200, '{"jsonrpc":"2.0","id":2,"error":{"code":-32000,"message":"  "}}'),
+		]);
+
+		$this->expectException(McpToolCallRefused::class);
+		$this->expectExceptionMessage('The MCP server refused the call: no reason given.');
+		$this->mcp->callTool('https://mcp.example.org/mcp', 'lookup', []);
+	}//end testAJsonRpcErrorWithoutAMessageSaysSo()
 }//end class
