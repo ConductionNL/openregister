@@ -1,5 +1,7 @@
 {
     "translations": {
+        "\"%s\" cannot be \"%s\" while \"%s\" is \"%s\". Allowed: %s.": "\"%s\" nuk mund të jetë \"%s\" ndërsa \"%s\" është \"%s\". Lejohet: %s.",
+        "Required when %s": "E detyrueshme kur %s",
         "Unknown verb: %s": "Veprim të drejtash i panjohur: %s",
         "Invalid permissions: %s": "Leje të pavlefshme: %s",
         "Unknown integration: %s": "Integrim i panjohur: %s",

@@ -1,5 +1,7 @@
 {
     "translations": {
+        "\"%s\" cannot be \"%s\" while \"%s\" is \"%s\". Allowed: %s.": "\"%s\" nie może mieć wartości \"%s\", gdy \"%s\" ma wartość \"%s\". Dozwolone: %s.",
+        "Required when %s": "Wymagane, gdy %s",
         "Unknown verb: %s": "Nieznane działanie uprawnień: %s",
         "Invalid permissions: %s": "Nieprawidłowe uprawnienia: %s",
         "Unknown integration: %s": "Nieznana integracja: %s",
