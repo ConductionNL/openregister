@@ -83,7 +83,6 @@ final class A18InterfaceBindingsTest extends TestCase {
 		PartyService::class => [
 			'Notifications/Service/ExampleSet/ExampleSetTimelineEntries.php',
 			'Service/ExampleSet/ExampleSetAppointments.php',
-			'Service/ExampleSet/ExampleSetCasePlans.php',
 			'Service/ProcessesServiceBindings.php',
 		],
 	];

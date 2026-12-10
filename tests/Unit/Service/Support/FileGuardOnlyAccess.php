@@ -58,6 +58,10 @@ final class FileGuardOnlyAccess implements ObjectAccessInterface {
 		throw new LogicException('Not used by the whole-table delete.');
 	}
 
+	public function clearInheritFromPublicCache(?int $schemaId=null): void {
+		throw new LogicException('Not used by the whole-table delete.');
+	}
+
 	public function assertFileWritable(ObjectEntity $object): void {
 		(new FileWriteGuard())->assertWritable(object: $object);
 	}

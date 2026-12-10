@@ -4970,6 +4970,7 @@ OC.L10N.register(
     "Transform \"{type}\" (kept as stored)" : "Μετασχηματισμός \"{type}\" (διατηρείται όπως είναι αποθηκευμένος)",
     "Transform for row {number}" : "Μετασχηματισμός για τη γραμμή {number}",
     "Transform of row {number}:" : "Μετασχηματισμός της γραμμής {number}:",
+    "Translatable" : "Μεταφράσιμο",
     "Translate" : "Μετάφραση",
     "Translate record fields with the provider Nextcloud's Task Processing offers. Nothing is sent until you choose it and confirm." : "Μεταφράστε τα πεδία εγγραφών με τον πάροχο που προσφέρει το Task Processing του Nextcloud. Δεν αποστέλλεται τίποτα μέχρι να τον επιλέξετε και να επιβεβαιώσετε.",
     "Translation" : "Μετάφραση",

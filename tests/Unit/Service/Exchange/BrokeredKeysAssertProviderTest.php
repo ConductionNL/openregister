@@ -15,11 +15,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Exchange;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Service\Credential\CredentialBrokerService;
 use OCA\OpenRegister\Service\Credential\CredentialStore;
-use OCA\OpenRegister\Service\Credential\OAuth2CredentialObjects;
 use OCA\OpenRegister\Service\Exchange\BrokeredKeys;
 use OCA\OpenRegister\Service\Exchange\ExportKeyException;
+use OCA\OpenRegister\Tests\Unit\Support\BrokerOverCredentialObjects;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -34,6 +33,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
  */
 final class BrokeredKeysAssertProviderTest extends TestCase {
+	use BrokerOverCredentialObjects;
 
 	/**
 	 * A key stored under the same provider passes.
@@ -109,9 +109,7 @@ final class BrokeredKeysAssertProviderTest extends TestCase {
 	 */
 	private function keys(ObjectOperationsInterface $objects): BrokeredKeys {
 		return new BrokeredKeys(
-			$this->createMock(CredentialBrokerService::class),
-			new OAuth2CredentialObjects($objects),
-			$this->createMock(CredentialStore::class),
+			$this->brokerOver(objects: $objects, store: $this->createMock(CredentialStore::class)),
 			$this->createMock(LoggerInterface::class)
 		);
 	}

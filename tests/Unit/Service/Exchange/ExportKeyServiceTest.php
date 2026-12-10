@@ -36,13 +36,13 @@ use OCA\OpenRegister\Service\Credential\CredentialBrokerService;
 use OCA\OpenRegister\Service\Credential\CredentialMint;
 use OCA\OpenRegister\Service\Credential\CredentialMintOptions;
 use OCA\OpenRegister\Service\Credential\CredentialStore;
-use OCA\OpenRegister\Service\Credential\OAuth2CredentialObjects;
 use OCA\OpenRegister\Service\Exchange\BrokeredKeys;
 use OCA\OpenRegister\Service\Exchange\EncryptedSetException;
 use OCA\OpenRegister\Service\Exchange\EncryptedSetHeader;
 use OCA\OpenRegister\Service\Exchange\ExportKeyException;
 use OCA\OpenRegister\Service\Exchange\ExportKeyService;
 use PHPUnit\Framework\MockObject\MockObject;
+use OCA\OpenRegister\Tests\Unit\Support\BrokerOverCredentialObjects;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use RuntimeException;
@@ -79,6 +79,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
  */
 class ExportKeyServiceTest extends TestCase {
+	use BrokerOverCredentialObjects;
 
 	private const ORG = 'org-a';
 
@@ -106,9 +107,9 @@ class ExportKeyServiceTest extends TestCase {
 	private ExportKeyService $service;
 
 	protected function setUp(): void {
-		$this->broker  = $this->createMock(CredentialBrokerService::class);
 		$this->objects = $this->createMock(ObjectOperationsInterface::class);
 		$this->store   = $this->createMock(CredentialStore::class);
+		$this->broker  = $this->brokerOver(objects: $this->objects, store: $this->store);
 		$this->audit   = $this->createMock(AuditTrailMapperInterface::class);
 
 		$this->audit->method('recordExport')->willReturnCallback(function (ExportOutcome $export): AuditTrail {
@@ -152,7 +153,7 @@ class ExportKeyServiceTest extends TestCase {
 			}
 		};
 
-		$keys          = new BrokeredKeys($this->broker, new OAuth2CredentialObjects($this->objects), $this->store, $logger);
+		$keys          = new BrokeredKeys($this->broker, $logger);
 		$this->service = new ExportKeyService($keys, $this->audit, $logger);
 	}//end setUp()
 
@@ -326,7 +327,7 @@ class ExportKeyServiceTest extends TestCase {
 			}
 		};
 		$service = new ExportKeyService(
-			new BrokeredKeys($this->broker, new OAuth2CredentialObjects($this->objects), $this->store, $logger),
+			new BrokeredKeys($this->broker, $logger),
 			$audit,
 			$logger
 		);

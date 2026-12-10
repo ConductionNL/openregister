@@ -4970,6 +4970,7 @@ OC.L10N.register(
     "Transform \"{type}\" (kept as stored)" : "Trasformazzjoni \"{type}\" (miżmuma kif maħżuna)",
     "Transform for row {number}" : "Trasformazzjoni għar-ringiela {number}",
     "Transform of row {number}:" : "Trasformazzjoni tar-ringiela {number}:",
+    "Translatable" : "Traduċibbli",
     "Translate" : "Ittraduċi",
     "Translate record fields with the provider Nextcloud's Task Processing offers. Nothing is sent until you choose it and confirm." : "Ittraduċi l-kampijiet tar-rekord bil-fornitur li joffri Task Processing ta' Nextcloud. Xejn ma jintbagħat sakemm tagħżel u tikkonferma.",
     "Translation" : "Traduzzjoni",
