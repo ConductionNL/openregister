@@ -5,7 +5,7 @@
   "or a file naming OCA\\OpenRegister\\AppInfo\\ that is not listed here. Entries that no longer occur are",
   "allowed; a cleanup PR regenerates the file to shrink it. Never add an entry to get a green build."
  ],
- "generated_on": "01d39ce402c8",
+ "generated_on": "7dacdfc57b9e",
  "components": "sigrid.components.yaml",
  "scope_excludes": [
   ".*/[.]cache/.*",
@@ -1466,8 +1466,6 @@
   "lib/Service/Config/Types/FlowShareableConfigType.php -> lib/Service/Flow/FlowCaller.php",
   "lib/Service/Config/Types/FlowShareableConfigType.php -> lib/Service/Flow/FlowService.php",
   "lib/Service/Config/Types/RegisterSchemaShareableConfigType.php -> lib/Service/RegisterService.php",
-  "lib/Service/Configuration/AppImportJobRecorder.php -> lib/Db/AuditTrailMapperInterface.php",
-  "lib/Service/Configuration/CacheHandler.php -> lib/Service/OrganisationServiceInterface.php",
   "lib/Service/Configuration/ConfigurationImportRecords.php -> lib/Db/MappingMapperInterface.php",
   "lib/Service/Configuration/ConfigurationServiceRegistrar.php -> lib/Db/AuditTrailMapperInterface.php",
   "lib/Service/Configuration/ConfigurationServiceRegistrar.php -> lib/Db/MagicMapperInterface.php",
@@ -1509,7 +1507,6 @@
   "lib/Service/Configuration/SeedDirectoryImporter.php -> lib/Service/AppConfigurationImporterInterface.php",
   "lib/Service/Configuration/SeedDirectoryImporter.php -> lib/Service/CauseFrame.php",
   "lib/Service/Configuration/SeedDirectoryImporter.php -> lib/Service/WriteCause.php",
-  "lib/Service/ConfigurationDeployment/ConfigurationSeedService.php -> lib/Service/SettingsServiceInterface.php",
   "lib/Service/ConfigurationService.php -> lib/Service/SystemOperationContext.php",
   "lib/Service/ConfigurationTransferInterface.php -> lib/Service/AppConfigurationImporterInterface.php",
   "lib/Service/Connection/ConnectionRegistryReader.php -> lib/Service/ObjectService.php",
