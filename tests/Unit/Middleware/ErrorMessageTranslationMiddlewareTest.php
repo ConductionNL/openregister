@@ -116,7 +116,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 	/**
 	 * The fixed refusals of the integration links (calendar, Deck, mail, contact, task,
 	 * note, Talk, xWiki, OpenProject, Polls, Cospend, Analytics, Photos, shares) are keys
-	 * in every backend locale, translated everywhere but English (#1904 areas 5 to 7).
+	 * in every backend locale, translated everywhere but English (#1904 areas 5 to 8).
 	 *
 	 * @return void
 	 */
@@ -163,6 +163,30 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			'This schema does not allow external Talk participants',
 			'Unknown entry type',
 			'TimeManager entry not found',
+			'Photo link not found',
+			'Party link not found',
+			'POI already linked to this object',
+			'Operation already linked to this object',
+			'OpenProject link not found',
+			'Only administrators can unlink Flow operations',
+			'Only administrators can link Flow operations',
+			'Maps POI not found',
+			'Map link not found',
+			'Flow operation not found',
+			'Flow link not found',
+			'Entry already linked to this object',
+			'Cospend project not found',
+			'Cospend link not found',
+			'Cospend bill not found',
+			'Collectives page not found',
+			'Collective link not found',
+			'Bookmark not found',
+			'Bookmark link not found',
+			'Bookmark already linked to this object',
+			'Bill already linked to this object',
+			'Analytics report not found',
+			'Analytics link not found',
+			'Album already linked to this object',
 		];
 		$files = glob(__DIR__ . '/../../../l10n/*.json');
 		$this->assertNotEmpty($files);
