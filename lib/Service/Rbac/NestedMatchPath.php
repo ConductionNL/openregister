@@ -26,8 +26,8 @@ namespace OCA\OpenRegister\Service\Rbac;
  * A dotted `match` key such as `permissions.viewers` (openregister#1472).
  *
  * The first segment names an object-typed property, the rest walk into its
- * JSON. Only string comparisons, `$in`/`$nin` over strings, `$contains` and
- * `$exists` are supported, because the list query compares extracted JSON as
+ * JSON. Only string comparisons, `null` (missing), `$in`/`$nin` over strings,
+ * `$contains` and `$exists` are supported, because the list query compares extracted JSON as
  * text; any other condition on a nested key denies, on list and on find.
  *
  * @spec openspec/specs/row-field-level-security/spec.md
@@ -112,10 +112,10 @@ final class NestedMatchPath {
 	 *
 	 * @param mixed $value The condition as written in the rule.
 	 *
-	 * @return bool True for a string, or an operator object of supported operators.
+	 * @return bool True for a string, null, or an operator object of supported operators.
 	 */
 	public static function supports(mixed $value): bool {
-		if (is_string($value) === true) {
+		if (is_string($value) === true || $value === null) {
 			return true;
 		}
 

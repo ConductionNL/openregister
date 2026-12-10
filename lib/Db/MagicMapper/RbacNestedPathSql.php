@@ -62,6 +62,10 @@ final class RbacNestedPathSql {
 		}
 
 		$column = $columnPrefix . $this->dialect->quotedColumn(columnName: (new RuleColumns())->columnOf(key: $path->root));
+		if ($value === null) {
+			return 'NOT '.$this->present(path: $path, column: $column);
+		}
+
 		if (is_string($value) === true) {
 			return $this->equality(path: $path, column: $column, operator: '$eq', operand: $value);
 		}

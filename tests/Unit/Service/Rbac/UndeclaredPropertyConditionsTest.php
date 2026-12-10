@@ -32,6 +32,8 @@ use RuntimeException;
 /**
  * @covers \OCA\OpenRegister\Service\Rbac\UndeclaredPropertyConditions
  * @covers \OCA\OpenRegister\Service\ConditionMatcher
+ * @uses   \OCA\OpenRegister\Service\Rbac\NestedMatchPath
+ * @uses   \OCA\OpenRegister\Service\Rbac\NestedMatchPath
  * @uses   \OCA\OpenRegister\Service\OperatorEvaluator
  * @uses   \OCA\OpenRegister\Service\Rbac\RecordMetadataConditions
  * @uses   \OCA\OpenRegister\Db\Schema
@@ -105,5 +107,30 @@ class UndeclaredPropertyConditionsTest extends TestCase {
 
 	public function testTheListPathIsUnchanged(): void {
 		$this->assertFalse($this->matcher()->namesUnknownMetadata(match: ['bogus' => 'x']));
+	}
+
+	/**
+	 * On find a dotted key reads inside an object property, with the list query's limits (openregister#1472).
+	 *
+	 * @return void
+	 */
+	public function testANestedKeyReadsInsideAnObjectProperty(): void {
+		$record = ['owner' => ['viewers' => ['g1', 'g2'], 'name' => 'alice', 'gone' => null], 'status' => 'open', '@self' => ['schema' => '7']];
+		$matcher = $this->matcher();
+
+		$this->assertTrue($matcher->objectMatchesConditions(object: $record, match: ['owner.viewers' => ['$contains' => 'g2']]));
+		$this->assertFalse($matcher->objectMatchesConditions(object: $record, match: ['owner.viewers' => ['$contains' => 'g3']]));
+		$this->assertTrue($matcher->objectMatchesConditions(object: $record, match: ['owner.name' => 'alice']));
+		$this->assertTrue($matcher->objectMatchesConditions(object: $record, match: ['owner.name' => ['$in' => ['bob', 'alice']]]));
+		$this->assertFalse($matcher->objectMatchesConditions(object: $record, match: ['owner.name' => ['$ne' => 'alice']]));
+		$this->assertTrue($matcher->objectMatchesConditions(object: $record, match: ['owner.gone' => null, 'owner.none' => ['$exists' => false]]));
+		$this->assertFalse($matcher->objectMatchesConditions(object: $record, match: ['owner.none' => ['$ne' => 'x']]));
+
+		// What the list query cannot compile denies on find too.
+		$this->assertFalse($matcher->objectMatchesConditions(object: $record, match: ['owner.name' => ['$gte' => 'a']]));
+		$this->assertFalse($matcher->objectMatchesConditions(object: $record, match: ['status.x' => null]));
+		$this->assertFalse($matcher->objectMatchesConditions(object: $record, match: ['owner..name' => 'alice']));
+		$this->assertTrue($matcher->namesUnknownMetadata(match: ['owner.name' => ['$gte' => 'a']]));
+		$this->assertFalse($matcher->namesUnknownMetadata(match: ['owner.name' => 'alice']));
 	}
 }
