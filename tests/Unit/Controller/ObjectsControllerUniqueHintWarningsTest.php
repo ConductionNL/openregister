@@ -73,6 +73,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef
  * @uses \OCA\OpenRegister\Service\WritePhase
  * @uses \OCA\OpenRegister\Service\WritePhaseProbe
+ * @uses \OCA\OpenRegister\Service\Object\ClientWrite
  */
 class ObjectsControllerUniqueHintWarningsTest extends TestCase {
 	use AdminFollowsGroups;

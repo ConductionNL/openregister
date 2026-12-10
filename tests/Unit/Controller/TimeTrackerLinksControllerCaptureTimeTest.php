@@ -55,6 +55,9 @@ use PHPUnit\Framework\MockObject\MockObject;
  * @uses \OCA\OpenRegister\Service\CapturedTime
  * @uses \OCA\OpenRegister\Service\Integration\IntegrationCreateIdempotency
  * @uses \OCA\OpenRegister\Service\LinkTarget
+ * @uses \OCA\OpenRegister\Controller\Trait\ObjectLinkActionsTrait
+ * @uses \OCA\OpenRegister\Controller\Trait\ObjectLinkActionsTrait
+ * @uses \OCA\OpenRegister\Controller\Trait\ObjectLinkActionsTrait
  */
 class TimeTrackerLinksControllerCaptureTimeTest extends LinkedSourceGoldenTestCase {
 

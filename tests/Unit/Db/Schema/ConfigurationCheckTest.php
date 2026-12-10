@@ -37,6 +37,13 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Db\Schema
  *
  * @spec openspec/changes/functional-areas-depend-in-one-direction/tasks.md
+ * @uses \OCA\OpenRegister\Db\Schema\AnnotationVocabulary
+ * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
+ * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
+ * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValueRules
+ * @uses \OCA\OpenRegister\Db\Schema\TopLevelAnnotationFold
+ * @uses \OCA\OpenRegister\Db\Schema\WriteOnlyPathsDeclaration
+ * @uses \OCA\OpenRegister\Service\Dbal\ReadOnlyQueryGuard
  */
 class ConfigurationCheckTest extends TestCase {
 	private const REFUSED_PATH = ['x-openregister-writeonly-paths' => ['secrt.key']];

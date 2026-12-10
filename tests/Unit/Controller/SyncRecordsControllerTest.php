@@ -70,6 +70,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Db\Mapping
  * @uses \OCA\OpenRegister\Db\TypedFieldsJson
  * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
+ * @uses \OCA\OpenRegister\Service\Sync\HarvestSourceRules
  */
 class SyncRecordsControllerTest extends TestCase {
 
