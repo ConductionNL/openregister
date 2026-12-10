@@ -48,6 +48,7 @@ use ReflectionNamedType;
 
 /**
  * @covers \OCA\OpenRegister\Files\Service\File\ObjectFileAccess
+ * @uses \OCA\OpenRegister\Files\Service\File\FileVerbCheck
  */
 final class FilesCoreCallerPortsTest extends TestCase {
 

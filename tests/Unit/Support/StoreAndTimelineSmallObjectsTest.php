@@ -38,6 +38,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Notifications\Db\TimelineEntry
  * @uses \OCA\OpenRegister\Notifications\Service\Timeline\ReferenceSource
+ * @uses \OCA\OpenRegister\Search\Service\MapMarkerSource
  */
 final class StoreAndTimelineSmallObjectsTest extends TestCase {
 

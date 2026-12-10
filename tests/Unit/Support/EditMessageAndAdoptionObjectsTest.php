@@ -56,6 +56,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Event\WriteVetoState
  * @uses \OCA\OpenRegister\Files\Service\File\PlaceholderIdTranslator
  * @uses \OCA\OpenRegister\Search\Service\Reporting\ReportRowFields
+ * @uses \OCA\OpenRegister\Search\Service\Reporting\ReportMoment
  */
 final class EditMessageAndAdoptionObjectsTest extends TestCase {
 

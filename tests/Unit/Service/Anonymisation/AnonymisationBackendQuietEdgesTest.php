@@ -42,6 +42,7 @@ use RuntimeException;
 
 /**
  * @covers \OCA\OpenRegister\Service\Anonymisation\AnonymisationBackendService
+ * @uses \OCA\OpenRegister\Files\Service\TextExtraction\PatternSet\PatternSetVersion
  */
 class AnonymisationBackendQuietEdgesTest extends TestCase {
 

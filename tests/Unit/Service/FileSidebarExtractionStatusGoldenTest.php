@@ -48,6 +48,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Files\Service\FileSidebarSchemaLookup
  * @uses   \OCA\OpenRegister\Files\Service\FileSidebarEntityStore
  * @uses   \OCA\OpenRegister\Files\Service\FileSidebarSchemaLookup
+ * @uses \OCA\OpenRegister\Files\Db\FileSourceOrder
  */
 final class FileSidebarExtractionStatusGoldenTest extends TestCase {
 
