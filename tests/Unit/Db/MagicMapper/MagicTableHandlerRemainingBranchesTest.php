@@ -43,6 +43,8 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicTableTarget::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Register::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 class MagicTableHandlerRemainingBranchesTest extends TestCase
 {
     protected function setUp(): void

@@ -74,6 +74,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Service\Rbac\ObjectScopeResolver
  * @uses \OCA\OpenRegister\Service\Rbac\RbacCollaborators
  * @uses \OCA\OpenRegister\Service\Rbac\RbacFallbacks
+ * @uses \OCA\OpenRegister\Db\MagicMapper\AliasedRows
  */
 final class MagicRbacHandlerTailW12Test extends TestCase {
 

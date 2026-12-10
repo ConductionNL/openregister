@@ -31,6 +31,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Search\Service\DashboardScope
  * @uses \OCA\OpenRegister\Search\Service\Reporting\ReportContent
  * @uses \OCA\OpenRegister\Search\Service\Reporting\ReportWriters
+ * @uses \OCA\OpenRegister\Search\Service\DashboardPeriod
  */
 class ReportStatisticsResolverTest extends TestCase {
 	private DashboardAuditReads&MockObject $reads;

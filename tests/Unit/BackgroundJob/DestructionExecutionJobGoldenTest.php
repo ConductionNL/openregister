@@ -81,6 +81,7 @@ use OCA\OpenRegister\Tests\Unit\Service\Object\Support\SaveObjectArgs;
  * @uses \OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry
  * @uses \OCA\OpenRegister\Service\Deletion\DestructionServices
  * @uses \OCA\OpenRegister\Service\Object\ObjectWrites
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
 class DestructionExecutionJobGoldenTest extends TestCase
 {

@@ -69,6 +69,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Rbac\RoleBlockExpander
  * @uses \OCA\OpenRegister\Service\Rbac\UndecidablePosture
  * @uses \OCA\OpenRegister\Service\SystemOperationContext
+ * @uses \OCA\OpenRegister\Service\Object\GroupRuleEntries
  */
 class PermissionHandlerReadersCoverageTest extends TestCase {
 

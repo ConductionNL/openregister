@@ -50,6 +50,12 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\AppHost\Observability\AppProviderResolver
  * @uses \OCA\OpenRegister\AppHost\Observability\DescriptorValue
  * @uses \OCA\OpenRegister\AppHost\Observability\MetricSample
+ * @uses \OCA\OpenRegister\AppHost\Observability\HealthResponsePolicy
+ * @uses \OCA\OpenRegister\AppHost\Observability\MetricSources
+ * @uses \OCA\OpenRegister\AppHost\Observability\MetricsRuntime
+ * @uses \OCA\OpenRegister\AppHost\Observability\ObservabilityManifest
+ * @uses \OCA\OpenRegister\AppHost\Observability\ObservabilityProbes
+ * @uses \OCA\OpenRegister\AppHost\Observability\PrometheusRenderer
  */
 class GroupedMetricsTest extends TestCase {
 	public function testAnObjectFieldIsPublishedUnderItsMappedLabel(): void {
