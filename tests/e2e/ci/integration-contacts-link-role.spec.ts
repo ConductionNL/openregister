@@ -180,9 +180,12 @@ test.describe('link a contact to a record with a role', () => {
 		const read = await api.get(`${API}/objects/${registerSlug}/${schemaSlug}/${objectUuid}/contacts`)
 		expect(read.ok(), `contacts read: ${read.status()}`).toBeTruthy()
 		const body = await read.json()
-		const rows: Array<{ displayName?: string, role?: string }> = body.results ?? body.contacts ?? (Array.isArray(body) ? body : [])
+		const rows: Array<{ displayName?: string, role?: string, addressbookId?: number | null, contactUri?: string | null }> = body.results ?? body.contacts ?? (Array.isArray(body) ? body : [])
 		const jan = rows.find((r) => r.displayName === JAN)
 		expect(jan, `Jan not in the record's contacts: ${JSON.stringify(body)}`).toBeTruthy()
 		expect(jan?.role).toBe('advisor')
+		// AND the link points at Jan's stored card, so the record can read it back.
+		expect(jan?.addressbookId, `no address book on the link: ${JSON.stringify(jan)}`).toBeTruthy()
+		expect(jan?.contactUri, `no card uri on the link: ${JSON.stringify(jan)}`).toMatch(/\.vcf$/)
 	})
 })
