@@ -223,9 +223,6 @@ class ConceptDeleteGuardListener implements IEventListener {
 		}
 
 		$concept = $object->getObject();
-		if (is_array($concept) === false) {
-			return null;
-		}
 
 		return $concept;
 	}//end conceptOf()

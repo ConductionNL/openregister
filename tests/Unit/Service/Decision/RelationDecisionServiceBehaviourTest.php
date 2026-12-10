@@ -22,11 +22,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Decision;
 
 use OCA\OpenRegister\Db\Decision;
-use OCA\OpenRegister\Db\DecisionMetadataEdit;
 use OCA\OpenRegister\Db\EntityRelation;
 use OCA\OpenRegister\Exception\CustomValidationException;
 use OCA\OpenRegister\Exception\DecisionConflictException;
-use OCA\OpenRegister\Files\Db\EntityRelationMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Files\EntityMentionDecisionsInterface;
 use OCA\OpenRegister\Service\Decision\DecisionOwnedException;
 use OCA\OpenRegister\Service\Decision\DecisionOwnership;
 use OCA\OpenRegister\Service\Decision\DecisionQuestion;
@@ -49,15 +48,14 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Exception\CustomValidationException
  * @uses   \OCA\OpenRegister\Db\Decision
  * @uses   \OCA\OpenRegister\Db\EntityRelation
- * @uses \OCA\OpenRegister\Db\DecisionMetadataEdit
  * @uses \OCA\OpenRegister\Service\Decision\DecisionQuestion
  * @uses \OCA\OpenRegister\Service\Decision\DecisionRun
  * @uses \OCA\OpenRegister\Service\Decision\GivenDecision
  */
 class RelationDecisionServiceBehaviourTest extends TestCase
 {
-    /** @var EntityRelationMapperInterface&MockObject */
-    private EntityRelationMapperInterface $relations;
+    /** @var EntityMentionDecisionsInterface&MockObject */
+    private EntityMentionDecisionsInterface $relations;
 
     /** @var DecisionService&MockObject */
     private DecisionService $decisions;
@@ -82,7 +80,7 @@ class RelationDecisionServiceBehaviourTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->relations = $this->createMock(EntityRelationMapperInterface::class);
+        $this->relations = $this->createMock(EntityMentionDecisionsInterface::class);
         $this->decisions = $this->createMock(DecisionService::class);
         $this->db        = $this->createMock(IDBConnection::class);
         $this->ownership = $this->createMock(DecisionOwnership::class);
@@ -100,8 +98,7 @@ class RelationDecisionServiceBehaviourTest extends TestCase
             ['policy' => ReviewPolicy::fromDeclaration(declaration: ['ownership' => 'decider']), 'subject' => ['subjectId' => '5']]
         );
         $this->relations->method('updateDecisionMetadata')->willReturnCallback(
-            static function (DecisionMetadataEdit $edit): EntityRelation {
-                [$relation, $fields] = [$edit->relation, $edit->fields];
+            static function (EntityRelation $relation, array $fields): EntityRelation {
                 if (array_key_exists('bases', $fields) === true) {
                     $relation->setBases($fields['bases']);
                 }

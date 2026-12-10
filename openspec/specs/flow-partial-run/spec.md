@@ -18,11 +18,13 @@ unchanged. An unknown start node SHALL fail the run.
 - **WHEN** it is run starting at "middle" with seed items
 - **THEN** only the middle -> end step runs
 - **AND** it receives the seed items
+- @e2e exclude startAt reaches the engine only through POST /api/flow-runs/test, which no screen sends (no run-from-here control exists); PHPUnit FlowEngineTest::testRunFromHereStartsAtTheChosenNodeAndSkipsWhatIsBefore
 
 #### Scenario: An unknown start node fails the run
 
 - **WHEN** a flow is run starting at a node it does not declare
 - **THEN** the run fails
+- @e2e exclude an undeclared startAt can only be sent by hand to POST /api/flow-runs/test; no screen offers a start node; PHPUnit FlowEngineTest::testRunFromAnUnknownNodeFailsLoudly
 
 ### Requirement: Run-from-here does not disturb resume (REQ-PR-002)
 

@@ -467,7 +467,13 @@ jobs:
       #
       # The frontend coverage ratchet runs in the `frontend-coverage` job below,
       # not here: a frontend-checks leg cannot upload the report it produces.
-      frontend-checks: '["check:specs", "test:l10n", "test:l10n:parity", "test:l10n:browser-en", "format", "check:schema-l10n", "test:newman-route-ratchet"]'
+      #
+      # `typecheck` (tsc --noEmit) is listed because tsconfig.json says
+      # `strict: true` and nothing ever ran tsc, so the setting promised a check
+      # that did not exist (#2789). It covers the .ts files under src/ (48 on
+      # this tree); .vue files carry no lang="ts" and stay with eslint.
+      # Measured on this tree before enabling: PASSES, 0 errors, so no baseline.
+      frontend-checks: '["check:specs", "test:l10n", "test:l10n:parity", "test:l10n:browser-en", "format", "check:schema-l10n", "test:newman-route-ratchet", "typecheck"]'
       # ── Cost controls (see ConductionNL/.github#596, #599) ───────────────
       #
       # The fleet's CI was not slow, it was QUEUED. A Code Quality run does

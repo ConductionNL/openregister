@@ -1,5 +1,5 @@
 ---
-status: in-progress
+status: done
 ---
 
 # Datetime Input Handling
@@ -10,19 +10,9 @@ status: in-progress
 Defines how OpenRegister converts user-supplied datetime input at every stage of the object lifecycle — write, read, bulk, and search — so that empty, null, and whitespace-only values consistently normalize to `null` rather than being silently interpreted as the current date-time. Establishes a single canonical normalization helper that all code paths delegate to, eliminating the class of bug where PHP's `new DateTime('')` / `new DateTime(null)` silently produces "now" for user-cleared fields.
 
 **OpenSpec changes**
-- `fix-empty-string-date-conversion` (active) — introduces the `DateTimeNormalizer` helper, migrates identified call sites (read, bulk, search, metadata) to delegate to it, and pins the contract with unit + integration tests.
+- `fix-empty-string-date-conversion` (archived) — introduces the `DateTimeNormalizer` helper, migrates identified call sites (read, bulk, search, metadata) to delegate to it, and pins the contract with unit + integration tests.
 
 ## Requirements
-
-### Requirement: Datetime normalization is governed by the active change
-While this capability is in-progress, normative requirements MUST be sourced from the active change `fix-empty-string-date-conversion` under `openspec/changes/`. Implementers MUST treat this canonical spec as a placeholder until the change is archived and its delta is merged here.
-
-#### Scenario: Implementer needs the canonical contract
-- **WHEN** an implementer needs the normative behavior for datetime input handling
-- **THEN** they MUST consult the active change `fix-empty-string-date-conversion`
-- **AND** they MUST NOT rely on this placeholder body for normative behavior
-
-_Requirements for this capability are introduced by the active change above and will be merged here on archive._
 
 ### Requirement: Canonical DateTimeNormalizer Entry Points
 
@@ -232,3 +222,17 @@ All OpenRegister code paths that convert user-supplied datetime strings to `Date
 - **WHEN** the codebase is audited for `new DateTime(` on user-supplied values
 - **THEN** every call site SHALL either delegate to the normalizer or demonstrably operate on values already produced by the normalizer
 - **AND** new call sites SHALL be prevented by code review — documented in the helper's class docblock
+
+### Requirement: Blank request date parameters SHALL name no date
+
+A controller that reads a date from a request parameter (a cleanup cut-off, a revert point in time) SHALL treat `""` or a whitespace-only value as an absent parameter, never as the current date-time. An unparseable non-blank value keeps its existing refusal.
+
+#### Scenario: Blank cleanup cut-off
+- **WHEN** an admin calls the search trail cleanup with `before=""` or `before="   "`
+- **THEN** the cleanup SHALL run with no cut-off (its default retention)
+- **AND** it SHALL NOT remove every trail up to now
+
+#### Scenario: Blank revert point
+- **WHEN** a revert request carries `datetime: ""` and no audit trail id or version
+- **THEN** the request SHALL be refused with 400 (no revert point named)
+- **AND** when it also names a version, the version SHALL be the revert point

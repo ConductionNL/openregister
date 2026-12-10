@@ -27,6 +27,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\Flow\Nodes\TriggerNodeBase
  *
  * @spec openspec/changes/flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
+ * @uses \OCA\OpenRegister\Service\Flow\Nodes\WebhookAuthentication
  */
 class TriggerWebhookNodeTest extends TestCase {
 

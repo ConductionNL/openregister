@@ -23,7 +23,7 @@ use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Middleware\InboundCall;
 use OCA\OpenRegister\Middleware\TenantQuotaExceededException;
 use OCA\OpenRegister\Middleware\TenantQuotaMiddleware;
-use OCA\OpenRegister\Service\OrganisationService;
+use OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Utility\IControllerMethodReflector;
 use OCP\IGroupManager;
@@ -53,7 +53,7 @@ class TenantQuotaMiddlewareCountersTest extends TestCase {
 		$this->organisation->setStatus('active');
 		$this->organisation->setUuid('quota-' . uniqid());
 
-		$organisationService = $this->createMock(OrganisationService::class);
+		$organisationService = $this->createMock(TenancyInterface::class);
 		$organisationService->method('getActiveOrganisation')->willReturn($this->organisation);
 
 		$this->middleware = new TenantQuotaMiddleware(

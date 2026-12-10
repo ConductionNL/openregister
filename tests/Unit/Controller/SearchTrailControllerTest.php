@@ -16,6 +16,7 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -733,6 +734,45 @@ class SearchTrailControllerTest extends TestCase {
 		$this->assertSame(400, $result->getStatus());
 		$data = $result->getData();
 		$this->assertStringContainsString('Invalid date format', $data['error']);
+	}
+
+	/**
+	 * A blank `before` is no date: the cleanup keeps its default instead of removing every trail up to now.
+	 *
+	 * @param string $blank The blank `before` value
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/datetime-input-handling/spec.md
+	 */
+	#[DataProvider('blankDates')]
+	public function testCleanupTreatsABlankBeforeAsNoDate(string $blank): void {
+		$this->request->method('getParam')
+			->willReturnMap([
+				['before', null, $blank],
+			]);
+
+		$this->searchTrailService->expects($this->once())
+			->method('cleanupSearchTrails')
+			->with(null)
+			->willReturn(['success' => true, 'deleted' => 0]);
+
+		$result = $this->controller->cleanup();
+
+		$this->assertSame(expected: 200, actual: $result->getStatus());
+	}
+
+	/**
+	 * Blank request values.
+	 *
+	 * @return array<string, array{string}>
+	 */
+	public static function blankDates(): array {
+		return [
+			'empty'      => [''],
+			'spaces'     => ['   '],
+			'tab'        => ["\t"],
+		];
 	}
 
 	public function testCleanupReturns500OnException(): void {
@@ -1832,7 +1872,10 @@ class SearchTrailControllerTest extends TestCase {
 		$result = $method === 'destroy' ? $controller->destroy(1) : $controller->$method();
 
 		$this->assertEquals(403, $result->getStatus());
-		$this->assertStringContainsString('admin-only', $result->getData()['error']);
+		// The instance-wide reads also admit the auditor group (#2001); the rest stays admin-only.
+		$reads = ['statistics', 'popularTerms', 'activity', 'registerSchemaStats', 'userAgentStats'];
+		$expected = in_array($method, $reads, true) === true ? 'administrators and the auditor group' : 'admin-only';
+		$this->assertStringContainsString($expected, $result->getData()['error']);
 	}
 
 	public function testClearAllWithNothingToClear(): void {
@@ -1864,7 +1907,7 @@ class SearchTrailControllerTest extends TestCase {
 		$result = $controller->index();
 
 		$this->assertEquals(403, $result->getStatus());
-		$this->assertStringContainsString('admin-only', $result->getData()['error']);
+		$this->assertStringContainsString('administrators and the auditor group', $result->getData()['error']);
 	}
 
 	public function testExportReturns401WhenAnonymous(): void {

@@ -143,7 +143,7 @@ class CorrectionService implements CorrectionServiceInterface {
 	private function applyCorrection(IUser $user, Correction $correction): array {
 		$target    = $correction->target;
 		$existing  = $this->storedRecord(target: $target);
-		$before    = ($existing->getObject() ?? []);
+		$before    = $existing->getObject();
 		$merged    = array_merge($before, $correction->values);
 		$corrected = $this->objectService->saveObject(
 			object: $merged,

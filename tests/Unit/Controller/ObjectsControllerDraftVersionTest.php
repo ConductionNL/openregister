@@ -81,6 +81,11 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\WritePhaseProbe
  *
  * @spec openspec/changes/archive/2026-11-30-records-draft-versions/design.md
+ * @uses \OCA\OpenRegister\Controller\Support\EmptyValueStripper
+ * @uses \OCA\OpenRegister\Controller\Support\ShownEntity
+ * @uses \OCA\OpenRegister\Db\DraftVersion
+ * @uses \OCA\OpenRegister\Kernel\Contracts\RenderSelection
+ * @uses \OCA\OpenRegister\Service\Object\VerbListing
  */
 class ObjectsControllerDraftVersionTest extends TestCase {
 

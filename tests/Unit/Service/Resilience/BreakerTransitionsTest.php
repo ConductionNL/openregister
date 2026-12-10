@@ -42,6 +42,7 @@ require_once __DIR__ . '/FakeMemcache.php';
  * @covers \OCA\OpenRegister\Service\Resilience\BreakerRegistry
  * @uses   \OCA\OpenRegister\Service\Resilience\BreakerThresholds
  * @uses   \OCA\OpenRegister\Service\Resilience\DependencyUnavailableException
+ * @uses \OCA\OpenRegister\Service\Resilience\BreakerKeys
  */
 class BreakerTransitionsTest extends TestCase {
 

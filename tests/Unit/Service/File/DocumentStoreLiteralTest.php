@@ -20,7 +20,7 @@ use RecursiveIteratorIterator;
 /**
  * Scans the string literals of lib/ for the default root.
  *
- * Comments may say `Open Registers`; code may not, outside DocumentStore.
+ * Comments may say `Open Registers`; code may not, outside DocumentStoreRootInterface::DEFAULT_ROOT.
  *
  * @coversNothing
  */
@@ -40,7 +40,7 @@ class DocumentStoreLiteralTest extends TestCase {
 			}
 
 			$relative = substr($file->getPathname(), strlen($lib) + 1);
-			if ($relative === 'Service/File/DocumentStore.php') {
+			if ($relative === 'Kernel/Contracts/DocumentStoreRootInterface.php') {
 				continue;
 			}
 
@@ -61,6 +61,6 @@ class DocumentStoreLiteralTest extends TestCase {
 	public function testNoOtherOpenRegistersLiteralInLib(): void {
 		$found = self::literals(dirname(__DIR__, 4) . '/lib');
 
-		$this->assertSame([], $found, "The root is spelled out instead of read from DocumentStore:\n" . implode("\n", $found));
+		$this->assertSame([], $found, "The root is spelled out instead of read from DocumentStoreRootInterface::DEFAULT_ROOT:\n" . implode("\n", $found));
 	}//end testNoOtherOpenRegistersLiteralInLib()
 }//end class

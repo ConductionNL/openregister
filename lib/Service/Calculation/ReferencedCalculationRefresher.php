@@ -15,6 +15,9 @@
  * At most SYNC_LIMIT objects per dependency are re-saved in the request; for a
  * larger set one recorded recompute run over all of them is queued, once per
  * updated object while it is pending, and the operations console lists it.
+ * A cascade (a re-saved object whose own referrers read what changed) is
+ * queued the same way instead of re-saved in the request, so one user write
+ * re-saves at most SYNC_LIMIT objects per dependency inline (#5141).
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -64,8 +67,13 @@ class ReferencedCalculationRefresher implements ReferencedCalculationRefresherIn
 
 	/**
 	 * The most objects re-saved per dependency within one save.
+	 *
+	 * Each re-save runs the full save path (webhooks, flow triggers) inside the
+	 * user's request, so the inline set is kept small; a larger set is queued.
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-a-referenced-change-refreshes-the-materialised-values-that-read-it
 	 */
-	public const SYNC_LIMIT = 200;
+	public const SYNC_LIMIT = 25;
 
 	/**
 	 * How deep a refresh may cascade (a refreshed object refreshing its own referrers).
@@ -197,7 +205,7 @@ class ReferencedCalculationRefresher implements ReferencedCalculationRefresherIn
 	 * @return array<int, string>
 	 */
 	private function fieldsChangedBy(ObjectEntity $updated, ?ObjectEntity $old): array {
-		return $this->changedFields(new: ($updated->getObject() ?? []), old: $old?->getObject());
+		return $this->changedFields(new: $updated->getObject(), old: $old?->getObject());
 	}//end fieldsChangedBy()
 
 	/**
@@ -301,7 +309,7 @@ class ReferencedCalculationRefresher implements ReferencedCalculationRefresherIn
 	 * @spec openspec/specs/computed-fields/spec.md#requirement-a-referenced-change-refreshes-the-materialised-values-that-read-it
 	 */
 	private function registerSchemas(Register $register): array {
-		$ids = array_values((array)($register->getSchemas() ?? []));
+		$ids = array_values((array)($register->getSchemas()));
 		try {
 			$declaring = $this->declaringSchemas();
 		} catch (Throwable) {
@@ -501,7 +509,7 @@ class ReferencedCalculationRefresher implements ReferencedCalculationRefresherIn
 	 */
 	private function materialisedExpressions(Schema $schema): array {
 		$annotation = self::listOrEmpty(value: (($schema->getConfiguration() ?? [])['x-openregister-calculations'] ?? []));
-		$properties = self::listOrEmpty(value: ($schema->getProperties() ?? []));
+		$properties = self::listOrEmpty(value: $schema->getProperties());
 
 		$expressions = [];
 		foreach ((new PropertyCalculations())->merge(annotation: $annotation, properties: $properties) as $spec) {
@@ -566,11 +574,15 @@ class ReferencedCalculationRefresher implements ReferencedCalculationRefresherIn
 	 */
 	private function resave(RegisterSchema $table, ReferencePointer $pointer): int {
 		$rows = $this->referrersOf(table: $table, pointer: $pointer);
-		if ($rows === null) {
+		if ($rows === null || $rows === []) {
 			return 0;
 		}
 
-		if (count($rows) >= self::SYNC_LIMIT && $this->queueRecompute(table: $table, pointer: $pointer) === true) {
+		// A set at the limit is queued, and so is a cascade (a refresh started by a
+		// re-save of this refresher) when a queue exists, so one user write never
+		// re-saves more than SYNC_LIMIT objects per dependency inline (#5141).
+		$cascade = self::$depth > 1 && $this->recomputeQueue !== null;
+		if ((count($rows) >= self::SYNC_LIMIT || $cascade === true) && $this->queueRecompute(table: $table, pointer: $pointer) === true) {
 			return 0;
 		}
 
@@ -663,7 +675,7 @@ class ReferencedCalculationRefresher implements ReferencedCalculationRefresherIn
 		try {
 			// The read decodes JSON held in a `type: string` property; hand it back as stored.
 			$service->saveObject(
-				object: (new SchemaTypeConverter())->restoreStringTypedValues(data: ($row->getObject() ?? []), properties: ($schema->getProperties() ?? [])),
+				object: (new SchemaTypeConverter())->restoreStringTypedValues(data: $row->getObject(), properties: $schema->getProperties()),
 				options: new ObjectSaveOptions(
 					target: new ObjectFindTarget(register: $row->getRegister(), schema: $row->getSchema()),
 					uuid: $row->getUuid()

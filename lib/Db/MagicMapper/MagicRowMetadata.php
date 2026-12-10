@@ -40,6 +40,11 @@ final class MagicRowMetadata {
 	private const PREFIX = '_';
 
 	/**
+	 * The length of the `_name` display mirror column (VARCHAR, see MagicMetadataColumns).
+	 */
+	public const NAME_MAX_LENGTH = 255;
+
+	/**
 	 * The metadata fields every object write names, in column order.
 	 *
 	 * @var string[]
@@ -257,12 +262,38 @@ final class MagicRowMetadata {
 	 * @return mixed
 	 */
 	private function storedValue(string $field, mixed $value): mixed {
+		if ($field === 'name') {
+			return self::displayName(value: $value);
+		}
+
 		if (in_array($field, self::DATE_FIELDS) === false) {
 			return $value;
 		}
 
 		return (new MagicPropertyDate(container: $this->container))->stored(value: $value, format: 'date-time');
 	}//end storedValue()
+
+	/**
+	 * A name as the `_name` display mirror stores it: cut to the column's length.
+	 *
+	 * `_name` is a display and sort mirror, not the source: a title longer than
+	 * the column failed the whole insert (and with it a bulk batch). The object
+	 * keeps its full title in its own property column.
+	 *
+	 * @param mixed $value The name from `@self` or the payload.
+	 *
+	 * @return mixed The name, at most NAME_MAX_LENGTH characters; other values as they are.
+	 *
+	 * @spec openspec/specs/magic-table-reads/spec.md
+	 * @see  https://github.com/ConductionNL/openregister/issues/2726
+	 */
+	public static function displayName(mixed $value): mixed {
+		if (is_string($value) === false || mb_strlen($value) <= self::NAME_MAX_LENGTH) {
+			return $value;
+		}
+
+		return mb_substr($value, 0, self::NAME_MAX_LENGTH);
+	}//end displayName()
 
 	/**
 	 * A value for a JSON metadata column: an empty array is NULL so IS NULL checks hold,

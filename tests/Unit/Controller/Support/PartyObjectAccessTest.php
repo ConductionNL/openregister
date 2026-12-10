@@ -27,12 +27,13 @@ namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 
 use Exception;
 use OCA\OpenRegister\Controller\Support\PartyObjectAccess;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Object\PermissionCheckOptions;
-use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
+use OCA\OpenRegister\Service\Object\PermissionHandler;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http\JSONResponse;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -57,9 +58,9 @@ class PartyObjectAccessTest extends TestCase {
 	/**
 	 * The permissions under test or its double.
 	 *
-	 * @var PermissionHandlerInterface&MockObject
+	 * @var ObjectAccessInterface&MockObject
 	 */
-	private PermissionHandlerInterface&MockObject $permissions;
+	private ObjectAccessInterface&MockObject $permissions;
 
 	/**
 	 * The access under test or its double.
@@ -70,7 +71,7 @@ class PartyObjectAccessTest extends TestCase {
 
 	protected function setUp(): void {
 		$this->objects     = $this->createMock(ObjectOperationsInterface::class);
-		$this->permissions = $this->createMock(PermissionHandlerInterface::class);
+		$this->permissions = $this->createMock(ObjectAccessInterface::class);
 		$this->access      = new PartyObjectAccess(objects: $this->objects, permissions: $this->permissions);
 	}
 
@@ -157,8 +158,7 @@ class PartyObjectAccessTest extends TestCase {
 			'update',
 			$this->callback(
 				static fn (PermissionCheckOptions $options): bool => $options->objectOwner === 'bob' && $options->object === $object
-			),
-			true
+			)
 		)->willReturnCallback(
 			static function () use (&$order): void {
 				$order[] = 'check';
@@ -196,5 +196,19 @@ class PartyObjectAccessTest extends TestCase {
 
 		$this->assertSame(403, $response->getStatus());
 		$this->assertStringContainsString('update right cannot be asked', $response->getData()['error']);
+	}
+
+	/**
+	 * The port's update check runs with RBAC on, as the explicit `_rbac: true` this bag passed before.
+	 *
+	 * @return void
+	 */
+	public function testThePortsCheckRunsWithRbacOnByDefault(): void {
+		$method = new \ReflectionMethod(PermissionHandler::class, 'checkPermission');
+		$rbac   = $method->getParameters()[3];
+
+		$this->assertSame('_rbac', $rbac->getName());
+		$this->assertTrue($rbac->getDefaultValue());
+		$this->assertTrue(is_subclass_of(PermissionHandler::class, ObjectAccessInterface::class));
 	}
 }

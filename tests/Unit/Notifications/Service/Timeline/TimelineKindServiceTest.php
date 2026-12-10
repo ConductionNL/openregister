@@ -198,4 +198,11 @@ class TimelineKindServiceTest extends TestCase {
 
 		$this->assertFalse($this->service->withdraw('contactmoment'));
 	}
+
+	public function testListingKindsAsksTheMapperForTheRegisterAndSchema(): void {
+		$kind = $this->contactmoment();
+		$this->kindMapper->expects($this->once())->method('findAll')->with('zaken', 'zaak')->willReturn([$kind]);
+
+		$this->assertSame([$kind], $this->service->listKinds('zaken', 'zaak'));
+	}
 }

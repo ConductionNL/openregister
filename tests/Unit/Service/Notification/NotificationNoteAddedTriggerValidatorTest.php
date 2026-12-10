@@ -18,6 +18,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * @covers \OCA\OpenRegister\Notifications\Service\Notification\NotificationTriggerValidator
  * @covers \OCA\OpenRegister\Notifications\Service\Notification\NoteAddedTriggerValidator
+ * @uses \OCA\OpenRegister\Notifications\Service\Notification\DeclaredTrigger
  */
 class NotificationNoteAddedTriggerValidatorTest extends TestCase {
 
@@ -66,7 +67,7 @@ class NotificationNoteAddedTriggerValidatorTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-delete-is-announced-and-can-notify/specs/notificatie-engine/spec.md
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	public function testADeletedTriggerIsValidAndReserved(): void {
 		$this->assertSame(expected: [], actual: $this->errors(trigger: ['type' => 'deleted']));

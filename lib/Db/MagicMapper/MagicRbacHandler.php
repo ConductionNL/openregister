@@ -537,7 +537,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 	 */
 	private function ownedByMyGroupSql(RbacAccessCall $call): ?string {
 		return $this->objectScope()->ownedByMyGroupSql(
-			column: new AuthorizationColumn(name: $call->authorizationColumn(), isPostgres: $this->isPostgres()),
+			column: $this->authorizationColumn(call: $call),
 			quotedUserGroups: $this->quotedCallerGroups()
 		);
 	}//end ownedByMyGroupSql()
@@ -588,7 +588,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 	 */
 	private function notPrivateSqlFor(RbacAccessCall $call): string {
 		return $this->objectScope()->notPrivateSql(
-			column: new AuthorizationColumn(name: $call->authorizationColumn(), isPostgres: $this->isPostgres()),
+			column: $this->authorizationColumn(call: $call),
 			defaultPrivate: $this->objectScope()->schemaDefaultIsPrivate(schemaAuthorization: $call->authorization)
 		);
 	}//end notPrivateSqlFor()
@@ -948,6 +948,11 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 			return;
 		}
 
+		if ($this->defaultClosesReads(call: $call) === true) {
+			$this->applyAnyOf(call: $call, conditions: $ownerAdmits);
+			return;
+		}
+
 		if (NarrowedAuthorization::declaresNoRules(authorization: $call->authorization) === true) {
 			$this->logger->debug(
 				message: '[MagicRbacHandler] No authorization configured, schema is open to non-private rows',
@@ -1051,6 +1056,36 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 			]
 		);
 	}//end recordDefaultRefusal()
+
+	/**
+	 * Whether the `enforce_default_closed_reads` opt-in closes this read of a schema without rules.
+	 *
+	 * Off by default: a schema with no authorization block stays readable to every
+	 * signed-in caller of its organisation. An operator holding citizen or student
+	 * data turns it on, and such a schema then reads to its owners and
+	 * administrators only, the same as the write flag `enforce_default_closed`
+	 * does for writes (#2432, Ruben's decision 8 Dec 2026). A schema that opts in
+	 * with `public: true` declares a rule and is not touched.
+	 *
+	 * @param RbacAccessCall $call The call, its authorization resolved.
+	 *
+	 * @return bool True when the default refuses the read.
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-an-operator-can-close-reads-on-schemas-without-rules
+	 */
+	private function defaultClosesReads(RbacAccessCall $call): bool {
+		if (in_array(needle: $call->action, haystack: ['read', 'list'], strict: true) === false
+			|| NarrowedAuthorization::declaresNoRules(authorization: $call->authorization) === false
+		) {
+			return false;
+		}
+
+		try {
+			return $this->appConfig->getValueBool(app: 'openregister', key: 'enforce_default_closed_reads', default: false);
+		} catch (\Throwable $e) {
+			return false;
+		}
+	}//end defaultClosesReads()
 
 	/**
 	 * Whether a read of this schema needs a second factor the caller lacks (REQ-IHC-003).
@@ -2704,6 +2739,10 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 			return $this->withDenyTerm(conditions: $ownerAdmits, denyTerm: $denyTerm);
 		}
 
+		if ($this->defaultClosesReads(call: $call) === true) {
+			return $this->withDenyTerm(conditions: $ownerAdmits, denyTerm: $denyTerm);
+		}
+
 		if (NarrowedAuthorization::declaresNoRules(authorization: $call->authorization) === true) {
 			return $this->withDenyTerm(conditions: array_merge($ownerAdmits, [$notPrivate]), denyTerm: $denyTerm);
 		}
@@ -2842,6 +2881,21 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 
 		return $this->matchSql()->matchConditions(block: $block, columnPrefix: $caller['columns']->prefix);
 	}//end processConditionalRuleSql()
+
+	/**
+	 * The call's `_authorization` column with the platform that reads it.
+	 *
+	 * @param RbacAccessCall $call The call.
+	 *
+	 * @return AuthorizationColumn
+	 */
+	private function authorizationColumn(RbacAccessCall $call): AuthorizationColumn {
+		return new AuthorizationColumn(
+			name: $call->authorizationColumn(),
+			isPostgres: $this->isPostgres(),
+			isSqlite: $this->matchSql()->dialect->isSqlite()
+		);
+	}//end authorizationColumn()
 
 	/**
 	 * Whether the connected database is PostgreSQL.

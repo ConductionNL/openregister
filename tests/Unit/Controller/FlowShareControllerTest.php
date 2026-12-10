@@ -130,4 +130,17 @@ final class FlowShareControllerTest extends TestCase {
 		$this->assertSame('flow-1', $data['results'][0]['id']);
 		$this->assertArrayNotHasKey('sharedWith', $data['results'][0]);
 	}//end testSharedWithMeHidesTheOtherRecipients()
+	/**
+	 * Replacing the shares and listing those shared with me need a signed-in reader.
+	 *
+	 * @return void
+	 */
+	public function testReplacingAndListingNeedASignedInReader(): void {
+		$flows = $this->createMock(FlowServiceInterface::class);
+		$flows->expects($this->never())->method('updateShares');
+		$flows->expects($this->never())->method('sharedWithCaller');
+
+		$this->assertSame(401, $this->controller(flows: $flows, signedIn: false)->updateShares(id: 'flow-1')->getStatus());
+		$this->assertSame(403, $this->controller(flows: $flows, mayRead: false)->sharedWithMe()->getStatus());
+	}//end testReplacingAndListingNeedASignedInReader()
 }//end class

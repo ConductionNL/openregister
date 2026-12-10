@@ -120,6 +120,8 @@ Vue widgets SHALL declare a capability reference via `defineOptions({ specRef: '
 
 #### Scenario: Composition API declaration is detected
 
+`@e2e exclude useSpecRef() is a composable whose return value draws nothing on screen; asserted by nextcloud-vue's jest suite (tests/composables/useSpecRef.spec.js, slug declared on the component)`
+
 - **WHEN** a Vue widget uses `<script setup>` and calls `defineOptions({ specRef: 'catalog-management' })`
 - **AND** the composable `useSpecRef()` is invoked within that widget's scope
 - **THEN** `useSpecRef()` SHALL return `'catalog-management'`
@@ -129,6 +131,8 @@ Vue widgets SHALL declare a capability reference via `defineOptions({ specRef: '
 The `useSpecRef()` composable SHALL support declaring a page's capability reference via the Vue Router `meta.specRef` field on the active route; when invoked inside a page component that has no component-level `specRef`, it SHALL fall back to `route.meta.specRef`.
 
 #### Scenario: Route meta fallback
+
+`@e2e exclude useSpecRef() is a composable whose return value draws nothing on screen; asserted by nextcloud-vue's jest suite (tests/composables/useSpecRef.spec.js, falls back to route meta)`
 
 - **WHEN** the active route is defined with `meta: { specRef: 'search-indexing' }`
 - **AND** the rendered component has no `specRef` option
@@ -150,12 +154,16 @@ one this file should invent.
 
 #### Scenario: Widget with specRef exposes the action
 
+`@e2e exclude no OpenRegister screen wires the Suggest feature action helper (see the warning above), so a browser has no menu to open; the descriptor is asserted by nextcloud-vue's jest suite (tests/composables/useSuggestFeatureAction.spec.js)`
+
 - **WHEN** a widget declares `specRef: 'catalog-management'` AND mounts an `NcActions` that
   wires in the shared helper
 - **THEN** the action menu SHALL include an item labelled "Suggest feature"
 - **AND** the descriptor SHALL carry `specRef="catalog-management"`
 
 #### Scenario: Widget without specRef does NOT expose the action
+
+`@e2e exclude no OpenRegister screen wires the Suggest feature action helper (see the warning above), so a browser has no menu to open; the null descriptor is asserted by nextcloud-vue's jest suite (tests/composables/useSuggestFeatureAction.spec.js)`
 
 - **WHEN** a widget has no `specRef` declaration
 - **THEN** the action menu SHALL NOT include a "Suggest feature" item
@@ -237,10 +245,14 @@ copy of a contract in a repo that does not own it is a copy that drifts.
 
 #### Scenario: A plain build does not touch the manifest
 
+`@e2e exclude a property of npm run build and git status in a checkout, with no page to open; the shared Features Check job (extract-features.py --check) fails on a drifted docs/features.json`
+
 - **WHEN** a contributor runs `npm run build` in a clean checkout
 - **THEN** `git status` SHALL report no modification to `docs/features.json`
 
 #### Scenario: Committing a spec change regenerates the manifest
+
+`@e2e exclude a git pre-commit hook in a checkout, with no page to open; the shared Features Check job (extract-features.py --check) fails when the hook was skipped`
 
 - **WHEN** a commit stages a change under `openspec/specs/` or
   `openspec/features.overlay.json`
@@ -317,6 +329,8 @@ error.
 
 #### Scenario: The build does not bundle the manifest
 
+`@e2e exclude a property of the webpack bundle's imports, which a page cannot show; the route's runtime side (features from initial state, empty without it) is asserted by features-roadmap-missing-state.spec.ts`
+
 - **WHEN** the production bundle is built
 - **THEN** no entry chunk SHALL import `docs/features.json`
 
@@ -373,6 +387,8 @@ where the `.githooks/pre-commit` hook regenerates the file.
 
 #### Scenario: Stale manifest is caught
 
+`@e2e exclude CI job behaviour (Features Check in ConductionNL/.github's quality workflow) with no page to open`
+
 - **WHEN** a developer changes a spec's frontmatter, commits with the hook bypassed
   (`--no-verify`), and opens a PR
 - **THEN** `Features Check` SHALL exit non-zero
@@ -428,6 +444,8 @@ SHALL NOT poison the whole manifest.
 
 #### Scenario: javascript: URL override is rejected
 
+`@e2e exclude a command-line contract of the manifest extractor (ConductionNL/.github scripts/extract-features.py), with no page to open; the extractor does not validate the override yet (NOTE cov-pw-4, 8 Dec 2026)`
+
 - **WHEN** a spec frontmatter contains `docsUrl: javascript:alert(1)`
 - **THEN** the CLI SHALL emit a stderr warning naming the spec
 - **AND** the manifest entry's `docsUrl` SHALL be the default computed value (or omitted
@@ -435,11 +453,15 @@ SHALL NOT poison the whole manifest.
 
 #### Scenario: http: URL override is rejected
 
+`@e2e exclude a command-line contract of the manifest extractor (ConductionNL/.github scripts/extract-features.py), with no page to open; the extractor does not validate the override yet (NOTE cov-pw-4, 8 Dec 2026)`
+
 - **WHEN** a spec frontmatter contains `docsUrl: http://example.com/foo`
 - **THEN** the CLI SHALL emit a stderr warning naming the spec
 - **AND** the manifest entry's `docsUrl` SHALL be the default computed value
 
 #### Scenario: Valid https: URL override is accepted
+
+`@e2e exclude a command-line contract of the manifest extractor (ConductionNL/.github scripts/extract-features.py), with no page to open; the extractor does not validate the override yet (NOTE cov-pw-4, 8 Dec 2026)`
 
 - **WHEN** a spec frontmatter contains `docsUrl: https://docs.example.com/foo`
 - **THEN** the manifest entry's `docsUrl` SHALL be `https://docs.example.com/foo` verbatim

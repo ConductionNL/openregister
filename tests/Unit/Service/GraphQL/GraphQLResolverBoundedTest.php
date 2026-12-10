@@ -62,8 +62,13 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Object\PermissionCheckOptions
  * @uses \OCA\OpenRegister\Service\Object\TranslationScope
  * @uses \OCA\OpenRegister\Service\Rbac\ExplicitReveal
+ * @uses \OCA\OpenRegister\Db\Register\RegisterSchemaIds
+ * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealRules
  *
  * @spec openspec/specs/admin-query-console/spec.md
+ * @uses \OCA\OpenRegister\Contract\ObjectSelection
+ * @uses \OCA\OpenRegister\Contract\SearchOptions
+ * @uses \OCA\OpenRegister\Service\Object\ReadScope
  */
 class GraphQLResolverBoundedTest extends TestCase {
 

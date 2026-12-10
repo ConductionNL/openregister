@@ -22,6 +22,8 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\AuditTrail\AuditTrailMapperServices;
 use OCA\OpenRegister\Db\AuditTrailMapper;
+use OCA\OpenRegister\Service\Audit\AuditTombstoneLedgerInterface;
+use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
@@ -58,9 +60,13 @@ final class AuditTrailMapperPurgeFailureTest extends TestCase {
 		$expr->method('isNull')->willReturn('purged_at IS NULL');
 
 		$qb = $this->createMock(IQueryBuilder::class);
-		foreach (['update', 'set', 'where', 'andWhere'] as $fluent) {
+		foreach (['update', 'set', 'where', 'andWhere', 'select', 'from', 'orderBy', 'setMaxResults'] as $fluent) {
 			$qb->method($fluent)->willReturnSelf();
 		}
+
+		$selected = $this->createMock(IResult::class);
+		$selected->method('fetchAll')->willReturn([['id' => 1, 'hash' => 'h1']]);
+		$qb->method('executeQuery')->willReturn($selected);
 
 		$qb->method('expr')->willReturn($expr);
 		$qb->expects($this->once())->method('executeStatement')->willThrowException($cause);
@@ -77,9 +83,13 @@ final class AuditTrailMapperPurgeFailureTest extends TestCase {
 			}
 		};
 
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturn($this->createMock(AuditTombstoneLedgerInterface::class));
+		$db->expects($this->once())->method('rollBack');
+
 		$mapper = new AuditTrailMapper(
 			$db,
-			new AuditTrailMapperServices($this->createMock(ContainerInterface::class), $logger, $this->createMock(IUserSession::class), $this->createMock(IRequest::class))
+			new AuditTrailMapperServices($container, $logger, $this->createMock(IUserSession::class), $this->createMock(IRequest::class))
 		);
 
 		try {

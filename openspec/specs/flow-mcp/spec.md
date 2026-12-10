@@ -40,16 +40,48 @@ Every tool id SHALL be namespaced with the app id.
 - **WHEN** `openregister.flowRunStatus` is invoked with an unknown uuid
 - **THEN** it returns `found: false`, not an exception
 
-### Requirement: The MCP Client step is not built (REQ-FMCP-002)
+### Requirement: A flow step calls a tool on an external MCP server (REQ-FMCP-002)
 
-This change SHALL NOT add a flow node that calls an external MCP server. The
-agentic case is covered by an agent node reaching MCP; a deterministic external
-call is better served by a generic HTTP step, a separate change.
+OpenRegister SHALL offer a built-in flow step `openregister.mcp-client` that
+calls one tool on an external MCP server over the Streamable HTTP transport
+(`initialize`, `notifications/initialized`, `tools/call` on one session) for
+every item, so any MCP server is reachable as a flow action without a
+connector of its own (Ruben's 8 Dec 2026 decision on #2071; this replaces the
+earlier "not built" requirement).
 
-#### Scenario: The node catalogue has no MCP client step
+The step's `toolName` and `arguments` SHALL be templates over the item. The
+answer SHALL land on the item under `resultKey` (default `mcp`) as `content`,
+`structuredContent`, `isError` and `text` (the text parts joined). A tool that
+reports an error SHALL fail the item unless `continueOnToolError` is set; a
+server that cannot be reached, answers with an HTTP error or a JSON-RPC error
+SHALL fail the item with that reason, so the step's onError policy decides.
 
-- **WHEN** the flow node catalogue is read
-- **THEN** it lists no step that calls an external MCP server
+A credential SHALL be named by its credential broker id and resolve as the
+run's credential identity (`credentialIdentity`, else `runAs`), never as a
+value in the flow: an inject-only credential is sent as a bearer token to the
+configured server; a host-locked credential is called through the broker's
+constrained proxy with only the server URL's path. The step lives in
+Processes and reaches the client through the Kernel contract
+`McpToolCallerInterface`, implemented in Integrations.
+
+#### Scenario: Each item calls the tool with its own arguments
+
+- **GIVEN** a step with `toolName: lookup` and `arguments: {"query": "{{ name }}"}`
+- **WHEN** two items with names Ada and Bob arrive
+- **THEN** the tool is called twice, with `query` Ada and Bob
+- **AND** each item carries the tool's answer under `mcp`
+
+#### Scenario: A tool error fails the item unless the step keeps going
+
+- **WHEN** the tool answers with `isError: true`
+- **THEN** the item fails with the tool's text
+- **AND** with `continueOnToolError` on, the item continues with `isError: true` under the result key
+
+#### Scenario: The credential never appears in the flow
+
+- **GIVEN** a step naming credential `cred-1`
+- **WHEN** a run whose credential identity is the flow owner calls the tool
+- **THEN** the broker resolves `cred-1` for the owner and the flow document holds only the id
 
 @e2e exclude MCP tool behaviour is backend-only — covered by PHPUnit and a live
 catalogue + invoke check

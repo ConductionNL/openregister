@@ -197,7 +197,8 @@ class ContentSearchHandler {
 	 * @param bool                  $_rbac         Whether to apply RBAC checks when resolving chunk-hit objects.
 	 * @param bool                  $_multitenancy Whether to apply multitenancy filtering when resolving chunk-hit objects.
 	 *
-	 * @return array{results: ObjectEntity[], total: int}
+	 * @return array{results: ObjectEntity[], total: int, chunkOnlyGroups?: array<int, array{register: int, schema: int, uuids: array<int, string>}>}
+	 *               `chunkOnlyGroups`: the owners only the chunk arm matched, per table, for the facets (#4039).
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag)  RBAC/multitenancy flags mirror the
 	 *   established QueryHandler/MagicMapper API pattern.
@@ -211,7 +212,7 @@ class ContentSearchHandler {
 			return $page->unchanged();
 		}
 
-		$candidates = $this->resolveCandidates(term: $term, _rbac: $_rbac, _multitenancy: $_multitenancy);
+		$candidates = $this->resolveCandidates(term: $term, groups: $widening->termGroups, _rbac: $_rbac, _multitenancy: $_multitenancy);
 		if (empty($candidates) === true) {
 			return $page->unchanged();
 		}
@@ -231,8 +232,43 @@ class ContentSearchHandler {
 		return [
 			'results' => array_merge($page->results, $this->withMatchedFiles(rows: $this->pageChunkArm(page: $page, chunkOnly: $chunkOnly))),
 			'total' => $page->total + count($chunkOnly),
+			'chunkOnlyGroups' => array_values($this->groupOwnersByTable(owners: $chunkOnly)),
 		];
 	}//end widen()
+
+	/**
+	 * The facet query over one table's chunk-only owners (#4039).
+	 *
+	 * The search's own count query, with the term and the content-search flag
+	 * removed (these owners match through attachment text, which the metadata
+	 * query cannot see), narrowed to the table and to exactly these uuids. The
+	 * owners already passed the query's other filters and the caller's read
+	 * rights in widen(), and the facet query applies them again.
+	 *
+	 * @param array<string, mixed>                                            $countQuery The search's facet query.
+	 * @param array{register: int, schema: int, uuids: array<int, string>} $group      One table's chunk-only owners.
+	 *
+	 * @return array<string, mixed> The facet query.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-facets-of-a-content-search-count-both-arms
+	 */
+	public function chunkArmFacetQuery(array $countQuery, array $group): array {
+		foreach (['_search', '_content_search', '_registers', '_schemas', 'register', 'schema'] as $key) {
+			unset($countQuery[$key]);
+		}
+
+		if (is_array($countQuery['@self'] ?? null) === true) {
+			foreach (self::PROBE_DROPPED_SELF_KEYS as $key) {
+				unset($countQuery['@self'][$key]);
+			}
+		}
+
+		$countQuery['_register'] = $group['register'];
+		$countQuery['_schema']   = $group['schema'];
+		$countQuery['_ids']      = $group['uuids'];
+
+		return $countQuery;
+	}//end chunkArmFacetQuery()
 
 	/**
 	 * The resolved candidates inside the caller's register/schema scope, keyed by uuid.
@@ -586,7 +622,8 @@ class ContentSearchHandler {
 	 * the caller's metadata arm and the caller's register/schema scope are
 	 * NOT applied here: they differ per call and stay in the caller.
 	 *
-	 * @param string $term The search term.
+	 * @param string                         $term   The search term.
+	 * @param array<int, array<int, string>> $groups The term as the dictionary expanded it (#4038), or [].
 	 * @param bool $_rbac Whether to apply RBAC checks when resolving.
 	 * @param bool $_multitenancy Whether to apply multitenancy filtering when resolving.
 	 *
@@ -595,14 +632,14 @@ class ContentSearchHandler {
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) RBAC/multitenancy flags mirror the
 	 *   established QueryHandler/MagicMapper API pattern.
 	 */
-	private function resolveCandidates(string $term, bool $_rbac, bool $_multitenancy): array {
-		$key = json_encode([$term, $_rbac, $_multitenancy]);
+	private function resolveCandidates(string $term, array $groups, bool $_rbac, bool $_multitenancy): array {
+		$key = json_encode([$term, $groups, $_rbac, $_multitenancy]);
 		if (is_string($key) === true && array_key_exists($key, $this->candidateCache) === true) {
 			return $this->candidateCache[$key];
 		}
 
 		$chunkHits = $this->chunkMapper->searchByKeyword(
-			search: new KeywordChunkSearch(query: $term, limit: self::CHUNK_CANDIDATE_LIMIT, unrankedFallback: true)
+			search: new KeywordChunkSearch(query: $term, limit: self::CHUNK_CANDIDATE_LIMIT, unrankedFallback: true, termGroups: $groups)
 		);
 
 		$owners = [];

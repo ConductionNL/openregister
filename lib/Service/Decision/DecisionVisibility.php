@@ -31,6 +31,7 @@ namespace OCA\OpenRegister\Service\Decision;
 
 use OCA\OpenRegister\Db\Decision;
 use OCA\OpenRegister\Db\EntityRelation;
+use OCA\OpenRegister\Kernel\Contracts\EntityRelationInterface;
 use OCA\OpenRegister\Event\DecisionVisibilityRequestedEvent;
 use OCP\IGroupManager;
 use Throwable;
@@ -118,8 +119,8 @@ class DecisionVisibility implements DecisionVisibilityInterface {
 	/**
 	 * Every relation as the caller may see it.
 	 *
-	 * @param EntityRelation[] $relations The relations.
-	 * @param string           $userId    The caller.
+	 * @param EntityRelationInterface[] $relations The relations, as the relation store hands them out.
+	 * @param string                    $userId    The caller.
 	 *
 	 * @return list<array<string, mixed>>
 	 *
@@ -128,6 +129,9 @@ class DecisionVisibility implements DecisionVisibilityInterface {
 	public function presentAll(array $relations, string $userId): array {
 		$presented = [];
 		foreach ($relations as $relation) {
+			// The relation store's one implementation hands out the stored rows.
+			// phpcs:ignore Squiz.Commenting.InlineComment.DocBlock -- PHPStan only reads @var from a /** */ block.
+			/** @var EntityRelation $relation */
 			$presented[] = $this->present(relation: $relation, userId: $userId);
 		}
 

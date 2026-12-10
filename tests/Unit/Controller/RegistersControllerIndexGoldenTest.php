@@ -78,6 +78,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Configuration\RegisterBundleBinding
  * @uses \OCA\OpenRegister\Service\Configuration\RegisterBundles
  * @uses \OCA\OpenRegister\Service\MigrationPack\MigrationPackDefinitions
+ * @uses \OCA\OpenRegister\Db\Schema\PropertySourceConfigShape
  */
 class RegistersControllerIndexGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/registers-index-golden.json';

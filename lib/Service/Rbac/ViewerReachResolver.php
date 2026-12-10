@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Rbac;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\ViewerReachInterface;
 use OCA\OpenRegister\Exception\ViewAlertRecipientException;
 use OCA\OpenRegister\Service\View\ViewAlert;
 use OCP\IUserManager;
@@ -44,7 +45,7 @@ use Throwable;
  *
  * @spec openspec/specs/saved-search-views/spec.md
  */
-class ViewerReachResolver implements ViewerReachResolverInterface, ViewerReachCheckInterface {
+class ViewerReachResolver implements ViewerReachResolverInterface, ViewerReachCheckInterface, ViewerReachInterface {
 
 	/**
 	 * The stateless resolver that reads a view's own share block, made on first use.
@@ -56,14 +57,16 @@ class ViewerReachResolver implements ViewerReachResolverInterface, ViewerReachCh
 	/**
 	 * Constructor.
 	 *
-	 * @param CallerContext     $caller      Who is signed in, their groups, and whether they administer the instance.
-	 * @param LoggerInterface   $logger      Where an unreadable membership is noted.
-	 * @param IUserManager|null $userManager Which users exist, for user shares; without it no user share is accepted.
+	 * @param CallerContext              $caller      Who is signed in, their groups, and whether they administer the instance.
+	 * @param LoggerInterface            $logger      Where an unreadable membership is noted.
+	 * @param IUserManager|null          $userManager Which users exist, for user shares; without it no user share is accepted.
+	 * @param AnonymousEnvelopeInterface $envelope    Redacts an answer for a caller who is not signed in.
 	 */
 	public function __construct(
 		private readonly CallerContext $caller,
 		private readonly LoggerInterface $logger,
 		private readonly ?IUserManager $userManager=null,
+		private readonly AnonymousEnvelopeInterface $envelope=new AnonymousEnvelope(),
 	) {
 	}//end __construct()
 
@@ -414,4 +417,29 @@ class ViewerReachResolver implements ViewerReachResolverInterface, ViewerReachCh
 		);
 	}//end shareGroupsOf()
 
+	/**
+	 * An object answer for an anonymous reader, as the envelope redacts it.
+	 *
+	 * @param mixed $data The answer.
+	 *
+	 * @return mixed The redacted answer.
+	 *
+	 * @spec openspec/specs/row-field-level-security/spec.md
+	 */
+	public function redact(mixed $data): mixed {
+		return $this->envelope->redact(data: $data);
+	}//end redact()
+
+	/**
+	 * A register or schema answer for an anonymous reader, as the envelope redacts it.
+	 *
+	 * @param mixed $data The answer.
+	 *
+	 * @return mixed The redacted answer.
+	 *
+	 * @spec openspec/specs/row-field-level-security/spec.md
+	 */
+	public function redactConfiguration(mixed $data): mixed {
+		return $this->envelope->redactConfiguration(data: $data);
+	}//end redactConfiguration()
 }//end class

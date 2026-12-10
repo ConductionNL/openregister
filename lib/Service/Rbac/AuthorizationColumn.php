@@ -20,7 +20,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Rbac;
 
 /**
- * The column name, qualified by the caller, and whether the platform is PostgreSQL.
+ * The column name, qualified by the caller, and which platform reads it.
  *
  * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
  */
@@ -31,10 +31,12 @@ final class AuthorizationColumn {
 	 *
 	 * @param string $name       The `_authorization` column, qualified by the caller.
 	 * @param bool   $isPostgres Whether the connected platform is PostgreSQL.
+	 * @param bool   $isSqlite   Whether the connected platform is SQLite, whose JSON_EXTRACT already yields text.
 	 */
 	public function __construct(
 		public readonly string $name,
 		public readonly bool $isPostgres,
+		public readonly bool $isSqlite = false,
 	) {
 	}//end __construct()
 }//end class

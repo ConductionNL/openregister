@@ -290,5 +290,5 @@ The list answers administrators only. A non-administrator reads the narrower `GE
 
 - [Object Storage & Lifecycle](object-storage.md) — objects being versioned and audited
 - [Archiving & Records Management](archiving.md) — long-term retention and e-Depot transfer
-- [Access Control (RBAC)](access-control.md) — audit entries record access decisions
+- [Access Control (RBAC)](../Features/access-control.md) — audit entries record access decisions
 - [Event-Driven Architecture](event-driven-architecture.md) — audit entries are created from lifecycle events

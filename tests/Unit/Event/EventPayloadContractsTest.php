@@ -51,6 +51,8 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Db\FlowTimer
  * @uses \OCA\OpenRegister\Event\AbstractDecisionRequestEvent
  * @uses \OCA\OpenRegister\Service\Decision\ReviewPolicy
+ * @uses \OCA\OpenRegister\Service\Flow\Timer\EscalationNotice
+ * @uses \OCA\OpenRegister\Service\Flow\Timer\TimerFiring
  */
 final class EventPayloadContractsTest extends TestCase {
 

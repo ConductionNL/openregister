@@ -38,6 +38,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(BaseColumn::class)]
 #[UsesClass(BaserowBaseReader::class)]
 #[UsesClass(BaserowCells::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Import\BaseViewNames::class)]
 final class BaseSchemaProposerTest extends TestCase {
 
 	private const FIXTURE = __DIR__.'/../../../Fixtures/import/baserow-projecten-taken.json';

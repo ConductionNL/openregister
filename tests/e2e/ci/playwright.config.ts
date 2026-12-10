@@ -167,6 +167,12 @@ export default defineConfig({
 		// does not depend on what the server carries. Read-only; the proxy is
 		// stubbed with `page.route()`.
 		'spec-coverage/features-roadmap-missing-state.spec.ts',
+		// Admitted 2026-12-08. The Features panel's order and docsUrl links,
+		// fed by swapping the route's features initial state in the
+		// intercepted HTML, and the route's chrome in Dutch. Its only write is
+		// the admin's own language, put back in `finally`; the proxy is
+		// stubbed with `page.route()`.
+		'spec-coverage/features-roadmap-features-tab.spec.ts',
 		// Admitted 2026-12-07. The data quality (MDM) pages: navigation group,
 		// register/schema selector, KPI cards and histogram, the lowest-quality,
 		// duplicate and master-entity listings with paging, the golden-record
@@ -469,6 +475,20 @@ export default defineConfig({
 		//   3. No conditional asserts: every assertion is unconditional.
 		//   4. No test.skip at all.
 		'object-by-key.spec.ts',
+		// Admitted 2026-12-10 (app-connections), with integriq installed by
+		// tests/e2e/ci/seed.sh. Each scenario is read off the Connections page:
+		// titles in declared order, the status and message cells, the Open
+		// settings links followed into the admin settings, Add integration, and a
+		// GitHub token saved through the API tokens section.
+		//
+		// Checked per criterion:
+		//   1. Hermetic: it seeds one row of another app in integriq's registry
+		//      and needs nothing else beyond integriq's own sync.
+		//   2. Self-cleaning: that row is deleted in a `finally`; the GitHub
+		//      token is put back, unmasked, through the provisioning API.
+		//   3. No conditional asserts: every assertion is unconditional.
+		//   4. No test.skip at all.
+		'connections-page.spec.ts',
 	],
 	globalSetup: path.resolve(__dirname, '../global-setup.ts'),
 	timeout: 45_000,

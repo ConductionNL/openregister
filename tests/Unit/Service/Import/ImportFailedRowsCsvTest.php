@@ -78,6 +78,17 @@ final class ImportFailedRowsCsvTest extends TestCase {
 		$this->assertCount(3, $lines);
 	}
 
+	public function testATrueCellIsWrittenAsTrue(): void {
+		$rows = $this->createMock(ImportPreviewRowMapperInterface::class);
+		$rows->method('findFailed')->willReturnCallback(
+			fn (int $runId, ListQuery $query): array => ($query->offset === 0 ? [$this->row(3, 'refused', ['actief' => true])] : [])
+		);
+
+		$lines = $this->lines((new ImportFailedRowsCsv($rows))->render($this->aRun()));
+
+		$this->assertSame(['3', 'refused', 'true'], $lines[1]);
+	}
+
 	public function testTheRowsAreReadAPageAtATime(): void {
 		$offsets = [];
 		$rows = $this->createMock(ImportPreviewRowMapperInterface::class);

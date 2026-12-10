@@ -28,7 +28,7 @@ use OCA\OpenRegister\Db\PortalTaskDelivery;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Db\Task;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
+use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
@@ -111,7 +111,7 @@ final class TaskListenersAccessGoldenTest extends TestCase {
 		$object = $this->caseObject(assignee: null);
 		$reports = $this->createMock(ContentReportService::class);
 		$reports->expects(self::once())->method('noteRemoval')->with('uuid-case-1')->willReturn(['copy-1']);
-		$audit = $this->createMock(AuditTrailMapperInterface::class);
+		$audit = $this->createMock(AuditTrailMapper::class);
 		$audit->expects(self::once())->method('recordObjectEvent')->with(AuditTrailEvents::matching([
 			$object,
 			ContentReportService::ACTION_REMOVAL_NAMED,
@@ -132,7 +132,7 @@ final class TaskListenersAccessGoldenTest extends TestCase {
 	public function testNothingElseIsAudited(): void {
 		$reports = $this->createMock(ContentReportService::class);
 		$reports->expects(self::once())->method('noteRemoval')->willReturn([]);
-		$audit = $this->createMock(AuditTrailMapperInterface::class);
+		$audit = $this->createMock(AuditTrailMapper::class);
 		$audit->expects(self::never())->method('recordObjectEvent');
 		$listener = new ContentReportRemovalListener($reports, $audit, new NullLogger());
 

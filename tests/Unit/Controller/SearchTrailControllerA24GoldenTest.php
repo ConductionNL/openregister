@@ -45,6 +45,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\SearchPeriod
  * @uses \OCA\OpenRegister\Service\Export\SpreadsheetCell
  * @uses \OCA\OpenRegister\Kernel\Contracts\CsvCell
+ * @uses \OCA\OpenRegister\Controller\Support\AuditorOrAdminGate
  */
 class SearchTrailControllerA24GoldenTest extends TestCase {
 	/** @var SearchTrailService&MockObject */
@@ -130,7 +131,12 @@ class SearchTrailControllerA24GoldenTest extends TestCase {
 
 		$response = $this->call($this->controller('bob', ['before' => 'garbage']), $action);
 
-		$this->assertOutcome(403, ['error' => 'Forbidden: this search-trail operation is admin-only'], $response);
+		// The instance-wide reads also admit the auditor group (#2001); writes stay admin-only.
+		$reads = ['index', 'show', 'statistics', 'popularTerms', 'activity', 'registerSchemaStats', 'userAgentStats'];
+		$error = in_array($action, $reads, true) === true
+			? 'Forbidden: this search-trail read is for administrators and the auditor group'
+			: 'Forbidden: this search-trail operation is admin-only';
+		$this->assertOutcome(403, ['error' => $error], $response);
 	}
 
 	#[DataProvider('actions')]

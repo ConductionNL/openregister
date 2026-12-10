@@ -37,6 +37,7 @@ use ReflectionMethod;
  * @uses \OCA\OpenRegister\Db\Schema\PropertyAuthorization
  * @uses \OCA\OpenRegister\Service\Rbac\ExplicitReveal
  * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks
+ * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealRules
  */
 class MagicFacetHandlerFacetConfigGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/facet-config-golden.json';

@@ -43,7 +43,6 @@ use OCA\OpenRegister\Db\IntegrationsMapperRegistrar;
 use OCA\OpenRegister\Db\ProcessesMapperRegistrar;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Federation\OpenRegisterCloudFederationProvider;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Listener\ListenerBootstrap;
 use OCA\OpenRegister\Middleware\MiddlewareRegistrar;
@@ -61,7 +60,6 @@ use OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistrar;
 use OCA\OpenRegister\Service\NotificationsServiceRegistrar;
 use OCA\OpenRegister\Service\PlatformServiceRegistrar;
 use OCA\OpenRegister\Service\ComplianceServiceRegistrar;
-use OCA\OpenRegister\Service\Outbound\OutboundClientFactory;
 use OCA\OpenRegister\Service\Rbac\RbacRegistrar;
 use OCA\OpenRegister\Service\ServiceBootstrap;
 use OCP\AppFramework\App;
@@ -69,7 +67,6 @@ use OCP\AppFramework\Bootstrap\IBootContext;
 use OCP\AppFramework\Bootstrap\IBootstrap;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\AppFramework\Http\ContentSecurityPolicy;
-use OCP\Federation\ICloudFederationProviderManager;
 use OCP\IAppConfig;
 use OCP\Security\IContentSecurityPolicyManager;
 use Psr\Container\ContainerInterface;
@@ -141,12 +138,14 @@ class Application extends App implements IBootstrap {
 	 * @spec openspec/archive/retrofit-b2b-crossrefs-2026-04-28/tasks.md
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) The 33 *Registrar / *Bootstrap classes are stateless boot-time registration steps. Registration
-	 * runs before the container can inject; OCP\Server::get is the public accessor (see the inline note). WritePhase is a stateless helper
-	 * over its arguments; there is nothing to inject.
+	 * runs before the container can inject. WritePhase is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	public function register(IRegistrationContext $context): void {
 		include_once __DIR__ . '/../../vendor/autoload.php';
 		\OCA\OpenRegister\Service\WritePhase::stamp('or.register.in');
+
+		// Which release registered: RefuseInProcessUpdate stops an update that runs on another release's registrations (#11363).
+		RegisteredRelease::record(infoXml: __DIR__ . '/../../appinfo/info.xml');
 
 		// Old names of classes that moved to a component directory.
 		ClassAliasMap::fromFile()->apply(context: $context);
@@ -161,38 +160,6 @@ class Application extends App implements IBootstrap {
 		NotificationsRegistrar::register(context: $context);
 		ContextChatRegistrar::register(context: $context);
 		BulkActionRegistrar::register(context: $context);
-
-		// Every outbound call this app makes goes through the administered
-		// proxy (api-as-a-versioned-surface, design D-6). Most gemeenten have
-		// no direct egress, so a call that bypasses the proxy does not fail
-		// visibly: it works on a developer's laptop and times out in
-		// production.
-		//
-		// 🔑 BOUND UNDER `IClientService` RATHER THAN MIGRATING CALL SITES.
-		// This app creates clients from fourteen files across twenty call
-		// sites. Editing all twenty would leave the guarantee resting on
-		// nobody ever adding a twenty-first, which is exactly the failure D-6
-		// names. Overriding the binding means every existing call site is
-		// untouched and every future one is covered by construction.
-		//
-		// The override is scoped to this app's container: nothing resolved
-		// outside OpenRegister sees it.
-		$context->registerService(
-			\OCP\Http\Client\IClientService::class,
-			static function ($container): \OCP\Http\Client\IClientService {
-				// 🔴 The inner client comes from the SERVER container, not from
-				// `$container`. Asking the app container for `IClientService`
-				// here would resolve to this very closure and recurse until the
-				// stack runs out. `OCP\Server::get()` is the public accessor
-				// for the server's own binding, and it is what reaches past
-				// the override we are installing.
-				return new OutboundClientFactory(
-					clientService: \OCP\Server::get(\OCP\Http\Client\IClientService::class),
-					proxy: $container->get(\OCA\OpenRegister\Service\Outbound\ProxySettingsInterface::class),
-					breakers: $container->get(\OCA\OpenRegister\Kernel\Contracts\Integrations\OutboundBreakerInterface::class),
-				);
-			}
-		);
 
 		FlowRegistrar::register(context: $context);
 		RbacRegistrar::register(context: $context);
@@ -216,7 +183,6 @@ class Application extends App implements IBootstrap {
 
 		SearchProviderRegistrar::register(context: $context);
 		$context->registerReferenceProvider(\OCA\OpenRegister\Reference\ObjectReferenceProvider::class);
-		$context->registerCalendarProvider(\OCA\OpenRegister\Calendar\RegisterCalendarProvider::class);
 		// A user's saved views and watches leave and arrive with them; objects do not (platform-user-migrator).
 		$context->registerUserMigrator(\OCA\OpenRegister\Service\UserMigration\PersonalStateMigrator::class);
 
@@ -271,7 +237,7 @@ class Application extends App implements IBootstrap {
 		// (platform-collaboration-resources, REQ-PCR-001).
 		$server->get(\OCP\Collaboration\Resources\IProviderManager::class)
 			->registerResourceProvider(\OCA\OpenRegister\Collaboration\ObjectResourceProvider::class);
-		$this->bootFederation(server: $server);
+		IntegrationRegistrar::bootFederation(server: $server);
 		RbacRegistrar::bootDeclaredVerbs(server: $server);
 
 		// Allow GitHub-hosted avatars in img-src so the CnRoadmapItem
@@ -367,35 +333,4 @@ class Application extends App implements IBootstrap {
 			// CSP manager unavailable (rare). Stay silent rather than fail boot.
 		}
 	}//end relaxCspForWebPushWorker()
-
-	/**
-	 * Register OpenRegister's OCM cloud-federation provider so cross-instance
-	 * shares of registers/schemas/objects ride Nextcloud's Open Cloud Mesh
-	 * transport. Guarded: if the federation stack is unavailable, OpenRegister
-	 * still runs (federation simply won't be offered).
-	 *
-	 * @param mixed $server Server container (passed from boot()).
-	 *
-	 * @return void
-	 */
-	private function bootFederation($server): void {
-		try {
-			$manager = $server->get(ICloudFederationProviderManager::class);
-			$manager->addCloudFederationProvider(
-				'openregister',
-				'OpenRegister',
-				function () use ($server) {
-					return $server->get(OpenRegisterCloudFederationProvider::class);
-				}
-			);
-		} catch (\Throwable $e) {
-			try {
-				$server->get(\Psr\Log\LoggerInterface::class)->warning(
-					'[Federation] could not register OCM provider: ' . $e->getMessage()
-				);
-			} catch (\Throwable $inner) {
-				// Logging unavailable — never take the app down over federation.
-			}
-		}
-	}//end bootFederation()
 }//end class
