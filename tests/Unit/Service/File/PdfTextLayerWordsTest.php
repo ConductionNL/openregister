@@ -37,17 +37,18 @@ class PdfTextLayerWordsTest extends TestCase {
 	 *
 	 * @param string $content The page content.
 	 * @param int    $images  How many image XObjects the page lists.
+	 * @param string $box     The page's MediaBox entry.
 	 *
 	 * @return string The PDF.
 	 */
-	private static function page(string $content, int $images = 1): string {
+	private static function page(string $content, int $images = 1, string $box = '/MediaBox [0 0 100 100] '): string {
 		$xobjects = ['', '/XObject << /Im1 5 0 R >> ', '/XObject << /Im1 5 0 R /Im2 7 0 R >> '][$images];
 
 		return PdfImageFixture::pdf(
 			[
 				'<< /Type /Catalog /Pages 2 0 R >>',
 				'<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
-				'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 100 100] /Resources << ' . $xobjects . '/Font << /F1 6 0 R >> >> /Contents 4 0 R >>',
+				'<< /Type /Page /Parent 2 0 R ' . $box . '/Resources << ' . $xobjects . '/Font << /F1 6 0 R >> >> /Contents 4 0 R >>',
 				PdfImageFixture::stream('/Filter /FlateDecode', (string)gzcompress($content)),
 				PdfImageFixture::jpegImage(),
 				'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>',
@@ -113,4 +114,19 @@ class PdfTextLayerWordsTest extends TestCase {
 	public function testBytesThatAreNoPdfHaveNoWords(): void {
 		$this->assertSame([], (new PdfTextLayerWords())->words('not a pdf'));
 	}//end testBytesThatAreNoPdfHaveNoWords()
+	public function testAPageWithoutAUsableMediaBoxHasNoWords(): void {
+		$this->assertSame([], (new PdfTextLayerWords())->words(self::page(self::ocrLayer(), 1, '/MediaBox [0 0 100] ')), 'three numbers are no box');
+		$this->assertSame([], (new PdfTextLayerWords())->words(self::page(self::ocrLayer(), 1, '/MediaBox [0 0 0 100] ')), 'a page without width');
+	}//end testAPageWithoutAUsableMediaBoxHasNoWords()
+
+	public function testEmptyAndZeroSizedRunsAreLeftOutAndAFlatMatrixReadsAsUnscaled(): void {
+		$content = "q 100 0 0 100 0 0 cm /Im1 Do Q\nBT\n3 Tr\n/F1 10 Tf\n1 0 0 1 10 70 Tm\n( ) Tj\n"
+			. "/F1 0 Tf\n1 0 0 1 10 60 Tm\n(Tiny ) Tj\n"
+			. "/F1 10 Tf\n1 0 0 0 10 50 Tm\n(BSN ) Tj\n25 0 Td\n(123456782 ) Tj\nET\n";
+
+		$words = (new PdfTextLayerWords())->words(self::page($content));
+
+		$this->assertSame(['BSN', '123456782'], array_column($words, 'text'));
+		$this->assertEqualsWithDelta(0.135, $words[0]['box']['h'], 1e-9, 'a zero vertical scale is read as one');
+	}//end testEmptyAndZeroSizedRunsAreLeftOutAndAFlatMatrixReadsAsUnscaled()
 }//end class

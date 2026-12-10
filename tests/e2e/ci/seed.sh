@@ -112,6 +112,34 @@ php occ app:enable integriq
 php occ config:app:set integriq egress_allowed_hosts --value='127.0.0.1,localhost'
 echo 'enabled integriq'
 
+# The Calendar app, which the Meetings integration needs (integration-calendar,
+# integration-calendar-meetings.spec.ts) and platform-caldav.spec.ts opens. It
+# is not in the server tarball; the app store's release for Nextcloud 34,
+# pinned. Skipped when a re-run finds it in place.
+if [ ! -d apps/calendar ]; then
+	curl -sSfL --max-time 300 https://github.com/nextcloud-releases/calendar/releases/download/v6.7.1/calendar-v6.7.1.tar.gz | tar xz -C apps
+fi
+php occ app:enable calendar
+echo 'enabled calendar'
+
+# The Contacts app, the contacts integration's required app (integration-contacts,
+# integration-contacts-roles.spec.ts): without it the provider is not enabled
+# and a record has no Contacts tab. Pinned the same way as Calendar.
+if [ ! -d apps/contacts ]; then
+	curl -sSfL --max-time 300 https://github.com/nextcloud-releases/contacts/releases/download/v8.10.1/contacts-v8.10.1.tar.gz | tar xz -C apps
+fi
+php occ app:enable contacts
+echo 'enabled contacts'
+
+# The Deck app, the deck integration's required app (integration-deck,
+# integration-deck-link-card.spec.ts): without it a record has no Deck tab and
+# the picker has no boards to walk. Pinned the same way as Calendar.
+if [ ! -d apps/deck ]; then
+	curl -sSfL --max-time 300 https://github.com/nextcloud-releases/deck/releases/download/v1.18.7/deck-v1.18.7.tar.gz | tar xz -C apps
+fi
+php occ app:enable deck
+echo 'enabled deck'
+
 echo 'e2e seed complete'
 
 # ── Settle the demo-data decision ────────────────────────────────────────────

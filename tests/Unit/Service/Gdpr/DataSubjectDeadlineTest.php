@@ -139,4 +139,19 @@ class DataSubjectDeadlineTest extends TestCase {
 		$this->assertSame(-3, $this->deadline->daysRemaining($deadlineAt, $after));
 
 	}//end testDaysRemaining()
+
+	/**
+	 * A mutable DateTime is converted, not mutated, and gives the same due date.
+	 *
+	 * @return void
+	 */
+	public function testMutableReceivedAtIsConvertedNotMutated(): void {
+		$received = new \DateTime('2026-01-01T09:00:00+00:00');
+
+		$due = $this->deadline->computeDueAt($received);
+
+		$this->assertEquals($this->deadline->computeDueAt(new DateTimeImmutable('2026-01-01T09:00:00+00:00')), $due);
+		$this->assertSame('2026-01-01T09:00:00+00:00', $received->format(DATE_ATOM));
+
+	}//end testMutableReceivedAtIsConvertedNotMutated()
 }//end class

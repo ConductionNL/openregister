@@ -28,7 +28,7 @@ namespace OCA\OpenRegister\Tests\Unit\Controller\Settings;
 use OCA\OpenRegister\Kernel\Contracts\Value\ChatProbe;
 use Exception;
 use OCA\OpenRegister\Kernel\Contracts\ChatServiceInterface;
-use OCA\OpenRegister\Search\Service\VectorizationService;
+use OCA\OpenRegister\Kernel\Contracts\Search\EmbeddingAdministrationInterface;
 use OCA\OpenRegister\Service\Connection\ConnectionReporter;
 use OCA\OpenRegister\Service\SettingsService;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\LlmSettingsControllerFactory;
@@ -172,8 +172,8 @@ class LlmSettingsControllerActionsGoldenTest extends TestCase {
 		return $settings;
 	}
 
-	private function vectors(array $case): VectorizationService {
-		$vectors = $this->createMock(VectorizationService::class);
+	private function vectors(array $case): EmbeddingAdministrationInterface {
+		$vectors = $this->createMock(EmbeddingAdministrationInterface::class);
 		$vectors->method('testEmbedding')->willReturnCallback(function (EmbeddingProbe $probe) use ($case) {
 			$this->calls[] = ['vectors.testEmbedding' => [$probe->provider, $probe->config, $probe->testText]];
 			return $this->outcome($case, ['dimensions' => 3]);
