@@ -23,6 +23,7 @@ use Psr\Log\LoggerInterface;
 
 /**
  * @covers \OCA\OpenRegister\Service\Search\SearchDictionaryProvider
+ * @uses   \OCA\OpenRegister\Service\Search\DictionaryStopwords
  * @uses   \OCA\OpenRegister\Db\SchemaCatalog
  * @uses   \OCA\OpenRegister\Service\Search\SearchDictionary
  * @uses   \OCA\OpenRegister\Service\Search\SynonymCaps

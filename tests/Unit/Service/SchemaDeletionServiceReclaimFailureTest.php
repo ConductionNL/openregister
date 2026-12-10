@@ -26,6 +26,8 @@ use RuntimeException;
 
 /**
  * @covers \OCA\OpenRegister\Service\SchemaDeletionService
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
  * @uses   \OCA\OpenRegister\Service\SchemaDeletionStores
  * @uses   \OCA\OpenRegister\Db\SchemaCatalog
  * @uses   \OCA\OpenRegister\Db\Schema

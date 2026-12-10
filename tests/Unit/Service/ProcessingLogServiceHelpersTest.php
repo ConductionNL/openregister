@@ -21,6 +21,7 @@ use Psr\Log\LoggerInterface;
 
 /**
  * @covers \OCA\OpenRegister\Service\ProcessingLogService
+ * @uses   \OCA\OpenRegister\Db\ProcessingLogReadScope
  */
 final class ProcessingLogServiceHelpersTest extends TestCase {
 
