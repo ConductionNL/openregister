@@ -50,6 +50,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\Schemas\ScopedPropertyPromotion
  * @uses \OCA\OpenRegister\Db\Schema
  * @uses \OCA\OpenRegister\Service\Schemas\PropertyVocabularyException
+ * @uses \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
  */
 class ScopedPropertyGovernanceTest extends TestCase {
 	use AdminFollowsGroups;

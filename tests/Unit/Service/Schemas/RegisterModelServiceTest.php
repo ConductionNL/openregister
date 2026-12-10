@@ -38,6 +38,8 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Service\Schemas\RegisterModelService
  *
  * @spec openspec/specs/schema-diagram/spec.md
+ * @uses \OCA\OpenRegister\Db\Register
+ * @uses \OCA\OpenRegister\Db\Schema
  */
 class RegisterModelServiceTest extends TestCase {
 

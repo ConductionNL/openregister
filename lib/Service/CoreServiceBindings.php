@@ -32,6 +32,7 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectMergerInterface;
 use OCA\OpenRegister\Kernel\Contracts\SchemaWriteRightsInterface;
 use OCA\OpenRegister\Kernel\Contracts\DefaultOrganisationInterface;
 use OCA\OpenRegister\Kernel\Contracts\DocumentStoreRootInterface;
+use OCA\OpenRegister\Kernel\Contracts\OrganisationObjectCountInterface;
 use OCA\OpenRegister\Kernel\Contracts\ShellBootReadsInterface;
 use OCA\OpenRegister\Controller\Support\ShellBootReads;
 use OCA\OpenRegister\Kernel\Contracts\ObjectNameCacheInterface;
@@ -241,6 +242,7 @@ use OCA\OpenRegister\Service\Rbac\ObjectAccessReport;
 use OCA\OpenRegister\Service\Rbac\ObjectAccessReportInterface;
 use OCA\OpenRegister\Service\Rbac\ObjectGrantResolver;
 use OCA\OpenRegister\Service\Rbac\ObjectGrantResolverInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectGrantResolverInterface as CoreObjectGrantResolverInterface;
 use OCA\OpenRegister\Service\Rbac\ObjectGrantsReport;
 use OCA\OpenRegister\Service\Rbac\ObjectGrantsReportInterface;
 use OCA\OpenRegister\Service\Rbac\ObjectOwnershipService;
@@ -393,6 +395,7 @@ final class CoreServiceBindings {
 		\OCA\OpenRegister\Service\Organisation\PromotionServiceInterface::class => \OCA\OpenRegister\Service\Organisation\PromotionService::class,
 		\OCA\OpenRegister\Kernel\Contracts\ObjectFileCarrierInterface::class => \OCA\OpenRegister\Service\File\ObjectFileCarrier::class,
 		DocumentStoreRootInterface::class => File\DocumentStore::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\FolderBindingCheckInterface::class => File\FolderManagementHandler::class,
 		Organisation\PromotionPackageReaderInterface::class => Organisation\PromotionPackageReader::class,
 		\OCA\OpenRegister\Kernel\Contracts\SchemaReadRightInterface::class => \OCA\OpenRegister\Service\Object\SchemaReadRight::class,
 		\OCA\OpenRegister\Kernel\Contracts\ActiveOrganisationReaderInterface::class => ActiveOrganisationReader::class,
@@ -533,6 +536,7 @@ final class CoreServiceBindings {
 		DefaultOrganisationInterface::class => OrganisationService::class,
 		ShellBootReadsInterface::class => ShellBootReads::class,
 		OrganisationUsageServiceInterface::class => OrganisationUsageService::class,
+		OrganisationObjectCountInterface::class => OrganisationUsageService::class,
 		PropertyRbacHandlerInterface::class => PropertyRbacHandler::class,
 		\OCA\OpenRegister\Kernel\Contracts\PropertyReadRulesInterface::class => \OCA\OpenRegister\Service\Rbac\PropertyReadRules::class,
 		\OCA\OpenRegister\Kernel\Contracts\SchemaPermissionCheckInterface::class
@@ -560,6 +564,7 @@ final class CoreServiceBindings {
 		MatrixRowKeys::class => MatrixRowWhere::class,
 		ObjectAccessReportInterface::class => ObjectAccessReport::class,
 		ObjectGrantResolverInterface::class => ObjectGrantResolver::class,
+		CoreObjectGrantResolverInterface::class => ObjectGrantResolver::class,
 		ObjectGrantsReportInterface::class => ObjectGrantsReport::class,
 		ObjectOwnershipServiceInterface::class => ObjectOwnershipService::class,
 		ObjectScopeResolverInterface::class => ObjectScopeResolver::class,

@@ -57,6 +57,8 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Db\AuditTrail\AuditPageRequest
  * @uses \OCA\OpenRegister\Db\AuditTrail\AuditTrailCriteria
  * @uses \OCA\OpenRegister\Service\Audit\AuditTrailQuery
+ * @uses \OCA\OpenRegister\Controller\Support\AuditorOrAdminGate
+ * @uses \OCA\OpenRegister\Service\Audit\AuditTrailExport
  */
 final class AuditTrailControllerMaskAndRefusalsTest extends TestCase {
 

@@ -101,6 +101,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\CurrentFlowRunInterface;
  * @uses \OCA\OpenRegister\Service\Rbac\MaskedWrite
  * @uses \OCA\OpenRegister\Service\Flow\FlowRunFrame
  * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
+ * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealRules
  */
 class SaveObjectsStoredStateGuardTest extends TestCase {
 

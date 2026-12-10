@@ -41,6 +41,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Files\Service\InboundMessage\RemoteContentConsent
  * @uses   \OCA\OpenRegister\Files\Service\InboundMessage\RemoteReferenceHold
  * @uses   \OCA\OpenRegister\Files\Service\File\CallerFileAccess
+ * @uses \OCA\OpenRegister\Files\Service\TextExtraction\EmlParser
  */
 class InboundMessageControllerTest extends TestCase {
 

@@ -52,6 +52,13 @@ use RuntimeException;
 
 /**
  * @covers \OCA\OpenRegister\Service\Object\SaveObject
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Service\Object\SaveObject\ObjectWriteTarget
+ * @uses \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectRuntime
+ * @uses \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectTenancy
+ * @uses \OCA\OpenRegister\Service\RecordUpdate
+ * @uses \OCA\OpenRegister\Service\DeclaredRow
  */
 final class SaveObjectSoftPathsDirectTest extends TestCase {
 

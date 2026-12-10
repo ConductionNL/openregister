@@ -2102,8 +2102,9 @@ class ImportHandler {
 		$id = $update->existing->getId();
 		$eventsBefore = $this->schemaMapper->updateEventCount(schemaId: (int)$id);
 		$schema = $this->schemaMapper->updateFromArray(id: $id, object: $update->data);
+		$fromData = $this->schemaMapper->discardedAnnotations();
 		$schema = $this->schemaMapper->update($this->withImportOwnership(schema: $schema, options: $options));
-		$this->noteDiscardedAnnotations(schema: $schema);
+		$this->noteDiscardedAnnotations(schema: $schema, fromData: $fromData);
 		$this->installWhenNoEventFired(schema: $schema, eventsBefore: $eventsBefore);
 
 		return $schema;
@@ -2186,26 +2187,45 @@ class ImportHandler {
 	 */
 	private function createImportedSchema(array $data, SchemaImportOptions $options): Schema {
 		$schema = $this->schemaMapper->createFromArray($data);
+		$fromData = $this->schemaMapper->discardedAnnotations();
 		$this->shippedBaseline->recordCreated(data: $data, options: $options);
 
 		$schema = $this->schemaMapper->update($this->withImportOwnership(schema: $schema, options: $options));
-		$this->noteDiscardedAnnotations(schema: $schema);
+		$this->noteDiscardedAnnotations(schema: $schema, fromData: $fromData);
 		$this->firstPass->remember(schemaId: $schema->getId(), definition: $data);
 
 		return $schema;
 	}//end createImportedSchema()
 
 	/**
-	 * Keep what the schema's last save ignored; a later save of the same schema replaces it.
+	 * Keep what the schema's saves ignored; a later import of the same schema replaces it.
 	 *
-	 * @param Schema $schema The schema just saved.
+	 * The import saves a schema twice: from its data, then with its ownership. A key
+	 * the first save dropped is gone before the second, so only the first names it
+	 * (openregister#3985); both lists are kept, each entry once.
+	 *
+	 * @param Schema $schema   The schema just saved.
+	 * @param array  $fromData What the save from the imported data ignored.
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/annotation-validation-surfacing/spec.md
+	 * @spec openspec/specs/annotation-validation-surfacing/spec.md#requirement-a-dropped-configuration-key-is-named-in-the-warnings-of-a-save-and-an-import
 	 */
-	private function noteDiscardedAnnotations(Schema $schema): void {
-		$this->discardedAnnotations[(string)$schema->getSlug()] = $this->schemaMapper->discardedAnnotations();
+	private function noteDiscardedAnnotations(Schema $schema, array $fromData=[]): void {
+		$slug    = (string)$schema->getSlug();
+		$entries = [];
+		foreach ($this->schemaMapper->discardedAnnotations() as $entry) {
+			$entries[json_encode($entry)] = $entry;
+		}
+
+		// Only what the first save said about this schema: never another schema's list.
+		foreach ($fromData as $entry) {
+			if (($entry['schema'] ?? null) === $slug) {
+				$entries[json_encode($entry)] ??= $entry;
+			}
+		}
+
+		$this->discardedAnnotations[$slug] = array_values($entries);
 	}//end noteDiscardedAnnotations()
 
 	/**

@@ -40,6 +40,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorChunkPosition
  * @uses \OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorPayload
  * @uses \OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorSubject
+ * @uses \OCA\OpenRegister\Search\Service\Vectorization\EmbeddingCodec
  */
 final class VectorStorageHandlerStoreGoldenTest extends TestCase {
 

@@ -43,6 +43,7 @@ use OCA\OpenRegister\Service\Lifecycle\TransitionPayload;
  * @covers \OCA\OpenRegister\Service\Lifecycle\LifecycleActionExecutor
  * @uses \OCA\OpenRegister\Lifecycle\LifecycleActionContext
  * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionPayload
+ * @uses \OCA\OpenRegister\Lifecycle\LifecycleActionInvoker
  */
 class LifecycleActionExecutorGoldenTest extends TestCase {
 

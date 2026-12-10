@@ -18,7 +18,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Edepot;
 use DOMDocument;
 use OCA\OpenRegister\Service\Archival\MdtoMappingResolver;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Db\MagicMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Service\Edepot\MdtoBestandGenerator;
 use OCA\OpenRegister\Service\Edepot\MdtoContainment;
 use OCA\OpenRegister\Service\Edepot\MdtoDocumentWriter;
@@ -311,11 +311,11 @@ class MdtoXmlGeneratorXsdTest extends TestCase {
 		$first = $this->recordEntity(uuid: $childOne, title: 'Aanvraag', retention: $base);
 		$second = $this->recordEntity(uuid: $childTwo, title: 'Besluit', retention: $base);
 
-		$objects = $this->createMock(MagicMapperInterface::class);
+		$objects = $this->createMock(ObjectReaderInterface::class);
 		$objects->method('findByRelationUsingRelationsColumn')->willReturnCallback(
 			static fn (string $uuid): array => in_array($uuid, [$childOne, $childTwo], true) ? [$parent] : []
 		);
-		$objects->method('find')->willReturnCallback(
+		$objects->method('findUnscoped')->willReturnCallback(
 			static fn (string|int $identifier): ObjectEntity => match ($identifier) {
 				$childTwo => $second,
 			}
@@ -347,7 +347,7 @@ class MdtoXmlGeneratorXsdTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-11-30-archival-conformance/tasks.md#task-1.3
 	 */
 	public function testWithoutDeclarationsThereIsNoPartyOrContainment(): void {
-		$objects = $this->createMock(MagicMapperInterface::class);
+		$objects = $this->createMock(ObjectReaderInterface::class);
 		$objects->method('findByRelationUsingRelationsColumn')->willReturn([]);
 		$object = $this->recordEntity(uuid: '0b1e9c52-5f3a-4f9e-9d0a-2b6c1d7e8f90', title: 'Besluit', retention: ['archiefnominatie' => 'bewaren', 'bewaartermijn' => 'P20Y']);
 
@@ -556,6 +556,38 @@ class MdtoXmlGeneratorXsdTest extends TestCase {
 	}//end testSupplementsLandInSequenceAndValidate()
 
 	/**
+	 * A list value repeats its child element, and the document still validates.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/edepot-transfer/spec.md#requirement-an-app-may-add-xsd-valid-elements-to-a-records-mdto-document
+	 */
+	public function testAListValueRepeatsItsChild(): void {
+		$supplements = $this->supplements(
+			static function (MdtoInformatieobjectSupplementEvent $event): void {
+				$event->addElement('beperkingGebruik', [
+					'beperkingGebruikType' => [
+						'begripLabel' => 'Openbaarheid',
+						'begripBegrippenlijst' => ['verwijzingNaam' => 'BeperkingGebruikTypeLijst'],
+					],
+					'beperkingGebruikDocumentatie' => [
+						['verwijzingNaam' => 'Besluit A'],
+						['verwijzingNaam' => 'Besluit B'],
+					],
+				], 'filinq');
+			}
+		);
+
+		$retention = ['archiefnominatie' => 'bewaren', 'bewaartermijn' => 'P20Y'];
+		$xml = $this->generator(events: [], supplements: $supplements)->generate($this->objectEntity(retention: $retention, tmlo: []), []);
+		$this->assertValidMdto(xml: $xml, what: 'informatieobject with a repeated child');
+		$this->assertSame(
+			['Besluit A', 'Besluit B'],
+			$this->texts($this->xpath($xml), '//m:beperkingGebruik/m:beperkingGebruikDocumentatie/m:verwijzingNaam')
+		);
+	}//end testAListValueRepeatsItsChild()
+
+	/**
 	 * A supplement that breaks the schema is dropped and logged with its source; the others stay.
 	 *
 	 * @return void
@@ -605,7 +637,7 @@ class MdtoXmlGeneratorXsdTest extends TestCase {
 	 *
 	 * @return MdtoXmlGenerator The generator.
 	 */
-	private function generator(array $events, ?MagicMapperInterface $objects = null, ?MdtoSupplements $supplements = null): MdtoXmlGenerator {
+	private function generator(array $events, ?ObjectReaderInterface $objects = null, ?MdtoSupplements $supplements = null): MdtoXmlGenerator {
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnMap(
 			[

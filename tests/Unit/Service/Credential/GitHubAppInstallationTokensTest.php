@@ -58,6 +58,7 @@ use RuntimeException;
 #[UsesClass(ObjectFindTarget::class)]
 #[UsesClass(CauseFrame::class)]
 #[UsesClass(WriteCause::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\OutsideCustody::class)]
 class GitHubAppInstallationTokensTest extends TestCase {
 
 	private const NOW = 1796770000;

@@ -30,6 +30,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Db\ObjectRelationMapper
  * @uses \OCA\OpenRegister\Db\ObjectRelation
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
+ * @uses \OCA\OpenRegister\Db\HydrationKey
  */
 class ObjectRelationMapperMigratedTest extends TestCase {
 
