@@ -279,3 +279,14 @@ RBAC, tenant scoping and legal holds SHALL apply to objects found through a decl
 - **WHEN** the handler requests the subject's data
 - **THEN** that enrolment is not returned
 - @e2e exclude {authorisation; covered by a unit test with a real tenant fixture}
+
+### Requirement: Discovery also finds drafts that carry the subject id
+
+A draft holds half-filled form input, and its creation listeners are held until it leaves draft (openregister#4633), so the entity index never sees it. The declared-field discovery SHALL therefore ask every search for drafts too (`_drafts: any`), so an access or erasure request also finds a draft whose schema-declared subject id field holds the subject. RBAC and tenant scoping SHALL apply unchanged: a draft the handler may not read stays out, as any other record (openregister#4708, Ruben's decision of 8 December 2026: a draft-aware pass plus audit redaction; the free-text pass over drafts and the redaction of a removed draft's audit values are the open half of #4708).
+
+#### Scenario: a draft enrolment keyed on the subject is found
+
+- **GIVEN** a schema that declares `learnerId` as a subject id field, and a draft enrolment whose `learnerId` is the subject
+- **WHEN** the handler requests the subject's data
+- **THEN** the declared-field search asks for drafts too and the draft enrolment is among the hits
+- @e2e exclude {service consumed by apps; pinned by SubjectDeclaredFieldIndexTest::testADeclaringSchemaIsSearchedInEachRegisterScoped}
