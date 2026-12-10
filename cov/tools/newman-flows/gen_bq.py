@@ -521,6 +521,49 @@ folders.append({'name': '110 export: queue, run, download a zip of an own app', 
         'deleted', "pm.expect(pm.response.json().deleted).to.eql(true);")),
 ]})
 
+# Part 6 (cov-newman-5, 10 Dec 2026): the setup wizard. Only idempotent choices: dataset "none", template seeding
+# that skips what is present, skipping demo data. Loading the example dataset writes records and is left out.
+SU = P + '/setup'
+folders.append({'name': '120 setup wizard: status, dataset choice, template seeding, skip demo data', 'item': [
+    req('GET setup/status (non-admin) is refused', 'GET', SU + '/status', ADMIN_ONLY, who=USER),
+    req('GET setup/status (anonymous) is refused', 'GET', SU + '/status', REFUSED_ANON, who=None),
+    req('GET setup/status reports the wizard', 'GET', SU + '/status', status(200) + t(
+        'version 1, completed, the four steps', "const b = pm.response.json();",
+        "pm.expect(b).to.include({version: 1, completed: true});",
+        "pm.expect(b.steps).to.have.all.keys('welcome', 'demo-data', 'store', 'done');",
+        "pm.expect(b.steps.welcome.done).to.eql(true);", "pm.expect(b.steps.done.done).to.eql(true);") + t(
+        'the datasets on offer', "const ids = pm.response.json().datasets.map(d => d.id);",
+        "pm.expect(ids).to.include.members(['none', 'demo']);",
+        "pm.response.json().datasets.forEach(d => pm.expect(d).to.include.keys('label', 'description', 'objectCount'));")),
+    req('POST setup/config with an unknown dataset is refused', 'POST', SU + '/config', status(400) + t(
+        'named', "pm.expect(pm.response.json()).to.eql({success: false, message: 'No dataset is called \"newman-missing\".'});"), body={'demo_dataset': 'newman-missing'}),
+    req('POST setup/config (non-admin) is refused', 'POST', SU + '/config', ADMIN_ONLY, who=USER, body={'demo_dataset': 'none'}),
+    req('POST setup/config picks the dataset none', 'POST', SU + '/config', status(200) + t(
+        'saved', "pm.expect(pm.response.json()).to.eql({success: true});"), body={'demo_dataset': 'none'}),
+    req('GET setup/status: the demo-data step is done', 'GET', SU + '/status', status(200) + t(
+        'decided', "pm.expect(pm.response.json().steps['demo-data'].done).to.eql(true);")),
+    req('POST setup/action of an unknown action is 404', 'POST', SU + '/action/newman-missing', status(404) + t(
+        'named', "pm.expect(pm.response.json()).to.eql({success: false, message: 'Unknown setup action: newman-missing'});"), body={}),
+    req('POST setup/action (non-admin) is refused', 'POST', SU + '/action/seed-templates', ADMIN_ONLY, who=USER, body={}),
+    req('POST setup/action (anonymous) is refused', 'POST', SU + '/action/seed-templates', REFUSED_ANON, who=None, body={}),
+    req('POST setup/action/load-demo-data with an unknown dataset is refused', 'POST', SU + '/action/load-demo-data', status(400) + t(
+        'named', "pm.expect(pm.response.json().message).to.eql('No dataset is called \"newman-missing\".');"), body={'dataset': 'newman-missing'}),
+    req('POST setup/action/load-demo-data with dataset none loads nothing', 'POST', SU + '/action/load-demo-data', status(200) + t(
+        'nothing loaded', "pm.expect(pm.response.json()).to.eql({success: true, message: 'No example data was loaded.'});"), body={'dataset': 'none'}),
+    req('POST setup/action/seed-templates seeds the templates', 'POST', SU + '/action/seed-templates', status(200) + t(
+        'no errors, every template accounted for', "const b = pm.response.json();", "pm.expect(b.success).to.eql(true);",
+        "pm.expect(b.detail.errors).to.eql([]);",
+        "const total = b.detail.seeded + b.detail.updated + b.detail.skipped;", "pm.expect(total).to.be.above(0);",
+        "pm.collectionVariables.set('template_total', String(total));"), body={}),
+    req('POST setup/action/seed-templates again skips them all', 'POST', SU + '/action/seed-templates', status(200) + t(
+        'nothing new', "const d = pm.response.json().detail;", "pm.expect(d.seeded).to.eql(0);", "pm.expect(d.updated).to.eql(0);",
+        "pm.expect(d.skipped).to.eql(Number(pm.collectionVariables.get('template_total')));"), body={}),
+    req('GET setup/status: the templates are seeded', 'GET', SU + '/status', status(200) + t(
+        'seeded', "pm.expect(pm.response.json().templatesSeeded).to.eql(true);")),
+    req('POST setup/action/skip-demo-data', 'POST', SU + '/action/skip-demo-data', status(200) + t(
+        'skipped', "pm.expect(pm.response.json()).to.eql({success: true, message: 'No example data was loaded.'});"), body={}),
+]})
+
 coll = {
     'info': {
         'name': 'buildiq-api-flows',
@@ -528,11 +571,11 @@ coll = {
                        'then walks: branch, diff, merge preview and refusals, release, history, connections; insights and health samples; '
                        'record tests that pass, then fail and hold back a release; an automation through create, compile, enable, dry-run, '
                        'disable, rename and delete; a manual automation run on a seeded record (delete while its run is pending is a 409); '
-                       'publish, unpublish and delete of the app; a decision-table rule set authored, evaluated, tested and exported; a per-user override on a hybrid app (allowed, owner-scoped, listed to the admin without its body, cleared); a page layout saved, listed, renamed in place and re-cut refusals; a registration form on a seeded target (target read, every validation refusal, a draft saved with its findings, a refused publish that stores nothing, published as the one default), its one-step journey, the journey designer check/save/rename and the page designer destination check; a zip export of an own app queued, run once (a second run is a conflict), read back without the token it was sent and downloaded. Every write is read back; non-admin and anonymous refusals on the real objects. '
+                       'publish, unpublish and delete of the app; a decision-table rule set authored, evaluated, tested and exported; a per-user override on a hybrid app (allowed, owner-scoped, listed to the admin without its body, cleared); a page layout saved, listed, renamed in place and re-cut refusals; a registration form on a seeded target (target read, every validation refusal, a draft saved with its findings, a refused publish that stores nothing, published as the one default), its one-step journey, the journey designer check/save/rename and the page designer destination check; a zip export of an own app queued, run once (a second run is a conflict), read back without the token it was sent and downloaded; the setup wizard (status, dataset none, template seeding twice, skip demo data). Every write is read back; non-admin and anonymous refusals on the real objects. '
                        'Setup/teardown as buildiq-api-read. Leaves one disabled manual automation whose flow run waits for cron.',
         'schema': 'https://schema.getpostman.com/json/collection/v2.1.0/collection.json'},
     'item': [SETUP] + folders + [TEARDOWN],
-    'variable': src['variable'] + [{'key': k, 'value': ''} for k in ('run', 'app_uuid', 'development_uuid', 'staging_uuid', 'production_uuid', 'record_test_id', 'automation_uuid', 'manual_uuid', 'message_uuid', 'rule_set_id', 'rule_case_ok', 'rule_case_bad', 'hybrid_uuid', 'user_delta_uuid', 'layout_id', 'form_schema_id', 'form_register_id', 'form_id', 'form_journey_id', 'journey_id', 'export_app_uuid', 'export_uuid')],
+    'variable': src['variable'] + [{'key': k, 'value': ''} for k in ('run', 'app_uuid', 'development_uuid', 'staging_uuid', 'production_uuid', 'record_test_id', 'automation_uuid', 'manual_uuid', 'message_uuid', 'rule_set_id', 'rule_case_ok', 'rule_case_bad', 'hybrid_uuid', 'user_delta_uuid', 'layout_id', 'form_schema_id', 'form_register_id', 'form_id', 'form_journey_id', 'journey_id', 'export_app_uuid', 'export_uuid', 'template_total')],
 }
 out = f'{REPO}/tests/integration/buildiq-api-flows.postman_collection.json'
 json.dump(coll, open(out, 'w'), indent=2, ensure_ascii=False)
