@@ -66,6 +66,8 @@ class McpProtectedResource {
 	 * The authorization servers a client may get a token from
 	 *
 	 * @return list<string> Absolute issuer URLs, empty when none is known
+	 *
+	 * @spec openspec/specs/mcp-discovery/spec.md#requirement-mcp-protected-resource-metadata-req-mcp-auth-001
 	 */
 	public function authorizationServers(): array {
 		$configured = $this->appConfig->getValueString('openregister', self::SETTING, '');
@@ -92,6 +94,8 @@ class McpProtectedResource {
 	 * The absolute URL of the MCP endpoint, the protected resource's identifier
 	 *
 	 * @return string The resource URL
+	 *
+	 * @spec openspec/specs/mcp-discovery/spec.md#requirement-mcp-protected-resource-metadata-req-mcp-auth-001
 	 */
 	public function resource(): string {
 		return $this->urlGenerator->linkToRouteAbsolute('openregister.mcpServer.handle');
@@ -101,6 +105,8 @@ class McpProtectedResource {
 	 * The absolute URL the metadata document is served at
 	 *
 	 * @return string The metadata URL
+	 *
+	 * @spec openspec/specs/mcp-discovery/spec.md#requirement-mcp-protected-resource-metadata-req-mcp-auth-001
 	 */
 	public function metadataUrl(): string {
 		return $this->urlGenerator->linkToRouteAbsolute('openregister.mcpServer.protectedResource');
@@ -110,6 +116,8 @@ class McpProtectedResource {
 	 * The RFC 9728 document, or null when no authorization server is known
 	 *
 	 * @return array<string, mixed>|null The metadata
+	 *
+	 * @spec openspec/specs/mcp-discovery/spec.md#requirement-mcp-protected-resource-metadata-req-mcp-auth-001
 	 */
 	public function document(): ?array {
 		$servers = $this->authorizationServers();
@@ -129,6 +137,8 @@ class McpProtectedResource {
 	 * The Bearer challenge for a 401 from the MCP endpoint, or null when no authorization server is known
 	 *
 	 * @return string|null The challenge, e.g. `Bearer resource_metadata="https://…"`
+	 *
+	 * @spec openspec/specs/mcp-discovery/spec.md#requirement-mcp-protected-resource-metadata-req-mcp-auth-001
 	 */
 	public function bearerChallenge(): ?string {
 		if ($this->authorizationServers() === []) {
