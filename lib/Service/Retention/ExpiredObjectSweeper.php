@@ -26,6 +26,7 @@ use DateTimeImmutable;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Service\Archival\ObjectTrailRedaction;
 use OCA\OpenRegister\Service\RetentionServiceInterface;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
@@ -43,6 +44,11 @@ class ExpiredObjectSweeper {
 
 	public const AUDIT_ANONYMISED = 'expiry.anonymised';
 
+	/**
+	 * The job a trail redaction's act entry names.
+	 */
+	public const TRAIL_JOB = 'expiry-sweep';
+
 	public const CONFIG_ENABLED = 'expiry_sweep_enabled';
 
 	public const CONFIG_BATCH = 'expiry_sweep_batch';
@@ -56,12 +62,14 @@ class ExpiredObjectSweeper {
 	 * @param RetentionServiceInterface   $retention The legal-hold check.
 	 * @param IAppConfig                  $appConfig The app configuration.
 	 * @param LoggerInterface             $logger    The logger.
+	 * @param ObjectTrailRedaction        $trail     Takes removed values out of the audit trail.
 	 */
 	public function __construct(
 		private readonly ExpiredObjectStoreInterface $store,
 		private readonly RetentionServiceInterface $retention,
 		private readonly IAppConfig $appConfig,
 		private readonly LoggerInterface $logger,
+		private readonly ObjectTrailRedaction $trail,
 	) {
 	}//end __construct()
 
@@ -192,7 +200,9 @@ class ExpiredObjectSweeper {
 	}//end handle()
 
 	/**
-	 * Delete or anonymise one object and write its audit entry.
+	 * Delete or anonymise one object and write its audit entry. An
+	 * anonymisation first takes the removed values out of the object's
+	 * earlier audit entries.
 	 *
 	 * @param array{0: Register, 1: Schema} $table       The register and schema.
 	 * @param ExpiryDeclaration             $declaration The schema's expiry.
@@ -200,6 +210,8 @@ class ExpiredObjectSweeper {
 	 * @param string                        $action      delete or anonymise.
 	 *
 	 * @return string deleted, anonymised or failed.
+	 *
+	 * @spec openspec/specs/expired-object-sweep/spec.md#requirement-anonymisation-takes-the-removed-values-out-of-the-audit-trail-req-exp-004
 	 */
 	private function apply(array $table, ExpiryDeclaration $declaration, ObjectEntity $object, string $action): string {
 		[$register, $schema] = $table;
@@ -213,7 +225,17 @@ class ExpiredObjectSweeper {
 			return 'deleted';
 		}
 
-		$this->store->anonymise(register: $register, schema: $schema, object: $object, data: $declaration->anonymised(data: $object->getObject()));
+		$anonymised = $declaration->anonymised(data: $object->getObject());
+		// The trail first: a redaction that fails leaves the object as it was, so the next run takes it again.
+		// The object's own identity is always kept; the act entry names the sweep as the job.
+		$this->trail->redactTrail(
+			object: $object,
+			profile: self::AUDIT_ANONYMISED,
+			keep: array_values(array_unique(array_merge($declaration->keep, ['id']))),
+			after: $anonymised,
+			job: self::TRAIL_JOB
+		);
+		$this->store->anonymise(register: $register, schema: $schema, object: $object, data: $anonymised);
 		$this->store->audit(object: $object, action: self::AUDIT_ANONYMISED, context: ['expires' => $expires, 'kept' => $declaration->keep]);
 
 		return 'anonymised';

@@ -27,6 +27,7 @@ use DateTimeImmutable;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Service\Archival\ObjectTrailRedaction;
 use OCA\OpenRegister\Service\Retention\ExpiredObjectStoreInterface;
 use OCA\OpenRegister\Service\Retention\ExpiredObjectSweeper;
 use OCA\OpenRegister\Service\RetentionServiceInterface;
@@ -147,7 +148,18 @@ final class ExpiredObjectSweeperTest extends TestCase {
 		$appConfig->method('getValueInt')->with('openregister', 'expiry_sweep_batch', 500)->willReturn($config[0] ?? 500);
 		$appConfig->method('getValueBool')->with('openregister', 'expiry_sweep_enabled', true)->willReturn($config[1] ?? true);
 
-		return new ExpiredObjectSweeper(store: $store, retention: $retention, appConfig: $appConfig, logger: ($logger ?? $this->createMock(LoggerInterface::class)));
+		$trail = $this->createMock(ObjectTrailRedaction::class);
+		$trail->method('redactTrail')->willReturnCallback(
+			function (ObjectEntity $object, string $profile, array $keep, array $after, ?string $job) use (&$writes): void {
+				if ($object->getUuid() === 'unredactable') {
+					throw new \RuntimeException('audit row 7 would still hold 1 removed value(s)');
+				}
+
+				$writes[] = ['redactTrail', $object->getUuid(), $profile, $keep, $job];
+			}
+		);
+
+		return new ExpiredObjectSweeper(store: $store, retention: $retention, appConfig: $appConfig, logger: ($logger ?? $this->createMock(LoggerInterface::class)), trail: $trail);
 	}//end sweeper()
 
 	/**
@@ -178,6 +190,7 @@ final class ExpiredObjectSweeperTest extends TestCase {
 				['limit', 500],
 				['delete', 'draft'],
 				['audit', 'draft', 'expiry.deleted', ['expires' => '2026-11-12T00:00:00+00:00']],
+				['redactTrail', 'failed', 'expiry.anonymised', ['reference', 'id'], 'expiry-sweep'],
 				['anonymise', 'failed', ['id' => self::submission('failed', 'x')->getObject()['id'], 'reference' => 'PT-failed', 'answers' => [], 'retentionMethod' => null]],
 				['audit', 'failed', 'expiry.anonymised', ['expires' => '2026-11-12T00:00:00+00:00', 'kept' => ['reference']]],
 			],
@@ -198,8 +211,25 @@ final class ExpiredObjectSweeperTest extends TestCase {
 		$report = $sweeper->sweep(now: new DateTimeImmutable('2026-11-13'));
 
 		$this->assertSame(2, $report[0]['failed']);
-		$this->assertSame([['limit', 500], ['delete', 'undeletable']], $this->writes);
+		$this->assertSame([['limit', 500], ['redactTrail', 'broken', 'expiry.anonymised', ['reference', 'id'], 'expiry-sweep'], ['delete', 'undeletable']], $this->writes);
 	}//end testAFailedWriteIsCountedAndNotAudited()
+
+	/**
+	 * REQ-EXP-004: a trail redaction that cannot finish leaves the object as it
+	 * was (not anonymised, not audited) and counts it as failed.
+	 *
+	 * @return void
+	 */
+	public function testAnUnfinishedTrailRedactionLeavesTheObjectAlone(): void {
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('error')->with($this->stringContains('anonymise failed for object unredactable'));
+		$sweeper = $this->sweeper(objects: [self::submission('unredactable', 'anonymise')], logger: $logger);
+
+		$report = $sweeper->sweep(now: new DateTimeImmutable('2026-11-13'));
+
+		$this->assertSame([1, 0], [$report[0]['failed'], $report[0]['anonymised']]);
+		$this->assertSame([['limit', 500]], $this->writes);
+	}//end testAnUnfinishedTrailRedactionLeavesTheObjectAlone()
 
 	/**
 	 * The batch limits one run; the rest is reported as left.
