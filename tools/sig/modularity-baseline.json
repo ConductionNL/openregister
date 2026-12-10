@@ -128,7 +128,6 @@
   "lib/Controller/Support/OAuth2StartRequest.php",
   "lib/Controller/Support/OAuth2StartRun.php",
   "lib/Controller/Support/ObjectLinkRoute.php",
-  "lib/Controller/Support/ObjectShareLinkControllerServices.php",
   "lib/Controller/Support/ObjectShareLinkThrottle.php",
   "lib/Controller/Support/ObjectSharingEndpoint.php",
   "lib/Controller/Support/OperationsActingRequest.php",
@@ -142,7 +141,6 @@
   "lib/Controller/Support/RegisterDescriptorControllerServices.php",
   "lib/Controller/Support/RegisterUpdate.php",
   "lib/Controller/Support/RelationTypeLookup.php",
-  "lib/Controller/Support/RelationsObjectLookup.php",
   "lib/Controller/Support/RepositoryCallFailure.php",
   "lib/Controller/Support/RequestListPage.php",
   "lib/Controller/Support/ResultWindow.php",
@@ -482,7 +480,6 @@
   "lib/Files/Db/TextDisclosure.php",
   "lib/Files/Db/TextDisclosureMapper.php",
   "lib/Files/FilesRegistrar.php",
-  "lib/Files/Service/File/FileRestrictionGuardInterface.php",
   "lib/Files/Service/File/MaskForm.php",
   "lib/Files/Service/File/Pdf/Fallback/NcOfficeConverterInterface.php",
   "lib/Files/Service/File/RegisterFolderProvisionerInterface.php",
@@ -1171,7 +1168,6 @@
   "lib/Service/Export/SpreadsheetCell.php",
   "lib/Service/FailedAttempt.php",
   "lib/Service/Federation/CreatorPropertyFilter.php",
-  "lib/Service/Federation/PlainQueryMatch.php",
   "lib/Service/Federation/ShareCreatorCheck.php",
   "lib/Service/Federation/ShareGrantor.php",
   "lib/Service/Federation/ShareGrantorInterface.php",
@@ -1420,7 +1416,6 @@
   "lib/Service/RegisterImportRoute.php",
   "lib/Service/RegisterMappingFunctionsEvent.php",
   "lib/Service/RegisterSchemaMappers.php",
-  "lib/Service/RegisterScopedSchemaResolver.php",
   "lib/Service/RegisterScopedSchemaResolverInterface.php",
   "lib/Service/RegisterScopedSchemaResolvers.php",
   "lib/Service/RegisterService.php",
@@ -1537,15 +1532,15 @@
   "lib/Support/UnknownFilterKeys.php"
  ],
  "exposed_loc": {
-  "Compliance": 4997,
+  "Compliance": 5001,
   "Configuration": 897,
-  "Core": 34850,
-  "Files": 1312,
-  "Integrations": 7079,
-  "Kernel": 10718,
+  "Core": 34813,
+  "Files": 1306,
+  "Integrations": 7077,
+  "Kernel": 10739,
   "Notifications": 1839,
   "Platform": 0,
-  "Processes": 5313,
+  "Processes": 5314,
   "Search": 1501
  },
  "kernel_files": [
@@ -2134,7 +2129,7 @@
   "lib/Support/RouteUrlTemplate.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 12578,
- "total_loc": 547210,
+ "kernel_loc": 12599,
+ "total_loc": 548336,
  "violation_degree": 0.0099
 }
