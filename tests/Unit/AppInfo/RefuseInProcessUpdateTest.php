@@ -96,6 +96,12 @@ class RefuseInProcessUpdateTest extends TestCase
         self::assertFalse(is_a(InProcessUpdateRefused::class, \Exception::class, true));
     }
 
+    public function testAnUnreadableInfoXmlRecordsAnEmptyVersion(): void
+    {
+        RegisteredRelease::record(sys_get_temp_dir().'/no-such-info-'.uniqid().'.xml');
+        self::assertSame('', RegisteredRelease::version());
+    }
+
     public function testTheVersionIsReadFromTheRealInfoXml(): void
     {
         $info = dirname(__DIR__, 3).'/appinfo/info.xml';
