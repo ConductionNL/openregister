@@ -43,6 +43,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Db\Flow
  * @uses   \OCA\OpenRegister\Db\Source
  * @uses   \OCA\OpenRegister\Service\Flow\FlowPublishOptions
+ * @uses \OCA\OpenRegister\Db\FlowVersion
  */
 class SourceHarvestFlowTest extends TestCase {
 

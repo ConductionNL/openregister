@@ -39,6 +39,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Db\AuditTrail;
+use OCA\OpenRegister\Service\Audit\AuditTombstoneLedgerInterface;
 use OCA\OpenRegister\Service\AuditHashService;
 use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
@@ -265,12 +266,13 @@ class AuditChainTombstoneTest extends TestCase {
 	}//end testCanonicalJsonIsUnaffectedByPurgedAt()
 
 	/**
-	 * `clearLogs()` must never issue a DELETE again.
+	 * `clearLogs()` must never issue a DELETE again, and records what it tombstoned.
 	 *
 	 * The chain-preservation argument only holds if the row physically
 	 * survives, so this pins the SQL verb itself rather than trusting the
 	 * surrounding prose: `delete()` must not be reached, `update()` must be,
-	 * and `purged_at` must be among the columns set.
+	 * and `purged_at` must be among the columns set. Each tombstoned row is
+	 * recorded in the tombstone ledger in the same transaction (#2328).
 	 */
 	public function testClearLogsTombstonesInsteadOfDeleting(): void {
 		$db = $this->createMock(IDBConnection::class);
@@ -287,19 +289,35 @@ class AuditChainTombstoneTest extends TestCase {
 			}
 		);
 
+		foreach (['select', 'from', 'where', 'andWhere', 'orderBy', 'setMaxResults'] as $fluent) {
+			$qb->method($fluent)->willReturnSelf();
+		}
+
 		$qb->method('expr')->willReturn($this->createMock(\OCP\DB\QueryBuilder\IExpressionBuilder::class));
-		$qb->method('where')->willReturnSelf();
-		$qb->method('andWhere')->willReturnSelf();
 		$qb->method('createFunction')->willReturnArgument(0);
 		$qb->method('createNamedParameter')->willReturn(':p');
-		$qb->method('executeStatement')->willReturn(7);
+		$qb->method('executeStatement')->willReturn(2);
+
+		$selected = $this->createMock(IResult::class);
+		$selected->method('fetchAll')->willReturn([['id' => 4, 'hash' => 'h4'], ['id' => 9, 'hash' => 'h9']]);
+		$qb->method('executeQuery')->willReturn($selected);
 
 		$db->method('getQueryBuilder')->willReturn($qb);
+		$db->expects($this->once())->method('beginTransaction');
+		$db->expects($this->once())->method('commit');
+
+		$ledger = $this->createMock(AuditTombstoneLedgerInterface::class);
+		$ledger->expects($this->once())->method('adopt');
+		$ledger->expects($this->once())->method('record')
+			->with([4 => 'h4', 9 => 'h9'], AuditTombstoneLedgerInterface::REASON_RETENTION)
+			->willReturn(2);
+		$container = $this->createMock(\Psr\Container\ContainerInterface::class);
+		$container->method('get')->willReturn($ledger);
 
 		$mapper = new \OCA\OpenRegister\Db\AuditTrailMapper(
 			$db,
 			new \OCA\OpenRegister\Db\AuditTrail\AuditTrailMapperServices(
-				$this->createMock(\Psr\Container\ContainerInterface::class),
+				$container,
 				$this->createMock(LoggerInterface::class),
 				$this->createMock(\OCP\IUserSession::class),
 				$this->createMock(\OCP\IRequest::class)
@@ -311,4 +329,173 @@ class AuditChainTombstoneTest extends TestCase {
 		$this->assertContains('changed', $setColumns, 'The payload was not destroyed — a purge must still purge.');
 		$this->assertContains('ip_address', $setColumns);
 	}//end testClearLogsTombstonesInsteadOfDeleting()
+
+	/**
+	 * A tombstone the ledger cannot record rolls back: no unproven tombstone is left behind.
+	 */
+	public function testAPurgeTheLedgerRefusesRollsBack(): void {
+		$db = $this->createMock(IDBConnection::class);
+		$qb = $this->createMock(IQueryBuilder::class);
+		foreach (['select', 'from', 'where', 'andWhere', 'orderBy', 'setMaxResults', 'update', 'set'] as $fluent) {
+			$qb->method($fluent)->willReturnSelf();
+		}
+
+		$qb->method('expr')->willReturn($this->createMock(\OCP\DB\QueryBuilder\IExpressionBuilder::class));
+		$qb->method('createFunction')->willReturnArgument(0);
+		$qb->method('createNamedParameter')->willReturn(':p');
+		$qb->method('executeStatement')->willReturn(1);
+		$selected = $this->createMock(IResult::class);
+		$selected->method('fetchAll')->willReturn([['id' => 4, 'hash' => 'h4']]);
+		$qb->method('executeQuery')->willReturn($selected);
+		$db->method('getQueryBuilder')->willReturn($qb);
+		$db->expects($this->never())->method('commit');
+		$db->expects($this->once())->method('rollBack');
+
+		$ledger = $this->createMock(AuditTombstoneLedgerInterface::class);
+		$ledger->method('record')->willThrowException(new \RuntimeException('locked'));
+		$container = $this->createMock(\Psr\Container\ContainerInterface::class);
+		$container->method('get')->willReturn($ledger);
+
+		$mapper = new \OCA\OpenRegister\Db\AuditTrailMapper(
+			$db,
+			new \OCA\OpenRegister\Db\AuditTrail\AuditTrailMapperServices(
+				$container,
+				$this->createMock(LoggerInterface::class),
+				$this->createMock(\OCP\IUserSession::class),
+				$this->createMock(\OCP\IRequest::class)
+			)
+		);
+
+		$this->expectException(\Exception::class);
+		$mapper->purgeExpiredLogs();
+	}//end testAPurgeTheLedgerRefusesRollsBack()
+
+	/**
+	 * The verifier, with a ledger that is adopted and holds the given entries and verdict.
+	 *
+	 * @param array<int, array{auditHash: string, reason: string}> $entries The entries by audit id.
+	 * @param bool $ledgerValid Whether the ledger's own chain verifies.
+	 * @param bool $adopted Whether the ledger has adopted the older tombstones.
+	 */
+	private function serviceWithLedger(array $entries, bool $ledgerValid = true, bool $adopted = true): AuditHashService {
+		$ledger = $this->createMock(AuditTombstoneLedgerInterface::class);
+		$ledger->method('isAdopted')->willReturn($adopted);
+		$ledger->method('entriesFor')->willReturnCallback(
+			static fn (array $ids): array => array_intersect_key($entries, array_flip($ids))
+		);
+		$ledger->method('verify')->willReturn(
+			['valid' => $ledgerValid, 'entriesVerified' => count($entries), 'brokenAt' => ($ledgerValid === true ? null : 1), 'unkeyedEntries' => count($entries)]
+		);
+
+		return new AuditHashService(
+			$this->db,
+			$this->createMock(ILockingProvider::class),
+			$this->createMock(LoggerInterface::class),
+			$this->createMock(\OCP\IAppConfig::class),
+			null,
+			$ledger
+		);
+	}//end serviceWithLedger()
+
+	/**
+	 * Three rows with row 2 tombstoned the way a purge (or a forger) leaves it.
+	 *
+	 * @return array{0: array<int, array<string, mixed>>, 1: string} The rows and row 2's stored hash.
+	 */
+	private function chainWithTombstone(): array {
+		$genesis = $this->service->getGenesisHash();
+		$row1 = $this->sealedRow(id: 1, action: 'create', previousHash: $genesis);
+		$row2 = $this->sealedRow(id: 2, action: 'update', previousHash: $row1['hash']);
+		$row3 = $this->sealedRow(id: 3, action: 'delete', previousHash: $row2['hash']);
+		$row2['action'] = null;
+		$row2['object_uuid'] = null;
+		$row2['purged_at'] = '2026-12-08 10:00:00';
+
+		return [[$row1, $row2, $row3], $row2['hash']];
+	}//end chainWithTombstone()
+
+	/**
+	 * POSITIVE CONTROL 1 (#2328): a lawful tombstone, recorded in the ledger, still verifies.
+	 */
+	public function testALedgeredTombstoneVerifies(): void {
+		[$rows, $hash] = $this->chainWithTombstone();
+		$this->wireRows($rows);
+
+		$report = $this->serviceWithLedger([2 => ['auditHash' => $hash, 'reason' => 'retention']])->verifyChain();
+
+		$this->assertTrue($report['valid']);
+		$this->assertSame(1, $report['purgedTombstones']);
+		$this->assertSame(0, $report['unprovenTombstones']);
+		$this->assertTrue($report['tombstoneLedger']['valid']);
+	}//end testALedgeredTombstoneVerifies()
+
+	/**
+	 * POSITIVE CONTROL 2 (#2328): a tombstone forged by a direct UPDATE reports valid false.
+	 *
+	 * `purged_at` set and the payload blanked without clearLogs(), so the ledger
+	 * has no entry for it. Before the ledger this read as a lawful tombstone.
+	 */
+	public function testAForgedTombstoneBreaksTheChain(): void {
+		[$rows] = $this->chainWithTombstone();
+		$this->wireRows($rows);
+
+		$report = $this->serviceWithLedger([])->verifyChain();
+
+		$this->assertFalse($report['valid'], 'A tombstone no purge recorded must not verify.');
+		$this->assertSame(2, $report['brokenAt']);
+		$this->assertSame(0, $report['purgedTombstones']);
+	}//end testAForgedTombstoneBreaksTheChain()
+
+	/**
+	 * A ledger entry naming another hash does not prove this tombstone.
+	 */
+	public function testALedgerEntryForAnotherHashBreaksTheChain(): void {
+		[$rows] = $this->chainWithTombstone();
+		$this->wireRows($rows);
+
+		$report = $this->serviceWithLedger([2 => ['auditHash' => 'other', 'reason' => 'retention']])->verifyChain();
+
+		$this->assertFalse($report['valid']);
+		$this->assertSame(2, $report['brokenAt']);
+	}//end testALedgerEntryForAnotherHashBreaksTheChain()
+
+	/**
+	 * A tombstone adopted from before the ledger verifies and is counted as unproven.
+	 */
+	public function testAPreLedgerTombstoneIsCountedAsUnproven(): void {
+		[$rows, $hash] = $this->chainWithTombstone();
+		$this->wireRows($rows);
+
+		$report = $this->serviceWithLedger([2 => ['auditHash' => $hash, 'reason' => 'pre-ledger']])->verifyChain();
+
+		$this->assertTrue($report['valid']);
+		$this->assertSame(1, $report['unprovenTombstones']);
+	}//end testAPreLedgerTombstoneIsCountedAsUnproven()
+
+	/**
+	 * A broken ledger chain makes the whole report invalid.
+	 */
+	public function testABrokenLedgerMakesTheReportInvalid(): void {
+		[$rows, $hash] = $this->chainWithTombstone();
+		$this->wireRows($rows);
+
+		$report = $this->serviceWithLedger([2 => ['auditHash' => $hash, 'reason' => 'retention']], ledgerValid: false)->verifyChain();
+
+		$this->assertFalse($report['valid']);
+		$this->assertNull($report['brokenAt'], 'The audit chain itself is intact; the ledger is what broke.');
+		$this->assertFalse($report['tombstoneLedger']['valid']);
+	}//end testABrokenLedgerMakesTheReportInvalid()
+
+	/**
+	 * Before adoption a tombstone without an entry proves nothing either way, so it is counted as before.
+	 */
+	public function testBeforeAdoptionATombstoneIsCountedAsBefore(): void {
+		[$rows] = $this->chainWithTombstone();
+		$this->wireRows($rows);
+
+		$report = $this->serviceWithLedger([], adopted: false)->verifyChain();
+
+		$this->assertTrue($report['valid']);
+		$this->assertSame(1, $report['purgedTombstones']);
+	}//end testBeforeAdoptionATombstoneIsCountedAsBefore()
 }//end class

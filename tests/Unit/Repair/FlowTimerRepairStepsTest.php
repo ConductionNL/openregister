@@ -46,6 +46,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Db\IdCursor
  * @uses \OCA\OpenRegister\Repair\AppRegisterDescriptor
  * @uses \OCA\OpenRegister\Repair\RegisterDescriptorImport
+ * @uses \OCA\OpenRegister\Repair\DescriptorVersion
  */
 class FlowTimerRepairStepsTest extends TestCase {
 

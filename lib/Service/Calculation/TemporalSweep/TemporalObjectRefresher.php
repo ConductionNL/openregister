@@ -117,7 +117,7 @@ final class TemporalObjectRefresher {
 	private function rewrite(ObjectEntity $object, SweepTarget $target): void {
 		$schema = $target->schema;
 		$this->objectService->saveObject(
-			object: $this->types->restoreStringTypedValues(data: ($object->getObject() ?? []), properties: ($schema->getProperties() ?? [])),
+			object: $this->types->restoreStringTypedValues(data: $object->getObject(), properties: $schema->getProperties()),
 			options: new ObjectSaveOptions(
 				target: new ObjectFindTarget(register: $target->register, schema: $schema),
 				uuid: (string)$object->getUuid()

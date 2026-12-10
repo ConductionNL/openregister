@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller\Support;
 
-use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
 use OCA\OpenRegister\Service\Party\PartySearchInterface;
 
 /**
@@ -34,14 +34,14 @@ final class PartySearch {
 	/**
 	 * Bundle the services.
 	 *
-	 * @param PartySearchInterface $search      The capped party query.
-	 * @param PermissionHandlerInterface  $permissions The object-level permission check a party write asks.
+	 * @param PartySearchInterface  $search      The capped party query.
+	 * @param ObjectAccessInterface $permissions The object-level permission check a party write asks.
 	 *
 	 * @spec openspec/specs/party-model/spec.md
 	 */
 	public function __construct(
 		public readonly PartySearchInterface $search,
-		public readonly PermissionHandlerInterface $permissions,
+		public readonly ObjectAccessInterface $permissions,
 	) {
 	}//end __construct()
 }//end class

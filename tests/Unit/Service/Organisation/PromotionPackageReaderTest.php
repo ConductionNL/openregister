@@ -43,6 +43,11 @@ use PHPUnit\Framework\TestCase;
 
 #[CoversClass(PromotionPackageReader::class)]
 #[UsesClass(PromotionComponent::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Register\RegisterJson::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Register\RegisterSchemaIds::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\PropertySourceConfigShape::class)]
 final class PromotionPackageReaderTest extends TestCase {
 
 	private const ORG = 'org-source';

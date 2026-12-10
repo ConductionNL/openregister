@@ -78,6 +78,10 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses \OCA\OpenRegister\Service\Flow\Nodes\ObjectWritePlatform
  * @uses \OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteStores
  * @uses \OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteTypes
+ * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
+ * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
+ * @uses \OCA\OpenRegister\Contract\SaveActor
+ * @uses \OCA\OpenRegister\Contract\SavePolicy
  */
 final class ObjectWriteConfigGoldenTest extends TestCase {
 

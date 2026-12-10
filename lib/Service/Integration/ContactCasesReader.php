@@ -131,7 +131,7 @@ class ContactCasesReader {
 	private function read(string $register, string $schema, string $uuid): ?array {
 		$object = $this->objects->find($uuid, _rbac: true, _multitenancy: true);
 		$data = $object->getObject();
-		if (is_array($data) === false || $data === []) {
+		if ($data === []) {
 			return null;
 		}
 

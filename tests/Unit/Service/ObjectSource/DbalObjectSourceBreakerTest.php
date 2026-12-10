@@ -66,6 +66,8 @@ require_once __DIR__ . '/../Resilience/FakeMemcache.php';
  * @uses   \OCA\OpenRegister\Service\ObjectSource\DbalTarget
  * @uses   \OCA\OpenRegister\Service\ObjectSource\SourcedTable
  * @uses   \OCA\OpenRegister\Service\ObjectSource\DbalObjectSourceException
+ * @uses \OCA\OpenRegister\Service\ObjectSource\DbalIdShape
+ * @uses \OCA\OpenRegister\Service\Resilience\BreakerKeys
  */
 class DbalObjectSourceBreakerTest extends TestCase {
 

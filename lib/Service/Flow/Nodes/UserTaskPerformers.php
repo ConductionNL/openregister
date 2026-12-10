@@ -121,12 +121,51 @@ class UserTaskPerformers {
 		throw new RuntimeException(
 			sprintf(
 				'openregister.user-task cannot raise a task: it asks %s, and nobody currently holds any of them. '
-					. 'The step fails rather than creating a task addressed to nobody.',
-				implode(', ', array_map(static fn ($r): string => (string)$r, $named))
+					. '%sThe step fails rather than creating a task addressed to nobody.',
+				implode(', ', array_map(static fn ($r): string => (string)$r, $named)),
+				$this->whyNobody(named: $named)
 			)
 		);
 
 	}//end refuseIfNobodyHoldsThem()
+
+	/**
+	 * Which named performers do not exist and which exist with nobody in them.
+	 *
+	 * The two are fixed in different places (create the group, or put people
+	 * in it), so the failure says which. A reference whose resolver cannot
+	 * tell is left out, and the sentence is empty when none can.
+	 *
+	 * @param array $named The step's performer references.
+	 *
+	 * @return string One sentence per kind, each ending in a space, or "".
+	 *
+	 * @spec openspec/specs/flow-typed-principals/spec.md#requirement-a-reference-that-resolves-to-nobody-refuses-the-task
+	 */
+	private function whyNobody(array $named): string {
+		$missing = [];
+		$empty   = [];
+		foreach ($named as $reference) {
+			$exists = $this->principals?->exists(reference: $reference);
+			if ($exists === false) {
+				$missing[] = (string)$reference;
+			} else if ($exists === true) {
+				$empty[] = (string)$reference;
+			}
+		}
+
+		$why = '';
+		if ($missing !== []) {
+			$why .= 'No such principal: '.implode(', ', $missing).'. ';
+		}
+
+		if ($empty !== []) {
+			$why .= 'Exists, but resolved to no users: '.implode(', ', $empty).'. ';
+		}
+
+		return $why;
+
+	}//end whyNobody()
 
 	/**
 	 * Who the step's performers resolved to when the task was raised, as evidence.

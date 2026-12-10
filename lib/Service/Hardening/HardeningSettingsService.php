@@ -370,7 +370,7 @@ class HardeningSettingsService implements HardeningSettingsServiceInterface {
 	 */
 	private function record(HardeningChange $change, ?string $refusal = null): void {
 		try {
-			$this->posture->store->auditTrailMapper->recordHardeningChange(
+			$this->posture->store->auditRecorder->recordHardeningChange(
 				change: new HardeningAuditChange(control: $change->control, before: $change->before, after: $change->after, refusal: ($refusal ?? '')),
 				accepted: $refusal === null
 			);

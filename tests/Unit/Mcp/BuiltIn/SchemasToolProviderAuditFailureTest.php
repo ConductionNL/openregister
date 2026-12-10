@@ -49,6 +49,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Rbac\OrphanCleanupFlag
  * @uses \OCA\OpenRegister\Service\Rbac\RbacChecks
  * @uses \OCA\OpenRegister\Service\Rbac\RbacRuleChecks
+ * @uses \OCA\OpenRegister\Db\Schema\PropertySourceConfigShape
  */
 class SchemasToolProviderAuditFailureTest extends TestCase {
 

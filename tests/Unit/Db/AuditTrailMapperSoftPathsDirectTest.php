@@ -49,6 +49,10 @@ use RuntimeException;
 
 /**
  * @covers \OCA\OpenRegister\Db\AuditTrailMapper
+ * @uses \OCA\OpenRegister\Db\AuditTrail
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Value\DestructionQuery
+ * @uses \OCA\OpenRegister\Service\Audit\AuditCategory
+ * @uses \OCA\OpenRegister\Service\Audit\AdministrativeRetention
  */
 final class AuditTrailMapperSoftPathsDirectTest extends TestCase {
 

@@ -49,6 +49,7 @@ use RuntimeException;
  * @covers \OCA\OpenRegister\Repair\ImportTrustConfigurationRegister
  * @covers \OCA\OpenRegister\Repair\ImportRedactionPolicyRegister
  * @uses \OCA\OpenRegister\Repair\RegisterDescriptorImport
+ * @uses \OCA\OpenRegister\Repair\DescriptorVersion
  */
 class RegisterImportStepsGoldenTest extends TestCase {
 

@@ -55,12 +55,12 @@ use OCA\OpenRegister\Db\SchemaCatalogInterface;
 use OCA\OpenRegister\Exception\CustomValidationException;
 use OCA\OpenRegister\Kernel\Contracts\Files\EntityMentionDecisionsInterface;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
 use OCA\OpenRegister\Service\Decision\DecisionOwnedException;
 use OCA\OpenRegister\Service\Decision\DecisionVisibilityInterface;
 use OCA\OpenRegister\Service\Decision\RelationDecisionServiceInterface;
 use OCA\OpenRegister\Service\Decision\ReviewPolicyFileOwners;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
-use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
@@ -100,9 +100,9 @@ class EntityRelationsController extends Controller {
 	/**
 	 * RBAC verdict for object-bound relations.
 	 *
-	 * @var PermissionHandlerInterface
+	 * @var ObjectAccessInterface
 	 */
-	private readonly PermissionHandlerInterface $permissionHandler;
+	private readonly ObjectAccessInterface $permissionHandler;
 
 	/**
 	 * ObjectEntity loader (for object-bound authz).
@@ -335,7 +335,7 @@ class EntityRelationsController extends Controller {
 	 *      acting user's user-folder and `isUpdateable()` MUST return true.
 	 *   2. Else if the relation has `objectId` — the caller MUST hold
 	 *      `update` on the underlying ObjectEntity per the same
-	 *      PermissionHandlerInterface verdict the rest of OR uses for object writes.
+	 *      ObjectAccessInterface verdict the rest of OR uses for object writes.
 	 *   3. Else if the relation has `emailId` — the email's parent
 	 *      ObjectEntity is looked up via EmailLink, then the same
 	 *      object-update verdict applies. Email links without a parent
@@ -424,7 +424,7 @@ class EntityRelationsController extends Controller {
 
 	/**
 	 * Object-bound authz: caller MUST hold `update` permission on the
-	 * specific ObjectEntity. Reuses `PermissionHandlerInterface::hasPermission`
+	 * specific ObjectEntity. Reuses `ObjectAccessInterface::hasPermission`
 	 * — the same verdict the rest of OR runs for object writes, so this
 	 * PATCH cannot grant access the saveObject path would have denied.
 	 *
