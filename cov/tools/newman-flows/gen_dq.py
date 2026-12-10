@@ -3493,6 +3493,135 @@ consultations_cleanup = [
     req('delete the late request of part 36', 'DELETE', CN + '/{{flow_cn_2}}', status(204, 404)),
 ]
 
+# Part 37 (cov-newman-5 run 3): beschikkingen (/api/beschikkingen: compose, read, change, approve, sign, send, audit
+# packet, successor). The case type sets decisionDocuments.beschikking.authorityRequired=false, so the approval needs no
+# mandate act; a case on the plain flows type is refused one (409 decision-authority-undeclared). Signing goes through
+# filinq, which CI does not install: the sign call answers its 503, and the collection then writes the signed state
+# through the OpenRegister objects API, standing in for filinq's conclusion. The requester is a person with a BSN and
+# digital post uses the simulating Berichtenbox adapter (set here, removed in cleanup), so the send goes out. A signed
+# beschikking cannot be deleted (asserted) and stays; the drafts are removed.
+BS = '/index.php/apps/dossiq/api/beschikkingen'
+def bserr(code, text):
+    return status(code) + t('the refusal says: ' + text, "pm.expect(pm.response.json().error).to.eql(" + json.dumps(text) + ");")
+def bsrule(code, rule):
+    return status(code) + t('the refusal names ' + rule, "pm.expect(pm.response.json().error).to.eql(" + json.dumps(rule) + ");",
+                            "pm.expect(pm.response.json().message).to.be.a('string').and.not.empty;")
+BS_HIDDEN = bserr(404, 'Beschikking not found') + t('no beschikking is returned', "pm.expect(pm.response.json()).to.not.have.property('currentStatus');")
+BS_ANON = status(401) + t('no beschikking is returned', "pm.expect(pm.response.json()).to.not.have.property('currentStatus');")
+BS_MOVE = bserr(409, 'Transition not allowed from the current status')
+def bs_row(title, var, *lines):
+    return req(title, 'GET', BS + '/{{' + var + '}}', status(200) + t('the stored beschikking', "const b = pm.response.json();",
+               f"pm.expect(b.id).to.eql(pm.collectionVariables.get('{var}'));", *lines))
+BS_DAYS = ("const day = (d) => new Date(Date.now() + d * 86400000).toISOString().slice(0, 10);\n"
+           "pm.collectionVariables.set('flow_bs_today', day(0));\n"
+           "pm.collectionVariables.set('flow_bs_objection_end', day(42));")
+beschikkingen = [
+    req('switch digital post to the simulating Berichtenbox adapter for part 37', 'POST', BBOX,
+        status(200) + t('the setting is stored', "pm.expect(pm.response.json().ocs.meta.status).to.eql('ok');"),
+        body={'value': 'mock'}, who=ADMIN_PW, pre=BS_DAYS),
+    req('seed a case type whose beschikking needs no mandate act', 'POST', OR + '/caseType',
+        status(201) + t('the type is stored', save('flow_bs_type', 'pm.response.json().id')),
+        body={'title': 'Newman beschikking type', 'decisionDocuments': {'beschikking': {'authorityRequired': False}}}),
+    req('seed a case of a person with a BSN on it', 'POST', OR + '/case',
+        status(201) + t('the case is stored', save('flow_bs_case', 'pm.response.json().id')),
+        body={'title': 'Newman beschikking case', 'caseType': '{{flow_bs_type}}', 'initiatorType': 'person',
+              'initiatorSourceId': '999993653'}),
+    req('a beschikking without a case is refused', 'POST', BS, bserr(400, 'zaakId is required'), body={'rationale': 'x'}),
+    req('an anonymous caller cannot compose a beschikking', 'POST', BS,
+        status(401) + t('none is made', "pm.expect(pm.response.json()).to.not.have.property('id');"), who=None,
+        body={'caseId': '{{flow_bs_case}}'}),
+    req('a non-admin outsider cannot compose a beschikking', 'POST', BS,
+        bserr(403, 'You may not do this') + t('none is made', "pm.expect(pm.response.json()).to.not.have.property('id');"), who=USER,
+        body={'caseId': '{{flow_bs_case}}'}),
+    req('compose a beschikking on the case', 'POST', BS,
+        status(201) + t('a numbered draft with its rendered document', "const b = pm.response.json();",
+                        "pm.expect(b.caseId).to.eql(pm.collectionVariables.get('flow_bs_case'));", "pm.expect(b.currentStatus).to.eql('draft');",
+                        "pm.expect(b.reference).to.match(/^B-\\d{4}-\\d{6}$/);", "pm.expect(b.draftVersion).to.eql(1);",
+                        "pm.expect(b.compositeContent.format).to.eql('pdf-a3');", "pm.expect(b.rationale).to.eql('The permit is granted.');",
+                        save('flow_bs_1', 'b.id'), save('flow_bs_ref', 'b.reference')),
+        body={'caseId': '{{flow_bs_case}}', 'rationale': 'The permit is granted.'}),
+    req('compose a beschikking on a case whose type names no mandate act', 'POST', BS,
+        status(201) + t('a draft', "pm.expect(pm.response.json().currentStatus).to.eql('draft');", save('flow_bs_m', 'pm.response.json().id')),
+        body={'caseId': '{{flow_case}}', 'rationale': 'Needs a mandate.'}),
+    bs_row('the draft reads back', 'flow_bs_1', "pm.expect(b.caseId).to.eql(pm.collectionVariables.get('flow_bs_case'));",
+           "pm.expect(b.reference).to.eql(pm.collectionVariables.get('flow_bs_ref'));", "pm.expect(b.currentStatus).to.eql('draft');",
+           "pm.expect(b.supersedes).to.eql(null);", "pm.expect(b.supersededBy).to.eql(null);"),
+    req('a non-admin outsider cannot read the beschikking', 'GET', BS + '/{{flow_bs_1}}', BS_HIDDEN, who=USER),
+    req('an anonymous caller cannot read the beschikking', 'GET', BS + '/{{flow_bs_1}}', BS_ANON, who=None),
+    req('change the draft; the number and the status are not taken from the body', 'PATCH', BS + '/{{flow_bs_1}}',
+        status(200) + t('the rationale changes, a new draft version, same number and status', "const b = pm.response.json();",
+                        "pm.expect(b.rationale).to.eql('The permit is granted with conditions.');", "pm.expect(b.draftVersion).to.eql(2);",
+                        "pm.expect(b.reference).to.eql(pm.collectionVariables.get('flow_bs_ref'));", "pm.expect(b.currentStatus).to.eql('draft');"),
+        body={'rationale': 'The permit is granted with conditions.', 'reference': 'B-HACKED', 'currentStatus': 'sent'}),
+    req('a non-admin outsider cannot change the draft', 'PATCH', BS + '/{{flow_bs_1}}', BS_HIDDEN, who=USER, body={'rationale': 'x'}),
+    req('an anonymous caller cannot change the draft', 'PATCH', BS + '/{{flow_bs_1}}', BS_ANON, who=None, body={'rationale': 'x'}),
+    req('a draft cannot be sent', 'PATCH', BS + '/{{flow_bs_1}}/verzend', BS_MOVE),
+    req('signing without a signing provider is refused', 'PATCH', BS + '/{{flow_bs_1}}/onderteken', bserr(400, 'tspProvider is required'), body={}),
+    req('a draft cannot be signed', 'PATCH', BS + '/{{flow_bs_1}}/onderteken', BS_MOVE, body={'tspProvider': 'mock'}),
+    req('a correction of an unknown kind is refused', 'POST', BS + '/{{flow_bs_1}}/successor', bsrule(422, 'successor-kind-unknown'),
+        body={'decisionType': 'wijziging'}),
+    req('a draft takes no correction', 'POST', BS + '/{{flow_bs_1}}/successor', bsrule(409, 'successor-of-a-draft'),
+        body={'decisionType': 'amendment'}),
+    req('a beschikking whose case type names no mandate act cannot be approved', 'PATCH', BS + '/{{flow_bs_m}}/akkoord',
+        bsrule(409, 'decision-authority-undeclared')),
+    req('a non-admin outsider cannot approve', 'PATCH', BS + '/{{flow_bs_1}}/akkoord', BS_HIDDEN, who=USER),
+    req('an anonymous caller cannot approve', 'PATCH', BS + '/{{flow_bs_1}}/akkoord', BS_ANON, who=None),
+    req('approve the draft', 'PATCH', BS + '/{{flow_bs_1}}/akkoord',
+        status(200) + t('approved, by the admin', "const b = pm.response.json();", "pm.expect(b.currentStatus).to.eql('approved-mandate');",
+                        "pm.expect(b.mandateGranted.approvedBy).to.eql(pm.variables.replaceIn('{{admin_user}}'));")),
+    req('an approved beschikking is not approved twice', 'PATCH', BS + '/{{flow_bs_1}}/akkoord', BS_MOVE),
+    req('signing answers that filinq is not there to sign', 'PATCH', BS + '/{{flow_bs_1}}/onderteken',
+        bserr(503, 'Signing is not available: filinq must be installed, and its signing provider must offer the configured signature level'),
+        body={'tspProvider': 'mock'}),
+    bs_row('the beschikking is still approved', 'flow_bs_1', "pm.expect(b.currentStatus).to.eql('approved-mandate');"),
+    req('stand in for filinq: write the signature', 'PATCH', OR + '/beschikking/{{flow_bs_1}}',
+        status(200) + t('signed', "pm.expect(pm.response.json().currentStatus).to.eql('signed');"),
+        body={'currentStatus': 'signed', 'signature': {'provider': 'newman'}, 'signedAt': '2026-12-10T10:00:00+00:00'}),
+    req('a signed beschikking cannot be changed', 'PATCH', BS + '/{{flow_bs_1}}', bserr(409, 'Beschikking is immutable in its current status'),
+        body={'rationale': 'too late'}),
+    req('a signed beschikking cannot be deleted', 'DELETE', OR + '/beschikking/{{flow_bs_1}}',
+        status(409) + t('it says to issue a correction', "pm.expect(pm.response.json().detail).to.include('cannot be deleted');")),
+    req('a non-admin outsider cannot read the audit packet', 'GET', BS + '/{{flow_bs_1}}/audit-pakket', BS_HIDDEN, who=USER),
+    req('an anonymous caller cannot read the audit packet', 'GET', BS + '/{{flow_bs_1}}/audit-pakket', BS_ANON, who=None),
+    req('the audit packet is a zip named after the beschikking', 'GET', BS + '/{{flow_bs_1}}/audit-pakket',
+        status(200) + t('a zip download', "pm.expect(pm.response.headers.get('Content-Type')).to.include('application/zip');",
+                        "pm.expect(pm.response.headers.get('Content-Disposition')).to.include('audit-pakket-' + pm.collectionVariables.get('flow_bs_1') + '.zip');",
+                        "pm.expect(pm.response.responseSize).to.be.above(100);")),
+    req('a non-admin outsider cannot send it', 'PATCH', BS + '/{{flow_bs_1}}/verzend', BS_HIDDEN, who=USER),
+    req('an anonymous caller cannot send it', 'PATCH', BS + '/{{flow_bs_1}}/verzend', BS_ANON, who=None),
+    req('send the signed beschikking', 'PATCH', BS + '/{{flow_bs_1}}/verzend',
+        status(200) + t('sent as digital post today, objection term of six weeks', "const b = pm.response.json();",
+                        "pm.expect(b.currentStatus).to.eql('sent');", "pm.expect(b.dispatch.notificationChannel).to.eql('digital-post');",
+                        "pm.expect(b.dispatch.messageId).to.be.a('string').and.not.empty;",
+                        "pm.expect(b.announcementDate).to.eql(pm.collectionVariables.get('flow_bs_today'));",
+                        "pm.expect(b.objectionTermEndDate).to.eql(pm.collectionVariables.get('flow_bs_objection_end'));")),
+    req('a sent beschikking is not sent twice', 'PATCH', BS + '/{{flow_bs_1}}/verzend', BS_MOVE),
+    req('a non-admin outsider cannot correct it', 'POST', BS + '/{{flow_bs_1}}/successor', BS_HIDDEN, who=USER, body={'decisionType': 'amendment'}),
+    req('an anonymous caller cannot correct it', 'POST', BS + '/{{flow_bs_1}}/successor',
+        status(401) + t('none is made', "pm.expect(pm.response.json()).to.not.have.property('id');"), who=None, body={'decisionType': 'amendment'}),
+    req('issue a wijzigingsbeschikking', 'POST', BS + '/{{flow_bs_1}}/successor',
+        status(201) + t('a new numbered draft that supersedes the original', "const b = pm.response.json();",
+                        "pm.expect(b.decisionType).to.eql('amendment');", "pm.expect(b.currentStatus).to.eql('draft');",
+                        "pm.expect(b.supersedes).to.eql(pm.collectionVariables.get('flow_bs_1'));",
+                        "pm.expect(b.caseId).to.eql(pm.collectionVariables.get('flow_bs_case'));",
+                        "pm.expect(b.rationale).to.eql('The conditions are corrected.');",
+                        "pm.expect(b.reference).to.match(/^B-\\d{4}-\\d{6}$/);",
+                        "pm.expect(b.reference).to.not.eql(pm.collectionVariables.get('flow_bs_ref'));",
+                        save('flow_bs_2', 'b.id'), save('flow_bs_ref_2', 'b.reference')),
+        body={'decisionType': 'amendment', 'rationale': 'The conditions are corrected.', 'reference': 'B-HACKED'}),
+    bs_row('the original points at its correction', 'flow_bs_1', "pm.expect(b.supersededBy).to.eql(pm.collectionVariables.get('flow_bs_2'));",
+           "pm.expect(b.currentStatus).to.eql('sent');"),
+    req('a replaced beschikking takes no second correction', 'POST', BS + '/{{flow_bs_1}}/successor',
+        bsrule(409, 'already-superseded') + t('it names the correction', "pm.expect(pm.response.json().message).to.include(pm.collectionVariables.get('flow_bs_ref_2'));"),
+        body={'decisionType': 'withdrawal'}),
+]
+beschikkingen_cleanup = [
+    req('delete the correction of part 37', 'DELETE', OR + '/beschikking/{{flow_bs_2}}', status(204, 200)),
+    req('delete the unapproved beschikking of part 37', 'DELETE', OR + '/beschikking/{{flow_bs_m}}', status(204, 200)),
+    req('put the Berichtenbox adapter back to its default after part 37', 'DELETE', BBOX,
+        status(200) + t('the setting is removed', "pm.expect(pm.response.json().ocs.meta.status).to.eql('ok');"), who=ADMIN_PW),
+]
+
 items = [setup,
          {'name': '01 seed: a case type and two cases', 'item': seed},
          {'name': '02 seeded: case goals (add, list, close as met)', 'item': goals},
@@ -3530,16 +3659,17 @@ items = [setup,
          {'name': '34 seeded: a request for information suspends the term; a partial answer keeps it open, the full answer resumes it', 'item': info_requests},
          {'name': '35 seeded: sub-cases (check, make, list, count, read the parent, no grandchildren, unlink)', 'item': subcases},
          {'name': '36 seeded: advice requests (ask, refusals, received, extension, external link, answered with terms, closed, withdrawn, deleted; due soon, overdue, bottlenecks, board, inbox)', 'item': consultations},
-         {'name': '98 cleanup', 'item': cleanup + sub_cleanup + kcc_cleanup + kcc_contacts_cleanup + kcc_belplan_cleanup + kcc_desk_cleanup + mandate_reg_cleanup + term_defs_cleanup + reports_cleanup + notices_cleanup + info_requests_cleanup + consultations_cleanup}] + teardown
+         {'name': '37 seeded: beschikkingen (compose, refusals, change, approve, signing without filinq, signed, audit packet, sent, corrected)', 'item': beschikkingen},
+         {'name': '98 cleanup', 'item': cleanup + sub_cleanup + kcc_cleanup + kcc_contacts_cleanup + kcc_belplan_cleanup + kcc_desk_cleanup + mandate_reg_cleanup + term_defs_cleanup + reports_cleanup + notices_cleanup + info_requests_cleanup + consultations_cleanup + beschikkingen_cleanup}] + teardown
 if os.environ.get('DQ_WITHOUT_TERMFOLLOW'):
     # dossiq#9241 (term-follow decline fix) not on the base yet: leave part 17 out.
     items = [i for i in items if not i.get('name', '').startswith('22 ')]
     for i in items:
         if i.get('name') == '98 cleanup':
             i['item'] = [r for r in i['item'] if 'flow_tf_' not in json.dumps(r)]
-variables = read['variable'] + [{'key': k, 'value': ''} for k in ('flow_case_type', 'flow_case', 'flow_case_2', 'flow_goal', 'flow_finding_type', 'flow_finding_case', 'flow_session_type', 'flow_session_case', 'flow_finding', 'flow_far', 'flow_near', 'flow_session', 'flow_session_waived', 'flow_template', 'flow_run', 'flow_link_type', 'flow_link_case', 'flow_link_parent', 'flow_adm_type', 'flow_adm_case', 'flow_ref_role', 'flow_ref_type', 'flow_ref_type_2', 'flow_ref_case', 'flow_ref_case_2', 'flow_formula', 'flow_tender', 'flow_supplier', 'flow_bid_1', 'flow_bid_2', 'flow_bid_3', 'flow_evaluation_1', 'flow_evaluation_2', 'flow_work_case', 'flow_incident', 'flow_life_type', 'flow_life_case', 'flow_acts_case', 'flow_hand_case', 'flow_transfer_1', 'flow_transfer_2', 'flow_cust_case', 'flow_takeover_1', 'flow_takeover_2', 'flow_cust_moved_at', 'flow_arch_case', 'flow_term_slug', 'flow_term_type', 'flow_term_def', 'flow_term_case', 'flow_term_auto', 'flow_term', 'flow_term_end', 'flow_term_far', 'flow_term_ext', 'flow_term_sup', 'flow_ms_type', 'flow_ms_1', 'flow_ms_2', 'flow_ms_other', 'flow_ms_case', 'flow_ms_rec', 'flow_tf_source', 'flow_tf_first', 'flow_tf_second', 'flow_tf_term_source', 'flow_tf_term_first', 'flow_tf_term_second', 'flow_tf_source_end', 'flow_tf_first_end', 'flow_tf_second_end', 'flow_tf_source_new', 'flow_tf_first_new', 'flow_tf_task_first', 'flow_tf_task_second', 'flow_handler', 'flow_handler_password', 'flow_handler_token', 'flow_sub_start', 'flow_sub_end', 'flow_sub_type', 'flow_sub_case', 'flow_sub', 'flow_sub_scoped', 'flow_sub_again', 'flow_kcc_run', 'flow_kcc_agent_1', 'flow_kcc_agent_2', 'flow_kcc_agent_3', 'flow_kcc_rule_a', 'flow_kcc_rule_b', 'flow_cm_1', 'flow_cm_2', 'flow_cb', 'flow_spec_1', 'flow_spec_2', 'flow_spec_3', 'flow_belplan', 'flow_kcc_cm', 'flow_kcc_new_case', 'flow_kcc_draft', 'flow_kcc_klacht', 'flow_kcc_klacht_deadline', 'flow_kcc_tr_1', 'flow_kcc_tr_2', 'flow_kcc_tr_3', 'flow_kcc_tr_4', 'flow_mr_decision', 'flow_mr_role_a', 'flow_mr_role_b', 'flow_mr_role_b_gone', 'flow_mr_assign_old', 'flow_mr_assign', 'flow_mr_mandate', 'flow_tdef', 'flow_rep_slug', 'flow_rep_title', 'flow_rep_type', 'flow_rep_case_a', 'flow_rep_case_b', 'flow_rep_case_c', 'flow_rep_case_d', 'flow_rep_kpi0', 'flow_rep_soon1', 'flow_rep_soon3', 'flow_rep_met', 'flow_rep_late', 'flow_rep_run', 'flow_rep_exceeded', 'flow_rep_ext', 'flow_rep_paused', 'flow_rep_notice_1', 'flow_rep_notice_2', 'flow_rep_calc_1', 'flow_rep_calc_2', 'flow_rep_pay_1', 'flow_rep_pay_2', 'flow_fr_slug', 'flow_fr_org', 'flow_fr_type', 'flow_wl_open0', 'flow_wl_minus10', 'flow_wl_minus4', 'flow_wl_plus2', 'flow_wl_slug', 'flow_wl_type', 'flow_wl_open', 'flow_wl_final', 'flow_wl_type_2', 'flow_wl_final_2', 'flow_nd_run', 'flow_nd_type', 'flow_nd_case_x', 'flow_nd_case_y', 'flow_nd_case_r', 'flow_nd_case_n', 'flow_nd_term_x', 'flow_nd_term_y', 'flow_nd_term_r', 'flow_nd_x', 'flow_nd_x2', 'flow_nd_y', 'flow_nd_aa_x', 'flow_nd_aa_y', 'flow_nd_payout', 'flow_ir_slug', 'flow_ir_type', 'flow_ir_def', 'flow_ir_case', 'flow_ir_plain', 'flow_ir_term', 'flow_ir_end', 'flow_ir_request', 'flow_dz_child_type', 'flow_dz_other_type', 'flow_dz_parent_type', 'flow_dz_parent', 'flow_dz_child', 'flow_cn_run', 'flow_cn_soon', 'flow_cn_past', 'flow_cn_today', 'flow_cn_case', 'flow_cn_body', 'flow_cn_1', 'flow_cn_2', 'flow_cn_3', 'flow_cn_share')]
+variables = read['variable'] + [{'key': k, 'value': ''} for k in ('flow_case_type', 'flow_case', 'flow_case_2', 'flow_goal', 'flow_finding_type', 'flow_finding_case', 'flow_session_type', 'flow_session_case', 'flow_finding', 'flow_far', 'flow_near', 'flow_session', 'flow_session_waived', 'flow_template', 'flow_run', 'flow_link_type', 'flow_link_case', 'flow_link_parent', 'flow_adm_type', 'flow_adm_case', 'flow_ref_role', 'flow_ref_type', 'flow_ref_type_2', 'flow_ref_case', 'flow_ref_case_2', 'flow_formula', 'flow_tender', 'flow_supplier', 'flow_bid_1', 'flow_bid_2', 'flow_bid_3', 'flow_evaluation_1', 'flow_evaluation_2', 'flow_work_case', 'flow_incident', 'flow_life_type', 'flow_life_case', 'flow_acts_case', 'flow_hand_case', 'flow_transfer_1', 'flow_transfer_2', 'flow_cust_case', 'flow_takeover_1', 'flow_takeover_2', 'flow_cust_moved_at', 'flow_arch_case', 'flow_term_slug', 'flow_term_type', 'flow_term_def', 'flow_term_case', 'flow_term_auto', 'flow_term', 'flow_term_end', 'flow_term_far', 'flow_term_ext', 'flow_term_sup', 'flow_ms_type', 'flow_ms_1', 'flow_ms_2', 'flow_ms_other', 'flow_ms_case', 'flow_ms_rec', 'flow_tf_source', 'flow_tf_first', 'flow_tf_second', 'flow_tf_term_source', 'flow_tf_term_first', 'flow_tf_term_second', 'flow_tf_source_end', 'flow_tf_first_end', 'flow_tf_second_end', 'flow_tf_source_new', 'flow_tf_first_new', 'flow_tf_task_first', 'flow_tf_task_second', 'flow_handler', 'flow_handler_password', 'flow_handler_token', 'flow_sub_start', 'flow_sub_end', 'flow_sub_type', 'flow_sub_case', 'flow_sub', 'flow_sub_scoped', 'flow_sub_again', 'flow_kcc_run', 'flow_kcc_agent_1', 'flow_kcc_agent_2', 'flow_kcc_agent_3', 'flow_kcc_rule_a', 'flow_kcc_rule_b', 'flow_cm_1', 'flow_cm_2', 'flow_cb', 'flow_spec_1', 'flow_spec_2', 'flow_spec_3', 'flow_belplan', 'flow_kcc_cm', 'flow_kcc_new_case', 'flow_kcc_draft', 'flow_kcc_klacht', 'flow_kcc_klacht_deadline', 'flow_kcc_tr_1', 'flow_kcc_tr_2', 'flow_kcc_tr_3', 'flow_kcc_tr_4', 'flow_mr_decision', 'flow_mr_role_a', 'flow_mr_role_b', 'flow_mr_role_b_gone', 'flow_mr_assign_old', 'flow_mr_assign', 'flow_mr_mandate', 'flow_tdef', 'flow_rep_slug', 'flow_rep_title', 'flow_rep_type', 'flow_rep_case_a', 'flow_rep_case_b', 'flow_rep_case_c', 'flow_rep_case_d', 'flow_rep_kpi0', 'flow_rep_soon1', 'flow_rep_soon3', 'flow_rep_met', 'flow_rep_late', 'flow_rep_run', 'flow_rep_exceeded', 'flow_rep_ext', 'flow_rep_paused', 'flow_rep_notice_1', 'flow_rep_notice_2', 'flow_rep_calc_1', 'flow_rep_calc_2', 'flow_rep_pay_1', 'flow_rep_pay_2', 'flow_fr_slug', 'flow_fr_org', 'flow_fr_type', 'flow_wl_open0', 'flow_wl_minus10', 'flow_wl_minus4', 'flow_wl_plus2', 'flow_wl_slug', 'flow_wl_type', 'flow_wl_open', 'flow_wl_final', 'flow_wl_type_2', 'flow_wl_final_2', 'flow_nd_run', 'flow_nd_type', 'flow_nd_case_x', 'flow_nd_case_y', 'flow_nd_case_r', 'flow_nd_case_n', 'flow_nd_term_x', 'flow_nd_term_y', 'flow_nd_term_r', 'flow_nd_x', 'flow_nd_x2', 'flow_nd_y', 'flow_nd_aa_x', 'flow_nd_aa_y', 'flow_nd_payout', 'flow_ir_slug', 'flow_ir_type', 'flow_ir_def', 'flow_ir_case', 'flow_ir_plain', 'flow_ir_term', 'flow_ir_end', 'flow_ir_request', 'flow_dz_child_type', 'flow_dz_other_type', 'flow_dz_parent_type', 'flow_dz_parent', 'flow_dz_child', 'flow_cn_run', 'flow_cn_soon', 'flow_cn_past', 'flow_cn_today', 'flow_cn_case', 'flow_cn_body', 'flow_cn_1', 'flow_cn_2', 'flow_cn_3', 'flow_cn_share', 'flow_bs_today', 'flow_bs_objection_end', 'flow_bs_type', 'flow_bs_case', 'flow_bs_1', 'flow_bs_ref', 'flow_bs_m', 'flow_bs_2', 'flow_bs_ref_2')]
 col = {'info': {'name': 'dossiq-api-flows',
-                'description': "Seeded success paths on dossiq's own case routes: seeds a case type and two cases through the OpenRegister objects API, then adds/lists/closes a goal, checks the access purpose, relates/unrelates the cases (both sides), records/approves a finding with the letter refusals, plans/attends/minutes/waives a hearing, submits conforming and failing checklist runs, links and unlinks a declared relation role, judges admissibility and checks the refusal guards, refuses a case to a declared role's team and to a destination no role answers, scores admissible bids with the case's price-quality formula and reads the ranked evaluation matrix, raises and clears the attention flag, claims and releases a case, records/assigns/settles an incident, suspends/resumes/extends a case up to its limit, holds and releases a case, records incompleteness, drafts and promotes a case, hands a case to a team (refused, then accepted), merges a duplicate case into another, reads a case's chain of custody and its holder on a day, asks for a takeover that is refused and then accepted (the chain moves, the seat follows) and reads the unit's holdings, archives a finished case, restores it and archives it again, opens a case's statutory term (by itself and by hand), pauses, resumes, extends it to its ceiling and past it as a supervisor, completes it and reads its history, marks a milestone, reads the progress and the board and reverses it, offers a moved term to the cases that wait on it (one declines, one accepts), works the KCC desk (voorblad, redacted contact history, audited citizen lookups, a new case, a status answer, a complaint, warm transfers accepted and rejected), keeps the mandate registries (a decision listed, roles created/raised/deleted, assignments that end, a mandate moved between roles, the delete guard on a referenced role), reads the deadline reports over six seeded terms of a fresh case type (the quarter per type, the dashboard as deltas, the terms that end first, the notices of default with their penalty, the penalty payments and the annual statement), reads the first-response report per case type and per organisation over seeded outcomes, registers notices of default (refusals, premature, a second notice), lodges and reconsiders an objection on the accruing amount and prepares its payout, settles another amount by the decision, asks an applicant for two documents (the term suspended, a partial and then a full answer, the term resumed, read through the case's terms, its citizen view and its requests), makes, lists, counts and unlinks a sub-case under a parent whose type allows it (refusing a type it does not allow and a grandchild), asks an advisory body for advice three times (one received, given more time, linked externally, answered with terms and closed; one late; one withdrawn and deleted) and reads what is due soon, overdue, the bottleneck report, the board and the inbox and the age of the open workload per status (a per-run open and final status, cases 10, 4 and 0 days old and one the schema starts today, a closed case left out), with error paths and non-admin/anonymous refusals on the real objects, removes the goal, finding, hearings, checklist template, organisation role, scoring formula, supplier, bids, evaluations, incident, handovers, takeovers, term instances, term definition, milestones, and the report terms, notices, penalties and payouts, and the information request with its term; the cases stay because the case schema is archival (delete refused, asserted), and each run seeds fresh ones. Generated by cov/tools/newman-flows/gen_dq.py on the sig-pipeline/state branch.",
+                'description': "Seeded success paths on dossiq's own case routes: seeds a case type and two cases through the OpenRegister objects API, then adds/lists/closes a goal, checks the access purpose, relates/unrelates the cases (both sides), records/approves a finding with the letter refusals, plans/attends/minutes/waives a hearing, submits conforming and failing checklist runs, links and unlinks a declared relation role, judges admissibility and checks the refusal guards, refuses a case to a declared role's team and to a destination no role answers, scores admissible bids with the case's price-quality formula and reads the ranked evaluation matrix, raises and clears the attention flag, claims and releases a case, records/assigns/settles an incident, suspends/resumes/extends a case up to its limit, holds and releases a case, records incompleteness, drafts and promotes a case, hands a case to a team (refused, then accepted), merges a duplicate case into another, reads a case's chain of custody and its holder on a day, asks for a takeover that is refused and then accepted (the chain moves, the seat follows) and reads the unit's holdings, archives a finished case, restores it and archives it again, opens a case's statutory term (by itself and by hand), pauses, resumes, extends it to its ceiling and past it as a supervisor, completes it and reads its history, marks a milestone, reads the progress and the board and reverses it, offers a moved term to the cases that wait on it (one declines, one accepts), works the KCC desk (voorblad, redacted contact history, audited citizen lookups, a new case, a status answer, a complaint, warm transfers accepted and rejected), keeps the mandate registries (a decision listed, roles created/raised/deleted, assignments that end, a mandate moved between roles, the delete guard on a referenced role), reads the deadline reports over six seeded terms of a fresh case type (the quarter per type, the dashboard as deltas, the terms that end first, the notices of default with their penalty, the penalty payments and the annual statement), reads the first-response report per case type and per organisation over seeded outcomes, registers notices of default (refusals, premature, a second notice), lodges and reconsiders an objection on the accruing amount and prepares its payout, settles another amount by the decision, asks an applicant for two documents (the term suspended, a partial and then a full answer, the term resumed, read through the case's terms, its citizen view and its requests), makes, lists, counts and unlinks a sub-case under a parent whose type allows it (refusing a type it does not allow and a grandchild), composes a beschikking, changes, approves and (standing in for filinq) signs it, reads its audit packet, sends it as digital post and corrects it with a wijzigingsbeschikking, asks an advisory body for advice three times (one received, given more time, linked externally, answered with terms and closed; one late; one withdrawn and deleted) and reads what is due soon, overdue, the bottleneck report, the board and the inbox and the age of the open workload per status (a per-run open and final status, cases 10, 4 and 0 days old and one the schema starts today, a closed case left out), with error paths and non-admin/anonymous refusals on the real objects, removes the goal, finding, hearings, checklist template, organisation role, scoring formula, supplier, bids, evaluations, incident, handovers, takeovers, term instances, term definition, milestones, and the report terms, notices, penalties and payouts, and the information request with its term; the cases stay because the case schema is archival (delete refused, asserted), and each run seeds fresh ones. Generated by cov/tools/newman-flows/gen_dq.py on the sig-pipeline/state branch.",
                 'schema': 'https://schema.getpostman.com/json/collection/v2.1.0/collection.json'},
        'item': items, 'variable': variables}
 out = f'{repo}/tests/postman/dossiq-api-flows.postman_collection.json'
