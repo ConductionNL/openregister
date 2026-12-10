@@ -81,7 +81,7 @@ expressed with `or:` terms so the document stays valid JSON-LD:
 Each object's `@id` is its canonical, dereferenceable URI
 (`ObjectEntity.uri`). When an object has no stored `uri`, `@id` falls
 back to the absolute URL of its `objects#show` route. The object's
-[URN](./urn-resource-addressing) is exposed as the `or:urn` term — not
+URN is exposed as the `or:urn` term — not
 as `@id`, because `@id` is meant to be dereferenceable.
 
 The `@self` envelope is **lifted** into `or:`-prefixed terms
