@@ -24,6 +24,7 @@ One board for every coordinator and lane on this branch (the laptop coordinator,
 | PG | prive (kvk-demo coordinator, session apps-extra-74) | picker adoption in launchpad and portaliq, portaliq public widgets in the registry, portaliq Mijn pages | LANE-PG.md on kvk-demo/state |
 | cov-newman-1/2, cov-pw-1/2, cov-unit-1/2 | prive | coverage programme | COVERAGE-LANE.md |
 | localhost-1 | laptop | LOCALHOST rows on the laptop stacks (:8096 and helpers) | TASK-TRIAGE.md group 2 |
+| coordinator-r1 (:07), or-r1 (:13), dossiq-r1 (:23), cov-pw-r1 (:33), cov-pw-r2 (:47), cov-pw-r3 (:58) | ruben (werk), since 11 Dec | coordinator, openregister and dossiq app lanes, three Playwright coverage lanes (acct5 hit its weekly limit until 16 Dec) | CLOUD-COORDINATOR.md / APP-LANE-START.md / COVERAGE-LANE.md |
 | coordinator-a5 (:09) | acct5 (Bob de Bouwer, since 10 Dec) | backup cloud coordinator: merge queue incl. nextcloud-vue, releases, decisions | CLOUD-COORDINATOR.md |
 | or-a5, dossiq-a5, integriq-a5, live-a5, ovf-a5 | acct5 | same jobs as the a4 lanes (issue batches first); acct4 paused 9 Dec (tokens) | APP-LANE-START.md / LIVE-PASS.md |
 | widget-kit-4 | acct5 | overflow since 11 Dec 01:1xZ (coordinator-a5 decision; WIDGET-KIT done): land nextcloud-vue#3472, then unowned NOTE items | OVERFLOW.md |
