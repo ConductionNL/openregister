@@ -49,3 +49,16 @@ if (function_exists('OCA\\OpenRegister\\Service\\file_exists') === false) {
 		return FunctionShadow::call('file_exists', $args);
 	}
 }
+
+if (function_exists('OCA\\OpenRegister\\Service\\class_exists') === false) {
+	/**
+	 * Shadow of \class_exists().
+	 *
+	 * @param mixed ...$args The call's arguments.
+	 *
+	 * @return mixed
+	 */
+	function class_exists(mixed ...$args): mixed {
+		return FunctionShadow::call('class_exists', $args);
+	}
+}
