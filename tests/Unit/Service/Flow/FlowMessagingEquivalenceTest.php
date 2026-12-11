@@ -32,6 +32,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
+use OCA\OpenRegister\Notifications\Service\Notification\MessageChannels;
+use OCA\OpenRegister\Notifications\Service\Notification\MessageAudience;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Flow\MessageSend;
 use OCA\OpenRegister\Db\Schema;
@@ -217,38 +219,42 @@ class FlowMessagingEquivalenceTest extends TestCase {
 
 		return new FlowMessagingService(
 			channels: new FlowMessagingChannels(
-				channelPolicy: new NotificationChannelPolicy(appConfig: $this->appConfig, logger: $this->logger),
-				ncSender: $this->recorder,
-				emailSender: new EmailSender(
+				messages: new MessageChannels(
+					emailSender: new EmailSender(
 					userManager: $this->userManager,
 					mailer: $this->createMock(IMailer::class),
 					logger: $this->logger
 				),
-				talkSender: new TalkSender(
+					inAppSender: $this->recorder,
+					talkSender: new TalkSender(
 					httpClient: $this->createMock(IClientService::class),
 					logger: $this->logger
+				),
+					channelPolicy: new NotificationChannelPolicy(appConfig: $this->appConfig, logger: $this->logger),
+					templating: new NotificationTemplating(logger: $this->logger)
 				)
 			),
 			recipients: new FlowMessagingRecipients(
-				recipientResolver: new NotificationRecipientResolver(
+				audience: new MessageAudience(
+					recipients: new NotificationRecipientResolver(
 					userManager: $this->userManager,
 					groupManager: $this->groupManager,
 					logger: $this->logger
 				),
-				preferences: new NotificationPreferenceService(
+					preferences: new NotificationPreferenceService(
 					config: $config,
 					schemaMapper: $this->createMock(SchemaMapper::class),
 					logger: $this->logger
 				),
-				rateLimiter: new RateLimiter(
+					rateLimiter: new RateLimiter(
 					cacheFactory: $cacheFactory,
 					appConfig: $this->appConfig,
 					logger: $this->logger
+				)
 				),
 				userManager: $this->userManager
 			),
 			platform: new FlowMessagingPlatform(
-				templating: new NotificationTemplating(logger: $this->logger),
 				appConfig: $this->appConfig,
 				logger: $this->logger,
 				eventDispatcher: $this->createMock(\OCP\EventDispatcher\IEventDispatcher::class)

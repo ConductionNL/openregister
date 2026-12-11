@@ -21,6 +21,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
+use OCA\OpenRegister\Notifications\Service\Notification\MessageChannels;
+use OCA\OpenRegister\Notifications\Service\Notification\MessageAudience;
 use LogicException;
 use OCA\OpenRegister\Notifications\Service\Notification\EmailSenderInterface;
 use OCA\OpenRegister\Notifications\Service\Notification\NcNotificationSenderInterface;
@@ -84,22 +86,26 @@ final class FlowMessagingServiceOptOutRequiredTest extends TestCase {
 	private function service(FlowMessagingOverrides $overrides): FlowMessagingService {
 		return new FlowMessagingService(
 			new FlowMessagingChannels(
-				$this->createMock(NotificationChannelPolicyInterface::class),
-				$this->createMock(NcNotificationSenderInterface::class),
-				$this->createMock(EmailSenderInterface::class),
-				$this->createMock(TalkSenderInterface::class)
+				messages: new MessageChannels(
+					emailSender: $this->createMock(EmailSenderInterface::class),
+					inAppSender: $this->createMock(NcNotificationSenderInterface::class),
+					talkSender: $this->createMock(TalkSenderInterface::class),
+					channelPolicy: $this->createMock(NotificationChannelPolicyInterface::class),
+					templating: $this->createMock(NotificationTemplatingInterface::class)
+				)
 			),
 			new FlowMessagingRecipients(
-				$this->createMock(NotificationRecipientResolverInterface::class),
-				$this->createMock(NotificationPreferenceServiceInterface::class),
-				$this->createMock(RateLimiterInterface::class),
-				$this->createMock(IUserManager::class)
+				audience: new MessageAudience(
+					recipients: $this->createMock(NotificationRecipientResolverInterface::class),
+					preferences: $this->createMock(NotificationPreferenceServiceInterface::class),
+					rateLimiter: $this->createMock(RateLimiterInterface::class)
+				),
+				userManager: $this->createMock(IUserManager::class)
 			),
 			new FlowMessagingPlatform(
-				$this->createMock(NotificationTemplatingInterface::class),
-				$this->createMock(IAppConfig::class),
-				$this->createMock(LoggerInterface::class),
-				$this->createMock(IEventDispatcher::class)
+				appConfig: $this->createMock(IAppConfig::class),
+				logger: $this->createMock(LoggerInterface::class),
+				eventDispatcher: $this->createMock(IEventDispatcher::class)
 			),
 			$overrides
 		);

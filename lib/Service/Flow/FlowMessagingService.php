@@ -39,18 +39,16 @@ namespace OCA\OpenRegister\Service\Flow;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\FlowEmailSentEvent;
-use OCA\OpenRegister\Notifications\Service\Notification\EmailSenderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\MailOptOutInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\MessageChannelsInterface;
 use OCA\OpenRegister\Notifications\Service\Notification\InAppNotice;
 use OCA\OpenRegister\Notifications\Service\Notification\NoticeContent;
 use OCA\OpenRegister\Notifications\Service\Notification\NoticeRule;
-use OCA\OpenRegister\Notifications\Service\Notification\NotificationChannelPolicyInterface;
-use OCA\OpenRegister\Notifications\Service\Notification\OptOutAuthorityInterface;
 use OCA\OpenRegister\Notifications\Service\Notification\PlaceholderValues;
 use OCA\OpenRegister\Notifications\Service\Notification\PreferenceResolution;
 use OCA\OpenRegister\Notifications\Service\Notification\PreferenceTopic;
 use OCA\OpenRegister\Notifications\Service\Notification\PushRideAlong;
 use OCA\OpenRegister\Notifications\Service\Notification\TalkMessage;
-use OCA\OpenRegister\Notifications\Service\Notification\TalkSenderInterface;
 use OCA\OpenRegister\Notifications\Service\Notification\TalkSendException;
 use LogicException;
 use RuntimeException;
@@ -125,7 +123,7 @@ class FlowMessagingService {
 
 	public const BUCKET_AUTHORITY_UNAVAILABLE = 'authorityUnavailable';
 
-	private const REFUSAL_BUCKETS = [OptOutAuthorityInterface::CODE_AUTHORITY_UNAVAILABLE => self::BUCKET_AUTHORITY_UNAVAILABLE];
+	private const REFUSAL_BUCKETS = [MailOptOutInterface::CODE_AUTHORITY_UNAVAILABLE => self::BUCKET_AUTHORITY_UNAVAILABLE];
 
 	/**
 	 * The address rules: what counts as an address, which may be mailed.
@@ -144,17 +142,17 @@ class FlowMessagingService {
 	/**
 	 * Asks integriq whether an external address may be mailed.
 	 *
-	 * @var OptOutAuthorityInterface
+	 * @var MailOptOutInterface
 	 */
-	private readonly OptOutAuthorityInterface $optOut;
+	private readonly MailOptOutInterface $optOut;
 
 	/**
 	 * Constructor. Every dependency is one of the subsystem's call-shared
 	 * units — the same objects the declarative dispatcher invokes.
 	 *
-	 * @param FlowMessagingChannels $channels The per-channel kill switches and the in-app, email and Talk senders.
-	 * @param FlowMessagingRecipients $recipients The recipient resolver, preferences, rate limiter and user lookup.
-	 * @param FlowMessagingPlatform $platform The placeholder evaluator, app config, logger and event dispatcher.
+	 * @param FlowMessagingChannels $channels The messaging port: kill switches, in-app, email and Talk senders, templating.
+	 * @param FlowMessagingRecipients $recipients The audience port (recipients, preferences, rate limit) and user lookup.
+	 * @param FlowMessagingPlatform $platform The app config, logger and event dispatcher.
 	 * @param FlowMessagingOverrides $overrides The ambient step frame and the opt-out seam; null fields build the defaults.
 	 *
 	 * @spec openspec/specs/flow-send-email-external-recipients/spec.md#requirement-every-sent-email-is-announced-to-listeners
@@ -168,9 +166,9 @@ class FlowMessagingService {
 	) {
 		$events          = $platform->eventDispatcher;
 		$logger          = $platform->logger;
-		$this->addresses = new FlowRecipientAddresses(recipientResolver: $recipients->recipientResolver);
+		$this->addresses = new FlowRecipientAddresses(recipientResolver: $recipients->audience);
 		$this->announcer = new FlowEmailAnnouncer(eventDispatcher: $events, logger: $logger, runContext: $overrides->runContext);
-		// The container always resolves the bound OptOutAuthorityInterface; a hand-built
+		// The container always resolves the bound MailOptOutInterface; a hand-built
 		// service without one could not ask integriq, so it is refused rather than guessed.
 		$this->optOut    = ($overrides->optOut ?? throw new LogicException('FlowMessagingService needs an opt-out authority.'));
 
@@ -210,7 +208,7 @@ class FlowMessagingService {
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-node-can-say-what-it-would-do
 	 */
 	public function preview(string $channel, MessageSend $step): array {
-		$preview = new FlowMessagePreview(addresses: $this->addresses, templating: $this->platform->templating);
+		$preview = new FlowMessagePreview(addresses: $this->addresses, templating: $this->channels->messages);
 		$scalar  = new MessageSend(config: $step->config, items: $step->items, context: $this->scalarContext(context: $step->context));
 
 		return $preview->messages(channel: $channel, step: $scalar);
@@ -284,7 +282,7 @@ class FlowMessagingService {
 	 */
 	private function postTalkItem(FlowSend $send, array $json): void {
 		$token = $this->conversationToken(send: $send, json: $json);
-		$message = $this->platform->templating->render(
+		$message = $this->channels->messages->render(
 			template: (string)($send->config['message'] ?? ''),
 			values: new PlaceholderValues(data: $json, context: $this->scalarContext(context: $send->context))
 		);
@@ -294,13 +292,13 @@ class FlowMessagingService {
 			return;
 		}
 
-		if ($this->recipients->rateLimiter->tryConsume(ruleId: $send->stepName, recipient: '__talk__:' . $token) === false) {
+		if ($this->recipients->audience->tryConsume(ruleId: $send->stepName, recipient: '__talk__:' . $token) === false) {
 			$send->add(bucket: 'rateLimited', recipient: $token);
 			return;
 		}
 
 		try {
-			$outcome = $this->channels->talkSender->postAsUser(
+			$outcome = $this->channels->messages->postAsUser(
 				talkMessage: new TalkMessage(token: $token, message: $message),
 				actorUid: $send->actor
 			);
@@ -310,7 +308,7 @@ class FlowMessagingService {
 			return;
 		}
 
-		if ($outcome === TalkSenderInterface::OUTCOME_KILL_SWITCH) {
+		if ($outcome === MessageChannelsInterface::OUTCOME_KILL_SWITCH) {
 			$send->add(bucket: 'skippedByKillSwitch', recipient: $token);
 			return;
 		}
@@ -341,7 +339,7 @@ class FlowMessagingService {
 
 		// KILL SWITCH, first and channel-wide: a silenced channel is a skip
 		// recorded per recipient, never a failure and never a silent no-op.
-		if ($this->channels->channelPolicy->isChannelEnabled(channel: $send->channel) === false) {
+		if ($this->channels->messages->isChannelEnabled(channel: $send->channel) === false) {
 			$send->addAll(bucket: 'skippedByKillSwitch');
 			return $this->reportSend(send: $send);
 		}
@@ -517,7 +515,7 @@ class FlowMessagingService {
 	 */
 	private function sendItem(FlowSend $send, FlowSendItem $item): void {
 		$values = new PlaceholderValues(data: $item->json, context: $this->scalarContext(context: $send->context));
-		$templating = $this->platform->templating;
+		$templating = $this->channels->messages;
 		$item->title = $templating->render(template: (string)($send->config[$send->titleKey] ?? ''), values: $values);
 		$item->body = $templating->render(template: (string)($send->config[$send->bodyKey] ?? ''), values: $values);
 		$item->kind = FlowEmailSentEvent::KIND_USER;
@@ -528,7 +526,7 @@ class FlowMessagingService {
 
 		$this->sendToAddresses(send: $send, item: $item);
 		if ($send->channel === 'nc-notification' && $item->delivered !== []) {
-			$this->channels->ncSender->enqueuePush(
+			$this->channels->messages->enqueuePush(
 				push: new PushRideAlong(
 					recipients: $item->delivered,
 					object: $item->objectReference(),
@@ -557,7 +555,7 @@ class FlowMessagingService {
 			return;
 		}
 
-		if ($this->recipients->rateLimiter->tryConsume(ruleId: $send->stepName, recipient: $uid) === false) {
+		if ($this->recipients->audience->tryConsume(ruleId: $send->stepName, recipient: $uid) === false) {
 			$send->add(bucket: 'rateLimited', recipient: $uid);
 			return;
 		}
@@ -599,7 +597,7 @@ class FlowMessagingService {
 				continue;
 			}
 
-			if ($this->recipients->rateLimiter->tryConsume(ruleId: $send->stepName, recipient: $item->recipient) === false) {
+			if ($this->recipients->audience->tryConsume(ruleId: $send->stepName, recipient: $item->recipient) === false) {
 				$send->add(bucket: 'rateLimited', recipient: $item->recipient);
 				continue;
 			}
@@ -626,7 +624,7 @@ class FlowMessagingService {
 	 */
 	private function mailAddress(FlowSend $send, FlowSendItem $item): void {
 		$unsubscribe = $this->optOut->decisionFor(decisions: $send->decisions, address: $item->recipient)['unsubscribe'];
-		$outcome = $this->channels->emailSender->sendMailTo(
+		$outcome = $this->channels->messages->sendMailTo(
 			addressee: new MailAddressee(address: $item->recipient, displayName: $item->name),
 			content: new MailContent(
 				subject: $item->title,
@@ -635,7 +633,7 @@ class FlowMessagingService {
 				object: \OCA\OpenRegister\Kernel\Contracts\MailObjectBinding::fromObjectJson(json: $item->json, linkedBy: $send->actor)
 			)
 		);
-		if ($outcome === EmailSenderInterface::OUTCOME_DISPATCHED) {
+		if ($outcome === MessageChannelsInterface::OUTCOME_DISPATCHED) {
 			$send->add(bucket: 'delivered', recipient: $item->recipient);
 			$this->announceEmail(send: $send, item: $item);
 			return;
@@ -672,13 +670,13 @@ class FlowMessagingService {
 	 */
 	private function deliver(FlowSend $send, FlowSendItem $item): string {
 		if ($send->channel === 'email') {
-			return $this->channels->emailSender->send(uid: $item->recipient, subject: $item->title, body: $item->body);
+			return $this->channels->messages->send(uid: $item->recipient, subject: $item->title, body: $item->body);
 		}
 
 		// Web-push rides along (enqueued after this item's sends), so the
 		// foreground popup is suppressed for the tag exactly as the
 		// declarative dispatcher suppresses it.
-		return $this->channels->ncSender->notify(
+		return $this->channels->messages->notify(
 			notice: new InAppNotice(
 				uid: $item->recipient,
 				object: $item->objectReference(),
@@ -743,7 +741,7 @@ class FlowMessagingService {
 	 * @spec openspec/specs/flow-messaging-nodes/spec.md#requirement-flows-send-through-the-notification-subsystem-never-beside-it
 	 */
 	private function preferenceAllows(string $uid, string $channel): bool {
-		$effective = $this->recipients->preferences->resolve(
+		$effective = $this->recipients->audience->preferencesFor(
 			resolution: new PreferenceResolution(
 				schemaDefault: [
 					'enabled' => true,
@@ -773,7 +771,7 @@ class FlowMessagingService {
 	private function recipientBound(): int {
 		try {
 			$configured = (int)$this->platform->appConfig->getValueInt(
-				NotificationChannelPolicyInterface::APP_ID,
+				MessageChannelsInterface::APP_ID,
 				self::CONFIG_RECIPIENT_BOUND,
 				self::DEFAULT_RECIPIENT_BOUND
 			);
@@ -833,6 +831,6 @@ class FlowMessagingService {
 		}
 
 		$values = new PlaceholderValues(data: $json, context: $this->scalarContext(context: $send->context));
-		return trim($this->platform->templating->render(template: $value, values: $values));
+		return trim($this->channels->messages->render(template: $value, values: $values));
 	}//end conversationToken()
 }//end class

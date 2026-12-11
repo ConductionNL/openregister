@@ -22,13 +22,10 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Flow;
 
-use OCA\OpenRegister\Notifications\Service\Notification\EmailSenderInterface;
-use OCA\OpenRegister\Notifications\Service\Notification\NcNotificationSenderInterface;
-use OCA\OpenRegister\Notifications\Service\Notification\NotificationChannelPolicyInterface;
-use OCA\OpenRegister\Notifications\Service\Notification\TalkSenderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\MessageChannelsInterface;
 
 /**
- * The channels a flow sends through: the per-channel kill switches and the in-app, email and Talk senders.
+ * The channels a flow sends through: the Notifications messaging port (kill switches, in-app, email and Talk senders, templating).
  *
  * @spec openspec/specs/flow-messaging-nodes/spec.md#requirement-flows-send-through-the-notification-subsystem-never-beside-it
  */
@@ -37,16 +34,10 @@ final readonly class FlowMessagingChannels {
 	/**
 	 * Bundle the collaborators.
 	 *
-	 * @param NotificationChannelPolicyInterface $channelPolicy The subsystem's per-channel kill switches.
-	 * @param NcNotificationSenderInterface $ncSender The nc-notification channel sender (web-push rides along).
-	 * @param EmailSenderInterface $emailSender The email channel sender.
-	 * @param TalkSenderInterface $talkSender The Talk channel sender.
+	 * @param MessageChannelsInterface $messages The Notifications messaging port: kill switches, senders and templating.
 	 */
 	public function __construct(
-		public NotificationChannelPolicyInterface $channelPolicy,
-		public NcNotificationSenderInterface $ncSender,
-		public EmailSenderInterface $emailSender,
-		public TalkSenderInterface $talkSender,
+		public MessageChannelsInterface $messages,
 	) {
 	}//end __construct()
 }//end class
