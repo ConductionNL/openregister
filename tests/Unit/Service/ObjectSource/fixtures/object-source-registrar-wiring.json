@@ -30,11 +30,11 @@
     },
     "OCA\\OpenRegister\\Service\\ObjectSource\\CalDavVtodoObjectSourceProvider": {
         "asked": [
-            "OCA\\OpenRegister\\Service\\UserTaskListInterface",
+            "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\UserTaskListInterface",
             "OCA\\OpenRegister\\Service\\ObjectSource\\OptionalAppBridge"
         ],
         "params": {
-            "taskService": "OCA\\OpenRegister\\Service\\UserTaskListInterface",
+            "taskService": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\UserTaskListInterface",
             "app": "(no property)"
         }
     },

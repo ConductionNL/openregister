@@ -70,4 +70,29 @@ final class ObjectFilePropertiesSchemalessTest extends TestCase {
 		$this->assertSame([], $handled);
 		$this->assertSame($write->entity, $entity);
 	}//end testWithoutASchemaEachValueDecidesAndPlainValuesAreLeftAlone()
+
+	public function testWithoutASchemaAStoredFileIsWrittenBackWithoutAnImageToClear(): void {
+		// A schemaless write has no objectImageField: writing the file id back must
+		// not hand a null schema to clearImage (a TypeError the rollback never saw).
+		$files = $this->createMock(FilePropertyHandler::class);
+		$files->method('isFileValue')->willReturnCallback(static fn (mixed $value): bool => ($value === 'data:text/plain;base64,aGk='));
+		$files->method('handleFileProperty')->willReturnCallback(
+			static function (ObjectFileWrite $write, string $propertyName): void {
+				$write->data[$propertyName] = 77;
+			}
+		);
+
+		$write = new ObjectFileWrite();
+		$write->entity = new ObjectEntity();
+		$write->entity->setObject(['naam' => 'Jan', 'bijlage' => 'data:text/plain;base64,aGk=']);
+		$write->data = ['naam' => 'Jan', 'bijlage' => 'data:text/plain;base64,aGk='];
+
+		$objects = $this->createMock(MagicMapperInterface::class);
+		$objects->expects($this->never())->method('delete');
+		$objects->expects($this->once())->method('update')->willReturnCallback(static fn (ObjectEntity $entity): ObjectEntity => $entity);
+
+		$entity = (new ObjectFileProperties($files, $objects, new NullLogger()))->storeForCreate($write);
+
+		$this->assertSame(77, $entity->getObject()['bijlage']);
+	}//end testWithoutASchemaAStoredFileIsWrittenBackWithoutAnImageToClear()
 }//end class
