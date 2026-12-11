@@ -51,6 +51,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Service\FormsAppRows
  * @uses   \OCA\OpenRegister\Service\LinkServiceRuntime
  * @uses   \OCA\OpenRegister\Service\NewForm
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class FormLinkServiceLinkWritesTest extends TestCase {
 

@@ -152,6 +152,7 @@ final class IntegrationWiring {
 		ConnectionStatusReporterInterface::class => ConnectionReporter::class,
 		\OCA\OpenRegister\Kernel\Contracts\ConnectionStatusReportInterface::class => ConnectionReporter::class,
 		CredentialSecretReaderInterface::class => CredentialStore::class,
+		\OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialBrokerInterface::class => \OCA\OpenRegister\Service\Credential\CredentialBrokerService::class,
 		EmailServiceInterface::class => EmailService::class,
 		OutboundMailLinkRecorderInterface::class => OutboundMailLinkWriter::class,
 		IntegrationCatalogueInterface::class => IntegrationRegistry::class,
@@ -165,9 +166,11 @@ final class IntegrationWiring {
 		PageWidgetRegistryInterface::class => IntegrationRegistry::class,
 		ScheduledMessageDeliveryInterface::class => ScheduledMessageDelivery::class,
 		ObjectTimelineLinksInterface::class => ObjectRelationCleanupService::class,
+		\OCA\OpenRegister\Kernel\Contracts\Integrations\ObjectLinkSeedsInterface::class => \OCA\OpenRegister\Service\ObjectLinkSeeds::class,
 		ToolInvocationRecorderInterface::class => ToolInvocationRecorder::class,
 		ToolReachLevels::class => ToolReachResolver::class,
 		WebhookInterceptionCacheInterface::class => WebhookInterceptionCache::class,
+		\OCA\OpenRegister\Kernel\Contracts\Integrations\WebhookSubscriptionsInterface::class => \OCA\OpenRegister\Service\WebhookSubscriptions::class,
 		\OCA\OpenRegister\Kernel\Contracts\SourceHarvesterInterface::class => \OCA\OpenRegister\Service\Sync\SourceHarvester::class,
 		\OCA\OpenRegister\Kernel\Contracts\McpToolCallerInterface::class => McpToolClient::class,
 		RequestMetricsInterface::class => RequestMetricsRecorder::class,
@@ -333,6 +336,11 @@ final class IntegrationWiring {
 			\OCA\OpenRegister\Listener\OwnedWebhooksEndWithOwnerListener::class
 		);
 		$context->registerEventListener(\OCP\User\Events\UserChangedEvent::class, \OCA\OpenRegister\Listener\OwnedWebhooksEndWithOwnerListener::class);
+		// The rendering app's session broker nonce (#2718).
+		$context->registerEventListener(
+			\OCP\AppFramework\Http\Events\BeforeTemplateRenderedEvent::class,
+			\OCA\OpenRegister\Listener\BrokerSessionNonceListener::class
+		);
 		// Inbound calendar changes refresh the link rows (calendar-leaf-inbound, REQ-CAL-INB-001).
 		CalendarLinkListenerRegistrar::register(context: $context);
 		// Mail removing, moving or storing a message repoints or removes its email links.

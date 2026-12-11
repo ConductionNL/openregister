@@ -22,6 +22,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Settings;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
+use OCA\OpenRegister\Files\Service\FileSettingRules;
 use OCA\OpenRegister\Exception\UnknownPatternSetException;
 use OCA\OpenRegister\Files\Service\TextExtraction\PatternSet\JurisdictionPatternSets;
 use OCA\OpenRegister\Service\Settings\EntityPatternSetSetting;
@@ -41,6 +42,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Service\Anonymisation\OfficialsSource::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Anonymisation\PersonRegisterSource::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Settings\AnonymisationSettingsNormaliser::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\FileSettingRules::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\ExtractionCeiling::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\PatternSet\JurisdictionPatternSets::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Settings\EntityPatternSetSetting::class)]
@@ -51,7 +53,7 @@ final class EntityPatternSetSettingTest extends TestCase {
 		$config = $this->createMock(IConfig::class);
 		$config->method('getSystemValueString')->with('default_phone_region', '')->willReturn($region);
 
-		return new EntityPatternSetSetting($config);
+		return new EntityPatternSetSetting($config, rules: new FileSettingRules());
 	}
 
 	/**
@@ -72,7 +74,7 @@ final class EntityPatternSetSettingTest extends TestCase {
 			}
 		);
 
-		return new FileSettingsHandler($appConfig, null, $this->setting($region));
+		return new FileSettingsHandler($appConfig, null, $this->setting($region), rules: new FileSettingRules());
 	}
 
 	public function testANetherlandsInstanceDefaultsToTheDutchSet(): void {
@@ -83,7 +85,7 @@ final class EntityPatternSetSettingTest extends TestCase {
 	public function testAnotherRegionDefaultsToNoSet(): void {
 		$this->assertSame([], $this->setting('BE')->defaultCodes());
 		$this->assertSame([], $this->setting('')->defaultCodes());
-		$this->assertSame([], (new EntityPatternSetSetting())->defaultCodes(), 'no system config, no default set');
+		$this->assertSame([], (new EntityPatternSetSetting(rules: new FileSettingRules()))->defaultCodes(), 'no system config, no default set');
 	}
 
 	public function testASavedListIsReadAsSavedEvenWhenEmpty(): void {

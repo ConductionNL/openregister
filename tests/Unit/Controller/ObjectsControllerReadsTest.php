@@ -53,6 +53,14 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Controller\Support\ObjectReadList
  * @uses   \OCA\OpenRegister\Controller\Support\ObjectReadRateLimit
  * @uses   \OCA\OpenRegister\Controller\Support\ObjectReadResult
+ * @uses \OCA\OpenRegister\Controller\Support\ControllerSession
+ * @uses \OCA\OpenRegister\Controller\Support\GeoServices
+ * @uses \OCA\OpenRegister\Controller\Support\LinkedDataServices
+ * @uses \OCA\OpenRegister\Controller\Support\ObjectGovernanceServices
+ * @uses \OCA\OpenRegister\Controller\Support\ObjectStore
+ * @uses \OCA\OpenRegister\Controller\Support\ObjectTransfer
+ * @uses \OCA\OpenRegister\Controller\Support\ObjectsControllerServices
+ * @uses \OCA\OpenRegister\Controller\Support\ObjectsExtensions
  */
 class ObjectsControllerReadsTest extends TestCase {
 

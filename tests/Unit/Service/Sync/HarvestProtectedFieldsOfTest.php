@@ -26,6 +26,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Service\Sync\HarvestSourceRules::protectedFieldsOf
+ * @uses \OCA\OpenRegister\Db\Source
  */
 final class HarvestProtectedFieldsOfTest extends TestCase {
 

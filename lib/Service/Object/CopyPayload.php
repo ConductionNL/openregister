@@ -100,7 +100,7 @@ final class CopyPayload {
 	 */
 	private function generated(Schema $schema): array {
 		$names = [];
-		foreach (($schema->getProperties() ?? []) as $name => $config) {
+		foreach ($schema->getProperties() as $name => $config) {
 			if (is_array($config) === true && ($config[MoveObject::GENERATED] ?? null) !== null) {
 				$names[] = (string) $name;
 			}

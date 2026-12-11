@@ -220,6 +220,58 @@ class FileSidebarObjectsForFileGoldenTest extends TestCase {
 	}//end testObjectsForFile()
 
 	/**
+	 * A missing table is not read, an empty table is not searched, and a row
+	 * without a title is named by its uuid.
+	 *
+	 * @return void
+	 */
+	public function testMissingAndEmptyTablesAndTheUuidTitle(): void {
+		$this->registerMapper->method('findAll')->willReturn([$this->register(id: 3, title: 'Post', schemas: [20, 21, 22])]);
+		$this->schemaMapper->method('find')->willReturnCallback(fn (int $id): Schema => $this->schema(id: $id, title: 'S' . $id));
+
+		$result = $this->service->getObjectsForFile(77);
+
+		$this->assertSame(
+			[
+				[
+					'uuid' => 'u-22',
+					'title' => 'u-22',
+					'register' => ['id' => 3, 'title' => 'Post'],
+					'schema' => ['id' => 22, 'title' => 'S22'],
+				],
+			],
+			$result
+		);
+		$this->assertSame(
+			[
+				'exists openregister_table_3_20',
+				'exists openregister_table_3_21',
+				'select *',
+				'from openregister_table_3_21',
+				'limit 1',
+				'execute',
+				'close',
+				'exists openregister_table_3_22',
+				'select *',
+				'from openregister_table_3_22',
+				'limit 1',
+				'execute',
+				'close',
+				'select *',
+				'from openregister_table_3_22',
+				'eq bijlage :p77',
+				'eq extra :p77',
+				'or(bijlage=:p77|extra=:p77)',
+				'where',
+				'execute',
+				'close',
+			],
+			$this->calls
+		);
+		$this->assertSame([], $this->debug);
+	}//end testMissingAndEmptyTablesAndTheUuidTitle()
+
+	/**
 	 * A database fake: tables 2_10, 2_12, 2_13 and 2_14 exist; 2_13 holds only
 	 * system columns; reading 2_14 fails.
 	 *
@@ -230,7 +282,7 @@ class FileSidebarObjectsForFileGoldenTest extends TestCase {
 		$db->method('tableExists')->willReturnCallback(
 			function (string $table): bool {
 				$this->calls[] = 'exists ' . $table;
-				return in_array($table, ['openregister_table_2_10', 'openregister_table_2_12', 'openregister_table_2_13', 'openregister_table_2_14'], true);
+				return in_array($table, ['openregister_table_2_10', 'openregister_table_2_12', 'openregister_table_2_13', 'openregister_table_2_14', 'openregister_table_3_21', 'openregister_table_3_22'], true);
 			}
 		);
 		$db->method('getQueryBuilder')->willReturnCallback(fn (): IQueryBuilder => $this->queryBuilder());
@@ -299,6 +351,10 @@ class FileSidebarObjectsForFileGoldenTest extends TestCase {
 					$rows = [['uuid' => 'u-1', 'title' => '', 'name' => 'Brief'], ['id' => 5, 'title' => 7]];
 				}
 
+				if ($table === 'openregister_table_3_22') {
+					$rows = [['id' => 3, 'uuid' => 'u-22', 'title' => '', 'bijlage' => '77']];
+				}
+
 				$result = $this->createMock(IResult::class);
 				$result->method('fetchAll')->willReturn($rows === [['id' => 9]] ? [['uuid' => '']] : $rows);
 				$result->method('closeCursor')->willReturnCallback(
@@ -331,7 +387,7 @@ class FileSidebarObjectsForFileGoldenTest extends TestCase {
 		}
 
 		$result = $this->createMock(IResult::class);
-		$result->method('fetch')->willReturn(array_fill_keys($names, 'x'));
+		$result->method('fetch')->willReturn(($table === 'openregister_table_3_21') ? false : array_fill_keys($names, 'x'));
 		$result->method('closeCursor')->willReturnCallback(
 			function (): bool {
 				$this->calls[] = 'close';

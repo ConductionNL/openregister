@@ -126,6 +126,9 @@ use ReflectionMethod;
  * @uses \OCA\OpenRegister\Service\Authorization\AuthorizationBlock
  * @uses \OCA\OpenRegister\Service\Rbac\TokenGrantNarrower
  * @uses   \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
+ * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealRules
+ * @uses \OCA\OpenRegister\Service\Rbac\NarrowedAuthorization
+ * @uses \OCA\OpenRegister\Contract\BulkBatchDefaults
  */
 class SaveObjectsDeletedRowBoundaryTest extends TestCase {
 

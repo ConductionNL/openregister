@@ -54,6 +54,8 @@ require_once __DIR__ . '/FakeMemcache.php';
  * @uses   \OCA\OpenRegister\Db\AuditTrail
  * @uses   \OCA\OpenRegister\Service\Audit\AuditEntryWriter
  * @uses   \OCA\OpenRegister\Service\Audit\OperatorActionAudit
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Core\AuditEntry
+ * @uses \OCA\OpenRegister\Service\Resilience\BreakerKeys
  */
 class DependencyConsoleTest extends TestCase {
 

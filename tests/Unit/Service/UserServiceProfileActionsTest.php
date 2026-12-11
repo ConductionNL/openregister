@@ -11,6 +11,7 @@ use OCA\OpenRegister\Service\UserService;
 use OCA\OpenRegister\Service\User\UserAccountStores;
 use OCA\OpenRegister\Service\User\UserPlatform;
 use OCA\OpenRegister\Service\User\UserStorage;
+use OCA\OpenRegister\Service\User\OwnedObjectsExport;
 use OCP\Accounts\IAccountManager;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAvatar;
@@ -452,5 +453,53 @@ class UserServiceProfileActionsTest extends TestCase {
 		$this->expectExceptionCode(429);
 
 		$this->service->exportPersonalData($user);
+	}
+
+	public function testExportPersonalDataCarriesTheObjectsTheUserOwns(): void {
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('jan');
+		$this->config->method('getUserValue')->willReturnCallback(
+			static fn (string $uid, string $app, string $key, mixed $default = ''): mixed => $default
+		);
+		$this->auditTrailMapper->method('findActorTrail')->willReturn(['results' => []]);
+
+		$owned = $this->createMock(OwnedObjectsExport::class);
+		$owned->expects($this->once())->method('forUser')->with('jan')->willReturn([['id' => 'a184fccf']]);
+
+		// The profile has its own tests; only the export envelope is under test here.
+		$service = $this->getMockBuilder(UserService::class)
+			->setConstructorArgs(
+				[
+					new UserAccountStores(
+						userManager: $this->userManager,
+						groupManager: $this->groupManager,
+						accountManager: $this->accountManager,
+						avatarManager: $this->avatarManager
+					),
+					new UserPlatform(
+						userSession: $this->userSession,
+						eventDispatcher: $this->eventDispatcher,
+						l10nFactory: $this->createMock(IFactory::class),
+						logger: $this->logger
+					),
+					new UserStorage(
+						config: $this->config,
+						db: $this->createMock(IDBConnection::class),
+						auditTrailMapper: $this->auditTrailMapper,
+						secureRandom: $this->secureRandom,
+						auditEntries: $this->createMock(AuditEntryWriterInterface::class),
+						ownedObjects: $owned
+					),
+					$this->organisationService,
+				]
+			)
+			->onlyMethods(['buildUserDataArray'])
+			->getMock();
+		$service->method('buildUserDataArray')->willReturn(['uid' => 'jan', 'organisations' => []]);
+
+		$export = $service->exportPersonalData($user);
+
+		$this->assertSame([['id' => 'a184fccf']], $export['objects']);
+		$this->assertSame(['uid' => 'jan', 'organisations' => []], $export['profile']);
 	}
 }

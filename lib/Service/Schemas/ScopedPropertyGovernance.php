@@ -178,7 +178,7 @@ class ScopedPropertyGovernance {
 	 */
 	public function countAtScope(Schema $schema, ScopedField $field): int {
 		$count = 0;
-		foreach (($schema->getProperties() ?? []) as $name => $property) {
+		foreach ($schema->getProperties() as $name => $property) {
 			if ((string)$name !== $field->property && self::scopeOf(property: $property) === $field->scope) {
 				$count++;
 			}
@@ -274,7 +274,7 @@ class ScopedPropertyGovernance {
 	public function unusedReport(Schema $schema, ScopedPropertyCensus $census): array {
 		$report = [];
 
-		foreach (($schema->getProperties() ?? []) as $name => $property) {
+		foreach ($schema->getProperties() as $name => $property) {
 			$scope = self::scopeOf(property: $property);
 			if ($scope === null || $scope === '') {
 				continue;
@@ -338,7 +338,7 @@ class ScopedPropertyGovernance {
 	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
 	public function promote(Schema $schema, string $property): array {
-		$properties = ($schema->getProperties() ?? []);
+		$properties = $schema->getProperties();
 		$config     = ($properties[$property] ?? null);
 
 		if (is_array($config) === false) {

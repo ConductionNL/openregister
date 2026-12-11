@@ -60,6 +60,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Twig\MappingTwigInstaller
  * @uses   \OCA\OpenRegister\Service\RegisterMappingFunctionsEvent
  * @uses \OCA\OpenRegister\Service\MappingRun
+ * @uses \OCA\OpenRegister\Service\Sync\HarvestSourceRules
  */
 class HarvestProtectedFieldsMappingTest extends TestCase {
 

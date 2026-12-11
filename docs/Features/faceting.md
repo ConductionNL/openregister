@@ -616,8 +616,8 @@ After resolution:
 ```
 
 **Performance:**
-- Cached UUIDs: <10ms
-- Uncached batch (100 UUIDs): <100ms
+- Cached UUIDs: under 10ms
+- Uncached batch (100 UUIDs): under 100ms
 - Service is lazy-loaded — only initialized when UUIDs are detected
 
 ## Performance

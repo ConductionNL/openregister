@@ -55,6 +55,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Files\Controller\Support\FileTextMappers
  * @uses \OCA\OpenRegister\Files\Controller\Support\FileTextPlatform
  * @uses \OCA\OpenRegister\Files\Service\File\CallerFileAccess
+ * @uses \OCA\OpenRegister\Files\Service\FileExtractionOptions
  */
 final class FileAccessGuardGoldenTest extends TestCase {
 

@@ -71,6 +71,8 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
  * @uses \OCA\OpenRegister\Files\Db\PublicShareRequest
  * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses \OCA\OpenRegister\Exception\FileActionRefusedException
+ * @uses \OCA\OpenRegister\Service\Anonymisation\AnonymisedCopyName
  */
 class FileAccessGuardsGoldenTest extends TestCase {
 	use PassThroughDigestsTrait;
@@ -291,6 +293,7 @@ class FileAccessGuardsGoldenTest extends TestCase {
 	private function lockHandler(array $admins): FileLockHandler {
 		$factory = $this->createMock(ICacheFactory::class);
 		$factory->method('createDistributed')->willThrowException(new \RuntimeException('no cache'));
+		$factory->method('createLocal')->willThrowException(new \RuntimeException('no cache'));
 		$groups = $this->createMock(IGroupManager::class);
 		$groups->method('isAdmin')->willReturnCallback(fn (string $uid): bool => in_array($uid, $admins, true));
 

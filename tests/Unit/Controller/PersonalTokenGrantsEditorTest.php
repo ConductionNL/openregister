@@ -69,6 +69,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\TokenGrantTerms::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Rbac\PersonalTokenActor::class)]
 class PersonalTokenGrantsEditorTest extends TestCase {
 	/**
 	 * Stored user values, keyed by "uid/key", and app values, keyed by key.

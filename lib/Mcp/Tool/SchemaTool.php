@@ -25,10 +25,10 @@ namespace OCA\OpenRegister\Mcp\Tool;
 
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaEvolutionInterface;
 use OCA\OpenRegister\Service\Schema\IncomingDefinition;
 use OCA\OpenRegister\Service\Schema\SchemaChangeRecord;
 use OCA\OpenRegister\Service\Schema\SchemaChangeSet;
-use OCA\OpenRegister\Service\Schema\SchemaVersioningService;
 
 /**
  * Schema Tool
@@ -51,14 +51,14 @@ class SchemaTool extends AbstractTool {
 	/**
 	 * Constructor
 	 *
-	 * @param ToolCallTrail                $trail            The session that names the caller and the log of each call.
-	 * @param SchemaMapperInterface        $schemaMapper     Schema mapper
-	 * @param SchemaVersioningService|null $schemaVersioning Classifies, versions and logs a definition change (#4102)
+	 * @param ToolCallTrail                 $trail            The session that names the caller and the log of each call.
+	 * @param SchemaMapperInterface         $schemaMapper     Schema mapper
+	 * @param SchemaEvolutionInterface|null $schemaVersioning Classifies, versions and logs a definition change (#4102)
 	 */
 	public function __construct(
 		ToolCallTrail $trail,
 		private readonly SchemaMapperInterface $schemaMapper,
-		private readonly ?SchemaVersioningService $schemaVersioning = null,
+		private readonly ?SchemaEvolutionInterface $schemaVersioning = null,
 	) {
 		parent::__construct(trail: $trail);
 	}//end __construct()
@@ -388,8 +388,8 @@ class SchemaTool extends AbstractTool {
 			existing: $schema,
 			incoming: new IncomingDefinition(
 				definition: [
-					'properties' => ($properties ?? $schema->getProperties() ?? []),
-					'required' => ($required ?? $schema->getRequired() ?? []),
+					'properties' => ($properties ?? $schema->getProperties()),
+					'required' => ($required ?? $schema->getRequired()),
 				]
 			)
 		);

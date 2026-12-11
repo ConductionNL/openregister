@@ -46,6 +46,7 @@ use OCP\IUserManager;
  * @uses   \OCA\OpenRegister\Service\AnonymousEvaluationContext
  * @uses   \OCA\OpenRegister\Service\SystemOperationContext
  * @uses   \OCA\OpenRegister\Db\Organisation
+ * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectCallerServices
  */
 class ObjectServiceRunForOrganisationAsAppTest extends TestCase {
 

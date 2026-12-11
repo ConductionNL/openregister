@@ -32,6 +32,7 @@ use DateTimeImmutable;
 use DateTimeZone;
 use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Db\OrganisationMapper;
+use OCA\OpenRegister\Kernel\Contracts\OrganisationObjectCountInterface;
 use OCA\OpenRegister\Db\OrganisationMapperInterface;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetAppConfig;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetCatalogue;
@@ -231,6 +232,9 @@ abstract class ExampleSetTestCase extends TestCase {
 	 */
 	protected bool $organisationDeleteFails = false;
 
+	/** @var array<string, int> Live objects outside any example set, by the uuid of the organisation they belong to. */
+	protected array $organisationObjects = [];
+
 	/** @var array<string, array<string, array{name: string, shared: bool, content: string}>> Files by object id, then file id. */
 	protected array $files = [];
 
@@ -371,8 +375,10 @@ abstract class ExampleSetTestCase extends TestCase {
 		$changes         = new ExampleSetChanges(store: $this->store, values: new ExampleSetValues());
 		$container       = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(fn (string $id): object => match ($id) {
-			FileService::class        => $this->fileService(),
+			\OCA\OpenRegister\Service\ObjectFilesInterface::class => $this->fileService(),
+			\OCA\OpenRegister\Kernel\Contracts\Core\FileAccountInterface::class => $this->fileService(),
 			OrganisationMapperInterface::class => $this->organisationMapper(),
+			OrganisationObjectCountInterface::class => $this->organisationObjectCounter(),
 			TaskServiceInterface::class        => $this->taskService(),
 			TaskMapper::class         => $this->taskMapper(),
 			\OCA\OpenRegister\Kernel\Contracts\TaskCalendarCopyRemoverInterface::class => $this->taskProjector(),
@@ -390,6 +396,22 @@ abstract class ExampleSetTestCase extends TestCase {
 			FlowService::class        => $this->flowService(),
 			FlowRunMapperInterface::class      => $this->flowRunMapper(),
 			TaskAuditMapperInterface::class => $this->taskAuditMapper(),
+			\OCA\OpenRegister\Kernel\Contracts\Processes\TaskSeedInterface::class => new \OCA\OpenRegister\Service\Task\TaskSeeds(
+				tasks: $this->taskService(),
+				mapper: $this->taskMapper(),
+				audit: $this->taskAuditMapper(),
+				calendar: $this->taskProjector(),
+				runs: new \OCA\OpenRegister\Service\Flow\FlowRunSeeds(runs: $this->flowRunMapper(), flows: $this->flowMapper())
+			),
+			\OCA\OpenRegister\Kernel\Contracts\Processes\CasePlanSeedInterface::class => new \OCA\OpenRegister\Service\Case\CasePlanSeeds(
+				plans: $this->casePlans(),
+				items: $this->caseItemMapper(),
+				objects: $this->partyService(),
+				tasks: $this->taskMapper()
+			),
+			\OCA\OpenRegister\Kernel\Contracts\Processes\FlowDefinitionsInterface::class => $this->flowDefinitions(),
+			\OCA\OpenRegister\Kernel\Contracts\Processes\FlowRunSeedInterface::class => new \OCA\OpenRegister\Service\Flow\FlowRunSeeds(runs: $this->flowRunMapper(), flows: $this->flowMapper()),
+			\OCA\OpenRegister\Kernel\Contracts\Processes\PartyLinkSeedInterface::class => new \OCA\OpenRegister\Service\Party\PartyLinkSeeds(roles: $this->partyRoles()),
 			ExampleSetDeckStore::class => $this->deckStore(),
 			ExampleSetCollectivesStore::class => $this->collectivesStore(),
 			ExampleSetTalkStore::class => $this->talkStore(),
@@ -402,6 +424,12 @@ abstract class ExampleSetTestCase extends TestCase {
 			CalDavBackend::class      => $this->caldav(),
 			\OCA\OpenRegister\Kernel\Contracts\VtodoCalendarCheckInterface::class => new \OCA\OpenRegister\Service\Task\VtodoCalendarLocator($this->caldav()),
 			CalendarLinkMapperInterface::class => $this->calendarLinkMapper(),
+			\OCA\OpenRegister\Kernel\Contracts\Integrations\ObjectLinkSeedsInterface::class => new \OCA\OpenRegister\Service\ObjectLinkSeeds(
+				emails: $this->emailLinkMapper(),
+				decks: $this->deckLinkMapper(),
+				talks: $this->talkLinkMapper(),
+				calendars: $this->calendarLinkMapper()
+			),
 			CasePlanService::class    => $this->casePlans(),
 			CaseItemMapperInterface::class => $this->caseItemMapper(),
 			IUserManager::class       => $this->createMock(IUserManager::class),
@@ -812,6 +840,27 @@ abstract class ExampleSetTestCase extends TestCase {
 		});
 
 		return $mapper;
+	}
+
+	/**
+	 * The Processes flow definitions over the flow mapper, versions and service fakes; a new flow lands in the
+	 * organisation the organisation service gives a new entity.
+	 *
+	 * @return \OCA\OpenRegister\Service\Flow\FlowDefinitions
+	 */
+	private function flowDefinitions(): \OCA\OpenRegister\Service\Flow\FlowDefinitions {
+		$active = $this->createMock(\OCA\OpenRegister\Kernel\Contracts\ActiveOrganisationReaderInterface::class);
+		$active->method('activeOrganisationUuid')->willReturnCallback(fn (): ?string => $this->organisationService()->getOrganisationForNewEntity());
+
+		return new \OCA\OpenRegister\Service\Flow\FlowDefinitions(
+			mapper: $this->flowMapper(),
+			flows: $this->flowService(),
+			versions: $this->flowVersions(),
+			published: $this->createMock(\OCA\OpenRegister\Db\FlowVersionMapperInterface::class),
+			caller: $this->createMock(\OCA\OpenRegister\Service\Flow\FlowCaller::class),
+			active: $active,
+			defaults: $this->createMock(\OCA\OpenRegister\Kernel\Contracts\DefaultOrganisationInterface::class)
+		);
 	}
 
 	/**
@@ -1676,6 +1725,20 @@ abstract class ExampleSetTestCase extends TestCase {
 
 		return $service;
 	}
+
+	/**
+	 * The organisation object counter, counting an organisation's live objects from $organisationObjects.
+	 *
+	 * @return OrganisationObjectCountInterface
+	 */
+	private function organisationObjectCounter(): OrganisationObjectCountInterface {
+		$reader = $this->createMock(OrganisationObjectCountInterface::class);
+		$reader->method('countOrganisationObjects')->willReturnCallback(
+			fn (string $organisationUuid): int => ($this->organisationObjects[$organisationUuid] ?? 0)
+		);
+
+		return $reader;
+	}//end organisationObjectCounter()
 
 	/**
 	 * OpenRegister's organisation mapper over $organisations.

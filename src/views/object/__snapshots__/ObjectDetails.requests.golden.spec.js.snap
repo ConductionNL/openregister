@@ -74,6 +74,7 @@ exports[`ObjectDetails requests golden starts from the store pages, or the first
     "items": [],
     "key": "",
   },
+  "linkedTypes": null,
   "liveEpoch": 0,
   "liveHandle": null,
   "liveKey": "",

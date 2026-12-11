@@ -152,6 +152,21 @@ describe('DashboardIndex — mounted with its own setup', () => {
 		expect(text).toContain('No data available for chart')
 	})
 
+	it('keeps the Objects and Events cards loading until the totals arrive, also when the charts answered first', async () => {
+		stores({
+			dashboard: { loading: true, getSystemTotals: undefined, chartData: { objectsByRegister: { labels: ['Alpha'], series: [5] } } },
+			register: { registerList: [{ id: 11, title: 'Alpha' }] },
+		})
+
+		const wrapper = await mountPage()
+		const cards = wrapper.findAllComponents({ name: 'DashboardKpiCard' })
+		const loadingOf = (label) => cards.find((card) => card.props('label') === label).props('loading')
+
+		expect(loadingOf('Objects')).toBe(true)
+		expect(loadingOf('Events')).toBe(true)
+		expect(loadingOf('Registers')).toBe(false)
+	})
+
 	it('shows the tables and the chart once there is data', async () => {
 		stores({
 			dashboard: { chartData: { objectsByRegister: { labels: ['Alpha'], series: [5] }, objectsBySchema: { labels: ['One'], series: [2] } } },

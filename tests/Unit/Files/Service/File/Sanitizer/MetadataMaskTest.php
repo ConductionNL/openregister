@@ -63,6 +63,7 @@ use ZipArchive;
  * @uses   \OCA\OpenRegister\Files\Service\File\SanitizationHiddenCounts
  * @uses   \OCA\OpenRegister\Files\Service\File\SanitizationRevisionCounts
  * @uses   \OCA\OpenRegister\Files\Service\File\SanitizationStructureCounts
+ * @uses   \OCA\OpenRegister\Files\Service\File\Sanitizer\OoxmlPartNames
  */
 class MetadataMaskTest extends TestCase {
 
@@ -178,9 +179,9 @@ class MetadataMaskTest extends TestCase {
 			->sanitize(doc: $doc, mask: new MetadataMask(substitutions: self::MAP));
 		$info = $this->pdfInfo(bytes: (string) $doc->to_pdf_file_s(rebuild: true));
 
-		$this->assertSame('[REDACTED]', $info['Author']);
-		$this->assertSame('[REDACTED]', $info['Creator']);
-		$this->assertNotSame('[REDACTED]', $info['Producer']);
+		$this->assertSame('DocuDesk Anonymisation', $info['Author']);
+		$this->assertSame('DocuDesk Anonymisation', $info['Creator']);
+		$this->assertNotSame('DocuDesk Anonymisation', $info['Producer']);
 	}//end testIdentityFieldsAreStillStrippedInAPdf()
 
 	/**

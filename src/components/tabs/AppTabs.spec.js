@@ -166,6 +166,68 @@ describe('AppTabs', () => {
 		expect(wrapper.findAll('[role="tab"]').map((t) => t.text())).toEqual(['A'])
 	})
 
+	it('keeps the selected tab when a tab before it unmounts', async () => {
+		const Host = defineComponent({
+			data: () => ({ show: true }),
+			render() {
+				return h(AppTabs, null, () => [
+					h(AppTab, { title: 'A' }, () => 'a'),
+					this.show ? h(AppTab, { title: 'B' }, () => 'b') : null,
+					h(AppTab, { title: 'C' }, () => 'c'),
+					h(AppTab, { title: 'D' }, () => 'd'),
+				])
+			},
+		})
+		const wrapper = mount(Host)
+		await wrapper.vm.$nextTick()
+		await wrapper.findAll('[role="tab"]')[2].trigger('click')
+		expect(wrapper.find('[role="tabpanel"]').text()).toBe('c')
+		wrapper.vm.show = false
+		await wrapper.vm.$nextTick()
+		await wrapper.vm.$nextTick()
+		expect(wrapper.find('[role="tabpanel"]').text()).toBe('c')
+		expect(wrapper.find('[aria-selected="true"]').text()).toBe('C')
+	})
+
+	it('reports the moved index to a v-model parent', async () => {
+		const Host = defineComponent({
+			data: () => ({ show: true, index: 2 }),
+			render() {
+				return h(AppTabs, { modelValue: this.index, 'onUpdate:modelValue': (i) => { this.index = i } }, () => [
+					this.show ? h(AppTab, { title: 'A' }, () => 'a') : null,
+					h(AppTab, { title: 'B' }, () => 'b'),
+					h(AppTab, { title: 'C' }, () => 'c'),
+				])
+			},
+		})
+		const wrapper = mount(Host)
+		await wrapper.vm.$nextTick()
+		wrapper.vm.show = false
+		await wrapper.vm.$nextTick()
+		await wrapper.vm.$nextTick()
+		expect(wrapper.vm.index).toBe(1)
+		expect(wrapper.find('[role="tabpanel"]').text()).toBe('c')
+	})
+
+	it('falls back to the last tab when the selected last tab unmounts', async () => {
+		const Host = defineComponent({
+			data: () => ({ show: true }),
+			render() {
+				return h(AppTabs, null, () => [
+					h(AppTab, { title: 'A' }, () => 'a'),
+					this.show ? h(AppTab, { title: 'B' }, () => 'b') : null,
+				])
+			},
+		})
+		const wrapper = mount(Host)
+		await wrapper.vm.$nextTick()
+		await wrapper.findAll('[role="tab"]')[1].trigger('click')
+		wrapper.vm.show = false
+		await wrapper.vm.$nextTick()
+		await wrapper.vm.$nextTick()
+		expect(wrapper.find('[role="tabpanel"]').text()).toBe('a')
+	})
+
 	it('announces a tab each time it becomes the selected one', async () => {
 		const opened = []
 		const wrapper = mount(AppTabs, {

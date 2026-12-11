@@ -53,6 +53,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditedChange
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Service\File\PublishedDigestTrail
+ * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditSeal
  */
 class PublishedDigestServiceTest extends TestCase {
 

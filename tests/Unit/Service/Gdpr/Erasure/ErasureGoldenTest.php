@@ -36,10 +36,13 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\Archival\ArchivalRetentionGuard;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
+use PHPUnit\Framework\MockObject\MockObject;
 use OCA\OpenRegister\Service\Deletion\DestroyRightService;
 use OCA\OpenRegister\Service\Deletion\DestructionRecorder;
 use OCA\OpenRegister\Service\Deletion\DestructionRefusedException;
 use OCA\OpenRegister\Service\Deletion\DestructionScopeService;
+use OCA\OpenRegister\Service\Deletion\DestructionServices;
 use OCA\OpenRegister\Service\Deletion\RetentionClockService;
 use OCA\OpenRegister\Service\Gdpr\DataSubjectRequestService;
 use OCA\OpenRegister\Service\Gdpr\Erasure\CoSubjectProbe;
@@ -299,7 +302,7 @@ final class ErasureGoldenTest extends TestCase {
 
 		$parties = new SubjectPartyCounter();
 
-		return new ErasurePreviewService($subjects, new ErasureProtectionResolver($guard, $retention, new NullLogger()), new ErasureCounters(new CoSubjectProbe($db, $parties, new NullLogger()), new ErasureScopeCounter($scopeService, new ErasureSchemaResolver($schemaMapper), new NullLogger()), $parties));
+		return new ErasurePreviewService($subjects, new ErasureProtectionResolver($guard, $retention, new NullLogger()), new ErasureCounters(new CoSubjectProbe($db, $parties, new NullLogger()), new ErasureScopeCounter(new DestructionServices($scopeService, $this->createMock(DestructionRecorder::class), $this->createMock(DestroyRightService::class), $this->createMock(RetentionClockService::class)), new ErasureSchemaResolver($schemaMapper), new NullLogger()), $parties));
 	}//end previewService()
 
 	public function testWholeObjectPreviewClassifiesEveryGroundExactly(): void {
@@ -473,7 +476,7 @@ final class ErasureGoldenTest extends TestCase {
 	 */
 	private function runner(array $items, string $digest, ?array &$consumed): ErasureRunner {
 		$previewService = $this->createMock(ErasurePreviewService::class);
-		$previewService->method('preview')->willReturnCallback(
+		$previewService->method('previewFromHits')->willReturnCallback(
 			function (\OCA\OpenRegister\Service\Gdpr\SubjectQuery $subject, string $eraseMode) use ($items, $digest): array {
 				$this->calls[] = 'preview:' . $subject->subjectId . ':' . $subject->type . ':' . $eraseMode;
 
@@ -592,7 +595,8 @@ final class ErasureGoldenTest extends TestCase {
 			}
 		);
 
-		$destroyer = new ErasureDestroyer(new ErasureDestructionSteps(new ErasureSchemaResolver($schemaMapper), $scopeService, $recorder, $objectMapper), new ErasureDestroyGuard($destroyRight, $clock), new NullLogger());
+		$destruction = new DestructionServices($scopeService, $recorder, $destroyRight, $clock);
+		$destroyer   = new ErasureDestroyer(new ErasureDestructionSteps(new ErasureSchemaResolver($schemaMapper), $destruction, $this->forwardedDelete($objectMapper)), new ErasureDestroyGuard($destruction), new NullLogger());
 
 		return new ErasureRunner($previewService, $store, $subjects, $destroyer);
 	}//end runner()
@@ -621,8 +625,9 @@ final class ErasureGoldenTest extends TestCase {
 		$ctx = '{"dataSubjectRequest":"DSR-2026-14","erasurePreview":"preview-1","dataSubject":"jan@example.org","approvedBy":"anja","windowWaived":true}';
 		self::assertSame(
 			[
-				'preview:jan@example.org:email:whole-object',
+				// One discovery serves the staleness check and the run.
 				'discover',
+				'preview:jan@example.org:email:whole-object',
 				'scrub:s1:jan@example.org:3',
 				'scrub:s2:jan@example.org:3',
 				'right:r1:2',
@@ -707,7 +712,7 @@ final class ErasureGoldenTest extends TestCase {
 			);
 		}
 
-		self::assertSame(['preview:jan@example.org:email:whole-object'], $this->calls);
+		self::assertSame(['discover', 'preview:jan@example.org:email:whole-object'], $this->calls);
 		self::assertNull($consumed);
 	}//end testAStalePreviewRefusesBeforeAnyWrite()
 
@@ -881,4 +886,21 @@ final class ErasureGoldenTest extends TestCase {
 		self::assertSame(0, $counter->count($payload, []));
 		self::assertSame(1, $counter->count(['betrokkenen' => [['a' => true, 'b' => '1']]], ['1']));
 	}//end testPartyCounterCountsPartyListsAtAnyDepth()
+
+	/**
+	 * The writer port, its delete handed to the mapper double.
+	 *
+	 * @param MagicMapper&MockObject $objectMapper The mapper double the test watches.
+	 *
+	 * @return ObjectWriterInterface
+	 */
+	private function forwardedDelete(MagicMapper $objectMapper): ObjectWriterInterface {
+		$objects = $this->createMock(ObjectWriterInterface::class);
+		$objects->method('delete')->willReturnCallback(
+			static function (ObjectEntity $object) use ($objectMapper): void {
+				$objectMapper->delete($object);
+			}
+		);
+		return $objects;
+	}//end forwardedDelete()
 }//end class

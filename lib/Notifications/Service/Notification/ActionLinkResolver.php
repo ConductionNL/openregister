@@ -95,23 +95,24 @@ final class ActionLinkResolver {
 			return null;
 		}
 
-		return $this->described(action: $action, url: $url);
+		return $this->described(action: $action, url: $url, context: $context);
 	}//end actionLink()
 
 	/**
 	 * What a button needs: its label, whether it is primary, its link and method.
 	 *
-	 * @param array<string, mixed> $action The declared action.
-	 * @param string               $url    The resolved link.
+	 * @param array<string, mixed> $action  The declared action.
+	 * @param string               $url     The resolved link.
+	 * @param ActionTargetContext  $context What the target resolved against.
 	 *
 	 * @return array{label: array<string,string>, primary: bool, url: string, method: string}
 	 */
-	private function described(array $action, string $url): array {
+	private function described(array $action, string $url, ActionTargetContext $context): array {
 		return [
 			'label' => self::labelOf(action: $action),
 			'primary' => (bool)($action['primary'] ?? false),
 			'url' => $url,
-			'method' => $this->tasks->method(target: ($action['target'] ?? [])),
+			'method' => $this->tasks->method(target: ($action['target'] ?? []), context: $context),
 		];
 	}//end described()
 

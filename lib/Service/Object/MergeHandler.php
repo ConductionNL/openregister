@@ -246,9 +246,9 @@ class MergeHandler {
 	 *
 	 * @param MergeRun $run The merge
 	 *
-	 * @return array|null The target's merged data
+	 * @return array The target's merged data
 	 */
-	private function mergeProperties(MergeRun $run): ?array {
+	private function mergeProperties(MergeRun $run): array {
 		$targetObjectData  = $run->target->getObject();
 		$changedProperties = [];
 
@@ -443,7 +443,7 @@ class MergeHandler {
 	 */
 	private function redirectData(ObjectEntity $object, MergeRun $run): bool {
 		$objectData = $object->getObject();
-		if (is_array($objectData) === false || $this->replaceSourceUuid(values: $objectData, run: $run) === false) {
+		if ($this->replaceSourceUuid(values: $objectData, run: $run) === false) {
 			return false;
 		}
 

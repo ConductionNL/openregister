@@ -115,6 +115,7 @@ The inventory names every app installed on the instance and the state of its dat
 - **WHEN** a signed-in non-administrator attempts a re-import
 - **THEN** the request is refused
 - **AND** no descriptor is written
+- @e2e exclude {no screen: the panel's Import/Re-import buttons render only from inventory rows, and the inventory read is refused first for a non-administrator, so no screen ever offers them the re-import; asserted by RegisterDescriptorControllerTest::testANonAdministratorImportsNothing and RegisterDescriptorControllerA24GoldenTest::testRefusals}
 
 ### Requirement: The inventory is available without a browser
 
@@ -126,6 +127,7 @@ The condition this capability diagnoses is most often met on an instance being s
 
 - **WHEN** an operator runs the inventory command
 - **THEN** the output lists the same rows as the API, with each row's state and both versions
+- @e2e exclude {no screen: occ openregister:descriptors:list prints the inventory to a terminal, a command line has no browser; asserted by DescriptorListCommandGoldenTest::testFullListingOutput and DescriptorListCommandTest::testItListsEveryRowAndCountsTheStates and RegisterDescriptorControllerTest::testTheInventoryAnswersWithRowsAndCounts}
 
 ### Requirement: Re-import imports the app's real register configuration (REQ-RDA-010)
 
@@ -137,12 +139,14 @@ The condition this capability diagnoses is most often met on an instance being s
 - **WHEN** an administrator runs `occ openregister:descriptors:list --app=portaliq --import=portaliq`
 - **THEN** the configuration of version 0.97.0 is imported under configuration id `portaliq`
 - **AND** no demo object from the mock is imported
+- @e2e exclude {no screen: which descriptor file, version and configuration id the import ran with is passed to ConfigurationService::importFromApp and printed by occ, the panel's outcome note only reads '{register} was imported from {app}.'; asserted by RegisterDescriptorServiceTest::testTheRealConfigurationIsImportedNotTheMock and DescriptorListCommandTest::testImportRunsTheRealReimportAndReportsWhatChanged}
 
 #### Scenario: A core descriptor keeps its install-time configuration id
 
 - **GIVEN** OpenRegister ships `merge_operation_register.json`, which its repair step imports under `openregister.merge-operation`
 - **WHEN** an administrator re-imports register `merge-operation` of `openregister`
 - **THEN** the import runs under configuration id `openregister.merge-operation`, not `openregister`
+- @e2e exclude {no screen: the configuration id is an argument to ConfigurationService::importFromApp and an importAppId field of the result that the panel never renders; asserted by RegisterDescriptorServiceTest::testACoreDescriptorIsReimportedUnderItsInstallTimeConfigurationId}
 
 #### Scenario: Fragments are part of the configuration
 
@@ -150,6 +154,7 @@ The condition this capability diagnoses is most often met on an instance being s
 - **WHEN** the administrator re-imports the app's register
 - **THEN** the imported configuration contains that schema
 - **AND** the imported version carries the fragment signature
+- @e2e exclude {no screen: the merged register.d data and the '<version>+frag.' signature go only into the import call and the occ output, the panel's outcome note shows neither; asserted by RegisterDescriptorServiceTest::testRegisterDFragmentsAreImportedWithTheBase}
 
 #### Scenario: The app's own forced entry point runs
 
@@ -158,6 +163,7 @@ The condition this capability diagnoses is most often met on an instance being s
 - **THEN** `loadSettings(force: true)` runs once
 - **AND** OpenRegister does not import the files a second time
 - **AND** the output names the method that ran
+- @e2e exclude {no screen: which SettingsService method ran is the result's via field, printed by occ and never rendered by the panel; asserted by RegisterDescriptorServiceTest::testTheAppsOwnForcedEntryPointRunsUnderTheDecision and DescriptorListCommandTest::testImportRunsTheRealReimportAndReportsWhatChanged}
 
 #### Scenario: An app without a forced entry point
 
@@ -165,6 +171,7 @@ The condition this capability diagnoses is most often met on an instance being s
 - **WHEN** the administrator re-imports the app's register
 - **THEN** OpenRegister imports `<app>_register.json` with its fragments, forced
 - **AND** the output says the app's own post-import steps did not run
+- @e2e exclude {no screen: the fallback import path and the 'post-import steps did not run' line exist only in the import call and the occ output, the panel's outcome note shows neither; asserted by RegisterDescriptorServiceTest::testTheRealConfigurationIsImportedNotTheMock and DescriptorListCommandTest::testTheFallbackPathSaysTheAppsOwnStepsDidNotRun}
 
 #### Scenario: An app without one base document
 
@@ -172,6 +179,7 @@ The condition this capability diagnoses is most often met on an instance being s
 - **WHEN** the administrator re-imports that slug
 - **THEN** that descriptor is imported, forced
 - **AND** a mock descriptor declaring the same slug is not
+- @e2e exclude {no screen: which descriptor file was imported is the result's via/path fields, printed by occ and never rendered by the panel; asserted by RegisterDescriptorServiceTest::testAnAppWithoutABaseDocumentImportsTheDescriptorDeclaringTheSlug}
 
 #### Scenario: A slug the configuration does not declare
 
@@ -189,12 +197,14 @@ The condition this capability diagnoses is most often met on an instance being s
 - **WHEN** the administrator runs `--import=<slug> --mock`
 - **THEN** the mock descriptor is imported
 - **AND** the output counts the demo objects imported and skipped
+- @e2e exclude {no screen: --mock exists only on occ openregister:descriptors:list, the panel has no sample-data import; asserted by RegisterDescriptorServiceTest::testTheMockImportNeverPicksTheRealDescriptor and DescriptorListCommandTest::testAPartialSeedNamesBothNumbers}
 
 #### Scenario: The help says which is which
 
 - **WHEN** the administrator reads `occ openregister:descriptors:list --help`
 - **THEN** `--import` is described as the real register configuration including `register.d`
 - **AND** `--mock` is described as sample data
+- @e2e exclude {no screen: occ openregister:descriptors:list --help is terminal output, a command line has no browser; asserted by DescriptorListCommandTest::testTheHelpSaysWhichIsTheRealConfigurationAndWhichTheSample}
 
 ### Requirement: The re-import reports what changed (REQ-RDA-012)
 
@@ -206,9 +216,29 @@ The real re-import SHALL report registers and schemas as created, updated and un
 - **WHEN** the import changes schema 1, leaves schema 2, adds schema 3 and raises the register version
 - **THEN** the output reads registers 1 updated, 0 created, 0 unchanged
 - **AND** schemas 1 updated, 1 created, 1 unchanged
+- @e2e exclude {no screen: the created/updated/unchanged register and schema counts are printed by occ only, the panel's outcome note shows just the replaced-authorization count; asserted by RegisterDescriptorServiceTest::testTheCountsComeFromTheDatabase and DescriptorListCommandTest::testImportRunsTheRealReimportAndReportsWhatChanged}
 
 #### Scenario: Replaced authorization is listed
 
 - **WHEN** the re-import takes `portalAccount`'s authorization from the file over a local change
 - **THEN** the output counts 1 replaced block and names `portalAccount: authorization`
 - **AND** the panel's outcome note shows the count and `portalAccount: authorization` as a warning, after the administrator confirmed the re-import
+
+### Requirement: A flow authored in the flows register reaches the flow table when it is written (REQ-RDA-013)
+
+A flow saved as an object in register `flows`, schema `flow`, SHALL be copied into the flow table (`openregister_flows`) when it is created or updated, with the same uuid, so it can be listed, run and bundled like a flow saved through `/api/flows`. A new copy SHALL take the object's owner and organisation and SHALL arrive disabled. An update SHALL refresh the copied definition fields (name, description, trigger, trigger register and schema, cron, execution mode, nodes, edges, limits, annotations) and SHALL NOT change the copy's enabled flag, owner or organisation. An object that is not a flow definition (no nodes, no edges and no trigger) SHALL NOT be copied. A copy that cannot be made SHALL NOT fail the register write; the upgrade's migration step retries it.
+
+#### Scenario: A register-authored flow can be bundled
+
+- **GIVEN** an administrator saves a flow with a manual trigger and an end step as an object in register `flows`
+- **WHEN** they bundle its uuid with `POST /api/federated-config/bundle` (type `openregister.flows`)
+- **THEN** the bundle holds 1 flow with that name
+- **AND** `GET /api/flows` lists the uuid, disabled
+- @e2e exclude {no screen: POST /api/federated-config/bundle has no caller in src/, no screen bundles a flow; asserted by RegisterFlowWriteThroughListenerTest::testACreatedRegisterFlowIsCopied and MigrateRegisterFlowsToTableCopyOneTest::testANewRegisterFlowIsInsertedDisabledWithItsUuidAndTenant and FlowShareableConfigTypeTest::testSerialiseKeepsPortableFieldsAndDropsInstanceFields}
+
+#### Scenario: An edit in the register keeps the flow switched on
+
+- **GIVEN** the table copy of a register-authored flow is enabled
+- **WHEN** the register object's name and description are edited
+- **THEN** the table copy carries the new name and description
+- **AND** it is still enabled

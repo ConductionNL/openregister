@@ -141,7 +141,7 @@ class ActingHumanGuard implements ActingHumanGuardInterface {
 			throw ActingHumanRefusedException::notDelegated(actingUser: $named);
 		}
 
-		$this->context->record(actingUser: $named, actorVia: $caller['via']);
+		$this->context->record(actingUser: $named, actorVia: $caller['via'], grant: $verdict->grant?->getUuid());
 	}//end assertMayWrite()
 
 	/**

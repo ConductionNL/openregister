@@ -23,6 +23,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Settings;
 
+use OCA\OpenRegister\Files\Service\FileSettingRules;
 use OCA\OpenRegister\Exception\UnknownMaskFormException;
 use OCA\OpenRegister\Service\Settings\FileSettingsHandler;
 use OCP\IAppConfig;
@@ -41,6 +42,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\Anonymisation\PersonRegisterSource
  * @uses \OCA\OpenRegister\Service\Settings\AnonymisationSettingsNormaliser
  * @uses \OCA\OpenRegister\Files\Service\TextExtraction\ExtractionCeiling
+ * @uses \OCA\OpenRegister\Files\Service\FileSettingRules
  */
 class MaskFormSettingTest extends TestCase {
 
@@ -66,7 +68,7 @@ class MaskFormSettingTest extends TestCase {
 			}
 		);
 
-		return new FileSettingsHandler($appConfig);
+		return new FileSettingsHandler($appConfig, rules: new FileSettingRules());
 	}//end handler()
 
 	private function storedMaskForms(): mixed {

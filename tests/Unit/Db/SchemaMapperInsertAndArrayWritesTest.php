@@ -107,6 +107,12 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator
  * @uses   \OCA\OpenRegister\Service\Search\SearchResultDeclaration
  * @uses   \OCA\OpenRegister\Service\Vocabulary\CodedPropertyDeclarationFactory
+ * @uses \OCA\OpenRegister\Db\EntityChangeDetector
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaReadTrace
+ * @uses \OCA\OpenRegister\Db\Schema\ConfigurationCheck
+ * @uses \OCA\OpenRegister\Db\Schema\PropertySourceConfigShape
+ * @uses \OCA\OpenRegister\Event\SchemaUpdatedEvent
+ * @uses \OCA\OpenRegister\Service\Relation\RelationPropertyShape
  */
 final class SchemaMapperInsertAndArrayWritesTest extends TestCase {
 	use RecordingQueryBuilderTrait;

@@ -40,6 +40,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(ObjectCollections::class)]
 #[UsesClass(\OCA\OpenRegister\Collaboration\ObjectResourceProvider::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Collaboration\ObjectResourceId::class)]
 class ObjectCollectionsTest extends TestCase {
 
 	private const UUID = '5f0c2a6e-1b2c-4d3e-8f9a-0b1c2d3e4f5a';
