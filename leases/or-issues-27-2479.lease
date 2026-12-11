@@ -1,2 +1,2 @@
-holder=or-a5 started=2026-12-11T04:15:34Z expires_epoch=1796973334 expires=2026-12-11T07:15:34Z
-what=#2479 part 2: risky tests, Db entities built under a narrow CoversClass without UsesClass + static sweep test
+holder=or-r1 started=2026-12-11T08:14:38Z expires_epoch=1796987678 expires=2026-12-11T11:14:38Z
+what=#2479 part 2 (TAKEOVER from or-a5, silent since 04:15Z): UsesClass sweep
