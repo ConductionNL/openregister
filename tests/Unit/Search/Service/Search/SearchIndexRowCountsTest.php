@@ -44,7 +44,6 @@ use RuntimeException;
  * @covers \OCA\OpenRegister\Search\Service\Search\SearchIndexRowCounts
  * @uses   \OCA\OpenRegister\Db\Register
  * @uses   \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
  * @uses \OCA\OpenRegister\Search\Service\Search\SearchIndexStores
  */
 class SearchIndexRowCountsTest extends TestCase {
@@ -99,7 +98,7 @@ class SearchIndexRowCountsTest extends TestCase {
 		$config->method('getSystemValue')->willReturn('oc_');
 
 		return new SearchIndexMaintenance(
-			stores: new \OCA\OpenRegister\Search\Service\Search\SearchIndexStores($db, new \OCA\OpenRegister\Db\SchemaCatalog(registers: $mapper, schemas: $this->createMock(\OCA\OpenRegister\Db\SchemaMapperInterface::class), tables: $magic)),
+			stores: new \OCA\OpenRegister\Search\Service\Search\SearchIndexStores($db, $mapper, $magic),
 			appConfig: $this->createMock(IAppConfig::class),
 			config: $config,
 			logger: $this->createMock(LoggerInterface::class)
@@ -175,7 +174,7 @@ class SearchIndexRowCountsTest extends TestCase {
 		$mapper->method('findAll')->willReturn([]);
 
 		$service = new SearchIndexMaintenance(
-			stores: new \OCA\OpenRegister\Search\Service\Search\SearchIndexStores($db, new \OCA\OpenRegister\Db\SchemaCatalog(registers: $mapper, schemas: $this->createMock(\OCA\OpenRegister\Db\SchemaMapperInterface::class), tables: $this->createMock(MagicMapper::class))),
+			stores: new \OCA\OpenRegister\Search\Service\Search\SearchIndexStores($db, $mapper, $this->createMock(MagicMapper::class)),
 			appConfig: $this->createMock(IAppConfig::class),
 			config: $this->createMock(IConfig::class),
 			logger: $this->createMock(LoggerInterface::class)

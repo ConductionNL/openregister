@@ -27,7 +27,7 @@ use OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorStatsHandler;
 use OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorStorageHandlerInterface;
 use OCA\OpenRegister\Search\Service\Vectorization\SemanticSearchRequest;
 use OCA\OpenRegister\Search\Service\Vectorization\VectorEmbeddings;
-use OCA\OpenRegister\Service\SettingsServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\AppSettingsInterface;
 use LLPhant\Embeddings\EmbeddingGenerator\EmbeddingGeneratorInterface;
 use OCP\IDBConnection;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -98,10 +98,10 @@ final class VectorEmbeddingsDelegationGoldenTest extends TestCase {
 	 *
 	 * @return VectorEmbeddings
 	 */
-	private function service(?SettingsServiceInterface $settings = null): VectorEmbeddings {
+	private function service(?AppSettingsInterface $settings = null): VectorEmbeddings {
 		return new VectorEmbeddings(
 			$this->createMock(IDBConnection::class),
-			$settings ?? $this->createMock(SettingsServiceInterface::class),
+			$settings ?? $this->createMock(AppSettingsInterface::class),
 			new VectorEmbeddingHandlers($this->generator, $this->storage, $this->search, $this->stats),
 			$this->createMock(LoggerInterface::class)
 		);
@@ -195,7 +195,7 @@ final class VectorEmbeddingsDelegationGoldenTest extends TestCase {
 	 * @return void
 	 */
 	public function testHybridSearchEmbedsWithTheConfiguredProviderAndFuses(): void {
-		$settings = $this->createMock(SettingsServiceInterface::class);
+		$settings = $this->createMock(AppSettingsInterface::class);
 		$settings->method('getLLMSettingsOnly')->willReturn(['embeddingProvider' => 'ollama', 'ollamaConfig' => ['model' => 'm1', 'url' => 'http://o']]);
 		$embedder = $this->createMock(EmbeddingGeneratorInterface::class);
 		$embedder->expects($this->once())->method('embedText')->with('needle')->willReturn([0.5, 0.25]);
@@ -223,7 +223,7 @@ final class VectorEmbeddingsDelegationGoldenTest extends TestCase {
 	 * @return void
 	 */
 	public function testSemanticSearchEmbedsWithTheNamedProviderAndSearches(): void {
-		$settings = $this->createMock(SettingsServiceInterface::class);
+		$settings = $this->createMock(AppSettingsInterface::class);
 		$settings->method('getLLMSettingsOnly')->willReturn(['embeddingProvider' => 'openai', 'ollamaConfig' => ['model' => 'm1', 'url' => 'http://o']]);
 		$embedder = $this->createMock(EmbeddingGeneratorInterface::class);
 		$embedder->expects($this->once())->method('embedText')->with('parkeervergunning')->willReturn([0.1, 0.9]);

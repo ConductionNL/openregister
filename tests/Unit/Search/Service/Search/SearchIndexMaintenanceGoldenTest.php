@@ -51,7 +51,6 @@ use OCA\OpenRegister\Search\Service\Search\SearchIndexPass;
  * @covers \OCA\OpenRegister\Search\Service\Search\SearchIndexMaintenance
  * @uses \OCA\OpenRegister\Db\Register
  * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
  * @uses \OCA\OpenRegister\Search\Service\Search\SearchIndexPass
  * @uses \OCA\OpenRegister\Search\Service\Search\SearchIndexRowCounts
  * @uses \OCA\OpenRegister\Search\Service\Search\SearchIndexSnapshotRestore
@@ -325,7 +324,7 @@ class SearchIndexMaintenanceGoldenTest extends TestCase {
 		);
 
 		return new SearchIndexMaintenance(
-			stores: new \OCA\OpenRegister\Search\Service\Search\SearchIndexStores($db, new \OCA\OpenRegister\Db\SchemaCatalog(registers: $this->registerMapper(), schemas: $this->createMock(\OCA\OpenRegister\Db\SchemaMapperInterface::class), tables: $this->magicMapper())),
+			stores: new \OCA\OpenRegister\Search\Service\Search\SearchIndexStores($db, $this->registerMapper(), $this->magicMapper()),
 			appConfig: $this->appConfig(),
 			config: $this->config(),
 			logger: $this->logger()
