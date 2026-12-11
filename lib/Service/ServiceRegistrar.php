@@ -41,6 +41,7 @@ use OCA\OpenRegister\Service\SchemaImport\ThreeWayMerge;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use LogicException;
 
 /**
  * Registers the services that need a hand-written factory: request-scoped state, replaceable seams, and services that break a circular dependency.
@@ -131,7 +132,7 @@ final class ServiceRegistrar {
 	private static function buildObjectFiles(ContainerInterface $container): ObjectFilesInterface {
 		$files = $container->get(StoredFileWriterInterface::class);
 		if ($files instanceof ObjectFilesInterface === false) {
-			throw new \LogicException('The stored-file port must resolve to a service that implements ObjectFilesInterface.');
+			throw new LogicException('The stored-file port must resolve to a service that implements ObjectFilesInterface.');
 		}
 
 		return $files;
