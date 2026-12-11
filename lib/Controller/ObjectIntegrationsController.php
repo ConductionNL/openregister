@@ -60,7 +60,7 @@ use OCA\OpenRegister\Service\Integration\PaginatedResults;
 use OCA\OpenRegister\Service\Integration\QueryTimeContract;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
-use OCA\OpenRegister\Notifications\Service\TimelineVisibilityServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectTimelineInterface;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -105,9 +105,9 @@ class ObjectIntegrationsController extends Controller {
 	/**
 	 * Internal/public filter for the timeline leaves.
 	 *
-	 * @var TimelineVisibilityServiceInterface
+	 * @var ObjectTimelineInterface
 	 */
-	private TimelineVisibilityServiceInterface $visibility;
+	private ObjectTimelineInterface $visibility;
 
 	/**
 	 * Answers the object update right for integration writes.

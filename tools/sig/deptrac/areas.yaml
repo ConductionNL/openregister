@@ -37,6 +37,8 @@ deptrac:
             - type: directory
               value: 'lib/Db/MagicMapper/MagicTableRowReaderInterface[.]php$'
             - type: directory
+              value: 'lib/Db/MagicMapper/RelationBatchLookup[.]php$'
+            - type: directory
               value: 'lib/Db/ObjectEntity/[^/]*$'
             - type: directory
               value: 'lib/Db/Register/[^/]*$'
@@ -88,8 +90,6 @@ deptrac:
               value: 'lib/Lifecycle/LifecycleGuardInterface[.]php$'
             - type: directory
               value: 'lib/Lifecycle/LifecycleInputsInterface[.]php$'
-            - type: directory
-              value: 'lib/Notifications/Service/TimelineVisibilityServiceInterface[.]php$'
             - type: directory
               value: 'lib/Search/Service/ViewAudience[.]php$'
             - type: directory
@@ -969,8 +969,6 @@ deptrac:
           value: 'lib/Db/MagicMapper/RegistryLens[.]php$'
         - type: directory
           value: 'lib/Db/MagicMapper/RelatedRowRbacInterface[.]php$'
-        - type: directory
-          value: 'lib/Db/MagicMapper/RelationBatchLookup[.]php$'
         - type: directory
           value: 'lib/Db/MagicMapper/RelationFieldMatch[.]php$'
         - type: directory
@@ -6923,6 +6921,8 @@ deptrac:
           value: 'lib/Notifications/Service/TimelineVisibilityPlatform[.]php$'
         - type: directory
           value: 'lib/Notifications/Service/TimelineVisibilityService[.]php$'
+        - type: directory
+          value: 'lib/Notifications/Service/TimelineVisibilityServiceInterface[.]php$'
         - type: directory
           value: 'lib/Notifications/Service/GraphQL/[^/]*$'
         - type: directory
