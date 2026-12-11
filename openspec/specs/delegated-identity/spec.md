@@ -103,6 +103,7 @@ is not a person and an acting identity that is.
 - **THEN** it carries both a provenance value and an acting identity
 - **AND** an access decision made during that work consults only the acting
   identity
+- @e2e exclude {no screen: FlowRunRow stamps triggered_by and run_as from one attribution value, so every run a browser can start shows the same user under Started by and Ran as, and no page can show an access decision ignoring provenance; asserted by FlowRunRowTest::testTheRowCarriesTheDispatchTheAttributionAndThePin and ObjectReadAccessGoldenTest::testAccessOutcomeMatchesTheRecording}
 
 #### Scenario: Existing records keep their meaning
 
@@ -170,6 +171,7 @@ store at all.
 - **WHEN** a scope names an identity the principal holds no grant for
 - **THEN** the callable does not execute
 - **AND** the refusal names the principal and the identity, not a permission
+- @e2e exclude {no screen: a run-time delegation refusal happens in FlowDelegationCheck before any run row exists and is recorded only as the flow's statusMessage, which no view in src/views/flows renders; asserted by DelegationServiceTest::testARefusalThrowsAndTheOperationNeverRuns and DelegationRefusedTest::testCarriesPartiesAndVerdict}
 
 ### Requirement: Widening MUST be checked against the caller, never declared by the callee
 

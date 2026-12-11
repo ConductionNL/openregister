@@ -88,10 +88,12 @@ tenant-scoped (inherited from `DuplicateDetectionService`, which reads via
 #### Scenario: Threshold filters weak pairs
 - **WHEN** the request supplies a `threshold` higher than the annotation default
 - **THEN** only pairs scoring at or above the supplied threshold MUST be returned
+- @e2e exclude {no screen: threshold is only a query parameter of /api/objects/duplicates/{register}/{schema}; the Duplicate candidates page sends no threshold and offers no threshold control; asserted by DuplicateControllerTest::testIndexPassesThresholdThrough and DuplicateCandidateCheckTest::testEffectiveThresholdPrefersTheCallerThenTheSchema and DuplicateDetectionServiceTest::testBelowThresholdReturnsEmpty}
 
 #### Scenario: No merge side effects
 - **WHEN** the duplicate-candidate endpoint is called
 - **THEN** no objects MUST be merged, modified, or deleted; the call MUST be side-effect-free
+- @e2e exclude {no screen: the absence of a write is not something a page can show; the controller has no merge or survivorship collaborator; asserted by DuplicateControllerTest::testControllerCanNeverMerge}
 
 #### Scenario: Pagination over candidate pairs
 - **WHEN** the number of candidate pairs exceeds one page
