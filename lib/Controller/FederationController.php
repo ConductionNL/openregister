@@ -35,8 +35,8 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Exception\FederatedShareNotDeliveredException;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Exception\ReferentialIntegrityException;
+use OCA\OpenRegister\Kernel\Contracts\Core\CreatorReadablePropertiesInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Service\Federation\CreatorPropertyFilter;
 use OCA\OpenRegister\Service\Federation\RemoteRecipientGate;
 use OCA\OpenRegister\Service\Federation\ShareCrosses;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
@@ -158,9 +158,9 @@ class FederationController extends Controller {
 	/**
 	 * Keeps an object-scope share to the properties its creator may read.
 	 *
-	 * @var CreatorPropertyFilter
+	 * @var CreatorReadablePropertiesInterface
 	 */
-	private readonly CreatorPropertyFilter $creatorProperties;
+	private readonly CreatorReadablePropertiesInterface $creatorProperties;
 
 	/**
 	 * Judges the share's recipient by the deny rules, as one more principal (REQ-PCF-001).

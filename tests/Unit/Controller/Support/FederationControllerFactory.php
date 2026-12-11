@@ -25,7 +25,7 @@ final class FederationControllerFactory {
 	 * @param FederationShareService $shareService Constructor argument.
 	 * @param IThrottler $throttler Constructor argument.
 	 * @param LoggerInterface $logger Constructor argument.
-	 * @param \OCA\OpenRegister\Service\Federation\CreatorPropertyFilter|null $creatorProperties Defaults to one that serves every property.
+	 * @param \OCA\OpenRegister\Kernel\Contracts\Core\CreatorReadablePropertiesInterface|null $creatorProperties Defaults to one that serves every property.
 	 * @param \OCA\OpenRegister\Service\Federation\RemoteRecipientGate|null $remoteRecipients Defaults to one that refuses nothing.
 	 *
 	 * @return array<int, mixed>
@@ -38,7 +38,7 @@ final class FederationControllerFactory {
 		\OCA\OpenRegister\Service\FederationShareService $shareService,
 		\OCP\Security\Bruteforce\IThrottler $throttler,
 		\Psr\Log\LoggerInterface $logger,
-		?\OCA\OpenRegister\Service\Federation\CreatorPropertyFilter $creatorProperties = null,
+		?\OCA\OpenRegister\Kernel\Contracts\Core\CreatorReadablePropertiesInterface $creatorProperties = null,
 		?\OCA\OpenRegister\Service\Federation\RemoteRecipientGate $remoteRecipients = null,
 	): array {
 		return [
@@ -59,13 +59,10 @@ final class FederationControllerFactory {
 	/**
 	 * A property filter that serves the rendered object unchanged.
 	 *
-	 * @return \OCA\OpenRegister\Service\Federation\CreatorPropertyFilter
+	 * @return \OCA\OpenRegister\Kernel\Contracts\Core\CreatorReadablePropertiesInterface
 	 */
-	private static function servingEveryProperty(): \OCA\OpenRegister\Service\Federation\CreatorPropertyFilter {
-		return new class extends \OCA\OpenRegister\Service\Federation\CreatorPropertyFilter {
-			public function __construct() {
-			}
-
+	private static function servingEveryProperty(): \OCA\OpenRegister\Kernel\Contracts\Core\CreatorReadablePropertiesInterface {
+		return new class implements \OCA\OpenRegister\Kernel\Contracts\Core\CreatorReadablePropertiesInterface {
 			public function readable(\OCA\OpenRegister\Kernel\Contracts\Core\FederatedShareInterface $share, \OCA\OpenRegister\Db\ObjectEntity $object, array $rendered): array {
 				return $rendered;
 			}
