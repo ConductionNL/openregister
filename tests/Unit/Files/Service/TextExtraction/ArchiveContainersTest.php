@@ -8,6 +8,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Files\Service\TextExtraction;
 
 use OCA\OpenRegister\Files\Service\TextExtraction\ArchiveContainers;
+use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use PHPUnit\Framework\TestCase;
 use ZipArchive;
 
@@ -37,6 +38,7 @@ class ArchiveContainersTest extends TestCase {
 	}
 
 	protected function tearDown(): void {
+		FunctionShadow::reset();
 		array_map('unlink', glob($this->dir . '/*'));
 		rmdir($this->dir);
 	}
@@ -122,5 +124,55 @@ class ArchiveContainersTest extends TestCase {
 		$copies = glob(sys_get_temp_dir() . '/or-archive-*');
 		sort($copies);
 		return $copies;
+	}
+
+	public function testANestedZipIsNotOpenedWhenNoTemporaryFileCanBeMade(): void {
+		$before = $this->tempCopies();
+		FunctionShadow::override('tempnam', static fn (array $args, callable $real): bool => false);
+		$closed = $this->recordClosedStreams();
+		$containers = $this->containers();
+		$containers->openNested('inner.zip');
+
+		$this->assertNull($containers->read('inner.zip/docs/a.txt'));
+		$this->assertSame('outer text', $containers->read('readme.txt'));
+		$this->assertCount(1, $closed->streams, 'the member stream is closed');
+		$this->assertFalse(is_resource($closed->streams[0]));
+		$containers->close();
+		$this->assertSame($before, $this->tempCopies());
+	}
+
+	public function testANestedZipIsNotOpenedWhenItsCopyCannotBeWrittenAndTheCopyIsRemovedOnClose(): void {
+		$before = $this->tempCopies();
+		FunctionShadow::override(
+			'fopen',
+			static fn (array $args, callable $real): mixed => str_contains((string) $args[0], 'or-archive-') === true ? false : $real(...$args)
+		);
+		$closed = $this->recordClosedStreams();
+		$containers = $this->containers();
+		$containers->openNested('inner.zip');
+
+		$this->assertNull($containers->read('inner.zip/docs/a.txt'));
+		$this->assertCount(1, $closed->streams, 'the member stream is closed');
+		$this->assertCount(count($before) + 1, $this->tempCopies(), 'the empty copy waits for close()');
+		$containers->close();
+		$this->assertSame($before, $this->tempCopies());
+	}
+
+	/**
+	 * Record every stream ArchiveContainers closes, closing it for real.
+	 *
+	 * @return object{streams: array<int, mixed>}
+	 */
+	private function recordClosedStreams(): object {
+		$closed = new \stdClass();
+		$closed->streams = [];
+		FunctionShadow::override(
+			'fclose',
+			static function (array $args, callable $real) use ($closed): bool {
+				$closed->streams[] = $args[0];
+				return $real(...$args);
+			}
+		);
+		return $closed;
 	}
 }
