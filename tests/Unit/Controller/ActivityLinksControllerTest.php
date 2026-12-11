@@ -34,7 +34,7 @@ use OCA\OpenRegister\Controller\ActivityLinksController;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\ActivityFilterService;
 use OCA\OpenRegister\Service\ObjectService;
-use OCA\OpenRegister\Notifications\Service\TimelineVisibilityService;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectTimelineInterface;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\ActivityLinksControllerFactory;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IRequest;
@@ -79,9 +79,9 @@ class ActivityLinksControllerTest extends TestCase {
 	/**
 	 * Timeline visibility service mock.
 	 *
-	 * @var TimelineVisibilityService&MockObject
+	 * @var ObjectTimelineInterface&MockObject
 	 */
-	private TimelineVisibilityService&MockObject $visibility;
+	private ObjectTimelineInterface&MockObject $visibility;
 
 	protected function setUp(): void {
 		parent::setUp();
@@ -90,7 +90,7 @@ class ActivityLinksControllerTest extends TestCase {
 		$this->filterService = $this->createMock(ActivityFilterService::class);
 		$this->objectService = $this->createMock(ObjectService::class);
 
-		$this->visibility = $this->createMock(TimelineVisibilityService::class);
+		$this->visibility = $this->createMock(ObjectTimelineInterface::class);
 
 		$this->controller = ActivityLinksControllerFactory::create(
 			'openregister',
