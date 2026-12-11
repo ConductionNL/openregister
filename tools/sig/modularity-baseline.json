@@ -169,7 +169,6 @@
   "lib/Db/Flow.php",
   "lib/Db/Flow/FlowSelection.php",
   "lib/Db/FlowLinkMapperInterface.php",
-  "lib/Db/FlowMapper.php",
   "lib/Db/FlowMapperInterface.php",
   "lib/Db/FlowRun.php",
   "lib/Db/FlowRunMapperInterface.php",
@@ -721,6 +720,7 @@
   "lib/Kernel/Contracts/PrivateViewCreatorInterface.php",
   "lib/Kernel/Contracts/Processes/CasePlanSeedInterface.php",
   "lib/Kernel/Contracts/Processes/DeclaredStateWritesInterface.php",
+  "lib/Kernel/Contracts/Processes/FlowDefinitionsInterface.php",
   "lib/Kernel/Contracts/Processes/FlowRunSeedInterface.php",
   "lib/Kernel/Contracts/Processes/ObjectWriteCacheFollowerInterface.php",
   "lib/Kernel/Contracts/Processes/ObjectWritePushInterface.php",
@@ -1116,11 +1116,8 @@
   "lib/Service/FileService.php",
   "lib/Service/FileServiceInterface.php",
   "lib/Service/FileWriterInterface.php",
-  "lib/Service/Flow/FlowCaller.php",
   "lib/Service/Flow/FlowNodeRightsGuardInterface.php",
   "lib/Service/Flow/FlowRegistrar.php",
-  "lib/Service/Flow/FlowService.php",
-  "lib/Service/Flow/FlowVersionService.php",
   "lib/Service/Flow/Principal/PrincipalKindsInterface.php",
   "lib/Service/FlowLinkPlatform.php",
   "lib/Service/FlowLinkService.php",
@@ -1403,7 +1400,7 @@
   "Kernel": 10757,
   "Notifications": 1375,
   "Platform": 0,
-  "Processes": 3976,
+  "Processes": 3030,
   "Search": 1401
  },
  "kernel_files": [
@@ -1994,6 +1991,6 @@
   "lib/Support/UnknownFilterKeys.php"
  ],
  "kernel_loc": 12617,
- "total_loc": 550040,
- "violation_degree": 0.0082
+ "total_loc": 549976,
+ "violation_degree": 0.0033
 }
