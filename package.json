@@ -112,11 +112,11 @@
     "@nextcloud/initial-state": "^3.0.0",
     "@nextcloud/l10n": "^3.4.1",
     "@nextcloud/router": "^3.1.0",
-    "@nextcloud/vue": "^9.13.1",
+    "@nextcloud/vue": "^9.15.0",
     "@vueuse/core": "^15.1.0",
     "apexcharts": "4.7.0",
     "dexie": "^4.4.7",
-    "dompurify": "^3.5.0",
+    "dompurify": "^3.5.1",
     "graphiql": "^6.0.1",
     "graphql": "^17.1.0",
     "gridstack": "^14.1.1",
@@ -177,7 +177,7 @@
     "ts-jest": "^29.4.14",
     "ts-loader": "^9.5.1",
     "typescript": "^5.8.2",
-    "vue-eslint-parser": "^10.4.2",
+    "vue-eslint-parser": "^10.5.1",
     "vue-loader": "^17.4.2"
   },
   "peerDependencies": {

@@ -48,7 +48,7 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Db\CaseToken;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Notifications\Service\Timeline\PublicTimelineInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectTimelineInterface;
 use OCP\IUserSession;
 use OCP\Security\ISecureRandom;
 use Psr\Container\ContainerInterface;
@@ -322,7 +322,7 @@ class CaseTokenService implements CaseTokenServiceInterface {
 		}
 
 		try {
-			$reader = $this->container->get(PublicTimelineInterface::class);
+			$reader = $this->container->get(ObjectTimelineInterface::class);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'[CaseTokenService] the public timeline reader could not be built: ' . $e->getMessage()
@@ -330,7 +330,7 @@ class CaseTokenService implements CaseTokenServiceInterface {
 			return [];
 		}
 
-		return $reader->forObject(object: $entity, limit: self::PUBLIC_TIMELINE_LIMIT);
+		return $reader->publicEntries(object: $entity, limit: self::PUBLIC_TIMELINE_LIMIT);
 	}//end publicTimeline()
 
 	/**
