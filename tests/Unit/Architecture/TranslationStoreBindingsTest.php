@@ -32,6 +32,7 @@ use OCA\OpenRegister\Service\LanguageServiceInterface;
 use OCA\OpenRegister\Service\PlatformServiceBindings;
 use OCA\OpenRegister\Service\PlatformServiceRegistrar;
 use OCA\OpenRegister\Service\ServiceRegistrar;
+use OCA\OpenRegister\Kernel\Contracts\Core\TranslationProjectionInterface;
 use OCA\OpenRegister\Service\TranslationProjectionService;
 use OCA\OpenRegister\Service\TranslationProjectionServiceInterface;
 use OCA\OpenRegister\Service\TranslationStatusService;
@@ -55,6 +56,7 @@ final class TranslationStoreBindingsTest extends TestCase {
 			'language service'   => [LanguageServiceInterface::class, LanguageService::class],
 			'request languages'  => [RequestLanguagesInterface::class, LanguageService::class],
 			'projection'         => [TranslationProjectionServiceInterface::class, TranslationProjectionService::class],
+			'projection port'    => [TranslationProjectionInterface::class, TranslationProjectionService::class],
 			'source languages'   => [SourceLanguagesInterface::class, TranslationProjectionService::class],
 			'translation status' => [TranslationStatusServiceInterface::class, TranslationStatusService::class],
 		];
@@ -91,9 +93,15 @@ final class TranslationStoreBindingsTest extends TestCase {
 		}
 	}
 
-	public function testTheProjectionInterfaceIsCoreOwnAndExtendsNothing(): void {
-		$this->assertSame([], class_implements(TranslationProjectionServiceInterface::class));
+	public function testProcessesReachesTheProjectionThroughItsKernelPort(): void {
+		$this->assertSame(
+			[TranslationProjectionInterface::class => TranslationProjectionInterface::class],
+			class_implements(TranslationProjectionServiceInterface::class)
+		);
 		$this->assertSame(['project', 'purge'], get_class_methods(TranslationProjectionServiceInterface::class));
-		$this->assertFileDoesNotExist(__DIR__ . '/../../../lib/Kernel/Contracts/Processes/TranslationProjectionInterface.php');
+		foreach (['lib/Listener/TranslationProjectionListener.php', 'lib/BackgroundJob/TranslationProjectionJob.php'] as $file) {
+			$source = (string) file_get_contents(__DIR__ . '/../../../' . $file);
+			$this->assertStringNotContainsString('TranslationProjectionServiceInterface', $source, $file);
+		}
 	}
 }

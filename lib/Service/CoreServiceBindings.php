@@ -412,6 +412,7 @@ final class CoreServiceBindings {
 		LanguageServiceInterface::class => LanguageService::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\SourceLanguagesInterface::class => TranslationProjectionService::class,
 		TranslationProjectionServiceInterface::class => TranslationProjectionService::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\TranslationProjectionInterface::class => TranslationProjectionService::class,
 		TranslationStatusServiceInterface::class => TranslationStatusService::class,
 		TranslationCompletenessInterface::class => TranslationStatusService::class,
 		TranslationCompletenessBatchInterface::class => TranslationStatusService::class,

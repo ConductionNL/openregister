@@ -4460,7 +4460,7 @@ Service/TmloServiceInterface.php,,Service,,,,,Core
 Service/TranslationProjectionServiceInterface.php,,Service,,,,,Core
 Service/TranslationSearch.php,,Service,,,,,Core
 Service/TranslationStatusServiceInterface.php,,Service,,,,,Core
-Service/TranslationStores.php,,Service,,,,,Core
+Service/TranslationStores.php,,Service,,,,,Configuration
 Service/Translation/GlossaryService.php,,Service,,,,,Configuration
 Service/Translation/TaskProcessingTranslationProvider.php,,Service,,,,,Configuration
 Service/Translation/TranslationOutcome.php,,Service,,,,,Configuration
@@ -5713,3 +5713,4 @@ Service/TimeTracker/TimeEntry.php,,Service,,,,,Integrations
 Kernel/Contracts/Core/SemanticTypeResolverInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/AbsoluteIriCheckInterface.php,,Kernel,,,,,Core
 Command/Support/ApprovalRollbackRun.php,,Command,,,,,Processes
+Kernel/Contracts/Core/TranslationProjectionInterface.php,,Kernel,,,,,Core
