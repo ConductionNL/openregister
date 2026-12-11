@@ -6896,9 +6896,15 @@ deptrac:
         - type: directory
           value: 'lib/Notifications/Service/NoteVisibilityMove[.]php$'
         - type: directory
+          value: 'lib/Notifications/Service/NotificationRules[.]php$'
+        - type: directory
+          value: 'lib/Notifications/Service/NotificationStatistics[.]php$'
+        - type: directory
           value: 'lib/Notifications/Service/ObjectDeepLinks[.]php$'
         - type: directory
           value: 'lib/Notifications/Service/ObjectPresenceTracker[.]php$'
+        - type: directory
+          value: 'lib/Notifications/Service/ObjectTimeline[.]php$'
         - type: directory
           value: 'lib/Notifications/Service/PresenceBeat[.]php$'
         - type: directory
