@@ -8176,3 +8176,4 @@
 14846 788f0867f451fa24fa4b8a8552870e68f3dc2ea7 REVERIFY or-fix-1: revert of #14832 (main red, Unknown named parameter $publicTimeline); review needed
 14818 5d56b96fe6e42406eef17d50ee9745f0ff1d352e REVERIFY or-fix-8: merged main 58b3f98b, regenerated sigrid.components.yaml/deptrac areas/modularity baseline (degree 0.0037 unchanged or lower); ComponentDefinition/DependencyRules and touched tests green; review needed
 14807 2a456334cd628e2ef7b310f1fb5c50194e86148c REVERIFY or-fix-7: merged main 58b3f98b, regenerated sigrid.components.yaml/deptrac areas/modularity baseline (degree 0.0037 unchanged or lower); ComponentDefinition/DependencyRules and touched tests green; review needed
+14652 c58a4e8cfa5b85edd032f0753e8bd2574d2b20b9 REVERIFY or-fix-2: merged main 58b3f98b, regenerated sigrid.components.yaml/deptrac areas/modularity baseline (degree 0.0037 unchanged or lower); ComponentDefinition/DependencyRules and touched tests green; review needed
