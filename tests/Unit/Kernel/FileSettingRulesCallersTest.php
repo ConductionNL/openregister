@@ -41,6 +41,10 @@ use RuntimeException;
  *
  * @covers \OCA\OpenRegister\Service\Settings\FileSettingsHandler
  * @covers \OCA\OpenRegister\Service\Settings\EntityPatternSetSetting
+ * @uses \OCA\OpenRegister\Files\Service\TextExtraction\ExtractionCeiling
+ * @uses \OCA\OpenRegister\Kernel\Contracts\CapacityPolicy
+ * @uses \OCA\OpenRegister\Service\Anonymisation\OfficialsSource
+ * @uses \OCA\OpenRegister\Service\Anonymisation\PersonRegisterSource
  */
 final class FileSettingRulesCallersTest extends TestCase {
 
