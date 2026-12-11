@@ -31,7 +31,7 @@ use OCA\OpenRegister\Service\Integration\ActivityFeedObject;
 use OCA\OpenRegister\Service\Integration\ActivityFeedOptions;
 use OCA\OpenRegister\Service\Integration\ActivityFeedService;
 use OCA\OpenRegister\Service\ObjectService;
-use OCA\OpenRegister\Notifications\Service\TimelineVisibilityService;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectTimelineInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http\DataDownloadResponse;
 use OCP\IRequest;
@@ -69,9 +69,9 @@ class ActivityFeedControllerTest extends TestCase {
 	/**
 	 * The visibility service.
 	 *
-	 * @var TimelineVisibilityService&MockObject
+	 * @var ObjectTimelineInterface&MockObject
 	 */
-	private TimelineVisibilityService&MockObject $visibility;
+	private ObjectTimelineInterface&MockObject $visibility;
 
 	/**
 	 * The controller under test.
@@ -99,7 +99,7 @@ class ActivityFeedControllerTest extends TestCase {
 		$this->objectService->method('setRegister')->willReturnSelf();
 		$this->objectService->method('setObject')->willReturnSelf();
 
-		$this->visibility = $this->createMock(TimelineVisibilityService::class);
+		$this->visibility = $this->createMock(ObjectTimelineInterface::class);
 
 		$this->controller = new ActivityFeedController(
 			$this->request,

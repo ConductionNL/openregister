@@ -22,10 +22,12 @@ namespace OCA\OpenRegister\Service\File;
 
 use DateTime;
 use DateTimeInterface;
+use DateTimeZone;
 use Exception;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectFinderInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Files\Db\FileMapperInterface;
+use OCA\OpenRegister\Files\Db\PublicationWindow;
 use OCA\OpenRegister\Files\Db\PublicShareRequest;
 use OCA\OpenRegister\Kernel\Contracts\Core\FileReadRestrictionInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\PublicationRefusalInterface;
@@ -148,18 +150,30 @@ class FilePublishingHandler {
 	 *
 	 * @param ObjectEntity|string $object The object entity or ID.
 	 * @param string|int $file The file ID or path.
+	 * @param DateTime|null $depublished When the publication ends (the public share expires then), or null for no end.
 	 *
 	 * @return File The published file node.
 	 *
-	 * @throws Exception If publishing fails.
+	 * @throws Exception If publishing fails, or the depublication date is not in the future.
 	 *
 	 * @phpstan-return File
 	 * @psalm-return   File
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 * @spec openspec/specs/file-actions/spec.md#requirement-a-files-digest-is-recorded-and-sealed-when-it-becomes-public-req-pfd-001
+	 * @spec openspec/specs/file-publication-window/spec.md#requirement-publishing-records-the-window-req-fpw-104
 	 */
-	public function publishFile(ObjectEntity|string $object, string|int $file): File {
+	public function publishFile(ObjectEntity|string $object, string|int $file, ?DateTime $depublished=null): File {
+		$now = new DateTime();
+		if ($depublished !== null && $depublished <= $now) {
+			throw new Exception('A depublication date must lie in the future');
+		}
+
+		if ($depublished !== null) {
+			// The column stores no offset: write the instant in UTC, so +01:00 midnight is not read back as UTC midnight.
+			$depublished = (clone $depublished)->setTimezone(new DateTimeZone('UTC'));
+		}
+
 		$object = $this->objectOf(object: $object);
 
 		// AN INDICATOR ON A PARTY IS EVALUATED WHERE THE ACT HAPPENS.
@@ -190,7 +204,12 @@ class FilePublishingHandler {
 		$this->publishedDigests->publishSealed(
 			object: $object,
 			file: $fileNode,
-			makePublic: function () use ($fileNode): void {
+			makePublic: function () use ($fileNode, $now, $depublished): void {
+				// The window is written first: the share reads its expiration from it (REQ-FPW-102).
+				$this->fileMapper->setPublicationWindowForFile(
+					fileId: (int)$fileNode->getId(),
+					window: new PublicationWindow(published: $now, depublished: $depublished)
+				);
 				$this->createPublicShare(fileNode: $fileNode);
 			}
 		);
@@ -392,9 +411,33 @@ class FilePublishingHandler {
 		$this->debug(message: '[FilePublishingHandler] unpublishFile: Removing share links for file: ' . $file->getPath());
 		$this->removePublicShares(file: $file);
 		$this->publishedDigests->closePublication(fileId: (int)$file->getId());
+		$this->closeWindow(fileId: (int)$file->getId());
 		$this->debug(message: '[FilePublishingHandler] unpublishFile: Successfully unpublished file: ' . $file->getName());
 		return $file;
 	}//end unpublishFile()
+
+	/**
+	 * End a recorded publication window now, so the file API stops reporting the
+	 * file as published once its share is gone. A file that never recorded a
+	 * publication keeps no window.
+	 *
+	 * @param int $fileId The Nextcloud file id.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/file-publication-window/spec.md#requirement-publishing-records-the-window-req-fpw-104
+	 */
+	private function closeWindow(int $fileId): void {
+		$published = $this->fileMapper->findByFileId(fileId: $fileId)?->getPublished();
+		if ($published instanceof DateTimeInterface === false) {
+			return;
+		}
+
+		$this->fileMapper->setPublicationWindowForFile(
+			fileId: $fileId,
+			window: new PublicationWindow(published: DateTime::createFromInterface($published), depublished: new DateTime())
+		);
+	}//end closeWindow()
 
 	/**
 	 * Remove every public share of a file directly from the database.
