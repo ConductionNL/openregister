@@ -48,4 +48,22 @@ class BundledImportersTest extends TestCase {
 		$this->assertSame('schemaorg-unknown', $importers[0]->snapshotVersion());
 		$this->assertSame('ggm', $importers[1]->dialect());
 	}
+
+	public function testAVersionFileWithoutAVersionStringFallsBackToUnknown(): void {
+		$root = sys_get_temp_dir() . '/or-bundled-importers-' . bin2hex(random_bytes(4));
+		mkdir($root . '/schemaorg', 0777, true);
+		mkdir($root . '/ggm', 0777, true);
+		file_put_contents($root . '/schemaorg/version.json', '{"version": 29}');
+		file_put_contents($root . '/ggm/version.json', '{"version": ');
+
+		try {
+			$importers = BundledImporters::at($root);
+		} finally {
+			array_map('unlink', [$root . '/schemaorg/version.json', $root . '/ggm/version.json']);
+			array_map('rmdir', [$root . '/schemaorg', $root . '/ggm', $root]);
+		}
+
+		$this->assertSame('schemaorg-unknown', $importers[0]->snapshotVersion());
+		$this->assertSame('ggm', $importers[1]->dialect());
+	}
 }

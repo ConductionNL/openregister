@@ -32,6 +32,7 @@ use OCA\OpenRegister\Service\Settings\LlmSettingsHandler;
 use OCA\OpenRegister\Service\Settings\ObjectRetentionHandler;
 use OCA\OpenRegister\Service\Settings\SearchBackendHandler;
 use OCA\OpenRegister\Service\SettingsService;
+use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use OCP\ICacheFactory;
 use OCP\IConfig;
 use OCP\IDBConnection;
@@ -608,6 +609,22 @@ class SettingsServiceGapTest extends TestCase {
 			);
 
 		$this->service->setDeckDefault(schemaSlug: 'case', placement: new DeckPlacement(boardId: 4, stackId: 5));
+	}
+
+	/**
+	 * A placement that cannot be encoded is not written at all, rather than as an empty value.
+	 *
+	 * @return void
+	 */
+	public function testSetDeckDefaultWritesNothingWhenThePairCannotBeEncoded(): void {
+		$this->config->expects($this->never())->method('setAppValue');
+		FunctionShadow::override('json_encode', static fn (array $args, callable $real): bool => false);
+
+		try {
+			$this->service->setDeckDefault(schemaSlug: 'case', placement: new DeckPlacement(boardId: 4, stackId: 5));
+		} finally {
+			FunctionShadow::reset();
+		}
 	}
 
 	// clearDeckDefault() was removed together with this test: it had no

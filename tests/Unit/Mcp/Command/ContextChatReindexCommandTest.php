@@ -32,6 +32,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaCatalog;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Mcp\Command\ContextChatReindexCommand;
+use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -46,6 +47,8 @@ use Symfony\Component\Console\Output\BufferedOutput;
  * @uses   \OCA\OpenRegister\Db\Schema
  * @uses \OCA\OpenRegister\Db\SchemaCatalog
  * @uses \OCA\OpenRegister\Mcp\Command\ReindexScope
+ * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
 class ContextChatReindexCommandTest extends TestCase {
 
@@ -75,6 +78,40 @@ class ContextChatReindexCommandTest extends TestCase {
 			new SchemaCatalog($this->registerMapper, $this->schemaMapper, $this->createMock(MagicMapperInterface::class))
 		);
 	}//end setUp()
+
+	/**
+	 * Drop the function overrides.
+	 *
+	 * @return void
+	 */
+	protected function tearDown(): void {
+		FunctionShadow::reset();
+		parent::tearDown();
+	}//end tearDown()
+
+	/**
+	 * On a Nextcloud without OCP\ContextChat the command says so and succeeds,
+	 * before resolving any scope or the provider.
+	 *
+	 * @return void
+	 */
+	public function testANextcloudWithoutContextChatHasNothingToReindex(): void {
+		FunctionShadow::override(
+			'interface_exists',
+			static fn (array $args, callable $real): mixed => $args[0] === 'OCP\\ContextChat\\IContentProvider' ? false : $real(...$args)
+		);
+		$this->registerMapper->expects($this->never())->method('find');
+		$this->container->expects($this->never())->method('get');
+
+		[$code, $text] = $this->runCommand(['--register' => 'zaken']);
+
+		$this->assertSame(Command::SUCCESS, $code);
+		$this->assertSame(
+			'Context Chat is not available on this Nextcloud version '
+			. '(OCP\\ContextChat was introduced in Nextcloud 32). Nothing to reindex.' . PHP_EOL,
+			$text
+		);
+	}//end testANextcloudWithoutContextChatHasNothingToReindex()
 
 	/**
 	 * Run the command with the given options.

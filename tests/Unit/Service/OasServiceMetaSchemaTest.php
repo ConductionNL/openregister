@@ -28,6 +28,7 @@ use OCA\OpenRegister\Service\Oas\OasMetaSchemaCheck;
 use OCA\OpenRegister\Service\Oas\OasRequestValidator;
 use OCA\OpenRegister\Service\OasService;
 use OCA\OpenRegister\Service\OasSources;
+use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use OCP\IURLGenerator;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -94,6 +95,33 @@ class OasServiceMetaSchemaTest extends TestCase {
 		$this->validator = $this->createMock(OasRequestValidator::class);
 
 	}//end setUp()
+
+	/**
+	 * Drop the function overrides.
+	 *
+	 * @return void
+	 */
+	protected function tearDown(): void {
+		FunctionShadow::reset();
+		parent::tearDown();
+
+	}//end tearDown()
+
+	/**
+	 * Make file_get_contents() answer $content for files with this basename; the rest read normally.
+	 *
+	 * @param string       $basename The file's basename.
+	 * @param string|false $content  What the read answers.
+	 *
+	 * @return void
+	 */
+	private static function readAs(string $basename, string|false $content): void {
+		FunctionShadow::override(
+			'file_get_contents',
+			static fn (array $args, callable $real): string|false => (basename((string) $args[0]) === $basename) ? $content : $real(...$args)
+		);
+
+	}//end readAs()
 
 	/**
 	 * A service over no registers, with the validator and logger.
@@ -350,4 +378,67 @@ class OasServiceMetaSchemaTest extends TestCase {
 		$this->assertContains('meta-schema-violation', array_column($service->getLastValidationReport()->getErrors(), 'code'));
 
 	}//end testTheSameIssuesAreLoggedOnceAcrossGenerations()
+
+	/**
+	 * A base document that cannot be read stops the generation with its own message.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableBaseDocumentStopsTheGeneration(): void {
+		self::readAs(basename: 'BaseOas.json', content: false);
+		$this->validator->expects($this->never())->method('validate');
+
+		$this->expectException(\Exception::class);
+		$this->expectExceptionMessage('Could not read base OAS file');
+		$this->service()->createOas();
+
+	}//end testAnUnreadableBaseDocumentStopsTheGeneration()
+
+	/**
+	 * A base document that is not JSON stops the generation and names the parse error.
+	 *
+	 * @return void
+	 */
+	public function testABaseDocumentThatIsNotJsonStopsTheGeneration(): void {
+		self::readAs(basename: 'BaseOas.json', content: '{"openapi": ');
+		$this->validator->expects($this->never())->method('validate');
+
+		$this->expectException(\Exception::class);
+		$this->expectExceptionMessage('Could not parse base OAS file: Syntax error');
+		$this->service()->createOas();
+
+	}//end testABaseDocumentThatIsNotJsonStopsTheGeneration()
+
+	/**
+	 * Without the vendored meta-schema the document is still generated, unvalidated.
+	 *
+	 * @return void
+	 */
+	public function testWithoutTheMetaSchemaTheDocumentIsNotValidated(): void {
+		FunctionShadow::override(
+			'file_exists',
+			static fn (array $args, callable $real): bool => (basename((string) $args[0]) === 'openapi-3.1.0.json') ? false : $real(...$args)
+		);
+		$this->validator->expects($this->never())->method('validate');
+
+		$oas = $this->service()->createOas();
+
+		$this->assertSame('https://or.example/apps/openregister/api', $oas['servers'][0]['url']);
+
+	}//end testWithoutTheMetaSchemaTheDocumentIsNotValidated()
+
+	/**
+	 * A meta-schema that is not a JSON object is no meta-schema: nothing is validated against it.
+	 *
+	 * @return void
+	 */
+	public function testAMetaSchemaThatIsNotAnObjectIsNotUsed(): void {
+		self::readAs(basename: 'openapi-3.1.0.json', content: '"not a schema"');
+		$this->validator->expects($this->never())->method('validate');
+
+		$oas = $this->service()->createOas();
+
+		$this->assertSame('https://or.example/apps/openregister/api', $oas['servers'][0]['url']);
+
+	}//end testAMetaSchemaThatIsNotAnObjectIsNotUsed()
 }//end class

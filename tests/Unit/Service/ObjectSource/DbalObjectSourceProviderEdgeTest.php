@@ -32,6 +32,7 @@ use OCA\OpenRegister\Service\ObjectSource\DbalObjectSourceException;
 use OCA\OpenRegister\Service\ObjectSource\DbalObjectSourceProvider;
 use OCA\OpenRegister\Service\ObjectSource\DbalWriteException;
 use OCA\OpenRegister\Service\ObjectSource\SourcedTable;
+use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
@@ -224,6 +225,26 @@ final class DbalObjectSourceProviderEdgeTest extends TestCase {
 
 		$this->assertFalse($this->provider(factory: $factory)->isEnabled());
 	}//end testIsDisabledWhenNoSupportedDriverIsAvailable()
+
+	/**
+	 * Without Doctrine DBAL the provider is disabled, without asking for any driver.
+	 *
+	 * @return void
+	 */
+	public function testIsDisabledWithoutDoctrineDbal(): void {
+		$factory = $this->createMock(DbalConnectionFactory::class);
+		$factory->expects($this->never())->method('isDriverAvailable');
+		FunctionShadow::override(
+			'class_exists',
+			static fn (array $args, callable $real): bool => ($args[0] === DriverManager::class) ? false : $real(...$args)
+		);
+
+		try {
+			$this->assertFalse($this->provider(factory: $factory)->isEnabled());
+		} finally {
+			FunctionShadow::reset();
+		}
+	}//end testIsDisabledWithoutDoctrineDbal()
 
 	/**
 	 * A list on a source whose driver extension is missing degrades to an empty list.

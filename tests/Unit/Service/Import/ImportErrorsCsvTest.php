@@ -18,6 +18,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Import;
 
 use OCA\OpenRegister\Service\Import\ImportErrorsCsv;
+use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -88,4 +89,23 @@ class ImportErrorsCsvTest extends TestCase {
 		$this->assertSame('', (new ImportErrorsCsv())->render(['Personen' => ['errors' => []], 'Leeg' => []]));
 
 	}//end testNoErrorsIsNoCsv()
+
+	/**
+	 * Without a buffer to write into there is no CSV.
+	 *
+	 * @return void
+	 */
+	public function testNoBufferIsNoCsv(): void {
+		FunctionShadow::override(
+			'fopen',
+			static fn (array $args, callable $real): mixed => $args[0] === 'php://temp' ? false : $real(...$args)
+		);
+
+		try {
+			$this->assertSame('', (new ImportErrorsCsv())->render(['Personen' => ['errors' => [['row' => 3, 'error' => 'Too short']]]]));
+		} finally {
+			FunctionShadow::reset();
+		}
+
+	}//end testNoBufferIsNoCsv()
 }//end class

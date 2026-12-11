@@ -36,6 +36,7 @@ use OCA\OpenRegister\Service\Configuration\DescriptorConfigIds;
 use OCA\OpenRegister\Service\CountedRegisterImport;
 use OCA\OpenRegister\Service\RegisterImporters;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedAuthorizationDecision;
+use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use Psr\Container\ContainerInterface;
 use OCP\App\IAppManager;
 use PHPUnit\Framework\TestCase;
@@ -104,6 +105,7 @@ class RegisterDescriptorServiceTest extends TestCase {
 	}
 
 	protected function tearDown(): void {
+		FunctionShadow::reset();
 		foreach ((glob($this->appRoot . '/lib/Settings/register.d/*') ?: []) as $file) {
 			unlink($file);
 		}
@@ -320,6 +322,19 @@ class RegisterDescriptorServiceTest extends TestCase {
 
 		$this->assertCount(1, $rows);
 		$this->assertSame('broker', $rows[0]['slug']);
+	}
+
+	public function testAnAppWhoseSettingsCannotBeListedIsOmitted(): void {
+		$this->writeDescriptor(file: 'a_register.json', slug: 'flows', version: '1.3.0');
+		$this->expectApp();
+		$this->registerMapper->method('findAll')->willReturn([]);
+		$listing = $this->appRoot . '/lib/Settings/*.json';
+		FunctionShadow::override(
+			'glob',
+			static fn (array $args, callable $real): array|false => ($args[0] === $listing) ? false : $real(...$args)
+		);
+
+		$this->assertSame([], $this->service->inventory());
 	}
 
 	public function testANonDescriptorJsonFileIsIgnored(): void {

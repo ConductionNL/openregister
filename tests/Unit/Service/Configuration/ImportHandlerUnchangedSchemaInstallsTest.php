@@ -29,13 +29,12 @@ use OCA\OpenRegister\Db\MappingMapper;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
-use OCA\OpenRegister\Db\Webhook;
-use OCA\OpenRegister\Db\WebhookMapper;
 use OCA\OpenRegister\Listener\SchemaFlowImportListener;
 use OCA\OpenRegister\Service\Configuration\ImportedSchemaLookup;
 use OCA\OpenRegister\Service\Configuration\ImportHandler;
 use OCA\OpenRegister\Service\Configuration\SchemaImportInstaller;
 use OCA\OpenRegister\Service\Configuration\UploadHandler;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\WebhookSubscriptionsInterface;
 use OCA\OpenRegister\Service\Notification\NotificationsAnnotationInstaller;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\IAppConfig;
@@ -119,12 +118,12 @@ class ImportHandlerUnchangedSchemaInstallsTest extends TestCase {
 			}
 		);
 
-		$webhooks = $this->createMock(WebhookMapper::class);
-		$webhooks->method('findAll')->willReturn([]);
-		$webhooks->method('createFromArray')->willReturnCallback(
-			function (array $payload): Webhook {
-				$this->createdWebhooks[] = $payload;
-				return new Webhook();
+		$webhooks = $this->createMock(WebhookSubscriptionsInterface::class);
+		$webhooks->method('subscriptions')->willReturn([]);
+		$webhooks->method('subscribe')->willReturnCallback(
+			function (array $definition): int {
+				$this->createdWebhooks[] = $definition;
+				return count($this->createdWebhooks);
 			}
 		);
 
