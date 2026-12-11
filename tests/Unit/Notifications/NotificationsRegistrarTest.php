@@ -37,6 +37,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Notifications\Service\WebPush\HexIconService
  * @uses \OCA\OpenRegister\Notifications\NotificationsWiring
  * @uses   \OCA\OpenRegister\Notifications\Service\Notification\RuleReachRecorder
+ * @uses \OCA\OpenRegister\Notification\NotifierRegistrar
  */
 final class NotificationsRegistrarTest extends TestCase {
 
