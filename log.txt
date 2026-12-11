@@ -9756,3 +9756,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-11T08:09:26Z helper-portaliq-2-20261211T073820-552020df helper-portaliq-2 run done: portaliq#4145 merged, leases released
 2026-12-11T08:09:40Z helper-dossiq-1-20261211T080853-10613324 helper-dossiq-1 run end: nothing startable; nc-vue dev.109 not out; lease released [skip ci]
 2026-12-11T08:10:55Z session-20261211T081045-637b891f done-launchpad: lease held by session-20261211T071048-34a7a723 (until 09:42Z, active sub-lease done-launchpad-today-announcement); this run ended at once
+2026-12-11T08:12:52Z integrator-20261211T071948-3ebe6da1 GREEN tree 2024d77778 on dev ffbf5ae820 prs 4 front=ok: Tests: 84640, Assertions: 335952, Failures: 11, Deprecations: 4, PHPUnit Deprecations: 1, Notices: 1, Skipped: 56.
