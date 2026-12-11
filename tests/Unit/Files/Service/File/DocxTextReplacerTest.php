@@ -152,4 +152,17 @@ class DocxTextReplacerTest extends TestCase
         $this->expectExceptionMessage('not well-formed XML');
         (new DocxTextReplacer())->replaceInFile($path, ['a' => 'b']);
     }
+
+    public function testAnEmptyTextPartIsLeftAloneAndTheRestReplaced(): void
+    {
+        $path = $this->docx([
+            'word/header1.xml'  => '',
+            'word/document.xml' => $this->body('<w:p><w:r><w:t>Beste {{naam}}</w:t></w:r></w:p>'),
+        ]);
+
+        (new DocxTextReplacer())->replaceInFile($path, ['{{naam}}' => 'Jan']);
+
+        $this->assertSame('', $this->part('word/header1.xml'));
+        $this->assertSame('Beste Jan', $this->text('word/document.xml'));
+    }
 }

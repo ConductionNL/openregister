@@ -21,7 +21,9 @@
  * Without petstore on the instance there is no declaring app: the spec skips.
  * It leaves the toggle on, its declared default, whatever happens.
  */
-import { expect, test, type APIRequestContext, type Page } from '@playwright/test'
+import type { APIRequestContext, Page } from '@playwright/test'
+
+import { expect, test } from '@playwright/test'
 import * as path from 'path'
 
 const STORAGE_STATE = path.resolve(__dirname, '..', '.auth', 'admin.json')

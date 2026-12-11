@@ -177,13 +177,21 @@ given in one query per 1,000 ids before they look each one up: with the caller's
 when the read applies it (SchemaMapper::preloadFiltered), without it otherwise (preloadUnfiltered). Each
 lookup SHALL then return the schema find() returns for that id, from the request's find cache; a refused,
 unknown or non-numeric id SHALL be looked up and skipped as before, and the result SHALL keep the order
-and the members it had.
+and the members it had. A schema whose composition cannot be resolved (circular, self-referencing or a
+missing parent) SHALL NOT fail the preload: it is left out of the find cache, so find() reads it and
+fails, or is caught by its caller, exactly as without the preload.
 
 #### Scenario: the OpenAPI document of every register on a fleet install
 - **GIVEN** 27 registers naming 369 schemas
 - **WHEN** GET /api/registers/oas builds the document
 - **THEN** the schemas SHALL be read in one query, not one per schema, and the document SHALL be unchanged
 - @e2e exclude {a read path with no screen of its own; covered by SchemaMapperFindMultipleTest, RegisterMapper tests and the live byte comparison}
+
+#### Scenario: one schema with a broken composition among many
+- **GIVEN** an audit-trail export, retention scan or name warm-up whose schemas include one that references itself in oneOf
+- **WHEN** the walk preloads the schema ids
+- **THEN** the other schemas SHALL be preloaded, the broken one SHALL be left to find(), and the walk SHALL answer as it did before the preload
+- @e2e exclude {a read path with no screen of its own; covered by SchemaMapperFindGoldenTest}
 
 ### Requirement: An ordered search across many tables runs on every supported database
 
@@ -201,12 +209,14 @@ is valid on PostgreSQL as well as on MariaDB and MySQL.
 
 A plain text search across more than one magic table (a query whose keys are
 only `@self`, `_search`, `_limit`, `_offset`, `_page`, `_rbac`,
-`_multitenancy`, `_multitenancy_explicit` and `_snippet`) SHALL find out in one
-statement per 50 tables which of its tables hold at least one row, and SHALL
-build search and count arms only for those tables and for tables this request
-does not know to exist. Its page and its total SHALL be the same as when every
-table has an arm. A query with any other key SHALL keep an arm for every table.
-A failed probe SHALL keep an arm for every table.
+`_multitenancy`, `_multitenancy_explicit`, `_snippet`, `_order`, `_fields`,
+`_unset`, `_extend` and `_content_search`) SHALL find out in one statement per
+50 tables which of its tables hold at least one row, and SHALL build search
+and count arms only for those tables and for tables this request does not know
+to exist. Its page and its total SHALL be the same as when every table has an
+arm. A query with any other key SHALL keep an arm for every table. A failed
+probe SHALL keep an arm for every table. An order on an encrypted property
+SHALL be refused whether or not that property's table holds rows.
 
 #### Scenario: a text search where most tables are empty
 - **GIVEN** 43 magic tables a caller may read, 12 of which hold rows
@@ -216,9 +226,16 @@ A failed probe SHALL keep an arm for every table.
 - **AND** the results and the total SHALL be byte-identical to a search with 43 arms
 - @e2e exclude {arm count has no screen of its own; covered by MagicMapperUnionRowProbeTest and the live byte-identical comparison}
 
+#### Scenario: an ordered search where most tables are empty
+- **GIVEN** the same tables
+- **WHEN** the caller searches `GET /api/objects?_search=e&_order[title]=asc&_fields=title`
+- **THEN** the probe SHALL run and the search SHALL have an arm for each of the 12 tables only
+- **AND** the results and the total SHALL be byte-identical to a search with 43 arms
+- @e2e exclude {arm count has no screen of its own; covered by MagicMapperUnionRowProbeTest and the live byte-identical comparison}
+
 #### Scenario: a search that filters on a property
 - **GIVEN** the same tables
-- **WHEN** the caller searches with `_search=e` and a property filter or `_order`
+- **WHEN** the caller searches with `_search=e` and a property filter or `_where`
 - **THEN** every table SHALL keep its arm and no probe SHALL run
 - @e2e exclude {covered by MagicMapperUnionRowProbeTest}
 
@@ -265,3 +282,81 @@ render caches SHALL forget unresolved references as well as resolved ones.
 - GIVEN a reference remembered as unresolved
 - WHEN the render caches are cleared and the reference is asked for again
 - THEN it is looked up again
+
+### Requirement: A save builds the object's URI without loading the route table
+
+When OpenRegister stores a new object's `@self.uri`, it SHALL build the URL
+from a template of the object route that the router has generated (and
+cached) once with fixed placeholder values, putting the object's register,
+schema and uuid in their place, so that a create does not make the router
+load and compile the whole route table for a URL it has never seen. The URL
+SHALL be the one the router itself generates for those values. A value with
+any character outside the RFC 3986 unreserved set, or a template that does
+not carry each placeholder exactly once, SHALL be generated by the router.
+
+#### Scenario: creating an object loads no routes
+
+- GIVEN OpenRegister with a warm route cache
+- WHEN a client creates an object
+- THEN the object's `@self.uri` is `<base>/apps/openregister/api/objects/<register>/<schema>/<uuid>`
+- AND the request does not load OpenRegister's route table to build it
+
+#### Scenario: a value the router would encode
+
+- GIVEN a route value containing a character the router percent-encodes
+- WHEN its URL is built
+- THEN the router generates it, exactly as before
+
+### Requirement: An update that runs on the previous release's registrations stops before it changes anything
+
+Nextcloud's own updater (`occ app:update`, the Update button on the Apps page) replaces the app's files and runs the new release's repair steps and migrations in the process that already ran the previous release's `Application::register()` (#11363). The first pre-migration step, `RefuseInProcessUpdate`, SHALL compare the version `Application::register()` recorded in this process with the version now in `appinfo/info.xml`. When the application class is loaded and the two differ, or no version was recorded, it SHALL stop the update with an Error (Nextcloud's repair runner logs an Exception and carries on), before any other repair step or migration runs, with a message that names the release on disk and tells the admin to run `occ upgrade` or update through VersionIQ 1.6.7 or newer. In a fresh process (`occ upgrade`) and on install it SHALL pass. The step SHALL depend on core services only, so it can be built from any release's registrations.
+
+#### Scenario: Nextcloud's updater updates the app in place
+- **GIVEN** OpenRegister 2.1.47-beta.2 registered in the running process
+- **WHEN** the files of a newer release are put in place and `upgradeApp('openregister')` runs in the same process
+- **THEN** the update SHALL stop at `RefuseInProcessUpdate` with the `occ upgrade` instruction, before any migration
+- **AND** `installed_version` SHALL still name the previous release
+- @e2e exclude {an app update has no screen of its own; covered by RefuseInProcessUpdateTest and the NC34 + PostgreSQL 16 in-process update rig in the PR}
+
+#### Scenario: the update finishes in a fresh process
+- **GIVEN** the stopped update above
+- **WHEN** the admin runs `occ upgrade`
+- **THEN** the update SHALL finish and `installed_version` SHALL name the new release
+- @e2e exclude {an app update has no screen of its own; verified on the NC34 + PostgreSQL 16 rig in the PR}
+
+### Requirement: A search across many tables reads only its page in full
+
+A text search across several magic tables SHALL pick its page with UNION arms
+that project the metadata columns, the property columns the search is ordered
+on and the search score, not the whole property superset of the searched
+schemas. The WHERE and the score of each arm SHALL be the same as before. The
+rows of the page SHALL then be read from their own tables, narrowed to the
+page's ids, and returned with the same columns, in the same order and with the
+same values as a union projecting the whole superset would return them. The
+column catalogue SHALL be read only for the tables that get an arm; whether
+the other tables exist SHALL come from one read of the table list. A
+search over several batches SHALL take its total from the first statement of
+each batch and SHALL NOT run a separate count across the tables, unless a
+batch's first statement cannot tell its total.
+
+#### Scenario: a search page over 228 tables
+- **GIVEN** a fleet install with 228 magic tables a caller may read
+- **WHEN** the caller searches `GET /api/objects?_search=aan&_limit=20`
+- **THEN** no UNION arm SHALL project a property column the search is not ordered on
+- **AND** the page's rows SHALL be read again only from the tables that hold them
+- **AND** the answer SHALL be identical to the answer of a union projecting every column
+- @e2e exclude {statement shape has no screen of its own; covered by MagicMapperUnionBatchGoldenTest}
+
+#### Scenario: an ordered search over several batches
+- **GIVEN** a search ordered on `title` across more than 50 tables
+- **WHEN** the caller searches `GET /api/objects?_search=e&_order[title]=asc`
+- **THEN** the arms SHALL project `title` and no other property column
+- **AND** the total SHALL be the sum of each batch's window count
+- **AND** no count statement SHALL run
+- @e2e exclude {statement count is unit-level; covered by MagicMapperUnionBatchGoldenTest}
+
+#### Scenario: a row removed between picking and reading the page
+- **GIVEN** a row on the picked page that is deleted before the page is read
+- **WHEN** the page is read in full
+- **THEN** that row SHALL be left out of the page
+- @e2e exclude {a race between two statements cannot be staged in a browser; covered by MagicMapperUnionBatchGoldenTest}

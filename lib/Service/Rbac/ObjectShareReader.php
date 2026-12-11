@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Rbac;
 
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Service\File\FolderManagementHandler;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFolderLookupInterface;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\Share\IManager;
@@ -61,13 +61,13 @@ class ObjectShareReader {
 	/**
 	 * Constructor.
 	 *
-	 * @param FolderManagementHandler $folders      Resolves an object's NC folder, creating it when missing.
+	 * @param ObjectFolderLookupInterface $folders      Resolves an object's NC folder, creating it when missing.
 	 * @param IManager                $shareManager Core share manager.
 	 * @param LoggerInterface         $logger       Where an unresolvable folder is noted.
 	 * @param IRootFolder|null        $rootFolder   Looks a folder up by id without creating anything.
 	 */
 	public function __construct(
-		private readonly FolderManagementHandler $folders,
+		private readonly ObjectFolderLookupInterface $folders,
 		private readonly IManager $shareManager,
 		private readonly LoggerInterface $logger,
 		private readonly ?IRootFolder $rootFolder = null,

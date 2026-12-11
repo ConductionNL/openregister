@@ -53,6 +53,8 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Search\Service\Reporting\SpreadsheetReportWriter
  * @uses \OCA\OpenRegister\Service\Export\SpreadsheetCell
  * @uses \OCA\OpenRegister\Kernel\Contracts\CsvCell
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ReportRenderServiceCharacterisationTest extends TestCase {
 

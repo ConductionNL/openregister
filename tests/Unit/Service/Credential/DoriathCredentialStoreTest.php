@@ -177,6 +177,37 @@ class DoriathCredentialStoreTest extends TestCase {
 	}
 
 	/**
+	 * #4010: holds() says yes for a decryptable row and never touches the vault.
+	 */
+	public function testHoldsAnswersTrueForAReadableRowWithoutMigrating(): void {
+		$this->secretService->rows[] = new FakeSecretRow('row-0', self::UUID, 'fake-cipher:' . base64_encode(self::SECRET));
+		$this->vaultStore->expects($this->never())->method('get');
+
+		$this->assertTrue($this->makeStore(session: false)->holds(self::UUID));
+	}
+
+	/**
+	 * #4010: holds() says no on a miss and does not migrate from the vault.
+	 */
+	public function testHoldsAnswersFalseOnAMissWithoutMigrating(): void {
+		$this->vaultStore->expects($this->never())->method('get');
+
+		$this->assertFalse($this->makeStore(session: true)->holds(self::UUID));
+		$this->assertSame([], $this->secretService->createCalls);
+	}
+
+	/**
+	 * #4010: a row that does not decrypt is unknown, not absent.
+	 */
+	public function testHoldsAnswersNullForARowThatDoesNotDecrypt(): void {
+		$credentialsManager = $this->createMock(ICredentialsManager::class);
+		$credentialsManager->method('retrieve')->willReturn(null);
+		$this->secretService->rows[] = new FakeSecretRow('row-0', self::UUID, 'fake-cipher:' . base64_encode(self::SECRET));
+
+		$this->assertNull($this->makeStore(session: false, credentialsManager: $credentialsManager)->holds(self::UUID));
+	}
+
+	/**
 	 * Happy path: delete() removes the Doriath row AND clears the residual vault row.
 	 */
 	public function testDeleteRemovesDoriathRowAndResidualVaultRow(): void {
@@ -235,6 +266,44 @@ class DoriathCredentialStoreTest extends TestCase {
 
 		$this->assertNull($store->get(self::UUID));
 		$this->assertSame([], $this->secretService->createCalls, 'No partial migration');
+	}
+
+	/**
+	 * An organisation secret sits under the system identity, so a background
+	 * job (no session) migrates it like a session read would (#4010).
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md
+	 *
+	 * @return void
+	 */
+	public function testSessionlessReadMigratesAnOrganisationSecret(): void {
+		$this->vaultStore->expects($this->once())->method('get')
+			->with(self::UUID, 'organisation')
+			->willReturn(self::SECRET);
+		$this->vaultStore->expects($this->once())->method('delete')->with(self::UUID, 'organisation');
+		$store = $this->makeStore(session: false);
+
+		$this->assertSame(expected: self::SECRET, actual: $store->get(uuid: self::UUID, scope: 'organisation'));
+		$this->assertCount(expectedCount: 1, haystack: $this->secretService->createCalls, message: 'Migrated into Doriath');
+	}
+
+	/**
+	 * A sessionless read of an organisation secret the vault does not hold
+	 * stays null and migrates nothing.
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md
+	 *
+	 * @return void
+	 */
+	public function testSessionlessReadOfAMissingOrganisationSecretIsNull(): void {
+		$this->vaultStore->expects($this->once())->method('get')
+			->with(self::UUID, 'organisation')
+			->willReturn(null);
+		$this->vaultStore->expects($this->never())->method('delete');
+		$store = $this->makeStore(session: false);
+
+		$this->assertNull(actual: $store->get(uuid: self::UUID, scope: 'organisation'));
+		$this->assertSame(expected: [], actual: $this->secretService->createCalls);
 	}
 
 	/**

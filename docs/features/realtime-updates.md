@@ -117,5 +117,5 @@ notify_push `notify_custom` events       or-object-{uuid} / or-collection-{regis
 
 - [Event-Driven Architecture](event-driven-architecture.md) — all object mutations dispatch events consumed by the SSE service
 - [OpenAPI & GraphQL APIs](api-generation.md) — GraphQL subscriptions auto-generated from schemas
-- [Access Control (RBAC)](access-control.md) — RBAC filtering applied to every SSE event
+- [Access Control (RBAC)](../Features/access-control.md) — RBAC filtering applied to every SSE event
 - [Webhooks & Notifications](webhooks-and-notifications.md) — outbound webhooks for server-to-server real-time

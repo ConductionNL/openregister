@@ -22,7 +22,7 @@ use OCA\OpenRegister\Notifications\Controller\Support\EmailsObjectAccess;
 use OCA\OpenRegister\Notifications\Controller\Support\EmailsPlatform;
 use OCA\OpenRegister\Notifications\Service\EmailService;
 use OCA\OpenRegister\Service\EmailLinkService;
-use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IRequest;
@@ -150,7 +150,7 @@ class EmailsControllerGoldenTest extends TestCase
         );
         $objectService->method('getCurrentSchemaEntity')->willReturn($scenario['schema'] === true ? new Schema() : null);
 
-        $permissions = $this->createMock(PermissionHandlerInterface::class);
+        $permissions = $this->createMock(ObjectAccessInterface::class);
         $permissions->method('hasPermission')->willReturnCallback(PermissionAskArgs::spread(
             function (Schema $schema, string $action) use ($scenario): bool {
                 $this->log[] = 'hasPermission:' . $action;

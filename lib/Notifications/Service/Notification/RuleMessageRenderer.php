@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Notifications\Service\Notification;
 
 use OCP\App\IAppManager;
+use OCP\L10N\IFactory;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -30,7 +31,10 @@ use Psr\Log\LoggerInterface;
  *
  * A template is a plain string or a map keyed by ISO 639-1 code with an
  * optional `defaultLocale`. New locales beyond NL/EN just need to be added to
- * the schema annotation; no code change is required.
+ * the schema annotation; no code change is required. A map that does not carry
+ * the recipient's language but carries `en` first asks OpenRegister's l10n
+ * catalogue for that language, so a language with a catalogue (or a theme
+ * override) works without editing every schema.
  *
  * @spec openspec/specs/notificatie-engine/spec.md
  */
@@ -43,12 +47,14 @@ final class RuleMessageRenderer {
 	 * @param array<int, string>     $languages  The register's languages, default first.
 	 * @param IAppManager|null       $appManager App manager for the auto-derived body.
 	 * @param LoggerInterface        $logger     The logger.
+	 * @param IFactory|null          $l10n       The l10n factory for the catalogue fallback; null skips it.
 	 */
 	public function __construct(
 		private readonly NotificationTemplating $templating,
 		private readonly array $languages,
 		private readonly ?IAppManager $appManager,
 		private readonly LoggerInterface $logger,
+		private readonly ?IFactory $l10n = null,
 	) {
 	}//end __construct()
 
@@ -69,11 +75,14 @@ final class RuleMessageRenderer {
 	 * The body of a rule, distinct from the title.
 	 *
 	 * The rule's `message` template when it declares one. Without one the body
-	 * is "Open in {AppName}." for a rule with actions, and empty otherwise.
+	 * is "Open in {AppName}." for a rule with actions, in the recipient's
+	 * language when the catalogue has it, and empty otherwise.
 	 *
 	 * @param MessageTarget $target The firing and language.
 	 *
 	 * @return string The body, or '' for the empty back-compat body.
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	public function body(MessageTarget $target): string {
 		$firing = $target->firing;
@@ -85,8 +94,33 @@ final class RuleMessageRenderer {
 			return '';
 		}
 
-		return sprintf('Open in %s.', $this->appDisplayName(app: $firing->originApp));
+		return $this->openInApp(app: $this->appDisplayName(app: $firing->originApp), locale: $target->locale);
 	}//end body()
+
+	/**
+	 * "Open in {AppName}." in the recipient's language; English without a
+	 * language, without a factory, or when the catalogue lookup fails.
+	 *
+	 * @param string      $app    The app's display name.
+	 * @param string|null $locale The recipient's language.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md
+	 */
+	private function openInApp(string $app, ?string $locale): string {
+		if ($this->l10n !== null && $locale !== null && $locale !== '') {
+			try {
+				return $this->l10n->get('openregister', $locale)->t('Open in %s.', [$app]);
+			} catch (\Throwable $e) {
+				$this->logger->debug(
+					sprintf('[AnnotationNotificationDispatcher] l10n lookup for the body failed: %s', $e->getMessage())
+				);
+			}
+		}
+
+		return sprintf('Open in %s.', $app);
+	}//end openInApp()
 
 	/**
 	 * The body the rule's own `message` template gives, '' when it gives none.
@@ -120,7 +154,7 @@ final class RuleMessageRenderer {
 	 * @return string|null
 	 */
 	private function rendered(mixed $template, MessageTarget $target): ?string {
-		$text = self::pick(template: $template, target: $target);
+		$text = $this->pick(template: $template, target: $target);
 		if ($text === null) {
 			return null;
 		}
@@ -143,9 +177,10 @@ final class RuleMessageRenderer {
 	 *
 	 * @return string|null
 	 */
-	private static function pick(mixed $template, MessageTarget $target): string|null {
+	private function pick(mixed $template, MessageTarget $target): string|null {
 		if (is_array($template) === true) {
-			return self::pickFromMap(map: $template, locale: $target->locale);
+			return ($this->catalogueText(map: $template, locale: $target->locale)
+				?? self::pickFromMap(map: $template, locale: $target->locale));
 		}
 
 		if (is_string($template) === true && $template !== '') {
@@ -154,6 +189,68 @@ final class RuleMessageRenderer {
 
 		return null;
 	}//end pick()
+
+	/**
+	 * The map's English text in the recipient's language from OpenRegister's
+	 * catalogue, null when the map carries that language itself, carries no
+	 * `en`, or the catalogue has no translation for it.
+	 *
+	 * Only a real translation counts: a catalogue that answers the English
+	 * text unchanged leaves the map's own fallback chain (the declared
+	 * default first) in charge. A text with a `%` is not looked up, since the
+	 * catalogue would read it as a format string.
+	 *
+	 * @param array<mixed> $map    The map.
+	 * @param string|null  $locale The recipient's language.
+	 *
+	 * @return string|null
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md
+	 */
+	private function catalogueText(array $map, ?string $locale): ?string {
+		$english = self::englishToLookUp(map: $map, locale: $locale);
+		if ($this->l10n === null || $locale === null || $english === null) {
+			return null;
+		}
+
+		try {
+			$translated = $this->l10n->get('openregister', $locale)->t($english);
+		} catch (\Throwable $e) {
+			$this->logger->debug(
+				sprintf('[AnnotationNotificationDispatcher] l10n lookup for a template failed: %s', $e->getMessage())
+			);
+			return null;
+		}
+
+		if ($translated === '' || $translated === $english) {
+			return null;
+		}
+
+		return $translated;
+	}//end catalogueText()
+
+	/**
+	 * The map's English text when the catalogue should be asked for it: the
+	 * recipient has a language other than English that the map does not
+	 * carry, and the English text is not empty and holds no `%`.
+	 *
+	 * @param array<mixed> $map    The map.
+	 * @param string|null  $locale The recipient's language.
+	 *
+	 * @return string|null
+	 */
+	private static function englishToLookUp(array $map, ?string $locale): ?string {
+		if ($locale === null || $locale === '' || $locale === 'en' || is_string($map[$locale] ?? null) === true) {
+			return null;
+		}
+
+		$english = ($map['en'] ?? null);
+		if (is_string($english) === false || $english === '' || str_contains($english, '%') === true) {
+			return null;
+		}
+
+		return $english;
+	}//end englishToLookUp()
 
 	/**
 	 * The text of a locale map: the recipient's locale, the declared default

@@ -51,7 +51,7 @@ class OriginalCustodyService {
 	/**
 	 * The suffix an anonymised copy carries before its extension.
 	 */
-	public const COPY_SUFFIX = '_anonymized';
+	public const COPY_SUFFIX = AnonymisedCopyName::SUFFIX;
 
 	/**
 	 * The status of an original no deletion is scheduled for.
@@ -168,7 +168,7 @@ class OriginalCustodyService {
 	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-the-unredacted-originals-custody-is-stated-and-its-deletion-scheduled-req-rrs-005
 	 */
 	public static function isCopy(string $name): bool {
-		return self::originalNameFor(copyName: $name) !== null;
+		return AnonymisedCopyName::isCopy(name: $name);
 	}//end isCopy()
 
 	/**
@@ -182,18 +182,7 @@ class OriginalCustodyService {
 	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-the-unredacted-originals-custody-is-stated-and-its-deletion-scheduled-req-rrs-005
 	 */
 	public static function originalNameFor(string $copyName): ?string {
-		$extension = pathinfo($copyName, PATHINFO_EXTENSION);
-		$base      = pathinfo($copyName, PATHINFO_FILENAME);
-		if (str_ends_with($base, self::COPY_SUFFIX) === false || $base === self::COPY_SUFFIX) {
-			return null;
-		}
-
-		$original = substr($base, 0, -strlen(self::COPY_SUFFIX));
-		if ($extension !== '') {
-			$original .= '.' . $extension;
-		}
-
-		return $original;
+		return AnonymisedCopyName::originalNameFor(copyName: $copyName);
 	}//end originalNameFor()
 
 	/**
@@ -206,13 +195,7 @@ class OriginalCustodyService {
 	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-the-unredacted-originals-custody-is-stated-and-its-deletion-scheduled-req-rrs-005
 	 */
 	public static function copyNameFor(string $originalName): string {
-		$extension = pathinfo($originalName, PATHINFO_EXTENSION);
-		$copy      = pathinfo($originalName, PATHINFO_FILENAME) . self::COPY_SUFFIX;
-		if ($extension !== '') {
-			$copy .= '.' . $extension;
-		}
-
-		return $copy;
+		return AnonymisedCopyName::copyNameFor(originalName: $originalName);
 	}//end copyNameFor()
 
 	/**

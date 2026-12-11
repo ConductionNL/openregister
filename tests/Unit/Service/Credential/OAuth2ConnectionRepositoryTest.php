@@ -45,6 +45,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget
  * @uses \OCA\OpenRegister\Service\Credential\OAuth2CredentialObjects
+ * @uses \OCA\OpenRegister\Contract\ObjectDeletion
+ * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
  */
 class OAuth2ConnectionRepositoryTest extends TestCase {
 	/** @var array<int, string> The order the discard touched custody and the object store. */

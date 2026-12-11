@@ -38,3 +38,18 @@ succeeds MUST NOT change: a failing advisory annotation still does not abort it.
 - **WHEN** the save completes
 - **THEN** a `nextcloud.log` warning MUST still be recorded naming the schema and annotation family,
   in addition to (not instead of) the response `warnings` entry
+
+### Requirement: A dropped configuration key is named in the warnings of a save and an import
+When a schema save drops a configuration key (an undeclared `x-openregister-*` key) or drops or only
+partly keeps the value of a known key (for example `linkedTypes` naming an integration that is not
+registered), the save MUST add one `warnings` entry with `family: "configuration"`, the schema slug
+and a message naming the key. A configuration import MUST carry those entries in its own `warnings`,
+so it no longer answers `Import successful` with no warning while a key it sent was dropped
+(openregister#3985). The log line stays, and the save still succeeds.
+
+#### Scenario: an import with a partly unknown linkedTypes list
+- **GIVEN** a configuration whose schema declares `linkedTypes: ["mail", "talk", "deck", "nosuchintegration"]` and `tmloDefaults`
+- **WHEN** it is imported through `POST /api/configurations/import`
+- **THEN** the schema stores `linkedTypes: ["mail", "talk", "deck"]` and the whole `tmloDefaults` block
+- **AND** the import's `warnings` hold one `configuration` entry for the schema naming `linkedTypes`
+- @e2e exclude {covered by `SchemaMapperDroppedConfigurationWarningsTest`; checked live on PostgreSQL 16}

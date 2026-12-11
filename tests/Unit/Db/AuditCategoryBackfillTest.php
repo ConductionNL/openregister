@@ -72,6 +72,8 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\AuditRowWriter::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\SettingsChange::class)]
 #[UsesClass(\OCA\OpenRegister\Service\WriteCause::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\PropertySourceConfigShape::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\AdministrativeRetentionInterval::class)]
 final class AuditCategoryBackfillTest extends TestCase {
 
 	/**

@@ -41,4 +41,20 @@ interface CascadeRetentionCheckInterface {
 	 * @spec openspec/specs/archival-annotation-vocabulary/spec.md
 	 */
 	public function cascadeRefusal(string $uuid, string|int|null $schemaIdentifier): ?array;
+
+	/**
+	 * The retained report for a cascade target under an active legal hold.
+	 *
+	 * The cascade walk holds the target record, so it knows whether that record
+	 * is held: a held record reached through a parent's delete is kept, exactly
+	 * as it is when an erasure reaches it directly.
+	 *
+	 * @param string          $uuid             UUID of the held cascade target.
+	 * @param string|int|null $schemaIdentifier Schema identifier carried on the cascade target.
+	 *
+	 * @return array<string, mixed> The retained report, on the legal-hold ground.
+	 *
+	 * @spec openspec/specs/archival-annotation-vocabulary/spec.md
+	 */
+	public function heldCascadeRefusal(string $uuid, string|int|null $schemaIdentifier): array;
 }//end interface

@@ -74,6 +74,13 @@ use OCA\OpenRegister\Search\Service\StoredViewQueries;
 use OCA\OpenRegister\Search\Service\ViewNamingDocuments;
 use OCA\OpenRegister\Kernel\Contracts\ScheduledTemplateReportInterface;
 use OCA\OpenRegister\Search\Service\Reporting\ScheduledTemplateReport;
+use OCA\OpenRegister\Kernel\Contracts\Search\EmbeddingAdministrationInterface;
+use OCA\OpenRegister\Kernel\Contracts\Search\SavedViewsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Search\SearchScopesInterface;
+use OCA\OpenRegister\Kernel\Contracts\Search\VectorIndexInterface;
+use OCA\OpenRegister\Kernel\Contracts\Search\VectorSearchInterface;
+use OCA\OpenRegister\Search\Service\SavedViews;
+use OCA\OpenRegister\Search\Service\Vectorization\ChunkVectorIndex;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -120,6 +127,11 @@ final class SearchWiring {
 		ChunkVectorFactoryInterface::class => ChunkVectorFactory::class,
 		StoredViewQueriesInterface::class => StoredViewQueries::class,
 		ViewNamingDocumentsInterface::class => ViewNamingDocuments::class,
+		SavedViewsInterface::class => SavedViews::class,
+		VectorSearchInterface::class => VectorEmbeddings::class,
+		EmbeddingAdministrationInterface::class => VectorEmbeddings::class,
+		VectorIndexInterface::class => ChunkVectorIndex::class,
+		SearchScopesInterface::class => SearchScopeCatalog::class,
 		\OCA\OpenRegister\Kernel\Contracts\AdminQueryRunnerInterface::class => \OCA\OpenRegister\Service\GraphQL\AdminQueryRunner::class,
 	];
 

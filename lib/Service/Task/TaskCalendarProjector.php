@@ -79,6 +79,11 @@ class TaskCalendarProjector implements TaskCalendarCopyRemoverInterface {
 	private const URI_PREFIX = 'openregister-task-';
 
 	/**
+	 * The name of the task list made for an assignee who has none.
+	 */
+	private const TASK_LIST_NAME = 'Tasks';
+
+	/**
 	 * The route a projected VTODO's `URL` resolves to.
 	 */
 	public const OPEN_ROUTE = 'openregister.task.open';
@@ -427,17 +432,31 @@ class TaskCalendarProjector implements TaskCalendarCopyRemoverInterface {
 	}//end targetCalendar()
 
 	/**
-	 * The assignee's VTODO-capable calendar id, or null (logged) when there is none.
+	 * The assignee's VTODO-capable calendar id, making a task list when there is none.
+	 *
+	 * Nextcloud 34 creates a person's `personal` calendar for events only, so
+	 * without a list of their own an assigned task never reached anyone's
+	 * calendar. A person with no VTODO-capable calendar gets a tasks-only list
+	 * (the locator's ensureForUser, as the task-list endpoint makes one). Only
+	 * when that fails too is the projection skipped (logged, task unaffected).
 	 *
 	 * @param Task $task The task.
 	 * @param string $assignee The assignee uid.
 	 *
 	 * @return int|null The calendar id.
+	 *
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-an-assigned-task-appears-in-the-assignees-own-calendar
 	 */
 	private function calendarIdFor(Task $task, string $assignee): ?int {
 		try {
 			return $this->services->calendars->forUser(uid: $assignee)['id'];
-		} catch (NoVtodoCalendarException $missing) {
+		} catch (NoVtodoCalendarException) {
+			// None yet: make the person a task list below.
+		}
+
+		try {
+			return (int)$this->services->calendars->ensureForUser(uid: $assignee, name: self::TASK_LIST_NAME)['id'];
+		} catch (Throwable $missing) {
 			$this->services->logger->info(
 				'[TaskCalendarProjector] Assignee has no VTODO-capable calendar; projection skipped, task unaffected: ' . $missing->getMessage(),
 				['task' => (string)$task->getUuid(), 'assignee' => $assignee, 'surface' => TaskProjectionState::SURFACE_CALDAV]

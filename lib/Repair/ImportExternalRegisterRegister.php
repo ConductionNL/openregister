@@ -47,10 +47,6 @@ class ImportExternalRegisterRegister extends AbstractRegisterImportStep {
 	 */
 	protected const REGISTER_PATH = '/lib/Settings/external_register_register.json';
 
-	/**
-	 * Version the descriptor is imported under.
-	 */
-	protected const REGISTER_VERSION = '1.0.0';
 
 	/**
 	 * What the step's messages call the descriptor.

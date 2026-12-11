@@ -36,6 +36,7 @@ use OCA\OpenRegister\BackgroundJob\InstanceSetRunner;
 use OCA\OpenRegister\BackgroundJob\IntegrationsJobHandlesInterface;
 use OCA\OpenRegister\BackgroundJob\JobHandles;
 use OCA\OpenRegister\BackgroundJob\ObjectCleanupJob;
+use OCA\OpenRegister\BackgroundJob\ObjectTextExtractionChunkJob;
 use OCA\OpenRegister\BackgroundJob\ObjectTextExtractionJob;
 use OCA\OpenRegister\BackgroundJob\ProcessesJobHandlesInterface;
 use OCA\OpenRegister\BackgroundJob\ReindexSelectionJob;
@@ -81,6 +82,7 @@ final class F07JobHandlesTest extends TestCase {
 		ConfigurationJobHandlesInterface::IMPORT_PREVIEW_RUNNER => ImportPreviewRunner::class,
 		ConfigurationJobHandlesInterface::INSTANCE_SET_RUNNER => InstanceSetRunner::class,
 		JobHandles::OBJECT_CLEANUP => ObjectCleanupJob::class,
+		JobHandles::OBJECT_TEXT_EXTRACTION_CHUNK => ObjectTextExtractionChunkJob::class,
 		ProcessesJobHandlesInterface::OBJECT_TEXT_EXTRACTION => ObjectTextExtractionJob::class,
 		JobHandles::REINDEX_SELECTION => ReindexSelectionJob::class,
 		ComplianceJobHandlesInterface::RELATED_RETENTION_RECALCULATION => RelatedRetentionRecalculationJob::class,

@@ -19,6 +19,7 @@ use PHPUnit\Framework\TestCase;
  * The step's `onError` lives on the step, one level above `config`; the
  * dispatcher hands it to the node as `context['stepOnError']`, so a node that
  * can isolate a failing item (object-write) knows the step tolerates it.
+ * The step's `id` arrives the same way as `context['stepId']` (#2163).
  */
 class RegistryStepDispatcherStepOnErrorTest extends TestCase {
 
@@ -61,4 +62,17 @@ class RegistryStepDispatcherStepOnErrorTest extends TestCase {
 		$this->assertArrayHasKey('stepOnError', $context);
 		$this->assertNull($context['stepOnError']);
 	}//end testAStepWithoutOnErrorHandsTheNodeNull()
+
+	public function testTheStepsIdReachesTheNode(): void {
+		$context = $this->contextFor(['id' => ' write-case ', 'type' => 'test.node']);
+
+		$this->assertSame('write-case', $context['stepId']);
+	}//end testTheStepsIdReachesTheNode()
+
+	public function testAStepWithoutAnIdHandsTheNodeNull(): void {
+		$context = $this->contextFor(['type' => 'test.node']);
+
+		$this->assertArrayHasKey('stepId', $context);
+		$this->assertNull($context['stepId']);
+	}//end testAStepWithoutAnIdHandsTheNodeNull()
 }//end class

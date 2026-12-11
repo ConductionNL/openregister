@@ -28,7 +28,7 @@ class ListenerRegistrationOrderGoldenTest extends TestCase {
 	/**
 	 * The number of event listener registrations.
 	 */
-	private const LISTENER_COUNT = 289;
+	private const LISTENER_COUNT = 294;
 
 	/**
 	 * The sha256 of every registration call, one `method|arg|arg...` line each, in order.
@@ -69,8 +69,12 @@ class ListenerRegistrationOrderGoldenTest extends TestCase {
  * (a-plain-lifecycle-move-fires-the-transitioned-event, 287 -> 288).
 	 * Then FolderAccessDeniedAuditListener on FolderAccessDeniedEvent, after the entity edit audit
 	 * listeners (functional-areas-depend-in-one-direction 3.2: Core announces, Compliance audits; 288 -> 289).
+	 * Then RegisterFlowWriteThroughInterface on ObjectCreatedEvent and ObjectUpdatedEvent, after
+	 * FlowCalendarIndexListener (#2905: a flow authored in the flows register reaches the flow table; 290 -> 292).
+	 * Then RegisterFilesShareListener on RegisterUpdatedEvent (#4473: the register edit switch shares into
+	 * Files at once; 292 -> 293).
 	 */
-	private const SEQUENCE_SHA256 = 'b4ca7d35cbb302569c81c8bf69ec39643b13b21d06eecd3427565d0a59099797';
+	private const SEQUENCE_SHA256 = 'f00e1da5d8f4fe3ee44caad50bbee9a8a5a72d9ab7f9a208f127d19514606d9b';
 
 	/**
 	 * The registration calls, in call order, with every argument.

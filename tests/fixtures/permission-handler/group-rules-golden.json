@@ -1,32 +1,32 @@
 {
     "hashes": {
         "null|read|editors": "8c3dfe129d473e32b075bfb3fac95bea140b7db8",
-        "null|read|public": "8c3dfe129d473e32b075bfb3fac95bea140b7db8",
+        "null|read|public": "286937bd07f0334e2ef8af3dd6b0fe9f498e97cd",
         "null|read|admin": "8c3dfe129d473e32b075bfb3fac95bea140b7db8",
         "null|read|mcp": "8c3dfe129d473e32b075bfb3fac95bea140b7db8",
         "null|read|user:alice": "8c3dfe129d473e32b075bfb3fac95bea140b7db8",
         "null|create|editors": "3d19eaea72386ad062c8d0eda1f1611cdfcd795f",
-        "null|create|public": "3d19eaea72386ad062c8d0eda1f1611cdfcd795f",
+        "null|create|public": "286937bd07f0334e2ef8af3dd6b0fe9f498e97cd",
         "null|create|admin": "8c3dfe129d473e32b075bfb3fac95bea140b7db8",
         "null|create|mcp": "3d19eaea72386ad062c8d0eda1f1611cdfcd795f",
         "null|create|user:alice": "3d19eaea72386ad062c8d0eda1f1611cdfcd795f",
         "null|update|editors": "e0a57750c2bbb1d52f079d7b00d4bcb41fb90120",
-        "null|update|public": "e0a57750c2bbb1d52f079d7b00d4bcb41fb90120",
+        "null|update|public": "286937bd07f0334e2ef8af3dd6b0fe9f498e97cd",
         "null|update|admin": "8c3dfe129d473e32b075bfb3fac95bea140b7db8",
         "null|update|mcp": "e0a57750c2bbb1d52f079d7b00d4bcb41fb90120",
         "null|update|user:alice": "e0a57750c2bbb1d52f079d7b00d4bcb41fb90120",
         "empty|read|editors": "8c3dfe129d473e32b075bfb3fac95bea140b7db8",
-        "empty|read|public": "8c3dfe129d473e32b075bfb3fac95bea140b7db8",
+        "empty|read|public": "286937bd07f0334e2ef8af3dd6b0fe9f498e97cd",
         "empty|read|admin": "8c3dfe129d473e32b075bfb3fac95bea140b7db8",
         "empty|read|mcp": "8c3dfe129d473e32b075bfb3fac95bea140b7db8",
         "empty|read|user:alice": "8c3dfe129d473e32b075bfb3fac95bea140b7db8",
         "empty|create|editors": "3d19eaea72386ad062c8d0eda1f1611cdfcd795f",
-        "empty|create|public": "3d19eaea72386ad062c8d0eda1f1611cdfcd795f",
+        "empty|create|public": "286937bd07f0334e2ef8af3dd6b0fe9f498e97cd",
         "empty|create|admin": "8c3dfe129d473e32b075bfb3fac95bea140b7db8",
         "empty|create|mcp": "3d19eaea72386ad062c8d0eda1f1611cdfcd795f",
         "empty|create|user:alice": "3d19eaea72386ad062c8d0eda1f1611cdfcd795f",
         "empty|update|editors": "e0a57750c2bbb1d52f079d7b00d4bcb41fb90120",
-        "empty|update|public": "e0a57750c2bbb1d52f079d7b00d4bcb41fb90120",
+        "empty|update|public": "286937bd07f0334e2ef8af3dd6b0fe9f498e97cd",
         "empty|update|admin": "8c3dfe129d473e32b075bfb3fac95bea140b7db8",
         "empty|update|mcp": "e0a57750c2bbb1d52f079d7b00d4bcb41fb90120",
         "empty|update|user:alice": "e0a57750c2bbb1d52f079d7b00d4bcb41fb90120",
@@ -542,10 +542,10 @@
         "token not array|update|user:alice": "286937bd07f0334e2ef8af3dd6b0fe9f498e97cd"
     },
     "seen": {
-        "granted": 123856,
-        "refused": 83504,
+        "granted": 122960,
+        "refused": 84400,
         "thrown": 0,
         "matcher": 5536,
-        "warned": 1792
+        "warned": 1344
     }
 }

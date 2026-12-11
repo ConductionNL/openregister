@@ -30,7 +30,7 @@ use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Listener\NotifyPushListener;
 use OCA\OpenRegister\Listener\Support\PushSlugResolver;
-use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
 use OCP\EventDispatcher\Event;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
@@ -163,7 +163,7 @@ class NotifyPushListenerAudienceGoldenTest extends TestCase {
 			}
 		);
 
-		$permissions = $this->createMock(PermissionHandlerInterface::class);
+		$permissions = $this->createMock(ObjectAccessInterface::class);
 		$permissions->method('getReadableByUsers')->willReturn($readers);
 
 		$appConfig = $this->createMock(IAppConfig::class);
@@ -196,7 +196,7 @@ class NotifyPushListenerAudienceGoldenTest extends TestCase {
 	 *
 	 * @param LoggerInterface                                       $logger      Logger.
 	 * @param ContainerInterface                                    $container   Container.
-	 * @param PermissionHandlerInterface                            $permissions Permission handler.
+	 * @param ObjectAccessInterface                            $permissions Permission handler.
 	 * @param IAppConfig                                            $appConfig   App config.
 	 * @param array{0: RegisterMapperInterface, 1: SchemaMapperInterface} $mappers Register and schema mapper.
 	 *
@@ -205,7 +205,7 @@ class NotifyPushListenerAudienceGoldenTest extends TestCase {
 	private function construct(
 		LoggerInterface $logger,
 		ContainerInterface $container,
-		PermissionHandlerInterface $permissions,
+		ObjectAccessInterface $permissions,
 		IAppConfig $appConfig,
 		array $mappers
 	): NotifyPushListener {

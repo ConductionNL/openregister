@@ -144,8 +144,10 @@ class DeepLinkRegistryBackgroundTest extends TestCase {
 		$schema->setSlug('client');
 		$registerMapper = $this->createMock(RegisterMapper::class);
 		$registerMapper->method('findAll')->willReturn([$register]);
+		$registerMapper->method('getIdToSlugMap')->willReturn(array_column(array_map(static fn ($row): array => [$row->getId(), $row->getSlug()], [$register]), 1, 0));
 		$schemaMapper = $this->createMock(SchemaMapper::class);
 		$schemaMapper->method('findAll')->willReturn([$schema]);
+		$schemaMapper->method('getIdToSlugMap')->willReturn(array_column(array_map(static fn ($row): array => [$row->getId(), $row->getSlug()], [$schema]), 1, 0));
 
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(

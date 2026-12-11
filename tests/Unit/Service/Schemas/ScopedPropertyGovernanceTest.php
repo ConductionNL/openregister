@@ -50,6 +50,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\Schemas\ScopedPropertyPromotion
  * @uses \OCA\OpenRegister\Db\Schema
  * @uses \OCA\OpenRegister\Service\Schemas\PropertyVocabularyException
+ * @uses \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
  */
 class ScopedPropertyGovernanceTest extends TestCase {
 	use AdminFollowsGroups;
@@ -149,6 +150,19 @@ class ScopedPropertyGovernanceTest extends TestCase {
 		$this->expectException(ScopedPropertyException::class);
 		$this->governanceFor('bob', ['team-b'])->assertMayAddAtScope(scope: 'team-a', path: 'salary');
 	}//end testAUserOutsideTheScopeIsRefused()
+
+	/**
+	 * A member's assertion passes silently; an outsider's names the path and scope.
+	 *
+	 * @return void
+	 */
+	public function testTheAssertionAdmitsAMemberAndNamesTheRefusedPath(): void {
+		$this->governanceFor('alice', ['team-a'])->assertMayAddAtScope(scope: 'team-a', path: 'salary');
+
+		$this->expectException(ScopedPropertyException::class);
+		$this->expectExceptionMessage("Adding 'salary' at scope 'team-a' is for members of that scope.");
+		$this->governanceFor('bob', ['team-b'])->assertMayAddAtScope(scope: 'team-a', path: 'salary');
+	}//end testTheAssertionAdmitsAMemberAndNamesTheRefusedPath()
 
 	/**
 	 * An anonymous caller is refused.

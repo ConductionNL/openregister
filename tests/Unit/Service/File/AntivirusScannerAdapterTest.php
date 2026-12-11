@@ -23,6 +23,7 @@ use RuntimeException;
  *
  * @covers \OCA\OpenRegister\Service\File\AntivirusScannerAdapter
  * @covers \OCA\OpenRegister\Service\File\AntivirusScan
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class AntivirusScannerAdapterTest extends TestCase {
 

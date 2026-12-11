@@ -50,5 +50,5 @@ You are set up correctly when: the Open Register dashboard renders without an er
 ## Reference
 
 - [Create your first register](02-create-a-register.md) — the next step.
-- [Open Register features overview](../../features/index.md) — what the app can do at a glance.
+- [Open Register features overview](../../Features/index.md) — what the app can do at a glance.
 - [Set up roles and permissions](../admin/01-permissions-rbac.md) — for whoever runs the instance.

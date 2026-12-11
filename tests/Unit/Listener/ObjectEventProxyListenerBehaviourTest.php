@@ -308,4 +308,42 @@ class ObjectEventProxyListenerBehaviourTest extends TestCase {
 		$after = @file_exists('/tmp/or-event-proxy.log') ? (string)@file_get_contents('/tmp/or-event-proxy.log') : null;
 		$this->assertSame($before, $after);
 	}
+
+	public function testArmingTheTraceRegistersTheFlushOnce(): void {
+		$proxy = $this->proxy();
+		(new ReflectionProperty($proxy, 'traceOn'))->setValue($proxy, true);
+		$traceEnabled = new \ReflectionMethod($proxy, 'traceEnabled');
+
+		// No dispatch is traced on this proxy, so the shutdown flush it arms writes nothing.
+		$this->assertTrue($traceEnabled->invoke($proxy));
+		$this->assertTrue((new ReflectionProperty($proxy, 'traceArmed'))->getValue($proxy));
+		$this->assertTrue($traceEnabled->invoke($proxy));
+		$this->assertSame(0.0, (new ReflectionProperty($proxy, 'trace'))->getValue($proxy)['dispatch']);
+	}
+
+	public function testFlushingAfterADispatchAppendsTheTraceLine(): void {
+		$log = '/tmp/or-event-proxy.log';
+		$existed = file_exists($log);
+		$before = $existed === true ? (string)file_get_contents($log) : '';
+		$this->subscribe(ObjectCreatedEvent::class, ['7']);
+		$proxy = $this->proxy();
+		(new ReflectionProperty($proxy, 'traceOn'))->setValue($proxy, true);
+		(new ReflectionProperty($proxy, 'traceArmed'))->setValue($proxy, true);
+		$proxy->handle($this->created('7', '1'));
+
+		try {
+			(new \ReflectionMethod($proxy, 'flushTrace'))->invoke($proxy);
+			$after = (string)file_get_contents($log);
+		} finally {
+			// Leave the host's trace log as it was.
+			if ($existed === true) {
+				file_put_contents($log, $before);
+			} else {
+				@unlink($log);
+			}
+		}
+
+		$this->assertSame($before, substr($after, 0, strlen($before)));
+		$this->assertMatchesRegularExpression('/^\d\d:\d\d:\d\d proxy subscriptions=1 dispatches=1 invoked=1 skipped=0 proxyUs=/', substr($after, strlen($before)));
+	}
 }

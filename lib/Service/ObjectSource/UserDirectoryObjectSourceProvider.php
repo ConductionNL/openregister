@@ -219,7 +219,7 @@ class UserDirectoryObjectSourceProvider implements ObjectSourceProvider {
 	 * @return array<int, IUser> The account, or nothing.
 	 */
 	private function ownAccountMatching(IUser $acting, string $search): array {
-		if ($search !== '' && str_contains(strtolower($acting->getUID()), strtolower($search)) === false) {
+		if ($search !== '' && str_contains(mb_strtolower($acting->getUID()), mb_strtolower($search)) === false) {
 			return [];
 		}
 

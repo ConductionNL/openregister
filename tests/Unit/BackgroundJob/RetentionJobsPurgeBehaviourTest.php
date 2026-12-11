@@ -31,7 +31,8 @@ use DateTimeZone;
 use OCA\OpenRegister\BackgroundJob\ProcessingLogRetentionJob;
 use OCA\OpenRegister\BackgroundJob\RuleRunRetentionJob;
 use OCA\OpenRegister\BackgroundJob\Support\ProcessingLogRetentionStores;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
+use OCA\OpenRegister\Db\AuditTrailMapper;
+use OCA\OpenRegister\Service\Audit\AuditEntryWriter;
 use OCA\OpenRegister\Db\ProcessingLogMapperInterface;
 use OCA\OpenRegister\Db\RuleRunMapperInterface;
 use OCA\OpenRegister\Service\Rules\RuleRunRecorderInterface;
@@ -56,16 +57,16 @@ class RetentionJobsPurgeBehaviourTest extends TestCase {
 		return $time;
 	}
 
-	private function processingJob(int $deleted, AuditTrailMapperInterface $audit, LoggerInterface $logger): ProcessingLogRetentionJob {
+	private function processingJob(int $deleted, AuditTrailMapper $audit, LoggerInterface $logger): ProcessingLogRetentionJob {
 		$entries = $this->createMock(ProcessingLogMapperInterface::class);
 		$entries->method('deleteCreatedBefore')->willReturn($deleted);
 		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturn('P1Y');
-		return new ProcessingLogRetentionJob(new ConfiguredJobRuntime($this->time(), $config, $logger), new ProcessingLogRetentionStores($entries, $audit));
+		return new ProcessingLogRetentionJob(new ConfiguredJobRuntime($this->time(), $config, $logger), new ProcessingLogRetentionStores($entries, new AuditEntryWriter($audit)));
 	}
 
 	public function testAPurgeThatCannotBeRecordedIsLoggedWithItsFigures(): void {
-		$audit = $this->createMock(AuditTrailMapperInterface::class);
+		$audit = $this->createMock(AuditTrailMapper::class);
 		$audit->expects($this->once())->method('insertAuditTrails')->willThrowException(new RuntimeException('chain locked'));
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('error')->with(
@@ -77,7 +78,7 @@ class RetentionJobsPurgeBehaviourTest extends TestCase {
 	}
 
 	public function testAPruneOfNothingRecordsNothing(): void {
-		$audit = $this->createMock(AuditTrailMapperInterface::class);
+		$audit = $this->createMock(AuditTrailMapper::class);
 		$audit->expects($this->never())->method('insertAuditTrails');
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->never())->method('error');

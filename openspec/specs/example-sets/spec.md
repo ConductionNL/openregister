@@ -13,21 +13,25 @@ The loader SHALL read `lib/Settings/example-sets/<set>.json` from every app that
 - **GIVEN** enabled apps `alpha` with `after: ["beta"]` and `beta` with no `after`, both shipping a fragment of set `demo`
 - **WHEN** the set is gathered
 - **THEN** the order SHALL be `openregister`, `beta`, `alpha`
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetOrderTest::testAfterDecidesTheOrderAndOpenRegisterComesFirst and ExampleSetCatalogueTest::testGathersEnabledAppsInOrderAndNamesTheAbsentOnes}
 
 #### Scenario: An absent app is skipped and named
 - **GIVEN** a fragment with `after: ["gamma"]` and no enabled app `gamma`
 - **WHEN** the set is gathered
 - **THEN** the set SHALL still load, and the output SHALL name `gamma` as skipped
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetCatalogueTest::testGathersEnabledAppsInOrderAndNamesTheAbsentOnes and ExampleSetCommandsTest::testACompleteInstallExitsZeroAndShowsEachPasswordOnce}
 
 #### Scenario: A cycle refuses the set
 - **GIVEN** `alpha` with `after: ["beta"]` and `beta` with `after: ["alpha"]`
 - **WHEN** the set is gathered
 - **THEN** the command SHALL exit 1 with a message naming `alpha` and `beta`, and SHALL write nothing
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetOrderTest::testACycleIsRefusedNamingOnlyTheAppsOnIt and ExampleSetCatalogueGoldenTest::testGatherAndSetsMatchGolden}
 
 #### Scenario: Only OpenRegister carries the cast
 - **GIVEN** an app other than openregister whose fragment has a `cast` key
 - **WHEN** the set is gathered
 - **THEN** the set SHALL be refused with a message naming that app's file
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetCatalogueTest::testACastOutsideOpenRegisterRefusesTheSet and ExampleSetFragmentFileBehaviourTest::testAnotherAppMayNotCarryACast}
 
 ### Requirement: Every placeholder resolves or the set is refused (REQ-EXS-002)
 
@@ -37,16 +41,19 @@ Declared values SHALL support `{{cast:<key>.<field>}}` (a dot path into a cast p
 - **GIVEN** a cast person `sanne` with `bsn` `999994001`
 - **WHEN** a declared value is `"{{cast:sanne.bsn}}"`
 - **THEN** the written value SHALL be `"999994001"`
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetValuesTest::testFillsEveryForm}
 
 #### Scenario: A relative date follows the install day
 - **GIVEN** an install on 2026-10-13 in Europe/Amsterdam
 - **WHEN** a declared value is `"{{date:-2}}"`
 - **THEN** the written value SHALL be `"2026-10-11"`
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetValuesTest::testFillsEveryForm}
 
 #### Scenario: An unknown cast key is an error that names its place
 - **GIVEN** fragment file `dossiq/lib/Settings/example-sets/demo.json` with object `case-1` declaring `"{{cast:nobody.uid}}"`
 - **WHEN** the set is checked
 - **THEN** the refusal SHALL name that file, `case-1` and `{{cast:nobody.uid}}`
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetInstallerTest::testAnUnresolvedPlaceholderNamesFileKeyAndPlaceholderAndWritesNothing}
 
 #### Scenario: An object reference does not cross fragments
 - **GIVEN** fragment `alpha` with object `a1`, and fragment `beta` declaring `"{{object:a1.id}}"`
@@ -59,16 +66,19 @@ An object MAY be marked `"optional": true`. When a lookup of an optional object 
 - **GIVEN** a set whose fragment declares a publication marked `"optional": true` with a lookup on a theme in a register of an app that is not installed
 - **WHEN** the set is checked and installed
 - **THEN** the publication SHALL be named as skipped, the set SHALL not be refused, and every other object of the set SHALL be written
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetInstallerTest::testAnOptionalEntryWhoseAppIsAbsentIsSkippedAndTheSetInstalls}
 
 #### Scenario: Optional does not cover an ambiguous lookup
 - **GIVEN** the same optional publication, and two themes with its slug on the instance
 - **WHEN** the set is checked
 - **THEN** the set SHALL be refused naming the count, as for any lookup that more than one row answers
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetInstallerTest::testAnOptionalEntryWithTwoMatchesIsStillRefused and ExampleSetInstallerTest::testALookupThatTwoRowsAnswerRefusesTheCheckAndWritesNothing}
 
 #### Scenario: An optional object or change whose app is absent
 - **GIVEN** a set whose fragment declares an object marked `"optional": true` in a register of an app that is not installed, and a change marked `"optional": true` on an object of another app that is not installed
 - **WHEN** the set is checked and installed
 - **THEN** both SHALL be named as skipped, the set SHALL not be refused, and every other object and change of the set SHALL be written
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetInstallerTest::testAnOptionalObjectWhoseRegisterIsAbsentIsSkippedAndTheSetInstalls and ExampleSetInstallerTest::testAnOptionalChangeWhoseObjectIsAbsentIsSkippedAndTheSetInstalls}
 
 ### Requirement: Accounts and groups come from the cast and are never taken over (REQ-EXS-003)
 
@@ -77,16 +87,19 @@ The loader SHALL create a Nextcloud account for every cast person with a `uid`, 
 #### Scenario: A new account prints its password once
 - **WHEN** an install creates the account `henk.bakker`
 - **THEN** the output SHALL show its password once, and a second install SHALL show no password
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetCommandsTest::testACompleteInstallExitsZeroAndShowsEachPasswordOnce}
 
 #### Scenario: A foreign account refuses the install
 - **GIVEN** an existing account `sanne.devries` that the record does not list
 - **WHEN** the set is installed without `--adopt sanne.devries`
 - **THEN** the command SHALL exit 1 naming the account, and SHALL write no account, group or object
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetInstallerTest::testAForeignAccountRefusesTheInstallBeforeAnyWrite and ExampleSetCommandsTest::testAForeignAccountExitsOneAndAdoptLetsItThrough}
 
 #### Scenario: An adopted account survives remove
 - **GIVEN** the set was installed with `--adopt sanne.devries`
 - **WHEN** the set is removed
 - **THEN** the account `sanne.devries` SHALL still exist
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetInstallerTest::testAnAdoptedAccountIsUsedAndSurvivesRemove}
 
 ### Requirement: Check validates every object against its real schema without writing (REQ-EXS-004)
 
@@ -96,12 +109,14 @@ The loader SHALL create a Nextcloud account for every cast person with a `uid`, 
 - **GIVEN** an object whose `status` is not in its schema's enum
 - **WHEN** `occ openregister:example-set:install demo --check` runs
 - **THEN** it SHALL exit 1 naming the object key and the schema's message, and SHALL write nothing
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetInstallerTest::testAValueTheSchemaRefusesFailsTheCheckAndWritesNothing and ExampleSetCommandsTest::testCheckWritesNothingAndExitsOneOnARefusal}
 
 #### Scenario: A clean set passes the check
 - **GIVEN** a set whose objects all satisfy their schemas
 - **WHEN** the check runs
 - **THEN** it SHALL exit 0 and report the number of objects checked per register and schema
 - **AND** that number SHALL equal the number the install reports as declared for the same register and schema; changes SHALL be counted and reported apart
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetLiveCheckTest::testTheCheckCountsObjectsAsTheInstallDeclaresThemAndChangesApart and ExampleSetCommandsTest::testCheckWritesNothingAndExitsOneOnARefusal}
 
 #### Scenario: A change does not raise the object count
 - **GIVEN** a fragment with ten `dossiq case` objects and two changes on `dossiq case`
@@ -115,11 +130,13 @@ The loader SHALL create a Nextcloud account for every cast person with a `uid`, 
 - **THEN** it SHALL NOT refuse the ticket, and SHALL write no account
 - **AND WHEN** the set is installed
 - **THEN** the account SHALL be written before the ticket
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetLiveCheckTest::testAnAccountTheSetCreatesPassesAUserFormatInTheCheckAndIsWrittenBeforeTheObject}
 
 #### Scenario: An account id the set does not declare is still refused
 - **GIVEN** a ticket whose `assignee` is `nobody.here`, which is neither on the instance nor a uid of the set
 - **WHEN** the check runs
 - **THEN** it SHALL refuse the ticket with the schema's format message
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetLiveCheckTest::testAnAccountIdTheSetDoesNotDeclareIsStillRefused}
 
 ### Requirement: A second install writes nothing (REQ-EXS-005)
 
@@ -129,6 +146,7 @@ The loader SHALL keep an install record per set in OpenRegister's app config, li
 - **GIVEN** a complete install of set `demo`
 - **WHEN** the install runs again
 - **THEN** it SHALL create no account, group, membership or object, report every one as already there, and exit 0
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetInstallerTest::testASecondInstallWritesNothingAndSaysAlreadyThere}
 
 ### Requirement: An install proves what arrived (REQ-EXS-006)
 
@@ -138,11 +156,13 @@ After writing, the loader SHALL read every object it created in this run back fr
 - **GIVEN** an object whose declared key the schema does not keep
 - **WHEN** the install reads it back
 - **THEN** the output SHALL name the object and the key, and the command SHALL exit 2
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetInstallerTest::testAKeyTheSchemaDoesNotKeepIsNamedAsLost and ExampleSetCommandsTest::testSomethingMissingExitsTwo}
 
 #### Scenario: A failed read back names its error
 - **GIVEN** an object the install wrote whose read back fails with an error
 - **WHEN** the install proves what arrived
 - **THEN** the output SHALL name the object as missing with the read's error, and the command SHALL exit 2
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetInstallerTest::testAnObjectThatCannotBeReadBackIsNamedWithTheReadsError}
 
 ### Requirement: Remove deletes exactly what the install made (REQ-EXS-007)
 
@@ -152,6 +172,7 @@ After writing, the loader SHALL read every object it created in this run back fr
 - **GIVEN** an object in the same schema that the set did not write
 - **WHEN** the set is removed
 - **THEN** that object SHALL still exist and the set's own objects SHALL be gone
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetInstallerTest::testRemoveDeletesExactlyWhatTheInstallMade}
 
 ### Requirement: An administrator can list the sets (REQ-EXS-008)
 
@@ -161,6 +182,7 @@ After writing, the loader SHALL read every object it created in this run back fr
 - **GIVEN** openregister and portaliq both ship `zuiddrecht.json`
 - **WHEN** the list runs
 - **THEN** it SHALL show `zuiddrecht` with `openregister, portaliq` and its install state
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetCommandsTest::testListShowsTheSetsAndWhetherTheyAreInstalled and ExampleSetListCommandBehaviourTest::testEachSetIsListedWithItsStateAndApps}
 
 ### Requirement: A set imports the OpenRegister registers it requires (REQ-EXS-009)
 
@@ -170,31 +192,37 @@ The cast file MAY name OpenRegister registers in `requires`. An entry SHALL be e
 - **GIVEN** a set that requires `brp` and an instance without it
 - **WHEN** the set is installed twice and then removed
 - **THEN** `brp` SHALL be imported by the first run only, reported as `imported` then `kept`, and remove SHALL delete the objects of that import
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetRequirementsTest::testAMissingRequiredRegisterIsImportedBeforeTheCheckAndRemovedAfterwards}
 
 #### Scenario: A register whose data was removed is imported again
 - **GIVEN** a set that requires `brp`, installed on an instance without it and then removed
 - **WHEN** the set is installed again
 - **THEN** `brp` SHALL be imported again (its data was removed although the register stayed), reported as `imported`, and remove SHALL delete the objects of that second import
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetRequirementsTest::testARegisterTheSetImportedIsImportedAgainAfterARemove}
 
 #### Scenario: A register that was there stays there
 - **GIVEN** a set that requires `brp` and an instance that already has it
 - **WHEN** the set is installed and removed
 - **THEN** nothing SHALL be imported and remove SHALL leave every import of `brp` alone
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetRequirementsTest::testARegisterThatWasAlreadyThereIsNeitherImportedNorRemoved}
 
 #### Scenario: A register shipped only as a mock is imported from the mock
 - **GIVEN** a set whose `requires` holds `{"register": "brp", "mock": true}` and a fresh instance without `brp`
 - **WHEN** `occ openregister:example-set:install <set> --check` runs
 - **THEN** `brp` SHALL be imported from OpenRegister's mock `brp` descriptor under the `openregister.mock` configuration id, reported as `imported`, and recorded so remove deletes its objects
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetMockRegisterImportTest::testAMockRequirementIsImportedFromTheMockAndRecorded and ExampleSetMockRegisterImportTest::testEveryRegisterTheShippedZuiddrechtSetRequiresImportsOnAFreshInstance}
 
 #### Scenario: A plain slug never falls back to a mock
 - **GIVEN** a set whose `requires` holds `"brp"` and OpenRegister ships `brp` only as a mock
 - **WHEN** the set is checked
 - **THEN** it SHALL be refused naming `brp`, and SHALL NOT import the mock
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetMockRegisterImportTest::testARegisterShippedOnlyAsAMockIsNotImportedAsTheRealConfiguration}
 
 #### Scenario: A register that cannot be imported refuses the set
 - **GIVEN** a set that requires a register OpenRegister ships no descriptor for
 - **WHEN** the set is installed
 - **THEN** the command SHALL exit 1 naming the register, and SHALL write none of the set's accounts, groups or objects
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetRequirementsTest::testARequiredRegisterThatCannotBeImportedRefusesTheSet}
 
 ### Requirement: A set never adds anyone to Nextcloud's administrators (REQ-EXS-010)
 
@@ -204,6 +232,7 @@ A cast group or fragment group whose gid is `admin` (in any letter case) SHALL r
 - **GIVEN** a fragment that puts a cast person in group `admin`
 - **WHEN** the set is checked or installed
 - **THEN** it SHALL be refused naming the group, and no account or group SHALL be written
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetRequirementsTest::testNobodyIsAddedToNextcloudsAdministrators and ExampleSetPeoplePlanTest::testTheAdminGroupIsRefusedInAnyCase}
 
 ### Requirement: A set may change an object it did not create and undo exactly that (REQ-EXS-011)
 
@@ -213,16 +242,19 @@ A fragment MAY declare `changes`: each with a `key`, a `register`, a `schema`, a
 - **GIVEN** a portal row with sign-in modes `["password"]` that the set did not create
 - **WHEN** a set appends `nextcloud` to `authentication.modes` and sets a card in `authentication.modeLabels`, somebody renames the portal, and the set is removed
 - **THEN** the portal SHALL have modes `["password"]`, no `modeLabels`, and its new name
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetRequirementsTest::testAChangeIsMadeOnceProvedAndRevertedExactly}
 
 #### Scenario: A change on an object another app's fragment creates installs on a fresh instance
 - **GIVEN** a fresh instance, a pipelinq fragment that creates the campaign event `EVT-2026-0012`, and a later portaliq fragment that changes the campaign event whose `reference` is `EVT-2026-0012`
 - **WHEN** the set is checked and installed
 - **THEN** the check SHALL NOT refuse the change, and the installed event SHALL carry what the change sets
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetInstallerTest::testAChangeOnAnObjectAnEarlierFragmentCreatesPassesTheCheckAndIsMade}
 
 #### Scenario: A change on an object nobody declares is still refused
 - **GIVEN** a fresh instance and a change whose `where` matches no object on the instance and no object the set declares
 - **WHEN** the set is checked
 - **THEN** the check SHALL refuse the change as before, naming the `where`
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetInstallerTest::testAChangeOnAnObjectNoFragmentDeclaresStillRefusesTheCheck}
 
 ### Requirement: A field a schema keeps as JSON text is sent as text (REQ-EXS-012)
 
@@ -232,16 +264,19 @@ An object MAY name fields in `jsonFields`. Those fields SHALL be sent to the reg
 - **GIVEN** an object with `jsonFields: ["history"]` and a list in `history`
 - **WHEN** the set is installed
 - **THEN** the register SHALL receive the list as JSON text and the proof SHALL report nothing lost
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetRequirementsTest::testAJsonFieldIsSentAsTextAndProvedAsAList}
 
 #### Scenario: A change on a case with a JSON text history is checked as it is written
 - **GIVEN** a case with `jsonFields: ["statusHistory"]`, a result for it, and a change with `object: <the case>` that sets `result`
 - **WHEN** the check runs and the set is installed
 - **THEN** the check SHALL NOT refuse the change for `statusHistory`, and the stored case SHALL hold its `statusHistory` as JSON text and point at the result
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetLiveCheckTest::testAChangeOnACaseWithAJsonTextHistoryPassesTheCheckAndKeepsTheHistoryAsText}
 
 #### Scenario: An append inside JSON text is proved and taken out as a list
 - **GIVEN** an existing row whose `history` is the text `[{"at":"a"}]`, and a change with `jsonFields: ["history"]` that appends `{"at":"b"}` to `history`
 - **WHEN** the set is installed and then removed
 - **THEN** the row SHALL hold `[{"at":"a"},{"at":"b"}]` as text, the proof SHALL report nothing lost, and after remove it SHALL hold `[{"at":"a"}]` again
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetLiveCheckTest::testAnAppendToAJsonTextFieldIsWrittenAsTextProvedAsAListAndReverted}
 
 ### Requirement: An object of a set may carry files from its fragment (REQ-EXS-013)
 
@@ -251,21 +286,25 @@ An object MAY list `files`, each with a `path` relative to the `lib/Settings/exa
 - **GIVEN** a publication with `files: [{"path": "zuiddrecht/pub-1/01-besluit.pdf", "share": true}]`
 - **WHEN** the set is installed and then removed
 - **THEN** the publication SHALL have the shared file `01-besluit.pdf`, and after remove neither the file nor the publication SHALL exist
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetFragmentPartsTest::testFilesAreAttachedSharedRecordedAndRemovedWithTheirObject}
 
 #### Scenario: A resident's own document arrives tagged as theirs
 - **GIVEN** a case with `files: [{"path": "frankendesk/Pasfoto.jpg", "tags": ["portal:from-applicant"]}]`
 - **WHEN** the set is installed
 - **THEN** the case SHALL have the file `Pasfoto.jpg` carrying the tag `portal:from-applicant`
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetFilesBehaviourTest::testADeclaredFileIsAddedWithItsTags}
 
 #### Scenario: Tags that are not a list of names are refused
 - **GIVEN** a file with `tags: "portal:from-applicant"`
 - **WHEN** the set is checked
 - **THEN** it SHALL be refused naming the file, and nothing SHALL be written
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetFilesBehaviourTest::testTagsThatAreNotAListOfNamesAreRefusedAndNotWritten}
 
 #### Scenario: A path out of the folder is refused
 - **GIVEN** a file path `../openregister/secret.pdf`
 - **WHEN** the set is gathered
 - **THEN** it SHALL be refused naming the fragment file
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetFragmentPartsTest::testAPathOutsideTheFragmentsFolderRefusesTheSet}
 
 ### Requirement: A fragment may declare service accounts (REQ-EXS-014)
 
@@ -275,6 +314,7 @@ A fragment MAY declare `serviceAccounts`, each with a `key`, a `uid`, a `display
 - **GIVEN** a service account `background` with uid `dossiq_background` in group `dossiq-background-service`
 - **WHEN** the set is installed
 - **THEN** the account SHALL exist, be in that group, and no password SHALL appear in the output or the record
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetFragmentPartsTest::testAServiceAccountIsMadeWithoutAPasswordAnyoneSeesAndJoinsItsGroup}
 
 ### Requirement: A fragment may set its own app's config and undo exactly that (REQ-EXS-015)
 
@@ -284,11 +324,13 @@ A fragment MAY declare `appConfig`, each entry a `key` and a `value` (placeholde
 - **GIVEN** dossiq's `woo_publication_catalog_slug` holds `publication`
 - **WHEN** the set writes `zuiddrecht` there and is then removed
 - **THEN** the key SHALL hold `publication` again
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetFragmentPartsTest::testAppConfigIsWrittenForTheFragmentsOwnAppAndRestoredExactly}
 
 #### Scenario: A sensitive key is not written from a file
 - **GIVEN** a key the app keeps as sensitive
 - **WHEN** a fragment gives it a value
 - **THEN** the check SHALL refuse it, and nothing SHALL be written
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetFragmentPartsTest::testASensitiveKeyIsRefusedUnlessTheSetGeneratesIt and ExampleSetAppConfigGeneratedTest::testASensitiveKeyIsRefusedUnlessGenerated}
 
 ### Requirement: A set finds OpenRegister organisations and creates the ones its cast needs (REQ-EXS-016)
 
@@ -298,11 +340,13 @@ A fragment MAY declare `appConfig`, each entry a `key` and a `value` (placeholde
 - **GIVEN** the cast declares organisation `zuiddrecht` and the instance has none with that slug
 - **WHEN** the set is installed twice and removed
 - **THEN** it SHALL be created once, fill `{{organisation:zuiddrecht}}`, and be gone after remove
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetFragmentPartsTest::testTheCastsOrganisationIsCreatedOnceFoundByPlaceholderAndRemoved}
 
 #### Scenario: An organisation somebody joined stays
 - **GIVEN** an organisation the set created, to which an administrator added a real account
 - **WHEN** the set is removed
 - **THEN** the organisation SHALL stay and stay in the record, and the output SHALL name it as left in place
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetFragmentPartsTest::testAnOrganisationWithAMemberTheSetDidNotAddSurvivesRemoveAndIsNamed}
 
 ### Requirement: The instance's address fills a placeholder (REQ-EXS-017)
 
@@ -312,6 +356,7 @@ A fragment MAY declare `appConfig`, each entry a `key` and a `value` (placeholde
 - **GIVEN** `overwrite.cli.url` is `https://cloud.example.test/`
 - **WHEN** a value is `{{instance:baseUrl}}/apps/x`
 - **THEN** it SHALL be written as `https://cloud.example.test/apps/x`
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetFragmentPartsTest::testTheInstanceAddressFillsAPlaceholderAndIsNeverEmpty}
 
 ### Requirement: A change may set a link on an object written earlier in the run (REQ-EXS-018)
 
@@ -321,6 +366,7 @@ A change MAY name `object: <key>` of an object declared earlier in the same frag
 - **GIVEN** a case and then a result for it in one fragment, and a change on the case setting `result` to `{{object:result-1.id}}`
 - **WHEN** the set is installed
 - **THEN** the case SHALL point at the result, and remove SHALL leave neither
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetFragmentPartsTest::testAChangeSetsALinkOnAnObjectWrittenEarlierInTheRun}
 
 ### Requirement: A moment placeholder keeps its local time once stored
 
@@ -330,6 +376,7 @@ A change MAY name `object: <key>` of an object declared earlier in the same frag
 - **GIVEN** a fragment's task with `claimedAt` `{{datetime:-1 09:05}}` and a set whose time zone is Europe/Amsterdam
 - **WHEN** the set is installed and the task's audit is read
 - **THEN** the claim SHALL read 09:05 in Amsterdam, in summer and in winter time, not 10:05 or 11:05
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetValuesTest::testAMomentKeepsItsLocalTimeThroughADatetimeColumn and ExampleSetFlowRunsTest::testAWaitingRunIsWrittenAsALiveWaitAndItsTaskFillsTheSlot}
 
 ### Requirement: A date may be pinned to a weekday (REQ-EXS-019)
 
@@ -339,6 +386,7 @@ A change MAY name `object: <key>` of an object declared earlier in the same frag
 - **GIVEN** an install on Tuesday 2026-10-13
 - **WHEN** a value is `{{date:+7@thu}}`
 - **THEN** it SHALL be `2026-10-22`
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetValuesTest::testFillsEveryForm}
 
 ### Requirement: Every cast member has a stable contactsUid (REQ-EXS-020)
 
@@ -347,6 +395,7 @@ Every cast person and organisation that declares no `contactsUid` SHALL get `exa
 #### Scenario: Henk's uid
 - **WHEN** set `zuiddrecht` is gathered
 - **THEN** `{{cast:henk.contactsUid}}` SHALL be `example-set-zuiddrecht-henk`
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetFragmentPartsTest::testEveryCastMemberHasAStableContactsUid}
 
 ### Requirement: A register or schema is named by slug and written as its id (REQ-EXS-021)
 
@@ -356,15 +405,18 @@ Every cast person and organisation that declares no `contactsUid` SHALL get `exa
 - **GIVEN** register `publication` with id 31 holding schema `publication` with id 1113, and a catalog with `registers: ["{{register:publication}}"]` and `schemas: ["{{schema:publication/publication}}"]`
 - **WHEN** the set is installed
 - **THEN** the catalog SHALL be written with `registers: [31]` and `schemas: [1113]`, and the proof SHALL report nothing lost
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetRegisterIdsTest::testARegisterAndASchemaAreWrittenAsTheirIdsAndProvedAsKept}
 
 #### Scenario: An unknown register refuses the set
 - **WHEN** a value is `{{register:nope}}` and the instance has no register `nope`
 - **THEN** the check SHALL refuse the object, naming `{{register:nope}}`, and SHALL write nothing
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetRegisterIdsTest::testARegisterOrSchemaTheInstanceDoesNotHaveRefusesTheSet}
 
 #### Scenario: A register the set imports has its id in the check
 - **GIVEN** a set that requires register `brp`, which is not on the instance, and a value `{{register:brp}}`
 - **WHEN** the check runs
 - **THEN** it SHALL import `brp` and fill its id, and refuse nothing
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetRegisterIdsTest::testARegisterTheSetImportsHasItsIdInTheCheck}
 
 ### Requirement: Remove deletes what the set wrote even in an archival schema and says why anything stays (REQ-EXS-022)
 
@@ -374,21 +426,25 @@ Removing an example set is an administrative act on data the set itself wrote, n
 - **GIVEN** a set that wrote a dossiq `case`, whose schema declares `x-openregister-archival`
 - **WHEN** the set is removed
 - **THEN** the case SHALL be deleted, and a user's delete of a case SHALL still be refused with `SCHEMA_ARCHIVAL_IMMUTABLE`
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetStoreTest::testARecordedRowIsDeletedThroughTheSystemPath}
 
 #### Scenario: A held object stays and says so
 - **GIVEN** an object of the set under an active legal hold
 - **WHEN** the set is removed
 - **THEN** the object SHALL stay, the output SHALL name it with `it is under an active legal hold`, and it SHALL stay in the record
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetRemoveLiveTest::testAnObjectUnderALegalHoldStaysWithItsReason and ExampleSetStoreBehaviourTest::testAHeldRowStaysAndAnotherIsDeletedThroughTheRetentionPath}
 
 #### Scenario: Attached files are removed from occ
 - **GIVEN** a publication of the set with an attached file
 - **WHEN** `occ openregister:example-set:remove` runs
 - **THEN** the file and then the publication SHALL be deleted
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetRemoveLiveTest::testAFileTheSetAttachedIsDeletedByItsNodeAndItsObjectGoesWithIt}
 
 #### Scenario: A file that stays is named with its reason
 - **GIVEN** an attached file that OpenRegister refuses to delete
 - **WHEN** the set is removed
 - **THEN** the output SHALL name the file, its object and the reason, the object SHALL stay because of it, and both SHALL stay in the record for the next remove
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetRemoveLiveTest::testAFileThatStaysIsNamedWithItsReasonAndKeepsItsObjectForTheNextRun}
 
 ### Requirement: A kept object follows the objects it references (REQ-EXS-023)
 
@@ -398,16 +454,19 @@ When an install keeps an object an earlier run wrote, it SHALL resolve again eve
 - **GIVEN** a set whose publication references a theme by `{{object:theme-1.id}}` and another by a lookup, and a remove that deleted the theme but could not delete the publications
 - **WHEN** the set is installed again
 - **THEN** the theme SHALL be written with a new id, the publications SHALL be kept and point at the new theme, and the refresh SHALL be recorded with the old id
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetReferencesTest::testAKeptPublicationPointsAtTheThemeWrittenAgainAfterAPartialRemove}
 
 #### Scenario: A user's edit of a reference is left
 - **GIVEN** a kept publication whose theme reference a user pointed at an unrelated id after the install
 - **WHEN** the set is installed again
 - **THEN** the reference SHALL keep the user's value, no `#references` change SHALL be recorded, and the output SHALL name the field as left as it is
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetReferencesTest::testAUsersEditOfAKeptObjectsReferenceIsLeftAndNamed}
 
 #### Scenario: A refreshed set installs again without writes
 - **GIVEN** a set whose references were refreshed
 - **WHEN** it is installed again and then removed
 - **THEN** the second install SHALL write nothing, and remove SHALL leave none of the set's objects and no record
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetReferencesTest::testARefreshedSetInstallsAgainWithoutWritesAndRemovesWhole}
 
 ### Requirement: A fragment may set its own app's preferences for the set's own accounts (REQ-EXS-024)
 
@@ -417,21 +476,25 @@ A fragment MAY declare `userPreferences`, each entry a `user` (`{{cast:<key>.uid
 - **GIVEN** dossiq's fragment gives `{{cast:esra.uid}}` the preference `pref_walkthrough_completed_version` = `1.2.0`
 - **WHEN** the set is installed twice and then removed
 - **THEN** Esra SHALL hold `1.2.0` after the first install, the second install SHALL write nothing, and after remove the key SHALL be gone
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetUserPreferencesTest::testTheStaffSkipTheTourAndRemoveTakesTheValuesAway}
 
 #### Scenario: An adopted account gets its own value back
 - **GIVEN** an adopted account that held `0.9.0`
 - **WHEN** the set writes `1.2.0` and is then removed
 - **THEN** the account SHALL hold `0.9.0` again, unless somebody changed the value after the install, which SHALL stay and be named
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetUserPreferencesTest::testAnAdoptedAccountGetsItsOwnValueBackUnlessItChangedSince}
 
 #### Scenario: An administrator the cast declares gets the preference
 - **GIVEN** a preference for a cast account that was adopted and is one of Nextcloud's administrators
 - **WHEN** the set is installed
 - **THEN** the preference SHALL be written, and the administrators group SHALL be unchanged
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetUserPreferencesTest::testAnAdministratorTheCastDeclaresGetsThePreference}
 
 #### Scenario: An administrator, a foreign account and a secret are refused
 - **GIVEN** a preference for an account the set does not declare, one for an administrator outside the cast, and one for a key named `api_token`
 - **WHEN** the set is checked
 - **THEN** each SHALL be refused with its reason, and nothing SHALL be written
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetUserPreferencesTest::testAnAccountTheSetDoesNotOwnAnAdministratorOutsideTheCastAndASecretAreRefusedBeforeAnyWrite}
 
 ### Requirement: A fragment may put tasks on its objects
 
@@ -450,11 +513,13 @@ that is no longer there as missing.
 - **WHEN** the set is installed twice
 - **THEN** both tasks SHALL be in the engine on that case once, the completed one with its completion moment, and the
   second install SHALL write nothing
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetTasksTest::testOpenAndFinishedTasksAreWrittenOnceOnTheirObjectAndRemovedFirst}
 
 #### Scenario: A task for a stranger is refused
 - **GIVEN** a task assigned to an account the set does not declare
 - **WHEN** the set is checked
 - **THEN** the check SHALL refuse it, naming the account, and nothing SHALL be written
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetTasksTest::testACheckRefusesAFaultyTaskAndWritesNothing}
 
 ### Requirement: Remove deletes the tasks a set wrote
 
@@ -465,6 +530,7 @@ A task already gone SHALL count as removed.
 - **GIVEN** an installed set with two tasks
 - **WHEN** the set is removed
 - **THEN** both tasks SHALL be deleted from the engine and the record SHALL hold none
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetTasksTest::testOpenAndFinishedTasksAreWrittenOnceOnTheirObjectAndRemovedFirst and ExampleSetTasksBehaviourTest::testRevertOfMissingTaskIsRemoved}
 
 ### Requirement: A fragment may declare saved views for the set's own accounts
 
@@ -484,12 +550,14 @@ refresh SHALL write a view an earlier install left in another organisation again
 - **WHEN** the set is installed from occ, or refreshed after an install that stamped the view with the default
   organisation
 - **THEN** the view SHALL belong to Gemeente Zuiddrecht under its uuid, and Pieter's views list SHALL hold it
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetViewsTest::testAViewIsWrittenInItsOwnersOrganisation and ExampleSetViewsTest::testARefreshMovesAViewOfTheInstallingContextToItsOwnersOrganisation}
 
 #### Scenario: A saved search with a count alert
 - **GIVEN** dossiq's fragment declares a public view owned by `{{cast:thomas.uid}}` with query `search: "Lindelaan"` and
   `alert: {operator: "gte", threshold: 12}`
 - **WHEN** the set is installed twice
 - **THEN** the view SHALL exist once with that owner, query and alert, and the second install SHALL write nothing
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetViewsTest::testASavedSearchIsWrittenOnceWithItsAlertAndRemoved}
 
 ### Requirement: Remove deletes the views a set wrote
 
@@ -500,6 +568,7 @@ them. A view already gone SHALL count as removed.
 - **GIVEN** an installed set with a saved view
 - **WHEN** the set is removed
 - **THEN** the view SHALL be gone and the record SHALL hold none
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetViewsTest::testASavedSearchIsWrittenOnceWithItsAlertAndRemoved and ExampleSetViewsTest::testARemoveDeletesAViewLeftInTheInstallingContext}
 
 ### Requirement: The cast carries the jeugdteam regisseur
 
@@ -509,6 +578,7 @@ the handler of dossiq's jeugdwet example case.
 #### Scenario: the shipped set
 - **GIVEN** the shipped Zuiddrecht set
 - **THEN** its cast holds Fatma Kaya in Sociaal domein
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetCatalogueTest::testTheShippedZuiddrechtSetIsWhole}
 
 ### Requirement: The cast carries the handler the dossiq boards draw
 
@@ -535,11 +605,13 @@ An external assignee SHALL NOT be checked against the set's accounts. Install SH
 - **GIVEN** portaliq's fragment declares an external task on Sanne's parking permit case, with assignee `party:{{cast:sanne.uid}}` and `uploadRules: {required: true, maxFiles: 2}`
 - **WHEN** the set is installed
 - **THEN** the task SHALL be in the engine with performer type `external`, assignee `party:sanne.devries` and `metadata.upload.maxFiles` 2, so the portal lists it as Sanne's open task
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetTasksTest::testAnExternalTaskIsWrittenForItsPartyWithItsUploadRules}
 
 #### Scenario: A misaddressed external task is refused
 - **GIVEN** an external task assigned to `sanne.devries` without the `party:` prefix
 - **WHEN** the set is checked
 - **THEN** the check SHALL refuse it and nothing SHALL be written
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetTasksTest::testACheckRefusesAFaultyTaskAndWritesNothing}
 
 ### Requirement: A fragment may give a task its checklist
 
@@ -555,11 +627,13 @@ The check SHALL refuse:
 - **GIVEN** dossiq's fragment declares a task with a checklist of four items, the first two `checked: true`
 - **WHEN** the set is installed
 - **THEN** the task SHALL be in the engine with those four items, and its page SHALL show two of four done
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetTasksTest::testATaskIsWrittenWithItsChecklist}
 
 #### Scenario: A malformed checklist is refused
 - **GIVEN** a task whose checklist item has no label
 - **WHEN** the set is checked
 - **THEN** the check SHALL refuse it and nothing SHALL be written
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetTasksTest::testACheckRefusesAFaultyTaskAndWritesNothing}
 
 ### Requirement: A fragment may let the set's own accounts follow its objects
 
@@ -575,6 +649,7 @@ The check SHALL refuse:
 - **GIVEN** a fragment declares a watcher with user `{{cast:anouk.uid}}` on its Woo case
 - **WHEN** the set is installed
 - **THEN** `anouk.bakker` SHALL follow the case, and the case page SHALL show her among its followers
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetWatchersTest::testAColleagueFollowsTheCaseOnceAndStopsOnRemove}
 
 ### Requirement: Remove takes away the follows a set wrote
 
@@ -584,6 +659,7 @@ Remove SHALL unsubscribe each follow the record holds, and only those.
 - **GIVEN** the set was installed with one follow
 - **WHEN** the set is removed
 - **THEN** the follow SHALL be gone and the report SHALL count one removed watcher
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetWatchersTest::testAColleagueFollowsTheCaseOnceAndStopsOnRemove}
 
 ### Requirement: The Zuiddrecht cast has Lars de Koning of Mobiliteit en verkeer
 
@@ -593,6 +669,7 @@ The Zuiddrecht cast SHALL hold the group `mobiliteit-en-verkeer`, displayed as "
 - **GIVEN** a fragment assigns a task to `{{cast:lars.uid}}`
 - **WHEN** the set is installed
 - **THEN** the task SHALL belong to the account `lars.dekoning`
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetCatalogueTest::testTheShippedZuiddrechtSetIsWhole and ExampleSetTasksTest::testOpenAndFinishedTasksAreWrittenOnceOnTheirObjectAndRemovedFirst}
 
 ### Requirement: The Zuiddrecht cast holds the contacts, companies and second tenant the dossiq boards name
 
@@ -633,16 +710,19 @@ Install SHALL link the party to the object in that role through the party model,
 - **GIVEN** a fragment declares a party on a case whose schema refuses "Anonymous"
 - **WHEN** the set is installed through `occ`
 - **THEN** the party SHALL be linked and not reported as "no object to put the party on"
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetPartiesBehaviourTest::testAWriteLinksThePartyWithTheAppAsLinker}
 
 #### Scenario: A representative with a mandate until the end of the year
 - **GIVEN** a fragment declares the party J. van Wijk on the Woo case in the role `gemachtigde`, valid until 31 December
 - **WHEN** the set is installed
 - **THEN** the case's parties SHALL list J. van Wijk under `gemachtigde` with that end date
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetPartiesTest::testARepresentativeIsLinkedOnceAndUnlinkedOnRemove}
 
 #### Scenario: Removing the set
 - **GIVEN** the set was installed with one party link
 - **WHEN** the set is removed
 - **THEN** the link SHALL be gone and the report SHALL count one removed party
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetPartiesTest::testARepresentativeIsLinkedOnceAndUnlinkedOnRemove}
 
 ### Requirement: The Zuiddrecht cast holds the parties of the Lindelaan Woo case
 
@@ -654,6 +734,7 @@ The Zuiddrecht cast SHALL hold:
 - **GIVEN** a fragment refers to `{{cast:jvanwijk.bsn}}`
 - **WHEN** the set is checked
 - **THEN** the placeholder SHALL resolve
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetCatalogueTest::testTheShippedZuiddrechtSetIsWhole}
 
 ### Requirement: A later install attaches the files an object gained
 
@@ -664,6 +745,7 @@ When an install keeps an object the set wrote earlier and the record holds no fi
 - **AND** its declaration now names seven files
 - **WHEN** the set is installed again
 - **THEN** the seven files SHALL be attached to that case and recorded, and the case SHALL not be written again
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetFragmentPartsTest::testFilesDeclaredLaterAreAttachedToTheKeptObjectOnce}
 
 ### Requirement: The Zuiddrecht cast holds Buurtvereniging Oost and its chair
 
@@ -673,6 +755,7 @@ The Zuiddrecht cast SHALL hold the organisation Buurtvereniging Oost with KvK an
 - **GIVEN** a fragment refers to `{{cast:buurtoost.kvk}}`
 - **WHEN** the set is checked
 - **THEN** the placeholder SHALL resolve
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetCatalogueTest::testTheShippedZuiddrechtSetIsWhole}
 
 ### Requirement: A fragment may leave notes of the set's own accounts on its objects
 
@@ -682,6 +765,7 @@ now), once, and record it. The check SHALL refuse a row whose user is not an acc
 no object or message, carries another field, or whose `createdAt` is not a date and time.
 
 #### Scenario: A note of this afternoon
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetNotesAndReadStatesTest::testANoteAndAReadStateAreWrittenOnceAtTheirMomentAndTakenAwayOnRemove}
 
 - **GIVEN** a note by Esra on case-1 with `createdAt: {{datetime:0 15:40}}`
 - **THEN** case-1 carries Esra's note created at 15:40 on the install day, and a second install keeps it
@@ -694,6 +778,7 @@ not an account the set creates or adopts, that names no object, carries another 
 and time.
 
 #### Scenario: A case opened this morning
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetNotesAndReadStatesTest::testANoteAndAReadStateAreWrittenOnceAtTheirMomentAndTakenAwayOnRemove}
 
 - **GIVEN** a read state of Esra on case-1 with `seenAt: {{datetime:0 09:12}}`
 - **THEN** case-1 reads as opened by Esra at 09:12 on the install day
@@ -704,6 +789,7 @@ Remove SHALL delete every note the record holds and put every recorded object ba
 read state that disappeared SHALL be reported missing by the next install.
 
 #### Scenario: Removing the set
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetNotesAndReadStatesTest::testANoteAndAReadStateAreWrittenOnceAtTheirMomentAndTakenAwayOnRemove}
 
 - **GIVEN** the set installed with one note and one read state
 - **WHEN** the set is removed
@@ -717,21 +803,25 @@ An `openregisterOrganisations` entry MAY declare a `quota` (`storage`, `requests
 - **GIVEN** the cast declares Gemeente Waterland with members `marieke` and `pieter` and a storage quota of 100 GB
 - **WHEN** the set is installed on an instance without it
 - **THEN** Waterland SHALL be created with that quota, and Pieter SHALL find it among his organisations
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetFragmentPartsTest::testAnOrganisationIsCreatedWithItsQuotaAndMembers}
 
 #### Scenario: A member of a new organisation keeps reading the set's objects
 - **GIVEN** the cast declares Gemeente Zuiddrecht (slug `zuiddrecht`, the set's id) with the set's employees as members, among them `pieter`, Gemeente Waterland with member `pieter`, and the set's cases sit in Gemeente Zuiddrecht
 - **WHEN** the set is installed and Pieter signs in for the first time
 - **THEN** Gemeente Zuiddrecht SHALL be his active organisation, the default organisation and Waterland SHALL be among his organisations, and he SHALL read the cases his read rules grant
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetInstanceBehaviourTest::testTheSetsOwnOrganisationBecomesTheActiveOneOfMembersWithoutOne and ExampleSetInstanceBehaviourTest::testMembersOfANewOrganisationJoinTheDefaultOrganisation}
 
 #### Scenario: A member who chose an active organisation keeps it
 - **GIVEN** `marieke` already has an active organisation stored
 - **WHEN** the set is installed and creates Gemeente Zuiddrecht with her as a member
 - **THEN** her stored active organisation SHALL be unchanged
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetInstanceBehaviourTest::testTheSetsOwnOrganisationBecomesTheActiveOneOfMembersWithoutOne}
 
 #### Scenario: An organisation created but not completed is still removed
 - **GIVEN** the install created Gemeente Waterland but could not add its members to the default organisation
 - **WHEN** the install reports the refusal
 - **THEN** Waterland SHALL be recorded as made by the set, so removing the set deletes it
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetPrerequisitesBehaviourTest::testACreatedOrganisationIsRecordedEvenWhenCompletingItFailed and ExampleSetInstanceBehaviourTest::testAFailedJoinIsReportedWithTheCreatedOrganisation}
 
 ### Requirement: A cast organisation may declare its TOOI identifier
 
@@ -741,16 +831,19 @@ An `openregisterOrganisations` entry MAY declare `tooi`, a TOOI organisation ide
 - **GIVEN** the cast declares Gemeente Zuiddrecht with `tooi` `https://identifier.overheid.nl/tooi/id/gemeente/gm9999` and its publications carry a Woo category
 - **WHEN** the set is installed
 - **THEN** Gemeente Zuiddrecht SHALL carry that TOOI identifier, and its publications SHALL be written with Gemeente Zuiddrecht as publisher
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetInstanceBehaviourTest::testEnsureCreatesAMissingOrganisationWithTypeContactQuotaAndMembers}
 
 #### Scenario: An earlier install gains the identifier
 - **GIVEN** the set made Gemeente Zuiddrecht before its cast declared a TOOI identifier
 - **WHEN** the set is installed again
 - **THEN** Gemeente Zuiddrecht SHALL carry the declared identifier
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetInstanceBehaviourTest::testEnsureFillsAMissingTooiOfAnOrganisationTheSetMade}
 
 #### Scenario: A malformed identifier refuses the set
 - **GIVEN** the cast declares an organisation with `tooi` `gm9999`
 - **WHEN** the catalogue reads the set
 - **THEN** it SHALL refuse the set, naming the organisation and that `tooi` must be a TOOI identifier
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetCastOrganisationsTest::testAFaultyOrganisationIsRefused}
 
 ### Requirement: A fragment may give a task its engine key and organisation
 
@@ -760,6 +853,7 @@ A fragment's task MAY declare `taskKey` and `organisation`. Install SHALL write 
 - **GIVEN** a fragment declares seven tasks of kind `dossiq.onboarding` on tenant Waterland, keyed `contract` … `go_live`, five of them completed
 - **WHEN** the set is installed
 - **THEN** dossiq's onboarding progress for Waterland SHALL read 5 of 7
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetTasksTest::testATaskKeepsTheKeyAndOrganisationItDeclares}
 
 ### Requirement: A fragment may declare flows
 
@@ -772,19 +866,23 @@ with the set.
 - WHEN the set is installed
 - THEN the flow is stored for dossiq, switched off, published as version 1, with the steps where the fragment put them
 - AND installing again keeps it
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetFlowsTest::testAFlowIsWrittenOnceSwitchedOffAndPublishedAndTakenAwayOnRemove}
 
 #### Scenario: A faulty flow
 - GIVEN a flow with a line to a step it does not have
 - THEN the check refuses it and nothing is written
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetFlowsTest::testACheckRefusesAFaultyFlowAndWritesNothing}
 
 #### Scenario: A flow whose publish is refused
 - GIVEN a flow with a step the flow publish gate refuses
 - WHEN the set is installed
 - THEN the flow is reported failed and no draft of it is left behind
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetFlowsBehaviourTest::testARefusedPublishLeavesNoDraftBehind}
 
 #### Scenario: Removing the set
 - WHEN the set is removed
 - THEN the flow is deleted with its versions
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetFlowsTest::testAFlowIsWrittenOnceSwitchedOffAndPublishedAndTakenAwayOnRemove and ExampleSetFlowsBehaviourTest::testRevertDeletesTheStoredFlow}
 
 ### Requirement: A preference may quote a view of its fragment
 
@@ -794,6 +892,7 @@ written view's uuid. The check SHALL accept the placeholder for a declared view 
 the set when the key names no view of the fragment.
 
 #### Scenario: A view in the menu
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetViewsTest::testAPreferenceQuotesAViewOfItsFragment}
 
 - **GIVEN** a fragment declares the view `pieter-termijn-deze-week` and Pieter's preference `pref_cn_saved_view_menu`
   with `[{"id":"{{view:pieter-termijn-deze-week.uuid}}","page":"Cases","name":"Termijn deze week"}]`
@@ -801,6 +900,7 @@ the set when the key names no view of the fragment.
 - **THEN** the preference holds the view's uuid, and the view shows in Pieter's menu
 
 #### Scenario: An unknown view
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetViewsTest::testAPreferenceQuotingAnUnknownViewIsRefused}
 
 - **GIVEN** a preference quotes `{{view:nope.uuid}}` and the fragment declares no view `nope`
 - **THEN** the check refuses the set with "cannot resolve"
@@ -814,6 +914,7 @@ and with no BSN and no account.
 - **GIVEN** a fragment writes a person row from `{{cast:keesdewit.displayName}}` with no BSN
 - **WHEN** the set is installed
 - **THEN** the row SHALL be written, and no account SHALL be created for him
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetCatalogueTest::testTheShippedZuiddrechtSetIsWhole and ExampleSetPeopleAccountsGoldenTest::testAccountsAreKeptAdoptedCreatedOrRefused}
 
 ### Requirement: A note or read state may quote a task of its fragment
 
@@ -823,6 +924,7 @@ the written task's uuid. The check SHALL accept the placeholder for a declared t
 refuse the set when the key names no task of the fragment.
 
 #### Scenario: A note on a task
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetNotesAndReadStatesTest::testANoteQuotesATaskOfItsFragment}
 
 - **GIVEN** a fragment declares the task `hoorzitting-inplannen` and Pieter's note with `objectUuid`
   `{{task:hoorzitting-inplannen.uuid}}`
@@ -830,6 +932,7 @@ refuse the set when the key names no task of the fragment.
 - **THEN** the note is written on that task
 
 #### Scenario: An unknown task
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetNotesAndReadStatesTest::testANoteQuotingAnUnknownTaskIsRefused}
 
 - **GIVEN** a note quotes `{{task:nope.uuid}}` and the fragment declares no task `nope`
 - **THEN** the check refuses the set with "cannot resolve"
@@ -842,6 +945,7 @@ placeholder with the written flow's uuid. The check SHALL accept the placeholder
 written, and SHALL refuse the set when the key names no flow of the fragment.
 
 #### Scenario: The flows a case type allows
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetFlowsTest::testAChangeQuotesAFlowOfItsFragment}
 
 - **GIVEN** a fragment declares the flow `zienswijze-derde` and a change on the Woo case type that sets
   `startableFlows` to `["{{flow:zienswijze-derde.uuid}}"]`
@@ -849,6 +953,7 @@ written, and SHALL refuse the set when the key names no flow of the fragment.
 - **THEN** the case type lists the written flow's uuid
 
 #### Scenario: An unknown flow
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetFlowsTest::testAChangeQuotingAnUnknownFlowIsRefused}
 
 - **GIVEN** a change quotes `{{flow:nope.uuid}}` and the fragment declares no flow `nope`
 - **THEN** the check refuses the set with "cannot resolve"
@@ -864,6 +969,7 @@ install SHALL write these at every run on accounts the set created only, and SHA
 without refusing the set.
 
 #### Scenario: A colleague away until next week
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetProfilesTest::testAProfileIsReadFromTheCastPerson and ExampleSetProfilesBehaviourTest::testAbsenceAndStatusAreWritten}
 
 - **GIVEN** a cast person with `absence` `{"fromDay": -2, "untilDay": 7}`
 - **WHEN** the set is installed
@@ -876,6 +982,7 @@ without refusing the set.
 - **THEN** their profile, absence and status are not written
 
 #### Scenario: A colleague at work all day
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetProfilesFromPersonTest::testAStatusIsStampedAtTheStartOfTheDayAfterTomorrow and ExampleSetProfilesBehaviourTest::testAStampedStatusIsWrittenWithItsStamp}
 
 - **GIVEN** a cast person with `status` `{"status": "online", "message": "Aanwezig"}`, installed at 07:00 on 2 December
 - **WHEN** a colleague reads their status at 16:00 that day, without the person having signed in
@@ -891,12 +998,14 @@ declares SHALL be written again from today's declaration, after the earlier one 
 the install SHALL keep a held object or row as before.
 
 #### Scenario: A date counted from the install day
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetInstallerTest::testARefreshRewritesTheDeclaredObjectsToTodaysValues}
 
 - **GIVEN** a held case with `start` `{{date:-2}}`, installed on 13 October
 - **WHEN** the set is installed with `--refresh` on 18 October
 - **THEN** its `start` is 16 October, and a field the declaration does not name keeps its value
 
 #### Scenario: Not the set's object
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetInstallerTest::testARefreshRewritesTheDeclaredObjectsToTodaysValues}
 
 - **GIVEN** a case type the set looks up but did not write
 - **WHEN** the set is installed with `--refresh`
@@ -904,22 +1013,26 @@ the install SHALL keep a held object or row as before.
 
 ### Requirement: A group may name its sub-admins from the cast
 
-A cast group or a fragment group MAY declare `subAdmins`, a list of cast keys of people with an account. Install SHALL make each named account a Nextcloud sub-admin of that group when it is not one yet, SHALL NOT make it a member or an administrator, and SHALL record what it made. The proof SHALL name a recorded sub-admin right that is gone. Remove SHALL take away only the sub-admin rights the record holds, before it removes memberships and accounts. A key that is no cast person with an account SHALL refuse the set before anything is written. A group that exists and that the set did not create SHALL NOT get sub-admins from the set: naming any SHALL refuse the set before anything is written. Members MAY still be added to such a group.
+A cast group or a fragment group MAY declare `subAdmins`, a list of cast keys of people with an account. Install SHALL make each named account a Nextcloud sub-admin of that group when it is not one yet, SHALL NOT make it a member or an administrator, and SHALL record what it made. The proof SHALL name a recorded sub-admin right that is gone. Remove SHALL take away only the sub-admin rights the record holds, before it removes memberships and accounts. A key that is no cast person with an account SHALL refuse the set before anything is written. A group that exists and that the set did not create SHALL NOT get sub-admins from the set: install SHALL skip each such grant, report it `skipped`, record it, and name it under `missing` while it is not there; the rest of the set SHALL install. Members MAY still be added to such a group.
 
 #### Scenario: A sub-admin is made, kept and taken away
 - **GIVEN** a fragment group with member Esra and sub-admin Sanne
 - **WHEN** the set is installed twice and then removed
 - **THEN** Sanne SHALL be sub-admin after the first install (reported created), still after the second (reported kept), and not after remove; Sanne SHALL never be a member
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetGroupSubAdminsTest::testASubAdminIsMadeKeptAndTakenAway}
 
 #### Scenario: An unknown sub-admin refuses the set
 - **GIVEN** a group naming a sub-admin key that is not a cast person with an account
 - **WHEN** the set is checked
 - **THEN** the set SHALL be refused with that key named, and nothing SHALL be written
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetGroupSubAdminsTest::testAnUnknownSubAdminRefusesTheSet}
 
 #### Scenario: Sub-admins on a group the set did not make
 - **GIVEN** a group `cases-handlers` that exists before the set, and a fragment naming Sanne as its sub-admin
 - **WHEN** the set is installed
-- **THEN** the set SHALL be refused with the group named, and nobody SHALL be made sub-admin
+- **THEN** nobody SHALL be made sub-admin of `cases-handlers`, the grant SHALL be reported `skipped` and named under `missing`
+- **AND** the rest of the set SHALL install
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetGroupSubAdminsTest::testASubAdminOnAGroupTheSetDidNotCreateIsSkipped}
 
 ### Requirement: OpenRegister's fragment may name the destruction-list register and schema
 
@@ -929,11 +1042,13 @@ OpenRegister's own fragment of a set MAY declare an `archival` part: rows with a
 - **GIVEN** an `archival` setting with `notificationLeadDays` 14 and `destructionListRegister` 7
 - **WHEN** the set naming the destruction-list register and schema is installed and later removed
 - **THEN** after install the setting SHALL hold `notificationLeadDays` 14 and the register's and schema's ids; after remove it SHALL hold `notificationLeadDays` 14 and `destructionListRegister` 7 again
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetArchivalTest::testTheRegisterAndSchemaAreMergedAndPutBackOnRemove}
 
 #### Scenario: An unknown key refuses the set
 - **GIVEN** an `archival` part with `destructionBatchSize`
 - **WHEN** the set is checked
 - **THEN** the set SHALL be refused with that key named, and nothing SHALL be written
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetArchivalTest::testAnUnknownKeyOrAMissingRegisterIsRefused}
 
 ### Requirement: A refresh sends only what the schema lets a write change
 
@@ -943,6 +1058,7 @@ On `--refresh` a kept object SHALL be rewritten without sending a new value for 
 - **GIVEN** a kept object whose schema keeps `since` readOnly and reads `objectTitle` through a lens
 - **WHEN** the set is refreshed on a later day
 - **THEN** the object SHALL be refreshed, `since` SHALL keep its stored value and no lens value SHALL be stored
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetRefreshWritesTest::testAKeptFieldKeepsItsValueAndALensIsNotSent}
 
 ### Requirement: A refresh writes declared state as the system
 
@@ -952,6 +1068,7 @@ The example-set store SHALL write in the system scope, so a read in the save pat
 - **GIVEN** a kept advice request whose stored status is `expired` and whose declaration says `requested`
 - **WHEN** the set is refreshed
 - **THEN** the status SHALL be written as `requested`
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by LifecycleValidationListenerTest::testADeclaredStateWriteAsTheSystemSkipsTheTransitionCheck and ExampleSetStoreTest::testAWriteRunsAsTheSystemAndAnUpdateWritesDeclaredState}
 
 ### Requirement: A refresh keeps the record of what it wrote
 
@@ -961,6 +1078,7 @@ After a refresh rewrites a kept object, the record of its references and of its 
 - **GIVEN** a kept object with a `#references` change from an earlier run and a history field quoting a date
 - **WHEN** the set is refreshed on a later day
 - **THEN** the install SHALL report ok and the change's recorded value SHALL be the refreshed history
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetRefreshWritesTest::testARewriteMovesTheReferencesRecordAlong}
 
 ### Requirement: A declared object may name its owner from the cast
 
@@ -970,16 +1088,19 @@ A declared object MAY carry `owner`, which SHALL resolve to the account id of a 
 - **GIVEN** a decision declaring `owner: {{cast:esra.uid}}`
 - **WHEN** the set is installed
 - **THEN** the decision SHALL be owned by `esra.demir`
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetObjectOwnerTest::testTheObjectIsCreatedAsTheNamedCastAccount}
 
 #### Scenario: Handed over on refresh
 - **GIVEN** that decision, now owned by `__system__`
 - **WHEN** the set is refreshed twice
 - **THEN** it SHALL be owned by `esra.demir` after the first refresh, with one hand-over in all
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetObjectOwnerTest::testARefreshHandsAKeptObjectToTheDeclaredOwner}
 
 #### Scenario: An owner outside the cast
 - **GIVEN** a declared owner `admin`, or a placeholder that resolves to no cast account
 - **WHEN** the set is checked
 - **THEN** the set SHALL be refused naming the owner, and nothing SHALL be written
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetObjectOwnerTest::testAnOwnerOutsideTheCastIsRefused and ExampleSetValuesBehaviourTest::testOwnerOfRefusesWhatIsNoCastAccount}
 
 ### Requirement: The system scope may assign a record
 
@@ -990,6 +1111,7 @@ A declared object MAY carry `owner`, which SHALL resolve to the account id of a 
 - **WHEN** a trusted system operation assigns it to `carol` inside `SystemOperationContext`
 - **THEN** the record SHALL be owned by `carol`
 - **AND** the same assignment outside the system scope SHALL be refused
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ObjectOwnershipServiceTest::testTheSystemScopeMayAssignWithoutASessionUser}
 
 ### Requirement: A change sends a text property as text
 
@@ -999,6 +1121,7 @@ When a change, a references refresh or a remove writes an object back, a top-lev
 - **GIVEN** a case whose `geometry` is declared as JSON text and read back as a structure
 - **WHEN** a change sets another field of it, the set is checked again on the kept case, and the set is removed
 - **THEN** the check SHALL pass, the change SHALL be created, and remove SHALL report no failure
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetLiveCheckTest::testAChangeSendsATextPropertyTheStoreReadsAsAStructureAsText}
 
 ### Requirement: A declared object may keep fields verbatim
 
@@ -1008,11 +1131,13 @@ A declared object MAY carry `verbatimFields`, a list of top-level field names of
 - **GIVEN** an object with `subject` "Uw verzoek {{zaakNummer}} is ontvangen" and `verbatimFields: ["subject", "body"]`
 - **WHEN** the set is checked and installed
 - **THEN** the check SHALL pass and the subject SHALL be stored with `{{zaakNummer}}` as written
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetVerbatimFieldsTest::testVerbatimFieldsAreWrittenAsDeclared}
 
 #### Scenario: A typo elsewhere still refuses
 - **GIVEN** the same object with `owner` "{{cast:esraa.uid}}" outside its verbatim fields
 - **WHEN** the set is checked
 - **THEN** the set SHALL be refused naming that placeholder
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetVerbatimFieldsTest::testEveryOtherFieldStillRefusesAnUnresolvedPlaceholder}
 
 ### Requirement: A refresh does not send fields the declaration leaves unset
 
@@ -1022,6 +1147,7 @@ On `--refresh` a field of the stored object that reads back as null and that the
 - **GIVEN** a kept object whose schema refuses null for `intakeChannel`, which the declaration does not name and which reads back as null
 - **WHEN** the set is refreshed
 - **THEN** the object SHALL be refreshed and the install SHALL report ok
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetRefreshWritesTest::testARefreshLeavesAFieldTheDeclarationDoesNotNameUnset}
 
 ### Requirement: A declared group without a name gets the declared one
 
@@ -1031,6 +1157,7 @@ When a group the set declares already exists and its display name is empty or eq
 - **GIVEN** an existing group `behandelaars` shown as "behandelaars", declared with display name "Behandelaars"
 - **WHEN** the set is installed and later removed
 - **THEN** the group SHALL read "Behandelaars" after install and "behandelaars" after remove, and SHALL still exist
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetGroupNamesTest::testAnUnnamedExistingGroupGetsTheDeclaredName}
 
 ### Requirement: A fragment may give an account an export it made
 
@@ -1040,6 +1167,7 @@ A fragment MAY declare `exportRuns`. Each row SHALL name an account the set crea
 - **GIVEN** an export row for `pieter`, `woo-2026-q3.csv`, with two CSV lines and `producedAt` two days back
 - **WHEN** the set is installed and later removed
 - **THEN** `Exports/woo-2026-q3.csv` SHALL hold the two lines and a run SHALL name it, produced two days back; after remove neither SHALL exist
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetExportRunsTest::testAnExportIsAFileAndARunAndIsTakenAwayOnRemove}
 
 ### Requirement: A set may be refreshed every day
 
@@ -1051,12 +1179,14 @@ A refresh (`--refresh` and the daily job) SHALL rewrite the set's data only: it 
 - **GIVEN** an installed set with an object dated `{{date:0}}`, marked for the daily refresh
 - **WHEN** the job runs the next day
 - **THEN** the object SHALL carry the next day's date
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetDailyRefreshTest::testAMarkedSetIsRefreshedAgainstTheDayOfTheRun}
 
 #### Scenario: A removed membership stays removed
 - **GIVEN** an installed set that added a cast person to a group, marked for the daily refresh
 - **AND** an administrator removed that person from the group
 - **WHEN** the job runs
 - **THEN** the person SHALL NOT be a member again, and the run SHALL name the membership as missing
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetDailyRefreshTest::testTheRefreshDoesNotGiveBackAMembershipAnAdminRemoved}
 
 ### Requirement: A fragment flow may carry finished runs
 
@@ -1066,14 +1196,17 @@ A fragment's flow MAY carry runs on a subject object. A run is finished (its sta
 - **GIVEN** a flow entry with a completed and a failed run on a case
 - **WHEN** the set is installed
 - **THEN** the case's finished runs read both, and removing the set removes them
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetFlowsTest::testAFlowCarriesFinishedRunsThatGoWithIt}
 
 #### Scenario: a waiting run
 - **WHEN** a run declares status `suspended` without a key or a user-task step
 - **THEN** the check refuses it and nothing is written
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetFlowRunsTest::testACheckRefusesAFaultyWaitAndWritesNothing and ExampleSetFlowRunCheckTest::testASuspendedRunMustWaitOnAUserTaskStep}
 
 #### Scenario: a running run
 - **WHEN** a run declares status `running`
 - **THEN** the check refuses it and nothing is written
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetFlowRunCheckTest::testARunningStatusIsRefused}
 
 ### Requirement: An app config entry may name its type
 
@@ -1083,6 +1216,7 @@ A fragment's app config entry MAY carry `type`: `string` (the default) or `int`.
 - **GIVEN** an app's integer key `counter` holding 7, and an entry `{key: counter, value: "402", type: int}`
 - **WHEN** the set is installed and later removed
 - **THEN** the key SHALL hold the integer 402 after install and 7 after remove
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetFragmentPartsTest::testAnIntegerAppConfigEntryIsWrittenAsAnInteger and ExampleSetConfigStoreBehaviourTest::testWritesAnIntAsAnInt}
 
 ### Requirement: A fragment may put Deck cards on its objects
 
@@ -1097,10 +1231,12 @@ A second install SHALL keep the card. Remove SHALL delete the card, its link and
 - **GIVEN** a row on case 710d44a4 for board "Woo en informatie", list "Deze week", assignee Lars de Koning, label "Bezig"
 - **WHEN** the set is installed
 - **THEN** the case's Kaarten card lists "Lakken offerte lantaarnpalen", and removing the set removes the card and the board it wrote
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetDeckCardsTest::testACardIsWrittenLinkedOnceAndTakenAwayWithItsBoard}
 
 #### Scenario: an existing board
 - **WHEN** the board and list already exist
 - **THEN** the card goes on them, and remove leaves them
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetDeckCardsTest::testAnExistingBoardIsUsedAndKept}
 
 ### Requirement: A fragment may put appointments on its objects
 
@@ -1110,16 +1246,19 @@ A fragment MAY declare `appointments`. Each row SHALL name `object`, `owner`, `s
 - **GIVEN** a row on case 710d44a4: "Toelichting stukken aan de verzoeker", 14 okt 10:00-10:30, Stadskantoor balie 3, Sanne de Vries invited
 - **WHEN** the set is installed
 - **THEN** the case's Afspraken card lists it, and Sanne de Vries is invited
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetAppointmentsTest::testAnAppointmentIsWrittenLinkedOnceAndTakenAway}
 
 #### Scenario: an appointment on a task
 - **GIVEN** a row whose `object` is `{{task:hoorzitting-inplannen.uuid}}`, a task the fragment declares
 - **WHEN** the set is installed
 - **THEN** the event is linked to the task, with the register and schema of the record the task is on, and the task page's Afspraken card lists it
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetAppointmentsTest::testAnAppointmentMaySitOnATask and ExampleSetAppointmentsBehaviourTest::testWriteOnATaskCreatesThePersonalCalendarAndOmitsOptionalLines}
 
 #### Scenario: a refresh on a later day
 - **GIVEN** an appointment three days after the install day
 - **WHEN** the set is refreshed five days later
 - **THEN** the event is written again three days after the new day, and the old event and its link are gone
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetAppointmentsTest::testARefreshMovesTheAppointmentToItsNewDay}
 
 ### Requirement: A fragment may put a case plan on its objects
 
@@ -1129,11 +1268,13 @@ A fragment MAY declare `casePlans`. Each row SHALL name `object` and a `definiti
 - **GIVEN** a row on case 710d44a4 with a reached milestone, an active task, a discretionary task and a waiting one
 - **WHEN** the set is installed
 - **THEN** the case's Zaakplan card shows the four items in those states
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetCasePlansTest::testAPlanIsBroughtInOnceAndTakenAway}
 
 #### Scenario: a refresh after the plan moved on
 - **GIVEN** a seeded plan whose waiting item a cascade activated since
 - **WHEN** the set is refreshed
 - **THEN** the items the set created are taken away and written again in their declared states
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetCasePlansTest::testARefreshPutsThePlanBackInItsDeclaredStates}
 
 ### Requirement: A held change or preference follows its declaration
 
@@ -1143,32 +1284,38 @@ A change the record holds SHALL be proved and removed only on the fields its dec
 - **GIVEN** a held change that set `status`, and a declaration that no longer sets it
 - **WHEN** a job changes `status` and the set is refreshed
 - **THEN** the install reports nothing lost, and the job's value stays
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetHeldEntriesTest::testAFieldTheChangeNoLongerDeclaresIsNotProved}
 
 #### Scenario: an import undid a change
 - **GIVEN** a held change from name "Fase 3" to "Oplevering"
 - **WHEN** an import puts "Fase 3" back and the set is refreshed
 - **THEN** the name is "Oplevering" again, and the change reports refreshed
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetHeldEntriesTest::testARefreshPutsBackAChangeAnImportUndid}
 
 #### Scenario: a view written again
 - **GIVEN** a preference that quotes a view of its fragment
 - **WHEN** a refresh writes the view again under a new uuid
 - **THEN** the preference quotes the new uuid
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetHeldEntriesTest::testAPreferenceKeepsQuotingAViewARefreshUpdated}
 
 #### Scenario: the declaration gains a field
 - **GIVEN** a held change that sets `decisionTypes` and `rules`
 - **WHEN** its declaration also sets `rightsMatrix` and the set is installed again
 - **THEN** `rightsMatrix` is written and recorded with the value it replaced
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetHeldEntriesTest::testAHeldChangeWritesAFieldItsDeclarationGained and ExampleSetChangeFollowerTest::testAGainedFieldIsWrittenAndAddedToTheEntry}
 
 #### Scenario: the declaration of a written field changed
 - **GIVEN** a change wrote a list of rules to an object, and the store gives it back with the keys of each rule in another order
 - **WHEN** the declaration now sets other rules and an install runs with `--refresh`
 - **THEN** the field is written with the declared rules, the record holds them as its new value, and the change is reported as refreshed
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetHeldEntriesTest::testARefreshWritesAFieldWhoseDeclarationChanged and ExampleSetChangeFollowerTest::testARefreshRewritesAValueSomeoneUndid}
 
 #### Scenario: the changed object was removed and another took its place
 - **GIVEN** a held change on the portal with slug `mijn-zuidwaard`, and that portal was removed (soft-deleted) and a new one with the same slug installed
 - **WHEN** the set is installed again, with or without `--refresh`
 - **THEN** the change is made on the new portal, the record holds the new portal's id, and the removed portal is not written again, so exactly one live object matches the change's `where`
 - **AND** when nothing took the removed object's place, the held entry is kept as it was
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetChangesReplacedTargetTest::testRefreshMakesTheChangeOnTheObjectThatTookTheRemovedOnesPlace and ExampleSetChangesReplacedTargetTest::testAnInstallWithoutRefreshAlsoMovesTheHeldEntry}
 
 ### Requirement: A fragment may write Collectives pages
 
@@ -1182,10 +1329,12 @@ A second install SHALL keep the page. Remove SHALL delete the page the set creat
 - **GIVEN** a row for collective "Woo en informatie", page "Hoe we Woo-verzoeken behandelen", shared with the Woo team's group
 - **WHEN** the set is installed
 - **THEN** the page exists with its content, and the case type's `knowledgeBasePage` "Woo en informatie/Hoe we Woo-verzoeken behandelen" opens it
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetCollectivesPagesTest::testAPageIsWrittenOnceAndTakenAwayWithItsCollective}
 
 #### Scenario: an existing collective
 - **WHEN** the collective already exists
 - **THEN** the page goes in it, and remove leaves the collective and its other pages
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetCollectivesPagesTest::testAnExistingCollectiveIsUsedAndKept}
 
 ### Requirement: A seeded view keeps its uuid
 
@@ -1195,10 +1344,12 @@ A view an example set writes SHALL have a uuid derived from the fragment's app a
 - **GIVEN** an installed view "Termijn deze week"
 - **WHEN** the set is refreshed with a changed name
 - **THEN** the view has the same uuid and the new name, and a menu entry that names it still opens it
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetViewsTest::testARefreshUpdatesAViewInPlace and ExampleSetHeldEntriesTest::testAPreferenceKeepsQuotingAViewARefreshUpdated}
 
 #### Scenario: remove and install
 - **WHEN** the set is removed and installed again
 - **THEN** the view has the uuid it had before
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetViewsTest::testAViewKeepsItsUuidAcrossARemove}
 
 ### Requirement: A fragment may put Talk conversations on its objects
 
@@ -1213,6 +1364,7 @@ A second install SHALL keep the conversation and SHALL NOT write the call again.
 - **GIVEN** a row on case 710d44a4: "Gesprek met Sanne de Vries over de stukken", Pieter and Sanne, held 10:30 to 10:42
 - **WHEN** the set is installed
 - **THEN** the conversation exists with both participants, its history shows a 12-minute call, and the case lists the conversation
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetTalkConversationsTest::testAConversationWithAHeldCallIsLinkedOnceAndTakenAway}
 
 ### Requirement: A fragment may give its objects a history by named people
 
@@ -1222,6 +1374,7 @@ A fragment MAY declare `auditEntries`. Each row SHALL name `object`, `action`, `
 - **GIVEN** a row on case e0b306d2: `file.downloaded` by Fatma Kaya on 6 okt, `changed.data.fileName` "medisch verslag"
 - **WHEN** the set is installed
 - **THEN** the case's history shows "Inzage medisch verslag", by Fatma Kaya, on 6 okt
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetAuditEntriesTest::testAnEntryIsWrittenOnceByThePersonAndKept}
 
 ### Requirement: An adopted account gains the profile fields it lacks
 
@@ -1231,6 +1384,7 @@ For an account the set adopted, the install SHALL write the cast person's functi
 - **GIVEN** the adopted account pieter, with role "Woo-coördinator" and no headline
 - **WHEN** the set is installed with Pieter's function "Woo-coördinator"
 - **THEN** his headline is "Woo-coördinator", and his role is unchanged
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetProfilesTest::testFillingInWritesOnlyEmptyProperties and ExampleSetProfilesTest::testACreatedAccountGetsItsProfileAndAnAdoptedOneWhatItLacks}
 
 ### Requirement: A refresh writes a party link again where it is
 
@@ -1249,6 +1403,7 @@ A fragment MAY declare `timelineEntries`. Each row SHALL name `object`, `kind`, 
 - **GIVEN** a row on case 710d44a4: kind status, "Zaak opgepakt", by Pieter Jansen, 4 okt 09:10
 - **WHEN** the set is installed
 - **THEN** the case's history lists it by Pieter on 4 okt, under its kind's chip
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetTimelineEntriesTest::testAnEntryIsWrittenOnceByThePersonAndRemoved}
 
 ### Requirement: An install adopts the task or service account it declared when it already exists
 
@@ -1258,11 +1413,13 @@ An install SHALL point the record at an engine task that already holds a declare
 - **GIVEN** an installed set whose recorded task uuid no longer exists, while an engine task holds the same task key
 - **WHEN** the set is installed with `--refresh`
 - **THEN** no second task is written, the record points at the task that holds the key, and the task is not reported missing
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetTasksTest::testARefreshAdoptsTheTaskThatHoldsTheKey and ExampleSetTasksWriteGoldenTest::testATaskThatHoldsTheKeyIsAdopted}
 
 #### Scenario: the service account appeared before it was created
 - **GIVEN** a declared service account the install does not see, which exists when it is created
 - **WHEN** the set is installed
 - **THEN** the account is reported adopted, nothing is dropped, and remove leaves the account
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetFragmentPartsTest::testAServiceAccountThatAppearedIsAdoptedNotDropped}
 
 ### Requirement: One install or removal of a set runs at a time
 
@@ -1272,21 +1429,25 @@ An install or a removal of an example set SHALL hold an exclusive lock on that s
 - **GIVEN** another run holds the set
 - **WHEN** the set is installed
 - **THEN** the install is refused with the reason that another install or removal is running, and no account, object or record entry is written
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetOneRunAtATimeTest::testAnInstallWhileAnotherRunsWritesNothingAndSaysWhy and ExampleSetLockTest::testALockedSetIsRefused}
 
 #### Scenario: an install lets go of the set
 - **GIVEN** no other run holds the set
 - **WHEN** the set is installed, and then installed again
 - **THEN** the first run holds no lock after it ends, and the second run proceeds and writes nothing twice
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetOneRunAtATimeTest::testAnInstallLetsGoOfTheSetWhenItEnds}
 
 #### Scenario: a removal while another run holds the set
 - **GIVEN** an installed set that another run holds
 - **WHEN** the set is removed
 - **THEN** nothing is removed, the record stays as it was, and the removal names the other run as the reason
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetOneRunAtATimeTest::testARemovalWhileAnInstallRunsRemovesNothing}
 
 #### Scenario: other sets are not held up
 - **GIVEN** another run holds a different set
 - **WHEN** this set is installed
 - **THEN** the install proceeds
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetOneRunAtATimeTest::testOtherSetsAreNotHeldUp}
 
 ### Requirement: A refresh updates a held flow to its declaration
 
@@ -1296,15 +1457,18 @@ A refresh SHALL update a flow the record holds where it is, keeping its uuid, to
 - **GIVEN** an installed example flow
 - **WHEN** the set is refreshed with the flow's steps in new places
 - **THEN** the flow has the same uuid, the new places and a new published version
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetFlowsTest::testARefreshUpdatesAHeldFlowWhereItIs}
 
 #### Scenario: the held flow is already published
 - **GIVEN** an installed example flow whose current version is published, by nobody in particular
 - **WHEN** the set is refreshed with a changed declaration
 - **THEN** the changed flow is published as the next version, and the refresh does not refuse it as "Only a draft version can be published"
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by FlowShippedUpdatePublishTest::testAChangedShippedGraphIsPublishedAsTheNextVersion and ExampleSetFlowsBehaviourTest::testUpdateWithAChangeSavesAndPublishesTheShippedUpdate}
 
 #### Scenario: an unchanged declaration
 - **WHEN** the set is refreshed and the flow's declaration did not change
 - **THEN** no new version is published
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetFlowsBehaviourTest::testUpdateWithoutChangesTouchesNothingAndKeepsRunBookkeeping and ExampleSetFlowsTest::testARefreshUpdatesAHeldFlowWhereItIs}
 
 ### Requirement: A fragment may link mail to its objects
 
@@ -1314,6 +1478,7 @@ A fragment MAY declare `emailLinks`. Each row SHALL name `object`, `subject` and
 - **GIVEN** a row on Buurtvereniging Oost: "Subsidieformulier en de lijst met documenten gestuurd.", from Fatma Yildiz's address, 6 okt 16:05, linked by Fatma
 - **WHEN** the set is installed
 - **THEN** the organisation's linked emails list it, and pipelinq's activity shows it as "e-mail, gekoppeld"
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetEmailLinksTest::testALinkIsWrittenOnceAndRemoved}
 
 ### Requirement: A refresh writes only an object whose values differ
 
@@ -1323,16 +1488,19 @@ On `--refresh` a kept object SHALL be written only when the update the refresh w
 - **GIVEN** a set refreshed on 14 October
 - **WHEN** the set is refreshed again on 14 October and nothing on the instance changed
 - **THEN** no kept object SHALL be updated, and every kept object SHALL be counted as `unchanged`
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetRefreshSkipsUnchangedTest::testASameDayRefreshWritesNothing}
 
 #### Scenario: A declared date moves on a later day
 - **GIVEN** a kept object with `reported` declared as `{{date:-1}}`, installed on 13 October
 - **WHEN** the set is refreshed on 16 October
 - **THEN** the object SHALL be written with `reported` 15 October and counted as `refreshed`
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetRefreshSkipsUnchangedTest::testAMovedDateIsStillWritten}
 
 #### Scenario: A value changed on the instance
 - **GIVEN** a kept object whose `title` an editor changed after the last refresh
 - **WHEN** the set is refreshed on the same day
 - **THEN** the object SHALL be written with its declared `title`
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetRefreshSkipsUnchangedTest::testAnInstanceEditIsWrittenBack}
 
 ### Requirement: A fragment may give a task its requester and expiry
 
@@ -1342,11 +1510,13 @@ A fragment's task MAY declare `requester` and `expiresAt`. The check SHALL refus
 - **GIVEN** a fragment declares task "Hoorzitting inplannen" with `requester` `{{cast:anouk.uid}}` and `expiresAt` `{{datetime:9 17:00}}`
 - **WHEN** the set is installed
 - **THEN** the task SHALL name Anouk as its requester and expire nine days after the install day at 17:00
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetTasksTest::testATaskKeepsItsRequesterAndExpiry}
 
 #### Scenario: A requester the set does not know
 - **GIVEN** a fragment's task declares `requester` `{{cast:nobody.uid}}` or an account the set does not create or adopt
 - **WHEN** the set is checked
 - **THEN** the check SHALL refuse the task and write nothing
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetTasksTest::testACheckRefusesAFaultyTaskAndWritesNothing}
 
 ### Requirement: A fragment's flow may quote its own uuid
 
@@ -1356,6 +1526,7 @@ Inside a fragment's flow, `{{flow:self.uuid}}` and its alias `{{flow:self}}` SHA
 - **GIVEN** a fragment's flow whose case-opening step sets `handoffSource` to `planned-series:{{flow:self.uuid}}`
 - **WHEN** the set is installed
 - **THEN** that step SHALL carry `planned-series:` followed by the flow's own uuid
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetFlowsTest::testAFlowQuotesItsOwnUuid}
 
 ### Requirement: A fragment's flow may carry the templates it fills when it runs
 
@@ -1365,11 +1536,13 @@ A flow step reads its item through templates such as `{{ assignee }}`, which the
 - **GIVEN** a fragment's flow whose notification step has recipients `["{{runtime:assignee}}"]`
 - **WHEN** the set is installed
 - **THEN** that step SHALL carry recipients `["{{ assignee }}"]`, and the flow SHALL pass the publish gate
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetValuesTest::testARuntimePlaceholderFillsOnlyInAFlow}
 
 #### Scenario: Outside a flow
 - **GIVEN** an object of a fragment with a field `{{runtime:assignee}}`
 - **WHEN** the set is checked
 - **THEN** the set SHALL be refused with `cannot resolve {{runtime:assignee}}`
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetValuesTest::testARuntimePlaceholderFillsOnlyInAFlow}
 
 ### Requirement: A fragment's flow may name its application and be switched on
 
@@ -1379,6 +1552,7 @@ A fragment's flow MAY declare `applicationSlug` (text) and `enabled` (true or fa
 - **GIVEN** a fragment declares a schedule flow with `applicationSlug` `dossiq-planned-follow-up` and `enabled` true
 - **WHEN** the set is installed
 - **THEN** the flow SHALL carry that slug, be published, and be switched on, and it SHALL first run at its next cron date, not at install
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetFlowsTest::testAFlowMayNameItsApplicationAndBeSwitchedOn}
 
 ### Requirement: A fragment's task may carry the moment it was created
 
@@ -1388,11 +1562,13 @@ A fragment's task MAY declare `createdAt`. The check SHALL refuse a `createdAt` 
 - **GIVEN** a fragment declares task "Hoorzitting inplannen" with `createdAt` `{{datetime:-2 16:20}}` and `claimedAt` `{{datetime:-1 09:05}}`
 - **WHEN** the set is installed
 - **THEN** the task SHALL read as created two days before the install day at 16:20, and its history SHALL list the create entry before the claim
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetTasksTest::testATaskIsWrittenWithTheMomentItWasCreated}
 
 #### Scenario: A claim before the task existed
 - **GIVEN** a fragment's task declares a `claimedAt` that lies before its `createdAt`
 - **WHEN** the set is checked
 - **THEN** the check SHALL refuse the task and write nothing
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetTasksTest::testACheckRefusesAFaultyTaskAndWritesNothing and ExampleSetTaskDatesTest::testClaimedBeforeCreatedIsRefused}
 
 ### Requirement: The record lets go of a held entry the set no longer declares
 
@@ -1402,16 +1578,19 @@ When a fragment is installed, the record SHALL let go of every change and every 
 - **GIVEN** a held change that set a ticket's `slaDeadline`, and a fragment that no longer declares that change
 - **WHEN** the ticket's deadline now holds another value and the set is refreshed
 - **THEN** the install reports nothing lost, names the change as left, and remove does not put the old deadline back
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetGoneDeclarationsTest::testAChangeTheSetNoLongerDeclaresIsLetGo}
 
 #### Scenario: A read state replaced by another one
 - **GIVEN** a held read state that the fragment no longer declares, and that is gone from the instance
 - **WHEN** the set is installed
 - **THEN** the install does not report it missing, and names it as left
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetGoneDeclarationsTest::testAReadStateTheSetNoLongerDeclaresIsLetGo}
 
 #### Scenario: An app outside the plan
 - **GIVEN** a held change of an app whose fragment is not in the plan
 - **WHEN** the set is installed
 - **THEN** the record keeps the change and the report names nothing as left
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetGoneDeclarationsTest::testAnEntryOfAnAppOutsideThePlanIsKept}
 
 ### Requirement: A field that reads back null is not set
 
@@ -1421,6 +1600,7 @@ A held change SHALL count a field that reads back as null as not set, the same a
 - **GIVEN** a held change that wrote `contactRef` where the contract had none
 - **WHEN** `contactRef` reads back as null and the set is refreshed
 - **THEN** `contactRef` is written again, and the change reports refreshed
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetGoneDeclarationsTest::testARefreshWritesAgainAFieldThatReadsBackNull}
 
 ### Requirement: An organisation the set made gains the quota it declares later
 
@@ -1430,16 +1610,19 @@ When the set finds an organisation by its slug, and the record holds that organi
 - **GIVEN** the record holds Waterland as created by the set, and Waterland has no object or user quota
 - **WHEN** the set declares `quota { users: 50, objects: 5000, objectsSchema: case }` and is installed again
 - **THEN** Waterland holds a user quota of 50, an object quota of 5000 and the object quota schema `case`
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetInstanceTest::testAnOrganisationTheSetMadeGainsItsDeclaredQuota and ExampleSetInstanceBehaviourTest::testEnsureFillsMissingQuotaOfAnOrganisationTheSetMade}
 
 #### Scenario: A quota somebody set stays
 - **GIVEN** the record holds Waterland as created by the set, and Waterland has a user quota of 80
 - **WHEN** the set declares a user quota of 50
 - **THEN** Waterland keeps a user quota of 80
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetInstanceTest::testAnOrganisationTheSetMadeGainsItsDeclaredQuota}
 
 #### Scenario: An organisation the set did not make
 - **GIVEN** an organisation with the declared slug that the record does not hold as created
 - **WHEN** the set is installed
 - **THEN** its quota is not written
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetInstanceTest::testAnOrganisationTheSetDidNotMakeKeepsItsQuota}
 
 ### Requirement: An example set's writes are caused as an import of that set
 
@@ -1450,6 +1633,7 @@ Every object write an example set install or refresh makes SHALL be recorded wit
 - WHEN the daily refresh rewrites it the next day
 - THEN the audit row of that update has cause `import` and run `example-set:zuiddrecht`
 - AND the seeded row "Version 4 published" by Lars de Koning keeps its own run
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetInstallerTest::testEveryWriteOfAnInstallAndARefreshIsCausedByTheSet and ExampleSetAuditEntriesTest::testAnEntryIsWrittenOnceByThePersonAndKept}
 
 ### Requirement: A fragment's flow may carry a run that waits on a task
 
@@ -1459,16 +1643,19 @@ A fragment's flow MAY declare, besides finished runs, a waiting run: `status` `s
 - **GIVEN** a fragment declares the bezwaar flow with a waiting run `wacht` on the user-task step `hoorzitting`, and a task with `runUuid` `{{flow:bezwaar.runs.wacht}}` and `nodeId` `hoorzitting`
 - **WHEN** the set is installed
 - **THEN** the run SHALL be `suspended` with a token on `hoorzitting`, its slot SHALL hold the task's uuid, its heartbeat SHALL be set, and the task SHALL carry the run's uuid and the step
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetFlowRunsTest::testAWaitingRunIsWrittenAsALiveWaitAndItsTaskFillsTheSlot}
 
 #### Scenario: A waiting run no task names
 - **GIVEN** a fragment's flow declares a waiting run and no task of the fragment quotes it
 - **WHEN** the set is checked
 - **THEN** the check SHALL refuse the run and write nothing
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetFlowRunsTest::testACheckRefusesAFaultyWaitAndWritesNothing and ExampleSetFlowRunsUnitTest::testAWaitingRunNoTaskNamesIsRefusedWithItsFile}
 
 #### Scenario: A waiting run on a step that is not a user task
 - **GIVEN** a fragment's flow declares a waiting run on a step of type `dossiq.askPerson`
 - **WHEN** the set is checked
 - **THEN** the check SHALL refuse the run and write nothing
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetFlowRunsTest::testACheckRefusesAFaultyWaitAndWritesNothing and ExampleSetFlowRunCheckTest::testASuspendedRunMustWaitOnAUserTaskStep}
 
 ### Requirement: A fragment's task may name the run it waits in and carry its claim
 
@@ -1478,11 +1665,13 @@ A fragment's task MAY declare `runUuid` and `nodeId`, always together, where `no
 - **GIVEN** a fragment's task assigned to Pieter declares `claimedBy` Pieter and `claimedAt` yesterday at 09:05
 - **WHEN** the set is installed
 - **THEN** the task's audit SHALL hold a `claim` entry by Pieter dated yesterday at 09:05
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetTaskClaimTest::testClaimedTaskWritesAuditEntry and ExampleSetFlowRunsTest::testAWaitingRunIsWrittenAsALiveWaitAndItsTaskFillsTheSlot}
 
 #### Scenario: A task names a run and no step
 - **GIVEN** a fragment's task declares `runUuid` and no `nodeId`
 - **WHEN** the set is checked
 - **THEN** the check SHALL refuse the task and write nothing
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetFlowRunsTest::testACheckRefusesAFaultyWaitAndWritesNothing}
 
 ### Requirement: An object may be a draft of a portal subject
 
@@ -1492,11 +1681,13 @@ An object's `data` MAY declare `@self` with exactly two keys: `status` with the 
 - **GIVEN** portaliq's fragment declares a Woo request case with `@self: {status: draft, owner: "portal:{{cast:sanne.uid}}"}`
 - **WHEN** the set is installed
 - **THEN** the case SHALL exist in status `draft`, owned by `portal:sanne.devries`, so the portal offers Sanne to continue it
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetStoreTest::testADraftIsWrittenInStatusDraftForItsScopedOwner}
 
 #### Scenario: A published object cannot be declared this way
 - **GIVEN** an object with `@self: {status: "published"}`
 - **WHEN** the set is checked
 - **THEN** the check SHALL refuse it and nothing SHALL be written
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetStoreTest::testAFaultyDraftDeclarationIsRefusedAndNothingIsWritten and ExampleSetDraftSplitTest::testAStatusOtherThanDraftIsRefused}
 
 ### Requirement: An integer app config entry may be a floor
 
@@ -1506,26 +1697,31 @@ An app config entry with `type: int` MAY carry `atLeast: true`. Install SHALL wr
 - **GIVEN** an app's integer key `counter` holding 7, and an entry `{key: counter, value: "423", type: int, atLeast: true}`
 - **WHEN** the set is installed
 - **THEN** the key SHALL hold 423 and the install SHALL be ok
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetAppConfigAtLeastTest::testALowerCounterIsRaisedToTheFloor}
 
 #### Scenario: A counter above the floor is never lowered
 - **GIVEN** the key `counter` holding 450
 - **WHEN** the set is installed
 - **THEN** the key SHALL still hold 450 and the entry SHALL be reported kept
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetAppConfigAtLeastTest::testAHigherCounterIsNeverLowered}
 
 #### Scenario: A counter the app moved on is not lost, and survives remove
 - **GIVEN** an installed set whose floor raised `counter` to 423, after which the app moved it to 431
 - **WHEN** the install's read-back runs, and later the set is removed
 - **THEN** nothing SHALL be reported lost, and `counter` SHALL still hold 431 after remove
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetAppConfigAtLeastTest::testACounterTheAppMovedOnIsNotLost and ExampleSetAppConfigAtLeastTest::testRemoveLeavesACounterTheAppMovedOn}
 
 #### Scenario: A counter that fell below the floor is lost
 - **GIVEN** an installed floor of 423 and the key now holding 12
 - **WHEN** the install's read-back runs
 - **THEN** the entry SHALL be reported lost
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetAppConfigAtLeastTest::testACounterBelowTheFloorIsLost}
 
 #### Scenario: Only a written integer can be a floor
 - **GIVEN** an entry with `atLeast: true` that is generated or of type `string`
 - **WHEN** the set is gathered
 - **THEN** the set SHALL be refused, naming `atLeast`
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetAppConfigAtLeastTest::testAFloorMustBeAWrittenInteger and ExampleSetAppConfigAtLeastTest::testAGeneratedValueCannotBeAFloor}
 
 ### Requirement: A recorded app config entry follows a floor declared later
 
@@ -1537,16 +1733,19 @@ When a fragment declares an app config entry with `atLeast` and the install reco
 - **THEN** the key SHALL hold 423, the report SHALL say `raised`, and nothing SHALL be reported lost
 - **AND** once the app moves the key to 431, the read-back SHALL report nothing lost
 - **AND** when the key holds 423 and the set is removed, the key SHALL hold 7 again
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetAppConfigAtLeastTest::testARecordedPlainEntryBecomesAFloor}
 
 #### Scenario: A lower recorded floor is raised
 - **GIVEN** a record entry for a floor of 400
 - **WHEN** the set declares a floor of 423 and is installed
 - **THEN** the key SHALL hold 423 and the report SHALL say `raised`
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetAppConfigAtLeastTest::testARecordedLowerFloorIsRaised}
 
 #### Scenario: A key above the floor keeps its value
 - **GIVEN** a record entry written as a plain 402, and the key now at 450
 - **WHEN** the set declares a floor of 423 and is installed
 - **THEN** the key SHALL still hold 450 and nothing SHALL be reported lost
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetAppConfigAtLeastTest::testARecordedEntryAboveTheFloorKeepsItsValue}
 
 ### Requirement: A cast value may hold a day relative to the install day
 
@@ -1555,6 +1754,7 @@ in lists and maps at any depth. A placeholder inside a quoted cast value that qu
 written and MUST be reported as a gap.
 
 #### Scenario: an officer list copied from the cast carries real dates
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetValuesTest::testFillsEveryForm}
 
 - GIVEN a cast organisation `firm` whose `officers` holds `{"name": "Sanne", "since": "{{date:-21}}"}`
 - AND the install day is 2026-10-13
@@ -1563,6 +1763,7 @@ written and MUST be reported as a gap.
 - AND no gap is reported
 
 #### Scenario: a cast value that quotes the cast is a gap
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetValuesTest::testACastValueNeverQuotesTheCast}
 
 - GIVEN a cast entry whose `loop` holds `["{{cast:sanne.bsn}}"]`
 - WHEN a fragment declares `"{{cast:firm.loop}}"`
@@ -1583,10 +1784,12 @@ listener that fails SHALL NOT fail the install.
 - **WHEN** a set that wrote such records through OpenRegister finishes installing
 - **THEN** the app SHALL receive `ExampleSetInstalledEvent` naming the set and itself among the apps
 - **AND** it MAY reconcile its derived state once for the whole set
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetInstallerTest::testAFinishedInstallIsAnnouncedOnceWithItsApps}
 
 #### Scenario: A refused install is not announced
 - **WHEN** an install is refused before it writes anything
 - **THEN** no `ExampleSetInstalledEvent` SHALL be dispatched
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetInstallerTest::testALookupThatTwoRowsAnswerRefusesTheCheckAndWritesNothing}
 
 ### Requirement: The KvK cast places Groenwerk Van Dijk B.V. in Amersfoort
 
@@ -1617,11 +1820,13 @@ businesses with a branch whose bezoekadres is Broodmarkt 12, 3811KX.
 - **GIVEN** the `kvk` set is installed
 - **WHEN** the BAG is searched for postcode 3811KX and huisnummer 12
 - **THEN** exactly one nummeraanduiding SHALL be found, on Broodmarkt in Amersfoort
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by KvkCastTest::testTheSetCarriesTheBagAddressesAndTheirOtherBusinesses}
 
 #### Scenario: Other businesses are registered at the bakery's address
 - **GIVEN** the `kvk` set is installed
 - **WHEN** the KVK branches are searched for an address with postcode 3811KX and huisnummer 12
 - **THEN** at least two branches SHALL be found, none of them Bakkerij De Gouden Korst
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by KvkCastTest::testTheSetCarriesTheBagAddressesAndTheirOtherBusinesses}
 
 ### Requirement: The KvK team lead is in the reporting audience
 
@@ -1635,6 +1840,7 @@ fleet-wide reports such as dossiq's lead time metrics answer him.
 - THEN the answer is 200, not 403
 
 #### Scenario: an existing controllers group survives removal of the set
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetGroupNamesTest::testAnUnnamedExistingGroupGetsTheDeclaredName}
 
 - GIVEN an instance that already has a group `controllers`
 - WHEN the `kvk` example set is installed and then removed
@@ -1651,6 +1857,7 @@ their name as `department`, and a display name without a title.
   Petra Kwakman "handhaving", Lotte de Graaf "deponeringen", Noor El Idrissi "afscherming en privacy" and
   Thomas Akkerman "juridische zaken"
 - **AND** no staff display name starts with "mr."
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by KvkCastTest::testTheCastCarriesTheTeamTodayLines}
 
 ### Requirement: A set's objects belong to the organisation named after the set
 
@@ -1663,11 +1870,13 @@ MUST write the object as before. Objects the install keeps or changes MUST keep 
 - WHEN an administrator installs the set with occ
 - THEN the case "Verlichting fietspad Lindelaan" carries the organisation `zuiddrecht`
 - AND the Zuiddrecht portal lists it under Sanne's Mijn zaken
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetObjectsInTheSetOrganisationTest::testANewObjectIsWrittenForTheOrganisationNamedAfterTheSet}
 
 #### Scenario: No organisation named after the set
 - GIVEN an instance without an organisation whose slug is the set's id
 - WHEN the set is installed
 - THEN each object is written as before
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetObjectsInTheSetOrganisationTest::testWithoutThatOrganisationTheObjectIsWrittenAsBefore}
 
 ### Requirement: A value the store keeps in another form is kept
 
@@ -1677,6 +1886,7 @@ The install's read-back, and the remove's check that a change is still in place,
 - **GIVEN** a change sets `agendaPublishedAt` to `2026-09-15T09:00:00+02:00` and the store keeps `2026-09-15T07:00:00+00:00`
 - **WHEN** the set is installed
 - **THEN** the report SHALL NOT list the field as written but not kept
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetFragmentPartsTest::testAValueStoredInAnotherFormIsNotReportedLost}
 
 ### Requirement: A fragment may declare access links on its objects
 
@@ -1689,11 +1899,13 @@ The check SHALL refuse a row with any other field, without an expiry, with an ex
 - **WHEN** the set is installed
 - **THEN** OpenRegister SHALL hold one active access link on that case, created by Pieter, with that label, capability and expiry
 - **AND** the record SHALL hold its id and uuid, not its anchor
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetAccessLinksAndGrantsTest::testALinkIsMintedAsItsAccountAndRecordedWithoutItsAnchor}
 
 #### Scenario: Removing the set
 - **GIVEN** the set was installed with one access link
 - **WHEN** the set is removed
 - **THEN** the link row SHALL be gone and the report SHALL count one removed access link
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetAccessLinksAndGrantsTest::testRemoveDeletesExactlyTheHeldLinks}
 
 ### Requirement: A fragment may declare grants on its objects
 
@@ -1703,11 +1915,13 @@ A fragment MAY declare `grants`. Each row SHALL name `key`, `object`, `type` (`u
 - **GIVEN** a fragment declares a grant of the Lindelaan Woo case to the group Juridische zaken, shared by Pieter Jansen 11 days before the install day ("6 okt" on the board), ending 14 days after it
 - **WHEN** the set is installed
 - **THEN** the case's grants list SHALL hold a `shared` row for Juridische zaken with `sharedBy` Pieter Jansen, that share time and that expiry
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetAccessLinksAndGrantsTest::testAGrantIsMadeAsItsAccountAndKeptRefreshedAndRemoved}
 
 #### Scenario: An account that may not share
 - **GIVEN** a grant declares `sharedBy` an account that neither owns the case nor holds `grant_manage`
 - **WHEN** the set is installed
 - **THEN** the row SHALL be reported as not written with the sharing service's reason, and the rest of the set SHALL be installed
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetAccessLinksAndGrantsTest::testAGrantTheGuardRefusesIsReportedAndTheSetGoesOn}
 
 ### Requirement: A refresh makes the access links and grants of a set again
 
@@ -1717,6 +1931,7 @@ On `--refresh` the set SHALL delete every access link and grant the record holds
 - **GIVEN** the set's link for Sanne was revoked on the instance
 - **WHEN** the set is refreshed
 - **THEN** the case SHALL hold one active link for Sanne again, ending 29 days after the refresh day
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetAccessLinksAndGrantsTest::testARefreshMintsTheLinkAgainFromTheRefreshDay}
 
 ### Requirement: A change may quote an access link of its fragment
 
@@ -1726,6 +1941,7 @@ A fragment's change MAY contain `{{accessLink:<key>.<field>}}` with the field `i
 - **GIVEN** a fragment declares Sanne's access link and a dossiq `caseShare` of type link, and a change that sets the share's `accessLinkId`, `accessLinkUuid` and `accessLinkUrl` from the link
 - **WHEN** the set is installed
 - **THEN** the Toegang card SHALL list "Link voor Sanne de Vries", and revoking it from the card SHALL revoke the minted link
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetAccessLinksAndGrantsTest::testAChangeQuotesTheMintedLink}
 
 ### Requirement: A date may be anchored to a quarter (REQ-EXS-026)
 

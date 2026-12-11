@@ -40,7 +40,7 @@ interface RetentionEvaluatorInterface {
 	 * @return array{
 	 *     effectiveRetention: string,
 	 *     matchedRule: int|null,
-	 *     expiresAt: string,
+	 *     expiresAt: string|null,
 	 *     aggregationLevel?: string,
 	 *     useRestriction?: array{type: string, description?: string},
 	 *     temporalCoverage?: array{type: string, start: string, end?: string}

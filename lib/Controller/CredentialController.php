@@ -53,7 +53,6 @@ use OCA\OpenRegister\Service\Credential\CredentialUpdateRequestInterface;
 use OCA\OpenRegister\Service\Credential\CredentialUpdateRequests;
 use OCA\OpenRegister\Service\Credential\CredentialUpstreamException;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Service\OrganisationServiceInterface;
 use OCA\OpenRegister\Service\Sharing\ShareGrantee;
 use OCA\OpenRegister\Service\Sharing\ShareListCheck;
 use OCA\OpenRegister\Service\Sharing\SharePrincipalDeriverInterface;
@@ -338,7 +337,7 @@ class CredentialController extends Controller {
 	 *
 	 * @param mixed $entry The catalogue entry.
 	 *
-	 * @return array<string, mixed>|null `{identifier, title, kind, requiresInstanceBaseUrl, preview, origin, status}`, or null.
+	 * @return array<string, mixed>|null `{identifier, title, kind, requiresInstanceBaseUrl, preview, origin, status, icon?}`, or null.
 	 *
 	 * @spec openspec/specs/credential-broker/spec.md
 	 * @spec openspec/specs/app-declared-credential-providers/spec.md#requirement-the-provider-listing-exposes-origin-and-status-but-never-allow-rules
@@ -359,12 +358,13 @@ class CredentialController extends Controller {
 		// person has to name their own server. The allow-rules and the endpoints
 		// stay behind, as they always have: they are an internal guardrail, and
 		// publishing them would tell a caller exactly which paths to probe.
+		// `client-credentials` tells the form to ask for a client id beside the secret.
 		$kind = 'secret';
-		if (trim((string)($entry['kind'] ?? '')) === 'oauth2-token-set') {
-			$kind = 'oauth2-token-set';
+		if (in_array(trim((string)($entry['kind'] ?? '')), ['oauth2-token-set', 'client-credentials'], true) === true) {
+			$kind = trim((string)$entry['kind']);
 		}
 
-		return [
+		$listing = [
 			'identifier' => $identifier,
 			'title' => $this->providerTitle(entry: $entry, identifier: $identifier),
 			'kind' => $kind,
@@ -373,7 +373,35 @@ class CredentialController extends Controller {
 			'origin' => 'catalogue',
 			'status' => DeclaredProviderResolver::STATUS_ADMITTED,
 		];
+
+		$icon = $this->providerIcon(entry: $entry);
+		if ($icon !== null) {
+			$listing['icon'] = $icon;
+		}
+
+		return $listing;
 	}//end providerListing()
+
+	/**
+	 * The icon the Credentials pane draws in a provider's tile, or null.
+	 *
+	 * Presentation only: an SVG path (24x24) from the shipped catalogue. Anything else is left out,
+	 * so the tile keeps the provider's first letter (dossiq#5363).
+	 *
+	 * @param array<string, mixed> $entry The catalogue entry.
+	 *
+	 * @return string|null The SVG path, or null.
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md
+	 */
+	private function providerIcon(array $entry): ?string {
+		$icon = $entry['icon'] ?? null;
+		if (is_string($icon) === false || preg_match('/^[Mm][0-9MmLlHhVvCcSsQqTtAaZz.,\s-]+$/', $icon) !== 1) {
+			return null;
+		}
+
+		return $icon;
+	}//end providerIcon()
 
 	/**
 	 * The title a person reads for one catalogue entry, in their own language.
@@ -942,6 +970,8 @@ class CredentialController extends Controller {
 	/**
 	 * DELETE /api/credentials/{id} — delete the object and its vault secret (owner only).
 	 *
+	 * Refused with 409 and the list of references while an app still points at it (#2706).
+	 *
 	 * @param string $id The credential UUID.
 	 *
 	 * @return JSONResponse An empty success payload, or a static error.
@@ -959,6 +989,11 @@ class CredentialController extends Controller {
 		$uuid  = (string) $existing->getUuid();
 		$scope = $this->scopeOf(data: $existing->getObject());
 
+		$inUse = $this->stillReferenced(uuid: $uuid);
+		if ($inUse !== null) {
+			return $inUse;
+		}
+
 		try {
 			$this->objectService->deleteObject(
 				deletion: new ObjectDeletion(
@@ -974,6 +1009,46 @@ class CredentialController extends Controller {
 
 		return new JSONResponse(['message' => 'Deleted']);
 	}//end destroy()
+
+	/**
+	 * Refuse deleting a credential something still points at, unless `force=true` is sent.
+	 *
+	 * A deleted credential that an app still references fails only at run time,
+	 * with a message that reads as "your key is missing" (#2706). The 409 names
+	 * every reference, so the owner repoints them first. `force=true` deletes
+	 * anyway, for a reference left by an app that is gone.
+	 *
+	 * @param string $uuid The credential UUID.
+	 *
+	 * @return JSONResponse|null A 409 with the references, or null to go ahead.
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md#requirement-a-credential-that-is-still-referenced-is-not-deleted
+	 */
+	private function stillReferenced(string $uuid): ?JSONResponse {
+		$finder = $this->services->platform->references;
+		$force  = $this->request->getParam('force');
+		if ($finder === null || $force === true || $force === 'true' || $force === '1') {
+			return null;
+		}
+
+		$references = $finder->of(credentialId: $uuid);
+		if ($references === []) {
+			return null;
+		}
+
+		$message = 'This credential is still in use. Point these settings at another credential first, or delete with force=true.';
+		if ($this->services->platform->l10n !== null) {
+			$message = $this->services->platform->l10n->t($message);
+		}
+
+		return new JSONResponse(
+			[
+				'message'    => $message,
+				'references' => $references,
+			],
+			Http::STATUS_CONFLICT
+		);
+	}//end stillReferenced()
 
 	/**
 	 * POST /api/credentials/apps/{appId}/register — register/rotate an app signing secret.
@@ -1117,7 +1192,10 @@ class CredentialController extends Controller {
 	 * — this method is deliberately NOT `#[NoCSRFRequired]`, the key difference from the
 	 * token endpoint which is CSRF-exempt for server / cross-runtime callers.
 	 *
-	 * The calling app id is taken from the `appId` body field (the manifest app id); the
+	 * The calling app id is taken from the `appId` body field (the manifest app id). A
+	 * call that carries the per-app session nonce (#2718) is admitted only for the app
+	 * whose page the server rendered it for; within one browser origin that still binds
+	 * the booted page, not the code that sends the call. The
 	 * owner IDOR guard still fires because the broker resolves the owner identity from the
 	 * SESSION user (design D-K: session identity wins unconditionally), so a user can never
 	 * use a credential they do not own via this endpoint. No `actingUserId` is ever
@@ -1140,7 +1218,7 @@ class CredentialController extends Controller {
 		}
 
 		$appId = trim((string)$this->request->getParam('appId', ''));
-		if ($appId === '') {
+		if ($appId === '' || $this->appNonceAdmits(appId: $appId) === false) {
 			return new JSONResponse(['message' => 'Request not permitted'], Http::STATUS_FORBIDDEN);
 		}
 
@@ -1155,6 +1233,38 @@ class CredentialController extends Controller {
 			)
 		);
 	}//end sessionBrokerRequest()
+
+	/**
+	 * Whether the call's per-app session nonce admits the app id it names (#2718).
+	 *
+	 * The nonce comes from the `X-OpenRegister-Broker-Nonce` header or the `appNonce`
+	 * body field; the server minted it for the app whose page it rendered. A nonce
+	 * that does not match refuses the call. A call without one is refused only when
+	 * `broker_session_nonce_required` is on.
+	 *
+	 * @param string $appId The app id the body names.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md
+	 */
+	private function appNonceAdmits(string $appId): bool {
+		$nonces = $this->services->platform->nonce;
+		if ($nonces === null) {
+			return true;
+		}
+
+		$nonce = trim($this->request->getHeader('X-OpenRegister-Broker-Nonce'));
+		if ($nonce === '') {
+			$nonce = trim((string)$this->request->getParam('appNonce', ''));
+		}
+
+		if ($nonce === '') {
+			return $nonces->required() === false;
+		}
+
+		return $nonces->verify(appId: $appId, nonce: $nonce);
+	}//end appNonceAdmits()
 
 	/**
 	 * Read the non-secret connection metadata a create request may carry.

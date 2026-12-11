@@ -240,7 +240,8 @@ final class ServiceRegistrar {
 					db: $container->get('OCP\IDBConnection'),
 					auditTrailMapper: $container->get(\OCA\OpenRegister\Db\AuditTrailMapperInterface::class),
 					secureRandom: $container->get('OCP\Security\ISecureRandom'),
-					auditEntries: $container->get(\OCA\OpenRegister\Kernel\Contracts\Core\AuditEntryWriterInterface::class)
+					auditEntries: $container->get(\OCA\OpenRegister\Kernel\Contracts\Core\AuditEntryWriterInterface::class),
+					ownedObjects: $container->get(\OCA\OpenRegister\Service\User\OwnedObjectsExport::class)
 				),
 				organisationService: $container->get(OrganisationServiceInterface::class)
 			);

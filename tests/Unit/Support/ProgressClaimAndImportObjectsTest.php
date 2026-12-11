@@ -44,6 +44,9 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Db\Schema
  * @uses \OCA\OpenRegister\Service\SchemaImport\ImportedSchemaDefinition
  * @uses \OCA\OpenRegister\Service\SchemaImport\ImportedSchemaHeading
+ * @uses \OCA\OpenRegister\Db\CaseItem
+ * @uses \OCA\OpenRegister\Db\CaseItemAudit
+ * @uses \OCA\OpenRegister\Service\Case\CaseStateChange
  */
 final class ProgressClaimAndImportObjectsTest extends TestCase {
 

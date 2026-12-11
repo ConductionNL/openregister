@@ -38,6 +38,8 @@ use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\ExportTooLargeException;
 use OCA\OpenRegister\Exception\OfficeServerRequiredException;
+use OCA\OpenRegister\Kernel\Contracts\ReadPurposeCheckInterface;
+use OCA\OpenRegister\Kernel\Contracts\ReadPurposeRefusalReaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectExporterInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectExportRequest;
@@ -96,6 +98,32 @@ class ObjectExportController extends Controller {
 	}//end __construct()
 
 	/**
+	 * The refusal of an export whose schema asks for a purpose the request does not carry, or null.
+	 *
+	 * Without a guard in the container (an older one) the export reads as before.
+	 *
+	 * @param Register $register The register exported.
+	 * @param Schema   $schema   The schema exported.
+	 *
+	 * @return JSONResponse|null The refusal, or null when the export may proceed.
+	 *
+	 * @spec openspec/specs/verwerkingsregister-api/spec.md
+	 */
+	private function purposeRefusal(Register $register, Schema $schema): ?JSONResponse {
+		if ($this->container->has(ReadPurposeCheckInterface::class) === false) {
+			return null;
+		}
+
+		try {
+			$this->container->get(ReadPurposeCheckInterface::class)->enforce(register: $register, schema: $schema);
+		} catch (ReadPurposeRefusalReaderInterface $refusal) {
+			return new JSONResponse(data: $refusal->toResponseBody(), statusCode: $refusal->getStatusCode());
+		}
+
+		return null;
+	}//end purposeRefusal()
+
+	/**
 	 * Export objects to specified format
 	 *
 	 * @param string $register The register slug or identifier
@@ -151,6 +179,13 @@ class ObjectExportController extends Controller {
 			// register a boundary: a fallback lookup would be a second, unscoped
 			// chance to find *a* schema with this slug, which is the whole defect.
 			return new JSONResponse(data: ['error' => 'Register or schema not found'], statusCode: 404);
+		}
+
+		// DOELBINDING, before any row is read (#3976): an export answers the
+		// schema's objects in bulk, so it needs the purpose show() needs.
+		$purposeRefusal = $this->purposeRefusal(register: $registerEntity, schema: $schemaEntity);
+		if ($purposeRefusal !== null) {
+			return $purposeRefusal;
 		}
 
 		// WITHOUT A SESSION the public principal exports, through its own path:

@@ -55,6 +55,7 @@ and its `qualityStatus`.
 #### Scenario: Filter by status
 - **WHEN** the request filters `qualityStatus=poor`
 - **THEN** only objects whose materialised `qualityStatus` is `poor` MUST be returned
+- @e2e exclude {no screen: the qualityStatus filter is a query parameter of /api/objects/quality/{register}/{schema} only, and the Data quality page in src/ offers no status filter control, so the filtered listing belongs in Newman; asserted by QualityStatisticsServiceTest::testLowestQualityFiltersByStatus and QualityStatisticsListingGoldenTest::testListingIsPinned and QualityControllerTest::testIndexPassesFilterSortAndPaginationParamsThrough}
 
 #### Scenario: Pagination
 - **WHEN** the request supplies a page size and page offset
@@ -104,6 +105,7 @@ bypass or disable that scoping. Every controller method exposed SHALL be registe
 #### Scenario: Anonymous access is rejected
 - **WHEN** an unauthenticated request hits any MDM read endpoint
 - **THEN** Nextcloud MUST reject it (the endpoints are not `@PublicPage`)
+- @e2e exclude {no screen: an unauthenticated request never reaches a page, it is refused by Nextcloud on the /api/objects/quality and /api/objects/duplicates endpoints, so the rejection belongs in Newman; asserted by QualityControllerTest::testStatsAndIndexCarryAuthAnnotations and DuplicateControllerTest::testIndexCarriesAuthAnnotations}
 
 #### Scenario: Authenticated caller sees only authorised data
 - **WHEN** an authenticated steward calls any MDM read endpoint

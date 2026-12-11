@@ -30,6 +30,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Object;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
 use OCA\OpenRegister\Kernel\Contracts\AdministratorCheck;
 use OCA\OpenRegister\Service\Rbac\ReadRuleTenancy;
 use OCA\OpenRegister\Service\Rbac\AuthorizationRuleEvaluator;
@@ -138,7 +139,7 @@ use Throwable;
  *
  * @spec openspec/specs/rbac-scopes/spec.md
  */
-class PermissionHandler implements PermissionHandlerInterface {
+class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInterface {
 
 	/**
 	 * The verbs that change a stored object, refused on shipped configuration read from another organisation.
@@ -319,8 +320,8 @@ class PermissionHandler implements PermissionHandlerInterface {
 	 * is set to `true`, schemas without an `authorization` block AND without an
 	 * explicit `public: true` opt-in default-CLOSED for these actions for
 	 * authenticated principals (admin still bypasses; object-owner still
-	 * bypasses). Reads remain default-open since `@PublicPage` is the OR-wide
-	 * read model.
+	 * bypasses). Reads are not covered by this flag: they close through the
+	 * separate {@see CONFIG_ENFORCE_DEFAULT_CLOSED_READS} opt-in (#2432).
 	 *
 	 * The flag defaults to `false` for BC: the fleet ships ~15 leaf apps whose
 	 * `*_register.json` files do not yet declare authorization blocks. Flipping
@@ -352,6 +353,29 @@ class PermissionHandler implements PermissionHandlerInterface {
 	 * @var string
 	 */
 	public const CONFIG_ENFORCE_DEFAULT_CLOSED = 'enforce_default_closed';
+
+	/**
+	 * Read actions closed by the separate `enforce_default_closed_reads` opt-in.
+	 *
+	 * @var string[]
+	 */
+	private const DEFAULT_CLOSED_READ_ACTIONS = [
+		'read',
+		'list',
+	];
+
+	/**
+	 * `IAppConfig` key for the opt-in that closes reads on schemas without rules.
+	 *
+	 * `enforce_default_closed` closes writes only. Without this flag `read` and
+	 * `list` stay open to every signed-in caller of the organisation on a schema
+	 * with no authorization block. Set, such a schema reads to its owners and
+	 * administrators only. Default `false`, so no app changes until an operator
+	 * opts in (#2432, Ruben's decision 8 Dec 2026).
+	 *
+	 * @var string
+	 */
+	public const CONFIG_ENFORCE_DEFAULT_CLOSED_READS = 'enforce_default_closed_reads';
 
 	/**
 	 * PermissionHandler constructor.
@@ -1389,11 +1413,12 @@ class PermissionHandler implements PermissionHandlerInterface {
 	/**
 	 * Whether the acting app's principal is granted a create on the schema.
 	 *
-	 * Asked only for a caller without a session, only for `create`, and only while
-	 * {@see AppPrincipalContext} names an app (opened by
-	 * ObjectService::runForOrganisationAsApp()). The rule must name the principal
+	 * Asked only for a caller without a session, only while {@see AppPrincipalContext}
+	 * names an app, and only for a verb that scope admits: `create` for
+	 * ObjectService::runForOrganisationAsApp(), also `read` and `update` for the
+	 * unattended handoff lane. The rule for that verb must name the principal
 	 * `app:<appId>` itself: `public` and `authenticated` are not asked here, and a
-	 * schema without a create rule grants the principal nothing.
+	 * schema without a rule for the verb grants the principal nothing.
 	 *
 	 * @param PermissionCheck $check The check
 	 *
@@ -1405,7 +1430,7 @@ class PermissionHandler implements PermissionHandlerInterface {
 	 */
 	private function appPrincipalGrantsCreate(PermissionCheck $check): bool {
 		$principal = AppPrincipalContext::principal();
-		if ($principal === null || $check->action !== 'create') {
+		if ($principal === null || AppPrincipalContext::admits(verb: $check->action) === false) {
 			return false;
 		}
 
@@ -1414,7 +1439,7 @@ class PermissionHandler implements PermissionHandlerInterface {
 		// verdict for any group, which would open it to every acting app.
 		$authorization = $check->authorization;
 		if (is_array($authorization) === false
-			|| empty($authorization['create']) === true
+			|| empty($authorization[$check->action]) === true
 			|| ($authorization['public'] ?? null) === true
 		) {
 			return false;
@@ -1429,7 +1454,7 @@ class PermissionHandler implements PermissionHandlerInterface {
 
 		if ($granted === true) {
 			$this->data->logger->info(
-				message: '[PermissionHandler] Create admitted for an app principal acting for an organisation',
+				message: '[PermissionHandler] An app principal acting for an organisation was admitted',
 				context: [
 					'file' => __FILE__,
 					'line' => __LINE__,
@@ -1462,6 +1487,11 @@ class PermissionHandler implements PermissionHandlerInterface {
 	 */
 	private function recordAnonymousRefusal(AuthorizationRuleEvaluator $evaluator, PermissionCheck $check, bool $failClosedWrite): void {
 		$authorization = $check->authorization;
+		if (NarrowedAuthorization::defaultRefusesAnonymous(authorization: $authorization, userId: null) === true) {
+			$this->recordDefaultRefusal(evaluator: $evaluator, check: $check);
+			return;
+		}
+
 		$declared = is_array($authorization) === true && $authorization !== [];
 		$cause = 'no-rule';
 		if (is_array($authorization) === true && empty($authorization[$check->action]) === false) {
@@ -1488,6 +1518,39 @@ class PermissionHandler implements PermissionHandlerInterface {
 			]
 		);
 	}//end recordAnonymousRefusal()
+
+	/**
+	 * Record, once per schema per request, that the absent-authorization default refused an anonymous caller.
+	 *
+	 * Says that the default decided it, not a declared rule, and names the remedy. Keyed per schema
+	 * with no verb, and shared with the list path in MagicRbacHandler, so a list endpoint logs one line.
+	 *
+	 * @param AuthorizationRuleEvaluator $evaluator The evaluator holding the per-request memory.
+	 * @param PermissionCheck            $check     The refused check.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/rbac-default-authenticated/spec.md#requirement-a-refusal-on-the-default-must-be-observable
+	 */
+	private function recordDefaultRefusal(AuthorizationRuleEvaluator $evaluator, PermissionCheck $check): void {
+		$schemaId = (string) $check->schema->getId();
+		if ($evaluator->firstRefusal(plane: 'object', entityType: 'schema:' . $schemaId, action: '*', cause: 'absent-default') === false) {
+			return;
+		}
+
+		$this->data->logger->info(
+			message: '[PermissionHandler] ' . AuthorizationRuleEvaluator::ABSENT_DEFAULT_REFUSAL,
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'plane' => 'object',
+				'schemaId' => $schemaId,
+				'schema' => $check->schema->getSlug(),
+				'action' => $check->action,
+				'cause' => 'absent-default',
+			]
+		);
+	}//end recordDefaultRefusal()
 
 	/**
 	 * Whether the `public` group grants the action to a caller who is not a known user.
@@ -2654,6 +2717,21 @@ class PermissionHandler implements PermissionHandlerInterface {
 	}//end clearPermissionCache()
 
 	/**
+	 * Refuse a file write on an archived or frozen object, through the one guard both file doors use.
+	 *
+	 * @param ObjectEntity $object The object that owns the files.
+	 *
+	 * @return void
+	 *
+	 * @throws \OCA\OpenRegister\Exception\ObjectStateWriteException When the object is archived or frozen.
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md#requirement-file-writes-honour-the-frozen-and-archived-marker-req-oas-007
+	 */
+	public function assertFileWritable(ObjectEntity $object): void {
+		(new FileWriteGuard())->assertWritable(object: $object);
+	}//end assertFileWritable()
+
+	/**
 	 * Clear the per-request inheritFromPublic resolution cache.
 	 *
 	 * The cache keys purely on schema id, which is collision-free only while
@@ -3093,9 +3171,21 @@ class PermissionHandler implements PermissionHandlerInterface {
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	private function noRulesVerdict(GroupRuleRequest $request): bool {
-		if ($request->publicOptIn() === true
-			|| in_array(needle: $request->action, haystack: self::DEFAULT_CLOSED_WRITE_ACTIONS, strict: true) === false
-		) {
+		// The absent default requires a signed-in caller (rbac-default-authenticated):
+		// the `public` pseudo-group is admitted only by an explicit opt-in.
+		if ($request->groupId === 'public' && $request->publicOptIn() === false) {
+			return false;
+		}
+
+		if ($request->publicOptIn() === true) {
+			return true;
+		}
+
+		if (in_array(needle: $request->action, haystack: self::DEFAULT_CLOSED_READ_ACTIONS, strict: true) === true) {
+			return $this->isDefaultClosedReadsEnforced() === false;
+		}
+
+		if (in_array(needle: $request->action, haystack: self::DEFAULT_CLOSED_WRITE_ACTIONS, strict: true) === false) {
 			return true;
 		}
 
@@ -3174,6 +3264,25 @@ class PermissionHandler implements PermissionHandlerInterface {
 			return false;
 		}
 	}//end isDefaultClosedEnforced()
+
+	/**
+	 * Whether the `enforce_default_closed_reads` opt-in flag is active.
+	 *
+	 * @return bool True when set; false when unset or appconfig is unreachable.
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-an-operator-can-close-reads-on-schemas-without-rules
+	 */
+	private function isDefaultClosedReadsEnforced(): bool {
+		try {
+			return $this->caller->appConfig->getValueBool(
+				app: self::APP_ID,
+				key: self::CONFIG_ENFORCE_DEFAULT_CLOSED_READS,
+				default: false
+			);
+		} catch (\Throwable $e) {
+			return false;
+		}
+	}//end isDefaultClosedReadsEnforced()
 
 	/**
 	 * Tracks per-process which (action) keys we've already deprecation-warned for.
@@ -3317,7 +3426,12 @@ class PermissionHandler implements PermissionHandlerInterface {
 				return false;
 			}
 
-			return $this->resolveReadGroupIds(authorization: $this->resolveAuthorization(schema: $schema)) === null;
+			$authorization = $this->resolveAuthorization(schema: $schema);
+			if ($this->readsClosedByDefault(authorization: $authorization) === true) {
+				return false;
+			}
+
+			return $this->resolveReadGroupIds(authorization: $authorization) === null;
 		} catch (AuthorizationUnresolvableException $e) {
 			return false;
 		}
@@ -3376,7 +3490,13 @@ class PermissionHandler implements PermissionHandlerInterface {
 				return [];
 			}
 
-			return $this->resolveReadGroupIds(authorization: $this->resolveAuthorization(schema: $schema));
+			$authorization = $this->resolveAuthorization(schema: $schema);
+			if ($this->readsClosedByDefault(authorization: $authorization) === true) {
+				// No reader groups: only the owner, whom getReadableByUsers() adds.
+				return [];
+			}
+
+			return $this->resolveReadGroupIds(authorization: $authorization);
 		} catch (AuthorizationUnresolvableException $e) {
 			$this->data->logger->error(
 				message: '[PermissionHandler] Authorization unresolvable; no readable users resolved (fail-closed)',
@@ -3385,6 +3505,20 @@ class PermissionHandler implements PermissionHandlerInterface {
 			return null;
 		}
 	}//end readerGroupIds()
+
+	/**
+	 * Whether a schema without rules is closed to readers by `enforce_default_closed_reads`.
+	 *
+	 * @param array|null $authorization The resolved authorization block.
+	 *
+	 * @return bool True when the schema declares no rules and the flag is set.
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-an-operator-can-close-reads-on-schemas-without-rules
+	 */
+	private function readsClosedByDefault(?array $authorization): bool {
+		return NarrowedAuthorization::declaresNoRules(authorization: $authorization) === true
+			&& $this->isDefaultClosedReadsEnforced() === true;
+	}//end readsClosedByDefault()
 
 	/**
 	 * Whether the schema limits read to the record's owner: its read list names the owner

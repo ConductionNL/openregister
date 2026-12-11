@@ -627,12 +627,14 @@ class NotificationPreferenceService implements NotificationPreferenceServiceInte
 	}//end declaredChannels()
 
 	/**
-	 * The default of the first group that holds one, at its narrowest scope.
+	 * The group default at the narrowest scope any of the user's groups holds.
 	 *
 	 * Several groups may hold a default for the same kind; the narrowest scope
-	 * wins, and among equally scoped groups the first one the group manager
-	 * returns does. Deliberately not "the strictest wins": a team default is a
-	 * team's decision, not a vote.
+	 * wins across all of them, and among equally scoped groups the first one
+	 * the group manager returns does. So a schema-scoped default of a later
+	 * group beats a global default of an earlier one (#3975 finding 4).
+	 * Deliberately not "the strictest wins": a team default is a team's
+	 * decision, not a vote.
 	 *
 	 * @param PreferenceLookup $lookup   The kind, scopes and channels.
 	 * @param array            $groupIds The user's group ids, in group-manager order.
@@ -642,11 +644,16 @@ class NotificationPreferenceService implements NotificationPreferenceServiceInte
 	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-a-preference-may-be-scoped-to-a-register-a-schema-or-a-declared-domain-req-nrg-003
 	 */
 	private function firstGroupValue(PreferenceLookup $lookup, array $groupIds): ?array {
-		foreach ($groupIds as $groupId) {
-			$group = (string)$groupId;
-			$found = $this->firstScopedValue(lookup: $lookup, read: $this->groupDefaultReader(lookup: $lookup, groupId: $group));
-			if ($found !== null) {
-				return $found + ['layer' => 'group-default', 'group' => $group];
+		$groups = array_map('strval', array_values($groupIds));
+		$scopes = array_map('strval', array_values($lookup->scopes));
+
+		// Every candidate scope, narrowest first, then the global one (null).
+		foreach ([...$scopes, null] as $scope) {
+			foreach ($groups as $group) {
+				$value = $this->groupDefaultReader(lookup: $lookup, groupId: $group)($scope);
+				if ($value !== null) {
+					return ['value' => $value, 'scope' => ($scope ?? 'global'), 'layer' => 'group-default', 'group' => $group];
+				}
 			}
 		}
 

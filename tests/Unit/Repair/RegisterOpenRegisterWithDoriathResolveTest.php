@@ -1,0 +1,97 @@
+<?php
+
+/**
+ * How RegisterOpenRegisterWithDoriath finds Doriath's ApplicationService.
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ */
+
+declare(strict_types=1);
+
+namespace OCA\OpenRegister\Tests\Unit\Repair;
+
+use OCA\OpenRegister\Repair\RegisterOpenRegisterWithDoriath;
+use OCP\App\IAppManager;
+use OCP\IAppConfig;
+use OCP\Security\ICredentialsManager;
+use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
+use ReflectionMethod;
+
+/**
+ * No class means no service; a class the server cannot hand out is a warning, not a crash.
+ *
+ * @covers \OCA\OpenRegister\Repair\RegisterOpenRegisterWithDoriath
+ * @uses   \OCA\OpenRegister\Support\FleetAppId
+ * @uses   \OCA\OpenRegister\AppInfo\ClassAliasMap
+ * @uses   \OCA\OpenRegister\Support\FleetApp\FleetAppProbe
+ * @uses   \OCA\OpenRegister\Support\FleetApp\FleetAppCatalogue
+ */
+class RegisterOpenRegisterWithDoriathResolveTest extends TestCase {
+
+	/**
+	 * The step with the given logger.
+	 *
+	 * @param LoggerInterface $logger The logger.
+	 *
+	 * @return RegisterOpenRegisterWithDoriath
+	 */
+	private function step(LoggerInterface $logger): RegisterOpenRegisterWithDoriath {
+		return new RegisterOpenRegisterWithDoriath(
+			$this->createMock(IAppManager::class),
+			$this->createMock(IAppConfig::class),
+			$this->createMock(ICredentialsManager::class),
+			$logger
+		);
+	}//end step()
+
+	/**
+	 * A service the server does not know comes back as null, without a warning.
+	 *
+	 * @return void
+	 */
+	public function testAnUnknownServiceIsNull(): void {
+		if ((\OC::$server instanceof \OC_FakeServer) === false) {
+			self::markTestSkipped('Needs the unit-test server stub.');
+		}
+
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->never())->method('warning');
+		$step = $this->step(logger: $logger);
+
+		self::assertNull((new ReflectionMethod($step, 'resolveApplicationService'))->invoke($step));
+	}//end testAnUnknownServiceIsNull()
+
+	/**
+	 * A service the server fails to build logs a warning and yields null.
+	 *
+	 * @runInSeparateProcess
+	 * @preserveGlobalState disabled
+	 *
+	 * @return void
+	 */
+	public function testAServiceTheServerCannotBuildIsAWarning(): void {
+		if ((\OC::$server instanceof \OC_FakeServer) === false) {
+			self::markTestSkipped('Needs the unit-test server stub.');
+		}
+
+		foreach (['OCA\\Keepiq\\Service\\ApplicationService', 'OCA\\Doriath\\Service\\ApplicationService'] as $class) {
+			\OC::$server->registerService(
+				$class,
+				static function (): object {
+					throw new \RuntimeException('cannot build');
+				}
+			);
+		}
+
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with(
+			'[RegisterOpenRegisterWithDoriath] failed to resolve Doriath ApplicationService',
+			['error' => 'cannot build']
+		);
+		$step = $this->step(logger: $logger);
+
+		self::assertNull((new ReflectionMethod($step, 'resolveApplicationService'))->invoke($step));
+	}//end testAServiceTheServerCannotBuildIsAWarning()
+}//end class

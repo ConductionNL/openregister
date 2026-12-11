@@ -407,7 +407,9 @@ GET /api/odata (the service document) and GET /api/odata/$metadata SHALL read th
 register in one query per 1,000 ids, with the caller's organisation filter, before they check read
 access and purpose per register/schema pair; each pair's schema SHALL then be the one find() returns
 for that caller, from the request's find cache. A schema id the organisation filter refuses or that
-does not exist SHALL be left to find(), which refuses it as before. Both answers SHALL be byte-identical
+does not exist SHALL be left to find(), which refuses it as before. A schema whose composition cannot be
+resolved (circular, self-referencing or a missing parent) SHALL be left out of the preload the same way,
+so it fails or is skipped per pair as before instead of failing the whole document. Both answers SHALL be byte-identical
 to reading each schema on its own.
 
 #### Scenario: a BI client opens the service on a fleet install
@@ -483,6 +485,22 @@ data (logged at warning level) and MUST NOT abort the whole render.
 - **THEN** the workbook MUST contain an `Overview` cover sheet summarising the dashboard and listing each widget with its source and headline
 - **AND** one additional sheet per widget, each sheet title sanitised to ≤ 31 chars with `: \ / ? * [ ]` replaced
 - **AND** CSV output MUST be written with a UTF-8 BOM and concatenate every sheet
+
+### Requirement: Statistics widgets render server-side (REQ-RBE-STAT-001)
+
+A widget whose `dataSource.mode` is `statistics` names its read in `dataSource.endpoint`: `audit-trail/statistics`, `audit-trail/action-chart-data` or `audit-trail/action-distribution`, with optional `register`, `schema` (numeric ids) and `hours`. A server-side render (`ReportRenderService`, so also a scheduled report, which renders as its owner) MUST resolve it through `ReportStatisticsResolver` with the same read the live dashboard endpoint makes, and the live view MUST call that endpoint (`/api/dashboard/statistics/audit-trail`, `/api/dashboard/charts/audit-trail-actions`, `/api/dashboard/statistics/audit-trail-distribution`). These reads are for administrators and the auditor group: for anyone else, an unknown endpoint, or no signed-in user the widget MUST resolve to `null` ("No data available") without reading. One read per endpoint, register, schema and window per render (openregister#1372).
+
+#### Scenario: an administrator's pdf export shows the audit totals
+- **GIVEN** the audit-trail template's "Events totaal" widget (`endpoint: audit-trail/statistics`)
+- **WHEN** an administrator exports the dashboard as pdf
+- **THEN** the widget carries the audit-trail totals, not "No data available"
+- @e2e exclude server-side render; covered by PHPUnit
+
+#### Scenario: a reader who is no auditor gets no data
+- **GIVEN** a user who is neither an administrator nor in the auditor group
+- **WHEN** the same dashboard renders for them
+- **THEN** the statistics widget resolves to null and no audit read is made
+- @e2e exclude server-side render; covered by PHPUnit
 
 ### Requirement: PDF report rendering MUST go through the office server and copy only text
 

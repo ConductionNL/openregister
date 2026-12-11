@@ -4,6 +4,7 @@
 import {
 	convertInputValue,
 	defaultValueFor,
+	displaysAsDate,
 	inputTypeFor,
 	isValidDate,
 	isValidPropertyValue,
@@ -144,5 +145,26 @@ describe('convertInputValue', () => {
 	it('keeps a picked date when the property has no format', () => {
 		const picked = new Date(2026, 9, 29)
 		expect(convertInputValue(picked, { type: 'string' })).toBe(picked)
+	})
+})
+
+describe('displaysAsDate', () => {
+	it.each([
+		// #2722: an id or relation value is not a date near the epoch
+		[1, undefined, false],
+		[1, { type: 'string', $ref: '#/components/schemas/applicant' }, false],
+		['1', { type: 'string' }, false],
+		[42, { type: 'integer' }, false],
+		['Room 12', { type: 'string' }, false],
+		[1700000000000, undefined, false],
+		['2026-10-29', undefined, true],
+		['2026-10-29T10:00:00Z', { type: 'string' }, true],
+		['2026-10-29 10:00:00', undefined, true],
+		['2026-13-45', undefined, false],
+		[1700000000000, { type: 'string', format: 'date-time' }, true],
+		['not a date', { type: 'string', format: 'date' }, false],
+		[true, { type: 'string', format: 'date' }, false],
+	])('%j with %j is %s', (value, property, expected) => {
+		expect(displaysAsDate(value, property)).toBe(expected)
 	})
 })

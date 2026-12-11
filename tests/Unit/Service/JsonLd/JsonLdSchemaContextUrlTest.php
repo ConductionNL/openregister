@@ -29,6 +29,9 @@ use PHPUnit\Framework\TestCase;
 /**
  * @covers \OCA\OpenRegister\Service\JsonLd\JsonLdContextService::getSchemaContextUrl
  * @uses \OCA\OpenRegister\Service\JsonLd\JsonLdRouteSlug
+ * @uses \OCA\OpenRegister\Db\Register
+ * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Service\JsonLd\JsonLdContextService
  */
 final class JsonLdSchemaContextUrlTest extends TestCase {
 

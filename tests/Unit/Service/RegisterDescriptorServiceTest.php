@@ -818,4 +818,104 @@ class RegisterDescriptorServiceTest extends TestCase {
 		$this->assertSame('fixtureapp', DescriptorConfigIds::forFile(appId: 'fixtureapp', file: 'merge_operation_register.json'));
 		$this->assertSame('openregister.dsar-policy-packs', DescriptorConfigIds::forFile(appId: 'openregister', file: 'dsar_policy_pack_register.json'));
 	}
+
+	/**
+	 * A mock re-import for an app that ships no mock descriptor for the slug fails, naming both.
+	 */
+	public function testAMockReimportWithoutAMockDescriptorFails(): void {
+		$this->writeDescriptor(file: 'a_register.json', slug: 'flows', version: '1.0.0');
+		$this->expectApp('fixtureapp');
+		$this->configurationService->expects($this->never())->method('importFromApp');
+
+		$this->assertSame(
+			['outcome' => 'failed', 'reason' => 'fixtureapp ships no mock descriptor declaring register "flows".'],
+			$this->service->reimportMock(appId: 'fixtureapp', slug: 'flows')
+		);
+	}
+
+	/**
+	 * A mock import that throws is reported with its reason, not swallowed.
+	 */
+	public function testAThrowingMockImportIsReportedWithItsReason(): void {
+		$this->writeDescriptor(file: 'a_mock_register.json', slug: 'flows', version: '1.0.0', type: 'mock', objects: 2);
+		$this->expectApp('fixtureapp');
+		$this->configurationService->method('importFromApp')->willThrowException(new RuntimeException('schema clash'));
+
+		$this->assertSame(
+			['outcome' => 'failed', 'reason' => 'schema clash'],
+			$this->service->reimportMock(appId: 'fixtureapp', slug: 'flows')
+		);
+	}
+
+	/**
+	 * A mock import that reports no error but leaves no register behind is a failure; registers
+	 * without a slug are not counted as installed.
+	 */
+	public function testAMockImportWhoseRegisterNeverLandsFails(): void {
+		$this->writeDescriptor(file: 'a_mock_register.json', slug: 'flows', version: '1.0.0', type: 'mock', objects: 2);
+		$this->expectApp('fixtureapp');
+		$this->registerMapper->method('findAll')->willReturn([$this->register('', '1.0.0')]);
+		$this->configurationService->method('importFromApp')->willReturn(['objects' => [1, 2], 'importJobId' => 'job-1']);
+
+		$this->assertSame(
+			[
+				'outcome' => 'failed',
+				'reason' => 'The import reported no error but register "flows" still does not exist.',
+				'importJobId' => 'job-1',
+				'importAppId' => 'fixtureapp.mock',
+			],
+			$this->service->reimportMock(appId: 'fixtureapp', slug: 'flows')
+		);
+	}
+
+	/**
+	 * An app whose path cannot be resolved, or that has no descriptor folder, contributes nothing.
+	 */
+	public function testAnAppWithoutAPathOrDescriptorFolderContributesNothing(): void {
+		$this->appManager->method('getInstalledApps')->willReturn(['gone', 'bare']);
+		$this->appManager->method('getAppPath')->willReturnCallback(
+			function (string $appId): string {
+				if ($appId === 'gone') {
+					throw new RuntimeException('not installed');
+				}
+
+				return $this->appRoot . '/nowhere';
+			}
+		);
+		$this->registerMapper->method('findAll')->willReturn([]);
+
+		$this->assertSame([], $this->service->inventory());
+	}
+
+	/**
+	 * A .json file that is not JSON is skipped with a debug line.
+	 */
+	public function testAFileThatIsNotJsonIsSkipped(): void {
+		file_put_contents($this->appRoot . '/lib/Settings/broken.json', '{not json');
+		$this->expectApp();
+		$this->registerMapper->method('findAll')->willReturn([]);
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('debug')
+			->with('[RegisterDescriptorService] not JSON, skipped: ' . $this->appRoot . '/lib/Settings/broken.json');
+		$service = new RegisterDescriptorService(
+			$this->appManager,
+			$this->registerMapper,
+			new RegisterImporters(
+				$this->configurationService,
+				new CountedRegisterImport(
+					catalog: new SchemaCatalog(registers: $this->registerMapper, schemas: $this->schemaMapper, tables: $this->createMock(MagicMapperInterface::class)),
+					decision: $this->decision
+				),
+				new AppRegisterImportRunner(
+					appManager: $this->appManager,
+					containers: $this->containers,
+					configurationService: $this->configurationService,
+					documents: new RegisterDocumentLoader(appManager: $this->appManager)
+				)
+			),
+			$logger
+		);
+
+		$this->assertSame([], $service->inventory());
+	}
 }

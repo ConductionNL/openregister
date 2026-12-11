@@ -22,8 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Architecture;
 
-use OCA\OpenRegister\Service\Bindings\AccessBindings;
 use OCA\OpenRegister\Service\ContractBindings;
+use OCA\OpenRegister\Service\Integration\IntegrationWiring;
 use OCA\OpenRegister\Service\Credential\OAuth2InstanceHost;
 use OCA\OpenRegister\Service\Credential\OAuth2InstanceHostInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -42,7 +42,7 @@ final class K01InterfaceBindingsTest extends TestCase {
 	private const LIB = __DIR__ . '/../../../lib';
 
 	/**
-	 * Interface => the class AccessBindings binds it to.
+	 * Interface => the class IntegrationWiring binds it to.
 	 *
 	 * @var array<class-string, class-string>
 	 */
@@ -92,7 +92,7 @@ final class K01InterfaceBindingsTest extends TestCase {
 	}//end callers()
 
 	/**
-	 * The class implements the interface and the access bindings alias it.
+	 * The class implements the interface and Integrations' own map aliases it.
 	 *
 	 * @param class-string $contract The interface.
 	 *
@@ -103,9 +103,9 @@ final class K01InterfaceBindingsTest extends TestCase {
 		$class = self::BINDINGS[$contract];
 		$this->assertTrue(interface_exists($contract), $contract . ' exists');
 		$this->assertContains($contract, class_implements($class), $class . ' implements ' . $contract);
-		$this->assertArrayHasKey($contract, AccessBindings::BINDINGS);
-		$this->assertSame($class, AccessBindings::BINDINGS[$contract]);
-		$this->assertSame($class, ContractBindings::BINDINGS[$contract]);
+		$this->assertArrayHasKey($contract, IntegrationWiring::BINDINGS);
+		$this->assertSame($class, IntegrationWiring::BINDINGS[$contract]);
+		$this->assertArrayNotHasKey($contract, ContractBindings::BINDINGS);
 	}//end testTheInterfaceIsImplementedAndBound()
 
 	/**
