@@ -1,13 +1,13 @@
 <?php
 
 /**
- * MovedJobStateInterface: what callers outside the Service component ask of MovedJobState.
+ * MovedJobStateInterface: what callers outside Configuration ask of the moved-job state.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @category Service
- * @package  OCA\OpenRegister\Service\Operations
+ * @category Contract
+ * @package  OCA\OpenRegister\Kernel\Contracts\Configuration
  *
  * @author    Conduction Development Team <dev@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -20,7 +20,7 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Service\Operations;
+namespace OCA\OpenRegister\Kernel\Contracts\Configuration;
 
 /**
  * Carrying the per-job-class state to a moved job class, as the repair step

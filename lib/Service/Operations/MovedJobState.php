@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Operations;
 
 use OCA\OpenRegister\Db\JobRunMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Configuration\MovedJobStateInterface;
 
 /**
  * Besides Nextcloud's job list, OpenRegister keys two things by job class: the
