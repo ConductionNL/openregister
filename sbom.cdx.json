@@ -5877,8 +5877,8 @@
       "type": "library",
       "name": "config-array",
       "group": "@eslint",
-      "version": "0.23.6",
-      "bom-ref": "openregister@1.0.0|@eslint/config-array@0.23.6",
+      "version": "0.23.7",
+      "bom-ref": "openregister@1.0.0|@eslint/config-array@0.23.7",
       "licenses": [
         {
           "license": {
@@ -5886,15 +5886,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40eslint/config-array@0.23.6",
+      "purl": "pkg:npm/%40eslint/config-array@0.23.7",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@eslint/config-array/-/config-array-0.23.6.tgz",
+          "url": "https://registry.npmjs.org/@eslint/config-array/-/config-array-0.23.7.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "5ab4c7ee78a823d40f6383591a7b32c2679cb3025d81eab804233beaaa24f558234cedbd66053352f72e24b54f61540ce2e0db68f054d0cdf747d0c8c48f17df"
+              "content": "231d6d9998c0eff3a613b44e01f3917bcde1567aa50f32e96551c58c742de66bcb9b5534dea31ec696b12aa1482f7eb6415df64a83da66a98a42bded76a158db"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -17220,8 +17220,8 @@
     {
       "type": "library",
       "name": "eslint",
-      "version": "10.15.0",
-      "bom-ref": "openregister@1.0.0|eslint@10.15.0",
+      "version": "10.16.0",
+      "bom-ref": "openregister@1.0.0|eslint@10.16.0",
       "licenses": [
         {
           "license": {
@@ -17229,15 +17229,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/eslint@10.15.0",
+      "purl": "pkg:npm/eslint@10.16.0",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/eslint/-/eslint-10.15.0.tgz",
+          "url": "https://registry.npmjs.org/eslint/-/eslint-10.16.0.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "fb95a0e29fb37b7b06d5612b62050eff71f521021f141ca6554034168fd74de04e2d2e9440851e929489f2c751927eceef08e1f386f9e70feba2a6af1f669272"
+              "content": "5eedcf44b1bfc02699599db482413151c36a2f69965ac5d347e2e59f74a87f863d5ae03aefc7c7f61ae543c07a50dc1b4e7b0a74374160e7768f1b7271755319"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -17258,7 +17258,7 @@
           "type": "library",
           "name": "ajv",
           "version": "6.15.0",
-          "bom-ref": "openregister@1.0.0|eslint@10.15.0|ajv@6.15.0",
+          "bom-ref": "openregister@1.0.0|eslint@10.16.0|ajv@6.15.0",
           "licenses": [
             {
               "license": {
@@ -17295,7 +17295,7 @@
           "type": "library",
           "name": "eslint-visitor-keys",
           "version": "5.0.1",
-          "bom-ref": "openregister@1.0.0|eslint@10.15.0|eslint-visitor-keys@5.0.1",
+          "bom-ref": "openregister@1.0.0|eslint@10.16.0|eslint-visitor-keys@5.0.1",
           "licenses": [
             {
               "license": {
@@ -17332,7 +17332,7 @@
           "type": "library",
           "name": "espree",
           "version": "11.2.0",
-          "bom-ref": "openregister@1.0.0|eslint@10.15.0|espree@11.2.0",
+          "bom-ref": "openregister@1.0.0|eslint@10.16.0|espree@11.2.0",
           "licenses": [
             {
               "license": {
@@ -17369,7 +17369,7 @@
           "type": "library",
           "name": "json-schema-traverse",
           "version": "0.4.1",
-          "bom-ref": "openregister@1.0.0|eslint@10.15.0|json-schema-traverse@0.4.1",
+          "bom-ref": "openregister@1.0.0|eslint@10.16.0|json-schema-traverse@0.4.1",
           "licenses": [
             {
               "license": {
