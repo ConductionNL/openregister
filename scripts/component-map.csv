@@ -3685,6 +3685,7 @@ ContextChat/,,ContextChat,,,,,Integrations
 Contract/,,Contract,,,,,Kernel
 Controller/Settings/,,Controller,,,,,Configuration
 Controller/Support/,,Controller,,,,,Core
+Controller/Support/AdministratorOnlyGate.php,,Controller,,,,,Kernel
 Controller/Support/ActionParameters.php,37,Controller,Flows,Flows/Controller/Support/ActionParameters.php,0,,Processes
 Controller/Support/AuthDenialWarning.php,10,Controller,Flows,Flows/Controller/Support/AuthDenialWarning.php,0,,Processes
 Controller/Support/CasePlanRequest.php,13,Controller,Work,Work/Controller/Support/CasePlanRequest.php,0,,Processes
@@ -3779,7 +3780,7 @@ Repair/Support/,,Repair,,,,,Platform
 Repair/Support/ApprovalTaskStores.php,,Repair,,,,,Processes
 Repair/Support/ChainMigrationRun.php,,Repair,,,,,Processes
 Repair/Support/EveryFlow.php,,Repair,,,,,Processes
-Repair/Support/RepairPlatform.php,,Repair,,,,,Core
+Repair/Support/RepairPlatform.php,,Repair,,,,,Kernel
 Search/,,Search,,,,,Search
 Sections/,,Sections,,,,,Platform
 Service/Aggregation/,,Service,,,,,Core
@@ -3925,7 +3926,7 @@ BackgroundJob/DestructionExecutionJobInterface.php,,BackgroundJob,,,,,Compliance
 BackgroundJob/FlowRunRecoveryServices.php,,BackgroundJob,,,,,Processes
 BackgroundJob/FlowRunWorkerServices.php,,BackgroundJob,,,,,Processes
 BackgroundJob/JobHandles.php,,BackgroundJob,,,,,Core
-BackgroundJob/JobRuntime.php,,BackgroundJob,,,,,Core
+BackgroundJob/JobRuntime.php,,BackgroundJob,,,,,Kernel
 BackgroundJob/ProcessingLogPrune.php,,BackgroundJob,,,,,Compliance
 BackgroundJob/RecomputeTimersForCalendarJobServices.php,,BackgroundJob,,,,,Processes
 BackgroundJob/RecordedJobRuntime.php,,BackgroundJob,,,,,Core
