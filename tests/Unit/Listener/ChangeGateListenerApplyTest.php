@@ -33,6 +33,7 @@ use OCA\OpenRegister\Event\TaskSequenceRejectedEvent;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Listener\ChangeGateListener;
+use OCA\OpenRegister\Service\Object\DraftFinder;
 use OCA\OpenRegister\Service\Object\DraftService;
 use OCA\OpenRegister\Service\Object\PermissionCheckInterface;
 use OCP\IGroupManager;
@@ -129,8 +130,11 @@ class ChangeGateListenerApplyTest extends TestCase {
 
 		return new ChangeGateListener(
 			$schemas,
-			new DraftService($this->draftVersions, $this->createMock(PermissionCheckInterface::class)),
-			$this->draftVersions,
+			new DraftFinder(
+				objects: $this->createMock(ObjectOperationsInterface::class),
+				versions: new DraftService($this->draftVersions, $this->createMock(PermissionCheckInterface::class)),
+				versionRows: $this->draftVersions
+			),
 			$session,
 			$this->createMock(IGroupManager::class),
 			$this->logger,
