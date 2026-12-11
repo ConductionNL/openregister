@@ -149,6 +149,15 @@ if [ ! -d apps/e2ecredentials ]; then
 fi
 echo 'placed the e2ecredentials stand-in (disabled)'
 
+# An app that declares one of its own events for the webhooks
+# (fixtures/e2ewebhookevents: boot() calls AppWebhookEvents::declare() and one
+# admin route dispatches the event). Copied in and left DISABLED: only
+# app-declared-webhook-events.spec.ts enables it, for its own tests.
+if [ ! -d apps/e2ewebhookevents ]; then
+	cp -r "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/fixtures/e2ewebhookevents" apps/e2ewebhookevents
+fi
+echo 'placed the e2ewebhookevents stand-in (disabled)'
+
 # A stand-in for the OpenAnonymiser light ExApp (fixtures/openanonymiser_light:
 # an info.xml, no code). OpenRegister detects the ExApp by asking the app
 # manager whether that app id is enabled. Copied in and left DISABLED: only

@@ -222,39 +222,47 @@ MUST carry no more than the schema's rules give the holder, asked without the
 record (read opens read; update opens update and create; delete opens delete;
 no read, no grant). The holder MUST NOT get a view of the record's folder to
 make it: the share is made in the name of the account that owns the folder.
+- @e2e exclude no screen: the special right serves a service account through the sharing API, and its holder is not admitted to the record, so no page of theirs shows it; asserted by GrantManageSpecialRightTest::testAHolderWritesListsAndRevokesAGrantOnARecordItDoesNotOwn and ::testAHolderIsAnsweredCreatedThroughTheController
 
 #### Scenario: A holder may grant what the schema's rules give it, on a private record it cannot read
 - **GIVEN** the same entry, and schema `private-note`'s rules give `records-service` read and update
 - **WHEN** a caller in group `records-service` adds a read-and-update grant for user `reviewer` on a private record it is not otherwise admitted to
 - **THEN** the grant is stored and the caller is given no share of the record's folder
+- @e2e exclude no screen: the special right serves a service account through the sharing API, and its holder is not admitted to the record, so no page of theirs shows it; asserted by GrantManageSpecialRightTest::testAHolderMayGrantWhatTheSchemasRulesGiveItOnAPrivateRecordItCannotRead and ::testTheRightOpensNeitherTheScopeNorALinkNorAnInvitation
 
 #### Scenario: A holder's grant cannot carry more than the schema's rules give it
 - **GIVEN** the same entry, and schema `private-note`'s rules give `records-service` no delete
 - **WHEN** a caller in group `records-service` adds a grant carrying delete
 - **THEN** the request is refused and nothing is written
+- @e2e exclude no screen: the special right serves a service account through the sharing API, and its holder is not admitted to the record, so no page of theirs shows it; asserted by GrantManageSpecialRightTest::testAHoldersGrantCannotCarryAVerbTheSchemasRulesDoNotGiveIt and ::testWithoutACeilingAHolderGrantIsRefused
 
 #### Scenario: The right does not reach a schema it does not name
 - **GIVEN** the same entry
 - **WHEN** the caller adds a grant on a record of schema `case`
 - **THEN** the request is refused
+- @e2e exclude no screen: the special right serves a service account through the sharing API, and its holder is not admitted to the record, so no page of theirs shows it; asserted by GrantManageSpecialRightTest::testTheRightDoesNotReachARecordOfASchemaItDoesNotName
 
 #### Scenario: A caller without the right is refused
 - **GIVEN** a caller who is not the owner, not in the owning group, not an administrator and in no group that holds `grant_manage`
 - **WHEN** the caller lists, adds or revokes a grant through the sharing API
 - **THEN** each answer is HTTP 403 and nothing is written
+- @e2e exclude no screen: the special right serves a service account through the sharing API, and its holder is not admitted to the record, so no page of theirs shows it; asserted by GrantManageSpecialRightTest::testANonHolderIsRefusedWithAForbiddenStatus and ::testARefusedGrantLeavesNoAuditRow
 
 #### Scenario: A grant and its revoke are on the trail
 - **GIVEN** the holder of the right adds a read grant for user `reviewer` and then revokes it
 - **THEN** a `grant_added` and a `grant_revoked` entry name the record, `reviewer` and `admittedAs: special-right`
+- @e2e exclude no screen: the special right serves a service account through the sharing API, and its holder is not admitted to the record, so no page of theirs shows it; asserted by GrantManageSpecialRightTest::testEveryGrantAndRevokeLeavesAnAuditRowNamingHowTheCallerWasAdmitted
 
 #### Scenario: A holder cannot let itself in
 - **WHEN** a holder adds a grant for its own account, or for a group it is in, or names a group it is in as the owning group
 - **THEN** the request is refused and nothing is written
+- @e2e exclude no screen: the special right serves a service account through the sharing API, and its holder is not admitted to the record, so no page of theirs shows it; asserted by GrantManageSpecialRightTest::testAHolderMayNotGrantToItself and ::testAHolderMayNotNameItsOwnGroupAsTheOwner, and GrantManageGuardGoldenTest::testLetsItselfInPinsEveryOutcome
 
 #### Scenario: A holder is not admitted to the record
 - **GIVEN** a holder with no grant on the record and no rule that admits it
 - **WHEN** the holder reads or changes the record
 - **THEN** the record's own rules decide, and the special right is not consulted
+- @e2e exclude no screen: the special right serves a service account through the sharing API, and its holder is not admitted to the record, so no page of theirs shows it; asserted by GrantManageSpecialRightTest::testAHolderIsNotAdmittedToTheRecordItself and ::testTheReadSideDoesNotKnowTheSpecialRight
 
 #### Scenario: An owner and an administrator are unaffected
 - **WHEN** the record's owner or an administrator manages its grants
@@ -275,10 +283,12 @@ kept per group: giving it again replaces the group's entry.
 - **GIVEN** a member of the organisation who is neither its owner nor an administrator
 - **WHEN** they send an authorization block that adds a group to `grant_manage`
 - **THEN** the answer is HTTP 403 and the stored list is unchanged
+- @e2e exclude no screen: the Special rights tab is read-only for a member (EditOrganisation canChangeSpecialRights), so the refused write can only be sent over the API; asserted by OrganisationGrantManageGuardTest::testAMemberMayNotChangeWhoHoldsTheRight and OrganisationSpecialRightsEditTest::testAMemberIsRefusedWith403
 
 #### Scenario: A member drops the key
 - **WHEN** the same member sends an authorization block without `grant_manage` while the stored list is not empty
 - **THEN** the answer is HTTP 403 and the stored list is unchanged
+- @e2e exclude no screen: the Special rights tab is read-only for a member (EditOrganisation canChangeSpecialRights), so the refused write can only be sent over the API; asserted by OrganisationGrantManageGuardTest::testAMemberMayNotChangeWhoHoldsTheRight and ::testARefusedChangeRecordsNothing
 
 #### Scenario: A change of the list is on the trail
 - **WHEN** an administrator or the owner changes the list under `grant_manage`

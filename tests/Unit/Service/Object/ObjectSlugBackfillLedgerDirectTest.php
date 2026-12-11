@@ -136,4 +136,19 @@ class ObjectSlugBackfillLedgerDirectTest extends TestCase
         $this->assertInstanceOf(CompanySearch::class, $search);
         $this->assertSame('Conduction', $search->text());
     }
+
+    public function testAChangeListThatCannotBeEncodedIsNamedUnencodableInTheFailureLog(): void
+    {
+        $register = new Register();
+        $register->setId(3);
+        $schema = new Schema();
+        $schema->setId(7);
+        $changes = [['uuid' => 'obj-0', 'from' => null, 'to' => NAN]];
+
+        $this->ledger(true)->record(new ObjectSlugChangeSet($register, $schema, $changes, ['changed' => 1]));
+
+        $messages = array_column($this->logged, 1);
+        $this->assertNotEmpty($messages);
+        $this->assertStringEndsWith('audit down; changes: [unencodable]', $messages[0]);
+    }
 }
