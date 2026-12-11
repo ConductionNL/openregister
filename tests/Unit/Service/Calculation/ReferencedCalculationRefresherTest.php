@@ -160,7 +160,8 @@ class ReferencedCalculationRefresherTest extends TestCase {
 		return new ReferencedCalculationRefresher(
 			new \OCA\OpenRegister\Db\SchemaCatalog(registers: $registers, schemas: $schemas, tables: $rows),
 			$container,
-			new NullLogger()
+			new NullLogger(),
+			types: new \OCA\OpenRegister\Service\Object\SchemaTypeConverter()
 		);
 	}//end refresher()
 

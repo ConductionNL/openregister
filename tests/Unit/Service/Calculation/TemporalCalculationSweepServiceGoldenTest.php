@@ -133,7 +133,8 @@ class TemporalCalculationSweepServiceGoldenTest extends TestCase {
 				refresher: new TemporalObjectRefresher(
 					recomputer: new CalculationRecomputer(evaluator: $this->evaluator, payloadBuilder: $payloadBuilder, logger: $logger),
 					objectService: $this->objectService,
-					logger: $logger
+					logger: $logger,
+					types: new \OCA\OpenRegister\Service\Object\SchemaTypeConverter()
 				),
 				logger: $logger
 			),

@@ -118,7 +118,8 @@ class TemporalCalculationSweepServiceTest extends TestCase {
 				refresher: new TemporalObjectRefresher(
 					recomputer: new CalculationRecomputer(evaluator: $this->evaluator, payloadBuilder: $this->payloadBuilder, logger: $logger),
 					objectService: $this->objectService,
-					logger: $logger
+					logger: $logger,
+					types: new \OCA\OpenRegister\Service\Object\SchemaTypeConverter()
 				),
 				logger: $logger
 			),
