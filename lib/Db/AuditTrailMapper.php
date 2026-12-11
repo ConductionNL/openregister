@@ -3416,6 +3416,23 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 	}//end recordToolInvocation()
 
 	/**
+	 * Record one MCP tool call, also one refused before it ran (see ToolCallAuditInterface).
+	 *
+	 * @param string               $toolId        The full namespaced tool id.
+	 * @param string               $paramsDigest  SHA-256 digest of the canonical arguments.
+	 * @param array<string, mixed> $resultSummary What happened.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/agent-tool-governance/spec.md#requirement-an-agent-is-held-to-its-tool-grant-on-every-path
+	 */
+	public function recordToolCall(string $toolId, string $paramsDigest, array $resultSummary): void {
+		$this->recordToolInvocation(
+			invocation: new ToolInvocation(toolId: $toolId, paramsDigest: $paramsDigest, resultSummary: $resultSummary)
+		);
+	}//end recordToolCall()
+
+	/**
 	 * The verb of a namespaced tool id: the part after the last dot, or the whole id without one.
 	 *
 	 * @param string $toolId The tool id, e.g. `pipelinq.lead.search`.
