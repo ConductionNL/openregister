@@ -23,11 +23,14 @@ namespace OCA\OpenRegister\Tests\Unit\Listener;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 
+use Closure;
 use Exception;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper\DiscardedAnnotations;
+use OCA\OpenRegister\Db\SchemaMapper\PositionedDeclarationCheck;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationChecksEvent;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationOrder;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaDeclarationChecksInterface;
 use OCA\OpenRegister\Listener\HandoffDeclarationChecksListener;
 use OCP\EventDispatcher\Event;
 use PHPUnit\Framework\TestCase;
@@ -70,6 +73,36 @@ class HandoffDeclarationChecksListenerTest extends TestCase {
 		$this->expectExceptionMessage('handoffContract: handoff-contract-incomplete: ');
 		$event->checks()[1]->check(schema: $schema, discarded: new DiscardedAnnotations());
 	}//end testTheContractSlotRefusesAnIncompleteBinding()
+
+	public function testItAddsThroughCoresPort(): void {
+		$positions = [];
+		$port = new class ($positions) extends Event implements SchemaDeclarationChecksInterface {
+			/**
+			 * @param array<int, int> $positions The slots added, by reference.
+			 */
+			public function __construct(private array &$positions) {
+				parent::__construct();
+			}
+
+			public function addAt(int $position, Closure $check): void {
+				$this->positions[] = $position;
+			}
+		};
+
+		(new HandoffDeclarationChecksListener())->handle(event: $port);
+
+		$this->assertSame([SchemaDeclarationOrder::HANDOFF, SchemaDeclarationOrder::HANDOFF_CONTRACT], $positions);
+	}//end testItAddsThroughCoresPort()
+
+	public function testTheEventAddsAPositionedCheckForThePort(): void {
+		$event = new SchemaDeclarationChecksEvent();
+		$event->addAt(position: SchemaDeclarationOrder::MCP, check: static fn (Schema $schema): null => null);
+
+		$this->assertInstanceOf(SchemaDeclarationChecksInterface::class, $event);
+		$this->assertCount(1, $event->checks());
+		$this->assertInstanceOf(PositionedDeclarationCheck::class, $event->checks()[0]);
+		$this->assertSame(SchemaDeclarationOrder::MCP, $event->checks()[0]->position());
+	}//end testTheEventAddsAPositionedCheckForThePort()
 
 	public function testAnyOtherEventIsIgnored(): void {
 		(new HandoffDeclarationChecksListener())->handle(event: new Event());

@@ -23,6 +23,7 @@ namespace OCA\OpenRegister\Db\SchemaMapper;
 use Closure;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\Core\SchemaDeclarationCheckInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaDeclarationChecksInterface;
 use OCP\EventDispatcher\Event;
 
 /**
@@ -30,7 +31,7 @@ use OCP\EventDispatcher\Event;
  *
  * @spec openspec/specs/runtime-schema-api/spec.md
  */
-final class SchemaDeclarationChecksEvent extends Event {
+final class SchemaDeclarationChecksEvent extends Event implements SchemaDeclarationChecksInterface {
 
 	/**
 	 * The contributed checks, in the order they were added.
@@ -104,6 +105,20 @@ final class SchemaDeclarationChecksEvent extends Event {
 	public function add(SchemaDeclarationCheckInterface $check): void {
 		$this->checks[] = $check;
 	}//end add()
+
+	/**
+	 * Contribute one check in a slot of SchemaDeclarationOrder.
+	 *
+	 * @param int     $position The slot.
+	 * @param Closure $check    Called with the schema and the discarded-annotations collector.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/runtime-schema-api/spec.md
+	 */
+	public function addAt(int $position, Closure $check): void {
+		$this->add(check: new PositionedDeclarationCheck(position: $position, check: $check));
+	}//end addAt()
 
 	/**
 	 * The contributed checks.

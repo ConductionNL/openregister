@@ -4822,7 +4822,7 @@ Service/File/DocumentStoreObjects.php,193,Service,Service,Service/File/DocumentS
 Service/File/DocumentVersions.php,162,Service,Service,Service/File/DocumentVersions.php,0,,Core
 Command/DocumentStoreMoveCommand.php,231,Command,Service,Service/Command/DocumentStoreMoveCommand.php,0,,Core
 Controller/Settings/TranslationSettingsController.php,,Controller,,,,,Configuration
-Db/SchemaMapper/DiscardedAnnotations.php,,Db,,,,,Core
+Db/SchemaMapper/DiscardedAnnotations.php,,Db,,,,,Kernel
 Db/SchemaMapper/LifecycleAnnotationCheck.php,47,Db,,,0,,Processes
 Db/SchemaMapper/PositionedDeclarationCheck.php,19,Db,,,0,,Core
 Db/SchemaMapper/ProcessDeclarationRefusals.php,35,Db,,,0,,Processes
@@ -5705,3 +5705,5 @@ Db/AuditTrail/AuditTrailSealedForm.php,,Db,,,,,Kernel
 Db/AuditTrail/AuditTrailFieldTypes.php,,Db,,,,,Kernel
 Kernel/Contracts/Core/PersonalStateSectionInterface.php,,Kernel,,,,,Core
 Search/Service/ViewPersonalState.php,,Search,,,,,Search
+Db/SchemaMapper/AnnotationFaults.php,,Db,,,,,Kernel
+Db/SchemaMapper/SchemaAnnotation.php,,Db,,,,,Kernel
