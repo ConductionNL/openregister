@@ -108,3 +108,4 @@
 - 2026-12-11T01:26:14Z #9616 (SudoThijn): all three acceptance items on main (arrayContainsSql JSON_CONTAINS both paths, #14048 tmlo, RelatedRowExistsClause per-engine IDENTIFIER_QUOTES); commented, left for author [skip ci]
 - 2026-12-11T01:26:36Z #4039 (WilcoLouwerse): on main via #14111 (chunkOnlyGroups + chunkArmFacetQuery + QueryHandler bucket sum); commented, left for author [skip ci]
 - 2026-12-11T01:27:01Z #1534 (WilcoLouwerse): on main (LinkedEntityService::readableObjects -> filterReadableUuids per register, drops logged); commented, left for author [skip ci]
+- 2026-12-11T01:27:22Z #4038 (WilcoLouwerse): on main via #14071 + #14258; commented, left for author [skip ci]
