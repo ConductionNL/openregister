@@ -690,6 +690,7 @@
   "lib/Kernel/Contracts/ObjectMergerInterface.php",
   "lib/Kernel/Contracts/ObjectMigration.php",
   "lib/Kernel/Contracts/ObjectNameCacheInterface.php",
+  "lib/Kernel/Contracts/ObjectNamesByUuidInterface.php",
   "lib/Kernel/Contracts/ObjectOperationsInterface.php",
   "lib/Kernel/Contracts/ObjectPropertyHistoryInterface.php",
   "lib/Kernel/Contracts/ObjectReadCheckInterface.php",
@@ -941,6 +942,7 @@
   "lib/Search/Db/View.php",
   "lib/Search/Db/ViewMapperInterface.php",
   "lib/Search/Listener/Registrar/SearchListenerRegistrar.php",
+  "lib/Search/ObjectsProvider.php",
   "lib/Search/SearchProviderRegistrar.php",
   "lib/Search/SearchRegistrar.php",
   "lib/Search/Service/Aggregation/AggregationCacheInterface.php",
@@ -1377,11 +1379,11 @@
   "Core": 26264,
   "Files": 1083,
   "Integrations": 5199,
-  "Kernel": 10776,
+  "Kernel": 10782,
   "Notifications": 1374,
   "Platform": 0,
   "Processes": 2123,
-  "Search": 893
+  "Search": 1401
  },
  "kernel_files": [
   "lib/BulkAction/BulkActionInterface.php",
@@ -1750,6 +1752,7 @@
   "lib/Kernel/Contracts/ObjectMergerInterface.php",
   "lib/Kernel/Contracts/ObjectMigration.php",
   "lib/Kernel/Contracts/ObjectNameCacheInterface.php",
+  "lib/Kernel/Contracts/ObjectNamesByUuidInterface.php",
   "lib/Kernel/Contracts/ObjectOperationsInterface.php",
   "lib/Kernel/Contracts/ObjectPropertyHistoryInterface.php",
   "lib/Kernel/Contracts/ObjectReadCheckInterface.php",
@@ -1971,7 +1974,7 @@
   "lib/Support/RouteUrlTemplate.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 12636,
- "total_loc": 550660,
+ "kernel_loc": 12642,
+ "total_loc": 550707,
  "violation_degree": 0.0049
 }

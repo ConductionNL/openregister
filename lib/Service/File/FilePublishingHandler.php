@@ -20,6 +20,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\File;
 
+use DateTime;
+use DateTimeInterface;
 use Exception;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectFinderInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -330,6 +332,7 @@ class FilePublishingHandler {
 					fileId: $fileNode->getId(),
 					sharedBy: $openRegisterUser->getUID(),
 					shareOwner: $openRegisterUser->getUID(),
+					depublished: $this->depublicationDate(fileId: (int)$fileNode->getId()),
 				)
 			);
 
@@ -340,6 +343,26 @@ class FilePublishingHandler {
 			throw new Exception('Failed to create share link: ' . $e->getMessage());
 		}
 	}//end createPublicShare()
+
+	/**
+	 * The end of the file's recorded publication window, which the public share
+	 * takes as its expiration (REQ-FPW-102); null when the file has no window
+	 * end, so the share stays open.
+	 *
+	 * @param int $fileId The Nextcloud file id.
+	 *
+	 * @return DateTime|null The depublication date.
+	 *
+	 * @spec openspec/specs/file-publication-window/spec.md#requirement-a-depublication-date-expires-the-public-share-req-fpw-102
+	 */
+	private function depublicationDate(int $fileId): ?DateTime {
+		$depublished = $this->fileMapper->findByFileId(fileId: $fileId)?->getDepublished();
+		if ($depublished instanceof DateTimeInterface === false) {
+			return null;
+		}
+
+		return DateTime::createFromInterface($depublished);
+	}//end depublicationDate()
 
 	/**
 	 * Unpublish a file by removing public share links.

@@ -25,6 +25,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Object\GroupRuleRequest;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCA\OpenRegister\Service\Object\PermissionCheckOptions;
+use OCA\OpenRegister\Service\Object\TransitionGate;
 
 /**
  * What a caller outside Core asks of the access checks (core.md section 3.2).
@@ -174,4 +175,16 @@ interface ObjectAccessInterface {
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
 	 */
 	public function clearInheritFromPublicCache(?int $schemaId=null): void;
+
+	/**
+	 * Whether a user may perform a lifecycle transition that declares an `authorization` list (fail-closed).
+	 *
+	 * @param TransitionGate $gate   The permitted group ids / `{role}` entries and the schema they belong to.
+	 * @param string|null    $userId Caller uid, or null for an anonymous principal.
+	 *
+	 * @return bool True when the caller is authorised.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-declarative-per-transition-authorization-gate
+	 */
+	public function isTransitionAuthorized(TransitionGate $gate, ?string $userId): bool;
 }//end interface
