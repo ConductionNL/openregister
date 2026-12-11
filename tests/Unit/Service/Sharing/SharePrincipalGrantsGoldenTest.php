@@ -26,6 +26,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Sharing;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers take positional args by convention.
 
+use OCA\OpenRegister\Kernel\Contracts\Core\ShareListGrantsInterface;
 use OCA\OpenRegister\Service\Sharing\ShareGrantee;
 use OCA\OpenRegister\Service\Sharing\ShareListCheck;
 use OCA\OpenRegister\Service\Sharing\SharePrincipalDeriver;
@@ -94,4 +95,11 @@ class SharePrincipalGrantsGoldenTest extends TestCase {
 	public function testGrants(mixed $sharedWith, string $userId, array $groups, array $permissions, bool $expected): void {
 		$this->assertSame($expected, (new SharePrincipalDeriver())->grants(new ShareGrantee($userId, $groups), new ShareListCheck($sharedWith, $permissions)));
 	}//end testGrants()
+
+	#[DataProvider('cases')]
+	public function testGrantsAnyOfThroughThePortAnswersAsGrants(mixed $sharedWith, string $userId, array $groups, array $permissions, bool $expected): void {
+		$port = new SharePrincipalDeriver();
+		$this->assertInstanceOf(ShareListGrantsInterface::class, $port);
+		$this->assertSame($expected, $port->grantsAnyOf($userId, $groups, $sharedWith, $permissions));
+	}//end testGrantsAnyOfThroughThePortAnswersAsGrants()
 }//end class
