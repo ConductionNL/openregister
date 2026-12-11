@@ -1,0 +1,60 @@
+# done-launchpad (cloud) session-20261211T011042-f5cd0c58, 11 Dec 2026 01:10Z-04:35Z. Rig: NC 34.0.7 + PostgreSQL 16, APCu + Redis, php -S :8097 (8 workers, pcov off, router), brute force off; OR main 64f39e8a, launchpad MAIN 0e57370e; tests/e2e/seed.sh + tests/integration/seed.sh, cron once. Playwright 1.65.2 (chromium/ffmpeg 1255/1013 linked to the preinstalled 1243/1011).
+# Newman: launchpad 256/256, flows 525/525, reach-read 798/798, reach-write 955/955 (allowUserDashboards at its default off; with the e2e seed's on, 2 non-admin create/fork reds = rig state), weather-visibility 50/50.
+# Pass A (full suite, --workers=2, 1.9h, box CPU-bound at load 5-11): 2216 passed, 160 failed, 38 skipped, 271 did not run (2685).
+# Pass 2 (--last-failed 431, --workers=1, 30 min cap): 149 passed, 55 failed, 156 skipped, 71 not reached. Known sandbox in the reds: license-header-consistency (reads deployed files), integrations-page (needs integriq), header-search-is-core (Deck), files-widget-actions 50 MB (php -S upload limit), groupfolder-storage-backend, launchpad-ai-dashboard-assistant (hermiq), widget-picker-miniatures (Talk).
+## Still red after pass 2:
+- admin-drawn-tabs.spec.ts:89:2
+- admin-settings-db-failure.spec.ts:122:1
+- admin-settings-persistence.spec.ts:161:1
+- admin-settings-stored-rows.spec.ts:111:1
+- admin-templates-resync-async.spec.ts:215:1
+- allowed-websites-list.spec.ts:419:1
+- app-link-tile-upgrade.spec.ts:137:1
+- cli-commands.spec.ts:370:2
+- dashboard-kiosk-mode.spec.ts:587:2
+- dashboard-sharing-notifier.spec.ts:71:1
+- dashboard-view-analytics-cache.spec.ts:310:2
+- dashboard-view-analytics-history.spec.ts:435:2
+- dashboard-view-analytics-jobs.spec.ts:197:2
+- demo-seed-boards.spec.ts:102:1
+- files-widget-actions.spec.ts:210:1
+- files-widget-listing.spec.ts:308:1
+- footer-customization-render.spec.ts:172:2
+- groupfolder-storage-backend.spec.ts:141:2
+- header-search-is-core.spec.ts:135:2
+- integrations-page.spec.ts:178:2
+- integrations-page.spec.ts:195:2
+- integrations-page.spec.ts:203:2
+- integrations-page.spec.ts:221:2
+- launchpad-adopt-or-abstractions-declared.spec.ts:120:1
+- launchpad-adopt-or-abstractions-declared.spec.ts:73:1
+- launchpad-adopt-or-abstractions-keys.spec.ts:43:1
+- launchpad-ai-dashboard-assistant.spec.ts:195:1
+- launchpad-spend-analytics-widget.spec.ts:214:1
+- legacy-widget-bridge.spec.ts:290:1
+- license-header-consistency.spec.ts:108:1
+- license-header-consistency.spec.ts:124:1
+- license-header-consistency.spec.ts:150:1
+- license-header-consistency.spec.ts:179:1
+- license-header-consistency.spec.ts:205:1
+- license-header-consistency.spec.ts:91:1
+- link-button-widget-form.spec.ts:223:2
+- link-button-widget-form.spec.ts:299:2
+- link-button-widget-form.spec.ts:321:2
+- link-button-widget-form.spec.ts:337:2
+- link-button-widget-form.spec.ts:427:2
+- nc-dashboard-widget.spec.ts:182:2
+- or-absent.spec.ts:217:1
+- people-widget-enumeration.spec.ts:110:1
+- permissions-admin-default.spec.ts:62:1
+- phone-hidden-widgets-many.spec.ts:147:1
+- phone-hidden-widgets-named.spec.ts:92:1
+- public-share-client-ip.spec.ts:267:1
+- public-start-page-default-app.spec.ts:173:1
+- role-feature-permissions-fresh-install.spec.ts:106:1
+- role-feature-permissions-upgrade.spec.ts:188:1
+- scheduled-exports-delivery.spec.ts:380:2
+- scheduled-exports.spec.ts:224:2
+- setup-wizard-cli.spec.ts:303:1
+- setup-wizard.spec.ts:540:2
+- spec-coverage/spec-coverage.spec.ts:348:2
