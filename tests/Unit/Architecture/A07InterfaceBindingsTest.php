@@ -90,6 +90,7 @@ final class A07InterfaceBindingsTest extends TestCase {
 			'getReadableByUsers',
 			'hasGroupPermission',
 			'hasPermission',
+			'hierarchyParentOf',
 			'inheritFromPublicTenantDefault',
 			'isTransitionAuthorized',
 			'matrixRowsFromApps',

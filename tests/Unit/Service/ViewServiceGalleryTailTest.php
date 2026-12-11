@@ -64,7 +64,7 @@ final class ViewServiceGalleryTailTest extends TestCase {
 		$schema->setProperties(['adres' => ['type' => 'string'], 'raw' => 'file']);
 		$schemas = $this->createMock(SchemaMapperInterface::class);
 		$schemas->method('find')->willReturn($schema);
-		$service = new ViewService($mapper, $this->createMock(LoggerInterface::class), $schemas);
+		$service = new ViewService($mapper, $this->createMock(LoggerInterface::class), $schemas, objectAccess: new \OCA\OpenRegister\Tests\Unit\Service\Support\HierarchyOnlyAccess(), viewAlerts: new \OCA\OpenRegister\Service\View\ViewAlertDeclarations());
 
 		$presentation = ['viewType' => 'gallery', 'gallery' => ['titleField' => 'adres', 'coverField' => 'raw']];
 		$this->expectException(InvalidArgumentException::class);

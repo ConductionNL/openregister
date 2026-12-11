@@ -87,4 +87,17 @@ interface ViewAlertsInterface {
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
 	 */
 	public function parse(mixed $raw): ?ViewAlertInterface;
+
+	/**
+	 * The canonical stored form of a declared alert, refusing anything that is not one; null when none is declared.
+	 *
+	 * @param mixed $raw The declared block.
+	 *
+	 * @return array<string, mixed>|null
+	 *
+	 * @throws \OCA\OpenRegister\Exception\InvalidViewAlertException When a declared alert does not read, naming the field.
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function canonical(mixed $raw): ?array;
 }//end interface
