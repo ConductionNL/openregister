@@ -258,7 +258,7 @@ class OperationsConsoleService implements OperationsConsoleServiceInterface {
 	 * @spec openspec/specs/operations-console/spec.md#requirement-every-background-run-is-listed-with-its-outcome-req-aoc-001
 	 */
 	private function notificationsPane(DateTime $since): array {
-		$statuses = $this->notifications->dispatches->countByStatus(since: $since);
+		$statuses = $this->notifications->statistics->countByStatus(since: $since);
 		$delivered = (int)($statuses[self::STATUS_DISPATCHED] ?? 0);
 		$total = array_sum($statuses);
 		$gaps = $this->notifications->templates->gaps();
@@ -524,7 +524,7 @@ class OperationsConsoleService implements OperationsConsoleServiceInterface {
 	 * @return int The queue depth.
 	 */
 	private function queueDepth(): int {
-		return count($this->notifications->queue->findAll());
+		return $this->notifications->statistics->queuedCount();
 	}//end queueDepth()
 
 	/**
