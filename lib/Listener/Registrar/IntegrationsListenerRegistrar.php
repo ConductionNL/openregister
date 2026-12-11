@@ -20,7 +20,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Listener\Registrar;
 
-use OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationChecksEvent;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Event\ObjectLockedEvent;
@@ -77,27 +76,33 @@ final class IntegrationsListenerRegistrar {
 	/**
 	 * The hand-off check on the schema save, in its own slot of SchemaDeclarationOrder.
 	 *
-	 * @param IRegistrationContext $context The registration context.
+	 * The caller names the event, so this component does not depend on the schema mapper for it.
+	 *
+	 * @param IRegistrationContext $context     The registration context.
+	 * @param string               $checksEvent The event class the schema save collects its checks with.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
-	public static function handoffDeclarationChecks(IRegistrationContext $context): void {
-		$context->registerEventListener(SchemaDeclarationChecksEvent::class, HandoffDeclarationChecksListener::class);
+	public static function handoffDeclarationChecks(IRegistrationContext $context, string $checksEvent): void {
+		$context->registerEventListener($checksEvent, HandoffDeclarationChecksListener::class);
 	}//end handoffDeclarationChecks()
 
 	/**
 	 * The MCP check on the schema save, in its own slot of SchemaDeclarationOrder.
 	 *
-	 * @param IRegistrationContext $context The registration context.
+	 * The caller names the event, so this component does not depend on the schema mapper for it.
+	 *
+	 * @param IRegistrationContext $context     The registration context.
+	 * @param string               $checksEvent The event class the schema save collects its checks with.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
-	public static function mcpDeclarationChecks(IRegistrationContext $context): void {
-		$context->registerEventListener(SchemaDeclarationChecksEvent::class, McpDeclarationChecksListener::class);
+	public static function mcpDeclarationChecks(IRegistrationContext $context, string $checksEvent): void {
+		$context->registerEventListener($checksEvent, McpDeclarationChecksListener::class);
 	}//end mcpDeclarationChecks()
 
 	/**

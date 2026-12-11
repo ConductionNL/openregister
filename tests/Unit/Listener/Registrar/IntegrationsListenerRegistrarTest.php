@@ -79,7 +79,7 @@ final class IntegrationsListenerRegistrarTest extends TestCase {
 	#[DataProvider('slots')]
 	public function testTheSlotRegistersItsLines(string $slot, array $expected): void {
 		$context = new RecordingRegistrationContext();
-		IntegrationsListenerRegistrar::$slot($context);
+		self::callSlot(slot: $slot, context: $context);
 
 		$this->assertSame($expected, $this->pairs(context: $context));
 		$this->assertSame([], $context->aliases);
@@ -107,7 +107,7 @@ final class IntegrationsListenerRegistrarTest extends TestCase {
 	public function testEverySlotListenerExists(): void {
 		$context = new RecordingRegistrationContext();
 		foreach (array_keys(self::slots()) as $slot) {
-			IntegrationsListenerRegistrar::$slot($context);
+			self::callSlot(slot: $slot, context: $context);
 		}
 
 		$this->assertCount(22, $context->listeners);
@@ -130,4 +130,21 @@ final class IntegrationsListenerRegistrarTest extends TestCase {
 			$context->listeners
 		);
 	}//end pairs()
+
+	/**
+	 * Call a slot; the declaration-check slots are told the event the schema save collects its checks with.
+	 *
+	 * @param string                       $slot    The slot method.
+	 * @param RecordingRegistrationContext $context The recording context.
+	 *
+	 * @return void
+	 */
+	private static function callSlot(string $slot, RecordingRegistrationContext $context): void {
+		if (str_ends_with($slot, 'DeclarationChecks') === true) {
+			IntegrationsListenerRegistrar::$slot($context, SchemaDeclarationChecksEvent::class);
+			return;
+		}
+
+		IntegrationsListenerRegistrar::$slot($context);
+	}//end callSlot()
 }//end class

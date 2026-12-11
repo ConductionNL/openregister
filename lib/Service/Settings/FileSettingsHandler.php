@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Service\Settings;
 use DateInterval;
 use Exception;
 use InvalidArgumentException;
+use LogicException;
 use OCA\OpenRegister\Kernel\Contracts\AnonymisationMethodsInterface;
 use OCA\OpenRegister\Kernel\Contracts\BackendStatement;
 use OCA\OpenRegister\Kernel\Contracts\CapacityPolicy;
@@ -35,16 +36,15 @@ use OCA\OpenRegister\Exception\PersonRegisterPurposeMissingException;
 use OCA\OpenRegister\Exception\UnknownMaskFormException;
 use OCA\OpenRegister\Exception\UnknownPatternSetException;
 use OCA\OpenRegister\Exception\UploadPartSizeOutOfRangeException;
-use OCA\OpenRegister\Files\Service\File\MaskForm;
 use OCA\OpenRegister\Files\Service\TextExtraction\ExtractionCeiling;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\CapacityPolicyReaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\FileSettingsReaderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Files\FileSettingRulesInterface;
 use OCA\OpenRegister\Kernel\Contracts\Files\RedactionSettingsInterface;
 use OCA\OpenRegister\Kernel\Contracts\UploadSettingsReaderInterface;
 use OCA\OpenRegister\Service\Decision\ReviewAnnotationValidator;
 use OCA\OpenRegister\Service\Decision\ReviewPolicy;
-use OCA\OpenRegister\Service\File\ArchiveBounds;
 use OCP\IAppConfig;
 use RuntimeException;
 use Throwable;
@@ -110,6 +110,14 @@ class FileSettingsHandler implements
 	public const MASK_FORMS_KEY = 'maskForms';
 
 	/**
+	 * The file settings key holding the bounds archives are opened under; the
+	 * rules of its value are Files' (FileSettingRulesInterface::archiveBounds()).
+	 *
+	 * @var string
+	 */
+	public const ARCHIVE_KEY = 'archive';
+
+	/**
 	 * The file settings key holding the text extraction settings, among them the ceiling `maxBytes`.
 	 *
 	 * @var string
@@ -146,7 +154,8 @@ class FileSettingsHandler implements
 	 * entityRecognitionMethod is regex, presidio, openanonymiser, llm or hybrid,
 	 * or auto: an internal "not yet configured" marker resolved at state-query
 	 * time to the recommended backend, never shown as a UI option.
-	 * openAnonymiserPasswordSet is filled in on every read.
+	 * openAnonymiserPasswordSet is filled in on every read, and the archive
+	 * bounds by fileDefaults(): their defaults are Files' rule.
 	 *
 	 * @var array<string, mixed>
 	 */
@@ -180,7 +189,7 @@ class FileSettingsHandler implements
 			'personRegisterBoost' => PersonRegisterSource::DEFAULT_BOOST,
 			'placeRegister' => null,
 		],
-		ArchiveBounds::SETTINGS_KEY => ArchiveBounds::DEFAULTS,
+		self::ARCHIVE_KEY => null,
 		self::UPLOAD_KEY => ['partSizeBytes' => self::DEFAULT_PART_SIZE, 'sessionTtl' => self::DEFAULT_SESSION_TTL],
 	];
 
@@ -192,6 +201,7 @@ class FileSettingsHandler implements
 	 * @param IAppConfig $appConfig Configuration service.
 	 * @param OwnSettingsChangeRecorder|null $changeRecorder Records every save on the audit trail (openregister#4100).
 	 * @param EntityPatternSetSetting|null $patternSets The enabled jurisdiction pattern sets; without one the default is none.
+	 * @param FileSettingRulesInterface|null $rules Files' rules for the archive bounds, mask forms and pattern sets; the container always gives them.
 	 *
 	 * @return void
 	 */
@@ -199,8 +209,36 @@ class FileSettingsHandler implements
 		private readonly IAppConfig $appConfig,
 		private readonly ?OwnSettingsChangeRecorder $changeRecorder = null,
 		private readonly ?EntityPatternSetSetting $patternSets = null,
+		private readonly ?FileSettingRulesInterface $rules = null,
 	) {
 	}//end __construct()
+
+	/**
+	 * Files' rules for the archive bounds, mask forms and pattern sets.
+	 *
+	 * @return FileSettingRulesInterface
+	 *
+	 * @throws LogicException When the handler was built without them.
+	 */
+	private function rules(): FileSettingRulesInterface {
+		if ($this->rules === null) {
+			throw new LogicException('FileSettingsHandler needs the file setting rules (FileSettingRulesInterface).');
+		}
+
+		return $this->rules;
+	}//end rules()
+
+	/**
+	 * The file settings returned when none are stored, and the default of every key on update.
+	 *
+	 * @return array<string, mixed> FILE_DEFAULTS with the archive bounds' defaults.
+	 */
+	private function fileDefaults(): array {
+		$defaults = self::FILE_DEFAULTS;
+		$defaults[self::ARCHIVE_KEY] = $this->rules()->archiveDefaults();
+
+		return $defaults;
+	}//end fileDefaults()
 
 	/**
 	 * Get File Management settings only.
@@ -215,7 +253,7 @@ class FileSettingsHandler implements
 		try {
 			$fileConfig = $this->appConfig->getValueString(AppIdentity::APP_ID, 'fileManagement', '');
 			if (empty($fileConfig) === true) {
-				$defaults = self::FILE_DEFAULTS;
+				$defaults = $this->fileDefaults();
 				$defaults['openAnonymiserPasswordSet'] = $this->hasOpenAnonymiserPassword();
 				$defaults[EntityPatternSetSetting::SETTINGS_KEY] = $this->patternSetSetting()->defaultCodes();
 				return $defaults;
@@ -252,7 +290,7 @@ class FileSettingsHandler implements
 
 		// The archive bounds always read whole: an install saved before they
 		// existed still states the bounds archives are opened under.
-		$fileSettings[ArchiveBounds::SETTINGS_KEY] = ArchiveBounds::fromSettings(fileSettings: $fileSettings)->toArray();
+		$fileSettings[self::ARCHIVE_KEY] = $this->rules()->archiveBounds(fileSettings: $fileSettings);
 
 		// The extraction ceiling always reads as bytes, and an install the repair
 		// step has not reached yet states the ceiling its legacy key held.
@@ -505,7 +543,7 @@ class FileSettingsHandler implements
 	private function submittedFileSettings(array $fileData): array {
 		$stored     = $this->storedFileSettings();
 		$fileConfig = [];
-		foreach (self::FILE_DEFAULTS as $key => $default) {
+		foreach ($this->fileDefaults() as $key => $default) {
 			// A key the save does not name keeps its stored value (PATCH semantics);
 			// a key it names, null included, is taken as sent with null meaning the default.
 			if (array_key_exists($key, $fileData) === false && array_key_exists($key, $stored) === true) {
@@ -518,7 +556,7 @@ class FileSettingsHandler implements
 
 		unset($fileConfig['openAnonymiserPasswordSet']);
 		$fileConfig['batchSize'] = $this->boundedBatchSize(batchSize: $fileConfig['batchSize']);
-		$fileConfig[ArchiveBounds::SETTINGS_KEY] = ArchiveBounds::fromSettings(fileSettings: $fileConfig)->toArray();
+		$fileConfig[self::ARCHIVE_KEY] = $this->rules()->archiveBounds(fileSettings: $fileConfig);
 		$fileConfig = self::withCeiling(fileSettings: $fileConfig, source: $fileData);
 		$fileConfig[self::UPLOAD_KEY] = self::readableUpload(stored: ($stored[self::UPLOAD_KEY] ?? null));
 		if (array_key_exists(self::UPLOAD_KEY, $fileData) === true) {
@@ -765,7 +803,7 @@ class FileSettingsHandler implements
 		}
 
 		if (array_key_exists(self::MASK_FORMS_KEY, $submitted) === true) {
-			$submitted[self::MASK_FORMS_KEY] = MaskForm::normalise(maskForms: $submitted[self::MASK_FORMS_KEY]);
+			$submitted[self::MASK_FORMS_KEY] = $this->rules()->normaliseMaskForms(maskForms: $submitted[self::MASK_FORMS_KEY]);
 		}
 
 		if (array_key_exists(self::MASK_FORMS_KEY, $submitted) === false) {
@@ -821,7 +859,7 @@ class FileSettingsHandler implements
 		}
 
 		try {
-			return MaskForm::normalise(maskForms: $stored);
+			return $this->rules()->normaliseMaskForms(maskForms: $stored);
 		} catch (UnknownMaskFormException) {
 			return [];
 		}
@@ -891,7 +929,7 @@ class FileSettingsHandler implements
 	 * @return EntityPatternSetSetting
 	 */
 	private function patternSetSetting(): EntityPatternSetSetting {
-		return ($this->patternSets ?? new EntityPatternSetSetting());
+		return ($this->patternSets ?? new EntityPatternSetSetting(rules: $this->rules()));
 	}//end patternSetSetting()
 
 	/**
