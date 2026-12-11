@@ -601,3 +601,4 @@
 2026-12-11T02:20:37Z RED prs=14055,14204,14205,14603 main=1f2f927080 integrator-cloud (tree 3d5e45dfef red only on ListenerRegistrationOrderGoldenTest 296 vs 294, main red since #14669 (forms adds listeners, golden not updated), no tree PR touches listeners; added to config/inherited.re; rebuilding)
 2026-12-11T02:31:55Z STALE prs=14055,14204,14205,14603 main=bd11f9b4f9 integrator-cloud (tree a5e72e6d77 GREEN front=skip, floor PASS, checker 64->92, inherited reds only; main moved to 812081d62a; rebuilding)
 2026-12-11T02:43:27Z STALE prs=14055,14204,14205,14603 main=812081d62a integrator-cloud (tree 24c4fe5177 GREEN front=skip, floor PASS, checker 64->92, inherited reds only; #14603 head moved to 051d4484fa, main to e385cc29dc; reselecting)
+2026-12-11T02:55:33Z STALE prs=14055,14204,14205,14603 main=e385cc29dc integrator-cloud (tree d72bc2857c GREEN front=skip, floor PASS, checker 64->92, inherited reds only; main moved to 988ddc7b24; rebuilding)
