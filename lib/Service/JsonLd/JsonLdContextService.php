@@ -29,6 +29,7 @@ namespace OCA\OpenRegister\Service\JsonLd;
 
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Kernel\Contracts\Core\AbsoluteIriCheckInterface;
 use OCP\IURLGenerator;
 
 /**
@@ -38,7 +39,7 @@ use OCP\IURLGenerator;
  *
  * @spec openspec/specs/json-ld-output/spec.md
  */
-class JsonLdContextService implements JsonLdContextServiceInterface {
+class JsonLdContextService implements JsonLdContextServiceInterface, AbsoluteIriCheckInterface {
 
 	/**
 	 * The OpenRegister metadata namespace IRI. Used for the `or:` prefix that

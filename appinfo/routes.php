@@ -825,8 +825,8 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedAliases
         ['name' => 'contacts#match', 'url' => '/api/contacts/match', 'verb' => 'GET'],
         // Contacts leaf: name search over the user's readable address books.
         ['name' => 'contactSearch#search', 'url' => '/api/integrations/contacts/search', 'verb' => 'GET'],
-        // The address CnContactPicker searches ({apiBase}/contacts/search): same action, same rows.
-        ['name' => 'contactSearch#search', 'url' => '/api/contacts/search', 'verb' => 'GET'],
+        // The address CnContactPicker searches ({apiBase}/contacts/search): same action, same rows; its own route name, or the router keeps only one of the two.
+        ['name' => 'contactSearch#search', 'url' => '/api/contacts/search', 'verb' => 'GET', 'postfix' => 'picker'],
         ['name' => 'contacts#cases', 'url' => '/api/integrations/contacts/{contactUid}/cases', 'verb' => 'GET', 'requirements' => ['contactUid' => '[^/]+']],
 
         // Mail sidebar — reverse lookup of OR objects linked to an email.
@@ -1499,6 +1499,9 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedAliases
         ['name' => 'objects#copy', 'url' => '/api/objects/{register}/{schema}/{id}/copy', 'verb' => 'POST', 'requirements' => ['id' => '[^/]+']],
         ['name' => 'objects#lock', 'url' => '/api/objects/{register}/{schema}/{id}/lock', 'verb' => 'POST', 'requirements' => ['id' => '[^/]+']],
         ['name' => 'objects#unlock', 'url' => '/api/objects/{register}/{schema}/{id}/unlock', 'verb' => 'POST', 'requirements' => ['id' => '[^/]+']],
+            // An administrator breaking another holder's lock (user or flow run):
+            // audited as lock.broken with the displaced holder and run. Admin only.
+        ['name' => 'objects#breakLock', 'url' => '/api/objects/{register}/{schema}/{id}/lock/break', 'verb' => 'POST', 'requirements' => ['id' => '[^/]+']],
             // 🔴 THE SAME RELEASE, REACHED BY DELETING THE LOCK. A lock is a
             // resource at `/lock`, and DELETE is the verb a client reaches for;
             // `@conduction/nextcloud-vue`'s `useObjectLock.release()` sent
