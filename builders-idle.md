@@ -506,3 +506,4 @@
 2026-12-11T06:08:47Z helper-dossiq-1 idle: no startable dossiq work, nc-vue dev.109 not out; ended
 2026-12-11T06:22:24Z live-launchpad-1 (session-20261211T061459-c2dc75d1): rig up (NC 34.0.7 + PG16, APCu + Redis, php -S :8080, OR main 0adaa7bb, launchpad main 258af946 incl. #4048). k..z done by the 05:15Z run, a..j held by live-launchpad-2: re-checking main's newest fixes (#4048 targets) and the remaining sandbox reds (license-header-consistency). [skip ci]
 2026-12-11T06:25:12Z live-thematiq-1 (cloud live lane, scheduled run 06:24Z): lease live-thematiq-1 held by session-20261211T052459-3814ec06 (started 06:13:02Z, expires 08:13:02Z, still active); no second instance of lane K=1 started, nothing taken, run ended. [skip ci]
+2026-12-11T06:28:45Z perf-K2 merged openregister#14654: OR Objects 508 -> 473 ms, Audit trails 664 -> 640 ms (nc-vue dev.106 raise), JS bytes unchanged
