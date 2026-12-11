@@ -9790,3 +9790,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-11T09:11:44Z precheck-20261211T074822-022bc63a CONFLICT-DEV #14731 5be4bf74
 2026-12-11T09:17:27Z integrator-20261211T071948-3ebe6da1 RED tree 8c23d56cc3 prs 4 front=ok: Tests: 84676, Assertions: 336485, Failures: 7, Deprecations: 4, PHPUnit Deprecations: 1, N; first failures: OCA\OpenRegister\Tests\Unit\Search\SearchRegistrarTest::testEveryInterfaceIsBoundToItsImplementation
 2026-12-11T09:17:58Z precheck-20261211T074822-022bc63a RED tree dc72e12c03 prs 1 front=ok: Tests: 84676, Assertions: 336483, Errors: 1, Failures: 8, Warnings: 1, Deprecations: 4, PH; first failures: OCA\OpenRegister\Tests\Unit\Search\SearchRegistrarTest::testEveryInterfaceIsBoundToItsImplementation
+2026-12-11T09:19:06Z precheck-20261211T074822-022bc63a CONFLICT-DEV #14735 eecad2e1
