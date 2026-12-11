@@ -19,7 +19,7 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
-    uses: ConductionNL/.github/.github/workflows/release.yml@99340c318acfb51e8d3ec31a2eb1ce571fbac9cf # main 2026-12-11
+    uses: ConductionNL/.github/.github/workflows/release.yml@0fd3dd56ca363df0290d7923ce14ea61f53c4b01 # main 2026-12-11
     with:
       release-type: unstable
       branch-model: main
@@ -30,20 +30,18 @@ jobs:
       # .mailmap maps contributors to personal addresses; git needs it, an
       # installed app does not. ARCHITECTURE.md is contributor documentation.
       extra-rsync-excludes: "--exclude='/.mailmap' --exclude='/ARCHITECTURE.md'"
-    # The shared release workflow declares no `workflow_call.secrets`, and a
-    # caller may only pass secrets the callee declares, so `inherit` is the
-    # only form that reaches it. It reads FLEET_DISPATCH_TOKEN,
-    # NEXTCLOUD_SIGNING_KEY, NEXTCLOUD_SIGNING_CERT and NEXTCLOUD_APPSTORE_TOKEN;
-    # list those here once the callee declares them. The pinned SHA above
-    # keeps a later change to that workflow from reaching these secrets.
-    secrets: inherit
+    secrets:
+      FLEET_DISPATCH_TOKEN: ${{ secrets.FLEET_DISPATCH_TOKEN }}
+      NEXTCLOUD_SIGNING_KEY: ${{ secrets.NEXTCLOUD_SIGNING_KEY }}
+      NEXTCLOUD_SIGNING_CERT: ${{ secrets.NEXTCLOUD_SIGNING_CERT }}
+      NEXTCLOUD_APPSTORE_TOKEN: ${{ secrets.NEXTCLOUD_APPSTORE_TOKEN }}
 
   release:
     if: github.event_name == 'release'
     permissions:
       contents: write
       pull-requests: write
-    uses: ConductionNL/.github/.github/workflows/release.yml@99340c318acfb51e8d3ec31a2eb1ce571fbac9cf # main 2026-12-11
+    uses: ConductionNL/.github/.github/workflows/release.yml@0fd3dd56ca363df0290d7923ce14ea61f53c4b01 # main 2026-12-11
     with:
       release-type: >-
         ${{ contains(github.event.release.tag_name, '-beta.') && 'beta'
@@ -57,13 +55,11 @@ jobs:
       # .mailmap maps contributors to personal addresses; git needs it, an
       # installed app does not. ARCHITECTURE.md is contributor documentation.
       extra-rsync-excludes: "--exclude='/.mailmap' --exclude='/ARCHITECTURE.md'"
-    # The shared release workflow declares no `workflow_call.secrets`, and a
-    # caller may only pass secrets the callee declares, so `inherit` is the
-    # only form that reaches it. It reads FLEET_DISPATCH_TOKEN,
-    # NEXTCLOUD_SIGNING_KEY, NEXTCLOUD_SIGNING_CERT and NEXTCLOUD_APPSTORE_TOKEN;
-    # list those here once the callee declares them. The pinned SHA above
-    # keeps a later change to that workflow from reaching these secrets.
-    secrets: inherit
+    secrets:
+      FLEET_DISPATCH_TOKEN: ${{ secrets.FLEET_DISPATCH_TOKEN }}
+      NEXTCLOUD_SIGNING_KEY: ${{ secrets.NEXTCLOUD_SIGNING_KEY }}
+      NEXTCLOUD_SIGNING_CERT: ${{ secrets.NEXTCLOUD_SIGNING_CERT }}
+      NEXTCLOUD_APPSTORE_TOKEN: ${{ secrets.NEXTCLOUD_APPSTORE_TOKEN }}
 
   # Signs build provenance for the package this run released and attaches it
   # to the release: <package>.sigstore.json (the full sigstore bundle) and

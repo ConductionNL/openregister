@@ -27,16 +27,6 @@ use PHPUnit\Framework\TestCase;
 class SharedWorkflowPinningTest extends TestCase {
 
 	/**
-	 * Workflows allowed to keep `secrets: inherit`, with the reason.
-	 *
-	 * The shared release workflow declares no `workflow_call.secrets`, and a
-	 * caller may only pass secrets the callee declares.
-	 */
-	private const INHERIT_ALLOWED = [
-		'release.yml' => 2,
-	];
-
-	/**
 	 * The workflow files, keyed by file name.
 	 *
 	 * @return array<string, string>
@@ -72,14 +62,14 @@ class SharedWorkflowPinningTest extends TestCase {
 	}//end testSharedWorkflowsArePinnedToACommit()
 
 	/**
-	 * No workflow passes every secret, except where the callee leaves no other way.
+	 * No workflow passes every secret.
 	 *
 	 * @return void
 	 */
 	public function testNoWorkflowInheritsAllSecrets(): void {
 		foreach (self::workflows() as $name => $yaml) {
 			$count = preg_match_all('/^\s*secrets:\s*inherit\s*$/m', $yaml);
-			self::assertSame(self::INHERIT_ALLOWED[$name] ?? 0, $count, "$name passes `secrets: inherit`");
+			self::assertSame(0, $count, "$name passes `secrets: inherit`");
 		}
 	}//end testNoWorkflowInheritsAllSecrets()
 
