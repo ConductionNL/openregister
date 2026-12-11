@@ -30,7 +30,7 @@ use OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorSearchHandler;
 use OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorStatsHandler;
 use OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorStorageHandlerInterface;
 use OCA\OpenRegister\Search\Service\Vectorization\VectorEmbeddings;
-use OCA\OpenRegister\Service\SettingsServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\AppSettingsInterface;
 use OCP\IDBConnection;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -56,9 +56,9 @@ final class VectorEmbeddingsProbeAndBatchTest extends TestCase {
 	/**
 	 * The settings the provider config is read from.
 	 *
-	 * @var SettingsServiceInterface&MockObject
+	 * @var AppSettingsInterface&MockObject
 	 */
-	private SettingsServiceInterface&MockObject $settings;
+	private AppSettingsInterface&MockObject $settings;
 
 	/**
 	 * The logger.
@@ -69,7 +69,7 @@ final class VectorEmbeddingsProbeAndBatchTest extends TestCase {
 
 	protected function setUp(): void {
 		$this->generator = $this->createMock(EmbeddingGeneratorHandler::class);
-		$this->settings  = $this->createMock(SettingsServiceInterface::class);
+		$this->settings  = $this->createMock(AppSettingsInterface::class);
 		$this->logger    = $this->createMock(LoggerInterface::class);
 	}//end setUp()
 
