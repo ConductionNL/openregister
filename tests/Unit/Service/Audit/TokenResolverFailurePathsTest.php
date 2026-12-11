@@ -26,8 +26,8 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Audit;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Db\ConsumerMapperInterface;
-use OCA\OpenRegister\Service\Audit\NamedIdentifier;
-use OCA\OpenRegister\Service\Audit\TokenIdentity;
+use OCA\OpenRegister\Kernel\Contracts\Value\NamedIdentifier;
+use OCA\OpenRegister\Kernel\Contracts\Value\TokenIdentity;
 use OCA\OpenRegister\Service\Audit\TokenResolver;
 use OCA\OpenRegister\Service\Consumer\AccountConsumerLookup;
 use OCP\Authentication\Token\IProvider as ITokenProvider;

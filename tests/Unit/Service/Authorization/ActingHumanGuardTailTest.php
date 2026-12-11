@@ -19,9 +19,9 @@ use DateTime;
 use OCA\OpenRegister\Db\DelegationGrant;
 use OCA\OpenRegister\Db\DelegationGrantMapperInterface;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Service\Audit\NamedIdentifier;
+use OCA\OpenRegister\Kernel\Contracts\Value\NamedIdentifier;
 use OCA\OpenRegister\Service\Audit\TokenContext;
-use OCA\OpenRegister\Service\Audit\TokenIdentity;
+use OCA\OpenRegister\Kernel\Contracts\Value\TokenIdentity;
 use OCA\OpenRegister\Service\Audit\TokenResolver;
 use OCA\OpenRegister\Service\Authorization\ActingHumanContext;
 use OCA\OpenRegister\Service\Authorization\ActingHumanGuard;
@@ -41,9 +41,9 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Db\DelegationGrant
  * @uses \OCA\OpenRegister\Db\Schema
  * @uses \OCA\OpenRegister\Service\AnonymousEvaluationContext
- * @uses \OCA\OpenRegister\Service\Audit\NamedIdentifier
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Value\NamedIdentifier
  * @uses \OCA\OpenRegister\Service\Audit\TokenContext
- * @uses \OCA\OpenRegister\Service\Audit\TokenIdentity
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Value\TokenIdentity
  * @uses \OCA\OpenRegister\Service\Authorization\ActingHumanContext
  * @uses \OCA\OpenRegister\Service\Delegation\DelegationRequest
  * @uses \OCA\OpenRegister\Service\Delegation\DelegationResolver

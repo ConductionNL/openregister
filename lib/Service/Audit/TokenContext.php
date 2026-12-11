@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Audit;
 
+use OCA\OpenRegister\Kernel\Contracts\Value\TokenIdentity;
 use OCA\OpenRegister\Kernel\Contracts\CallingTokenInterface;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\TokenClaimInterface;
 use Throwable;
