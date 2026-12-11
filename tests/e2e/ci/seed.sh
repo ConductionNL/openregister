@@ -161,6 +161,19 @@ php occ app:enable circles
 php occ app:enable collectives
 echo 'enabled collectives'
 
+# Mail, the email integration's required app (integration-email,
+# integration-email-tab.spec.ts): without it a record has no Emails tab. The
+# app store's release for Nextcloud 34, pinned the same way as Calendar. There
+# is no IMAP server here, so fixtures/mail-cache.php writes the rows a sync
+# would leave in Mail's cache tables (one account for admin, an inbox with
+# three messages), which is what the picker and the link endpoint read.
+if [ ! -d apps/mail ]; then
+	curl -sSfL --max-time 300 https://github.com/nextcloud-releases/mail/releases/download/v5.9.3/mail-v5.9.3.tar.gz | tar xz -C apps
+fi
+php occ app:enable mail
+php "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/fixtures/mail-cache.php"
+echo 'enabled mail'
+
 # An app that ships a credential-provider declaration (fixtures/e2ecredentials:
 # an info.xml and lib/Settings/credential-providers.json, no code). Copied in
 # and left DISABLED: only declared-credential-providers.spec.ts enables it, for

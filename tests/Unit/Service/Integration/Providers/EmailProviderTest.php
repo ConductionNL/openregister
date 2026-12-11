@@ -124,6 +124,16 @@ class EmailProviderTest extends TestCase {
 		$this->assertSame('link-table', $this->provider->getStorageStrategy());
 	}//end testGetStorageStrategyReturnsLinkTable()
 
+	/**
+	 * Access to linked mail inherits from object RBAC and the user's own Mail
+	 * accounts, so the provider asks for no permission of its own.
+	 *
+	 * @spec openspec/specs/integration-email/spec.md#scenario-provider-declares-no-extra-permission
+	 */
+	public function testRequiresPermissionIsNull(): void {
+		$this->assertNull($this->provider->requiresPermission());
+	}//end testRequiresPermissionIsNull()
+
 	public function testIsEnabledReturnsTrueWhenMailAvailable(): void {
 		$this->emailLinkService->method('isMailAvailable')->willReturn(true);
 

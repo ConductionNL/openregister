@@ -18,12 +18,14 @@ The system SHALL ship `EmailProvider` registered as DI-tagged `IntegrationProvid
 - **GIVEN** NC Mail app installed
 - **WHEN** `IntegrationRegistry::getEnabled()` is called
 - **THEN** the result MUST include provider with `id='email'`, `group='comms'`, `storageStrategy='link-table'`
+- @e2e exclude a provider method's return value with no screen of its own; asserted by EmailProviderTest (testGetIdReturnsEmail, testGetGroupReturnsComms, testGetStorageStrategyReturnsLinkTable, testIsEnabledReturnsTrueWhenMailAvailable). The screen it drives, the record's Emails tab, is covered by tests/e2e/ci/integration-email-tab.spec.ts
 
 #### Scenario: Provider hidden when Mail is missing
 
 - **GIVEN** NC Mail app not installed
 - **WHEN** `IntegrationRegistry::getEnabled()` is called
 - **THEN** the result MUST NOT include the email provider
+- @e2e tests/e2e/ci/integration-email-tab.spec.ts
 
 ---
 
@@ -35,15 +37,17 @@ The tab SHALL list linked emails by date descending and SHALL provide a "Link ex
 
 - **GIVEN** the tab is open and the user has Mail accounts configured
 - **WHEN** the user clicks "Link existing email", selects an account and folder, and picks a message
-- **THEN** the system MUST POST to `/api/objects/{register}/{schema}/{id}/email` with `{mailAccountId, mailMessageId}`
+- **THEN** the system MUST POST to `/api/objects/{register}/{schema}/{id}/emails` with `{mailAccountId, messageId, messageUid}`
 - **AND** cached subject/sender/date MUST be populated from the Mail API at link time
 - **AND** the email MUST appear in the tab list without reload
+- @e2e tests/e2e/ci/integration-email-tab.spec.ts
 
 #### Scenario: Unlink preserves the email
 
 - **WHEN** the user unlinks a message
 - **THEN** the link record MUST be deleted
 - **AND** the Mail message MUST NOT be touched
+- @e2e tests/e2e/ci/integration-email-tab.spec.ts
 
 ---
 
@@ -85,6 +89,7 @@ Schema property `referenceType: 'email'` SHALL render `CnEmailCard` at `surface=
 
 - **WHEN** `EmailProvider::requiresPermission()` is called
 - **THEN** the system MUST return `null` so access inherits from object RBAC and Mail app access
+- @e2e exclude a provider method's return value with no screen of its own; asserted by EmailProviderTest::testRequiresPermissionIsNull
 
 ### Requirement: Every linked and every sent message records its RFC Message-ID
 
