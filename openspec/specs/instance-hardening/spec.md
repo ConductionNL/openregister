@@ -22,12 +22,14 @@ Publishing a new version SHALL ask every user again.
 - **GIVEN** a published statement at version 2 and a user who has accepted nothing
 - **WHEN** the user opens the application
 - **THEN** the statement is shown, and accepting it records the user, version 2 and the time
+- @e2e exclude OpenRegister renders no hardening screen (REST under /api/hardening, read by the shell or an administrator's tooling; tests/e2e/ci/instance-hardening.spec.ts checks the routes are reachable); asserted by StatementServiceTest::testAPublishedStatementIsAskedOfAUserWhoAcceptedNothing, StatementServiceTest::testAnAcceptanceRecordsTheUserTheVersionAndTheTime and StatementAcceptGoldenTest::testTheVersionInForceIsStoredAndAuditedForTheUser
 
 #### Scenario: a new version asks again
 
 - **GIVEN** a user who accepted version 2
 - **WHEN** version 3 is published and the user returns
 - **THEN** the statement is shown again
+- @e2e exclude OpenRegister renders no hardening screen (REST under /api/hardening, read by the shell or an administrator's tooling; tests/e2e/ci/instance-hardening.spec.ts checks the routes are reachable); asserted by StatementServiceTest::testANewVersionAsksAUserWhoAcceptedTheOldOne
 
 ### Requirement: Administration requires a fresh, expiring authentication (REQ-IHC-002)
 
@@ -42,6 +44,7 @@ required, and elevation SHALL be written to the audit trail.
 - **GIVEN** a signed-in administrator with no elevated session
 - **WHEN** they open the administration surface
 - **THEN** they are asked to authenticate before it renders
+- @e2e exclude OpenRegister renders no hardening screen (REST under /api/hardening, read by the shell or an administrator's tooling; tests/e2e/ci/instance-hardening.spec.ts checks the routes are reachable) (elevation is POST /api/hardening/elevation, no prompt in the app); asserted by ElevationServiceTest::testASignedInAdministratorIsNotElevatedUntilThePasswordIsConfirmed and ElevationAuditGoldenTest::testAConfirmedPasswordIsGrantedAndAudited
 
 #### Scenario: the elevated session lapses
 
@@ -63,6 +66,7 @@ name neither the allowlist nor its entries.
 - **GIVEN** a register declaring that a second factor is required
 - **WHEN** a user without a verified second factor reads it
 - **THEN** the read is refused, naming the requirement
+- @e2e exclude needs a second-factor provider and an enrolled account, which the test stack does not run; asserted by MagicRbacSecondFactorTest::testAReaderWithoutTheFactorListsNothing and MagicRbacSecondFactorTest::testAnAdministratorWithoutTheFactorListsNothingEither; gap: the refusal naming the requirement is not asserted (the list is empty)
 
 #### Scenario: an address outside the allowlist is refused blankly
 
@@ -85,6 +89,7 @@ accordingly.
 - **GIVEN** a party whose address is not verified
 - **WHEN** a notification about their case is sent
 - **THEN** it carries a link and no case data
+- @e2e exclude a notification arriving in an outside inbox; asserted by PartyNotificationServiceTest::testAnUnverifiedAddressLearnsOnlyThatThereIsSomethingToRead
 
 #### Scenario: a tracking pixel does not fire
 
@@ -133,6 +138,7 @@ with a reason; what they wrote stays attributed.
 - **GIVEN** a principal who has written three notes and is then barred
 - **WHEN** the object is read
 - **THEN** the three notes are present and attributed, and no further write by that principal is accepted
+- @e2e exclude OpenRegister renders no hardening screen (REST under /api/hardening, read by the shell or an administrator's tooling; tests/e2e/ci/instance-hardening.spec.ts checks the routes are reachable) (bars are PUT/DELETE /api/hardening/bars/{userId}); asserted by PrincipalBarsTest::testABarIsMadeWithAReasonAndLifted and PrincipalBarsTest::testABarNeedsAReasonAndAnotherAccount; gap: no test reads three notes back after a bar
 
 ### Requirement: The instance reports every control against a declared floor, and refuses a change that weakens one (REQ-IHC-006)
 
@@ -149,12 +155,14 @@ and refusal SHALL be audited.
 - **GIVEN** an instance running without the password policy app
 - **WHEN** an administrator reads the hardening report
 - **THEN** the password controls read `unknown`, they are listed as failing their floor, and the session, rate-limit, brute-force, origin and upload controls each carry a value and a floor
+- @e2e exclude OpenRegister renders no hardening screen (REST under /api/hardening, read by the shell or an administrator's tooling; tests/e2e/ci/instance-hardening.spec.ts checks the routes are reachable); asserted by HardeningReportServiceTest::testAPasswordPolicyThatIsNotRunningReadsUnknownAndFails, HardeningReportServiceGoldenTest::testControlsGolden and HardeningControlRowAndCarriersDirectTest::testAnUnreadControlIsUnknownAndBelowItsFloor
 
 #### Scenario: a weakening is refused and recorded
 
 - **GIVEN** a declared floor of at least 900 seconds on the inbound lockout
 - **WHEN** an administrator sets the lockout to 60 seconds
 - **THEN** the change is refused naming the control and the floor, the lockout stays at its old value, and the audit trail holds the refused attempt
+- @e2e exclude OpenRegister renders no hardening screen (REST under /api/hardening, read by the shell or an administrator's tooling; tests/e2e/ci/instance-hardening.spec.ts checks the routes are reachable); asserted by HardeningSettingsServiceTest::testAWeakeningIsRefusedNeverStoredAndStillAudited and HardeningFloorGuardTest::testTheRefusalNamesTheControlTheFloorAndWhatWasAsked
 
 #### Scenario: the floor cannot be lowered to make a control pass
 
