@@ -56,4 +56,17 @@ final class ViewAlertDeclarations implements ViewAlertsInterface {
 	public function parse(mixed $raw): ?ViewAlertInterface {
 		return ViewAlert::parse(raw: $raw);
 	}//end parse()
+
+	/**
+	 * The canonical stored form of a declared alert; null when none is declared.
+	 *
+	 * @param mixed $raw The declared block.
+	 *
+	 * @return array<string, mixed>|null
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function canonical(mixed $raw): ?array {
+		return ViewAlert::parse(raw: $raw)?->jsonSerialize();
+	}//end canonical()
 }//end class

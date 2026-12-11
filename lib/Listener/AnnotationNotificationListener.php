@@ -50,7 +50,7 @@ use OCA\OpenRegister\Event\ObjectTransitionedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Service\Deferral\DeferredEntryObjectResolverInterface;
 use OCA\OpenRegister\Service\Deferral\ListenerDeferralInterface;
-use OCA\OpenRegister\Notifications\Service\Notification\NotificationRuleDispatcherInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRulesInterface;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 
@@ -77,7 +77,7 @@ class AnnotationNotificationListener implements IEventListener {
 	/**
 	 * Wire the notification dispatcher and the deferral contract.
 	 *
-	 * @param NotificationRuleDispatcherInterface $dispatcher Dispatcher used to fire notifications.
+	 * @param NotificationRulesInterface          $dispatcher Dispatcher used to fire notifications.
 	 * @param SchemaMapperInterface $schemaMapper Schema lookup (request-cached) for the enqueue gate.
 	 * @param ListenerDeferralInterface $deferral Actor-forwarding deferral service.
 	 * @param DeferredEntryObjectResolverInterface|null $objects Finds the object a note was added to; without it `noteAdded` fires nothing.
@@ -85,7 +85,7 @@ class AnnotationNotificationListener implements IEventListener {
 	 * @return void
 	 */
 	public function __construct(
-		private readonly NotificationRuleDispatcherInterface $dispatcher,
+		private readonly NotificationRulesInterface $dispatcher,
 		private readonly SchemaMapperInterface $schemaMapper,
 		private readonly ListenerDeferralInterface $deferral,
 		private readonly ?DeferredEntryObjectResolverInterface $objects = null,
