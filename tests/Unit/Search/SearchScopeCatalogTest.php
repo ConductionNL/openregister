@@ -31,7 +31,7 @@ use OCA\OpenRegister\Db\SchemaCatalogInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Dto\DeepLinkRegistration;
 use OCA\OpenRegister\Search\SearchScopeCatalog;
-use OCA\OpenRegister\Service\DeepLinkRegistryServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AppDeepLinksInterface;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -119,7 +119,7 @@ final class SearchScopeCatalogTest extends TestCase {
 			]
 		);
 
-		$deepLink = $this->createMock(DeepLinkRegistryServiceInterface::class);
+		$deepLink = $this->createMock(AppDeepLinksInterface::class);
 		$deepLink->method('registrations')->willReturn(
 			[
 				new DeepLinkRegistration(appId: 'DossIQ', registerSlug: 'Zaken', schemaSlug: 'case', urlTemplate: '/x'),
@@ -175,7 +175,7 @@ final class SearchScopeCatalogTest extends TestCase {
 		$this->schemas->method('findSearchableIds')->willReturn([5]);
 		$this->schemas->method('findAll')->willReturn([self::schema(5, 'note', 'Note')]);
 		$this->registers->method('findAll')->willReturn([self::register('crm', 'CRM', [5])]);
-		$deepLink = $this->createMock(DeepLinkRegistryServiceInterface::class);
+		$deepLink = $this->createMock(AppDeepLinksInterface::class);
 		$deepLink->method('registrations')->willThrowException(new \RuntimeException('boom'));
 
 		$this->logger->expects(self::once())->method('error')
@@ -212,7 +212,7 @@ final class SearchScopeCatalogTest extends TestCase {
 	 * @return SearchScopeCatalog The catalog.
 	 */
 	private function claiming(array $registrations): SearchScopeCatalog {
-		$deepLink = $this->createMock(DeepLinkRegistryServiceInterface::class);
+		$deepLink = $this->createMock(AppDeepLinksInterface::class);
 		$deepLink->method('registrations')->willReturn($registrations);
 		$l10n = $this->createMock(\OCP\IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);

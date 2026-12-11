@@ -19,7 +19,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Search\Service\Quality;
 
-use OCA\OpenRegister\Service\RegisterScopedSchemaResolverInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaLookupInterface;
 use Throwable;
 
 /**
@@ -39,10 +39,10 @@ class DedupRuleResolver {
 	/**
 	 * Constructor.
 	 *
-	 * @param RegisterScopedSchemaResolverInterface $scopedSchemaResolver Resolves a schema inside its register.
+	 * @param SchemaLookupInterface $scopedSchemaResolver Resolves a schema inside its register.
 	 */
 	public function __construct(
-		private readonly RegisterScopedSchemaResolverInterface $scopedSchemaResolver,
+		private readonly SchemaLookupInterface $scopedSchemaResolver,
 	) {
 	}//end __construct()
 
