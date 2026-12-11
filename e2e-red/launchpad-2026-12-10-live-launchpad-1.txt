@@ -5,3 +5,9 @@
 ## Not taken: links-widget:129,168,662 (lease e2e-launchpad-links-widget held by live-launchpad-2; cause: CnLinksWidgetForm URL field has a label 'URL' but no placeholder any more, and Edit opens 'Widget settings: Links').
 ## SANDBOX: widget-picker-miniatures:111 needs Talk (communities) and dossiq/integriq samples; not on this rig.
 ## Merge: this session's merge call is refused by its permission check; MERGE PLEASE queued for #3999 #4001-#4007 #4010 #4011 #4013.
+# 2026-12-10T23:30Z-2026-12-11T00:40Z (same lane, rig rebuilt on main b666f02c after a worker restart)
+## DUPLICATES closed: #3999 (= #3993 fba5afb0, same Enter-key menu fix, merged 22:52 while this lane verified on the older main) and #4015 (= #3989 b2304c4b, Newman flows Apps/LaunchPad path). Lesson: refresh the rig's main before opening PRs.
+## Re-verified on b666f02c: #4001-#4007 #4010 #4011 #4013, 10 files 134/134 green. #4001 merged 00:11Z.
+## Newman on 52cbf8b4: launchpad 256/0, reach-read 798/0, flows 525/3 (fixed on main by #3989), reach-write 955/2 (allowUserDashboards left on by the Playwright global setup on a shared rig, as 8 Dec; not an app red).
+## Slice 2: 41 spec files that use edit mode / Edit, not in slice 1, --retries=1: 296 passed, 8 failed, 14 skipped, 2 did not run (34 min). Fixed (Widget settings drift): #4022 video-widget 18/18, #4023 welcome-banner-edit 1/1, #4025 tile-quick-search-widget 24/24.
+## FREE TO TAKE (not diagnosed past the first look): dashboard-title-widget.spec.ts:199 'in edit mode the title says Fixed and its menu holds Configure only' (2 menuitems, expects 1); video-widget-files.spec.ts:212 'Detected: Nextcloud File' not shown in the Set up widget dialog after picking a Nextcloud file.
