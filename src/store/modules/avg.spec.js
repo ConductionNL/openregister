@@ -2,6 +2,7 @@ import axios from '@nextcloud/axios'
 import { createPinia, setActivePinia } from 'pinia'
 import {
 	CASE_LIFECYCLE_TRANSITIONS,
+	lifecycleTransitions,
 	resolveGroundOptions,
 	resolveStatusLabel,
 	resolveTemplateRef,
@@ -108,6 +109,48 @@ describe('AVG store — DSAR case management', () => {
 				tr.from.includes('received'),
 			)
 			expect(fromReceived.map((t) => t.action)).not.toContain('finaliseDenial')
+		})
+	})
+
+	// dsar-case-lifecycle 'State set is config, not hard-coded'.
+	describe('lifecycle from the case schema', () => {
+		const schema = (transitions) => ({ slug: 'dataSubjectRequest', configuration: { 'x-openregister-lifecycle': { field: 'status', transitions } } })
+
+		it('reads the declared transitions, so a renamed state gets its buttons', () => {
+			const transitions = lifecycleTransitions(schema({
+				triage: { from: ['intake'], to: 'checking' },
+				finaliseDenial: { from: ['denial-drafted'], to: 'refused' },
+				broken: { from: ['intake'] },
+			}))
+			expect(transitions).toEqual([
+				{ action: 'triage', from: ['intake'], to: 'checking' },
+				{ action: 'finaliseDenial', from: ['denial-drafted'], to: 'refused', guarded: 'regulatorReference' },
+			])
+		})
+
+		it('also reads a top-level annotation and a single from-state', () => {
+			expect(lifecycleTransitions({ 'x-openregister-lifecycle': { transitions: { open: { from: 'new', to: 'open' } } } }))
+				.toEqual([{ action: 'open', from: ['new'], to: 'open' }])
+		})
+
+		it.each([[null], [{}], [schema(null)], [schema([])], [schema({})]])('no declared transitions gives null (%#)', (input) => {
+			expect(lifecycleTransitions(input)).toBeNull()
+		})
+
+		it('fetchCaseLifecycle reads the case schema; getCaseTransitions offers its graph', async () => {
+			const store = useAvgStore()
+			expect(store.getCaseTransitions).toBe(CASE_LIFECYCLE_TRANSITIONS)
+			axios.get.mockResolvedValueOnce({ data: schema({ triage: { from: ['intake'], to: 'checking' } }) })
+			await store.fetchCaseLifecycle()
+			expect(axios.get).toHaveBeenLastCalledWith('/index.php/apps/openregister/api/schemas/dataSubjectRequest')
+			expect(store.getCaseTransitions).toEqual([{ action: 'triage', from: ['intake'], to: 'checking' }])
+		})
+
+		it('a failed read keeps the built-in mirror', async () => {
+			const store = useAvgStore()
+			axios.get.mockRejectedValueOnce(new Error('403'))
+			await expect(store.fetchCaseLifecycle()).resolves.toBeNull()
+			expect(store.getCaseTransitions).toBe(CASE_LIFECYCLE_TRANSITIONS)
 		})
 	})
 

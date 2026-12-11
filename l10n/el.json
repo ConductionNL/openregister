@@ -3529,7 +3529,10 @@
         "Object \"%s\" is not a party: its schema declares no party model": "Το αντικείμενο «%s» δεν είναι μέρος: το σχήμα του δεν δηλώνει μοντέλο μέρους",
         "The conversation with UUID %s does not exist": "Η συνομιλία με UUID %s δεν υπάρχει",
         "The agent with UUID %s does not exist": "Ο πράκτορας με UUID %s δεν υπάρχει",
-        "You do not hold the special right %s in this organisation": "Δεν έχετε το ειδικό δικαίωμα %s σε αυτόν τον οργανισμό"
+        "You do not hold the special right %s in this organisation": "Δεν έχετε το ειδικό δικαίωμα %s σε αυτόν τον οργανισμό",
+        "The schedule of %s was switched off": "Ο προγραμματισμός του %s απενεργοποιήθηκε",
+        "The schedule of flow %1$s was switched off because its runs cannot be attributed to an account: %2$s": "Ο προγραμματισμός της ροής %1$s απενεργοποιήθηκε επειδή οι εκτελέσεις της δεν μπορούν να αποδοθούν σε κανέναν λογαριασμό: %2$s",
+        "Open flow": "Άνοιγμα ροής"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

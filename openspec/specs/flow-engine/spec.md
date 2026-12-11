@@ -1114,6 +1114,7 @@ with a reason naming it, rather than continuing under any fallback.
 - **WHEN** the run resumes
 - **THEN** the run fails with a reason naming the unresolvable identity
 - **AND** no further step executes
+- @e2e exclude {no screen: the refusal happens when a background resume walks a step under a removed or disabled runAs; asserted by RegistryStepDispatcherRunAsTest::testAnUnresolvableIdentityRefusesLoudly and RegistryStepDispatcherRunAsTest::testADisabledIdentityRefusesLoudly}
 
 #### Scenario: A schedule whose identity has gone is disabled and surfaced
 - **GIVEN** a registered schedule whose declared `runAs` no longer resolves to an
@@ -1122,6 +1123,7 @@ with a reason naming it, rather than continuing under any fallback.
 - **THEN** the schedule is disabled
 - **AND** the owner of the flow definition is notified
 - **AND** the schedule does not remain enabled while silently firing nothing
+- @e2e exclude {no screen: the schedule is switched off on a background tick; the owner's notification (subject flow_schedule_disabled, editable template in the notification template list) is asserted by FlowRunServiceLastRunTest::testAScheduleSwitchedOffTellsTheFlowOwner and FlowSubjectRendererTest}
 
 ### Requirement: A run says how it ended
 

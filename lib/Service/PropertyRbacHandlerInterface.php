@@ -207,4 +207,19 @@ interface PropertyRbacHandlerInterface {
 	 * @spec exclude Trivial admin-group membership check helper; no business logic.
 	 */
 	public function isAdmin(): bool;
+
+	/**
+	 * Whether a summary over this property's values (a grouping, a count per value) may be shown to the caller.
+	 *
+	 * Refused for a property shown only on an explicit reveal outside a trusted context, and for a governed
+	 * property the caller's read rule does not admit; fails closed.
+	 *
+	 * @param Schema|null $schema   The schema the property belongs to; null for a metadata field.
+	 * @param string      $property The property name.
+	 *
+	 * @return bool Whether the summary may be shown.
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md
+	 */
+	public function maySummariseValues(?Schema $schema, string $property): bool;
 }//end interface

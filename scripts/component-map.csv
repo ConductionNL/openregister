@@ -1731,6 +1731,8 @@ Notifications/Service/Notification/ScheduledFilterParser.php,368,Notifications,N
 Notifications/Service/Notification/ScheduledFilterPosition.php,41,Notifications,Notifications,Notifications/Service/Notification/ScheduledFilterPosition.php,0,,Notifications
 Notifications/Service/Notification/ScheduledMessageAudit.php,57,Notifications,Notifications,Notifications/Service/Notification/ScheduledMessageAudit.php,0,,Notifications
 Kernel/Contracts/ObjectActivityAuditInterface.php,,Kernel,,,,,Kernel
+Notifications/Service/NotificationRules.php,26,Notifications,Notifications,Notifications/Service/NotificationRules.php,0,,Notifications
+Notifications/Service/ObjectTimeline.php,31,Notifications,Notifications,Notifications/Service/ObjectTimeline.php,0,,Notifications
 Repair/AdoptTransitionEventSlugContract.php,,Repair,,,,,Processes
 Search/Service/ObjectVectorizer.php,,Search,,,,,Search
 Service/FieldEncryptionKeyRing.php,,Service,,,,,Core
@@ -4240,7 +4242,7 @@ Service/AnalyticsReportDraft.php,,Service,,,,,Integrations
 Service/AnalyticsSeriesDraft.php,,Service,,,,,Integrations
 Service/AnalyticsSeriesServiceInterface.php,,Service,,,,,Integrations
 Service/AppConfigurationImporterInterface.php,,Service,,,,,Core
-Service/AppRegisterImportRunnerInterface.php,,Service,,,,,Core
+Service/AppRegisterImportRunnerInterface.php,,Service,,,,,Configuration
 Service/ApplicationMove.php,,Service,,,,,Configuration
 Service/ApplicationServiceInterface.php,,Service,,,,,Configuration
 Service/AuditHashServiceInterface.php,,Service,,,,,Compliance
@@ -4249,11 +4251,11 @@ Service/AuditRechainInterface.php,,Service,,,,,Compliance
 Service/AuditRetentionResolverInterface.php,,Service,,,,,Compliance
 Service/AuditSealInterface.php,,Service,,,,,Compliance
 Service/AuthFailureRun.php,,Service,,,,,Core
-Service/AuthenticationTokenFetcherInterface.php,,Service,,,,,Core
+Service/AuthenticationTokenFetcherInterface.php,,Service,,,,,Integrations
 Service/AuthorizationChange.php,,Service,,,,,Kernel
-Service/AvgComplianceServiceInterface.php,,Service,,,,,Core
+Service/AvgComplianceServiceInterface.php,,Service,,,,,Compliance
 Service/AvgRetentionErasureRun.php,,Service,,,,,Compliance
-Service/AvgRetentionPassInterface.php,,Service,,,,,Core
+Service/AvgRetentionPassInterface.php,,Service,,,,,Compliance
 Service/BookmarkLinkServiceInterface.php,,Service,,,,,Integrations
 Service/BookmarkSearch.php,,Service,,,,,Integrations
 Service/BulkActionRegistryInterface.php,,Service,,,,,Processes
@@ -4336,7 +4338,7 @@ Service/LogExportFormatter.php,,Service,,,,,Core
 Service/LogObjectInTable.php,,Service,,,,,Compliance
 Service/LoginSecurityInterface.php,,Service,,,,,Core
 Service/ManifestProfile.php,,Service,,,,,Configuration
-Service/ManifestServiceInterface.php,,Service,,,,,Core
+Service/ManifestServiceInterface.php,,Service,,,,,Configuration
 Service/ManifestSources.php,,Service,,,,,Configuration
 Service/MapLinkServiceInterface.php,,Service,,,,,Integrations
 Service/MappingKeyRewrite.php,,Service,,,,,Integrations
@@ -4346,7 +4348,7 @@ Service/McpCatalogSummaries.php,,Service,,,,,Configuration
 Service/MdiIconSvg.php,,Service,,,,,Core
 Service/MdiIconSvgInterface.php,,Service,,,,,Core
 Service/MigrationPackServiceInterface.php,,Service,,,,,Configuration
-Service/MigrationServiceInterface.php,,Service,,,,,Core
+Service/MigrationServiceInterface.php,,Service,,,,,Configuration
 Service/MockImportRun.php,,Service,,,,,Configuration
 Service/NewForm.php,,Service,,,,,Integrations
 Service/NotificationServiceInterface.php,,Service,,,,,Configuration
@@ -4361,7 +4363,7 @@ Service/OpenProjectLinkServiceInterface.php,,Service,,,,,Integrations
 Service/OperationsConsoleJobs.php,,Service,,,,,Processes
 Service/OperationsConsoleNotifications.php,,Service,,,,,Configuration
 Service/OperationsConsoleRules.php,,Service,,,,,Processes
-Service/OperationsConsoleServiceInterface.php,,Service,,,,,Processes
+Service/OperationsConsoleServiceInterface.php,,Service,,,,,Configuration
 Service/OrganisationUsageServiceInterface.php,,Service,,,,,Core
 Service/PersonLinkChange.php,,Service,,,,,Integrations
 Service/PersonLinkPlacement.php,,Service,,,,,Integrations
@@ -4436,7 +4438,7 @@ Service/ShareLinkServiceInterface.php,,Service,,,,,Integrations
 Service/ShareListingRun.php,,Service,,,,,Integrations
 Service/ShareRequest.php,,Service,,,,,Integrations
 Service/SharedMasterDataServiceInterface.php,,Service,,,,,Core
-Service/SharedSchemaDedupeServiceInterface.php,,Service,,,,,Core
+Service/SharedSchemaDedupeServiceInterface.php,,Service,,,,,Configuration
 Service/SharedSchemaPlanRun.php,,Service,,,,,Configuration
 Service/SharedSchemaUse.php,,Service,,,,,Configuration
 Service/ShippedRegister.php,,Service,,,,,Kernel
@@ -4477,7 +4479,7 @@ Service/User/AvatarUpload.php,,Service,,,,,Core
 Service/User/OwnedObjectsExport.php,,Service,,,,,Core
 Service/User/PasswordChange.php,,Service,,,,,Core
 Service/UserServiceInterface.php,,Service,,,,,Core
-Service/UserTaskListInterface.php,,Service,,,,,Core
+Kernel/Contracts/Core/UserTaskListInterface.php,,Kernel,,,,,Core
 Service/ValidationChunkResult.php,,Service,,,,,Configuration
 Service/VocabularyConceptEdges.php,,Service,,,,,Configuration
 Service/VocabularyCsvReader.php,,Service,,,,,Configuration
@@ -4987,7 +4989,7 @@ Kernel/Contracts/MandateEvidenceInterface.php,,Kernel,Kernel,Kernel/Contracts/Ma
 Service/Task/TaskSubstitution.php,,Service,Work,Work/Service/Task/TaskSubstitution.php,0,,Processes
 BackgroundJob/TaskSubstitutionJob.php,,BackgroundJob,Work,Work/BackgroundJob/TaskSubstitutionJob.php,0,,Processes
 Listener/TaskAbsenceListener.php,,Listener,Flows,Flows/Listener/TaskAbsenceListener.php,0,,Processes
-Service/Audit/AuditCategory.php,,Service,,,,,Compliance
+Kernel/Contracts/AuditCategory.php,,Kernel,,,,,Kernel
 Service/Audit/AdministrativeRetention.php,,Service,,,,,Compliance
 Migration/Version1Date20261114230015.php,,Migration,,,,,Platform
 Controller/BreakGlassController.php,58,Controller,Access,Access/Controller/BreakGlassController.php,0,,Core
@@ -5130,7 +5132,7 @@ Service/Capability/ToolReachLevels.php,,Service,,,,,Integrations
 Db/AuditTrail/ObjectAuditEvent.php,,Db,,,,,Core
 Db/AuditTrail/ObjectAuditEventOptions.php,,Db,,,,,Core
 Db/AuditTrail/NamedActor.php,,Db,,,,,Core
-Service/RunningNumbers.php,,Service,,,,,Configuration
+Service/RunningNumbers.php,,Service,,,,,Processes
 Service/Integration/Providers/ScheduledMessageDelivery.php,,Service,,,,,Integrations
 Kernel/Contracts/CaseItemInterface.php,,Kernel,,,,,Kernel
 Kernel/Contracts/DecisionInterface.php,,Kernel,,,,,Kernel
@@ -5579,6 +5581,8 @@ Search/Service/SavedViews.php,,Search,,,,,Search
 Search/Service/Vectorization/ChunkVectorIndex.php,,Search,,,,,Search
 Service/OperationsRuns.php,,Service,,,,,Processes
 Service/Resilience/BreakerKeys.php,,Service,,,,,Platform
+Kernel/Contracts/ObjectNamesByUuidInterface.php,,Kernel,,,,,Kernel
+Service/Object/ObjectNamesByUuid.php,,Service,,,,,Core
 Files/Service/File/ManagedFiles.php,,Files,,,,,Files
 Files/Service/FileSettingRules.php,,Files,,,,,Files
 Kernel/Contracts/Core/ObjectReaderInterface.php,,Kernel,,,,,Core
@@ -5588,6 +5592,7 @@ Kernel/Contracts/Core/ObjectDraftsInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/ObjectDestructionInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/ObjectRenderingInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/ListenerDeferralInterface.php,,Kernel,,,,,Core
+Kernel/Contracts/Core/CalendarDateDeclarationCheckInterface.php,,Kernel,,,,,Core
 Service/Object/ObjectWrites.php,,Service,,,,,Core
 Kernel/Contracts/Core/ObjectAccessInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/PropertyAccessInterface.php,,Kernel,,,,,Core
@@ -5664,6 +5669,8 @@ Kernel/Contracts/Core/FacetResultCacheClearerInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/SchemaCacheHandlerInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/ObjectReadAccessInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/ObjectGrantResolverInterface.php,,Kernel,,,,,Core
+Kernel/Contracts/Core/ObjectListingInterface.php,,Kernel,,,,,Core
+Search/Controller/GeoController.php,,Search,,,,,Search
 Controller/Support/AdminGroupMembership.php,,Controller,,,,,Compliance
 Controller/Support/ApiTokenProbe.php,,Controller,,,,,Configuration
 Controller/Support/ArchivalNominationSubject.php,,Controller,,,,,Compliance
@@ -5707,6 +5714,8 @@ Service/TimeTracker/ClientSearch.php,,Service,,,,,Integrations
 Service/TimeTracker/EntryRowLookup.php,,Service,,,,,Integrations
 Service/TimeTracker/NewClient.php,,Service,,,,,Integrations
 Service/TimeTracker/TimeEntry.php,,Service,,,,,Integrations
+Controller/Support/ManifestControllerServices.php,,Controller,,,,,Configuration
 Kernel/Contracts/Core/SemanticTypeResolverInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/AbsoluteIriCheckInterface.php,,Kernel,,,,,Core
 Command/Support/ApprovalRollbackRun.php,,Command,,,,,Processes
+Notifications/Service/NotificationStatistics.php,21,Notifications,Notifications,Notifications/Service/NotificationStatistics.php,0,,Notifications

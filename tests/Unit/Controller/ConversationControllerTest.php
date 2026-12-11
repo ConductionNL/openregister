@@ -148,7 +148,7 @@ class ConversationControllerTest extends TestCase {
 
 		$conv = new Conversation();
 		$conv->setUuid('new-uuid');
-		$this->conversationMapper->method('insert')->willReturn($conv);
+		$this->conversationMapper->method('start')->willReturn($conv);
 
 		$result = $this->controller->create();
 
@@ -409,7 +409,7 @@ class ConversationControllerTest extends TestCase {
 
 		$conv = new Conversation();
 		$conv->setUuid('new-uuid');
-		$this->conversationMapper->method('insert')->willReturn($conv);
+		$this->conversationMapper->method('start')->willReturn($conv);
 
 		$result = $this->controller->create();
 
@@ -424,7 +424,7 @@ class ConversationControllerTest extends TestCase {
 
 		$conv = new Conversation();
 		$conv->setUuid('new-uuid');
-		$this->conversationMapper->method('insert')->willReturn($conv);
+		$this->conversationMapper->method('start')->willReturn($conv);
 
 		// Should still create the conversation (agentId = null)
 		$result = $this->controller->create();
@@ -439,7 +439,7 @@ class ConversationControllerTest extends TestCase {
 
 		$conv = new Conversation();
 		$conv->setUuid('new-uuid');
-		$this->conversationMapper->method('insert')->willReturn($conv);
+		$this->conversationMapper->method('start')->willReturn($conv);
 
 		$result = $this->controller->create();
 
