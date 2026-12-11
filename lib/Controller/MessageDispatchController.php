@@ -54,9 +54,9 @@ use DateTimeImmutable;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\ScheduledMessagesInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Notifications\Controller\Support\ReadableObject;
-use OCA\OpenRegister\Notifications\Service\Notification\ScheduledMessageScheduler;
 use OCA\OpenRegister\Service\Integration\Providers\MessageDispatcherInterface;
 use OCA\OpenRegister\Service\Integration\Providers\MessageIdMinter;
 use OCA\OpenRegister\Service\Integration\Providers\OutboundMessage;
@@ -78,13 +78,13 @@ class MessageDispatchController extends Controller {
 	 *
 	 * @param IRequest $request HTTP request.
 	 * @param MessageDispatcherInterface $provider Outbound-messaging dispatch leaf.
-	 * @param ScheduledMessageScheduler|null $scheduler Stores a send with `sendAt` for the sweep.
+	 * @param ScheduledMessagesInterface|null $scheduler Stores a send with `sendAt` for the sweep.
 	 * @param ObjectOperationsInterface|null $objects   Resolves the `object` a scheduled send is bound to, under the caller's read access.
 	 */
 	public function __construct(
 		IRequest $request,
 		private readonly MessageDispatcherInterface $provider,
-		private readonly ?ScheduledMessageScheduler $scheduler = null,
+		private readonly ?ScheduledMessagesInterface $scheduler = null,
 		private readonly ?ObjectOperationsInterface $objects = null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);

@@ -50,7 +50,7 @@ function listScope(pinia, options) {
  * @param {string|number} registerId The register id.
  * @param {string|number} schemaId The schema id.
  * @return {{registerSlug?: string, schemaSlug?: string}} The slugs the stores know.
- * @spec openspec/changes/object-page-shares-its-context-reads/tasks.md
+ * @spec openspec/changes/archive/2026-12-11-object-page-shares-its-context-reads/tasks.md
  */
 export function knownTypeSlugs(pinia, registerId, schemaId) {
 	return slugsOfPair(

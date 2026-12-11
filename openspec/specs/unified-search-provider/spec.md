@@ -456,6 +456,14 @@ hits.
 - **THEN** the result list holds one hit of kind `file` naming the file and linking to the object
 - @e2e exclude {proposal only; task 3.2 adds tests/e2e/ci/content-search-index.spec.ts when the provider ships}
 
+#### Scenario: a file hit names its passage and its owning object apart
+
+- **GIVEN** the file hit for "waterschapsheffing" above
+- **WHEN** a client reads the hit's attributes
+- **THEN** `excerpt` holds the matching passage alone, without the owner's title
+- **AND** `object`, `register` and `schema` name the object the file is attached to, so an app listing its own records puts the passage on that record's row (dossiq#6607)
+- @e2e exclude {asserted in tests/Unit/Search/ContentSearchFileHitsTest.php; dossiq's search page shows it live}
+
 ### Requirement: The provider accepts scopes and advertises them
 
 The unified search provider SHALL accept zero or more scopes of the form

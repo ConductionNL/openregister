@@ -52,6 +52,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Merge\RoundTripDates::class)]
+#[UsesClass(NotAuthorizedException::class)]
 class ReferenceFinderWriterTest extends TestCase {
 
 	private function object(string $uuid, ?string $register, ?string $schema, ?array $data): ObjectEntity {

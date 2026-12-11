@@ -34,6 +34,38 @@ const WIDGET_ID = 'openregister-integrations'
 const MOUNT_SELECTOR = '#' + WIDGET_ID
 
 /**
+ * Show a loading state in the tile at once, while the umbrella chunk loads
+ * (PERF-LANE 2b: a dashboard widget never leaves its panel empty while its
+ * code arrives). Nextcloud core's own spinner class, so this entry stays free
+ * of imports; `aria-busy` tells assistive technology the panel is loading.
+ *
+ * @spec openspec/changes/archive/2026-07-07-frontend-code-splitting-and-fetch-efficiency/tasks.md
+ * @param {HTMLElement} el The tile element
+ * @return {void}
+ */
+function showLoading(el) {
+	const spinner = document.createElement('div')
+	spinner.className = 'icon-loading'
+	spinner.dataset.openregisterLoading = '1'
+	spinner.style.minHeight = '64px'
+	el.appendChild(spinner)
+	el.setAttribute('aria-busy', 'true')
+}
+
+/**
+ * Take the loading state out of the tile again: the grid has mounted, or the
+ * chunk failed.
+ *
+ * @spec openspec/changes/archive/2026-07-07-frontend-code-splitting-and-fetch-efficiency/tasks.md
+ * @param {HTMLElement} el The tile element
+ * @return {void}
+ */
+function hideLoading(el) {
+	el.querySelectorAll('[data-openregister-loading]').forEach((spinner) => spinner.remove())
+	el.removeAttribute('aria-busy')
+}
+
+/**
  * Mount the umbrella app into a tile element, once.
  *
  * @spec openspec/changes/archive/2026-07-07-frontend-code-splitting-and-fetch-efficiency/tasks.md
@@ -47,10 +79,15 @@ function mountInto(el) {
 		return
 	}
 	el.dataset.openregisterMounted = '1'
+	showLoading(el)
 
 	import(/* webpackChunkName: "user-dashboard-umbrella" */ './user-dashboard/umbrella.js')
-		.then(({ mountUmbrellaApp }) => mountUmbrellaApp(el))
+		.then(({ mountUmbrellaApp }) => {
+			mountUmbrellaApp(el)
+			hideLoading(el)
+		})
 		.catch((error) => {
+			hideLoading(el)
 			el.dataset.openregisterMounted = ''
 			// No logger import here: any package import would put this entry
 			// back on the shared vendor chunk.
