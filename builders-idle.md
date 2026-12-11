@@ -513,3 +513,4 @@
 2026-12-11T06:34:06Z perf-K2 merged openregister#14559: OR Dashboard 580 -> 564 ms, Deleted 476 -> 462 ms, JS unchanged [skip ci]
 2026-12-11T06:52:09Z perf-K2 merged openregister#14706: core Dashboard OR widget panel first visual ~450 -> ~260 ms, total unchanged, JS unchanged [skip ci]
 2026-12-11T07:03:24Z b-launchpad (cloud builder) idle, no merge, lease, branch or PR taken: unchanged since 06:03Z run (no cloud/b-launchpad PR; development open changes add-widgets-into-a-container (all ticked, archive is its lane's) and adopt-shared-widget-gallery (only live e2e task 5)). BUILDER-LANE line 1 bars cloud launchpad work; repurpose list empty. Routine has nothing to do: repin or disable. [skip ci]
+2026-12-11T07:11:21Z perf-1 merged nextcloud-vue#3492 + #3493: dossiq Cases elements 1352 -> 1122 / 1215, main thread -30..-60 / -20..-30 ms per load, totals inside the spread (server-bound); app raises follow the next dev release
