@@ -141,6 +141,10 @@ test.describe('the data quality page', () => {
 			],
 			thresholds: { good: 0.8, fair: 0.5 },
 		})
+		await schema('paged', {
+			rules: [{ type: 'required', field: 'name' }],
+			thresholds: { good: 0.8, fair: 0.5 },
+		})
 		await schema('unused', {
 			rules: [{ type: 'required', field: 'name' }],
 			thresholds: { good: 0.8, fair: 0.5 },
@@ -164,6 +168,11 @@ test.describe('the data quality page', () => {
 		await object('steward', 'stale', { name: 'Sporthal', email: `sport-${RUN}@zuiddrecht.example`, updatedAt: halfLifeAgo })
 		await object('steward', 'empty', { email: 'onbekend' })
 		await object('weighted', 'nameOnly', { name: 'Stadhuis' })
+		// Twenty nameless objects (score 0) and one named (score 1): 21 rows, one more than a page.
+		for (let i = 0; i < 20; i++) {
+			await object('paged', `nameless${i}`, { email: `leeg-${i}-${RUN}@zuiddrecht.example` })
+		}
+		await object('paged', 'named', { name: 'Raadhuis' })
 	})
 
 	test.afterAll(async () => {
@@ -267,6 +276,28 @@ test.describe('the data quality page', () => {
 			counts = await bars.evaluateAll((nodes) => nodes.map((n) => String(n.getAttribute('val'))))
 		}
 		expect(counts, 'one count per tenth, never an object').toEqual(expected.map(String))
+	})
+
+	// @e2e mdm-quality-api::pagination
+	test('the lowest-quality list pages through 21 objects twenty at a time', async ({ page }) => {
+		await openPage(page, 'paged')
+		const section = page.locator('.lowestQualitySection')
+		const rows = section.locator('tbody tr')
+
+		await expect(section.getByText('Showing 1-20 of 21', { exact: true })).toBeVisible({ timeout: 20_000 })
+		await expect(rows).toHaveCount(20)
+		await expect(section.getByRole('row').filter({ hasText: ids.named }), 'the best object is not on the first page').toHaveCount(0)
+		await expect(section.getByRole('button', { name: 'Previous' })).toBeDisabled()
+
+		await section.getByRole('button', { name: 'Next' }).click()
+		await expect(section.getByText('Showing 21-21 of 21', { exact: true })).toBeVisible({ timeout: 20_000 })
+		await expect(rows).toHaveCount(1)
+		await expect(rows.first(), 'the highest score comes last').toContainText(ids.named)
+		await expect(section.getByRole('button', { name: 'Next' })).toBeDisabled()
+
+		await section.getByRole('button', { name: 'Previous' }).click()
+		await expect(section.getByText('Showing 1-20 of 21', { exact: true })).toBeVisible({ timeout: 20_000 })
+		await expect(rows).toHaveCount(20)
 	})
 
 	// @e2e mdm-quality-api::empty-schema-returns-zeroed-statistics
