@@ -307,3 +307,4 @@ openregister#14064 7dd971a535fb752f2519ea68bd11371e0bd98a7e precheck-red alone o
 openregister#14110 a7f4b76c1797706c97d0ccfbaadfaf080a9fb940 precheck-red alone on main: OCA\OpenRegister\Tests\Unit\Architecture\DataProvidersAreAttributesTest::testNoUnitTestDeclaresDataInItsDocblo
 openregister#14119 48ae338dcfd011b7a4bdeb68c385aeacb67003bc precheck-red alone on main: OCA\OpenRegister\Tests\Unit\Architecture\DataProvidersAreAttributesTest::testNoUnitTestDeclaresDataInItsDocblo
 openregister#14200 82f60f6cbac041f07b255dc377e6d5a2a53ab394 precheck-red alone on main: FAIL src/store/defaultShapes.golden.spec.js;FAIL src/views/settings/sections/fileConfigurationHints.golden.spec.js
+openregister#14202 cd8a1cfec9567233d1d18b816ab0532917c0b260 precheck-red alone on main: FAIL src/store/defaultShapes.golden.spec.js;FAIL src/views/listPages.dom.golden.spec.js;FAIL src/views/settings/sections/fileConfigurationHints.golden.spec.js
