@@ -161,7 +161,7 @@ import SettingsSection from '../../../components/shared/SettingsSection.vue'
  * checks). The rest comes from the admin-only `GET /api/monitoring`. The
  * operations widget on the Nextcloud dashboard links its error figure here.
  *
- * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-nextcloud-dashboard-integration
+ * @spec openspec/specs/production-observability/spec.md#requirement-nextcloud-dashboard-integration
  */
 export default {
 	name: 'MonitoringOverview',
@@ -191,7 +191,7 @@ export default {
 		 * Each health check as `{id, passed, message}`; the check's own text after `failed: ` is its message.
 		 *
 		 * @return {Array<{id: string, passed: boolean, message: string}>} The checks
-		 * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-nextcloud-dashboard-integration
+		 * @spec openspec/specs/production-observability/spec.md#requirement-nextcloud-dashboard-integration
 		 */
 		healthChecks() {
 			const checks = this.health?.checks
@@ -209,7 +209,7 @@ export default {
 		 * The description of the request section: how long the last window was.
 		 *
 		 * @return {string} The description
-		 * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-nextcloud-dashboard-integration
+		 * @spec openspec/specs/production-observability/spec.md#requirement-nextcloud-dashboard-integration
 		 */
 		windowDescription() {
 			const window = this.summary?.window
@@ -223,7 +223,7 @@ export default {
 		 * The two alert thresholds with their outcome in the last window.
 		 *
 		 * @return {Array<{key: string, label: string, threshold: string|null, outcome: string, tone: string}>} The rows
-		 * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-alerting-threshold-configuration
+		 * @spec openspec/specs/production-observability/spec.md#requirement-alerting-threshold-configuration
 		 */
 		alertRows() {
 			const alerts = this.summary?.alerts ?? {}
@@ -251,7 +251,7 @@ export default {
 		 * The object, register and schema totals; a figure that could not be read is null.
 		 *
 		 * @return {Array<{key: string, label: string, value: number|null}>} The totals
-		 * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-nextcloud-dashboard-integration
+		 * @spec openspec/specs/production-observability/spec.md#requirement-nextcloud-dashboard-integration
 		 */
 		totals() {
 			const totals = this.summary?.totals ?? {}
@@ -266,7 +266,7 @@ export default {
 		 * The address of the Prometheus endpoint on this instance.
 		 *
 		 * @return {string} The path
-		 * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-prometheus-metrics-endpoint
+		 * @spec openspec/specs/production-observability/spec.md#requirement-prometheus-metrics-endpoint
 		 */
 		metricsPath() {
 			return generateUrl('/apps/openregister/api/metrics')
@@ -276,7 +276,7 @@ export default {
 	/**
 	 * Read the figures when the tab opens.
 	 *
-	 * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-nextcloud-dashboard-integration
+	 * @spec openspec/specs/production-observability/spec.md#requirement-nextcloud-dashboard-integration
 	 * @return {Promise<void>}
 	 */
 	async created() {
@@ -287,7 +287,7 @@ export default {
 		/**
 		 * Read health and the monitoring figures.
 		 *
-		 * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-nextcloud-dashboard-integration
+		 * @spec openspec/specs/production-observability/spec.md#requirement-nextcloud-dashboard-integration
 		 * @return {Promise<void>}
 		 */
 		async load() {
@@ -307,7 +307,7 @@ export default {
 		/**
 		 * The word for an overall health status.
 		 *
-		 * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-health-check-endpoint
+		 * @spec openspec/specs/production-observability/spec.md#requirement-health-check-endpoint
 		 * @param {string} status ok, degraded or error
 		 * @return {string} The label
 		 */
@@ -324,7 +324,7 @@ export default {
 		/**
 		 * The pill colour for an overall health status.
 		 *
-		 * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-health-check-endpoint
+		 * @spec openspec/specs/production-observability/spec.md#requirement-health-check-endpoint
 		 * @param {string} status ok, degraded or error
 		 * @return {string} good, warn or bad
 		 */
@@ -338,7 +338,7 @@ export default {
 		/**
 		 * A whole number in the viewer's locale.
 		 *
-		 * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-nextcloud-dashboard-integration
+		 * @spec openspec/specs/production-observability/spec.md#requirement-nextcloud-dashboard-integration
 		 * @param {number} value The number
 		 * @return {string} The number to show
 		 */

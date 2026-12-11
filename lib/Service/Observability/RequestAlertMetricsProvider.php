@@ -17,7 +17,7 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-alerting-threshold-configuration
+ * @spec openspec/specs/production-observability/spec.md#requirement-alerting-threshold-configuration
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ use Throwable;
  * ones `RequestAlertJob` stored; a scrape never judges a window itself. Outcomes that
  * cannot be read publish 0, with a warning.
  *
- * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-alerting-threshold-configuration
+ * @spec openspec/specs/production-observability/spec.md#requirement-alerting-threshold-configuration
  */
 class RequestAlertMetricsProvider implements IMetricsProvider {
 
@@ -56,7 +56,7 @@ class RequestAlertMetricsProvider implements IMetricsProvider {
 	 *
 	 * @return array<int, MetricSample>
 	 *
-	 * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-alerting-threshold-configuration
+	 * @spec openspec/specs/production-observability/spec.md#requirement-alerting-threshold-configuration
 	 */
 	public function metrics(): array {
 		try {

@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-nextcloud-dashboard-integration
+ * @spec openspec/specs/production-observability/spec.md#requirement-nextcloud-dashboard-integration
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ use OCP\IRequest;
  * Administrator-only: the method declares no `#[NoAdminRequired]`, so Nextcloud
  * refuses a non-administrator with 403 before this controller is built.
  *
- * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-nextcloud-dashboard-integration
+ * @spec openspec/specs/production-observability/spec.md#requirement-nextcloud-dashboard-integration
  */
 class MonitoringController extends Controller {
 
@@ -62,7 +62,7 @@ class MonitoringController extends Controller {
 	 *       refuses a non-administrator before this controller is built. A read
 	 *       without side effects, so no CSRF token is required.
 	 *
-	 * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-nextcloud-dashboard-integration
+	 * @spec openspec/specs/production-observability/spec.md#requirement-nextcloud-dashboard-integration
 	 */
 	#[NoCSRFRequired]
 	public function index(): JSONResponse {

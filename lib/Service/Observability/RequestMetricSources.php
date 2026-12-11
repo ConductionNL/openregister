@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Service\Observability;
 /**
  * Bundles the request metrics and the alert outcomes read from them for the joining provider.
  *
- * @spec openspec/changes/production-observability
+ * @spec openspec/specs/production-observability/spec.md
  */
 final class RequestMetricSources {
 
@@ -35,7 +35,7 @@ final class RequestMetricSources {
 	 * @param RequestMetricsProvider      $requests The request, request duration and error metrics.
 	 * @param RequestAlertMetricsProvider $alerts   The error rate and response time alert outcomes.
 	 *
-	 * @spec openspec/changes/production-observability
+	 * @spec openspec/specs/production-observability/spec.md
 	 */
 	public function __construct(
 		public readonly RequestMetricsProvider $requests,
