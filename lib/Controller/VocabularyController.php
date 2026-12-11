@@ -60,6 +60,7 @@ use OCP\AppFramework\Http\Attribute\AnonRateLimit;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\Attribute\PublicPage;
+use OCP\AppFramework\Http\Attribute\UserRateLimit;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
@@ -183,6 +184,7 @@ class VocabularyController extends Controller {
 	#[PublicPage]
 	#[NoCSRFRequired]
 	#[AnonRateLimit(limit: 120, period: 60)]
+	#[UserRateLimit(limit: 600, period: 60)]
 	public function propertyOptions(): JSONResponse {
 		$schemaRef = trim((string)$this->request->getParam('schema', ''));
 		$property = trim((string)$this->request->getParam('property', ''));
@@ -283,6 +285,7 @@ class VocabularyController extends Controller {
 	#[PublicPage]
 	#[NoCSRFRequired]
 	#[AnonRateLimit(limit: 120, period: 60)]
+	#[UserRateLimit(limit: 600, period: 60)]
 	public function resolveByUri(): JSONResponse {
 		$uri = trim((string)$this->request->getParam('uri', ''));
 		if ($uri === '') {
@@ -308,6 +311,7 @@ class VocabularyController extends Controller {
 	#[PublicPage]
 	#[NoCSRFRequired]
 	#[AnonRateLimit(limit: 120, period: 60)]
+	#[UserRateLimit(limit: 600, period: 60)]
 	public function resolveByNotation(): JSONResponse {
 		$scheme = trim((string)$this->request->getParam('scheme', ''));
 		$notation = trim((string)$this->request->getParam('notation', ''));
@@ -357,6 +361,7 @@ class VocabularyController extends Controller {
 	#[PublicPage]
 	#[NoCSRFRequired]
 	#[AnonRateLimit(limit: 120, period: 60)]
+	#[UserRateLimit(limit: 600, period: 60)]
 	public function listConcepts(): JSONResponse {
 		$scheme = trim((string)$this->request->getParam('scheme', ''));
 		if ($scheme === '') {

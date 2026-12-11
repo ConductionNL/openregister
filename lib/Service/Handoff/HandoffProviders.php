@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Handoff;
 
-use OCA\OpenRegister\Service\SemanticTypeResolver;
+use OCA\OpenRegister\Kernel\Contracts\Core\SemanticTypeResolverInterface;
 
 /**
  * Finds the schema that provides a target kind and maps the source data onto it.
@@ -34,11 +34,11 @@ final readonly class HandoffProviders {
 	/**
 	 * Bundle the collaborators.
 	 *
-	 * @param SemanticTypeResolver $semanticTypeResolver Kind URI → installed schema resolution.
+	 * @param SemanticTypeResolverInterface $semanticTypeResolver Kind URI → installed schema resolution.
 	 * @param HandoffMappingEvaluator $mappingEvaluator The five-expression mapping evaluator.
 	 */
 	public function __construct(
-		public SemanticTypeResolver $semanticTypeResolver,
+		public SemanticTypeResolverInterface $semanticTypeResolver,
 		public HandoffMappingEvaluator $mappingEvaluator,
 	) {
 	}//end __construct()

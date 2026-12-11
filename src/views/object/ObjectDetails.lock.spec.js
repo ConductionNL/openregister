@@ -1,3 +1,4 @@
+import { getCurrentUser } from '@nextcloud/auth'
 /**
  * ObjectDetails — the lock notice reads the lock where the object API answers
  * it (`@self.locked`), and Unlock releases it through the object's own route.
@@ -9,6 +10,7 @@
 import axios from '@nextcloud/axios'
 import ObjectDetails from './ObjectDetails.vue'
 import { objectStore } from '../../store/store.js'
+import { breaksLock } from './lockBreak.js'
 
 jest.mock('@nextcloud/l10n', () => ({ translate: (app, text) => text }))
 jest.mock('@nextcloud/router', () => ({ generateUrl: (path) => `/index.php${path}` }))
@@ -17,6 +19,7 @@ jest.mock('@conduction/nextcloud-vue/dist/esm/components/CnObjectSidebar/CnTasks
 jest.mock('@conduction/nextcloud-vue', () =>
 	mockLibrary({ useIntegrationRegistry: () => ({ integrations: { value: [] } }) }),
 )
+jest.mock('@nextcloud/auth', () => ({ getCurrentUser: jest.fn(() => null) }))
 jest.mock('@nextcloud/axios', () => ({ __esModule: true, default: { get: jest.fn(), post: jest.fn() } }))
 jest.mock('@nextcloud/dialogs', () => ({ __esModule: true, showError: jest.fn() }))
 jest.mock('../../components/tabs/AppTab.vue', () => mockModule('AppTab'))
@@ -96,8 +99,47 @@ describe('ObjectDetails lock', () => {
 		expect(objectStore.setObjectItem).toHaveBeenCalledWith({ title: 'x', locked: null, '@self': { id: 'u1', register: 4, schema: 7, locked: null } })
 	})
 
+	it('breaks another holder\'s lock when an administrator unlocks it, so the break is audited', async () => {
+		objectStore.objectItem = { title: 'x', '@self': { id: 'u1', register: 4, schema: 7, locked: LOCK } }
+		getCurrentUser.mockReturnValue({ uid: 'admin', isAdmin: true })
+		axios.post.mockResolvedValue({ data: {} })
+
+		await ObjectDetails.methods.unlockRecord.call({ relationContext: { register: 4, schema: 7, id: 'u1' }, lockInfo: LOCK })
+
+		expect(axios.post).toHaveBeenCalledWith('/index.php/apps/openregister/api/v1/objects/4/7/u1/lock/break')
+		getCurrentUser.mockReturnValue(null)
+	})
+
+	it('keeps the plain unlock for an administrator\'s own lock', async () => {
+		getCurrentUser.mockReturnValue({ uid: 'e2e-other', isAdmin: true })
+		axios.post.mockResolvedValue({ data: {} })
+		objectStore.objectItem = { title: 'x', '@self': { id: 'u1', locked: LOCK } }
+
+		await ObjectDetails.methods.unlockRecord.call({ relationContext: { register: 4, schema: 7, id: 'u1' }, lockInfo: LOCK })
+
+		expect(axios.post).toHaveBeenCalledWith('/index.php/apps/openregister/api/v1/objects/4/7/u1/unlock')
+		getCurrentUser.mockReturnValue(null)
+	})
+
 	it('does nothing without a record to unlock', async () => {
 		await ObjectDetails.methods.unlockRecord.call({ relationContext: null })
 		expect(axios.post).not.toHaveBeenCalled()
+	})
+})
+
+describe('breaksLock', () => {
+	const admin = { uid: 'admin', isAdmin: true }
+
+	it('breaks a flow run\'s lock and another user\'s lock for an administrator', () => {
+		expect(breaksLock({ kind: 'run', runUuid: 'r1', user: 'admin' }, admin)).toBe(true)
+		expect(breaksLock({ user: 'alice' }, admin)).toBe(true)
+	})
+
+	it('never breaks for a non-administrator, for one\'s own lock, or without a lock', () => {
+		expect(breaksLock({ user: 'alice' }, { uid: 'bob', isAdmin: false })).toBe(false)
+		expect(breaksLock({ kind: 'run', runUuid: 'r1' }, { uid: 'bob' })).toBe(false)
+		expect(breaksLock({ user: 'admin' }, admin)).toBe(false)
+		expect(breaksLock(null, admin)).toBe(false)
+		expect(breaksLock({ user: 'alice' }, null)).toBe(false)
 	})
 })
