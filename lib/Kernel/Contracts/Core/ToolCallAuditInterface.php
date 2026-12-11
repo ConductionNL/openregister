@@ -19,6 +19,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Kernel\Contracts\Core;
 
+use OCA\OpenRegister\Db\AuditTrail;
+use OCA\OpenRegister\Db\AuditTrail\ToolInvocation;
+
 /**
  * Records one MCP tool call on the audit trail, also one that was refused and never ran.
  *
@@ -41,4 +44,16 @@ interface ToolCallAuditInterface {
 	 * @spec openspec/specs/agent-tool-governance/spec.md#requirement-an-agent-is-held-to-its-tool-grant-on-every-path
 	 */
 	public function recordToolCall(string $toolId, string $paramsDigest, array $resultSummary): void;
+
+	/**
+	 * Record one tool invocation, hash-chained, naming the register, schema and object it touched.
+	 *
+	 * @param ToolInvocation $invocation The tool id, the SHA-256 digest of its canonical arguments, the outcome
+	 *                                   summary and what it touched.
+	 *
+	 * @return AuditTrail The persisted, hash-chained entry.
+	 *
+	 * @spec openspec/specs/ai-mcp/spec.md
+	 */
+	public function recordToolInvocation(ToolInvocation $invocation): AuditTrail;
 }//end interface

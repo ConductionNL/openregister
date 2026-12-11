@@ -39,7 +39,6 @@ use LogicException;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Exception\ProviderUnavailableException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Support\FleetAppId;
 use OCP\App\IAppManager;
@@ -544,15 +543,15 @@ class ExternalIntegrationRouter implements ExternalIntegrationRouterInterface {
 	}//end absentAsNull()
 
 	/**
-	 * The ObjectService the source lookup reads through.
+	 * The object operations the source lookup reads through.
 	 *
-	 * @return ObjectService The object service.
+	 * @return ObjectOperationsInterface The object service, through its Kernel contract.
 	 *
 	 * @throws RuntimeException When the container hands back anything else.
 	 */
-	private function objectService(): ObjectService {
+	private function objectService(): ObjectOperationsInterface {
 		$objectService = $this->container->get(ObjectOperationsInterface::class);
-		if ($objectService instanceof ObjectService === false) {
+		if ($objectService instanceof ObjectOperationsInterface === false) {
 			throw new RuntimeException('The container did not return an ObjectService.');
 		}
 
