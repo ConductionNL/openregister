@@ -35,12 +35,14 @@ subset schema for form bodies MUST NOT exist.
 - **WHEN** the object is written
 - **THEN** the write is rejected with the same error the manifest validator
   emits for that input
+- @e2e exclude {no screen: a form body is judged on write by FormBodyValidator through FormBodyValidationListener, openregister has no form editor page in src/; asserted by FormBodyValidationListenerTest::testTheValidatorRejectsWhatItRejectsInAManifest}
 
 #### Scenario: A valid manifest form page is a valid form body
 
 - **GIVEN** a `type: "form"` page config taken from a shipping app manifest
 - **WHEN** it is written as a form body
 - **THEN** the write succeeds
+- @e2e exclude {no screen: a form body is judged on write by FormBodyValidator through FormBodyValidationListener, openregister has no form editor page in src/; asserted by FormBodyValidationListenerTest::testAValidManifestFormPageIsAValidFormBody}
 
 ### Requirement: A journey MUST declare steps, branching, writes and access
 

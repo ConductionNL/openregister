@@ -28,6 +28,7 @@ namespace OCA\OpenRegister\Tests\Unit\Files\Service\TextExtraction;
 use OCA\OpenRegister\Files\Service\TextExtraction\EmlAttachmentPart;
 use OCA\OpenRegister\Exception\EmlParseException;
 use OCA\OpenRegister\Files\Service\TextExtraction\EmlParser;
+use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
@@ -56,6 +57,11 @@ class EmlParserCoverageTest extends TestCase {
 		. "Content-Disposition: attachment; filename=\"inner.eml\"\r\n\r\n"
 		. "Subject: inner\r\nContent-Type: text/plain\r\n\r\nInner body\r\n"
 		. "--b1--\r\n";
+
+	protected function tearDown(): void {
+		FunctionShadow::reset();
+		parent::tearDown();
+	}//end tearDown()
 
 	private function withParser(EmlParser $subject, MailMimeParser $mime): void {
 		$property = new ReflectionProperty(EmlParser::class, 'parser');
@@ -146,4 +152,46 @@ class EmlParserCoverageTest extends TestCase {
 			$method->invoke(new EmlParser(logger: new NullLogger()), new EmlAttachmentPart(part: $part, position: 1, depth: 0))
 		);
 	}//end testPartWithoutHeaderParameterAccessHasNoContentTypeName()
+
+	private function ensureUtf8(EmlParser $subject, string $value): string {
+		$method = new ReflectionMethod(EmlParser::class, 'ensureUtf8');
+
+		return $method->invoke($subject, $value);
+	}//end ensureUtf8()
+
+	public function testUndetectableEncodingIsLoggedByLengthAndReturnedRaw(): void {
+		FunctionShadow::override('mb_detect_encoding', static fn (array $args, callable $real): bool => false);
+		$raw    = "caf\xE9 secret@example.org";
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())
+			->method('error')
+			->with(
+				'[EmlParser] Non-UTF-8 input — encoding detection failed; returning raw bytes',
+				$this->callback(
+					fn (array $context): bool => $context['value_bytes'] === strlen($raw)
+						&& $context['candidates'] === ['UTF-8', 'ISO-8859-1', 'Windows-1252', 'ISO-8859-15']
+						&& in_array($raw, $context, true) === false
+				)
+			);
+
+		$this->assertSame($raw, $this->ensureUtf8(new EmlParser(logger: $logger), $raw));
+	}//end testUndetectableEncodingIsLoggedByLengthAndReturnedRaw()
+
+	public function testFailedTranscodingIsLoggedWithTheDetectedEncodingAndReturnedRaw(): void {
+		FunctionShadow::override('mb_convert_encoding', static fn (array $args, callable $real): bool => false);
+		$raw    = "caf\xE9";
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())
+			->method('error')
+			->with(
+				'[EmlParser] Non-UTF-8 input — transcoding to UTF-8 failed; returning raw bytes',
+				$this->callback(
+					static fn (array $context): bool => $context['value_bytes'] === 4
+						&& $context['detected_from'] === 'ISO-8859-1'
+						&& $context['target_encoding'] === 'UTF-8'
+				)
+			);
+
+		$this->assertSame($raw, $this->ensureUtf8(new EmlParser(logger: $logger), $raw));
+	}//end testFailedTranscodingIsLoggedWithTheDetectedEncodingAndReturnedRaw()
 }//end class

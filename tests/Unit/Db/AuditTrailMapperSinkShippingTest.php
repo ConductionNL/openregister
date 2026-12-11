@@ -52,7 +52,7 @@ use Stringable;
  * @uses \OCA\OpenRegister\Service\AnonymousEvaluationContext
  * @uses \OCA\OpenRegister\Service\Audit\ActingAgentAttribution
  * @uses \OCA\OpenRegister\Service\Audit\ActingAgentContext
- * @uses \OCA\OpenRegister\Service\Audit\AuditCategory
+ * @uses \OCA\OpenRegister\Kernel\Contracts\AuditCategory
  * @uses \OCA\OpenRegister\Service\Audit\AuditRowAttribution
  * @uses \OCA\OpenRegister\Service\Audit\AuditTrailCollaborators
  * @uses \OCA\OpenRegister\Service\Audit\OrganisationContextAttribution

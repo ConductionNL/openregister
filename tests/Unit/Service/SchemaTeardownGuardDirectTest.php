@@ -24,7 +24,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Db\AuditTrail;
-use OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Service\WholeTableRows;
@@ -149,7 +149,7 @@ final class SchemaTeardownGuardDirectTest extends TestCase {
 	 * @return void
 	 */
 	public function testRecordForcedSkipsANothingKeptTeardown(): void {
-		$this->audit->expects($this->never())->method('recordObjectEvent');
+		$this->audit->expects($this->never())->method('writeObjectEvent');
 
 		$this->guard->recordForced(schema: $this->schema(archival: false), keptRows: 0);
 	}//end testRecordForcedSkipsANothingKeptTeardown()
@@ -161,10 +161,9 @@ final class SchemaTeardownGuardDirectTest extends TestCase {
 	 */
 	public function testRecordForcedWritesTheAuditLine(): void {
 		$events = [];
-		$this->audit->method('recordObjectEvent')->willReturnCallback(
-			function (ObjectAuditEvent $event) use (&$events): AuditTrail {
+		$this->audit->method('writeObjectEvent')->willReturnCallback(
+			function (ObjectAuditEntry $event) use (&$events): void {
 				$events[] = $event;
-				return new AuditTrail();
 			}
 		);
 
@@ -177,8 +176,8 @@ final class SchemaTeardownGuardDirectTest extends TestCase {
 		$this->assertSame(['schemaSlug' => 'zaak', 'keptRows' => 0, 'archivalSchema' => true], $events[1]->context);
 		$this->assertSame('schema-uuid', $events[0]->object->getUuid());
 		$this->assertSame('42', $events[0]->object->getSchema());
-		$this->assertSame('occ', $events[0]->options->actor->id);
-		$this->assertSame('occ', $events[0]->options->actor->name);
+		$this->assertSame('occ', $events[0]->actorId);
+		$this->assertSame('occ', $events[0]->actorName);
 	}//end testRecordForcedWritesTheAuditLine()
 
 	/**

@@ -734,7 +734,7 @@ class RetentionServiceTest extends TestCase {
 	 */
 	public function testACorrectedDateMovesTheDestructionDate(): void {
 		$object = $this->client(data: ['relationshipEndedAt' => '2026-11-15'], date: '2028-10-01');
-		$this->auditMapper->expects($this->never())->method('recordObjectEvent');
+		$this->auditMapper->expects($this->never())->method('writeObjectEvent');
 
 		$result = $this->service->recalculateActionDate(new RecordUpdate($object, $this->clientSchema(), ['relationshipEndedAt' => '2026-10-01']));
 
@@ -747,7 +747,7 @@ class RetentionServiceTest extends TestCase {
 	public function testAClearedDateClearsTheDestructionDateWithAnAuditEntry(): void {
 		$object = $this->client(data: ['relationshipEndedAt' => null], date: '2028-10-01');
 		$this->auditMapper->expects($this->once())
-			->method('recordObjectEvent')
+			->method('writeObjectEvent')
 			->with(AuditTrailEvents::matching([
 				$object,
 				'archival.destruction_date_removed',
