@@ -33,6 +33,7 @@ namespace OCA\OpenRegister\Controller;
 use OCA\OpenRegister\Controller\Support\FlowWebhookCallReaders;
 use OCA\OpenRegister\Db\FlowMapperInterface;
 use OCA\OpenRegister\Db\FlowRun;
+use OCA\OpenRegister\Kernel\Contracts\IdempotentAnswerStoreInterface;
 use OCA\OpenRegister\Service\Flow\FlowRunAdvancerInterface;
 use OCA\OpenRegister\Service\Flow\FlowRunQueueOptions;
 use OCA\OpenRegister\Service\Flow\FlowRunServiceInterface;
@@ -89,6 +90,13 @@ class FlowWebhookController extends Controller {
 	public const DELIVERY_HEADER = 'X-Delivery-Id';
 
 	/**
+	 * The scope delivery ids are remembered under in the durable store.
+	 *
+	 * @var string
+	 */
+	public const DELIVERY_SCOPE = 'flow-webhook-delivery';
+
+	/**
 	 * Where a trigger that declares `secret` expects the secret.
 	 */
 	public const SECRET_HEADER = 'X-OpenRegister-Secret';
@@ -112,6 +120,7 @@ class FlowWebhookController extends Controller {
 	 * @param ICacheFactory           $caches   Remembers delivery ids.
 	 * @param LoggerInterface         $logger   Logs a refused run.
 	 * @param FlowRunAdvancerInterface $advancer Runs a call inline when its trigger declares a response.
+	 * @param IdempotentAnswerStoreInterface|null $deliveries Remembers delivery ids durably when no distributed cache is configured.
 	 */
 	public function __construct(
 		string $appName,
@@ -123,6 +132,7 @@ class FlowWebhookController extends Controller {
 		private readonly ICacheFactory $caches,
 		private readonly LoggerInterface $logger,
 		private readonly ?FlowRunAdvancerInterface $advancer=null,
+		private readonly ?IdempotentAnswerStoreInterface $deliveries=null,
 	) {
 		parent::__construct(appName: $appName, request: $request);
 	}//end __construct()
@@ -200,12 +210,11 @@ class FlowWebhookController extends Controller {
 	 * @return JSONResponse|FlowRun The queued run, or the answer when nothing new was queued.
 	 */
 	private function queue(array $trigger, string $token, mixed $input, array $bound): JSONResponse|FlowRun {
-		$cache = $this->caches->createDistributed('openregister-flow-hooks');
 		$delivery = trim((string)$this->request->getHeader(self::DELIVERY_HEADER));
 		$deliveryKey = md5($token . '|' . $delivery);
 		if ($delivery !== '') {
-			$seen = $cache->get($deliveryKey);
-			if (is_string($seen) === true && $seen !== '') {
+			$seen = $this->seenDelivery(token: $token, deliveryKey: $deliveryKey);
+			if ($seen !== null) {
 				return new JSONResponse(['runId' => $seen], Http::STATUS_ACCEPTED);
 			}
 		}
@@ -232,11 +241,83 @@ class FlowWebhookController extends Controller {
 		}
 
 		if ($delivery !== '') {
-			$cache->set($deliveryKey, (string)$run->getUuid(), self::DELIVERY_TTL);
+			$this->rememberDelivery(token: $token, deliveryKey: $deliveryKey, runId: (string)$run->getUuid());
 		}
 
 		return $run;
 	}//end queue()
+
+	/**
+	 * The run a delivery id already started, or null.
+	 *
+	 * Read from the distributed cache when one is configured, otherwise from
+	 * the durable app-data store: a null cache would queue every repeat as a
+	 * new run without saying so.
+	 *
+	 * @param string $token       The address token.
+	 * @param string $deliveryKey The hashed token and delivery id.
+	 *
+	 * @return string|null The run id, or null when this delivery is new.
+	 *
+	 * @spec openspec/changes/flow-calendar-and-webhook-triggers/specs/flow-engine/spec.md#requirement-an-incoming-webhook-trigger-starts-a-flow-from-a-signed-call-by-another-system
+	 */
+	private function seenDelivery(string $token, string $deliveryKey): ?string {
+		if ($this->caches->isAvailable() === true || $this->deliveries === null) {
+			$runId = $this->caches->createDistributed('openregister-flow-hooks')->get($deliveryKey);
+		} else {
+			$found = $this->deliveries->remembered(scope: self::DELIVERY_SCOPE, key: $deliveryKey, binding: self::deliveryBinding(token: $token));
+			$runId = ($found['answer']['runId'] ?? null);
+		}
+
+		if (is_string($runId) === false || $runId === '') {
+			return null;
+		}
+
+		return $runId;
+	}//end seenDelivery()
+
+	/**
+	 * Remember which run a delivery id started, for DELIVERY_TTL seconds.
+	 *
+	 * @param string $token       The address token.
+	 * @param string $deliveryKey The hashed token and delivery id.
+	 * @param string $runId       The queued run.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/flow-calendar-and-webhook-triggers/specs/flow-engine/spec.md#requirement-an-incoming-webhook-trigger-starts-a-flow-from-a-signed-call-by-another-system
+	 */
+	private function rememberDelivery(string $token, string $deliveryKey, string $runId): void {
+		if ($this->caches->isAvailable() === true || $this->deliveries === null) {
+			$this->caches->createDistributed('openregister-flow-hooks')->set($deliveryKey, $runId, self::DELIVERY_TTL);
+			return;
+		}
+
+		try {
+			$this->deliveries->remember(
+				scope: self::DELIVERY_SCOPE,
+				key: $deliveryKey,
+				binding: self::deliveryBinding(token: $token),
+				answer: ['runId' => $runId]
+			);
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				message: '[FlowWebhookController] Could not remember a delivery id; a repeat will start a new run: ' . $e->getMessage(),
+				context: ['file' => __FILE__, 'line' => __LINE__]
+			);
+		}
+	}//end rememberDelivery()
+
+	/**
+	 * What a remembered delivery is bound to: the trigger address it came in on.
+	 *
+	 * @param string $token The address token.
+	 *
+	 * @return string The binding.
+	 */
+	private static function deliveryBinding(string $token): string {
+		return hash('sha256', 'flow-webhook|' . $token);
+	}//end deliveryBinding()
 
 	/**
 	 * The 202 for a queued run.

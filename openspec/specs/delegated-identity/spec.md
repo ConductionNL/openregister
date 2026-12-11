@@ -27,12 +27,14 @@ leave the outer scope's identity in force.
   normally
 - **THEN** the identity in force afterwards is the one that preceded the
   operation
+- @e2e exclude {no screen: NamedUserScope::run and ObjectService::runAs swap the volatile session user inside PHP and restore it in a finally, nothing in src/ drives or shows that swap; asserted by NamedUserScopeTest::testTheCallableRunsAsTheNamedUserAndThePreviousUserIsRestored and ObjectServiceRunAsTest::testThePreviousSubjectIsRestored}
 
 #### Scenario: The identity is released when the operation throws
 
 - **WHEN** an operation running under an established acting identity throws
 - **THEN** the throw propagates unchanged
 - **AND** the identity in force afterwards is the one that preceded the operation
+- @e2e exclude {no screen: the restore on a throw is the finally in NamedUserScope::run and ObjectService::runAs, a PHP-internal exception path no page can trigger; asserted by NamedUserScopeTest::testThePreviousUserIsRestoredWhenTheCallableThrows and ObjectServiceRunAsTest::testTheSubjectIsRestoredWhenTheCallableThrows}
 
 #### Scenario: The identity is not persisted to the session
 
@@ -42,12 +44,14 @@ leave the outer scope's identity in force.
   the operation
 - **AND** a subsequent request on that session acts as the session's user, not as
   the established identity
+- @e2e exclude {no screen: whether ObjectService::runAs calls setVolatileActiveUser rather than IUserSession::setUser is invisible to a browser, which only ever sees its own login; asserted by ObjectServiceRunAsTest::testTheActingIdentityIsNeverWrittenToTheSession and NamedUserScopeTest::testTheCallableRunsAsTheNamedUserAndThePreviousUserIsRestored}
 
 #### Scenario: Nested scopes restore to their immediate caller
 
 - **WHEN** an operation acting as user A establishes a nested scope acting as
   user B, and the nested scope ends
 - **THEN** the identity in force is A, not the identity that preceded A
+- @e2e exclude {no screen: nested runAs scopes compose only inside PHP service calls (NamedUserScope::run within NamedUserScope::run), no page opens one scope inside another; asserted by NamedUserScopeTest::testNestedScopesReturnToTheirCaller and ObjectServiceRunAsTest::testNestedScopesCompose}
 
 ### Requirement: An acting identity narrows and MUST NOT widen
 
@@ -83,6 +87,7 @@ be possible from those paths.
 - **WHEN** an authenticated inbound request resolves to no acting user
 - **THEN** the request is refused
 - **AND** it does not execute as a trusted userless operation
+- @e2e exclude {no screen: the refusal is AuthorizationService and ActingHumanGuard rejecting a machine API credential that resolves to no account, a token-authenticated API call no page in src/ makes; asserted by AuthorizationServiceHardeningTest::testAJwtOfAMissingAccountIsRefused and ActingHumanGuardTest::testAMachineWriteWithoutAHumanIsRefused}
 
 ### Requirement: A unit of work MUST record its acting identity separately from its provenance
 
@@ -104,6 +109,7 @@ is not a person and an acting identity that is.
 - **WHEN** a record created before this capability existed is read
 - **THEN** its acting identity is its recorded provenance value
 - **AND** no such record is left with an absent acting identity
+- @e2e exclude {no screen: the backfill is migration Version1Date20260824120000 copying triggered_by into run_as at upgrade, and a browser cannot create a pre-migration flow-run row to read back; asserted by Version1Date20260824120000Test::testTheBackfillCopiesTheColumnNotItsName and Version1Date20260824120000Test::testACleanInstanceReportsThatEveryRunIsAttributed}
 
 ### Requirement: An acting identity MUST be re-resolved at the moment work runs
 

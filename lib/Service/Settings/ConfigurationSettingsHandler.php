@@ -25,8 +25,8 @@ namespace OCA\OpenRegister\Service\Settings;
 use Exception;
 use OCA\OpenRegister\Kernel\Contracts\AdministrativeRetentionPeriod;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
+use OCA\OpenRegister\Kernel\Contracts\Processes\ProcessSettingKeysInterface;
 use OCA\OpenRegister\Service\Audit\ReadEventVisibility;
-use OCA\OpenRegister\Service\Party\PartySearchService;
 use OCP\IAppConfig;
 use RuntimeException;
 use InvalidArgumentException;
@@ -217,8 +217,8 @@ class ConfigurationSettingsHandler {
 			'party' => [
 				'queryCap' => $this->appConfig->getValueInt(
 					AppIdentity::APP_ID,
-					PartySearchService::CAP_KEY,
-					PartySearchService::DEFAULT_CAP
+					ProcessSettingKeysInterface::PARTY_SEARCH_CAP_KEY,
+					ProcessSettingKeysInterface::PARTY_SEARCH_DEFAULT_CAP
 				),
 			],
 			'audit' => [
@@ -471,7 +471,7 @@ class ConfigurationSettingsHandler {
 
 		$cap = (int)($party['queryCap'] ?? 0);
 		if ($cap > 0) {
-			$this->appConfig->setValueInt(AppIdentity::APP_ID, PartySearchService::CAP_KEY, $cap);
+			$this->appConfig->setValueInt(AppIdentity::APP_ID, ProcessSettingKeysInterface::PARTY_SEARCH_CAP_KEY, $cap);
 		}
 	}//end storePartyCap()
 

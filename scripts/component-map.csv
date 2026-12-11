@@ -216,7 +216,7 @@ Command/RematerialiseRun.php,53,Command,Flows,Flows/Command/RematerialiseRun.php
 Command/ResetSchemaToShippedCommand.php,85,Command,Configuration,Configuration/Command/ResetSchemaToShippedCommand.php,0,,Configuration
 Command/ResolverListCommand.php,41,Command,Service,Service/Command/ResolverListCommand.php,0,,Core
 Command/DocumentStoreStatusCommand.php,102,Command,Service,Service/Command/DocumentStoreStatusCommand.php,0,,Core
-Command/RollbackApprovalMigrationCommand.php,112,Command,Configuration,Configuration/Command/RollbackApprovalMigrationCommand.php,0,,Configuration
+Command/RollbackApprovalMigrationCommand.php,112,Command,Configuration,Configuration/Command/RollbackApprovalMigrationCommand.php,0,,Processes
 Command/RotateTenantKeyCommand.php,58,Command,Configuration,Configuration/Command/RotateTenantKeyCommand.php,0,,Configuration
 Command/TablesSyncCommand.php,70,Command,Integrations,Integrations/Command/TablesSyncCommand.php,0,,Integrations
 Command/TimeReconcileCommand.php,64,Command,Integrations,Integrations/Command/TimeReconcileCommand.php,0,,Integrations
@@ -1792,8 +1792,8 @@ Repair/AppRegisterDescriptor.php,,Repair,,,,,Platform
 Repair/BackfillFlowSemanticVersions.php,114,Repair,Flows,Flows/Repair/BackfillFlowSemanticVersions.php,0,,Processes
 Repair/BackfillFlowTriggerIndex.php,86,Repair,Flows,Flows/Repair/BackfillFlowTriggerIndex.php,0,,Processes
 Repair/BackfillFlowVersions.php,124,Repair,Flows,Flows/Repair/BackfillFlowVersions.php,0,,Processes
-Repair/BackfillTaskSubjectLocation.php,92,Repair,Platform,Platform/Repair/BackfillTaskSubjectLocation.php,0,,Platform
-Repair/CheckFlowTimerInvariants.php,79,Repair,Platform,Platform/Repair/CheckFlowTimerInvariants.php,0,,Platform
+Repair/BackfillTaskSubjectLocation.php,92,Repair,Platform,Platform/Repair/BackfillTaskSubjectLocation.php,0,,Processes
+Repair/CheckFlowTimerInvariants.php,79,Repair,Platform,Platform/Repair/CheckFlowTimerInvariants.php,0,,Processes
 Repair/CreateMissingRegisterFolders.php,43,Repair,Platform,Platform/Repair/CreateMissingRegisterFolders.php,0,,Platform
 Repair/EnsureTaskKeyUniqueIndex.php,,Repair,,,,,Platform
 Repair/FillCalendarTimeZones.php,111,Repair,Flows,Flows/Repair/FillCalendarTimeZones.php,0,,Processes
@@ -1818,7 +1818,7 @@ Repair/MigrateNotificationSubscriptionsToUserConfig.php,151,Repair,Platform,Plat
 Repair/MigrateRegisterFlowsToTable.php,169,Repair,Platform,Platform/Repair/MigrateRegisterFlowsToTable.php,0,,Platform
 Repair/MigrateRenamedFlowNodeTypes.php,140,Repair,Flows,Flows/Repair/MigrateRenamedFlowNodeTypes.php,0,,Processes
 Repair/ProtectStoredSecrets.php,,Repair,,,,,Platform
-Repair/PurgePhantomMigratedFlows.php,142,Repair,Platform,Platform/Repair/PurgePhantomMigratedFlows.php,0,,Platform
+Repair/PurgePhantomMigratedFlows.php,142,Repair,Platform,Platform/Repair/PurgePhantomMigratedFlows.php,0,,Processes
 Repair/RechainAuditTrailForFlowAttribution.php,161,Repair,Compliance,Compliance/Repair/RechainAuditTrailForFlowAttribution.php,0,,Compliance
 Repair/ReconcileDeclaredBackgroundJobs.php,85,Repair,Platform,Platform/Repair/ReconcileDeclaredBackgroundJobs.php,0,,Platform
 Repair/RegisterOpenRegisterWithDoriath.php,158,Repair,Integrations,Integrations/Repair/RegisterOpenRegisterWithDoriath.php,0,,Integrations
@@ -1837,7 +1837,7 @@ Repair/SeedTablesVirtualSchemas.php,55,Repair,Platform,Platform/Repair/SeedTable
 Repair/SeedTaskFixtures.php,288,Repair,Work,Work/Repair/SeedTaskFixtures.php,0,,Processes
 Repair/SeedVocabularyRegister.php,92,Repair,Platform,Platform/Repair/SeedVocabularyRegister.php,0,,Platform
 Repair/SeedZgwZakenMigrationPack.php,101,Repair,Platform,Platform/Repair/SeedZgwZakenMigrationPack.php,0,,Platform
-Repair/TypePerformerReferences.php,226,Repair,Platform,Platform/Repair/TypePerformerReferences.php,0,,Platform
+Repair/TypePerformerReferences.php,226,Repair,Platform,Platform/Repair/TypePerformerReferences.php,0,,Processes
 Repair/WidenMagicNumberColumns.php,48,Repair,Platform,Platform/Repair/WidenMagicNumberColumns.php,0,,Platform
 Search/BackgroundJob/AggregationThresholdJob.php,56,Search,Search,Search/BackgroundJob/AggregationThresholdJob.php,0,,Search
 Search/BackgroundJob/ReportRenderJob.php,251,Search,Search,Search/BackgroundJob/ReportRenderJob.php,0,,Search
@@ -4502,7 +4502,7 @@ Repair/KeyAuditHashChain.php,,Repair,,,,,Platform
 Service/AuditChainKey.php,,Service,,,,,Compliance
 Db/HydrationKey.php,,Db,,,,,Kernel
 Exception/DatabaseErrorChain.php,,Exception,,,,,Kernel
-Repair/ReportReferenceLoopSchemas.php,,Repair,,,,,Platform
+Repair/ReportReferenceLoopSchemas.php,,Repair,,,,,Processes
 Repair/WithholdRevealValuesFromRelations.php,,Repair,,,,,Platform
 Service/Retention/ExpiryDeclaration.php,,Service,,,,,Kernel
 Service/Retention/ExpiredObjectSources.php,,Service,,,,,Core
@@ -5707,3 +5707,6 @@ Service/TimeTracker/ClientSearch.php,,Service,,,,,Integrations
 Service/TimeTracker/EntryRowLookup.php,,Service,,,,,Integrations
 Service/TimeTracker/NewClient.php,,Service,,,,,Integrations
 Service/TimeTracker/TimeEntry.php,,Service,,,,,Integrations
+Kernel/Contracts/Core/SemanticTypeResolverInterface.php,,Kernel,,,,,Core
+Kernel/Contracts/Core/AbsoluteIriCheckInterface.php,,Kernel,,,,,Core
+Command/Support/ApprovalRollbackRun.php,,Command,,,,,Processes
