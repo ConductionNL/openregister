@@ -4357,7 +4357,7 @@ Service/OpenProjectLinkServiceInterface.php,,Service,,,,,Integrations
 Service/OperationsConsoleJobs.php,,Service,,,,,Processes
 Service/OperationsConsoleNotifications.php,,Service,,,,,Configuration
 Service/OperationsConsoleRules.php,,Service,,,,,Processes
-Service/OperationsConsoleServiceInterface.php,,Service,,,,,Processes
+Service/OperationsConsoleServiceInterface.php,,Service,,,,,Configuration
 Service/OrganisationUsageServiceInterface.php,,Service,,,,,Core
 Service/PersonLinkChange.php,,Service,,,,,Integrations
 Service/PersonLinkPlacement.php,,Service,,,,,Integrations
@@ -5126,7 +5126,7 @@ Service/Capability/ToolReachLevels.php,,Service,,,,,Integrations
 Db/AuditTrail/ObjectAuditEvent.php,,Db,,,,,Core
 Db/AuditTrail/ObjectAuditEventOptions.php,,Db,,,,,Core
 Db/AuditTrail/NamedActor.php,,Db,,,,,Core
-Service/RunningNumbers.php,,Service,,,,,Configuration
+Service/RunningNumbers.php,,Service,,,,,Processes
 Service/Integration/Providers/ScheduledMessageDelivery.php,,Service,,,,,Integrations
 Kernel/Contracts/CaseItemInterface.php,,Kernel,,,,,Kernel
 Kernel/Contracts/DecisionInterface.php,,Kernel,,,,,Kernel

@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Service;
 use OCA\OpenRegister\Kernel\Contracts\CalculationRecomputeInterface;
 use OCA\OpenRegister\Kernel\Contracts\IdempotentAnswerStoreInterface;
 use OCA\OpenRegister\Kernel\Contracts\ContactMatcherInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RunningNumbersInterface;
 use OCA\OpenRegister\Kernel\Contracts\FlowTimerControlInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectCalendarTasksInterface;
 use OCA\OpenRegister\Kernel\Contracts\Processes\CasePlanSeedInterface;
@@ -462,6 +463,7 @@ final class ProcessesServiceBindings {
 		RuleEnablementServiceInterface::class            => RuleEnablementService::class,
 		RuleInventoryServiceInterface::class             => RuleInventoryService::class,
 		RuleReplayServiceInterface::class                => RuleReplayService::class,
+		RunningNumbersInterface::class                   => RunningNumbers::class,
 		RuleRunRecorderInterface::class                  => RuleRunRecorder::class,
 		RuleTrialServiceInterface::class                 => RuleTrialService::class,
 		FlowTenantMembershipInterface::class             => FlowTenantMembership::class,
