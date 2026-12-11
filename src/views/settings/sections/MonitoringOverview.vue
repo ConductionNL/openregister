@@ -443,7 +443,12 @@ export default {
 		background: transparent;
 	}
 
+	td {
+		overflow-wrap: anywhere;
+	}
+
 	code {
+		white-space: normal;
 		word-break: break-all;
 	}
 }
