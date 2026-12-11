@@ -5710,3 +5710,4 @@ Service/TimeTracker/TimeEntry.php,,Service,,,,,Integrations
 Kernel/Contracts/Core/SemanticTypeResolverInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/AbsoluteIriCheckInterface.php,,Kernel,,,,,Core
 Command/Support/ApprovalRollbackRun.php,,Command,,,,,Processes
+Notifications/Service/NotificationStatistics.php,21,Notifications,Notifications,Notifications/Service/NotificationStatistics.php,0,,Notifications
