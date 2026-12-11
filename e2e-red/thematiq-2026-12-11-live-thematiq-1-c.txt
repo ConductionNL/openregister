@@ -1,0 +1,7 @@
+# live-thematiq-1, 11 Dec 2026 07:27Z-~08:35Z. Sandbox: NC 34.0.7 + SQLite + APCu, php -S :8080 (pcov off, opcache, router), OpenRegister main 107a0331, launchpad main cbd43f0, Pipelinq development 31e65a7, thematiq main 2d4c8ab0 (incl. #3258 environment-marker class, #3262 header without :has() for pins). Playwright 1.65.1 on the preinstalled chromium 1243 (symlinked as 1255).
+# Purpose: re-verify main after #3258 + #3262 landed on top of the 07:12Z green pass (83c197b2).
+# Full e2e on main 2d4c8ab0 (--global-timeout=0): 667 passed / 2 failed / 15 skipped / 1 did not run (43.6 min).
+# - first-time-setup.spec.ts:648 zuiddrecht favicon (has_custom_favicon false): SANDBOX. This rig started without php-imagick, so the SVG favicon cannot be rasterised (FaviconRasteriser) and core refuses it. With php8.3-imagick + librsvg installed the whole spec is 7/7 green.
+# - performance budget, Files with the house style: first test of a cold run, server-bound (DAV REPORT/PROPFIND 450-800 ms on php -S + SQLite), 188 ms over the floor / 66 ms over first-content target. Warm re-run: both budget tests (Theming, Files) 2/2 green. Speed numbers that count stay with done-thematiq's reference stack.
+# Newman thematiq.postman_collection: 85 requests / 181 assertions, 0 failed.
+# Result: no app red on main 2d4c8ab0, no PR needed. main openspec/changes holds only archive/. Note for rigs: install php-imagick (with SVG support) or first-time-setup zuiddrecht reads red.
