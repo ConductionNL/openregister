@@ -30,7 +30,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
 use OCA\OpenRegister\Search\Service\Vectorization\HybridSearchRequest;
-use OCA\OpenRegister\Search\Service\Vectorization\EmbeddingProbe;
+use OCA\OpenRegister\Kernel\Contracts\Search\EmbeddingProbe;
 
 class VectorizationServiceCoverageTest extends TestCase {
 	private VectorizationService $service;

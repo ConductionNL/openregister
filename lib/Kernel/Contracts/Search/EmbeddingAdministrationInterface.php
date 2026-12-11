@@ -20,7 +20,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Kernel\Contracts\Search;
 
-use OCA\OpenRegister\Search\Service\Vectorization\EmbeddingProbe;
 
 /**
  * Statistics, model checks, clearing and a test call for the embeddings.

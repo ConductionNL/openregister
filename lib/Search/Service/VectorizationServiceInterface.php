@@ -24,7 +24,7 @@ namespace OCA\OpenRegister\Search\Service;
 
 use OCA\OpenRegister\Search\Service\Vectorization\SemanticSearchRequest;
 use OCA\OpenRegister\Service\Vectorization\Strategies\VectorizationStrategyInterface;
-use OCA\OpenRegister\Search\Service\Vectorization\EmbeddingProbe;
+use OCA\OpenRegister\Kernel\Contracts\Search\EmbeddingProbe;
 use OCA\OpenRegister\Search\Service\Vectorization\HybridSearchRequest;
 
 /**
