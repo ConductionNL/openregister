@@ -29,7 +29,7 @@ namespace OCA\OpenRegister\AppHost\Scheduling;
 
 use DateTime;
 use OCA\OpenRegister\Db\AuditTrail;
-use OCA\OpenRegister\Db\AuditTrailMapper;
+use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use Symfony\Component\Uid\Uuid;
 
 /**
@@ -48,10 +48,10 @@ class ScheduleAuditTrail {
 	/**
 	 * Constructor.
 	 *
-	 * @param AuditTrailMapper $audit The audit trail.
+	 * @param AuditTrailMapperInterface $audit The audit trail.
 	 */
 	public function __construct(
-		private readonly AuditTrailMapper $audit,
+		private readonly AuditTrailMapperInterface $audit,
 	) {
 	}//end __construct()
 
