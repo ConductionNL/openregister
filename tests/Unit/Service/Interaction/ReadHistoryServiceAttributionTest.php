@@ -26,7 +26,7 @@ use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Interaction\ProcessingListRead;
 use OCA\OpenRegister\Service\Interaction\ReadHistoryService;
-use OCA\OpenRegister\Service\ProcessingLogService;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\ProcessingReadLogInterface;
 use OCA\OpenRegister\Service\SettingsServiceInterface;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -51,7 +51,7 @@ class ReadHistoryServiceAttributionTest extends TestCase {
 	 */
 	private function register(array $rows): array {
 		$seen = [];
-		$log  = $this->createMock(ProcessingLogService::class);
+		$log  = $this->createMock(ProcessingReadLogInterface::class);
 		$log->method('recordReadList')->willReturnCallback(
 			static function (array $objects) use (&$seen): void {
 				$seen = array_merge($seen, $objects);

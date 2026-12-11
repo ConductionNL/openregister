@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
+use OCA\OpenRegister\Service\ObjectFilesInterface;
 use OCA\OpenRegister\Service\ServiceRegistrar;
 use OCA\OpenRegister\Tests\Unit\AppHost\FactoryWiringAssertions;
 use OCA\OpenRegister\Tests\Unit\AppHost\RecordingRegistrationContext;
@@ -52,9 +53,9 @@ class ServiceRegistrarTest extends TestCase {
 				'OCA\OpenRegister\Service\RegisterSlugResolver',
 				'OCA\OpenRegister\Contract\RegisterSlugResolverInterface',
 				'OCA\OpenRegister\Contract\ObjectFileReaderInterface',
+				'OCA\OpenRegister\Service\ObjectFilesInterface',
 				'OCA\OpenRegister\Service\SchemaImport\SchemaImportService',
 				'OCA\OpenRegister\Service\OrganisationService',
-				'OCA\OpenRegister\Service\UserService',
 				'OCA\OpenRegister\Service\Object\CacheHandler',
 				'OCA\OpenRegister\Service\File\FolderManagementHandler',
 			],
@@ -81,7 +82,11 @@ class ServiceRegistrarTest extends TestCase {
 		$cacheFactory = $this->createMock(ICacheFactory::class);
 		$cacheFactory->method('createDistributed')->willReturn($this->createMock(IMemcache::class));
 
-		$doubles = ['OCP\ICacheFactory' => $cacheFactory];
+		// The stored-file port resolves to the file service, which also offers Core's object-files role.
+		$doubles = [
+			'OCP\ICacheFactory' => $cacheFactory,
+			'OCA\OpenRegister\Kernel\Contracts\Core\StoredFileWriterInterface' => $this->createMock(ObjectFilesInterface::class),
+		];
 		$container = $this->createMock(IAppContainer::class);
 		$container->method('get')->willReturnCallback(
 			function (string $id) use (&$doubles) {
