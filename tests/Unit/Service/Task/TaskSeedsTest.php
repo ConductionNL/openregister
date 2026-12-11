@@ -25,6 +25,8 @@ use OCA\OpenRegister\Service\Task\TaskSeeds;
 use OCA\OpenRegister\Service\Task\TaskServiceInterface;
 use OCA\OpenRegister\Service\Task\TaskState;
 use OCP\AppFramework\Db\DoesNotExistException;
+use OCP\Notification\IManager as INotificationManager;
+use OCP\Notification\INotification;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -199,6 +201,46 @@ final class TaskSeedsTest extends TestCase {
 		$this->assertTrue($this->seeds->unseed(uuid: 'task-1'));
 		$this->assertSame(['calendar', 'row'], $order);
 	}//end testUnseedRemovesTheCalendarCopyFirst()
+
+	/**
+	 * Unseed withdraws the notifications about the removed task, so a refresh that writes it again leaves one
+	 * 'Aan jou toegewezen' in the bell, not two; a task whose delete failed keeps its notifications.
+	 *
+	 * @return void
+	 */
+	public function testUnseedWithdrawsTheTasksNotifications(): void {
+		$bell         = $this->createMock(INotificationManager::class);
+		$notification = $this->createMock(INotification::class);
+		$runSeeds     = new FlowRunSeeds(runs: $this->runs, flows: $this->createMock(FlowMapperInterface::class));
+		$seeds        = new TaskSeeds(tasks: $this->tasks, mapper: $this->mapper, audit: $this->audit, calendar: $this->calendar, runs: $runSeeds, bell: $bell);
+		$this->mapper->method('findByUuid')->willReturn(self::task(terminal: false));
+		$bell->method('createNotification')->willReturn($notification);
+		$notification->expects($this->once())->method('setApp')->with('openregister')->willReturnSelf();
+		$notification->expects($this->once())->method('setObject')->with('object', 'task-1')->willReturnSelf();
+		$bell->expects($this->once())->method('markProcessed')->with($notification);
+
+		$this->assertTrue($seeds->unseed(uuid: 'task-1'));
+	}//end testUnseedWithdrawsTheTasksNotifications()
+
+	/**
+	 * A failed delete withdraws nothing, and a failing withdrawal still reports the task removed.
+	 *
+	 * @return void
+	 */
+	public function testUnseedWithdrawsOnlyAfterTheDelete(): void {
+		$bell     = $this->createMock(INotificationManager::class);
+		$runSeeds = new FlowRunSeeds(runs: $this->runs, flows: $this->createMock(FlowMapperInterface::class));
+		$seeds    = new TaskSeeds(tasks: $this->tasks, mapper: $this->mapper, audit: $this->audit, calendar: $this->calendar, runs: $runSeeds, bell: $bell);
+		$this->mapper->method('findByUuid')->willReturn(self::task(terminal: false));
+		$this->mapper->method('delete')->willReturnOnConsecutiveCalls(
+			$this->throwException(new RuntimeException('db')),
+			self::task(terminal: false)
+		);
+		$bell->expects($this->once())->method('createNotification')->willThrowException(new RuntimeException('bell'));
+
+		$this->assertFalse($seeds->unseed(uuid: 'task-1'));
+		$this->assertTrue($seeds->unseed(uuid: 'task-1'));
+	}//end testUnseedWithdrawsOnlyAfterTheDelete()
 
 	/**
 	 * Unseed answers true for a task already gone and false when the delete fails.
