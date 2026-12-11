@@ -115,3 +115,4 @@
 - 2026-12-11T02:12:17Z MERGED openregister#14669 (3d6785ae, [skip ci]): FormBodyValidationListener wires FormBodyValidator on write (cov-pw-7 gap); phpunit listener/validator/order/component-definition green, not live
 - 2026-12-11T02:13:02Z nextcloud-vue#3476 development merged in (00e1e579), 661/661 green, MERGE PLEASE re-posted; #3472 merged by coordinator
 - 2026-12-11T02:14:05Z or-fix-7 metrics NOTE: reviewed + verified openregister#14097 (not mine), MERGE PLEASE queued
+- 2026-12-11T02:16:41Z MERGED openregister#14676 (cce31c33, [skip ci]): file sidebar searches only file-property schemas/columns (cov-newman-5 item 2); phpunit 11 FileSidebarService files green, not live
