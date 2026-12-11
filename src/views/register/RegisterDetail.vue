@@ -250,6 +250,7 @@ import {
 	NcEmptyContent,
 	NcLoadingIcon,
 } from '@nextcloud/vue'
+import { defineAsyncComponent } from 'vue'
 import VueApexCharts from 'vue3-apexcharts'
 import Database from 'vue-material-design-icons/Database.vue'
 import DotsHorizontal from 'vue-material-design-icons/DotsHorizontal.vue'
@@ -259,7 +260,6 @@ import Pencil from 'vue-material-design-icons/Pencil.vue'
 import TableEye from 'vue-material-design-icons/TableEye.vue'
 import EntityChangesList from '../../components/audit/EntityChangesList.vue'
 import WhenNearViewport from '../../components/shared/WhenNearViewport.vue'
-import EditRegisterFormDialog from '../../modals/register/EditRegisterFormDialog.vue'
 import DetailChartGrid from './DetailChartGrid.vue'
 import RegisterModelDiagram from './RegisterModelDiagram.vue'
 import { FIRST_BATCH, renderInBatches } from '../../services/renderInBatches.js'
@@ -270,6 +270,10 @@ import {
 	sizeChartOptions as sizeChartConfig,
 } from './detailChartOptions.js'
 import { getTheme } from '@/services/getTheme.js'
+
+// Opened on demand (v-if): loaded as its own chunk when first opened, so the
+// page does not evaluate the edit dialog and its form library at boot.
+const EditRegisterFormDialog = defineAsyncComponent(() => import('../../modals/register/EditRegisterFormDialog.vue'))
 
 export default {
 	name: 'RegisterDetail',

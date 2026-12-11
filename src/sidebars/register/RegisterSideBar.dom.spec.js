@@ -124,6 +124,8 @@ describe('RegisterSideBar rendered', () => {
 		expect(wrapper.find('[data-edit="register"]').exists()).toBe(false)
 
 		await wrapper.findAll('button.action')[0].trigger('click')
+		// The edit dialog loads as its own chunk when first opened.
+		await flushPromises()
 		const dialog = wrapper.findComponent({ name: 'EditRegisterFormDialog' })
 		expect(dialog.props('item')).toEqual(register)
 

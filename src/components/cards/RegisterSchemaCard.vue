@@ -487,6 +487,7 @@ import {
 	NcActions,
 	NcButton,
 } from '@nextcloud/vue'
+import { defineAsyncComponent } from 'vue'
 import ApiIcon from 'vue-material-design-icons/Api.vue'
 import CheckCircle from 'vue-material-design-icons/CheckCircle.vue'
 import ChevronDown from 'vue-material-design-icons/ChevronDown.vue'
@@ -505,8 +506,11 @@ import Sync from 'vue-material-design-icons/Sync.vue'
 import Table from 'vue-material-design-icons/Table.vue'
 import TrashCanOutline from 'vue-material-design-icons/TrashCanOutline.vue'
 import Upload from 'vue-material-design-icons/Upload.vue'
-import EditRegisterFormDialog from '../../modals/register/EditRegisterFormDialog.vue'
 import { downloadRegisterOas, viewRegisterOas } from '../../services/registerOas.js'
+
+// Opened on demand (v-if): loaded as its own chunk when first opened, so the
+// page does not evaluate the edit dialog and its form library at boot.
+const EditRegisterFormDialog = defineAsyncComponent(() => import('../../modals/register/EditRegisterFormDialog.vue'))
 
 const JSON_HEADERS = {
 	'Content-Type': 'application/json',

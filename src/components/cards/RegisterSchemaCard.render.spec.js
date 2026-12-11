@@ -254,6 +254,8 @@ describe('register card', () => {
 	it('opens its own edit dialog and refreshes after a save', async () => {
 		const wrapper = mountCard({ id: 7, title: 'Reg', schemas: [] }, 'register')
 		await action(wrapper, 'Edit').trigger('click')
+		// The edit dialog loads as its own chunk when first opened.
+		await flushPromises()
 
 		const dialog = wrapper.findComponent({ name: 'EditRegisterFormDialog' })
 		expect(dialog.exists()).toBe(true)

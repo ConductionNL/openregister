@@ -128,11 +128,17 @@ export default {
 	},
 
 	watch: {
-		'navigationStore.dialog': function (newVal) {
-			if (newVal === 'clearAuditTrails') {
-				// Update filtered count when dialog opens
-				this.filteredCount = auditTrailStore.auditTrailPagination.total
-			}
+		// Immediate: the dialog host mounts this dialog only once it is opened,
+		// so the opening change happened before this watcher existed.
+		'navigationStore.dialog': {
+			handler(newVal) {
+				if (newVal === 'clearAuditTrails') {
+					// Update filtered count when dialog opens
+					this.filteredCount = auditTrailStore.auditTrailPagination.total
+				}
+			},
+
+			immediate: true,
 		},
 	},
 

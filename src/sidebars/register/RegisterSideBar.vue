@@ -205,6 +205,7 @@ import {
 	NcButton,
 	NcEmptyContent,
 } from '@nextcloud/vue'
+import { defineAsyncComponent } from 'vue'
 import ApiIcon from 'vue-material-design-icons/Api.vue'
 import Calculator from 'vue-material-design-icons/Calculator.vue'
 import ChartBar from 'vue-material-design-icons/ChartBar.vue'
@@ -215,10 +216,13 @@ import FileDocumentOutline from 'vue-material-design-icons/FileDocumentOutline.v
 import PackageVariantClosed from 'vue-material-design-icons/PackageVariantClosed.vue'
 import Pencil from 'vue-material-design-icons/Pencil.vue'
 import TextBoxOutline from 'vue-material-design-icons/TextBoxOutline.vue'
-import EditRegisterFormDialog from '../../modals/register/EditRegisterFormDialog.vue'
 import formatBytes from '../../services/formatBytes.js'
 import { downloadRegisterOas, viewRegisterOas } from '../../services/registerOas.js'
 import { findActiveRegister } from '../../views/register/activeRegister.js'
+
+// Opened on demand (v-if): loaded as its own chunk when first opened, so the
+// page does not evaluate the edit dialog and its form library at boot.
+const EditRegisterFormDialog = defineAsyncComponent(() => import('../../modals/register/EditRegisterFormDialog.vue'))
 
 export default {
 	name: 'RegisterSideBar',

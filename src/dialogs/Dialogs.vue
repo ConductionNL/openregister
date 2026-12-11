@@ -1,9 +1,9 @@
 <template>
 	<!-- Placeholder div -->
 	<div>
-		<AuditTrailDetails />
-		<AuditTrailChanges />
-		<ClearAuditTrails />
+		<AuditTrailDetails v-if="navigationStore.dialog === 'auditTrailDetails'" />
+		<AuditTrailChanges v-if="navigationStore.dialog === 'auditTrailChanges'" />
+		<ClearAuditTrails v-if="navigationStore.dialog === 'clearAuditTrails'" />
 		<DeleteApplication v-if="navigationStore.dialog === 'deleteApplication'" />
 		<BulkTranslateDialog
 			v-if="navigationStore.dialog === 'bulkTranslate' && bulkTranslate"
@@ -18,16 +18,22 @@
 </template>
 
 <script setup>
-import { computed } from 'vue'
-import DeleteApplication from '../modals/application/DeleteApplication.vue'
-import AuditTrailChanges from '../modals/logs/AuditTrailChanges.vue'
-import AuditTrailDetails from '../modals/logs/AuditTrailDetails.vue'
-import ClearAuditTrails from '../modals/logs/ClearAuditTrails.vue'
-import ConnectionReportDialog from './connections/ConnectionReportDialog.vue'
-import BulkTranslateDialog from './i18n/BulkTranslateDialog.vue'
+import { computed, defineAsyncComponent } from 'vue'
 import { navigationStore } from '../store/store.js'
 
 defineOptions({ name: 'Dialogs' })
+
+// Every dialog here is mounted only while its navigation key is set and loads
+// as its own chunk when first opened (as Modals.vue does). Imported
+// statically, every OpenRegister page evaluated all six with their
+// dependencies (CnDialog, the audit-trail value renderers, the translate and
+// connection-report dialogs) and inserted their styles at boot, while closed.
+const DeleteApplication = defineAsyncComponent(() => import('../modals/application/DeleteApplication.vue'))
+const AuditTrailChanges = defineAsyncComponent(() => import('../modals/logs/AuditTrailChanges.vue'))
+const AuditTrailDetails = defineAsyncComponent(() => import('../modals/logs/AuditTrailDetails.vue'))
+const ClearAuditTrails = defineAsyncComponent(() => import('../modals/logs/ClearAuditTrails.vue'))
+const ConnectionReportDialog = defineAsyncComponent(() => import('./connections/ConnectionReportDialog.vue'))
+const BulkTranslateDialog = defineAsyncComponent(() => import('./i18n/BulkTranslateDialog.vue'))
 
 /**
  * What the object page handed the Translate dialog: the object's uuid, the

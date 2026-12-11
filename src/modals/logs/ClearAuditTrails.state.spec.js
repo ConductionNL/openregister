@@ -72,15 +72,18 @@ describe('ClearAuditTrails state', () => {
 		expect(ctx.displayFilters).toEqual({ action: 'update', register: 0 })
 	})
 
-	it('takes the count only when this dialog opens', () => {
+	it('takes the count only when this dialog opens, also when it is mounted already open', () => {
 		auditTrailStore.auditTrailPagination = { total: 17 }
 		const ctx = context({ filteredCount: 3 })
 		const watcher = ClearAuditTrails.watch['navigationStore.dialog']
 
-		watcher.call(ctx, 'deleteAuditTrail')
+		// The dialog host mounts this dialog only once it is opened, so the
+		// watcher must also run for the value it finds at creation.
+		expect(watcher.immediate).toBe(true)
+		watcher.handler.call(ctx, 'deleteAuditTrail')
 		expect(ctx.filteredCount).toBe(3)
 
-		watcher.call(ctx, 'clearAuditTrails')
+		watcher.handler.call(ctx, 'clearAuditTrails')
 		expect(ctx.filteredCount).toBe(17)
 	})
 

@@ -6,7 +6,7 @@
  *
  * @spec exclude Unit test of the client-side global dialog host.
  */
-import { mount } from '@vue/test-utils'
+import { flushPromises, mount } from '@vue/test-utils'
 import { nextTick } from 'vue'
 import Dialogs from './Dialogs.vue'
 
@@ -52,20 +52,24 @@ jest.mock('./i18n/BulkTranslateDialog.vue', () => ({
 const { navigationStore } = jest.requireMock('../store/store.js')
 
 describe('Dialogs', () => {
-	it('always mounts the audit trail dialogs, and the application delete only when asked', async () => {
+	it('mounts no dialog while none is open, and each one only while it is the active dialog', async () => {
 		navigationStore.dialog = null
 		const wrapper = mount(Dialogs)
-		expect(wrapper.findAll('i').map((i) => i.classes()[0])).toEqual([
-			'AuditTrailDetails',
-			'AuditTrailChanges',
-			'ClearAuditTrails',
-		])
-		navigationStore.dialog = 'deleteApplication'
-		await nextTick()
-		expect(wrapper.find('.DeleteApplication').exists()).toBe(true)
+		await flushPromises()
+		expect(wrapper.findAll('i')).toHaveLength(0)
+		for (const [dialog, name] of [
+			['auditTrailDetails', 'AuditTrailDetails'],
+			['auditTrailChanges', 'AuditTrailChanges'],
+			['clearAuditTrails', 'ClearAuditTrails'],
+			['deleteApplication', 'DeleteApplication'],
+		]) {
+			navigationStore.dialog = dialog
+			await flushPromises()
+			expect(wrapper.findAll('i').map((i) => i.classes()[0])).toEqual([name])
+		}
 		navigationStore.dialog = 'other'
-		await nextTick()
-		expect(wrapper.find('.DeleteApplication').exists()).toBe(false)
+		await flushPromises()
+		expect(wrapper.findAll('i')).toHaveLength(0)
 	})
 
 	it('mounts the connection report dialog only while it is the active dialog', async () => {
@@ -73,10 +77,10 @@ describe('Dialogs', () => {
 		const wrapper = mount(Dialogs)
 		expect(wrapper.find('.ConnectionReportDialog').exists()).toBe(false)
 		navigationStore.dialog = 'connectionReport'
-		await nextTick()
+		await flushPromises()
 		expect(wrapper.find('.ConnectionReportDialog').exists()).toBe(true)
 		navigationStore.dialog = 'deleteApplication'
-		await nextTick()
+		await flushPromises()
 		expect(wrapper.find('.ConnectionReportDialog').exists()).toBe(false)
 	})
 
@@ -85,7 +89,7 @@ describe('Dialogs', () => {
 		navigationStore.dialog = 'bulkTranslate'
 		navigationStore.transferData = { uuid: 'uuid-1', languages: ['nl', 'en'], onTranslated }
 		const wrapper = mount(Dialogs)
-		await nextTick()
+		await flushPromises()
 
 		const dialog = wrapper.findComponent({ name: 'BulkTranslateDialog' })
 		expect(dialog.props()).toEqual({ open: true, uuid: 'uuid-1', languages: ['nl', 'en'] })
@@ -103,7 +107,7 @@ describe('Dialogs', () => {
 		navigationStore.dialog = 'bulkTranslate'
 		navigationStore.transferData = null
 		const wrapper = mount(Dialogs)
-		await nextTick()
+		await flushPromises()
 
 		expect(wrapper.find('.BulkTranslateDialog').exists()).toBe(false)
 	})

@@ -81,7 +81,7 @@ describe('ClearAuditTrails with the real audit trail store', () => {
 	it('counts the entries the active filters match when the dialog opens', () => {
 		auditTrailStore.setAuditTrailPagination({ total: 42 })
 		const ctx = context()
-		ClearAuditTrails.watch['navigationStore.dialog'].call(
+		ClearAuditTrails.watch['navigationStore.dialog'].handler.call(
 			ctx,
 			'clearAuditTrails',
 		)

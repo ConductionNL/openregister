@@ -144,6 +144,7 @@ import { CnIndexPage } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { showError, showSuccess } from '@nextcloud/dialogs'
 import { NcActionButton, NcAppContent } from '@nextcloud/vue'
+import { defineAsyncComponent } from 'vue'
 import ApiIcon from 'vue-material-design-icons/Api.vue'
 import ClipboardCheckOutline from 'vue-material-design-icons/ClipboardCheckOutline.vue'
 import CloudUploadOutline from 'vue-material-design-icons/CloudUploadOutline.vue'
@@ -154,7 +155,6 @@ import RegisterSchemaCard from '../../components/cards/RegisterSchemaCard.vue'
 import RegisterFormFields from '../../components/register/RegisterFormFields.vue'
 import ActionMenu from '../../components/shared/ActionMenu.vue'
 import ManagedBadge from '../../components/shared/ManagedBadge.vue'
-import NlGovConformanceDialog from '../../dialogs/register/NlGovConformanceDialog.vue'
 import IndexRowDescription from '../IndexRowDescription.vue'
 import {
 	headerListData,
@@ -175,6 +175,10 @@ import {
 } from '../../services/registerForm.js'
 import { downloadRegisterOas, viewRegisterOas } from '../../services/registerOas.js'
 import { timestampColumns } from '../indexPageOptions.js'
+
+// Opened on demand (v-if): loaded as its own chunk when first opened, so the
+// page does not evaluate the conformance dialog at boot.
+const NlGovConformanceDialog = defineAsyncComponent(() => import('../../dialogs/register/NlGovConformanceDialog.vue'))
 
 /**
  * How the names cache changed in size, in words.

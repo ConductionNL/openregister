@@ -319,6 +319,8 @@ describe('RegisterDetail mounted', () => {
 		expect(wrapper.find('x-EditRegisterFormDialog').exists()).toBe(false)
 
 		await wrapper.find('.emptyContainer button').trigger('click')
+		// The edit dialog loads as its own chunk when first opened.
+		await flushPromises()
 
 		expect(wrapper.find('x-EditRegisterFormDialog').text()).toBe('Zaken')
 		dashboardStore.fetchRegisters.mockClear()
