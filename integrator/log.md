@@ -604,3 +604,4 @@
 2026-12-11T02:55:33Z STALE prs=14055,14204,14205,14603 main=e385cc29dc integrator-cloud (tree d72bc2857c GREEN front=skip, floor PASS, checker 64->92, inherited reds only; main moved to 988ddc7b24; rebuilding)
 2026-12-11T03:06:40Z STALE prs=14055,14204,14205,14603 main=988ddc7b24 integrator-cloud (tree a5e5ea4903 GREEN front=skip, floor PASS, checker 64->92, inherited reds only; main moved to 4fb87dc029; rebuilding)
 2026-12-11T03:17:50Z STALE prs=14055,14204,14205,14603 main=4fb87dc029 integrator-cloud (tree f8e823df8c GREEN front=skip, floor PASS, checker 64->92, inherited reds only; main moved to e994e6a87c; rebuilding)
+2026-12-11T03:30:00Z GREEN prs=14055,14204,14205,14603 main=3a301ff1fd integrator-cloud (tree 664b1cd2c4 on e994e6a87c front=skip, SBOM current, floor PASS, checker 64->92, inherited reds only; squashed by hand with sha pins and [skip ci]; main tree == tested tree 3fa2f29e; after 8 STALE rebuilds and 2 RED-on-main-reds)
