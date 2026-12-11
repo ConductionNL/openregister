@@ -24,14 +24,9 @@ namespace OCA\OpenRegister\Controller\Support;
 
 use OCA\OpenRegister\Service\SecurityHeadersInterface;
 use OCP\AppFramework\Http\JSONResponse;
-use RuntimeException;
 
 /**
  * Builds the security-headed JSON responses of the user API.
- *
- * A RuntimeException thrown by the user service carries its HTTP status as the
- * exception code (0 meaning 500); some statuses carry a JSON payload as the
- * message, which is surfaced decoded.
  *
  * @spec openspec/specs/auth-system/spec.md
  */
@@ -93,41 +88,4 @@ final class UserResponses {
 		$response->throttle(['action' => self::LOGIN_THROTTLE_ACTION]);
 		return $this->securityService->addSecurityHeaders(response: $response);
 	}//end refusedLogin()
-
-	/**
-	 * The response for a RuntimeException: its message under its code's status.
-	 *
-	 * When the status equals $payloadStatus, the message is a JSON payload and
-	 * is returned decoded (falling back to the error shape when it is not JSON).
-	 *
-	 * @param RuntimeException $exception     The exception.
-	 * @param int|null         $payloadStatus The status whose message is a JSON payload.
-	 *
-	 * @return JSONResponse The response.
-	 */
-	public function runtimeError(RuntimeException $exception, ?int $payloadStatus=null): JSONResponse {
-		$status = $this->runtimeStatus(exception: $exception);
-		if ($status === $payloadStatus) {
-			$payload = json_decode($exception->getMessage(), true);
-			return $this->secured(data: $payload ?? ['error' => $exception->getMessage()], statusCode: $status);
-		}
-
-		return $this->error(message: $exception->getMessage(), statusCode: $status);
-	}//end runtimeError()
-
-	/**
-	 * The HTTP status a RuntimeException stands for: its code, or 500 without one.
-	 *
-	 * @param RuntimeException $exception The exception.
-	 *
-	 * @return int The status.
-	 */
-	public function runtimeStatus(RuntimeException $exception): int {
-		$code = 500;
-		if ($exception->getCode() !== 0) {
-			$code = $exception->getCode();
-		}
-
-		return $code;
-	}//end runtimeStatus()
 }//end class

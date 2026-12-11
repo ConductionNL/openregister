@@ -224,10 +224,8 @@ final class ServiceRegistrar {
 	private static function buildUserService(ContainerInterface $container): \OCA\OpenRegister\Service\UserService {
 			return new UserService(
 				directory: new UserAccountStores(
-					userManager: $container->get('OCP\IUserManager'),
 					groupManager: $container->get('OCP\IGroupManager'),
-					accountManager: $container->get('OCP\Accounts\IAccountManager'),
-					avatarManager: $container->get('OCP\IAvatarManager')
+					accountManager: $container->get('OCP\Accounts\IAccountManager')
 				),
 				platform: new UserPlatform(
 					userSession: $container->get('OCP\IUserSession'),
@@ -237,11 +235,7 @@ final class ServiceRegistrar {
 				),
 				storage: new UserStorage(
 					config: $container->get('OCP\IConfig'),
-					db: $container->get('OCP\IDBConnection'),
-					auditTrailMapper: $container->get(\OCA\OpenRegister\Db\AuditTrailMapperInterface::class),
-					secureRandom: $container->get('OCP\Security\ISecureRandom'),
-					auditEntries: $container->get(\OCA\OpenRegister\Kernel\Contracts\Core\AuditEntryWriterInterface::class),
-					ownedObjects: $container->get(\OCA\OpenRegister\Service\User\OwnedObjectsExport::class)
+					db: $container->get('OCP\IDBConnection')
 				),
 				organisationService: $container->get(OrganisationServiceInterface::class)
 			);
