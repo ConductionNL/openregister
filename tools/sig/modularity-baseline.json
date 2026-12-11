@@ -1256,7 +1256,6 @@
   "lib/Service/Rbac/CrossOrganisationMarkerChange.php",
   "lib/Service/Rbac/DefinitionWriteRightsInterface.php",
   "lib/Service/Rbac/ExplicitReveal.php",
-  "lib/Service/Rbac/ExplicitRevealMasks.php",
   "lib/Service/Rbac/ExplicitRevealTrailMasker.php",
   "lib/Service/Rbac/ExplicitRevealTrailMaskerInterface.php",
   "lib/Service/Rbac/ExternalGrantLapseNotifierInterface.php",
@@ -1392,7 +1391,7 @@
  "exposed_loc": {
   "Compliance": 4964,
   "Configuration": 896,
-  "Core": 26118,
+  "Core": 26094,
   "Files": 1083,
   "Integrations": 5200,
   "Kernel": 10777,
@@ -1991,6 +1990,6 @@
   "lib/Support/UnknownFilterKeys.php"
  ],
  "kernel_loc": 12637,
- "total_loc": 550203,
+ "total_loc": 550243,
  "violation_degree": 0.0033
 }
