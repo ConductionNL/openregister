@@ -65,6 +65,10 @@ final class PollLinkServiceDatabaseTest extends TestCase {
 	/** @var array<int, string[]> Distinct voters by poll id. */
 	private array $voters = [];
 
+	/** @var array<int, array<int, array<string, mixed>>> polls_options rows by poll id. */
+	private array $optionRows = [];
+	/** @var array<int, array<int, array<string, mixed>>> polls_votes answer rows by poll id. */
+	private array $answers = [];
 	/** @var array<int, int> Option counts by poll id. */
 	private array $optionCounts = [];
 
@@ -119,7 +123,7 @@ final class PollLinkServiceDatabaseTest extends TestCase {
 
 	private function builder(): IQueryBuilder {
 		$qb = $this->createMock(IQueryBuilder::class);
-		$state = (object) ['table' => '', 'params' => [], 'values' => []];
+		$state = (object) ['table' => '', 'params' => [], 'values' => [], 'select' => []];
 
 		$expr = $this->createMock(IExpressionBuilder::class);
 		$expr->method('eq')->willReturn('eq');
@@ -132,9 +136,13 @@ final class PollLinkServiceDatabaseTest extends TestCase {
 			$state->params[] = $value;
 			return ':p' . (count($state->params) - 1);
 		});
-		foreach (['select', 'selectDistinct', 'where', 'andWhere', 'orderBy'] as $method) {
+		foreach (['selectDistinct', 'where', 'andWhere', 'orderBy'] as $method) {
 			$qb->method($method)->willReturnSelf();
 		}
+		$qb->method('select')->willReturnCallback(function (...$columns) use ($qb, $state) {
+			$state->select = $columns;
+			return $qb;
+		});
 		$qb->method('from')->willReturnCallback(function (string $table) use ($qb, $state) {
 			$state->table = $table;
 			return $qb;
@@ -179,10 +187,15 @@ final class PollLinkServiceDatabaseTest extends TestCase {
 				$result->method('fetch')->willReturn($this->polls[$pollId] ?? false);
 				break;
 			case 'polls_votes':
+				if (in_array('vote_answer', $state->select, true) === true) {
+					$result->method('fetchAll')->willReturn($this->answers[$pollId] ?? []);
+					break;
+				}
 				$result->method('fetchAll')->willReturn(array_map(static fn ($u) => ['user_id' => $u], $this->voters[$pollId] ?? []));
 				break;
 			case 'polls_options':
 				$result->method('fetchOne')->willReturn((string) ($this->optionCounts[$pollId] ?? 0));
+				$result->method('fetchAll')->willReturn($this->optionRows[$pollId] ?? []);
 				break;
 		}
 		return $result;
@@ -285,6 +298,68 @@ final class PollLinkServiceDatabaseTest extends TestCase {
 		$this->assertSame(['Live five', 'datePoll', 2, 6, true, '1970-01-01T00:16:40+00:00', '/apps/polls/vote/5'], [$rows[0]['pollTitle'], $rows[0]['pollType'], $rows[0]['voterCount'], $rows[0]['optionCount'], $rows[0]['closed'], $rows[0]['deadline'], $rows[0]['url']]);
 		$this->assertSame(['Cached gone', 99, '/apps/polls/vote/404'], [$rows[1]['pollTitle'], $rows[1]['voterCount'], $rows[1]['url']], 'A poll that is gone keeps its cached row.');
 		$this->assertSame(['Cached seven', 'textPoll', null, 0], [$rows[2]['pollTitle'], $rows[2]['pollType'], $rows[2]['deadline'], $rows[2]['voterCount']], 'Missing live fields fall back to the cached ones.');
+	}
+
+	public function testALinkedPollCarriesItsTallyPerOptionAndTheReadersOwnAnswer(): void {
+		$this->polls = [5 => ['id' => 5, 'title' => 'Budget', 'type' => 'textPoll', 'expire' => self::PAST]];
+		$this->optionRows = [5 => [['id' => 51, 'poll_option_text' => 'Plan A'], ['id' => 52, 'poll_option_text' => 'Plan B']]];
+		$this->answers = [5 => [
+			['vote_option_text' => 'Plan A', 'vote_answer' => 'yes', 'user_id' => 'alice'],
+			['vote_option_text' => 'Plan A', 'vote_answer' => 'yes', 'user_id' => 'bob'],
+			['vote_option_text' => 'Plan A', 'vote_answer' => 'maybe', 'user_id' => 'carol'],
+			['vote_option_text' => 'Plan B', 'vote_answer' => 'no', 'user_id' => 'alice'],
+			['vote_option_text' => 'Plan B', 'vote_answer' => 'yes', 'user_id' => 'bob'],
+			['vote_option_text' => 'Gone option', 'vote_answer' => 'yes', 'user_id' => 'dave'],
+			['vote_option_text' => 'Plan B', 'vote_answer' => '', 'user_id' => 'erin'],
+		]];
+		$service = $this->service();
+		$this->mapper->method('findByObjectUuid')->willReturn([$this->stored(5, 'Budget')]);
+
+		$row = $service->getLinkedPolls('obj-1')[0];
+
+		$this->assertSame(['yes' => 3, 'no' => 1, 'maybe' => 1], $row['tally'], 'Answers to a deleted option and empty answers are not counted.');
+		$this->assertSame(
+			[
+				['id' => 51, 'text' => 'Plan A', 'votes' => 2, 'yes' => 2, 'no' => 0, 'maybe' => 1, 'ownAnswer' => 'yes'],
+				['id' => 52, 'text' => 'Plan B', 'votes' => 1, 'yes' => 1, 'no' => 1, 'maybe' => 0, 'ownAnswer' => 'no'],
+			],
+			$row['options']
+		);
+	}
+
+	public function testAFailingTallyReadIsLoggedAndGivesNoOptions(): void {
+		$this->polls = [5 => ['id' => 5, 'title' => 'Budget', 'expire' => 0]];
+		$this->failingReads = ['polls_options'];
+		$service = $this->service();
+		$this->mapper->method('findByObjectUuid')->willReturn([$this->stored(5, 'Budget')]);
+
+		$row = $service->getLinkedPolls('obj-1')[0];
+
+		$this->assertSame([], $row['options']);
+		$this->assertSame(['yes' => 0, 'no' => 0, 'maybe' => 0], $row['tally']);
+		$this->assertContains('debug: optionTally failed: read of polls_options failed', $this->logs);
+	}
+
+	public function testWithoutASignedInReaderNoAnswerIsMarkedAsOwn(): void {
+		$tally = PollLinkService::tallyRows(
+			options: [['id' => 1, 'poll_option_text' => 'X']],
+			votes: [['vote_option_text' => 'X', 'vote_answer' => 'yes', 'user_id' => '']],
+			uid: ''
+		);
+		$this->assertSame('', $tally['options'][0]['ownAnswer']);
+		$this->assertSame(1, $tally['options'][0]['yes']);
+	}
+
+	public function testAPollWithoutVotesTalliesZero(): void {
+		$this->polls = [5 => ['id' => 5, 'title' => 'Budget', 'expire' => 0]];
+		$service = $this->service();
+		$this->mapper->method('findByObjectUuid')->willReturn([$this->stored(5, 'Budget')]);
+		$this->optionRows = [5 => [['id' => 51, 'poll_option_text' => 'Plan A']]];
+
+		$row = $service->getLinkedPolls('obj-1')[0];
+
+		$this->assertSame([['id' => 51, 'text' => 'Plan A', 'votes' => 0, 'yes' => 0, 'no' => 0, 'maybe' => 0, 'ownAnswer' => '']], $row['options']);
+		$this->assertSame(['yes' => 0, 'no' => 0, 'maybe' => 0], $row['tally']);
 	}
 
 	public function testAvailablePollsListTheOwnersPollsWithTheirStats(): void {

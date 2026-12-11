@@ -19,7 +19,7 @@
 namespace OCA\OpenRegister\Db\Schema;
 
 use InvalidArgumentException;
-use OCA\OpenRegister\Service\Calendar\CalendarDateDeclarationCheck;
+use OCA\OpenRegister\Kernel\Contracts\Core\CalendarDateDeclarationCheckInterface;
 
 /**
  * The value rules for the plain configuration keys: strings, booleans, tags,
@@ -31,6 +31,22 @@ use OCA\OpenRegister\Service\Calendar\CalendarDateDeclarationCheck;
  * @spec exclude schema plumbing moved out of the entity, not a capability of its own
  */
 final class ConfigurationValueRules {
+
+	/**
+	 * Constructor.
+	 *
+	 * @param CalendarDateDeclarationCheckInterface|null $calendarDates The check of a calendar-provider block's
+	 *                                                                  declared dates, contributed by the area
+	 *                                                                  that reads them; null checks only the
+	 *                                                                  required fields (a caller that validates
+	 *                                                                  other keys only).
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/tasks.md
+	 */
+	public function __construct(
+		private readonly ?CalendarDateDeclarationCheckInterface $calendarDates = null
+	) {
+	}//end __construct()
 	/**
 	 * Validate the `draftLifetimeDays` configuration value.
 	 *
@@ -94,12 +110,11 @@ final class ConfigurationValueRules {
 	 * @return void
 	 *
 	 * @spec openspec/specs/calendar-provider/spec.md
-	 *
-	 * CalendarDateDeclarationCheck::assertDeclarable is static: it reads a config block; there is no instance to inject.
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/tasks.md
 	 */
 	public function validateCalendarProviderConfig(array $config): void {
 		// Declared date kinds are refused on save, enabled or not.
-		CalendarDateDeclarationCheck::assertDeclarable(calendarConfig: $config);
+		$this->calendarDates?->refuseUnusable(calendarConfig: $config);
 
 		// Only validate required fields when enabled.
 		if (empty($config['enabled']) === true) {

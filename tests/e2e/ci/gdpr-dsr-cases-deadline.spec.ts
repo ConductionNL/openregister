@@ -16,6 +16,14 @@ import type { APIRequestContext, Page } from '@playwright/test'
  * @e2e gdpr-data-subject-rights::a-single-extension-adds-two-months
  * @e2e gdpr-data-subject-rights::a-handler-extends-a-cases-deadline-once
  * @e2e dsar-deadline-tracking::extension-moves-the-effective-deadline
+ * @e2e dsar-deadline-tracking::days-remaining-and-overdue-reflect-the-effective-deadline
+ * @e2e dsar-deadline-tracking::escalation-tier-is-derived-from-days-remaining
+ * @e2e dsar-case-api::transition-endpoint-drives-the-declared-lifecycle
+ * @e2e dsar-case-api::a-handler-acts-only-on-their-own-cases
+ * @e2e dsar-case-lifecycle::finalise-denial-is-blocked-without-a-regulator-reference
+ * @e2e dsar-case-lifecycle::finalise-denial-succeeds-once-the-reference-is-recorded
+ * @e2e dsar-case-lifecycle::drafting-a-denial-does-not-require-the-reference
+ * @e2e dsar-case-entity::a-denied-case-records-ground-and-regulator-reference
  *
  * The GIVEN is a request created through POST /api/v1/gdpr/cases, the door a
  * consuming app (pipelinq) uses; the page has no create button. The request
@@ -149,6 +157,10 @@ test.describe('gdpr-data-subject-rights: a request on the Cases tab', () => {
 
 		await openCases(page)
 		await expect(row(page, late)).toContainText('Overdue')
+		// A passed deadline puts the request in the breached escalation tier;
+		// one well inside it is not breached.
+		await expect(row(page, late).locator('.tier-breached')).toHaveCount(1)
+		await expect(row(page, fresh).locator('.tier-breached')).toHaveCount(0)
 		await expect(row(page, fresh)).not.toContainText('Overdue')
 		await expect(row(page, fresh)).toContainText('day(s) left')
 
@@ -158,7 +170,30 @@ test.describe('gdpr-data-subject-rights: a request on the Cases tab', () => {
 
 		const detail = await openRequest(page, late)
 		await expect(fact(page, 'Days remaining')).toContainText(/Overdue by \d+ day\(s\)/)
+		await expect(fact(page, 'Escalation tier').locator('.tier-breached')).toHaveCount(1)
 		await expect(detail).toBeVisible()
+	})
+
+	test('a handler moves their own request, and is refused on a request assigned to someone else', async ({ page }) => {
+		const own = `own-${RUN}@example.org`
+		const other = `others-${RUN}@example.org`
+		await createRequest(own, new Date(Date.now() - DAY), { handler: ADMIN })
+		await createRequest(other, new Date(Date.now() - DAY), { handler: `someone-else-${RUN}` })
+
+		await openCases(page)
+		let detail = await openRequest(page, other)
+		const refused = page.waitForResponse((r) => r.request().method() === 'POST' && r.url().includes('/transition'))
+		await detail.locator('.caseActionsRow').getByRole('button', { name: 'Start Verifying', exact: true }).click()
+		expect((await refused).status()).toBe(403)
+		await expect(page.locator('.notecard--error, .notecard.error, [class*="notecard"]').filter({ hasText: 'not authorised to act on this case' })).toBeVisible()
+		await expect(detail.locator('.caseDetailHeader .badge')).toHaveText('Received')
+
+		await page.reload({ waitUntil: 'domcontentloaded' })
+		await openCases(page)
+		await expect(row(page, other).locator('.badge')).toHaveText('Received')
+		detail = await openRequest(page, own)
+		await detail.locator('.caseActionsRow').getByRole('button', { name: 'Start Verifying', exact: true }).click()
+		await expect(detail.locator('.caseDetailHeader .badge')).toHaveText('Verifying')
 	})
 
 	test('a handler extends an overdue request once by two months, and a second extension is refused', async ({ page }) => {
@@ -214,7 +249,7 @@ test.describe('gdpr-data-subject-rights: a request on the Cases tab', () => {
 		// the default pack maps the same key to English. The case names its
 		// jurisdiction, so only the Dutch label and citation may appear.
 		const subject = `denial-${RUN}@example.org`
-		await createRequest(subject, new Date(Date.now() - DAY), { handler: ADMIN, jurisdiction: 'nl-example' })
+		const uuid = await createRequest(subject, new Date(Date.now() - DAY), { handler: ADMIN, jurisdiction: 'nl-example' })
 
 		await openCases(page)
 		const detail = await openRequest(page, subject)
@@ -235,6 +270,18 @@ test.describe('gdpr-data-subject-rights: a request on the Cases tab', () => {
 		await expect(detail.locator('.caseDetailHeader .badge')).toHaveText('Denial drafted')
 		await expect(fact(page, 'Recorded ground')).toHaveText('Kennelijk ongegrond of buitensporig verzoek')
 
+		// Without a regulator reference the page offers no finalise, and the
+		// server refuses one sent anyway: the case stays a drafted denial.
+		const finalise = detail.locator('.caseActionsRow').getByRole('button', { name: 'Finalise Denial', exact: true })
+		await expect(finalise).toBeDisabled()
+		await expect(detail.getByText('Finalising a denial is blocked until a regulator reference is recorded on the case.')).toBeVisible()
+		const early = await api.post(`${APP}/api/gdpr/cases/${uuid}/transition`, { data: { action: 'finaliseDenial' } })
+		expect(early.status(), await early.text()).toBeGreaterThanOrEqual(400)
+		await page.reload({ waitUntil: 'domcontentloaded' })
+		await openCases(page)
+		await openRequest(page, subject)
+		await expect(detail.locator('.caseDetailHeader .badge')).toHaveText('Denial drafted')
+
 		// The same one-field write records the regulator reference (it was a
 		// whole-object PUT, refused as missing subjectId/type/receivedAt), and
 		// only then may the denial be finalised.
@@ -243,5 +290,12 @@ test.describe('gdpr-data-subject-rights: a request on the Cases tab', () => {
 		await expect(fact(page, 'Regulator reference')).toHaveText(`AP-${RUN}`)
 		await detail.locator('.caseActionsRow').getByRole('button', { name: 'Finalise Denial', exact: true }).click()
 		await expect(detail.locator('.caseDetailHeader .badge')).toHaveText('Refused')
+		// Ground and reference stay on the refused case after a reload.
+		await page.reload({ waitUntil: 'domcontentloaded' })
+		await openCases(page)
+		await openRequest(page, subject)
+		await expect(detail.locator('.caseDetailHeader .badge')).toHaveText('Refused')
+		await expect(fact(page, 'Recorded ground')).toHaveText('Kennelijk ongegrond of buitensporig verzoek')
+		await expect(fact(page, 'Regulator reference')).toHaveText(`AP-${RUN}`)
 	})
 })
