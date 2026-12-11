@@ -4375,7 +4375,7 @@ Service/PhotoLinkServiceInterface.php,,Service,,,,,Integrations
 Service/PollIdentity.php,,Service,,,,,Integrations
 Service/PollLinkServiceInterface.php,,Service,,,,,Integrations
 Service/PollOptionRow.php,,Service,,,,,Integrations
-Service/ProcessingRead.php,,Service,,,,,Kernel
+Service/ProcessingRead.php,,Service,,,,,Compliance
 Service/PropertyAccessCollaborators.php,,Service,,,,,Core
 Service/PropertyDiscoveryRun.php,,Service,,,,,Configuration
 Service/PropertyRbacCaller.php,,Service,,,,,Core

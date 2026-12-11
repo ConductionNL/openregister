@@ -1318,12 +1318,12 @@
   "lib/Support/UnknownFilterKeys.php"
  ],
  "exposed_loc": {
-  "Compliance": 2457,
+  "Compliance": 2469,
   "Configuration": 540,
   "Core": 25705,
   "Files": 1084,
   "Integrations": 4123,
-  "Kernel": 10861,
+  "Kernel": 10849,
   "Notifications": 1236,
   "Platform": 0,
   "Processes": 1818,
@@ -1884,7 +1884,6 @@
   "lib/Service/Object/PermissionCheck.php",
   "lib/Service/Object/PermissionCheckInterface.php",
   "lib/Service/OrganisationContext.php",
-  "lib/Service/ProcessingRead.php",
   "lib/Service/Rbac/AppDeclaredVerbs.php",
   "lib/Service/RegisterServiceInterface.php",
   "lib/Service/Registers/RegisterCacheHandlerInterface.php",
@@ -1921,7 +1920,7 @@
   "lib/Support/RouteUrlTemplate.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 12721,
+ "kernel_loc": 12709,
  "total_loc": 551631,
  "violation_degree": 0.0042
 }
