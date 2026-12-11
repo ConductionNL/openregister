@@ -133,6 +133,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Kernel\Contracts\CsvCell
  * @uses \OCA\OpenRegister\Controller\Support\AuditorOrAdminGate
  * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealRules
+ * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
  */
 class ExplicitRevealAuditTrailTest extends TestCase {
 
