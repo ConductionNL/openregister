@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\SharedSchema;
 
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Service\SharedSchema\RegisterConfigurationLocator;
+use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use OCP\App\AppPathNotFoundException;
 use OCP\App\IAppManager;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -80,6 +81,7 @@ class RegisterConfigurationLocatorTest extends TestCase {
 	 * @return void
 	 */
 	protected function tearDown(): void {
+		FunctionShadow::reset();
 		foreach (['/lib/Settings/register.d', '/lib/Settings'] as $dir) {
 			foreach ((glob($this->root . $dir . '/*') ?: []) as $file) {
 				if (is_file($file) === true) {
@@ -217,6 +219,65 @@ class RegisterConfigurationLocatorTest extends TestCase {
 
 		$this->assertSame(['a' => ['title' => 'late'], 'b' => ['title' => 'B']], $result);
 	}//end testFragmentsAreDeepMergedOverTheBaseDocumentInSortedOrder()
+
+	/**
+	 * A settings directory that cannot be listed yields no document, so nothing resolves.
+	 *
+	 * @return void
+	 */
+	public function testAnUnlistableSettingsDirectoryResolvesNothing(): void {
+		$this->write(
+			relative: 'myapp_register.json',
+			content: ['components' => ['registers' => ['mine' => ['schemas' => ['a']]], 'schemas' => ['a' => ['title' => 'base']]]]
+		);
+		FunctionShadow::override(
+			'glob',
+			static fn (array $args, callable $real): mixed => str_ends_with((string)$args[0], '/*_register.json') ? false : $real(...$args)
+		);
+
+		$this->assertSame([], $this->locator()->schemasFor($this->register(app: 'myapp', slug: 'mine')));
+	}//end testAnUnlistableSettingsDirectoryResolvesNothing()
+
+	/**
+	 * A fragment directory that cannot be listed leaves the base document as it is.
+	 *
+	 * @return void
+	 */
+	public function testAnUnlistableFragmentDirectoryLeavesTheBaseDocument(): void {
+		$this->write(
+			relative: 'myapp_register.json',
+			content: ['components' => ['registers' => ['mine' => ['schemas' => ['a']]], 'schemas' => ['a' => ['title' => 'base']]]]
+		);
+		$this->write(
+			relative: 'register.d/10-early.json',
+			content: ['components' => ['schemas' => ['a' => ['title' => 'early']]]]
+		);
+		FunctionShadow::override(
+			'glob',
+			static fn (array $args, callable $real): mixed => str_ends_with((string)$args[0], '/register.d/*.json') ? false : $real(...$args)
+		);
+
+		$this->assertSame(['a' => ['title' => 'base']], $this->locator()->schemasFor($this->register(app: 'myapp', slug: 'mine')));
+	}//end testAnUnlistableFragmentDirectoryLeavesTheBaseDocument()
+
+	/**
+	 * A base document that cannot be read is no document, without a warning.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableBaseDocumentResolvesNothingWithoutAWarning(): void {
+		$this->write(
+			relative: 'myapp_register.json',
+			content: ['components' => ['registers' => ['mine' => ['schemas' => ['a']]], 'schemas' => ['a' => ['title' => 'base']]]]
+		);
+		FunctionShadow::override(
+			'file_get_contents',
+			static fn (array $args, callable $real): mixed => str_ends_with((string)$args[0], '/myapp_register.json') ? false : $real(...$args)
+		);
+		$this->logger->expects($this->never())->method('warning');
+
+		$this->assertSame([], $this->locator()->schemasFor($this->register(app: 'myapp', slug: 'mine')));
+	}//end testAnUnreadableBaseDocumentResolvesNothingWithoutAWarning()
 
 	/**
 	 * Fragments are only merged into the app's own base document, never into the

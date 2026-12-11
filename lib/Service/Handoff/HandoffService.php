@@ -6,7 +6,7 @@
  * The OR-owned semantic-object-handoff engine (ADR-051, ADR-022 exclusivity).
  * Executes a handoff declared via the `x-openregister-handoff` dialect by
  * resolving the installed schema implementing the target kind
- * ({@see \OCA\OpenRegister\Service\SemanticTypeResolver}, filtered to schemas
+ * ({@see \OCA\OpenRegister\Service\SemanticTypeResolverInterface}, filtered to schemas
  * with a COMPLETE `handoffContract` binding), creating the target object
  * through the normal `ObjectService` write path under the CALLER's RBAC,
  * linking `handoff` provenance both ways, writing one immutable audit row per
@@ -57,7 +57,6 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Service\AppPrincipalContext;
 use OCA\OpenRegister\Service\OrganisationContext;
 use OCA\OpenRegister\Service\Object\PermissionCheckOptions;
-use OCA\OpenRegister\Service\SemanticTypeResolver;
 use OCA\OpenRegister\Service\SystemOperationContext;
 use OCA\OpenRegister\Service\WriteCause;
 use Symfony\Component\Uid\Uuid;

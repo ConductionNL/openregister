@@ -21,7 +21,9 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Repair;
 
 use OCA\OpenRegister\Repair\ReconcileDeclaredBackgroundJobs;
+use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use OCP\BackgroundJob\IJobList;
+use OCP\Migration\IOutput;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -30,6 +32,59 @@ use Psr\Log\LoggerInterface;
  * The step name; the reconciliation itself is covered by the golden test.
  */
 class ReconcileDeclaredBackgroundJobsNameTest extends TestCase {
+
+	protected function tearDown(): void {
+		FunctionShadow::reset();
+		parent::tearDown();
+	}
+
+	/**
+	 * Every way info.xml can declare nothing, as the shadow overrides that produce it.
+	 *
+	 * @return array<string, array{0: array<string, callable>}>
+	 */
+	public static function infoXmlDeclaringNothing(): array {
+		$isInfoXml = static fn (array $args): bool => str_ends_with((string)$args[0], '/appinfo/info.xml');
+
+		return [
+			'info.xml is absent' => [[
+				'file_exists' => static fn (array $args, callable $real): mixed => $isInfoXml($args) ? false : $real(...$args),
+			]],
+			'info.xml cannot be read' => [[
+				'file_get_contents' => static fn (array $args, callable $real): mixed => $isInfoXml($args) ? false : $real(...$args),
+			]],
+			'info.xml has no background-jobs element' => [[
+				'file_get_contents' => static fn (array $args, callable $real): mixed => $isInfoXml($args) ? '<info><id>openregister</id></info>' : $real(...$args),
+			]],
+		];
+	}
+
+	/**
+	 * With no job declared, the step says so and never touches the job list.
+	 *
+	 * @param array<string, callable> $overrides Function name => override.
+	 *
+	 * @dataProvider infoXmlDeclaringNothing
+	 */
+	public function testNoDeclaredJobIsReportedAndNothingReconciled(array $overrides): void {
+		foreach ($overrides as $function => $override) {
+			FunctionShadow::override($function, $override);
+		}
+
+		$jobList = $this->createMock(IJobList::class);
+		$jobList->expects($this->never())->method('has');
+		$jobList->expects($this->never())->method('add');
+
+		$output = $this->createMock(IOutput::class);
+		$output->expects($this->once())->method('info')
+			->with('[OpenRegister] No <job> declarations found — nothing to reconcile.');
+
+		(new ReconcileDeclaredBackgroundJobs(
+			$jobList,
+			$this->createMock(ContainerInterface::class),
+			$this->createMock(LoggerInterface::class)
+		))->run($output);
+	}
 
 	public function testTheStepNameIsWhatOccPrints(): void {
 		$step = new ReconcileDeclaredBackgroundJobs(
