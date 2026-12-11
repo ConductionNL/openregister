@@ -34,7 +34,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\ExampleSet;
 
-use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Kernel\Contracts\Processes\FlowRunSeedInterface;
 use Psr\Container\ContainerInterface;
 
@@ -159,7 +158,7 @@ class ExampleSetFlowRuns {
 		$keys = [];
 		foreach ($runs as $run) {
 			$run = (array) $run;
-			if (($run['status'] ?? null) === FlowRun::STATUS_SUSPENDED && is_string($run['key'] ?? null) === true) {
+			if (($run['status'] ?? null) === FlowRunSeedInterface::STATUS_SUSPENDED && is_string($run['key'] ?? null) === true) {
 				$keys[] = $run['key'];
 			}
 		}
@@ -264,7 +263,7 @@ class ExampleSetFlowRuns {
 			run: ['flow' => $write->flowUuid, 'flowVersion' => $write->version] + $run
 		);
 		$entry = [];
-		if (($run['status'] ?? null) === FlowRun::STATUS_SUSPENDED) {
+		if (($run['status'] ?? null) === FlowRunSeedInterface::STATUS_SUSPENDED) {
 			$entry['waitsOn'][$uuid] = (string) $run['node'];
 		}
 
