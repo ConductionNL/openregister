@@ -856,10 +856,10 @@
       ]
     },
     {
-      "bom-ref": "minishlink/web-push-11.0.0.0",
+      "bom-ref": "minishlink/web-push-11.0.1.0",
       "type": "library",
       "name": "web-push",
-      "version": "v11.0.0",
+      "version": "v11.0.1",
       "group": "minishlink",
       "description": "Web Push library for PHP",
       "author": "Louis Lagrange",
@@ -870,17 +870,17 @@
           }
         }
       ],
-      "purl": "pkg:composer/minishlink/web-push@v11.0.0",
+      "purl": "pkg:composer/minishlink/web-push@v11.0.1",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://api.github.com/repos/web-push-libs/web-push-php/zipball/f8410afb73486ab895bb4792b879bdca62025b47",
-          "comment": "dist reference: f8410afb73486ab895bb4792b879bdca62025b47"
+          "url": "https://api.github.com/repos/web-push-libs/web-push-php/zipball/86eda6680ac9ad7650cb9f6198a4240387d14a59",
+          "comment": "dist reference: 86eda6680ac9ad7650cb9f6198a4240387d14a59"
         },
         {
           "type": "vcs",
           "url": "https://github.com/web-push-libs/web-push-php.git",
-          "comment": "source reference: f8410afb73486ab895bb4792b879bdca62025b47"
+          "comment": "source reference: 86eda6680ac9ad7650cb9f6198a4240387d14a59"
         },
         {
           "type": "website",
@@ -894,18 +894,18 @@
         },
         {
           "type": "vcs",
-          "url": "https://github.com/web-push-libs/web-push-php/tree/v11.0.0",
+          "url": "https://github.com/web-push-libs/web-push-php/tree/v11.0.1",
           "comment": "as detected from Composer manifest 'support.source'"
         }
       ],
       "properties": [
         {
           "name": "cdx:composer:package:distReference",
-          "value": "f8410afb73486ab895bb4792b879bdca62025b47"
+          "value": "86eda6680ac9ad7650cb9f6198a4240387d14a59"
         },
         {
           "name": "cdx:composer:package:sourceReference",
-          "value": "f8410afb73486ab895bb4792b879bdca62025b47"
+          "value": "86eda6680ac9ad7650cb9f6198a4240387d14a59"
         },
         {
           "name": "cdx:composer:package:type",
@@ -2736,10 +2736,10 @@
       ]
     },
     {
-      "bom-ref": "symfony/polyfill-php83-1.43.0.0",
+      "bom-ref": "symfony/polyfill-php83-1.44.1.0",
       "type": "library",
       "name": "polyfill-php83",
-      "version": "v1.43.0",
+      "version": "v1.44.1",
       "group": "symfony",
       "description": "Symfony polyfill backporting some PHP 8.3+ features to lower PHP versions",
       "author": "Nicolas Grekas, Symfony Community",
@@ -2750,17 +2750,17 @@
           }
         }
       ],
-      "purl": "pkg:composer/symfony/polyfill-php83@v1.43.0",
+      "purl": "pkg:composer/symfony/polyfill-php83@v1.44.1",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://api.github.com/repos/symfony/polyfill-php83/zipball/80ccff923a8d61f73ebe9da0aa94e25232f004ce",
-          "comment": "dist reference: 80ccff923a8d61f73ebe9da0aa94e25232f004ce"
+          "url": "https://api.github.com/repos/symfony/polyfill-php83/zipball/8d93f651f4021e21a5f4bf8d993062bd7665d1b0",
+          "comment": "dist reference: 8d93f651f4021e21a5f4bf8d993062bd7665d1b0"
         },
         {
           "type": "vcs",
           "url": "https://github.com/symfony/polyfill-php83.git",
-          "comment": "source reference: 80ccff923a8d61f73ebe9da0aa94e25232f004ce"
+          "comment": "source reference: 8d93f651f4021e21a5f4bf8d993062bd7665d1b0"
         },
         {
           "type": "website",
@@ -2769,18 +2769,18 @@
         },
         {
           "type": "vcs",
-          "url": "https://github.com/symfony/polyfill-php83/tree/v1.43.0",
+          "url": "https://github.com/symfony/polyfill-php83/tree/v1.44.1",
           "comment": "as detected from Composer manifest 'support.source'"
         }
       ],
       "properties": [
         {
           "name": "cdx:composer:package:distReference",
-          "value": "80ccff923a8d61f73ebe9da0aa94e25232f004ce"
+          "value": "8d93f651f4021e21a5f4bf8d993062bd7665d1b0"
         },
         {
           "name": "cdx:composer:package:sourceReference",
-          "value": "80ccff923a8d61f73ebe9da0aa94e25232f004ce"
+          "value": "8d93f651f4021e21a5f4bf8d993062bd7665d1b0"
         },
         {
           "name": "cdx:composer:package:type",
@@ -3271,10 +3271,10 @@
       ]
     },
     {
-      "bom-ref": "web-token/jwt-rsa15-4.3.0.0",
+      "bom-ref": "web-token/jwt-rsa15-4.3.1.0",
       "type": "library",
       "name": "jwt-rsa15",
-      "version": "4.3.0",
+      "version": "4.3.1",
       "group": "web-token",
       "description": "The RSA1_5 key encryption algorithm for the JWT Framework.",
       "author": "Florent Morselli, All contributors",
@@ -3285,7 +3285,7 @@
           }
         }
       ],
-      "purl": "pkg:composer/web-token/jwt-rsa15@4.3.0",
+      "purl": "pkg:composer/web-token/jwt-rsa15@4.3.1",
       "externalReferences": [
         {
           "type": "distribution",
@@ -3304,7 +3304,7 @@
         },
         {
           "type": "vcs",
-          "url": "https://github.com/web-token/jwt-rsa15/tree/4.3.0",
+          "url": "https://github.com/web-token/jwt-rsa15/tree/4.3.1",
           "comment": "as detected from Composer manifest 'support.source'"
         }
       ],
@@ -3324,10 +3324,10 @@
       ]
     },
     {
-      "bom-ref": "web-token/jwt-unsecured-4.3.0.0",
+      "bom-ref": "web-token/jwt-unsecured-4.3.1.0",
       "type": "library",
       "name": "jwt-unsecured",
-      "version": "4.3.0",
+      "version": "4.3.1",
       "group": "web-token",
       "description": "Unsecured JWS (the \"none\" algorithm) for the JWT Framework.",
       "author": "Florent Morselli, All contributors",
@@ -3338,7 +3338,7 @@
           }
         }
       ],
-      "purl": "pkg:composer/web-token/jwt-unsecured@4.3.0",
+      "purl": "pkg:composer/web-token/jwt-unsecured@4.3.1",
       "externalReferences": [
         {
           "type": "distribution",
@@ -3357,7 +3357,7 @@
         },
         {
           "type": "vcs",
-          "url": "https://github.com/web-token/jwt-unsecured/tree/4.3.0",
+          "url": "https://github.com/web-token/jwt-unsecured/tree/4.3.1",
           "comment": "as detected from Composer manifest 'support.source'"
         }
       ],
@@ -29327,7 +29327,7 @@
       "ref": "markbaker/matrix-3.0.1.0"
     },
     {
-      "ref": "minishlink/web-push-11.0.0.0",
+      "ref": "minishlink/web-push-11.0.1.0",
       "dependsOn": [
         "php-http/httplug-2.4.1.0",
         "psr/http-client-1.0.3.0",
@@ -29335,7 +29335,7 @@
         "psr/http-message-2.0.0.0",
         "psr/log-3.0.2.0",
         "spomky-labs/base64url-2.0.4.0",
-        "symfony/polyfill-php83-1.43.0.0",
+        "symfony/polyfill-php83-1.44.1.0",
         "web-token/jwt-library-4.3.1.0"
       ]
     },
@@ -29492,7 +29492,7 @@
       "ref": "symfony/polyfill-php82-1.43.0.0"
     },
     {
-      "ref": "symfony/polyfill-php83-1.43.0.0"
+      "ref": "symfony/polyfill-php83-1.44.1.0"
     },
     {
       "ref": "symfony/polyfill-uuid-1.37.0.0"
@@ -29555,18 +29555,18 @@
         "psr/clock-1.0.0.0",
         "spomky-labs/pki-framework-1.6.4.0",
         "symfony/deprecation-contracts-3.8.1.0",
-        "web-token/jwt-rsa15-4.3.0.0",
-        "web-token/jwt-unsecured-4.3.0.0"
+        "web-token/jwt-rsa15-4.3.1.0",
+        "web-token/jwt-unsecured-4.3.1.0"
       ]
     },
     {
-      "ref": "web-token/jwt-rsa15-4.3.0.0",
+      "ref": "web-token/jwt-rsa15-4.3.1.0",
       "dependsOn": [
         "web-token/jwt-library-4.3.1.0"
       ]
     },
     {
-      "ref": "web-token/jwt-unsecured-4.3.0.0",
+      "ref": "web-token/jwt-unsecured-4.3.1.0",
       "dependsOn": [
         "web-token/jwt-library-4.3.1.0"
       ]
@@ -29612,7 +29612,7 @@
         "dragonmantank/cron-expression-3.6.1.0",
         "guzzlehttp/guzzle-7.17.0.0",
         "jwadhams/json-logic-php-1.5.1.0",
-        "minishlink/web-push-11.0.0.0",
+        "minishlink/web-push-11.0.1.0",
         "opis/json-schema-2.6.3.0",
         "phpoffice/phpspreadsheet-5.12.0.0",
         "phpseclib/phpseclib-4.0.4.0",

@@ -153,6 +153,8 @@ deptrac:
             - type: directory
               value: 'lib/Service/Object/DenialQuestion[.]php$'
             - type: directory
+              value: 'lib/Service/Object/DraftOwner[.]php$'
+            - type: directory
               value: 'lib/Service/Object/FileWriteGuardInterface[.]php$'
             - type: directory
               value: 'lib/Service/Object/PermissionAsk[.]php$'
@@ -1613,8 +1615,6 @@ deptrac:
           value: 'lib/Service/Object/DraftListLens[.]php$'
         - type: directory
           value: 'lib/Service/Object/DraftListing[.]php$'
-        - type: directory
-          value: 'lib/Service/Object/DraftOwner[.]php$'
         - type: directory
           value: 'lib/Service/Object/DraftPromoter[.]php$'
         - type: directory
@@ -6899,6 +6899,8 @@ deptrac:
           value: 'lib/Notifications/Service/NoteVisibilityMove[.]php$'
         - type: directory
           value: 'lib/Notifications/Service/NotificationRules[.]php$'
+        - type: directory
+          value: 'lib/Notifications/Service/NotificationStatistics[.]php$'
         - type: directory
           value: 'lib/Notifications/Service/ObjectDeepLinks[.]php$'
         - type: directory
