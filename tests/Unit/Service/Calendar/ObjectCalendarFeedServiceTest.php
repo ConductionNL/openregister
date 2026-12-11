@@ -39,8 +39,8 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Contract\SearchOptions;
-use OCA\OpenRegister\Search\Db\View;
-use OCA\OpenRegister\Search\Db\ViewMapper;
+use OCA\OpenRegister\Kernel\Contracts\Search\SavedView;
+use OCA\OpenRegister\Kernel\Contracts\Search\SavedViewsInterface;
 use OCA\OpenRegister\Service\Calendar\IcalendarWriter;
 use OCA\OpenRegister\Service\Calendar\ObjectCalendarFeedService;
 use OCA\OpenRegister\Service\Calendar\ObjectCalendarFeedRendering;
@@ -63,7 +63,7 @@ class ObjectCalendarFeedServiceTest extends TestCase {
 
 	private ObjectService&MockObject $objects;
 	private SchemaMapper&MockObject $schemas;
-	private ViewMapper&MockObject $views;
+	private SavedViewsInterface&MockObject $views;
 	private IUserManager&MockObject $userManager;
 	private IDateTimeZone&MockObject $dateTimeZone;
 	private ObjectDateEventBuilder&MockObject $eventBuilder;
@@ -95,7 +95,7 @@ class ObjectCalendarFeedServiceTest extends TestCase {
 
 		$this->objects = $this->createMock(ObjectService::class);
 		$this->schemas = $this->createMock(SchemaMapper::class);
-		$this->views = $this->createMock(ViewMapper::class);
+		$this->views = $this->createMock(SavedViewsInterface::class);
 		$this->userManager = $this->createMock(IUserManager::class);
 		$this->dateTimeZone = $this->createMock(IDateTimeZone::class);
 		$this->eventBuilder = $this->createMock(ObjectDateEventBuilder::class);
@@ -217,9 +217,7 @@ class ObjectCalendarFeedServiceTest extends TestCase {
 	}
 
 	public function testAFeedOverASavedViewCarriesTheViewsFilters(): void {
-		$view = new View();
-		$view->setUuid('view-uuid');
-		$view->setName('Mijn openstaande zaken');
+		$view = new SavedView(id: 0, uuid: 'view-uuid', name: 'Mijn openstaande zaken', presentation: null);
 
 		$this->userManager->method('get')->willReturn($this->aUser('caseworker'));
 		$this->views->method('find')->with('view-uuid')->willReturn($view);
@@ -369,9 +367,7 @@ class ObjectCalendarFeedServiceTest extends TestCase {
 	}//end serviceWith()
 
 	public function testAViewObjectWhoseSchemaCannotBeReadAddsNoEvents(): void {
-		$view = new View();
-		$view->setUuid('view-uuid');
-		$view->setName('Mijn zaken');
+		$view = new SavedView(id: 0, uuid: 'view-uuid', name: 'Mijn zaken', presentation: null);
 
 		$this->userManager->method('get')->willReturn($this->aUser('caseworker'));
 		$this->views->method('find')->willReturn($view);

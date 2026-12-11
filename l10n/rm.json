@@ -1,5 +1,7 @@
 {
     "translations": {
+        "\"%s\" cannot be \"%s\" while \"%s\" is \"%s\". Allowed: %s.": "\"%s\" na po betg esser \"%s\", uschè ditg che \"%s\" è \"%s\". Permess: %s.",
+        "Required when %s": "Obligatoric cura che %s",
         "Unknown verb: %s": "Acziun da dretg nunenconuschenta: %s",
         "Invalid permissions: %s": "Permissiuns nunvalaivlas: %s",
         "Unknown integration: %s": "Integraziun nunenconuschenta: %s",

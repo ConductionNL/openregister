@@ -8,9 +8,12 @@ import type { APIRequestContext, Page } from '@playwright/test'
  *
  * Change `mdm-merge-relinks-every-reference`, task 3.1:
  *
- * @e2e mdm-merge::a-merge-relinks-every-reference
- * @e2e mdm-merge::a-reversal-restores-the-references
- * @e2e mdm-frontend::the-duplicates-page-opens-on-a-register-and-schema-from-the-address
+ * @e2e mdm-merge::a-steward-merges-two-application-records
+ * @e2e mdm-merge::reversing-the-merge-puts-the-references-back
+ * @e2e mdm-merge::an-app-sends-the-steward-to-the-duplicates-of-one-schema
+ * @e2e mdm-merge::a-merge-appends-one-operation-row
+ * @e2e mdm-merge::reverse-route-reverses-a-merge
+ * @e2e mdm-merge::reversal-inside-the-window-restores-the-snapshot
  *
  * Two modules that are the same module twice, and a suite whose `modules`
  * list names both. A steward opens `/duplicates?register=<slug>&schema=<slug>`
@@ -91,6 +94,21 @@ test.describe('a merge relinks every reference, and a reversal puts them back', 
 		return (body.modules ?? []).map(String)
 	}
 
+	/** One module object, read fresh from the object API. */
+	async function moduleObject(uuid: string): Promise<Record<string, any>> {
+		const res = await admin.get(`${API}/objects/${registerId}/${moduleSchemaId}/${uuid}`)
+		expect(res.status(), await res.text()).toBe(200)
+		return res.json()
+	}
+
+	/** The mergeOperation audit rows whose survivor is `into`, read from the audit register. */
+	async function mergeOperationsFor(into: string): Promise<Record<string, any>[]> {
+		const res = await admin.get(`${API}/objects/merge-operation/mergeOperation?_limit=200`)
+		expect(res.status(), await res.text()).toBe(200)
+		const body = await res.json()
+		return (body.results ?? []).filter((row: Record<string, any>) => row.mergedIntoUuid === into)
+	}
+
 	test.beforeAll(async () => {
 		admin = await pwRequest.newContext({
 			baseURL: BASE,
@@ -105,7 +123,7 @@ test.describe('a merge relinks every reference, and a reversal puts them back', 
 			data: {
 				title: `Module ${RUN}`,
 				slug: MODULE_SLUG,
-				properties: { name: { type: 'string' }, email: { type: 'string' } },
+				properties: { name: { type: 'string' }, email: { type: 'string' }, status: { type: 'string' } },
 				configuration: {
 					'x-openregister-dedup': {
 						matchRules: [
@@ -148,12 +166,12 @@ test.describe('a merge relinks every reference, and a reversal puts them back', 
 
 		// The same module twice: the scorer offers the pair on name and e-mail.
 		const first = await admin.post(`${API}/objects/${registerId}/${moduleSchemaId}`, {
-			data: { name: 'Zaaksysteem', email: `zaaksysteem-${RUN}@example.test` },
+			data: { name: 'Zaaksysteem', email: `zaaksysteem-${RUN}@example.test`, status: 'active' },
 		})
 		expect(first.status(), await first.text()).toBeLessThan(300)
 		survivor = uuidOf(await first.json())
 		const second = await admin.post(`${API}/objects/${registerId}/${moduleSchemaId}`, {
-			data: { name: 'zaaksysteem ', email: `zaaksysteem-${RUN}@example.test` },
+			data: { name: 'zaaksysteem ', email: `zaaksysteem-${RUN}@example.test`, status: 'active' },
 		})
 		expect(second.status(), await second.text()).toBeLessThan(300)
 		merged = uuidOf(await second.json())
@@ -217,10 +235,14 @@ test.describe('a merge relinks every reference, and a reversal puts them back', 
 		await confirm.click()
 		await expect(confirm).toHaveCount(0, { timeout: 30_000 })
 
-		// Read back: the suite names the survivor, and the merged module nowhere.
+		// Read back: the suite names the survivor once (no duplicate entry), and the merged module nowhere.
 		const after = await suiteModules()
-		expect(after).toContain(survivor)
+		expect(after.filter((uuid) => uuid === survivor)).toHaveLength(1)
 		expect(after).not.toContain(merged)
+
+		// The losing module is marked merged and the survivor stays active.
+		expect((await moduleObject(merged)).status).toBe('merged-into-other')
+		expect((await moduleObject(survivor)).status).toBe('active')
 	})
 
 	test('reversing the operation from Merge Operations puts the suite back', async ({ page }) => {
@@ -233,11 +255,30 @@ test.describe('a merge relinks every reference, and a reversal puts them back', 
 			.filter({ hasText: survivor })
 		await expect(row).toHaveCount(1, { timeout: 30_000 })
 		await expect(row).toContainText('Reversible')
+		await expect(row).toContainText('duplicate-confirmed')
+
+		// Exactly one audit row was written for this merge, carrying what a reversal needs.
+		const operations = await mergeOperationsFor(survivor)
+		expect(operations).toHaveLength(1)
+		const operation = operations[0]
+		expect(operation.mergedFromUuids).toEqual([merged])
+		expect(operation.reason).toBe('duplicate-confirmed')
+		expect(operation.reversible).toBe(true)
+		expect(String(operation.mergedAt ?? '')).not.toBe('')
+		expect(Object.keys(operation.preMergeSnapshot ?? {}).length).toBeGreaterThan(0)
+
 		await row.getByTestId('mdm-merge-reverse').click()
 		await expect(row).toContainText('Reversed / final', { timeout: 30_000 })
 		await expect(row.getByTestId('mdm-merge-reverse')).toHaveCount(0)
 
-		// Read back: the suite names both modules again.
+		// Read back: the suite names both modules again, and the merged module is no longer marked merged.
 		expect((await suiteModules()).sort()).toEqual([survivor, merged].sort())
+		expect((await moduleObject(merged)).status).toBe('active')
+
+		// The operation is closed: not reversible, with who reversed it and when.
+		const [closed] = await mergeOperationsFor(survivor)
+		expect(closed.reversible).toBe(false)
+		expect(String(closed.reversedAt ?? '')).not.toBe('')
+		expect(closed.reversedBy).toBe(ADMIN)
 	})
 })

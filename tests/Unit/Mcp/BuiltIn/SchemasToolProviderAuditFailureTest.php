@@ -26,7 +26,7 @@ namespace OCA\OpenRegister\Tests\Unit\Mcp\BuiltIn;
 
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Mcp\BuiltIn\SchemasToolProvider;
-use OCA\OpenRegister\Service\AuthorizationAuditService;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaAccessChangeLogInterface;
 use OCA\OpenRegister\Service\Rbac\DefinitionWriteRights;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCP\IGroupManager;
@@ -76,7 +76,7 @@ class SchemasToolProviderAuditFailureTest extends TestCase {
 		$service = $this->createMock(SchemaMapper::class);
 		$service->method('find')->willReturn($stored);
 		$service->method('updateFromArray')->willReturn($saved);
-		$audit = $this->createMock(AuthorizationAuditService::class);
+		$audit = $this->createMock(SchemaAccessChangeLogInterface::class);
 		$audit->expects($this->once())->method('recordSchemaChange')->willThrowException(new RuntimeException('audit table locked'));
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with(

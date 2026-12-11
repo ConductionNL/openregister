@@ -1,5 +1,7 @@
 {
     "translations": {
+        "\"%s\" cannot be \"%s\" while \"%s\" is \"%s\". Allowed: %s.": "\"%s\" nevar būt \"%s\", kamēr \"%s\" ir \"%s\". Atļauts: %s.",
+        "Required when %s": "Obligāts, ja %s",
         "Unknown verb: %s": "Nezināma tiesību darbība: %s",
         "Invalid permissions: %s": "Nederīgas atļaujas: %s",
         "Unknown integration: %s": "Nezināma integrācija: %s",

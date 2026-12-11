@@ -1,5 +1,7 @@
 {
     "translations": {
+        "\"%s\" cannot be \"%s\" while \"%s\" is \"%s\". Allowed: %s.": "\"%s\" negali būti \"%s\", kol \"%s\" yra \"%s\". Leidžiama: %s.",
+        "Required when %s": "Privaloma, kai %s",
         "Unknown verb: %s": "Nežinomas teisių veiksmas: %s",
         "Invalid permissions: %s": "Netinkamos teisės: %s",
         "Unknown integration: %s": "Nežinoma integracija: %s",

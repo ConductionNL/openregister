@@ -1,5 +1,7 @@
 {
     "translations": {
+        "\"%s\" cannot be \"%s\" while \"%s\" is \"%s\". Allowed: %s.": "\"%s\" kan niet \"%s\" zijn zolang \"%s\" \"%s\" is. Toegestaan: %s.",
+        "Required when %s": "Verplicht als %s",
         "Unknown verb: %s": "Onbekende rechtenactie: %s",
         "Invalid permissions: %s": "Ongeldige rechten: %s",
         "Unknown integration: %s": "Onbekende integratie: %s",

@@ -26,7 +26,7 @@ namespace OCA\OpenRegister\Tests\Unit\Mcp\BuiltIn;
 
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Mcp\BuiltIn\RegistersToolProvider;
-use OCA\OpenRegister\Service\AuthorizationAuditService;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterAccessChangeLogInterface;
 use OCA\OpenRegister\Service\Rbac\DefinitionWriteRights;
 use OCA\OpenRegister\Service\RegisterService;
 use OCP\IGroupManager;
@@ -75,7 +75,7 @@ class RegistersToolProviderAuditFailureTest extends TestCase {
 		$service = $this->createMock(RegisterService::class);
 		$service->method('find')->willReturn($stored);
 		$service->method('updateFromArray')->willReturn($saved);
-		$audit = $this->createMock(AuthorizationAuditService::class);
+		$audit = $this->createMock(RegisterAccessChangeLogInterface::class);
 		$audit->expects($this->once())->method('recordRegisterChange')->willThrowException(new RuntimeException('audit table locked'));
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with(

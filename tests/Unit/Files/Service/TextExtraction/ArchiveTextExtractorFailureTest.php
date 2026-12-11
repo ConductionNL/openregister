@@ -33,6 +33,7 @@ use OCA\OpenRegister\Files\Service\TextExtraction\PdfExtractor;
 use OCA\OpenRegister\Files\Service\TextExtraction\SpreadsheetExtractor;
 use OCA\OpenRegister\Service\File\ArchiveListing;
 use OCA\OpenRegister\Service\File\ArchiveMemberEnumerator;
+use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use OCP\Files\File;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -79,6 +80,7 @@ class ArchiveTextExtractorFailureTest extends TestCase {
 	}//end setUp()
 
 	protected function tearDown(): void {
+		FunctionShadow::reset();
 		foreach ($this->paths as $path) {
 			if (file_exists($path) === true) {
 				unlink($path);
@@ -195,4 +197,19 @@ class ArchiveTextExtractorFailureTest extends TestCase {
 		$this->assertSame([['path' => 'after.txt', 'text' => 'still read']], $extraction->texts());
 		$this->assertSame(ArchiveExtraction::PARTIAL, $extraction->status());
 	}//end testAMemberWhoseReaderThrowsIsLoggedAndUnreadableWhileOthersAreStillRead()
+
+	public function testAZipIsUnreadableUnderItsNameWhenNoTemporaryFileCanBeMade(): void {
+		FunctionShadow::override('tempnam', static fn (array $args, callable $real): bool => false);
+		$file = $this->createMock(File::class);
+		$file->method('getMimeType')->willReturn('application/zip');
+		$file->method('getName')->willReturn('bundle.zip');
+		$file->expects($this->never())->method('fopen');
+		$this->enumerator->expects($this->never())->method('enumeratePath');
+
+		$extraction = $this->extractor->extractFile(file: $file);
+
+		$this->assertSame('application/zip', $extraction->archiveType);
+		$this->assertSame([['path' => 'bundle.zip', 'reason' => 'unreadable']], $extraction->unread());
+		$this->assertSame([], $extraction->texts());
+	}//end testAZipIsUnreadableUnderItsNameWhenNoTemporaryFileCanBeMade()
 }//end class

@@ -27,8 +27,8 @@ use Psr\Log\LoggerInterface;
 /**
  * An unmarked schema requires an authenticated caller, and a refusal by that default is logged once per schema.
  *
- * @spec openspec/changes/rbac-default-authenticated/specs/rbac-default-authenticated/spec.md#requirement-an-unmarked-schema-must-require-an-authenticated-caller
- * @spec openspec/changes/rbac-default-authenticated/specs/rbac-default-authenticated/spec.md#requirement-a-refusal-on-the-default-must-be-observable
+ * @spec openspec/specs/rbac-default-authenticated/spec.md#requirement-an-unmarked-schema-must-require-an-authenticated-caller
+ * @spec openspec/specs/rbac-default-authenticated/spec.md#requirement-a-refusal-on-the-default-must-be-observable
  */
 class PermissionHandlerDefaultAuthenticatedTest extends TestCase {
 

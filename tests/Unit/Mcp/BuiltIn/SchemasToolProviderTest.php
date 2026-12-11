@@ -18,7 +18,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Mcp\BuiltIn;
 
-use OCA\OpenRegister\Service\AuthorizationAuditService;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaAccessChangeLogInterface;
 use OCA\OpenRegister\Service\AuthorizationChange;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\Schema;
@@ -43,12 +43,12 @@ class SchemasToolProviderTest extends TestCase {
 
 	private SchemasToolProvider $provider;
 
-	/** @var AuthorizationAuditService&MockObject */
-	private AuthorizationAuditService $audit;
+	/** @var SchemaAccessChangeLogInterface&MockObject */
+	private SchemaAccessChangeLogInterface $audit;
 
 	protected function setUp(): void {
 		parent::setUp();
-		$this->audit = $this->createMock(AuthorizationAuditService::class);
+		$this->audit = $this->createMock(SchemaAccessChangeLogInterface::class);
 		$this->schemaMapper = $this->createMock(SchemaMapper::class);
 		$this->provider = new SchemasToolProvider($this->schemaMapper, $this->rightsFor(uid: 'root'), $this->audit, new \Psr\Log\NullLogger());
 

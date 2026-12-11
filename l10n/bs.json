@@ -1,5 +1,7 @@
 {
     "translations": {
+        "\"%s\" cannot be \"%s\" while \"%s\" is \"%s\". Allowed: %s.": "\"%s\" ne može biti \"%s\" dok je \"%s\" \"%s\". Dozvoljeno: %s.",
+        "Required when %s": "Obavezno kada %s",
         "Unknown verb: %s": "Nepoznata radnja prava: %s",
         "Invalid permissions: %s": "Nevažeća prava: %s",
         "Unknown integration: %s": "Nepoznata integracija: %s",

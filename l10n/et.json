@@ -1,5 +1,7 @@
 {
     "translations": {
+        "\"%s\" cannot be \"%s\" while \"%s\" is \"%s\". Allowed: %s.": "\"%s\" ei saa olla \"%s\", kui \"%s\" on \"%s\". Lubatud: %s.",
+        "Required when %s": "Kohustuslik, kui %s",
         "Unknown verb: %s": "Tundmatu õiguste toiming: %s",
         "Invalid permissions: %s": "Vigased õigused: %s",
         "Unknown integration: %s": "Tundmatu integratsioon: %s",

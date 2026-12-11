@@ -27,7 +27,7 @@ use DateTimeImmutable;
 use DateTimeInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Service\Credential\CredentialBrokerService;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialBrokerInterface;
 use Throwable;
 
 /**
@@ -146,7 +146,7 @@ class OneUseJobKey {
 	 * @return array<int, ObjectEntity> The job key credentials.
 	 */
 	private function jobKeys(): array {
-		$this->objectService->setRegister(CredentialBrokerService::REGISTER)->setSchema(CredentialBrokerService::SCHEMA);
+		$this->objectService->setRegister(CredentialBrokerInterface::REGISTER)->setSchema(CredentialBrokerInterface::SCHEMA);
 		$objects = $this->objectService->findAll(
 			config: ['filters' => ['provider' => BrokeredKeys::JOB_PROVIDER]],
 			_rbac: false,

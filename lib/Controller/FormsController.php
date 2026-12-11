@@ -39,7 +39,6 @@ use OCA\OpenRegister\Service\Form\FormSubmission;
 use OCA\OpenRegister\Service\Form\FormSubmitter;
 use OCA\OpenRegister\Service\Form\FormSubmitServiceInterface;
 use OCA\OpenRegister\Service\Form\FormUploadStoreInterface;
-use OCA\OpenRegister\Service\Hardening\ThrottledSurfacesInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
 use OCP\AppFramework\Http\Attribute\BruteForceProtection;
@@ -72,6 +71,14 @@ class FormsController extends Controller {
 	 * @var string
 	 */
 	public const HONEYPOT = '_hp';
+
+	/**
+	 * Brute-force throttler action for form submits and uploads; one of the
+	 * surfaces ThrottledSurfacesInterface lists (FORM_SUBMIT).
+	 *
+	 * @var string
+	 */
+	public const THROTTLE_ACTION = 'openregister_form_submit';
 
 	/**
 	 * Resolves a stored form.
@@ -219,7 +226,7 @@ class FormsController extends Controller {
 	#[NoCSRFRequired]
 	#[AnonRateLimit(limit: 10, period: 60)]
 	#[UserRateLimit(limit: 60, period: 60)]
-	#[BruteForceProtection(action: ThrottledSurfacesInterface::FORM_SUBMIT)]
+	#[BruteForceProtection(action: self::THROTTLE_ACTION)]
 	public function submit(string $formId): JSONResponse {
 		// D7: the honeypot first. A hit stores nothing and tells the bot nothing.
 		if (trim((string)$this->request->getParam(self::HONEYPOT, '')) !== '') {
@@ -349,7 +356,7 @@ class FormsController extends Controller {
 	#[NoCSRFRequired]
 	#[AnonRateLimit(limit: 20, period: 60)]
 	#[UserRateLimit(limit: 120, period: 60)]
-	#[BruteForceProtection(action: ThrottledSurfacesInterface::FORM_SUBMIT)]
+	#[BruteForceProtection(action: self::THROTTLE_ACTION)]
 	public function upload(string $formId): JSONResponse {
 		$property = trim((string)$this->request->getParam('property', ''));
 		$file = $this->request->getUploadedFile('file');
@@ -432,7 +439,7 @@ class FormsController extends Controller {
 			return $this->resolver->resolve(formId: $formId);
 		} catch (FormSubmitRefusedException $refused) {
 			try {
-				$this->throttler->registerAttempt(ThrottledSurfacesInterface::FORM_SUBMIT, $this->request->getRemoteAddress());
+				$this->throttler->registerAttempt(self::THROTTLE_ACTION, $this->request->getRemoteAddress());
 			} catch (Throwable $throttlerFailure) {
 				$this->logger->warning(
 					message: '[FormsController] registerAttempt failed',

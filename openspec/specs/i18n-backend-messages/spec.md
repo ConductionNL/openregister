@@ -76,3 +76,29 @@ A refusal thrown as a fixed sentence with values concatenated in (a uuid, a slug
 - **WHEN** the backend catalogues are read
 - **THEN** each template is a key in each of them with as many `%s` in its translation as in the template
 - @e2e exclude catalogue check; covered by PHPUnit
+
+### Requirement: A finding inside errors answers in the caller's language too (REQ-I18N-BE-003)
+
+A 4xx JSON response's `errors` member MUST be translated one level deep. Each finding that is an object (`{property, code, message}`) MUST have its `message`, `error` and `detail` passed through the catalogue and TEMPLATES as REQ-I18N-BE-001 and REQ-I18N-BE-002 describe; its other members MUST stay as they are. A plain string under `message`, `error` or `detail` of an `errors` map MUST be translated the same way. Any other plain string in an `errors` map (a guard's `property => sentence` map) MUST be translated only when it matches one of TEMPLATES, so a property name, code or uuid is never looked up as a catalogue key. A translator failure MUST leave the findings as they were. A hook refusal carries its findings one level further down, in `errors.errors[]`; those MUST be translated the same way. A message member (top level or in `errors`) that is exactly the summary a guard joins from its findings (`<property>: <message>.` per finding, space-separated) MUST be rebuilt from the translated findings; any other message is left to the catalogue and TEMPLATES.
+
+#### Scenario: a Dutch user leaves out a field that a condition makes required
+- **GIVEN** a user whose language is `nl`
+- **WHEN** the object API refuses with a finding `{property: "reason", message: "Required when requestType eq Klacht"}` (422)
+- **THEN** that finding's `message` reads `Verplicht als requestType eq Klacht`
+- **AND** its `property` stays `reason`
+- @e2e exclude response middleware; covered by PHPUnit
+
+#### Scenario: a Dutch user's write is stopped by the required-when hook
+- **GIVEN** a user whose language is `nl`
+- **WHEN** a create is refused (422) with `error` `complaintCategory: Required when requestType eq Klacht.` and `errors: {code: "required_when", message: <the same>, errors: [{property: "complaintCategory", message: "Required when requestType eq Klacht"}]}`
+- **THEN** `error` and `errors.message` read `complaintCategory: Verplicht als requestType eq Klacht.`
+- **AND** `errors.errors[0].message` reads `Verplicht als requestType eq Klacht`
+- **AND** `code` and `property` stay as they were
+- @e2e exclude response middleware; covered by PHPUnit
+
+#### Scenario: a Dutch user picks a value the controlling field does not allow
+- **GIVEN** a user whose language is `nl`
+- **WHEN** a dependent-value guard refuses with `errors: {"subtype": "\"subtype\" cannot be \"x\" while \"type\" is \"a\". Allowed: b, c."}` (422)
+- **THEN** `errors.subtype` reads `"subtype" kan niet "x" zijn zolang "type" "a" is. Toegestaan: b, c.`
+- **AND** a code or identifier in the same map stays as it was
+- @e2e exclude response middleware; covered by PHPUnit

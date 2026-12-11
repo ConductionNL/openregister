@@ -32,7 +32,6 @@ use OCA\OpenRegister\Controller\FlowController;
 use OCA\OpenRegister\Db\Flow;
 use OCA\OpenRegister\Service\Flow\EventCatalogService;
 use OCA\OpenRegister\Service\Flow\FlowAccess;
-use OCA\OpenRegister\Service\Rbac\CallerContext;
 use OCA\OpenRegister\Service\Flow\FlowNodePreflight;
 use OCA\OpenRegister\Service\Flow\FlowNodeRegistry;
 use OCP\AppFramework\Http\JSONResponse;
@@ -79,7 +78,6 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\Flow\Bpmn\BpmnImportPass
  * @uses \OCA\OpenRegister\Service\Flow\Bpmn\BpmnReading
  * @uses \OCA\OpenRegister\Service\Flow\Bpmn\FlowBpmnInterchange
- * @uses \OCA\OpenRegister\Service\Rbac\CallerContext
  * @uses   \OCA\OpenRegister\Service\Flow\FlowNodeRightsGuard
  * @uses   \OCA\OpenRegister\Service\Flow\FlowPublishOptions
  * @uses \OCA\OpenRegister\Exception\BpmnImportRefused
@@ -218,7 +216,8 @@ class FlowControllerTest extends TestCase {
 		\OCA\OpenRegister\Service\OpenRegisterActionAuthService $actionAuth,
 	): FlowAccess {
 		return new FlowAccess(
-			caller: new CallerContext(userSession: $userSession, groupManager: $groupManager),
+			userSession: $userSession,
+			groupManager: $groupManager,
 			actionAuth: $actionAuth
 		);
 

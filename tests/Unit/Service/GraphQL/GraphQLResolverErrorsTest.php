@@ -93,7 +93,7 @@ class GraphQLResolverErrorsTest extends TestCase {
 		$registerMapper->method('findAll')->willReturn([$register]);
 
 		$rbac = $this->createMock(PropertyRbacHandler::class);
-		$rbac->method('getUnauthorizedProperties')->willReturn([]);
+		$rbac->method('unauthorizedWrites')->willReturn([]);
 
 		return new GraphQLResolver(
 			new GraphQLResolverObjects(
@@ -104,7 +104,8 @@ class GraphQLResolverErrorsTest extends TestCase {
 			),
 			new GraphQLResolverRights(
 				$this->permissions,
-				$rbac
+				$rbac,
+				new \OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks()
 			),
 			new GraphQLResolverShaping(
 				$this->createMock(TranslationHandler::class),

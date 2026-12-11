@@ -45,6 +45,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Search\Service\Reporting\SheetHeading
  * @uses \OCA\OpenRegister\Service\Export\SpreadsheetCell
  * @uses \OCA\OpenRegister\Kernel\Contracts\CsvCell
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class SpreadsheetReportWriterGoldenTest extends TestCase {
 

@@ -1,5 +1,7 @@
 {
     "translations": {
+        "\"%s\" cannot be \"%s\" while \"%s\" is \"%s\". Allowed: %s.": "Το \"%s\" δεν μπορεί να είναι \"%s\" όσο το \"%s\" είναι \"%s\". Επιτρέπονται: %s.",
+        "Required when %s": "Υποχρεωτικό όταν %s",
         "Unknown verb: %s": "Άγνωστη ενέργεια δικαιωμάτων: %s",
         "Invalid permissions: %s": "Μη έγκυρα δικαιώματα: %s",
         "Unknown integration: %s": "Άγνωστη ενσωμάτωση: %s",

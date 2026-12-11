@@ -22,9 +22,11 @@ namespace OCA\OpenRegister\Kernel\Contracts\Core;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Service\Object\DenialQuestion;
 use OCA\OpenRegister\Service\Object\GroupRuleRequest;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCA\OpenRegister\Service\Object\PermissionCheckOptions;
+use OCA\OpenRegister\Service\Object\TransitionGate;
 
 /**
  * What a caller outside Core asks of the access checks (core.md section 3.2).
@@ -152,6 +154,31 @@ interface ObjectAccessInterface {
 	public function clearPermissionCache(): void;
 
 	/**
+	 * The enforced denial that decides a verb for a caller, or null when none reaches them.
+	 *
+	 * @param DenialQuestion       $question The cascaded authorization block, the verb and the row, when there is one.
+	 * @param string|null          $userId   The caller, or null to resolve from the session.
+	 * @param array<string, mixed> $context  Where this happened, for the staging record.
+	 *
+	 * @return array{rule: mixed, principal: string, action: string, conditional: bool}|null
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function enforcedDenialFor(DenialQuestion $question, ?string $userId = null, array $context = []): ?array;
+
+	/**
+	 * The group entries an authorization block grants an action to; empty means every group.
+	 *
+	 * @param array<string, mixed>|null $authorization The schema's authorization block.
+	 * @param string                    $action        The action.
+	 *
+	 * @return array<int, mixed>
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function getAuthorizedGroups(?array $authorization, string $action): array;
+
+	/**
 	 * Refuse a file write on an archived or frozen object.
 	 *
 	 * @param ObjectEntity $object The object that owns the files.
@@ -163,4 +190,27 @@ interface ObjectAccessInterface {
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
 	 */
 	public function assertFileWritable(ObjectEntity $object): void;
+
+	/**
+	 * Forget the inherit-from-public verdicts cached for one schema, or for every schema when null.
+	 *
+	 * @param int|null $schemaId The schema whose verdicts are forgotten; null for all.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function clearInheritFromPublicCache(?int $schemaId=null): void;
+
+	/**
+	 * Whether a user may perform a lifecycle transition that declares an `authorization` list (fail-closed).
+	 *
+	 * @param TransitionGate $gate   The permitted group ids / `{role}` entries and the schema they belong to.
+	 * @param string|null    $userId Caller uid, or null for an anonymous principal.
+	 *
+	 * @return bool True when the caller is authorised.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-declarative-per-transition-authorization-gate
+	 */
+	public function isTransitionAuthorized(TransitionGate $gate, ?string $userId): bool;
 }//end interface

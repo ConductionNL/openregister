@@ -20,7 +20,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Dto\DeepLinkRegistration;
 use OCA\OpenRegister\Service\CommentsCollectionCatalog;
-use OCA\OpenRegister\Service\DeepLinkRegistryServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AppDeepLinksInterface;
 use OCP\App\IAppManager;
 use OCP\IURLGenerator;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -34,7 +34,7 @@ use RuntimeException;
  */
 class CommentsCollectionCatalogTest extends TestCase {
 
-	private DeepLinkRegistryServiceInterface&MockObject $deepLinks;
+	private AppDeepLinksInterface&MockObject $deepLinks;
 
 	private IAppManager&MockObject $apps;
 
@@ -42,7 +42,7 @@ class CommentsCollectionCatalogTest extends TestCase {
 
 	protected function setUp(): void {
 		parent::setUp();
-		$this->deepLinks = $this->createMock(DeepLinkRegistryServiceInterface::class);
+		$this->deepLinks = $this->createMock(AppDeepLinksInterface::class);
 		$this->apps = $this->createMock(IAppManager::class);
 		$this->urls = $this->createMock(IURLGenerator::class);
 	}

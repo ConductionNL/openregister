@@ -41,10 +41,10 @@ use OCA\OpenRegister\Service\Object\SaveObject\SlugRequest;
 use Adbar\Dot;
 use DateTime;
 use Exception;
+use JsonSerializable;
 use OCA\OpenRegister\Service\ProtectedCarryForward;
 use OCA\OpenRegister\Service\PropertyAccessRequest;
 use OCA\OpenRegister\Service\PropertyWriteCheck;
-use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\AuditTrail\AuditedChange;
 use OCA\OpenRegister\Db\AuditTrail\AuditedObject;
 use OCA\OpenRegister\Db\AuditTrail\NamedActor;
@@ -148,6 +148,7 @@ use RuntimeException;
 use Throwable;
 use Symfony\Component\Uid\Uuid;
 use OCA\OpenRegister\Kernel\Contracts\Core\RecordRetentionStampsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditRecordInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ExpressionDefaultsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy;
@@ -2538,12 +2539,15 @@ class SaveObject implements SaveObjectInterface {
 	}//end normalizeCallTranslations()
 
 	/**
-	 * The stored object's data, when this save writes one language
-	 * (`X-Translation-Target-Language`) of an existing object; otherwise none.
+	 * The stored object's data, when this save updates an existing object with translatable properties.
 	 *
 	 * Writing one language must keep the others: without the stored languages a
 	 * translation save replaced the source language, and a PATCH was refused
 	 * because it carries the stored language maps of the properties it leaves alone.
+	 * A save WITHOUT a target language needs them too: a client that read the
+	 * object (each translatable property rendered as one string) and writes it
+	 * back, changing only another field, replaced every language map with that
+	 * one string, so the other languages were lost.
 	 *
 	 * @param ObjectSaveCall $call The save call.
 	 *
@@ -2552,18 +2556,25 @@ class SaveObject implements SaveObjectInterface {
 	 * @spec openspec/changes/i18n-api-language-negotiation/tasks.md#phase-2
 	 */
 	private function storedDataForTranslationTarget(ObjectSaveCall $call): array {
-		$target = $this->values->translationHandler->targetLanguage();
-		if ($target === null || $target === '' || $call->uuid === null) {
+		if ($call->uuid === null || $call->schema === null) {
+			return [];
+		}
+
+		if ($this->values->translationHandler->getTranslatableProperties(schema: $call->schema) === []) {
 			return [];
 		}
 
 		try {
-			$existing = $this->findAndValidateExistingObject(call: $call);
+			$existing = $this->findStoredObject(call: $call);
 		} catch (\Throwable $e) {
 			return [];
 		}
 
-		return ($existing?->getObject() ?? []);
+		if (strcasecmp((string) $existing->getUuid(), (string) $call->uuid) !== 0) {
+			return [];
+		}
+
+		return $existing->getObject();
 	}//end storedDataForTranslationTarget()
 
 	/**
@@ -5338,11 +5349,11 @@ class SaveObject implements SaveObjectInterface {
 	 * @param ObjectUpdateRun $run           The update call.
 	 * @param ObjectEntity    $updatedEntity The updated entity.
 	 *
-	 * @return AuditTrail The audit row.
+	 * @return AuditRecordInterface&JsonSerializable The audit row.
 	 *
 	 * @spec openspec/specs/content-versioning/spec.md
 	 */
-	private function auditUpdate(ObjectUpdateRun $run, ObjectEntity $updatedEntity): AuditTrail {
+	private function auditUpdate(ObjectUpdateRun $run, ObjectEntity $updatedEntity): AuditRecordInterface&JsonSerializable {
 		return $this->records->auditTrailMapper->recordChange(
 			change: new AuditedChange(old: $run->oldObject, new: $updatedEntity, action: $run->origin, marks: $run->marks)
 		);

@@ -1,5 +1,7 @@
 {
     "translations": {
+        "\"%s\" cannot be \"%s\" while \"%s\" is \"%s\". Allowed: %s.": "\"%s\" не може бути \"%s\", доки \"%s\" дорівнює \"%s\". Дозволено: %s.",
+        "Required when %s": "Обов’язково, якщо %s",
         "Unknown verb: %s": "Невідома дія з правами: %s",
         "Invalid permissions: %s": "Неприпустимі дозволи: %s",
         "Unknown integration: %s": "Невідома інтеграція: %s",

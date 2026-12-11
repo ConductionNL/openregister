@@ -1,5 +1,7 @@
 {
     "translations": {
+        "\"%s\" cannot be \"%s\" while \"%s\" is \"%s\". Allowed: %s.": "\"%s\" ma jistax ikun \"%s\" sakemm \"%s\" ikun \"%s\". Permess: %s.",
+        "Required when %s": "Meħtieġ meta %s",
         "Unknown verb: %s": "Azzjoni ta' permess mhux magħrufa: %s",
         "Invalid permissions: %s": "Permessi mhux validi: %s",
         "Unknown integration: %s": "Integrazzjoni mhux magħrufa: %s",

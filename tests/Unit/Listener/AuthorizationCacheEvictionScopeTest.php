@@ -27,7 +27,7 @@ use OCA\OpenRegister\Event\RegisterUpdatedEvent;
 use OCA\OpenRegister\Event\SchemaDeletedEvent;
 use OCA\OpenRegister\Event\SchemaUpdatedEvent;
 use OCA\OpenRegister\Listener\AuthorizationCacheInvalidationListener;
-use OCA\OpenRegister\Service\Object\PermissionCacheInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
 use OCP\EventDispatcher\Event;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -46,7 +46,7 @@ use PHPUnit\Framework\TestCase;
  */
 final class AuthorizationCacheEvictionScopeTest extends TestCase {
 
-	private PermissionCacheInterface&MockObject $cache;
+	private ObjectAccessInterface&MockObject $cache;
 
 	/**
 	 * Recorded cache calls.
@@ -62,7 +62,7 @@ final class AuthorizationCacheEvictionScopeTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->cache = $this->createMock(PermissionCacheInterface::class);
+		$this->cache = $this->createMock(ObjectAccessInterface::class);
 		$this->cache->method('clearInheritFromPublicCache')->willReturnCallback(function (?int $schemaId = null): void {
 			$this->calls[] = 'inherit:' . ($schemaId ?? 'all');
 		});

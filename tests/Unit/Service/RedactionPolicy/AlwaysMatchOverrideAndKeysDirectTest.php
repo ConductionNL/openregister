@@ -28,14 +28,11 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
-use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ReviewPolicyInterface;
 use OCA\OpenRegister\Service\Anonymisation\TextDisclosureSource;
-use OCA\OpenRegister\Service\Credential\CredentialBrokerService;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialBrokerInterface;
 use OCA\OpenRegister\Service\Credential\CredentialMint;
 use OCA\OpenRegister\Service\Credential\CredentialMintOptions;
-use OCA\OpenRegister\Service\Credential\CredentialStore;
-use OCA\OpenRegister\Service\Credential\OAuth2CredentialObjects;
 use OCA\OpenRegister\Service\Exchange\BrokeredKeyRecord;
 use OCA\OpenRegister\Service\Exchange\BrokeredKeys;
 use OCA\OpenRegister\Service\Rbac\HierarchyDescender;
@@ -126,7 +123,7 @@ class AlwaysMatchOverrideAndKeysDirectTest extends TestCase
 
         $saved = new ObjectEntity();
         $saved->setUuid('cred-1');
-        $broker = $this->createMock(CredentialBrokerService::class);
+        $broker = $this->createMock(CredentialBrokerInterface::class);
         $broker->expects($this->once())->method('mintCredential')->willReturnCallback(
             static function (CredentialMint $mint, CredentialMintOptions $options) use (&$seen, $saved): ObjectEntity {
                 $seen = [
@@ -136,12 +133,7 @@ class AlwaysMatchOverrideAndKeysDirectTest extends TestCase
                 return $saved;
             }
         );
-        $keys = new BrokeredKeys(
-            $broker,
-            new OAuth2CredentialObjects($this->createMock(ObjectOperationsInterface::class)),
-            $this->createMock(CredentialStore::class),
-            new NullLogger()
-        );
+        $keys = new BrokeredKeys($broker, new NullLogger());
 
         $record = new BrokeredKeyRecord(BrokeredKeys::EXPORT_PROVIDER, 'Export sleutel', 'org-1', 'anna');
         $this->assertSame('cred-1', $keys->put($record, $key));

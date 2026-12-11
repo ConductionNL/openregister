@@ -1,5 +1,7 @@
 {
     "translations": {
+        "\"%s\" cannot be \"%s\" while \"%s\" is \"%s\". Allowed: %s.": "Ní féidir le \"%s\" a bheith \"%s\" fad is atá \"%s\" \"%s\". Ceadaithe: %s.",
+        "Required when %s": "Riachtanach nuair %s",
         "Unknown verb: %s": "Gníomh ceada anaithnid: %s",
         "Invalid permissions: %s": "Ceadanna neamhbhailí: %s",
         "Unknown integration: %s": "Comhtháthú anaithnid: %s",

@@ -147,7 +147,7 @@ class RetentionControllerApprovalCountTest extends TestCase {
 
 		$action = null;
 		$recorded = null;
-		$this->auditMapper->method('recordObjectEvent')
+		$this->auditMapper->method('writeObjectEvent')
 			->willReturnCallback(AuditTrailEvents::positional(
 				function ($object, $entryAction, $payload) use (&$action, &$recorded) {
 					$action = $entryAction;

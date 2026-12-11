@@ -1497,3 +1497,258 @@ test.describe('the slug lock outlives a delete', () => {
 		}
 	})
 })
+
+/*
+ * THE SERVER'S OWN VALIDATION, SEEN IN THE EDITOR. Nothing is mocked: the
+ * administrator writes the definition in the Advanced (JSON) view, saves, and
+ * the editor lists the findings PackDefinitionValidator returned with its
+ * 422. The stored pack must be unchanged afterwards.
+ */
+test.describe('the server refuses an invalid definition and the editor shows why', () => {
+	/**
+	 * Replace the pack definition in the Advanced (JSON) view and save it.
+	 *
+	 * @param page The page with the editor open.
+	 * @param definition The definition to write.
+	 */
+	async function saveJson(page: Page, definition: Definition): Promise<void> {
+		await page
+			.getByRole('button', { name: 'Advanced (JSON)', exact: true })
+			.click()
+		await page.locator('.cm-content').click()
+		await page.keyboard.press('ControlOrMeta+a')
+		await page.keyboard.insertText(JSON.stringify(definition, null, 2))
+		await saveButton(page).click()
+	}
+
+	/**
+	 * Assert the editor lists exactly this finding and the pack was not changed.
+	 *
+	 * @param page The page with the editor open.
+	 * @param pack The pack as it was stored before the save.
+	 * @param finding The finding the server must have returned.
+	 */
+	async function expectRefused(
+		page: Page,
+		pack: StoredPack,
+		finding: string,
+	): Promise<void> {
+		await expect(
+			page.getByRole('listitem').filter({ hasText: finding }),
+			`the editor does not list the finding: ${finding}`,
+		).toHaveCount(1)
+		await expect(page.getByText('Saved as version', { exact: false })).toHaveCount(0)
+		const stored = await readPack(pack.id)
+		expect(stored.version, 'the refused save changed the version').toBe(pack.version)
+		expect(stored.definition, 'the refused save changed the pack').toEqual(pack.definition)
+	}
+
+	// @e2e migration-mapping-packs::unknown-transform-type-is-rejected
+	test('an unknown transform type is refused, naming the allowed transforms', async ({ page }) => {
+		const pack = await createPack(plainPack('unknown-transform'))
+		await openEditor(page, pack, ADMIN)
+		const mappings = structuredClone(pack.definition.fieldMappings) as Array<Record<string, unknown>>
+		mappings[0].transform = { type: 'reverse' }
+
+		await saveJson(page, { ...pack.definition, fieldMappings: mappings })
+
+		await expectRefused(
+			page,
+			pack,
+			"Mapping row 1: transform.type must be one of: trim, date, bool-map, concat, lookup, const (got 'reverse')",
+		)
+	})
+
+	// @e2e migration-mapping-packs::field-mapping-without-a-target-is-rejected
+	test('a field mapping without a target is refused, naming its row', async ({ page }) => {
+		const pack = await createPack(plainPack('no-target'))
+		await openEditor(page, pack, ADMIN)
+		const mappings = structuredClone(pack.definition.fieldMappings) as Array<Record<string, unknown>>
+		delete mappings[1].target
+
+		await saveJson(page, { ...pack.definition, fieldMappings: mappings })
+
+		await expectRefused(
+			page,
+			pack,
+			'Mapping row 2: target is required and must be a non-empty string',
+		)
+	})
+
+	// @e2e migration-mapping-packs::non-semver-version-is-rejected
+	test('a version that is not MAJOR.MINOR.PATCH is refused', async ({ page }) => {
+		const pack = await createPack(plainPack('non-semver'))
+		await openEditor(page, pack, ADMIN)
+
+		await saveJson(page, { ...pack.definition, version: 'v1' })
+
+		await expectRefused(
+			page,
+			pack,
+			"\"version\" must be a semver string (MAJOR.MINOR.PATCH), got 'v1'",
+		)
+	})
+})
+
+test.describe('the reference pack', () => {
+	// @e2e migration-mapping-packs::reference-pack-is-present-after-install
+	test('an installed instance lists zgw-zaken-json as built-in, marked as a template', async ({
+		page,
+	}) => {
+		await openList(page, ADMIN)
+
+		const row = page
+			.locator('.migration-packs__table')
+			.getByRole('row')
+			.filter({ hasText: BUILTIN_SLUG })
+		await expect(row, `the repair step did not seed ${BUILTIN_SLUG}`).toHaveCount(1)
+		const headers = await page
+			.locator('.migration-packs__table')
+			.getByRole('columnheader')
+			.allInnerTexts()
+		const builtinColumn = headers.findIndex((text) => text.trim() === 'Built-in')
+		expect(builtinColumn, 'the list has no Built-in column').toBeGreaterThanOrEqual(0)
+		await expect(
+			row.getByRole('cell').nth(builtinColumn),
+			`${BUILTIN_SLUG} is not shown as built-in`,
+		).toHaveText('Yes')
+
+		await row.getByRole('link').first().click()
+		await expect(
+			page.getByRole('textbox', { name: 'Slug', exact: true }),
+			'the editor did not open the built-in pack',
+		).toHaveValue(BUILTIN_SLUG, { timeout: 30_000 })
+		await expect(
+			page.getByRole('textbox', { name: 'Description', exact: true }),
+			'the description does not mark the pack as a template',
+		).toHaveValue(/^TEMPLATE, not a ready-to-run pack\./)
+	})
+})
+
+/*
+ * THE MAPPING ENGINE, THROUGH THE SAMPLE-ROW TEST. The editor's preview panel
+ * runs the server's MappingEngine on one row the administrator types, and
+ * lists what the import would write and the problems of that row. Each test
+ * uses the spec's own pack and row.
+ */
+test.describe('the mapping engine, as the sample-row test shows it', () => {
+	/** The spec's legacy pack: trim, bool-map and a d-m-Y date. */
+	function legacyPack(label: string): Definition {
+		return {
+			...plainPack(label),
+			sourceFormat: 'csv',
+			fieldMappings: [
+				{ source: 'Naam', target: 'title', required: true, transform: { type: 'trim' } },
+				{ source: 'Actief', target: 'active', transform: { type: 'bool-map', map: { J: true, N: false } } },
+				{ source: 'Start', target: 'startDate', transform: { type: 'date', sourceFormat: 'd-m-Y', targetFormat: 'Y-m-d' } },
+			],
+			defaults: {},
+		}
+	}
+
+	/** Type one sample row into the panel and run the test. */
+	async function testRow(page: Page, row: Record<string, string>): Promise<void> {
+		const panel = previewPanel(page)
+		for (const [column, value] of Object.entries(row)) {
+			await panel
+				.getByRole('textbox', { name: `Sample value for ${column}`, exact: true })
+				.fill(value)
+		}
+		await panel.getByRole('button', { name: 'Test', exact: true }).click()
+		await expect(
+			panel.getByRole('heading', { name: 'Fields the import would write', exact: true }),
+		).toBeVisible()
+	}
+
+	/** The row of the written-fields table for one target. */
+	function written(page: Page, target: string) {
+		return previewPanel(page)
+			.locator('.pack-preview__table')
+			.filter({ has: page.getByRole('columnheader', { name: 'Field', exact: true }) })
+			.getByRole('row')
+			.filter({ has: page.getByRole('cell', { name: target, exact: true }) })
+	}
+
+	/** The row of the problems table for one source column. */
+	function problem(page: Page, source: string) {
+		return previewPanel(page)
+			.locator('.pack-preview__table')
+			.filter({ has: page.getByRole('columnheader', { name: 'Problem', exact: true }) })
+			.getByRole('row')
+			.filter({ has: page.getByRole('cell', { name: source, exact: true }) })
+	}
+
+	// @e2e migration-mapping-packs::transforms-map-a-legacy-row-onto-schema-properties
+	test('trim, bool-map and date map the legacy row without errors', async ({ page }) => {
+		const pack = await createPack(legacyPack('legacy-row'))
+		await openEditor(page, pack, ADMIN)
+
+		await testRow(page, { Naam: '  Acme  ', Actief: 'J', Start: '05-01-2024' })
+
+		await expect(written(page, 'title')).toContainText('"Acme"')
+		await expect(written(page, 'active')).toContainText('true')
+		await expect(written(page, 'startDate')).toContainText('"2024-01-05"')
+		await expect(
+			previewPanel(page).getByRole('heading', { name: 'Problems in this row', exact: true }),
+			'a clean row reported problems',
+		).toHaveCount(0)
+	})
+
+	// @e2e migration-mapping-packs::required-source-field-missing-errors-the-row
+	test('an empty required column errors the row, naming the column', async ({ page }) => {
+		const pack = await createPack(legacyPack('required-missing'))
+		await openEditor(page, pack, ADMIN)
+
+		await testRow(page, { Naam: '', Actief: 'J', Start: '05-01-2024' })
+
+		await expect(
+			previewPanel(page).getByRole('heading', { name: 'Problems in this row', exact: true }),
+		).toBeVisible()
+		const row = problem(page, 'Naam')
+		await expect(row, 'the problem does not name the missing column').toHaveCount(1)
+		await expect(row).toContainText('title')
+		await expect(written(page, 'title'), 'the empty title was still written').toHaveCount(0)
+	})
+
+	// @e2e migration-mapping-packs::unparseable-date-errors-the-row
+	test('an unparseable date errors the row, naming the value and format, and sets nothing', async ({ page }) => {
+		const pack = await createPack(legacyPack('bad-date'))
+		await openEditor(page, pack, ADMIN)
+
+		await testRow(page, { Naam: 'Acme', Actief: 'J', Start: 'not-a-date' })
+
+		const row = problem(page, 'Start')
+		await expect(row).toHaveCount(1)
+		await expect(row).toContainText('Could not parse date "not-a-date" with format "d-m-Y"')
+		await expect(written(page, 'startDate'), 'the unparseable date was written').toHaveCount(0)
+		await expect(written(page, 'title')).toContainText('"Acme"')
+	})
+
+	// Not anchored to unresolved-lookup-value-errors-the-row-instead-of-leaking-the-literal:
+	// that THEN also names the row number and the transform, which the panel does not show.
+	test('an unmapped lookup value errors the row and the raw URL is never written', async ({ page }) => {
+		const pack = await createPack({
+			...plainPack('lookup-leak'),
+			sourceFormat: 'csv',
+			fieldMappings: [
+				{ source: 'Naam', target: 'title' },
+				{ source: 'ZaakType', target: 'zaakTypeCode', transform: { type: 'lookup', map: { 'https://cat/known': 'KNOWN' } } },
+			],
+			defaults: {},
+		})
+		await openEditor(page, pack, ADMIN)
+
+		await testRow(page, { Naam: 'Acme', ZaakType: 'https://cat/unmapped' })
+
+		const row = problem(page, 'ZaakType')
+		await expect(row, 'the unresolved lookup is not reported on its column').toHaveCount(1)
+		await expect(row).toContainText('Value "https://cat/unmapped" has no mapping and no default is configured')
+		await expect(written(page, 'zaakTypeCode'), 'the lookup target was written').toHaveCount(0)
+		await expect(
+			previewPanel(page)
+				.locator('.pack-preview__table')
+				.filter({ has: page.getByRole('columnheader', { name: 'Field', exact: true }) }),
+			'the raw URL leaked into what the import would write',
+		).not.toContainText('https://cat/unmapped')
+	})
+})

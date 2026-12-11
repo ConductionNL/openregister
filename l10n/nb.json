@@ -1,5 +1,7 @@
 {
     "translations": {
+        "\"%s\" cannot be \"%s\" while \"%s\" is \"%s\". Allowed: %s.": "\"%s\" kan ikke være \"%s\" mens \"%s\" er \"%s\". Tillatt: %s.",
+        "Required when %s": "Påkrevd når %s",
         "Unknown verb: %s": "Ukjent rettighetshandling: %s",
         "Invalid permissions: %s": "Ugyldige tillatelser: %s",
         "Unknown integration: %s": "Ukjent integrasjon: %s",

@@ -38,7 +38,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Object\DenialQuestion;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCA\OpenRegister\Kernel\Contracts\Configuration\ExportRightInterface;
-use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
 use OCP\IGroupManager;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
@@ -74,15 +74,15 @@ class ExportRightService implements ExportRightInterface {
 	/**
 	 * Wire the RBAC collaborators.
 	 *
-	 * @param PermissionHandlerInterface $permissionHandler Canonical RBAC verdict.
-	 * @param IUserSession      $userSession       The calling principal.
-	 * @param IGroupManager     $groupManager      Administrator bypass.
-	 * @param LoggerInterface   $logger            PSR logger.
+	 * @param ObjectAccessInterface $permissionHandler Canonical RBAC verdict.
+	 * @param IUserSession          $userSession       The calling principal.
+	 * @param IGroupManager         $groupManager      Administrator bypass.
+	 * @param LoggerInterface       $logger            PSR logger.
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		private readonly PermissionHandlerInterface $permissionHandler,
+		private readonly ObjectAccessInterface $permissionHandler,
 		private readonly IUserSession $userSession,
 		private readonly IGroupManager $groupManager,
 		private readonly LoggerInterface $logger,
@@ -404,8 +404,7 @@ class ExportRightService implements ExportRightInterface {
 			$held = $this->permissionHandler->hasPermission(
 				ask: (new PermissionAsk(schema: $schema, action: $action))
 					->askedBy(userId: $userId, objectOwner: $object?->getOwner())
-					->about(object: $object, register: null),
-				_rbac: true
+					->about(object: $object, register: null)
 			);
 		} catch (Throwable $e) {
 			$this->logger->warning(

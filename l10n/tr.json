@@ -1,5 +1,7 @@
 {
     "translations": {
+        "\"%s\" cannot be \"%s\" while \"%s\" is \"%s\". Allowed: %s.": "\"%s\" alanı \"%s\" olamaz; \"%s\" şu anda \"%s\". İzin verilen: %s.",
+        "Required when %s": "Şu durumda zorunlu: %s",
         "Unknown verb: %s": "Bilinmeyen yetki eylemi: %s",
         "Invalid permissions: %s": "Geçersiz izinler: %s",
         "Unknown integration: %s": "Bilinmeyen entegrasyon: %s",

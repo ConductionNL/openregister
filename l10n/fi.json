@@ -1,5 +1,7 @@
 {
     "translations": {
+        "\"%s\" cannot be \"%s\" while \"%s\" is \"%s\". Allowed: %s.": "\"%s\" ei voi olla \"%s\", kun \"%s\" on \"%s\". Sallitut: %s.",
+        "Required when %s": "Pakollinen, kun %s",
         "Unknown verb: %s": "Tuntematon oikeustoiminto: %s",
         "Invalid permissions: %s": "Virheelliset oikeudet: %s",
         "Unknown integration: %s": "Tuntematon integraatio: %s",

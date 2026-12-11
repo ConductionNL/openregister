@@ -118,7 +118,7 @@ final class FlowServiceEdgesTest extends TestCase {
 		$access->method('may')->willReturn(true);
 		$access->method('groupIdsOf')->willReturn([]);
 
-		$services = $this->services + ['OCA\OpenRegister\Service\OrganisationServiceInterface' => $this->organisations($organisation)];
+		$services = $this->services + [\OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface::class => $this->organisations($organisation)];
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static function (string $id) use ($services): object {
