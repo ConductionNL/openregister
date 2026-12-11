@@ -128,6 +128,16 @@ class OrganisationControllerParentUpdateTest extends TestCase {
 		$this->assertNull($this->handle($organisation, ['parent' => 'new-parent']));
 	}
 
+	public function testAnUnchangedParentNeedsNoRightOnIt(): void {
+		$this->administersParent = false;
+		$organisation = $this->organisation();
+		$this->service->expects($this->never())->method('isOrganisationAdmin');
+		$this->mapper->expects($this->never())->method('validateParentAssignment');
+
+		$this->assertNull($this->handle($organisation, ['name' => 'Renamed', 'parent' => 'old-parent']));
+		$this->assertSame('old-parent', $organisation->getParent());
+	}
+
 	public function testAParentTheCallerHoldsNoRightOnIsRefusedWith403(): void {
 		$this->administersParent = false;
 		$organisation = $this->organisation();
