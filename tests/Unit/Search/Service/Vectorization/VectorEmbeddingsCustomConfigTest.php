@@ -30,7 +30,7 @@ use OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorSearchHandler;
 use OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorStatsHandler;
 use OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorStorageHandlerInterface;
 use OCA\OpenRegister\Search\Service\Vectorization\VectorEmbeddings;
-use OCA\OpenRegister\Service\SettingsServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\AppSettingsInterface;
 use OCP\IDBConnection;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -66,7 +66,7 @@ class VectorEmbeddingsCustomConfigTest extends TestCase {
 	private function service(): VectorEmbeddings {
 		return new VectorEmbeddings(
 			$this->createMock(IDBConnection::class),
-			$this->createMock(SettingsServiceInterface::class),
+			$this->createMock(AppSettingsInterface::class),
 			new VectorEmbeddingHandlers(
 				$this->generator,
 				$this->createMock(VectorStorageHandlerInterface::class),
