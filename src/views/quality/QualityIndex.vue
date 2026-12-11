@@ -141,7 +141,11 @@ export default {
 		 * @spec openspec/specs/mdm-frontend/spec.md
 		 */
 		histogram() {
-			return this.qualityStats.histogram ?? []
+			// The stats endpoint answers each tenth as `{min, max, count}`;
+			// the chart and the table draw the count.
+			return (this.qualityStats.histogram ?? []).map(
+				(bucket) => Number((bucket !== null && typeof bucket === 'object') ? (bucket.count ?? 0) : bucket),
+			)
 		},
 
 		/**

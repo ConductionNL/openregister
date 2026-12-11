@@ -23,6 +23,7 @@ namespace OCA\OpenRegister\Tests\Unit\AppHost\Observability;
 
 use OCA\OpenRegister\AppHost\Observability\BundledManifestFile;
 use OCA\OpenRegister\AppHost\Observability\ManifestLookup;
+use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -39,6 +40,7 @@ class BundledManifestFileTest extends TestCase {
 	}
 
 	protected function tearDown(): void {
+		FunctionShadow::reset();
 		@unlink($this->appPath.'/src/manifest.json');
 		@rmdir($this->appPath.'/src');
 		@rmdir($this->appPath);
@@ -68,6 +70,18 @@ class BundledManifestFileTest extends TestCase {
 	}
 
 	public function testAMissingManifestIsNullWithoutWarning(): void {
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->never())->method('warning');
+
+		$this->assertNull(BundledManifestFile::decode($this->appPath, 'myapp', $logger, 'Tag'));
+	}
+
+	public function testAManifestThatCannotBeReadIsNullWithoutWarning(): void {
+		$this->write('{"a":1}');
+		FunctionShadow::override(
+			'file_get_contents',
+			fn (array $args, callable $real): mixed => $args[0] === $this->appPath.'/src/manifest.json' ? false : $real(...$args)
+		);
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->never())->method('warning');
 
