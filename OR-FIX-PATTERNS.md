@@ -1203,3 +1203,7 @@ Fix: resolve each conflict to main's side (git checkout --theirs), then diff vs 
 - Cause: the transitive rule marks edge A->B violated when an A->..->B path has every edge >= its weight; dropping A->B by one reference can tie a path edge (e.g. Configuration->Integrations 44->43 = Configuration->Processes 43), so the whole edge counts.
 - Fix: print the violated pairs (violation_degree's 3rd return) on main and the merged tree; move one misplaced binding/reference off the tying path edge (e.g. a higher area's class bound in ContractBindings -> its own area's map), regenerate (component-patterns.py, deptrac_areas.py, component-deps.py --write-baseline, modularity_check.py --write-baseline). Never just --write-baseline a higher degree. See #14490.
 - Also: a vendor/ symlinked to another checkout autoloads THAT checkout's lib/; compare against main only with main's own vendor copy (composer-cloud.sh).
+## Area listener registrar slot imports a Core event (or-fix-9)
+- Symptom: ComponentDependencyRulesTest lists 'lib/Listener/Registrar/<Area>ListenerRegistrar.php -> lib/Db/SchemaMapper/SchemaDeclarationChecksEvent.php (<Area> -> Core)'.
+- Cause: the slot registers a declaration-check listener on the Core schema mapper's event class itself.
+- Fix: give the slot a 'string $checksEvent' parameter and register on it; ListenerRegistrar passes SchemaDeclarationChecksEvent::class (main's NotificationsListenerRegistrar::declarationCheck precedent); update the slot test to pass the event (#14499 4e3ab24f).
