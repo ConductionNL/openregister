@@ -8,7 +8,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Aggregation\AggregationRunner;
 use OCA\OpenRegister\Search\Service\Aggregation\ThresholdEvaluationService;
-use OCA\OpenRegister\Notifications\Service\Notification\AnnotationNotificationDispatcher;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRulesInterface;
 use OCP\ICache;
 use OCP\ICacheFactory;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -21,7 +21,7 @@ use Psr\Log\LoggerInterface;
  */
 class ThresholdEvaluationServiceTest extends TestCase {
 	private AggregationRunner&MockObject $runner;
-	private AnnotationNotificationDispatcher&MockObject $dispatcher;
+	private NotificationRulesInterface&MockObject $dispatcher;
 	private LoggerInterface&MockObject $logger;
 	private ICacheFactory&MockObject $cacheFactory;
 	private ICache&MockObject $stateCache;
@@ -29,7 +29,7 @@ class ThresholdEvaluationServiceTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		$this->runner = $this->createMock(AggregationRunner::class);
-		$this->dispatcher = $this->createMock(AnnotationNotificationDispatcher::class);
+		$this->dispatcher = $this->createMock(NotificationRulesInterface::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->cacheFactory = $this->createMock(ICacheFactory::class);
 		$this->stateCache = $this->createMock(ICache::class);

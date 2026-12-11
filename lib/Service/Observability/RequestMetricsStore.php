@@ -40,7 +40,7 @@ use OCP\IDBConnection;
  * route, `status` the HTTP status (request rows) or the bucket bound in
  * milliseconds, `inf` for the overflow bucket (bucket rows).
  *
- * @spec openspec/changes/production-observability
+ * @spec openspec/specs/production-observability/spec.md
  */
 class RequestMetricsStore {
 
@@ -108,7 +108,7 @@ class RequestMetricsStore {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/production-observability
+	 * @spec openspec/specs/production-observability/spec.md
 	 */
 	public function add(string $metricType, string $entityType, string $entityId, string $status, int $count, int $sumMs): void {
 		$entityType = substr($entityType, 0, 32);
@@ -151,7 +151,7 @@ class RequestMetricsStore {
 	 *
 	 * @return array<int, array{method: string, route: string, status: string, count: int, sumMs: int}>
 	 *
-	 * @spec openspec/changes/production-observability
+	 * @spec openspec/specs/production-observability/spec.md
 	 */
 	public function requestTotals(): array {
 		$totals = [];
@@ -173,7 +173,7 @@ class RequestMetricsStore {
 	 *
 	 * @return array<int, array{method: string, route: string, bucket: string, count: int}>
 	 *
-	 * @spec openspec/changes/production-observability
+	 * @spec openspec/specs/production-observability/spec.md
 	 */
 	public function bucketTotals(): array {
 		$totals = [];
@@ -194,7 +194,7 @@ class RequestMetricsStore {
 	 *
 	 * @return array<string, int>
 	 *
-	 * @spec openspec/changes/production-observability
+	 * @spec openspec/specs/production-observability/spec.md
 	 */
 	public function errorTotals(): array {
 		$totals = [];
@@ -211,7 +211,7 @@ class RequestMetricsStore {
 	 *
 	 * @return array<string, array{hit: int, miss: int}>
 	 *
-	 * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-performance-baseline-metrics
+	 * @spec openspec/specs/production-observability/spec.md#requirement-performance-baseline-metrics
 	 */
 	public function cacheTotals(): array {
 		$totals = [];
@@ -234,7 +234,7 @@ class RequestMetricsStore {
 	 *
 	 * @return array<string, array{count: int, sumMs: int}>
 	 *
-	 * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-database-connection-monitoring
+	 * @spec openspec/specs/production-observability/spec.md#requirement-database-connection-monitoring
 	 */
 	public function dbQueryTotals(): array {
 		$totals = [];
@@ -253,7 +253,7 @@ class RequestMetricsStore {
 	 *
 	 * @return array<int, array{operation: string, bucket: string, count: int}>
 	 *
-	 * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-database-connection-monitoring
+	 * @spec openspec/specs/production-observability/spec.md#requirement-database-connection-monitoring
 	 */
 	public function dbBucketTotals(): array {
 		$totals = [];
@@ -273,7 +273,7 @@ class RequestMetricsStore {
 	 *
 	 * @return array<string, int>
 	 *
-	 * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-database-connection-monitoring
+	 * @spec openspec/specs/production-observability/spec.md#requirement-database-connection-monitoring
 	 */
 	public function dbSlowTotals(): array {
 		$totals = [];

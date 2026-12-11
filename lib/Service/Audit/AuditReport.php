@@ -78,7 +78,7 @@ final class AuditReport {
 	 * @param ObjectOperationsInterface       $objects Reads an object's name (the fallback, one find per object).
 	 * @param ObjectNamesByUuidInterface|null $names   Names every object in one read across the object tables.
 	 *
-	 * @spec openspec/changes/audit-report-names-in-one-read/tasks.md
+	 * @spec openspec/changes/archive/2026-12-11-audit-report-names-in-one-read/tasks.md
 	 */
 	public function __construct(
 		private readonly AuditTrailPageQueryInterface $trail,
@@ -217,7 +217,7 @@ final class AuditReport {
 	 *
 	 * @return array<string, string>|null Name by uuid, every uuid present; null to fall back to one find per object.
 	 *
-	 * @spec openspec/changes/audit-report-names-in-one-read/tasks.md
+	 * @spec openspec/changes/archive/2026-12-11-audit-report-names-in-one-read/tasks.md
 	 */
 	private function namesInOneRead(array $uuids): ?array {
 		if ($this->names === null) {
