@@ -9545,3 +9545,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-11T00:21:35Z demo-school-20261210T2329 demo-school merged learniq#3270 (LqList vo mentor list wording), live NC34+PG16 + js-unit + check:specs green; HANDBACK queued [skip ci]
 2026-12-11T00:27:59Z session-20261211T002747-ca118e06 demo-movie-zuiddrecht run: nothing open, no lease held [skip ci]
 2026-12-11T00:28:17Z session-20261211T002817-d30ebe65 cloud-or-reviewer-0 start run (lanes 0-7) [skip ci]
+2026-12-11T00:29:36Z session-20261210T211503-35b15fad live-launchpad-1 run end: PRs open #4002-#4007 #4010 #4011 #4013 #4022 #4023 #4025 (MERGE PLEASE queued; #4001 merged), duplicates #3999 #4015 closed, results e2e-red/launchpad-2026-12-10-live-launchpad-1.txt [skip ci]
