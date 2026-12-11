@@ -3532,7 +3532,10 @@
         "Object \"%s\" is not a party: its schema declares no party model": "Објекат „%s” није страна: његова шема не декларише модел стране",
         "The conversation with UUID %s does not exist": "Разговор са UUID %s не постоји",
         "The agent with UUID %s does not exist": "Агент са UUID %s не постоји",
-        "You do not hold the special right %s in this organisation": "Немате посебно право %s у овој организацији"
+        "You do not hold the special right %s in this organisation": "Немате посебно право %s у овој организацији",
+        "The schedule of %s was switched off": "Распоред за %s је искључен",
+        "The schedule of flow %1$s was switched off because its runs cannot be attributed to an account: %2$s": "Распоред тока %1$s је искључен јер се његова извршавања не могу приписати ниједном налогу: %2$s",
+        "Open flow": "Отвори ток"
     },
     "pluralForm": "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);",
     "plurals": {

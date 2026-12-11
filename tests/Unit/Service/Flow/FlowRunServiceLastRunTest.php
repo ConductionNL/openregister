@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
+// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
+
 use OCA\OpenRegister\Db\Flow;
 use OCA\OpenRegister\Db\FlowMapper;
 use OCA\OpenRegister\Db\FlowRun;
@@ -33,6 +35,8 @@ use OCA\OpenRegister\Service\Flow\FlowRunService;
 use OCA\OpenRegister\Service\Flow\FlowRunStores;
 use OCA\OpenRegister\Service\Flow\FlowRunWalkServices;
 use OCA\OpenRegister\Service\Flow\FlowUnattributed;
+use OCP\Notification\IManager as INotificationManager;
+use OCP\Notification\INotification;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -244,18 +248,148 @@ final class FlowRunServiceLastRunTest extends TestCase {
 	}//end testAManualRefusalLeavesTheFlowEnabled()
 
 	/**
-	 * Rebuild the service with a fresh flow mapper mid-test.
+	 * The flow's owner is told once, on the tick that switches the schedule off, with the flow and the reason.
 	 *
-	 * @param Flow $flow Unused placeholder so the fresh mock is wired.
+	 * @spec openspec/specs/flow-engine/spec.md
 	 *
 	 * @return void
 	 */
-	private function setUpWith(Flow $flow): void {
+	public function testAScheduleSwitchedOffTellsTheFlowOwner(): void {
+		$flow = new Flow();
+		$flow->setEnabled(true);
+		$flow->setOwner('marloes');
+		$flow->setName('Nightly export');
+		$sent = $this->withNotifications(flow: $flow);
+
+		$this->invoke(method: 'recordUnattributed', args: [new FlowUnattributed(flowId: 'flow-9', trigger: 'schedule')]);
+
+		$this->assertCount(1, $sent);
+		$this->assertSame('marloes', $sent[0]['user']);
+		$this->assertSame('flow_schedule_disabled', $sent[0]['subject']);
+		$this->assertSame('flow-9', $sent[0]['parameters']['flowId']);
+		$this->assertSame('Nightly export', $sent[0]['parameters']['flow']);
+		$this->assertStringContainsString('named no acting identity', $sent[0]['parameters']['reason']);
+		$this->assertSame(['flow', 'flow-9'], $sent[0]['object']);
+	}//end testAScheduleSwitchedOffTellsTheFlowOwner()
+
+	/**
+	 * Nobody is told when there is nobody to tell, nothing was switched off, or the run was not a schedule.
+	 *
+	 * @return void
+	 */
+	public function testNoNoticeWithoutAnOwnerAnAlreadyDisabledFlowOrAManualRun(): void {
+		$cases = [
+			'no owner' => [null, true, 'schedule'],
+			'already off' => ['marloes', false, 'schedule'],
+			'manual run' => ['marloes', true, 'manual'],
+		];
+		foreach ($cases as $label => [$owner, $enabled, $trigger]) {
+			$flow = new Flow();
+			$flow->setEnabled($enabled);
+			$flow->setOwner($owner);
+			$sent = $this->withNotifications(flow: $flow);
+
+			$this->invoke(method: 'recordUnattributed', args: [new FlowUnattributed(flowId: 'flow-9', trigger: $trigger)]);
+
+			$this->assertCount(0, $sent, $label);
+		}
+	}//end testNoNoticeWithoutAnOwnerAnAlreadyDisabledFlowOrAManualRun()
+
+	/**
+	 * A notification that cannot be sent leaves the schedule switched off.
+	 *
+	 * @return void
+	 */
+	public function testAFailedNoticeStillSwitchesTheScheduleOff(): void {
+		$flow = new Flow();
+		$flow->setEnabled(true);
+		$flow->setOwner('marloes');
+		$this->flowMapper = $this->createMock(FlowMapper::class);
+		$this->flowMapper->method('findByUuid')->willReturn($flow);
+		$this->flowMapper->expects($this->once())->method('update')->willReturnArgument(0);
+		$manager = $this->createMock(INotificationManager::class);
+		$manager->method('createNotification')->willThrowException(new \RuntimeException('notifications app missing'));
+		$this->setUpWith(flow: $flow, manager: $manager);
+
+		$this->invoke(method: 'recordUnattributed', args: [new FlowUnattributed(flowId: 'flow-9', trigger: 'schedule')]);
+
+		$this->assertFalse((bool)$flow->getEnabled());
+		$this->assertSame(Flow::STATUS_ERROR, $flow->getStatus());
+	}//end testAFailedNoticeStillSwitchesTheScheduleOff()
+
+	/**
+	 * Wire a flow mapper answering $flow and a notification manager that records what it is asked to send.
+	 *
+	 * @param Flow $flow The flow the mapper finds.
+	 *
+	 * @return \ArrayObject<int, array<string, mixed>> The sent notifications, filled as they are sent.
+	 */
+	private function withNotifications(Flow $flow): \ArrayObject {
+		$sent    = new \ArrayObject();
+		$records = new \ArrayObject();
+		$this->flowMapper = $this->createMock(FlowMapper::class);
+		$this->flowMapper->method('findByUuid')->willReturn($flow);
+		$this->flowMapper->method('update')->willReturnArgument(0);
+
+		$manager = $this->createMock(INotificationManager::class);
+		$manager->method('createNotification')->willReturnCallback(
+			function () use ($records): INotification {
+				$record = new \ArrayObject();
+				$notification = $this->createMock(INotification::class);
+				foreach (['setApp', 'setDateTime'] as $setter) {
+					$notification->method($setter)->willReturnSelf();
+				}
+				$notification->method('setUser')->willReturnCallback(
+					static function (string $user) use ($notification, $record): INotification {
+						$record['user'] = $user;
+						return $notification;
+					}
+				);
+				$notification->method('setObject')->willReturnCallback(
+					static function (string $type, string $id) use ($notification, $record): INotification {
+						$record['object'] = [$type, $id];
+						return $notification;
+					}
+				);
+				$notification->method('setSubject')->willReturnCallback(
+					static function (string $subject, array $parameters = []) use ($notification, $record): INotification {
+						$record['subject'] = $subject;
+						$record['parameters'] = $parameters;
+						return $notification;
+					}
+				);
+				$records[spl_object_id($notification)] = $record;
+				return $notification;
+			}
+		);
+		$manager->method('notify')->willReturnCallback(
+			static function (INotification $notification) use ($sent, $records): void {
+				$sent[] = $records[spl_object_id($notification)]->getArrayCopy();
+			}
+		);
+		$this->setUpWith(flow: $flow, manager: $manager);
+
+		return $sent;
+	}//end withNotifications()
+
+	/**
+	 * Rebuild the service with a fresh flow mapper mid-test.
+	 *
+	 * @param Flow                      $flow    Unused placeholder so the fresh mock is wired.
+	 * @param INotificationManager|null $manager The notification manager the container answers, when any.
+	 *
+	 * @return void
+	 */
+	private function setUpWith(Flow $flow, ?INotificationManager $manager = null): void {
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
-			function (string $id): object {
+			function (string $id) use ($manager): object {
 				if ($id === 'OCA\OpenRegister\Db\FlowMapper') {
 					return $this->flowMapper;
+				}
+
+				if ($id === INotificationManager::class && $manager !== null) {
+					return $manager;
 				}
 
 				throw new \RuntimeException('not available: ' . $id);

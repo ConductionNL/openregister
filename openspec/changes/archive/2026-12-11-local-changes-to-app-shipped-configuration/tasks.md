@@ -110,9 +110,17 @@
       > description and maxLength stay, `zaaktype` lands, and `GET .../shipped-baseline/conflicts` holds one
       > conflict with both definitions. `POST .../conflicts/accept` for that path writes the shipped
       > "Shipped v1.1", keeps maxLength 80 and leaves no conflict.
-- [ ] 5.3 e2e: needs the surface from 2.3 to read.
+- [x] 5.3 e2e: needs the surface from 2.3 to read.
       Open (or-x4, 5 Dec): the surface is API-only (no page), and an app import has no HTTP route, so an e2e
       cannot set up an app-shipped schema; 5.2b covers the flow against a real database.
+      > Ruben, 10 Dec 2026: an e2e (Playwright) test is required; the integration test is not enough.
+      > Done 11 Dec 2026 (or-r1): `tests/e2e/shipped-schema-local-changes.spec.ts` sets up the app-shipped schema
+      > through the seed directory (`occ openregister:seed:import`, which imports each file through
+      > `importFromApp()` under its own app id, unattended, as a repair step does), then drives the explainer's
+      > `divergence` (2.3, with 2.2's `changedBy`), the v1.1.0 update that keeps both local changes and holds one
+      > conflict, the per-part accept (3.3b), and opens the decided schema's page. Green on Nextcloud 34.0.7 +
+      > PostgreSQL 16 (1 passed, 7.7 s); it skips, naming why, when occ is not reachable, and restores the
+      > instance's own seed directory setting afterwards.
 - [x] 5.4 Recorded in the PR body: it generalises `specs/schema-import`'s
       "Imported schemas MUST record provenance and support guarded
       update-from-source" from the standards dialects to the app-shipped

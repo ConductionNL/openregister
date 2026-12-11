@@ -3529,7 +3529,10 @@
         "Object \"%s\" is not a party: its schema declares no party model": "Objektet «%s» er ikke en part: skjemaet deklarerer ingen partsmodell",
         "The conversation with UUID %s does not exist": "Samtalen med UUID %s finnes ikke",
         "The agent with UUID %s does not exist": "Agenten med UUID %s finnes ikke",
-        "You do not hold the special right %s in this organisation": "Du har ikke særrettigheten %s i denne organisasjonen"
+        "You do not hold the special right %s in this organisation": "Du har ikke særrettigheten %s i denne organisasjonen",
+        "The schedule of %s was switched off": "Tidsplanen for %s er slått av",
+        "The schedule of flow %1$s was switched off because its runs cannot be attributed to an account: %2$s": "Tidsplanen for flyten %1$s er slått av fordi kjøringene ikke kan knyttes til en konto: %2$s",
+        "Open flow": "Åpne flyt"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {
