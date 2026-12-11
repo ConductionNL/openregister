@@ -73,7 +73,10 @@ endpoint SHALL accept an optional similarity `threshold`; when omitted, the sche
 taken from the schema's `x-openregister-dedup` annotation. Each returned pair SHALL carry the
 two object identifiers, the similarity score, and the fields matched on. Results SHALL be
 ordered by descending score and SHALL support pagination. The endpoint MUST be read-only: it
-MUST NOT perform, trigger, or expose any merge action. The candidate set MUST be RBAC- and
+MUST NOT itself perform or trigger a merge, a dismissal or any other write. Acting on a pair goes
+through separate endpoints with their own specs: dismiss/undismiss and the intake `dedup-check`
+(`duplicate-detection`) and preview/execute/reverse merge (`mdm-merge`); the steward page MAY offer
+Merge and Not a duplicate on a pair, reaching only those endpoints. The candidate set MUST be RBAC- and
 tenant-scoped (inherited from `DuplicateDetectionService`, which reads via
 `ObjectService::findAll`).
 
