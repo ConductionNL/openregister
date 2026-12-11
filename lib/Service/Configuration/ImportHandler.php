@@ -4586,7 +4586,7 @@ class ImportHandler {
 	 *
 	 * @return array<int, array{slug: string, paths: array<int, string>}> One entry per schema.
 	 *
-	 * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+	 * @spec openspec/specs/schema-import/spec.md
 	 */
 	public function takeKeptLocalReport(): array {
 		return $this->shippedBaseline->takeKeptLocal();

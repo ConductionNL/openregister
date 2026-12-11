@@ -65,6 +65,7 @@ this resolution.
 - **WHEN** a case selects a named `retentionWindow` (e.g. `standard`)
 - **THEN** the window's duration MUST be read from the active pack and applied to `retainUntil`
 - **AND** changing the window duration in the pack MUST change resolution without a code change
+- @e2e exclude {no screen: retainUntil is a materialised calculation (`x-openregister-calculations.retainUntil` in data_subject_request_register.json: closedAt + the pack window's durationMonths via @ref.pack); asserted by DsarRetainUntilFromPackTest::testTheWindowDurationIsReadFromThePack and ::testChangingThePackChangesTheDate}
 
 @e2e A steward selects a denial ground on a case and sees the pack's jurisdiction label and citation, then selects a retention window and sees the pack-defined duration applied.
 

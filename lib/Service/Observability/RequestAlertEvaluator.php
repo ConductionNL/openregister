@@ -17,7 +17,7 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-alerting-threshold-configuration
+ * @spec openspec/specs/production-observability/spec.md#requirement-alerting-threshold-configuration
  */
 
 declare(strict_types=1);
@@ -48,7 +48,7 @@ use Throwable;
  * one follows until a window has passed below the threshold. The outcomes are kept in
  * the snapshot, which `RequestAlertMetricsProvider` publishes as gauges.
  *
- * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-alerting-threshold-configuration
+ * @spec openspec/specs/production-observability/spec.md#requirement-alerting-threshold-configuration
  */
 class RequestAlertEvaluator {
 
@@ -126,7 +126,7 @@ class RequestAlertEvaluator {
 	 *
 	 * @return array{errorRateExceeded: bool, responseTimeExceeded: bool}
 	 *
-	 * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-alerting-threshold-configuration
+	 * @spec openspec/specs/production-observability/spec.md#requirement-alerting-threshold-configuration
 	 */
 	public function evaluate(): array {
 		$previous = $this->snapshot();
@@ -168,7 +168,7 @@ class RequestAlertEvaluator {
 	 *
 	 * @return array{errorRateExceeded: bool, responseTimeExceeded: bool}
 	 *
-	 * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-alerting-threshold-configuration
+	 * @spec openspec/specs/production-observability/spec.md#requirement-alerting-threshold-configuration
 	 */
 	public function outcomes(): array {
 		$snapshot = $this->snapshot();
@@ -183,7 +183,7 @@ class RequestAlertEvaluator {
 	 *
 	 * @return array{minutes: int, requests: int, errors: int, averageMs: int|null}|null
 	 *
-	 * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-nextcloud-dashboard-integration
+	 * @spec openspec/specs/production-observability/spec.md#requirement-nextcloud-dashboard-integration
 	 */
 	public function lastWindow(): ?array {
 		$decoded = json_decode($this->appConfig->getValueString(AppIdentity::APP_ID, self::SNAPSHOT_KEY, ''), true);
@@ -232,7 +232,7 @@ class RequestAlertEvaluator {
 	 *
 	 * @return float|null
 	 *
-	 * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-alerting-threshold-configuration
+	 * @spec openspec/specs/production-observability/spec.md#requirement-alerting-threshold-configuration
 	 */
 	public static function percentileMs(array $buckets): ?float {
 		$total = array_sum($buckets);
@@ -410,6 +410,20 @@ class RequestAlertEvaluator {
 			'responseTimeExceeded' => (($decoded['responseTimeExceeded'] ?? false) === true),
 		];
 	}//end snapshot()
+
+	/**
+	 * The two configured thresholds, each null when it is not set.
+	 *
+	 * @return array{errorRatePercent: int|null, responseTimeP95Ms: int|null}
+	 *
+	 * @spec openspec/specs/production-observability/spec.md#requirement-nextcloud-dashboard-integration
+	 */
+	public function thresholds(): array {
+		return [
+			'errorRatePercent' => $this->threshold(key: self::ERROR_RATE_KEY),
+			'responseTimeP95Ms' => $this->threshold(key: self::RESPONSE_TIME_KEY),
+		];
+	}//end thresholds()
 
 	/**
 	 * A configured threshold, or null when it is unset, zero or not a whole number.

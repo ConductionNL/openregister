@@ -34,7 +34,7 @@ use OCP\IDBConnection;
 /**
  * Aggregates recorded search and embedding metrics.
  *
- * @spec openspec/changes/production-observability
+ * @spec openspec/specs/production-observability/spec.md
  */
 class SearchMetricsReader {
 
@@ -99,7 +99,7 @@ class SearchMetricsReader {
 	 *
 	 * @return array<string, array{total: int, timed: int, sumMs: float, buckets: array<int, int>}>
 	 *
-	 * @spec openspec/changes/production-observability
+	 * @spec openspec/specs/production-observability/spec.md
 	 */
 	public function searchStats(): array {
 		$stats = [];
@@ -139,7 +139,7 @@ class SearchMetricsReader {
 	 *
 	 * @return array{success: int, failure: int}
 	 *
-	 * @spec openspec/changes/production-observability
+	 * @spec openspec/specs/production-observability/spec.md
 	 */
 	public function embeddingCounts(): array {
 		$qb = $this->db->getQueryBuilder();
