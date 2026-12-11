@@ -567,6 +567,8 @@ final class CoreServiceBindings {
 		AdminGateInterface::class => AdminGate::class,
 		AnonymousEnvelopeInterface::class => AnonymousEnvelope::class,
 		DefinitionWriteRightsInterface::class => DefinitionWriteRights::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\SchemaAuthorizationRulesInterface::class => \OCA\OpenRegister\Service\Rbac\SchemaAuthorizationRules::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\SharedObjectPropertiesInterface::class => \OCA\OpenRegister\Service\Federation\CreatorPropertyFilter::class,
 		DenyEnforcementModeInterface::class => DenyEnforcementMode::class,
 		DenyResolverInterface::class => DenyResolver::class,
 		DerivedGrantLoginInterface::class => DerivedGrantStore::class,

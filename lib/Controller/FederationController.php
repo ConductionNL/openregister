@@ -36,7 +36,6 @@ use OCA\OpenRegister\Exception\FederatedShareNotDeliveredException;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Exception\ReferentialIntegrityException;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Service\Federation\CreatorPropertyFilter;
 use OCA\OpenRegister\Service\Federation\RemoteRecipientGate;
 use OCA\OpenRegister\Service\Federation\ShareCrosses;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
@@ -60,6 +59,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\SaveActor;
+use OCA\OpenRegister\Kernel\Contracts\Core\SharedObjectPropertiesInterface;
 
 /**
  * Token-scoped federation serving endpoints (read; write-through in a later phase).
@@ -158,9 +158,9 @@ class FederationController extends Controller {
 	/**
 	 * Keeps an object-scope share to the properties its creator may read.
 	 *
-	 * @var CreatorPropertyFilter
+	 * @var SharedObjectPropertiesInterface
 	 */
-	private readonly CreatorPropertyFilter $creatorProperties;
+	private readonly SharedObjectPropertiesInterface $creatorProperties;
 
 	/**
 	 * Judges the share's recipient by the deny rules, as one more principal (REQ-PCF-001).

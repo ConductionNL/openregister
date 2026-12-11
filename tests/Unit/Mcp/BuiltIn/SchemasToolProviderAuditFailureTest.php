@@ -84,7 +84,7 @@ class SchemasToolProviderAuditFailureTest extends TestCase {
 			['schemaId' => 5, 'exception' => 'audit table locked']
 		);
 
-		$provider = new SchemasToolProvider($service, $this->rights(), $audit, $logger);
+		$provider = new SchemasToolProvider($service, $this->rights(), $audit, $logger, new \OCA\OpenRegister\Service\Rbac\SchemaAuthorizationRules());
 		$result   = $provider->invokeTool(
 			SchemasToolProvider::TOOL_ID,
 			['action' => 'update', 'id' => 5, 'data' => ['authorization' => ['manage' => ['beheer'], 'read' => ['hr']]]]
