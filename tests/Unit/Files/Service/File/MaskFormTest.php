@@ -100,4 +100,38 @@ class MaskFormTest extends TestCase {
 		$this->expectException(UnknownMaskFormException::class);
 		MaskForm::normalise(maskForms: 'last');
 	}//end testNormaliseRefusesWhatCannotBeApplied()
+
+	public function testFromProfileReadsTheProfileShorthand(): void {
+		$this->assertSame(
+			[
+				'IBAN'  => ['form' => 'last', 'n' => 4],
+				'BSN'   => ['form' => 'first', 'n' => 2],
+				'EMAIL' => ['form' => 'email-local'],
+				'DATE'  => ['form' => 'generalise'],
+			],
+			MaskForm::fromProfile(
+				[
+					' iban ' => 'last4',
+					'bsn'    => ' first 2 ',
+					'Email'  => ' email-local ',
+					'DATE'   => ['form' => 'generalise'],
+				]
+			)
+		);
+	}//end testFromProfileReadsTheProfileShorthand()
+
+	public function testFromProfileLeavesOutWhatItCannotRead(): void {
+		$this->assertSame(
+			['PHONE' => ['form' => 'placeholder']],
+			MaskForm::fromProfile(
+				[
+					'  '    => 'last4',
+					'IBAN'  => 'last0',
+					'BSN'   => 'middle',
+					'EMAIL' => 42,
+					'PHONE' => 'placeholder',
+				]
+			)
+		);
+	}//end testFromProfileLeavesOutWhatItCannotRead()
 }//end class

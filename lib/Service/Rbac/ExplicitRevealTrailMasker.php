@@ -31,6 +31,7 @@ use JsonSerializable;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\AuditRecordInterface;
+use OCA\OpenRegister\Service\Audit\AuditCategory;
 use Throwable;
 
 /**
@@ -117,7 +118,7 @@ class ExplicitRevealTrailMasker implements ExplicitRevealTrailMaskerInterface {
 	 */
 	private function maskedRow(mixed $entry): ?array {
 		$row = self::rowOf(entry: $entry);
-		if (is_array($row) === false || self::isSettingsChange(row: $row) === true) {
+		if (is_array($row) === false || self::isAdministrativeChange(row: $row) === true) {
 			return null;
 		}
 
@@ -130,24 +131,34 @@ class ExplicitRevealTrailMasker implements ExplicitRevealTrailMaskerInterface {
 	}//end maskedRow()
 
 	/**
-	 * Whether the row records a settings change (`settings.*`).
+	 * Whether the row records an administrative change: a definition or a token, not a record.
 	 *
-	 * Such a row is no object's history: it names an app and a setting, not a
-	 * schema, and its secret values were masked when it was written
-	 * (`x-openregister-secret`, settings-change-audit 1.2). Masking it here as
-	 * a schema-less object row would hide which setting changed.
+	 * A settings change (`settings.*`) names an app and a setting, and its
+	 * secret values were masked when it was written (`x-openregister-secret`,
+	 * settings-change-audit 1.2). A schema, register or organisation change
+	 * (`schema.*`, `register.*`, `organisation.*`) carries the definition's
+	 * slug, title and changed paths, and an API token change (`api-token.*`)
+	 * carries the token's name and owner, never its value. None of them holds a
+	 * record's field values, which is all explicit-reveal masks. Masking such a
+	 * row as a schema-less object row would hide which definition or token
+	 * changed: a deleted schema's own entry read `*****` for its slug.
 	 *
 	 * @param array<string, mixed> $row The row.
 	 *
 	 * @return bool
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-settings-change-audit/tasks.md
+	 * @spec openspec/specs/enhanced-audit-trail/spec.md#requirement-changes-to-authorisation-rules-api-tokens-and-record-types-are-on-the-audit-trail
 	 */
-	private static function isSettingsChange(array $row): bool {
+	private static function isAdministrativeChange(array $row): bool {
 		$action = ($row['action'] ?? null);
+		if (is_string($action) === false) {
+			return false;
+		}
 
-		return is_string($action) === true && str_starts_with($action, 'settings.') === true;
-	}//end isSettingsChange()
+		return AuditCategory::forAction(action: $action) === AuditCategory::ADMINISTRATIVE
+			|| str_starts_with($action, 'api-token.') === true;
+	}//end isAdministrativeChange()
 
 	/**
 	 * The entry as its serialised form when it is an entity, else as it is.

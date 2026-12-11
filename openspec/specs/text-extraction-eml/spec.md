@@ -97,6 +97,7 @@ The method MUST be public and accept an `\OCP\Files\File`. It MUST return an imm
 - **THEN** `result.body->plainText` contains the plain part
 - **AND** `result.body->html` contains the HTML part
 - **AND** both are populated (consumer chooses)
+- @e2e exclude {no screen: the Message sidebar tab renders only the HTML part when both parts exist and no page shows plainText next to it; asserted by EmlParserGoldenTest::testEmlParserMatchesGolden}
 
 #### Scenario: Single-body EMLs populate only the present part
 
@@ -104,6 +105,7 @@ The method MUST be public and accept an `\OCP\Files\File`. It MUST return an imm
 - **WHEN** `parseEmlStructured` runs
 - **THEN** `result.body->plainText` is null
 - **AND** `result.body->html` contains the HTML
+- @e2e exclude {no screen: the Message sidebar tab hides the plain-text block whenever HTML exists, so a null plainText looks the same as a filled one; asserted by EmlParserGoldenTest::testEmlParserMatchesGolden}
 
 #### Scenario: Date header malformed — date field is null
 
@@ -204,6 +206,7 @@ When a header value uses RFC 2047 encoded-word form (`=?utf-8?B?<base64>?=` or `
 - **WHEN** `parseEmlStructured($file)` is called directly
 - **THEN** `EmlParseException` is thrown
 - **AND** the exception's message identifies the parse failure point
+- @e2e exclude {no screen: binary garbage parses without error, so the Message sidebar tab's error state is only reached through a failing parser, which no upload can cause; asserted by TextExtractionServiceTest::testParseEmlStructuredPropagatesEmlParseException and EmlParserCoverageTest::testParseBytesWrapsAParserFailureNamingOnlyTheClass}
 
 ### Requirement: `extractEml` and `parseEmlStructured` MUST NOT log PII (ADR-005)
 

@@ -581,6 +581,11 @@ final class ListenerRegistrar {
 		$context->registerEventListener(ObjectCreatingEvent::class, JourneyValidationListener::class);
 		$context->registerEventListener(ObjectUpdatingEvent::class, JourneyValidationListener::class);
 
+		// A form's config is a manifest form page, judged by the canonical
+		// manifest-v2 schema when it is saved.
+		$context->registerEventListener(ObjectCreatingEvent::class, FormBodyValidationListener::class);
+		$context->registerEventListener(ObjectUpdatingEvent::class, FormBodyValidationListener::class);
+
 		// ... and the other half: a calendar an armed or suspended timer names
 		// cannot be deleted, because the resolver refuses an unknown name
 		// rather than downgrading to weekdays.

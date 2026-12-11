@@ -7,6 +7,7 @@ import type { APIRequestContext, Browser, Page } from '@playwright/test'
  * AN ORGANISATION A PERSON DOES NOT BELONG TO LOOKS EXACTLY LIKE ONE THAT DOES NOT EXIST.
  *
  * @e2e organisation-projection::a-denied-organisation-is-reported-as-absent
+ * @e2e organisation-projection::an-organisation-with-no-oin-omits-the-key
  *
  * An administrator creates an organisation through the directory register's
  * nc-organisation schema. A colleague who is not a member opens its link on
@@ -15,7 +16,9 @@ import type { APIRequestContext, Browser, Page } from '@playwright/test'
  * beside it does not carry it. The colleague then opens the link of a uuid
  * that never existed and gets the same answer and the same page, so the two
  * cannot be told apart (the projection is not an enumeration oracle). The
- * administrator, for contrast, opens the same link and sees the organisation.
+ * administrator, for contrast, opens the same link and sees the organisation;
+ * its Data tab has no "oin" key at all (it was created without one), rather
+ * than an "oin": null that would read as "this projection carries no OINs".
  *
  * HERMETIC. It creates its own organisation and colleague; organisations
  * cannot be deleted, so the name carries the run id. The colleague is removed
@@ -148,12 +151,19 @@ test('a colleague outside the organisation gets the same 404 and empty page for 
 	await page.context().close()
 })
 
-test('the administrator opens the same link and sees the organisation', async ({ browser }) => {
+test('the administrator opens the same link and sees the organisation, with no oin key since it has none', async ({ browser }) => {
 	const page = await signedIn(browser, ADMIN, ADMIN_PASS)
 
 	expect(await openLink(page, uuid)).toBe(200)
 	await expect(page.locator('#content').getByText(`"${NAME}"`)).toBeVisible({ timeout: 60_000 })
 	await expect(page.getByText('No object selected')).toHaveCount(0)
+
+	// Created without an OIN: the key is absent from the Data tab and the object, not null.
+	const detail = page.locator('#content')
+	await expect(detail.getByText(`"id": "${uuid}"`)).toBeVisible()
+	await expect(detail).not.toContainText('"oin"')
+	const read = await admin.get(`${API}/objects/directory/nc-organisation/${uuid}`)
+	expect(Object.keys(await read.json())).not.toContain('oin')
 
 	await page.context().close()
 })

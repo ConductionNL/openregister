@@ -157,4 +157,42 @@ class ExplicitRevealTrailMaskerShapeTest extends TestCase {
 		$this->assertSame($settings, $result[0]);
 		$this->assertSame(['bsn' => '*****6782'], $result[1]['changed']);
 	}//end testASettingsChangeIsNotMaskedAsAnObjectRow()
+
+	/**
+	 * A deleted schema's own entry, an authorisation rule change and a revoked
+	 * token name a definition or a token, not a record's values: they pass
+	 * unmasked even though their schema can no longer be read, while an object
+	 * row of that deleted schema is still masked.
+	 *
+	 * @return void
+	 */
+	public function testAdministrativeAndTokenRowsAreNotMaskedAsObjectRows(): void {
+		$mapper = $this->createMock(SchemaMapperInterface::class);
+		$mapper->method('find')->willThrowException(new RuntimeException('deleted'));
+		$deleted = [
+			'schema' => 139,
+			'action' => 'schema.deleted',
+			'changed' => ['slug' => 'oude-meldingen', 'title' => 'Oude meldingen', 'version' => '0.0.1', 'propertyCount' => 0, 'sha256' => 'abc'],
+		];
+		$rule = [
+			'schema' => 139,
+			'action' => 'schema.authorization.updated',
+			'changed' => ['schema' => 'meldingen', 'authorization' => ['old' => ['read' => ['behandelaars']], 'new' => ['read' => ['behandelaars', 'stagiairs']]]],
+		];
+		$register = ['schema' => null, 'action' => 'register.deleted', 'changed' => ['slug' => 'archief', 'title' => 'Archief']];
+		$token = [
+			'schema' => null,
+			'action' => 'api-token.revoked',
+			'changed' => ['token' => ['id' => 't1', 'name' => 'koppeling-gis', 'expires' => null], 'owner' => 'jan'],
+		];
+		$objectRow = ['schema' => 139, 'action' => 'update', 'changed' => ['bsn' => '123456782']];
+
+		$result = (new ExplicitRevealTrailMasker(schemaMapper: $mapper))->mask(entries: [$deleted, $rule, $register, $token, $objectRow]);
+
+		$this->assertSame($deleted, $result[0]);
+		$this->assertSame($rule, $result[1]);
+		$this->assertSame($register, $result[2]);
+		$this->assertSame($token, $result[3]);
+		$this->assertSame(['bsn' => '*****6782'], $result[4]['changed']);
+	}//end testAdministrativeAndTokenRowsAreNotMaskedAsObjectRows()
 }//end class
