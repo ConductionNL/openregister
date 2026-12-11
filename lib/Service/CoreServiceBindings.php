@@ -479,6 +479,8 @@ final class CoreServiceBindings {
 		JsonLdSerializerInterface::class => JsonLdSerializer::class,
 		LoginSecurityInterface::class => SecurityService::class,
 		MdiIconSvgInterface::class => MdiIconSvg::class,
+		// The settings area reads and stores the accent folding choice through Core's port.
+		\OCA\OpenRegister\Kernel\Contracts\Core\AccentFoldingStateInterface::class => \OCA\OpenRegister\Db\MagicMapper\AccentFoldingState::class,
 		MasterRecomputeInterface::class => MasterRecomputeService::class,
 		// Merge relinking (mdm-merge-relinks-every-reference): the relation index finds each reference, the save path moves it.
 		ReferenceFinderInterface::class => RelationIndexReferenceFinder::class,
