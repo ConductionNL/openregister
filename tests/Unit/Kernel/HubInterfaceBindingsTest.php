@@ -58,6 +58,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Controller\IntegrationControllersRegistrar
  * @uses \OCA\OpenRegister\Controller\IntegrationControllersWiring
  * @uses \OCA\OpenRegister\Service\CalendarEvent\CalendarLinkListenerRegistrar
+ * @uses \OCA\OpenRegister\Notification\NotifierRegistrar
  */
 class HubInterfaceBindingsTest extends TestCase {
 
