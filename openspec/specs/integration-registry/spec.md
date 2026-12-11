@@ -89,6 +89,7 @@ OpenRegister MUST expose `OCA\OpenRegister\Service\Integration\IntegrationProvid
 - WHEN the class is loaded
 - THEN `MyServiceProvider::getId()` MUST return a non-empty string
 - AND the string MUST be unique across all registered providers in this OR install
+- @e2e exclude the integration registry's PHP API for apps, with no screen; asserted by IntegrationProviderTest::testGetIdReturnsConcreteValue and IntegrationRegistryTest::testDuplicateIdKeepsFirstRegistration
 
 ### Requirement: An integration MAY declare extra top-level keys of its list answer
 
@@ -123,18 +124,21 @@ OpenRegister MUST expose `OCA\OpenRegister\Service\Integration\IntegrationRegist
 - WHEN the registry is resolved for the first time
 - THEN `IntegrationRegistry::listAll()` MUST include `MyServiceProvider`
 - AND `IntegrationRegistry::getById('my-service')` MUST return that instance
+- @e2e exclude the integration registry's PHP API for apps, with no screen; asserted by IntegrationRegistryProviderLoaderTest::testLoadersRunAfterTheBuiltinsInOrderAndBeforeTheLeaves and IntegrationRegistryBuiltinLoaderTest::testTheBuiltinLoaderRunsOnceOnTheFirstRead (providers come from loaders, not a DI tag)
 
 #### Scenario: Filter to enabled providers
 - GIVEN two providers `Files` (enabled) and `Talk` (NC Talk app not installed, `isEnabled() === false`)
 - WHEN `listEnabled()` is called
 - THEN the iterable MUST yield `Files` only
 - AND `listAll()` MUST yield both
+- @e2e exclude the integration registry's PHP API for apps, with no screen; asserted by IntegrationRegistryTest::testGetEnabledFiltersDisabledProviders and IntegrationRegistryTest::testListReturnsAllProvidersRegardlessOfEnabled
 
 #### Scenario: requireById throws on unknown id
 - GIVEN `MyServiceProvider` is NOT registered
 - WHEN `requireById('my-service')` is called
 - THEN the registry MUST throw `IntegrationNotFoundException`
 - AND the exception MUST expose `getId() === 'my-service'`
+- @e2e exclude the integration registry's PHP API for apps, with no screen; IntegrationRegistryTest::testGetReturnsNullForUnknownId asserts the lookup that ships; gap: no requireById()/IntegrationNotFoundException is built
 
 ### Requirement: The 8 built-in NC types MUST be migrated to providers
 
@@ -146,6 +150,7 @@ OpenRegister MUST ship 8 builtin `IntegrationProvider` implementations under `li
 - THEN the schema MUST still load without validation errors
 - AND `IntegrationRegistry::getById('files')` MUST return the `FilesProvider`
 - AND `IntegrationRegistry::getById('notes')` MUST return the `NotesProvider`
+- @e2e exclude schema configuration validation with no screen of its own; asserted by SchemaLinkedTypesTest::testLegacyLinkedTypesStillAccepted
 
 ### Requirement: Schema linkedTypes validation MUST consult the registry
 
@@ -157,12 +162,14 @@ OpenRegister MUST ship 8 builtin `IntegrationProvider` implementations under `li
 - WHEN the schema is read via `GET /api/schemas/{id}`
 - THEN the response MUST include the schema unchanged
 - AND a warning MUST be logged: `LinkedTypes references unknown integration 'historic-removed-type'`
+- @e2e exclude a REST schema read with no screen of its own; asserted by SchemaLinkedTypesTest::testUnknownLinkedTypeDroppedNotThrown and SchemaLinkedTypesTest::testUnknownLinkedTypeLeavesTheKnownOnes; gap: the stale id is dropped on hydrate, where the spec says the response keeps it
 
 #### Scenario: Write with unknown linkedTypes id
 - WHEN `PUT /api/schemas/{id}` is called with `configuration.linkedTypes = ['files', 'unknown-id']`
 - THEN OR MUST return `400 Bad Request`
 - AND the response body MUST include `error.unknownLinkedType: 'unknown-id'`
 - AND no other validation MUST run after this failure (short-circuit)
+- @e2e exclude a REST schema write with no screen of its own; asserted by SchemaLinkedTypesTest::testUnknownLinkedTypeRejected and SchemaLinkedTypesTest::testUnknownLinkedTypeErrorListsValidValues
 
 ### Requirement: External-strategy providers MUST route through OpenConnector
 
@@ -174,6 +181,7 @@ Providers returning `getStorageStrategy() === 'external'` MUST be dispatched via
 - THEN the router MUST dispatch the query to OpenConnector source `openproject-prod`
 - AND OR's database MUST NOT receive any persistence write for this query
 - AND the router MUST surface the source's auth status (OK / needs-reauth / disconnected) on the response envelope
+- @e2e exclude a server-side dispatch to an OpenConnector source, no screen of its own; asserted by ExternalIntegrationRouterTest and ExternalIntegrationRouterDispatchGoldenTest
 
 ### Requirement: Registered integrations MUST be advertised via OCS capabilities
 
@@ -184,6 +192,7 @@ The system MUST expose `openregister.integrations` in `GET /ocs/v2.php/cloud/cap
 - WHEN `GET /ocs/v2.php/cloud/capabilities` is called
 - THEN the response body MUST include `openregister.integrations: ['files', 'notes']`
 - AND the array MUST NOT include `'talk'`
+- @e2e exclude an OCS capabilities answer with no screen; asserted by CapabilityRegistrarTest::testTheIntegrationsCapabilityReadsTheSemanticProviderCatalogue
 
 ### Requirement: A CI parity gate MUST enforce backend ↔ frontend pairing
 
@@ -199,6 +208,7 @@ The script MUST be invoked by `hydra/scripts/run-hydra-gates.sh` as gate #15 and
 - WHEN `bash scripts/check-integration-parity.sh` runs
 - THEN the script MUST exit with status code 1
 - AND the script MUST print: `parity: backend 'my-service' has no frontend registration`
+- @e2e exclude a CI shell gate (scripts/check-integration-parity.sh) with no screen; gap: no test runs the script
 
 #### Scenario: Frontend without backend fails the gate
 - GIVEN no backend provider with `getId() === 'orphan'` is registered
@@ -206,6 +216,7 @@ The script MUST be invoked by `hydra/scripts/run-hydra-gates.sh` as gate #15 and
 - WHEN the script runs
 - THEN the script MUST exit with status code 1
 - AND the script MUST print: `parity: frontend 'orphan' has no backend provider`
+- @e2e exclude a CI shell gate (scripts/check-integration-parity.sh) with no screen; gap: no test runs the script
 
 ### Requirement: A scaffold script MUST be provided for new integrations
 
@@ -219,6 +230,7 @@ OpenRegister MUST ship `scripts/scaffold-integration.sh <id>` generating: a stub
 - AND `tests/Unit/Service/Integration/Builtin/WikiProviderTest.php`
 - AND a spec delta stub
 - AND running it again MUST fail with "files already exist; delete first or run with --force"
+- @e2e exclude a developer shell script (scripts/scaffold-integration.sh) with no screen; gap: no test runs the script
 
 ### Requirement: An OCC console command MUST list registered integrations
 
@@ -231,6 +243,7 @@ OpenRegister MUST add `openregister:integrations:list` to `php occ` listing ever
 - AND the row for `OpenProject` MUST show `external (OpenConnector source)` for storage-strategy
 - AND the row for `Talk` MUST show `disabled` for state
 - AND no row MUST be missing from the output regardless of enabled state
+- @e2e exclude an occ command with no screen; gap: no openregister:integrations:list command ships (the MCP integrations tool lists them, IntegrationsToolProviderTest::testListIntegrationsDiscovery)
 
 ### Requirement: External-strategy sources MAY be flagged mock to short-circuit the upstream call
 

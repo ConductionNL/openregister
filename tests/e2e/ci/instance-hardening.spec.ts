@@ -15,10 +15,10 @@
  * raised a floor first and put it back afterwards, which left an explicit
  * declaration behind on every run.
  *
- * @e2e openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#an-administrator-reads-what-is-on-and-what-is-not
- * @e2e openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#a-weakening-is-refused-and-recorded
- * @e2e openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#first-use-asks-and-records-the-answer
- * @e2e openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#a-new-version-asks-again
+ * These are API reachability checks: OpenRegister renders no hardening
+ * screen, so the instance-hardening scenarios they touch are excluded in the
+ * spec and named after their PHPUnit tests (the old anchors pointed at the
+ * archived change and counted for nothing).
  */
 import { expect, test } from '@playwright/test'
 import * as path from 'path'
