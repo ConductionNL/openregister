@@ -9690,3 +9690,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-11T05:31:35Z session-20261211T033147-a3e33593 demo-school run end: nextcloud-vue#3488, learniq#3277 merged; learniq nc-vue bump waits on the next -dev publish
 2026-12-11T05:32:55Z precheck-20261211T030918-a7e467ef GREEN tree 89574c1c14 on dev d41b6af6e0 prs 1 front=skip: Tests: 84603, Assertions: 335575, Failures: 12, Deprecations: 4, PHPUnit Deprecations: 1, Notices: 1, Skipped: 56.
 2026-12-11T05:33:40Z precheck-20261211T051029-01385ca9 GREEN tree d164c5efb7 on dev d41b6af6e0 prs 1 front=skip: Tests: 84599, Assertions: 335566, Errors: 1, Failures: 12, Deprecations: 4, PHPUnit Deprecations: 1, Notices: 1, Skipped: 56.
+2026-12-11T05:34:41Z precheck-20261211T051029-01385ca9 CONFLICT-DEV #13967 660a8784
