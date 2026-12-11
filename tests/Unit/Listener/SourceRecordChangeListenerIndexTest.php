@@ -17,7 +17,7 @@ use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Event\SchemaUpdatedEvent;
 use OCA\OpenRegister\Listener\SourceRecordChangeListener;
 use OCA\OpenRegister\Service\Deferral\ListenerDeferralService;
-use OCA\OpenRegister\Service\Merge\MasterRecomputeService;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
 use OCP\ICache;
 use OCP\ICacheFactory;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -58,7 +58,7 @@ class SourceRecordChangeListenerIndexTest extends TestCase {
 	/**
 	 * Recompute service.
 	 *
-	 * @var MasterRecomputeService&MockObject
+	 * @var ObjectWriterInterface&MockObject
 	 */
 	private $recompute;
 
@@ -80,8 +80,8 @@ class SourceRecordChangeListenerIndexTest extends TestCase {
 		$this->schemaMapper = $this->createMock(SchemaMapperInterface::class);
 		$this->cache = $this->createMock(ICache::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
-		$this->recompute = $this->createMock(MasterRecomputeService::class);
-		$this->recompute->method('recompute')->willReturnCallback(
+		$this->recompute = $this->createMock(ObjectWriterInterface::class);
+		$this->recompute->method('recomputeMaster')->willReturnCallback(
 			function (string $masterUuid): void {
 				$this->recomputed[] = $masterUuid;
 			}
@@ -258,8 +258,8 @@ class SourceRecordChangeListenerIndexTest extends TestCase {
 	public function testFailureIsLogged(): void {
 		$this->schemaMapper->method('find')->willReturn($this->schema(slug: 'source'));
 		$this->cache->method('get')->willReturn(['source' => ['master']]);
-		$this->recompute = $this->createMock(MasterRecomputeService::class);
-		$this->recompute->method('recompute')->willThrowException(new RuntimeException('save failed'));
+		$this->recompute = $this->createMock(ObjectWriterInterface::class);
+		$this->recompute->method('recomputeMaster')->willThrowException(new RuntimeException('save failed'));
 		$this->logger->expects($this->once())->method('warning')->with('Source-record change recompute failed: save failed');
 
 		$this->listener()->handle(new ObjectDeletedEvent($this->source(data: ['master' => 'm-1'])));
