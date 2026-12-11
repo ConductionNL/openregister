@@ -235,6 +235,7 @@ final class RoutePostureTest extends TestCase {
 		'Files\\Controller\\FilesController::update' => self::OBJECT_RULE,
 		'Files\\Controller\\FilesController::updateLabels' => self::OBJECT_RULE,
 		'Files\\Controller\\FilesController::verifyDigest' => self::PUBLISHED_FILE,
+		'Mcp\\Controller\\McpServerController::protectedResource' => self::PUBLIC_DOCUMENT,
 		'Notifications\\Controller\\WebPushController::hexBadge' => self::PUBLIC_DOCUMENT,
 		'Notifications\\Controller\\WebPushController::hexIcon' => self::PUBLIC_DOCUMENT,
 		'Search\\Controller\\GeoController::geoSearch' => self::OBJECT_RULE,
