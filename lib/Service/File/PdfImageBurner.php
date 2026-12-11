@@ -428,22 +428,19 @@ class PdfImageBurner implements PdfPageImagesInterface {
 	private function raster(PDFObject $image, array $size, string $fileName, ImageRegion $region): GdImage {
 		[$width, $height, $components] = $size;
 		$filters = $this->filters(image: $image);
-		if ($filters === ['DCTDecode']) {
-			return self::jpegRaster(bytes: (string)$image->get_stream(true), width: $width, height: $height, fileName: $fileName, region: $region);
-		}
-
-		// A JPEG wrapped in ASCII85 (reportlab's default output): undo the text encoding, then read the JPEG.
-		if ($filters === ['ASCII85Decode', 'DCTDecode'] || $filters === ['A85', 'DCT']) {
-			$jpeg = self::ascii85(data: (string)$image->get_stream(true));
-			if ($jpeg === null) {
-				throw new ImageRegionNotBurnableException(fileName: $fileName, reason: 'the image\'s ASCII85 encoding does not decode.', region: $region);
-			}
-
+		// A JPEG, bare or wrapped in ASCII85 (reportlab's default output): undo the text encoding, then read the JPEG.
+		$jpeg = match (true) {
+			$filters === ['DCTDecode'] => (string)$image->get_stream(true),
+			in_array($filters, [['ASCII85Decode', 'DCTDecode'], ['A85', 'DCT']], true) => (self::ascii85(data: (string)$image->get_stream(true))
+				?? throw new ImageRegionNotBurnableException(fileName: $fileName, reason: 'the image\'s ASCII85 encoding does not decode.', region: $region)),
+			default => null,
+		};
+		if ($jpeg !== null) {
 			return self::jpegRaster(bytes: $jpeg, width: $width, height: $height, fileName: $fileName, region: $region);
 		}
 
 		$samples = false;
-		if ($filters === [] || $filters === ['FlateDecode']) {
+		if (in_array($filters, [[], ['FlateDecode']], true) === true) {
 			$samples = $image->get_stream(false);
 		}
 
