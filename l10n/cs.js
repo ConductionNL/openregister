@@ -4970,6 +4970,7 @@ OC.L10N.register(
     "Transform \"{type}\" (kept as stored)" : "Transformace \"{type}\" (zachována tak, jak je uložena)",
     "Transform for row {number}" : "Transformace pro řádek {number}",
     "Transform of row {number}:" : "Transformace řádku {number}:",
+    "Translatable" : "Přeložitelné",
     "Translate" : "Přeložit",
     "Translate record fields with the provider Nextcloud's Task Processing offers. Nothing is sent until you choose it and confirm." : "Překládejte pole záznamů pomocí poskytovatele, kterého nabízí Task Processing v Nextcloudu. Nic se neodešle, dokud ho nezvolíte a nepotvrdíte.",
     "Translation" : "Překlad",

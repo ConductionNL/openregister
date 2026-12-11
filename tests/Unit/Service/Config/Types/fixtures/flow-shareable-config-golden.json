@@ -1,0 +1,200 @@
+{
+    "export": {
+        "bundle": {
+            "type": "openregister.flows",
+            "version": "1.0",
+            "flows": [
+                {
+                    "name": "Intake",
+                    "description": "Routes a new case",
+                    "enabled": true,
+                    "trigger": "object.created",
+                    "triggerRegister": "cases",
+                    "triggerSchema": "case",
+                    "cron": "0 * * * *",
+                    "nodes": [
+                        {
+                            "id": "a",
+                            "type": "openregister.user-task"
+                        }
+                    ],
+                    "edges": [
+                        {
+                            "id": "e1",
+                            "from": "a",
+                            "to": "b"
+                        }
+                    ],
+                    "limits": {
+                        "maxRuns": 5
+                    }
+                }
+            ]
+        },
+        "calls": [
+            "find flow-1",
+            "find gone"
+        ]
+    },
+    "import": {
+        "installedAreUuids": [
+            true,
+            true
+        ],
+        "calls": [
+            {
+                "author": {
+                    "nodes": [
+                        {
+                            "id": "n1",
+                            "type": "openregister.user-task"
+                        }
+                    ],
+                    "edges": []
+                }
+            },
+            "ownership",
+            {
+                "insert": {
+                    "id": "<the uuid>",
+                    "uuid": "<v4>",
+                    "name": "Imported",
+                    "description": "d",
+                    "app": "openregister",
+                    "applicationSlug": null,
+                    "enabled": false,
+                    "version": 1,
+                    "semver": null,
+                    "semverSource": null,
+                    "lifecycleStatus": "draft",
+                    "trigger": "manual",
+                    "triggerRegister": "r",
+                    "triggerSchema": "s",
+                    "cron": null,
+                    "executionMode": "async",
+                    "nodes": [
+                        {
+                            "id": "n1",
+                            "type": "openregister.user-task"
+                        }
+                    ],
+                    "edges": [],
+                    "annotations": [],
+                    "limits": {
+                        "maxRuns": 2
+                    },
+                    "retentionDays": null,
+                    "auditEnabled": null,
+                    "owner": "installer",
+                    "sharedWith": [],
+                    "credentialIdentity": "runner",
+                    "organisation": "org-here",
+                    "notes": null,
+                    "comment": null,
+                    "status": null,
+                    "statusMessage": null,
+                    "lastRunUuid": null,
+                    "lastRunStatus": null,
+                    "lastRunMessage": null,
+                    "lastRunAt": null
+                }
+            },
+            {
+                "author": {
+                    "nodes": [],
+                    "edges": []
+                }
+            },
+            "ownership",
+            {
+                "insert": {
+                    "id": "<the uuid>",
+                    "uuid": "<v4>",
+                    "name": "Imported flow",
+                    "description": null,
+                    "app": "openregister",
+                    "applicationSlug": null,
+                    "enabled": false,
+                    "version": 1,
+                    "semver": null,
+                    "semverSource": null,
+                    "lifecycleStatus": "draft",
+                    "trigger": null,
+                    "triggerRegister": null,
+                    "triggerSchema": null,
+                    "cron": null,
+                    "executionMode": "async",
+                    "nodes": [],
+                    "edges": [],
+                    "annotations": [],
+                    "limits": [],
+                    "retentionDays": null,
+                    "auditEnabled": null,
+                    "owner": "installer",
+                    "sharedWith": [],
+                    "credentialIdentity": "runner",
+                    "organisation": "org-here",
+                    "notes": null,
+                    "comment": null,
+                    "status": null,
+                    "statusMessage": null,
+                    "lastRunUuid": null,
+                    "lastRunStatus": null,
+                    "lastRunMessage": null,
+                    "lastRunAt": null
+                }
+            }
+        ]
+    },
+    "refusals": {
+        "nobody installs": {
+            "error": [
+                "OCP\\AppFramework\\Db\\DoesNotExistException",
+                "Installing a flow needs a signed-in owner and an active organisation; refusing to store one that belongs to nobody — it could never be seen again."
+            ],
+            "calls": [
+                {
+                    "author": {
+                        "nodes": [],
+                        "edges": []
+                    }
+                },
+                "ownership"
+            ]
+        },
+        "no organisation": {
+            "error": [
+                "OCP\\AppFramework\\Db\\DoesNotExistException",
+                "Installing a flow needs a signed-in owner and an active organisation; refusing to store one that belongs to nobody — it could never be seen again."
+            ],
+            "calls": [
+                {
+                    "author": {
+                        "nodes": [],
+                        "edges": []
+                    }
+                },
+                "ownership"
+            ]
+        },
+        "a step not allowed": {
+            "error": [
+                "OCA\\OpenRegister\\Service\\Flow\\FlowNodeRightRefused",
+                "The step \"mail\" (openregister.send-email) needs the \"flow.node.send-email\" right, which you do not have. Ask an administrator to grant it."
+            ],
+            "calls": [
+                {
+                    "author": {
+                        "nodes": [
+                            {
+                                "id": "mail",
+                                "type": "openregister.send-email"
+                            }
+                        ],
+                        "edges": []
+                    }
+                }
+            ]
+        }
+    }
+}

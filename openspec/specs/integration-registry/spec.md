@@ -100,16 +100,19 @@ The object-integration list route (`GET /api/objects/{register}/{schema}/{id}/in
 - WHEN a caller lists that integration on an object it may read
 - THEN the answer carries `appliedLayers` and `withheld` with the values the provider returned
 - AND the answer carries no `internal` key
+- @e2e exclude an API answer's key set with no screen of its own; asserted by ObjectIntegrationsControllerTest::testIndexPassesThroughTheExtraKeysAProviderDeclares
 
 #### Scenario: A declared key cannot override the envelope
 - GIVEN a provider that declares `total`
 - WHEN it lists
 - THEN `total` is the envelope's own total, as for any provider
+- @e2e exclude an API answer's key set with no screen of its own; asserted by ObjectIntegrationsControllerTest::testIndexPassesThroughTheExtraKeysAProviderDeclares (the provider declares `total`; the answer keeps the envelope's)
 
 #### Scenario: A provider that declares nothing is unchanged
 - GIVEN a provider that does not implement `DeclaresListExtraKeys`
 - WHEN its `list()` answer carries extra top-level keys
 - THEN the answer is the envelope alone
+- @e2e exclude an API answer's key set with no screen of its own; asserted by ObjectIntegrationsControllerTest::testIndexDropsExtraKeysOfAProviderThatDeclaresNone
 
 ### Requirement: The system MUST expose an `IntegrationRegistry` service
 

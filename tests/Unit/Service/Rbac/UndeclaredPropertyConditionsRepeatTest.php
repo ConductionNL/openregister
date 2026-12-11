@@ -21,6 +21,7 @@ use Psr\Log\LoggerInterface;
 /**
  * @covers \OCA\OpenRegister\Service\Rbac\UndeclaredPropertyConditions
  * @uses   \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Service\Rbac\NestedMatchPath
  */
 final class UndeclaredPropertyConditionsRepeatTest extends TestCase {
 

@@ -23,10 +23,10 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Listener;
 
-use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Exception\ObjectStateWriteException;
 use OCA\OpenRegister\Kernel\Contracts\Core\FileAccountInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Listener\Support\NodeWriteTarget;
 use OCA\OpenRegister\Listener\Support\OwnerFolderWalk;
 use OCA\OpenRegister\Service\Object\FileWriteGuardInterface;
@@ -328,7 +328,7 @@ class FrozenNodeWriteListener implements IEventListener {
 	 */
 	private function owningObjectOf(NodeWriteTarget $target, array $candidate): ObjectEntity|ObjectStateWriteException|null {
 		try {
-			$found = $this->container->get(MagicMapperInterface::class)->findAcrossAllSources(
+			$found = $this->container->get(ObjectReaderInterface::class)->findAcrossAllSources(
 				identifier: $candidate['uuid'],
 				_rbac: false,
 				_multitenancy: false
