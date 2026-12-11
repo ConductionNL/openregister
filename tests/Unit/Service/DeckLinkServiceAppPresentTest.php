@@ -46,6 +46,7 @@ use OCA\OpenRegister\Tests\Unit\Service\Fixtures\DeckCardMapperDouble;
 use OCA\OpenRegister\Tests\Unit\Service\Fixtures\DeckCardServiceDouble;
 use OCA\OpenRegister\Tests\Unit\Service\Fixtures\DeckEntityDouble;
 use OCA\OpenRegister\Tests\Unit\Service\Fixtures\DeckListingServiceDouble;
+use OCA\OpenRegister\Tests\Support\FunctionShadow;
 
 /**
  * DeckLinkServiceAppPresentTest.
@@ -179,6 +180,55 @@ class DeckLinkServiceAppPresentTest extends TestCase {
 
 		$this->assertSame(0, $this->service->linkCard($this->target(), 9)->getBoardId());
 		$this->assertContains('Deck CardMapper::findBoardId(9) failed: no board', $debug);
+	}
+
+	protected function tearDown(): void {
+		FunctionShadow::reset();
+		parent::tearDown();
+	}
+
+	/**
+	 * Make class_exists() deny the given Deck classes; everything else resolves normally.
+	 *
+	 * @param array<int, string> $classes The Deck classes that are absent.
+	 *
+	 * @return void
+	 */
+	private static function withoutDeckClasses(array $classes): void {
+		FunctionShadow::override(
+			'class_exists',
+			static fn (array $args, callable $real): bool => in_array($args[0], $classes, true) ? false : $real(...$args)
+		);
+	}
+
+	public function testLinkCardUsesBoardZeroWithoutDecksCardMapper(): void {
+		$this->loginAs('alice');
+		$this->linkMapper->method('findByObjectAndCard')->willReturn(null);
+		$this->cardService->cards[9] = new DeckEntityDouble(['stackId' => 1, 'title' => 'T']);
+		$this->cardMapper->boardId = '77';
+		self::withoutDeckClasses(['OCA\\Deck\\Db\\CardMapper']);
+
+		$link = $this->service->linkCard($this->target(), 9);
+
+		$this->assertSame(0, $link->getBoardId());
+		$this->assertSame('T', $link->getCardTitle());
+	}
+
+	public function testWithoutDecksServiceClassesNothingIsResolvedFromTheContainer(): void {
+		$this->loginAs('alice');
+		$this->linkMapper->method('findByObjectAndCard')->willReturn(null);
+		$this->linkMapper->expects($this->never())->method('insert');
+		$this->boardService->result = [new DeckEntityDouble(['id' => 1, 'title' => 'One'])];
+		$this->stackService->result = [new DeckEntityDouble(['id' => 4, 'title' => 'Todo'])];
+		self::withoutDeckClasses(['OCA\\Deck\\Service\\CardService', 'OCA\\Deck\\Service\\BoardService', 'OCA\\Deck\\Service\\StackService']);
+
+		$this->assertSame([], $this->service->getAvailableBoards());
+		$this->assertSame([], $this->service->getStacksForBoard(7));
+		$this->assertSame([], $this->stackService->calls);
+
+		$this->expectExceptionCode(503);
+		$this->expectExceptionMessage('Deck is not available');
+		$this->service->linkCard($this->target(), 9);
 	}
 
 	public function testLinkCardReportsNotFoundWhenCardServiceReturnsNull(): void {

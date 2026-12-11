@@ -35,6 +35,8 @@
 				<NcSelect
 					v-model="selectedWebhookId"
 					:options="webhookOptions"
+					label="label"
+					:reduce="(option) => option.value"
 					:placeholder="t('openregister', 'Filter by webhook')"
 					:clearable="true"
 					:labelOutside="true"

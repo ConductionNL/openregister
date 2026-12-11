@@ -4837,6 +4837,8 @@ OC.L10N.register(
     "This message is not part of a conversation" : "Ova poruka nije dio razgovora",
     "This migration pack does not exist." : "Ovaj migracijski paket ne postoji.",
     "This object has no materialised attribute-provenance map." : "Ovaj objekt nema materijalizovanu mapu porijekla atributa.",
+    "This object is locked by {user}" : "Ovaj objekt je zaključao {user}",
+    "This object is locked by {user} for process {process}" : "Ovaj objekt je zaključao {user} za proces {process}",
     "This object is locked by {user} for process {process} until {date}" : "Ovaj objekt je zaključao {user} za proces {process} do {date}",
     "This object is locked by {user} until {date}" : "Ovaj objekt je zaključao {user} do {date}",
     "This operation may take some time to complete." : "Ova operacija može potrajati.",
