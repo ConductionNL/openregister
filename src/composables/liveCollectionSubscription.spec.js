@@ -5,7 +5,7 @@ import { objectStore, registerStore, schemaStore } from '../store/store.js'
  * first without them, so nextcloud-vue's subscribe() does not read the
  * register and schema again (object-page-shares-its-context-reads).
  *
- * @spec openspec/changes/object-page-shares-its-context-reads/tasks.md
+ * @spec openspec/changes/archive/2026-12-11-object-page-shares-its-context-reads/tasks.md
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */

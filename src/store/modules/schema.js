@@ -372,7 +372,7 @@ export const useSchemaStore = defineStore('schema', {
 		 *
 		 * @param {number|string} id The schema id, as getSchema() was called.
 		 * @return {Promise<object>|null} The read.
-		 * @spec openspec/changes/object-page-shares-its-context-reads/tasks.md
+		 * @spec openspec/changes/archive/2026-12-11-object-page-shares-its-context-reads/tasks.md
 		 */
 		schemaRead(id) {
 			return readInFlight(`schema:${id}:true`, `schema:${id}:false`)

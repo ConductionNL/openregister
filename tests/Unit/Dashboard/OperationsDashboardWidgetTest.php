@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-nextcloud-dashboard-integration
+ * @spec openspec/specs/production-observability/spec.md#requirement-nextcloud-dashboard-integration
  */
 
 declare(strict_types=1);
@@ -109,7 +109,7 @@ final class OperationsDashboardWidgetTest extends TestCase {
 				['700', 'Objects', 'https://nc/apps/openregister/'],
 				['3', 'Registers', 'https://nc/apps/openregister/'],
 				['12', 'Schemas', 'https://nc/apps/openregister/'],
-				['4', 'Server errors in the last 5 minutes', 'https://nc/settings/admin/openregister'],
+				['4', 'Server errors in the last 5 minutes', 'https://nc/settings/admin/openregister#monitoring'],
 				['85 ms', 'Average response time in the last 5 minutes', 'https://nc/apps/openregister/'],
 			],
 			array_map(static fn (WidgetItem $item): array => [$item->getTitle(), $item->getSubtitle(), $item->getLink()], $items)

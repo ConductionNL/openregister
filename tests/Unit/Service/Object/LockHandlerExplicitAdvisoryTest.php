@@ -51,6 +51,8 @@ use Psr\Log\NullLogger;
 #[UsesClass(AdvisoryLockStore::class)]
 #[UsesClass(ListQuery::class)]
 #[UsesClass(StatisticsScope::class)]
+#[UsesClass(LockRequest::class)]
+#[UsesClass(LockRunStep::class)]
 final class LockHandlerExplicitAdvisoryTest extends TestCase {
 
 	public function testAnAdvisoryRequestNeverLooksForAStoredObject(): void {

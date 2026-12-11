@@ -36,7 +36,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+ * @spec openspec/specs/schema-import/spec.md
  */
 
 declare(strict_types=1);
@@ -46,7 +46,7 @@ namespace OCA\OpenRegister\Service\ShippedBaseline;
 /**
  * Merges an incoming shipped descriptor over a diverged live one, per part.
  *
- * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+ * @spec openspec/specs/schema-import/spec.md
  */
 class GuardedDescriptorMerge {
 
@@ -125,7 +125,7 @@ class GuardedDescriptorMerge {
 	 * } The result. `replacedLocal` names the authorization blocks a decision
 	 *   took from upstream over a value the instance had changed.
 	 *
-	 * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+	 * @spec openspec/specs/schema-import/spec.md
 	 * @spec openspec/changes/reimport-real-register-configuration/specs/register-descriptor-admin/spec.md
 	 */
 	public function mergeRevisions(DescriptorRevisions $revisions, array $decisions = []): array {

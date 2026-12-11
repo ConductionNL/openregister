@@ -37,6 +37,7 @@ use OCA\OpenRegister\Exception\TaskAccessDeniedException;
 use OCA\OpenRegister\Exception\TaskConflictException;
 use OCA\OpenRegister\Exception\TaskValidationException;
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationRuleDispatcherInterface;
+use OCA\OpenRegister\Notifications\Service\NotificationRules;
 use OCA\OpenRegister\Notifications\Service\Notification\TaskNotificationRulesInterface;
 use OCA\OpenRegister\Notifications\Service\Notification\TaskTransitionNotifier;
 use OCA\OpenRegister\Service\Task\TaskAct;
@@ -80,6 +81,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\TaskActorRef;
  * @uses \OCA\OpenRegister\Notifications\Service\Notification\TaskObjectAdapters
  * @uses \OCA\OpenRegister\Notifications\Service\Notification\TaskPayloadOptions
  * @uses \OCA\OpenRegister\Notifications\Service\Notification\TaskTransitionNotifier
+ * @uses \OCA\OpenRegister\Notifications\Service\NotificationRules
  * @uses \OCA\OpenRegister\Notifications\Service\Notification\TransitionNotice
  * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
@@ -244,7 +246,7 @@ final class TaskVtodoWriteBackGateGoldenTest extends TestCase {
 				audit: new WriteBackRefusalAudit(audits: $audits, logger: $logger),
 				projections: $projections,
 				notice: new WriteBackRefusalNotice(
-					notifier: new TaskTransitionNotifier(dispatcher: $dispatcher, rules: $this->createMock(TaskNotificationRulesInterface::class), inbox: $inbox),
+					notifier: new NotificationRules(dispatcher: $dispatcher, tasks: new TaskTransitionNotifier(dispatcher: $dispatcher, rules: $this->createMock(TaskNotificationRulesInterface::class), inbox: $inbox)),
 					logger: $logger
 				),
 				logger: $logger

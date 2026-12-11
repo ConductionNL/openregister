@@ -3538,7 +3538,10 @@
         "Object \"%s\" is not a party: its schema declares no party model": "Ní páirtí é an réad \"%s\": ní fhógraíonn a scéimre aon mhúnla páirtí",
         "The conversation with UUID %s does not exist": "Níl an comhrá le UUID %s ann",
         "The agent with UUID %s does not exist": "Níl an gníomhaire le UUID %s ann",
-        "You do not hold the special right %s in this organisation": "Níl an ceart speisialta %s agat san eagraíocht seo"
+        "You do not hold the special right %s in this organisation": "Níl an ceart speisialta %s agat san eagraíocht seo",
+        "The schedule of %s was switched off": "Múchadh sceideal %s",
+        "The schedule of flow %1$s was switched off because its runs cannot be attributed to an account: %2$s": "Múchadh sceideal an tsreafa %1$s mar ní féidir a rith a chur síos d’aon chuntas: %2$s",
+        "Open flow": "Oscail sreabhadh"
     },
     "pluralForm": "nplurals=5; plural=(n==1 ? 0 : n==2 ? 1 : n<7 ? 2 : n<11 ? 3 : 4);",
     "plurals": {
