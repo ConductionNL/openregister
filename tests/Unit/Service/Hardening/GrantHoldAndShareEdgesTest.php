@@ -42,6 +42,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Service\Authorization\AddedGrants
  * @uses   \OCA\OpenRegister\Db\Register
  * @uses   \OCA\OpenRegister\Db\Schema
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
 class GrantHoldAndShareEdgesTest extends TestCase {
 
