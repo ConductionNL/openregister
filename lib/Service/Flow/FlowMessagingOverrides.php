@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Flow;
 
-use OCA\OpenRegister\Notifications\Service\Notification\OptOutAuthorityInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\MailOptOutInterface;
 
 /**
  * The optional seams of a flow send: the ambient step frame and the opt-out authority; null leaves the default.
@@ -35,11 +35,11 @@ final readonly class FlowMessagingOverrides {
 	 * Bundle the collaborators.
 	 *
 	 * @param FlowRunContext|null $runContext The ambient step frame, for the sending step's node id; null when a caller has no run.
-	 * @param OptOutAuthorityInterface|null $optOut The opt-out seam; null builds one on the same dispatcher.
+	 * @param MailOptOutInterface|null $optOut The opt-out seam; null builds one on the same dispatcher.
 	 */
 	public function __construct(
 		public ?FlowRunContext $runContext = null,
-		public ?OptOutAuthorityInterface $optOut = null,
+		public ?MailOptOutInterface $optOut = null,
 	) {
 	}//end __construct()
 }//end class

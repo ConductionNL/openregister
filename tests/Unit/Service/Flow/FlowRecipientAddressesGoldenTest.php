@@ -25,7 +25,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
-use OCA\OpenRegister\Notifications\Service\Notification\NotificationRecipientResolverInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\MessageAudienceInterface;
 use OCA\OpenRegister\Notifications\Service\Notification\RecipientSource;
 use OCA\OpenRegister\Service\Flow\FlowRecipientAddresses;
 use OCA\OpenRegister\Service\Flow\RecipientLookup;
@@ -64,7 +64,7 @@ class FlowRecipientAddressesGoldenTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$resolver = $this->createMock(NotificationRecipientResolverInterface::class);
+		$resolver = $this->createMock(MessageAudienceInterface::class);
 		$resolver->method('userExists')->willReturnCallback(function (string $uid): bool {
 			$this->userChecks[] = $uid;
 			return in_array($uid, ['alice', 'bob@corp.example', 'carol'], true);
