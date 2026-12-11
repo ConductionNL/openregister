@@ -1,0 +1,3 @@
+# launchpad pixel, done-launchpad (cloud) 2026-12-11T05:49:13Z
+Rig: NC 34.0.7 + PG16, OR main b4c3ae8a, launchpad main fd562799, seed zuiddrecht-boards, NO thematiq (font system-ui flags are rig). compdiff LpManagement --width 1920, step: choose the Omgevingsvergunning bar.
+- LpManagement card Filter: FIXED by #4054 (Management look) + #4058 (rows centred): padding 10/14 (was 6/18), header weight 600 (was 700), titleInsetLeft 15 (was 19), header.actions 2 (was 0), titleInsetTop 38.1 (board 39, was 50.6), gapBelowTitle 18.4 (board 17.5). Remaining: rect.w -16 (page grid gutter), fontFamily (rig without thematiq). Source line follow-count absent on purpose (no seeded widget consumes caseType).
