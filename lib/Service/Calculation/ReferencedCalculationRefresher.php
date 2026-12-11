@@ -46,9 +46,9 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaCatalogInterface;
-use OCA\OpenRegister\Service\Object\SchemaTypeConverter;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\CalculationRecomputeQueueInterface;
+use OCA\OpenRegister\Kernel\Contracts\StringTypedValuesRestorerInterface;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -106,12 +106,14 @@ class ReferencedCalculationRefresher implements ReferencedCalculationRefresherIn
 	 * @param ContainerInterface     $container Hands out the object service on first use.
 	 * @param LoggerInterface        $logger    The logger.
 	 * @param CalculationRecomputeQueueInterface|null $recomputeQueue Queues the recompute of a set larger than SYNC_LIMIT; null only logs it.
+	 * @param StringTypedValuesRestorerInterface|null $types          Restores the stored form of `type: string` values; null reads it from the container on first use.
 	 */
 	public function __construct(
 		private readonly SchemaCatalogInterface $catalog,
 		private readonly ContainerInterface $container,
 		private readonly LoggerInterface $logger,
 		private readonly ?CalculationRecomputeQueueInterface $recomputeQueue=null,
+		private readonly ?StringTypedValuesRestorerInterface $types=null,
 	) {
 	}//end __construct()
 
@@ -673,9 +675,10 @@ class ReferencedCalculationRefresher implements ReferencedCalculationRefresherIn
 	private function resaveRow(Schema $schema, ObjectEntity $row): bool {
 		$service = $this->container->get(ObjectOperationsInterface::class);
 		try {
+			$types = ($this->types ?? $this->container->get(StringTypedValuesRestorerInterface::class));
 			// The read decodes JSON held in a `type: string` property; hand it back as stored.
 			$service->saveObject(
-				object: (new SchemaTypeConverter())->restoreStringTypedValues(data: $row->getObject(), properties: $schema->getProperties()),
+				object: $types->restoreStringTypedValues(data: $row->getObject(), properties: $schema->getProperties()),
 				options: new ObjectSaveOptions(
 					target: new ObjectFindTarget(register: $row->getRegister(), schema: $row->getSchema()),
 					uuid: $row->getUuid()

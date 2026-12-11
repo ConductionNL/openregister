@@ -113,7 +113,8 @@ final class TemporalSweepDirectTest extends TestCase {
 		return new TemporalObjectRefresher(
 			new CalculationRecomputer($evaluator, $payloads, $this->logger),
 			$this->objects,
-			$this->logger
+			$this->logger,
+			new \OCA\OpenRegister\Service\Object\SchemaTypeConverter()
 		);
 	}//end refresher()
 

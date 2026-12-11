@@ -209,6 +209,7 @@ final class DuplicateTextRuleTest extends TestCase {
 				new SchemaCatalog(registers: $registers, schemas: $schemas, tables: $this->createMock(MagicMapperInterface::class)),
 				new SimilarityCalculator()
 			),
+			\OCA\OpenRegister\Service\RegisterScopedSchemaResolvers::over(registerMapper: $registers, schemaMapper: $schemas),
 			$dismissals,
 			$logger,
 			$this->createMock(TextGroupFinder::class),
