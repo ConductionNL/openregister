@@ -12,3 +12,7 @@
 ## done-launchpad 12:32:47Z NOTE item (2): service-health-ping.spec.ts:706 red alone, unclassified
 - CLASSIFIED: OpenRegister main, not launchpad. With OR #14827 on the rig: file 15/15, :706 5/5 (~45 s each). On plain OR main 7409ff19: passes but takes 2.2 min of its 150 s cap (each occ background-job call ~16-20 s from the OR DI cycle), so a slower rig times out. Clears once openregister#14827 merges. No launchpad change.
 - widget-picker-miniatures.spec.ts:112 = known SANDBOX (no Talk on the rig; green with Talk, this lane's 11 Dec 01:15Z run).
+## k..z re-sweep on launchpad main 25c544cd (165 files, 1142 tests, --workers=1, OR with #14827)
+- Pass 1 (stopped at the config's 33-min globalTimeout): 533 passed / 2 failed / 1 skipped / 606 not run. Resumed with --global-timeout=0 on main 71e6f6e4 (87 files, 610 tests).
+- FIXED: navigation-off-the-canvas.spec.ts:124 asserted the More/Less column toggle, which since #3442 only shows when dashboards are hidden (rig-dependent). launchpad#4202 MERGED (71e6f6e4): asserts the dashboard list in More; with more-menu-nothing-hidden 8/8.
+- SANDBOX: kiosk-looks-like-the-dashboard.spec.ts:121 = no Mail app on this rig: the page hides the nc-widget 'Ongelezen mail' (mail-unread) whose app is absent, the kiosk draws its sign-in placeholder (page 7 cells, kiosk 8). Green with Mail (06:15Z run).

@@ -1,0 +1,11 @@
+launchpad e2e, live-launchpad-2 (cloud) 11 Dec 2026 ~13:35-14:35Z, session-20261211T124508-48273a17
+Rig: NC 34.0.7 + PostgreSQL 16 + APCu + Redis (distributed+locking), php -S :8097, brute force off, OR main a9d89d4b + #14827 (rig only),
+launchpad main eb2a8251, Talk 24.0.9; Mail 5.13.4 and Tasks 0.17.1 (force-enabled, max NC33) added during triage only.
+
+Targeted sweep: the 17 spec files that place an nc-widget or read the first-paint shell (the area #3962 / REQ-WDG-074 changed
+after the last full a..j sweep on 6dcf6ca8): workers=2 84 passed / 7 failed / 4 not run; serial re-run of the red files 21 passed / 5 failed.
+  first-paint-shell-contexts.spec.ts:196  TEST vs REQ-WDG-074 (role-filtered catalogue) -> launchpad#4197 (2/2)
+  widgets-nc-widget.spec.ts:400,:657,:678 TEST vs REQ-WDG-074 (view mode leaves the card out) -> launchpad#4201 (10/10)
+  kiosk-looks-like-the-dashboard.spec.ts:121  APP: screen kept a missing-app nc-widget the page leaves out (REQ-KIOSK-001) -> launchpad#4203 (4/4 with and without Mail)
+  demo-showcase-case-handler.spec.ts:365  SANDBOX: needs Mail + Tasks (nc-widgets mail-unread, tasks); 4/4 with both
+  first-paint-shell.spec.ts:279, start-page.spec.ts:130  LOAD: red at workers=2 only, green serially
