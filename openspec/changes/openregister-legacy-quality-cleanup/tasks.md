@@ -100,6 +100,11 @@ Work the categories in roughly volume-descending order so the baseline shrinks v
       Per file against main: FlowWebhookController 4 -> 3, ChatStreamTurn 4 (parse error) -> 0, WebhookMapper 1 -> 0,
       SchemaDerivedToolProvider 5 -> 2, CredentialBrokerService 2 -> 0, FlowStepCondition 1 -> 0. Left: class-level coupling and
       size findings. A whole-tree run takes more than 15 minutes in the cloud sandbox; measure per directory.
+      Slice 11 (or-r1, 11 Dec): scanned lib/Service/Flow, lib/Db, lib/Mcp, lib/Controller, lib/BackgroundJob, lib/Listener
+      against the baseline. OrganisationController::applyNestedQuotaUpdates CC 14 / NPath 336 (applyNestedQuotaSchema extracted)
+      and AuditTrailMapper::tombstoneWhere CountInLoopExpression (windowFull) are gone. Left outside the baseline there:
+      MagicBulkHandler::prepareObjectsForDynamicTable length 102, FlowWebhookController constructor 10 parameters,
+      MagicObjectDeletionInterface::deleteAllIn boolean flag (interface signature), and class-level StaticAccess/coupling/size.
       Slices 1-3 (or-x8 run 13, 6 Dec; #13116 #13123 #13126): TooManyFields. IdentifierSchemeRun, SyncRecord, FederatedShare,
       SchemaRun and Source carry a reasoned entity suppression (one property per column, as CaseItem), three baseline entries
       dropped; BulkSaveRun 16 -> 14 fields (BulkSaveTimings); SchemaMapper 16 -> 14 (SchemaRequestMemo). Left outside the
