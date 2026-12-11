@@ -127,6 +127,10 @@ deptrac:
             - type: directory
               value: 'lib/Service/Authorization/AddedGrants[.]php$'
             - type: directory
+              value: 'lib/Service/Dbal/DbalConnectionException[.]php$'
+            - type: directory
+              value: 'lib/Service/Dbal/QueryPreviewException[.]php$'
+            - type: directory
               value: 'lib/Service/Decision/ReviewPolicyFileOwners[.]php$'
             - type: directory
               value: 'lib/Service/Deferral/DeferredEntryObjectResolverInterface[.]php$'
@@ -1278,7 +1282,31 @@ deptrac:
         - type: directory
           value: 'lib/Service/Consent/[^/]*$'
         - type: directory
-          value: 'lib/Service/Dbal/[^/]*$'
+          value: 'lib/Service/Dbal/DatabaseIntrospectionService[.]php$'
+        - type: directory
+          value: 'lib/Service/Dbal/DatabaseIntrospectionServiceInterface[.]php$'
+        - type: directory
+          value: 'lib/Service/Dbal/DbalConnectionFactory[.]php$'
+        - type: directory
+          value: 'lib/Service/Dbal/DbalConnectionFactoryInterface[.]php$'
+        - type: directory
+          value: 'lib/Service/Dbal/IntrospectionTools[.]php$'
+        - type: directory
+          value: 'lib/Service/Dbal/QueryPreviewService[.]php$'
+        - type: directory
+          value: 'lib/Service/Dbal/ReadOnlyQueryGuard[.]php$'
+        - type: directory
+          value: 'lib/Service/Dbal/ReadOnlyReadScope[.]php$'
+        - type: directory
+          value: 'lib/Service/Dbal/SchemaPersistRun[.]php$'
+        - type: directory
+          value: 'lib/Service/Dbal/SourceIntrospection[.]php$'
+        - type: directory
+          value: 'lib/Service/Dbal/SqlTypeMapper[.]php$'
+        - type: directory
+          value: 'lib/Service/Dbal/TableForeignKey[.]php$'
+        - type: directory
+          value: 'lib/Service/Dbal/TableRef[.]php$'
         - type: directory
           value: 'lib/Service/Decision/ReviewDeclarationException[.]php$'
         - type: directory
