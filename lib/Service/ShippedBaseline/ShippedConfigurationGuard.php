@@ -34,7 +34,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+ * @spec openspec/specs/schema-import/spec.md
  */
 
 declare(strict_types=1);
@@ -55,7 +55,7 @@ use Throwable;
  * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) One guard for every shipped definition kind: baseline read, merge,
  * audit of each authorization change and the fail-closed fallback share one definition of what "shipped" means.
  *
- * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+ * @spec openspec/specs/schema-import/spec.md
  */
 class ShippedConfigurationGuard {
 
@@ -126,7 +126,7 @@ class ShippedConfigurationGuard {
 	 *     conflicts: array<int, array<string, mixed>>
 	 * } What to write, the baseline that goes with it (null: record nothing), and what happened.
 	 *
-	 * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+	 * @spec openspec/specs/schema-import/spec.md
 	 */
 	public function guardUpgrade(SchemaUpgrade $upgrade, SchemaUpgradeOptions $options=new SchemaUpgradeOptions()): array {
 		$run = new SchemaUpgradeRun(upgrade: $upgrade, options: $options);
@@ -370,7 +370,7 @@ class ShippedConfigurationGuard {
 	 *
 	 * @return bool True when it was recorded.
 	 *
-	 * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+	 * @spec openspec/specs/schema-import/spec.md
 	 */
 	public function recordShippedSchema(string $slug, ShippedDefinition $shipped): bool {
 		return $this->baselines->record(subject: $this->baselines->schemaSubject(slug: $slug), shipped: $shipped);
@@ -388,7 +388,7 @@ class ShippedConfigurationGuard {
 	 *
 	 * @return bool Whether a record was written.
 	 *
-	 * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+	 * @spec openspec/specs/schema-import/spec.md
 	 */
 	public function recordShippedConflicts(string $slug, ShippedDefinition $conflicts): bool {
 		if (($conflicts->definition['conflicts'] ?? []) === [] && $this->baselines->readConflicts(slug: $slug) === null) {
@@ -406,7 +406,7 @@ class ShippedConfigurationGuard {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+	 * @spec openspec/specs/schema-import/spec.md
 	 */
 	public function recordAcceptedConflict(string $slug, PartReset $accepted): void {
 		$changed = [
@@ -427,7 +427,7 @@ class ShippedConfigurationGuard {
 	 *
 	 * @return bool True when it was recorded.
 	 *
-	 * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+	 * @spec openspec/specs/schema-import/spec.md
 	 */
 	public function recordShippedRegister(string $slug, ShippedDefinition $shipped): bool {
 		return $this->baselines->recordRegister(slug: $slug, shipped: $shipped);
@@ -451,7 +451,7 @@ class ShippedConfigurationGuard {
 	 *     divergences: array<int, array<string, mixed>>
 	 * } The report.
 	 *
-	 * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+	 * @spec openspec/specs/schema-import/spec.md
 	 */
 	public function divergenceFor(string $slug, array $live): array {
 		$baseline = $this->baselines->read(subject: $this->baselines->schemaSubject(slug: $slug));
@@ -483,7 +483,7 @@ class ShippedConfigurationGuard {
 	 *
 	 * @return array{applicable: bool, reason: string, from: mixed, to: mixed, definition: array<string, mixed>} The preview.
 	 *
-	 * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+	 * @spec openspec/specs/schema-import/spec.md
 	 */
 	public function previewPartReset(ResetRequest $request): array {
 		$baseline = $this->baselines->read(subject: $this->baselines->schemaSubject(slug: $request->slug));
@@ -518,7 +518,7 @@ class ShippedConfigurationGuard {
 	 *
 	 * @return array{applicable: bool, reason: string, from: mixed, to: mixed, definition: array<string, mixed>}|null The refusal, or null.
 	 *
-	 * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+	 * @spec openspec/specs/schema-import/spec.md
 	 */
 	private function resetRefusal(ResetRequest $request, array $flat): ?array {
 		$path = $request->path;
@@ -558,7 +558,7 @@ class ShippedConfigurationGuard {
 	 *
 	 * @return array{applicable: bool, reason: string, from: mixed, to: mixed, definition: array<string, mixed>} The preview.
 	 *
-	 * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+	 * @spec openspec/specs/schema-import/spec.md
 	 */
 	private function resetPreview(string $path, array $flat, DescriptorParts $parts): array {
 		$hasShipped = array_key_exists($path, $flat['shipped']);
@@ -615,7 +615,7 @@ class ShippedConfigurationGuard {
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The default keeps every existing caller unchanged.
 	 *
-	 * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+	 * @spec openspec/specs/schema-import/spec.md
 	 * @spec openspec/specs/schema-import/spec.md
 	 */
 	public function resetToBaseline(string $slug, array $live, string $path, bool $record = true): array {

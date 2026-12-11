@@ -35,7 +35,7 @@ use OCA\OpenRegister\Kernel\Contracts\Integrations\TaskGaugeInterface;
 /**
  * Joins the task, webhook, search, storage, request, object count, cache, import and alert metrics under OpenRegister's provider alias.
  *
- * @spec openspec/changes/production-observability
+ * @spec openspec/specs/production-observability/spec.md
  */
 final class OpenRegisterMetricsProvider implements IMetricsProvider {
 
@@ -73,7 +73,7 @@ final class OpenRegisterMetricsProvider implements IMetricsProvider {
 	 *
 	 * @return array<int, MetricSample>
 	 *
-	 * @spec openspec/changes/production-observability
+	 * @spec openspec/specs/production-observability/spec.md
 	 */
 	public function metrics(): array {
 		return [

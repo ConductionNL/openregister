@@ -495,7 +495,7 @@ class DsarService implements DsarServiceInterface {
 	 *
 	 * @return array{objectId: int, objectUuid: string}
 	 *
-	 * @spec openspec/changes/production-observability/specs/production-observability/spec.md#scenario-sensitive-data-exclusion-from-logs
+	 * @spec openspec/specs/production-observability/spec.md#scenario-sensitive-data-exclusion-from-logs
 	 */
 	private static function logReference(array $entry): array {
 		return [
