@@ -46,7 +46,7 @@ namespace OCA\OpenRegister\Service\Flow;
 
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\SchemaCatalogInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaLookupInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -63,11 +63,11 @@ class FlowTriggerSlugs implements FlowTriggerSlugsInterface {
 	 * The mappers memoise `find()` per request, so resolving the same
 	 * register/schema for several triggers in one dispatch costs one read.
 	 *
-	 * @param SchemaCatalogInterface $catalog Resolves a register or schema by id, uuid or slug.
+	 * @param SchemaLookupInterface $catalog Resolves a register or schema by id, uuid or slug.
 	 * @param LoggerInterface        $logger  Records identifiers that resolve to nothing.
 	 */
 	public function __construct(
-		private readonly SchemaCatalogInterface $catalog,
+		private readonly SchemaLookupInterface $catalog,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
@@ -157,10 +157,10 @@ class FlowTriggerSlugs implements FlowTriggerSlugsInterface {
 	 */
 	private function findEntity(string $identifier, string $kind): Register|Schema {
 		if ($kind === 'register') {
-			return $this->catalog->registers()->find(id: $identifier, _rbac: false, _multitenancy: false);
+			return $this->catalog->resolveRegister(registerRef: $identifier);
 		}
 
-		return $this->catalog->schemas()->find(id: $identifier, _rbac: false, _multitenancy: false);
+		return $this->catalog->resolveSchema(schemaRef: $identifier);
 	}//end findEntity()
 
 	/**
