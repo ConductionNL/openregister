@@ -9705,3 +9705,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-11T05:58:15Z precheck-20261211T030918-a7e467ef GREEN tree 749510ffbe on dev 50832e2e03 prs 1 front=ok: Tests: 84609, Assertions: 335599, Failures: 11, Deprecations: 4, PHPUnit Deprecations: 1, Notices: 1, Skipped: 56.
 2026-12-11T05:58:52Z session-20261211T053821-858705e6 helper-portaliq-2 built openregister#14711 (flow owner notified on schedule switch-off), MERGE PLEASE queued; portaliq nothing startable
 2026-12-11T06:01:03Z session-20261211T052459-3814ec06 live-thematiq-1 merged thematiq#3261 (83c197b2, TqSet accent ink measure, live-verified on NC 34.0.7). [skip ci]
+2026-12-11T06:02:02Z precheck-20261211T053859-b3306276 CONFLICT-DEV #14082 6aa852f4
