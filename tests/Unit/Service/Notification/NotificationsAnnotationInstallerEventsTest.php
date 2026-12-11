@@ -43,6 +43,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Event\AbstractSchemaEvent
  * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  * @uses \OCA\OpenRegister\Event\SchemaUpdatedEvent
+ * @uses \OCA\OpenRegister\Service\WebhookSubscriptions
  */
 class NotificationsAnnotationInstallerEventsTest extends TestCase {
 

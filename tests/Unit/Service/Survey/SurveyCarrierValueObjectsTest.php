@@ -28,12 +28,15 @@ use OCA\OpenRegister\Service\Survey\SurveyInvitationRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
+use PHPUnit\Framework\Attributes\UsesClass;
 /**
  * The survey carriers SurveyAnswerTable, SurveyAnswerVisit and SurveyInvitationRequest hold exactly what they were built with.
  */
 #[CoversClass(SurveyAnswerTable::class)]
 #[CoversClass(SurveyAnswerVisit::class)]
 #[CoversClass(SurveyInvitationRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Db\LockTerms::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SoftDeletion::class)]
 final class SurveyCarrierValueObjectsTest extends TestCase {
 	public function testAnswerTableCarriesTitleColumnsAndRows(): void {
 		$table = new SurveyAnswerTable(title: 'Antwoorden', columns: ['q1'], rows: [['ja']]);
