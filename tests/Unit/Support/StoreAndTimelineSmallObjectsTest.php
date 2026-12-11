@@ -21,6 +21,7 @@ namespace OCA\OpenRegister\Tests\Unit\Support;
 
 use OCA\OpenRegister\AppHost\Store\Source\GitHubSearchRun;
 use OCA\OpenRegister\AppHost\Store\StoreActionCheck;
+use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Notifications\Db\TimelineEntry;
 use OCA\OpenRegister\Notifications\Service\Timeline\WrittenEntry;
@@ -55,6 +56,21 @@ final class StoreAndTimelineSmallObjectsTest extends TestCase {
 		$this->assertSame('OCA\\Dossiq\\Service\\ActionAuthService', (new StoreActionCheck('dossiq', 'install', $user))->leafClass());
 		$this->assertSame('OCA\\OpenCatalogi\\Service\\ActionAuthService', (new StoreActionCheck('open-catalogi', 'install', $user))->leafClass());
 		$this->assertSame('OCA\\ZaakAfhandelApp\\Service\\ActionAuthService', (new StoreActionCheck('zaak_afhandel--app', 'x', $user))->leafClass());
+	}
+
+	protected function tearDown(): void {
+		FunctionShadow::reset();
+		parent::tearDown();
+	}
+
+	public function testAnAppIdThatCannotBeSplitNamesTheLeafClassWhole(): void {
+		$user = $this->createMock(IUser::class);
+
+		FunctionShadow::override('preg_split', static fn (array $args, callable $real): false => false);
+		$this->assertSame('OCA\\Open-catalogi\\Service\\ActionAuthService', (new StoreActionCheck('open-catalogi', 'install', $user))->leafClass());
+
+		FunctionShadow::override('preg_split', static fn (array $args, callable $real): array => []);
+		$this->assertSame('OCA\\Pet_store\\Service\\ActionAuthService', (new StoreActionCheck('pet_store', 'install', $user))->leafClass());
 	}
 
 	public function testAWrittenEntryNamesItsReferenceSource(): void {
