@@ -1,6 +1,6 @@
 <?php
 /**
- * ReadNoticeClearingInterface: the notices a read clears, as the object read-state API asks it.
+ * ReadNoticeClearingInterface: the notices about an object, as Core and the delete path clear them.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -22,8 +22,9 @@ namespace OCA\OpenRegister\Kernel\Contracts\Core;
 /**
  * Clears the notices that opening an object, or one of its sub-resources, covers.
  *
- * The object read-state API (Core) asks after it has stored the read; Notifications
- * keeps the notices and binds its clearing service to this contract in its own wiring.
+ * The object read-state API (Core) asks after it has stored the read; the delete path
+ * asks to archive what a deleted object leaves behind. Notifications keeps the notices
+ * and binds its clearing service to this contract in its own wiring.
  *
  * @spec openspec/specs/notificatie-engine/spec.md#requirement-a-notification-is-cleared-by-opening-what-it-was-about-req-ors-003
  */
@@ -61,4 +62,15 @@ interface ReadNoticeClearingInterface {
 	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-a-notification-is-cleared-by-opening-what-it-was-about-req-ors-003
 	 */
 	public function clearForSubResource(string $objectUuid, string $subjectId): int;
+
+	/**
+	 * Archive every notice about an object that has been deleted.
+	 *
+	 * @param string $objectUuid The deleted object's uuid.
+	 *
+	 * @return integer How many notices were archived.
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-a-notification-is-cleared-by-opening-what-it-was-about-req-ors-003
+	 */
+	public function archiveOrphaned(string $objectUuid): int;
 }//end interface
