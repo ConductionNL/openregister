@@ -15,6 +15,9 @@
  * unavailable response, never a 5xx; queueing the third shows it waiting.
  *
  * SELF-CLEANING: the objects, registers and schemas are removed.
+ *
+ * @e2e semantic-object-handoff::successful-request-to-case-handoff
+ * @e2e semantic-object-handoff::no-provider-installed-hide-mode
  */
 import type { APIRequestContext, Page } from '@playwright/test'
 
@@ -155,6 +158,13 @@ test.describe('semantic object handoff: the action on the object page', () => {
 		const target = await ok(await admin.get(`${API}/objects/${ids.providerRegister}/${ids.providerSchema}/${ids.target}`), 'target')
 		expect(target['@self'].relations['handoff:request-to-case:originated-from']).toBe(source['@self'].uuid ?? ids.source)
 		expect(target.onderwerp).toBe(`Losse stoeptegel ${RUN}`)
+
+		// An audit entry on both objects records the handoff.
+		for (const [register, schema, id] of [[ids.sourceRegister, ids.sourceSchema, ids.source], [ids.providerRegister, ids.providerSchema, ids.target]]) {
+			const trail = await ok(await admin.get(`${API}/objects/${register}/${schema}/${id}/audit-trails?_limit=100`), `audit trail of ${id}`)
+			const actions = ((trail.results ?? trail) as Array<Record<string, any>>).map((row) => row.action)
+			expect(actions, `no handoff audit row on ${id}`).toContain('handoff.executed')
+		}
 	})
 
 	test('without a provider the action is gone and execution answers unavailable', async ({ page }) => {

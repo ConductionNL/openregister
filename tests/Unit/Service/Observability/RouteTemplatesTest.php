@@ -19,6 +19,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Observability;
 
 use OCA\OpenRegister\Service\Observability\RouteTemplates;
+use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -83,4 +84,22 @@ final class RouteTemplatesTest extends TestCase {
 		$this->assertSame('/api/registers', $templates->endpointOf(route: 'registers.index'));
 		$this->assertSame('/api/setup/status', $templates->endpointOf(route: 'setup.status'));
 	}//end testReadsTheAppRouteTable()
+
+	/**
+	 * Without the app's route table every route key is its own endpoint.
+	 *
+	 * @return void
+	 */
+	public function testWithoutTheRouteTableTheKeyIsTheEndpoint(): void {
+		FunctionShadow::override(
+			'is_file',
+			static fn (array $args, callable $real): bool => str_ends_with((string) $args[0], '/appinfo/routes.php') ? false : $real(...$args)
+		);
+
+		try {
+			$this->assertSame('registers.index', (new RouteTemplates())->endpointOf(route: 'registers.index'));
+		} finally {
+			FunctionShadow::reset();
+		}
+	}//end testWithoutTheRouteTableTheKeyIsTheEndpoint()
 }//end class

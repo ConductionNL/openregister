@@ -568,48 +568,6 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 	}//end find()
 
 	/**
-	 * The columns findTrail() filters and sorts on. A key outside this list is dropped.
-	 *
-	 * @var string[]
-	 */
-	public const QUERY_COLUMNS = [
-		'id',
-		'uuid',
-		'schema',
-		'register',
-		'object',
-		'object_uuid',
-		'action',
-		'changed',
-		'user',
-		'user_name',
-		'session',
-		'request',
-		'ip_address',
-		'version',
-		'created',
-		// Flow attribution. Absent from this allowlist a filter is
-		// not rejected — it is silently DROPPED by the `continue`
-		// in findTrail(), so `?flow_run=<uuid>` would return the whole
-		// unfiltered audit trail with a 200 and read as a run that
-		// had touched everything on the instance.
-		'flow_run',
-		'flow_node',
-		'flow_step',
-		// The cause and its run. Absent from this allowlist a
-		// filter is not rejected, it is silently DROPPED by the
-		// `continue` in findTrail() — so `?cause=import` would answer the
-		// WHOLE unfiltered trail with a 200 and read as a load
-		// that had touched everything on the instance.
-		'cause',
-		'cause_run',
-		// REQ-HSA-011: the list reads one category at a time. Absent from
-		// this allowlist the filter would be dropped and the administrative
-		// rows mixed into the record history.
-		'category',
-	];
-
-	/**
 	 * Request-shaped filter names findTrail() reads as their column.
 	 *
 	 * The audit-trail rows serialise their attribution as `flowRun`,
@@ -3414,6 +3372,23 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 
 		return $this->insertHashChained(auditTrail: $auditTrail);
 	}//end recordToolInvocation()
+
+	/**
+	 * Record one MCP tool call, also one refused before it ran (see ToolCallAuditInterface).
+	 *
+	 * @param string               $toolId        The full namespaced tool id.
+	 * @param string               $paramsDigest  SHA-256 digest of the canonical arguments.
+	 * @param array<string, mixed> $resultSummary What happened.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/agent-tool-governance/spec.md#requirement-an-agent-is-held-to-its-tool-grant-on-every-path
+	 */
+	public function recordToolCall(string $toolId, string $paramsDigest, array $resultSummary): void {
+		$this->recordToolInvocation(
+			invocation: new ToolInvocation(toolId: $toolId, paramsDigest: $paramsDigest, resultSummary: $resultSummary)
+		);
+	}//end recordToolCall()
 
 	/**
 	 * The verb of a namespaced tool id: the part after the last dot, or the whole id without one.
