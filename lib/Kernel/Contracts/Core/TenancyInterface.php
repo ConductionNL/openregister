@@ -161,7 +161,7 @@ interface TenancyInterface {
 	public function organisationNames(): array;
 
 	/**
-	 * The organisation uuid a new entity is assigned to: the active organisation, else the default one.
+	 * The organisation uuid a new entity is stored under: the active organisation, else the default one.
 	 *
 	 * @return string|null
 	 *

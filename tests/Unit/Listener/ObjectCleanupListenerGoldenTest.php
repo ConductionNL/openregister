@@ -70,7 +70,7 @@ class ObjectCleanupListenerGoldenTest extends TestCase {
 			}
 		);
 
-		(new ObjectCleanupListener($deferrals, $cleanup))->handle($event);
+		(new ObjectCleanupListener($deferrals, $cleanup, $this->createMock(\Psr\Log\LoggerInterface::class)))->handle($event);
 
 		return $this->calls;
 	}//end dispatch()
