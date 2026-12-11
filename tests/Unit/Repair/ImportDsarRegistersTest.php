@@ -128,14 +128,14 @@ final class ImportDsarRegistersTest extends TestCase {
 
 		$this->assertSame(
 			[
-				[DescriptorConfigIdsInterface::DSAR_CASES, ['cases' => true], '1.2.0', false],
+				[DescriptorConfigIdsInterface::DSAR_CASES, ['cases' => true], '1.3.0', false],
 				[DescriptorConfigIdsInterface::DSAR_POLICY_PACKS, ['packs' => true], '1.1.0', false],
 			],
 			$calls
 		);
 		$this->assertSame(
 			[
-				'DSAR register imported: data_subject_request_register.json (v1.2.0)',
+				'DSAR register imported: data_subject_request_register.json (v1.3.0)',
 				'DSAR register imported: dsar_policy_pack_register.json (v1.1.0)',
 			],
 			$infos
