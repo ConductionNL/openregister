@@ -18,6 +18,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\File;
 
+use OCA\OpenRegister\Files\Service\FileSettingRules;
 use OCA\OpenRegister\Db\EntityRelationMapper;
 use OCA\OpenRegister\Files\Db\AnonymisationLog;
 use OCA\OpenRegister\Files\Db\AnonymisationLogMapper;
@@ -134,7 +135,7 @@ class AnonymiseWithProfileTest extends TestCase {
 				entityRelationMapper: $mapper,
 				sanitizer: $sanitizer,
 				anonymisationLogs: $logs,
-				fileSettings: new FileSettingsHandler($appConfig)
+				fileSettings: new FileSettingsHandler($appConfig, rules: new FileSettingRules())
 			),
 			logger: $this->createMock(LoggerInterface::class)
 		);

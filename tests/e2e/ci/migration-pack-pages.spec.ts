@@ -1497,3 +1497,130 @@ test.describe('the slug lock outlives a delete', () => {
 		}
 	})
 })
+
+/*
+ * THE SERVER'S OWN VALIDATION, SEEN IN THE EDITOR. Nothing is mocked: the
+ * administrator writes the definition in the Advanced (JSON) view, saves, and
+ * the editor lists the findings PackDefinitionValidator returned with its
+ * 422. The stored pack must be unchanged afterwards.
+ */
+test.describe('the server refuses an invalid definition and the editor shows why', () => {
+	/**
+	 * Replace the pack definition in the Advanced (JSON) view and save it.
+	 *
+	 * @param page The page with the editor open.
+	 * @param definition The definition to write.
+	 */
+	async function saveJson(page: Page, definition: Definition): Promise<void> {
+		await page
+			.getByRole('button', { name: 'Advanced (JSON)', exact: true })
+			.click()
+		await page.locator('.cm-content').click()
+		await page.keyboard.press('ControlOrMeta+a')
+		await page.keyboard.insertText(JSON.stringify(definition, null, 2))
+		await saveButton(page).click()
+	}
+
+	/**
+	 * Assert the editor lists exactly this finding and the pack was not changed.
+	 *
+	 * @param page The page with the editor open.
+	 * @param pack The pack as it was stored before the save.
+	 * @param finding The finding the server must have returned.
+	 */
+	async function expectRefused(
+		page: Page,
+		pack: StoredPack,
+		finding: string,
+	): Promise<void> {
+		await expect(
+			page.getByRole('listitem').filter({ hasText: finding }),
+			`the editor does not list the finding: ${finding}`,
+		).toHaveCount(1)
+		await expect(page.getByText('Saved as version', { exact: false })).toHaveCount(0)
+		const stored = await readPack(pack.id)
+		expect(stored.version, 'the refused save changed the version').toBe(pack.version)
+		expect(stored.definition, 'the refused save changed the pack').toEqual(pack.definition)
+	}
+
+	// @e2e migration-mapping-packs::unknown-transform-type-is-rejected
+	test('an unknown transform type is refused, naming the allowed transforms', async ({ page }) => {
+		const pack = await createPack(plainPack('unknown-transform'))
+		await openEditor(page, pack, ADMIN)
+		const mappings = structuredClone(pack.definition.fieldMappings) as Array<Record<string, unknown>>
+		mappings[0].transform = { type: 'reverse' }
+
+		await saveJson(page, { ...pack.definition, fieldMappings: mappings })
+
+		await expectRefused(
+			page,
+			pack,
+			"Mapping row 1: transform.type must be one of: trim, date, bool-map, concat, lookup, const (got 'reverse')",
+		)
+	})
+
+	// @e2e migration-mapping-packs::field-mapping-without-a-target-is-rejected
+	test('a field mapping without a target is refused, naming its row', async ({ page }) => {
+		const pack = await createPack(plainPack('no-target'))
+		await openEditor(page, pack, ADMIN)
+		const mappings = structuredClone(pack.definition.fieldMappings) as Array<Record<string, unknown>>
+		delete mappings[1].target
+
+		await saveJson(page, { ...pack.definition, fieldMappings: mappings })
+
+		await expectRefused(
+			page,
+			pack,
+			'Mapping row 2: target is required and must be a non-empty string',
+		)
+	})
+
+	// @e2e migration-mapping-packs::non-semver-version-is-rejected
+	test('a version that is not MAJOR.MINOR.PATCH is refused', async ({ page }) => {
+		const pack = await createPack(plainPack('non-semver'))
+		await openEditor(page, pack, ADMIN)
+
+		await saveJson(page, { ...pack.definition, version: 'v1' })
+
+		await expectRefused(
+			page,
+			pack,
+			"\"version\" must be a semver string (MAJOR.MINOR.PATCH), got 'v1'",
+		)
+	})
+})
+
+test.describe('the reference pack', () => {
+	// @e2e migration-mapping-packs::reference-pack-is-present-after-install
+	test('an installed instance lists zgw-zaken-json as built-in, marked as a template', async ({
+		page,
+	}) => {
+		await openList(page, ADMIN)
+
+		const row = page
+			.locator('.migration-packs__table')
+			.getByRole('row')
+			.filter({ hasText: BUILTIN_SLUG })
+		await expect(row, `the repair step did not seed ${BUILTIN_SLUG}`).toHaveCount(1)
+		const headers = await page
+			.locator('.migration-packs__table')
+			.getByRole('columnheader')
+			.allInnerTexts()
+		const builtinColumn = headers.findIndex((text) => text.trim() === 'Built-in')
+		expect(builtinColumn, 'the list has no Built-in column').toBeGreaterThanOrEqual(0)
+		await expect(
+			row.getByRole('cell').nth(builtinColumn),
+			`${BUILTIN_SLUG} is not shown as built-in`,
+		).toHaveText('Yes')
+
+		await row.getByRole('link').first().click()
+		await expect(
+			page.getByRole('textbox', { name: 'Slug', exact: true }),
+			'the editor did not open the built-in pack',
+		).toHaveValue(BUILTIN_SLUG, { timeout: 30_000 })
+		await expect(
+			page.getByRole('textbox', { name: 'Description', exact: true }),
+			'the description does not mark the pack as a template',
+		).toHaveValue(/^TEMPLATE, not a ready-to-run pack\./)
+	})
+})
