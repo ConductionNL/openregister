@@ -14,7 +14,7 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Db\Application;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Db\ApplicationMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\ApplicationRecordsInterface;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
@@ -201,7 +201,7 @@ class CrudToolsCharacterisationTest extends TestCase
      */
     private function applicationTool(array &$seen, ?Exception $failure = null): ApplicationTool
     {
-        $mapper = $this->createMock(ApplicationMapperInterface::class);
+        $mapper = $this->createMock(ApplicationRecordsInterface::class);
         $store  = function (Application $app) use (&$seen, $failure): Application {
             $seen[] = clone $app;
             if ($failure !== null) {
