@@ -33,6 +33,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\OpenRegister\Event\ObjectUpdatingEvent::class)]
 #[UsesClass(\OCA\OpenRegister\Event\WriteVetoState::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Schemas\IdentityRewriteScope::class)]
+#[UsesClass(UniqueConstraintEvaluator::class)]
 final class IdentityGuardListenerTailTest extends TestCase {
 
 	public function testAnObjectWithoutASchemaHasNoIdentityToGuard(): void {

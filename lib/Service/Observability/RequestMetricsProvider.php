@@ -34,7 +34,7 @@ use Throwable;
  * `endpoint` label is the URL template of the route. A family whose query
  * fails is left out and logged; the others are still published.
  *
- * @spec openspec/changes/production-observability
+ * @spec openspec/specs/production-observability/spec.md
  */
 class RequestMetricsProvider implements IMetricsProvider {
 
@@ -57,7 +57,7 @@ class RequestMetricsProvider implements IMetricsProvider {
 	 *
 	 * @return array<int, MetricSample>
 	 *
-	 * @spec openspec/changes/production-observability
+	 * @spec openspec/specs/production-observability/spec.md
 	 */
 	public function metrics(): array {
 		$samples = [];
@@ -213,7 +213,7 @@ class RequestMetricsProvider implements IMetricsProvider {
 	 *
 	 * @return MetricSample
 	 *
-	 * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-database-connection-monitoring
+	 * @spec openspec/specs/production-observability/spec.md#requirement-database-connection-monitoring
 	 */
 	private function queryHistogram(array $totals, array $buckets): MetricSample {
 		$series = [];
@@ -270,7 +270,7 @@ class RequestMetricsProvider implements IMetricsProvider {
 	 *
 	 * @return MetricSample
 	 *
-	 * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-database-connection-monitoring
+	 * @spec openspec/specs/production-observability/spec.md#requirement-database-connection-monitoring
 	 */
 	private function slowQueryCounter(array $slow): MetricSample {
 		$slow   = [...array_fill_keys(DatabaseQueryTimer::OPERATIONS, 0), ...$slow];

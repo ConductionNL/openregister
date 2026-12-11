@@ -544,6 +544,8 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedAliases
         // URL + output contract are unchanged from the deleted MetricsController
         // (parity-verified); $appName resolves to "openregister".
         ['name' => 'AppHost\Controller\GenericMetrics#index', 'url' => '/api/metrics', 'verb' => 'GET'],
+        // Monitoring tab of the admin page (production-observability): admin-only figures.
+        ['name' => 'monitoring#index', 'url' => '/api/monitoring', 'verb' => 'GET'],
         // Health check endpoint — served by the AppHost engine from the
         // `observability.health` block. The engine adds #[PublicPage] (ADR-006
         // anon health, an intentional improvement over the login-gated bespoke
@@ -1365,6 +1367,7 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedAliases
         ['name' => 'fileSidebar#getThread',            'url' => '/api/files/{fileId}/thread',            'verb' => 'GET',  'requirements' => ['fileId' => '[0-9]+']],
         // Inbound message viewer: remote references held until the reader allows them (REQ-IHC-004).
         ['name' => 'inboundMessage#show',              'url' => '/api/files/{fileId}/message',                'verb' => 'GET',  'requirements' => ['fileId' => '[0-9]+']],
+        ['name' => 'inboundMessage#frame',             'url' => '/api/files/{fileId}/message/frame',          'verb' => 'GET',  'requirements' => ['fileId' => '[0-9]+']],
         ['name' => 'inboundMessage#allowRemote',       'url' => '/api/files/{fileId}/message/remote-content', 'verb' => 'POST', 'requirements' => ['fileId' => '[0-9]+']],
 
         // Action registry CRUD + utilities.

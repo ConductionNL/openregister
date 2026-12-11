@@ -16,7 +16,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+ * @spec openspec/specs/schema-import/spec.md
  */
 
 declare(strict_types=1);
@@ -34,6 +34,7 @@ use PHPUnit\Framework\TestCase;
 
 #[CoversClass(ShippedDivergenceReport::class)]
 #[UsesClass(DivergenceComparator::class)]
+#[UsesClass(DescriptorParts::class)]
 final class ShippedDivergenceReportBlankSlugTest extends TestCase {
 
 	public function testABlankSlugIsShippedButNotFoundAndNeverLookedUp(): void {
