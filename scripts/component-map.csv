@@ -740,7 +740,7 @@ Db/EndpointLog.php,94,Db,Integrations,Integrations/Db/EndpointLog.php,0,,Integra
 Db/EndpointLogMapper.php,87,Db,Integrations,Integrations/Db/EndpointLogMapper.php,0,,Integrations
 Db/EndpointMapper.php,78,Db,Integrations,Integrations/Db/EndpointMapper.php,0,,Integrations
 Db/EntityChangeDetector.php,37,Db,Service,Service/Db/EntityChangeDetector.php,0,,Core
-Db/EntityRelation.php,75,Db,Service,Service/Db/EntityRelation.php,15,318,Core
+Db/EntityRelation.php,75,Db,Service,Service/Db/EntityRelation.php,15,318,Kernel
 Db/EntityRelationMapper.php,475,Db,Service,Service/Db/EntityRelationMapper.php,97,18,Files
 Db/ErasurePreview.php,67,Db,Compliance,Compliance/Db/ErasurePreview.php,0,,Compliance
 Db/ErasurePreviewMapper.php,63,Db,Compliance,Compliance/Db/ErasurePreviewMapper.php,0,,Compliance
@@ -936,7 +936,7 @@ Db/SourceMapper.php,143,Db,Integrations,Integrations/Db/SourceMapper.php,0,184,I
 Db/StateHistory.php,36,Db,Service,Service/Db/StateHistory.php,0,,Core
 Db/StateHistoryMapper.php,75,Db,Service,Service/Db/StateHistoryMapper.php,0,,Core
 Db/StatusVocabularyTrait.php,11,Db,Compliance,Compliance/Db/StatusVocabularyTrait.php,0,,Compliance
-Db/StoredEntity.php,20,Db,Configuration,Configuration/Db/StoredEntity.php,0,,Core
+Db/StoredEntity.php,20,Db,Configuration,Configuration/Db/StoredEntity.php,0,,Kernel
 Db/SubjectExport.php,72,Db,Compliance,Compliance/Db/SubjectExport.php,0,,Compliance
 Db/SubjectExportMapper.php,52,Db,Compliance,Compliance/Db/SubjectExportMapper.php,0,,Compliance
 Db/SyncExecution.php,10,Db,Integrations,Integrations/Db/SyncExecution.php,0,,Integrations
@@ -3645,7 +3645,7 @@ Service/WebhookRequestOptions.php,56,Service,Service,Service/WebhookRequestOptio
 Service/WebhookService.php,611,Service,Service,Service/WebhookService.php,40,27,Integrations
 Service/WebhookSubscriptions.php,39,Service,Integrations,Integrations/Service/WebhookSubscriptions.php,0,,Integrations
 Service/WellKnown/SecurityTxtBuilder.php,88,Service,Integrations,Integrations/Service/WellKnown/SecurityTxtBuilder.php,0,,Integrations
-Service/WriteCause.php,64,Service,Service,Service/WriteCause.php,0,361,Core
+Service/WriteCause.php,64,Service,Service,Service/WriteCause.php,0,361,Kernel
 Service/WritePhaseProbe.php,123,Service,Service,Service/WritePhaseProbe.php,0,231,Core
 Service/XwikiLinkService.php,309,Service,Integrations,Integrations/Service/XwikiLinkService.php,0,,Integrations
 Settings/IntegrationLinks.php,20,Settings,Integrations,Integrations/Settings/IntegrationLinks.php,0,,Integrations
@@ -3992,7 +3992,7 @@ Db/CospendLinkMapperInterface.php,,Db,,,,,Integrations
 Db/DbRegistrar.php,,Db,,,,,Core
 Db/DecisionMapperInterface.php,,Db,,,,,Processes
 Db/DecisionMetadataChange.php,,Db,,,,,Files
-Db/DecisionMetadataEdit.php,,Db,,,,,Core
+Db/DecisionMetadataEdit.php,,Db,,,,,Kernel
 Db/DeckLinkMapperInterface.php,,Db,,,,,Integrations
 Db/DelegationGrantMapperInterface.php,,Db,,,,,Core
 Db/EmailLinkMapperInterface.php,,Db,,,,,Integrations
@@ -4126,8 +4126,8 @@ Db/TranslationFilter.php,,Db,,,,,Core
 Db/TranslationMapperInterface.php,,Db,,,,,Core
 Db/TranslationSlot.php,,Db,,,,,Core
 Db/TranslationSourceLanguageBackfillInterface.php,,Db,,,,,Core
-Db/TypedFieldsJson.php,,Db,,,,,Core
-Db/TypedFieldsJsonTrait.php,,Db,,,,,Core
+Db/TypedFieldsJson.php,,Db,,,,,Kernel
+Db/TypedFieldsJsonTrait.php,,Db,,,,,Kernel
 Db/UsageMeasurement.php,,Db,,,,,Core
 Db/Verwerkingsactiviteit/VerwerkingsactiviteitFieldTypes.php,,Db,,,,,Compliance
 Db/VerwerkingsactiviteitMapperInterface.php,,Db,,,,,Compliance
@@ -4258,7 +4258,7 @@ Service/CalendarScanRun.php,,Service,,,,,Integrations
 Service/CaseTokenIssuance.php,,Service,,,,,Integrations
 Service/CaseTokenServiceInterface.php,,Service,,,,,Integrations
 Service/CaseTokenTarget.php,,Service,,,,,Integrations
-Service/CauseFrame.php,,Service,,,,,Core
+Service/CauseFrame.php,,Service,,,,,Kernel
 Service/CollectiveLinkServiceInterface.php,,Service,,,,,Integrations
 Service/CollectivePageDraft.php,,Service,,,,,Integrations
 Service/ConditionUserResolvers.php,,Service,,,,,Core
@@ -4653,11 +4653,11 @@ Service/File/IImageRegionDetector.php,,Service,,,,,Files
 Service/File/ImageBurner.php,,Service,,,,,Core
 Service/File/ImageDetection.php,,Service,,,,,Files
 Service/File/ImageRedactionService.php,,Service,,,,,Files
-Service/File/ImageRegion.php,,Service,,,,,Core
+Service/File/ImageRegion.php,,Service,,,,,Kernel
 Service/File/ImageRegionDetectorRegistry.php,,Service,,,,,Files
-Service/File/ImageRegionNotBurnableException.php,,Service,,,,,Core
+Service/File/ImageRegionNotBurnableException.php,,Service,,,,,Kernel
 Service/File/OcrWordLocator.php,,Service,,,,,Files
-Service/File/OcrWords.php,,Service,,,,,Core
+Service/File/OcrWords.php,,Service,,,,,Kernel
 Service/File/OfficeMediaBurner.php,,Service,,,,,Files
 Service/File/PdfScanPage.php,,Service,,,,,Files
 Service/File/PdfTextLayerWords.php,,Service,,,,,Files
@@ -5706,3 +5706,8 @@ Db/AuditTrail/AuditTrailSealedForm.php,,Db,,,,,Kernel
 Db/AuditTrail/AuditTrailFieldTypes.php,,Db,,,,,Kernel
 Kernel/Contracts/Core/PersonalStateSectionInterface.php,,Kernel,,,,,Core
 Search/Service/ViewPersonalState.php,,Search,,,,,Search
+Db/EntityRelation/EntityRelationFieldTypes.php,,Db,,,,,Kernel
+Service/File/FileOverwrite.php,,Service,,,,,Kernel
+Service/File/FolderAccessCheck.php,,Service,,,,,Kernel
+Service/File/ObjectFolderOptions.php,,Service,,,,,Kernel
+Service/File/DangerousFileExtensions.php,,Service,,,,,Kernel
