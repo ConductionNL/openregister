@@ -568,7 +568,7 @@ class AccessLinkReader implements AccessLinkReaderInterface {
 	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-link-never-sees-past-the-objects-own-rules-req-abl-004
 	 */
 	private function publicTimeline(ObjectEntity $object): array {
-		return $this->filters->timeline->forObject(object: $object);
+		return $this->filters->timeline->publicEntries(object: $object);
 	}//end publicTimeline()
 
 	/**

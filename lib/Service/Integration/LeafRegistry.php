@@ -39,6 +39,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Integration;
 
 use OCA\OpenRegister\Event\RegisterLeafProvidersEvent;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\LeafClientBundlesInterface;
 use OCP\App\IAppManager;
 use OCP\EventDispatcher\IEventDispatcher;
 use Psr\Log\LoggerInterface;
@@ -52,7 +53,7 @@ use Throwable;
  * renderMode, data-provider-requires-provider) rejects and skips a bad leaf
  * without breaking the catalogue.
  */
-class LeafRegistry implements LeafRegistryInterface {
+class LeafRegistry implements LeafRegistryInterface, LeafClientBundlesInterface {
 
 	/**
 	 * Whether the catalogue has been collected this request.
@@ -549,6 +550,40 @@ class LeafRegistry implements LeafRegistryInterface {
 		$this->ensureLoaded();
 		return array_values($this->descriptors);
 	}//end getDescriptors()
+
+	/**
+	 * The providing app of every render-surface leaf, in catalogue order.
+	 *
+	 * @return array<int, string|null> One entry per render-surface leaf; null for a built-in leaf.
+	 *
+	 * @spec openspec/specs/integration-registry/spec.md#requirement-a-leafs-client-half-must-be-loaded-on-consuming-pages
+	 */
+	public function renderSurfaceApps(): array {
+		$apps = [];
+		foreach ($this->getDescriptors() as $descriptor) {
+			if (in_array(LeafDescriptor::KIND_RENDER_SURFACE, $descriptor->getKinds(), true) === true) {
+				$apps[] = $descriptor->getRequiredApp();
+			}
+		}
+
+		return $apps;
+	}//end renderSurfaceApps()
+
+	/**
+	 * Whether an app ships a built leaf bundle.
+	 *
+	 * The same LeafBundle that refuses a render surface at registration answers
+	 * the page loader, so the two cannot disagree.
+	 *
+	 * @param string $appId The providing app.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/integration-registry/spec.md#requirement-a-leafs-client-half-must-be-loaded-on-consuming-pages
+	 */
+	public function hasLeafBundle(string $appId): bool {
+		return $this->leafBundle->existsFor(appId: $appId);
+	}//end hasLeafBundle()
 
 	/**
 	 * Look up a collected leaf descriptor by id.
