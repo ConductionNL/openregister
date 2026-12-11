@@ -1202,7 +1202,6 @@
   "lib/Service/Quality/TextSignature.php",
   "lib/Service/Quality/TextSignatureStore.php",
   "lib/Service/Quality/UniqueHintAnnotationValidatorInterface.php",
-  "lib/Service/Rbac/AccessDeclarationValidators.php",
   "lib/Service/Rbac/AnonymousEnvelope.php",
   "lib/Service/Rbac/AppDeclaredVerbs.php",
   "lib/Service/Rbac/CrossOrganisationMarkerChange.php",
@@ -1336,14 +1335,14 @@
  "exposed_loc": {
   "Compliance": 4494,
   "Configuration": 732,
-  "Core": 26016,
+  "Core": 25989,
   "Files": 1083,
   "Integrations": 4131,
   "Kernel": 10851,
   "Notifications": 1349,
   "Platform": 0,
   "Processes": 1826,
-  "Search": 1356
+  "Search": 1362
  },
  "kernel_files": [
   "lib/BulkAction/BulkActionInterface.php",
@@ -1937,6 +1936,6 @@
   "lib/Support/UnknownFilterKeys.php"
  ],
  "kernel_loc": 12711,
- "total_loc": 551220,
+ "total_loc": 551353,
  "violation_degree": 0.0043
 }
