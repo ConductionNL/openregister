@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\AppHost;
 
 use OCA\OpenRegister\AppHost\Scheduling\ScheduleManifestLoader;
 use OCA\OpenRegister\AppHost\Scheduling\ScheduleManifestLoaderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\OnDiskSchedulesInterface;
 use OCA\OpenRegister\AppHost\Service\RegisterDocumentLoader;
 use OCA\OpenRegister\AppHost\Service\RegisterDocumentLoaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\AppContainerFinderInterface;
@@ -51,6 +52,7 @@ final class AppHostWiring {
 	 */
 	public const BINDINGS = [
 		ScheduleManifestLoaderInterface::class => ScheduleManifestLoader::class,
+		OnDiskSchedulesInterface::class => ScheduleManifestLoader::class,
 		RegisterDocumentLoaderInterface::class => RegisterDocumentLoader::class,
 		AppContainerFinderInterface::class => AppContainerLocator::class,
 		// The lib/Twig component has no registrar of its own; its bindings live here.
