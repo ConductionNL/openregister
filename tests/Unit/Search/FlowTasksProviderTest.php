@@ -14,7 +14,7 @@ namespace OCA\OpenRegister\Tests\Unit\Search;
 use OCA\OpenRegister\Tests\Unit\Support\OneServiceContainer;
 use OCA\OpenRegister\Db\TaskInboxCriteria;
 use OCA\OpenRegister\Search\FlowTasksProvider;
-use OCA\OpenRegister\Service\DeepLinkRegistryServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AppDeepLinksInterface;
 use OCA\OpenRegister\Service\Task\TaskInboxPage;
 use OCA\OpenRegister\Service\Task\TaskInboxServiceInterface;
 use OCP\IDateTimeFormatter;
@@ -54,11 +54,11 @@ class FlowTasksProviderTest extends TestCase {
 	 *
 	 * @param array<int, array<string, mixed>> $rows  The rows.
 	 * @param int                              $total The total.
-	 * @param DeepLinkRegistryServiceInterface|null     $deepLinks The deep link registry, if any.
+	 * @param AppDeepLinksInterface|null       $deepLinks The deep link registry, if any.
 	 *
 	 * @return FlowTasksProvider
 	 */
-	private function provider(array $rows, int $total, ?DeepLinkRegistryServiceInterface $deepLinks = null): FlowTasksProvider {
+	private function provider(array $rows, int $total, ?AppDeepLinksInterface $deepLinks = null): FlowTasksProvider {
 		$inbox = $this->createMock(TaskInboxServiceInterface::class);
 		$inbox->method('inbox')->willReturnCallback(function (TaskInboxCriteria $criteria, ?TaskInboxPage $page = null) use ($rows, $total): array {
 			$this->reads[] = [$criteria, $page];
@@ -230,7 +230,7 @@ class FlowTasksProviderTest extends TestCase {
 	 */
 	public function testAnAppsOwnTaskRouteWins(): void {
 		$row = ['uuid' => 't-1', 'title' => 'Beoordelen', 'state' => 'enabled', 'objectUuid' => 'case-9', 'registerId' => 4, 'schemaId' => 17];
-		$deepLinks = $this->createMock(DeepLinkRegistryServiceInterface::class);
+		$deepLinks = $this->createMock(AppDeepLinksInterface::class);
 		$deepLinks->expects($this->once())->method('resolveTaskUrl')->with(4, 17, $row)->willReturn('/apps/dossiq/#/tasks/t-1');
 
 		$entry = $this->provider([$row], 1, $deepLinks)->search($this->user(), $this->query('beoordelen'))->jsonSerialize()['entries'][0]->jsonSerialize();
@@ -249,7 +249,7 @@ class FlowTasksProviderTest extends TestCase {
 			['uuid' => 'no-subject', 'title' => 'B', 'state' => 'enabled', 'registerId' => null, 'schemaId' => null],
 			['uuid' => 'fails', 'title' => 'C', 'state' => 'enabled', 'registerId' => 5, 'schemaId' => 18],
 		];
-		$deepLinks = $this->createMock(DeepLinkRegistryServiceInterface::class);
+		$deepLinks = $this->createMock(AppDeepLinksInterface::class);
 		$deepLinks->expects($this->exactly(2))->method('resolveTaskUrl')->willReturnCallback(
 			static function (int $registerId): ?string {
 				if ($registerId === 5) {

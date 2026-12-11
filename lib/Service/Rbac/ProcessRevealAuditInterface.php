@@ -22,10 +22,12 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Rbac;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\ProcessRevealAuditInterface as ProcessRevealAuditPort;
+
 /**
  * Runs an internal process and records, once, that it revealed audited values.
  */
-interface ProcessRevealAuditInterface {
+interface ProcessRevealAuditInterface extends ProcessRevealAuditPort {
 	/**
 	 * Run the operation as the named process, and record its reveals as one entry.
 	 *

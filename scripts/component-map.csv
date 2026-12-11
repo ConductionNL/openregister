@@ -5708,3 +5708,5 @@ Service/TimeTracker/TimeEntry.php,,Service,,,,,Integrations
 Kernel/Contracts/Core/SemanticTypeResolverInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/AbsoluteIriCheckInterface.php,,Kernel,,,,,Core
 Command/Support/ApprovalRollbackRun.php,,Command,,,,,Processes
+Kernel/Contracts/Core/ProcessRevealAuditInterface.php,,Kernel,,,,,Core
+Service/Rbac/RevealingProcess.php,,Service,,,,,Kernel
