@@ -9,9 +9,11 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Search\Service\ExampleSet;
 
+use OCA\OpenRegister\Kernel\Contracts\Search\SeededViewStoreInterface;
 use OCA\OpenRegister\Search\Db\View;
 use OCA\OpenRegister\Search\Db\ViewMapperInterface;
 use OCA\OpenRegister\Search\Service\ExampleSet\ExampleSetViews;
+use OCA\OpenRegister\Search\Service\SeededViewStore;
 use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -23,11 +25,18 @@ use RuntimeException;
  *
  * @spec openspec/specs/example-sets/spec.md
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(SeededViewStore::class)]
 class ExampleSetViewsEngineAnswersTest extends TestCase {
 
 	private function views(?ViewMapperInterface $mapper = null): ExampleSetViews {
 		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->with(ViewMapperInterface::class)->willReturn($mapper ?? $this->createMock(ViewMapperInterface::class));
+		$mapper  ??= $this->createMock(ViewMapperInterface::class);
+		$container->method('get')->willReturnCallback(
+			fn (string $id): object => match ($id) {
+				SeededViewStoreInterface::class => new SeededViewStore(container: $container),
+				ViewMapperInterface::class => $mapper,
+			}
+		);
 		return new ExampleSetViews($container);
 	}//end views()
 

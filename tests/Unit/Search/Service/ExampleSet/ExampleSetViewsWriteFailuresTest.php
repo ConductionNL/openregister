@@ -55,6 +55,7 @@ use Psr\Container\ContainerInterface;
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\ViewAudience::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\ViewDefinition::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\ViewEdit::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\SeededViewStore::class)]
 final class ExampleSetViewsWriteFailuresTest extends TestCase {
 
 	private ViewService&MockObject $service;
@@ -88,6 +89,7 @@ final class ExampleSetViewsWriteFailuresTest extends TestCase {
 			fn (string $id): object => match ($id) {
 				ViewService::class => $this->service,
 				ViewMapperInterface::class => $this->mapper,
+				\OCA\OpenRegister\Kernel\Contracts\Search\SeededViewStoreInterface::class => new \OCA\OpenRegister\Search\Service\SeededViewStore(container: $container),
 				// A web request: the set does not act as the owner, so every call runs in the current context.
 				ExampleSetActingAs::class => new ExampleSetActingAs(
 					userSession: $this->createMock(IUserSession::class),

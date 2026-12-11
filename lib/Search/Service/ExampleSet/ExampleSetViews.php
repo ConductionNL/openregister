@@ -33,12 +33,11 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Search\Service\ExampleSet;
 
+use OCA\OpenRegister\Kernel\Contracts\Search\SeededViewStoreInterface;
 use OCA\OpenRegister\Kernel\Contracts\ViewInterface;
-use OCA\OpenRegister\Search\Db\ViewMapperInterface;
 use OCA\OpenRegister\Search\Service\ViewAudience;
 use OCA\OpenRegister\Search\Service\ViewDefinition;
 use OCA\OpenRegister\Search\Service\ViewEdit;
-use OCA\OpenRegister\Search\Service\ViewService;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetRow;
 use Psr\Container\ContainerInterface;
 use Throwable;
@@ -63,7 +62,7 @@ class ExampleSetViews extends ExampleSetEngineRows implements ExampleSetViewRows
 	/**
 	 * Constructor.
 	 *
-	 * @param ContainerInterface $container Hands out the view service and mapper on first use.
+	 * @param ContainerInterface $container Hands out the seeded-view store on first use.
 	 *
 	 * @return void
 	 */
@@ -258,9 +257,7 @@ class ExampleSetViews extends ExampleSetEngineRows implements ExampleSetViewRows
 			$this->owner()->run(
 				owner: (string) $data['owner'],
 				operation: function () use ($data, $uuid): void {
-					$view = $this->service()->create(edit: $this->viewEdit(data: $data));
-					$view->setUuid($uuid);
-					$this->mapper()->update($view);
+					$this->store()->createWithUuid(edit: $this->viewEdit(data: $data), uuid: $uuid);
 				}
 			);
 		} catch (Throwable $e) {
@@ -304,13 +301,13 @@ class ExampleSetViews extends ExampleSetEngineRows implements ExampleSetViewRows
 			if ($this->owner()->holds(view: $stored, owner: $owner) === false) {
 				// An earlier install wrote it in the installing context's organisation: write it again as its owner,
 				// under the same uuid, so the owner finds it and every link and menu entry naming it holds.
-				$this->mapper()->delete($this->mapper()->find(id: $uuid, _rbac: false, _multitenancy: false));
+				$this->store()->delete($this->store()->findUnscoped(id: $uuid));
 				return $this->write(row: $row);
 			}
 
 			$this->owner()->run(
 				owner: $owner,
-				operation: fn (): ViewInterface => $this->service()->revise(id: $uuid, edit: $this->viewEdit(data: $data))
+				operation: fn (): ViewInterface => $this->store()->revise(id: $uuid, edit: $this->viewEdit(data: $data))
 			);
 		} catch (Throwable $e) {
 			return ['error' => $e->getMessage(), 'entry' => null];
@@ -355,7 +352,7 @@ class ExampleSetViews extends ExampleSetEngineRows implements ExampleSetViewRows
 	 */
 	private function stored(string $uuid): ?ViewInterface {
 		try {
-			return $this->mapper()->find(id: $uuid, _rbac: false, _multitenancy: false);
+			return $this->store()->findUnscoped(id: $uuid);
 		} catch (Throwable) {
 			return null;
 		}
@@ -422,13 +419,13 @@ class ExampleSetViews extends ExampleSetEngineRows implements ExampleSetViewRows
 	 */
 	public function revert(array $entry): string {
 		try {
-			$view = $this->mapper()->find(id: (string) $entry['uuid'], _rbac: false, _multitenancy: false);
+			$view = $this->store()->findUnscoped(id: (string) $entry['uuid']);
 		} catch (Throwable) {
 			return 'removed';
 		}
 
 		try {
-			$this->owner()->run(owner: $this->owner()->deleter(view: $view), operation: fn () => $this->mapper()->delete($view));
+			$this->owner()->run(owner: $this->owner()->deleter(view: $view), operation: fn () => $this->store()->delete($view));
 		} catch (Throwable) {
 			return 'failed';
 		}
@@ -446,20 +443,11 @@ class ExampleSetViews extends ExampleSetEngineRows implements ExampleSetViewRows
 	}//end owner()
 
 	/**
-	 * The view service.
+	 * The seeded-view store: Search's view service and mapper, behind its port.
 	 *
-	 * @return ViewService
+	 * @return SeededViewStoreInterface
 	 */
-	private function service(): ViewService {
-		return $this->container->get(ViewService::class);
-	}//end service()
-
-	/**
-	 * The view mapper.
-	 *
-	 * @return ViewMapperInterface
-	 */
-	private function mapper(): ViewMapperInterface {
-		return $this->container->get(ViewMapperInterface::class);
-	}//end mapper()
+	private function store(): SeededViewStoreInterface {
+		return $this->container->get(SeededViewStoreInterface::class);
+	}//end store()
 }//end class
