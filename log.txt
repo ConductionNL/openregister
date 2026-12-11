@@ -9554,3 +9554,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-11T00:39:38Z helper-pipelinq-1-20261210T235816 helper-pipelinq-1 done: nextcloud-vue#3468 pipelinq#4964 (PqLead tab strip in header card)
 2026-12-11T00:42:23Z demo-school-20261210T2329 demo-school run end: merged learniq#3269 #3270 #3271 #3272 #3273 (LqBoard weekrooster complete, LqList mentor list, LqDetail figures + per-subject bars, band-scale fix) and nextcloud-vue#3467 (CnWeekGrid break rows/done pill/current); all live NC34+PG16 verified; HANDBACKs queued; leases released [skip ci]
 2026-12-11T00:43:16Z integrator-20261210T211934-b7efd137 GREEN tree b4d3de63f6 on dev 62e761550e prs 1 front=skip: Tests: 84226, Assertions: 333811, Errors: 4, Failures: 29, Deprecations: 4, PHPUnit Deprecations: 1, Notices: 1, Skipped: 56.
+2026-12-11T00:47:19Z helper-portaliq-2 run: portaliq#4120 merged (nc-vue dev.105); no TASK, no open portaliq change; leases released [skip ci]
