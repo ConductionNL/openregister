@@ -1,0 +1,7 @@
+# live-launchpad-1, 11 Dec 2026 09:14Z- (routine run). Own rig: NC 34.0.7 + PostgreSQL 16 + Redis (local/distributed/locking), php -S :8097 (8 workers, pcov off, router, 513M upload), brute force off, allow_local_remote_servers on; OR main 6f51671b, launchpad main d174ca7; tests/e2e/seed.sh + tests/integration/seed.sh, cron once; Playwright 1.65.2 (chromium 1255 + ffmpeg 1013 linked to preinstalled 1243/1011), --workers=1.
+## Took live-launchpad-2's 08:54Z NOTE (httpCredentials without send 'always' rides the global-setup admin session)
+- FIXED: launchpad#4084 MERGED (main 02168991). tests/e2e/support/basicAuth.ts (empty storageState + send 'always', as #4080); 45 spec/support files spread ...basicAuth(user, pass). Untouched: first-paint-shell (browser contexts), ci/* (explicit Authorization header, the 5 grep hits were comments).
+- Live, 40 touched main-config files (190 tests): pass 2 180 passed / 6 red / 1 skipped / 3 did not run. Reds = sandbox: integrations-page x4 (integriq 404), header-search-is-core:136 (Deck), widget-picker-miniatures:112 (Talk communities). Pass 1 had 2 more = rig (ffmpeg link).
+- Probe 37 min after global setup, OCS account creation: old pattern 403, basicAuth 200.
+## Pre-existing, not caused here
+- api-direct/group-shared-dashboards (excluded config, Newman's scope): 2 failed / 2 skipped on main and on the branch alike ('Created dashboard must have a UUID'); member/non-member contexts now really sign in as those accounts (needed NC_MEMBER_PASS/NC_NONMEMBER_PASS: 'member'/'nonmember' fail the password policy).
