@@ -5,7 +5,7 @@
   "or a file naming OCA\\OpenRegister\\AppInfo\\ that is not listed here. Entries that no longer occur are",
   "allowed; a cleanup PR regenerates the file to shrink it. Never add an entry to get a green build."
  ],
- "generated_on": "eadf3e2dd519",
+ "generated_on": "a6194ba3ff74",
  "components": "sigrid.components.yaml",
  "scope_excludes": [
   ".*/[.]cache/.*",
@@ -364,7 +364,6 @@
   "lib/Controller/MapLinksController.php -> lib/Controller/Support/LinkedSourceResponses.php",
   "lib/Controller/MapLinksController.php -> lib/Controller/Support/ObjectLinkRoute.php",
   "lib/Controller/MessageDispatchController.php -> lib/Notifications/Controller/Support/ReadableObject.php",
-  "lib/Controller/MessageDispatchController.php -> lib/Notifications/Service/Notification/ScheduledMessageScheduler.php",
   "lib/Controller/MigrationPacksController.php -> lib/Controller/Support/ControllerSession.php",
   "lib/Controller/ObjectActionsController.php -> lib/Service/WriteCause.php",
   "lib/Controller/ObjectFavouriteController.php -> lib/Controller/Support/ObjectLinkRoute.php",
@@ -1633,8 +1632,6 @@
   "lib/Service/Operations/OperationsJobsService.php -> lib/Search/BackgroundJob/SearchJobHandlesInterface.php",
   "lib/Service/Operations/OperationsJobsService.php -> lib/Service/Operations/JobRunContext.php",
   "lib/Service/Operations/OperationsJobsService.php -> lib/Service/Operations/JobRunStart.php",
-  "lib/Service/OperationsConsoleNotifications.php -> lib/Notifications/Db/NotificationHistoryMapperInterface.php",
-  "lib/Service/OperationsConsoleNotifications.php -> lib/Notifications/Db/QueuedNotificationMapperInterface.php",
   "lib/Service/OperationsConsoleService.php -> lib/BackgroundJob/ProcessesJobHandlesInterface.php",
   "lib/Service/OperationsConsoleService.php -> lib/BackgroundJob/RecordsItsRuns.php",
   "lib/Service/Party/PartyHolding.php -> lib/Db/ContactLink.php",
