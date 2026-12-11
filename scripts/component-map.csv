@@ -457,7 +457,7 @@ Controller/Support/ConfigurationsControllerServices.php,16,Controller,Configurat
 Controller/Support/ContactsControllerServices.php,10,Controller,Integrations,Integrations/Controller/Support/ContactsControllerServices.php,0,,Integrations
 Controller/Support/ContactsDomain.php,16,Controller,Integrations,Integrations/Controller/Support/ContactsDomain.php,0,,Integrations
 Controller/Support/ContactsPlatform.php,16,Controller,Integrations,Integrations/Controller/Support/ContactsPlatform.php,0,,Integrations
-Controller/Support/ControllerSession.php,21,Controller,Service,Service/Controller/Support/ControllerSession.php,0,,Core
+Controller/Support/ControllerSession.php,21,Controller,Service,Service/Controller/Support/ControllerSession.php,0,,Kernel
 Controller/Support/ConversationControllerServices.php,11,Controller,Platform,Platform/Controller/Support/ConversationControllerServices.php,0,,Platform
 Controller/Support/ConversationDomain.php,12,Controller,Platform,Platform/Controller/Support/ConversationDomain.php,0,,Platform
 Controller/Support/ConversationFailure.php,20,Controller,Platform,Platform/Controller/Support/ConversationFailure.php,0,,Platform
@@ -3440,7 +3440,7 @@ Service/ScheduledReportService.php,693,Service,Configuration,Configuration/Servi
 Service/Schema/MigrationPlanResult.php,30,Service,Service,Service/Schema/MigrationPlanResult.php,0,,Core
 Service/Schema/PropertyConversionService.php,132,Service,Service,Service/Schema/PropertyConversionService.php,0,,Core
 Service/Schema/PropertyDefinitionPair.php,26,Service,Service,Service/Schema/PropertyDefinitionPair.php,0,,Core
-Service/Schema/SchemaChangeSet.php,39,Service,Service,Service/Schema/SchemaChangeSet.php,0,431,Core
+Service/Schema/SchemaChangeSet.php,39,Service,Service,Service/Schema/SchemaChangeSet.php,0,431,Kernel
 Service/Schema/SchemaDiffRun.php,79,Service,Service,Service/Schema/SchemaDiffRun.php,0,,Core
 Service/Schema/SchemaDiffService.php,227,Service,Service,Service/Schema/SchemaDiffService.php,0,95,Core
 Service/Schema/SchemaMigrationPlanner.php,233,Service,Service,Service/Schema/SchemaMigrationPlanner.php,0,92,Core
@@ -5126,7 +5126,7 @@ Service/Lifecycle/TransitionActor.php,,Service,,,,,Kernel
 Service/Lifecycle/TransitionMove.php,,Service,,,,,Kernel
 Service/Flow/Timer/EscalationNotice.php,,Service,,,,,Processes
 Service/Flow/Timer/TimerFiring.php,,Service,,,,,Processes
-Service/Security/SafeFetchUrl.php,,Service,,,,,Core
+Service/Security/SafeFetchUrl.php,,Service,,,,,Kernel
 Service/Capability/ToolReachLevels.php,,Service,,,,,Integrations
 Db/AuditTrail/ObjectAuditEvent.php,,Db,,,,,Core
 Db/AuditTrail/ObjectAuditEventOptions.php,,Db,,,,,Core
@@ -5140,7 +5140,7 @@ Kernel/Contracts/AdminSettingDelegation.php,,Kernel,,,,,Kernel
 Kernel/Contracts/SystemAuditLineInterface.php,,Kernel,,,,,Kernel
 Controller/Support/SearchTrailControllerServices.php,,Controller,,,,,Compliance
 Controller/Support/XwikiLinksControllerServices.php,,Controller,,,,,Integrations
-Service/Configuration/AppSettingsAccess.php,,Service,,,,,Core
+Service/Configuration/AppSettingsAccess.php,,Service,,,,,Kernel
 BackgroundJob/Support/DeferredObjectEventActor.php,,BackgroundJob,,,,,Core
 BackgroundJob/Support/DeferredObjectEventLookup.php,,BackgroundJob,,,,,Core
 BackgroundJob/Support/DeferredObjectEventPlatform.php,,BackgroundJob,,,,,Core
@@ -5727,3 +5727,6 @@ Db/AuditTrail/AuditTrailSealedForm.php,,Db,,,,,Kernel
 Db/AuditTrail/AuditTrailFieldTypes.php,,Db,,,,,Kernel
 Kernel/Contracts/Core/PersonalStateSectionInterface.php,,Kernel,,,,,Core
 Search/Service/ViewPersonalState.php,,Search,,,,,Search
+Service/Schema/IncomingDefinition.php,,Service,,,,,Kernel
+Service/Schema/SchemaChangeRecord.php,,Service,,,,,Kernel
+Db/Schema/VocabularyEntries.php,,Db,,,,,Kernel
