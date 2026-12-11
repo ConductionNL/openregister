@@ -1702,6 +1702,7 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 	 *
 	 * @param ObjectEntity|string $object The object or object ID
 	 * @param string|int $file The path to the file or file ID to publish
+	 * @param \DateTime|null $depublished When the publication ends, or null for no end
 	 *
 	 * @return File The published file
 	 *
@@ -1715,10 +1716,11 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 	 * @spec exclude File publish via public share; deferred to the file-actions FilePublishingHandler
 	 *   follow-up pass (see file-actions tasks.md DROP list).
 	 */
-	public function publishFile(ObjectEntity|string $object, string|int $file): File {
+	public function publishFile(ObjectEntity|string $object, string|int $file, ?\DateTime $depublished=null): File {
 		return $this->filePublishingHandler->publishFile(
 			object: $object,
-			file: $file
+			file: $file,
+			depublished: $depublished
 		);
 	}//end publishFile()
 
