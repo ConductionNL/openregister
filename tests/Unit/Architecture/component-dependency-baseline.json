@@ -5,7 +5,7 @@
   "or a file naming OCA\\OpenRegister\\AppInfo\\ that is not listed here. Entries that no longer occur are",
   "allowed; a cleanup PR regenerates the file to shrink it. Never add an entry to get a green build."
  ],
- "generated_on": "0a1d2619f235",
+ "generated_on": "1944fcd0203e",
  "components": "sigrid.components.yaml",
  "scope_excludes": [
   ".*/[.]cache/.*",
@@ -138,7 +138,6 @@
  ],
  "forbidden_edges": [
   "lib/AppHost/Scheduling/ApplicationRegister.php -> lib/Db/SchemaCatalogInterface.php",
-  "lib/AppHost/Scheduling/CompiledScheduleFlow.php -> lib/AppHost/Scheduling/ScheduleDescriptor.php",
   "lib/AppHost/Scheduling/ScheduleFlowSync.php -> lib/AppHost/Scheduling/CronScheduleEvaluator.php",
   "lib/AppHost/Scheduling/ScheduleFlowSync.php -> lib/AppHost/Scheduling/ScheduleActionNodes.php",
   "lib/AppHost/Scheduling/ScheduleFlowSync.php -> lib/AppHost/Scheduling/ScheduleDescriptor.php",
@@ -333,6 +332,8 @@
   "lib/Controller/EndpointsController.php -> lib/Controller/Support/ControllerSession.php",
   "lib/Controller/EntityRelationsController.php -> lib/Controller/Support/ControllerSession.php",
   "lib/Controller/EntityRelationsController.php -> lib/Controller/Trait/RequiresJsonBodyTrait.php",
+  "lib/Controller/EntityRelationsController.php -> lib/Db/EmailLink.php",
+  "lib/Controller/EntityRelationsController.php -> lib/Db/EmailLinkMapperInterface.php",
   "lib/Controller/EntityRelationsController.php -> lib/Db/EntityRelation.php",
   "lib/Controller/EntityRelationsController.php -> lib/Db/SchemaCatalogInterface.php",
   "lib/Controller/FederatedConfigController.php -> lib/Controller/Support/ControllerSession.php",
@@ -443,6 +444,7 @@
   "lib/Controller/Support/EndpointsControllerServices.php -> lib/Controller/Support/ControllerSession.php",
   "lib/Controller/Support/EntityRelationPatch.php -> lib/Db/EntityRelation.php",
   "lib/Controller/Support/EntityRelationsDomain.php -> lib/Service/Object/PermissionHandlerInterface.php",
+  "lib/Controller/Support/EntityRelationsLinks.php -> lib/Db/EmailLinkMapperInterface.php",
   "lib/Controller/Support/EntityRelationsMappers.php -> lib/Db/SchemaCatalogInterface.php",
   "lib/Controller/Support/EntityRelationsPlatform.php -> lib/Controller/Support/ControllerSession.php",
   "lib/Controller/Support/FederatedConfigControllerServices.php -> lib/Controller/Support/ControllerSession.php",
@@ -871,7 +873,6 @@
   "lib/Listener/ReferenceCardDeclarationCheckListener.php -> lib/Service/Reference/ReferenceCardDeclaration.php",
   "lib/Listener/Registrar/AccessListenerRegistrar.php -> lib/Listener/CoreListenerRegistrar.php",
   "lib/Listener/Registrar/ComplianceListenerRegistrar.php -> lib/Db/SchemaMapper/SchemaDeclarationChecksEvent.php",
-  "lib/Listener/Registrar/FlowsListenerRegistrar.php -> lib/ContextChat/ContextChatRegistrar.php",
   "lib/Listener/RequiredWhenListener.php -> lib/Listener/Support/EventSchemaLookup.php",
   "lib/Listener/RequiredWhenListener.php -> lib/Service/Schemas/RequiredWhenDeclaration.php",
   "lib/Listener/SchemaDeclarationChecksListener.php -> lib/Db/SchemaMapper/AdvisoryAnnotationChecks.php",

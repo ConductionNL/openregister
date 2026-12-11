@@ -134,6 +134,7 @@
   "lib/Db/DeleteByObjectTrait.php",
   "lib/Db/DraftVersion.php",
   "lib/Db/EmailLink.php",
+  "lib/Db/EmailLinkMapperInterface.php",
   "lib/Db/EmptyJsonHydration.php",
   "lib/Db/EntityRelation.php",
   "lib/Db/FilesMapperRegistrar.php",
@@ -611,7 +612,6 @@
   "lib/Kernel/Contracts/Integrations/ApplicationRecordsInterface.php",
   "lib/Kernel/Contracts/Integrations/BuiltInToolProvidersInterface.php",
   "lib/Kernel/Contracts/Integrations/CredentialBrokerInterface.php",
-  "lib/Kernel/Contracts/Integrations/EmailLinkParentInterface.php",
   "lib/Kernel/Contracts/Integrations/LeafClientBundlesInterface.php",
   "lib/Kernel/Contracts/Integrations/MappingLookupInterface.php",
   "lib/Kernel/Contracts/Integrations/MappingRunnerInterface.php",
@@ -1288,7 +1288,7 @@
   "Configuration": 540,
   "Core": 25420,
   "Files": 279,
-  "Integrations": 3137,
+  "Integrations": 3154,
   "Kernel": 11291,
   "Notifications": 1202,
   "Platform": 0,
@@ -1905,6 +1905,6 @@
   "lib/Support/UnknownFilterKeys.php"
  ],
  "kernel_loc": 13381,
- "total_loc": 549865,
+ "total_loc": 549859,
  "violation_degree": 0.0037
 }
