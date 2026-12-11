@@ -29,7 +29,7 @@ use OCA\OpenRegister\Controller\Support\ObjectIntegrationsDomain;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
-use OCA\OpenRegister\Notifications\Service\TimelineVisibilityServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectTimelineInterface;
 use OCA\OpenRegister\Service\Integration\IntegrationCatalogueInterface;
 use OCA\OpenRegister\Service\Integration\IntegrationCreateIdempotency;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
@@ -119,7 +119,7 @@ final class IntegrationControllersWiring {
 				schemaMapper: $container->get(SchemaMapperInterface::class)
 			),
 			access: new ObjectIntegrationsAccess(
-				visibility: $container->get(TimelineVisibilityServiceInterface::class),
+				visibility: $container->get(ObjectTimelineInterface::class),
 				permissions: $container->get(ObjectAccessInterface::class)
 			),
 			logger: $container->get('Psr\Log\LoggerInterface'),
