@@ -42,10 +42,11 @@ use OCA\OpenRegister\Kernel\Contracts\CapacityPolicyReaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\FileSettingsReaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\Files\FileSettingRulesInterface;
 use OCA\OpenRegister\Kernel\Contracts\Files\RedactionSettingsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Processes\ProcessSettingKeysInterface;
+use OCA\OpenRegister\Kernel\Contracts\Processes\ReviewPolicySettingsInterface;
 use OCA\OpenRegister\Kernel\Contracts\UploadSettingsReaderInterface;
-use OCA\OpenRegister\Service\Decision\ReviewAnnotationValidator;
-use OCA\OpenRegister\Service\Decision\ReviewPolicy;
 use OCP\IAppConfig;
+use Psr\Container\ContainerInterface;
 use RuntimeException;
 use Throwable;
 
@@ -202,6 +203,9 @@ class FileSettingsHandler implements
 	 * @param OwnSettingsChangeRecorder|null $changeRecorder Records every save on the audit trail (openregister#4100).
 	 * @param EntityPatternSetSetting|null $patternSets The enabled jurisdiction pattern sets; without one the default is none.
 	 * @param FileSettingRulesInterface|null $rules Files' rules for the archive bounds, mask forms and pattern sets; the container always gives them.
+	 * @param ContainerInterface|null      $container   Resolves the review policy port when a review default is saved.
+	 *                                                  Looked up then, not injected: the policy's implementation reads
+	 *                                                  the instance default through this handler.
 	 *
 	 * @return void
 	 */
@@ -210,6 +214,7 @@ class FileSettingsHandler implements
 		private readonly ?OwnSettingsChangeRecorder $changeRecorder = null,
 		private readonly ?EntityPatternSetSetting $patternSets = null,
 		private readonly ?FileSettingRulesInterface $rules = null,
+		private readonly ?ContainerInterface $container = null,
 	) {
 	}//end __construct()
 
@@ -564,7 +569,7 @@ class FileSettingsHandler implements
 			$fileConfig[self::UPLOAD_KEY] = self::submittedUpload(submitted: $fileData[self::UPLOAD_KEY]);
 		}
 		$fileConfig['openAnonymiserUsername'] = trim((string) $fileConfig['openAnonymiserUsername']);
-		$fileConfig[ReviewPolicy::SETTINGS_KEY] = $this->reviewDefault(fileData: $fileData);
+		$fileConfig[ProcessSettingKeysInterface::REVIEW_POLICY_SETTINGS_KEY] = $this->reviewDefault(fileData: $fileData);
 		$fileConfig[self::ANONYMISATION_KEY] = $this->submittedAnonymisation(fileData: $fileData);
 
 		$patternSets = $this->submittedPatternSets(fileData: $fileData);
@@ -946,21 +951,22 @@ class FileSettingsHandler implements
 	 * @spec openspec/specs/entity-relation-grondslagen/spec.md
 	 */
 	private function reviewDefault(array $fileData): ?array {
-		if (array_key_exists(ReviewPolicy::SETTINGS_KEY, $fileData) === false) {
+		if (array_key_exists(ProcessSettingKeysInterface::REVIEW_POLICY_SETTINGS_KEY, $fileData) === false) {
 			return $this->storedReviewDefault();
 		}
 
-		$declaration = $fileData[ReviewPolicy::SETTINGS_KEY];
+		$declaration = $fileData[ProcessSettingKeysInterface::REVIEW_POLICY_SETTINGS_KEY];
 		if ($declaration === null) {
 			return null;
 		}
 
-		$errors = (new ReviewAnnotationValidator())->validate(configuration: [ReviewPolicy::ANNOTATION => $declaration]);
-		if ($errors !== []) {
-			throw new InvalidArgumentException(implode(' ', array_column($errors, 'message')));
+		if ($this->container === null) {
+			throw new InvalidArgumentException('A review default cannot be checked without the review policy.');
 		}
 
-		return ReviewPolicy::fromDeclaration(declaration: $declaration)->toArray();
+		$reviewPolicy = $this->container->get(ReviewPolicySettingsInterface::class);
+
+		return $reviewPolicy->normalise(declaration: $declaration);
 	}//end reviewDefault()
 
 	/**
@@ -969,7 +975,7 @@ class FileSettingsHandler implements
 	 * @return array<string, mixed>|null The stored policy, or null when none is stored.
 	 */
 	private function storedReviewDefault(): ?array {
-		$stored = ($this->getFileSettingsOnly()[ReviewPolicy::SETTINGS_KEY] ?? null);
+		$stored = ($this->getFileSettingsOnly()[ProcessSettingKeysInterface::REVIEW_POLICY_SETTINGS_KEY] ?? null);
 		if (is_array($stored) === true) {
 			return $stored;
 		}

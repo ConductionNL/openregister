@@ -37,6 +37,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Notifications\Service\WebPush\HexIconService
  * @uses \OCA\OpenRegister\Notifications\NotificationsWiring
  * @uses   \OCA\OpenRegister\Notifications\Service\Notification\RuleReachRecorder
+ * @uses \OCA\OpenRegister\Notification\NotifierRegistrar
  */
 final class NotificationsRegistrarTest extends TestCase {
 
@@ -83,7 +84,7 @@ final class NotificationsRegistrarTest extends TestCase {
 			$expected[] = ['alias' => $contract, 'target' => $service];
 		}
 
-		$this->assertCount(27, $expected);
+		$this->assertCount(30, $expected);
 		$this->assertSame(\OCA\OpenRegister\Notifications\Service\Timeline\TimelineAudience::class, NotificationsRegistrar::BINDINGS[\OCA\OpenRegister\Kernel\Contracts\AudienceGroupCheckInterface::class]);
 		$this->assertSame($expected, $context->aliases);
 	}//end testEveryInterfaceIsBoundToItsImplementation()

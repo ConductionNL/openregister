@@ -63,8 +63,8 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Exception\ValidationException
  * @uses   \OCA\OpenRegister\Service\Object\FileWriteGuard
  * @uses \OCA\OpenRegister\Db\AuditTrail\NamedActor
- * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent
- * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntryOptions
  * @uses \OCA\OpenRegister\Db\RegisterSchema
  * @uses \OCA\OpenRegister\Db\SchemaCatalog
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
@@ -231,7 +231,7 @@ class SchemaTeardownKeptRowsTest extends TestCase {
 		$this->magicMapper->expects($this->never())->method('deleteAllIn');
 		$this->magicMapper->expects($this->never())->method('dropTable');
 		$this->schemaMapper->expects($this->never())->method('delete');
-		$this->auditTrailMapper->expects($this->never())->method('recordObjectEvent');
+		$this->auditTrailMapper->expects($this->never())->method('writeObjectEvent');
 	}//end expectNothingTouched()
 
 	/**
@@ -241,13 +241,11 @@ class SchemaTeardownKeptRowsTest extends TestCase {
 	 */
 	private function recordAuditEntries(): \ArrayObject {
 		$entries = new \ArrayObject();
-		$this->auditTrailMapper->method('recordObjectEvent')->willReturnCallback(AuditTrailEvents::positional(
+		$this->auditTrailMapper->method('writeObjectEvent')->willReturnCallback(AuditTrailEvents::positional(
 			function (ObjectEntity $object, string $action, array $context, ?string $actorId = null, ?string $actorName = null) use ($entries) {
 				$entries->append(
 					['object' => $object, 'action' => $action, 'context' => $context, 'actor' => $actorId, 'name' => $actorName]
 				);
-
-				return new \OCA\OpenRegister\Db\AuditTrail();
 			}
 		));
 
@@ -419,11 +417,9 @@ class SchemaTeardownKeptRowsTest extends TestCase {
 				$events->append('commit');
 			}
 		);
-		$this->auditTrailMapper->method('recordObjectEvent')->willReturnCallback(AuditTrailEvents::positional(
+		$this->auditTrailMapper->method('writeObjectEvent')->willReturnCallback(AuditTrailEvents::positional(
 			static function (ObjectEntity $object, string $action) use ($events) {
 				$events->append($action);
-
-				return new \OCA\OpenRegister\Db\AuditTrail();
 			}
 		));
 

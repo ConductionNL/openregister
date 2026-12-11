@@ -36,6 +36,35 @@
                 "context": {
                     "flow": "flow-1"
                 }
+            },
+            {
+                "container.get": "OCA\\OpenRegister\\Db\\FlowMapperInterface"
+            },
+            {
+                "flows.findByUuid": "flow-1"
+            },
+            {
+                "container.get": "OCA\\OpenRegister\\Db\\FlowMapperInterface"
+            },
+            {
+                "container.get": "OCA\\OpenRegister\\Service\\Flow\\FlowNodePreflight"
+            },
+            {
+                "flows.findByUuid": "flow-1"
+            },
+            {
+                "preflight.inspect": {
+                    "nodes": [
+                        {
+                            "id": "a"
+                        }
+                    ],
+                    "edges": [
+                        {
+                            "from": "a"
+                        }
+                    ]
+                }
             }
         ]
     },
@@ -94,6 +123,35 @@
             },
             {
                 "versions.findPublished": "flow-1"
+            },
+            {
+                "container.get": "OCA\\OpenRegister\\Db\\FlowMapperInterface"
+            },
+            {
+                "flows.findByUuid": "flow-1"
+            },
+            {
+                "container.get": "OCA\\OpenRegister\\Db\\FlowMapperInterface"
+            },
+            {
+                "container.get": "OCA\\OpenRegister\\Service\\Flow\\FlowNodePreflight"
+            },
+            {
+                "flows.findByUuid": "flow-1"
+            },
+            {
+                "preflight.inspect": {
+                    "nodes": [
+                        {
+                            "id": "a"
+                        }
+                    ],
+                    "edges": [
+                        {
+                            "from": "a"
+                        }
+                    ]
+                }
             }
         ]
     },
@@ -638,6 +696,84 @@
                         ""
                     ]
                 }
+            }
+        ]
+    },
+    "testDispatchMatchesTheRecording dead end, test run of an unpublished draft": {
+        "outcome": {
+            "thrown": "OCA\\OpenRegister\\Service\\Flow\\FlowDeadEnd",
+            "message": "This flow is not runnable: nodes \"b\", \"\" have no outgoing edge and does not end the flow, so a run would stop there and still be reported as completed. Connect them, give them a terminal step type, or mark them \"exit\": true if stopping there is deliberate."
+        },
+        "calls": [
+            {
+                "container.get": "OCA\\OpenRegister\\Db\\FlowVersionMapperInterface"
+            },
+            {
+                "versions.findPublished": "flow-1"
+            },
+            {
+                "container.get": "OCA\\OpenRegister\\Db\\FlowMapperInterface"
+            },
+            {
+                "flows.findByUuid": "flow-1"
+            },
+            {
+                "container.get": "OCA\\OpenRegister\\Db\\FlowMapperInterface"
+            },
+            {
+                "container.get": "OCA\\OpenRegister\\Service\\Flow\\FlowNodePreflight"
+            },
+            {
+                "flows.findByUuid": "flow-1"
+            },
+            {
+                "preflight.inspect": {
+                    "nodes": [
+                        {
+                            "id": "a"
+                        }
+                    ],
+                    "edges": [
+                        {
+                            "from": "a"
+                        }
+                    ]
+                }
+            },
+            {
+                "flows.update": {
+                    "status": "error",
+                    "message": "This flow is not runnable: nodes \"b\", \"\" have no outgoing edge and does not end the flow, so a run would stop there and still be reported as completed. Connect them, give them a terminal step type, or mark them \"exit\": true if stopping there is deliberate."
+                }
+            },
+            {
+                "log.warning": "[FlowRunVersionPin] Refused to queue a flow with a dead end",
+                "context": {
+                    "flow": "flow-1",
+                    "nodes": [
+                        "b",
+                        ""
+                    ]
+                }
+            }
+        ]
+    },
+    "testDispatchMatchesTheRecording nothing published, test run, flow not found": {
+        "outcome": {
+            "version": null
+        },
+        "calls": [
+            {
+                "container.get": "OCA\\OpenRegister\\Db\\FlowVersionMapperInterface"
+            },
+            {
+                "versions.findPublished": "flow-1"
+            },
+            {
+                "container.get": "OCA\\OpenRegister\\Db\\FlowMapperInterface"
+            },
+            {
+                "flows.findByUuid": "flow-1"
             }
         ]
     },

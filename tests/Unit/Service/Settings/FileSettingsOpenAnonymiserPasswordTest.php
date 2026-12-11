@@ -41,6 +41,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\Settings\EntityPatternSetSetting
  * @uses \OCA\OpenRegister\Files\Service\TextExtraction\ExtractionCeiling
  * @uses \OCA\OpenRegister\Kernel\Contracts\CapacityPolicy
+ * @uses \OCA\OpenRegister\Files\Service\FileSettingRules
  */
 class FileSettingsOpenAnonymiserPasswordTest extends TestCase {
 

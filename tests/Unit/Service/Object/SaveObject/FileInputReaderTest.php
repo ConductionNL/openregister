@@ -15,6 +15,7 @@ use OCA\OpenRegister\Service\Object\SaveObject\FileFormat;
 use Exception;
 use OCA\OpenRegister\Service\Object\SaveObject\FileInputReader;
 use OCA\OpenRegister\Service\Object\SaveObject\FilePropertyLog;
+use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -89,6 +90,37 @@ final class FileInputReaderTest extends TestCase {
 		$uri = 'data:text/plain;base64,' . base64_encode('up');
 		$this->assertSame(['many' => ['kept', $uri], 'one' => $uri], $data);
 	}//end testInjectsUploads()
+
+	/**
+	 * An upload that is gone, or that cannot be read, fails the request and names the field.
+	 *
+	 * @return void
+	 */
+	public function testAnUploadThatCannotBeReadFailsNamingTheField(): void {
+		$gone = ['name' => 'a', 'type' => 'text/plain', 'tmp_name' => sys_get_temp_dir() . '/or-reader-gone-' . bin2hex(random_bytes(4)), 'error' => UPLOAD_ERR_OK, 'size' => 2];
+		try {
+			$this->reader()->injectUploads(['one' => $gone], []);
+			$this->fail('A missing upload was injected');
+		} catch (Exception $e) {
+			$this->assertSame("Failed to read uploaded file for field 'one'", $e->getMessage());
+		}
+
+		$tmp = tempnam(sys_get_temp_dir(), 'or-reader-');
+		file_put_contents($tmp, 'up');
+		FunctionShadow::override(
+			'file_get_contents',
+			static fn (array $args, callable $real): string|false => ($args[0] === $tmp) ? false : $real(...$args)
+		);
+		try {
+			$this->reader()->injectUploads(['two' => ['tmp_name' => $tmp] + $gone], []);
+			$this->fail('An unreadable upload was injected');
+		} catch (Exception $e) {
+			$this->assertSame("Failed to read uploaded file for field 'two'", $e->getMessage());
+		} finally {
+			FunctionShadow::reset();
+			unlink($tmp);
+		}
+	}//end testAnUploadThatCannotBeReadFailsNamingTheField()
 
 	/**
 	 * Array notation on a field the data does not hold yet starts a list.

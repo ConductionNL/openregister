@@ -50,6 +50,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\File\ArchiveBounds
  * @uses \OCA\OpenRegister\Service\Settings\AnonymisationSettingsNormaliser
  * @uses \OCA\OpenRegister\Service\Settings\EntityPatternSetSetting
+ * @uses \OCA\OpenRegister\Files\Service\FileSettingRules
  */
 class FileSettingsContractTest extends TestCase {
 

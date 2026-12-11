@@ -15,6 +15,7 @@ The system SHALL register `AnalyticsProvider` with id='analytics', group='workfl
 
 - **WHEN** the integration registry is enumerated
 - **THEN** the system MUST include a provider with id='analytics', group='workflow', requiredApp='analytics', and storage='link-table'
+- @e2e exclude a provider method's return value with no screen of its own; asserted by LeafProvidersMetadataTest::testGreenfieldProviderContract (analytics row: id analytics, group workflow, required app analytics, storage link-table)
 
 ### Requirement: Embedded Chart Rendering via Shared Library
 
@@ -68,4 +69,5 @@ The provider SHALL declare `requiresPermission() === null`; Analytics ACLs gover
 
 - **WHEN** a user accesses the analytics integration
 - **THEN** the system MUST defer access control to Analytics' own ACLs
+- @e2e exclude a provider method's return value with no screen of its own; asserted by LeafProvidersMetadataTest::testGreenfieldProviderContract (requiresPermission is null for every leaf, analytics included)
 

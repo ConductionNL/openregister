@@ -450,7 +450,7 @@ final class IntegrationWiring {
 		$context->registerService(
 			PropertySemanticReferenceValidator::class,
 			static fn (ContainerInterface $container) => new PropertySemanticReferenceValidator(
-				jsonLd: $container->get(\OCA\OpenRegister\Service\JsonLd\JsonLdContextService::class),
+				jsonLd: $container->get(\OCA\OpenRegister\Kernel\Contracts\Core\AbsoluteIriCheckInterface::class),
 			)
 		);
 	}//end registerValidators()
