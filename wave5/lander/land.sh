@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Land open wave 5 PRs on openregister main, one at a time, oldest first.
 # Run from an openregister checkout with vendor/ and node_modules/ installed.
-#   land.sh            every open PR whose branch starts with cloud/mod-X
+#   land.sh            every open PR whose branch is cloud/mod-X<nn>-* or cloud/mod-Y<nn>-*
 #   land.sh <pr>...    only these, in this order
 #   DRY=1 land.sh ...  verify and push the catch-up, but do not merge
 # Per PR: merge origin/main in, resolve the generated files, regenerate the maps, re-record the
@@ -19,11 +19,11 @@ ok() { vendor/bin/phpunit --no-coverage "$1" 2>&1 | grep -E '^(OK|Tests:)' | tai
 stan() { [ -n "$1" ] && vendor/bin/phpstan analyse --no-progress --error-format=raw $1 2>/dev/null | sed -E 's/:[0-9]+:/:/' | sort -u; }
 
 if [ $# -eq 0 ]; then
-	set -- $(gh pr list -R $REPO --state open --limit 100 --search "head:cloud/mod-X sort:created-asc" --json number,headRefName -q '.[]|select(.headRefName|startswith("cloud/mod-X"))|.number')
+	set -- $(gh api "repos/$REPO/pulls?state=open&per_page=100&sort=created&direction=asc" -q '.[]|select(.head.ref|test("^cloud/mod-[XY][0-9][0-9]-"))|.number')
 fi
 RESULTS=""
 for p in "$@"; do
-	br=$(gh pr view "$p" -R $REPO --json headRefName,state -q 'select(.state=="OPEN")|.headRefName')
+	br=$(gh api "repos/$REPO/pulls/$p" -q 'select(.state=="open")|.head.ref')
 	[ -n "$br" ] || { echo "$p not open"; continue; }
 	git fetch -q origin main "+refs/heads/$br:refs/remotes/origin/$br" || { red "fetch failed"; continue; }
 	git checkout -q --detach origin/main
@@ -71,7 +71,7 @@ for p in "$@"; do
 	git push -q origin "$br" 2>&1 | grep -v '^remote' || true
 	h=$(git rev-parse HEAD)
 	[ "${DRY:-0}" = 1 ] && { echo "DRY $p green at $h"; RESULTS="$RESULTS\n$p GREEN-DRY"; continue; }
-	t=$(gh pr view "$p" -R $REPO --json title -q .title)
+	t=$(gh api "repos/$REPO/pulls/$p" -q .title)
 	r=$(gh api -X PUT "repos/$REPO/pulls/$p/merge" -f merge_method=squash -f sha="$h" -f commit_title="$t (#$p) [skip ci]" -q .sha 2>&1)
 	case "$r" in [0-9a-f]*) echo "LANDED $p ${r:0:10}"; RESULTS="$RESULTS\n$p LANDED ${r:0:10}" ;; *) red "merge refused: ${r:0:120}" ;; esac
 	git fetch -q origin main

@@ -1,0 +1,88 @@
+id	round	design	expected_reduction	files	key	title
+Y00	1	wave6/DESIGN.md	-806	1	Y00	Configuration callers of Files reach it through lib/Kernel/Contracts/Files/
+Y01	1	wave6/DESIGN.md	-700	4	Y01	Platform callers of Search reach it through lib/Kernel/Contracts/Search/
+Y02	1	wave6/DESIGN.md	-1075	8	Y02	Processes callers of Compliance reach it through lib/Kernel/Contracts/Compliance/ (1/2)
+Y03	1	wave6/DESIGN.md	-1075	8	Y03	Processes callers of Compliance reach it through lib/Kernel/Contracts/Compliance/ (2/2)
+Y04	1	wave6/DESIGN.md	-1205	9	Y04	Configuration callers of Processes reach it through lib/Kernel/Contracts/Processes/
+Y05	2	wave6/DESIGN.md	-1596	14	Y05	Configuration callers of Compliance reach it through lib/Kernel/Contracts/Compliance/
+Y06	1	wave6/DESIGN.md	-312	3	Y06	Configuration callers of Search reach it through lib/Kernel/Contracts/Search/
+Y07	2	wave6/DESIGN.md	-199	2	Y07	Platform callers of Files reach it through lib/Kernel/Contracts/Files/
+Y08	1	wave6/DESIGN.md	-861	11	Y08	Processes callers of Integrations reach it through lib/Kernel/Contracts/Integrations/ (1/3)
+Y09	2	wave6/DESIGN.md	-861	11	Y09	Processes callers of Integrations reach it through lib/Kernel/Contracts/Integrations/ (2/3)
+Y10	1	wave6/DESIGN.md	-783	10	Y10	Processes callers of Integrations reach it through lib/Kernel/Contracts/Integrations/ (3/3)
+Y11	2	wave6/DESIGN.md	-410	6	Y11	Configuration callers of Notifications reach it through lib/Kernel/Contracts/Notifications/
+Y12	1	wave6/DESIGN.md	-906	14	Y12	Configuration callers of Core reach it through lib/Kernel/Contracts/Core/ (1/9)
+Y13	3	wave6/DESIGN.md	-906	14	Y13	Configuration callers of Core reach it through lib/Kernel/Contracts/Core/ (2/9)
+Y14	3	wave6/DESIGN.md	-906	14	Y14	Configuration callers of Core reach it through lib/Kernel/Contracts/Core/ (3/9)
+Y15	3	wave6/DESIGN.md	-906	14	Y15	Configuration callers of Core reach it through lib/Kernel/Contracts/Core/ (4/9)
+Y16	3	wave6/DESIGN.md	-906	14	Y16	Configuration callers of Core reach it through lib/Kernel/Contracts/Core/ (5/9)
+Y17	2	wave6/DESIGN.md	-906	14	Y17	Configuration callers of Core reach it through lib/Kernel/Contracts/Core/ (6/9)
+Y18	2	wave6/DESIGN.md	-906	14	Y18	Configuration callers of Core reach it through lib/Kernel/Contracts/Core/ (7/9)
+Y19	3	wave6/DESIGN.md	-841	13	Y19	Configuration callers of Core reach it through lib/Kernel/Contracts/Core/ (8/9)
+Y20	3	wave6/DESIGN.md	-841	13	Y20	Configuration callers of Core reach it through lib/Kernel/Contracts/Core/ (9/9)
+Y21	3	wave6/DESIGN.md	-512	8	Y21	Platform callers of Processes reach it through lib/Kernel/Contracts/Processes/
+Y22	1	wave6/DESIGN.md	-337	6	Y22	Integrations callers of Compliance reach it through lib/Kernel/Contracts/Compliance/
+Y23	1	wave6/DESIGN.md	-50	1	Y23	Kernel stops naming Core classes
+Y24	3	wave6/DESIGN.md	-566	13	Y24	Processes callers of Notifications reach it through lib/Kernel/Contracts/Notifications/
+Y25	1	wave6/DESIGN.md	-331	8	Y25	Platform callers of Configuration reach it through lib/Kernel/Contracts/Configuration/ (2/2)
+Y26	4	wave6/DESIGN.md	-373	9	Y26	Platform callers of Configuration reach it through lib/Kernel/Contracts/Configuration/ (1/2)
+Y27	4	wave6/DESIGN.md	-418	12	Y27	Configuration callers of Integrations reach it through lib/Kernel/Contracts/Integrations/ (1/2)
+Y28	4	wave6/DESIGN.md	-383	11	Y28	Configuration callers of Integrations reach it through lib/Kernel/Contracts/Integrations/ (2/2)
+Y29	4	wave6/DESIGN.md	-485	15	Y29	Processes callers of Core reach it through lib/Kernel/Contracts/Core/ (1/12)
+Y30	2	wave6/DESIGN.md	-485	15	Y30	Processes callers of Core reach it through lib/Kernel/Contracts/Core/ (2/12)
+Y31	4	wave6/DESIGN.md	-485	15	Y31	Processes callers of Core reach it through lib/Kernel/Contracts/Core/ (3/12)
+Y32	3	wave6/DESIGN.md	-485	15	Y32	Processes callers of Core reach it through lib/Kernel/Contracts/Core/ (4/12)
+Y33	2	wave6/DESIGN.md	-485	15	Y33	Processes callers of Core reach it through lib/Kernel/Contracts/Core/ (5/12)
+Y34	1	wave6/DESIGN.md	-452	14	Y34	Processes callers of Core reach it through lib/Kernel/Contracts/Core/ (6/12)
+Y35	2	wave6/DESIGN.md	-452	14	Y35	Processes callers of Core reach it through lib/Kernel/Contracts/Core/ (7/12)
+Y36	4	wave6/DESIGN.md	-452	14	Y36	Processes callers of Core reach it through lib/Kernel/Contracts/Core/ (8/12)
+Y37	2	wave6/DESIGN.md	-452	14	Y37	Processes callers of Core reach it through lib/Kernel/Contracts/Core/ (9/12)
+Y38	1	wave6/DESIGN.md	-452	14	Y38	Processes callers of Core reach it through lib/Kernel/Contracts/Core/ (10/12)
+Y39	1	wave6/DESIGN.md	-452	14	Y39	Processes callers of Core reach it through lib/Kernel/Contracts/Core/ (11/12)
+Y40	4	wave6/DESIGN.md	-452	14	Y40	Processes callers of Core reach it through lib/Kernel/Contracts/Core/ (12/12)
+Y41	5	wave6/DESIGN.md	-374	12	Y41	Platform callers of Integrations reach it through lib/Kernel/Contracts/Integrations/ (1/2)
+Y42	2	wave6/DESIGN.md	-374	12	Y42	Platform callers of Integrations reach it through lib/Kernel/Contracts/Integrations/ (2/2)
+Y43	1	wave6/DESIGN.md	-184	6	Y43	Integrations callers of Notifications reach it through lib/Kernel/Contracts/Notifications/
+Y44	1	wave6/DESIGN.md	-456	15	Y44	Integrations callers of Core reach it through lib/Kernel/Contracts/Core/ (1/11)
+Y45	1	wave6/DESIGN.md	-456	15	Y45	Integrations callers of Core reach it through lib/Kernel/Contracts/Core/ (2/11)
+Y46	2	wave6/DESIGN.md	-456	15	Y46	Integrations callers of Core reach it through lib/Kernel/Contracts/Core/ (3/11)
+Y47	1	wave6/DESIGN.md	-456	15	Y47	Integrations callers of Core reach it through lib/Kernel/Contracts/Core/ (4/11)
+Y48	1	wave6/DESIGN.md	-456	15	Y48	Integrations callers of Core reach it through lib/Kernel/Contracts/Core/ (5/11)
+Y49	1	wave6/DESIGN.md	-426	14	Y49	Integrations callers of Core reach it through lib/Kernel/Contracts/Core/ (6/11)
+Y50	2	wave6/DESIGN.md	-426	14	Y50	Integrations callers of Core reach it through lib/Kernel/Contracts/Core/ (7/11)
+Y51	2	wave6/DESIGN.md	-426	14	Y51	Integrations callers of Core reach it through lib/Kernel/Contracts/Core/ (8/11)
+Y52	1	wave6/DESIGN.md	-426	14	Y52	Integrations callers of Core reach it through lib/Kernel/Contracts/Core/ (9/11)
+Y53	2	wave6/DESIGN.md	-426	14	Y53	Integrations callers of Core reach it through lib/Kernel/Contracts/Core/ (10/11)
+Y54	1	wave6/DESIGN.md	-426	14	Y54	Integrations callers of Core reach it through lib/Kernel/Contracts/Core/ (11/11)
+Y55	1	wave6/DESIGN.md	-120	4	Y55	Core callers of Search reach it through lib/Kernel/Contracts/Search/
+Y56	5	wave6/DESIGN.md	-88	3	Y56	Processes callers of Search reach it through lib/Kernel/Contracts/Search/
+Y57	1	wave6/DESIGN.md	-348	14	Y57	Files callers of Core reach it through lib/Kernel/Contracts/Core/ (1/4)
+Y58	1	wave6/DESIGN.md	-323	13	Y58	Files callers of Core reach it through lib/Kernel/Contracts/Core/ (2/4)
+Y59	1	wave6/DESIGN.md	-323	13	Y59	Files callers of Core reach it through lib/Kernel/Contracts/Core/ (3/4)
+Y60	1	wave6/DESIGN.md	-323	13	Y60	Files callers of Core reach it through lib/Kernel/Contracts/Core/ (4/4)
+Y61	1	wave6/DESIGN.md	-315	13	Y61	Notifications callers of Core reach it through lib/Kernel/Contracts/Core/ (1/2)
+Y62	1	wave6/DESIGN.md	-291	12	Y62	Notifications callers of Core reach it through lib/Kernel/Contracts/Core/ (2/2)
+Y63	1	wave6/DESIGN.md	-24	1	Y63	Core callers of Compliance reach it through lib/Kernel/Contracts/Compliance/
+Y64	1	wave6/DESIGN.md	-326	15	Y64	Search callers of Core reach it through lib/Kernel/Contracts/Core/ (1/4)
+Y65	1	wave6/DESIGN.md	-326	15	Y65	Search callers of Core reach it through lib/Kernel/Contracts/Core/ (2/4)
+Y66	1	wave6/DESIGN.md	-305	14	Y66	Search callers of Core reach it through lib/Kernel/Contracts/Core/ (3/4)
+Y67	1	wave6/DESIGN.md	-305	14	Y67	Search callers of Core reach it through lib/Kernel/Contracts/Core/ (4/4)
+Y68	1	wave6/DESIGN.md	-314	15	Y68	Compliance callers of Core reach it through lib/Kernel/Contracts/Core/ (1/8)
+Y69	1	wave6/DESIGN.md	-314	15	Y69	Compliance callers of Core reach it through lib/Kernel/Contracts/Core/ (2/8)
+Y70	1	wave6/DESIGN.md	-314	15	Y70	Compliance callers of Core reach it through lib/Kernel/Contracts/Core/ (3/8)
+Y71	1	wave6/DESIGN.md	-314	15	Y71	Compliance callers of Core reach it through lib/Kernel/Contracts/Core/ (4/8)
+Y72	1	wave6/DESIGN.md	-314	15	Y72	Compliance callers of Core reach it through lib/Kernel/Contracts/Core/ (5/8)
+Y73	1	wave6/DESIGN.md	-314	15	Y73	Compliance callers of Core reach it through lib/Kernel/Contracts/Core/ (6/8)
+Y74	1	wave6/DESIGN.md	-293	14	Y74	Compliance callers of Core reach it through lib/Kernel/Contracts/Core/ (7/8)
+Y75	1	wave6/DESIGN.md	-293	14	Y75	Compliance callers of Core reach it through lib/Kernel/Contracts/Core/ (8/8)
+Y76	6	wave6/DESIGN.md	-306	15	Y76	Platform callers of Core reach it through lib/Kernel/Contracts/Core/ (1/2)
+Y77	6	wave6/DESIGN.md	-306	15	Y77	Platform callers of Core reach it through lib/Kernel/Contracts/Core/ (2/2)
+Y78	1	wave6/DESIGN.md	-17	1	Y78	Integrations callers of Search reach it through lib/Kernel/Contracts/Search/
+Y79	7	wave6/DESIGN.md	-50	3	Y79	Platform callers of Notifications reach it through lib/Kernel/Contracts/Notifications/
+Y80	2	wave6/DESIGN.md	-136	9	Y80	Files callers of Compliance reach it through lib/Kernel/Contracts/Compliance/ (2/2)
+Y81	2	wave6/DESIGN.md	-151	10	Y81	Files callers of Compliance reach it through lib/Kernel/Contracts/Compliance/ (1/2)
+Y82	1	wave6/DESIGN.md	-29	2	Y82	Files callers of Search reach it through lib/Kernel/Contracts/Search/
+Y83	8	wave6/DESIGN.md	-38	3	Y83	Platform callers of Compliance reach it through lib/Kernel/Contracts/Compliance/
+Y84	1	wave6/DESIGN.md	-7	1	Y84	Compliance callers of Notifications reach it through lib/Kernel/Contracts/Notifications/
+Y85	2	wave6/DESIGN.md	-4	1	Y85	Search callers of Notifications reach it through lib/Kernel/Contracts/Notifications/
+Y86	1	wave6/DESIGN.md	-4	1	Y86	Files callers of Notifications reach it through lib/Kernel/Contracts/Notifications/
