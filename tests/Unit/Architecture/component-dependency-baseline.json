@@ -5,7 +5,7 @@
   "or a file naming OCA\\OpenRegister\\AppInfo\\ that is not listed here. Entries that no longer occur are",
   "allowed; a cleanup PR regenerates the file to shrink it. Never add an entry to get a green build."
  ],
- "generated_on": "3163bd991582",
+ "generated_on": "a6a4108f2a56",
  "components": "sigrid.components.yaml",
  "scope_excludes": [
   ".*/[.]cache/.*",
@@ -363,7 +363,6 @@
   "lib/Controller/OpenProjectLinksController.php -> lib/Controller/Support/ObjectLinkRoute.php",
   "lib/Controller/OperationsConsoleController.php -> lib/Controller/Support/ControllerSession.php",
   "lib/Controller/PartyController.php -> lib/Db/ContactLink.php",
-  "lib/Controller/PersonLookupController.php -> lib/Service/Integration/Providers/BrpPersonProviderInterface.php",
   "lib/Controller/PhotoLinksController.php -> lib/Controller/Support/LinkedSourceActions.php",
   "lib/Controller/PhotoLinksController.php -> lib/Controller/Support/LinkedSourceResponses.php",
   "lib/Controller/PhotoLinksController.php -> lib/Controller/Support/ObjectLinkRoute.php",
@@ -838,7 +837,6 @@
   "lib/Listener/HandoffDeclarationChecksListener.php -> lib/Db/SchemaMapper/SchemaDeclarationOrder.php",
   "lib/Listener/HandoffLifecycleListener.php -> lib/Listener/Support/EventSchemaLookup.php",
   "lib/Listener/HandoffLifecycleListener.php -> lib/Service/Handoff/HandoffServiceInterface.php",
-  "lib/Listener/HandoffQueueDrainListener.php -> lib/Service/Handoff/HandoffServiceInterface.php",
   "lib/Listener/LeafScriptListener.php -> lib/Service/EntryScripts.php",
   "lib/Listener/LifecycleInitialStateListener.php -> lib/Service/SystemOperationContext.php",
   "lib/Listener/LifecycleValidationListener.php -> lib/Service/Object/TransitionGate.php",
