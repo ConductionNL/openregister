@@ -49,7 +49,7 @@ use OCA\OpenRegister\Service\Flow\IFlowNode;
 use OCA\OpenRegister\Service\Flow\IFlowNodeConfigForm;
 use OCA\OpenRegister\Service\Flow\IFlowNodeConfigKeys;
 use OCA\OpenRegister\Service\Flow\IFlowNodeTaxonomy;
-use OCA\OpenRegister\Service\Handoff\HandoffService;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\ObjectHandoffInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\WriteCause;
 use OCP\IL10N;
@@ -88,14 +88,14 @@ class LinkObjectNode extends ObjectNodeBase implements IFlowNode, LinkObjectNode
 	/**
 	 * Constructor.
 	 *
-	 * @param ObjectOperationsInterface  $objects  The object write path.
-	 * @param HandoffService $handoffs The handoff engine.
-	 * @param IL10N          $l10n     Translations.
-	 * @param IURLGenerator  $urls     For the palette icon.
+	 * @param ObjectOperationsInterface $objects  The object write path.
+	 * @param ObjectHandoffInterface    $handoffs The handoff engine.
+	 * @param IL10N                     $l10n     Translations.
+	 * @param IURLGenerator             $urls     For the palette icon.
 	 */
 	public function __construct(
 		private readonly ObjectOperationsInterface $objects,
-		private readonly HandoffService $handoffs,
+		private readonly ObjectHandoffInterface $handoffs,
 		private readonly IL10N $l10n,
 		private readonly IURLGenerator $urls,
 	) {

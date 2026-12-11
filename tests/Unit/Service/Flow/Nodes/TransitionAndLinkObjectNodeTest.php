@@ -18,7 +18,7 @@ use OCA\OpenRegister\Service\Flow\FlowNodeCall;
 use OCA\OpenRegister\Service\Flow\Nodes\FlowNodePresentation;
 use OCA\OpenRegister\Service\Flow\Nodes\LinkObjectNode;
 use OCA\OpenRegister\Service\Flow\Nodes\TransitionNode;
-use OCA\OpenRegister\Service\Handoff\HandoffService;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\ObjectHandoffInterface;
 use OCA\OpenRegister\Service\Lifecycle\TransitionEngine;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\IL10N;
@@ -35,7 +35,7 @@ class TransitionAndLinkObjectNodeTest extends TestCase {
 
 	private ObjectService&MockObject $objects;
 
-	private HandoffService&MockObject $handoffs;
+	private ObjectHandoffInterface&MockObject $handoffs;
 
 	private IL10N&MockObject $l10n;
 
@@ -44,7 +44,7 @@ class TransitionAndLinkObjectNodeTest extends TestCase {
 
 		$this->engine = $this->createMock(TransitionEngine::class);
 		$this->objects = $this->createMock(ObjectService::class);
-		$this->handoffs = $this->createMock(HandoffService::class);
+		$this->handoffs = $this->createMock(ObjectHandoffInterface::class);
 		$this->l10n = $this->createMock(IL10N::class);
 		$this->l10n->method('t')->willReturnArgument(0);
 	}//end setUp()

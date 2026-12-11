@@ -25,14 +25,17 @@ namespace OCA\OpenRegister\Service\Handoff;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\HandoffException;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\ObjectHandoffInterface;
 
 /**
  * Execute, list and drain declared semantic-object handoffs.
  *
  * Declares only the methods the controller, the queue-drain job and the
- * handoff listeners call; the engine's internals stay on the class.
+ * handoff listeners call; the engine's internals stay on the class. Running
+ * one handoff is the Kernel port it extends, widened here by the queue-drain
+ * arguments.
  */
-interface HandoffServiceInterface {
+interface HandoffServiceInterface extends ObjectHandoffInterface {
 
 	/**
 	 * Report, per declared handoff on the object's schema, whether it can run.
