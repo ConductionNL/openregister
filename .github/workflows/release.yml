@@ -19,7 +19,7 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
-    uses: ConductionNL/.github/.github/workflows/release.yml@main
+    uses: ConductionNL/.github/.github/workflows/release.yml@99340c318acfb51e8d3ec31a2eb1ce571fbac9cf # main 2026-12-11
     with:
       release-type: unstable
       branch-model: main
@@ -30,6 +30,12 @@ jobs:
       # .mailmap maps contributors to personal addresses; git needs it, an
       # installed app does not. ARCHITECTURE.md is contributor documentation.
       extra-rsync-excludes: "--exclude='/.mailmap' --exclude='/ARCHITECTURE.md'"
+    # The shared release workflow declares no `workflow_call.secrets`, and a
+    # caller may only pass secrets the callee declares, so `inherit` is the
+    # only form that reaches it. It reads FLEET_DISPATCH_TOKEN,
+    # NEXTCLOUD_SIGNING_KEY, NEXTCLOUD_SIGNING_CERT and NEXTCLOUD_APPSTORE_TOKEN;
+    # list those here once the callee declares them. The pinned SHA above
+    # keeps a later change to that workflow from reaching these secrets.
     secrets: inherit
 
   release:
@@ -37,7 +43,7 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
-    uses: ConductionNL/.github/.github/workflows/release.yml@main
+    uses: ConductionNL/.github/.github/workflows/release.yml@99340c318acfb51e8d3ec31a2eb1ce571fbac9cf # main 2026-12-11
     with:
       release-type: >-
         ${{ contains(github.event.release.tag_name, '-beta.') && 'beta'
@@ -51,6 +57,12 @@ jobs:
       # .mailmap maps contributors to personal addresses; git needs it, an
       # installed app does not. ARCHITECTURE.md is contributor documentation.
       extra-rsync-excludes: "--exclude='/.mailmap' --exclude='/ARCHITECTURE.md'"
+    # The shared release workflow declares no `workflow_call.secrets`, and a
+    # caller may only pass secrets the callee declares, so `inherit` is the
+    # only form that reaches it. It reads FLEET_DISPATCH_TOKEN,
+    # NEXTCLOUD_SIGNING_KEY, NEXTCLOUD_SIGNING_CERT and NEXTCLOUD_APPSTORE_TOKEN;
+    # list those here once the callee declares them. The pinned SHA above
+    # keeps a later change to that workflow from reaching these secrets.
     secrets: inherit
 
   # Signs build provenance for the package this run released and attaches it
