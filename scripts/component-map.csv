@@ -4060,7 +4060,7 @@ Db/MappingMapperInterface.php,,Db,,,,,Integrations
 Db/MigrationPackMapperInterface.php,,Db,,,,,Configuration
 Db/NewRowStamps.php,,Db,,,,,Compliance
 Db/ObjectEntity/ObjectEntityFieldTypes.php,,Db,,,,,Kernel
-Db/ObjectLinkTypesTrait.php,,Db,,,,,Core
+Db/ObjectLinkTypesTrait.php,,Db,,,,,Kernel
 Db/ObjectReadState/ReadStateScope.php,,Db,,,,,Core
 Db/ObjectReadStateMapperInterface.php,,Db,,,,,Core
 Db/ObjectRelationMapperInterface.php,,Db,,,,,Core
@@ -5021,7 +5021,7 @@ Service/Export/ExportPage.php,,Service,,,,,Configuration
 Service/Export/PublicExportResult.php,,Service,,,,,Configuration
 Service/Export/PublicExportService.php,,Service,,,,,Configuration
 Service/Export/SheetTitle.php,,Service,,,,,Configuration
-Service/Export/SpreadsheetCell.php,,Service,,,,,Core
+Service/Export/SpreadsheetCell.php,,Service,,,,,Kernel
 Contract/ObjectFileReaderInterface.php,4,Contract,Contract,Contract/ObjectFileReaderInterface.php,1,,Kernel
 Service/File/ObjectFileReader.php,14,Service,Service,Service/File/ObjectFileReader.php,0,,Core
 Controller/FileEntityRelationsController.php,,Controller,,,,,Processes
@@ -5727,3 +5727,7 @@ Db/AuditTrail/AuditTrailSealedForm.php,,Db,,,,,Kernel
 Db/AuditTrail/AuditTrailFieldTypes.php,,Db,,,,,Kernel
 Kernel/Contracts/Core/PersonalStateSectionInterface.php,,Kernel,,,,,Core
 Search/Service/ViewPersonalState.php,,Search,,,,,Search
+Controller/Support/LinkedSourceActions.php,,Controller,,,,,Kernel
+Controller/Support/LinkedSourceResponses.php,,Controller,,,,,Kernel
+Controller/Support/RegisterUpdate.php,,Controller,,,,,Kernel
+Service/Rbac/GrantLookup.php,,Service,,,,,Kernel
