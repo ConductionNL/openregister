@@ -43,7 +43,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Audit;
 
 use OCA\OpenRegister\Db\AuditTrail;
-use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -151,7 +150,7 @@ class ReadableAuditTrailLister implements ReadableAuditTrailListerInterface {
 	/**
 	 * The query a page is walked under.
 	 *
-	 * @param array       $filters Column filters, as `AuditTrailMapper::findAll()` takes them.
+	 * @param array       $filters Column filters, as `AuditTrailMapperInterface::findAll()` takes them.
 	 * @param string|null $search  Optional free-text term.
 	 *
 	 * @return AuditTrailQuery The query, to hand to {@see page()}.
@@ -249,7 +248,7 @@ class ReadableAuditTrailLister implements ReadableAuditTrailListerInterface {
 	private function appliedFilters(array $filters): array {
 		return array_intersect_key(
 			$this->history->readerColumns(columns: $filters),
-			array_flip(AuditTrailMapper::QUERY_COLUMNS)
+			array_flip(AuditTrailMapperInterface::QUERY_COLUMNS)
 		);
 	}//end appliedFilters()
 

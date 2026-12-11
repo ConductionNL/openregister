@@ -4837,6 +4837,8 @@ OC.L10N.register(
     "This message is not part of a conversation" : "Þessi skilaboð eru ekki hluti af samtali",
     "This migration pack does not exist." : "Þessi flutningspakki er ekki til.",
     "This object has no materialised attribute-provenance map." : "Þessi hlutur hefur ekkert efnisgert upprunakort eiginda.",
+    "This object is locked by {user}" : "{user} hefur læst þessum hlut",
+    "This object is locked by {user} for process {process}" : "{user} hefur læst þessum hlut fyrir ferlið {process}",
     "This object is locked by {user} for process {process} until {date}" : "{user} hefur læst þessum hlut fyrir ferlið {process} til {date}",
     "This object is locked by {user} until {date}" : "{user} hefur læst þessum hlut til {date}",
     "This operation may take some time to complete." : "Þessi aðgerð getur tekið nokkra stund.",
