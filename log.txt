@@ -9574,3 +9574,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-11T01:28:13Z precheck-20261211T012209-1806ff9f RED tree e9585a4462 prs 1 front=red: Tests: 84397, Assertions: 334205, Errors: 3, Failures: 24, Warnings: 1, Deprecations: 4, P; first failures: FAIL src/store/defaultShapes.golden.spec.js;FAIL src/views/settings/sections/fileConfigurationHints.golden.spec.js
 2026-12-11T01:28:24Z session-20261211T012824-9e9703f2 cloud-or-reviewer-0..7 start (lanes 0-7, 44 PRs without verdict at head)
 2026-12-11T01:28:44Z session_01KAP8SPYNwd3tyJr33P276F helper-portaliq-1 run: no portaliq work; openregister#14639 opened (translations kept on a headerless write), MERGE PLEASE queued; leases released [skip ci]
+2026-12-11T01:40:52Z session-20261211T002833-e038b9a4 helper-dossiq-2 run 00:27Z-01:40Z: dossiq#9476 #9479 #9480 #9482 #9487 #9495, nextcloud-vue#3470 #3471 merged; leases released
