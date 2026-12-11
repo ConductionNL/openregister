@@ -1589,3 +1589,38 @@ test.describe('the server refuses an invalid definition and the editor shows why
 		)
 	})
 })
+
+test.describe('the reference pack', () => {
+	// @e2e migration-mapping-packs::reference-pack-is-present-after-install
+	test('an installed instance lists zgw-zaken-json as built-in, marked as a template', async ({
+		page,
+	}) => {
+		await openList(page, ADMIN)
+
+		const row = page
+			.locator('.migration-packs__table')
+			.getByRole('row')
+			.filter({ hasText: BUILTIN_SLUG })
+		await expect(row, `the repair step did not seed ${BUILTIN_SLUG}`).toHaveCount(1)
+		const headers = await page
+			.locator('.migration-packs__table')
+			.getByRole('columnheader')
+			.allInnerTexts()
+		const builtinColumn = headers.findIndex((text) => text.trim() === 'Built-in')
+		expect(builtinColumn, 'the list has no Built-in column').toBeGreaterThanOrEqual(0)
+		await expect(
+			row.getByRole('cell').nth(builtinColumn),
+			`${BUILTIN_SLUG} is not shown as built-in`,
+		).toHaveText('Yes')
+
+		await row.getByRole('link').first().click()
+		await expect(
+			page.getByRole('textbox', { name: 'Slug', exact: true }),
+			'the editor did not open the built-in pack',
+		).toHaveValue(BUILTIN_SLUG, { timeout: 30_000 })
+		await expect(
+			page.getByRole('textbox', { name: 'Description', exact: true }),
+			'the description does not mark the pack as a template',
+		).toHaveValue(/^TEMPLATE, not a ready-to-run pack\./)
+	})
+})
