@@ -5,7 +5,7 @@ Stack: NC 34.0.7 + PostgreSQL 16 + APCu, php -S (pixel pass; speed was measured 
 
 ## Check 3, pixel, on the combined trees
 41 rows measured (TqPreviewSession not: dossiq not installed, and its board is stale against its source).
-- No flagged component: 35 of 41 (was 24 of 38 in pass c)
+- No flagged component: 36 of 41 with #1485/#1486 (was 24 of 38 in pass c)
 - Clean (0 flagged, 0 missing, 0 extra): 20 of 41 (was 13 of 38). That is the 18 of the default run plus TqTokenSet (licence mode) and TqLog (fresh instance + log seed).
 
 Fixed this run:
@@ -20,12 +20,12 @@ Fixed this run:
 - thematiq#3277: TqLog shows the stored action code under its label and token names in monospace; the filter still works by label. TqLog 1 -> 0 flagged.
 - design-system#1484: TqMotion draws the base tokens checkbox its own notice names. TqMotion 3 -> 1 flagged.
 - design-system#1485 (stacked on #1483): TqComponents/TqOwnComponent hold the base tokens switch in a note above the rows, as the admin-settings spec and live have it. TqOwnComponent 5 -> 2 flagged.
+- design-system#1486: TqEmailDocuments' other-template notice uses thematiq's sentence and its 12px 14px notice padding. 1 -> 0 flagged.
 - Already open from pass c: #3269 #3270 #1480. With them, TqTokenSet is 0 flagged in licence mode.
 
-Remaining (6 boards with a flag; TqOwnComponent's count includes #1485):
+Remaining (5 boards with a flag, counting #1485 and #1486):
 - TqOwnComponent 2 with #1485 (5 without): the code frames' top inset reads 1 vs 13 px. The frames look the same; live is the code editor with syntax highlighting. #1485 follows the admin-settings spec over the earlier drawing for the base-token switch (decision line in COORDINATOR-QUEUE).
 - TqMotion 1: the cards look the same, but the extractor starts live's content at the first token row (gapBelowTitle 108 vs 165).
-- TqEmailDocuments 1: the board's notice names an installed other template (4 lines); the seed has none, so live shows the generic hint (3 lines).
 - TqUploadSet 1: row height 55 vs 68, because the board's set line ('v3, uploaded as W3C Design Tokens JSON') wraps and the seed's sets are made from colours.
 - TqMenuTourPin 1 + the tour rows missing a tile: the board's Dossiq tile (dossiq not installed).
 - TqFonts 1: the dialog title is in the uploaded font, as seed.sh font intends.
