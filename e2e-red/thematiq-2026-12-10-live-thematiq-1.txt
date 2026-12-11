@@ -1,0 +1,10 @@
+# live-thematiq-1, 10-11 Dec 2026 21:25Z-00:20Z. Sandbox: NC 34.0.7 + PostgreSQL 16, php -S :8080 (pcov off, opcache, router), php8.3 + imagick (SVG coder via libmagickcore-6.q16-7-extra), OpenRegister main 525e2bea. thematiq work is on MAIN now (main 49 ahead of development; PRs target main).
+# Pass 1 on main 690d1cee: e2e 663 passed / 5 failed / 15 skipped. PHPUnit 3720 tests, 6 failures. Vitest 3 failures.
+- admin-board-panels 3.6 #dark + admin-settings NL Design System link: SPEC RED, fixed by thematiq#3203 (opened 8 Dec, now verified on main and MERGED).
+- first-time-setup.spec.ts:648 zuiddrecht favicon: SANDBOX (Imagick without the SVG coder); green after installing libmagickcore-6.q16-7-extra.
+- admin-settings-tabs.spec.ts:242 x3 (1024/1440/1920): APP RED. The arrow keys lost focus: Own sets and gallery opens the #own-sets panel, which focused the page title, and leaving Layout focused the hidden #layout link. Fixed by #3247 (merged by another session while my identical #3248 was open; #3248 was closed as a duplicate, verified live 64/64).
+- PHPUnit CssParserDeclarationsGolden + TokenSetVocabularyAuditGolden: stale goldens after the 9-10 Dec CSS merges, re-recorded in thematiq#3245 (MERGED). The other 4 failures are sandbox-only (copied app path, unwritable dir as root, no built JS in the test copy).
+- Vitest kvkTokenSet + denhaagBridge x2: APP RED from #3089 (raw #1e6b34 pinned on three step-marker tokens; Den Haag coverage 26->27). Fixed in thematiq#3250 (MERGED): var(--kvk-board-status-done-text), generator plus token-set-gate outputs, 3 goldens re-recorded. Vitest 3487/3487.
+# Newman on main: thematiq 85/181, api-read 188/454, api-write-guards 169/487, api-flows 37/68 (requests/assertions), 0 failures.
+# Pass 2 on main 6a7af302 (after #3203 #3245 #3247 #3250): e2e 670 passed, 0 failed, 0 flaky, 15 skipped (55.8 min). GREEN.
+# Not runnable here: baarn-square-dossiq 3.3 (movie), kvk-detail-header-card (kvk demo stack compdiff).
