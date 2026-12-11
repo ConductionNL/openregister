@@ -218,13 +218,7 @@ final class ObjectSearchResultFormatter implements ObjectSearchResultFormatterIn
 	 * @spec openspec/specs/unified-search-provider/spec.md
 	 */
 	private function localised(mixed $value): ?string {
-		if (is_string($value) === true && str_starts_with(ltrim($value), '{') === true) {
-			$decoded = json_decode($value, true);
-			if (is_array($decoded) === true) {
-				$value = $decoded;
-			}
-		}
-
+		$value = self::decodedLanguageMap(value: $value);
 		if (is_string($value) === true) {
 			return $value;
 		}
@@ -233,21 +227,52 @@ final class ObjectSearchResultFormatter implements ObjectSearchResultFormatterIn
 			return null;
 		}
 
+		return $this->fromLanguageMap(map: $value);
+	}//end localised()
+
+	/**
+	 * A stored title with a language map's JSON text decoded; anything else as is.
+	 *
+	 * @param mixed $value The stored title.
+	 *
+	 * @return mixed The decoded language map, or the value unchanged.
+	 */
+	private static function decodedLanguageMap(mixed $value): mixed {
+		if (is_string($value) === false || str_starts_with(ltrim($value), '{') === false) {
+			return $value;
+		}
+
+		$decoded = json_decode($value, true);
+		if (is_array($decoded) === true) {
+			return $decoded;
+		}
+
+		return $value;
+	}//end decodedLanguageMap()
+
+	/**
+	 * The entry of a language map in the request language, its base, `en`, or else the first non-empty one.
+	 *
+	 * @param array<mixed> $map The language map.
+	 *
+	 * @return string|null The entry, or null when none is a non-empty string.
+	 */
+	private function fromLanguageMap(array $map): ?string {
 		$language = (string)($this->l10nFactory?->findLanguage(AppIdentity::APP_ID) ?? 'en');
 		foreach (array_unique([$language, explode('_', $language)[0], 'en']) as $code) {
-			if (is_string($value[$code] ?? null) === true && $value[$code] !== '') {
-				return $value[$code];
+			if (is_string($map[$code] ?? null) === true && $map[$code] !== '') {
+				return $map[$code];
 			}
 		}
 
-		foreach ($value as $entry) {
+		foreach ($map as $entry) {
 			if (is_string($entry) === true && $entry !== '') {
 				return $entry;
 			}
 		}
 
 		return null;
-	}//end localised()
+	}//end fromLanguageMap()
 
 	/**
 	 * The hit's link: the owning app's deep link when one is registered and

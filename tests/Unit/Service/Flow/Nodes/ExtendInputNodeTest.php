@@ -27,6 +27,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow\Nodes;
 
 use OCA\OpenRegister\Tests\Support\RealObjectEntity;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Flow\FlowItemOptions;
 use OCA\OpenRegister\Service\Flow\FlowItems;
@@ -77,11 +78,18 @@ class ExtendInputNodeTest extends TestCase {
 	private array $actedAs = [];
 
 	/**
-	 * The identifiers each findSilent() call was asked for, in order.
+	 * The identifiers each find() call was asked for, in order.
 	 *
 	 * @var list<string>
 	 */
 	private array $read = [];
+
+	/**
+	 * Whether each find() call asked for an audit row, in order.
+	 *
+	 * @var list<bool>
+	 */
+	private array $audited = [];
 
 	protected function setUp(): void {
 		parent::setUp();
@@ -120,14 +128,15 @@ class ExtendInputNodeTest extends TestCase {
 	}//end setUp()
 
 	/**
-	 * Make findSilent() answer the known objects and refuse the rest.
+	 * Make find() answer the known objects and refuse the rest.
 	 *
 	 * @return void
 	 */
 	private function knownObjects(): void {
-		$this->objects->method('findSilent')->willReturnCallback(
-			function (string $id): ObjectEntity {
-				$this->read[] = $id;
+		$this->objects->method('find')->willReturnCallback(
+			function (string $id, ?ObjectFindOptions $options = null): ObjectEntity {
+				$this->read[]    = $id;
+				$this->audited[] = ($options ?? new ObjectFindOptions())->audit;
 				if (in_array($id, [self::OWNER, self::DOC_A, self::DOC_B], true) === false) {
 					throw new DoesNotExistException('Object not found');
 				}
@@ -203,13 +212,22 @@ class ExtendInputNodeTest extends TestCase {
 		$this->assertSame(['alice'], $this->actedAs);
 	}
 
-	public function testTheReadIsALookupThatWritesNoAuditRow(): void {
-		$this->objects->expects($this->never())->method('find');
+	public function testTheReadIsAuditedBecauseTheObjectIsHandedOn(): void {
+		$this->objects->expects($this->never())->method('findSilent');
 		$this->knownObjects();
 
 		$this->node->execute($this->call(['properties' => ['owner']], ['owner' => self::OWNER]));
 
 		$this->assertSame([self::OWNER], $this->read);
+		$this->assertSame([true], $this->audited, 'find() runs with its default options, which write the audit row');
+	}
+
+	public function testAReferenceTheReadReturnsNothingForFailsTheStep(): void {
+		$this->objects->method('find')->willReturn(null);
+
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('The extend-references step could not read object "' . self::OWNER . '" in field "owner": Object not found');
+		$this->node->execute($this->call(['properties' => 'owner'], ['owner' => self::OWNER]));
 	}
 
 	public function testAListOfReferencesBecomesTheListOfObjectsInOrder(): void {
@@ -241,7 +259,7 @@ class ExtendInputNodeTest extends TestCase {
 	}
 
 	public function testFieldsHoldingNoReferenceAreLeftAlone(): void {
-		$this->objects->expects($this->never())->method('findSilent');
+		$this->objects->expects($this->never())->method('find');
 
 		$json = ['empty' => '', 'none' => null, 'object' => ['id' => 'x', 'name' => 'already'], 'mixed' => ['a', ['b']]];
 		$out  = $this->node->execute($this->call(['properties' => ['missing', 'empty', 'none', 'object', 'mixed', 'deep.path']], $json));
@@ -258,7 +276,7 @@ class ExtendInputNodeTest extends TestCase {
 	}
 
 	public function testARunWithoutAnActingIdentityIsRefused(): void {
-		$this->objects->expects($this->never())->method('findSilent');
+		$this->objects->expects($this->never())->method('find');
 
 		$this->expectException(RuntimeException::class);
 		$this->expectExceptionMessage('no acting identity');
@@ -266,7 +284,7 @@ class ExtendInputNodeTest extends TestCase {
 	}
 
 	public function testADisabledOrUnknownIdentityIsRefused(): void {
-		$this->objects->expects($this->never())->method('findSilent');
+		$this->objects->expects($this->never())->method('find');
 
 		foreach (['gone', 'nobody'] as $uid) {
 			try {
