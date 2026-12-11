@@ -1215,3 +1215,8 @@ Fix: resolve each conflict to main's side (git checkout --theirs), then diff vs 
 ## Caller in another area types a Core Service interface (or-fix-8)
 - Symptom: testNoComponentEdgeBeyondTheBaseline lists '<Integrations file> -> lib/Service/<X>Interface.php (Integrations -> Core)' for a bound but non-Kernel interface.
 - Fix: add lib/Kernel/Contracts/Core/<Port>Interface.php with only the methods the caller uses, make the Core class implement it, bind it in CoreServiceBindings beside the Service interface (alias Core<Name> as ObjectGrantResolverInterface does), csv row 'Kernel/Contracts/Core/<Port>.php,,Kernel,,,,,Core', regenerate; never baseline the edge (#14508 04261687).
+
+## Precheck parks every PR: main itself is red (or-fix-0)
+- Symptom: precheck.sh finish says RED for an unrelated PR (e.g. a JS dev-dep bump) on a PHP golden test.
+- Cause: main is red (here MagicSearchHandlerAccessConditionsGoldenTest after #14393 changed _drafts=only without regenerating the golden).
+- Fix: run the failing test on a plain main checkout with its own vendor; if red, `git bisect run` it, fix main in its own PR (golden tests: UPDATE_GOLDEN=1 and check only the intended entries change), MERGE PLEASE it, and stop prechecking until it lands. See #14640.
