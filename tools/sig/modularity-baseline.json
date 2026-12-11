@@ -668,6 +668,7 @@
   "lib/Kernel/Contracts/Notifications/MailOptOutInterface.php",
   "lib/Kernel/Contracts/Notifications/MessageAudienceInterface.php",
   "lib/Kernel/Contracts/Notifications/MessageChannelsInterface.php",
+  "lib/Kernel/Contracts/Notifications/NotificationRulesInterface.php",
   "lib/Kernel/Contracts/Notifications/NotificationRun.php",
   "lib/Kernel/Contracts/Notifications/NotificationRunRecorderInterface.php",
   "lib/Kernel/Contracts/Notifications/ObjectWatchersInterface.php",
@@ -903,7 +904,6 @@
   "lib/Notifications/Service/Notification/NoticeContent.php",
   "lib/Notifications/Service/Notification/NoticeRule.php",
   "lib/Notifications/Service/Notification/NotificationClearingServiceInterface.php",
-  "lib/Notifications/Service/Notification/NotificationRuleDispatcherInterface.php",
   "lib/Notifications/Service/Notification/OptOutQuestion.php",
   "lib/Notifications/Service/Notification/PlaceholderValues.php",
   "lib/Notifications/Service/Notification/PreferenceResolution.php",
@@ -914,8 +914,6 @@
   "lib/Notifications/Service/Notification/ScheduledMessageScheduler.php",
   "lib/Notifications/Service/Notification/TalkMessage.php",
   "lib/Notifications/Service/Notification/TalkSendException.php",
-  "lib/Notifications/Service/Notification/TaskNotificationRulesInterface.php",
-  "lib/Notifications/Service/Notification/TaskTransitionNotifierInterface.php",
   "lib/Notifications/Service/Notification/TransitionNotice.php",
   "lib/Notifications/Service/Timeline/PublicTimelineInterface.php",
   "lib/Notifications/Service/Timeline/TimelineKindService.php",
@@ -1332,7 +1330,7 @@
   "Files": 1083,
   "Integrations": 4131,
   "Kernel": 10851,
-  "Notifications": 1349,
+  "Notifications": 1338,
   "Platform": 0,
   "Processes": 1818,
   "Search": 1362
@@ -1929,6 +1927,6 @@
   "lib/Support/UnknownFilterKeys.php"
  ],
  "kernel_loc": 12711,
- "total_loc": 551355,
+ "total_loc": 551354,
  "violation_degree": 0.0043
 }
