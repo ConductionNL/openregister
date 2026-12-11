@@ -20,7 +20,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- PHPUnit arrange/act/assert conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
-use OCA\OpenRegister\Notifications\Service\Notification\NotificationRecipientResolverInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\MessageAudienceInterface;
 use OCA\OpenRegister\Notifications\Service\Notification\RecipientSource;
 use OCA\OpenRegister\Service\Flow\FlowRecipientAddresses;
 use OCA\OpenRegister\Service\Flow\RecipientLookup;
@@ -43,7 +43,7 @@ final class FlowRecipientAddressesDirectTest extends TestCase {
 
 	private function addresses(): FlowRecipientAddresses {
 		$users = ['anna', 'bo', 'cy', 'dee@example.org'];
-		$resolver = $this->createMock(NotificationRecipientResolverInterface::class);
+		$resolver = $this->createMock(MessageAudienceInterface::class);
 		$resolver->method('userExists')->willReturnCallback(static fn (string $uid): bool => in_array($uid, $users, true));
 		$resolver->method('groupExists')->willReturnCallback(static fn (string $gid): bool => $gid === 'kcc');
 		$resolver->method('extractUidsFromRelation')->willReturnCallback([self::class, 'uidsOf']);

@@ -28,6 +28,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
+use OCA\OpenRegister\Notifications\Service\Notification\MessageChannels;
+use OCA\OpenRegister\Notifications\Service\Notification\MessageAudience;
 use OCA\Integriq\Event\OutboundSendDecisionRequestedEvent;
 use OCA\OpenRegister\Service\Flow\MessageSend;
 use OCA\OpenRegister\Db\SchemaMapper;
@@ -310,39 +312,43 @@ class FlowMessagingServiceExternalRecipientsTest extends TestCase {
 
 		return new FlowMessagingService(
 			channels: new FlowMessagingChannels(
-				channelPolicy: $policy,
-				ncSender: new NcNotificationSender(
-					notificationManager: $this->notificationManager,
-					logger: $logger,
-					userManager: $this->userManager,
-					jobList: $this->createMock(IJobList::class),
-					channelPolicy: $policy
-				),
-				emailSender: new EmailSender(
+				messages: new MessageChannels(
+					emailSender: new EmailSender(
 					userManager: $this->userManager,
 					mailer: $this->mailer,
 					logger: $logger,
 					channelPolicy: $policy,
 					outboundLinks: $this->outboundLinks
 				),
-				talkSender: new TalkSender(httpClient: $this->createMock(IClientService::class), logger: $logger)
+					inAppSender: new NcNotificationSender(
+					notificationManager: $this->notificationManager,
+					logger: $logger,
+					userManager: $this->userManager,
+					jobList: $this->createMock(IJobList::class),
+					channelPolicy: $policy
+				),
+					talkSender: new TalkSender(httpClient: $this->createMock(IClientService::class), logger: $logger),
+					channelPolicy: $policy,
+					templating: new NotificationTemplating(logger: $logger)
+				)
 			),
 			recipients: new FlowMessagingRecipients(
-				recipientResolver: new NotificationRecipientResolver(
+				audience: new MessageAudience(
+					recipients: new NotificationRecipientResolver(
 					userManager: $this->userManager,
 					groupManager: $this->createMock(IGroupManager::class),
 					logger: $logger
 				),
-				preferences: new NotificationPreferenceService(
+					preferences: new NotificationPreferenceService(
 					config: $config,
 					schemaMapper: $this->createMock(SchemaMapper::class),
 					logger: $logger
 				),
-				rateLimiter: new RateLimiter(cacheFactory: $cacheFactory, appConfig: $this->appConfig, logger: $logger),
+					rateLimiter: new RateLimiter(cacheFactory: $cacheFactory, appConfig: $this->appConfig, logger: $logger)
+				),
 				userManager: $this->userManager
 			),
 			platform: new FlowMessagingPlatform(
-				templating: new NotificationTemplating(logger: $logger),
 				appConfig: $this->appConfig,
 				logger: $logger,
 				eventDispatcher: $this->dispatcher

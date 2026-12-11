@@ -193,6 +193,20 @@ fails, or is caught by its caller, exactly as without the preload.
 - **THEN** the other schemas SHALL be preloaded, the broken one SHALL be left to find(), and the walk SHALL answer as it did before the preload
 - @e2e exclude {a read path with no screen of its own; covered by SchemaMapperFindGoldenTest}
 
+### Requirement: The retention scan reads only the tables that hold a retention row
+
+The retention scan (GET /api/transfers/eligible and the archival jobs that use it) SHALL first ask,
+in one UNION ALL of `LIMIT 1` probes per 50 magic tables, which tables hold a row with a retention
+value, and page through only those, in the same order as before. A table the probe leaves out would
+have contributed no row, so the scan SHALL answer exactly as before (matches, rows inspected,
+truncation). When the probe cannot run, every table SHALL be paged as before.
+
+#### Scenario: the archival transfer list on a fleet install
+- **GIVEN** 366 magic tables of which none or few hold a retention value
+- **WHEN** GET /api/transfers/eligible scans them
+- **THEN** it SHALL run one probe statement per 50 tables and page only the tables that hold a retention row, with the same answer
+- @e2e exclude {a read path covered by RetentionRowScannerGoldenTest and the live byte comparison}
+
 ### Requirement: An ordered search across many tables runs on every supported database
 
 A search across several magic tables SHALL read its UNION arms as one derived
