@@ -1243,3 +1243,4 @@ Fix: resolve each conflict to main's side (git checkout --theirs), then diff vs 
 - Symptom: <Area>RegistrarTest::testEveryInterfaceIsBoundToItsImplementation 'actual size N+1 matches expected size N' on every PR's merged tree, including npm-only PRs.
 - Cause: a merged PR added a row to <Area>Wiring::BINDINGS without moving the test's assertCount (e.g. #14718 PersonalStateSectionInterface in Search).
 - Fix: red on plain main = main red; one test-only PR: bump the count and pin the new binding with assertSame (#14752).
+- (or-fix-2, 11 Dec) Test env: a git worktree whose vendor/ is a SYMLINK to another checkout's vendor loads lib/ classes from THAT checkout (composer's baseDir resolves the real path): 'Class ... not found' / 'interface does not exist' for the PR's new files. Use cp -al <first>/vendor <worktree>/vendor (hardlinks, instant), never ln -s.
