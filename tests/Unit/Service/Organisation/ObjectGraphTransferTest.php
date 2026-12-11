@@ -72,6 +72,11 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SaveActor::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectSaveOptions::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
 class ObjectGraphTransferTest extends TestCase {
 
 	private const ORG_A = 'aaaaaaaa-0000-4000-8000-000000000001';

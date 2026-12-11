@@ -1,6 +1,6 @@
 # RBAC audit: schemas that declare no authorization
 
-Task 1 of `openspec/changes/rbac-default-authenticated`. Before the
+Task 1 of `openspec/changes/archive/2026-12-11-rbac-default-authenticated`. Before the
 absent-authorization default can flip from public to authenticated, every
 unmarked schema needs a stated intent — **by name, not by count**, because a
 count cannot be reviewed and the review is the whole point.

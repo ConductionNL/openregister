@@ -522,4 +522,4 @@ browser closed there is only one source, so no suppression is needed.
 - [Event-Driven Architecture](event-driven-architecture.md) — all mutations dispatch events consumed by `WebhookEventListener`
 - [Workflow Automation](workflow-automation.md) — schema hooks also trigger on object events
 - [Real-Time Updates](realtime-updates.md) — SSE provides in-browser realtime (no polling)
-- [Access Control (RBAC)](access-control.md) — webhooks are organisation-scoped
+- [Access Control (RBAC)](../Features/access-control.md) — webhooks are organisation-scoped

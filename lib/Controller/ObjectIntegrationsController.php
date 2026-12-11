@@ -67,7 +67,7 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
-use OCA\OpenRegister\Service\Object\PermissionCheckInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -112,9 +112,9 @@ class ObjectIntegrationsController extends Controller {
 	/**
 	 * Answers the object update right for integration writes.
 	 *
-	 * @var PermissionCheckInterface
+	 * @var ObjectAccessInterface
 	 */
-	private PermissionCheckInterface $permissions;
+	private ObjectAccessInterface $permissions;
 
 	/**
 	 * Resolves the target object through the object service's RBAC boundary.

@@ -77,7 +77,7 @@ class FlowRunAttribution {
 	 * The trigger kind of a run a case plan queues for a stage or process task.
 	 *
 	 * Queued without a caller whenever the plan was realised by a system or cascade actor, so it answers from
-	 * the same declared identity a schedule does.
+	 * the identity its trigger node declares: a schedule node's `runAs`, else a manual node's (#4691).
 	 *
 	 * @var string
 	 */
@@ -91,16 +91,24 @@ class FlowRunAttribution {
 	private const NODE_TRIGGER_SCHEDULE = 'openregister.trigger-schedule';
 
 	/**
-	 * The trigger node whose `runAs` a run of each unattended trigger acts as.
-	 * A calendar or webhook run reads its own node (flow-calendar-and-webhook-triggers).
+	 * The node type a manual trigger uses; a case flow without a schedule declares its identity here.
 	 *
-	 * @var array<string, string>
+	 * @var string
+	 */
+	private const NODE_TRIGGER_MANUAL = 'openregister.trigger-manual';
+
+	/**
+	 * The trigger nodes whose `runAs` a run of each unattended trigger acts as, in order.
+	 * A calendar or webhook run reads its own node (flow-calendar-and-webhook-triggers); a case
+	 * run reads the schedule node first, as before, then the manual node (#4691).
+	 *
+	 * @var array<string, array<int, string>>
 	 */
 	private const DECLARING_NODE = [
-		self::TRIGGER_SCHEDULE => self::NODE_TRIGGER_SCHEDULE,
-		self::TRIGGER_CASE => self::NODE_TRIGGER_SCHEDULE,
-		'calendar' => 'openregister.trigger-calendar',
-		'webhook' => 'openregister.trigger-webhook',
+		self::TRIGGER_SCHEDULE => [self::NODE_TRIGGER_SCHEDULE],
+		self::TRIGGER_CASE => [self::NODE_TRIGGER_SCHEDULE, self::NODE_TRIGGER_MANUAL],
+		'calendar' => ['openregister.trigger-calendar'],
+		'webhook' => ['openregister.trigger-webhook'],
 	];
 
 	/**
@@ -281,8 +289,8 @@ class FlowRunAttribution {
 	 * caller by construction — nobody is there — which is exactly why it is the
 	 * one trigger that must name a user on the node itself.
 	 *
-	 * Returns null when the flow cannot be read, when it carries no schedule
-	 * trigger, or when that trigger declares no identity. Every one of those is
+	 * Returns null when the flow cannot be read, when it carries no trigger node
+	 * of a declaring type, or when none of them declares an identity. Every one of those is
 	 * a refusal at the caller, not a reason to substitute someone.
 	 *
 	 * @param object|null $flow    The flow entity, or null when unreadable.
@@ -294,10 +302,13 @@ class FlowRunAttribution {
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	private function declaredByTrigger(?object $flow, string $trigger): array {
-		foreach ($this->nodesDeclaringFor(flow: $flow, trigger: $trigger) as $node) {
-			$declared = $this->declaredByNode(node: $node, type: self::DECLARING_NODE[$trigger]);
-			if ($declared !== null) {
-				return $declared;
+		$nodes = $this->nodesDeclaringFor(flow: $flow, trigger: $trigger);
+		foreach ((self::DECLARING_NODE[$trigger] ?? []) as $type) {
+			foreach ($nodes as $node) {
+				$declared = $this->declaredByNode(node: $node, type: $type);
+				if ($declared !== null) {
+					return $declared;
+				}
 			}
 		}
 

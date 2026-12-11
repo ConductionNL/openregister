@@ -128,6 +128,7 @@ use ReflectionMethod;
  * @uses   \OCA\OpenRegister\Service\Schemas\SchemaDeclarationValidators
  * @uses   \OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator
  * @uses   \OCA\OpenRegister\Service\Search\SearchResultDeclaration
+ * @uses \OCA\OpenRegister\Service\Relation\RelationPropertyShape
  */
 class SchemaMapperAdministeredValidationTest extends TestCase {
 

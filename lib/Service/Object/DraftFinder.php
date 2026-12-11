@@ -29,10 +29,16 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Object;
 
+use DateTimeImmutable;
+use LogicException;
+use OCA\OpenRegister\Db\DraftVersion;
+use OCA\OpenRegister\Db\DraftVersionMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectDraftsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCP\EventDispatcher\IEventDispatcher;
 use Throwable;
 
 /**
@@ -52,13 +58,110 @@ class DraftFinder implements ObjectDraftsInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param ObjectOperationsInterface $objects Reads objects.
+	 * The draft-version collaborators and the dispatcher are optional so the callers that build a
+	 * finder by hand for own() and newest() keep doing so; the container always wires them.
+	 *
+	 * @param ObjectOperationsInterface $objects     Reads objects.
+	 * @param IEventDispatcher|null     $events      Announces that an object left draft; the container
+	 *                                               always gives it, a finder built bare only finds.
+	 * @param DraftService|null         $versions    Creates and merges draft versions.
+	 * @param DraftVersionMapper|null   $versionRows Lists and deletes draft versions.
 	 */
 	public function __construct(
 		private readonly ObjectOperationsInterface $objects,
+		private readonly ?IEventDispatcher $events = null,
+		private readonly ?DraftService $versions = null,
+		private readonly ?DraftVersionMapper $versionRows = null,
 	) {
 
 	}//end __construct()
+
+	/**
+	 * Every draft version of one object.
+	 *
+	 * @param string $objectUuid The object's uuid.
+	 *
+	 * @return array<int, DraftVersion> The draft versions, as the mapper lists them.
+	 *
+	 * @spec openspec/specs/content-versioning/spec.md#requirement-objects-must-support-a-draftpublished-lifecycle
+	 */
+	public function draftVersionsOf(string $objectUuid): array {
+		return $this->versionRows()->findForObject(objectUuid: $objectUuid);
+	}//end draftVersionsOf()
+
+	/**
+	 * Store a new draft version of an object, as DraftService::create() does.
+	 *
+	 * @param ObjectEntity         $object  The live object.
+	 * @param string               $key     The draft key, unique per object.
+	 * @param string               $name    The display name; the key when blank.
+	 * @param array<string, mixed> $changes The changed fields.
+	 * @param string               $actor   Who made the draft.
+	 *
+	 * @return DraftVersion The stored draft version.
+	 *
+	 * @spec openspec/specs/content-versioning/spec.md#requirement-objects-must-support-a-draftpublished-lifecycle
+	 */
+	public function createDraftVersion(ObjectEntity $object, string $key, string $name, array $changes, string $actor): DraftVersion {
+		return $this->draftService()->create(object: $object, key: $key, name: $name, changes: $changes, actor: $actor);
+	}//end createDraftVersion()
+
+	/**
+	 * The live data with a draft version's changes on top, as DraftService::merged() does.
+	 *
+	 * @param ObjectEntity $object The live object.
+	 * @param DraftVersion $draft  The draft version.
+	 *
+	 * @return array<string, mixed> The merged data.
+	 *
+	 * @spec openspec/specs/content-versioning/spec.md#requirement-objects-must-support-a-draftpublished-lifecycle
+	 */
+	public function mergedDraftVersion(ObjectEntity $object, DraftVersion $draft): array {
+		return $this->draftService()->merged(object: $object, draft: $draft);
+	}//end mergedDraftVersion()
+
+	/**
+	 * Delete a draft version through its mapper.
+	 *
+	 * @param DraftVersion $draft The draft version.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/content-versioning/spec.md#requirement-objects-must-support-a-draftpublished-lifecycle
+	 */
+	public function deleteDraftVersion(DraftVersion $draft): void {
+		$this->versionRows()->delete($draft);
+	}//end deleteDraftVersion()
+
+	/**
+	 * The draft service, or a refusal when this finder was built without it.
+	 *
+	 * @return DraftService The service.
+	 *
+	 * @throws LogicException When the finder was built by hand without the service.
+	 */
+	private function draftService(): DraftService {
+		if ($this->versions === null) {
+			throw new LogicException('This draft finder was built without the draft service.');
+		}
+
+		return $this->versions;
+	}//end draftService()
+
+	/**
+	 * The draft-version mapper, or a refusal when this finder was built without it.
+	 *
+	 * @return DraftVersionMapper The mapper.
+	 *
+	 * @throws LogicException When the finder was built by hand without the mapper.
+	 */
+	private function versionRows(): DraftVersionMapper {
+		if ($this->versionRows === null) {
+			throw new LogicException('This draft finder was built without the draft-version mapper.');
+		}
+
+		return $this->versionRows;
+	}//end versionRows()
 
 	/**
 	 * The owner's draft with this id, or null when it is unknown, not a draft, or someone else's.
@@ -70,6 +173,7 @@ class DraftFinder implements ObjectDraftsInterface {
 	 *
 	 * @spec openspec/specs/form-destination/spec.md#requirement-a-draft-must-be-able-to-be-owned-by-a-scope-value
 	 */
+	#[\Override]
 	public function own(DraftAddress $address, ?DraftOwner $owner): ?ObjectEntity {
 		if ($owner === null) {
 			return null;
@@ -127,6 +231,7 @@ class DraftFinder implements ObjectDraftsInterface {
 	 *
 	 * @spec openspec/specs/form-destination/spec.md#requirement-a-draft-must-be-able-to-be-owned-by-a-scope-value
 	 */
+	#[\Override]
 	public function newest(OwnDraftSearch $search): ?ObjectEntity {
 		$found = $this->searchOwnDrafts(search: $search);
 		if ($found === null) {
@@ -310,4 +415,102 @@ class DraftFinder implements ObjectDraftsInterface {
 
 		return $moment->getTimestamp();
 	}//end changedAt()
+
+	/**
+	 * A draft as callers get it: id, status, data and when it last changed.
+	 *
+	 * @param ObjectEntity $draft The draft.
+	 *
+	 * @return array{id: string, status: string, data: array<string, mixed>, updatedAt: string}
+	 *
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-draft-must-be-able-to-be-owned-by-a-scope-value
+	 */
+	#[\Override]
+	public function draftAnswer(ObjectEntity $draft): array {
+		return self::answer(draft: $draft);
+	}//end draftAnswer()
+
+	/**
+	 * A draft's stored data, without its id and metadata.
+	 *
+	 * @param ObjectEntity $draft The draft.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-draft-must-be-able-to-be-owned-by-a-scope-value
+	 */
+	#[\Override]
+	public function draftData(ObjectEntity $draft): array {
+		return self::dataOf(object: $draft);
+	}//end draftData()
+
+	/**
+	 * Run a write with the one promotion of this draft to active allowed; the allowance is reset afterwards.
+	 *
+	 * @param string   $uuid  The draft's uuid.
+	 * @param callable $write The write; it must not return null.
+	 *
+	 * @return mixed What the write returned, or null when it did not use the allowance.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) DraftStatusPolicy's promotion allowance is request-scoped state shared with the save path.
+	 *
+	 * @spec openspec/specs/form-destination/spec.md#requirement-an-object-must-be-able-to-carry-the-explicit-lifecycle-status-draft
+	 */
+	#[\Override]
+	public function promoteOnce(string $uuid, callable $write): mixed {
+		DraftStatusPolicy::allowPromotion(uuid: $uuid);
+		try {
+			$written = $write();
+			if (DraftStatusPolicy::promotionWasUsed(uuid: $uuid) === false) {
+				return null;
+			}
+		} finally {
+			DraftStatusPolicy::resetPromotions();
+		}
+
+		return $written;
+	}//end promoteOnce()
+
+	/**
+	 * The properties a validation excuses as not supplied: filled by the server, and for a draft also `required`.
+	 *
+	 * @param Schema               $schema The destination schema.
+	 * @param array<string, mixed> $object The object as validated.
+	 * @param bool                 $draft  Whether it is validated as a draft.
+	 *
+	 * @return array<string, string> Property => why it is excused.
+	 *
+	 * @spec openspec/specs/form-destination/spec.md#requirement-an-object-must-be-able-to-carry-the-explicit-lifecycle-status-draft
+	 */
+	#[\Override]
+	public function excusals(Schema $schema, array $object, bool $draft): array {
+		$policy  = new DraftStatusPolicy();
+		$excused = $policy->serverFilledExcusals(schema: $schema, object: $object);
+		if ($draft === true) {
+			$excused = array_merge($policy->requiredExcusals(schema: $schema), $excused);
+		}
+
+		return $excused;
+	}//end excusals()
+
+	/**
+	 * Announce that an object left draft: its held creation, then its activation, once.
+	 *
+	 * @param ObjectEntity      $object     The object, now active.
+	 * @param DateTimeImmutable $receivedAt The moment it left draft.
+	 *
+	 * @return void
+	 *
+	 * @throws LogicException When this finder was built without the event dispatcher.
+	 *
+	 * @spec openspec/changes/draft-creation-side-effects/specs/object-events/spec.md#requirement-creation-side-effects-must-be-held-for-a-draft-and-run-once-when-it-leaves-draft
+	 */
+	#[\Override]
+	public function leftDraft(ObjectEntity $object, DateTimeImmutable $receivedAt): void {
+		if ($this->events === null) {
+			throw new LogicException('This draft finder was built without the event dispatcher.');
+		}
+
+		(new ObjectEventGate(events: $this->events))->leftDraft(object: $object, receivedAt: $receivedAt);
+	}//end leftDraft()
 }//end class

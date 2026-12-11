@@ -264,6 +264,13 @@ class ObjectEntityTest extends TestCase {
 		$this->assertSame('fallback-uuid', $json['@self']['name']);
 	}
 
+	public function testJsonSerializeDescriptionDoesNotFallBackToTheRowId(): void {
+		$this->entity->setId(1);
+		$this->entity->setUuid('no-description-uuid');
+		$json = $this->entity->jsonSerialize();
+		$this->assertNull($json['@self']['description']);
+	}
+
 	public function testJsonSerializeOrganisationLivesInSelfBlock(): void {
 		// Production now namespaces organisation under @self so the top-
 		// level body stays clean. Renamed from testJsonSerializeOrganisationAtTopLevel

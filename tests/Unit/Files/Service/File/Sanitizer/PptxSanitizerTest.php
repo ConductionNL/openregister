@@ -44,6 +44,7 @@ use ZipArchive;
  * @uses   \OCA\OpenRegister\Files\Service\File\SanitizationRevisionCounts
  * @uses   \OCA\OpenRegister\Files\Service\File\SanitizationStructureCounts
  * @uses \OCA\OpenRegister\Files\Service\File\Sanitizer\MetadataMask
+ * @uses \OCA\OpenRegister\Files\Service\File\Sanitizer\OoxmlPartNames
  */
 class PptxSanitizerTest extends TestCase {
 

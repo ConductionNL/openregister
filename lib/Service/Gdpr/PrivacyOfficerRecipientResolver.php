@@ -82,7 +82,7 @@ class PrivacyOfficerRecipientResolver implements RecipientResolverInterface {
 	 *   (Scenario: Breach notifies handler and privacy officer)
 	 */
 	public function resolve(ObjectEntity $object, array $context): array {
-		$case = ($object->getObject() ?? []);
+		$case = $object->getObject();
 
 		// Notification dispatch may run from a user write OR a system sweep;
 		// resolve the pack system-scoped so both paths see the same pack.

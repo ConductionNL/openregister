@@ -33,6 +33,11 @@ use PHPUnit\Framework\TestCase;
 /**
  * @covers \OCA\OpenRegister\Db\SchemaRunMapper
  * @uses   \OCA\OpenRegister\Db\SchemaRun
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
+ * @uses \OCA\OpenRegister\Db\HydrationKey
+ * @uses \OCA\OpenRegister\Db\LinkColumn
+ * @uses \OCA\OpenRegister\Db\QueryPage
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
 class SchemaRunMapperRoundTripTest extends TestCase {
 

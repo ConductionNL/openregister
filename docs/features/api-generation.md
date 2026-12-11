@@ -245,7 +245,7 @@ The caller's `Authorization` header is passed on, so the probe reads no more tha
 ## Related Features
 
 - [Registers & Schemas](registers-and-schemas.md) — schema definitions drive both OpenAPI and GraphQL generation
-- [Access Control (RBAC)](access-control.md) — RBAC groups appear as OAuth2 scopes
+- [Access Control (RBAC)](../Features/access-control.md) — RBAC groups appear as OAuth2 scopes
 - [Search, Filtering & Faceting](search-and-faceting.md) — search parameters documented in OAS
 - [Real-Time Updates](realtime-updates.md) — GraphQL subscriptions over SSE
 - [AI & MCP Integration](ai-and-mcp.md) — AI agents use the OpenAPI spec for discovery

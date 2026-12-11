@@ -33,6 +33,8 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Service\Dmn\Interchange\DmnImportColumns
+ * @uses \OCA\OpenRegister\Service\Dmn\Interchange\DmnElements
+ * @uses \OCA\OpenRegister\Service\Dmn\Interchange\DmnMappingReport
  */
 class DmnImportColumnsTest extends TestCase {
 

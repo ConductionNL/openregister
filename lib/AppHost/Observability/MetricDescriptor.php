@@ -276,6 +276,8 @@ final class MetricDescriptor {
 
 		self::validateGroupBy(name: $name, source: $source);
 		self::validateFilter(name: $name, source: $source);
+		self::validateLabelMaps(name: $name, source: $source);
+		self::validateZeroLabels(name: $name, source: $source);
 	}//end validateObjectSource()
 
 	/**
@@ -320,10 +322,45 @@ final class MetricDescriptor {
 		self::validateGroupBy(name: $name, source: $source);
 		self::validateFilter(name: $name, source: $source);
 		self::validateLabelMaps(name: $name, source: $source);
+		self::validateZeroLabels(name: $name, source: $source);
 	}//end validateTableSource()
 
 	/**
-	 * Validate the optional `labelMap` and `labelDefaults` column maps of a table source.
+	 * Validate the optional `zeroLabels` list: label sets a grouped source emits as 0 when it counted none.
+	 *
+	 * @param string               $name   Metric name (for messages).
+	 * @param array<string, mixed> $source Raw source block.
+	 *
+	 * @return void
+	 *
+	 * @throws ObservabilityValidationException When the list is malformed or the source is not grouped.
+	 */
+	private static function validateZeroLabels(string $name, array $source): void {
+		$error = sprintf('Metric "%s" zeroLabels must be a list of label objects.', $name);
+		$sets  = self::optionalArray(value: ($source['zeroLabels'] ?? null), error: $error);
+		if ($sets === []) {
+			return;
+		}
+
+		if (array_is_list($sets) === false) {
+			throw new ObservabilityValidationException($error);
+		}
+
+		if (is_array($source['groupBy'] ?? null) === false || $source['groupBy'] === []) {
+			throw new ObservabilityValidationException(sprintf('Metric "%s" zeroLabels needs a groupBy.', $name));
+		}
+
+		foreach ($sets as $set) {
+			if (is_array($set) === false || $set === []) {
+				throw new ObservabilityValidationException($error);
+			}
+
+			self::validateColumnMap(label: sprintf('Metric "%s" zeroLabels', $name), map: $set);
+		}
+	}//end validateZeroLabels()
+
+	/**
+	 * Validate the optional `labelMap` and `labelDefaults` column maps of a table or object source.
 	 *
 	 * @param string               $name   Metric name (for messages).
 	 * @param array<string, mixed> $source Raw source block.

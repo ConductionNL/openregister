@@ -39,6 +39,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Relation\RelationAnnotationValidator
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
+ * @uses \OCA\OpenRegister\Service\Relation\RelationPropertyShape
  */
 class SchemaOrganisationAnnotationTest extends TestCase {
 

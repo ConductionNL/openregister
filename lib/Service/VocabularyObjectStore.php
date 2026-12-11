@@ -100,7 +100,7 @@ class VocabularyObjectStore {
 	 * @return array{status: string, uuid: string} status is updated|unchanged.
 	 */
 	private function updateExisting(ObjectEntity $existing, array $data): array {
-		$existingData = ($existing->getObject() ?? []);
+		$existingData = $existing->getObject();
 		$uuid = (string)$existing->getUuid();
 		if ($this->dataChanged(existingData: $existingData, newData: $data) === false) {
 			return ['status' => 'unchanged', 'uuid' => $uuid];
@@ -218,7 +218,7 @@ class VocabularyObjectStore {
 	 * @return int 1 when the concept was newly deprecated, else 0.
 	 */
 	private function deprecate(ObjectEntity $entity, array $seenUris): int {
-		$data = ($entity->getObject() ?? []);
+		$data = $entity->getObject();
 		if ($this->staysCurrent(data: $data, seenUris: $seenUris) === true) {
 			return 0;
 		}

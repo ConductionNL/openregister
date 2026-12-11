@@ -23,6 +23,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Kernel;
 
+use OCA\OpenRegister\Files\Service\FileSettingRules;
 use OCA\OpenRegister\Kernel\Contracts\CapacityPolicy;
 use OCA\OpenRegister\Kernel\Contracts\CapacityPolicyReaderInterface;
 use OCA\OpenRegister\Service\ContractBindings;
@@ -66,7 +67,7 @@ final class CapacityPolicyReaderPortTest extends TestCase {
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnArgument(2);
 
-		$reader = new FileSettingsHandler(appConfig: $appConfig);
+		$reader = new FileSettingsHandler(appConfig: $appConfig, rules: new FileSettingRules());
 
 		$this->assertSame(CapacityPolicy::fromStored(stored: null)->rules(), $reader->capacityPolicy()->rules());
 	}

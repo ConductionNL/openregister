@@ -41,6 +41,7 @@ use RuntimeException;
 #[CoversClass(ImportCredentialBrokerRegister::class)]
 #[CoversClass(AbstractRegisterImportStep::class)]
 #[CoversClass(RegisterDescriptorImport::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Repair\DescriptorVersion::class)]
 class ImportCredentialBrokerRegisterTest extends TestCase {
 
 	/**

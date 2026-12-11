@@ -29,7 +29,7 @@ OpenRegister provides two systems for integrating with external workflows:
 
 Schema hooks are the recommended way to add business logic to object lifecycle events. They are configured on the schema's `hooks` JSON property and execute via workflow engines.
 
-See the [n8n Integration guide](../Integrations/n8n.md#schema-hooks-recommended) for complete setup instructions, or the [Schema Hooks specification](../../openspec/specs/schema-hooks/spec.md) for the full technical spec.
+See the [n8n Integration guide](../Integrations/n8n.md#schema-hooks-recommended) for complete setup instructions, or the [Schema Hooks specification](https://github.com/ConductionNL/openregister/blob/main/openspec/specs/schema-hooks/spec.md) for the full technical spec.
 
 ### Key Capabilities
 

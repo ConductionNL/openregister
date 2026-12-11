@@ -18,6 +18,7 @@ flow SHALL be a 404. The run SHALL be persisted with trigger `test`.
 - **GIVEN** a resolvable flow
 - **WHEN** it is test-run
 - **THEN** the response is the finished run with its per-step log and items
+- @e2e exclude POST /api/flow-runs/test is called by no screen (the builder's Test button uses the dry-run route instead); PHPUnit FlowTestRunControllerTest::testTestRunsSynchronouslyAndReturnsTheResult and FlowEngineTest::testEachStepIsTracedInTheRunLog
 
 #### Scenario: A test run carries startAt and pins
 
@@ -25,6 +26,7 @@ flow SHALL be a 404. The run SHALL be persisted with trigger `test`.
 - **WHEN** it runs
 - **THEN** it starts at that node
 - **AND** the pinned steps are not executed
+- @e2e exclude startAt and pins are request fields of POST /api/flow-runs/test, which no screen sends; PHPUnit FlowTestRunControllerTest::testTestRunsSynchronouslyAndReturnsTheResult and FlowTestRunControllerTest::testTestPassesPinsOnTheRunContext
 
 #### Scenario: An unknown flow is rejected
 

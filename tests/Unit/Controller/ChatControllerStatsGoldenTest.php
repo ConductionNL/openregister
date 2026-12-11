@@ -46,6 +46,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Controller\Support\ChatPlatform
  * @uses \OCA\OpenRegister\Controller\Support\ChatControllerServices
  * @uses \OCA\OpenRegister\Db\Organisation
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
 class ChatControllerStatsGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/chat-stats-golden.json';
