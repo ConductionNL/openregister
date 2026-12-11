@@ -480,6 +480,18 @@ describe('the flow overview', () => {
 		expect(vm.filteredRuns.map((run) => run.uuid)).toEqual(['run-1'])
 	})
 
+	it('a queued or running run is not yet the last run (REQ-FS-012)', () => {
+		const vm = makeVm(FlowOverview, { id: 'flow-1' })
+		vm.runs = [
+			{ uuid: 'run-q', status: 'queued' },
+			{ uuid: 'run-r', status: 'running' },
+			{ uuid: 'run-done', status: 'completed' },
+		]
+		expect(vm.lastRun.uuid).toBe('run-done')
+		vm.runs = [{ uuid: 'run-q', status: 'queued' }]
+		expect(vm.lastRun).toBeNull()
+	})
+
 	it('says there is no such flow', async () => {
 		axios.get.mockRejectedValue({ response: { status: 404 } })
 		const vm = makeVm(FlowOverview, { id: 'gone' })

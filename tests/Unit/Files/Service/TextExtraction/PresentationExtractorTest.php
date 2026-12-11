@@ -25,9 +25,11 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Files\Service\TextExtraction;
 
+use Exception;
 use OCA\OpenRegister\Files\Service\TextExtraction\OoxmlPackage;
 use OCA\OpenRegister\Files\Service\TextExtraction\PresentationExtractor;
 use OCA\OpenRegister\Files\Service\TextExtraction\PresentationSlideParser;
+use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use OCP\Files\File;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\RequiresPhpExtension;
@@ -60,6 +62,11 @@ class PresentationExtractorTest extends TestCase {
 	protected function setUp(): void {
 		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->extractor = new PresentationExtractor(logger: $this->logger);
+	}
+
+	protected function tearDown(): void {
+		FunctionShadow::reset();
+		parent::tearDown();
 	}
 
 	// ------------------------------------------------------------------
@@ -680,5 +687,32 @@ class PresentationExtractorTest extends TestCase {
 			'generic MIME, ppt name' => ['application/octet-stream', 'les-3.ppt', false],
 			'docx MIME, pptx name' => ['application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'les-3.pptx', false],
 		];
+	}
+
+	/**
+	 * Without the zip extension, extract() logs it and refuses with the
+	 * install hint, before reading the file.
+	 *
+	 * @return void
+	 */
+	public function testExtractRefusesWhenTheZipExtensionIsMissing(): void {
+		FunctionShadow::override(
+			'class_exists',
+			static fn (array $args, callable $real): bool => $args[0] === ZipArchive::class ? false : $real(...$args)
+		);
+
+		$file = $this->createMock(File::class);
+		$file->method('getId')->willReturn(404);
+		$file->method('getName')->willReturn('les-3.pptx');
+		$file->expects($this->never())->method('getContent');
+
+		$this->logger->expects($this->once())
+			->method('warning')
+			->with('[PresentationExtractor] PHP zip extension not available', $this->isType('array'));
+
+		$this->expectException(Exception::class);
+		$this->expectExceptionMessage('The PHP zip extension is not installed. Install php-zip to read presentations.');
+
+		$this->extractor->extract(file: $file);
 	}
 }//end class
