@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\AppHost\Service;
 
 use OCA\OpenRegister\AppHost\Service\RegisterDocumentLoader;
+use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use OCP\App\AppPathNotFoundException;
 use OCP\App\IAppManager;
 use PHPUnit\Framework\TestCase;
@@ -52,6 +53,7 @@ class RegisterDocumentLoaderBehaviourTest extends TestCase {
 	 * @return void
 	 */
 	protected function tearDown(): void {
+		FunctionShadow::reset();
 		$this->rmTree($this->root);
 		parent::tearDown();
 	}//end tearDown()
@@ -145,6 +147,58 @@ class RegisterDocumentLoaderBehaviourTest extends TestCase {
 		$this->assertSame('1.2.0+frag.' . substr(md5('10-good.json:' . md5($good) . ';'), 0, 8), $version);
 		$this->assertFalse($complete);
 	}//end testAMalformedFragmentIsSkippedAndFlagsIncomplete()
+
+	/**
+	 * A base document that exists but cannot be read yields no document.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableBaseDocumentYieldsNoDocument(): void {
+		file_put_contents($this->root . '/lib/Settings/demo_register.json', json_encode(['info' => ['version' => '1.2.0']]));
+		FunctionShadow::override(
+			'file_get_contents',
+			static fn (array $args, callable $real): mixed => str_ends_with((string)$args[0], '/demo_register.json') ? false : $real(...$args)
+		);
+
+		$this->assertSame([null, ''], $this->loader()->load('demo'));
+	}//end testAnUnreadableBaseDocumentYieldsNoDocument()
+
+	/**
+	 * A fragment folder that cannot be listed leaves the base unmerged, unversioned
+	 * by fragments, and flagged incomplete.
+	 *
+	 * @return void
+	 */
+	public function testAnUnlistableFragmentFolderIsIncomplete(): void {
+		file_put_contents($this->root . '/lib/Settings/demo_register.json', json_encode(['info' => ['version' => '1.2.0']]));
+		file_put_contents($this->root . '/lib/Settings/register.d/10-good.json', json_encode(['x' => 1]));
+		FunctionShadow::override('glob', static fn (array $args, callable $real): mixed => false);
+
+		$this->assertSame([['info' => ['version' => '1.2.0']], '1.2.0', false], $this->loader()->load('demo'));
+	}//end testAnUnlistableFragmentFolderIsIncomplete()
+
+	/**
+	 * An unreadable fragment is skipped, the readable one still merges, and the
+	 * result is flagged incomplete.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableFragmentIsSkippedAndFlagsIncomplete(): void {
+		file_put_contents($this->root . '/lib/Settings/demo_register.json', json_encode(['info' => ['version' => '1.2.0']]));
+		$good = json_encode(['x' => 1]);
+		file_put_contents($this->root . '/lib/Settings/register.d/10-good.json', $good);
+		file_put_contents($this->root . '/lib/Settings/register.d/20-locked.json', json_encode(['y' => 2]));
+		FunctionShadow::override(
+			'file_get_contents',
+			static fn (array $args, callable $real): mixed => str_ends_with((string)$args[0], '/20-locked.json') ? false : $real(...$args)
+		);
+
+		[$data, $version, $complete] = $this->loader()->load('demo');
+
+		$this->assertSame(['info' => ['version' => '1.2.0'], 'x' => 1], $data);
+		$this->assertSame('1.2.0+frag.' . substr(md5('10-good.json:' . md5($good) . ';'), 0, 8), $version);
+		$this->assertFalse($complete);
+	}//end testAnUnreadableFragmentIsSkippedAndFlagsIncomplete()
 
 	/**
 	 * Paired control: with only good fragments the result is complete.

@@ -18,7 +18,7 @@ When `DocumentProcessingHandler::anonymize` or `replaceDocument` (and through it
 - **THEN** the redaction is applied to the DECODED body text
 - **AND** the entity text `Jan de Vries` does NOT appear in the redacted body (it is replaced by its `[<TYPE>: <number>]` placeholder)
 - **AND** the raw-text `str_ireplace` fallback is NOT used
-- @e2e exclude {no screen: DocumentProcessingHandler::anonymizeEmlStructured has no controller route and no src/ page calls it or renders its AnonymisedEmlStructure, it is a PHP entry for DocuDesk's eml-pdf-assembly; asserted by EmlRedactorTest::testBodiesAndHeadersAreRedactedOnDecodedText and DocumentProcessingHandlerReplaceDocumentTest::testAnEmailMessageIsRefusedAndNothingIsWritten}
+- @e2e exclude {no screen: DocumentProcessingHandler::anonymizeEmlStructured has no controller route and no src/ page calls it or renders its AnonymisedEmlStructure, it is a PHP entry called in-process by filinq (EmlAnonymizationService, EmlBackend, EmlPreviewService), whose screens carry the e2e; asserted by EmlRedactorTest::testBodiesAndHeadersAreRedactedOnDecodedText and DocumentProcessingHandlerReplaceDocumentTest::testAnEmailMessageIsRefusedAndNothingIsWritten}
 
 #### Scenario: quoted-printable body part is redacted
 
@@ -36,7 +36,7 @@ The EML path MUST apply the SAME entity→`[<TYPE>: <number>]` replacement map t
 - **THEN** the redacted `plain` body does NOT contain `06-12345678`
 - **AND** the redacted `html` body does NOT contain `06-12345678`
 - **AND** the redacted `html` body still contains its original tag structure (e.g. `<p>` elements survive)
-- @e2e exclude {no screen: DocumentProcessingHandler::anonymizeEmlStructured has no controller route and no src/ page calls it or renders its AnonymisedEmlStructure, it is a PHP entry for DocuDesk's eml-pdf-assembly; asserted by EmlRedactorTest::testBodiesAndHeadersAreRedactedOnDecodedText}
+- @e2e exclude {no screen: DocumentProcessingHandler::anonymizeEmlStructured has no controller route and no src/ page calls it or renders its AnonymisedEmlStructure, it is a PHP entry called in-process by filinq (EmlAnonymizationService, EmlBackend, EmlPreviewService), whose screens carry the e2e; asserted by EmlRedactorTest::testBodiesAndHeadersAreRedactedOnDecodedText}
 
 #### Scenario: PII in display headers is redacted
 
@@ -45,7 +45,7 @@ The EML path MUST apply the SAME entity→`[<TYPE>: <number>]` replacement map t
 - **THEN** the redacted `from` header value does NOT contain `Jan de Vries`
 - **AND** the redacted `replyTo` header value does NOT contain `Jan de Vries`
 - **AND** the redacted `subject` header value does NOT contain `Jan de Vries`
-- @e2e exclude {no screen: DocumentProcessingHandler::anonymizeEmlStructured has no controller route and no src/ page calls it or renders its AnonymisedEmlStructure, it is a PHP entry for DocuDesk's eml-pdf-assembly; asserted by EmlRedactorTest::testBodiesAndHeadersAreRedactedOnDecodedText and DocumentProcessingHandlerEmlTest::testBodyHeadersAndAWordAttachmentAreRedacted}
+- @e2e exclude {no screen: DocumentProcessingHandler::anonymizeEmlStructured has no controller route and no src/ page calls it or renders its AnonymisedEmlStructure, it is a PHP entry called in-process by filinq (EmlAnonymizationService, EmlBackend, EmlPreviewService), whose screens carry the e2e; asserted by EmlRedactorTest::testBodiesAndHeadersAreRedactedOnDecodedText and DocumentProcessingHandlerEmlTest::testBodyHeadersAndAWordAttachmentAreRedacted}
 
 ### Requirement: Each attachment MUST be redacted by the matching existing per-format redactor on its decoded bytes
 
@@ -57,21 +57,21 @@ For each `EmlAttachment` of a supported MIME type, the EML path MUST materialise
 - **WHEN** the EML is anonymised
 - **THEN** the result attachment entry carries redacted PDF bytes produced by the existing PDF redactor
 - **AND** the entity value is not present in the redacted PDF bytes
-- @e2e exclude {no screen: DocumentProcessingHandler::anonymizeEmlStructured has no controller route and no src/ page calls it or renders its AnonymisedEmlStructure, it is a PHP entry for DocuDesk's eml-pdf-assembly; asserted by EmlRedactorTest::testAttachmentsAreRoutedByFormat}
+- @e2e exclude {no screen: DocumentProcessingHandler::anonymizeEmlStructured has no controller route and no src/ page calls it or renders its AnonymisedEmlStructure, it is a PHP entry called in-process by filinq (EmlAnonymizationService, EmlBackend, EmlPreviewService), whose screens carry the e2e; asserted by EmlRedactorTest::testAttachmentsAreRoutedByFormat}
 
 #### Scenario: DOCX attachment is redacted via the Word path
 
 - **GIVEN** an EML carrying a `.docx` attachment that contains an entity value
 - **WHEN** the EML is anonymised
 - **THEN** the result attachment entry carries redacted bytes produced by the existing Word redactor
-- @e2e exclude {no screen: DocumentProcessingHandler::anonymizeEmlStructured has no controller route and no src/ page calls it or renders its AnonymisedEmlStructure, it is a PHP entry for DocuDesk's eml-pdf-assembly; asserted by EmlRedactorTest::testAttachmentsAreRoutedByFormat and DocumentProcessingHandlerEmlTest::testBodyHeadersAndAWordAttachmentAreRedacted}
+- @e2e exclude {no screen: DocumentProcessingHandler::anonymizeEmlStructured has no controller route and no src/ page calls it or renders its AnonymisedEmlStructure, it is a PHP entry called in-process by filinq (EmlAnonymizationService, EmlBackend, EmlPreviewService), whose screens carry the e2e; asserted by EmlRedactorTest::testAttachmentsAreRoutedByFormat and DocumentProcessingHandlerEmlTest::testBodyHeadersAndAWordAttachmentAreRedacted}
 
 #### Scenario: plain-text attachment is redacted via the text path
 
 - **GIVEN** an EML carrying a `text/plain` attachment that contains an entity value
 - **WHEN** the EML is anonymised
 - **THEN** the result attachment entry carries redacted text bytes with the entity value replaced by its placeholder
-- @e2e exclude {no screen: DocumentProcessingHandler::anonymizeEmlStructured has no controller route and no src/ page calls it or renders its AnonymisedEmlStructure, it is a PHP entry for DocuDesk's eml-pdf-assembly; asserted by EmlRedactorTest::testAttachmentsAreRoutedByFormat}
+- @e2e exclude {no screen: DocumentProcessingHandler::anonymizeEmlStructured has no controller route and no src/ page calls it or renders its AnonymisedEmlStructure, it is a PHP entry called in-process by filinq (EmlAnonymizationService, EmlBackend, EmlPreviewService), whose screens carry the e2e; asserted by EmlRedactorTest::testAttachmentsAreRoutedByFormat}
 
 ### Requirement: Nested `message/rfc822` attachments MUST be redacted recursively within the depth-3 cap
 
@@ -82,7 +82,7 @@ A `message/rfc822` attachment MUST be redacted by recursing the EML anonymisatio
 - **GIVEN** an EML (depth 0) carrying a forwarded `message/rfc822` attachment (depth 1) whose body contains an entity value
 - **WHEN** the outer EML is anonymised
 - **THEN** the nested EML's body is redacted and the entity value does not survive
-- @e2e exclude {no screen: DocumentProcessingHandler::anonymizeEmlStructured has no controller route and no src/ page calls it or renders its AnonymisedEmlStructure, it is a PHP entry for DocuDesk's eml-pdf-assembly; asserted by EmlRedactorTest::testANestedMessageRecursesAndOneBeyondTheCapIsDropped}
+- @e2e exclude {no screen: DocumentProcessingHandler::anonymizeEmlStructured has no controller route and no src/ page calls it or renders its AnonymisedEmlStructure, it is a PHP entry called in-process by filinq (EmlAnonymizationService, EmlBackend, EmlPreviewService), whose screens carry the e2e; asserted by EmlRedactorTest::testANestedMessageRecursesAndOneBeyondTheCapIsDropped}
 
 #### Scenario: EML nested beyond the depth cap is flagged and dropped
 
@@ -90,7 +90,7 @@ A `message/rfc822` attachment MUST be redacted by recursing the EML anonymisatio
 - **WHEN** the EML is anonymised
 - **THEN** the `message/rfc822` attachment at the depth boundary is marked `unsupported: true`
 - **AND** its raw bytes are NOT included in the result
-- @e2e exclude {no screen: DocumentProcessingHandler::anonymizeEmlStructured has no controller route and no src/ page calls it or renders its AnonymisedEmlStructure, it is a PHP entry for DocuDesk's eml-pdf-assembly; asserted by EmlRedactorTest::testANestedMessageRecursesAndOneBeyondTheCapIsDropped}
+- @e2e exclude {no screen: DocumentProcessingHandler::anonymizeEmlStructured has no controller route and no src/ page calls it or renders its AnonymisedEmlStructure, it is a PHP entry called in-process by filinq (EmlAnonymizationService, EmlBackend, EmlPreviewService), whose screens carry the e2e; asserted by EmlRedactorTest::testANestedMessageRecursesAndOneBeyondTheCapIsDropped}
 
 ### Requirement: Unsupported attachment formats MUST be flagged and their content dropped
 
@@ -102,7 +102,7 @@ For any attachment whose MIME type has no matching redactor (e.g. xlsx, ods, arc
 - **WHEN** the EML is anonymised
 - **THEN** the result attachment entry has `unsupported: true`
 - **AND** the result attachment entry carries NO content bytes (redacted or raw)
-- @e2e exclude {no screen: DocumentProcessingHandler::anonymizeEmlStructured has no controller route and no src/ page calls it or renders its AnonymisedEmlStructure, it is a PHP entry for DocuDesk's eml-pdf-assembly; asserted by EmlRedactorTest::testAttachmentsAreRoutedByFormat}
+- @e2e exclude {no screen: DocumentProcessingHandler::anonymizeEmlStructured has no controller route and no src/ page calls it or renders its AnonymisedEmlStructure, it is a PHP entry called in-process by filinq (EmlAnonymizationService, EmlBackend, EmlPreviewService), whose screens carry the e2e; asserted by EmlRedactorTest::testAttachmentsAreRoutedByFormat}
 
 #### Scenario: image attachment is flagged, content dropped
 
@@ -121,13 +121,13 @@ The EML path MUST return an immutable `AnonymisedEmlStructure` value object from
 - **THEN** the returned `AnonymisedEmlStructure` has a redacted `body`
 - **AND** one `attachments` entry with `redactedContent` and one with `unsupported: true`
 - **AND** the `inlineImages` map holds the redacted inline text part keyed by its `contentId`, and not the image
-- @e2e exclude {no screen: DocumentProcessingHandler::anonymizeEmlStructured has no controller route and no src/ page calls it or renders its AnonymisedEmlStructure, it is a PHP entry for DocuDesk's eml-pdf-assembly; asserted by EmlRedactorTest::testBodiesAndHeadersAreRedactedOnDecodedText, EmlRedactorTest::testAttachmentsAreRoutedByFormat and EmlRedactorTest::testARedactedInlinePartEntersTheMapAndBytesAreBase64}
+- @e2e exclude {no screen: DocumentProcessingHandler::anonymizeEmlStructured has no controller route and no src/ page calls it or renders its AnonymisedEmlStructure, it is a PHP entry called in-process by filinq (EmlAnonymizationService, EmlBackend, EmlPreviewService), whose screens carry the e2e; asserted by EmlRedactorTest::testBodiesAndHeadersAreRedactedOnDecodedText, EmlRedactorTest::testAttachmentsAreRoutedByFormat and EmlRedactorTest::testARedactedInlinePartEntersTheMapAndBytesAreBase64}
 
 #### Scenario: JSON serialisation base64-encodes byte fields
 
 - **WHEN** an `AnonymisedEmlStructure` carrying redacted attachment bytes is JSON-serialised
 - **THEN** the byte fields are emitted as base64 strings (safe to print)
-- @e2e exclude {no screen: DocumentProcessingHandler::anonymizeEmlStructured has no controller route and no src/ page calls it or renders its AnonymisedEmlStructure, it is a PHP entry for DocuDesk's eml-pdf-assembly; asserted by EmlRedactorTest::testARedactedInlinePartEntersTheMapAndBytesAreBase64}
+- @e2e exclude {no screen: DocumentProcessingHandler::anonymizeEmlStructured has no controller route and no src/ page calls it or renders its AnonymisedEmlStructure, it is a PHP entry called in-process by filinq (EmlAnonymizationService, EmlBackend, EmlPreviewService), whose screens carry the e2e; asserted by EmlRedactorTest::testARedactedInlinePartEntersTheMapAndBytesAreBase64}
 
 ### Requirement: Placeholder numbering MUST be consistent across the body, headers, and all attachments of a message
 
@@ -138,7 +138,7 @@ The entity→placeholder replacement map (and its scope-local `PlaceholderIdTran
 - **GIVEN** an EML whose body and a PDF attachment both contain the same person entity
 - **WHEN** the EML is anonymised
 - **THEN** the placeholder emitted for that person in the redacted body equals the placeholder emitted for that person in the redacted attachment
-- @e2e exclude {no screen: DocumentProcessingHandler::anonymizeEmlStructured has no controller route and no src/ page calls it or renders its AnonymisedEmlStructure, it is a PHP entry for DocuDesk's eml-pdf-assembly; asserted by DocumentProcessingHandlerEmlTest::testBodyHeadersAndAWordAttachmentAreRedacted}
+- @e2e exclude {no screen: DocumentProcessingHandler::anonymizeEmlStructured has no controller route and no src/ page calls it or renders its AnonymisedEmlStructure, it is a PHP entry called in-process by filinq (EmlAnonymizationService, EmlBackend, EmlPreviewService), whose screens carry the e2e; asserted by DocumentProcessingHandlerEmlTest::testBodyHeadersAndAWordAttachmentAreRedacted}
 
 ### Requirement: OpenRegister MUST NOT render the EML to PDF
 
@@ -149,7 +149,7 @@ The EML anonymisation path's output MUST be the redacted structured result (and/
 - **WHEN** an EML is anonymised via the EML path
 - **THEN** the OpenRegister output is an `AnonymisedEmlStructure`
 - **AND** no PDF file is produced by OpenRegister for the EML
-- @e2e exclude {no screen: DocumentProcessingHandler::anonymizeEmlStructured has no controller route and no src/ page calls it or renders its AnonymisedEmlStructure, it is a PHP entry for DocuDesk's eml-pdf-assembly; asserted by DocumentProcessingHandlerEmlTest::testBodyHeadersAndAWordAttachmentAreRedacted}
+- @e2e exclude {no screen: DocumentProcessingHandler::anonymizeEmlStructured has no controller route and no src/ page calls it or renders its AnonymisedEmlStructure, it is a PHP entry called in-process by filinq (EmlAnonymizationService, EmlBackend, EmlPreviewService), whose screens carry the e2e; asserted by DocumentProcessingHandlerEmlTest::testBodyHeadersAndAWordAttachmentAreRedacted}
 
 ### Requirement: The EML anonymisation path MUST NOT log PII (ADR-005)
 

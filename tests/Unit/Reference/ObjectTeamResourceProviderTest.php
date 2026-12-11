@@ -32,6 +32,7 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Reference\ObjectTeamResourceProvider;
 use OCA\OpenRegister\Service\Search\ObjectSearchResultFormatterInterface;
+use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use OCP\IL10N;
 use OCP\Search\SearchResultEntry;
 use OCP\Teams\TeamResource;
@@ -223,6 +224,47 @@ final class ObjectTeamResourceProviderTest extends TestCase {
 	private static function ids(array $resources): array {
 		return array_map(static fn (TeamResource $resource): string => $resource->getId(), $resources);
 	}//end ids()
+
+	/**
+	 * Drop the function overrides.
+	 *
+	 * @return void
+	 */
+	protected function tearDown(): void {
+		FunctionShadow::reset();
+		parent::tearDown();
+	}//end tearDown()
+
+	/**
+	 * An icon file that is not readable gives no icon, and is not opened.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableIconGivesNoIcon(): void {
+		$opened = false;
+		FunctionShadow::override('is_readable', static fn (array $args, callable $real): bool => false);
+		FunctionShadow::override(
+			'file_get_contents',
+			static function (array $args, callable $real) use (&$opened): string|false {
+				$opened = true;
+				return $real(...$args);
+			}
+		);
+
+		$this->assertSame('', $this->provider->getIconSvg());
+		$this->assertFalse($opened);
+	}//end testAnUnreadableIconGivesNoIcon()
+
+	/**
+	 * An icon file that fails to read gives no icon rather than false.
+	 *
+	 * @return void
+	 */
+	public function testAnIconThatFailsToReadGivesNoIcon(): void {
+		FunctionShadow::override('file_get_contents', static fn (array $args, callable $real): false => false);
+
+		$this->assertSame('', $this->provider->getIconSvg());
+	}//end testAnIconThatFailsToReadGivesNoIcon()
 
 	/**
 	 * The provider names itself and carries the app icon.

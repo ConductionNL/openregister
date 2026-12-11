@@ -31,6 +31,7 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Service\Import\BaseColumn;
 use OCA\OpenRegister\Service\Import\NocoDbBaseReader;
 use OCA\OpenRegister\Service\Import\NocoDbConnection;
+use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use OCP\Http\Client\IClient;
 use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IResponse;
@@ -264,5 +265,28 @@ final class NocoDbConnectionTest extends TestCase {
 
 		$this->assertSame([['Id' => 2]], $document['tables'][1]['records'][1]['Wijk']);
 		$this->assertSame([['Id' => 1]], $document['tables'][1]['records'][0]['Wijk']);
+	}
+
+	public function testABaseThatCannotBeKeptIsRefused(): void {
+		$kept = [];
+		FunctionShadow::override(
+			'file_put_contents',
+			static function (array $args, callable $real) use (&$kept): bool {
+				$kept[] = $args[0];
+				return false;
+			}
+		);
+
+		try {
+			$this->connection(answers: $this->base())->export(address: 'https://noco.example.org/', baseId: 'pbase1', token: 'secret-token');
+			$this->fail('a base that cannot be kept must be refused');
+		} catch (InvalidArgumentException $e) {
+			$this->assertSame('The base read from NocoDB could not be kept for the import.', $e->getMessage());
+		} finally {
+			FunctionShadow::reset();
+			array_map('unlink', array_filter($kept, 'is_file'));
+		}
+
+		$this->assertCount(1, $kept, 'the base was read before it was kept');
 	}
 }

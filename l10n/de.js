@@ -4837,6 +4837,8 @@ OC.L10N.register(
     "This message is not part of a conversation" : "Diese Nachricht gehört zu keiner Unterhaltung",
     "This migration pack does not exist." : "Dieses Migrationspaket existiert nicht.",
     "This object has no materialised attribute-provenance map." : "Dieses Objekt hat keine materialisierte Attribut-Herkunftszuordnung.",
+    "This object is locked by {user}" : "Dieses Objekt ist von {user} gesperrt",
+    "This object is locked by {user} for process {process}" : "Dieses Objekt ist von {user} für den Prozess {process} gesperrt",
     "This object is locked by {user} for process {process} until {date}" : "Dieses Objekt ist von {user} für den Prozess {process} gesperrt bis {date}",
     "This object is locked by {user} until {date}" : "Dieses Objekt ist von {user} gesperrt bis {date}",
     "This operation may take some time to complete." : "Dieser Vorgang kann einige Zeit dauern.",

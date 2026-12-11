@@ -233,6 +233,15 @@ class ScopedContentSearchServiceTest extends TestCase {
 	}//end testTheSnippetIsEscapedCutAndMarked()
 
 	/**
+	 * Search words that are not valid UTF-8 cannot be split, so nothing is marked and the text starts the snippet.
+	 *
+	 * @return void
+	 */
+	public function testWordsThatCannotBeSplitMarkNothing(): void {
+		self::assertSame('Heffing &amp; kort', ScopedContentSearchService::snippet(text: "Heffing  &\nkort", words: "Heffing \xC3"));
+	}//end testWordsThatCannotBeSplitMarkNothing()
+
+	/**
 	 * Only positive integer ids survive, once each, in order.
 	 *
 	 * @return void

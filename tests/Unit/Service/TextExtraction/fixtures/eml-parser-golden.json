@@ -4,11 +4,13 @@
             "headers": {
                 "from": null,
                 "to": [
-                    "john@example.com"
+                    "john@example.com",
+                    "jane@example.com",
+                    "e@x.org"
                 ],
                 "cc": [
-                    "a",
-                    "b@example.com"
+                    "a,b@example.com",
+                    "plain"
                 ],
                 "replyTo": null,
                 "subject": null,
@@ -215,7 +217,7 @@
                 "extra": "x"
             },
             "body": {
-                "plainText": "caf\ufffd cr\ufffdme",
+                "plainText": "caf� cr�me",
                 "html": "<p>ignored</p>"
             },
             "attachments": []
@@ -238,7 +240,7 @@
             },
             "body": {
                 "plainText": "",
-                "html": "<p>caf\ufffd</p>"
+                "html": "<p>caf�</p>"
             },
             "attachments": []
         },
