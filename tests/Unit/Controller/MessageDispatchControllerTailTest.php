@@ -21,7 +21,7 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Controller\MessageDispatchController;
-use OCA\OpenRegister\Notifications\Service\Notification\ScheduledMessageScheduler;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\ScheduledMessagesInterface;
 use OCA\OpenRegister\Service\Integration\Providers\MessageDispatcherInterface;
 use OCP\IRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -40,7 +40,7 @@ final class MessageDispatchControllerTailTest extends TestCase {
 		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnCallback(static fn (string $key, mixed $default = null): mixed => ($params[$key] ?? $default));
 
-		$scheduler = $this->createMock(ScheduledMessageScheduler::class);
+		$scheduler = $this->createMock(ScheduledMessagesInterface::class);
 		$scheduler->expects($this->never())->method('schedule');
 		$dispatcher = $this->createMock(MessageDispatcherInterface::class);
 		$dispatcher->expects($this->never())->method('dispatch');

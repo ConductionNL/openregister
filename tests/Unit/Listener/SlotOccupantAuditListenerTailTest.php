@@ -41,6 +41,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\OpenRegister\Db\ContactLink::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Event\AbstractPersonLinkEvent::class)]
+#[UsesClass(PersonLinkedEvent::class)]
 final class SlotOccupantAuditListenerTailTest extends TestCase {
 
 	public function testALinkWithoutRegisterAndSchemaStandsInWithNone(): void {

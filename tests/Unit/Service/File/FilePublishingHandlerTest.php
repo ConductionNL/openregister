@@ -209,6 +209,150 @@ class FilePublishingHandlerTest extends TestCase {
 	}
 
 	/**
+	 * A mapper double that keeps the window it is given, so a later read sees it.
+	 *
+	 * @return \OCA\OpenRegister\Files\Db\File The row the double writes to.
+	 */
+	private function windowKeepingMapper(?\OCA\OpenRegister\Files\Db\File $row = null): \OCA\OpenRegister\Files\Db\File {
+		$row = ($row ?? new \OCA\OpenRegister\Files\Db\File());
+		$this->fileMapper->method('findByFileId')->willReturnCallback(static fn (): \OCA\OpenRegister\Files\Db\File => $row);
+		$this->fileMapper->method('setPublicationWindowForFile')->willReturnCallback(
+			static function (int $fileId, \OCA\OpenRegister\Files\Db\PublicationWindow $window) use ($row): \OCA\OpenRegister\Files\Db\File {
+				$row->setPublished($window->published);
+				$row->setDepublished($window->depublished);
+				return $row;
+			}
+		);
+		return $row;
+	}
+
+	/**
+	 * A file node with id 42 the file service finds, and the OpenRegister user.
+	 */
+	private function givenFile42(): void {
+		$mockFile = $this->createMock(File::class);
+		$mockFile->method('getId')->willReturn(42);
+		$mockFile->method('getName')->willReturn('besluit.pdf');
+		$mockFile->method('getPath')->willReturn('/openregister/files/besluit.pdf');
+		$this->fileService->method('getFile')->willReturn($mockFile);
+
+		$mockUser = $this->createMock(IUser::class);
+		$mockUser->method('getUID')->willReturn('openregister');
+		$this->fileService->method('getUser')->willReturn($mockUser);
+	}
+
+	/**
+	 * REQ-FPW-104: publishing records when the file became public and the end
+	 * it was given, and the share expires at that end.
+	 *
+	 * @spec openspec/specs/file-publication-window/spec.md#requirement-publishing-records-the-window-req-fpw-104
+	 */
+	#[Test]
+	public function testPublishingRecordsTheWindowAndTheShareExpiresAtItsEnd(): void {
+		$this->givenFile42();
+		$row = $this->windowKeepingMapper();
+		$end = new \DateTime('+30 days');
+
+		$this->fileMapper->expects($this->once())
+			->method('publishFile')
+			->with($this->callback(
+				static fn (\OCA\OpenRegister\Files\Db\PublicShareRequest $request): bool => $request->depublished?->format(DATE_ATOM) === $end->format(DATE_ATOM)
+			))
+			->willReturn(['id' => 1, 'token' => 'abc123', 'accessUrl' => 'https://example.com/s/abc123']);
+
+		$before = new \DateTime();
+		$this->handler->publishFile($this->createObjectEntity(1), 42, $end);
+
+		$this->assertNotNull($row->getPublished());
+		$this->assertGreaterThanOrEqual($before->getTimestamp(), $row->getPublished()->getTimestamp());
+		$this->assertSame($end->format(DATE_ATOM), $row->getDepublished()?->format(DATE_ATOM));
+		$this->assertTrue($row->isPublishedAt());
+	}
+
+	/**
+	 * REQ-FPW-104: a depublication date with an offset is recorded as the same instant in UTC.
+	 */
+	#[Test]
+	public function testADepublicationDateWithAnOffsetIsRecordedAsTheSameInstant(): void {
+		$this->givenFile42();
+		$row = $this->windowKeepingMapper();
+		$this->fileMapper->method('publishFile')->willReturn(['id' => 1, 'token' => 'abc123', 'accessUrl' => 'https://example.com/s/abc123']);
+		$end = new \DateTime('2099-03-01T00:00:00+01:00');
+
+		$this->handler->publishFile($this->createObjectEntity(1), 42, $end);
+
+		$this->assertSame('2099-02-28 23:00:00', $row->getDepublished()?->format('Y-m-d H:i:s'));
+		$this->assertSame('+00:00', $row->getDepublished()?->format('P'));
+		$this->assertSame('+01:00', $end->format('P'), 'the caller\'s date is not changed');
+	}
+
+	/**
+	 * REQ-FPW-104: publishing without an end records a window with no end and an open share.
+	 */
+	#[Test]
+	public function testPublishingWithoutAnEndLeavesTheShareOpen(): void {
+		$this->givenFile42();
+		$row = $this->windowKeepingMapper();
+
+		$this->fileMapper->expects($this->once())
+			->method('publishFile')
+			->with($this->callback(static fn (\OCA\OpenRegister\Files\Db\PublicShareRequest $request): bool => $request->depublished === null))
+			->willReturn(['id' => 1, 'token' => 'abc123', 'accessUrl' => 'https://example.com/s/abc123']);
+
+		$this->handler->publishFile($this->createObjectEntity(1), 42);
+
+		$this->assertNotNull($row->getPublished());
+		$this->assertNull($row->getDepublished());
+	}
+
+	/**
+	 * REQ-FPW-104: a depublication date that is not in the future is refused, and nothing is shared.
+	 */
+	#[Test]
+	public function testAPastDepublicationDateIsRefusedAndNothingIsShared(): void {
+		$this->givenFile42();
+		$this->fileMapper->expects($this->never())->method('setPublicationWindowForFile');
+		$this->fileMapper->expects($this->never())->method('publishFile');
+
+		$this->expectException(\Exception::class);
+		$this->expectExceptionMessage('A depublication date must lie in the future');
+
+		$this->handler->publishFile($this->createObjectEntity(1), 42, new \DateTime('-1 day'));
+	}
+
+	/**
+	 * REQ-FPW-104: unpublishing ends a recorded window now and keeps when it started.
+	 */
+	#[Test]
+	public function testUnpublishingEndsTheRecordedWindow(): void {
+		$this->givenFile42();
+		$started = new \DateTime('-10 days');
+		$existing = new \OCA\OpenRegister\Files\Db\File();
+		$existing->setPublished($started);
+		$row = $this->windowKeepingMapper($existing);
+		$this->fileMapper->method('depublishFile')->willReturn(['deleted_shares' => 1, 'file_id' => 42]);
+
+		$this->handler->unpublishFile($this->createObjectEntity(1), 42);
+
+		$this->assertSame($started->format(DATE_ATOM), $row->getPublished()?->format(DATE_ATOM));
+		$this->assertNotNull($row->getDepublished());
+		$this->assertFalse($row->isPublishedAt());
+	}
+
+	/**
+	 * REQ-FPW-104: unpublishing a file that never recorded a publication writes no window.
+	 */
+	#[Test]
+	public function testUnpublishingANeverPublishedFileWritesNoWindow(): void {
+		$this->givenFile42();
+		$this->fileMapper->method('findByFileId')->willReturn(null);
+		$this->fileMapper->method('depublishFile')->willReturn(['deleted_shares' => 0, 'file_id' => 42]);
+		$this->fileMapper->expects($this->never())->method('setPublicationWindowForFile');
+
+		$this->handler->unpublishFile($this->createObjectEntity(1), 42);
+	}
+
+	/**
 	 * An indicator on a party of the object refuses the publication, and the
 	 * share is never created. THE POINT: the guard runs before anything is
 	 * written, so a refusal cannot leave a half-published file behind.

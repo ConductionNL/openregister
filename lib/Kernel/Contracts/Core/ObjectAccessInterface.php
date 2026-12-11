@@ -237,6 +237,17 @@ interface ObjectAccessInterface {
 	public function clearInheritFromPublicCache(?int $schemaId=null): void;
 
 	/**
+	 * The parent property of the hierarchy a schema declares, the one access inheritance travels along; null without one.
+	 *
+	 * @param Schema $schema The schema.
+	 *
+	 * @return string|null The parent property, or null without a hierarchy.
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function hierarchyParentOf(Schema $schema): ?string;
+
+	/**
 	 * Whether a user may perform a lifecycle transition that declares an `authorization` list (fail-closed).
 	 *
 	 * @param TransitionGate $gate   The permitted group ids / `{role}` entries and the schema they belong to.

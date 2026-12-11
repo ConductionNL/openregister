@@ -87,4 +87,8 @@ final class FileGuardOnlyAccess implements ObjectAccessInterface {
 	public function assertFileWritable(ObjectEntity $object): void {
 		(new FileWriteGuard())->assertWritable(object: $object);
 	}
+
+	public function hierarchyParentOf(Schema $schema): ?string {
+		throw new LogicException('Not used by the whole-table delete.');
+	}
 }

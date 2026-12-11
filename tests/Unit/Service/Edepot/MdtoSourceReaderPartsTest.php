@@ -36,6 +36,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(MdtoSourceReader::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Edepot\ArchivalSource::class)]
+#[UsesClass(MdtoValueReader::class)]
 class MdtoSourceReaderPartsTest extends TestCase {
 
 	/**

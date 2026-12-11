@@ -563,6 +563,9 @@ class ObjectsProvider implements IFilteringProvider {
 	/**
 	 * One file hit as a search entry: titled by the file (or its owner), the archive member appended.
 	 *
+	 * Its attributes carry the excerpt on its own and the owning object's uuid,
+	 * register and schema, beside the file id and name.
+	 *
 	 * @param array{fileId: int, fileName: string, member?: string|null, excerpt: string, object: ObjectEntity} $hit  The file hit.
 	 * @param string                                                                                            $term The search term.
 	 *
@@ -590,6 +593,12 @@ class ObjectsProvider implements IFilteringProvider {
 		);
 		$entry->addAttribute('fileId', (string)$hit['fileId']);
 		$entry->addAttribute('fileName', $hit['fileName']);
+		// The passage alone and the owning object, so a client that lists its own
+		// records (a search page per schema) can put the passage on that record's row.
+		$entry->addAttribute('excerpt', $hit['excerpt']);
+		$entry->addAttribute('object', (string)$hit['object']->getUuid());
+		$entry->addAttribute('register', (string)$hit['object']->getRegister());
+		$entry->addAttribute('schema', (string)$hit['object']->getSchema());
 		if ($member !== null) {
 			$entry->addAttribute('member', $member);
 		}
