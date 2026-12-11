@@ -2539,12 +2539,15 @@ class SaveObject implements SaveObjectInterface {
 	}//end normalizeCallTranslations()
 
 	/**
-	 * The stored object's data, when this save writes one language
-	 * (`X-Translation-Target-Language`) of an existing object; otherwise none.
+	 * The stored object's data, when this save updates an existing object of a
+	 * schema with translatable properties; otherwise none.
 	 *
 	 * Writing one language must keep the others: without the stored languages a
-	 * translation save replaced the source language, and a PATCH was refused
-	 * because it carries the stored language maps of the properties it leaves alone.
+	 * translation save replaced the source language, a PATCH was refused because
+	 * it carries the stored language maps of the properties it leaves alone, and a
+	 * save without `X-Translation-Target-Language` (a full PUT of a rendered object,
+	 * a PATCH of another field) cut every untouched translatable property back to
+	 * its default language.
 	 *
 	 * @param ObjectSaveCall $call The save call.
 	 *
@@ -2553,8 +2556,9 @@ class SaveObject implements SaveObjectInterface {
 	 * @spec openspec/changes/i18n-api-language-negotiation/tasks.md#phase-2
 	 */
 	private function storedDataForTranslationTarget(ObjectSaveCall $call): array {
-		$target = $this->values->translationHandler->targetLanguage();
-		if ($target === null || $target === '' || $call->uuid === null) {
+		if ($call->uuid === null
+			|| empty($this->values->translationHandler->getTranslatableProperties(schema: $call->schema)) === true
+		) {
 			return [];
 		}
 

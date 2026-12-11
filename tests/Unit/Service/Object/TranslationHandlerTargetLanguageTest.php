@@ -140,13 +140,16 @@ class TranslationHandlerTargetLanguageTest extends TestCase {
 	}//end testAChangedMapWithAHeaderStillConflicts()
 
 	/**
-	 * Without a target language the stored data changes nothing: a scalar is wrapped under the default.
+	 * Without a target language a scalar writes the default language and keeps the stored other languages.
+	 *
+	 * A full PUT of a rendered object (or a PATCH of another field) carries the
+	 * negotiated string of each translatable property; it must not cut the map back.
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/i18n-api-language-negotiation/tasks.md#phase-2
+	 * @spec openspec/specs/i18n-api-language-negotiation/spec.md#requirement-legacy-scalar-body-without-header-must-preserve-current-behaviour
 	 */
-	public function testWithoutAHeaderTheStoredDataIsIgnored(): void {
+	public function testWithoutAHeaderAScalarKeepsTheOtherLanguages(): void {
 		$handler = new TranslationHandler(new LanguageService(), new NullLogger());
 
 		$normalised = $handler->normalizeTranslationsForSave(
@@ -155,8 +158,27 @@ class TranslationHandlerTargetLanguageTest extends TestCase {
 			stored: ['title' => ['nl' => 'Welkom', 'en' => 'Welcome']]
 		);
 
+		$this->assertSame(['nl' => 'Hallo', 'en' => 'Welcome'], $normalised['title']);
+	}//end testWithoutAHeaderAScalarKeepsTheOtherLanguages()
+
+	/**
+	 * Without a target language a sent language map still replaces the stored one.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/i18n-api-language-negotiation/spec.md#requirement-legacy-scalar-body-without-header-must-preserve-current-behaviour
+	 */
+	public function testWithoutAHeaderASentMapReplacesTheStoredMap(): void {
+		$handler = new TranslationHandler(new LanguageService(), new NullLogger());
+
+		$normalised = $handler->normalizeTranslationsForSave(
+			objectData: ['title' => ['nl' => 'Hallo']],
+			scope: new TranslationScope($this->schema, $this->register),
+			stored: ['title' => ['nl' => 'Welkom', 'en' => 'Welcome']]
+		);
+
 		$this->assertSame(['nl' => 'Hallo'], $normalised['title']);
-	}//end testWithoutAHeaderTheStoredDataIsIgnored()
+	}//end testWithoutAHeaderASentMapReplacesTheStoredMap()
 
 	public function testScalarBodyWithoutHeaderWrapsUnderRegisterDefault(): void {
 		$languageService = new LanguageService();

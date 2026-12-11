@@ -450,7 +450,7 @@ final class SaveObjectDefensiveBranchesTest extends TestCase {
 	}
 
 	public function testATranslationTargetWhoseStoredObjectCannotBeReadHasNoStoredData(): void {
-		$this->translations->method('targetLanguage')->willReturn('nl');
+		$this->translations->method('getTranslatableProperties')->willReturn(['title']);
 		$this->tables->expects($this->once())->method('find')->willThrowException(new RuntimeException('db down'));
 
 		$call = self::saveCall(self::register(1), self::schema(2));
@@ -461,7 +461,7 @@ final class SaveObjectDefensiveBranchesTest extends TestCase {
 
 	public function testATranslationTargetReadsTheStoredObjectsData(): void {
 		$uuid = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
-		$this->translations->method('targetLanguage')->willReturn('nl');
+		$this->translations->method('getTranslatableProperties')->willReturn(['title']);
 		$stored = new ObjectEntity();
 		$stored->setUuid($uuid);
 		$stored->setObject(['title' => 'Hallo']);
@@ -471,6 +471,16 @@ final class SaveObjectDefensiveBranchesTest extends TestCase {
 		$call->uuid = $uuid;
 
 		$this->assertSame(['id' => $uuid, 'title' => 'Hallo'], $this->call('storedDataForTranslationTarget', $call));
+	}
+
+	public function testASchemaWithoutTranslatablePropertiesReadsNoStoredData(): void {
+		$this->translations->method('getTranslatableProperties')->willReturn([]);
+		$this->tables->expects($this->never())->method('find');
+
+		$call = self::saveCall(self::register(1), self::schema(2));
+		$call->uuid = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+
+		$this->assertSame([], $this->call('storedDataForTranslationTarget', $call));
 	}
 
 	/**

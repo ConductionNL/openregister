@@ -269,13 +269,13 @@ class TranslationHandler implements TranslationHandlerInterface {
 	 *    surface conflicting intent to the consumer.
 	 *  - Scalar value AND `X-Translation-Target-Language: <bcp47>` on the
 	 *    request: wrap under the target language.
-	 *  - Scalar value AND no target header: wrap under the register
-	 *    default (legacy behaviour preserved).
+	 *  - Scalar value AND no target header: write it under the register
+	 *    default; the stored object's other languages are kept.
 	 *
 	 * @param array            $objectData The incoming object data.
 	 * @param TranslationScope $scope      The schema for property definitions and the register for language configuration.
-	 * @param array            $stored     The stored object's data when a save with a target language updates an
-	 *                                     existing object: a scalar for the target language is merged into the
+	 * @param array            $stored     The stored object's data when a save updates an existing object: a
+	 *                                     scalar for the target (else default) language is merged into the
 	 *                                     stored language map instead of replacing it, and a language map equal to
 	 *                                     the stored one (a PATCH carries the untouched properties along) is kept.
 	 *
@@ -350,12 +350,13 @@ class TranslationHandler implements TranslationHandlerInterface {
 		$value  = $this->decodedLanguageMap(value: $value);
 		$stored = $this->decodedLanguageMap(value: $stored);
 		$storedMap = null;
-		if ($target->hasTarget() === true && $this->isLanguageKeyedValue(value: $stored) === true) {
+		if ($this->isLanguageKeyedValue(value: $stored) === true) {
 			$storedMap = $stored;
 		}
 
 		if ($this->isLanguageKeyedValue(value: $value) === false) {
-			// Writing one language of an existing object keeps the other languages.
+			// Writing one language of an existing object keeps the other languages,
+			// with or without a target header (then the default language is written).
 			return array_merge(($storedMap ?? []), [$target->wrappingLanguage() => $value]);
 		}
 

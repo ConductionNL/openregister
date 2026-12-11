@@ -105,6 +105,15 @@ When a write request sends a scalar body for a translatable property AND no `X-T
 - WHEN OR persists the change
 - THEN the stored object MUST have `title.nl = "Welcome"` (existing behaviour)
 
+#### Scenario: A legacy scalar body keeps the stored other languages
+- GIVEN a stored object with `title = {"nl": "Welkom", "en": "Welcome"}`
+- AND a PUT or PATCH body carrying `{"title": "Hallo"}` (e.g. a rendered object saved back, or a PATCH of another field merged with the rendered stored values)
+- AND no `X-Translation-Target-Language` header
+- AND the register's `defaultLanguage = "nl"`
+- WHEN OR persists the change
+- THEN the stored object MUST have `title = {"nl": "Hallo", "en": "Welcome"}`
+- AND a body that sends a language map (`{"title": {"nl": "Hallo"}}`) still replaces the stored map
+
 ### Requirement: Both query parameter and header MAY appear on a single request
 
 When both a query parameter (`?_lang=` / `?language=`) and the `X-Translation-Target-Language` header appear on a write request, OR MUST treat them independently:
