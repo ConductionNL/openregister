@@ -6,8 +6,8 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @category Search
- * @package  OCA\OpenRegister\Search\Service\Aggregation
+ * @category Contract
+ * @package  OCA\OpenRegister\Kernel\Contracts
  *
  * @author    Conduction Development Team <dev@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -20,8 +20,10 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Search\Service\Aggregation;
+namespace OCA\OpenRegister\Kernel\Contracts;
 
+use OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery;
+use OCA\OpenRegister\Search\Service\Aggregation\AggregationSlot;
 use OCP\ICache;
 
 /**
