@@ -3026,6 +3026,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Rbac/RuleOrigin[.]php$'
         - type: directory
+          value: 'lib/Service/Rbac/SchemaAuthorizationRules[.]php$'
+        - type: directory
           value: 'lib/Service/Rbac/SchemaManageGate[.]php$'
         - type: directory
           value: 'lib/Service/Rbac/SchemaManageGateInterface[.]php$'
