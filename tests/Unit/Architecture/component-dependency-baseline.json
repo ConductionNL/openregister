@@ -5,7 +5,7 @@
   "or a file naming OCA\\OpenRegister\\AppInfo\\ that is not listed here. Entries that no longer occur are",
   "allowed; a cleanup PR regenerates the file to shrink it. Never add an entry to get a green build."
  ],
- "generated_on": "0696bc464a30",
+ "generated_on": "c14572c38184",
  "components": "sigrid.components.yaml",
  "scope_excludes": [
   ".*/[.]cache/.*",
@@ -257,7 +257,7 @@
   "lib/Capabilities/IntegrationsCapabilityServices.php -> lib/Service/Integration/LeafRegistryInterface.php",
   "lib/Capabilities/PlatformIntegrations.php -> lib/Calendar/RegisterCalendarProvider.php",
   "lib/Capabilities/PlatformIntegrations.php -> lib/Federation/OpenRegisterCloudFederationProvider.php",
-  "lib/Capabilities/PlatformIntegrations.php -> lib/Search/ObjectsProvider.php",
+  "lib/Capabilities/PlatformIntegrations.php -> lib/Search/SearchProviderRegistrar.php",
   "lib/Capabilities/UrnCapability.php -> lib/Service/UrnServiceInterface.php",
   "lib/Collaboration/ObjectResourceProvider.php -> lib/Service/Reference/ObjectPreviewFormatterInterface.php",
   "lib/Command/BackfillSystemOwnerCommand.php -> lib/Command/MagicTableCommand.php",
