@@ -19,6 +19,25 @@ export function findActiveRegister(route) {
 }
 
 /**
+ * The active register as the shell's boot read holds it in the register store:
+ * its statistics and its schemas with their object totals, read in the page's
+ * first wave. A deep-linked register page shows it while its own dashboard read
+ * (sizes and the per-schema counts) is on its way, instead of a spinner.
+ *
+ * @param {object} route The current route; read only without a register item
+ * @return {object|undefined} The register, marked `provisional`, if the list holds it
+ * @spec openspec/specs/built-in-dashboards/spec.md
+ */
+export function findBootRegister(route) {
+	const registerId = registerStore.getRegisterItem?.id || route.params.id
+	if (!registerId) {
+		return undefined
+	}
+	const register = findRegisterByIdentifier(registerStore.registerList, registerId)
+	return register ? { ...register, provisional: true } : undefined
+}
+
+/**
  * Whether a register identifier is the numeric database id, as opposed to a
  * slug or uuid that a cross-app link may carry. Reads keyed on the register
  * id (stats, charts) can go out with a numeric seed before the register

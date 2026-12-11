@@ -22,7 +22,7 @@ jest.mock('vue-material-design-icons/Pencil.vue', () => ({}))
 jest.mock('vue-material-design-icons/TableEye.vue', () => ({}))
 jest.mock('../../modals/register/EditRegisterFormDialog.vue', () => ({}))
 jest.mock('./DetailChartGrid.vue', () => ({}))
-jest.mock('./activeRegister.js', () => ({ findActiveRegister: jest.fn(), isNumericId: jest.requireActual('./activeRegister.js').isNumericId }))
+jest.mock('./activeRegister.js', () => ({ findActiveRegister: jest.fn(), findBootRegister: jest.fn(), isNumericId: jest.requireActual('./activeRegister.js').isNumericId }))
 jest.mock('@/services/getTheme.js', () => ({ getTheme: () => 'light' }))
 jest.mock('../../store/store.js', () => ({
 	configurationStore: { configurationList: [] },

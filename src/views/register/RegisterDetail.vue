@@ -16,7 +16,7 @@ import {
 		<CnDetailPage
 			:documentationUrl="documentationUrl"
 			:title="register?.title || ''"
-			:loading="dashboardStore.loading || hydrating"
+			:loading="(dashboardStore.loading || hydrating) && !register?.provisional"
 			:loadingLabel="t('openregister', 'Loading register data...')"
 			:error="
 				!!dashboardStore.error
@@ -207,7 +207,9 @@ import {
 									t('openregister', 'Total size')
 								}}</span>
 								<span class="statValue">{{
-									formatBytes(schema.stats?.objects?.size || 0)
+									register?.provisional
+										? '…'
+										: formatBytes(schema.stats?.objects?.size || 0)
 								}}</span>
 							</div>
 						</div>
@@ -215,6 +217,7 @@ import {
 						     pie is drawn when its card comes near the viewport. -->
 						<WhenNearViewport class="schemaChart" height="200px">
 							<Apexchart
+								v-if="!register?.provisional"
 								type="pie"
 								height="200"
 								:options="schemaPieOptions"
@@ -263,7 +266,7 @@ import EditRegisterFormDialog from '../../modals/register/EditRegisterFormDialog
 import DetailChartGrid from './DetailChartGrid.vue'
 import RegisterModelDiagram from './RegisterModelDiagram.vue'
 import { FIRST_BATCH, renderInBatches } from '../../services/renderInBatches.js'
-import { findActiveRegister, isNumericId } from './activeRegister.js'
+import { findActiveRegister, findBootRegister, isNumericId } from './activeRegister.js'
 import {
 	auditTrailChartOptions as auditTrailChartConfig,
 	distributionChartOptions,
@@ -355,13 +358,16 @@ export default {
 		},
 
 		/**
-		 * Resolve the active register from the dashboard store.
+		 * Resolve the active register from the dashboard store. While a deep link
+		 * hydrates, the shell's boot read stands in (`provisional`: totals without
+		 * sizes), so the page shows the register at once instead of a spinner.
 		 *
-		 * @spec exclude UI plumbing — store lookup; register dashboard contract owned by built-in-dashboards.
+		 * @spec openspec/specs/built-in-dashboards/spec.md
 		 * @return {object|undefined}
 		 */
 		register() {
 			return findActiveRegister(this.$route)
+				?? (this.hydrating ? findBootRegister(this.$route) : undefined)
 		},
 
 		/**
@@ -498,16 +504,24 @@ export default {
 
 		// If we have a register ID but no data, fetch the register first: the
 		// charts, stats and schemas below need its real id.
-		let chartsWanted = !this.register || !hasLoadedCharts(dashboardStore)
+		// The dashboard's own entry decides what to read: the boot list's copy
+		// (`provisional`) only fills the page while that read is on its way.
+		const known = findActiveRegister(this.$route)
+		let chartsWanted = !known || !hasLoadedCharts(dashboardStore)
 		// A numeric seed already IS the id the chart reads send, so they go
 		// out beside the register read instead of after it. A slug or uuid
 		// seed still waits for the register to resolve to its id.
 		let early = null
-		if (!this.register && isNumericId(registerStore.getRegisterItem?.id) && chartsWanted) {
+		if (!known && isNumericId(registerStore.getRegisterItem?.id) && chartsWanted) {
 			early = dashboardStore.fetchAllChartData()
 			chartsWanted = false
 		}
-		if (!this.register) {
+		if (!known) {
+			// The boot list's copy, when it is already in, fills the cards
+			// meanwhile; one that arrives later does so through the watcher.
+			if (this.register) {
+				this.loadSchemas()
+			}
 			try {
 				await dashboardStore.fetchRegisters()
 			} catch (error) {
@@ -524,11 +538,12 @@ export default {
 		// dashboard endpoints, `viewObjects()` into `/tables?register=`. Leaving the
 		// slug in the store makes each of those a separate question about whether
 		// that particular consumer resolves one, and `/tables` does not.
+		const resolved = findActiveRegister(this.$route)
 		if (
-			this.register?.id
-			&& String(registerStore.getRegisterItem?.id) !== String(this.register.id)
+			resolved?.id
+			&& String(registerStore.getRegisterItem?.id) !== String(resolved.id)
 		) {
-			registerStore.setRegisterItem(this.register)
+			registerStore.setRegisterItem(resolved)
 		}
 
 		this.hydrating = false

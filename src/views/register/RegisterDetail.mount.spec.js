@@ -88,7 +88,7 @@ jest.mock('./RegisterModelDiagram.vue', () => ({
 		},
 	},
 }))
-jest.mock('./activeRegister.js', () => ({ findActiveRegister: jest.fn(), isNumericId: jest.requireActual('./activeRegister.js').isNumericId }))
+jest.mock('./activeRegister.js', () => ({ findActiveRegister: jest.fn(), findBootRegister: jest.fn(), isNumericId: jest.requireActual('./activeRegister.js').isNumericId }))
 jest.mock('../../components/audit/EntityChangesList.vue', () => ({ __esModule: true, default: { name: 'EntityChangesList', props: ['kind', 'entityId'], render: () => null } }))
 jest.mock('@nextcloud/auth', () => ({ getCurrentUser: jest.fn(() => null) }))
 jest.mock('@/services/getTheme.js', () => ({ getTheme: () => 'light' }))
@@ -102,7 +102,7 @@ jest.mock('../../store/store.js', () => ({
 }))
 
 const { configurationStore, dashboardStore, navigationStore, registerStore, schemaStore } = jest.requireMock('../../store/store.js')
-const { findActiveRegister } = jest.requireMock('./activeRegister.js')
+const { findActiveRegister, findBootRegister } = jest.requireMock('./activeRegister.js')
 
 /**
  * A stand-in that renders its tag and every slot it is given.
@@ -193,6 +193,7 @@ beforeEach(() => {
 	dashboardStore.loading = false
 	dashboardStore.error = null
 	registerStore.getRegisterStats.mockResolvedValue(null)
+	findBootRegister.mockReturnValue(undefined)
 	jest.spyOn(console, 'error').mockImplementation(() => {})
 })
 
@@ -467,5 +468,71 @@ describe('RegisterDetail chart data on mount', () => {
 		await mounted({ id: 4, title: 'Zaken', schemas: [] })
 
 		expect(dashboardStore.fetchAllChartData).not.toHaveBeenCalled()
+	})
+})
+
+describe('RegisterDetail deep link while its dashboard read is on its way', () => {
+	const BOOT = {
+		id: 4,
+		title: 'Zaken',
+		provisional: true,
+		schemas: [{ id: 11, title: 'Person', stats: { objects: { total: 5 } } }],
+		stats: { objects: { total: 5 }, files: {}, logs: {} },
+	}
+
+	/**
+	 * Mount on a deep link: the dashboard does not hold the register yet and its
+	 * read stays pending until `finish` is called.
+	 *
+	 * @return {Promise<{wrapper: object, finish: Function}>} The page and the read's resolver
+	 */
+	async function deepLinked() {
+		let finish
+		dashboardStore.fetchRegisters.mockReturnValue(new Promise((resolve) => { finish = resolve }))
+		registerStore.getRegisterItem = { id: 4 }
+		findActiveRegister.mockReturnValue(undefined)
+		findBootRegister.mockReturnValue(BOOT)
+		const wrapper = mount(withRealSetup(RegisterDetail), {
+			global: { mocks: { $route: { params: { id: '4' } }, $router: router } },
+		})
+		await flushPromises()
+		return { wrapper, finish }
+	}
+
+	it('shows the boot read\'s copy of the register at once, without its sizes or charts', async () => {
+		const { wrapper } = await deepLinked()
+
+		expect(detail(wrapper)).toMatchObject({ 'data-title': 'Zaken', 'data-loading': 'false', 'data-error': 'false' })
+		const cards = wrapper.findAll('.card')
+		expect(cards.map((card) => card.find('h3').text())).toEqual(['Person'])
+		expect(cards[0].findAll('.statValue').map((value) => value.text())).toEqual(['5', '…'])
+		expect(cards[0].find('x-Apexchart').exists()).toBe(false)
+	})
+
+	it('still reads the register\'s dashboard entry and then shows it in full', async () => {
+		const { wrapper, finish } = await deepLinked()
+
+		expect(dashboardStore.fetchRegisters).toHaveBeenCalledTimes(1)
+		expect(dashboardStore.fetchAllChartData).toHaveBeenCalledTimes(1)
+
+		findActiveRegister.mockReturnValue({ id: 4, title: 'Zaken', schemas: SCHEMAS })
+		finish([])
+		await flushPromises()
+		// The dashboard store is not reactive in this stand-in: re-render to read it.
+		wrapper.vm.$forceUpdate()
+		await flushPromises()
+
+		const card = wrapper.findAll('.card')[0]
+		expect(card.findAll('.statValue').map((value) => value.text())).toEqual(['5', '2048B'])
+		expect(card.find('x-Apexchart').attributes('data-series')).toBe('4,1,0,0')
+	})
+
+	it('reports the register missing once its read ends without it, whatever the boot list held', async () => {
+		const { wrapper, finish } = await deepLinked()
+
+		finish([])
+		await flushPromises()
+
+		expect(detail(wrapper)).toMatchObject({ 'data-loading': 'false', 'data-error': 'true', 'data-error-message': 'Register not found' })
 	})
 })
