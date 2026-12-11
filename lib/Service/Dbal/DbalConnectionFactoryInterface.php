@@ -21,13 +21,14 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Dbal;
 
 use Doctrine\DBAL\Connection;
+use OCA\OpenRegister\Kernel\Contracts\Core\DbalConnectionsInterface;
 use OCA\OpenRegister\Kernel\Contracts\SourceInterface;
 
 /**
  * The methods of DbalConnectionFactory that callers outside its component use.
  * Callers depend on this interface, not on the class.
  */
-interface DbalConnectionFactoryInterface {
+interface DbalConnectionFactoryInterface extends DbalConnectionsInterface {
 
 	/**
 	 * Return a cached read-only DBAL connection for the given database source.
