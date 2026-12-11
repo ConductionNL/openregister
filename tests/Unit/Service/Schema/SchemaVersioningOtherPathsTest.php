@@ -107,7 +107,7 @@ class SchemaVersioningOtherPathsTest extends TestCase {
 	 * @return SchemaEvolution
 	 */
 	private function evolution(SchemaVersioningService $versioning): SchemaEvolution {
-		return new SchemaEvolution($versioning, $this->createMock(SchemaMigrationServiceInterface::class));
+		return new SchemaEvolution($versioning, $this->createMock(SchemaMigrationServiceInterface::class), $this->createMock(\OCA\OpenRegister\Service\SchemaApplicationMigratorInterface::class));
 	}//end evolution()
 
 	/**

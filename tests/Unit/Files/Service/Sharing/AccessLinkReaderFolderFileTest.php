@@ -64,6 +64,8 @@ use RuntimeException;
 #[UsesClass(StoredEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitReveal::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitRevealRules::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
 class AccessLinkReaderFolderFileTest extends TestCase {
 
 	/** @var ObjectService&MockObject */

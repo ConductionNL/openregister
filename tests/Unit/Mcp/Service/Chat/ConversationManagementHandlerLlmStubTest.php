@@ -41,6 +41,13 @@ use Psr\Log\LoggerInterface;
 
 /**
  * @covers \OCA\OpenRegister\Mcp\Service\Chat\ConversationManagementHandler
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses \OCA\OpenRegister\Mcp\Db\Conversation
+ * @uses \OCA\OpenRegister\Mcp\Service\Chat\ConversationStores
+ * @uses \OCA\OpenRegister\Mcp\Service\Chat\FireworksBaseUrl
+ * @uses \OCA\OpenRegister\Mcp\Service\Chat\PromptTarget
+ * @uses \OCA\OpenRegister\Notifications\Db\Message
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ConversationManagementHandlerLlmStubTest extends TestCase {
 

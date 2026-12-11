@@ -37,6 +37,7 @@ use ReflectionProperty;
 
 /**
  * @covers \OCA\OpenRegister\Db\MagicMapper
+ * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
  */
 final class MagicMapperStatisticsFrontDirectTest extends TestCase {
 

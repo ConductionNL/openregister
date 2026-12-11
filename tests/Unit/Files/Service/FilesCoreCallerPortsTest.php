@@ -48,6 +48,10 @@ use ReflectionNamedType;
 
 /**
  * @covers \OCA\OpenRegister\Files\Service\File\ObjectFileAccess
+ * @uses \OCA\OpenRegister\Files\Service\File\FileVerbCheck
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
  */
 final class FilesCoreCallerPortsTest extends TestCase {
 

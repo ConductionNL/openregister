@@ -103,6 +103,7 @@ use ReflectionNamedType;
  * @uses   \OCA\OpenRegister\Service\Flow\Nodes\UserTaskServices
  *
  * @spec openspec/specs/flow-engine/spec.md#requirement-a-node-type-declares-its-own-form-and-its-own-run-log-actions
+ * @uses \OCA\OpenRegister\Service\Flow\Nodes\McpClientNode
  */
 class FlowNodeConfigFormKeysTest extends TestCase {
 

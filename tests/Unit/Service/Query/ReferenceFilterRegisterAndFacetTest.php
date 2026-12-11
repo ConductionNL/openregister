@@ -70,6 +70,10 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Query\RelatedRowField
  * @uses \OCA\OpenRegister\Service\Rbac\ExplicitReveal
  * @uses \OCA\OpenRegister\Service\Schemas\SchemaRefInRegister
+ * @uses \OCA\OpenRegister\Db\MagicMapper\AliasedRows
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses \OCA\OpenRegister\Service\Query\ReferenceRegister
+ * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealRules
  */
 class ReferenceFilterRegisterAndFacetTest extends TestCase {
 
@@ -549,6 +553,33 @@ class ReferenceFilterRegisterAndFacetTest extends TestCase {
 		$this->assertSame('NULL', $expression);
 		$this->assertSame([], array_values(array_filter($log, static fn (string $line): bool => str_contains($line, 'Join') || str_starts_with($line, 'andWhere') || str_contains($line, '1 = 0'))));
 	}//end testAnOrderOnAReferencedSchemaWithoutATableNarrowsNothing()
+
+	/**
+	 * An order through a property whose register cannot be found is refused naming the order key, and joins nothing.
+	 *
+	 * @return void
+	 */
+	public function testAnOrderIntoAMissingRegisterIsRefused(): void {
+		$log = [];
+		try {
+			$this->loggingApplier(log: $log, bySlug: ['person' => [$this->person()]], tables: [], byId: $this->person(), registers: [])->joinReferenceForOrder(
+				target: $this->target(log: $log),
+				schema: $this->requestWithRegister(register: 'weg'),
+				property: 'aanvrager',
+				field: 'naam',
+				alias: 'ro1'
+			);
+			$this->fail('An order into a missing register was joined.');
+		} catch (RelatedRowFilterNotSupportedException $e) {
+			$this->assertSame(
+				"_order[aanvrager.naam] cannot be ordered on: The register 'weg' that property 'aanvrager' references cannot be found.",
+				$e->getMessage()
+			);
+			$this->assertInstanceOf(InvalidArgumentException::class, $e->getPrevious());
+		}
+
+		$this->assertSame([], array_values(array_filter($log, static fn (string $line): bool => str_contains($line, 'Join'))));
+	}//end testAnOrderIntoAMissingRegisterIsRefused()
 
 	/**
 	 * An order it cannot follow is refused naming the order key, never skipped (#3676).

@@ -107,6 +107,7 @@ use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
  * @uses \OCA\OpenRegister\Service\Rules\NamedConditionEvaluator
  * @uses   \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
+ * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealRules
  */
 class ExplicitRevealTest extends TestCase {
 	use BuildsStateFieldRuleResolver;
@@ -417,7 +418,7 @@ class ExplicitRevealTest extends TestCase {
 		$object = new ObjectEntity();
 		$object->setObject(['citizenServiceNumber' => self::BSN]);
 
-		$rows = (new HistoryEntryRedactor($properties))->redact(rows: [$entry], readable: new ReadableObject(object: $object, schema: $schema));
+		$rows = (new HistoryEntryRedactor($properties, new ExplicitReveal()))->redact(rows: [$entry], readable: new ReadableObject(object: $object, schema: $schema));
 
 		$this->assertSame(['old' => '*****0000', 'new' => self::MASK], $rows[0]['changed']['citizenServiceNumber']);
 		$this->assertNull($rows[0]['changed']['@self']['new']['name']);

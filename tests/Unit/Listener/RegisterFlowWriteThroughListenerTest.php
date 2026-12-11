@@ -45,6 +45,11 @@ class RegisterFlowWriteThroughListenerTest extends TestCase {
 	private MigrateRegisterFlowsToTable&MockObject $copier;
 
 	/**
+	 * @var LoggerInterface&MockObject
+	 */
+	private LoggerInterface&MockObject $logger;
+
+	/**
 	 * Build a listener whose register 7 is `$registerSlug` and schema 9 is `$schemaSlug`.
 	 *
 	 * @param string $registerSlug The register slug.
@@ -63,7 +68,9 @@ class RegisterFlowWriteThroughListenerTest extends TestCase {
 		$schemas = $this->createMock(SchemaMapperInterface::class);
 		$schemas->method('find')->willReturn($schema);
 
-		return new RegisterFlowWriteThroughListener($this->copier, $registers, $schemas, $this->createMock(LoggerInterface::class));
+		$this->logger = $this->createMock(LoggerInterface::class);
+
+		return new RegisterFlowWriteThroughListener($this->copier, $registers, $schemas, $this->logger);
 	}
 
 	/**
@@ -139,5 +146,70 @@ class RegisterFlowWriteThroughListenerTest extends TestCase {
 		$this->copier->expects($this->never())->method('copyOne');
 
 		$listener->handle(new ObjectDeletedEvent($this->object()));
+	}
+
+	/**
+	 * A copy that throws is logged with the flow's uuid and swallowed.
+	 *
+	 * @return void
+	 */
+	public function testACopyThatThrowsIsLogged(): void {
+		$listener = $this->listener('flows', 'flow');
+		$this->copier->method('copyOne')->willThrowException(new \RuntimeException('table gone'));
+		$this->logger->expects($this->once())->method('warning')
+			->with('[RegisterFlowWriteThroughListener] copy of flow-uuid-1 failed: table gone');
+
+		$listener->handle(new ObjectCreatedEvent($this->object()));
+	}
+
+	/**
+	 * A copy that reports a failure is logged as left for the next upgrade.
+	 *
+	 * @return void
+	 */
+	public function testAFailedCopyIsLoggedForTheNextUpgrade(): void {
+		$listener      = $this->listener('flows', 'flow');
+		$tally         = new MigrateRegisterFlowsRun();
+		$tally->failed = 1;
+		$this->copier->method('copyOne')->willReturn($tally);
+		$this->logger->expects($this->once())->method('warning')->with(
+			'[RegisterFlowWriteThroughListener] flow flow-uuid-1 is in the register but not in the flow table; the next upgrade retries it.'
+		);
+
+		$listener->handle(new ObjectCreatedEvent($this->object()));
+	}
+
+	/**
+	 * An object without a register is left alone.
+	 *
+	 * @return void
+	 */
+	public function testAnObjectWithoutARegisterIsNotCopied(): void {
+		$listener = $this->listener('flows', 'flow');
+		$this->copier->expects($this->never())->method('copyOne');
+		$object = $this->object();
+		$object->setRegister(null);
+
+		$listener->handle(new ObjectCreatedEvent($object));
+	}
+
+	/**
+	 * A schema that cannot be found means the object is not a register flow.
+	 *
+	 * @return void
+	 */
+	public function testAnUnresolvableSchemaIsNotCopied(): void {
+		$this->copier = $this->createMock(MigrateRegisterFlowsToTable::class);
+		$this->copier->expects($this->never())->method('copyOne');
+		$schemas = $this->createMock(SchemaMapperInterface::class);
+		$schemas->method('find')->willThrowException(new \RuntimeException('no schema'));
+		$listener = new RegisterFlowWriteThroughListener(
+			$this->copier,
+			$this->createMock(RegisterMapperInterface::class),
+			$schemas,
+			$this->createMock(LoggerInterface::class)
+		);
+
+		$listener->handle(new ObjectCreatedEvent($this->object()));
 	}
 }

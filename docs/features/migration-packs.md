@@ -4,9 +4,9 @@ A migration pack says which column of an import file becomes which field of an o
 the value is converted on the way. Imports that read spreadsheets or exports from another system
 use one, for example stackiq's TOPdesk CMDB import.
 
-The requirements are in [the migration-mapping-packs spec](../../openspec/specs/migration-mapping-packs/spec.md)
+The requirements are in [the migration-mapping-packs spec](https://github.com/ConductionNL/openregister/blob/main/openspec/specs/migration-mapping-packs/spec.md)
 and, until it is archived, in the
-[migration-pack-editor-ui change](../../openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md).
+[migration-pack-editor-ui change](https://github.com/ConductionNL/openregister/blob/main/openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md).
 
 ## Who can do what
 

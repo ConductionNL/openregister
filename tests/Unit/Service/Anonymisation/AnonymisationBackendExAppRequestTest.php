@@ -82,6 +82,13 @@ class FakeAnonymiserPublicFunctions {
 
 /**
  * @covers \OCA\OpenRegister\Service\Anonymisation\AnonymisationBackendService
+ * @uses \OCA\OpenRegister\Exception\AnalyzeRequestRejectedException
+ * @uses \OCA\OpenRegister\Service\Anonymisation\AnonymisationBackendCollaborators
+ * @uses \OCA\OpenRegister\Service\Anonymisation\AnonymisationBackendPlatform
+ * @uses \OCA\OpenRegister\Service\Anonymisation\AnonymiserCall
+ * @uses \OCA\OpenRegister\Service\Anonymisation\DetectorVersionHistory
+ * @uses \OCA\OpenRegister\Service\Anonymisation\DetectorVersionReader
+ * @uses \OCA\OpenRegister\Service\Anonymisation\ProbeResultCache
  */
 class AnonymisationBackendExAppRequestTest extends TestCase {
 

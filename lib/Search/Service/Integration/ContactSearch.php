@@ -73,7 +73,7 @@ class ContactSearch {
 	 *
 	 * @param string $query Part of a name, e-mail address or organisation.
 	 *
-	 * @return array<int, array{uid: string, fullName: string, email: string, organisation: string, addressbook: string}> The rows.
+	 * @return array<int, array<string, string|int|null>> The rows (see row()).
 	 *
 	 * @spec openspec/changes/archive/2026-12-06-contacts-leaf-cases-panel/specs/integration-contacts/spec.md#requirement-the-contacts-leaf-offers-a-name-search
 	 */
@@ -101,7 +101,7 @@ class ContactSearch {
 	 *
 	 * @param array<int, array<string, mixed>> $found The contacts manager's matches.
 	 *
-	 * @return array<int, array{uid: string, fullName: string, email: string, organisation: string, addressbook: string}> The rows.
+	 * @return array<int, array<string, string|int|null>> The rows (see row()).
 	 */
 	private function distinctRows(array $found): array {
 		$rows = [];
@@ -123,15 +123,32 @@ class ContactSearch {
 	 * @param string               $uid     The contact's uid.
 	 * @param array<string, mixed> $contact The contact as the contacts manager returns it.
 	 *
-	 * @return array{uid: string, fullName: string, email: string, organisation: string, addressbook: string}
+	 * @return array<string, string|int|null> uid, fullName, email, organisation, addressbook, and the picker's
+	 *                                        contactUid, displayName, org, addressbookId (int or null) and contactUri.
 	 */
 	private static function row(string $uid, array $contact): array {
+		$fullName     = (string)($contact['FN'] ?? '');
+		$organisation = self::first(value: ($contact['ORG'] ?? ''));
+		$addressbook  = (string)($contact['addressbook-key'] ?? '');
+		$bookId       = null;
+		if (ctype_digit($addressbook) === true) {
+			$bookId = (int)$addressbook;
+		}
+
 		return [
 			'uid' => $uid,
-			'fullName' => (string)($contact['FN'] ?? ''),
+			'fullName' => $fullName,
 			'email' => self::first(value: ($contact['EMAIL'] ?? '')),
-			'organisation' => self::first(value: ($contact['ORG'] ?? '')),
-			'addressbook' => (string)($contact['addressbook-key'] ?? ''),
+			'organisation' => $organisation,
+			'addressbook' => $addressbook,
+			// The same contact under the names CnContactPicker reads and links by:
+			// link-existing stores addressbookId + contactUri, so a row without
+			// them could be picked but never linked.
+			'contactUid' => $uid,
+			'displayName' => $fullName,
+			'org' => $organisation,
+			'addressbookId' => $bookId,
+			'contactUri' => (string)($contact['URI'] ?? ''),
 		];
 	}//end row()
 

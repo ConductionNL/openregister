@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller\Support;
 
 use OCA\OpenRegister\Service\Credential\BrokerSessionNonce;
+use OCA\OpenRegister\Service\Credential\CredentialReferences;
 use OCP\IL10N;
 
 /**
@@ -34,13 +35,15 @@ final class CredentialPlatform {
 	/**
 	 * Bundle the services.
 	 *
-	 * @param ?IL10N              $l10n  Translates the provider titles the picker shows.
-	 * @param ?BrokerSessionNonce $nonce Checks the per-app session nonce of a browser broker call (#2718).
+	 * @param ?IL10N                $l10n       Translates the provider titles the picker shows.
+	 * @param ?CredentialReferences $references Finds who still points at a credential before it is deleted (#2706).
+	 * @param ?BrokerSessionNonce   $nonce      Checks the per-app session nonce of a browser broker call (#2718).
 	 *
 	 * @spec openspec/specs/credential-broker/spec.md
 	 */
 	public function __construct(
 		public readonly ?IL10N $l10n = null,
+		public readonly ?CredentialReferences $references = null,
 		public readonly ?BrokerSessionNonce $nonce = null,
 	) {
 	}//end __construct()

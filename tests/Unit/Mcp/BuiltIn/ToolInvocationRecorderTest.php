@@ -33,6 +33,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Mcp\BuiltIn\ToolAuditTarget
  * @uses \OCA\OpenRegister\Mcp\BuiltIn\AuditedInvocation
  * @uses \OCA\OpenRegister\Mcp\BuiltIn\ToolInvocationOutcome
+ * @uses \OCA\OpenRegister\Db\AuditTrail
  */
 class ToolInvocationRecorderTest extends TestCase
 {

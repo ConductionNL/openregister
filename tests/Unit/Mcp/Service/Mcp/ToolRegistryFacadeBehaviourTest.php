@@ -36,6 +36,7 @@ use RuntimeException;
 
 /**
  * @covers \OCA\OpenRegister\Mcp\Service\Mcp\ToolRegistryFacade
+ * @uses \OCA\OpenRegister\Mcp\Tool\McpToolErrorEnvelope
  */
 class ToolRegistryFacadeBehaviourTest extends TestCase {
 

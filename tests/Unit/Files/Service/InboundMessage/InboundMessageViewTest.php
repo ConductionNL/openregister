@@ -39,6 +39,10 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Files\Service\InboundMessage\RemoteReferenceHold
  * @uses   \OCA\OpenRegister\Files\Service\InboundMessage\RemoteContentConsent
  * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\EmlParser
+ * @uses \OCA\OpenRegister\Files\Service\TextExtraction\AddressListSplitter
+ * @uses \OCA\OpenRegister\Files\Service\TextExtraction\EmlBody
+ * @uses \OCA\OpenRegister\Files\Service\TextExtraction\EmlHeaderParser
+ * @uses \OCA\OpenRegister\Files\Service\TextExtraction\EmlStructure
  */
 class InboundMessageViewTest extends TestCase {
 

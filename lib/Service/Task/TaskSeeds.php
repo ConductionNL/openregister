@@ -175,6 +175,48 @@ class TaskSeeds implements TaskSeedInterface {
 	}//end unseed()
 
 	/**
+	 * The uuid of the first task that holds this engine key, null when none does or the read fails.
+	 *
+	 * @param string $key The engine task key.
+	 *
+	 * @return string|null
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-put-tasks-on-its-objects
+	 */
+	public function keyHolder(string $key): ?string {
+		try {
+			$held = $this->mapper->findByKey($key);
+		} catch (Throwable) {
+			return null;
+		}
+
+		if ($held === []) {
+			return null;
+		}
+
+		return (string) $held[0]->getUuid();
+	}//end keyHolder()
+
+	/**
+	 * Why TaskState refuses this state, '' when it maps.
+	 *
+	 * @param string $state The state as a row writes it.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-put-tasks-on-its-objects
+	 */
+	public function stateRefusal(string $state): string {
+		try {
+			TaskState::normalise(value: $state);
+		} catch (Throwable $e) {
+			return $e->getMessage();
+		}
+
+		return '';
+	}//end stateRefusal()
+
+	/**
 	 * A mutable copy of a moment, or null.
 	 *
 	 * @param mixed $value A DateTimeInterface, or anything else for none.

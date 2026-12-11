@@ -65,6 +65,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Credential\CredentialUpdateRequest
  * @uses \OCA\OpenRegister\Service\Credential\CredentialUpdateRequests
  * @uses \OCA\OpenRegister\Service\WriteCause
+ * @uses \OCA\OpenRegister\Service\Credential\BrokerTokenBinding
  */
 class CredentialControllerDeclaredProviderTest extends TestCase {
 
@@ -287,4 +288,27 @@ class CredentialControllerDeclaredProviderTest extends TestCase {
 
 		$this->assertSame(['github'], array_column($results, 'identifier'));
 	}
+
+	public function testAnUndeclaredUnknownProvidersCredentialMayGainApps(): void {
+		$this->objects->method('find')->willReturn(
+			$this->stored(['name' => 'forge', 'provider' => 'gitlab', 'owner' => 'alice', 'allowedApps' => ['alpha']])
+		);
+		$this->objects->expects($this->once())->method('saveObject')->willReturn($this->stored(['name' => 'forge']));
+		$this->params = ['allowedApps' => ['alpha', 'beta']];
+
+		$this->assertSame(200, $this->controller()->update('cred-1')->getStatus());
+	}
+
+	public function testAStoredAppListThatIsNotAListCountsAsNoApps(): void {
+		$this->objects->method('find')->willReturn(
+			$this->stored(['name' => 'forge', 'provider' => 'alpha:codeberg', 'owner' => 'alice', 'allowedApps' => 'beta'])
+		);
+		$this->objects->expects($this->never())->method('saveObject');
+		$this->params = ['allowedApps' => ['alpha', 'beta']];
+
+		$response = $this->controller()->update('cred-1');
+
+		$this->assertSame([400, ['message' => 'Invalid credential request']], [$response->getStatus(), $response->getData()]);
+	}
 }
+

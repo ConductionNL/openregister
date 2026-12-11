@@ -285,6 +285,24 @@ describe('EditSchemaProperty addSchemaProperty', () => {
 		expect(saved.order).toBe(3)
 	})
 
+	// register-i18n: the Translatable switch sets `translatable: true` on a
+	// string property; switched off, or on a property that is not a string,
+	// the key is left out so an untouched property keeps its stored shape.
+	it.each([
+		['string', true, true],
+		['string', false, undefined],
+		['number', true, undefined],
+	])('a %s property with Translatable %s saves translatable %s', async (type, on, expected) => {
+		schemaStore.schemaPropertyKey = null
+		schemaStore.schemaItem = { id: 3, properties: {} }
+		schemaStore.saveSchema = jest.fn(() => Promise.resolve({ response: { ok: true } }))
+		const ctx = form({ propertyTitle: 'omschrijving' })
+		Object.assign(ctx.properties, { type, translatable: on })
+		await save(ctx)
+
+		expect(schemaStore.saveSchema.mock.calls[0][0].properties.omschrijving.translatable).toBe(expected)
+	})
+
 	it('records a failed save', async () => {
 		schemaStore.schemaPropertyKey = null
 		schemaStore.schemaItem = { id: 3, properties: {} }

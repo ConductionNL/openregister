@@ -111,6 +111,21 @@ final class BaseAttachmentsTest extends TestCase {
 		$this->assertSame(['kaart.png'], array_column($files, 'name'));
 	}
 
+	public function testACellThatIsNoListOfFilesHoldsNone(): void {
+		$this->assertSame([], BaseAttachments::fromCell(raw: 'not json', keys: ['name' => 'title', 'url' => 'url']));
+		$this->assertSame([], BaseAttachments::fromCell(raw: 42, keys: ['name' => 'title', 'url' => 'url']));
+	}
+
+	public function testAFieldThatIsNotTextReadsAsEmpty(): void {
+		$files = BaseAttachments::fromCell(
+			raw: [['title' => 'kaart.png', 'url' => 'https://example.org/kaart.png', 'mimetype' => ['image/png']]],
+			keys: ['name' => 'title', 'url' => 'url', 'mime' => 'mimetype']
+		);
+
+		$this->assertSame('', $files[0]['mime']);
+		$this->assertSame('kaart.png', $files[0]['name']);
+	}
+
 	public function testTheObjectKeepsTheFileNamesAndTheSchemaAListOfThem(): void {
 		$document = $this->fixture('baserow-projecten-taken.json');
 		$document[0]['tables'][0]['fields'][] = ['id' => 109, 'type' => 'file', 'name' => 'Bijlagen', 'order' => 9, 'primary' => false];

@@ -45,8 +45,9 @@ interface FlowDefinitionsInterface {
 	 * Store a new, disabled flow from a definition.
 	 *
 	 * Only the declared fields the definition holds are set. An optional `uuid` is
-	 * kept, otherwise one is minted. With `byCaller` true the flow belongs to the
-	 * logged-in caller and their active organisation, and is refused when either is
+	 * kept, otherwise one is minted. With `byCaller` true the flow is first refused
+	 * when the caller may not author one of its steps, then belongs to the
+	 * signed-in caller and their active organisation, and is refused when either is
 	 * missing; without it the flow is shipped: no personal owner, and the
 	 * active organisation, else the default one (what a new entity gets).
 	 *

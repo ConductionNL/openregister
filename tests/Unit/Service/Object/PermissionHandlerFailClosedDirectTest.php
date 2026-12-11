@@ -54,6 +54,30 @@ use RuntimeException;
 
 /**
  * @covers \OCA\OpenRegister\Service\Object\PermissionHandler
+ * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionCallerServices
+ * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionDataServices
+ * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionDenyServices
+ * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionDerivedGrantServices
+ * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionGrantServices
+ * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionRuleServices
+ * @uses \OCA\OpenRegister\Service\Object\ProvenanceRequest
+ * @uses \OCA\OpenRegister\Service\Rbac\DenyResolver
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Event\CustomScopeEvaluatedEvent
+ * @uses \OCA\OpenRegister\Service\Object\PermissionCheck
+ * @uses \OCA\OpenRegister\Service\Object\GroupRuleRequest
+ * @uses \OCA\OpenRegister\Service\Rbac\PartyRoleSlots
+ * @uses \OCA\OpenRegister\Service\Rbac\TokenGrant
+ * @uses \OCA\OpenRegister\Service\Rbac\TokenGrantNarrower
+ * @uses \OCA\OpenRegister\Service\Rbac\TokenGrantReach
+ * @uses \OCA\OpenRegister\Service\Rbac\TokenGrantTarget
+ * @uses \OCA\OpenRegister\Service\Rbac\TokenGrantTerms
+ * @uses \OCA\OpenRegister\Service\Rbac\TokenGrantUse
+ * @uses \OCA\OpenRegister\Service\Rbac\TokenNarrowing
+ * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses \OCA\OpenRegister\Service\Rbac\BreakGlassDeclaration
  */
 final class PermissionHandlerFailClosedDirectTest extends TestCase {
 
@@ -358,4 +382,141 @@ final class PermissionHandlerFailClosedDirectTest extends TestCase {
 			$denial
 		);
 	}//end testARemoteRecipientOfAnUnreadableCascadeIsDenied()
+
+	// ------------------------------------------------------- token ceiling on per-object grants
+
+	/**
+	 * A handler with a token narrower wired in, over the doubles.
+	 *
+	 * @return PermissionHandler The handler.
+	 */
+	private function tokenHandler(): PermissionHandler {
+		return PermissionHandlerFactory::create(
+			userSession: $this->createMock(IUserSession::class),
+			userManager: $this->createMock(IUserManager::class),
+			groupManager: $this->createMock(IGroupManager::class),
+			schemaMapper: $this->createMock(SchemaMapperInterface::class),
+			objectEntityMapper: $this->createMock(MagicMapperInterface::class),
+			conditionMatcher: $this->createMock(ConditionMatcher::class),
+			appConfig: $this->appConfig,
+			logger: $this->logger,
+			container: $this->container,
+			tokenGrantSource: new \OCA\OpenRegister\Service\Rbac\TokenGrantSource(),
+			tokenGrantNarrower: new \OCA\OpenRegister\Service\Rbac\TokenGrantNarrower(),
+		);
+	}//end tokenHandler()
+
+	/**
+	 * An update check under a block narrowed to a read-only token, on an object whose own block grants a slot.
+	 *
+	 * @param Schema|null $schema The schema, a plain one when null.
+	 *
+	 * @return PermissionCheck The check.
+	 */
+	private function updateUnderReadOnlyToken(?Schema $schema = null): PermissionCheck {
+		$slot = [['partyRole' => 'behandelaar']];
+		$block = (new \OCA\OpenRegister\Service\Rbac\TokenGrantNarrower())->narrow(
+			authorization: ['read' => ['medewerkers']],
+			use: new \OCA\OpenRegister\Service\Rbac\TokenGrantUse(
+				grant: new \OCA\OpenRegister\Service\Rbac\TokenGrant(
+					verbs: ['read'],
+					reach: new \OCA\OpenRegister\Service\Rbac\TokenGrantReach(schemas: ['cases']),
+					terms: new \OCA\OpenRegister\Service\Rbac\TokenGrantTerms(expiresAt: new \DateTimeImmutable('+10 years')),
+					tokenId: 'leverancier'
+				),
+				target: new \OCA\OpenRegister\Service\Rbac\TokenGrantTarget(schemaSlug: 'cases', registerSlug: 'zaken')
+			)
+		);
+		$block['update'] = $slot;
+
+		$object = new ObjectEntity();
+		$object->setUuid('obj-1');
+		$object->setAuthorization(['update' => $slot]);
+
+		$check = new PermissionCheck(schema: ($schema ?? $this->schema()), action: 'update');
+		$check->userId = 'leverancier';
+		$check->object = $object;
+		$check->authorization = $block;
+
+		return $check;
+	}//end updateUnderReadOnlyToken()
+
+	/**
+	 * A read-only token holder who occupies a slot granting update is still refused the update.
+	 *
+	 * @return void
+	 */
+	public function testATokenCeilingRefusesASlotGrant(): void {
+		$slots = $this->createMock(PartyRoleSlotResolver::class);
+		$slots->expects($this->never())->method('rolesHeldBy');
+		$this->container->method('get')->willReturn($slots);
+
+		$this->assertFalse($this->call($this->tokenHandler(), 'slotGrants', check: $this->updateUnderReadOnlyToken()));
+	}//end testATokenCeilingRefusesASlotGrant()
+
+	/**
+	 * A read-only token holder with an emergency take for update is still refused the update.
+	 *
+	 * @return void
+	 */
+	public function testATokenCeilingRefusesABreakGlassGrant(): void {
+		$schema = $this->schema();
+		$schema->setConfiguration([Schema::BREAK_GLASS_ANNOTATION => ['verbs' => ['update'], 'maxDuration' => 'PT1H', 'notify' => ['users' => ['admin']]]]);
+		$service = $this->createMock(BreakGlassService::class);
+		$service->expects($this->never())->method('grants');
+		$this->container->method('get')->willReturn($service);
+
+		$this->assertFalse($this->call($this->tokenHandler(), 'breakGlassGrants', check: $this->updateUnderReadOnlyToken(schema: $schema)));
+	}//end testATokenCeilingRefusesABreakGlassGrant()
+
+	/**
+	 * A read-only token holder with a current relationship granting update is still refused the update.
+	 *
+	 * @return void
+	 */
+	public function testATokenCeilingRefusesARelationshipGrant(): void {
+		$resolver = $this->createMock(\OCA\OpenRegister\Service\Rbac\PartyRelationshipGrantResolver::class);
+		$resolver->expects($this->never())->method('grantFor');
+		$this->container->method('get')->willReturn($resolver);
+
+		$this->assertFalse($this->call($this->tokenHandler(), 'relationshipGrants', check: $this->updateUnderReadOnlyToken()));
+	}//end testATokenCeilingRefusesARelationshipGrant()
+
+	/**
+	 * The container's relationship grant resolver is used when none is injected.
+	 *
+	 * @return void
+	 */
+	public function testTheContainersRelationshipResolverIsUsed(): void {
+		$resolver = $this->createMock(\OCA\OpenRegister\Service\Rbac\PartyRelationshipGrantResolver::class);
+		$this->container->method('get')->with(\OCA\OpenRegister\Service\Rbac\PartyRelationshipGrantResolver::class)->willReturn($resolver);
+
+		$this->assertSame($resolver, $this->call($this->handler(), 'relationshipGrantResolver'));
+	}//end testTheContainersRelationshipResolverIsUsed()
+
+	/**
+	 * Without an object nobody holds a slot, and no resolver is asked.
+	 *
+	 * @return void
+	 */
+	public function testNoObjectHoldsNoSlot(): void {
+		$this->container->expects($this->never())->method('get');
+
+		$this->assertSame([], $this->call($this->handler(), 'slotsHeldBy', 'alice', null));
+	}//end testNoObjectHoldsNoSlot()
+
+	/**
+	 * An authorization block that cannot be encoded gets no baseline cache key.
+	 *
+	 * @return void
+	 */
+	public function testAnUnencodableAuthorizationHasNoBaselineKey(): void {
+		$schema = $this->schema();
+		$schema->setAuthorization(['read' => [NAN]]);
+
+		$this->assertNull($this->call($this->handler(), 'baselineCacheKey', schema: $schema));
+
+		$schema->setAuthorization(['read' => ['medewerkers']]);
+		$this->assertSame('4|' . md5((string)json_encode(['read' => ['medewerkers']])), $this->call($this->handler(), 'baselineCacheKey', schema: $schema));
+	}//end testAnUnencodableAuthorizationHasNoBaselineKey()
 }//end class

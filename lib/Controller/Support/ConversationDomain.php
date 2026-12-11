@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller\Support;
 
 use OCA\OpenRegister\Kernel\Contracts\ChatServiceInterface;
-use OCA\OpenRegister\Service\OrganisationServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface;
 
 /**
  * The domain services of the conversation API.
@@ -34,13 +34,13 @@ final class ConversationDomain {
 	/**
 	 * Bundle the services.
 	 *
-	 * @param OrganisationServiceInterface $organisationService Organisation service
+	 * @param TenancyInterface $organisationService Organisation service
 	 * @param ChatServiceInterface         $chatService         Chat service
 	 *
 	 * @spec openspec/specs/chat-ai/spec.md
 	 */
 	public function __construct(
-		public readonly OrganisationServiceInterface $organisationService,
+		public readonly TenancyInterface $organisationService,
 		public readonly ChatServiceInterface $chatService,
 	) {
 	}//end __construct()

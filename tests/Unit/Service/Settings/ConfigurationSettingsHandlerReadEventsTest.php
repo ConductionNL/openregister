@@ -43,6 +43,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Service\Settings\ConfigurationSettingsSupport
  * @uses   \OCA\OpenRegister\Service\Settings\SettingsDirectory
  * @uses   \OCA\OpenRegister\Kernel\Contracts\AdministrativeRetentionPeriod
+ * @uses \OCA\OpenRegister\Kernel\Contracts\AdministrativeRetentionInterval
  */
 class ConfigurationSettingsHandlerReadEventsTest extends TestCase {
 

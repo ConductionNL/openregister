@@ -417,7 +417,7 @@
 								{{ t('openregister', 'No synchronizations found') }}
 							</div>
 						</AppTab>
-						<AppTab v-if="relationContext" :title="t('openregister', 'Emails')">
+						<AppTab v-if="relationContext && linkedTypeShown('email')" :title="t('openregister', 'Emails')">
 							<template #title>
 								{{ t('openregister', 'Emails') }}
 								<NcCounterBubble
@@ -430,7 +430,7 @@
 								:schema="relationContext.schema"
 								:objectId="relationContext.id" />
 						</AppTab>
-						<AppTab v-if="relationContext" :title="t('openregister', 'Events')">
+						<AppTab v-if="relationContext && linkedTypeShown('calendar')" :title="t('openregister', 'Events')">
 							<template #title>
 								{{ t('openregister', 'Events') }}
 								<NcCounterBubble
@@ -443,7 +443,7 @@
 								:schema="relationContext.schema"
 								:objectId="relationContext.id" />
 						</AppTab>
-						<AppTab v-if="relationContext" :title="t('openregister', 'Contacts')">
+						<AppTab v-if="relationContext && linkedTypeShown('contacts')" :title="t('openregister', 'Contacts')">
 							<template #title>
 								{{ t('openregister', 'Contacts') }}
 								<NcCounterBubble
@@ -456,7 +456,7 @@
 								:schema="relationContext.schema"
 								:objectId="relationContext.id" />
 						</AppTab>
-						<AppTab v-if="relationContext" :title="t('openregister', 'Deck')">
+						<AppTab v-if="relationContext && linkedTypeShown('deck')" :title="t('openregister', 'Deck')">
 							<template #title>
 								{{ t('openregister', 'Deck') }}
 								<NcCounterBubble
@@ -525,6 +525,7 @@
 								:register="String(relationContext.register)"
 								:schema="String(relationContext.schema)"
 								:objectId="String(relationContext.id)"
+								:include="integrationInclude"
 								surface="detail-page" />
 						</AppTab>
 						<!--
@@ -736,10 +737,11 @@ import ObjectRelationItem from './ObjectRelationItem.vue'
 import * as nextcloudFiles from '../../composables/nextcloudFiles.js'
 import { ensureTypeWithSlugs, slugsOfPair } from '../../store/objectTypeSlugs.js'
 import { navigationStore, objectStore, registerStore, schemaStore } from '../../store/store.js'
+import { integrationInclude, linkedTypeShown, schemaLinkedTypes } from './linkedTypeTabs.js'
 import { objectDataJson } from './objectDataJson.js'
 import { flowRunsOf } from './objectFlowRuns.js'
 import { handoffsPath, offeredHandoffs } from './objectHandoffs.js'
-import { canTranslate, registerLanguages, sameRecord, translatableProperties, withTranslations } from './objectTranslation.js'
+import { canTranslate, registerLanguages, sameRecord, translatableProperties, withAllLanguages, withTranslations } from './objectTranslation.js'
 import {
 	fetchRecordCan,
 	followProps,
@@ -925,10 +927,23 @@ export default {
 			translation: { key: '', languages: [], translatable: [] },
 			handoffs: { key: '', items: [] },
 			handoffBusy: false,
+			// The schema's configuration.linkedTypes as registry ids; null shows every integration.
+			linkedTypes: null,
 		}
 	},
 
 	computed: {
+		/**
+		 * The integrations the Integrations widget may show: those the
+		 * schema's linkedTypes lists, plus every one it does not govern.
+		 *
+		 * @spec openspec/specs/integration-calendar/spec.md
+		 * @return {string[]|null}
+		 */
+		integrationInclude() {
+			return integrationInclude(this.integrationProviders, this.linkedTypes)
+		},
+
 		/**
 		 * What the Data tab prints: the record's properties without `@self`.
 		 *
@@ -1226,6 +1241,18 @@ export default {
 
 	methods: {
 		/**
+		 * Whether the record shows an integration's own tab: not when the
+		 * schema declares linkedTypes without it.
+		 *
+		 * @param {string} id The integration's registry id.
+		 * @return {boolean}
+		 * @spec openspec/specs/integration-calendar/spec.md
+		 */
+		linkedTypeShown(id) {
+			return linkedTypeShown(id, this.linkedTypes)
+		},
+
+		/**
 		 * Read the handoffs the record's schema declares. A failed read (or a
 		 * schema that declares none) leaves the menu without handoff entries.
 		 *
@@ -1404,8 +1431,14 @@ export default {
 		 */
 		async saveTranslations(result) {
 			const target = this.liveTarget()
-			const updated = withTranslations(objectStore.objectItem, result)
-			if (!target || !updated) {
+			if (!target || !withTranslations(objectStore.objectItem, result)) {
+				return
+			}
+			// Build on every language of the record, not the page's negotiated strings.
+			const base = withAllLanguages(objectStore.objectItem, await this.allLanguagesOf(target), this.translation.translatable)
+			const updated = base === null ? null : withTranslations(base, result)
+			if (!updated) {
+				showError(t('openregister', 'The translations could not be saved on the object.'))
 				return
 			}
 			registerLiveType(target)
@@ -1415,6 +1448,23 @@ export default {
 				return
 			}
 			showError(t('openregister', 'The translations could not be saved on the object.'))
+		},
+
+		/**
+		 * The record read again with every language of its translatable fields.
+		 *
+		 * @param {{ctx: {register: string|number, schema: string|number}, uuid: string}} target The record.
+		 * @return {Promise<object|null>} The record, or null when it could not be read.
+		 * @spec openspec/specs/register-i18n/spec.md
+		 */
+		async allLanguagesOf(target) {
+			try {
+				const url = generateUrl(`/apps/openregister/api/objects/${encodeURIComponent(target.ctx.register)}/${encodeURIComponent(target.ctx.schema)}/${encodeURIComponent(target.uuid)}`)
+				const response = await axios.get(url, { params: { _translations: 'all' } })
+				return response?.data ?? null
+			} catch {
+				return null
+			}
 		},
 
 		/**
@@ -1482,6 +1532,7 @@ export default {
 			}
 
 			this.followContext = { id: address.id, notifies: schemaNotifiesWatchers(schema), can }
+			this.linkedTypes = schemaLinkedTypes(schema)
 		},
 
 		/**

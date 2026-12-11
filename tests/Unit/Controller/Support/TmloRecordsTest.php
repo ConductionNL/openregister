@@ -39,6 +39,10 @@ use RuntimeException;
 
 /**
  * @covers \OCA\OpenRegister\Controller\Support\TmloRecords
+ * @uses \OCA\OpenRegister\Exception\RegisterNotFoundException
+ * @uses \OCA\OpenRegister\Service\RegisterScopedSchemaResolver
+ * @uses \OCA\OpenRegister\Service\RegisterScopedSchemaResolvers
+ * @uses \OCA\OpenRegister\Db\Register
  */
 class TmloRecordsTest extends TestCase {
 	private function records(RegisterMapperInterface $registers): TmloRecords {

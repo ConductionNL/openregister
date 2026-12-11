@@ -90,6 +90,15 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
  * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
  * @uses \OCA\OpenRegister\Contract\SaveActor
  * @uses \OCA\OpenRegister\Contract\SavePolicy
+ * @uses \OCA\OpenRegister\Event\CredentialReferencesEvent
+ * @uses \OCA\OpenRegister\Service\Credential\BrokerSessionNonce
+ * @uses \OCA\OpenRegister\Service\Credential\CredentialReferences
+ * @uses \OCA\OpenRegister\Contract\ObjectDeletion
+ * @uses \OCA\OpenRegister\Contract\BulkBatchDefaults
+ * @uses \OCA\OpenRegister\Contract\BulkSaveOptions
+ * @uses \OCA\OpenRegister\Contract\ObjectSelection
+ * @uses \OCA\OpenRegister\Contract\SearchOptions
+ * @uses \OCA\OpenRegister\Controller\Support\CredentialCaller
  */
 class CredentialControllerTest extends TestCase {
 
@@ -101,6 +110,9 @@ class CredentialControllerTest extends TestCase {
 
 	/** @var array<int, string|null> The uuid of every save and delete of the credential object. */
 	private array $writtenUuids = [];
+
+	/** @var array<string, mixed>|null The options of the last outbound request. */
+	private ?array $clientOptions = null;
 
 	protected function setUp(): void {
 		$this->saves = 0;
@@ -181,7 +193,12 @@ class CredentialControllerTest extends TestCase {
 			$response->method('getStatusCode')->willReturn(200);
 			$response->method('getHeaders')->willReturn(['Content-Type' => ['application/json']]);
 			$response->method('getBody')->willReturn('{"full_name":"Conduction/openregister"}');
-			$client->method('request')->willReturn($response);
+			$client->method('request')->willReturnCallback(
+				function (string $method, string $uri, array $options = []) use ($response): IResponse {
+					$this->clientOptions = $options;
+					return $response;
+				}
+			);
 		}
 
 		$clientService = $this->createMock(IClientService::class);
@@ -605,6 +622,8 @@ class CredentialControllerTest extends TestCase {
 		bool $saveFails = false,
 		?string $storedUuid = 'cred-1',
 		bool $deleteFails = false,
+		?\OCA\OpenRegister\Service\Credential\CredentialReferences $references = null,
+		?\OCP\IL10N $l10n = null,
 	): CredentialController {
 		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn($ownerUid);
@@ -669,7 +688,9 @@ class CredentialControllerTest extends TestCase {
 			$this->createMock(CredentialAppTokenService::class),
 			$this->createMock(OrganisationService::class),
 			new SharePrincipalDeriver(),
-			$logger
+			$logger,
+			l10n: $l10n,
+			references: $references
 		);
 	}//end makeUpdateController()
 
@@ -765,6 +786,65 @@ class CredentialControllerTest extends TestCase {
 		$this->assertSame(['cred-uuid'], $this->writtenUuids);
 		$this->assertSame(['cred-uuid'], $deleted);
 	}//end testADeleteRemovesTheCheckedRowByItsUuid()
+
+	/**
+	 * The references finder over an app config where hermiq holds the credential id.
+	 *
+	 * @return \OCA\OpenRegister\Service\Credential\CredentialReferences
+	 */
+	private function referencedByHermiq(): \OCA\OpenRegister\Service\Credential\CredentialReferences {
+		$config = $this->createMock(\OCP\IAppConfig::class);
+		$config->method('getApps')->willReturn(['hermiq', 'files']);
+		$config->method('getAllValues')->willReturnCallback(
+			static fn (string $app): array => ($app === 'hermiq') ? ['llm.anthropicConfig' => '{"credentialId":"cred-uuid"}'] : ['enabled' => 'yes']
+		);
+
+		return new \OCA\OpenRegister\Service\Credential\CredentialReferences(
+			$config,
+			$this->createMock(\OCP\EventDispatcher\IEventDispatcher::class),
+			new \Psr\Log\NullLogger()
+		);
+	}//end referencedByHermiq()
+
+	/**
+	 * A credential an app still points at is not deleted: 409 with the references, nothing removed (#2706).
+	 */
+	public function testAReferencedCredentialIsNotDeleted(): void {
+		$store = $this->createMock(CredentialStore::class);
+		$store->expects($this->never())->method('delete');
+
+		$controller = $this->makeUpdateController(
+			ownerUid: 'alice',
+			credData: ['name' => 'Claude', 'provider' => 'anthropic'],
+			params: [],
+			store: $store,
+			storedUuid: 'cred-uuid',
+			references: $this->referencedByHermiq()
+		);
+
+		$response = $controller->destroy('cred-slug');
+
+		$this->assertSame(Http::STATUS_CONFLICT, $response->getStatus());
+		$this->assertSame([['app' => 'hermiq', 'location' => 'config:llm.anthropicConfig', 'label' => '']], $response->getData()['references']);
+		$this->assertSame([], $this->writtenUuids);
+	}//end testAReferencedCredentialIsNotDeleted()
+
+	/**
+	 * force=true deletes a referenced credential anyway.
+	 */
+	public function testForceDeletesAReferencedCredential(): void {
+		$controller = $this->makeUpdateController(
+			ownerUid: 'alice',
+			credData: ['name' => 'Claude', 'provider' => 'anthropic'],
+			params: ['force' => 'true'],
+			store: $this->createMock(CredentialStore::class),
+			storedUuid: 'cred-uuid',
+			references: $this->referencedByHermiq()
+		);
+
+		$this->assertSame(Http::STATUS_OK, $controller->destroy('cred-slug')->getStatus());
+		$this->assertSame(['cred-uuid'], $this->writtenUuids);
+	}//end testForceDeletesAReferencedCredential()
 
 	/**
 	 * A delete the object store refuses is a 500, and the secret stays in the vault.
@@ -929,4 +1009,104 @@ class CredentialControllerTest extends TestCase {
 		$wrong = $this->makeController('alice', 'alice', $cred, $this->githubProvider(), 'SECRET123', false, $base + ['appNonce' => 'forged'], $nonces);
 		$this->assertSame(Http::STATUS_FORBIDDEN, $wrong->sessionBrokerRequest('cred-1')->getStatus());
 	}//end testSessionBrokerWithoutNonceAdmittedUntilRequired()
+
+	/**
+	 * Headers that are not a name => value map are dropped, never forwarded.
+	 */
+	public function testHeadersThatAreNotAMapAreNotForwarded(): void {
+		$params = ['appId' => 'hermiq', 'method' => 'GET', 'path' => '/repos/Conduction/openregister'];
+
+		$mapped = $this->makeController('alice', 'alice', ['provider' => 'github', 'allowedApps' => ['hermiq']], $this->githubProvider(), 'SECRET123', false, $params + ['headers' => ['X-Trace' => 'abc']]);
+		$this->assertSame(Http::STATUS_OK, $mapped->sessionBrokerRequest('cred-1')->getStatus());
+		$this->assertSame('abc', $this->clientOptions['headers']['X-Trace']);
+
+		$raw = $this->makeController('alice', 'alice', ['provider' => 'github', 'allowedApps' => ['hermiq']], $this->githubProvider(), 'SECRET123', false, $params + ['headers' => 'X-Trace: abc']);
+		$this->assertSame(Http::STATUS_OK, $raw->sessionBrokerRequest('cred-1')->getStatus());
+		$this->assertSame(['Authorization'], array_keys($this->clientOptions['headers']));
+	}//end testHeadersThatAreNotAMapAreNotForwarded()
+
+	/**
+	 * A credential no app points at is deleted without force.
+	 */
+	public function testAnUnreferencedCredentialIsDeleted(): void {
+		$config = $this->createMock(\OCP\IAppConfig::class);
+		$config->method('getApps')->willReturn(['files']);
+		$config->method('getAllValues')->willReturn(['enabled' => 'yes']);
+		$references = new \OCA\OpenRegister\Service\Credential\CredentialReferences(
+			$config,
+			$this->createMock(\OCP\EventDispatcher\IEventDispatcher::class),
+			new \Psr\Log\NullLogger()
+		);
+
+		$controller = $this->makeUpdateController(
+			ownerUid: 'alice',
+			credData: ['name' => 'Claude', 'provider' => 'anthropic'],
+			params: [],
+			store: $this->createMock(CredentialStore::class),
+			storedUuid: 'cred-uuid',
+			references: $references
+		);
+
+		$this->assertSame(Http::STATUS_OK, $controller->destroy('cred-slug')->getStatus());
+		$this->assertSame(['cred-uuid'], $this->writtenUuids);
+	}//end testAnUnreferencedCredentialIsDeleted()
+
+	/**
+	 * The still-in-use refusal speaks the caller's language.
+	 */
+	public function testTheStillInUseRefusalIsTranslated(): void {
+		$l10n = $this->createMock(\OCP\IL10N::class);
+		$l10n->method('t')->willReturnCallback(static fn (string $text): string => 'NL: '.$text);
+
+		$controller = $this->makeUpdateController(
+			ownerUid: 'alice',
+			credData: ['name' => 'Claude', 'provider' => 'anthropic'],
+			params: [],
+			store: $this->createMock(CredentialStore::class),
+			storedUuid: 'cred-uuid',
+			references: $this->referencedByHermiq(),
+			l10n: $l10n
+		);
+
+		$response = $controller->destroy('cred-slug');
+
+		$this->assertSame(Http::STATUS_CONFLICT, $response->getStatus());
+		$this->assertStringStartsWith('NL: This credential is still in use.', $response->getData()['message']);
+	}//end testTheStillInUseRefusalIsTranslated()
+
+	/**
+	 * A caller whose session ends between the two reads gets no groups, and the group manager is not asked.
+	 */
+	public function testSharedWithMeWithoutASessionUserAsksNoGroups(): void {
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('bob');
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturnOnConsecutiveCalls($user, null);
+
+		$groups = $this->createMock(IGroupManager::class);
+		$groups->expects($this->never())->method('getUserGroupIds');
+
+		$objectService = $this->createMock(ObjectService::class);
+		$objectService->method('setRegister')->willReturnSelf();
+		$objectService->method('setSchema')->willReturnSelf();
+		$objectService->method('findAll')->willReturn([]);
+
+		$controller = CredentialControllerFactory::create(
+			$this->createMock(IRequest::class),
+			$session,
+			$groups,
+			$objectService,
+			$this->createMock(CredentialStore::class),
+			$this->createMock(ProviderCatalogue::class),
+			$this->createMock(CredentialBrokerService::class),
+			$this->createMock(CredentialAppTokenService::class),
+			$this->createMock(OrganisationService::class),
+			new SharePrincipalDeriver(),
+			$this->createMock(LoggerInterface::class)
+		);
+
+		$response = $controller->sharedWithMe();
+
+		$this->assertSame([Http::STATUS_OK, ['results' => [], 'total' => 0]], [$response->getStatus(), $response->getData()]);
+	}//end testSharedWithMeWithoutASessionUserAsksNoGroups()
 }//end class

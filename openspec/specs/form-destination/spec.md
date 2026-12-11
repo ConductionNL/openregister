@@ -388,7 +388,7 @@ The owner of a draft SHALL be able to discard it (decisions 180 and 195). Only a
 
 ### Requirement: A list MUST hide drafts unless asked
 
-An object list or search SHALL leave out objects in status `draft` by default (decision 201), whoever asks and by whichever path: an administrator and an app's service listing with RBAC off get the same work list. The caller's own drafts SHALL stay in the list. The query parameter `_drafts` SHALL change it, following `_archived`: absent or false is the work list, `_drafts=true` is drafts alone, `_drafts=any` is drafts beside the rest, `_drafts=none` leaves out every draft including the caller's own (decision 216), and an unrecognised value SHALL read as the work list. A query that filters on the stored status (`@self[status]`) without the parameter has named its statuses, so that filter SHALL decide. Counts and facets SHALL follow the same lens as the rows. The lens is a default on what a list shows and SHALL NOT widen what a caller may read. Reading one object by id is not a list and is unchanged. Generic by construction (decision 182).
+An object list or search SHALL leave out objects in status `draft` by default (decision 201), whoever asks and by whichever path: an administrator and an app's service listing with RBAC off get the same work list. The caller's own drafts SHALL stay in the list. The query parameter `_drafts` SHALL change it, following `_archived`: absent or false is the work list, `_drafts=true` (or `_drafts=only`, the mode's own name) is drafts alone, `_drafts=any` is drafts beside the rest, `_drafts=none` leaves out every draft including the caller's own (decision 216), and an unrecognised value SHALL read as the work list. A query that filters on the stored status (`@self[status]`) without the parameter has named its statuses, so that filter SHALL decide. Counts and facets SHALL follow the same lens as the rows. The lens is a default on what a list shows and SHALL NOT widen what a caller may read. Reading one object by id is not a list and is unchanged. Generic by construction (decision 182).
 
 #### Scenario: A work list leaves drafts out
 - **GIVEN** schema `case` with one active object and one draft owned by somebody else
@@ -412,7 +412,7 @@ An object list or search SHALL leave out objects in status `draft` by default (d
 
 ### Requirement: The `_drafts` parameter MUST choose which drafts a list shows
 
-Following `_archived`: absent or false SHALL be the work list, `_drafts=true` drafts alone, `_drafts=any` drafts beside the rest, `_drafts=none` every draft left out including the caller's own (decision 216); an unrecognised value SHALL read as the work list. A filter on `@self[status]` without the parameter SHALL decide. Asking for drafts SHALL NOT widen what the read RBAC lets the caller reach.
+Following `_archived`: absent or false SHALL be the work list, `_drafts=true` (or `_drafts=only`) drafts alone, `_drafts=any` drafts beside the rest, `_drafts=none` every draft left out including the caller's own (decision 216); an unrecognised value SHALL read as the work list. A filter on `@self[status]` without the parameter SHALL decide. Asking for drafts SHALL NOT widen what the read RBAC lets the caller reach.
 
 #### Scenario: The filter shows them
 - **WHEN** the list is asked with `_drafts=true`, with `_drafts=any`, or with `@self[status]=draft`
@@ -618,7 +618,7 @@ A draft is not yet a record (decisions 180 and 216): it holds unsent input, noth
 
 The permanent delete of an object in status `draft` SHALL write exactly one entry on OpenRegister's audit trail (decision 226), through the audit trail's own entry point (`AuditTrailMapper::createAuditTrailEntry()`), so it is hash-chained and shows where other audit entries show. The entry SHALL carry the action `draft.removed`, the actor, the moment, the register, the schema and the object's id and uuid. The actor SHALL be the signed-in user, or `job:<name>` when a job removed the draft (`job:DraftExpiryJob` for the cleanup). Beside its columns the entry SHALL say that the object was a draft (`status: draft`, `permanent: true`), the register's and the schema's slug, the job's name, and the draft's owner. The entry SHALL NOT hold any property value or property name of the draft. A permanent delete of an object that is not a draft SHALL NOT write this entry. When the entry cannot be written, the removal stands and the same facts SHALL be logged as an error, without the content.
 
-The entries the draft's own saves wrote before the removal are not changed by this requirement.
+The entries the draft's own saves wrote before the removal lose their values before this entry is written: see gdpr-data-subject-rights, requirement "A removed draft leaves no values in the audit trail" (openregister#4708).
 
 #### Scenario: A user removes a draft
 @e2e exclude unit; DraftRemovalRecordTest drives the real delete handler, DraftRemovalAuditRowTest reads the row back from the migrated audit table

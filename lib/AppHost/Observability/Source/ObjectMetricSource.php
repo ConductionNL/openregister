@@ -95,12 +95,13 @@ class ObjectMetricSource implements MetricSourceInterface {
 		$source = $descriptor->source;
 		$help   = $descriptor->help ?? sprintf('%s for %s', $descriptor->kind, $source['schema'] ?? 'objects');
 
+		$samples   = [];
 		$baseQuery = $this->resolvedBaseQuery(appId: $appId, descriptor: $descriptor);
-		if ($baseQuery === null) {
-			return [new MetricSample(name: $descriptor->name, type: $descriptor->type, help: $help, samples: [])];
+		if ($baseQuery !== null) {
+			$samples = GroupedLabels::relabelled(samples: $this->samplesFor(descriptor: $descriptor, baseQuery: $baseQuery), source: $source);
 		}
 
-		$samples = $this->samplesFor(descriptor: $descriptor, baseQuery: $baseQuery);
+		$samples = GroupedLabels::withZeroes(samples: $samples, source: $source);
 		return [new MetricSample(name: $descriptor->name, type: $descriptor->type, help: $help, samples: $samples)];
 	}//end collect()
 

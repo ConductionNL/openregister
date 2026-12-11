@@ -23,27 +23,22 @@
         },
         {
             "get": [
-                "MagicMapperInterface"
+                "ObjectReaderInterface"
             ]
         },
         {
             "get": [
-                "AuditTrailMapperInterface"
+                "ObjectAuditRecorderInterface"
             ]
         },
         {
             "get": [
-                "DeleteObject"
+                "ObjectDestructionInterface"
             ]
         },
         {
             "get": [
-                "RetentionDestructionInterface"
-            ]
-        },
-        {
-            "get": [
-                "SaveObjectWriterInterface"
+                "ObjectWriterInterface"
             ]
         },
         {
@@ -245,27 +240,22 @@
         },
         {
             "get": [
-                "MagicMapperInterface"
+                "ObjectReaderInterface"
             ]
         },
         {
             "get": [
-                "AuditTrailMapperInterface"
+                "ObjectAuditRecorderInterface"
             ]
         },
         {
             "get": [
-                "DeleteObject"
+                "ObjectDestructionInterface"
             ]
         },
         {
             "get": [
-                "RetentionDestructionInterface"
-            ]
-        },
-        {
-            "get": [
-                "SaveObjectWriterInterface"
+                "ObjectWriterInterface"
             ]
         },
         {
@@ -860,27 +850,22 @@
         },
         {
             "get": [
-                "MagicMapperInterface"
+                "ObjectReaderInterface"
             ]
         },
         {
             "get": [
-                "AuditTrailMapperInterface"
+                "ObjectAuditRecorderInterface"
             ]
         },
         {
             "get": [
-                "DeleteObject"
+                "ObjectDestructionInterface"
             ]
         },
         {
             "get": [
-                "RetentionDestructionInterface"
-            ]
-        },
-        {
-            "get": [
-                "SaveObjectWriterInterface"
+                "ObjectWriterInterface"
             ]
         },
         {
@@ -1460,27 +1445,22 @@
         },
         {
             "get": [
-                "MagicMapperInterface"
+                "ObjectReaderInterface"
             ]
         },
         {
             "get": [
-                "AuditTrailMapperInterface"
+                "ObjectAuditRecorderInterface"
             ]
         },
         {
             "get": [
-                "DeleteObject"
+                "ObjectDestructionInterface"
             ]
         },
         {
             "get": [
-                "RetentionDestructionInterface"
-            ]
-        },
-        {
-            "get": [
-                "SaveObjectWriterInterface"
+                "ObjectWriterInterface"
             ]
         },
         {
@@ -1714,27 +1694,22 @@
         },
         {
             "get": [
-                "MagicMapperInterface"
+                "ObjectReaderInterface"
             ]
         },
         {
             "get": [
-                "AuditTrailMapperInterface"
+                "ObjectAuditRecorderInterface"
             ]
         },
         {
             "get": [
-                "DeleteObject"
+                "ObjectDestructionInterface"
             ]
         },
         {
             "get": [
-                "RetentionDestructionInterface"
-            ]
-        },
-        {
-            "get": [
-                "SaveObjectWriterInterface"
+                "ObjectWriterInterface"
             ]
         },
         {
@@ -1855,27 +1830,22 @@
         },
         {
             "get": [
-                "MagicMapperInterface"
+                "ObjectReaderInterface"
             ]
         },
         {
             "get": [
-                "AuditTrailMapperInterface"
+                "ObjectAuditRecorderInterface"
             ]
         },
         {
             "get": [
-                "DeleteObject"
+                "ObjectDestructionInterface"
             ]
         },
         {
             "get": [
-                "RetentionDestructionInterface"
-            ]
-        },
-        {
-            "get": [
-                "SaveObjectWriterInterface"
+                "ObjectWriterInterface"
             ]
         },
         {
@@ -2359,27 +2329,22 @@
         },
         {
             "get": [
-                "MagicMapperInterface"
+                "ObjectReaderInterface"
             ]
         },
         {
             "get": [
-                "AuditTrailMapperInterface"
+                "ObjectAuditRecorderInterface"
             ]
         },
         {
             "get": [
-                "DeleteObject"
+                "ObjectDestructionInterface"
             ]
         },
         {
             "get": [
-                "RetentionDestructionInterface"
-            ]
-        },
-        {
-            "get": [
-                "SaveObjectWriterInterface"
+                "ObjectWriterInterface"
             ]
         },
         {
@@ -2576,27 +2541,22 @@
         },
         {
             "get": [
-                "MagicMapperInterface"
+                "ObjectReaderInterface"
             ]
         },
         {
             "get": [
-                "AuditTrailMapperInterface"
+                "ObjectAuditRecorderInterface"
             ]
         },
         {
             "get": [
-                "DeleteObject"
+                "ObjectDestructionInterface"
             ]
         },
         {
             "get": [
-                "RetentionDestructionInterface"
-            ]
-        },
-        {
-            "get": [
-                "SaveObjectWriterInterface"
+                "ObjectWriterInterface"
             ]
         },
         {
@@ -2642,27 +2602,22 @@
         },
         {
             "get": [
-                "MagicMapperInterface"
+                "ObjectReaderInterface"
             ]
         },
         {
             "get": [
-                "AuditTrailMapperInterface"
+                "ObjectAuditRecorderInterface"
             ]
         },
         {
             "get": [
-                "DeleteObject"
+                "ObjectDestructionInterface"
             ]
         },
         {
             "get": [
-                "RetentionDestructionInterface"
-            ]
-        },
-        {
-            "get": [
-                "SaveObjectWriterInterface"
+                "ObjectWriterInterface"
             ]
         },
         {
@@ -2706,27 +2661,22 @@
         },
         {
             "get": [
-                "MagicMapperInterface"
+                "ObjectReaderInterface"
             ]
         },
         {
             "get": [
-                "AuditTrailMapperInterface"
+                "ObjectAuditRecorderInterface"
             ]
         },
         {
             "get": [
-                "DeleteObject"
+                "ObjectDestructionInterface"
             ]
         },
         {
             "get": [
-                "RetentionDestructionInterface"
-            ]
-        },
-        {
-            "get": [
-                "SaveObjectWriterInterface"
+                "ObjectWriterInterface"
             ]
         },
         {
@@ -2785,27 +2735,22 @@
         },
         {
             "get": [
-                "MagicMapperInterface"
+                "ObjectReaderInterface"
             ]
         },
         {
             "get": [
-                "AuditTrailMapperInterface"
+                "ObjectAuditRecorderInterface"
             ]
         },
         {
             "get": [
-                "DeleteObject"
+                "ObjectDestructionInterface"
             ]
         },
         {
             "get": [
-                "RetentionDestructionInterface"
-            ]
-        },
-        {
-            "get": [
-                "SaveObjectWriterInterface"
+                "ObjectWriterInterface"
             ]
         },
         {
@@ -2980,27 +2925,22 @@
         },
         {
             "get": [
-                "MagicMapperInterface"
+                "ObjectReaderInterface"
             ]
         },
         {
             "get": [
-                "AuditTrailMapperInterface"
+                "ObjectAuditRecorderInterface"
             ]
         },
         {
             "get": [
-                "DeleteObject"
+                "ObjectDestructionInterface"
             ]
         },
         {
             "get": [
-                "RetentionDestructionInterface"
-            ]
-        },
-        {
-            "get": [
-                "SaveObjectWriterInterface"
+                "ObjectWriterInterface"
             ]
         },
         {

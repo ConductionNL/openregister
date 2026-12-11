@@ -556,6 +556,38 @@ class MdtoXmlGeneratorXsdTest extends TestCase {
 	}//end testSupplementsLandInSequenceAndValidate()
 
 	/**
+	 * A list value repeats its child element, and the document still validates.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/edepot-transfer/spec.md#requirement-an-app-may-add-xsd-valid-elements-to-a-records-mdto-document
+	 */
+	public function testAListValueRepeatsItsChild(): void {
+		$supplements = $this->supplements(
+			static function (MdtoInformatieobjectSupplementEvent $event): void {
+				$event->addElement('beperkingGebruik', [
+					'beperkingGebruikType' => [
+						'begripLabel' => 'Openbaarheid',
+						'begripBegrippenlijst' => ['verwijzingNaam' => 'BeperkingGebruikTypeLijst'],
+					],
+					'beperkingGebruikDocumentatie' => [
+						['verwijzingNaam' => 'Besluit A'],
+						['verwijzingNaam' => 'Besluit B'],
+					],
+				], 'filinq');
+			}
+		);
+
+		$retention = ['archiefnominatie' => 'bewaren', 'bewaartermijn' => 'P20Y'];
+		$xml = $this->generator(events: [], supplements: $supplements)->generate($this->objectEntity(retention: $retention, tmlo: []), []);
+		$this->assertValidMdto(xml: $xml, what: 'informatieobject with a repeated child');
+		$this->assertSame(
+			['Besluit A', 'Besluit B'],
+			$this->texts($this->xpath($xml), '//m:beperkingGebruik/m:beperkingGebruikDocumentatie/m:verwijzingNaam')
+		);
+	}//end testAListValueRepeatsItsChild()
+
+	/**
 	 * A supplement that breaks the schema is dropped and logged with its source; the others stay.
 	 *
 	 * @return void
