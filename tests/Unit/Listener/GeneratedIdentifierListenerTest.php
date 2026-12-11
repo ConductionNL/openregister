@@ -174,6 +174,28 @@ class GeneratedIdentifierListenerTest extends TestCase {
 	}//end testAnEmptyIdentifierIsFilled()
 
 	/**
+	 * The schema is read without the writer's RBAC and multitenancy, so a writer outside the schema's organisation still gets the number.
+	 *
+	 * @return void
+	 */
+	public function testTheSchemaIsReadAsTheSystem(): void {
+		$schema = new Schema();
+		$schema->setProperties(['identifier' => $this->declaredProperty()]);
+		$this->schemaMapper->expects($this->once())
+			->method('find')
+			->with(777, [], false, false)
+			->willReturn($schema);
+		$this->sequences->method('reserveNext')->willReturn(7);
+
+		$object = $this->objectWith(body: ['title' => 'A case']);
+
+		$this->listener->handle(new ObjectCreatingEvent($object));
+
+		$this->assertMatchesRegularExpression('/^Z-\d{4}-00007$/', (string)($object->getObject()['identifier'] ?? ''));
+
+	}//end testTheSchemaIsReadAsTheSystem()
+
+	/**
 	 * An object without a schema, or whose schema cannot be read, takes no number; the unreadable schema is logged.
 	 *
 	 * @return void
