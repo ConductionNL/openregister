@@ -525,8 +525,6 @@
   "lib/Db/AuditTrail/AuditTrailStatistics.php -> lib/Db/AuditTrail/AuditStatisticsScope.php",
   "lib/Db/AuditTrailMapper.php -> lib/Db/AuditTrail/ActionLookupOptions.php",
   "lib/Db/AuditTrailMapper.php -> lib/Db/AuditTrail/ActionScope.php",
-  "lib/Db/AuditTrailMapper.php -> lib/Db/AuditTrail/ActionWindow.php",
-  "lib/Db/AuditTrailMapper.php -> lib/Db/AuditTrail/ActorTrailQuery.php",
   "lib/Db/AuditTrailMapper.php -> lib/Db/AuditTrail/AuditStatisticsScope.php",
   "lib/Db/AuditTrailMapper.php -> lib/Db/AuditTrail/AuditedChange.php",
   "lib/Db/AuditTrailMapper.php -> lib/Db/AuditTrail/AuditedObject.php",
