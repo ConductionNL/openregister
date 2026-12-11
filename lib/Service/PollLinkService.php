@@ -314,6 +314,8 @@ class PollLinkService implements PollLinkServiceInterface {
 	 * @param string                         $uid     The reader, whose own answer is marked.
 	 *
 	 * @return array{options:array<int,array<string,mixed>>,totals:array{yes:int,no:int,maybe:int}}
+	 *
+	 * @spec openspec/specs/integration-polls/spec.md#requirement-poll-lifecycle-display
 	 */
 	public static function tallyRows(array $options, array $votes, string $uid): array {
 		$byText = [];
