@@ -59,6 +59,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Translation\LanguagePair
  * @uses \OCA\OpenRegister\Service\Translation\TranslationOutcome
  * @uses \OCA\OpenRegister\Db\Translation
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
 class BulkTranslationServiceGlossaryTest extends TestCase {
 

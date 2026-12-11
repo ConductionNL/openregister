@@ -45,6 +45,8 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Service\Archival\LegalHoldService
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
  * @uses   \OCA\OpenRegister\Db\Schema
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
 class LinkedRetentionConflictFinderEdgesTest extends TestCase {
 

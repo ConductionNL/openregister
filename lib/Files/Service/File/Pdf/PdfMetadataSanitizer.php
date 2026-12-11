@@ -67,12 +67,13 @@ class PdfMetadataSanitizer {
 	/**
 	 * Sentinel value substituted for stripped /Info text fields.
 	 *
-	 * Empty-string would also work but a recognisable sentinel makes
+	 * The same sentinel the office sanitisers write (spec: parity with
+	 * office-document-sanitization). A recognisable sentinel makes
 	 * audit trails (per ADR-022) easier to read.
 	 *
 	 * @var string
 	 */
-	private const SENTINEL = '[REDACTED]';
+	private const SENTINEL = 'DocuDesk Anonymisation';
 
 	/**
 	 * /Info fields that MUST be stripped (replaced with SENTINEL).
