@@ -17,6 +17,7 @@ The system SHALL register `TalkProvider` with id='talk', group='comms', required
 - **WHEN** `IntegrationRegistry::getEnabled()` is called
 - **THEN** exactly ONE provider with id='talk' MUST be included
 - **AND** no separate `talk-chat` or `talk-rooms` providers MUST exist
+- @e2e exclude a provider method's return value with no screen of its own; asserted by LeafProvidersMetadataTest::testGreenfieldProviderContract (talk row: id talk, group comms, required app spreed, enabled) and IntegrationRegistryTest::testDuplicateIdKeepsFirstRegistration (one provider per id)
 
 ---
 
@@ -34,7 +35,8 @@ Tab SHALL default to the most recent conversation with a visible compose box. Co
 #### Scenario: Object without conversation shows empty state
 
 - **WHEN** `CnTalkTab` renders for an object with zero linked conversations
-- **THEN** an empty state with "Start conversation" CTA MUST be shown
+- **THEN** an empty state with a call to action that starts a conversation ("Create new room") MUST be shown
+- @e2e tests/e2e/ci/integration-talk-tab.spec.ts
 
 ---
 
@@ -74,4 +76,5 @@ Widget on `user-dashboard` / `app-dashboard` SHALL display unread-message count 
 
 - **WHEN** `TalkProvider::requiresPermission()` is evaluated
 - **THEN** it MUST return `null` so that Talk's own room ACLs govern visibility transitively
+- @e2e exclude a provider method's return value with no screen of its own; asserted by LeafProvidersMetadataTest::testGreenfieldProviderContract (requiresPermission is null for every leaf, talk included)
 
