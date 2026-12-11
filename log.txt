@@ -9550,3 +9550,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-11T00:32:08Z demo-school-20261210T2329 demo-school merged learniq#3271 (LqDetail key figures), live NC34+PG16 + PHPUnit + js-unit green; HANDBACK queued [skip ci]
 2026-12-11T00:33:45Z helper-dossiq-1-20261211T000831-b8e88d33 helper-dossiq-1 run end: merged dossiq#9474 (T08 path 3, bezwaar decision on the core); leases released [skip ci]
 2026-12-11T00:35:03Z session-20261211T001832-0ad1fb75 helper-portaliq-1 run: portaliq#4119 merged (function-shadow coverage 99.79->99.93%); no TASK, no open portaliq change; leases released
+2026-12-11T00:35:55Z demo-school-20261210T2329 demo-school merged learniq#3272 (LqBoard breaks/registers/tests/next lesson, nc-vue dev.105), live NC34+PG16 + PHPUnit + js-unit green; HANDBACK queued [skip ci]
