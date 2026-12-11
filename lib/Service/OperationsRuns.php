@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Service;
 use DateTime;
 use DateTimeInterface;
 use JsonSerializable;
+use OCA\OpenRegister\BackgroundJob\ProcessesJobHandlesInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Kernel\Contracts\Processes\OperationsRunsInterface;
 
@@ -115,4 +116,15 @@ class OperationsRuns implements OperationsRunsInterface {
 
 		return $rows;
 	}//end rows()
+
+	/**
+	 * The background jobs whose runs these records keep without the job writing a run row itself.
+	 *
+	 * @return array<int, string> The bulk job runner, whose runs are the bulk job rows.
+	 *
+	 * @spec openspec/specs/operations-console/spec.md#requirement-every-background-run-is-listed-with-its-outcome-req-aoc-001
+	 */
+	public function observedJobs(): array {
+		return [ProcessesJobHandlesInterface::BULK_JOB_RUNNER];
+	}//end observedJobs()
 }//end class

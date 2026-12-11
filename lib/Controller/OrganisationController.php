@@ -108,7 +108,7 @@ class OrganisationController extends Controller {
 	 * @var array<string, string>
 	 */
 	private const MEMBERSHIP_REFUSALS = [
-		MembershipChangeRun::JOIN => 'Only admins or organisation owners may enroll other users',
+		MembershipChangeRun::JOIN => 'Only admins or organisation owners may add members to an organisation',
 		MembershipChangeRun::LEAVE => 'Only admins or organisation owners may remove other users',
 	];
 
@@ -253,15 +253,13 @@ class OrganisationController extends Controller {
 	}//end isCurrentUserAdmin()
 
 	/**
-	 * Check whether the current user may manage another user's membership in
-	 * the given organisation.
+	 * Check whether the current user may manage the members of the given organisation.
 	 *
-	 * A caller may modify another user's membership only when they are:
+	 * A caller may add members (themselves included) or remove other users only when they are:
 	 *  - a Nextcloud administrator, OR
 	 *  - the owner of the organisation (see `Organisation::getOwner()`).
 	 *
-	 * Self-service (target user === current user) is handled at the call site
-	 * and not gated here.
+	 * Leaving an organisation yourself is handled at the call site and not gated here.
 	 *
 	 * @param string $organisationUuid Organisation UUID being modified.
 	 *
@@ -597,12 +595,10 @@ class OrganisationController extends Controller {
 	/**
 	 * The refusal of a join or leave, or null when the caller may make it.
 	 *
-	 * Authorization: enrolling another user into, or removing another user
-	 * from, an organisation is privileged. A caller may only act for
-	 * themselves; admins or organisation owners may act for arbitrary users.
-	 * This blocks the cross-user vectors where any authenticated user could
-	 * otherwise add anyone (incl. admins) to, or kick anyone out of, an
-	 * organisation whose UUID they know.
+	 * Authorization: membership grants access to the organisation's data, so
+	 * only an admin or the organisation's owner may add a member, the caller
+	 * included. Leaving is self-service; removing another user takes the same
+	 * right as adding one.
 	 *
 	 * @param MembershipChangeRun $run The join or leave.
 	 *
@@ -614,7 +610,7 @@ class OrganisationController extends Controller {
 			return self::notAuthenticatedResponse();
 		}
 
-		if ($this->actsForAnotherUserWithoutRight(run: $run, caller: $currentUser) === true) {
+		if ($this->changesMembershipWithoutRight(run: $run, caller: $currentUser) === true) {
 			return new JSONResponse(
 				data: ['error' => self::MEMBERSHIP_REFUSALS[$run->operation]],
 				statusCode: Http::STATUS_FORBIDDEN
@@ -637,17 +633,21 @@ class OrganisationController extends Controller {
 	}//end notAuthenticatedResponse()
 
 	/**
-	 * Whether the change is for another user and the caller may not manage the organisation's members.
+	 * Whether the caller lacks the right to make the change: every join, and a
+	 * leave for another user, needs the right to manage the organisation's members.
 	 *
 	 * @param MembershipChangeRun $run    The join or leave.
 	 * @param IUser               $caller The signed-in caller.
 	 *
 	 * @return bool
 	 */
-	private function actsForAnotherUserWithoutRight(MembershipChangeRun $run, IUser $caller): bool {
-		return $run->userId !== null && $run->userId !== $caller->getUID()
+	private function changesMembershipWithoutRight(MembershipChangeRun $run, IUser $caller): bool {
+		$selfLeave = $run->operation === MembershipChangeRun::LEAVE
+			&& ($run->userId === null || $run->userId === $caller->getUID());
+
+		return $selfLeave === false
 			&& $this->canManageOrganisationMembers(organisationUuid: $run->uuid) === false;
-	}//end actsForAnotherUserWithoutRight()
+	}//end changesMembershipWithoutRight()
 
 	/**
 	 * The answer to a join or leave the service accepted or declined.
@@ -1319,18 +1319,37 @@ class OrganisationController extends Controller {
 			$organisation->{'set'.ucfirst($field)}($limit);
 		}
 
-		if (array_key_exists('objectsSchema', $quota) === true && array_key_exists('objectQuotaSchema', $data) === false) {
-			$schema = $quota['objectsSchema'];
-			if ($schema === null || is_string($schema) === true) {
-				$schema = trim((string) $schema);
-				if ($schema === '') {
-					$schema = null;
-				}
-
-				$organisation->setObjectQuotaSchema($schema);
-			}
-		}
+		$this->applyNestedQuotaSchema(organisation: $organisation, quota: $quota, data: $data);
 	}//end applyNestedQuotaUpdates()
+
+	/**
+	 * Apply the object-quota schema of a nested `quota` block; a flat `objectQuotaSchema` wins, empty stores null.
+	 *
+	 * @param object               $organisation Organisation entity.
+	 * @param array<string, mixed> $quota        The nested quota block.
+	 * @param array<string, mixed> $data         Request data.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/organisation-quota/spec.md#requirement-the-edit-dialog-saves-the-quotas-it-shows
+	 */
+	private function applyNestedQuotaSchema(object $organisation, array $quota, array $data): void {
+		if (array_key_exists('objectsSchema', $quota) === false || array_key_exists('objectQuotaSchema', $data) === true) {
+			return;
+		}
+
+		$schema = $quota['objectsSchema'];
+		if ($schema !== null && is_string($schema) === false) {
+			return;
+		}
+
+		$schema = trim((string) $schema);
+		if ($schema === '') {
+			$schema = null;
+		}
+
+		$organisation->setObjectQuotaSchema($schema);
+	}//end applyNestedQuotaSchema()
 
 	/**
 	 * Apply identity facet updates: the statutory identifiers and contact details.
@@ -1407,7 +1426,7 @@ class OrganisationController extends Controller {
 	 *
 	 * @return JSONResponse|null Error response if validation fails, null if successful.
 	 *
-	 * @psalm-return JSONResponse<400, array{error: string}, array<never, never>>|null
+	 * @psalm-return JSONResponse<400|403, array{error: string}, array<never, never>>|null
 	 *
 	 * @spec openspec/specs/tenant-lifecycle/spec.md
 	 */
@@ -1419,9 +1438,17 @@ class OrganisationController extends Controller {
 			return null;
 		}
 
+		$newParent = self::normalisedParent(parent: $data['parent']);
+
+		// The edit forms save the whole stored organisation, parent included: an
+		// unchanged parent is no assignment, so it needs no right on that parent.
+		if ($newParent === $organisation->getParent()) {
+			return null;
+		}
+
 		return $this->assignParent(
 			organisation: $organisation,
-			run: new ParentAssignmentRun(uuid: $edit->uuid, newParent: self::normalisedParent(parent: $data['parent']))
+			run: new ParentAssignmentRun(uuid: $edit->uuid, newParent: $newParent)
 		);
 	}//end handleParentUpdate()
 
@@ -1443,12 +1470,24 @@ class OrganisationController extends Controller {
 	/**
 	 * Validate the parent against circular references and set it, or answer the refusal.
 	 *
+	 * A child organisation reads its parents' data, so only an admin or the
+	 * owner of the new parent may attach it as a parent.
+	 *
 	 * @param object              $organisation The organisation being updated.
 	 * @param ParentAssignmentRun $run          The organisation UUID and its new parent.
 	 *
-	 * @return JSONResponse|null Null when the parent is set, 400 when it is refused.
+	 * @return JSONResponse|null Null when the parent is set, 403 without the right on the parent, 400 when it is refused.
 	 */
 	private function assignParent(object $organisation, ParentAssignmentRun $run): ?JSONResponse {
+		if ($run->newParent !== null
+			&& (is_string($run->newParent) === false || $this->organisationService->isOrganisationAdmin($run->newParent) === false)
+		) {
+			return new JSONResponse(
+				data: ['error' => 'Only an administrator or an administrator of the parent organisation may make it a parent.'],
+				statusCode: Http::STATUS_FORBIDDEN
+			);
+		}
+
 		try {
 			$this->organisationMapper->validateParentAssignment(
 				organisationUuid: $run->uuid,

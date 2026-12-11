@@ -28,6 +28,8 @@ use OCA\OpenRegister\Kernel\Contracts\DetectorRecordInterface;
 use OCA\OpenRegister\Kernel\Contracts\GrantHoldInterface;
 use OCA\OpenRegister\Kernel\Contracts\PrincipalBarReaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\ProcessingCatalogueSeederInterface;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\ObjectAuditLineInterface;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\ProcessingReadLogInterface;
 use OCA\OpenRegister\Service\Gdpr\ProcessingCatalogueSeeder;
 use OCA\OpenRegister\Service\Anonymisation\DetectorRecord;
 use OCA\OpenRegister\Kernel\Contracts\Core\CascadeRetentionCheckInterface;
@@ -200,6 +202,7 @@ final class ComplianceServiceBindings {
 		CascadeRetentionCheckInterface::class          => ArchivalRetentionGuard::class,
 		DetectorRecordInterface::class                 => DetectorRecord::class,
 		ProcessingCatalogueSeederInterface::class      => ProcessingCatalogueSeeder::class,
+		ProcessingReadLogInterface::class              => ProcessingLogService::class,
 		ObjectArchivalMetadataInterface::class         => TmloService::class,
 		ReadPurposeGuardInterface::class               => PurposeGuard::class,
 		ReadableObjectHistoryInterface::class          => ObjectHistoryForReaders::class,
@@ -207,6 +210,7 @@ final class ComplianceServiceBindings {
 		RegisterAccessChangeLogInterface::class        => AuthorizationAuditService::class,
 		SearchTrailRecorderInterface::class            => SearchTrailService::class,
 		SystemAuditLineInterface::class                => AuditEntryWriter::class,
+		ObjectAuditLineInterface::class                => AuditEntryWriter::class,
 		SchemaEditHistoryInterface::class              => SchemaEditHistory::class,
 		AnonymisationBackendServiceInterface::class    => AnonymisationBackendService::class,
 		AnonymiserRequestInterface::class              => AnonymisationBackendService::class,
