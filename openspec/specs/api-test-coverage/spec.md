@@ -371,7 +371,7 @@ Every endpoint SHALL be tested with at least two authentication contexts. Public
 - **THEN** the request SHALL succeed (200/201) for valid operations
 
 #### Scenario: Unauthenticated user can access public endpoints
-- **GIVEN** endpoints annotated with `@PublicPage` (ObjectsController index/show, GraphQLController execute, McpController discover/discoverCapability, OasController generate/generateAll, NamesController index/show/stats/warmup/create, UserController login, FilesController specific routes)
+- **GIVEN** endpoints annotated with `@PublicPage` (ObjectsController index/show, GraphQLController execute, McpController discover/discoverCapability, OasController generate/generateAll, NamesController index/show/stats/warmup/create, FilesController specific routes)
 - **WHEN** the endpoint is called without authentication
 - **THEN** the response SHALL return 200 with valid data (no 401)
 

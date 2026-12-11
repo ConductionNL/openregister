@@ -22,6 +22,7 @@ namespace OCA\OpenRegister\Tests\Unit\AppHost\Scheduling;
 
 use OCA\OpenRegister\AppHost\Scheduling\CronScheduleEvaluator;
 use OCA\OpenRegister\AppHost\Scheduling\ScheduleManifestLoader;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\OnDiskSchedulesInterface;
 use OCP\App\IAppManager;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -134,6 +135,20 @@ class ScheduleManifestLoaderTest extends TestCase {
 		$this->assertCount(1, $manifests);
 		$this->assertSame('with', $manifests[0]->applicationId);
 		$this->assertSame('a', $manifests[0]->schedules[0]->id);
+	}
+
+	public function testScheduleIdsByAppListsTheDeclaredIdsOfEachAppWithSchedules(): void {
+		$paths = [
+			'crm'     => $this->app('crm', json_encode(['schedules' => [['id' => 'nightly', 'interval' => 60, 'action' => 'openconnector:synchronization'], ['id' => 'hourly', 'interval' => 3600, 'action' => 'openconnector:synchronization']]])),
+			'without' => $this->app('without', json_encode(['name' => 'no schedules'])),
+		];
+		$apps = $this->createMock(IAppManager::class);
+		$apps->method('getInstalledApps')->willReturn(['crm', 'without']);
+		$apps->method('getAppPath')->willReturnCallback(static fn (string $appId): string => $paths[$appId]);
+		$loader = new ScheduleManifestLoader($apps, new CronScheduleEvaluator(), $this->createMock(LoggerInterface::class));
+
+		$this->assertInstanceOf(OnDiskSchedulesInterface::class, $loader);
+		$this->assertSame(['crm' => ['nightly', 'hourly']], $loader->scheduleIdsByApp());
 	}
 
 	public function testLoadAllOnDiskIsEmptyAndWarnsWhenAppsCannotBeEnumerated(): void {

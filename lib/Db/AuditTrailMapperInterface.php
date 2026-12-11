@@ -815,15 +815,6 @@ interface AuditTrailMapperInterface extends ObjectAuditRecorderInterface, AuditH
 	public function findByIdentifier(string $identifier): array;
 
 	/**
-	 * One page of the entries one actor produced, with the unbounded total.
-	 *
-	 * @param AuditTrail\ActorTrailQuery $query The actor, the page and the optional action and date range.
-	 *
-	 * @return array{results: array<int, AuditTrail>, total: int}
-	 */
-	public function findActorTrail(AuditTrail\ActorTrailQuery $query): array;
-
-	/**
 	 * Create one immutable, hash-chained audit record for a write that was
 	 * refused because the resource is shared master data held by another
 	 * organisation.

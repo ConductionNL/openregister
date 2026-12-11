@@ -1,6 +1,7 @@
 {
     "appConfig": "appConfig",
     "config": "config",
+    "documentStore": "documentStore",
     "encryptionManager": "encryptionManager",
     "logger": "logger",
     "ownership": "ownership",
