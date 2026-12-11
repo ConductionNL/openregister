@@ -12,8 +12,10 @@
 components:
   - name: Kernel
     include:
+      - ".*/lib/BackgroundJob/(JobRuntime)[.]php"
       - ".*/lib/BulkAction/(BulkActionInterface|BulkActionOutcomeInterface|BulkActionResult|BulkStep|SelectionExportActionInterface|StepBulkActionInterface)[.]php"
       - ".*/lib/Contract/[^/]*"
+      - ".*/lib/Controller/Support/AdministratorOnlyGate[.]php"
       - ".*/lib/Controller/Support/RawRequestBody[.]php"
       - ".*/lib/Controller/Trait/AnswersResourceWrites[.]php"
       - ".*/lib/Controller/Trait/HandlesExceptionsTrait[.]php"
@@ -52,6 +54,7 @@ components:
       - ".*/lib/Lifecycle/GuardResult[.]php"
       - ".*/lib/Lifecycle/LifecycleGuardInterface[.]php"
       - ".*/lib/Lifecycle/LifecycleInputsInterface[.]php"
+      - ".*/lib/Repair/Support/RepairPlatform[.]php"
       - ".*/lib/Search/Service/ViewAudience[.]php"
       - ".*/lib/Search/Service/ViewDefinition[.]php"
       - ".*/lib/Search/Service/ViewEdit[.]php"
@@ -116,7 +119,7 @@ components:
   - name: Core
     include:
       - ".*/lib/Kernel/Contracts/Core/.*"
-      - ".*/lib/BackgroundJob/(AbstractRetentionJob|ActorForwardedJob|CalculationRecomputeJob|CalculationRecomputeQueue|ConfiguredJobRuntime|DbalIntrospectionJob|DeferredObjectEventJob|DraftExpiryJob|GroupReconcilerJob|IdentifierSchemeMigrationJob|JobHandles|JobRuntime|ObjectCleanupJob|ObjectIndexBackfillJob|ObjectTextExtractionChunkJob|RecordedJobRuntime|RecordedQueuedJob|RecordsItsRuns|RegisterFilesShareJob|ReindexSelectionJob|SchemaChangeNoticeJob|SchemaRunJob|SearchIndexSyncJob|StateHistoryRebuildJob|TenantDeprovisionJob|TenantPurgeJob|TenantUsageSyncJob|TokenGrantLapseJob)[.]php"
+      - ".*/lib/BackgroundJob/(AbstractRetentionJob|ActorForwardedJob|CalculationRecomputeJob|CalculationRecomputeQueue|ConfiguredJobRuntime|DbalIntrospectionJob|DeferredObjectEventJob|DraftExpiryJob|GroupReconcilerJob|IdentifierSchemeMigrationJob|JobHandles|ObjectCleanupJob|ObjectIndexBackfillJob|ObjectTextExtractionChunkJob|RecordedJobRuntime|RecordedQueuedJob|RecordsItsRuns|RegisterFilesShareJob|ReindexSelectionJob|SchemaChangeNoticeJob|SchemaRunJob|SearchIndexSyncJob|StateHistoryRebuildJob|TenantDeprovisionJob|TenantPurgeJob|TenantUsageSyncJob|TokenGrantLapseJob)[.]php"
       - ".*/lib/BackgroundJob/Support/ActorForwardingServices[.]php"
       - ".*/lib/BackgroundJob/Support/DeferredObjectEventActor[.]php"
       - ".*/lib/BackgroundJob/Support/DeferredObjectEventLookup[.]php"
@@ -132,7 +135,6 @@ components:
       - ".*/lib/Controller/Support/AccessLinkDomain[.]php"
       - ".*/lib/Controller/Support/AccessLinkPageControllerServices[.]php"
       - ".*/lib/Controller/Support/AccessLinkPlatform[.]php"
-      - ".*/lib/Controller/Support/AdministratorOnlyGate[.]php"
       - ".*/lib/Controller/Support/ApiSurfaceControllerServices[.]php"
       - ".*/lib/Controller/Support/AuditTrailPlatform[.]php"
       - ".*/lib/Controller/Support/BatchOutcome[.]php"
@@ -591,7 +593,6 @@ components:
       - ".*/lib/Reference/TeamResourceDeclaration[.]php"
       - ".*/lib/Reference/TeamResourcePage[.]php"
       - ".*/lib/Repair/(AddUniqueUuidIndex|AdminUserIds|AdoptOrganisationlessRows|AdoptRegistersOfAMissingOrganisation|BackfillEntityOrganisation|BackfillObjectIndex|IntakeSourceRegisterSlugsInterface|MarkImplicitCrossOrganisationReadRules|MigratedFlowOrigins|NarrowMagicJsonColumns|OpenSpecialRightsToEveryone|PrepareSearchExtensions|RepairSharedPrincipalLists|SchemaListing)[.]php"
-      - ".*/lib/Repair/Support/RepairPlatform[.]php"
       - ".*/lib/Search/Service/Search/PlaceholderResolver[.]php"
       - ".*/lib/Search/Service/Search/PlaceholderResolverInterface[.]php"
       - ".*/lib/Search/Service/Search/PlaceholderResolvers[.]php"
