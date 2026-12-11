@@ -209,6 +209,22 @@ class FlowNodePreflight implements FlowNodePreflightInterface {
 	public const REASON_NO_END = 'flow-has-no-end';
 
 	/**
+	 * An edge carries a `condition` of its own, which no router reads.
+	 *
+	 * A WARNING: see {@see FlowEdgeConditions}.
+	 */
+	public const REASON_EDGE_CONDITION_UNREAD = 'edge-condition-unread';
+
+	/**
+	 * The step's own `condition` / `conditionMode` cannot be applied.
+	 *
+	 * Blocking: a gate that cannot be read would either run the node on every
+	 * item or fail every run, and the author asked for neither. The mode is
+	 * required, because skipping an item and dropping it are different flows.
+	 */
+	public const REASON_STEP_CONDITION_INVALID = 'step-condition-invalid';
+
+	/**
 	 * The `onError` policy the engine applies when an edge declares none.
 	 *
 	 * Defined once, beside the check that compares against it.
@@ -230,6 +246,7 @@ class FlowNodePreflight implements FlowNodePreflightInterface {
 		self::REASON_CONFIG_REJECTED => '"%1$s" (step %2$s) — the node exists but refuses this step\'s config: %6$s. '
 			. 'A config it cannot read makes the step a pass-through that reports success',
 		self::REASON_RUNTIME_UNAVAILABLE => '"%1$s" (step %2$s) — cannot run on this instance: %6$s',
+		self::REASON_STEP_CONDITION_INVALID => '"%1$s" (step %2$s) — the step condition cannot be applied: %6$s',
 		self::REASON_PRE_INVERSION_SHAPE => '"%1$s" (step %2$s) — the step is on an EDGE. A node is the action that runs and an edge is '
 			. 'sequence, so nothing reads this step. The flow has not been migrated; run '
 			. 'or-flow-migrate-definitions',
@@ -261,7 +278,7 @@ class FlowNodePreflight implements FlowNodePreflightInterface {
 	 * @var string
 	 */
 	private const REFUSAL_MESSAGE = 'Flow "%s" has %d step(s) this instance cannot run as written: %s. '
-		. 'Refusing the save: a step that cannot run only fails once the flow is already halfway through, '
+		. 'A step that cannot run only fails once the flow is already halfway through, '
 		. 'after earlier steps have made changes that do not roll back — and a step whose config is ignored '
 		. 'does not fail at all, it reports success having done nothing.';
 
@@ -284,6 +301,13 @@ class FlowNodePreflight implements FlowNodePreflightInterface {
 	 */
 	private const LOG_OWNER_NOT_ENABLED = '[FlowNodePreflight] Flow "%s" uses step type "%s", which app "%s" owns. '
 		. 'That app is not enabled here, so this flow cannot run until it is.';
+
+	/**
+	 * The log line of an edge-level condition; the detail names the edge and its source node.
+	 *
+	 * @var string
+	 */
+	private const LOG_EDGE_CONDITION_UNREAD = '[FlowNodePreflight] Flow "%s": %s';
 
 	/**
 	 * Constructor.
@@ -438,7 +462,12 @@ class FlowNodePreflight implements FlowNodePreflightInterface {
 
 		$report = $this->nodesReport(flow: $flow);
 		$connectivity = new FlowConnectivity($this->registry);
-		$report['warnings'] = array_merge($report['warnings'], $connectivity->deadEnds(flow: $flow), $connectivity->entryAndExit(flow: $flow));
+		$report['warnings'] = array_merge(
+			$report['warnings'],
+			$connectivity->deadEnds(flow: $flow),
+			$connectivity->entryAndExit(flow: $flow),
+			$connectivity->edgeConditions(flow: $flow)
+		);
 
 		return $report;
 	}//end inspect()
@@ -558,11 +587,30 @@ class FlowNodePreflight implements FlowNodePreflightInterface {
 
 		$node = $this->resolve(type: $step->type);
 		if ($node === null) {
-			return $this->unresolvedFindings(step: $step);
+			return $this->mergeReports(first: $this->unresolvedFindings(step: $step), second: $this->conditionFindings(step: $step));
 		}
 
-		return $this->resolvedFindings(node: $node, step: $step);
+		return $this->mergeReports(first: $this->resolvedFindings(node: $node, step: $step), second: $this->conditionFindings(step: $step));
 	}//end nodeFindings()
+
+	/**
+	 * The finding about the step's own condition, when it cannot be applied.
+	 *
+	 * @param FlowPreflightStep $step The step.
+	 *
+	 * @return array{blocking: array<int, array<string, string>>, warnings: array<int, array<string, string>>}
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-any-step-can-be-gated-per-item-by-a-condition
+	 * @SuppressWarnings(PHPMD.StaticAccess) FlowStepCondition is a stateless check over the step.
+	 */
+	private function conditionFindings(FlowPreflightStep $step): array {
+		$problem = FlowStepCondition::problemWith(step: $step->entry);
+		if ($problem === null) {
+			return self::EMPTY_REPORT;
+		}
+
+		return ['blocking' => [$step->finding(reason: self::REASON_STEP_CONDITION_INVALID, detail: $problem)], 'warnings' => []];
+	}//end conditionFindings()
 
 	/**
 	 * The findings about a step whose type resolves.
@@ -706,6 +754,10 @@ class FlowNodePreflight implements FlowNodePreflightInterface {
 	 * @spec openspec/specs/flow-preflight/spec.md
 	 */
 	private function warningMessage(string $flow, array $warning): string {
+		if ($warning['reason'] === self::REASON_EDGE_CONDITION_UNREAD) {
+			return sprintf(self::LOG_EDGE_CONDITION_UNREAD, $flow, ($warning['detail'] ?? ''));
+		}
+
 		if ($warning['reason'] === self::REASON_CONFIG_ONERROR_MISPLACED) {
 			return sprintf(self::LOG_ONERROR_MISPLACED, $flow, $warning['step'], $warning['type'], ($warning['detail'] ?? ''));
 		}

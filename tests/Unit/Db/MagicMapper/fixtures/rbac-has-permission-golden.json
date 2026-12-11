@@ -1284,7 +1284,7 @@
         ]
     },
     "wired / anonymous / conditional public / read / no object": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
             "resolveAuthorization",
@@ -4535,7 +4535,7 @@
         ]
     },
     "wired / anonymous evaluation / conditional public / read / no object": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
             "resolveAuthorization",
@@ -7566,7 +7566,7 @@
         ]
     },
     "wired / member / conditional group / read / no object": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "groups",
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
@@ -7835,7 +7835,7 @@
         ]
     },
     "wired / member / conditional public / read / no object": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "groups",
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
@@ -7970,7 +7970,7 @@
         ]
     },
     "wired / member / conditional authenticated / read / no object": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "groups",
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
@@ -8105,7 +8105,7 @@
         ]
     },
     "wired / member / conditional user / read / no object": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "groups",
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
@@ -8240,7 +8240,7 @@
         ]
     },
     "wired / member / conditional user not a string / read / no object": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "groups",
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
@@ -8777,7 +8777,7 @@
         ]
     },
     "wired / member / two rules / read / no object": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "groups",
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
@@ -11280,7 +11280,7 @@
         ]
     },
     "wired / outsider / conditional public / read / no object": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "groups",
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
@@ -11427,7 +11427,7 @@
         ]
     },
     "wired / outsider / conditional authenticated / read / no object": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "groups",
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
@@ -16812,7 +16812,7 @@
         ]
     },
     "inherit off / anonymous / conditional public / read / no object": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
             "resolveAuthorization",
@@ -20063,7 +20063,7 @@
         ]
     },
     "inherit off / anonymous evaluation / conditional public / read / no object": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
             "resolveAuthorization",
@@ -23094,7 +23094,7 @@
         ]
     },
     "inherit off / member / conditional group / read / no object": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "groups",
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
@@ -23497,7 +23497,7 @@
         ]
     },
     "inherit off / member / conditional authenticated / read / no object": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "groups",
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
@@ -23632,7 +23632,7 @@
         ]
     },
     "inherit off / member / conditional user / read / no object": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "groups",
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
@@ -23767,7 +23767,7 @@
         ]
     },
     "inherit off / member / conditional user not a string / read / no object": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "groups",
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
@@ -24304,7 +24304,7 @@
         ]
     },
     "inherit off / member / two rules / read / no object": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "groups",
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
@@ -26951,7 +26951,7 @@
         ]
     },
     "inherit off / outsider / conditional authenticated / read / no object": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "groups",
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
@@ -32280,7 +32280,7 @@
         ]
     },
     "bare / anonymous / conditional public / read / no object": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
             "debug: [MagicRbacHandler] PermissionHandler unavailable, using schema auth directly",
@@ -35411,7 +35411,7 @@
         ]
     },
     "bare / anonymous evaluation / conditional public / read / no object": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
             "debug: [MagicRbacHandler] PermissionHandler unavailable, using schema auth directly",
@@ -38338,7 +38338,7 @@
         ]
     },
     "bare / member / conditional group / read / no object": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "groups",
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
@@ -38729,7 +38729,7 @@
         ]
     },
     "bare / member / conditional authenticated / read / no object": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "groups",
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
@@ -38860,7 +38860,7 @@
         ]
     },
     "bare / member / conditional user / read / no object": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "groups",
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
@@ -38991,7 +38991,7 @@
         ]
     },
     "bare / member / conditional user not a string / read / no object": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "groups",
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
@@ -39512,7 +39512,7 @@
         ]
     },
     "bare / member / two rules / read / no object": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "groups",
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
@@ -42066,7 +42066,7 @@
         ]
     },
     "bare / outsider / conditional authenticated / read / no object": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "groups",
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",

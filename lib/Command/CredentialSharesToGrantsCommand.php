@@ -125,19 +125,7 @@ class CredentialSharesToGrantsCommand extends Command {
 			}
 		}
 
-		$prefix = 'DRY RUN: ';
-		if ($apply === true) {
-			$prefix = '';
-		}
-
-		$counted = 'share entries';
-		if ($rollback === true) {
-			$counted = 'migrated grants';
-		}
-
-		$output->writeln(
-			sprintf('%s%d credentials, %d %s, %d failed.', $prefix, $tally['credentials'], $tally['lines'], $counted, $tally['failed'])
-		);
+		$output->writeln($this->summaryLine(tally: $tally, apply: $apply, rollback: $rollback));
 
 		$this->logger->info(
 			'OpenRegister: credential shares to grants',
@@ -150,6 +138,33 @@ class CredentialSharesToGrantsCommand extends Command {
 
 		return Command::SUCCESS;
 	}//end execute()
+
+	/**
+	 * The closing line: how many credentials and lines were read and how many failed.
+	 *
+	 * @param array{credentials: int, lines: int, failed: int} $tally    The counts.
+	 * @param bool                                             $apply    Whether the run wrote.
+	 * @param bool                                             $rollback Whether the run rolled grants back.
+	 *
+	 * @return string The line.
+	 *
+	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md#requirement-a-credentials-share-list-moves-onto-object-grants
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The two run options of the command, read once in execute()
+	 */
+	private function summaryLine(array $tally, bool $apply, bool $rollback): string {
+		$prefix = 'DRY RUN: ';
+		if ($apply === true) {
+			$prefix = '';
+		}
+
+		$counted = 'share entries';
+		if ($rollback === true) {
+			$counted = 'migrated grants';
+		}
+
+		return sprintf('%s%d credentials, %d %s, %d failed.', $prefix, $tally['credentials'], $tally['lines'], $counted, $tally['failed']);
+	}//end summaryLine()
 
 	/**
 	 * The outcome lines for one credential, forward or back.

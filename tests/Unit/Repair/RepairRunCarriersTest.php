@@ -21,7 +21,7 @@ namespace OCA\OpenRegister\Tests\Unit\Repair;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- PHPUnit arrange/act/assert conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
-use OCA\OpenRegister\Db\MagicMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectTablesInterface;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
@@ -114,7 +114,7 @@ class RepairRunCarriersTest extends TestCase
         $output = $this->createMock(IOutput::class);
         $output->expects(self::once())->method('info')
             ->with('Checked 2 object table(s) for state columns: 1 added, 1 could not be.');
-        $mapper = $this->createStub(MagicMapperInterface::class);
+        $mapper = $this->createStub(ObjectTablesInterface::class);
         $mapper->method('listMagicTableNames')->willReturn(['t_1', 't_2']);
 
         $sweep = new MagicTableSweepRun('AddObjectStateColumns', $output);
@@ -131,7 +131,7 @@ class RepairRunCarriersTest extends TestCase
         $output = $this->createMock(IOutput::class);
         $output->expects(self::once())->method('info')
             ->with('Checked 0 object table(s) for widths: 0 widened, 0 could not be.');
-        $mapper = $this->createStub(MagicMapperInterface::class);
+        $mapper = $this->createStub(ObjectTablesInterface::class);
         $mapper->method('listMagicTableNames')->willThrowException(new RuntimeException('no db'));
         $logger = $this->createMock(LoggerInterface::class);
         $logger->expects(self::once())->method('info')

@@ -63,6 +63,7 @@ use ZipArchive;
  * @uses   \OCA\OpenRegister\Files\Service\File\SanitizationHiddenCounts
  * @uses   \OCA\OpenRegister\Files\Service\File\SanitizationRevisionCounts
  * @uses   \OCA\OpenRegister\Files\Service\File\SanitizationStructureCounts
+ * @uses   \OCA\OpenRegister\Files\Service\File\Sanitizer\OoxmlPartNames
  */
 class MetadataMaskTest extends TestCase {
 

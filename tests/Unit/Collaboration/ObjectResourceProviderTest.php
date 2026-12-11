@@ -53,6 +53,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValueRules
+ * @uses \OCA\OpenRegister\Collaboration\ObjectResourceId
  */
 class ObjectResourceProviderTest extends TestCase {
 

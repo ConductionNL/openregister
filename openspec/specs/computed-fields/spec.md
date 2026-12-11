@@ -987,14 +987,24 @@ The calculation annotation validator MUST NOT walk into the operand of `lit`, so
 
 When an object is updated, OpenRegister SHALL re-save the objects in the same register that point at it through a
 declared `x-openregister-references` entry (mode `relatedObject`), when one of their enabled materialised calculations
-reads `@ref.<name>.<field>` for a field whose value changed. It SHALL re-save at most 200 such objects per dependency
-within the save and log the rest with the command that refreshes them, and SHALL NOT fail the save that triggered it.
+reads `@ref.<name>.<field>` for a field whose value changed. It SHALL re-save at most 25 such objects per dependency
+within the save and queue one recorded recompute run for a larger set (or, without a queue, log the rest with the
+command that refreshes them). A cascade, where a re-saved object's own referrers read a field that changed, SHALL be
+queued the same way rather than re-saved within the save, so one write never fans out into hundreds of inline
+re-saves with their webhooks and flow triggers (#5141). It SHALL NOT fail the save that triggered it.
 
 #### Scenario: A case type starts listing flows
 
 - **GIVEN** a case whose `hasStartableFlows` materialises `@ref.caseType.startableFlows` and is false
 - **WHEN** its case type is saved with a flow in `startableFlows`
 - **THEN** the case is re-saved and its `hasStartableFlows` is true
+
+#### Scenario: A cascade waits for the recompute queue
+
+- **GIVEN** a case whose re-save changes a field that its own referrers read through `@ref`
+- **WHEN** its case type is saved with a changed field the case reads
+- **THEN** the case is re-saved within the save
+- **AND** its referrers are not re-saved within the save; one recorded recompute run over them is queued
 
 #### Scenario: A change no calculation reads
 
@@ -1507,6 +1517,25 @@ On every object update, OpenRegister SHALL determine, from the declared calculat
 - **GIVEN** ten updates to the same parent before the queued run starts
 - **WHEN** the listener handles them
 - **THEN** one run is pending for that parent
+
+### Requirement: The length operator counts characters or items
+The `CalculationEvaluator` SHALL support the operator `length` with one operand, evaluated as a sub-expression. It SHALL return the number of characters of a text (counted per character, not per byte), the number of items of a list, the number of characters of the text form of a number or boolean, and 0 when the operand is missing or null. It SHALL be listed in `CalculationEvaluator::OPERATORS` (category `string`, result `integer`), so a schema that uses it passes annotation validation. It MUST be additive: no existing operator's name, arity or behaviour changes.
+
+#### Scenario: length counts the characters of a text
+- **WHEN** `{ "length": [ { "prop": "description" } ] }` is evaluated against an object where `description = "Café"`
+- **THEN** the result MUST be `4`
+
+#### Scenario: length of a missing text is 0
+- **WHEN** `{ "gt": [ { "length": [ { "prop": "description" } ] }, 100 ] }` is evaluated against an object without `description`
+- **THEN** the result MUST be `false`
+
+#### Scenario: length counts the items of a list
+- **WHEN** `{ "length": [ { "prop": "tags" } ] }` is evaluated against an object where `tags = ["a", "b", "c"]`
+- **THEN** the result MUST be `3`
+
+#### Scenario: a schema using length validates
+- **WHEN** a schema declares a calculation whose expression uses `length`
+- **THEN** the annotation validator reports no unknown-operator error
 
 ## Current Implementation Status
 - **Implemented:**

@@ -30,6 +30,7 @@ namespace OCA\OpenRegister\Service\Rbac;
 use JsonSerializable;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditRecordInterface;
 use Throwable;
 
 /**
@@ -68,6 +69,8 @@ class ExplicitRevealTrailMasker implements ExplicitRevealTrailMaskerInterface {
 	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	public function mask(array $entries): array {
+		// One read for every schema schemaOf() finds below.
+		$this->schemaMapper->preloadUnfiltered(ids: $this->unreadSchemaIdsOf(entries: $entries));
 		foreach ($entries as $key => $entry) {
 			$row = $this->maskedRow(entry: $entry);
 			if ($row !== null) {
@@ -77,6 +80,33 @@ class ExplicitRevealTrailMasker implements ExplicitRevealTrailMaskerInterface {
 
 		return $entries;
 	}//end mask()
+
+	/**
+	 * The numeric schema ids the entries name that schemaOf() has not read yet, each once.
+	 *
+	 * @param array<int, mixed> $entries Audit entries (AuditTrail entities or arrays).
+	 *
+	 * @return array<int, int> The ids.
+	 *
+	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-reading-many-schemas-by-id-loads-them-in-one-query
+	 */
+	private function unreadSchemaIdsOf(array $entries): array {
+		$ids = [];
+		foreach ($entries as $entry) {
+			$schemaId = null;
+			if ($entry instanceof AuditRecordInterface) {
+				$schemaId = $entry->getSchema();
+			} else if (is_array($entry) === true) {
+				$schemaId = ($entry['schema'] ?? null);
+			}
+
+			if (is_numeric($schemaId) === true && array_key_exists((string)$schemaId, $this->schemas) === false) {
+				$ids[(int)$schemaId] = (int)$schemaId;
+			}
+		}
+
+		return array_values($ids);
+	}//end unreadSchemaIdsOf()
 
 	/**
 	 * One entry as an array with its explicit-reveal values masked, or null when it is left as it is.

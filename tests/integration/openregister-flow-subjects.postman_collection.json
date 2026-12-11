@@ -727,7 +727,10 @@
                   "// the audit answers the auditor, and only a declaration answers the",
                   "// author — and only a declaration carries a role.",
                   "pm.test('the write itself is untouched by declaring nothing', () => {",
-                  "    pm.expect(JSON.stringify(pm.response.json())).to.include('create')",
+                  "    // Read the action VALUES: the word 'create' also appears as a key,",
+                  "    // so a stringified match passed whatever the run wrote (#3975 finding 6).",
+                  "    const actions = (pm.response.json().nodes || []).flatMap((node) => (node.objects || []).map((object) => object.action))",
+                  "    pm.expect(actions).to.include('create')",
                   "})"
                 ]
               }

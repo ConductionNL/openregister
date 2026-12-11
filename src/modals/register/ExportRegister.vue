@@ -99,6 +99,7 @@ const EXPORT_FORMATS = [
 	{ label: 'TSV', value: 'tsv', extension: 'tsv' },
 	{ label: 'JSON', value: 'json', extension: 'json' },
 	{ label: 'XML', value: 'xml', extension: 'xml' },
+	{ label: 'PDF', value: 'pdf', extension: 'pdf' },
 ]
 
 /**
@@ -137,15 +138,27 @@ function requestExport(slugs, format) {
 }
 
 /**
- * Why the export failed: the server's error, the error's message, or a
- * generic one.
+ * Why the export failed: the server's message or error, the error's message,
+ * or a generic one. The export is requested as a blob, so a refusal's JSON
+ * body arrives as a Blob and is read first; without that the dialog said
+ * "Request failed with status code 501" instead of naming the missing
+ * office server (export-pdf-format).
  *
  * @param {Error} error What went wrong
- * @return {string} The message
+ * @return {Promise<string>} The message
  */
-function exportFailureMessage(error) {
+async function exportFailureMessage(error) {
+	let data = error.response?.data
+	if (data && typeof data.text === 'function') {
+		try {
+			data = JSON.parse(await data.text())
+		} catch {
+			data = null
+		}
+	}
 	return (
-		error.response?.data?.error
+		data?.message
+		|| data?.error
 		|| error.message
 		|| t('openregister', 'Failed to export objects')
 	)
@@ -216,7 +229,7 @@ export default {
 			try {
 				await this.downloadExport()
 			} catch (error) {
-				this.error = exportFailureMessage(error)
+				this.error = await exportFailureMessage(error)
 			} finally {
 				this.loading = false
 			}

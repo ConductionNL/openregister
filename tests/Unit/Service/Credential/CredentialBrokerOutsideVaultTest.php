@@ -73,6 +73,11 @@ use OCA\OpenRegister\Service\WriteCause;
 #[UsesClass(CauseFrame::class)]
 #[UsesClass(InjectableSecretRequest::class)]
 #[UsesClass(WriteCause::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectSaveOptions::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
 class CredentialBrokerOutsideVaultTest extends TestCase {
 
 	/**

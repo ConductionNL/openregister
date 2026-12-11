@@ -29,6 +29,8 @@ namespace OCA\OpenRegister\Files\Controller;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFilesArchiveInterface;
+use OCA\OpenRegister\Kernel\Contracts\ReadPurposeCheckInterface;
+use OCA\OpenRegister\Kernel\Contracts\ReadPurposeRefusalReaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\WriteCause;
 use OCP\AppFramework\Controller;
@@ -57,10 +59,11 @@ class ObjectFilesArchiveController extends Controller {
 	/**
 	 * Build the controller.
 	 *
-	 * @param IRequest                    $request     The request.
-	 * @param ObjectFilesArchiveInterface $archive     Builds the archive and records the download.
-	 * @param LoggerInterface             $logger      Logs an audit entry that could not be written.
-	 * @param IUserSession                $userSession The session: a caller without a user gets published files only.
+	 * @param IRequest                       $request      The request.
+	 * @param ObjectFilesArchiveInterface    $archive      Builds the archive and records the download.
+	 * @param LoggerInterface                $logger       Logs an audit entry that could not be written.
+	 * @param IUserSession                   $userSession  The session: a caller without a user gets published files only.
+	 * @param ReadPurposeCheckInterface|null $purposeGuard The doelbinding guard the object GET runs; null reads as before.
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
@@ -69,6 +72,7 @@ class ObjectFilesArchiveController extends Controller {
 		private readonly ObjectFilesArchiveInterface $archive,
 		private readonly LoggerInterface $logger,
 		private readonly IUserSession $userSession,
+		private readonly ?ReadPurposeCheckInterface $purposeGuard = null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -102,6 +106,13 @@ class ObjectFilesArchiveController extends Controller {
 			// Set the context for the object service.
 			$objectService->setRegister(register: $register);
 			$objectService->setSchema(schema: $schema);
+
+			// DOELBINDING (#3976), before any file is read: the archive answers the
+			// object's content in bulk, so it needs the purpose the object GET needs.
+			$purposeRefusal = $this->purposeRefusal(objectService: $objectService);
+			if ($purposeRefusal !== null) {
+				return $purposeRefusal;
+			}
 
 			// Get the object to ensure it exists and we have access.
 			$object = WriteCause::asLookup(fn () => $objectService->find(id: $id));
@@ -146,6 +157,32 @@ class ObjectFilesArchiveController extends Controller {
 			);
 		}//end try
 	}//end downloadFiles()
+
+	/**
+	 * The refusal of a download whose schema asks for a purpose the request does not carry, or null.
+	 *
+	 * @param ObjectOperationsInterface $objectService The object service, register and schema set.
+	 *
+	 * @return JSONResponse|null The refusal, or null when the download may proceed.
+	 *
+	 * @spec openspec/specs/verwerkingsregister-api/spec.md
+	 */
+	private function purposeRefusal(ObjectOperationsInterface $objectService): ?JSONResponse {
+		if ($this->purposeGuard === null) {
+			return null;
+		}
+
+		try {
+			$this->purposeGuard->enforce(
+				register: $objectService->getCurrentRegisterEntity(),
+				schema: $objectService->getCurrentSchemaEntity()
+			);
+		} catch (ReadPurposeRefusalReaderInterface $refusal) {
+			return new JSONResponse(data: $refusal->toResponseBody(), statusCode: $refusal->getStatusCode());
+		}
+
+		return null;
+	}//end purposeRefusal()
 
 	/**
 	 * Read a temporary ZIP file and remove it.

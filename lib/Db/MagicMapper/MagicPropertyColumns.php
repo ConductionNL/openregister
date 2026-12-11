@@ -145,8 +145,9 @@ final class MagicPropertyColumns {
 			return (int)$value;
 		}
 
+		// Unescaped, so a non-Latin value is stored at its own length and found by `_search` (#4164).
 		if (is_array($value) === true || is_object($value) === true) {
-			return json_encode($value);
+			return json_encode($value, JSON_UNESCAPED_UNICODE);
 		}
 
 		return $value;

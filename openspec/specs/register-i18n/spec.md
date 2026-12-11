@@ -194,6 +194,13 @@ The app UI (labels, buttons, error messages, navigation) MUST use Nextcloud's `I
 
 ### Requirement: The UI MUST provide a language-aware object editor with translation status
 
+> **Update 2026-12-08:** `TranslationFieldEditor` IS mounted now: the record form
+> (`ViewObject`) renders a translatable property as one labelled row per register
+> language, in register order, with `dir`/`lang` per row. There is still no tab strip,
+> no missing-translation badge and no side-by-side mode, so "tab" in the scenarios
+> below reads as "language row"; tab order and the Dutch-UI scenario are asserted by
+> `tests/e2e/ci/register-i18n-field-editor.spec.ts`. The note below is history.
+>
 > **NOT DELIVERED as of 2026-08-09 — the components exist but nothing mounts them.**
 >
 > `TranslationFieldEditor`, `TranslationCompletenessBadge` and `BulkTranslateDialog`
@@ -382,6 +389,11 @@ Full-text search MUST be able to search across all language variants of translat
 
 ### Requirement: RTL language support MUST be handled in the UI
 
+> **Update 2026-12-08:** delivered for the record form: `TranslationFieldEditor` is
+> mounted there and sets `dir="rtl"` on ar/he/fa/ur rows (asserted by
+> `tests/e2e/ci/register-i18n-field-editor.spec.ts`). Side-by-side mode still does not
+> exist. The note below is history.
+>
 > **NOT DELIVERED as of 2026-08-09.** The `RTL_LANGUAGES` set and `isRtlLanguage()`
 > helper are live in the translations store, but the only thing that applies `dir="rtl"`
 > is `TranslationFieldEditor.dirFor()`, and that component is never mounted — see the

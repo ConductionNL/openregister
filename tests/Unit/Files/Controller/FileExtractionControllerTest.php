@@ -12,7 +12,7 @@ use OCA\OpenRegister\Db\EntityRelationMapper;
 use OCA\OpenRegister\Files\Service\FileExtractionOptions;
 use OCA\OpenRegister\Files\Service\RiskLevelService;
 use OCA\OpenRegister\Files\Service\TextExtractionService;
-use OCA\OpenRegister\Search\Service\VectorizationService;
+use OCA\OpenRegister\Kernel\Contracts\Search\VectorIndexInterface;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\Files\Node;
@@ -28,7 +28,7 @@ class FileExtractionControllerTest extends TestCase {
 	private FileExtractionController $controller;
 	private IRequest&MockObject $request;
 	private TextExtractionService&MockObject $textExtractor;
-	private VectorizationService&MockObject $vectorizationService;
+	private VectorIndexInterface&MockObject $vectorizationService;
 	private ChunkMapper&MockObject $chunkMapper;
 	private EntityRelationMapper&MockObject $entityRelationMapper;
 	private RiskLevelService&MockObject $riskLevelService;
@@ -42,7 +42,7 @@ class FileExtractionControllerTest extends TestCase {
 
 		$this->request = $this->createMock(IRequest::class);
 		$this->textExtractor = $this->createMock(TextExtractionService::class);
-		$this->vectorizationService = $this->createMock(VectorizationService::class);
+		$this->vectorizationService = $this->createMock(VectorIndexInterface::class);
 		$this->chunkMapper = $this->createMock(ChunkMapper::class);
 		$this->entityRelationMapper = $this->createMock(EntityRelationMapper::class);
 		$this->riskLevelService = $this->createMock(RiskLevelService::class);

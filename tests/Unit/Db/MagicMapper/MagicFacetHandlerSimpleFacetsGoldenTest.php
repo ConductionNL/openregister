@@ -66,6 +66,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Db\CatalogueScope
  * @uses \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
  * @uses \OCA\OpenRegister\Service\Rules\NamedConditionEvaluator
+ * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealRules
  */
 class MagicFacetHandlerSimpleFacetsGoldenTest extends TestCase {
 	use BuildsStateFieldRuleResolver;

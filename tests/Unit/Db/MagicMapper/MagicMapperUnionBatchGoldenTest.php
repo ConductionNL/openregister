@@ -149,6 +149,11 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Confidentiality\ConfidentialityReadGate
  * @uses \OCA\OpenRegister\Service\Rbac\TokenGrantNarrower
  * @uses \OCA\OpenRegister\Service\Search\TextSearchConfiguration
+ * @uses \OCA\OpenRegister\Db\MagicMapper\SqliteCatalogue
+ * @uses \OCA\OpenRegister\Service\Rbac\AuthorizationRuleEvaluator
+ * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealRules
+ * @uses \OCA\OpenRegister\Service\Rbac\NarrowedAuthorization
+ * @uses \OCA\OpenRegister\Service\Search\TextSearchSql
  */
 class MagicMapperUnionBatchGoldenTest extends TestCase {
 
@@ -336,6 +341,7 @@ class MagicMapperUnionBatchGoldenTest extends TestCase {
 
 	private function runBatch(string $platform, array $pairNames, array $query): array {
 		$this->events = [];
+		(new \OCA\OpenRegister\Service\Rbac\AuthorizationRuleEvaluator())->forgetRecordedRefusals();
 		foreach (['columnExistsCache', 'columnTypeCache'] as $cache) {
 			$property = new \ReflectionProperty(MagicMapper::class, $cache);
 			$property->setAccessible(true);

@@ -43,6 +43,8 @@ use OCA\OpenRegister\Service\Schemas\SchemaRefInRegister;
 use OCA\OpenRegister\Db\MagicMapper\MagicColumnDriftRetry;
 use OCA\OpenRegister\Db\MagicMapper\DeletedFilter;
 use OCA\OpenRegister\Db\MagicMapper\EmptyTables;
+use OCA\OpenRegister\Db\MagicMapper\SqliteCatalogue;
+use OCA\OpenRegister\Db\MagicMapper\DeletedMarkerTally;
 use OCA\OpenRegister\Db\MagicMapper\RegistryLens;
 use OCA\OpenRegister\Db\MagicMapper\DeferredChangeEvents;
 use OCA\OpenRegister\Db\MagicMapper\DeferredEventSnapshots;
@@ -482,7 +484,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * `_unset` and `_extend` shape the rendering; `_content_search` widens the
 	 * page afterwards, outside the union. None of them is in an arm's WHERE.
 	 *
-	 * @spec openspec/changes/an-ordered-search-leaves-out-empty-tables/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-12-10-an-ordered-search-leaves-out-empty-tables/tasks.md#task-1.1
 	 *
 	 * @var array<int, string>
 	 */
@@ -2196,7 +2198,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @spec openspec/specs/unified-search-provider/spec.md
 	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-plain-text-search-across-many-tables-leaves-out-the-tables-without-rows
-	 * @spec openspec/changes/a-search-reads-only-its-page-in-full/tasks.md#task-1.3
+	 * @spec openspec/changes/archive/2026-12-10-a-search-reads-only-its-page-in-full/tasks.md#task-1.3
 	 */
 	private function searchAcrossMultipleTablesWithUnion(array $query, array $registerSchemaPairs): array {
 		// Which tables exist is all the row probe needs; their columns are read
@@ -2287,7 +2289,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @spec openspec/specs/object-interactions/spec.md#requirement-cross-table-searches-honour-the-recent-lens-like-one-schema
 	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-ordering-on-a-string-property-ignores-letter-case-on-every-supported-database-req-cio-001
 	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-global-text-search-counts-its-total-in-one-statement
-	 * @spec openspec/changes/a-search-reads-only-its-page-in-full/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-12-10-a-search-reads-only-its-page-in-full/tasks.md#task-1.2
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The total is asked for by the single-statement path only; the search paths pick their page on keys
 	 */
@@ -2412,7 +2414,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @return array Raw result rows.
 	 *
 	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-multi-schema-search-orders-the-same-on-every-path
-	 * @spec openspec/changes/a-search-reads-only-its-page-in-full/tasks.md#task-1.4
+	 * @spec openspec/changes/archive/2026-12-10-a-search-reads-only-its-page-in-full/tasks.md#task-1.4
 	 */
 	private function unionBatchRows(array $query, array $registerSchemaPairs, array $textColumns = []): array {
 		$rows = [];
@@ -2444,7 +2446,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @return int|null The total so far.
 	 *
-	 * @spec openspec/changes/a-search-reads-only-its-page-in-full/tasks.md#task-1.4
+	 * @spec openspec/changes/archive/2026-12-10-a-search-reads-only-its-page-in-full/tasks.md#task-1.4
 	 */
 	private function unionBatchTotal(?int $sum, ?int $batchTotal): ?int {
 		if ($sum === null || $batchTotal === null) {
@@ -2463,7 +2465,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @return array<string, true> Column name => true.
 	 *
-	 * @spec openspec/changes/a-search-reads-only-its-page-in-full/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-12-10-a-search-reads-only-its-page-in-full/tasks.md#task-1.2
 	 */
 	private function unionOrderColumns(array $query, array $textColumns, array $columns): array {
 		$ordered = [];
@@ -2494,7 +2496,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @return array The page in full.
 	 *
-	 * @spec openspec/changes/a-search-reads-only-its-page-in-full/tasks.md#task-1.3
+	 * @spec openspec/changes/archive/2026-12-10-a-search-reads-only-its-page-in-full/tasks.md#task-1.3
 	 */
 	private function unionPageInFull(array $rows, array $batches, array $query): array {
 		$pairs   = [];
@@ -2572,7 +2574,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @return array<string, array<string, array>> Pair key => id => row.
 	 *
-	 * @spec openspec/changes/a-search-reads-only-its-page-in-full/tasks.md#task-1.3
+	 * @spec openspec/changes/archive/2026-12-10-a-search-reads-only-its-page-in-full/tasks.md#task-1.3
 	 */
 	private function unionRowsById(array $pairs, array $idsByPair, array $columns, array $query): array {
 		$tables = [];
@@ -2964,7 +2966,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @return array<string, bool> Column name => true.
 	 *
-	 * @spec openspec/changes/a-search-reads-only-its-page-in-full/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-12-10-a-search-reads-only-its-page-in-full/tasks.md#task-1.1
 	 */
 	private function tableColumnSet(string $tableName): array {
 		try {
@@ -2992,7 +2994,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 */
 	private function unionOwnColumns(MagicUnionArm $arm): array {
 		$columns = [];
-		foreach (array_keys($arm->schema->getProperties() ?? []) as $ownProperty) {
+		foreach (array_keys($arm->schema->getProperties()) as $ownProperty) {
 			$ownColumn = $this->sanitizeColumnName(name: $ownProperty);
 			if ($this->columnExistsInTable(tableName: $arm->tableName, columnName: $ownColumn) === true) {
 				$columns[] = $ownColumn;
@@ -3019,7 +3021,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 */
 	private function unionSearchScore(MagicUnionArm $arm): string {
 		$searchTerm = $arm->query['_search'] ?? '';
-		$schemaProps = $arm->schema->getProperties() ?? [];
+		$schemaProps = $arm->schema->getProperties();
 		if (empty($searchTerm) === true || empty($schemaProps) === true) {
 			return '0 AS _search_score';
 		}
@@ -3048,7 +3050,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 */
 	private function unionScorableColumns(MagicUnionArm $arm): array {
 		$columns = [];
-		foreach (($arm->schema->getProperties() ?? []) as $propName => $propDef) {
+		foreach ($arm->schema->getProperties() as $propName => $propDef) {
 			$columnName = $this->sanitizeColumnName(name: $propName);
 			if (in_array($propDef['type'] ?? 'string', ['string', 'text'], true) === true
 				&& $this->columnExistsInTable(tableName: $arm->tableName, columnName: $columnName) === true
@@ -3463,6 +3465,9 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			// Check if table exists in information_schema.
 			// NOTE: We use raw SQL here because information_schema is a system table.
 			$fullTableName = $this->getFullTableName(tableName: $tableName);
+			if (SqliteCatalogue::appliesTo(db: $this->db) === true) {
+				return (new SqliteCatalogue(db: $this->db))->tableExists(fullTableName: $fullTableName);
+			}
 
 			// Get database platform to use correct schema check.
 			// MySQL/MariaDB: table_schema = DATABASE().
@@ -3674,7 +3679,8 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		return new MagicColumnSql(
 			isPostgres: ($platform instanceof PostgreSQLPlatform),
 			jsonAsText: ($platform instanceof MariaDBPlatform),
-			orderedJsonAsText: MagicColumnSql::reordersJsonKeys(platform: $platform)
+			orderedJsonAsText: MagicColumnSql::reordersJsonKeys(platform: $platform),
+			isSqlite: ($platform instanceof SqlitePlatform)
 		);
 	}//end columnSql()
 
@@ -3862,10 +3868,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 */
 	private function applyLostInsertRace(MagicRowWrite $write): string {
 		if ($write->failIfExists === true) {
-			throw new ObjectExistsException(
-				message: sprintf('An object with identifier "%s" already exists.', $write->uuid),
-				uuid: $write->uuid
-			);
+			throw $this->identifierTaken(write: $write);
 		}
 
 		$this->logger->debug(
@@ -3900,10 +3903,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 */
 	private function updateFoundRow(MagicRowWrite $write): string {
 		if ($write->failIfExists === true) {
-			throw new ObjectExistsException(
-				message: sprintf('An object with identifier "%s" already exists.', $write->uuid),
-				uuid: $write->uuid
-			);
+			throw $this->identifierTaken(write: $write);
 		}
 
 		$this->updateExistingObject(write: $write);
@@ -3919,6 +3919,36 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		);
 		return $write->uuid;
 	}//end updateFoundRow()
+
+	/**
+	 * The refusal of a claim on a taken identifier, saying when a soft-deleted object holds it.
+	 *
+	 * The `_uuid` index keeps a tombstone's identifier so the object can be restored;
+	 * the refusal names that instead of an object every read reports absent (#2492).
+	 *
+	 * @param MagicRowWrite $write The write.
+	 *
+	 * @return ObjectExistsException
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-create-that-finds-its-identifier-taken-runs-the-update-guard
+	 */
+	private function identifierTaken(MagicRowWrite $write): ObjectExistsException {
+		try {
+			$stored = $this->findObjectInRegisterSchemaTable(uuid: (string)$write->uuid, tableName: $write->tableName);
+		} catch (\Throwable) {
+			// Only the wording depends on this read; a failed read keeps the plain refusal.
+			$stored = null;
+		}
+
+		if (empty($stored[self::METADATA_PREFIX . 'deleted'] ?? null) === false) {
+			return ObjectExistsException::heldByDeletedObject(uuid: (string)$write->uuid);
+		}
+
+		return new ObjectExistsException(
+			message: sprintf('An object with identifier "%s" already exists.', $write->uuid),
+			uuid: $write->uuid
+		);
+	}//end identifierTaken()
 
 	/**
 	 * Log a failed table write. A taken identifier is an answer for the caller, not a failure, so it is not logged.
@@ -4243,23 +4273,21 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		}
 
 		$qb->executeStatement();
-		$this->objectIndex()?->record(tableName: $tableName, row: $data);
 
 		// Read the generated key from the INSERT itself rather than by selecting
-		// the row back. This used to return void, which is the only reason a
-		// re-read was needed at all: `_id` is the sole database-generated column
-		// on these tables, so throwing it away here forced a SELECT against a
-		// table written milliseconds earlier — Nextcloud's "dirty table reads"
-		// condition, ~5.9 MB of serialised backtrace per object.
+		// the row back: `_id` is the sole database-generated column on these
+		// tables, and a re-read hits Nextcloud's "dirty table reads" condition.
 		//
-		// On PostgreSQL this resolves to lastval(), which is session-scoped
-		// rather than table-scoped. That is exact here for two reasons that must
-		// both hold: these tables carry exactly ONE sequence (`_id` — verified
-		// against information_schema, no other column has a default), and this
-		// call is the very next statement on the same connection. If a second
-		// serial column is ever added to the magic-table shape, this must change
-		// to an explicit RETURNING/sequence read.
-		return (int)$this->db->lastInsertId($tableName);
+		// On PostgreSQL this resolves to lastval() and on MySQL to
+		// LAST_INSERT_ID(), both session-scoped rather than table-scoped. So it
+		// MUST be the very next statement after the INSERT: the object index
+		// below inserts into its own table, and reading after it returned the
+		// index row's id instead of `_id` (the save then reported, and queued
+		// its text extraction under, an id that belongs to another object).
+		$insertedId = (int)$this->db->lastInsertId($tableName);
+		$this->objectIndex()?->record(tableName: $tableName, row: $data);
+
+		return $insertedId;
 	}//end insertObjectInRegisterSchemaTable()
 
 	/**
@@ -6294,10 +6322,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		$prefix = $this->getTablePrefix();
 		$tablePattern = $prefix . 'openregister_table_%';
 
-		$sql = 'SELECT table_name FROM information_schema.tables WHERE table_name LIKE ? AND ' . $this->catalogueScope();
-		$stmt = $this->db->prepare($sql);
-		$result = $stmt->execute([$tablePattern]);
-		$tables = $result->fetchAll();
+		$tables = $this->magicTableRows(pattern: $tablePattern);
 
 		// PERF: skip orphaned magic tables instead of querying them.
 		$validRegisterIds = array_flip($this->getExistingIds(table: 'openregister_registers'));
@@ -6768,10 +6793,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		$prefix = $this->getTablePrefix();
 		$tablePattern = $prefix . 'openregister_table_%';
 
-		$sql = 'SELECT table_name FROM information_schema.tables WHERE table_name LIKE ? AND ' . $this->catalogueScope();
-		$stmt = $this->db->prepare($sql);
-		$result = $stmt->execute([$tablePattern]);
-		$tables = $result->fetchAll();
+		$tables = $this->magicTableRows(pattern: $tablePattern);
 
 		$map = [];
 		foreach ($tables as $tableRow) {
@@ -7281,13 +7303,15 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @param bool                               $_rbac         Apply the schema's read rules for the caller (false only for an admin or system caller).
 	 * @param bool                               $_multitenancy Apply the organisation boundary for the caller.
 	 *
-	 * @return array{total: int, since: array<string, int>} The total, and the count since each moment by its key.
+	 * @return array{total: int, since: array<string, int>, byDeleter: array<string, int>, oldest: \DateTimeImmutable|null} The total, the count since each moment by its key, the count per deleting user and the oldest deletion.
 	 *
 	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-trash-statistics-count-every-window-in-one-walk
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-trash-statistics-name-the-top-deleters-and-the-oldest-deletion-from-the-same-walk
 	 */
 	public function countDeletedSinceAcrossAllMagicTables(array $since, bool $_rbac=true, bool $_multitenancy=true): array {
-		$windows = array_map(static fn (\DateTimeImmutable $moment): DeletedFilter => new DeletedFilter(deletedSince: $moment), $since);
-		$counts  = ['total' => 0, 'since' => array_fill_keys(array_keys($since), 0)];
+		$tally = new DeletedMarkerTally(
+			windows: array_map(static fn (\DateTimeImmutable $moment): DeletedFilter => new DeletedFilter(deletedSince: $moment), $since)
+		);
 
 		$tables      = $this->discoverMagicTables();
 		$withoutRows = (new EmptyTables(db: $this->db))->tablesWithoutRows(tables: $tables);
@@ -7306,17 +7330,12 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 				continue;
 			}
 
-			$counts['total'] += count($markers);
-			foreach ($windows as $key => $window) {
-				foreach ($markers as $marker) {
-					if ($window->admitsMarker(marker: $marker) === true) {
-						$counts['since'][$key]++;
-					}
-				}
+			foreach ($markers as $marker) {
+				$tally->add(marker: $marker);
 			}
 		}//end foreach
 
-		return $counts;
+		return $tally->toArray();
 	}//end countDeletedSinceAcrossAllMagicTables()
 
 	/**
@@ -7506,8 +7525,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 */
 	private function listCrossTableScanTables(MagicCrossTableScan $scan): void {
 		$prefix = $this->getTablePrefix();
-		$stmt = $this->db->prepare('SELECT table_name FROM information_schema.tables WHERE table_name LIKE ? AND ' . $this->catalogueScope());
-		$tables = $stmt->execute([$prefix . 'openregister_table_%'])->fetchAll();
+		$tables = $this->magicTableRows(pattern: $prefix . 'openregister_table_%');
 
 		$scan->tables = [];
 		foreach ($tables as $tableRow) {
@@ -7529,6 +7547,25 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			$scan->tables[$fullTableName] = ['registerId' => $registerId, 'schemaId' => $schemaId];
 		}
 	}//end listCrossTableScanTables()
+
+	/**
+	 * The catalogue rows (`table_name`) of the tables matching a LIKE pattern in this database.
+	 *
+	 * @param string $pattern The LIKE pattern, with the prefix.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 *
+	 * @spec openspec/specs/magic-table-columns/spec.md#requirement-the-catalogue-of-a-magic-table-is-read-on-sqlite-too
+	 */
+	private function magicTableRows(string $pattern): array {
+		if (SqliteCatalogue::appliesTo(db: $this->db) === true) {
+			return (new SqliteCatalogue(db: $this->db))->tablesLike(pattern: $pattern);
+		}
+
+		$stmt = $this->db->prepare('SELECT table_name FROM information_schema.tables WHERE table_name LIKE ? AND ' . $this->catalogueScope());
+
+		return $stmt->execute([$pattern])->fetchAll();
+	}//end magicTableRows()
 
 	/**
 	 * Find which uuids match the scan's predicate, per table, with one
@@ -7980,6 +8017,10 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		// Event dispatching is handled by the public insert/update/delete methods.
 		$entity->setId($insertedId ?? $this->storedIdAfterLostInsert(uuid: $uuid, tableName: $write['table']));
 
+		// The answer is what was stored: the keys the row could not hold go (#3673).
+		$this->droppedProperties ??= new MagicDroppedProperties(logger: $this->logger);
+		$this->droppedProperties->forgetOn(entity: $entity, schema: $schema);
+
 		return $entity;
 	}//end insertObjectIn()
 
@@ -8123,7 +8164,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 
 		$modifiedData = $creatingEvent->getModifiedData();
 		if (empty($modifiedData) === false) {
-			$entity->setObject(array_merge(($entity->getObject() ?? []), $modifiedData));
+			$entity->setObject(array_merge($entity->getObject(), $modifiedData));
 		}
 
 		return null;
@@ -8306,7 +8347,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		// Merge modified data from hooks if any.
 		$modifiedData = $updatingEvent->getModifiedData();
 		if (empty($modifiedData) === false) {
-			$objectData = $entity->getObject() ?? [];
+			$objectData = $entity->getObject();
 			$entity->setObject(array_merge($objectData, $modifiedData));
 		}
 
@@ -8355,6 +8396,10 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		// no transaction, is precisely Nextcloud's "dirty table reads" condition
 		// (lib/private/DB/Connection.php), which logs a synthetic exception —
 		// ~5.9 MB of serialised backtrace per occurrence. On every object update.
+		// The entity does lose the keys the row could not hold (#3673).
+		$this->droppedProperties ??= new MagicDroppedProperties(logger: $this->logger);
+		$this->droppedProperties->forgetOn(entity: $entity, schema: $schema);
+
 		return $entity;
 	}//end updateObjectIn()
 
@@ -9864,6 +9909,13 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
                         AND table_name LIKE ?';
 			}
 
+			if (SqliteCatalogue::appliesTo(db: $this->db) === true) {
+				return array_map(
+					static fn (array $row): string => substr($row['table_name'], strlen($prefix)),
+					(new SqliteCatalogue(db: $this->db))->tablesLike(pattern: $tablePattern)
+				);
+			}
+
 			$stmt = $this->db->prepare($sql);
 			$stmt->execute([$tablePattern]);
 			$tables = [];
@@ -10006,7 +10058,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @spec openspec/specs/magic-table-reads/spec.md#requirement-a-property-whose-name-starts-with-an-underscore-is-read-as-a-property-req-mtr-001
 	 */
 	private function schemaColumnToPropertyMap(Schema $schema): array {
-		$properties = ($schema->getProperties() ?? []);
+		$properties = $schema->getProperties();
 		$map = [];
 		foreach ($this->buildTableColumnsFromSchema(schema: $schema) as $propertyName => $columnDef) {
 			if (str_starts_with((string)$propertyName, '_') === false || isset($properties[$propertyName]) === true) {
@@ -10121,6 +10173,20 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			return $fullTableNameLower;
 		}
 
+		if (SqliteCatalogue::appliesTo(db: $this->db) === true) {
+			$names = [];
+			$types = [];
+			foreach ((new SqliteCatalogue(db: $this->db))->columns(fullTableName: $fullTableNameLower) as $column) {
+				$names[strtolower($column['column_name'])] = true;
+				$types[strtolower($column['column_name'])] = $column['data_type'];
+			}
+
+			self::$columnExistsCache[$fullTableNameLower] = $names;
+			self::$columnTypeCache[$fullTableNameLower]   = $types;
+
+			return $fullTableNameLower;
+		}
+
 		// Load ALL columns for this table in one query (instead of one query per column).
 		// table_name is compared as stored (magic tables are created lower-case).
 		// Wrapping that column in a function keeps PostgreSQL from using the
@@ -10183,7 +10249,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-search-reads-only-its-page-in-full/tasks.md#task-1.5
+	 * @spec openspec/changes/archive/2026-12-10-a-search-reads-only-its-page-in-full/tasks.md#task-1.5
 	 */
 	private function primeTableExistenceForPairs(array $registerSchemaPairs): void {
 		$prefix = $this->getTablePrefix();
@@ -10612,6 +10678,38 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		$result['object']->setSource('orm');
 		return $result['object'];
 	}//end findObject()
+
+	/**
+	 * Find one live object as find() does, with the RBAC and multitenancy filters (ObjectReaderInterface).
+	 *
+	 * @param string|int          $identifier The id, uuid or slug.
+	 * @param RegisterSchema|null $table      The register and schema whose table to search, or null to scan.
+	 *
+	 * @return ObjectEntity The found object.
+	 *
+	 * @throws DoesNotExistException If the object is not found.
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function findOne(string|int $identifier, ?RegisterSchema $table=null): ObjectEntity {
+		return $this->find(identifier: $identifier, register: $table?->register, schema: $table?->schema);
+	}//end findOne()
+
+	/**
+	 * Find one live object as find() does with `_rbac: false, _multitenancy: false` (ObjectReaderInterface).
+	 *
+	 * @param string|int          $identifier The id, uuid or slug.
+	 * @param RegisterSchema|null $table      The register and schema whose table to search, or null to scan.
+	 *
+	 * @return ObjectEntity The found object.
+	 *
+	 * @throws DoesNotExistException If the object is not found.
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function findUnscoped(string|int $identifier, ?RegisterSchema $table=null): ObjectEntity {
+		return $this->find(identifier: $identifier, register: $table?->register, schema: $table?->schema, _rbac: false, _multitenancy: false);
+	}//end findUnscoped()
 
 	/**
 	 * Find an object across all storage sources (all magic tables).
@@ -12191,14 +12289,6 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			try {
 				$schema = $this->schemaMapper->find((int)$sId, _multitenancy: false, _rbac: false);
 				$properties = $schema->getProperties();
-				if (is_string($properties) === true) {
-					$properties = json_decode($properties, true) ?? [];
-				}
-
-				if (is_array($properties) === false) {
-					continue;
-				}
-
 				foreach ($properties as $propName => $propConfig) {
 					if (isset($facetableFields[$propName]) === false) {
 						$facetableFields[$propName] = $propConfig;
@@ -13086,12 +13176,10 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 					$register = $this->registerMapper->find($regId, _multitenancy: false, _rbac: false);
 					$registers[$register->getId()] = $register;
 					$registersCache[$register->getId()] = $register->jsonSerialize();
-					$registerSchemas = ($register->getSchemas() ?? []);
-					if (is_array($registerSchemas) === true) {
-						foreach ($this->extractSchemaIds(registerSchemas: $registerSchemas) as $sid) {
-							if (isset($schemaToRegisterId[$sid]) === false) {
-								$schemaToRegisterId[$sid] = $register->getId();
-							}
+					$registerSchemas = $register->getSchemas();
+					foreach ($this->extractSchemaIds(registerSchemas: $registerSchemas) as $sid) {
+						if (isset($schemaToRegisterId[$sid]) === false) {
+							$schemaToRegisterId[$sid] = $register->getId();
 						}
 					}
 				} catch (\Exception $e) {

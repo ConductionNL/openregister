@@ -97,6 +97,10 @@ use OCA\OpenRegister\Db\MagicMapper\MagicRbacSupport;
  * @uses \OCA\OpenRegister\Service\Rbac\ClearanceResolver
  * @uses \OCA\OpenRegister\Service\Rbac\TokenGrantNarrower
  * @uses \OCA\OpenRegister\Service\Rbac\UndecidablePosture
+ * @uses \OCA\OpenRegister\Db\MagicMapper\RbacMatchValue
+ * @uses \OCA\OpenRegister\Service\Rbac\AuthorizationRuleEvaluator
+ * @uses \OCA\OpenRegister\Service\Rbac\NarrowedAuthorization
+ * @uses \OCA\OpenRegister\Service\Rbac\NestedMatchPath
  */
 class MagicRbacHandlerGoldenTest extends TestCase {
 	use AdminFollowsGroups;
@@ -271,6 +275,7 @@ class MagicRbacHandlerGoldenTest extends TestCase {
 			$out['cross organisation qb'] = [is_string($branch) || $branch instanceof \Stringable ? (string) $branch : gettype($branch), $this->queryLog];
 			$this->queryLog = [];
 
+			(new \OCA\OpenRegister\Service\Rbac\AuthorizationRuleEvaluator())->forgetRecordedRefusals();
 			foreach (['read', 'update'] as $action) {
 				$thrown = $this->capture(fn () => $handler->applyRbacFilters((new RbacFilterCall(qb: $this->recordingBuilder(), schema: $schema))->forAction($action)->onTable('openregister_table_1_2')));
 				$out['qb ' . $action] = [$thrown, $this->queryLog];

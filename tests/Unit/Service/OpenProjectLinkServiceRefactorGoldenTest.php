@@ -60,6 +60,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Support\FleetApp\FleetAppCatalogue
  * @uses \OCA\OpenRegister\Support\FleetApp\FleetAppProbe
  * @uses \OCA\OpenRegister\Service\Integration\IntegrationProviderInvoker
+ * @uses \OCA\OpenRegister\Kernel\Compat\ImplementationForm
  */
 class OpenProjectLinkServiceRefactorGoldenTest extends TestCase {
 

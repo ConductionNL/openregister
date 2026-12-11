@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Decision;
 
+use OCA\OpenRegister\Files\Service\FileSettingRules;
 use OCA\OpenRegister\Db\EntityRelation;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
@@ -43,6 +44,8 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Anonymisation\PersonRegisterSource
  * @uses \OCA\OpenRegister\Service\File\ArchiveBounds
  * @uses \OCA\OpenRegister\Service\Settings\EntityPatternSetSetting
+ * @uses \OCA\OpenRegister\Files\Service\TextExtraction\ExtractionCeiling
+ * @uses \OCA\OpenRegister\Kernel\Contracts\CapacityPolicy
  */
 class ReviewPolicyResolverTest extends TestCase {
 
@@ -99,7 +102,7 @@ class ReviewPolicyResolverTest extends TestCase {
 
 		return new ReviewPolicyResolver(
 			schemaMapper: $schemas,
-			fileSettings: new FileSettingsHandler(appConfig: $appConfig),
+			fileSettings: new FileSettingsHandler(appConfig: $appConfig, rules: new FileSettingRules()),
 			fileOwners: new ReviewPolicyFileOwners($root, $owners),
 			logger: $this->createMock(LoggerInterface::class)
 		);
@@ -127,7 +130,7 @@ class ReviewPolicyResolverTest extends TestCase {
 	}//end testAFileReadsTheSchemaOfItsObject()
 
 	/**
-	 * A schema without the declaration, or a file without an object, falls back to the instance default.
+	 * A schema without the declaration falls back to the instance default; a file without an object is closed (#4692).
 	 *
 	 * @return void
 	 */
@@ -139,11 +142,12 @@ class ReviewPolicyResolverTest extends TestCase {
 		$resolver = $this->resolver(schemaConfiguration: [], fileSettings: ['anonymisationReview' => ['ownership' => 'decider', 'hideOthers' => true]]);
 		self::assertTrue($resolver->forRelation(relation: $relation)['policy']->hidesOthers());
 
+		// A file that belongs to no object is closed, even when the instance default is open.
 		$orphan = new EntityRelation();
 		$orphan->setFileId(50);
-		self::assertTrue($resolver->forRelation(relation: $orphan)['policy']->isDeciderOwned());
-
-		self::assertFalse($this->resolver(schemaConfiguration: [])->forRelation(relation: $orphan)['policy']->isDeciderOwned());
+		$closed = $this->resolver(schemaConfiguration: [])->forRelation(relation: $orphan)['policy'];
+		self::assertTrue($closed->isDeciderOwned());
+		self::assertTrue($closed->hidesOthers());
 
 		// A file that cannot be found at all has no known owner: closed, never the open default.
 		$gone = new EntityRelation();

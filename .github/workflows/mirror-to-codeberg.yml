@@ -1,0 +1,19 @@
+# Mirrors this repository's branches and tags to Codeberg (read-only, one-way).
+# GitHub stays the place for code, pull requests and issues.
+name: Mirror to Codeberg
+
+on:
+  push:
+    branches: ['**']
+    tags: ['**']
+  delete:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  mirror:
+    uses: ConductionNL/.github/.github/workflows/mirror-to-codeberg.yml@main
+    secrets:
+      CODEBERG_TOKEN: ${{ secrets.CODEBERG_TOKEN }}

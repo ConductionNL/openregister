@@ -98,6 +98,9 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Db\MagicMapper\EmptyTables
  * @uses \OCA\OpenRegister\Db\MagicMapper\RbacResolvers
  * @uses \OCA\OpenRegister\Service\Search\TextSearchConfiguration
+ * @uses \OCA\OpenRegister\Db\MagicMapper\MagicNotSuppliedColumn
+ * @uses \OCA\OpenRegister\Db\MagicMapper\SqliteCatalogue
+ * @uses \OCA\OpenRegister\Service\Object\NotSuppliedHandler
  */
 class MagicMapperSaveToTableGoldenTest extends TestCase {
 	use RecordingQueryBuilderTrait;

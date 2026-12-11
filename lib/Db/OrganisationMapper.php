@@ -49,10 +49,7 @@ use Symfony\Component\Uid\Uuid;
  *
  * @package OCA\OpenRegister\Db
  *
- * @method Organisation insert(Entity $entity)
- * @method Organisation update(Entity $entity)
  * @method Organisation insertOrUpdate(Entity $entity)
- * @method Organisation delete(Entity $entity)
  * @method Organisation find(int|string $id)
  * @method Organisation findEntity(IQueryBuilder $query)
  * @method list<Organisation> findEntities(IQueryBuilder $query)

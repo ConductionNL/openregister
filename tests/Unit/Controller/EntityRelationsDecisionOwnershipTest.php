@@ -9,7 +9,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
-use OCA\OpenRegister\Db\DecisionMetadataEdit;
+use OCA\OpenRegister\Files\Service\FileSettingRules;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\EntityRelationsControllerFactory;
 use DateTime;
 use OCA\OpenRegister\Controller\EntityRelationsController;
@@ -17,7 +17,7 @@ use OCA\OpenRegister\Db\Decision;
 use OCA\OpenRegister\Db\DecisionMapper;
 use OCA\OpenRegister\Db\EmailLinkMapper;
 use OCA\OpenRegister\Db\EntityRelation;
-use OCA\OpenRegister\Db\EntityRelationMapper;
+use OCA\OpenRegister\Kernel\Contracts\Files\EntityMentionDecisionsInterface;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\RegisterMapper;
@@ -80,7 +80,6 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Controller\Support\AuthDenialWarning
  * @uses \OCA\OpenRegister\Controller\Support\ControllerSession
  * @uses \OCA\OpenRegister\Controller\Support\EntityRelationPatch
- * @uses \OCA\OpenRegister\Db\DecisionMetadataEdit
  * @uses \OCA\OpenRegister\Db\SchemaCatalog
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
@@ -167,11 +166,10 @@ class EntityRelationsDecisionOwnershipTest extends TestCase {
 		$request->method('getHeader')->willReturn('application/json');
 		$request->method('getParams')->willReturn($body + ['id' => 7, '_route' => 'entityRelations#update']);
 
-		$relations = $this->createMock(EntityRelationMapper::class);
+		$relations = $this->createMock(EntityMentionDecisionsInterface::class);
 		$relations->method('find')->willReturnCallback(fn (): EntityRelation => $this->relation);
 		$relations->method('updateDecisionMetadata')->willReturnCallback(
-			static function (DecisionMetadataEdit $edit): EntityRelation {
-				[$relation, $fields] = [$edit->relation, $edit->fields];
+			static function (EntityRelation $relation, array $fields): EntityRelation {
 				if (array_key_exists('bases', $fields) === true) {
 					$relation->setBases($fields['bases']);
 				}
@@ -225,7 +223,7 @@ class EntityRelationsDecisionOwnershipTest extends TestCase {
 			ownership: new DecisionOwnership(groupManager: $groups, platform: new DecisionVisibilityPlatform($this->createMock(IEventDispatcher::class), $logger)),
 			policies: new ReviewPolicyResolver(
 				schemaMapper: $schemas,
-				fileSettings: new FileSettingsHandler(appConfig: $this->createMock(IAppConfig::class)),
+				fileSettings: new FileSettingsHandler(appConfig: $this->createMock(IAppConfig::class), rules: new FileSettingRules()),
 				fileOwners: new ReviewPolicyFileOwners($this->createMock(IRootFolder::class), $this->createMock(ManagedFileOwnerLookup::class)),
 				logger: $logger
 			)
@@ -247,7 +245,7 @@ class EntityRelationsDecisionOwnershipTest extends TestCase {
 			new DecisionVisibility(
 				resolver: new ReviewPolicyResolver(
 					schemaMapper: $schemas,
-					fileSettings: new FileSettingsHandler(appConfig: $this->createMock(IAppConfig::class)),
+					fileSettings: new FileSettingsHandler(appConfig: $this->createMock(IAppConfig::class), rules: new FileSettingRules()),
 					fileOwners: new ReviewPolicyFileOwners($this->createMock(IRootFolder::class), $this->createMock(ManagedFileOwnerLookup::class)),
 					logger: $logger
 				),

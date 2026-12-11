@@ -215,6 +215,39 @@ class EndpointsControllerTest extends TestCase {
 		$this->assertEquals(201, $result->getStatus());
 	}
 
+	/**
+	 * An endpoint with a target type that runs no logic yet is refused, not stored (#1851).
+	 */
+	public function testCreateRefusesAnUnbuiltTargetType(): void {
+		$this->request->method('getParams')->willReturn([
+			'name' => 'Test',
+			'endpoint' => '/api/test',
+			'targetType' => 'register',
+		]);
+		$this->endpointMapper->expects($this->never())->method('createFromArray');
+
+		$result = $this->controller->create();
+
+		$this->assertEquals(422, $result->getStatus());
+		$this->assertStringContains('cannot run yet', $result->getData()['error']);
+	}
+
+	/**
+	 * An endpoint of a working target type is stored.
+	 */
+	public function testCreateStoresTheAgentTargetType(): void {
+		$this->request->method('getParams')->willReturn([
+			'name' => 'Test',
+			'endpoint' => '/api/test',
+			'targetType' => 'agent',
+		]);
+		$endpoint = new Endpoint();
+		$endpoint->setId(1);
+		$this->endpointMapper->expects($this->once())->method('createFromArray')->willReturn($endpoint);
+
+		$this->assertEquals(201, $this->controller->create()->getStatus());
+	}
+
 	public function testCreateReturns500OnException(): void {
 		$this->request->method('getParams')->willReturn([
 			'name' => 'Test',

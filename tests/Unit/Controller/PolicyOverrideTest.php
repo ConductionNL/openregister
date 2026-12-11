@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
 
+use OCA\OpenRegister\Files\Service\FileSettingRules;
 use DateTimeImmutable;
 use OCA\OpenRegister\Controller\EntityRelationsController;
 use OCA\OpenRegister\Db\AuditTrail;
@@ -35,7 +36,9 @@ use OCA\OpenRegister\Db\EmailLinkMapper;
 use OCA\OpenRegister\Db\EntityRelation;
 use OCA\OpenRegister\Db\EntityRelationMapper;
 use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\RegisterMapper;
+use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\Decision\DecisionOwnership;
 use OCA\OpenRegister\Service\Decision\DecisionService;
@@ -94,7 +97,7 @@ class PolicyOverrideTest extends TestCase {
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => ($stored[$key] ?? $default)
 		);
-		$fileSettings = new FileSettingsHandler(appConfig: $appConfig);
+		$fileSettings = new FileSettingsHandler(appConfig: $appConfig, rules: new FileSettingRules());
 
 		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('alice');
@@ -144,8 +147,15 @@ class PolicyOverrideTest extends TestCase {
 		$userFolder->method('getById')->willReturn([$file]);
 		$rootFolder = $this->createMock(IRootFolder::class);
 		$rootFolder->method('getUserFolder')->willReturn($userFolder);
-		// The file is found and belongs to no object, so the instance review default (with its supervisors) applies.
+		// The file belongs to an object whose schema declares no review policy, so the instance review default
+		// (with its supervisors) applies. A file of no object gets the closed policy instead (#4692).
 		$rootFolder->method('getFirstNodeById')->willReturn($file);
+		$owner = new ObjectEntity();
+		$owner->setRegister('1');
+		$owner->setSchema('5');
+		$owner->setUuid('object-1');
+		$owners = $this->createMock(ManagedFileOwnerLookup::class);
+		$owners->method('find')->willReturn($owner);
 
 		$groupManager = $this->createMock(IGroupManager::class);
 		$groupManager->method('isAdmin')->willReturn($isAdmin);
@@ -164,6 +174,7 @@ class PolicyOverrideTest extends TestCase {
 		$clock->method('now')->willReturn(new DateTimeImmutable('2026-11-30T10:00:00+00:00'));
 
 		$schemaMapper = $this->createMock(SchemaMapper::class);
+		$schemaMapper->method('find')->willReturn(new Schema());
 		$decisions = new RelationDecisionService(
 			stores: new RelationDecisionStores(
 				relationMapper: $mapper,
@@ -177,7 +188,7 @@ class PolicyOverrideTest extends TestCase {
 			policies: new ReviewPolicyResolver(
 				schemaMapper: $schemaMapper,
 				fileSettings: $fileSettings,
-				fileOwners: new ReviewPolicyFileOwners($rootFolder, $this->createMock(ManagedFileOwnerLookup::class)),
+				fileOwners: new ReviewPolicyFileOwners($rootFolder, $owners),
 				logger: $logger
 			),
 			fileSettings: $fileSettings,

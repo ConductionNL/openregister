@@ -152,13 +152,7 @@ final class ReferenceFilterParser {
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public static function registerOf(array $config): ?string {
-		foreach ([($config['register'] ?? null), ($config['items']['register'] ?? null)] as $register) {
-			if ((is_string($register) === true && trim($register) !== '') || is_int($register) === true) {
-				return trim((string)$register);
-			}
-		}
-
-		return null;
+		return ReferenceRegister::of(config: $config);
 	}//end registerOf()
 
 	/**

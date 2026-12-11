@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Contacts\Support;
 
 use OCA\OpenRegister\Kernel\Contracts\ContactMatcherInterface;
-use OCA\OpenRegister\Service\DeepLinkResolverInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AppDeepLinksInterface;
 
 /**
  * The contact matcher and deep-link resolver the contacts menu finds an entry's objects with.
@@ -35,13 +35,13 @@ final readonly class ContactsMenuSources {
 	 * Bundle the services.
 	 *
 	 * @param ContactMatcherInterface   $matchingService  Finds the objects that mention a contact.
-	 * @param DeepLinkResolverInterface $deepLinkRegistry Resolves an object's deep link.
+	 * @param AppDeepLinksInterface $deepLinkRegistry Resolves an object's deep link.
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function __construct(
 		public ContactMatcherInterface $matchingService,
-		public DeepLinkResolverInterface $deepLinkRegistry,
+		public AppDeepLinksInterface $deepLinkRegistry,
 	) {
 	}//end __construct()
 }//end class

@@ -168,7 +168,7 @@ final class PermissionMatrixExporter {
 	 * @return array<int, Schema> The schemas of this register.
 	 */
 	private function schemasOf(Register $register, array $schemas): array {
-		$ids = ($register->getSchemas() ?? []);
+		$ids = $register->getSchemas();
 
 		return array_values(
 			array_filter(
@@ -255,9 +255,6 @@ final class PermissionMatrixExporter {
 	 */
 	private function roleDefinitionsOf(Register $register): mixed {
 		$configuration = $register->getConfiguration();
-		if (is_array($configuration) === false) {
-			return null;
-		}
 
 		return ($configuration['roles'] ?? null);
 	}//end roleDefinitionsOf()

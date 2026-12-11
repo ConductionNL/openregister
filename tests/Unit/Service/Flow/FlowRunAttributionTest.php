@@ -264,6 +264,59 @@ class FlowRunAttributionTest extends TestCase {
 	}
 
 	/**
+	 * A case flow without a schedule trigger declares its identity on its manual trigger node (#4691).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-cases/spec.md#requirement-in-process-callers-act-as-a-named-app
+	 */
+	public function testACaseRunActsAsTheManualTriggersDeclaredIdentity(): void {
+		$flow = $this->ownedFlow('alice', 'org-a');
+		$flow->setNodes([
+			['id' => 'start', 'type' => 'openregister.trigger-manual', 'config' => ['runAs' => 'dossierbeheer']],
+			['id' => 'stop', 'type' => 'end'],
+		]);
+
+		$run = $this->service($flow)->queueRun(flowId: 'flow-1', options: new FlowRunQueueOptions(trigger: 'case', user: null));
+
+		$this->assertSame('dossierbeheer', $run->getRunAs());
+	}
+
+	/**
+	 * A schedule trigger's identity still answers a case run first, whatever order the nodes are in.
+	 *
+	 * @return void
+	 */
+	public function testAScheduleTriggersIdentityWinsOverTheManualOneForACaseRun(): void {
+		$flow = $this->ownedFlow('alice', 'org-a');
+		$flow->setNodes([
+			['id' => 'manual', 'type' => 'openregister.trigger-manual', 'config' => ['runAs' => 'dossierbeheer']],
+			['id' => 'cron', 'type' => 'openregister.trigger-schedule', 'config' => ['runAs' => 'carol']],
+			['id' => 'stop', 'type' => 'end'],
+		]);
+
+		$run = $this->service($flow)->queueRun(flowId: 'flow-1', options: new FlowRunQueueOptions(trigger: 'case', user: null));
+
+		$this->assertSame('carol', $run->getRunAs());
+	}
+
+	/**
+	 * A manual node's identity answers only a case run: a scheduled run without a schedule identity is still refused.
+	 *
+	 * @return void
+	 */
+	public function testAManualTriggersIdentityDoesNotAnswerAScheduledRun(): void {
+		$flow = $this->ownedFlow('alice', 'org-a');
+		$flow->setNodes([
+			['id' => 'start', 'type' => 'openregister.trigger-manual', 'config' => ['runAs' => 'dossierbeheer']],
+			['id' => 'stop', 'type' => 'end'],
+		]);
+
+		$this->expectException(FlowUnattributed::class);
+		$this->service($flow)->queueRun(flowId: 'flow-1', options: new FlowRunQueueOptions(trigger: 'schedule', user: null));
+	}
+
+	/**
 	 * A case run for a flow that declares no identity is refused as unattributed, never run as the owner.
 	 *
 	 * @return void

@@ -42,6 +42,7 @@ use OCA\OpenRegister\Service\WriteCause;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IUser;
 use OCP\IUserSession;
+use OCP\L10N\IFactory;
 use InvalidArgumentException;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
 use Psr\Log\LoggerInterface;
@@ -80,8 +81,7 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 	/**
 	 * App-config key opting an instance into the documented slug contract.
 	 *
-	 * Default 'no' — see {@see TransitionEventScope::of()} for why a contract fix
-	 * ships disabled.
+	 * Default 'yes' (#4075); 'no' keeps the ids. See {@see TransitionEventScope::of()}.
 	 *
 	 * @var string
 	 */
@@ -121,6 +121,20 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 	 * @var LoggerInterface
 	 */
 	private readonly LoggerInterface $logger;
+
+	/**
+	 * Resolves the reader's language for per-language action labels.
+	 *
+	 * @var IFactory|null
+	 */
+	private readonly ?IFactory $l10nFactory;
+
+	/**
+	 * Resolves a string-or-per-language-map action label to the reader's text.
+	 *
+	 * @var LifecycleLabelText
+	 */
+	private readonly LifecycleLabelText $labelText;
 
 	/**
 	 * The path rules of the `inputs` allowlist.
@@ -186,12 +200,14 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 		$this->schemaMapper = $subjects->catalog->schemas();
 		$this->userSession = $platform->userSession;
 		$this->logger = $platform->logger;
+		$this->l10nFactory = $platform->l10nFactory;
 		$this->inputPaths = new TransitionInputPaths();
 		$this->writeBoundary = $dispatch->writeBoundary;
 		$this->providerRegistry = $dispatch->providerRegistry;
 		$this->edgeResolver = $dispatch->edgeResolver;
 		$this->edgeVerdicts = $dispatch->edgeVerdicts;
 		$this->graphMoves = new GraphMoveCatalogue();
+		$this->labelText = new LifecycleLabelText();
 		$this->announcer = new TransitionAnnouncer(
 			eventDispatcher: $dispatch->eventDispatcher,
 			userSession: $platform->userSession,
@@ -538,7 +554,7 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 
 		return $this->stringTypes->restoreStringTypedValues(
 			data: $objectData,
-			properties: array_diff_key(($schema->getProperties() ?? []), $touched)
+			properties: array_diff_key($schema->getProperties(), $touched)
 		);
 	}//end withStringTypesRestored()
 
@@ -582,7 +598,7 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 		$targetState = (string)($spec['to'] ?? '');
 		$from = (array)($spec['from'] ?? []);
 
-		$objectData = $object->getObject() ?? [];
+		$objectData = $object->getObject();
 		$currentValue = (string)($objectData[$field] ?? '');
 
 		if (in_array($currentValue, $from, true) === false) {
@@ -755,7 +771,7 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 		$request = $run->request;
 		$actingUser = $this->userSession->getUser();
 		$objectId = (string)$request->object->getUuid();
-		$before = ($request->object->getObject() ?? []);
+		$before = $request->object->getObject();
 		$from = $run->currentState();
 
 		try {
@@ -942,9 +958,11 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 			}
 		}
 
-		$data = $object->getObject() ?? [];
+		$data = $object->getObject();
 		$currentValue = (string)($data[$field] ?? '');
 
+		// An edge's label may be a per-language map: publish the reader's text.
+		$language  = (string)($this->l10nFactory?->findLanguage(appId: 'openregister') ?? '');
 		$available = [];
 		foreach ($transitions as $action => $spec) {
 			if (is_array($spec) === false) {
@@ -963,7 +981,7 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 			}
 
 			if (isset($spec['description']) === true) {
-				$description = (string)$spec['description'];
+				$description = $this->labelText->resolve(value: $spec['description'], language: $language);
 			}
 
 			$item = [
@@ -976,7 +994,7 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 
 			// The schema's own words for the action ("Take up", "Close"): the
 			// menu shows this, never the action key.
-			$label = trim((string)($spec['label'] ?? ''));
+			$label = $this->labelText->resolve(value: ($spec['label'] ?? null), language: $language);
 			if ($label !== '') {
 				$item['label'] = $label;
 			}
@@ -1048,7 +1066,7 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 
 		try {
 			$entries = $provider->availableActions(
-				object: ($object->getObject() ?? []),
+				object: $object->getObject(),
 				userId: $userId
 			);
 		} catch (Throwable $e) {
@@ -1224,7 +1242,7 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 	 */
 	private function graphCandidates(ObjectEntity $object, array $graph, string $field): array {
 		$parentFromKey = (string)($graph['parentFrom'] ?? '');
-		$data = $object->getObject() ?? [];
+		$data = $object->getObject();
 		$parentValue = (string)($data[$parentFromKey] ?? '');
 
 		// No parent reference → nothing to scope the graph to.
@@ -1340,7 +1358,7 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	private function graphMoveCandidate(array $graph, ObjectEntity $sibling, string $field): array {
-		$siblingData = $sibling->getObject() ?? [];
+		$siblingData = $sibling->getObject();
 		$targetFinal = (bool)($siblingData[(string)($graph['finalField'] ?? '')] ?? false);
 		$form = $this->graphMoves->moveForm(graph: $graph, targetFinal: $targetFinal);
 
@@ -1503,8 +1521,8 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 		usort(
 			$entities,
 			function (ObjectEntity $a, ObjectEntity $b) use ($orderField): int {
-				$aOrder = (float)(($a->getObject() ?? [])[$orderField] ?? 0);
-				$bOrder = (float)(($b->getObject() ?? [])[$orderField] ?? 0);
+				$aOrder = (float)($a->getObject()[$orderField] ?? 0);
+				$bOrder = (float)($b->getObject()[$orderField] ?? 0);
 				if ($aOrder === $bOrder) {
 					return strcmp((string)$a->getUuid(), (string)$b->getUuid());
 				}
@@ -1531,7 +1549,7 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 	 */
 	private function buildGraphAction(ObjectEntity $sibling): array {
 		$uuid = (string)$sibling->getUuid();
-		$data = $sibling->getObject() ?? [];
+		$data = $sibling->getObject();
 		$name = $sibling->getName();
 		if ($name === null || trim((string)$name) === '') {
 			$name = (string)($data['name'] ?? ($data['title'] ?? $uuid));
@@ -2009,7 +2027,7 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 		// The form's values and the move are written in ONE save; the
 		// move's own write comes last so it always wins.
 		$accepted = $this->graphMoves->acceptedValues(form: $match['form'], data: $request->data, action: $request->action);
-		$objectData = $request->object->getObject() ?? [];
+		$objectData = $request->object->getObject();
 		$from = (string)($objectData[$field] ?? '');
 		$objectData = array_merge($objectData, $accepted, $match['write']);
 		$targetState = (string)($objectData[$field] ?? '');

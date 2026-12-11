@@ -133,6 +133,15 @@ Authorization MUST be evaluated at three levels: schema-level (can this user acc
 - **WHEN** any authenticated user performs CRUD operations on `tags`
 - **THEN** `PermissionHandler::hasGroupPermission()` MUST return `true` (no authorization = open access)
 
+
+#### Scenario: Resubmitting a protected property's stored value is no write (#1795)
+
+- **GIVEN** a property whose `authorization.update` excludes user `bob`, and an object whose stored value of that property is `X`
+- **WHEN** `bob` updates the object and the body carries the property with the value `X` unchanged
+- **THEN** the property check MUST be skipped and the update MUST NOT be refused for that property
+- **AND** no audit entry MUST record that property, because nothing changed
+- **AND** a body carrying any other value for the property MUST be refused as before
+- Decision (8 Dec 2026): the short-circuit stays; a resubmitted unchanged value is not a write attempt, so it gives no refusal, ETag change or audit row.
 ### Requirement: The role hierarchy MUST include admin bypass, owner privileges, public access, and authenticated access
 The system MUST support a clear role hierarchy: `admin` > object owner > named groups > `authenticated` > `public`. Each level MUST be consistently evaluated across all handlers.
 

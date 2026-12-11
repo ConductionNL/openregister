@@ -74,9 +74,14 @@ final class MagicTableColumnReader {
 	 * @return (bool|mixed)[][] Column definitions, keyed by column name.
 	 *
 	 * @spec openspec/specs/magic-table-columns/spec.md
+	 * @spec openspec/specs/magic-table-columns/spec.md#requirement-the-catalogue-of-a-magic-table-is-read-on-sqlite-too
 	 */
 	public function read(string $tableName, string $fullTableName): array {
 		try {
+			if (SqliteCatalogue::appliesTo(db: $this->db) === true) {
+				return $this->definitions(rows: (new SqliteCatalogue(db: $this->db))->columns(fullTableName: $fullTableName));
+			}
+
 			$stmt = $this->db->prepare($this->selectSql());
 			$stmt->execute([$fullTableName]);
 

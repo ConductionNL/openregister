@@ -36,12 +36,15 @@ final class ScheduledFilterTarget {
 	/**
 	 * Constructor.
 	 *
-	 * @param array<string, mixed> $objectData Flat field map of the object.
-	 * @param DateTimeImmutable    $now        Logical "now" for the scan pass.
+	 * @param array<string, mixed>  $objectData Flat field map of the object.
+	 * @param DateTimeImmutable     $now        Logical "now" for the scan pass.
+	 * @param array<string, string> $types      Declared property types by name; a field
+	 *                                          not in it takes the filter value's type.
 	 */
 	public function __construct(
 		public readonly array $objectData,
 		public readonly DateTimeImmutable $now,
+		public readonly array $types=[],
 	) {
 	}//end __construct()
 }//end class

@@ -24,6 +24,7 @@ use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use OCA\OpenRegister\Db\AuditTrail\AuditTrailMapperServices;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\SearchTrailMapper;
+use OCA\OpenRegister\Service\Audit\AuditTombstoneLedgerInterface;
 use OCP\IDBConnection;
 use OCP\IRequest;
 use OCP\IUserSession;
@@ -91,10 +92,13 @@ final class TrailRetentionWritesGoldenTest extends TestCase {
 		);
 
 		if ($kind === 'audit') {
+			$container = $this->createMock(ContainerInterface::class);
+			$container->method('get')->willReturn($this->createMock(AuditTombstoneLedgerInterface::class));
+
 			return new AuditTrailMapper(
 				$db,
 				new AuditTrailMapperServices(
-					$this->createMock(ContainerInterface::class),
+					$container,
 					$logger,
 					$this->createMock(IUserSession::class),
 					$this->createMock(IRequest::class)
@@ -115,6 +119,12 @@ final class TrailRetentionWritesGoldenTest extends TestCase {
 	 */
 	#[DataProvider('mappers')]
 	public function testClearAllLogsDeletesTheWholeTable(string $kind, string $table): void {
+		if ($kind === 'audit') {
+			// #1774: the audit trail has no public clear-all.
+			$this->assertFalse(is_callable([$this->mapper(kind: $kind), 'clearAllLogs']));
+			return;
+		}
+
 		$this->assertTrue($this->mapper(kind: $kind)->clearAllLogs());
 		$this->assertSame(['#1 delete(' . $table . ', NULL)', '#1 executeStatement()'], $this->queryLog);
 	}//end testClearAllLogsDeletesTheWholeTable()
@@ -188,8 +198,14 @@ final class TrailRetentionWritesGoldenTest extends TestCase {
 			'clearAllLogs' => 'clear all ' . $noun . ' logs',
 			'setExpiryDate' => 'set expiry dates for ' . $noun . 's',
 		];
+		if ($kind === 'audit') {
+			unset($calls['clearAllLogs']);
+		}
+
 		foreach ($calls as $method => $failure) {
 			$this->errors = [];
+			// The purge reads the rows it tombstones first; serve it one.
+			$this->queuedRows = [[['id' => 1, 'hash' => 'h1']]];
 			$mapper = $this->mapper(kind: $kind, failing: true);
 			try {
 				if ($method === 'setExpiryDate') {

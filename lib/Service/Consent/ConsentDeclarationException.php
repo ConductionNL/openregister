@@ -30,6 +30,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Consent;
 
 use Exception;
+use OCA\OpenRegister\Kernel\Contracts\Core\DeclarationRefusalInterface;
 
 /**
  * A property-level `x-openregister-consent` declaration the schema save refuses.
@@ -39,7 +40,7 @@ use Exception;
  * property, rather than storing an annotation that silently never fills
  * evidence.
  */
-final class ConsentDeclarationException extends Exception {
+final class ConsentDeclarationException extends Exception implements DeclarationRefusalInterface {
 
 	/**
 	 * Build the exception from the validator's error rows.

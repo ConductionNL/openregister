@@ -72,7 +72,7 @@ class TranslationHandler implements TranslationHandlerInterface {
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function getTranslatableProperties(Schema $schema): array {
-		$properties = $schema->getProperties() ?? [];
+		$properties = $schema->getProperties();
 		$translatable = [];
 
 		foreach ($properties as $propertyName => $propertyDef) {
@@ -345,6 +345,10 @@ class TranslationHandler implements TranslationHandlerInterface {
 	 * @spec openspec/changes/i18n-api-language-negotiation/tasks.md#phase-2
 	 */
 	private function valueForSave(mixed $value, TranslationSaveTarget $target, mixed $stored=null): mixed {
+		// A stored map can arrive as its JSON text (a partial update merges the raw
+		// column); wrapping that again nests the map one level per save (#4477).
+		$value  = $this->decodedLanguageMap(value: $value);
+		$stored = $this->decodedLanguageMap(value: $stored);
 		$storedMap = null;
 		if ($target->hasTarget() === true && $this->isLanguageKeyedValue(value: $stored) === true) {
 			$storedMap = $stored;
@@ -374,6 +378,64 @@ class TranslationHandler implements TranslationHandlerInterface {
 
 		return $value;
 	}//end valueForSave()
+
+	/**
+	 * A language map from its JSON text, also when earlier saves nested it; anything else unchanged.
+	 *
+	 * Unwraps `{"nl":"{\"nl\":\"X\"}"}`, the shape those earlier saves left, back
+	 * to `{"nl":"X"}`, so a value already stored nested heals on its next save.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return mixed The decoded map, or the value as it was.
+	 *
+	 * @spec openspec/changes/i18n-api-language-negotiation/tasks.md#phase-2
+	 */
+	private function decodedLanguageMap(mixed $value): mixed {
+		for ($depth = 0; $depth < 8; $depth++) {
+			$next = $this->unwrappedOnce(value: $value);
+			if ($next === $value) {
+				return $value;
+			}
+
+			$value = $next;
+		}
+
+		return $value;
+	}//end decodedLanguageMap()
+
+	/**
+	 * One step of {@see decodedLanguageMap()}: JSON text to its map, or a map whose only value is a map's JSON text.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return mixed
+	 */
+	private function unwrappedOnce(mixed $value): mixed {
+		if (is_string($value) === true) {
+			$trimmed = ltrim($value);
+			if (str_starts_with($trimmed, '{') === false) {
+				return $value;
+			}
+
+			$decoded = json_decode($trimmed, true);
+			if (is_array($decoded) === true && $decoded !== [] && $this->isLanguageKeyedObject(value: $decoded) === true) {
+				return $decoded;
+			}
+
+			return $value;
+		}
+
+		if (is_array($value) === true && count($value) === 1 && $this->isLanguageKeyedValue(value: $value) === true) {
+			$inner = reset($value);
+			$decoded = $this->unwrappedOnce(value: $inner);
+			if (is_array($decoded) === true && $decoded !== $inner) {
+				return $decoded;
+			}
+		}
+
+		return $value;
+	}//end unwrappedOnce()
 
 	/**
 	 * Whether two language maps hold the same values per language, in any key order.
