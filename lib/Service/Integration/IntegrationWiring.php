@@ -222,6 +222,7 @@ final class IntegrationWiring {
 		\OCA\OpenRegister\Kernel\Contracts\Integrations\ObjectHandoffInterface::class => \OCA\OpenRegister\Service\Handoff\HandoffService::class,
 		\OCA\OpenRegister\Service\Sync\HarvestPipelineServiceInterface::class => \OCA\OpenRegister\Service\Sync\HarvestPipelineService::class,
 		\OCA\OpenRegister\Service\MappingServiceInterface::class => \OCA\OpenRegister\Service\MappingService::class,
+		\OCA\OpenRegister\Kernel\Contracts\Integrations\MappingRunnerInterface::class => \OCA\OpenRegister\Service\MappingService::class,
 		\OCA\OpenRegister\Kernel\Contracts\ObjectCalendarEventsInterface::class => \OCA\OpenRegister\Service\CalendarEventService::class,
 		\OCA\OpenRegister\Service\Sync\SourceFetcherLookupInterface::class => \OCA\OpenRegister\Service\Sync\SourceFetcherRegistry::class,
 		\OCA\OpenRegister\Service\Sync\SyncScheduleInterface::class => \OCA\OpenRegister\Service\Sync\SyncScheduleService::class,
