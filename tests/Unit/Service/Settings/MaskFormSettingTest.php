@@ -42,6 +42,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\Anonymisation\PersonRegisterSource
  * @uses \OCA\OpenRegister\Service\Settings\AnonymisationSettingsNormaliser
  * @uses \OCA\OpenRegister\Files\Service\TextExtraction\ExtractionCeiling
+ * @uses \OCA\OpenRegister\Files\Service\FileSettingRules
  */
 class MaskFormSettingTest extends TestCase {
 

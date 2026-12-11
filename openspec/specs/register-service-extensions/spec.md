@@ -21,18 +21,21 @@ The entity-returning methods `findAll()` and `find()` MUST keep their current si
 - **WHEN** a DI caller invokes `$registerService->findAllSerialized(_extend: ['schemas'])`
 - **THEN** the returned array's `schemas` field MUST contain three schema objects (each with `id`, `title`, and the other fields `Schema::jsonSerialize()` produces), not an array of IDs
 - **AND** each schema object MUST be retrieved via `SchemaMapper::find()` with `_multitenancy: false`
+- @e2e exclude {no screen: RegisterService::findAllSerialized() expanding schema ids is a PHP contract for DI callers, no page in src/ calls it or shows its return value; asserted by RegisterServiceSerializedGoldenTest::testFindAllSerializedPassesTheQueryThroughAndCountsPerRegister and RegisterServiceSerializedGoldenTest::testFindSerializedWithStatsCountsLiveTablesAndSkipsOrphans and RegisterSerializerTest::testExtendSchemasReplacesIdsWithObjects}
 
 #### Scenario: DI caller omits `_extend`
 
 - **WHEN** a DI caller invokes `$registerService->findAllSerialized()` (no `_extend`)
 - **THEN** the returned array's `schemas` field MUST be the ID array exactly as produced by `Register::jsonSerialize()` — no expansion applied
 - **AND** no additional database queries (beyond the register fetch) MUST be issued
+- @e2e exclude {no screen: RegisterService::findAllSerialized() without _extend is a PHP DI-caller contract and its query count is invisible in the browser; asserted by RegisterSerializerTest::testNoExtendKeepsSchemasAsIds and RegisterSerializerStatsCharacterisationTest::testSerializeManyWithoutExtendKeepsIds and RegisterServiceFindAllGoldenTest::testFindAllSerializedHandsTheMapperTheQuery}
 
 #### Scenario: Entity-returning `findAll` is unaffected
 
 - **WHEN** any caller invokes `$registerService->findAll(_extend: ['schemas'])`
 - **THEN** the method MUST return `Register[]` entities as before
 - **AND** calling `->jsonSerialize()` on each entity MUST return schemas as an ID array (no expansion)
+- @e2e exclude {no screen: RegisterService::findAll() returning Register entities is a PHP return-type contract with no UI surface; asserted by RegisterServiceTest::testFindAllDefault and RegisterSerializerTest::testEntityJsonSerializeRemainsIdOnly}
 
 ### Requirement: `schemas` extension SHALL replace schema IDs with full schema objects
 
@@ -45,6 +48,7 @@ When `_extend` contains the string `'schemas'`, the serializer MUST replace each
 - **THEN** the output `schemas` MUST be `[<schema-10-json>, <schema-20-json>]` in that order
 - **AND** each element MUST equal `$schemaMapper->find($id, _multitenancy: false)->jsonSerialize()`
 - **AND** the `properties` field of each schema MUST be present in the output
+- @e2e exclude {no screen: RegisterSerializer's array order and per-schema jsonSerialize shape is a payload contract no page in src/ displays as such; asserted by RegisterSerializerTest::testExtendSchemasReplacesIdsWithObjects and RegistersControllerIndexGoldenTest::testIndexMatchesTheRecording}
 
 #### Scenario: Register with empty schemas array
 
@@ -52,6 +56,7 @@ When `_extend` contains the string `'schemas'`, the serializer MUST replace each
 - **WHEN** the serializer is invoked with `_extend: ['schemas']`
 - **THEN** the output `schemas` MUST be an empty array
 - **AND** no calls to `SchemaMapper::find()` MUST be made
+- @e2e exclude {no screen: RegisterSerializer skipping SchemaMapper::find() for an empty schemas list is a mapper-call contract with no visible outcome; asserted by RegisterSerializerTest::testEmptySchemasArrayResultsInEmptyOutput}
 
 ### Requirement: Missing schema ID SHALL be retained in place, not dropped
 
@@ -66,12 +71,14 @@ The serializer MUST log a warning via the injected `LoggerInterface` with the fa
 - **THEN** the output `schemas` MUST equal `[<schema-10-json>, 999, <schema-20-json>]` — the missing ID preserved in its original position
 - **AND** a warning MUST be logged with the failing schema ID (`999`) in context
 - **AND** no exception MUST propagate to the caller
+- @e2e exclude {no screen: RegisterSerializer retaining an unresolvable schema id and logging a warning happens server-side, and RegisterDetail.vue drops ids it cannot fetch so no page shows the retained id; asserted by RegisterSerializerTest::testOrphanIdIsRetainedAtOriginalPosition and RegisterServiceSerializedGoldenTest::testFindSerializedWithStatsCountsLiveTablesAndSkipsOrphans}
 
 #### Scenario: ID type is preserved for orphan schemas
 
 - **GIVEN** a register with schemas `["uuid-abc-123", 20]`, where the UUID-referenced schema cannot be resolved
 - **WHEN** the serializer is invoked with `_extend: ['schemas']`
 - **THEN** the output `schemas` MUST equal `["uuid-abc-123", <schema-20-json>]` — the orphan entry retains its original type (string UUID stays a string; numeric ID stays numeric)
+- @e2e exclude {no screen: RegisterSerializer keeping a string orphan id as a string is a JSON type contract no page in src/ renders; asserted by RegisterSerializerTest::testOrphanStringIdRetainsItsType}
 
 ### Requirement: `@self.stats` extension SHALL attach per-schema object counts to expanded schemas only
 
@@ -91,12 +98,14 @@ Stats MUST be pre-computed by `RegisterService` before being passed to the seria
 - **GIVEN** a register with schemas `[10, 999]`, where schema 10 exists and schema 999 does not
 - **WHEN** the serializer is invoked with `_extend: ['schemas', '@self.stats']`
 - **THEN** the output MUST be `[<schema-10-json-with-stats>, 999]` — the orphan entry is still a bare ID with no stats attached
+- @e2e exclude {no screen: RegisterSerializer leaving orphan schema ids bare needs a register referencing a deleted schema row, which no page in src/ can create or show; asserted by RegisterSerializerTest::testStatsAreNotAttachedToOrphanIds}
 
 #### Scenario: `@self.stats` without `schemas` has no effect on schemas
 
 - **WHEN** the serializer is invoked with `_extend: ['@self.stats']` (no `'schemas'`)
 - **THEN** the `schemas` field MUST remain an ID array (not expanded, not annotated)
 - **AND** no schema-level stats MUST be attached
+- @e2e exclude {no screen: RegisterSerializer leaving schema ids unexpanded for _extend=@self.stats alone is an API parameter contract with no page of its own; asserted by RegisterSerializerTest::testStatsAloneHasNoEffectOnSchemas}
 
 ### Requirement: Unknown `_extend` keys SHALL be ignored silently
 
@@ -107,6 +116,7 @@ The serializer MUST accept any string values in `_extend` without error. Keys th
 - **WHEN** the serializer is invoked with `_extend: ['schemas', 'nonexistent-key']`
 - **THEN** the output MUST be identical to `_extend: ['schemas']`
 - **AND** no warning or error MUST be emitted
+- @e2e exclude {no screen: RegisterSerializer ignoring unknown _extend keys is an API parameter contract no page in src/ sends; asserted by RegisterSerializerTest::testUnknownExtendKeyIsIgnoredSilently}
 
 ### Requirement: Controller SHALL delegate `_extend` handling to the service
 
@@ -117,6 +127,7 @@ The serializer MUST accept any string values in `_extend` without error. Keys th
 - **GIVEN** a set of registers whose schema references all resolve successfully, and a request `GET /api/registers?_extend=schemas&_extend=@self.stats`
 - **WHEN** the endpoint is called before and after this refactor
 - **THEN** the JSON response body MUST be byte-equal (same keys, same ordering, same values) for identical database state
+- @e2e exclude {no screen: byte-equality of the RegistersController::index() JSON body is a wire-format contract, not something a page displays; asserted by RegistersControllerIndexGoldenTest::testIndexMatchesTheRecording}
 
 #### Scenario: HTTP endpoint response diverges only on orphan schema IDs
 
@@ -124,6 +135,7 @@ The serializer MUST accept any string values in `_extend` without error. Keys th
 - **WHEN** `GET /api/registers?_extend=schemas` is called
 - **THEN** the response's `schemas` array MUST contain the orphan ID in its original position
 - **AND** pre-refactor behavior (dropping the orphan) MUST NOT be restored — this change is permanent
+- @e2e exclude {no screen: the orphan id kept in the RegistersController::index() schemas array is wire format that RegisterDetail.vue drops after a failed fetch, so no page shows it; asserted by RegistersControllerTest::testIndexWithExtendSchemasSkipsMissingSchema}
 
 #### Scenario: Controller contains no expansion logic
 
@@ -142,6 +154,7 @@ The serializer MUST accept any string values in `_extend` without error. Keys th
 - **WHEN** `$register->jsonSerialize()` is called directly
 - **THEN** the `schemas` field in the result MUST be `[10, 20]` (or the string-form equivalents)
 - **AND** the result MUST NOT contain expanded schema objects
+- @e2e exclude {no screen: Register::jsonSerialize() returning schema ids is a PHP entity contract with no UI surface; asserted by RegisterSerializerTest::testEntityJsonSerializeRemainsIdOnly}
 
 ### Requirement: Serializer SHALL live in a dedicated namespace
 
@@ -152,6 +165,7 @@ The entity serializer introduced by this change MUST live under `lib/Service/Ser
 - **WHEN** the new serializer class is created
 - **THEN** its filesystem path MUST be `lib/Service/Serializer/RegisterSerializer.php`
 - **AND** its fully-qualified class name MUST be `OCA\OpenRegister\Service\Serializer\RegisterSerializer`
+- @e2e exclude {no screen: the OCA\OpenRegister\Service\Serializer\RegisterSerializer class location is code structure, not behaviour; asserted by C03MiscInterfaceBindingsTest::testTheClassImplementsItsInterface}
 
 ### Requirement: The registers list with stats reads its schemas and audit totals once
 

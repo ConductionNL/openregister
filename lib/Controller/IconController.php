@@ -32,6 +32,7 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\Attribute\PublicPage;
+use OCP\AppFramework\Http\Attribute\UserRateLimit;
 use OCP\AppFramework\Http\DataDisplayResponse;
 use OCP\IRequest;
 
@@ -75,6 +76,7 @@ class IconController extends Controller {
 	#[PublicPage]
 	#[NoCSRFRequired]
 	#[AnonRateLimit(limit: 240, period: 60)]
+	#[UserRateLimit(limit: 1200, period: 60)]
 	public function mdi(string $name): DataDisplayResponse {
 		$svg = $this->iconSvg->svg(icon: $name);
 		if ($svg === null) {

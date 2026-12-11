@@ -75,6 +75,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Db\AfterCommitQueue
  *
  * @spec openspec/changes/records-change-held-for-approval/tasks.md#3.1
+ * @uses \OCA\OpenRegister\Service\Object\DraftFinder
  */
 class ChangeGateListenerDecisionTest extends TestCase {
 

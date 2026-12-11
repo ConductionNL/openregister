@@ -4837,6 +4837,8 @@ OC.L10N.register(
     "This message is not part of a conversation" : "Níl an teachtaireacht seo mar chuid de chomhrá",
     "This migration pack does not exist." : "Níl an pacáiste aistrithe seo ann.",
     "This object has no materialised attribute-provenance map." : "Níl aon léarscáil ábhartha de bhunús na dtréithe ag an réad seo.",
+    "This object is locked by {user}" : "Tá an réad seo glasáilte ag {user}",
+    "This object is locked by {user} for process {process}" : "Tá an réad seo glasáilte ag {user} don phróiseas {process}",
     "This object is locked by {user} for process {process} until {date}" : "Tá an réad seo glasáilte ag {user} don phróiseas {process} go dtí {date}",
     "This object is locked by {user} until {date}" : "Tá an réad seo glasáilte ag {user} go dtí {date}",
     "This operation may take some time to complete." : "D'fhéadfadh tamall a bheith i gceist leis an oibríocht seo.",

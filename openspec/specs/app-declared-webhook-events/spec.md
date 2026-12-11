@@ -22,11 +22,15 @@ method is missing, not public, static or requires an argument.
 - WHEN the app declares it from `boot()`
 - THEN the webhook listener is subscribed to that class once
 
+`@e2e exclude listener subscription inside the event dispatcher, which no screen shows; asserted by AppWebhookEventsTest::testADeclaredEventSubscribesTheWebhookListenerOnce. The browser sees its effect in app-declared-webhook-events.spec.ts (the declared event is offered and delivered)`
+
 #### Scenario: A built-in event cannot be shadowed
 
 - GIVEN `OCA\OpenRegister\Event\ObjectCreatedEvent`
 - WHEN an app declares it
 - THEN the declaration is refused and nothing is subscribed
+
+`@e2e exclude a refused declaration subscribes nothing and leaves no trace on any screen; asserted by AppWebhookEventsTest::testARefusedDeclarationSubscribesNothing (OpenRegister's own namespace among its cases)`
 
 ### Requirement: A declared event is delivered with its own payload
 

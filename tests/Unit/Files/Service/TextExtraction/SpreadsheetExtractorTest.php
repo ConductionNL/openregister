@@ -16,6 +16,7 @@ namespace OCA\OpenRegister\Tests\Unit\Files\Service\TextExtraction;
 
 use Exception;
 use OCA\OpenRegister\Files\Service\TextExtraction\SpreadsheetExtractor;
+use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use OCP\Files\File;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -38,6 +39,11 @@ class SpreadsheetExtractorTest extends TestCase {
 	protected function setUp(): void {
 		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->extractor = new SpreadsheetExtractor(logger: $this->logger);
+	}
+
+	protected function tearDown(): void {
+		FunctionShadow::reset();
+		parent::tearDown();
 	}
 
 	/**
@@ -104,5 +110,32 @@ class SpreadsheetExtractorTest extends TestCase {
 		$this->logger->expects($this->never())->method('debug');
 
 		new SpreadsheetExtractor(logger: $this->logger);
+	}
+
+	/**
+	 * Without PhpSpreadsheet installed, extract() logs the missing library
+	 * and refuses with the install hint, before reading the file.
+	 *
+	 * @return void
+	 */
+	public function testExtractRefusesWhenPhpSpreadsheetIsMissing(): void {
+		FunctionShadow::override(
+			'class_exists',
+			static fn (array $args, callable $real): bool => $args[0] === 'PhpOffice\PhpSpreadsheet\IOFactory' ? false : $real(...$args)
+		);
+
+		$file = $this->createMock(File::class);
+		$file->method('getId')->willReturn(101);
+		$file->method('getName')->willReturn('test.csv');
+		$file->expects($this->never())->method('getContent');
+
+		$this->logger->expects($this->once())
+			->method('warning')
+			->with('[SpreadsheetExtractor] PhpSpreadsheet library not available', $this->isType('array'));
+
+		$this->expectException(Exception::class);
+		$this->expectExceptionMessage('PhpSpreadsheet library (phpoffice/phpspreadsheet) is not installed. Run: composer require phpoffice/phpspreadsheet');
+
+		$this->extractor->extract(file: $file);
 	}
 }//end class
