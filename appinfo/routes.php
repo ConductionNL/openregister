@@ -1367,6 +1367,7 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedAliases
         ['name' => 'fileSidebar#getThread',            'url' => '/api/files/{fileId}/thread',            'verb' => 'GET',  'requirements' => ['fileId' => '[0-9]+']],
         // Inbound message viewer: remote references held until the reader allows them (REQ-IHC-004).
         ['name' => 'inboundMessage#show',              'url' => '/api/files/{fileId}/message',                'verb' => 'GET',  'requirements' => ['fileId' => '[0-9]+']],
+        ['name' => 'inboundMessage#frame',             'url' => '/api/files/{fileId}/message/frame',          'verb' => 'GET',  'requirements' => ['fileId' => '[0-9]+']],
         ['name' => 'inboundMessage#allowRemote',       'url' => '/api/files/{fileId}/message/remote-content', 'verb' => 'POST', 'requirements' => ['fileId' => '[0-9]+']],
 
         // Action registry CRUD + utilities.
