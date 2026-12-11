@@ -165,6 +165,8 @@ deptrac:
             - type: directory
               value: 'lib/Service/Rbac/AppDeclaredVerbs[.]php$'
             - type: directory
+              value: 'lib/Service/Rbac/RevealingProcess[.]php$'
+            - type: directory
               value: 'lib/Service/Registers/RegisterCacheHandlerInterface[.]php$'
             - type: directory
               value: 'lib/Service/Resilience/Sheddable[.]php$'
@@ -3005,8 +3007,6 @@ deptrac:
           value: 'lib/Service/Rbac/RevealMaskRun[.]php$'
         - type: directory
           value: 'lib/Service/Rbac/RevealRecording[.]php$'
-        - type: directory
-          value: 'lib/Service/Rbac/RevealingProcess[.]php$'
         - type: directory
           value: 'lib/Service/Rbac/RoleActionMap[.]php$'
         - type: directory
