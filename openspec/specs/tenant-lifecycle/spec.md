@@ -309,6 +309,37 @@ which before this the update ignored (b-opencatalogi, 28 November 2026).
 - **WHEN** she sends a new name
 - **THEN** the answer is 200 and the organisation carries the new name
 
+### Requirement: Membership and parents take a right on the organisation they open
+
+Membership and a parent both open an organisation's data: a member reads and writes it, and a child organisation reads
+its parents' data. `POST /api/organisations/{uuid}/join` SHALL therefore answer 403, before anything is written, unless
+the caller is a Nextcloud administrator or the organisation's owner, also when the caller adds themselves. Leaving an
+organisation yourself SHALL stay self-service; removing another user takes the same right as adding one.
+`PUT` and `PATCH /api/organisations/{uuid}` SHALL answer 403 to a `parent` naming an organisation the caller neither
+administers as a Nextcloud administrator nor owns, and leave the parent unchanged. Clearing the parent needs no such
+right.
+
+#### Scenario: A user joins an organisation they hold no right on
+
+- **GIVEN** Pieter, who is neither an administrator nor the owner of "Gemeente Waterland"
+- **WHEN** he sends `POST /api/organisations/{uuid}/join` for "Gemeente Waterland"
+- **THEN** the answer is 403 and he is not a member
+- @e2e exclude {authorization branch of the join route; asserted by OrganisationControllerMembershipGoldenTest::testACallerJoiningThemselvesWithoutTheRightIsRefusedWith403}
+
+#### Scenario: The owner adds a member
+
+- **GIVEN** Marieke, the owner of "Gemeente Waterland"
+- **WHEN** she sends `POST /api/organisations/{uuid}/join` with `userId: "pieter"`
+- **THEN** the answer is 200 and Pieter is a member
+- @e2e exclude {authorization branch of the join route; asserted by OrganisationControllerMembershipGoldenTest::testTheOwnerMayActForAnotherUser}
+
+#### Scenario: An owner attaches a parent they hold no right on
+
+- **GIVEN** Marieke, the owner of "Gemeente Waterland" but not of "Provincie Noord"
+- **WHEN** she sends `PATCH /api/organisations/{uuid}` with `parent` set to "Provincie Noord"
+- **THEN** the answer is 403 and the parent is unchanged
+- @e2e exclude {authorization branch of the parent update; asserted by OrganisationControllerParentUpdateTest::testAParentTheCallerHoldsNoRightOnIsRefusedWith403}
+
 ### Requirement: The organisations page shows each organisation's lifecycle status
 
 The organisations page's Status column SHALL show the organisation's lifecycle status (Provisioning, Active, Suspended,

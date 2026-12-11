@@ -25,7 +25,7 @@ use OCP\AppFramework\Bootstrap\IRegistrationContext;
 /**
  * Registers OpenRegister's providers for Nextcloud's unified search.
  *
- * Application::register() calls register() once.
+ * SearchRegistrar::register() calls register() once.
  *
  * @spec openspec/changes/archive/2026-11-30-flow-task-search-provider/tasks.md#task-2.1
  */

@@ -25,7 +25,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Flow\Nodes;
 
-use OCA\OpenRegister\Db\MappingMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\MappingLookupInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\MappingRunnerInterface;
 use OCA\OpenRegister\Service\Dmn\DecisionTableEvaluator;
 use OCA\OpenRegister\Service\Dmn\DecisionTableStore;
 use OCA\OpenRegister\Service\Dmn\DecisionTableValidator;
@@ -46,7 +47,6 @@ use OCA\OpenRegister\Service\Flow\Nodes\SetFieldsNode;
 use OCA\OpenRegister\Service\Flow\Nodes\SubFlowNode;
 use OCA\OpenRegister\Service\Flow\Nodes\SwitchNode;
 use OCA\OpenRegister\Service\Flow\Nodes\WaitNode;
-use OCA\OpenRegister\Service\MappingService;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 
@@ -111,8 +111,8 @@ final class LogicNodesGoldenTest extends TestCase {
 			new MapNode(
 				l10n: $l10n,
 				urls: $urls,
-				mappings: $this->createMock(MappingService::class),
-				mapper: $this->createMock(MappingMapperInterface::class)
+				mappings: $this->createMock(MappingRunnerInterface::class),
+				mapper: $this->createMock(MappingLookupInterface::class)
 			),
 			new MergeNode(l10n: $l10n, urls: $urls),
 			new RouterNode(l10n: $l10n, urls: $urls),

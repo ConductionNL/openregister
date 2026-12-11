@@ -45,8 +45,6 @@ use OCA\OpenRegister\Controller\Support\ControllerSession;
 use OCA\OpenRegister\Controller\Support\EntityRelationPatch;
 use OCA\OpenRegister\Controller\Support\EntityRelationsControllerServices;
 use OCA\OpenRegister\Controller\Trait\RequiresJsonBodyTrait;
-use OCA\OpenRegister\Db\EmailLink;
-use OCA\OpenRegister\Db\EmailLinkMapperInterface;
 use OCA\OpenRegister\Db\EntityRelation;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectFinderInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -56,6 +54,7 @@ use OCA\OpenRegister\Exception\CustomValidationException;
 use OCA\OpenRegister\Kernel\Contracts\Files\EntityMentionDecisionsInterface;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\EmailLinkParentInterface;
 use OCA\OpenRegister\Service\Decision\DecisionOwnedException;
 use OCA\OpenRegister\Service\Decision\DecisionVisibilityInterface;
 use OCA\OpenRegister\Service\Decision\RelationDecisionServiceInterface;
@@ -119,11 +118,11 @@ class EntityRelationsController extends Controller {
 	private readonly SchemaCatalogInterface $catalog;
 
 	/**
-	 * EmailLink loader (for email-bound authz indirection).
+	 * Email link parent reader (for email-bound authz indirection).
 	 *
-	 * @var EmailLinkMapperInterface
+	 * @var EmailLinkParentInterface
 	 */
-	private readonly EmailLinkMapperInterface $emailLinkMapper;
+	private readonly EmailLinkParentInterface $emailLinkParents;
 
 	/**
 	 * Structured log sink.
@@ -170,7 +169,7 @@ class EntityRelationsController extends Controller {
 		$this->permissionHandler = $services->domain->permissionHandler;
 		$this->catalog = $services->mappers->catalog;
 		$this->magicMapper = $this->catalog->tables();
-		$this->emailLinkMapper = $services->links->emailLinkMapper;
+		$this->emailLinkParents = $services->links->emailLinkParents;
 		$this->logger = $services->platform->session->logger;
 		$this->relationDecisions = $services->domain->relationDecisions;
 		$this->decisionVisibility = $services->domain->decisionVisibility;
@@ -594,15 +593,14 @@ class EntityRelationsController extends Controller {
 	 * @return bool
 	 */
 	private function canUpdateEmailParentObject(int $emailId, string $userId): bool {
-		$emailLink = $this->loadEmailLink(emailId: $emailId);
-		if ($emailLink === null) {
+		$parent = $this->loadEmailParent(emailId: $emailId);
+		if ($parent === null) {
 			return false;
 		}
 
-		$parentObjectUuid = $emailLink->getObjectUuid();
-		// EmailLink's `@method string getObjectUuid()` claims non-nullable,
-		// but the underlying column is `?string`. Guard via empty() so we
-		// catch both null and empty-string parents.
+		$parentObjectUuid = $parent['objectUuid'];
+		// The column is `?string`. Guard via empty() so we catch both null
+		// and empty-string parents.
 		if (empty($parentObjectUuid) === true) {
 			$this->logger->info(
 				message: '[EntityRelationsController] Email-bound PATCH denied — EmailLink has no parent object',
@@ -616,7 +614,7 @@ class EntityRelationsController extends Controller {
 			return false;
 		}
 
-		$object = $this->resolveEmailParent(emailId: $emailId, emailLink: $emailLink);
+		$object = $this->resolveEmailParent(emailId: $emailId, parent: $parent);
 		if ($object === null) {
 			return false;
 		}
@@ -640,15 +638,15 @@ class EntityRelationsController extends Controller {
 	}//end canUpdateEmailParentObject()
 
 	/**
-	 * Load the email link a relation hangs off.
+	 * Load the parent of the email link a relation hangs off.
 	 *
 	 * @param int $emailId EmailLink row id.
 	 *
-	 * @return EmailLink|null The link, or null (logged) when it does not load.
+	 * @return array{objectUuid: string|null, registerId: int|null}|null The parent, or null (logged) when the link does not load.
 	 */
-	private function loadEmailLink(int $emailId): ?EmailLink {
+	private function loadEmailParent(int $emailId): ?array {
 		try {
-			return $this->emailLinkMapper->find($emailId);
+			return $this->emailLinkParents->parentOf(emailLinkId: $emailId);
 		} catch (\Throwable $e) {
 			$this->logger->warning(
 				message: '[EntityRelationsController] Email-bound auth check could not load EmailLink, denying',
@@ -661,24 +659,23 @@ class EntityRelationsController extends Controller {
 			);
 			return null;
 		}
-	}//end loadEmailLink()
+	}//end loadEmailParent()
 
 	/**
 	 * Resolve the email's parent object, in its register when the link names one.
 	 *
-	 * @param int       $emailId   EmailLink row id.
-	 * @param EmailLink $emailLink The link, with a non-empty parent object uuid.
+	 * @param int   $emailId EmailLink row id.
+	 * @param array{objectUuid: string|null, registerId: int|null} $parent The link's parent, with a non-empty object uuid.
 	 *
 	 * @return ObjectEntity|null The parent, or null (logged) when it does not resolve.
 	 */
-	private function resolveEmailParent(int $emailId, EmailLink $emailLink): ?ObjectEntity {
-		$parentObjectUuid = (string)$emailLink->getObjectUuid();
-		$parentRegisterId = $emailLink->getRegisterId();
+	private function resolveEmailParent(int $emailId, array $parent): ?ObjectEntity {
+		$parentObjectUuid = (string)$parent['objectUuid'];
+		$parentRegisterId = $parent['registerId'];
 
 		try {
-			// EmailLink's `@method int getRegisterId()` is non-nullable in
-			// the docblock; defensively coerce via empty() in case the
-			// column is unexpectedly null at runtime.
+			// Defensively coerce via empty(): the register id may be null
+			// or 0 when the link names no register.
 			$register = null;
 			if (empty($parentRegisterId) === false) {
 				$register = $this->catalog->registers()->find((string)$parentRegisterId);
