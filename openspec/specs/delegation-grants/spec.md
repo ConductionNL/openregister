@@ -26,6 +26,7 @@ without first filtering out the noise.
 - **WHEN** a principal names their own identity as the one work executes as
 - **THEN** the work is permitted without consulting the grant store
 - **AND** no grant record is created
+- @e2e exclude {no screen: the DelegationResolver/DelegationService decide this when flow or API work runs as another identity, no page shows or drives it; asserted by DelegationResolverTest::testSelfDelegationShortCircuitsBeforeTheStore and DelegationServiceAccessGoldenTest::testAllowedSelfRunsWithoutSwitchOrLog and DelegationConsentServiceTest::testAskingToActAsYourselfIsRefused}
 
 ### Requirement: Naming another user's identity MUST require a live grant
 
@@ -43,6 +44,7 @@ executing.
 - **THEN** the work is refused with a reason naming both the principal and the
   identity
 - **AND** it does not execute with any other identity instead
+- @e2e exclude {no screen: the DelegationResolver/DelegationService decide this when flow or API work runs as another identity, no page shows or drives it; asserted by DelegationResolverTest::testNoGrantRefuses and DelegationServiceTest::testARefusalThrowsAndTheOperationNeverRuns}
 
 #### Scenario: A revoked grant stops work that previously ran
 
@@ -51,12 +53,14 @@ executing.
 - **THEN** the next execution is refused
 - **AND** the refusal names the revocation rather than reporting a permissions
   error against the acted-as user
+- @e2e exclude {no screen: a revoked grant is re-resolved by FlowRunService/FlowDelegationCheck when a scheduled flow next fires, and the refusal is recorded on the flow's status message which no page shows; asserted by FlowRunAttributionTest::testARevokedDelegationStopsTheNextFiring and DelegationResolverTest::testARevokedGrantRefusesAsRevoked}
 
 #### Scenario: An expired grant is not a live grant
 
 - **WHEN** work runs under a grant whose expiry has passed
 - **THEN** the work is refused
 - **AND** the refusal is distinguishable from a grant that was denied or revoked
+- @e2e exclude {no screen: the DelegationResolver/DelegationService decide this when flow or API work runs as another identity, no page shows or drives it; asserted by DelegationResolverTest::testAnExpiredGrantRefusesAsExpired and DelegationResolverTest::testARevokedGrantRefusesAsRevoked and DelegationResolverTest::testADenialRefusesAndSuppressesReRequesting}
 
 ### Requirement: A grant MUST be recorded with its provenance and reason
 
@@ -70,7 +74,8 @@ unauthorized one.
 - **WHEN** a grant is read
 - **THEN** it names who granted it and the reason given
 - **AND** an administrator can enumerate every principal permitted to act as a
-  given user
+  given user (`GET /api/delegations?actingAs=<uid>`, answering `overUser`; any
+  other caller asking about someone else gets 403)
 
 ### Requirement: A user may grant delegation over themselves and no one else
 
@@ -82,8 +87,12 @@ act as somebody else.
 
 - **WHEN** a principal attempts to create a grant naming an identity that is
   neither their own nor one they administer
-- **THEN** the attempt is refused
-- **AND** no grant record is created in any status
+- **THEN** no grant record is created in status `granted`
+- **AND** what is stored, if anything, is a `pending` consent request routed to
+  the named user (see the next requirement), which only that user or an
+  administrator can answer; the principal cannot answer or widen it
+- **AND** a request naming an account that does not exist, or one the principal
+  shares no organisation with, is refused and no record is created in any status
 
 ### Requirement: A consent request MUST be routed to the user it names
 
@@ -151,6 +160,7 @@ refusal into an approval.
   cooling period
 - **THEN** no new request is delivered to the user
 - **AND** the work is refused with the prior denial as the reason
+- @e2e exclude {no screen: re-request suppression is decided by the DelegationResolver verdict when blocked work runs again, its outcome is the absence of a new notification, no page shows or drives it; asserted by DelegationResolverTest::testADenialRefusesAndSuppressesReRequesting and DelegationServiceTest::testADenialIsNotReAskable}
 
 ### Requirement: Work blocked on consent MUST park in a distinct state
 
@@ -169,6 +179,8 @@ indefinitely.
 - **WHEN** work parks for consent
 - **THEN** its state identifies the pending grant
 - **AND** the principal and acted-as identity are readable from the work itself
+- **AND** a flow run parked this way is shown as waiting for consent on its
+  run page, never as a failed run
 
 #### Scenario: A denial releases parked work as failed
 
@@ -210,5 +222,6 @@ without correlating logs.
 
 - **WHEN** work executes under a grant
 - **THEN** the audit record names the principal, the acted-as identity and the
-  grant
+  grant (a machine write's audit summary carries `actingUser`, `actorVia` and
+  `delegationGrant`, the uuid of the grant relied on)
 - **AND** the acted-as user can enumerate everything done on their behalf

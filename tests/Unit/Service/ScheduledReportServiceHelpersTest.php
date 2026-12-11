@@ -67,6 +67,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Service\ScheduledReportOwnerServices
  * @uses   \OCA\OpenRegister\Service\ScheduledReportRun
  * @uses   \OCA\OpenRegister\Service\ScheduledReportStores
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ScheduledReportServiceHelpersTest extends TestCase {
 

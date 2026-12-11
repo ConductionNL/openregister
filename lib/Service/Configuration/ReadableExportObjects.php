@@ -26,8 +26,8 @@ namespace OCA\OpenRegister\Service\Configuration;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Service\PropertyRbacHandler;
-use OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks;
+use OCA\OpenRegister\Kernel\Contracts\Core\PropertyAccessInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RevealInterface;
 use OCP\IGroupManager;
 use OCP\IUserSession;
 
@@ -45,14 +45,16 @@ class ReadableExportObjects {
 	/**
 	 * Constructor.
 	 *
-	 * @param PropertyRbacHandler $properties   The property read rules.
-	 * @param IUserSession        $userSession  The caller.
-	 * @param IGroupManager       $groupManager Says whether the caller is an administrator.
+	 * @param PropertyAccessInterface $properties   The property read rules.
+	 * @param IUserSession            $userSession  The caller.
+	 * @param IGroupManager           $groupManager Says whether the caller is an administrator.
+	 * @param RevealInterface         $reveal       Masks the explicit-reveal values.
 	 */
 	public function __construct(
-		private readonly PropertyRbacHandler $properties,
+		private readonly PropertyAccessInterface $properties,
 		private readonly IUserSession $userSession,
 		private readonly IGroupManager $groupManager,
+		private readonly RevealInterface $reveal,
 	) {
 	}//end __construct()
 
@@ -84,7 +86,7 @@ class ReadableExportObjects {
 			filter: fn (array $probe): array => $this->properties->filterReadableProperties(schema: $schema, object: $probe)
 		);
 
-		$projected = ExplicitRevealMasks::maskAll(schema: $schema, object: $readable);
+		$projected = $this->reveal::maskAll(schema: $schema, object: $readable);
 		$projected['@self'] = $self;
 
 		return $projected;

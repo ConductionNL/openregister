@@ -47,6 +47,9 @@ use OCA\OpenRegister\Service\ExampleSet\ExampleSetRunsWrite;
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRunSlot
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRunsWrite
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetFlowRunCheck
+ * @uses \OCA\OpenRegister\Service\Flow\FlowRunSeeds
+ * @uses \OCA\OpenRegister\Db\Flow\FlowSelection
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
 class ExampleSetFlowRunsGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__.'/fixtures/example-set-flow-runs-golden.json';
