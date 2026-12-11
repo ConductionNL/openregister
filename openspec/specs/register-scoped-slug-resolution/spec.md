@@ -45,12 +45,14 @@ that is certainly false when duplicates demonstrably exist.
 - **WHEN** a caller resolves a slug none of them carries
 - **THEN** the system MUST throw `SchemaNotInRegisterException`
 - **AND** MUST NOT call the global resolver
+- @e2e exclude {no screen: no page sends a schema slug with ?register=; an API refusal belongs in Newman; asserted by RegisterScopedSchemaResolverTest::testUncarriedSlugIsRefusedRatherThanResolvedElsewhere and SchemasControllerShowRegisterScopeTest::testSlugCarriedElsewhereButNotByTheRegisterIsRefused}
 
 #### Scenario: A register-less caller keeps global resolution
 
 - **GIVEN** a caller that supplies no register context
 - **WHEN** it resolves a schema slug
 - **THEN** the system MUST resolve globally exactly as before
+- @e2e exclude {no screen: no page sends a bare schema slug to the schema endpoint; asserted by SchemasControllerShowRegisterScopeTest::testNoRegisterParamKeepsGlobalResolution}
 
 ### Requirement: A lost register-schema linkage MUST be repairable from physical storage
 
@@ -68,12 +70,14 @@ default.
 - **GIVEN** a register with an empty `schemas` list and physical tables for schemas `9173`, `9174`, `9177`
 - **WHEN** the repair inspects it
 - **THEN** it MUST report those three ids together with each one's live row count
+- @e2e exclude {no screen: repair service behind an occ command; asserted by RegisterSchemaLinkageRepairServiceTest::testReconstructsLostLinkageFromTableNames}
 
 #### Scenario: The repair never removes an existing id
 
 - **GIVEN** a register carrying an id with no physical table
 - **WHEN** the repair runs
 - **THEN** that id MUST be retained, because a schema may be linked before its first object is written
+- @e2e exclude {no screen: repair service behind an occ command; asserted by RegisterSchemaLinkageRepairServiceTest::testRepairIsAdditiveAndNeverRemoves}
 
 ### Requirement: Every register-scoped call site MUST enforce the refusal
 
@@ -97,6 +101,7 @@ generally.
 - **WHEN** an object write targets register `document` and schema slug `generatedDocument`
 - **THEN** the write MUST be refused with `SchemaNotInRegisterException`
 - **AND** no object row MUST be created in any table
+- @e2e exclude {no screen: the refusal happens inside a flow run's write node; the run page shows only the error text and cannot show that no row was written; asserted by ObjectWriteNodeResolutionBehaviourTest::testASchemaSlugTheRegisterDoesNotCarryIsRefusedNotResolvedGlobally}
 
 #### Scenario: The flow read node refuses rather than returning an empty set
 
@@ -105,6 +110,7 @@ generally.
 - **WHEN** the node runs
 - **THEN** the node MUST fail with `SchemaNotInRegisterException`
 - **AND** MUST NOT return an empty result set, which would be indistinguishable from "no objects exist"
+- @e2e exclude {no screen: the refusal happens inside a flow run's read node; no page drives a read node over a mis-linked register; asserted by ObjectReadNodeBehaviourTest::testASchemaSlugOutsideTheRegisterIsRefusedNotResolvedGlobally}
 
 ### Requirement: The repair command MUST be dry-run by default
 
@@ -122,6 +128,7 @@ surprise this change removes; the operator MUST see the change before it happens
 - **WHEN** `occ openregister:registers:relink-schemas` runs with no flags
 - **THEN** it MUST print all 17 registers with their recoverable ids and row counts
 - **AND** the `schemas` column of every register MUST be byte-identical afterwards
+- @e2e exclude {no screen: an occ command; asserted by RelinkRegisterSchemasCommandTest::testDryRunRendersEvidenceAndAppliesNothing}
 
 #### Scenario: Explicit write applies exactly what the dry run printed
 
@@ -129,6 +136,7 @@ surprise this change removes; the operator MUST see the change before it happens
 - **WHEN** the command runs again with `--write`
 - **THEN** register `6`'s `schemas` list MUST contain `9173`, `9174` and `9177`
 - **AND** the command MUST report the number of registers actually changed
+- @e2e exclude {no screen: an occ command; asserted by RelinkRegisterSchemasCommandTest::testWriteAppliesEachRegisterWithRecoverableSchemaIds and RegisterSchemaLinkageRepairServiceTest::testRepairIsAdditiveAndNeverRemoves}
 
 #### Scenario: A single register can be targeted
 
@@ -136,3 +144,4 @@ surprise this change removes; the operator MUST see the change before it happens
 - **WHEN** `occ openregister:registers:relink-schemas --register=6 --write` runs
 - **THEN** only register `6` MUST be modified
 - **AND** the other 16 recoverable registers MUST be left unchanged
+- @e2e exclude {no screen: an occ command; asserted by RelinkRegisterSchemasCommandTest::testRegisterOptionIsCastToIntAndPassedToInspect and RegisterSchemaLinkageRepairServiceTest::testInspectCanTargetOneRegister}

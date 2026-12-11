@@ -23,7 +23,10 @@ use OCA\OpenRegister\Service\Flow\FlowRunSeeds;
 use OCA\OpenRegister\Service\Task\TaskImport;
 use OCA\OpenRegister\Service\Task\TaskSeeds;
 use OCA\OpenRegister\Service\Task\TaskServiceInterface;
+use OCA\OpenRegister\Service\Task\TaskState;
 use OCP\AppFramework\Db\DoesNotExistException;
+use OCP\Notification\IManager as INotificationManager;
+use OCP\Notification\INotification;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -32,6 +35,7 @@ use RuntimeException;
  * @covers \OCA\OpenRegister\Service\Task\TaskSeeds
  * @uses \OCA\OpenRegister\Service\Flow\FlowRunSeeds
  * @uses \OCA\OpenRegister\Service\Task\TaskImport
+ * @uses \OCA\OpenRegister\Service\Task\TaskState
  * @uses \OCA\OpenRegister\Db\Flow\FlowSelection
  * @uses \OCA\OpenRegister\Db\Task
  * @uses \OCA\OpenRegister\Db\TaskAudit
@@ -199,6 +203,46 @@ final class TaskSeedsTest extends TestCase {
 	}//end testUnseedRemovesTheCalendarCopyFirst()
 
 	/**
+	 * Unseed withdraws the notifications about the removed task, so a refresh that writes it again leaves one
+	 * 'Aan jou toegewezen' in the bell, not two; a task whose delete failed keeps its notifications.
+	 *
+	 * @return void
+	 */
+	public function testUnseedWithdrawsTheTasksNotifications(): void {
+		$bell         = $this->createMock(INotificationManager::class);
+		$notification = $this->createMock(INotification::class);
+		$runSeeds     = new FlowRunSeeds(runs: $this->runs, flows: $this->createMock(FlowMapperInterface::class));
+		$seeds        = new TaskSeeds(tasks: $this->tasks, mapper: $this->mapper, audit: $this->audit, calendar: $this->calendar, runs: $runSeeds, bell: $bell);
+		$this->mapper->method('findByUuid')->willReturn(self::task(terminal: false));
+		$bell->method('createNotification')->willReturn($notification);
+		$notification->expects($this->once())->method('setApp')->with('openregister')->willReturnSelf();
+		$notification->expects($this->once())->method('setObject')->with('object', 'task-1')->willReturnSelf();
+		$bell->expects($this->once())->method('markProcessed')->with($notification);
+
+		$this->assertTrue($seeds->unseed(uuid: 'task-1'));
+	}//end testUnseedWithdrawsTheTasksNotifications()
+
+	/**
+	 * A failed delete withdraws nothing, and a failing withdrawal still reports the task removed.
+	 *
+	 * @return void
+	 */
+	public function testUnseedWithdrawsOnlyAfterTheDelete(): void {
+		$bell     = $this->createMock(INotificationManager::class);
+		$runSeeds = new FlowRunSeeds(runs: $this->runs, flows: $this->createMock(FlowMapperInterface::class));
+		$seeds    = new TaskSeeds(tasks: $this->tasks, mapper: $this->mapper, audit: $this->audit, calendar: $this->calendar, runs: $runSeeds, bell: $bell);
+		$this->mapper->method('findByUuid')->willReturn(self::task(terminal: false));
+		$this->mapper->method('delete')->willReturnOnConsecutiveCalls(
+			$this->throwException(new RuntimeException('db')),
+			self::task(terminal: false)
+		);
+		$bell->expects($this->once())->method('createNotification')->willThrowException(new RuntimeException('bell'));
+
+		$this->assertFalse($seeds->unseed(uuid: 'task-1'));
+		$this->assertTrue($seeds->unseed(uuid: 'task-1'));
+	}//end testUnseedWithdrawsOnlyAfterTheDelete()
+
+	/**
 	 * Unseed answers true for a task already gone and false when the delete fails.
 	 *
 	 * @return void
@@ -213,4 +257,40 @@ final class TaskSeedsTest extends TestCase {
 		$this->assertTrue($this->seeds->unseed(uuid: 'gone'));
 		$this->assertFalse($this->seeds->unseed(uuid: 'task-1'));
 	}//end testUnseedReportsGoneAndFailed()
+
+	/**
+	 * The key holder is the first task holding the key, null when none does or the read fails.
+	 *
+	 * @return void
+	 */
+	public function testKeyHolderIsTheFirstHolderOrNull(): void {
+		$this->mapper->method('findByKey')->willReturnCallback(static fn (string $key): array => match ($key) {
+			'held'  => [self::task(terminal: false)],
+			'free'  => [],
+			default => throw new RuntimeException('db'),
+		});
+
+		$this->assertSame('task-1', $this->seeds->keyHolder(key: 'held'));
+		$this->assertNull($this->seeds->keyHolder(key: 'free'));
+		$this->assertNull($this->seeds->keyHolder(key: 'broken'));
+	}//end testKeyHolderIsTheFirstHolderOrNull()
+
+	/**
+	 * A state TaskState maps is accepted; an unmapped one is refused with TaskState's own message.
+	 *
+	 * @return void
+	 */
+	public function testStateRefusalIsTaskStatesOwnAnswer(): void {
+		$this->assertSame('', $this->seeds->stateRefusal(state: Task::STATE_AVAILABLE));
+
+		$expected = '';
+		try {
+			TaskState::normalise(value: 'nonsense');
+		} catch (\Throwable $e) {
+			$expected = $e->getMessage();
+		}
+
+		$this->assertNotSame('', $expected);
+		$this->assertSame($expected, $this->seeds->stateRefusal(state: 'nonsense'));
+	}//end testStateRefusalIsTaskStatesOwnAnswer()
 }//end class

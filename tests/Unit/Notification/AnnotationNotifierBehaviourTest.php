@@ -172,7 +172,7 @@ class AnnotationNotifierBehaviourTest extends TestCase
         $this->notifier(deepLinks: $deepLinks)->prepare($this->notification(params: $params), 'en');
 
         $this->assertSame($expected, $this->link);
-        $this->assertSame(['View', $expected, 'GET', true], $this->actions['view']);
+        $this->assertSame(['View', $expected, 'WEB', true], $this->actions['view']);
 
     }//end testOwnedLinkIsUsedAndMadeAbsoluteOnlyWhenRelative()
 

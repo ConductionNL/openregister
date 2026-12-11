@@ -89,6 +89,7 @@ use Psr\Log\NullLogger;
  * @spec openspec/specs/confidentiality-classification/spec.md#requirement-read-access-to-a-classified-object-must-require-tier-clearance-or-a-met-release-condition
  * @uses \OCA\OpenRegister\Db\MagicMapper\RbacMatchValue
  * @uses \OCA\OpenRegister\Service\Rbac\NarrowedAuthorization
+ * @uses \OCA\OpenRegister\Service\Rbac\NestedMatchPath
  */
 class MagicRbacConfidentialityTest extends TestCase {
 	use RecordingQueryBuilderTrait;

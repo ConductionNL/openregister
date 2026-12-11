@@ -9,6 +9,9 @@ import { expect, request as pwRequest, test } from '@playwright/test'
  * option of the import screen calls (REQ-IPC-006, task 8.4).
  *
  * @e2e data-import-export::an-exported-base-becomes-a-register
+ * @e2e data-import-export::an-administrator-sees-what-a-base-becomes-before-importing
+ * @e2e data-import-export::the-bases-record-views-become-saved-views
+ * @e2e data-import-export::an-administrator-rolls-a-base-import-back-within-seven-days
  *
  * WHAT THIS FILE PROVES. The two-table Baserow fixture
  * (tests/Fixtures/import/baserow-projecten-taken.json) is proposed as one
@@ -208,7 +211,11 @@ test.describe('the whole-base screen follows its board', () => {
 		await page.locator('[data-test="base-read"]').click()
 
 		await expect(page.locator('[data-test="base-summary"]')).toContainText('Tables: 2, rows: 5, link fields: 1')
+		// One row per source table: the type it becomes and its row count.
+		await expect(page.locator('[data-test="base-table-Projecten"] td').nth(1)).toHaveText('Projecten (new)')
+		await expect(page.locator('[data-test="base-table-Projecten"] td').nth(2)).toHaveText('2')
 		await expect(page.locator('[data-test="base-table-Taken"]')).toContainText('Taken (new)')
+		await expect(page.locator('[data-test="base-table-Taken"] td').nth(2)).toHaveText('3')
 		await expect(page.locator('[data-test="base-table-Taken"]')).toContainText('link field Project becomes a relation')
 		await expect(page.locator('[data-test="base-proposal"]')).not.toContainText('upsert')
 		await expect(page.getByText('Take over the views from Baserow as saved views (2)', { exact: true })).toBeVisible()

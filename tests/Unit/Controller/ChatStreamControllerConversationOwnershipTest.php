@@ -21,6 +21,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
+use OCA\OpenRegister\Kernel\Contracts\Value\NewConversation;
 use OCA\OpenRegister\Controller\ChatStreamController;
 use OCA\OpenRegister\Controller\Support\ChatStreamTurn;
 use OCA\OpenRegister\Mcp\Db\Agent;
@@ -81,7 +82,7 @@ class ChatStreamControllerConversationOwnershipTest extends TestCase {
 	public function testTheOwnerGetsTheConversation(): void {
 		$conversation = $this->conversationOwnedBy('alice');
 		$this->conversationMapper->method('findByUuid')->willReturn($conversation);
-		$this->conversationMapper->expects($this->never())->method('insert');
+		$this->conversationMapper->expects($this->never())->method('start');
 
 		$controller = $this->controller();
 		$result     = $this->turnConversation($controller, $this->turn('alice', 'conv-1', ''));
@@ -92,7 +93,7 @@ class ChatStreamControllerConversationOwnershipTest extends TestCase {
 
 	public function testAnotherUserIsStoppedWithForbidden(): void {
 		$this->conversationMapper->method('findByUuid')->willReturn($this->conversationOwnedBy('alice'));
-		$this->conversationMapper->expects($this->never())->method('insert');
+		$this->conversationMapper->expects($this->never())->method('start');
 
 		$controller = $this->controller();
 		try {
@@ -120,9 +121,17 @@ class ChatStreamControllerConversationOwnershipTest extends TestCase {
 		$agent->setId(7);
 		$this->agentMapper->expects($this->once())->method('findByUuid')->with('agent-1')->willReturn($agent);
 		$this->conversationMapper->expects($this->never())->method('findByUuid');
-		$this->conversationMapper->expects($this->once())->method('insert')->willReturnCallback(
-			static fn (Conversation $conversation): Conversation => $conversation
-		);
+		$this->conversationMapper->expects($this->once())->method('start')
+			->with(new NewConversation(userId: 'alice', agentId: 7, title: 'New conversation'))
+			->willReturnCallback(
+				static function (NewConversation $new): Conversation {
+					$conversation = new Conversation();
+					$conversation->setUserId($new->userId);
+					$conversation->setAgentId($new->agentId);
+					$conversation->setTitle($new->title);
+					return $conversation;
+				}
+			);
 
 		$result = $this->turnConversation($this->controller(), $this->turn('alice', '', 'agent-1'));
 

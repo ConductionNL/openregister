@@ -146,6 +146,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicRbacSupport;
  * @uses   \OCA\OpenRegister\Service\Rbac\TokenGrantNarrower
  * @uses \OCA\OpenRegister\Db\MagicMapper\RbacMatchValue
  * @uses \OCA\OpenRegister\Service\Rbac\NarrowedAuthorization
+ * @uses \OCA\OpenRegister\Service\Rbac\NestedMatchPath
  */
 class OrganisationContextTenancyTest extends TestCase {
 

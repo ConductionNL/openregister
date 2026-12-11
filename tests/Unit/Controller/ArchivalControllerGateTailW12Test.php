@@ -46,6 +46,12 @@ use Psr\Log\LoggerInterface;
  * A non-archivist and an anonymous caller are refused before anything is read or written.
  *
  * @covers \OCA\OpenRegister\Controller\ArchivalController
+ * @uses \OCA\OpenRegister\Controller\Support\ArchivalControllerServices
+ * @uses \OCA\OpenRegister\Controller\Support\ArchivalDecisions
+ * @uses \OCA\OpenRegister\Controller\Support\ArchivalMappers
+ * @uses \OCA\OpenRegister\Controller\Support\ArchivalNomination
+ * @uses \OCA\OpenRegister\Controller\Support\ControllerSession
+ * @uses \OCA\OpenRegister\Service\Archival\DestructionReviewService
  */
 class ArchivalControllerGateTailW12Test extends TestCase {
 

@@ -44,6 +44,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Service\ConditionUserResolvers
  * @uses \OCA\OpenRegister\Service\Rbac\UndeclaredPropertyConditions
  * @uses \OCA\OpenRegister\Service\Rbac\RuleColumns
+ * @uses \OCA\OpenRegister\Service\Rbac\NestedMatchPath
  */
 class MatchEnvelopeExpiresTest extends TestCase {
 

@@ -39,6 +39,7 @@ use PHPUnit\Framework\TestCase;
 
 #[CoversClass(InstanceSetEncryption::class)]
 #[UsesClass(EncryptedSetHeader::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Exchange\JobKeyRequest::class)]
 final class InstanceSetEncryptionBlockTest extends TestCase {
 
 	private ExportKeyService&MockObject $keys;

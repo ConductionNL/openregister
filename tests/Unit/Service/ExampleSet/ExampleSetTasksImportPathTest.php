@@ -22,6 +22,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 
 use OCA\OpenRegister\Db\FlowRun;
+use OCA\OpenRegister\Db\FlowMapperInterface;
 use OCA\OpenRegister\Db\FlowRunMapperInterface;
 use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Db\TaskAudit;
@@ -58,6 +59,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Db\Task
  * @uses   \OCA\OpenRegister\Db\TaskAudit
  * @uses   \OCA\OpenRegister\Service\Task\TaskSeeds
+ * @uses   \OCA\OpenRegister\Service\Flow\FlowRunSeeds
  * @uses   \OCA\OpenRegister\Db\FlowRun
  * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetTaskCalendar
@@ -123,7 +125,7 @@ class ExampleSetTasksImportPathTest extends TestCase {
 						mapper: $this->mapper,
 						audit: $this->audits,
 						calendar: $this->createMock(TaskCalendarCopyRemoverInterface::class),
-						runs: $this->createMock(FlowRunSeeds::class)
+						runs: new FlowRunSeeds(runs: $this->runs, flows: $this->createMock(FlowMapperInterface::class))
 					),
 				],
 			]

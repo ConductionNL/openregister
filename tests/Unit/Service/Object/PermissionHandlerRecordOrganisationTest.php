@@ -99,6 +99,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Rbac\TokenGrantNarrower
  * @uses   \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
  * @uses \OCA\OpenRegister\Service\Rbac\NarrowedAuthorization
+ * @uses \OCA\OpenRegister\Service\Rbac\NestedMatchPath
  */
 class PermissionHandlerRecordOrganisationTest extends TestCase {
 

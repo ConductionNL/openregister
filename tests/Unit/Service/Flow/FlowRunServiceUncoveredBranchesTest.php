@@ -141,6 +141,7 @@ class ReportingNode implements IFlowNode {
  * @uses \OCA\OpenRegister\Service\Flow\DelegatedRun
  * @uses \OCA\OpenRegister\Service\Flow\FlowCredentialIdentity
  * @uses \OCA\OpenRegister\Service\Flow\FlowDefinitionPin
+ * @uses \OCA\OpenRegister\Service\Flow\FlowStepCondition
  * @uses \OCA\OpenRegister\Service\Flow\FlowDelegationCheck
  * @uses \OCA\OpenRegister\Service\Flow\FlowEngine
  * @uses \OCA\OpenRegister\Service\Flow\FlowEngineServices

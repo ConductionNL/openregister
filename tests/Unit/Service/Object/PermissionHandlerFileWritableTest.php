@@ -25,6 +25,7 @@ use ReflectionClass;
  * @uses   \OCA\OpenRegister\Service\Object\FileWriteGuard
  * @uses   \OCA\OpenRegister\Exception\ObjectStateWriteException
  * @uses   \OCA\OpenRegister\Exception\ObjectStateMarker
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
  */
 final class PermissionHandlerFileWritableTest extends TestCase {
 

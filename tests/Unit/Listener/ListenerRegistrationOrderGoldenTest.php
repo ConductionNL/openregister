@@ -28,7 +28,7 @@ class ListenerRegistrationOrderGoldenTest extends TestCase {
 	/**
 	 * The number of event listener registrations.
 	 */
-	private const LISTENER_COUNT = 294;
+	private const LISTENER_COUNT = 296;
 
 	/**
 	 * The sha256 of every registration call, one `method|arg|arg...` line each, in order.
@@ -74,7 +74,7 @@ class ListenerRegistrationOrderGoldenTest extends TestCase {
 	 * Then RegisterFilesShareListener on RegisterUpdatedEvent (#4473: the register edit switch shares into
 	 * Files at once; 292 -> 293).
 	 */
-	private const SEQUENCE_SHA256 = 'f00e1da5d8f4fe3ee44caad50bbee9a8a5a72d9ab7f9a208f127d19514606d9b';
+	private const SEQUENCE_SHA256 = 'f6bc924163837ab8a88c19f5fa373d2732382bfe8903cb1eed4dbdfb93e964ad';
 
 	/**
 	 * The registration calls, in call order, with every argument.

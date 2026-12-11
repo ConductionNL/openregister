@@ -24,10 +24,8 @@
 
 namespace OCA\OpenRegister\Service\GraphQL;
 
-use OCA\OpenRegister\Service\PropertyAccessRequest;
-use OCA\OpenRegister\Service\PropertyWriteCheck;
+use OCA\OpenRegister\Kernel\Contracts\Core\PropertyWrite;
 use OCA\OpenRegister\Service\Object\TranslationScope;
-use OCA\OpenRegister\Service\Rbac\ExplicitRevealRules;
 use GraphQL\Deferred;
 use GraphQL\Error\Error;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -40,11 +38,9 @@ use OCA\OpenRegister\Exception\ValidationException;
 use OCA\OpenRegister\Service\Object\GetObject;
 use OCA\OpenRegister\Service\Object\ObjectFindRequest;
 use OCA\OpenRegister\Service\Object\ReadScope;
-use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
 use OCA\OpenRegister\Service\Object\RelationHandler;
 use OCA\OpenRegister\Service\Object\RelationLookup;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Service\PropertyRbacHandlerInterface;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\BoundedQueryRunInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
@@ -238,11 +234,10 @@ class GraphQLResolver {
 
 		$input = $args['input'];
 		$this->refuseForbiddenFields(
-			fields: $this->rights->propertyRbac->getUnauthorizedProperties(new PropertyWriteCheck(
-				schema: $schema,
-				request: new PropertyAccessRequest(object: [], isCreate: true),
-				incoming: $input
-			))
+			fields: $this->rights->propertyRbac->unauthorizedWrites(
+				$schema,
+				new PropertyWrite(stored: [], isCreate: true, incoming: $input)
+			)
 		);
 
 		$register = $this->findRegisterForSchema(schema: $schema);
@@ -284,12 +279,9 @@ class GraphQLResolver {
 				scope: new ReadScope(register: $register, schema: $schema)
 			);
 			$this->refuseForbiddenFields(
-				fields: $this->rights->propertyRbac->getUnauthorizedProperties(
-					new PropertyWriteCheck(
-						schema: $schema,
-						request: new PropertyAccessRequest(object: $stored->getMatchEnvelope(), isCreate: false),
-						incoming: $input
-					)
+				fields: $this->rights->propertyRbac->unauthorizedWrites(
+					$schema,
+					new PropertyWrite(stored: $stored->getMatchEnvelope(), isCreate: false, incoming: $input)
 				)
 			);
 
@@ -545,7 +537,7 @@ class GraphQLResolver {
 		}
 
 		// Explicit-reveal values are shown only through the logged single-object reveal.
-		$data = ExplicitRevealRules::maskAll(schema: $schema, object: $data);
+		$data = $this->rights->reveal->masked($schema, $data);
 
 		// Apply translation resolution: language-keyed JSONB property
 		// values collapse to a single string per the request-scoped

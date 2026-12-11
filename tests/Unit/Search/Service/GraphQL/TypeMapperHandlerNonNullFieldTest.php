@@ -32,6 +32,7 @@ use ReflectionMethod;
 
 /**
  * @covers \OCA\OpenRegister\Search\Service\GraphQL\SchemaGenerator\TypeMapperHandler
+ * @uses \OCA\OpenRegister\Search\Service\GraphQL\SchemaGenerator\AggregationTypes
  */
 final class TypeMapperHandlerNonNullFieldTest extends TestCase {
 

@@ -23,6 +23,7 @@ namespace OCA\OpenRegister\Service\Case;
 
 use OCA\OpenRegister\Db\CaseItem;
 use OCA\OpenRegister\Db\CaseItemMapperInterface;
+use OCA\OpenRegister\Db\TaskMapper;
 use OCA\OpenRegister\Kernel\Contracts\Processes\CasePlanSeedInterface;
 use OCA\OpenRegister\Service\Party\TrustedPartyReaderInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -30,7 +31,7 @@ use OCP\AppFramework\Db\DoesNotExistException;
 /**
  * Realises a declared case plan on an object for the areas above Processes.
  *
- * Composes CasePlanService::ensureItems() and the plan items of the object.
+ * Composes CasePlanService::ensureItems() and the plan items of the object, and removes what it realised.
  *
  * @spec openspec/specs/example-sets/spec.md
  */
@@ -40,8 +41,9 @@ class CasePlanSeeds implements CasePlanSeedInterface {
 	 * Constructor.
 	 *
 	 * @param CasePlanService             $plans   Ensures the declared items as the system for an app.
-	 * @param CaseItemMapperInterface     $items   Reads the items of the object.
+	 * @param CaseItemMapperInterface     $items   Reads and deletes the items of the object.
 	 * @param TrustedPartyReaderInterface $objects Reads the case object without scoping.
+	 * @param TaskMapper                  $tasks   Deletes the task that realises an item.
 	 *
 	 * @return void
 	 */
@@ -49,6 +51,7 @@ class CasePlanSeeds implements CasePlanSeedInterface {
 		private readonly CasePlanService $plans,
 		private readonly CaseItemMapperInterface $items,
 		private readonly TrustedPartyReaderInterface $objects,
+		private readonly TaskMapper $tasks,
 	) {
 	}//end __construct()
 
@@ -92,4 +95,74 @@ class CasePlanSeeds implements CasePlanSeedInterface {
 
 		return $created;
 	}//end realise()
+
+	/**
+	 * Which of these item keys still have their item on the case.
+	 *
+	 * @param string            $caseUuid The uuid of the object the plan is on.
+	 * @param array<int, string> $itemKeys The item keys an earlier realise() created.
+	 *
+	 * @return array<int, string>
+	 *
+	 * @spec openspec/specs/example-sets/spec.md
+	 */
+	public function realisedKeys(string $caseUuid, array $itemKeys): array {
+		return array_map(static fn (CaseItem $item): string => (string) $item->getItemKey(), $this->itemsOf(caseUuid: $caseUuid, itemKeys: $itemKeys));
+	}//end realisedKeys()
+
+	/**
+	 * Delete the case's items with these keys, the newest first, each after the task that realises it.
+	 *
+	 * @param string            $caseUuid The uuid of the object the plan is on.
+	 * @param array<int, string> $itemKeys The item keys an earlier realise() created.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/example-sets/spec.md
+	 */
+	public function unrealise(string $caseUuid, array $itemKeys): void {
+		foreach (array_reverse($this->itemsOf(caseUuid: $caseUuid, itemKeys: $itemKeys)) as $item) {
+			$this->deleteRealisationTask(item: $item);
+			$this->items->delete($item);
+		}
+	}//end unrealise()
+
+	/**
+	 * The case's items with these keys, in the mapper's order.
+	 *
+	 * @param string            $caseUuid The uuid of the object the plan is on.
+	 * @param array<int, string> $itemKeys The item keys.
+	 *
+	 * @return array<int, CaseItem>
+	 */
+	private function itemsOf(string $caseUuid, array $itemKeys): array {
+		$keys = array_map('strval', $itemKeys);
+
+		return array_values(
+			array_filter(
+				$this->items->findByObject(objectUuid: $caseUuid),
+				static fn (CaseItem $item): bool => in_array((string) $item->getItemKey(), $keys, true)
+			)
+		);
+	}//end itemsOf()
+
+	/**
+	 * Delete the task that realises an item, when a task does; a task already gone is left alone.
+	 *
+	 * @param CaseItem $item The item.
+	 *
+	 * @return void
+	 */
+	private function deleteRealisationTask(CaseItem $item): void {
+		$uuid = trim((string) $item->getRealisationUuid());
+		if ($item->getRealisationKind() !== CaseItem::REALISATION_TASK || $uuid === '') {
+			return;
+		}
+
+		try {
+			$this->tasks->delete($this->tasks->findByUuid(uuid: $uuid));
+		} catch (DoesNotExistException) {
+			return;
+		}
+	}//end deleteRealisationTask()
 }//end class

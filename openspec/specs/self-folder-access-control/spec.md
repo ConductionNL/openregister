@@ -16,6 +16,7 @@ Every non-empty numeric `@self.folder` write SHALL be denied by default unless a
 - **WHEN** the helper encounters that failure
 - **THEN** the bind MUST be denied (translated to `FolderAccessDeniedException`)
 - **AND** the bind MUST NOT silently auto-create or proceed
+- @e2e exclude no screen: no editor sends @self.folder, it is an API field; asserted by ObjectServiceFolderRevalidationTest::testAnErrorInsideTheFolderCheckRefusesTheSave and FolderManagementHandlerFolderBindGoldenTest::testLookupErrorIsRefusedWithTheCause
 
 ### Requirement: Definition of "self"
 
@@ -31,12 +32,14 @@ The implementation MUST resolve "self" — the actor whose access governs the bi
 - **GIVEN** the session user is `alice` and `bob` is passed as the explicit `$currentUser`, where `bob` has read access to folder `42` and `alice` does not
 - **WHEN** `createObjectFolderById($objectEntity, $bob)` runs
 - **THEN** the bind succeeds because `bob`'s access is checked, not `alice`'s
+- @e2e exclude service-level actor precedence with no screen; asserted by SaveObjectSelfFolderGoldenTest::testAReadableFolderIdIsBoundForTheActingUser and ObjectServiceFolderRevalidationTest::testANumericBindingIsCheckedForTheActingUser
 
 #### Scenario: No user in context denies the bind
 - **GIVEN** no `IUser` is passed and `IUserSession::getUser()` returns `null` (e.g. an unauthenticated job that nonetheless has `@self.folder` set to a numeric ID)
 - **WHEN** `createObjectFolderById()` runs
 - **THEN** `FolderAccessDeniedException` is thrown
 - **AND** no folder is auto-created
+- @e2e exclude a userless context has no browser; asserted by FolderManagementHandlerFolderBindGoldenTest::testNoActorIsRefusedAsSystem and FolderManagementHandlerSystemContextTest::testUserlessRequestOutsideASystemScopeIsStillDenied
 
 ### Requirement: `@self.folder` writes require read access to the target folder
 
@@ -46,26 +49,31 @@ When an object is saved with a non-empty, numeric value for `@self.folder` (or t
 - **GIVEN** user `alice` has read access to folder node `42` (owned by her, or shared with her with read permissions)
 - **WHEN** `alice` POSTs an object with `@self.folder: "42"`
 - **THEN** the save succeeds, the stored object's `folder` equals `"42"`, and `createObjectFolderById()` returns the existing folder without creating a new one
+- @e2e exclude no screen: no editor sends @self.folder, it is an API field; asserted by SaveObjectSelfFolderGoldenTest::testAReadableFolderIdIsBoundForTheActingUser and FolderManagementHandlerFolderBindGoldenTest::testReadableFolderIsAllowedWithoutAudit
 
 #### Scenario: Binding to a folder the user cannot read fails with 403
 - **GIVEN** user `alice` has no access to folder node `99` (owned by `bob`, not shared with `alice`)
 - **WHEN** `alice` POSTs an object with `@self.folder: "99"`
 - **THEN** the HTTP response is 403, the response body identifies the error as a folder-access denial, and no object is persisted
+- @e2e exclude no screen: no editor sends @self.folder, it is an API field; asserted by SaveObjectSelfFolderGoldenTest::testAnUnreadableFolderIsRefused and ObjectsControllerTest::testCreateReturns403WithStructuredBodyOnFolderAccessDenied
 
 #### Scenario: Binding to a non-existent folder ID fails with 403
 - **GIVEN** node ID `999999` does not exist in the Nextcloud filesystem
 - **WHEN** any user POSTs an object with `@self.folder: "999999"`
 - **THEN** the HTTP response is 403, no folder is created, and no object is persisted
+- @e2e exclude no screen: no editor sends @self.folder, it is an API field; asserted by FolderManagementHandlerFolderBindGoldenTest::testLookupErrorIsRefusedWithTheCause and ObjectServiceFolderRevalidationTest::testALookupErrorRefusesTheSave
 
 #### Scenario: Binding to a file (not a folder) fails with 403
 - **GIVEN** node `51` exists but is a file, not a folder
 - **WHEN** any user POSTs an object with `@self.folder: "51"`
 - **THEN** the HTTP response is 403 and no object is persisted
+- @e2e exclude no screen: no editor sends @self.folder, it is an API field; asserted by SaveObjectSelfFolderGoldenTest::testAFileIdIsRefused and FolderManagementHandlerFolderBindGoldenTest::testFileIsRefused
 
 #### Scenario: Binding to a trashed / deleted folder fails with 403
 - **GIVEN** folder `77` was readable yesterday but has since been moved to the user's trash
 - **WHEN** the user POSTs an object with `@self.folder: "77"`
 - **THEN** the save fails with `FolderAccessDeniedException` mapped to HTTP 403
+- @e2e exclude no screen: no editor sends @self.folder, it is an API field; a trashed folder is outside the user's mount; asserted by SaveObjectSelfFolderGoldenTest::testAFolderOutsideTheUsersMountIsRefusedAndNotBound and FolderManagementHandlerFolderBindGoldenTest::testFolderOutsideTheMountIsRefused
 
 ### Requirement: Empty and legacy non-numeric folder values preserve auto-create behaviour
 
@@ -79,6 +87,7 @@ When `ObjectEntity::getFolder()` is empty OR is a non-numeric string (legacy pat
 - **GIVEN** an entity with `folder = "legacy/path/string"` (non-numeric)
 - **WHEN** the save pipeline invokes `createObjectFolderById()`
 - **THEN** no access check runs, a new folder is auto-created, the legacy string is replaced with the new numeric node ID, and no exception is thrown
+- @e2e exclude no screen: no editor sends @self.folder, it is an API field; asserted by SaveObjectSelfFolderGoldenTest::testASignedOrFractionalValueIsNotTreatedAsAnId and FolderManagementHandlerFolderBindGoldenTest::testAutoCreateRecordsTheFolderAgainstTheValueRead
 
 ### Requirement: `FolderAccessDeniedException` is the canonical denial signal
 
@@ -90,6 +99,7 @@ The HTTP status code SHALL be exposed as a class constant `FolderAccessDeniedExc
 - **WHEN** the codebase is analysed
 - **THEN** `OCA\OpenRegister\Exception\FolderAccessDeniedException` exists, extends `\Exception`, and is the parent class (no deeper hierarchy)
 - **AND** `FolderAccessDeniedException::HTTP_STATUS` is defined as the integer `403`
+- @e2e exclude a code-structure rule with no behaviour to drive; asserted by FolderAccessDeniedExceptionTest::testCarriesAttemptedFolderId
 
 #### Scenario: Controller returns HTTP 403 with minimal structured body
 - **GIVEN** any save path (`create`, `update`, or `postPatch`) throws `FolderAccessDeniedException`
@@ -97,6 +107,7 @@ The HTTP status code SHALL be exposed as a class constant `FolderAccessDeniedExc
 - **THEN** the status is 403
 - **AND** the body contains `error: "folder_access_denied"`
 - **AND** the body MUST NOT contain the attempted folder ID under a `folder` key or any other key
+- @e2e exclude no screen: no editor sends @self.folder, it is an API field; asserted by ObjectsControllerTest::testCreateReturns403WithStructuredBodyOnFolderAccessDenied, ::testUpdateReturns403WithStructuredBodyOnFolderAccessDenied and ::testPostPatchReturns403WithStructuredBodyOnFolderAccessDenied
 
 ### Requirement: Denial produces an audit-trail entry
 
@@ -105,11 +116,13 @@ On every `FolderAccessDeniedException` thrown from `createObjectFolderById()`, t
 #### Scenario: Denial creates audit-trail entry
 - **WHEN** `alice` triggers a denial by requesting cross-tenant folder `99`
 - **THEN** `AuditTrailMapper::findByAction("folder_access_denied")` returns at least one entry with actor `alice`, folder `99`, and a timestamp within the last few seconds of the attempt
+- @e2e exclude no screen: no editor sends @self.folder, it is an API field; asserted by FolderAccessDenialTest::testRecordsTheDeniedFolderUnderTheActingUserAndTheObjectScope
 
 #### Scenario: Audit-write failure does not swallow denial
 - **GIVEN** the audit-trail mapper is temporarily failing
 - **WHEN** a denial occurs
 - **THEN** `FolderAccessDeniedException` is still thrown, a warning is logged, and no object is persisted
+- @e2e exclude an audit-write failure cannot be caused from a browser; asserted by FolderManagementHandlerSoftPathsDirectTest::testAFailedDenialAuditIsAWarningNamingTheDenial
 
 ### Requirement: System/cron contexts without a session user are unaffected when they do not set `@self.folder`
 
@@ -119,11 +132,13 @@ The access check SHALL only execute when `ObjectEntity::getFolder()` is non-empt
 - **GIVEN** `TransferCheckJob` creates an object through the save pipeline with no `@self.folder` set
 - **WHEN** the job runs
 - **THEN** auto-create runs, no access check is invoked, and no `FolderAccessDeniedException` is thrown
+- @e2e exclude a background job has no screen; asserted by SaveObjectSelfFolderGoldenTest::testAnEmptyOrAbsentFolderLeavesTheStoredOne and FolderManagementHandlerFolderBindGoldenTest::testAutoCreateRecordsTheFolderAgainstTheValueRead
 
 #### Scenario: System context explicitly passing IUser can bind
 - **GIVEN** a service-layer caller invokes `createObjectFolderById($objectEntity, $currentUser)` with `$currentUser` being a user who has read access to the requested folder
 - **WHEN** the method runs
 - **THEN** the access check uses the passed-in `$currentUser` rather than the session user, and the bind succeeds
+- @e2e exclude a system context has no screen; asserted by FolderManagementHandlerSystemContextTest::testSystemContextStillChecksTheFolder and ::testSystemContextResolvesTheAppPrincipal
 
 ### Requirement: `getNodeById()` retains root-folder fallback for non-binding callers
 
@@ -133,11 +148,13 @@ The change SHALL NOT modify `FolderManagementHandler::getNodeById()`'s existing 
 - **GIVEN** an anonymous public download path calls `getNodeById($fileId)` for a file owned by another user
 - **WHEN** the user-folder lookup returns empty
 - **THEN** the root-folder fallback resolves the node and the download continues (unchanged pre-existing behaviour)
+- @e2e exclude an anonymous file download of another user's node is a file-service path with no OpenRegister screen; asserted by FolderManagementHandlerFolderLookupGoldenTest::testANodeIsLookedUpInTheUserFolderThenTheRoot
 
 #### Scenario: Binding path does not use root fallback
 - **GIVEN** `alice` POSTs with `@self.folder: "<bob's-folder-id>"` where the folder is not mounted in `alice`'s user folder
 - **WHEN** `createObjectFolderById()` attempts to resolve the ID
 - **THEN** the lookup fails (user-folder miss, no fallback), and `FolderAccessDeniedException` is thrown
+- @e2e exclude no screen: no editor sends @self.folder, it is an API field; asserted by FolderManagementHandlerFolderBindGoldenTest::testFolderOutsideTheMountIsRefused and SaveObjectSelfFolderGoldenTest::testAFolderOutsideTheUsersMountIsRefusedAndNotBound
 
 #### Limitations
 

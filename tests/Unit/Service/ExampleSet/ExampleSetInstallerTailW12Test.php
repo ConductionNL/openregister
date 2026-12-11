@@ -119,6 +119,17 @@ use OCA\OpenRegister\Service\ExampleSet\ExampleSetCatalogue;
  * @uses   \OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallInput
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetChanges
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRemover
+ * @uses \OCA\OpenRegister\Service\ExampleSet\AttachedFile
+ * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetConfigKey
+ * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetConfigValue
+ * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetFollowedEntry
+ * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetMadeEntry
+ * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetPathValue
+ * @uses \OCA\OpenRegister\Service\ExampleSet\FileAttachRun
+ * @uses \OCA\OpenRegister\Service\ExampleSet\LocalFile
+ * @uses \OCA\OpenRegister\Service\ExampleSet\UserPreferenceKey
+ * @uses \OCA\OpenRegister\Service\File\FileTarget
+ * @uses \OCA\OpenRegister\Service\File\FileUpload
  */
 final class ExampleSetInstallerTailW12Test extends ExampleSetTestCase {
 

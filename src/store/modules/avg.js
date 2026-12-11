@@ -133,6 +133,37 @@ export const CASE_LIFECYCLE_TRANSITIONS = Object.freeze([
 ])
 
 /**
+ * The case schema's lifecycle transitions as `{ action, from, to, guarded? }`,
+ * read from its `x-openregister-lifecycle` annotation (top level or under
+ * `configuration`), so a state an operator adds or renames in the register
+ * configuration shows its buttons without a code change. `guarded` names the
+ * field a server-side guard needs; it is kept from the built-in mirror for an
+ * action of the same name. Null when the schema declares no transitions.
+ *
+ * @param {object|null} schema A `GET /api/schemas/{id}` body.
+ * @return {Array<object>|null}
+ * @spec openspec/specs/dsar-case-lifecycle/spec.md#requirement-configurable-n-state-case-status-graph
+ */
+export function lifecycleTransitions(schema) {
+	const annotation = schema?.['x-openregister-lifecycle']
+		?? schema?.configuration?.['x-openregister-lifecycle']
+	const declared = annotation?.transitions
+	if (!declared || typeof declared !== 'object' || Array.isArray(declared)) {
+		return null
+	}
+	const transitions = Object.entries(declared)
+		.filter(([, tr]) => tr && typeof tr.to === 'string' && tr.to !== '')
+		.map(([action, tr]) => {
+			const from = Array.isArray(tr.from) ? tr.from.map(String) : (typeof tr.from === 'string' ? [tr.from] : [])
+			const mirrored = CASE_LIFECYCLE_TRANSITIONS.find((m) => m.action === action)
+			return mirrored?.guarded
+				? { action, from, to: tr.to, guarded: mirrored.guarded }
+				: { action, from, to: tr.to }
+		})
+	return transitions.length > 0 ? transitions : null
+}
+
+/**
  * Case status vocabulary (mirrors the `status` enum on the
  * `dataSubjectRequest` schema). Used to populate the status filter select.
  */
@@ -342,6 +373,8 @@ export const useAvgStore = defineStore('avg', {
 		cases: [],
 		activeCase: null,
 		activePolicyPack: null,
+		// The case schema's declared transitions (null until read, or when unreadable).
+		caseLifecycle: null,
 		loading: false,
 		error: null,
 	}),
@@ -357,6 +390,13 @@ export const useAvgStore = defineStore('avg', {
 		getCases: (state) => state.cases,
 		getActiveCase: (state) => state.activeCase,
 		getActivePolicyPack: (state) => state.activePolicyPack,
+		/**
+		 * The case transitions to offer: the schema's declared graph once read,
+		 * else the built-in mirror.
+		 *
+		 * @param {object} state
+		 */
+		getCaseTransitions: (state) => state.caseLifecycle ?? CASE_LIFECYCLE_TRANSITIONS,
 		/**
 		 * @param {object} state
 		 */
@@ -597,6 +637,26 @@ export const useAvgStore = defineStore('avg', {
 		// business logic lives here — the lifecycle, guards, deadlines,
 		// and seams stay declarative + server-side.
 		// -------------------------------------------------------------
+
+		/**
+		 * Read the case schema's lifecycle so the buttons follow the register
+		 * configuration. A failed read keeps the built-in mirror (the server's
+		 * transition endpoint stays authoritative either way).
+		 *
+		 * @return {Promise<Array<object>|null>}
+		 * @spec openspec/specs/dsar-case-lifecycle/spec.md#requirement-configurable-n-state-case-status-graph
+		 */
+		async fetchCaseLifecycle() {
+			try {
+				const response = await axios.get(
+					generateUrl(`/apps/openregister/api/schemas/${encodeURIComponent(CASE_SCHEMA_SLUG)}`),
+				)
+				this.caseLifecycle = lifecycleTransitions(response.data)
+			} catch {
+				this.caseLifecycle = null
+			}
+			return this.caseLifecycle
+		},
 
 		/**
 		 * List tracked DSAR cases (RBAC + tenant scoped server-side).

@@ -7,7 +7,7 @@
             "notification.createAction []",
             "action3.setParsedLabel [\"t(View|[])\"]",
             "action3.setPrimary [true]",
-            "action3.setLink [\"abs:openregister.dashboard.page[]#/configurations/42\",\"GET\"]",
+            "action3.setLink [\"abs:openregister.dashboard.page[]#/configurations/42\",\"WEB\"]",
             "notification.addParsedAction []"
         ],
         "bare": [
@@ -27,7 +27,7 @@
             "notification.createAction []",
             "action3.setParsedLabel [\"t(View|[])\"]",
             "action3.setPrimary [true]",
-            "action3.setLink [\"abs:openregister.dashboard.page[]#/configurations/0\",\"GET\"]",
+            "action3.setLink [\"abs:openregister.dashboard.page[]#/configurations/0\",\"WEB\"]",
             "notification.addParsedAction []"
         ],
         "text flag": [
@@ -47,7 +47,7 @@
             "notification.createAction []",
             "action3.setParsedLabel [\"t(View|[])\"]",
             "action3.setPrimary [true]",
-            "action3.setLink [\"abs:openregister.dashboard.page[]#/configurations/42\",\"GET\"]",
+            "action3.setLink [\"abs:openregister.dashboard.page[]#/configurations/42\",\"WEB\"]",
             "notification.addParsedAction []"
         ],
         "blank name": [
@@ -136,7 +136,7 @@
             "notification.createAction []",
             "action3.setParsedLabel [\"t(Open files|[])\"]",
             "action3.setPrimary [true]",
-            "action3.setLink [\"abs:files.view.index[]?dir=%2FReports%2Fx\",\"GET\"]",
+            "action3.setLink [\"abs:files.view.index[]?dir=%2FReports%2Fx\",\"WEB\"]",
             "notification.addParsedAction []"
         ],
         "bare": [
@@ -146,7 +146,7 @@
             "notification.createAction []",
             "action3.setParsedLabel [\"t(Open files|[])\"]",
             "action3.setPrimary [true]",
-            "action3.setLink [\"abs:files.view.index[]?dir=%2FReports\",\"GET\"]",
+            "action3.setLink [\"abs:files.view.index[]?dir=%2FReports\",\"WEB\"]",
             "notification.addParsedAction []"
         ],
         "blank": [
@@ -166,7 +166,7 @@
             "notification.createAction []",
             "action3.setParsedLabel [\"t(Open files|[])\"]",
             "action3.setPrimary [true]",
-            "action3.setLink [\"abs:files.view.index[]?dir=%2FReports\",\"GET\"]",
+            "action3.setLink [\"abs:files.view.index[]?dir=%2FReports\",\"WEB\"]",
             "notification.addParsedAction []"
         ],
         "plain": [
@@ -176,7 +176,7 @@
             "notification.createAction []",
             "action3.setParsedLabel [\"t(Open files|[])\"]",
             "action3.setPrimary [true]",
-            "action3.setLink [\"abs:files.view.index[]?dir=%2FR\",\"GET\"]",
+            "action3.setLink [\"abs:files.view.index[]?dir=%2FR\",\"WEB\"]",
             "notification.addParsedAction []"
         ],
         "collaborators": [
@@ -186,7 +186,7 @@
             "notification.createAction []",
             "action3.setParsedLabel [\"t(Open files|[])\"]",
             "action3.setPrimary [true]",
-            "action3.setLink [\"abs:files.view.index[]?dir=%2FReports%2Fx\",\"GET\"]",
+            "action3.setLink [\"abs:files.view.index[]?dir=%2FReports%2Fx\",\"WEB\"]",
             "notification.addParsedAction []"
         ],
         "blank name": [
@@ -196,7 +196,7 @@
             "notification.createAction []",
             "action3.setParsedLabel [\"t(Open files|[])\"]",
             "action3.setPrimary [true]",
-            "action3.setLink [\"abs:files.view.index[]?dir=%2FReports\",\"GET\"]",
+            "action3.setLink [\"abs:files.view.index[]?dir=%2FReports\",\"WEB\"]",
             "notification.addParsedAction []"
         ],
         "known user": [
@@ -206,7 +206,7 @@
             "notification.createAction []",
             "action3.setParsedLabel [\"t(Open files|[])\"]",
             "action3.setPrimary [true]",
-            "action3.setLink [\"abs:files.view.index[]?dir=%2FReports\",\"GET\"]",
+            "action3.setLink [\"abs:files.view.index[]?dir=%2FReports\",\"WEB\"]",
             "notification.addParsedAction []"
         ],
         "no user": [
@@ -216,7 +216,7 @@
             "notification.createAction []",
             "action3.setParsedLabel [\"t(Open files|[])\"]",
             "action3.setPrimary [true]",
-            "action3.setLink [\"abs:files.view.index[]?dir=%2FReports\",\"GET\"]",
+            "action3.setLink [\"abs:files.view.index[]?dir=%2FReports\",\"WEB\"]",
             "notification.addParsedAction []"
         ],
         "unknown user": [
@@ -226,7 +226,7 @@
             "notification.createAction []",
             "action3.setParsedLabel [\"t(Open files|[])\"]",
             "action3.setPrimary [true]",
-            "action3.setLink [\"abs:files.view.index[]?dir=%2FReports\",\"GET\"]",
+            "action3.setLink [\"abs:files.view.index[]?dir=%2FReports\",\"WEB\"]",
             "notification.addParsedAction []"
         ]
     },
@@ -295,7 +295,7 @@
             "notification.createAction []",
             "action3.setParsedLabel [\"t(Open files|[])\"]",
             "action3.setPrimary [true]",
-            "action3.setLink [\"abs:files.view.index[]?dir=%2FReports%2Fx\",\"GET\"]",
+            "action3.setLink [\"abs:files.view.index[]?dir=%2FReports%2Fx\",\"WEB\"]",
             "notification.addParsedAction []"
         ],
         "bare": [
@@ -305,7 +305,7 @@
             "notification.createAction []",
             "action3.setParsedLabel [\"t(Open files|[])\"]",
             "action3.setPrimary [true]",
-            "action3.setLink [\"abs:files.view.index[]?dir=%2FAudit%20exports\",\"GET\"]",
+            "action3.setLink [\"abs:files.view.index[]?dir=%2FAudit%20exports\",\"WEB\"]",
             "notification.addParsedAction []"
         ],
         "blank": [
@@ -315,7 +315,7 @@
             "notification.createAction []",
             "action3.setParsedLabel [\"t(Open files|[])\"]",
             "action3.setPrimary [true]",
-            "action3.setLink [\"abs:files.view.index[]?dir=%2FAudit%20exports\",\"GET\"]",
+            "action3.setLink [\"abs:files.view.index[]?dir=%2FAudit%20exports\",\"WEB\"]",
             "notification.addParsedAction []"
         ],
         "other": [
@@ -325,7 +325,7 @@
             "notification.createAction []",
             "action3.setParsedLabel [\"t(Open files|[])\"]",
             "action3.setPrimary [true]",
-            "action3.setLink [\"abs:files.view.index[]?dir=%2FAudit%20exports%2Fx\",\"GET\"]",
+            "action3.setLink [\"abs:files.view.index[]?dir=%2FAudit%20exports%2Fx\",\"WEB\"]",
             "notification.addParsedAction []"
         ],
         "text flag": [
@@ -335,7 +335,7 @@
             "notification.createAction []",
             "action3.setParsedLabel [\"t(Open files|[])\"]",
             "action3.setPrimary [true]",
-            "action3.setLink [\"abs:files.view.index[]?dir=%2FAudit%20exports\",\"GET\"]",
+            "action3.setLink [\"abs:files.view.index[]?dir=%2FAudit%20exports\",\"WEB\"]",
             "notification.addParsedAction []"
         ],
         "plain": [
@@ -345,7 +345,7 @@
             "notification.createAction []",
             "action3.setParsedLabel [\"t(Open files|[])\"]",
             "action3.setPrimary [true]",
-            "action3.setLink [\"abs:files.view.index[]?dir=%2FR\",\"GET\"]",
+            "action3.setLink [\"abs:files.view.index[]?dir=%2FR\",\"WEB\"]",
             "notification.addParsedAction []"
         ],
         "collaborators": [
@@ -355,7 +355,7 @@
             "notification.createAction []",
             "action3.setParsedLabel [\"t(Open files|[])\"]",
             "action3.setPrimary [true]",
-            "action3.setLink [\"abs:files.view.index[]?dir=%2FReports%2Fx\",\"GET\"]",
+            "action3.setLink [\"abs:files.view.index[]?dir=%2FReports%2Fx\",\"WEB\"]",
             "notification.addParsedAction []"
         ],
         "blank name": [
@@ -365,7 +365,7 @@
             "notification.createAction []",
             "action3.setParsedLabel [\"t(Open files|[])\"]",
             "action3.setPrimary [true]",
-            "action3.setLink [\"abs:files.view.index[]?dir=%2FAudit%20exports\",\"GET\"]",
+            "action3.setLink [\"abs:files.view.index[]?dir=%2FAudit%20exports\",\"WEB\"]",
             "notification.addParsedAction []"
         ],
         "known user": [
@@ -375,7 +375,7 @@
             "notification.createAction []",
             "action3.setParsedLabel [\"t(Open files|[])\"]",
             "action3.setPrimary [true]",
-            "action3.setLink [\"abs:files.view.index[]?dir=%2FAudit%20exports\",\"GET\"]",
+            "action3.setLink [\"abs:files.view.index[]?dir=%2FAudit%20exports\",\"WEB\"]",
             "notification.addParsedAction []"
         ],
         "no user": [
@@ -385,7 +385,7 @@
             "notification.createAction []",
             "action3.setParsedLabel [\"t(Open files|[])\"]",
             "action3.setPrimary [true]",
-            "action3.setLink [\"abs:files.view.index[]?dir=%2FAudit%20exports\",\"GET\"]",
+            "action3.setLink [\"abs:files.view.index[]?dir=%2FAudit%20exports\",\"WEB\"]",
             "notification.addParsedAction []"
         ],
         "unknown user": [
@@ -395,7 +395,7 @@
             "notification.createAction []",
             "action3.setParsedLabel [\"t(Open files|[])\"]",
             "action3.setPrimary [true]",
-            "action3.setLink [\"abs:files.view.index[]?dir=%2FAudit%20exports\",\"GET\"]",
+            "action3.setLink [\"abs:files.view.index[]?dir=%2FAudit%20exports\",\"WEB\"]",
             "notification.addParsedAction []"
         ]
     },

@@ -59,6 +59,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Db\TypedFieldsJson
  * @uses \OCA\OpenRegister\Service\Flow\FlowRunSignals
  * @uses \OCA\OpenRegister\Service\Flow\RunSignal
+ * @uses \OCA\OpenRegister\Exception\FlowSignalRefused
  */
 class FlowRunSignalByKeyTest extends TestCase {
 

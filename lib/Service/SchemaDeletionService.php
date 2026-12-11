@@ -27,7 +27,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service;
 
-use OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectTablesInterface;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 use OCA\OpenRegister\Db\Register;
@@ -87,13 +87,6 @@ class SchemaDeletionService implements SchemaTeardownInterface {
 	 * @var string
 	 */
 	public const ACTION_CASCADE_DELETE = 'schema.cascade_delete';
-
-	/**
-	 * Audit action recorded once for a teardown an operator forced.
-	 *
-	 * @var string
-	 */
-	public const ACTION_FORCED_TEARDOWN = 'schema.teardown_forced';
 
 	/**
 	 * Trigger context for objects removed because their schema is being deleted.
@@ -738,8 +731,8 @@ class SchemaDeletionService implements SchemaTeardownInterface {
 		$uuids = [];
 		foreach ($this->teardownGuard()->rows->all(register: $run->register, schema: $schema) as $object) {
 			$context = (['snapshot' => $object->jsonSerialize()] + $baseContext);
-			$this->stores->auditTrailMapper->recordObjectEvent(
-				event: new ObjectAuditEvent(object: $object, action: self::ACTION_CASCADE_DELETE, context: $context)
+			$this->stores->auditTrailMapper->writeObjectEvent(
+				entry: new ObjectAuditEntry(object: $object, action: self::ACTION_CASCADE_DELETE, context: $context)
 			);
 			if ($object->getUuid() !== null) {
 				$uuids[] = (string)$object->getUuid();

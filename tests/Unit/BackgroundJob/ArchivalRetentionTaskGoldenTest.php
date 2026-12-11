@@ -67,6 +67,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
  * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
  * @uses \OCA\OpenRegister\Service\Archival\ArchivalContainment
  * @uses \OCA\OpenRegister\Service\Archival\ArchivalParties
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
 class ArchivalRetentionTaskGoldenTest extends TestCase
 {

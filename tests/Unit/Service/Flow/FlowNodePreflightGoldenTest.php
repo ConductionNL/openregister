@@ -44,6 +44,7 @@ use UnexpectedValueException;
  * @uses \OCA\OpenRegister\Service\Flow\FlowGraph
  * @uses \OCA\OpenRegister\Service\Flow\FlowPreflightStep
  * @uses \OCA\OpenRegister\Service\Flow\FlowEdgeConditions
+ * @uses \OCA\OpenRegister\Service\Flow\FlowStepCondition
  */
 class FlowNodePreflightGoldenTest extends TestCase {
 

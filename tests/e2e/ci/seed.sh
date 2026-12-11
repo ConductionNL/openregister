@@ -140,6 +140,55 @@ fi
 php occ app:enable deck
 echo 'enabled deck'
 
+# Talk (spreed), the talk integration's required app (integration-talk,
+# integration-talk-tab.spec.ts): without it a record has no Chat tab and there
+# are no rooms to link. The app store's release for Nextcloud 34, pinned the
+# same way as Calendar.
+if [ ! -d apps/spreed ]; then
+	curl -sSfL --max-time 300 https://github.com/nextcloud-releases/spreed/releases/download/v24.0.9/spreed-v24.0.9.tar.gz | tar xz -C apps
+fi
+php occ app:enable spreed
+echo 'enabled spreed'
+
+# Collectives, the collectives integration's required app (integration-collectives,
+# integration-collectives-tab.spec.ts): without it a record has no Knowledge tab
+# and the picker has no pages. Needs Teams (circles), which Nextcloud ships
+# enabled. The app store's release for Nextcloud 34, pinned the same way.
+if [ ! -d apps/collectives ]; then
+	curl -sSfL --max-time 300 https://github.com/nextcloud/collectives/releases/download/v4.8.0/collectives-4.8.0.tar.gz | tar xz -C apps
+fi
+php occ app:enable circles
+php occ app:enable collectives
+echo 'enabled collectives'
+
+# An app that ships a credential-provider declaration (fixtures/e2ecredentials:
+# an info.xml and lib/Settings/credential-providers.json, no code). Copied in
+# and left DISABLED: only declared-credential-providers.spec.ts enables it, for
+# its own tests, so no other spec sees its declarations.
+if [ ! -d apps/e2ecredentials ]; then
+	cp -r "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/fixtures/e2ecredentials" apps/e2ecredentials
+fi
+echo 'placed the e2ecredentials stand-in (disabled)'
+
+# An app that declares one of its own events for the webhooks
+# (fixtures/e2ewebhookevents: boot() calls AppWebhookEvents::declare() and one
+# admin route dispatches the event). Copied in and left DISABLED: only
+# app-declared-webhook-events.spec.ts enables it, for its own tests.
+if [ ! -d apps/e2ewebhookevents ]; then
+	cp -r "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/fixtures/e2ewebhookevents" apps/e2ewebhookevents
+fi
+echo 'placed the e2ewebhookevents stand-in (disabled)'
+
+# A stand-in for the OpenAnonymiser light ExApp (fixtures/openanonymiser_light:
+# an info.xml, no code). OpenRegister detects the ExApp by asking the app
+# manager whether that app id is enabled. Copied in and left DISABLED: only
+# anonymiser-backend-detection.spec.ts enables it, for its own test, and
+# disables it again, so every other spec sees an instance without the ExApp.
+if [ ! -d apps/openanonymiser_light ]; then
+	cp -r "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/fixtures/openanonymiser_light" apps/openanonymiser_light
+fi
+echo 'placed the openanonymiser_light stand-in (disabled)'
+
 echo 'e2e seed complete'
 
 # ── Settle the demo-data decision ────────────────────────────────────────────

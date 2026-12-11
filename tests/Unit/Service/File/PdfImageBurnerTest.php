@@ -96,6 +96,30 @@ final class PdfImageBurnerTest extends TestCase {
 		$this->assertNotContains("\0\0\0", PdfImageFixture::pixels($samples, 3, [50, 0, 63, 20]), 'Outside the region nothing is filled.');
 	}//end testAJpegPageImageIsReplacedByAFlateRasterWithTheRegionFilled()
 
+	public function testAnAscii85WrappedJpegIsReadAndBurned(): void {
+		$source = PdfImageFixture::onePage(PdfImageFixture::ascii85JpegImage());
+
+		$pages = (new PdfImageBurner(new ImageBurner()))->pageImages($source, 'reportlab.pdf');
+		$this->assertSame([], $pages['skipped'], 'An ASCII85 + DCT image reaches the detectors.');
+
+		$out = self::burn($source, [self::region(x: 0.5, y: 0.5)]);
+		$this->assertStringNotContainsString(substr(PdfImageFixture::ascii85(PdfImageFixture::jpeg()), 0, 200), $out, 'The original encoded JPEG is absent from the output.');
+		$image = PdfImageFixture::pageImages($out)['Im1'];
+		$this->assertSame('/FlateDecode', trim((string)$image['Filter']));
+		$samples = (string)$image->get_stream(false);
+		$this->assertSame(["\0\0\0"], PdfImageFixture::pixels($samples, 3, [32, 32, 47, 47]), 'The region is one opaque fill.');
+	}//end testAnAscii85WrappedJpegIsReadAndBurned()
+
+	public function testAscii85DecodesTheReferenceForms(): void {
+		$this->assertSame('Man ', PdfImageBurner::ascii85('9jqo^'));
+		$this->assertSame('Man ', PdfImageBurner::ascii85("<~9jq\no^~>"));
+		$this->assertSame("\0\0\0\0Man", PdfImageBurner::ascii85('z9jqo~>'));
+		$bytes = random_bytes(1001);
+		$this->assertSame($bytes, PdfImageBurner::ascii85(PdfImageFixture::ascii85($bytes)));
+		$this->assertNull(PdfImageBurner::ascii85('9jq{o'));
+		$this->assertNull(PdfImageBurner::ascii85('9jqo^9'));
+	}//end testAscii85DecodesTheReferenceForms()
+
 	public function testAGrayFlateImageStaysGrayAndKeepsItsOtherPixels(): void {
 		$source = PdfImageFixture::onePage(PdfImageFixture::rawImage('/DeviceGray', 1));
 
@@ -234,6 +258,10 @@ final class PdfImageBurnerTest extends TestCase {
 			'samples that do not fill the image' => [
 				PdfImageFixture::stream('/Type /XObject /Subtype /Image /Width 64 /Height 64 /ColorSpace /DeviceRGB /BitsPerComponent 8', 'short'),
 				'encoding none',
+			],
+			'ASCII85 that does not decode' => [
+				PdfImageFixture::stream('/Type /XObject /Subtype /Image /Width 64 /Height 64 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter [/ASCII85Decode /DCTDecode]', 'not{ascii85~>'),
+				'ASCII85 encoding does not decode',
 			],
 			'a JPEG that does not decode' => [
 				PdfImageFixture::stream('/Type /XObject /Subtype /Image /Width 64 /Height 64 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode', 'not a jpeg'),

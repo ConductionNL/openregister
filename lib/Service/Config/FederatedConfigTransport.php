@@ -24,7 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Config;
 
-use OCA\OpenRegister\Service\Credential\CredentialBrokerService;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialBrokerInterface;
 use OCP\Http\Client\IClientService;
 
 /**
@@ -38,12 +38,12 @@ final class FederatedConfigTransport {
 	/**
 	 * Bundle the collaborators.
 	 *
-	 * @param CredentialBrokerService $broker        Custodies the GitHub token (Doriath's vault where installed, the NC vault otherwise).
+	 * @param CredentialBrokerInterface $broker        Custodies the GitHub token (Doriath's vault where installed, the NC vault otherwise).
 	 * @param BundleSigner            $signer        Signs published bundles and verifies installed ones.
 	 * @param IClientService          $clientService NC HTTP client factory (anonymous discovery).
 	 */
 	public function __construct(
-		public readonly CredentialBrokerService $broker,
+		public readonly CredentialBrokerInterface $broker,
 		public readonly BundleSigner $signer,
 		public readonly IClientService $clientService,
 	) {

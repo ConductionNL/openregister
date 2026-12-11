@@ -26,12 +26,14 @@ each entry MAY be a compact schema.org CURIE (`schema:Organization`, expanded to
 - **GIVEN** a schema with `configuration.jsonld.type = "https://schema.org/Organization"` and no `configuration.implements`
 - **WHEN** its implemented types are computed
 - **THEN** they are `["https://schema.org/Organization"]`
+- @e2e exclude {no screen: only server-side when a schema's implemented types are computed by JsonLdContextService on schema read and resolution; no page shows or drives it; asserted by SemanticTypeResolverTest::testImplementedTypesDefaultFromJsonLdType and JsonLdBranchesGoldenTest::testImplementedTypesUnionsDefaults}
 
 #### Scenario: Top-level x-schema-org survives save and resolves
 
 - **GIVEN** a schema written with a top-level `"x-schema-org": "schema:Organization"` (a sibling of `properties`, not inside `configuration`) and no `configuration.implements`
 - **WHEN** the schema is saved or imported and then re-read
 - **THEN** the live schema carries `configuration['x-schema-org'] = "schema:Organization"` and its implemented types include `https://schema.org/Organization`
+- @e2e exclude {no screen: only server-side on schema save/import, where the top-level marker is folded into the configuration and read by the resolver; no page shows or drives it; asserted by SchemaSemanticMarkerTest::testTopLevelXSchemaOrgIsFoldedIntoConfigurationOnHydrate and TopLevelAnnotationFoldTest::testTheSchemaOrgMarkerMovesUnlessTheConfigurationHasOne and SemanticTypeResolverTest::testSchemaOrgCurieExpansion}
 
 #### Scenario: Multiple advertised capability URIs
 
@@ -43,6 +45,7 @@ each entry MAY be a compact schema.org CURIE (`schema:Organization`, expanded to
 
 - **WHEN** a schema is written with `configuration.implements = ["Organization", "https://schema.org/Organization"]`
 - **THEN** only `https://schema.org/Organization` is advertised (the non-IRI entry is dropped)
+- @e2e exclude {no screen: only server-side when a schema's implemented types are computed by JsonLdContextService on schema read and resolution; no page shows or drives it; asserted by SemanticTypeResolverTest::testImplementsDropsNonIri and JsonLdBranchesGoldenTest::testImplementedTypesExplicitListIsAuthoritative}
 
 ### Requirement: A property can reference a semantic type
 
@@ -62,6 +65,7 @@ schema write, and is independent of `referenceType` (an integration id) and of
 
 - **WHEN** a property declares `referenceSemanticType = "Organization"` (not an absolute IRI)
 - **THEN** the schema write is rejected with a validation error
+- @e2e exclude {no screen: only server-side on schema write, where the property validator refuses the declaration; no page shows or drives it; asserted by SemanticReferenceDeclarationTest::testTheSchemaWriteIsRejected and SemanticReferenceDeclarationTest::testABareTermIsRefused and PropertySemanticReferenceValidatorTest::testARelativeTypeIsRefusedQuotingTheValue}
 
 ### Requirement: Resolution is null-safe across installed schemas
 
@@ -79,12 +83,14 @@ ambiguous vocabulary stays observable.
 - **GIVEN** no installed schema implements `https://schema.org/Organization`
 - **WHEN** `resolveSchemaByImplements("https://schema.org/Organization")` is called
 - **THEN** it returns `null` and no exception is raised
+- @e2e exclude {no screen: only through SemanticTypeResolver and the GET /api/schemas/resolve-by-implements endpoint; no page shows or drives it; asserted by SemanticTypeResolverTest::testNoProviderResolvesToNull and SchemasControllerResolveAndRelatedCharacterisationTest::testNoProviderIsUnresolved}
 
 #### Scenario: Single provider resolves
 
 - **GIVEN** exactly one installed schema (shillinq `Payee`) implements `https://schema.org/Organization`
 - **WHEN** the URI is resolved
 - **THEN** the `Payee` schema (its register + slug) is returned
+- @e2e exclude {no screen: only through SemanticTypeResolver and the GET /api/schemas/resolve-by-implements endpoint; no page shows or drives it; asserted by SemanticTypeResolverTest::testSingleProviderResolves and SchemasControllerTest::testResolveByImplementsReturnsTheProviderSchemaAndRegister}
 
 #### Scenario: Multiple providers → deterministic pick
 
@@ -92,6 +98,7 @@ ambiguous vocabulary stays observable.
 - **WHEN** the URI is resolved
 - **THEN** the pick is deterministic — the first candidate by slug, or the provider in the consuming schema's own register when that hint is supplied
 - **AND** a WARN log records the ambiguity and the chosen provider
+- @e2e exclude {no screen: only through SemanticTypeResolver and the GET /api/schemas/resolve-by-implements endpoint; no page shows or drives it; asserted by SemanticTypeResolverTest::testMultipleProvidersDeterministicTieBreakAndWarns and SemanticTypeResolverTest::testTieBreakPrefersConsumingRegister and SemanticTypeResolverGoldenTest::testResolverMatchesGolden}
 
 ### Requirement: A disabled provider app degrades to no provider
 
@@ -110,12 +117,14 @@ remain null-safe when the app manager is unavailable.
 - **GIVEN** shillinq is enabled and its `Payee` schema implements `https://schema.org/Organization`
 - **WHEN** the URI is resolved
 - **THEN** the `Payee` schema is returned
+- @e2e exclude {no screen: only through SemanticTypeResolver and the GET /api/schemas/resolve-by-implements endpoint; no page shows or drives it; asserted by SemanticTypeResolverTest::testEnabledProviderAppResolves}
 
 #### Scenario: Provider app disabled → resolved:false
 
 - **GIVEN** shillinq's `Payee` schema still exists in OR but the shillinq app is disabled
 - **WHEN** `GET /api/schemas/resolve-by-implements?uri=https://schema.org/Organization` is called
 - **THEN** the response is `{ "resolved": false }` with HTTP 200 and no exception is raised
+- @e2e exclude {no screen: only through SemanticTypeResolver and the GET /api/schemas/resolve-by-implements endpoint; no page shows or drives it; asserted by SemanticTypeResolverTest::testDisabledProviderAppDegradesToNull and SchemasControllerTest::testResolveByImplementsDegradesToUnresolvedWithHttp200}
 
 ### Requirement: Absent provider degrades to a disabled, explained form field
 
@@ -173,6 +182,7 @@ that provider only.
 - **WHEN** pipelinq calls `findByIdentifier('bsn', '999993653', ['https://openregister.app/ns#Requester'])`
 - **THEN** it receives one entry with app `dossiq`, the register and schema slugs, the row's uuid and display name "Anna de Vries"
 - **AND** the entry holds no BSN
+- @e2e exclude {no screen: only through another app's PHP call to IdentifierMatchInterface::findByIdentifier; no page shows or drives it; asserted by IdentifierMatchServiceTest::testAMatchingRowAnswersOnlyWhereItLives}
 
 #### Scenario: A match opens the owning app's own page
 
@@ -180,6 +190,7 @@ that provider only.
 - **WHEN** pipelinq calls `findByIdentifier('bsn', '999993653', ['https://openregister.app/ns#Requester'])`
 - **THEN** the entry carries `url` `/apps/dossiq/contacts/<the row's uuid>`
 - **AND** an app that claimed no deep link for the schema gives an entry without `url`
+- @e2e exclude {no screen: only through another app's PHP call to IdentifierMatchInterface::findByIdentifier; no page shows or drives it; asserted by IdentifierMatchServiceTest::testAMatchCarriesTheOwningAppsPage and IdentifierMatchServiceTest::testAMatchWithoutAPageCarriesNoUrl}
 
 #### Scenario: Another tenant's row is not answered
 
@@ -192,6 +203,7 @@ that provider only.
 - **GIVEN** a schema implementing `ns#Requester` whose BSN property carries no `x-openregister-identifier`
 - **WHEN** pipelinq calls `findByIdentifier('bsn', …)`
 - **THEN** that schema's rows are not read and no entry is answered for it
+- @e2e exclude {no screen: only through another app's PHP call to IdentifierMatchInterface::findByIdentifier; no page shows or drives it; asserted by IdentifierMatchServiceTest::testAPropertyWithoutTheAnnotationIsNotSearched}
 
 ### Requirement: A match on a reveal-only identifier is logged as a reveal
 
@@ -211,9 +223,11 @@ no match. (Ruben, 5 Dec 2026: yes, but logged.)
 - **WHEN** pipelinq calls `findByIdentifier('bsn', '999993653', ['https://openregister.app/ns#Requester'], 'pipelinq')` as user `kcc-agent`
 - **THEN** it receives the matching row's entry, without the BSN
 - **AND** the audit trail holds one `property.revealed` row for `kcc-agent`, register and schema of `brpPerson`, the row's uuid, with changed `{property: citizenServiceNumber, identifierMatch: bsn, callingApp: pipelinq, matched: 1}` and no BSN
+- @e2e exclude {no screen: only through another app's PHP call to IdentifierMatchInterface::findByIdentifier; no page shows or drives it (the audit row is written server-side); asserted by IdentifierMatchAuditTest::testABsnMatchIsLoggedAsARevealWithoutTheNumber}
 
 #### Scenario: A match that cannot be logged is not answered
 
 - **GIVEN** the audit trail refuses the write
 - **WHEN** pipelinq asks for the same BSN
 - **THEN** it receives no entry
+- @e2e exclude {no screen: only through another app's PHP call to IdentifierMatchInterface::findByIdentifier; no page shows or drives it; asserted by IdentifierMatchAuditTest::testAMatchThatCannotBeLoggedAnswersNoMatch and IdentifierMatchAuditFlushTest::testAThrowingFlushAnswersNoMatch}

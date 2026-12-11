@@ -23,11 +23,9 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Exchange;
 
 use InvalidArgumentException;
-use OCA\OpenRegister\Service\Credential\CredentialBrokerService;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialBrokerInterface;
 use OCA\OpenRegister\Service\Credential\CredentialMint;
 use OCA\OpenRegister\Service\Credential\CredentialMintOptions;
-use OCA\OpenRegister\Service\Credential\CredentialStore;
-use OCA\OpenRegister\Service\Credential\OAuth2CredentialObjects;
 use Psr\Log\LoggerInterface;
 use SodiumException;
 use Throwable;
@@ -37,7 +35,7 @@ use Throwable;
  *
  * A key is stored as the base64url form of its 32 bytes, as an inject-only,
  * organisation-scoped credential usable by Open Register alone. Reading it
- * back always goes through {@see CredentialBrokerService::resolveInjectable()},
+ * back always goes through {@see CredentialBrokerInterface::resolveInjectable()},
  * so the broker's owner and organisation guard decides who may use it; the
  * provider is checked first, so another inject-only secret of the same
  * organisation is never taken for a key. No key ever reaches a log line.
@@ -80,15 +78,11 @@ class BrokeredKeys {
 	/**
 	 * Constructor.
 	 *
-	 * @param CredentialBrokerService $broker      Mints and resolves the credentials, guards every use.
-	 * @param OAuth2CredentialObjects $credentials Loads and deletes the credential objects.
-	 * @param CredentialStore         $store       Deletes a key's stored secret.
-	 * @param LoggerInterface         $logger      Records a key that could not be removed, by id only.
+	 * @param CredentialBrokerInterface $broker Mints, resolves and forgets the credentials, guards every use.
+	 * @param LoggerInterface           $logger Records a key that could not be removed, by id only.
 	 */
 	public function __construct(
-		private readonly CredentialBrokerService $broker,
-		private readonly OAuth2CredentialObjects $credentials,
-		private readonly CredentialStore $store,
+		private readonly CredentialBrokerInterface $broker,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
@@ -160,13 +154,7 @@ class BrokeredKeys {
 	 * @spec openspec/specs/data-import-export/spec.md#requirement-export-keys-are-kept-in-the-credential-broker
 	 */
 	public function assertProvider(string $keyId, string $provider): void {
-		try {
-			$entity = $this->credentials->find(credentialId: $keyId);
-		} catch (Throwable $e) {
-			$entity = null;
-		}
-
-		if ($entity === null || ($entity->getObject()['provider'] ?? null) !== $provider) {
+		if ($this->broker->providerOf(credentialId: $keyId) !== $provider) {
 			throw new ExportKeyException();
 		}
 	}//end assertProvider()
@@ -181,22 +169,14 @@ class BrokeredKeys {
 	 * @spec openspec/specs/data-import-export/spec.md#requirement-export-keys-are-kept-in-the-credential-broker
 	 */
 	public function remove(string $keyId): bool {
-		$removed = true;
 		try {
-			$this->credentials->delete(credentialId: $keyId);
+			$this->broker->forget(credentialId: $keyId, scope: self::SCOPE);
 		} catch (Throwable $e) {
-			$removed = false;
-			$this->logger->error('[BrokeredKeys] could not delete the key credential', ['credential' => $keyId]);
+			$this->logger->error('[BrokeredKeys] could not delete the key', ['credential' => $keyId]);
+			return false;
 		}
 
-		try {
-			$this->store->delete($keyId, self::SCOPE);
-		} catch (Throwable $e) {
-			$removed = false;
-			$this->logger->error('[BrokeredKeys] could not delete the stored key', ['credential' => $keyId]);
-		}
-
-		return $removed;
+		return true;
 	}//end remove()
 
 	/**

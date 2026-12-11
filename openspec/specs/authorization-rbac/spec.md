@@ -20,18 +20,21 @@ schemas; the caller SHALL also hold the role permitting the action.
 - **AND** they attempt to create, update, or delete a register in that org
 - **THEN** the operation is rejected with HTTP 403
 - **AND** no register row is written
+- @e2e exclude {no screen: entity RBAC needs the rbac_entity_enforcement app config, which no page sets; the object and schema pages do not evaluate rights, they show the API's refusal; asserted by MultiTenancyRbacDenialTest::testAConfiguredPolicyDeniesAUserOutsideTheAllowedGroups and RegisterSchemaRbacTest::testRegisterInsertInvokesRbacGuardWithCreateAction}
 
 #### Scenario: Role-holder succeeds
 
 - **WHEN** an authenticated user holds the schema-write role for the organisation
 - **AND** they update a schema in that org
 - **THEN** the operation succeeds
+- @e2e exclude {no screen: entity RBAC needs the rbac_entity_enforcement app config, which no page sets; asserted by AuthorizationRbacScenariosTest::testAMemberHoldingTheSchemaWriteRoleUpdatesASchemaInTheirOrganisation and its counterpart testTheSameMemberWithoutTheRoleIsRefusedBeforeTheUpdateProceeds}
 
 #### Scenario: Internal bypass is explicit, not global
 
 - **WHEN** a system/internal code path must skip RBAC (e.g. a repair/seed step)
 - **THEN** it passes an explicit `_rbac: false` at the call site with a comment
 - **AND** the mapper's default posture for all other callers remains RBAC-enforced
+- @e2e exclude {no screen: a call-site posture of the mappers; asserted by AuthorizationRbacScenariosTest::testEveryRbacSwitchOnTheMappersDefaultsToEnforcing, testTheMutationsOfferNoRbacSwitch and testAForcedSchemaDeleteStillMeetsTheRbacGuard}
 
 ### Requirement: No dormant Solr-era RBAC bypass on the read path
 
@@ -70,6 +73,7 @@ not merely the diagnostic.
 - **AND** the failure is logged at `error` level
 - **AND** the RBAC SQL filter is clamped to the impossible predicate rather than
   bypassed
+- @e2e exclude {no screen: an authorization lookup that fails cannot be provoked from a page; asserted by PermissionHandlerFailClosedTest::testUnresolvableAuthorizationDeniesEveryAction, PermissionHandlerFailClosedTest::testUnresolvableAuthorizationIsLogged and MagicRbacHandlerApplyFiltersGoldenTest::testWebRequestsAndUnresolvableAuthorizationMatchGolden}
 
 #### Scenario: A resolution failure is not cached as an answer
 
@@ -77,12 +81,14 @@ not merely the diagnostic.
 - **AND** a later resolution in the same request would succeed
 - **THEN** the resolver re-resolves rather than replaying the failure
 - **AND** the register's real rules are honoured
+- @e2e exclude {no screen: an authorization lookup that fails cannot be provoked from a page; asserted by PermissionHandlerFailClosedTest::testResolutionFailureIsNotCachedAsAnAnswer}
 
 #### Scenario: A schema with no register remains open
 
 - **WHEN** a schema legitimately belongs to no register
 - **THEN** authorization resolves to "none configured"
 - **AND** the schema is NOT denied by the fail-closed path
+- @e2e exclude {no screen: a schema outside every register has no object page; asserted by MagicRbacHandlerRegisterCascadeBypassTest::testHasPermissionWithNoBlockAnywhereStaysOpen}
 
 ### Requirement: Declared seed data is planted
 
@@ -99,6 +105,7 @@ A register SHALL NOT declare seed data in a location no engine reads.
 - **AND** each carries an `@self` identity (`register`, `schema`, `slug`) that
   resolves against the descriptor's own declarations
 - **AND** the importer plants them
+- @e2e exclude {no screen: install-time repair step; asserted by TrustConfigurationSeedLocationTest::testTrustRulesAreDeclaredWhereTheImporterReadsThem and TrustConfigurationSeedLocationTest::testEverySeedObjectCarriesResolvableSelfIdentity}
 
 ### Requirement: The annotation vocabulary contains only engine-backed keys
 
@@ -122,6 +129,7 @@ as evidence that a capability works — "not dropped" is not "consumed".
 - **AND** the value read by `ProcessingLogService::ANNOTATION_KEY` is the value
   declared
 - **AND** per-schema AVG read-logging can be enabled
+- @e2e exclude {no screen: schema annotation round trip inside the Schema entity; asserted by SchemaAnnotationVocabularyTest::testProcessingAnnotationSurvivesRoundTripAndReachesItsEngine}
 
 #### Scenario: An engine-less key is rejected loudly
 
@@ -129,6 +137,7 @@ as evidence that a capability works — "not dropped" is not "consumed".
 - **THEN** the key is dropped from the configuration
 - **AND** the key is recorded in the dropped-key buffer so the declaration is
   reported rather than silently accepted
+- @e2e exclude {no screen: schema annotation handling inside the Schema entity; asserted by SchemaAnnotationVocabularyTest::testSeedAnnotationIsDroppedLoudlyBecauseItHasNoEngine}
 
 ### Requirement: Everything one principal can reach is listed and revoked in one act (REQ-DSR-004)
 
@@ -256,12 +265,14 @@ with the caller's read grant (REQ-EXP-003).
 - **AND** a project object whose `managers` contains the caller
 - **WHEN** the caller's export asks the gate about that schema naming the project
 - **THEN** the gate allows it
+- @e2e exclude {no screen in openregister: only consumer apps pass an object to ExportGate; asserted by ExportRightServiceTest::testARowGrantIsEvaluatedAgainstTheNamedObject and ExportGateTest::testTheNamedObjectReachesTheRightService}
 
 #### Scenario: a schema-level export still needs an unconditional grant
 
 - **GIVEN** the same schema and caller
 - **WHEN** an export that does not read its rows as the caller (a scheduled run) asks the gate about the schema without naming an object
 - **THEN** the gate refuses with rule `export-right-missing`
+- @e2e exclude {no screen in openregister: only consumer apps call ExportGate; asserted by ExportRightServiceTest::testARowGrantIsEvaluatedAgainstTheNamedObject}
 
 ### Requirement: A list export by a row-grant holder exports only the rows the grant selects (REQ-EXP-003)
 

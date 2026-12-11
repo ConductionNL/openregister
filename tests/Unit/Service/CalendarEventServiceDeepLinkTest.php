@@ -38,6 +38,12 @@ use Psr\Log\LoggerInterface;
  * Events read for an object: when no deep link can be built, and when unlinking one fails.
  *
  * @covers \OCA\OpenRegister\Service\CalendarEventService
+ * @uses \OCA\OpenRegister\Service\CalendarEvent\CalendarObjectAddress
+ * @uses \OCA\OpenRegister\Service\CalendarEvent\UserCalendarSelector
+ * @uses \OCA\OpenRegister\Service\CalendarEvent\VeventCodec
+ * @uses \OCA\OpenRegister\Service\CalendarScanRun
+ * @uses \OCA\OpenRegister\Service\LinkSessionRuntime
+ * @uses \OCA\OpenRegister\Service\StoredEvent
  */
 class CalendarEventServiceDeepLinkTest extends TestCase {
 

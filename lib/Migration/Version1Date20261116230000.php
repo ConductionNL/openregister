@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/production-observability
+ * @spec openspec/specs/production-observability/spec.md
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use OCP\Migration\IOutput;
  * every other metric type leave both null. Idempotent: each column is added
  * only when the table exists and the column does not.
  *
- * @spec openspec/changes/production-observability
+ * @spec openspec/specs/production-observability/spec.md
  */
 class Version1Date20261116230000 extends TargetedMigrationStep {
 
@@ -59,7 +59,7 @@ class Version1Date20261116230000 extends TargetedMigrationStep {
 	 *
 	 * @return ISchemaWrapper|null
 	 *
-	 * @spec openspec/changes/production-observability
+	 * @spec openspec/specs/production-observability/spec.md
 	 */
 	protected function changeTargetedSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		/*

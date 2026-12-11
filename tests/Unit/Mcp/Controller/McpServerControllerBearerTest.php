@@ -22,6 +22,10 @@ use ReflectionMethod;
  * OAuth 2.1 Bearer clients can reach the MCP endpoint (openregister#4374).
  *
  * @covers \OCA\OpenRegister\Mcp\Controller\McpServerController
+ * @uses \OCA\OpenRegister\Mcp\Controller\Support\JsonRpcError
+ * @uses \OCA\OpenRegister\Mcp\Controller\Support\McpServerControllerServices
+ * @uses \OCA\OpenRegister\Mcp\Controller\Support\McpServerDomain
+ * @uses \OCA\OpenRegister\Mcp\Controller\Support\McpServerPlatform
  */
 class McpServerControllerBearerTest extends TestCase {
 	/**

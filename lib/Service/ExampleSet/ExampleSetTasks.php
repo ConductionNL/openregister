@@ -34,20 +34,15 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\ExampleSet;
 
 use OCA\OpenRegister\Db\Task;
-use OCA\OpenRegister\Db\TaskMapper;
-use OCA\OpenRegister\Kernel\Contracts\TaskCalendarCopyRemoverInterface;
-use OCA\OpenRegister\Service\Task\TaskImport;
-use OCA\OpenRegister\Service\Task\TaskServiceInterface;
-use OCA\OpenRegister\Service\Task\TaskState;
+use OCA\OpenRegister\Kernel\Contracts\Processes\TaskSeedInterface;
+use OCA\OpenRegister\Kernel\Contracts\TaskInterface;
 use Psr\Container\ContainerInterface;
 use Throwable;
 
 /**
  * Checks, writes, proves and deletes the tasks of an example set.
  *
- * The task state vocabulary is a static, published table (TaskState), read the way the task builder reads it.
- *
- * @SuppressWarnings(PHPMD.StaticAccess) TaskState is the engine's static state vocabulary.
+ * The engine's tasks are reached through the Processes TaskSeedInterface, which also answers whether a state maps.
  *
  * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-put-tasks-on-its-objects
  */
@@ -255,15 +250,15 @@ class ExampleSetTasks extends ExampleSetEngineRows {
 	}//end actor()
 
 	/**
-	 * Import the task through the engine's trusted path, mark it completed when it is finished, and let it wait in
-	 * its run with its claim.
+	 * Import the task through the engine's trusted path, completed when it is finished and waiting in its run, then
+	 * append its claim.
 	 *
 	 * @param ExampleSetRow        $row    The row: its app and its filled fields (who raises the task follows from them).
 	 * @param array<string, mixed> $fields The fields the engine takes.
 	 *
-	 * @return Task
+	 * @return TaskInterface
 	 */
-	private function import(ExampleSetRow $row, array $fields): Task {
+	private function import(ExampleSetRow $row, array $fields): TaskInterface {
 		$data = $row->data;
 		$actor = $this->actor(app: $row->app, data: $data);
 		// The engine copies the task into its assignee's calendar as it writes it; a demo account a seed has just
@@ -272,47 +267,37 @@ class ExampleSetTasks extends ExampleSetEngineRows {
 			(new ExampleSetTaskCalendar(container: $this->container))->ensureFor(uid: (string) ($data['assignee'] ?? ''));
 		}
 
-		$task = $this->service()->importTask(
-			import: new TaskImport(data: $fields, actor: $actor, createdAt: ExampleSetTaskDates::moment(value: ($data['createdAt'] ?? null)))
-		);
-		$this->complete(task: $task, data: $data);
-		$this->waitAndClaim(task: $task, data: $data);
+		$task = $this->seeds()->seed(row: $this->seedRow(fields: $fields, actor: $actor, data: $data));
+		(new ExampleSetTaskClaim(container: $this->container))->write(task: $task, data: $data);
 
 		return $task;
 	}//end import()
 
 	/**
-	 * Mark a finished task completed when and by whom the row says.
+	 * The row the task seed port takes: the fields, who raises it and when, when and by whom it was finished, and the
+	 * run slot that waits on it.
 	 *
-	 * @param Task                 $task The imported task.
-	 * @param array<string, mixed> $data The filled task fields.
+	 * @param array<string, mixed> $fields The fields the engine takes.
+	 * @param string               $actor  Who raises the task.
+	 * @param array<string, mixed> $data   The filled task fields.
 	 *
-	 * @return void
+	 * @return array<string, mixed>
 	 */
-	private function complete(Task $task, array $data): void {
-		if ($task->getIsTerminal() === true && isset($data['completedAt']) === true) {
-			$task->setCompletedAt(ExampleSetTaskDates::moment(value: $data['completedAt']));
-			$task->setCompletedBy((string) ($data['completedBy'] ?? $data['assignee'] ?? ''));
-			$this->mapper()->update($task);
+	private function seedRow(array $fields, string $actor, array $data): array {
+		$row = [
+			'fields'    => $fields,
+			'actor'     => $actor,
+			'createdAt' => ExampleSetTaskDates::moment(value: ($data['createdAt'] ?? null)),
+			'runUuid'   => (string) ($data['runUuid'] ?? ''),
+			'nodeId'    => (string) ($data['nodeId'] ?? ''),
+		];
+		if (isset($data['completedAt']) === true) {
+			$row['completedAt'] = ExampleSetTaskDates::moment(value: $data['completedAt']);
+			$row['completedBy'] = (string) ($data['completedBy'] ?? $data['assignee'] ?? '');
 		}
-	}//end complete()
 
-	/**
-	 * Put a new task in the slot of the run that waits on it, and append its claim to its audit.
-	 *
-	 * @param Task                 $task The written task.
-	 * @param array<string, mixed> $data The filled task fields.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/example-sets/spec.md
-	 */
-	private function waitAndClaim(Task $task, array $data): void {
-		$run  = (string) ($data['runUuid'] ?? '');
-		$slot = new ExampleSetRunSlot(runUuid: $run, nodeId: (string) ($data['nodeId'] ?? ''), taskUuid: (string) $task->getUuid());
-		(new ExampleSetFlowRuns(container: $this->container))->fill(slot: $slot);
-		(new ExampleSetTaskClaim(container: $this->container))->write(task: $task, data: $data);
-	}//end waitAndClaim()
+		return $row;
+	}//end seedRow()
 
 	/**
 	 * Whether a written task is no longer in the engine.
@@ -324,17 +309,12 @@ class ExampleSetTasks extends ExampleSetEngineRows {
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-put-tasks-on-its-objects
 	 */
 	public function lost(array $entry): bool {
-		try {
-			$this->mapper()->findByUuid((string) $entry['uuid']);
-		} catch (Throwable) {
-			return true;
-		}
-
-		return false;
+		return $this->seeds()->find(uuid: (string) $entry['uuid']) === null;
 	}//end lost()
 
 	/**
-	 * Delete a task the set wrote.
+	 * Delete a task the set wrote, with its copy in its assignee's calendar first: a delete of the row alone leaves
+	 * that VTODO behind, and a refresh that writes the task again would put a second copy next to it.
 	 *
 	 * @param array<string, mixed> $entry A record entry from write().
 	 *
@@ -343,18 +323,7 @@ class ExampleSetTasks extends ExampleSetEngineRows {
 	 * @spec openspec/specs/example-sets/spec.md#requirement-remove-deletes-the-tasks-a-set-wrote
 	 */
 	public function revert(array $entry): string {
-		try {
-			$task = $this->mapper()->findByUuid((string) $entry['uuid']);
-		} catch (Throwable) {
-			return 'removed';
-		}
-
-		try {
-			// The task's copy in its assignee's calendar goes first: a delete of the row alone leaves that VTODO
-			// behind, and a refresh that writes the task again would put a second copy next to it.
-			$this->projector()->remove(taskUuid: (string) $task->getUuid());
-			$this->mapper()->delete($task);
-		} catch (Throwable) {
+		if ($this->seeds()->unseed(uuid: (string) $entry['uuid']) === false) {
 			return 'failed';
 		}
 
@@ -431,13 +400,7 @@ class ExampleSetTasks extends ExampleSetEngineRows {
 	 * @return string
 	 */
 	private function stateRefusal(array $data): string {
-		try {
-			TaskState::normalise(value: (string) ($data['state'] ?? Task::STATE_AVAILABLE));
-		} catch (Throwable $e) {
-			return $e->getMessage();
-		}
-
-		return '';
+		return $this->seeds()->stateRefusal(state: (string) ($data['state'] ?? Task::STATE_AVAILABLE));
 	}//end stateRefusal()
 
 	/**
@@ -448,43 +411,15 @@ class ExampleSetTasks extends ExampleSetEngineRows {
 	 * @return string|null
 	 */
 	private function holderOf(string $key): ?string {
-		try {
-			$held = $this->mapper()->findByKey($key);
-		} catch (Throwable) {
-			return null;
-		}
-
-		if ($held === []) {
-			return null;
-		}
-
-		return (string) $held[0]->getUuid();
+		return $this->seeds()->keyHolder(key: $key);
 	}//end holderOf()
 
 	/**
-	 * The task service.
+	 * The Processes port that imports, finds and deletes a set's tasks.
 	 *
-	 * @return TaskServiceInterface
+	 * @return TaskSeedInterface
 	 */
-	private function service(): TaskServiceInterface {
-		return $this->container->get(TaskServiceInterface::class);
-	}//end service()
-
-	/**
-	 * The writer of a task's copy in its assignee's calendar.
-	 *
-	 * @return TaskCalendarCopyRemoverInterface
-	 */
-	private function projector(): TaskCalendarCopyRemoverInterface {
-		return $this->container->get(TaskCalendarCopyRemoverInterface::class);
-	}//end projector()
-
-	/**
-	 * The task mapper.
-	 *
-	 * @return TaskMapper
-	 */
-	private function mapper(): TaskMapper {
-		return $this->container->get(TaskMapper::class);
-	}//end mapper()
+	private function seeds(): TaskSeedInterface {
+		return $this->container->get(TaskSeedInterface::class);
+	}//end seeds()
 }//end class

@@ -83,6 +83,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicRbacSupport;
  * @uses \OCA\OpenRegister\Service\Rbac\UndecidablePosture
  * @uses \OCA\OpenRegister\Service\Rbac\AuthorizationRuleEvaluator
  * @uses \OCA\OpenRegister\Service\Rbac\NarrowedAuthorization
+ * @uses \OCA\OpenRegister\Service\Rbac\NestedMatchPath
  */
 class MagicRbacHandlerApplyFiltersGoldenTest extends TestCase {
 	use RecordingQueryBuilderTrait;

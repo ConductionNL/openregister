@@ -22,6 +22,10 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service;
 
+use OCA\OpenRegister\Service\Interaction\FavouriteService;
+use OCA\OpenRegister\Service\Interaction\FavouriteServiceInterface;
+use OCA\OpenRegister\Service\Interaction\WatcherService;
+use OCA\OpenRegister\Service\Interaction\WatcherServiceInterface;
 use OCA\OpenRegister\Service\Notification\ReferencedAddressNotifier;
 use OCA\OpenRegister\Service\Notification\ReferencedAddressNotifierInterface;
 
@@ -39,5 +43,7 @@ final class NotificationsServiceBindings {
 	 */
 	public const BINDINGS = [
 		ReferencedAddressNotifierInterface::class => ReferencedAddressNotifier::class,
+		FavouriteServiceInterface::class => FavouriteService::class,
+		WatcherServiceInterface::class => WatcherService::class,
 	];
 }//end class

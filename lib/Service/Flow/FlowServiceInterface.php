@@ -174,6 +174,20 @@ interface FlowServiceInterface {
 	public function deleteStored(Flow $flow): void;
 
 	/**
+	 * Refuse a flow document with a step whose node right the caller lacks.
+	 *
+	 * @param array<string, mixed>      $document The flow's `nodes` and `edges`.
+	 * @param array<string, mixed>|null $stored   The stored document it replaces, if any.
+	 *
+	 * @return void
+	 *
+	 * @throws FlowNodeRightRefused For the first step whose right the caller lacks.
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-with-a-restricted-step-is-saved-only-by-someone-who-holds-its-right
+	 */
+	public function assertCallerMayAuthor(array $document, ?array $stored = null): void;
+
+	/**
 	 * Queue a manual run of a flow the caller owns.
 	 *
 	 * @param string               $uuid    The flow uuid.

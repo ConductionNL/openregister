@@ -18,7 +18,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Mcp\BuiltIn;
 
-use OCA\OpenRegister\Service\AuthorizationAuditService;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterAccessChangeLogInterface;
 use OCA\OpenRegister\Service\AuthorizationChange;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\Register;
@@ -42,12 +42,12 @@ class RegistersToolProviderTest extends TestCase {
 
 	private RegistersToolProvider $provider;
 
-	/** @var AuthorizationAuditService&MockObject */
-	private AuthorizationAuditService $audit;
+	/** @var RegisterAccessChangeLogInterface&MockObject */
+	private RegisterAccessChangeLogInterface $audit;
 
 	protected function setUp(): void {
 		parent::setUp();
-		$this->audit = $this->createMock(AuthorizationAuditService::class);
+		$this->audit = $this->createMock(RegisterAccessChangeLogInterface::class);
 		$this->registerService = $this->createMock(RegisterService::class);
 		$this->provider = new RegistersToolProvider($this->registerService, $this->rightsFor(uid: 'root'), $this->audit, new \Psr\Log\NullLogger());
 

@@ -31,7 +31,7 @@ namespace OCA\OpenRegister\Service\Observability;
  * plus the route's postfix for `routes`, and the lower-cased resource name
  * for `resources`. A key without a template keeps the key itself.
  *
- * @spec openspec/changes/production-observability
+ * @spec openspec/specs/production-observability/spec.md
  */
 class RouteTemplates {
 
@@ -60,7 +60,7 @@ class RouteTemplates {
 	 *
 	 * @return self
 	 *
-	 * @spec openspec/changes/production-observability
+	 * @spec openspec/specs/production-observability/spec.md
 	 */
 	public static function forRoutes(array $routes): self {
 		$templates      = new self();
@@ -76,7 +76,7 @@ class RouteTemplates {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/production-observability
+	 * @spec openspec/specs/production-observability/spec.md
 	 */
 	public function endpointOf(string $route): string {
 		if ($this->map === null) {
@@ -93,7 +93,7 @@ class RouteTemplates {
 	 *
 	 * @return array<string, string>
 	 *
-	 * @spec openspec/changes/production-observability
+	 * @spec openspec/specs/production-observability/spec.md
 	 */
 	public static function mapOf(array $routes): array {
 		$map = [];

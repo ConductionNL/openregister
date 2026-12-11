@@ -81,6 +81,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\TaskActorRef;
  * @uses \OCA\OpenRegister\Notifications\Service\Notification\TaskPayloadOptions
  * @uses \OCA\OpenRegister\Notifications\Service\Notification\TaskTransitionNotifier
  * @uses \OCA\OpenRegister\Notifications\Service\Notification\TransitionNotice
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
 final class TaskVtodoWriteBackGateGoldenTest extends TestCase {
 

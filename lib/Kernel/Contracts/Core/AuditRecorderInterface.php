@@ -40,13 +40,14 @@ interface AuditRecorderInterface {
 	 * Record the change from one state of an object to another.
 	 *
 	 * @param ObjectEntity|null $old The object before the change (null on create).
-	 * @param ObjectEntity|null $new The object after the change (null on delete).
+	 * @param ObjectEntity|null $new    The object after the change (null on delete).
+	 * @param string|null       $action The action recorded; null derives it from old and new.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md
 	 */
-	public function recordChange(?ObjectEntity $old, ?ObjectEntity $new): void;
+	public function recordChange(?ObjectEntity $old, ?ObjectEntity $new, ?string $action=null): void;
 
 	/**
 	 * Record one slug backfill run.
@@ -134,4 +135,16 @@ interface AuditRecorderInterface {
 	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-job-id-of-an-app-import-that-created-objects-must-be-recorded-per-app
 	 */
 	public function countByImportJobId(string $importJobId, ?string $action='create'): int;
+
+	/**
+	 * The object uuid of every audit entry an import job tagged, for one action.
+	 *
+	 * @param string      $importJobId The import job uuid.
+	 * @param string|null $action      The action ('create' by default), or null for every action.
+	 *
+	 * @return list<string|null> One object uuid per entry, in entry order (null where the entry has none).
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function objectUuidsOfImportJob(string $importJobId, ?string $action='create'): array;
 }//end interface

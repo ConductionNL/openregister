@@ -394,4 +394,33 @@ describe('EditSchema', () => {
 			expect(navigationStore.setDialog).toHaveBeenCalledWith(dialog)
 		})
 	})
+
+	describe('object count', () => {
+		afterEach(() => {
+			delete schemaStore.getSchemaStats
+		})
+
+		it('counts a schema opened without its stats from the stats endpoint', async () => {
+			schemaStore.getSchemaStats = jest.fn().mockResolvedValue({ objects: { total: 3 } })
+			Object.assign(schemaStore, { schemaItem: { id: 7, title: 'Melding' } })
+			const wrapper = await mountModal()
+			expect(schemaStore.getSchemaStats).toHaveBeenCalledWith(7)
+			expect(formProps(wrapper).objectCount).toBe(3)
+		})
+
+		it('keeps the count a listed schema already carries', async () => {
+			schemaStore.getSchemaStats = jest.fn().mockResolvedValue({ objects: { total: 0 } })
+			Object.assign(schemaStore, { schemaItem: { id: 7, stats: { objects: { total: 5 } } } })
+			const wrapper = await mountModal()
+			expect(formProps(wrapper).objectCount).toBe(5)
+		})
+
+		it('treats a schema whose count fails as empty and marks the failure', async () => {
+			schemaStore.getSchemaStats = jest.fn().mockRejectedValue(new Error('down'))
+			Object.assign(schemaStore, { schemaItem: { id: 7 } })
+			const wrapper = await mountModal()
+			expect(formProps(wrapper).objectCount).toBe(0)
+			expect(wrapper.vm.countFailed).toBe(true)
+		})
+	})
 })

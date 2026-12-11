@@ -80,6 +80,7 @@ use Throwable;
  * @uses   \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
  * @uses \OCA\OpenRegister\Service\Rbac\NarrowedAuthorization
  * @uses \OCA\OpenRegister\Service\Rbac\PartyRoleSlots
+ * @uses \OCA\OpenRegister\Notifications\Service\Notification\RuleReachRecorder
  */
 class PermissionHandlerCallerDecisionsGoldenTest extends TestCase {
 

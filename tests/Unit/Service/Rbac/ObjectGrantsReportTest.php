@@ -112,6 +112,7 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\OpenRegister\Service\Rbac\RuleOrigin
  * @uses   \OCA\OpenRegister\Service\Rbac\UndeclaredPropertyConditions
  * @uses \OCA\OpenRegister\Service\Audit\ObjectTrailReader
+ * @uses \OCA\OpenRegister\Service\Rbac\NestedMatchPath
  */
 class ObjectGrantsReportTest extends TestCase {
 

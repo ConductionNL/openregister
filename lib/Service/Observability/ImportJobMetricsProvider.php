@@ -17,7 +17,7 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-performance-baseline-metrics
+ * @spec openspec/specs/production-observability/spec.md#requirement-performance-baseline-metrics
  */
 
 declare(strict_types=1);
@@ -44,7 +44,7 @@ use Throwable;
  * imports. The duration is the time since the job was created. Jobs that cannot be read
  * publish no samples, with a warning.
  *
- * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-performance-baseline-metrics
+ * @spec openspec/specs/production-observability/spec.md#requirement-performance-baseline-metrics
  */
 class ImportJobMetricsProvider implements IMetricsProvider {
 
@@ -98,7 +98,7 @@ class ImportJobMetricsProvider implements IMetricsProvider {
 	 *
 	 * @return array<int, MetricSample>
 	 *
-	 * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-performance-baseline-metrics
+	 * @spec openspec/specs/production-observability/spec.md#requirement-performance-baseline-metrics
 	 */
 	public function metrics(): array {
 		$processed = [];

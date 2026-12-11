@@ -76,6 +76,9 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\AcceptLanguageHeader
  * @uses \OCA\OpenRegister\Service\Schemas\PropertyTitles
  * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
+ * @uses \OCA\OpenRegister\Db\JsonArrayColumn
+ * @uses \OCA\OpenRegister\Db\Schema\PropertySourceConfigShape
+ * @uses \OCA\OpenRegister\Service\Schemas\ReferenceFilterOperandGuard
  */
 class SchemasControllerTailW12Test extends TestCase {
 	private IRequest&MockObject $request;

@@ -1,0 +1,62 @@
+<?php
+
+/**
+ * Tests the cases panel for a link without a schema: no schema is looked up to
+ * name a group for it, and the row is counted apart rather than grouped.
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ *
+ * @spec openspec/changes/archive/2026-12-06-contacts-leaf-cases-panel/specs/integration-contacts/spec.md
+ */
+
+declare(strict_types=1);
+
+namespace OCA\OpenRegister\Tests\Unit\Service\Integration;
+
+use OCA\OpenRegister\Db\MagicMapper\MagicObjectFinderInterface;
+use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Service\ContactService;
+use OCA\OpenRegister\Service\Integration\ContactCasesPanel;
+use OCA\OpenRegister\Service\Integration\ContactCasesReader;
+use OCA\OpenRegister\Service\Integration\ContactCasesResolver;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
+
+#[CoversClass(ContactCasesReader::class)]
+#[UsesClass(ContactCasesResolver::class)]
+#[UsesClass(ContactCasesPanel::class)]
+#[UsesClass(ObjectEntity::class)]
+final class ContactCasesReaderTailTest extends TestCase {
+
+	public function testASchemalessLinkIsCountedApartWithoutLookingUpASchema(): void {
+		$contacts = $this->createMock(ContactService::class);
+		$contacts->method('getObjectsForContact')->willReturn(
+			[['objectUuid' => 'case-1', 'registerId' => 3, 'role' => 'requester']]
+		);
+
+		$schemas = $this->createMock(SchemaMapperInterface::class);
+		$schemas->expects($this->never())->method('find');
+
+		$object = new ObjectEntity();
+		$object->setUuid('case-1');
+		$object->setRegister('3');
+		$object->setObject(['title' => 'Bouwvergunning']);
+		$finder = $this->createMock(MagicObjectFinderInterface::class);
+		$finder->expects($this->once())->method('find')->with('case-1')->willReturn($object);
+
+		$panel = (new ContactCasesReader(
+			contacts: $contacts,
+			resolver: new ContactCasesResolver(new ContactCasesPanel(), $this->createMock(LoggerInterface::class)),
+			objects: $finder,
+			schemas: $schemas
+		))->forContact(contactUid: 'piet-jansen');
+
+		$this->assertSame(1, $panel['total']);
+		$this->assertSame(1, $panel['unreadable']);
+		$this->assertSame([], $panel['groups']);
+	}//end testASchemalessLinkIsCountedApartWithoutLookingUpASchema()
+}//end class

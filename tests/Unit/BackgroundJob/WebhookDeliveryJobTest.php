@@ -43,6 +43,22 @@ class WebhookDeliveryJobTest extends TestCase {
 		$method->invoke($this->job, $argument);
 	}
 
+	/**
+	 * An empty argument array is logged as invalid and the job returns
+	 * without looking up a webhook or delivering anything.
+	 *
+	 * @spec openspec/changes/unit-test-coverage/specs/unit-test-coverage/spec.md#requirement-test-all-backgroundjob-command-cron-and-listener-classes
+	 */
+	public function testAnEmptyArgumentIsLoggedAndNothingIsDelivered(): void {
+		$this->logger->expects($this->once())
+			->method('error')
+			->with($this->stringContains('invalid arguments'), $this->callback(static fn (array $context): bool => $context['argument'] === []));
+		$this->webhookMapper->expects($this->never())->method('find');
+		$this->webhookService->expects($this->never())->method('deliverWebhook');
+
+		$this->runJob([]);
+	}
+
 	public function testMissingWebhookIdLogsError(): void {
 		$this->logger->expects($this->atLeastOnce())->method('error');
 		$this->webhookService->expects($this->never())->method('deliverWebhook');

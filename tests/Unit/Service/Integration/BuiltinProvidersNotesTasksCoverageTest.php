@@ -58,6 +58,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\Schemas\SchemaRefInRegister::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Service\WriteCause::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CauseFrame::class)]
 class BuiltinProvidersNotesTasksCoverageTest extends TestCase {
 
 	private function ref(): ObjectRef {

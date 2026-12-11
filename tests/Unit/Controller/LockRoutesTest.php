@@ -128,5 +128,37 @@ class LockRoutesTest extends TestCase {
 
 		$this->assertTrue($reflection->hasMethod('lock'));
 		$this->assertTrue($reflection->hasMethod('unlock'));
+		$this->assertTrue($reflection->hasMethod('breakLock'));
+	}
+
+	/**
+	 * An administrator's break has its own route, apart from the plain release.
+	 *
+	 * The break writes `lock.broken` naming the displaced holder; folding it
+	 * into `/unlock` would either audit every release as a break or none.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-an-administrator-may-break-a-lock-and-the-break-is-recorded
+	 */
+	public function testTheBreakHasItsOwnRoute(): void {
+		$onBreak = $this->lockRoutes(suffix: 'lock/break');
+
+		$this->assertSame(['POST' => 'objects#breakLock'], $onBreak);
+		$this->assertNotSame('objects#unlock', $onBreak['POST']);
+	}
+
+	/**
+	 * The break route is admin-only at the framework too: no NoAdminRequired.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-an-administrator-may-break-a-lock-and-the-break-is-recorded
+	 */
+	public function testTheBreakIsNotOpenedToNonAdministrators(): void {
+		$method = (new ReflectionClass(ObjectsController::class))->getMethod('breakLock');
+
+		$this->assertStringNotContainsString('@NoAdminRequired', (string) $method->getDocComment());
+		$this->assertSame([], $method->getAttributes(\OCP\AppFramework\Http\Attribute\NoAdminRequired::class));
 	}
 }//end class

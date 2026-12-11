@@ -41,6 +41,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(TaskFormSubmission::class)]
 #[CoversClass(TaskSubjectTransition::class)]
 #[UsesClass(TaskAnswer::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskAnswerPayload::class)]
 final class TaskCarrierValueObjectsTest extends TestCase {
 	public function testFormCompletionRequestDefaultsToNoData(): void {
 		$answer  = new TaskAnswer(outcome: 'approved');

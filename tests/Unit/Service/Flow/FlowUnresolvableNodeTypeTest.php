@@ -98,6 +98,7 @@ class UnresolvableNodeSubject {
  * @uses \OCA\OpenRegister\Service\Flow\FlowEngineServices
  * @uses \OCA\OpenRegister\Service\Flow\FlowExitChoice
  * @uses \OCA\OpenRegister\Service\Flow\FlowExpression
+ * @uses \OCA\OpenRegister\Service\Flow\FlowStepCondition
  * @uses \OCA\OpenRegister\Service\Flow\FlowExpressionDataOptions
  * @uses \OCA\OpenRegister\Service\Flow\FlowGraph
  * @uses \OCA\OpenRegister\Service\Flow\FlowHop

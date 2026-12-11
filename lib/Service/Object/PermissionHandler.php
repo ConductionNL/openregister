@@ -1530,7 +1530,7 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/rbac-default-authenticated/specs/rbac-default-authenticated/spec.md#requirement-a-refusal-on-the-default-must-be-observable
+	 * @spec openspec/specs/rbac-default-authenticated/spec.md#requirement-a-refusal-on-the-default-must-be-observable
 	 */
 	private function recordDefaultRefusal(AuthorizationRuleEvaluator $evaluator, PermissionCheck $check): void {
 		$schemaId = (string) $check->schema->getId();
@@ -5001,4 +5001,20 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 
 		return $map;
 	}//end resolveTransitionRoleGroups()
+
+	/**
+	 * The parent property of the hierarchy a schema declares; null without one.
+	 *
+	 * The same stateless reader access inheritance and the hierarchy search use
+	 * (AccessDeclarationValidators::hierarchyParentOf()).
+	 *
+	 * @param Schema $schema The schema.
+	 *
+	 * @return string|null The parent property, or null without a hierarchy.
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function hierarchyParentOf(Schema $schema): ?string {
+		return \OCA\OpenRegister\Service\Rbac\AccessDeclarationValidators::hierarchyParentOf(schema: $schema);
+	}//end hierarchyParentOf()
 }//end class

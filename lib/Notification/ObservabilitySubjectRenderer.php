@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-alerting-threshold-configuration
+ * @spec openspec/specs/production-observability/spec.md#requirement-alerting-threshold-configuration
  */
 
 declare(strict_types=1);
@@ -28,7 +28,7 @@ use OCP\Notification\INotification;
 /**
  * Tells an administrator that the error rate or the p95 response time crossed its threshold.
  *
- * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-alerting-threshold-configuration
+ * @spec openspec/specs/production-observability/spec.md#requirement-alerting-threshold-configuration
  */
 class ObservabilitySubjectRenderer extends SubjectRenderer {
 
@@ -54,7 +54,7 @@ class ObservabilitySubjectRenderer extends SubjectRenderer {
 	 *
 	 * @return INotification|null The prepared notification, or null for another subject
 	 *
-	 * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-alerting-threshold-configuration
+	 * @spec openspec/specs/production-observability/spec.md#requirement-alerting-threshold-configuration
 	 */
 	public function render(INotification $notification, IL10N $l): ?INotification {
 		$parameters = $notification->getSubjectParameters();

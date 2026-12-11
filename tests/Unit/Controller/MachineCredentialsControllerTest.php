@@ -79,6 +79,15 @@ class MachineCredentialsControllerTest extends TestCase {
 	/** @var array<string, string> Live app passwords: token => uid. */
 	private array $live = [];
 
+	/** @var list<string> Uids the marker lookup lists although their marker is gone (removed between the two reads). */
+	private array $staleListed = [];
+
+	/** @var bool Whether the audit trail refuses every write. */
+	private bool $trailFails = false;
+
+	/** @var LoggerInterface|null The logger the services get; a fresh mock when null. */
+	private ?LoggerInterface $logger = null;
+
 	private function controller(string $uid, bool $admin, array $params = []): MachineCredentialsController {
 		$caller = $this->createMock(IUser::class);
 		$caller->method('getUID')->willReturn($uid);
@@ -123,7 +132,7 @@ class MachineCredentialsControllerTest extends TestCase {
 					}
 				}
 
-				return $uids;
+				return array_merge($uids, $this->staleListed);
 			}
 		);
 
@@ -180,6 +189,10 @@ class MachineCredentialsControllerTest extends TestCase {
 		$trail = $this->createMock(AuditEntryWriterInterface::class);
 		$trail->method('writeAuditEntries')->willReturnCallback(
 			function (array $entries): void {
+				if ($this->trailFails === true) {
+					throw new \RuntimeException('trail down');
+				}
+
 				array_push($this->audit, ...$entries);
 			}
 		);
@@ -196,7 +209,7 @@ class MachineCredentialsControllerTest extends TestCase {
 			$groups,
 			$userManager,
 			$trail,
-			$this->createMock(LoggerInterface::class)
+			($this->logger ?? $this->createMock(LoggerInterface::class))
 		);
 
 		return new MachineCredentialsController($request, $session, $services);
@@ -322,4 +335,48 @@ class MachineCredentialsControllerTest extends TestCase {
 		$this->assertSame(Http::STATUS_NOT_FOUND, $this->controller('admin', true)->destroy('alice')->getStatus());
 		$this->assertSame([], $this->audit);
 	}//end testRevokingAnOrdinaryUserIs404()
+
+	public function testAnAccountWhoseMarkerIsGoneBetweenTheTwoReadsIsLeftOut(): void {
+		$this->controller('admin', true, self::supplier())->create();
+		$this->staleListed = ['svc-removed-meanwhile'];
+
+		$results = $this->controller('admin', true)->index()->getData()['results'];
+
+		$this->assertCount(1, $results);
+		$this->assertSame('svc-leverancier-scan', $results[0]['uid']);
+	}//end testAnAccountWhoseMarkerIsGoneBetweenTheTwoReadsIsLeftOut()
+
+	public function testATokenInTheIndexWithoutAStoredGrantIsLeftOut(): void {
+		$this->controller('admin', true, self::supplier())->create();
+		$index   = json_decode($this->appValues[PersonalTokenGrantStore::INDEX_KEY], true);
+		$index[] = ['uid' => 'svc-leverancier-scan', 'tokenId' => '999'];
+		$this->appValues[PersonalTokenGrantStore::INDEX_KEY] = json_encode($index);
+
+		$results = $this->controller('admin', true)->index()->getData()['results'];
+
+		$this->assertCount(1, $results[0]['tokens']);
+		$this->assertNotSame('999', $results[0]['tokens'][0]['tokenId']);
+	}//end testATokenInTheIndexWithoutAStoredGrantIsLeftOut()
+
+	public function testAnAuditFailureThatEscapesTheRecorderIsLoggedAndTheChangeStands(): void {
+		$messages = [];
+		$logger   = $this->createMock(LoggerInterface::class);
+		$logger->method('error')->willReturnCallback(
+			function (string $message) use (&$messages): void {
+				$messages[] = $message;
+				if (count($messages) === 1) {
+					throw new \LogicException('log sink down');
+				}
+			}
+		);
+		$this->logger     = $logger;
+		$this->trailFails = true;
+
+		$created = $this->controller('admin', true, self::supplier())->create();
+
+		$this->assertSame(Http::STATUS_CREATED, $created->getStatus());
+		$this->assertArrayHasKey($created->getData()['token'], $this->live);
+		$this->assertSame('log sink down', $messages[1]);
+		$this->assertSame([], $this->audit);
+	}//end testAnAuditFailureThatEscapesTheRecorderIsLoggedAndTheChangeStands()
 }//end class

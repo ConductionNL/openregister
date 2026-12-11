@@ -22,9 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Flow;
 
-use OCA\OpenRegister\Notifications\Service\Notification\NotificationPreferenceServiceInterface;
-use OCA\OpenRegister\Notifications\Service\Notification\NotificationRecipientResolverInterface;
-use OCA\OpenRegister\Notifications\Service\Notification\RateLimiterInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\MessageAudienceInterface;
 use OCP\IUserManager;
 
 /**
@@ -37,15 +35,11 @@ final readonly class FlowMessagingRecipients {
 	/**
 	 * Bundle the collaborators.
 	 *
-	 * @param NotificationRecipientResolverInterface $recipientResolver The subsystem's recipient resolver.
-	 * @param NotificationPreferenceServiceInterface $preferences The recipient preference resolver.
-	 * @param RateLimiterInterface $rateLimiter The subsystem's rate limiter (shared per-recipient budget).
+	 * @param MessageAudienceInterface $audience The Notifications audience port: recipients, preferences and the shared per-recipient budget.
 	 * @param IUserManager $userManager Resolves the acting user.
 	 */
 	public function __construct(
-		public NotificationRecipientResolverInterface $recipientResolver,
-		public NotificationPreferenceServiceInterface $preferences,
-		public RateLimiterInterface $rateLimiter,
+		public MessageAudienceInterface $audience,
 		public IUserManager $userManager,
 	) {
 	}//end __construct()
