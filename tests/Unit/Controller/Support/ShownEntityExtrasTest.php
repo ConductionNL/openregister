@@ -47,6 +47,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Db\Register\RegisterJson
  * @uses \OCA\OpenRegister\Db\Register\RegisterSchemaIds
  * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Db\Schema\PropertySourceConfigShape
  */
 class ShownEntityExtrasTest extends TestCase {
 	private function shown(mixed $extend, ?Register $register, ?Schema $schema, int $extendedCalls = 0): ShownEntity {

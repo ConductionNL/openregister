@@ -41,6 +41,7 @@ use RuntimeException;
  * @covers \OCA\OpenRegister\Service\Resilience\OutboundBreaker
  * @uses   \OCA\OpenRegister\Service\Resilience\BreakerRegistry
  * @uses   \OCA\OpenRegister\Service\Resilience\DependencyUnavailableException
+ * @uses \OCA\OpenRegister\Service\Resilience\BreakerKeys
  */
 final class OutboundBreakerTest extends TestCase {
 

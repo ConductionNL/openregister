@@ -32,7 +32,7 @@ use OCA\OpenRegister\Service\Object\RelationTables;
 use OCA\OpenRegister\Service\Object\SavedScopeIds;
 use OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugBatch;
 use OCA\OpenRegister\Service\Object\SaveObject\RelationScanRun;
-use OCA\OpenRegister\Service\Object\SaveObject\RevealRelations;
+use OCA\OpenRegister\Service\Rbac\ExplicitReveal;
 use OCA\OpenRegister\Service\ObjectSource\TablesReadScope;
 use OCA\OpenRegister\Service\Observability\DatabaseHealthMetricsProvider;
 use OCP\AppFramework\Utility\ITimeFactory;
@@ -44,7 +44,7 @@ use Psr\Log\NullLogger;
 use RuntimeException;
 
 /**
- * RevealRelations::explicitProperties, RelationScanLevel::withholds, ObjectSlugBatch::fold,
+ * ExplicitReveal::explicitProperties (RevealInterface), RelationScanLevel::withholds, ObjectSlugBatch::fold,
  * RelationTables::sourceOf/schemaOf, DatabaseHealthMetricsProvider::isHealthy, TablesReadScope::sourceId
  * and SavedScopeIds::logContext.
  *
@@ -65,9 +65,9 @@ class ObjectReadHelpersDirectTest extends TestCase {
 	}
 
 	public function testExplicitPropertiesNamesOnlyTheExplicitlyRevealedOnes(): void {
-		$this->assertSame(['notes', 'salary'], RevealRelations::explicitProperties($this->revealing()));
-		$this->assertSame([], RevealRelations::explicitProperties(null));
-		$this->assertSame([], RevealRelations::explicitProperties(new Schema()));
+		$this->assertSame(['notes', 'salary'], ExplicitReveal::explicitProperties($this->revealing()));
+		$this->assertSame([], ExplicitReveal::explicitProperties(null));
+		$this->assertSame([], ExplicitReveal::explicitProperties(new Schema()));
 	}
 
 	public function testATopLevelScanWithholdsOnlyExplicitlyRevealedKeys(): void {

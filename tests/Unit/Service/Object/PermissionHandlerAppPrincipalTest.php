@@ -136,6 +136,24 @@ class PermissionHandlerAppPrincipalTest extends TestCase {
 		$this->assertFalse(AppPrincipalContext::run('portaliq', fn (): bool => $this->may($schema, $action)));
 	}
 
+	public function testAScopeThatAdmitsReadAndUpdateAsksTheRulesForThoseVerbs(): void {
+		$schema = $this->schema(40, ['read' => ['app:openconnector'], 'update' => ['app:openconnector'], 'create' => ['app:openconnector'], 'delete' => ['app:openconnector']]);
+
+		$verdicts = AppPrincipalContext::run(
+			'openconnector',
+			fn (): array => array_map(fn (string $verb): bool => $this->may($schema, $verb), ['read' => 'read', 'update' => 'update', 'delete' => 'delete']),
+			['read', 'create', 'update']
+		);
+
+		$this->assertSame(['read' => true, 'update' => true, 'delete' => false], $verdicts);
+	}
+
+	public function testAWidenedScopeStillNeedsARuleNamingTheApp(): void {
+		$schema = $this->schema(41, ['update' => ['behandelaars'], 'create' => ['app:openconnector']]);
+
+		$this->assertFalse(AppPrincipalContext::run('openconnector', fn (): bool => $this->may($schema, 'update'), ['read', 'create', 'update']));
+	}
+
 	/**
 	 * @return array<string, array{0: array<string, mixed>|null}>
 	 */

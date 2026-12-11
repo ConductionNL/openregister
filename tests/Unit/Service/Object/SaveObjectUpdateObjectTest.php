@@ -163,6 +163,9 @@ use Stringable;
  * @uses \OCA\OpenRegister\Service\Organisation\OrganisationAnnotation
  * @uses \OCA\OpenRegister\Service\Organisation\OrganisationFromProperty
  * @uses \OCA\OpenRegister\Service\Retention\ExpiryDeclaration
+ * @uses \OCA\OpenRegister\Db\AuditTrail
+ * @uses \OCA\OpenRegister\Db\Schema\InlineComposition
+ * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealRules
  */
 final class SaveObjectUpdateObjectTest extends TestCase {
 

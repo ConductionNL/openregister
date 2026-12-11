@@ -912,7 +912,7 @@ class ReferentialIntegrityService {
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	private function indexRelationsForSchema(\OCA\OpenRegister\Db\Schema $schema, array $allSchemas): void {
-		foreach (($schema->getProperties() ?? []) as $propertyName => $property) {
+		foreach ($schema->getProperties() as $propertyName => $property) {
 			$this->indexRelation(
 				relation: new DeclaredRelation(
 					sourceSchemaId: (string)$schema->getId(),
@@ -1436,7 +1436,7 @@ class ReferentialIntegrityService {
 	 * @return bool|float|int|string|null The value as stored, or null when it has nothing to be cited by.
 	 */
 	private static function citedKeyValue(ObjectEntity $object, string $key): bool|float|int|string|null {
-		$value = (($object->getObject() ?? [])[$key] ?? null);
+		$value = ($object->getObject()[$key] ?? null);
 		if (is_scalar($value) === false || trim((string)$value) === '') {
 			return null;
 		}
@@ -1605,7 +1605,7 @@ class ReferentialIntegrityService {
 			return false;
 		}
 
-		$propertyValue = ($candidate->getObject() ?? [])[$reference['property']] ?? null;
+		$propertyValue = $candidate->getObject()[$reference['property']] ?? null;
 		if ($propertyValue === null) {
 			return false;
 		}

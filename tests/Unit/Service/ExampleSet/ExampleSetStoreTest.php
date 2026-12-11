@@ -67,6 +67,12 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetDraft
  * @uses \OCA\OpenRegister\Service\Object\DraftOwner
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Contract\ObjectDeletion
+ * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
+ * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
+ * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
+ * @uses \OCA\OpenRegister\Contract\SaveActor
+ * @uses \OCA\OpenRegister\Contract\SavePolicy
  */
 class ExampleSetStoreTest extends TestCase {
 	/**
@@ -292,7 +298,7 @@ class ExampleSetStoreTest extends TestCase {
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(static fn (string $id): object => match ($id) {
 			\OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface::class          => $objects,
-			LifecycleActionContext::class => $actions,
+			\OCA\OpenRegister\Kernel\Contracts\Processes\DeclaredStateWritesInterface::class => $actions,
 		});
 		$store = new ExampleSetStore(container: $container, logger: $this->createMock(LoggerInterface::class));
 

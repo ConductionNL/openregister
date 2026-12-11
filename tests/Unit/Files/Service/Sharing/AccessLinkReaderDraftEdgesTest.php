@@ -52,6 +52,10 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Service\Sharing\AccessLinkReaderFilters
  * @uses   \OCA\OpenRegister\Service\Sharing\AccessLinkSubject
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions
+ * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks
+ * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealRules
+ * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
  */
 class AccessLinkReaderDraftEdgesTest extends TestCase {
 
@@ -104,7 +108,8 @@ class AccessLinkReaderDraftEdgesTest extends TestCase {
 				drafts: $this->drafts
 			),
 			filters: new AccessLinkReaderFilters(schemas: $schemas, properties: $properties, timeline: $timeline),
-			logger: new NullLogger()
+			logger: new NullLogger(),
+			masks: new \OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks()
 		);
 	}//end setUp()
 

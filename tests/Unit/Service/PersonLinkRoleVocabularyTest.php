@@ -28,6 +28,8 @@ use PHPUnit\Framework\TestCase;
 /**
  * @covers \OCA\OpenRegister\Service\PersonLinkService
  * @uses \OCA\OpenRegister\Service\PersonLinkTargets
+ * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Db\Schema\VocabularyEntries
  */
 final class PersonLinkRoleVocabularyTest extends TestCase {
 

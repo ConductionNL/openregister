@@ -46,6 +46,7 @@ use Throwable;
  * @uses \OCA\OpenRegister\Db\Schema\LinkedTypesRule
  * @uses \OCA\OpenRegister\Db\Schema\VocabularyEntries
  * @uses \OCA\OpenRegister\Service\Calendar\CalendarDateDeclarationCheck
+ * @uses \OCA\OpenRegister\Db\Schema\ConfigurationCheck
  */
 class SchemaConfigValidatorsGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__.'/fixtures/schema-config-validators-golden.json';

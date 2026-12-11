@@ -1948,7 +1948,7 @@ class CalculationEvaluator implements CalculationEvaluatorInterface {
 	 *
 	 * @return integer The length.
 	 *
-	 * @spec openspec/changes/calc-engine-length-operator/specs/computed-fields/spec.md#requirement-the-length-operator-counts-characters-or-items
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-the-length-operator-counts-characters-or-items
 	 */
 	private function lengthOf(array $object, mixed $args): int {
 		$value = $this->evaluateNode(object: $object, expression: $this->firstOperand(args: $args));

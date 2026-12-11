@@ -256,9 +256,7 @@ class ExportBundleService implements ExportBundleServiceInterface {
 	private function historyOf(ObjectEntity $case, string $caseUuid): array {
 		$history = [];
 		try {
-			foreach ($this->sources->auditTrailMapper->findByObjectUntil(objectUuid: (string)$case->getUuid()) as $entry) {
-				$history[] = $entry->jsonSerialize();
-			}
+			$history = $this->sources->auditRecorder->historyOf(objectUuid: (string)$case->getUuid());
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				message: sprintf('[ExportBundleService] dossier history read failed for case "%s": %s', $caseUuid, $e->getMessage())

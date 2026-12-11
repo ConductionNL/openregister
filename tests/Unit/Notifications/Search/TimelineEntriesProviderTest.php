@@ -26,7 +26,7 @@ use OCA\OpenRegister\Notifications\Search\TimelineEntriesProvider;
 use OCA\OpenRegister\Notifications\Service\ObjectDeepLinks;
 use OCA\OpenRegister\Notifications\Service\Timeline\EntrySearch;
 use OCA\OpenRegister\Notifications\Service\Timeline\TimelineEntrySearchService;
-use OCA\OpenRegister\Service\DeepLinkResolverInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AppDeepLinksInterface;
 use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\IUser;
@@ -65,11 +65,11 @@ final class TimelineEntriesProviderTest extends TestCase {
 	/**
 	 * The provider, with or without a deep-link resolver.
 	 *
-	 * @param DeepLinkResolverInterface|null $resolver The resolver.
+	 * @param AppDeepLinksInterface|null $resolver The resolver.
 	 *
 	 * @return TimelineEntriesProvider
 	 */
-	private function provider(?DeepLinkResolverInterface $resolver = null): TimelineEntriesProvider {
+	private function provider(?AppDeepLinksInterface $resolver = null): TimelineEntriesProvider {
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
@@ -218,7 +218,7 @@ final class TimelineEntriesProviderTest extends TestCase {
 
 	public function testTheDeepLinkResolverWinsOverTheBuiltInRoute(): void {
 		$this->answers([self::hit('x', null, 'Case')]);
-		$resolver = $this->createMock(DeepLinkResolverInterface::class);
+		$resolver = $this->createMock(AppDeepLinksInterface::class);
 		$resolver->expects($this->once())
 			->method('resolveUrl')
 			->with(3, 7, ['uuid' => 'o-1', 'register' => 3, 'schema' => 7])
@@ -232,7 +232,7 @@ final class TimelineEntriesProviderTest extends TestCase {
 
 	public function testAnUnresolvedDeepLinkFallsBackToTheBuiltInRoute(): void {
 		$this->answers([self::hit('x', null, 'Case')]);
-		$resolver = $this->createMock(DeepLinkResolverInterface::class);
+		$resolver = $this->createMock(AppDeepLinksInterface::class);
 		$resolver->method('resolveUrl')->willReturn(null);
 		$this->urls->expects($this->once())->method('linkToRoute')->willReturn('/fallback');
 

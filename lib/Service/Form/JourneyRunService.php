@@ -438,7 +438,10 @@ class JourneyRunService {
 		$visited = [];
 		while (isset($visited[$current]) === false) {
 			$visited[$current] = true;
-			$missing = array_diff($journey->fieldsOf(stepId: $current), array_keys($answers));
+			// A draft row carries every declared property, so a field the run never
+			// answered reads back as null: that is still a field to ask, not an answer.
+			$given   = array_keys(array_filter($answers, static fn (mixed $value): bool => $value !== null));
+			$missing = array_diff($journey->fieldsOf(stepId: $current), $given);
 			if ($missing !== []) {
 				return $current;
 			}

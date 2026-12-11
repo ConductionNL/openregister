@@ -82,4 +82,36 @@ final class FileAddingPostureTest extends TestCase {
 		$this->assertCount(1, $limits);
 		$this->assertSame(30, $limits[0]->newInstance()->getLimit());
 	}//end testAnonymousCallersKeepTheirLimit()
+
+	/**
+	 * Every action with an anonymous limit also declares a finite user limit, so signed-in users
+	 * behind one address (an office NAT) are counted per user instead of sharing one IP bucket.
+	 *
+	 * @spec openspec/specs/file-actions/spec.md#requirement-adding-files-rate-limits-anonymous-callers-and-not-signed-in-users-req-farl-001
+	 *
+	 * @return void
+	 */
+	public function testEveryAnonymouslyLimitedActionHasAUserLimit(): void {
+		$adding  = array_keys(self::addingMethods());
+		$checked = 0;
+		foreach ((new \ReflectionClass(FilesController::class))->getMethods(\ReflectionMethod::IS_PUBLIC) as $method) {
+			if ($method->getAttributes(AnonRateLimit::class) === []) {
+				continue;
+			}
+
+			$checked++;
+			$limits = $method->getAttributes(UserRateLimit::class);
+			$this->assertCount(1, $limits, $method->getName().' declares no user rate limit');
+			if (in_array($method->getName(), $adding, true) === true) {
+				continue;
+			}
+
+			$user = $limits[0]->newInstance()->getLimit();
+			$anon = $method->getAttributes(AnonRateLimit::class)[0]->newInstance()->getLimit();
+			$this->assertLessThan(PHP_INT_MAX, $user, $method->getName().' has an unreachable user limit');
+			$this->assertGreaterThanOrEqual($anon, $user, $method->getName().' limits users below anonymous callers');
+		}
+
+		$this->assertGreaterThan(count($adding), $checked);
+	}//end testEveryAnonymouslyLimitedActionHasAUserLimit()
 }//end class

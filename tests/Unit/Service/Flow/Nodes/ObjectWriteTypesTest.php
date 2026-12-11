@@ -94,4 +94,16 @@ class ObjectWriteTypesTest extends TestCase {
 			ObjectWriteTypes::cast(payload: $payload, properties: $properties)
 		);
 	}//end testANestedObjectIsCastByItsProperties()
+
+	/**
+	 * A definition whose type is neither a string nor a list leaves the value as written.
+	 *
+	 * @return void
+	 */
+	public function testANonStringTypeLeavesTheValueUncast(): void {
+		$this->assertSame(
+			['nummer' => '12', 'vlag' => 'true'],
+			ObjectWriteTypes::cast(payload: ['nummer' => '12', 'vlag' => 'true'], properties: ['nummer' => ['type' => 7], 'vlag' => ['type' => true]])
+		);
+	}//end testANonStringTypeLeavesTheValueUncast()
 }//end class

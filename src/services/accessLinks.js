@@ -133,13 +133,29 @@ function offeredCapabilities(capabilities) {
 }
 
 /**
- * Every link the caller minted.
+ * The query naming a subject, for the calls a publisher makes over every link
+ * on it; empty without one.
  *
+ * @param {{subjectType: string, subjectId: string}|undefined} subject The subject.
+ * @return {object} The params.
+ */
+function subjectParams(subject) {
+	return subject?.subjectType && subject?.subjectId
+		? { subjectType: subject.subjectType, subjectId: String(subject.subjectId) }
+		: {}
+}
+
+/**
+ * The links on a subject, whoever minted them, when the caller may publish
+ * it; without a subject, every link the caller minted.
+ *
+ * @param {{subjectType: string, subjectId: string}} [subject] The subject.
  * @return {Promise<Array<object>>} The links.
  */
-export async function listAccessLinks() {
+export async function listAccessLinks(subject) {
 	const response = await axios.get(
 		generateUrl('/apps/openregister/api/v1/access-links'),
+		{ params: subjectParams(subject) },
 	)
 	return response.data?.results || []
 }
@@ -174,14 +190,17 @@ export async function setAccessLinkDisabled(id, disabled) {
 }
 
 /**
- * Revoke a link for good.
+ * Revoke a link for good. Naming its subject lets a publisher revoke a link
+ * somebody else minted on it; without one only the caller's own link goes.
  *
  * @param {number} id The link id.
+ * @param {{subjectType: string, subjectId: string}} [subject] The subject the link is on.
  * @return {Promise<void>}
  */
-export async function revokeAccessLink(id) {
+export async function revokeAccessLink(id, subject) {
 	await axios.delete(
 		generateUrl('/apps/openregister/api/v1/access-links/{id}', { id }),
+		{ params: subjectParams(subject) },
 	)
 }
 

@@ -28,6 +28,7 @@ use RuntimeException;
 
 /**
  * @covers \OCA\OpenRegister\Db\MagicMapper\MagicTableColumnReader
+ * @uses \OCA\OpenRegister\Db\MagicMapper\SqliteCatalogue
  */
 class MagicTableColumnReaderFailureTest extends TestCase {
 

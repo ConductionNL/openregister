@@ -37,6 +37,11 @@ final class SchemaTeardownInterfaceTest extends TestCase {
 		$this->assertSame('bulk_schema_delete', SchemaTeardownInterface::TRIGGER_BULK_DELETE);
 	}
 
+	public function testTheForcedTeardownActionIsOnThePortAndUnchanged(): void {
+		$this->assertSame(SchemaTeardownInterface::ACTION_FORCED_TEARDOWN, SchemaDeletionService::ACTION_FORCED_TEARDOWN);
+		$this->assertSame('schema.teardown_forced', SchemaTeardownInterface::ACTION_FORCED_TEARDOWN);
+	}
+
 	public function testTheDeletionServiceAnswersBothWholeTableDeletes(): void {
 		$this->assertTrue(is_subclass_of(SchemaDeletionService::class, SchemaTeardownInterface::class));
 		foreach (['deleteObjectsBySchema', 'deleteObjectsByRegister'] as $method) {

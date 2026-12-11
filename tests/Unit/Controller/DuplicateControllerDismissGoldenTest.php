@@ -99,6 +99,7 @@ final class DuplicateControllerDismissGoldenTest extends TestCase {
 
 		$duplicates = $this->createMock(DuplicateDetectionService::class);
 		$duplicates->method('dedupAnnotation')->willReturnCallback(fn () => $this->annotation);
+		$duplicates->method('dismissalScope')->willReturnCallback(fn ($register, $schema) => [(string) $register, (string) $schema]);
 		$duplicates->method('effectiveRules')->willReturn([]);
 		$duplicates->method('pairFingerprint')->willReturn('fp-1');
 

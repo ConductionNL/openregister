@@ -15,15 +15,18 @@ A person on an object SHALL be one row of `openregister_contact_links`. A contac
 - **WHEN** `POST /api/objects/{register}/{schema}/case-1/contacts` carries `{"userId": "jan", "role": "handler"}`
 - **THEN** the response is 201 with `kind: "user"`, `userId: "jan"`, `contactUid: "user:jan"`, `role: "handler"`, `active: true`
 - **AND** `displayName` and `email` come from the user account, `avatarUrl` from the core avatar route
+- @e2e exclude an API contract with no screen of its own (API contracts are Newman's); covered by UserLinkWriterTest::testANewUserLinkCarriesTheAccountsIdentity, PersonLinkServiceTest::testAUserPayloadWritesAUserLinkAndAnnouncesIt and ContactsControllerTest::testCreateLinksAUserThroughThePersonLinkService
 
 #### Scenario: The same person in a second role adds a row, the same role updates it
 - **GIVEN** `jan` linked to `case-1` as `handler`
 - **WHEN** `jan` is linked as `advisor`, then again as `handler` with a note
 - **THEN** the object lists two links for `user:jan`, and the `handler` link carries the note
+- @e2e exclude an API contract with no screen of its own (API contracts are Newman's); covered by UserLinkWriterTest::testTheSameUserInTheSameRoleUpdatesTheRow and PersonLinkServiceTest::testValidityAndNoteAreStoredOnTheLink
 
 #### Scenario: An unknown user is refused
 - **WHEN** a link is posted with a `userId` no account has
 - **THEN** the response is 404 and no row is written
+- @e2e exclude an API contract with no screen of its own (API contracts are Newman's); covered by UserLinkWriterTest::testAnUnknownUserIsRefused
 
 ### Requirement: A link's JSON says what kind it is and whether it is active
 
@@ -33,6 +36,7 @@ The JSON of a link SHALL carry `kind` (`user` or `contact`), `userId`, `validFro
 - **GIVEN** a link with `validUntil` yesterday
 - **WHEN** the object's links are listed
 - **THEN** the link is in `results` with `active: false`
+- @e2e exclude an API contract with no screen of its own (API contracts are Newman's); covered by ContactLinkTest::testIsActiveOnFollowsTheValidityWindow and ::testJsonSerializeEmitsThePeopleOnObjectsFields
 
 ### Requirement: A schema declares the roles its objects carry
 
@@ -42,15 +46,18 @@ The JSON of a link SHALL carry `kind` (`user` or `contact`), `userId`, `validFro
 - **GIVEN** schema `case` with `linkRoles: [{"key": "initiator", "label": "Initiator"}, {"key": "handler", "label": "Handler"}]`
 - **WHEN** a link is posted with `role: "observer"`
 - **THEN** the response is 400 and the message names `initiator` and `handler`
+- @e2e exclude an API contract with no screen of its own (API contracts are Newman's); covered by PersonLinkServiceTest::testARoleOutsideTheVocabularyIsRefused and ::testAnUpdateToARoleOutsideTheVocabularyIsRefused
 
 #### Scenario: The vocabulary round-trips through the schema configuration
 - **WHEN** a schema is saved with `configuration.linkRoles`
 - **THEN** reading the schema back returns the same list, and an entry without a key or with a duplicate key fails validation of that key only
+- @e2e exclude schema configuration storage with no screen that edits linkRoles; covered by SchemaTest::testLinkRolesRoundTripAndNormalise and ::testInvalidLinkRolesAreDroppedWithoutLosingTheRest
 
 #### Scenario: The list carries the vocabulary
 - **GIVEN** the schema above and a linked handler
 - **WHEN** `GET .../contacts` is called
 - **THEN** the body has `results`, `total`, `byRole` (`{"handler": [link]}`) and `roles` (the two entries)
+- @e2e exclude an API contract with no screen of its own (API contracts are Newman's); covered by PersonLinkServiceTest::testTheListingGroupsByRoleAndCarriesTheVocabulary and ContactsControllerTest::testIndexAnswersTheGroupedListing
 
 ### Requirement: A link can be updated and removed per role
 
@@ -60,11 +67,13 @@ The JSON of a link SHALL carry `kind` (`user` or `contact`), `userId`, `validFro
 - **GIVEN** `jan` linked as `handler`
 - **WHEN** `PUT .../contacts/user:jan` carries `{"validUntil": "2026-12-31"}`
 - **THEN** the link answers `validUntil: "2026-12-31"` and its role is unchanged
+- @e2e exclude an API contract with no screen of its own (API contracts are Newman's); covered by PersonLinkServiceTest::testAnUpdateSetsTheEndDateAndKeepsTheRole
 
 #### Scenario: One role goes, the other stays
 - **GIVEN** `jan` linked as `handler` and `advisor`
 - **WHEN** `DELETE .../contacts/user:jan?role=advisor`
 - **THEN** the `handler` link remains
+- @e2e exclude an API contract with no screen of its own (API contracts are Newman's); covered by PersonLinkServiceTest::testUnlinkWithARoleRemovesOnlyThatLink and ContactsControllerTest::testDestroyWithARoleRemovesThatRoleOnly
 
 ### Requirement: Link changes are events
 
@@ -74,6 +83,7 @@ The service SHALL dispatch `PersonLinkedEvent`, `PersonLinkUpdatedEvent` and `Pe
 - **GIVEN** a listener on `PersonLinkedEvent`
 - **WHEN** a user is linked to an object
 - **THEN** the listener receives the link with its object uuid, kind, role and validity
+- @e2e exclude a PHP event to a server-side listener, not visible in a browser; covered by PersonLinkServiceTest::testAUserPayloadWritesAUserLinkAndAnnouncesIt
 
 ### Requirement: The CardDAV side ignores user links
 
@@ -83,7 +93,9 @@ The service SHALL dispatch `PersonLinkedEvent`, `PersonLinkUpdatedEvent` and `Pe
 - **GIVEN** an object with one user link and one contact link
 - **WHEN** the links are listed
 - **THEN** the CardDAV backend is read once, for the contact link
+- @e2e exclude a count of CardDAV backend reads is not visible in a browser; covered by ContactServiceTest::testListingAUserLinkReadsNoVcard
 
 #### Scenario: Deleting the object removes both kinds
 - **WHEN** `deleteLinksForObject` runs on that object
 - **THEN** both rows are gone and the contact's vCard lost its object marker
+- @e2e exclude a service cleanup path with no screen; covered by ContactServiceTest::testDeleteLinksForObjectCleansUp and ::testUnlinkingAUserLinkTouchesNoVcard

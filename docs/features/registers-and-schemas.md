@@ -27,7 +27,7 @@ A schema defines the structure and validation rules for objects. Key capabilitie
 - **Translatable properties** — `translatable: true` on a property enables multi-language object values
 - **Computed properties** — `computed: true` with a Twig expression evaluates derived values at save or read time
 - **Facetable properties** — `facetable: true` or a configuration object enables faceted drill-down search
-- **Authorization block** — per-property and per-schema RBAC rules (see [Access Control](access-control.md))
+- **Authorization block** — per-property and per-schema RBAC rules (see [Access Control](../Features/access-control.md))
 - **Hooks** — lifecycle callbacks to workflow engines (see [Workflow Automation](workflow-automation.md))
 - **Archive configuration** — `archive.enabled`, `archive.defaultNominatie`, `archive.defaultBewaartermijn` for automatic archival metadata (see [Archiving](archiving.md))
 
@@ -149,7 +149,7 @@ The export format uses slug-based references so imported configurations work reg
 ## Related Features
 
 - [Object Storage & Lifecycle](object-storage.md) — objects stored under schemas
-- [Access Control (RBAC)](access-control.md) — schema-level and property-level authorization
+- [Access Control (RBAC)](../Features/access-control.md) — schema-level and property-level authorization
 - [OpenAPI & GraphQL APIs](api-generation.md) — auto-generated API from schema definitions
 - [Computed Fields](computed-fields.md) — Twig-evaluated derived properties on schemas
 - [Workflow Automation](workflow-automation.md) — schema hooks on lifecycle events

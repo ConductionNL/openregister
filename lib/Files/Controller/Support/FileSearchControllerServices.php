@@ -24,7 +24,7 @@ namespace OCA\OpenRegister\Files\Controller\Support;
 
 use OCA\OpenRegister\Files\Service\File\FileReadScope;
 use OCA\OpenRegister\Kernel\Contracts\ChunkMapperInterface;
-use OCA\OpenRegister\Search\Service\VectorizationServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Search\VectorSearchInterface;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -36,7 +36,7 @@ final class FileSearchControllerServices {
 	/**
 	 * Bundle the services.
 	 *
-	 * @param VectorizationServiceInterface $vectorService Vectorization service.
+	 * @param VectorSearchInterface $vectorService Vectorization service.
 	 * @param ChunkMapperInterface          $chunkMapper   Chunk mapper (ranked keyword arm).
 	 * @param FileReadScope                 $readScope     Keeps only the hits on files the caller may open.
 	 * @param LoggerInterface               $logger        Logger.
@@ -44,7 +44,7 @@ final class FileSearchControllerServices {
 	 * @spec openspec/changes/archive/2026-10-05-hybrid-document-search/tasks.md
 	 */
 	public function __construct(
-		public readonly VectorizationServiceInterface $vectorService,
+		public readonly VectorSearchInterface $vectorService,
 		public readonly ChunkMapperInterface $chunkMapper,
 		public readonly FileReadScope $readScope,
 		public readonly LoggerInterface $logger,
