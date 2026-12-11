@@ -4837,6 +4837,8 @@ OC.L10N.register(
     "This message is not part of a conversation" : "Šis pranešimas nepriklauso jokiam pokalbiui",
     "This migration pack does not exist." : "Šio migracijos paketo nėra.",
     "This object has no materialised attribute-provenance map." : "Šis objektas neturi materializuoto atributų kilmės žemėlapio.",
+    "This object is locked by {user}" : "Šį objektą užrakino {user}",
+    "This object is locked by {user} for process {process}" : "Šį objektą užrakino {user} procesui {process}",
     "This object is locked by {user} for process {process} until {date}" : "Šį objektą užrakino {user} procesui {process} iki {date}",
     "This object is locked by {user} until {date}" : "Šį objektą užrakino {user} iki {date}",
     "This operation may take some time to complete." : "Ši operacija gali užtrukti.",

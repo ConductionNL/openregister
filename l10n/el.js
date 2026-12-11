@@ -4837,6 +4837,8 @@ OC.L10N.register(
     "This message is not part of a conversation" : "Αυτό το μήνυμα δεν ανήκει σε συνομιλία",
     "This migration pack does not exist." : "Αυτό το πακέτο μετεγκατάστασης δεν υπάρχει.",
     "This object has no materialised attribute-provenance map." : "Αυτό το αντικείμενο δεν έχει υλοποιημένο χάρτη προέλευσης χαρακτηριστικών.",
+    "This object is locked by {user}" : "Αυτό το αντικείμενο είναι κλειδωμένο από τον/την {user}",
+    "This object is locked by {user} for process {process}" : "Αυτό το αντικείμενο είναι κλειδωμένο από τον/την {user} για τη διεργασία {process}",
     "This object is locked by {user} for process {process} until {date}" : "Αυτό το Αντικείμενο είναι κλειδωμένο από τον/την {user} για τη διεργασία {process} έως {date}",
     "This object is locked by {user} until {date}" : "Αυτό το Αντικείμενο είναι κλειδωμένο από τον/την {user} έως {date}",
     "This operation may take some time to complete." : "Αυτή η λειτουργία μπορεί να διαρκέσει λίγο.",

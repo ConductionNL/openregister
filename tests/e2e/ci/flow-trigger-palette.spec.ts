@@ -13,10 +13,12 @@
  * Hermetic: it deletes the flows it creates.
  *
  * @e2e flow-engine::an-incoming-webhook-trigger-starts-a-flow-from-a-signed-call-by-another-system
+ * @e2e flow-engine::the-secret-is-shown-once-and-can-be-rotated
  */
 import type { APIRequestContext, Locator, Page } from '@playwright/test'
 
 import { expect, request as pwRequest, test } from '@playwright/test'
+import { createHmac } from 'crypto'
 import * as path from 'path'
 import { resolveBaseUrl } from '../base-url.ts'
 
@@ -210,6 +212,58 @@ test.describe('the calendar and webhook triggers in the palette', () => {
 
 		const stored = await (await admin.get(`${API}/flows/${answer.id}`)).json()
 		expect(JSON.stringify(stored), 'no later read carries the key').not.toContain(issued[0].secret)
+
+		// Published and switched on, a call signed with the key is accepted.
+		const flowUuid = String(stored.uuid ?? answer.uuid ?? answer.id)
+		const publish = async () => {
+			// The editor saves a flow switched off; switch it on as its owner would.
+			const current = await (await admin.get(`${API}/flows/${flowUuid}`)).json()
+			const enabled = await admin.put(`${API}/flows/${flowUuid}`, { data: { ...current, enabled: true } })
+			expect(enabled.status(), await enabled.text()).toBeLessThan(300)
+			// A draft is published; a flow already published answers not-a-draft.
+			const published = await admin.post(`${API}/flows/${flowUuid}/publish`)
+			const text = await published.text()
+			expect(published.status() < 300 || text.includes('not-a-draft'), text).toBeTruthy()
+		}
+		await publish()
+		const BODY = JSON.stringify({ ping: RUN })
+		const anonymous = await pwRequest.newContext({ baseURL: BASE, storageState: { cookies: [], origins: [] } })
+		const call = (secret: string) => anonymous.post(issued[0].address, {
+			headers: { 'Content-Type': 'application/json', 'X-OpenRegister-Signature': 'sha256=' + createHmac('sha256', secret).update(BODY).digest('hex') },
+			data: BODY,
+		})
+		const before = await call(issued[0].secret)
+		expect(before.status(), `the signed call was refused: ${(await before.text()).slice(0, 200)}`).toBeLessThan(300)
+
+		// The author rotates the key from the trigger's panel and saves.
+		await page.keyboard.press('Escape')
+		const again = await editNode(page, trigger, 'When another system calls')
+		const rotate = again.getByRole('switch', { name: 'Rotate the signing secret on save' })
+		await rotate.dispatchEvent('click')
+		await expect(rotate).toBeChecked()
+		await press(again.getByRole('button', { name: 'Done' }))
+		await expect(again).toBeHidden()
+		const resaved = page.waitForResponse(
+			(response) => ['POST', 'PUT'].includes(response.request().method()) && /\/apps\/openregister\/api\/(v1\/)?flows(\/[^/]+)?$/.test(new URL(response.url()).pathname),
+			{ timeout: 15_000 },
+		)
+		await press(save)
+		const rotatedAnswer = await (await resaved).json()
+		const rotated = Object.values((rotatedAnswer.webhookSecrets ?? {}) as Record<string, { address: string, secret: string }>)
+		expect(rotated, 'the save answer carries the rotated key').toHaveLength(1)
+		expect(rotated[0].secret).not.toBe(issued[0].secret)
+		await page.keyboard.press('Escape')
+		const shown = await editNode(page, trigger, 'When another system calls')
+		await expect(shown.getByTestId('flow-node-webhook-secret')).toContainText(rotated[0].secret)
+		await press(shown.getByRole('button', { name: 'Done' }))
+
+		// A call signed with the old key is refused; the new key is accepted.
+		await publish()
+		const old = await call(issued[0].secret)
+		expect(old.status(), 'a call signed with the rotated-out key was accepted').toBeGreaterThanOrEqual(400)
+		const fresh = await call(rotated[0].secret)
+		expect(fresh.status(), `the new key was refused: ${(await fresh.text()).slice(0, 200)}`).toBeLessThan(300)
+		await anonymous.dispose()
 	})
 
 	test('a calendar trigger saves with its date and offset', async ({ page }) => {

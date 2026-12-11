@@ -113,7 +113,8 @@ class ReferencedCalculationRefresherBranchesTest extends TestCase {
 			new \OCA\OpenRegister\Db\SchemaCatalog(registers: $this->registers, schemas: $this->schemas, tables: $this->rows),
 			$container,
 			$this->logger,
-			$queue
+			$queue,
+			new \OCA\OpenRegister\Service\Object\SchemaTypeConverter()
 		);
 	}
 

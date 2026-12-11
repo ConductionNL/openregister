@@ -35,6 +35,7 @@ use OCP\EventDispatcher\Event;
 use OCP\IUser;
 use OCP\IUserManager;
 use PHPUnit\Framework\MockObject\MockObject;
+use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -84,6 +85,11 @@ class ContextChatSubmissionListenerEdgesTest extends TestCase {
 		$this->container->method('get')->willReturnCallback(
 			fn (string $id) => $id === IContentManager::class ? $this->contentManager : null
 		);
+	}
+
+	protected function tearDown(): void {
+		FunctionShadow::reset();
+		parent::tearDown();
 	}
 
 	private function listener(?ListenerDeferralInterface $deferral = null): ContextChatSubmissionListener {
@@ -159,6 +165,30 @@ class ContextChatSubmissionListenerEdgesTest extends TestCase {
 		$this->logger->expects($this->exactly(2))
 			->method('debug')
 			->with($this->stringContains('Context Chat unavailable: no context chat'));
+
+		$listener = $this->listener();
+
+		$this->assertTrue($listener->submitIfEligible($this->object()));
+		$listener->remove($this->object());
+	}
+
+	/**
+	 * On a Nextcloud without OCP\ContextChat the content manager is never even
+	 * asked for: nothing is submitted or removed, and there is nothing to log.
+	 */
+	public function testANextcloudWithoutContextChatNeverAsksForTheContentManager(): void {
+		FunctionShadow::override(
+			'interface_exists',
+			static fn (array $args, callable $real): mixed => $args[0] === 'OCP\\ContextChat\\IContentManager' ? false : $real(...$args)
+		);
+		$container = $this->createMock(ContainerInterface::class);
+		$container->expects($this->never())->method('get');
+		$this->container = $container;
+		$this->schemaMapper->method('find')->willReturn($this->optedInSchema());
+		$this->publiclyReadable(['alice']);
+		$this->contentManager->expects($this->never())->method('submitContent');
+		$this->contentManager->expects($this->never())->method('deleteContent');
+		$this->logger->expects($this->never())->method('debug');
 
 		$listener = $this->listener();
 
