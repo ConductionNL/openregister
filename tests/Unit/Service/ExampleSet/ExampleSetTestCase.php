@@ -387,6 +387,7 @@ abstract class ExampleSetTestCase extends TestCase {
 			WatcherMapperInterface::class      => $this->watcherMapper(),
 			PartyRoleService::class   => $this->partyRoles(),
 			PartyService::class       => $this->partyService(),
+			\OCA\OpenRegister\Kernel\Contracts\Processes\TrustedObjectReadInterface::class => $this->partyService(),
 			ObjectOperationsInterface::class => $this->objectLayer(),
 			ContactLinkMapperInterface::class => $this->contactLinks(),
 			ICommentsManager::class   => $this->commentsManager(),

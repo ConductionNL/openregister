@@ -31,6 +31,14 @@ namespace OCA\OpenRegister\Kernel\Contracts\Processes;
 interface FlowDefinitionsInterface {
 
 	/**
+	 * The execution mode a definition that names none runs in: queued for the background worker. The value of
+	 * `Flow::MODE_ASYNC`, which a test pins to it.
+	 *
+	 * @var string
+	 */
+	public const MODE_ASYNC = 'async';
+
+	/**
 	 * The flow with this uuid as the caller's organisation may read it, null when there is none.
 	 *
 	 * @param string $uuid The flow uuid.
