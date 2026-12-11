@@ -132,6 +132,11 @@ class FileSidebarObjectsForFileGoldenTest extends TestCase {
 				$this->register(id: 2, title: 'Zaken', schemas: [10, '11', 12, 13, 14, 15]),
 			]
 		);
+		$this->schemaMapper->method('preloadFiltered')->willReturnCallback(
+			function (array $ids): void {
+				$this->calls[] = 'preloadFiltered ' . implode(',', $ids);
+			}
+		);
 		$this->schemaMapper->method('findMultiple')->willReturnCallback(
 			function (array $ids): array {
 				$this->calls[] = 'findMultiple ' . implode(',', $ids);
@@ -173,6 +178,7 @@ class FileSidebarObjectsForFileGoldenTest extends TestCase {
 		);
 		$this->assertSame(
 			[
+				'preloadFiltered 10,11,12,13,14,15',
 				'findMultiple 10,11,12,13,14,15',
 				'exists openregister_table_2_10',
 				'select *',
@@ -267,6 +273,56 @@ class FileSidebarObjectsForFileGoldenTest extends TestCase {
 		);
 		$this->assertSame([], $this->debug);
 	}//end testMissingAndEmptyTablesAndTheUuidTitle()
+
+	/**
+	 * The schemas of every register are preloaded in one call before the walk: ids
+	 * merged across registers, each once, non-numeric ids left to their own lookup.
+	 *
+	 * @spec openspec/specs/files-sidebar-tabs/spec.md
+	 *
+	 * @return void
+	 */
+	public function testSchemasOfEveryRegisterArePreloadedOnce(): void {
+		$this->registerMapper->method('findAll')->willReturn(
+			[
+				$this->register(id: 4, title: 'A', schemas: [30]),
+				$this->register(id: 5, title: 'B', schemas: ['31', 30, 'kaart']),
+				$this->register(id: 6, title: 'C', schemas: []),
+			]
+		);
+		$this->schemaMapper->expects($this->once())->method('preloadFiltered')->willReturnCallback(
+			function (array $ids): void {
+				$this->calls[] = 'preloadFiltered ' . implode(',', $ids);
+			}
+		);
+		$this->schemaMapper->method('findMultiple')->willReturnCallback(
+			function (array $ids): array {
+				$this->calls[] = 'findMultiple ' . implode(',', $ids);
+				return [];
+			}
+		);
+
+		$this->assertSame([], $this->service->getObjectsForFile(77));
+		$this->assertSame(['preloadFiltered 30,31', 'findMultiple 30', 'findMultiple 31,30,0'], $this->calls);
+	}//end testSchemasOfEveryRegisterArePreloadedOnce()
+
+	/**
+	 * A failing preload is logged and the registers read their schemas as before.
+	 *
+	 * @spec openspec/specs/files-sidebar-tabs/spec.md
+	 *
+	 * @return void
+	 */
+	public function testAFailingPreloadFallsBackToTheWalk(): void {
+		$this->registerMapper->method('findAll')->willReturn([$this->register(id: 3, title: 'Post', schemas: [21, 22])]);
+		$this->schemaMapper->method('preloadFiltered')->willThrowException(new \RuntimeException('db down'));
+		$this->schemaMapper->method('findMultiple')->willReturnCallback(fn (array $ids): array => array_map(fn (int $id): Schema => $this->schema(id: $id, title: 'S' . $id), $ids));
+
+		$result = $this->service->getObjectsForFile(77);
+
+		$this->assertSame(['u-22'], array_column($result, 'uuid'));
+		$this->assertSame(['[FileSidebarService] Schema preload failed; registers read their schemas one by one'], $this->debug);
+	}//end testAFailingPreloadFallsBackToTheWalk()
 
 	/**
 	 * A database fake: tables 2_10, 2_12, 2_13 and 2_14 exist; 2_13 holds only

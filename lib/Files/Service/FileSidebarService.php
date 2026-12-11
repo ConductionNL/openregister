@@ -205,12 +205,52 @@ class FileSidebarService {
 			return [];
 		}
 
+		$this->preloadSchemasOf(registers: $registers);
+
 		foreach ($registers as $register) {
 			array_push($results, ...$this->objectsInRegister(register: $register, fileId: $fileId));
 		}
 
 		return $results;
 	}//end getObjectsForFile()
+
+	/**
+	 * Read the schemas of every register in one go, before the registers are walked.
+	 *
+	 * Each register's own findMultiple() then answers from the schema mapper's request
+	 * cache: without this, every register paid its own preload (two queries) and a
+	 * register with one schema its own find(), as the mapper preloads only sets of two
+	 * or more ids. A failure here only loses the shortcut; the walk reads as before.
+	 *
+	 * @param iterable<Register> $registers The registers the reader may see.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/files-sidebar-tabs/spec.md
+	 */
+	private function preloadSchemasOf(iterable $registers): void {
+		$schemaIds = [];
+		foreach ($registers as $register) {
+			foreach ($register->getSchemas() as $schemaId) {
+				if (is_numeric($schemaId) === true) {
+					$schemaIds[(int)$schemaId] = (int)$schemaId;
+				}
+			}
+		}
+
+		if ($schemaIds === []) {
+			return;
+		}
+
+		try {
+			$this->schemaMapper->preloadFiltered(ids: array_values($schemaIds));
+		} catch (\Exception $e) {
+			$this->logger->debug(
+				message: '[FileSidebarService] Schema preload failed; registers read their schemas one by one',
+				context: ['exception' => $e->getMessage()]
+			);
+		}
+	}//end preloadSchemasOf()
 
 	/**
 	 * The objects in one register's magic tables that reference the file.
