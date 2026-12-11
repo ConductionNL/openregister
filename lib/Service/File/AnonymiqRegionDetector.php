@@ -192,6 +192,22 @@ class AnonymiqRegionDetector implements IImageRegionDetector {
 	}//end requestExternal()
 
 	/**
+	 * Anonymiq's answer for one image: from the configured external endpoint when there is one, else from the app.
+	 *
+	 * @param array<string, mixed> $params The request parameters.
+	 *
+	 * @return array<string, mixed> The answer.
+	 */
+	private function answerFor(array $params): array {
+		$external = $this->externalEndpoint();
+		if ($external !== null) {
+			return $this->requestExternal(external: $external, params: $params);
+		}
+
+		return $this->requester->request(appId: self::APP_ID, route: self::ROUTE, params: $params);
+	}//end answerFor()
+
+	/**
 	 * Ask anonymiq for the regions of one image.
 	 *
 	 * @param string   $imageBytes The image.
@@ -205,12 +221,7 @@ class AnonymiqRegionDetector implements IImageRegionDetector {
 	 */
 	public function detect(string $imageBytes, ?int $page): array {
 		$params   = ['image' => base64_encode($imageBytes), 'page' => $page];
-		$external = $this->externalEndpoint();
-		if ($external !== null) {
-			$answer = $this->requestExternal(external: $external, params: $params);
-		} else {
-			$answer = $this->requester->request(appId: self::APP_ID, route: self::ROUTE, params: $params);
-		}
+		$answer   = $this->answerFor(params: $params);
 
 		$detector = ($answer['detector'] ?? null);
 		if (is_array($detector) === false

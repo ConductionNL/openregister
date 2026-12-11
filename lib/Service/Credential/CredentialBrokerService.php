@@ -85,6 +85,7 @@ use Throwable;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
+use RuntimeException;
 
 /**
  * Constrained, host-locked, secret-injecting outbound broker.
@@ -1140,7 +1141,7 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 		}
 
 		if ($failed !== []) {
-			throw new \RuntimeException(message: 'Could not remove the '.implode(' and the ', $failed).' of credential '.$credentialId);
+			throw new RuntimeException(message: 'Could not remove the '.implode(' and the ', $failed).' of credential '.$credentialId);
 		}
 	}//end forget()
 
