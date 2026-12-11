@@ -9628,3 +9628,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-11T03:37:29Z session-20261211T025039-4b2b1fff demo-portals run 02:49-03:37Z: built + merged board rijkshuisstijl/PtCase 'Uw verzoek' facts (portaliq#4127, dossiq#9527), live-verified NC34+PG16, HANDBACK 3-ministry, NOTE with the remaining PtCase/PtStart gaps. No TASK for demo-portals open. Lease released.
 2026-12-11T03:38:13Z precheck-20261211T031750-b6a03558 GREEN tree f3afdb48f8 on dev e994e6a87c prs 1 front=skip: Tests: 84543, Assertions: 334899, Failures: 15, Deprecations: 4, PHPUnit Deprecations: 1, Notices: 1, Skipped: 56.
 2026-12-11T03:41:59Z integrator-20261211T011922-5df14255 GREEN tree ee39c02858 on dev 3a301ff1fd prs 2 front=skip: Tests: 84573, Assertions: 335015, Errors: 1, Failures: 16, Deprecations: 4, PHPUnit Deprecations: 1, Notices: 1, Skipped: 56.
+2026-12-11T03:43:06Z integrator-20261211T011922-5df14255 CONFLICT-DEV #14160 12e512f9
