@@ -166,6 +166,7 @@ be able to widen it.
 - **THEN** the call MUST be refused with a structured error
 - **AND** the facade MUST NOT be invoked
 - **AND** the refusal MUST name the tool, the argument and the violated constraint in the audit trail
+- @e2e exclude {no screen: the refusal is thrown and written to the audit trail (tool id, argument digest, refused=argument-scope, argument, constraint) in McpAgentScope::assertMayCall at the MCP tools/call seam with no UI; asserted by McpAgentScopeGoldenTest::testAnArgumentScopeRefusalNamesToolArgumentAndConstraintInTheAuditTrail and McpAgentLimitsTest::testAnArgumentScopedGrantRefusesAnotherValue}
 
 #### Scenario: A value outside a closed set is refused
 
