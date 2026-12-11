@@ -9693,3 +9693,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-11T05:34:41Z precheck-20261211T051029-01385ca9 CONFLICT-DEV #13967 660a8784
 2026-12-11T05:37:05Z helper-portaliq-1-20261211T051809-f8dda35f helper-portaliq-1 merged portaliq#4135 (PtCase fieldOrder/joinFacts); leases released
 2026-12-11T05:39:07Z integrator-20261211T044540-ad4ee2fd GREEN tree cea299916a on dev eb26bdd99e prs 4 front=skip: Tests: 84609, Assertions: 335599, Failures: 11, Deprecations: 4, PHPUnit Deprecations: 1, Notices: 1, Skipped: 56.
+2026-12-11T05:41:53Z session-20261211T051506-7d9dd1cd live-launchpad-1 run: k..z still-red list 91/8/15dnr on main 314bd724; #4057 opened (label widget spec to openspec REQ-LBL-006, 14/14), MERGE PLEASE queued; 4 reds = live-launchpad-2's #4048/#4049; public-share-client-ip = rig (bruteforce off), 5/5 with it on. Results e2e-red/launchpad-2026-12-11-live-launchpad-1-b.txt [skip ci]
