@@ -22,10 +22,18 @@ namespace OCA\OpenRegister\Notifications\Service;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectTimelineInterface;
 use OCA\OpenRegister\Notifications\Service\Timeline\PublicTimelineInterface;
+use Psr\Container\ContainerInterface;
 
 /**
  * Hands each call, unchanged, to the timeline visibility service or the
  * public timeline.
+ *
+ * The public timeline is asked from the container on first use, not taken in
+ * the constructor: PublicTimeline takes NoteServiceInterface, and NoteService
+ * takes this port, so a constructor dependency closed a cycle
+ * (NoteService -> ObjectTimeline -> PublicTimeline -> NoteService). The
+ * container resolved it only after ~16 s of recursion on every request and
+ * every occ call that built NoteService (since #14730).
  *
  * @spec openspec/changes/timeline-entry-visibility/specs/object-interactions/spec.md
  */
@@ -34,12 +42,12 @@ final class ObjectTimeline implements ObjectTimelineInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param TimelineVisibilityServiceInterface $visibility     Entry visibility and the reader's filter.
-	 * @param PublicTimelineInterface            $publicTimeline The public timeline of an object.
+	 * @param TimelineVisibilityServiceInterface $visibility Entry visibility and the reader's filter.
+	 * @param ContainerInterface                 $container  The app container, which holds the public timeline.
 	 */
 	public function __construct(
 		private readonly TimelineVisibilityServiceInterface $visibility,
-		private readonly PublicTimelineInterface $publicTimeline,
+		private readonly ContainerInterface $container,
 	) {
 	}//end __construct()
 
@@ -121,6 +129,17 @@ final class ObjectTimeline implements ObjectTimelineInterface {
 	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-link-never-sees-past-the-objects-own-rules-req-abl-004
 	 */
 	public function publicEntries(ObjectEntity $object, int $limit=50): array {
-		return $this->publicTimeline->forObject(object: $object, limit: $limit);
+		return $this->publicTimeline()->forObject(object: $object, limit: $limit);
 	}//end publicEntries()
+
+	/**
+	 * The public timeline, from the container.
+	 *
+	 * @return PublicTimelineInterface The container's shared public timeline.
+	 *
+	 * @spec exclude Container plumbing that breaks the NoteService cycle; no behaviour of its own.
+	 */
+	private function publicTimeline(): PublicTimelineInterface {
+		return $this->container->get(PublicTimelineInterface::class);
+	}//end publicTimeline()
 }//end class
