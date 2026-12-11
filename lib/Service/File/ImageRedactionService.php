@@ -483,6 +483,27 @@ class ImageRedactionService {
 	}//end pagesOf()
 
 	/**
+	 * The classes every page's detector looked for so far: the first page's, then their intersection.
+	 * A page whose detector reports no classes leaves them as they were.
+	 *
+	 * @param array<string>|null $known   The classes so far, or null before the first page.
+	 * @param array<string>|null $offered The classes this page's detector reports, or null.
+	 *
+	 * @return array<string>|null
+	 */
+	private function sharedClasses(?array $known, ?array $offered): ?array {
+		if ($offered === null) {
+			return $known;
+		}
+
+		if ($known === null) {
+			return $offered;
+		}
+
+		return array_values(array_intersect($known, $offered));
+	}//end sharedClasses()
+
+	/**
 	 * Run one detector over the file's images.
 	 *
 	 * A PDF's page image is handed with its page number, and every region it
@@ -524,13 +545,9 @@ class ImageRedactionService {
 
 				$answer = $detector->detect(imageBytes: $bytes, page: $onPage);
 				$source = $answer['detector']['name'] . ' ' . $answer['detector']['version'];
-				if (isset($answer['detector']['classes']) === false) {
-					$classesKnown = false;
-				} else if ($classes === null) {
-					$classes = $answer['detector']['classes'];
-				} else {
-					$classes = array_values(array_intersect($classes, $answer['detector']['classes']));
-				}
+				$offered      = ($answer['detector']['classes'] ?? null);
+				$classesKnown = ($classesKnown === true && $offered !== null);
+				$classes      = $this->sharedClasses(known: $classes, offered: $offered);
 				foreach ($answer['regions'] as $region) {
 					$found = ImageRegion::fromDetector(region: $region, source: $source);
 					if ($onPage !== null) {

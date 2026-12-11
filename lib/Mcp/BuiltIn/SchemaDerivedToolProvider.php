@@ -61,6 +61,7 @@ use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
+use stdClass;
 
 /**
  * SchemaDerivedToolProvider
@@ -869,7 +870,7 @@ class SchemaDerivedToolProvider implements IMcpToolProvider {
 			'create' => $this->createInputSchema(tool: $tool),
 			'update' => $this->updateInputSchema(tool: $tool),
 			'delete' => self::ID_INPUT_SCHEMA,
-			default => ['type' => 'object', 'properties' => new \stdClass()],
+			default => ['type' => 'object', 'properties' => new stdClass()],
 		};
 	}//end buildInputSchema()
 
@@ -885,7 +886,7 @@ class SchemaDerivedToolProvider implements IMcpToolProvider {
 		// whose schema carries a JSON array there (#4479).
 		$properties = $this->filterProperties(properties: $tool->schema->getProperties(), verbConfig: $tool->verbConfig);
 		if ($properties === []) {
-			$properties = new \stdClass();
+			$properties = new stdClass();
 		}
 
 		$filters = [
