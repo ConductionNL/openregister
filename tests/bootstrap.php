@@ -23,6 +23,13 @@ define('PHPUNIT_RUN', 1);
 // Include Composer's autoloader.
 require_once __DIR__ . '/../vendor/autoload.php';
 
+// Namespaced pass-through shadows of tempnam(), file_get_contents(), class_exists()
+// and friends (tests/Support/FunctionShadow.php), so a test can reach a lib class's
+// failure branch for a call that cannot fail on a healthy disk. Loaded before any
+// lib class runs: PHP caches where an unqualified call resolves on its first run.
+require_once __DIR__ . '/Support/FunctionShadow.php';
+\OCA\OpenRegister\Tests\Support\FunctionShadow::loadShadows();
+
 // Nextcloud runs PHP in UTC (lib/OC.php); without a live instance the tests must not inherit the host's zone.
 date_default_timezone_set('UTC');
 

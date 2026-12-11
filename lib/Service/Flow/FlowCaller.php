@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Flow;
 
 use OCA\OpenRegister\Db\FlowMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface;
 use Throwable;
 
 /**
@@ -148,8 +149,8 @@ class FlowCaller {
 	 */
 	private function activeOrganisationUuid(): ?string {
 		try {
-			$organisationService = $this->platform->container->get('OCA\OpenRegister\Service\OrganisationServiceInterface');
-			return (string)$organisationService->getActiveOrganisation()?->getUuid();
+			$tenancy = $this->platform->container->get(TenancyInterface::class);
+			return (string)$tenancy->getActiveOrganisation()?->getUuid();
 		} catch (Throwable $e) {
 			$this->platform->logger->debug(
 				message: '[FlowService] Could not resolve the active organisation: ' . $e->getMessage(),

@@ -738,6 +738,7 @@ import * as nextcloudFiles from '../../composables/nextcloudFiles.js'
 import { ensureTypeWithSlugs, slugsOfPair } from '../../store/objectTypeSlugs.js'
 import { navigationStore, objectStore, registerStore, schemaStore } from '../../store/store.js'
 import { integrationInclude, linkedTypeShown, schemaLinkedTypes } from './linkedTypeTabs.js'
+import { breaksLock } from './lockBreak.js'
 import { objectDataJson } from './objectDataJson.js'
 import { flowRunsOf } from './objectFlowRuns.js'
 import { handoffsPath, offeredHandoffs } from './objectHandoffs.js'
@@ -1356,7 +1357,9 @@ export default {
 				return
 			}
 
-			await axios.post(generateUrl(`/apps/openregister/api/v1/objects/${encodeURIComponent(ctx.register)}/${encodeURIComponent(ctx.schema)}/${encodeURIComponent(ctx.id)}/unlock`))
+			// An administrator freeing another holder's lock breaks it, which the audit trail records.
+			const action = breaksLock(this.lockInfo, getCurrentUser()) ? 'lock/break' : 'unlock'
+			await axios.post(generateUrl(`/apps/openregister/api/v1/objects/${encodeURIComponent(ctx.register)}/${encodeURIComponent(ctx.schema)}/${encodeURIComponent(ctx.id)}/${action}`))
 			const item = objectStore.objectItem
 			objectStore.setObjectItem({ ...item, locked: null, '@self': { ...(item['@self'] || {}), locked: null } })
 		},
