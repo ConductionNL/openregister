@@ -134,7 +134,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@babel/core": "^7.23.9",
+    "@babel/core": "^7.29.17",
     "@babel/plugin-transform-typescript": "^7.29.17",
     "@babel/preset-env": "^7.29.17",
     "@babel/preset-typescript": "^7.29.17",
