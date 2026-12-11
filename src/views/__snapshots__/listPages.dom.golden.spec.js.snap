@@ -1004,7 +1004,7 @@ exports[`list page webhookLogs renders loading, empty and filled, and its menus 
 <span class="viewTotalCount">t:Showing {showing} of {total} log entries {"showing":0,"total":0}</span>
 </div>
 <div class="viewActions">
-<x-ncselect options="[object Object]" placeholder="t:Filter by webhook" clearable="true" labeloutside="true" inputlabel="t:Filter by webhook">
+<x-ncselect options="[object Object]" label="label" reduce="option => option.value" placeholder="t:Filter by webhook" clearable="true" labeloutside="true" inputlabel="t:Filter by webhook">
 <slot-option>
 </slot-option>
 </x-ncselect>
@@ -1045,7 +1045,7 @@ exports[`list page webhookLogs renders loading, empty and filled, and its menus 
 <span class="viewTotalCount">t:Showing {showing} of {total} log entries {"showing":1,"total":1}</span>
 </div>
 <div class="viewActions">
-<x-ncselect options="[object Object]" placeholder="t:Filter by webhook" clearable="true" labeloutside="true" inputlabel="t:Filter by webhook">
+<x-ncselect options="[object Object]" label="label" reduce="option => option.value" placeholder="t:Filter by webhook" clearable="true" labeloutside="true" inputlabel="t:Filter by webhook">
 <slot-option>
 </slot-option>
 </x-ncselect>
@@ -1123,7 +1123,7 @@ exports[`list page webhookLogs renders loading, empty and filled, and its menus 
 <span class="viewTotalCount">t:Showing {showing} of {total} log entries {"showing":0,"total":0}</span>
 </div>
 <div class="viewActions">
-<x-ncselect options="[object Object]" placeholder="t:Filter by webhook" clearable="true" labeloutside="true" inputlabel="t:Filter by webhook">
+<x-ncselect options="[object Object]" label="label" reduce="option => option.value" placeholder="t:Filter by webhook" clearable="true" labeloutside="true" inputlabel="t:Filter by webhook">
 <slot-option>
 </slot-option>
 </x-ncselect>

@@ -25,6 +25,12 @@ namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 
 use OCA\OpenRegister\Db\Flow;
 use OCA\OpenRegister\Db\FlowMapper;
+use OCA\OpenRegister\Db\FlowVersionMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\ActiveOrganisationReaderInterface;
+use OCA\OpenRegister\Kernel\Contracts\DefaultOrganisationInterface;
+use OCA\OpenRegister\Kernel\Contracts\Processes\FlowDefinitionsInterface;
+use OCA\OpenRegister\Service\Flow\FlowCaller;
+use OCA\OpenRegister\Service\Flow\FlowDefinitions;
 use OCA\OpenRegister\Db\FlowVersion;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetFlows;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetRow;
@@ -62,16 +68,40 @@ class ExampleSetFlowsBehaviourTest extends TestCase {
 		$this->organisations->method('getOrganisationForNewEntity')->willReturn('org-1');
 	}//end setUp()
 
+	/**
+	 * The flows the mapper stored, by uuid: the flow definitions read a new flow back by its uuid.
+	 *
+	 * @var array<string, Flow>
+	 */
+	private array $inserted = [];
+
+	/**
+	 * Let the mapper store a flow and find it again by its uuid.
+	 *
+	 * @return void
+	 */
+	private function storeInserts(): void {
+		$this->mapper->method('insert')->willReturnCallback(function (Flow $flow): Flow {
+			$this->inserted[(string) $flow->getUuid()] = $flow;
+			return $flow;
+		});
+		$this->mapper->method('findByUuid')->willReturnCallback(fn (string $uuid): Flow => ($this->inserted[$uuid] ?? throw new DoesNotExistException('gone')));
+	}//end storeInserts()
+
 	private function flows(): ExampleSetFlows {
 		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->willReturnMap(
-			[
-				[FlowMapper::class, $this->mapper],
-				[FlowVersionService::class, $this->versions],
-				[FlowService::class, $this->flowService],
-				[OrganisationServiceInterface::class, $this->organisations],
-			]
+		$active = $this->createMock(ActiveOrganisationReaderInterface::class);
+		$active->method('activeOrganisationUuid')->willReturnCallback(fn (): ?string => $this->organisations->getOrganisationForNewEntity());
+		$definitions = new FlowDefinitions(
+			mapper: $this->mapper,
+			flows: $this->flowService,
+			versions: $this->versions,
+			published: $this->createMock(FlowVersionMapperInterface::class),
+			caller: $this->createMock(FlowCaller::class),
+			active: $active,
+			defaults: $this->createMock(DefaultOrganisationInterface::class)
 		);
+		$container->method('get')->willReturnMap([[FlowDefinitionsInterface::class, $definitions]]);
 		return new ExampleSetFlows($container);
 	}//end flows()
 
@@ -156,6 +186,9 @@ class ExampleSetFlowsBehaviourTest extends TestCase {
 				return $flow;
 			}
 		);
+		$this->mapper->method('findByUuid')->willReturnCallback(static function (string $uuid) use (&$inserted): Flow {
+			return $inserted;
+		});
 		$this->versions->expects($this->once())->method('publish')->willReturn(self::version(1));
 		$this->mapper->expects($this->never())->method('update');
 
@@ -178,7 +211,7 @@ class ExampleSetFlowsBehaviourTest extends TestCase {
 	}
 
 	public function testWriteOfAnEnabledFlowSwitchesItOnAfterPublishing(): void {
-		$this->mapper->method('insert')->willReturnArgument(0);
+		$this->storeInserts();
 		$this->versions->expects($this->once())->method('publish')->willReturn(self::version(1));
 		$this->mapper->expects($this->once())->method('update')->with($this->callback(static fn (Flow $f): bool => $f->getEnabled() === true))->willReturnArgument(0);
 
@@ -213,6 +246,9 @@ class ExampleSetFlowsBehaviourTest extends TestCase {
 				return $flow;
 			}
 		);
+		$this->mapper->method('findByUuid')->willReturnCallback(static function (string $uuid) use (&$stored): Flow {
+			return $stored;
+		});
 		$this->versions->method('publish')->willThrowException(new \UnexpectedValueException('This version cannot be published while a step cannot run.'));
 		$this->flowService->expects($this->once())->method('deleteStored')->with($this->callback(static function (Flow $f) use (&$stored): bool {
 			return $f === $stored;
@@ -224,7 +260,7 @@ class ExampleSetFlowsBehaviourTest extends TestCase {
 	}
 
 	public function testAFailedCleanUpStillReportsTheRefusal(): void {
-		$this->mapper->method('insert')->willReturnArgument(0);
+		$this->storeInserts();
 		$this->versions->method('publish')->willThrowException(new \UnexpectedValueException('refused'));
 		$this->flowService->method('deleteStored')->willThrowException(new \RuntimeException('runs still active'));
 
@@ -232,8 +268,11 @@ class ExampleSetFlowsBehaviourTest extends TestCase {
 	}
 
 	public function testUpdateOfAGoneFlowWritesItAnew(): void {
-		$this->mapper->method('findByUuid')->willThrowException(new DoesNotExistException('gone'));
-		$this->mapper->expects($this->once())->method('insert')->willReturnArgument(0);
+		$this->mapper->method('findByUuid')->willReturnCallback(fn (string $uuid): Flow => ($this->inserted[$uuid] ?? throw new DoesNotExistException('gone')));
+		$this->mapper->expects($this->once())->method('insert')->willReturnCallback(function (Flow $flow): Flow {
+			$this->inserted[(string) $flow->getUuid()] = $flow;
+			return $flow;
+		});
 		$this->versions->method('publish')->willReturn(self::version(1));
 
 		$result = $this->flows()->update(['uuid' => 'flow-1'], new ExampleSetRow('app', 'k', self::valid()));

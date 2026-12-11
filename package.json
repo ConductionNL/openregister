@@ -103,7 +103,7 @@
   },
   "dependencies": {
     "@codemirror/lang-json": "^6.0.1",
-    "@conduction/nextcloud-vue": "2.312.0-dev.101",
+    "@conduction/nextcloud-vue": "2.312.0-dev.106",
     "@nextcloud/auth": "^2.6.0",
     "@nextcloud/axios": "^2.6.0",
     "@nextcloud/capabilities": "^1.2.1",
@@ -126,7 +126,7 @@
     "pinia": "^4.1.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "vue": "^3.5.46",
+    "vue": "^3.5.47",
     "vue-codemirror6": "^1.8.2",
     "vue-material-design-icons": "^5.4.0",
     "vue-router": "^5.3.1",
@@ -135,9 +135,9 @@
   },
   "devDependencies": {
     "@babel/core": "^7.23.9",
-    "@babel/plugin-transform-typescript": "^7.29.9",
+    "@babel/plugin-transform-typescript": "^7.29.17",
     "@babel/preset-env": "^7.29.14",
-    "@babel/preset-typescript": "^7.26.0",
+    "@babel/preset-typescript": "^7.29.17",
     "@babel/traverse": "^7.29.15",
     "@cyclonedx/cyclonedx-npm": "^7.0.1",
     "@nextcloud/browserslist-config": "^3.1.2",
@@ -158,7 +158,7 @@
     "babel-loader": "^10.0.0",
     "css-loader": "^7.1.5",
     "esbuild": "^0.28.0",
-    "eslint": "^10.15.0",
+    "eslint": "^10.16.0",
     "eslint-config-prettier": "^10.1.9",
     "eslint-webpack-plugin": "^6.0.0",
     "fast-check": "^4.11.0",
@@ -181,7 +181,7 @@
     "vue-loader": "^17.4.2"
   },
   "peerDependencies": {
-    "vue": "^3.5.46"
+    "vue": "^3.5.47"
   },
   "engines": {
     "node": "^22.14 || ^24 || >=26",

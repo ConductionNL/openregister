@@ -53,6 +53,18 @@ class AuditTrailRecorderTest extends TestCase {
 		(new AuditTrailRecorder($mapper))->recordChange($old, $new);
 	}//end testRecordChangeWritesTheChangeWithTheDefaultActionAndNoCascade()
 
+	public function testRecordChangeWritesTheNamedActionWhenOneIsGiven(): void {
+		$old = new ObjectEntity();
+		$new = new ObjectEntity();
+		$mapper = $this->createMock(AuditTrailMapperInterface::class);
+		$mapper->expects($this->once())
+			->method('createAuditTrail')
+			->with($this->identicalTo($old), $this->identicalTo($new), 'freeze', null)
+			->willReturn(new AuditTrail());
+
+		(new AuditTrailRecorder($mapper))->recordChange($old, $new, 'freeze');
+	}//end testRecordChangeWritesTheNamedActionWhenOneIsGiven()
+
 	public function testRecordChangeAcceptsACreateAndADelete(): void {
 		$object = new ObjectEntity();
 		$seen = [];
@@ -163,6 +175,42 @@ class AuditTrailRecorderTest extends TestCase {
 
 		$this->assertSame([], (new AuditTrailRecorder($mapper))->trailOf(new ListQuery()));
 	}//end testTrailOfOfAnEmptyPageIsEmpty()
+
+	public function testSetRequestImportJobIdTagsAndClearsTheSameJob(): void {
+		$mapper = $this->createMock(AuditTrailMapperInterface::class);
+		$seen   = [];
+		$mapper->expects($this->exactly(2))->method('setRequestImportJobId')->willReturnCallback(
+			static function (?string $importJobId) use (&$seen): void {
+				$seen[] = $importJobId;
+			}
+		);
+
+		$recorder = new AuditTrailRecorder($mapper);
+		$recorder->setRequestImportJobId('job-7');
+		$recorder->setRequestImportJobId(null);
+
+		$this->assertSame(['job-7', null], $seen);
+	}//end testSetRequestImportJobIdTagsAndClearsTheSameJob()
+
+	public function testObjectUuidsOfImportJobServesOneUuidPerEntryInOrder(): void {
+		$first = new AuditTrail();
+		$first->setObjectUuid('u-1');
+		$none = new AuditTrail();
+		$last = new AuditTrail();
+		$last->setObjectUuid('u-2');
+
+		$mapper = $this->createMock(AuditTrailMapperInterface::class);
+		$mapper->expects($this->once())->method('findByImportJobId')->with('job-7', 'create')->willReturn([$first, $none, $last]);
+
+		$this->assertSame(['u-1', null, 'u-2'], (new AuditTrailRecorder($mapper))->objectUuidsOfImportJob('job-7'));
+	}//end testObjectUuidsOfImportJobServesOneUuidPerEntryInOrder()
+
+	public function testObjectUuidsOfImportJobPassesTheActionFilterOn(): void {
+		$mapper = $this->createMock(AuditTrailMapperInterface::class);
+		$mapper->expects($this->once())->method('findByImportJobId')->with('job-7', null)->willReturn([]);
+
+		$this->assertSame([], (new AuditTrailRecorder($mapper))->objectUuidsOfImportJob('job-7', null));
+	}//end testObjectUuidsOfImportJobPassesTheActionFilterOn()
 
 	public function testAFailedWriteReachesTheCaller(): void {
 		$mapper = $this->createMock(AuditTrailMapperInterface::class);

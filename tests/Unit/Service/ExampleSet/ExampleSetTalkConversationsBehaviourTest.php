@@ -52,6 +52,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\ExampleSet\HeldTalkCall
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetEngineRows
  * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
+ * @uses \OCA\OpenRegister\Service\ObjectLinkSeeds
  */
 class ExampleSetTalkConversationsBehaviourTest extends TestCase {
 

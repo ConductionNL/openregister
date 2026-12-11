@@ -429,7 +429,17 @@ class PdfImageBurner implements PdfPageImagesInterface {
 		[$width, $height, $components] = $size;
 		$filters = $this->filters(image: $image);
 		if ($filters === ['DCTDecode']) {
-			return self::jpegRaster(image: $image, width: $width, height: $height, fileName: $fileName, region: $region);
+			return self::jpegRaster(bytes: (string)$image->get_stream(true), width: $width, height: $height, fileName: $fileName, region: $region);
+		}
+
+		// A JPEG wrapped in ASCII85 (reportlab's default output): undo the text encoding, then read the JPEG.
+		if ($filters === ['ASCII85Decode', 'DCTDecode'] || $filters === ['A85', 'DCT']) {
+			$jpeg = self::ascii85(data: (string)$image->get_stream(true));
+			if ($jpeg === null) {
+				throw new ImageRegionNotBurnableException(fileName: $fileName, reason: 'the image\'s ASCII85 encoding does not decode.', region: $region);
+			}
+
+			return self::jpegRaster(bytes: $jpeg, width: $width, height: $height, fileName: $fileName, region: $region);
 		}
 
 		$samples = false;
@@ -451,7 +461,7 @@ class PdfImageBurner implements PdfPageImagesInterface {
 	/**
 	 * Decode a JPEG image XObject into a truecolour raster of the declared size.
 	 *
-	 * @param PDFObject   $image    The image XObject.
+	 * @param string      $bytes    The JPEG bytes.
 	 * @param int         $width    The declared width.
 	 * @param int         $height   The declared height.
 	 * @param string      $fileName The file, for the refusal.
@@ -462,8 +472,8 @@ class PdfImageBurner implements PdfPageImagesInterface {
 	 * @return GdImage The raster.
 	 * @SuppressWarnings(PHPMD.ErrorControlOperator) Decodes untrusted bytes; a false result is checked, @ silences its warning.
 	 */
-	private static function jpegRaster(PDFObject $image, int $width, int $height, string $fileName, ImageRegion $region): GdImage {
-		$raster = @imagecreatefromstring((string)$image->get_stream(true));
+	private static function jpegRaster(string $bytes, int $width, int $height, string $fileName, ImageRegion $region): GdImage {
+		$raster = @imagecreatefromstring($bytes);
 		if (($raster instanceof GdImage) === false || imagesx($raster) !== $width || imagesy($raster) !== $height) {
 			throw new ImageRegionNotBurnableException(fileName: $fileName, reason: 'the JPEG image of the page does not decode.', region: $region);
 		}
@@ -530,6 +540,79 @@ class PdfImageBurner implements PdfPageImagesInterface {
 
 		return $samples;
 	}//end samples()
+
+	/**
+	 * Decode ASCII85 (PDF's ASCII85Decode filter).
+	 *
+	 * Whitespace is ignored, `<~` and `~>` are optional, `z` stands for four
+	 * zero bytes, and a final partial group of n characters gives n - 1 bytes.
+	 *
+	 * @param string $data The encoded stream.
+	 *
+	 * @return string|null The bytes, or null when the data is not ASCII85.
+	 *
+	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-a-born-digital-pdfs-embedded-images-reach-the-detectors-req-ais-005
+	 */
+	public static function ascii85(string $data): ?string {
+		$data = (string)preg_replace('/\s+/', '', $data);
+		if (str_starts_with($data, '<~') === true) {
+			$data = substr($data, 2);
+		}
+
+		$end = strpos($data, '~>');
+		if ($end !== false) {
+			$data = substr($data, 0, $end);
+		}
+
+		$out   = '';
+		$group = [];
+		$length = strlen($data);
+		for ($i = 0; $i < $length; $i++) {
+			if ($data[$i] === 'z' && $group === []) {
+				$out .= "\0\0\0\0";
+				continue;
+			}
+
+			$digit = (ord($data[$i]) - 33);
+			if ($digit < 0 || $digit > 84) {
+				return null;
+			}
+
+			$group[] = $digit;
+			if (count($group) === 5) {
+				$out  .= self::ascii85Group(digits: $group, bytes: 4);
+				$group = [];
+			}
+		}
+
+		if (count($group) === 1) {
+			return null;
+		}
+
+		if ($group !== []) {
+			$bytes = (count($group) - 1);
+			$out  .= self::ascii85Group(digits: array_pad($group, 5, 84), bytes: $bytes);
+		}
+
+		return $out;
+	}//end ascii85()
+
+	/**
+	 * The first bytes of one five-digit ASCII85 group.
+	 *
+	 * @param list<int> $digits Five base-85 digits.
+	 * @param int       $bytes  How many of the four bytes to keep.
+	 *
+	 * @return string The bytes.
+	 */
+	private static function ascii85Group(array $digits, int $bytes): string {
+		$value = 0;
+		foreach ($digits as $digit) {
+			$value = ($value * 85 + $digit);
+		}
+
+		return substr(pack('N', ($value & 0xFFFFFFFF)), 0, $bytes);
+	}//end ascii85Group()
 
 	/**
 	 * The filter names of an image's stream, in order.

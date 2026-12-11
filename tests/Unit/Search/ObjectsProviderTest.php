@@ -1175,7 +1175,7 @@ class ObjectsProviderTest extends TestCase {
 		$registerMapper = $this->createMock(RegisterMapper::class);
 		$registerMapper->method('findAll')->willReturn([$register]);
 
-		$deepLink = $this->createMock(\OCA\OpenRegister\Service\DeepLinkRegistryServiceInterface::class);
+		$deepLink = $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\AppDeepLinksInterface::class);
 		$deepLink->method('registrations')->willReturn(
 			[
 				new \OCA\OpenRegister\Dto\DeepLinkRegistration(appId: 'dossiq', registerSlug: 'zaken', schemaSlug: 'case', urlTemplate: '/c'),
@@ -1232,7 +1232,7 @@ class ObjectsProviderTest extends TestCase {
 		$registerMapper = $this->createMock(RegisterMapper::class);
 		$registerMapper->method('findAll')->willReturn([$register]);
 
-		$deepLink = $this->createMock(\OCA\OpenRegister\Service\DeepLinkRegistryServiceInterface::class);
+		$deepLink = $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\AppDeepLinksInterface::class);
 		$deepLink->method('registrations')->willReturn(
 			[
 				new \OCA\OpenRegister\Dto\DeepLinkRegistration(appId: 'dossiq', registerSlug: 'zaken', schemaSlug: 'case', urlTemplate: '/c'),

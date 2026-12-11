@@ -41,6 +41,7 @@ use OCA\OpenRegister\Service\Import\BaseSchemaProposer;
 use OCA\OpenRegister\Service\Import\BaseSetReader;
 use OCA\OpenRegister\Service\Import\ImportCommit;
 use OCA\OpenRegister\Service\Import\ImportPreviewServiceInterface;
+use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use OCP\BackgroundJob\IJobList;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -258,6 +259,26 @@ final class BaseImportRunTest extends TestCase {
 		@unlink($job['selection']['path']);
 
 		$this->assertFalse($job['parameters']['trial']);
+	}
+
+	public function testAnExportThatCannotBeStagedIsRefusedBeforeAnythingIsQueued(): void {
+		$upload = (string) tempnam(sys_get_temp_dir(), 'upload');
+		copy(self::FIXTURE, $upload);
+		FunctionShadow::override(
+			'copy',
+			static fn (array $args, callable $real): bool => $args[0] === $upload ? false : $real(...$args)
+		);
+
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('The base export could not be staged for the import.');
+		try {
+			$this->baseRun()->queue('beheer', 'baserow', $upload, [], null, false, false);
+		} finally {
+			FunctionShadow::reset();
+			unlink($upload);
+			$this->assertSame([], $this->queued);
+			$this->assertSame([], $this->records->records);
+		}
 	}
 
 	public function testAnUnreadableBaseIsRefusedBeforeAnythingIsQueued(): void {

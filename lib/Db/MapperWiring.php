@@ -26,6 +26,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicMapperLookups;
 use OCA\OpenRegister\Db\MagicMapper\MagicMapperRuntime;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaMapperServices;
 use OCA\OpenRegister\Db\Tenancy\TenancyServices;
+use OCA\OpenRegister\Kernel\Contracts\Core\CalendarDateDeclarationCheckInterface;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use Psr\Container\ContainerInterface;
 
@@ -83,7 +84,8 @@ final class MapperWiring {
 				eventDispatcher: $eventDispatcher,
 				validator: $validator,
 				logger: $container->get('Psr\Log\LoggerInterface'),
-				cacheFactory: $container->get('OCP\ICacheFactory')
+				cacheFactory: $container->get('OCP\ICacheFactory'),
+				calendarDates: $container->get(CalendarDateDeclarationCheckInterface::class)
 			)
 		);
 	}//end schemaMapper()

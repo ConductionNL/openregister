@@ -28,6 +28,7 @@ use OCA\OpenRegister\Capabilities\PlatformCapability;
 use OCA\OpenRegister\Capabilities\PlatformIntegrations;
 use OCA\OpenRegister\Dto\DeepLinkRegistration;
 use OCA\OpenRegister\Middleware\Support\ApiPathAliases;
+use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use OCA\OpenRegister\Kernel\Contracts\Core\ApiVersionsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\AppDeepLinksInterface;
 use OCP\App\IAppManager;
@@ -62,6 +63,16 @@ class PlatformCapabilityTest extends TestCase {
 			'authentication' => ['attempts' => 5, 'window' => 300],
 		],
 	];
+
+	/**
+	 * Drop the function overrides.
+	 *
+	 * @return void
+	 */
+	protected function tearDown(): void {
+		FunctionShadow::reset();
+		parent::tearDown();
+	}//end tearDown()
 
 	/**
 	 * The capability over the given registrations, or a registry that throws.
@@ -303,4 +314,23 @@ class PlatformCapabilityTest extends TestCase {
 		self::assertSame([], $platform['deepLinks']);
 		self::assertSame(self::API['limits'], $platform['limits']);
 	}//end testABrokenRegistryCostsOnlyTheAppBlocks()
+
+	/**
+	 * A pattern that cannot be cut into segments is kept out: unchecked, it might name the data model.
+	 *
+	 * @return void
+	 */
+	public function testAPatternThatCannotBeSplitIsLeftOut(): void {
+		FunctionShadow::override('preg_split', static fn (array $args, callable $real): false => false);
+
+		$platform = $this->platform(
+			capability: $this->capability(
+				registrations: ['zaken::zaak' => $this->registration('dossiq', 'zaken', 'zaak', '/apps/dossiq/#/cases/{uuid}')]
+			)
+		);
+
+		self::assertSame(['dossiq'], array_keys($platform['apps']));
+		self::assertSame([], $platform['apps']['dossiq']['deepLinks']);
+		self::assertSame([], $platform['deepLinks']);
+	}//end testAPatternThatCannotBeSplitIsLeftOut()
 }//end class

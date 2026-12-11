@@ -22,10 +22,10 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Import;
 
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditRecorderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Service\Object\ValidateObjectInterface;
 
 /**
  * The schema lookup, the object writer, the audit trail and the validator of an import.
@@ -42,14 +42,14 @@ final class ImportServiceStores {
 	 *
 	 * @param SchemaMapperInterface     $schemaMapper     Finds the schema rows are imported into.
 	 * @param ObjectOperationsInterface $objectService    Saves and deletes the imported objects.
-	 * @param AuditTrailMapperInterface $auditTrailMapper Tags and finds the rows of one import job.
-	 * @param ValidateObjectInterface   $validator        Validates rows on a side-effect-free dry run.
+	 * @param AuditRecorderInterface    $auditTrailMapper Tags and finds the rows of one import job.
+	 * @param ObjectWriterInterface     $validator        Validates rows on a side-effect-free dry run.
 	 */
 	public function __construct(
 		public readonly SchemaMapperInterface $schemaMapper,
 		public readonly ObjectOperationsInterface $objectService,
-		public readonly AuditTrailMapperInterface $auditTrailMapper,
-		public readonly ValidateObjectInterface $validator,
+		public readonly AuditRecorderInterface $auditTrailMapper,
+		public readonly ObjectWriterInterface $validator,
 	) {
 	}//end __construct()
 }//end class

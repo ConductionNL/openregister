@@ -108,6 +108,13 @@ Detection SHALL hand every installed detector the image of each PDF page that ho
 - **WHEN** its page images are read and a region on it is burned
 - **THEN** the colour space is read through object 7, the page image reaches the detectors and the region is burned; a reference to a missing object is still refused
 
+#### Scenario: a JPEG wrapped in ASCII85 is read
+<!-- @e2e exclude Library behaviour; covered by PHPUnit PdfImageBurnerTest::testAnAscii85WrappedJpegIsReadAndBurned. -->
+
+- **GIVEN** a PDF page image whose filters are `[/ASCII85Decode /DCTDecode]` (reportlab's default for a JPEG)
+- **WHEN** its page images are read and a region on it is burned
+- **THEN** the ASCII85 text is decoded before the JPEG, the page image reaches the detectors and the region is burned; ASCII85 that does not decode is refused with that reason
+
 #### Scenario: a page with several images is skipped with its reason
 <!-- @e2e exclude Library behaviour; covered by PHPUnit PdfImageBurnerTest::testAPageWithoutAnImageIsSkippedWithItsReason. -->
 

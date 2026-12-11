@@ -28,6 +28,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\File;
 use Exception;
 use OCA\OpenRegister\Db\EntityRelationMapper;
 use OCA\OpenRegister\Exception\PdfAnonymisationException;
+use OCA\OpenRegister\Files\Db\AnonymisationLog;
 use OCA\OpenRegister\Files\Service\File\DocumentProcessingHandler;
 use OCA\OpenRegister\Files\Service\File\DocumentProcessingPlatform;
 use OCA\OpenRegister\Files\Service\File\DocumentRedactionServices;
@@ -39,6 +40,7 @@ use OCA\OpenRegister\Files\Service\File\Sanitizer\MetadataMask;
 use OCA\OpenRegister\Files\Service\TextExtraction\EmlAttachment;
 use OCA\OpenRegister\Files\Service\TextExtraction\EmlAttachmentFile;
 use OCA\OpenRegister\Service\Anonymisation\PipelineSteps;
+use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
@@ -48,7 +50,9 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
+use ReflectionProperty;
 use RuntimeException;
+use ZipArchive;
 
 class DocumentProcessingHandlerUnrunBranchesTest extends TestCase {
 
@@ -72,6 +76,11 @@ class DocumentProcessingHandlerUnrunBranchesTest extends TestCase {
 			logger: $this->createMock(LoggerInterface::class)
 		);
 	}//end setUp()
+
+	protected function tearDown(): void {
+		FunctionShadow::reset();
+		parent::tearDown();
+	}//end tearDown()
 
 	/**
 	 * Call one private method of the handler.
@@ -320,4 +329,83 @@ class DocumentProcessingHandlerUnrunBranchesTest extends TestCase {
 
 		$this->assertNull($this->call('redactAttachmentBytes', [$message, $attachment, ['Jan' => '[PERSON: 1]'], 0]));
 	}//end testARedactedAttachmentWithoutReadableOutputYieldsNothing()
+
+	/**
+	 * A sanitised container that cannot be reopened for upload fails the run
+	 * after its text parts were rewritten, before any file is written.
+	 */
+	public function testAnOfficeContainerThatCannotBeReadBackFails(): void {
+		$path = tempnam(sys_get_temp_dir(), 'cov5_odt_');
+		$zip = new ZipArchive();
+		$zip->open($path, ZipArchive::OVERWRITE);
+		$zip->addFromString('content.xml', '<text>Jan woont hier</text>');
+		$zip->close();
+
+		$folder = $this->createMock(Folder::class);
+		$folder->method('nodeExists')->willReturn(false);
+		$folder->expects($this->never())->method('newFile');
+		$node = $this->createMock(File::class);
+		$node->method('getParent')->willReturn($folder);
+		$job = (new DocumentReplacement(node: $node, replacements: ['Jan' => '[PERSON: 1]'], outputName: 'brief_anonymized.odt'))
+			->withSanitizedSource($path);
+		FunctionShadow::override(
+			'fopen',
+			static fn (array $args, callable $real): mixed => $args[0] === $path ? false : $real(...$args)
+		);
+
+		try {
+			$this->call('replaceWordsInOfficeContainer', [$job]);
+			$this->fail('An unreadable container must not be written.');
+		} catch (Exception $e) {
+			$this->assertSame('Failed to read sanitised Office container', $e->getMessage());
+			$zip->open($path, ZipArchive::RDONLY);
+			$this->assertSame('<text>[PERSON: 1] woont hier</text>', $zip->getFromName('content.xml'));
+			$zip->close();
+		} finally {
+			unlink($path);
+		}
+	}//end testAnOfficeContainerThatCannotBeReadBackFails()
+
+	/**
+	 * Without a temporary file the Word run stops before it touches the document.
+	 */
+	public function testAWordRunWithoutATemporaryFileFails(): void {
+		FunctionShadow::override('tempnam', static fn (array $args, callable $real): bool => false);
+		$node = $this->createMock(File::class);
+		$node->expects($this->never())->method('fopen');
+		$node->expects($this->never())->method('getParent');
+		$job = new DocumentReplacement(node: $node, replacements: ['Jan' => '[PERSON: 1]'], outputName: 'brief_anonymized.docx');
+
+		$this->expectException(Exception::class);
+		$this->expectExceptionMessage('Failed to create temporary file');
+		$this->call('replaceWordsInWordDocument', [$job]);
+	}//end testAWordRunWithoutATemporaryFileFails()
+
+	/**
+	 * The run's profile goes on the log row as JSON, without its mask forms.
+	 */
+	public function testTheRunProfileIsRecordedWithoutItsMaskForms(): void {
+		(new ReflectionProperty(DocumentProcessingHandler::class, 'runProfile'))
+			->setValue($this->handler, ['slug' => 'woo', 'chosenBy' => 'user', 'maskForms' => ['IBAN' => 'last4']]);
+		$entity = new AnonymisationLog();
+
+		$this->call('setRunRecords', [$entity]);
+
+		$this->assertSame('{"slug":"woo","chosenBy":"user"}', $entity->getProfile());
+		$this->assertNull($entity->getVerification());
+	}//end testTheRunProfileIsRecordedWithoutItsMaskForms()
+
+	/**
+	 * A profile that cannot be encoded is left off the log row.
+	 */
+	public function testAProfileThatCannotBeEncodedIsLeftOff(): void {
+		(new ReflectionProperty(DocumentProcessingHandler::class, 'runProfile'))
+			->setValue($this->handler, ['slug' => 'woo']);
+		FunctionShadow::override('json_encode', static fn (array $args, callable $real): bool => false);
+		$entity = new AnonymisationLog();
+
+		$this->call('setRunRecords', [$entity]);
+
+		$this->assertNull($entity->getProfile());
+	}//end testAProfileThatCannotBeEncodedIsLeftOff()
 }//end class
