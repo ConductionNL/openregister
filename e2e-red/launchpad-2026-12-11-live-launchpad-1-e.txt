@@ -1,0 +1,4 @@
+# live-launchpad-1, 11 Dec 2026 12:14Z- (routine run). Own rig: NC 34.0.7 + PostgreSQL 16 + APCu/Redis, php -S :8097 (8 workers, pcov off, router, 513M upload), brute force off, allow_local_remote_servers on; OR main 7409ff19, launchpad main 53c0f342; tests/e2e/seed.sh + tests/integration/seed.sh, cron once; Playwright 1.65.2 (chromium/ffmpeg 1255/1013 linked to preinstalled 1243/1011), --workers=1.
+## Coordinator DECISION 12:09:54Z (people widget Refresh, option a)
+- FIXED: launchpad#4191 MERGED (92c70974). WidgetWrapper offers Refresh in a people card's Actions menu (CnWidgetWrapper showRefresh), @refresh calls WidgetRenderer.refresh() -> CnPeopleWidget.forceRefresh (menu broadcast prevented). REQ-PPL-012 + scenario text name the Actions menu item; people-widget-search.spec.ts:320 clicks Actions > Refresh; new vitest WidgetWrapper.refresh.spec.js.
+- Live: people-widget-search 8/8; other 6 people e2e files 46/46. Vitest WidgetWrapper* 99/99, WidgetRenderer* 50/50.
