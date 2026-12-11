@@ -22,9 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Gdpr\Erasure;
 
-use OCA\OpenRegister\Db\MagicMapperInterface;
-use OCA\OpenRegister\Service\Deletion\DestructionRecorder;
-use OCA\OpenRegister\Service\Deletion\DestructionScopeService;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectDestructionInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
 
 /**
  * The steps an erasure destroy walks through once the guard has let it pass.
@@ -35,16 +34,14 @@ final class ErasureDestructionSteps {
 	/**
 	 * Bundle the collaborators.
 	 *
-	 * @param ErasureSchemaResolver   $schemas      Schema resolution for the destruction scope.
-	 * @param DestructionScopeService $scopeService What goes with the object.
-	 * @param DestructionRecorder     $recorder     The record that outlives the object.
-	 * @param MagicMapperInterface    $objectMapper The final delete.
+	 * @param ErasureSchemaResolver      $schemas     Schema resolution for the destruction scope.
+	 * @param ObjectDestructionInterface $destruction What goes with the object, and the record that outlives it.
+	 * @param ObjectWriterInterface      $objects     The final delete.
 	 */
 	public function __construct(
 		public readonly ErasureSchemaResolver $schemas,
-		public readonly DestructionScopeService $scopeService,
-		public readonly DestructionRecorder $recorder,
-		public readonly MagicMapperInterface $objectMapper,
+		public readonly ObjectDestructionInterface $destruction,
+		public readonly ObjectWriterInterface $objects,
 	) {
 	}//end __construct()
 }//end class

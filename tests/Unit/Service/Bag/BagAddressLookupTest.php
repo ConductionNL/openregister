@@ -29,6 +29,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(BagAddressLookup::class)]
 #[UsesClass(RegisterSchemaSlugs::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Bag\BagAddressRecord::class)]
 final class BagAddressLookupTest extends TestCase {
 
 	/**

@@ -388,10 +388,9 @@ class ExampleSetFlows extends ExampleSetEngineRows {
 
 			$entry = ['uuid' => (string) $stored->getUuid()] + $this->runs()->write(
 				write: new ExampleSetRunsWrite(
-					flow: $stored,
+					flowUuid: (string) $stored->getUuid(),
 					version: $version,
-					runs: array_map(static fn (mixed $run): array => (array) $run, (array) ($data['runs'] ?? [])),
-					newUuid: fn (): string => $this->newUuid()
+					runs: array_map(static fn (mixed $run): array => (array) $run, (array) ($data['runs'] ?? []))
 				)
 			);
 		} catch (Throwable $e) {

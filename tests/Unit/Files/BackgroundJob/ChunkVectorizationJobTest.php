@@ -20,10 +20,11 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Files\BackgroundJob;
 
+use OCA\OpenRegister\Kernel\Contracts\Search\VectorIndexInterface;
+use OCA\OpenRegister\Search\Service\Vectorization\ChunkVectorIndex;
+use OCA\OpenRegister\Search\Service\VectorizationServiceInterface;
 use OCA\OpenRegister\Search\Service\Vectorization\Handlers\StoredVector;
 use OCA\OpenRegister\Search\Service\Vectorization\Handlers\ChunkVectorFactory;
-use OCA\OpenRegister\Search\Service\Vectorization\Handlers\ChunkVectorFactoryInterface;
-use OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorStorageHandlerInterface;
 use OCA\OpenRegister\Files\BackgroundJob\ChunkVectorizationJob;
 use OCA\OpenRegister\Files\Db\Chunk;
 use OCA\OpenRegister\Files\Db\ChunkMapper;
@@ -79,10 +80,13 @@ class ChunkVectorizationJobTest extends TestCase {
 		$this->registerService(EmbeddingGeneratorInterface::class, function () {
 			return $this->embeddings;
 		});
-		$this->registerService(VectorStorageHandlerInterface::class, function () {
-			return $this->storageHandler;
+		$this->registerService(VectorIndexInterface::class, function () {
+			return new ChunkVectorIndex(
+				vectorization: $this->createMock(originalClassName: VectorizationServiceInterface::class),
+				vectors: new ChunkVectorFactory(),
+				storage: $this->storageHandler
+			);
 		});
-		$this->registerService(ChunkVectorFactoryInterface::class, fn () => new ChunkVectorFactory());
 
 		return new ChunkVectorizationJob($this->timeFactory, $this->containerMock());
 	}

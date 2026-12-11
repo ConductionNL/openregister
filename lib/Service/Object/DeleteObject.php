@@ -1036,7 +1036,7 @@ class DeleteObject {
 		}
 
 		$children = [];
-		foreach (($table->schema->getProperties() ?? []) as $propertyName => $property) {
+		foreach ($table->schema->getProperties() as $propertyName => $property) {
 			if (self::isCascadeProperty(property: $property) === false) {
 				continue;
 			}

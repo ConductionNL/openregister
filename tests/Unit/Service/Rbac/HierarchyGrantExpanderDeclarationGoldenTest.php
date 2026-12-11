@@ -52,6 +52,7 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\OpenRegister\Service\Rbac\HierarchyDescent
  * @uses   \OCA\OpenRegister\Service\Rbac\HierarchyInheritanceRun
  * @uses   \OCA\OpenRegister\Service\Rbac\HierarchyLevel
+ * @uses \OCA\OpenRegister\Service\Rbac\AccessDeclarationValidators
  */
 final class HierarchyGrantExpanderDeclarationGoldenTest extends TestCase {
 

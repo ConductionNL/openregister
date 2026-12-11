@@ -86,6 +86,20 @@ final class InstanceFileCollectorTest extends TestCase {
 		);
 	}
 
+	public function testAFileThatCannotBeReadIsReportedFailedAndLeftOut(): void {
+		$broken = $this->createMock(File::class);
+		$broken->method('getName')->willReturn('kapot.pdf');
+		$broken->method('getSize')->willReturn(10);
+		$broken->method('getContent')->willThrowException(new RuntimeException('storage offline'));
+		$files = $this->createMock(ObjectFileCarrierInterface::class);
+		$files->method('filesOf')->willReturn([$broken]);
+
+		[$collected, $outcome] = (new InstanceFileCollector($files))->collect([['@self' => ['id' => 'u-9']]], 'school');
+
+		$this->assertSame([], $collected);
+		$this->assertSame([['register' => 'school', 'object' => 'u-9', 'file' => 'kapot.pdf', 'status' => 'failed', 'error' => 'storage offline']], $outcome);
+	}
+
 	public function testTheSerialisedSetCarriesTheFilesByRegister(): void {
 		$register = new Register();
 		$register->setId(1);

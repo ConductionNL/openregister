@@ -30,9 +30,7 @@ use DateTime;
 use JsonSerializable;
 use OCA\OpenRegister\Kernel\Contracts\AgentInterface;
 use OCP\AppFramework\Db\Entity;
-use OCA\OpenRegister\Search\Db\View;
 use OCA\OpenRegister\Kernel\Contracts\ConfigurationInterface;
-use OCA\OpenRegister\Db\Organisation;
 
 /**
  * Agent entity class

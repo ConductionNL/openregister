@@ -51,6 +51,9 @@ use OCA\OpenRegister\Db\MagicMapperInterface;
  * @uses \OCA\OpenRegister\Service\ProcessingRead
  * @uses \OCA\OpenRegister\Service\ReadCaptureRun
  * @uses \OCA\OpenRegister\Service\Gdpr\ProcessingAnnotationReader
+ * @uses \OCA\OpenRegister\Db\JsonArrayColumn
+ * @uses \OCA\OpenRegister\Db\Register
+ * @uses \OCA\OpenRegister\Db\Schema
  */
 final class ProcessingLogServiceGoldenTest extends TestCase {
 

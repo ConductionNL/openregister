@@ -26,6 +26,7 @@ use OCA\OpenRegister\Command\MagicTableSelection;
 use OCA\OpenRegister\Command\MagicTableTarget;
 use OCA\OpenRegister\Db\MagicMapper\MagicColumnNameTrait;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Kernel\Contracts\Core\RevealInterface;
 use OCA\OpenRegister\Service\Object\SaveObject\RevealRelations;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
@@ -63,11 +64,13 @@ class WithholdRevealValuesFromRelations implements IRepairStep {
 	 * @param MagicTableSelection $selection The magic tables.
 	 * @param IDBConnection       $db        The connection.
 	 * @param LoggerInterface     $logger    Logger.
+	 * @param RevealInterface     $reveal    Names the explicit-reveal properties of a schema.
 	 */
 	public function __construct(
 		private readonly MagicTableSelection $selection,
 		private readonly IDBConnection $db,
 		private readonly LoggerInterface $logger,
+		private readonly RevealInterface $reveal,
 	) {
 	}//end __construct()
 
@@ -95,7 +98,7 @@ class WithholdRevealValuesFromRelations implements IRepairStep {
 		try {
 			$schemas = array_filter(
 				$this->selection->schemas(schemaRef: null),
-				static fn (Schema $schema): bool => RevealRelations::explicitProperties(schema: $schema) !== []
+				fn (Schema $schema): bool => $this->reveal::explicitProperties(schema: $schema) !== []
 			);
 			$tables = $this->selection->tables(registers: $this->selection->registers(registerRef: null), schemas: $schemas);
 		} catch (Throwable $e) {
@@ -131,7 +134,7 @@ class WithholdRevealValuesFromRelations implements IRepairStep {
 	 * @SuppressWarnings(PHPMD.CountInLoopExpression) The counted list changes on every pass, so the count cannot be hoisted.
 	 */
 	private function rebuildTable(MagicTableTarget $target): int {
-		$properties = RevealRelations::explicitProperties(schema: $target->schema);
+		$properties = $this->reveal::explicitProperties(schema: $target->schema);
 		$columns = array_map(fn (string $name): string => $this->sanitizeColumnName(name: $name), $properties);
 
 		$rewritten = 0;

@@ -229,4 +229,18 @@ class MdtoMappingResolverTest extends TestCase {
 
 		$this->assertSame([], $resolver->unfilledMandatoryElements($this->object(['zaaknummer' => 'Z-1'])));
 	}
+
+	public function testAnEntryNamingNoUsablePropertyIsUnfilled(): void {
+		$mapping = $this->mapping();
+		$mapping['naam'] = ['property' => '   '];
+		$mapping['waardering'] = ['property' => 12];
+		$this->withSchemaConfiguration(['x-openregister-mdto-mapping' => $mapping]);
+
+		$this->assertSame(
+			['naam', 'waardering'],
+			$this->resolver->unfilledMandatoryElements(
+				object: $this->object(['zaaknummer' => 'Z-1', 'titel' => 'A', 'resultaat' => 'vernietigen', '   ' => 'x'])
+			)
+		);
+	}
 }

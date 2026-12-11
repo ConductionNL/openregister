@@ -125,6 +125,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\UnlockRequest;
  * @uses \OCA\OpenRegister\Contract\UnlockRequest
  * @uses \OCA\OpenRegister\Controller\Support\FormerSlugSignal
  * @uses \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
+ * @uses \OCA\OpenRegister\Service\Object\ClientWrite
  */
 class ObjectsControllerUpdateGoldenTest extends TestCase {
 	use AdminFollowsGroups;

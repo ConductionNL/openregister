@@ -1269,7 +1269,7 @@ class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNo
 	 * @throws SchemaNotInRegisterException When the register does not carry it.
 	 */
 	private function schemaInRegister(string $slug, Register $register): Schema {
-		$registerSchemaIds = (array)($register->getSchemas() ?? []);
+		$registerSchemaIds = (array)($register->getSchemas());
 		$scoped            = $this->schemas->findBySlugInIds(slug: $slug, schemaIds: $registerSchemaIds);
 		if ($scoped !== null) {
 			return $scoped;

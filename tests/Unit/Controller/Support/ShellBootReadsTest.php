@@ -144,6 +144,15 @@ class ShellBootReadsTest extends TestCase {
 		);
 	}
 
+	public function testAnEmptyStoredPreferenceIsLeftOutSoItReadsAsUnset(): void {
+		$this->signIn('pieter', false);
+		$this->storedPreferences(['pref_cleared' => '', 'pref_cnlandingpage' => '"Schemas"']);
+
+		$this->reads()->provide();
+
+		$this->assertEquals(['values' => (object) ['cnlandingpage' => '"Schemas"']], $this->provided['user_preferences']);
+	}
+
 	/**
 	 * @spec openspec/changes/user-preferences-in-the-page/specs/apphost-boilerplate/spec.md#requirement-an-app-page-carries-the-readers-preferences
 	 */

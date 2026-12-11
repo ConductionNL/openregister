@@ -791,7 +791,8 @@ class DatabaseIntrospectionService implements DatabaseIntrospectionServiceInterf
 	}//end applyOwningSide()
 
 	/**
-	 * Add the inverse side of a single-column foreign key on the referenced schema.
+	 * Add the inverse side of a single-column foreign key on the referenced schema,
+	 * flagged `x-openregister-inverse` so a detail page does not list it as a field.
 	 *
 	 * @param TableForeignKey                     $key    The constraint and its owning table.
 	 * @param array<string, array<string, mixed>> $tables The working records, keyed by table name (mutated).
@@ -810,6 +811,8 @@ class DatabaseIntrospectionService implements DatabaseIntrospectionServiceInterf
 				'inversedBy' => $localColumn,
 			],
 			'objectConfiguration' => ['handling' => 'related-object'],
+			// A derived relation, not a field: off the Data card and form (#2181).
+			'x-openregister-inverse' => true,
 		];
 	}//end applyInverseSide()
 

@@ -61,6 +61,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Configuration\ShippedRegisterBaseline
  * @uses \OCA\OpenRegister\Service\Object\ExactDecimalSchemaParser
  * @uses \OCA\OpenRegister\Service\Object\ExactMultipleOfKeywordParser
+ * @uses \OCA\OpenRegister\Service\Object\ExactMultipleOfParsers
  */
 class ImportHandlerSchemaShapeTest extends TestCase {
 

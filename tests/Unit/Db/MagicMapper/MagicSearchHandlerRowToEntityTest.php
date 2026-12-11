@@ -201,6 +201,18 @@ class MagicSearchHandlerRowToEntityTest extends TestCase {
 	}//end testEveryCaseIsRecorded()
 
 	/**
+	 * A list row carries the data-quality assessment the on-save listener wrote,
+	 * so a list read (and the data quality page over it) sees `@self.quality`.
+	 *
+	 * @return void
+	 */
+	public function testAQualityColumnIsHydrated(): void {
+		$result = $this->runCase(case: ['row' => ['_uuid' => 'u-q', '_quality' => '{"score":0.75,"status":"fair"}']]);
+
+		$this->assertSame(['score' => 0.75, 'status' => 'fair'], $result['entity']['fields']['quality']);
+	}//end testAQualityColumnIsHydrated()
+
+	/**
 	 * Run one case and describe its outcome.
 	 *
 	 * @param array<string, mixed> $case The case

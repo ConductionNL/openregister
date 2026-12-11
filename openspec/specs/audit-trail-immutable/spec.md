@@ -374,10 +374,55 @@ merged activity feed, SHALL read them through this reader path, for every caller
 
 #### Scenario: the instance-wide listings stay admin-only
 
-- **GIVEN** a non-admin user
+- **GIVEN** a non-admin user who is not in the auditor group
 - **WHEN** they request the instance-wide audit trail, one entry by id, the statistics or the export
 - **THEN** the response is 403
 - @e2e exclude {asserted in tests/Unit/Controller/AuditTrailControllerTest.php and by the @NoAdminRequired reflection check in tests/Unit/Controller/AuditTrailObjectHistoryForReadersTest.php}
+
+### Requirement: An administrator can name one auditor group that reads the instance-wide trails
+
+An administrator SHALL be able to name one Nextcloud group, stored as the app
+config key `auditor_group` and set through `PUT /api/settings/auditor-group`
+(`{group}`, an empty string clears it; admin-only, `GET` the same url reads it),
+whose members read the instance-wide audit and search trails without being
+administrators: a privacy officer reviewing the processing register (AVG Art 30)
+or a security analyst reading search patterns. The reads it opens are, on the
+audit trail, `index`, `show`, `statistics`, `integrity`, `verify`,
+`processingActivities` and `subjectAuditTrail`, and on the search trail `index`,
+`show`, `panels`, `statistics`, `popularTerms`, `activity`, `registerSchemaStats`
+and `userAgentStats`. Export, cleanup and every delete SHALL stay admin-only. With
+no group set, which is where every instance starts, these reads SHALL answer as
+before: administrators only, 401 for an anonymous caller, 403 for anyone else.
+A group that does not exist, or the admin group itself, SHALL be refused with 400.
+Decision (#2001, 8 Dec 2026): one admin-set auditor group.
+
+#### Scenario: an auditor reads the instance-wide audit trail
+
+- **GIVEN** an administrator has set the auditor group to `auditors`
+- **AND** a non-admin user in `auditors`
+- **WHEN** they request the instance-wide audit trail, the processing register or the search trail statistics
+- **THEN** the response is 200
+- @e2e exclude {asserted in tests/Unit/Controller/AuditorGroupAccessTest.php}
+
+#### Scenario: an auditor cannot export or delete
+
+- **GIVEN** a member of the auditor group who is not an administrator
+- **WHEN** they request the audit-trail export or the search-trail clear-all
+- **THEN** the response is 403
+- @e2e exclude {asserted in tests/Unit/Controller/AuditorGroupAccessTest.php}
+
+#### Scenario: without an auditor group only administrators read
+
+- **GIVEN** no auditor group is set
+- **WHEN** a non-admin user requests the instance-wide audit trail
+- **THEN** the response is 403
+- @e2e exclude {asserted in tests/Unit/Controller/AuditorGroupAccessTest.php}
+
+#### Scenario: an unknown group cannot be named
+
+- **WHEN** an administrator sets the auditor group to a group that does not exist, or to `admin`
+- **THEN** the response is 400 and the stored group is unchanged
+- @e2e exclude {asserted in tests/Unit/Service/Audit/AuditorGroupTest.php}
 
 ### Requirement: An object's history withholds from its reader what the object withholds
 

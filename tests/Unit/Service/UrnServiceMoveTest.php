@@ -46,6 +46,11 @@ use RuntimeException;
 
 /**
  * @covers \OCA\OpenRegister\Service\UrnService
+ * @uses \OCA\OpenRegister\Db\AuditTrail
+ * @uses \OCA\OpenRegister\Db\AuditTrail\ActionLookupOptions
+ * @uses \OCA\OpenRegister\Db\Register
+ * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Db\SchemaCatalog
  */
 class UrnServiceMoveTest extends TestCase {
 

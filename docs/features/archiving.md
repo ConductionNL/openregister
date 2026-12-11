@@ -120,6 +120,8 @@ After execution, the system generates a destruction certificate containing:
 - Total count and data volume destroyed
 - Certificate UUID and timestamp
 
+**About the word "certificate".** In records management a destruction certificate (Dutch: *verklaring van vernietiging*) is the standard name for the signed record that says what was destroyed, when, and on whose approval. It is not an X.509 or PKI certificate: no certificate authority issues or validates it. OpenRegister keeps the archival term because archivists and auditors look for it by that name.
+
 ### Legal Hold Management
 
 Objects can be placed under legal hold to prevent destruction:
@@ -307,5 +309,5 @@ GET    /api/archival/certificates/{id}      Download destruction certificate
 
 - [Object Storage & Lifecycle](object-storage.md) — archival metadata lives on objects; soft delete underpins destruction
 - [Content Versioning & Audit Trail](versioning-and-audit.md) — audit trail required for destruction evidence
-- [Access Control (RBAC)](access-control.md) — archivists and managers have specific roles in workflows
+- [Access Control (RBAC)](../Features/access-control.md) — archivists and managers have specific roles in workflows
 - [Workflow Automation](workflow-automation.md) — destruction approval workflows run via n8n

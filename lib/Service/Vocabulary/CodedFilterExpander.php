@@ -117,7 +117,7 @@ class CodedFilterExpander {
 			return [];
 		}
 
-		return $this->tables->declarations->fromProperties(properties: ($schema->getProperties() ?? []));
+		return $this->tables->declarations->fromProperties(properties: $schema->getProperties());
 	}//end declarationsFor()
 
 	/**

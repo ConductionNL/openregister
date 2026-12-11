@@ -46,7 +46,6 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Listener\ListenerBootstrap;
 use OCA\OpenRegister\Middleware\MiddlewareRegistrar;
-use OCA\OpenRegister\Notification\NotifierRegistrar;
 use OCA\OpenRegister\Search\SearchProviderRegistrar;
 use OCA\OpenRegister\Service\Configuration\ConfigurationServiceRegistrar;
 use OCA\OpenRegister\Files\FilesRegistrar;
@@ -144,6 +143,9 @@ class Application extends App implements IBootstrap {
 		include_once __DIR__ . '/../../vendor/autoload.php';
 		\OCA\OpenRegister\Service\WritePhase::stamp('or.register.in');
 
+		// Which release registered: RefuseInProcessUpdate stops an update that runs on another release's registrations (#11363).
+		RegisteredRelease::record(infoXml: __DIR__ . '/../../appinfo/info.xml');
+
 		// Old names of classes that moved to a component directory.
 		ClassAliasMap::fromFile()->apply(context: $context);
 
@@ -188,8 +190,6 @@ class Application extends App implements IBootstrap {
 		ObjectSourceRegistrar::register(context: $context);
 		ListenerBootstrap::register(context: $context);
 		ObservabilityRegistrar::register(context: $context, appId: self::APP_ID);
-
-		NotifierRegistrar::register(context: $context);
 
 		// ADR-019 Phase E (Option B): single umbrella widget hosted on
 		// the Nextcloud user-dashboard. Iterates the integration
