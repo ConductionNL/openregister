@@ -15,6 +15,7 @@ The system SHALL register `FormsProvider` with id='forms', group='workflow', req
 
 - **WHEN** `IntegrationRegistry::getEnabled()` is called with Forms installed
 - **THEN** the result MUST include the provider with `id='forms'`, `group='workflow'`, `storageStrategy='link-table'`
+- @e2e exclude a provider method's return value with no screen of its own; asserted by LeafProvidersMetadataTest::testGreenfieldProviderContract (forms row: id forms, group workflow, required app forms, storage link-table, enabled with Forms installed)
 
 ### Requirement: Two Link Modes
 
@@ -68,4 +69,5 @@ Response rendering SHALL be read-only. Editing delegates to NC Forms.
 
 - **WHEN** `FormsProvider::requiresPermission()` is called
 - **THEN** the system MUST return `null` so access inherits from object RBAC and Forms app access
+- @e2e exclude a provider method's return value with no screen of its own; asserted by LeafProvidersMetadataTest::testGreenfieldProviderContract (requiresPermission is null for every leaf, forms included)
 
