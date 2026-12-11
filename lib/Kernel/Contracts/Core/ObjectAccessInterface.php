@@ -130,6 +130,19 @@ interface ObjectAccessInterface {
 	public function getReadableByUsers(ObjectEntity $object): array;
 
 	/**
+	 * True when the object's schema names no reader groups, so the object may be announced to anybody.
+	 *
+	 * An empty getReadableByUsers() answer also comes from an unresolvable schema or authorization; this tells the open case apart.
+	 *
+	 * @param ObjectEntity $object The object.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/realtime-updates/spec.md
+	 */
+	public function readsAreOpen(ObjectEntity $object): bool;
+
+	/**
 	 * Forget the permission verdicts cached for this request.
 	 *
 	 * @return void
@@ -137,4 +150,28 @@ interface ObjectAccessInterface {
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
 	 */
 	public function clearPermissionCache(): void;
+
+	/**
+	 * Refuse a file write on an archived or frozen object.
+	 *
+	 * @param ObjectEntity $object The object that owns the files.
+	 *
+	 * @return void
+	 *
+	 * @throws \OCA\OpenRegister\Exception\ObjectStateWriteException When the object is archived or frozen.
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function assertFileWritable(ObjectEntity $object): void;
+
+	/**
+	 * Forget the inherit-from-public verdicts cached for one schema, or for every schema when null.
+	 *
+	 * @param int|null $schemaId The schema whose verdicts are forgotten; null for all.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function clearInheritFromPublicCache(?int $schemaId=null): void;
 }//end interface

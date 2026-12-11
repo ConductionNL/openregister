@@ -24,7 +24,7 @@ use OCA\OpenRegister\Service\Audit\ObjectHistoryForReaders;
 use OCA\OpenRegister\Service\Audit\ObjectHistoryServices;
 use OCA\OpenRegister\Service\Audit\PurposeGuard;
 use OCA\OpenRegister\Service\Audit\ReadEventVisibility;
-use OCA\OpenRegister\Service\Object\ObjectReadAccess;
+use OCA\OpenRegister\Service\Object\ObjectReadAccessInterface;
 use OCA\OpenRegister\Tests\Support\AuditTrailListing;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
@@ -78,7 +78,7 @@ final class ObjectHistoryAfterAMoveTest extends TestCase {
 
 		$schema = new Schema();
 		$schema->setId(7);
-		$access = $this->createMock(ObjectReadAccess::class);
+		$access = $this->createMock(ObjectReadAccessInterface::class);
 		$access->expects($this->once())->method('readableUnlogged')->with('5', '7', 'u-1')->willReturn($object);
 		$access->expects($this->never())->method('readable');
 		$access->expects($this->never())->method('readableOrAmbiguous');
@@ -117,7 +117,7 @@ final class ObjectHistoryAfterAMoveTest extends TestCase {
 
 		$schema = new Schema();
 		$schema->setId(7);
-		$access = $this->createMock(ObjectReadAccess::class);
+		$access = $this->createMock(ObjectReadAccessInterface::class);
 		$access->method('readableOrAmbiguous')->willReturn($object);
 		$access->method('readableUnlogged')->willReturn($object);
 		$access->method('schemaOf')->willReturn($schema);

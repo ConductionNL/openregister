@@ -60,12 +60,14 @@ interface ObjectReaderInterface {
 	 *
 	 * @param string|int $identifier     The id, uuid, slug or uri.
 	 * @param bool       $includeDeleted Whether a soft-deleted object counts.
+	 * @param bool       $_rbac          Whether the caller's object rights narrow the lookup.
+	 * @param bool       $_multitenancy  Whether the active organisation narrows the lookup.
 	 *
 	 * @return array<string, mixed>
 	 *
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
 	 */
-	public function findAcrossAllSources(string|int $identifier, bool $includeDeleted=false): array;
+	public function findAcrossAllSources(string|int $identifier, bool $includeDeleted=false, bool $_rbac=true, bool $_multitenancy=true): array; // phpcs:ignore Generic.Files.LineLength.MaxExceeded -- the mapper's own signature, on one line.
 
 	/**
 	 * Several objects by id or uuid.
@@ -113,6 +115,18 @@ interface ObjectReaderInterface {
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
 	 */
 	public function findAllInRegisterSchemaTable(RegisterSchema $table, ListQuery $listing=new ListQuery(limit: ListQuery::UNBOUNDED)): array;
+
+	/**
+	 * How many objects of one table match a query, 0 when the count fails.
+	 *
+	 * @param RegisterSchema       $table The table.
+	 * @param array<string, mixed> $query The filters, without pagination.
+	 *
+	 * @return int
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function countIn(RegisterSchema $table, array $query): int;
 
 	/**
 	 * A search over the tables the query names; a count when the query asks for one.
@@ -254,4 +268,17 @@ interface ObjectReaderInterface {
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
 	 */
 	public function findByRelationBatchIn(RegisterSchemaRef $ref, RelationBatchLookup $lookup): array;
+
+	/**
+	 * Count the objects of one register+schema table that match a query; a count that cannot be made throws instead of reading as 0.
+	 *
+	 * @param array<string, mixed> $query    Search parameters for filtering (excluding pagination).
+	 * @param Register             $register The register context for table selection.
+	 * @param Schema               $schema   The schema for table selection.
+	 *
+	 * @return int
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function countObjectsOrFail(array $query, Register $register, Schema $schema): int;
 }//end interface

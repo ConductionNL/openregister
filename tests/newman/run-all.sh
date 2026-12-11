@@ -157,6 +157,7 @@ DOMAIN_ORDER=(
     "semantic-object-handoff"
     "organisation-from-property"
     "webhook-lifecycle"
+    "flow-dry-run"
 )
 
 declare -A DOMAIN_COLLECTIONS=(
@@ -210,6 +211,10 @@ declare -A DOMAIN_COLLECTIONS=(
     [schema-import]="$REPO_ROOT/tests/integration/openregister-schema-import.postman_collection.json"
     [apphost-observability]="$REPO_ROOT/tests/integration/apphost-observability.postman_collection.json"
     [flow-engine]="$REPO_ROOT/tests/integration/openregister-flow-engine.postman_collection.json"
+    # POST /api/flows/{id}/dry-run with the real switch, send-email, set-fields and object-write steps
+    # (flow-engine: a flow can be tried against an object without effect). It runs no flow, so it goes
+    # through the generic path; hermetic.
+    [flow-dry-run]="$REPO_ROOT/tests/integration/openregister-flow-dry-run.postman_collection.json"
     # A task delegated under a mandate, and substituted for an absence set
     # through Nextcloud's own out-of-office API
     # (tasks-delegation-and-substitution 4.1).

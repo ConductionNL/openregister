@@ -35,6 +35,7 @@ use OCA\OpenRegister\Mcp\Controller\Support\McpServerControllerServices;
 use OCA\OpenRegister\Service\Mcp\McpAgentScope;
 use OCA\OpenRegister\Service\Mcp\McpSessionCaller;
 use OCA\OpenRegister\Service\Mcp\ToolCall;
+use OCA\OpenRegister\Mcp\Service\Mcp\McpProtectedResource;
 use OCA\OpenRegister\Mcp\Service\Mcp\McpProtocolService;
 use OCA\OpenRegister\Mcp\Service\Mcp\McpResourcesService;
 use OCA\OpenRegister\Mcp\Service\Mcp\McpToolsService;
@@ -150,6 +151,13 @@ class McpServerController extends Controller {
 	private readonly McpAgentScope $agentScope;
 
 	/**
+	 * Where an OAuth 2.1 client gets a token (#4374); null in callers that predate it
+	 *
+	 * @var McpProtectedResource|null
+	 */
+	private readonly ?McpProtectedResource $protectedResource;
+
+	/**
 	 * McpServerController constructor
 	 *
 	 * @param IRequest $request Request object
@@ -166,22 +174,23 @@ class McpServerController extends Controller {
 		$this->logger = $services->platform->logger;
 		$this->userSession = $services->platform->userSession;
 		$this->agentScope = $services->domain->agentScope;
+		$this->protectedResource = $services->platform->protectedResource;
 	}//end __construct()
 
 	/**
 	 * Handle MCP JSON-RPC 2.0 request
 	 *
 	 * The caller is read from the user session here, not injected as a
-	 * constructor `$userId`. Nextcloud 34 builds controllers as lazy ghosts, and
-	 * the CORS middleware logs the caller out and back in with their basic-auth
-	 * credentials before this runs. Anything that touches the ghost in that
-	 * window (a debug-level log that serialises the stack, for one) ran the
-	 * constructor while no one was logged in, so a `string $userId` threw a
-	 * TypeError that reached the client as an empty 200 (#4284).
+	 * constructor `$userId`: Nextcloud 34 builds controllers as lazy ghosts, and
+	 * a `string $userId` resolved before login threw a TypeError (#4284).
+	 *
+	 * Not a CORS route: there Nextcloud logs the caller out and accepts
+	 * HTTP Basic only, which shut out OAuth 2.1 Bearer clients (#4374). Without
+	 * it Nextcloud's own login (an app password over Basic, a session, or a
+	 * Bearer token from the oauth2/oidc apps) reaches this method unchanged.
 	 *
 	 * @NoAdminRequired
 	 * @NoCSRFRequired
-	 * @CORS
 	 *
 	 * @return Response JSON-RPC response or HTTP 202 for notifications
 	 *
@@ -331,10 +340,39 @@ class McpServerController extends Controller {
 			message: 'Authentication required: send Nextcloud credentials (an app password over basic auth, or a bearer token)'
 		))->responseFor(id: $id);
 		$response->setStatus(Http::STATUS_UNAUTHORIZED);
-		$response->addHeader('WWW-Authenticate', 'Basic realm="Nextcloud", charset="UTF-8"');
+		$challenge = 'Basic realm="Nextcloud", charset="UTF-8"';
+		$bearer    = $this->protectedResource?->bearerChallenge();
+		if ($bearer !== null) {
+			$challenge = $bearer . ', ' . $challenge;
+		}
+
+		$response->addHeader('WWW-Authenticate', $challenge);
 
 		return $response;
 	}//end unauthorized()
+
+	/**
+	 * RFC 9728 protected-resource metadata for the MCP endpoint
+	 *
+	 * Names the authorization servers an OAuth 2.1 MCP client gets a Bearer
+	 * token from; 404 when none is configured and the oidc app is not enabled.
+	 *
+	 * @PublicPage
+	 * @NoCSRFRequired
+	 * @CORS
+	 *
+	 * @return JSONResponse The metadata document
+	 *
+	 * @spec openspec/specs/mcp-discovery/spec.md
+	 */
+	public function protectedResource(): JSONResponse {
+		$document = $this->protectedResource?->document();
+		if ($document === null) {
+			return new JSONResponse(['message' => 'No OAuth authorization server is configured for the MCP endpoint'], Http::STATUS_NOT_FOUND);
+		}
+
+		return new JSONResponse($document);
+	}//end protectedResource()
 
 	/**
 	 * Handle a notification (no id, no response expected)

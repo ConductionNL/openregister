@@ -191,7 +191,9 @@ class ObjectHandlerGoldenTest extends TestCase {
 		$schemas = $this->schemaMapper(spec: ($scenario['schema'] ?? null));
 		$handler = new ObjectHandler(
 			new TextExtractionObjects(
-				new \OCA\OpenRegister\Db\SchemaCatalog($this->registerMapper(spec: ($scenario['register'] ?? null)), $schemas, $objects)
+				objectEntityMapper: $objects,
+				schemaMapper: $schemas,
+				registerMapper: $this->registerMapper(spec: ($scenario['register'] ?? null))
 			),
 			$this->chunkMapper(scenario: $scenario),
 			$logger

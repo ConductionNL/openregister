@@ -388,7 +388,7 @@ The owner of a draft SHALL be able to discard it (decisions 180 and 195). Only a
 
 ### Requirement: A list MUST hide drafts unless asked
 
-An object list or search SHALL leave out objects in status `draft` by default (decision 201), whoever asks and by whichever path: an administrator and an app's service listing with RBAC off get the same work list. The caller's own drafts SHALL stay in the list. The query parameter `_drafts` SHALL change it, following `_archived`: absent or false is the work list, `_drafts=true` is drafts alone, `_drafts=any` is drafts beside the rest, `_drafts=none` leaves out every draft including the caller's own (decision 216), and an unrecognised value SHALL read as the work list. A query that filters on the stored status (`@self[status]`) without the parameter has named its statuses, so that filter SHALL decide. Counts and facets SHALL follow the same lens as the rows. The lens is a default on what a list shows and SHALL NOT widen what a caller may read. Reading one object by id is not a list and is unchanged. Generic by construction (decision 182).
+An object list or search SHALL leave out objects in status `draft` by default (decision 201), whoever asks and by whichever path: an administrator and an app's service listing with RBAC off get the same work list. The caller's own drafts SHALL stay in the list. The query parameter `_drafts` SHALL change it, following `_archived`: absent or false is the work list, `_drafts=true` (or `_drafts=only`, the mode's own name) is drafts alone, `_drafts=any` is drafts beside the rest, `_drafts=none` leaves out every draft including the caller's own (decision 216), and an unrecognised value SHALL read as the work list. A query that filters on the stored status (`@self[status]`) without the parameter has named its statuses, so that filter SHALL decide. Counts and facets SHALL follow the same lens as the rows. The lens is a default on what a list shows and SHALL NOT widen what a caller may read. Reading one object by id is not a list and is unchanged. Generic by construction (decision 182).
 
 #### Scenario: A work list leaves drafts out
 - **GIVEN** schema `case` with one active object and one draft owned by somebody else
@@ -412,7 +412,7 @@ An object list or search SHALL leave out objects in status `draft` by default (d
 
 ### Requirement: The `_drafts` parameter MUST choose which drafts a list shows
 
-Following `_archived`: absent or false SHALL be the work list, `_drafts=true` drafts alone, `_drafts=any` drafts beside the rest, `_drafts=none` every draft left out including the caller's own (decision 216); an unrecognised value SHALL read as the work list. A filter on `@self[status]` without the parameter SHALL decide. Asking for drafts SHALL NOT widen what the read RBAC lets the caller reach.
+Following `_archived`: absent or false SHALL be the work list, `_drafts=true` (or `_drafts=only`) drafts alone, `_drafts=any` drafts beside the rest, `_drafts=none` every draft left out including the caller's own (decision 216); an unrecognised value SHALL read as the work list. A filter on `@self[status]` without the parameter SHALL decide. Asking for drafts SHALL NOT widen what the read RBAC lets the caller reach.
 
 #### Scenario: The filter shows them
 - **WHEN** the list is asked with `_drafts=true`, with `_drafts=any`, or with `@self[status]=draft`

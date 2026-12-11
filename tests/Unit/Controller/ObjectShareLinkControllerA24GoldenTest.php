@@ -127,7 +127,8 @@ class ObjectShareLinkControllerA24GoldenTest extends TestCase {
 		int $type = IShare::TYPE_LINK,
 		?string $password = null,
 		string $nodeType = 'folder',
-		string $name = self::UUID
+		string $name = self::UUID,
+		bool $nodeIdFails = false
 	): IShare&MockObject {
 		$node = $this->createMock(Node::class);
 		$node->method('getName')->willReturn($name);
@@ -137,7 +138,11 @@ class ObjectShareLinkControllerA24GoldenTest extends TestCase {
 		$share->method('getNodeType')->willReturn($nodeType);
 		$share->method('getNode')->willReturn($node);
 		$share->method('getPermissions')->willReturn(17);
-		$share->method('getNodeId')->willReturn(self::FOLDER_ID);
+		if ($nodeIdFails === true) {
+			$share->method('getNodeId')->willThrowException(new \OCP\Files\NotFoundException('node gone'));
+		} else {
+			$share->method('getNodeId')->willReturn(self::FOLDER_ID);
+		}
 
 		return $share;
 	}
@@ -273,6 +278,14 @@ class ObjectShareLinkControllerA24GoldenTest extends TestCase {
 		$this->assertRefused($controller->show('tok'));
 		$this->assertRefused($controller->show('tok'));
 		$this->assertRefused($controller->show('tok'));
+	}
+
+	public function testAShareWhoseNodeIsGoneIsRefused(): void {
+		$this->expectThrottled(0);
+		$this->shares->method('getShareByToken')->willReturn($this->share(nodeIdFails: true));
+		$this->objects->method('find')->willReturn($this->objectInFolder((string) self::FOLDER_ID));
+
+		$this->assertRefused($this->controller()->show('tok'));
 	}
 
 	public function testMissingOrUnloadableObjectIsRefusedUncounted(): void {

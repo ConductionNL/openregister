@@ -1641,6 +1641,227 @@
             "importJobId": "<uuid>"
         }
     },
+    "register, configuration export naming none of its schemas": {
+        "calls": [],
+        "threw": "InvalidArgumentException",
+        "message": "JSON import requires a specific schema",
+        "code": 0
+    },
+    "register, configuration export of one schema, no schema": {
+        "calls": [
+            {
+                "method": "schemaMapper.findBySlugInIds",
+                "args": [
+                    "people",
+                    [
+                        21,
+                        22
+                    ]
+                ]
+            },
+            {
+                "method": "audit.setRequestImportJobId",
+                "args": [
+                    "<uuid>"
+                ]
+            },
+            {
+                "method": "objectService.saveObject",
+                "args": [
+                    {
+                        "title": "Ann"
+                    },
+                    [],
+                    {
+                        "register": 4
+                    },
+                    {
+                        "schema": 21
+                    },
+                    null,
+                    true,
+                    true,
+                    false,
+                    true,
+                    null,
+                    null,
+                    false,
+                    false,
+                    false,
+                    null
+                ]
+            },
+            {
+                "method": "audit.setRequestImportJobId",
+                "args": [
+                    null
+                ]
+            }
+        ],
+        "result": {
+            "JSON": {
+                "found": 1,
+                "created": [
+                    "new-Ann"
+                ],
+                "updated": [],
+                "unchanged": [],
+                "errors": [],
+                "warnings": [],
+                "schema": {
+                    "id": 21,
+                    "title": "Schema people",
+                    "slug": "people"
+                }
+            },
+            "importJobId": "<uuid>"
+        }
+    },
+    "register, configuration export of two schemas, no schema": {
+        "calls": [
+            {
+                "method": "schemaMapper.findBySlugInIds",
+                "args": [
+                    "people",
+                    [
+                        21,
+                        22
+                    ]
+                ]
+            },
+            {
+                "method": "schemaMapper.findBySlugInIds",
+                "args": [
+                    "other",
+                    [
+                        21,
+                        22
+                    ]
+                ]
+            },
+            {
+                "method": "schemaMapper.findBySlugInIds",
+                "args": [
+                    "elsewhere",
+                    [
+                        21,
+                        22
+                    ]
+                ]
+            },
+            {
+                "method": "audit.setRequestImportJobId",
+                "args": [
+                    "<uuid>"
+                ]
+            },
+            {
+                "method": "objectService.saveObject",
+                "args": [
+                    {
+                        "title": "Ann"
+                    },
+                    [],
+                    {
+                        "register": 4
+                    },
+                    {
+                        "schema": 21
+                    },
+                    null,
+                    true,
+                    true,
+                    false,
+                    true,
+                    null,
+                    null,
+                    false,
+                    false,
+                    false,
+                    null
+                ]
+            },
+            {
+                "method": "objectService.saveObject",
+                "args": [
+                    {
+                        "title": "Thing"
+                    },
+                    [],
+                    {
+                        "register": 4
+                    },
+                    {
+                        "schema": 22
+                    },
+                    null,
+                    true,
+                    true,
+                    false,
+                    true,
+                    null,
+                    null,
+                    false,
+                    false,
+                    false,
+                    null
+                ]
+            },
+            {
+                "method": "audit.setRequestImportJobId",
+                "args": [
+                    null
+                ]
+            }
+        ],
+        "result": {
+            "people": {
+                "found": 1,
+                "created": [
+                    "new-Ann"
+                ],
+                "updated": [],
+                "unchanged": [],
+                "errors": [],
+                "warnings": [],
+                "schema": {
+                    "id": 21,
+                    "title": "Schema people",
+                    "slug": "people"
+                }
+            },
+            "other": {
+                "found": 1,
+                "created": [
+                    "new-Thing"
+                ],
+                "updated": [],
+                "unchanged": [],
+                "errors": [],
+                "warnings": [],
+                "schema": {
+                    "id": 22,
+                    "title": "Schema other",
+                    "slug": "other"
+                }
+            },
+            "unassigned": {
+                "found": 1,
+                "created": [],
+                "updated": [],
+                "unchanged": [],
+                "errors": [
+                    {
+                        "object": 3,
+                        "error": "The object names schema \"elsewhere\", which is not in this register bundle (people, other).",
+                        "type": "UnassignedSchema"
+                    }
+                ],
+                "warnings": []
+            },
+            "importJobId": "<uuid>"
+        }
+    },
     "results envelope": {
         "calls": [
             {

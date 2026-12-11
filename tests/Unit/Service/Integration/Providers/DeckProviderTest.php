@@ -90,6 +90,7 @@ class DeckProviderTest extends TestCase {
 		$this->assertSame('deck', $provider->getRequiredApp());
 		$this->assertSame('link-table', $provider->getStorageStrategy());
 		$this->assertTrue($provider->isEnabled());
+		$this->assertNull($provider->requiresPermission());
 	}//end testMetadataGetters()
 
 	public function testIsEnabledFalseWhenDeckUnavailable(): void {

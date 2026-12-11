@@ -126,6 +126,37 @@ final class PdfImageBurnerTest extends TestCase {
 		$this->assertSame(["\0\0\0"], PdfImageFixture::pixels((string)$image->get_stream(false), 3, [0, 0, 15, 15]));
 	}//end testAnIccBasedImageIsReadThroughItsProfileComponentCount()
 
+	/**
+	 * A colour space written as an indirect reference (`/ColorSpace 7 0 R` holding `[/ICCBased 6 0 R]`) is read through it.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
+	 */
+	public function testAnIndirectIccColourSpaceIsReadThroughItsObject(): void {
+		$extra = [PdfImageFixture::stream('/N 3', 'profile'), '[/ICCBased 6 0 R]'];
+		$source = PdfImageFixture::onePage(PdfImageFixture::rawImage('7 0 R', 3), null, $extra);
+
+		$pages = (new PdfImageBurner(new ImageBurner()))->pageImages($source, 'producer.pdf');
+		$this->assertSame([], $pages['skipped'], 'The page image is handed to the detectors.');
+		$this->assertArrayHasKey(1, $pages['images']);
+
+		$image = PdfImageFixture::pageImages(self::burn($source, [self::region()]))['Im1'];
+		$this->assertSame(["\0\0\0"], PdfImageFixture::pixels((string)$image->get_stream(false), 3, [0, 0, 15, 15]));
+	}//end testAnIndirectIccColourSpaceIsReadThroughItsObject()
+
+	public function testAnIndirectDeviceGrayColourSpaceIsReadThroughItsObject(): void {
+		$source = PdfImageFixture::onePage(PdfImageFixture::rawImage('6 0 R', 1), null, ['/DeviceGray']);
+
+		$image = PdfImageFixture::pageImages(self::burn($source, [self::region()]))['Im1'];
+		$this->assertSame(["\0"], PdfImageFixture::pixels((string)$image->get_stream(false), 1, [0, 0, 15, 15]));
+	}//end testAnIndirectDeviceGrayColourSpaceIsReadThroughItsObject()
+
+	public function testAnIndirectColourSpaceToAMissingObjectIsStillRefused(): void {
+		$this->expectException(ImageRegionNotBurnableException::class);
+		self::burn(PdfImageFixture::onePage(PdfImageFixture::rawImage('9 0 R', 3)), [self::region()]);
+	}//end testAnIndirectColourSpaceToAMissingObjectIsStillRefused()
+
 	public function testTheImageMetadataStreamIsNotCarriedOver(): void {
 		$metadata = PdfImageFixture::stream('/Type /Metadata /Subtype /XML', '<x:xmpmeta>Jan Jansen</x:xmpmeta>');
 		$source = PdfImageFixture::onePage(PdfImageFixture::rawImage(more: ' /Metadata 6 0 R'), null, [$metadata]);

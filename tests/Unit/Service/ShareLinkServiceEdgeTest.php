@@ -55,6 +55,9 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Service\ShareDraft
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
  * @uses   \OCA\OpenRegister\Db\Schema
+ * @uses   \OCA\OpenRegister\Service\Object\PermissionAsk
+ * @uses   \OCA\OpenRegister\Service\Object\PermissionCheckOptions
+ * @uses   \OCA\OpenRegister\Service\ShareRequest
  */
 class ShareLinkServiceEdgeTest extends TestCase {
 
