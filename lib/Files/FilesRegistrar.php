@@ -93,8 +93,9 @@ use OCA\OpenRegister\Kernel\Contracts\Search\FileScopeInterface;
 use OCA\OpenRegister\Kernel\Contracts\TaggingHandlerInterface;
 use OCA\OpenRegister\Kernel\Contracts\TextExtractionServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\UploadServiceInterface;
-use OCA\OpenRegister\Notifications\Service\TimelineVisibilityServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectTimelineInterface;
 use OCA\OpenRegister\Service\FileServiceInterface;
+use OCA\OpenRegister\Service\FilesServiceBindings;
 use OCA\OpenRegister\Files\Db\EntityRelationMapperInterface;
 use OCA\OpenRegister\Files\Service\File\CallerFileAccess;
 use OCA\OpenRegister\Files\Service\File\ManagedFiles;
@@ -192,6 +193,9 @@ final class FilesRegistrar
             $context->registerServiceAlias($contract, $service);
         }
 
+        // FileService's contracts have their own map next to the service.
+        FilesServiceBindings::register(context: $context);
+
         // Priority 0, like files_versions' FileEventsListener that stores the version: apps register in
         // alphabetical order, so this runs after it and before files_versions' author listener (-1),
         // which throws for a writer without a mount and stops every listener after it.
@@ -213,7 +217,7 @@ final class FilesRegistrar
                 userSession: $container->get('OCP\IUserSession'),
                 userManager: $container->get('OCP\IUserManager')
             ),
-            visibility: $container->get(TimelineVisibilityServiceInterface::class),
+            visibility: $container->get(ObjectTimelineInterface::class),
             versions: $container->get(NoteVersionService::class),
             // No lock: NoteService builds its lock rules from the comments
             // manager and accounts above (openregister#5146).
