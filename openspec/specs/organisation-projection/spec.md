@@ -81,6 +81,7 @@ An anonymous caller MUST see nothing, except an organisation an app has publishe
 - **WHEN** an unauthenticated caller lists the schema
 - **THEN** the response is empty rather than an error, and reveals no
   organisation.
+- @e2e exclude no screen: the objects page needs a signed-in user, so an anonymous listing is an API call only; asserted by OrganisationObjectSourceProviderTest::testAnAnonymousCallerSeesNothing
 
 #### Scenario: A denied organisation is reported as absent
 
@@ -126,6 +127,7 @@ created with, and the capability would reach fresh installs only.
 - **GIVEN** an instance whose `nc-organisation` schema carries `readOnly: true`
 - **WHEN** the directory-schema seed runs
 - **THEN** the schema carries `readOnly: false`.
+- @e2e exclude a repair step run on upgrade, no screen; asserted by SeedDirectoryVirtualSchemasTest::testAnAlreadySeededOrganisationSchemaIsFlippedToWritable
 
 ### Requirement: Only an organisation's administrator may write it (REQ-ORP-105)
 
@@ -224,21 +226,25 @@ is unchanged.
 - **GIVEN** an app that publishes organisation A
 - **WHEN** an anonymous caller reads A through the projection
 - **THEN** A's identity facet is returned, with update and manage false.
+- @e2e exclude needs an app that publishes organisations and an anonymous reader, and OpenRegister has no anonymous page; asserted by OrganisationPublicReadTest::testAnAnonymousCallerReadsAPublishedOrganisation
 
 #### Scenario: An unpublished organisation stays hidden
 
 - **GIVEN** no app publishes organisation B
 - **WHEN** an anonymous caller or a signed-in non-member reads B
 - **THEN** nothing is returned, the same as for an absent organisation.
+- @e2e exclude the anonymous half has no OpenRegister page (the signed-in non-member half is tests/e2e/ci/organisation-projection-stranger.spec.ts); asserted by OrganisationPublicReadTest::testAnUnpublishedOrganisationStaysHidden
 
 #### Scenario: A failing listener publishes nothing
 
 - **GIVEN** the only listener throws
 - **WHEN** an anonymous caller reads or lists organisations
 - **THEN** nothing is returned.
+- @e2e exclude a throwing publication listener cannot be installed from a browser; asserted by OrganisationPublicReadTest::testNoDispatcherOrAFailingListenerPublishesNothing and OrganisationPublicationDirectTest::testPublishedOrganisationsFailsClosedOnAFailingQuestion
 
 #### Scenario: A detail answer cannot be widened
 
 - **GIVEN** a detail read of organisation A
 - **WHEN** a listener publishes organisation B in its answer
 - **THEN** B is not published by that answer.
+- @e2e exclude needs a listener that answers outside its candidates, which no app ships; asserted by OrganisationPublicReadTest::testAnAnswerOutsideTheCandidatesIsIgnored
