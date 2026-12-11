@@ -31,7 +31,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Flow\Nodes;
 
-use OCA\OpenRegister\Db\MappingMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\MappingLookupInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\MappingRunnerInterface;
 use OCA\OpenRegister\Service\Flow\FlowItemOptions;
 use OCA\OpenRegister\Service\Flow\FlowItems;
 use OCA\OpenRegister\Service\Flow\FlowNodeCall;
@@ -39,7 +40,6 @@ use OCA\OpenRegister\Service\Flow\IFlowNode;
 use OCA\OpenRegister\Service\Flow\IFlowNodeConfigForm;
 use OCA\OpenRegister\Service\Flow\IFlowNodeConfigKeys;
 use OCA\OpenRegister\Service\Flow\IFlowNodeTaxonomy;
-use OCA\OpenRegister\Service\MappingService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IL10N;
 use OCP\IURLGenerator;
@@ -56,14 +56,14 @@ class MapNode extends LogicNodeBase implements IFlowNode, MapNodeInterface, IFlo
 	 *
 	 * @param IL10N $l10n Translations.
 	 * @param IURLGenerator $urls For the palette icon.
-	 * @param MappingService $mappings Evaluates the mapping.
-	 * @param MappingMapperInterface $mapper Resolves the mapping by id, uuid or slug.
+	 * @param MappingRunnerInterface $mappings Evaluates the mapping.
+	 * @param MappingLookupInterface $mapper Resolves the mapping by id, uuid or slug.
 	 */
 	public function __construct(
 		IL10N $l10n,
 		IURLGenerator $urls,
-		private readonly MappingService $mappings,
-		private readonly MappingMapperInterface $mapper,
+		private readonly MappingRunnerInterface $mappings,
+		private readonly MappingLookupInterface $mapper,
 	) {
 		parent::__construct(l10n: $l10n, urls: $urls);
 	}//end __construct()
@@ -218,7 +218,7 @@ class MapNode extends LogicNodeBase implements IFlowNode, MapNodeInterface, IFlo
 		$mapped = [];
 		foreach ($items as $index => $item) {
 			try {
-				$result = $this->mappings->executeMapping(mapping: $mapping, input: (array)($item[FlowItems::JSON] ?? []));
+				$result = $this->mappings->runMapping(mapping: $mapping, input: (array)($item[FlowItems::JSON] ?? []));
 			} catch (Throwable $e) {
 				throw new RuntimeException(sprintf('Mapping "%s" failed on item %d: %s', $reference, $index, $e->getMessage()), 0, $e);
 			}
@@ -239,7 +239,7 @@ class MapNode extends LogicNodeBase implements IFlowNode, MapNodeInterface, IFlo
 	 *
 	 * @param string $reference The mapping identifier.
 	 *
-	 * @return \OCA\OpenRegister\Db\Mapping The resolved mapping.
+	 * @return object The resolved mapping.
 	 *
 	 * @throws RuntimeException When no mapping matches.
 	 *
@@ -270,7 +270,7 @@ class MapNode extends LogicNodeBase implements IFlowNode, MapNodeInterface, IFlo
 	 *
 	 * @param string $reference The mapping id, all digits.
 	 *
-	 * @return \OCA\OpenRegister\Db\Mapping The mapping.
+	 * @return object The mapping.
 	 *
 	 * @throws RuntimeException When no mapping has that id.
 	 *
@@ -294,7 +294,7 @@ class MapNode extends LogicNodeBase implements IFlowNode, MapNodeInterface, IFlo
 	 *
 	 * @param string $reference The mapping reference.
 	 *
-	 * @return \OCA\OpenRegister\Db\Mapping The mapping.
+	 * @return object The mapping.
 	 *
 	 * @throws RuntimeException When no mapping matches.
 	 *

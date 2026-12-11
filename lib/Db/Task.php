@@ -191,9 +191,8 @@ class Task extends Entity implements JsonSerializable, TaskInterface {
 
 	/**
 	 * The six CMMN plan-item states (ADR-098 D4). Nothing else is persistable.
+	 * The first, `STATE_AVAILABLE`, is declared on TaskInterface and inherited.
 	 */
-	public const STATE_AVAILABLE = 'available';
-
 	public const STATE_ENABLED = 'enabled';
 
 	public const STATE_ACTIVE = 'active';
