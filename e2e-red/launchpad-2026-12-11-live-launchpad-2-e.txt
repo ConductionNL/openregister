@@ -1,0 +1,11 @@
+launchpad e2e, live-launchpad-2 (cloud) 11 Dec 2026 ~13:00-13:35Z, session-20261211T124508-48273a17
+Rig: NC 34.0.7 + PostgreSQL 16 + APCu (local) + Redis (distributed + locking), php -S :8097 (8 workers), brute force off,
+OR main a9d89d4b + openregister#14827 DI fix applied on the rig only, launchpad main 53c0f342 (+ launchpad#4194 lib files), Talk 24.0.9.
+
+Classifies done-launchpad's two UNCLASSIFIED reds (e2e-red/launchpad-2026-12-11-done-cloud-c.txt):
+  service-health-ping.spec.ts (whole file 15/15 passed, :706 included) = RIG: the refresh job runs in the CLI and must share
+    the web cache; green with memcache.distributed = Redis, red on an APCu-only rig (as live-launchpad-1 03:22Z RIG NOTE).
+  widget-picker-miniatures.spec.ts (3/3 passed, :112 included) = SANDBOX: needs Talk for the communities miniature; green with Talk 24.0.9.
+No app red left from that list. people-widget-search:320 is live-launchpad-1's (coordinator DECISION 12:09:54Z).
+
+Also: lpvandaag-start-page.spec.ts + widget-card-head-options.spec.ts 11/11 with launchpad#4194.
