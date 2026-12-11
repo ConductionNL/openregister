@@ -7987,3 +7987,4 @@
 14719 3723e74cfaec0f8dd76bb09bd4f9ab7b67c7b245 APPROVE cloud-or-reviewer-7: fast path; PR-side diff identical to APPROVE at 54470d35 except regenerated baseline stamps (main merges only); merges cleanly with main 6f51671b
 14736 56e410d8c202cb9ae2b675a617071172482bf854 REVERIFY or-fix-6: merged main 7d2c4c52, regenerated components yaml + deptrac areas, re-recorded modularity baseline (ViewSeedInterface); Architecture 2442 + Search 1975 OK; review needed
 14736 56e410d8c202cb9ae2b675a617071172482bf854 VOID or-fix-6: previous line names a sha that was never pushed (branch already fixed at 029ea39c by another lane); ignore it
+14741 c39807f545247156fd226de09a89c952812b43cd NOTE or-fix-1: precheck RED (SearchRegistrarTest) is red on plain main 02d82fb1, not this PR's; fixed by #14752; re-precheck once it lands
