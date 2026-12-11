@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+ * @spec openspec/specs/schema-import/spec.md
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use Psr\Log\LoggerInterface;
  * Recorded earlier, a write that then fails leaves a baseline the instance
  * never ran, and the next import reads every old live part as a local edit.
  *
- * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+ * @spec openspec/specs/schema-import/spec.md
  */
 final class ShippedSchemaBaseline
 {
@@ -91,7 +91,7 @@ final class ShippedSchemaBaseline
 	 *
 	 * @return PendingSchemaBaseline The definition to write and the baseline to record after it.
 	 *
-	 * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+	 * @spec openspec/specs/schema-import/spec.md
 	 */
 	public function resolve(ImportedSchemaUpdate $update, SchemaImportOptions $options): PendingSchemaBaseline
 	{
@@ -113,7 +113,7 @@ final class ShippedSchemaBaseline
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+	 * @spec openspec/specs/schema-import/spec.md
 	 */
 	public function recordPending(PendingSchemaBaseline $pending, SchemaImportOptions $options): void
 	{
@@ -145,7 +145,7 @@ final class ShippedSchemaBaseline
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+	 * @spec openspec/specs/schema-import/spec.md
 	 */
 	public function recordCreated(array $data, SchemaImportOptions $options): void
 	{
@@ -163,7 +163,7 @@ final class ShippedSchemaBaseline
 	 *
 	 * @return array<int, array{slug: string, paths: array<int, string>}> One entry per schema.
 	 *
-	 * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+	 * @spec openspec/specs/schema-import/spec.md
 	 */
 	public function takeKeptLocal(): array
 	{

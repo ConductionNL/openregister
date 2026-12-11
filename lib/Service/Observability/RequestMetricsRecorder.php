@@ -40,7 +40,7 @@ use Throwable;
  *
  * Without APCu nothing is recorded.
  *
- * @spec openspec/changes/production-observability
+ * @spec openspec/specs/production-observability/spec.md
  */
 class RequestMetricsRecorder implements RequestMetricsInterface {
 
@@ -93,7 +93,7 @@ class RequestMetricsRecorder implements RequestMetricsInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/production-observability
+	 * @spec openspec/specs/production-observability/spec.md
 	 */
 	public function record(string $method, string $route, int $status, ?int $durationMs): void {
 		if ($this->apcu->available() === false) {
@@ -120,7 +120,7 @@ class RequestMetricsRecorder implements RequestMetricsInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/production-observability
+	 * @spec openspec/specs/production-observability/spec.md
 	 */
 	public function recordError(string $type): void {
 		$this->apcu->increment(key: self::PREFIX.'e|'.self::clean(value: $type), amount: 1);
@@ -135,7 +135,7 @@ class RequestMetricsRecorder implements RequestMetricsInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-performance-baseline-metrics
+	 * @spec openspec/specs/production-observability/spec.md#requirement-performance-baseline-metrics
 	 */
 	public function recordCacheLookup(string $cache, bool $hit, int $count=1): void {
 		$outcome = 'miss';
@@ -155,7 +155,7 @@ class RequestMetricsRecorder implements RequestMetricsInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-database-connection-monitoring
+	 * @spec openspec/specs/production-observability/spec.md#requirement-database-connection-monitoring
 	 */
 	public function recordQuery(string $operation, int $durationMs, bool $slow): void {
 		if ($this->apcu->available() === false) {
@@ -177,7 +177,7 @@ class RequestMetricsRecorder implements RequestMetricsInterface {
 	 *
 	 * @return int
 	 *
-	 * @spec openspec/changes/production-observability
+	 * @spec openspec/specs/production-observability/spec.md
 	 */
 	public function flushIfDue(): int {
 		if ($this->apcu->claim(key: self::FLUSH_MARKER, ttl: self::FLUSH_INTERVAL) === false) {
@@ -192,7 +192,7 @@ class RequestMetricsRecorder implements RequestMetricsInterface {
 	 *
 	 * @return int
 	 *
-	 * @spec openspec/changes/production-observability
+	 * @spec openspec/specs/production-observability/spec.md
 	 */
 	public function flush(): int {
 		$taken = $this->apcu->entries(prefix: self::PREFIX);
@@ -231,7 +231,7 @@ class RequestMetricsRecorder implements RequestMetricsInterface {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/production-observability
+	 * @spec openspec/specs/production-observability/spec.md
 	 */
 	public static function bucketOf(int $durationMs): string {
 		foreach (self::DURATION_BUCKETS_MS as $bound) {
