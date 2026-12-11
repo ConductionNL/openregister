@@ -28,7 +28,7 @@ namespace OCA\OpenRegister\Service\Connection;
 
 use DateTimeImmutable;
 use InvalidArgumentException;
-use OCA\OpenRegister\Notifications\Db\ScheduledReport;
+use OCA\OpenRegister\Kernel\Contracts\ScheduledReportInterface;
 
 /**
  * Options and run of the connection-health report kind.
@@ -40,19 +40,19 @@ class ConnectionReportKind {
 	/**
 	 * The kind of an object export, the default.
 	 */
-	public const EXPORT = ScheduledReport::KIND_EXPORT;
+	public const EXPORT = ScheduledReportInterface::KIND_EXPORT;
 
 	/**
 	 * The kind of the daily connection report.
 	 */
-	public const CONNECTION_HEALTH = ScheduledReport::KIND_CONNECTION_HEALTH;
+	public const CONNECTION_HEALTH = ScheduledReportInterface::KIND_CONNECTION_HEALTH;
 
 	/**
 	 * The kinds a scheduled report may have.
 	 *
 	 * @var array<int, string>
 	 */
-	public const KINDS = [self::EXPORT, self::CONNECTION_HEALTH, ScheduledReport::KIND_REPORT_TEMPLATE];
+	public const KINDS = [self::EXPORT, self::CONNECTION_HEALTH, ScheduledReportInterface::KIND_REPORT_TEMPLATE];
 
 	/**
 	 * The lookback when none is given, in hours.
