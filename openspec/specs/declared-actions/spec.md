@@ -20,6 +20,7 @@ refer to.
 - **GIVEN** a schema declares `sendMail` under `x-openregister-action`
 - **WHEN** its authorization block grants `sendMail` to a group
 - **THEN** the schema imports successfully
+- @e2e exclude {no screen: a schema's authorization block is checked when the schema is imported or saved through the API or occ, and no page drives that check or shows its verdict; asserted by AuthorizationBlockCheckDirectTest::testAVerbTheSchemaDeclaresAsAnActionPasses}
 
 #### Scenario: An undeclared action fails the import
 - **WHEN** a schema's authorization block names an action that is neither canonical nor declared
@@ -30,6 +31,7 @@ refer to.
 - **WHEN** an authorization block names `raed`
 - **THEN** the import fails
 - **AND** it does NOT import as a right that can never be granted and never errors
+- @e2e exclude {no screen: a schema's authorization block is checked when the schema is imported or saved through the API or occ, and no page drives that check or shows its verdict; asserted by SchemaAuthorizationRolesTest::testAnUnknownActionIsStillRefused}
 
 #### Scenario: A declared verb is answered by its own group list, not by read (#4034)
 - **GIVEN** a schema declares `query` under `x-openregister-action`
@@ -53,10 +55,12 @@ ones. No listener SHALL be registered by default.
 #### Scenario: A refusal is observable
 - **WHEN** an actor attempts an action they are not permitted
 - **THEN** an event is dispatched recording the attempt and its refusal
+- @e2e exclude {no screen: ActionEvaluatedEvent is dispatched by PermissionHandler to event listeners, none registered by default, and no page shows or drives it; asserted by PermissionHandlerActionEventTest::testARefusalIsDispatched}
 
 #### Scenario: A permitted action is observable
 - **WHEN** an actor performs a declared action successfully
 - **THEN** an event is dispatched carrying register, schema, action, object id and actor
+- @e2e exclude {no screen: ActionEvaluatedEvent is dispatched by PermissionHandler to event listeners, none registered by default, and no page shows or drives it; asserted by PermissionHandlerActionEventTest::testAPermittedActionIsDispatched and PermissionHandlerActionEventTest::testADeclaredActionIsDispatched and PermissionHandlerActionEventTest::testTheObjectAndRegisterTravelWithTheEvent}
 
 ### Requirement: The `mcp` scope describes what may be offered, never what is held
 
@@ -92,17 +96,20 @@ as "no rule" would make it default-open.
 - **AND** a schema authorises `read` to `mcp`
 - **WHEN** a member of that group reads
 - **THEN** the scope does not admit them
+- @e2e exclude {no screen: the `mcp` scope is resolved inside PermissionHandler when an API or MCP caller asks for a right, and no page drives it or shows its verdict; asserted by PermissionHandlerMcpScopeTest::testMembershipInARealGroupNamedMcpGrantsNothing and PermissionHandlerMcpScopeTest::testComplexEntryNamingMcpGrantsNothing}
 
 #### Scenario: An offers-only block does not become world-readable
 - **GIVEN** a schema whose only authorization content is `"read": ["mcp"]`
 - **WHEN** an anonymous caller reads
 - **THEN** the read is refused
 - **AND** an unrelated authenticated user is refused as well
+- @e2e exclude {no screen: the `mcp` scope is resolved inside PermissionHandler when an API or MCP caller asks for a right, and no page drives it or shows its verdict; asserted by PermissionHandlerMcpScopeSecurityTest::testAnonymousReadOfAnMcpOnlyBlock and PermissionHandlerMcpScopeSecurityTest::testUnrelatedUserReadOfAnMcpOnlyBlock}
 
 #### Scenario: A deny-all rule survives the scope being stripped
 - **GIVEN** a schema authorising `read` to nobody via an empty rule list
 - **WHEN** the `mcp` scope is stripped from the block
 - **THEN** the action is still denied
+- @e2e exclude {no screen: the `mcp` scope is resolved inside PermissionHandler when an API or MCP caller asks for a right, and no page drives it or shows its verdict; asserted by PermissionHandlerMcpScopeTest::testAnAlreadyEmptyRuleListIsPreservedNotDropped and PermissionHandlerMcpScopeTest::testAnOffersOnlyBlockStaysEnforceable}
 
 #### Scenario: Two agents under one owner differ
 - **GIVEN** two agents owned by the same user
@@ -119,11 +126,13 @@ created, updated or deleted, and SHALL NOT rely on time-based expiry.
 - **WHEN** a schema's authorization is changed to remove an action from `mcp`
 - **THEN** the index no longer lists it
 - **AND** it is not served as grantable
+- @e2e exclude {no screen: the grantable-rights index is read only by the MCP grantable-rights API endpoint and rebuilt on schema writes, and no page shows or drives it; asserted by GrantableRightsIndexTest::testARevokedRightStopsBeingOffered and GrantableRightsInvalidationListenerTest::testAWriteInvalidatesTheIndex}
 
 #### Scenario: An absent index rebuilds rather than serving stale data
 - **WHEN** the index is missing
 - **THEN** it is rebuilt on read
 - **AND** no stale entry is served in the meantime
+- @e2e exclude {no screen: the grantable-rights index is read only by the MCP grantable-rights API endpoint and rebuilt on schema writes, and no page shows or drives it; asserted by GrantableRightsIndexTest::testInvalidationClearsTheCacheItself and GrantableRightsIndexTest::testARevokedRightStopsBeingOffered}
 
 ### Requirement: A macro can name a flow its schema declares
 
@@ -179,21 +188,25 @@ CRUD and share bits, so a share holder, the owner and a member of the granted gr
 #### Scenario: A uid in the request is refused
 - **WHEN** the member runs `claim` with `{"inputs": {"assignee": "someone-else"}}`
 - **THEN** the run is refused with 422 and the object is unchanged
+- @e2e exclude {no screen: OpenRegister renders no page that runs a declared action, so this run is reached only through the object actions API, and no page shows its verdict; asserted by ObjectActionSelfAssignTest::testTheRequestCannotChooseTheUidOrAnotherField}
 
 #### Scenario: Two claims on one empty object
 - **GIVEN** two members of `team` who both read the object with an empty `assignee`
 - **WHEN** both run `claim`
 - **THEN** exactly one run succeeds and the other is refused with 409
+- @e2e exclude {no screen: two concurrent runs of a self-assign action are reached only through the object actions API, OpenRegister renders no page that runs a declared action, and no page shows the race; asserted by ObjectActionSelfAssignTest::testOfTwoClaimsOnOneEmptyCaseExactlyOneWins}
 
 #### Scenario: The owner is not granted it by owning the object
 - **GIVEN** a schema that grants `claim` to `team` only
 - **WHEN** the object's owner, who is not in `team`, runs `claim`
 - **THEN** the run is refused with 403
+- @e2e exclude {no screen: OpenRegister renders no page that runs a declared action, so this run is reached only through the object actions API, and no page shows its verdict; asserted by ObjectActionSelfAssignTest::testTheOwnerOutsideTheGrantIsRefused and ObjectActionSelfAssignTest::testOnAPrivateObjectOwnershipGrantsNothing}
 
 #### Scenario: Without a grant nobody may run it
 - **GIVEN** a schema that declares `claim` and names it in no rule and no matrix row
 - **WHEN** anybody runs `claim`
 - **THEN** the run is refused with 403
+- @e2e exclude {no screen: OpenRegister renders no page that runs a declared action, so this run is reached only through the object actions API, and no page shows its verdict; asserted by ObjectActionSelfAssignTest::testWithoutAGrantNobodyMayRunIt and ObjectActionSelfAssignTest::testWithoutAGrantNotEvenAnAdministratorMayRunIt}
 
 ### Requirement: A matrix row may grant an action the schema declares
 
@@ -205,6 +218,7 @@ save, and an app row naming one SHALL be dropped.
 - **GIVEN** a matrix row `{"group": "team", "value": "$self", "actions": ["read", "claim"]}`
 - **WHEN** a member of `team` whose value matches runs `claim`
 - **THEN** it is granted
+- @e2e exclude {no screen: the grant is decided when the action is run through the object actions API; SchemaRightsTab only edits the row and no page runs the action or shows the verdict; asserted by ObjectActionSelfAssignTest::testAMatrixRowGrantsTheAction and ObjectActionSelfAssignTest::testAnAppProvidedRowGrantsTheAction}
 
 ### Requirement: @self.can lists the declared actions the caller may run
 
@@ -216,6 +230,7 @@ request.
 - **GIVEN** an unassigned object whose schema grants `claim` to `team`
 - **WHEN** a member of `team` and a non-member read it with `_extend[]=@self.can`
 - **THEN** the member sees `claim: true` and the non-member sees `claim: false`
+- @e2e exclude {no screen: the declared-action booleans of `_extend[]=@self.can` are read only through the objects API, OpenRegister's pages use only its `update` entry, and no page shows them; asserted by RenderObjectUpdateRightTest::testTheDeclaredActionsAreListedPerCaller and ObjectActionSelfAssignTest::testCanRunAnswersForEachCaller}
 
 ### Requirement: A declared action may carry inputs, a precondition, surfaces and one body
 
