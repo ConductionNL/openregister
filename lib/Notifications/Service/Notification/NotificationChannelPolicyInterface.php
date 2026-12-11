@@ -22,12 +22,14 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Notifications\Service\Notification;
 
+use OCA\OpenRegister\Kernel\Contracts\Notifications\MessageChannelsInterface;
+
 /**
  * Every public method of NotificationChannelPolicy. Callers depend on this interface, not on the class.
  */
 interface NotificationChannelPolicyInterface {
 
-	public const APP_ID = 'openregister';
+	public const APP_ID = MessageChannelsInterface::APP_ID;
 
 	/**
 	 * Whether the given channel may send. Defaults to ON.
