@@ -15,11 +15,15 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Settings;
 
 use OCA\OpenRegister\Files\Service\FileSettingRules;
+use OCA\OpenRegister\Kernel\Contracts\Processes\ReviewPolicySettingsInterface;
+use OCA\OpenRegister\Service\Decision\ReviewPolicyResolver;
 use OCA\OpenRegister\Service\Settings\FileSettingsHandler;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use Psr\Container\ContainerInterface;
+use ReflectionClass;
 use RuntimeException;
 
 /**
@@ -373,6 +377,13 @@ class FileSettingsHandlerTest extends TestCase {
 				return ($key === 'fileManagement' ? $stored : $default);
 			}
 		);
+
+		// The handler checks a review default through the Processes port, looked up when a default is saved.
+		// normalise() reads none of the resolver's collaborators, so the real resolver is built without them.
+		$reviewPolicy = (new ReflectionClass(ReviewPolicyResolver::class))->newInstanceWithoutConstructor();
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->with(ReviewPolicySettingsInterface::class)->willReturn($reviewPolicy);
+		$this->handler = new FileSettingsHandler(appConfig: $this->appConfig, rules: new FileSettingRules(), container: $container);
 
 		$kept = ['ownership' => 'decider', 'supervisors' => ['woo-coordinator'], 'hideOthers' => false];
 		$result = $this->handler->updateFileSettingsOnly(['anonymisationReview' => ['ownership' => 'decider', 'supervisors' => ['woo-coordinator']]]);
