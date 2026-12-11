@@ -93,6 +93,34 @@ Work the categories in roughly volume-descending order so the baseline shrinks v
       MiddlewareWiring::register (length: registerRequestGuards, registerErrorMappers, registerApiSurface; the registerMiddleware calls
       diffed line for line, same order). Every finding in cache/or-complexity-outside-baseline-2026-12-06.txt is now gone; a fresh
       complexity scan of lib is the next step for 3.2.
+      Slice 10 (or-r1, 11 Dec): `composer phpmd` aborted at lib/Controller/Support/ because pdepend cannot parse the DNF
+      property type on ChatStreamTurn::$conversation, so nothing after it in lib/ was scanned. The property is ?Entity, the DNF
+      type stays in its docblock. MissingImport out of SchemaDerivedToolProvider, CredentialBrokerService, FlowStepCondition;
+      ElseExpression out of FlowWebhookController::seenDelivery (rememberedRunId) and WebhookMapper::updateStatistics.
+      Per file against main: FlowWebhookController 4 -> 3, ChatStreamTurn 4 (parse error) -> 0, WebhookMapper 1 -> 0,
+      SchemaDerivedToolProvider 5 -> 2, CredentialBrokerService 2 -> 0, FlowStepCondition 1 -> 0. Left: class-level coupling and
+      size findings. A whole-tree run takes more than 15 minutes in the cloud sandbox; measure per directory.
+      Slice 11 (or-r1, 11 Dec): scanned lib/Service/Flow, lib/Db, lib/Mcp, lib/Controller, lib/BackgroundJob, lib/Listener
+      against the baseline. OrganisationController::applyNestedQuotaUpdates CC 14 / NPath 336 (applyNestedQuotaSchema extracted)
+      and AuditTrailMapper::tombstoneWhere CountInLoopExpression (windowFull) are gone. Left outside the baseline there:
+      MagicBulkHandler::prepareObjectsForDynamicTable length 102 (fixed in slice 12: withRelations), FlowWebhookController constructor 10 parameters,
+      MagicObjectDeletionInterface::deleteAllIn boolean flag (interface signature), and class-level StaticAccess/coupling/size.
+      Slice 13 (or-r1, 11 Dec): lib/Service subdirectories scanned against the baseline (method-level findings only).
+      ObjectSearchResultFormatter::localised CC 12 / NPath 256 gone (decodedLanguageMap, fromLanguageMap). Left there:
+      AnonymiqRegionDetector::detect CC 12, ImageRedactionService::runDetector CC 11, PdfImageBurner::raster CC 11 and
+      ascii85 CC 11 / NPath 304 (fixed in slice 14: delimiters stripped in two expressions, output identical on 12 edge cases), and BooleanArgumentFlag on AuthorizationColumn, ObjectGrants::claim, createObjectFilesZip, createZip.
+      Slice 15 (or-r1, 11 Dec): the three method-level CyclomaticComplexity findings left in lib/Service/File are gone.
+      AnonymiqRegionDetector::detect CC 12 (detectorOf, regionsOf, aboutOf; refusals and their order unchanged),
+      ImageRedactionService::runDetector CC 11 (detectableImages, answerRegions), PdfImageBurner::raster CC 11 (no new
+      method, the class sits at TooManyMethods 25: the JPEG branches are one match, class complexity 97 -> 93). Per file
+      against main: AnonymiqRegionDetector 1 -> 0, ImageRedactionService 3 -> 2, PdfImageBurner 3 -> 2 (left: class-level
+      coupling/complexity and StaticAccess). 161 unit tests of the three classes green, phpcs and phpstan clean.
+      Slice 16 (or-r1, 11 Dec): ExcessiveParameterList on FlowWebhookController's constructor (10) is gone: the distributed
+      cache and the durable store a delivery id is remembered in travel as one FlowWebhookDeliveryStores (9 parameters;
+      component row beside FlowWebhookCallReaders). ErrorControlOperator on RegisteredRelease::record is gone (is_readable
+      before the read). AuthorizationColumn's isSqlite flag carries a reasoned suppression (value object, as FlowSelection).
+      Left on purpose: BooleanArgumentFlag on ObjectGrants::claim and the createObjectFilesZip/createZip contracts (interface
+      signatures in the modularity area).
       Slices 1-3 (or-x8 run 13, 6 Dec; #13116 #13123 #13126): TooManyFields. IdentifierSchemeRun, SyncRecord, FederatedShare,
       SchemaRun and Source carry a reasoned entity suppression (one property per column, as CaseItem), three baseline entries
       dropped; BulkSaveRun 16 -> 14 fields (BulkSaveTimings); SchemaMapper 16 -> 14 (SchemaRequestMemo). Left outside the

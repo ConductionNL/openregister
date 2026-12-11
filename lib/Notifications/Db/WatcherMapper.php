@@ -108,6 +108,22 @@ class WatcherMapper extends QBMapper implements WatcherMapperInterface {
 	}//end findByObject()
 
 	/**
+	 * Every subscription one user holds, in the order they were stored.
+	 *
+	 * @param string $userId The subscribing user's uid.
+	 *
+	 * @return array<int, Watcher> The rows.
+	 *
+	 * @spec openspec/specs/platform-user-migration/spec.md#requirement-a-users-personal-state-is-exported-and-imported-req-pum-001
+	 */
+	public function findByUser(string $userId): array {
+		$qb = $this->selectWhereEquals(columns: ['user_id' => $userId]);
+		$qb->orderBy('id', 'ASC');
+
+		return $this->findEntities(query: $qb);
+	}//end findByUser()
+
+	/**
 	 * The subscriptions on one object that notify, oldest first.
 	 *
 	 * The notification dispatcher's question: who hears about a change. A

@@ -6,7 +6,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
  * @category Contract
- * @package  OCA\OpenRegister\Kernel\Contracts\Core
+ * @package  OCA\OpenRegister\Kernel\Contracts
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -17,14 +17,14 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Kernel\Contracts\Core;
+namespace OCA\OpenRegister\Kernel\Contracts;
 
 use DateTime;
 
 /**
  * An audit trail row, as Core reads it: who acted, when, and what changed.
  *
- * Implemented by the audit trail entity (Compliance), so Core reads a
+ * Implemented by the audit trail entity, so Core reads a
  * destruction record (and its tombstone), a write's intervening changes, or the writes a refused
  * save collided with, without naming the entity. The column accessors are
  * served by Nextcloud's Entity::__call, so they are listed as tags here.
