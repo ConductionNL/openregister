@@ -61,7 +61,7 @@ use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Files\Service\NoteVersionService;
 use OCA\OpenRegister\Kernel\Contracts\AudienceGroupCheckInterface;
 use OCA\OpenRegister\Kernel\Contracts\EntryClosureCheckInterface;
-use OCA\OpenRegister\Notifications\Service\TimelineVisibilityServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectTimelineInterface;
 use Psr\Container\ContainerInterface;
 use OCA\OpenRegister\Kernel\Contracts\FileOwnerLookupInterface;
 use OCA\OpenRegister\Files\Db\FileMapper;
@@ -192,7 +192,7 @@ class FilesRegistrarTest extends TestCase
             'OCP\\Comments\\ICommentsManager',
             'OCP\\IUserSession',
             'OCP\\IUserManager',
-            TimelineVisibilityServiceInterface::class,
+            ObjectTimelineInterface::class,
             NoteVersionService::class,
             'OCP\\EventDispatcher\\IEventDispatcher',
             EntryClosureCheckInterface::class,

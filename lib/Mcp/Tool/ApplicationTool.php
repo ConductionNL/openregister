@@ -26,8 +26,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Mcp\Tool;
 
 use OCA\OpenRegister\Mcp\Db\Agent;
-use OCA\OpenRegister\Db\ApplicationMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ApplicationInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\ApplicationRecordsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\Entity;
@@ -48,11 +48,11 @@ class ApplicationTool extends AbstractTool implements ToolInterface {
 	 * Constructor
 	 *
 	 * @param ToolCallTrail $trail The session that names the caller and the log of each call.
-	 * @param ApplicationMapperInterface<ApplicationInterface&Entity> $applicationMapper Application mapper instance
+	 * @param ApplicationRecordsInterface<ApplicationInterface&Entity> $applicationMapper The application records
 	 */
 	public function __construct(
 		ToolCallTrail $trail,
-		private readonly ApplicationMapperInterface $applicationMapper,
+		private readonly ApplicationRecordsInterface $applicationMapper,
 	) {
 		parent::__construct(trail: $trail);
 	}//end __construct()
