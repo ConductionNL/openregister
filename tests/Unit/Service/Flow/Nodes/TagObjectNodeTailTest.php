@@ -121,4 +121,17 @@ class TagObjectNodeTailTest extends TestCase {
 			context: ['runAs' => 'sales']
 		));
 	}//end testAnItemWithoutARecordIsTaggedThroughTheConfiguredObject()
+
+	public function testAnItemWithoutARecordAndNoConfiguredObjectNamesNoObject(): void {
+		$node = $this->node();
+		$this->tags->expects($this->never())->method('addObjectTag');
+
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('Item 0 names no object to tag');
+		$node->execute(new FlowNodeCall(
+			items: [[FlowItems::JSON => 'not a record']],
+			config: ['operation' => 'add', 'tag' => 'Large deal'],
+			context: ['runAs' => 'sales']
+		));
+	}//end testAnItemWithoutARecordAndNoConfiguredObjectNamesNoObject()
 }//end class
