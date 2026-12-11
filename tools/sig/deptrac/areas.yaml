@@ -3422,7 +3422,9 @@ deptrac:
         - type: directory
           value: 'lib/BulkAction/(AbstractPropertyWriteAction|ApplyRuleAction|ApplyRuleActionInterface|AssignAction|AssignActionInterface|BulkActionInvoker|BulkActionRegistrar|BulkActionWiring|BulkObjectAccess|LegacyBulkActionInterface|RestorePriorValuesAction|RestorePriorValuesActionInterface|ReversibleBulkActionInterface|RunActionAction|RunActionActionInterface|SetPropertiesAction|SetPropertiesActionInterface|TransitionAction|TransitionActionInterface)[.]php$'
         - type: directory
-          value: 'lib/Command/(RematerialiseCalculationsCommand|RematerialiseRun)[.]php$'
+          value: 'lib/Command/(RematerialiseCalculationsCommand|RematerialiseRun|RollbackApprovalMigrationCommand)[.]php$'
+        - type: directory
+          value: 'lib/Command/Support/ApprovalRollbackRun[.]php$'
         - type: directory
           value: 'lib/Command/Support/RematerialiseEvaluation[.]php$'
         - type: directory
@@ -3702,7 +3704,7 @@ deptrac:
         - type: directory
           value: 'lib/Mcp/BuiltIn/FlowToolServices[.]php$'
         - type: directory
-          value: 'lib/Repair/(AdoptTransitionEventSlugContract|BackfillFlowSemanticVersions|BackfillFlowTriggerIndex|BackfillFlowVersions|FillCalendarTimeZones|FlowNodeTypeRewrite|FlowTimerRegisterPathInterface|FlowVersionBackfillTally|FlowVersionNumbering|MigrateApprovalChainsToTasks|MigrateRenamedFlowNodeTypes|PerformerField|PerformerTyping|PhantomFlowPurgeRun|ReportUnpublishedSchedules|SeedCaseFixtures|SeedFlowRunTriggerSubject|SeedTaskFixtures|TaskSubjectLocationBackfill)[.]php$'
+          value: 'lib/Repair/(AdoptTransitionEventSlugContract|BackfillFlowSemanticVersions|BackfillFlowTriggerIndex|BackfillFlowVersions|BackfillTaskSubjectLocation|CheckFlowTimerInvariants|FillCalendarTimeZones|FlowNodeTypeRewrite|FlowTimerRegisterPathInterface|FlowVersionBackfillTally|FlowVersionNumbering|MigrateApprovalChainsToTasks|MigrateRenamedFlowNodeTypes|PerformerField|PerformerTyping|PhantomFlowPurgeRun|PurgePhantomMigratedFlows|ReportReferenceLoopSchemas|ReportUnpublishedSchedules|SeedCaseFixtures|SeedFlowRunTriggerSubject|SeedTaskFixtures|TaskSubjectLocationBackfill|TypePerformerReferences)[.]php$'
         - type: directory
           value: 'lib/Repair/Support/ApprovalTaskStores[.]php$'
         - type: directory
@@ -4472,9 +4474,7 @@ deptrac:
         - type: directory
           value: 'lib/BulkAction/(ExportSelectionAction|ExportWholeSetAction|WholeSetExportRun)[.]php$'
         - type: directory
-          value: 'lib/Command/(ApplicationIdRename|BackfillSystemOwnerCommand|BackfillTranslationSourceLanguageCommand|DedupeConfigurationsCommand|DedupeSharedSchemasCommand|DescriptorImportTarget|DescriptorListCommand|ExampleSetInstallCommand|ExampleSetListCommand|ExampleSetRemoveCommand|ImportFilinqPolicyCommand|ImportSkosCsvCommand|MetadataReconcileRun|MigrateSchemaApplicationCommand|MigrateStorageCommand|MigrateStorageRun|PlannedSchemaSplit|ReconcileMagicTablesCommand|ResetSchemaToShippedCommand|ResetToShippedRun|RollbackApprovalMigrationCommand|RotateTenantKeyCommand|SeedImportCommand|SharedSchemaSplitRun)[.]php$'
-        - type: directory
-          value: 'lib/Command/Support/ApprovalRollbackRun[.]php$'
+          value: 'lib/Command/(ApplicationIdRename|BackfillSystemOwnerCommand|BackfillTranslationSourceLanguageCommand|DedupeConfigurationsCommand|DedupeSharedSchemasCommand|DescriptorImportTarget|DescriptorListCommand|ExampleSetInstallCommand|ExampleSetListCommand|ExampleSetRemoveCommand|ImportFilinqPolicyCommand|ImportSkosCsvCommand|MetadataReconcileRun|MigrateSchemaApplicationCommand|MigrateStorageCommand|MigrateStorageRun|PlannedSchemaSplit|ReconcileMagicTablesCommand|ResetSchemaToShippedCommand|ResetToShippedRun|RotateTenantKeyCommand|SeedImportCommand|SharedSchemaSplitRun)[.]php$'
         - type: directory
           value: 'lib/Command/Support/SchemaColumnDriftPass[.]php$'
         - type: directory
@@ -7296,7 +7296,7 @@ deptrac:
         - type: directory
           value: 'lib/Reference/ObjectReferenceProvider[.]php$'
         - type: directory
-          value: 'lib/Repair/(AbstractRegisterImportStep|AddObjectStateColumns|AppRegisterDescriptor|BackfillTaskSubjectLocation|CheckFlowTimerInvariants|CreateMissingRegisterFolders|DescriptorVersion|EnsureTaskKeyUniqueIndex|GiveFederationSharesALifetime|GrantExportWhereReadIsGranted|ImportCredentialBrokerRegister|ImportDecisionTableRegister|ImportDestructionListRegister|ImportDismissedPairRegister|ImportDsarRegisters|ImportEdepotTransferRegister|ImportExternalRegisterRegister|ImportFlowRegister|ImportFormsRegister|ImportMergeOperationRegister|ImportRedactionPolicyRegister|ImportReportTemplatesRegister|ImportSurveyRegister|ImportTranslationGlossaryRegister|ImportTrustConfigurationRegister|InitializeFlowActions|InitializeFlowNodeRights|KeyAuditHashChain|MagicTableSweepRun|MigrateNotificationSubscriptionsToUserConfig|MigrateRegisterFlowsRun|MigrateRegisterFlowsToTable|ProtectStoredSecrets|PurgePhantomMigratedFlows|ReconcileDeclaredBackgroundJobs|RegisterRiskLevelMetadata|RemoveRetiredCronJobs|RenameDutchColumns|RepointMovedBackgroundJobs|ReportReferenceLoopSchemas|SeedAppVirtualSchemas|SeedDirectoryVirtualSchemas|SeedFlowTimerRegister|SeedFromDirectory|SeedIntakeSourceRegister|SeedTablesVirtualSchemas|SeedVocabularyRegister|SeedZgwZakenMigrationPack|TypePerformerReferences|VirtualRegisterSeed|WidenMagicNumberColumns|WithholdRevealValuesFromRelations)[.]php$'
+          value: 'lib/Repair/(AbstractRegisterImportStep|AddObjectStateColumns|AppRegisterDescriptor|CreateMissingRegisterFolders|DescriptorVersion|EnsureTaskKeyUniqueIndex|GiveFederationSharesALifetime|GrantExportWhereReadIsGranted|ImportCredentialBrokerRegister|ImportDecisionTableRegister|ImportDestructionListRegister|ImportDismissedPairRegister|ImportDsarRegisters|ImportEdepotTransferRegister|ImportExternalRegisterRegister|ImportFlowRegister|ImportFormsRegister|ImportMergeOperationRegister|ImportRedactionPolicyRegister|ImportReportTemplatesRegister|ImportSurveyRegister|ImportTranslationGlossaryRegister|ImportTrustConfigurationRegister|InitializeFlowActions|InitializeFlowNodeRights|KeyAuditHashChain|MagicTableSweepRun|MigrateNotificationSubscriptionsToUserConfig|MigrateRegisterFlowsRun|MigrateRegisterFlowsToTable|ProtectStoredSecrets|ReconcileDeclaredBackgroundJobs|RegisterRiskLevelMetadata|RemoveRetiredCronJobs|RenameDutchColumns|RepointMovedBackgroundJobs|SeedAppVirtualSchemas|SeedDirectoryVirtualSchemas|SeedFlowTimerRegister|SeedFromDirectory|SeedIntakeSourceRegister|SeedTablesVirtualSchemas|SeedVocabularyRegister|SeedZgwZakenMigrationPack|VirtualRegisterSeed|WidenMagicNumberColumns|WithholdRevealValuesFromRelations)[.]php$'
         - type: directory
           value: 'lib/Repair/Support/ColumnMove[.]php$'
         - type: directory

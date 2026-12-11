@@ -41,6 +41,7 @@ use OCA\OpenRegister\Service\OasServiceInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
+use OCP\AppFramework\Http\Attribute\UserRateLimit;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 
@@ -106,6 +107,7 @@ class OasController extends Controller {
 	 * @spec openspec/specs/oas-generation/spec.md
 	 */
 	#[AnonRateLimit(limit: 30, period: 60)]
+	#[UserRateLimit(limit: 120, period: 60)]
 	public function generateAll(): JSONResponse {
 		return $this->generateInternal(registerId: null);
 	}//end generateAll()
@@ -126,6 +128,7 @@ class OasController extends Controller {
 	 * @spec openspec/specs/oas-validation/spec.md
 	 */
 	#[AnonRateLimit(limit: 30, period: 60)]
+	#[UserRateLimit(limit: 120, period: 60)]
 	public function conformanceAll(): JSONResponse {
 		return $this->conformanceResponse(registerId: null, probe: false);
 	}//end conformanceAll()
@@ -148,6 +151,7 @@ class OasController extends Controller {
 	 * @spec openspec/specs/oas-validation/spec.md
 	 */
 	#[AnonRateLimit(limit: 30, period: 60)]
+	#[UserRateLimit(limit: 120, period: 60)]
 	public function conformance(string $id): JSONResponse {
 		return $this->conformanceResponse(registerId: $id, probe: false);
 	}//end conformance()
@@ -214,6 +218,7 @@ class OasController extends Controller {
 	 * @spec openspec/specs/oas-generation/spec.md
 	 */
 	#[AnonRateLimit(limit: 30, period: 60)]
+	#[UserRateLimit(limit: 120, period: 60)]
 	public function generate(string $id): JSONResponse {
 		return $this->generateInternal(registerId: $id);
 	}//end generate()

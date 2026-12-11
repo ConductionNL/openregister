@@ -24,6 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db;
 
+use OCA\OpenRegister\Service\SystemOperationContext;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use DateTime;
 use OCA\OpenRegister\Db\Tenancy\TenancyServices;
@@ -503,14 +504,16 @@ class WebhookMapper extends QBMapper implements WebhookMapperInterface {
 		if ($success === true) {
 			$webhook->setSuccessfulDeliveries($webhook->getSuccessfulDeliveries() + 1);
 			$webhook->setLastSuccessAt(new DateTime());
-
-			return $this->update(entity: $webhook);
+		} else {
+			$webhook->setFailedDeliveries($webhook->getFailedDeliveries() + 1);
+			$webhook->setLastFailureAt(new DateTime());
 		}
 
-		$webhook->setFailedDeliveries($webhook->getFailedDeliveries() + 1);
-		$webhook->setLastFailureAt(new DateTime());
-
-		return $this->update(entity: $webhook);
+		// The counters are the delivery's own bookkeeping, not a caller editing
+		// the webhook: a delivery job run by webcron or AJAX cron has no user, and
+		// the RBAC check of update() refused it there, so a delivered event was
+		// logged as failed. The write is trusted the way a CLI cron run is.
+		return SystemOperationContext::run(fn (): Webhook => $this->update(entity: $webhook));
 	}//end updateStatistics()
 
 	/**

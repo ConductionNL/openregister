@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\AppDeepLinksInterface;
 use OCP\App\IAppManager;
 use OCP\IURLGenerator;
 use Psr\Log\LoggerInterface;
@@ -62,13 +63,13 @@ class CommentsCollectionCatalog {
 	/**
 	 * Constructor.
 	 *
-	 * @param DeepLinkRegistryServiceInterface $deepLinks  The apps' claimed register and schema pairs.
-	 * @param IAppManager                      $appManager Reads an app's name.
-	 * @param IURLGenerator                    $urls       Builds an app's icon URL.
-	 * @param LoggerInterface                  $logger     Logs an app without a readable name or icon.
+	 * @param AppDeepLinksInterface $deepLinks  The apps' claimed register and schema pairs.
+	 * @param IAppManager           $appManager Reads an app's name.
+	 * @param IURLGenerator         $urls       Builds an app's icon URL.
+	 * @param LoggerInterface       $logger     Logs an app without a readable name or icon.
 	 */
 	public function __construct(
-		private readonly DeepLinkRegistryServiceInterface $deepLinks,
+		private readonly AppDeepLinksInterface $deepLinks,
 		private readonly IAppManager $appManager,
 		private readonly IURLGenerator $urls,
 		private readonly LoggerInterface $logger,
