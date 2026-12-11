@@ -30,7 +30,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\EntityRelationsController;
-use OCA\OpenRegister\Db\EmailLink;
 use OCA\OpenRegister\Db\EmailLinkMapper;
 use OCA\OpenRegister\Db\EntityRelation;
 use OCA\OpenRegister\Db\EntityRelationMapper;
@@ -217,10 +216,7 @@ class EntityRelationsDenialCharacterisationTest extends TestCase {
 	 * @return EntityRelation
 	 */
 	private function emailRelation(): EntityRelation {
-		$link = new EmailLink();
-		$link->setObjectUuid('parent-uuid');
-		$link->setRegisterId(5);
-		$this->emailLinks->method('find')->with(7)->willReturn($link);
+		$this->emailLinks->method('parentOf')->with(7)->willReturn(['objectUuid' => 'parent-uuid', 'registerId' => 5]);
 		$relation = new EntityRelation();
 		$relation->setEmailId(7);
 

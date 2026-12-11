@@ -119,6 +119,8 @@ class MagicMapperCrossTableScanGoldenTest extends TestCase {
 	}//end cases()
 
 	public function testCrossTableScansMatchGolden(): void {
+		// The scan caches registers and schemas per process; start as a fresh process, whatever ran before.
+		MagicMapper::clearAllStaticCaches();
 		$actual = [];
 		foreach (self::cases() as $name => [$platform, $method, $args, $fail]) {
 			$this->events = [];
