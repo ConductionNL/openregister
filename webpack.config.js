@@ -1,6 +1,7 @@
 const webpackConfig = require('@nextcloud/webpack-vue-config')
 const fs = require('fs')
 const path = require('path')
+const MiniCssExtractPlugin = require('mini-css-extract-plugin')
 const TerserPlugin = require('terser-webpack-plugin')
 const { VueLoaderPlugin } = require('vue-loader')
 const LibraryStylesheetCopy = require('./scripts/library-stylesheet-copy.js')
@@ -125,7 +126,7 @@ if (!isDev) {
 						manifest[name] = entrypoint
 							.getFiles()
 							.map((file) => file.split('?')[0])
-							.filter((file) => file.endsWith('.js'))
+							.filter((file) => file.endsWith('.js') || file.endsWith('.css'))
 					}
 					fs.writeFileSync(
 						path.join(
@@ -512,6 +513,10 @@ webpackConfig.output.publicPath = 'auto'
 const { integrationGlobal, ...pageEntries } = webpackConfig.entry
 webpackConfig.entry = pageEntries
 
+// The global script keeps style-loader (it is one file added to every page);
+// the page entries below extract their component styles.
+const styleLoaderRules = webpackConfig.module.rules
+
 const globalConfig = {
 	...webpackConfig,
 	name: 'integrationGlobal',
@@ -524,6 +529,7 @@ const globalConfig = {
 	},
 	// Without the entrypoints manifest: the global script is one file, added
 	// by IntegrationGlobalScriptListener with Util::addInitScript.
+	module: { ...webpackConfig.module, rules: styleLoaderRules },
 	plugins: [
 		new VueLoaderPlugin(),
 		...webpackConfig.plugins.filter((p) => !(p instanceof VueLoaderPlugin) && p.constructor !== Object),
@@ -554,5 +560,54 @@ const globalConfig = {
 			}),
 	},
 }
+
+// Component styles of the page entries go to stylesheets instead of the ~150
+// <style> tags their chunks inserted while they evaluated (~0.9 MB of css as
+// JS strings on every OpenRegister page): a linked sheet stays parsed between
+// loads and is not inserted inside the entry's task. An entry's initial
+// chunks' sheets are listed in js/openregister-entrypoints.json beside its
+// scripts and linked by ScriptManifestLoader::addEntryScripts; a route's view
+// sheets are listed in js/openregister-page-chunks.json and linked by
+// addPageScripts; any other lazy chunk's sheet loads with the chunk. The
+// sheets stay in js/, so every build cleans them. Order warnings are between
+// independent, scoped component sheets that two lazy chunks share.
+//
+// @nextcloud/vue's own component css stays on style-loader. Nextcloud core and
+// other apps insert the same @nextcloud/vue build's NcButton css as <style>
+// tags at runtime, after every linked sheet, so a linked copy of a rule that
+// overrides it (NcAppNavigationSettings: `.button-vue__text { font-weight:
+// normal }`) would lose to them and the navigation's Advanced button would
+// turn bold (nextcloud-vue docs/lean-bundles.md, the same-build caveat).
+const NEXTCLOUD_VUE_CSS = /[\\/]node_modules[\\/]@nextcloud[\\/]vue[\\/]/
+webpackConfig.module = {
+	...webpackConfig.module,
+	rules: styleLoaderRules.flatMap((rule) => (Array.isArray(rule.use) && rule.use[0] === 'style-loader'
+		? [
+			{ ...rule, include: NEXTCLOUD_VUE_CSS },
+			{ ...rule, exclude: NEXTCLOUD_VUE_CSS, use: [MiniCssExtractPlugin.loader, ...rule.use.slice(1)] },
+		]
+		: [rule])),
+}
+webpackConfig.plugins.push(new MiniCssExtractPlugin({
+	filename: appId + '-[name].css',
+	chunkFilename: appId + '-[name].css?v=[contenthash]',
+	ignoreOrder: true,
+}))
+
+// Entries a listener adds with one Util::addScript call (no manifest, so no
+// linked sheet): a sheet in their initial chunks would never load.
+const SCRIPT_ONLY_ENTRIES = ['talkActions', 'userDashboard']
+webpackConfig.plugins.push({
+	apply(compiler) {
+		compiler.hooks.afterEmit.tap('ScriptOnlyEntriesHaveNoSheet', (compilation) => {
+			for (const name of SCRIPT_ONLY_ENTRIES) {
+				const sheets = (compilation.entrypoints.get(name)?.getFiles() || []).filter((file) => file.split('?')[0].endsWith('.css'))
+				if (sheets.length > 0) {
+					compilation.errors.push(new Error(name + ' is added as one script, but its initial chunks emit ' + sheets.join(', ') + '.'))
+				}
+			}
+		})
+	},
+})
 
 module.exports = [webpackConfig, globalConfig]

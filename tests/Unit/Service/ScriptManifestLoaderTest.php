@@ -256,6 +256,69 @@ class ScriptManifestLoaderTest extends TestCase {
 	}//end testResolvesNoPageChunksWhenNothingSafeMatches()
 
 	/**
+	 * An entry's extracted component sheets are listed beside its scripts:
+	 * scripts resolve to the .js files only, styles to the .css files only,
+	 * both in manifest order and without their extension.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/apphost-boilerplate/spec.md
+	 */
+	public function testSeparatesAnEntrysScriptsAndSheets(): void {
+		$this->writeManifest(
+			json_encode(
+				[
+					'main' => [
+						'openregister-vendor-a.js',
+						'openregister-vendor-a.css',
+						'openregister-main.js',
+						'openregister-main.css',
+					],
+					'filesSidebar' => ['openregister-filesSidebar.js'],
+				]
+			)
+		);
+
+		$this->assertSame(
+			['openregister-vendor-a', 'openregister-main'],
+			ScriptManifestLoader::resolveEntryScripts(appId: 'openregister', entry: 'main', jsDirectory: $this->jsDir)
+		);
+		$this->assertSame(
+			['openregister-vendor-a', 'openregister-main'],
+			ScriptManifestLoader::resolveEntryStyles(appId: 'openregister', entry: 'main', jsDirectory: $this->jsDir)
+		);
+		$this->assertSame(
+			[],
+			ScriptManifestLoader::resolveEntryStyles(appId: 'openregister', entry: 'filesSidebar', jsDirectory: $this->jsDir)
+		);
+		$this->assertSame(
+			[],
+			ScriptManifestLoader::resolveEntryStyles(appId: 'openregister', entry: 'unknown', jsDirectory: $this->jsDir)
+		);
+	}//end testSeparatesAnEntrysScriptsAndSheets()
+
+	/**
+	 * No manifest, or a sheet name that is not a plain chunk filename: no sheet is linked.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/apphost-boilerplate/spec.md
+	 */
+	public function testLinksNoSheetWhenNothingSafeIsListed(): void {
+		$this->assertSame(
+			[],
+			ScriptManifestLoader::resolveEntryStyles(appId: 'openregister', entry: 'main', jsDirectory: $this->jsDir)
+		);
+
+		$this->writeManifest(json_encode(['main' => ['../evil.css', 'openregister-ok.css', 42, 'openregister-main.js']]));
+
+		$this->assertSame(
+			['openregister-ok'],
+			ScriptManifestLoader::resolveEntryStyles(appId: 'openregister', entry: 'main', jsDirectory: $this->jsDir)
+		);
+	}//end testLinksNoSheetWhenNothingSafeIsListed()
+
+	/**
 	 * The in-app route of a request path, and a route as its pattern.
 	 *
 	 * @return void

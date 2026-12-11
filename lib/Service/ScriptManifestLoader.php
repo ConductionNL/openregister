@@ -83,6 +83,11 @@ class ScriptManifestLoader {
 			Util::addScript($appId, $chunk);
 		}
 
+		// The entry's component styles, extracted to sheets next to its scripts.
+		foreach (self::resolveEntryStyles(appId: $appId, entry: $entry) as $sheet) {
+			Util::addStyle($appId, '../js/' . $sheet);
+		}
+
 	}//end addEntryScripts()
 
 	/**
@@ -107,15 +112,63 @@ class ScriptManifestLoader {
 			return null;
 		}
 
-		$chunks = [];
-		foreach ($manifest[$entry] as $file) {
-			// The manifest stores filenames with the '.js' extension; addScript
-			// expects the name without it.
-			$chunks[] = preg_replace('/\.js$/', '', $file);
+		return self::filesWithExtension(files: $manifest[$entry], extension: 'js');
+	}//end resolveEntryScripts()
+
+	/**
+	 * Resolve the stylesheet names (without '.css', relative to js/) of an entry's initial chunks.
+	 *
+	 * The build extracts component styles to sheets and lists them in the
+	 * entrypoints manifest beside the entry's scripts.
+	 *
+	 * @param string      $appId       The Nextcloud app id.
+	 * @param string      $entry       The webpack entry name.
+	 * @param string|null $jsDirectory Override for the directory containing the
+	 *                                 manifest. Defaults to the app's js/ folder;
+	 *                                 primarily a seam for testing.
+	 *
+	 * @return string[] The sheet names; empty when the manifest is missing or lists none.
+	 *
+	 * @spec openspec/specs/apphost-boilerplate/spec.md
+	 */
+	public static function resolveEntryStyles(string $appId, string $entry, ?string $jsDirectory = null): array {
+		$manifest = self::loadManifest(appId: $appId, jsDirectory: $jsDirectory);
+
+		if ($manifest === null || isset($manifest[$entry]) === false) {
+			return [];
 		}
 
-		return $chunks;
-	}//end resolveEntryScripts()
+		return self::filesWithExtension(files: $manifest[$entry], extension: 'css');
+	}//end resolveEntryStyles()
+
+	/**
+	 * The manifest files with one extension, as names without it.
+	 *
+	 * addScript and addStyle take a name without its extension. A file that is
+	 * not a plain chunk filename is left out.
+	 *
+	 * @param mixed  $files     The manifest's file list.
+	 * @param string $extension 'js' or 'css'.
+	 *
+	 * @return string[] The names, in manifest order.
+	 *
+	 * @spec openspec/specs/apphost-boilerplate/spec.md
+	 */
+	private static function filesWithExtension(mixed $files, string $extension): array {
+		if (is_array($files) === false) {
+			return [];
+		}
+
+		$names  = [];
+		$suffix = '.' . $extension;
+		foreach ($files as $file) {
+			if (is_string($file) === true && preg_match('/^[A-Za-z0-9._-]+$/', $file) === 1 && str_ends_with($file, $suffix) === true) {
+				$names[] = substr($file, 0, -strlen($suffix));
+			}
+		}
+
+		return $names;
+	}//end filesWithExtension()
 
 	/**
 	 * Enqueue the lazy chunks of the view the current route renders.
