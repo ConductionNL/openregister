@@ -41,7 +41,7 @@ interface AuditHistoryInterface {
 	 * @param string              $objectUuid The object's uuid.
 	 * @param ActionLookupOptions $options    The actions to read, the most to read and the window.
 	 *
-	 * @return array<int, \OCA\OpenRegister\Kernel\Contracts\Core\AuditRecordInterface> The entries.
+	 * @return array<int, \OCA\OpenRegister\Kernel\Contracts\AuditRecordInterface> The entries.
 	 *
 	 * @spec openspec/specs/deletion-audit-trail/spec.md
 	 */
@@ -76,7 +76,7 @@ interface AuditHistoryInterface {
 	 *
 	 * @param ActorTrailQuery $query The actor, the page and the window.
 	 *
-	 * @return array{results: array<int, \OCA\OpenRegister\Kernel\Contracts\Core\AuditRecordInterface>, total: int} The page and the total.
+	 * @return array{results: array<int, \OCA\OpenRegister\Kernel\Contracts\AuditRecordInterface>, total: int} The page and the total.
 	 *
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md
 	 */

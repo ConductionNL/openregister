@@ -27,7 +27,11 @@ deptrac:
             - type: directory
               value: 'lib/Controller/Trait/HandlesExceptionsTrait[.]php$'
             - type: directory
-              value: 'lib/Db/(AfterCommitQueue|ColumnFiltersTrait|EmptyJsonHydration|FreezeTerms|HydrationKey|JsonArrayColumn|JsonFieldsTrait|LinkedItemsTrait|LockTerms|ManagedByConfigurationTrait|ObjectEntity|Register|RegisterMapperInterface|RegisterSchema|Schema|SchemaMapperInterface|SoftDeletion|SourceMapperInterface)[.]php$'
+              value: 'lib/Db/(AfterCommitQueue|AuditTrail|ColumnFiltersTrait|EmptyJsonHydration|FreezeTerms|HydrateEmptyJsonAsNullTrait|HydrationKey|JsonArrayColumn|JsonFieldsTrait|LinkedItemsTrait|LockTerms|ManagedByConfigurationTrait|ObjectEntity|Register|RegisterMapperInterface|RegisterSchema|Schema|SchemaMapperInterface|SoftDeletion|SourceMapperInterface)[.]php$'
+            - type: directory
+              value: 'lib/Db/AuditTrail/AuditTrailFieldTypes[.]php$'
+            - type: directory
+              value: 'lib/Db/AuditTrail/AuditTrailSealedForm[.]php$'
             - type: directory
               value: 'lib/Db/MagicMapper/LinkedEntityRef[.]php$'
             - type: directory
@@ -56,6 +60,8 @@ deptrac:
               value: 'lib/Db/Schema/ObjectSourceDeclaration[.]php$'
             - type: directory
               value: 'lib/Db/Schema/PresentationAnnotations[.]php$'
+            - type: directory
+              value: 'lib/Db/Schema/PropertyAuthorization[.]php$'
             - type: directory
               value: 'lib/Db/Schema/PropertyFacetBlock[.]php$'
             - type: directory
@@ -96,6 +102,22 @@ deptrac:
               value: 'lib/Search/Service/ViewDefinition[.]php$'
             - type: directory
               value: 'lib/Search/Service/ViewEdit[.]php$'
+            - type: directory
+              value: 'lib/Search/Service/Aggregation/AggregationCacheInterface[.]php$'
+            - type: directory
+              value: 'lib/Search/Service/Aggregation/AggregationLayout[.]php$'
+            - type: directory
+              value: 'lib/Search/Service/Aggregation/AggregationQuery[.]php$'
+            - type: directory
+              value: 'lib/Search/Service/Aggregation/AggregationQueryRules[.]php$'
+            - type: directory
+              value: 'lib/Search/Service/Aggregation/AggregationQueryShape[.]php$'
+            - type: directory
+              value: 'lib/Search/Service/Aggregation/AggregationSlot[.]php$'
+            - type: directory
+              value: 'lib/Search/Service/Aggregation/CrossSchemaTarget[.]php$'
+            - type: directory
+              value: 'lib/Search/Service/Aggregation/TimeseriesRequestValidatorInterface[.]php$'
             - type: directory
               value: 'lib/Service/(AppPrincipalContext|AuthorizationChange|OrganisationContext|RegisterServiceInterface)[.]php$'
             - type: directory
@@ -179,7 +201,13 @@ deptrac:
             - type: directory
               value: 'lib/Service/Schemas/PropertyValidatorHandlerInterface[.]php$'
             - type: directory
+              value: 'lib/Service/Schemas/PropertyVocabularyException[.]php$'
+            - type: directory
               value: 'lib/Service/Schemas/SchemaRefInRegister[.]php$'
+            - type: directory
+              value: 'lib/Service/Schemas/ScopedPropertyDeclaration[.]php$'
+            - type: directory
+              value: 'lib/Service/Schemas/ScopedPropertyException[.]php$'
             - type: directory
               value: 'lib/Service/Search/TextSearchConfiguration[.]php$'
             - type: directory
@@ -612,7 +640,7 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Trait/ResolvesRegisterAndSchemaTrait[.]php$'
         - type: directory
-          value: 'lib/Db/(AbstractObjectMapper|AccessLink|AccessLinkMapper|AccessLinkMapperInterface|AuditTrailMapperInterface|AuthorizationRulesTrait|CatalogueScope|DbRegistrar|DecisionMetadataEdit|DelegationGrant|DelegationGrantMapper|DelegationGrantMapperInterface|DeleteByObjectTrait|DocumentMove|DocumentMoveMapper|DraftVersion|DraftVersionMapper|EmptyPropertyClaim|EntityChangeDetector|EntityRelation|ForeignIdentifier|ForeignIdentifierMapper|HydrateBySettersTrait|HydrateEmptyJsonAsNullTrait|IdentifierArms|IdentifierSchemeRun|IdentifierSchemeRunMapper|IsoTimestampsTrait|LazySchemaCatalog|LikeOperator|LikeOperatorInterface|LikeOperators|LinkColumn|MagicMapper|MagicMapperInterface|MapperRegistrar|MapperWiring|MultiTenancyTrait|ObjectHandling|ObjectIndexBackfill|ObjectIndexMapper|ObjectLinkTypesTrait|ObjectReadState|ObjectReadStateMapper|ObjectReadStateMapperInterface|ObjectRelation|ObjectRelationMapper|ObjectRelationMapperInterface|Organisation|OrganisationFieldTrait|OrganisationMapper|OrganisationMapperInterface|OutcomeFilter|PartialObjectEntity|QueryPage|RegisterLookup|RegisterMapper|RegisterMapperHelper|RegisterMapperServices|RegistrySubscription|RegistrySubscriptionMapper|RegistrySubscriptionMapperInterface|RequestIdentityMap|RunObjectLock|RunObjectLockMapperInterface|SchemaCatalog|SchemaCatalogInterface|SchemaChangelog|SchemaChangelogMapper|SchemaChangelogMapperInterface|SchemaFollower|SchemaFollowerMapper|SchemaMapper|SchemaPropertyInheritance|SchemaRun|SchemaRunEntry|SchemaRunEntryMapper|SchemaRunEntryMapperInterface|SchemaRunMapper|SchemaRunMapperInterface|SchemaRunStoreInterface|SelectByColumnTrait|SlugIdLookupTrait|StateChangePeriod|StateHistory|StateHistoryMapper|StateHistoryMapperInterface|StoredEntity|TenantUsage|TenantUsageMapper|TenantUsageMapperInterface|TextSignature|TextSignatureMapper|Translation|TranslationBackfillScope|TranslationEdit|TranslationFilter|TranslationMapper|TranslationMapperInterface|TranslationSlot|TranslationSourceLanguageBackfillInterface|TypedFieldsJson|TypedFieldsJsonTrait|UsageMeasurement)[.]php$'
+          value: 'lib/Db/(AbstractObjectMapper|AccessLink|AccessLinkMapper|AccessLinkMapperInterface|AuditTrailMapperInterface|AuthorizationRulesTrait|CatalogueScope|DbRegistrar|DecisionMetadataEdit|DelegationGrant|DelegationGrantMapper|DelegationGrantMapperInterface|DeleteByObjectTrait|DocumentMove|DocumentMoveMapper|DraftVersion|DraftVersionMapper|EmptyPropertyClaim|EntityChangeDetector|EntityRelation|ForeignIdentifier|ForeignIdentifierMapper|HydrateBySettersTrait|IdentifierArms|IdentifierSchemeRun|IdentifierSchemeRunMapper|IsoTimestampsTrait|LazySchemaCatalog|LikeOperator|LikeOperatorInterface|LikeOperators|LinkColumn|MagicMapper|MagicMapperInterface|MapperRegistrar|MapperWiring|MultiTenancyTrait|ObjectHandling|ObjectIndexBackfill|ObjectIndexMapper|ObjectLinkTypesTrait|ObjectReadState|ObjectReadStateMapper|ObjectReadStateMapperInterface|ObjectRelation|ObjectRelationMapper|ObjectRelationMapperInterface|Organisation|OrganisationFieldTrait|OrganisationMapper|OrganisationMapperInterface|OutcomeFilter|PartialObjectEntity|QueryPage|RegisterLookup|RegisterMapper|RegisterMapperHelper|RegisterMapperServices|RegistrySubscription|RegistrySubscriptionMapper|RegistrySubscriptionMapperInterface|RequestIdentityMap|RunObjectLock|RunObjectLockMapperInterface|SchemaCatalog|SchemaCatalogInterface|SchemaChangelog|SchemaChangelogMapper|SchemaChangelogMapperInterface|SchemaFollower|SchemaFollowerMapper|SchemaMapper|SchemaPropertyInheritance|SchemaRun|SchemaRunEntry|SchemaRunEntryMapper|SchemaRunEntryMapperInterface|SchemaRunMapper|SchemaRunMapperInterface|SchemaRunStoreInterface|SelectByColumnTrait|SlugIdLookupTrait|StateChangePeriod|StateHistory|StateHistoryMapper|StateHistoryMapperInterface|StoredEntity|TenantUsage|TenantUsageMapper|TenantUsageMapperInterface|TextSignature|TextSignatureMapper|Translation|TranslationBackfillScope|TranslationEdit|TranslationFilter|TranslationMapper|TranslationMapperInterface|TranslationSlot|TranslationSourceLanguageBackfillInterface|TypedFieldsJson|TypedFieldsJsonTrait|UsageMeasurement)[.]php$'
         - type: directory
           value: 'lib/Db/AccessLink/[^/]*$'
         - type: directory
@@ -1043,8 +1071,6 @@ deptrac:
           value: 'lib/Db/Schema/LinkedTypesRule[.]php$'
         - type: directory
           value: 'lib/Db/Schema/PreviewUrlTemplate[.]php$'
-        - type: directory
-          value: 'lib/Db/Schema/PropertyAuthorization[.]php$'
         - type: directory
           value: 'lib/Db/Schema/SchemaGrantEvaluator[.]php$'
         - type: directory
@@ -3174,8 +3200,6 @@ deptrac:
         - type: directory
           value: 'lib/Service/Schemas/PropertyVocabulary[.]php$'
         - type: directory
-          value: 'lib/Service/Schemas/PropertyVocabularyException[.]php$'
-        - type: directory
           value: 'lib/Service/Schemas/PropertyVocabularyInterface[.]php$'
         - type: directory
           value: 'lib/Service/Schemas/RandomSequenceCode[.]php$'
@@ -3221,10 +3245,6 @@ deptrac:
           value: 'lib/Service/Schemas/ScopedField[.]php$'
         - type: directory
           value: 'lib/Service/Schemas/ScopedPropertyCensus[.]php$'
-        - type: directory
-          value: 'lib/Service/Schemas/ScopedPropertyDeclaration[.]php$'
-        - type: directory
-          value: 'lib/Service/Schemas/ScopedPropertyException[.]php$'
         - type: directory
           value: 'lib/Service/Schemas/ScopedPropertyGovernance[.]php$'
         - type: directory
@@ -5262,7 +5282,7 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/VerwerkingsactiviteitenControllerServices[.]php$'
         - type: directory
-          value: 'lib/Db/(AuditFlowAttributionInterface|AuditTrail|AuditTrailFilterTerm|AuditTrailMapper|AuditTrailPageQuery|AuditTrailPageQueryInterface|AuditTrailPayloadHelper|ComplianceMapperBindings|ComplianceMapperRegistrar|ContentReport|ContentReportCopyHash|ContentReportMapper|ContentReportMapperInterface|ErasurePreview|ErasurePreviewMapper|ErasurePreviewMapperInterface|GdprEntity|GdprEntityMapper|GdprEntityMapperInterface|NewRowStamps|ProcessingLogEntry|ProcessingLogMapper|ProcessingLogMapperInterface|ProcessingLogReadScope|ProcessingPurpose|ProcessingPurposeMapper|ProcessingPurposeMapperInterface|QualityAudit|QualityAuditFailure|QualityAuditMapper|QualityAuditMapperInterface|QualityAuditRun|QualityAuditRunMapper|QualityAuditRunMapperInterface|SearchTrail|SearchTrailCleanupInterface|SearchTrailCriteria|SearchTrailMapper|SearchTrailMapperInterface|SearchTrailOutcome|StatusVocabularyTrait|SubjectExport|SubjectExportMapper|SubjectExportMapperInterface|TrailRetentionTrait|Verwerkingsactiviteit|VerwerkingsactiviteitMapper|VerwerkingsactiviteitMapperInterface)[.]php$'
+          value: 'lib/Db/(AuditFlowAttributionInterface|AuditTrailFilterTerm|AuditTrailMapper|AuditTrailPageQuery|AuditTrailPageQueryInterface|AuditTrailPayloadHelper|ComplianceMapperBindings|ComplianceMapperRegistrar|ContentReport|ContentReportCopyHash|ContentReportMapper|ContentReportMapperInterface|ErasurePreview|ErasurePreviewMapper|ErasurePreviewMapperInterface|GdprEntity|GdprEntityMapper|GdprEntityMapperInterface|NewRowStamps|ProcessingLogEntry|ProcessingLogMapper|ProcessingLogMapperInterface|ProcessingLogReadScope|ProcessingPurpose|ProcessingPurposeMapper|ProcessingPurposeMapperInterface|QualityAudit|QualityAuditFailure|QualityAuditMapper|QualityAuditMapperInterface|QualityAuditRun|QualityAuditRunMapper|QualityAuditRunMapperInterface|SearchTrail|SearchTrailCleanupInterface|SearchTrailCriteria|SearchTrailMapper|SearchTrailMapperInterface|SearchTrailOutcome|StatusVocabularyTrait|SubjectExport|SubjectExportMapper|SubjectExportMapperInterface|TrailRetentionTrait|Verwerkingsactiviteit|VerwerkingsactiviteitMapper|VerwerkingsactiviteitMapperInterface)[.]php$'
         - type: directory
           value: 'lib/Db/AuditTrail/AuditActionStatistics[.]php$'
         - type: directory
@@ -5274,11 +5294,7 @@ deptrac:
         - type: directory
           value: 'lib/Db/AuditTrail/AuditTrailCriteria[.]php$'
         - type: directory
-          value: 'lib/Db/AuditTrail/AuditTrailFieldTypes[.]php$'
-        - type: directory
           value: 'lib/Db/AuditTrail/AuditTrailMapperServices[.]php$'
-        - type: directory
-          value: 'lib/Db/AuditTrail/AuditTrailSealedForm[.]php$'
         - type: directory
           value: 'lib/Db/AuditTrail/AuditTrailStatistics[.]php$'
         - type: directory
@@ -6244,7 +6260,7 @@ deptrac:
         - type: directory
           value: 'lib/Files/Service/TextExtraction/PatternSet/[^/]*$'
         - type: directory
-          value: 'lib/Service/(FileFolderServiceInterface|FileHandlerSupportInterface|FileReaderInterface|FileService|FileServiceInterface|FileWriterInterface)[.]php$'
+          value: 'lib/Service/(FileFolderServiceInterface|FileHandlerSupportInterface|FileReaderInterface|FileService|FileServiceInterface|FileWriterInterface|FilesServiceBindings)[.]php$'
         - type: directory
           value: 'lib/Service/Anonymisation/AnonymisedCopyName[.]php$'
         - type: directory
@@ -6564,7 +6580,49 @@ deptrac:
         - type: directory
           value: 'lib/Search/Service/ViewService[.]php$'
         - type: directory
-          value: 'lib/Search/Service/Aggregation/[^/]*$'
+          value: 'lib/Search/Service/Aggregation/AggregateChartData[.]php$'
+        - type: directory
+          value: 'lib/Search/Service/Aggregation/AggregateReportEnvelope[.]php$'
+        - type: directory
+          value: 'lib/Search/Service/Aggregation/AggregateReportPeriods[.]php$'
+        - type: directory
+          value: 'lib/Search/Service/Aggregation/AggregationAnnotationValidator[.]php$'
+        - type: directory
+          value: 'lib/Search/Service/Aggregation/AggregationAnnotationValidatorInterface[.]php$'
+        - type: directory
+          value: 'lib/Search/Service/Aggregation/AggregationCache[.]php$'
+        - type: directory
+          value: 'lib/Search/Service/Aggregation/AggregationJoinAnnotationValidator[.]php$'
+        - type: directory
+          value: 'lib/Search/Service/Aggregation/AggregationMetricsAnnotationValidator[.]php$'
+        - type: directory
+          value: 'lib/Search/Service/Aggregation/AggregationSpecEntry[.]php$'
+        - type: directory
+          value: 'lib/Search/Service/Aggregation/CrossRegisterReport[.]php$'
+        - type: directory
+          value: 'lib/Search/Service/Aggregation/CrossSchemaAggregationValidator[.]php$'
+        - type: directory
+          value: 'lib/Search/Service/Aggregation/GroupByMember[.]php$'
+        - type: directory
+          value: 'lib/Search/Service/Aggregation/JoinClause[.]php$'
+        - type: directory
+          value: 'lib/Search/Service/Aggregation/MetricEntrySite[.]php$'
+        - type: directory
+          value: 'lib/Search/Service/Aggregation/MetricsDeclaration[.]php$'
+        - type: directory
+          value: 'lib/Search/Service/Aggregation/ThresholdEvaluationService[.]php$'
+        - type: directory
+          value: 'lib/Search/Service/Aggregation/ThresholdRun[.]php$'
+        - type: directory
+          value: 'lib/Search/Service/Aggregation/ThresholdTrigger[.]php$'
+        - type: directory
+          value: 'lib/Search/Service/Aggregation/TimeseriesDateBucketValidator[.]php$'
+        - type: directory
+          value: 'lib/Search/Service/Aggregation/TimeseriesDateRangeFilter[.]php$'
+        - type: directory
+          value: 'lib/Search/Service/Aggregation/TimeseriesRequestValidator[.]php$'
+        - type: directory
+          value: 'lib/Search/Service/Aggregation/ValidatedTimeseriesRequest[.]php$'
         - type: directory
           value: 'lib/Search/Service/Geo/[^/]*$'
         - type: directory
