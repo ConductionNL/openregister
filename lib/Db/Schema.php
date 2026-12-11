@@ -31,7 +31,7 @@ use OCA\OpenRegister\Db\Schema\SchemaPropertyDocument;
 use OCA\OpenRegister\Db\Schema\InlineComposition;
 use JsonSerializable;
 use OCA\OpenRegister\Db\Schema\AnnotationVocabulary;
-use OCA\OpenRegister\Db\Schema\PropertyAuthorization;
+use OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization;
 use OCA\OpenRegister\Db\Schema\PropertySourceConfigShape;
 use OCA\OpenRegister\Service\Schemas\PropertyValidatorHandlerInterface;
 use OCA\OpenRegister\Kernel\Contracts\SchemaInterface;
@@ -571,9 +571,9 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 *
 	 * @return bool True if at least one property has non-empty authorization
 	 *
-	 * @deprecated The entity (Kernel) should not construct a Core helper. Ask
-	 *             {@see \OCA\OpenRegister\Db\Schema\PropertyAuthorization::hasAny()} with the
-	 *             schema's getProperties() instead; every Core caller in openregister
+	 * @deprecated Ask
+	 *             {@see \OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization::hasAny()} with the
+	 *             schema's getProperties() instead; every caller in openregister
 	 *             does. Kept until no app calls it.
 	 */
 	public function hasPropertyAuthorization(): bool {
@@ -587,9 +587,9 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 *
 	 * @return array|null The authorization rules or null if none defined
 	 *
-	 * @deprecated The entity (Kernel) should not construct a Core helper. Ask
-	 *             {@see \OCA\OpenRegister\Db\Schema\PropertyAuthorization::forProperty()} with the
-	 *             schema's getProperties() instead; every Core caller in openregister
+	 * @deprecated Ask
+	 *             {@see \OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization::forProperty()} with the
+	 *             schema's getProperties() instead; every caller in openregister
 	 *             does. Kept until no app calls it.
 	 */
 	public function getPropertyAuthorization(string $propertyName): ?array {
@@ -601,9 +601,9 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 *
 	 * @return array<string, array> Map of property names to their authorization rules
 	 *
-	 * @deprecated The entity (Kernel) should not construct a Core helper. Ask
-	 *             {@see \OCA\OpenRegister\Db\Schema\PropertyAuthorization::all()} with the
-	 *             schema's getProperties() instead; every Core caller in openregister
+	 * @deprecated Ask
+	 *             {@see \OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization::all()} with the
+	 *             schema's getProperties() instead; every caller in openregister
 	 *             does. Kept until no app calls it.
 	 */
 	public function getPropertiesWithAuthorization(): array {

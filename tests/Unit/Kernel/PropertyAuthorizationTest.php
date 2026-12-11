@@ -18,9 +18,9 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Tests\Unit\Db\Schema;
+namespace OCA\OpenRegister\Tests\Unit\Kernel;
 
-use OCA\OpenRegister\Db\Schema\PropertyAuthorization;
+use OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization;
 use PHPUnit\Framework\TestCase;
 
 /**

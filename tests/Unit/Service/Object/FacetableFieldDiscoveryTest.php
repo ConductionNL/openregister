@@ -33,7 +33,7 @@ use Psr\Log\NullLogger;
  * @covers \OCA\OpenRegister\Service\Object\FacetableFieldDiscovery
  * @uses   \OCA\OpenRegister\Db\Schema
  * @uses   \OCA\OpenRegister\Service\Rbac\AggregateVisibility
- * @uses   \OCA\OpenRegister\Db\Schema\PropertyAuthorization
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization
  * @uses   \OCA\OpenRegister\Search\Service\Search\PropertySearchProfile
  */
 final class FacetableFieldDiscoveryTest extends TestCase {

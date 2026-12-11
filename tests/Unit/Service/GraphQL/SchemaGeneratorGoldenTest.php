@@ -28,7 +28,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\GraphQL;
 use GraphQL\Type\Definition\ObjectType;
 use GraphQL\Utils\SchemaPrinter;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\Schema\PropertyAuthorization;
+use OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\GraphQL\GraphQLResolver;
 use OCA\OpenRegister\Search\Service\GraphQL\SchemaGenerator;
