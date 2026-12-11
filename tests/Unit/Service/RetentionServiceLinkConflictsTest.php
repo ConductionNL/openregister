@@ -47,6 +47,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Db\SchemaCatalog
  * @uses   \OCA\OpenRegister\Service\RetentionRules
  * @uses   \OCA\OpenRegister\Service\RetentionStores
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
 class RetentionServiceLinkConflictsTest extends TestCase {
 
