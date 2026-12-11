@@ -76,6 +76,7 @@ unauthorized one.
 - **AND** an administrator can enumerate every principal permitted to act as a
   given user (`GET /api/delegations?actingAs=<uid>`, answering `overUser`; any
   other caller asking about someone else gets 403)
+- @e2e exclude a record the access check consults on the server, no screen of its own (screens.md); asserted by DelegationGrantMapperBehaviourTest::testAGrantSerialisesEveryFieldWithIsoDates and DelegationConsentServiceTest::testTheCallerCarriesTheUidAndAdministratorFlag
 
 ### Requirement: A user may grant delegation over themselves and no one else
 
@@ -93,6 +94,7 @@ act as somebody else.
   administrator can answer; the principal cannot answer or widen it
 - **AND** a request naming an account that does not exist, or one the principal
   shares no organisation with, is refused and no record is created in any status
+- @e2e exclude a record the access check consults on the server, no screen of its own (screens.md); asserted by DelegationConsentServiceTest::testAPrincipalCannotAnswerTheirOwnRequest, DelegationConsentServiceTest::testTheNamedIdentityMayAnswer and DelegationConsentServiceTest::testOnlyTheNamedIdentityOrAnAdminMayRevoke
 
 ### Requirement: A consent request MUST be routed to the user it names
 
@@ -111,12 +113,14 @@ written by the thing being granted.
 - **WHEN** a user is shown a pending consent request
 - **THEN** the scope, requester and expiry shown are read from the grant record
 - **AND** no part of the description is taken from requester-supplied free text
+- @e2e exclude the prompt is a Nextcloud notification rendered by the notifications app, not an OpenRegister screen; asserted by DelegationConsentServiceTest::testThePromptIsBuiltFromTheRecordAndAttributesTheReason and DelegationNotifierTest::testTheStatedReasonNeverReachesThePrompt
 
 #### Scenario: A denial is recorded distinctly from no answer
 
 - **WHEN** a user denies a consent request
 - **THEN** the grant's status is `denied`
 - **AND** it is distinguishable from a request that expired unanswered
+- @e2e exclude a record the access check consults on the server, no screen of its own (screens.md); asserted by DelegationConsentServiceTest::testADenialIsRecordedAndCools and DelegationResolverTest::testADenialRefusesAndSuppressesReRequesting
 
 ### Requirement: A grant requested for one piece of work MUST carry a scope and an expiry
 
@@ -131,6 +135,7 @@ revoked, because the moment at which a grant should end is never revisited.
 - **WHEN** a consent request is granted without the granter specifying otherwise
 - **THEN** the resulting grant carries a scope no broader than what was requested
 - **AND** it carries an expiry
+- @e2e exclude a record the access check consults on the server, no screen of its own (screens.md); asserted by DelegationConsentServiceTest::testAGrantedDelegationExpiresByDefault and DelegationResolverScopeTest::testAMissingKeyOrAnotherValueIsOutOfScope
 
 ### Requirement: A repeated request MUST NOT re-ask while one is pending
 
@@ -152,6 +157,7 @@ refusal into an approval.
 - **WHEN** they each require consent
 - **THEN** exactly one pending request exists
 - **AND** answering it releases all of them
+- @e2e exclude a record the access check consults on the server, no screen of its own (screens.md); asserted by DelegationConsentServiceTest::testAnOutstandingRequestIsReusedRatherThanDuplicated and DelegationResolverTest::testAPendingRequestDoesNotRaiseAnother
 
 #### Scenario: A denial is not immediately re-asked
 
@@ -187,12 +193,14 @@ indefinitely.
 - **WHEN** the grant a parked unit of work waits on is denied
 - **THEN** that work fails with the denial as its reason
 - **AND** it does not remain parked
+- @e2e exclude the release happens in the flow scheduler, no screen drives it; asserted by FlowConsentParkingTest::testADenialFailsTheParkedRunWithItsReason and FlowConsentParkingSettleGoldenTest::testAnyOtherRefusalFailsTheRunWithItsReason
 
 #### Scenario: An unanswered request does not park work forever
 
 - **WHEN** a pending request reaches its expiry with no answer
 - **THEN** the request is marked expired
 - **AND** the work waiting on it fails closed
+- @e2e exclude expiry over time in the flow scheduler, which a browser test cannot wait for; asserted by FlowConsentParkingTest::testAnUnansweredRequestEventuallyFailsClosed and FlowConsentParkingSettleGoldenTest::testAPendingAnswerWaitsThenFailsClosed
 
 ### Requirement: The grant store MUST NOT be governed by the authorization it decides
 
@@ -209,6 +217,7 @@ requires the delegation.
 - **THEN** the lookup succeeds without performing an object-level permission
   check
 - **AND** it does not require elevation to a trusted userless principal
+- @e2e exclude a record the access check consults on the server, no screen of its own (screens.md); asserted by DelegationResolverResolveGoldenTest::testFoundGrantsAreJudgedWithTheTrimmedRequest and DelegationServiceTest::testVerdictForAnswersWithoutRunningAnything
 
 ### Requirement: Every delegated execution MUST be auditable
 
@@ -225,3 +234,4 @@ without correlating logs.
   grant (a machine write's audit summary carries `actingUser`, `actorVia` and
   `delegationGrant`, the uuid of the grant relied on)
 - **AND** the acted-as user can enumerate everything done on their behalf
+- @e2e exclude a record the access check consults on the server, no screen of its own (screens.md); asserted by DelegationServiceAccessGoldenTest::testAllowedRunsTheWorkOnceAsTheActedAsUser and FlowRunAttributionTest::testALiveDelegationStillFires; gap: the acted-as user's enumeration of everything done on their behalf is not asserted

@@ -4837,6 +4837,8 @@ OC.L10N.register(
     "This message is not part of a conversation" : "Bu ileti bir konuşmanın parçası değil",
     "This migration pack does not exist." : "Bu taşıma paketi yok.",
     "This object has no materialised attribute-provenance map." : "Bu nesnenin maddileştirilmiş öznitelik köken haritası yok.",
+    "This object is locked by {user}" : "Bu nesne {user} tarafından kilitlendi",
+    "This object is locked by {user} for process {process}" : "Bu nesne {process} süreci için {user} tarafından kilitlendi",
     "This object is locked by {user} for process {process} until {date}" : "Bu nesne {process} süreci için {date} tarihine kadar {user} tarafından kilitlendi",
     "This object is locked by {user} until {date}" : "Bu nesne {date} tarihine kadar {user} tarafından kilitlendi",
     "This operation may take some time to complete." : "Bu işlem biraz zaman alabilir.",

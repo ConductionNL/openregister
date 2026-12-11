@@ -264,8 +264,89 @@ class PollLinkService implements PollLinkServiceInterface {
 		$row['optionCount'] = $stats['optionCount'];
 		$row['closed']      = $stats['closed'];
 
+		$tally          = $this->optionTally(pollId: $pollId);
+		$row['options'] = $tally['options'];
+		$row['tally']   = $tally['totals'];
+
 		return $row;
 	}//end withLiveStats()
+
+	/**
+	 * Per-option answers and the reader's own answer, from `oc_polls_options`
+	 * and `oc_polls_votes` (only the non-deleted rows).
+	 *
+	 * Each option carries `votes` (its yes answers, what the tab's bar shows),
+	 * `yes`, `no`, `maybe` and `ownAnswer` ('' when the reader did not answer).
+	 * `totals` sums the answers over all options. A failed read gives no options.
+	 *
+	 * @param int $pollId Poll id.
+	 *
+	 * @return array{options:array<int,array<string,mixed>>,totals:array{yes:int,no:int,maybe:int}}
+	 *
+	 * @spec openspec/specs/integration-polls/spec.md#requirement-poll-lifecycle-display
+	 */
+	private function optionTally(int $pollId): array {
+		$uid = (string)($this->runtime->userSession()->getUser()?->getUID() ?? '');
+		try {
+			$qb = $this->db->getQueryBuilder();
+			$qb->select('id', 'poll_option_text')->from('polls_options');
+			$this->whereLiveRowsOf(qb: $qb, pollId: $pollId);
+			$qb->orderBy('order', 'ASC');
+			$options = $qb->executeQuery()->fetchAll();
+
+			$qb = $this->db->getQueryBuilder();
+			$qb->select('vote_option_text', 'vote_answer', 'user_id')->from('polls_votes');
+			$this->whereLiveRowsOf(qb: $qb, pollId: $pollId);
+			$votes = $qb->executeQuery()->fetchAll();
+		} catch (Throwable $e) {
+			$this->runtime->logger()->debug('optionTally failed: ' . $e->getMessage());
+			return ['options' => [], 'totals' => ['yes' => 0, 'no' => 0, 'maybe' => 0]];
+		}
+
+		return self::tallyRows(options: $options, votes: $votes, uid: $uid);
+	}//end optionTally()
+
+	/**
+	 * Count answers per option text; an answer other than yes/no/maybe is ignored.
+	 *
+	 * @param array<int,array<string,mixed>> $options `polls_options` rows (id, poll_option_text).
+	 * @param array<int,array<string,mixed>> $votes   `polls_votes` rows (vote_option_text, vote_answer, user_id).
+	 * @param string                         $uid     The reader, whose own answer is marked.
+	 *
+	 * @return array{options:array<int,array<string,mixed>>,totals:array{yes:int,no:int,maybe:int}}
+	 *
+	 * @spec openspec/specs/integration-polls/spec.md#requirement-poll-lifecycle-display
+	 */
+	public static function tallyRows(array $options, array $votes, string $uid): array {
+		$byText = [];
+		foreach ($options as $option) {
+			$text          = (string)($option['poll_option_text'] ?? '');
+			$byText[$text] = ['id' => (int)($option['id'] ?? 0), 'text' => $text, 'votes' => 0, 'yes' => 0, 'no' => 0, 'maybe' => 0, 'ownAnswer' => ''];
+		}
+
+		$totals = ['yes' => 0, 'no' => 0, 'maybe' => 0];
+		foreach ($votes as $vote) {
+			$text   = (string)($vote['vote_option_text'] ?? '');
+			$answer = (string)($vote['vote_answer'] ?? '');
+			if (isset($byText[$text]) === false || isset($totals[$answer]) === false) {
+				continue;
+			}
+
+			$byText[$text][$answer]++;
+			$totals[$answer]++;
+			if ($uid !== '' && (string)($vote['user_id'] ?? '') === $uid) {
+				$byText[$text]['ownAnswer'] = $answer;
+			}
+		}
+
+		$rows = [];
+		foreach ($byText as $row) {
+			$row['votes'] = $row['yes'];
+			$rows[]       = $row;
+		}
+
+		return ['options' => $rows, 'totals' => $totals];
+	}//end tallyRows()
 
 	/**
 	 * Return polls visible to the current user (picker source).

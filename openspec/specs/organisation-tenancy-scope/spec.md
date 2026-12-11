@@ -20,6 +20,7 @@ ADR-002 keeps out of that role deliberately.
 - **GIVEN** an organisation stored before the column existed
 - **WHEN** it is read
 - **THEN** it is treated as a tenant of this installation
+- @e2e exclude organisation mapper and tenant-job behaviour with no screen of its own; asserted by MapperLookupsDirectTest::testLocalTenantListKeepsUnmarkedAndLocalRows and OrganisationMapperBehaviourTest::testFindLocalTenantsKeepsLocalAndUnflaggedOrganisations
 
 #### Scenario: A counterparty carries its peer instance
 
@@ -27,6 +28,7 @@ ADR-002 keeps out of that role deliberately.
   `remoteInstanceUrl`
 - **WHEN** it is read back
 - **THEN** both values round-trip
+- @e2e exclude organisation mapper and tenant-job behaviour with no screen of its own; the fields and their types are asserted by OrganisationDefaultsGoldenTest::testFieldTypesAreRegisteredInOrder and OrganisationJsonGoldenTest; gap: no test writes a counterparty and reads both values back
 
 ### Requirement: REQ-OTS-002 Tenant enumeration excludes counterparties
 
@@ -43,6 +45,7 @@ every tenant job at once — and each would report success over an empty list.
 - **GIVEN** a tenant, a pre-migration row, and a counterparty, all active
 - **WHEN** `findLocalTenants()` is asked for active organisations
 - **THEN** the tenant and the pre-migration row are returned and the counterparty is not
+- @e2e exclude organisation mapper and tenant-job behaviour with no screen of its own; asserted by OrganisationMapperBehaviourTest::testFindLocalTenantsKeepsLocalAndUnflaggedOrganisations, MapperLookupsDirectTest::testLocalTenantListKeepsUnmarkedAndLocalRows and TenantDeprovisionJobBehaviourTest::testOnlyLocalTenantsInDeprovisioningAreArchived
 
 #### Scenario: The purge job cannot see a counterparty
 
@@ -50,6 +53,7 @@ every tenant job at once — and each would report success over an empty list.
 - **WHEN** it selects archived organisations
 - **THEN** it reads through the tenant-scoped path, so a counterparty is never
   among the rows it permanently deletes
+- @e2e exclude a background job with no screen; asserted by TenantJobsScopeTest::testPurgeReadsThroughTheTenantScopedPath
 
 ### Requirement: REQ-OTS-003 The general listing still shows counterparties
 
@@ -64,6 +68,7 @@ work with.
 - **GIVEN** a counterparty organisation
 - **WHEN** `findAll()` is called
 - **THEN** it is returned
+- @e2e exclude organisation mapper and tenant-job behaviour with no screen of its own; OrganisationMapperBehaviourTest::testFindAllAndFindByNamePage asserts findAll; gap: no test puts a counterparty in that listing
 
 ### Requirement: REQ-OTS-004 Reads admit the Default Organisation's shipped configuration
 

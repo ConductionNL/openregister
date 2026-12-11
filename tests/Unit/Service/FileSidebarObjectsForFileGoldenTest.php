@@ -118,7 +118,8 @@ class FileSidebarObjectsForFileGoldenTest extends TestCase {
 	}//end setUp()
 
 	/**
-	 * Registers without schemas, missing schemas and missing tables are skipped;
+	 * Registers without schemas, missing schemas, schemas without a file property and
+	 * missing tables are skipped; only file-property columns are searched;
 	 * system columns are not searched; rows map with their title fallbacks; a
 	 * table without searchable columns is not queried; a failing table is logged.
 	 *
@@ -128,17 +129,20 @@ class FileSidebarObjectsForFileGoldenTest extends TestCase {
 		$this->registerMapper->method('findAll')->willReturn(
 			[
 				$this->register(id: 1, title: null, schemas: []),
-				$this->register(id: 2, title: 'Zaken', schemas: [10, '11', 12, 13, 14]),
+				$this->register(id: 2, title: 'Zaken', schemas: [10, '11', 12, 13, 14, 15]),
 			]
 		);
-		$this->schemaMapper->method('find')->willReturnCallback(
-			function (int $id): Schema {
-				$this->calls[] = 'find ' . $id;
-				if ($id === 11) {
-					throw new Exception('gone');
+		$this->schemaMapper->method('findMultiple')->willReturnCallback(
+			function (array $ids): array {
+				$this->calls[] = 'findMultiple ' . implode(',', $ids);
+				$found = [];
+				foreach ($ids as $id) {
+					if ($id !== 11) {
+						$found[] = $this->schema(id: $id, title: ($id === 10) ? 'Dossier' : null, fileProperty: ($id !== 15));
+					}
 				}
 
-				return $this->schema(id: $id, title: ($id === 10) ? 'Dossier' : null);
+				return $found;
 			}
 		);
 
@@ -169,7 +173,7 @@ class FileSidebarObjectsForFileGoldenTest extends TestCase {
 		);
 		$this->assertSame(
 			[
-				'find 10',
+				'findMultiple 10,11,12,13,14,15',
 				'exists openregister_table_2_10',
 				'select *',
 				'from openregister_table_2_10',
@@ -179,13 +183,10 @@ class FileSidebarObjectsForFileGoldenTest extends TestCase {
 				'select *',
 				'from openregister_table_2_10',
 				'eq bijlage :p77',
-				'eq extra :p77',
-				'or(bijlage=:p77|extra=:p77)',
+				'or(bijlage=:p77)',
 				'where',
 				'execute',
 				'close',
-				'find 11',
-				'find 12',
 				'exists openregister_table_2_12',
 				'select *',
 				'from openregister_table_2_12',
@@ -195,19 +196,16 @@ class FileSidebarObjectsForFileGoldenTest extends TestCase {
 				'select *',
 				'from openregister_table_2_12',
 				'eq bijlage :p77',
-				'eq extra :p77',
-				'or(bijlage=:p77|extra=:p77)',
+				'or(bijlage=:p77)',
 				'where',
 				'execute',
 				'close',
-				'find 13',
 				'exists openregister_table_2_13',
 				'select *',
 				'from openregister_table_2_13',
 				'limit 1',
 				'execute',
 				'close',
-				'find 14',
 				'exists openregister_table_2_14',
 				'select *',
 				'from openregister_table_2_14',
@@ -227,7 +225,7 @@ class FileSidebarObjectsForFileGoldenTest extends TestCase {
 	 */
 	public function testMissingAndEmptyTablesAndTheUuidTitle(): void {
 		$this->registerMapper->method('findAll')->willReturn([$this->register(id: 3, title: 'Post', schemas: [20, 21, 22])]);
-		$this->schemaMapper->method('find')->willReturnCallback(fn (int $id): Schema => $this->schema(id: $id, title: 'S' . $id));
+		$this->schemaMapper->method('findMultiple')->willReturnCallback(fn (array $ids): array => array_map(fn (int $id): Schema => $this->schema(id: $id, title: 'S' . $id), $ids));
 
 		$result = $this->service->getObjectsForFile(77);
 
@@ -260,8 +258,7 @@ class FileSidebarObjectsForFileGoldenTest extends TestCase {
 				'select *',
 				'from openregister_table_3_22',
 				'eq bijlage :p77',
-				'eq extra :p77',
-				'or(bijlage=:p77|extra=:p77)',
+				'or(bijlage=:p77)',
 				'where',
 				'execute',
 				'close',
@@ -417,15 +414,22 @@ class FileSidebarObjectsForFileGoldenTest extends TestCase {
 	/**
 	 * A schema fake.
 	 *
-	 * @param int         $id    The id.
-	 * @param string|null $title The title.
+	 * @param int         $id           The id.
+	 * @param string|null $title        The title.
+	 * @param bool        $fileProperty Whether it declares the file property `bijlage` (and the text `extra`).
 	 *
 	 * @return Schema
 	 */
-	private function schema(int $id, ?string $title): Schema {
+	private function schema(int $id, ?string $title, bool $fileProperty=true): Schema {
 		$schema = new Schema();
 		$schema->setId($id);
 		$schema->setTitle($title);
+		$properties = ['extra' => ['type' => 'string']];
+		if ($fileProperty === true) {
+			$properties['bijlage'] = ['type' => 'file'];
+		}
+
+		$schema->setProperties($properties);
 		return $schema;
 	}//end schema()
 }//end class

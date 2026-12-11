@@ -26,6 +26,7 @@ namespace OCA\OpenRegister\Tests\Unit\Support;
 
 use DateTimeImmutable;
 use OCA\OpenRegister\AppHost\LeafAdoption;
+use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Dto\BulkRowCount;
@@ -140,6 +141,19 @@ final class EditMessageAndAdoptionObjectsTest extends TestCase {
 		$this->assertSame([], $adoption->dashboardWidgets());
 		$this->assertNull($adoption->mcpProvider());
 		$this->assertSame('Pipelinq', (new LeafAdoption('pipelinq'))->studly());
+	}
+
+	protected function tearDown(): void {
+		FunctionShadow::reset();
+		parent::tearDown();
+	}
+
+	public function testAnAppIdThatCannotBeSplitIsStudlyCasedWhole(): void {
+		FunctionShadow::override('preg_split', static fn (array $args, callable $real): false => false);
+		$this->assertSame('Open-catalogi_app', (new LeafAdoption('open-catalogi_app'))->studly());
+
+		FunctionShadow::override('preg_split', static fn (array $args, callable $real): array => []);
+		$this->assertSame('Pet_store', (new LeafAdoption('pet_store'))->studly());
 	}
 
 	public function testALeafAdoptionWithOptions(): void {
