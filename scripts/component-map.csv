@@ -2184,6 +2184,7 @@ Service/Config/Types/ConfigSetShareableConfigType.php,60,Service,Configuration,C
 Service/Config/Types/FlowShareableConfigType.php,107,Service,Configuration,Configuration/Service/Config/Types/FlowShareableConfigType.php,0,,Configuration
 Service/Config/Types/GenericObjectShareableConfigType.php,78,Service,Configuration,Configuration/Service/Config/Types/GenericObjectShareableConfigType.php,0,,Configuration
 Service/Config/Types/RegisterSchemaShareableConfigType.php,51,Service,Configuration,Configuration/Service/Config/Types/RegisterSchemaShareableConfigType.php,0,,Configuration
+Service/Configuration/AdministratorOwnedFields.php,17,Service,Configuration,Configuration/Service/Configuration/AdministratorOwnedFields.php,0,,Configuration
 Service/Configuration/AppImport.php,18,Service,Configuration,Configuration/Service/Configuration/AppImport.php,0,,Configuration
 Service/Configuration/AppImportJobRecorder.php,136,Service,Configuration,Configuration/Service/Configuration/AppImportJobRecorder.php,0,211,Configuration
 Service/Configuration/AttributionFormatter.php,44,Service,Configuration,Configuration/Service/Configuration/AttributionFormatter.php,0,,Configuration

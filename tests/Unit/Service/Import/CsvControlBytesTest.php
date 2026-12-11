@@ -19,7 +19,9 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Import;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Service\Import\CsvControlBytes;
+use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 
 final class CsvControlBytesTest extends TestCase {
 
@@ -27,6 +29,7 @@ final class CsvControlBytesTest extends TestCase {
 	private array $files = [];
 
 	protected function tearDown(): void {
+		FunctionShadow::reset();
 		foreach ($this->files as $file) {
 			if (is_file($file) === true) {
 				unlink($file);
@@ -80,5 +83,24 @@ final class CsvControlBytesTest extends TestCase {
 
 		$this->assertSame(1, $clean['removed']);
 		$this->assertStringEndsWith("B,latebyte\n", (string) file_get_contents($clean['path']));
+	}
+
+	public function testAFileThatCannotBeOpenedNeedsNoCopy(): void {
+		$path = $this->csv("name\nA,hello\x01world\n");
+		FunctionShadow::override(
+			'fopen',
+			static fn (array $args, callable $real): mixed => $args[0] === $path ? false : $real(...$args)
+		);
+
+		$this->assertNull(CsvControlBytes::cleanCopy($path));
+	}
+
+	public function testWithoutATemporaryFileTheCopyIsRefused(): void {
+		$path = $this->csv("name\nA,hello\x01world\n");
+		FunctionShadow::override('tempnam', static fn (array $args, callable $real): bool => false);
+
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('Could not prepare the CSV file for import');
+		CsvControlBytes::cleanCopy($path);
 	}
 }

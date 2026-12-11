@@ -12,6 +12,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Repair;
 
 use OCA\OpenRegister\Repair\RegisterOpenRegisterWithDoriath;
+use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
 use OCP\Security\ICredentialsManager;
@@ -29,6 +30,44 @@ use ReflectionMethod;
  * @uses   \OCA\OpenRegister\Support\FleetApp\FleetAppCatalogue
  */
 class RegisterOpenRegisterWithDoriathResolveTest extends TestCase {
+
+	/**
+	 * Drop the function overrides.
+	 *
+	 * @return void
+	 */
+	protected function tearDown(): void {
+		FunctionShadow::reset();
+		parent::tearDown();
+	}//end tearDown()
+
+	/**
+	 * With neither spelling of the ApplicationService class loadable, the step
+	 * resolves nothing and does not ask the server or warn.
+	 *
+	 * @return void
+	 */
+	public function testNoLoadableServiceClassIsNullWithoutAWarning(): void {
+		$probed = [];
+		FunctionShadow::override(
+			'class_exists',
+			static function (array $args, callable $real) use (&$probed): mixed {
+				if (str_ends_with((string)$args[0], '\\Service\\ApplicationService') === true) {
+					$probed[] = $args[0];
+					return false;
+				}
+
+				return $real(...$args);
+			}
+		);
+
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->never())->method('warning');
+		$step = $this->step(logger: $logger);
+
+		self::assertNull((new ReflectionMethod($step, 'resolveApplicationService'))->invoke($step));
+		self::assertNotSame([], $probed, 'The ApplicationService spellings were probed');
+	}//end testNoLoadableServiceClassIsNullWithoutAWarning()
 
 	/**
 	 * The step with the given logger.

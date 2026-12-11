@@ -1387,6 +1387,36 @@ The import SHALL remember a seed's content hash only after the seed is written, 
 - **THEN** the import tries the fill-in again, because no hash was remembered for it
 - @e2e exclude import/export service behaviour with no screen of its own (API, file format, CLI or background job); asserted by ImportHandlerSeedObjectUpgradeTest::testAFailedWriteIsNotRememberedAsShipped
 
+### Requirement: A newer seed keeps the fields the administrator owns
+
+A schema property marked `"x-openregister-administrator-owned": true` belongs
+to the administrator, not to the app that ships the seed (a source's
+`isEnabled`, a job's schedule). When the import writes a newer seed over a
+stored object (a higher shipped version, or changed shipped content), it SHALL
+keep the stored value of every such property and write the shipped value of
+every other field. A property the stored object holds no value for (null or
+absent) SHALL take the shipped value, and a fresh install SHALL get the shipped
+values. The remembered shipped version and content hash SHALL be those of the
+shipped seed, not of the object written. (integriq#2459)
+
+#### Scenario: an upgrade leaves a source the administrator switched on, on
+- **GIVEN** a stored source `github-api` at `1.0.0` that the administrator switched on (`isEnabled: true`), its schema marking `isEnabled` as the administrator's
+- **WHEN** the app ships the source at `1.0.1` with `isEnabled: false` and a new `location`
+- **THEN** the stored source gets the new `location` and keeps `isEnabled: true`
+- @e2e exclude import/export service behaviour with no screen of its own (API, file format, CLI or background job); asserted by ImportHandlerSeedAdministratorOwnedTest::testANewerSeedKeepsTheAdministratorsSwitch
+
+#### Scenario: changed content at the same version keeps the switch too
+- **GIVEN** the same stored source and a remembered hash of older shipped content
+- **WHEN** the app ships different content at `1.0.0`
+- **THEN** the content is written and `isEnabled` stays `true`
+- @e2e exclude import/export service behaviour with no screen of its own (API, file format, CLI or background job); asserted by ImportHandlerSeedAdministratorOwnedTest::testChangedContentAtTheSameVersionKeepsTheAdministratorsSwitch
+
+#### Scenario: an unmarked field takes the shipped value
+- **GIVEN** a schema that does not mark `isEnabled`
+- **WHEN** the app ships the source at `1.0.1` with `isEnabled: false`
+- **THEN** the stored source gets `isEnabled: false`
+- @e2e exclude import/export service behaviour with no screen of its own (API, file format, CLI or background job); asserted by ImportHandlerSeedAdministratorOwnedTest::testAnUnmarkedFieldTakesTheShippedValue
+
 ### Requirement: An export profile declares its field set, value mode and format (REQ-EXP-002)
 
 An export profile SHALL be an object carrying a name, an ordered field

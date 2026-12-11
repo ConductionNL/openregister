@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetException;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentFile;
+use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -40,6 +41,7 @@ class ExampleSetFragmentFileBehaviourTest extends TestCase {
 	}//end setUp()
 
 	protected function tearDown(): void {
+		FunctionShadow::reset();
 		foreach ((array) glob($this->folder.'/demo.d/*') as $file) {
 			unlink((string) $file);
 		}
@@ -130,5 +132,19 @@ class ExampleSetFragmentFileBehaviourTest extends TestCase {
 		$this->write('demo.json', '{"cast":{"people":[]}}');
 
 		$this->assertSame(['people' => []], $this->file(app: 'openregister')->fragment('demo')['cast']);
+	}
+
+	public function testPartsThatCannotBeListedLeaveTheMainFile(): void {
+		$this->write('demo.json', '{"objects":[{"key":"a"}]}');
+		$this->write('demo.d/10-a.json', '{"objects":[{"key":"b"}]}');
+		$this->assertSame([['key' => 'a'], ['key' => 'b']], $this->file()->fragment('demo')['objects']);
+
+		$parts = $this->folder.'/demo.d/*.json';
+		FunctionShadow::override(
+			'glob',
+			static fn (array $args, callable $real): array|false => ($args[0] === $parts) ? false : $real(...$args)
+		);
+
+		$this->assertSame([['key' => 'a']], $this->file()->fragment('demo')['objects']);
 	}
 }//end class
