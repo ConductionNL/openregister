@@ -33,6 +33,7 @@ use OCA\OpenRegister\Kernel\Contracts\Files\FileSettingRulesInterface;
 use OCA\OpenRegister\Kernel\Contracts\Files\ManagedFilesInterface;
 use OCA\OpenRegister\Kernel\Contracts\Files\OfficeDocumentConversionInterface;
 use OCA\OpenRegister\Kernel\Contracts\Files\RegisterFolderProvisioningInterface;
+use OCA\OpenRegister\Files\FilesBindings;
 use OCA\OpenRegister\Files\FilesRegistrar;
 use OCA\OpenRegister\Files\Service\NoteService;
 use OCA\OpenRegister\Files\Service\File\ObjectFileAccess;
@@ -87,7 +88,8 @@ class FilesRegistrarTest extends TestCase
             $expected[] = ['alias' => $contract, 'target' => $service];
         }
 
-        $this->assertCount(48, $expected);
+        $this->assertCount(58, $expected);
+        $this->assertSame(FilesBindings::BINDINGS, FilesRegistrar::BINDINGS);
         $this->assertSame(ObjectFileAccess::class, FilesRegistrar::BINDINGS[ObjectFileRightsInterface::class]);
         $this->assertSame($expected, $context->aliases);
     }//end testEveryInterfaceIsBoundToItsImplementation()

@@ -26,6 +26,7 @@ use OCA\OpenRegister\Service\AppConfigurationImporterInterface;
 use OCA\OpenRegister\Service\ConfigurationService;
 use OCA\OpenRegister\Service\ConfigurationServiceInterface;
 use OCA\OpenRegister\Service\ConfigurationTransferInterface;
+use OCA\OpenRegister\Files\FilesBindings;
 use OCA\OpenRegister\Service\ContractBindings;
 use OCA\OpenRegister\Service\DeepLinkRegistryService;
 use OCA\OpenRegister\Service\DeepLinkRegistryServiceInterface;
@@ -106,7 +107,7 @@ final class A19InterfaceBindingsTest extends TestCase {
 	}//end extending()
 
 	/**
-	 * The class implements the interface and ContractBindings aliases it.
+	 * The class implements the interface and ContractBindings or the Files map aliases it.
 	 *
 	 * @param class-string $contract The interface.
 	 * @param class-string $class    The class.
@@ -117,7 +118,7 @@ final class A19InterfaceBindingsTest extends TestCase {
 	public function testTheInterfaceIsImplementedAndBound(string $contract, string $class): void {
 		$this->assertTrue(interface_exists(interface: $contract), $contract . ' exists');
 		$this->assertContains($contract, class_implements(object_or_class: $class), $class . ' implements ' . $contract);
-		$this->assertSame($class, ContractBindings::BINDINGS[$contract] ?? null, $contract . ' is bound');
+		$this->assertSame($class, (ContractBindings::BINDINGS + FilesBindings::BINDINGS)[$contract] ?? null, $contract . ' is bound');
 	}//end testTheInterfaceIsImplementedAndBound()
 
 	/**
