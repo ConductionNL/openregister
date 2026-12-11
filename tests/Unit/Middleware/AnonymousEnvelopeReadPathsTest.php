@@ -394,7 +394,8 @@ class AnonymousEnvelopeReadPathsTest extends TestCase {
 			),
 			new GraphQLResolverRights(
 				$permissionHandler,
-				$rbac
+				$rbac,
+				new \OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks()
 			),
 			new GraphQLResolverShaping(
 				$translation,

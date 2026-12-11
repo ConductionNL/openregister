@@ -55,9 +55,10 @@ class ErrorMessageTranslationMiddleware extends Middleware {
 	private const MESSAGE_MEMBERS = ['message', 'error', 'detail'];
 
 	/**
-	 * Refusals thrown with a value spliced into a fixed sentence. Each is a
-	 * catalogue key whose `%s` stands where the value was concatenated in; a
-	 * message that matches one is translated with the values it carried.
+	 * Refusals thrown with values spliced into a fixed sentence. Each is a
+	 * catalogue key whose `%s` stand where the values were concatenated in, in
+	 * order; a message that matches one is translated with the values it carried.
+	 * A sentence built with `%d` is listed with `%s`, which matches the digits.
 	 *
 	 * @var list<string>
 	 */
@@ -71,6 +72,83 @@ class ErrorMessageTranslationMiddleware extends Middleware {
 		'Calendar %s not found for user',
 		'Object with id %s not found',
 		'Object with id %s is deleted',
+		'No such flow: %s',
+		'No such node: %s',
+		'No schema %s',
+		'No decision table: %s',
+		'No engaged halt %s',
+		'Migration pack "%s" not found',
+		'Destruction list is not in reviewable status: %s',
+		'Object "%s" is not a party',
+		'Unknown setup action: %s',
+		'Unknown translation provider: %s',
+		'User does not have permission to bulk-write objects on schema %s',
+		'File upload error: %s',
+		'Only a previewed job can be committed. This one is %s.',
+		'Only a finished run can be retried; this one is %s.',
+		'No API version "%s" is declared on this instance.',
+		'Malformed counts entry at index %s: register and schema are required scalars and filter must be an object',
+		'Unknown capability: %s',
+		'You do not have the "%s" right.',
+		'Identifier "%s" matches more than one object in this register and schema',
+		'Manifest not found for app "%s".',
+		'"%s" resolves to no account you may ask.',
+		'The schema has no property "%s"',
+		'source "%s" is not valid for this channel',
+		'"%s" follows no bundle',
+		'No register named "%s".',
+		'Action "%s" is not offered on a selection.',
+		'Register "%s" not found.',
+		'API version %s has been withdrawn. Use version %s.',
+		'Preview year must be between %s and %s.',
+		'You may not perform "%s" on this object.',
+		"'%s' does not name a schema to read options from.",
+		'No transition allows moving "%s" from "%s" to "%s".',
+		'You are not authorized to perform transition "%s" on "%s".',
+		'Lifecycle field "%s" must be a non-empty string.',
+		'A new object starts in "%s"; "%s" cannot be set when it is created.',
+		'"%s" is a generated identifier and cannot be changed. It was issued as "%s".',
+		'A change to this record is already waiting for approval (%s).',
+		'Approval chain "%s" declares a change gate that is not usable.',
+		'Object %s not found',
+		'Register not found: %s',
+		'Object "%s" has no registry subscription.',
+		'Status "%s" is not one an object can be given here.',
+		'No external row matches id %s',
+		'Object %s has no case plan.',
+		'Approval chain "%s" is declared but not provisioned.',
+		'Field "%s" cannot be written in state "%s".',
+		'Missing required parameter: %s',
+		'No such user: %s',
+		'No such group: %s',
+		'Tag not found: %s',
+		'Schema not found with ID: %s',
+		'Unknown assignee: %s',
+		'This object already has a draft with the key "%s".',
+		'View is not a kanban view (viewType is "%s")',
+		'View is not a calendar view (viewType is "%s")',
+		'The filter on %s has an exact value and a range',
+		'No organisation "%s" exists to halt.',
+		'No backend is called "%s".',
+		'NocoDB has no base "%s" this token can read.',
+		'NocoDB refused the token for base "%s".',
+		'The NocoDB base "%s" holds no tables.',
+		'NocoDB at %s could not be reached.',
+		'Unknown action: %s',
+		'Invalid share scope: %s',
+		'Unknown verb: %s',
+		'Invalid permissions: %s',
+		'Unknown integration: %s',
+		'Integration not available: %s',
+		'Unknown agent: %s',
+		'Version %s cannot succeed itself.',
+		'The special right %s is never given to everybody',
+		'Presentation %s must be a list of property names',
+		'The deny of "%s" must be a list of principals',
+		'The deny of "%s" names a principal that is not a name',
+		'The base holds two tables named "%s".',
+		'"%s" cannot be "%s" while "%s" is "%s". Allowed: %s.',
+		'Required when %s',
 	];
 
 	/**
@@ -121,12 +199,77 @@ class ErrorMessageTranslationMiddleware extends Middleware {
 			}
 		}
 
+		if (is_array($data['errors'] ?? null) === true) {
+			$errors = $this->translatedFindings(errors: $data['errors']);
+			if ($errors !== $data['errors']) {
+				$data['errors'] = $errors;
+				$changed        = true;
+			}
+		}
+
 		if ($changed === true) {
 			$response->setData($data);
 		}
 
 		return $response;
 	}//end afterController()
+
+	/**
+	 * The `errors` member with its findings' sentences in the caller's language, one level deep.
+	 *
+	 * A finding (`{property, code, message}`) has its message members translated.
+	 * A plain string under any other key than a message member (a guard's
+	 * `property => sentence` map) is translated only when it matches one of
+	 * TEMPLATES, so a property name, code or uuid is never looked up as a key.
+	 *
+	 * @param array<mixed> $errors The errors member.
+	 *
+	 * @return array<mixed> The errors, their sentences translated where the catalogue knows them.
+	 *
+	 * @spec openspec/specs/i18n-backend-messages/spec.md#requirement-a-finding-inside-errors-answers-in-the-callers-language-too-req-i18n-be-003
+	 */
+	private function translatedFindings(array $errors): array {
+		foreach ($errors as $key => $entry) {
+			if (is_array($entry) === true) {
+				foreach (self::MESSAGE_MEMBERS as $member) {
+					if (is_string($entry[$member] ?? null) === true) {
+						$entry[$member] = $this->translated(message: $entry[$member]);
+					}
+				}
+
+				$errors[$key] = $entry;
+				continue;
+			}
+
+			if (is_string($entry) === false) {
+				continue;
+			}
+
+			if (in_array($key, self::MESSAGE_MEMBERS, true) === true) {
+				$errors[$key] = $this->translated(message: $entry);
+				continue;
+			}
+
+			$errors[$key] = $this->fromTemplateSafely(message: $entry);
+		}//end foreach
+
+		return $errors;
+	}//end translatedFindings()
+
+	/**
+	 * A message built from one of TEMPLATES, translated; the message itself when none matches or the translator fails.
+	 *
+	 * @param string $message The message as built.
+	 *
+	 * @return string
+	 */
+	private function fromTemplateSafely(string $message): string {
+		try {
+			return $this->fromTemplate(message: $message);
+		} catch (Throwable) {
+			return $message;
+		}
+	}//end fromTemplateSafely()
 
 	/**
 	 * One message in the caller's language, or the message itself when it is no catalogue key.

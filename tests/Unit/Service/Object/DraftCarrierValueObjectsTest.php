@@ -50,6 +50,9 @@ use stdClass;
 #[CoversClass(RemovedDraft::class)]
 #[UsesClass(DraftOwner::class)]
 #[UsesClass(DraftAddress::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\LockTerms::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\SoftDeletion::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\MagicMappingOptions::class)]
 final class DraftCarrierValueObjectsTest extends TestCase {
 	private function address(): DraftAddress {
 		return new DraftAddress(
