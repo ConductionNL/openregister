@@ -42,7 +42,7 @@ use OCA\OpenRegister\Files\Service\Sharing\AccessLinkReader;
 use OCA\OpenRegister\Contract\SearchOptions;
 use OCA\OpenRegister\Service\Sharing\AccessLinkReaderFilters;
 use OCA\OpenRegister\Files\Service\Sharing\AccessLinkReaderSources;
-use OCA\OpenRegister\Notifications\Service\Timeline\PublicTimeline;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectTimelineInterface;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\PropertyRbacHandler;
 use OCA\OpenRegister\Service\Sharing\AccessLinkSubject;
@@ -62,7 +62,7 @@ class AccessLinkReaderWiringGoldenTest extends TestCase {
 
 	private ObjectService&MockObject $objects;
 	private PropertyRbacHandler&MockObject $properties;
-	private PublicTimeline&MockObject $timeline;
+	private ObjectTimelineInterface&MockObject $timeline;
 	private AccessLinkReader $reader;
 
 	protected function setUp(): void {
@@ -72,7 +72,7 @@ class AccessLinkReaderWiringGoldenTest extends TestCase {
 		// The reader judges properties as nobody; the double runs the callable as given.
 		$this->objects->method('runAsAnonymous')->willReturnCallback(static fn (callable $operation): mixed => $operation());
 		$this->properties = $this->createMock(PropertyRbacHandler::class);
-		$this->timeline = $this->createMock(PublicTimeline::class);
+		$this->timeline = $this->createMock(ObjectTimelineInterface::class);
 
 		$schemas = $this->createMock(SchemaMapper::class);
 		$schemas->method('find')->willReturn(new Schema());
@@ -89,7 +89,7 @@ class AccessLinkReaderWiringGoldenTest extends TestCase {
 		);
 
 		$this->properties->method('filterReadableProperties')->willReturn(['onderwerp' => 'Bezwaar']);
-		$this->timeline->method('forObject')->willReturn([]);
+		$this->timeline->method('publicEntries')->willReturn([]);
 
 		$this->reader = $this->makeReader(
 			objects: $this->objects,

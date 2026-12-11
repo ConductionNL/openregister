@@ -931,9 +931,12 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	 */
 	private function redactEntityRow(RowRedaction $pass, ObjectEntity $row): void {
 		$this->planRowRedaction(pass: $pass, schemaId: $row->getSchema());
-		if ($pass->doWriteOnly === true || $pass->doGated === true) {
+		$filtered = ($pass->doWriteOnly === true || $pass->doGated === true);
+		if ($filtered === true) {
 			$this->redactEntityObject(pass: $pass, row: $row);
-		} else {
+		}
+
+		if ($filtered === false) {
 			$row->setObject($this->decryptRedactedRow(pass: $pass, data: $row->getObject()));
 		}
 
