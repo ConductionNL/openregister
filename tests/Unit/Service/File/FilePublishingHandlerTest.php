@@ -175,6 +175,40 @@ class FilePublishingHandlerTest extends TestCase {
 	}
 
 	/**
+	 * REQ-FPW-102: a file whose publication window has an end is shared with
+	 * that end as the public link's expiration.
+	 */
+	#[Test]
+	public function testTheShareCarriesTheEndOfTheWindow(): void {
+		$object = $this->createObjectEntity(1);
+
+		$mockFile = $this->createMock(File::class);
+		$mockFile->method('getId')->willReturn(42);
+		$mockFile->method('getName')->willReturn('besluit.pdf');
+		$mockFile->method('getPath')->willReturn('/openregister/files/besluit.pdf');
+		$this->fileService->method('getFile')->willReturn($mockFile);
+
+		$mockUser = $this->createMock(IUser::class);
+		$mockUser->method('getUID')->willReturn('openregister');
+		$this->fileService->method('getUser')->willReturn($mockUser);
+
+		$end    = new \DateTimeImmutable('2027-03-01T00:00:00+00:00');
+		$window = new \OCA\OpenRegister\Files\Db\File();
+		$window->setDepublished(\DateTime::createFromImmutable($end));
+		$this->fileMapper->method('findByFileId')->with(42)->willReturn($window);
+
+		$this->fileMapper->expects($this->once())
+			->method('publishFile')
+			->with($this->callback(
+				static fn (\OCA\OpenRegister\Files\Db\PublicShareRequest $request): bool => $request->fileId === 42
+					&& $request->depublished?->format(DATE_ATOM) === $end->format(DATE_ATOM)
+			))
+			->willReturn(['id' => 1, 'token' => 'abc123', 'accessUrl' => 'https://example.com/s/abc123']);
+
+		$this->handler->publishFile($object, 42);
+	}
+
+	/**
 	 * An indicator on a party of the object refuses the publication, and the
 	 * share is never created. THE POINT: the guard runs before anything is
 	 * written, so a refusal cannot leave a half-published file behind.

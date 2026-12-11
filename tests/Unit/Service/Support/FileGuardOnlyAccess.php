@@ -13,10 +13,12 @@ use LogicException;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
+use OCA\OpenRegister\Service\Object\DenialQuestion;
 use OCA\OpenRegister\Service\Object\FileWriteGuard;
 use OCA\OpenRegister\Service\Object\GroupRuleRequest;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCA\OpenRegister\Service\Object\PermissionCheckOptions;
+use OCA\OpenRegister\Service\Object\TransitionGate;
 
 /**
  * The object access port as a whole-table delete uses it: only the file write guard, the real one.
@@ -59,6 +61,18 @@ final class FileGuardOnlyAccess implements ObjectAccessInterface {
 	}
 
 	public function clearInheritFromPublicCache(?int $schemaId=null): void {
+		throw new LogicException('Not used by the whole-table delete.');
+	}
+
+	public function isTransitionAuthorized(TransitionGate $gate, ?string $userId): bool {
+		throw new LogicException('Not used by the whole-table delete.');
+	}
+
+	public function enforcedDenialFor(DenialQuestion $question, ?string $userId=null, array $context=[]): ?array {
+		throw new LogicException('Not used by the whole-table delete.');
+	}
+
+	public function getAuthorizedGroups(?array $authorization, string $action): array {
 		throw new LogicException('Not used by the whole-table delete.');
 	}
 

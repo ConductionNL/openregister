@@ -8,7 +8,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use Exception;
-use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
@@ -17,7 +16,6 @@ use OCA\OpenRegister\Service\Configuration\ImportedSchemaLookup;
 use OCA\OpenRegister\Service\Configuration\ImportHandler;
 use OCA\OpenRegister\Service\ImportService;
 use OCA\OpenRegister\Service\MigrationPack\MappingEngine;
-use OCA\OpenRegister\Service\Object\ValidateObject;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\Translation\TranslationCsvCodec;
 use OCP\IGroupManager;
@@ -256,7 +254,7 @@ class ImportServiceImportFromJsonGoldenTest extends TestCase {
 			return $saved;
 		});
 
-		$audit = $this->createMock(AuditTrailMapper::class);
+		$audit = $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\AuditRecorderInterface::class);
 		$audit->method('setRequestImportJobId')->willReturnCallback(function () {
 			$this->record(method: 'audit.setRequestImportJobId', args: func_get_args());
 		});
@@ -280,8 +278,8 @@ class ImportServiceImportFromJsonGoldenTest extends TestCase {
 			return ['data' => $data, 'errors' => []];
 		});
 
-		$validator = $this->createMock(ValidateObject::class);
-		$validator->method('validateObject')->willReturnCallback(function (array $object) {
+		$validator = $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface::class);
+		$validator->method('validate')->willReturnCallback(function (array $object) {
 			$this->record(method: 'validator.validateObject', args: [$object]);
 			$result = $this->createMock(ValidationResult::class);
 			$result->method('isValid')->willReturn(($object['title'] ?? '') !== 'Two');

@@ -13,9 +13,11 @@ use LogicException;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
+use OCA\OpenRegister\Service\Object\DenialQuestion;
 use OCA\OpenRegister\Service\Object\GroupRuleRequest;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCA\OpenRegister\Service\Object\PermissionCheckOptions;
+use OCA\OpenRegister\Service\Object\TransitionGate;
 use OCA\OpenRegister\Service\Rbac\AccessDeclarationValidators;
 
 /**
@@ -63,6 +65,18 @@ final class HierarchyOnlyAccess implements ObjectAccessInterface {
 	}
 
 	public function assertFileWritable(ObjectEntity $object): void {
+		throw new LogicException('Not used by the saved views.');
+	}
+
+	public function isTransitionAuthorized(TransitionGate $gate, ?string $userId): bool {
+		throw new LogicException('Not used by the saved views.');
+	}
+
+	public function enforcedDenialFor(DenialQuestion $question, ?string $userId=null, array $context=[]): ?array {
+		throw new LogicException('Not used by the saved views.');
+	}
+
+	public function getAuthorizedGroups(?array $authorization, string $action): array {
 		throw new LogicException('Not used by the saved views.');
 	}
 

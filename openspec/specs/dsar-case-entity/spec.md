@@ -26,6 +26,7 @@ Entity/Mapper (ADR-001).
 #### Scenario: DPIA flag is recorded on the case
 - **WHEN** a case is flagged as requiring a DPIA
 - **THEN** the persisted object MUST carry `dpiaRequired = true`
+- @e2e exclude {no screen: a background job sets dpiaRequired and no page shows it; asserted by DsarDpiaDetectionJobTest::testThresholdCrossingFlagsUnflaggedCasesWithAudit}
 
 #### Scenario: Added properties are optional and non-breaking
 - **WHEN** the extended schema is imported over the existing `dataSubjectRequest` schema
@@ -65,8 +66,10 @@ from the erase-time pseudonymise already performed by `DataSubjectRequestService
 #### Scenario: Evidence item shape supports content-hash dedup
 - **WHEN** an evidence item is stored on a case
 - **THEN** the item MUST carry a `sourceId`, a `contentHash`, and a `status`
+- @e2e exclude {no screen: the case page lists evidence source and status but not the content hash; asserted by EvidenceHarvestServiceTest::testHarvestStoresItemsWithSourceHashStatus}
 
 #### Scenario: Redaction entry records before/after and ground
 - **WHEN** a redaction entry is stored on a case
 - **THEN** the entry MUST carry the `field`, its `before` value, its `after` value, and the `ground`
 - **AND** the redaction entry MUST be distinct from an erase-time pseudonymise record
+- @e2e exclude {no screen: the case page lists a redaction's field and ground, never its before/after values; asserted by RedactionWriteServiceTest::testRedactionRecordsBeforeAfterAndGround and RedactionWriteServiceTest::testServiceDoesNotDependOnEraseService}
