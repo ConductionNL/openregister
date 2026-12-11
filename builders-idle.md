@@ -511,3 +511,4 @@
 2026-12-11T06:33:18Z b-thematiq (cloud builder) idle, no merge, lease, branch or PR taken: unchanged since 05:33Z run (development 6feb61df; open changes baarn-square-dossiq 3.3 = movie re-record, kvk-detail-header-card = kvk-demo compdiff/live measurement, both other lanes'; no cloud/b-thematiq PR; open PRs #3258 done-thematiq, #3257 token sync bot, #3229 cov-unit-4, Dependabot, release PRs are other lanes'). BUILDER-LANE line 1 bars cloud thematiq work; repurpose list empty. Routine has nothing to do while this holds. [skip ci]
 2026-12-11T06:34:06Z perf-K2 merged nextcloud-vue#3460: OR Registers 503 -> 482 ms, Objects 430 -> 399 ms, JS unchanged [skip ci]
 2026-12-11T06:34:06Z perf-K2 merged openregister#14559: OR Dashboard 580 -> 564 ms, Deleted 476 -> 462 ms, JS unchanged [skip ci]
+2026-12-11T06:52:09Z perf-K2 merged openregister#14706: core Dashboard OR widget panel first visual ~450 -> ~260 ms, total unchanged, JS unchanged [skip ci]
