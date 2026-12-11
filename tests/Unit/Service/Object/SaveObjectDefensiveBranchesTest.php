@@ -451,6 +451,7 @@ final class SaveObjectDefensiveBranchesTest extends TestCase {
 
 	public function testATranslationTargetWhoseStoredObjectCannotBeReadHasNoStoredData(): void {
 		$this->translations->method('targetLanguage')->willReturn('nl');
+		$this->translations->method('getTranslatableProperties')->willReturn(['title']);
 		$this->tables->expects($this->once())->method('find')->willThrowException(new RuntimeException('db down'));
 
 		$call = self::saveCall(self::register(1), self::schema(2));
@@ -462,6 +463,7 @@ final class SaveObjectDefensiveBranchesTest extends TestCase {
 	public function testATranslationTargetReadsTheStoredObjectsData(): void {
 		$uuid = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 		$this->translations->method('targetLanguage')->willReturn('nl');
+		$this->translations->method('getTranslatableProperties')->willReturn(['title']);
 		$stored = new ObjectEntity();
 		$stored->setUuid($uuid);
 		$stored->setObject(['title' => 'Hallo']);
@@ -471,6 +473,41 @@ final class SaveObjectDefensiveBranchesTest extends TestCase {
 		$call->uuid = $uuid;
 
 		$this->assertSame(['id' => $uuid, 'title' => 'Hallo'], $this->call('storedDataForTranslationTarget', $call));
+	}
+
+	/**
+	 * A save without a target language reads the stored languages too, so a written-back value keeps them.
+	 *
+	 * @return void
+	 */
+	public function testASaveWithoutATargetLanguageReadsTheStoredLanguages(): void {
+		$uuid = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+		$this->translations->method('targetLanguage')->willReturn(null);
+		$this->translations->method('getTranslatableProperties')->willReturn(['title']);
+		$stored = new ObjectEntity();
+		$stored->setUuid($uuid);
+		$stored->setObject(['title' => ['nl' => 'Ontvangen', 'en' => 'Received']]);
+		$this->tables->expects($this->once())->method('find')->willReturn($stored);
+
+		$call = self::saveCall(self::register(1), self::schema(2));
+		$call->uuid = $uuid;
+
+		$this->assertSame(['nl' => 'Ontvangen', 'en' => 'Received'], $this->call('storedDataForTranslationTarget', $call)['title']);
+	}
+
+	/**
+	 * A schema without translatable properties costs no extra read.
+	 *
+	 * @return void
+	 */
+	public function testNoTranslatablePropertiesReadsNothing(): void {
+		$this->translations->method('getTranslatableProperties')->willReturn([]);
+		$this->tables->expects($this->never())->method('find');
+
+		$call = self::saveCall(self::register(1), self::schema(2));
+		$call->uuid = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+
+		$this->assertSame([], $this->call('storedDataForTranslationTarget', $call));
 	}
 
 	/**
