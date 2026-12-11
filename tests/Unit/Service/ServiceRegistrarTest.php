@@ -54,7 +54,6 @@ class ServiceRegistrarTest extends TestCase {
 				'OCA\OpenRegister\Contract\ObjectFileReaderInterface',
 				'OCA\OpenRegister\Service\SchemaImport\SchemaImportService',
 				'OCA\OpenRegister\Service\OrganisationService',
-				'OCA\OpenRegister\Service\UserService',
 				'OCA\OpenRegister\Service\Object\CacheHandler',
 				'OCA\OpenRegister\Service\File\FolderManagementHandler',
 			],

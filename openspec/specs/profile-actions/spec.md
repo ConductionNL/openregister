@@ -6,35 +6,23 @@ status: done
 
 ## Purpose
 
-OpenRegister does not manage accounts. Password changes, avatars, notification preferences, personal activity history, personal API tokens, the personal data export and account deactivation belong to Nextcloud's own personal settings (`/settings/user`, `/settings/user/security`), which apply the instance's password policy, second-factor rules and session revocation. The self-service routes OpenRegister used to serve under `/api/user/me/*` are removed, together with the service code that only they used.
-
-The profile read and update routes `GET` and `PUT /api/user/me`, `POST /api/user/login` and `POST /api/user/logout` remain while an external frontend still depends on them; they are specified in [auth-system](../auth-system/spec.md).
+OpenRegister does not manage accounts. Sign-in, sign-out, the profile, password changes, avatars, notification preferences, personal activity history, personal API tokens, the personal data export and account deactivation belong to Nextcloud: its login, its personal settings (`/settings/user`, `/settings/user/security`) and its OCS user API (`/ocs/v2.php/cloud/user`). Nextcloud applies the instance's password policy, second-factor rules, brute-force throttling and session revocation there. The routes OpenRegister used to serve under `/api/user/` are removed, together with `UserController`, `UserService` and the login lockout code that only they used.
 
 **Cross-references**: [auth-system](../auth-system/spec.md) (authentication), [account-self-service](../account-self-service/spec.md) (the account page).
 
 ## Requirements
 
-### Requirement: The removed self-service routes MUST NOT be served
+### Requirement: The removed user routes MUST NOT be served
 
-The app's route table MUST NOT register a route under `/api/user/me/` (password, avatar, export, notifications, activity, tokens, deactivate, deactivation-status), and `UserController` MUST NOT carry the actions that served them. A request to one of those paths MUST be answered by Nextcloud's router as not found.
+The app's route table MUST NOT register `/api/user/me`, a route under `/api/user/me/`, `/api/user/login` or `/api/user/logout`, unversioned or under `/api/v1/`, and the app MUST NOT ship a `UserController`. A request to one of those paths MUST be answered by Nextcloud's router as not found.
 
-#### Scenario: A former self-service path is not routed
+#### Scenario: A former user path is not routed
 - **GIVEN** the app's route table
-- **WHEN** it is searched for any route whose URL starts with `/api/user/me/`
+- **WHEN** it is searched for `/api/user/me`, `/api/user/me/*`, `/api/user/login` or `/api/user/logout`
 - **THEN** none MUST be found, unversioned or under `/api/v1/`
-- **AND** `UserController` MUST have no `changePassword`, `uploadAvatar`, `deleteAvatar`, `exportData`, `getNotificationPreferences`, `updateNotificationPreferences`, `getActivity`, `listTokens`, `createToken`, `revokeToken`, `requestDeactivation`, `getDeactivationStatus` or `cancelDeactivation` method
-- @e2e exclude {asserted by RemovedUserRoutesTest against appinfo/routes.php and the controller's methods}
-
-### Requirement: UserService MUST build the profile the remaining profile routes return
-
-`UserService` MUST assemble the profile that `GET /api/user/me` returns and apply the changes of `PUT /api/user/me`. It MUST NOT change passwords on its own path, store avatars, keep notification preferences, issue API tokens, export personal data or record deactivation requests.
-
-#### Scenario: Build comprehensive user data array
-- **GIVEN** an authenticated `IUser`
-- **WHEN** `buildUserDataArray($user)` is called
-- **THEN** the result MUST include profile fields, group memberships, quota information, language/locale, backend capability flags (`displayName`, `email`, `password`, `avatar`), and an `organisations` block (`active`, `all`, `total`)
-- **AND** organisation stats MUST be memoised per request so a second call within the same request does not re-query
-- @e2e exclude {asserted by the UserService unit tests}
+- **AND** no route MUST name the `user` controller
+- **AND** the class `OCA\OpenRegister\Controller\UserController` MUST NOT exist
+- @e2e exclude {asserted by RemovedUserRoutesTest against appinfo/routes.php and the autoloader}
 
 ## Standards & References
 
@@ -42,5 +30,5 @@ The app's route table MUST NOT register a route under `/api/user/me/` (password,
 
 ## Cross-References
 
-- `auth-system`: authentication and the remaining profile routes
+- `auth-system`: authentication
 - `account-self-service`: the account page, which keeps only the scoped app password editor

@@ -40,9 +40,6 @@ use OCA\OpenRegister\Service\SchemaImport\ThreeWayMerge;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
-use OCA\OpenRegister\Service\User\UserAccountStores;
-use OCA\OpenRegister\Service\User\UserPlatform;
-use OCA\OpenRegister\Service\User\UserStorage;
 
 /**
  * Registers the services that need a hand-written factory: request-scoped state, replaceable seams, and services that break a circular dependency.
@@ -139,7 +136,7 @@ final class ServiceRegistrar {
 	}//end registerSeams()
 
 	/**
-	 * Register the organisation and user services, the organisation service without its settings service.
+	 * Register the organisation service, without its settings service.
 	 *
 	 * @param IRegistrationContext $context The registration context.
 	 *
@@ -159,8 +156,6 @@ final class ServiceRegistrar {
 		// today; reconciling them is a separate change.
 		$context->registerService(OrganisationService::class, self::buildOrganisationService(...));
 
-		// Register UserService for UserController (after OrganisationService which it depends on).
-		$context->registerService(\OCA\OpenRegister\Service\UserService::class, self::buildUserService(...));
 	}//end registerUserAndOrganisation()
 
 	/**
@@ -213,33 +208,6 @@ final class ServiceRegistrar {
 				settingsService: null
 			);
 	}//end buildOrganisationService()
-
-	/**
-	 * Build the UserService service.
-	 *
-	 * @param ContainerInterface $container The container.
-	 *
-	 * @return \OCA\OpenRegister\Service\UserService
-	 */
-	private static function buildUserService(ContainerInterface $container): \OCA\OpenRegister\Service\UserService {
-			return new UserService(
-				directory: new UserAccountStores(
-					groupManager: $container->get('OCP\IGroupManager'),
-					accountManager: $container->get('OCP\Accounts\IAccountManager')
-				),
-				platform: new UserPlatform(
-					userSession: $container->get('OCP\IUserSession'),
-					eventDispatcher: $container->get('OCP\EventDispatcher\IEventDispatcher'),
-					l10nFactory: $container->get('OCP\L10N\IFactory'),
-					logger: $container->get('Psr\Log\LoggerInterface')
-				),
-				storage: new UserStorage(
-					config: $container->get('OCP\IConfig'),
-					db: $container->get('OCP\IDBConnection')
-				),
-				organisationService: $container->get(OrganisationServiceInterface::class)
-			);
-	}//end buildUserService()
 
 	/**
 	 * Build the CacheHandler service.

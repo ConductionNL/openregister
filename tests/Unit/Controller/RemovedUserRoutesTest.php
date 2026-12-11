@@ -1,7 +1,7 @@
 <?php
 
 /**
- * The account self-service routes under /api/user/me/ are not served.
+ * The app's own user routes (/api/user/me, its sub-routes, login, logout) are not served.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -22,36 +22,16 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
-use OCA\OpenRegister\Controller\UserController;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Password, avatar, token, export, notification, activity and deactivation
- * actions belong to Nextcloud's own personal settings. A route that is not
- * declared answers 404 from the router, so the declaration is the fact tested.
+ * Sign-in, the profile and account self-service belong to Nextcloud. A route
+ * that is not declared answers 404 from the router, so the declaration is the
+ * fact tested.
  *
- * @spec openspec/specs/profile-actions/spec.md#requirement-the-removed-self-service-routes-must-not-be-served
+ * @spec openspec/specs/profile-actions/spec.md#requirement-the-removed-user-routes-must-not-be-served
  */
 class RemovedUserRoutesTest extends TestCase {
-
-	/**
-	 * The controller actions that served the removed routes.
-	 */
-	private const REMOVED_ACTIONS = [
-		'changePassword',
-		'uploadAvatar',
-		'deleteAvatar',
-		'exportData',
-		'getNotificationPreferences',
-		'updateNotificationPreferences',
-		'getActivity',
-		'listTokens',
-		'createToken',
-		'revokeToken',
-		'requestDeactivation',
-		'getDeactivationStatus',
-		'cancelDeactivation',
-	];
 
 	/**
 	 * The route declarations, as Nextcloud reads them (versioned aliases included).
@@ -64,15 +44,15 @@ class RemovedUserRoutesTest extends TestCase {
 	}
 
 	/**
-	 * No route, unversioned or versioned, lives under /api/user/me/.
+	 * No route, unversioned or versioned, serves /api/user/me, its sub-routes, login or logout.
 	 *
 	 * @return void
 	 */
-	public function testNoRouteIsDeclaredUnderUserMe(): void {
+	public function testNoUserRouteIsDeclared(): void {
 		$found = [];
 		foreach ($this->routes() as $route) {
 			$url = (string)($route['url'] ?? '');
-			if (preg_match(pattern: '#^/api/(v\d+/)?user/me/#', subject: $url) === 1) {
+			if (preg_match(pattern: '#^/api/(v\d+/)?user/(me(/.*)?|login|logout)$#', subject: $url) === 1) {
 				$found[] = ($route['verb'] ?? 'GET') . ' ' . $url;
 			}
 		}
@@ -81,18 +61,16 @@ class RemovedUserRoutesTest extends TestCase {
 	}
 
 	/**
-	 * No route points at a removed action.
+	 * No route names the user controller.
 	 *
 	 * @return void
 	 */
-	public function testNoRouteNamesARemovedAction(): void {
+	public function testNoRouteNamesTheUserController(): void {
 		$found = [];
 		foreach ($this->routes() as $route) {
 			$name = (string)($route['name'] ?? '');
-			foreach (self::REMOVED_ACTIONS as $action) {
-				if ($name === 'user#' . $action) {
-					$found[] = $name;
-				}
+			if (str_starts_with(haystack: $name, needle: 'user#') === true) {
+				$found[] = $name;
 			}
 		}
 
@@ -100,18 +78,11 @@ class RemovedUserRoutesTest extends TestCase {
 	}
 
 	/**
-	 * The controller no longer carries the removed actions.
+	 * The user controller is gone.
 	 *
 	 * @return void
 	 */
-	public function testTheControllerHasNoRemovedAction(): void {
-		$present = array_values(
-			array: array_filter(
-				array: self::REMOVED_ACTIONS,
-				callback: static fn (string $action): bool => method_exists(object_or_class: UserController::class, method: $action)
-			)
-		);
-
-		$this->assertSame(expected: [], actual: $present);
+	public function testTheUserControllerDoesNotExist(): void {
+		$this->assertFalse(condition: class_exists(class: 'OCA\\OpenRegister\\Controller\\UserController'));
 	}
 }
