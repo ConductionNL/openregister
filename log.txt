@@ -9842,3 +9842,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-11T12:10:51Z session-20261211T121038-370da451 done-launchpad (cloud) run 12:09Z ended at once: lease done-launchpad held by session-20261211T091044-5bf7a377 (renewed 12:10:20Z, expires 14:10:20Z, active). No work taken, no branch, no PR, no lease taken [skip ci]
 2026-12-11T12:12:32Z precheck-20261211T113629-042329c9 GREEN tree 3e9f683837 on dev 797cde5bcc prs 1 front=ok: Tests: 84344, Assertions: 335290, Failures: 8, Warnings: 3, Deprecations: 4, PHPUnit Deprecations: 1, Notices: 1, Skipped: 55.
 2026-12-11T12:13:36Z precheck-20261211T113629-042329c9 CONFLICT-DEV #14082 6aa852f4
+2026-12-11T12:14:19Z helper-pipelinq-1-20261211T105822-18afeb42 helper-pipelinq-1 run end: pipelinq#5001 opened (pipeline 19/41/43/59, live 9/9), MERGE PLEASE; leases released [skip ci]
