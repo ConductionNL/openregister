@@ -42,5 +42,5 @@ The app's route table MUST NOT register a route under `/api/user/me/` (password,
 
 ## Cross-References
 
-- `auth-system` -- Authentication and the remaining profile routes
-- `account-self-service` -- The account page, which keeps only the scoped app password editor
+- `auth-system`: authentication and the remaining profile routes
+- `account-self-service`: the account page, which keeps only the scoped app password editor
