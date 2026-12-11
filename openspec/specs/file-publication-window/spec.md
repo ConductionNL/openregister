@@ -33,24 +33,28 @@ published and depublished at the same instant is not public.
 - **GIVEN** a file whose `published` is null
 - **WHEN** its publication state is evaluated
 - **THEN** it is not published, whatever its creation time.
+- @e2e exclude {no screen: no page reads or sets a file's publication window (the Files tab icons follow the share only); asserted by FilePublicationWindowTest::testAFileWithNoPublicationDateIsNotPublished}
 
 #### Scenario: A future publication date is not yet published
 
 - **GIVEN** a file published tomorrow
 - **WHEN** its publication state is evaluated today
 - **THEN** it is not published.
+- @e2e exclude {no screen: no page reads or sets a file's publication window; asserted by FilePublicationWindowTest::testAFuturePublicationDateIsNotYetPublished}
 
 #### Scenario: No depublication date means it stays published
 
 - **GIVEN** a published file whose `depublished` is null
 - **WHEN** its publication state is evaluated
 - **THEN** it is published.
+- @e2e exclude {no screen: no page reads or sets a file's publication window; asserted by FilePublicationWindowTest::testNoDepublicationDateMeansItStaysPublished}
 
 #### Scenario: A passed depublication date ends publication
 
 - **GIVEN** a file published yesterday and depublished this morning
 - **WHEN** its publication state is evaluated now
 - **THEN** it is not published.
+- @e2e exclude {no screen: no page reads or sets a file's publication window; asserted by FilePublicationWindowTest::testAPassedDepublicationDateEndsPublication}
 
 ### Requirement: A depublication date expires the public share (REQ-FPW-102)
 
@@ -68,6 +72,7 @@ depublication.
 
 - **WHEN** a file is published with no depublication date
 - **THEN** the share has no expiration.
+- @e2e exclude {no screen: the share row's expiration is not shown on any page; asserted by FileMapperPublishFileCharacterisationTest::testANewPublicationWritesAReadOnlyPublicLinkShare}
 
 ### Requirement: The file API reports the window, not the creation time (REQ-FPW-103)
 
@@ -84,3 +89,4 @@ The creation time remains available under `created`.
 - **WHEN** it is formatted
 - **THEN** `published` is null and `isPublished` is false
 - **AND** `created` carries its creation time.
+- @e2e exclude {no screen: the publication fields of a file's metadata are not shown on any page; asserted by FileFormattingHandlerOrMetadataTest::testWithoutAMapperThePublicationFieldsStayUnpublished and FilePublicationWindowTest::testAnUnpublishedFileSerialisesNulls}

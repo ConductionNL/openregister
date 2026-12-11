@@ -390,6 +390,13 @@ class ImportHandler {
 	private ShippedSeedContent $shippedContent;
 
 	/**
+	 * Keeps the administrator's fields of a seed object as stored (integriq#2459).
+	 *
+	 * @var AdministratorOwnedFields
+	 */
+	private AdministratorOwnedFields $administratorOwned;
+
+	/**
 	 * Creates the files, notes and tasks of a seed object.
 	 *
 	 * @var SeedRelatedItems
@@ -484,6 +491,7 @@ class ImportHandler {
 		$this->appDataPath = $appDataPath;
 		$this->objectService = $objectService;
 		$this->shippedContent = new ShippedSeedContent();
+		$this->administratorOwned = new AdministratorOwnedFields();
 		$this->relatedItems = new SeedRelatedItems(logger: $logger);
 		$this->duplicates = new ImportDuplicates(registerMapper: $this->registerMapper, schemaMapper: $this->schemaMapper, logger: $logger);
 		$this->shippedBaseline = new ShippedSchemaBaseline(guard: $schemaSteps->shippedGuard, logger: $logger);
@@ -4030,6 +4038,8 @@ class ImportHandler {
 			return $this->followShippedContent(seed: $seed, listed: $listed);
 		}
 
+		// The administrator's fields keep their stored values (integriq#2459).
+		$listed['data'] = $this->keepAdministratorOwned(seed: $seed, shipped: $objectData, stored: $existing);
 		$object = $this->saveListedObject(seed: $seed, save: $listed);
 		$this->rememberShippedVersion(seed: $seed, version: (string)$listed['importedVersion']);
 		$this->rememberShippedContent(seed: $seed, shipped: $objectData);
@@ -4062,6 +4072,7 @@ class ImportHandler {
 		$shipped = new ShippedSeed(content: $listed['data'], remembered: $remembered);
 		$follow  = $this->shippedContent->updateFrom(stored: $listed['existing'], shipped: $shipped);
 		if ($follow !== null) {
+			$follow = $this->keepAdministratorOwned(seed: $seed, shipped: $follow, stored: $listed['existing']);
 			$object = $this->saveListedObject(seed: $seed, save: ['data' => $follow, 'uuid' => $listed['uuid']]);
 			$this->rememberShippedContent(seed: $seed, shipped: $listed['data']);
 			return $object;
@@ -4087,6 +4098,25 @@ class ImportHandler {
 		);
 		return null;
 	}//end followShippedContent()
+
+	/**
+	 * The object to write over a stored seed, with the administrator's fields as stored.
+	 *
+	 * @param ListedSeed           $seed    The listed object's target.
+	 * @param array<string, mixed> $shipped The object to write.
+	 * @param array<string, mixed> $stored  The stored object.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md
+	 */
+	private function keepAdministratorOwned(ListedSeed $seed, array $shipped, array $stored): array {
+		return $this->administratorOwned->keep(
+			shipped: $shipped,
+			stored: $stored,
+			properties: $seed->schema->getProperties()
+		);
+	}//end keepAdministratorOwned()
 
 	/**
 	 * The ledger of the versions the seed objects were last shipped at.

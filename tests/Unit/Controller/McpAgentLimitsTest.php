@@ -253,7 +253,7 @@ class McpAgentLimitsTest extends TestCase {
 			$this->createMock(McpResourcesService::class),
 			$logger,
 			$this->aliceSession(),
-			new McpAgentScope($agentMapper, new ToolGrantResolver(), $tools, $cacheFactory, $logger, $specialRights),
+			new McpAgentScope($agentMapper, new ToolGrantResolver(), $tools, $cacheFactory, $logger, $specialRights, $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\ToolCallAuditInterface::class)),
 		);
 	}
 

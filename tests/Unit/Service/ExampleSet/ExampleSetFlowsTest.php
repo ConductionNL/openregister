@@ -128,6 +128,10 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * @uses   \OCA\OpenRegister\Db\FlowVersion
  * @uses   \OCA\OpenRegister\Event\ExampleSetInstalledEvent
  * @uses   \OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallInput
+ * @uses \OCA\OpenRegister\Db\Flow\FlowJson
+ * @uses \OCA\OpenRegister\Db\TypedFieldsJson
+ * @uses \OCA\OpenRegister\Service\Flow\FlowDefinitions
+ * @uses \OCA\OpenRegister\Service\Flow\FlowRunSeeds
  */
 class ExampleSetFlowsTest extends ExampleSetTestCase {
 	/**

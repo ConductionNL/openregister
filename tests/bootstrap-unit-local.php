@@ -29,6 +29,12 @@ define('PHPUNIT_RUN', 1);
 
 require_once __DIR__ . '/../vendor/autoload.php';
 
+// The namespaced function shadows (tests/Support/FunctionShadow.php), as in
+// bootstrap-unit.php. Loaded before any lib class runs: PHP caches where an
+// unqualified call resolves on its first run.
+require_once __DIR__ . '/Support/FunctionShadow.php';
+\OCA\OpenRegister\Tests\Support\FunctionShadow::loadShadows();
+
 // Register OCP + NCU stub namespaces from nextcloud/ocp. The stub package
 // ships PHP files but no PSR-4 in its own composer.json — outside the NC
 // runtime nothing registers them. Add the path manually so PHPUnit's mock

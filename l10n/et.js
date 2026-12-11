@@ -4837,6 +4837,8 @@ OC.L10N.register(
     "This message is not part of a conversation" : "See sõnum ei kuulu ühtegi vestlusesse",
     "This migration pack does not exist." : "Seda migratsioonipaketti pole olemas.",
     "This object has no materialised attribute-provenance map." : "Sellel objektil puudub materialiseeritud atribuutide päritolukaart.",
+    "This object is locked by {user}" : "Selle objekti on lukustanud {user}",
+    "This object is locked by {user} for process {process}" : "Selle objekti on lukustanud {user} protsessi {process} jaoks",
     "This object is locked by {user} for process {process} until {date}" : "Selle objekti on lukustanud {user} protsessi {process} jaoks kuni {date}",
     "This object is locked by {user} until {date}" : "Selle objekti on lukustanud {user} kuni {date}",
     "This operation may take some time to complete." : "See võib veidi aega võtta.",

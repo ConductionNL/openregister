@@ -28,6 +28,7 @@ namespace OCA\OpenRegister\Tests\Unit\Files\Service\File\Sanitizer;
 
 use OCA\OpenRegister\Exception\SanitizationException;
 use OCA\OpenRegister\Files\Service\File\Sanitizer\DocxSanitizer;
+use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use PHPUnit\Framework\TestCase;
 use ZipArchive;
 
@@ -68,6 +69,7 @@ class DocxSanitizerTest extends TestCase {
 	 * @return void
 	 */
 	protected function tearDown(): void {
+		FunctionShadow::reset();
 		foreach ($this->tempFiles as $path) {
 			if (file_exists($path) === true) {
 				unlink($path);
@@ -238,6 +240,27 @@ class DocxSanitizerTest extends TestCase {
 		$this->assertStringContainsString('DATE', $document);
 		$zip->close();
 	}//end testFieldCodesStripped()
+
+	/**
+	 * A field instruction that cannot be cut into words names no field, so no field is stripped.
+	 *
+	 * @return void
+	 */
+	public function testAnInstructionThatCannotBeSplitStripsNoField(): void {
+		FunctionShadow::override(
+			'preg_split',
+			static fn (array $args, callable $real): mixed => $args[0] === '/\s+/' ? false : $real(...$args)
+		);
+		$path = $this->buildFixture();
+		$this->sanitizer->sanitize($path, $path);
+
+		$zip      = $this->open($path);
+		$document = $zip->getFromName('word/document.xml');
+		$zip->close();
+
+		$this->assertStringContainsString('CACHED-AUTHOR', $document);
+		$this->assertStringContainsString('CACHED-USERNAME', $document);
+	}//end testAnInstructionThatCannotBeSplitStripsNoField()
 
 	/**
 	 * Hyperlinks flattened; external rels entry removed; text kept.

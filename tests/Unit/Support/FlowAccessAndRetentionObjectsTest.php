@@ -31,7 +31,6 @@ use OCA\OpenRegister\Service\Flow\FlowStateHandle;
 use OCA\OpenRegister\Service\Flow\Nodes\FlowStateStep;
 use OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteOptions;
 use OCA\OpenRegister\Service\Gdpr\Subject\SubjectRetentionGate;
-use OCA\OpenRegister\Service\Rbac\CallerContext;
 use OCA\OpenRegister\Service\Rbac\LinkInvitation;
 use OCA\OpenRegister\Service\Rbac\LinkProtection;
 use OCA\OpenRegister\Service\RetentionServiceInterface;
@@ -50,7 +49,6 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Service\Rbac\LinkInvitation
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Service\Flow\FlowStateHandle
- * @uses \OCA\OpenRegister\Service\Rbac\CallerContext
  * @uses \OCA\OpenRegister\Service\Rbac\LinkProtection
  */
 final class FlowAccessAndRetentionObjectsTest extends TestCase {
@@ -69,7 +67,8 @@ final class FlowAccessAndRetentionObjectsTest extends TestCase {
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 		return new FlowAccess(
-			new CallerContext($session, ($groups ?? $this->createMock(IGroupManager::class))),
+			$session,
+			($groups ?? $this->createMock(IGroupManager::class)),
 			($actions ?? $this->createMock(ActionCheckInterface::class))
 		);
 	}
