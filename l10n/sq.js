@@ -4837,6 +4837,8 @@ OC.L10N.register(
     "This message is not part of a conversation" : "Ky mesazh nuk është pjesë e një bisede",
     "This migration pack does not exist." : "Kjo paketë migrimi nuk ekziston.",
     "This object has no materialised attribute-provenance map." : "Ky objekt nuk ka hartë të materializuar të prejardhjes së atributeve.",
+    "This object is locked by {user}" : "Ky objekt është kyçur nga {user}",
+    "This object is locked by {user} for process {process}" : "Ky objekt është kyçur nga {user} për procesin {process}",
     "This object is locked by {user} for process {process} until {date}" : "Ky objekt është kyçur nga {user} për procesin {process} deri më {date}",
     "This object is locked by {user} until {date}" : "Ky objekt është kyçur nga {user} deri më {date}",
     "This operation may take some time to complete." : "Ky operacion mund të zgjasë pak.",

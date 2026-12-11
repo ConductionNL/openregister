@@ -55,8 +55,8 @@ use Throwable;
  * @covers \OCA\OpenRegister\Service\SchemaDeletionService
  * @uses \OCA\OpenRegister\Db\AuditTrail
  * @uses \OCA\OpenRegister\Db\AuditTrail\NamedActor
- * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent
- * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntryOptions
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Db\Register
  * @uses \OCA\OpenRegister\Db\RegisterSchema
@@ -220,11 +220,10 @@ $key = $register->getId() . '_' . $schema->getId();
 		});
 
 		$audit = $this->createMock(AuditTrailMapper::class);
-		$audit->method('recordObjectEvent')->willReturnCallback(AuditTrailEvents::positional(function ($object, $action, $context = []) {
+		$audit->method('writeObjectEvent')->willReturnCallback(AuditTrailEvents::positional(function ($object, $action, $context = []) {
 			$this->trace[] = 'audit ' . $action . ' ' . $object->getUuid();
 			unset($context['snapshot']);
 			$this->audits[] = [$action, $object->getUuid(), $context];
-			return new AuditTrail();
 		}));
 
 		$logger = $this->createMock(LoggerInterface::class);

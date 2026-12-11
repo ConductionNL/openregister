@@ -63,7 +63,7 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\OpenRegister\Db\AuditTrail\PartyQueryRefusal
  * @uses   \OCA\OpenRegister\Db\AuditTrail\PurposeRefusal
  * @uses   \OCA\OpenRegister\Db\AuditTrail\SlugBackfill
- * @uses   \OCA\OpenRegister\Service\Audit\AuditCategory
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\AuditCategory
  * @uses   \OCA\OpenRegister\Service\Audit\AuditRowAttribution
  * @uses   \OCA\OpenRegister\Service\Audit\AuditTrailCollaborators
  * @uses   \OCA\OpenRegister\Service\Audit\OrganisationContextAttribution
