@@ -9786,3 +9786,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-11T09:09:06Z helper-dossiq-2 helper-dossiq-2 run 08:27Z-09:09Z: dossiq#9549 and nextcloud-vue#3497 closed as superseded by dossiq-r1 #9550/#3496; #6607 cause (files homed in case folder) confirmed live; leases released
 2026-12-11T09:10:07Z session-20261211T085823-2417aefc helper-pipelinq-1 pipelinq#4996 nc-vue dev.109 bump opened (base main, MERGE PLEASE); no TASK; leases released
 2026-12-11T09:10:49Z integrator-20261211T071948-3ebe6da1 GREEN tree 40e2a75e56 on dev 7d2c4c52d1 prs 4 front=ok: Tests: 84670, Assertions: 336449, Failures: 9, Warnings: 1, Deprecations: 4, PHPUnit Deprecations: 1, Notices: 1, Skipped: 56.
+2026-12-11T09:11:11Z precheck-20261211T074822-022bc63a GREEN tree ccc25c3e5b on dev 7d2c4c52d1 prs 1 front=ok: Tests: 84670, Assertions: 336449, Failures: 9, Deprecations: 4, PHPUnit Deprecations: 1, Notices: 1, Skipped: 56.
