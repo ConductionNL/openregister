@@ -122,3 +122,4 @@
 - 2026-12-11T02:43:00Z PR nextcloud-vue#3482 (CnCollectivesTab markdown preview folded when long; cov-pw-6 NOTE) MERGE PLEASE; jest 191 green, eslint
 - 2026-12-11T02:47:19Z PR nextcloud-vue#3483 (analytics tab/card chart from NC Analytics data, 5-min dashboard refresh; cov-pw-6 NOTE) MERGE PLEASE; jest 111 suites/788 green
 - 2026-12-11T03:05:16Z MERGED openregister#14700 (43ed5ff7, [skip ci]): PollLinkService linked polls carry per-option yes/no/maybe + ownAnswer + tally; phpunit PollLink* 125 green, read golden re-recorded; not live. PR nextcloud-vue#3487 (CnPollsTab tally line + own answer) MERGE PLEASE
+- 2026-12-11T03:08:55Z MERGED openregister#14702 (891c653c, [skip ci]): DSAR case buttons follow the schema's declared lifecycle (cov-pw-7 03:03Z item 2); jest avg store+views 98 green; not live
