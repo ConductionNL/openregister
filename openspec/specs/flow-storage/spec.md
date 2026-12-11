@@ -109,6 +109,7 @@ without an OpenRegister change.
 - **WHEN** the schedule fires
 - **THEN** no run is created, and the flow's `status` is `error`
 - **AND** the refusal is not limited to the manual-run endpoint
+- @e2e exclude {no screen: the cron tick is the FlowScheduleService background job firing due flows, and the refusal is FlowRunVersionPin's server-side queue check, no page in src/ fires a schedule or shows its skip; asserted by FlowScheduleRefusalsGoldenTest::testADeadEndFlowIsSkippedAndReported and FlowDeadEndVerdictTest::testDeadEndsMarkTheFlowInError}
 
 ### Requirement: A flow carries its own status (REQ-FS-011)
 

@@ -181,6 +181,11 @@ class DelegationController extends Controller {
 			return new JSONResponse(['error' => 'Not signed in.'], Http::STATUS_UNAUTHORIZED);
 		}
 
+		$overUser = trim((string)($this->request->getParams()['actingAs'] ?? ''));
+		if ($overUser !== '' && $overUser !== $caller) {
+			return $this->grantsOverUser(caller: $caller, actingAs: $overUser);
+		}
+
 		return new JSONResponse(
 			[
 				'awaitingMyAnswer' => $this->describeAll(grants: $this->grants->findAwaitingAnswerBy(actingAs: $caller)),
@@ -189,6 +194,34 @@ class DelegationController extends Controller {
 			]
 		);
 	}//end index()
+
+	/**
+	 * Every grant over one user, for an administrator auditing who may act as them.
+	 *
+	 * Only an administrator may ask about somebody else; anyone else gets 403.
+	 *
+	 * @param string $caller   The signed-in user.
+	 * @param string $actingAs The user whose grants are listed.
+	 *
+	 * @return JSONResponse The grants over that user.
+	 *
+	 * @spec openspec/specs/delegation-grants/spec.md#requirement-a-grant-must-be-recorded-with-its-provenance-and-reason
+	 */
+	private function grantsOverUser(string $caller, string $actingAs): JSONResponse {
+		if ($this->isAdmin(uid: $caller) === false) {
+			return new JSONResponse(
+				['error' => 'Only an administrator may list the grants over another user.'],
+				Http::STATUS_FORBIDDEN
+			);
+		}
+
+		return new JSONResponse(
+			[
+				'actingAs' => $actingAs,
+				'overUser' => $this->describeAll(grants: $this->grants->findGrantsOver(actingAs: $actingAs)),
+			]
+		);
+	}//end grantsOverUser()
 
 	/**
 	 * Ask a person to let you act as them.
