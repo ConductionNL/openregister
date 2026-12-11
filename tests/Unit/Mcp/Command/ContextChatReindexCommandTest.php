@@ -47,6 +47,8 @@ use Symfony\Component\Console\Output\BufferedOutput;
  * @uses   \OCA\OpenRegister\Db\Schema
  * @uses \OCA\OpenRegister\Db\SchemaCatalog
  * @uses \OCA\OpenRegister\Mcp\Command\ReindexScope
+ * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
 class ContextChatReindexCommandTest extends TestCase {
 
