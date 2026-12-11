@@ -40,6 +40,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Flow;
 
+use UnexpectedValueException;
+
 /**
  * Splits a step's input on its condition and accounts for the result.
  */
@@ -131,7 +133,7 @@ final class FlowStepCondition {
 
 		$problem = self::problemWith(step: $step);
 		if ($problem !== null) {
-			throw new \UnexpectedValueException($problem);
+			throw new UnexpectedValueException($problem);
 		}
 
 		return new self(logic: $step[self::CONDITION], mode: (string)$step[self::MODE]);
