@@ -23,6 +23,7 @@ namespace OCA\OpenRegister\Db\Schema;
 use Exception;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\ObjectSourceQueryRefusedException;
+use OCA\OpenRegister\Kernel\Contracts\Core\CalendarDateDeclarationCheckInterface;
 use OCA\OpenRegister\Kernel\Contracts\SchemaConfigurationCheckInterface;
 
 /**
@@ -45,6 +46,21 @@ use OCA\OpenRegister\Kernel\Contracts\SchemaConfigurationCheckInterface;
 final class ConfigurationCheck implements SchemaConfigurationCheckInterface {
 
 	/**
+	 * Constructor.
+	 *
+	 * @param CalendarDateDeclarationCheckInterface|null $calendarDates The check of a calendar-provider block's declared
+	 *                                                                  dates, contributed by Processes (bound in its
+	 *                                                                  registrar); null checks only the block's
+	 *                                                                  required fields.
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/tasks.md
+	 */
+	public function __construct(
+		private readonly ?CalendarDateDeclarationCheckInterface $calendarDates = null
+	) {
+	}//end __construct()
+
+	/**
 	 * The configuration a schema write would store: the kept keys, null when none is kept.
 	 *
 	 * @param array<string, mixed>      $configuration The configuration as declared.
@@ -61,7 +77,7 @@ final class ConfigurationCheck implements SchemaConfigurationCheckInterface {
 			return null;
 		}
 
-		$validated = (new ConfigurationValidator(properties: $properties))->validate(configuration: $configuration);
+		$validated = (new ConfigurationValidator(properties: $properties, calendarDates: $this->calendarDates))->validate(configuration: $configuration);
 
 		return self::nullWhenEmpty(validated: $validated);
 	}//end checked()
@@ -127,7 +143,7 @@ final class ConfigurationCheck implements SchemaConfigurationCheckInterface {
 			return;
 		}
 
-		$validator = new ConfigurationValidator(properties: $schema->getProperties());
+		$validator = new ConfigurationValidator(properties: $schema->getProperties(), calendarDates: $this->calendarDates);
 		try {
 			$validated = $validator->validate(configuration: $unchecked['configuration']);
 		} catch (ObjectSourceQueryRefusedException $refusal) {

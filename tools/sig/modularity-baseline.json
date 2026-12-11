@@ -690,6 +690,7 @@
   "lib/Kernel/Contracts/ObjectMergerInterface.php",
   "lib/Kernel/Contracts/ObjectMigration.php",
   "lib/Kernel/Contracts/ObjectNameCacheInterface.php",
+  "lib/Kernel/Contracts/ObjectNamesByUuidInterface.php",
   "lib/Kernel/Contracts/ObjectOperationsInterface.php",
   "lib/Kernel/Contracts/ObjectPropertyHistoryInterface.php",
   "lib/Kernel/Contracts/ObjectReadCheckInterface.php",
@@ -1373,12 +1374,12 @@
   "lib/Support/UnknownFilterKeys.php"
  ],
  "exposed_loc": {
-  "Compliance": 4969,
+  "Compliance": 4946,
   "Configuration": 896,
-  "Core": 26241,
+  "Core": 26264,
   "Files": 1083,
   "Integrations": 5199,
-  "Kernel": 10776,
+  "Kernel": 10782,
   "Notifications": 1374,
   "Platform": 0,
   "Processes": 2123,
@@ -1751,6 +1752,7 @@
   "lib/Kernel/Contracts/ObjectMergerInterface.php",
   "lib/Kernel/Contracts/ObjectMigration.php",
   "lib/Kernel/Contracts/ObjectNameCacheInterface.php",
+  "lib/Kernel/Contracts/ObjectNamesByUuidInterface.php",
   "lib/Kernel/Contracts/ObjectOperationsInterface.php",
   "lib/Kernel/Contracts/ObjectPropertyHistoryInterface.php",
   "lib/Kernel/Contracts/ObjectReadCheckInterface.php",
@@ -1972,7 +1974,7 @@
   "lib/Support/RouteUrlTemplate.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 12636,
- "total_loc": 550629,
+ "kernel_loc": 12642,
+ "total_loc": 550707,
  "violation_degree": 0.0049
 }
