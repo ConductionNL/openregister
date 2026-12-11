@@ -412,6 +412,13 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 * This helper method determines if the current logged-in user belongs to the 'admin' group,
 	 * which allows bypassing RBAC and multitenancy restrictions.
 	 *
+	 * The bypass is deliberate instance-administrator behaviour: on this controller's object
+	 * routes (listing, cross-table search, read, write) a Nextcloud administrator sees and edits
+	 * the objects of every organisation. The `multitenancy.saasMode` and
+	 * `multitenancy.adminOverride` settings do not narrow it; they govern the organisation
+	 * filter of callers that reach the mapper with multitenancy on. A request made with a
+	 * scoped token is never treated as an administrator.
+	 *
 	 * @return bool True if user is admin, false otherwise
 	 *
 	 * @psalm-return   bool

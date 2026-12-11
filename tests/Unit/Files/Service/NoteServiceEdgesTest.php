@@ -29,7 +29,7 @@ use OCA\OpenRegister\Files\Service\NoteAccounts;
 use OCA\OpenRegister\Files\Service\NoteService;
 use OCA\OpenRegister\Files\Service\NoteVersionService;
 use OCA\OpenRegister\Kernel\Contracts\Value\NoteDraft;
-use OCA\OpenRegister\Notifications\Service\TimelineVisibilityServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectTimelineInterface;
 use OCP\Comments\IComment;
 use OCP\Comments\ICommentsManager;
 use OCP\Comments\NotFoundException as CommentsNotFoundException;
@@ -90,7 +90,7 @@ class NoteServiceEdgesTest extends TestCase {
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($handler);
 
-		$visibility = $this->createMock(TimelineVisibilityServiceInterface::class);
+		$visibility = $this->createMock(ObjectTimelineInterface::class);
 		$visibility->method('normalise')->willReturnCallback(static fn (?string $value): string => ($value ?? 'internal'));
 		$visibility->method('filterRows')->willReturnArgument(0);
 

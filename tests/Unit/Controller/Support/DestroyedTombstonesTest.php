@@ -103,7 +103,7 @@ class DestroyedTombstonesTest extends TestCase {
 	}
 
 	public function testOnlyAuditTrailEntriesTheAuthorizerReturnsBecomeTombstones(): void {
-		$other = new class implements \OCA\OpenRegister\Kernel\Contracts\Core\AuditRecordInterface {
+		$other = new class implements \OCA\OpenRegister\Kernel\Contracts\AuditRecordInterface {
 		};
 		$this->authorizer = $this->createMock(DeletedObjectAuthorizerInterface::class);
 		$this->authorizer->method('readableDestructionRecords')->willReturnCallback(

@@ -20,6 +20,7 @@ namespace OCA\OpenRegister\Tests\Unit\Files;
 
 use Exception;
 use OCA\OpenRegister\Db\UploadSession;
+use OCA\OpenRegister\Exception\FileActionRefusedException;
 use OCA\OpenRegister\Files\Controller\Support\FileAccessCheck;
 use OCA\OpenRegister\Files\Controller\Support\FileObjectRoute;
 use OCA\OpenRegister\Files\Controller\Support\FileTransfer;
@@ -31,6 +32,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Files\Controller\Support\FileTransfer
  * @covers \OCA\OpenRegister\Files\Controller\Support\FileAccessCheck
  * @uses \OCA\OpenRegister\Files\Controller\Support\FileObjectRoute
+ * @uses \OCA\OpenRegister\Exception\FileActionRefusedException
  */
 final class UploadPartsAndFileTransferTest extends TestCase {
 
@@ -91,16 +93,19 @@ final class UploadPartsAndFileTransferTest extends TestCase {
 		$this->assertSame(200, $move->successStatus());
 	}//end testCopyAndMoveDifferInActionAndStatus()
 
-	public function testFailureStatusReadsTheMessage(): void {
+	public function testFailureStatusReadsTheRefusalType(): void {
 		$copy = new FileTransfer(new FileObjectRoute('r', 's', 'o'), 42);
 		$move = $copy->asMove();
 
-		$this->assertSame(404, $copy->failureStatus(new Exception('Target object not found')));
-		$this->assertSame(404, $move->failureStatus(new Exception('file not found, locked')));
-		$this->assertSame(423, $move->failureStatus(new Exception('file is locked')));
-		$this->assertSame(400, $copy->failureStatus(new Exception('file is locked')));
+		$this->assertSame(404, $copy->failureStatus(new FileActionRefusedException('Target object not found', FileActionRefusedException::NOT_FOUND)));
+		$this->assertSame(423, $move->failureStatus(new FileActionRefusedException('file is locked', FileActionRefusedException::LOCKED)));
+		$this->assertSame(403, $move->failureStatus(new FileActionRefusedException('no', FileActionRefusedException::FORBIDDEN)));
+		$this->assertSame(400, $copy->failureStatus(new FileActionRefusedException('bad name')));
+		// The message text no longer decides: a plain exception is a bad request, whatever it says.
+		$this->assertSame(400, $copy->failureStatus(new Exception('Target object not found')));
+		$this->assertSame(400, $move->failureStatus(new Exception('file is locked')));
 		$this->assertSame(400, $move->failureStatus(new Exception('disk full')));
-	}//end testFailureStatusReadsTheMessage()
+	}//end testFailureStatusReadsTheRefusalType()
 
 	public function testAccessCheckDefaultsAndBuilders(): void {
 		$route = new FileObjectRoute('r', 's', 'o');
