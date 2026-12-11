@@ -105,6 +105,10 @@ Work the categories in roughly volume-descending order so the baseline shrinks v
       and AuditTrailMapper::tombstoneWhere CountInLoopExpression (windowFull) are gone. Left outside the baseline there:
       MagicBulkHandler::prepareObjectsForDynamicTable length 102 (fixed in slice 12: withRelations), FlowWebhookController constructor 10 parameters,
       MagicObjectDeletionInterface::deleteAllIn boolean flag (interface signature), and class-level StaticAccess/coupling/size.
+      Slice 13 (or-r1, 11 Dec): lib/Service subdirectories scanned against the baseline (method-level findings only).
+      ObjectSearchResultFormatter::localised CC 12 / NPath 256 gone (decodedLanguageMap, fromLanguageMap). Left there:
+      AnonymiqRegionDetector::detect CC 12, ImageRedactionService::runDetector CC 11, PdfImageBurner::raster CC 11 and
+      ascii85 CC 11 / NPath 304, and BooleanArgumentFlag on AuthorizationColumn, ObjectGrants::claim, createObjectFilesZip, createZip.
       Slices 1-3 (or-x8 run 13, 6 Dec; #13116 #13123 #13126): TooManyFields. IdentifierSchemeRun, SyncRecord, FederatedShare,
       SchemaRun and Source carry a reasoned entity suppression (one property per column, as CaseItem), three baseline entries
       dropped; BulkSaveRun 16 -> 14 fields (BulkSaveTimings); SchemaMapper 16 -> 14 (SchemaRequestMemo). Left outside the
