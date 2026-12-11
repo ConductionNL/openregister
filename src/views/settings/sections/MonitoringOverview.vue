@@ -28,10 +28,10 @@
 				<thead>
 					<tr>
 						<th scope="col">
-							{{ t('openregister', 'Name') }}
+							{{ t('openregister', 'Health check') }}
 						</th>
 						<th scope="col">
-							{{ t('openregister', 'Status') }}
+							{{ t('openregister', 'Outcome') }}
 						</th>
 					</tr>
 				</thead>
@@ -85,7 +85,7 @@
 								{{ t('openregister', 'Threshold') }}
 							</th>
 							<th scope="col">
-								{{ t('openregister', 'Status') }}
+								{{ t('openregister', 'Outcome') }}
 							</th>
 						</tr>
 					</thead>
@@ -103,7 +103,7 @@
 				</table>
 			</SettingsSection>
 
-			<SettingsSection id="monitoring-totals" :name="t('openregister', 'Totals')">
+			<SettingsSection id="monitoring-totals" :name="t('openregister', 'Contents')">
 				<div class="monitoring-overview__tiles">
 					<div v-for="total in totals" :key="total.key" class="monitoring-overview__tile">
 						<span class="monitoring-overview__tile-label">{{ total.label }}</span>

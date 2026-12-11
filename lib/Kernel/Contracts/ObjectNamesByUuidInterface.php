@@ -26,7 +26,7 @@ namespace OCA\OpenRegister\Kernel\Contracts;
  * asks here instead of one find per object. No RBAC or tenant filter: the caller
  * has already decided what it may show. Soft-deleted and missing objects are nameless.
  *
- * @spec openspec/changes/audit-report-names-in-one-read/tasks.md
+ * @spec openspec/changes/archive/2026-12-11-audit-report-names-in-one-read/tasks.md
  */
 interface ObjectNamesByUuidInterface {
 
@@ -39,7 +39,7 @@ interface ObjectNamesByUuidInterface {
 	 *
 	 * @throws \Throwable When the read fails.
 	 *
-	 * @spec openspec/changes/audit-report-names-in-one-read/tasks.md
+	 * @spec openspec/changes/archive/2026-12-11-audit-report-names-in-one-read/tasks.md
 	 */
 	public function namesByUuid(array $uuids): array;
 }//end interface
