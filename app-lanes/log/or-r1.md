@@ -12,3 +12,4 @@
 - 2026-12-11T08:20:13Z MERGED openregister#14733 (#2479 part 2: 30 tests list built app classes in #[UsesClass] + CoverageMetadataListsBuiltClassesTest sweep; finished or-a5's branch, +ViewServiceGalleryTailTest new on main; sweep green). Lease released [skip ci]
 - 2026-12-11T08:31:52Z MERGED openregister#14737 (object-page-shares-its-context-reads 2.2 ticked on the sandbox reference stack nginx+php-fpm+MariaDB+Redis, NC 34.0.7: plain deep link 10/10 calls both builds; context reads held 1.5 s: before 13 calls (registers 2, schemas 2, ?register= 1), after 10 (1/1/0); change archived, @spec repointed) [skip ci]
 - 2026-12-11T08:32:44Z START schedule-owner-notice (cov-pw-7 item 4b) branch app-lane/or-r1/schedule-owner-notice [skip ci]
+- 2026-12-11T08:33:01Z schedule-owner-notice: already on main (#14711), no branch pushed, lease released [skip ci]
