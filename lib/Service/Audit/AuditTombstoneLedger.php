@@ -125,6 +125,8 @@ class AuditTombstoneLedger implements AuditTombstoneLedgerInterface {
 	 * @return int The tombstones recorded as pre-ledger; 0 when adopted before.
 	 *
 	 * @spec openspec/specs/audit-hash-chain/spec.md#requirement-a-tombstone-shall-be-proven-by-the-tombstone-ledger
+	 *
+	 * @SuppressWarnings(PHPMD.CountInLoopExpression) paging loop: the count is a new page on every pass.
 	 */
 	public function adopt(): int {
 		if ($this->isAdopted() === true) {
@@ -219,6 +221,8 @@ class AuditTombstoneLedger implements AuditTombstoneLedgerInterface {
 	 * @return array{valid: bool, entriesVerified: int, brokenAt: int|null, unkeyedEntries: int}
 	 *
 	 * @spec openspec/specs/audit-hash-chain/spec.md#requirement-a-tombstone-shall-be-proven-by-the-tombstone-ledger
+	 *
+	 * @SuppressWarnings(PHPMD.CountInLoopExpression) paging loop: the count is a new page on every pass.
 	 */
 	public function verify(): array {
 		$walk = ['previousHash' => $this->genesisHash(), 'seenKeyed' => false, 'verified' => 0, 'unkeyed' => 0, 'brokenAt' => null];

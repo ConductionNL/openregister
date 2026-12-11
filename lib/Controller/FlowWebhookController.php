@@ -248,6 +248,23 @@ class FlowWebhookController extends Controller {
 	}//end queue()
 
 	/**
+	 * The run id stored for a delivery key: from the distributed cache when there is one, else from the delivery store.
+	 *
+	 * @param string $token       The webhook token.
+	 * @param string $deliveryKey The delivery key.
+	 *
+	 * @return mixed The stored run id, or null.
+	 */
+	private function rememberedRunId(string $token, string $deliveryKey): mixed {
+		if ($this->caches->isAvailable() === true || $this->deliveries === null) {
+			return $this->caches->createDistributed('openregister-flow-hooks')->get($deliveryKey);
+		}
+
+		$found = $this->deliveries->remembered(scope: self::DELIVERY_SCOPE, key: $deliveryKey, binding: self::deliveryBinding(token: $token));
+		return ($found['answer']['runId'] ?? null);
+	}//end rememberedRunId()
+
+	/**
 	 * The run a delivery id already started, or null.
 	 *
 	 * Read from the distributed cache when one is configured, otherwise from
@@ -262,12 +279,7 @@ class FlowWebhookController extends Controller {
 	 * @spec openspec/changes/flow-calendar-and-webhook-triggers/specs/flow-engine/spec.md#requirement-an-incoming-webhook-trigger-starts-a-flow-from-a-signed-call-by-another-system
 	 */
 	private function seenDelivery(string $token, string $deliveryKey): ?string {
-		if ($this->caches->isAvailable() === true || $this->deliveries === null) {
-			$runId = $this->caches->createDistributed('openregister-flow-hooks')->get($deliveryKey);
-		} else {
-			$found = $this->deliveries->remembered(scope: self::DELIVERY_SCOPE, key: $deliveryKey, binding: self::deliveryBinding(token: $token));
-			$runId = ($found['answer']['runId'] ?? null);
-		}
+		$runId = $this->rememberedRunId(token: $token, deliveryKey: $deliveryKey);
 
 		if (is_string($runId) === false || $runId === '') {
 			return null;
