@@ -532,3 +532,4 @@
 2026-12-11T09:28:27Z helper-dossiq-1 run end: dossiq nothing startable (14 gated, dev.110 bump waits on nextcloud-vue Release); helped portaliq, merged portaliq#4153 (PtOverview all-link counts). [skip ci]
 2026-12-11T09:33:16Z b-thematiq (cloud builder) idle, no merge, lease, branch or PR taken: unchanged since 08:33Z run (development 6feb61df; open changes baarn-square-dossiq and kvk-detail-header-card are other lanes'; no cloud/b-thematiq PR; new #3269 #3270 are done-thematiq's). BUILDER-LANE line 1 bars cloud thematiq work; repurpose list empty. Routine has nothing to do: repin or disable. [skip ci]
 2026-12-11T09:33:31Z live-thematiq-1 progress: NC 34.0.7 sandbox (SQLite+APCu+imagick, php -S), OR main, launchpad main, thematiq main ee44f158 (#3263-#3268). Full e2e re-verify running. [skip ci]
+2026-12-11T09:44:00Z perf-K1 merged opencatalogi#3676: style recalc Search 93/83/81 -> 65/75/79 ms, shared-nc-vue 2.62 -> 2.44 MB JS
