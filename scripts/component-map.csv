@@ -1775,7 +1775,7 @@ Notifications/Service/Timeline/TimelinePermissionException.php,6,Notifications,N
 Notifications/Service/Timeline/TimelineValidationException.php,14,Notifications,Notifications,Notifications/Service/Timeline/TimelineValidationException.php,0,,Notifications
 Notifications/Service/Timeline/TimelineWriteService.php,168,Notifications,Notifications,Notifications/Service/Timeline/TimelineWriteService.php,1,,Notifications
 Notifications/Service/TimelineVisibilityService.php,133,Notifications,Notifications,Notifications/Service/TimelineVisibilityService.php,0,219,Notifications
-Notifications/Service/TimelineVisibilityServiceInterface.php,13,Notifications,Notifications,Notifications/Service/TimelineVisibilityServiceInterface.php,0,,Kernel
+Notifications/Service/TimelineVisibilityServiceInterface.php,13,Notifications,Notifications,Notifications/Service/TimelineVisibilityServiceInterface.php,0,,Notifications
 Notifications/Service/WebPush/HexIconService.php,152,Notifications,Notifications,Notifications/Service/WebPush/HexIconService.php,0,,Notifications
 Notifications/Service/WebPush/WebPushService.php,97,Notifications,Notifications,Notifications/Service/WebPush/WebPushService.php,0,,Notifications
 Notifications/Service/Webhook/CloudEventFormatter.php,120,Notifications,Notifications,Notifications/Service/Webhook/CloudEventFormatter.php,0,235,Integrations
@@ -3973,7 +3973,7 @@ Db/ApiCall/ApiCallPeriod.php,,Db,,,,,Integrations
 Db/ApiCallKey.php,,Db,,,,,Integrations
 Db/ApiCallKeys.php,,Db,,,,,Integrations
 Db/ApiCallRecordMapperInterface.php,,Db,,,,,Integrations
-Db/ApplicationMapperInterface.php,,Db,,,,,Integrations
+Db/ApplicationMapperInterface.php,,Db,,,,,Configuration
 Db/AuditFlowAttributionInterface.php,,Db,,,,,Compliance
 Db/AuditTrailPageQueryInterface.php,,Db,,,,,Compliance
 Db/AuditTrail/ActionLookupOptions.php,,Db,,,,,Core
@@ -4598,15 +4598,15 @@ Service/Authorization/GrantCeiling.php,,Service,,,,,Core
 Service/Authorization/GrantedRight.php,,Service,,,,,Core
 Service/Authorization/MachineCredentialService.php,,Service,,,,,Core
 Service/Authorization/ServiceAccountRequest.php,,Service,,,,,Core
-Service/Anonymisation/TextDisclosureSource.php,,Service,,,,,Compliance
-Service/Anonymisation/TextDisclosureRecorder.php,,Service,,,,,Compliance
+Service/Anonymisation/TextDisclosureSource.php,,Service,,,,,Files
+Service/Anonymisation/TextDisclosureRecorder.php,,Service,,,,,Files
 Service/Anonymisation/PipelineSteps.php,,Service,,,,,Compliance
 Service/Anonymisation/ContentPipelineReport.php,,Service,,,,,Compliance
 Controller/AnonymisationPipelineController.php,,Controller,,,,,Compliance
 Controller/FileDisclosuresController.php,,Controller,,,,,Files
-Exception/TextDisclosureNotRecordedException.php,,Exception,,,,,Compliance
-Files/Db/TextDisclosure.php,,Files,,,,,Compliance
-Files/Db/TextDisclosureMapper.php,,Files,,,,,Compliance
+Exception/TextDisclosureNotRecordedException.php,,Exception,,,,,Files
+Files/Db/TextDisclosure.php,,Files,,,,,Files
+Files/Db/TextDisclosureMapper.php,,Files,,,,,Files
 Service/Mail/MailThreadAssembler.php,,Service,,,,,Files
 Db/AutomationRecord.php,,Db,,,,,Processes
 Db/AutomationRecordFilter.php,,Db,,,,,Processes
@@ -5610,6 +5610,7 @@ Kernel/Contracts/Core/SchemaLookupInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/SchemaEvolutionInterface.php,,Kernel,,,,,Core
 Service/Schema/SchemaEvolution.php,,Service,,,,,Core
 Db/MagicMapper/MagicNotSuppliedColumn.php,,Db,,,,,Core
+Db/MagicMapper/RelationBatchLookup.php,,Db,,,,,Kernel
 Service/Rbac/PartyRoleSlots.php,,Service,,,,,Core
 Db/RfcMessageIdColumn.php,,Db,,,,,Integrations
 Service/Rbac/ExplicitRevealRules.php,,Service,,,,,Core
@@ -5722,3 +5723,5 @@ Kernel/Contracts/Core/AbsoluteIriCheckInterface.php,,Kernel,,,,,Core
 Command/Support/ApprovalRollbackRun.php,,Command,,,,,Processes
 Kernel/Contracts/Core/TranslationProjectionInterface.php,,Kernel,,,,,Core
 Notifications/Service/NotificationStatistics.php,21,Notifications,Notifications,Notifications/Service/NotificationStatistics.php,0,,Notifications
+Kernel/Contracts/Core/PersonalStateSectionInterface.php,,Kernel,,,,,Core
+Search/Service/ViewPersonalState.php,,Search,,,,,Search

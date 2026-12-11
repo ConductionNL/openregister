@@ -33,7 +33,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Service\Reference\ObjectPreviewFormatterInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\ObjectPreviewInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\Collaboration\Reference\IReference;
 use OCP\Collaboration\Resources\IResource;
@@ -63,7 +63,7 @@ class ObjectResourceProviderTest extends TestCase {
 
 	private SchemaMapperInterface&MockObject $schemas;
 
-	private ObjectPreviewFormatterInterface&MockObject $formatter;
+	private ObjectPreviewInterface&MockObject $formatter;
 
 	private IUserSession&MockObject $session;
 
@@ -77,7 +77,7 @@ class ObjectResourceProviderTest extends TestCase {
 	protected function setUp(): void {
 		$this->objects   = $this->createMock(ObjectOperationsInterface::class);
 		$this->schemas   = $this->createMock(SchemaMapperInterface::class);
-		$this->formatter = $this->createMock(ObjectPreviewFormatterInterface::class);
+		$this->formatter = $this->createMock(ObjectPreviewInterface::class);
 		$this->session   = $this->createMock(IUserSession::class);
 		$this->configurations = [
 			7 => ['collaborationResources' => true],
