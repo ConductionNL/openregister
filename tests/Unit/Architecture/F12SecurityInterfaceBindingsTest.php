@@ -3,8 +3,7 @@
 /**
  * SecurityService is reached through narrow interfaces outside lib/Service.
  *
- * The user API types against LoginSecurityInterface (and its responses against
- * SecurityHeadersInterface), the security settings controller against
+ * The security settings controller types against
  * RateLimitResetInterface and the inbound rate-limit middleware against
  * InboundAuthRateLimitInterface. Outbound URL fetchers call SafeFetchUrl::assert(),
  * which SecurityService::assertSafeFetchUrl() delegates to. Each alias resolves to
@@ -26,9 +25,7 @@ namespace OCA\OpenRegister\Tests\Unit\Architecture;
 
 use OCA\OpenRegister\Service\CoreServiceBindings;
 use OCA\OpenRegister\Service\InboundAuthRateLimitInterface;
-use OCA\OpenRegister\Service\LoginSecurityInterface;
 use OCA\OpenRegister\Service\RateLimitResetInterface;
-use OCA\OpenRegister\Service\SecurityHeadersInterface;
 use OCA\OpenRegister\Service\SecurityService;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -54,9 +51,7 @@ final class F12SecurityInterfaceBindingsTest extends TestCase {
 	 */
 	private const BINDINGS = [
 		InboundAuthRateLimitInterface::class => [SecurityService::class, CoreServiceBindings::class],
-		LoginSecurityInterface::class => [SecurityService::class, CoreServiceBindings::class],
 		RateLimitResetInterface::class => [SecurityService::class, CoreServiceBindings::class],
-		SecurityHeadersInterface::class => [SecurityService::class, CoreServiceBindings::class],
 	];
 
 	/**

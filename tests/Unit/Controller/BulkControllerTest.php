@@ -1551,6 +1551,7 @@ class BulkControllerTest extends TestCase {
 	// ========================================================================
 
 	public function testValidateSchemaInvalidId(): void {
+		$this->stubAdminUser();
 		$result = $this->controller->runSchemaValidation('abc');
 
 		$this->assertEquals(Http::STATUS_BAD_REQUEST, $result->getStatus());
@@ -1559,6 +1560,7 @@ class BulkControllerTest extends TestCase {
 	}
 
 	public function testValidateSchemaSuccess(): void {
+		$this->stubAdminUser();
 		$validationResult = ['valid' => 10, 'invalid' => 2, 'errors' => []];
 		$this->objectService->method('validateObjectsBySchema')
 			->willReturn($validationResult);
@@ -1572,6 +1574,7 @@ class BulkControllerTest extends TestCase {
 	}
 
 	public function testValidateSchemaException(): void {
+		$this->stubAdminUser();
 		$this->objectService->method('validateObjectsBySchema')
 			->willThrowException(new \Exception('Validation error'));
 
