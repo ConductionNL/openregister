@@ -33,6 +33,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Credential;
 use DateTimeImmutable;
 use InvalidArgumentException;
 use OCA\OpenRegister\Service\Credential\OAuth2TokenSet;
+use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Service\Credential\TokenResponseOptions;
 
@@ -112,6 +113,18 @@ class OAuth2TokenSetTest extends TestCase {
 	public function testATokenResponseWithoutAnAccessTokenIsRefused(): void {
 		$this->expectException(InvalidArgumentException::class);
 		OAuth2TokenSet::fromResponse(response: ['refresh_token' => 'REFRESH_TOKEN_HERE']);
+	}
+
+	public function testAScopeStringThatCannotBeSplitYieldsNoScopes(): void {
+		FunctionShadow::override('preg_split', static fn (array $args, callable $real): mixed => false);
+		try {
+			$set = OAuth2TokenSet::fromResponse(response: ['access_token' => 'ACCESS_TOKEN_HERE', 'scope' => 'read write']);
+		} finally {
+			FunctionShadow::reset();
+		}
+
+		$this->assertSame([], $set->getScopes());
+		$this->assertSame('ACCESS_TOKEN_HERE', $set->getAccessToken());
 	}
 
 	public function testCommaSeparatedScopesAreAcceptedBecauseMetaSpellsThemThatWay(): void {
