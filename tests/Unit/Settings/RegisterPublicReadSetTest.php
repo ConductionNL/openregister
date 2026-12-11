@@ -26,7 +26,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/rbac-default-authenticated/specs/rbac-default-authenticated/spec.md#requirement-an-unmarked-schema-must-require-an-authenticated-caller
+ * @spec openspec/specs/rbac-default-authenticated/spec.md#requirement-an-unmarked-schema-must-require-an-authenticated-caller
  */
 
 declare(strict_types=1);
@@ -72,7 +72,7 @@ class RegisterPublicReadSetTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/rbac-default-authenticated/specs/rbac-default-authenticated/spec.md#requirement-an-unmarked-schema-must-require-an-authenticated-caller
+	 * @spec openspec/specs/rbac-default-authenticated/spec.md#requirement-an-unmarked-schema-must-require-an-authenticated-caller
 	 */
 	public function testThePublicReadSetIsExactlyTheDeclaredOneByName(): void {
 		$found = [];
@@ -91,7 +91,7 @@ class RegisterPublicReadSetTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/rbac-default-authenticated/specs/rbac-default-authenticated/spec.md#requirement-an-unmarked-schema-must-require-an-authenticated-caller
+	 * @spec openspec/specs/rbac-default-authenticated/spec.md#requirement-an-unmarked-schema-must-require-an-authenticated-caller
 	 */
 	public function testNoSchemaGrantsAnAnonymousWrite(): void {
 		$writes = [];

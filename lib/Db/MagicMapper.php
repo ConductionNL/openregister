@@ -9164,13 +9164,15 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		// discarded before it reached the payload. integriq mints a fresh
 		// UUID per lock and passes it in, and no caller has ever been able to
 		// read back what a lock was taken FOR.
+		// A lock taken without a process stores none: an internal tag here was
+		// shown to the reader as 'locked by <user> for process MagicMapper lock'.
 		// The refusals (no user, held by someone else) are the entity's own,
 		// as before. The lock is then stored atomically (see claimLockIn()), so
 		// two callers that both read the object unlocked cannot both hold it.
 		$acquire = function (ObjectEntity $object) use ($process, $lockDuration, $runUuid): void {
 			$object->lock(
 				userSession: $this->userSession,
-				process: ($process ?? 'MagicMapper lock'),
+				process: $process,
 				duration: $lockDuration,
 				runUuid: $runUuid
 			);
@@ -9951,6 +9953,19 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	public function getAllRegisterSchemaPairs(): array {
 		return $this->statisticsHandler->getAllRegisterSchemaPairs();
 	}//end getAllRegisterSchemaPairs()
+
+	/**
+	 * The register/schema pairs whose magic table holds one schema, filtered in the catalog query.
+	 *
+	 * @param int $schemaId The schema id.
+	 *
+	 * @return list<array{registerId: int, schemaId: int}> The pairs.
+	 *
+	 * @spec openspec/specs/enhanced-audit-trail/spec.md#requirement-schema-scoped-table-resolution-does-not-scan-the-whole-catalog
+	 */
+	public function getRegisterSchemaPairsForSchema(int $schemaId): array {
+		return $this->statisticsHandler->getRegisterSchemaPairsForSchema(schemaId: $schemaId);
+	}//end getRegisterSchemaPairsForSchema()
 
 	/**
 	 * Convert a database row from a magic mapper table to an ObjectEntity.
@@ -11063,15 +11078,10 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		$offset = $listing->offset;
 		$filter = $listing->filters;
 
-		// Find all register+schema pairs that include this schema.
-		$allPairs = $this->getAllRegisterSchemaPairs();
+		// The register+schema pairs of this schema, filtered by the catalog query.
 		$results = [];
 
-		foreach ($allPairs as $pair) {
-			if ((int)$pair['schemaId'] !== $schemaId) {
-				continue;
-			}
-
+		foreach ($this->getRegisterSchemaPairsForSchema(schemaId: $schemaId) as $pair) {
 			try {
 				$register = $this->registerMapper->find($pair['registerId'], _multitenancy: false, _rbac: false);
 				$schema = $this->schemaMapper->find($pair['schemaId'], _multitenancy: false, _rbac: false);

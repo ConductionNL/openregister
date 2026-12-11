@@ -67,7 +67,7 @@ final class NarrowedAuthorization {
 	 *
 	 * @return bool True when the default, not a declared rule, refuses the caller.
 	 *
-	 * @spec openspec/changes/rbac-default-authenticated/specs/rbac-default-authenticated/spec.md#requirement-an-unmarked-schema-must-require-an-authenticated-caller
+	 * @spec openspec/specs/rbac-default-authenticated/spec.md#requirement-an-unmarked-schema-must-require-an-authenticated-caller
 	 */
 	public static function defaultRefusesAnonymous(?array $authorization, ?string $userId): bool {
 		return $userId === null && self::declaresNoRules(authorization: $authorization) === true;

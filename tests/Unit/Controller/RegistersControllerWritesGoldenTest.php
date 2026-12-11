@@ -82,6 +82,8 @@ use OCA\OpenRegister\Service\AuthorizationChange;
  * @uses \OCA\OpenRegister\Service\Configuration\RegisterBundleBinding
  * @uses \OCA\OpenRegister\Service\Configuration\RegisterBundles
  * @uses \OCA\OpenRegister\Service\MigrationPack\MigrationPackDefinitions
+ * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
 class RegistersControllerWritesGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/registers-writes-golden.json';

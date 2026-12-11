@@ -339,7 +339,14 @@ export default {
 			return this.t(
 				'openregister',
 				'Could not read the descriptor inventory: {reason}',
-				{ reason: e?.response?.data?.error ?? e.message },
+				{
+					// A refusal answers as problem details (detail/message),
+					// the controller's own failures as { error }.
+					reason: e?.response?.data?.error
+						?? e?.response?.data?.detail
+						?? e?.response?.data?.message
+						?? e.message,
+				},
 			)
 		},
 
@@ -508,6 +515,8 @@ export default {
 					reason:
 						e?.response?.data?.reason
 						?? e?.response?.data?.error
+						?? e?.response?.data?.detail
+						?? e?.response?.data?.message
 						?? e.message,
 				}),
 

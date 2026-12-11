@@ -46,6 +46,7 @@ use OCA\OpenRegister\Db\FlowMapperInterface;
 use OCA\OpenRegister\Db\FlowVersion;
 use OCA\OpenRegister\Db\Flow\FlowSelection;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
+use OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface;
 use Psr\Container\ContainerInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Event\SchemaCreatedEvent;
@@ -579,7 +580,7 @@ class SchemaFlowImportListener implements IEventListener, SchemaFlowImportListen
 			// that resolved the active organisation passed on a dev stack that
 			// happened to have one, and failed in CI, which does not.
 			return $this->container
-				->get('OCA\OpenRegister\Service\OrganisationServiceInterface')
+				->get(TenancyInterface::class)
 				->getOrganisationForNewEntity();
 		} catch (Throwable $e) {
 			$this->logger->warning(message: self::NO_ORGANISATION . $e->getMessage());

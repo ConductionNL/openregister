@@ -21,6 +21,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
+use OCA\OpenRegister\Kernel\Contracts\Value\NewConversation;
 use OCA\OpenRegister\Kernel\Contracts\Value\TitleClaim;
 use Exception;
 use OCA\OpenRegister\Controller\ConversationController;
@@ -126,10 +127,18 @@ class ConversationControllerIndexCreateGoldenTest extends TestCase {
 		$this->assertSame(['error' => 'Failed to fetch conversations'], $response->getData());
 	}
 
-	private function expectInsert(callable $check): void {
-		$this->conversationMapper->expects($this->once())->method('insert')
+	private function expectStart(callable $check): void {
+		$this->conversationMapper->expects($this->once())->method('start')
 			->with($this->callback($check))
-			->willReturnArgument(0);
+			->willReturnCallback(
+				static function (NewConversation $new): Conversation {
+					$conversation = new Conversation();
+					$conversation->setUserId($new->userId);
+					$conversation->setAgentId($new->agentId);
+					$conversation->setTitle($new->title);
+					return $conversation;
+				}
+			);
 	}
 
 	public function testCreateForcesCallerAndOrganisation(): void {
@@ -139,10 +148,9 @@ class ConversationControllerIndexCreateGoldenTest extends TestCase {
 		);
 		$this->agentMapper->expects($this->never())->method('findByUuid');
 		$this->chatService->expects($this->never())->method('ensureUniqueTitle');
-		$this->expectInsert(
-			fn (Conversation $c): bool => $c->getUserId() === 'alice' && $c->getOrganisation() === 'org-a'
-				&& $c->getAgentId() === 5 && $c->getTitle() === 'T' && $c->getMetadata() === ['m' => 1]
-				&& $c->getUuid() !== null && $c->getCreated() !== null && $c->getUpdated() !== null
+		$this->expectStart(
+			fn (NewConversation $c): bool => $c->userId === 'alice' && $c->organisation === 'org-a'
+				&& $c->agentId === 5 && $c->title === 'T' && $c->metadata === ['m' => 1]
 		);
 
 		$response = $this->controller->create();
@@ -158,9 +166,9 @@ class ConversationControllerIndexCreateGoldenTest extends TestCase {
 		$this->agentMapper->method('findByUuid')->with('agent-uuid')->willReturn($agent);
 		$this->chatService->expects($this->once())->method('ensureUniqueTitle')
 			->with(new TitleClaim(baseTitle: 'New Conversation', userId: 'alice', agentId: 9))->willReturn('New Conversation 3');
-		$this->expectInsert(
-			fn (Conversation $c): bool => $c->getAgentId() === 9 && $c->getTitle() === 'New Conversation 3'
-				&& $c->getOrganisation() === null && $c->getMetadata() === []
+		$this->expectStart(
+			fn (NewConversation $c): bool => $c->agentId === 9 && $c->title === 'New Conversation 3'
+				&& $c->organisation === null && $c->metadata === []
 		);
 
 		$this->assertSame(201, $this->controller->create()->getStatus());
@@ -171,7 +179,7 @@ class ConversationControllerIndexCreateGoldenTest extends TestCase {
 		$this->request->method('getParams')->willReturn(['agentUuid' => 'nope']);
 		$this->agentMapper->method('findByUuid')->willThrowException(new Exception('missing'));
 		$this->chatService->expects($this->never())->method('ensureUniqueTitle');
-		$this->expectInsert(fn (Conversation $c): bool => $c->getAgentId() === null && $c->getTitle() === null);
+		$this->expectStart(fn (NewConversation $c): bool => $c->agentId === null && $c->title === null);
 
 		$this->assertSame(201, $this->controller->create()->getStatus());
 	}
@@ -179,7 +187,7 @@ class ConversationControllerIndexCreateGoldenTest extends TestCase {
 	public function testCreateFailure(): void {
 		$this->activeOrganisation('org-a');
 		$this->request->method('getParams')->willReturn([]);
-		$this->conversationMapper->method('insert')->willThrowException(new Exception('db'));
+		$this->conversationMapper->method('start')->willThrowException(new Exception('db'));
 
 		$response = $this->controller->create();
 

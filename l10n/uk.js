@@ -4837,6 +4837,8 @@ OC.L10N.register(
     "This message is not part of a conversation" : "Це повідомлення не входить до переписки",
     "This migration pack does not exist." : "Цей пакет міграції не існує.",
     "This object has no materialised attribute-provenance map." : "Цей об'єкт не має матеріалізованої мапи походження атрибутів.",
+    "This object is locked by {user}" : "Цей об'єкт заблоковано користувачем {user}",
+    "This object is locked by {user} for process {process}" : "Цей об'єкт заблоковано користувачем {user} для процесу {process}",
     "This object is locked by {user} for process {process} until {date}" : "Цей об'єкт заблоковано користувачем {user} для процесу {process} до {date}",
     "This object is locked by {user} until {date}" : "Цей об'єкт заблоковано користувачем {user} до {date}",
     "This operation may take some time to complete." : "Ця операція може тривати деякий час.",

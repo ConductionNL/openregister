@@ -180,7 +180,7 @@ class PdfMetadataSanitizerTest extends TestCase {
 
 	/**
 	 * Strip-list fields (Title, Author, Subject, Keywords, Creator) MUST
-	 * be replaced with the [REDACTED] sentinel.
+	 * be replaced with the DocuDesk Anonymisation sentinel.
 	 *
 	 * @return void
 	 */
@@ -217,7 +217,7 @@ class PdfMetadataSanitizerTest extends TestCase {
 		foreach (['Title', 'Author', 'Subject', 'Keywords', 'Creator'] as $stripField) {
 			$value = self::readInfoField(pdfBytes: $output, field: $stripField);
 			$this->assertSame(
-				'[REDACTED]',
+				'DocuDesk Anonymisation',
 				$value,
 				"Field /$stripField not stripped"
 			);
@@ -226,7 +226,7 @@ class PdfMetadataSanitizerTest extends TestCase {
 		foreach (['Producer', 'CreationDate', 'ModDate'] as $preservedField) {
 			$value = self::readInfoField(pdfBytes: $output, field: $preservedField);
 			$this->assertNotSame(
-				'[REDACTED]',
+				'DocuDesk Anonymisation',
 				$value,
 				"Provenance field /$preservedField was incorrectly stripped"
 			);
@@ -292,17 +292,17 @@ class PdfMetadataSanitizerTest extends TestCase {
 		// Stripped namespaces' elements MUST contain the sentinel body
 		// (dc:, xmp:, and pdf: per INFO_FIELDS_TO_STRIP / XMP_NAMESPACES_TO_STRIP).
 		$this->assertMatchesRegularExpression(
-			'#<dc:title[^>]*>\[REDACTED\]</dc:title>#',
+			'#<dc:title[^>]*>DocuDesk Anonymisation</dc:title>#',
 			$output,
 			'dc:title body not stripped'
 		);
 		$this->assertMatchesRegularExpression(
-			'#<xmp:CreatorTool[^>]*>\[REDACTED\]</xmp:CreatorTool>#',
+			'#<xmp:CreatorTool[^>]*>DocuDesk Anonymisation</xmp:CreatorTool>#',
 			$output,
 			'xmp:CreatorTool body not stripped'
 		);
 		$this->assertMatchesRegularExpression(
-			'#<pdf:Producer[^>]*>\[REDACTED\]</pdf:Producer>#',
+			'#<pdf:Producer[^>]*>DocuDesk Anonymisation</pdf:Producer>#',
 			$output,
 			'pdf:Producer body not stripped'
 		);

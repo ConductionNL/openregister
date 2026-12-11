@@ -45,6 +45,10 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRunSlot
  * @uses \OCA\OpenRegister\Service\Task\TaskImport
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetTaskCalendar
+ * @uses \OCA\OpenRegister\Service\Flow\FlowRunSeeds
+ * @uses \OCA\OpenRegister\Service\Task\TaskSeeds
+ * @uses \OCA\OpenRegister\Db\Flow\FlowSelection
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
 class ExampleSetTasksBehaviourTest extends TestCase {
 

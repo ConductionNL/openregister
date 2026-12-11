@@ -86,6 +86,8 @@ class FlowRunVersionPinGoldenTest extends TestCase {
 			'dead end' => ['findings' => $deadEnd],
 			'dead end, flow already in error' => ['findings' => $deadEnd, 'flow' => 'error'],
 			'dead end, test run of a published flow' => ['findings' => $deadEnd, 'trigger' => 'test'],
+			'dead end, test run of an unpublished draft' => ['findings' => $deadEnd, 'trigger' => 'test', 'version' => false],
+			'nothing published, test run, flow not found' => ['version' => false, 'trigger' => 'test', 'flow' => 'throw'],
 		];
 
 		return array_map(static fn (array $case): array => [$case + $base], $cases);
@@ -105,6 +107,32 @@ class FlowRunVersionPinGoldenTest extends TestCase {
 		}
 
 		$this->compare(actual: ['outcome' => $outcome, 'calls' => $this->calls]);
+	}
+
+	/**
+	 * The editor's Run on a dead-ended draft is refused, naming the sink, and
+	 * the flow is put in error; a sound draft still runs unpinned.
+	 */
+	public function testATestRunOfADeadEndedDraftIsRefused(): void {
+		$deadEnd = ['warnings' => [['reason' => 'node-dead-end', 'step' => 'review']]];
+		$case = ['trigger' => 'test', 'version' => false, 'flow' => 'ok', 'findings' => $deadEnd, 'graph' => ['nodes' => [['id' => 'start'], ['id' => 'review']], 'edges' => [['from' => 'start', 'to' => 'review']]]];
+		$pin = new FlowRunVersionPin($this->container(case: $case), $this->logger());
+		try {
+			$pin->requirePublishedAndSound(flowId: 'flow-1', trigger: 'test');
+			$this->fail('a dead-ended draft was allowed to run');
+		} catch (\OCA\OpenRegister\Service\Flow\FlowDeadEnd $e) {
+			$this->assertStringContainsString('review', $e->getMessage());
+		}
+
+		$inspected = array_values(array_filter($this->calls, static fn (array $c): bool => isset($c['preflight.inspect'])));
+		$this->assertSame($case['graph'], $inspected[0]['preflight.inspect'], 'the draft head is what is judged');
+		$updates = array_values(array_filter($this->calls, static fn (array $c): bool => isset($c['flows.update'])));
+		$this->assertSame('error', $updates[0]['flows.update']['status']);
+		$this->assertStringContainsString('review', (string)$updates[0]['flows.update']['message']);
+
+		$this->calls = [];
+		$sound = new FlowRunVersionPin($this->container(case: ['findings' => ['warnings' => []]] + $case), $this->logger());
+		$this->assertNull($sound->requirePublishedAndSound(flowId: 'flow-1', trigger: 'test'));
 	}
 
 	/**
@@ -229,6 +257,11 @@ class FlowRunVersionPinGoldenTest extends TestCase {
 			$flow = new Flow();
 			$flow->setStatus($case['flow']);
 			$flow->setStatusMessage('earlier message');
+			if (is_array($case['graph'])) {
+				$flow->setNodes($case['graph']['nodes'] ?? null);
+				$flow->setEdges($case['graph']['edges'] ?? null);
+			}
+
 			return $flow;
 		});
 		$mapper->method('update')->willReturnCallback(function (Flow $flow): Flow {

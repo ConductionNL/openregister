@@ -46,6 +46,8 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Service\Authorization\RuntimeGroupRights
  * @uses   \OCA\OpenRegister\Service\Authorization\RbacGroupCollector
  * @uses   \OCA\OpenRegister\Db\SchemaCatalog
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
 class GroupRightsReconcilerSweepTest extends TestCase {
 

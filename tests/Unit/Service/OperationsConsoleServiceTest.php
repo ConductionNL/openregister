@@ -43,6 +43,7 @@ use OCA\OpenRegister\Service\OperationsConsoleJobs;
 use OCA\OpenRegister\Service\OperationsConsoleNotifications;
 use OCA\OpenRegister\Service\OperationsConsoleRules;
 use OCA\OpenRegister\Service\OperationsConsoleService;
+use OCA\OpenRegister\Service\OperationsRuns;
 use OCP\BackgroundJob\IJob;
 use OCP\BackgroundJob\IJobList;
 use PHPUnit\Framework\TestCase;
@@ -122,9 +123,9 @@ final class OperationsConsoleServiceTest extends TestCase {
 
 	private function service(): OperationsConsoleService {
 		return new OperationsConsoleService(
-			new OperationsConsoleJobs($this->bulkJobs, $this->jobList),
+			new OperationsRuns(new OperationsConsoleJobs($this->bulkJobs, $this->jobList), new OperationsConsoleRules($this->ruleRuns, $this->ruleSummaries)),
 			new OperationsConsoleNotifications($this->dispatches, $this->queue, $this->templates),
-			new OperationsConsoleRules($this->ruleRuns, $this->ruleSummaries)
+			$this->jobList
 		);
 	}
 
