@@ -223,13 +223,7 @@ class MagicBulkHandler {
 			$preparedObject['_size'] = (string)$objectSize;
 
 			// Map relations (scanned UUIDs/URLs from object data).
-			$relations = $selfData['relations'] ?? $object['relations'] ?? null;
-			if ($relations !== null && is_array($relations) === true) {
-				$preparedObject['_relations'] = json_encode(array_values($relations));
-			} elseif ($relations !== null && is_string($relations) === true && $relations !== '') {
-				// Only use string value if not empty (empty string is invalid JSON for PostgreSQL).
-				$preparedObject['_relations'] = $relations;
-			}
+			$preparedObject = $this->withRelations(prepared: $preparedObject, relations: ($selfData['relations'] ?? $object['relations'] ?? null));
 
 			// Map ALL object properties to columns (camelCase → snake_case).
 			// Properties can be at top level OR in 'object' key (structured format).
@@ -266,6 +260,29 @@ class MagicBulkHandler {
 
 		return $prepared;
 	}//end prepareObjectsForDynamicTable()
+
+	/**
+	 * A prepared row with its `_relations` column: an array is stored as a JSON list, a non-empty string as is.
+	 *
+	 * An empty string is left out, because it is invalid JSON for PostgreSQL.
+	 *
+	 * @param array<string, mixed> $prepared  The prepared row.
+	 * @param mixed                $relations The relations of the object, or null.
+	 *
+	 * @return array<string, mixed> The row, with `_relations` when there are any.
+	 */
+	private function withRelations(array $prepared, mixed $relations): array {
+		if (is_array($relations) === true) {
+			$prepared['_relations'] = json_encode(array_values($relations));
+			return $prepared;
+		}
+
+		if (is_string($relations) === true && $relations !== '') {
+			$prepared['_relations'] = $relations;
+		}
+
+		return $prepared;
+	}//end withRelations()
 
 
 	/**
