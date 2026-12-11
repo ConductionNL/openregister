@@ -1,0 +1,10 @@
+# live-thematiq-1, 11 Dec 2026 02:25Z-~06:00Z. Sandbox: NC 34.0.7 + SQLite, php -S :8080 (pcov off, opcache, router), OpenRegister main, launchpad main, Pipelinq development (main does not enable against OR main: saveObject() options type), thematiq main. Playwright 1.65 on the preinstalled chromium 1243.
+# Live tasks: zuidwaard-create-menu 3.1 -> thematiq#3255 MERGED (glyphs filled: fill-none rule moved kvk.css -> header-workplace.css; zuidwaard menu radius/width/glyph navy). workplace-user-chip-ceiling 3.1 -> thematiq#3260 (MERGE PLEASE): chip ceiling green; zuidwaard bar budget per design-system #1468 (pins 10px, group gaps 12, end 4, brand ends at caption).
+# MAIN RED (vitest): layoutBudget Calendar/Zuiddrecht 94774 > 94592 bytes since #3254 -> fixed in thematiq#3260 (comment tightened, cap unchanged).
+# Pass 1 on main 10738503 (default 40 min global timeout): 538 passed / 2 failed / 1 flaky / 18 skipped / 126 not run.
+- apps-menu-ordered-list.spec.ts:176 + apps-menu-walkthrough.spec.ts:238: SPEC RED. Pipelinq's nav link is /index.php/apps/pipelinq (no trailing slash); helpers used href*="/apps/<id>/". thematiq#3259 (MERGE PLEASE): 3 apps-menu specs 20 passed / 0 failed.
+- performance budget Files with the house style: SANDBOX (php -S + SQLite WebDAV; +157..+325 ms), as on 10 Dec. Theming settings +151 once (noise).
+# Pass 2 (main 59ce351f css/js + #3259 specs, --global-timeout=0): 662 passed / 2 failed / 21 skipped (41.1 min).
+- rendered-surface-contrast hoog-contrast dashboard h2 white on white: SANDBOX residue of this run (theming backgroundMime=backgroundColor left by an occ theming reset after the zuidwaard --sync-core check); key removed, spec 4/4 green.
+- performance budget Files: SANDBOX, as above.
+# Not run: speed on the reference stack (no time left this run); Newman.
