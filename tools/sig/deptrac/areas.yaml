@@ -61,8 +61,6 @@ deptrac:
             - type: directory
               value: 'lib/Db/Schema/PresentationAnnotations[.]php$'
             - type: directory
-              value: 'lib/Db/Schema/PropertyAuthorization[.]php$'
-            - type: directory
               value: 'lib/Db/Schema/PropertyFacetBlock[.]php$'
             - type: directory
               value: 'lib/Db/Schema/PropertySourceConfigShape[.]php$'
