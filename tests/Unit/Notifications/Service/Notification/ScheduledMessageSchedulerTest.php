@@ -28,6 +28,7 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditRecorderInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\ScheduledMessagesInterface;
 use OCA\OpenRegister\Notifications\Service\Notification\ScheduledMessageRefusal;
 use OCA\OpenRegister\Notifications\Service\Notification\ScheduledMessageScheduler;
 use OCA\OpenRegister\Notifications\Service\Notification\ScheduledMessageStoreInterface;
@@ -140,6 +141,10 @@ class ScheduledMessageSchedulerTest extends TestCase {
 
 	private function scheduled(string $author = 'handler', string $object = 'case-1'): string {
 		return $this->storeInsert(['channel' => 'sms', 'objectUuid' => $object, 'author' => $author, 'sendAt' => '2026-11-16T07:00:00+00:00']);
+	}
+
+	public function testTheSchedulerIsTheScheduledMessagesPort(): void {
+		$this->assertInstanceOf(ScheduledMessagesInterface::class, $this->scheduler());
 	}
 
 	public function testAFutureSendIsStoredPendingBoundAndAudited(): void {

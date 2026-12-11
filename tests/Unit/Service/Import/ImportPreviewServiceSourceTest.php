@@ -17,9 +17,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Import;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
 use InvalidArgumentException;
-use OCA\OpenRegister\Db\MagicMapperInterface;
-use OCA\OpenRegister\Db\SchemaCatalog;
 use OCA\OpenRegister\Db\ImportPreview;
 use OCA\OpenRegister\Db\ImportPreviewMapper;
 use OCA\OpenRegister\Db\ImportPreviewRowMapper;
@@ -38,7 +37,6 @@ use OCA\OpenRegister\Service\Import\SourceRowReader;
 use OCA\OpenRegister\Service\ImportService;
 use OCA\OpenRegister\Service\MigrationPack\MappingEngine;
 use OCA\OpenRegister\Service\MigrationPackService;
-use OCA\OpenRegister\Service\Object\ObjectValidatorInterface;
 use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use OCP\AppFramework\Db\DoesNotExistException;
 use Opis\JsonSchema\ValidationResult;
@@ -55,7 +53,6 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Db\Register
  * @uses \OCA\OpenRegister\Db\RegisterSchema
  * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
  * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
  * @uses \OCA\OpenRegister\Service\Import\ConflictPolicy
@@ -160,8 +157,8 @@ class ImportPreviewServiceSourceTest extends TestCase {
 
 		$importService = $this->createMock(ImportService::class);
 		$importService->method('transformCsvRow')->willReturnCallback(static fn (array $row): array => $row);
-		$validator = $this->createMock(ObjectValidatorInterface::class);
-		$validator->method('validateObject')->willReturn(new ValidationResult(null));
+		$validator = $this->createMock(ObjectWriterInterface::class);
+		$validator->method('validate')->willReturn(new ValidationResult(null));
 		$matchResolver = $this->createMock(MatchResolver::class);
 		$matchResolver->method('matchesOf')->willReturn([]);
 
@@ -174,7 +171,8 @@ class ImportPreviewServiceSourceTest extends TestCase {
 				$importService
 			),
 			new ImportPreviewTargets(
-				new SchemaCatalog($this->registerMapper, $this->schemaMapper, $this->createMock(MagicMapperInterface::class)),
+				$this->registerMapper,
+				$this->schemaMapper,
 				$validator,
 				$this->createMock(ObjectOperationsInterface::class)
 			)

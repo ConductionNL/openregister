@@ -30,7 +30,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Search\Service\Aggregation;
 
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
-use OCA\OpenRegister\Service\OrganisationServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface;
 use OCP\ICache;
 use OCP\ICacheFactory;
 use OCP\IUserSession;
@@ -70,7 +70,7 @@ class AggregationCache implements AggregationCacheInterface {
 	 * @param ICacheFactory $cacheFactory Factory used to create the distributed cache.
 	 * @param IUserSession $userSession Current user session, used to scope the cache key.
 	 * @param LoggerInterface $logger Logger for backend-unavailable warnings.
-	 * @param OrganisationServiceInterface $organisationService Organisation service, used to include active organisation in cache key.
+	 * @param TenancyInterface $organisationService The Core tenancy port, used to include active organisation in cache key.
 	 *
 	 * @return void
 	 *
@@ -80,7 +80,7 @@ class AggregationCache implements AggregationCacheInterface {
 		ICacheFactory $cacheFactory,
 		private readonly IUserSession $userSession,
 		private readonly LoggerInterface $logger,
-		private readonly OrganisationServiceInterface $organisationService,
+		private readonly TenancyInterface $organisationService,
 	) {
 		$this->cache = $this->openCache(cacheFactory: $cacheFactory);
 	}//end __construct()
