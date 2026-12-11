@@ -6,3 +6,11 @@
 ## Pre-existing, not caused here
 - api-direct/group-shared-dashboards (excluded config, Newman's scope): 2 failed / 2 skipped on main and on the branch alike ('Created dashboard must have a UUID'); member/non-member contexts now really sign in as those accounts (needed NC_MEMBER_PASS/NC_NONMEMBER_PASS: 'member'/'nonmember' fail the password policy).
 - FOLLOW-UP launchpad#4094 MERGED (8e7fc09c): runtime-shell-canEdit setAllowUserDashboards (reactive) + legacy-widget-bridge (send always but inherited session) through basicAuth; live 8 passed / 2 fixme (same on main). #4093 (done-launchpad, same fix) superseded, NOTE queued.
+## k..z sweep on main ef64d23b (after #4084/#4094; 156 files, 1095 tests)
+- Pass 1 (--workers=2, 1.0h): 1006 passed / 38 failed / 22 skipped / 29 did not run. Reds clustered in widget-editing files (text-display*, link-button*, video-widget*, tile-quick-search, links-widget*): two workers both switch the admin's active dashboard; use --workers=1 on a shared admin.
+- Pass 2, the 22 red files whole (--workers=1, 33 min): 305 passed / 2 failed / 2 skipped (by design). 20 of 22 files GREEN.
+- Still red:
+  - people-widget-search.spec.ts:320 'Refresh fetches at once' = BOARD vs SPEC: #4076 hides .cn-people-widget__refresh on the board look (LpIntranet/LpToday), REQ-PPL-012 still requires a force-refresh button. QUESTION queued (recommend: Refresh in the card's Actions menu). Not changed here.
+  - widget-picker-miniatures.spec.ts:112 = SANDBOX (no Talk; communities miniature), green with Talk per this lane's 01:15Z run.
+  - performance.spec.ts (nc-vue definePerformanceSpec, Workspace budget) = SANDBOX timing on php -S, not the reference stack; perf lanes own the numbers.
+## Rig note: a harness-backgrounded php -S dies at the 2 h background limit; start it with nohup (as LIVE-LANE step 5) for runs longer than that.
