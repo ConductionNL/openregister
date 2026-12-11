@@ -5728,3 +5728,5 @@ Db/AuditTrail/AuditTrailSealedForm.php,,Db,,,,,Kernel
 Db/AuditTrail/AuditTrailFieldTypes.php,,Db,,,,,Kernel
 Kernel/Contracts/Core/PersonalStateSectionInterface.php,,Kernel,,,,,Core
 Search/Service/ViewPersonalState.php,,Search,,,,,Search
+Service/Deferral/DeferredEntry.php,,Service,,,,,Kernel
+Service/Deferral/DeferralOptions.php,,Service,,,,,Kernel
