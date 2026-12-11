@@ -57,6 +57,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Db\Schema
  * @uses \OCA\OpenRegister\Db\SchemaCatalog
  * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
  * @uses \OCA\OpenRegister\Service\Import\ConflictPolicy
  * @uses \OCA\OpenRegister\Service\Import\ImportDestination
  * @uses \OCA\OpenRegister\Service\Import\ImportPreviewMatching
