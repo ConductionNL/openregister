@@ -70,7 +70,6 @@ class GrantCeilingCoverageTest extends TestCase {
 		'Settings\\ApiTokenSettings#testGitHubToken' => 'tests an outside service token, stores nothing',
 		'Settings\\ApiTokenSettings#testGitLabToken' => 'tests an outside service token, stores nothing',
 		'userSettings#setGitHubToken' => 'stores the caller\'s own GitHub token, no OpenRegister right',
-		'user#createToken' => 'an app password for the caller, carrying exactly the caller\'s own rights',
 		'credential#brokerRequest' => 'uses a stored outside credential, grants nothing',
 		'credential#sessionBrokerRequest' => 'uses a stored outside credential, grants nothing',
 		'credential#create' => 'stores an outside credential, no OpenRegister right',
