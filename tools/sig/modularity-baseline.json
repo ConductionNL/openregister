@@ -107,8 +107,6 @@
   "lib/Db/AuditTrail.php",
   "lib/Db/AuditTrail/ActionLookupOptions.php",
   "lib/Db/AuditTrail/ActionScope.php",
-  "lib/Db/AuditTrail/ActionWindow.php",
-  "lib/Db/AuditTrail/ActorTrailQuery.php",
   "lib/Db/AuditTrail/AuditStatisticsScope.php",
   "lib/Db/AuditTrail/AuditedChange.php",
   "lib/Db/AuditTrail/AuditedObject.php",
@@ -1288,10 +1286,10 @@
  "exposed_loc": {
   "Compliance": 2257,
   "Configuration": 540,
-  "Core": 25628,
+  "Core": 25420,
   "Files": 279,
   "Integrations": 3153,
-  "Kernel": 11279,
+  "Kernel": 11291,
   "Notifications": 1202,
   "Platform": 0,
   "Processes": 686,
@@ -1856,6 +1854,7 @@
   "lib/Service/Form/LocalConditionEvaluator.php",
   "lib/Service/Lifecycle/TransitionActor.php",
   "lib/Service/Lifecycle/TransitionMove.php",
+  "lib/Service/LinkSessionRuntime.php",
   "lib/Service/Oas/OasRequestValidatorInterface.php",
   "lib/Service/Object/BatchOperationStatusInterface.php",
   "lib/Service/Object/DeletionOptions.php",
@@ -1905,7 +1904,7 @@
   "lib/Support/RouteUrlTemplate.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 13369,
- "total_loc": 551888,
+ "kernel_loc": 13381,
+ "total_loc": 549860,
  "violation_degree": 0.0037
 }
