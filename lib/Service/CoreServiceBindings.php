@@ -692,5 +692,8 @@ final class CoreServiceBindings {
 		\OCA\OpenRegister\Kernel\Contracts\Core\ApiVersionsInterface::class => \OCA\OpenRegister\Service\ApiVersion\ApiVersions::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\ProblemDetailsInterface::class => ProblemDetailsBuilder::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\ViewAlertsInterface::class => \OCA\OpenRegister\Service\View\ViewAlertDeclarations::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\DbalConnectionsInterface::class => DbalConnectionFactory::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\DatabaseIntrospectionInterface::class => DatabaseIntrospectionService::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\QueryPreviewInterface::class => \OCA\OpenRegister\Service\Dbal\QueryPreviewService::class,
 	];
 }//end class

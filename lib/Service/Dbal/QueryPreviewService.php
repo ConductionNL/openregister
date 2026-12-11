@@ -31,6 +31,7 @@ namespace OCA\OpenRegister\Service\Dbal;
 
 use Doctrine\DBAL\Exception as DbalException;
 use InvalidArgumentException;
+use OCA\OpenRegister\Kernel\Contracts\Core\QueryPreviewInterface;
 use OCA\OpenRegister\Kernel\Contracts\SourceInterface;
 use ReflectionClass;
 
@@ -39,7 +40,7 @@ use ReflectionClass;
  *
  * @spec openspec/specs/dbal-virtual-registers/spec.md
  */
-class QueryPreviewService {
+class QueryPreviewService implements QueryPreviewInterface {
 
 	/**
 	 * The most rows a preview answers.
