@@ -2,6 +2,10 @@
 
 Ruben, 5 December 2026: "build all remaining features on all our apps, one lane per app, without respinning containers; a single run per phase; get everything done today." The coordinator decides everything else; you decide everything inside your lane. Nothing waits for Ruben.
 
+## Apps that develop on main (ADR-122; updated 11 Dec 2026)
+
+openregister, thematiq, launchpad, pipelinq and dossiq: PRs go to `main` (never `development`, which is locked), released lines live on `stableX.Y` (thematiq stable1.2, launchpad stable1.1, pipelinq stable0.5, dossiq stable0.4, openregister stable2.1). Fixes for a released line land on main first, then `/backport to stableX.Y` on the PR. Every other app still uses `development`. The list of record is `main-branch` in ConductionNL/.github fleet-apps.json.
+
 ## Never close another person's issue (Ruben, 10 Dec 2026)
 
 Only issues opened by rubenvdlinde may be closed by a lane or coordinator. This overrides every `Fixes #n` in your prompt, in issues/*-FIXES.md and in a batch.
