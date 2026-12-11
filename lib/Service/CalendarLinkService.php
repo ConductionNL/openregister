@@ -31,6 +31,8 @@ use Exception;
 use OCA\DAV\CalDAV\CalDavBackend;
 use OCA\OpenRegister\Db\CalendarLink;
 use OCA\OpenRegister\Db\CalendarLinkMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\ObjectCalendarEventLinksInterface;
+use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IUser;
 use Sabre\VObject\Component;
@@ -55,7 +57,7 @@ use Throwable;
  * @SuppressWarnings(PHPMD.StaticAccess)             Sabre\VObject\Reader::read() is a static factory with
  *   no injectable alternative in the Sabre VObject library.
  */
-class CalendarLinkService implements CalendarLinkServiceInterface {
+class CalendarLinkService implements CalendarLinkServiceInterface, ObjectCalendarEventLinksInterface {
 
 	/**
 	 * Constructor.
@@ -225,6 +227,53 @@ class CalendarLinkService implements CalendarLinkServiceInterface {
 
 		return $this->linkMapper->insert(entity: $link);
 	}//end createLinkedEvent()
+
+	/**
+	 * Create an event in the user's calendar and link it to an object named by reference.
+	 *
+	 * @param ObjectRef $object    The object: register id, schema id and uuid.
+	 * @param array     $eventData The event fields, as the request gave them.
+	 *
+	 * @return array<string, mixed> The stored link, serialised.
+	 *
+	 * @throws Exception When the event cannot be created or linked.
+	 *
+	 * @spec openspec/specs/flow-tasks/spec.md
+	 */
+	public function createLinkedEventOn(ObjectRef $object, array $eventData): array {
+		return $this->createLinkedEvent(target: self::targetOf(object: $object), eventData: $eventData)->jsonSerialize();
+	}//end createLinkedEventOn()
+
+	/**
+	 * Link an existing calendar event to an object named by reference.
+	 *
+	 * @param ObjectRef $object      The object: register id, schema id and uuid.
+	 * @param string    $calendarUri The calendar's uri.
+	 * @param string    $eventUid    The event's uid.
+	 *
+	 * @return array<string, mixed> The stored link, serialised.
+	 *
+	 * @throws Exception When the event cannot be found or linked.
+	 *
+	 * @spec openspec/specs/flow-tasks/spec.md
+	 */
+	public function linkLocatedEventOn(ObjectRef $object, string $calendarUri, string $eventUid): array {
+		return $this->linkLocatedEvent(
+			target: self::targetOf(object: $object),
+			key: new CalendarEventKey(calendarUri: $calendarUri, eventUid: $eventUid)
+		)->jsonSerialize();
+	}//end linkLocatedEventOn()
+
+	/**
+	 * The link target of an object reference.
+	 *
+	 * @param ObjectRef $object The object: register id, schema id and uuid.
+	 *
+	 * @return LinkTarget The target.
+	 */
+	private static function targetOf(ObjectRef $object): LinkTarget {
+		return (new LinkTarget(objectUuid: $object->id, registerId: (int)$object->register))->inSchema(schemaId: (int)$object->schema);
+	}//end targetOf()
 
 	/**
 	 * The link rows attached to a VEVENT, and so the objects it belongs to.

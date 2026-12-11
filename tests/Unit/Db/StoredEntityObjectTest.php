@@ -18,7 +18,7 @@ use OCA\OpenRegister\Files\Service\NoteService;
 use OCA\OpenRegister\Files\Service\NoteAccounts;
 use OCA\OpenRegister\Files\Service\NoteVersionService;
 use OCA\OpenRegister\Kernel\Contracts\AccessLinkInterface;
-use OCA\OpenRegister\Notifications\Service\TimelineVisibilityServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectTimelineInterface;
 use OCP\Comments\ICommentsManager;
 use OCP\IUserManager;
 use OCP\IUserSession;
@@ -96,7 +96,7 @@ class StoredEntityObjectTest extends TestCase
                 userSession: $this->createMock(IUserSession::class),
                 userManager: $this->createMock(IUserManager::class)
             ),
-            visibility: $this->createMock(TimelineVisibilityServiceInterface::class),
+            visibility: $this->createMock(ObjectTimelineInterface::class),
             versions: $versions
         );
     }//end noteService()
