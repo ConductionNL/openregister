@@ -5706,3 +5706,5 @@ Db/AuditTrail/AuditTrailSealedForm.php,,Db,,,,,Kernel
 Db/AuditTrail/AuditTrailFieldTypes.php,,Db,,,,,Kernel
 Kernel/Contracts/Core/PersonalStateSectionInterface.php,,Kernel,,,,,Core
 Search/Service/ViewPersonalState.php,,Search,,,,,Search
+Service/File/FileOverwrite.php,,Service,,,,,Kernel
+Kernel/Contracts/Core/DocumentStoreInterface.php,,Kernel,,,,,Core
