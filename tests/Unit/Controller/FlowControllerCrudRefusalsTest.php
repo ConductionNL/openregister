@@ -63,6 +63,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\Flow\FlowNodeRightsGuard
  * @uses \OCA\OpenRegister\Exception\BpmnImportRefused
  * @uses \OCA\OpenRegister\Exception\BpmnSchemaInvalid
+ * @uses \OCA\OpenRegister\Service\Flow\FlowPublishOptions
  */
 class FlowControllerCrudRefusalsTest extends TestCase {
 

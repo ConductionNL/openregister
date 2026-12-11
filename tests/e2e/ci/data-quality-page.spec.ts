@@ -141,6 +141,10 @@ test.describe('the data quality page', () => {
 			],
 			thresholds: { good: 0.8, fair: 0.5 },
 		})
+		await schema('unused', {
+			rules: [{ type: 'required', field: 'name' }],
+			thresholds: { good: 0.8, fair: 0.5 },
+		})
 
 		const register = await admin.post(`${API}/registers`, {
 			data: {
@@ -204,6 +208,8 @@ test.describe('the data quality page', () => {
 		expect(stale.score).toBeCloseTo(0.875, 2)
 	})
 
+	// @e2e mdm-quality-api::status-buckets-honour-the-schema-thresholds
+	// @e2e mdm-quality-api::worst-objects-first
 	test('the status comes from the schema thresholds, and the counts add up', async ({ page }) => {
 		await openPage(page, 'steward')
 
@@ -222,6 +228,35 @@ test.describe('the data quality page', () => {
 
 		// Lowest first: the poorest object heads the list.
 		await expect(page.getByRole('row').nth(1)).toContainText(ids.empty)
+	})
+
+	// @e2e mdm-quality-api::average-and-buckets-over-a-scored-schema
+	test('the average is the mean score and the buckets add up to every object', async ({ page }) => {
+		await openPage(page, 'steward')
+
+		// 1 + 0.5 + 0.75 + 0.875 + 0.25 over five objects.
+		expect(Number(await kpi(page, 'Average score'))).toBeCloseTo(0.675, 1)
+		const buckets = Number(await kpi(page, 'Good')) + Number(await kpi(page, 'Fair')) + Number(await kpi(page, 'Poor'))
+		expect(buckets, 'good + fair + poor is not the number of objects').toBe(5)
+		for (const name of ['complete', 'incomplete', 'badFormat', 'stale', 'empty']) {
+			await rowOf(page, name)
+		}
+	})
+
+	// @e2e mdm-quality-api::empty-schema-returns-zeroed-statistics
+	test('a scored schema without objects shows the empty state, not an error', async ({ page }) => {
+		const stats = await admin.get(`${API}/objects/quality/${registerId}/${schemas.unused.id}/stats`)
+		expect(stats.status(), await stats.text()).toBe(200)
+
+		await page.goto(`${APP}/quality?register=${REGISTER_SLUG}&schema=${schemas.unused.slug}`, {
+			waitUntil: 'domcontentloaded',
+		})
+		const modal = page.locator('[data-testid="cn-modal"]')
+		if ((await modal.count()) > 0) {
+			await modal.first().getByRole('button', { name: 'Close' }).click()
+		}
+		await expect(page.getByText('No scored objects for this schema', { exact: true })).toBeVisible({ timeout: 30_000 })
+		await expect(page.getByText(/error|failed/i), 'the empty schema produced an error').toHaveCount(0)
 	})
 
 	test('a weight of 3 against 1 makes the one field worth three quarters', async ({ page }) => {
