@@ -32,7 +32,7 @@ use OCA\OpenRegister\Controller\AuditTrailController;
 use OCA\OpenRegister\Db\AuditTrail\AuditPageRequest;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\AuditTrailPageQuery;
-use OCA\OpenRegister\Service\Audit\AuditCategory;
+use OCA\OpenRegister\Kernel\Contracts\AuditCategory;
 use OCA\OpenRegister\Service\Audit\AuditTrailPageService;
 use OCA\OpenRegister\Service\Audit\ObjectHistoryForReaders;
 use OCA\OpenRegister\Service\Audit\ReadableAuditTrailLister;

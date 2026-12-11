@@ -70,29 +70,27 @@ final class WebhookMapperUpdateStatisticsTest extends TestCase {
 	 * @return Webhook The webhook.
 	 */
 	/**
-	 * The counters are written as a system operation, so a delivery job run by
-	 * webcron or AJAX cron (no user) is not refused by update()'s RBAC check
-	 * and logged as a failed delivery; the elevation ends with the write.
+	 * The counters are written by id without update(): update()'s RBAC check
+	 * refused a delivery job run by webcron or AJAX cron (no user), so a
+	 * delivered event was logged as failed. No system elevation is involved.
+	 *
+	 * @return void
 	 */
-	public function testCountersAreWrittenAsASystemOperation(): void {
+	public function testCountersBypassTheEditPath(): void {
 		$mapper = $this->getMockBuilder(WebhookMapper::class)
 			->disableOriginalConstructor()
-			->onlyMethods(['update'])
+			->onlyMethods(['update', 'writeCounters'])
 			->getMock();
-		$elevated = null;
-		$mapper->expects($this->once())->method('update')->willReturnCallback(
-			function (Webhook $entity) use (&$elevated): Webhook {
-				$elevated = SystemOperationContext::isActive();
-				return $entity;
-			}
-		);
+		$mapper->expects($this->never())->method('update');
+		$mapper->expects($this->once())->method('writeCounters')->with($this->isInstanceOf(Webhook::class), false);
 
-		$this->assertFalse(SystemOperationContext::isActive());
-		$mapper->updateStatistics(webhook: $this->webhook(), success: true);
+		$webhook = $this->webhook();
+		$webhook->setName('dirty');
+		$mapper->updateStatistics(webhook: $webhook, success: false);
 
-		$this->assertTrue($elevated);
+		$this->assertSame([], $webhook->getUpdatedFields());
 		$this->assertFalse(SystemOperationContext::isActive());
-	}//end testCountersAreWrittenAsASystemOperation()
+	}//end testCountersBypassTheEditPath()
 
 	private function webhook(): Webhook {
 		$webhook = new Webhook();
@@ -103,16 +101,17 @@ final class WebhookMapperUpdateStatisticsTest extends TestCase {
 	}//end webhook()
 
 	/**
-	 * A mapper whose update() hands the entity back once.
+	 * A mapper that writes the counters once and never goes through update().
 	 *
 	 * @return WebhookMapper The mapper.
 	 */
 	private function mapper(): WebhookMapper {
 		$mapper = $this->getMockBuilder(WebhookMapper::class)
 			->disableOriginalConstructor()
-			->onlyMethods(['update'])
+			->onlyMethods(['update', 'writeCounters'])
 			->getMock();
-		$mapper->expects($this->once())->method('update')->willReturnArgument(0);
+		$mapper->expects($this->never())->method('update');
+		$mapper->expects($this->once())->method('writeCounters');
 		return $mapper;
 	}//end mapper()
 }//end class

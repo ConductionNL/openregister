@@ -5378,8 +5378,6 @@ deptrac:
         - type: directory
           value: 'lib/Service/Audit/AuditAggregationServiceInterface[.]php$'
         - type: directory
-          value: 'lib/Service/Audit/AuditCategory[.]php$'
-        - type: directory
           value: 'lib/Service/Audit/AuditEntryWriter[.]php$'
         - type: directory
           value: 'lib/Service/Audit/AuditReport[.]php$'

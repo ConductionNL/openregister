@@ -31,7 +31,7 @@ use JsonSerializable;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\AuditRecordInterface;
-use OCA\OpenRegister\Service\Audit\AuditCategory;
+use OCA\OpenRegister\Kernel\Contracts\AuditCategory;
 use Throwable;
 
 /**

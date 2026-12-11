@@ -24,7 +24,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db;
 
-use OCA\OpenRegister\Service\SystemOperationContext;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use DateTime;
 use OCA\OpenRegister\Db\Tenancy\TenancyServices;
@@ -488,6 +487,13 @@ class WebhookMapper extends QBMapper implements WebhookMapperInterface {
 	/**
 	 * Update webhook statistics
 	 *
+	 * The counters are the delivery's own bookkeeping, not a caller editing the
+	 * webhook: a delivery job run by webcron or AJAX cron has no user, and the
+	 * RBAC check of update() refused it there, so a delivered event was logged
+	 * as failed. Only the six counter columns are written, by id, incremented in
+	 * SQL so two deliveries at once both count; the secret, `updated` and the
+	 * interception cache are left alone.
+	 *
 	 * @param Webhook $webhook Webhook to update
 	 * @param bool $success Was delivery successful
 	 *
@@ -509,12 +515,41 @@ class WebhookMapper extends QBMapper implements WebhookMapperInterface {
 			$webhook->setLastFailureAt(new DateTime());
 		}
 
-		// The counters are the delivery's own bookkeeping, not a caller editing
-		// the webhook: a delivery job run by webcron or AJAX cron has no user, and
-		// the RBAC check of update() refused it there, so a delivered event was
-		// logged as failed. The write is trusted the way a CLI cron run is.
-		return SystemOperationContext::run(fn (): Webhook => $this->update(entity: $webhook));
+		$this->writeCounters(webhook: $webhook, success: $success);
+		$webhook->resetUpdatedFields();
+
+		return $webhook;
 	}//end updateStatistics()
+
+	/**
+	 * Write one delivery's counters to the webhook's row.
+	 *
+	 * @param Webhook $webhook The webhook, its timestamps already set.
+	 * @param bool    $success Whether the delivery succeeded.
+	 *
+	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Mirrors updateStatistics()
+	 */
+	protected function writeCounters(Webhook $webhook, bool $success): void {
+		$outcome = 'failed_deliveries';
+		$moment  = 'last_failure_at';
+		$at      = $webhook->getLastFailureAt();
+		if ($success === true) {
+			$outcome = 'successful_deliveries';
+			$moment  = 'last_success_at';
+			$at      = $webhook->getLastSuccessAt();
+		}
+
+		$qb = $this->db->getQueryBuilder();
+		$qb->update($this->getTableName())
+			->set('total_deliveries', $qb->func()->add('total_deliveries', $qb->createNamedParameter(1, IQueryBuilder::PARAM_INT)))
+			->set($outcome, $qb->func()->add($outcome, $qb->createNamedParameter(1, IQueryBuilder::PARAM_INT)))
+			->set('last_triggered_at', $qb->createNamedParameter($webhook->getLastTriggeredAt(), IQueryBuilder::PARAM_DATE))
+			->set($moment, $qb->createNamedParameter($at, IQueryBuilder::PARAM_DATE))
+			->where($qb->expr()->eq('id', $qb->createNamedParameter($webhook->getId(), IQueryBuilder::PARAM_INT)));
+		$qb->executeStatement();
+	}//end writeCounters()
 
 	/**
 	 * Create webhook from array

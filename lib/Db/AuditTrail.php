@@ -543,7 +543,7 @@ class AuditTrail extends Entity implements JsonSerializable, AuditRecordInterfac
 
 	/**
 	 * Which history the row belongs to: `domain` or `administrative`
-	 * ({@see \OCA\OpenRegister\Service\Audit\AuditCategory}).
+	 * ({@see \OCA\OpenRegister\Kernel\Contracts\AuditCategory}).
 	 *
 	 * ⚠️ DELIBERATELY OUTSIDE the canonical JSON, like `purpose` and
 	 * `consumer`: it is derived from the sealed `action`, and adding it to
