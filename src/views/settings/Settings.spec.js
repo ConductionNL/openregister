@@ -170,10 +170,10 @@ describe('Settings', () => {
 			return render({}).map((vnode) => vnode.type?.name).filter((name) => typeof name === 'string')
 		}
 
-		it('draws one underline strip of eight tabs, the open one in the fragment, mounted lazily', async () => {
+		it('draws one underline strip of nine tabs, the open one in the fragment, mounted lazily', async () => {
 			const shell = (await mountIt()).findComponent({ name: 'CnAdminSettingsShell' })
-			expect(shell.vm.$attrs.tabs.map((tab) => tab.id)).toEqual(['general', 'access', 'flows', 'retention', 'search', 'notifications', 'cache', 'integrations'])
-			expect(shell.vm.$attrs.tabs.map((tab) => tab.label)).toEqual(['General', 'Access', 'Flows and calendars', 'Retention and logs', 'Search and text', 'Notifications', 'Cache and load', 'Integrations'])
+			expect(shell.vm.$attrs.tabs.map((tab) => tab.id)).toEqual(['general', 'access', 'flows', 'retention', 'search', 'notifications', 'cache', 'integrations', 'monitoring'])
+			expect(shell.vm.$attrs.tabs.map((tab) => tab.label)).toEqual(['General', 'Access', 'Flows and calendars', 'Retention and logs', 'Search and text', 'Notifications', 'Cache and load', 'Integrations', 'Monitoring'])
 			expect(shell.vm.$attrs.tabsVariant).toBe('underline')
 			expect(shell.vm.$attrs.look).toBe('board')
 			expect(shell.vm.$attrs).toHaveProperty('tabInFragment')
@@ -191,6 +191,7 @@ describe('Settings', () => {
 			expect(sectionsIn(wrapper, 'tab-search')).toEqual(['SearchConfiguration', 'FileConfiguration', 'LlmConfiguration', 'TranslationConfiguration'])
 			expect(sectionsIn(wrapper, 'tab-notifications')).toEqual(['PushNotificationsConfiguration', 'NotificationRuleReach'])
 			expect(sectionsIn(wrapper, 'tab-cache')).toEqual(['CacheManagement', 'LoadSheddingConfiguration'])
+			expect(sectionsIn(wrapper, 'tab-monitoring')).toEqual(['MonitoringOverview'])
 			expect(sectionsIn(wrapper, 'tab-integrations')).toEqual(['DeclaredCredentialProviders', 'FederatedTrustConfiguration', 'ExportKeysConfiguration', 'IntegrationRegistry'])
 		})
 

@@ -44,7 +44,7 @@ use Throwable;
  *
  * It is an API widget, so the Nextcloud dashboard renders its items itself and the widget
  * ships no script. It is shown to administrators only: the figures cover every register,
- * whoever may read them. The error item links to the OpenRegister admin settings; the other
+ * whoever may read them. The error item opens the Monitoring tab of the admin settings; the other
  * items link to the OpenRegister dashboard. A figure that cannot be read is left out.
  *
  * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-nextcloud-dashboard-integration
@@ -206,7 +206,7 @@ class OperationsDashboardWidget implements IAPIWidgetV2, IConditionalWidget, IIc
 		$window = $this->lastWindow();
 		if ($window !== null) {
 			$minutes  = (string) $window['minutes'];
-			$settings = $this->urls->linkToRouteAbsolute('settings.AdminSettings.index', ['section' => 'openregister']);
+			$settings = $this->urls->linkToRouteAbsolute('settings.AdminSettings.index', ['section' => 'openregister']).'#monitoring';
 			$items[]  = new WidgetItem(
 				title: (string) $window['errors'],
 				subtitle: $this->l10n->t('Server errors in the last %s minutes', [$minutes]),
