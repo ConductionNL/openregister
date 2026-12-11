@@ -293,12 +293,18 @@ class TranslationHandler implements TranslationHandlerInterface {
 		}
 
 		$target = $this->saveTarget(scope: $scope);
+		$chain  = [];
+		if ($stored !== [] && $target->hasTarget() === false) {
+			$chain = $this->languageChain(register: $scope->register);
+		}
+
 		foreach ($translatableProps as $propName) {
 			if (isset($objectData[$propName]) === true) {
 				$objectData[$propName] = $this->valueForSave(
 					value: $objectData[$propName],
 					target: $target->forProperty(property: (string)$propName),
-					stored: ($stored[$propName] ?? null)
+					stored: ($stored[$propName] ?? null),
+					readChain: $chain
 				);
 			}
 		}
@@ -334,9 +340,10 @@ class TranslationHandler implements TranslationHandlerInterface {
 	/**
 	 * A language-keyed value after its check, or a simple value wrapped under its language.
 	 *
-	 * @param mixed                 $value  The non-null value.
-	 * @param TranslationSaveTarget $target The languages and the property.
-	 * @param mixed                 $stored The property's stored value, when the save updates an existing object.
+	 * @param mixed                 $value     The non-null value.
+	 * @param TranslationSaveTarget $target    The languages and the property.
+	 * @param mixed                 $stored    The property's stored value, when the save updates an existing object.
+	 * @param list<string>          $readChain The reader's language chain, for a save without a target language.
 	 *
 	 * @return mixed The value to save.
 	 *
@@ -344,17 +351,24 @@ class TranslationHandler implements TranslationHandlerInterface {
 	 *
 	 * @spec openspec/changes/i18n-api-language-negotiation/tasks.md#phase-2
 	 */
-	private function valueForSave(mixed $value, TranslationSaveTarget $target, mixed $stored=null): mixed {
+	private function valueForSave(mixed $value, TranslationSaveTarget $target, mixed $stored=null, array $readChain=[]): mixed {
 		// A stored map can arrive as its JSON text (a partial update merges the raw
 		// column); wrapping that again nests the map one level per save (#4477).
 		$value  = $this->decodedLanguageMap(value: $value);
 		$stored = $this->decodedLanguageMap(value: $stored);
 		$storedMap = null;
-		if ($target->hasTarget() === true && $this->isLanguageKeyedValue(value: $stored) === true) {
+		if ($this->isLanguageKeyedValue(value: $stored) === true) {
 			$storedMap = $stored;
 		}
 
 		if ($this->isLanguageKeyedValue(value: $value) === false) {
+			// The string this reader was shown, written back unchanged with another
+			// field: the stored languages stay as they are (an English reader's
+			// 'Received' is not a new Dutch value).
+			if ($storedMap !== null && $target->hasTarget() === false && $value === $this->readValue(map: $storedMap, chain: $readChain)) {
+				return $storedMap;
+			}
+
 			// Writing one language of an existing object keeps the other languages.
 			return array_merge(($storedMap ?? []), [$target->wrappingLanguage() => $value]);
 		}
@@ -378,6 +392,33 @@ class TranslationHandler implements TranslationHandlerInterface {
 
 		return $value;
 	}//end valueForSave()
+
+	/**
+	 * The value a reader with this language chain was shown, without marking a fallback.
+	 *
+	 * @param array        $map   The stored language map.
+	 * @param list<string> $chain The reader's language chain, resolved language first.
+	 *
+	 * @return mixed The value, or null when the chain is empty or the map has none.
+	 */
+	private function readValue(array $map, array $chain): mixed {
+		if ($chain === []) {
+			return null;
+		}
+
+		foreach ($chain as $candidate) {
+			if (isset($map[$candidate]) === true) {
+				return $map[$candidate];
+			}
+		}
+
+		$first = reset($map);
+		if ($first === false) {
+			return null;
+		}
+
+		return $first;
+	}//end readValue()
 
 	/**
 	 * A language map from its JSON text, also when earlier saves nested it; anything else unchanged.

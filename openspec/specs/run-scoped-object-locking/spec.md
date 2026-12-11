@@ -156,6 +156,13 @@ locks only.
 - **WHEN** its owner, who is not an administrator, tries to unlock it
 - **THEN** the unlock MUST be refused
 
+#### Scenario: The break has its own administrator-only route, and the record page uses it
+- **GIVEN** an object locked by another user or by a flow run
+- **WHEN** an administrator chooses Unlock on the record page
+- **THEN** the page MUST call `POST /api/objects/{register}/{schema}/{id}/lock/break`, which writes `lock.broken` naming the displaced holder and run
+- **AND** a non-administrator calling that route MUST be refused with 403 and break nothing
+- **AND** releasing one's own lock MUST keep using plain `/unlock`, which writes no break
+
 ### Requirement: A lock step takes a lock, or parks the run and retries
 
 The system SHALL provide a step node type `openregister.lock-object` that
@@ -342,3 +349,10 @@ place. The caller's `process` SHALL reach the stored payload.
 - **GIVEN** a caller locking an object with a process tag
 - **WHEN** the lock payload is read back
 - **THEN** it MUST carry that tag
+
+#### Scenario: A lock without a process names none
+- **GIVEN** a caller locking an object without a process tag
+- **WHEN** the lock payload is read back
+- **THEN** its `process` MUST be null, not an internal tag
+- **AND** the record page MUST read "This object is locked by {user}" without a process
+- @e2e exclude covered by MagicMapperLockAndBatchDeleteGoldenTest::testALockWithoutAProcessStoresNone

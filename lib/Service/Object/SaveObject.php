@@ -2539,12 +2539,15 @@ class SaveObject implements SaveObjectInterface {
 	}//end normalizeCallTranslations()
 
 	/**
-	 * The stored object's data, when this save writes one language
-	 * (`X-Translation-Target-Language`) of an existing object; otherwise none.
+	 * The stored object's data, when this save updates an existing object with translatable properties.
 	 *
 	 * Writing one language must keep the others: without the stored languages a
 	 * translation save replaced the source language, and a PATCH was refused
 	 * because it carries the stored language maps of the properties it leaves alone.
+	 * A save WITHOUT a target language needs them too: a client that read the
+	 * object (each translatable property rendered as one string) and writes it
+	 * back, changing only another field, replaced every language map with that
+	 * one string, so the other languages were lost.
 	 *
 	 * @param ObjectSaveCall $call The save call.
 	 *
@@ -2553,18 +2556,25 @@ class SaveObject implements SaveObjectInterface {
 	 * @spec openspec/changes/i18n-api-language-negotiation/tasks.md#phase-2
 	 */
 	private function storedDataForTranslationTarget(ObjectSaveCall $call): array {
-		$target = $this->values->translationHandler->targetLanguage();
-		if ($target === null || $target === '' || $call->uuid === null) {
+		if ($call->uuid === null || $call->schema === null) {
+			return [];
+		}
+
+		if ($this->values->translationHandler->getTranslatableProperties(schema: $call->schema) === []) {
 			return [];
 		}
 
 		try {
-			$existing = $this->findAndValidateExistingObject(call: $call);
+			$existing = $this->findStoredObject(call: $call);
 		} catch (\Throwable $e) {
 			return [];
 		}
 
-		return ($existing?->getObject() ?? []);
+		if (strcasecmp((string) $existing->getUuid(), (string) $call->uuid) !== 0) {
+			return [];
+		}
+
+		return $existing->getObject();
 	}//end storedDataForTranslationTarget()
 
 	/**

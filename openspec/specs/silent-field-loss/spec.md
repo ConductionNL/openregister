@@ -33,6 +33,7 @@ warning naming every candidate and the one it resolved to.
 - **GIVEN** two schemas share a slug, one with `application` set and one without
 - **WHEN** the slug is resolved
 - **THEN** the one with `application` set is returned
+- @e2e exclude {no screen: slug resolution order inside SchemaMapper; no page creates two schemas sharing a slug; asserted by SchemaMapperFindGoldenTest::testFindMatchesGolden (case 'ambiguous slug')}
 
 #### Scenario: An ambiguous identifier is reported
 
@@ -58,6 +59,7 @@ the post-migration ones (`schemas_org_app_slug_unique`,
 - **GIVEN** a duplicate-key error naming `schemas_org_app_slug_unique`
 - **WHEN** it is translated
 - **THEN** the message says a schema with this slug already exists
+- @e2e exclude {no screen: the message is built from a database constraint name inside DatabaseConstraintException; asserted by DatabaseConstraintExceptionSlugTest::testCurrentIndexNamesAreRecognised}
 
 #### Scenario: An unrelated unique index keeps the generic message
 
@@ -92,6 +94,7 @@ them would fire on every save.
 - **GIVEN** a payload carrying `$bindings`, which the schema does not declare
 - **WHEN** the object is saved
 - **THEN** the property is still not stored, and a warning names it
+- @e2e exclude {no screen: the report is a server log warning; asserted by MagicMapperTest::testUndeclaredPropertiesAreDroppedButReported}
 
 #### Scenario: A fully declared payload reports nothing
 
@@ -104,24 +107,28 @@ request, or one occ or cron run), not once per write: one import of thousands
 of objects carrying the same undeclared key logged one identical warning per
 object, and a throwaway instance wrote a 28 GB log that way. A property a schema
 has not yet discarded in that process SHALL still warn, naming only itself.
+- @e2e exclude {no screen: the absence of a server log warning; asserted by MagicMapperTest::testAFullyDeclaredPayloadReportsNoDrop}
 
 #### Scenario: The same discard is reported once per request
 
 - **GIVEN** three writes in one request, each carrying `legacy`, which the schema does not declare
 - **WHEN** they are saved
 - **THEN** exactly one warning names `legacy`
+- @e2e exclude {no screen: server log warnings per request; asserted by MagicMapperTest::testTheSameDiscardIsReportedOncePerRequest}
 
 #### Scenario: A new undeclared property still warns
 
 - **GIVEN** a request that already reported `legacy` for a schema
 - **WHEN** a later write to that schema carries `legacy` and `drifted`
 - **THEN** a warning names `drifted` only
+- @e2e exclude {no screen: server log warnings per request; asserted by MagicMapperTest::testANewUndeclaredPropertyIsStillReported}
 
 #### Scenario: The same key on another schema warns
 
 - **GIVEN** a request that already reported `legacy` for one schema
 - **WHEN** a write to a second schema carries `legacy`
 - **THEN** a warning names `legacy` for the second schema
+- @e2e exclude {no screen: server log warnings per request; asserted by MagicMapperTest::testTheSameKeyOnAnotherSchemaIsReported}
 
 #### Scenario: A top-level uuid is not reported
 
@@ -144,3 +151,4 @@ in it. The listeners handed the written entity SHALL see the same.
 - **WHEN** a caller POSTs `{"title": "T1", "bogus": "x"}`
 - **THEN** the 201 answer SHALL NOT contain `bogus`
 - **AND** its keys SHALL be those a GET of the object returns
+- @e2e exclude {no screen: the only form that sends free JSON is the object modal's CodeMirror Data tab, which tests/e2e/crud/object-crud.spec.ts records as not driveable or assertable headlessly; the 201 body belongs in Newman; asserted by MagicDroppedPropertiesForgetTest::testAnUndeclaredKeyLeavesTheEntity}
