@@ -7715,3 +7715,4 @@
 14194 e917ca031d329ab20fc67a186cba0573adeb1a8e REVERIFY or-fix-4 (or-fix-0 session): merged main (clean), regenerated sbom.cdx.json (lockfile changed without it; regen-sbom --check current); review needed
 14204 846c4d0912a736aadff10e168e0c12ab578d2aea REVERIFY or-fix-4 (or-fix-0 session): merged main (clean), regenerated sbom.cdx.json (lockfile changed without it; regen-sbom --check current); review needed
 14199 980bb60582e8ee400fb912416c19cc12f4ec1e14 REVERIFY or-fix-9: merged main 92f0f6e2, regenerated sbom.cdx.json (babel helper-string-parser/validator-identifier 7.29.17 + main's stale nextcloud-vue), regen-sbom --check current; review needed
+14099 99221a6c5f0d575a9c497dffb4540f078c0cba80 OBSOLETE or-fix-9: #1372 already fixed on main by #14443 (926bd13c, own ReportStatisticsResolver); add/add conflicts; commented, not closed
