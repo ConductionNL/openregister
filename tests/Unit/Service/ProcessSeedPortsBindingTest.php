@@ -19,6 +19,7 @@ use OCA\OpenRegister\Kernel\Contracts\Processes\OperationsRunsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Processes\PartyLinkSeedInterface;
 use OCA\OpenRegister\Kernel\Contracts\Processes\ReviewPolicySettingsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Processes\TaskSeedInterface;
+use OCA\OpenRegister\Kernel\Contracts\Processes\TrustedObjectReadInterface;
 use OCA\OpenRegister\Service\Case\CasePlanSeeds;
 use OCA\OpenRegister\Service\Decision\ReviewPolicyResolver;
 use OCA\OpenRegister\Service\Flow\FlowDefinitions;
@@ -26,6 +27,7 @@ use OCA\OpenRegister\Service\Flow\FlowRunSeeds;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleActionContext;
 use OCA\OpenRegister\Service\OperationsRuns;
 use OCA\OpenRegister\Service\Party\PartyLinkSeeds;
+use OCA\OpenRegister\Service\Party\PartyService;
 use OCA\OpenRegister\Service\ProcessesServiceBindings;
 use OCA\OpenRegister\Service\Task\TaskSeeds;
 use PHPUnit\Framework\TestCase;
@@ -50,6 +52,7 @@ final class ProcessSeedPortsBindingTest extends TestCase {
 			DeclaredStateWritesInterface::class => LifecycleActionContext::class,
 			OperationsRunsInterface::class      => OperationsRuns::class,
 			ReviewPolicySettingsInterface::class => ReviewPolicyResolver::class,
+			TrustedObjectReadInterface::class   => PartyService::class,
 		];
 
 		$this->assertSame($expected, array_intersect_key(ProcessesServiceBindings::BINDINGS, $expected));
