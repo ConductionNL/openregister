@@ -3316,6 +3316,7 @@ components:
       - ".*/lib/Search/Service/VectorizationService[.]php"
       - ".*/lib/Search/Service/VectorizationServiceInterface[.]php"
       - ".*/lib/Search/Service/ViewNamingDocuments[.]php"
+      - ".*/lib/Search/Service/ViewPersonalState[.]php"
       - ".*/lib/Search/Service/ViewPresentationService[.]php"
       - ".*/lib/Search/Service/ViewService[.]php"
       - ".*/lib/Search/Service/Aggregation/[^/]*"

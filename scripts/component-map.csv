@@ -5724,3 +5724,5 @@ Kernel/Contracts/Core/TranslationProjectionInterface.php,,Kernel,,,,,Core
 Notifications/Service/NotificationStatistics.php,21,Notifications,Notifications,Notifications/Service/NotificationStatistics.php,0,,Notifications
 Search/Service/Vectorization/EmbeddingProbe.php,,Search,,,,,Kernel
 Search/Service/SeededViewStore.php,,Search,,,,,Search
+Kernel/Contracts/Core/PersonalStateSectionInterface.php,,Kernel,,,,,Core
+Search/Service/ViewPersonalState.php,,Search,,,,,Search
