@@ -9,3 +9,8 @@ after the last full a..j sweep on 6dcf6ca8): workers=2 84 passed / 7 failed / 4 
   kiosk-looks-like-the-dashboard.spec.ts:121  APP: screen kept a missing-app nc-widget the page leaves out (REQ-KIOSK-001) -> launchpad#4203 (4/4 with and without Mail)
   demo-showcase-case-handler.spec.ts:365  SANDBOX: needs Mail + Tasks (nc-widgets mail-unread, tasks); 4/4 with both
   first-paint-shell.spec.ts:279, start-page.spec.ts:130  LOAD: red at workers=2 only, green serially
+
+Second sweep, same rig, Mail disabled: the 41 spec files changed on main since 6dcf6ca8 not run above (minus integrations-page and
+header-search-is-core, known sandbox): workers=2 209 passed / 9 failed / 3 skipped / 9 not run (11.7 min); serial re-run of the 7 red
+files (admin-settings-key-roundtrip, app-link-tile, cross-widget-filter-manifest-warnings, divider-widget, live-data-tile-widget,
+more-menu, widget-action-menu): 64 passed / 0 failed. All 9 = LOAD. No new red on main eb2a8251 beyond the #3962 group above.
