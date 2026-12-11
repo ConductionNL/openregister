@@ -50,7 +50,6 @@ use OCA\OpenRegister\Search\Service\Search\SearchIndexPass;
  * @uses   \OCA\OpenRegister\Search\Service\Search\SearchIndexPass
  * @uses   \OCA\OpenRegister\Db\Register
  * @uses   \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
  */
 class SearchIndexMaintenanceBehaviourTest extends TestCase
 {
@@ -103,7 +102,7 @@ class SearchIndexMaintenanceBehaviourTest extends TestCase
         }
 
         return new SearchIndexMaintenance(
-            new SearchIndexStores($this->db, new \OCA\OpenRegister\Db\SchemaCatalog(registers: $this->registerMapper, schemas: $this->createMock(\OCA\OpenRegister\Db\SchemaMapperInterface::class), tables: $this->magicMapper)),
+            new SearchIndexStores($this->db, $this->registerMapper, $this->magicMapper),
             $this->appConfig,
             $config,
             $logger

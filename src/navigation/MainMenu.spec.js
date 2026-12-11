@@ -63,6 +63,10 @@ describe('MainMenu', () => {
 		expect(mountMenu().wrapper.find('button.org').text()).toBe('[openregister] No organisation')
 	})
 
+	it('marks its nav as the one the app root blurs', () => {
+		expect(nav(mountMenu().wrapper).classes()).toContain('cn-app-root__nav')
+	})
+
 	it('navigates to the dashboard from the primary action', async () => {
 		const { wrapper, push } = mountMenu()
 		await wrapper.find('button.org').trigger('click')

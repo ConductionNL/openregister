@@ -18,7 +18,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @spec openspec/changes/audit-report-names-in-one-read/tasks.md
+ * @spec openspec/changes/archive/2026-12-11-audit-report-names-in-one-read/tasks.md
  */
 #[CoversClass(ObjectNamesByUuid::class)]
 final class ObjectNamesByUuidTest extends TestCase {

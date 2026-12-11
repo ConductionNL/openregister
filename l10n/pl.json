@@ -3535,7 +3535,10 @@
         "Object \"%s\" is not a party: its schema declares no party model": "Obiekt „%s” nie jest stroną: jego schemat nie deklaruje modelu strony",
         "The conversation with UUID %s does not exist": "Rozmowa o UUID %s nie istnieje",
         "The agent with UUID %s does not exist": "Agent o UUID %s nie istnieje",
-        "You do not hold the special right %s in this organisation": "Nie masz specjalnego uprawnienia %s w tej organizacji"
+        "You do not hold the special right %s in this organisation": "Nie masz specjalnego uprawnienia %s w tej organizacji",
+        "The schedule of %s was switched off": "Harmonogram %s został wyłączony",
+        "The schedule of flow %1$s was switched off because its runs cannot be attributed to an account: %2$s": "Harmonogram przepływu %1$s został wyłączony, ponieważ jego uruchomień nie można przypisać do żadnego konta: %2$s",
+        "Open flow": "Otwórz przepływ"
     },
     "pluralForm": "nplurals=4; plural=(n==1 ? 0 : (n%10>=2 && n%10<=4) && (n%100<12 || n%100>14) ? 1 : n!=1 && (n%10>=0 && n%10<=1) || (n%10>=5 && n%10<=9) || (n%100>=12 && n%100<=14) ? 2 : 3);",
     "plurals": {

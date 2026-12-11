@@ -34,6 +34,8 @@ use OCA\OpenRegister\Service\Flow\FlowNodeRegistry;
 use OCA\OpenRegister\Service\Flow\FlowRunService;
 use OCA\OpenRegister\Service\Flow\FlowUnattributed;
 use OCP\EventDispatcher\IEventDispatcher;
+use OCP\IUser;
+use OCP\IUserManager;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -60,10 +62,11 @@ class FlowRunAttributionTest extends TestCase {
 	 * @param string|null            $activeOrg The organisation a session would resolve, if any.
 	 * @param DelegationVerdict|null $verdict   The verdict the delegation service answers, or null
 	 *                                          to leave the service unresolvable.
+	 * @param string                 $account   The declared identity's account: enabled, gone or disabled.
 	 *
 	 * @return FlowRunService The service under test.
 	 */
-	private function service(?Flow $flow, ?string $activeOrg = null, ?DelegationVerdict $verdict = null): FlowRunService {
+	private function service(?Flow $flow, ?string $activeOrg = null, ?DelegationVerdict $verdict = null, string $account = 'enabled'): FlowRunService {
 		$runMapper = $this->createMock(FlowRunMapper::class);
 		$runMapper->method('insert')->willReturnArgument(0);
 		$runMapper->method('update')->willReturnArgument(0);
@@ -84,9 +87,22 @@ class FlowRunAttributionTest extends TestCase {
 		$versions = $this->publishedVersionMapper();
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
-			function (string $id) use ($flowMapper, $activeOrg, $delegation, $versions): object {
-				if ($id === \OCA\OpenRegister\Db\FlowMapperInterface::class) {
+			function (string $id) use ($flowMapper, $activeOrg, $delegation, $versions, $account): object {
+				if ($id === \OCA\OpenRegister\Db\FlowMapperInterface::class || $id === FlowMapper::class) {
 					return $flowMapper;
+				}
+
+				// The schedule's declared identity is checked against the accounts.
+				if ($id === IUserManager::class) {
+					$user = null;
+					if ($account !== 'gone') {
+						$user = $this->createMock(IUser::class);
+						$user->method('isEnabled')->willReturn($account === 'enabled');
+					}
+
+					$users = $this->createMock(IUserManager::class);
+					$users->method('get')->willReturn($user);
+					return $users;
 				}
 
 				// Version 1 is live. These fixtures are about ATTRIBUTION, so
@@ -201,6 +217,57 @@ class FlowRunAttributionTest extends TestCase {
 		$this->assertSame('carol', $run->getRunAs(), 'the trigger names the acting identity');
 		$this->assertNotSame('alice', $run->getRunAs(), "the flow's owner must not answer");
 		$this->assertSame('org-a', $run->getOrganisation(), 'tenancy still falls back to the flow');
+	}
+
+	/**
+	 * A schedule whose declared identity is no longer an account is refused and disabled.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md#scenario-a-schedule-whose-identity-has-gone-is-disabled-and-surfaced
+	 */
+	public function testAScheduleWhoseIdentityHasGoneIsRefusedAndDisabled(): void {
+		$this->assertScheduleStopped(account: 'gone', reason: 'is no longer a user account');
+	}
+
+	/**
+	 * A schedule whose declared identity is a disabled account is refused and disabled.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md#scenario-a-schedule-whose-identity-has-gone-is-disabled-and-surfaced
+	 */
+	public function testAScheduleWhoseIdentityIsDisabledIsRefusedAndDisabled(): void {
+		$this->assertScheduleStopped(account: 'disabled', reason: 'is a disabled account');
+	}
+
+	/**
+	 * Queue a schedule run as carol, whose account is in the given state, and assert it stopped.
+	 *
+	 * @param string $account The account state: gone or disabled.
+	 * @param string $reason  What the refusal must say.
+	 *
+	 * @return void
+	 */
+	private function assertScheduleStopped(string $account, string $reason): void {
+		$flow = $this->ownedFlow('alice', 'org-a');
+		$flow->setEnabled(true);
+		$flow->setNodes([
+			['id' => 'start', 'type' => 'openregister.trigger-schedule', 'config' => ['runAs' => 'carol']],
+			['id' => 'stop', 'type' => 'end'],
+		]);
+
+		try {
+			$this->service($flow, null, null, $account)
+				->queueRun(flowId: 'flow-1', options: new FlowRunQueueOptions(trigger: 'schedule'));
+			$this->fail('a schedule whose identity is ' . $account . ' must not queue a run');
+		} catch (FlowUnattributed $e) {
+			$this->assertStringContainsString('"carol" (runAs) ' . $reason, $e->getMessage());
+		}
+
+		$this->assertFalse((bool)$flow->getEnabled(), 'the schedule is disabled');
+		$this->assertSame(Flow::STATUS_ERROR, $flow->getStatus(), 'the flow is surfaced as in error');
+		$this->assertStringContainsString('"carol" (runAs) ' . $reason, (string)$flow->getStatusMessage());
 	}
 
 	/**
