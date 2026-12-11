@@ -27,7 +27,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Flow;
 
-use OCA\OpenRegister\Notifications\Service\Notification\NotificationTemplatingInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\MessageChannelsInterface;
 use OCA\OpenRegister\Notifications\Service\Notification\PlaceholderValues;
 
 /**
@@ -40,11 +40,11 @@ class FlowMessagePreview {
 	 * Constructor.
 	 *
 	 * @param FlowRecipientAddresses $addresses  Resolves the recipients.
-	 * @param NotificationTemplatingInterface $templating Fills the subject and body.
+	 * @param MessageChannelsInterface $templating Fills the subject and body.
 	 */
 	public function __construct(
 		private readonly FlowRecipientAddresses $addresses,
-		private readonly NotificationTemplatingInterface $templating,
+		private readonly MessageChannelsInterface $templating,
 	) {
 	}//end __construct()
 

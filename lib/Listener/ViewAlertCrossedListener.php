@@ -39,9 +39,9 @@ namespace OCA\OpenRegister\Listener;
 use DateTime;
 use OCA\OpenRegister\Event\ViewAlertCrossedEvent;
 use OCA\OpenRegister\Notifications\Service\Notification\EmailSenderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ViewAlertsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ViewAlertInterface;
 use OCA\OpenRegister\Notifications\Service\Notification\RecipientSource;
-use OCA\OpenRegister\Service\View\ViewAlert;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IL10N;
@@ -84,7 +84,7 @@ class ViewAlertCrossedListener implements IEventListener {
 	 *
 	 * @var string
 	 */
-	public const USER_PREFIX = ViewAlert::USER_PREFIX;
+	public const USER_PREFIX = ViewAlertsInterface::USER_PREFIX;
 
 	/**
 	 * Constructor.
@@ -383,7 +383,7 @@ class ViewAlertCrossedListener implements IEventListener {
 	 */
 	private static function mailBody(IL10N $l, array $parameters): string {
 		$values = [$parameters['view'], $parameters['count'], $parameters['threshold']];
-		if ($parameters['operator'] === ViewAlert::GTE) {
+		if ($parameters['operator'] === ViewAlertsInterface::GTE) {
 			return $l->t('The view %1$s counts %2$s, at or above its threshold of %3$s.', $values);
 		}
 
