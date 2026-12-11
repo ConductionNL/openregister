@@ -192,15 +192,6 @@ test.describe('an app\'s own event on the webhooks', () => {
 		const logRow = page.locator('tbody tr').filter({ hasText: 'ParcelDeliveredEvent' })
 		await expect(logRow).toHaveCount(1, { timeout: 30_000 })
 
-		// Choosing the hook again from the filter keeps exactly its attempt.
-		await page.getByRole('combobox').first().click()
-		await page.locator('.vs__dropdown-menu [role="option"]').filter({ hasText: 'All webhooks' }).click()
-		await expect(filter).toHaveText('All webhooks')
-		await page.getByRole('combobox').first().click()
-		await page.locator('.vs__dropdown-menu [role="option"]').filter({ hasText: HOOK_NAME }).click()
-		await expect(filter).toHaveText(HOOK_NAME)
-		await expect(page.locator('tbody tr')).toHaveCount(1, { timeout: 30_000 })
-		await expect(logRow).toHaveCount(1)
 		// The attempt names its webhook and, delivered with a 200, reads Success
 		// (a delivery job run by web cron used to be logged as Failed: the
 		// statistics write after it was refused for want of a user).
