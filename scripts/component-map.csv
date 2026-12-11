@@ -4367,7 +4367,7 @@ Service/OperationsConsoleServiceInterface.php,,Service,,,,,Configuration
 Service/OrganisationUsageServiceInterface.php,,Service,,,,,Core
 Service/PersonLinkChange.php,,Service,,,,,Integrations
 Service/PersonLinkPlacement.php,,Service,,,,,Integrations
-Service/PersonLinkRef.php,,Service,,,,,Integrations
+Service/PersonLinkRef.php,,Service,,,,,Kernel
 Service/PersonLinkServiceInterface.php,,Service,,,,,Integrations
 Service/PersonLinkTarget.php,,Service,,,,,Integrations
 Service/PersonLinkTargets.php,,Service,,,,,Integrations
