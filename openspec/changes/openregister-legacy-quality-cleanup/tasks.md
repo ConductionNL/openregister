@@ -93,6 +93,13 @@ Work the categories in roughly volume-descending order so the baseline shrinks v
       MiddlewareWiring::register (length: registerRequestGuards, registerErrorMappers, registerApiSurface; the registerMiddleware calls
       diffed line for line, same order). Every finding in cache/or-complexity-outside-baseline-2026-12-06.txt is now gone; a fresh
       complexity scan of lib is the next step for 3.2.
+      Slice 10 (or-r1, 11 Dec): `composer phpmd` aborted at lib/Controller/Support/ because pdepend cannot parse the DNF
+      property type on ChatStreamTurn::$conversation, so nothing after it in lib/ was scanned. The property is ?Entity, the DNF
+      type stays in its docblock. MissingImport out of SchemaDerivedToolProvider, CredentialBrokerService, FlowStepCondition;
+      ElseExpression out of FlowWebhookController::seenDelivery (rememberedRunId) and WebhookMapper::updateStatistics.
+      Per file against main: FlowWebhookController 4 -> 3, ChatStreamTurn 4 (parse error) -> 0, WebhookMapper 1 -> 0,
+      SchemaDerivedToolProvider 5 -> 2, CredentialBrokerService 2 -> 0, FlowStepCondition 1 -> 0. Left: class-level coupling and
+      size findings. A whole-tree run takes more than 15 minutes in the cloud sandbox; measure per directory.
       Slices 1-3 (or-x8 run 13, 6 Dec; #13116 #13123 #13126): TooManyFields. IdentifierSchemeRun, SyncRecord, FederatedShare,
       SchemaRun and Source carry a reasoned entity suppression (one property per column, as CaseItem), three baseline entries
       dropped; BulkSaveRun 16 -> 14 fields (BulkSaveTimings); SchemaMapper 16 -> 14 (SchemaRequestMemo). Left outside the
