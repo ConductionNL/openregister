@@ -41,9 +41,7 @@ use OCA\OpenRegister\Service\SchemaImport\ThreeWayMerge;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
-use OCA\OpenRegister\Service\User\UserAccountStores;
-use OCA\OpenRegister\Service\User\UserPlatform;
-use OCA\OpenRegister\Service\User\UserStorage;
+use LogicException;
 
 /**
  * Registers the services that need a hand-written factory: request-scoped state, replaceable seams, and services that break a circular dependency.
@@ -134,7 +132,7 @@ final class ServiceRegistrar {
 	private static function buildObjectFiles(ContainerInterface $container): ObjectFilesInterface {
 		$files = $container->get(StoredFileWriterInterface::class);
 		if ($files instanceof ObjectFilesInterface === false) {
-			throw new \LogicException('The stored-file port must resolve to a service that implements ObjectFilesInterface.');
+			throw new LogicException('The stored-file port must resolve to a service that implements ObjectFilesInterface.');
 		}
 
 		return $files;
@@ -162,7 +160,7 @@ final class ServiceRegistrar {
 	}//end registerSeams()
 
 	/**
-	 * Register the organisation and user services, the organisation service without its settings service.
+	 * Register the organisation service, without its settings service.
 	 *
 	 * @param IRegistrationContext $context The registration context.
 	 *
@@ -182,8 +180,6 @@ final class ServiceRegistrar {
 		// today; reconciling them is a separate change.
 		$context->registerService(OrganisationService::class, self::buildOrganisationService(...));
 
-		// Register UserService for UserController (after OrganisationService which it depends on).
-		$context->registerService(\OCA\OpenRegister\Service\UserService::class, self::buildUserService(...));
 	}//end registerUserAndOrganisation()
 
 	/**
@@ -236,39 +232,6 @@ final class ServiceRegistrar {
 				settingsService: null
 			);
 	}//end buildOrganisationService()
-
-	/**
-	 * Build the UserService service.
-	 *
-	 * @param ContainerInterface $container The container.
-	 *
-	 * @return \OCA\OpenRegister\Service\UserService
-	 */
-	private static function buildUserService(ContainerInterface $container): \OCA\OpenRegister\Service\UserService {
-			return new UserService(
-				directory: new UserAccountStores(
-					userManager: $container->get('OCP\IUserManager'),
-					groupManager: $container->get('OCP\IGroupManager'),
-					accountManager: $container->get('OCP\Accounts\IAccountManager'),
-					avatarManager: $container->get('OCP\IAvatarManager')
-				),
-				platform: new UserPlatform(
-					userSession: $container->get('OCP\IUserSession'),
-					eventDispatcher: $container->get('OCP\EventDispatcher\IEventDispatcher'),
-					l10nFactory: $container->get('OCP\L10N\IFactory'),
-					logger: $container->get('Psr\Log\LoggerInterface')
-				),
-				storage: new UserStorage(
-					config: $container->get('OCP\IConfig'),
-					db: $container->get('OCP\IDBConnection'),
-					auditTrailMapper: $container->get(\OCA\OpenRegister\Db\AuditTrailMapperInterface::class),
-					secureRandom: $container->get('OCP\Security\ISecureRandom'),
-					auditEntries: $container->get(\OCA\OpenRegister\Kernel\Contracts\Core\AuditEntryWriterInterface::class),
-					ownedObjects: $container->get(\OCA\OpenRegister\Service\User\OwnedObjectsExport::class)
-				),
-				organisationService: $container->get(OrganisationServiceInterface::class)
-			);
-	}//end buildUserService()
 
 	/**
 	 * Build the CacheHandler service.

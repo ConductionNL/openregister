@@ -123,42 +123,6 @@
             "meetsFloor": false
         },
         {
-            "id": "login.rateLimit.attempts",
-            "title": "A sign-in may fail this many times before it is locked out",
-            "category": "rateLimit",
-            "source": "code",
-            "unit": "attempts",
-            "value": 5,
-            "floor": 5,
-            "comparator": "atMost",
-            "state": "on",
-            "meetsFloor": true
-        },
-        {
-            "id": "login.rateLimit.windowSeconds",
-            "title": "Sign-in failures are counted over this window",
-            "category": "rateLimit",
-            "source": "code",
-            "unit": "seconds",
-            "value": 900,
-            "floor": 900,
-            "comparator": "atLeast",
-            "state": "on",
-            "meetsFloor": true
-        },
-        {
-            "id": "login.lockoutSeconds",
-            "title": "A sign-in lockout lasts this long",
-            "category": "rateLimit",
-            "source": "code",
-            "unit": "seconds",
-            "value": 3600,
-            "floor": 3600,
-            "comparator": "atLeast",
-            "state": "on",
-            "meetsFloor": true
-        },
-        {
             "id": "bruteForce.platformThrottlerEnabled",
             "title": "Nextcloud delays a client that keeps guessing",
             "category": "bruteForce",
@@ -333,42 +297,6 @@
             "meetsFloor": true
         },
         {
-            "id": "login.rateLimit.attempts",
-            "title": "A sign-in may fail this many times before it is locked out",
-            "category": "rateLimit",
-            "source": "code",
-            "unit": "attempts",
-            "value": 5,
-            "floor": 5,
-            "comparator": "atMost",
-            "state": "on",
-            "meetsFloor": true
-        },
-        {
-            "id": "login.rateLimit.windowSeconds",
-            "title": "Sign-in failures are counted over this window",
-            "category": "rateLimit",
-            "source": "code",
-            "unit": "seconds",
-            "value": 900,
-            "floor": 900,
-            "comparator": "atLeast",
-            "state": "on",
-            "meetsFloor": true
-        },
-        {
-            "id": "login.lockoutSeconds",
-            "title": "A sign-in lockout lasts this long",
-            "category": "rateLimit",
-            "source": "code",
-            "unit": "seconds",
-            "value": 3600,
-            "floor": 3600,
-            "comparator": "atLeast",
-            "state": "on",
-            "meetsFloor": true
-        },
-        {
             "id": "bruteForce.platformThrottlerEnabled",
             "title": "Nextcloud delays a client that keeps guessing",
             "category": "bruteForce",
@@ -538,42 +466,6 @@
             "unit": "seconds",
             "value": 900,
             "floor": 900,
-            "comparator": "atLeast",
-            "state": "on",
-            "meetsFloor": true
-        },
-        {
-            "id": "login.rateLimit.attempts",
-            "title": "A sign-in may fail this many times before it is locked out",
-            "category": "rateLimit",
-            "source": "code",
-            "unit": "attempts",
-            "value": 5,
-            "floor": 5,
-            "comparator": "atMost",
-            "state": "on",
-            "meetsFloor": true
-        },
-        {
-            "id": "login.rateLimit.windowSeconds",
-            "title": "Sign-in failures are counted over this window",
-            "category": "rateLimit",
-            "source": "code",
-            "unit": "seconds",
-            "value": 900,
-            "floor": 900,
-            "comparator": "atLeast",
-            "state": "on",
-            "meetsFloor": true
-        },
-        {
-            "id": "login.lockoutSeconds",
-            "title": "A sign-in lockout lasts this long",
-            "category": "rateLimit",
-            "source": "code",
-            "unit": "seconds",
-            "value": 3600,
-            "floor": 3600,
             "comparator": "atLeast",
             "state": "on",
             "meetsFloor": true
