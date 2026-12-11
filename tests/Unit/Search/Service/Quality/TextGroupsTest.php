@@ -134,6 +134,7 @@ final class TextGroupsTest extends TestCase {
 		return new DuplicateDetectionService(
 			$this->createMock(ObjectOperationsInterface::class),
 			$sources,
+			\OCA\OpenRegister\Service\RegisterScopedSchemaResolvers::over(registerMapper: $sources->registerMapper, schemaMapper: $sources->schemaMapper),
 			$this->createMock(DismissedPairStore::class),
 			$this->createMock(LoggerInterface::class),
 			$finder
