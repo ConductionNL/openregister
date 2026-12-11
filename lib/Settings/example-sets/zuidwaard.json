@@ -111,7 +111,7 @@
 					"verkoop"
 				],
 				"roles": [
-					"Adviseur duurzame installaties"
+					"Adviseur"
 				],
 				"status": {
 					"status": "online",
@@ -135,7 +135,7 @@
 					"kantoor"
 				],
 				"roles": [
-					"Binnendienst verkoop"
+					"Binnendienst"
 				],
 				"status": {
 					"status": "online",
@@ -158,7 +158,7 @@
 					"planning"
 				],
 				"roles": [
-					"Planner werkvoorbereiding"
+					"Planner"
 				],
 				"status": {
 					"status": "online",
@@ -181,7 +181,7 @@
 					"monteurs"
 				],
 				"roles": [
-					"Eerste monteur warmtepompen"
+					"Eerste monteur"
 				],
 				"status": {
 					"status": "online",
@@ -204,7 +204,7 @@
 					"monteurs"
 				],
 				"roles": [
-					"Monteur zonnepanelen"
+					"Monteur"
 				],
 				"status": {
 					"status": "online",
@@ -227,7 +227,7 @@
 					"monteurs"
 				],
 				"roles": [
-					"Servicemonteur onderhoud"
+					"Servicemonteur"
 				],
 				"status": {
 					"status": "online",
@@ -250,7 +250,7 @@
 					"monteurs"
 				],
 				"roles": [
-					"Leerling-monteur (bbl)"
+					"Leerling-monteur"
 				],
 				"status": {
 					"status": "online",
@@ -273,7 +273,7 @@
 					"financien"
 				],
 				"roles": [
-					"Financieel administrateur"
+					"Administratie"
 				],
 				"status": {
 					"status": "online",
@@ -296,7 +296,7 @@
 					"kantoor"
 				],
 				"roles": [
-					"Office manager en personeelszaken"
+					"Personeelszaken"
 				],
 				"status": {
 					"status": "online",
