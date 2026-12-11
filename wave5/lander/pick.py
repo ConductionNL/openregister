@@ -4,8 +4,8 @@
 Usage: pick.py [EXCLUDED_IDS...]   prints `FIX <id>` (open PRs the lander skipped), `BUILD <id>`
 (dependencies done, not built yet) or `NONE`. EXCLUDED_IDS are packages another builder leases.
 Uses only the REST API (the GraphQL endpoint is refused in the cloud). A package is done when it
-is in wave5/lander/done-before.txt or has a merged PR on a cloud/mod-<id>- branch, and has no
-open PR. Run from an openregister checkout with origin/modularity/packages fetched.
+is in wave5/lander/done-before.txt (everything done up to 11 Dec) or has a merged PR on a
+cloud/mod-<id>- branch among the 300 most recently closed PRs, and has no open PR. Run from an openregister checkout with origin/modularity/packages fetched.
 """
 import json, re, subprocess, sys
 
@@ -14,13 +14,18 @@ REPO = 'ConductionNL/openregister'
 def sh(*a):
     return subprocess.run(a, capture_output=True, text=True).stdout
 
-def api(path):
-    out = sh('gh', 'api', '--paginate', path)
+def api(path, pages=10):
     items = []
-    for chunk in re.split(r'(?<=\])\s*(?=\[)|(?<=\})\s*(?=\{)', out.strip()) if out.strip() else []:
-        data = json.loads(chunk)
-        items.extend(data.get('items', []) if isinstance(data, dict) else data)
+    sep = '&' if '?' in path else '?'
+    for page in range(1, pages + 1):
+        out = sh('gh', 'api', f'{path}{sep}page={page}')
+        data = json.loads(out) if out.strip() else []
+        batch = data.get('items', []) if isinstance(data, dict) else data
+        items.extend(batch)
+        if len(batch) < 100:
+            break
     return items
+
 
 def ident(ref):
     m = re.match(r'cloud/mod-([XY]\d\d)-', ref or '')
@@ -44,11 +49,9 @@ for p in api(f'repos/{REPO}/pulls?state=open&per_page=100'):
     x = ident(p['head']['ref'])
     if x:
         openprs.setdefault(x, []).append(p['number'])
-for it in api(f'search/issues?q=repo:{REPO}+is:pr+is:merged+head:cloud/mod-&per_page=100'):
-    m = re.search(r'\b([XY]\d\d)\b', it.get('title', ''))
-    pr = sh('gh', 'api', f'repos/{REPO}/pulls/{it["number"]}', '-q', '.head.ref') if not m else ''
-    x = m.group(1) if m else ident(pr.strip())
-    if x:
+for p in api(f'repos/{REPO}/pulls?state=closed&sort=updated&direction=desc&per_page=100', pages=3):
+    x = ident(p['head']['ref'])
+    if x and p.get('merged_at'):
         done.add(x)
 done -= set(openprs)
 
