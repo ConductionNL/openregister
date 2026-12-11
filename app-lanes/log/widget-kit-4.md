@@ -121,3 +121,4 @@
 - 2026-12-11T02:39:39Z OVERFLOW run start (acct5, lease app-widget-kit-4). Check #3476/#14097/#3769, then next unowned NOTE
 - 2026-12-11T02:43:00Z PR nextcloud-vue#3482 (CnCollectivesTab markdown preview folded when long; cov-pw-6 NOTE) MERGE PLEASE; jest 191 green, eslint
 - 2026-12-11T02:47:19Z PR nextcloud-vue#3483 (analytics tab/card chart from NC Analytics data, 5-min dashboard refresh; cov-pw-6 NOTE) MERGE PLEASE; jest 111 suites/788 green
+- 2026-12-11T03:05:16Z MERGED openregister#14700 (43ed5ff7, [skip ci]): PollLinkService linked polls carry per-option yes/no/maybe + ownAnswer + tally; phpunit PollLink* 125 green, read golden re-recorded; not live. PR nextcloud-vue#3487 (CnPollsTab tally line + own answer) MERGE PLEASE
