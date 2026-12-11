@@ -20,8 +20,9 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Archival;
 use DateTimeImmutable;
 use InvalidArgumentException;
 use OCA\OpenRegister\BackgroundJob\BulkLegalHoldJob;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
-use OCA\OpenRegister\Db\MagicMapperInterface;
+use OCA\OpenRegister\Db\AuditTrailMapper;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
@@ -96,7 +97,7 @@ class RetentionHoldGoldenTest extends TestCase {
 	 * @return LegalHoldService The service.
 	 */
 	private function holds(?string $uid = 'officer', ?RetentionRowScanner $scanner = null): LegalHoldService {
-		$mapper = $this->createMock(MagicMapperInterface::class);
+		$mapper = $this->createMock(ObjectWriterInterface::class);
 		$mapper->method('update')->willReturnCallback(
 			function (ObjectEntity $object): ObjectEntity {
 				$this->updates[] = $object->getRetention();
@@ -121,7 +122,7 @@ class RetentionHoldGoldenTest extends TestCase {
 		$session->method('getUser')->willReturn($user);
 
 		return new LegalHoldService(
-			records: new LegalHoldRecords(objectMapper: $mapper, auditTrailMapper: $this->createMock(AuditTrailMapperInterface::class), scanner: $scanner),
+			records: new LegalHoldRecords(objectWriter: $mapper, auditTrailMapper: $this->createMock(AuditTrailMapper::class), scanner: $scanner),
 			userSession: $session,
 			jobList: $jobs,
 			logger: $this->createMock(LoggerInterface::class)
@@ -514,7 +515,7 @@ class RetentionHoldGoldenTest extends TestCase {
 		$mapper->expects($this->never())->method('findAll');
 		$mapper->expects($this->once())->method('findAllWithArchiveKey')->with('sourceRelation', false)->willReturn($schemas);
 		$calculator = new ArchiveActionDateCalculator(
-			objectMapper: $this->createMock(MagicMapperInterface::class),
+			objectReader: $this->createMock(ObjectReaderInterface::class),
 			logger: $this->createMock(LoggerInterface::class)
 		);
 		$index = new DependantRetentionIndex(schemaMapper: $mapper, calculator: $calculator);
