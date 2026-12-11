@@ -3503,6 +3503,8 @@ components:
       - ".*/lib/Notifications/Service/Notification/LinkableUrl[.]php"
       - ".*/lib/Notifications/Service/Notification/MailAddressee[.]php"
       - ".*/lib/Notifications/Service/Notification/MailContent[.]php"
+      - ".*/lib/Notifications/Service/Notification/MessageAudience[.]php"
+      - ".*/lib/Notifications/Service/Notification/MessageChannels[.]php"
       - ".*/lib/Notifications/Service/Notification/MessageRendering[.]php"
       - ".*/lib/Notifications/Service/Notification/MessageTarget[.]php"
       - ".*/lib/Notifications/Service/Notification/NcNotificationSender[.]php"

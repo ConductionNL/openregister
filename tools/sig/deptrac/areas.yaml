@@ -6982,6 +6982,10 @@ deptrac:
         - type: directory
           value: 'lib/Notifications/Service/Notification/MailContent[.]php$'
         - type: directory
+          value: 'lib/Notifications/Service/Notification/MessageAudience[.]php$'
+        - type: directory
+          value: 'lib/Notifications/Service/Notification/MessageChannels[.]php$'
+        - type: directory
           value: 'lib/Notifications/Service/Notification/MessageRendering[.]php$'
         - type: directory
           value: 'lib/Notifications/Service/Notification/MessageTarget[.]php$'
