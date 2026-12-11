@@ -144,4 +144,15 @@ interface ObjectWriterInterface {
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
 	 */
 	public function fillWhileEmpty(string $uuid, string $property, callable $write): mixed;
+
+	/**
+	 * A readable message for a failed validation result of {@see validate()}.
+	 *
+	 * @param ValidationResult $result The validation result.
+	 *
+	 * @return string The message.
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function generateErrorMessage(ValidationResult $result): string;
 }//end interface

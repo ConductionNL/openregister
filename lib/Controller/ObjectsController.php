@@ -124,13 +124,10 @@ use OCA\OpenRegister\Service\Object\UpsertOnKeyRequest;
 use OCA\OpenRegister\Service\ObjectSource\DbalObjectSourceException;
 use OCA\OpenRegister\Service\ObjectSource\DbalWriteException;
 use OCA\OpenRegister\Service\ObjectHandlerAccessInterface;
-use OCA\OpenRegister\Search\Service\Geo\GeoResponseCrsFactory;
-use OCA\OpenRegister\Search\Service\Geo\GeoResponseCrsInterface;
-use OCA\OpenRegister\Search\Service\Geo\FeatureShape;
-use OCA\OpenRegister\Search\Service\Geo\GetFeatureRequest;
 use OCA\OpenRegister\Service\Geo\GeocodeOptions;
 use OCA\OpenRegister\Service\Object\PaginationLinks;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectListingInterface;
 use OCA\OpenRegister\Kernel\Contracts\ControllerMiddlewareReplayInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\CurrentFlowRunInterface;
 use OCA\OpenRegister\Service\Interaction\ReadStateServiceInterface;
@@ -156,6 +153,7 @@ use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\Attribute\UserRateLimit;
 use OCP\AppFramework\Http\JSONResponse;
+use OCP\AppFramework\Http\Response;
 use OCP\IGroupManager;
 use OCP\IRequest;
 use OCA\OpenRegister\Service\Resilience\Sheddable;
@@ -192,7 +190,7 @@ use RuntimeException;
  *
  * @spec openspec/specs/aggregation-api/spec.md
  */
-class ObjectsController extends Controller implements SchemaChangeReportingControllerInterface, PortalPropertyScopedControllerInterface {
+class ObjectsController extends Controller implements SchemaChangeReportingControllerInterface, PortalPropertyScopedControllerInterface, ObjectListingInterface {
 	use \OCA\OpenRegister\Controller\Trait\HandlesExceptionsTrait;
 	use ResolvesRegisterAndSchemaTrait;
 
@@ -226,16 +224,9 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	private ?RawRequestBody $rawRequestBody = null;
 
 	/**
-	 * The keys of a geo-search body that say where to search, not what to list.
-	 *
-	 * @var array<int, string>
-	 */
-	private const GEO_SEARCH_BODY_KEYS = ['geometry', 'property'];
-
-	/**
 	 * Request parameters the listing of the current call must not read as filters.
 	 *
-	 * Set by geoSearch() around its listing, empty otherwise.
+	 * Set by scopedListing() around its listing (a geo-search withholds its body), empty otherwise.
 	 *
 	 * @var array<int, string>
 	 */
@@ -2627,178 +2618,34 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	}//end paginatedCount()
 
 	/**
-	 * Geo-search endpoint — POST /api/objects/{register}/{schema}/geo-search.
+	 * The listing of a register and schema, with the named request parameters not read as filters.
 	 *
-	 * Body shape (per REQ-GEO-004):
-	 *   {
-	 *     "geometry": {
-	 *       "within":     <GeoJSON Polygon | MultiPolygon>,
-	 *       "intersects": <GeoJSON Polygon | MultiPolygon>
-	 *     },
-	 *     "property": "<optional geo property name>"
-	 *   }
+	 * The geo endpoints (Search GeoController) build their answers from these rows, so
+	 * they read exactly what the listing lets the caller read. The withheld parameters
+	 * apply to this call only.
 	 *
-	 * Either `within` or `intersects` (or both) MAY appear; both are
-	 * AND-composed. Underlying listing query honours the standard
-	 * filter / pagination params from the same request.
+	 * @param string                    $register       Register slug or id.
+	 * @param string                    $schema         Schema slug or id.
+	 * @param ObjectOperationsInterface $objectService  The object service of the request.
+	 * @param list<string>              $withheldParams Request parameters that say where to search, not what to list.
 	 *
-	 * @param string $register Register slug or id.
-	 * @param string $schema Schema slug or id.
-	 * @param ObjectOperationsInterface $objectService Object service via DI.
+	 * @return Response The listing, as index() answers it.
 	 *
-	 * @return JSONResponse
-	 *
-	 * @NoAdminRequired
-	 * @PublicPage
-	 *
-	 * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
 	 * @spec openspec/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-002-records-with-a-geometry-can-be-seen-and-searched-on-a-map
 	 */
-	#[UserRateLimit(limit: 300, period: 60)]
-	#[AnonRateLimit(limit: 60, period: 60)]
-	public function geoSearch(string $register, string $schema, ObjectOperationsInterface $objectService): JSONResponse {
-		if ($this->geo->spatialFilter === null) {
-			return new JSONResponse(data: ['error' => 'Geo filtering primitives not configured'], statusCode: 501);
-		}
-
+	public function scopedListing(
+		string $register,
+		string $schema,
+		ObjectOperationsInterface $objectService,
+		array $withheldParams=[]
+	): Response {
+		$this->withheldListParams = $withheldParams;
 		try {
-			$filters = $this->geo->spatialFilter->fromGeoSearchBody(body: $this->request->getParams());
-		} catch (\InvalidArgumentException $e) {
-			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: 422);
-		}
-
-		// Reuse the standard listing path, then post-filter. The body's own
-		// keys are not filters on the listing: a filter on a property the
-		// schema does not declare matches nothing, so `geometry` reaching the
-		// listing emptied every geo-search before the post-filter ran.
-		$this->withheldListParams = self::GEO_SEARCH_BODY_KEYS;
-		try {
-			$listing = $this->index(register: $register, schema: $schema, objectService: $objectService);
+			return $this->index(register: $register, schema: $schema, objectService: $objectService);
 		} finally {
 			$this->withheldListParams = [];
 		}
-
-		return $this->geoFilteredListing(listing: $listing, filters: $filters);
-	}//end geoSearch()
-
-	/**
-	 * Export a register/schema's objects as a GeoJSON FeatureCollection.
-	 *
-	 * Reuses the standard listing path (`index()`), so the result is
-	 * already scoped to the objects the caller may read — this endpoint
-	 * adds no new data access and therefore no IDOR surface (the listing
-	 * applies per-object RBAC). Objects without a geometry are omitted.
-	 *
-	 * Supports `?_fields=title,status` to restrict Feature properties
-	 * (geometry is always retained), `?geo.property=` to pick the geo
-	 * property, and the standard geo filter params (REQ-GEO-008).
-	 *
-	 * @param string $register Register slug or id.
-	 * @param string $schema Schema slug or id.
-	 * @param ObjectOperationsInterface $objectService Object service via DI.
-	 *
-	 * @return JSONResponse A GeoJSON FeatureCollection (application/geo+json).
-	 *
-	 * @NoAdminRequired
-	 * @NoCSRFRequired
-	 *
-	 * @no-admin-idor-exempt Read access is enforced by the delegated index()
-	 *   listing (per-object RBAC via scopedGeoRows()); this method only
-	 *   reshapes the already-scoped rows and accesses no object by id.
-	 *
-	 * @spec openspec/specs/geo-metadata-kaart/spec.md REQ-GEO-008
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) GeoResponseCrsFactory is a stateless helper over its arguments; there is nothing to inject.
-	 */
-	public function geoJson(string $register, string $schema, ObjectOperationsInterface $objectService): JSONResponse {
-		if ($this->geo->geoFeatureBuilder === null) {
-			return new JSONResponse(data: ['error' => 'Geo feature builder not configured'], statusCode: 501);
-		}
-
-		$crs = GeoResponseCrsFactory::fromAccept(accept: $this->request->getHeader('Accept-Crs'));
-		if ($crs->isServable() === false) {
-			return new JSONResponse(data: $crs->refusal(), statusCode: Http::STATUS_NOT_ACCEPTABLE);
-		}
-
-		$params = $this->request->getParams();
-		$rows = $this->scopedGeoRows(table: new RegisterSchemaRef(register: $register, schema: $schema), objectService: $objectService);
-
-		$collection = $this->geo->geoFeatureBuilder->buildFeatureCollection(
-			rows: $rows,
-			shape: new FeatureShape(geoProperty: $this->geoPropertyParam(params: $params), fields: $this->parseFieldsParam(params: $params), includeArea: true)
-		);
-
-		// Body is a valid GeoJSON FeatureCollection. The default
-		// application/json content type is kept (NC's Content-Type
-		// override requires the full container); the @self envelope is
-		// omitted so the body is consumable directly by GIS clients.
-		return $this->geoCollectionResponse(collection: $collection, crs: $crs);
-	}//end geoJson()
-
-	/**
-	 * A FeatureCollection in the requested CRS, naming that CRS when one was asked for.
-	 *
-	 * @param array<string, mixed>    $collection The collection, in WGS84.
-	 * @param GeoResponseCrsInterface $crs        The negotiated CRS.
-	 *
-	 * @return JSONResponse The response.
-	 *
-	 * @spec openspec/specs/geo-metadata-kaart/spec.md REQ-GEO-015
-	 */
-	private function geoCollectionResponse(array $collection, GeoResponseCrsInterface $crs): JSONResponse {
-		$response = new JSONResponse(data: $crs->applyTo(collection: $collection));
-		$contentCrs = $crs->contentCrs();
-		if ($contentCrs !== null) {
-			$response->addHeader('Content-Crs', $contentCrs);
-		}
-
-		return $response;
-	}//end geoCollectionResponse()
-
-	/**
-	 * WFS GetFeature-compatible endpoint (REQ-GEO-008).
-	 *
-	 * Returns a GeoJSON FeatureCollection compatible with WFS 2.0
-	 * `outputFormat=application/json`. Supports `count`/`maxFeatures`
-	 * caps. Reuses the RBAC-scoped listing path (no new IDOR surface).
-	 *
-	 * @param string $register Register slug or id.
-	 * @param string $schema Schema slug or id.
-	 * @param ObjectOperationsInterface $objectService Object service via DI.
-	 *
-	 * @return JSONResponse A WFS-compatible GeoJSON FeatureCollection.
-	 *
-	 * @NoAdminRequired
-	 * @NoCSRFRequired
-	 *
-	 * @no-admin-idor-exempt Read access is enforced by the delegated index()
-	 *   listing (per-object RBAC via scopedGeoRows()); this method only
-	 *   reshapes the already-scoped rows and accesses no object by id.
-	 *
-	 * @spec openspec/specs/geo-metadata-kaart/spec.md REQ-GEO-008
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) GeoResponseCrsFactory is a stateless helper over its arguments; there is nothing to inject.
-	 */
-	public function wfs(string $register, string $schema, ObjectOperationsInterface $objectService): JSONResponse {
-		if ($this->geo->geoFeatureBuilder === null) {
-			return new JSONResponse(data: ['error' => 'Geo feature builder not configured'], statusCode: 501);
-		}
-
-		$crs = GeoResponseCrsFactory::fromAccept(accept: $this->request->getHeader('Accept-Crs'));
-		if ($crs->isServable() === false) {
-			return new JSONResponse(data: $crs->refusal(), statusCode: Http::STATUS_NOT_ACCEPTABLE);
-		}
-
-		$params = $this->request->getParams();
-		$rows = $this->scopedGeoRows(table: new RegisterSchemaRef(register: $register, schema: $schema), objectService: $objectService);
-
-		$response = $this->geo->geoFeatureBuilder->buildWfsResponse(
-			rows: $rows,
-			request: new GetFeatureRequest(geoProperty: $this->geoPropertyParam(params: $params), maxFeatures: $this->wfsMaxFeatures(params: $params))
-		);
-
-		return $this->geoCollectionResponse(collection: $response, crs: $crs);
-	}//end wfs()
+	}//end scopedListing()
 
 	/**
 	 * Forward / reverse geocoding via PDOK Locatieserver (REQ-GEO-005).
@@ -2859,26 +2706,6 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	}//end reverseGeocodeResponse()
 
 	/**
-	 * A listing response with its rows run through geo filters.
-	 *
-	 * @param JSONResponse $listing The listing.
-	 * @param array        $filters The parsed filters.
-	 *
-	 * @return JSONResponse The filtered listing, or the listing when its results are not an array.
-	 *
-	 * @spec openspec/specs/geo-metadata-kaart/spec.md REQ-GEO-008
-	 */
-	private function geoFilteredListing(JSONResponse $listing, array $filters): JSONResponse {
-		$payload = (array)$listing->getData();
-		$payload['results'] = ($payload['results'] ?? []);
-		if (is_array($payload['results']) === false) {
-			return $listing;
-		}
-
-		return new JSONResponse(data: $this->withGeoFilteredRows(result: $payload, filters: $filters));
-	}//end geoFilteredListing()
-
-	/**
 	 * A result with its rows run through geo filters, its total following when it has one.
 	 *
 	 * @param array $result  The result, with an array of rows.
@@ -2896,88 +2723,6 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 
 		return $result;
 	}//end withGeoFilteredRows()
-
-	/**
-	 * The `geo.property` request param.
-	 *
-	 * @param array $params The request params.
-	 *
-	 * @return string|null The property, or null when not given.
-	 *
-	 * @spec openspec/specs/geo-metadata-kaart/spec.md REQ-GEO-008
-	 */
-	private function geoPropertyParam(array $params): ?string {
-		if (isset($params['geo.property']) === false) {
-			return null;
-		}
-
-		return (string)$params['geo.property'];
-	}//end geoPropertyParam()
-
-	/**
-	 * The feature cap of a WFS request: `count`, or else `maxFeatures`.
-	 *
-	 * @param array $params The request params.
-	 *
-	 * @return int|null The cap, or null when none is given or it is not numeric.
-	 *
-	 * @spec openspec/specs/geo-metadata-kaart/spec.md REQ-GEO-008
-	 */
-	private function wfsMaxFeatures(array $params): ?int {
-		$rawMax = ($params['count'] ?? ($params['maxFeatures'] ?? null));
-		if (is_numeric($rawMax) === true) {
-			return (int)$rawMax;
-		}
-
-		return null;
-	}//end wfsMaxFeatures()
-
-	/**
-	 * Fetch the RBAC-scoped listing rows for a register/schema.
-	 *
-	 * Delegates to the standard `index()` listing — which enforces
-	 * per-object read access — then returns just the `results`. Geo
-	 * endpoints build on this so they can never widen access.
-	 *
-	 * @param RegisterSchemaRef         $table         Register and schema slugs or ids.
-	 * @param ObjectOperationsInterface $objectService Object service via DI.
-	 *
-	 * @return array The RBAC-scoped result rows.
-	 *
-	 * @spec openspec/specs/geo-metadata-kaart/spec.md REQ-GEO-008
-	 */
-	private function scopedGeoRows(RegisterSchemaRef $table, ObjectOperationsInterface $objectService): array {
-		$listing = $this->index(register: (string)$table->register, schema: (string)$table->schema, objectService: $objectService);
-		$payload = (array)$listing->getData();
-		$rows = ($payload['results'] ?? []);
-		if (is_array($rows) === true) {
-			return $rows;
-		}
-
-		return [];
-	}//end scopedGeoRows()
-
-	/**
-	 * Parse a `?_fields=a,b,c` allow-list into an array (null = all).
-	 *
-	 * @param array $params The request params.
-	 *
-	 * @return string[]|null
-	 *
-	 * @spec openspec/specs/geo-metadata-kaart/spec.md REQ-GEO-008
-	 */
-	private function parseFieldsParam(array $params): ?array {
-		$raw = ($params['_fields'] ?? null);
-		if ($raw === null || $raw === '') {
-			return null;
-		}
-
-		if (is_array($raw) === true) {
-			return array_values(array_map('strval', $raw));
-		}
-
-		return array_values(array_filter(array_map('trim', explode(',', (string)$raw)), fn ($v) => $v !== ''));
-	}//end parseFieldsParam()
 
 	/**
 	 * Apply geo query-param filters to a listing result.

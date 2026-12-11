@@ -175,4 +175,23 @@ final class AuditTrailRecorder implements AuditRecorderInterface {
 	public function countByImportJobId(string $importJobId, ?string $action='create'): int {
 		return $this->mapper->countByImportJobId(importJobId: $importJobId, action: $action);
 	}//end countByImportJobId()
+
+	/**
+	 * The object uuid of every audit entry an import job tagged, for one action.
+	 *
+	 * @param string      $importJobId The import job uuid.
+	 * @param string|null $action      The action ('create' by default), or null for every action.
+	 *
+	 * @return list<string|null> One object uuid per entry, in entry order (null where the entry has none).
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function objectUuidsOfImportJob(string $importJobId, ?string $action='create'): array {
+		$uuids = [];
+		foreach ($this->mapper->findByImportJobId(importJobId: $importJobId, action: $action) as $row) {
+			$uuids[] = $row->getObjectUuid();
+		}
+
+		return $uuids;
+	}//end objectUuidsOfImportJob()
 }//end class

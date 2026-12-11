@@ -29,7 +29,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Flow;
 
-use OCA\OpenRegister\Notifications\Service\Notification\NotificationRecipientResolverInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\MessageAudienceInterface;
 use OCA\OpenRegister\Notifications\Service\Notification\RecipientSource;
 
 /**
@@ -42,10 +42,10 @@ class FlowRecipientAddresses {
 	/**
 	 * Constructor.
 	 *
-	 * @param NotificationRecipientResolverInterface $recipientResolver The subsystem's recipient resolver.
+	 * @param MessageAudienceInterface $recipientResolver The Notifications audience port (recipient resolution).
 	 */
 	public function __construct(
-		private readonly NotificationRecipientResolverInterface $recipientResolver,
+		private readonly MessageAudienceInterface $recipientResolver,
 	) {
 
 	}//end __construct()
