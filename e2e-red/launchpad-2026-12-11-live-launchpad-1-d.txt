@@ -5,3 +5,4 @@
 - Probe 37 min after global setup, OCS account creation: old pattern 403, basicAuth 200.
 ## Pre-existing, not caused here
 - api-direct/group-shared-dashboards (excluded config, Newman's scope): 2 failed / 2 skipped on main and on the branch alike ('Created dashboard must have a UUID'); member/non-member contexts now really sign in as those accounts (needed NC_MEMBER_PASS/NC_NONMEMBER_PASS: 'member'/'nonmember' fail the password policy).
+- FOLLOW-UP launchpad#4094 MERGED (8e7fc09c): runtime-shell-canEdit setAllowUserDashboards (reactive) + legacy-widget-bridge (send always but inherited session) through basicAuth; live 8 passed / 2 fixme (same on main). #4093 (done-launchpad, same fix) superseded, NOTE queued.
