@@ -31,9 +31,9 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller;
 
 use OCA\OpenRegister\Controller\Support\FlowWebhookCallReaders;
+use OCA\OpenRegister\Controller\Support\FlowWebhookDeliveryStores;
 use OCA\OpenRegister\Db\FlowMapperInterface;
 use OCA\OpenRegister\Db\FlowRun;
-use OCA\OpenRegister\Kernel\Contracts\IdempotentAnswerStoreInterface;
 use OCA\OpenRegister\Service\Flow\FlowRunAdvancerInterface;
 use OCA\OpenRegister\Service\Flow\FlowRunQueueOptions;
 use OCA\OpenRegister\Service\Flow\FlowRunServiceInterface;
@@ -49,7 +49,6 @@ use OCP\AppFramework\Http\Attribute\AnonRateLimit;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\Attribute\PublicPage;
 use OCP\AppFramework\Http\JSONResponse;
-use OCP\ICacheFactory;
 use OCP\IRequest;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -117,10 +116,9 @@ class FlowWebhookController extends Controller {
 	 * @param FlowWebhookSecrets      $secrets  Finds the trigger and its secret by token.
 	 * @param FlowMapperInterface     $flows    Loads the addressed flow.
 	 * @param FlowRunServiceInterface $runs     The run queue.
-	 * @param ICacheFactory           $caches   Remembers delivery ids.
+	 * @param FlowWebhookDeliveryStores $deliveries Remembers delivery ids: the distributed cache, else the durable store.
 	 * @param LoggerInterface         $logger   Logs a refused run.
 	 * @param FlowRunAdvancerInterface $advancer Runs a call inline when its trigger declares a response.
-	 * @param IdempotentAnswerStoreInterface|null $deliveries Remembers delivery ids durably when no distributed cache is configured.
 	 */
 	public function __construct(
 		string $appName,
@@ -129,10 +127,9 @@ class FlowWebhookController extends Controller {
 		private readonly FlowWebhookSecrets $secrets,
 		private readonly FlowMapperInterface $flows,
 		private readonly FlowRunServiceInterface $runs,
-		private readonly ICacheFactory $caches,
+		private readonly FlowWebhookDeliveryStores $deliveries,
 		private readonly LoggerInterface $logger,
 		private readonly ?FlowRunAdvancerInterface $advancer=null,
-		private readonly ?IdempotentAnswerStoreInterface $deliveries=null,
 	) {
 		parent::__construct(appName: $appName, request: $request);
 	}//end __construct()
@@ -256,11 +253,11 @@ class FlowWebhookController extends Controller {
 	 * @return mixed The stored run id, or null.
 	 */
 	private function rememberedRunId(string $token, string $deliveryKey): mixed {
-		if ($this->caches->isAvailable() === true || $this->deliveries === null) {
-			return $this->caches->createDistributed('openregister-flow-hooks')->get($deliveryKey);
+		if ($this->deliveries->caches->isAvailable() === true || $this->deliveries->durable === null) {
+			return $this->deliveries->caches->createDistributed('openregister-flow-hooks')->get($deliveryKey);
 		}
 
-		$found = $this->deliveries->remembered(scope: self::DELIVERY_SCOPE, key: $deliveryKey, binding: self::deliveryBinding(token: $token));
+		$found = $this->deliveries->durable->remembered(scope: self::DELIVERY_SCOPE, key: $deliveryKey, binding: self::deliveryBinding(token: $token));
 		return ($found['answer']['runId'] ?? null);
 	}//end rememberedRunId()
 
@@ -300,13 +297,13 @@ class FlowWebhookController extends Controller {
 	 * @spec openspec/changes/flow-calendar-and-webhook-triggers/specs/flow-engine/spec.md#requirement-an-incoming-webhook-trigger-starts-a-flow-from-a-signed-call-by-another-system
 	 */
 	private function rememberDelivery(string $token, string $deliveryKey, string $runId): void {
-		if ($this->caches->isAvailable() === true || $this->deliveries === null) {
-			$this->caches->createDistributed('openregister-flow-hooks')->set($deliveryKey, $runId, self::DELIVERY_TTL);
+		if ($this->deliveries->caches->isAvailable() === true || $this->deliveries->durable === null) {
+			$this->deliveries->caches->createDistributed('openregister-flow-hooks')->set($deliveryKey, $runId, self::DELIVERY_TTL);
 			return;
 		}
 
 		try {
-			$this->deliveries->remember(
+			$this->deliveries->durable->remember(
 				scope: self::DELIVERY_SCOPE,
 				key: $deliveryKey,
 				binding: self::deliveryBinding(token: $token),

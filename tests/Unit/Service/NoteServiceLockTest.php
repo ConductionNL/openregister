@@ -98,7 +98,7 @@ class NoteServiceLockTest extends TestCase {
 					$this->createMock(PermissionHandler::class),
 					$this->createMock(AuditTrailMapper::class)
 				),
-				$this->createMock(\OCA\OpenRegister\Notifications\Service\Timeline\PublicTimelineInterface::class)
+				$this->createMock(\Psr\Container\ContainerInterface::class)
 			),
 			versions: $this->versions
 		);

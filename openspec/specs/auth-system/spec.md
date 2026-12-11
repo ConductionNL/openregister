@@ -292,59 +292,30 @@ OpenRegister MUST integrate with Nextcloud's SSO capabilities transparently, req
 - **AND** the BSN from the SAML assertion MUST be available as a user attribute for row-level security matching
 
 ### Requirement: Rate limiting MUST protect against brute force attacks and API abuse
-The `SecurityService` MUST implement multi-layer rate limiting using APCu/distributed cache to prevent brute force authentication attacks and API abuse, with configurable thresholds and progressive delays.
+The `SecurityService` MUST rate limit failed inbound-API authentication through the distributed cache, keyed on the identity and the trusted client address together, with a coarse per-address backstop. OpenRegister has no password login of its own: interactive sign-in is Nextcloud's, and Nextcloud's own brute-force throttler protects it.
 
-#### Scenario: Rate limit failed login attempts per username
-- **GIVEN** 5 failed login attempts for username `admin` within 900 seconds (15-minute window)
-- **THEN** `SecurityService::checkLoginRateLimit()` MUST return `{ allowed: false, reason: "Too many login attempts" }`
-- **AND** subsequent attempts MUST be blocked until the lockout expires (default: 3600 seconds / 1 hour)
-- **AND** `SecurityService::recordFailedLoginAttempt()` MUST set the `openregister_user_lockout_admin` cache key
+#### Scenario: Lock out an identity and address pair at the ceiling
+- **GIVEN** an inbound-API identity that failed authentication up to the administered ceiling from one trusted client address within the window
+- **WHEN** `SecurityService::recordFailedAuthAttempt()` records the next failure
+- **THEN** that identity and address pair MUST be locked out for the administered lockout duration
+- **AND** `SecurityService::checkAuthRateLimit()` MUST refuse it until the lockout expires
+- **AND** another client on the same address with a different identity MUST NOT be locked out
 
-#### Scenario: Rate limit failed attempts per IP address
-- **GIVEN** 5 failed login attempts from IP `10.0.1.50` within 900 seconds
-- **THEN** all subsequent requests from that IP MUST be blocked (regardless of username)
-- **AND** `SecurityService::recordFailedLoginAttempt()` MUST set the `openregister_ip_lockout_10.0.1.50` cache key
-
-#### Scenario: Progressive delay for repeated failures
-- **GIVEN** rate limiting is active for a user/IP combination
-- **WHEN** additional attempts are made
-- **THEN** the delay MUST increase progressively: 2s, 4s, 8s, 16s, 32s, capped at 60s (`MAX_PROGRESSIVE_DELAY`)
-- **AND** the current delay MUST be stored in cache key `openregister_progressive_delay_{username}_{ip}`
-
-#### Scenario: Successful login clears rate limits
-- **GIVEN** user `admin` has 3 failed attempts recorded
-- **WHEN** `admin` successfully authenticates
-- **THEN** `SecurityService::recordSuccessfulLogin()` MUST clear all rate limit caches: user attempts, user lockout, IP attempts, IP lockout, and progressive delay
-
-#### Scenario: Admin can manually clear rate limits
-- **GIVEN** IP `10.0.1.50` is locked out due to suspicious activity
-- **WHEN** an administrator calls `SecurityService::clearIpRateLimits('10.0.1.50')`
-- **THEN** the IP lockout MUST be immediately cleared
-- **AND** a security event `ip_rate_limits_cleared` MUST be logged
+#### Scenario: Successful authentication clears the pair's counters
+- **GIVEN** an identity and address pair with failures recorded
+- **WHEN** `SecurityService::recordSuccessfulAuth()` records a success
+- **THEN** the pair's attempt counter and lockout MUST be cleared
 
 ### Requirement: Authentication and security events MUST be audited
-All authentication attempts (success and failure), lockouts, and security policy changes MUST be logged via `SecurityService::logSecurityEvent()` for security monitoring and compliance.
-
-#### Scenario: Log successful authentication
-- **GIVEN** user `admin` authenticates via Basic Auth from IP `10.0.1.50`
-- **THEN** `SecurityService::recordSuccessfulLogin()` MUST log event `successful_login` with context: `username`, `ip_address`, `timestamp`
+Failed inbound-API authentication and its lockouts MUST be logged via `SecurityService::logSecurityEvent()` for security monitoring and compliance.
 
 #### Scenario: Log failed authentication
-- **GIVEN** an invalid JWT token is presented from IP `10.0.1.50`
-- **THEN** `SecurityService::recordFailedLoginAttempt()` MUST log event `failed_login_attempt` with context: `username`, `ip_address`, `reason`, `user_attempts`, `ip_attempts`
+- **GIVEN** an invalid credential is presented to the inbound API from IP `10.0.1.50`
+- **THEN** `SecurityService::recordFailedAuthAttempt()` MUST log event `failed_auth_attempt` with context: `identity`, `ip_address`, `reason`, `attempts`, `ip_attempts`, `lockout_triggered`
 
-#### Scenario: Log user lockout
-- **GIVEN** user `admin` reaches 5 failed attempts
-- **THEN** `SecurityService` MUST log event `user_locked_out` at WARNING level with context: `username`, `ip_address`, `attempts`, `lockout_until`
-
-#### Scenario: Log IP lockout
-- **GIVEN** IP `10.0.1.50` reaches 5 failed attempts
-- **THEN** `SecurityService` MUST log event `ip_locked_out` at WARNING level with context: `ip_address`, `attempts`, `lockout_until`
-
-#### Scenario: Log access during lockout
-- **GIVEN** user `admin` is currently locked out
-- **WHEN** another login attempt arrives
-- **THEN** `SecurityService` MUST log event `login_attempt_during_lockout` at WARNING level
+#### Scenario: Log a lockout
+- **GIVEN** an identity and address pair reaches the ceiling
+- **THEN** `SecurityService` MUST log event `auth_locked_out` at WARNING level with context: `identity`, `ip_address`, `attempts`, `ip_attempts`, `lockout_until`
 
 ### Requirement: Permission evaluation results MUST be cacheable for performance
 The system MUST cache frequently evaluated permission results to avoid repeated database queries and group lookups within the same request lifecycle.
@@ -379,11 +350,6 @@ The `AuthorizationService::corsAfterController()` method MUST enforce CORS heade
 - **GIVEN** a response that includes `Access-Control-Allow-Credentials: true`
 - **WHEN** `AuthorizationService::corsAfterController()` inspects the response headers
 - **THEN** a `SecurityException` MUST be thrown with message "Access-Control-Allow-Credentials must not be set to true in order to prevent CSRF"
-
-#### Scenario: Security headers added to responses
-- **GIVEN** any API response from OpenRegister
-- **WHEN** `SecurityService::addSecurityHeaders()` processes the response
-- **THEN** the following headers MUST be set: `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `X-XSS-Protection: 1; mode=block`, `Referrer-Policy: strict-origin-when-cross-origin`, `Content-Security-Policy: default-src 'none'; frame-ancestors 'none';`, `Cache-Control: no-store, no-cache, must-revalidate, private`
 
 ### Requirement: MCP endpoint authentication MUST use Nextcloud's standard auth mechanisms
 The MCP server endpoint (`/api/mcp`) MUST require authentication via Nextcloud's standard mechanisms (session or Basic Auth) and MUST NOT implement a separate authentication layer.
@@ -425,27 +391,6 @@ The `AuthenticationService` MUST generate outbound authentication tokens (OAuth2
 - **GIVEN** an external Source requiring x5t header in JWT
 - **WHEN** the configuration includes an `x5t` value
 - **THEN** the JWT header MUST include `{ "alg": "...", "typ": "JWT", "x5t": "..." }`
-
-### Requirement: Input sanitization MUST prevent XSS and injection attacks
-The `SecurityService` MUST sanitize all user inputs to prevent cross-site scripting (XSS) and injection attacks, applying defense-in-depth beyond Nextcloud's built-in protections.
-
-#### Scenario: Sanitize login credentials
-- **GIVEN** a login attempt with username containing `<script>alert(1)</script>`
-- **WHEN** `SecurityService::validateLoginCredentials()` processes the input
-- **THEN** the username MUST be sanitized via `htmlspecialchars()` with ENT_QUOTES
-- **AND** null bytes MUST be stripped
-- **AND** JavaScript event handlers (`onload=`, `onerror=`, etc.) MUST be removed
-- **AND** the sanitized username MUST be truncated to 320 characters maximum
-
-#### Scenario: Reject credentials with invalid characters
-- **GIVEN** a username containing `<>"\'/\\` characters
-- **WHEN** `SecurityService::validateLoginCredentials()` processes the input
-- **THEN** the validation MUST return `{ valid: false, error: "Username contains invalid characters" }`
-
-#### Scenario: Prevent excessively long passwords
-- **GIVEN** a login attempt with a password exceeding 1000 characters
-- **WHEN** `SecurityService::validateLoginCredentials()` processes the input
-- **THEN** the validation MUST return `{ valid: false, error: "Password is too long" }`
 
 ### REQ-001: The system SHALL provide an idempotent OCC command to backfill the `__system__` owner sentinel on legacy magic-table rows
 The system MUST provide an idempotent OCC command (`occ openregister:backfill-system-owner`) to backfill the `__system__` owner sentinel on legacy magic-table rows. *(Added by retrofit-2026-05-24-2b-command-repair-middleware, archived.)*
@@ -629,85 +574,6 @@ The `Schema "%s" not found.` / `Register "%s" not found.` 404 path is preserved:
 - **GIVEN** a new caller is added that calls `SchemaMapper::find($id)` without specifying `_multitenancy`
 - **THEN** the call MUST continue to use the default `_multitenancy: true` (the safe-for-mutation default)
 - **AND** the new caller MUST explicitly opt into `_multitenancy: false` if it is a metadata-read path, per this requirement
-
-### Requirement: The system MUST provide a public self-service login and logout surface with brute-force protection
-
-`UserController` MUST expose `login` and `logout` as `@PublicPage` endpoints that complement the Consumer/API authentication methods with an interactive, session-based self-service flow. `login` MUST: validate and sanitize credentials via `SecurityService::validateLoginCredentials()`; enforce per-username and per-IP rate limiting via `SecurityService::checkLoginRateLimit()` (returning HTTP 429 with `retry_after`/`lockout_until` and applying any progressive delay); authenticate via `IUserManager::checkPassword()`; reject disabled accounts; record success/failure via `SecurityService`; on success regenerate the session id (`ISession::regenerateId(true, false)`) before calling `IUserSession::setUser()`, and return the sanitized user data with `session_created: true`. A pre-auth memory guard MUST return HTTP 503 when usage already exceeds 80% of the memory limit. Failed authentication, a disabled account and an account that has or must have a second factor MUST all return the same generic, throttled HTTP 401 ("Invalid username or password", `#[BruteForceProtection(action: 'openregister_login')]`) that reveals neither whether the username exists nor whether the password was right; the real reason is only logged and recorded as the failed attempt. `logout` MUST end the session via `IUserSession::logout()`. Every response MUST pass through `SecurityService::addSecurityHeaders()`.
-
-#### Scenario: Successful login creates a session
-- **GIVEN** valid credentials for an enabled user that is not rate-limited
-- **WHEN** `login` processes the request
-- **THEN** the user MUST be set on the session via `IUserSession::setUser()`
-- **AND** the response MUST contain `{message: "Login successful", user, session_created: true}` with security headers
-
-#### Scenario: Rate limit returns 429
-- **GIVEN** the username/IP combination is over the failed-attempt threshold
-- **WHEN** `login` checks `SecurityService::checkLoginRateLimit()`
-- **THEN** the response MUST be HTTP 429 with `retry_after` / `lockout_until`
-- **AND** any specified progressive delay MUST be applied before responding
-
-#### Scenario: Failure does not leak username existence
-- **GIVEN** an invalid password (or unknown username)
-- **WHEN** authentication fails
-- **THEN** the response MUST be a generic HTTP 401 "Invalid username or password"
-- **AND** the failed attempt MUST be recorded via `SecurityService::recordFailedLoginAttempt()`
-
-#### Scenario: Disabled account is rejected
-- **GIVEN** valid credentials for a disabled account
-- **THEN** the response MUST be the throttled HTTP 401 "Invalid username or password", identical to a wrong password
-- **AND** the failure MUST be recorded with reason `account_disabled`
-
-### Requirement: The system MUST let an authenticated user manage their own profile, credentials, and avatar
-
-`UserController` MUST provide self-service profile management gated by an authenticated session (HTTP 401 when `UserService::getCurrentUser()` is null). `me` MUST return the current user's profile (`UserService::buildUserDataArray()`). `updateMe` MUST sanitize the payload, strip leading-underscore internal keys and the immutable `id`/`uid`/`created` fields, and persist via `UserService::updateUserProperties()`. `changePassword` MUST require `currentPassword` and `newPassword`, apply login rate limiting, delegate to `UserService::changePassword()`, and on a 403 ("incorrect current password") record a failed attempt for brute-force protection. `uploadAvatar` MUST read the raw request body, reject an empty body with HTTP 400, and delegate to `UserService::uploadAvatar()`; `deleteAvatar` MUST delegate to `UserService::deleteAvatar()`. All responses MUST carry security headers.
-
-#### Scenario: Unauthenticated access is rejected
-- **GIVEN** no authenticated session
-- **WHEN** any of `me`, `updateMe`, `changePassword`, `uploadAvatar`, `deleteAvatar` is called
-- **THEN** the response MUST be HTTP 401 with `{error: "Not authenticated"}`
-
-#### Scenario: Profile update drops immutable and internal fields
-- **GIVEN** an `updateMe` payload containing `id`, `uid`, `created`, and `_internal`
-- **WHEN** the controller prepares the data
-- **THEN** those keys MUST be removed before `UserService::updateUserProperties()` is called
-- **AND** the remaining values MUST be sanitized via `SecurityService::sanitizeInput()`
-
-#### Scenario: Wrong current password is rate-limit tracked
-- **GIVEN** `changePassword` with an incorrect `currentPassword` (service throws with code 403)
-- **THEN** the response MUST surface the 403
-- **AND** a failed attempt MUST be recorded via `SecurityService::recordFailedLoginAttempt()` with reason `password_change_incorrect`
-
-#### Scenario: Avatar upload requires a body
-- **GIVEN** an `uploadAvatar` request with an empty body
-- **THEN** the response MUST be HTTP 400 with `{error: "No image data provided"}`
-
-### Requirement: The system MUST provide personal-data, activity, notification, token, and account-deactivation self-service
-
-`UserController` MUST expose the remaining authenticated self-service operations, each rejecting an unauthenticated caller with HTTP 401 and carrying security headers:
-
-- `exportData` (GDPR) MUST return the user's personal data as a downloadable JSON attachment (`DataDownloadResponse`, filename `openregister-export-{uid}-{date}.json`); a rate-limit (service code 429) MUST surface as HTTP 429.
-- `getActivity` MUST return paginated personal activity history (`_limit`/`_offset`, optional `type`/`_from`/`_to` filters).
-- `getNotificationPreferences` / `updateNotificationPreferences` MUST read and write the user's notification preferences (internal `_`-prefixed keys stripped on write; invalid input → HTTP 400).
-- `listTokens`, `createToken`, `revokeToken` MUST manage the user's personal API tokens; `createToken` MUST require a non-empty `name` (HTTP 400 otherwise) and return HTTP 201.
-- `requestDeactivation`, `getDeactivationStatus`, `cancelDeactivation` MUST drive the account-deactivation lifecycle; a conflicting request (service code 409) MUST surface as HTTP 409.
-
-#### Scenario: Personal data export is a download
-- **GIVEN** an authenticated user calls `exportData`
-- **WHEN** the export is generated
-- **THEN** the response MUST be a `DataDownloadResponse` with `application/json` and filename `openregister-export-{uid}-{date}.json`
-
-#### Scenario: Token creation requires a name
-- **GIVEN** a `createToken` request with an empty `name`
-- **THEN** the response MUST be HTTP 400 with `{error: "Token name is required"}`
-- **AND** a valid request MUST return HTTP 201 with the created token
-
-#### Scenario: Deactivation conflict
-- **GIVEN** `requestDeactivation` when a request already exists (service throws code 409)
-- **THEN** the response MUST be HTTP 409 with the service's conflict payload
-
-#### Scenario: Notification preference update rejects invalid input
-- **GIVEN** `updateNotificationPreferences` with invalid input (service throws `InvalidArgumentException`)
-- **THEN** the response MUST be HTTP 400 with the exception message
 
 ### Requirement: The system MUST let a user manage their own GitHub personal access token without exposing it
 
