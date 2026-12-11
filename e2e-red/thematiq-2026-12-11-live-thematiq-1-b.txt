@@ -1,0 +1,5 @@
+# live-thematiq-1, 11 Dec 2026 05:24Z-~07:25Z. Sandbox: NC 34.0.7 + SQLite, php -S :8080 (pcov off, opcache, router), OpenRegister main, launchpad main, Pipelinq development, thematiq main 83c197b2. Playwright 1.65.1 on the preinstalled chromium 1243 (symlinked as 1255).
+# Merged on main this run: #3259 (apps-menu e2e helpers, previous run's MERGE PLEASE), #3260 (zuidwaard bar budget + layoutBudget fix; vitest 3499/3499 re-run on #3260 merged with main 4913052e), #3261 (TqSet accent: an accent whose accent-text differs is measured with --nldesign-color-text on it; zuidwaard 'Ink on it, 7.0 : 1' pass, accent-text 6.1 : 1; live at 1440 en; e2e token-set-panel 3/3; vitest 3501/3501).
+# Full e2e on main 83c197b2 (--global-timeout=0): 664 passed / 0 failed / 21 skipped (57.9 min). GREEN, Files perf included.
+# Newman thematiq.postman_collection: 85 requests / 181 assertions, 0 failed.
+# Open: none for this lane. openspec/changes on main holds only archive/. Not built from #3261's board: the set-specific summary suffix ('de zon draagt inkt'). Speed checks belong to done-thematiq (#3258 MERGE PLEASE).
