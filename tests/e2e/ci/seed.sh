@@ -150,6 +150,17 @@ fi
 php occ app:enable spreed
 echo 'enabled spreed'
 
+# Collectives, the collectives integration's required app (integration-collectives,
+# integration-collectives-tab.spec.ts): without it a record has no Knowledge tab
+# and the picker has no pages. Needs Teams (circles), which Nextcloud ships
+# enabled. The app store's release for Nextcloud 34, pinned the same way.
+if [ ! -d apps/collectives ]; then
+	curl -sSfL --max-time 300 https://github.com/nextcloud/collectives/releases/download/v4.8.0/collectives-4.8.0.tar.gz | tar xz -C apps
+fi
+php occ app:enable circles
+php occ app:enable collectives
+echo 'enabled collectives'
+
 # An app that ships a credential-provider declaration (fixtures/e2ecredentials:
 # an info.xml and lib/Settings/credential-providers.json, no code). Copied in
 # and left DISABLED: only declared-credential-providers.spec.ts enables it, for
