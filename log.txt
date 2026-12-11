@@ -9549,3 +9549,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-11T00:30:50Z integrator-20261210T211934-b7efd137 GREEN tree 4b8f036525 on dev b3383f6106 prs 1 front=skip: Tests: 84127, Assertions: 331443, Errors: 3, Failures: 31, Warnings: 1, Deprecations: 4, PHPUnit Deprecations: 1, Notices: 1, Skipped: 56.
 2026-12-11T00:32:08Z demo-school-20261210T2329 demo-school merged learniq#3271 (LqDetail key figures), live NC34+PG16 + PHPUnit + js-unit green; HANDBACK queued [skip ci]
 2026-12-11T00:33:45Z helper-dossiq-1-20261211T000831-b8e88d33 helper-dossiq-1 run end: merged dossiq#9474 (T08 path 3, bezwaar decision on the core); leases released [skip ci]
+2026-12-11T00:35:03Z session-20261211T001832-0ad1fb75 helper-portaliq-1 run: portaliq#4119 merged (function-shadow coverage 99.79->99.93%); no TASK, no open portaliq change; leases released
