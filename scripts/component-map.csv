@@ -3966,7 +3966,7 @@ Db/ApiCallKey.php,,Db,,,,,Integrations
 Db/ApiCallKeys.php,,Db,,,,,Integrations
 Db/ApiCallRecordMapperInterface.php,,Db,,,,,Integrations
 Db/ApplicationMapperInterface.php,,Db,,,,,Configuration
-Db/AuditFlowAttributionInterface.php,,Db,,,,,Compliance
+Db/AuditFlowAttributionInterface.php,,Db,,,,,Processes
 Db/AuditTrailPageQueryInterface.php,,Db,,,,,Compliance
 Db/AuditTrail/ActionLookupOptions.php,,Db,,,,,Core
 Db/BookmarkLinkMapperInterface.php,,Db,,,,,Integrations
