@@ -1181,7 +1181,7 @@ Exception/SchemaRunConcurrencyException.php,6,Exception,Exception,Exception/Sche
 Exception/SearchTermSyntaxException.php,22,Exception,Exception,Exception/SearchTermSyntaxException.php,0,,Core
 Exception/SharedMasterDataWriteException.php,42,Exception,Exception,Exception/SharedMasterDataWriteException.php,0,,Core
 Exception/SlugBackfillWriteException.php,28,Exception,Exception,Exception/SlugBackfillWriteException.php,0,,Core
-Exception/SystemContextUnavailableException.php,9,Exception,Exception,Exception/SystemContextUnavailableException.php,0,,Core
+Exception/SystemContextUnavailableException.php,9,Exception,Exception,Exception/SystemContextUnavailableException.php,0,,Kernel
 Exception/TaskAccessDeniedException.php,6,Exception,Exception,Exception/TaskAccessDeniedException.php,0,,Kernel
 Exception/TaskCompleteViaAppException.php,14,Exception,Exception,Exception/TaskCompleteViaAppException.php,0,,Processes
 Exception/TaskConflictException.php,6,Exception,Exception,Exception/TaskConflictException.php,0,,Kernel
@@ -1976,7 +1976,7 @@ Kernel/Contracts/BackendStatement.php,,Kernel,,,,,Kernel
 Service/Anonymisation/DetectorRecord.php,,Service,,,,,Compliance
 Service/Anonymisation/ProbeResult.php,41,Service,Compliance,Compliance/Service/Anonymisation/ProbeResult.php,0,,Compliance
 Service/Anonymisation/ProbeResultCache.php,64,Service,Compliance,Compliance/Service/Anonymisation/ProbeResultCache.php,0,,Compliance
-Service/AnonymousEvaluationContext.php,19,Service,Service,Service/AnonymousEvaluationContext.php,0,,Core
+Service/AnonymousEvaluationContext.php,19,Service,Service,Service/AnonymousEvaluationContext.php,0,,Kernel
 Service/ApiCaller/ApiCallRecorder.php,85,Service,Platform,Platform/Service/ApiCaller/ApiCallRecorder.php,0,,Platform
 Service/ApiCaller/CallerPolicy.php,92,Service,Platform,Platform/Service/ApiCaller/CallerPolicy.php,0,,Platform
 Service/ApiCaller/CallerRateLimiter.php,65,Service,Platform,Platform/Service/ApiCaller/CallerRateLimiter.php,0,,Platform
@@ -3580,7 +3580,7 @@ Service/Sync/SourceFetcherRegistry.php,21,Service,Integrations,Integrations/Serv
 Service/Sync/SyncConflictResolver.php,56,Service,Integrations,Integrations/Service/Sync/SyncConflictResolver.php,0,,Integrations
 Service/Sync/SyncRecordStatus.php,52,Service,Integrations,Integrations/Service/Sync/SyncRecordStatus.php,0,,Integrations
 Service/Sync/SyncScheduleService.php,34,Service,Integrations,Integrations/Service/Sync/SyncScheduleService.php,0,,Integrations
-Service/SystemOperationContext.php,46,Service,Service,Service/SystemOperationContext.php,55,400,Core
+Service/SystemOperationContext.php,46,Service,Service,Service/SystemOperationContext.php,55,400,Kernel
 Service/TalkLinkService.php,540,Service,Integrations,Integrations/Service/TalkLinkService.php,12,,Integrations
 Service/Task/ApprovingOutcomeSet.php,20,Service,Work,Work/Service/Task/ApprovingOutcomeSet.php,0,467,Processes
 Service/Task/ChangeGateDeclaration.php,70,Service,Work,Work/Service/Task/ChangeGateDeclaration.php,0,,Processes

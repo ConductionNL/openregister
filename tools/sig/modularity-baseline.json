@@ -977,6 +977,7 @@
   "lib/Service/Anonymisation/PipelineSteps.php",
   "lib/Service/Anonymisation/TextDisclosureRecorder.php",
   "lib/Service/Anonymisation/TextDisclosureSource.php",
+  "lib/Service/AnonymousEvaluationContext.php",
   "lib/Service/ApiVersion/ApiCapabilitiesService.php",
   "lib/Service/ApiVersion/ApiVersionCatalogueInterface.php",
   "lib/Service/ApiVersion/ApiVersionInterface.php",
@@ -1373,10 +1374,10 @@
  "exposed_loc": {
   "Compliance": 4964,
   "Configuration": 896,
-  "Core": 26226,
+  "Core": 26171,
   "Files": 1083,
   "Integrations": 5199,
-  "Kernel": 10757,
+  "Kernel": 10831,
   "Notifications": 1374,
   "Platform": 0,
   "Processes": 2121,
@@ -1592,6 +1593,7 @@
   "lib/Exception/SchemaNotFoundException.php",
   "lib/Exception/SchemaNotInRegisterException.php",
   "lib/Exception/SourcedObjectNotFoundException.php",
+  "lib/Exception/SystemContextUnavailableException.php",
   "lib/Exception/TaskAccessDeniedException.php",
   "lib/Exception/TaskConflictException.php",
   "lib/Exception/TaskListAccessDeniedException.php",
@@ -1901,6 +1903,7 @@
   "lib/Search/Service/ViewEdit.php",
   "lib/Service/Anonymisation/OfficialsSource.php",
   "lib/Service/Anonymisation/PersonRegisterSource.php",
+  "lib/Service/AnonymousEvaluationContext.php",
   "lib/Service/AppPrincipalContext.php",
   "lib/Service/Authorization/AddedGrants.php",
   "lib/Service/AuthorizationChange.php",
@@ -1951,6 +1954,7 @@
   "lib/Service/Schemas/SchemaRefInRegister.php",
   "lib/Service/Search/TextSearchConfiguration.php",
   "lib/Service/Security/OutboundAddressGuard.php",
+  "lib/Service/SystemOperationContext.php",
   "lib/Support/AggregationFilterRequest.php",
   "lib/Support/AppConfigValue.php",
   "lib/Support/ContentDisposition.php",
@@ -1969,7 +1973,7 @@
   "lib/Support/RouteUrlTemplate.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 12617,
- "total_loc": 550276,
- "violation_degree": 0.005
+ "kernel_loc": 12697,
+ "total_loc": 550354,
+ "violation_degree": 0.0049
 }

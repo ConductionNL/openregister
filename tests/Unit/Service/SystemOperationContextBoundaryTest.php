@@ -68,6 +68,10 @@ class SystemOperationContextBoundaryTest extends TestCase {
 		// Run only by occ openregister:redaction-policy:import-filinq (no user to act for): migrates
 		// filinq's always/never lists into the engine's term rules (redaction-policy-as-data).
 		'lib/Service/RedactionPolicy/FilinqPolicyImporter.php',
+		// A delivery's own counters (total/successful/failed, last stamps), not a caller editing the
+		// webhook: a delivery job run by webcron or AJAX cron has no user, and update()'s RBAC check
+		// logged a delivered event as failed there (#14633). Only the statistics write is elevated.
+		'lib/Db/WebhookMapper.php',
 	];
 
 	/**
