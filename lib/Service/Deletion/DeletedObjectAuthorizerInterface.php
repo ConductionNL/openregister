@@ -27,7 +27,7 @@ namespace OCA\OpenRegister\Service\Deletion;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\ArchivalImmutableException;
-use OCA\OpenRegister\Kernel\Contracts\Core\AuditRecordInterface;
+use OCA\OpenRegister\Kernel\Contracts\AuditRecordInterface;
 
 /**
  * The authorization and schema-resolution questions the trash surface asks of a soft-deleted object.

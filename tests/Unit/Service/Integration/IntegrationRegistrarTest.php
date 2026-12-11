@@ -96,6 +96,7 @@ class IntegrationRegistrarTest extends TestCase {
 				'OCA\OpenRegister\Contract\ReplyThreadResolutionInterface',
 				'OCA\OpenRegister\Service\Credential\CredentialStore',
 				'OCA\OpenRegister\Service\Sync\SourceFetcherRegistry',
+				'OCA\OpenRegister\Service\FlowLinkService',
 				'OCA\OpenRegister\Controller\IntegrationsController',
 				'OCA\OpenRegister\Controller\ObjectIntegrationsController',
 				'OCP\Http\Client\IClientService',
