@@ -1,0 +1,16 @@
+launchpad e2e, done-launchpad (cloud) 11 Dec 2026, session-20261211T091044-5bf7a377
+Rig: NC 34.0.7 + PostgreSQL 16 + APCu (memcache.local), php -S :8097 (8 workers), OR main (clone 09:15Z), launchpad main 029dcf42 + #4088/#4091/#4092 patches (all merged since) + admin Basic-auth e2e change (= #4084). Seeds: zuiddrecht-boards --lang en, cwf perf set 50000 objects. ratelimit off; brute-force protection turned off after pass A (429s).
+
+Pass A (workers=2, first ~889 tests, globalTimeout 33m): 806 passed / 25 failed / 14 skipped
+Shard 2/3 (workers=2): 827 passed / 34 failed / 5 skipped / 50 not run (serial follow-ons)
+Shard 3/3 (workers=2): 816 passed / 33 failed / 14 skipped / 35 not run
+Total first pass: 2449 passed, 92 red, 33 skipped, ~85 not run + ~18 tail tests of shard 1 not reached (2721 listed)
+
+Pass 2 (all 91 distinct reds, workers=1): 81 passed / 12 failed
+Still red, classified:
+  sandbox: integrations-page.spec.ts:181,198,206,224 (integriq not installed); header-search-is-core.spec.ts:136 (Deck not installed)
+  rig (my config): public-share-client-ip.spec.ts:315,335,356 (brute-force protection turned off for pass 2); demo-seed-boards.spec.ts:102 (I reset pieter's password earlier for a live check)
+  SPEC vs BOARD: people-widget-search.spec.ts:320 'Refresh fetches at once' - #4076 (11 Dec) hides the people search refresh button per the boards; REQ-PPL-012's Refresh scenario and the test need aligning (spec to the board)
+  UNCLASSIFIED (red alone too): service-health-ping.spec.ts:706 ('the job pinged a tile inside its interval'); widget-picker-miniatures.spec.ts:112 (scrollIntoViewIfNeeded timeout on a miniature)
+
+Newman (same rig): launchpad 256/256, flows 525/525, reach-read 798/798, weather 50/50, reach-write 953/955 (2 = personal-dashboard flag state on the seeded rig, as live-launchpad-2 08:54Z)
