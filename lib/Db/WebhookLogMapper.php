@@ -156,7 +156,7 @@ class WebhookLogMapper extends QBMapper implements WebhookLogMapperInterface {
 	 *
 	 * @return int The count.
 	 *
-	 * @spec openspec/changes/production-observability
+	 * @spec openspec/specs/production-observability/spec.md
 	 */
 	public function countPendingRetries(DateTime $now): int {
 		$qb = $this->db->getQueryBuilder();
@@ -185,7 +185,7 @@ class WebhookLogMapper extends QBMapper implements WebhookLogMapperInterface {
 	 *
 	 * @return array{timed: int, sumMs: float, buckets: array<int, int>}
 	 *
-	 * @spec openspec/changes/production-observability
+	 * @spec openspec/specs/production-observability/spec.md
 	 */
 	public function deliveryDurationStats(array $boundsMs): array {
 		$qb = $this->db->getQueryBuilder();
@@ -230,7 +230,7 @@ class WebhookLogMapper extends QBMapper implements WebhookLogMapperInterface {
 	 *
 	 * @return array{successful: int, failed: int}
 	 *
-	 * @spec openspec/changes/production-observability
+	 * @spec openspec/specs/production-observability/spec.md
 	 */
 	public function outcomesSince(DateTime $since): array {
 		$qb   = $this->db->getQueryBuilder();

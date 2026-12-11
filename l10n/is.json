@@ -3529,7 +3529,10 @@
         "Object \"%s\" is not a party: its schema declares no party model": "Hluturinn „%s“ er ekki aðili: skema hans skilgreinir ekkert aðilalíkan",
         "The conversation with UUID %s does not exist": "Samtalið með UUID %s er ekki til",
         "The agent with UUID %s does not exist": "Umboðsmaðurinn með UUID %s er ekki til",
-        "You do not hold the special right %s in this organisation": "Þú hefur ekki sérréttindin %s í þessari stofnun"
+        "You do not hold the special right %s in this organisation": "Þú hefur ekki sérréttindin %s í þessari stofnun",
+        "The schedule of %s was switched off": "Tímaáætlun %s hefur verið slökkt",
+        "The schedule of flow %1$s was switched off because its runs cannot be attributed to an account: %2$s": "Slökkt hefur verið á tímaáætlun flæðisins %1$s því ekki er hægt að eigna keyrslur þess neinum aðgangi: %2$s",
+        "Open flow": "Opna flæði"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

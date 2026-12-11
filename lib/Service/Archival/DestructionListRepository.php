@@ -127,7 +127,7 @@ class DestructionListRepository implements DestructionListRepositoryInterface {
 			return [];
 		}
 
-		return $this->mappers->objectMapper->findAllListed(
+		return $this->mappers->objectReader->findAllListed(
 			request: new MagicListRequest(
 				table: new RegisterSchema(register: $scope['register'], schema: $scope['schema']),
 				query: ListQuery::unbounded(filters: $this->statusFilter(statuses: $statuses))
@@ -182,7 +182,7 @@ class DestructionListRepository implements DestructionListRepositoryInterface {
 	 */
 	public function find(string $uuid): ?ObjectEntity {
 		try {
-			return $this->mappers->objectMapper->find($uuid, null, null, false, false, false);
+			return $this->mappers->objectReader->findUnscoped(identifier: $uuid);
 		} catch (Throwable $e) {
 			$this->logger->debug(
 				'[DestructionListRepository] Destruction list ' . $uuid . ' not found: ' . $e->getMessage()
@@ -288,6 +288,6 @@ class DestructionListRepository implements DestructionListRepositoryInterface {
 	public function save(ObjectEntity $list, array $listData): void {
 		$list->setObject($listData);
 
-		$this->mappers->objectMapper->update($list);
+		$this->mappers->objectWriter->update($list);
 	}//end save()
 }//end class

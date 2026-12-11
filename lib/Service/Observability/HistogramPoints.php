@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Service\Observability;
 /**
  * Builds `_bucket` / `_sum` / `_count` points from millisecond aggregates.
  *
- * @spec openspec/changes/production-observability
+ * @spec openspec/specs/production-observability/spec.md
  */
 final class HistogramPoints {
 
@@ -39,7 +39,7 @@ final class HistogramPoints {
 	 *
 	 * @return array<int, array{labels: array<string, string>, value: float|int, suffix: string}>
 	 *
-	 * @spec openspec/changes/production-observability
+	 * @spec openspec/specs/production-observability/spec.md
 	 */
 	public static function points(array $labels, array $buckets, int $count, float $sumMs): array {
 		$points = [];
@@ -61,7 +61,7 @@ final class HistogramPoints {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/production-observability
+	 * @spec openspec/specs/production-observability/spec.md
 	 */
 	public static function seconds(int $milliseconds): string {
 		$label = rtrim(rtrim(number_format($milliseconds / 1000, 3, '.', ''), '0'), '.');

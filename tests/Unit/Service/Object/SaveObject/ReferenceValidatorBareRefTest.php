@@ -60,6 +60,7 @@ use Psr\Log\NullLogger;
 #[UsesClass(AbstractReferenceValidationEvent::class)]
 #[UsesClass(Schema::class)]
 #[UsesClass(StatisticsScope::class)]
+#[UsesClass(SaveCallStack::class)]
 final class ReferenceValidatorBareRefTest extends TestCase {
 
 	public function testAMalformedUrlUnderABareRefNamesThatSlug(): void {

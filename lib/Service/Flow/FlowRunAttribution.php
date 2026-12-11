@@ -32,6 +32,7 @@ namespace OCA\OpenRegister\Service\Flow;
 use OCA\OpenRegister\Db\Flow;
 use OCA\OpenRegister\Db\FlowMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface;
+use OCP\IUserManager;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -126,6 +127,30 @@ class FlowRunAttribution {
 	 */
 	private const OUTSIDE_TENANT = 'Its acting identity "%s" is not a member of the flow\'s organisation. '
 		. 'Publishing the application again sets a new one.';
+
+	/**
+	 * Why a schedule whose declared identity is no user account is stopped.
+	 *
+	 * @var string
+	 */
+	private const IDENTITY_GONE = 'Its acting identity "%s" (runAs) is no longer a user account, so the schedule '
+		. 'is disabled. Name another identity on the schedule trigger and enable the flow again.';
+
+	/**
+	 * Why a schedule whose declared identity is a disabled account is stopped.
+	 *
+	 * @var string
+	 */
+	private const IDENTITY_DISABLED = 'Its acting identity "%s" (runAs) is a disabled account, so the schedule '
+		. 'is disabled. Name another identity on the schedule trigger and enable the flow again.';
+
+	/**
+	 * Why a schedule is stopped when its declared identity cannot be checked at all.
+	 *
+	 * @var string
+	 */
+	private const IDENTITY_UNVERIFIABLE = 'Its acting identity "%s" (runAs) could not be checked against the '
+		. 'user accounts, so the schedule is disabled rather than fired unchecked.';
 
 	/**
 	 * Constructor.
@@ -253,8 +278,57 @@ class FlowRunAttribution {
 			return ['user' => null, 'refusal' => sprintf(self::OUTSIDE_TENANT, (string)$declared['user'])] + $attribution;
 		}
 
+		$gone = null;
+		if ($caller === null && $query->trigger === self::TRIGGER_SCHEDULE) {
+			$gone = $this->identityGone(runAs: $declared['user']);
+		}
+
+		if ($gone !== null) {
+			return ['user' => null, 'refusal' => $gone] + $attribution;
+		}
+
 		return $attribution;
 	}//end fromFlow()
+
+	/**
+	 * Why a schedule may not fire as its declared identity, or null when that identity is a live account.
+	 *
+	 * A schedule fires with nobody present, so a `runAs` whose account was removed or disabled
+	 * after the schedule was saved would otherwise keep firing runs that every step refuses.
+	 * Refusing here lets the queue disable the schedule and record why on the flow. Fails
+	 * closed: an identity that cannot be checked is not fired as.
+	 *
+	 * @param string|null $runAs The declared identity, null when none was declared.
+	 *
+	 * @return string|null The refusal, or null when the run may act as that identity.
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md
+	 */
+	private function identityGone(?string $runAs): ?string {
+		if ($runAs === null) {
+			return null;
+		}
+
+		try {
+			$user = $this->container->get(IUserManager::class)->get($runAs);
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				message: '[FlowRunAttribution] Could not check a schedule\'s acting identity: ' . $e->getMessage(),
+				context: ['file' => __FILE__, 'line' => __LINE__, 'runAs' => $runAs]
+			);
+			return sprintf(self::IDENTITY_UNVERIFIABLE, $runAs);
+		}
+
+		if ($user === null) {
+			return sprintf(self::IDENTITY_GONE, $runAs);
+		}
+
+		if ($user->isEnabled() === false) {
+			return sprintf(self::IDENTITY_DISABLED, $runAs);
+		}
+
+		return null;
+	}//end identityGone()
 
 	/**
 	 * Whether a flow compiled from a manifest declares an identity outside its tenant.
