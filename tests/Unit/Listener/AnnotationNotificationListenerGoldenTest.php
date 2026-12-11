@@ -31,7 +31,7 @@ use OCA\OpenRegister\Event\ObjectTransitionedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 use OCA\OpenRegister\Listener\AnnotationNotificationListener;
-use OCA\OpenRegister\Notifications\Service\Notification\NotificationRuleDispatcherInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRulesInterface;
 use OCA\OpenRegister\Service\Deferral\ListenerDeferralService;
 use OCA\OpenRegister\Service\Lifecycle\TransitionActor;
 use OCA\OpenRegister\Service\Lifecycle\TransitionMove;
@@ -114,7 +114,7 @@ class AnnotationNotificationListenerGoldenTest extends TestCase {
 			foreach (['inline' => false, 'deferred' => true] as $mode => $deferral) {
 				foreach ($this->events(schema: $schemaRef) as $name => $event) {
 					$calls = [];
-					$dispatcher = $this->createMock(NotificationRuleDispatcherInterface::class);
+					$dispatcher = $this->createMock(NotificationRulesInterface::class);
 					$dispatcher->method('dispatch')->willReturnCallback(function (...$args) use (&$calls) {
 						$calls[] = 'dispatch ' . json_encode([$args[0]->getUuid(), ...array_slice($args, 1)]);
 					});

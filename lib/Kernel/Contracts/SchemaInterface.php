@@ -240,6 +240,17 @@ interface SchemaInterface extends JsonSerializable {
 	public function hasEncryptedProperties(): bool;
 
 	/**
+	 * The names of the properties declared personal data (`x-openregister-personal: true`).
+	 *
+	 * An export asked to leave personal data out drops these columns and keys.
+	 *
+	 * @return array<int, string> The personal property names, in schema order.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-export-must-support-filtering-and-column-selection
+	 */
+	public function getPersonalProperties(): array;
+
+	/**
 	 * Get the names of all properties declared encrypted (`x-openregister-encrypted: true`).
 	 *
 	 * @return array<int, string> List of encrypted property names

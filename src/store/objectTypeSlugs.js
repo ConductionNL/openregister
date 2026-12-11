@@ -9,7 +9,7 @@
  * No store is created here, so views and composables can import it without
  * pulling in the object store module.
  *
- * @spec openspec/changes/object-page-shares-its-context-reads/tasks.md
+ * @spec openspec/changes/archive/2026-12-11-object-page-shares-its-context-reads/tasks.md
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
@@ -23,7 +23,7 @@
  * @param {string|number} registerId The register id of the pair.
  * @param {string|number} schemaId The schema id of the pair.
  * @return {{registerSlug?: string, schemaSlug?: string}} The slugs known.
- * @spec openspec/changes/object-page-shares-its-context-reads/tasks.md
+ * @spec openspec/changes/archive/2026-12-11-object-page-shares-its-context-reads/tasks.md
  */
 export function slugsOfPair(registerItem, schemaItem, registerId, schemaId) {
 	const slugs = {}
@@ -47,7 +47,7 @@ export function slugsOfPair(registerItem, schemaItem, registerId, schemaId) {
  * @param {string|number} registerId The register id.
  * @param {{registerSlug?: string, schemaSlug?: string}} known The slugs the stores know (slugsOfPair).
  * @return {void}
- * @spec openspec/changes/object-page-shares-its-context-reads/tasks.md
+ * @spec openspec/changes/archive/2026-12-11-object-page-shares-its-context-reads/tasks.md
  */
 export function ensureTypeWithSlugs(objectStore, type, schemaId, registerId, known) {
 	const config = objectStore.objectTypeRegistry?.[type]

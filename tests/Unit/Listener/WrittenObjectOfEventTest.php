@@ -33,7 +33,7 @@ use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 use OCA\OpenRegister\Listener\AggregationCacheInvalidationListener;
 use OCA\OpenRegister\Listener\AnnotationNotificationListener;
 use OCA\OpenRegister\Listener\FacetCacheInvalidationListener;
-use OCA\OpenRegister\Notifications\Service\Notification\NotificationRuleDispatcherInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRulesInterface;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationCacheInterface;
 use OCA\OpenRegister\Service\Deferral\ListenerDeferralService;
 use OCA\OpenRegister\Service\Lifecycle\TransitionActor;
@@ -74,7 +74,7 @@ class WrittenObjectOfEventTest extends TestCase {
 			'facet' => new FacetCacheInvalidationListener($this->createMock(FacetCacheVersion::class)),
 			'aggregation' => new AggregationCacheInvalidationListener($this->createMock(AggregationCacheInterface::class)),
 			'notification' => new AnnotationNotificationListener(
-				$this->createMock(NotificationRuleDispatcherInterface::class),
+				$this->createMock(NotificationRulesInterface::class),
 				$this->createMock(SchemaMapperInterface::class),
 				$this->createMock(ListenerDeferralService::class)
 			),

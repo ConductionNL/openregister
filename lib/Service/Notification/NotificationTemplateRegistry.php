@@ -177,6 +177,13 @@ class NotificationTemplateRegistry implements NotificationTemplatesInterface {
 				'attempts' => 'How many delivery attempts were made',
 			],
 		],
+		'flow_schedule_disabled' => [
+			'group' => 'flows',
+			'variables' => [
+				'flow' => 'The flow whose schedule was switched off',
+				'reason' => 'Why its runs could not be attributed',
+			],
+		],
 		'view_alert_crossed' => [
 			'group' => 'views',
 			'variables' => [
@@ -345,6 +352,16 @@ class NotificationTemplateRegistry implements NotificationTemplatesInterface {
 				'subject' => 'A transfer to the e-Depot failed',
 				'body' => 'The e-Depot could not be reached after {{attempts}} attempts. Nothing '
 					. 'is retried until you start the transfer again.',
+			],
+		],
+		'flow_schedule_disabled' => [
+			'nl' => [
+				'subject' => 'Het schema van {{flow}} is uitgezet',
+				'body' => 'Het schema van flow {{flow}} is uitgezet omdat de runs niet aan een account kunnen worden toegeschreven: {{reason}}',
+			],
+			'en' => [
+				'subject' => 'The schedule of {{flow}} was switched off',
+				'body' => 'The schedule of flow {{flow}} was switched off because its runs cannot be attributed to an account: {{reason}}',
 			],
 		],
 		'view_alert_crossed' => [
