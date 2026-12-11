@@ -5,7 +5,7 @@
   "or a file naming OCA\\OpenRegister\\AppInfo\\ that is not listed here. Entries that no longer occur are",
   "allowed; a cleanup PR regenerates the file to shrink it. Never add an entry to get a green build."
  ],
- "generated_on": "30b0dfdab68d",
+ "generated_on": "665b5ff5b7cd",
  "components": "sigrid.components.yaml",
  "scope_excludes": [
   ".*/[.]cache/.*",
@@ -138,6 +138,7 @@
  ],
  "forbidden_edges": [
   "lib/AppHost/Scheduling/ApplicationRegister.php -> lib/Db/SchemaCatalogInterface.php",
+  "lib/AppHost/Scheduling/CompiledScheduleFlow.php -> lib/AppHost/Scheduling/ScheduleDescriptor.php",
   "lib/AppHost/Scheduling/ScheduleFlowSync.php -> lib/AppHost/Scheduling/CronScheduleEvaluator.php",
   "lib/AppHost/Scheduling/ScheduleFlowSync.php -> lib/AppHost/Scheduling/ScheduleActionNodes.php",
   "lib/AppHost/Scheduling/ScheduleFlowSync.php -> lib/AppHost/Scheduling/ScheduleDescriptor.php",
@@ -1146,7 +1147,6 @@
   "lib/Service/Audit/PurposeGuard.php -> lib/Db/AuditTrail/PurposeRefusal.php",
   "lib/Service/Audit/ReadableAuditTrailLister.php -> lib/Db/AuditTrailMapperInterface.php",
   "lib/Service/AuditQueryService.php -> lib/Db/SchemaCatalogInterface.php",
-  "lib/Service/AuthorizationAuditService.php -> lib/Service/LinkSessionRuntime.php",
   "lib/Service/AuthorizationService.php -> lib/Service/Audit/NamedIdentifier.php",
   "lib/Service/AuthorizationService.php -> lib/Service/Audit/TokenContext.php",
   "lib/Service/AuthorizationService.php -> lib/Service/Audit/TokenIdentity.php",
@@ -1175,8 +1175,6 @@
   "lib/Service/Calendar/AppointmentAttendeeService.php -> lib/Service/WriteCause.php",
   "lib/Service/Calendar/AppointmentAttendeeServiceInterface.php -> lib/Service/WriteCause.php",
   "lib/Service/Calendar/ObjectCalendarFeedService.php -> lib/Service/Calendar/ObjectDateEvents.php",
-  "lib/Service/CalendarEventService.php -> lib/Service/LinkSessionRuntime.php",
-  "lib/Service/CalendarLinkService.php -> lib/Service/LinkSessionRuntime.php",
   "lib/Service/CaseTokenService.php -> lib/Service/ObjectService.php",
   "lib/Service/ComplianceServiceRegistrar.php -> lib/Db/DbRegistrar.php",
   "lib/Service/Config/BundleCrossingGuard.php -> lib/Service/Rbac/CrossOrganisationMarkerChange.php",
@@ -1226,7 +1224,6 @@
   "lib/Service/Connection/ConnectionRegistryReader.php -> lib/Service/ObjectService.php",
   "lib/Service/Connection/ConnectionReportKind.php -> lib/Notifications/Db/ScheduledReport.php",
   "lib/Service/Consumer/AccountConsumerLookup.php -> lib/Service/Audit/NamedIdentifier.php",
-  "lib/Service/ContactService.php -> lib/Service/LinkSessionRuntime.php",
   "lib/Service/ContractBindings.php -> lib/Service/AppConfigurationImporterInterface.php",
   "lib/Service/ContractBindings.php -> lib/Service/Audit/AccessLinkUseRecorder.php",
   "lib/Service/ContractBindings.php -> lib/Service/Audit/AuditEntryWriter.php",
