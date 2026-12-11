@@ -9796,3 +9796,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-11T09:26:52Z integrator-20261211T071948-3ebe6da1 GREEN tree 8c23d56cc3 on dev 6f51671bbf prs 4 front=ok: Tests: 84676, Assertions: 336485, Failures: 7, Deprecations: 4, PHPUnit Deprecations: 1, Notices: 1, Skipped: 56.
 2026-12-11T09:28:34Z helper-dossiq-1-20261211T090845-f05c6d90 helper-dossiq-1 run end: portaliq#4153 merged; leases released
 2026-12-11T09:30:05Z precheck-20261211T074822-022bc63a GREEN tree d8a806a263 on dev 02d82fb1e6 prs 1 front=skip: Tests: 84683, Assertions: 336573, Failures: 7, Deprecations: 4, PHPUnit Deprecations: 1, Notices: 1, Skipped: 56.
+2026-12-11T09:35:19Z helper-dossiq-2 portaliq#4154 merged (contract scenarios to the ministry site); dossiq gated, dev.110 bump waits on nc-vue Release
