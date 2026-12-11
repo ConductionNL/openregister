@@ -445,7 +445,11 @@ webpackConfig.plugins.push(new PageChunksManifest({
 	// detail, 1.6 MB) costs more parsing ahead of the entry than it saves:
 	// measured on the Dashboard, its total load got ~40 ms slower, while the
 	// index views (680-730 KB) painted their main region 60-105 ms earlier.
-	maxBytes: 900 * 1024,
+	// Since the global dialogs load on first open, the library code the index
+	// views share (CnIndexPage, CnDataTable, cell renderers) is no longer in
+	// the entry's chunks but in theirs (1.07-1.13 MB): carried as before, the
+	// page loads the same code, ~0.6 MB less in all.
+	maxBytes: 1200 * 1024,
 }))
 
 // Force @nextcloud/dialogs to resolve from this app's node_modules, preventing
