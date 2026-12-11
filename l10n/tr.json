@@ -3529,7 +3529,10 @@
         "Object \"%s\" is not a party: its schema declares no party model": "\"%s\" nesnesi bir taraf değil: şeması bir taraf modeli bildirmiyor",
         "The conversation with UUID %s does not exist": "UUID'si %s olan konuşma mevcut değil",
         "The agent with UUID %s does not exist": "UUID'si %s olan ajan mevcut değil",
-        "You do not hold the special right %s in this organisation": "Bu kuruluşta %s özel hakkına sahip değilsiniz"
+        "You do not hold the special right %s in this organisation": "Bu kuruluşta %s özel hakkına sahip değilsiniz",
+        "The schedule of %s was switched off": "%s zamanlaması kapatıldı",
+        "The schedule of flow %1$s was switched off because its runs cannot be attributed to an account: %2$s": "%1$s akışının zamanlaması kapatıldı çünkü çalıştırmaları hiçbir hesaba atanamıyor: %2$s",
+        "Open flow": "Akışı aç"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

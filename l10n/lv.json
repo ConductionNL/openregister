@@ -3532,7 +3532,10 @@
         "Object \"%s\" is not a party: its schema declares no party model": "Objekts “%s” nav puse: tā shēma nedeklarē puses modeli",
         "The conversation with UUID %s does not exist": "Saruna ar UUID %s neeksistē",
         "The agent with UUID %s does not exist": "Aģents ar UUID %s neeksistē",
-        "You do not hold the special right %s in this organisation": "Tev nav īpašo tiesību %s šajā organizācijā"
+        "You do not hold the special right %s in this organisation": "Tev nav īpašo tiesību %s šajā organizācijā",
+        "The schedule of %s was switched off": "%s grafiks tika izslēgts",
+        "The schedule of flow %1$s was switched off because its runs cannot be attributed to an account: %2$s": "Plūsmas %1$s grafiks tika izslēgts, jo tās izpildes nevar piesaistīt nevienam kontam: %2$s",
+        "Open flow": "Atvērt plūsmu"
     },
     "pluralForm": "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n != 0 ? 1 : 2);",
     "plurals": {
