@@ -226,7 +226,7 @@ class MetricsEngine {
 	 *
 	 * @return int 1 or 0.
 	 *
-	 * @spec openspec/changes/production-observability
+	 * @spec openspec/specs/production-observability/spec.md
 	 */
 	private function upValue(ObservabilityManifest $manifest): int {
 		if ($manifest->upFollowsHealth === false || $this->health === null) {

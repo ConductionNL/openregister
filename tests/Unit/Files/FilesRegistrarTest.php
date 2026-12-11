@@ -39,6 +39,7 @@ use OCA\OpenRegister\Files\Service\File\ObjectFileAccess;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFileRightsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\FileTagCatalogueInterface;
 use OCA\OpenRegister\Service\FileServiceInterface;
+use OCA\OpenRegister\Service\FilesServiceBindings;
 use OCA\OpenRegister\Files\Service\File\FileOwnershipHandler;
 use OCA\OpenRegister\Files\Service\File\FileOwnershipHandlerInterface;
 use OCA\OpenRegister\Files\Service\File\FileRestrictionGuard;
@@ -60,7 +61,7 @@ use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Files\Service\NoteVersionService;
 use OCA\OpenRegister\Kernel\Contracts\AudienceGroupCheckInterface;
 use OCA\OpenRegister\Kernel\Contracts\EntryClosureCheckInterface;
-use OCA\OpenRegister\Notifications\Service\TimelineVisibilityServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectTimelineInterface;
 use Psr\Container\ContainerInterface;
 use OCA\OpenRegister\Kernel\Contracts\FileOwnerLookupInterface;
 use OCA\OpenRegister\Files\Db\FileMapper;
@@ -89,6 +90,13 @@ class FilesRegistrarTest extends TestCase
 
         $this->assertCount(48, $expected);
         $this->assertSame(ObjectFileAccess::class, FilesRegistrar::BINDINGS[ObjectFileRightsInterface::class]);
+
+        // FileService's own contracts follow, from the Files map next to the service.
+        foreach (FilesServiceBindings::BINDINGS as $contract => $service) {
+            $this->assertTrue(is_subclass_of($service, $contract), $service.' implements '.$contract);
+            $expected[] = ['alias' => $contract, 'target' => $service];
+        }
+
         $this->assertSame($expected, $context->aliases);
     }//end testEveryInterfaceIsBoundToItsImplementation()
 
@@ -184,7 +192,7 @@ class FilesRegistrarTest extends TestCase
             'OCP\\Comments\\ICommentsManager',
             'OCP\\IUserSession',
             'OCP\\IUserManager',
-            TimelineVisibilityServiceInterface::class,
+            ObjectTimelineInterface::class,
             NoteVersionService::class,
             'OCP\\EventDispatcher\\IEventDispatcher',
             EntryClosureCheckInterface::class,

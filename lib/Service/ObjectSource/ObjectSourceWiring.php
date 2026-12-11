@@ -26,7 +26,8 @@ use OCA\OpenRegister\Service\Dbal\DatabaseIntrospectionService;
 use OCA\OpenRegister\Service\Dbal\DbalConnectionFactory;
 use OCA\OpenRegister\Service\Dbal\IntrospectionTools;
 use OCA\OpenRegister\Service\Dbal\SqlTypeMapper;
-use OCA\OpenRegister\Service\UserTaskListInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\TablesSchemaRetirementInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\UserTaskListInterface;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use Psr\Container\ContainerInterface;
 
@@ -55,6 +56,7 @@ final class ObjectSourceWiring {
 	public const BINDINGS = [
 		TablesCatalogueInterface::class => TablesTableReader::class,
 		TablesSchemaReconcilerInterface::class => TablesSchemaSyncService::class,
+		TablesSchemaRetirementInterface::class => TablesSchemaSyncService::class,
 	];
 
 	/**

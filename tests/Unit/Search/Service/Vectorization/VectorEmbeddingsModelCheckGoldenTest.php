@@ -23,7 +23,7 @@ use OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorSearchHandler;
 use OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorStatsHandler;
 use OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorStorageHandlerInterface;
 use OCA\OpenRegister\Search\Service\Vectorization\VectorEmbeddings;
-use OCA\OpenRegister\Service\SettingsServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\AppSettingsInterface;
 use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IFunctionBuilder;
@@ -63,7 +63,7 @@ final class VectorEmbeddingsModelCheckGoldenTest extends TestCase {
 				return $this->builder($answers);
 			}
 		);
-		$settingsService = $this->createMock(SettingsServiceInterface::class);
+		$settingsService = $this->createMock(AppSettingsInterface::class);
 		$settingsService->method('getLLMSettingsOnly')->willReturn($settings);
 
 		return new VectorEmbeddings(

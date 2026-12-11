@@ -20,7 +20,7 @@ use RuntimeException;
  * Public methods no test called in small surfaces: RequestMetricsMiddleware::traceOf (the logged
  * stack trace), BreakingSchemaChangeException::getChanges and OpenRegisterAdmin::getAuthorizedAppConfig.
  *
- * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-structured-logging
+ * @spec openspec/specs/production-observability/spec.md#requirement-structured-logging
  */
 final class TraceAndSmallSurfacesDirectTest extends TestCase {
 

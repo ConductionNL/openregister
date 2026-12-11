@@ -29,6 +29,8 @@ use OCA\OpenRegister\Kernel\Contracts\Notifications\MailOptOutInterface;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\MessageAudienceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRulesInterface;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectTimelineInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationStatisticsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\ScheduledMessagesInterface;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\MessageChannelsInterface;
 use OCA\OpenRegister\Notifications\Db\NotificationHistoryMapper;
 use OCA\OpenRegister\Notifications\Db\NotificationHistoryMapperInterface;
@@ -67,6 +69,7 @@ use OCA\OpenRegister\Notifications\Service\Notification\RateLimiter;
 use OCA\OpenRegister\Notifications\Service\Notification\RateLimiterInterface;
 use OCA\OpenRegister\Notifications\Service\Notification\RuleReachLedger;
 use OCA\OpenRegister\Notifications\Service\Notification\RuleReachRecorder;
+use OCA\OpenRegister\Notifications\Service\Notification\ScheduledMessageScheduler;
 use OCA\OpenRegister\Notifications\Service\Notification\ScheduledMessageStore;
 use OCA\OpenRegister\Notifications\Service\Notification\ScheduledMessageStoreInterface;
 use OCA\OpenRegister\Notifications\Service\Notification\TalkSender;
@@ -80,8 +83,10 @@ use OCA\OpenRegister\Notifications\Service\PresenceService;
 use OCA\OpenRegister\Notifications\Service\PresenceServiceInterface;
 use OCA\OpenRegister\Notifications\Service\NotificationRules;
 use OCA\OpenRegister\Notifications\Service\ObjectTimeline;
+use OCA\OpenRegister\Notifications\Service\NotificationStatistics;
 use OCA\OpenRegister\Notifications\Service\TimelineVisibilityService;
 use OCA\OpenRegister\Notifications\Service\TimelineVisibilityServiceInterface;
+use OCA\OpenRegister\Notifications\Service\Timeline\DeferredPublicTimeline;
 use OCA\OpenRegister\Notifications\Service\Timeline\PublicTimeline;
 use OCA\OpenRegister\Notifications\Service\Timeline\PublicTimelineInterface;
 use OCA\OpenRegister\Notifications\Service\WebPush\HexIconService;
@@ -139,6 +144,8 @@ final class NotificationsWiring {
 		MailOptOutInterface::class => OptOutAuthority::class,
 		NotificationRulesInterface::class => NotificationRules::class,
 		ObjectTimelineInterface::class => ObjectTimeline::class,
+		ScheduledMessagesInterface::class => ScheduledMessageScheduler::class,
+		NotificationStatisticsInterface::class => NotificationStatistics::class,
 	];
 
 	/**
@@ -152,6 +159,11 @@ final class NotificationsWiring {
 	 */
 	public static function register(IRegistrationContext $context): void {
 		$context->registerService(HexIconService::class, self::buildHexIconService(...));
+
+		// The public half is resolved on first read: PublicTimeline reads the
+		// note service, which normalises visibility through this timeline, so
+		// building it eagerly loops until the stack runs out.
+		$context->registerService(ObjectTimeline::class, self::buildObjectTimeline(...));
 
 		// One recorder for the whole container, so what it counted survives
 		// the dispatcher instance that counted it: the dispatcher reads it from
@@ -183,6 +195,20 @@ final class NotificationsWiring {
 			logger: $container->get(LoggerInterface::class)
 		);
 	}//end buildHexIconService()
+
+	/**
+	 * Build the ObjectTimeline with a public half it resolves on first read.
+	 *
+	 * @param ContainerInterface $container The container.
+	 *
+	 * @return ObjectTimeline
+	 */
+	private static function buildObjectTimeline(ContainerInterface $container): ObjectTimeline {
+		return new ObjectTimeline(
+			visibility: $container->get(TimelineVisibilityServiceInterface::class),
+			publicTimeline: new DeferredPublicTimeline(container: $container)
+		);
+	}//end buildObjectTimeline()
 
 	/**
 	 * Build the one RuleReachRecorder of this container.

@@ -9,7 +9,7 @@ use OCA\OpenRegister\BackgroundJob\Support\ActorForwardingServices;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Deferral\DeferredEntryObjectResolver;
 use OCA\OpenRegister\Service\Deferral\DeferredListenerContext;
-use OCA\OpenRegister\Notifications\Service\Notification\AnnotationNotificationDispatcher;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRulesInterface;
 use OCA\OpenRegister\Service\OrganisationService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IUser;
@@ -26,7 +26,7 @@ use Psr\Log\LoggerInterface;
 class AnnotationNotificationDispatchJobTest extends TestCase {
 	private IUserManager&MockObject $userManager;
 	private DeferredEntryObjectResolver&MockObject $resolver;
-	private AnnotationNotificationDispatcher&MockObject $dispatcher;
+	private NotificationRulesInterface&MockObject $dispatcher;
 	private AnnotationNotificationDispatchJob $job;
 
 	/** @var array<int, array{0: string, 1: string, 2: array}> */
@@ -36,7 +36,7 @@ class AnnotationNotificationDispatchJobTest extends TestCase {
 		parent::setUp();
 		$this->userManager = $this->createMock(IUserManager::class);
 		$this->resolver = $this->createMock(DeferredEntryObjectResolver::class);
-		$this->dispatcher = $this->createMock(AnnotationNotificationDispatcher::class);
+		$this->dispatcher = $this->createMock(NotificationRulesInterface::class);
 
 		$this->dispatched = [];
 		$this->dispatcher->method('dispatch')->willReturnCallback(
@@ -218,7 +218,7 @@ class AnnotationNotificationDispatchJobTest extends TestCase {
 				$warnings[] = [$message, $context];
 			}
 		);
-		$dispatcher = $this->createMock(AnnotationNotificationDispatcher::class);
+		$dispatcher = $this->createMock(NotificationRulesInterface::class);
 		$dispatched = [];
 		$dispatcher->method('dispatch')->willReturnCallback(
 			static function (ObjectEntity $object, string $trigger) use (&$dispatched): void {

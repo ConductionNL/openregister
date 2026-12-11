@@ -35,8 +35,8 @@ namespace OCA\OpenRegister\Listener;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectDeletedEvent;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectFollowsInterface;
 use OCA\OpenRegister\Listener\Support\HandlesObjectDeletion;
-use OCA\OpenRegister\Service\Interaction\WatcherServiceInterface;
 use OCP\EventDispatcher\IEventListener;
 use Psr\Log\LoggerInterface;
 
@@ -51,11 +51,11 @@ final class WatcherPruneListener implements IEventListener {
 	/**
 	 * Constructor.
 	 *
-	 * @param WatcherServiceInterface $watchers The subscription primitive, which owns the cleanup.
+	 * @param ObjectFollowsInterface $watchers The subscription primitive, which owns the cleanup.
 	 * @param LoggerInterface         $logger   PSR logger.
 	 */
 	public function __construct(
-		private readonly WatcherServiceInterface $watchers,
+		private readonly ObjectFollowsInterface $watchers,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()

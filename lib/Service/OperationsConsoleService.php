@@ -49,7 +49,6 @@ namespace OCA\OpenRegister\Service;
 
 use DateInterval;
 use DateTime;
-use OCA\OpenRegister\BackgroundJob\ProcessesJobHandlesInterface;
 use OCA\OpenRegister\BackgroundJob\RecordsItsRuns;
 use OCA\OpenRegister\Kernel\Contracts\Processes\OperationsRunsInterface;
 use OCP\BackgroundJob\IJob;
@@ -92,21 +91,6 @@ class OperationsConsoleService implements OperationsConsoleServiceInterface {
 	 * @var string
 	 */
 	public const STATUS_DISPATCHED = 'dispatched';
-
-	/**
-	 * The background jobs recorded somewhere OTHER than the run log.
-	 *
-	 * `BulkJobRunner`'s runs are the bulk job rows, which predate the run log
-	 * and carry more than it does, so it is observed without implementing
-	 * {@see RecordsItsRuns}. Every other observed job is observed because its
-	 * base class writes the row, and is recognised by that interface rather
-	 * than by being named here: a hand-kept list of what a monitor watches is
-	 * exactly how a job goes missing from the monitor, and a missing job reads
-	 * the same as a job that never failed.
-	 *
-	 * @var array<int, string>
-	 */
-	public const OBSERVED_JOBS = [ProcessesJobHandlesInterface::BULK_JOB_RUNNER];
 
 	/**
 	 * The job-list page the console reads.
@@ -258,7 +242,7 @@ class OperationsConsoleService implements OperationsConsoleServiceInterface {
 	 * @spec openspec/specs/operations-console/spec.md#requirement-every-background-run-is-listed-with-its-outcome-req-aoc-001
 	 */
 	private function notificationsPane(DateTime $since): array {
-		$statuses = $this->notifications->dispatches->countByStatus(since: $since);
+		$statuses = $this->notifications->statistics->countByStatus(since: $since);
 		$delivered = (int)($statuses[self::STATUS_DISPATCHED] ?? 0);
 		$total = array_sum($statuses);
 		$gaps = $this->notifications->templates->gaps();
@@ -493,7 +477,12 @@ class OperationsConsoleService implements OperationsConsoleServiceInterface {
 	 * @spec openspec/specs/operations-console/spec.md#requirement-every-background-run-is-listed-with-its-outcome-req-aoc-001
 	 */
 	private function isObserved(string $class): bool {
-		if (in_array($class, self::OBSERVED_JOBS, true) === true) {
+		// The jobs recorded somewhere OTHER than the run log come from the Processes port:
+		// the bulk job runner's runs are the bulk job rows, which predate the run log and carry
+		// more than it does, so it is observed without implementing RecordsItsRuns. Every other
+		// observed job is recognised by that interface rather than by being named here: a
+		// hand-kept list of what a monitor watches is exactly how a job goes missing from it.
+		if (in_array($class, $this->runs->observedJobs(), true) === true) {
 			return true;
 		}
 
@@ -524,7 +513,7 @@ class OperationsConsoleService implements OperationsConsoleServiceInterface {
 	 * @return int The queue depth.
 	 */
 	private function queueDepth(): int {
-		return count($this->notifications->queue->findAll());
+		return $this->notifications->statistics->queuedCount();
 	}//end queueDepth()
 
 	/**

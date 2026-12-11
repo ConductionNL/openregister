@@ -102,7 +102,7 @@ class PrometheusRenderer {
 	 *
 	 * @return string The suffix, or an empty string.
 	 *
-	 * @spec openspec/changes/production-observability
+	 * @spec openspec/specs/production-observability/spec.md
 	 */
 	private function pointSuffix(string $metricType, array $point): string {
 		$suffix = $point['suffix'] ?? '';

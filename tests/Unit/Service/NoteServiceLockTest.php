@@ -92,10 +92,13 @@ class NoteServiceLockTest extends TestCase {
 		$this->service = new NoteService(
 			commentsManager: $this->comments,
 			accounts: new NoteAccounts(userSession: $this->session, userManager: $users),
-			visibility: new TimelineVisibilityService(
-				new TimelineVisibilityPlatform($this->createMock(SchemaMapper::class), $this->session, $logger),
-				$this->createMock(PermissionHandler::class),
-				$this->createMock(AuditTrailMapper::class)
+			visibility: new \OCA\OpenRegister\Notifications\Service\ObjectTimeline(
+				new TimelineVisibilityService(
+					new TimelineVisibilityPlatform($this->createMock(SchemaMapper::class), $this->session, $logger),
+					$this->createMock(PermissionHandler::class),
+					$this->createMock(AuditTrailMapper::class)
+				),
+				$this->createMock(\Psr\Container\ContainerInterface::class)
 			),
 			versions: $this->versions
 		);

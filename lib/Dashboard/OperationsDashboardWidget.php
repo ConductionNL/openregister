@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-nextcloud-dashboard-integration
+ * @spec openspec/specs/production-observability/spec.md#requirement-nextcloud-dashboard-integration
  */
 
 declare(strict_types=1);
@@ -44,10 +44,10 @@ use Throwable;
  *
  * It is an API widget, so the Nextcloud dashboard renders its items itself and the widget
  * ships no script. It is shown to administrators only: the figures cover every register,
- * whoever may read them. The error item links to the OpenRegister admin settings; the other
+ * whoever may read them. The error item opens the Monitoring tab of the admin settings; the other
  * items link to the OpenRegister dashboard. A figure that cannot be read is left out.
  *
- * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-nextcloud-dashboard-integration
+ * @spec openspec/specs/production-observability/spec.md#requirement-nextcloud-dashboard-integration
  */
 class OperationsDashboardWidget implements IAPIWidgetV2, IConditionalWidget, IIconWidget {
 
@@ -87,7 +87,7 @@ class OperationsDashboardWidget implements IAPIWidgetV2, IConditionalWidget, IIc
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-nextcloud-dashboard-integration
+	 * @spec openspec/specs/production-observability/spec.md#requirement-nextcloud-dashboard-integration
 	 */
 	public function getId(): string {
 		return self::ID;
@@ -98,7 +98,7 @@ class OperationsDashboardWidget implements IAPIWidgetV2, IConditionalWidget, IIc
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-nextcloud-dashboard-integration
+	 * @spec openspec/specs/production-observability/spec.md#requirement-nextcloud-dashboard-integration
 	 */
 	public function getTitle(): string {
 		return $this->l10n->t('OpenRegister operations');
@@ -109,7 +109,7 @@ class OperationsDashboardWidget implements IAPIWidgetV2, IConditionalWidget, IIc
 	 *
 	 * @return int
 	 *
-	 * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-nextcloud-dashboard-integration
+	 * @spec openspec/specs/production-observability/spec.md#requirement-nextcloud-dashboard-integration
 	 */
 	public function getOrder(): int {
 		return 30;
@@ -120,7 +120,7 @@ class OperationsDashboardWidget implements IAPIWidgetV2, IConditionalWidget, IIc
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-nextcloud-dashboard-integration
+	 * @spec openspec/specs/production-observability/spec.md#requirement-nextcloud-dashboard-integration
 	 */
 	public function getIconClass(): string {
 		return '';
@@ -131,7 +131,7 @@ class OperationsDashboardWidget implements IAPIWidgetV2, IConditionalWidget, IIc
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-nextcloud-dashboard-integration
+	 * @spec openspec/specs/production-observability/spec.md#requirement-nextcloud-dashboard-integration
 	 */
 	public function getIconUrl(): string {
 		return $this->urls->getAbsoluteURL($this->urls->imagePath('openregister', 'app-dark.svg'));
@@ -142,7 +142,7 @@ class OperationsDashboardWidget implements IAPIWidgetV2, IConditionalWidget, IIc
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-nextcloud-dashboard-integration
+	 * @spec openspec/specs/production-observability/spec.md#requirement-nextcloud-dashboard-integration
 	 */
 	public function getUrl(): ?string {
 		return $this->urls->linkToRouteAbsolute('openregister.dashboard.page');
@@ -153,7 +153,7 @@ class OperationsDashboardWidget implements IAPIWidgetV2, IConditionalWidget, IIc
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-nextcloud-dashboard-integration
+	 * @spec openspec/specs/production-observability/spec.md#requirement-nextcloud-dashboard-integration
 	 */
 	public function load(): void {
 	}//end load()
@@ -163,7 +163,7 @@ class OperationsDashboardWidget implements IAPIWidgetV2, IConditionalWidget, IIc
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-nextcloud-dashboard-integration
+	 * @spec openspec/specs/production-observability/spec.md#requirement-nextcloud-dashboard-integration
 	 */
 	public function isEnabled(): bool {
 		$user = $this->session->getUser();
@@ -181,7 +181,7 @@ class OperationsDashboardWidget implements IAPIWidgetV2, IConditionalWidget, IIc
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) $since and $limit are part of the IAPIWidgetV2 contract.
 	 *
-	 * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-nextcloud-dashboard-integration
+	 * @spec openspec/specs/production-observability/spec.md#requirement-nextcloud-dashboard-integration
 	 */
 	public function getItemsV2(string $userId, ?string $since=null, int $limit=7): WidgetItems {
 		if ($this->groups->isAdmin($userId) === false) {
@@ -206,7 +206,7 @@ class OperationsDashboardWidget implements IAPIWidgetV2, IConditionalWidget, IIc
 		$window = $this->lastWindow();
 		if ($window !== null) {
 			$minutes  = (string) $window['minutes'];
-			$settings = $this->urls->linkToRouteAbsolute('settings.AdminSettings.index', ['section' => 'openregister']);
+			$settings = $this->urls->linkToRouteAbsolute('settings.AdminSettings.index', ['section' => 'openregister']).'#monitoring';
 			$items[]  = new WidgetItem(
 				title: (string) $window['errors'],
 				subtitle: $this->l10n->t('Server errors in the last %s minutes', [$minutes]),

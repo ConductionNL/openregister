@@ -174,16 +174,15 @@ class ImportService implements ObjectImporterInterface {
 	 *       per-object outcomes)
 	 */
 	public function softDeleteByImportJobId(string $importJobId): array {
-		$auditRows = $this->stores->auditTrailMapper->findByImportJobId(importJobId: $importJobId, action: 'create');
-		$report = [
+		$objectUuids = $this->stores->auditTrailMapper->objectUuidsOfImportJob(importJobId: $importJobId, action: 'create');
+		$report      = [
 			'importJobId' => $importJobId,
-			'candidates' => count($auditRows),
+			'candidates' => count($objectUuids),
 			'softDeleted' => [],
 			'errors' => [],
 		];
 
-		foreach ($auditRows as $row) {
-			$objectUuid = $row->getObjectUuid();
+		foreach ($objectUuids as $objectUuid) {
 			if ($objectUuid === null || $objectUuid === '') {
 				continue;
 			}
@@ -760,31 +759,56 @@ class ImportService implements ObjectImporterInterface {
 	 * @return list<string> The distinct slugs.
 	 */
 	private static function bundleSchemaSlugs(array $decoded): array {
-		$slugs = [];
-		foreach (($decoded['components']['schemas'] ?? []) as $key => $schema) {
+		$candidates = array_merge(
+			self::schemaEntrySlugs(schemas: ($decoded['components']['schemas'] ?? [])),
+			self::objectSchemaSlugs(objects: ($decoded['components']['objects'] ?? []))
+		);
+		$slugs      = array_filter(
+			$candidates,
+			static fn (mixed $candidate): bool => is_string($candidate) === true && $candidate !== ''
+		);
+
+		return array_values(array_unique($slugs));
+	}//end bundleSchemaSlugs()
+
+	/**
+	 * The slug each schema entry of a bundle names: its `slug`, else its key.
+	 *
+	 * @param iterable<mixed> $schemas The bundle's `components.schemas`.
+	 *
+	 * @return list<mixed> One candidate per entry, not yet checked to be a non-empty string.
+	 */
+	private static function schemaEntrySlugs(iterable $schemas): array {
+		$candidates = [];
+		foreach ($schemas as $key => $schema) {
 			$slug = $key;
 			if (is_array($schema) === true && isset($schema['slug']) === true) {
 				$slug = $schema['slug'];
 			}
 
-			if (is_string($slug) === true && $slug !== '') {
-				$slugs[$slug] = true;
-			}
+			$candidates[] = $slug;
 		}
 
-		foreach (($decoded['components']['objects'] ?? []) as $object) {
-			$named = null;
+		return $candidates;
+	}//end schemaEntrySlugs()
+
+	/**
+	 * The schema each bundled object names in its `@self.schema`.
+	 *
+	 * @param iterable<mixed> $objects The bundle's `components.objects`.
+	 *
+	 * @return list<mixed> One candidate per object, not yet checked to be a non-empty string.
+	 */
+	private static function objectSchemaSlugs(iterable $objects): array {
+		$candidates = [];
+		foreach ($objects as $object) {
 			if (is_array($object) === true) {
-				$named = ($object['@self']['schema'] ?? null);
-			}
-
-			if (is_string($named) === true && $named !== '') {
-				$slugs[$named] = true;
+				$candidates[] = ($object['@self']['schema'] ?? null);
 			}
 		}
 
-		return array_keys($slugs);
-	}//end bundleSchemaSlugs()
+		return $candidates;
+	}//end objectSchemaSlugs()
 
 	/**
 	 * Whether a decoded JSON document is a register bundle: an object (not a
@@ -1636,7 +1660,7 @@ class ImportService implements ObjectImporterInterface {
 		$summary['invalidRows'] = 0;
 
 		foreach ($batch->objects as $index => $object) {
-			$result = $this->stores->validator->validateObject(object: $object, schema: $batch->schema);
+			$result = $this->stores->validator->validate(object: $object, schema: $batch->schema);
 			$isValid = $result->isValid();
 
 			$tally = 'invalidRows';

@@ -42,6 +42,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\OpenRegister\Controller\Support\ConversationFailure::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\ConversationPlatform::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(NotAuthorizedException::class)]
 final class ConversationControllerTailTest extends TestCase {
 
 	private function controller(ConversationMapper $conversations, OrganisationService $organisations): ConversationController {

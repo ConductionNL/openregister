@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Files\Service\File;
 
-use OCA\OpenRegister\Service\File\DocumentStore;
+use OCA\OpenRegister\Kernel\Contracts\Core\DocumentStoreInterface;
 use OCP\Encryption\IManager as IEncryptionManager;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
@@ -144,10 +144,17 @@ class ObjectFileMigration {
 	private readonly IConfig $config;
 
 	/**
+	 * Names the configured root of the managed document store.
+	 *
+	 * @var DocumentStoreInterface
+	 */
+	private readonly DocumentStoreInterface $documentStore;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ObjectFileMigrationFiles    $files    The file tree, the user manager, the openregister account and the share re-owner
-	 * @param ObjectFileMigrationSettings $settings The app config, the server config and the encryption manager
+	 * @param ObjectFileMigrationSettings $settings The app config, the server config, the encryption manager and the document store
 	 * @param LoggerInterface             $logger   Records every folder left behind.
 	 */
 	public function __construct(
@@ -163,6 +170,7 @@ class ObjectFileMigration {
 		$this->encryptionManager = $settings->encryptionManager;
 		$this->logger = $logger;
 		$this->config = $settings->config;
+		$this->documentStore = $settings->documentStore;
 	}//end __construct()
 
 	/**
@@ -206,7 +214,7 @@ class ObjectFileMigration {
 		}
 
 		// Done once nothing was left and no home was refused: managed paths then narrow to the openregister home.
-		$this->appConfig->setValueBool('openregister', DocumentStore::MOVE_DONE_KEY, ($this->tally['foldersLeft'] + (int)$this->tally['refused']) === 0);
+		$this->appConfig->setValueBool('openregister', DocumentStoreInterface::MOVE_DONE_KEY, ($this->tally['foldersLeft'] + (int)$this->tally['refused']) === 0);
 
 		return $this->tally;
 	}//end run()
@@ -233,7 +241,7 @@ class ObjectFileMigration {
 
 		// A person's legacy tree was always made under the default root, so that
 		// is where it is looked for (below); it lands under the configured root.
-		$root = (new DocumentStore(appConfig: $this->appConfig, rootFolder: $this->rootFolder))->root();
+		$root = $this->documentStore->root();
 		$target = $this->folderIn(parent: $systemHome, name: $root);
 		$this->mergeInto(source: $source, target: $target);
 		$this->removeIfEmpty(folder: $source);
@@ -249,11 +257,11 @@ class ObjectFileMigration {
 	private function managedTreeOf(string $uid): ?Folder {
 		try {
 			$home = $this->rootFolder->getUserFolder($uid);
-			if ($home->nodeExists(DocumentStore::DEFAULT_ROOT) === false) {
+			if ($home->nodeExists(DocumentStoreInterface::DEFAULT_ROOT) === false) {
 				return null;
 			}
 
-			$source = $home->get(DocumentStore::DEFAULT_ROOT);
+			$source = $home->get(DocumentStoreInterface::DEFAULT_ROOT);
 		} catch (Throwable $e) {
 			return null;
 		}
@@ -639,7 +647,7 @@ class ObjectFileMigration {
 	private function refuse(string $reason): array {
 		$this->tally['refused'] = true;
 		$this->appConfig->setValueString('openregister', self::REFUSAL_KEY, self::REFUSAL_MESSAGE);
-		$this->appConfig->setValueBool('openregister', DocumentStore::MOVE_DONE_KEY, false);
+		$this->appConfig->setValueBool('openregister', DocumentStoreInterface::MOVE_DONE_KEY, false);
 		$this->logger->warning(
 			message: '[ObjectFileMigration] ' . self::REFUSAL_MESSAGE . ' Reason: ' . $reason,
 			context: ['file' => __FILE__, 'line' => __LINE__]

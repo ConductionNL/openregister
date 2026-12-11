@@ -544,6 +544,8 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedAliases
         // URL + output contract are unchanged from the deleted MetricsController
         // (parity-verified); $appName resolves to "openregister".
         ['name' => 'AppHost\Controller\GenericMetrics#index', 'url' => '/api/metrics', 'verb' => 'GET'],
+        // Monitoring tab of the admin page (production-observability): admin-only figures.
+        ['name' => 'monitoring#index', 'url' => '/api/monitoring', 'verb' => 'GET'],
         // Health check endpoint — served by the AppHost engine from the
         // `observability.health` block. The engine adds #[PublicPage] (ADR-006
         // anon health, an intentional improvement over the login-gated bespoke
@@ -1365,6 +1367,7 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedAliases
         ['name' => 'fileSidebar#getThread',            'url' => '/api/files/{fileId}/thread',            'verb' => 'GET',  'requirements' => ['fileId' => '[0-9]+']],
         // Inbound message viewer: remote references held until the reader allows them (REQ-IHC-004).
         ['name' => 'inboundMessage#show',              'url' => '/api/files/{fileId}/message',                'verb' => 'GET',  'requirements' => ['fileId' => '[0-9]+']],
+        ['name' => 'inboundMessage#frame',             'url' => '/api/files/{fileId}/message/frame',          'verb' => 'GET',  'requirements' => ['fileId' => '[0-9]+']],
         ['name' => 'inboundMessage#allowRemote',       'url' => '/api/files/{fileId}/message/remote-content', 'verb' => 'POST', 'requirements' => ['fileId' => '[0-9]+']],
 
         // Action registry CRUD + utilities.
@@ -2288,8 +2291,6 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedAliases
 		['name' => 'ui#myAccount', 'url' => '/mijn-account', 'verb' => 'GET'],
 		['name' => 'files#page', 'url' => '/files', 'verb' => 'GET'],
 
-		// User - Profile management and authentication.
-		['name' => 'user#me', 'url' => '/api/user/me', 'verb' => 'GET'],
 		// Scoped API tokens: the calling principal and the grant its token carries.
 		['name' => 'whoami#show', 'url' => '/api/whoami', 'verb' => 'GET'],
 		// Machine credentials: service accounts an administrator provisions, lists and revokes (REQ-SAT-007).
@@ -2304,24 +2305,6 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedAliases
 		['name' => 'personalTokenGrants#show', 'url' => '/api/tokens/{tokenId}/grant', 'verb' => 'GET', 'requirements' => ['tokenId' => '\\d+']],
 		['name' => 'personalTokenGrants#update', 'url' => '/api/tokens/{tokenId}/grant', 'verb' => 'PUT', 'requirements' => ['tokenId' => '\\d+']],
 		['name' => 'personalTokenGrants#destroy', 'url' => '/api/tokens/{tokenId}/grant', 'verb' => 'DELETE', 'requirements' => ['tokenId' => '\\d+']],
-		['name' => 'user#updateMe', 'url' => '/api/user/me', 'verb' => 'PUT'],
-		['name' => 'user#login', 'url' => '/api/user/login', 'verb' => 'POST'],
-		['name' => 'user#logout', 'url' => '/api/user/logout', 'verb' => 'POST'],
-
-		// profile-actions — self-service endpoints for the current user (/api/user/me).
-		['name' => 'user#changePassword',                  'url' => '/api/user/me/password',             'verb' => 'PUT'],
-		['name' => 'user#uploadAvatar',                    'url' => '/api/user/me/avatar',               'verb' => 'POST'],
-		['name' => 'user#deleteAvatar',                    'url' => '/api/user/me/avatar',               'verb' => 'DELETE'],
-		['name' => 'user#exportData',                      'url' => '/api/user/me/export',               'verb' => 'GET'],
-		['name' => 'user#getNotificationPreferences',      'url' => '/api/user/me/notifications',        'verb' => 'GET'],
-		['name' => 'user#updateNotificationPreferences',   'url' => '/api/user/me/notifications',        'verb' => 'PUT'],
-		['name' => 'user#getActivity',                     'url' => '/api/user/me/activity',             'verb' => 'GET'],
-		['name' => 'user#listTokens',                      'url' => '/api/user/me/tokens',               'verb' => 'GET'],
-		['name' => 'user#createToken',                     'url' => '/api/user/me/tokens',               'verb' => 'POST'],
-		['name' => 'user#revokeToken',                     'url' => '/api/user/me/tokens/{id}',          'verb' => 'DELETE', 'requirements' => ['id' => '[^/]+']],
-		['name' => 'user#requestDeactivation',             'url' => '/api/user/me/deactivate',           'verb' => 'POST'],
-		['name' => 'user#getDeactivationStatus',           'url' => '/api/user/me/deactivation-status',  'verb' => 'GET'],
-		['name' => 'user#cancelDeactivation',              'url' => '/api/user/me/deactivate',           'verb' => 'DELETE'],
 
 		// Webhooks.
 		['name' => 'webhooks#index', 'url' => '/api/webhooks', 'verb' => 'GET'],

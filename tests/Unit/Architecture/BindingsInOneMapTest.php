@@ -40,6 +40,7 @@ use OCA\OpenRegister\Notifications\NotificationsWiring;
 use OCA\OpenRegister\Search\SearchWiring;
 use OCA\OpenRegister\Service\ComplianceServiceBindings;
 use OCA\OpenRegister\Service\ContractBindings;
+use OCA\OpenRegister\Service\FilesServiceBindings;
 use OCA\OpenRegister\Service\CoreServiceBindings;
 use OCA\OpenRegister\Service\Flow\FlowWiring;
 use OCA\OpenRegister\Service\Integration\IntegrationWiring;
@@ -70,6 +71,7 @@ final class BindingsInOneMapTest extends TestCase {
 		NotificationsWiring::class,
 		SearchWiring::class,
 		FilesRegistrar::class,
+		FilesServiceBindings::class,
 		McpWiring::class,
 		FlowWiring::class,
 		ObjectSourceWiring::class,
@@ -165,6 +167,7 @@ final class BindingsInOneMapTest extends TestCase {
 	 */
 	public function testTheOtherIntegrationServicesAreBoundByIntegrations(): void {
 		$moved = [
+			\OCA\OpenRegister\Service\AuthenticationTokenFetcherInterface::class            => \OCA\OpenRegister\Service\AuthenticationService::class,
 			\OCA\OpenRegister\Kernel\Contracts\ObjectCalendarEventsInterface::class          => \OCA\OpenRegister\Service\CalendarEventService::class,
 			\OCA\OpenRegister\Service\Handoff\HandoffServiceInterface::class                 => \OCA\OpenRegister\Service\Handoff\HandoffService::class,
 			\OCA\OpenRegister\Service\Integration\ExternalIntegrationRouterInterface::class  => \OCA\OpenRegister\Service\Integration\ExternalIntegrationRouter::class,
@@ -186,7 +189,6 @@ final class BindingsInOneMapTest extends TestCase {
 	 */
 	public function testTheBindingsOfCoreContractsStayInContractBindings(): void {
 		$kept = [
-			\OCA\OpenRegister\Service\AuthenticationTokenFetcherInterface::class   => \OCA\OpenRegister\Service\AuthenticationService::class,
 			\OCA\OpenRegister\Service\DeepLinkRegistryServiceInterface::class      => \OCA\OpenRegister\Service\DeepLinkRegistryService::class,
 			\OCA\OpenRegister\Service\DeepLinkResolverInterface::class             => \OCA\OpenRegister\Service\DeepLinkRegistryService::class,
 			\OCA\OpenRegister\Service\ObjectRelationCleanupServiceInterface::class => \OCA\OpenRegister\Service\ObjectRelationCleanupService::class,

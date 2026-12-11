@@ -13,6 +13,7 @@ use LogicException;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
+use OCA\OpenRegister\Service\Object\DenialQuestion;
 use OCA\OpenRegister\Service\Object\FileWriteGuard;
 use OCA\OpenRegister\Service\Object\GroupRuleRequest;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
@@ -67,7 +68,19 @@ final class FileGuardOnlyAccess implements ObjectAccessInterface {
 		throw new LogicException('Not used by the whole-table delete.');
 	}
 
+	public function enforcedDenialFor(DenialQuestion $question, ?string $userId=null, array $context=[]): ?array {
+		throw new LogicException('Not used by the whole-table delete.');
+	}
+
+	public function getAuthorizedGroups(?array $authorization, string $action): array {
+		throw new LogicException('Not used by the whole-table delete.');
+	}
+
 	public function assertFileWritable(ObjectEntity $object): void {
 		(new FileWriteGuard())->assertWritable(object: $object);
+	}
+
+	public function hierarchyParentOf(Schema $schema): ?string {
+		throw new LogicException('Not used by the whole-table delete.');
 	}
 }

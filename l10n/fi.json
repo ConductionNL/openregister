@@ -3529,7 +3529,10 @@
         "Object \"%s\" is not a party: its schema declares no party model": "Objekti \"%s\" ei ole osapuoli: sen skeema ei määrittele osapuolimallia",
         "The conversation with UUID %s does not exist": "Keskustelua UUID:llä %s ei ole olemassa",
         "The agent with UUID %s does not exist": "Agenttia UUID:llä %s ei ole olemassa",
-        "You do not hold the special right %s in this organisation": "Sinulla ei ole erityisoikeutta %s tässä organisaatiossa"
+        "You do not hold the special right %s in this organisation": "Sinulla ei ole erityisoikeutta %s tässä organisaatiossa",
+        "The schedule of %s was switched off": "Kohteen %s ajastus on poistettu käytöstä",
+        "The schedule of flow %1$s was switched off because its runs cannot be attributed to an account: %2$s": "Työnkulun %1$s ajastus on poistettu käytöstä, koska sen ajoja ei voida yhdistää mihinkään tiliin: %2$s",
+        "Open flow": "Avaa työnkulku"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {
