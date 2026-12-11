@@ -2,3 +2,8 @@
 ## Coordinator DECISION 12:09:54Z (people widget Refresh, option a)
 - FIXED: launchpad#4191 MERGED (92c70974). WidgetWrapper offers Refresh in a people card's Actions menu (CnWidgetWrapper showRefresh), @refresh calls WidgetRenderer.refresh() -> CnPeopleWidget.forceRefresh (menu broadcast prevented). REQ-PPL-012 + scenario text name the Actions menu item; people-widget-search.spec.ts:320 clicks Actions > Refresh; new vitest WidgetWrapper.refresh.spec.js.
 - Live: people-widget-search 8/8; other 6 people e2e files 46/46. Vitest WidgetWrapper* 99/99, WidgetRenderer* 50/50.
+## cov-pw-r2 NOTE (Vandaag section titles in English for a Dutch reader)
+- Confirmed live (user lang nl): "First thing today", "At work today", "Calendar and where you left off" in English; card heads already Dutch (CnWidgetWrapper host-translates titles).
+- FIXED: launchpad#4192 MERGED (103bc0e8). src/utils/catalogueText.js; SectionHeadingWidget (title, description) and AttentionWidget (heading) translate through the app catalogue like the card head (headerTextAsWritten opts out). No repair step needed. Live after: "Vandaag eerst", "Vandaag aan het werk", "Agenda en waar je gebleven was".
+- e2e lpvandaag-start-page + section-heading-widget + start-page + widget-texts-per-language 15/15 (with OR #14827); vitest 43/43.
+## OpenRegister main 7409ff19 (not launchpad): every OR object delete overflows the stack (~12 s, DI cycle NoteService -> ObjectTimeline -> PublicTimeline -> NoteService), = openregister#14827 (open). Launchpad effect: DashboardDiscussionListener's mirror delete makes every group dashboard DELETE take 12.5 s and leaves the mirror object behind; start-page.spec.ts:164 cleanup times out. With #14827 on the rig: DELETE 0.41 s, occ -V 0.49 s.
