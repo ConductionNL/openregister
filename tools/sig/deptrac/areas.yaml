@@ -23,6 +23,10 @@ deptrac:
             - type: directory
               value: 'lib/Controller/Support/RawRequestBody[.]php$'
             - type: directory
+              value: 'lib/Controller/Support/RegisterAccessAudit[.]php$'
+            - type: directory
+              value: 'lib/Controller/Support/RegisterUpdate[.]php$'
+            - type: directory
               value: 'lib/Controller/Trait/AnswersResourceWrites[.]php$'
             - type: directory
               value: 'lib/Controller/Trait/HandlesExceptionsTrait[.]php$'
@@ -213,6 +217,10 @@ deptrac:
             - type: directory
               value: 'lib/Service/Security/OutboundAddressGuard[.]php$'
             - type: directory
+              value: 'lib/Service/Sharing/ShareGrantee[.]php$'
+            - type: directory
+              value: 'lib/Service/Sharing/ShareListCheck[.]php$'
+            - type: directory
               value: 'lib/Support/.*$'
           must_not:
             - type: directory
@@ -222,7 +230,7 @@ deptrac:
         - type: directory
           value: 'lib/Kernel/Contracts/Core/.*$'
         - type: directory
-          value: 'lib/BackgroundJob/(AbstractRetentionJob|ActorForwardedJob|CalculationRecomputeJob|CalculationRecomputeQueue|ConfiguredJobRuntime|DbalIntrospectionJob|DeferredObjectEventJob|DraftExpiryJob|GroupReconcilerJob|IdentifierSchemeMigrationJob|JobHandles|JobRuntime|ObjectCleanupJob|ObjectIndexBackfillJob|ObjectTextExtractionChunkJob|RecordedJobRuntime|RecordedQueuedJob|RecordsItsRuns|RegisterFilesShareJob|ReindexSelectionJob|SchemaChangeNoticeJob|SchemaRunJob|SearchIndexSyncJob|StateHistoryRebuildJob|TenantDeprovisionJob|TenantPurgeJob|TenantUsageSyncJob|TokenGrantLapseJob)[.]php$'
+          value: 'lib/BackgroundJob/(AbstractRetentionJob|ActorForwardedJob|CalculationRecomputeJob|CalculationRecomputeQueue|ConfiguredJobRuntime|DbalIntrospectionJob|DeferredObjectEventJob|DraftExpiryJob|ForwardedJobRunner|GroupReconcilerJob|IdentifierSchemeMigrationJob|JobHandles|JobRuntime|ObjectCleanupJob|ObjectIndexBackfillJob|ObjectTextExtractionChunkJob|RecordedJobRuntime|RecordedQueuedJob|RecordsItsRuns|RegisterFilesShareJob|ReindexSelectionJob|SchemaChangeNoticeJob|SchemaRunJob|SearchIndexSyncJob|StateHistoryRebuildJob|TenantDeprovisionJob|TenantPurgeJob|TenantUsageSyncJob|TokenGrantLapseJob)[.]php$'
         - type: directory
           value: 'lib/BackgroundJob/Support/ActorForwardingServices[.]php$'
         - type: directory
@@ -500,8 +508,6 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/ReferenceOptionsAsk[.]php$'
         - type: directory
-          value: 'lib/Controller/Support/RegisterAccessAudit[.]php$'
-        - type: directory
           value: 'lib/Controller/Support/RegisterDescriptorControllerServices[.]php$'
         - type: directory
           value: 'lib/Controller/Support/RegisterDownloads[.]php$'
@@ -515,8 +521,6 @@ deptrac:
           value: 'lib/Controller/Support/RegisterServices[.]php$'
         - type: directory
           value: 'lib/Controller/Support/RegisterStatistics[.]php$'
-        - type: directory
-          value: 'lib/Controller/Support/RegisterUpdate[.]php$'
         - type: directory
           value: 'lib/Controller/Support/RegistersControllerServices[.]php$'
         - type: directory
@@ -3363,10 +3367,6 @@ deptrac:
           value: 'lib/Service/Sharing/PlatformShareGate[.]php$'
         - type: directory
           value: 'lib/Service/Sharing/PlatformSharePermissions[.]php$'
-        - type: directory
-          value: 'lib/Service/Sharing/ShareGrantee[.]php$'
-        - type: directory
-          value: 'lib/Service/Sharing/ShareListCheck[.]php$'
         - type: directory
           value: 'lib/Service/Sharing/SharePrincipalDeriver[.]php$'
         - type: directory
