@@ -4837,6 +4837,8 @@ OC.L10N.register(
     "This message is not part of a conversation" : "Dan il-messaġġ mhuwiex parti minn konverżazzjoni",
     "This migration pack does not exist." : "Dan il-pakkett tal-migrazzjoni ma jeżistix.",
     "This object has no materialised attribute-provenance map." : "Dan l-Oġġett m'għandu l-ebda mappa materjalizzata tal-provenjenza tal-attributi.",
+    "This object is locked by {user}" : "Dan l-oġġett huwa msakkar minn {user}",
+    "This object is locked by {user} for process {process}" : "Dan l-oġġett huwa msakkar minn {user} għall-proċess {process}",
     "This object is locked by {user} for process {process} until {date}" : "Dan l-Oġġett huwa msakkar minn {user} għall-proċess {process} sa {date}",
     "This object is locked by {user} until {date}" : "Dan l-Oġġett huwa msakkar minn {user} sa {date}",
     "This operation may take some time to complete." : "Din l-operazzjoni tista' tieħu ftit żmien.",
