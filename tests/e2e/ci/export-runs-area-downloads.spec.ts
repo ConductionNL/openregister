@@ -1,3 +1,5 @@
+import type { APIRequestContext } from '@playwright/test'
+
 /*
  * SPDX-FileCopyrightText: 2026 Open Register Contributors
  * SPDX-License-Identifier: EUPL-1.2
@@ -22,7 +24,6 @@
  * profile, so a re-run never reads a previous run's row.
  */
 import { expect, request as pwRequest, test } from '@playwright/test'
-import type { APIRequestContext } from '@playwright/test'
 import { resolveBaseUrl } from '../base-url.ts'
 
 const BASE = resolveBaseUrl()
