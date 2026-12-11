@@ -74,7 +74,8 @@ unauthorized one.
 - **WHEN** a grant is read
 - **THEN** it names who granted it and the reason given
 - **AND** an administrator can enumerate every principal permitted to act as a
-  given user
+  given user (`GET /api/delegations?actingAs=<uid>`, answering `overUser`; any
+  other caller asking about someone else gets 403)
 
 ### Requirement: A user may grant delegation over themselves and no one else
 
@@ -86,8 +87,12 @@ act as somebody else.
 
 - **WHEN** a principal attempts to create a grant naming an identity that is
   neither their own nor one they administer
-- **THEN** the attempt is refused
-- **AND** no grant record is created in any status
+- **THEN** no grant record is created in status `granted`
+- **AND** what is stored, if anything, is a `pending` consent request routed to
+  the named user (see the next requirement), which only that user or an
+  administrator can answer; the principal cannot answer or widen it
+- **AND** a request naming an account that does not exist, or one the principal
+  shares no organisation with, is refused and no record is created in any status
 
 ### Requirement: A consent request MUST be routed to the user it names
 
@@ -174,6 +179,8 @@ indefinitely.
 - **WHEN** work parks for consent
 - **THEN** its state identifies the pending grant
 - **AND** the principal and acted-as identity are readable from the work itself
+- **AND** a flow run parked this way is shown as waiting for consent on its
+  run page, never as a failed run
 
 #### Scenario: A denial releases parked work as failed
 
@@ -215,5 +222,6 @@ without correlating logs.
 
 - **WHEN** work executes under a grant
 - **THEN** the audit record names the principal, the acted-as identity and the
-  grant
+  grant (a machine write's audit summary carries `actingUser`, `actorVia` and
+  `delegationGrant`, the uuid of the grant relied on)
 - **AND** the acted-as user can enumerate everything done on their behalf
