@@ -5,7 +5,7 @@
   "or a file naming OCA\\OpenRegister\\AppInfo\\ that is not listed here. Entries that no longer occur are",
   "allowed; a cleanup PR regenerates the file to shrink it. Never add an entry to get a green build."
  ],
- "generated_on": "305d556e3e4c",
+ "generated_on": "a0b64892af2a",
  "components": "sigrid.components.yaml",
  "scope_excludes": [
   ".*/[.]cache/.*",
@@ -139,7 +139,6 @@
  "forbidden_edges": [
   "lib/AppHost/Scheduling/ApplicationRegister.php -> lib/Db/SchemaCatalogInterface.php",
   "lib/AppHost/Scheduling/CompiledScheduleFlow.php -> lib/AppHost/Scheduling/ScheduleDescriptor.php",
-  "lib/AppHost/Scheduling/ScheduleAuditTrail.php -> lib/Db/AuditTrailMapper.php",
   "lib/AppHost/Scheduling/ScheduleFlowSync.php -> lib/AppHost/Scheduling/CronScheduleEvaluator.php",
   "lib/AppHost/Scheduling/ScheduleFlowSync.php -> lib/AppHost/Scheduling/ScheduleActionNodes.php",
   "lib/AppHost/Scheduling/ScheduleFlowSync.php -> lib/AppHost/Scheduling/ScheduleDescriptor.php",
@@ -1013,7 +1012,6 @@
   "lib/Repair/RegisterDescriptorImport.php -> lib/Service/AppConfigurationImporterInterface.php",
   "lib/Repair/RegisterRiskLevelMetadata.php -> lib/Files/Service/RiskLevelServiceInterface.php",
   "lib/Repair/RepointMovedBackgroundJobs.php -> lib/Service/Operations/MovedJobStateInterface.php",
-  "lib/Repair/ReportUnpublishedSchedules.php -> lib/AppHost/Scheduling/ScheduleManifestLoaderInterface.php",
   "lib/Repair/SeedAppVirtualSchemas.php -> lib/Db/SchemaCatalogInterface.php",
   "lib/Repair/SeedDirectoryVirtualSchemas.php -> lib/Db/SchemaCatalogInterface.php",
   "lib/Repair/SeedFlowTimerRegister.php -> lib/Repair/FlowTimerRegisterPathInterface.php",
@@ -1483,7 +1481,6 @@
   "lib/Service/Interaction/FavouriteService.php -> lib/Service/Interaction/AddressedObject.php",
   "lib/Service/Interaction/FavouriteServiceInterface.php -> lib/Service/Interaction/AddressedObject.php",
   "lib/Service/Interaction/ReadHistoryService.php -> lib/Db/AuditTrailMapperInterface.php",
-  "lib/Service/Interaction/ReadHistoryService.php -> lib/Service/ProcessingLogService.php",
   "lib/Service/Interaction/ReadHistoryService.php -> lib/Service/ProcessingRead.php",
   "lib/Service/Interaction/ReadHistoryService.php -> lib/Service/SettingsServiceInterface.php",
   "lib/Service/Interaction/UnreadCountCalculator.php -> lib/Db/ObjectReadState.php",
