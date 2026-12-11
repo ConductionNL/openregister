@@ -59,9 +59,6 @@ final class RecordArchivalReading implements RecordArchivalReadingInterface {
 		}
 
 		$row = $entity->getObject();
-		if (is_array($row) === false) {
-			$row = [];
-		}
 
 		return (new RetentionEvaluator(logger: $this->logger))->evaluate(
 			subject: new AnnotatedRow(annotation: $annotation, row: $row, createdAt: $createdAt)

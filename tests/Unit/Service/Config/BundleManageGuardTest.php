@@ -34,6 +34,10 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Service\Config\BundleManageGuard
+ * @uses \OCA\OpenRegister\Db\Register
+ * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
+ * @uses \OCA\OpenRegister\Service\Rbac\SchemaManageGate
  */
 class BundleManageGuardTest extends TestCase {
 	private RegisterMapperInterface&MockObject $registers;

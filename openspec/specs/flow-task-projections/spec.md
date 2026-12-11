@@ -361,6 +361,7 @@ business.
 - **THEN** the engine task MUST reach its completed state
 - **AND** the task audit MUST record the completion with that user as actor
 - @e2e completing the projected VTODO completes the engine task
+- @e2e exclude {the tick comes from a task client and Nextcloud Tasks has no Nextcloud 34 release (tasks 0.17.0 caps at 33), so no browser client exists on the target; the CalDAV PUT such a client sends is run live by tests/e2e/task-projections.spec.ts 'completing the projected VTODO completes the engine task' and asserted by TaskVtodoWriteBackGateTest::testCompletingInTheTasksAppRequestsTheCompleteVerbWithTheActor}
 
 #### Scenario: A hand-made calendar task is not touched
 
@@ -406,6 +407,7 @@ with the acting identity and the reason, exactly as a refused API call is.
 - **AND** that user MUST receive a notification naming the task and the
   reason
 - @e2e an unauthorized calendar completion is reverted and reported
+- @e2e exclude {the tick comes from a task client and Nextcloud Tasks has no Nextcloud 34 release (tasks 0.17.0 caps at 33); the shared-calendar PUT is run live by tests/e2e/task-projections.spec.ts 'an unauthorized calendar completion is reverted and reported' and asserted by TaskVtodoWriteBackGateTest::testAStrangersTickIsRefusedRevertedAndTheStrangerTold}
 
 #### Scenario: A refused write-back is auditable
 

@@ -59,7 +59,6 @@ use OCA\OpenRegister\Db\Schema\TopLevelAnnotationFold;
  * @method string|null getUri()
  * @method void setUri(?string $uri)
  * @method string|null getSlug()
- * @method void setSlug(?string $slug)
  * @method string|null getTitle()
  * @method void setTitle(?string $title)
  * @method string|null getDescription()
@@ -68,14 +67,8 @@ use OCA\OpenRegister\Db\Schema\TopLevelAnnotationFold;
  * @method void setVersion(?string $version)
  * @method string|null getSummary()
  * @method void setSummary(?string $summary)
- * @method array|null getRequired()
- * @method void setRequired(array|string|null $required)
- * @method array|null getProperties()
  * @method void setProperties(?array $properties)
- * @method array|null getArchive()
  * @method void setArchive(?array $archive)
- * @method array<string, mixed>|null getFacets()
- * @method void setFacets(?array $facets)
  * @method string|null getSource()
  * @method void setSource(?string $source)
  * @method bool getHardValidation()
@@ -104,8 +97,6 @@ use OCA\OpenRegister\Db\Schema\TopLevelAnnotationFold;
  * @method void setSharedWith(?array $sharedWith)
  * @method DateTime|null getDeleted()
  * @method void setDeleted(?DateTime $deleted)
- * @method array|null getConfiguration()
- * @method void setConfiguration(?array $configuration)
  * @method array|null getHooks()
  * @method void setHooks(?array $hooks)
  * @method array|null getMail()
@@ -1013,6 +1004,30 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 
 		return false;
 	}//end hasEncryptedProperties()
+
+	/**
+	 * The names of the properties declared personal data (`x-openregister-personal: true`).
+	 *
+	 * An export asked to leave personal data out drops these columns and keys
+	 * (dossiq#5323).
+	 *
+	 * @return array<int, string> The personal property names, in schema order.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-export-must-support-filtering-and-column-selection
+	 */
+	public function getPersonalProperties(): array {
+		$result = [];
+
+		foreach (($this->properties ?? []) as $propertyName => $propertyConfig) {
+			if (is_array($propertyConfig) === true
+				&& ($propertyConfig['x-openregister-personal'] ?? null) === true
+			) {
+				$result[] = (string)$propertyName;
+			}
+		}
+
+		return $result;
+	}//end getPersonalProperties()
 
 	/**
 	 * Get the names of all properties declared encrypted (`x-openregister-encrypted: true`).

@@ -58,6 +58,20 @@ use RuntimeException;
 
 /**
  * @covers \OCA\OpenRegister\Db\MagicMapper
+ * @uses \OCA\OpenRegister\Db\AfterCommitQueue
+ * @uses \OCA\OpenRegister\Db\MagicMapper\DeferredChangeEvents
+ * @uses \OCA\OpenRegister\Db\MagicMapper\DeferredEventSnapshots
+ * @uses \OCA\OpenRegister\Db\MagicMapper\MagicObjectChange
+ * @uses \OCA\OpenRegister\Db\MagicMapper\ObjectEventDeferral
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Db\Register
+ * @uses \OCA\OpenRegister\Db\RegisterSchema
+ * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Event\AbstractObjectEntityEvent
+ * @uses \OCA\OpenRegister\Event\ObjectUpdatedEvent
+ * @uses \OCA\OpenRegister\Service\AnonymousEvaluationContext
+ * @uses \OCA\OpenRegister\Service\Object\ObjectEventGate
+ * @uses \OCA\OpenRegister\Service\SystemOperationContext
  */
 final class MagicMapperObjectEventsDirectTest extends TestCase {
 

@@ -34,6 +34,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Db\Register
  * @uses \OCA\OpenRegister\Db\Register\RegisterJson
  * @uses \OCA\OpenRegister\Db\Register\RegisterSchemaIds
+ * @uses \OCA\OpenRegister\Db\Schema\PropertySourceConfigShape
  */
 final class EntityEditAuditorTest extends TestCase {
 

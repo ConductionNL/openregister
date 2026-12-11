@@ -94,6 +94,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Db\MagicMapper\RbacResolvers
  * @uses \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
  * @uses \OCA\OpenRegister\Service\Search\TextSearchConfiguration
+ * @uses \OCA\OpenRegister\Db\MagicMapper\MagicNotSuppliedColumn
  */
 class MagicMapperFindInTableGoldenTest extends TestCase {
 	use RecordingQueryBuilderTrait;

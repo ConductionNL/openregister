@@ -47,6 +47,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Db\SearchTrail\CreatedRange
  * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
+ * @uses \OCA\OpenRegister\Db\TypedFieldsJson
  */
 class SearchTrailMapperMigratedTest extends TestCase {
 

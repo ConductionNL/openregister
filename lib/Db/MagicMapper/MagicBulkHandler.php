@@ -238,7 +238,7 @@ class MagicBulkHandler {
 				// A declared property that would write a metadata column is skipped
 				// with the undeclared `_` keys and `@self`: the metadata columns were
 				// stamped above and a client value must not replace them.
-				if ($columnRoles->skippedOnWrite(key: (string)$propertyName, schemaProperties: ($schema->getProperties() ?? [])) === true) {
+				if ($columnRoles->skippedOnWrite(key: (string)$propertyName, schemaProperties: $schema->getProperties()) === true) {
 					continue;
 				}
 

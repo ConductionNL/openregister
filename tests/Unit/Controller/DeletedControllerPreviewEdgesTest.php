@@ -66,6 +66,9 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Controller\Support\DeletedAccess
  * @uses \OCA\OpenRegister\Controller\Support\DeletedStore
  * @uses \OCA\OpenRegister\Db\AuditTrail\ActionLookupOptions
+ * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses \OCA\OpenRegister\Service\Object\PermissionCheckOptions
  */
 class DeletedControllerPreviewEdgesTest extends TestCase {
 
@@ -137,7 +140,7 @@ class DeletedControllerPreviewEdgesTest extends TestCase {
 			$this->createMock(DeletionWindowService::class),
 			$this->destroyRight,
 			$this->createMock(RetentionClockService::class),
-			new DestructionServices($this->scope, $this->createMock(DestructionRecorder::class)),
+			new DestructionServices($this->scope, $this->createMock(DestructionRecorder::class), $this->createMock(\OCA\OpenRegister\Service\Deletion\DestroyRightService::class), $this->createMock(\OCA\OpenRegister\Service\Deletion\RetentionClockService::class)),
 		);
 
 		$authorizer = new DeletedObjectAuthorizer(

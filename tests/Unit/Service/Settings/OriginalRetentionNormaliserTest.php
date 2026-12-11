@@ -32,6 +32,9 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\OpenRegister\Service\Settings\AnonymisationSettingsNormaliser
  * @covers \OCA\OpenRegister\Service\Settings\FileSettingsHandler
+ * @uses \OCA\OpenRegister\Kernel\Contracts\CapacityPolicy
+ * @uses \OCA\OpenRegister\Service\Anonymisation\OfficialsSource
+ * @uses \OCA\OpenRegister\Service\Anonymisation\PersonRegisterSource
  */
 final class OriginalRetentionNormaliserTest extends TestCase {
 
@@ -47,6 +50,17 @@ final class OriginalRetentionNormaliserTest extends TestCase {
 			$this->assertSame(FileSettingsHandler::ORIGINAL_RETENTION_KEEP, AnonymisationSettingsNormaliser::normaliseRetention(value: $unreadable));
 		}
 	}//end testKeepsADurationAndOtherwiseKeepsTheOriginal()
+
+	/**
+	 * A well-shaped duration DateInterval cannot read (an overflowing count) keeps the original.
+	 *
+	 * @return void
+	 */
+	public function testAnOverflowingDurationKeepsTheOriginal(): void {
+		foreach (['P99999999999999999999Y', 'PT99999999999999999999S'] as $overflow) {
+			$this->assertSame(FileSettingsHandler::ORIGINAL_RETENTION_KEEP, AnonymisationSettingsNormaliser::normaliseRetention(value: $overflow));
+		}
+	}//end testAnOverflowingDurationKeepsTheOriginal()
 
 	/**
 	 * FileSettingsHandler::normaliseRetention delegates, so old callers get the same value.

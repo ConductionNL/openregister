@@ -243,6 +243,44 @@ class WebhookEventListenerTest extends TestCase {
 		$this->listener->handle($event);
 	}
 
+	// --- A failing dispatch is contained ---
+
+	/**
+	 * A webhook service that throws on dispatch is logged with the event class
+	 * and the error, and the listener returns normally.
+	 *
+	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-event-listener-isolation-must-prevent-cascading-failures
+	 */
+	public function testAFailingDispatchIsLoggedAndNotThrown(): void {
+		$object = new ObjectEntity();
+		$object->setUuid('uuid-123');
+		$this->webhookService->method('dispatchEvent')->willThrowException(new \RuntimeException('queue unavailable'));
+
+		$this->logger->expects($this->once())
+			->method('error')
+			->with(
+				$this->stringContains('WebhookEventListener'),
+				$this->callback(
+					static fn (array $context): bool => $context['event'] === ObjectCreatedEvent::class
+						&& $context['error'] === 'queue unavailable'
+				)
+			);
+
+		$this->listener->handle(new ObjectCreatedEvent($object));
+	}
+
+	/**
+	 * A dispatch that succeeds logs nothing at error level.
+	 */
+	public function testASuccessfulDispatchLogsNoError(): void {
+		$object = new ObjectEntity();
+		$object->setUuid('uuid-123');
+		$this->webhookService->expects($this->once())->method('dispatchEvent');
+		$this->logger->expects($this->never())->method('error');
+
+		$this->listener->handle(new ObjectCreatedEvent($object));
+	}
+
 	// --- ObjectUpdatedEvent ---
 
 	public function testObjectUpdatedEventCarriesBothStates(): void {

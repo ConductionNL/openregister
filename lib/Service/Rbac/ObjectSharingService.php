@@ -62,7 +62,7 @@ use Throwable;
  * dependency is load-bearing: ObjectAuthorizationWriter performs the ONE targeted
  * column write (the object write path omits `_authorization` on purpose, so a save
  * cannot be used here); InheritedGrantLister answers the ancestor half of an access
- * review, and only reads; FolderManagementHandler + IManager + IShare + Folder are
+ * review, and only reads; the object folder lookup + IManager + IShare + Folder are
  * core's share surface, which owns the grant record; ObjectScopeResolver is the
  * shared vocabulary AND the shared owner-or-admin rule, so this cannot drift from
  * the read side; ObjectGrantResolver is only asked to drop its per-request memo

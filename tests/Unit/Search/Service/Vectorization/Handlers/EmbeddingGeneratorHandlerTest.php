@@ -41,6 +41,7 @@ use ReflectionProperty;
  *
  * @covers \OCA\OpenRegister\Search\Service\Vectorization\Handlers\EmbeddingGeneratorHandler
  * @covers \OCA\OpenRegister\Search\Service\Vectorization\Handlers\FireworksEmbeddingGenerator
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class EmbeddingGeneratorHandlerTest extends TestCase
 {

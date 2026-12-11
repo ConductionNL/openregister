@@ -39,6 +39,7 @@ use Psr\Log\LoggerInterface;
 #[CoversClass(ImportRedactionPolicyRegister::class)]
 #[CoversClass(AbstractRegisterImportStep::class)]
 #[CoversClass(RegisterDescriptorImport::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Repair\DescriptorVersion::class)]
 class ImportRedactionPolicyRegisterTest extends TestCase {
 
 	/**

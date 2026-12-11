@@ -919,7 +919,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 		foreach ($schemaEntities as $ref => $schemaEntity) {
 			$ref = (string)$ref;
 			$own = null;
-			if (is_numeric($ref) === false && ($register->getSchemas() ?? []) !== []) {
+			if (is_numeric($ref) === false && $register->getSchemas() !== []) {
 				$own = $this->services->store->schemaMapper->findBySlugInIds(slug: $ref, schemaIds: $register->getSchemas());
 			}
 
@@ -4481,7 +4481,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 			return [];
 		}
 
-		$declared = array_intersect(['register', 'schema'], array_keys($schema->getProperties() ?? []));
+		$declared = array_intersect(['register', 'schema'], array_keys($schema->getProperties()));
 		if ($declared === []) {
 			return [];
 		}
@@ -5288,7 +5288,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 */
 	private function mergedPatch(ObjectUpdate $patch, ObjectEntity $existing): ObjectUpdate {
 		$merged = $this->restoreStringTypedValues(
-			mergedData: array_merge(($existing->getObject() ?? []), $patch->object),
+			mergedData: array_merge($existing->getObject(), $patch->object),
 			patch: new StringTypedPatch(schema: $patch->target->resolved['schemaEntity'], suppliedKeys: array_keys($patch->object))
 		);
 
@@ -6556,7 +6556,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	private function schemaInRegister(string|int $schemaRef, ?Register $register): Schema {
 		$schemas = $this->services->store->schemaMapper;
 		if ($register !== null && is_string($schemaRef) === true && is_numeric($schemaRef) === false) {
-			$scoped = $schemas->findBySlugInIds(slug: $schemaRef, schemaIds: ($register->getSchemas() ?? []));
+			$scoped = $schemas->findBySlugInIds(slug: $schemaRef, schemaIds: $register->getSchemas());
 			if ($scoped !== null) {
 				return $scoped;
 			}

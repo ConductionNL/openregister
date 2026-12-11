@@ -19,6 +19,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db\AuditRecording;
 
+use OCA\OpenRegister\Db\AuditTrail\HardeningChange;
+use OCA\OpenRegister\Db\AuditTrail\PurposeRefusal;
 use OCA\OpenRegister\Db\AuditTrail\SlugBackfill;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -29,8 +31,8 @@ use OCA\OpenRegister\Kernel\Contracts\ListQuery;
  * Answers Core's AuditRecorderInterface over the audit trail mapper.
  *
  * Each method delegates once, with the same arguments and the same failure behaviour; the row the
- * mapper returns is dropped (recordChange, recordSlugBackfill) or serialised (trailOf), so the
- * port's callers never hold an audit row.
+ * mapper returns is dropped (recordChange, recordSlugBackfill, recordPurposeRefusal, recordHardeningChange)
+ * or serialised (trailOf, historyOf), so the port's callers never hold an audit row.
  *
  * @spec openspec/specs/enhanced-audit-trail/spec.md
  */
@@ -50,14 +52,15 @@ final class AuditTrailRecorder implements AuditRecorderInterface {
 	 * Record the change from one state of an object to another.
 	 *
 	 * @param ObjectEntity|null $old The object before the change (null on create).
-	 * @param ObjectEntity|null $new The object after the change (null on delete).
+	 * @param ObjectEntity|null $new    The object after the change (null on delete).
+	 * @param string|null       $action The action recorded; null derives it from old and new.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md
 	 */
-	public function recordChange(?ObjectEntity $old, ?ObjectEntity $new): void {
-		$this->mapper->createAuditTrail(old: $old, new: $new);
+	public function recordChange(?ObjectEntity $old, ?ObjectEntity $new, ?string $action=null): void {
+		$this->mapper->createAuditTrail(old: $old, new: $new, action: $action);
 	}//end recordChange()
 
 	/**
@@ -72,6 +75,51 @@ final class AuditTrailRecorder implements AuditRecorderInterface {
 	public function recordSlugBackfill(SlugBackfill $backfill): void {
 		$this->mapper->recordSlugBackfill(backfill: $backfill);
 	}//end recordSlugBackfill()
+
+	/**
+	 * Record a read refused for want of a usable purpose.
+	 *
+	 * @param PurposeRefusal $refusal The rule, the purpose named, and the register and schema read.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/verwerkingsregister-api/spec.md
+	 */
+	public function recordPurposeRefusal(PurposeRefusal $refusal): void {
+		$this->mapper->recordPurposeRefusal(refusal: $refusal);
+	}//end recordPurposeRefusal()
+
+	/**
+	 * Record one hardening change through the mapper; the written row is dropped.
+	 *
+	 * @param HardeningChange $change   The control, its states around the change and the refusal.
+	 * @param bool            $accepted Whether the change was made.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/enhanced-audit-trail/spec.md
+	 */
+	public function recordHardeningChange(HardeningChange $change, bool $accepted): void {
+		$this->mapper->recordHardeningChange(change: $change, accepted: $accepted);
+	}//end recordHardeningChange()
+
+	/**
+	 * Every audit entry of one object, as the mapper's findByObjectUntil() returns them, serialised.
+	 *
+	 * @param string $objectUuid The object uuid.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 *
+	 * @spec openspec/specs/enhanced-audit-trail/spec.md
+	 */
+	public function historyOf(string $objectUuid): array {
+		$entries = [];
+		foreach ($this->mapper->findByObjectUntil(objectUuid: $objectUuid) as $row) {
+			$entries[] = $row->jsonSerialize();
+		}
+
+		return $entries;
+	}//end historyOf()
 
 	/**
 	 * One page of the audit trail, each entry as its serialised fields.
@@ -90,4 +138,41 @@ final class AuditTrailRecorder implements AuditRecorderInterface {
 
 		return $entries;
 	}//end trailOf()
+	/**
+	 * Stamp every audit row written from now on with an import job, or stop stamping (null).
+	 *
+	 * @param string|null $importJobId The import job uuid, or null to clear.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-job-id-of-an-app-import-that-created-objects-must-be-recorded-per-app
+	 */
+	public function setRequestImportJobId(?string $importJobId): void {
+		$this->mapper->setRequestImportJobId(importJobId: $importJobId);
+	}//end setRequestImportJobId()
+
+	/**
+	 * The import job audit rows are stamped with now, or null when no import is in flight.
+	 *
+	 * @return string|null
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-job-id-of-an-app-import-that-created-objects-must-be-recorded-per-app
+	 */
+	public function getRequestImportJobId(): ?string {
+		return $this->mapper->getRequestImportJobId();
+	}//end getRequestImportJobId()
+
+	/**
+	 * How many audit rows carry an import job, for one action or (null) every action.
+	 *
+	 * @param string      $importJobId The import job uuid.
+	 * @param string|null $action      The action, or null for every action.
+	 *
+	 * @return int
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-job-id-of-an-app-import-that-created-objects-must-be-recorded-per-app
+	 */
+	public function countByImportJobId(string $importJobId, ?string $action='create'): int {
+		return $this->mapper->countByImportJobId(importJobId: $importJobId, action: $action);
+	}//end countByImportJobId()
 }//end class

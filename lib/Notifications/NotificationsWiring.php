@@ -60,6 +60,8 @@ use OCA\OpenRegister\Notifications\Service\Notification\RateLimiter;
 use OCA\OpenRegister\Notifications\Service\Notification\RateLimiterInterface;
 use OCA\OpenRegister\Notifications\Service\Notification\RuleReachLedger;
 use OCA\OpenRegister\Notifications\Service\Notification\RuleReachRecorder;
+use OCA\OpenRegister\Notifications\Service\Notification\ScheduledMessageStore;
+use OCA\OpenRegister\Notifications\Service\Notification\ScheduledMessageStoreInterface;
 use OCA\OpenRegister\Notifications\Service\Notification\TalkSender;
 use OCA\OpenRegister\Notifications\Service\Notification\TalkSenderInterface;
 use OCA\OpenRegister\Notifications\Service\Notification\TaskNotificationRules;
@@ -122,6 +124,7 @@ final class NotificationsWiring {
 		NotificationAnnotationValidatorInterface::class => NotificationAnnotationValidator::class,
 		TaskTransitionNotifierInterface::class => TaskTransitionNotifier::class,
 		EntryClosureCheckInterface::class => EntryClosureService::class,
+		ScheduledMessageStoreInterface::class => ScheduledMessageStore::class,
 	];
 
 	/**

@@ -33,6 +33,27 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Service\Calculation\CalculationRematerialiser
  * @uses   \OCA\OpenRegister\Service\Calculation\RecomputeSelection
  * @uses   \OCA\OpenRegister\Service\Calculation\RecomputeResult
+ * @uses \OCA\OpenRegister\Command\RematerialiseRun
+ * @uses \OCA\OpenRegister\Command\Support\RematerialiseEvaluation
+ * @uses \OCA\OpenRegister\Command\Support\RematerialiseStorage
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Db\Register
+ * @uses \OCA\OpenRegister\Db\RegisterSchema
+ * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Db\SchemaCatalog
+ * @uses \OCA\OpenRegister\Service\Calculation\CalculationPayload
+ * @uses \OCA\OpenRegister\Service\Object\SchemaTypeConverter
+ * @uses \OCA\OpenRegister\Service\Schemas\SchemaRefInRegister
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses \OCA\OpenRegister\Contract\BulkBatchDefaults
+ * @uses \OCA\OpenRegister\Contract\BulkSaveOptions
+ * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
+ * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
+ * @uses \OCA\OpenRegister\Contract\ObjectSelection
+ * @uses \OCA\OpenRegister\Contract\SaveActor
+ * @uses \OCA\OpenRegister\Contract\SavePolicy
+ * @uses \OCA\OpenRegister\Contract\SearchOptions
+ * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
  */
 final class CalculationRematerialiserRecomputeQueuedDirectTest extends TestCase {
 

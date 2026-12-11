@@ -37,6 +37,9 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Service\Form\FormSubmitter
  * @uses   \OCA\OpenRegister\Exception\FormSubmitRefusedException
  * @uses   \OCA\OpenRegister\Service\Object\DraftOwner
+ * @uses \OCA\OpenRegister\Db\LockTerms
+ * @uses \OCA\OpenRegister\Db\SoftDeletion
+ * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
  */
 final class JourneyRepeatingCommitTest extends TestCase {
 

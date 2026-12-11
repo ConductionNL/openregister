@@ -43,6 +43,10 @@ use Psr\Log\LoggerInterface;
 /**
  * @covers \OCA\OpenRegister\Service\AuditHashService
  * @covers \OCA\OpenRegister\Db\AuditTrail\AuditTrailSealedForm
+ * @uses \OCA\OpenRegister\Db\AuditTrail
+ * @uses \OCA\OpenRegister\Db\BulkJob
+ * @uses \OCA\OpenRegister\Db\EndpointLog
+ * @uses \OCA\OpenRegister\Db\HydrationKey
  */
 class AuditHashReadRuleChainTest extends TestCase {
 

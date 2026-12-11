@@ -42,6 +42,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Controller\Support\DsarCaseControllerServices;
 use OCA\OpenRegister\Service\Gdpr\Case\CaseAccessControlInterface;
 use OCA\OpenRegister\Service\Gdpr\Case\CaseObjectAccessorInterface;
+use OCA\OpenRegister\Service\Gdpr\DataSubjectDeadline;
 use OCA\OpenRegister\Service\Gdpr\Evidence\EvidenceHarvestServiceInterface;
 use OCA\OpenRegister\Service\Gdpr\Export\ExportBundleServiceInterface;
 use OCA\OpenRegister\Service\Gdpr\Identity\IdentityVerifyRegistryInterface;
@@ -57,6 +58,7 @@ use OCP\AppFramework\Http\DataDownloadResponse;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\IUserSession;
+use DateTimeImmutable;
 use Throwable;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
@@ -202,6 +204,8 @@ class DsarCaseController extends Controller {
 			$body['@self'] = $self;
 		}
 
+		$body = $this->withLegalDeadline(body: $body);
+
 		try {
 			$saved = $this->objectService->saveObject(
 				object: $body,
@@ -220,6 +224,38 @@ class DsarCaseController extends Controller {
 
 		return new JSONResponse(data: $saved->jsonSerialize(), statusCode: Http::STATUS_CREATED);
 	}//end create()
+
+	/**
+	 * Stamp the art-12(3) base deadline on a new case that carries none.
+	 *
+	 * A case created with a `receivedAt` and no `dueAt` gets `dueAt` =
+	 * receivedAt + one month (DataSubjectDeadline). Without it the case's
+	 * days-remaining, overdue flag and escalation tier have nothing to count
+	 * from, so the Cases tab showed no deadline and never flagged a case
+	 * overdue. A `dueAt` the caller sent is kept; an unparseable `receivedAt`
+	 * is left for the schema validation to refuse.
+	 *
+	 * @param array<string, mixed> $body The case payload.
+	 *
+	 * @return array<string, mixed> The payload, with `dueAt` when derivable.
+	 *
+	 * @spec openspec/specs/gdpr-data-subject-rights/spec.md#scenario-a-new-data-subject-request-starts-in-the-received-state
+	 */
+	private function withLegalDeadline(array $body): array {
+		$receivedAt = $body['receivedAt'] ?? null;
+		if (empty($body['dueAt']) === false || is_string($receivedAt) === false || $receivedAt === '') {
+			return $body;
+		}
+
+		try {
+			$received = new DateTimeImmutable($receivedAt);
+		} catch (Throwable) {
+			return $body;
+		}
+
+		$body['dueAt'] = (new DataSubjectDeadline())->computeDueAt(receivedAt: $received)->format(DATE_ATOM);
+		return $body;
+	}//end withLegalDeadline()
 
 	/**
 	 * POST /api/gdpr/cases/{id}/transition — run a declared lifecycle transition.

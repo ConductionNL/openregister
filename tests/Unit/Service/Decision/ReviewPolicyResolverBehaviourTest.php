@@ -42,6 +42,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Service\Decision\ReviewPolicy
  * @uses   \OCA\OpenRegister\Db\EntityRelation
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Db\Schema
  */
 class ReviewPolicyResolverBehaviourTest extends TestCase
 {

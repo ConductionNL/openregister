@@ -48,6 +48,7 @@ use ReflectionMethod;
  * @uses \OCA\OpenRegister\Service\Relation\RelationGraphSources
  * @uses \OCA\OpenRegister\Service\Relation\RelationValueReader
  * @uses   \OCA\OpenRegister\Db\HydrationKey
+ * @uses \OCA\OpenRegister\Service\Relation\RelationPropertyShape
  */
 class RelationGraphEdgesGoldenTest extends TestCase {
 

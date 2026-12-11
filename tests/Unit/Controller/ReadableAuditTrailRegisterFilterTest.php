@@ -28,7 +28,7 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 use OCA\OpenRegister\Tests\Support\AuditTrailListing;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\AuditTrailControllerFactory;
 use OCA\OpenRegister\Db\AuditTrailMapper;
-use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Service\Audit\AuditTrailPageService;
 use OCA\OpenRegister\Service\Audit\ObjectHistoryForReaders;
 use OCA\OpenRegister\Service\Audit\ReadableAuditTrailLister;
@@ -76,7 +76,7 @@ final class ReadableAuditTrailRegisterFilterTest extends TestCase {
 
 		$lister = new ReadableAuditTrailLister(
 			auditTrailMapper: $mapper,
-			objectMapper: $this->createMock(MagicMapper::class),
+			objectMapper: $this->createMock(ObjectReaderInterface::class),
 			history: $history,
 			cursors: $this->auditCursors()
 		);

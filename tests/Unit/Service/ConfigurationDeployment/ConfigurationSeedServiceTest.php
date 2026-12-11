@@ -45,7 +45,7 @@ use OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationAddress;
 use OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationDraftTarget;
 use OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationSnapshot;
 use OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationValueStore;
-use OCA\OpenRegister\Service\SettingsServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\AppSettingsInterface;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -104,8 +104,8 @@ final class ConfigurationSeedServiceTest extends TestCase {
 		return $store;
 	}//end store()
 
-	private function settings(): SettingsServiceInterface&MockObject {
-		$settings = $this->createMock(SettingsServiceInterface::class);
+	private function settings(): AppSettingsInterface&MockObject {
+		$settings = $this->createMock(AppSettingsInterface::class);
 		$settings->method('getRbacSettingsOnly')->willReturn(['rbac' => ['enabled' => true], 'availableGroups' => []]);
 		$settings->method('getMultitenancySettingsOnly')->willReturn(['multitenancy' => ['enabled' => false]]);
 		$settings->method('getOrganisationSettingsOnly')->willReturn(['organisation' => ['auto' => true]]);
