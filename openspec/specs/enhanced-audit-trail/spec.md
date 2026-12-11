@@ -42,6 +42,7 @@ PHP.
 - **WHEN** objects are fetched by schema
 - **THEN** the `information_schema` lookup is filtered to candidate tables for that
   schema
+- @e2e exclude {no screen: the catalog query is SQL built in MagicStatisticsHandler::getRegisterSchemaPairsForSchema for MagicMapper::findBySchemaListed and has no UI; asserted by MagicStatisticsHandlerGoldenTest::testSchemaPairsAreFilteredInTheCatalogQuery and MagicMapperFindBySchemaTest::testListsEveryTableOfTheSchemaWithThePageAndFilter}
 
 ### Requirement: The audit trail is written to a configured file sink (REQ-ATS-001)
 
