@@ -1,0 +1,16 @@
+# live-launchpad-2, 11 Dec 01:44Z - (run in progress). Own rig: NC 34.0.7 + PostgreSQL 16 + APCu, php -S :8097 (8 workers, pcov off, router, upload 100M), OR main ee5b0838, launchpad MAIN 99359825 (rebuilt at 48ae95eb+), nextcloud-vue per lockfile, Playwright 1.65.2 (chromium 1255), --workers=1, LAUNCHPAD_E2E_OCC="env -C <server> php occ", tests/e2e/seed.sh run (BASE_URL set).
+# Covered: every spec file from kiosk-looks-like-the-dashboard.spec.ts through z (152 files, 1082 tests): the remainder of the 10 Dec pass. run 3: 356 passed / 9 failed (global 33 min cap hit at people-widget), run 4 (people-widget..z, --global-timeout=0): 615 passed / 25 failed / 16 skipped / 32 did-not-run (serial after a red; all re-run below).
+OPENED (base main):
+- #4036 MERGED legacy-widget-bridge: switch legacyWidgetBridgeEnabled on (default false per admin-settings spec). 3/3.
+- #4037 MERGED link-button-widget-form: edit window Save is cn-widget-style-save (#3902). 14/14.
+- #4038 MERGED nc-dashboard-widget REQ-WDG-021: mock the OCS /apps/dashboard/api/v{1,2}/widget-items (not /api/widgets/items). 3/3.
+- #4045 text widget edit Save (support/textWidget.ts submitEdit + 2 edit lookups). text-display-widget* 88/88.
+- #4046 support/widgetPicker.ts chooseAndAdd accepts a card that opens its form on click (nc-vue#3271; App or link tile). widgets-tile-type + 5 callers 64/64.
+- #4048 APP FIX: ai-assistant and spend-analytics declare explainsWithoutApp, so a placed one without Hermiq/financeq stays and explains itself (REQ-ADA-004, REQ-SAW-005); fixes phone notice REQ-MRA-007 on instances without Hermiq (phone-hidden-widgets-many/-named). vitest 37/37.
+- #4049 picker tests stage integrationApps (new support/integrationApps.ts) for hermiq / financeq: assistant + spend files 15/15 with #4048.
+SANDBOX / RIG (not app reds):
+- performance budget (nc-vue testing/performance.js, ADR-124) Workspace 1462 ms vs 1450 on php -S: speed counts only on the reference stack.
+- widget-picker-miniatures.spec.ts:111 needs Talk + dossiq/integriq (as 10 Dec).
+- 401s in tile-launch-types:111, widget-calculated-fields:226, widgets-placements-api:339, wiki-widget:132, work-packages-widget:132: Nextcloud brute-force throttle on 127.0.0.1 built up by the share-unlock wrong-password specs; after `occ security:bruteforce:reset 127.0.0.1` all 6 files 41/41 green (3 skipped). A rig running the full suite should bypass-list 127.0.0.1.
+- public-start-page:148 'recipient' account missing until tests/e2e/seed.sh ran; green after seeding.
+- From the 10 Dec list, green on this rig: activity-feed-integration.spec.ts:765 (APCu) and files-widget-actions.spec.ts:210 (100M upload).
