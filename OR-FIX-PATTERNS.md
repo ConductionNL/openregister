@@ -1244,3 +1244,7 @@ Fix: resolve each conflict to main's side (git checkout --theirs), then diff vs 
 - Cause: a merged PR added a row to <Area>Wiring::BINDINGS without moving the test's assertCount (e.g. #14718 PersonalStateSectionInterface in Search).
 - Fix: red on plain main = main red; one test-only PR: bump the count and pin the new binding with assertSame (#14752).
 - (or-fix-2, 11 Dec) Test env: a git worktree whose vendor/ is a SYMLINK to another checkout's vendor loads lib/ classes from THAT checkout (composer's baseDir resolves the real path): 'Class ... not found' / 'interface does not exist' for the PR's new files. Use cp -al <first>/vendor <worktree>/vendor (hardlinks, instant), never ln -s.
+## Main's own sbom.cdx.json is stale, so a dev-only lockfile bump also fails the sbom gate (or-fix-0, 11 Dec)
+- Symptom: precheck auto-parks a dependabot npm/composer PR 'sbom: package-lock.json changed without sbom.cdx.json', and regen-sbom.sh on the merge rewrites many components (e.g. removes cdx:npm:package:development from the @esbuild/* packages) besides the bumped one.
+- Cause: main's committed SBOM no longer matches main's own lockfiles (regen-sbom.sh --check on plain main 7d2c..cf07 prints 'fix:'); the gate runs --check at the PR head, so even a dev-only bump is parked.
+- Fix: merge main, bash ~/q/bin/regen-sbom.sh <checkout>, confirm --check 'current', commit sbom.cdx.json alone (#14769 #14770 #14774 #14776). Overrides the 'dev-only: nothing to commit' entry while main is stale; a main-side regen PR would end it.
