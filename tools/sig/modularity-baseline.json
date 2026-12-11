@@ -775,6 +775,7 @@
   "lib/Kernel/Contracts/Search/SearchScopesInterface.php",
   "lib/Kernel/Contracts/Search/VectorIndexInterface.php",
   "lib/Kernel/Contracts/Search/VectorSearchInterface.php",
+  "lib/Kernel/Contracts/Search/ViewSeedInterface.php",
   "lib/Kernel/Contracts/Search/WebhookLogStatisticsInterface.php",
   "lib/Kernel/Contracts/SearchSchemaNarrowingInterface.php",
   "lib/Kernel/Contracts/SemanticProvidersInterface.php",
@@ -942,7 +943,6 @@
   "lib/Search/Service/ViewAudience.php",
   "lib/Search/Service/ViewDefinition.php",
   "lib/Search/Service/ViewEdit.php",
-  "lib/Search/Service/ViewService.php",
   "lib/Service/ActivityEntriesOptions.php",
   "lib/Service/Aggregation/AggregationRunner.php",
   "lib/Service/Aggregation/AggregationRunnerInterface.php",
@@ -1328,7 +1328,7 @@
   "Notifications": 1229,
   "Platform": 0,
   "Processes": 1818,
-  "Search": 1362
+  "Search": 1095
  },
  "kernel_files": [
   "lib/BulkAction/BulkActionInterface.php",
@@ -1922,6 +1922,6 @@
   "lib/Support/UnknownFilterKeys.php"
  ],
  "kernel_loc": 12711,
- "total_loc": 551352,
+ "total_loc": 551420,
  "violation_degree": 0.0043
 }
