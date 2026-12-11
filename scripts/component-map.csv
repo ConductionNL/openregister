@@ -188,9 +188,8 @@ Command/AdoptionRun.php,,Command,,,,,Core
 Command/ApplicationIdRename.php,,Command,,,,,Configuration
 Command/BackfillObjectSlugsCommand.php,118,Command,Service,Service/Command/BackfillObjectSlugsCommand.php,0,,Core
 Command/BackfillSystemOwnerCommand.php,146,Command,Configuration,Configuration/Command/BackfillSystemOwnerCommand.php,0,,Configuration
-Command/BackfillTranslationSourceLanguageCommand.php,83,Command,Integrations,Integrations/Command/BackfillTranslationSourceLanguageCommand.php,0,,Integrations
-Command/BagLoadCommand.php,55,Command,Integrations,Integrations/Command/BagLoadCommand.php,0,,Integrations
 Command/BackfillTranslationSourceLanguageCommand.php,83,Command,Integrations,Integrations/Command/BackfillTranslationSourceLanguageCommand.php,0,,Configuration
+Command/BagLoadCommand.php,55,Command,Integrations,Integrations/Command/BagLoadCommand.php,0,,Integrations
 Command/DeclaredGroupsCommand.php,71,Command,Access,Access/Command/DeclaredGroupsCommand.php,0,,Core
 Command/DedupCollidedSchemasCommand.php,214,Command,Service,Service/Command/DedupCollidedSchemasCommand.php,0,,Core
 Command/DedupeConfigurationsCommand.php,118,Command,Configuration,Configuration/Command/DedupeConfigurationsCommand.php,0,,Configuration
@@ -677,7 +676,7 @@ Db/Application.php,215,Db,Configuration,Configuration/Db/Application.php,0,79,Co
 Db/ApplicationMapper.php,181,Db,Configuration,Configuration/Db/ApplicationMapper.php,0,146,Configuration
 Db/AuditFlowAttribution.php,44,Db,Flows,Flows/Db/AuditFlowAttribution.php,0,410,Processes
 Db/AuditProcessContext.php,,Db,,,,,Processes
-Db/AuditTrail.php,155,Db,Compliance,Compliance/Db/AuditTrail.php,194,145,Compliance
+Db/AuditTrail.php,155,Db,Compliance,Compliance/Db/AuditTrail.php,194,145,Kernel
 Db/AuditTrail/AuditStatisticsScope.php,,Db,,,0,,Core
 Db/AuditTrailFilterTerm.php,10,Db,Compliance,Compliance/Db/AuditTrailFilterTerm.php,0,,Compliance
 Db/AuditTrailMapper.php,1811,Db,Compliance,Compliance/Db/AuditTrailMapper.php,297,6,Compliance
@@ -795,7 +794,7 @@ Db/GdprEntityMapper.php,55,Db,Compliance,Compliance/Db/GdprEntityMapper.php,10,3
 Db/HandoffQueueEntry.php,62,Db,Integrations,Integrations/Db/HandoffQueueEntry.php,0,,Integrations
 Db/HandoffQueueEntryMapper.php,48,Db,Integrations,Integrations/Db/HandoffQueueEntryMapper.php,0,,Integrations
 Db/HydrateBySettersTrait.php,15,Db,Core,Core/Db/HydrateBySettersTrait.php,0,,Core
-Db/HydrateEmptyJsonAsNullTrait.php,19,Db,Service,Service/Db/HydrateEmptyJsonAsNullTrait.php,0,,Core
+Db/HydrateEmptyJsonAsNullTrait.php,19,Db,Service,Service/Db/HydrateEmptyJsonAsNullTrait.php,0,,Kernel
 Db/HydrateKnownFieldsTrait.php,15,Db,Work,Work/Db/HydrateKnownFieldsTrait.php,0,,Processes
 Db/IdCursor.php,14,Db,Flows,Flows/Db/IdCursor.php,0,,Processes
 Db/IdentifierArms.php,112,Db,Db,Db/IdentifierArms.php,0,,Core
@@ -1680,9 +1679,7 @@ Notifications/Service/Notification/DigestScheduleEvaluator.php,58,Notifications,
 Notifications/Service/Notification/EmailSender.php,77,Notifications,Notifications,Notifications/Service/Notification/EmailSender.php,0,313,Notifications
 Notifications/Service/Notification/EmailSenderInterface.php,8,Notifications,Notifications,Notifications/Service/Notification/EmailSenderInterface.php,0,,Notifications
 Notifications/Service/Notification/ForcedChannelPolicy.php,105,Notifications,Notifications,Notifications/Service/Notification/ForcedChannelPolicy.php,0,,Notifications
-Notifications/Service/Notification/MessageAudience.php,33,Notifications,Notifications,Notifications/Service/Notification/MessageAudience.php,0,,Notifications
 Notifications/Service/Notification/MessageAudience.php,,Notifications,,,,,Notifications
-Notifications/Service/Notification/MessageChannels.php,35,Notifications,Notifications,Notifications/Service/Notification/MessageChannels.php,0,,Notifications
 Notifications/Service/Notification/MessageChannels.php,,Notifications,,,,,Notifications
 Notifications/Service/Notification/NcNotificationSender.php,131,Notifications,Notifications,Notifications/Service/Notification/NcNotificationSender.php,0,215,Notifications
 Notifications/Service/Notification/NcNotificationSenderInterface.php,13,Notifications,Notifications,Notifications/Service/Notification/NcNotificationSenderInterface.php,0,,Notifications
@@ -1881,12 +1878,12 @@ Search/Service/Aggregation/AggregateReportPeriods.php,180,Search,Search,Search/S
 Search/Service/Aggregation/CrossRegisterReport.php,111,Search,Search,Search/Service/Aggregation/CrossRegisterReport.php,0,,Search
 Search/Service/Aggregation/AggregationAnnotationValidator.php,233,Search,Search,Search/Service/Aggregation/AggregationAnnotationValidator.php,0,91,Search
 Search/Service/Aggregation/AggregationCache.php,156,Search,Search,Search/Service/Aggregation/AggregationCache.php,0,175,Search
-Search/Service/Aggregation/AggregationCacheInterface.php,12,Search,Search,Search/Service/Aggregation/AggregationCacheInterface.php,0,,Search
+Search/Service/Aggregation/AggregationCacheInterface.php,12,Search,Search,Search/Service/Aggregation/AggregationCacheInterface.php,0,,Kernel
 Search/Service/Aggregation/AggregationJoinAnnotationValidator.php,140,Search,Search,Search/Service/Aggregation/AggregationJoinAnnotationValidator.php,0,,Search
 Search/Service/Aggregation/AggregationMetricsAnnotationValidator.php,103,Search,Search,Search/Service/Aggregation/AggregationMetricsAnnotationValidator.php,0,,Search
-Search/Service/Aggregation/AggregationQuery.php,267,Search,Search,Search/Service/Aggregation/AggregationQuery.php,22,81,Search
+Search/Service/Aggregation/AggregationQuery.php,267,Search,Search,Search/Service/Aggregation/AggregationQuery.php,22,81,Kernel
 Search/Service/Aggregation/AggregationSpecEntry.php,10,Search,Search,Search/Service/Aggregation/AggregationSpecEntry.php,0,,Search
-Search/Service/Aggregation/CrossSchemaTarget.php,25,Search,Search,Search/Service/Aggregation/CrossSchemaTarget.php,0,,Search
+Search/Service/Aggregation/CrossSchemaTarget.php,25,Search,Search,Search/Service/Aggregation/CrossSchemaTarget.php,0,,Kernel
 Search/Service/Aggregation/MetricEntrySite.php,17,Search,Search,Search/Service/Aggregation/MetricEntrySite.php,0,,Search
 Search/Service/Aggregation/MetricsDeclaration.php,14,Search,Search,Search/Service/Aggregation/MetricsDeclaration.php,0,,Search
 Search/Service/Aggregation/ThresholdEvaluationService.php,131,Search,Search,Search/Service/Aggregation/ThresholdEvaluationService.php,0,,Search
@@ -3480,7 +3477,7 @@ Service/Schemas/PropertyTitles.php,80,Service,Service,Service/Schemas/PropertyTi
 Service/Schemas/PropertySourceException.php,5,Service,Service,Service/Schemas/PropertySourceException.php,0,,Core
 Service/Schemas/PropertyValidatorHandler.php,756,Service,Service,Service/Schemas/PropertyValidatorHandler.php,2,28,Core
 Service/Schemas/PropertyVocabulary.php,136,Service,Service,Service/Schemas/PropertyVocabulary.php,0,,Core
-Service/Schemas/PropertyVocabularyException.php,12,Service,Service,Service/Schemas/PropertyVocabularyException.php,0,486,Core
+Service/Schemas/PropertyVocabularyException.php,12,Service,Service,Service/Schemas/PropertyVocabularyException.php,0,486,Kernel
 Service/Schemas/ReferenceFilterDeclaration.php,113,Service,Service,Service/Schemas/ReferenceFilterDeclaration.php,0,251,Core
 Service/Schemas/ReferenceFilterException.php,23,Service,Service,Service/Schemas/ReferenceFilterException.php,0,460,Core
 Service/Schemas/ReferenceFilterOperandGuard.php,55,Service,Work,Work/Service/Schemas/ReferenceFilterOperandGuard.php,0,,Core
@@ -3488,8 +3485,8 @@ Service/Schemas/ReferenceOptionsReader.php,69,Service,Service,Service/Schemas/Re
 Service/Schemas/RegisterModelService.php,344,Service,Service,Service/Schemas/RegisterModelService.php,0,,Core
 Service/Schemas/RepeatingGroupDeclarationValidator.php,65,Service,Service,Service/Schemas/RepeatingGroupDeclarationValidator.php,0,,Core
 Service/Schemas/SchemaCacheHandler.php,334,Service,Service,Service/Schemas/SchemaCacheHandler.php,0,63,Core
-Service/Schemas/ScopedPropertyDeclaration.php,60,Service,Service,Service/Schemas/ScopedPropertyDeclaration.php,0,351,Core
-Service/Schemas/ScopedPropertyException.php,5,Service,Service,Service/Schemas/ScopedPropertyException.php,0,,Core
+Service/Schemas/ScopedPropertyDeclaration.php,60,Service,Service,Service/Schemas/ScopedPropertyDeclaration.php,0,351,Kernel
+Service/Schemas/ScopedPropertyException.php,5,Service,Service,Service/Schemas/ScopedPropertyException.php,0,,Kernel
 Service/Schemas/ScopedPropertyGovernance.php,158,Service,Service,Service/Schemas/ScopedPropertyGovernance.php,0,,Core
 Service/Schemas/SemanticReferenceDeclaration.php,36,Service,Service,Service/Schemas/SemanticReferenceDeclaration.php,0,,Core
 Service/Schemas/SemanticReferenceException.php,5,Service,Service,Service/Schemas/SemanticReferenceException.php,0,,Core
@@ -5521,7 +5518,6 @@ Service/Search/SearchIndex/SearchIndexStore.php,,Service,,,,,Core
 Service/Search/SearchIndex/SearchIndexText.php,,Service,,,,,Core
 Service/Search/ContentSnippetFinder.php,,Service,,,,,Core
 Kernel/Contracts/RedactionVerdictReaderInterface.php,,Kernel,,,,,Kernel
-Controller/HardeningHeldGrantController.php,,Controller,,,,,Compliance
 Service/Search/StemmedHeadline.php,,Service,,,,,Core
 Kernel/Contracts/QueryTimerInterface.php,,Kernel,,,,,Kernel
 Listener/CollectionHint.php,,Listener,,,,,Platform
@@ -5661,8 +5657,6 @@ Service/Federation/PlainQueryMatch.php,,Service,,,,,Integrations
 Controller/Support/RelationsObjectLookup.php,,Controller,,,,,Integrations
 Service/Audit/AuditorGroup.php,,Service,,,,,Compliance
 Controller/Support/AuditorOrAdminGate.php,,Controller,,,,,Compliance
-Event/MdtoInformatieobjectSupplementEvent.php,,Event,,,,,Compliance
-Repair/AdoptTransitionEventSlugContract.php,,Repair,,,,,Processes
 Service/Audit/AuditTombstoneLedger.php,,Service,,,,,Compliance
 Service/Audit/AuditTombstoneLedgerInterface.php,,Service,,,,,Compliance
 Repair/AdoptAuditTombstoneLedger.php,,Repair,,,,,Compliance
@@ -5723,5 +5717,13 @@ Kernel/Contracts/Core/AbsoluteIriCheckInterface.php,,Kernel,,,,,Core
 Command/Support/ApprovalRollbackRun.php,,Command,,,,,Processes
 Kernel/Contracts/Core/TranslationProjectionInterface.php,,Kernel,,,,,Core
 Notifications/Service/NotificationStatistics.php,21,Notifications,Notifications,Notifications/Service/NotificationStatistics.php,0,,Notifications
+Search/Service/Aggregation/AggregationQueryRules.php,,Search,,,,,Kernel
+Search/Service/Aggregation/AggregationQueryShape.php,,Search,,,,,Kernel
+Search/Service/Aggregation/AggregationLayout.php,,Search,,,,,Kernel
+Search/Service/Aggregation/AggregationSlot.php,,Search,,,,,Kernel
+Search/Service/Aggregation/TimeseriesRequestValidatorInterface.php,,Search,,,,,Kernel
+Db/Schema/PropertyAuthorization.php,,Db,,,,,Kernel
+Db/AuditTrail/AuditTrailSealedForm.php,,Db,,,,,Kernel
+Db/AuditTrail/AuditTrailFieldTypes.php,,Db,,,,,Kernel
 Kernel/Contracts/Core/PersonalStateSectionInterface.php,,Kernel,,,,,Core
 Search/Service/ViewPersonalState.php,,Search,,,,,Search
