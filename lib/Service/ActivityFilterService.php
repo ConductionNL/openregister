@@ -39,7 +39,7 @@ use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 use Throwable;
-use OCA\OpenRegister\Notifications\Service\TimelineVisibilityServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectTimelineInterface;
 
 /**
  * Filtered + paginated read access to NC Activity entries linked to an
@@ -140,7 +140,7 @@ class ActivityFilterService implements ActivityFilterServiceInterface {
 		}
 
 		return (is_string($visibility) === true
-			&& strtolower(trim($visibility)) === TimelineVisibilityServiceInterface::PUBLIC_ENTRY) === false;
+			&& strtolower(trim($visibility)) === ObjectTimelineInterface::PUBLIC_ENTRY) === false;
 	}//end servesEntries()
 
 	/**
@@ -450,7 +450,7 @@ class ActivityFilterService implements ActivityFilterServiceInterface {
 			'url' => '/index.php/apps/activity/' . $activityId,
 			// An NC Activity row records what a handler did, so it is always
 			// internal; only a note ever carries the public flag.
-			'visibility' => TimelineVisibilityServiceInterface::INTERNAL,
+			'visibility' => ObjectTimelineInterface::INTERNAL,
 			'data' => $row,
 		];
 	}//end normaliseRow()
