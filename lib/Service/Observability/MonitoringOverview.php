@@ -40,6 +40,8 @@ use Throwable;
  * is set. A figure that cannot be read is null and logged, never thrown.
  *
  * @psalm-suppress UnusedClass
+ *
+ * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-nextcloud-dashboard-integration
  */
 class MonitoringOverview {
 

@@ -7,7 +7,7 @@
 			<template #actions>
 				<span
 					v-if="health !== null"
-					:class="['monitoring-overview__pill', 'monitoring-overview__pill--' + pillTone(health.status)]"
+					class="monitoring-overview__pill" :class="['monitoring-overview__pill--' + pillTone(health.status)]"
 					data-testid="monitoring-health-status">
 					{{ statusLabel(health.status) }}
 				</span>
@@ -39,7 +39,7 @@
 					<tr v-for="check in healthChecks" :key="check.id">
 						<td>{{ check.id }}</td>
 						<td>
-							<span :class="['monitoring-overview__pill', 'monitoring-overview__pill--' + (check.passed ? 'good' : 'bad')]">
+							<span class="monitoring-overview__pill" :class="['monitoring-overview__pill--' + (check.passed ? 'good' : 'bad')]">
 								{{ check.passed ? t('openregister', 'Passed') : t('openregister', 'Failed') }}
 							</span>
 							<span v-if="check.message" class="monitoring-overview__hint">{{ check.message }}</span>
@@ -94,7 +94,7 @@
 							<td>{{ alert.label }}</td>
 							<td>{{ alert.threshold === null ? t('openregister', 'Not set') : alert.threshold }}</td>
 							<td>
-								<span :class="['monitoring-overview__pill', 'monitoring-overview__pill--' + alert.tone]">
+								<span class="monitoring-overview__pill" :class="['monitoring-overview__pill--' + alert.tone]">
 									{{ alert.outcome }}
 								</span>
 							</td>
@@ -115,7 +115,7 @@
 			<SettingsSection
 				id="monitoring-metrics"
 				:name="t('openregister', 'Prometheus metrics')"
-				:description="t('openregister', 'For your own monitoring, such as Prometheus or Grafana')">
+				:description="t('openregister', 'For external monitoring, such as Prometheus or Grafana')">
 				<dl class="monitoring-overview__facts">
 					<dt>{{ t('openregister', 'Address') }}</dt>
 					<dd><code>{{ metricsPath }}</code></dd>
