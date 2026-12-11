@@ -12,3 +12,8 @@
 - clock-weather-widgets skips 10 unless allow_local_remote_servers=true (weather fixture on localhost): with it 16 passed / 1 fixme (by design).
 - office-tiles:172 skips without an office app (Collabora/Euro-Office) = sandbox.
 - Newman on main 258af946: launchpad 256/0, flows 525/0, reach-read 798/0, weather 50/0, reach-write 955/2 (allowUserDashboards on from the e2e seed = rig state, as before).
+## k..z re-sweep on main 258af946 (+ #4060 spec), single worker, fuller rig (weather fixture reachable, 50k cwf-perf seed, Redis): 155 files, 1108 tests
+- Pass 1: 818 passed / 84 failed / 203 not run (stopped). The 84 were a RIG cascade: public-share-client-ip runs with brute force ON and its wrong passwords throttle 127.0.0.1, so every later admin request answered 429 'Reached maximum delay'. RIG NOTE: run public-share-client-ip LAST or alone, or reset with `occ security:bruteforce:reset 127.0.0.1` after it. (A --workers=2 attempt was also unusable: a spec put the instance in maintenance mode under the other worker, and the 33-min globalTimeout cut 605 tests.)
+- Pass 2 (--last-failed 287, throttle reset, brute force off): 261 passed / 7 failed / 3 skipped / 16 not run (serial after a red).
+- The 7, all known: launchpad-ai-dashboard-assistant:195 + launchpad-spend-analytics-widget:214 (= open #4049); spec-coverage:348 label (= open #4057); performance.spec.ts first-paint + nc-vue performance budget (php -S = sandbox); or-absent:217 (refuses :8080 by design; green on :8095 at 04:19Z); widget-picker-miniatures:111 (no Talk on this rig; green with Talk at 02:45Z).
+- No new launchpad red in k..z on current main.
