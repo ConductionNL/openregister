@@ -16,7 +16,10 @@ use OCA\OpenRegister\Service\ObjectSource\DbalObjectSourceException;
 use OCA\OpenRegister\Service\ObjectSource\DbalWriteException;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\DB\Exception as DatabaseException;
+use OCP\IGroupManager;
 use OCP\IRequest;
+use OCP\IUser;
+use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -275,6 +278,14 @@ class ObjectsControllerBulkRoutesGoldenTest extends TestCase {
 		$reflection->getProperty('request')->setValue($controller, $request);
 		$reflection->getProperty('objectService')->setValue($controller, $service);
 		$reflection->getProperty('logger')->setValue($controller, $logger);
+		$admin = $this->createStub(IUser::class);
+		$admin->method('getUID')->willReturn('admin');
+		$session = $this->createStub(IUserSession::class);
+		$session->method('getUser')->willReturn($admin);
+		$groups = $this->createStub(IGroupManager::class);
+		$groups->method('isAdmin')->willReturn(true);
+		$reflection->getProperty('userSession')->setValue($controller, $session);
+		$reflection->getProperty('groupManager')->setValue($controller, $groups);
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static fn (string $id) => $id === ObjectVectorizerInterface::class ? $vectorizer : throw new RuntimeException('unexpected ' . $id)
