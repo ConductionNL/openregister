@@ -179,6 +179,7 @@ final class IntegrationWiring {
 		\OCA\OpenRegister\Service\ShareLinkServiceInterface::class => \OCA\OpenRegister\Service\ShareLinkService::class,
 		\OCA\OpenRegister\Service\BookmarkLinkServiceInterface::class => \OCA\OpenRegister\Service\BookmarkLinkService::class,
 		\OCA\OpenRegister\Service\CalendarLinkServiceInterface::class => \OCA\OpenRegister\Service\CalendarLinkService::class,
+		\OCA\OpenRegister\Kernel\Contracts\Integrations\ObjectCalendarEventLinksInterface::class => \OCA\OpenRegister\Service\CalendarLinkService::class,
 		\OCA\OpenRegister\Service\CollectiveLinkServiceInterface::class => \OCA\OpenRegister\Service\CollectiveLinkService::class,
 		\OCA\OpenRegister\Service\ContactServiceInterface::class => \OCA\OpenRegister\Service\ContactService::class,
 		\OCA\OpenRegister\Service\CospendLinkServiceInterface::class => \OCA\OpenRegister\Service\CospendLinkService::class,
