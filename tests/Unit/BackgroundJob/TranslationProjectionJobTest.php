@@ -9,7 +9,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Deferral\DeferredEntryObjectResolver;
 use OCA\OpenRegister\Service\Deferral\DeferredListenerContext;
 use OCA\OpenRegister\Service\OrganisationService;
-use OCA\OpenRegister\Kernel\Contracts\Processes\TranslationProjectionInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\TranslationProjectionInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IUser;
 use OCP\IUserManager;

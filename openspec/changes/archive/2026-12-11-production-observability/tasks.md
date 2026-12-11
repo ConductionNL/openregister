@@ -21,8 +21,8 @@
 - [x] Implement: Alerting Threshold Configuration
 - [x] Implement: Metrics Storage Strategy
 - [x] Implement: Performance Baseline Metrics
-- [ ] Implement: Nextcloud Dashboard Integration
-  - Blocked (5 Dec, or-11): the widget is built. The serverinfo scenario cannot be met from OpenRegister: serverinfo's `ApiController::info()` (Nextcloud 34) returns a fixed array and dispatches no event an app can add a section to. The monitoring tab has no board on design-system main; until one is drawn the error item keeps linking to the OpenRegister admin page.
+- [x] Implement: Nextcloud Dashboard Integration
+  - Built (11 Dec 2026, or-r1), per Ruben's answer of 10 Dec (drop serverinfo, draw a monitoring tab board, then build it). The serverinfo scenario is dropped from the delta (serverinfo's `ApiController::info()` dispatches no event an app can extend). Board `openregister/OrAdminMonitoring` (design-system#1475). The admin page has a ninth tab `#monitoring` (`MonitoringOverview.vue`): the `/api/health` checks (a 503 still shows them), the last judged request window with both alert thresholds and their outcome, the object/register/schema totals, and the metrics endpoint address, token set or not and the number of allowed ranges (never the token). Figures from the admin-only `GET /api/monitoring` (`MonitoringController` over `MonitoringOverview`; `RequestAlertEvaluator::thresholds()`). The operations widget's error figure now links to `/settings/admin/openregister#monitoring`. Unit: `MonitoringOverviewTest`, `RequestAlertEvaluatorTest::testTheThresholdsAreReadForTheMonitoringTab`, `OperationsDashboardWidgetTest`; Jest `MonitoringOverview.spec.js`, `Settings.spec.js`. 16 new strings in all 37 frontend catalogues.
 
 ## Status, 2026-11-13
 

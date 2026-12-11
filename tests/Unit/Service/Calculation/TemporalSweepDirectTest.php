@@ -76,6 +76,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\Calculation\TemporalSweep\SweepTarget::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleDeclarationForms::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\SchemaTypeConverter::class)]
+#[UsesClass(EvaluationException::class)]
 final class TemporalSweepDirectTest extends TestCase {
 
 	/** @var ObjectOperationsInterface&\PHPUnit\Framework\MockObject\MockObject */

@@ -92,6 +92,9 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Contract\BulkSaveOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
 #[UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
+#[UsesClass(NotAuthorizedException::class)]
+#[UsesClass(ObjectSaveOptions::class)]
+#[UsesClass(TrustTierResolver::class)]
 class MergeServiceReferenceRelinkTest extends TestCase {
 
 	/** @var array<string, array{register: string, schema: string, data: array<string, mixed>}> */

@@ -42,6 +42,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(TaskAct::class)]
 #[UsesClass(FormCompletionRequest::class)]
 #[UsesClass(Task::class)]
+#[UsesClass(FlowRunContext::class)]
 final class TaskFormCompletionChecklistShapeTest extends TestCase {
 
 	public function testAChecklistEntryThatIsNoItemIsIgnored(): void {
