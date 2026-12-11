@@ -177,6 +177,8 @@ async function fetchPanel(store, panel) {
 	if (loading[panel.key]) return
 
 	loading[panel.key] = true
+	// A single panel's read does not record its scope: the next scope change reads it again.
+	panelScopesOf(store).delete(panel.key)
 	try {
 		store[`${panel.group}Data`][panel.key] = await getPanel(panel)
 	} finally {
@@ -282,6 +284,8 @@ function keepPanels(store, answers, panels = PANELS) {
  * @spec openspec/specs/built-in-dashboards/spec.md
  */
 async function fetchPanelsAtOnce(store, params, panels = PANELS) {
+	const key = scopeKey(params)
+	panels.forEach((panel) => panelScopesOf(store).set(panel.key, key))
 	panels.forEach((panel) => { store[`${panel.group}Loading`][panel.key] = true })
 	const failure = await axios.get(
 		generateUrl('/apps/openregister/api/v1/dashboard/panels'),
@@ -296,6 +300,55 @@ async function fetchPanelsAtOnce(store, params, panels = PANELS) {
 		panels.forEach((panel) => { store[`${panel.group}Loading`][panel.key] = false })
 	})
 	if (failure) throw failure
+}
+
+/**
+ * Per store, the register and schema scope each panel was last read for in
+ * one panels read, so a scope change the loaded panels were already read for
+ * (a schema detail deep link reads its charts before the schema store holds
+ * the schema) reads nothing again.
+ *
+ * @type {WeakMap<object, Map<string, string>>}
+ */
+const panelScopes = new WeakMap()
+
+/**
+ * The panel scopes recorded for a store.
+ *
+ * @param {object} store The dashboard store.
+ * @return {Map<string, string>} Panel key to scope key.
+ * @spec exclude Client-side scope bookkeeping of the dashboard panels read.
+ */
+function panelScopesOf(store) {
+	if (!panelScopes.has(store)) panelScopes.set(store, new Map())
+	return panelScopes.get(store)
+}
+
+/**
+ * Whether a loaded panel was read for another scope than the given one.
+ *
+ * @param {object} store The dashboard store.
+ * @param {string} key The scope key.
+ * @return {boolean} True when a loaded panel needs reading again.
+ * @spec openspec/specs/frontend-store-client-state/spec.md
+ */
+function loadedPanelOutOfScope(store, key) {
+	const scopes = panelScopesOf(store)
+	return PANELS.some((panel) => {
+		const value = store[`${panel.group}Data`][panel.key]
+		return value !== null && value !== undefined && scopes.get(panel.key) !== key
+	})
+}
+
+/**
+ * A register/schema scope as a comparable key.
+ *
+ * @param {{registerId: (string|number|undefined), schemaId: (string|number|undefined)}} scope The scope.
+ * @return {string} The key.
+ * @spec exclude Client-side scope bookkeeping of the dashboard panels read.
+ */
+function scopeKey(scope) {
+	return `${scope?.registerId ?? ''}/${scope?.schemaId ?? ''}`
 }
 
 /**
@@ -797,7 +850,8 @@ export function setupDashboardStoreWatchers() {
 			}
 			// Every chart (dashboard charts) and statistics panel (audit
 			// trail sidebar), in one request
-			if (hasLoadedPanels(dashboardStore)) {
+			// (unless the panels were read for this scope already).
+			if (hasLoadedPanels(dashboardStore) && loadedPanelOutOfScope(dashboardStore, scopeKey(scopeParams()))) {
 				dashboardStore.fetchAllPanels()
 			}
 		},

@@ -180,6 +180,34 @@ describe('dashboard store — getters, date range and watchers', () => {
 		expect(store.registers).toEqual([{ title: 'R' }])
 	})
 
+	it('setupDashboardStoreWatchers reads no panel again for the scope it was read for (schema detail deep link)', async () => {
+		scope.run(() => setupDashboardStoreWatchers())
+		// The charts are read for schema 3 before the schema store holds schema 3.
+		await store.fetchAllChartData({ schemaId: 3 })
+		axios.get.mockClear()
+
+		useSchemaStore().schemaItem = { id: 3 }
+		await settle()
+		expect(axios.get).not.toHaveBeenCalled()
+
+		// Another schema reads them again.
+		useSchemaStore().schemaItem = { id: 4 }
+		await settle()
+		expect(requestedUrls()).toEqual(['url:/apps/openregister/api/v1/dashboard/panels'])
+	})
+
+	it('setupDashboardStoreWatchers still refreshes a loaded panel read for another scope', async () => {
+		// Statistics an earlier page loaded unscoped; the charts read for schema 3.
+		store.statisticsData.auditTrailStats = { key: 'old' }
+		scope.run(() => setupDashboardStoreWatchers())
+		await store.fetchAllChartData({ schemaId: 3 })
+		axios.get.mockClear()
+
+		useSchemaStore().schemaItem = { id: 3 }
+		await settle()
+		expect(requestedUrls()).toEqual(['url:/apps/openregister/api/v1/dashboard/panels'])
+	})
+
 	it('setupDashboardStoreWatchers refreshes only the part a view loaded', async () => {
 		store.statisticsData.auditTrailStats = { key: 'old' }
 		scope.run(() => setupDashboardStoreWatchers())
