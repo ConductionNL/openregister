@@ -155,6 +155,19 @@ correctly has no last run.
 
 ### Requirement: Stored flows migrate to the action-node shape (REQ-FS-013)
 
+> **Historical: performed by hand, no migration code (amended 11 Dec 2026).**
+> REQ-FS-013, REQ-FS-014 and REQ-FS-015 record how the stored flows were moved
+> from behaviour-on-edges to behaviour-on-nodes. The archived change
+> `2026-12-07-or-flow-migrate-definitions` decided (4 Aug 2026) to do this by
+> hand: 14 flows on one instance, each converted with the rules below, validated
+> against `POST /api/flow/validate` and diffed against its original. OpenRegister
+> ships no migration command or repair step, so these scenarios describe that
+> procedure and are not asserted by any test. The engine still refuses a
+> pre-inversion flow (an edge with a non-empty `type`), so an unconverted flow
+> fails loudly rather than running. If another instance turns up with
+> pre-inversion flows, revisit the decision and write the migration as code
+> against these rules.
+
 Every stored flow SHALL be converted from behaviour-on-edges to
 behaviour-on-nodes by the graph dual: each old edge becomes a node carrying its
 `type` and `config`, and two nodes are connected wherever their old edges met at
@@ -170,6 +183,7 @@ positions of the original document.
 - **WHEN** the flow is migrated
 - **THEN** node `work-gate` carries that edge's type and config
 - **AND** it has one outgoing edge per step that left `work` and `idle`
+- @e2e exclude {historical: the hand migration of or-flow-migrate-definitions, no code ships it; see the note under REQ-FS-013}
 
 #### Scenario: A merge survives the migration
 
@@ -177,12 +191,14 @@ positions of the original document.
 - **WHEN** the flow is migrated
 - **THEN** the three corresponding nodes each have an edge to the same successor
 - **AND** that successor runs when any one of them completes
+- @e2e exclude {historical: the hand migration of or-flow-migrate-definitions, no code ships it; see the note under REQ-FS-013}
 
 #### Scenario: A place's label becomes the line's label
 
 - **GIVEN** an old place `{ id: 'staged', name: 'Stage finished' }`
 - **WHEN** the flow is migrated
 - **THEN** the edge that replaces it carries `Stage finished` as its title
+- @e2e exclude {historical: the hand migration of or-flow-migrate-definitions, no code ships it; see the note under REQ-FS-013}
 
 ### Requirement: A non-terminal sink is marked as an explicit exit (REQ-FS-014)
 
@@ -200,12 +216,14 @@ producing flows that the connectivity rule would refuse.
 - **WHEN** the flow is migrated
 - **THEN** that node carries `exit: true`
 - **AND** the migrated flow is not refused as a dead end
+- @e2e exclude {historical: the hand migration of or-flow-migrate-definitions, no code ships it; see the note under REQ-FS-013}
 
 #### Scenario: A stop step needs no mark
 
 - **GIVEN** an old flow ending with an `openregister.stop` step
 - **WHEN** the flow is migrated
 - **THEN** that node is not marked `exit: true`, being registered terminal already
+- @e2e exclude {historical: the hand migration of or-flow-migrate-definitions, no code ships it; see the note under REQ-FS-013}
 
 ### Requirement: The migration sees every flow and is idempotent (REQ-FS-015)
 
@@ -223,11 +241,13 @@ needs migrating.
 - **WHEN** the migration runs
 - **THEN** it is migrated
 - **AND** the reported count includes it
+- @e2e exclude {historical: the hand migration of or-flow-migrate-definitions, no code ships it; see the note under REQ-FS-013}
 
 #### Scenario: Running twice changes nothing
 
 - **WHEN** the migration runs a second time
 - **THEN** no flow is modified, and the report says every flow was already migrated
+- @e2e exclude {historical: the hand migration of or-flow-migrate-definitions, no code ships it; see the note under REQ-FS-013}
 
 #### Scenario: In-flight runs stop the migration
 
@@ -235,8 +255,10 @@ needs migrating.
 - **WHEN** the migration runs
 - **THEN** it refuses and names those runs
 - **AND** no flow is modified
+- @e2e exclude {historical: the hand migration of or-flow-migrate-definitions, no code ships it; see the note under REQ-FS-013}
 
 #### Scenario: Seeing nothing is distinguishable from having nothing to do
 
 - **WHEN** the migration cannot read any flows
 - **THEN** its report distinguishes that from having found only migrated flows
+- @e2e exclude {historical: the hand migration of or-flow-migrate-definitions, no code ships it; see the note under REQ-FS-013}

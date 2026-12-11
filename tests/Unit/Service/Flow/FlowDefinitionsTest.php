@@ -36,6 +36,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Db\TypedFieldsJson
  * @uses \OCA\OpenRegister\Service\Flow\FlowPublishOptions
  * @uses \OCA\OpenRegister\Db\FlowVersion
+ * @uses \OCA\OpenRegister\Service\Flow\FlowNodeRightRefused
  */
 final class FlowDefinitionsTest extends TestCase {
 

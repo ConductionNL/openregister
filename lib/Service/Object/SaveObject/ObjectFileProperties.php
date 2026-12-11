@@ -175,7 +175,11 @@ final class ObjectFileProperties {
 			context: ['app' => 'openregister', 'uuid' => $write->entity->getUuid()]
 		);
 		$write->entity->setObject(array_replace($write->entity->getObject(), array_intersect_key($write->data, array_flip($properties))));
-		$this->clearImage(object: $write->entity, schema: $write->schema);
+		// A schemaless write has no objectImageField to clear.
+		if ($write->schema !== null) {
+			$this->clearImage(object: $write->entity, schema: $write->schema);
+		}
+
 		$write->entity = $this->objects->update(entity: $write->entity, register: $write->register, schema: $write->schema);
 	}//end writeFileIds()
 

@@ -28,6 +28,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\ExtractionCeiling
  * @uses   \OCA\OpenRegister\Service\File\ArchiveBounds
  * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\PatternSet\JurisdictionPatternSets
+ * @uses \OCA\OpenRegister\Files\Service\FileSettingRules
  */
 final class FileSettingsHandlerAnonymisationEdgesTest extends TestCase {
 

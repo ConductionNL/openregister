@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\Webhook;
 use OCA\OpenRegister\Db\WebhookMapper;
+use OCA\OpenRegister\Service\SystemOperationContext;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -68,6 +69,31 @@ final class WebhookMapperUpdateStatisticsTest extends TestCase {
 	 *
 	 * @return Webhook The webhook.
 	 */
+	/**
+	 * The counters are written as a system operation, so a delivery job run by
+	 * webcron or AJAX cron (no user) is not refused by update()'s RBAC check
+	 * and logged as a failed delivery; the elevation ends with the write.
+	 */
+	public function testCountersAreWrittenAsASystemOperation(): void {
+		$mapper = $this->getMockBuilder(WebhookMapper::class)
+			->disableOriginalConstructor()
+			->onlyMethods(['update'])
+			->getMock();
+		$elevated = null;
+		$mapper->expects($this->once())->method('update')->willReturnCallback(
+			function (Webhook $entity) use (&$elevated): Webhook {
+				$elevated = SystemOperationContext::isActive();
+				return $entity;
+			}
+		);
+
+		$this->assertFalse(SystemOperationContext::isActive());
+		$mapper->updateStatistics(webhook: $this->webhook(), success: true);
+
+		$this->assertTrue($elevated);
+		$this->assertFalse(SystemOperationContext::isActive());
+	}//end testCountersAreWrittenAsASystemOperation()
+
 	private function webhook(): Webhook {
 		$webhook = new Webhook();
 		$webhook->setTotalDeliveries(4);

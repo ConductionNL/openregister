@@ -9953,6 +9953,19 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	}//end getAllRegisterSchemaPairs()
 
 	/**
+	 * The register/schema pairs whose magic table holds one schema, filtered in the catalog query.
+	 *
+	 * @param int $schemaId The schema id.
+	 *
+	 * @return list<array{registerId: int, schemaId: int}> The pairs.
+	 *
+	 * @spec openspec/specs/enhanced-audit-trail/spec.md#requirement-schema-scoped-table-resolution-does-not-scan-the-whole-catalog
+	 */
+	public function getRegisterSchemaPairsForSchema(int $schemaId): array {
+		return $this->statisticsHandler->getRegisterSchemaPairsForSchema(schemaId: $schemaId);
+	}//end getRegisterSchemaPairsForSchema()
+
+	/**
 	 * Convert a database row from a magic mapper table to an ObjectEntity.
 	 *
 	 * @param array $row The database row
@@ -11063,15 +11076,10 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		$offset = $listing->offset;
 		$filter = $listing->filters;
 
-		// Find all register+schema pairs that include this schema.
-		$allPairs = $this->getAllRegisterSchemaPairs();
+		// The register+schema pairs of this schema, filtered by the catalog query.
 		$results = [];
 
-		foreach ($allPairs as $pair) {
-			if ((int)$pair['schemaId'] !== $schemaId) {
-				continue;
-			}
-
+		foreach ($this->getRegisterSchemaPairsForSchema(schemaId: $schemaId) as $pair) {
 			try {
 				$register = $this->registerMapper->find($pair['registerId'], _multitenancy: false, _rbac: false);
 				$schema = $this->schemaMapper->find($pair['schemaId'], _multitenancy: false, _rbac: false);
