@@ -9758,3 +9758,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-11T08:10:55Z session-20261211T081045-637b891f done-launchpad: lease held by session-20261211T071048-34a7a723 (until 09:42Z, active sub-lease done-launchpad-today-announcement); this run ended at once
 2026-12-11T08:12:52Z integrator-20261211T071948-3ebe6da1 GREEN tree 2024d77778 on dev ffbf5ae820 prs 4 front=ok: Tests: 84640, Assertions: 335952, Failures: 11, Deprecations: 4, PHPUnit Deprecations: 1, Notices: 1, Skipped: 56.
 2026-12-11T08:13:00Z precheck-20261211T074822-022bc63a GREEN tree 911e85310b on dev 5e74f23d54 prs 1 front=ok: Tests: 84650, Assertions: 335962, Errors: 1, Failures: 9, Warnings: 3, Deprecations: 4, PHPUnit Deprecations: 1, Notices: 1, Skipped: 56.
+2026-12-11T08:13:31Z precheck-20261211T074822-022bc63a CONFLICT-DEV #14652 f65609e0
