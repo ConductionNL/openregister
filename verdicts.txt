@@ -8039,3 +8039,4 @@
 5968 6ac2f505f6c85a5691298454e872bc5a01e426a8 REVERIFY or-fix-8: merged main 5b73e40b (modularity-baseline conflict only; main's json re-recorded, degree 0.0042 = main); Architecture 2442, Service/Configuration 1264, Service/Flow 4001, Db 9308 green; review needed
 14769 d9c6c7f5cc5c30690f566def021d54dd9763a243 REVERIFY or-fix-9: merged main, regenerated sbom.cdx.json (lockfile bump; also catches up main's stale esbuild dev flags); regen-sbom --check current; review needed
 14770 c6f3074ae4d550de8162cc8e9801ef64d4478b7c REVERIFY or-fix-0: merged main, regenerated sbom.cdx.json (lockfile bump; also catches up main's stale esbuild dev flags); regen-sbom --check current; review needed
+14774 e19b7f5078e2abc77937a6eeee54f392540aec17 REVERIFY or-fix-4: merged main, regenerated sbom.cdx.json (lockfile bump; also catches up main's stale esbuild dev flags); regen-sbom --check current; review needed
