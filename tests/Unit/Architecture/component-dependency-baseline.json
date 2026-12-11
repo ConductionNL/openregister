@@ -5,7 +5,7 @@
   "or a file naming OCA\\OpenRegister\\AppInfo\\ that is not listed here. Entries that no longer occur are",
   "allowed; a cleanup PR regenerates the file to shrink it. Never add an entry to get a green build."
  ],
- "generated_on": "8433c0822143",
+ "generated_on": "3163bd991582",
  "components": "sigrid.components.yaml",
  "scope_excludes": [
   ".*/[.]cache/.*",
@@ -1012,7 +1012,6 @@
   "lib/Repair/RegisterDescriptorImport.php -> lib/Service/AppConfigurationImporterInterface.php",
   "lib/Repair/RegisterRiskLevelMetadata.php -> lib/Files/Service/RiskLevelServiceInterface.php",
   "lib/Repair/RepointMovedBackgroundJobs.php -> lib/Service/Operations/MovedJobStateInterface.php",
-  "lib/Repair/ReportUnpublishedSchedules.php -> lib/AppHost/Scheduling/ScheduleManifestLoaderInterface.php",
   "lib/Repair/SeedAppVirtualSchemas.php -> lib/Db/SchemaCatalogInterface.php",
   "lib/Repair/SeedDirectoryVirtualSchemas.php -> lib/Db/SchemaCatalogInterface.php",
   "lib/Repair/SeedFlowTimerRegister.php -> lib/Repair/FlowTimerRegisterPathInterface.php",
