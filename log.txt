@@ -9792,3 +9792,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-11T09:17:58Z precheck-20261211T074822-022bc63a RED tree dc72e12c03 prs 1 front=ok: Tests: 84676, Assertions: 336483, Errors: 1, Failures: 8, Warnings: 1, Deprecations: 4, PH; first failures: OCA\OpenRegister\Tests\Unit\Search\SearchRegistrarTest::testEveryInterfaceIsBoundToItsImplementation
 2026-12-11T09:19:06Z precheck-20261211T074822-022bc63a CONFLICT-DEV #14735 eecad2e1
 2026-12-11T09:19:31Z precheck-20261211T074822-022bc63a CONFLICT-DEV #14738 fb0999fa
+2026-12-11T09:25:39Z session-20261211T091400-live-lp1 live-launchpad-1 run start: own rig NC 34.0.7 + PG16 + Redis, php -S :8097, OR main 6f51671b, launchpad main d174ca7. Took live-launchpad-2's 08:54Z NOTE: 45 e2e files ride the global-setup admin session (httpCredentials without send 'always'); launchpad#4084 draft (support/basicAuth.ts), live run of the 40 touched main-config files in progress. [skip ci]
