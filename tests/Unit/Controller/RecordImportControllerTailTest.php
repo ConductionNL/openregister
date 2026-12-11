@@ -43,6 +43,8 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Import\RecordImport\FailedRowExport::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Import\RecordImport\ImportProgress::class)]
+#[UsesClass(ColumnMapper::class)]
+#[UsesClass(RecordFileReader::class)]
 final class RecordImportControllerTailTest extends TestCase {
 
 	public function testAnImportWithoutAnUploadedFileIsRefused400(): void {

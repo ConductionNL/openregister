@@ -49,6 +49,7 @@ use Psr\Log\LoggerInterface;
 #[CoversClass(ReportGenerationFailures::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Search\Controller\Support\ReportsControllerServices::class)]
+#[UsesClass(NotAuthorizedException::class)]
 class ReportTemplateControllerTest extends TestCase {
 
 	private function controller(

@@ -15,12 +15,14 @@ use OCA\OpenRegister\Db\MagicMapper\MagicCrossTableReaderInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Object\ObjectNamesByUuid;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * @spec openspec/changes/audit-report-names-in-one-read/tasks.md
  */
 #[CoversClass(ObjectNamesByUuid::class)]
+#[UsesClass(ObjectEntity::class)]
 final class ObjectNamesByUuidTest extends TestCase {
 
 	public function testEveryUuidIsAnsweredFromOneReadWithoutDeletedObjects(): void {
