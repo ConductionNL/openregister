@@ -71,7 +71,7 @@ AppHost/Store/StoreManifest.php,141,AppHost,Platform,Platform/AppHost/Store/Stor
 AppHost/Store/StorePublishRules.php,56,AppHost,Platform,Platform/AppHost/Store/StorePublishRules.php,0,,Integrations
 AppInfo/Application.php,140,AppInfo,AppInfo,AppInfo/Application.php,1,,Platform
 AppInfo/ClassAliasMap.php,77,AppInfo,AppInfo,AppInfo/ClassAliasMap.php,0,,Platform
-BackgroundJob/AbstractTextExtractionJob.php,54,BackgroundJob,Compliance,Compliance/BackgroundJob/AbstractTextExtractionJob.php,0,,Compliance
+BackgroundJob/AbstractTextExtractionJob.php,54,BackgroundJob,Compliance,Compliance/BackgroundJob/AbstractTextExtractionJob.php,0,,Processes
 BackgroundJob/ActorForwardedJob.php,82,BackgroundJob,Integrations,Integrations/BackgroundJob/ActorForwardedJob.php,22,304,Core
 BackgroundJob/AnnotationNotificationDispatchJob.php,93,BackgroundJob,Flows,Flows/BackgroundJob/AnnotationNotificationDispatchJob.php,0,,Processes
 BackgroundJob/ArchivalRetentionTask.php,250,BackgroundJob,Compliance,Compliance/BackgroundJob/ArchivalRetentionTask.php,3,,Compliance
@@ -83,9 +83,9 @@ BackgroundJob/AutoTransitionJob.php,104,BackgroundJob,Flows,Flows/BackgroundJob/
 BackgroundJob/AvgRetentionJob.php,72,BackgroundJob,Compliance,Compliance/BackgroundJob/AvgRetentionJob.php,0,,Compliance
 BackgroundJob/BackfillCalendarLinksJob.php,125,BackgroundJob,Configuration,Configuration/BackgroundJob/BackfillCalendarLinksJob.php,0,,Integrations
 BackgroundJob/BagRefreshJob.php,42,BackgroundJob,Integrations,Integrations/BackgroundJob/BagRefreshJob.php,0,,Integrations
-BackgroundJob/BlobGroup.php,15,BackgroundJob,Compliance,Compliance/BackgroundJob/BlobGroup.php,0,,Compliance
+BackgroundJob/BlobGroup.php,15,BackgroundJob,Compliance,Compliance/BackgroundJob/BlobGroup.php,0,,Configuration
 BackgroundJob/BlobMigrationJob.php,203,BackgroundJob,Configuration,Configuration/BackgroundJob/BlobMigrationJob.php,0,,Configuration
-BackgroundJob/BlobMigrationRun.php,37,BackgroundJob,Compliance,Compliance/BackgroundJob/BlobMigrationRun.php,0,,Compliance
+BackgroundJob/BlobMigrationRun.php,37,BackgroundJob,Compliance,Compliance/BackgroundJob/BlobMigrationRun.php,0,,Configuration
 BackgroundJob/BulkJobRunner.php,61,BackgroundJob,Flows,Flows/BackgroundJob/BulkJobRunner.php,0,346,Processes
 BackgroundJob/BulkLegalHoldJob.php,46,BackgroundJob,Compliance,Compliance/BackgroundJob/BulkLegalHoldJob.php,0,,Compliance
 BackgroundJob/CacheClearAndWarmJob.php,19,BackgroundJob,Configuration,Configuration/BackgroundJob/CacheClearAndWarmJob.php,0,,Configuration
@@ -3622,7 +3622,7 @@ Service/TmloService.php,208,Service,Compliance,Compliance/Service/TmloService.ph
 Service/Translation/IdentityTranslationProvider.php,11,Service,Access,Access/Service/Translation/IdentityTranslationProvider.php,0,,Configuration
 Service/Translation/TranslationCsvCodec.php,90,Service,Configuration,Configuration/Service/Translation/TranslationCsvCodec.php,0,,Configuration
 Service/Translation/TranslationProviderInterface.php,7,Service,Configuration,Configuration/Service/Translation/TranslationProviderInterface.php,0,,Configuration
-Service/TranslationProjectionService.php,183,Service,Configuration,Configuration/Service/TranslationProjectionService.php,0,114,Configuration
+Service/TranslationProjectionService.php,183,Service,Configuration,Configuration/Service/TranslationProjectionService.php,0,114,Core
 Service/TranslationStatusService.php,143,Service,Configuration,Configuration/Service/TranslationStatusService.php,0,200,Core
 Service/UrnService.php,214,Service,Service,Service/UrnService.php,0,106,Core
 Service/UserLinkWriter.php,50,Service,Integrations,Integrations/Service/UserLinkWriter.php,0,,Integrations
@@ -4260,7 +4260,7 @@ Service/BookmarkLinkServiceInterface.php,,Service,,,,,Integrations
 Service/BookmarkSearch.php,,Service,,,,,Integrations
 Service/BulkActionRegistryInterface.php,,Service,,,,,Processes
 Service/BulkTranslationServiceInterface.php,,Service,,,,,Core
-Service/CalculationRun.php,,Service,,,,,Compliance
+Service/CalculationRun.php,,Service,,,,,Configuration
 Service/CalendarEventKey.php,,Service,,,,,Integrations
 Service/CalendarLinkServiceInterface.php,,Service,,,,,Integrations
 Service/CalendarObjectRef.php,,Service,,,,,Integrations
@@ -4459,7 +4459,7 @@ Service/TenantLogRedactorInterface.php,,Service,,,,,Core
 Service/TextExtraction/EntityRecognitionBackends.php,,Service,,,,,Files
 Service/TimeTrackerLinkServiceInterface.php,,Service,,,,,Integrations
 Service/TmloServiceInterface.php,,Service,,,,,Core
-Service/TranslationProjectionServiceInterface.php,,Service,,,,,Configuration
+Service/TranslationProjectionServiceInterface.php,,Service,,,,,Core
 Service/TranslationSearch.php,,Service,,,,,Core
 Service/TranslationStatusServiceInterface.php,,Service,,,,,Core
 Service/TranslationStores.php,,Service,,,,,Configuration
@@ -5718,4 +5718,7 @@ Controller/Support/ManifestControllerServices.php,,Controller,,,,,Configuration
 Kernel/Contracts/Core/SemanticTypeResolverInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/AbsoluteIriCheckInterface.php,,Kernel,,,,,Core
 Command/Support/ApprovalRollbackRun.php,,Command,,,,,Processes
+Kernel/Contracts/Core/TranslationProjectionInterface.php,,Kernel,,,,,Core
 Notifications/Service/NotificationStatistics.php,21,Notifications,Notifications,Notifications/Service/NotificationStatistics.php,0,,Notifications
+Kernel/Contracts/Core/PersonalStateSectionInterface.php,,Kernel,,,,,Core
+Search/Service/ViewPersonalState.php,,Search,,,,,Search

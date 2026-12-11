@@ -22,8 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Task\WriteBack;
 
-use OCA\OpenRegister\Notifications\Service\Notification\TaskNotificationRulesInterface;
-use OCA\OpenRegister\Notifications\Service\Notification\TaskTransitionNotifierInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRulesInterface;
 use OCA\OpenRegister\Notifications\Service\Notification\TransitionNotice;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -38,11 +37,11 @@ final class WriteBackRefusalNotice {
 	/**
 	 * Constructor.
 	 *
-	 * @param TaskTransitionNotifierInterface $notifier Delivery, through the task rule set.
+	 * @param NotificationRulesInterface      $notifier Delivery, through the task rule set.
 	 * @param LoggerInterface                 $logger   Failure reporting.
 	 */
 	public function __construct(
-		private readonly TaskTransitionNotifierInterface $notifier,
+		private readonly NotificationRulesInterface $notifier,
 		private readonly LoggerInterface $logger,
 	) {
 
@@ -90,7 +89,7 @@ final class WriteBackRefusalNotice {
 		$actor = (string)$attempt->actor;
 		$notice = new TransitionNotice(
 			extra: ['writeBackActor' => $actor, 'writeBackReason' => $reason],
-			context: ['action' => TaskNotificationRulesInterface::ACTION_WRITE_BACK_REFUSED, 'actor' => $actor]
+			context: ['action' => NotificationRulesInterface::ACTION_WRITE_BACK_REFUSED, 'actor' => $actor]
 		);
 		$this->notifier->notifyTransition(task: $attempt->task, notice: $notice);
 	}//end dispatch()
