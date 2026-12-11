@@ -32,7 +32,6 @@ use OCA\OpenRegister\Service\LanguageService;
 use OCA\OpenRegister\Service\LanguageServiceInterface;
 use OCA\OpenRegister\Service\Object\SchemaTypeConverter;
 use OCA\OpenRegister\Service\CoreServiceBindings;
-use OCA\OpenRegister\Service\PlatformServiceBindings;
 use OCA\OpenRegister\Service\Query\RelatedRowQueryApplier;
 use OCP\IDBConnection;
 use PHPUnit\Framework\TestCase;
@@ -44,7 +43,6 @@ use ReflectionNamedType;
  * The language service is the port; the search handler asks only the port.
  *
  * @covers \OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler
- * @covers \OCA\OpenRegister\Service\PlatformServiceBindings
  * @covers \OCA\OpenRegister\Service\CoreServiceBindings
  * @uses \OCA\OpenRegister\Service\DateTimeNormalizer
  * @uses \OCA\OpenRegister\Service\Search\SearchGrammar
@@ -60,7 +58,7 @@ final class RequestLanguagesPortTest extends TestCase {
 		// MagicMapper asks the container for the port; it must reach the same
 		// request-scoped instance the language middleware fills.
 		$this->assertSame(LanguageService::class, CoreServiceBindings::BINDINGS[RequestLanguagesInterface::class]);
-		$this->assertSame(PlatformServiceBindings::BINDINGS[LanguageServiceInterface::class], CoreServiceBindings::BINDINGS[RequestLanguagesInterface::class]);
+		$this->assertSame(CoreServiceBindings::BINDINGS[LanguageServiceInterface::class], CoreServiceBindings::BINDINGS[RequestLanguagesInterface::class]);
 	}
 
 	public function testTheSearchHandlerTakesThePort(): void {
