@@ -22,9 +22,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller\Support;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\SharePrincipalsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface;
 use OCA\OpenRegister\Service\Credential\CredentialAppTokenServiceInterface;
-use OCA\OpenRegister\Service\OrganisationServiceInterface;
-use OCA\OpenRegister\Service\Sharing\SharePrincipalDeriverInterface;
 
 /**
  * The domain services of the credential API.
@@ -36,15 +36,15 @@ final class CredentialTokens {
 	 * Bundle the services.
 	 *
 	 * @param CredentialAppTokenServiceInterface $tokenService        Per-app signing-secret registry + token verify.
-	 * @param OrganisationServiceInterface       $organisationService Organisation membership + admin authority resolution.
-	 * @param SharePrincipalDeriverInterface     $shareDeriver        Validates share lists and derives the principal lists RBAC matches.
+	 * @param TenancyInterface                   $organisationService Organisation membership + admin authority resolution (Core's tenancy port).
+	 * @param SharePrincipalsInterface           $shareDeriver        Validates share lists and derives the principal lists RBAC matches (Core's port).
 	 *
 	 * @spec openspec/specs/credential-broker/spec.md
 	 */
 	public function __construct(
 		public readonly CredentialAppTokenServiceInterface $tokenService,
-		public readonly OrganisationServiceInterface $organisationService,
-		public readonly SharePrincipalDeriverInterface $shareDeriver,
+		public readonly TenancyInterface $organisationService,
+		public readonly SharePrincipalsInterface $shareDeriver,
 	) {
 	}//end __construct()
 }//end class

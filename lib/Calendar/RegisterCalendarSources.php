@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Calendar;
 
-use OCA\OpenRegister\Db\SchemaCatalogInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -35,12 +35,12 @@ final class RegisterCalendarSources {
 	/**
 	 * Bundle the collaborators.
 	 *
-	 * @param SchemaCatalogInterface   $catalog     The schema, register and object mappers.
+	 * @param RegisterSchemaCatalogInterface $catalog     The schema, register and object mappers.
 	 * @param CalendarEventTransformer $transformer Turns an object into a VEVENT array.
 	 * @param LoggerInterface          $logger      Logs failed lookups.
 	 */
 	public function __construct(
-		public readonly SchemaCatalogInterface $catalog,
+		public readonly RegisterSchemaCatalogInterface $catalog,
 		public readonly CalendarEventTransformer $transformer,
 		public readonly LoggerInterface $logger,
 	) {
