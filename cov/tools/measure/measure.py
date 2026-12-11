@@ -59,7 +59,9 @@ def newman(d,id_,app):
         if isinstance(req,list): req={}
         def rep(m):
             n=m.group(1); return '(?P<%s>%s)'%(n,req.get(n,'[^/]+'))
-        try: return re.compile('^'+re.sub(r'\{(\w+)\}',rep,r['url'].rstrip('/') or '/')+'/?$')
+        # literal parts are escaped: a route such as /api/odata/$metadata must not read '$' as the end of the path
+        u=r['url'].rstrip('/') or '/'
+        try: return re.compile('^'+''.join(rep(m) if m.group(1) else re.escape(m.group(2)) for m in re.finditer(r'\{(\w+)\}|([^{]+|\{)',u))+'/?$')
         except re.error: return re.compile('^'+re.sub(r'\{(\w+)\}','[^/]+',re.escape(r['url']).replace('\\{','{').replace('\\}','}'))+'$')
     for r in routes: r['_rx']=rx(r)
     k=lambda r:r['name']+' '+r['verb']+' '+r['url']
