@@ -5,3 +5,4 @@
 - 2026-12-11T07:45:51Z MERGED openregister#14724 (local-changes 5.3 Playwright e2e via the seed directory, green NC34.0.7+PG16). Next: archive local-changes-to-app-shipped-configuration [skip ci]
 - 2026-12-11T07:46:32Z MERGED openregister#14725 (archive local-changes-to-app-shipped-configuration, REQ-LCA-001..004 synced). Ruben's 10 Dec openregister answers 10 and 11 both done [skip ci]
 - 2026-12-11T07:47:26Z MERGED openregister#14726 (archive audit-report-names-in-one-read, all tasks ticked, no delta) [skip ci]
+- 2026-12-11T07:48:17Z MERGED openregister#14727 (example-set-frankendesk last task ticked on Ruben's answer CQ 8882, archived). START board comparison of the Monitoring tab (labels to OrAdminMonitoring), branch app-lane/or-r1/monitoring-board-labels [skip ci]
