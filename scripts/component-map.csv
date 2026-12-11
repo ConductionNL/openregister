@@ -5728,3 +5728,5 @@ Db/AuditTrail/AuditTrailSealedForm.php,,Db,,,,,Kernel
 Db/AuditTrail/AuditTrailFieldTypes.php,,Db,,,,,Kernel
 Kernel/Contracts/Core/PersonalStateSectionInterface.php,,Kernel,,,,,Core
 Search/Service/ViewPersonalState.php,,Search,,,,,Search
+Controller/Support/LinkedSourceActions.php,,Controller,,,,,Integrations
+Controller/Support/LinkedSourceResponses.php,,Controller,,,,,Integrations
