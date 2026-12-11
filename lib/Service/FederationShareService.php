@@ -31,14 +31,14 @@ namespace OCA\OpenRegister\Service;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\FederatedShare;
 use OCA\OpenRegister\Db\FederatedShareMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\FederationShareCreatorCheckInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\FederationShareGrantorInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\FederationShareLifetimeInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Exception\FederatedShareNotDeliveredException;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Service\Federation\OcmShareSender;
-use OCA\OpenRegister\Service\Federation\ShareCreatorCheck;
 use OCA\OpenRegister\Service\Federation\ShareCrosses;
-use OCA\OpenRegister\Service\Federation\ShareGrantor;
-use OCA\OpenRegister\Service\Federation\ShareLifetime;
 use OCP\Security\ISecureRandom;
 use Psr\Log\LoggerInterface;
 
@@ -74,20 +74,20 @@ class FederationShareService implements FederationShareServiceInterface {
 	 * Constructor.
 	 *
 	 * @param FederatedShareMapperInterface $shareMapper Federated-share persistence.
-	 * @param ShareGrantor $grantor The signed-in user granting or managing a share.
+	 * @param FederationShareGrantorInterface $grantor The signed-in user granting or managing a share.
 	 * @param ISecureRandom $secureRandom Secure token generator.
 	 * @param LoggerInterface $logger Logger.
-	 * @param ShareCreatorCheck $creatorCheck Judges a share as its creator when it is used.
-	 * @param ShareLifetime $lifetime How long a share is served.
+	 * @param FederationShareCreatorCheckInterface $creatorCheck Judges a share as its creator when it is used.
+	 * @param FederationShareLifetimeInterface $lifetime How long a share is served.
 	 * @param OcmShareSender|null $sender Sends a share to another instance and tells it about status changes.
 	 */
 	public function __construct(
 		private readonly FederatedShareMapperInterface $shareMapper,
-		private readonly ShareGrantor $grantor,
+		private readonly FederationShareGrantorInterface $grantor,
 		private readonly ISecureRandom $secureRandom,
 		private readonly LoggerInterface $logger,
-		private readonly ShareCreatorCheck $creatorCheck,
-		private readonly ShareLifetime $lifetime,
+		private readonly FederationShareCreatorCheckInterface $creatorCheck,
+		private readonly FederationShareLifetimeInterface $lifetime,
 		private readonly ?OcmShareSender $sender = null,
 	) {
 	}//end __construct()

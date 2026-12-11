@@ -32,8 +32,8 @@ use OCA\OpenRegister\Db\FederatedShareMapper;
 use OCA\OpenRegister\Exception\FederatedShareNotDeliveredException;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Service\Federation\OcmShareSender;
-use OCA\OpenRegister\Service\Federation\ShareCreatorCheck;
-use OCA\OpenRegister\Service\Federation\ShareGrantor;
+use OCA\OpenRegister\Kernel\Contracts\Core\FederationShareCreatorCheckInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\FederationShareGrantorInterface;
 use OCA\OpenRegister\Service\FederationShareService;
 use OCA\OpenRegister\Tests\Unit\Service\Federation\Support\FixedClock;
 use OCP\Security\ISecureRandom;
@@ -56,9 +56,9 @@ final class FederationShareServiceOcmTest extends TestCase {
 	/**
 	 * The grantor.
 	 *
-	 * @var ShareGrantor&MockObject
+	 * @var FederationShareGrantorInterface&MockObject
 	 */
-	private ShareGrantor&MockObject $grantor;
+	private FederationShareGrantorInterface&MockObject $grantor;
 
 	/**
 	 * The OCM sender.
@@ -83,7 +83,7 @@ final class FederationShareServiceOcmTest extends TestCase {
 		parent::setUp();
 
 		$this->shareMapper = $this->createMock(FederatedShareMapper::class);
-		$this->grantor = $this->createMock(ShareGrantor::class);
+		$this->grantor = $this->createMock(FederationShareGrantorInterface::class);
 		$this->grantor->method('userId')->willReturn('alice');
 		$this->grantor->method('organisation')->willReturn('org-a');
 		$this->sender = $this->createMock(OcmShareSender::class);
@@ -125,7 +125,7 @@ final class FederationShareServiceOcmTest extends TestCase {
 			grantor: $this->grantor,
 			secureRandom: $random,
 			logger: $this->createMock(LoggerInterface::class),
-			creatorCheck: $this->createMock(ShareCreatorCheck::class),
+			creatorCheck: $this->createMock(FederationShareCreatorCheckInterface::class),
 			lifetime: (new FixedClock($this))->lifetime(),
 			sender: $sender
 		);
