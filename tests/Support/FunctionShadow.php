@@ -19,6 +19,14 @@
  * there before any lib class runs: PHP caches where an unqualified call resolves
  * the first time it runs, so a shadow declared later is never seen.
  *
+ * Never shadow a function that takes a parameter by reference (preg_match's
+ * $matches, preg_replace's $count, openssl_sign's $signature, exec's $output):
+ * the shadow's variadic `mixed ...$args` receives a copy, so the caller's
+ * variable is never filled and the lib code breaks silently in every test.
+ * Never shadow a function in a namespace where a test already declares one
+ * without a function_exists() guard (OCA\OpenRegister\Db\Mapping has
+ * class_exists): that is a redeclaration fatal.
+ *
  * @category Test
  * @package  OCA\OpenRegister\Tests\Support
  *
