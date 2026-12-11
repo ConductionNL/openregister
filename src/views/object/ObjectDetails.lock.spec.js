@@ -89,6 +89,16 @@ describe('ObjectDetails lock', () => {
 		expect(lockOf()).toBeNull()
 	})
 
+	it('leaves out the until part for a lock taken without a duration, never \'Invalid Date\'', () => {
+		const notice = (lock) => ObjectDetails.computed.lockNotice.call({ lockInfo: lock })
+		expect(notice({ user: 'e2e-other' })).toBe('This object is locked by {user}')
+		expect(notice({ user: 'e2e-other', process: 'review', expiration: null })).toBe('This object is locked by {user} for process {process}')
+		expect(notice({ user: 'e2e-other', expiration: 'not a date' })).toBe('This object is locked by {user}')
+		expect(notice(LOCK)).toBe('This object is locked by {user} for process {process} until {date}')
+		expect(notice({ user: 'e2e-other', expiration: LOCK.expiration })).toBe('This object is locked by {user} until {date}')
+		expect(notice(null)).toBe('')
+	})
+
 	it('unlocks through the record\'s own route and shows it released', async () => {
 		objectStore.objectItem = { title: 'x', '@self': { id: 'u1', register: 4, schema: 7, locked: LOCK } }
 		axios.post.mockResolvedValue({ data: {} })

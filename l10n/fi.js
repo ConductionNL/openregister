@@ -4837,6 +4837,8 @@ OC.L10N.register(
     "This message is not part of a conversation" : "Tämä viesti ei kuulu keskusteluun",
     "This migration pack does not exist." : "Tätä migraatiopakettia ei ole olemassa.",
     "This object has no materialised attribute-provenance map." : "Tällä objektilla ei ole materialisoitua ominaisuuksien alkuperäkarttaa.",
+    "This object is locked by {user}" : "Tämän objektin on lukinnut {user}",
+    "This object is locked by {user} for process {process}" : "Tämän objektin on lukinnut {user} prosessia {process} varten",
     "This object is locked by {user} for process {process} until {date}" : "Tämän objektin on lukinnut {user} prosessia {process} varten {date} asti",
     "This object is locked by {user} until {date}" : "Tämän objektin on lukinnut {user} {date} asti",
     "This operation may take some time to complete." : "Tämä voi kestää hetken.",
