@@ -1235,3 +1235,7 @@ Fix: resolve each conflict to main's side (git checkout --theirs), then diff vs 
 - Symptom: ChatStreamControllerStreamGoldenTest 'OK, but there were issues' with 'fopen(php://memory): ... ChatGoldenInput::stream_open call failed'; then FilesCreateFromUrlTest (or another fopen('php://memory') test) errors 'fwrite(): Argument #1 must be of type resource' in the same run.
 - Cause: a case fails assertSame, but PHPUnit's diff builder cannot open php://memory while the test wrapper is registered, so the failure shows as a warning. A mapper method the controller now calls (e.g. insert -> start()) is not stubbed.
 - Fix: stub the new method in the golden, recording the same fields so the fixture stays unchanged (#14599 0e5e171e). Run with --display-warnings to see which cases.
+## Main 50832e2e fails modularity --check on its own (or-fix-1, 11 Dec)
+- Symptom: python3 tools/sig/modularity_check.py --check on plain main prints 'new in Kernel: lib/Service/Object/DraftOwner.php' and '24 entries of exposed_files gone'.
+- Cause: a main merge moved DraftOwner to Kernel in component-map.csv without re-recording tools/sig/modularity-baseline.json.
+- Fix: in a PR that owns the baseline: take main's json (--theirs), --write-baseline on the merged tree, --check, commit with the merge (absorbs DraftOwner too; #14351 19032dac, #14652 3105e130). A PR that does not own the baseline inherits it; do not touch the json.
