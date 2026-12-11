@@ -74,7 +74,7 @@ use ReflectionMethod;
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
  * @uses   \OCA\OpenRegister\Service\AnonymousEvaluationContext
  * @uses   \OCA\OpenRegister\Service\Audit\AuditAggregationService
- * @uses   \OCA\OpenRegister\Service\Audit\AuditCategory
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\AuditCategory
  * @uses   \OCA\OpenRegister\Service\Audit\AuditRowAttribution
  * @uses   \OCA\OpenRegister\Service\Audit\AuditTrailCollaborators
  * @uses   \OCA\OpenRegister\Service\Audit\OrganisationContextAttribution
