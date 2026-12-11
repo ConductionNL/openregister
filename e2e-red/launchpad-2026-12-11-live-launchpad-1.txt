@@ -1,0 +1,20 @@
+# live-launchpad-1, 11 Dec 2026 01:15Z-04:10Z (session-20261211T011503-83e1a6a6). Own rig: NC 34.0.7 + PostgreSQL 16, php -S :8080 (8 workers, pcov off, router), APCu local + Redis distributed/locking (Redis from 03:15Z), brute force + ratelimit off; OpenRegister main 64f39e8a, launchpad MAIN (app build 0e57370e; only test files changed after), plus Deck 1.18.7, Talk 24.0.9 (appstore tarballs), dossiq development 07e6a027, integriq development fed5729. Playwright 1.65.2 (chromium-1255 in ~/pw-browsers), --workers=1.
+## MERGED (main, all spec-only, live green):
+- #4030 video-widget-files:212 'Detected: Nextcloud file' sentence case (12/12)
+- #4039 integrations-page header: needs integriq; ran 4/4 with integriq
+- #4040 widget-picker-miniatures:111 with Talk/dossiq/integriq every sample renders; request guard skipped static app icons (Talk's dashboard-widget icon_url) (3/3)
+- #4041 assigned-cases-widget:130 form uses CnRegisterSchemaSelect (titles), not text boxes (2 passed, 1 skipped by design)
+- #4042 + #4043 live-data-tile-widget: EgressGuard needs allowed_sites_reach_private=yes + mode != all (REQ-ASET-022) -> spec opens/restores it; :744 expects the REQ-ASET-023 blocked-site notice (14 passed, 1 skipped by design; was 3 passed / 12 skipped)
+- #4044 support/privateHatch.ts for live-tile-lists, service-health-ping, tiles-form-board-sync (22 passed; was 7 passed / 15 skipped)
+- #4050 text-display-widget{,-markdown,-table,-table-editor}: edit Save is cn-widget-style-save (#3902) (88/88; were 13 red)
+- #4051 widgets-tile-type:44 tile card opens its form on a click (nextcloud-vue#3271) (3/3)
+## Sweeps on main (no app reds found):
+- 22 files touched since 10 Dec 23:59Z + widget-menu specs: 238 passed / 2 skipped
+- 30 more widget-menu (menuitem) files after #4026: 225 passed / 14 skipped / 4 red = integrations-page without integriq (then green with it)
+- 17 Deck/Talk/dossiq/integriq files: 78 passed / 13 skipped / 1 red (assigned-cases, fixed)
+- scheduled-exports-delivery, iframe-embed-widget, clock-weather-widgets, recent-work-and-web-search: 37 passed / 1 fixme (clock discovery, deliberate)
+- s* .. z* (45 files not run above): 250 passed / 3 skipped / 14 red (all fixed by #4050 #4051)
+- header-search-is-core 4/4 with Deck; dashboard-title-widget 6/6.
+## Newman on main: launchpad 256/0, flows 525/0, reach-read 798/0, weather 50/0, reach-write 955/2 (RIG: Playwright global setup leaves allowUserDashboards on).
+## RIG NOTES for live lanes: service-health-ping refresh-job test needs Redis as memcache.distributed (the occ job must see the web's cached readings; APCu-only rigs red it). Fixture-fed specs now open LaunchPad's private-address hatch themselves; Nextcloud's allow_local_remote_servers must still be true.
+## Not covered by me: k* .. r* (live-launchpad-2's sweep).
