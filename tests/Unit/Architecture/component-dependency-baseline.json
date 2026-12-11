@@ -5,7 +5,7 @@
   "or a file naming OCA\\OpenRegister\\AppInfo\\ that is not listed here. Entries that no longer occur are",
   "allowed; a cleanup PR regenerates the file to shrink it. Never add an entry to get a green build."
  ],
- "generated_on": "babd60c1e7a8",
+ "generated_on": "8433c0822143",
  "components": "sigrid.components.yaml",
  "scope_excludes": [
   ".*/[.]cache/.*",
@@ -139,7 +139,6 @@
  "forbidden_edges": [
   "lib/AppHost/Scheduling/ApplicationRegister.php -> lib/Db/SchemaCatalogInterface.php",
   "lib/AppHost/Scheduling/CompiledScheduleFlow.php -> lib/AppHost/Scheduling/ScheduleDescriptor.php",
-  "lib/AppHost/Scheduling/ScheduleAuditTrail.php -> lib/Db/AuditTrailMapper.php",
   "lib/AppHost/Scheduling/ScheduleFlowSync.php -> lib/AppHost/Scheduling/CronScheduleEvaluator.php",
   "lib/AppHost/Scheduling/ScheduleFlowSync.php -> lib/AppHost/Scheduling/ScheduleActionNodes.php",
   "lib/AppHost/Scheduling/ScheduleFlowSync.php -> lib/AppHost/Scheduling/ScheduleDescriptor.php",
@@ -1483,7 +1482,6 @@
   "lib/Service/Interaction/FavouriteService.php -> lib/Service/Interaction/AddressedObject.php",
   "lib/Service/Interaction/FavouriteServiceInterface.php -> lib/Service/Interaction/AddressedObject.php",
   "lib/Service/Interaction/ReadHistoryService.php -> lib/Db/AuditTrailMapperInterface.php",
-  "lib/Service/Interaction/ReadHistoryService.php -> lib/Service/ProcessingLogService.php",
   "lib/Service/Interaction/ReadHistoryService.php -> lib/Service/ProcessingRead.php",
   "lib/Service/Interaction/ReadHistoryService.php -> lib/Service/SettingsServiceInterface.php",
   "lib/Service/Interaction/UnreadCountCalculator.php -> lib/Db/ObjectReadState.php",
