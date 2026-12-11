@@ -5,7 +5,7 @@
   "or a file naming OCA\\OpenRegister\\AppInfo\\ that is not listed here. Entries that no longer occur are",
   "allowed; a cleanup PR regenerates the file to shrink it. Never add an entry to get a green build."
  ],
- "generated_on": "f6e871b0ea9e",
+ "generated_on": "9095991482fb",
  "components": "sigrid.components.yaml",
  "scope_excludes": [
   ".*/[.]cache/.*",
@@ -1246,7 +1246,6 @@
   "lib/Service/Calendar/ObjectCalendarFeedService.php -> lib/Service/Calendar/ObjectDateEvents.php",
   "lib/Service/CalendarEventService.php -> lib/Service/LinkSessionRuntime.php",
   "lib/Service/CalendarLinkService.php -> lib/Service/LinkSessionRuntime.php",
-  "lib/Service/CaseTokenService.php -> lib/Notifications/Service/Timeline/PublicTimelineInterface.php",
   "lib/Service/CaseTokenService.php -> lib/Service/ObjectService.php",
   "lib/Service/ComplianceServiceRegistrar.php -> lib/Db/DbRegistrar.php",
   "lib/Service/Config/BundleCrossingGuard.php -> lib/Service/Rbac/CrossOrganisationMarkerChange.php",
@@ -1698,7 +1697,6 @@
   "lib/Service/Settings/SettingsAuditTrail.php -> lib/Service/Rbac/SettingsChangeAuditor.php",
   "lib/Service/SettingsService.php -> lib/Db/MagicMapperInterface.php",
   "lib/Service/SettingsService.php -> lib/Service/SettingsServiceInterface.php",
-  "lib/Service/Sharing/AccessLinkReaderFilters.php -> lib/Notifications/Service/Timeline/PublicTimelineInterface.php",
   "lib/Service/ShippedBaseline/ShippedConfigurationGuard.php -> lib/Db/AuditTrail.php",
   "lib/Service/ShippedBaseline/ShippedConfigurationGuard.php -> lib/Db/AuditTrailMapperInterface.php",
   "lib/Service/Survey/SurveyRecords.php -> lib/Db/SchemaCatalogInterface.php",

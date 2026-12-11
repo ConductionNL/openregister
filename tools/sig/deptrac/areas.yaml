@@ -89,8 +89,6 @@ deptrac:
             - type: directory
               value: 'lib/Lifecycle/LifecycleInputsInterface[.]php$'
             - type: directory
-              value: 'lib/Notifications/Service/TimelineVisibilityServiceInterface[.]php$'
-            - type: directory
               value: 'lib/Search/Service/ViewAudience[.]php$'
             - type: directory
               value: 'lib/Search/Service/ViewDefinition[.]php$'
@@ -6921,6 +6919,8 @@ deptrac:
           value: 'lib/Notifications/Service/TimelineVisibilityPlatform[.]php$'
         - type: directory
           value: 'lib/Notifications/Service/TimelineVisibilityService[.]php$'
+        - type: directory
+          value: 'lib/Notifications/Service/TimelineVisibilityServiceInterface[.]php$'
         - type: directory
           value: 'lib/Notifications/Service/GraphQL/[^/]*$'
         - type: directory
