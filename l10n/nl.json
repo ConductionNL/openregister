@@ -3809,7 +3809,10 @@
         "Object \"%s\" is not a party: its schema declares no party model": "Object \"%s\" is geen partij: het schema declareert geen partijmodel",
         "The conversation with UUID %s does not exist": "Het gesprek met UUID %s bestaat niet",
         "The agent with UUID %s does not exist": "De agent met UUID %s bestaat niet",
-        "You do not hold the special right %s in this organisation": "Je hebt het bijzondere recht %s niet in deze organisatie"
+        "You do not hold the special right %s in this organisation": "Je hebt het bijzondere recht %s niet in deze organisatie",
+        "The schedule of %s was switched off": "Het schema van %s is uitgezet",
+        "The schedule of flow %1$s was switched off because its runs cannot be attributed to an account: %2$s": "Het schema van flow %1$s is uitgezet omdat de runs niet aan een account kunnen worden toegeschreven: %2$s",
+        "Open flow": "Flow openen"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

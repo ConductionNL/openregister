@@ -17,7 +17,7 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-register-schema-and-object-count-metrics
+ * @spec openspec/specs/production-observability/spec.md#requirement-register-schema-and-object-count-metrics
  */
 
 declare(strict_types=1);
@@ -42,7 +42,7 @@ use RuntimeException;
  * register or schema no longer exists. Label values are the numeric register and schema ids.
  * A count that cannot be made publishes no samples, with a warning, never a false zero.
  *
- * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-register-schema-and-object-count-metrics
+ * @spec openspec/specs/production-observability/spec.md#requirement-register-schema-and-object-count-metrics
  */
 class ObjectCountMetricsProvider implements IMetricsProvider {
 
@@ -86,7 +86,7 @@ class ObjectCountMetricsProvider implements IMetricsProvider {
 	 *
 	 * @return array<int, MetricSample>
 	 *
-	 * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-register-schema-and-object-count-metrics
+	 * @spec openspec/specs/production-observability/spec.md#requirement-register-schema-and-object-count-metrics
 	 */
 	public function metrics(): array {
 		return [

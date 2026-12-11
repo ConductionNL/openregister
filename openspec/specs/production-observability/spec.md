@@ -363,12 +363,18 @@ The system SHALL register an `OCP\Dashboard\IWidget` that displays key OpenRegis
 #### Scenario: Dashboard widget links to detailed metrics
 - **GIVEN** the admin sees a high error count on the dashboard widget
 - **WHEN** the admin clicks the error count
-- **THEN** the system MUST navigate to the OpenRegister admin panel with the monitoring tab active
+- **THEN** the system MUST navigate to the OpenRegister admin panel with the monitoring tab active (`/settings/admin/openregister#monitoring`)
 
-#### Scenario: Nextcloud OCS monitoring endpoint integration
-- **GIVEN** Nextcloud exposes `/ocs/v2.php/apps/serverinfo/api/v1/info` for server monitoring
-- **WHEN** an external monitoring tool queries this endpoint
-- **THEN** OpenRegister's health status SHOULD be included in the response as an additional section
+#### Scenario: The monitoring tab shows health, the last request window and how metrics are reached
+- **GIVEN** an admin opens the Monitoring tab of the OpenRegister admin page (board `openregister/OrAdminMonitoring`)
+- **WHEN** the tab loads
+- **THEN** it MUST show the `/api/health` checks with their outcome, also when health answers 503
+- **AND** it MUST show the last judged request window (requests, server errors, average response time) with each alert threshold and whether the window crossed it, or say that nothing was measured yet
+- **AND** it MUST show the object, register and schema totals
+- **AND** it MUST show the metrics endpoint address, whether a metrics token is set and how many address ranges are allowed, never the token itself
+- **AND** the figures MUST come from an admin-only endpoint (`GET /api/monitoring`); a non-admin is refused
+
+Dropped (Ruben, 10 Dec 2026): the scenario that added OpenRegister's health to serverinfo's OCS response. serverinfo's `ApiController::info()` returns a fixed array and dispatches no event an app can extend, so outside monitors read `/api/health`, `/api/ready` and `/api/metrics` directly.
 
 ### Requirement: Per-Entity Statistics and Endpoint Delivery-Log API
 
