@@ -23,13 +23,14 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Rbac;
 
 use OCA\OpenRegister\Exception\ViewAlertRecipientException;
+use OCA\OpenRegister\Kernel\Contracts\Core\ViewerReachInterface;
 
 /**
  * The caller's reach over a saved view, and the checks the view endpoints and alert listeners run with it.
  *
  * Bound to ViewerReachResolver in ContractBindings.
  */
-interface ViewerReachCheckInterface {
+interface ViewerReachCheckInterface extends ViewerReachInterface {
 
 	/**
 	 * The signed-in caller's uid, or an empty string when nobody is signed in.

@@ -12,6 +12,8 @@ use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Search\Listener\AggregationThresholdListener;
 use OCA\OpenRegister\Search\Service\Aggregation\ThresholdEvaluationService;
+use OCA\OpenRegister\Service\Deferral\DeferralOptions;
+use OCA\OpenRegister\Service\Deferral\DeferredEntry;
 use OCA\OpenRegister\Service\Deferral\ListenerDeferralService;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -67,15 +69,15 @@ class AggregationThresholdListenerTest extends TestCase {
 
 		// The heavy evaluation must NOT run on the request path.
 		$this->evaluator->expects($this->never())->method('evaluateSchema');
-		$this->deferral->expects($this->once())->method('defer')
+		$this->deferral->expects($this->once())->method('deferEntry')
 			->willReturnCallback(
-				function (string $jobClass, array $entry, int $chunkSize, ?string $dedupeKey): void {
-					$this->assertSame(AggregationThresholdJob::class, $jobClass);
-					$this->assertSame('obj-1', $entry['uuid']);
-					$this->assertSame('test-register', $entry['register']);
-					$this->assertSame('test-schema', $entry['schema']);
+				function (DeferredEntry $deferred, DeferralOptions $options): void {
+					$this->assertSame(AggregationThresholdJob::class, $deferred->jobClass);
+					$this->assertSame('obj-1', $deferred->entry['uuid']);
+					$this->assertSame('test-register', $deferred->entry['register']);
+					$this->assertSame('test-schema', $deferred->entry['schema']);
 					// Bulk saves of one schema coalesce to one evaluation.
-					$this->assertSame('test-register|test-schema', $dedupeKey);
+					$this->assertSame('test-register|test-schema', $options->dedupeKey);
 				}
 			);
 
@@ -91,7 +93,7 @@ class AggregationThresholdListenerTest extends TestCase {
 		// Deleted entities are not re-fetchable by a job — evaluate now.
 		$this->evaluator->expects($this->once())->method('evaluateSchema')
 			->with($schema, $object);
-		$this->deferral->expects($this->never())->method('defer');
+		$this->deferral->expects($this->never())->method('deferEntry');
 
 		$this->makeListener()->handle(new ObjectDeletedEvent($object));
 	}
@@ -104,7 +106,7 @@ class AggregationThresholdListenerTest extends TestCase {
 
 		$this->evaluator->expects($this->once())->method('evaluateSchema')
 			->with($schema, $object);
-		$this->deferral->expects($this->never())->method('defer');
+		$this->deferral->expects($this->never())->method('deferEntry');
 
 		$this->makeListener()->handle(new ObjectUpdatedEvent($object, $object));
 	}
@@ -115,7 +117,7 @@ class AggregationThresholdListenerTest extends TestCase {
 		$this->evaluator->method('hasThresholdNotifications')->willReturn(false);
 
 		$this->evaluator->expects($this->never())->method('evaluateSchema');
-		$this->deferral->expects($this->never())->method('defer');
+		$this->deferral->expects($this->never())->method('deferEntry');
 
 		$this->makeListener()->handle(new ObjectUpdatedEvent($object, $object));
 	}
@@ -125,7 +127,7 @@ class AggregationThresholdListenerTest extends TestCase {
 		$this->schemaMapper->method('find')->willThrowException(new \RuntimeException('missing'));
 
 		$this->evaluator->expects($this->never())->method('evaluateSchema');
-		$this->deferral->expects($this->never())->method('defer');
+		$this->deferral->expects($this->never())->method('deferEntry');
 
 		$this->makeListener()->handle(new ObjectUpdatedEvent($object, $object));
 	}
