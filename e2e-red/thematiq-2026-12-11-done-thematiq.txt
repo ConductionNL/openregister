@@ -1,0 +1,4 @@
+# done-thematiq cloud, 11 Dec 2026 00:47-01:36Z. Sandbox: NC 34.0.7 + PostgreSQL 16 + Redis + APCu, nginx + php-fpm 8.3 (:8095), php8.3-imagick with the SVG coder, OpenRegister main f458e6de, thematiq main 34153da7 (#3251). Full suite, workers 1, PW_RETRIES=1, --global-timeout=0, Playwright 1.65.1 on the preinstalled Chromium.
+# Result: 670 passed, 0 failed, 0 flaky, 15 skipped (48.0 min). Skips are all conditional on apps the sandbox does not run: Calendar (calendar-head-boards x4), Deck (header-local-search x2), Mail/Calendar/Deck (same-shell-every-page x3, workplace-live-look x2), more than 9 apps (apps-menu-walkthrough x2, apps-menu-ordered-list x1), token-set-contrast-audit x1.
+# Newman, same stack: thematiq 85 requests / 181 assertions, api-read 188/454, api-write-guards 169/487, api-flows 37/68: 479 requests, 1190/1190 assertions, 0 failed.
+# Vitest on main: 300 files, 3487/3487.
