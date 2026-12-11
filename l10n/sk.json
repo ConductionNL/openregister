@@ -3535,7 +3535,10 @@
         "Object \"%s\" is not a party: its schema declares no party model": "Objekt „%s“ nie je strana: jeho schéma nedeklaruje žiadny model strany",
         "The conversation with UUID %s does not exist": "Konverzácia s UUID %s neexistuje",
         "The agent with UUID %s does not exist": "Agent s UUID %s neexistuje",
-        "You do not hold the special right %s in this organisation": "V tejto organizácii nemáte osobitné právo %s"
+        "You do not hold the special right %s in this organisation": "V tejto organizácii nemáte osobitné právo %s",
+        "The schedule of %s was switched off": "Plán %s bol vypnutý",
+        "The schedule of flow %1$s was switched off because its runs cannot be attributed to an account: %2$s": "Plán toku %1$s bol vypnutý, pretože jeho behy nemožno priradiť žiadnemu účtu: %2$s",
+        "Open flow": "Otvoriť tok"
     },
     "pluralForm": "nplurals=4; plural=(n % 1 == 0 && n == 1 ? 0 : n % 1 == 0 && n >= 2 && n <= 4 ? 1 : n % 1 != 0 ? 2: 3);",
     "plurals": {

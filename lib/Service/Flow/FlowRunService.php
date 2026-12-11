@@ -41,6 +41,7 @@ use OCA\OpenRegister\Exception\FlowRunExpired;
 use OCA\OpenRegister\Service\Delegation\DelegationRefused;
 use OCA\OpenRegister\Service\Delegation\DelegationService;
 use OCA\OpenRegister\Service\ObjectAction\ObjectActionSecrets;
+use OCP\Notification\IManager as INotificationManager;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -79,6 +80,14 @@ class FlowRunService implements FlowRunServiceInterface {
 	 * @var integer
 	 */
 	private const DEFAULT_MAX_RUNTIME_MINUTES = 60;
+
+	/**
+	 * The notification a flow's owner gets when its schedule is switched off;
+	 * equal to FlowSubjectRenderer::SUBJECT_SCHEDULE_DISABLED (pinned by a test).
+	 *
+	 * @var string
+	 */
+	public const SUBJECT_SCHEDULE_DISABLED = 'flow_schedule_disabled';
 
 	/**
 	 * The acting-identity scope handed to every dispatcher this service builds.
@@ -386,11 +395,16 @@ class FlowRunService implements FlowRunServiceInterface {
 			$flow->setStatus(Flow::STATUS_ERROR);
 			$flow->setStatusMessage($refusal->getMessage());
 
+			$switchedOff = ($refusal->getTrigger() === 'schedule' && (bool) $flow->getEnabled() === true);
 			if ($refusal->getTrigger() === 'schedule') {
 				$flow->setEnabled(false);
 			}
 
 			$mapper->update($flow);
+
+			if ($switchedOff === true) {
+				$this->notifyScheduleSwitchedOff(flow: $flow, refusal: $refusal);
+			}
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				message: '[FlowRunService] Could not record the unattributed refusal on the flow: ' . $e->getMessage(),
@@ -403,6 +417,62 @@ class FlowRunService implements FlowRunServiceInterface {
 		}//end try
 
 	}//end recordUnattributed()
+
+	/**
+	 * Tell the flow's owner that its schedule was switched off, and why.
+	 *
+	 * Only on the tick that switches it off: the flow is disabled from then on,
+	 * so this is sent once, not on every tick. A flow without an owner has
+	 * nobody to tell; its status message is the record.
+	 *
+	 * Best-effort, like the recording it follows: a notification that cannot be
+	 * sent must not undo the disable.
+	 *
+	 * @param Flow             $flow    The flow whose schedule was switched off.
+	 * @param FlowUnattributed $refusal The refusal, carrying the reason.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md
+	 */
+	private function notifyScheduleSwitchedOff(Flow $flow, FlowUnattributed $refusal): void {
+		$owner = (string) $flow->getOwner();
+		if ($owner === '') {
+			return;
+		}
+
+		$name = (string) $flow->getName();
+		if ($name === '') {
+			$name = $refusal->getFlowId();
+		}
+
+		try {
+			$manager = $this->container->get(INotificationManager::class);
+			$notification = $manager->createNotification();
+			$notification->setApp('openregister')
+				->setUser($owner)
+				->setDateTime(new DateTime())
+				->setObject(type: 'flow', id: $refusal->getFlowId())
+				->setSubject(
+					subject: self::SUBJECT_SCHEDULE_DISABLED,
+					parameters: [
+						'flowId' => $refusal->getFlowId(),
+						'flow' => $name,
+						'reason' => $refusal->getMessage(),
+					]
+				);
+			$manager->notify($notification);
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				message: '[FlowRunService] Could not tell the flow owner its schedule was switched off: ' . $e->getMessage(),
+				context: [
+					'file' => __FILE__,
+					'line' => __LINE__,
+					'flow' => $refusal->getFlowId(),
+				]
+			);
+		}//end try
+	}//end notifyScheduleSwitchedOff()
 
 
 	/**

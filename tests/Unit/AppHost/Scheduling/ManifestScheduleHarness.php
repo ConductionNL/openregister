@@ -65,6 +65,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IAppConfig;
 use OCP\IUser;
+use OCP\IUserManager;
 use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -483,12 +484,32 @@ abstract class ManifestScheduleHarness extends TestCase {
 					'OCA\OpenRegister\Db\FlowMapper',
 					\OCA\OpenRegister\Db\FlowMapperInterface::class => $flowMapper,
 					IUserSession::class => $this->createConfiguredMock(IUserSession::class, ['getUser' => $this->user()]),
+					IUserManager::class => $this->accounts(),
 					default => throw new DoesNotExistException($id),
 				};
 			}
 		);
 
 		return $container;
+	}
+
+	/**
+	 * The user accounts: every identity the harness names is a live, enabled account.
+	 *
+	 * @return IUserManager&MockObject The user manager.
+	 */
+	private function accounts(): IUserManager&MockObject {
+		$accounts = $this->createMock(originalClassName: IUserManager::class);
+		$accounts->method('get')->willReturnCallback(
+			function (string $uid): IUser {
+				$user = $this->createMock(originalClassName: IUser::class);
+				$user->method('getUID')->willReturn($uid);
+				$user->method('isEnabled')->willReturn(true);
+				return $user;
+			}
+		);
+
+		return $accounts;
 	}
 
 	/**
