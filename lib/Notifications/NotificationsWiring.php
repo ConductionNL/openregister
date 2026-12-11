@@ -27,6 +27,8 @@ use OCA\OpenRegister\Kernel\Contracts\EntryClosureCheckInterface;
 use OCA\OpenRegister\Kernel\Contracts\NotificationPreferencesInterface;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\MailOptOutInterface;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\MessageAudienceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRulesInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectTimelineInterface;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\MessageChannelsInterface;
 use OCA\OpenRegister\Notifications\Db\NotificationHistoryMapper;
 use OCA\OpenRegister\Notifications\Db\NotificationHistoryMapperInterface;
@@ -76,6 +78,8 @@ use OCA\OpenRegister\Notifications\Service\Notification\TaskTransitionNotifierIn
 use OCA\OpenRegister\Notifications\Service\ObjectPresenceTracker;
 use OCA\OpenRegister\Notifications\Service\PresenceService;
 use OCA\OpenRegister\Notifications\Service\PresenceServiceInterface;
+use OCA\OpenRegister\Notifications\Service\NotificationRules;
+use OCA\OpenRegister\Notifications\Service\ObjectTimeline;
 use OCA\OpenRegister\Notifications\Service\TimelineVisibilityService;
 use OCA\OpenRegister\Notifications\Service\TimelineVisibilityServiceInterface;
 use OCA\OpenRegister\Notifications\Service\Timeline\PublicTimeline;
@@ -133,6 +137,8 @@ final class NotificationsWiring {
 		MessageChannelsInterface::class => MessageChannels::class,
 		MessageAudienceInterface::class => MessageAudience::class,
 		MailOptOutInterface::class => OptOutAuthority::class,
+		NotificationRulesInterface::class => NotificationRules::class,
+		ObjectTimelineInterface::class => ObjectTimeline::class,
 	];
 
 	/**
