@@ -45,7 +45,13 @@ final class BulkTranslationServiceTailTest extends TestCase {
 	 */
 	public function testAnObjectWithoutASchemaIsNotResolvable(): void {
 		$schemaMapper = $this->createMock(SchemaMapper::class);
-		$schemaMapper->expects($this->never())->method('find');
+		$asked = 0;
+		$schemaMapper->method('find')->willReturnCallback(
+			static function () use (&$asked): never {
+				$asked++;
+				throw new \RuntimeException('not looked up');
+			}
+		);
 		$provider = $this->createMock(TranslationProviderInterface::class);
 		$provider->expects($this->never())->method('translate');
 		$object = new ObjectEntity();
@@ -62,5 +68,6 @@ final class BulkTranslationServiceTailTest extends TestCase {
 			['translated' => [], 'skipped' => ['_global' => 'schema-not-resolvable']],
 			$service->translate(new ObjectTranslationRequest($object, 'nl', 'en'), null)
 		);
+		$this->assertSame(0, $asked);
 	}//end testAnObjectWithoutASchemaIsNotResolvable()
 }//end class
