@@ -192,6 +192,22 @@ class AnonymiqRegionDetector implements IImageRegionDetector {
 	}//end requestExternal()
 
 	/**
+	 * Anonymiq's answer for one image: from the configured external endpoint when there is one, else from the app.
+	 *
+	 * @param array<string, mixed> $params The request parameters.
+	 *
+	 * @return array<string, mixed> The answer.
+	 */
+	private function answerFor(array $params): array {
+		$external = $this->externalEndpoint();
+		if ($external !== null) {
+			return $this->requestExternal(external: $external, params: $params);
+		}
+
+		return $this->requester->request(appId: self::APP_ID, route: self::ROUTE, params: $params);
+	}//end answerFor()
+
+	/**
 	 * Ask anonymiq for the regions of one image.
 	 *
 	 * @param string   $imageBytes The image.
@@ -205,13 +221,23 @@ class AnonymiqRegionDetector implements IImageRegionDetector {
 	 */
 	public function detect(string $imageBytes, ?int $page): array {
 		$params   = ['image' => base64_encode($imageBytes), 'page' => $page];
-		$external = $this->externalEndpoint();
-		if ($external !== null) {
-			$answer = $this->requestExternal(external: $external, params: $params);
-		} else {
-			$answer = $this->requester->request(appId: self::APP_ID, route: self::ROUTE, params: $params);
-		}
+		$answer   = $this->answerFor(params: $params);
+		$detector = $this->detectorOf(answer: $answer);
+		$regions  = $this->regionsOf(answer: $answer, source: $detector['name'].' '.$detector['version']);
 
+		return ['regions' => $regions, 'detector' => $this->aboutOf(detector: $detector)];
+	}//end detect()
+
+	/**
+	 * The detector block of an answer, refused without a name and a version.
+	 *
+	 * @param array<string, mixed> $answer The anonymiq answer.
+	 *
+	 * @return array<string, mixed> The detector block.
+	 *
+	 * @throws RuntimeException When name or version is missing.
+	 */
+	private function detectorOf(array $answer): array {
 		$detector = ($answer['detector'] ?? null);
 		if (is_array($detector) === false
 			|| is_string($detector['name'] ?? null) === false
@@ -220,12 +246,25 @@ class AnonymiqRegionDetector implements IImageRegionDetector {
 			throw new RuntimeException('anonymiq answered without detector.name and detector.version.');
 		}
 
+		return $detector;
+	}//end detectorOf()
+
+	/**
+	 * The regions of an answer, each checked and stamped with its source.
+	 *
+	 * @param array<string, mixed> $answer The anonymiq answer.
+	 * @param string               $source Detector name and version.
+	 *
+	 * @return list<array<string, mixed>> The regions.
+	 *
+	 * @throws RuntimeException When the list or one region is malformed.
+	 */
+	private function regionsOf(array $answer, string $source): array {
 		$regions = ($answer['regions'] ?? null);
 		if (is_array($regions) === false || array_is_list($regions) === false) {
 			throw new RuntimeException('anonymiq answered without a regions list.');
 		}
 
-		$source = $detector['name'] . ' ' . $detector['version'];
 		$out = [];
 		foreach ($regions as $index => $region) {
 			try {
@@ -235,18 +274,32 @@ class AnonymiqRegionDetector implements IImageRegionDetector {
 			}
 		}
 
-		$about = ['name' => $detector['name'], 'version' => $detector['version']];
-		if (array_key_exists('classes', $detector) === true) {
-			$classes = $detector['classes'];
-			if (is_array($classes) === false || array_is_list($classes) === false
-				|| count(array_filter($classes, static fn ($class): bool => is_string($class) === false)) > 0
-			) {
-				throw new RuntimeException('anonymiq answered detector.classes that is not a list of class names.');
-			}
+		return $out;
+	}//end regionsOf()
 
-			$about['classes'] = $classes;
+	/**
+	 * What the result says about the detector: name, version and its classes when given.
+	 *
+	 * @param array<string, mixed> $detector The checked detector block.
+	 *
+	 * @return array{name: string, version: string, classes?: list<string>} The detector.
+	 *
+	 * @throws RuntimeException When classes is not a list of class names.
+	 */
+	private function aboutOf(array $detector): array {
+		$about = ['name' => $detector['name'], 'version' => $detector['version']];
+		if (array_key_exists('classes', $detector) === false) {
+			return $about;
 		}
 
-		return ['regions' => $out, 'detector' => $about];
-	}//end detect()
+		$classes = $detector['classes'];
+		if (is_array($classes) === false || array_is_list($classes) === false
+			|| count(array_filter($classes, static fn ($class): bool => is_string($class) === false)) > 0
+		) {
+			throw new RuntimeException('anonymiq answered detector.classes that is not a list of class names.');
+		}
+
+		$about['classes'] = $classes;
+		return $about;
+	}//end aboutOf()
 }//end class

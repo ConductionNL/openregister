@@ -28,9 +28,9 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Collaboration;
 
 use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\ObjectPreviewInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Service\Reference\ObjectPreviewFormatterInterface;
 use OCP\Collaboration\Resources\IProvider;
 use OCP\Collaboration\Resources\IResource;
 use OCP\IURLGenerator;
@@ -71,18 +71,18 @@ class ObjectResourceProvider implements IProvider {
 	/**
 	 * Constructor.
 	 *
-	 * @param ObjectOperationsInterface       $objects     The object read path.
-	 * @param SchemaMapperInterface           $schemas     The schemas, for the opt-in.
-	 * @param ObjectPreviewFormatterInterface $formatter   The object's card: name, icon, link.
-	 * @param IURLGenerator                   $urls        Builds the object's reference address.
-	 * @param IUserSession                    $userSession The signed-in user.
+	 * @param ObjectOperationsInterface $objects     The object read path.
+	 * @param SchemaMapperInterface     $schemas     The schemas, for the opt-in.
+	 * @param ObjectPreviewInterface    $formatter   The object's card: name, icon, link.
+	 * @param IURLGenerator             $urls        Builds the object's reference address.
+	 * @param IUserSession              $userSession The signed-in user.
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		private readonly ObjectOperationsInterface $objects,
 		private readonly SchemaMapperInterface $schemas,
-		private readonly ObjectPreviewFormatterInterface $formatter,
+		private readonly ObjectPreviewInterface $formatter,
 		private readonly IURLGenerator $urls,
 		private readonly IUserSession $userSession,
 	) {
