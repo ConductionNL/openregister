@@ -90,6 +90,8 @@ For custom installations or when the App Store is unavailable.
 
 For development, testing, or evaluation purposes.
 
+> **Demos and local development only.** The Docker Compose stacks, the container image `ghcr.io/conductionnl/openregister` and the Helm chart in `charts/openregister` are not a production install. Production installs use the official Nextcloud images or the hosting party's Nextcloud chart, with OpenRegister installed from the Nextcloud App Store as an app.
+
 #### Quick Start
 
 ```bash
