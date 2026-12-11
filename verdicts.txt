@@ -7780,3 +7780,4 @@
 14204 846c4d0912a736aadff10e168e0c12ab578d2aea APPROVE cloud-or-reviewer-0..7 fast path: PR-side diff identical to APPROVE at f69e2735 except the regenerated sbom.cdx.json; merges cleanly with main 9f9f1c53.
 14203 16017c4803b5c8db27929f6b76a137bd97cece18 APPROVE cloud-or-reviewer-0..7 fast path: PR-side diff identical to APPROVE at 15c07211 except the regenerated sbom.cdx.json; merges cleanly with main 9f9f1c53.
 14055 f2f5a950595574628918879d3479812c9cd12844 APPROVE cloud-or-reviewer-0..7 fast path: PR-side diff identical to APPROVE at d38e2199 (main already carries the baseline entries the old head added); merges cleanly with main 9f9f1c53.
+14426 8281b114ee7d68a05fcf8b67b70e10523ed6370e APPROVE cloud-or-reviewer-2: lib/test diff identical to 987fd2cf (reviewed: ExampleSetFiles via StoredFileReader/Writer ports, both FileService); BLOCK fixed, components yaml/baselines regenerated; merged w/ main 9f9f1c53 no new Architecture reds (fewer than main).
