@@ -335,6 +335,17 @@ import {
 	sizeChartOptions as sizeChartConfig,
 } from '../register/detailChartOptions.js'
 
+/**
+ * The route's schema id as a number when it is a plain positive integer, else null (a uuid or slug).
+ *
+ * @param {string|number|undefined} routeId The `:id` route parameter.
+ * @return {number|null}
+ * @spec exclude UI plumbing — route parameter parsing
+ */
+export function numericRouteId(routeId) {
+	return /^[1-9][0-9]*$/.test(String(routeId ?? '')) ? Number(routeId) : null
+}
+
 export default {
 	name: 'SchemaDetails',
 	components: {
@@ -436,7 +447,22 @@ export default {
 	 * @return {Promise<void>}
 	 */
 	async mounted() {
+		// A deep link that names the schema by its numeric id needs nothing
+		// from the schema read to ask for the stats and charts: all three go
+		// out in one wave instead of two (a uuid or slug still waits).
+		const earlyId = numericRouteId(this.$route?.params?.id)
+		const early = earlyId !== null && !this.holdsRouteSchema()
+			? [
+				hasLoadedCharts(dashboardStore) ? null : dashboardStore.fetchAllChartData({ schemaId: earlyId }),
+				this.loadSchemaStats(earlyId),
+			]
+			: null
+
 		await this.loadRouteSchema()
+		if (early) {
+			await Promise.all(early)
+			return
+		}
 
 		// The charts (unless one is loaded already: the store starts with
 		// every chart key present and null, so a key count cannot tell, and
@@ -475,14 +501,7 @@ export default {
 		 */
 		async loadRouteSchema() {
 			const routeId = this.$route?.params?.id
-			if (!routeId) {
-				return
-			}
-			const current = schemaStore.schemaItem
-			const held = [current?.id, current?.uuid, current?.slug]
-				.filter((value) => value !== undefined && value !== null)
-				.map(String)
-			if (held.includes(String(routeId))) {
+			if (!routeId || this.holdsRouteSchema()) {
 				return
 			}
 			try {
@@ -491,6 +510,21 @@ export default {
 				// Without the schema its statistics cannot load either; say why there.
 				this.statsError = error.message
 			}
+		},
+
+		/**
+		 * Whether the store already holds the schema the `:id` route names (by id, uuid or slug).
+		 *
+		 * @spec openspec/specs/entity-management-modals/spec.md#requirement-a-schemas-fields-are-built-in-a-form-req-msr-004
+		 * @return {boolean}
+		 */
+		holdsRouteSchema() {
+			const routeId = this.$route?.params?.id
+			const current = schemaStore.schemaItem
+			return [current?.id, current?.uuid, current?.slug]
+				.filter((value) => value !== undefined && value !== null)
+				.map(String)
+				.includes(String(routeId))
 		},
 
 		/**
@@ -510,8 +544,8 @@ export default {
 		 * @spec exclude UI plumbing — delegates to the schema store stats fetch
 		 * @return {Promise<void>}
 		 */
-		async loadSchemaStats() {
-			if (!schemaStore.schemaItem?.id) {
+		async loadSchemaStats(id = schemaStore.schemaItem?.id) {
+			if (!id) {
 				return
 			}
 
@@ -519,9 +553,7 @@ export default {
 			this.statsError = null
 
 			try {
-				this.schemaStats = await schemaStore.getSchemaStats(
-					schemaStore.schemaItem.id,
-				)
+				this.schemaStats = await schemaStore.getSchemaStats(id)
 			} catch (error) {
 				console.error('Error loading schema stats:', error)
 				this.statsError = error.message

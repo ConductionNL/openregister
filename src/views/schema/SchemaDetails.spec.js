@@ -8,7 +8,7 @@
  * @copyright 2026 Conduction B.V.
  */
 import { flushPromises, mount } from '@vue/test-utils'
-import SchemaDetails from './SchemaDetails.vue'
+import SchemaDetails, { numericRouteId } from './SchemaDetails.vue'
 
 jest.mock('@nextcloud/l10n', () => ({
 	translate: (app, text) => text,
@@ -464,10 +464,62 @@ describe('SchemaDetails opened by a deep link', () => {
 		schemaStore.schemaItem = false
 		schemaStore.getSchema.mockRejectedValue(new Error('Not found'))
 
-		const vm = await mountOnRoute('99')
+		const vm = await mountOnRoute('missing-schema')
 
 		expect(vm.statsError).toBe('Not found')
 		expect(schemaStore.getSchemaStats).not.toHaveBeenCalled()
+	})
+
+	it('asks for the stats and the charts of a numeric route id together with the schema, not after it', async () => {
+		schemaStore.schemaItem = false
+		dashboardStore.chartData = {}
+		let schemaDone
+		schemaStore.getSchema.mockReturnValueOnce(new Promise((resolve) => { schemaDone = resolve }))
+
+		const mounting = mountOnRoute('12')
+		await Promise.resolve()
+
+		expect(schemaStore.getSchema).toHaveBeenCalledWith('12', { setItem: true })
+		expect(schemaStore.getSchemaStats).toHaveBeenCalledWith(12)
+		expect(dashboardStore.fetchAllChartData).toHaveBeenCalledWith({ schemaId: 12 })
+
+		schemaStore.schemaItem = { ...SCHEMA }
+		schemaDone(schemaStore.schemaItem)
+		await mounting
+
+		// Nothing is asked a second time once the schema is in.
+		expect(schemaStore.getSchemaStats).toHaveBeenCalledTimes(1)
+		expect(dashboardStore.fetchAllChartData).toHaveBeenCalledTimes(1)
+	})
+
+	it('still waits for the schema when the route names it by uuid or slug', async () => {
+		schemaStore.schemaItem = false
+		let schemaDone
+		schemaStore.getSchema.mockReturnValueOnce(new Promise((resolve) => { schemaDone = resolve }))
+
+		const mounting = mountOnRoute('person')
+		await Promise.resolve()
+
+		expect(schemaStore.getSchemaStats).not.toHaveBeenCalled()
+
+		schemaStore.schemaItem = { ...SCHEMA }
+		schemaDone(schemaStore.schemaItem)
+		await mounting
+
+		expect(schemaStore.getSchemaStats).toHaveBeenCalledWith(12)
+	})
+})
+
+describe('numericRouteId', () => {
+	it('reads a plain positive integer as the schema id', () => {
+		expect(numericRouteId('12')).toBe(12)
+		expect(numericRouteId(7)).toBe(7)
+	})
+
+	it('answers null for a uuid, a slug, zero, a padded number or no id', () => {
+		for (const id of ['b6c1d1d2-0000-4000-8000-000000000012', 'person', '0', '012', '1e3', ' 12', '', undefined, null]) {
+			expect(numericRouteId(id)).toBeNull()
+		}
 	})
 })
 

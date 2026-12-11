@@ -529,15 +529,21 @@ export const useDashboardStore = defineStore('dashboard', {
 		 * other read. A failed chart is logged like its own read and the others
 		 * are kept; the first failure is rethrown, as the per-chart reads did.
 		 *
+		 * A caller that knows the scope before the stores hold it (a schema
+		 * detail deep link names its schema id in the route) passes it as
+		 * `scope`, so the read need not wait for the schema read.
+		 *
+		 * @param {{registerId: (string|number|undefined), schemaId: (string|number|undefined)}} [scope] Scope that overrides the stores' active register and schema.
 		 * @return {Promise<void>}
 		 * @spec openspec/specs/built-in-dashboards/spec.md
 		 */
-		async fetchAllChartData() {
+		async fetchAllChartData(scope = {}) {
 			if (!CHART_PANELS.some((panel) => this.chartLoading[panel.key])) {
 				await fetchPanelsAtOnce(this, {
 					from: this.dateRange.from,
 					till: this.dateRange.till,
 					...scopeParams(),
+					...scope,
 				}, CHART_PANELS)
 				return
 			}

@@ -54,6 +54,18 @@ describe('fetchAllChartData', () => {
 		expect(store.statisticsData.auditTrailStats).toBeNull()
 	})
 
+	it('scopes the read to a schema the caller names before the store holds it', async () => {
+		axios.get.mockResolvedValue({
+			data: Object.fromEntries(CHART_KEYS.map((key) => [key, { status: 200, data: { labels: [key] } }])),
+		})
+		const store = useDashboardStore()
+
+		await store.fetchAllChartData({ schemaId: 12 })
+
+		const [, { params }] = axios.get.mock.calls[0]
+		expect(params).toEqual(expect.objectContaining({ registerId: 2, schemaId: 12, panels: CHART_KEYS.join(',') }))
+	})
+
 	it('keeps the charts that answered when one chart fails, and rethrows that failure', async () => {
 		axios.get.mockResolvedValue({
 			data: {
