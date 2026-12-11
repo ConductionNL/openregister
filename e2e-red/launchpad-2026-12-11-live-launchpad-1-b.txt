@@ -1,0 +1,9 @@
+# live-launchpad-1, 11 Dec 2026 05:15Z-06:10Z (session-20261211T051506-7d9dd1cd). Own rig: NC 34.0.7 + PostgreSQL 16, APCu + Redis, php -S :8095 (8 workers, 513M upload), OR main d41b6af6, launchpad main 314bd724, Playwright 1.65.2 (chromium 1255 linked to preinstalled 1243), --workers=1.
+# Scope: the k..z part of done-launchpad's 11 Dec 'Still red after pass 2' list (18 files, 114 tests): 91 passed / 8 failed / 15 did not run (serial after a red).
+## OPENED
+- #4057 spec-coverage.spec.ts:348 label widget: test asserted the bottom-left start-page rule that #3832 (#3757) dropped; now asserts openspec REQ-LBL-006 (centred, 12px padding, fills cell). 14/14. MERGE PLEASE queued (merge call refused for this lane).
+## Covered by live-launchpad-2's open PRs #4048/#4049 (MERGE PLEASE queued 03:58Z), not touched:
+- launchpad-ai-dashboard-assistant.spec.ts:195, launchpad-spend-analytics-widget.spec.ts:214, phone-hidden-widgets-many.spec.ts:147, phone-hidden-widgets-named.spec.ts:92 (+ the 15 did-not-run behind them).
+## SANDBOX (not app reds)
+- public-share-client-ip.spec.ts:315/:335/:356 red only with auth.bruteforce.protection.enabled=false; 5/5 green with it on.
+## GREEN on this rig (off the list): launchpad-adopt-or-abstractions-declared (2), -keys (1), legacy-widget-bridge (3), link-button-widget-form (14), nc-dashboard-widget (3), people-widget-enumeration (3), permissions-admin-default (1), public-start-page-default-app (2), scheduled-exports-delivery (2), scheduled-exports (3), setup-wizard-cli (6), setup-wizard (36).
