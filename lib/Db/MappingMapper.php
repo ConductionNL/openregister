@@ -26,6 +26,7 @@ namespace OCA\OpenRegister\Db;
 
 use DateTime;
 use OCA\OpenRegister\Db\Tenancy\TenancyServices;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\MappingLookupInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\Entity;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
@@ -67,7 +68,7 @@ use Symfony\Component\Uid\Uuid;
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  * Else clauses improve readability in find and update methods
  */
-class MappingMapper extends QBMapper implements MappingMapperInterface {
+class MappingMapper extends QBMapper implements MappingMapperInterface, MappingLookupInterface {
 	use MultiTenancyTrait;
 
 	/**

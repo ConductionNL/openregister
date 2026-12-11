@@ -27,6 +27,7 @@ use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\OrganisationMapperInterface;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\StoredFileWriterInterface;
 use OCA\OpenRegister\Service\File\FolderManagementHandler;
 use OCA\OpenRegister\Service\File\ObjectFileReader;
 use OCA\OpenRegister\Service\Object\CacheHandler;
@@ -115,7 +116,29 @@ final class ServiceRegistrar {
 				return $c->get(ObjectFileReader::class);
 			}
 		);
+
+		// Core's object-files role, answered by the file service. Resolved through the Kernel port the
+		// Files area binds, so Core names no Files class and every caller gets the same shared instance.
+		$context->registerService(ObjectFilesInterface::class, self::buildObjectFiles(...));
 	}//end registerRequestScoped()
+
+	/**
+	 * The object-files role: the shared service behind the Kernel stored-file port.
+	 *
+	 * @param ContainerInterface $container The container.
+	 *
+	 * @return ObjectFilesInterface
+	 *
+	 * @throws \LogicException When the port's service does not also offer the object-files role.
+	 */
+	private static function buildObjectFiles(ContainerInterface $container): ObjectFilesInterface {
+		$files = $container->get(StoredFileWriterInterface::class);
+		if ($files instanceof ObjectFilesInterface === false) {
+			throw new \LogicException('The stored-file port must resolve to a service that implements ObjectFilesInterface.');
+		}
+
+		return $files;
+	}//end buildObjectFiles()
 
 	/**
 	 * Register the replaceable seams and the services that cannot be autowired.
