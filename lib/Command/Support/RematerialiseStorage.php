@@ -26,53 +26,36 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Command\Support;
 
-use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
-use OCA\OpenRegister\Db\SchemaCatalogInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 
 /**
  * The registers, schemas and object stores the rematerialise-calculations command reads and writes.
  *
+ * The object rows are read through Core's object reader port, which the magic table
+ * mapper implements; the register and schema mappers are the Kernel ones.
+ *
  * @spec openspec/specs/computed-fields/spec.md
  */
 final class RematerialiseStorage {
-	/**
-	 * Register lookup mapper.
-	 *
-	 * @var RegisterMapperInterface
-	 */
-	public readonly RegisterMapperInterface $registerMapper;
-
-	/**
-	 * Schema lookup mapper.
-	 *
-	 * @var SchemaMapperInterface
-	 */
-	public readonly SchemaMapperInterface $schemaMapper;
-
-	/**
-	 * Magic table mapper for objects.
-	 *
-	 * @var MagicMapperInterface
-	 */
-	public readonly MagicMapperInterface $magicMapper;
 
 	/**
 	 * Bundle the services.
 	 *
-	 * @param SchemaCatalogInterface    $catalog       Register, schema and magic table mappers.
-	 * @param ObjectOperationsInterface $objectService Object persistence service.
+	 * @param RegisterMapperInterface   $registerMapper Register lookup mapper.
+	 * @param SchemaMapperInterface     $schemaMapper   Schema lookup mapper.
+	 * @param ObjectReaderInterface     $magicMapper    The magic table rows, through Core's object reader port.
+	 * @param ObjectOperationsInterface $objectService  Object persistence service.
 	 *
 	 * @spec openspec/specs/computed-fields/spec.md
 	 */
 	public function __construct(
-		SchemaCatalogInterface $catalog,
+		public readonly RegisterMapperInterface $registerMapper,
+		public readonly SchemaMapperInterface $schemaMapper,
+		public readonly ObjectReaderInterface $magicMapper,
 		public readonly ObjectOperationsInterface $objectService,
 	) {
-		$this->registerMapper = $catalog->registers();
-		$this->schemaMapper   = $catalog->schemas();
-		$this->magicMapper    = $catalog->tables();
 	}//end __construct()
 }//end class
