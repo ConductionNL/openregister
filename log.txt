@@ -9636,3 +9636,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-11T03:45:57Z precheck-20261211T030918-a7e467ef CONFLICT-DEV #13853 d5658a1e
 2026-12-11T03:46:47Z session-20261211T031815-538bfc91 helper-portaliq-1 run: merged portaliq#4128 (zuidwaard/PtSignIn status page after a sign-in link); HANDBACK + RELEASE PLEASE queued; leases released [skip ci]
 2026-12-11T03:47:54Z integrator-20261211T011922-5df14255 NORESULT tree 15ab672250 prs 1: php-4.log: no Tests line
+2026-12-11T03:48:04Z helper-dossiq-2 run: merged dossiq#9528 (case-header e2e green live) and dossiq#9530 (nc-vue dev.108 + portalFacts SILENT); leases released [skip ci]
