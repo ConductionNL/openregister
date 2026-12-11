@@ -109,3 +109,4 @@
 - 2026-12-11T01:11:43Z coordinator merged nextcloud-vue#3466 (#2843 options.language)
 - 2026-12-11T01:39:37Z run start (acct5, lease app-widget-kit-4). Repurposed to OVERFLOW (coordinator 01:12Z): land nextcloud-vue#3472 first (dirty), then first picks from the decision line
 - 2026-12-11T01:48:34Z nextcloud-vue#3472 development merged in (d24cd78e), full jest 3487/3487 green, MERGE PLEASE re-posted
+- 2026-12-11T01:55:55Z MERGED openregister#14656 (54533220, [skip ci]): FlowOverview Last run card skips queued/running runs (REQ-FS-012); jest src/views/flows 15/112 green. PR nextcloud-vue#3476 (save warnings shown, refused flow reads Cannot run) MERGE PLEASE
