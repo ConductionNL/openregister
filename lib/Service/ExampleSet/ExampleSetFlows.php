@@ -34,13 +34,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\ExampleSet;
 
-use DateTime;
 use OCA\OpenRegister\Db\Flow;
-use OCA\OpenRegister\Db\FlowMapper;
-use OCA\OpenRegister\Service\Flow\FlowService;
-use OCA\OpenRegister\Service\Flow\FlowVersionService;
-use OCA\OpenRegister\Service\OrganisationServiceInterface;
-use OCP\AppFramework\Db\DoesNotExistException;
+use OCA\OpenRegister\Kernel\Contracts\Processes\FlowDefinitionsInterface;
 use Psr\Container\ContainerInterface;
 use Throwable;
 
@@ -77,24 +72,6 @@ class ExampleSetFlows extends ExampleSetEngineRows {
 	 * What `{{flow:self}}` and `{{flow:self.uuid}}` fill to inside a flow, until the flow's uuid replaces it.
 	 */
 	private const OWN_UUID = '{{flow:self.uuid}}';
-
-	/**
-	 * The getters of a flow's declarable fields, in the order declared() compares them.
-	 */
-	private const DECLARED = [
-		'getName',
-		'getDescription',
-		'getTrigger',
-		'getTriggerRegister',
-		'getTriggerSchema',
-		'getCron',
-		'getExecutionMode',
-		'getNodes',
-		'getEdges',
-		'getAnnotations',
-		'getLimits',
-		'getApplicationSlug',
-	];
 
 	/**
 	 * The run fields a fragment may set.
@@ -360,69 +337,41 @@ class ExampleSetFlows extends ExampleSetEngineRows {
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragments-flow-may-name-its-application-and-be-switched-on
 	 */
 	public function write(ExampleSetRow $row): array {
-		$app    = $row->app;
-		$data   = $row->data;
-		$stored = null;
+		$data      = $row->data;
+		$uuid      = $this->newUuid();
+		$installed = false;
 		try {
-			$flow = new Flow();
-			$flow->setUuid($this->newUuid());
-			$flow->setApp($app);
-			$this->declare(flow: $flow, data: $data);
-			$flow->setEnabled(false);
-			$flow->setOwner(null);
-			$flow->setOrganisation($this->container->get(OrganisationServiceInterface::class)->getOrganisationForNewEntity());
-			$flow->setCreated(new DateTime());
-			$flow->setUpdated(new DateTime());
-
-			$stored  = $this->container->get(FlowMapper::class)->insert($flow);
-			$version = null;
+			// Stored disabled, owned by nobody personally, in the organisation a new entity gets.
+			$this->definitions()->install(definition: (['uuid' => $uuid] + $this->definition(data: $data, uuid: $uuid)), owner: $row->app);
+			$installed = true;
+			$version   = null;
 			if (($data['publish'] ?? true) === true) {
-				$version = $this->container->get(FlowVersionService::class)->publish(flow: $stored)->getVersion();
+				$version = $this->definitions()->publish(uuid: $uuid, shippedUpdate: false);
 			}
 
 			if (($data['enabled'] ?? false) === true) {
 				// Switched on only once published, so it runs the frozen graph.
-				$stored->setEnabled(true);
-				$stored = $this->container->get(FlowMapper::class)->update($stored);
+				$this->definitions()->update(uuid: $uuid, definition: ['enabled' => true]);
 			}
 
-			$entry = ['uuid' => (string) $stored->getUuid()] + $this->runs()->write(
+			$entry = ['uuid' => $uuid] + $this->runs()->write(
 				write: new ExampleSetRunsWrite(
-					flowUuid: (string) $stored->getUuid(),
+					flowUuid: $uuid,
 					version: $version,
 					runs: array_map(static fn (mixed $run): array => (array) $run, (array) ($data['runs'] ?? []))
 				)
 			);
 		} catch (Throwable $e) {
-			$this->dropDraft(flow: $stored);
+			if ($installed === true) {
+				// The write already reports its own refusal; a failed clean-up adds nothing the caller can act on.
+				$this->definitions()->remove(uuid: $uuid);
+			}
+
 			return ['error' => $e->getMessage(), 'entry' => null];
 		}
 
 		return ['error' => '', 'entry' => $entry];
 	}//end write()
-
-	/**
-	 * Delete the flow a refused write had already stored, so a refused publish leaves no draft behind
-	 * that no record holds and a later install would write beside.
-	 *
-	 * @param Flow|null $flow The stored flow, or null when the write failed before storing it.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-declare-flows
-	 */
-	private function dropDraft(?Flow $flow): void {
-		if ($flow === null) {
-			return;
-		}
-
-		try {
-			$this->container->get(FlowService::class)->deleteStored(flow: $flow);
-		} catch (Throwable) {
-			// The write already reports its own refusal; a failed clean-up adds nothing the caller can act on.
-			return;
-		}
-	}//end dropDraft()
 
 	/**
 	 * A refresh updates a held flow where it is, so its uuid (and the pages that
@@ -452,13 +401,12 @@ class ExampleSetFlows extends ExampleSetEngineRows {
 	public function update(array $entry, ExampleSetRow $row): array {
 		$data = $row->data;
 		$uuid = (string) ($entry['uuid'] ?? '');
-		$flow = $this->held(uuid: $uuid);
-		if ($flow === null) {
+		if ($this->definitions()->isStored(uuid: $uuid) === false) {
 			return $this->write(row: $row);
 		}
 
 		try {
-			$this->redeclare(flow: $flow, data: $data);
+			$this->redeclare(uuid: $uuid, data: $data);
 		} catch (Throwable $e) {
 			return ['error' => $e->getMessage(), 'entry' => null];
 		}
@@ -467,92 +415,51 @@ class ExampleSetFlows extends ExampleSetEngineRows {
 	}//end update()
 
 	/**
-	 * The held flow, or null when it does not exist; any other failure is thrown.
-	 *
-	 * @param string $uuid The flow's uuid.
-	 *
-	 * @return Flow|null
-	 */
-	private function held(string $uuid): ?Flow {
-		try {
-			return $this->container->get(FlowMapper::class)->findByUuid($uuid);
-		} catch (DoesNotExistException) {
-			return null;
-		}
-	}//end held()
-
-	/**
 	 * Set the declared fields on a held flow and, when one changed, store it and publish it again unless the
-	 * fragment says not to.
+	 * fragment says not to: the held flow is published already, so its changed head goes out as the next version.
 	 *
-	 * @param Flow                 $flow The held flow.
-	 * @param array<string, mixed> $data The filled fields.
+	 * @param string               $uuid The held flow's uuid.
+	 * @param array<string, mixed> $data The filled flow fields.
 	 *
 	 * @return void
 	 */
-	private function redeclare(Flow $flow, array $data): void {
-		if ($this->declare(flow: $flow, data: $data) === false) {
+	private function redeclare(string $uuid, array $data): void {
+		if ($this->definitions()->update(uuid: $uuid, definition: $this->definition(data: $data, uuid: $uuid)) === false) {
 			return;
 		}
 
-		$flow->setUpdated(new DateTime());
-		$this->container->get(FlowMapper::class)->update($flow);
 		if (($data['publish'] ?? true) === true) {
-			// The held flow is published already: its changed head goes out as the next version.
-			$this->container->get(FlowVersionService::class)->publishShippedUpdate(flow: $flow);
+			$this->definitions()->publish(uuid: $uuid, shippedUpdate: true);
 		}
 	}//end redeclare()
 
 	/**
-	 * Set the declared fields on a flow.
+	 * The declared fields a flow takes from its row, with the flow's own uuid where the row quoted itself: name,
+	 * description, trigger, execution mode (async when absent), steps, lines, annotations, limits and application.
 	 *
-	 * @param Flow                 $flow The flow.
-	 * @param array<string, mixed> $data The filled fields.
+	 * @param array<string, mixed> $data The filled flow fields.
+	 * @param string               $uuid The flow's uuid.
 	 *
-	 * @return bool Whether a field changed.
+	 * @return array<string, mixed>
 	 */
-	private function declare(Flow $flow, array $data): bool {
-		$before = $this->declared(flow: $flow);
-		$data   = $this->withOwnUuid(value: $data, uuid: (string) $flow->getUuid());
-		$this->declareTrigger(flow: $flow, data: $data);
-		$this->declareGraph(flow: $flow, data: $data);
+	private function definition(array $data, string $uuid): array {
+		$data = $this->withOwnUuid(value: $data, uuid: $uuid);
 
-		return $this->declared(flow: $flow) !== $before;
-	}//end declare()
-
-	/**
-	 * Set the declared name, description, trigger and execution mode on a flow.
-	 *
-	 * @param Flow                 $flow The flow.
-	 * @param array<string, mixed> $data The filled fields, the flow's own uuid in place.
-	 *
-	 * @return void
-	 */
-	private function declareTrigger(Flow $flow, array $data): void {
-		$flow->setName((string) $data['name']);
-		$flow->setDescription(($data['description'] ?? null));
-		$flow->setTrigger(($data['trigger'] ?? null));
-		$flow->setTriggerRegister(($data['triggerRegister'] ?? null));
-		$flow->setTriggerSchema(($data['triggerSchema'] ?? null));
-		$flow->setCron(($data['cron'] ?? null));
-		$flow->setExecutionMode((string) ($data['executionMode'] ?? Flow::MODE_ASYNC));
-	}//end declareTrigger()
-
-	/**
-	 * Set the declared steps, lines, annotations, limits and application on a flow.
-	 *
-	 * @param Flow                 $flow The flow.
-	 * @param array<string, mixed> $data The filled fields, the flow's own uuid in place.
-	 *
-	 * @return void
-	 */
-	private function declareGraph(Flow $flow, array $data): void {
-		$flow->setNodes((array) $data['nodes']);
-		$flow->setEdges((array) ($data['edges'] ?? []));
-		$flow->setAnnotations((array) ($data['annotations'] ?? []));
-		$flow->setLimits((array) ($data['limits'] ?? []));
-		$flow->setApplicationSlug(($data['applicationSlug'] ?? null));
-	}//end declareGraph()
+		return [
+			'name'            => (string) $data['name'],
+			'description'     => ($data['description'] ?? null),
+			'trigger'         => ($data['trigger'] ?? null),
+			'triggerRegister' => ($data['triggerRegister'] ?? null),
+			'triggerSchema'   => ($data['triggerSchema'] ?? null),
+			'cron'            => ($data['cron'] ?? null),
+			'executionMode'   => (string) ($data['executionMode'] ?? Flow::MODE_ASYNC),
+			'nodes'           => (array) $data['nodes'],
+			'edges'           => (array) ($data['edges'] ?? []),
+			'annotations'     => (array) ($data['annotations'] ?? []),
+			'limits'          => (array) ($data['limits'] ?? []),
+			'applicationSlug' => ($data['applicationSlug'] ?? null),
+		];
+	}//end definition()
 
 	/**
 	 * A filled value with the flow's own uuid where it quoted itself.
@@ -575,17 +482,6 @@ class ExampleSetFlows extends ExampleSetEngineRows {
 	}//end withOwnUuid()
 
 	/**
-	 * The declarable fields of a flow, as one comparable string.
-	 *
-	 * @param Flow $flow The flow.
-	 *
-	 * @return string
-	 */
-	private function declared(Flow $flow): string {
-		return (string) json_encode(value: array_map(static fn (string $getter): mixed => $flow->$getter(), self::DECLARED));
-	}//end declared()
-
-	/**
 	 * Whether a written flow is no longer there.
 	 *
 	 * @param array<string, mixed> $entry A record entry from write().
@@ -596,12 +492,10 @@ class ExampleSetFlows extends ExampleSetEngineRows {
 	 */
 	public function lost(array $entry): bool {
 		try {
-			$this->container->get(FlowMapper::class)->findByUuid((string) $entry['uuid']);
+			return $this->definitions()->isStored(uuid: (string) $entry['uuid']) === false;
 		} catch (Throwable) {
 			return true;
 		}
-
-		return false;
 	}//end lost()
 
 	/**
@@ -614,17 +508,21 @@ class ExampleSetFlows extends ExampleSetEngineRows {
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-declare-flows
 	 */
 	public function revert(array $entry): string {
-		try {
-			$flow = $this->container->get(FlowMapper::class)->findByUuid((string) $entry['uuid']);
-			$this->container->get(FlowService::class)->deleteStored(flow: $flow);
-		} catch (DoesNotExistException) {
-			return 'removed';
-		} catch (Throwable) {
+		if ($this->definitions()->remove(uuid: (string) $entry['uuid']) === false) {
 			return 'failed';
 		}
 
 		return 'removed';
 	}//end revert()
+
+	/**
+	 * The Processes port that installs, changes, publishes and removes flow definitions.
+	 *
+	 * @return FlowDefinitionsInterface
+	 */
+	private function definitions(): FlowDefinitionsInterface {
+		return $this->container->get(FlowDefinitionsInterface::class);
+	}//end definitions()
 
 	/**
 	 * The runs a flow carries.
