@@ -68,13 +68,4 @@ interface SemanticTypeResolverInterface {
 	 *   (Requirement: Resolution is null-safe across installed schemas)
 	 */
 	public function findRegisterForSchema(Schema $schema): ?Register;
-
-	/**
-	 * Clear the request-scoped resolve cache, so the next resolution sees schemas installed since.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
-	 */
-	public function clearCache(): void;
 }//end interface

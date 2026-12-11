@@ -4970,6 +4970,7 @@ OC.L10N.register(
     "Transform \"{type}\" (kept as stored)" : "Transformatioun \"{type}\" (bleift wéi gespäichert)",
     "Transform for row {number}" : "Transformatioun fir d'Rei {number}",
     "Transform of row {number}:" : "Transformatioun vun der Rei {number}:",
+    "Translatable" : "Iwwersetzbar",
     "Translate" : "Iwwersetzen",
     "Translate record fields with the provider Nextcloud's Task Processing offers. Nothing is sent until you choose it and confirm." : "Iwwersetzt Felder vun Datesätz mam Ubidder, deen Nextcloud Task Processing ubitt. Näischt gëtt geschéckt, ier Dir en auswielt a bestätegt.",
     "Translation" : "Iwwersetzung",

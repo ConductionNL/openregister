@@ -152,6 +152,7 @@ final class IntegrationWiring {
 		ConnectionStatusReporterInterface::class => ConnectionReporter::class,
 		\OCA\OpenRegister\Kernel\Contracts\ConnectionStatusReportInterface::class => ConnectionReporter::class,
 		CredentialSecretReaderInterface::class => CredentialStore::class,
+		\OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialBrokerInterface::class => \OCA\OpenRegister\Service\Credential\CredentialBrokerService::class,
 		EmailServiceInterface::class => EmailService::class,
 		OutboundMailLinkRecorderInterface::class => OutboundMailLinkWriter::class,
 		IntegrationCatalogueInterface::class => IntegrationRegistry::class,
@@ -165,9 +166,11 @@ final class IntegrationWiring {
 		PageWidgetRegistryInterface::class => IntegrationRegistry::class,
 		ScheduledMessageDeliveryInterface::class => ScheduledMessageDelivery::class,
 		ObjectTimelineLinksInterface::class => ObjectRelationCleanupService::class,
+		\OCA\OpenRegister\Kernel\Contracts\Integrations\ObjectLinkSeedsInterface::class => \OCA\OpenRegister\Service\ObjectLinkSeeds::class,
 		ToolInvocationRecorderInterface::class => ToolInvocationRecorder::class,
 		ToolReachLevels::class => ToolReachResolver::class,
 		WebhookInterceptionCacheInterface::class => WebhookInterceptionCache::class,
+		\OCA\OpenRegister\Kernel\Contracts\Integrations\WebhookSubscriptionsInterface::class => \OCA\OpenRegister\Service\WebhookSubscriptions::class,
 		\OCA\OpenRegister\Kernel\Contracts\SourceHarvesterInterface::class => \OCA\OpenRegister\Service\Sync\SourceHarvester::class,
 		\OCA\OpenRegister\Kernel\Contracts\McpToolCallerInterface::class => McpToolClient::class,
 		RequestMetricsInterface::class => RequestMetricsRecorder::class,
@@ -447,7 +450,7 @@ final class IntegrationWiring {
 		$context->registerService(
 			PropertySemanticReferenceValidator::class,
 			static fn (ContainerInterface $container) => new PropertySemanticReferenceValidator(
-				jsonLd: $container->get(\OCA\OpenRegister\Service\JsonLd\JsonLdContextServiceInterface::class),
+				jsonLd: $container->get(\OCA\OpenRegister\Kernel\Contracts\Core\AbsoluteIriCheckInterface::class),
 			)
 		);
 	}//end registerValidators()

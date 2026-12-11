@@ -12,7 +12,7 @@
  *
  * This validator enforces the write-time contract:
  *   - `referenceSemanticType`, when present, is a non-empty absolute IRI
- *     (reusing {@see JsonLdContextServiceInterface::isAbsoluteIri()});
+ *     (reusing {@see AbsoluteIriCheckInterface::isAbsoluteIri()});
  *   - `referenceSemanticApp`, when present, is a string.
  *
  * It is independent of `referenceType` (an integration id) and of `$ref`
@@ -48,7 +48,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Integration;
 
 use InvalidArgumentException;
-use OCA\OpenRegister\Service\JsonLd\JsonLdContextServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AbsoluteIriCheckInterface;
 
 /**
  * Validate the optional `referenceSemanticType` marker on schema properties.
@@ -61,12 +61,12 @@ class PropertySemanticReferenceValidator {
 	/**
 	 * Constructor.
 	 *
-	 * @param JsonLdContextServiceInterface $jsonLd IRI validation helper (isAbsoluteIri).
+	 * @param AbsoluteIriCheckInterface $jsonLd IRI validation helper (isAbsoluteIri).
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		private readonly JsonLdContextServiceInterface $jsonLd,
+		private readonly AbsoluteIriCheckInterface $jsonLd,
 	) {
 	}//end __construct()
 

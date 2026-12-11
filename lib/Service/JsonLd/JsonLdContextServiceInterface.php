@@ -79,15 +79,4 @@ interface JsonLdContextServiceInterface {
 	 * @spec openspec/specs/json-ld-output/spec.md
 	 */
 	public function validateMapping(array $jsonld): array;
-
-	/**
-	 * Whether a value is an absolute IRI (has a scheme, e.g. `https:`).
-	 *
-	 * @param mixed $value The candidate value.
-	 *
-	 * @return bool True when the value is an absolute IRI.
-	 *
-	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
-	 */
-	public function isAbsoluteIri(mixed $value): bool;
 }//end interface

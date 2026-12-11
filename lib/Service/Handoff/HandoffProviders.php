@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Handoff;
 
-use OCA\OpenRegister\Service\SemanticTypeResolverInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SemanticTypeResolverInterface;
 
 /**
  * Finds the schema that provides a target kind and maps the source data onto it.

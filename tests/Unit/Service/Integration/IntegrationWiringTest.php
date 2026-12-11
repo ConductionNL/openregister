@@ -38,8 +38,8 @@ use OCA\OpenRegister\Service\Integration\LeafRegistry;
 use OCA\OpenRegister\Service\Integration\PropertyReferenceTypeValidator;
 use OCA\OpenRegister\Service\Integration\PropertySemanticReferenceValidator;
 use OCA\OpenRegister\Service\Integration\Providers\TimeProvider;
+use OCA\OpenRegister\Kernel\Contracts\Core\AbsoluteIriCheckInterface;
 use OCA\OpenRegister\Service\JsonLd\JsonLdContextService;
-use OCA\OpenRegister\Service\JsonLd\JsonLdContextServiceInterface;
 use OCA\OpenRegister\Service\ObjectSource\ObjectSourceProvider;
 use OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistry;
 use OCA\OpenRegister\Service\ObjectSource\OpenConnectorHttpProvider;
@@ -177,7 +177,7 @@ class IntegrationWiringTest extends TestCase {
 		$container->method('get')->willReturnMap(
 			[
 				['Psr\Log\LoggerInterface', $this->createMock(LoggerInterface::class)],
-				[JsonLdContextServiceInterface::class, new JsonLdContextService($this->createMock(IURLGenerator::class))],
+				[AbsoluteIriCheckInterface::class, new JsonLdContextService($this->createMock(IURLGenerator::class))],
 			]
 		);
 

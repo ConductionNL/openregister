@@ -373,7 +373,7 @@ class PdfImageBurner implements PdfPageImagesInterface {
 			throw new ImageRegionNotBurnableException(fileName: $fileName, reason: 'the image is a stencil mask.', region: $region);
 		}
 
-		$space = (string)($image['ColorSpace'] ?? '');
+		$space = $this->colourSpace(doc: $doc, value: (string)($image['ColorSpace'] ?? ''));
 		$components = (self::COMPONENTS[$this->name(value: $space) ?? ''] ?? null);
 		if (preg_match('/^\[\s*\/ICCBased\b/', $space) === 1) {
 			$components = $this->iccComponents(doc: $doc, space: $space);
@@ -621,6 +621,32 @@ class PdfImageBurner implements PdfPageImagesInterface {
 
 		return (int)$oid;
 	}//end reference()
+
+	/**
+	 * The colour space an image names, read through an indirect reference.
+	 *
+	 * Many producers write `/ColorSpace 10 0 R` with `[/ICCBased 9 0 R]` or a
+	 * name in object 10; the reference itself names no colour space.
+	 *
+	 * @param PDFDoc $doc   The document.
+	 * @param string $value The image's ColorSpace entry as written.
+	 *
+	 * @return string The colour space itself, or the value as written when it is no reference or its object is missing.
+	 *
+	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
+	 */
+	private function colourSpace(PDFDoc $doc, string $value): string {
+		if (preg_match('/^\s*(\d+)\s+\d+\s+R\s*$/', $value, $match) !== 1) {
+			return $value;
+		}
+
+		$object = $doc->get_object((int)$match[1]);
+		if (($object instanceof PDFObject) === false) {
+			return $value;
+		}
+
+		return trim((string)$object->get_value());
+	}//end colourSpace()
 
 	/**
 	 * A name value without its slash.

@@ -67,6 +67,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Credential;
 
+use OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialBrokerInterface;
 use DateTimeImmutable;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -109,21 +110,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
  *
  * @spec openspec/specs/credential-broker/spec.md
  */
-class CredentialBrokerService {
-	/**
-	 * Register slug holding `credential` metadata objects.
-	 *
-	 * @var string
-	 */
-	public const REGISTER = 'credential-broker';
-
-	/**
-	 * Schema slug for `credential` metadata objects.
-	 *
-	 * @var string
-	 */
-	public const SCHEMA = 'brokeredcredential';
-
+class CredentialBrokerService implements CredentialBrokerInterface {
 	/**
 	 * The personal (owner-scoped) credential scope — the default when absent.
 	 *
@@ -1101,6 +1088,61 @@ class CredentialBrokerService {
 			);
 		}
 	}//end discardOrphanedCredential()
+
+	/**
+	 * The provider of a credential, or null when there is no such credential or it cannot be read.
+	 *
+	 * @param string $credentialId The credential object UUID.
+	 *
+	 * @return string|null The provider id.
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md
+	 */
+	public function providerOf(string $credentialId): ?string {
+		try {
+			$entity = (new OAuth2CredentialObjects(objectService: $this->sources->objectService))->find(credentialId: $credentialId);
+		} catch (Throwable $e) {
+			return null;
+		}
+
+		$provider = $entity?->getObject()['provider'] ?? null;
+		if (is_string($provider) === false) {
+			return null;
+		}
+
+		return $provider;
+	}//end providerOf()
+
+	/**
+	 * Remove a credential object and its stored secret; both are attempted.
+	 *
+	 * @param string $credentialId The credential object UUID.
+	 * @param string $scope        The scope the secret is stored under.
+	 *
+	 * @return void
+	 *
+	 * @throws \RuntimeException When the object or the secret could not be removed.
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md
+	 */
+	public function forget(string $credentialId, string $scope): void {
+		$failed = [];
+		try {
+			(new OAuth2CredentialObjects(objectService: $this->sources->objectService))->delete(credentialId: $credentialId);
+		} catch (Throwable $e) {
+			$failed[] = 'credential object';
+		}
+
+		try {
+			$this->sources->credentialStore->delete($credentialId, $scope);
+		} catch (Throwable $e) {
+			$failed[] = 'stored secret';
+		}
+
+		if ($failed !== []) {
+			throw new \RuntimeException(message: 'Could not remove the '.implode(' and the ', $failed).' of credential '.$credentialId);
+		}
+	}//end forget()
 
 	/**
 	 * Trim leading/trailing whitespace (including newlines) from an incoming secret.
