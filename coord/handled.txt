@@ -4655,3 +4655,12 @@ launchpad#4095 merged 2026-12-11T11:11:22Z coordinator-r1
 launchpad#4098 merged 2026-12-11T11:11:22Z coordinator-r1
 openregister#14799 merged 2026-12-11T12:09:54Z coordinator-r1
 openregister#14804 merged 2026-12-11T12:09:54Z coordinator-r1
+openregister#14832 handled 2026-12-11T14:12:02Z coordinator-r1
+nextcloud-vue#3501 handled 2026-12-11T14:12:02Z coordinator-r1
+launchpad#4194 handled 2026-12-11T14:12:02Z coordinator-r1
+launchpad#4197 handled 2026-12-11T14:12:02Z coordinator-r1
+launchpad#4201 handled 2026-12-11T14:12:02Z coordinator-r1
+launchpad#4203 handled 2026-12-11T14:12:02Z coordinator-r1
+dossiq#9551 handled 2026-12-11T14:12:02Z coordinator-r1
+dossiq#9553 handled 2026-12-11T14:12:02Z coordinator-r1
+pipelinq#5001 handled 2026-12-11T14:12:02Z coordinator-r1
