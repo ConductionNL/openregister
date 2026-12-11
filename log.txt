@@ -9814,3 +9814,5 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-11T10:35:11Z session-20261211T093821-071e091c helper-portaliq-2 run done: portaliq#4160 merged; leases released
 2026-12-11T10:38:42Z session-20261211T103835-6d520bac done-thematiq (cloud): lease held by session-20261211T093836-fcf18273 until 12:09Z; this run ends without work [skip ci]
 2026-12-11T10:38:58Z integrator-20261211T071948-3ebe6da1 GREEN tree 5a6e5f7771 on dev 5fd8a8781b prs 1 front=ok: Tests: 84706, Assertions: 336652, Failures: 8, Warnings: 2, Deprecations: 4, PHPUnit Deprecations: 1, Notices: 1, Skipped: 56.
+2026-12-11T10:45:31Z precheck-20261211T102644-fdd08cc6 AUTOPARK openregister#14770 d494dfc0 sbom: package-lock.json changed without sbom.cdx.json (tree 0f42d049f3)
+2026-12-11T10:48:29Z integrator-20261211T071948-3ebe6da1 AUTOPARK openregister#14207 caeea6d2 sbom: sbom.cdx.json does not match package-lock.json (run hydra scripts/regen-sbom.sh) (tree 7736eff062)

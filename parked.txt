@@ -313,3 +313,5 @@ openregister#14203 16017c4803b5c8db27929f6b76a137bd97cece18 precheck-red alone o
 openregister#14207 876c3fd52c4509f263e5861363d0aab193e8be22 precheck-red alone on main: FAIL src/store/defaultShapes.golden.spec.js;FAIL src/views/listPages.dom.golden.spec.js;FAIL src/views/settings/sections/fileConfigurationHints.golden.spec.js
 openregister#14741 c39807f545247156fd226de09a89c952812b43cd precheck-red alone on main: OCA\OpenRegister\Tests\Unit\Search\SearchRegistrarTest::testEveryInterfaceIsBoundToItsImplementation
 openregister#14760 df98c32728ecab3e58b8be51af3ac4335f25e27e precheck-red alone on main: OCA\OpenRegister\Tests\Unit\Kernel\ObjectCalendarLinkBindingTest::testProcessesBindsThePortToTheCalendarEventS;OCA\OpenRegister\Tests\Unit\Kernel\ProcessAndIntegrationPortsTest::testTheCalendarEventServiceListsTh
+openregister#14770 d494dfc0c319f12ebdcc79fb99b2c2c15b4913d4 auto-park: sbom: package-lock.json changed without sbom.cdx.json
+openregister#14207 caeea6d27220ced5fc95869b824cb38140e3885b auto-park: sbom: sbom.cdx.json does not match package-lock.json (run hydra scripts/regen-sbom.sh)
