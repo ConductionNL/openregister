@@ -622,10 +622,6 @@ deptrac:
         - type: directory
           value: 'lib/Db/AuditTrail/ActionScope[.]php$'
         - type: directory
-          value: 'lib/Db/AuditTrail/ActionWindow[.]php$'
-        - type: directory
-          value: 'lib/Db/AuditTrail/ActorTrailQuery[.]php$'
-        - type: directory
           value: 'lib/Db/AuditTrail/AuditStatisticsScope[.]php$'
         - type: directory
           value: 'lib/Db/AuditTrail/AuditedChange[.]php$'

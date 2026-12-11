@@ -72,12 +72,12 @@ class RemovedUserRoutesTest extends TestCase {
 		$found = [];
 		foreach ($this->routes() as $route) {
 			$url = (string)($route['url'] ?? '');
-			if (preg_match('#^/api/(v\d+/)?user/me/#', $url) === 1) {
+			if (preg_match(pattern: '#^/api/(v\d+/)?user/me/#', subject: $url) === 1) {
 				$found[] = ($route['verb'] ?? 'GET') . ' ' . $url;
 			}
 		}
 
-		$this->assertSame([], $found);
+		$this->assertSame(expected: [], actual: $found);
 	}
 
 	/**
@@ -96,7 +96,7 @@ class RemovedUserRoutesTest extends TestCase {
 			}
 		}
 
-		$this->assertSame([], $found);
+		$this->assertSame(expected: [], actual: $found);
 	}
 
 	/**
@@ -106,12 +106,12 @@ class RemovedUserRoutesTest extends TestCase {
 	 */
 	public function testTheControllerHasNoRemovedAction(): void {
 		$present = array_values(
-			array_filter(
-				self::REMOVED_ACTIONS,
-				static fn (string $action): bool => method_exists(UserController::class, $action)
+			array: array_filter(
+				array: self::REMOVED_ACTIONS,
+				callback: static fn (string $action): bool => method_exists(object_or_class: UserController::class, method: $action)
 			)
 		);
 
-		$this->assertSame([], $present);
+		$this->assertSame(expected: [], actual: $present);
 	}
 }

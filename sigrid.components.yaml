@@ -316,8 +316,6 @@ components:
       - ".*/lib/Db/AuditRecording/[^/]*"
       - ".*/lib/Db/AuditTrail/ActionLookupOptions[.]php"
       - ".*/lib/Db/AuditTrail/ActionScope[.]php"
-      - ".*/lib/Db/AuditTrail/ActionWindow[.]php"
-      - ".*/lib/Db/AuditTrail/ActorTrailQuery[.]php"
       - ".*/lib/Db/AuditTrail/AuditStatisticsScope[.]php"
       - ".*/lib/Db/AuditTrail/AuditedChange[.]php"
       - ".*/lib/Db/AuditTrail/AuditedObject[.]php"

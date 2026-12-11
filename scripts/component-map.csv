@@ -3977,8 +3977,6 @@ Db/ApplicationMapperInterface.php,,Db,,,,,Configuration
 Db/AuditFlowAttributionInterface.php,,Db,,,,,Compliance
 Db/AuditTrailPageQueryInterface.php,,Db,,,,,Compliance
 Db/AuditTrail/ActionLookupOptions.php,,Db,,,,,Core
-Db/AuditTrail/ActionWindow.php,,Db,,,,,Core
-Db/AuditTrail/ActorTrailQuery.php,,Db,,,,,Core
 Db/BookmarkLinkMapperInterface.php,,Db,,,,,Integrations
 Db/BulkJobMapperInterface.php,,Db,,,,,Processes
 Db/BulkJobMemberMapperInterface.php,,Db,,,,,Processes
@@ -4471,13 +4469,6 @@ Service/UrnServiceInterface.php,,Service,,,,,Core
 Service/UserDirectory.php,,Service,,,,,Integrations
 Service/UserLinkRequest.php,,Service,,,,,Integrations
 Service/User/AccountPropertyChange.php,,Service,,,,,Core
-Service/User/ActivityPeriod.php,,Service,,,,,Core
-Service/User/ActivityQuery.php,,Service,,,,,Core
-Service/User/ApiTokenAuditRow.php,,Service,,,,,Core
-Service/User/ApiTokenRequest.php,,Service,,,,,Core
-Service/User/AvatarUpload.php,,Service,,,,,Core
-Service/User/OwnedObjectsExport.php,,Service,,,,,Core
-Service/User/PasswordChange.php,,Service,,,,,Core
 Service/UserServiceInterface.php,,Service,,,,,Core
 Kernel/Contracts/Core/UserTaskListInterface.php,,Kernel,,,,,Core
 Service/ValidationChunkResult.php,,Service,,,,,Configuration
