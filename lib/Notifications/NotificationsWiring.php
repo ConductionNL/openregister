@@ -86,6 +86,7 @@ use OCA\OpenRegister\Notifications\Service\ObjectTimeline;
 use OCA\OpenRegister\Notifications\Service\NotificationStatistics;
 use OCA\OpenRegister\Notifications\Service\TimelineVisibilityService;
 use OCA\OpenRegister\Notifications\Service\TimelineVisibilityServiceInterface;
+use OCA\OpenRegister\Notifications\Service\Timeline\DeferredPublicTimeline;
 use OCA\OpenRegister\Notifications\Service\Timeline\PublicTimeline;
 use OCA\OpenRegister\Notifications\Service\Timeline\PublicTimelineInterface;
 use OCA\OpenRegister\Notifications\Service\WebPush\HexIconService;
@@ -159,6 +160,11 @@ final class NotificationsWiring {
 	public static function register(IRegistrationContext $context): void {
 		$context->registerService(HexIconService::class, self::buildHexIconService(...));
 
+		// The public half is resolved on first read: PublicTimeline reads the
+		// note service, which normalises visibility through this timeline, so
+		// building it eagerly loops until the stack runs out.
+		$context->registerService(ObjectTimeline::class, self::buildObjectTimeline(...));
+
 		// One recorder for the whole container, so what it counted survives
 		// the dispatcher instance that counted it: the dispatcher reads it from
 		// its DeliveryLedger, which the container autowires with this one
@@ -189,6 +195,20 @@ final class NotificationsWiring {
 			logger: $container->get(LoggerInterface::class)
 		);
 	}//end buildHexIconService()
+
+	/**
+	 * Build the ObjectTimeline with a public half it resolves on first read.
+	 *
+	 * @param ContainerInterface $container The container.
+	 *
+	 * @return ObjectTimeline
+	 */
+	private static function buildObjectTimeline(ContainerInterface $container): ObjectTimeline {
+		return new ObjectTimeline(
+			visibility: $container->get(TimelineVisibilityServiceInterface::class),
+			publicTimeline: new DeferredPublicTimeline(container: $container)
+		);
+	}//end buildObjectTimeline()
 
 	/**
 	 * Build the one RuleReachRecorder of this container.

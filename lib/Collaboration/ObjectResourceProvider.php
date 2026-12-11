@@ -71,11 +71,11 @@ class ObjectResourceProvider implements IProvider {
 	/**
 	 * Constructor.
 	 *
-	 * @param ObjectOperationsInterface       $objects     The object read path.
-	 * @param SchemaMapperInterface           $schemas     The schemas, for the opt-in.
-	 * @param ObjectPreviewInterface $formatter   The object's card: name, icon, link.
-	 * @param IURLGenerator                   $urls        Builds the object's reference address.
-	 * @param IUserSession                    $userSession The signed-in user.
+	 * @param ObjectOperationsInterface $objects     The object read path.
+	 * @param SchemaMapperInterface     $schemas     The schemas, for the opt-in.
+	 * @param ObjectPreviewInterface    $formatter   The object's card: name, icon, link.
+	 * @param IURLGenerator             $urls        Builds the object's reference address.
+	 * @param IUserSession              $userSession The signed-in user.
 	 *
 	 * @return void
 	 */

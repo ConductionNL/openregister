@@ -1216,7 +1216,30 @@ class PropertyValidatorHandler implements PropertyValidatorHandlerInterface {
 		}
 
 		$this->assertDisplayFlags(property: $property, path: $path);
+		$this->assertLengthBounds(property: $property, path: $path);
 	}//end assertModifierShapes()
+
+	/**
+	 * Refuse a minLength or maxLength that is present and not a non-negative integer.
+	 *
+	 * A string property's maxLength sizes its database column, so only a whole
+	 * number may be stored.
+	 *
+	 * @param array  $property The property definition.
+	 * @param string $path     The current path in the schema, for the message.
+	 *
+	 * @throws Exception When a length bound is not a non-negative integer.
+	 *
+	 * @return void
+	 */
+	private function assertLengthBounds(array $property, string $path): void {
+		foreach (['minLength', 'maxLength'] as $bound) {
+			$value = ($property[$bound] ?? null);
+			if ($value !== null && (is_int($value) === false || $value < 0)) {
+				throw new Exception("'{$bound}' at '$path' must be a non-negative integer");
+			}
+		}
+	}//end assertLengthBounds()
 
 	/**
 	 * Refuse a visible, hideOnCollection or hideOnForm flag that is present and not a boolean.

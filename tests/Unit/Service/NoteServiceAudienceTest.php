@@ -68,7 +68,7 @@ class NoteServiceAudienceTest extends TestCase {
 		return new NoteService(
 			commentsManager: $this->comments,
 			accounts: new NoteAccounts(userSession: $this->session, userManager: $this->createMock(IUserManager::class)),
-			visibility: new \OCA\OpenRegister\Notifications\Service\ObjectTimeline($this->visibility, $this->createMock(\OCA\OpenRegister\Notifications\Service\Timeline\PublicTimelineInterface::class)),
+			visibility: new \OCA\OpenRegister\Notifications\Service\ObjectTimeline($this->visibility, $this->createMock(\Psr\Container\ContainerInterface::class)),
 			versions: $this->createMock(NoteVersionService::class),
 			events: $events,
 			audience: $audience
