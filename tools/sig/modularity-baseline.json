@@ -668,10 +668,12 @@
   "lib/Kernel/Contracts/Notifications/NotificationRulesInterface.php",
   "lib/Kernel/Contracts/Notifications/NotificationRun.php",
   "lib/Kernel/Contracts/Notifications/NotificationRunRecorderInterface.php",
+  "lib/Kernel/Contracts/Notifications/NotificationStatisticsInterface.php",
   "lib/Kernel/Contracts/Notifications/ObjectWatchersInterface.php",
   "lib/Kernel/Contracts/Notifications/OverdueTaskSourceInterface.php",
   "lib/Kernel/Contracts/Notifications/PartyRecipientsInterface.php",
   "lib/Kernel/Contracts/Notifications/ScheduledMessageDeliveryInterface.php",
+  "lib/Kernel/Contracts/Notifications/ScheduledMessagesInterface.php",
   "lib/Kernel/Contracts/Notifications/TaskRowSourceInterface.php",
   "lib/Kernel/Contracts/Notifications/TimerUnits.php",
   "lib/Kernel/Contracts/ObjectAccessLinksInterface.php",
@@ -885,8 +887,6 @@
   "lib/Notifications/Controller/Support/ReadableObject.php",
   "lib/Notifications/Db/Message.php",
   "lib/Notifications/Db/MessageMapperInterface.php",
-  "lib/Notifications/Db/NotificationHistoryMapperInterface.php",
-  "lib/Notifications/Db/QueuedNotificationMapperInterface.php",
   "lib/Notifications/Db/ScheduledReport.php",
   "lib/Notifications/Db/ScheduledReportMapperInterface.php",
   "lib/Notifications/Db/TimelineEntry.php",
@@ -908,7 +908,6 @@
   "lib/Notifications/Service/Notification/PushRideAlong.php",
   "lib/Notifications/Service/Notification/RecipientResolverInterface.php",
   "lib/Notifications/Service/Notification/RecipientSource.php",
-  "lib/Notifications/Service/Notification/ScheduledMessageScheduler.php",
   "lib/Notifications/Service/Notification/TalkMessage.php",
   "lib/Notifications/Service/Notification/TalkSendException.php",
   "lib/Notifications/Service/Notification/TransitionNotice.php",
@@ -1326,7 +1325,7 @@
   "Files": 1083,
   "Integrations": 4131,
   "Kernel": 10851,
-  "Notifications": 1338,
+  "Notifications": 1229,
   "Platform": 0,
   "Processes": 1818,
   "Search": 1362
@@ -1923,6 +1922,6 @@
   "lib/Support/UnknownFilterKeys.php"
  ],
  "kernel_loc": 12711,
- "total_loc": 551354,
+ "total_loc": 551352,
  "violation_degree": 0.0043
 }
