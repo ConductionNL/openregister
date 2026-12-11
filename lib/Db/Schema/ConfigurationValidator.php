@@ -20,6 +20,7 @@ namespace OCA\OpenRegister\Db\Schema;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Kernel\Contracts\Core\CalendarDateDeclarationCheckInterface;
 use OCA\OpenRegister\Exception\CalendarDateKindException;
 use OCA\OpenRegister\Exception\ObjectSourceQueryRefusedException;
 use OCA\OpenRegister\Service\Dbal\ReadOnlyQueryGuard;
@@ -71,10 +72,13 @@ final class ConfigurationValidator {
 	/**
 	 * Constructor.
 	 *
-	 * @param array|null $properties The schema's declared properties, which a write-only path must be rooted at.
+	 * @param array|null                                 $properties    The schema's declared properties, which a write-only path must be rooted at.
+	 * @param CalendarDateDeclarationCheckInterface|null $calendarDates The check of a calendar-provider block's declared dates.
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/tasks.md
 	 */
-	public function __construct(?array $properties) {
-		$this->entries = new ConfigurationEntryRules(properties: $properties);
+	public function __construct(?array $properties, ?CalendarDateDeclarationCheckInterface $calendarDates = null) {
+		$this->entries = new ConfigurationEntryRules(properties: $properties, calendarDates: $calendarDates);
 		$this->vocabulary = new AnnotationVocabulary();
 	}//end __construct()
 

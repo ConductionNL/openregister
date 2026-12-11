@@ -1114,6 +1114,7 @@ with a reason naming it, rather than continuing under any fallback.
 - **WHEN** the run resumes
 - **THEN** the run fails with a reason naming the unresolvable identity
 - **AND** no further step executes
+- @e2e exclude {no screen: the refusal happens when a background resume walks a step under a removed or disabled runAs; asserted by RegistryStepDispatcherRunAsTest::testAnUnresolvableIdentityRefusesLoudly and RegistryStepDispatcherRunAsTest::testADisabledIdentityRefusesLoudly}
 
 #### Scenario: A schedule whose identity has gone is disabled and surfaced
 - **GIVEN** a registered schedule whose declared `runAs` no longer resolves to an

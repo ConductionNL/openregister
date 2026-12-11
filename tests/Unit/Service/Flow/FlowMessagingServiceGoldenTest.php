@@ -19,6 +19,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
+use OCA\OpenRegister\Notifications\Service\Notification\MessageChannels;
+use OCA\OpenRegister\Notifications\Service\Notification\MessageAudience;
 use OCA\OpenRegister\Service\Flow\FlowItems;
 use OCA\OpenRegister\Service\Flow\FlowMessagingService;
 use OCA\OpenRegister\Service\Flow\FlowStepReport;
@@ -261,19 +263,23 @@ class FlowMessagingServiceGoldenTest extends TestCase {
 
 		return new FlowMessagingService(
 			channels: new FlowMessagingChannels(
-				channelPolicy: $policy,
-				ncSender: $this->ncSender(),
-				emailSender: $this->emailSender(),
-				talkSender: $this->talkSender()
+				messages: new MessageChannels(
+					emailSender: $this->emailSender(),
+					inAppSender: $this->ncSender(),
+					talkSender: $this->talkSender(),
+					channelPolicy: $policy,
+					templating: $templating
+				)
 			),
 			recipients: new FlowMessagingRecipients(
-				recipientResolver: $this->resolver(),
-				preferences: $this->preferences(),
-				rateLimiter: $this->rateLimiter(),
+				audience: new MessageAudience(
+					recipients: $this->resolver(),
+					preferences: $this->preferences(),
+					rateLimiter: $this->rateLimiter()
+				),
 				userManager: $this->userManager()
 			),
 			platform: new FlowMessagingPlatform(
-				templating: $templating,
 				appConfig: $appConfig,
 				logger: $logger,
 				eventDispatcher: $dispatcher

@@ -389,8 +389,16 @@ class ObjectMetricSource implements MetricSourceInterface {
 
 		$facets = $this->objectService->getFacetsForObjects(query: $facetQuery);
 
-		// External standardized format: { "_<field>": { data: { buckets: [{value,count}] } } }.
-		$node = $facets['_' . $field] ?? $facets[$field] ?? null;
+		// FacetHandler answers { "facets": { "<field>": { data: { buckets: [{value,count}] } } } }
+		// (a metadata field is listed as "_<field>"). Reading the top level instead found no
+		// node, so every grouped metric emitted no samples at all (#2308). The top-level
+		// shapes stay accepted for a facet layer that answers without the envelope.
+		$listed = $facets['facets'] ?? [];
+		if (is_array($listed) === false) {
+			$listed = [];
+		}
+
+		$node = $listed[$field] ?? $listed['_' . $field] ?? $facets['_' . $field] ?? $facets[$field] ?? null;
 		$buckets = $node['data']['buckets'] ?? $node['buckets'] ?? [];
 
 		$values = [];
