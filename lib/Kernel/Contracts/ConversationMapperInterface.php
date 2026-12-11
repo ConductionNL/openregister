@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Kernel\Contracts;
 
 use OCA\OpenRegister\Kernel\Contracts\Value\TitleClaim;
 use OCA\OpenRegister\Kernel\Contracts\Value\ConversationScope;
+use OCA\OpenRegister\Kernel\Contracts\Value\NewConversation;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\Entity;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
@@ -44,6 +45,17 @@ interface ConversationMapperInterface {
 	 * @return \OCA\OpenRegister\Mcp\Db\Conversation The inserted conversation entity with database-generated ID
 	 */
 	public function insert(Entity $entity): Entity;
+
+	/**
+	 * Start a conversation: build it from the given fields and insert it.
+	 *
+	 * @param NewConversation $conversation The fields of the new conversation
+	 *
+	 * @return Entity&ConversationInterface The inserted conversation
+	 *
+	 * @spec openspec/specs/chat-ai/spec.md
+	 */
+	public function start(NewConversation $conversation): Entity;
 
 	/**
 	 * Update a conversation entity
@@ -185,7 +197,7 @@ interface ConversationMapperInterface {
 	 * - User must be the owner of the conversation
 	 * - Conversation must belong to the user's current organisation (if provided)
 	 *
-	 * @param \OCA\OpenRegister\Mcp\Db\Conversation $conversation Conversation entity
+	 * @param Entity&ConversationInterface $conversation Conversation entity
 	 * @param ConversationScope $scope The user and, optionally, their current organisation.
 	 *
 	 * @return bool True if user can access
@@ -198,7 +210,7 @@ interface ConversationMapperInterface {
 	 * Modification rules:
 	 * - User must be the owner of the conversation
 	 *
-	 * @param \OCA\OpenRegister\Mcp\Db\Conversation $conversation Conversation entity
+	 * @param Entity&ConversationInterface $conversation Conversation entity
 	 * @param string $userId User ID
 	 *
 	 * @return bool True if user can modify

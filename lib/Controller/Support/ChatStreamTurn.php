@@ -22,7 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller\Support;
 
-use OCA\OpenRegister\Mcp\Db\Conversation;
+use OCA\OpenRegister\Kernel\Contracts\ConversationInterface;
+use OCP\AppFramework\Db\Entity;
 
 /**
  * One streamed chat turn: who asks what, in which conversation.
@@ -68,7 +69,7 @@ final class ChatStreamTurn {
 	/**
 	 * The resolved conversation.
 	 *
-	 * @var Conversation|null
+	 * @var (Entity&ConversationInterface)|null
 	 */
-	public ?Conversation $conversation = null;
+	public (Entity&ConversationInterface)|null $conversation = null;
 }//end class
