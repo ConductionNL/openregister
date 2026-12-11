@@ -3377,10 +3377,10 @@
       ]
     },
     {
-      "bom-ref": "webonyx/graphql-php-15.52.1.0",
+      "bom-ref": "webonyx/graphql-php-15.52.5.0",
       "type": "library",
       "name": "graphql-php",
-      "version": "v15.52.1",
+      "version": "v15.52.5",
       "group": "webonyx",
       "description": "A PHP port of GraphQL reference implementation",
       "licenses": [
@@ -3390,17 +3390,17 @@
           }
         }
       ],
-      "purl": "pkg:composer/webonyx/graphql-php@v15.52.1",
+      "purl": "pkg:composer/webonyx/graphql-php@v15.52.5",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://api.github.com/repos/webonyx/graphql-php/zipball/c173db0f9d454b43c400dd82de0f52b285ff8915",
-          "comment": "dist reference: c173db0f9d454b43c400dd82de0f52b285ff8915"
+          "url": "https://api.github.com/repos/webonyx/graphql-php/zipball/d34974c6b35d9dd8117866ff6f25cafae9c6fdcf",
+          "comment": "dist reference: d34974c6b35d9dd8117866ff6f25cafae9c6fdcf"
         },
         {
           "type": "vcs",
           "url": "https://github.com/webonyx/graphql-php.git",
-          "comment": "source reference: c173db0f9d454b43c400dd82de0f52b285ff8915"
+          "comment": "source reference: d34974c6b35d9dd8117866ff6f25cafae9c6fdcf"
         },
         {
           "type": "website",
@@ -3414,18 +3414,18 @@
         },
         {
           "type": "vcs",
-          "url": "https://github.com/webonyx/graphql-php/tree/v15.52.1",
+          "url": "https://github.com/webonyx/graphql-php/tree/v15.52.5",
           "comment": "as detected from Composer manifest 'support.source'"
         }
       ],
       "properties": [
         {
           "name": "cdx:composer:package:distReference",
-          "value": "c173db0f9d454b43c400dd82de0f52b285ff8915"
+          "value": "d34974c6b35d9dd8117866ff6f25cafae9c6fdcf"
         },
         {
           "name": "cdx:composer:package:sourceReference",
-          "value": "c173db0f9d454b43c400dd82de0f52b285ff8915"
+          "value": "d34974c6b35d9dd8117866ff6f25cafae9c6fdcf"
         },
         {
           "name": "cdx:composer:package:type",
@@ -29360,7 +29360,7 @@
       ]
     },
     {
-      "ref": "webonyx/graphql-php-15.52.1.0"
+      "ref": "webonyx/graphql-php-15.52.5.0"
     },
     {
       "ref": "yethee/tiktoken-0.10.0.0",
@@ -29415,7 +29415,7 @@
         "theodo-group/llphant-1.10.12.0",
         "twig/twig-3.31.1.0",
         "web-token/jwt-library-4.3.1.0",
-        "webonyx/graphql-php-15.52.1.0",
+        "webonyx/graphql-php-15.52.5.0",
         "zbateson/mail-mime-parser-3.0.9.0"
       ]
     }
