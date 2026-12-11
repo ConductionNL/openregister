@@ -1385,7 +1385,8 @@ export default {
 		availableTransitions() {
 			const status = this.selectedCase?.status
 			if (!status) return []
-			return CASE_LIFECYCLE_TRANSITIONS.filter((tr) =>
+			const transitions = avgStore.getCaseTransitions ?? CASE_LIFECYCLE_TRANSITIONS
+			return transitions.filter((tr) =>
 				tr.from.includes(status),
 			)
 		},
@@ -1698,6 +1699,10 @@ export default {
 			if (this.caseFilters.status) params.status = this.caseFilters.status
 			if (this.caseFilters.handler) params.handler = this.caseFilters.handler
 			if (this.caseFilters.overdue) params.isOverdue = 'true'
+			// The schema's lifecycle drives the buttons; read once, never rejects.
+			if (!avgStore.caseLifecycle && typeof avgStore.fetchCaseLifecycle === 'function') {
+				avgStore.fetchCaseLifecycle()
+			}
 			try {
 				await Promise.all([
 					avgStore.fetchCases(params),

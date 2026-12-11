@@ -12,6 +12,8 @@ import type { APIRequestContext, Browser, Page } from '@playwright/test'
  * @e2e flow-engine::a-withdrawn-invitation-refuses-again
  * @e2e flow-engine::an-invitation-to-a-group-admits-its-members
  * @e2e flow-engine::only-the-owner-or-an-administrator-invites
+ * @e2e flow-engine::a-run-records-both-values
+ * @e2e flow-engine::a-manual-run-acts-as-the-caller-not-the-flows-author
  *
  * Two ordinary users, an owner and a colleague, each in their own browser. The
  * owner's published manual flow runs from its own page. The colleague, not
@@ -110,6 +112,24 @@ async function runCount(): Promise<number> {
 	const runs = await (await admin.get(`${API}/flow-runs?flowId=${flowUuid}&limit=100`)).json()
 
 	return (runs.results ?? []).length
+}
+
+/**
+ * Open the run the given user started on its run page and expect the "About
+ * this run" card to name who started it and whose identity it ran as.
+ *
+ * @param page A page allowed to read the flow's runs (the owner's).
+ * @param startedBy The user who pressed Run.
+ * @param ranAs The identity the run must have acted as.
+ */
+async function expectRunAttribution(page: Page, startedBy: string, ranAs: string): Promise<void> {
+	const runs = (await (await admin.get(`${API}/flow-runs?flowId=${flowUuid}&limit=100`)).json()).results ?? []
+	const mine = runs.find((run: Record<string, unknown>) => run.triggeredBy === startedBy)
+	expect(mine, `no run started by ${startedBy}`).toBeTruthy()
+	await page.goto(`/index.php/apps/openregister/flow-runs/${mine.uuid ?? mine.id}`, { waitUntil: 'domcontentloaded' })
+	const fact = (label: string) => page.locator('dl > div', { has: page.locator('dt', { hasText: new RegExp(`^\\s*${label}\\s*$`) }) }).locator('dd')
+	await expect(fact('Started by')).toHaveText(startedBy, { timeout: 30_000 })
+	await expect(fact('Ran as')).toHaveText(ranAs)
 }
 
 /**
@@ -247,6 +267,8 @@ test('the owner runs their own flow from its page', async () => {
 	expect(await pressRun(ownerPage), 'the owner was refused').toBeLessThan(300)
 	await expect.poll(runCount).toBe(1)
 	await expectRunListed(ownerPage)
+	// The run records both who started it and whose identity it acted as.
+	await expectRunAttribution(ownerPage, OWNER, OWNER)
 })
 
 test('a colleague who is not invited cannot open or run it, and no run is stored', async () => {
@@ -266,6 +288,8 @@ test('invited with "Use" in the Sharing tab, the colleague runs it', async () =>
 	expect(await pressRun(colleaguePage), 'the invited colleague was refused').toBeLessThan(300)
 	await expect.poll(runCount).toBe(2)
 	await expectRunListed(colleaguePage)
+	// A manual run acts as the caller, never as the flow's author.
+	await expectRunAttribution(ownerPage, COLLEAGUE, COLLEAGUE)
 })
 
 test('the colleague cannot invite anyone: the Sharing tab offers no way to, and the list is unchanged', async () => {

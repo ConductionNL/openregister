@@ -29,6 +29,7 @@ use OCA\OpenRegister\Notifications\Service\Notification\MailAddressee;
 use OCA\OpenRegister\Notifications\Service\Notification\MailContent;
 use OCA\OpenRegister\Kernel\Contracts\MailObjectBinding;
 use OCA\OpenRegister\Notifications\Service\OutboundMailLinkWriter;
+use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use OCA\OpenRegister\Tests\Unit\Service\Notification\Fixture\RecordingMessage;
 use OCA\OpenRegister\Tests\Unit\Service\Notification\Fixture\RecordingSymfonyMessage;
 use OCP\IUserManager;
@@ -51,6 +52,11 @@ class EmailSenderOutboundLinkTest extends TestCase {
 
 	/** @var EmailLink[] The links stored. */
 	private array $stored = [];
+
+	protected function tearDown(): void {
+		FunctionShadow::reset();
+		parent::tearDown();
+	}
 
 	private function sender(RecordingMessage $message, bool $sendFails = false, bool $insertFails = false, ?LoggerInterface $logger = null): EmailSender {
 		$mailer = $this->createMock(IMailer::class);
@@ -103,6 +109,25 @@ class EmailSenderOutboundLinkTest extends TestCase {
 		$this->assertSame(['Uw aanvraag', 'alice'], [$link->getSubject(), $link->getLinkedBy()]);
 		$this->assertSame('outbound', $link->details()['direction']);
 		$this->assertSame('Piet', $link->details()['recipientName']);
+	}
+
+	public function testTheMintedMessageIdCarriesTheHostNameInLowerCase(): void {
+		FunctionShadow::override('gethostname', static fn (array $args, callable $real): string => 'NC-01.Gemeente.NL');
+		$message = new RecordingSymfonyMessage();
+
+		$this->sender($message)->sendMailTo(new MailAddressee(address: 'piet@example.nl'), $this->bound());
+
+		$this->assertMatchesRegularExpression('/^<[0-9a-f]{32}@nc-01\.gemeente\.nl>$/', $message->headers['Message-ID']);
+	}
+
+	public function testAHostNameThatIsNoDomainMintsTheMessageIdOnTheLocalFallback(): void {
+		FunctionShadow::override('gethostname', static fn (array $args, callable $real): string => 'nc host_01');
+		$message = new RecordingSymfonyMessage();
+
+		$this->sender($message)->sendMailTo(new MailAddressee(address: 'piet@example.nl'), $this->bound());
+
+		$this->assertMatchesRegularExpression('/^<[0-9a-f]{32}@openregister\.localhost>$/', $message->headers['Message-ID']);
+		$this->assertSame($message->headers['Message-ID'], $this->stored[0]->getRfcMessageId());
 	}
 
 	public function testAMailWithoutAnObjectGetsNoMessageIdAndNoLink(): void {
