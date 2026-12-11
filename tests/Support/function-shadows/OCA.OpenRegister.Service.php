@@ -75,3 +75,16 @@ if (function_exists('OCA\\OpenRegister\\Service\\glob') === false) {
 		return FunctionShadow::call('glob', $args);
 	}
 }
+
+if (function_exists('OCA\\OpenRegister\\Service\\json_encode') === false) {
+	/**
+	 * Shadow of \json_encode().
+	 *
+	 * @param mixed ...$args The call's arguments.
+	 *
+	 * @return mixed
+	 */
+	function json_encode(mixed ...$args): mixed {
+		return FunctionShadow::call('json_encode', $args);
+	}
+}
