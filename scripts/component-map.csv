@@ -4316,6 +4316,7 @@ Service/FileHandlerSupportInterface.php,,Service,,,,,Files
 Service/FileReaderInterface.php,,Service,,,,,Files
 Service/FileServiceInterface.php,,Service,,,,,Files
 Service/FileWriterInterface.php,,Service,,,,,Files
+Service/FilesServiceBindings.php,,Service,,,,,Files
 Service/FlowJsonColumn.php,,Service,,,,,Integrations
 Service/FlowLinkPlatform.php,,Service,,,,,Integrations
 Service/FlowLinkServiceInterface.php,,Service,,,,,Integrations
