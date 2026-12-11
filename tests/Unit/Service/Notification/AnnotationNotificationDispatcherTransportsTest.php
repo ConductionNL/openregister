@@ -36,6 +36,7 @@ use OCP\IUserManager;
 use OCP\Mail\IMailer;
 use OCP\Notification\IManager as INotificationManager;
 use OCP\Notification\INotification;
+use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -255,6 +256,64 @@ class AnnotationNotificationDispatcherTransportsTest extends TestCase {
 		$this->assertCount(1, $eventIds, 'one firing must record under one event id');
 		$this->assertNotNull($eventIds[array_key_first($eventIds)]);
 		$this->assertSame($eventIds[array_key_first($eventIds)], $transport->sawEventId);
+	}
+
+	/**
+	 * Drop the function overrides.
+	 */
+	protected function tearDown(): void {
+		FunctionShadow::reset();
+		parent::tearDown();
+	}
+
+	/**
+	 * An exhausted entropy source does not stop the firing: its transports still share one, weaker, event id.
+	 */
+	public function testWithoutEntropyTheFiringStillSharesOneEventId(): void {
+		FunctionShadow::override(
+			'random_bytes',
+			static fn (array $args, callable $real): never => throw new \Random\RandomException('no entropy')
+		);
+		$transport = new class implements OutboundTransportInterface {
+			/**
+			 * The event id this transport was handed.
+			 *
+			 * @var string|null
+			 */
+			public ?string $sawEventId = null;
+
+			public function send(
+				ObjectEntity $object,
+				string $notificationName,
+				array $recipients,
+				array $context,
+				array $config,
+				string $eventId,
+			): ?string {
+				$this->sawEventId = $eventId;
+				return null;
+			}
+		};
+		$this->serverServices['zgw.transport'] = $transport;
+
+		$schema = $this->schemaWith(
+			[
+				'zaak-gewijzigd' => [
+					'trigger' => ['type' => 'updated'],
+					'channels' => ['nc-notification'],
+					'transports' => [['kind' => 'outbound', 'handler' => 'zgw.transport']],
+					'recipients' => [['kind' => 'users', 'users' => ['anna']]],
+					'subject' => 'zaak gewijzigd',
+				],
+			]
+		);
+		$this->schemaMapper->method('find')->willReturn($schema);
+
+		$this->dispatcher()->dispatch($this->objectOn($schema), 'updated');
+
+		$this->assertContains('outbound', array_column($this->recorded, 'channel'));
+		$this->assertMatchesRegularExpression('/^[0-9a-f]{19}$/', (string)$transport->sawEventId);
+		$this->assertSame([$transport->sawEventId], array_values(array_unique(array_column($this->recorded, 'eventId'))));
 	}
 
 	/**
