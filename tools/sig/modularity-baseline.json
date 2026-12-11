@@ -169,7 +169,6 @@
   "lib/Db/Flow.php",
   "lib/Db/Flow/FlowSelection.php",
   "lib/Db/FlowLinkMapperInterface.php",
-  "lib/Db/FlowMapper.php",
   "lib/Db/FlowMapperInterface.php",
   "lib/Db/FlowRun.php",
   "lib/Db/FlowRunMapperInterface.php",
@@ -212,6 +211,7 @@
   "lib/Db/ObjectHandling.php",
   "lib/Db/ObjectLinkTypesTrait.php",
   "lib/Db/ObjectReadState.php",
+  "lib/Db/ObjectReadStateMapperInterface.php",
   "lib/Db/Organisation.php",
   "lib/Db/OrganisationFieldTrait.php",
   "lib/Db/OrganisationMapperInterface.php",
@@ -1118,8 +1118,6 @@
   "lib/Service/FileWriterInterface.php",
   "lib/Service/Flow/FlowNodeRightsGuardInterface.php",
   "lib/Service/Flow/FlowRegistrar.php",
-  "lib/Service/Flow/FlowService.php",
-  "lib/Service/Flow/FlowVersionService.php",
   "lib/Service/Flow/Principal/PrincipalKindsInterface.php",
   "lib/Service/FlowLinkPlatform.php",
   "lib/Service/FlowLinkService.php",
@@ -1396,13 +1394,13 @@
  "exposed_loc": {
   "Compliance": 4964,
   "Configuration": 896,
-  "Core": 26724,
+  "Core": 26791,
   "Files": 1083,
   "Integrations": 5200,
-  "Kernel": 10820,
+  "Kernel": 10757,
   "Notifications": 1375,
   "Platform": 0,
-  "Processes": 3927,
+  "Processes": 3030,
   "Search": 1401
  },
  "kernel_files": [
@@ -1951,7 +1949,6 @@
   "lib/Service/Object/BatchOperationStatusInterface.php",
   "lib/Service/Object/DeletionOptions.php",
   "lib/Service/Object/DenialQuestion.php",
-  "lib/Service/Object/DraftOwner.php",
   "lib/Service/Object/FileWriteGuardInterface.php",
   "lib/Service/Object/PermissionAsk.php",
   "lib/Service/Object/PermissionCheck.php",
@@ -1975,7 +1972,6 @@
   "lib/Service/Schemas/SchemaRefInRegister.php",
   "lib/Service/Search/TextSearchConfiguration.php",
   "lib/Service/Security/OutboundAddressGuard.php",
-  "lib/Service/ShippedRegister.php",
   "lib/Support/AggregationFilterRequest.php",
   "lib/Support/AppConfigValue.php",
   "lib/Support/ContentDisposition.php",
@@ -1994,7 +1990,7 @@
   "lib/Support/RouteUrlTemplate.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 12680,
- "total_loc": 550066,
- "violation_degree": 0.0082
+ "kernel_loc": 12617,
+ "total_loc": 549976,
+ "violation_degree": 0.0033
 }

@@ -67,18 +67,21 @@ and no audited displacement.
 - **GIVEN** an object locked by run A executing as `alice`
 - **WHEN** `alice` evaluates the lock as a person, with no run uuid
 - **THEN** the lock MUST be held against her
+- @e2e exclude {no screen: the ownership predicate is evaluated inside the lock service and a flow run's write guard; no page shows or drives a run-versus-person evaluation; asserted by ObjectEntityRunLockTest::testARunLockRefusesItsOwnRunAsUser and SaveObjectTest::testFindAndValidateExistingObjectRefusesAPersonWhileARunHoldsTheLock}
 - @e2e tests/e2e/api-direct/flow-object-locking.spec.ts — a person's write is refused with 423 while a run holds the lock, the run's own runAs user included
 
 #### Scenario: A run may extend its own lock
 - **GIVEN** an object locked by run A
 - **WHEN** run A locks it again
 - **THEN** the lock MUST be extended rather than refused
+- @e2e exclude {no screen: only inside a flow run, when the run's own lock step locks an object it already holds; no page shows or drives it; asserted by ObjectEntityRunLockTest::testARunMayExtendItsOwnLock}
 
 #### Scenario: A person's lock survives a run passing over the object
 - **GIVEN** an object locked by `alice` as a person
 - **WHEN** a run executing as `alice` locks the same object
 - **THEN** the run MUST be refused, the payload MUST be unchanged, and the
   lock MUST still be a user lock when the run ends
+- @e2e exclude {no screen: the run's lock attempt happens only inside a flow run on the flow engine; no page shows or drives it; asserted by ObjectEntityRunLockTest::testAPersonsLockSurvivesARunPassingOverTheObject and SaveObjectTest::testARunIsRefusedByAPersonsLockEvenWhenItRunsAsThatPerson}
 - @e2e tests/e2e/api-direct/flow-object-locking.spec.ts — a person's own lock survives a run passing over the object, and the run takes it once she releases
 
 ### Requirement: A lock refuses a write and names its holder
@@ -196,6 +199,7 @@ An empty firing SHALL take no lock and SHALL NOT suspend the run.
 - **GIVEN** a lock step reached with no items
 - **WHEN** it runs
 - **THEN** it MUST return no items and MUST NOT suspend the run
+- @e2e exclude {no screen: only inside a flow run, by the openregister.lock-object step on the flow engine; no page shows or drives it; asserted by LockObjectNodeTest::testAnEmptyFiringDoesNotSuspend}
 
 #### Scenario: Configuration is validated before the flow is published
 - **GIVEN** a lock step whose wait budget is not a positive number
@@ -229,43 +233,51 @@ The existing lock expiry SHALL remain in force as the final backstop.
 - **WHEN** the run is stored as `suspended`
 - **THEN** no terminal event MUST have been announced for it, and the lock MUST
   still be held by that run
+- @e2e exclude {no screen: the release happens only inside the flow engine when a run's stored status changes; no page shows or drives it; asserted by RunLockReleaseTerminalityTest::testAParkedRunKeepsItsLocks and TaskSideMappersTest::testFlowRunMapperAnnouncesTerminalityFromTheOneChokePoint}
 - @e2e tests/e2e/api-direct/flow-object-locking.spec.ts — an object is locked by its run, stays locked while the run is PARKED, and is released when the run ends
 
 #### Scenario: A completed run releases its locks
 - **GIVEN** a run holding a lock
 - **WHEN** the run completes
 - **THEN** the lock MUST be released
+- @e2e exclude {no screen: the release happens only inside the flow engine when a run's stored status changes; no page shows or drives it; asserted by RunLockReleaseTerminalityTest::testEveryTerminalOutcomeReleasesTheLocks and FlowRunLockReleaseListenerTest::testEveryTerminalStatusReleasesTheRunsLocks and RunLockRegistryTest::testReleaseRunLocksReleasesWhatTheRunHolds}
 - @e2e tests/e2e/api-direct/flow-object-locking.spec.ts — an object is locked by its run, stays locked while the run is PARKED, and is released when the run ends
 
 #### Scenario: A failed run releases its locks
 - **GIVEN** a run holding a lock
 - **WHEN** the run fails
 - **THEN** the lock MUST be released
+- @e2e exclude {no screen: the release happens only inside the flow engine when a run's stored status changes; no page shows or drives it; asserted by RunLockReleaseTerminalityTest::testEveryTerminalOutcomeReleasesTheLocks and FlowRunLockReleaseListenerTest::testEveryTerminalStatusReleasesTheRunsLocks}
 
 #### Scenario: A stopped run releases its locks
 - **GIVEN** a run holding a lock
 - **WHEN** the run stops
 - **THEN** the lock MUST be released
+- @e2e exclude {no screen: the release happens only inside the flow engine when a run's stored status changes; no page shows or drives it; asserted by RunLockReleaseTerminalityTest::testEveryTerminalOutcomeReleasesTheLocks and FlowRunLockReleaseListenerTest::testEveryTerminalStatusReleasesTheRunsLocks}
 
 #### Scenario: A dead-lettered run releases its locks
 - **GIVEN** a run holding a lock
 - **WHEN** the run is dead-lettered
 - **THEN** the lock MUST be released
+- @e2e exclude {no screen: the release happens only inside the flow engine when a run's stored status changes; no page shows or drives it; asserted by RunLockReleaseTerminalityTest::testEveryTerminalOutcomeReleasesTheLocks and FlowRunLockReleaseListenerTest::testEveryTerminalStatusReleasesTheRunsLocks}
 
 #### Scenario: The sweep releases a lock whose run is gone
 - **GIVEN** a lock held by a run whose row no longer exists
 - **WHEN** the sweep runs
 - **THEN** the lock MUST be released
+- @e2e exclude {no screen: only by the orphaned run-lock sweep background job; no page shows or drives it; asserted by RunLockRegistryTest::testTheSweepReleasesALockWhoseHolderIsGone and RunObjectLockMapperBehaviourTest::testFindOrphanedMergesBothSweepsWithoutDuplicates}
 
 #### Scenario: The sweep leaves a live run's lock alone
 - **GIVEN** a lock held by a run that is still suspended
 - **WHEN** the sweep runs
 - **THEN** the lock MUST survive
+- @e2e exclude {no screen: only by the orphaned run-lock sweep background job; no page shows or drives it; asserted by RunLockRegistryTest::testTheSweepLeavesALiveRunsLockAlone}
 
 #### Scenario: An expired lock blocks nobody
 - **GIVEN** a run lock whose expiry has passed and whose run never released it
 - **WHEN** any caller evaluates it
 - **THEN** the lock MUST be held against nobody
+- @e2e exclude {no screen: an expired run lock is left behind only by a flow run that never released it, and is read by the ownership predicate in the lock service; no page drives it; asserted by ObjectEntityRunLockTest::testAnExpiredRunLockBlocksNobody}
 
 ### Requirement: A node the engine registers is offered in the palette
 
