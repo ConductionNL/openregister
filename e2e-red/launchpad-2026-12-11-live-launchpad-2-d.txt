@@ -1,0 +1,5 @@
+# live-launchpad-2, 11 Dec 2026 09:45Z-12:30Z (session-20261211T094515-9d0b402b). Own rig: NC 34.0.7 + PostgreSQL 16, APCu local + Redis distributed/locking, php -S :8097 (8 workers, pcov off, router, upload 513M), brute force OFF, ratelimit off, allow_local_remote_servers on; OpenRegister main a4c7d6b8; launchpad main 6dcf6ca8 (incl. #4060-#4089, #4066 extracted css); tests/e2e/seed.sh (BASE_URL=:8097) + tests/integration/seed.sh; Playwright 1.65.2 (chromium 1255 linked to preinstalled 1243), --workers=1, --global-timeout=0.
+# Scope: full re-sweep of a..j (190 spec files, 1559 tests) on current main, looking for reds introduced by today's merges. Lane 1 holds the request-auth fix (#4084), not touched.
+## Result: 1533 passed / 5 failed / 18 skipped / 3 did not run (2.5 h)
+- SANDBOX (known, green with the apps installed per live-launchpad-1 02:45Z/04:19Z today): header-search-is-core:135 (needs Deck); integrations-page:180/197/205/223 (integriq absent: integriq/app_connection 404); the 3 not run are the serial tail of integrations-page.
+- No new launchpad red in a..j on main 6dcf6ca8. Nothing to fix, no PR.
