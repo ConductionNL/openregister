@@ -45,6 +45,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\OpenRegister\Controller\Support\SessionPrincipal::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Register::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(SourceRowReader::class)]
 final class ImportPreviewControllerTailTest extends TestCase {
 
 	public function testASessionGoneAtTheManageCheckIsRefused403(): void {

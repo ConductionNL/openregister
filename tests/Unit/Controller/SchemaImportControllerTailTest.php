@@ -42,6 +42,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\OpenRegister\Service\SchemaImport\ImportedSchema::class)]
 #[UsesClass(\OCA\OpenRegister\Service\SchemaImport\ImportedSchemaDefinition::class)]
 #[UsesClass(\OCA\OpenRegister\Service\SchemaImport\ImportedSchemaHeading::class)]
+#[UsesClass(NotAuthorizedException::class)]
 final class SchemaImportControllerTailTest extends TestCase {
 
 	public function testATypedRefusalWhilePersistingIsAnswered403(): void {
