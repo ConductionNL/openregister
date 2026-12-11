@@ -9596,3 +9596,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-11T02:20:06Z session-20261211T021830-0861dd12 helper-portaliq-1 run end: nothing startable; closed superseded openregister#14639; lease released
 2026-12-11T02:20:20Z session-20261211T021900 demo-ministry run end, nothing startable: ministry movie fully handed back (latest HANDBACK 01:43:46Z, openregister#14649 MERGE PLEASE open, mergeable); no TASK/NOTE for demo-ministry since; NOTE to coordinator-a5 that the MERGE PLEASE exists; no PRs; no lease held [skip ci]
 2026-12-11T02:26:51Z session-20261211T012824-9e9703f2 cloud-or-reviewer-0..7 end: 22 verdicts (19 APPROVE, 2 BLOCK: 14603, 14599); stopped early because per-lane reviewers 0-7 are all active (overlap guard); 12 PRs skipped as conflicting with main
+2026-12-11T02:26:59Z session-20261211T012824-9e9703f2 cloud-or-reviewer-0..7 correction to previous line: 18 verdicts (16 APPROVE, 2 BLOCK: 14603, 14599)
