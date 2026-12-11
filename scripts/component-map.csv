@@ -3973,7 +3973,7 @@ Db/ApiCall/ApiCallPeriod.php,,Db,,,,,Integrations
 Db/ApiCallKey.php,,Db,,,,,Integrations
 Db/ApiCallKeys.php,,Db,,,,,Integrations
 Db/ApiCallRecordMapperInterface.php,,Db,,,,,Integrations
-Db/ApplicationMapperInterface.php,,Db,,,,,Integrations
+Db/ApplicationMapperInterface.php,,Db,,,,,Configuration
 Db/AuditFlowAttributionInterface.php,,Db,,,,,Compliance
 Db/AuditTrailPageQueryInterface.php,,Db,,,,,Compliance
 Db/AuditTrail/ActionLookupOptions.php,,Db,,,,,Core
