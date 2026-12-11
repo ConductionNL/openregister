@@ -34,6 +34,8 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(SurveyAnswerTable::class)]
 #[CoversClass(SurveyAnswerVisit::class)]
 #[CoversClass(SurveyInvitationRequest::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\LockTerms::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\SoftDeletion::class)]
 final class SurveyCarrierValueObjectsTest extends TestCase {
 	public function testAnswerTableCarriesTitleColumnsAndRows(): void {
 		$table = new SurveyAnswerTable(title: 'Antwoorden', columns: ['q1'], rows: [['ja']]);
