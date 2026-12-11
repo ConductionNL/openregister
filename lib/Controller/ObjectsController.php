@@ -6086,6 +6086,63 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	}//end unlock()
 
 	/**
+	 * Break another holder's lock as an administrator, recorded as `lock.broken`.
+	 *
+	 * Plain `/unlock` stays for releasing one's own lock. This route is what an
+	 * administrator uses to free a lock held by another user or flow run: the
+	 * audit trail names the displaced holder and run.
+	 *
+	 * @param string $register The register slug or identifier
+	 * @param string $schema   The schema slug or identifier
+	 * @param string $id       The ID of the object whose lock is broken
+	 *
+	 * @return JSONResponse 200 when a lock was broken, 404 when there was none, 403 for a non-administrator
+	 *
+	 * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-an-administrator-may-break-a-lock-and-the-break-is-recorded
+	 */
+	public function breakLock(string $register, string $schema, string $id): JSONResponse {
+		if ($this->userSession->getUser() === null) {
+			return new JSONResponse(data: ['error' => 'Not authenticated'], statusCode: 401);
+		}
+
+		// A scoped token is a scoped caller, its administrator included.
+		if ($this->isCurrentUserAdmin() === false) {
+			return new JSONResponse(data: ['error' => 'Only an administrator may break a lock'], statusCode: 403);
+		}
+
+		try {
+			$this->objectService->setRegister(register: $register);
+			$this->objectService->setSchema(schema: $schema);
+			$broken = $this->objectService->breakObjectLock(identifier: $id);
+		} catch (\OCP\AppFramework\Db\DoesNotExistException $e) {
+			return new JSONResponse(data: ['error' => 'Object not found'], statusCode: 404);
+		} catch (MultipleObjectsReturnedException $e) {
+			return $this->ambiguousIdentifierResponse(id: $id);
+		} catch (\Exception $e) {
+			return self::breakFailureResponse(message: $e->getMessage());
+		}
+
+		return self::unlockResponse(released: $broken, id: $id);
+	}//end breakLock()
+
+	/**
+	 * The answer to a failed break: 403 when the caller may not break, else 500.
+	 *
+	 * @param string $message The failure message.
+	 *
+	 * @return JSONResponse
+	 *
+	 * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-an-administrator-may-break-a-lock-and-the-break-is-recorded
+	 */
+	private static function breakFailureResponse(string $message): JSONResponse {
+		if (str_contains($message, 'Only an administrator may break a lock') === true) {
+			return new JSONResponse(data: ['error' => $message], statusCode: 403);
+		}
+
+		return new JSONResponse(data: ['error' => $message], statusCode: 500);
+	}//end breakFailureResponse()
+
+	/**
 	 * The answer to a failed unlock: 403 for a permission error, else 500.
 	 *
 	 * @param string $message The failure message.

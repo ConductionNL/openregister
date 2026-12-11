@@ -4837,6 +4837,8 @@ OC.L10N.register(
     "This message is not part of a conversation" : "Det här meddelandet ingår inte i någon konversation",
     "This migration pack does not exist." : "Detta migreringspaket finns inte.",
     "This object has no materialised attribute-provenance map." : "Detta objekt har ingen materialiserad karta över attributhärkomst.",
+    "This object is locked by {user}" : "Det här objektet är låst av {user}",
+    "This object is locked by {user} for process {process}" : "Det här objektet är låst av {user} för processen {process}",
     "This object is locked by {user} for process {process} until {date}" : "Det här objektet är låst av {user} för processen {process} till {date}",
     "This object is locked by {user} until {date}" : "Det här objektet är låst av {user} till {date}",
     "This operation may take some time to complete." : "Det här kan ta en stund.",

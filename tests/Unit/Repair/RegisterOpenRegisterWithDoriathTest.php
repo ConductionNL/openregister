@@ -32,6 +32,7 @@ namespace OCA\OpenRegister\Tests\Unit\Repair;
 use OCA\OpenRegister\Repair\RegisterOpenRegisterWithDoriath;
 use OCA\OpenRegister\Service\Credential\DoriathCredentialStore;
 use OCA\OpenRegister\Tests\Fixtures\Doriath\FakeApplicationService;
+use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
@@ -44,6 +45,52 @@ class RegisterOpenRegisterWithDoriathTest extends TestCase {
 
 	protected function setUp(): void {
 		$this->applicationService = new FakeApplicationService();
+	}
+
+	protected function tearDown(): void {
+		FunctionShadow::reset();
+		parent::tearDown();
+	}
+
+	/**
+	 * Each openssl step that can fail, with the reason the warning carries.
+	 *
+	 * @return array<string, array{0: string, 1: string}>
+	 */
+	public static function failingOpensslSteps(): array {
+		return [
+			'keypair generation' => ['openssl_pkey_new', 'RSA keypair generation failed'],
+			'public key export' => ['openssl_pkey_get_details', 'RSA public key export failed'],
+		];
+	}
+
+	/**
+	 * An openssl step that fails stops the registration with a warning naming
+	 * that step: nothing is registered with Doriath and nothing is persisted.
+	 *
+	 * @dataProvider failingOpensslSteps
+	 */
+	public function testAFailingOpensslStepIsAWarningAndRegistersNothing(string $function, string $reason): void {
+		// A 1024-bit key keeps the steps that do succeed fast; only $function fails.
+		$smallKey = openssl_pkey_new(['private_key_bits' => 1024, 'private_key_type' => OPENSSL_KEYTYPE_RSA]);
+		FunctionShadow::override('openssl_pkey_new', static fn (array $args, callable $real): mixed => $smallKey);
+		FunctionShadow::override($function, static fn (array $args, callable $real): mixed => false);
+
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturn('');
+		$appConfig->expects($this->never())->method('setValueString');
+
+		$output = $this->createMock(IOutput::class);
+		$output->expects($this->never())->method('info');
+		$output->expects($this->once())->method('warning')->with('Doriath self-registration skipped: ' . $reason);
+
+		$this->makeStep(
+			doriathEnabled: true,
+			appConfig: $appConfig,
+			credentialsManager: $this->createMock(ICredentialsManager::class)
+		)->run($output);
+
+		$this->assertSame([], $this->applicationService->registerCalls);
 	}
 
 	/**

@@ -38,6 +38,7 @@ namespace OCA\OpenRegister\Tests\Unit\AppHost\Service;
 use Error;
 use OCA\OpenRegister\AppHost\Service\PublicPageManifests;
 use OCA\OpenRegister\AppHost\Service\PublicPageResolver;
+use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Http\RedirectResponse;
 use OCP\AppFramework\Http\Template\PublicTemplateResponse;
@@ -78,6 +79,7 @@ class PublicPageResolverTest extends TestCase {
 	}
 
 	protected function tearDown(): void {
+		FunctionShadow::reset();
 		$manifest = $this->appRoot . '/src/manifest.json';
 		if (is_file($manifest) === true) {
 			unlink($manifest);
@@ -117,6 +119,19 @@ class PublicPageResolverTest extends TestCase {
 		]));
 
 		$this->assertTrue($this->resolver()->isDeclared(appId: 'dossiq', path: '/public/status/Ab12'));
+	}
+
+	public function testAManifestThatCannotBeReadDeclaresNothing(): void {
+		$this->manifest((string)json_encode([
+			'pages' => [['route' => '/public/status/:token', 'config' => ['mode' => 'public']]],
+		]));
+		FunctionShadow::override(
+			'file_get_contents',
+			static fn (array $args, callable $real): mixed => str_ends_with((string)$args[0], '/src/manifest.json') ? false : $real(...$args)
+		);
+		$this->logger->expects($this->never())->method('warning');
+
+		$this->assertFalse($this->resolver()->isDeclared(appId: 'dossiq', path: '/public/status/Ab12'));
 	}
 
 	public function testThePublicModeAloneDoesNotDeclareAPageOutsideThePrefix(): void {

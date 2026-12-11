@@ -49,6 +49,7 @@ namespace OCA\OpenRegister\Service;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaCatalogInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SemanticTypeResolverInterface as CoreSemanticTypeResolverInterface;
 use OCA\OpenRegister\Service\JsonLd\JsonLdContextService;
 use OCP\App\IAppManager;
 use Psr\Log\LoggerInterface;
@@ -65,7 +66,7 @@ use Psr\Log\LoggerInterface;
  *
  * @spec openspec/changes/cross-app-semantic-references/specs/semantic-schema-references/spec.md
  */
-final class SemanticTypeResolver implements SemanticTypeResolverInterface {
+final class SemanticTypeResolver implements SemanticTypeResolverInterface, CoreSemanticTypeResolverInterface {
 
 	/**
 	 * Request-scoped cache of resolved schemas, keyed by
