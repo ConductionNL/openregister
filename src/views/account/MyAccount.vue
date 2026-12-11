@@ -1,15 +1,6 @@
 <template>
 	<div class="my-account">
 		<h2>{{ t('openregister', 'My account') }}</h2>
-		<p class="my-account__description">
-			{{
-				t(
-					'openregister',
-					'Limit what your app passwords may do in OpenRegister. Your password, avatar and personal settings are managed in Nextcloud\'s own settings.',
-				)
-			}}
-		</p>
-
 		<TokensSection />
 	</div>
 </template>
@@ -35,10 +26,5 @@ export default {
 	max-width: 900px;
 	margin: 0 auto;
 	padding: 20px;
-}
-
-.my-account__description {
-	color: var(--color-text-maxcontrast);
-	margin-bottom: 24px;
 }
 </style>
