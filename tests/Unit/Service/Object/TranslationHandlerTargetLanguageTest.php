@@ -140,13 +140,16 @@ class TranslationHandlerTargetLanguageTest extends TestCase {
 	}//end testAChangedMapWithAHeaderStillConflicts()
 
 	/**
-	 * Without a target language the stored data changes nothing: a scalar is wrapped under the default.
+	 * Without a target language a changed scalar is the default language's new value; the other languages stay.
+	 *
+	 * It used to replace the whole map with the default language alone, so an
+	 * English value was lost whenever a client wrote the object back.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/i18n-api-language-negotiation/tasks.md#phase-2
 	 */
-	public function testWithoutAHeaderTheStoredDataIsIgnored(): void {
+	public function testWithoutAHeaderAChangedScalarKeepsTheOtherLanguages(): void {
 		$handler = new TranslationHandler(new LanguageService(), new NullLogger());
 
 		$normalised = $handler->normalizeTranslationsForSave(
@@ -155,8 +158,73 @@ class TranslationHandlerTargetLanguageTest extends TestCase {
 			stored: ['title' => ['nl' => 'Welkom', 'en' => 'Welcome']]
 		);
 
+		$this->assertSame(['nl' => 'Hallo', 'en' => 'Welcome'], $normalised['title']);
+	}//end testWithoutAHeaderAChangedScalarKeepsTheOtherLanguages()
+
+	/**
+	 * A Dutch reader's rendered value written back with another field keeps every language.
+	 *
+	 * The shape of the dossiq status-type loss: {nl: Ontvangen, en: Received}
+	 * read as 'Ontvangen', saved back with only a colour changed.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/i18n-api-language-negotiation/tasks.md#phase-2
+	 */
+	public function testARenderedValueWrittenBackKeepsEveryLanguage(): void {
+		$handler = new TranslationHandler(new LanguageService(), new NullLogger());
+
+		$normalised = $handler->normalizeTranslationsForSave(
+			objectData: ['title' => 'Ontvangen', 'colour' => 'grey'],
+			scope: new TranslationScope($this->schema, $this->register),
+			stored: ['title' => ['nl' => 'Ontvangen', 'en' => 'Received'], 'colour' => 'blue']
+		);
+
+		$this->assertSame(['nl' => 'Ontvangen', 'en' => 'Received'], $normalised['title']);
+		$this->assertSame('grey', $normalised['colour']);
+	}//end testARenderedValueWrittenBackKeepsEveryLanguage()
+
+	/**
+	 * An English reader's rendered value written back is not a new Dutch value.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/i18n-api-language-negotiation/tasks.md#phase-2
+	 */
+	public function testAnEnglishReadersValueWrittenBackDoesNotOverwriteTheDefault(): void {
+		$languageService = new LanguageService();
+		$languageService->setPreferredLanguage('en');
+		$languageService->setAcceptedLanguages(['en']);
+		$handler = new TranslationHandler($languageService, new NullLogger());
+
+		$normalised = $handler->normalizeTranslationsForSave(
+			objectData: ['title' => 'Received'],
+			scope: new TranslationScope($this->schema, $this->register),
+			stored: ['title' => ['nl' => 'Ontvangen', 'en' => 'Received']]
+		);
+
+		$this->assertSame(['nl' => 'Ontvangen', 'en' => 'Received'], $normalised['title']);
+		$this->assertFalse($languageService->isFallbackUsed(), 'a save marks no render fallback');
+	}//end testAnEnglishReadersValueWrittenBackDoesNotOverwriteTheDefault()
+
+	/**
+	 * A new object has nothing stored: a scalar is wrapped under the default, as before.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/i18n-api-language-negotiation/tasks.md#phase-2
+	 */
+	public function testANewObjectStillWrapsUnderTheDefault(): void {
+		$handler = new TranslationHandler(new LanguageService(), new NullLogger());
+
+		$normalised = $handler->normalizeTranslationsForSave(
+			objectData: ['title' => 'Hallo'],
+			scope: new TranslationScope($this->schema, $this->register),
+			stored: []
+		);
+
 		$this->assertSame(['nl' => 'Hallo'], $normalised['title']);
-	}//end testWithoutAHeaderTheStoredDataIsIgnored()
+	}//end testANewObjectStillWrapsUnderTheDefault()
 
 	public function testScalarBodyWithoutHeaderWrapsUnderRegisterDefault(): void {
 		$languageService = new LanguageService();

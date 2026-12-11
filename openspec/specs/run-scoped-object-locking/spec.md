@@ -156,6 +156,13 @@ locks only.
 - **WHEN** its owner, who is not an administrator, tries to unlock it
 - **THEN** the unlock MUST be refused
 
+#### Scenario: The break has its own administrator-only route, and the record page uses it
+- **GIVEN** an object locked by another user or by a flow run
+- **WHEN** an administrator chooses Unlock on the record page
+- **THEN** the page MUST call `POST /api/objects/{register}/{schema}/{id}/lock/break`, which writes `lock.broken` naming the displaced holder and run
+- **AND** a non-administrator calling that route MUST be refused with 403 and break nothing
+- **AND** releasing one's own lock MUST keep using plain `/unlock`, which writes no break
+
 ### Requirement: A lock step takes a lock, or parks the run and retries
 
 The system SHALL provide a step node type `openregister.lock-object` that

@@ -104,6 +104,13 @@ When a write request sends a scalar body for a translatable property AND no `X-T
 - AND the register's `defaultLanguage = "nl"`
 - WHEN OR persists the change
 - THEN the stored object MUST have `title.nl = "Welcome"` (existing behaviour)
+- AND the other languages already stored for `title` MUST stay as they are
+
+#### Scenario: A value read and written back unchanged keeps every language
+- GIVEN an object whose `name` is stored as `{"nl": "Ontvangen", "en": "Received"}`
+- AND a client that read it (as `"Received"` for an English reader, `"Ontvangen"` for a Dutch one) and writes it back with only `colour` changed, without the header
+- WHEN OR persists the change
+- THEN `name` MUST still be `{"nl": "Ontvangen", "en": "Received"}`: the string the reader was shown is no new value for the default language
 
 ### Requirement: Both query parameter and header MAY appear on a single request
 
