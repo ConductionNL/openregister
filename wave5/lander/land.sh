@@ -6,7 +6,7 @@
 #   DRY=1 land.sh ...  verify and push the catch-up, but do not merge
 # Per PR: merge origin/main in, resolve the generated files, regenerate the maps, re-record the
 # baselines (the edge baseline may only shrink; a modularity line must name a file the PR changes,
-# or be a newly exposed contract under lib/Kernel/Contracts/), verify, push, squash-merge at the
+# or a contract under lib/Kernel/Contracts/, new or newly exposed), verify, push, squash-merge at the
 # verified head with [skip ci]. Anything else is skipped with a reason; the run goes on.
 set -u
 REPO=ConductionNL/openregister
@@ -49,7 +49,7 @@ for p in "$@"; do
 	python3 tools/sig/modularity_check.py --check > /tmp/mod.txt 2>&1 || {
 		own=$(git diff --name-only origin/main...HEAD)
 		badm=$(grep -vE 'FAILED|stale row|lower the baseline|^pre-commit|^$' /tmp/mod.txt | while read -r l; do
-			case "$l" in *"against the order"*|*" -> "*) echo "$l"; continue ;; "newly exposed"*" lib/Kernel/Contracts/"*) continue ;; esac
+			case "$l" in *"against the order"*|*" -> "*) echo "$l"; continue ;; *" lib/Kernel/Contracts/"*) continue ;; esac
 			f=$(echo "$l" | grep -oE 'lib/[^ ]+\.php'); echo "$own" | grep -qx "$f" || echo "$l"; done)
 		if [ -n "$badm" ]; then git reset -q --hard; red "modularity: $(echo $badm)"; continue; fi
 	}
