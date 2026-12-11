@@ -116,11 +116,7 @@
 					<template #icon>
 						<LockOutline :size="20" />
 					</template>
-					{{
-						lockInfo.process
-							? t('openregister', 'This object is locked by {user} for process {process} until {date}', { user: lockInfo.user, process: lockInfo.process, date: new Date(lockInfo.expiration).toLocaleString() })
-							: t('openregister', 'This object is locked by {user} until {date}', { user: lockInfo.user, date: new Date(lockInfo.expiration).toLocaleString() })
-					}}
+					{{ lockNotice }}
 				</NcNoteCard>
 
 				<!--
@@ -1055,6 +1051,30 @@ export default {
 			const item = objectStore?.objectItem
 			const lock = item?.['@self']?.locked ?? item?.locked ?? null
 			return lock !== null && typeof lock === 'object' && !Array.isArray(lock) ? lock : null
+		},
+
+		/**
+		 * The lock notice text. A lock taken without a duration has no
+		 * expiration, so the notice leaves out the 'until' part then.
+		 *
+		 * @return {string} The notice, or '' when the record is not locked.
+		 * @spec openspec/changes/archive/2026-11-30-capability-rows-closing-round/tasks.md
+		 */
+		lockNotice() {
+			const lock = this.lockInfo
+			if (!lock) {
+				return ''
+			}
+			const expires = lock.expiration ? new Date(lock.expiration) : null
+			const date = expires && !Number.isNaN(expires.getTime()) ? expires.toLocaleString() : ''
+			if (lock.process) {
+				return date
+					? t('openregister', 'This object is locked by {user} for process {process} until {date}', { user: lock.user, process: lock.process, date })
+					: t('openregister', 'This object is locked by {user} for process {process}', { user: lock.user, process: lock.process })
+			}
+			return date
+				? t('openregister', 'This object is locked by {user} until {date}', { user: lock.user, date })
+				: t('openregister', 'This object is locked by {user}', { user: lock.user })
 		},
 
 		/**
