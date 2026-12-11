@@ -541,6 +541,7 @@ export default {
 		/**
 		 * Load schema statistics from the dedicated stats endpoint
 		 *
+		 * @param {number} [id] The schema id; the store's schema when not given
 		 * @spec exclude UI plumbing — delegates to the schema store stats fetch
 		 * @return {Promise<void>}
 		 */
