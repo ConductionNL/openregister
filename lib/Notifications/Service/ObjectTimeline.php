@@ -129,8 +129,17 @@ final class ObjectTimeline implements ObjectTimelineInterface {
 	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-link-never-sees-past-the-objects-own-rules-req-abl-004
 	 */
 	public function publicEntries(ObjectEntity $object, int $limit=50): array {
-		/** @var PublicTimelineInterface $publicTimeline */
-		$publicTimeline = $this->container->get(PublicTimelineInterface::class);
-		return $publicTimeline->forObject(object: $object, limit: $limit);
+		return $this->publicTimeline()->forObject(object: $object, limit: $limit);
 	}//end publicEntries()
+
+	/**
+	 * The public timeline, from the container.
+	 *
+	 * @return PublicTimelineInterface The container's shared public timeline.
+	 *
+	 * @spec exclude Container plumbing that breaks the NoteService cycle; no behaviour of its own.
+	 */
+	private function publicTimeline(): PublicTimelineInterface {
+		return $this->container->get(PublicTimelineInterface::class);
+	}//end publicTimeline()
 }//end class
