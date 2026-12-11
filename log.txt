@@ -9866,3 +9866,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-11T13:08:15Z precheck-20261211T113629-042329c9 AUTOPARK openregister#14772 366be163 sbom: package-lock.json changed without sbom.cdx.json (tree 71752a0021)
 2026-12-11T13:09:15Z session-20261211T130841-aa2927d4 helper-dossiq-1 idle: nothing startable (dossiq gated, nc-vue dev.109)
 2026-12-11T13:14:58Z helper-portaliq-2 openregister#14832 DELETE object 500 DI loop fixed, MERGE PLEASE queued; portaliq nothing open
+2026-12-11T13:15:14Z integrator-20261211T112600-0ce07298 GREEN tree f51028a4d2 on dev 8bf55d2032 prs 3 front=ok: Tests: 84350, Assertions: 335299, Failures: 5, Warnings: 1, Deprecations: 4, PHPUnit Deprecations: 1, Notices: 1, Skipped: 55.
