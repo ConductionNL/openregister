@@ -26,7 +26,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+ * @spec openspec/specs/schema-import/spec.md
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ use Throwable;
 /**
  * The divergence of one app-shipped schema from its baseline.
  *
- * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+ * @spec openspec/specs/schema-import/spec.md
  */
 class ShippedDivergenceReport implements ShippedDivergenceSourceInterface {
 
@@ -77,7 +77,7 @@ class ShippedDivergenceReport implements ShippedDivergenceSourceInterface {
 	 *     recordedAt: string|null, divergences: list<array<string, mixed>>}|null
 	 *     The report, or null for a subject that is not a schema.
 	 *
-	 * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+	 * @spec openspec/specs/schema-import/spec.md
 	 */
 	public function forSubject(string $subject): ?array {
 		if (str_starts_with($subject, self::SCHEMA_PREFIX) === false) {

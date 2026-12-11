@@ -33,6 +33,7 @@ use OCA\OpenRegister\Search\Service\ViewDefinition;
 use OCA\OpenRegister\Search\Service\ViewEdit;
 use OCA\OpenRegister\Search\Service\ViewService;
 use OCA\OpenRegister\Service\Schemas\SchemaRefInRegister;
+use OCA\OpenRegister\Service\View\ViewAlertDeclarations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -49,6 +50,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(ViewDefinition::class)]
 #[UsesClass(ViewEdit::class)]
 #[UsesClass(SchemaRefInRegister::class)]
+#[UsesClass(ViewAlertDeclarations::class)]
 final class ViewServiceGalleryTailTest extends TestCase {
 
 	/**
@@ -64,7 +66,7 @@ final class ViewServiceGalleryTailTest extends TestCase {
 		$schema->setProperties(['adres' => ['type' => 'string'], 'raw' => 'file']);
 		$schemas = $this->createMock(SchemaMapperInterface::class);
 		$schemas->method('find')->willReturn($schema);
-		$service = new ViewService($mapper, $this->createMock(LoggerInterface::class), $schemas);
+		$service = new ViewService($mapper, $this->createMock(LoggerInterface::class), $schemas, objectAccess: new \OCA\OpenRegister\Tests\Unit\Service\Support\HierarchyOnlyAccess(), viewAlerts: new ViewAlertDeclarations());
 
 		$presentation = ['viewType' => 'gallery', 'gallery' => ['titleField' => 'adres', 'coverField' => 'raw']];
 		$this->expectException(InvalidArgumentException::class);

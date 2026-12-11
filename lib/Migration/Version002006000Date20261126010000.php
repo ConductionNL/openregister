@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/production-observability
+ * @spec openspec/specs/production-observability/spec.md
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ namespace OCA\OpenRegister\Migration;
  * is the same idempotent change: on an upgraded instance, where the earlier
  * step already added both columns, it does nothing.
  *
- * @spec openspec/changes/production-observability
+ * @spec openspec/specs/production-observability/spec.md
  */
 class Version002006000Date20261126010000 extends Version1Date20261116230000 {
 }//end class

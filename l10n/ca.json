@@ -3529,7 +3529,10 @@
         "Object \"%s\" is not a party: its schema declares no party model": "L'objecte «%s» no és una part: el seu esquema no declara cap model de part",
         "The conversation with UUID %s does not exist": "La conversa amb l'UUID %s no existeix",
         "The agent with UUID %s does not exist": "L'agent amb l'UUID %s no existeix",
-        "You do not hold the special right %s in this organisation": "No teniu el dret especial %s en aquesta organització"
+        "You do not hold the special right %s in this organisation": "No teniu el dret especial %s en aquesta organització",
+        "The schedule of %s was switched off": "La planificació de %s s’ha desactivat",
+        "The schedule of flow %1$s was switched off because its runs cannot be attributed to an account: %2$s": "La planificació del flux %1$s s’ha desactivat perquè les seves execucions no es poden atribuir a cap compte: %2$s",
+        "Open flow": "Obre el flux"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

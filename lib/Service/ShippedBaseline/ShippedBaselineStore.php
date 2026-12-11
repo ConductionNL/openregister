@@ -29,7 +29,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+ * @spec openspec/specs/schema-import/spec.md
  */
 
 declare(strict_types=1);
@@ -51,7 +51,7 @@ use Throwable;
  * @SuppressWarnings(PHPMD.StaticAccess) ConfigurationLayer is a closed
  * vocabulary of compile-time constants, for the reason its own docblock gives.
  *
- * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+ * @spec openspec/specs/schema-import/spec.md
  */
 class ShippedBaselineStore {
 
@@ -109,7 +109,7 @@ class ShippedBaselineStore {
 	 *
 	 * @return array{definition: array<string, mixed>, app: string, appVersion: string, recordedAt: string}|null The baseline.
 	 *
-	 * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+	 * @spec openspec/specs/schema-import/spec.md
 	 */
 	public function read(string $subject, string $configKey = self::KEY_SCHEMA): ?array {
 		try {
@@ -166,7 +166,7 @@ class ShippedBaselineStore {
 	 *
 	 * @return bool True when it was recorded.
 	 *
-	 * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+	 * @spec openspec/specs/schema-import/spec.md
 	 */
 	public function record(string $subject, ShippedDefinition $shipped): bool {
 		$address = new ConfigurationAddress(layer: ConfigurationLayer::SUBJECT, layerRef: $subject, configKey: self::KEY_SCHEMA);
@@ -185,7 +185,7 @@ class ShippedBaselineStore {
 	 *
 	 * @return bool True when it was recorded.
 	 *
-	 * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+	 * @spec openspec/specs/schema-import/spec.md
 	 */
 	public function recordAt(ConfigurationAddress $address, ShippedDefinition $shipped): bool {
 		$value = [
@@ -217,7 +217,7 @@ class ShippedBaselineStore {
 	 *
 	 * @return string The reference.
 	 *
-	 * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+	 * @spec openspec/specs/schema-import/spec.md
 	 */
 	public function schemaSubject(string $slug): string {
 		return ('schema:' . $slug);
@@ -231,7 +231,7 @@ class ShippedBaselineStore {
 	 * @return array{definition: array<string, mixed>, app: string, appVersion: string, recordedAt: string}|null
 	 *         The record; its definition holds `conflicts`.
 	 *
-	 * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+	 * @spec openspec/specs/schema-import/spec.md
 	 */
 	public function readConflicts(string $slug): ?array {
 		return $this->read(subject: $this->schemaSubject(slug: $slug), configKey: self::KEY_SCHEMA_CONFLICTS);
@@ -245,7 +245,7 @@ class ShippedBaselineStore {
 	 *
 	 * @return bool Whether it was recorded.
 	 *
-	 * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+	 * @spec openspec/specs/schema-import/spec.md
 	 */
 	public function recordConflicts(string $slug, ShippedDefinition $conflicts): bool {
 		$address = new ConfigurationAddress(
@@ -267,7 +267,7 @@ class ShippedBaselineStore {
 	 *
 	 * @return bool True when it was recorded.
 	 *
-	 * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+	 * @spec openspec/specs/schema-import/spec.md
 	 */
 	public function recordRegister(string $slug, ShippedDefinition $shipped): bool {
 		$address = new ConfigurationAddress(
@@ -286,7 +286,7 @@ class ShippedBaselineStore {
 	 *
 	 * @return string The reference.
 	 *
-	 * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+	 * @spec openspec/specs/schema-import/spec.md
 	 */
 	public function registerSubject(string $slug): string {
 		return ('register:' . $slug);
