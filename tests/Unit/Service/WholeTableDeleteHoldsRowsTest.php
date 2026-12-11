@@ -188,11 +188,9 @@ $this->steps[] = 'delete ' . $schema->getId();
 				return count($this->rows[(int)$schema->getId()]);
 			}
 		);
-		$this->audit->method('recordObjectEvent')->willReturnCallback(AuditTrailEvents::positional(
-			function (): AuditTrail {
+		$this->audit->method('writeObjectEvent')->willReturnCallback(AuditTrailEvents::positional(
+			function (): void {
 				$this->steps[] = 'audit';
-
-				return new AuditTrail();
 			}
 		));
 
