@@ -23,6 +23,8 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Configuration\ReadableExportObjects;
 use OCA\OpenRegister\Kernel\Contracts\Core\PropertyAccessInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RevealInterface;
+use OCA\OpenRegister\Service\Rbac\ExplicitRevealRules;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -45,7 +47,7 @@ class ReadableExportObjectsProjectTest extends TestCase
         $groups = $this->createStub(IGroupManager::class);
         $groups->method('isAdmin')->willReturn($admin);
 
-        return new ReadableExportObjects($properties ?? $this->createStub(PropertyAccessInterface::class), $session, $groups, new MaskingReveal());
+        return new ReadableExportObjects($properties ?? $this->createStub(PropertyAccessInterface::class), $session, $groups, self::maskingReveal());
     }
 
     public function testNoUserAndAdminSeeEverything(): void
@@ -86,8 +88,37 @@ class ReadableExportObjectsProjectTest extends TestCase
         $projected = $this->projector('jan', false, $properties)->project(new ObjectEntity(), $schema, self::SERIALISED);
 
         $this->assertSame('Jan', $projected['naam']);
-        $this->assertSame(MaskingReveal::maskAll($schema, ['naam' => 'Jan', 'bsn' => '123'])['bsn'], $projected['bsn']);
+        $this->assertSame(ExplicitRevealRules::maskAll($schema, ['naam' => 'Jan', 'bsn' => '123'])['bsn'], $projected['bsn']);
         $this->assertNotSame('123', $projected['bsn']);
         $this->assertSame(['id' => 'u-1'], $projected['@self']);
     }
+
+    /**
+     * A RevealInterface that masks with the explicit-reveal rules ExplicitReveal applies and grants nothing.
+     *
+     * @return RevealInterface
+     */
+    private static function maskingReveal(): RevealInterface {
+        return new class implements RevealInterface {
+            public static function maskAll(?Schema $schema, array $object): array {
+                return ExplicitRevealRules::maskAll(schema: $schema, object: $object);
+            }
+
+            public static function explicitProperties(?Schema $schema): array {
+                return ExplicitRevealRules::explicitProperties(schema: $schema);
+            }
+
+            public static function maskChanges(?Schema $schema, array $changed): array {
+                return ExplicitRevealRules::maskChanges(schema: $schema, changed: $changed);
+            }
+
+            public function isGranted(array $objectIds, string $property): bool {
+                return false;
+            }
+
+            public function trustedDuring(callable $operation): mixed {
+                return $operation();
+            }
+        };
+    }//end maskingReveal()
 }
