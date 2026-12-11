@@ -22,7 +22,7 @@ namespace OCA\OpenRegister\Tests\Unit\Listener;
 use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Event\TaskTransitionedEvent;
 use OCA\OpenRegister\Listener\TaskNotificationListener;
-use OCA\OpenRegister\Notifications\Service\Notification\TaskTransitionNotifierInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRulesInterface;
 use OCP\Notification\IManager;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
@@ -46,7 +46,7 @@ final class TaskNotificationListenerTailTest extends TestCase {
 		$notifications = $this->createMock(IManager::class);
 		$notifications->expects($this->never())->method('createNotification');
 		$notifications->expects($this->never())->method('markProcessed');
-		$notifier = $this->createMock(TaskTransitionNotifierInterface::class);
+		$notifier = $this->createMock(NotificationRulesInterface::class);
 		$notifier->expects($this->once())->method('notifyTransition');
 
 		(new TaskNotificationListener($notifier, $notifications, new NullLogger()))

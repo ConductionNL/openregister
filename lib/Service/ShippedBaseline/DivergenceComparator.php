@@ -30,7 +30,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+ * @spec openspec/specs/schema-import/spec.md
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ namespace OCA\OpenRegister\Service\ShippedBaseline;
 /**
  * The four states a part of a shipped descriptor can be in.
  *
- * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+ * @spec openspec/specs/schema-import/spec.md
  */
 class DivergenceComparator {
 
@@ -112,7 +112,7 @@ class DivergenceComparator {
 	 *
 	 * @return array<string, string> Path to state.
 	 *
-	 * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+	 * @spec openspec/specs/schema-import/spec.md
 	 */
 	public function states(DescriptorRevisions $descriptors): array {
 		$flat = new DescriptorRevisions(
@@ -144,7 +144,7 @@ class DivergenceComparator {
 	 *
 	 * @return array<int, array{path: string, state: string, shipped: mixed, live: mixed}> The divergences.
 	 *
-	 * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+	 * @spec openspec/specs/schema-import/spec.md
 	 */
 	public function report(array $baseline, array $live): array {
 		$b = $this->parts->flatten(descriptor: $baseline);
@@ -231,7 +231,7 @@ class DivergenceComparator {
 	 *
 	 * @return bool True when there is one to compare against.
 	 *
-	 * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+	 * @spec openspec/specs/schema-import/spec.md
 	 */
 	public function hasBaseline(?array $baseline): bool {
 		return ($baseline !== null && $baseline !== []);

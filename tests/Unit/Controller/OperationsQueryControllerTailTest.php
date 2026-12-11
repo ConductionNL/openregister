@@ -25,9 +25,11 @@ use OCA\OpenRegister\Service\GraphQL\AdminQueryExport;
 use OCA\OpenRegister\Service\GraphQL\AdminQueryRunner;
 use OCP\IRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(OperationsQueryController::class)]
+#[UsesClass(AdminQueryExport::class)]
 final class OperationsQueryControllerTailTest extends TestCase {
 
 	public function testANamedOperationThatErrorsIsAuditedAsAnErrorUnderItsName(): void {

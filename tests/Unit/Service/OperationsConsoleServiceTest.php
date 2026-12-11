@@ -28,12 +28,11 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use DateTime;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationStatisticsInterface;
 use OCA\OpenRegister\BackgroundJob\BulkJobRunner;
 use OCA\OpenRegister\Notifications\BackgroundJob\NotificationQueueFlushJob;
 use OCA\OpenRegister\Db\BulkJob;
 use OCA\OpenRegister\Db\BulkJobMapper;
-use OCA\OpenRegister\Notifications\Db\NotificationHistoryMapper;
-use OCA\OpenRegister\Notifications\Db\QueuedNotificationMapper;
 use OCA\OpenRegister\Db\RuleRun;
 use OCA\OpenRegister\Db\RuleRunMapper;
 use OCA\OpenRegister\Db\RuleRunSummary;
@@ -65,18 +64,11 @@ final class OperationsConsoleServiceTest extends TestCase {
 	private IJobList $jobList;
 
 	/**
-	 * The notification dispatch history.
+	 * The dispatches per status and the queue size.
 	 *
-	 * @var NotificationHistoryMapper
+	 * @var NotificationStatisticsInterface
 	 */
-	private NotificationHistoryMapper $dispatches;
-
-	/**
-	 * The notifications waiting to go out.
-	 *
-	 * @var QueuedNotificationMapper
-	 */
-	private QueuedNotificationMapper $queue;
+	private NotificationStatisticsInterface $statistics;
 
 	/**
 	 * The shipped notification texts.
@@ -104,8 +96,7 @@ final class OperationsConsoleServiceTest extends TestCase {
 
 		$this->bulkJobs = $this->createMock(BulkJobMapper::class);
 		$this->jobList = $this->createMock(IJobList::class);
-		$this->dispatches = $this->createMock(NotificationHistoryMapper::class);
-		$this->queue = $this->createMock(QueuedNotificationMapper::class);
+		$this->statistics = $this->createMock(NotificationStatisticsInterface::class);
 		$this->templates = $this->createMock(NotificationTemplatesInterface::class);
 		$this->ruleRuns = $this->createMock(RuleRunMapper::class);
 		$this->ruleSummaries = $this->createMock(RuleRunSummaryMapper::class);
@@ -114,8 +105,8 @@ final class OperationsConsoleServiceTest extends TestCase {
 		$this->bulkJobs->method('countByState')->willReturn([]);
 		$this->bulkJobs->method('findJobs')->willReturn([]);
 		$this->jobList->method('getJobsIterator')->willReturn([]);
-		$this->dispatches->method('countByStatus')->willReturn([]);
-		$this->queue->method('findAll')->willReturn([]);
+		$this->statistics->method('countByStatus')->willReturn([]);
+		$this->statistics->method('queuedCount')->willReturn(0);
 		$this->templates->method('gaps')->willReturn([]);
 		$this->ruleRuns->method('findRecent')->willReturn([]);
 		$this->ruleSummaries->method('findHoldingAnError')->willReturn([]);
@@ -124,7 +115,7 @@ final class OperationsConsoleServiceTest extends TestCase {
 	private function service(): OperationsConsoleService {
 		return new OperationsConsoleService(
 			new OperationsRuns(new OperationsConsoleJobs($this->bulkJobs, $this->jobList), new OperationsConsoleRules($this->ruleRuns, $this->ruleSummaries)),
-			new OperationsConsoleNotifications($this->dispatches, $this->queue, $this->templates),
+			new OperationsConsoleNotifications($this->statistics, $this->templates),
 			$this->jobList
 		);
 	}
@@ -221,8 +212,9 @@ final class OperationsConsoleServiceTest extends TestCase {
 	}
 
 	public function testTheNotificationPaneCountsEveryUndeliveredOutcomeAndTheEventsWithNoWords(): void {
-		$this->dispatches = $this->createMock(NotificationHistoryMapper::class);
-		$this->dispatches->method('countByStatus')->willReturn(
+		$this->statistics = $this->createMock(NotificationStatisticsInterface::class);
+		$this->statistics->method('queuedCount')->willReturn(0);
+		$this->statistics->method('countByStatus')->willReturn(
 			[
 				'dispatched' => 10,
 				'rate-limited' => 2,

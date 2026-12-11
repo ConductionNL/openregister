@@ -757,7 +757,7 @@ import { downloadRecordPdf } from './recordPdf.js'
  *
  * @param {object} target The live target: its type and its register and schema
  * @return {void}
- * @spec openspec/changes/object-page-shares-its-context-reads/tasks.md
+ * @spec openspec/changes/archive/2026-12-11-object-page-shares-its-context-reads/tasks.md
  */
 function registerLiveType(target) {
 	const { register, schema } = target.ctx
@@ -1563,7 +1563,7 @@ export default {
 		 * schema, else read from the API; null when it cannot be read.
 		 *
 		 * @spec openspec/changes/archive/2026-12-05-record-star-follow-and-unread-on-screen/tasks.md
-		 * @spec openspec/changes/object-page-shares-its-context-reads/tasks.md
+		 * @spec openspec/changes/archive/2026-12-11-object-page-shares-its-context-reads/tasks.md
 		 * @param {string} reference The record's `@self.schema`
 		 * @return {Promise<object|null>}
 		 */

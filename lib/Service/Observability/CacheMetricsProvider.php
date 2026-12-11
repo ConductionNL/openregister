@@ -17,7 +17,7 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-performance-baseline-metrics
+ * @spec openspec/specs/production-observability/spec.md#requirement-performance-baseline-metrics
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use Throwable;
  * The `object` and `name` caches are always published, at zero before any lookup.
  * Totals that cannot be read publish neither family, with a warning.
  *
- * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-performance-baseline-metrics
+ * @spec openspec/specs/production-observability/spec.md#requirement-performance-baseline-metrics
  */
 class CacheMetricsProvider implements IMetricsProvider {
 
@@ -66,7 +66,7 @@ class CacheMetricsProvider implements IMetricsProvider {
 	 *
 	 * @return array<int, MetricSample>
 	 *
-	 * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-performance-baseline-metrics
+	 * @spec openspec/specs/production-observability/spec.md#requirement-performance-baseline-metrics
 	 */
 	public function metrics(): array {
 		try {

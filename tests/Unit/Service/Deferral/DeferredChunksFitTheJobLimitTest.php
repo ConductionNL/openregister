@@ -39,7 +39,7 @@ use OCA\OpenRegister\Listener\AnnotationNotificationListener;
 use OCA\OpenRegister\Service\Deferral\DeferralQueueServices;
 use OCA\OpenRegister\Service\Deferral\DeferredEntryStore;
 use OCA\OpenRegister\Service\Deferral\ListenerDeferralService;
-use OCA\OpenRegister\Notifications\Service\Notification\AnnotationNotificationDispatcher;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRulesInterface;
 use OCA\OpenRegister\Service\OrganisationService;
 use OCA\OpenRegister\Tests\Support\InMemoryDeferredEntryStore;
 use OCA\OpenRegister\Tests\Support\ShutdownFunctionSpy;
@@ -174,7 +174,7 @@ class DeferredChunksFitTheJobLimitTest extends TestCase {
 		$schemaMapper->method('find')->willReturn($schema);
 
 		return new AnnotationNotificationListener(
-			dispatcher: $this->createMock(AnnotationNotificationDispatcher::class),
+			dispatcher: $this->createMock(NotificationRulesInterface::class),
 			schemaMapper: $schemaMapper,
 			deferral: $deferral,
 		);
