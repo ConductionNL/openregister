@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Kernel\Contracts\Core;
 
+use DateTime;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaChangelog;
 use OCA\OpenRegister\Db\SchemaRun;
@@ -89,6 +90,18 @@ interface SchemaEvolutionInterface {
 	public function recordChange(int $schemaId, SchemaChangeRecord $record): ?SchemaChangelog;
 
 	/**
+	 * The newest breaking change recorded on a schema since a moment, or null when there is none.
+	 *
+	 * @param int      $schemaId The schema.
+	 * @param DateTime $since    The earliest moment that counts.
+	 *
+	 * @return SchemaChangelog|null
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function latestBreakingSince(int $schemaId, DateTime $since): ?SchemaChangelog;
+
+	/**
 	 * Start migrating a schema's objects by a plan.
 	 *
 	 * @param MigrationRequest $request   The schema, register and plan.
@@ -115,4 +128,40 @@ interface SchemaEvolutionInterface {
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
 	 */
 	public function rollback(int $runId, ?string $startedBy=null): SchemaRun;
+
+	/**
+	 * How many rows of a schema or register table an application owns.
+	 *
+	 * @param string $table       The table to count in (`openregister_schemas` or `openregister_registers`).
+	 * @param string $application The owning application id.
+	 *
+	 * @return int
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function countOwnedBy(string $table, string $application): int;
+
+	/**
+	 * The schema slugs that would collide when an application's schemas move to another application id.
+	 *
+	 * @param string $from The current application id.
+	 * @param string $to   The new application id.
+	 *
+	 * @return string[]
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function collidingSlugsOnRename(string $from, string $to): array;
+
+	/**
+	 * Move every schema and register of one application id to another, refused on a slug collision.
+	 *
+	 * @param string $from The current application id.
+	 * @param string $to   The new application id.
+	 *
+	 * @return array{ok: bool, reason: string, collisions: string[], schemas: int, registers: int}
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function moveApplication(string $from, string $to): array;
 }//end interface

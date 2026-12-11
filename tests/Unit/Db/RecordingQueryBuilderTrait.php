@@ -63,6 +63,13 @@ trait RecordingQueryBuilderTrait {
 	private array $queuedRows = [];
 
 	/**
+	 * What executeStatement() answers: the number of affected rows.
+	 *
+	 * @var int
+	 */
+	private int $affectedRows = 1;
+
+	/**
 	 * How many builders were handed out.
 	 *
 	 * @var int
@@ -125,7 +132,7 @@ trait RecordingQueryBuilderTrait {
 		$qb->method('executeStatement')->willReturnCallback(
 			function () use ($tag): int {
 				$this->queryLog[] = $tag . ' executeStatement()';
-				return 1;
+				return $this->affectedRows;
 			}
 		);
 		$qb->method('executeQuery')->willReturnCallback(

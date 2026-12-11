@@ -43,8 +43,10 @@ use OCP\Security\ICredentialsManager;
 
 /**
  * Per-user encrypted-vault implementation of the credential secret store.
+ *
+ * @spec openspec/specs/credential-broker/spec.md#requirement-a-multi-field-credential-is-read-field-by-field
  */
-class NextcloudVaultCredentialStore implements CredentialStore {
+class NextcloudVaultCredentialStore implements CredentialStore, CredentialFieldReader {
 	/**
 	 * Vault key prefix for a credential secret (namespaced under the app).
 	 *
@@ -123,6 +125,25 @@ class NextcloudVaultCredentialStore implements CredentialStore {
 
 		return null;
 	}//end get()
+
+	/**
+	 * The vault holds one opaque string per credential, so its only field is `key`.
+	 *
+	 * @param string $uuid  The owning `credential` object's UUID.
+	 * @param string $scope The credential scope (`personal`|`organisation`).
+	 *
+	 * @return array<string, array{value: string, secret: bool}>|null The `key` field, or null when absent.
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md#requirement-a-multi-field-credential-is-read-field-by-field
+	 */
+	public function getFields(string $uuid, string $scope = 'personal'): ?array {
+		$value = $this->get(uuid: $uuid, scope: $scope);
+		if ($value === null) {
+			return null;
+		}
+
+		return [self::FIELD_KEY => ['value' => $value, 'secret' => true]];
+	}//end getFields()
 
 	/**
 	 * Delete the secret for a credential from its scope's vault owner.

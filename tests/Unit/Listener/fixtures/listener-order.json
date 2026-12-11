@@ -42,7 +42,8 @@
 		"OCA\\OpenRegister\\Listener\\ObjectCleanupListener",
 		"OCA\\OpenRegister\\Listener\\WatcherPruneListener",
 		"OCA\\OpenRegister\\Listener\\ReadStatePruneListener",
-		"OCA\\OpenRegister\\Notifications\\Listener\\NotificationDedupePruneListener"
+		"OCA\\OpenRegister\\Notifications\\Listener\\NotificationDedupePruneListener",
+		"OCA\\OpenRegister\\Service\\Archival\\DraftTrailRedactionListener"
 	],
 	"OCA\\OpenRegister\\Event\\DraftUpdatedEvent": [
 		"OCA\\OpenRegister\\Listener\\AggregationCacheInvalidationListener",
@@ -69,6 +70,7 @@
 		"OCA\\OpenRegister\\Listener\\AutoTransitionRecordListener",
 		"OCA\\OpenRegister\\Listener\\FlowTriggerListener",
 		"OCA\\OpenRegister\\Listener\\FlowCalendarIndexListener",
+		"OCA\\OpenRegister\\Kernel\\Contracts\\RegisterFlowWriteThroughInterface",
 		"OCA\\OpenRegister\\AppHost\\Listener\\ApplicationPublishListener",
 		"OCA\\OpenRegister\\Listener\\SourceRecordChangeListener",
 		"OCA\\OpenRegister\\Search\\Listener\\ObjectMetricsListener",
@@ -178,6 +180,7 @@
 		"OCA\\OpenRegister\\Listener\\AutoTransitionRecordListener",
 		"OCA\\OpenRegister\\Listener\\FlowTriggerListener",
 		"OCA\\OpenRegister\\Listener\\FlowCalendarIndexListener",
+		"OCA\\OpenRegister\\Kernel\\Contracts\\RegisterFlowWriteThroughInterface",
 		"OCA\\OpenRegister\\Listener\\CaseObjectEventListener",
 		"OCA\\OpenRegister\\AppHost\\Listener\\ApplicationPublishListener",
 		"OCA\\OpenRegister\\Listener\\WorkingCalendarChangedListener",
@@ -264,6 +267,7 @@
 	],
 	"OCA\\OpenRegister\\Event\\RegisterUpdatedEvent": [
 		"OCA\\OpenRegister\\Notifications\\Listener\\SystemEntityNotificationListener",
+		"OCA\\OpenRegister\\Listener\\RegisterFilesShareListener",
 		"OCA\\OpenRegister\\Listener\\AuthorizationCacheInvalidationListener",
 		"OCA\\OpenRegister\\Listener\\SemanticProviderCacheListener",
 		"OCA\\OpenRegister\\Listener\\WebhookEventListener",

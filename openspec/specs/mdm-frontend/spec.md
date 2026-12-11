@@ -37,6 +37,7 @@ renamed.
 - **WHEN** the manifest is loaded after this change
 - **THEN** every pre-existing `pages[]` entry and `menu[]` entry MUST still be
   present with an unchanged `id` and `route`
+- @e2e exclude a diff of src/manifest.json against its version before this change, decided in review, not a runtime outcome; the runtime half (every manifest route resolves, both navigation sections render in manifest order) is tests/e2e/manifest-shell.spec.ts
 
 ### Requirement: Register/schema selector drives every MDM view
 
@@ -108,8 +109,8 @@ The Duplicate Candidates view SHALL, for the selected `(register, schema)`, call
 candidate pairs, one row per item showing `objectA`, `objectB`, the similarity
 `score`, and the `matchedOn` attribute list, honouring the endpoint's `limit` /
 `offset` / `total`. The view SHALL be strictly read-only: it SHALL NOT expose a
-merge, delete, or any write action. Merge execution is out of scope for this
-change.
+delete, edit or any write action of its own. Its one action, Merge, opens the
+merge wizard of mdm-merge on a preview, which writes nothing until confirmed.
 
 #### Scenario: Candidate pairs render with score and matched attributes
 
@@ -120,7 +121,10 @@ change.
 #### Scenario: No merge or write action is present
 
 - **WHEN** the Duplicate Candidates view is rendered
-- **THEN** there MUST be no merge, delete, or other write control on the view
+- **THEN** there MUST be no delete, edit or other write control on the view
+- **AND** the only action on a candidate pair is Merge, which opens the merge
+  wizard on a preview and writes nothing until the steward confirms there
+  (mdm-merge added that launcher; the view itself stays read-only)
 
 #### Scenario: Pagination follows the endpoint envelope
 
@@ -208,6 +212,7 @@ come from `loadState` (`@nextcloud/initial-state`).
 - **THEN** `useQualityStore` MUST be registered in `src/store/store.js`
 - **AND** its actions MUST perform only read (GET) requests against the MDM /
   webhook APIs
+- @e2e exclude a property of the store's source, not of a screen; the read-only half was overtaken when mdm-merge added its merge, override and reverse actions to this store (see the amended 'No merge or write action is present', whose browser test asserts the view writes nothing); jest src/store/modules/quality.spec.js and quality.golden.spec.js cover the store's requests
 
 #### Scenario: No DOM-attribute data reads
 
@@ -215,6 +220,7 @@ come from `loadState` (`@nextcloud/initial-state`).
 - **THEN** it MUST NOT read server-provided data from a DOM data-attribute
   (`document.getElementById(...).dataset.*`)
 - **AND** any bootstrap value MUST be obtained via `loadState`
+- @e2e exclude code inspection with no runtime outcome (an absence of dataset reads in src/views/quality and src/store/modules/quality.js); jest quality.spec.js mocks only axios and initial state
 
 ### Requirement: i18n source strings
 
@@ -227,6 +233,7 @@ translation mechanism, and no i18n key SHALL use a non-English source string.
 - **WHEN** an MDM view renders a label, heading, or empty-state message
 - **THEN** that string MUST be produced through the translation function with an
   English source string
+- @e2e exclude a property of the source and the catalogue, checked by npm run test:l10n (every t() call has its en.js key) and test:l10n:parity, not by a browser
 
 ### Requirement: Visual and e2e coverage for every new view
 
@@ -244,6 +251,7 @@ paging); store reads MAY be used only as assertions.
 - **WHEN** the visual-coverage gate runs over this change
 - **THEN** each of the four MDM views plus the golden-record detail MUST have a
   `@visual`-tagged visual-regression spec (no `@visual exclude`)
+- @e2e exclude a property of the test tree, checked by hydra gate-26; tests/e2e/visual/mdm-frontend.visual.spec.ts carries the @visual specs
 
 #### Scenario: E2e coverage drives the UI, not the API
 
@@ -252,4 +260,5 @@ paging); store reads MAY be used only as assertions.
   UI
 - **AND** it MUST NOT substitute a direct API call for the UI interaction it is
   asserting
+- @e2e exclude a rule about how the other scenarios' tests are written, not a product outcome; reviewed per test (tests/e2e/spec-coverage/mdm-frontend-views.spec.ts selects register and schema through the UI)
 

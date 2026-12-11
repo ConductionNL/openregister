@@ -6,7 +6,7 @@ Use any Nextcloud Tables table as a read-only **virtual register**: each table (
 
 - Common Ground principle: data stays at the source; OpenRegister projects it.
 - Hydra ADR-049 (virtual schemas via object-source providers).
-- Spec: [`openspec/specs/tables-virtual-register/spec.md`](../../openspec/specs/tables-virtual-register/spec.md)
+- Spec: [`openspec/specs/tables-virtual-register/spec.md`](https://github.com/ConductionNL/openregister/blob/main/openspec/specs/tables-virtual-register/spec.md)
 
 ## Overview
 

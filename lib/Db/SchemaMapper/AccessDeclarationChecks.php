@@ -179,7 +179,7 @@ final class AccessDeclarationChecks {
 
 		$errors = (new ClassificationDeclarationValidator())->validate(
 			block: $annotation->value(),
-			properties: ($schema->getProperties() ?? [])
+			properties: $schema->getProperties()
 		);
 		if ($errors !== []) {
 			throw new Exception(ClassificationScale::ANNOTATION . ': ' . implode('; ', $errors));
@@ -215,7 +215,7 @@ final class AccessDeclarationChecks {
 		$annotation->faults()->refuseWith(
 			messages: OrganisationAnnotation::refusals(
 				declaration: $annotation->value(),
-				properties: ($schema->getProperties() ?? [])
+				properties: $schema->getProperties()
 			)
 		);
 	}//end checkOrganisation()
@@ -296,7 +296,7 @@ final class AccessDeclarationChecks {
 
 		$errors = (new ConfidentialityAnnotationValidator())->validate(
 			block: $annotation->value(),
-			properties: ($schema->getProperties() ?? [])
+			properties: $schema->getProperties()
 		);
 		if ($errors === []) {
 			return;

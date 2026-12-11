@@ -58,7 +58,13 @@ final class CoreReadContractsTest extends TestCase {
 		$this->assertSame([], (new ReflectionClass($contract))->getMethods(), 'the contract lists accessors as tags only');
 
 		$columns = self::methodTags(class: $entity);
+		$reflection = new ReflectionClass($entity);
 		foreach ($listed as $method => $type) {
+			// A natively declared accessor carries no tag (#2283): its return type is the signature.
+			if ($reflection->hasMethod($method) === true && $reflection->getMethod($method)->getReturnType() !== null) {
+				$columns[$method] = (string)$reflection->getMethod($method)->getReturnType();
+			}
+
 			$this->assertSame($type, $columns[$method] ?? null, $entity . ' has no column accessor ' . $method . '(): ' . $type);
 		}
 	}//end testTheEntityServesEveryAccessorOfTheContract()

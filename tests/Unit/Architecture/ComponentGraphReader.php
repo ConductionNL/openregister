@@ -111,6 +111,7 @@ final class ComponentGraphReader {
 
 	/**
 	 * The edges ADR-013 Rule 1 forbids: between two different non-Kernel components, or from Kernel to non-Kernel.
+	 * An edge into a contract under lib/Kernel/Contracts/ is allowed, also when an area owns that port.
 	 *
 	 * @param string $kernel The Kernel component's name.
 	 *
@@ -120,7 +121,9 @@ final class ComponentGraphReader {
 		$out = [];
 		foreach ($this->edges() as $edge) {
 			[$source, $target] = explode(' -> ', $edge);
-			if ($this->components[$source] !== $this->components[$target] && $this->components[$target] !== $kernel) {
+			if ($this->components[$source] !== $this->components[$target] && $this->components[$target] !== $kernel
+				&& str_starts_with($target, 'lib/Kernel/Contracts/') === false
+			) {
 				$out[] = $edge;
 			}
 		}

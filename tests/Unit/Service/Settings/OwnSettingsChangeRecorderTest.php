@@ -14,7 +14,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Settings;
 
-use OCA\OpenRegister\Db\OrganisationMapper;
+use OCA\OpenRegister\Files\Service\FileSettingRules;
+use OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface;
 use OCA\OpenRegister\Service\Audit\SecuritySettingAnnouncer;
 use OCA\OpenRegister\Service\Audit\SecuritySettingRegistry;
 use OCA\OpenRegister\Service\Rbac\SettingsChangeAuditor;
@@ -140,8 +141,8 @@ class OwnSettingsChangeRecorderTest extends TestCase {
 		$groups->method('search')->willReturn([]);
 		$users = $this->createMock(IUserManager::class);
 		$users->method('search')->willReturn([]);
-		$organisations = $this->createMock(OrganisationMapper::class);
-		$organisations->method('findAllWithUserCount')->willReturn([]);
+		$organisations = $this->createMock(TenancyInterface::class);
+		$organisations->method('organisationNames')->willReturn([]);
 
 		return new ConfigurationSettingsHandler(
 			$this->appConfig,
@@ -323,7 +324,7 @@ class OwnSettingsChangeRecorderTest extends TestCase {
 	public function testFileDoorRecordsTheChangedKey(): void {
 		$this->store['fileManagement'] = json_encode(['chunkSize' => 100]);
 
-		$handler = new FileSettingsHandler($this->appConfig, $this->recorder());
+		$handler = new FileSettingsHandler($this->appConfig, $this->recorder(), rules: new FileSettingRules());
 		$handler->updateFileSettingsOnly(['chunkSize' => 200]);
 
 		$this->assertSame([100, 200], $this->lastChange('fileManagement.chunkSize'));

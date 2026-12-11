@@ -118,6 +118,30 @@ class ContentSearchHandlerTest extends TestCase {
 		$this->assertSame(1, $result['total']);
 	}//end testEmptyChunkHitsReturnsResultsAndTotalUnchanged()
 
+	/**
+	 * The chunk arm searches the term the dictionary expanded, as groups, not the typed term alone (#4038).
+	 */
+	public function testChunkArmSearchesTheDictionaryGroups(): void {
+		$seen = null;
+		$this->chunkMapper->expects($this->once())->method('searchByKeyword')->willReturnCallback(
+			function (KeywordChunkSearch $search) use (&$seen): array {
+				$seen = $search;
+				return [];
+			}
+		);
+
+		$this->handler->widen(
+			widening: new ContentSearchWidening(
+				query: ['_search' => '(fiets OR rijwiel) lamp'],
+				page: new MetadataArmPage(results: [], total: 0, limit: 20),
+				termGroups: [['fiets', 'rijwiel'], ['lamp']]
+			)
+		);
+
+		$this->assertSame([['fiets', 'rijwiel'], ['lamp']], $seen->termGroups);
+		$this->assertTrue($seen->unrankedFallback);
+	}//end testChunkArmSearchesTheDictionaryGroups()
+
 	// =========================================================================
 	// Chunk-hit -> owning-object resolution (ZKN-CONTENT-002)
 	// =========================================================================

@@ -1,0 +1,111 @@
+<?php
+
+/**
+ * A CSV file without its C0 control bytes, so the spreadsheet reader accepts it.
+ *
+ * Free text extracted from PDFs often carries bytes such as 0x01 and 0x07. One such byte makes the
+ * file look binary (finfo reports application/octet-stream), and PhpSpreadsheet's CSV reader then
+ * refuses the whole file as an invalid spreadsheet. Stripping them keeps every row importable;
+ * tab, line feed and carriage return stay, as they are CSV structure. UTF-8 multibyte sequences
+ * use bytes of 0x80 and up only, so they pass through untouched.
+ *
+ * @category Service
+ * @package  OCA\OpenRegister\Service\Import
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * @link https://conduction.nl
+ *
+ * @spec openspec/specs/data-import-export/spec.md
+ */
+
+declare(strict_types=1);
+
+namespace OCA\OpenRegister\Service\Import;
+
+use RuntimeException;
+
+/**
+ * Copies a CSV file without its control bytes.
+ *
+ * @spec openspec/specs/data-import-export/spec.md
+ */
+final class CsvControlBytes {
+
+	/**
+	 * The C0 control bytes and DEL, except tab, line feed and carriage return.
+	 */
+	public const PATTERN = '/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/';
+
+	/**
+	 * Bytes read per chunk, so a large import is never held in memory at once.
+	 */
+	private const CHUNK = 1048576;
+
+	/**
+	 * A cleaned temporary copy of the file, or null when the file has no control bytes.
+	 *
+	 * The caller deletes the copy once it has been read.
+	 *
+	 * @param string $filePath The CSV file.
+	 *
+	 * @return array{path: string, removed: int}|null The copy and how many bytes were removed.
+	 *
+	 * @throws RuntimeException When the file or the copy cannot be opened.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md
+	 */
+	public static function cleanCopy(string $filePath): ?array {
+		if (self::hasControlBytes(filePath: $filePath) === false) {
+			return null;
+		}
+
+		$copyPath = tempnam(sys_get_temp_dir(), 'or-csv-');
+		$source   = fopen($filePath, 'rb');
+		$copy     = ($copyPath === false) ? false : fopen($copyPath, 'wb');
+		if ($source === false || $copy === false) {
+			throw new RuntimeException('Could not prepare the CSV file for import');
+		}
+
+		$removed = 0;
+		while (feof($source) === false) {
+			$chunk = (string) fread($source, self::CHUNK);
+			fwrite($copy, (string) preg_replace(self::PATTERN, '', $chunk, -1, $count));
+			$removed += $count;
+		}
+
+		fclose($source);
+		fclose($copy);
+
+		return ['path' => $copyPath, 'removed' => $removed];
+	}//end cleanCopy()
+
+	/**
+	 * Whether the file holds at least one control byte.
+	 *
+	 * @param string $filePath The CSV file.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md
+	 */
+	private static function hasControlBytes(string $filePath): bool {
+		$source = fopen($filePath, 'rb');
+		if ($source === false) {
+			return false;
+		}
+
+		$found = false;
+		while ($found === false && feof($source) === false) {
+			$found = preg_match(self::PATTERN, (string) fread($source, self::CHUNK)) === 1;
+		}
+
+		fclose($source);
+		return $found;
+	}//end hasControlBytes()
+}//end class

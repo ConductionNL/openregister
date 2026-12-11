@@ -18,6 +18,7 @@ use OCA\OpenRegister\Db\FlowVersionMapperInterface;
 use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Service\Flow\FlowCaller;
 use OCA\OpenRegister\Service\Flow\FlowDefinitions;
+use OCA\OpenRegister\Service\Flow\FlowNodeRightRefused;
 use OCA\OpenRegister\Service\Flow\FlowServiceInterface;
 use OCA\OpenRegister\Service\Flow\FlowVersionServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\ActiveOrganisationReaderInterface;
@@ -29,6 +30,12 @@ use RuntimeException;
 
 /**
  * @covers \OCA\OpenRegister\Service\Flow\FlowDefinitions
+ * @uses \OCA\OpenRegister\Db\Flow
+ * @uses \OCA\OpenRegister\Db\Flow\FlowJson
+ * @uses \OCA\OpenRegister\Db\Organisation
+ * @uses \OCA\OpenRegister\Db\TypedFieldsJson
+ * @uses \OCA\OpenRegister\Service\Flow\FlowPublishOptions
+ * @uses \OCA\OpenRegister\Db\FlowVersion
  */
 final class FlowDefinitionsTest extends TestCase {
 
@@ -186,6 +193,37 @@ final class FlowDefinitionsTest extends TestCase {
 	}//end testInstallByACallerWithoutOrganisationIsRefused()
 
 	/**
+	 * A flow the caller brings in is checked against the caller's node rights first: a refused step stores nothing and
+	 * reads no ownership; a shipped flow is never checked.
+	 *
+	 * @return void
+	 */
+	public function testInstallByTheCallerChecksTheStepsBeforeTheOwnership(): void {
+		$mail = [['id' => 'mail', 'type' => 'openregister.send-email']];
+		$this->flows->expects($this->once())->method('assertCallerMayAuthor')
+			->with(['nodes' => $mail, 'edges' => []])
+			->willThrowException(new FlowNodeRightRefused(nodeType: 'openregister.send-email', step: 'mail', right: 'flow.node.send-email'));
+		$this->caller->expects($this->never())->method('ownership');
+		$this->mapper->expects($this->never())->method('insert');
+
+		$this->expectException(FlowNodeRightRefused::class);
+		$this->definitions->install(definition: ['name' => 'Relay', 'nodes' => $mail, 'edges' => [], 'byCaller' => true], owner: 'openregister');
+	}//end testInstallByTheCallerChecksTheStepsBeforeTheOwnership()
+
+	/**
+	 * A shipped flow (not by the caller) is not checked against the caller's node rights.
+	 *
+	 * @return void
+	 */
+	public function testAShippedFlowIsNotCheckedAgainstTheCallersRights(): void {
+		$this->flows->expects($this->never())->method('assertCallerMayAuthor');
+		$this->active->method('activeOrganisationUuid')->willReturn('org-1');
+		$this->mapper->method('insert')->willReturnArgument(0);
+
+		$this->definitions->install(definition: ['name' => 'Shipped', 'nodes' => [['id' => 'mail', 'type' => 'openregister.send-email']]], owner: 'app');
+	}//end testAShippedFlowIsNotCheckedAgainstTheCallersRights()
+
+	/**
 	 * Update writes a change and skips a definition that changes nothing.
 	 *
 	 * @return void
@@ -197,8 +235,8 @@ final class FlowDefinitionsTest extends TestCase {
 		$this->mapper->method('findByUuid')->willReturn($flow);
 		$this->mapper->expects($this->once())->method('update')->with($flow)->willReturn($flow);
 
-		$this->definitions->update(uuid: 'flow-1', definition: ['name' => 'Intake']);
-		$this->definitions->update(uuid: 'flow-1', definition: ['name' => 'Intake v2', 'enabled' => true]);
+		$this->assertFalse($this->definitions->update(uuid: 'flow-1', definition: ['name' => 'Intake']));
+		$this->assertTrue($this->definitions->update(uuid: 'flow-1', definition: ['name' => 'Intake v2', 'enabled' => true]));
 
 		$this->assertSame('Intake v2', $flow->getName());
 		$this->assertTrue($flow->getEnabled());
@@ -212,12 +250,47 @@ final class FlowDefinitionsTest extends TestCase {
 	public function testPublishChoosesTheVersionPath(): void {
 		$flow = new Flow();
 		$this->mapper->method('findByUuid')->willReturn($flow);
-		$this->versions->expects($this->once())->method('publish')->with($flow)->willReturn(new FlowVersion());
+		$version = new FlowVersion();
+		$version->setVersion(4);
+		$this->versions->expects($this->once())->method('publish')->with($flow)->willReturn($version);
 		$this->versions->expects($this->once())->method('publishShippedUpdate')->with($flow)->willReturn(null);
 
-		$this->definitions->publish(uuid: 'flow-1', shippedUpdate: false);
-		$this->definitions->publish(uuid: 'flow-1', shippedUpdate: true);
+		$this->assertSame(4, $this->definitions->publish(uuid: 'flow-1', shippedUpdate: false));
+		$this->assertNull($this->definitions->publish(uuid: 'flow-1', shippedUpdate: true));
 	}//end testPublishChoosesTheVersionPath()
+
+	/**
+	 * A shipped update answers the version it published.
+	 *
+	 * @return void
+	 */
+	public function testAShippedUpdateAnswersItsVersion(): void {
+		$version = new FlowVersion();
+		$version->setVersion(2);
+		$this->mapper->method('findByUuid')->willReturn(new Flow());
+		$this->versions->method('publishShippedUpdate')->willReturn($version);
+
+		$this->assertSame(2, $this->definitions->publish(uuid: 'flow-1', shippedUpdate: true));
+	}//end testAShippedUpdateAnswersItsVersion()
+
+	/**
+	 * Whether a flow is stored is read unscoped: not there is false, any other failure is thrown.
+	 *
+	 * @return void
+	 */
+	public function testIsStoredReadsUnscopedAndThrowsOtherFailures(): void {
+		$this->mapper->method('findByUuid')->willReturnCallback(static fn (string $uuid): Flow => match ($uuid) {
+			'flow-1' => new Flow(),
+			'gone'   => throw new DoesNotExistException('gone'),
+			default  => throw new RuntimeException('database is gone'),
+		});
+		$this->flows->expects($this->never())->method('find');
+
+		$this->assertTrue($this->definitions->isStored(uuid: 'flow-1'));
+		$this->assertFalse($this->definitions->isStored(uuid: 'gone'));
+		$this->expectException(RuntimeException::class);
+		$this->definitions->isStored(uuid: 'down');
+	}//end testIsStoredReadsUnscopedAndThrowsOtherFailures()
 
 	/**
 	 * Remove counts a missing flow as gone and reports a failed delete.

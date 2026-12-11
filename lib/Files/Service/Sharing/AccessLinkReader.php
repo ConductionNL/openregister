@@ -47,12 +47,12 @@ namespace OCA\OpenRegister\Files\Service\Sharing;
 use OCA\OpenRegister\Contract\SearchOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\Sharing\AccessLinkReaderFilters;
-use OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks;
 use OCA\OpenRegister\Kernel\Contracts\AccessLinkReaderInterface;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Db\StoredEntity;
 use OCA\OpenRegister\Kernel\Contracts\AccessLinkInterface;
+use OCA\OpenRegister\Kernel\Contracts\ExplicitRevealMaskerInterface;
+use InvalidArgumentException;
 use OCP\Files\File;
 use OCP\IUser;
 use Psr\Log\LoggerInterface;
@@ -122,13 +122,32 @@ class AccessLinkReader implements AccessLinkReaderInterface {
 	 * @param AccessLinkReaderSources $sources The object read path, the subject parser and the optional file restriction store.
 	 * @param AccessLinkReaderFilters $filters Schema mapper, property RBAC handler and public timeline.
 	 * @param LoggerInterface         $logger  PSR logger.
+	 * @param ExplicitRevealMaskerInterface $masks Masks the explicit-reveal values a link never reveals.
 	 */
 	public function __construct(
 		private readonly AccessLinkReaderSources $sources,
 		private readonly AccessLinkReaderFilters $filters,
 		private readonly LoggerInterface $logger,
+		private readonly ExplicitRevealMaskerInterface $masks,
 	) {
 	}//end __construct()
+
+	/**
+	 * The stored object row behind an object, refusing any other implementation.
+	 *
+	 * @param ObjectEntityInterface|null $object The object, or null.
+	 *
+	 * @return ObjectEntity|null
+	 *
+	 * @throws InvalidArgumentException When the object is not a stored row.
+	 */
+	private static function storedRow(?ObjectEntityInterface $object): ?ObjectEntity {
+		if ($object === null || $object instanceof ObjectEntity) {
+			return $object;
+		}
+
+		throw new InvalidArgumentException('Only a stored object row is accepted here.');
+	}//end storedRow()
 
 	/**
 	 * The object a link's subject resolves to, or null.
@@ -218,7 +237,7 @@ class AccessLinkReader implements AccessLinkReaderInterface {
 		// The caller usually resolved the object already, because it needs it to
 		// attribute the audit entry. Taking it as an argument keeps the public
 		// read path to ONE database fetch instead of two.
-		$object = StoredEntity::object(object: $object ?? $this->subjectObject(link: $link));
+		$object = self::storedRow(object: $object ?? $this->subjectObject(link: $link));
 		if ($object === null) {
 			return null;
 		}
@@ -405,7 +424,7 @@ class AccessLinkReader implements AccessLinkReaderInterface {
 	 * @spec openspec/changes/archive/2026-12-05-public-pages-open-without-a-session/specs/apphost-public-pages/spec.md#requirement-an-anonymous-caller-reads-no-more-than-the-access-link-reader-publishes-req-pub-003
 	 */
 	public function publish(ObjectEntityInterface $object): array {
-		return $this->project(object: StoredEntity::object(object: $object));
+		return $this->project(object: self::storedRow(object: $object));
 	}//end publish()
 
 	/**
@@ -495,8 +514,6 @@ class AccessLinkReader implements AccessLinkReaderInterface {
 	 * @return array<string, mixed> The readable properties.
 	 *
 	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-link-never-sees-past-the-objects-own-rules-req-abl-004
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) ExplicitReveal's rules are pure functions.
 	 */
 	private function filteredProperties(ObjectEntity $object): array {
 		$data = $object->getObject();
@@ -526,7 +543,7 @@ class AccessLinkReader implements AccessLinkReaderInterface {
 		);
 
 		// A link never reveals an explicit-reveal value: it reads masked.
-		return ExplicitRevealMasks::maskAll(schema: $schema, object: $readable);
+		return $this->masks->masked(schema: $schema, object: $readable);
 	}//end filteredProperties()
 
 	/**
@@ -631,7 +648,7 @@ class AccessLinkReader implements AccessLinkReaderInterface {
 			return null;
 		}
 
-		$object = StoredEntity::object(object: $object ?? $this->subjectObject(link: $link));
+		$object = self::storedRow(object: $object ?? $this->subjectObject(link: $link));
 		if ($object === null) {
 			return null;
 		}

@@ -1,0 +1,659 @@
+<?php
+
+/**
+ * ErrorMessageTranslationMiddleware: a 4xx answer's message reads in the caller's language.
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ *
+ * @spec openspec/specs/i18n-backend-messages/spec.md#requirement-a-refusal-answers-in-the-callers-language-req-i18n-be-001
+ */
+
+declare(strict_types=1);
+
+namespace OCA\OpenRegister\Tests\Unit\Middleware;
+
+use OCA\OpenRegister\Middleware\ErrorMessageTranslationMiddleware;
+use OCP\AppFramework\Http\DataResponse;
+use OCP\AppFramework\Http\JSONResponse;
+use OCP\IL10N;
+use PHPUnit\Framework\TestCase;
+use RuntimeException;
+
+/**
+ * REQ-I18N-BE-001 (openregister#1904).
+ *
+ * @covers \OCA\OpenRegister\Middleware\ErrorMessageTranslationMiddleware
+ */
+class ErrorMessageTranslationMiddlewareTest extends TestCase {
+
+	/**
+	 * The middleware over a Dutch catalogue of one key.
+	 *
+	 * @param bool $broken Whether the translator throws.
+	 *
+	 * @return ErrorMessageTranslationMiddleware
+	 */
+	private function middleware(bool $broken=false): ErrorMessageTranslationMiddleware {
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnCallback(
+			static function (string $text, array $parameters=[]) use ($broken): string {
+				if ($broken === true) {
+					throw new RuntimeException('catalogue unreadable');
+				}
+
+				$nl = [
+					'You may not change this object.' => 'Je mag dit object niet wijzigen.',
+					'Party "%s" cannot be its own parent' => 'Partij "%s" kan niet haar eigen ouder zijn',
+					'Calendar %s not found for user' => 'Agenda %s niet gevonden voor de gebruiker',
+					'Object with id %s not found' => 'Object met id %s niet gevonden',
+					'No such flow: %s' => 'Deze flow bestaat niet: %s',
+					'No schema %s' => 'Geen schema %s',
+					'No schema declares this notification' => 'Geen enkel schema declareert deze melding',
+					'Object "%s" is not a party' => 'Object "%s" is geen partij',
+					'"%s" follows no bundle' => '"%s" volgt geen bundel',
+					'API version %s has been withdrawn. Use version %s.' => 'API-versie %s is ingetrokken. Gebruik versie %s.',
+					'No transition allows moving "%s" from "%s" to "%s".' => 'Geen overgang staat toe om "%s" van "%s" naar "%s" te zetten.',
+					'Object %s not found' => 'Object %s niet gevonden',
+					'"%s" cannot be "%s" while "%s" is "%s". Allowed: %s.' => '"%s" kan niet "%s" zijn zolang "%s" "%s" is. Toegestaan: %s.',
+					'Required when %s' => 'Verplicht als %s',
+					'Validation failed' => 'Validatie mislukt',
+					'title' => 'titel',
+				];
+
+				return vsprintf(($nl[$text] ?? $text), $parameters);
+			}
+		);
+
+		return new ErrorMessageTranslationMiddleware(l10n: $l10n);
+	}//end middleware()
+
+	/**
+	 * A 403 refusal's message and error read Dutch; other members stay.
+	 *
+	 * @return void
+	 */
+	public function testARefusalIsTranslated(): void {
+		$response = new JSONResponse(['message' => 'You may not change this object.', 'error' => 'You may not change this object.', 'code' => 'x'], 403);
+
+		$out = $this->middleware()->afterController(null, 'update', $response);
+
+		$this->assertSame(
+			['message' => 'Je mag dit object niet wijzigen.', 'error' => 'Je mag dit object niet wijzigen.', 'code' => 'x'],
+			$out->getData()
+		);
+		$this->assertSame(403, $out->getStatus());
+	}//end testARefusalIsTranslated()
+
+	/**
+	 * Unknown and formatted messages, success and server errors, and non-JSON answers stay as they were.
+	 *
+	 * @return void
+	 */
+	public function testEverythingElseIsLeftAlone(): void {
+		$cases = [
+			new JSONResponse(['message' => 'No catalogue key.'], 422),
+			new JSONResponse(['message' => 'Value 100% too high: You may not change this object.'], 422),
+			new JSONResponse(['message' => 'You may not change this object.'], 200),
+			new JSONResponse(['message' => 'You may not change this object.'], 500),
+			new JSONResponse('You may not change this object.', 403),
+		];
+		foreach ($cases as $response) {
+			$before = $response->getData();
+			$this->assertSame($before, $this->middleware()->afterController(null, 'x', $response)->getData());
+		}
+
+		$plain = new DataResponse(['message' => 'You may not change this object.'], 403);
+		$this->assertSame(['message' => 'You may not change this object.'], $this->middleware()->afterController(null, 'x', $plain)->getData());
+	}//end testEverythingElseIsLeftAlone()
+
+	/**
+	 * A refusal with a value spliced in reads Dutch with the value kept, even a value holding a `%`.
+	 *
+	 * @return void
+	 */
+	public function testATemplatedRefusalIsTranslatedWithItsValue(): void {
+		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => 'Party "a-1" cannot be its own parent'], 400));
+		$this->assertSame('Partij "a-1" kan niet haar eigen ouder zijn', $out->getData()['error']);
+
+		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => 'Party "50%" cannot be its own parent'], 400));
+		$this->assertSame('Partij "50%" kan niet haar eigen ouder zijn', $out->getData()['error']);
+
+		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => 'Party "a-1" cannot be its own parent, twice'], 400));
+		$this->assertSame('Party "a-1" cannot be its own parent, twice', $out->getData()['error']);
+
+		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => 'Calendar personal not found for user'], 404));
+		$this->assertSame('Agenda personal niet gevonden voor de gebruiker', $out->getData()['error']);
+
+		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => 'Object with id 94ca3488-208e-4843-ae57-1d59431ca177 not found'], 404));
+		$this->assertSame('Object met id 94ca3488-208e-4843-ae57-1d59431ca177 niet gevonden', $out->getData()['error']);
+	}//end testATemplatedRefusalIsTranslatedWithItsValue()
+
+	/**
+	 * The flow, schema and party refusals of #1904 area 15 read Dutch with their value; a
+	 * fixed sentence that starts like a template is its own key, and a longer refusal is
+	 * not taken for the shorter template it starts with.
+	 *
+	 * @return void
+	 */
+	public function testTheAreaFifteenTemplatesCarryTheirValue(): void {
+		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => 'No such flow: 7c1d'], 404));
+		$this->assertSame('Deze flow bestaat niet: 7c1d', $out->getData()['error']);
+
+		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => 'No schema 12'], 404));
+		$this->assertSame('Geen schema 12', $out->getData()['error']);
+
+		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => 'No schema declares this notification'], 404));
+		$this->assertSame('Geen enkel schema declareert deze melding', $out->getData()['error']);
+
+		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => 'Object "p-1" is not a party'], 400));
+		$this->assertSame('Object "p-1" is geen partij', $out->getData()['error']);
+
+		$longer = 'Object "p-1" is not a party: its schema declares no party model';
+		$out    = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => $longer], 400));
+		$this->assertSame($longer, $out->getData()['error']);
+	}//end testTheAreaFifteenTemplatesCarryTheirValue()
+
+	/**
+	 * A template that opens with its value (#1904 area 17) still reads Dutch, and a
+	 * message that merely ends like it is left alone.
+	 *
+	 * @return void
+	 */
+	public function testATemplateThatOpensWithItsValueIsTranslated(): void {
+		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => '"openregister/core" follows no bundle'], 404));
+		$this->assertSame('"openregister/core" volgt geen bundel', $out->getData()['error']);
+
+		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => 'It follows no bundle'], 404));
+		$this->assertSame('It follows no bundle', $out->getData()['error']);
+	}//end testATemplateThatOpensWithItsValueIsTranslated()
+
+	/**
+	 * A template with two values carries both, in order (#1904 area 18).
+	 *
+	 * @return void
+	 */
+	public function testATemplateWithTwoValuesCarriesBoth(): void {
+		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => 'API version 1 has been withdrawn. Use version 2.'], 410));
+		$this->assertSame('API-versie 1 is ingetrokken. Gebruik versie 2.', $out->getData()['error']);
+	}//end testATemplateWithTwoValuesCarriesBoth()
+
+	/**
+	 * A lifecycle refusal that a write hook raises (#1904 area 19) carries its three
+	 * values, in order, into the caller's language.
+	 *
+	 * @return void
+	 */
+	public function testALifecycleRefusalCarriesItsThreeValues(): void {
+		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => 'No transition allows moving "status" from "open" to "closed".', 'errors' => ['code' => 'lifecycle-invalid-transition']], 422));
+		$this->assertSame('Geen overgang staat toe om "status" van "open" naar "closed" te zetten.', $out->getData()['error']);
+		$this->assertSame(['code' => 'lifecycle-invalid-transition'], $out->getData()['errors']);
+	}//end testALifecycleRefusalCarriesItsThreeValues()
+
+	/**
+	 * The shorter 'Object %s not found' (#1904 area 20) does not take the message the
+	 * earlier 'Object with id %s not found' template answers: the first match wins.
+	 *
+	 * @return void
+	 */
+	public function testTheEarlierTemplateWinsOverAShorterOne(): void {
+		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => 'Object 7c1d not found'], 404));
+		$this->assertSame('Object 7c1d niet gevonden', $out->getData()['error']);
+
+		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => 'Object with id 7c1d not found'], 404));
+		$this->assertSame('Object met id 7c1d niet gevonden', $out->getData()['error']);
+	}//end testTheEarlierTemplateWinsOverAShorterOne()
+
+	/**
+	 * The fixed sentence that shares the start of the 'No schema %s' template is a key in
+	 * every backend locale, so it is never translated through the template.
+	 *
+	 * @return void
+	 */
+	public function testTheNotificationSchemaRefusalIsInEveryCatalogue(): void {
+		$key   = 'No schema declares this notification';
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertNotEmpty($files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			$this->assertArrayHasKey($key, $translations, basename($file));
+			if (basename($file) !== 'en.json') {
+				$this->assertNotSame($key, $translations[$key], basename($file));
+			}
+		}
+	}//end testTheNotificationSchemaRefusalIsInEveryCatalogue()
+
+	/**
+	 * The fixed refusals of the integration links (calendar, Deck, mail, contact, task,
+	 * note, Talk, xWiki, OpenProject, Polls, Cospend, Analytics, Photos, shares) are keys
+	 * in every backend locale, translated everywhere but English (#1904 areas 5 to 8).
+	 *
+	 * @return void
+	 */
+	public function testTheIntegrationLinkRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'Calendar event not found',
+			'Calendar object is not a VEVENT',
+			'Calendar object is not a VTODO',
+			'Deck card not found',
+			'Deck link not found',
+			'Deck is not available',
+			'Mail account not found',
+			'Mail account not accessible to this user',
+			'Task not found',
+			'Contact not found',
+			'Contact link not found',
+			'Note not found',
+			'Card already linked to this object',
+			'Page already linked to this object',
+			'Work package already linked to this object',
+			'Room already linked to this object',
+			'Report already linked to this object',
+			'Project already linked to this object',
+			'Poll already linked to this object',
+			'Talk link not found',
+			'xWiki link not found',
+			'Time-tracker link not found',
+			'Poll link not found',
+			'Talk room not found',
+			'Poll not found',
+			'Photos album not found',
+			'Share not found',
+			'Title is required',
+			'Page title is required',
+			'Subject is required',
+			'Space is required',
+			'URL is required',
+			'Report name is required',
+			'Project name is required',
+			'User not found',
+			'Unsupported share type',
+			'Party not found',
+			'You may not change this object, so you cannot share its files.',
+			'This schema does not allow external Talk participants',
+			'Unknown entry type',
+			'TimeManager entry not found',
+			'Photo link not found',
+			'Party link not found',
+			'POI already linked to this object',
+			'Operation already linked to this object',
+			'OpenProject link not found',
+			'Only administrators can unlink Flow operations',
+			'Only administrators can link Flow operations',
+			'Maps POI not found',
+			'Map link not found',
+			'Flow operation not found',
+			'Flow link not found',
+			'Entry already linked to this object',
+			'Cospend project not found',
+			'Cospend link not found',
+			'Cospend bill not found',
+			'Collectives page not found',
+			'Collective link not found',
+			'Bookmark not found',
+			'Bookmark link not found',
+			'Bookmark already linked to this object',
+			'Bill already linked to this object',
+			'Analytics report not found',
+			'Analytics link not found',
+			'Album already linked to this object',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertNotEmpty($files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheIntegrationLinkRefusalsAreInEveryCatalogue()
+
+	/**
+	 * The account, share, party, time-booking and external-table refusals are keys in
+	 * every backend locale, translated everywhere but English (#1904 area 9).
+	 *
+	 * @return void
+	 */
+	public function testTheAccountAndSourceRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'Invalid URL provided',
+			'Invalid email address',
+			'File does not belong to this object',
+			'Current password is incorrect',
+			'Avatar image must be smaller than 5 MB',
+			'Authentication required',
+			'A party query needs a search term',
+			'No pending deactivation request',
+			'Invalid expiration date',
+			'Link a TimeManager client or task to this object before booking time on it',
+			'This external table has no primary key; rows cannot be updated or deleted.',
+			'The update contains no writable columns.',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertNotEmpty($files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheAccountAndSourceRefusalsAreInEveryCatalogue()
+
+	/**
+	 * The general sign-in, admin-right and not-found refusals are keys in every backend
+	 * locale, translated everywhere but English (#1904 area 10).
+	 *
+	 * @return void
+	 */
+	public function testTheGeneralRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'Unauthorized',
+			'Not signed in.',
+			'No such flow',
+			'Admin privileges required',
+			'Schema not found',
+			'Not found',
+			'Request not permitted',
+			'Entry not found',
+			'Event not found',
+			'Register or schema not found',
+			'Not authenticated',
+			'Access forbidden',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertNotEmpty($files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheGeneralRefusalsAreInEveryCatalogue()
+
+	/**
+	 * The flow, retention, rights-matrix, standard-import, credential and delegation refusals
+	 * are keys in every backend locale, translated everywhere but English (#1904 area 11).
+	 *
+	 * @return void
+	 */
+	public function testTheRetentionCredentialAndDelegationRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'Flow authorization is unavailable.',
+			'Second approval must be from a different archivist',
+			'Rejection reason is required',
+			'Destruction list is not in reviewable status',
+			'Release reason is required',
+			'Only an administrator can preview a rights matrix',
+			'This schema was not imported from a standard; nothing to update from.',
+			'Credential must be reconnected',
+			'No such delegation request.',
+			'No such delegation.',
+			'The payload must be a JSON object.',
+			'Invalid credential request',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertNotEmpty($files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheRetentionCredentialAndDelegationRefusalsAreInEveryCatalogue()
+
+	/**
+	 * The email and event link, shared-configuration, trust-configuration, migration-run,
+	 * survivorship and case-plan refusals are keys in every backend locale, translated
+	 * everywhere but English (#1904 area 12).
+	 *
+	 * @return void
+	 */
+	public function testTheSharedConfigurationAndLinkRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'You may not change this object, so you cannot change its emails.',
+			'You may not change this object, so you cannot change its events.',
+			'You are not allowed to package configuration for sharing.',
+			'You are not allowed to install shared configuration.',
+			'You are not allowed to publish configuration.',
+			'You are not allowed to browse shared configuration.',
+			'You are not allowed to fetch shared configuration.',
+			'Only an administrator may read the trust configuration.',
+			'Only an administrator may change the trust configuration.',
+			'Run not found',
+			'Object not found.',
+			'This object has no case plan.',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertNotEmpty($files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheSharedConfigurationAndLinkRefusalsAreInEveryCatalogue()
+
+	/**
+	 * The required-parameter refusals are keys in every backend locale, translated
+	 * everywhere but English with each parameter name kept verbatim (#1904 area 14).
+	 *
+	 * @return void
+	 */
+	public function testTheRequiredParameterRefusalsKeepTheirParameterNames(): void {
+		$keys  = [
+			'name is required',
+			'groupBy is required',
+			'operationId is required',
+			'calendarUri and eventUid are required',
+			'objectId and reason are required',
+			'schemaId and reason are required',
+			'mailAccountId and messageId are required',
+			'urn parameter is required',
+			'url parameter is required',
+			'urns array is required',
+			'mailbox query parameter is required',
+			'Event summary is required',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertNotEmpty($files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) === 'en.json') {
+					continue;
+				}
+
+				$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				preg_match_all('/\\b[a-z]+[A-Z][A-Za-z]*\\b/', $key, $names);
+				foreach ($names[0] as $name) {
+					$this->assertStringContainsString($name, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheRequiredParameterRefusalsKeepTheirParameterNames()
+
+	/**
+	 * Every template is a key in every backend locale, and every translation keeps as many
+	 * `%s` as its template and no other `%`.
+	 *
+	 * @return void
+	 */
+	public function testEveryTemplateIsInEveryCatalogueWithItsPlaceholder(): void {
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertNotEmpty($files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach (ErrorMessageTranslationMiddleware::TEMPLATES as $template) {
+				$values = substr_count($template, '%s');
+				$this->assertSame($values, substr_count($template, '%'), 'template ' . $template);
+				$this->assertArrayHasKey($template, $translations, basename($file));
+				$this->assertSame($values, substr_count($translations[$template], '%s'), basename($file) . ': ' . $template);
+				$this->assertSame($values, substr_count($translations[$template], '%'), basename($file) . ': ' . $template);
+			}
+		}
+	}//end testEveryTemplateIsInEveryCatalogueWithItsPlaceholder()
+
+	/**
+	 * A translator failure keeps the refusal as it was.
+	 *
+	 * @return void
+	 */
+	public function testATranslatorFailureKeepsTheRefusal(): void {
+		$response = new JSONResponse(['message' => 'You may not change this object.'], 403);
+
+		$out = $this->middleware(broken: true)->afterController(null, 'x', $response);
+
+		$this->assertSame([403, 'You may not change this object.'], [$out->getStatus(), $out->getData()['message']]);
+	}//end testATranslatorFailureKeepsTheRefusal()
+
+	/**
+	 * REQ-I18N-BE-003: the findings in `errors` read Dutch; property names and codes stay.
+	 *
+	 * @return void
+	 */
+	public function testFindingsInsideErrorsAreTranslated(): void {
+		$response = new JSONResponse(
+			[
+				'message' => 'Validation failed',
+				'errors' => [
+					['property' => 'title', 'code' => 'required-when', 'message' => 'Required when requestType eq Klacht'],
+					['property' => 'title', 'code' => 'title', 'error' => 'You may not change this object.'],
+				],
+			],
+			422
+		);
+
+		$out = $this->middleware()->afterController(null, 'create', $response);
+
+		$this->assertSame(
+			[
+				'message' => 'Validatie mislukt',
+				'errors' => [
+					['property' => 'title', 'code' => 'required-when', 'message' => 'Verplicht als requestType eq Klacht'],
+					['property' => 'title', 'code' => 'title', 'error' => 'Je mag dit object niet wijzigen.'],
+				],
+			],
+			$out->getData()
+		);
+	}//end testFindingsInsideErrorsAreTranslated()
+
+	/**
+	 * REQ-I18N-BE-003: a hook refusal (the required-when guard) carries its findings
+	 * in errors.errors[] and joins them into one summary; both read Dutch.
+	 *
+	 * @return void
+	 */
+	public function testAHookRefusalsNestedFindingsAndTheirSummaryAreTranslated(): void {
+		$summary  = 'complaintCategory: Required when requestType eq Klacht. kvkNummer: Required when isCompany eq true.';
+		$findings = [
+			['property' => 'complaintCategory', 'message' => 'Required when requestType eq Klacht'],
+			['property' => 'kvkNummer', 'message' => 'Required when isCompany eq true'],
+		];
+		$response = new JSONResponse(
+			['error' => $summary, 'errors' => ['code' => 'required_when', 'message' => $summary, 'errors' => $findings]],
+			422
+		);
+
+		$out = $this->middleware()->afterController(null, 'create', $response);
+
+		$dutch = 'complaintCategory: Verplicht als requestType eq Klacht. kvkNummer: Verplicht als isCompany eq true.';
+		$this->assertSame(
+			[
+				'error' => $dutch,
+				'errors' => [
+					'code' => 'required_when',
+					'message' => $dutch,
+					'errors' => [
+						['property' => 'complaintCategory', 'message' => 'Verplicht als requestType eq Klacht'],
+						['property' => 'kvkNummer', 'message' => 'Verplicht als isCompany eq true'],
+					],
+				],
+			],
+			$out->getData()
+		);
+	}//end testAHookRefusalsNestedFindingsAndTheirSummaryAreTranslated()
+
+	/**
+	 * A message that is not the join of the findings is never rebuilt, and a finding
+	 * without a property leaves every message to the catalogue alone.
+	 *
+	 * @return void
+	 */
+	public function testOnlyTheExactSummaryIsRebuilt(): void {
+		$findings = [['property' => 'title', 'message' => 'Required when a eq b']];
+		$other    = new JSONResponse(['error' => 'title: Required when a eq b', 'errors' => ['message' => 'Something else.', 'errors' => $findings]], 422);
+		$partial  = new JSONResponse(['error' => 'x: Required when a eq b.', 'errors' => [['message' => 'Required when a eq b']]], 422);
+
+		$outOther   = $this->middleware()->afterController(null, 'create', $other)->getData();
+		$outPartial = $this->middleware()->afterController(null, 'create', $partial)->getData();
+
+		$this->assertSame(
+			['title: Required when a eq b', 'Something else.', 'Verplicht als a eq b'],
+			[$outOther['error'], $outOther['errors']['message'], $outOther['errors']['errors'][0]['message']]
+		);
+		$this->assertSame(['x: Required when a eq b.', 'Verplicht als a eq b'], [$outPartial['error'], $outPartial['errors'][0]['message']]);
+	}//end testOnlyTheExactSummaryIsRebuilt()
+
+	/**
+	 * A guard's `property => sentence` map: a sentence matching a template reads Dutch,
+	 * a code or identifier that happens to be a catalogue key is never looked up.
+	 *
+	 * @return void
+	 */
+	public function testAPropertyMapTranslatesTemplatesOnly(): void {
+		$response = new JSONResponse(
+			[
+				'error' => '"subtype" cannot be "x" while "type" is "a". Allowed: b, c.',
+				'errors' => [
+					'code' => 'title',
+					'message' => '"subtype" cannot be "x" while "type" is "a". Allowed: b, c.',
+					'subtype' => '"subtype" cannot be "x" while "type" is "a". Allowed: b, c.',
+					'object' => 'title',
+					'status' => 422,
+				],
+			],
+			422
+		);
+
+		$out = $this->middleware()->afterController(null, 'update', $response);
+
+		$dutch = '"subtype" kan niet "x" zijn zolang "type" "a" is. Toegestaan: b, c.';
+		$this->assertSame(
+			[
+				'error' => $dutch,
+				'errors' => ['code' => 'title', 'message' => $dutch, 'subtype' => $dutch, 'object' => 'title', 'status' => 422],
+			],
+			$out->getData()
+		);
+	}//end testAPropertyMapTranslatesTemplatesOnly()
+
+	/**
+	 * A 2xx answer's errors are left alone, and a broken translator keeps the findings.
+	 *
+	 * @return void
+	 */
+	public function testFindingsOutsideARefusalOrWithABrokenTranslatorStay(): void {
+		$findings = ['errors' => [['property' => 'title', 'message' => 'Required when a eq b'], 'title' => 'Required when a eq b']];
+
+		$ok = $this->middleware()->afterController(null, 'x', new JSONResponse($findings, 200));
+		$broken = $this->middleware(broken: true)->afterController(null, 'x', new JSONResponse($findings, 400));
+
+		$this->assertSame([$findings, $findings], [$ok->getData(), $broken->getData()]);
+	}//end testFindingsOutsideARefusalOrWithABrokenTranslatorStay()
+}//end class

@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Behavior changes
+- **An e-mail message (`message/rfc822`, `.eml`) is no longer anonymised by raw-byte text replacement (#2730).** That path never reached base64 or quoted-printable body parts and attachments, so it reported success and leaked them. `anonymize()` and `replaceDocument()` now refuse an e-mail message; `DocumentProcessingHandler::anonymizeEmlStructured()` redacts the decoded body (plain and html), the display headers and every attachment with one shared placeholder map and returns an `AnonymisedEmlStructure` for the DocuDesk consumer (spec `eml-anonymisation`; OpenRegister writes no PDF). Word and PDF attachments go through the existing redactors, text attachments are redacted on their decoded text, a nested message recurses within the parser's depth cap, and anything else (spreadsheets, archives, images, ODT, RTF, a failing redactor) is flagged `unsupported` with its content dropped. The parsed headers now also carry `replyTo`.
+
 ### Removed
 - **The legacy reverse-lookup route `GET /api/linked/_{type}/{entityId}` (#1535).** Use `GET /api/linked/{type}/{entityId}`, which the same controller method serves. The mail sidebar, the only client of the underscore-prefixed form, ships inside OpenRegister and has called the canonical route since #1273.
 

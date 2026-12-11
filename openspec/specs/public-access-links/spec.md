@@ -109,9 +109,11 @@ and revoking MUST stay limited to the caller's own links.
 - GIVEN a caller who may not publish the view
 - WHEN they list the links on it, or revoke one naming it
 - THEN both answer 404
+- @e2e exclude {API refusal with nothing on screen (the links dialog is only offered to who may publish); asserted in tests/Unit/Controller/AccessLinkControllerTest.php testACallerWhoMayNotPublishTheSubjectGets404ForItsListing and testARevokeTheSubjectRefusesAnswers404, and tests/Unit/Service/Sharing/AccessLinkSubjectLinksTest.php testACallerWhoMayNotPublishTheSubjectGetsNothing; API checks belong in Newman}
 
 #### Scenario: a link on another subject stays out of reach
 
 - GIVEN a manager who may publish view A
 - WHEN they revoke a link on view B naming view A
 - THEN the answer is 404 and the link stays live
+- @e2e exclude {crafted API request no screen can send (the dialog names the view it lists); asserted in tests/Unit/Service/Sharing/AccessLinkSubjectLinksTest.php testALinkOnAnotherSubjectStaysLive and tests/Unit/Controller/AccessLinkControllerTest.php testARevokeTheSubjectRefusesAnswers404; API checks belong in Newman}

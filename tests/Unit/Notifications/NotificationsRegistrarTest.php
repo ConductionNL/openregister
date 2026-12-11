@@ -37,6 +37,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Notifications\Service\WebPush\HexIconService
  * @uses \OCA\OpenRegister\Notifications\NotificationsWiring
  * @uses   \OCA\OpenRegister\Notifications\Service\Notification\RuleReachRecorder
+ * @uses \OCA\OpenRegister\Notification\NotifierRegistrar
  */
 final class NotificationsRegistrarTest extends TestCase {
 
@@ -83,7 +84,7 @@ final class NotificationsRegistrarTest extends TestCase {
 			$expected[] = ['alias' => $contract, 'target' => $service];
 		}
 
-		$this->assertCount(26, $expected);
+		$this->assertCount(30, $expected);
 		$this->assertSame(\OCA\OpenRegister\Notifications\Service\Timeline\TimelineAudience::class, NotificationsRegistrar::BINDINGS[\OCA\OpenRegister\Kernel\Contracts\AudienceGroupCheckInterface::class]);
 		$this->assertSame($expected, $context->aliases);
 	}//end testEveryInterfaceIsBoundToItsImplementation()
@@ -150,4 +151,44 @@ final class NotificationsRegistrarTest extends TestCase {
 		// The shared recorder writes to the persisted ledger, so another request can read it.
 		$this->assertSame([['rule-1' => 1], ['rule-1' => 2]], $written);
 	}//end testTheRuleReachRecorderIsOneSharedService()
+	/**
+	 * The two notifiers are registered by this component, annotation notifier first.
+	 *
+	 * @return void
+	 */
+	public function testTheNotifiersAreRegisteredHereInTheirOrder(): void {
+		$registered = [];
+		$context    = $this->createMock(IRegistrationContext::class);
+		$context->method('registerNotifierService')->willReturnCallback(
+			static function (string $class) use (&$registered): void {
+				$registered[] = $class;
+			}
+		);
+
+		NotificationsRegistrar::register(context: $context);
+
+		$this->assertSame(
+			[
+				'OCA\OpenRegister\Notification\AnnotationNotifier',
+				'OCA\OpenRegister\Notification\Notifier',
+			],
+			$registered
+		);
+	}//end testTheNotifiersAreRegisteredHereInTheirOrder()
+
+	/**
+	 * The scheduled message store is bound here, not in the Configuration contract map.
+	 *
+	 * @return void
+	 */
+	public function testTheScheduledMessageStoreIsBoundHere(): void {
+		$this->assertSame(
+			\OCA\OpenRegister\Notifications\Service\Notification\ScheduledMessageStore::class,
+			NotificationsRegistrar::BINDINGS[\OCA\OpenRegister\Notifications\Service\Notification\ScheduledMessageStoreInterface::class]
+		);
+		$this->assertArrayNotHasKey(
+			\OCA\OpenRegister\Notifications\Service\Notification\ScheduledMessageStoreInterface::class,
+			\OCA\OpenRegister\Service\ContractBindings::BINDINGS
+		);
+	}//end testTheScheduledMessageStoreIsBoundHere()
 }//end class

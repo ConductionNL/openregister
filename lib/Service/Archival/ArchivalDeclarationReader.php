@@ -84,7 +84,7 @@ class ArchivalDeclarationReader {
 		// where the two disagree out loud. Normalising here costs nothing and
 		// keeps the contradiction out of this file's contract. The stale tag
 		// itself belongs to a sweep of `Schema.php`, which is moving upstream.
-		$archive = ($schema->getArchive() ?? []);
+		$archive = $schema->getArchive();
 		if ($archive !== [] && ($archive['enabled'] ?? false) === true) {
 			return $archive;
 		}
@@ -167,10 +167,7 @@ class ArchivalDeclarationReader {
 	 * @return array<string, mixed> The row, empty when the record carries none.
 	 */
 	private function rowOf(ObjectEntity $object): array {
-		$data = ($object->getObject() ?? []);
-		if (is_array($data) === false) {
-			return [];
-		}
+		$data = $object->getObject();
 
 		return $data;
 	}//end rowOf()

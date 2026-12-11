@@ -90,6 +90,8 @@ exports[`EditOrganisation markup renders a stored organisation 1`] = `
                   <x-nctextfield disabled="false" label="Bandwidth quota (MB/month)" type="number" placeholder="0 = unlimited" modelvalue="1" data-on="onUpdate:modelValue"></x-nctextfield>
                   <x-nctextfield disabled="false" label="API request quota (requests/day)" type="number" placeholder="0 = unlimited" modelvalue="7" data-on="onUpdate:modelValue"></x-nctextfield>
                   <x-nctextfield disabled="false" label="User quota" type="number" placeholder="0 = unlimited" modelvalue="8" data-on="onUpdate:modelValue"></x-nctextfield>
+                  <x-nctextfield disabled="false" label="Record quota" type="number" placeholder="0 = unlimited" modelvalue="0" data-testid="organisation-object-quota" data-on="onUpdate:modelValue"></x-nctextfield>
+                  <x-nctextfield disabled="false" label="Schema the record quota counts" placeholder="All schemas" modelvalue="" data-testid="organisation-object-quota-schema" data-on="onUpdate:modelValue"></x-nctextfield>
                   <x-nctextfield disabled="false" label="Group quota" type="number" placeholder="0 = unlimited" modelvalue="9" data-on="onUpdate:modelValue"></x-nctextfield>
                 </div>
               </slot-default>
@@ -191,21 +193,21 @@ exports[`EditOrganisation markup renders a stored organisation 1`] = `
                                     <td class="right-name"><span class="right-badge">agent_use</span></td>
                                     <td class="right-description">Use AI agents for processing and analysis</td>
                                     <td class="right-groups">
-                                      <x-ncselect modelvalue="[]" inputlabel="Selected Special Rights Agent Use" options="[{&quot;id&quot;:&quot;*&quot;,&quot;name&quot;:&quot;Everyone&quot;},{&quot;id&quot;:&quot;admin&quot;,&quot;name&quot;:&quot;Admins&quot;,&quot;userCount&quot;:2}]" label="name" trackby="id" multiple="true" placeholder="Select groups…" data-on="onUpdate:modelValue"></x-ncselect>
+                                      <x-ncselect modelvalue="[]" inputlabel="Selected Special Rights Agent Use" options="[{&quot;id&quot;:&quot;*&quot;,&quot;name&quot;:&quot;Everyone&quot;},{&quot;id&quot;:&quot;admin&quot;,&quot;name&quot;:&quot;Admins&quot;,&quot;userCount&quot;:2}]" label="name" trackby="id" multiple="true" disabled="false" placeholder="Select groups…" data-on="onUpdate:modelValue"></x-ncselect>
                                     </td>
                                   </tr>
                                   <tr>
                                     <td class="right-name"><span class="right-badge">llm_use</span></td>
                                     <td class="right-description">Use Large Language Model features</td>
                                     <td class="right-groups">
-                                      <x-ncselect modelvalue="[]" inputlabel="Selected Special Rights Llm Use" options="[{&quot;id&quot;:&quot;*&quot;,&quot;name&quot;:&quot;Everyone&quot;},{&quot;id&quot;:&quot;admin&quot;,&quot;name&quot;:&quot;Admins&quot;,&quot;userCount&quot;:2}]" label="name" trackby="id" multiple="true" placeholder="Select groups…" data-on="onUpdate:modelValue"></x-ncselect>
+                                      <x-ncselect modelvalue="[]" inputlabel="Selected Special Rights Llm Use" options="[{&quot;id&quot;:&quot;*&quot;,&quot;name&quot;:&quot;Everyone&quot;},{&quot;id&quot;:&quot;admin&quot;,&quot;name&quot;:&quot;Admins&quot;,&quot;userCount&quot;:2}]" label="name" trackby="id" multiple="true" disabled="false" placeholder="Select groups…" data-on="onUpdate:modelValue"></x-ncselect>
                                     </td>
                                   </tr>
                                   <tr>
                                     <td class="right-name"><span class="right-badge">grant_manage</span></td>
                                     <td class="right-description">Manage the grants on records the group does not own</td>
                                     <td class="right-groups">
-                                      <x-ncselect modelvalue="[]" inputlabel="Selected Special Rights Grant Manage" options="[{&quot;id&quot;:&quot;admin&quot;,&quot;name&quot;:&quot;Admins&quot;,&quot;userCount&quot;:2}]" label="name" trackby="id" multiple="true" placeholder="Select groups…" data-on="onUpdate:modelValue"></x-ncselect>
+                                      <x-ncselect modelvalue="[]" inputlabel="Selected Special Rights Grant Manage" options="[{&quot;id&quot;:&quot;admin&quot;,&quot;name&quot;:&quot;Admins&quot;,&quot;userCount&quot;:2}]" label="name" trackby="id" multiple="true" disabled="false" placeholder="Select groups…" data-on="onUpdate:modelValue"></x-ncselect>
                                     </td>
                                   </tr>
                                 </tbody>
@@ -291,6 +293,8 @@ exports[`EditOrganisation markup renders an error 1`] = `
                   <x-nctextfield disabled="false" label="Bandwidth quota (MB/month)" type="number" placeholder="0 = unlimited" modelvalue="0" data-on="onUpdate:modelValue"></x-nctextfield>
                   <x-nctextfield disabled="false" label="API request quota (requests/day)" type="number" placeholder="0 = unlimited" modelvalue="0" data-on="onUpdate:modelValue"></x-nctextfield>
                   <x-nctextfield disabled="false" label="User quota" type="number" placeholder="0 = unlimited" modelvalue="0" data-on="onUpdate:modelValue"></x-nctextfield>
+                  <x-nctextfield disabled="false" label="Record quota" type="number" placeholder="0 = unlimited" modelvalue="0" data-testid="organisation-object-quota" data-on="onUpdate:modelValue"></x-nctextfield>
+                  <x-nctextfield disabled="false" label="Schema the record quota counts" placeholder="All schemas" modelvalue="" data-testid="organisation-object-quota-schema" data-on="onUpdate:modelValue"></x-nctextfield>
                   <x-nctextfield disabled="false" label="Group quota" type="number" placeholder="0 = unlimited" modelvalue="0" data-on="onUpdate:modelValue"></x-nctextfield>
                 </div>
               </slot-default>
@@ -375,21 +379,21 @@ exports[`EditOrganisation markup renders an error 1`] = `
                                     <td class="right-name"><span class="right-badge">agent_use</span></td>
                                     <td class="right-description">Use AI agents for processing and analysis</td>
                                     <td class="right-groups">
-                                      <x-ncselect modelvalue="[]" inputlabel="Selected Special Rights Agent Use" options="[{&quot;id&quot;:&quot;*&quot;,&quot;name&quot;:&quot;Everyone&quot;},{&quot;id&quot;:&quot;admin&quot;,&quot;name&quot;:&quot;Admins&quot;,&quot;userCount&quot;:2},{&quot;id&quot;:&quot;staff&quot;,&quot;name&quot;:&quot;Staff&quot;,&quot;userCount&quot;:9}]" label="name" trackby="id" multiple="true" placeholder="Select groups…" data-on="onUpdate:modelValue"></x-ncselect>
+                                      <x-ncselect modelvalue="[]" inputlabel="Selected Special Rights Agent Use" options="[{&quot;id&quot;:&quot;*&quot;,&quot;name&quot;:&quot;Everyone&quot;},{&quot;id&quot;:&quot;admin&quot;,&quot;name&quot;:&quot;Admins&quot;,&quot;userCount&quot;:2},{&quot;id&quot;:&quot;staff&quot;,&quot;name&quot;:&quot;Staff&quot;,&quot;userCount&quot;:9}]" label="name" trackby="id" multiple="true" disabled="false" placeholder="Select groups…" data-on="onUpdate:modelValue"></x-ncselect>
                                     </td>
                                   </tr>
                                   <tr>
                                     <td class="right-name"><span class="right-badge">llm_use</span></td>
                                     <td class="right-description">Use Large Language Model features</td>
                                     <td class="right-groups">
-                                      <x-ncselect modelvalue="[]" inputlabel="Selected Special Rights Llm Use" options="[{&quot;id&quot;:&quot;*&quot;,&quot;name&quot;:&quot;Everyone&quot;},{&quot;id&quot;:&quot;admin&quot;,&quot;name&quot;:&quot;Admins&quot;,&quot;userCount&quot;:2},{&quot;id&quot;:&quot;staff&quot;,&quot;name&quot;:&quot;Staff&quot;,&quot;userCount&quot;:9}]" label="name" trackby="id" multiple="true" placeholder="Select groups…" data-on="onUpdate:modelValue"></x-ncselect>
+                                      <x-ncselect modelvalue="[]" inputlabel="Selected Special Rights Llm Use" options="[{&quot;id&quot;:&quot;*&quot;,&quot;name&quot;:&quot;Everyone&quot;},{&quot;id&quot;:&quot;admin&quot;,&quot;name&quot;:&quot;Admins&quot;,&quot;userCount&quot;:2},{&quot;id&quot;:&quot;staff&quot;,&quot;name&quot;:&quot;Staff&quot;,&quot;userCount&quot;:9}]" label="name" trackby="id" multiple="true" disabled="false" placeholder="Select groups…" data-on="onUpdate:modelValue"></x-ncselect>
                                     </td>
                                   </tr>
                                   <tr>
                                     <td class="right-name"><span class="right-badge">grant_manage</span></td>
                                     <td class="right-description">Manage the grants on records the group does not own</td>
                                     <td class="right-groups">
-                                      <x-ncselect modelvalue="[]" inputlabel="Selected Special Rights Grant Manage" options="[{&quot;id&quot;:&quot;admin&quot;,&quot;name&quot;:&quot;Admins&quot;,&quot;userCount&quot;:2},{&quot;id&quot;:&quot;staff&quot;,&quot;name&quot;:&quot;Staff&quot;,&quot;userCount&quot;:9}]" label="name" trackby="id" multiple="true" placeholder="Select groups…" data-on="onUpdate:modelValue"></x-ncselect>
+                                      <x-ncselect modelvalue="[]" inputlabel="Selected Special Rights Grant Manage" options="[{&quot;id&quot;:&quot;admin&quot;,&quot;name&quot;:&quot;Admins&quot;,&quot;userCount&quot;:2},{&quot;id&quot;:&quot;staff&quot;,&quot;name&quot;:&quot;Staff&quot;,&quot;userCount&quot;:9}]" label="name" trackby="id" multiple="true" disabled="false" placeholder="Select groups…" data-on="onUpdate:modelValue"></x-ncselect>
                                     </td>
                                   </tr>
                                 </tbody>
@@ -475,6 +479,8 @@ exports[`EditOrganisation markup renders create another 1`] = `
                   <x-nctextfield disabled="false" label="Bandwidth quota (MB/month)" type="number" placeholder="0 = unlimited" modelvalue="0" data-on="onUpdate:modelValue"></x-nctextfield>
                   <x-nctextfield disabled="false" label="API request quota (requests/day)" type="number" placeholder="0 = unlimited" modelvalue="0" data-on="onUpdate:modelValue"></x-nctextfield>
                   <x-nctextfield disabled="false" label="User quota" type="number" placeholder="0 = unlimited" modelvalue="0" data-on="onUpdate:modelValue"></x-nctextfield>
+                  <x-nctextfield disabled="false" label="Record quota" type="number" placeholder="0 = unlimited" modelvalue="0" data-testid="organisation-object-quota" data-on="onUpdate:modelValue"></x-nctextfield>
+                  <x-nctextfield disabled="false" label="Schema the record quota counts" placeholder="All schemas" modelvalue="" data-testid="organisation-object-quota-schema" data-on="onUpdate:modelValue"></x-nctextfield>
                   <x-nctextfield disabled="false" label="Group quota" type="number" placeholder="0 = unlimited" modelvalue="0" data-on="onUpdate:modelValue"></x-nctextfield>
                 </div>
               </slot-default>
@@ -559,21 +565,21 @@ exports[`EditOrganisation markup renders create another 1`] = `
                                     <td class="right-name"><span class="right-badge">agent_use</span></td>
                                     <td class="right-description">Use AI agents for processing and analysis</td>
                                     <td class="right-groups">
-                                      <x-ncselect modelvalue="[]" inputlabel="Selected Special Rights Agent Use" options="[{&quot;id&quot;:&quot;*&quot;,&quot;name&quot;:&quot;Everyone&quot;},{&quot;id&quot;:&quot;admin&quot;,&quot;name&quot;:&quot;Admins&quot;,&quot;userCount&quot;:2},{&quot;id&quot;:&quot;staff&quot;,&quot;name&quot;:&quot;Staff&quot;,&quot;userCount&quot;:9}]" label="name" trackby="id" multiple="true" placeholder="Select groups…" data-on="onUpdate:modelValue"></x-ncselect>
+                                      <x-ncselect modelvalue="[]" inputlabel="Selected Special Rights Agent Use" options="[{&quot;id&quot;:&quot;*&quot;,&quot;name&quot;:&quot;Everyone&quot;},{&quot;id&quot;:&quot;admin&quot;,&quot;name&quot;:&quot;Admins&quot;,&quot;userCount&quot;:2},{&quot;id&quot;:&quot;staff&quot;,&quot;name&quot;:&quot;Staff&quot;,&quot;userCount&quot;:9}]" label="name" trackby="id" multiple="true" disabled="false" placeholder="Select groups…" data-on="onUpdate:modelValue"></x-ncselect>
                                     </td>
                                   </tr>
                                   <tr>
                                     <td class="right-name"><span class="right-badge">llm_use</span></td>
                                     <td class="right-description">Use Large Language Model features</td>
                                     <td class="right-groups">
-                                      <x-ncselect modelvalue="[]" inputlabel="Selected Special Rights Llm Use" options="[{&quot;id&quot;:&quot;*&quot;,&quot;name&quot;:&quot;Everyone&quot;},{&quot;id&quot;:&quot;admin&quot;,&quot;name&quot;:&quot;Admins&quot;,&quot;userCount&quot;:2},{&quot;id&quot;:&quot;staff&quot;,&quot;name&quot;:&quot;Staff&quot;,&quot;userCount&quot;:9}]" label="name" trackby="id" multiple="true" placeholder="Select groups…" data-on="onUpdate:modelValue"></x-ncselect>
+                                      <x-ncselect modelvalue="[]" inputlabel="Selected Special Rights Llm Use" options="[{&quot;id&quot;:&quot;*&quot;,&quot;name&quot;:&quot;Everyone&quot;},{&quot;id&quot;:&quot;admin&quot;,&quot;name&quot;:&quot;Admins&quot;,&quot;userCount&quot;:2},{&quot;id&quot;:&quot;staff&quot;,&quot;name&quot;:&quot;Staff&quot;,&quot;userCount&quot;:9}]" label="name" trackby="id" multiple="true" disabled="false" placeholder="Select groups…" data-on="onUpdate:modelValue"></x-ncselect>
                                     </td>
                                   </tr>
                                   <tr>
                                     <td class="right-name"><span class="right-badge">grant_manage</span></td>
                                     <td class="right-description">Manage the grants on records the group does not own</td>
                                     <td class="right-groups">
-                                      <x-ncselect modelvalue="[]" inputlabel="Selected Special Rights Grant Manage" options="[{&quot;id&quot;:&quot;admin&quot;,&quot;name&quot;:&quot;Admins&quot;,&quot;userCount&quot;:2},{&quot;id&quot;:&quot;staff&quot;,&quot;name&quot;:&quot;Staff&quot;,&quot;userCount&quot;:9}]" label="name" trackby="id" multiple="true" placeholder="Select groups…" data-on="onUpdate:modelValue"></x-ncselect>
+                                      <x-ncselect modelvalue="[]" inputlabel="Selected Special Rights Grant Manage" options="[{&quot;id&quot;:&quot;admin&quot;,&quot;name&quot;:&quot;Admins&quot;,&quot;userCount&quot;:2},{&quot;id&quot;:&quot;staff&quot;,&quot;name&quot;:&quot;Staff&quot;,&quot;userCount&quot;:9}]" label="name" trackby="id" multiple="true" disabled="false" placeholder="Select groups…" data-on="onUpdate:modelValue"></x-ncselect>
                                     </td>
                                   </tr>
                                 </tbody>
@@ -656,6 +662,8 @@ exports[`EditOrganisation markup renders loading 1`] = `
                   <x-nctextfield disabled="true" label="Bandwidth quota (MB/month)" type="number" placeholder="0 = unlimited" modelvalue="1" data-on="onUpdate:modelValue"></x-nctextfield>
                   <x-nctextfield disabled="true" label="API request quota (requests/day)" type="number" placeholder="0 = unlimited" modelvalue="7" data-on="onUpdate:modelValue"></x-nctextfield>
                   <x-nctextfield disabled="true" label="User quota" type="number" placeholder="0 = unlimited" modelvalue="8" data-on="onUpdate:modelValue"></x-nctextfield>
+                  <x-nctextfield disabled="true" label="Record quota" type="number" placeholder="0 = unlimited" modelvalue="0" data-testid="organisation-object-quota" data-on="onUpdate:modelValue"></x-nctextfield>
+                  <x-nctextfield disabled="true" label="Schema the record quota counts" placeholder="All schemas" modelvalue="" data-testid="organisation-object-quota-schema" data-on="onUpdate:modelValue"></x-nctextfield>
                   <x-nctextfield disabled="true" label="Group quota" type="number" placeholder="0 = unlimited" modelvalue="9" data-on="onUpdate:modelValue"></x-nctextfield>
                 </div>
               </slot-default>
@@ -757,21 +765,21 @@ exports[`EditOrganisation markup renders loading 1`] = `
                                     <td class="right-name"><span class="right-badge">agent_use</span></td>
                                     <td class="right-description">Use AI agents for processing and analysis</td>
                                     <td class="right-groups">
-                                      <x-ncselect modelvalue="[]" inputlabel="Selected Special Rights Agent Use" options="[{&quot;id&quot;:&quot;*&quot;,&quot;name&quot;:&quot;Everyone&quot;},{&quot;id&quot;:&quot;admin&quot;,&quot;name&quot;:&quot;Admins&quot;,&quot;userCount&quot;:2}]" label="name" trackby="id" multiple="true" placeholder="Select groups…" data-on="onUpdate:modelValue"></x-ncselect>
+                                      <x-ncselect modelvalue="[]" inputlabel="Selected Special Rights Agent Use" options="[{&quot;id&quot;:&quot;*&quot;,&quot;name&quot;:&quot;Everyone&quot;},{&quot;id&quot;:&quot;admin&quot;,&quot;name&quot;:&quot;Admins&quot;,&quot;userCount&quot;:2}]" label="name" trackby="id" multiple="true" disabled="false" placeholder="Select groups…" data-on="onUpdate:modelValue"></x-ncselect>
                                     </td>
                                   </tr>
                                   <tr>
                                     <td class="right-name"><span class="right-badge">llm_use</span></td>
                                     <td class="right-description">Use Large Language Model features</td>
                                     <td class="right-groups">
-                                      <x-ncselect modelvalue="[]" inputlabel="Selected Special Rights Llm Use" options="[{&quot;id&quot;:&quot;*&quot;,&quot;name&quot;:&quot;Everyone&quot;},{&quot;id&quot;:&quot;admin&quot;,&quot;name&quot;:&quot;Admins&quot;,&quot;userCount&quot;:2}]" label="name" trackby="id" multiple="true" placeholder="Select groups…" data-on="onUpdate:modelValue"></x-ncselect>
+                                      <x-ncselect modelvalue="[]" inputlabel="Selected Special Rights Llm Use" options="[{&quot;id&quot;:&quot;*&quot;,&quot;name&quot;:&quot;Everyone&quot;},{&quot;id&quot;:&quot;admin&quot;,&quot;name&quot;:&quot;Admins&quot;,&quot;userCount&quot;:2}]" label="name" trackby="id" multiple="true" disabled="false" placeholder="Select groups…" data-on="onUpdate:modelValue"></x-ncselect>
                                     </td>
                                   </tr>
                                   <tr>
                                     <td class="right-name"><span class="right-badge">grant_manage</span></td>
                                     <td class="right-description">Manage the grants on records the group does not own</td>
                                     <td class="right-groups">
-                                      <x-ncselect modelvalue="[]" inputlabel="Selected Special Rights Grant Manage" options="[{&quot;id&quot;:&quot;admin&quot;,&quot;name&quot;:&quot;Admins&quot;,&quot;userCount&quot;:2}]" label="name" trackby="id" multiple="true" placeholder="Select groups…" data-on="onUpdate:modelValue"></x-ncselect>
+                                      <x-ncselect modelvalue="[]" inputlabel="Selected Special Rights Grant Manage" options="[{&quot;id&quot;:&quot;admin&quot;,&quot;name&quot;:&quot;Admins&quot;,&quot;userCount&quot;:2}]" label="name" trackby="id" multiple="true" disabled="false" placeholder="Select groups…" data-on="onUpdate:modelValue"></x-ncselect>
                                     </td>
                                   </tr>
                                 </tbody>
@@ -854,6 +862,8 @@ exports[`EditOrganisation markup renders loading groups 1`] = `
                   <x-nctextfield disabled="false" label="Bandwidth quota (MB/month)" type="number" placeholder="0 = unlimited" modelvalue="1" data-on="onUpdate:modelValue"></x-nctextfield>
                   <x-nctextfield disabled="false" label="API request quota (requests/day)" type="number" placeholder="0 = unlimited" modelvalue="7" data-on="onUpdate:modelValue"></x-nctextfield>
                   <x-nctextfield disabled="false" label="User quota" type="number" placeholder="0 = unlimited" modelvalue="8" data-on="onUpdate:modelValue"></x-nctextfield>
+                  <x-nctextfield disabled="false" label="Record quota" type="number" placeholder="0 = unlimited" modelvalue="0" data-testid="organisation-object-quota" data-on="onUpdate:modelValue"></x-nctextfield>
+                  <x-nctextfield disabled="false" label="Schema the record quota counts" placeholder="All schemas" modelvalue="" data-testid="organisation-object-quota-schema" data-on="onUpdate:modelValue"></x-nctextfield>
                   <x-nctextfield disabled="false" label="Group quota" type="number" placeholder="0 = unlimited" modelvalue="9" data-on="onUpdate:modelValue"></x-nctextfield>
                 </div>
               </slot-default>
@@ -974,6 +984,8 @@ exports[`EditOrganisation markup renders loading users 1`] = `
                   <x-nctextfield disabled="false" label="Bandwidth quota (MB/month)" type="number" placeholder="0 = unlimited" modelvalue="1" data-on="onUpdate:modelValue"></x-nctextfield>
                   <x-nctextfield disabled="false" label="API request quota (requests/day)" type="number" placeholder="0 = unlimited" modelvalue="7" data-on="onUpdate:modelValue"></x-nctextfield>
                   <x-nctextfield disabled="false" label="User quota" type="number" placeholder="0 = unlimited" modelvalue="8" data-on="onUpdate:modelValue"></x-nctextfield>
+                  <x-nctextfield disabled="false" label="Record quota" type="number" placeholder="0 = unlimited" modelvalue="0" data-testid="organisation-object-quota" data-on="onUpdate:modelValue"></x-nctextfield>
+                  <x-nctextfield disabled="false" label="Schema the record quota counts" placeholder="All schemas" modelvalue="" data-testid="organisation-object-quota-schema" data-on="onUpdate:modelValue"></x-nctextfield>
                   <x-nctextfield disabled="false" label="Group quota" type="number" placeholder="0 = unlimited" modelvalue="9" data-on="onUpdate:modelValue"></x-nctextfield>
                 </div>
               </slot-default>
@@ -1058,21 +1070,21 @@ exports[`EditOrganisation markup renders loading users 1`] = `
                                     <td class="right-name"><span class="right-badge">agent_use</span></td>
                                     <td class="right-description">Use AI agents for processing and analysis</td>
                                     <td class="right-groups">
-                                      <x-ncselect modelvalue="[]" inputlabel="Selected Special Rights Agent Use" options="[{&quot;id&quot;:&quot;*&quot;,&quot;name&quot;:&quot;Everyone&quot;},{&quot;id&quot;:&quot;admin&quot;,&quot;name&quot;:&quot;Admins&quot;,&quot;userCount&quot;:2}]" label="name" trackby="id" multiple="true" placeholder="Select groups…" data-on="onUpdate:modelValue"></x-ncselect>
+                                      <x-ncselect modelvalue="[]" inputlabel="Selected Special Rights Agent Use" options="[{&quot;id&quot;:&quot;*&quot;,&quot;name&quot;:&quot;Everyone&quot;},{&quot;id&quot;:&quot;admin&quot;,&quot;name&quot;:&quot;Admins&quot;,&quot;userCount&quot;:2}]" label="name" trackby="id" multiple="true" disabled="false" placeholder="Select groups…" data-on="onUpdate:modelValue"></x-ncselect>
                                     </td>
                                   </tr>
                                   <tr>
                                     <td class="right-name"><span class="right-badge">llm_use</span></td>
                                     <td class="right-description">Use Large Language Model features</td>
                                     <td class="right-groups">
-                                      <x-ncselect modelvalue="[]" inputlabel="Selected Special Rights Llm Use" options="[{&quot;id&quot;:&quot;*&quot;,&quot;name&quot;:&quot;Everyone&quot;},{&quot;id&quot;:&quot;admin&quot;,&quot;name&quot;:&quot;Admins&quot;,&quot;userCount&quot;:2}]" label="name" trackby="id" multiple="true" placeholder="Select groups…" data-on="onUpdate:modelValue"></x-ncselect>
+                                      <x-ncselect modelvalue="[]" inputlabel="Selected Special Rights Llm Use" options="[{&quot;id&quot;:&quot;*&quot;,&quot;name&quot;:&quot;Everyone&quot;},{&quot;id&quot;:&quot;admin&quot;,&quot;name&quot;:&quot;Admins&quot;,&quot;userCount&quot;:2}]" label="name" trackby="id" multiple="true" disabled="false" placeholder="Select groups…" data-on="onUpdate:modelValue"></x-ncselect>
                                     </td>
                                   </tr>
                                   <tr>
                                     <td class="right-name"><span class="right-badge">grant_manage</span></td>
                                     <td class="right-description">Manage the grants on records the group does not own</td>
                                     <td class="right-groups">
-                                      <x-ncselect modelvalue="[]" inputlabel="Selected Special Rights Grant Manage" options="[{&quot;id&quot;:&quot;admin&quot;,&quot;name&quot;:&quot;Admins&quot;,&quot;userCount&quot;:2}]" label="name" trackby="id" multiple="true" placeholder="Select groups…" data-on="onUpdate:modelValue"></x-ncselect>
+                                      <x-ncselect modelvalue="[]" inputlabel="Selected Special Rights Grant Manage" options="[{&quot;id&quot;:&quot;admin&quot;,&quot;name&quot;:&quot;Admins&quot;,&quot;userCount&quot;:2}]" label="name" trackby="id" multiple="true" disabled="false" placeholder="Select groups…" data-on="onUpdate:modelValue"></x-ncselect>
                                     </td>
                                   </tr>
                                 </tbody>
@@ -1150,6 +1162,8 @@ exports[`EditOrganisation markup renders no members 1`] = `
                   <x-nctextfield disabled="false" label="Bandwidth quota (MB/month)" type="number" placeholder="0 = unlimited" modelvalue="0" data-on="onUpdate:modelValue"></x-nctextfield>
                   <x-nctextfield disabled="false" label="API request quota (requests/day)" type="number" placeholder="0 = unlimited" modelvalue="0" data-on="onUpdate:modelValue"></x-nctextfield>
                   <x-nctextfield disabled="false" label="User quota" type="number" placeholder="0 = unlimited" modelvalue="0" data-on="onUpdate:modelValue"></x-nctextfield>
+                  <x-nctextfield disabled="false" label="Record quota" type="number" placeholder="0 = unlimited" modelvalue="0" data-testid="organisation-object-quota" data-on="onUpdate:modelValue"></x-nctextfield>
+                  <x-nctextfield disabled="false" label="Schema the record quota counts" placeholder="All schemas" modelvalue="" data-testid="organisation-object-quota-schema" data-on="onUpdate:modelValue"></x-nctextfield>
                   <x-nctextfield disabled="false" label="Group quota" type="number" placeholder="0 = unlimited" modelvalue="0" data-on="onUpdate:modelValue"></x-nctextfield>
                 </div>
               </slot-default>
@@ -1235,21 +1249,21 @@ exports[`EditOrganisation markup renders no members 1`] = `
                                     <td class="right-name"><span class="right-badge">agent_use</span></td>
                                     <td class="right-description">Use AI agents for processing and analysis</td>
                                     <td class="right-groups">
-                                      <x-ncselect modelvalue="[]" inputlabel="Selected Special Rights Agent Use" options="[{&quot;id&quot;:&quot;*&quot;,&quot;name&quot;:&quot;Everyone&quot;},{&quot;id&quot;:&quot;admin&quot;,&quot;name&quot;:&quot;Admins&quot;,&quot;userCount&quot;:2},{&quot;id&quot;:&quot;staff&quot;,&quot;name&quot;:&quot;Staff&quot;,&quot;userCount&quot;:9}]" label="name" trackby="id" multiple="true" placeholder="Select groups…" data-on="onUpdate:modelValue"></x-ncselect>
+                                      <x-ncselect modelvalue="[]" inputlabel="Selected Special Rights Agent Use" options="[{&quot;id&quot;:&quot;*&quot;,&quot;name&quot;:&quot;Everyone&quot;},{&quot;id&quot;:&quot;admin&quot;,&quot;name&quot;:&quot;Admins&quot;,&quot;userCount&quot;:2},{&quot;id&quot;:&quot;staff&quot;,&quot;name&quot;:&quot;Staff&quot;,&quot;userCount&quot;:9}]" label="name" trackby="id" multiple="true" disabled="false" placeholder="Select groups…" data-on="onUpdate:modelValue"></x-ncselect>
                                     </td>
                                   </tr>
                                   <tr>
                                     <td class="right-name"><span class="right-badge">llm_use</span></td>
                                     <td class="right-description">Use Large Language Model features</td>
                                     <td class="right-groups">
-                                      <x-ncselect modelvalue="[]" inputlabel="Selected Special Rights Llm Use" options="[{&quot;id&quot;:&quot;*&quot;,&quot;name&quot;:&quot;Everyone&quot;},{&quot;id&quot;:&quot;admin&quot;,&quot;name&quot;:&quot;Admins&quot;,&quot;userCount&quot;:2},{&quot;id&quot;:&quot;staff&quot;,&quot;name&quot;:&quot;Staff&quot;,&quot;userCount&quot;:9}]" label="name" trackby="id" multiple="true" placeholder="Select groups…" data-on="onUpdate:modelValue"></x-ncselect>
+                                      <x-ncselect modelvalue="[]" inputlabel="Selected Special Rights Llm Use" options="[{&quot;id&quot;:&quot;*&quot;,&quot;name&quot;:&quot;Everyone&quot;},{&quot;id&quot;:&quot;admin&quot;,&quot;name&quot;:&quot;Admins&quot;,&quot;userCount&quot;:2},{&quot;id&quot;:&quot;staff&quot;,&quot;name&quot;:&quot;Staff&quot;,&quot;userCount&quot;:9}]" label="name" trackby="id" multiple="true" disabled="false" placeholder="Select groups…" data-on="onUpdate:modelValue"></x-ncselect>
                                     </td>
                                   </tr>
                                   <tr>
                                     <td class="right-name"><span class="right-badge">grant_manage</span></td>
                                     <td class="right-description">Manage the grants on records the group does not own</td>
                                     <td class="right-groups">
-                                      <x-ncselect modelvalue="[]" inputlabel="Selected Special Rights Grant Manage" options="[{&quot;id&quot;:&quot;admin&quot;,&quot;name&quot;:&quot;Admins&quot;,&quot;userCount&quot;:2},{&quot;id&quot;:&quot;staff&quot;,&quot;name&quot;:&quot;Staff&quot;,&quot;userCount&quot;:9}]" label="name" trackby="id" multiple="true" placeholder="Select groups…" data-on="onUpdate:modelValue"></x-ncselect>
+                                      <x-ncselect modelvalue="[]" inputlabel="Selected Special Rights Grant Manage" options="[{&quot;id&quot;:&quot;admin&quot;,&quot;name&quot;:&quot;Admins&quot;,&quot;userCount&quot;:2},{&quot;id&quot;:&quot;staff&quot;,&quot;name&quot;:&quot;Staff&quot;,&quot;userCount&quot;:9}]" label="name" trackby="id" multiple="true" disabled="false" placeholder="Select groups…" data-on="onUpdate:modelValue"></x-ncselect>
                                     </td>
                                   </tr>
                                 </tbody>
@@ -1332,6 +1346,8 @@ exports[`EditOrganisation markup renders removing a user 1`] = `
                   <x-nctextfield disabled="false" label="Bandwidth quota (MB/month)" type="number" placeholder="0 = unlimited" modelvalue="1" data-on="onUpdate:modelValue"></x-nctextfield>
                   <x-nctextfield disabled="false" label="API request quota (requests/day)" type="number" placeholder="0 = unlimited" modelvalue="7" data-on="onUpdate:modelValue"></x-nctextfield>
                   <x-nctextfield disabled="false" label="User quota" type="number" placeholder="0 = unlimited" modelvalue="8" data-on="onUpdate:modelValue"></x-nctextfield>
+                  <x-nctextfield disabled="false" label="Record quota" type="number" placeholder="0 = unlimited" modelvalue="0" data-testid="organisation-object-quota" data-on="onUpdate:modelValue"></x-nctextfield>
+                  <x-nctextfield disabled="false" label="Schema the record quota counts" placeholder="All schemas" modelvalue="" data-testid="organisation-object-quota-schema" data-on="onUpdate:modelValue"></x-nctextfield>
                   <x-nctextfield disabled="false" label="Group quota" type="number" placeholder="0 = unlimited" modelvalue="9" data-on="onUpdate:modelValue"></x-nctextfield>
                 </div>
               </slot-default>
@@ -1433,21 +1449,21 @@ exports[`EditOrganisation markup renders removing a user 1`] = `
                                     <td class="right-name"><span class="right-badge">agent_use</span></td>
                                     <td class="right-description">Use AI agents for processing and analysis</td>
                                     <td class="right-groups">
-                                      <x-ncselect modelvalue="[]" inputlabel="Selected Special Rights Agent Use" options="[{&quot;id&quot;:&quot;*&quot;,&quot;name&quot;:&quot;Everyone&quot;},{&quot;id&quot;:&quot;admin&quot;,&quot;name&quot;:&quot;Admins&quot;,&quot;userCount&quot;:2}]" label="name" trackby="id" multiple="true" placeholder="Select groups…" data-on="onUpdate:modelValue"></x-ncselect>
+                                      <x-ncselect modelvalue="[]" inputlabel="Selected Special Rights Agent Use" options="[{&quot;id&quot;:&quot;*&quot;,&quot;name&quot;:&quot;Everyone&quot;},{&quot;id&quot;:&quot;admin&quot;,&quot;name&quot;:&quot;Admins&quot;,&quot;userCount&quot;:2}]" label="name" trackby="id" multiple="true" disabled="false" placeholder="Select groups…" data-on="onUpdate:modelValue"></x-ncselect>
                                     </td>
                                   </tr>
                                   <tr>
                                     <td class="right-name"><span class="right-badge">llm_use</span></td>
                                     <td class="right-description">Use Large Language Model features</td>
                                     <td class="right-groups">
-                                      <x-ncselect modelvalue="[]" inputlabel="Selected Special Rights Llm Use" options="[{&quot;id&quot;:&quot;*&quot;,&quot;name&quot;:&quot;Everyone&quot;},{&quot;id&quot;:&quot;admin&quot;,&quot;name&quot;:&quot;Admins&quot;,&quot;userCount&quot;:2}]" label="name" trackby="id" multiple="true" placeholder="Select groups…" data-on="onUpdate:modelValue"></x-ncselect>
+                                      <x-ncselect modelvalue="[]" inputlabel="Selected Special Rights Llm Use" options="[{&quot;id&quot;:&quot;*&quot;,&quot;name&quot;:&quot;Everyone&quot;},{&quot;id&quot;:&quot;admin&quot;,&quot;name&quot;:&quot;Admins&quot;,&quot;userCount&quot;:2}]" label="name" trackby="id" multiple="true" disabled="false" placeholder="Select groups…" data-on="onUpdate:modelValue"></x-ncselect>
                                     </td>
                                   </tr>
                                   <tr>
                                     <td class="right-name"><span class="right-badge">grant_manage</span></td>
                                     <td class="right-description">Manage the grants on records the group does not own</td>
                                     <td class="right-groups">
-                                      <x-ncselect modelvalue="[]" inputlabel="Selected Special Rights Grant Manage" options="[{&quot;id&quot;:&quot;admin&quot;,&quot;name&quot;:&quot;Admins&quot;,&quot;userCount&quot;:2}]" label="name" trackby="id" multiple="true" placeholder="Select groups…" data-on="onUpdate:modelValue"></x-ncselect>
+                                      <x-ncselect modelvalue="[]" inputlabel="Selected Special Rights Grant Manage" options="[{&quot;id&quot;:&quot;admin&quot;,&quot;name&quot;:&quot;Admins&quot;,&quot;userCount&quot;:2}]" label="name" trackby="id" multiple="true" disabled="false" placeholder="Select groups…" data-on="onUpdate:modelValue"></x-ncselect>
                                     </td>
                                   </tr>
                                 </tbody>
@@ -1573,6 +1589,8 @@ exports[`EditOrganisation markup renders the empty create form 1`] = `
                   <x-nctextfield disabled="false" label="Bandwidth quota (MB/month)" type="number" placeholder="0 = unlimited" modelvalue="0" data-on="onUpdate:modelValue"></x-nctextfield>
                   <x-nctextfield disabled="false" label="API request quota (requests/day)" type="number" placeholder="0 = unlimited" modelvalue="0" data-on="onUpdate:modelValue"></x-nctextfield>
                   <x-nctextfield disabled="false" label="User quota" type="number" placeholder="0 = unlimited" modelvalue="0" data-on="onUpdate:modelValue"></x-nctextfield>
+                  <x-nctextfield disabled="false" label="Record quota" type="number" placeholder="0 = unlimited" modelvalue="0" data-testid="organisation-object-quota" data-on="onUpdate:modelValue"></x-nctextfield>
+                  <x-nctextfield disabled="false" label="Schema the record quota counts" placeholder="All schemas" modelvalue="" data-testid="organisation-object-quota-schema" data-on="onUpdate:modelValue"></x-nctextfield>
                   <x-nctextfield disabled="false" label="Group quota" type="number" placeholder="0 = unlimited" modelvalue="0" data-on="onUpdate:modelValue"></x-nctextfield>
                 </div>
               </slot-default>
@@ -1657,21 +1675,21 @@ exports[`EditOrganisation markup renders the empty create form 1`] = `
                                     <td class="right-name"><span class="right-badge">agent_use</span></td>
                                     <td class="right-description">Use AI agents for processing and analysis</td>
                                     <td class="right-groups">
-                                      <x-ncselect modelvalue="[]" inputlabel="Selected Special Rights Agent Use" options="[{&quot;id&quot;:&quot;*&quot;,&quot;name&quot;:&quot;Everyone&quot;},{&quot;id&quot;:&quot;admin&quot;,&quot;name&quot;:&quot;Admins&quot;,&quot;userCount&quot;:2},{&quot;id&quot;:&quot;staff&quot;,&quot;name&quot;:&quot;Staff&quot;,&quot;userCount&quot;:9}]" label="name" trackby="id" multiple="true" placeholder="Select groups…" data-on="onUpdate:modelValue"></x-ncselect>
+                                      <x-ncselect modelvalue="[]" inputlabel="Selected Special Rights Agent Use" options="[{&quot;id&quot;:&quot;*&quot;,&quot;name&quot;:&quot;Everyone&quot;},{&quot;id&quot;:&quot;admin&quot;,&quot;name&quot;:&quot;Admins&quot;,&quot;userCount&quot;:2},{&quot;id&quot;:&quot;staff&quot;,&quot;name&quot;:&quot;Staff&quot;,&quot;userCount&quot;:9}]" label="name" trackby="id" multiple="true" disabled="false" placeholder="Select groups…" data-on="onUpdate:modelValue"></x-ncselect>
                                     </td>
                                   </tr>
                                   <tr>
                                     <td class="right-name"><span class="right-badge">llm_use</span></td>
                                     <td class="right-description">Use Large Language Model features</td>
                                     <td class="right-groups">
-                                      <x-ncselect modelvalue="[]" inputlabel="Selected Special Rights Llm Use" options="[{&quot;id&quot;:&quot;*&quot;,&quot;name&quot;:&quot;Everyone&quot;},{&quot;id&quot;:&quot;admin&quot;,&quot;name&quot;:&quot;Admins&quot;,&quot;userCount&quot;:2},{&quot;id&quot;:&quot;staff&quot;,&quot;name&quot;:&quot;Staff&quot;,&quot;userCount&quot;:9}]" label="name" trackby="id" multiple="true" placeholder="Select groups…" data-on="onUpdate:modelValue"></x-ncselect>
+                                      <x-ncselect modelvalue="[]" inputlabel="Selected Special Rights Llm Use" options="[{&quot;id&quot;:&quot;*&quot;,&quot;name&quot;:&quot;Everyone&quot;},{&quot;id&quot;:&quot;admin&quot;,&quot;name&quot;:&quot;Admins&quot;,&quot;userCount&quot;:2},{&quot;id&quot;:&quot;staff&quot;,&quot;name&quot;:&quot;Staff&quot;,&quot;userCount&quot;:9}]" label="name" trackby="id" multiple="true" disabled="false" placeholder="Select groups…" data-on="onUpdate:modelValue"></x-ncselect>
                                     </td>
                                   </tr>
                                   <tr>
                                     <td class="right-name"><span class="right-badge">grant_manage</span></td>
                                     <td class="right-description">Manage the grants on records the group does not own</td>
                                     <td class="right-groups">
-                                      <x-ncselect modelvalue="[]" inputlabel="Selected Special Rights Grant Manage" options="[{&quot;id&quot;:&quot;admin&quot;,&quot;name&quot;:&quot;Admins&quot;,&quot;userCount&quot;:2},{&quot;id&quot;:&quot;staff&quot;,&quot;name&quot;:&quot;Staff&quot;,&quot;userCount&quot;:9}]" label="name" trackby="id" multiple="true" placeholder="Select groups…" data-on="onUpdate:modelValue"></x-ncselect>
+                                      <x-ncselect modelvalue="[]" inputlabel="Selected Special Rights Grant Manage" options="[{&quot;id&quot;:&quot;admin&quot;,&quot;name&quot;:&quot;Admins&quot;,&quot;userCount&quot;:2},{&quot;id&quot;:&quot;staff&quot;,&quot;name&quot;:&quot;Staff&quot;,&quot;userCount&quot;:9}]" label="name" trackby="id" multiple="true" disabled="false" placeholder="Select groups…" data-on="onUpdate:modelValue"></x-ncselect>
                                     </td>
                                   </tr>
                                 </tbody>

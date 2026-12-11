@@ -114,7 +114,8 @@ class AutoTransitionJob extends ActorForwardedJob {
 			userSession: $actor->userSession,
 			userManager: $actor->userManager,
 			organisation: $actor->organisation,
-			logger: $actor->logger
+			logger: $actor->logger,
+			entryStore: $actor->entryStore
 		);
 		$this->userManager = $actor->userManager;
 		$this->resolver = $moves->resolver;

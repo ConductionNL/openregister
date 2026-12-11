@@ -73,6 +73,9 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Schemas\ReferenceFilterDeclaration
  * @uses \OCA\OpenRegister\Service\Schemas\ReferenceFilterOperandGuard
  * @uses \OCA\OpenRegister\Service\Schemas\SchemaCatalogue
+ * @uses \OCA\OpenRegister\Db\Schema\PropertySourceConfigShape
+ * @uses \OCA\OpenRegister\Service\AcceptLanguageHeader
+ * @uses \OCA\OpenRegister\Service\Schemas\PropertyTitles
  */
 class SchemasControllerSemanticRolesTest extends TestCase {
 

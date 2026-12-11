@@ -27,8 +27,8 @@ use DateTimeInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\NamedUserScopeInterface;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\ObjectDateEventsSourceInterface;
-use OCA\OpenRegister\Search\Db\View;
-use OCA\OpenRegister\Search\Db\ViewMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Search\SavedView;
+use OCA\OpenRegister\Kernel\Contracts\Search\SavedViewsInterface;
 use OCA\OpenRegister\Service\Calendar\ObjectDateEvents;
 use OCP\IUser;
 use OCP\IUserManager;
@@ -84,7 +84,7 @@ class DeclaredDateCalendars {
 	 *
 	 * @param ObjectDateEventsSourceInterface $feed        The one event generator, shared with the feed.
 	 * @param NamedUserScopeInterface         $userScope   Lists views as the principal (the object access path's runAs scope).
-	 * @param ViewMapperInterface             $views       The saved-view store.
+	 * @param SavedViewsInterface             $views       The saved views, through the Search port.
 	 * @param IUserManager                    $userManager The user a principal names.
 	 * @param VeventSearchShape               $shape       Reads a generated VEVENT as a search result.
 	 * @param LoggerInterface                 $logger      Logs what could not be read.
@@ -94,7 +94,7 @@ class DeclaredDateCalendars {
 	public function __construct(
 		private readonly ObjectDateEventsSourceInterface $feed,
 		private readonly NamedUserScopeInterface $userScope,
-		private readonly ViewMapperInterface $views,
+		private readonly SavedViewsInterface $views,
 		private readonly IUserManager $userManager,
 		private readonly VeventSearchShape $shape,
 		private readonly LoggerInterface $logger,
@@ -172,7 +172,7 @@ class DeclaredDateCalendars {
 
 		$calendars = [];
 		foreach ($this->visibleViews(user: $user) as $view) {
-			if ($view instanceof View === false || $this->isCalendarView(view: $view) === false) {
+			if ($view instanceof SavedView === false || $this->isCalendarView(view: $view) === false) {
 				continue;
 			}
 
@@ -318,7 +318,7 @@ class DeclaredDateCalendars {
 		try {
 			$views = $this->userScope->run(
 				$user,
-				fn () => $this->views->findAll($user->getUID())
+				fn () => $this->views->ownedBy(userId: $user->getUID())
 			);
 		} catch (Throwable $failure) {
 			$this->logger->warning(
@@ -338,12 +338,12 @@ class DeclaredDateCalendars {
 	/**
 	 * Whether a saved view is presented as a calendar.
 	 *
-	 * @param View $view The view.
+	 * @param SavedView $view The view.
 	 *
 	 * @return bool True for a calendar view.
 	 */
-	private function isCalendarView(View $view): bool {
-		$presentation = $view->getPresentation();
+	private function isCalendarView(SavedView $view): bool {
+		$presentation = $view->presentation;
 
 		return is_array($presentation) === true && ($presentation['viewType'] ?? null) === 'calendar';
 	}//end isCalendarView()
@@ -351,13 +351,13 @@ class DeclaredDateCalendars {
 	/**
 	 * The platform calendar of one saved view.
 	 *
-	 * @param View   $view         The view.
-	 * @param string $principalUri The principal.
+	 * @param SavedView $view         The view.
+	 * @param string    $principalUri The principal.
 	 *
 	 * @return ObjectDateCalendar The calendar.
 	 */
-	private function viewCalendar(View $view, string $principalUri): ObjectDateCalendar {
-		$presentation = (array)$view->getPresentation();
+	private function viewCalendar(SavedView $view, string $principalUri): ObjectDateCalendar {
+		$presentation = (array)$view->presentation;
 		$calendar     = ($presentation['calendar'] ?? []);
 		$color        = null;
 		if (is_array($calendar) === true) {
@@ -366,11 +366,11 @@ class DeclaredDateCalendars {
 
 		return new ObjectDateCalendar(
 			scope: new ObjectDateCalendarScope(
-				key: self::VIEW_KEY_PREFIX . $view->getId(),
-				displayName: $this->nameOr(candidate: $view->getName()),
+				key: self::VIEW_KEY_PREFIX . $view->id,
+				displayName: $this->nameOr(candidate: $view->name),
 				color: $this->colorOr(candidate: $color),
 				scopeType: ObjectDateEventsSourceInterface::SCOPE_VIEW,
-				scopeId: (string)$view->getId(),
+				scopeId: (string)$view->id,
 				principalUri: $principalUri
 			),
 			source: $this

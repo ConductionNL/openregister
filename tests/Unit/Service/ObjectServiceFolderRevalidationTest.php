@@ -50,6 +50,7 @@ use ReflectionMethod;
  * @uses   \OCA\OpenRegister\Db\Schema
  * @uses   \OCA\OpenRegister\Exception\FolderAccessDeniedException
  * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectStorageServices
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
  */
 class ObjectServiceFolderRevalidationTest extends TestCase
 {
