@@ -41,6 +41,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Service\Decision\ReviewAnnotationValidator
  * @uses \OCA\OpenRegister\Service\Anonymisation\PersonRegisterSource
  * @uses \OCA\OpenRegister\Service\Settings\AnonymisationSettingsNormaliser
+ * @uses \OCA\OpenRegister\Files\Service\FileSettingRules
  */
 class FileSettingsCeilingTest extends TestCase {
 
