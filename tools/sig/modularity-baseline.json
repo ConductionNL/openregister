@@ -183,6 +183,7 @@
   "lib/Db/MagicMapper/MagicObjectSearchInterface.php",
   "lib/Db/MagicMapper/MagicTableRowReaderInterface.php",
   "lib/Db/MagicMapper/MagicUnaccentProbe.php",
+  "lib/Db/MagicMapper/RelationBatchLookup.php",
   "lib/Db/MagicMapper/StatisticsScope.php",
   "lib/Db/MagicMapperInterface.php",
   "lib/Db/ManagedByConfigurationTrait.php",
@@ -1150,7 +1151,6 @@
   "lib/Service/Object/SaveObject/ObjectSlugHandler.php",
   "lib/Service/Object/SaveObject/RelationCascadeHandler.php",
   "lib/Service/Object/SaveObject/SlugRequest.php",
-  "lib/Service/Object/SaveObjectWriterInterface.php",
   "lib/Service/Object/ServerFilledProperty.php",
   "lib/Service/Object/TransitionGate.php",
   "lib/Service/Object/ValidateObject.php",
@@ -1322,10 +1322,10 @@
  "exposed_loc": {
   "Compliance": 4376,
   "Configuration": 546,
-  "Core": 25723,
-  "Files": 1083,
+  "Core": 25705,
+  "Files": 1084,
   "Integrations": 4131,
-  "Kernel": 10851,
+  "Kernel": 10863,
   "Notifications": 1229,
   "Platform": 0,
   "Processes": 1818,
@@ -1383,6 +1383,7 @@
   "lib/Db/MagicMapper/MagicListRequest.php",
   "lib/Db/MagicMapper/MagicObjectFinderInterface.php",
   "lib/Db/MagicMapper/MagicTableRowReaderInterface.php",
+  "lib/Db/MagicMapper/RelationBatchLookup.php",
   "lib/Db/ManagedByConfigurationTrait.php",
   "lib/Db/ObjectEntity.php",
   "lib/Db/ObjectEntity/ObjectEntityFieldTypes.php",
@@ -1922,7 +1923,7 @@
   "lib/Support/RouteUrlTemplate.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 12711,
- "total_loc": 551534,
+ "kernel_loc": 12723,
+ "total_loc": 551597,
  "violation_degree": 0.0043
 }
