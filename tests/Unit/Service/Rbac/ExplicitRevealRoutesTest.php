@@ -38,7 +38,7 @@ use OCA\OpenRegister\Service\Rbac\ExplicitRevealMasker;
 use OCA\OpenRegister\Service\Rbac\RevealRecording;
 use OCA\OpenRegister\Files\Service\Sharing\AccessLinkReader;
 use OCA\OpenRegister\Files\Service\Sharing\AccessLinkReaderSources;
-use OCA\OpenRegister\Notifications\Service\Timeline\PublicTimelineInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectTimelineInterface;
 use OCA\OpenRegister\Service\Sharing\AccessLinkReaderFilters;
 use OCA\OpenRegister\Service\Sharing\AccessLinkSubject;
 use OCP\IUserSession;
@@ -209,7 +209,7 @@ class ExplicitRevealRoutesTest extends TestCase {
 		$rbac->method('filterReadableProperties')->willReturnArgument(1);
 		$schemas = $this->createMock(SchemaMapper::class);
 		$schemas->method('find')->willReturn($this->schema());
-		$filters = new AccessLinkReaderFilters(schemas: $schemas, properties: $rbac, timeline: $this->createMock(PublicTimelineInterface::class));
+		$filters = new AccessLinkReaderFilters(schemas: $schemas, properties: $rbac, timeline: $this->createMock(ObjectTimelineInterface::class));
 		$objects = $this->createMock(ObjectService::class);
 		$objects->method('runAsAnonymous')->willReturnCallback(static fn (callable $operation): mixed => $operation());
 		$sources = new AccessLinkReaderSources(objects: $objects, subjects: new AccessLinkSubject());
