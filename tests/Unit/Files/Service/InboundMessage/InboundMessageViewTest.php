@@ -127,6 +127,8 @@ class InboundMessageViewTest extends TestCase {
 
 		$this->assertNotNull($message);
 		$this->assertSame('Nieuws van december', $message['subject']);
+		// The Date header reads back as ISO 8601, not as an empty string.
+		$this->assertSame('2026-12-07T09:00:00+01:00', $message['date']);
 		$this->assertSame(1, $message['remoteHeld']);
 		$this->assertFalse($message['remoteAllowed']);
 		$this->assertStringNotContainsString('tracker.voorbeeld.nl', (string) $message['html']);
