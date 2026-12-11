@@ -3529,7 +3529,10 @@
         "Object \"%s\" is not a party: its schema declares no party model": "L’object «%s» n’è nagina partida: ses schema na declera nagin model da partida",
         "The conversation with UUID %s does not exist": "Il discurs cun UUID %s n’exista betg",
         "The agent with UUID %s does not exist": "L’agent cun UUID %s n’exista betg",
-        "You do not hold the special right %s in this organisation": "Vus n’avais betg il dretg spezial %s en questa organisaziun"
+        "You do not hold the special right %s in this organisation": "Vus n’avais betg il dretg spezial %s en questa organisaziun",
+        "The schedule of %s was switched off": "Il plan dad urari da %s è vegnì deactivà",
+        "The schedule of flow %1$s was switched off because its runs cannot be attributed to an account: %2$s": "Il plan dad urari dal flux %1$s è vegnì deactivà, perquai che ses process na pon betg vegnir attribuids ad in conto: %2$s",
+        "Open flow": "Avrir il flux"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

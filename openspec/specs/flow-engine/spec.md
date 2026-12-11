@@ -1123,6 +1123,7 @@ with a reason naming it, rather than continuing under any fallback.
 - **THEN** the schedule is disabled
 - **AND** the owner of the flow definition is notified
 - **AND** the schedule does not remain enabled while silently firing nothing
+- @e2e exclude {no screen: the schedule is switched off on a background tick; the owner's notification (subject flow_schedule_disabled, editable template in the notification template list) is asserted by FlowRunServiceLastRunTest::testAScheduleSwitchedOffTellsTheFlowOwner and FlowSubjectRendererTest}
 
 ### Requirement: A run says how it ended
 

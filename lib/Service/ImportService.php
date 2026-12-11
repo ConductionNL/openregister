@@ -174,16 +174,15 @@ class ImportService implements ObjectImporterInterface {
 	 *       per-object outcomes)
 	 */
 	public function softDeleteByImportJobId(string $importJobId): array {
-		$auditRows = $this->stores->auditTrailMapper->findByImportJobId(importJobId: $importJobId, action: 'create');
-		$report = [
+		$objectUuids = $this->stores->auditTrailMapper->objectUuidsOfImportJob(importJobId: $importJobId, action: 'create');
+		$report      = [
 			'importJobId' => $importJobId,
-			'candidates' => count($auditRows),
+			'candidates' => count($objectUuids),
 			'softDeleted' => [],
 			'errors' => [],
 		];
 
-		foreach ($auditRows as $row) {
-			$objectUuid = $row->getObjectUuid();
+		foreach ($objectUuids as $objectUuid) {
 			if ($objectUuid === null || $objectUuid === '') {
 				continue;
 			}
@@ -1636,7 +1635,7 @@ class ImportService implements ObjectImporterInterface {
 		$summary['invalidRows'] = 0;
 
 		foreach ($batch->objects as $index => $object) {
-			$result = $this->stores->validator->validateObject(object: $object, schema: $batch->schema);
+			$result = $this->stores->validator->validate(object: $object, schema: $batch->schema);
 			$isValid = $result->isValid();
 
 			$tally = 'invalidRows';

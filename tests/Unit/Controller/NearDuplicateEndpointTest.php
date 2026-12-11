@@ -212,6 +212,7 @@ final class NearDuplicateEndpointTest extends TestCase {
 				),
 				new SimilarityCalculator()
 			),
+			\OCA\OpenRegister\Service\RegisterScopedSchemaResolvers::over(registerMapper: $this->createMock(RegisterMapper::class), schemaMapper: $this->createMock(SchemaMapper::class)),
 			$this->createMock(DismissedPairStore::class),
 			new NullLogger(),
 			new TextGroupFinder($mapper, $config)
