@@ -116,16 +116,30 @@
 				id="monitoring-metrics"
 				:name="t('openregister', 'Prometheus metrics')"
 				:description="t('openregister', 'For external monitoring, such as Prometheus or Grafana')">
-				<dl class="monitoring-overview__facts">
-					<dt>{{ t('openregister', 'Address') }}</dt>
-					<dd><code>{{ metricsPath }}</code></dd>
-					<dt>{{ t('openregister', 'Token') }}</dt>
-					<dd data-testid="monitoring-token">
-						{{ summary.metrics.tokenSet ? t('openregister', 'Configured') : t('openregister', 'Not configured') }}
-					</dd>
-					<dt>{{ t('openregister', 'Allowed address ranges') }}</dt>
-					<dd>{{ summary.metrics.allowedRanges }}</dd>
-				</dl>
+				<table class="monitoring-overview__table monitoring-overview__facts">
+					<tbody>
+						<tr>
+							<th scope="row">
+								{{ t('openregister', 'Address') }}
+							</th>
+							<td><code>{{ metricsPath }}</code></td>
+						</tr>
+						<tr>
+							<th scope="row">
+								{{ t('openregister', 'Token') }}
+							</th>
+							<td data-testid="monitoring-token">
+								{{ summary.metrics.tokenSet ? t('openregister', 'Configured') : t('openregister', 'Not configured') }}
+							</td>
+						</tr>
+						<tr>
+							<th scope="row">
+								{{ t('openregister', 'Allowed address ranges') }}
+							</th>
+							<td>{{ summary.metrics.allowedRanges }}</td>
+						</tr>
+					</tbody>
+				</table>
 			</SettingsSection>
 		</template>
 	</div>
@@ -423,18 +437,14 @@ export default {
 }
 
 .monitoring-overview__facts {
-	display: grid;
-	grid-template-columns: max-content 1fr;
-	gap: 8px 20px;
-	margin: 0;
-	font-size: 14px;
-
-	dt {
-		color: var(--color-text-maxcontrast);
+	th {
+		width: 1%;
+		white-space: nowrap;
+		background: transparent;
 	}
 
-	dd {
-		margin: 0;
+	code {
+		word-break: break-all;
 	}
 }
 </style>

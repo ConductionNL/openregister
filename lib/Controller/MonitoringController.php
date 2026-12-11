@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Controller;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Service\Observability\MonitoringOverview;
 use OCP\AppFramework\Controller;
+use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 
@@ -58,10 +59,12 @@ class MonitoringController extends Controller {
 	 * @return JSONResponse The figures.
 	 *
 	 * @auth admin-only declares no NoAdminRequired attribute, so the middleware
-	 *       refuses a non-administrator before this controller is built.
+	 *       refuses a non-administrator before this controller is built. A read
+	 *       without side effects, so no CSRF token is required.
 	 *
 	 * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-nextcloud-dashboard-integration
 	 */
+	#[NoCSRFRequired]
 	public function index(): JSONResponse {
 		return new JSONResponse(data: $this->overview->summary());
 	}//end index()
