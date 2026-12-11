@@ -6610,6 +6610,8 @@ deptrac:
         - type: directory
           value: 'lib/Search/Service/ViewNamingDocuments[.]php$'
         - type: directory
+          value: 'lib/Search/Service/ViewPersonalState[.]php$'
+        - type: directory
           value: 'lib/Search/Service/ViewPresentationService[.]php$'
         - type: directory
           value: 'lib/Search/Service/ViewService[.]php$'

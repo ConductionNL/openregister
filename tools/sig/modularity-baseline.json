@@ -530,6 +530,7 @@
   "lib/Kernel/Contracts/Core/ObjectWatchMarkersInterface.php",
   "lib/Kernel/Contracts/Core/ObjectWriterInterface.php",
   "lib/Kernel/Contracts/Core/PartyParentInterface.php",
+  "lib/Kernel/Contracts/Core/PersonalStateSectionInterface.php",
   "lib/Kernel/Contracts/Core/PlacedAuditEntry.php",
   "lib/Kernel/Contracts/Core/PreviewDimensionsInterface.php",
   "lib/Kernel/Contracts/Core/ProblemDetailsInterface.php",
@@ -1326,7 +1327,7 @@
  "exposed_loc": {
   "Compliance": 4494,
   "Configuration": 546,
-  "Core": 25716,
+  "Core": 25723,
   "Files": 1083,
   "Integrations": 4131,
   "Kernel": 10851,
@@ -1927,6 +1928,6 @@
   "lib/Support/UnknownFilterKeys.php"
  ],
  "kernel_loc": 12711,
- "total_loc": 551354,
+ "total_loc": 551498,
  "violation_degree": 0.0043
 }
