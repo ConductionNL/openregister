@@ -1,0 +1,2 @@
+- 2026-12-11T06:34:27Z REPURPOSED coverage AXIS=playwright (first run, account ruben werk)
+- 2026-12-11T06:34:27Z START portaliq/portal-contribution-contract playwright (209 uncovered per PLAYWRIGHT-DELTA-2026-12-11) branch app-lane/cov-pw-r1/pw-portal-contribution-contract lease cov-playwright-portaliq
