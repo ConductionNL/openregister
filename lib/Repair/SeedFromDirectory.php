@@ -24,7 +24,6 @@ namespace OCA\OpenRegister\Repair;
 
 use OCA\OpenRegister\Kernel\Contracts\Configuration\SeedDirectoryInterface;
 use OCA\OpenRegister\Kernel\Contracts\Configuration\SeedOutcomeInterface;
-use OCA\OpenRegister\Service\Configuration\SeedDirectoryImporter;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
 use Throwable;
@@ -43,14 +42,13 @@ class SeedFromDirectory implements IRepairStep {
 	/**
 	 * Build the step.
 	 *
-	 * Typed by the importer until Configuration binds SeedDirectoryInterface in
-	 * its own service map; the step reads the key and the outcome through the
-	 * Configuration contracts already.
+	 * The step reaches the seed import, its key and its outcome only through the
+	 * Configuration contracts; Configuration binds the importer in its own map.
 	 *
-	 * @param SeedDirectoryImporter $importer The seed import.
+	 * @param SeedDirectoryInterface $importer The seed import.
 	 */
 	public function __construct(
-		private readonly SeedDirectoryImporter $importer,
+		private readonly SeedDirectoryInterface $importer,
 	) {
 	}//end __construct()
 
