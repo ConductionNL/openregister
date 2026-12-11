@@ -554,15 +554,9 @@ class PdfImageBurner implements PdfPageImagesInterface {
 	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-a-born-digital-pdfs-embedded-images-reach-the-detectors-req-ais-005
 	 */
 	public static function ascii85(string $data): ?string {
-		$data = (string)preg_replace('/\s+/', '', $data);
-		if (str_starts_with($data, '<~') === true) {
-			$data = substr($data, 2);
-		}
-
-		$end = strpos($data, '~>');
-		if ($end !== false) {
-			$data = substr($data, 0, $end);
-		}
+		// Whitespace out, then the optional `<~` at the start and everything from the first `~>` on.
+		$data = (string)preg_replace(['/\s+/', '/^<~/'], '', $data);
+		$data = explode('~>', $data, 2)[0];
 
 		$out   = '';
 		$group = [];

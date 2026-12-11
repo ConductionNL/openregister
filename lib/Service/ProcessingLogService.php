@@ -52,6 +52,7 @@ use OCA\OpenRegister\Db\ProcessingLogMapperInterface;
 use OCA\OpenRegister\Db\SchemaCatalogInterface;
 use OCA\OpenRegister\Db\Verwerkingsactiviteit;
 use OCA\OpenRegister\Db\VerwerkingsactiviteitMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\ProcessingReadLogInterface;
 use OCA\OpenRegister\Service\Gdpr\ProcessingAnnotationReader;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
@@ -63,7 +64,7 @@ use Psr\Log\LoggerInterface;
  *
  * @spec openspec/specs/avg-verwerkingsregister/spec.md
  */
-class ProcessingLogService {
+class ProcessingLogService implements ProcessingReadLogInterface {
 
 	/**
 	 * Annotation key carrying the new declarative processing dialect.

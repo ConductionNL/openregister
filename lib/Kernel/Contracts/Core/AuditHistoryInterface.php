@@ -40,7 +40,7 @@ interface AuditHistoryInterface {
 	 * @param string              $objectUuid The object's uuid.
 	 * @param ActionLookupOptions $options    The actions to read, the most to read and the window.
 	 *
-	 * @return array<int, \OCA\OpenRegister\Kernel\Contracts\Core\AuditRecordInterface> The entries.
+	 * @return array<int, \OCA\OpenRegister\Kernel\Contracts\AuditRecordInterface> The entries.
 	 *
 	 * @spec openspec/specs/deletion-audit-trail/spec.md
 	 */

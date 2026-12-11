@@ -3062,11 +3062,12 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 			$result = $qb->executeQuery();
 			$rows = $result->fetchAll();
 			$result->closeCursor();
+			$windowFull = (count($rows) === self::TOMBSTONE_WINDOW);
 
 			if ($rows !== []) {
 				$total += $this->tombstoneRows(rows: $rows, ledger: $ledger, reason: $reason);
 			}
-		} while (count($rows) === self::TOMBSTONE_WINDOW);
+		} while ($windowFull === true);
 
 		return $total;
 	}//end tombstoneWhere()
