@@ -67,6 +67,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Anonymisation\DetectorEvaluationStore
  * @uses \OCA\OpenRegister\Service\Anonymisation\PersonRegisterSource
  * @uses \OCA\OpenRegister\Service\Settings\AnonymisationSettingsNormaliser
+ * @uses \OCA\OpenRegister\Files\Service\FileSettingRules
  */
 final class BackendStatementTest extends TestCase {
 	use InMemoryAppConfigTrait;

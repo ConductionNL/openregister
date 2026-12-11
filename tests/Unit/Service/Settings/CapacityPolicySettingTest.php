@@ -35,6 +35,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Service\File\ArchiveBounds::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Settings\AnonymisationSettingsNormaliser::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Settings\EntityPatternSetSetting::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\FileSettingRules::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\ExtractionCeiling::class)]
 class CapacityPolicySettingTest extends TestCase {
 

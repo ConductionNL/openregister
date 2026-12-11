@@ -24,9 +24,11 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Import;
 
+use OCA\OpenRegister\Db\AuditRecording\AuditTrailRecorder;
 use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\SchemaMapper;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Listener\NotifyPushBatch;
 use OCA\OpenRegister\Service\Export\Odt\HtmlToOdt;
@@ -36,7 +38,6 @@ use OCA\OpenRegister\Service\Import\ImportServiceRuntime;
 use OCA\OpenRegister\Service\Import\ImportServiceStores;
 use OCA\OpenRegister\Service\ImportService;
 use OCA\OpenRegister\Service\MigrationPack\MappingEngine;
-use OCA\OpenRegister\Service\Object\ValidateObject;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\Translation\TranslationCsvCodec;
 use OCA\OpenRegister\Tests\Unit\Service\MigrationPack\PassThroughL10nTrait;
@@ -97,7 +98,7 @@ final class ImportRollbackAndLeftoverReadsTest extends TestCase {
 		);
 
 		$service = new ImportService(
-			new ImportServiceStores($this->createMock(SchemaMapper::class), $objects, $audit, $this->createMock(ValidateObject::class)),
+			new ImportServiceStores($this->createMock(SchemaMapper::class), $objects, new AuditTrailRecorder($audit), $this->createMock(ObjectWriterInterface::class)),
 			new ImportServiceCodecs($this->createMock(TranslationCsvCodec::class), new MappingEngine($this->passThroughL10n())),
 			new ImportServiceRuntime($this->createMock(ContainerInterface::class), new NotifyPushBatch(), $logger),
 			$this->createMock(IGroupManager::class)

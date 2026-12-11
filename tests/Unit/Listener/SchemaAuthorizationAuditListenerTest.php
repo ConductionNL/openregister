@@ -19,6 +19,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Event\SchemaDeletedEvent;
 use OCA\OpenRegister\Event\SchemaUpdatedEvent;
 use OCA\OpenRegister\Listener\SchemaAuthorizationAuditListener;
+use OCA\OpenRegister\Service\Rbac\AuditRowWriter;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
@@ -86,7 +87,7 @@ final class SchemaAuthorizationAuditListenerTest extends TestCase {
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
-		return new SchemaAuthorizationAuditListener($mapper, $session, $this->createMock(LoggerInterface::class));
+		return new SchemaAuthorizationAuditListener(new AuditRowWriter($mapper, $this->createMock(LoggerInterface::class)), $session);
 	}//end listener()
 
 	/**

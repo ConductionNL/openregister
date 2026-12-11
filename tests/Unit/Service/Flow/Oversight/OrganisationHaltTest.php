@@ -22,11 +22,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Flow\Oversight;
 
-use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Db\FlowRunMapper;
 use OCA\OpenRegister\Db\Organisation;
-use OCA\OpenRegister\Db\OrganisationMapper;
 use OCA\OpenRegister\Listener\FlowOversightRegistrationListener;
 use OCA\OpenRegister\Service\Flow\FlowOversightRegistry;
 use OCA\OpenRegister\Service\Flow\Oversight\KillSwitchCheck;
@@ -36,6 +34,8 @@ use OCA\OpenRegister\Service\Flow\Oversight\HaltLookup;
 use OCA\OpenRegister\Service\Flow\Oversight\HaltRequest;
 use OCA\OpenRegister\Service\Flow\Oversight\OrganisationHaltService;
 use OCA\OpenRegister\Service\Flow\RegisterFlowOversightEvent;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditEntryWriterInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IAppConfig;
 use OCP\IUser;
@@ -80,22 +80,20 @@ class OrganisationHaltTest extends TestCase {
 		);
 		$this->appConfig->method('getValueBool')->willReturn(false);
 
-		$audit = $this->createMock(AuditTrailMapper::class);
-		$audit->method('insertAuditTrails')->willReturnCallback(
-			function (array $entries): array {
+		$audit = $this->createMock(AuditEntryWriterInterface::class);
+		$audit->method('writeAuditEntries')->willReturnCallback(
+			function (array $entries): void {
 				foreach ($entries as $entry) {
-					$this->rows[] = ['action' => $entry->getAction(), 'user' => $entry->getUser(), 'changed' => $entry->getChanged()];
+					$this->rows[] = ['action' => $entry->action, 'user' => $entry->user, 'changed' => $entry->changed];
 				}
-
-				return $entries;
 			}
 		);
 
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturnCallback(fn (): ?IUser => $this->actor);
 
-		$organisations = $this->createMock(OrganisationMapper::class);
-		$organisations->method('findByUuid')->willReturnCallback(
+		$organisations = $this->createMock(TenancyInterface::class);
+		$organisations->method('organisation')->willReturnCallback(
 			static function (string $uuid): Organisation {
 				if (in_array($uuid, [self::ORG_A, self::ORG_B], true) === false) {
 					throw new DoesNotExistException('no organisation ' . $uuid);

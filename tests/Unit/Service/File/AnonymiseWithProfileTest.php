@@ -59,6 +59,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Files\Service\File\Sanitizer\MetadataMask
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\DocumentAnonymisationOptions
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\DocumentAnonymisationRequest
+ * @uses \OCA\OpenRegister\Files\Service\FileSettingRules
  */
 class AnonymiseWithProfileTest extends TestCase {
 
