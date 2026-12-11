@@ -35,6 +35,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Aggregation;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\AdhocAggregationInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 use DateTimeImmutable;
@@ -99,7 +100,7 @@ use OCA\OpenRegister\Search\Service\Aggregation\CrossSchemaTarget;
  *
  * @spec openspec/specs/aggregation-api/spec.md
  */
-class AggregationRunner implements AggregationRunnerInterface {
+class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationInterface {
 	use MagicColumnNameTrait;
 
 	/**

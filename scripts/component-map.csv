@@ -620,7 +620,7 @@ Controller/Support/TaskPlatform.php,14,Controller,Work,Work/Controller/Support/T
 Controller/Support/TaskWork.php,16,Controller,Work,Work/Controller/Support/TaskWork.php,0,,Processes
 Controller/Support/TasksControllerServices.php,10,Controller,Work,Work/Controller/Support/TasksControllerServices.php,0,,Processes
 Controller/Support/TasksDomain.php,16,Controller,Work,Work/Controller/Support/TasksDomain.php,0,,Processes
-Controller/Support/TasksPlatform.php,12,Controller,Work,Work/Controller/Support/TasksPlatform.php,0,,Core
+Controller/Support/TasksPlatform.php,12,Controller,Work,Work/Controller/Support/TasksPlatform.php,0,,Kernel
 Controller/Support/TmloControllerServices.php,10,Controller,Compliance,Compliance/Controller/Support/TmloControllerServices.php,0,,Core
 Controller/Support/TmloGuards.php,12,Controller,Compliance,Compliance/Controller/Support/TmloGuards.php,0,,Core
 Controller/Support/TmloRecords.php,16,Controller,Compliance,Compliance/Controller/Support/TmloRecords.php,0,,Core
@@ -714,7 +714,7 @@ Db/ConfigurationDraft.php,58,Db,Configuration,Configuration/Db/ConfigurationDraf
 Db/ConfigurationDraftMapper.php,73,Db,Configuration,Configuration/Db/ConfigurationDraftMapper.php,0,,Configuration
 Db/ConfigurationDraftSet.php,56,Db,Configuration,Configuration/Db/ConfigurationDraftSet.php,0,,Configuration
 Db/ConfigurationDraftSetMapper.php,55,Db,Configuration,Configuration/Db/ConfigurationDraftSetMapper.php,0,,Configuration
-Db/DraftVersion.php,48,Db,Db,Db/DraftVersion.php,0,,Core
+Db/DraftVersion.php,48,Db,Db,Db/DraftVersion.php,0,,Kernel
 Db/DraftVersionMapper.php,32,Db,Db,Db/DraftVersionMapper.php,0,,Core
 Db/ConfigurationMapper.php,184,Db,Configuration,Configuration/Db/ConfigurationMapper.php,2,,Configuration
 Db/ConfigurationValue.php,49,Db,Configuration,Configuration/Db/ConfigurationValue.php,0,,Configuration
@@ -1884,7 +1884,7 @@ Search/Service/Aggregation/AggregationCache.php,156,Search,Search,Search/Service
 Search/Service/Aggregation/AggregationCacheInterface.php,12,Search,Search,Search/Service/Aggregation/AggregationCacheInterface.php,0,,Search
 Search/Service/Aggregation/AggregationJoinAnnotationValidator.php,140,Search,Search,Search/Service/Aggregation/AggregationJoinAnnotationValidator.php,0,,Search
 Search/Service/Aggregation/AggregationMetricsAnnotationValidator.php,103,Search,Search,Search/Service/Aggregation/AggregationMetricsAnnotationValidator.php,0,,Search
-Search/Service/Aggregation/AggregationQuery.php,267,Search,Search,Search/Service/Aggregation/AggregationQuery.php,22,81,Search
+Search/Service/Aggregation/AggregationQuery.php,267,Search,Search,Search/Service/Aggregation/AggregationQuery.php,22,81,Kernel
 Search/Service/Aggregation/AggregationSpecEntry.php,10,Search,Search,Search/Service/Aggregation/AggregationSpecEntry.php,0,,Search
 Search/Service/Aggregation/CrossSchemaTarget.php,25,Search,Search,Search/Service/Aggregation/CrossSchemaTarget.php,0,,Search
 Search/Service/Aggregation/MetricEntrySite.php,17,Search,Search,Search/Service/Aggregation/MetricEntrySite.php,0,,Search
@@ -5725,3 +5725,6 @@ Kernel/Contracts/Core/TranslationProjectionInterface.php,,Kernel,,,,,Core
 Notifications/Service/NotificationStatistics.php,21,Notifications,Notifications,Notifications/Service/NotificationStatistics.php,0,,Notifications
 Kernel/Contracts/Core/PersonalStateSectionInterface.php,,Kernel,,,,,Core
 Search/Service/ViewPersonalState.php,,Search,,,,,Search
+Search/Service/Aggregation/AggregationLayout.php,,Search,,,,,Kernel
+Search/Service/Aggregation/AggregationQueryRules.php,,Search,,,,,Kernel
+Search/Service/Aggregation/AggregationQueryShape.php,,Search,,,,,Kernel
