@@ -243,6 +243,32 @@ test.describe('the data quality page', () => {
 		}
 	})
 
+	// @e2e mdm-quality-api::score-distribution-histogram
+	test('the score histogram counts every object in its tenth', async ({ page }) => {
+		const stats = await admin.get(`${API}/objects/quality/${registerId}/${schemas.steward.id}/stats`)
+		expect(stats.status(), await stats.text()).toBe(200)
+		await openPage(page, 'steward')
+
+		// Scores 0.25, 0.5, 0.75, 0.875 and 1: one object in each of the tenths 20-30,
+		// 50-60, 70-80, 80-90 and 90-100, none elsewhere; ten buckets that add up to five.
+		const expected = [0, 0, 1, 0, 0, 1, 0, 1, 1, 1]
+		const section = page.locator('.histogramSection')
+		const fallback = section.getByTestId('histogram-fallback-table')
+		const bars = section.locator('.apexcharts-bar-area')
+		// Attached, not visible: an empty tenth draws a bar of height zero.
+		await expect(fallback.or(bars.first())).toBeAttached({ timeout: 15_000 })
+		let counts: string[]
+		if (await fallback.count()) {
+			await expect(fallback.locator('tbody tr')).toHaveCount(10)
+			counts = (await fallback.locator('tbody tr').evaluateAll((rows) => rows.map((row) => (row.lastElementChild?.textContent ?? '').trim())))
+			await expect(fallback.locator('tbody tr').nth(9)).toContainText('90-100')
+		} else {
+			await expect(bars).toHaveCount(10)
+			counts = await bars.evaluateAll((nodes) => nodes.map((n) => String(n.getAttribute('val'))))
+		}
+		expect(counts, 'one count per tenth, never an object').toEqual(expected.map(String))
+	})
+
 	// @e2e mdm-quality-api::empty-schema-returns-zeroed-statistics
 	test('a scored schema without objects shows the empty state, not an error', async ({ page }) => {
 		const stats = await admin.get(`${API}/objects/quality/${registerId}/${schemas.unused.id}/stats`)
