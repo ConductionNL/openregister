@@ -103,6 +103,8 @@ deptrac:
             - type: directory
               value: 'lib/Service/Anonymisation/PersonRegisterSource[.]php$'
             - type: directory
+              value: 'lib/Service/Audit/AuditCategory[.]php$'
+            - type: directory
               value: 'lib/Service/Authorization/AddedGrants[.]php$'
             - type: directory
               value: 'lib/Service/Decision/ReviewPolicyFileOwners[.]php$'
@@ -4634,6 +4636,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Config/Types/[^/]*$'
         - type: directory
+          value: 'lib/Service/Configuration/AdministratorOwnedFields[.]php$'
+        - type: directory
           value: 'lib/Service/Configuration/AppConfigurationRecord[.]php$'
         - type: directory
           value: 'lib/Service/Configuration/AppImport[.]php$'
@@ -5377,8 +5381,6 @@ deptrac:
           value: 'lib/Service/Audit/AuditAggregationService[.]php$'
         - type: directory
           value: 'lib/Service/Audit/AuditAggregationServiceInterface[.]php$'
-        - type: directory
-          value: 'lib/Service/Audit/AuditCategory[.]php$'
         - type: directory
           value: 'lib/Service/Audit/AuditEntryWriter[.]php$'
         - type: directory

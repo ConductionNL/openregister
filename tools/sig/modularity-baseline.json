@@ -988,6 +988,7 @@
   "lib/Service/Archival/SelectionListSeeder.php",
   "lib/Service/Audit/AccessLinkUseRecorder.php",
   "lib/Service/Audit/AuditAggregationServiceInterface.php",
+  "lib/Service/Audit/AuditCategory.php",
   "lib/Service/Audit/AuditEntryWriter.php",
   "lib/Service/Audit/NamedIdentifier.php",
   "lib/Service/Audit/ObjectHistoryForReaders.php",
@@ -1374,10 +1375,10 @@
  "exposed_loc": {
   "Compliance": 4964,
   "Configuration": 896,
-  "Core": 26171,
+  "Core": 26178,
   "Files": 1083,
   "Integrations": 5199,
-  "Kernel": 10831,
+  "Kernel": 10850,
   "Notifications": 1374,
   "Platform": 0,
   "Processes": 2121,
@@ -1905,6 +1906,7 @@
   "lib/Service/Anonymisation/PersonRegisterSource.php",
   "lib/Service/AnonymousEvaluationContext.php",
   "lib/Service/AppPrincipalContext.php",
+  "lib/Service/Audit/AuditCategory.php",
   "lib/Service/Authorization/AddedGrants.php",
   "lib/Service/AuthorizationChange.php",
   "lib/Service/Decision/ReviewPolicyFileOwners.php",
@@ -1973,7 +1975,7 @@
   "lib/Support/RouteUrlTemplate.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 12697,
- "total_loc": 550354,
+ "kernel_loc": 12716,
+ "total_loc": 550423,
  "violation_degree": 0.0049
 }

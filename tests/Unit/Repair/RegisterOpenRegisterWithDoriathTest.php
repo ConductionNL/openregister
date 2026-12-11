@@ -37,6 +37,7 @@ use OCP\App\IAppManager;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
 use OCP\Security\ICredentialsManager;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -68,8 +69,8 @@ class RegisterOpenRegisterWithDoriathTest extends TestCase {
 	 * An openssl step that fails stops the registration with a warning naming
 	 * that step: nothing is registered with Doriath and nothing is persisted.
 	 *
-	 * @dataProvider failingOpensslSteps
 	 */
+	#[DataProvider('failingOpensslSteps')]
 	public function testAFailingOpensslStepIsAWarningAndRegistersNothing(string $function, string $reason): void {
 		// A 1024-bit key keeps the steps that do succeed fast; only $function fails.
 		$smallKey = openssl_pkey_new(['private_key_bits' => 1024, 'private_key_type' => OPENSSL_KEYTYPE_RSA]);

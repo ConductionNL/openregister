@@ -24,6 +24,7 @@ use OCA\OpenRegister\Repair\ReconcileDeclaredBackgroundJobs;
 use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use OCP\BackgroundJob\IJobList;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -64,8 +65,8 @@ class ReconcileDeclaredBackgroundJobsNameTest extends TestCase {
 	 *
 	 * @param array<string, callable> $overrides Function name => override.
 	 *
-	 * @dataProvider infoXmlDeclaringNothing
 	 */
+	#[DataProvider('infoXmlDeclaringNothing')]
 	public function testNoDeclaredJobIsReportedAndNothingReconciled(array $overrides): void {
 		foreach ($overrides as $function => $override) {
 			FunctionShadow::override($function, $override);
