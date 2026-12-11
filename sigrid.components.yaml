@@ -3462,6 +3462,7 @@ components:
       - ".*/lib/Notifications/Service/ActivitySubject[.]php"
       - ".*/lib/Notifications/Service/NoteVisibilityMove[.]php"
       - ".*/lib/Notifications/Service/NotificationRules[.]php"
+      - ".*/lib/Notifications/Service/NotificationStatistics[.]php"
       - ".*/lib/Notifications/Service/ObjectDeepLinks[.]php"
       - ".*/lib/Notifications/Service/ObjectPresenceTracker[.]php"
       - ".*/lib/Notifications/Service/ObjectTimeline[.]php"
