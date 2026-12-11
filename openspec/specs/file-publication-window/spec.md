@@ -90,3 +90,45 @@ The creation time remains available under `created`.
 - **THEN** `published` is null and `isPublished` is false
 - **AND** `created` carries its creation time.
 - @e2e exclude {no screen: the publication fields of a file's metadata are not shown on any page; asserted by FileFormattingHandlerOrMetadataTest::testWithoutAMapperThePublicationFieldsStayUnpublished and FilePublicationWindowTest::testAnUnpublishedFileSerialisesNulls}
+
+### Requirement: Publishing records the window (REQ-FPW-104)
+
+Publishing a file MUST record its publication window: `published` is the moment
+of publishing and `depublished` is the end the caller gave, or null for no end.
+Without this every published file keeps `published` null, so the file API
+reports a file with a working public link as never published, and no caller can
+set the depublication date REQ-FPW-102 turns into the share's expiration.
+
+The file batch route (`POST /api/objects/{register}/{schema}/{id}/files/batch`,
+action `publish`) takes an optional `depublished`: an ISO 8601 date
+(`2027-03-01`) or date-time (`2027-03-01T00:00:00+01:00`). A value that cannot be
+read, or that is not in the future, refuses the whole batch with 400 before any
+file is published. Unpublishing a file ends its recorded window at that moment
+and keeps when it started; a file that never recorded a publication gets no
+window.
+
+#### Scenario: Publishing with a depublication date
+
+- **WHEN** a file is published with `depublished` one month ahead
+- **THEN** its `published` is the moment of publishing, its `depublished` is that date, `isPublished` is true
+- **AND** the public share expires on that date.
+- @e2e exclude {no screen: the Files tab publishes without a date and does not show the window; asserted by FilePublishingHandlerTest::testPublishingRecordsTheWindowAndTheShareExpiresAtItsEnd and FileBatchHandlerTest::testAPublishBatchPassesItsDepublicationDate}
+
+#### Scenario: Publishing without a depublication date
+
+- **WHEN** a file is published without `depublished`
+- **THEN** its `published` is the moment of publishing and `depublished` stays null.
+- @e2e exclude {no screen: the publication window is not shown on any page; asserted by FilePublishingHandlerTest::testPublishingWithoutAnEndLeavesTheShareOpen}
+
+#### Scenario: A depublication date in the past is refused
+
+- **WHEN** a publish batch names a `depublished` that is not in the future
+- **THEN** the batch answers 400 and no file in it is published.
+- @e2e exclude {no screen: asserted by FileBatchHandlerTest::testAPastDepublicationDateRefusesTheBatch and FilePublishingHandlerTest::testAPastDepublicationDateIsRefusedAndNothingIsShared}
+
+#### Scenario: Unpublishing ends the window
+
+- **GIVEN** a file published ten days ago
+- **WHEN** it is unpublished
+- **THEN** its `published` is unchanged, its `depublished` is the moment of unpublishing and `isPublished` is false.
+- @e2e exclude {no screen: asserted by FilePublishingHandlerTest::testUnpublishingEndsTheRecordedWindow}

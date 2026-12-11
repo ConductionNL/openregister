@@ -416,7 +416,7 @@ export const useRegisterStore = defineStore('register', {
 		 *
 		 * @param {string|number} id The register id, as getRegister() was called.
 		 * @return {Promise<object>|null} The read.
-		 * @spec openspec/changes/object-page-shares-its-context-reads/tasks.md
+		 * @spec openspec/changes/archive/2026-12-11-object-page-shares-its-context-reads/tasks.md
 		 */
 		registerRead(id) {
 			return readInFlight(`register:${id}`)
