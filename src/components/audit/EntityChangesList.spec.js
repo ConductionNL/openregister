@@ -9,6 +9,7 @@
  */
 import { flushPromises, mount } from '@vue/test-utils'
 import EntityChangesList from './EntityChangesList.vue'
+import { readChangesAhead } from './changesRead.js'
 
 jest.mock('@nextcloud/l10n', () => ({ translate: (app, text) => text }))
 jest.mock('@nextcloud/router', () => ({
@@ -98,5 +99,20 @@ describe('EntityChangesList', () => {
 		const failed = await mountList()
 		expect(failed.find('.entityChanges__error').text()).toBe('Error loading audit trails')
 		expect(failed.findAll('li.entityChanges__row')).toHaveLength(0)
+	})
+
+	it('takes the first page a page started ahead, without a read of its own; a later page reads as before', async () => {
+		axios.get.mockResolvedValue({ data: { results: ROWS.slice(0, 1), hasMore: true } })
+		readChangesAhead('schemas', '12')
+		expect(axios.get).toHaveBeenCalledTimes(1)
+
+		const wrapper = await mountList()
+		expect(axios.get).toHaveBeenCalledTimes(1)
+		expect(wrapper.findAll('li.entityChanges__row')).toHaveLength(1)
+
+		await wrapper.find('.entityChanges__more').trigger('click')
+		await flushPromises()
+		expect(axios.get).toHaveBeenCalledTimes(2)
+		expect(axios.get).toHaveBeenLastCalledWith('/apps/openregister/api/v1/schemas/12/changes', { params: { _page: 2, _limit: 20 } })
 	})
 })

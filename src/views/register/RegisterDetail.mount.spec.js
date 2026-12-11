@@ -90,6 +90,7 @@ jest.mock('./RegisterModelDiagram.vue', () => ({
 }))
 jest.mock('./activeRegister.js', () => ({ findActiveRegister: jest.fn(), isNumericId: jest.requireActual('./activeRegister.js').isNumericId }))
 jest.mock('../../components/audit/EntityChangesList.vue', () => ({ __esModule: true, default: { name: 'EntityChangesList', props: ['kind', 'entityId'], render: () => null } }))
+jest.mock('../../components/audit/changesRead.js', () => ({ readChangesAhead: jest.fn() }))
 jest.mock('@nextcloud/auth', () => ({ getCurrentUser: jest.fn(() => null) }))
 jest.mock('@/services/getTheme.js', () => ({ getTheme: () => 'light' }))
 jest.mock('../../services/formatBytes.js', () => ({ __esModule: true, default: (bytes) => `${bytes}B` }))

@@ -314,3 +314,23 @@ SHALL stop the batches.
 - **WHEN** the schema list is read again
 - **THEN** the page SHALL keep showing at least those 60 cards
 - @e2e exclude {covered by RegisterDetail.logic.spec.js}
+
+### Requirement: The register page reads its changes beside the register
+
+When an administrator opens a register's page by its numeric id, the page SHALL send the
+read of the register's first changes page together with the register's own reads, not after
+them. The Changes list SHALL show that answer and send no read of its own for its first page.
+A later reload of the list, or a page opened by slug or uuid, SHALL read its changes as before.
+
+#### Scenario: an administrator opens /registers/2
+- **GIVEN** an administrator and register 2
+- **WHEN** the administrator opens `/registers/2`
+- **THEN** `GET /api/v1/registers/2/changes?_page=1&_limit=20` SHALL start before the register's dashboard read has ended
+- **AND** the Changes list SHALL send no second read of that page
+- @e2e exclude {request timing; covered by changesRead.spec.js, EntityChangesList.spec.js and RegisterDetail.changesAhead.spec.js and the live request-wave measurement}
+
+#### Scenario: a user who is not an administrator
+- **GIVEN** a user who is not an administrator
+- **WHEN** the user opens `/registers/2`
+- **THEN** no changes read SHALL be sent
+- @e2e exclude {covered by RegisterDetail.changesAhead.spec.js}

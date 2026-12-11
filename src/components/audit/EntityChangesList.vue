@@ -55,10 +55,9 @@
 </template>
 
 <script>
-import axios from '@nextcloud/axios'
 import { translate as t } from '@nextcloud/l10n'
-import { generateUrl } from '@nextcloud/router'
 import { NcLoadingIcon } from '@nextcloud/vue'
+import { readChanges, takeChangesAhead } from './changesRead.js'
 
 export default {
 	name: 'EntityChangesList',
@@ -111,14 +110,17 @@ export default {
 		 *
 		 * @param {number} page The page.
 		 * @return {Promise<void>}
+		 * The first page takes a read the page started ahead, when there is one.
+		 *
 		 * @spec openspec/changes/archive/2026-12-05-history-schema-and-settings-edits-audited/tasks.md#task-3-1
+		 * @spec openspec/specs/built-in-dashboards/spec.md#requirement-the-register-page-reads-its-changes-beside-the-register
 		 */
 		async load(page) {
 			this.loading = true
 			this.error = null
 			try {
-				const url = generateUrl('/apps/openregister/api/v1/{kind}/{id}/changes', { kind: this.kind, id: this.entityId })
-				const response = await axios.get(url, { params: { _page: page, _limit: 20 } })
+				const ahead = page === 1 ? takeChangesAhead(this.kind, this.entityId) : null
+				const response = await (ahead ?? readChanges(this.kind, this.entityId, page))
 				const data = response?.data ?? {}
 				const results = Array.isArray(data.results) ? data.results : []
 				this.rows = page === 1 ? results : [...this.rows, ...results]

@@ -262,6 +262,7 @@ import WhenNearViewport from '../../components/shared/WhenNearViewport.vue'
 import EditRegisterFormDialog from '../../modals/register/EditRegisterFormDialog.vue'
 import DetailChartGrid from './DetailChartGrid.vue'
 import RegisterModelDiagram from './RegisterModelDiagram.vue'
+import { readChangesAhead } from '../../components/audit/changesRead.js'
 import { FIRST_BATCH, renderInBatches } from '../../services/renderInBatches.js'
 import { findActiveRegister, isNumericId } from './activeRegister.js'
 import {
@@ -468,6 +469,23 @@ export default {
 	 */
 	beforeUnmount() {
 		this.stopSchemaBatches?.()
+	},
+
+	/**
+	 * Start the Changes section's read now. The section sits in the detail
+	 * page's footer, which mounts only once the register's dashboard read has
+	 * ended, so its read went out after that one instead of beside it. A
+	 * numeric route id is the id the section reads by; a slug or uuid waits for
+	 * the register as before. Administrators only, as the section.
+	 *
+	 * @spec openspec/specs/built-in-dashboards/spec.md#requirement-the-register-page-reads-its-changes-beside-the-register
+	 * @return {void}
+	 */
+	created() {
+		const routeId = this.$route?.params?.id
+		if (this.isAdmin && isNumericId(routeId)) {
+			readChangesAhead('registers', routeId)
+		}
 	},
 
 	/**
