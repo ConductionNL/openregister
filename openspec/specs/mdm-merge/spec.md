@@ -24,11 +24,13 @@ annotation's advisory, non-fatal handling.
 #### Scenario: Annotation is registered and recognised
 - **WHEN** a schema declares an `x-openregister-merge` block on import
 - **THEN** the annotation MUST be retained on the schema's configuration (not dropped as an unknown `x-openregister-*` key)
+- @e2e exclude no screen: the key is kept on the stored schema configuration; asserted by SchemaMapperSaveGoldenTest::testSaveMatchesGolden (x-openregister-merge in its annotation list)
 
 #### Scenario: Malformed annotation is non-fatal
 - **WHEN** a schema is imported with an `x-openregister-merge` annotation that is not an object, or whose `reversalWindowDays` is not a positive integer
 - **THEN** the schema import MUST still succeed
 - **AND** the invalid annotation MUST be ignored with a logged warning, and merges MUST fall back to the documented defaults
+- @e2e exclude no screen: a schema save that logs and ignores the block; asserted by AdvisoryAnnotationChecksTest::testAnInvalidBlockIsLoggedAndIgnored (merge case) and SchemaMapperDiscardedAnnotationsTest::testEachDiscardedFamilyIsListedAndStillLogged
 
 ### Requirement: OR-owned mergeOperation audit-log register
 
@@ -45,6 +47,7 @@ runtime audit log, populated only by `executeMerge`. Rows SHALL be written throu
 #### Scenario: Register ships with no seed rows
 - **WHEN** the `mergeOperation` register is imported
 - **THEN** the register MUST contain the `mergeOperation` schema and MUST declare no `x-openregister-seed` objects
+- @e2e exclude no screen: a property of the shipped lib/Settings/merge_operation_register.json; gap: no test asserts the absence of x-openregister-seed in that file
 
 #### Scenario: A merge appends one operation row
 - **WHEN** `executeMerge` completes for a from/into pair
@@ -65,10 +68,12 @@ uuids are equal or whose objects are not both readable under the caller's RBAC s
 - **WHEN** `previewMerge(from, into)` is called for two readable objects
 - **THEN** the projected survivor golden record and reversal deadline MUST be returned
 - **AND** no object, mergeOperation row, or `ObjectsMergedEvent` MUST be written or dispatched
+- @e2e exclude no screen for events and audit rows; asserted by MergeServiceTest::testPreviewHasNoSideEffects (the browser side is mdm-duplicates-merge-preview.spec.ts)
 
 #### Scenario: Preview rejects a self-merge
 - **WHEN** `previewMerge` is called with identical from and into uuids
 - **THEN** the service MUST reject the request without computing a preview
+- @e2e exclude no screen offers a pair of one object with itself; asserted by MergeServiceTest::testPreviewRejectsSelfMerge
 
 ### Requirement: Atomic reversible merge execution
 
@@ -88,15 +93,18 @@ audited).
 - **WHEN** `executeMerge` runs for a losing object with linked source records
 - **THEN** each of the losing object's source records MUST reference the survivor via `sourceLinkField` after the merge
 - **AND** the survivor's golden record MUST be recomputed over the combined source set
+- @e2e exclude no screen shows the sourceLinkField links; asserted by MergeServiceTest::testExecuteMergeRelinksRecomputesLogsAndDispatches
 
 #### Scenario: Already-merged source is rejected
 - **WHEN** `executeMerge` is called with a losing object whose status already equals `mergedStatus`
 - **THEN** the merge MUST be rejected and no new `mergeOperation` row written
+- @e2e exclude no screen offers an object already in mergedStatus; asserted by MergeServiceTest::testExecuteMergeRejectsAlreadyMergedSource
 
 #### Scenario: Downstream event dispatched, not queued
 - **WHEN** `executeMerge` completes successfully
 - **THEN** an `ObjectsMergedEvent` MUST be dispatched via the OR event dispatcher
 - **AND** OpenRegister MUST NOT enqueue work onto any app-specific sync queue
+- @e2e exclude no screen: an in-process event; asserted by MergeServiceTest::testExecuteMergeRelinksRecomputesLogsAndDispatches
 
 ### Requirement: Reversal within the reversal window
 
@@ -118,6 +126,7 @@ marked as a reversal so downstream consumers can undo their propagation.
 #### Scenario: Reversal outside the window is rejected
 - **WHEN** `reverseMerge` is called for an operation whose `mergedAt` is older than `reversalWindowDays`, or that is already `reversible: false`
 - **THEN** the reversal MUST be rejected and no object MUST be mutated
+- @e2e exclude a browser cannot age a merge past its window; asserted by MergeServiceTest::testReverseMergeRejectedOutsideWindowNoMutation (the already-reversed half: merge-relinks-references.spec.ts shows no Reverse button on a reversed row)
 
 ### Requirement: ObjectsMergedEvent for downstream propagation
 
@@ -133,6 +142,7 @@ propagation.
 - **WHEN** a subscriber handles `ObjectsMergedEvent` after a merge
 - **THEN** it MUST be able to read the survivor uuid, the merged-from uuids, and the `mergeOperation` id from the event
 - **AND** distinguish a merge from a reversal via the event's reversal flag
+- @e2e exclude no screen: an in-process event; asserted by MergeServiceTest::testExecuteMergeRelinksRecomputesLogsAndDispatches (survivor, merged-from, operation id, isReversal false) and testReverseMergeRestoresSnapshotWithinWindow (isReversal true)
 
 ### Requirement: RBAC-scoped merge REST surface
 
@@ -180,12 +190,14 @@ resolver's proposal SHALL apply, so the existing behaviour is unchanged.
 - **WHEN** execution is requested with a map naming only `address`
 - **THEN** the merge is refused with HTTP 422 naming the omitted properties
 - **AND** neither object is changed
+- @e2e exclude no screen sends a decision map (the merge wizard sends a reason only); asserted by MergeControllerRefusalTest::testAMismatchedDecisionMapIsUnprocessableAndNamesTheProperties and MergeFieldDecisionTest::testAnIncompleteMapIsRefusedAndWritesNothing
 
 #### Scenario: no map behaves exactly as today
 
 - **GIVEN** two readable objects and a merge requested with no decision map
 - **WHEN** it executes
 - **THEN** the survivor is the one `SurvivorshipResolver` computes, unchanged from before this change
+- @e2e exclude the survivor's computed values are not shown after the wizard closes; asserted by MergeFieldDecisionTest::testNoMapLeavesThePayloadPropertiesAlone
 
 ### Requirement: A merge is refused when the merger cannot read everything being merged (REQ-DMD-002)
 
@@ -238,14 +250,12 @@ reference whose field still holds the survivor.
 - **WHEN** the steward merges "Zaaksysteem (kopie)" into "Zaaksysteem" through `POST /api/objects/merge/execute`
 - **THEN** suite "Basis" lists "Zaaksysteem" once, and every connection that pointed at the copy points at "Zaaksysteem"
 - **AND** the merge result lists the moved references by schema and count
-- @e2e exclude {specified only; task 3.1 adds tests/e2e/ci/merge-relinks-references.spec.ts}
 
 #### Scenario: reversing the merge puts the references back
 
 - **GIVEN** the merge above, still inside the reversal window
 - **WHEN** the steward reverses it through `POST /api/objects/merge/{id}/reverse`
 - **THEN** suite "Basis" lists both modules again, and each connection points where it pointed before
-- @e2e exclude {specified only; task 3.1 adds tests/e2e/ci/merge-relinks-references.spec.ts}
 
 ### Requirement: The duplicates page opens on a register and schema from a link
 
@@ -258,4 +268,3 @@ pairs loaded.
 - **GIVEN** a steward on stackiq's Applications page
 - **WHEN** the steward chooses Find duplicates, which opens `/apps/openregister/duplicates?register=catalogus&schema=module`
 - **THEN** the duplicates page shows the candidate pairs for `module` without asking for a register or schema
-- @e2e exclude {specified only; task 3.1 adds tests/e2e/ci/merge-relinks-references.spec.ts}

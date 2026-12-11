@@ -24,6 +24,7 @@ use OCA\OpenRegister\Db\FlowMapper;
 use OCA\OpenRegister\Db\FlowRunMapper;
 use OCA\OpenRegister\Db\FlowRunStepMapper;
 use OCA\OpenRegister\Db\FlowStateMapper;
+use OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface;
 use OCA\OpenRegister\Service\Flow\FlowAccess;
 use OCA\OpenRegister\Service\Flow\FlowDefinitionStore;
 use OCA\OpenRegister\Service\Flow\FlowDeletionSweep;
@@ -144,7 +145,7 @@ final class FlowServiceCoverageTest extends TestCase {
 
 		$service = $this->service(
 			[
-				'OCA\OpenRegister\Service\OrganisationServiceInterface' => $this->organisations(),
+				TenancyInterface::class => $this->organisations(),
 				FlowWebhookSecrets::class => $secrets,
 				FlowNodeRightsGuardInterface::class => $this->createMock(FlowNodeRightsGuardInterface::class),
 			],
