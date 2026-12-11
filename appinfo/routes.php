@@ -544,6 +544,8 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedAliases
         // URL + output contract are unchanged from the deleted MetricsController
         // (parity-verified); $appName resolves to "openregister".
         ['name' => 'AppHost\Controller\GenericMetrics#index', 'url' => '/api/metrics', 'verb' => 'GET'],
+        // Monitoring tab of the admin page (production-observability): admin-only figures.
+        ['name' => 'monitoring#index', 'url' => '/api/monitoring', 'verb' => 'GET'],
         // Health check endpoint — served by the AppHost engine from the
         // `observability.health` block. The engine adds #[PublicPage] (ADR-006
         // anon health, an intentional improvement over the login-gated bespoke

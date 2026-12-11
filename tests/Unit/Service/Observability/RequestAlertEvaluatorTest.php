@@ -268,6 +268,16 @@ final class RequestAlertEvaluatorTest extends TestCase {
 		$this->assertSame(['minutes' => 5, 'requests' => 50, 'errors' => 4, 'averageMs' => 10], $this->evaluator()->lastWindow());
 	}//end testTheLastWindowIsSummarisedForTheDashboard()
 
+	public function testTheThresholdsAreReadForTheMonitoringTab(): void {
+		$this->config['error_rate_alert_percent']   = '5';
+		$this->config['response_time_p95_alert_ms'] = 'soon';
+		$this->assertSame(['errorRatePercent' => 5, 'responseTimeP95Ms' => null], $this->evaluator()->thresholds());
+
+		unset($this->config['error_rate_alert_percent']);
+		$this->config['response_time_p95_alert_ms'] = '1000';
+		$this->assertSame(['errorRatePercent' => null, 'responseTimeP95Ms' => 1000], $this->evaluator()->thresholds());
+	}//end testTheThresholdsAreReadForTheMonitoringTab()
+
 	public function testAWindowWithoutTimedRequestsHasNoAverage(): void {
 		$this->traffic(requests: 0, errors: 0);
 		$this->evaluator()->evaluate();

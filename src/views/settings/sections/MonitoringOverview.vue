@@ -1,0 +1,455 @@
+<template>
+	<div class="monitoring-overview" data-testid="monitoring-overview">
+		<SettingsSection
+			id="monitoring-health"
+			:name="t('openregister', 'Health')"
+			:description="t('openregister', 'The same checks as /api/health')">
+			<template #actions>
+				<span
+					v-if="health !== null"
+					class="monitoring-overview__pill" :class="['monitoring-overview__pill--' + pillTone(health.status)]"
+					data-testid="monitoring-health-status">
+					{{ statusLabel(health.status) }}
+				</span>
+				<NcButton
+					variant="secondary"
+					:disabled="loading"
+					@click="load">
+					<template #icon>
+						<Refresh :size="20" />
+					</template>
+					{{ t('openregister', 'Refresh') }}
+				</NcButton>
+			</template>
+			<p v-if="loading && health === null" class="monitoring-overview__hint">
+				{{ t('openregister', 'Loading…') }}
+			</p>
+			<table v-else-if="health !== null" class="monitoring-overview__table">
+				<thead>
+					<tr>
+						<th scope="col">
+							{{ t('openregister', 'Name') }}
+						</th>
+						<th scope="col">
+							{{ t('openregister', 'Status') }}
+						</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr v-for="check in healthChecks" :key="check.id">
+						<td>{{ check.id }}</td>
+						<td>
+							<span class="monitoring-overview__pill" :class="['monitoring-overview__pill--' + (check.passed ? 'good' : 'bad')]">
+								{{ check.passed ? t('openregister', 'Passed') : t('openregister', 'Failed') }}
+							</span>
+							<span v-if="check.message" class="monitoring-overview__hint">{{ check.message }}</span>
+						</td>
+					</tr>
+				</tbody>
+			</table>
+		</SettingsSection>
+
+		<NcNoteCard v-if="failed" type="error">
+			<p>{{ t('openregister', 'Could not load the monitoring figures.') }}</p>
+		</NcNoteCard>
+
+		<template v-if="summary !== null">
+			<SettingsSection
+				id="monitoring-requests"
+				:name="t('openregister', 'Requests')"
+				:description="windowDescription">
+				<p v-if="summary.window === null" class="monitoring-overview__hint" data-testid="monitoring-no-window">
+					{{ t('openregister', 'No requests measured yet. Figures appear after the second alert check.') }}
+				</p>
+				<div v-else class="monitoring-overview__tiles">
+					<div class="monitoring-overview__tile">
+						<span class="monitoring-overview__tile-label">{{ t('openregister', 'Requests') }}</span>
+						<span class="monitoring-overview__tile-value" data-testid="monitoring-requests">{{ formatNumber(summary.window.requests) }}</span>
+					</div>
+					<div class="monitoring-overview__tile">
+						<span class="monitoring-overview__tile-label">{{ t('openregister', 'Server errors') }}</span>
+						<span class="monitoring-overview__tile-value" data-testid="monitoring-errors">{{ formatNumber(summary.window.errors) }}</span>
+					</div>
+					<div class="monitoring-overview__tile">
+						<span class="monitoring-overview__tile-label">{{ t('openregister', 'Average response time') }}</span>
+						<span class="monitoring-overview__tile-value">{{ summary.window.averageMs === null ? '–' : summary.window.averageMs + ' ms' }}</span>
+					</div>
+				</div>
+				<table class="monitoring-overview__table">
+					<thead>
+						<tr>
+							<th scope="col">
+								{{ t('openregister', 'Alert threshold') }}
+							</th>
+							<th scope="col">
+								{{ t('openregister', 'Threshold') }}
+							</th>
+							<th scope="col">
+								{{ t('openregister', 'Status') }}
+							</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr v-for="alert in alertRows" :key="alert.key" :data-testid="'monitoring-alert-' + alert.key">
+							<td>{{ alert.label }}</td>
+							<td>{{ alert.threshold === null ? t('openregister', 'Not set') : alert.threshold }}</td>
+							<td>
+								<span class="monitoring-overview__pill" :class="['monitoring-overview__pill--' + alert.tone]">
+									{{ alert.outcome }}
+								</span>
+							</td>
+						</tr>
+					</tbody>
+				</table>
+			</SettingsSection>
+
+			<SettingsSection id="monitoring-totals" :name="t('openregister', 'Totals')">
+				<div class="monitoring-overview__tiles">
+					<div v-for="total in totals" :key="total.key" class="monitoring-overview__tile">
+						<span class="monitoring-overview__tile-label">{{ total.label }}</span>
+						<span class="monitoring-overview__tile-value" :data-testid="'monitoring-total-' + total.key">{{ total.value === null ? '–' : formatNumber(total.value) }}</span>
+					</div>
+				</div>
+			</SettingsSection>
+
+			<SettingsSection
+				id="monitoring-metrics"
+				:name="t('openregister', 'Prometheus metrics')"
+				:description="t('openregister', 'For external monitoring, such as Prometheus or Grafana')">
+				<table class="monitoring-overview__table monitoring-overview__facts">
+					<tbody>
+						<tr>
+							<th scope="row">
+								{{ t('openregister', 'Address') }}
+							</th>
+							<td><code>{{ metricsPath }}</code></td>
+						</tr>
+						<tr>
+							<th scope="row">
+								{{ t('openregister', 'Token') }}
+							</th>
+							<td data-testid="monitoring-token">
+								{{ summary.metrics.tokenSet ? t('openregister', 'Configured') : t('openregister', 'Not configured') }}
+							</td>
+						</tr>
+						<tr>
+							<th scope="row">
+								{{ t('openregister', 'Allowed address ranges') }}
+							</th>
+							<td>{{ summary.metrics.allowedRanges }}</td>
+						</tr>
+					</tbody>
+				</table>
+			</SettingsSection>
+		</template>
+	</div>
+</template>
+
+<script>
+import axios from '@nextcloud/axios'
+import { generateUrl } from '@nextcloud/router'
+import { NcButton, NcNoteCard } from '@nextcloud/vue'
+import Refresh from 'vue-material-design-icons/Refresh.vue'
+import SettingsSection from '../../../components/shared/SettingsSection.vue'
+
+/**
+ * The Monitoring tab of the admin page: health, the last request window with the
+ * alert thresholds, the content totals and how the Prometheus endpoint is reached.
+ *
+ * Health is read from `GET /api/health`, the endpoint an outside monitor polls,
+ * so the tab shows exactly what that monitor sees (a 503 still carries the
+ * checks). The rest comes from the admin-only `GET /api/monitoring`. The
+ * operations widget on the Nextcloud dashboard links its error figure here.
+ *
+ * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-nextcloud-dashboard-integration
+ */
+export default {
+	name: 'MonitoringOverview',
+
+	components: {
+		NcButton,
+		NcNoteCard,
+		Refresh,
+		SettingsSection,
+	},
+
+	data() {
+		return {
+			/** Whether a load is running. */
+			loading: false,
+			/** Whether the figures could not be read. */
+			failed: false,
+			/** The health document `{status, checks}`, or null before it is read. */
+			health: null,
+			/** The figures of `/api/monitoring`, or null before they are read. */
+			summary: null,
+		}
+	},
+
+	computed: {
+		/**
+		 * Each health check as `{id, passed, message}`; the check's own text after `failed: ` is its message.
+		 *
+		 * @return {Array<{id: string, passed: boolean, message: string}>} The checks
+		 * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-nextcloud-dashboard-integration
+		 */
+		healthChecks() {
+			const checks = this.health?.checks
+			if (checks === null || typeof checks !== 'object') {
+				return []
+			}
+			return Object.entries(checks).map(([id, outcome]) => {
+				const text = String(outcome ?? '')
+				const passed = text === 'ok'
+				return { id, passed, message: passed ? '' : text.replace(/^failed:\s*/, '') }
+			})
+		},
+
+		/**
+		 * The description of the request section: how long the last window was.
+		 *
+		 * @return {string} The description
+		 * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-nextcloud-dashboard-integration
+		 */
+		windowDescription() {
+			const window = this.summary?.window
+			if (!window) {
+				return ''
+			}
+			return this.t('openregister', 'Last window: {minutes} min, updated at every alert check', { minutes: window.minutes })
+		},
+
+		/**
+		 * The two alert thresholds with their outcome in the last window.
+		 *
+		 * @return {Array<{key: string, label: string, threshold: string|null, outcome: string, tone: string}>} The rows
+		 * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-alerting-threshold-configuration
+		 */
+		alertRows() {
+			const alerts = this.summary?.alerts ?? {}
+			const row = (key, label, alert, unit) => {
+				const threshold = alert?.threshold ?? null
+				if (threshold === null) {
+					return { key, label, threshold: null, outcome: this.t('openregister', 'Not set'), tone: 'neutral' }
+				}
+				const exceeded = alert.exceeded === true
+				return {
+					key,
+					label,
+					threshold: threshold + unit,
+					outcome: exceeded ? this.t('openregister', 'Exceeded') : this.t('openregister', 'Within threshold'),
+					tone: exceeded ? 'bad' : 'good',
+				}
+			}
+			return [
+				row('error-rate', this.t('openregister', 'Error rate'), alerts.errorRate, '%'),
+				row('response-time', this.t('openregister', 'Response time (95th percentile)'), alerts.responseTime, ' ms'),
+			]
+		},
+
+		/**
+		 * The object, register and schema totals; a figure that could not be read is null.
+		 *
+		 * @return {Array<{key: string, label: string, value: number|null}>} The totals
+		 * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-nextcloud-dashboard-integration
+		 */
+		totals() {
+			const totals = this.summary?.totals ?? {}
+			return [
+				{ key: 'objects', label: this.t('openregister', 'Objects'), value: totals.objects ?? null },
+				{ key: 'registers', label: this.t('openregister', 'Registers'), value: totals.registers ?? null },
+				{ key: 'schemas', label: this.t('openregister', 'Schemas'), value: totals.schemas ?? null },
+			]
+		},
+
+		/**
+		 * The address of the Prometheus endpoint on this instance.
+		 *
+		 * @return {string} The path
+		 * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-prometheus-metrics-endpoint
+		 */
+		metricsPath() {
+			return generateUrl('/apps/openregister/api/metrics')
+		},
+	},
+
+	/**
+	 * Read the figures when the tab opens.
+	 *
+	 * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-nextcloud-dashboard-integration
+	 * @return {Promise<void>}
+	 */
+	async created() {
+		await this.load()
+	},
+
+	methods: {
+		/**
+		 * Read health and the monitoring figures.
+		 *
+		 * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-nextcloud-dashboard-integration
+		 * @return {Promise<void>}
+		 */
+		async load() {
+			this.loading = true
+			const [health, summary] = await Promise.allSettled([
+				axios.get(generateUrl('/apps/openregister/api/health')),
+				axios.get(generateUrl('/apps/openregister/api/monitoring')),
+			])
+			// A failing check answers 503 with the same document; show it.
+			const healthBody = health.status === 'fulfilled' ? health.value?.data : health.reason?.response?.data
+			this.health = healthBody && typeof healthBody === 'object' && 'status' in healthBody ? healthBody : null
+			this.summary = summary.status === 'fulfilled' ? summary.value?.data ?? null : null
+			this.failed = this.summary === null
+			this.loading = false
+		},
+
+		/**
+		 * The word for an overall health status.
+		 *
+		 * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-health-check-endpoint
+		 * @param {string} status ok, degraded or error
+		 * @return {string} The label
+		 */
+		statusLabel(status) {
+			if (status === 'ok') {
+				return this.t('openregister', 'Passed')
+			}
+			if (status === 'degraded') {
+				return this.t('openregister', 'Warning')
+			}
+			return this.t('openregister', 'Error')
+		},
+
+		/**
+		 * The pill colour for an overall health status.
+		 *
+		 * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-health-check-endpoint
+		 * @param {string} status ok, degraded or error
+		 * @return {string} good, warn or bad
+		 */
+		pillTone(status) {
+			if (status === 'ok') {
+				return 'good'
+			}
+			return status === 'degraded' ? 'warn' : 'bad'
+		},
+
+		/**
+		 * A whole number in the viewer's locale.
+		 *
+		 * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-nextcloud-dashboard-integration
+		 * @param {number} value The number
+		 * @return {string} The number to show
+		 */
+		formatNumber(value) {
+			return Number(value).toLocaleString()
+		},
+	},
+}
+</script>
+
+<style scoped lang="scss">
+.monitoring-overview {
+	display: flex;
+	flex-direction: column;
+	gap: 20px;
+}
+
+.monitoring-overview__hint {
+	font-size: 14px;
+	color: var(--color-text-maxcontrast);
+	margin: 0 0 0 8px;
+}
+
+.monitoring-overview__table {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: 14px;
+
+	th {
+		text-align: start;
+		font-weight: 600;
+		color: var(--color-text-maxcontrast);
+		padding: 10px 12px;
+		background: var(--color-background-hover);
+	}
+
+	td {
+		padding: 10px 12px;
+		border-top: 1px solid var(--color-border);
+	}
+}
+
+.monitoring-overview__pill {
+	display: inline-block;
+	padding: 3px 10px;
+	border-radius: var(--border-radius-pill);
+	font-size: 13px;
+	font-weight: 600;
+	white-space: nowrap;
+
+	&--good {
+		background: var(--color-success-hover, var(--color-success));
+		color: var(--color-success-text, var(--color-main-text));
+	}
+
+	&--warn {
+		background: var(--color-warning-hover, var(--color-warning));
+		color: var(--color-warning-text, var(--color-main-text));
+	}
+
+	&--bad {
+		background: var(--color-error-hover, var(--color-error));
+		color: var(--color-error-text, var(--color-main-text));
+	}
+
+	&--neutral {
+		background: var(--color-background-dark);
+		color: var(--color-main-text);
+	}
+}
+
+.monitoring-overview__tiles {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+	gap: 12px;
+	margin-bottom: 12px;
+}
+
+.monitoring-overview__tile {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	padding: 14px 16px;
+	border: 1px solid var(--color-border);
+	border-radius: var(--border-radius-large);
+}
+
+.monitoring-overview__tile-label {
+	font-size: 13px;
+	color: var(--color-text-maxcontrast);
+}
+
+.monitoring-overview__tile-value {
+	font-size: 24px;
+	font-weight: 700;
+}
+
+.monitoring-overview__facts {
+	th {
+		width: 1%;
+		white-space: nowrap;
+		background: transparent;
+	}
+
+	td {
+		overflow-wrap: anywhere;
+	}
+
+	code {
+		white-space: normal;
+		word-break: break-all;
+	}
+}
+</style>

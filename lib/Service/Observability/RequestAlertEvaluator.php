@@ -412,6 +412,20 @@ class RequestAlertEvaluator {
 	}//end snapshot()
 
 	/**
+	 * The two configured thresholds, each null when it is not set.
+	 *
+	 * @return array{errorRatePercent: int|null, responseTimeP95Ms: int|null}
+	 *
+	 * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-nextcloud-dashboard-integration
+	 */
+	public function thresholds(): array {
+		return [
+			'errorRatePercent' => $this->threshold(key: self::ERROR_RATE_KEY),
+			'responseTimeP95Ms' => $this->threshold(key: self::RESPONSE_TIME_KEY),
+		];
+	}//end thresholds()
+
+	/**
 	 * A configured threshold, or null when it is unset, zero or not a whole number.
 	 *
 	 * @param string $key The app config key.
