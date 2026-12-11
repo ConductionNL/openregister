@@ -9833,3 +9833,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-11T11:51:52Z precheck-20261211T102644-fdd08cc6 GREEN tree fe494d9e0a on dev b50426b3e9 prs 1 front=skip: Tests: 84764, Assertions: 336890, Failures: 8, Deprecations: 4, PHPUnit Deprecations: 1, Notices: 1, Skipped: 56.
 2026-12-11T11:52:27Z integrator-20261211T112600-0ce07298 AUTOPARK openregister#14767 212e2c70 sbom: package-lock.json changed without sbom.cdx.json (tree 7f7ee24190)
 2026-12-11T11:53:23Z precheck-20261211T113629-042329c9 AUTOPARK openregister#14771 b26c4824 sbom: package-lock.json changed without sbom.cdx.json (tree a267ec349f)
+2026-12-11T11:58:37Z session-20261211T115837-2b04f439 helper-pipelinq-1 run end: lease held (helper-pipelinq-1 + help-pipelinq-pipeline-stage-fixes by helper-pipelinq-1-20261211T105822-18afeb42, expires 12:28Z/14:58Z); nothing taken [skip ci]
