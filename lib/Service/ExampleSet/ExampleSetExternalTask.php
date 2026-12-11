@@ -26,7 +26,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\ExampleSet;
 
-use OCA\OpenRegister\Db\Task;
+use OCA\OpenRegister\Kernel\Contracts\TaskInterface;
 
 /**
  * Checks and shapes an example set's external task.
@@ -47,7 +47,7 @@ final class ExampleSetExternalTask {
 	 * @return bool
 	 */
 	public static function isExternal(array $data): bool {
-		return ($data['performerType'] ?? null) === Task::PERFORMER_EXTERNAL;
+		return ($data['performerType'] ?? null) === TaskInterface::PERFORMER_EXTERNAL;
 	}//end isExternal()
 
 	/**
@@ -101,7 +101,7 @@ final class ExampleSetExternalTask {
 	 * @return string
 	 */
 	private static function assigneeRefusal(string $assignee): string {
-		$prefix = Task::EXTERNAL_PARTY_PREFIX;
+		$prefix = TaskInterface::EXTERNAL_PARTY_PREFIX;
 		if (str_starts_with($assignee, $prefix) === false || trim(substr($assignee, strlen($prefix))) === '') {
 			return 'an external task is assigned to a party ("'.$prefix.'<reference>"), not "'.$assignee.'"';
 		}

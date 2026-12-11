@@ -27,8 +27,6 @@ namespace OCA\OpenRegister\Db;
 
 use OCA\OpenRegister\Service\SystemOperationContext;
 use OCA\OpenRegister\Db\AuditTrail\AuditActionStatistics;
-use OCA\OpenRegister\Db\AuditTrail\ActionWindow;
-use OCA\OpenRegister\Db\AuditTrail\ActorTrailQuery;
 use OCA\OpenRegister\Db\AuditTrail\AuditTrailMapperServices;
 use OCA\OpenRegister\Db\AuditTrail\AuditStatisticsScope;
 use OCA\OpenRegister\Db\AuditTrail\ExportOutcome;
@@ -3064,11 +3062,12 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 			$result = $qb->executeQuery();
 			$rows = $result->fetchAll();
 			$result->closeCursor();
+			$windowFull = (count($rows) === self::TOMBSTONE_WINDOW);
 
 			if ($rows !== []) {
 				$total += $this->tombstoneRows(rows: $rows, ledger: $ledger, reason: $reason);
 			}
-		} while (count($rows) === self::TOMBSTONE_WINDOW);
+		} while ($windowFull === true);
 
 		return $total;
 	}//end tombstoneWhere()
@@ -3524,83 +3523,6 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 	}//end findByIdentifier()
 
 	/**
-	 * One page of the entries one actor produced, with the unbounded total.
-	 *
-	 * @param ActorTrailQuery $query The actor, the page and the optional action and date range.
-	 *
-	 * @return array{results: array<int, AuditTrail>, total: int}
-	 *
-	 * @spec openspec/specs/audit-trail-immutable/spec.md
-	 */
-	public function findActorTrail(ActorTrailQuery $query): array {
-		$qb = $this->db->getQueryBuilder();
-
-		$qb->select('*')
-			->from($this->getTableName())
-			->where($qb->expr()->eq('user', $qb->createNamedParameter($query->userId)))
-			->orderBy('created', 'DESC')
-			->setMaxResults($query->limit)
-			->setFirstResult($query->offset);
-
-		self::andActionWindow(qb: $qb, window: $query->window);
-
-		return [
-			'results' => $this->findEntities(query: $qb),
-			'total' => $this->countActorTrail(query: $query),
-		];
-	}//end findActorTrail()
-
-	/**
-	 * How many entries one actor produced within the window, unbounded by the page.
-	 *
-	 * @param ActorTrailQuery $query The actor and the optional action and date range.
-	 *
-	 * @return int The total.
-	 */
-	private function countActorTrail(ActorTrailQuery $query): int {
-		$count = $this->db->getQueryBuilder();
-		$count->select($count->func()->count('*', 'total_count'))
-			->from($this->getTableName())
-			->where($count->expr()->eq('user', $count->createNamedParameter($query->userId)));
-
-		self::andActionWindow(qb: $count, window: $query->window);
-
-		$result = $count->executeQuery();
-		$row = $result->fetch();
-		$result->closeCursor();
-
-		return (int)($row['total_count'] ?? 0);
-	}//end countActorTrail()
-
-	/**
-	 * Narrow a query to an action and a `created` range, each only when given.
-	 *
-	 * @param IQueryBuilder $qb     The query.
-	 * @param ActionWindow  $window The optional action and date range.
-	 *
-	 * @return void
-	 */
-	private static function andActionWindow(IQueryBuilder $qb, ActionWindow $window): void {
-		self::andActionIs(qb: $qb, action: $window->action);
-		self::andCreatedFrom(qb: $qb, from: $window->from);
-		self::andCreatedUntil(qb: $qb, until: $window->to);
-	}//end andActionWindow()
-
-	/**
-	 * The optional action filter of findActorTrail(), only when non-empty.
-	 *
-	 * @param IQueryBuilder $qb     The query being built.
-	 * @param string|null   $action Action filter.
-	 *
-	 * @return void
-	 */
-	private static function andActionIs(IQueryBuilder $qb, string|null $action): void {
-		if ($action !== null && $action !== '') {
-			$qb->andWhere($qb->expr()->eq('action', $qb->createNamedParameter($action)));
-		}
-	}//end andActionIs()
-
-	/**
 	 * Record a write refused because the resource is shared master data another organisation holds.
 	 *
 	 * The actor is pseudonymous and the context is redacted before it arrives;
@@ -3730,7 +3652,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 	/**
 	 * Bound `created` from below, only when a bound is given.
 	 *
-	 * A DateTime is bound as a date; a string (findActorTrail()'s ISO-8601 filter)
+	 * A DateTime is bound as a date; an ISO-8601 string
 	 * is bound as it was given, and an empty one is no bound.
 	 *
 	 * @param IQueryBuilder        $qb   The query being built.
