@@ -24,7 +24,6 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\Webhook;
 use OCA\OpenRegister\Db\WebhookMapper;
-use OCA\OpenRegister\Service\SystemOperationContext;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -65,34 +64,29 @@ final class WebhookMapperUpdateStatisticsTest extends TestCase {
 	}//end testFailureCountsAndStampsFailure()
 
 	/**
+	 * The counters skip update()'s caller checks, so a delivery job run by
+	 * webcron or AJAX cron (no user) is not refused by the RBAC check and
+	 * logged as a failed delivery.
+	 *
+	 * @return void
+	 */
+	public function testCountersSkipTheCallerChecksOfUpdate(): void {
+		$mapper = $this->getMockBuilder(WebhookMapper::class)
+			->disableOriginalConstructor()
+			->onlyMethods(['update', 'writeDeliveryCounters'])
+			->getMock();
+		$mapper->expects($this->never())->method('update');
+		$mapper->expects($this->once())->method('writeDeliveryCounters')->willReturnArgument(0);
+
+		$webhook = $this->webhook();
+		$this->assertSame($webhook, $mapper->updateStatistics(webhook: $webhook, success: true));
+	}//end testCountersSkipTheCallerChecksOfUpdate()
+
+	/**
 	 * A webhook with 4 deliveries, 2 successful and 1 failed, never triggered.
 	 *
 	 * @return Webhook The webhook.
 	 */
-	/**
-	 * The counters are written as a system operation, so a delivery job run by
-	 * webcron or AJAX cron (no user) is not refused by update()'s RBAC check
-	 * and logged as a failed delivery; the elevation ends with the write.
-	 */
-	public function testCountersAreWrittenAsASystemOperation(): void {
-		$mapper = $this->getMockBuilder(WebhookMapper::class)
-			->disableOriginalConstructor()
-			->onlyMethods(['update'])
-			->getMock();
-		$elevated = null;
-		$mapper->expects($this->once())->method('update')->willReturnCallback(
-			function (Webhook $entity) use (&$elevated): Webhook {
-				$elevated = SystemOperationContext::isActive();
-				return $entity;
-			}
-		);
-
-		$this->assertFalse(SystemOperationContext::isActive());
-		$mapper->updateStatistics(webhook: $this->webhook(), success: true);
-
-		$this->assertTrue($elevated);
-		$this->assertFalse(SystemOperationContext::isActive());
-	}//end testCountersAreWrittenAsASystemOperation()
 
 	private function webhook(): Webhook {
 		$webhook = new Webhook();
@@ -103,16 +97,16 @@ final class WebhookMapperUpdateStatisticsTest extends TestCase {
 	}//end webhook()
 
 	/**
-	 * A mapper whose update() hands the entity back once.
+	 * A mapper whose counter write hands the entity back once.
 	 *
 	 * @return WebhookMapper The mapper.
 	 */
 	private function mapper(): WebhookMapper {
 		$mapper = $this->getMockBuilder(WebhookMapper::class)
 			->disableOriginalConstructor()
-			->onlyMethods(['update'])
+			->onlyMethods(['writeDeliveryCounters'])
 			->getMock();
-		$mapper->expects($this->once())->method('update')->willReturnArgument(0);
+		$mapper->expects($this->once())->method('writeDeliveryCounters')->willReturnArgument(0);
 		return $mapper;
 	}//end mapper()
 }//end class

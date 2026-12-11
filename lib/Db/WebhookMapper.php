@@ -24,7 +24,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db;
 
-use OCA\OpenRegister\Service\SystemOperationContext;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use DateTime;
 use OCA\OpenRegister\Db\Tenancy\TenancyServices;
@@ -512,9 +511,36 @@ class WebhookMapper extends QBMapper implements WebhookMapperInterface {
 		// The counters are the delivery's own bookkeeping, not a caller editing
 		// the webhook: a delivery job run by webcron or AJAX cron has no user, and
 		// the RBAC check of update() refused it there, so a delivered event was
-		// logged as failed. The write is trusted the way a CLI cron run is.
-		return SystemOperationContext::run(fn (): Webhook => $this->update(entity: $webhook));
+		// logged as failed. The counters are written without update()'s caller
+		// checks, the way SourceMapper writes its own bookkeeping.
+		return $this->writeDeliveryCounters(webhook: $webhook);
 	}//end updateStatistics()
+
+	/**
+	 * Persist a webhook's delivery counters without the caller checks of update().
+	 *
+	 * Only updateStatistics() calls this: the row is the one the delivery job
+	 * already loaded, and the write is the job's own bookkeeping, so there is no
+	 * caller whose RBAC or organisation could be checked (web cron has no user).
+	 *
+	 * @param Webhook $webhook The webhook with its counters already set.
+	 *
+	 * @return Webhook The persisted webhook.
+	 *
+	 * @spec openspec/specs/app-declared-webhook-events/spec.md
+	 */
+	protected function writeDeliveryCounters(Webhook $webhook): Webhook {
+		$webhook->setUpdated(new DateTime());
+
+		$this->sealSecret(entity: $webhook);
+		try {
+			$updated = parent::update(entity: $webhook);
+		} finally {
+			$this->openSecret(entity: $webhook);
+		}
+
+		return $updated;
+	}//end writeDeliveryCounters()
 
 	/**
 	 * Create webhook from array
