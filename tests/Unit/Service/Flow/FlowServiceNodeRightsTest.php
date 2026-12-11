@@ -71,6 +71,8 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Flow\FlowServicePlatform
  * @uses \OCA\OpenRegister\Service\Flow\FlowTriggerValidator
  * @uses \OCA\OpenRegister\Service\Flow\FlowWebhookResponse
+ * @uses \OCA\OpenRegister\Db\Flow\FlowSelection
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
 final class FlowServiceNodeRightsTest extends TestCase {
 
@@ -144,7 +146,7 @@ final class FlowServiceNodeRightsTest extends TestCase {
 		$appConfig->method('getValueString')->willReturn('{}');
 
 		$services = [
-			'OCA\OpenRegister\Service\OrganisationServiceInterface' => $this->organisations(),
+			\OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface::class => $this->organisations(),
 			FlowNodeRightsGuardInterface::class => new FlowNodeRightsGuard(nodes: $nodes, access: $access, appConfig: $appConfig),
 			FlowNodePreflight::class => $this->createMock(FlowNodePreflight::class),
 		];

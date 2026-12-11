@@ -24,6 +24,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\Webhook;
 use OCA\OpenRegister\Db\WebhookMapper;
 use OCA\OpenRegister\Service\Notification\NotificationsAnnotationInstaller;
+use OCA\OpenRegister\Service\WebhookSubscriptions;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -64,7 +65,7 @@ class NotificationsAnnotationInstallerAdminTest extends TestCase {
 		$groups = $this->createMock(IGroupManager::class);
 		$groups->method('isAdmin')->willReturnCallback(static fn (string $id): bool => $id === $uid && $isAdmin);
 
-		return new NotificationsAnnotationInstaller($this->webhookMapper, new NullLogger(), $session, $groups);
+		return new NotificationsAnnotationInstaller(new WebhookSubscriptions($this->webhookMapper), new NullLogger(), $session, $groups);
 	}
 
 	private function schema(): Schema {

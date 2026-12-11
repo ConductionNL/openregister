@@ -351,7 +351,7 @@ class ExampleSetStoreBehaviourTest extends TestCase {
 		$ref = new ObjectRef(register: 'crm', schema: 'ticket', id: 't-1');
 
 		$this->assertSame('', $this->store()->update(ref: $ref, data: ['title' => 'New', 'id' => 't-1', '@self' => ['x' => 1]]));
-		$this->assertSame('locked', $this->store(services: [LifecycleActionContext::class => new \stdClass()])->update(ref: $ref, data: ['title' => 'New']));
+		$this->assertSame('locked', $this->store(services: [\OCA\OpenRegister\Kernel\Contracts\Processes\DeclaredStateWritesInterface::class => new \stdClass()])->update(ref: $ref, data: ['title' => 'New']));
 	}
 
 	public function testAFailedUpdateStillLeavesTheDeclaredState(): void {
@@ -361,7 +361,7 @@ class ExampleSetStoreBehaviourTest extends TestCase {
 			throw new RuntimeException('locked');
 		});
 
-		$this->assertSame('locked', $this->store(services: [LifecycleActionContext::class => $actions])->update(ref: new ObjectRef(register: 'crm', schema: 'ticket', id: 't-1'), data: []));
+		$this->assertSame('locked', $this->store(services: [\OCA\OpenRegister\Kernel\Contracts\Processes\DeclaredStateWritesInterface::class => $actions])->update(ref: new ObjectRef(register: 'crm', schema: 'ticket', id: 't-1'), data: []));
 		$this->assertFalse($actions->writesDeclaredState(uuid: 't-1'));
 	}
 

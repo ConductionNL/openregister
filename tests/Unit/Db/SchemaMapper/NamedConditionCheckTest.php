@@ -148,4 +148,12 @@ class NamedConditionCheckTest extends TestCase {
 		$this->assertCount(2, $nodes);
 		$this->assertSame([['$condition' => 'x'], ['$condition' => 'y']], array_values($nodes));
 	}//end testTheRuleIdsNameEveryConditionThatCanReferenceOne()
+	public function testALifecycleOrValidationsThatAreNoMapNameNoConditions(): void {
+		$nodes = (new NamedConditionCheck())->conditionNodes(
+			self::schema([]),
+			['x-openregister-lifecycle' => 'staged', 'x-openregister-validations' => 'none']
+		);
+
+		$this->assertSame([], $nodes);
+	}//end testALifecycleOrValidationsThatAreNoMapNameNoConditions()
 }//end class

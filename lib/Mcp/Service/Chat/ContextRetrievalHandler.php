@@ -31,7 +31,7 @@ use OCA\OpenRegister\Contract\SearchOptions;
 use OCA\OpenRegister\Mcp\Db\Agent;
 use OCA\OpenRegister\Kernel\Contracts\Value\ChatMessageRequest;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Search\Service\Vectorization\VectorEmbeddingsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Search\VectorSearchInterface;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Search\Service\Vectorization\HybridSearchRequest;
 use OCA\OpenRegister\Search\Service\Vectorization\SemanticSearchRequest;
@@ -68,7 +68,7 @@ class ContextRetrievalHandler {
 	/**
 	 * Constructor
 	 *
-	 * @param VectorEmbeddingsInterface $vectorService Vector embeddings service.
+	 * @param VectorSearchInterface $vectorService Vector embeddings service.
 	 * @param ObjectOperationsInterface $objectService Object service for database search.
 	 * @param LoggerInterface $logger Logger.
 	 *
@@ -77,7 +77,7 @@ class ContextRetrievalHandler {
 	 * @spec openspec/specs/chat-ai/spec.md
 	 */
 	public function __construct(
-		private readonly VectorEmbeddingsInterface $vectorService,
+		private readonly VectorSearchInterface $vectorService,
 		private readonly ObjectOperationsInterface $objectService,
 		private readonly LoggerInterface $logger,
 	) {

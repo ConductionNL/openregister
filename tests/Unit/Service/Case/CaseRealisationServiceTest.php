@@ -53,6 +53,7 @@ use OCA\OpenRegister\Service\Flow\FlowRunQueueOptions;
  * @uses \OCA\OpenRegister\Service\Case\CaseRealisationTasks
  * @uses \OCA\OpenRegister\Service\Flow\FlowRunQueueOptions
  * @uses \OCA\OpenRegister\Service\Task\TaskTrigger
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
 class CaseRealisationServiceTest extends TestCase {
 

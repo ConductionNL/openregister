@@ -95,4 +95,13 @@ class AuditSettingsControllerBehaviourTest extends TestCase {
 		$this->assertSame(500, $response->getStatus());
 		$this->assertSame(['error' => 'read only'], $response->getData());
 	}
+
+	public function testWithoutAnAuditorGroupServiceBothAuditorEndpointsAnswer503(): void {
+		$controller = $this->controller();
+
+		foreach ([$controller->getAuditorGroup(), $controller->updateAuditorGroup()] as $response) {
+			$this->assertSame(503, $response->getStatus());
+			$this->assertSame(['error' => 'The auditor group is not available'], $response->getData());
+		}
+	}
 }

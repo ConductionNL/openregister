@@ -30,7 +30,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\EnvelopedDefinitionControllerInterfac
 use OCA\OpenRegister\Kernel\Contracts\Core\SchemaChangeReportingControllerInterface;
 use OCA\OpenRegister\Middleware\AnonymousEnvelopeMiddleware;
 use OCA\OpenRegister\Middleware\SchemaChangeHeaderMiddleware;
-use OCA\OpenRegister\Service\Rbac\AnonymousEnvelopeInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ViewerReachInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
@@ -88,7 +88,7 @@ final class ControllerMarkersTest extends TestCase {
 	private function redactionFor(Controller $controller): string {
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn(null);
-		$envelope = $this->createMock(AnonymousEnvelopeInterface::class);
+		$envelope = $this->createMock(ViewerReachInterface::class);
 		$envelope->method('redactConfiguration')->willReturn(['as' => 'configuration']);
 		$envelope->method('redact')->willReturn(['as' => 'data']);
 

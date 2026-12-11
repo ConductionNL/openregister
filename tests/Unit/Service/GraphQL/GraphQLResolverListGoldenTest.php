@@ -144,7 +144,8 @@ final class GraphQLResolverListGoldenTest extends TestCase {
 			),
 			new GraphQLResolverRights(
 				$this->createMock(PermissionHandler::class),
-				$rbac
+				$rbac,
+				new \OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks()
 			),
 			new GraphQLResolverShaping(
 				$translations,

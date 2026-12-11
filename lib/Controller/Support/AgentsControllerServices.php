@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller\Support;
 
 use OCA\OpenRegister\Kernel\Contracts\AgentMapperInterface;
-use OCA\OpenRegister\Service\OrganisationServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface;
 use OCA\OpenRegister\Mcp\Service\ToolRegistryInterface;
 use Psr\Log\LoggerInterface;
 
@@ -37,7 +37,7 @@ final class AgentsControllerServices {
 	 * Bundle the services.
 	 *
 	 * @param AgentMapperInterface         $agentMapper         Agent mapper for database operations
-	 * @param OrganisationServiceInterface $organisationService Organisation service for multi-tenancy
+	 * @param TenancyInterface $organisationService Organisation service for multi-tenancy
 	 * @param ToolRegistryInterface        $toolRegistry        Tool registry for available tools
 	 * @param LoggerInterface     $logger              Logger for error tracking
 	 *
@@ -45,7 +45,7 @@ final class AgentsControllerServices {
 	 */
 	public function __construct(
 		public readonly AgentMapperInterface $agentMapper,
-		public readonly OrganisationServiceInterface $organisationService,
+		public readonly TenancyInterface $organisationService,
 		public readonly ToolRegistryInterface $toolRegistry,
 		public readonly LoggerInterface $logger,
 	) {

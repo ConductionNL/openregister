@@ -34,6 +34,8 @@ use OCA\OpenRegister\Exception\TaskSeparationOfDutiesException;
 use OCA\OpenRegister\Listener\ChangeGateListener;
 use OCA\OpenRegister\Listener\Support\ApprovalChainSequences;
 use OCA\OpenRegister\Service\ApprovalChainAnnotationInstaller;
+use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Service\Object\DraftFinder;
 use OCA\OpenRegister\Service\Object\DraftService;
 use OCA\OpenRegister\Service\Object\PermissionCheckInterface;
 use OCA\OpenRegister\Service\Task\ResolvedChain;
@@ -73,6 +75,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Db\AfterCommitQueue
  *
  * @spec openspec/changes/records-change-held-for-approval/tasks.md#3.1
+ * @uses \OCA\OpenRegister\Service\Object\DraftFinder
  */
 class ChangeGateListenerDecisionTest extends TestCase {
 
@@ -131,8 +134,11 @@ class ChangeGateListenerDecisionTest extends TestCase {
 
 		return new ChangeGateListener(
 			$this->schemas,
-			new DraftService($this->draftVersions, $this->createMock(PermissionCheckInterface::class)),
-			$this->draftVersions,
+			new DraftFinder(
+				objects: $this->createMock(ObjectOperationsInterface::class),
+				versions: new DraftService($this->draftVersions, $this->createMock(PermissionCheckInterface::class)),
+				versionRows: $this->draftVersions
+			),
 			$session,
 			$groups,
 			$this->createMock(LoggerInterface::class),

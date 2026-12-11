@@ -860,6 +860,7 @@ Register wiring.
 - **THEN** a new Register row is inserted with slug=`openbuild`,
   title=`OpenBuild`, description=`Citizen developer surface`, and
   `schemas` set to the 3 newly-created schema IDs
+- @e2e exclude import/export service behaviour with no screen of its own (API, file format, CLI or background job); asserted by ImportHandlerApplicationTypeTest::testFirstImportCreatesRegisterWithSchemaIds
 
 #### Scenario: Application re-import on the same organisation
 - **WHEN** `importFromApp` runs against the same configuration in the
@@ -869,6 +870,7 @@ Register wiring.
   `schemas[]` field is reconciled to include any newly-imported schema
   IDs without duplicating existing entries, and no second Register row
   is inserted
+- @e2e exclude import/export service behaviour with no screen of its own (API, file format, CLI or background job); asserted by ImportHandlerApplicationTypeTest::testReimportIsIdempotentOnSlug
 
 #### Scenario: Library or untyped import
 - **WHEN** `importFromApp` runs against a configuration whose root has
@@ -876,6 +878,7 @@ Register wiring.
   `library`
 - **THEN** no Register row is auto-created; the Configuration row and
   Schemas are persisted as before
+- @e2e exclude import/export service behaviour with no screen of its own (API, file format, CLI or background job); asserted by ImportHandlerApplicationTypeTest::testLibraryTypedConfigDoesNotCreateRegister
 
 ### Requirement: Bulk data paths are memory-bounded
 
@@ -896,6 +899,7 @@ size-guard its input, and any cap applied SHALL be logged, never silent.
 - **WHEN** an export is requested for a large object set
 - **THEN** results are fetched in bounded batches and streamed into the writer
 - **AND** if any cap is applied, the number of omitted rows is logged
+- @e2e exclude import/export service behaviour with no screen of its own (API, file format, CLI or background job); asserted by ExportServiceAnonymousPagingTest::testAPageReadsOneBoundedSlice; gap: no batch streaming into the writer or omitted-row log asserted
 
 #### Scenario: Import processes in chunks
 
@@ -928,12 +932,14 @@ register/schema context.
 - **THEN** the register+schema table holds three rows, each with a uuid (generated when the caller passed none)
 - **AND** no audit trail entry, lifecycle event or search-index update is produced for them
 - **AND** the return value is the number of rows written
+- @e2e exclude import/export service behaviour with no screen of its own (API, file format, CLI or background job); asserted by RawAppendIntegrationTest::testAppendThenPurgeRemovesOnlyTheExpiredRow; gap: no lifecycle-event or search-index absence asserted
 
 #### Scenario: An expiry lands in the indexed expires column @e2e exclude server-side PHP API with no UI, covered by the PHPUnit DB test tests/Db/RawAppendIntegrationTest.php
 - **GIVEN** a row passed with an `expires` value
 - **WHEN** it is appended
 - **THEN** the row's `_expires` column holds that instant
 - **AND** a row passed without `expires` keeps `_expires` NULL
+- @e2e exclude import/export service behaviour with no screen of its own (API, file format, CLI or background job); asserted by RawAppendIntegrationTest::testAppendThenPurgeRemovesOnlyTheExpiredRow
 
 #### Scenario: Expired rows are hard-deleted by the purge @e2e exclude server-side PHP API with no UI, covered by the PHPUnit DB test tests/Db/RawAppendIntegrationTest.php
 - **GIVEN** three appended rows of which one has an `expires` in the past
@@ -941,12 +947,14 @@ register/schema context.
 - **THEN** exactly that row is removed, with no soft-delete marker and no audit entry
 - **AND** the return value is 1
 - **AND** a register+schema whose table does not exist yet answers 0
+- @e2e exclude import/export service behaviour with no screen of its own (API, file format, CLI or background job); asserted by RawAppendIntegrationTest::testAppendThenPurgeRemovesOnlyTheExpiredRow
 
 #### Scenario: Identifiers resolve within the register @e2e exclude server-side PHP API with no UI, covered by the PHPUnit unit test tests/Unit/Service/ObjectServiceRawAppendTest.php
 - **GIVEN** a register slug and a schema slug
 - **WHEN** either raw entry point is called with them
 - **THEN** the schema is resolved among the schemas that register carries, never instance-wide
 - **AND** the service's current register and schema context is unchanged afterwards
+- @e2e exclude import/export service behaviour with no screen of its own (API, file format, CLI or background job); asserted by ObjectServiceRawAppendTest::testSlugsResolveWithinTheRegisterAndLeaveTheContextAlone
 
 ### Requirement: Auto-create a missing register from a bundle (REQ-IMP-AC-01)
 
@@ -963,6 +971,7 @@ machinery rather than duplicate creation logic.
 - **WHEN** a client imports a `products` bundle (register + schemas + objects)
 - **THEN** the `products` register and its schemas are created and the objects
   are imported into it.
+- @e2e exclude import/export service behaviour with no screen of its own (API, file format, CLI or background job); asserted by ImportServiceRegisterAutoCreateTest::testBundleAutoCreatesRegisterAndSchemaAndImportsObjects
 
 ### Requirement: Clear failure when auto-create is impossible (REQ-IMP-AC-02)
 
@@ -979,6 +988,7 @@ surface as an actionable 4xx response, not a silent no-op and not an opaque 500.
   register metadata
 - **THEN** the import fails with an error naming `orders` and describing the two
   remedies, returned as a 4xx.
+- @e2e exclude import/export service behaviour with no screen of its own (API, file format, CLI or background job); asserted by ImportServiceRegisterAutoCreateTest::testPlainObjectListForMissingRegisterThrowsClearNamedError; gap: 4xx status not asserted at the HTTP layer
 
 ### Requirement: Idempotent register-bundle re-import (REQ-IMP-AC-03)
 
@@ -992,6 +1002,7 @@ and proceed to the existing idempotent schema/object upsert.
 - **WHEN** the same `products` bundle is imported again
 - **THEN** no second `products` register is created and schemas/objects are
   upserted, not duplicated.
+- @e2e exclude import/export service behaviour with no screen of its own (API, file format, CLI or background job); asserted by ImportServiceRegisterAutoCreateTest::testReimportOfExistingBundleDoesNotDuplicateRegister
 
 ### Requirement: A schema slug is unique within a single register's schema set
 
@@ -1022,6 +1033,7 @@ and cannot be expressed as a single-table unique constraint.
   one attached to register B
 - **AND** neither row is reused by, bound to, or overwritten by the other
   register's import
+- @e2e exclude import/export service behaviour with no screen of its own (API, file format, CLI or background job); asserted by ImportHandlerPerRegisterSlugUniquenessTest::testTwoRegistersImportingSameSlugGetDistinctSchemas
 
 #### Scenario: A schema shared across multiple registers is untouched
 - **GIVEN** a schema is already referenced by both register A's and register
@@ -1032,6 +1044,7 @@ and cannot be expressed as a single-table unique constraint.
   version-gate / content-diff logic)
 - **AND** register B's reference to that same row is unaffected
 - **AND** no duplicate schema row is created
+- @e2e exclude import/export service behaviour with no screen of its own (API, file format, CLI or background job); asserted by ImportHandlerPerRegisterSlugUniquenessTest::testSchemaSharedAcrossMultipleRegistersIsUntouched
 
 ### Requirement: Configuration import resolves a schema by slug within the target register's existing schema set
 
@@ -1065,6 +1078,7 @@ without an application id, organisation-scoped) resolution as a fallback.
 - **THEN** schema id N is updated (not duplicated)
 - **AND** the register's `schemas` id list still contains exactly one entry for
   that slug (id N)
+- @e2e exclude import/export service behaviour with no screen of its own (API, file format, CLI or background job); asserted by ImportHandlerPerRegisterSlugUniquenessTest::testReimportingSameSlugIntoSameRegisterUpdatesInPlace
 
 ### Requirement: No database-level uniqueness constraint scopes schema slugs
 
@@ -1105,11 +1119,13 @@ undeclared properties.
 - **THEN** the stored object's uuid and slug metadata equal the seed's values
 - **AND** the object's data holds neither `uuid` nor `slug`
 - **AND** no "Discarding" warning names them
+- @e2e exclude import/export service behaviour with no screen of its own (API, file format, CLI or background job); asserted by ImportHandlerSeedMetadataKeysTest::testUndeclaredUuidAndSlugAreNotStoredAsData
 
 #### Scenario: A schema that declares slug
 - **GIVEN** the same seed object for a schema that declares a `slug` property
 - **WHEN** the seed data is imported
 - **THEN** the object's data keeps `slug` and drops `uuid`
+- @e2e exclude import/export service behaviour with no screen of its own (API, file format, CLI or background job); asserted by ImportHandlerSeedMetadataKeysTest::testADeclaredSlugStaysInTheData
 
 #### Scenario: An object listed under components.objects
 - **GIVEN** a configuration listing an object under `components.objects` with
@@ -1349,11 +1365,13 @@ A change to the rules an import writes by SHALL invalidate the app-level fast-sk
 - **GIVEN** a stored status type without `phase`, and no remembered hash
 - **WHEN** the app ships the same version with `phase: Ontvangst`
 - **THEN** the stored status type gets `phase: Ontvangst` and keeps its other values
+- @e2e exclude import/export service behaviour with no screen of its own (API, file format, CLI or background job); asserted by ImportHandlerSeedObjectUpgradeTest::testASeedThatLacksAShippedFieldGainsIt
 
 #### Scenario: changed content without a version bump
 - **GIVEN** a remembered hash of the content shipped before
 - **WHEN** the app ships different content at the same version
 - **THEN** the seed is written
+- @e2e exclude import/export service behaviour with no screen of its own (API, file format, CLI or background job); asserted by ImportHandlerSeedObjectUpgradeTest::testChangedShippedContentArrivesAtAnUnchangedVersion
 
 #### Scenario: unchanged content
 - **GIVEN** a remembered hash equal to the shipped content
@@ -1361,11 +1379,13 @@ A change to the rules an import writes by SHALL invalidate the app-level fast-sk
 - **THEN** the stored object, edits included, is left alone
 
 The import SHALL remember a seed's content hash only after the seed is written, so a refused write is tried again on the next import.
+- @e2e exclude import/export service behaviour with no screen of its own (API, file format, CLI or background job); asserted by ImportHandlerSeedObjectUpgradeTest::testUnchangedShippedContentIsNotWrittenAgain
 
 #### Scenario: a refused write is tried again
 - **GIVEN** a seed whose fill-in write the store refuses
 - **WHEN** the app imports again
 - **THEN** the import tries the fill-in again, because no hash was remembered for it
+- @e2e exclude import/export service behaviour with no screen of its own (API, file format, CLI or background job); asserted by ImportHandlerSeedObjectUpgradeTest::testAFailedWriteIsNotRememberedAsShipped
 
 ### Requirement: An export profile declares its field set, value mode and format (REQ-EXP-002)
 
@@ -1416,6 +1436,7 @@ skips like any other bulk act.
 - **GIVEN** a scheduled profile owned by a principal who may read half the register
 - **WHEN** it runs
 - **THEN** the file holds that half
+- @e2e exclude import/export service behaviour with no screen of its own (API, file format, CLI or background job); asserted by ScheduledReportServiceProfileRunTest::testAScheduledExportRunsAsItsOwner; gap: asserts the profile runs as the owner principal, not that the file holds only the readable half
 
 ### Requirement: Every export is recorded on the audit trail (REQ-EXP-004)
 
@@ -1534,6 +1555,7 @@ belong in an administrator's export list.
 - **WHEN** the runner executes it
 - **THEN** an export run SHALL be recorded naming the profile, the owner,
   the row count and the produced file
+- @e2e exclude import/export service behaviour with no screen of its own (API, file format, CLI or background job); asserted by ScheduledReportServiceProfileRunTest::testTheRunCopiesTheProfilesRetention; gap: only that a run is recorded with the retention; profile, owner, row count and file not asserted
 
 #### Scenario: An AVG bundle is not an export run
 
@@ -1563,12 +1585,14 @@ expiry.
 - **THEN** the file SHALL be deleted
 - **AND** the run SHALL still list, naming the actor, the row count and the
   expiry
+- @e2e exclude import/export service behaviour with no screen of its own (API, file format, CLI or background job); asserted by ExportRunRecorderTest::testTheSameRunLosesItsFileAndKeepsItsRow
 
 #### Scenario: A profile edit does not move an existing deadline
 
 - **GIVEN** an export run produced under a 30 day retention
 - **WHEN** an administrator changes the profile to 7 days
 - **THEN** the existing run SHALL keep its original expiry
+- @e2e exclude import/export service behaviour with no screen of its own (API, file format, CLI or background job); asserted by ExportRunRecorderTest::testTheStoredExpiryIsTheRetentionItWasProducedUnder; gap: no profile edit simulated
 
 #### Scenario: A run whose file is already gone is not a failure
 
@@ -1577,6 +1601,7 @@ expiry.
 - **THEN** the sweep SHALL complete and SHALL NOT record an error
 
 ---
+- @e2e exclude import/export service behaviour with no screen of its own (API, file format, CLI or background job); asserted by ExportRunRecorderTest::testARunWhoseFileIsAlreadyGoneIsNotAFailure
 
 ### Requirement: Downloads are counted on the run
 
@@ -1731,12 +1756,14 @@ SHALL be paged.
 - **WHEN** it is read
 - **THEN** the file, the mapping, the policy, the actor and the counts are returned
 - **AND** its rows are readable with their outcomes
+- @e2e exclude import/export service behaviour with no screen of its own (API, file format, CLI or background job); asserted by ImportRunRetentionTest::testNothingPastThePeriodPrunesNothing; gap: only that a run within the period is not pruned; reading file, mapping, policy, actor and rows not asserted
 
 #### Scenario: a refused row says why
 
 - **GIVEN** a run holding a row refused by the conflict policy
 - **WHEN** that row is read
 - **THEN** the reason names the policy and the objects it matched
+- @e2e exclude import/export service behaviour with no screen of its own (API, file format, CLI or background job); asserted by ConflictPolicyTest::testRefuseOnConflictRefusesAMatchAndCreatesOtherwise; gap: reason names the matched object but the policy name is not asserted
 
 #### Scenario: the written object is reachable from the row
 
@@ -1759,12 +1786,14 @@ cause.
 - **WHEN** they are imported again
 - **THEN** a new run is created naming the original as its cause
 - **AND** the original run is unchanged
+- @e2e exclude import/export service behaviour with no screen of its own (API, file format, CLI or background job); asserted by ImportRunRecordTest::testARetryNamesTheOriginalRunAsItsCause; gap: original run unchanged not asserted
 
 #### Scenario: the trail points back at the load
 
 - **GIVEN** an object created by an import run
 - **WHEN** its audit trail is read
 - **THEN** the creating entry names the run as its cause
+- @e2e exclude import/export service behaviour with no screen of its own (API, file format, CLI or background job); asserted by ImportRunRecordTest::testEveryWriteOfACommitIsCausedByThatRun; gap: asserts the write-cause frame names the run, not the stored audit entry
 
 ### Requirement: Import detail is pruned while the run survives (REQ-RCN-007)
 
@@ -1826,6 +1855,7 @@ MUST fall back to the global lookup so register-less callers are unaffected.
 - **WHEN** a caller does `saveObject(register: 'hermiq', schema: 'conversation')`
 - **THEN** the object MUST be validated and stored against `hermiq`'s `conversation`
   schema, not the other application's
+- @e2e exclude import/export service behaviour with no screen of its own (API, file format, CLI or background job); asserted by SchemaMapperScopedSlugTest::testAScopedSlugResolvesToTheRegistersOwnSchema; gap: resolution checked at mapper level, not through saveObject validation and storage
 
 ### Requirement: Re-import heals a register polluted with a foreign schema
 When `ImportHandler` reconciles an application's auto-created register, it MUST prune
@@ -1838,6 +1868,7 @@ it before this change is cleaned up on the next import.
 - **WHEN** `hermiq` re-imports and creates its own `conversation` schema
 - **THEN** the register MUST list `hermiq`'s `conversation` schema id
 - **AND** the register MUST NOT list `pipelinq`'s `conversation` schema id
+- @e2e exclude import/export service behaviour with no screen of its own (API, file format, CLI or background job); asserted by ImportHandlerUnshadowedSchemaIdsTest::testShadowedIdsArePrunedAndTheRestKept
 
 ### Requirement: A seed is never written into another app's schema its register does not list
 
@@ -1854,16 +1885,19 @@ apply to `components.objects`, to `@ref:` pre-resolution and to `seedData`.
 - **WHEN** opencatalogi imports a seed `{register: publication, schema: organization, slug: default-org}`
 - **THEN** the seed is skipped and counted in `skipped.objects`
 - **AND** the sibling seed of schema `catalog` is saved
+- @e2e exclude import/export service behaviour with no screen of its own (API, file format, CLI or background job); asserted by ImportHandlerForeignSeedSchemaTest::testAStaleSeedIsNotWrittenIntoAnotherAppsSchema
 
 #### Scenario: The app's own schema not yet linked
 
 - **WHEN** opencatalogi imports a seed whose schema has application `opencatalogi` but is not yet in the register's list
 - **THEN** the seed is saved
+- @e2e exclude import/export service behaviour with no screen of its own (API, file format, CLI or background job); asserted by ImportHandlerForeignSeedSchemaTest::testTheAppsOwnSchemaIsAcceptedBeforeItIsLinked
 
 #### Scenario: A cross-app seed into a register that lists the schema
 
 - **WHEN** an app seeds `{register: stackiq, schema: organization}` and register `stackiq` lists that schema
 - **THEN** the seed is saved
+- @e2e exclude import/export service behaviour with no screen of its own (API, file format, CLI or background job); asserted by ImportHandlerForeignSeedSchemaTest::testACrossAppSeedIntoARegisterThatListsTheSchemaIsAccepted
 
 ### Requirement: A schema keeps and serves its exportable flag
 
@@ -1962,6 +1996,7 @@ be written SHALL NOT run, and the failure SHALL be reported.
 - **GIVEN** an object due for destruction and a configured copy location
 - **WHEN** it is destroyed
 - **THEN** a copy exists at that location and the destruction record names it
+- @e2e exclude import/export service behaviour with no screen of its own (API, file format, CLI or background job); asserted by DestructionCopyWriterTest::testTheCopyHoldsWhatARestoreNeeds; gap: destruction record naming the copy not asserted
 
 #### Scenario: no copy, no destruction
 
@@ -1990,6 +2025,7 @@ that they were excluded so the absence is not read as their absence.
 - **GIVEN** an instance holding configured credentials
 - **WHEN** it is serialised
 - **THEN** no credential value is present and the set records that secrets were excluded
+- @e2e exclude import/export service behaviour with no screen of its own (API, file format, CLI or background job); asserted by InstanceSetSerialiserTest::testAnInstanceWithCredentialsIsSerialisedWithoutThemAndSaysSo
 
 ### Requirement: A whole base from another product is imported as one job (REQ-IPC-006)
 
@@ -2115,6 +2151,7 @@ The whole-base import screen SHALL offer the source as product tiles, show what 
 - GIVEN a whole-base import that finished more than seven days ago, or was rolled back before
 - WHEN its rollback is asked for
 - THEN the server answers 400 with a reason and deletes nothing
+- @e2e exclude import/export service behaviour with no screen of its own (API, file format, CLI or background job); asserted by BaseImportRollbackTest::testAfterSevenDaysItIsRefusedAndNothingIsDeleted; gap: second-rollback case and the HTTP 400 are in other tests
 
 #### Scenario: the base's record views become saved views
 
@@ -2154,6 +2191,7 @@ When `config.php` holds `openregister.seed_directory`, OpenRegister SHALL import
 - **GIVEN** a new instance whose `config.php` names `/seed`, and a mounted `/seed` holding `10-registers.json` with a register and two schemas and `20-objects.json` with 25 objects
 - **WHEN** the instance is installed and cron has run once
 - **THEN** the register, both schemas and the 25 objects exist, created by `system` with cause `seed`, and nobody opened the admin
+- @e2e exclude import/export service behaviour with no screen of its own (API, file format, CLI or background job); asserted by SeedDirectoryImporterTest::testFilesImportInLexicalOrder; gap: no install+cron path and no system/seed attribution asserted
 
 #### Scenario: a restart does not duplicate
 <!-- @e2e exclude Covered by PHPUnit SeedDirectoryImporterTest::testASecondRunUpdatesOrSkips. -->
@@ -2177,6 +2215,7 @@ Each seed run SHALL produce a report: the digest, the moment, and per file the c
 - **GIVEN** a seed file holding a schema with no slug and ten objects of a valid schema
 - **WHEN** the seed runs
 - **THEN** the report says `partial`, names the schema without a slug as failed and counts the ten objects as created, and the occ command exits non-zero
+- @e2e exclude import/export service behaviour with no screen of its own (API, file format, CLI or background job); asserted by SeedReportTest::testASchemaWithoutASlugMakesTheRunPartial; gap: occ non-zero exit not asserted
 
 
 ## Current Implementation Status
