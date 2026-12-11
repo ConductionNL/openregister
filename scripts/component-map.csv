@@ -809,7 +809,7 @@ Db/JobRunMapper.php,121,Db,Configuration,Configuration/Db/JobRunMapper.php,0,,Co
 Db/JsonFieldsTrait.php,15,Db,Integrations,Integrations/Db/JsonFieldsTrait.php,0,,Kernel
 Db/LazySchemaCatalog.php,,Db,,,,,Core
 Db/LikeOperator.php,62,Db,Service,Service/Db/LikeOperator.php,0,,Core
-Db/LinkColumn.php,33,Db,Integrations,Integrations/Db/LinkColumn.php,0,,Core
+Db/LinkColumn.php,33,Db,Integrations,Integrations/Db/LinkColumn.php,0,,Kernel
 Db/MagicMapper.php,6709,Db,Service,Service/Db/MagicMapper.php,54,1,Core
 Db/CatalogueScope.php,,Db,,,,,Core
 Db/MagicMapper/ArrayElementFilter.php,58,Db,Service,Service/Db/MagicMapper/ArrayElementFilter.php,0,,Core
@@ -891,7 +891,7 @@ Db/OpenProjectLinkMapper.php,23,Db,Integrations,Integrations/Db/OpenProjectLinkM
 Db/Organisation.php,352,Db,Access,Access/Db/Organisation.php,187,60,Core
 Db/OrganisationMapper.php,600,Db,Access,Access/Db/OrganisationMapper.php,138,16,Core
 Db/OrganisationMapperInterface.php,38,Db,Access,Access/Db/OrganisationMapperInterface.php,0,,Core
-Db/OutcomeFilter.php,17,Db,Service,Service/Db/OutcomeFilter.php,0,,Core
+Db/OutcomeFilter.php,17,Db,Service,Service/Db/OutcomeFilter.php,0,,Kernel
 Db/PhotoLink.php,45,Db,Integrations,Integrations/Db/PhotoLink.php,0,,Integrations
 Db/PhotoLinkMapper.php,23,Db,Integrations,Integrations/Db/PhotoLinkMapper.php,0,,Integrations
 Db/PollLink.php,51,Db,Integrations,Integrations/Db/PollLink.php,0,,Integrations
@@ -902,7 +902,7 @@ Db/ProcessingLogEntry.php,66,Db,Compliance,Compliance/Db/ProcessingLogEntry.php,
 Db/ProcessingLogMapper.php,178,Db,Compliance,Compliance/Db/ProcessingLogMapper.php,0,,Compliance
 Db/ProcessingPurpose.php,56,Db,Compliance,Compliance/Db/ProcessingPurpose.php,0,,Compliance
 Db/ProcessingPurposeMapper.php,91,Db,Compliance,Compliance/Db/ProcessingPurposeMapper.php,0,,Compliance
-Db/QueryPage.php,19,Db,Service,Service/Db/QueryPage.php,0,,Core
+Db/QueryPage.php,19,Db,Service,Service/Db/QueryPage.php,0,,Kernel
 Db/RecordTemplate.php,70,Db,Configuration,Configuration/Db/RecordTemplate.php,0,,Configuration
 Db/RecordTemplateMapper.php,64,Db,Configuration,Configuration/Db/RecordTemplateMapper.php,0,,Configuration
 Db/Register.php,341,Db,Db,Db/Register.php,299,62,Kernel
@@ -932,7 +932,7 @@ Db/SearchTrail.php,149,Db,Compliance,Compliance/Db/SearchTrail.php,0,,Compliance
 Db/SearchTrailMapper.php,570,Db,Compliance,Compliance/Db/SearchTrailMapper.php,0,32,Compliance
 Db/ForeignIdentifier.php,,Db,,,,,Core
 Db/ForeignIdentifierMapper.php,,Db,,,,,Core
-Db/SelectByColumnTrait.php,22,Db,Integrations,Integrations/Db/SelectByColumnTrait.php,0,,Core
+Db/SelectByColumnTrait.php,22,Db,Integrations,Integrations/Db/SelectByColumnTrait.php,0,,Kernel
 Db/Sequence.php,26,Db,Configuration,Configuration/Db/Sequence.php,0,,Processes
 Db/SequenceMapper.php,44,Db,Configuration,Configuration/Db/SequenceMapper.php,0,,Processes
 Db/SlugIdLookupTrait.php,51,Db,Db,Db/SlugIdLookupTrait.php,0,,Core
@@ -4137,8 +4137,8 @@ Db/TranslationFilter.php,,Db,,,,,Core
 Db/TranslationMapperInterface.php,,Db,,,,,Core
 Db/TranslationSlot.php,,Db,,,,,Core
 Db/TranslationSourceLanguageBackfillInterface.php,,Db,,,,,Core
-Db/TypedFieldsJson.php,,Db,,,,,Core
-Db/TypedFieldsJsonTrait.php,,Db,,,,,Core
+Db/TypedFieldsJson.php,,Db,,,,,Kernel
+Db/TypedFieldsJsonTrait.php,,Db,,,,,Kernel
 Db/UsageMeasurement.php,,Db,,,,,Core
 Db/Verwerkingsactiviteit/VerwerkingsactiviteitFieldTypes.php,,Db,,,,,Compliance
 Db/VerwerkingsactiviteitMapperInterface.php,,Db,,,,,Compliance
@@ -4845,7 +4845,7 @@ Service/File/DocumentStoreObjects.php,193,Service,Service,Service/File/DocumentS
 Service/File/DocumentVersions.php,162,Service,Service,Service/File/DocumentVersions.php,0,,Core
 Command/DocumentStoreMoveCommand.php,231,Command,Service,Service/Command/DocumentStoreMoveCommand.php,0,,Core
 Controller/Settings/TranslationSettingsController.php,,Controller,,,,,Configuration
-Db/SchemaMapper/DiscardedAnnotations.php,,Db,,,,,Core
+Db/SchemaMapper/DiscardedAnnotations.php,,Db,,,,,Kernel
 Db/SchemaMapper/LifecycleAnnotationCheck.php,47,Db,,,0,,Processes
 Db/SchemaMapper/PositionedDeclarationCheck.php,19,Db,,,0,,Core
 Db/SchemaMapper/ProcessDeclarationRefusals.php,35,Db,,,0,,Processes
@@ -5725,3 +5725,7 @@ Kernel/Contracts/Core/TranslationProjectionInterface.php,,Kernel,,,,,Core
 Notifications/Service/NotificationStatistics.php,21,Notifications,Notifications,Notifications/Service/NotificationStatistics.php,0,,Notifications
 Kernel/Contracts/Core/PersonalStateSectionInterface.php,,Kernel,,,,,Core
 Search/Service/ViewPersonalState.php,,Search,,,,,Search
+Db/SchemaMapper/SchemaAnnotation.php,,Db,,,,,Kernel
+Db/SchemaMapper/AnnotationFaults.php,,Db,,,,,Kernel
+Service/Object/DraftAddress.php,,Service,,,,,Kernel
+Service/Object/OwnDraftSearch.php,,Service,,,,,Kernel
